@@ -1,0 +1,285 @@
+# Level 10 — GNVS and Platform Configuration
+
+## 1. Scope
+
+This page documents the Global Non-Volatile Storage (GNVS) region and selected platform-configuration fields used by the laptop's ACPI implementation.
+
+The focus is on:
+
+- GNVS memory layout and field offsets.
+- Runtime configuration values.
+- Platform device-selection fields (`SDS0`–`SDSA`).
+- Conditional I²C and SPI device descriptions.
+- The relationship between GNVS configuration and ACPI device status.
+- The distinction between GNVS fields and other firmware-managed configuration storage.
+
+The information is based on the disassembled DSDT/SSDT sources and runtime observations from Linux.
+
+## 2. GNVS OperationRegion
+
+The DSDT declares the GNVS region as a `SystemMemory` OperationRegion:
+
+| Property | Value |
+|---|---|
+| OperationRegion name | `GNVS` |
+| Address space | `SystemMemory` |
+| Base address | `0x73E67000` |
+| Length | `0x0D1A` bytes |
+
+The region contains numerous firmware configuration and status fields.
+
+The GNVS declaration does not represent an ACPI device. It is a memory-backed region accessed through AML fields.
+
+### 2.1 Access and namespace considerations
+
+The disassembled ASL declares many GNVS fields at the root namespace level. Runtime evaluation confirms that several fields can be accessed using root paths, for example:
+
+```bash
+sudo acpidbg -b "evaluate \UCMS"
+sudo acpidbg -b "evaluate \UTCE"
+sudo acpidbg -b "evaluate \SDS0"
+```
+
+Evaluating `\_SB.GNVS` itself returned `AE_NOT_FOUND` in the tested environment. This does not mean that the GNVS fields are unavailable: individual root-level fields can be evaluated successfully.
+
+External declarations under device scopes in disassembled ASL should not automatically be interpreted as separate runtime objects at those paths.
+
+## 3. I²C Configuration Fields
+
+The GNVS contains a group of fields used by the conditional I²C device descriptions.
+
+The relevant declarations are:
+
+```asl
+UCMS, 8,
+UCG1, 32,
+UCG2, 32,
+UCG3, 32,
+UCG4, 32,
+UTCE, 8,
+```
+
+These fields are located immediately after `EBTP`, following the `Offset (0x919)` declaration.
+
+### 3.1 GNVS offsets
+
+| Field | Size | Offset | Address |
+|---|---:|---:|---:|
+| UCMS | 1 byte | `0x944` | `0x73E67944` |
+| UCG1 | 4 bytes | `0x945` | `0x73E67945` |
+| UCG2 | 4 bytes | `0x949` | `0x73E67949` |
+| UCG3 | 4 bytes | `0x94D` | `0x73E6794D` |
+| UCG4 | 4 bytes | `0x951` | `0x73E67951` |
+| UTCE | 1 byte | `0x955` | `0x73E67955` |
+
+Addresses are calculated from the GNVS base address `0x73E67000` and the ASL field offsets. They are not independent physical-memory readouts.
+
+### 3.2 Runtime values
+
+The following values were obtained using `acpidbg`:
+
+| Field | Runtime value |
+|---|---:|
+| UCMS | `0` |
+| UCG1 | `0` |
+| UCG2 | `0` |
+| UCG3 | `0` |
+| UCG4 | `0` |
+| UTCE | `0` |
+
+These are observations from one runtime session, not guarantees that firmware will always expose the same values.
+
+### 3.3 Conditional I²C device status
+
+The DSDT contains a `PD01` device under each of the following ACPI I²C controllers:
+
+- `\_SB.PC00.I2C0`
+- `\_SB.PC00.I2C1`
+- `\_SB.PC00.I2C2`
+- `\_SB.PC00.I2C3`
+
+Their `_STA` methods use the following condition:
+
+```asl
+If ((UCMS && ((UTCE == One) && I2CS (I2CN))))
+{
+    Return (0x0F)
+}
+
+Return (Zero)
+```
+
+The `I2CS` method is:
+
+```asl
+Method (I2CS, 1, NotSerialized)
+{
+    Return (((Arg0 & 0x04) | (Arg0 & 0x08)))
+}
+```
+
+Consequently, `I2CS(Arg0)` returns a nonzero value only when bit 2 or bit 3 is set in its argument.
+
+All three parts of the `PD01._STA` condition must be satisfied:
+
+1. `UCMS` must be nonzero.
+2. `UTCE` must equal `1`.
+3. `I2CS(I2CN)` must return a nonzero value.
+
+The observed `UCMS=0` and `UTCE=0` already make the condition false, independently of the `I2CN` value.
+
+### 3.4 I²C controller selection fields
+
+The `_INI` methods of I²C0–I²C4 initialize `I2CN` from the corresponding GNVS selection field:
+
+| ACPI controller | GNVS field |
+|---|---|
+| I2C0 | SDS0 |
+| I2C1 | SDS1 |
+| I2C2 | SDS2 |
+| I2C3 | SDS3 |
+| I2C4 | SDS4 |
+
+Observed values:
+
+| Field | Runtime value |
+|---|---:|
+| SDS0 | `0` |
+| SDS1 | `1` |
+| SDS2 | `0` |
+| SDS3 | `0` |
+| SDS4 | `0` |
+
+The `SDS` value is copied into `I2CN`; it is not, by itself, sufficient to enable `PD01`.
+
+### 3.5 Conditional I²C resources
+
+The `_CRS` methods of the four `PD01` devices construct resources using:
+
+- `UCMM(I2CX)` for the I²C-related resource.
+- `INUM(UCG1)` for the first interrupt.
+- `INUM(UCG2)` for an optional second interrupt when `UCG2` is nonzero.
+
+The observed values of `UCG1` and `UCG2` are both zero.
+
+The runtime `_STA` results are:
+
+| Device | Runtime `_STA` |
+|---|---:|
+| I2C0.PD01 | `0` |
+| I2C1.PD01 | `0` |
+| I2C2.PD01 | `0` |
+| I2C3.PD01 | `0` |
+
+These devices are therefore not reported as present and enabled by their ACPI `_STA` methods in the observed session.
+
+The exact intended hardware functions of `UCMS` and `UTCE` have not been independently established. Their role in the `PD01` activation condition is confirmed by the ASL implementation.
+
+## 4. Other SDS Configuration Fields
+
+The DSDT declares a sequence of configuration fields from `SDS0` through `SDSA`.
+
+The relevant references found in the investigated DSDT and SSDT source files are:
+
+| Field | Observed ASL use |
+|---|---|
+| SDS0 | I2C0 `_INI` |
+| SDS1 | I2C1 `_INI` |
+| SDS2 | I2C2 `_INI` |
+| SDS3 | I2C3 `_INI` |
+| SDS4 | I2C4 `_INI` |
+| SDS5 | No use found in the investigated source files |
+| SDS6 | No use found in the investigated source files |
+| SDS7 | SPI1 `_INI` |
+| SDS8 | SPI2 `_INI` |
+| SDS9 | Bluetooth device `BTH0._STA` |
+| SDSA | No use found in the investigated source files |
+
+The absence of a reference in the investigated source files does not prove that a field is unused by every firmware component.
+
+### 4.1 Bluetooth status condition
+
+The DSDT's `BTH0._STA` method contains:
+
+```asl
+If ((SDS9 != 0x02))
+{
+    Return (Zero)
+}
+```
+
+The Bluetooth device is therefore reported absent by this condition unless `SDS9` equals `2`.
+
+The observed runtime value is:
+
+```text
+SDS9 = 1
+```
+
+This condition consequently evaluates to the disabled branch in the observed session.
+
+This documents the ACPI status logic; it does not independently establish the operational state of every Bluetooth-related hardware component.
+
+## 5. Conditional SPI Fingerprint Descriptions
+
+The DSDT describes two SPI controller scopes:
+
+- `\_SB.PC00.SPI1`
+- `\_SB.PC00.SPI2`
+
+Each contains an `FPNT` device.
+
+The `_INI` methods initialize:
+
+| Controller | Selection field | SPI index |
+|---|---|---:|
+| SPI1 | SDS7 | `0x07` |
+| SPI2 | SDS8 | `0x08` |
+
+The `FPNT._HID` selection depends on `FPTT`:
+
+| FPTT | Selected HID |
+|---:|---|
+| 1 | FPC1011 |
+| 2 | FPC1020 |
+| 3 | VFSI6101 |
+| 4 | VFSI7500 |
+| 5 | EGIS0300 |
+| 6 | FPC1021 |
+| Other | DUMY0000 |
+
+The `_STA` method reports the device present and enabled only when both conditions are satisfied:
+
+- `FPTT` is nonzero.
+- `SPIP` equals `1`.
+
+### 5.1 Runtime observations
+
+| Field | Runtime value |
+|---|---:|
+| FPTT | `0` |
+| FPTM | `1` |
+| GFPS | `0` |
+| GFPI | `0` |
+| SDS7 | `0` |
+| SDS8 | `0` |
+
+Both SPI `FPNT` devices returned `_STA=0` and `_HID=DUMY0000`.
+
+The Linux SPI device listing contained `spi0.0` under PCI device `00:1f.5`. This observation does not establish that `spi0.0` corresponds to either ACPI `SPI1.FPNT` or `SPI2.FPNT`.
+
+### 5.2 Separate USB fingerprint device observation
+
+A USB device was observed at USB port `1-7`:
+
+| Property | Value |
+|---|---|
+| Vendor ID | `1c7a` |
+| Product ID | `0586` |
+| Manufacturer | EGIS |
+| Product string | ETU905A88-E |
+| Device class | `0xff` (vendor-specific) |
+
+The USB device is a separate observation. Its relationship, if any, to the ACPI SPI fingerprint descriptions has not been established.
+
+##

@@ -2,68 +2,83 @@
 
 ## Project Overview
 
-This project documents the ACPI firmware architecture of an ASUS laptop based on the Intel Alder Lake platform.
+This project documents the ACPI firmware architecture of an ASUS laptop equipped with an Intel Core 5 120U processor.
 
-The goal is to build a structured map of the firmware, covering ACPI tables, namespace objects, devices, methods, hardware resources, dependencies, and runtime behavior.
+Its purpose is to build a structured map of the firmware, from the ACPI table inventory to the runtime namespace and its interaction with hardware.
 
-The documentation is based on the original ACPI firmware tables, their ASL representations, and runtime inspection under Linux.
+The documentation covers:
 
-The project also documents firmware inconsistencies discovered during the investigation and the corresponding corrections.
+- ACPI tables and their metadata.
+- Namespace hierarchy and object definitions.
+- ACPI devices and their identification objects.
+- Methods, variables, fields, and operation regions.
+- References, dependencies, and resource relationships.
+- Mappings between ACPI objects and hardware.
+- Runtime behavior observed under Linux.
+
+The investigation is based on the original firmware tables, their disassembled ASL representations, and runtime inspection. Firmware inconsistencies and locally implemented corrections are documented separately from the original firmware definitions.
 
 ## Documentation Structure
 
-The ACPI map is organized into several levels. Each level is maintained as a separate document.
+The documentation is divided into separate sections. Each document focuses on one aspect of the firmware architecture.
 
-| Level | Document | Description |
+| Section | Document | Description |
 |---|---|---|
-| 1 | [ACPI Tables](01-acpi-tables.md) | ACPI table inventory, metadata, and relationships |
-| 2 | [ACPI Namespace](02-acpi-namespace.md) | Hierarchical structure of the ACPI namespace |
-| 3 | [Device Inventory](03-device-inventory.md) | ACPI devices and their identification objects |
-| 4 | [Methods and Objects](04-methods-and-objects.md) | Methods, variables, fields, regions, and other AML objects |
-| 5 | [Dependencies](05-dependencies.md) | References, method calls, and resource dependencies |
-| 6 | [Hardware Mapping](06-hardware-mapping.md) | Relationships between ACPI objects and physical hardware |
-| 7 | [Runtime Validation](07-runtime-validation.md) | Runtime inspection, testing, and observed behavior |
+| 1 | [ACPI Tables](docs/acpi-tables.md) | ACPI table inventory, metadata, origins, and relationships |
+| 2 | [ACPI Namespace](docs/acpi-namespace.md) | Namespace hierarchy, scopes, and object organization |
+| 3 | [Device Inventory](docs/device-inventory.md) | ACPI devices, identification objects, and device status |
+| 4 | [Methods and Objects](docs/methods-and-objects.md) | Methods, variables, fields, operation regions, and other AML objects |
+| 5 | [Dependencies](docs/dependencies.md) | Object references, method calls, and resource dependencies |
+| 6 | [Hardware Mapping](docs/hardware-mapping.md) | Relationships between ACPI objects and physical hardware |
+| 7 | [Runtime Validation](docs/runtime-validation.md) | Runtime inspection, testing, and observed behavior |
+
+The directory and file names may change as the documentation develops.
 
 ## Platform Information
 
 - **Manufacturer:** ASUS
-- **Platform:** Intel Alder Lake
+- **Processor:** Intel Core 5 120U
 - **Operating System:** Gentoo Linux
 - **Kernel:** Linux 7.3.8-gentoo-dist-k
 - **ACPI tools:** ACPICA `iasl` and `acpidbg`
 
 ## Methodology
 
-The documentation distinguishes between:
+The investigation distinguishes between several layers of information:
 
-- Original firmware definitions.
-- Objects added by individual ACPI tables.
-- The resulting runtime ACPI namespace.
-- Hardware resources and their relationships.
-- Behavior confirmed through runtime testing.
+1. **Firmware source** — definitions contained in the original ACPI tables.
+2. **Table contributions** — objects introduced or modified by individual DSDT and SSDT tables.
+3. **Static namespace structure** — the hierarchy and relationships described by the ASL source.
+4. **Runtime namespace** — objects actually present after firmware initialization and AML evaluation.
+5. **Hardware mapping** — relationships between ACPI resources and devices exposed by the operating system.
+6. **Runtime observations** — behavior confirmed through Linux interfaces and direct testing.
 
-All findings are classified according to their verification status. Unverified assumptions are not treated as established facts.
+Findings are documented according to their verification status. A source-level definition does not, by itself, prove that the corresponding object exists at runtime or that the associated hardware is active.
+
+Unverified assumptions and inferred hardware functions are kept separate from confirmed facts.
 
 ## Firmware Modifications
 
-During the investigation, two ACPI firmware inconsistencies were corrected:
+During the investigation, two inconsistencies in the original ACPI definitions were addressed through local ACPI table modifications:
 
-1. Duplicate namespace definitions under USB port `HS10` in `SSDT11`.
-2. Unconditional references to the unavailable `RP28.PXSX.WIST` method in `CNVW.IFUN`.
+1. Duplicate or conflicting namespace definitions associated with the XHCI USB port `HS10` in `SSDT11`.
+2. Unconditional references to the unavailable `RP28.PXSX.WIST` method in `\_SB.CNVW.IFUN`.
 
-Both modifications were compiled and loaded successfully. The affected ACPI methods were tested, and WLAN functionality was confirmed to work normally.
+The second issue was addressed by guarding the method references with `CondRefOf` checks.
 
-Detailed information will be documented in the corresponding sections.
+The modified tables were compiled and loaded successfully. Runtime checks were performed, and WLAN functionality was confirmed to work normally after the changes.
+
+These modifications are documented as local firmware overrides, not as changes to the vendor firmware.
 
 ## Documentation Status
 
-The project is being developed incrementally. Each level will be added after collecting and validating the relevant information.
+The map is being developed incrementally. Sections are considered complete only after their contents have been collected, cross-checked, and documented.
 
-- [x] Project structure defined
-- [ ] Level 1 — ACPI Tables
-- [ ] Level 2 — ACPI Namespace
-- [ ] Level 3 — Device Inventory
-- [ ] Level 4 — Methods and Objects
-- [ ] Level 5 — Dependencies
-- [ ] Level 6 — Hardware Mapping
-- [ ] Level 7 — Runtime Validation
+- [x] Project scope and documentation structure defined
+- [ ] ACPI Tables
+- [ ] ACPI Namespace
+- [ ] Device Inventory
+- [ ] Methods and Objects
+- [ ] Dependencies
+- [ ] Hardware Mapping
+- [ ] Runtime Validation

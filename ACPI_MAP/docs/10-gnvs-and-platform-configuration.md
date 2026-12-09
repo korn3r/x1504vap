@@ -282,4 +282,85 @@ A USB device was observed at USB port `1-7`:
 
 The USB device is a separate observation. Its relationship, if any, to the ACPI SPI fingerprint descriptions has not been established.
 
-##
+## 6. Touchpad Configuration Is Not Stored in GNVS
+
+The touchpad configuration provides an important example of firmware state stored outside the GNVS region.
+
+The touchpad device is:
+
+```text
+\_SB.PC00.I2C1.TPD0
+```
+
+Its configuration fields `TCTP` and `TPFG` are declared in an `IndexField` backed by a `SystemIO` OperationRegion:
+
+```asl
+OperationRegion (PECM, SystemIO, 0x72, 0x02)
+
+Field (PECM, ByteAcc, Lock, Preserve)
+{
+    EIND, 8,
+    EDAT, 8
+}
+
+IndexField (EIND, EDAT, ByteAcc, NoLock, Preserve)
+{
+    ...
+    TCTP, 4,
+    RES4, 2,
+    TPNP, 2,
+    ...
+    TPFG, 8,
+    ...
+}
+```
+
+This is an indexed I/O field interface using ports `0x72` and `0x73`. It is not the GNVS region and is not an `EmbeddedControl` OperationRegion.
+
+The relevant runtime values are:
+
+| Field | Runtime value |
+|---|---:|
+| `\_SB.TCTP` | `8` |
+| `\_SB.TPFG` | `1` |
+| `\_SB.TPNP` | `0` |
+| `\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
+| `\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
+
+The `TPD0._INI` method maps `TCTP=8` to the HID `ASUP1301`.
+
+The Linux system exposes the corresponding I²C client:
+
+```text
+i2c-ASUP1301:00
+```
+
+Its driver is `i2c_hid_acpi`. The associated HID device was observed as `0018:093A:2009.0001`, with `hid-multitouch` handling the input device.
+
+This provides a confirmed example of a platform configuration value outside GNVS selecting an ACPI device identity that is subsequently visible to Linux.
+
+## 7. Evidence and Limitations
+
+The following distinctions are important when interpreting this page:
+
+- GNVS field declarations establish the firmware data layout, not the complete meaning of every field.
+- Runtime values are observations from a particular boot/session.
+- A zero `_STA` means that the ACPI device is reported as absent or disabled by that method; it does not prove that unrelated hardware is physically absent.
+- An ACPI device description does not necessarily correspond to a Linux device instance.
+- A Linux device under a PCI or SPI controller cannot be mapped to an ACPI device solely because the device types appear similar.
+- The exact semantics of `UCMS`, `UTCE`, `FPTM`, `GFPS`, `GFPI`, and `TPNP` remain unverified beyond their observed values and demonstrated use in the investigated AML.
+- The absolute GNVS addresses in this document are calculated from the declared region base and field offsets. They are not independent physical-memory measurements.
+
+## 8. Related Documentation
+
+- [Level 1 — ACPI Tables](01-acpi-tables.md)
+- [Level 2 — ACPI Namespace](02-acpi-namespace.md)
+- [Level 3 — GPIO Controller](03-gpio-controller.md)
+- [Level 4 — I²C and Touchpad](04-i2c-and-touchpad.md)
+- [Level 9 — Hardware Mapping](09-hardware-mapping.md)
+
+## 9. Research Status
+
+The GNVS base address, region length, relevant field offsets, SDS references, I²C conditional-device logic, and the touchpad's separate indexed-I/O configuration have been investigated.
+
+The semantic meaning of several OEM configuration fields remains unknown. Further interpretation should be based on additional AML call-site analysis or runtime evidence rather than field names alone.

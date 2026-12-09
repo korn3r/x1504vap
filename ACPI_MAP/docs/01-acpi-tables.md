@@ -14,12 +14,12 @@ For each entry, the inventory records the runtime filename, ACPI signature, OEM 
 
 The following distinctions are important:
 
-- **Runtime filename** — the name assigned to a table by the Linux kernel, such as `SSDT14`.
-- **ACPI signature** — the table type, such as `DSDT`, `SSDT`, or `APIC`.
-- **OEM Table ID** — the firmware-provided identifier describing the table's purpose, such as `Cpu0Cst` or `ApCst`.
-- **Source filename** — the name of a local decompiled ASL file. It is not necessarily related to the runtime filename.
+- **Runtime filename** is the name assigned to a table by the Linux kernel, such as `SSDT14`.
+- **ACPI signature** identifies the table type, such as `DSDT`, `SSDT`, or `APIC`.
+- **OEM Table ID** is the firmware-provided identifier describing the table's purpose, such as `Cpu0Cst` or `ApCst`.
+- **OEM Revision** is the revision value stored in the ACPI table header.
 
-Source filenames and runtime filenames must not be treated as interchangeable. The OEM Table ID, table header, and source `DefinitionBlock` are used to correlate available ASL sources with the loaded binary tables.
+The runtime filename and OEM Table ID are different identifiers. Runtime filenames are used to locate tables in sysfs, while OEM Table IDs help identify their firmware-defined purpose.
 
 The word **dynamic** in this document describes the Linux sysfs directory classification. It does not, by itself, establish the exact firmware or ACPI mechanism by which a table was loaded.
 
@@ -97,70 +97,47 @@ These eight tables are associated with CPU power management and performance cont
 
 Their OEM Table IDs indicate the broad purpose of each table. The actual namespace objects and their relationships are examined in later documentation levels.
 
-## 3. Mapping Runtime Tables to Local ASL Sources
+## 3. ACPI Table Overview
 
-The repository contains decompiled ASL sources. Their filenames do not always match the runtime filenames assigned by Linux.
+The runtime inventory contains several broad groups of ACPI tables.
 
-Two separate naming groups must be distinguished:
-
-1. `acpi-real/SSDT*.dsl` — sources corresponding to the static SSDT1–SSDT13 inventory.
-2. Root-level `ssdt*.dsl` — sources corresponding to the dynamically categorized CPU-related tables.
-
-### 3.1 Static SSDT source mapping
-
-| Runtime table | OEM Table ID | Local ASL source |
+| Group | Tables | General purpose |
 |---|---|---|
-| SSDT1 | DptfTabl | `acpi-real/SSDT1.dsl` |
-| SSDT2 | Pmax_Dev | `acpi-real/SSDT2.dsl` |
-| SSDT3 | CpuSsdt | `acpi-real/SSDT3.dsl` |
-| SSDT4 | SaSsdt | `acpi-real/SSDT4.dsl` |
-| SSDT5 | IgfxSsdt | `acpi-real/SSDT5.dsl` |
-| SSDT6 | AdlP_Rvp | `acpi-real/SSDT6.dsl` |
-| SSDT7 | Ther_Rvp | `acpi-real/SSDT7.dsl` |
-| SSDT8 | PtidDevc | `acpi-real/SSDT8.dsl` |
-| SSDT9 | TbtTypeC | `acpi-real/SSDT9.dsl` |
-| SSDT10 | UsbCTabl | `acpi-real/SSDT10.dsl` |
-| SSDT11 | xh_adlLP | `acpi-real/SSDT11.dsl` |
-| SSDT12 | SocGpe | `acpi-real/SSDT12.dsl` |
-| SSDT13 | SocCmn | `acpi-real/SSDT13.dsl` |
+| Core system description | DSDT, FACP, FACS | Main platform description and ACPI firmware interfaces |
+| Interrupt and timer configuration | APIC, HPET, MADT-related platform data | Interrupt controller and timer configuration |
+| PCI and device configuration | MCFG, DMAR | PCI Express configuration space and DMA remapping |
+| Platform and firmware information | BGRT, ECDT, FIDT, FPDT, PHAT, SDEV, TPM2, UEFI, WSMT | Boot, firmware, security, and platform-specific information |
+| Thermal and power management | SSDT1, SSDT2, SSDT6, SSDT7, SSDT8, SSDT12, SSDT13 | Platform power, thermal, and device-related functionality |
+| CPU description and management | SSDT3, SSDT14–SSDT21 | Processor objects, performance states, coordination, HWP, and C-states |
+| Graphics and connectivity | SSDT4, SSDT5, SSDT9, SSDT10, SSDT11 | Integrated graphics, Thunderbolt/USB-C, and USB-related namespace objects |
 
-The `acpi-real` directory uses a numbering scheme associated with the static runtime inventory.
+These groups are functional categories, not separate ACPI namespaces. Objects contributed by different tables are loaded into the system ACPI namespace.
 
-### 3.2 Dynamic CPU SSDT source mapping
+The detailed relationships between tables and namespace objects are covered in Level 2.
 
-The root-level `ssdt*.dsl` files use a different numbering scheme. Their numbers must not be interpreted as runtime table numbers.
+## 4. Modified ACPI Tables
 
-| Runtime table | OEM Table ID | Local ASL source | Main subject |
-|---|---|---|---|
-| SSDT14 | Cpu0Cst | `ssdt16.dsl` | CPU0 C-state definitions |
-| SSDT15 | Cpu0Ist | `ssdt20.dsl` | CPU0 legacy P-state definitions |
-| SSDT16 | Cpu0Psd | `ssdt15.dsl` | CPU0 performance coordination domains |
-| SSDT17 | Cpu0Hwp | `ssdt19.dsl` | CPU0 HWP/CPPC definitions |
-| SSDT18 | ApIst | `ssdt14.dsl` | Additional CPU P-state methods |
-| SSDT19 | ApHwp | `ssdt18.dsl` | Additional CPU HWP methods |
-| SSDT20 | ApPsd | `ssdt17.dsl` | Additional CPU performance-domain methods |
-| SSDT21 | ApCst | `ssdt21.dsl` | Additional CPU C-state methods |
+The active system uses modified versions of two ACPI tables:
 
-The mapping is based on the table identifiers and the contents of the corresponding ASL sources, not on filename numbering.
+- DSDT
+- SSDT11
 
-## 4. DSDT and SSDT11 Overrides
-
-The running system uses an ACPI override archive containing a modified DSDT and an SSDT11 override.
+The modifications are supplied through an ACPI override archive.
 
 The archive is located at:
 
 `/boot/acpi-override.cpio`
 
-It contains the following paths:
+It contains:
 
 ```text
 kernel/firmware/acpi/DSDT.aml
 kernel/firmware/acpi/SSDT11.aml
 ```
 
-The kernel boot messages confirm that both override tables are found and applied during initialization.
+Kernel boot messages confirm that both override tables are found and applied during initialization.
 
-### 4.1 DSDT
+### 4.1 DSDT modification
 
 The original firmware DSDT has the following metadata:
 
@@ -180,13 +157,13 @@ The active runtime DSDT has the following metadata:
 | OEM Revision | `0x0107200A` |
 | Length | 699275 bytes |
 
-The active DSDT includes a modification in the `\_SB.PC00.CNVW.IFUN` method.
+The modification affects the `\_SB.PC00.CNVW.IFUN` method.
 
-The original code directly referenced `RP28.PXSX.WIST()`. The modified code uses `CondRefOf` checks before invoking the method, preventing an access to a namespace object that may not be present.
+The original code directly referenced `RP28.PXSX.WIST()`. The modified code uses `CondRefOf` checks before invoking the method, preventing access to a namespace object that may not be present.
 
 This change applies to the relevant `IFUN` command paths and is intended to make the WLAN-related ACPI method safe when `RP28.PXSX.WIST` is unavailable.
 
-### 4.2 SSDT11
+### 4.2 SSDT11 modification
 
 The active runtime SSDT11 has the following metadata:
 
@@ -196,15 +173,27 @@ The active runtime SSDT11 has the following metadata:
 | OEM Table ID | `xh_adlLP` |
 | OEM Revision | `0x00000001` |
 | Length | 2330 bytes |
-| Local ASL source | `acpi-real/SSDT11.dsl` |
 
-The local ASL source declares OEM Revision `0x00000000` in its `DefinitionBlock`, while the active runtime table reports `0x00000001`.
+The modification addresses duplicate namespace definitions associated with the HS10 USB hub area.
 
-The SSDT11 override addresses duplicate namespace definitions associated with the HS10 USB hub area. Definitions already supplied by the DSDT were removed from the override to avoid duplicate namespace objects.
+Definitions already provided by the DSDT were removed from the SSDT11 override to avoid duplicate namespace objects.
 
 The non-duplicate `BTLY` and `BTLC` definitions are retained.
 
-The purpose of this cleanup is to ensure that the combined DSDT and SSDT namespace does not contain conflicting duplicate definitions.
+The local decompiled ASL source declares OEM Revision `0x00000000` in its `DefinitionBlock`, while the active runtime table reports `0x00000001`.
+
+### 4.3 Source files and modification records
+
+The modified ASL source files are maintained separately from the runtime table inventory:
+
+| ACPI table | Local source file | Modification |
+|---|---|---|
+| DSDT | `dsdt.dsl` | Guarded references to `RP28.PXSX.WIST` in `CNVW.IFUN` |
+| SSDT11 | `ssdt11.dsl` | Removal of duplicate namespace definitions; retention of `BTLY` and `BTLC` |
+
+The exact source changes should be documented as unified diffs against the corresponding original decompiled sources.
+
+These diffs describe the source-level modifications. They are separate from the runtime table inventory and do not replace the ACPI table metadata recorded above.
 
 ## 5. Integrity Validation
 
@@ -235,11 +224,11 @@ The static directory contains the main firmware-provided ACPI table set, includi
 
 The dynamic directory contains eight additional SSDTs associated with CPU power management and performance control.
 
-The repository provides decompiled ASL sources for the static SSDTs and the dynamic CPU-related SSDTs. The source filenames use different numbering schemes, so the mapping tables above should be used when navigating between runtime entries and local files.
+The DSDT and SSDT11 active runtime tables are modified through the ACPI override mechanism described in Section 4.
 
 ## 7. Next Documentation Levels
 
-This page establishes the table inventory and identifies the available ASL sources.
+This page establishes the runtime ACPI table inventory and identifies the two modified tables.
 
 The next levels document the ACPI namespace and its contents:
 

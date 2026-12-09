@@ -11,9 +11,10 @@ The investigation covers:
 - Battery information and status methods.
 - Battery trip-point handling.
 - EC notifications and ASUS firmware integration.
+- Runtime observations of `_BIX`, `_BST`, and `_BTP`.
 - Inactive battery declarations in a separate ACPI branch.
 
-The page distinguishes statically established ASL behavior from hardware semantics that still require runtime verification.
+The page distinguishes statically established ASL behavior from runtime observations and hardware semantics that remain unverified.
 
 ## 2. ACPI Device Topology
 
@@ -131,6 +132,8 @@ The two paths are therefore equivalent with respect to the external-power bit:
 
 In both inspected call sites, a true result causes the method to return early with `Zero`. This shows that the helper participates in EC query and WMI-related firmware logic, not only AC adapter reporting.
 
+The exact user-facing behavior of the WMI `BLAC` method is not established by the helper name alone.
+
 ## 5. Battery Information — _BIX
 
 The active battery implements `_BIX`, the ACPI Extended Battery Information method.
@@ -160,14 +163,47 @@ The helper methods select EC fields from either the `B0...` or `B1...` group, de
 
 `CBIX()` conditionally converts several package values using `DVOT` and a divisor of 1000.
 
-The ASL establishes the arithmetic and package construction, but the complete physical meaning and units of the underlying EC values have not yet been independently verified.
+The ASL establishes the arithmetic and package construction. Runtime observations provide additional evidence for the values returned by the method, but do not independently establish every physical detail of the underlying EC implementation.
+
+### 5.3 Runtime _BIX observation
+
+The observed runtime package contained the following values:
+
+| Index | ACPI field | Observed value |
+|---:|---|---:|
+| 0 | Revision | `0` |
+| 1 | Power Unit | `0` |
+| 2 | Design Capacity | `42067` |
+| 3 | Last Full Charge Capacity | `40633` |
+| 4 | Battery Technology | `1` |
+| 5 | Design Voltage | `11850` |
+| 6 | Design Capacity of Warning | `4029` |
+| 7 | Design Capacity of Low | `402` |
+| 8 | Cycle Count | `120` |
+| 9 | Measurement Accuracy | `950` |
+| 10 | Maximum Sampling Time | `0xFFFFFFFF` |
+| 11 | Minimum Sampling Time | `0xFFFFFFFF` |
+| 12 | Maximum Averaging Interval | `0` |
+| 13 | Minimum Averaging Interval | `0` |
+| 14 | Battery Capacity Granularity 1 | `414` |
+| 15 | Battery Capacity Granularity 2 | `414` |
+| 16 | Model Number | `X160535` |
+| 17 | Serial Number | `123456789` |
+| 18 | Battery Type | `Li` |
+| 19 | OEM Information | `OEM` |
+
+The Power Unit value of zero identifies the ACPI capacity/rate convention as mAh/mA.
+
+The observed design voltage is 11850 mV. The model number, serial number, battery type, and OEM information are supplied through the package's static initial values in the inspected ASL path; they should not be treated as independently verified live EC readings.
+
+These values are runtime observations from one investigation, not a guarantee that the values remain constant over time.
 
 ## 6. Battery Status — _BST
 
 `_BST` returns a four-element package:
 
 | Index | ACPI field |
-|---|---|
+|---:|---|
 | 0 | Battery Status |
 | 1 | Present Rate |
 | 2 | Remaining Capacity |
@@ -239,11 +275,37 @@ If both conditions are true, it adds bit `0x08` to the first element of `PBST`.
 
 This is an OEM extension to the returned status value. Its user-facing meaning has not been established.
 
+### 6.4 Runtime _BST observation
+
+The observed runtime package was:
+
+| Index | ACPI field | Observed value |
+|---:|---|---:|
+| 0 | Battery Status | `0x08` |
+| 1 | Present Rate | `0` |
+| 2 | Remaining Capacity | `32314` |
+| 3 | Present Voltage | `12327` |
+
+The standard charging, discharging, and critical status bits were not set in this sample.
+
+At the time of the corresponding EC RAM inspection:
+
+- `RRAM(0x038F) = 0x50`
+- `RRAM(0x0390) = 0x50`
+
+These values satisfy the OEM condition in `_BST` and explain the observed `0x08` bit.
+
+This establishes the relationship between the observed EC RAM values and the OEM status bit. It does not establish the user-facing meaning of that bit.
+
+### 6.5 Capacity-change notification
+
 The method also compares a value derived from `LFCC` with `BIF2()` and may send:
 
 ```asl
 Notify (BAT0, 0x81)
 ```
+
+The inspected code uses a tolerance derived from `LFCC / 0xC8`. If the absolute difference exceeds that tolerance, the notification is issued.
 
 The exact runtime circumstances of this notification remain to be verified.
 
@@ -261,7 +323,36 @@ The method:
 6. Calls `ECXT(0xA5, ...)`.
 7. Returns `Zero`.
 
-This documents the firmware's conversion and write sequence. The hardware-level interpretation of the EC command and stored threshold has not yet been independently confirmed.
+### 7.1 Runtime arithmetic correlation
+
+The runtime divisor was observed as:
+
+```text
+D = 0x2E4A = 11850
+```
+
+This matches the observed `_BIX[5]` Design Voltage value of 11850.
+
+The runtime converted threshold was:
+
+```text
+T = 0x0154 = 340
+```
+
+The observed `_BIX[6]` Design Capacity of Warning was 4029.
+
+The conversion is consistent with:
+
+\[
+T = \frac{4029 \times 1000}{11850}
+  \approx 340
+\]
+
+This is a strong numerical correlation between the `_BIX` warning-capacity value and the `_BTP` conversion.
+
+It supports the interpretation that the firmware converts the capacity threshold using the battery design voltage before writing the result to EC RAM.
+
+The internal behavior of `ECXT(0xA5, ...)` and the hardware-level meaning of the stored threshold have not been independently established. The observed correlation does not reveal the implementation of the EC command itself.
 
 ## 8. Notifications and ASUS Firmware Integration
 
@@ -269,12 +360,20 @@ Battery state changes are propagated through several firmware paths.
 
 ### 8.1 EC query handling
 
-The EC query method `_QA1` sends:
+The EC query method `_QA1` contains the following sequence when its condition is satisfied:
 
 ```asl
-Notify (BAT0, 0x80)
-Notify (BAT0, 0x81)
+If (DCPS (Zero))
+{
+    Sleep (0x07D0)
+    Notify (BAT0, 0x80)
+    Notify (BAT0, 0x81)
+}
 ```
+
+This establishes an EC query path that can notify the active battery object with both `0x80` and `0x81`.
+
+The exact external event represented by the query and the runtime frequency of this path have not been established here.
 
 The helper `NBAT(Arg0)` sends a notification to the battery object when `BATP(0)` reports battery presence.
 
@@ -283,11 +382,16 @@ The helper `NBAT(Arg0)` sends a notification to the battery object when `BATP(0)
 The method `\_SB.ATKD.SRSC`:
 
 - Writes its argument to EC RAM address `0x038F`.
-- Updates EC RAM addresses `0x07E5`, `0x07E6` and `0x07E7` for selected argument values.
+- Reads EC RAM address `0x07E7`.
+- Updates EC RAM addresses `0x07E5` and `0x07E6` for selected argument values.
 - Sends `Notify(\_SB.PC00.BAT0, 0x80)`.
 - Returns `One`.
 
+The inspected implementation handles argument values `0x80`, `0x50`, and `0x64` in its conditional logic.
+
 This establishes a firmware notification path from the ASUS ATKD namespace to the active battery object.
+
+It also provides a connection to the OEM `_BST` status condition through EC RAM address `0x038F`.
 
 The user-facing meaning of the values written by `SRSC` is not established by this method alone.
 
@@ -325,17 +429,27 @@ These are distinct from the active `\_SB.PC00.BAT0` object. They must not be com
 - The call paths used by `_BIX`, `_BST` and `_BTP`.
 - The package construction and arithmetic in `FBIX`, `CBIX`, `FBST` and `CBST`.
 - The notification paths through EC queries and ATKD.
+- The `ACPS()` call sites in `_QAA` and WMI `BLAC`.
 - The inactive status of the separate `H_EC` battery declarations.
+
+### Confirmed runtime observations
+
+- The observed 20-element `_BIX` package and its values.
+- The observed `_BST` package, including OEM status bit `0x08`.
+- The observed EC RAM values at `0x038F` and `0x0390` that satisfy the OEM status condition.
+- The `_BTP` divisor `11850`, matching `_BIX[5]`.
+- The converted `_BTP` threshold `340`, matching the conversion of `_BIX[6]` using the observed divisor.
 
 ### Not yet established
 
-- Runtime units and physical interpretation of all battery EC fields.
+- Runtime units and physical interpretation of all battery EC fields beyond the ACPI package conventions and observed correlations.
 - The full meaning of the `PUNT` and `DVOT` scaling scheme.
 - The user-facing meaning of the OEM `_BST` status bit `0x08`.
-- The exact runtime conditions that trigger all battery notifications.
-- The hardware-level behavior of the `_BTP` EC command sequence.
+- The exact external event and runtime circumstances associated with all battery notifications.
+- The internal behavior of the `_BTP` EC command `0xA5`.
+- The physical implementation behind the `EPWS` SystemMemory-backed field.
 
-These questions require runtime observations or additional firmware documentation and should not be inferred solely from the ASL names.
+These questions require additional runtime observations or firmware documentation and should not be inferred solely from ASL names.
 
 ## 11. Related Documentation
 

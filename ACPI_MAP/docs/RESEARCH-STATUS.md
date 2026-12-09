@@ -541,7 +541,61 @@ The order can be changed when a new finding provides a strong reason to investig
 9. Keep unresolved questions visible until they are explicitly answered or intentionally closed.
 10. Preserve the original runtime context when values may change with firmware configuration, power state, or connected devices.
 
-## 8. Completion Criteria
+## 08 — Battery and AC Adapter
+
+**Status:** ASL investigation completed; runtime semantics partially pending.
+
+### Confirmed ACPI objects
+
+- Active battery object: `\_SB.PC00.BAT0`, `_HID = PNP0C0A`, `_UID = 0`.
+- AC adapter object: `\_SB.PC00.AC0`, `_HID = ACPI0003`.
+- `AC0._STA` always returns `0x0F`; this reports the ACPI device as present and functional, independently of whether external power is connected.
+- `AC0._PSR` obtains external-power state through `EC0.ACAP()`.
+
+### EC-associated power field
+
+- `EPWS` is an 8-bit field in `OperationRegion (ECW1, SystemMemory, 0xFE0D0380, 0x80)`.
+- Its offset is `0x01`, giving address `0xFE0D0381`.
+- Bit `0x01` represents the external-power state in the inspected ASL paths.
+- Bits `0x02` and `0x04` are tested by `BATP(0)` and `BATP(1)` respectively.
+- `ACAP()` returns `EPWS & 1`.
+- `GPWS()` returns the full `EPWS` value; `ACPS()` returns `GPWS() & 1`.
+- `ACPS()` is called by `EC0._QAA` and `WMI0.BLAC`, in addition to its own definition.
+
+### Battery information and status
+
+- `_BIX` builds the 20-element extended battery information package.
+- Battery data is selected through `BATS(0)` and EC helper methods `BIF0`–`BIF4`, `BIF9`.
+- `FBIX` and `CBIX` perform package population and conditional scaling using `PUNT` and `DVOT`.
+- `_BST` builds the four-element battery status package.
+- `FBST` calculates status, rate, capacity and voltage fields; `CBST` performs additional scaling when required.
+- `_BTP` converts the requested trip point using EC RAM values at `0x03D2` and `0x03D3`, writes the result to `0x08F6` and `0x08F7`, and calls `ECXT(0xA5, ...)`.
+
+### Notifications and firmware integration
+
+- EC query `_QA1` sends battery notifications `0x80` and `0x81`.
+- `NBAT(Arg0)` conditionally forwards a notification to the active battery object.
+- `\_SB.ATKD.SRSC` writes EC RAM and sends `Notify(\_SB.PC00.BAT0, 0x80)`.
+- `_BST` conditionally adds status bit `0x08` when `RRAM(0x0390) >= 0x50` and `RRAM(0x038F) == 0x50`. Its OEM meaning is unresolved.
+- `_BST` also contains a conditional `Notify(BAT0, 0x81)` based on a comparison involving `LFCC` and `BIF2()`.
+
+### Inactive declarations
+
+- `\_SB.PC00.LPCB.H_EC` is a separate ACPI device with `_HID = PNP0C09`, `_UID = 1`.
+- Its `_STA` returns `Zero`.
+- It contains `BAT0`, `BAT1` and `BAT2` declarations whose `_STA` methods also return `Zero`.
+- These declarations must not be confused with the active `\_SB.PC00.BAT0` implementation.
+
+### Remaining questions
+
+- Runtime interpretation and units of the EC battery fields.
+- Physical meaning of the `PUNT` / `DVOT` scaling scheme.
+- Meaning of the OEM `_BST` status bit `0x08`.
+- Runtime behavior of `_BTP` and the EC notification paths.
+
+**Research outcome:** The static ASL call paths and arithmetic have been inspected. Runtime semantics not directly established by the ASL remain explicitly unresolved.
+
+## 99. Completion Criteria
 
 A subsystem investigation is ready for documentation when:
 

@@ -13,7 +13,7 @@ The inventory is based on the contents of:
 
 For each entry, the inventory records the runtime filename, table
 signature, OEM ID, OEM Table ID, OEM Revision, binary length, and
-integrity status where applicable.
+integrity status.
 
 The following distinctions are important:
 
@@ -27,21 +27,18 @@ The following distinctions are important:
     is not necessarily related to the runtime filename.
 
 Source filenames and runtime filenames must not be treated as
-interchangeable. The OEM Table ID, together with the table signature and
+interchangeable. The OEM Table ID, together with the table header and
 source `DefinitionBlock`, is used to correlate available ASL sources
 with the loaded binary tables.
 
-The word *dynamic* in this document describes the Linux sysfs directory
-classification. It does not, by itself, establish the exact firmware or
-ACPI mechanism by which a table was loaded.
+The word **dynamic** in this document describes the Linux sysfs
+directory classification. It does not, by itself, establish the exact
+firmware or ACPI mechanism by which a table was loaded.
 
-This document does not use SHA-256 values to identify source or compiled
-files. A binary produced by recompiling ASL, or by disassembling and
-recompiling AML, may differ at the byte level because of compiler
-versions, generated metadata, or other representation details. A
-different digest alone would not establish a functional difference. The
-table metadata, source mapping, and runtime observations are more useful
-for this architectural inventory.
+Binary hashes are intentionally omitted. A hash identifies the exact
+bytes of a particular binary file; it is not a reliable indicator of
+source-level or functional equivalence after AML compilation or ASL
+decompilation.
 
 ## 2. Runtime ACPI Table Inventory
 
@@ -132,10 +129,6 @@ standard OEM header and checksum interpretation does not apply.
 The `UEFI` entries are retained in the inventory as firmware-provided
 tables, but they are not SSDTs or the DSDT.
 
-The DSDT row describes the **active runtime DSDT**, which is the locally
-modified override. Its relationship to the original firmware table is
-documented in Section 4.
-
 ### 2.2 Dynamic tables
 
 The following tables were found under
@@ -165,8 +158,8 @@ The following tables were found under
 These eight tables provide additional CPU power-management objects.
 
 Their runtime names are assigned independently of the names of the local
-ASL source files. The OEM Table ID, together with the source
-`DefinitionBlock`, is used to correlate them.
+ASL source files. The OEM Table ID and the source `DefinitionBlock` are
+used to establish the correspondence.
 
 ## 3. Source Mapping
 
@@ -241,8 +234,8 @@ follows:
 This mapping is based on the OEM Table IDs in the runtime binary headers
 and the corresponding source `DefinitionBlock` declarations.
 
-The CPU-related tables are examined in greater detail in the later
-namespace, method, dependency, and runtime-validation levels.
+The CPU-related tables are examined in greater detail in the namespace,
+methods and objects, dependencies, and runtime-validation levels.
 
 ## 4. Modified Firmware Tables
 
@@ -251,66 +244,65 @@ binaries.
 
 ### 4.1 DSDT
 
-  Property           Original firmware table   Active runtime override
-  ------------------ ------------------------- -------------------------
-  Runtime filename   `DSDT`                    `DSDT`
-  OEM ID             `_ASUS_`                  `_ASUS_`
-  OEM Table ID       Notebook                  Notebook
-  OEM Revision       `0x01072009`              `0x0107200A`
-  Length             704976 bytes              699275 bytes
+  Property           Original firmware DSDT   Active runtime DSDT
+  ------------------ ------------------------ ----------------------------------
+  Runtime filename   `DSDT`                   `/sys/firmware/acpi/tables/DSDT`
+  OEM ID             `_ASUS_`                 `_ASUS_`
+  OEM Table ID       Notebook                 Notebook
+  OEM Revision       `0x01072009`             `0x0107200A`
+  Length             704976 bytes             699275 bytes
 
 The active DSDT contains guarded reference checks in
-`\_SB.PC00.CNVW.IFUN`. These checks use `CondRefOf` to avoid attempting
-to call `RP28.PXSX.WIST` when that method is unavailable in the
-namespace.
+`\_SB.PC00.CNVW.IFUN` to prevent unresolved references to
+`RP28.PXSX.WIST` when the `RP28.PXSX.WIST` method is unavailable.
 
 The OEM Revision was incremented from `0x01072009` to `0x0107200A` for
 the override.
 
-Working binary:
+The locally maintained working binary is:
 
 `overrides/working/DSDT.aml`
 
-The active runtime DSDT is the locally modified version, not the
-original firmware table.
+The original firmware DSDT and the locally compiled override are
+distinct artifacts. A decompiled and recompiled AML file should not be
+assumed to be byte-for-byte identical to the firmware-provided binary,
+even when the source-level definitions are equivalent.
 
 ### 4.2 SSDT11
 
-  -----------------------------------------------------------------------
-  Property                Original source         Active runtime override
-                          definition              
-  ----------------------- ----------------------- -----------------------
-  Runtime filename        SSDT11                  SSDT11
+  ------------------------------------------------------------------------
+  Property                Original source          Active runtime table
+                          definition               
+  ----------------------- ------------------------ -----------------------
+  Runtime filename        SSDT11                   SSDT11
 
-  Signature               SSDT                    SSDT
+  OEM ID                  INTEL                    INTEL
 
-  OEM ID                  INTEL                   INTEL
+  OEM Table ID            xh_adlLP                 xh_adlLP
 
-  OEM Table ID            xh_adlLP                xh_adlLP
+  OEM Revision            `0x00000000` in the      `0x00000001`
+                          `acpi-real/SSDT11.dsl`   
+                          `DefinitionBlock`        
 
-  OEM Revision            `0x00000000` in the     `0x00000001`
-                          local ASL               
-                          `DefinitionBlock`       
-
-  Active length           ---                     2330 bytes
-  -----------------------------------------------------------------------
+  Length                  2330 bytes               2330 bytes
+  ------------------------------------------------------------------------
 
 The SSDT11 override removes duplicate definitions of objects already
 provided by the DSDT under the HS10 USB hub namespace. The non-duplicate
 `BTLY` and `BTLC` definitions are retained.
 
-The active binary has OEM Revision `0x00000001`, while the corresponding
+The active binary has OEM Revision `0x00000001`. The corresponding
 `acpi-real/SSDT11.dsl` `DefinitionBlock` declares revision `0x00000000`.
 This source/binary metadata difference is recorded rather than silently
 normalized.
 
-Working binary:
+The locally maintained working binary is:
 
 `overrides/working/SSDT11.aml`
 
-The local source tree also contains `acpi-real/SSDT11.aml`. Its presence
-does not imply byte-for-byte identity with the active override; this
-document does not use binary digests to make that claim.
+The original source AML and the locally compiled override are treated as
+separate artifacts. Their binary identity is not assumed from their
+matching table length.
 
 ### 4.3 Active override archive
 
@@ -323,9 +315,9 @@ The archive contains:
 -   `kernel/firmware/acpi/DSDT.aml`
 -   `kernel/firmware/acpi/SSDT11.aml`
 
-The extracted archive contents were checked against the corresponding
-working files. Kernel boot messages also confirmed that both tables were
-overridden during initialization.
+The extracted archive contents were checked against the working files.
+Kernel boot messages also confirmed that both tables were overridden
+during initialization.
 
 ## 5. Integrity Verification
 
@@ -335,18 +327,19 @@ tables:
 1.  The declared table length matches the actual file length.
 2.  The sum of the bytes covered by the declared length is zero modulo
     256.
-3.  The file can be read and its table header fields can be inspected.
+3.  A SHA-256 digest can be calculated for each file.
 
 All standard ACPI tables in the collected static and dynamic inventory
 passed the length and checksum checks.
 
-The FACS entry was detected separately. It does not use the standard
+The `FACS` entry was detected separately. It does not use the standard
 ACPI table header and must not be evaluated using the same checksum
 procedure.
 
-These checks establish the structural integrity of the collected table
-images. They do not prove that every AML object is valid, reachable, or
-active at runtime.
+Cryptographic hashes are not listed in this document. They are
+build-artifact identifiers and can change when AML is decompiled and
+recompiled. The table metadata, source mapping, and runtime validation
+are more relevant to this architectural inventory.
 
 ## 6. Runtime Presence and Loading
 
@@ -383,7 +376,7 @@ Of the 35 static entries:
 -   13 are SSDTs.
 -   3 have the UEFI signature.
 -   1 is FACS, which has a different binary layout.
--   The remaining 18 entries are other ACPI tables.
+-   The remaining entries are standard ACPI description tables.
 
 The inventory establishes the table-level foundation for the rest of the
 ACPI map. It does not yet describe the complete namespace, device

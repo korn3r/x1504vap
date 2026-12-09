@@ -541,7 +541,7 @@ The order can be changed when a new finding provides a strong reason to investig
 9. Keep unresolved questions visible until they are explicitly answered or intentionally closed.
 10. Preserve the original runtime context when values may change with firmware configuration, power state, or connected devices.
 
-## 08 — Battery and AC Adapter
+## 8 — Battery and AC Adapter
 
 **Status:** ASL investigation completed; runtime semantics partially pending.
 

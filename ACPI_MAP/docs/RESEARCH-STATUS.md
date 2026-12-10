@@ -62,7 +62,7 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 **Documented:** I²C controller and touchpad relationships, ACPI peripheral description, and Linux HID/input-device correlation.
 
-**Pending:** Reconcile conflicting touchpad configuration paths only when the relevant AML conditions and runtime values are available together. Keep GNVS, indexed SystemIO, and other configuration sources distinct.
+**Updated:** The touchpad selection and presence paths are now traced across GNVS and indexed SystemIO. Page 04 documents the dynamic HID selection and interrupt-resource branches; Page 10 records the storage interfaces, offsets, runtime correlation, and remaining unknowns. Keep these configuration sources distinct.
 
 ### 4.4 CPU and Power Management — Page 05
 
@@ -110,13 +110,16 @@ Previously established examples include:
 - `SDS7` and `SDS8` use by SPI1/SPI2 device paths.
 - `SDS9` use in the Bluetooth `BTH0._STA` condition.
 - Fingerprint-related `FPNT` HID/status selection.
-- Touchpad configuration outside GNVS in indexed SystemIO fields.
+- Touchpad configuration split between GNVS fields (`TPDT` at `0x40C`, `TPDM` at `0x40D`) and indexed SystemIO fields in `PECM` (`TCTP` at index `0xE4`, bits 0–3; `TPFG` at index `0xE8`).
 
 **Limitations:**
 - The page documents selected GNVS fields, not every field in the region.
 - The complete namespace dump was checked: 2968 node lines counted, matching ACPICA reported 2968.
 - `SDS5`, `SDS6`, and `SDSA` had no AML uses found in the investigated DSDT/SSDT sources; observed values were zero. This bounded search result is not proof of universal non-use.
-- Earlier research identified touchpad configuration details such as `TPDT` that require careful reconciliation with the currently documented runtime HID path. Do not merge distinct fields or branches without tracing AML conditions.
+- Touchpad AML now establishes that `TPDT=0x05` gates the dynamic HID selection in `TPD0._INI`; `TCTP=8` selects `ASUP1301`. The observed runtime HID `ASUP1301` therefore implies that the `TPDT=0x05` branch was selected, although `TPDT` has not been independently read at runtime.
+- `TPD0._STA` requires nonzero `TPFG`, `TCTP`, and `TPDT`. The observed `TPFG=1`, `TCTP=8`, and `_STA=0x0F` are consistent with this condition.
+- `TPDM` selects between GPIO and interrupt resource paths in `_INI`/`_CRS`; its runtime value is not yet established.
+- No AML writes to `TCTP`, `TPFG`, or `TPDM` were found in the investigated DSDT/loaded SSDT sources. Their initializer remains unknown; this bounded search does not exclude writers outside the inspected AML.
 
 **Targeted follow-up:**
 - `UBCB` and `ODV0`–`ODV5` are covered in the USB/UCSI page; keep protocol details there and cross-reference rather than duplicate them.

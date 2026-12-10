@@ -212,6 +212,29 @@ The consolidated map is published in [09-hardware-mapping.md](09-hardware-mappin
 
 Do not treat an ACPI object, PCI function, Linux device, and physical peripheral as interchangeable entities.
 
+
+### 4.15 Conditional THC Devices — Page 09 (new findings)
+
+**Status:** Documented in [09-hardware-mapping.md](09-hardware-mapping.md). The THC descriptions remain in the map even though the two functions were absent in the inspected runtime boot.
+
+**ASL findings:**
+- DSDT declares conditional devices `\\_SB.PC00.THC0` and `THC1`.
+- Their `_ADR` values are `0x00100006` and `0x00100007`, which decode to PCI functions `00:10.6` and `00:10.7` (device 0x10, functions 6 and 7). The earlier check of `00:10.0` and `00:10.1` did not test these functions.
+- Each device reads `VDID` from PCI configuration space and declares its child objects only if the value is not `0xFFFFFFFF`.
+- `_S0W` and `_CRS` additionally require nonzero `TIN0/TIN1`; `_INI` and `_RST` require `TMD0/TMD1 == 1`.
+- `_CRS` calls `TINT(TINx)`. THC-specific `_DSM` handling is guarded by `TMDx`; separate LTR-related UUID handling is outside that guard.
+- THC configuration fields reside in `PNVA`, base `0x73EFE198`, length `0x37A`. No AML assignments to the examined THC fields and no other references to `PNVA/PNVB/PNVL` were found in the checked DSDT and `acpi-real/*.dsl` sources. The external initializer/writer is unknown.
+- Runtime `SBRG=0xFD000000`; identifiers `T010=0x090E0006` and `T011=0x090C0011` resolve through `GGRP/GNMB/GADR` and the separate `\\_SB.GPCL` package to configuration DWORD addresses `0xFD6A0AD0` and `0xFD6A0990`. Their bitmap DWORD is `0xFD6A00BC`, bits 6 and 17 respectively.
+- Each `_INI` sets its bitmap bit with `SHPO`, clears bits 10–12 with `SPMV`, writes a complete DWORD with `SPC0`, and conditionally calls parent-scope `CINI`. No `CINI` declaration was found in the checked sources.
+- Each serialized `_RST` uses its own `RSTL` flag and toggles configuration bit 0 through `SGOV`, with a delay from `T0E0/T0E1`. The physical meaning of this bit is unresolved; do not label it a confirmed electrical reset signal.
+
+**Runtime evidence:**
+- ACPICA: `THC0.VDID=0xFFFFFFFF`, `THC1.VDID=0xFFFFFFFF`; `TMD0/TMD1=0`; `TIN0/TIN1=0`; `T020/T021=0`.
+- Linux checks of the correctly decoded addresses `lspci -nn -s 00:10.6` and `lspci -nn -s 00:10.7` produced no output.
+- Therefore neither function was enumerated in the inspected boot, and the conditional THC child objects were not declared under the observed values. This runtime absence does not invalidate the conditional firmware descriptions.
+
+**Unresolved:** source and initialization time of `PNVA`; exact hardware semantics of configuration and bitmap bits; electrical meaning of the reset toggle; whether another loaded table supplies `CINI`; complete semantics of THC-specific `_DSM` parameters.
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:

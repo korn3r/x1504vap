@@ -222,7 +222,7 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 1. **Targeted GNVS follow-ups** — only unresolved fields or cross-subsystem links; do not repeat completed GNVS work.
 2. **Sleep/wake, WMI, and other candidates** — assess scope and evidence before creating pages.
-3. **Hardware Mapping (Level 09)** — finalize last, integrating verified relationships from all subsystem pages.
+3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.
 

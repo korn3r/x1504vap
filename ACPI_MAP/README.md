@@ -1,27 +1,38 @@
-
 # ASUS Laptop ACPI Map
 
-This repository documents the ACPI implementation of an ASUS laptop running Linux.
+This project documents the ACPI implementation of an ASUS laptop running Linux.
 
-The documentation combines firmware table analysis, ACPI namespace exploration, Linux device enumeration, and runtime validation.
+The documentation combines firmware table and ASL/AML analysis, runtime ACPI namespace inspection, Linux device enumeration, and hardware correlation. It distinguishes firmware declarations from objects actually present at runtime and from devices and behavior confirmed by Linux.
 
 ## Documentation
 
-### Level 1 — ACPI Tables
+The maintained documentation pages are in [`docs/`](docs/). The page numbers are identifiers in the project structure; the research order is not strictly sequential.
 
-- [ACPI Tables](docs/01-acpi-tables.md) — inventory of the loaded ACPI tables, their metadata, and table overrides.
+### ACPI foundations
 
-### Level 2 — ACPI Namespace
+- [ACPI Tables](docs/01-acpi-tables.md) — loaded table inventory, metadata, and table overrides.
+- [ACPI Namespace](docs/02-acpi-namespace.md) — namespace structure and relationships between firmware objects.
 
-- [ACPI Namespace](docs/02-acpi-namespace.md) — structure of the ACPI namespace and relationships between firmware objects.
-
-### Hardware and Platform Subsystems
+### Platform subsystems
 
 - [GPIO Controller](docs/03-gpio-controller.md) — GPIO resources, register access, and ACPI methods.
-- [I²C Controller and Touchpad](docs/04-i2c-and-touchpad.md) — PCI I²C controller, ACPI peripheral declaration, HID device, and Linux input devices.
+- [I²C Controller and Touchpad](docs/04-i2c-and-touchpad.md) — I²C controllers, ACPI peripheral descriptions, HID device, and Linux input devices.
 - [CPU and Power Management](docs/05-cpu-power-management.md) — processor objects, CPPC, HWP, P-states, and C-states.
 - [Audio Architecture](docs/06-audio-architecture.md) — PCI HDA, Realtek codec, ACD, SoundWire, and alternative I²C codec configurations.
 - [ACPI Overrides and WLAN Fix](docs/07-acpi-overrides.md) — modified DSDT, SSDT11, initramfs override mechanism, and WLAN namespace fix.
+- [Battery and AC Adapter](docs/08-battery-and-ac-adapter.md) — battery and external-power ACPI devices, EC interactions, status reporting, and notifications.
+- [GNVS and Platform Configuration](docs/10-gnvs-and-platform-configuration.md) — GNVS layout, selected configuration fields, and conditional device descriptions.
+- [Embedded Controller](docs/11-embedded-controller.md) — EC resources, interfaces, command protocol, and subsystem relationships.
+- [Thermal and Fan Management](docs/12-thermal-and-fan-management.md) — thermal zones, fan devices, EC controls, and ASUS fan-profile interfaces.
+- [PCI and PCI Express Architecture](docs/13-pci-and-pcie-architecture.md) — PCI host bridge, root ports, device topology, firmware-node associations, and Linux drivers.
+- [USB and UCSI](docs/14-usb-and-ucsi.md) — xHCI, root hubs, USB port descriptions, connected devices, Type-C, and the UCSI/EC transport.
+
+### Planned documentation
+
+- **09 — Hardware Mapping:** reserved for the consolidated ACPI-to-hardware map. It will be finalized after the subsystem pages so that it can integrate their verified mappings.
+- **15 — Graphics and OpRegion:** the next planned subsystem investigation.
+
+The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 
 ## Documentation Principles
 
@@ -31,6 +42,8 @@ The documentation distinguishes between:
 - Objects present in the loaded ACPI namespace.
 - Devices and drivers exposed by Linux.
 - Hardware behavior confirmed through runtime testing.
-- Unverified or partially understood firmware behavior.
+- Observations, inferences, and unresolved firmware behavior.
 
-The presence of an ACPI declaration does not necessarily mean that the corresponding device or feature is active in the running system.
+The presence of an ACPI declaration does not necessarily mean that the corresponding device or feature is active in the running system. Runtime values are tied to the inspected firmware configuration and boot session unless stated otherwise.
+
+The maintained pages in `docs/` are the canonical subsystem documentation. Earlier standalone files at the `ACPI_MAP/` root are retained as separate project material and are not part of the current documentation index.

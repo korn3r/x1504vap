@@ -249,7 +249,75 @@ The WLAN works normally with the modified DSDT.
 
 These checks establish the observed runtime behavior. They do not prove that every possible WLAN command path has been exercised.
 
-## 10. Table Integrity
+## 10. Direct WLAN Interface Validation
+
+The vendor-specific `CNVW.IFUN` and `CNVW.EFUN` methods were also evaluated directly through the ACPICA debugger. These checks complement the namespace and operational WLAN checks above; they do not exercise every vendor command.
+
+### 10.1 IFUN interface
+
+The IFUN UUID is:
+
+```text
+7266172c-220b-4b29-814f-75e4dd26b5fd
+```
+
+Its ACPI `ToUUID` serialized byte sequence is:
+
+```text
+2C 17 66 72 0B 22 29 4B 81 4F 75 E4 DD 26 B5 FD
+```
+
+The tested function selections produced:
+
+| Arguments (`Arg0, Arg1, Arg2, Arg3`) | Result |
+|---|---|
+| `0, 0, 0, 0` | One-byte capability buffer; expected `0x1F` from the inspected ASL path |
+| `0, 0, 1, 0` | Integer `0`, consistent with runtime `CVPR=0` |
+| `0, 0, 3, 0` | Integer `1`, consistent with the `CRFI=0` branch result |
+| `0, 1, 0, 0` | One-byte capability buffer; expected `0x00` from the inspected ASL path |
+
+ACPICA displayed the one-byte results as buffers without exposing their byte contents. The expected buffer values above are derived from the ASL implementation and were not independently decoded from the debugger output.
+
+A zeroed CMDT=1 command buffer returned Integer `0`, consistent with the runtime `WGAS` state and the absent optional RP28 path. A zeroed CMDT=3 command buffer also returned Integer `0`, consistent with `PRRS=0`.
+
+### 10.2 EFUN interface and _DSM dispatch
+
+The EFUN UUID is:
+
+```text
+f21202bf-8f78-4dc6-a5b3-1f738e285ade
+```
+
+Its ACPI `ToUUID` serialized byte sequence is:
+
+```text
+BF 02 12 F2 78 8F C6 4D A5 B3 1F 73 8E 28 5A DE
+```
+
+Direct EFUN evaluations for function numbers 1 through 12 returned:
+
+```text
+0, 1, 0x3BFF, 4, 0, 0x0F, 0x0F, 8, 0, 0, 0, 0
+```
+
+These values matched the corresponding configuration fields in the inspected ASL.
+
+The full `_DSM` dispatcher was also checked:
+
+- EFUN UUID, function 1 returned Integer `0`, matching `ACSD`.
+- IFUN UUID, function 1 returned Integer `0`, matching `CVPR`.
+
+**Result:** the tested EFUN/IFUN and `_DSM` dispatch paths matched the inspected AML logic. This is not a validation of every vendor command.
+
+### 10.3 Safety Limits
+
+The following operations were intentionally not performed because they may have hardware side effects:
+
+- IFUN CMDT=2 and CMDT=4.
+- Manual invocation of `CNVW.WRST._RST`.
+- Setting `CNVW.RSTT` to `1`.
+
+## 11. Table Integrity
 
 The installed static and dynamic ACPI tables were checked for structural integrity.
 
@@ -265,7 +333,7 @@ FACS was excluded from the normal table-header and checksum validation because i
 
 This validation checks table integrity. It does not independently prove that every AML method is semantically correct.
 
-## 11. Safety and Maintenance Considerations
+## 12. Safety and Maintenance Considerations
 
 ACPI overrides change firmware-provided platform behavior.
 
@@ -285,7 +353,7 @@ The WLAN fix is intentionally limited to guarding references to an optional meth
 
 The SSDT11 change is limited to resolving duplicate namespace definitions while retaining the required remaining objects.
 
-## 12. Confirmed Findings and Limitations
+## 13. Confirmed Findings and Limitations
 
 The following findings have been established:
 
@@ -311,7 +379,7 @@ The following points are not established by this page:
 
 These should be treated as separate testing and maintenance topics.
 
-## 13. Summary
+## 14. Summary
 
 The laptop uses an initramfs-based ACPI override mechanism to replace the DSDT and SSDT11.
 

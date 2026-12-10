@@ -13,6 +13,8 @@ The firmware contains several related but distinct mechanisms:
 
 These mechanisms should not be treated as a single control path. In particular, standard ACPI cooling-device state changes and ASUS fan-profile selection use different AML methods.
 
+CPU power-constraint profiles exposed through `PPCC`, `TDPL`, and `STDP` are documented separately in [Level 5 — CPU and Power Management](05-cpu-power-management.md). Those PPCC limits should not be assumed to equal the live hardware RAPL limits.
+
 Runtime values in this document represent observations made during the investigation. They are not necessarily permanent firmware defaults.
 
 ## 2. Standard ACPI Thermal Zone

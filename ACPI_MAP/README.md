@@ -30,7 +30,7 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 
 ### Planned documentation
 
-- **09 — Hardware Mapping:** reserved for the consolidated ACPI-to-hardware map. It will be finalized after the subsystem pages so that it can integrate their verified mappings.
+- [Hardware Mapping](docs/09-hardware-mapping.md) — consolidated ACPI-to-hardware relationships, PCI and peripheral mappings, Linux devices, and evidence limitations.
 
 The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 

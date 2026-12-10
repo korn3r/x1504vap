@@ -15,9 +15,11 @@ The work addressed two independent issues:
 1. Duplicate ACPI namespace definitions in `SSDT11`, causing `AE_ALREADY_EXISTS` errors for USB port `HS10`.
 2. An invalid reference to `\_SB.PC00.RP28.PXSX.WIST` in the `CNVW.IFUN` method, causing `AE_NOT_FOUND` errors when the firmware attempted to access a PCIe Root Port device that was not present in the active ACPI namespace.
 
-The original DSDT and SSDT11 tables were modified, compiled, and installed as ACPI overrides.
+The SSDT11 table was modified, compiled, and successfully installed as an ACPI override. A separate source-level DSDT patch was prepared and compiled to guard the missing `RP28.PXSX.WIST` references in `CNVW.IFUN`.
 
-The resulting firmware tables were successfully loaded by the Linux kernel. The previously observed namespace errors disappeared, the affected ACPI methods were tested through the ACPICA debugger, and WLAN functionality was confirmed to work normally.
+Although the replacement DSDT loaded and the WLAN-related checks passed in that test, a later controlled boot comparison showed that replacing the DSDT causes touchpad initialization to fail: GNVS `TPDT` evaluates to zero, `TPD0._STA` returns zero, and the `i2c-ASUP1301:00` client is absent. With the firmware DSDT and the same SSDT11 override, `TPDT=5`, `TPD0._STA=0x0F`, the I²C client is present, and the touchpad works.
+
+**Current configuration:** the DSDT override has been removed. The firmware DSDT is retained, and only the SSDT11 override is used. The DSDT patch below is a potential source fix, not a deployable/validated replacement table.
 
 ---
 
@@ -42,7 +44,7 @@ Important working files:
 - `dsdt.dsl.orig` — original decompiled DSDT, preserved as a reference.
 - `dsdt.aml.orig` — original DSDT binary.
 - `dsdt.dsl` — modified DSDT source.
-- `dsdt.aml` — compiled modified DSDT.
+- `dsdt.aml` — historical compiled test artifact; the replacement DSDT is no longer included in this repository or active override.
 - `SSDT11.dsl` — decompiled SSDT11 source.
 
 ---
@@ -226,7 +228,7 @@ The `CNVW` device itself is located under:
 
 and represents the integrated Intel WLAN-related device at PCI address `00:14.3`. It is not a child of the absent `RP28` device.
 
-### 4.3. Modification
+### 4.3. Potential source modification (not deployed)
 
 The original DSDT contained three unguarded references to:
 
@@ -267,6 +269,8 @@ In particular:
 The changes were intentionally limited to the invalid references and the associated control flow.
 
 No attempt was made to create a fake `RP28` device or redirect the references to another Root Port.
+
+This is a potential source-level correction only. The modified DSDT was successfully compiled and loaded during testing, but it is not used in the current boot configuration because its replacement prevents touchpad initialization.
 
 ### 4.4. DSDT compilation
 
@@ -322,7 +326,7 @@ The three guarded references were confirmed in the decompiled output.
 
 ---
 
-## 5. Runtime Validation of the DSDT Override
+## 5. Historical Runtime Validation of the DSDT Override
 
 After reboot, the kernel log confirmed that the replacement DSDT was loaded and used:
 
@@ -333,7 +337,7 @@ ACPI: DSDT ... Physical table override, new table ...
 ACPI: DSDT ... (v02 _ASUS_ Notebook 0107200A INTL 20241212)
 ```
 
-This confirmed that the modified DSDT was not merely present in the archive but was actually selected by the kernel as the active DSDT.
+This confirmed that the modified DSDT was selected by the kernel during that historical test. It does not establish that the replacement is suitable for normal use; the subsequent touchpad regression test is documented in Section 10.
 
 The corresponding runtime checks showed:
 
@@ -736,15 +740,16 @@ No attempt was made to redirect them to another Root Port.
 
 ---
 
-## 10. Final Runtime Status
+## 10. Runtime Status and Touchpad Regression
 
 After installing the modified tables and rebooting, the following results were observed:
 
 | Item | Result |
 |---|---|
-| Modified DSDT loaded by Linux | Confirmed |
+| Modified DSDT loaded by Linux (historical test) | Confirmed |
 | Modified SSDT11 loaded by Linux | Confirmed |
-| DSDT OEM Revision increased | Confirmed (`0x0107200A`) |
+| Current DSDT | Firmware-provided DSDT, OEM Revision `0x01072009` |
+| Current override archive | SSDT11 only |
 | HS10 duplicate namespace errors | No longer observed |
 | RP28 missing-reference errors | No longer observed |
 | `CNVW.IFUN` available at runtime | Confirmed |
@@ -752,13 +757,53 @@ After installing the modified tables and rebooting, the following results were o
 | `CNVW.IFUN` direct tests | Passed for tested branches |
 | `_DSM → EDSM → EFUN` | Passed |
 | `_DSM → IDSM → IFUN` | Passed |
-| WLAN functionality | Working normally |
+| WLAN functionality | Normal with firmware DSDT + SSDT11 override |
+| Touchpad with firmware DSDT + SSDT11 override | Working |
+| Touchpad with replacement DSDT | Not initialized |
 
-The WLAN device was reported to be operating normally after the changes.
+The replacement DSDT test produced:
 
-No additional WLAN malfunction was observed during the reported validation.
+```text
+TPDT = 0
+TPDM = 0
+\\_SB.PC00.I2C1.TPD0._STA = 0
+i2c-ASUP1301:00 = absent
+```
+
+The control boot with the firmware DSDT and SSDT11 override produced:
+
+```text
+TPDT = 5
+TPDM = 0
+\\_SB.PC00.I2C1.TPD0._STA = 0x0F
+i2c-ASUP1301:00 = present
+```
+
+The touchpad worked in the control configuration. Therefore the DSDT replacement is not part of the current setup, even though the WLAN-related checks in the earlier replacement-DSDT test passed.
 
 ---
+
+### 10.1 Controlled DSDT replacement comparison
+
+The GNVS declaration and the inspected `TPDT` / `TPDM` field layout were identical in the original and modified DSDT source blocks:
+
+```asl
+OperationRegion (GNVS, SystemMemory, 0x73E67000, 0x0D1A)
+```
+
+The inspected DSDT and loaded SSDT sources contained no AML assignments to `TPDT`. The mechanism that initializes or writes this field remains unknown.
+
+**Observed conclusion:** the replacement DSDT boot is associated with `TPDT=0` and failure of touchpad initialization. Retaining the firmware DSDT with SSDT11 gives `TPDT=5` and a working touchpad.
+
+**Unverified hypothesis:** firmware may perform DSDT-related changes or GNVS initialization before the kernel applies the replacement table. Replacing the DSDT may bypass or lose state expected by the touchpad initialization path. This explanation has not been demonstrated and must not be treated as the confirmed root cause.
+
+The current initramfs override archive therefore contains only:
+
+```text
+kernel/firmware/acpi/SSDT11.aml
+```
+
+The replacement DSDT is intentionally excluded.
 
 ## 11. Final Assessment
 
@@ -773,7 +818,7 @@ The affected ACPI methods were tested using `acpidbg`, including both `_DSM` dis
 
 WLAN functionality is currently normal.
 
-The modified DSDT and SSDT11 should therefore be treated as a working baseline. Further changes to the untested state-changing branches or reset methods should only be made if a specific functional issue requires them.
+The SSDT11 override is the currently retained working change. The DSDT source patch remains a potential correction for the missing Root Port reference, but replacing the firmware DSDT causes a touchpad initialization regression and is not recommended in the current configuration. Further DSDT work should first establish how to preserve the firmware-provided GNVS state and touchpad initialization.
 
 ## 12. Important Artifact Checksums
 
@@ -793,4 +838,4 @@ SHA-256:
 3019962e43feef684adf44469991219195e2276c87a4536e4f224f1f5f76093e
 ```
 
-These checksums identify the exact ACPI table binaries used in the validated configuration.
+The DSDT checksum identifies a historical test artifact that has been removed from the repository; it is not part of the current boot configuration. The SSDT11 checksum identifies the retained override binary.

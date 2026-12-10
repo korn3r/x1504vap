@@ -307,8 +307,8 @@ Addresses are calculated from the GNVS base `0x73E67000` and the ASL field offse
 
 The AML for `TPD0` uses two of these fields directly:
 
-- `TPDT` controls the model-selection branch in `TPD0._INI) and is also tested by `TPD0._STA).
-- `TPDM` selects the GPIO/interrupt-resource handling path in `TPD0._INI) and `TPD0._CRS).
+- `TPDT` controls the model-selection branch in `TPD0._INI` and is also tested by `TPD0._STA`.
+- `TPDM` selects the GPIO/interrupt-resource handling path in `TPD0._INI` and `TPD0._CRS`.
 
 The remaining fields in this group are declared in GNVS, but their semantics are not established by the touchpad call sites examined here.
 

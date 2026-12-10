@@ -523,6 +523,9 @@ The following findings have been established:
 - The CPU reports `hwp` and `hwp_epp` capabilities.
 - The firmware contains legacy `_PSS`, `_PCT`, `_PPC`, and `_PSD` interfaces.
 - The investigated C-state description includes C6, C7, and CD entries.
+- SSDT9 defines three PPCC power-constraint profiles using `CPL0()`–`CPL2()`.
+- Runtime `TDPL()` evaluation returned the three profiles ordered by PL1: 28 W, 15 W, and 12 W.
+- The observed `STDP()` level mapping is 0 → 28/55 W, 1 → 15/55 W, and 2 → 12/55 W.
 
 The following details are not fully established:
 
@@ -531,6 +534,8 @@ The following details are not fully established:
 - The runtime mapping of firmware C-state entries to Linux `cpuidle` states.
 - The full semantic meaning of every CPU configuration field.
 - The actual frequency and residency behavior associated with every declared performance or idle state.
+- The Linux-side caller of `STDP()` and whether it is invoked by the active thermal-management stack.
+- The relationship between the PPCC-advertised limits and live RAPL registers, including the observed 55 W PPCC PL2 versus 64 W RAPL PL2.
 
 These topics require separate runtime verification before stronger conclusions can be documented.
 
@@ -541,5 +546,7 @@ The platform uses a combination of ACPI processor declarations, dynamically load
 The DSDT declares 64 processor objects, while Linux reports 10 logical CPUs.
 
 The CPU0 CPPC interface exposes performance values through Linux, and the processor reports HWP and HWP-EPP support.
+
+Separately, the firmware exposes three PPCC power-constraint profiles. The running system's `TDPL()` result confirms their PL1 ordering, and the AML establishes how `STDP()` maps requested levels to the corresponding profiles. The Linux caller and the effect on live RAPL limits remain unresolved.
 
 Legacy performance-state and idle-state descriptions remain present in the firmware tables. Their presence documents firmware capabilities, but does not by itself establish which states or control mechanisms are active at runtime.

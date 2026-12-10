@@ -87,7 +87,7 @@ The distinction is important:
 
 The mapping between firmware processor objects and operating-system CPU identifiers is determined by the platform's ACPI and processor initialization mechanisms.
 
-## 4. Dynamically Loaded CPU SSDTs
+## 4. CPU AML Fragments Loaded at Runtime
 
 The currently loaded static table set contains 13 SSDTs, `SSDT1` through `SSDT13`. The CPU implementation is not represented by eight additional table files under the inspected `/sys/firmware/acpi/tables/dynamic/` directory.
 
@@ -543,7 +543,7 @@ The following findings have been established:
 - CPPC values differ between P-core and E-core groups as recorded in Section 5.
 - The active C-state fragments embedded in loaded `SSDT3` were extracted and disassembled; runtime `_CST` packages for `PR00`–`PR11` match Linux's three ACPI cpuidle descriptors.
 - Eight additional CPU-related SSDTs are present at runtime.
-- The CPU0 `_CPC` package contains 23 elements.
+- The investigated `_CPC` package contains 23 elements; runtime CPPC values distinguish the P-core and E-core groups as recorded in Section 5.
 - Linux exposes the listed CPPC values for CPU0.
 - The CPU reports `hwp` and `hwp_epp` capabilities.
 - The firmware contains legacy `_PSS`, `_PCT`, `_PPC`, and `_PSD` interfaces.

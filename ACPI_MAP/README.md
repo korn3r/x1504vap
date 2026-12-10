@@ -19,7 +19,7 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 - [I²C Controller and Touchpad](docs/04-i2c-and-touchpad.md) — I²C controllers, ACPI peripheral descriptions, HID device, and Linux input devices.
 - [CPU and Power Management](docs/05-cpu-power-management.md) — processor objects, CPPC, HWP, P-states, and C-states.
 - [Audio Architecture](docs/06-audio-architecture.md) — PCI HDA, Realtek codec, ACD, SoundWire, and alternative I²C codec configurations.
-- [ACPI Overrides and WLAN Fix](docs/07-acpi-overrides.md) — modified DSDT, SSDT11, initramfs override mechanism, and WLAN namespace fix.
+- [ACPI Overrides and WLAN Namespace Fix](docs/07-acpi-overrides.md) — SSDT11-only initramfs override, potential DSDT source patch, and touchpad initialization regression caused by DSDT replacement.
 - [Battery and AC Adapter](docs/08-battery-and-ac-adapter.md) — battery and external-power ACPI devices, EC interactions, status reporting, and notifications.
 - [Consolidated Hardware Mapping](docs/09-hardware-mapping.md) — cross-subsystem ACPI-to-hardware mapping, PCI and peripheral associations, Linux devices, and evidence limitations.
 - [GNVS and Platform Configuration](docs/10-gnvs-and-platform-configuration.md) — GNVS layout, selected configuration fields, and conditional device descriptions.

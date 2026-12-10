@@ -116,10 +116,11 @@ Previously established examples include:
 - The page documents selected GNVS fields, not every field in the region.
 - The complete namespace dump was checked: 2968 node lines counted, matching ACPICA reported 2968.
 - `SDS5`, `SDS6`, and `SDSA` had no AML uses found in the investigated DSDT/SSDT sources; observed values were zero. This bounded search result is not proof of universal non-use.
-- Touchpad AML now establishes that `TPDT=0x05` gates the dynamic HID selection in `TPD0._INI`; `TCTP=8` selects `ASUP1301`. The observed runtime HID `ASUP1301` therefore implies that the `TPDT=0x05` branch was selected, although `TPDT` has not been independently read at runtime.
-- `TPD0._STA` requires nonzero `TPFG`, `TCTP`, and `TPDT`. The observed `TPFG=1`, `TCTP=8`, and `_STA=0x0F` are consistent with this condition.
-- `TPDM` selects between GPIO and interrupt resource paths in `_INI`/`_CRS`; its runtime value is not yet established.
-- No AML writes to `TCTP`, `TPFG`, or `TPDM` were found in the investigated DSDT/loaded SSDT sources. Their initializer remains unknown; this bounded search does not exclude writers outside the inspected AML.
+- `TPD0._INI` assigns `ASUP1301` in the `TPDT=0x05` branch when `TCTP=8`. The previously observed ACPI HID `ASUP1301` and Linux client `i2c-ASUP1301:00` identify that initialization path; they do not establish the current `TPDT` value.
+- A later read-only runtime snapshot returned `TPDT=0`, `\\_SB.TCTP=8`, `\\_SB.TPFG=1`, `TPDM=0`, and `TPD0._STA=0`. This agrees with the AML condition: zero `TPDT` makes `_STA` return zero despite nonzero `TPFG` and `TCTP`.
+- An earlier `TPD0._STA=0x0F` observation predates that snapshot and must not be treated as simultaneous with it. The Linux I²C client had been observed already registered; whether Linux re-evaluated `_STA` after the later zero result is unknown.
+- `TPDM=0` selects the GPIO-resource branch in `TPD0._CRS`; `TPDM=1` selects the alternate interrupt-resource branch.
+- The inspected DSDT contains only read references to `TPDT` and `TPDM`; no AML writes to these fields were found. No AML writes to `TCTP` or `TPFG` were found in the investigated DSDT/loaded SSDT sources. The initializer or external writer for these configuration values remains unknown; this bounded search does not exclude writers outside the inspected AML.
 
 **Targeted follow-up:**
 - `UBCB` and `ODV0`–`ODV5` are covered in the USB/UCSI page; keep protocol details there and cross-reference rather than duplicate them.

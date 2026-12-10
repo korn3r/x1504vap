@@ -141,7 +141,7 @@ During `TPD0._INI`, the firmware changes the HID when `TPDT == 0x05`. It then se
 | 13 | `ASUP1411` |
 | Other | `ASUP1200` |
 
-For the observed Linux device, `TCTP=8` and the runtime ACPI `_HID=ASUP1301`. Because the `ASUP1301` assignment is inside the `TPDT == 0x05` branch, this runtime identity implies that the corresponding `_INI` selection branch was taken. This is a conclusion from the AML control flow and observed HID, not an independent runtime read of `TPDT`.
+The Linux I²C client was observed as `i2c-ASUP1301:00`, and the ACPI `_HID` was observed as `ASUP1301`. In the inspected AML, the `ASUP1301` assignment occurs in the `TPDT == 0x05` branch when `TCTP=8`. This identifies the selection path used when `TPD0._INI` ran; it does **not** establish the current value of `TPDT`, because `_HID` is assigned during initialization and is not dynamically recomputed by the shown `_STA` method.
 
 The selected branch also sets the I²C address field `BADR=0x15` and the speed field `SPED=0x00061A80` (400 kHz expressed in the AML resource speed units).
 
@@ -153,14 +153,16 @@ The `TPD0._STA` method reports the device present and enabled only when all thre
 2. `TCTP` is nonzero.
 3. `TPDT` is nonzero.
 
-The observed `_STA=0x0F`, together with the recorded `TPFG=1` and `TCTP=8`, is consistent with those conditions. The selected `ASUP1301` identity further implies the `TPDT=0x05` branch described above.
+A later read-only ACPICA runtime snapshot returned `TPFG=1`, `TCTP=8`, `TPDT=0`, and `TPD0._STA=0`. This is consistent with the AML: although the first two conditions are true, the zero `TPDT` makes `_STA` return zero. An earlier observation recorded `_STA=0x0F`; it belongs to a different observation time and must not be combined with the later snapshot as if the values were simultaneous.
 
-The `TPDM` field selects the interrupt-resource path in `_INI` and `_CRS`:
+The Linux I²C client `i2c-ASUP1301:00` had already been observed in the device hierarchy. Its presence there does not contradict the later `_STA=0`: the available evidence does not establish that Linux re-evaluated `_STA` or removed the existing I²C client after the GNVS value was observed as zero.
+
+The `TPDM` field selects the resource branch in `_INI` and `_CRS`:
 
 - `TPDM=0`: calls `SHPO(GPDI, One)`; `_CRS` combines the I²C resource with the GPIO interrupt resource `SBFG`.
 - `TPDM=1`: calls `SGRA`, `SGII`, and `GRXE`; `_CRS` combines the I²C resource with the interrupt resource `SBFI`.
 
-The runtime value of `TPDM` has not been established, so the active interrupt-resource branch is not identified here.
+The same later runtime snapshot returned `TPDM=0`, so the AML currently selects the GPIO-resource branch. This describes the branch selected when `_CRS` is evaluated; it does not by itself establish the physical wiring or prove that Linux re-requested the resources after the field was read.
 
 The `_DSM` implementation also has a separate path when `TCTP=1`, using the HID-over-I²C UUID. Other `TCTP` values use the ASUS-specific `HIDG`/`TP7G` dispatch path. This is another reason not to treat the model selector as a GNVS field or conflate it with the interrupt selector.
 

@@ -32,7 +32,7 @@ The canonical subsystem documentation is under `ACPI_MAP/docs/`.
 | 06 | `06-audio-architecture.md` | Audio Architecture | Documented |
 | 07 | `07-acpi-overrides.md` | ACPI Overrides and WLAN Fix | Documented |
 | 08 | `08-battery-and-ac-adapter.md` | Battery and AC Adapter | Documented; runtime semantics partly open |
-| 09 | `09-hardware-mapping.md` | Consolidated Hardware Mapping | Planned; finalize last |
+| 09 | `09-hardware-mapping.md` | Consolidated Hardware Mapping | Documented |
 | 10 | `10-gnvs-and-platform-configuration.md` | GNVS and Platform Configuration | Documented; selected fields only |
 | 11 | `11-embedded-controller.md` | Embedded Controller | Documented |
 | 12 | `12-thermal-and-fan-management.md` | Thermal and Fan Management | Documented |
@@ -189,9 +189,9 @@ The page is published with these limitations explicitly stated. No state-changin
 
 ### 4.14 Consolidated Hardware Mapping — Page 09
 
-**Status:** Planned; intentionally last.
+**Status:** Documented.
 
-This page will consolidate mappings already established by subsystem investigations rather than duplicate subsystem explanations.
+The consolidated map is published in [09-hardware-mapping.md](09-hardware-mapping.md). It integrates the verified PCI/PCIe, CPU, EC, battery, graphics, USB, I²C, SPI, audio, thermal, and platform-device relationships without replacing the detailed subsystem pages.
 
 | Layer | Information |
 |---|---|

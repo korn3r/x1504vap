@@ -114,6 +114,56 @@ The relevant identifiers are:
 
 `BADR` supplies the device address used by the ACPI description. Its value, `0x15`, is not the Linux adapter number: the adapter is separately registered as `i2c-11`.
 
+### 5.1 Firmware-selected touchpad identity
+
+The ASL does not hard-code `ASUP1301` as the initial `_HID`. The device starts with:
+
+```asl
+Name (_HID, "XXXX0000")
+```
+
+During `TPD0._INI`, the firmware changes the HID when `TPDT == 0x05`. It then selects the ASUS device identifier according to the four-bit `TCTP` field. The relevant mapping is:
+
+| TCTP | Selected `_HID` |
+|---:|---|
+| 1 | `ASUE1200` |
+| 2 | `ASUF1200` |
+| 3 | `ASUP1200` |
+| 4 | `ASUP1204` |
+| 5 | `ASUE120B` |
+| 6 | `ASUE1300` |
+| 7 | `ASUF1300` |
+| 8 | `ASUP1301` |
+| 9 | `ASUP1303` |
+| 10 | `ASUE1307` |
+| 11 | `ASUE1411` |
+| 12 | `ASUF1411` |
+| 13 | `ASUP1411` |
+| Other | `ASUP1200` |
+
+For the observed Linux device, `TCTP=8` and the runtime ACPI `_HID=ASUP1301`. Because the `ASUP1301` assignment is inside the `TPDT == 0x05` branch, this runtime identity implies that the corresponding `_INI` selection branch was taken. This is a conclusion from the AML control flow and observed HID, not an independent runtime read of `TPDT`.
+
+The selected branch also sets the I²C address field `BADR=0x15` and the speed field `SPED=0x00061A80` (400 kHz expressed in the AML resource speed units).
+
+### 5.2 Device-presence and interrupt-resource conditions
+
+The `TPD0._STA` method reports the device present and enabled only when all three conditions hold:
+
+1. `TPFG` is nonzero.
+2. `TCTP` is nonzero.
+3. `TPDT` is nonzero.
+
+The observed `_STA=0x0F`, together with the recorded `TPFG=1` and `TCTP=8`, is consistent with those conditions. The selected `ASUP1301` identity further implies the `TPDT=0x05` branch described above.
+
+The `TPDM` field selects the interrupt-resource path in `_INI` and `_CRS`:
+
+- `TPDM=0`: calls `SHPO(GPDI, One)`; `_CRS` combines the I²C resource with the GPIO interrupt resource `SBFG`.
+- `TPDM=1`: calls `SGRA`, `SGII`, and `GRXE`; `_CRS` combines the I²C resource with the interrupt resource `SBFI`.
+
+The runtime value of `TPDM` has not been established, so the active interrupt-resource branch is not identified here.
+
+The `_DSM` implementation also has a separate path when `TCTP=1), using the HID-over-I²C UUID. Other `TCTP` values use the ASUS-specific `HIDG`/`TP7G` dispatch path. This is another reason not to treat the model selector as a GNVS field or conflate it with the interrupt selector.
+
 ## 6. Linux I²C Device
 
 Linux registers the peripheral as:

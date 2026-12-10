@@ -83,7 +83,7 @@ The `_UID` identifies each processor object within the ACPI description. It shou
 The distinction is important:
 
 - ACPI namespace: 64 processor objects are declared.
-- Linux runtime topology: 10 logical CPUs are reported.
+- Linux runtime topology: 12 logical CPUs were online in the HT-enabled run; an earlier HT-disabled run exposed 10.
 
 The mapping between firmware processor objects and operating-system CPU identifiers is determined by the platform's ACPI and processor initialization mechanisms.
 

@@ -387,6 +387,8 @@ The observed values are:
 | `CTNL` | 2 |
 | `CLCK` | 0 |
 | `CLVL` | 3 |
+| `CTCL` | 0 |
+| `MNTR` | 13 |
 
 These conditions allow the three-level branch to run.
 
@@ -418,7 +420,15 @@ The method was evaluated on the running system. It returned:
 ]
 ```
 
-The first values decode to 28,000, 15,000, and 12,000 mW respectively, confirming the descending PL1 order. The third values correspond to the original profile identifiers (2, 0, 1), consistent with `LEV0`–`LEV2`. The remaining package elements are preserved above as raw returned values; their complete semantics are not assigned here.
+The returned package decodes as follows:
+
+| Returned position | PL1 | CTC | TAR + 1 | Original profile |
+|---:|---:|---:|---:|---|
+| 0 | 28,000 mW | 2 | 25 | `CPL2()` |
+| 1 | 15,000 mW | 0 | 14 | `CPL0()` |
+| 2 | 12,000 mW | 1 | 8 | `CPL1()` |
+
+This confirms the descending PL1 order and the profile identifiers (2, 0, 1), consistent with `LEV0`–`LEV2`. The `CTC` and `TAR + 1` labels are retained from the investigated package interpretation; no additional semantic meaning is assigned here.
 
 ### 10.6. STDP: selecting a profile
 
@@ -454,6 +464,8 @@ The following parts of the mechanism have been established:
 The Linux-side caller of `STDP()` has not yet been identified. The actual `STDP()` operation has not been invoked as part of this investigation, because it changes the package and sends an ACPI notification.
 
 The relationship between these advertised PPCC constraints and the live hardware RAPL limits must be verified separately. A value published in an ACPI package is not, by itself, proof that the corresponding PL1 or PL2 value has been programmed into the processor's power-limit registers.
+
+In the separate RAPL investigation, the observed hardware limits included PL1 = 15 W and PL2 = 64 W. These readings must not be conflated with the PPCC profile values: all three firmware profiles advertise PL2 = 55 W, while the observed RAPL PL2 was 64 W. The observations were obtained through different inspection paths; the exact relationship and timing between profile publication, operating-system policy, and hardware register programming remain to be established.
 
 The firmware profiles examined here provide a maximum PL1 of 28 W and PL2 of 55 W. They do not provide the target combination PL1 = 30 W and PL2 = 64 W.
 

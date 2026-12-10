@@ -40,7 +40,7 @@ The following entries were found directly under `/sys/firmware/acpi/tables/`.
 | DBG2 | DBG2 | `_ASUS_` | Notebook | `0x01072009` | 84 |
 | DBGP | DBGP | `_ASUS_` | Notebook | `0x01072009` | 52 |
 | DMAR | DMAR | `INTEL` | EDK2 | `0x00000002` | 136 |
-| DSDT | DSDT | `_ASUS_` | Notebook | `0x0107200A` | 699275 |
+| DSDT | DSDT | `_ASUS_` | Notebook | `0x01072009` | 704976 |
 | ECDT | ECDT | OEM | OEM | `0x00000001` | 193 |
 | FACP | FACP | `_ASUS_` | Notebook | `0x01072009` | 276 |
 | FACS | FACS | — | — | — | 64 |
@@ -124,85 +124,29 @@ These groups are functional categories, not separate ACPI namespaces. Objects co
 
 The detailed relationships between tables and namespace objects are covered in Level 2.
 
-## 4. Modified ACPI Tables
+## 4. ACPI Override Status
 
-The active system uses modified versions of two ACPI tables:
+The current boot configuration uses the firmware-provided DSDT and an SSDT11 override. The DSDT replacement was removed after a controlled boot test showed that it prevents touchpad initialization.
 
-- DSDT
-- SSDT11
-
-The modifications are supplied through an ACPI override archive.
-
-The archive is located at:
-
-`/boot/acpi-override.cpio`
-
-It contains:
+The current archive is `/boot/acpi-override.cpio`. Its ACPI payload is:
 
 ```text
-kernel/firmware/acpi/DSDT.aml
 kernel/firmware/acpi/SSDT11.aml
 ```
 
-Kernel boot messages confirm that both override tables are found and applied during initialization.
+The kernel boot log confirms that SSDT11 is found and applied. The DSDT is supplied by firmware.
 
-### 4.1 DSDT modification
+### 4.1 DSDT WLAN patch — prepared, not deployed
 
-The original firmware DSDT has the following metadata:
+The firmware DSDT has OEM ID `_ASUS_`, OEM Table ID `Notebook`, OEM Revision `0x01072009`, length 704,976 bytes, and compiler version `20200717`.
 
-| Property | Value |
-|---|---|
-| OEM ID | `_ASUS_` |
-| OEM Table ID | Notebook |
-| OEM Revision | `0x01072009` |
-| Length | 704976 bytes |
+A source-level patch was prepared for `\\_SB.PC00.CNVW.IFUN`. It guards the three references to `^^RP28.PXSX.WIST()` with `CondRefOf`, so the optional method is called only if the reference exists. This remains a potential source fix; it is not installed as a DSDT override.
 
-The active runtime DSDT has the following metadata:
+A boot test with the replacement DSDT showed `TPDT=0`, `TPD0._STA=0`, and no `i2c-ASUP1301:00` client. The touchpad did not initialize. The control boot with the firmware DSDT and the same SSDT11 override produced `TPDT=5`, `TPD0._STA=0x0F`, and the I²C client; the touchpad worked.
 
-| Property | Value |
-|---|---|
-| OEM ID | `_ASUS_` |
-| OEM Table ID | Notebook |
-| OEM Revision | `0x0107200A` |
-| Length | 699275 bytes |
-
-The modification affects the `\_SB.PC00.CNVW.IFUN` method.
-
-The original code directly referenced `RP28.PXSX.WIST()`. The modified code uses `CondRefOf` checks before invoking the method, preventing access to a namespace object that may not be present.
-
-This change applies to the relevant `IFUN` command paths and is intended to make the WLAN-related ACPI method safe when `RP28.PXSX.WIST` is unavailable.
+The cause of the GNVS value difference is not established. Firmware-side changes or initialization before the kernel applies the replacement table are a hypothesis only.
 
 ### 4.2 SSDT11 modification
-
-The active runtime SSDT11 has the following metadata:
-
-| Property | Value |
-|---|---|
-| OEM ID | `INTEL` |
-| OEM Table ID | `xh_adlLP` |
-| OEM Revision | `0x00000001` |
-| Length | 2330 bytes |
-
-The modification addresses duplicate namespace definitions associated with the HS10 USB hub area.
-
-Definitions already provided by the DSDT were removed from the SSDT11 override to avoid duplicate namespace objects.
-
-The non-duplicate `BTLY` and `BTLC` definitions are retained.
-
-The local decompiled ASL source declares OEM Revision `0x00000000` in its `DefinitionBlock`, while the active runtime table reports `0x00000001`.
-
-### 4.3 Source files and modification records
-
-The modified ASL source files are maintained separately from the runtime table inventory:
-
-| ACPI table | Local source file | Modification |
-|---|---|---|
-| DSDT | `dsdt.dsl` | Guarded references to `RP28.PXSX.WIST` in `CNVW.IFUN` |
-| SSDT11 | `ssdt11.dsl` | Removal of duplicate namespace definitions; retention of `BTLY` and `BTLC` |
-
-The exact source changes should be documented as unified diffs against the corresponding original decompiled sources.
-
-These diffs describe the source-level modifications. They are separate from the runtime table inventory and do not replace the ACPI table metadata recorded above.
 
 ## 5. Integrity Validation
 
@@ -225,11 +169,11 @@ The inspected current runtime inventory contains 35 entries in the main ACPI tab
 
 The two extracted C-state fragments (`CPU0CST` and `APCST`) are documented separately by their embedded AML header metadata and lengths. They must not be added to the 35-file count as if they were present as independent files in `/sys/firmware/acpi/tables/`.
 
-The DSDT and SSDT11 active runtime tables are modified through the ACPI override mechanism described in Section 4.
+The firmware-provided DSDT is active. Only SSDT11 is replaced through the ACPI override mechanism described in Section 4.
 
 ## 7. Next Documentation Levels
 
-This page establishes the runtime ACPI table inventory and identifies the two modified tables.
+This page establishes the runtime ACPI table inventory and records the current SSDT11 override and the prepared-but-not-deployed DSDT source patch.
 
 The next levels document the ACPI namespace and its contents:
 

@@ -139,9 +139,15 @@ Previously established examples include:
 
 **Documented:** PCI root bridge, root ports, PCI BDF topology, bridge chains, `_ADR` decoding, conditional VMD-related namespace objects, `firmware_node` associations, and Linux driver correlation.
 
-**Important distinction:** PCI function `0000:00:06.0` and the VMD-managed downstream bridge at `10000:e0:06.0` have separate runtime firmware-node paths. Do not claim a direct named `VMD0.PEG0` firmware-node match where sysfs exposes generic `device:NN` nodes.
+**Runtime firmware-node correlation updated:** A complete sysfs inspection recorded the `path`, `_ADR`, and `_STA` attributes where exposed, alongside the Linux firmware-node symlink and driver association.
 
-**Pending:** Preserve unresolved or indirect namespace-to-PCI correlations as such. Update only when new runtime topology or firmware evidence is available.
+- PCI `0000:00:06.0` resolves through Linux node `device:04` to ACPI `\\_SB_.PC00.PEG0`, with `_ADR=0x00060000` and `_STA=0x0F`.
+- PCI `10000:e0:06.0` resolves through `device:8f/device:aa` to ACPI `\\_SB_.PC00.VMD0.PEG0`, with `_ADR=0x8030FFFF`.
+- These are distinct `PEG0` objects in separate namespace branches. Generic Linux names such as `device:04` and `device:aa` are not ACPI object names.
+- The Level 13 table now records all enumerated PCI functions from the inventory, including functions for which no `firmware_node` symlink was observed. Missing sysfs attributes are explicitly marked as not exposed rather than assigned inferred values.
+- Driver presence is based on actual driver symlinks; a missing link is not a driver named `driver`.
+
+**Remaining limitation:** The lack of a `firmware_node` symlink in this inspection does not prove that no firmware description exists elsewhere. Preserve such cases as unassociated in the collected runtime evidence rather than inferring an ACPI path.
 
 ### 4.12 USB and UCSI — Page 14
 

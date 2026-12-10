@@ -134,12 +134,12 @@ Linux sysfs confirms the runtime association:
 ```text
 PCI 0000:00:06.0
   firmware_node: .../PNP0A08:00/device:04
-  ACPI path:     \\_SB_.PC00.PEG0
+  ACPI path:     \_SB_.PC00.PEG0
   _ADR:          0x00060000
   _STA:          0x0F
 ```
 
-The generic Linux firmware-node name `device:04` is the sysfs name for the ACPI object `\\_SB_.PC00.PEG0`; these are not separate objects.
+The generic Linux firmware-node name `device:04` is the sysfs name for the ACPI object `\_SB_.PC00.PEG0`; these are not separate objects.
 
 The PCI function is identified by Linux as an Intel RST VMD Managed Controller (8086:09AB). The ACPI name `PEG0` is a firmware namespace label and must not be interpreted as proof that this PCI function is a graphics device.
 
@@ -149,7 +149,7 @@ The integrated graphics adapter is separately enumerated as:
 0000:00:02.0 — Intel Raptor Lake-U Graphics (8086:A7AC)
 ```
 
-Its Linux firmware-node path is `LNXVIDEO:00`, while the exposed ACPI namespace path is `\\_SB_.PC00.GFX0` (with `_HID = LNXVIDEO` and `_ADR = 0x00020000`).
+Its Linux firmware-node path is `LNXVIDEO:00`, while the exposed ACPI namespace path is `\_SB_.PC00.GFX0` (with `_HID = LNXVIDEO` and `_ADR = 0x00020000`).
 
 The other conventional PEG declarations were evaluated successfully, but their corresponding PCI functions were not present in the supplied `lspci` inventory.
 
@@ -297,7 +297,7 @@ Its Linux `firmware_node` symlink resolves through generic sysfs node names:
 The firmware-node `path` attribute identifies the actual ACPI namespace object:
 
 ```text
-\\_SB_.PC00.VMD0.PEG0
+\_SB_.PC00.VMD0.PEG0
 ```
 
 Runtime attributes:
@@ -524,32 +524,30 @@ This branch is visible in the PCI topology beneath the VMD controller.
 
 ## 9. ACPI Firmware-Node Correlation
 
-Linux exposes ACPI associations through each PCI device's `firmware_node` symlink.
-
 Linux exposes ACPI associations through each PCI device's `firmware_node` symlink. For devices with an ACPI companion, the sysfs `path` attribute provides the namespace path, while the symlink basename (for example, `device:64`) is only Linux's generated firmware-node name.
 
 The following table combines the PCI inventory with the latest runtime sysfs inspection.
 
 | PCI BDF | ACPI namespace path | Linux firmware-node suffix | Runtime `_ADR` | Runtime `_STA` | Bound driver |
 |---|---|---|---:|---:|---|
-| `0000:00:00.0` | `\\_SB_.PC00.MC__` | `device:37` | `0x00000000` | Not exposed | `igen6_edac` |
-| `0000:00:02.0` | `\\_SB_.PC00.GFX0` | `LNXVIDEO:00` | `0x00020000` | Not exposed | `i915` |
-| `0000:00:04.0` | `\\_SB_.PC00.TCPU` | `device:49` | `0x00040000` | `0x0F` | `proc_thermal_pci` |
-| `0000:00:06.0` | `\\_SB_.PC00.PEG0` | `device:04` | `0x00060000` | `0x0F` | No driver link observed |
-| `0000:00:08.0` | `\\_SB_.PC00.GNA0` | `device:4b` | `0x00080000` | Not exposed | No driver link observed |
+| `0000:00:00.0` | `\_SB_.PC00.MC__` | `device:37` | `0x00000000` | Not exposed | `igen6_edac` |
+| `0000:00:02.0` | `\_SB_.PC00.GFX0` | `LNXVIDEO:00` | `0x00020000` | Not exposed | `i915` |
+| `0000:00:04.0` | `\_SB_.PC00.TCPU` | `device:49` | `0x00040000` | `0x0F` | `proc_thermal_pci` |
+| `0000:00:06.0` | `\_SB_.PC00.PEG0` | `device:04` | `0x00060000` | `0x0F` | No driver link observed |
+| `0000:00:08.0` | `\_SB_.PC00.GNA0` | `device:4b` | `0x00080000` | Not exposed | No driver link observed |
 | `0000:00:0a.0` | No firmware-node symlink observed | — | — | — | `intel_vsec` |
-| `0000:00:0e.0` | `\\_SB_.PC00.VMD0` | `device:8f` | `0x000e0000` | Not exposed | `vmd` |
-| `0000:00:14.0` | `\\_SB_.PC00.XHCI` | `device:4d` | `0x00140000` | Not exposed | `xhci_hcd` |
+| `0000:00:0e.0` | `\_SB_.PC00.VMD0` | `device:8f` | `0x000e0000` | Not exposed | `vmd` |
+| `0000:00:14.0` | `\_SB_.PC00.XHCI` | `device:4d` | `0x00140000` | Not exposed | `xhci_hcd` |
 | `0000:00:14.2` | No firmware-node symlink observed | — | — | — | No driver link observed |
-| `0000:00:14.3` | `\\_SB_.PC00.CNVW` | `device:79` | `0x00140003` | Not exposed | `iwlwifi` |
-| `0000:00:15.0` | `\\_SB_.PC00.I2C0` | `device:63` | `0x00150000` | Not exposed | `intel-lpss` |
-| `0000:00:15.1` | `\\_SB_.PC00.I2C1` | `device:64` | `0x00150001` | Not exposed | `intel-lpss` |
-| `0000:00:16.0` | `\\_SB_.PC00.HECI` | `device:8c` | `0x00160000` | Not exposed | `mei_me` |
-| `0000:00:1f.0` | `\\_SB_.PC00.LPCB` | `device:06` | `0x001f0000` | Not exposed | No driver link observed |
-| `0000:00:1f.3` | `\\_SB_.PC00.HDAS` | `device:61` | `0x001f0003` | Not exposed | `snd_hda_intel` |
-| `0000:00:1f.4` | `\\_SB_.PC00.SBUS` | `device:4c` | `0x001f0004` | Not exposed | `i801_smbus` |
+| `0000:00:14.3` | `\_SB_.PC00.CNVW` | `device:79` | `0x00140003` | Not exposed | `iwlwifi` |
+| `0000:00:15.0` | `\_SB_.PC00.I2C0` | `device:63` | `0x00150000` | Not exposed | `intel-lpss` |
+| `0000:00:15.1` | `\_SB_.PC00.I2C1` | `device:64` | `0x00150001` | Not exposed | `intel-lpss` |
+| `0000:00:16.0` | `\_SB_.PC00.HECI` | `device:8c` | `0x00160000` | Not exposed | `mei_me` |
+| `0000:00:1f.0` | `\_SB_.PC00.LPCB` | `device:06` | `0x001f0000` | Not exposed | No driver link observed |
+| `0000:00:1f.3` | `\_SB_.PC00.HDAS` | `device:61` | `0x001f0003` | Not exposed | `snd_hda_intel` |
+| `0000:00:1f.4` | `\_SB_.PC00.SBUS` | `device:4c` | `0x001f0004` | Not exposed | `i801_smbus` |
 | `0000:00:1f.5` | No firmware-node symlink observed | — | — | — | `intel-spi` |
-| `10000:e0:06.0` | `\\_SB_.PC00.VMD0.PEG0` | `device:8f/device:aa` | `0x8030FFFF` | Not exposed | `pcieport` |
+| `10000:e0:06.0` | `\_SB_.PC00.VMD0.PEG0` | `device:8f/device:aa` | `0x8030FFFF` | Not exposed | `pcieport` |
 | `10000:e1:00.0` | No firmware-node symlink observed | — | — | — | `nvme` |
 
 “No firmware-node symlink observed” describes this sysfs inspection only. It does not prove that no firmware description exists elsewhere. Likewise, “Not exposed” means the corresponding attribute was absent from the inspected firmware-node directory; it is not an inferred ACPI return value.

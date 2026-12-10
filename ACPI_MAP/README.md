@@ -26,11 +26,11 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 - [Thermal and Fan Management](docs/12-thermal-and-fan-management.md) — thermal zones, fan devices, EC controls, and ASUS fan-profile interfaces.
 - [PCI and PCI Express Architecture](docs/13-pci-and-pcie-architecture.md) — PCI host bridge, root ports, device topology, firmware-node associations, and Linux drivers.
 - [USB and UCSI](docs/14-usb-and-ucsi.md) — xHCI, root hubs, USB port descriptions, connected devices, Type-C, and the UCSI/EC transport.
+- [Graphics and OpRegion](docs/15-graphics-and-opregion.md) — Intel graphics ACPI namespace, OpRegion discovery and layout, SCI/ASLE mailboxes, display enumeration, and Linux i915 integration.
 
 ### Planned documentation
 
 - **09 — Hardware Mapping:** reserved for the consolidated ACPI-to-hardware map. It will be finalized after the subsystem pages so that it can integrate their verified mappings.
-- **15 — Graphics and OpRegion:** the next planned subsystem investigation.
 
 The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 

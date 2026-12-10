@@ -280,25 +280,35 @@ The presence of a declaration in this hierarchy does not by itself establish tha
 
 ### 5.4 VMD PEG0 and the PCIe Bridge
 
-The VMD-specific ACPI node:
+The VMD-specific ACPI namespace contains a device named:
 
 ```text
 \_SB.PC00.VMD0.PEG0
 ```
 
-is associated with the PCI bridge:
+Its runtime `_ADR` value is `0x8030FFFF`.
+
+Linux enumerates the corresponding VMD-managed PCIe bridge at:
 
 ```text
 10000:e0:06.0
 ```
 
-Linux identifies this bridge as:
+The bridge is identified as:
 
 - Intel Raptor Lake PCI Express 4.0 Graphics Port
 - PCI ID: `8086:A74D`
 - Driver: `pcieport`
 
-The bridge leads to the following downstream device:
+Its `firmware_node` resolves to the generic ACPI path:
+
+```text
+\_SB.PC00.device:8f.device:aa
+```
+
+This path is nested beneath the ACPI firmware node associated with the VMD controller. However, Linux does not expose the named `VMD0.PEG0` path in this `firmware_node` link. The association with the VMD PEG0 function is based on the firmware namespace structure and the observed PCI topology, not on a direct named `firmware_node` match.
+
+The bridge leads to:
 
 ```text
 10000:e1:00.0 — Micron Technology Inc. 2400 NVMe SSD (1344:5413)
@@ -314,8 +324,6 @@ The observed PCI path is:
 ```
 
 This establishes the VMD-related PCI topology visible to Linux.
-
-The NVMe device's sysfs `firmware_node` does not resolve to a separate named ACPI device in the supplied mapping. Its Linux PCI hierarchy places it beneath the VMD-managed bridge.
 
 ## 6. VMD Storage-Related ACPI Nodes
 

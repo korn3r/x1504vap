@@ -40,7 +40,7 @@ The canonical subsystem documentation is under `ACPI_MAP/docs/`.
 | 14 | `14-usb-and-ucsi.md` | USB and UCSI | Documented; Type-C runtime behavior partly open |
 | 15 | `15-graphics-and-opregion.md` | Graphics and OpRegion | Documented; runtime event paths partly unobserved |
 
-Page numbers are stable identifiers, not a strict research sequence. Page 09 is intentionally reserved for the consolidated hardware map and will be completed after the subsystem pages.
+Page numbers are stable identifiers, not a strict research sequence. Page 09 consolidates the hardware relationships established across the subsystem investigations.
 
 The project index is maintained in [the ACPI_MAP README](../README.md).
 

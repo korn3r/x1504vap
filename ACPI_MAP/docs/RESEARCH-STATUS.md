@@ -141,8 +141,8 @@ Previously established examples include:
 
 **Runtime firmware-node correlation updated:** A complete sysfs inspection recorded the `path`, `_ADR`, and `_STA` attributes where exposed, alongside the Linux firmware-node symlink and driver association.
 
-- PCI `0000:00:06.0` resolves through Linux node `device:04` to ACPI `\\_SB_.PC00.PEG0`, with `_ADR=0x00060000` and `_STA=0x0F`.
-- PCI `10000:e0:06.0` resolves through `device:8f/device:aa` to ACPI `\\_SB_.PC00.VMD0.PEG0`, with `_ADR=0x8030FFFF`.
+- PCI `0000:00:06.0` resolves through Linux node `device:04` to ACPI `\_SB_.PC00.PEG0`, with `_ADR=0x00060000` and `_STA=0x0F`.
+- PCI `10000:e0:06.0` resolves through `device:8f/device:aa` to ACPI `\_SB_.PC00.VMD0.PEG0`, with `_ADR=0x8030FFFF`.
 - These are distinct `PEG0` objects in separate namespace branches. Generic Linux names such as `device:04` and `device:aa` are not ACPI object names.
 - The Level 13 table now records all enumerated PCI functions from the inventory, including functions for which no `firmware_node` symlink was observed. Missing sysfs attributes are explicitly marked as not exposed rather than assigned inferred values.
 - Driver presence is based on actual driver symlinks; a missing link is not a driver named `driver`.

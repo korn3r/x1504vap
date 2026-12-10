@@ -282,17 +282,39 @@ A USB device was observed at USB port `1-7`:
 
 The USB device is a separate observation. Its relationship, if any, to the ACPI SPI fingerprint descriptions has not been established.
 
-## 6. Touchpad Configuration Is Not Stored in GNVS
+## 6. Touchpad Configuration Uses Both GNVS and Indexed SystemIO
 
-The touchpad configuration provides an important example of firmware state stored outside the GNVS region.
+The active touchpad device is `\\_SB.PC00.I2C1.TPD0`. Its configuration is split across two distinct firmware data interfaces: GNVS fields and an indexed `SystemIO` region. These fields must not be grouped together as if they shared one storage region.
 
-The touchpad device is:
+### 6.1 GNVS touchpad fields
 
-```text
-\_SB.PC00.I2C1.TPD0
-```
+The GNVS field sequence begins at offset `0x3FA` with `APPE`. The touchpad-related fields have these offsets:
 
-Its configuration fields `TCTP` and `TPFG` are declared in an `IndexField` backed by a `SystemIO` OperationRegion:
+| Field | Size | GNVS offset | Absolute address |
+|---|---:|---:|---:|
+| `TPLT` | 1 byte | `0x406` | `0x73E67406` |
+| `TPLM` | 1 byte | `0x407` | `0x73E67407` |
+| `TPLB` | 1 byte | `0x408` | `0x73E67408` |
+| `TPLH` | 2 bytes | `0x409` | `0x73E67409` |
+| `TPLS` | 1 byte | `0x40B` | `0x73E6740B` |
+| `TPDT` | 1 byte | `0x40C` | `0x73E6740C` |
+| `TPDM` | 1 byte | `0x40D` | `0x73E6740D` |
+| `TPDB` | 1 byte | `0x40E` | `0x73E6740E` |
+| `TPDH` | 2 bytes | `0x40F` | `0x73E6740F` |
+| `TPDS` | 1 byte | `0x411` | `0x73E67411` |
+
+Addresses are calculated from the GNVS base `0x73E67000) and the ASL field offsets.
+
+The AML for `TPD0) uses two of these fields directly:
+
+- `TPDT) controls the model-selection branch in `TPD0._INI) and is also tested by `TPD0._STA).
+- `TPDM) selects the GPIO/interrupt-resource handling path in `TPD0._INI) and `TPD0._CRS).
+
+The remaining fields in this group are declared in GNVS, but their semantics are not established by the touchpad call sites examined here.
+
+### 6.2 Indexed SystemIO configuration
+
+The model and presence fields `TCTP) and `TPFG) are not GNVS fields. They are declared in an indexed I/O field:
 
 ```asl
 OperationRegion (PECM, SystemIO, 0x72, 0x02)
@@ -305,6 +327,7 @@ Field (PECM, ByteAcc, Lock, Preserve)
 
 IndexField (EIND, EDAT, ByteAcc, NoLock, Preserve)
 {
+    Offset (0xD0),
     ...
     TCTP, 4,
     RES4, 2,
@@ -315,29 +338,44 @@ IndexField (EIND, EDAT, ByteAcc, NoLock, Preserve)
 }
 ```
 
-This is an indexed I/O field interface using ports `0x72` and `0x73`. It is not the GNVS region and is not an `EmbeddedControl` OperationRegion.
+This interface uses I/O port `0x72` as the index register (`EIND`) and `0x73` as the data register (`EDAT`). The field indices, calculated from the `IndexField) declaration, are:
 
-The relevant runtime values are:
+| Field | Indexed register | Bit range |
+|---|---:|---:|
+| `TCTP` | `0xE4` | 0–3 |
+| `RES4` | `0xE4` | 4–5 |
+| `TPNP` | `0xE4` | 6–7 |
+| `TPFG` | `0xE8` | 0–7 |
 
-| Field | Runtime value |
+This is a `SystemIO` indexed-field interface. It is not the GNVS `SystemMemory` region and is not declared as an `EmbeddedControl` OperationRegion. Its relationship to a particular physical controller or firmware component has not been independently established; do not identify it as the active Linux EC solely from the port names.
+
+### 6.3 Runtime correlation with the active touchpad
+
+The recorded runtime observations are:
+
+| Field/object | Observed value |
 |---|---:|
-| `\_SB.TCTP` | `8` |
-| `\_SB.TPFG` | `1` |
-| `\_SB.TPNP` | `0` |
-| `\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
-| `\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
+| `\\_SB.TCTP` | `8` |
+| `\\_SB.TPFG` | `1` |
+| `\\_SB.TPNP` | `0` |
+| `\\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
+| `\\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
 
-The `TPD0._INI` method maps `TCTP=8` to the HID `ASUP1301`.
+The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05) and `TCTP=8). Since the runtime HID is `ASUP1301), the observed device identity is consistent with—and, given this AML assignment path, implies—the `TPDT=0x05) selection branch. This does not replace a direct runtime evaluation of `TPDT).
 
-The Linux system exposes the corresponding I²C client:
+The `_STA` implementation requires `TPFG), `TCTP), and `TPDT) to be nonzero. The observed `_STA=0x0F) and indexed-field values satisfy the first two conditions; the selected HID branch supplies evidence for the third.
+
+The value of `TPDM) has not been established. Consequently, the active GPIO/interrupt-resource branch cannot yet be stated.
+
+No AML assignments to `TCTP), `TPFG), or `TPDM) were found in the investigated DSDT and loaded SSDT disassemblies. The component that initializes these values remains unknown. This is a bounded source search, not proof that no firmware component outside the inspected AML can write them.
+
+The corresponding Linux device remains:
 
 ```text
 i2c-ASUP1301:00
 ```
 
-Its driver is `i2c_hid_acpi`. The associated HID device was observed as `0018:093A:2009.0001`, with `hid-multitouch` handling the input device.
-
-This provides a confirmed example of a platform configuration value outside GNVS selecting an ACPI device identity that is subsequently visible to Linux.
+It is handled by `i2c_hid_acpi); the associated HID device was observed as `0018:093A:2009.0001`, handled by `hid-multitouch`.
 
 ## 7. Evidence and Limitations
 

@@ -62,7 +62,7 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 **Documented:** I²C controller and touchpad relationships, ACPI peripheral description, and Linux HID/input-device correlation.
 
-**Updated:** The touchpad selection and presence paths are now traced across GNVS and indexed SystemIO. Page 04 documents the dynamic HID selection and interrupt-resource branches; Page 10 records the storage interfaces, offsets, runtime correlation, and remaining unknowns. Keep these configuration sources distinct.
+**Updated:** The touchpad selection and presence paths are now traced across GNVS and indexed SystemIO. Page 04 documents the dynamic HID selection, interrupt-resource branches, and the fact that Linux `inputN` / `eventN` indices are runtime-assigned and may change across boots; identify the Mouse and Touchpad interfaces by their names and HID/sysfs parentage instead. Page 10 records the storage interfaces, offsets, runtime correlation, and remaining unknowns. Keep these configuration sources distinct.
 
 ### 4.4 CPU and Power Management — Page 05
 

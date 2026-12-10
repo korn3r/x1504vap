@@ -351,23 +351,23 @@ This is a `SystemIO` indexed-field interface. It is not the GNVS `SystemMemory` 
 
 ### 6.3 Runtime correlation with the active touchpad
 
-The recorded runtime observations are:
+A read-only ACPICA snapshot returned the following values in the same diagnostic session:
 
 | Field/object | Observed value |
 |---|---:|
-| `\_SB.TCTP` | `8` |
-| `\_SB.TPFG` | `1` |
-| `\_SB.TPNP` | `0` |
-| `\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
-| `\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
+| `\\TPDT` | `0` |
+| `\\_SB.TCTP` | `8` |
+| `\\_SB.TPFG` | `1` |
+| `\\TPDM` | `0` |
+| `\\_SB.PC00.I2C1.TPD0._STA` | `0` |
 
-The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8`. Since the runtime HID is `ASUP1301`, the observed device identity is consistent with—and, given this AML assignment path, implies—the `TPDT=0x05` selection branch. This does not replace a direct runtime evaluation of `TPDT`.
+The `TPD0._STA` result matches its AML implementation: it returns zero when `TPDT` is zero, even though `TPFG=1` and `TCTP=8`. With `TPDM=0`, the AML selects the GPIO-resource branch in `TPD0._CRS`.
 
-The `_STA` implementation requires `TPFG`, `TCTP`, and `TPDT` to be nonzero. The observed `_STA=0x0F` and indexed-field values satisfy the first two conditions; the selected HID branch supplies evidence for the third.
+The Linux I²C client `i2c-ASUP1301:00` and ACPI HID `ASUP1301` were observed previously. The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8`; this identifies the initialization branch that produced the observed identity, but does not establish the current value of `TPDT`. The current zero value and `_STA=0` belong to a later runtime snapshot. An earlier `_STA=0x0F` observation is likewise from a different observation time. The available evidence does not establish when or why these values changed, or whether Linux re-evaluated `_STA` after the client was registered.
 
-The value of `TPDM` has not been established. Consequently, the active GPIO/interrupt-resource branch cannot yet be stated.
+The indexed fields are accessed under the namespace path `\\_SB`; root-level evaluations of `\\TCTP` and `\\TPFG` returned `AE_NOT_FOUND`. They are fields of the `PECM` indexed SystemIO interface, not GNVS fields.
 
-No AML assignments to `TCTP`, `TPFG`, or `TPDM` were found in the investigated DSDT and loaded SSDT disassemblies. The component that initializes these values remains unknown. This is a bounded source search, not proof that no firmware component outside the inspected AML can write them.
+The inspected DSDT contains only read references to `TPDT` (the `TPD0._INI` and `TPD0._STA` conditions) and `TPDM` (the `TPD0._INI` and `TPD0._CRS` resource branches); no AML assignments to either field were found. No AML assignments to `TCTP` or `TPFG` were found in the investigated DSDT and loaded SSDT disassemblies either. The source that initializes or later changes these values remains unknown. This is a bounded source search and does not exclude writers outside the inspected AML.
 
 The corresponding Linux device remains:
 
@@ -375,7 +375,7 @@ The corresponding Linux device remains:
 i2c-ASUP1301:00
 ```
 
-It is handled by `i2c_hid_acpi); the associated HID device was observed as `0018:093A:2009.0001`, handled by `hid-multitouch`.
+It is handled by `i2c_hid_acpi`; the associated HID device was observed as `0018:093A:2009.0001`, handled by `hid-multitouch`.
 
 ## 7. Evidence and Limitations
 

@@ -162,7 +162,7 @@ The `TPDM` field selects the interrupt-resource path in `_INI` and `_CRS`:
 
 The runtime value of `TPDM` has not been established, so the active interrupt-resource branch is not identified here.
 
-The `_DSM` implementation also has a separate path when `TCTP=1), using the HID-over-I²C UUID. Other `TCTP` values use the ASUS-specific `HIDG`/`TP7G` dispatch path. This is another reason not to treat the model selector as a GNVS field or conflate it with the interrupt selector.
+The `_DSM` implementation also has a separate path when `TCTP=1`, using the HID-over-I²C UUID. Other `TCTP` values use the ASUS-specific `HIDG`/`TP7G` dispatch path. This is another reason not to treat the model selector as a GNVS field or conflate it with the interrupt selector.
 
 ## 6. Linux I²C Device
 

@@ -129,25 +129,19 @@ Consequently, `PEG3` is not present in the running namespace.
 
 ### 4.1 Runtime PEG-to-PCI Mapping
 
-The Linux PCI inventory identifies:
+Linux sysfs confirms the runtime association:
 
 ```text
-0000:00:06.0 — Intel RST VMD Managed Controller (8086:09AB)
+PCI 0000:00:06.0
+  firmware_node: .../PNP0A08:00/device:04
+  ACPI path:     \\_SB_.PC00.PEG0
+  _ADR:          0x00060000
+  _STA:          0x0F
 ```
 
-The earlier investigation recorded this device's ACPI association as:
+The generic Linux firmware-node name `device:04` is the sysfs name for the ACPI object `\\_SB_.PC00.PEG0`; these are not separate objects.
 
-```text
-\_SB.PC00.PEG0
-```
-
-A later compact `firmware_node` listing recorded the path as:
-
-```text
-\_SB.PC00/device:04
-```
-
-These two descriptions should not be treated as interchangeable without checking the exact sysfs symlink again. The named `PEG0` association was reported in the earlier mapping, while the later listing preserves the generic firmware-node path.
+The PCI function is identified by Linux as an Intel RST VMD Managed Controller (8086:09AB). The ACPI name `PEG0` is a firmware namespace label and must not be interpreted as proof that this PCI function is a graphics device.
 
 The integrated graphics adapter is separately enumerated as:
 
@@ -155,13 +149,7 @@ The integrated graphics adapter is separately enumerated as:
 0000:00:02.0 — Intel Raptor Lake-U Graphics (8086:A7AC)
 ```
 
-Its firmware node resolves to:
-
-```text
-\_SB.PC00.LNXVIDEO:00
-```
-
-The ACPI name `PEG0` must therefore not be interpreted as proof that the device is a graphics device.
+Its Linux firmware-node path is `LNXVIDEO:00`, while the exposed ACPI namespace path is `\\_SB_.PC00.GFX0` (with `_HID = LNXVIDEO` and `_ADR = 0x00020000`).
 
 The other conventional PEG declarations were evaluated successfully, but their corresponding PCI functions were not present in the supplied `lspci` inventory.
 
@@ -300,13 +288,24 @@ The bridge is identified as:
 - PCI ID: `8086:A74D`
 - Driver: `pcieport`
 
-Its `firmware_node` resolves to the generic ACPI path:
+Its Linux `firmware_node` symlink resolves through generic sysfs node names:
 
 ```text
-\_SB.PC00.device:8f.device:aa
+.../PNP0A08:00/device:8f/device:aa
 ```
 
-This path is nested beneath the ACPI firmware node associated with the VMD controller. However, Linux does not expose the named `VMD0.PEG0` path in this `firmware_node` link. The association with the VMD PEG0 function is based on the firmware namespace structure and the observed PCI topology, not on a direct named `firmware_node` match.
+The firmware-node `path` attribute identifies the actual ACPI namespace object:
+
+```text
+\\_SB_.PC00.VMD0.PEG0
+```
+
+Runtime attributes:
+
+- `_ADR = 0x8030FFFF`
+- `_STA` was not exposed in the collected sysfs attributes.
+
+This is a direct runtime firmware-node correlation, not merely an inference from the PCI topology. The Linux names `device:8f` and `device:aa` correspond to `VMD0` and its child `PEG0` respectively.
 
 The bridge leads to:
 
@@ -527,33 +526,39 @@ This branch is visible in the PCI topology beneath the VMD controller.
 
 Linux exposes ACPI associations through each PCI device's `firmware_node` symlink.
 
-The following mappings were recorded:
+Linux exposes ACPI associations through each PCI device's `firmware_node` symlink. For devices with an ACPI companion, the sysfs `path` attribute provides the namespace path, while the symlink basename (for example, `device:64`) is only Linux's generated firmware-node name.
 
-| PCI BDF | ACPI firmware-node path |
-|---|---|
-| `0000:00:00.0` | `PC00/device:37` |
-| `0000:00:02.0` | `PC00/LNXVIDEO:00` |
-| `0000:00:04.0` | `PC00/device:49` |
-| `0000:00:06.0` | `PC00/device:04` in the later compact listing; earlier investigation reported `PC00.PEG0` |
-| `0000:00:08.0` | `PC00/device:4b` |
-| `0000:00:0e.0` | `PC00/device:8f` |
-| `0000:00:14.0` | `PC00/device:4d` |
-| `0000:00:14.3` | `PC00/device:79` |
-| `0000:00:15.0` | `PC00/device:63` |
-| `0000:00:15.1` | `PC00/device:64` |
-| `0000:00:16.0` | `PC00/device:8c` |
-| `0000:00:1f.3` | `PC00/device:61` |
-| `0000:00:1f.4` | `PC00/device:4c` |
-| `10000:e0:06.0` | ACPI node nested beneath the VMD object; earlier mapping identified `VMD0.PEG0` |
+The following table combines the PCI inventory with the latest runtime sysfs inspection.
 
-The generic paths such as `device:37` and `device:8f` are retained as observed. They are not translated into descriptive ACPI device names without supporting namespace evidence.
+| PCI BDF | ACPI namespace path | Linux firmware-node suffix | Runtime `_ADR` | Runtime `_STA` | Bound driver |
+|---|---|---|---:|---:|---|
+| `0000:00:00.0` | `\\_SB_.PC00.MC__` | `device:37` | `0x00000000` | Not exposed | `igen6_edac` |
+| `0000:00:02.0` | `\\_SB_.PC00.GFX0` | `LNXVIDEO:00` | `0x00020000` | Not exposed | `i915` |
+| `0000:00:04.0` | `\\_SB_.PC00.TCPU` | `device:49` | `0x00040000` | `0x0F` | `proc_thermal_pci` |
+| `0000:00:06.0` | `\\_SB_.PC00.PEG0` | `device:04` | `0x00060000` | `0x0F` | No driver link observed |
+| `0000:00:08.0` | `\\_SB_.PC00.GNA0` | `device:4b` | `0x00080000` | Not exposed | No driver link observed |
+| `0000:00:0a.0` | No firmware-node symlink observed | — | — | — | `intel_vsec` |
+| `0000:00:0e.0` | `\\_SB_.PC00.VMD0` | `device:8f` | `0x000e0000` | Not exposed | `vmd` |
+| `0000:00:14.0` | `\\_SB_.PC00.XHCI` | `device:4d` | `0x00140000` | Not exposed | `xhci_hcd` |
+| `0000:00:14.2` | No firmware-node symlink observed | — | — | — | No driver link observed |
+| `0000:00:14.3` | `\\_SB_.PC00.CNVW` | `device:79` | `0x00140003` | Not exposed | `iwlwifi` |
+| `0000:00:15.0` | `\\_SB_.PC00.I2C0` | `device:63` | `0x00150000` | Not exposed | `intel-lpss` |
+| `0000:00:15.1` | `\\_SB_.PC00.I2C1` | `device:64` | `0x00150001` | Not exposed | `intel-lpss` |
+| `0000:00:16.0` | `\\_SB_.PC00.HECI` | `device:8c` | `0x00160000` | Not exposed | `mei_me` |
+| `0000:00:1f.0` | `\\_SB_.PC00.LPCB` | `device:06` | `0x001f0000` | Not exposed | No driver link observed |
+| `0000:00:1f.3` | `\\_SB_.PC00.HDAS` | `device:61` | `0x001f0003` | Not exposed | `snd_hda_intel` |
+| `0000:00:1f.4` | `\\_SB_.PC00.SBUS` | `device:4c` | `0x001f0004` | Not exposed | `i801_smbus` |
+| `0000:00:1f.5` | No firmware-node symlink observed | — | — | — | `intel-spi` |
+| `10000:e0:06.0` | `\\_SB_.PC00.VMD0.PEG0` | `device:8f/device:aa` | `0x8030FFFF` | Not exposed | `pcieport` |
+| `10000:e1:00.0` | No firmware-node symlink observed | — | — | — | `nvme` |
 
-The earlier `PEG0` mapping for `0000:00:06.0` should be reconciled with the later `device:04` path by checking the exact symlink output. Until then, the two observations are retained separately rather than silently treating them as equivalent.
+“No firmware-node symlink observed” describes this sysfs inspection only. It does not prove that no firmware description exists elsewhere. Likewise, “Not exposed” means the corresponding attribute was absent from the inspected firmware-node directory; it is not an inferred ACPI return value.
 
-Some PCI devices have firmware-node links that resolve to their own PCI sysfs device path rather than to a separately named ACPI namespace object. Such entries should not be assigned an inferred ACPI name.
+For `0000:00:06.0`, the generic Linux node `device:04` is explicitly resolved by its `path` attribute to `PC00.PEG0`. For `10000:e0:06.0`, the nested generic nodes `device:8f/device:aa` resolve to `VMD0.PEG0`. These are distinct ACPI objects in different branches.
 
-The NVMe device `10000:e1:00.0` is located beneath the VMD-managed bridge in the Linux PCI hierarchy. Its firmware-node association does not identify a separate named ACPI device in the collected output.
+The `driver` column reflects actual driver symlinks. A missing driver symlink must not be reported as a driver named `driver`; a shell command using `readlink -f` should first test `[ -L "$d/driver" ]`.
 
+The NVMe device `10000:e1:00.0` is located beneath the VMD-managed bridge in the Linux PCI hierarchy. No separate firmware-node symlink was observed for it in this inspection.
 ## 10. PCI Interrupt Routing and Host Bridge Control
 
 The host bridge defines a `_PRT` method, and individual root ports also provide `_PRT` methods.

@@ -213,14 +213,9 @@ The report descriptor is the source of the HID-level description consumed by the
 
 ## 8. Linux Input Devices
 
-The HID device creates two Linux input devices:
+The HID device creates two Linux input devices, corresponding to the Mouse and Touchpad functionality. In one observed boot, these appeared as `input14` (Mouse) and `input15` (Touchpad). These numbers are runtime-assigned input subsystem indices and are not stable identifiers; they can change across reboots as device registration order changes.
 
-| Linux input device | Report functionality |
-|---|---|
-| `input14` | Mouse |
-| `input15` | Touchpad |
-
-The resulting hierarchy is therefore:
+The stable relationship established by the inspected hierarchy is:
 
 ```text
 i2c-ASUP1301:00
@@ -231,10 +226,12 @@ i2c-ASUP1301:00
                 |
                 +-- hid-multitouch
                       |
-                      +-- input14 (Mouse)
+                      +-- Mouse input interface
                       |
-                      +-- input15 (Touchpad)
+                      +-- Touchpad input interface
 ```
+
+Identify these interfaces by their device names and parent HID/sysfs relationship, not by a fixed `inputN` or `eventN` number. The `inputN` indices identify Linux input devices; they should not be confused with the separate event-handler numbering (such as `eventN`).
 
 The presence of separate input devices does not imply that there are two independent physical peripherals. They are Linux input interfaces exposed by the same HID device.
 

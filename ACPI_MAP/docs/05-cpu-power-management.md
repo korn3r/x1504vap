@@ -21,21 +21,40 @@ The page distinguishes firmware declarations from the CPU topology and capabilit
 
 The laptop uses an Intel Core 5 120U processor.
 
-The observed Linux CPU topology is:
+The observed Linux CPU topology depends on the Hyper-Threading configuration.
+
+With Hyper-Threading enabled, the inspected system exposed 12 online logical CPUs:
 
 | Property | Value |
 |---|---:|
-| Logical CPUs | 10 |
-| Threads per core | 1 |
+| Logical CPUs | 12 |
+| P-core threads | 4 (two P-cores, two threads each) |
+| E-core threads | 8 (one thread per E-core) |
 | Maximum reported frequency | 5000 MHz |
 | Minimum reported frequency | 400 MHz |
 
-The Linux CPU capacity information distinguishes two groups:
+The CPU-to-ACPI mapping and topology were:
 
-| Logical CPUs | Reported capacity |
-|---|---:|
-| CPU0–CPU1 | 1024 |
-| CPU2–CPU9 | 608 |
+| Linux CPU | ACPI processor | Core type | `core_id` | `thread_siblings_list` |
+|---:|---|---|---:|---|
+| 0 | `PR00` | P-core | 0 | `0-1` |
+| 1 | `PR01` | P-core | 0 | `0-1` |
+| 2 | `PR02` | P-core | 4 | `2-3` |
+| 3 | `PR03` | P-core | 4 | `2-3` |
+| 4 | `PR04` | E-core | 8 | `4` |
+| 5 | `PR05` | E-core | 9 | `5` |
+| 6 | `PR06` | E-core | 10 | `6` |
+| 7 | `PR07` | E-core | 11 | `7` |
+| 8 | `PR08` | E-core | 12 | `8` |
+| 9 | `PR09` | E-core | 13 | `9` |
+| 10 | `PR10` | E-core | 14 | `10` |
+| 11 | `PR11` | E-core | 15 | `11` |
+
+The `PRxx` associations are confirmed by the Linux ACPI firmware-node links. The topology shows two P-cores with SMT enabled and eight E-cores without SMT.
+
+An earlier run with Hyper-Threading disabled exposed 10 logical CPUs: two P-core threads and eight E-core threads. In that configuration, Linux reported scheduler capacity 1024 for the P-core CPUs and 608 for the E-core CPUs.
+
+With Hyper-Threading enabled, all 12 CPUs reported scheduler capacity 1024. This difference is a Linux scheduler-capacity policy result, not a change in the physical performance ratio between P-cores and E-cores. The kernel's hybrid asymmetric-capacity scaling path is not enabled when SMT is possible, because SMT-thread capacity is not considered sufficiently deterministic for that mechanism.
 
 These capacity values describe Linux scheduler capacity, not ACPI processor UIDs or CPPC performance values.
 
@@ -70,58 +89,35 @@ The mapping between firmware processor objects and operating-system CPU identifi
 
 ## 4. Dynamically Loaded CPU SSDTs
 
-The running system exposes eight additional CPU-related SSDTs.
+The currently loaded static table set contains 13 SSDTs, `SSDT1` through `SSDT13`. The CPU implementation is not represented by eight additional table files under the inspected `/sys/firmware/acpi/tables/dynamic/` directory.
 
-These tables provide supplementary processor power-management objects and methods.
+Instead, loaded `SSDT3` (`CpuRef/CpuSsdt`) contains an AML package named `SSDT` with addresses and lengths for CPU-specific AML fragments, including `CPU0CST`, `APCST`, `CPU0IST`, `APIST`, `CPU0HWP`, `APHWP`, `CPU0PSD`, and `APPSD`.
 
-The observed runtime table roles are:
+Processor methods in `SSDT3` conditionally map these memory regions and use AML `Load()` to add the corresponding fragments to the ACPI namespace. This is a different mechanism from treating them as ordinary files in the static table directory.
 
-| Runtime table | Role |
-|---|---|
-| SSDT14 | Cpu0Cst |
-| SSDT15 | Cpu0Ist |
-| SSDT16 | Cpu0Psd |
-| SSDT17 | Cpu0Hwp |
-| SSDT18 | ApIst |
-| SSDT19 | ApHwp |
-| SSDT20 | ApPsd |
-| SSDT21 | ApCst |
+The C-state fragments were read from the addresses and lengths in the `SSDT` package and disassembled:
 
-The corresponding local ASL source files were investigated separately. Their numbering does not necessarily match the runtime SSDT numbering.
+| Fragment | OEM Table ID | Length | Established role |
+|---|---|---:|---|
+| `CPU0CST` | `Cpu0Cst` | `0x394` (916 bytes) | Common `PR00._CST` implementation |
+| `APCST` | `ApCst` | `0xFBB` (4027 bytes) | Conditional forwarding `_CST` methods for `PR01`–`PR63` |
 
-The following mapping records the investigated source files:
+The other fragment names are present in the package, but their complete runtime behavior is not summarized here. The old local source files `ssdt*.dsl` belong to a different source numbering/extraction set and must not be equated with the current live CPU AML fragments by filename alone.
 
-| Runtime SSDT | Main role | Local ASL source |
-|---|---|---|
-| SSDT14 | Cpu0Cst | `ssdt16.dsl` |
-| SSDT15 | Cpu0Ist | `ssdt20.dsl` |
-| SSDT16 | Cpu0Psd | `ssdt15.dsl` |
-| SSDT17 | Cpu0Hwp | `ssdt19.dsl` |
-| SSDT18 | ApIst | `ssdt14.dsl` |
-| SSDT19 | ApHwp | `ssdt18.dsl` |
-| SSDT20 | ApPsd | `ssdt17.dsl` |
-| SSDT21 | ApCst | `ssdt21.dsl` |
-
-These are separate ACPI tables contributing objects to the same namespace. They are not independent processor namespaces.
+These fragments contribute objects to the same ACPI namespace; they are not independent processor namespaces.
 
 ## 5. CPPC and HWP
 
 The platform exposes CPPC-related ACPI objects through the CPU HWP tables.
 
-The principal CPU0 performance description includes the `_CPC` object.
+The investigated `_CPC` package contains 23 elements. With Hyper-Threading enabled, Linux reported the following CPPC values:
 
-The investigated `_CPC` package contains 23 elements.
+| CPUs | `highest_perf` | `nominal_perf` | `guaranteed_perf` | `lowest_nonlinear_perf` | `lowest_perf` | `reference_perf` | `nominal_freq` |
+|---|---:|---:|---:|---|---:|---:|---:|
+| P-core CPUs 0–3 | 64 | 17 | 18 | 18, 23, 25, 27 | 1 | 31 | 1400 MHz |
+| E-core CPUs 4–11 | 38 | 9 | 9 | 20, 20, 21, 19, 18, 17, 18, 19 | 1 | 25 | 1400 MHz |
 
-Linux exposes the following CPPC values for CPU0:
-
-| CPPC attribute | Value |
-|---|---:|
-| `highest_perf` | 64 |
-| `nominal_perf` | 17 |
-| `guaranteed_perf` | 18 |
-| `lowest_nonlinear` | 11 |
-| `reference_perf` | 31 |
-| `nominal_freq` | 1400 |
+The CPPC values are per logical CPU. In particular, `lowest_nonlinear_perf` varies among CPUs and should not be generalized to one fixed value per core type.
 
 These are values reported by the Linux CPPC interface. They should not be treated as MHz values unless the individual attribute is explicitly a frequency.
 
@@ -200,17 +196,40 @@ The coordination information is part of the ACPI processor power-management desc
 
 ## 9. ACPI Idle States
 
-The CPU-related SSDTs also provide C-state descriptions.
+The active C-state implementation is provided by the binary AML fragments embedded in loaded `SSDT3`, rather than the older standalone `ssdt16.dsl` / `ssdt21.dsl` source set.
 
-The investigated Cpu0Cst table contains a `_CST` description with C6, C7, and CD state entries.
+The `CPU0CST` fragment defines the common `\\_SB.PR00._CST` implementation. The `APCST` fragment conditionally creates `_CST` methods for `PR01`–`PR63`; each returns `\\_SB.PR00._CST`. Runtime evaluation confirmed identical three-state packages for active processor objects `PR00`–`PR11`.
 
-The ApCst table provides additional processor C-state methods and forwards `_CST` information.
+The method builds its returned package from the AML templates `C1TM`, `C6TM`, `C7TM`, and `CDTM`. The template names are internal firmware names; the ACPI C-state type is the integer stored in each returned package.
 
-These objects describe processor idle-state capabilities to the operating system.
+Runtime configuration and template inputs were:
 
-The presence of a state in an ACPI `_CST` package does not prove that Linux uses that state at runtime. Actual availability and use depend on processor support, kernel interpretation, firmware configuration, and runtime idle-state policy.
+| Field | Runtime value |
+|---|---:|
+| `\\_SB.CFGD` | `0x00695B97` |
+| `\\PF00` | `0x00001BBF` |
+| `C6LT` | 127 |
+| `C7LT` | 253 |
+| `CDLT` | 1048 |
+| `CDLV` | `0x1819` |
+| `CDPW` | 200 |
+| `C6MW` | `0x21` |
+| `C7MW` | `0x00` |
+| `CDMW` | `0x60` |
 
-The exact mapping between the firmware C-state entries and Linux `cpuidle` state names has not been established in this documentation.
+With the observed `CFGD`, the method selects `C6TM` (not `C7TM`) for the ACPI type-2 entry and enables `CDTM` for the type-3 entry. The current feature flags select the FFH MWAIT descriptor path. The resulting runtime package is:
+
+| AML template | ACPI C-state type | FFH MWAIT hint | Latency | Power |
+|---|---:|---:|---:|---:|
+| `C1TM` | 1 | `0x00` | 1 | 1000 |
+| `C6TM` | 2 | `0x21` | 127 | 350 |
+| `CDTM` | 3 | `0x60` | 1048 | 200 |
+
+Linux exposed these states through the `intel_idle` driver as `C1_ACPI`, `C2_ACPI`, and `C3_ACPI`, with descriptions `ACPI FFH MWAIT 0x0`, `0x21`, and `0x60`. All 12 online CPUs exposed the same `POLL`, `C1_ACPI`, `C2_ACPI`, and `C3_ACPI` states. All three non-POLL states had nonzero usage counters.
+
+The target residency values reported by Linux were 1, 381, and 3144 microseconds; the latter two are three times the respective exit latencies (127 and 1048 microseconds). The `intel_idle` parameters included `no_acpi=N`, `use_acpi=N`, and `no_native=N`; those parameter values do not negate the observed ACPI-derived descriptors.
+
+The ACPI type numbers and internal AML template names must not be interpreted as proof that the processor is entering architectural states with identical names. The mapping above records the descriptors delivered to Linux and the corresponding cpuidle registration observed at runtime.
 
 ## 10. ACPI Power Constraint Profiles
 
@@ -515,8 +534,14 @@ The following findings have been established:
 - The DSDT declares `PR00` through `PR63`.
 - Each processor object uses `_HID = ACPI0007`.
 - The processor UIDs range from 0 to 63.
-- Linux reports 10 logical CPUs.
-- Linux reports two distinct CPU capacity groups.
+- With Hyper-Threading enabled, Linux reports 12 online logical CPUs: four P-core threads and eight E-core threads.
+- The runtime ACPI firmware-node mapping associates `PR00`–`PR0B` with Linux CPU0–CPU11.
+- With HT enabled, P-core threads are CPU0–CPU3 (sibling pairs 0–1 and 2–3); E-core CPUs are CPU4–CPU11.
+- With HT disabled in the comparison run, Linux reported 10 logical CPUs.
+- Scheduler capacity was 1024 for all 12 CPUs with HT enabled; with HT disabled it was 1024 for P-core CPUs and 608 for E-core CPUs.
+- The kernel source investigation traced the HT-dependent capacity behavior to the `intel_pstate` hybrid capacity-scaling path, which is not enabled when SMT is possible.
+- CPPC values differ between P-core and E-core groups as recorded in Section 5.
+- The active C-state fragments embedded in loaded `SSDT3` were extracted and disassembled; runtime `_CST` packages for `PR00`–`PR11` match Linux's three ACPI cpuidle descriptors.
 - Eight additional CPU-related SSDTs are present at runtime.
 - The CPU0 `_CPC` package contains 23 elements.
 - Linux exposes the listed CPPC values for CPU0.
@@ -529,9 +554,8 @@ The following findings have been established:
 
 The following details are not fully established:
 
-- The complete mapping of all 64 ACPI processor objects to Linux CPU identifiers.
+- The mapping of processor objects beyond the 12 online CPUs to physical or possible logical processors.
 - The exact runtime selection between legacy P-state and CPPC/HWP mechanisms.
-- The runtime mapping of firmware C-state entries to Linux `cpuidle` states.
 - The full semantic meaning of every CPU configuration field.
 - The actual frequency and residency behavior associated with every declared performance or idle state.
 - The Linux-side caller of `STDP()` and whether it is invoked by the active thermal-management stack.
@@ -543,9 +567,11 @@ These topics require separate runtime verification before stronger conclusions c
 
 The platform uses a combination of ACPI processor declarations, dynamically loaded CPU SSDTs, CPPC/HWP interfaces, legacy ACPI performance and idle-state descriptions, and a separate firmware-defined PPCC power-constraint profile mechanism.
 
-The DSDT declares 64 processor objects, while Linux reports 10 logical CPUs.
+The DSDT declares 64 processor objects. In the HT-enabled run, Linux reports 12 logical CPUs, mapped to `PR00`–`PR0B`; an earlier HT-disabled run exposed 10. The namespace declarations beyond the active processors must not be treated as proof of additional physical cores.
 
-The CPU0 CPPC interface exposes performance values through Linux, and the processor reports HWP and HWP-EPP support.
+The CPU's CPPC values distinguish P-core and E-core performance classes. Linux scheduler capacity is 1024 for all CPUs when SMT is enabled because the inspected kernel does not activate hybrid asymmetric-capacity scaling in that configuration; with SMT disabled, the observed capacities were 1024 and 608.
+
+The active C-state implementation is dynamically loaded from AML fragments embedded in `SSDT3`. Its common `PR00._CST` method and the forwarding methods for other processor objects produce the three runtime descriptors that Linux exposes as `C1_ACPI`, `C2_ACPI`, and `C3_ACPI`.
 
 Separately, the firmware exposes three PPCC power-constraint profiles. The running system's `TDPL()` result confirms their PL1 ordering, and the AML establishes how `STDP()` maps requested levels to the corresponding profiles. The Linux caller and the effect on live RAPL limits remain unresolved.
 

@@ -166,6 +166,25 @@ The same later runtime snapshot returned `TPDM=0`, so the AML currently selects 
 
 The `_DSM` implementation also has a separate path when `TCTP=1`, using the HID-over-I²C UUID. Other `TCTP` values use the ASUS-specific `HIDG`/`TP7G` dispatch path. This is another reason not to treat the model selector as a GNVS field or conflate it with the interrupt selector.
 
+### 5.3 DSDT override regression test
+
+A controlled boot comparison established that the touchpad initialization result differs depending on whether the firmware DSDT or the replacement DSDT is used.
+
+| Boot configuration | `TPDT` | `TPDM` | `TPD0._STA` | I²C client | Result |
+|---|---:|---:|---:|---|---|
+| Firmware DSDT + SSDT11 override | `5` | `0` | `0x0F` | `i2c-ASUP1301:00` present | Touchpad works |
+| Modified DSDT override (tested without SSDT11) | `0` | `0` | `0` | Absent | Touchpad does not initialize |
+
+The firmware-DSDT boot log identified the original table as OEM revision `0x01072009`, compiled with Intel ASL compiler `20200717`. The modified DSDT test loaded the replacement table with OEM revision `0x0107200A`, compiled with `20241212`.
+
+The GNVS OperationRegion declaration and the `TPDT` / `TPDM` field layout were identical in the inspected original and modified DSDT source blocks. No AML assignments to `TPDT` were found in the inspected DSDT or loaded SSDT sources. The mechanism that initializes this GNVS value remains unknown.
+
+**Observed:** using the replacement DSDT during boot is associated with `TPDT=0` and failure of touchpad initialization. Retaining the firmware DSDT with the SSDT11 override gives `TPDT=5` and a working touchpad.
+
+**Unverified hypothesis:** firmware may modify or initialize DSDT-related state, including GNVS, before the kernel applies the replacement DSDT. Replacing the table may bypass or lose state expected by `TPD0` initialization. No direct evidence currently identifies this as the cause.
+
+The replacement DSDT was removed from the active override archive. The current configuration retains the firmware DSDT and applies only SSDT11.
+
 ## 6. Linux I²C Device
 
 Linux registers the peripheral as:

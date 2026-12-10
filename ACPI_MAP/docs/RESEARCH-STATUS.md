@@ -74,8 +74,9 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 - Initial profile selection through `CBMI`/`CLVL`, and the separate `TDPL` ordering and `STDP` switching path.
 - Runtime `TDPL()` result confirms the available PL1 order: 28 W, 15 W, 12 W.
 - The observed `STDP` mapping is 0 → `CPL2` (28/55 W), 1 → `CPL0` (15/55 W), 2 → `CPL1` (12/55 W).
+- A separate RAPL inspection observed PL1 = 15 W and PL2 = 64 W, while all three PPCC profiles advertise PL2 = 55 W. These are distinct observations and must not be presented as the same limit source.
 
-**Pending:** Identify the Linux-side caller of `STDP()` and establish how the ACPI PPCC package changes correlate with live RAPL PL1/PL2 registers. No state-changing `STDP()` call was made during this investigation. Preserve the distinction between firmware-advertised constraints, Linux CPPC values, and actual hardware power-limit values.
+**Pending:** Identify the Linux-side caller of `STDP()` and establish how the ACPI PPCC package changes correlate with live RAPL PL1/PL2 registers. In particular, explain the observed 55 W PPCC PL2 versus 64 W RAPL PL2 difference. No state-changing `STDP()` call was made during this investigation. Preserve the distinction between firmware-advertised constraints, Linux CPPC values, and actual hardware power-limit values.
 
 ### 4.5 Audio — Page 06
 

@@ -359,23 +359,34 @@ This is a `SystemIO` indexed-field interface. It is not the GNVS `SystemMemory` 
 
 ### 6.3 Runtime correlation with the active touchpad
 
-A read-only ACPICA snapshot returned the following values in the same diagnostic session:
+A read-only ACPICA snapshot from the replacement-DSDT test returned:
 
 | Field/object | Observed value |
 |---|---:|
 | `\\TPDT` | `0` |
-| `\_SB.TCTP` | `8` |
-| `\_SB.TPFG` | `1` |
+| `\\_SB.TCTP` | `8` |
+| `\\_SB.TPFG` | `1` |
 | `\\TPDM` | `0` |
-| `\_SB.PC00.I2C1.TPD0._STA` | `0` |
+| `\\_SB.PC00.I2C1.TPD0._STA` | `0` |
 
 The `TPD0._STA` result matches its AML implementation: it returns zero when `TPDT` is zero, even though `TPFG=1` and `TCTP=8`. With `TPDM=0`, the AML selects the GPIO-resource branch in `TPD0._CRS`.
 
-The Linux I²C client `i2c-ASUP1301:00` and ACPI HID `ASUP1301` were observed previously. The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8`; this identifies the initialization branch that produced the observed identity, but does not establish the current value of `TPDT`. The current zero value and `_STA=0` belong to a later runtime snapshot. An earlier `_STA=0x0F` observation is likewise from a different observation time. The available evidence does not establish when or why these values changed, or whether Linux re-evaluated `_STA` after the client was registered.
+A controlled boot comparison subsequently established two distinct configurations:
 
-The indexed fields are accessed under the namespace path `\_SB`; root-level evaluations of `\\TCTP` and `\\TPFG` returned `AE_NOT_FOUND`. They are fields of the `PECM` indexed SystemIO interface, not GNVS fields.
+| Boot configuration | `TPDT` | `TPD0._STA` | Linux I²C client | Touchpad |
+|---|---:|---:|---|---|
+| Firmware DSDT + SSDT11 override | `5` | `0x0F` | `i2c-ASUP1301:00` present | Working |
+| Replacement DSDT (tested without SSDT11) | `0` | `0` | Absent | Not initialized |
+
+The replacement DSDT test therefore reproduces the zero-`TPDT` state and missing touchpad client. With the firmware DSDT and SSDT11 override, `TPD0._INI` selects `ASUP1301` for `TPDT=0x05` and `TCTP=8`, and Linux registers the I²C client. The ACPI HID is `ASUP1301`.
+
+The indexed fields are accessed under the namespace path `\\_SB`; root-level evaluations of `\\TCTP` and `\\TPFG` returned `AE_NOT_FOUND`. They are fields of the `PECM` indexed SystemIO interface, not GNVS fields.
 
 The inspected DSDT contains only read references to `TPDT` (the `TPD0._INI` and `TPD0._STA` conditions) and `TPDM` (the `TPD0._INI` and `TPD0._CRS` resource branches); no AML assignments to either field were found. No AML assignments to `TCTP` or `TPFG` were found in the investigated DSDT and loaded SSDT disassemblies either. The source that initializes or later changes these values remains unknown. This is a bounded source search and does not exclude writers outside the inspected AML.
+
+**Observed:** replacing the DSDT during boot is associated with `TPDT=0` and failure of touchpad initialization. The firmware DSDT with SSDT11 override yields `TPDT=5` and a working touchpad.
+
+**Unverified hypothesis:** firmware may modify or initialize DSDT-related state, including GNVS, before the kernel applies the replacement DSDT. This possible explanation has not been demonstrated.
 
 The corresponding Linux device remains:
 

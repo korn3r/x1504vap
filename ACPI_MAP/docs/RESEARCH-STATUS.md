@@ -66,9 +66,16 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 ### 4.4 CPU and Power Management — Page 05
 
-**Documented:** Processor namespace, CPPC/HWP, P-state and C-state investigation.
+**Documented:** Processor namespace, CPPC/HWP, P-state and C-state investigation, and the firmware-defined ACPI power-constraint profile mechanism.
 
-**Pending:** Further interpretation only when new runtime evidence or a specific processor-table question warrants it. Preserve the distinction between firmware declarations, Linux CPPC values, and observed frequency or idle behavior.
+**ACPI power-profile findings now included in Page 05:**
+- SSDT9 methods `PPCC`, `CPL0()`–`CPL2()`, `TDPL()`, `STDP()`, and `CPNU()`.
+- PNVS power inputs `PL10`–`PL22` and `PLW0`–`PLW2`, plus runtime `PWRU=3` conversion.
+- Initial profile selection through `CBMI`/`CLVL`, and the separate `TDPL` ordering and `STDP` switching path.
+- Runtime `TDPL()` result confirms the available PL1 order: 28 W, 15 W, 12 W.
+- The observed `STDP` mapping is 0 → `CPL2` (28/55 W), 1 → `CPL0` (15/55 W), 2 → `CPL1` (12/55 W).
+
+**Pending:** Identify the Linux-side caller of `STDP()` and establish how the ACPI PPCC package changes correlate with live RAPL PL1/PL2 registers. No state-changing `STDP()` call was made during this investigation. Preserve the distinction between firmware-advertised constraints, Linux CPPC values, and actual hardware power-limit values.
 
 ### 4.5 Audio — Page 06
 

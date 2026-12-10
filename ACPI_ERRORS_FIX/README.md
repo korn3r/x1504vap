@@ -742,7 +742,7 @@ No attempt was made to redirect them to another Root Port.
 
 ## 10. Runtime Status and Touchpad Regression
 
-After installing the modified tables and rebooting, the following results were observed:
+During the historical test with the modified DSDT and SSDT11 installed, the following results were observed. The later touchpad regression comparison is recorded below:
 
 | Item | Result |
 |---|---|
@@ -812,7 +812,7 @@ The two identified ACPI namespace problems were corrected:
 1. SSDT11 no longer attempts to recreate objects already defined by the DSDT under USB port HS10.
 2. CNVW.IFUN no longer unconditionally references the unavailable RP28.PXSX.WIST method.
 
-Both modified ACPI tables were successfully loaded by the Linux kernel.
+The modified DSDT and SSDT11 were both loaded during the historical test. Only SSDT11 is retained in the current override configuration.
 
 The affected ACPI methods were tested using `acpidbg`, including both `_DSM` dispatch paths. The tested results matched the expected values derived from the ASL implementation and the observed runtime namespace.
 

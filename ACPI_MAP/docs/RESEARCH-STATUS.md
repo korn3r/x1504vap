@@ -86,11 +86,13 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 ### 4.6 ACPI Overrides — Page 07
 
-**Documented:** DSDT/SSDT override arrangement, initramfs loading, and the WLAN namespace fix.
+**Documented:** SSDT11-only initramfs override, the prepared but undeployed DSDT source patch for `CNVW.IFUN`, and the controlled DSDT replacement test.
 
-**Runtime validation:** WLAN operates normally with the current override. The guarded `CondRefOf(RP28.PXSX.WIST)` logic avoids calling a method absent from the loaded namespace.
+**Current runtime configuration:** The firmware DSDT is retained; only SSDT11 is overridden. The touchpad and WLAN work in this configuration.
 
-**Pending:** No general rework is required unless the override or firmware version changes.
+**Observed regression:** Booting with the replacement DSDT caused `TPDT=0`, `TPD0._STA=0`, and no `i2c-ASUP1301:00` client. The same SSDT11 override with the firmware DSDT produced `TPDT=5`, `TPD0._STA=0x0F`, and a working touchpad.
+
+**Pending:** The source/initialization mechanism responsible for the GNVS `TPDT` difference is unknown. Firmware-side initialization before kernel table replacement is a hypothesis only. Do not reintroduce the DSDT override unless a method is found that preserves touchpad initialization.
 
 ### 4.7 Battery and AC Adapter — Page 08
 
@@ -117,8 +119,10 @@ Previously established examples include:
 - The complete namespace dump was checked: 2968 node lines counted, matching ACPICA reported 2968.
 - `SDS5`, `SDS6`, and `SDSA` had no AML uses found in the investigated DSDT/SSDT sources; observed values were zero. This bounded search result is not proof of universal non-use.
 - `TPD0._INI` assigns `ASUP1301` in the `TPDT=0x05` branch when `TCTP=8`. The previously observed ACPI HID `ASUP1301` and Linux client `i2c-ASUP1301:00` identify that initialization path; they do not establish the current `TPDT` value.
-- A later read-only runtime snapshot returned `TPDT=0`, `\_SB.TCTP=8`, `\_SB.TPFG=1`, `TPDM=0`, and `TPD0._STA=0`. This agrees with the AML condition: zero `TPDT` makes `_STA` return zero despite nonzero `TPFG` and `TCTP`.
-- An earlier `TPD0._STA=0x0F` observation predates that snapshot and must not be treated as simultaneous with it. The Linux I²C client had been observed already registered; whether Linux re-evaluated `_STA` after the later zero result is unknown.
+- Controlled boot comparison: with the firmware DSDT plus SSDT11 override, `TPDT=5`, `TPDM=0`, `TPD0._STA=0x0F`, and `i2c-ASUP1301:00` was present; the touchpad worked.
+- With the recompiled replacement DSDT (tested without SSDT11), `TPDT=0`, `TPDM=0`, `TPD0._STA=0`, and the I²C client was absent; the touchpad did not initialize.
+- The GNVS OperationRegion declaration and inspected `TPDT` / `TPDM` field layout were identical in the two DSDT source blocks. No AML assignments to `TPDT` were found in the inspected DSDT or loaded SSDT sources. The initializer or external writer remains unknown.
+- The cause of the boot-dependent `TPDT` value is not established. Firmware-side initialization before kernel table replacement is a hypothesis, not a confirmed explanation.
 - `TPDM=0` selects the GPIO-resource branch in `TPD0._CRS`; `TPDM=1` selects the alternate interrupt-resource branch.
 - The inspected DSDT contains only read references to `TPDT` and `TPDM`; no AML writes to these fields were found. No AML writes to `TCTP` or `TPFG` were found in the investigated DSDT/loaded SSDT sources. The initializer or external writer for these configuration values remains unknown; this bounded search does not exclude writers outside the inspected AML.
 

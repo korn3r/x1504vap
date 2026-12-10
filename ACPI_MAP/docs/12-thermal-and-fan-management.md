@@ -515,7 +515,8 @@ No confirmed mapping from these fields to RPM values was established during this
 
 The Linux thermal subsystem exposes:
 
-- One `acpitz` thermal zone corresponding to `TZ00`.
+- `TZ00` as an `acpitz` thermal zone.
+- Nine additional EC-backed sensor thermal zones (`SEN1`–`SEN9`), described in Section 8.
 - Five `Fan` cooling devices corresponding to `FAN0`–`FAN4`.
 
 The observed cooling-device state values were all zero, with a maximum state of one.
@@ -531,16 +532,104 @@ The investigation did not establish:
 
 These limitations are important: ACPI cooling-device state, EC profile parameters, and WMI telemetry are different kinds of evidence and should not be treated as interchangeable measurements of physical fan operation.
 
-## 8. Related Documentation
+## 8. EC-Backed Sensor Thermal Zones
+
+### 8.1. ACPI device declarations
+
+SSDT1 declares nine sensor devices under:
+
+```text
+\\_SB.PC00.LPCB.EC0.SEN1
+\\_SB.PC00.LPCB.EC0.SEN2
+\\_SB.PC00.LPCB.EC0.SEN3
+\\_SB.PC00.LPCB.EC0.SEN4
+\\_SB.PC00.LPCB.EC0.SEN5
+\\_SB.PC00.LPCB.EC0.SEN6
+\\_SB.PC00.LPCB.EC0.SEN7
+\\_SB.PC00.LPCB.EC0.SEN8
+\\_SB.PC00.LPCB.EC0.SEN9
+```
+
+Each device has a UID matching its short name (`SEN1`–`SEN9`). Its `_HID` method calls `GHID(_UID)`; on this system, the selected hardware ID is `INTC10A1`. The devices are therefore exposed to Linux as ACPI devices with HID `INTC10A1` and UIDs `SEN1` through `SEN9`.
+
+Each device implements `_TMP`. The methods read sensor data through the EC mailbox using `RRAM()`, then convert the result through `\\_SB.IETM.CTOK()`. The first two sensor methods specifically use:
+
+| ACPI device | EC mailbox address |
+|---|---:|
+| `SEN1` | `0x9070` |
+| `SEN2` | `0x9071` |
+
+The mailbox addresses used by the remaining sensors should be taken from their individual AML methods; they are not inferred from this sequence.
+
+The `_TMP` methods return ACPI temperatures in tenths of Kelvin (deci-Kelvin).
+
+### 8.2. Linux driver binding and thermal-zone registration
+
+The Linux kernel's `int3403_thermal` driver matches ACPI HID `INTC10A1`. During device initialization it evaluates `_TMP`; when the method is available, the device is handled as an INT3403 sensor.
+
+The sensor path calls `int340x_thermal_zone_add()`. The `int340x_thermal_zone` implementation registers the thermal zone using the ACPI device ID (`acpi_device_bid(adev)`) as its type/name. The nine ACPI devices were observed bound to the platform driver `int3403 thermal`.
+
+The temperature callback evaluates the ACPI `_TMP` method. In the kernel source inspected for this investigation, the conversion is:
+
+- If an LPAT conversion table is available, use `acpi_lpat_raw_to_temp()`.
+- Otherwise, interpret `_TMP` as tenths of Kelvin and use `deci_kelvin_to_millicelsius()`.
+
+The sensor zones are registered with `no_hwmon = true`; their Linux interface is the thermal subsystem rather than a corresponding hwmon fan/sensor input.
+
+### 8.3. Runtime comparison
+
+Direct calls to each ACPI `_TMP` method were compared with the Linux thermal-zone value whose `type` matches the corresponding `SENx` name.
+
+For the observed values, the ordinary deci-Kelvin conversion gives:
+
+```text
+millidegrees Celsius = deci-Kelvin * 100 - 273150
+```
+
+The following sample showed exact agreement:
+
+| ACPI device | `_TMP` result | Deci-K | Converted temperature | Linux thermal sysfs |
+|---|---:|---:|---:|---:|
+| `SEN1` | `0xCBE` | 3262 | 53050 m°C | 53050 m°C |
+| `SEN2` | `0xCBE` | 3262 | 53050 m°C | 53050 m°C |
+| `SEN3` | `0xCBE` | 3262 | 53050 m°C | 53050 m°C |
+| `SEN4` | `0xCAA` | 3242 | 51050 m°C | 51050 m°C |
+| `SEN5` | `0xCA0` | 3232 | 50050 m°C | 50050 m°C |
+| `SEN6` | `0xC3C` | 3132 | 40050 m°C | 40050 m°C |
+| `SEN7` | `0xC28` | 3112 | 38050 m°C | 38050 m°C |
+| `SEN8` | `0xC32` | 3122 | 39050 m°C | 39050 m°C |
+| `SEN9` | `0xC3C` | 3132 | 40050 m°C | 40050 m°C |
+
+Temperatures changed between samples for some sensors, but direct ACPI reads and Linux values continued to correspond when compared in the same sampling pass. An earlier sample also showed exact agreement for all nine sensors, including different values for `SEN4`–`SEN6`.
+
+This verifies the end-to-end software path:
+
+```text
+EC mailbox
+    -> RRAM()
+        -> SENx._TMP
+            -> int3403_thermal
+                -> int340x_thermal_zone
+                    -> /sys/class/thermal/thermal_zone*/temp
+```
+
+The match confirms the ACPI-to-Linux temperature reporting path. It does not identify the physical component measured by each sensor, nor does it establish that the EC mailbox values are raw hardware readings without firmware-side processing.
+
+## 9. Related Documentation
 
 - [Level 8 — Battery and AC Adapter](08-battery-and-ac-adapter.md) — EC-backed battery and adapter interfaces.
 - [Level 11 — Embedded Controller](11-embedded-controller.md) — EC namespace, memory regions, access methods, and event handlers.
 - [Level 10 — GNVS and Platform Configuration](10-gnvs-and-platform-configuration.md) — shared platform configuration and runtime state.
 
-## 9. Evidence and Confidence
+## 10. Evidence and Confidence
 
 | Finding | Evidence |
 |---|---|
+| Nine EC-backed sensor devices `SEN1`–`SEN9` are declared in SSDT1 | ASL declarations and runtime ACPI device enumeration |
+| The sensor devices use HID `INTC10A1` and UIDs `SEN1`–`SEN9` | `GHID()` implementation and runtime ACPI device properties |
+| All nine sensor devices bind to `int3403 thermal` | Linux platform-driver sysfs links |
+| `int3403_thermal` registers the sensors through `int340x_thermal_zone` | Linux kernel source |
+| Direct `_TMP` values match the corresponding Linux thermal-zone values after deci-Kelvin conversion | Runtime ACPI evaluations and Linux thermal sysfs |
 | `TZ00` is implemented in `ssdt4.dsl` | ASL declaration |
 | `_TMP` returns a fixed value when `ECON = 0` | ASL control flow and runtime observation |
 | Five active cooling thresholds are exposed to Linux | ASL methods and Linux thermal sysfs |

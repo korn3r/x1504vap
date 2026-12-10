@@ -217,7 +217,7 @@ The exact mapping between the firmware C-state entries and Linux `cpuidle` state
 The firmware exposes three CPU power-constraint profiles through ACPI methods in `ssdt9.dsl`, under:
 
 ```asl
-Scope (\\_SB.PC00.TCPU)
+Scope (\_SB.PC00.TCPU)
 ```
 
 This interface is separate from the CPPC/HWP performance description and from the legacy `_PSS` performance-state packages.
@@ -429,7 +429,7 @@ It rejects an argument greater than or equal to `CLVL`. With `CLVL = 3`, the acc
 The method first maps the requested level through `LEV0`, `LEV1`, or `LEV2`. It then invokes the corresponding `CPLx()` method and sends:
 
 ```asl
-Notify (\\_SB.PC00.TCPU, 0x83)
+Notify (\_SB.PC00.TCPU, 0x83)
 ```
 
 For the observed sorting order, the mapping is:

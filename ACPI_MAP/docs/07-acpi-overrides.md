@@ -1,20 +1,11 @@
 
-# ACPI Overrides and WLAN Fix
+# ACPI Overrides and WLAN Namespace Fix
 
 ## 1. Scope
 
-This page documents the ACPI table overrides used on the ASUS laptop.
+This page documents the active SSDT11 override and a prepared DSDT source patch for the WLAN-related namespace error. The DSDT patch is not deployed: replacing the firmware DSDT during boot was found to prevent touchpad initialization.
 
-It covers:
-
-1. The Linux ACPI table override mechanism.
-2. The modified DSDT.
-3. The SSDT11 override.
-4. The WLAN-related DSDT modification.
-5. The initramfs override archive.
-6. Runtime verification of the loaded tables.
-
-The purpose is to preserve the exact changes and explain how their application was verified.
+It covers the Linux ACPI table override mechanism, the potential `CNVW.IFUN` source fix, the SSDT11 override, and the controlled runtime test that established the current safe configuration.
 
 ## 2. Overview
 
@@ -24,12 +15,13 @@ The platform uses an initramfs-based ACPI override archive:
 /boot/acpi-override.cpio
 ```
 
-The archive contains two replacement tables:
+The current archive contains only the SSDT11 replacement:
 
 ```text
-kernel/firmware/acpi/DSDT.aml
 kernel/firmware/acpi/SSDT11.aml
 ```
+
+The firmware-provided DSDT is left untouched.
 
 The kernel is configured to support ACPI table upgrades:
 
@@ -39,9 +31,9 @@ CONFIG_ACPI_TABLE_UPGRADE=y
 
 The initramfs supplies the replacement AML tables early in the boot process.
 
-The kernel log confirms that the DSDT and SSDT11 overrides were found and applied.
+The kernel log confirms that the SSDT11 override was found and applied. No DSDT override is currently used.
 
-## 3. DSDT Override
+## 3. Prepared DSDT Source Patch (Not Deployed)
 
 The original DSDT was extracted and disassembled for investigation.
 
@@ -67,11 +59,7 @@ The modified DSDT has these properties:
 
 The OEM revision was incremented from `0x01072009` to `0x0107200A`.
 
-The modified table was compiled from the investigated ASL source and installed as:
-
-```text
-kernel/firmware/acpi/DSDT.aml
-```
+A source patch was prepared and compiled for testing. It was temporarily installed as `kernel/firmware/acpi/DSDT.aml`, but that replacement was subsequently removed from the boot archive because it caused the touchpad not to initialize. The compiled `DSDT.aml` is no longer maintained in this repository.
 
 ## 4. WLAN Problem
 
@@ -95,9 +83,7 @@ An unconditional reference to the missing method can therefore result in an inva
 
 ## 5. WLAN Fix
 
-The relevant `IFUN` logic was modified to guard calls to `WIST` with `CondRefOf`.
-
-The original direct method-call approach was replaced by a conditional reference check.
+A potential source-level fix was prepared for the relevant `IFUN` logic: guard calls to `WIST` with `CondRefOf`. The patch is retained as a documented recommendation, not as an active firmware override.
 
 Conceptually, the modified logic follows this pattern:
 
@@ -108,7 +94,7 @@ If (CondRefOf (RP28.PXSX.WIST))
 }
 ```
 
-The actual patch applies the guard to the relevant command paths in `IFUN`, including the `CMDT` branches for commands 1 and 2.
+The prepared source patch guards all three references in the `CMDT` branches 1, 2, and 3. The intended change is limited to checking whether `^^RP28.PXSX.WIST` exists before invoking it.
 
 This ensures that the firmware attempts to call `WIST` only when the referenced method is available.
 
@@ -181,13 +167,14 @@ The initramfs override archive is:
 /boot/acpi-override.cpio
 ```
 
-Its relevant contents are:
+Its current ACPI payload is:
 
 ```text
 kernel/firmware/acpi/
-├── DSDT.aml
 └── SSDT11.aml
 ```
+
+The DSDT is supplied by the firmware and is not overridden.
 
 The archive is included in the early boot environment.
 
@@ -205,16 +192,17 @@ The override archive must be available to the kernel during early boot. Replacin
 
 The override was verified using the kernel boot log.
 
-The log confirms that the initramfs-provided DSDT and SSDT11 were detected and applied.
+The log confirms that the initramfs-provided SSDT11 was detected and applied. The DSDT is the firmware table.
 
-The active runtime DSDT reports:
+The firmware-provided DSDT reports:
 
 | Property | Runtime value |
 |---|---|
 | OEM ID | `_ASUS_` |
 | OEM Table ID | `Notebook` |
-| OEM Revision | `0x0107200A` |
-| Length | 699,275 bytes |
+| OEM Revision | `0x01072009` |
+| Length | 704,976 bytes |
+| Compiler | Intel ACPI Component Architecture, 20200717 |
 
 The runtime SSDT11 reports:
 
@@ -229,7 +217,7 @@ These runtime values establish that the modified tables, rather than only the or
 
 ## 9. WLAN Runtime Checks
 
-After applying the DSDT modification, the relevant ACPI namespace and WLAN state were checked.
+The namespace and WLAN state were inspected during the earlier DSDT-override test. Those checks do not establish that the DSDT override is suitable for normal use, because the same boot configuration failed to initialize the touchpad.
 
 The observed results were:
 
@@ -245,9 +233,7 @@ The observed results were:
 
 The absence of `RP28` in the namespace is consistent with the reason for adding the `CondRefOf` guard.
 
-The WLAN works normally with the modified DSDT.
-
-These checks establish the observed runtime behavior. They do not prove that every possible WLAN command path has been exercised.
+WLAN was reported to work during the DSDT-override test, but the touchpad was absent in that same configuration. In the current configuration (firmware DSDT plus SSDT11 override), WLAN functionality is retained and the touchpad initializes normally. The proposed DSDT patch therefore remains undeployed.
 
 ## 10. Direct WLAN Interface Validation
 
@@ -319,7 +305,7 @@ The following operations were intentionally not performed because they may have 
 
 ### 10.4 Reproducible AML Binary Identity
 
-The following hashes were recorded for the working and active override binaries during the original runtime-validation work:
+The following hashes were recorded during the earlier DSDT patch and SSDT11 validation work. The DSDT hashes identify historical test artifacts; neither DSDT binary is part of the current override archive:
 
 | Table | Binary | SHA-256 |
 |---|---|---|
@@ -361,7 +347,7 @@ For this reason:
 - Test the affected hardware after applying an override.
 - Avoid broad namespace changes when a narrow conditional fix is sufficient.
 
-The WLAN fix is intentionally limited to guarding references to an optional method.
+The proposed WLAN source fix is intentionally limited to guarding references to an optional method. It has not been validated in a boot configuration that preserves touchpad initialization.
 
 The SSDT11 change is limited to resolving duplicate namespace definitions while retaining the required remaining objects.
 
@@ -371,13 +357,14 @@ The following findings have been established:
 
 - The kernel is configured with `CONFIG_ACPI_TABLE_UPGRADE=y`.
 - The override archive is `/boot/acpi-override.cpio`.
-- The archive contains replacement DSDT and SSDT11 AML tables.
-- The kernel boot log confirms that both replacements were applied.
-- The active DSDT OEM revision is `0x0107200A`.
+- The current archive contains only the replacement SSDT11 AML table.
+- The kernel boot log confirms that SSDT11 was applied.
+- The active DSDT is the firmware table: OEM revision `0x01072009`, length 704,976 bytes.
 - The active SSDT11 OEM revision is `0x00000001`.
-- The DSDT WLAN fix guards `RP28.PXSX.WIST` references with `CondRefOf`.
+- A potential DSDT source patch guards all three `RP28.PXSX.WIST` references in `CNVW.IFUN` with `CondRefOf`; it is not deployed.
 - The original `RP28` namespace path is absent.
-- WLAN works normally after the modification.
+- Firmware DSDT plus SSDT11 override: touchpad works; WLAN functionality is normal.
+- Replacement DSDT test: touchpad initialization fails.
 - SSDT11 no longer duplicates the relevant DSDT-provided USB hub definitions.
 - `BTLY` and `BTLC` remain in the modified SSDT11.
 - Standard static and dynamic ACPI tables passed the length and checksum validation.
@@ -391,12 +378,29 @@ The following points are not established by this page:
 
 These should be treated as separate testing and maintenance topics.
 
-## 14. Summary
+## 14. DSDT Override and Touchpad Initialization Test
 
-The laptop uses an initramfs-based ACPI override mechanism to replace the DSDT and SSDT11.
+A controlled boot comparison was performed using the same SSDT11 override where applicable:
 
-The DSDT modification fixes a WLAN-related ACPI namespace reference by checking for the optional `RP28.PXSX.WIST` method before calling it.
+| Configuration | `TPDT` | `TPD0._STA` | I²C client | Touchpad |
+|---|---:|---:|---|---|
+| Firmware DSDT + SSDT11 override | `5` | `0x0F` | `i2c-ASUP1301:00` present | Working |
+| Modified DSDT override (tested without SSDT11) | `0` | `0` | Absent | Not initialized |
 
-The SSDT11 modification removes duplicate USB namespace definitions while preserving `BTLY` and `BTLC`.
+For the firmware-DSDT test, the kernel log showed OEM revision `0x01072009` and compiler `20200717`, with SSDT11 override loaded. For the modified-DSDT test, the kernel loaded replacement DSDT OEM revision `0x0107200A`; `TPDT` evaluated to zero and the touchpad device was not registered.
 
-Kernel boot logs and runtime table metadata confirm that both modified tables are active. WLAN operation is normal, and the standard ACPI table integrity checks pass.
+The GNVS declaration and the `TPDT` / `TPDM` field layout in the inspected original and modified DSDT source blocks were identical. No AML assignments to `TPDT` were found in the inspected DSDT or loaded SSDT sources. The component that initializes or writes the GNVS value remains unknown.
+
+**Observed conclusion:** replacing the DSDT during boot is associated with loss of touchpad initialization. The same SSDT11 override works when the firmware DSDT is retained.
+
+**Hypothesis only:** firmware may perform DSDT-related changes or GNVS initialization before the kernel applies the replacement table; the replacement could bypass or lose state required by touchpad initialization. This mechanism has not been demonstrated.
+
+The DSDT override is excluded from the current boot archive. The source-level `CNVW.IFUN` guard remains a potential fix for future investigation, not an installed change.
+
+## 15. Summary
+
+The current initramfs override replaces SSDT11 only. The firmware DSDT remains in use.
+
+A potential DSDT source fix for the WLAN-related `RP28.PXSX.WIST` reference is documented, but deploying a replacement DSDT was found to prevent touchpad initialization. The modified DSDT has therefore been removed from the override archive and is not considered a working configuration.
+
+The SSDT11 modification removes duplicate USB namespace definitions while preserving `BTLY` and `BTLC`. With the firmware DSDT and the SSDT11 override, both the touchpad and WLAN work normally.

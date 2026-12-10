@@ -539,20 +539,20 @@ These limitations are important: ACPI cooling-device state, EC profile parameter
 SSDT1 declares nine sensor devices under:
 
 ```text
-\\_SB.PC00.LPCB.EC0.SEN1
-\\_SB.PC00.LPCB.EC0.SEN2
-\\_SB.PC00.LPCB.EC0.SEN3
-\\_SB.PC00.LPCB.EC0.SEN4
-\\_SB.PC00.LPCB.EC0.SEN5
-\\_SB.PC00.LPCB.EC0.SEN6
-\\_SB.PC00.LPCB.EC0.SEN7
-\\_SB.PC00.LPCB.EC0.SEN8
-\\_SB.PC00.LPCB.EC0.SEN9
+\_SB.PC00.LPCB.EC0.SEN1
+\_SB.PC00.LPCB.EC0.SEN2
+\_SB.PC00.LPCB.EC0.SEN3
+\_SB.PC00.LPCB.EC0.SEN4
+\_SB.PC00.LPCB.EC0.SEN5
+\_SB.PC00.LPCB.EC0.SEN6
+\_SB.PC00.LPCB.EC0.SEN7
+\_SB.PC00.LPCB.EC0.SEN8
+\_SB.PC00.LPCB.EC0.SEN9
 ```
 
 Each device has a UID matching its short name (`SEN1`–`SEN9`). Its `_HID` method calls `GHID(_UID)`; on this system, the selected hardware ID is `INTC10A1`. The devices are therefore exposed to Linux as ACPI devices with HID `INTC10A1` and UIDs `SEN1` through `SEN9`.
 
-Each device implements `_TMP`. The methods read sensor data through the EC mailbox using `RRAM()`, then convert the result through `\\_SB.IETM.CTOK()`. The first two sensor methods specifically use:
+Each device implements `_TMP`. The methods read sensor data through the EC mailbox using `RRAM()`, then convert the result through `\_SB.IETM.CTOK()`. The first two sensor methods specifically use:
 
 | ACPI device | EC mailbox address |
 |---|---:|

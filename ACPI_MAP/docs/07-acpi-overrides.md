@@ -317,6 +317,18 @@ The following operations were intentionally not performed because they may have 
 - Manual invocation of `CNVW.WRST._RST`.
 - Setting `CNVW.RSTT` to `1`.
 
+### 10.4 Reproducible AML Binary Identity
+
+The following hashes were recorded for the working and active override binaries during the original runtime-validation work:
+
+| Table | Binary | SHA-256 |
+|---|---|---|
+| DSDT | Original modified working binary | `bc4624baddd311a44a1335118b21717844a64dca9e2e33a6439f70a06d6cbab` |
+| DSDT | Active runtime override | `a5906574ce2535bfd71aaa828fc39c07597747bc79902c950bd697f934bdedae` |
+| SSDT11 | Active runtime override | `3019962e43feef684adf44469991219195e2276c87a4536e4f224f1f5f76093e` |
+
+The DSDT hash pair distinguishes the modified working binary recorded during the investigation from the active runtime binary extracted from the override. The SSDT11 hash identifies the active replacement binary. Keep hashes tied to the exact file and extraction point; do not infer equality from matching table headers or lengths.
+
 ## 11. Table Integrity
 
 The installed static and dynamic ACPI tables were checked for structural integrity.

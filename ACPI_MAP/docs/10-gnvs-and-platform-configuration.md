@@ -284,7 +284,7 @@ The USB device is a separate observation. Its relationship, if any, to the ACPI 
 
 ## 6. Touchpad Configuration Uses Both GNVS and Indexed SystemIO
 
-The active touchpad device is `\\_SB.PC00.I2C1.TPD0`. Its configuration is split across two distinct firmware data interfaces: GNVS fields and an indexed `SystemIO` region. These fields must not be grouped together as if they shared one storage region.
+The active touchpad device is `\_SB.PC00.I2C1.TPD0`. Its configuration is split across two distinct firmware data interfaces: GNVS fields and an indexed `SystemIO` region. These fields must not be grouped together as if they shared one storage region.
 
 ### 6.1 GNVS touchpad fields
 
@@ -355,13 +355,13 @@ The recorded runtime observations are:
 
 | Field/object | Observed value |
 |---|---:|
-| `\\_SB.TCTP` | `8` |
-| `\\_SB.TPFG` | `1` |
-| `\\_SB.TPNP` | `0` |
-| `\\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
-| `\\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
+| `\_SB.TCTP` | `8` |
+| `\_SB.TPFG` | `1` |
+| `\_SB.TPNP` | `0` |
+| `\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
+| `\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
 
-The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05) and `TCTP=8). Since the runtime HID is `ASUP1301), the observed device identity is consistent with—and, given this AML assignment path, implies—the `TPDT=0x05) selection branch. This does not replace a direct runtime evaluation of `TPDT).
+The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8). Since the runtime HID is `ASUP1301), the observed device identity is consistent with—and, given this AML assignment path, implies—the `TPDT=0x05) selection branch. This does not replace a direct runtime evaluation of `TPDT).
 
 The `_STA` implementation requires `TPFG), `TCTP), and `TPDT) to be nonzero. The observed `_STA=0x0F) and indexed-field values satisfy the first two conditions; the selected HID branch supplies evidence for the third.
 

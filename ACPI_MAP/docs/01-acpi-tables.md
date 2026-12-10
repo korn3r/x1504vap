@@ -7,8 +7,10 @@ This page documents the ACPI tables exposed by the running Linux kernel on the A
 
 The inventory is based on the contents of:
 
-- `/sys/firmware/acpi/tables/` — the static ACPI table directory.
-- `/sys/firmware/acpi/tables/dynamic/` — the dynamically categorized ACPI table directory.
+- `/sys/firmware/acpi/tables/` — the ACPI tables exposed by the running kernel.
+- The loaded `SSDT3` AML package and its referenced memory regions — CPU-specific AML fragments loaded into the namespace at runtime.
+
+The distinction matters on this system: the current table directory contains 13 SSDT files, while the CPU-specific `CPU0CST` and `APCST` fragments are embedded in memory and loaded by AML `Load()` operations. They are not additional `SSDT14`–`SSDT21` files in the current table directory.
 
 For each entry, the inventory records the runtime filename, ACPI signature, OEM ID, OEM Table ID, OEM Revision, and binary length.
 
@@ -78,24 +80,31 @@ The static directory contains 35 entries:
 
 FACS is a special ACPI structure and does not use the standard ACPI table header and checksum format.
 
-### 2.2 Dynamic tables
+### 2.2 CPU AML fragments loaded at runtime
 
-The following entries were found under `/sys/firmware/acpi/tables/dynamic/`.
+The current runtime inventory contains 13 SSDT files, `SSDT1` through `SSDT13`, in `/sys/firmware/acpi/tables/`. No additional `SSDT14`–`SSDT21` files were present in the inspected table directory.
 
-| Runtime file | Signature | OEM ID | OEM Table ID | OEM Revision | Length (bytes) |
-|---|---|---|---|---:|---:|
-| SSDT14 | SSDT | PmRef | Cpu0Cst | `0x00003001` | 916 |
-| SSDT15 | SSDT | PmRef | Cpu0Ist | `0x00003000` | 1508 |
-| SSDT16 | SSDT | PmRef | Cpu0Psd | `0x00003000` | 427 |
-| SSDT17 | SSDT | PmRef | Cpu0Hwp | `0x00003000` | 1205 |
-| SSDT18 | SSDT | PmRef | ApIst | `0x00003000` | 7087 |
-| SSDT19 | SSDT | PmRef | ApHwp | `0x00003000` | 4152 |
-| SSDT20 | SSDT | PmRef | ApPsd | `0x00003000` | 4937 |
-| SSDT21 | SSDT | PmRef | ApCst | `0x00003000` | 4027 |
+Loaded `SSDT3` (`CpuRef/CpuSsdt`) contains an AML package named `SSDT` with memory addresses and lengths for CPU-specific AML fragments, including:
 
-These eight tables are associated with CPU power management and performance control.
+- `CPU0IST` and `APIST`
+- `CPU0CST` and `APCST`
+- `CPU0HWP` and `APHWP`
+- `CPU0PSD` and `APPSD`
 
-Their OEM Table IDs indicate the broad purpose of each table. The actual namespace objects and their relationships are examined in later documentation levels.
+The processor methods in `SSDT3` conditionally map these memory regions and invoke AML `Load()` to add fragments to the ACPI namespace. This is not the same as finding separate table files in the Linux ACPI table directory.
+
+The C-state fragments were read from the addresses and lengths in the package and disassembled successfully:
+
+| Fragment | OEM ID | OEM Table ID | OEM revision | Length |
+|---|---|---|---:|---:|
+| `CPU0CST` | `PmRef` | `Cpu0Cst` | `0x00003001` | `0x394` (916 bytes) |
+| `APCST` | `PmRef` | `ApCst` | `0x00003000` | `0xFBB` (4027 bytes) |
+
+`CPU0CST` defines the common `PR00._CST` implementation. `APCST` conditionally creates forwarding `_CST` methods for `PR01`–`PR63`, returning `\\_SB.PR00._CST`.
+
+The other fragment names are present in the package, but their complete runtime behavior is not summarized in this table inventory. Local source filenames such as `ssdt16.dsl` must not be equated with the live fragment names solely by numbering.
+
+The word *dynamic* should be used carefully: the earlier `SSDT14`–`SSDT21` inventory describes a different collection/source snapshot and is not the current runtime file inventory.
 
 ## 3. ACPI Table Overview
 
@@ -108,7 +117,7 @@ The runtime inventory contains several broad groups of ACPI tables.
 | PCI and device configuration | MCFG, DMAR | PCI Express configuration space and DMA remapping |
 | Platform and firmware information | BGRT, ECDT, FIDT, FPDT, PHAT, SDEV, TPM2, UEFI, WSMT | Boot, firmware, security, and platform-specific information |
 | Thermal and power management | SSDT1, SSDT2, SSDT6, SSDT7, SSDT8, SSDT12, SSDT13 | Platform power, thermal, and device-related functionality |
-| CPU description and management | SSDT3, SSDT14–SSDT21 | Processor objects, performance states, coordination, HWP, and C-states |
+| CPU description and management | SSDT3 and its referenced AML fragments | Processor objects, performance states, coordination, HWP, and C-states |
 | Graphics and connectivity | SSDT4, SSDT5, SSDT9, SSDT10, SSDT11 | Integrated graphics, Thunderbolt/USB-C, and USB-related namespace objects |
 
 These groups are functional categories, not separate ACPI namespaces. Objects contributed by different tables are loaded into the system ACPI namespace.
@@ -212,17 +221,9 @@ These checks establish basic binary consistency. They do not prove that every AC
 
 ## 6. Inventory Summary
 
-The runtime inventory contains 43 entries:
+The inspected current runtime inventory contains 35 entries in the main ACPI table directory, including 13 SSDTs. CPU-specific AML fragments referenced by `SSDT3` are loaded into the namespace through AML `Load()` operations and are not counted as additional files in this inventory.
 
-| Category | Count |
-|---|---:|
-| Static entries | 35 |
-| Dynamic entries | 8 |
-| **Total** | **43** |
-
-The static directory contains the main firmware-provided ACPI table set, including the DSDT and 13 SSDTs.
-
-The dynamic directory contains eight additional SSDTs associated with CPU power management and performance control.
+The two extracted C-state fragments (`CPU0CST` and `APCST`) are documented separately by their embedded AML header metadata and lengths. They must not be added to the 35-file count as if they were present as independent files in `/sys/firmware/acpi/tables/`.
 
 The DSDT and SSDT11 active runtime tables are modified through the ACPI override mechanism described in Section 4.
 

@@ -21,16 +21,13 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 - [Audio Architecture](docs/06-audio-architecture.md) — PCI HDA, Realtek codec, ACD, SoundWire, and alternative I²C codec configurations.
 - [ACPI Overrides and WLAN Fix](docs/07-acpi-overrides.md) — modified DSDT, SSDT11, initramfs override mechanism, and WLAN namespace fix.
 - [Battery and AC Adapter](docs/08-battery-and-ac-adapter.md) — battery and external-power ACPI devices, EC interactions, status reporting, and notifications.
+- [Consolidated Hardware Mapping](docs/09-hardware-mapping.md) — cross-subsystem ACPI-to-hardware mapping, PCI and peripheral associations, Linux devices, and evidence limitations.
 - [GNVS and Platform Configuration](docs/10-gnvs-and-platform-configuration.md) — GNVS layout, selected configuration fields, and conditional device descriptions.
 - [Embedded Controller](docs/11-embedded-controller.md) — EC resources, interfaces, command protocol, and subsystem relationships.
 - [Thermal and Fan Management](docs/12-thermal-and-fan-management.md) — thermal zones, fan devices, EC controls, and ASUS fan-profile interfaces.
 - [PCI and PCI Express Architecture](docs/13-pci-and-pcie-architecture.md) — PCI host bridge, root ports, device topology, firmware-node associations, and Linux drivers.
 - [USB and UCSI](docs/14-usb-and-ucsi.md) — xHCI, root hubs, USB port descriptions, connected devices, Type-C, and the UCSI/EC transport.
 - [Graphics and OpRegion](docs/15-graphics-and-opregion.md) — Intel graphics ACPI namespace, OpRegion discovery and layout, SCI/ASLE mailboxes, display enumeration, and Linux i915 integration.
-
-### Planned documentation
-
-- [Hardware Mapping](docs/09-hardware-mapping.md) — consolidated ACPI-to-hardware relationships, PCI and peripheral mappings, Linux devices, and evidence limitations.
 
 The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 
@@ -46,4 +43,4 @@ The documentation distinguishes between:
 
 The presence of an ACPI declaration does not necessarily mean that the corresponding device or feature is active in the running system. Runtime values are tied to the inspected firmware configuration and boot session unless stated otherwise.
 
-The maintained pages in `docs/` are the canonical subsystem documentation. Earlier standalone files at the `ACPI_MAP/` root are retained as separate project material and are not part of the current documentation index.
+The maintained pages in `docs/` are the canonical documentation. Superseded root-level drafts have been removed from the documentation tree.

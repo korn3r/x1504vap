@@ -100,6 +100,115 @@ Each has a child `PXSX` object. The existence of an AML root-port declaration do
 
 The inspected namespace also contains conditional or inactive PEG objects. In particular, `PC00.PEG1` reported `_STA=0`; `PC00.PEG0` and `PC00.PEG2` reported `_STA=0x0F`. The active status of an ACPI bridge object is not by itself proof of a populated downstream slot.
 
+
+### 3.3 Conditional Intel Touch Host Controller Devices (THC0 / THC1)
+
+The DSDT contains two conditional device descriptions under `\\_SB.PC00`:
+
+| ACPI device | `_ADR` | PCI BDF encoded by `_ADR` |
+|---|---:|---|
+| `THC0` | `0x00100006` | `0000:00:10.6` |
+| `THC1` | `0x00100007` | `0000:00:10.7` |
+
+For PCI device objects, the upper 16 bits of `_ADR` encode the device number and the lower 16 bits encode the function number. These declarations therefore refer to functions 6 and 7 of device 0x10, not functions 0 and 1.
+
+Each device first reads the PCI configuration-space DWORD `VDID` at offset zero. Its child namespace is declared only when `VDID != 0xFFFFFFFF`. Within that conditional block:
+
+- `_DSM` is declared when the PCI function is present. THC-mode-specific UUID handling is additionally guarded by `TMD0 == 1` or `TMD1 == 1`; the separate LTR-related UUID handling is outside that THC-mode guard.
+- `_S0W` and `_CRS` are declared only when the corresponding `TINx` field is nonzero.
+- `_CRS` obtains its GPIO resource by calling the parent-scope `TINT(TINx)` method.
+- `_INI` and `_RST` are declared only when the corresponding `TMDx` field equals one.
+
+The declarations describe optional platform devices. Their presence in the DSDT alone does not establish that either PCI function is populated or active.
+
+#### Firmware configuration in PNVA
+
+The THC parameters are fields in the `PNVA` SystemMemory OperationRegion:
+
+```asl
+Name (PNVB, 0x73EFE198)
+Name (PNVL, 0x037A)
+OperationRegion (PNVA, SystemMemory, PNVB, PNVL)
+Field (PNVA, AnyAcc, Lock, Preserve)
+{
+    ...
+}
+```
+
+The region base is `0x73EFE198` and its length is `0x037A` bytes. Relevant fields include:
+
+| Fields | Use established by AML |
+|---|---|
+| `TIN0`, `TIN1` | Inputs to the conditional GPIO resource and wake-resource declarations |
+| `TMD0`, `TMD1` | Conditions for declaring THC-mode methods |
+| `T010`, `T011` | Configuration identifiers for THC0 and THC1 |
+| `T020`, `T021` | Bit values used by the respective `_INI` and `_RST` methods |
+| `T0E0`, `T0E1` | Delay arguments passed to the optional parent-scope `CINI` method and used by `_RST` |
+| Other `T0xx` fields | Parameters consumed by the THC-specific `_DSM` implementation |
+
+The identifiers observed at runtime were:
+
+| Controller | Field | Value | Group | Item |
+|---|---|---:|---:|---:|
+| THC0 | `T010` | `0x090E0006` | `0x0E` | `0x0006` |
+| THC1 | `T011` | `0x090C0011` | `0x0C` | `0x0011` |
+
+The identifiers are decoded by the shared configuration helpers: `GGRP()` extracts bits 16–23, `GNMB()` extracts bits 0–15, and `GADR()` uses the separate `\\_SB.GPCL` package plus `SBRG`. Runtime `SBRG` was `0xFD000000`.
+
+The calculated configuration DWORD addresses are:
+
+| Controller | Configuration DWORD address | Separate bitmap DWORD | Bitmap bit |
+|---|---:|---:|---:|
+| THC0 | `0xFD6A0AD0` | `0xFD6A00BC` | 6 |
+| THC1 | `0xFD6A0990` | `0xFD6A00BC` | 17 |
+
+The configuration DWORD address is `GADR(group, 2) + item * 0x10`. The bitmap location used by `SHPO()` is `GADR(group, 3) + ((item >> 5) * 4)`, with bit number `item & 0x1F`. These are addresses calculated from the AML tables and runtime base value; no direct read or write of these physical addresses was performed for this investigation.
+
+No AML assignments to the examined THC fields (`TIN0/TIN1`, `TMD0/TMD1`, `T010/T011`, `T020/T021`, or the searched `T0xx` parameters) were found in `dsdt.dsl` or the checked `acpi-real/*.dsl` files. The only occurrences of `PNVA`, `PNVB`, and `PNVL` in those sources are the region and field declarations. The component and timing responsible for populating `PNVA` are not established by this AML search.
+
+#### Initialization and reset methods
+
+When `TMD0` or `TMD1` equals one, the corresponding `_INI` method:
+
+1. Calls `SHPO(T010/T011, One)` to set the corresponding bit in the separate bitmap.
+2. Calls `SPMV(T010/T011, Zero)` to clear bits 10–12 of the configuration DWORD.
+3. Calls `SPC0()` to write the complete DWORD using the expression `0x42000200 | (~(T020/T021 & One) & One)`.
+4. Calls `CINI(T010/T011, T0E0/T0E1)` only if `CondRefOf(^CINI)` succeeds.
+
+No `CINI` declaration was found in the examined DSDT and `acpi-real/*.dsl` sources. The call is conditional and is skipped when the method is not present; another loaded table or namespace extension outside the inspected source set has not been ruled out.
+
+Each controller's serialized `_RST` method uses its own `RSTL` flag. It waits while that flag is set, sets it, writes the corresponding `T020/T021` bit through `SGOV()`, sleeps for `T0E0/T0E1`, writes the inverted bit, and clears the flag. The two devices do not share this AML busy flag.
+
+This establishes a configuration-bit toggle sequence, not the physical meaning of the bit. The available evidence does not establish that it is directly an electrical reset signal.
+
+#### Runtime state in the inspected boot
+
+ACPICA debugger evaluation returned:
+
+| Field | THC0 | THC1 |
+|---|---:|---:|
+| `_ADR` | `0x00100006` | `0x00100007` |
+| `VDID` | `0xFFFFFFFF` | `0xFFFFFFFF` |
+| `TMDx` | `0` | `0` |
+| `TINx` | `0` | `0` |
+| `T020/T021` | `0` | `0` |
+
+Linux PCI enumeration was checked at the correctly decoded addresses:
+
+```text
+lspci -nn -s 00:10.6
+# No output
+
+lspci -nn -s 00:10.7
+# No output
+```
+
+The ACPICA reads and Linux PCI enumeration agree that neither function was present in the inspected boot. Since both `VDID` values were `0xFFFFFFFF`, the conditional THC device children were not declared. Independently, both `TMDx` values were zero, so the THC-mode `_INI` and `_RST` methods were not declared; both `TINx` values were zero, so the conditional `_S0W` and `_CRS` methods were not declared.
+
+These runtime results do not remove the THC implementation from the firmware map. They describe an inactive conditional implementation in this particular boot, not a universal absence of THC support from the DSDT.
+
+**Open questions:** the firmware component that populates `PNVA`; the hardware meaning of the configuration DWORD and bitmap bits; the electrical meaning, if any, of the `_RST` bit toggle; whether another loaded table supplies `CINI`; and the full semantic meaning of all THC-specific `_DSM` parameters.
+
 ## 4. CPU Topology and Power Interfaces
 
 ### 4.1 Processor Objects and Linux CPUs

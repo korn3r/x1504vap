@@ -356,16 +356,16 @@ A read-only ACPICA snapshot returned the following values in the same diagnostic
 | Field/object | Observed value |
 |---|---:|
 | `\\TPDT` | `0` |
-| `\\_SB.TCTP` | `8` |
-| `\\_SB.TPFG` | `1` |
+| `\_SB.TCTP` | `8` |
+| `\_SB.TPFG` | `1` |
 | `\\TPDM` | `0` |
-| `\\_SB.PC00.I2C1.TPD0._STA` | `0` |
+| `\_SB.PC00.I2C1.TPD0._STA` | `0` |
 
 The `TPD0._STA` result matches its AML implementation: it returns zero when `TPDT` is zero, even though `TPFG=1` and `TCTP=8`. With `TPDM=0`, the AML selects the GPIO-resource branch in `TPD0._CRS`.
 
 The Linux I²C client `i2c-ASUP1301:00` and ACPI HID `ASUP1301` were observed previously. The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8`; this identifies the initialization branch that produced the observed identity, but does not establish the current value of `TPDT`. The current zero value and `_STA=0` belong to a later runtime snapshot. An earlier `_STA=0x0F` observation is likewise from a different observation time. The available evidence does not establish when or why these values changed, or whether Linux re-evaluated `_STA` after the client was registered.
 
-The indexed fields are accessed under the namespace path `\\_SB`; root-level evaluations of `\\TCTP` and `\\TPFG` returned `AE_NOT_FOUND`. They are fields of the `PECM` indexed SystemIO interface, not GNVS fields.
+The indexed fields are accessed under the namespace path `\_SB`; root-level evaluations of `\\TCTP` and `\\TPFG` returned `AE_NOT_FOUND`. They are fields of the `PECM` indexed SystemIO interface, not GNVS fields.
 
 The inspected DSDT contains only read references to `TPDT` (the `TPD0._INI` and `TPD0._STA` conditions) and `TPDM` (the `TPD0._INI` and `TPD0._CRS` resource branches); no AML assignments to either field were found. No AML assignments to `TCTP` or `TPFG` were found in the investigated DSDT and loaded SSDT disassemblies either. The source that initializes or later changes these values remains unknown. This is a bounded source search and does not exclude writers outside the inspected AML.
 

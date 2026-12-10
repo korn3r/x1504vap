@@ -38,9 +38,9 @@ The canonical subsystem documentation is under `ACPI_MAP/docs/`.
 | 12 | `12-thermal-and-fan-management.md` | Thermal and Fan Management | Documented |
 | 13 | `13-pci-and-pcie-architecture.md` | PCI and PCI Express Architecture | Documented |
 | 14 | `14-usb-and-ucsi.md` | USB and UCSI | Documented; Type-C runtime behavior partly open |
-| 15 | `15-graphics-and-opregion.md` | Graphics and OpRegion | Planned; next investigation |
+| 15 | `15-graphics-and-opregion.md` | Graphics and OpRegion | Documented; runtime event paths partly unobserved |
 
-Page numbers are stable identifiers, not a strict research sequence. Page 09 is intentionally reserved for the consolidated hardware map and will be completed after the subsystem pages. Page 15 is the next planned investigation.
+Page numbers are stable identifiers, not a strict research sequence. Page 09 is intentionally reserved for the consolidated hardware map and will be completed after the subsystem pages.
 
 The project index is maintained in [the ACPI_MAP README](../README.md).
 
@@ -151,18 +151,27 @@ Previously established examples include:
 
 ### 4.13 Graphics and OpRegion — Page 15
 
-**Status:** Planned; next investigation.
+**Documented:** Intel graphics ACPI namespace, PCI configuration interface, OpRegion address discovery and layout, SCI/GSCI call chain, ASLE mailbox and backlight path, GNOT notification logic, display enumeration, ACPI display endpoints, and correlation with VBT and Linux DRM connectors.
 
-Existing research leads include `ASLS`, `ASLB`, graphics OpRegion mapping, offset `0x18`, and Linux `i915_opregion`/debugfs observations.
+**Confirmed relationships:**
+- DSDT `SANV.ASLB` and PCI `ASLS` both contain the observed OpRegion address `0x73E68018`.
+- SSDT6 maps the 8 KiB OpRegion at `ASLB`; Linux i915 reads PCI `ASLS` and maps the region.
+- The OpRegion signature is `IntelGraphicsMem`.
+- Runtime ASLE values `ARDY=1` and `TCHE=2` match i915's initialization of the ready flag and backlight event bit.
+- AML `AINT(1, ...)` and the i915 ASLE handler establish the firmware-to-driver backlight request path.
+- DSDT `_GPE._L66()` calls SSDT5 `SL66()`, which conditionally calls SSDT6 `GSCI()`.
+- i915 generates ACPI display IDs from DRM connector types; observed IDs `0x400` and `0x300` are consistent with the internal and external digital connector types.
+- The runtime ACPI namespace contains the 17 graphics child devices `DD01`–`DD0F`, `DD1F`, and `DD2F`.
 
-**Investigation goals:**
-- Establish the exact ASL and runtime relationship between `ASLS` and the OpRegion address.
-- Investigate `ASLB` independently.
-- Document the OpRegion header and sections using observed data.
-- Identify which sections are actually used by the running graphics driver.
-- Separate firmware declarations from Linux driver behavior.
+**Limitations and pending questions:**
+- Initial sources of `GSSE` and `GSMI`, and the physical source of GPE `0x66`, remain unknown.
+- Runtime invocation of `GSCI()` and `GNOT()` was not observed.
+- `HNOT` is absent from the inspected runtime namespace; AML therefore uses the fallback notification when the relevant `GNOT()` branch is reached.
+- The complete runtime notification path has not been observed.
+- Individual mapping of DRM connectors to specific ACPI display endpoints remains unresolved.
+- The physical interpretation of all VBT child slots is not established.
 
-Do not assume `ASLB` and `ASLS` are equivalent based on their names.
+The page is published with these limitations explicitly stated. No state-changing AML methods were invoked solely for the investigation.
 
 ### 4.14 Consolidated Hardware Mapping — Page 09
 
@@ -197,10 +206,9 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 ## 6. Recommended Research Order
 
-1. **Graphics and OpRegion (Level 15)** — next subsystem investigation.
-2. **Targeted GNVS follow-ups** — only unresolved fields or cross-subsystem links; do not repeat completed GNVS work.
-3. **Sleep/wake, WMI, and other candidates** — assess scope and evidence before creating pages.
-4. **Hardware Mapping (Level 09)** — finalize last, integrating verified relationships from all subsystem pages.
+1. **Targeted GNVS follow-ups** — only unresolved fields or cross-subsystem links; do not repeat completed GNVS work.
+2. **Sleep/wake, WMI, and other candidates** — assess scope and evidence before creating pages.
+3. **Hardware Mapping (Level 09)** — finalize last, integrating verified relationships from all subsystem pages.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.
 

@@ -303,18 +303,18 @@ The GNVS field sequence begins at offset `0x3FA` with `APPE`. The touchpad-relat
 | `TPDH` | 2 bytes | `0x40F` | `0x73E6740F` |
 | `TPDS` | 1 byte | `0x411` | `0x73E67411` |
 
-Addresses are calculated from the GNVS base `0x73E67000) and the ASL field offsets.
+Addresses are calculated from the GNVS base `0x73E67000` and the ASL field offsets.
 
-The AML for `TPD0) uses two of these fields directly:
+The AML for `TPD0` uses two of these fields directly:
 
-- `TPDT) controls the model-selection branch in `TPD0._INI) and is also tested by `TPD0._STA).
-- `TPDM) selects the GPIO/interrupt-resource handling path in `TPD0._INI) and `TPD0._CRS).
+- `TPDT` controls the model-selection branch in `TPD0._INI) and is also tested by `TPD0._STA).
+- `TPDM` selects the GPIO/interrupt-resource handling path in `TPD0._INI) and `TPD0._CRS).
 
 The remaining fields in this group are declared in GNVS, but their semantics are not established by the touchpad call sites examined here.
 
 ### 6.2 Indexed SystemIO configuration
 
-The model and presence fields `TCTP) and `TPFG) are not GNVS fields. They are declared in an indexed I/O field:
+The model and presence fields `TCTP` and `TPFG` are not GNVS fields. They are declared in an indexed I/O field:
 
 ```asl
 OperationRegion (PECM, SystemIO, 0x72, 0x02)
@@ -338,7 +338,7 @@ IndexField (EIND, EDAT, ByteAcc, NoLock, Preserve)
 }
 ```
 
-This interface uses I/O port `0x72` as the index register (`EIND`) and `0x73` as the data register (`EDAT`). The field indices, calculated from the `IndexField) declaration, are:
+This interface uses I/O port `0x72` as the index register (`EIND`) and `0x73` as the data register (`EDAT`). The field indices, calculated from the `IndexField` declaration, are:
 
 | Field | Indexed register | Bit range |
 |---|---:|---:|
@@ -361,13 +361,13 @@ The recorded runtime observations are:
 | `\_SB.PC00.I2C1.TPD0._HID` | `ASUP1301` |
 | `\_SB.PC00.I2C1.TPD0._STA` | `0x0F` |
 
-The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8). Since the runtime HID is `ASUP1301), the observed device identity is consistent with—and, given this AML assignment path, implies—the `TPDT=0x05) selection branch. This does not replace a direct runtime evaluation of `TPDT).
+The `TPD0._INI` method assigns `ASUP1301` when `TPDT=0x05` and `TCTP=8`. Since the runtime HID is `ASUP1301`, the observed device identity is consistent with—and, given this AML assignment path, implies—the `TPDT=0x05` selection branch. This does not replace a direct runtime evaluation of `TPDT`.
 
-The `_STA` implementation requires `TPFG), `TCTP), and `TPDT) to be nonzero. The observed `_STA=0x0F) and indexed-field values satisfy the first two conditions; the selected HID branch supplies evidence for the third.
+The `_STA` implementation requires `TPFG`, `TCTP`, and `TPDT` to be nonzero. The observed `_STA=0x0F` and indexed-field values satisfy the first two conditions; the selected HID branch supplies evidence for the third.
 
-The value of `TPDM) has not been established. Consequently, the active GPIO/interrupt-resource branch cannot yet be stated.
+The value of `TPDM` has not been established. Consequently, the active GPIO/interrupt-resource branch cannot yet be stated.
 
-No AML assignments to `TCTP), `TPFG), or `TPDM) were found in the investigated DSDT and loaded SSDT disassemblies. The component that initializes these values remains unknown. This is a bounded source search, not proof that no firmware component outside the inspected AML can write them.
+No AML assignments to `TCTP`, `TPFG`, or `TPDM` were found in the investigated DSDT and loaded SSDT disassemblies. The component that initializes these values remains unknown. This is a bounded source search, not proof that no firmware component outside the inspected AML can write them.
 
 The corresponding Linux device remains:
 

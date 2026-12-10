@@ -44,6 +44,14 @@ Evaluating `\_SB.GNVS` itself returned `AE_NOT_FOUND` in the tested environment.
 
 External declarations under device scopes in disassembled ASL should not automatically be interpreted as separate runtime objects at those paths.
 
+### 2.2 Touchpad-related GNVS initialization: unresolved
+
+The touchpad configuration fields include `TPDT` at offset `0x40C` and `TPDM` at `0x40D`. A controlled boot comparison observed `TPDT=5` with the firmware-provided DSDT and `TPDT=0` when a recompiled replacement DSDT was loaded. The GNVS declaration (`SystemMemory`, base `0x73E67000`, length `0x0D1A`) and the inspected field layout were identical in both DSDT source versions.
+
+No AML assignment to `TPDT` was found in the inspected DSDT or loaded SSDT sources. The component that initializes or writes this value is therefore still unknown. The boot-dependent difference does not establish whether the cause is firmware initialization, table-replacement timing, or another interaction.
+
+With `TPDT=5`, `TPFG=1`, and `TCTP=8`, `TPD0._STA` returned `0x0F` and Linux registered `i2c-ASUP1301:00`. With the replacement DSDT, `TPDT=0` and `TPD0._STA` returned zero; the I²C client was absent and the touchpad did not initialize. The replacement DSDT is no longer used.
+
 ## 3. I²C Configuration Fields
 
 The GNVS contains a group of fields used by the conditional I²C device descriptions.

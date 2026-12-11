@@ -39,6 +39,7 @@ The canonical subsystem documentation is under `ACPI_MAP/docs/`.
 | 13 | `13-pci-and-pcie-architecture.md` | PCI and PCI Express Architecture | Documented |
 | 14 | `14-usb-and-ucsi.md` | USB and UCSI | Documented; Type-C runtime behavior partly open |
 | 15 | `15-graphics-and-opregion.md` | Graphics and OpRegion | Documented; runtime event paths partly unobserved |
+| 16 | `16-asus-wmi0-buffer-interface.md` | ASUS WMI0 Buffer Interface | Documented; runtime buffer address and external consumer unknown |
 
 Page numbers are stable identifiers, not a strict research sequence. Page 09 consolidates the hardware relationships established across the subsystem investigations.
 
@@ -235,6 +236,33 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 **Unresolved:** source and initialization time of `PNVA`; exact hardware semantics of configuration and bitmap bits; electrical meaning of the reset toggle; whether another loaded table supplies `CINI`; complete semantics of THC-specific `_DSM` parameters.
 
+
+### 4.16 ASUS WMI0 Buffer Interface — Page 16
+
+**Status:** Documented in [16-asus-wmi0-buffer-interface.md](16-asus-wmi0-buffer-interface.md).
+
+**Documented AML structure:**
+- `\\WMI0` declares eight 256-byte WAG buffers and eight 4096-byte WPD buffers in the `WMIA` SystemMemory region.
+- The `WQxx` / `WSxx` accessor methods map to the corresponding WAG/WPD fields. No internal AML calls to these accessors were found in the inspected DSDT and `acpi-real/*.dsl` sources.
+- `WM05` selects slot 1–8 from the first DWORD of `Arg2` and passes the selected WAG/WPD addresses to `WMIG`.
+- `WMIG` calls `WGFN`, checks `CWAC`, and otherwise dispatches through `WGLN` and its function handlers, including `MF63`.
+- `WM06` sets `WMI0.WMIP=1` through `IN_T`; `WM07` calls the `WMI0.WDOG` stub, which returns zero.
+- The buffer base is supplied by the 32-bit `PMIM` field in `RAMW`. `RAMW` is a 256-byte SystemMemory region based on the 32-bit `RAMB` field read through the `PECM` indexed SystemIO interface.
+
+**Linux/runtime evidence:**
+- Linux WMI core registered method GUIDs `69142400-C6A3-40FA-BADB-8A2652834100`, `79142400-C6A3-40FA-BADB-8A2652834100`, and `89142400-C6A3-40FA-BADB-8A2652834100` as `DEVTYPE=method` devices.
+- Searches of the Linux 7.3.8 source tree found no in-tree consumer for these three method GUIDs.
+- The inspected `/proc/ioports` did not show a registered owner for ports `0x72–0x73`. This does not establish that the ports are unused by firmware or another component.
+- No WMI0 method was invoked, and no direct access to ports `0x72–0x73` was performed.
+
+**Limitations and pending questions:**
+- Runtime values of `RAMB` and `PMIM`, and the physical base address of `WMIA`, remain unknown.
+- The external client, if any, that writes WAG/WPD data and invokes `WM05` has not been identified.
+- WAG/WPD payload formats and the semantic meaning of their names remain unknown.
+- The complete MF63 subfunction data formats and semantics are not covered by Page 16.
+- Keep the WMI0 GUID method blocks distinct from the separate ASUS WMI device-ID dispatch and the legacy `ATKD.WMNB` interface.
+
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:
@@ -242,7 +270,7 @@ These topics are not yet established as separate documentation requirements:
 | Topic | Possible destination | Initial evidence |
 |---|---|---|
 | Sleep, wake, and ACPI events | New page if scope warrants | `_GPE`, `_PTS`, `_WAK`, `_PRW`, notifications |
-| WMI and ASUS firmware interfaces | Existing subsystem pages or dedicated page | `WMI0`, `WMIA`, `ATKD`, `WMNB`, `SRSC` |
+| Other ASUS WMI and firmware interfaces | Existing subsystem pages or dedicated page | `ATKD`, `WMNB`, `SRSC`; distinct from the documented WMI0 GUID method blocks |
 | Platform power resources | Relevant subsystem pages or new page | `PowerResource`, `_PR0`, `_PR3`, `_PS0`, `_PS3` |
 | Storage controllers | Hardware Mapping or dedicated page | ACPI namespace and PCI inventory |
 | Firmware diagnostics | New page if justified | `DEB0`, `PRT0`, `SPRT`, `GPSC` |
@@ -252,7 +280,7 @@ Create a dedicated page only when the findings justify an independent subsystem 
 ## 6. Recommended Research Order
 
 1. **Targeted GNVS follow-ups** — only unresolved fields or cross-subsystem links; do not repeat completed GNVS work.
-2. **Sleep/wake, WMI, and other candidates** — assess scope and evidence before creating pages.
+2. **Sleep/wake and remaining ASUS firmware interfaces** — assess scope and evidence before creating pages; WMI0 buffer structure is documented in Page 16.
 3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.

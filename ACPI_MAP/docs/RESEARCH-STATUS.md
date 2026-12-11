@@ -314,7 +314,7 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 ## 6. Recommended Research Order
 
-1. **Targeted GNVS follow-ups** — only unresolved fields or cross-subsystem links; do not repeat completed GNVS work.
+1. **EC indexed SystemIO interface (`PECM`)** — map the `IndexField` offsets, access widths, and AML consumers; keep it distinct from `RAMW` and GNVS.
 2. **Sleep/wake and remaining ASUS firmware interfaces** — assess scope and evidence before creating pages; WMI0 buffer structure is documented in Page 16.
 3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
 

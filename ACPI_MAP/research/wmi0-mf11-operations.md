@@ -40,8 +40,8 @@ The method first requires `Arg2 == 0x11`; otherwise it returns `Zero` without di
 
 | `Arg3` | Handler | Current status |
 |---:|---|---|
-| `0x01` | `GBAT(Arg0)` | Identified; body not yet analyzed |
-| `0x02` | `B0_2(Arg0, Arg3)` | Identified; body not yet analyzed |
+| `0x01` | `GBAT(Arg0)` | Analyzed; initializes `BTNM=1`, `BTTP=0` |
+| `0x02` | `B0_2(Arg0, Arg3)` | Analyzed; SMBus word read/write and block read |
 | `0x04` | `B0_4(Arg0)` | Identified; body not yet analyzed |
 | `0x80` | `GTSB(Arg0)` | Identified; body not yet analyzed |
 | `0x81` | `GPST(Arg0)` | Identified; body not yet analyzed |
@@ -56,7 +56,51 @@ After dispatch, the method writes:
 
 Thus `SM11` is the dispatcher-level completion/status byte. Do not interpret `0x80` as proof that the underlying hardware operation succeeded without examining the handler and any lower-level return status.
 
-## 3. Operation 0x82: B8_2 and H0_1
+## 3. Operation 0x01: GBAT
+
+DSDT location: approximately line 137470.
+
+`GBAT(Arg0)` maps a 16-byte SystemMemory structure at `Arg0`, then writes:
+- `BTNM = 1` at offset `0x08`;
+- `BTTP = 0` at offset `0x09`.
+
+No other fields are accessed. The semantic meaning of `BTNM` and `BTTP` is not established by this method alone. `GBAT` does not explicitly write `EM11`; the final `SM11` status therefore depends on the value in the shared structure after the call.
+
+## 4. Operation 0x02: B0_2
+
+DSDT location: approximately line 137484.
+
+`B0_2(Arg0, Arg1)` maps a `0x30)-byte SystemMemory structure at `Arg0`. The method body does not reference `Arg1`.
+
+| Field | Offset | Width | Use |
+|---|---:|---:|---|
+| `BATN` | `0x08` | 1 byte | Battery selector; values >= 1 return `0x11` |
+| `BATA` | `0x09` | 1 byte | Operation selector |
+| `REGS` | `0x0A` | 1 byte | SMBus command/register |
+| `BDAT` | `0x0B` | 2 bytes | Word data for read/write |
+| `BLEN` | `0x0D` | 1 byte | Returned block length |
+| `BREV` | `0x0E` | 2 bytes | Declared but unused in this method |
+| `BLK1`–`BLK8` | `0x10`–`0x2F` | 8 DWORDs | Block data output |
+
+Only `BATN == 0` is accepted. For other values, the method immediately returns `0x11`.
+
+Operation selected by `BATA`:
+
+| `BATA` | AML call | Behavior |
+|---:|---|---|
+| `0` | `SMBR(RDWD, BADR, REGS)` | Reads a word; copies result data element `[2]` to `BDAT` |
+| `1` | `SMBW(WRWD, BADR, REGS, 0x02, BDAT)` | Writes the word in `BDAT` |
+| `2` | `SMBR(RDBL, BADR, REGS)` | Reads a block; copies returned data to `BLK1`–`BLK7`, clears `BLK8`, and copies returned length to `BLEN` |
+
+For block reads, the AML creates seven DWORD fields in a 32-byte local buffer at offsets `0x00` through `0x18`, then copies them to the seven output DWORDs. `BLK8` is explicitly set to zero.
+
+For all three supported operations, the method takes the SMBus status element `Local0[0]`, masks it with `0x1F`, and adds `0x10` if the masked value is nonzero. An unsupported `BATA` returns `0x10`.
+
+The call arguments use the previously inspected SMBus helper constants: `BADR` is the Smart Battery address `0x0B`; `RDWD` / `RDBL` select word/block reads, and `WRWD` selects word write. The physical meaning of each `REGS) command and the meaning of the returned status encoding beyond the AML arithmetic are not inferred here.
+
+`B0_2` does not itself write `EM11); its return value is separate from the dispatcher’s final `SM11` status handling. In the `MF11` `Arg3 == 0x02` branch, the dispatcher explicitly sets `EM11 = 0` after the method returns.
+
+## 5. Operation 0x82: B8_2 and H0_1
 
 ### 3.1 B8_2
 
@@ -89,7 +133,7 @@ The inspected `SMBW` implementation maps operation code `0x08` to its word-write
 
 `H0_1` does not access `AEIC/AEID` or the `ECW2` SystemMemory command window. It is separate from the `MF17 -> M173` `AEIC/AEID` read path.
 
-## 4. Handler locations and call-site search
+## 6. Handler locations and call-site search
 
 The following definitions and calls were found in `dsdt.dsl`:
 
@@ -111,7 +155,7 @@ grep -n -E 'Method \\(GBAT|B0_2|B0_4|GTSB|GPST)|\\b(GBAT|B0_2|B0_4|GTSB|GPST)[[:
 
 The observed output showed the six `MF11` dispatch calls and the five handler definitions. A separate search for `B8_2(` across `dsdt.dsl` and `acpi-real/SSDT*.dsl` found only the call in `MF11`. A search for `H0_1(` found the call in `B8_2` and the method definition.
 
-## 5. Evidence classification
+## 7. Evidence classification
 
 ### Confirmed by static AML inspection
 - `MF11` accepts this operation family only when `Arg2 == 0x11`.
@@ -129,7 +173,7 @@ The observed output showed the six `MF11` dispatch calls and the five handler de
 - The external WMI client and runtime payloads.
 - Runtime success/failure behavior; no state-changing WMI method was invoked for this investigation.
 
-## 6. Next investigation
+## 8. Next investigation
 
 Inspect the five remaining handler bodies in this order:
 

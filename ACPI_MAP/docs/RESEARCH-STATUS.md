@@ -128,6 +128,14 @@ Previously established examples include:
 - `TPDM=0` selects the GPIO-resource branch in `TPD0._CRS`; `TPDM=1` selects the alternate interrupt-resource branch.
 - The inspected DSDT contains only read references to `TPDT` and `TPDM`; no AML writes to these fields were found. No AML writes to `TCTP` or `TPFG` were found in the investigated DSDT/loaded SSDT sources. The initializer or external writer for these configuration values remains unknown; this bounded search does not exclude writers outside the inspected AML.
 
+**Linux NVS handling follow-up (2026-12-11):**
+- Linux 7.3.8 maps EFI `EFI_ACPI_MEMORY_NVS` descriptors to `E820_TYPE_NVS` in the x86 EFI stub; the optional `do_add_efi_memmap()` path in `arch/x86/platform/efi/efi.c` performs a similar conversion when `add_efi_memmap` is requested.
+- This boot's `/proc/cmdline` did not contain `add_efi_memmap`. The BIOS-E820 log reported `0x73E11000–0x73EFEFFF` as ACPI NVS, and Linux subsequently registered the same range (974848 bytes) through `e820__register_nvs_regions()` and `acpi_nvs_register()`.
+- `acpi_nvs_register()` records existing NVS ranges for preservation across applicable suspend/hibernate paths; it does not allocate GNVS or initialize `TPDT` / `TPDM`.
+- A search of `arch/x86`, `drivers/acpi`, `drivers/platform/x86`, and `drivers/firmware/efi` found no direct textual references to `GNVS`, `TPDT`, or `TPDM`.
+- The original source of the E820 NVS entry is unresolved: the EFI stub can derive E820 entries from EFI descriptors, so the absence of the later `add_efi_memmap` option does not establish whether the entry originated from legacy E820 or earlier EFI conversion.
+- GNVS initialization and the external writer of `TPDT` / `TPDM` remain unknown. Detailed source review, commands, runtime evidence, and limitations: [Linux ACPI NVS handling research](../research/gnvs-linux-nvs-handling.md).
+
 **Targeted follow-up:**
 - `UBCB` and `ODV0`–`ODV5` are covered in the USB/UCSI page; keep protocol details there and cross-reference rather than duplicate them.
 - Add SDM9/Bluetooth UART or GPIO details only when supported by AML and runtime evidence.

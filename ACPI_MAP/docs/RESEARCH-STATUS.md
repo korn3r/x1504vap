@@ -331,19 +331,19 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 **Confirmed by static AML inspection:**
 - `PWMR` is a `0x1E30`-byte SystemMemory OperationRegion based on the 32-bit PNVA field `PWRM`; no AML assignment to `PWRM` was found in the inspected DSDT/SSDT sources.
-- `IPCS` writes four input words, constructs `CMDR`, waits for `IBSY` / `IERR`,) and returns four result words from `IRB0`–`IRB3`.
+- `IPCS` writes four input words, constructs `CMDR`, waits for `IBSY` / `IERR` and returns four result words from `IRB0`–`IRB3`.
 - `PSD0` clears a selected request bit and waits for its acknowledgement to clear; `PSD3` sets the request bit and waits for its acknowledgement to set.
 - `HBCM` uses PMC IPC command `0xAC`, identified in an AML comment as `V_PMC_PWRM_IPC_SRC_CLK_PORT_MAPPING_CMD`, to mask/unmask a ClkReq mapping bit.
 - `PXP5` in RP06 combines PWMR handshake, `SPCO` ClkReq control, and GPIO output control through `PIN.ON/OFF` → `SGOV`.
 - RP06's `RSTG`, `PWRG`, and `BRST` packages resolve to encoded GPIO identifiers `PRST`, `WFCP`, and `WBRS`; the GPIO decoder in `SGOV/GGOV` extracts group and line and accesses the corresponding GPIO configuration bit.
 
 **Runtime observations:**
-- `IPCC=1`, `WCLK=5`, `WWRP=6`,  `WWEN=0`.
+- `IPCC=1`, `WCLK=5`, `WWRP=6`, `WWEN=0`.
 - `CTRP(5)=0xFF`; the broader `CTRP` runtime lookup values are recorded in the research file.
-- RP06 GPIO identifiers: `PRST=0x090B0005` (group 9, line 5), `WFCP=0x090C000F` (group 9, line 15), and `WBRS=0x090C000E` (group 9, line 14). Corresponding level fields: `WPRP=0`, `PFCP=1`,  `PBRS=0`.
+- RP06 GPIO identifiers: `PRST=0x090B0005` (group 9, line 5), `WFCP=0x090C000F` (group 9, line 15), and `WBRS=0x090C000E` (group 9, line 14). Corresponding level fields: `WPRP=0`, `PFCP=1`, `PBRS=0`.
 - The observed `WWEN=0` means the `WWEN == 2` PXP5 declaration branch was not active in that runtime configuration.
 
-**Pending:** Meaning of the PWMR request/ack pairs; external initialization of `PWRM`, `IPCC`,  `CR00`–`CR17`,  and WWAN-related GNVS fields; the `CTRP(5)=0xFF) result in the RP06 `SCLK=5` path; runtime activation and board-level meaning of RP06 GPIO signals. No direct GPIO MMIO access or state-changing AML invocation was performed.
+**Pending:** Meaning of the PWMR request/ack pairs; external initialization of `PWRM`, `IPCC`, `CR00`–`CR17`, and WWAN-related GNVS fields; the `CTRP(5)=0xFF` result in the RP06 `SCLK=5` path; runtime activation and board-level meaning of RP06 GPIO signals. No direct GPIO MMIO access or state-changing AML invocation was performed.
 
 ## 5. Additional Research Candidates
 

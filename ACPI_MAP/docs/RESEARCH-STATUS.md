@@ -356,6 +356,21 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 The current investigation branch is closed at the firmware-mapping level. Further Linux PM notifier tracing is out of scope unless new evidence requires it.
 
+### 4.20 EC Indexed SystemIO Interface — PECM
+
+**Status:** Initial static AML and runtime mapping completed; preserved in [PECM indexed SystemIO research](../research/pecm-indexed-systemio-interface.md). Not yet integrated into a published subsystem page.
+
+**Confirmed by static AML inspection:**
+- `PECM` is a two-byte SystemIO OperationRegion at `0x72); `EIND` and `EDAT` form an indexed access pair at ports `0x72` and `0x73`.
+- The `IndexField` begins at index `0xD0) and defines fields through `0xEF`.
+- AML consumers were found for `RAMB`, `TCTP`, `TPFG`, `LEDF`, `KBBL), and `CTKB`. Their call paths and behavior are recorded in the research file.
+- `RAMB` supplies the base of the `RAMW` SystemMemory region; no AML consumer of `RAMW` was found.
+- `GU04` calls externally declared `\\_SB.PC00.SBUS.SRDB` and `SWRB`; definitions were not found in the inspected DSDT or SSDT1–SSDT21.
+
+**Runtime observations:** Values for the indexed fields were read with `acpidbg`; the point-in-time values and limitations are recorded in the research file.
+
+**Pending:** Initialization provenance, external consumers, the use of `RAMW` outside AML, exact meanings of fields without AML consumers, and implementations of `SRDB/SWRB`.
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:
@@ -372,8 +387,8 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 ## 6. Recommended Research Order
 
-1. **EC indexed SystemIO interface (`PECM`)** — map the `IndexField` offsets, access widths, and AML consumers; keep it distinct from `RAMW` and GNVS.
-2. **Sleep/wake and remaining ASUS firmware interfaces** — assess scope and evidence before creating pages; WMI0 buffer structure is documented in Page 16.
+1. **Sleep/wake and remaining ASUS firmware interfaces** — assess the accumulated wake/GPE and ATKD findings for publication; keep firmware behavior distinct from Linux PM handling.
+2. **Review research candidates for publication** — prioritize ATKD WMI event transport and brightness notification; integrate confirmed PCIe/PMC details selectively, after reconciling later findings.
 3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.

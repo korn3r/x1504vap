@@ -114,6 +114,7 @@ Previously established examples include:
 - `SDS9` use in the Bluetooth `BTH0._STA` condition.
 - Fingerprint-related `FPNT` HID/status selection.
 - Touchpad configuration split between GNVS fields (`TPDT` at `0x40C`, `TPDM` at `0x40D`) and indexed SystemIO fields in `PECM` (`TCTP` at index `0xE4`, bits 0–3; `TPFG` at index `0xE8`).
+- Detailed touchpad GNVS/EC field evidence, AML consumers, runtime comparison, and unresolved initialization provenance are preserved in [`research/touchpad-gnvs-fields.md`](../research/touchpad-gnvs-fields.md). `Offset (0x3FA)` precedes additional GNVS fields; it is not the `TPDT` offset.
 
 **Limitations:**
 - The page documents selected GNVS fields, not every field in the region.

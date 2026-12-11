@@ -345,6 +345,17 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 **Pending:** Meaning of the PWMR request/ack pairs; external initialization of `PWRM`, `IPCC`, `CR00`–`CR17`, and WWAN-related GNVS fields; the `CTRP(5)=0xFF` result in the RP06 `SCLK=5` path; runtime activation and board-level meaning of RP06 GPIO signals. No direct GPIO MMIO access or state-changing AML invocation was performed.
 
+**RP06 WWAN wake follow-up (2026-12-11):** Static AML and Linux 7.3.8 source tracing are preserved in [RP06 WWAN wake GPE research](../research/rp06-wwan-wake-gpe.md).
+
+- With runtime WWKP=0x09080012 and WWRP=6, RP06._PRW selects GGPE(WWKP); runtime evaluation returns GPE 0x32. The correct GPIO group is 0x08 (GGRP masks bits 16–23), pin 18.
+- GPRW(0x32, 4) yields the RP06 wake package; no PowerResource references are supplied. RP06 has no _DSW or _PSW in the inspected namespace.
+- ISME(WWKP) returned zero. AML calculates the GPIO register base as 0xFD6D0148, with STSX at that address and GENX at 0xFD6D0168; the register contents were not read.
+- No _L32 or _E32 AML handler was found. Linux 7.3.8 ACPICA supports implicit notify dispatch for a wake GPE without an AML GPE method. The separate Linux PM notifier installation for RP06 was not established.
+- Runtime /proc/acpi/wakeup lists RP06 as S4, disabled; gpe32 is valid but currently disabled with counter zero.
+- Actual WWAN event delivery and system wake through GPE 0x32 were **not experimentally tested**. No direct MMIO read or manual GPE enable was performed.
+
+The current investigation branch is closed at the firmware-mapping level. Further Linux PM notifier tracing is out of scope unless new evidence requires it.
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:

@@ -29,6 +29,7 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 - [USB and UCSI](docs/14-usb-and-ucsi.md) — xHCI, root hubs, USB port descriptions, connected devices, Type-C, and the UCSI/EC transport.
 - [Graphics and OpRegion](docs/15-graphics-and-opregion.md) — Intel graphics ACPI namespace, OpRegion discovery and layout, SCI/ASLE mailboxes, display enumeration, and Linux i915 integration.
 - [ASUS WMI0 Buffer Interface](docs/16-asus-wmi0-buffer-interface.md) — eight WAG/WPD buffer slots, `WM05` dispatch, companion WMI methods, and Linux WMI-core registration.
+- [ASUS ATKD WMI Event Transport](docs/17-asus-atkd-wmi-event-transport.md) — ATKD WMI event descriptors, firmware event queue, EC Query/QLIB sources, and Linux `asus-nb-wmi` handling.
 
 The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 

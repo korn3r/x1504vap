@@ -192,11 +192,69 @@ The observed runtime package contained the following values:
 | 18 | Battery Type | `Li` |
 | 19 | OEM Information | `OEM` |
 
-The Power Unit value of zero identifies the ACPI capacity/rate convention as mAh/mA.
+The Power Unit value of zero identifies the ACPI capacity/rate convention as **mWh/mW**. This is the unit convention returned by `_BIX` after the firmware's conditional normalization; it does not, by itself, reveal the units of the underlying EC source fields. See Section 5.4 for the runtime-confirmed source-unit selection and conversion.
 
 The observed design voltage is 11850 mV. The model number, serial number, battery type, and OEM information are supplied through the package's static initial values in the inspected ASL path; they should not be treated as independently verified live EC readings.
 
 These values are runtime observations from one investigation, not a guarantee that the values remain constant over time.
+
+### 5.4 ECW1 source fields and runtime unit conversion
+
+The source battery measurements are exposed through `ECW1`, a `SystemMemory` operation region declared at base address `0xFE0D0380`. The relevant BAT0 fields are:
+
+| Field | ECW1 byte offset | Width | Runtime value | Decimal |
+|---|---:|---:|---:|---:|
+| `B0MD` | `0x56` | 16 bits | `0x0081` | 129 |
+| `B0DC` | `0x50` | 16 bits | `0x0DDE` | 3550 |
+| `B0FC` | `0x16` | 16 bits | `0x0D65` | 3429 |
+| `B0RC` | `0x14` | 16 bits | `0x0AA7` | 2727 |
+| `B0DV` | `0x52` | 16 bits | `0x2E4A` | 11850 |
+| `B0VL` | `0x12` | 16 bits | `0x3014` | 12308 |
+
+The byte offsets above are relative to the `ECW1` base. They were checked against both the ASL field declaration and `acpidbg find` output. The values were read through the AML namespace, not by direct physical-memory access.
+
+The runtime checks were performed with:
+
+```text
+evaluate \\_SB.PC00.LPCB.EC0.B0MD
+evaluate \\_SB.PC00.LPCB.EC0.BIF0
+evaluate \\_SB.PC00.LPCB.EC0.B0DC
+evaluate \\_SB.PC00.LPCB.EC0.B0FC
+evaluate \\_SB.PC00.LPCB.EC0.B0RC
+evaluate \\_SB.PC00.LPCB.EC0.B0DV
+evaluate \\_SB.PC00.LPCB.EC0.B0VL
+```
+
+For the observed `B0MD = 0x0081`, `BIF0()` returned `1`. The AML calculation in `BIF0()` derives `PUNT` by inverting bit 15 of the selected `B0MD` or `B1MD` field (except for the `0xFFFF` sentinel). Thus the observed source-unit selector is `PUNT = 1`.
+
+In the ACPI `_BIX` convention, `PUNT = 1` represents source capacities in mAh/mA. The firmware's `CBIX()` path converts the capacity values using design voltage and sets the returned Power Unit to zero, i.e. mWh/mW. The returned `_BIX` Power Unit of zero therefore describes the normalized output, not the original EC source units.
+
+Using the observed design voltage, the source capacities convert as follows:
+
+```text
+floor(3550 * 11850 / 1000) = 42067 mWh
+floor(3429 * 11850 / 1000) = 40633 mWh
+floor(2727 * 11850 / 1000) = 32314 mWh
+```
+
+These results match the collected Linux BAT0 sysfs values:
+
+| Source calculation | Calculated energy | Linux attribute |
+|---|---:|---:|
+| `B0DC × B0DV / 1000` | 42067 mWh | `ENERGY_FULL_DESIGN=42067000` µWh |
+| `B0FC × B0DV / 1000` | 40633 mWh | `ENERGY_FULL=40633000` µWh |
+| `B0RC × B0DV / 1000` | 32314 mWh | `ENERGY_NOW=32314000` µWh |
+
+The voltage fields also match:
+
+| EC field | Runtime value | Linux attribute |
+|---|---:|---:|
+| `B0DV` | 11850 mV | `VOLTAGE_MIN_DESIGN=11850000` µV |
+| `B0VL` | 12308 mV | `VOLTAGE_NOW=12308000` µV |
+
+All five comparisons match exactly after unit conversion and integer division.
+
+This provides runtime confirmation of the BAT0 source-field reads, the observed `PUNT` selection, the voltage-based capacity conversion, and the resulting Linux energy and voltage attributes. It does not establish how the firmware or EC updates the `ECW1` source fields; no AML assignment to `B0MD` was found in the inspected source.
 
 ## 6. Battery Status — _BST
 

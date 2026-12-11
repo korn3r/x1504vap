@@ -264,7 +264,6 @@ The method devices expose their Object ID; they do not provide a generic sysfs i
 
 A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees found no references to the three ASUS method GUIDs. A search across the complete source tree also found no references to those GUIDs. This establishes that no in-tree Linux consumer was found in that source snapshot; it does not exclude external software or other kernel versions.
 
-The search also found no in-tree Linux consumer for the WMI0 method GUIDs. The presence of the generic WMI invocation APIs is not evidence that a driver uses this ASUS interface.
 
 ## 9. Findings and Limitations
 

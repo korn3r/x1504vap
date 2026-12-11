@@ -1,0 +1,303 @@
+# Level 16 — ASUS WMI0 Buffer Interface
+
+## 1. Scope and Evidence
+
+This page documents the ASUS-specific WMI interface declared under the DSDT namespace object:
+
+```text
+\\WMI0
+```
+
+The focus is the eight-slot buffer interface exposed through WMI data blocks and the `WM05` method. The page also records the two companion method blocks, `WM06` and `WM07`, and the Linux WMI-core registration evidence.
+
+Evidence is separated into:
+
+- **AML declaration:** what the DSDT defines.
+- **Linux registration:** what the WMI core successfully discovers and registers.
+- **Kernel source search:** whether the inspected Linux 7.3.8 source tree contains a consumer for the ASUS method GUIDs.
+- **Unknown:** behavior or runtime values not established by the available evidence.
+
+The analysis is static unless explicitly identified as a runtime observation. No `WM05`, `WM06`, or `WM07` method was invoked for this investigation.
+
+## 2. WMI0 Method Blocks
+
+The `WMI0` device declares a `_WDG` buffer containing 22 WMI descriptors. Three descriptors identify method blocks:
+
+| Object ID | GUID | Flags | Runtime WMI device | Runtime type |
+|---|---|---:|---|---|
+| `05` | `69142400-C6A3-40FA-BADB-8A2652834100` | `0x02` | `...-26` | `method` |
+| `06` | `79142400-C6A3-40FA-BADB-8A2652834100` | `0x02` | `...-27` | `method` |
+| `07` | `89142400-C6A3-40FA-BADB-8A2652834100` | `0x02` | `...-28` | `method` |
+
+The WMI core derives the ACPI method name by prefixing the Object ID with `WM`. Therefore the three descriptors map to:
+
+| Object ID | ACPI method |
+|---|---|
+| `05` | `\\WMI0.WM05` |
+| `06` | `\\WMI0.WM06` |
+| `07` | `\\WMI0.WM07` |
+
+Linux registration of all three devices as `DEVTYPE=method` confirms that the WMI core found the corresponding ACPI methods. It does not show that a client called them.
+
+## 3. Shared Buffer Region
+
+### 3.1. Address source
+
+The DSDT declares the following interface under `\\_SB`:
+
+```asl
+OperationRegion (PECM, SystemIO, 0x72, 0x02)
+Field (PECM, ByteAcc, Lock, Preserve)
+{
+    EIND, 8,
+    EDAT, 8
+}
+
+IndexField (EIND, EDAT, ByteAcc, NoLock, Preserve)
+{
+    Offset (0xD0),
+    RAMB, 32,
+    ...
+}
+
+OperationRegion (RAMW, SystemMemory, RAMB, 0x0100)
+Field (RAMW, AnyAcc, NoLock, Preserve)
+{
+    ...
+    PMIM, 32,
+    ...
+}
+```
+
+The relevant relationships are:
+
+- `PECM` covers SystemIO ports `0x72–0x73`.
+- `EIND` and `EDAT` are the index and data fields used by the `IndexField`.
+- `RAMB` is a 32-bit field at index offset `0xD0`.
+- `RAMW` maps 256 bytes of SystemMemory starting at the value read from `RAMB`.
+- `PMIM` is a 32-bit field within `RAMW), at byte offset `0x2A).
+
+The distinction between the location of the `PMIM` field and its contents is important: the field is stored at `RAMB + 0x2A`, while the 32-bit value read from that field is used as the base address of the WMI buffer region.
+
+The DSDT declares the WMI buffer region as:
+
+```asl
+OperationRegion (\\WMIA, SystemMemory, \\_SB.PMIM, 0x9000)
+```
+
+Thus `\\_SB.PMIM` supplies the SystemMemory base address for a 0x9000-byte region. The actual runtime value of `RAMB`, and therefore the value of `PMIM`, was not established.
+
+### 3.2. Buffer layout
+
+The `WMIA` field layout contains eight WAG buffers followed by eight WPD buffers:
+
+| Buffer family | Fields | Offset range | Size per slot | Total size |
+|---|---|---:|---:|---:|
+| WAG | `WAG1`–`WAG8` | `0x0000–0x07FF` | 256 bytes | 2048 bytes |
+| Unassigned gap | — | `0x0800–0x0FFF` | — | 2048 bytes |
+| WPD | `WPD1`–`WPD8` | `0x1000–0x8FFF` | 4096 bytes | 32768 bytes |
+
+The complete region is `0x9000` bytes. The WAG and WPD fields occupy `0x8800` bytes in total; the `0x0800)-byte interval between them is not assigned to these fields in the inspected declaration.
+
+The names WAG and WPD are retained as firmware identifiers. Their semantic expansions and payload formats have not been established.
+
+## 4. WMI Data-Block Accessors
+
+Each slot exposes two WMI data-block pairs:
+
+- `WQx1` reads the corresponding WAG field; `WSx1` writes it.
+- `WQx2` reads the corresponding WPD field; `WSx2` writes it.
+
+The methods follow the same implementation pattern across all eight slots:
+
+```asl
+Method (WQ01, 1, NotSerialized)
+{
+    Return (WAG1)
+}
+
+Method (WS01, 2, NotSerialized)
+{
+    WAG1 = Arg1
+    Return (Zero)
+}
+
+Method (WQ02, 1, NotSerialized)
+{
+    Return (WPD1)
+}
+
+Method (WS02, 2, NotSerialized)
+{
+    WPD1 = Arg1
+    Return (Zero)
+}
+```
+
+The complete slot mapping is:
+
+| Slot | WAG field | WMI accessors | WPD field | WMI accessors |
+|---:|---|---|---|---|
+| 1 | `WAG1` | `WQ01` / `WS01` | `WPD1` | `WQ02` / `WS02` |
+| 2 | `WAG2` | `WQ11` / `WS11` | `WPD2` | `WQ12` / `WS12` |
+| 3 | `WAG3` | `WQ21` / `WS21` | `WPD3` | `WQ22` / `WS22` |
+| 4 | `WAG4` | `WQ31` / `WS31` | `WPD4` | `WQ32` / `WS32` |
+| 5 | `WAG5` | `WQ41` / `WS41` | `WPD5` | `WQ42` / `WS42` |
+| 6 | `WAG6` | `WQ51` / `WS51` | `WPD6` | `WQ52` / `WS52` |
+| 7 | `WAG7` | `WQ61` / `WS61` | `WPD7` | `WQ62` / `WS62` |
+| 8 | `WAG8` | `WQ71` / `WS71` | `WPD8` | `WQ72` / `WS72` |
+
+For these accessors:
+
+- The query methods take one argument and return the selected field.
+- The set methods take two arguments, assign `Arg1) to the selected field, and return `Zero`.
+- `Arg0` is not used by the inspected AML method bodies.
+- No calls to the `WQxx` or `WSxx` methods were found in the inspected DSDT and `acpi-real/*.dsl` sources. This bounded search indicates that the AML does not internally use these accessors; it does not identify which external software, if any, uses them.
+
+## 5. WM05 Slot Dispatch
+
+`WM05` is declared as a three-argument, non-serialized method. It creates a DWORD field over the beginning of `Arg2` and uses that value as a slot selector:
+
+```asl
+CreateDWordField (Arg2, Zero, WMA5)
+```
+
+For selector values 1 through 8, `WM05` calls `WMIG` with the corresponding WAG and WPD addresses and then returns `Zero`.
+
+Let `P` be the 32-bit value stored in `\\_SB.PMIM`:
+
+| Selector | Input address passed to WMIG | Output address passed to WMIG |
+|---:|---|---|
+| 1 | `P + 0x0000` | `P + 0x1000` |
+| 2 | `P + 0x0100` | `P + 0x2000` |
+| 3 | `P + 0x0200` | `P + 0x3000` |
+| 4 | `P + 0x0300` | `P + 0x4000` |
+| 5 | `P + 0x0400` | `P + 0x5000` |
+| 6 | `P + 0x0500` | `P + 0x6000` |
+| 7 | `P + 0x0600` | `P + 0x7000` |
+| 8 | `P + 0x0700` | `P + 0x8000` |
+
+The first address corresponds to the selected WAG slot and the second to the selected WPD slot. `WM05` passes the selector itself as the third `WMIG` argument.
+
+For values outside 1–8, `WM05` returns `Zero` without calling `WMIG`. Its `Arg0` and `Arg1` are not referenced in the inspected body.
+
+This establishes the static dispatch relationship. It does not establish that WAG contents are copied into WPD, the payload format, or the result produced by any selected handler.
+
+## 6. WMIG Processing Path
+
+The inspected `WMIG` method performs the following high-level sequence:
+
+1. Calls `WGFN(Arg0)) to read the function/status header at the selected input address.
+2. Extracts two 16-bit values from the returned DWORD.
+3. Calls `CWAC` with the input address, extracted values, and selector. If `CWAC` reports success, `WMIG` returns `Zero`.
+4. Otherwise calls `WGLN` with the input address, output address, extracted values, and selector.
+5. Checks the status byte in the input region and may set status/error fields.
+
+`WGLN` invokes a sequence of function handlers, including `MF63`. These handlers inspect the function identifier and return immediately when it does not match their own function. The `MF63` branch dispatches subfunction selectors to `M631)–`M63F).
+
+This page records the dispatch architecture only. The individual MF63 subfunctions and their EC mailbox interactions require a separate detailed map; names of fields and subfunctions must not be treated as proof of their physical meaning.
+
+## 7. Companion Method Blocks
+
+The other two WMI method blocks have much smaller AML implementations.
+
+### 7.1. WM06
+
+```asl
+Method (IN_T, 1, NotSerialized)
+{
+    WMIP = One
+    Return (Zero)
+}
+
+Method (WM06, 3, Serialized)
+{
+    CreateDWordField (Arg2, Zero, WM6A)
+    Local0 = IN_T (WM6A)
+    Return (Local0)
+}
+```
+
+`WM06` reads the first DWORD of its input buffer and passes it to `IN_T`. The inspected `IN_T` body does not use its argument; it sets `\\WMI0.WMIP` to `One` and returns `Zero`.
+
+No other direct AML references to `WMIP` were found in the inspected DSDT.
+
+### 7.2. WM07
+
+```asl
+Method (WDOG, 1, NotSerialized)
+{
+    Return (Zero)
+}
+
+Method (WM07, 3, Serialized)
+{
+    CreateDWordField (Arg2, Zero, WM7A)
+    Local0 = WDOG (WM7A)
+    Return (Local0)
+}
+```
+
+`WM07` reads the first DWORD of its input buffer and passes it to `\\WMI0.WDOG`. That method ignores the argument and always returns `Zero`; it has no other visible operation.
+
+A separate method named `WDOG` exists under `\\_SB.ATKD` and is called by the legacy `WMNB` dispatch path. It is a distinct namespace object and is also a stub returning `Zero`. The two methods must not be conflated.
+
+## 8. Linux WMI-Core Correlation
+
+The Linux 7.3.8 WMI core derives method names from the WMI descriptor Object IDs and checks that the corresponding ACPI method exists before registering a method device. The observed runtime devices were:
+
+```text
+/sys/bus/wmi/devices/69142400-C6A3-40FA-BADB-8A2652834100-26
+    object_id = 05
+    DEVTYPE = method
+
+/sys/bus/wmi/devices/79142400-C6A3-40FA-BADB-8A2652834100-27
+    object_id = 06
+    DEVTYPE = method
+
+/sys/bus/wmi/devices/89142400-C6A3-40FA-BADB-8A2652834100-28
+    object_id = 07
+    DEVTYPE = method
+```
+
+The method devices expose their Object ID; they do not provide a generic sysfs interface for invoking arbitrary WMI methods. A kernel consumer would use the WMI method API, such as `wmidev_invoke_method()` or `wmidev_invoke_procedure()`, with the appropriate WMI device and method ID.
+
+A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees found no references to the three ASUS method GUIDs. A search across the complete source tree also found no references to those GUIDs. This establishes that no in-tree Linux consumer was found in that source snapshot; it does not exclude external software or other kernel versions.
+
+The search also found no in-tree Linux consumer for the WMI0 method GUIDs. The presence of the generic WMI invocation APIs is not evidence that a driver uses this ASUS interface.
+
+## 9. Findings and Limitations
+
+### Confirmed from AML
+
+- `\\WMI0` declares eight WAG buffers of 256 bytes and eight WPD buffers of 4096 bytes.
+- The WQ/WS accessor methods map consistently to those sixteen fields.
+- `WM05` selects one slot from the first DWORD of its input buffer and passes the corresponding WAG/WPD addresses to `WMIG`.
+- `WMIG` dispatches into the firmware handler sequence, including the MF63 function family.
+- `WM06` sets `WMIP) to one through `IN_T`.
+- `WM07` calls a stub that returns zero.
+- The `RAMB`/ `RAMW`/ `PMIM` declarations provide the base address used by the `WMIA` SystemMemory region.
+
+### Confirmed at runtime
+
+- Linux registered all three method GUIDs as WMI devices with `DEVTYPE=method`.
+- The inspected Linux 7.3.8 source tree contains no consumer for those three method GUIDs.
+- The inspected `/proc/ioports` output did not show a registered owner for ports `0x72–0x73`. This does not establish that firmware or another component never accesses those ports.
+
+### Unknown or not verified
+
+- Runtime value of `RAMB) and the 32-bit value stored in `PMIM).
+- Physical SystemMemory address of the `WMIA) region.
+- Which external client, if any, writes WAG/WPD data and invokes `WM05).
+- The payload formats and semantic meaning of WAG and WPD.
+- Runtime behavior and results of `WM05), `WM06), and `WM07); none was invoked.
+- Whether an external consumer exists outside the inspected Linux source tree.
+- The full semantics of the MF63 subfunctions and their data structures.
+
+No direct access to SystemIO ports `0x72–0x73) was performed. The lack of a registered `/proc/ioports` owner is not sufficient justification for manual access to the indexed interface.
+
+## 10. Related Documentation
+
+- [Level 11 — Embedded Controller](11-embedded-controller.md) — EC mailbox access and EC-backed operations used by some firmware handlers.
+- [Level 12 — Thermal and Fan Management](12-thermal-and-fan-management.md) — fan and thermal interfaces that are separate from the WMI0 GUID method blocks.
+- [Research Status](RESEARCH-STATUS.md) — page status and remaining investigation topics.

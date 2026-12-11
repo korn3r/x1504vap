@@ -193,7 +193,7 @@ The inspected `WMIG` method performs the following high-level sequence:
 4. Otherwise calls `WGLN` with the input address, output address, extracted values, and selector.
 5. Checks the status byte in the input region and may set status/error fields.
 
-`WGLN` invokes a sequence of function handlers, including `MF63`. These handlers inspect the function identifier and return immediately when it does not match their own function. The `MF63` branch dispatches subfunction selectors to `M631)–`M63F).
+`WGLN` invokes a sequence of function handlers, including `MF63`. These handlers inspect the function identifier and return immediately when it does not match their own function. The `MF63` branch dispatches subfunction selectors to `M631`–`M63F`.
 
 This page records the dispatch architecture only. The individual MF63 subfunctions and their EC mailbox interactions require a separate detailed map; names of fields and subfunctions must not be treated as proof of their physical meaning.
 
@@ -286,14 +286,14 @@ A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees 
 ### Unknown or not verified
 
 - Runtime values of `RAMB` and the 32-bit value stored in `PMIM`.
-- Physical SystemMemory address of the `WMIA) region.
-- Which external client, if any, writes WAG/WPD data and invokes `WM05).
+- Physical SystemMemory address of the `WMIA` region.
+- Which external client, if any, writes WAG/WPD data and invokes `WM05`.
 - The payload formats and semantic meaning of WAG and WPD.
 - Runtime behavior and results of `WM05`, `WM06`, and `WM07`; none was invoked.
 - Whether an external consumer exists outside the inspected Linux source tree.
 - The full semantics of the MF63 subfunctions and their data structures.
 
-No direct access to SystemIO ports `0x72–0x73) was performed. The lack of a registered `/proc/ioports` owner is not sufficient justification for manual access to the indexed interface.
+No direct access to SystemIO ports `0x72–0x73` was performed. The lack of a registered `/proc/ioports` owner is not sufficient justification for manual access to the indexed interface.
 
 ## 10. Related Documentation
 

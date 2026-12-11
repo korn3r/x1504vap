@@ -371,6 +371,22 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 **Pending:** Initialization provenance, external consumers, the use of RAMW outside AML, exact meanings of fields without AML consumers, and implementations of SRDB/SWRB.
 
+
+### 4.21 ASUS ATKD WMI Event Transport
+
+**Status:** Published as [Level 17 — ASUS ATKD WMI Event Transport](17-asus-atkd-wmi-event-transport.md); detailed source notes remain in [ATKD WMI event research](../research/atkd-wmi-events.md).
+
+**Published coverage:**
+- ATKD `_WDG` method and event descriptors, GUIDs, and Object IDs.
+- AML event queue path: `IANE` → `IANQ` → `Notify(ATKD, 0xFF)` → `_WED` → `GANQ`.
+- Queue-full caveat in the inspected AML; the 16-entry array does not establish reliable bounded-queue behavior.
+- Direct EC Query event sources and `QLIB()` argument-to-event mappings.
+- Linux 7.3.8 WMI-core delivery, `asus-nb-wmi` keymap/filter/special handling, and DMI quirk selection.
+- Four runtime `evtest` observations and explicit limits on their coverage.
+
+**Not established:** Physical meaning of every event code, all conditional event paths, complete inventory of every `IANE()` call, and queue behavior under saturation. No state-changing WMI method was invoked.
+
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:
@@ -387,9 +403,10 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 ## 6. Recommended Research Order
 
-1. **Sleep/wake and remaining ASUS firmware interfaces** — assess the accumulated wake/GPE and ATKD findings for publication; keep firmware behavior distinct from Linux PM handling.
-2. **Review research candidates for publication** — prioritize ATKD WMI event transport and brightness notification; integrate confirmed PCIe/PMC details selectively, after reconciling later findings.
-3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
+1. **Display brightness notification** — integrate the confirmed EC Query → AML helper → ATKD/WMI or display-notification path into Level 15, keeping the exact event route and Linux handling distinct.
+2. **Sleep/wake and remaining ASUS firmware interfaces** — assess the accumulated RP06 WWAN wake/GPE findings and other ASUS interfaces for publication; keep firmware behavior distinct from Linux PM handling.
+3. **PCIe / PMC IPC documentation** — reconcile the research archive with the later CTRP/CTRQ/MCUI findings, then transfer only confirmed relationships to Level 13.
+4. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.
 

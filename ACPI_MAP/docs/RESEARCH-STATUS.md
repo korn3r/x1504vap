@@ -298,6 +298,22 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 **Detailed evidence:** [ATKD AGFN research record](../research/atkd-agfn.md).
 
+### 4.18 ASUS WMI0 — MF11 EC Operations
+
+**Status:** In progress; the dispatcher and operation `0x82` path are recorded in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
+
+**Confirmed by static AML inspection:**
+- `WGLN` dispatches to `MF11`; `MF11` accepts `Arg2 == 0x11` and selects a handler by `Arg3`.
+- Operation codes: `0x01` → `GBAT`; `0x02` → `B0_2`; `0x04` → `B0_4`; `0x80` → `GTSB`; `0x81` → `GPST`; `0x82` → `B8_2`.
+- `B8_2` checks `ENDI` at input structure offset `0x08`; when set, it calls `H0_1`.
+- `H0_1` sets bit 7 of EC RAM address `0x07FE` and issues two identical SMBus word-write requests to device address `0x0B`, command `0x00`, data `0x0010`.
+- The `ENDI == 1` branch does not explicitly clear `EM11`; the final `SM11` status therefore depends on the value left in the shared input/output structure.
+- This path is separate from the `MF17/M173` `AEIC/AEID` interface and the `MF30` ECW2 command dispatcher.
+
+**Pending:** Analyze the bodies and input/output structures of `GBAT`, `B0_2`, `B0_4`, `GTSB`, and `GPST`. The external WMI caller, runtime payloads, and physical meaning of the EC/SMBus operations remain unknown. No state-changing WMI method was invoked.
+
+**Detailed evidence:** [WMI0 MF11 operation research record](../research/wmi0-mf11-operations.md).
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:

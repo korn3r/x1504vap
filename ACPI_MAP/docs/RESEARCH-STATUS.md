@@ -263,6 +263,29 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 - Keep the WMI0 GUID method blocks distinct from the separate ASUS WMI device-ID dispatch and the legacy `ATKD.WMNB` interface.
 
 
+
+### 4.17 ASUS WMI Management Interface — AGFN command
+
+**Status:** Static AML investigation completed; runtime invocation not performed.
+
+**Confirmed:**
+- Linux 7.3.8 defines `ASUS_WMI_METHODID_AGFN = 0x4E464741` and invokes it through `ASUS_WMI_MGMT_GUID = 97845ED0-4E6D-11DE-8A39-0800200C9A66`.
+- The matching ACPI WMI method block is declared under `\\_SB.ATKD` with Object ID `NB`; Linux WMI core constructs the ACPI method name `WMNB` from the method-block Object ID.
+- DSDT declares `Scope (_SB.ATKD) / Method (WMNB, 3, Serialized)` at approximately line 141602. The dispatcher reads the Method ID from `Arg1` and contains branches for commands including `INIT`, `BSTS`, `SFUN`, `SCDG`, `VERS`, `MWGF`, `GLCD`, `FANL`, `WDOG`, `OSVR`, `ANVI`, `DSTS`, and `DEVS`.
+- No branch handles `AGFN` (`0x4E464741`). Searches of `dsdt.dsl` and `acpi-real/*.dsl` for `AGFN` and `0x4E464741` returned no matches.
+- The final fallback in `WMNB`, outside the `DSTS` and `DEVS` branches, is `Return (0xFFFFFFFE)`. Thus an unrecognized Method ID such as `AGFN` reaches this fallback in the inspected AML implementation.
+- This is distinct from the `0xFFFFFFFE` fallbacks inside `DSTS` / `DEVS`, which handle unrecognized device IDs.
+
+**Conclusion:** The inspected X1504VAP firmware AML does not implement the Linux `AGFN` Method ID in the `ATKD.WMNB` dispatcher. The dispatcher returns `0xFFFFFFFE` for this unrecognized command.
+
+**Limitations:**
+- Conclusion is limited to the inspected DSDT and `acpi-real/*.dsl` source set.
+- `AGFN` was not invoked at runtime.
+- Linux having a method-ID constant and caller does not establish support in this firmware.
+- Do not generalize this result to other ASUS models or firmware versions.
+
+**Detailed evidence:** [ATKD AGFN research record](../research/atkd-agfn.md).
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:

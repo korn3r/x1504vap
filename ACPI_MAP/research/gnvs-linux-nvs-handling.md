@@ -176,3 +176,35 @@ dmesg | grep -i -E 'efi:|e820:|BIOS-e820|ACPI NVS|add_efi_memmap'
 - Research archive: this file.
 - Cross-reference: [touchpad-gnvs-fields.md](touchpad-gnvs-fields.md).
 - Published subsystem context: [10-gnvs-and-platform-configuration.md](../docs/10-gnvs-and-platform-configuration.md). Do not duplicate the full Linux NVS implementation details there unless they become necessary to explain a documented GNVS field.
+
+
+## 9. Additional DSDT cross-check: GNVS aliases and touchpad fields
+
+A follow-up search across `dsdt.dsl` and `acpi-real/*.dsl` used:
+
+```bash
+grep -n -i -E '73E67000|GNVS|Alias[[:space:]]*\\(' \
+    dsdt.dsl acpi-real/*.dsl
+```
+
+The search found:
+- One `OperationRegion (GNVS, SystemMemory, 0x73E67000, 0x0D1A)` declaration, at DSDT line 1729.
+- Two additional root-scope `Field (GNVS, ...)` declarations at DSDT lines 9021 and 9032. These describe unrelated battery-related bytes:
+  - `B1SC` at GNVS offset `0x20`, `B2SC` at `0x21`;
+  - `B1SS` at `0x23`, `B2SS` at `0x24`.
+- The only `Alias` declarations returned by the search are unrelated aliases `PRSA` → `PRSB` through `PRSH`. No GNVS alias was found.
+- No second declaration at address `0x73E67000` or alternate AML name for the `TPDT` / `TPDM` bytes was found.
+
+The two additional `Field (GNVS)` blocks do not overlap the touchpad fields:
+- `TPDT`: offset `0x40C`, absolute address `0x73E6740C`.
+- `TPDM`: offset `0x40D`, absolute address `0x73E6740D`.
+
+Combined with the earlier exact-symbol search, the inspected DSDT/SSDT source set contains only read references to `TPDT` and `TPDM`; no AML assignments were found. The Linux source search also found no direct references to these names in the inspected subtrees.
+
+### Updated conclusion
+
+The GNVS declaration, field offsets, AML read-only use of `TPDT` / `TPDM`, and Linux NVS preservation path are established. The component and boot stage that initially populate GNVS remain unknown. Firmware initialization before OS use is a plausible inference, not a confirmed writer or initialization sequence.
+
+Do not pursue further Linux NVS searches without new evidence. Resume this question only if a BIOS/SMM image, early-boot memory snapshot, or other direct evidence becomes available.
+
+**Next ACPI mapping topic:** EC indexed SystemIO interface `PECM` (ports `0x72` / `0x73`) and its `IndexField` register map. Keep this work separate from the GNVS memory region and from the dynamic `RAMW` SystemMemory region based on EC-provided `RAMB`.

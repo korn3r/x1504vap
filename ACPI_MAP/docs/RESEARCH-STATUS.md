@@ -135,6 +135,7 @@ Previously established examples include:
 - A search of `arch/x86`, `drivers/acpi`, `drivers/platform/x86`, and `drivers/firmware/efi` found no direct textual references to `GNVS`, `TPDT`, or `TPDM`.
 - The original source of the E820 NVS entry is unresolved: the EFI stub can derive E820 entries from EFI descriptors, so the absence of the later `add_efi_memmap` option does not establish whether the entry originated from legacy E820 or earlier EFI conversion.
 - GNVS initialization and the external writer of `TPDT` / `TPDM` remain unknown. Detailed source review, commands, runtime evidence, and limitations: [Linux ACPI NVS handling research](../research/gnvs-linux-nvs-handling.md).
+- Follow-up search found one GNVS `OperationRegion`, two additional `Field (GNVS)` blocks for unrelated battery bytes at offsets `0x20`–`0x24`, and no GNVS aliases or alternate names for `TPDT` / `TPDM`. The touchpad fields remain read-only in the inspected AML. Their initializer is still unknown; firmware-side initialization is an inference only.
 
 **Targeted follow-up:**
 - `UBCB` and `ODV0`–`ODV5` are covered in the USB/UCSI page; keep protocol details there and cross-reference rather than duplicate them.
@@ -146,6 +147,8 @@ Previously established examples include:
 **Documented:** EC namespace structure, resources and interfaces, access paths, command protocol, and links to battery, thermal, and UCSI functions.
 
 **Pending:** Additional EC register-map semantics and event/notification behavior where ASL call sites or runtime evidence do not establish meaning. Keep raw addresses and access widths separate from inferred register names.
+
+**Next investigation:** Map the `PECM` indexed SystemIO interface at ports `0x72` / `0x73`, including the `IndexField` offsets, access widths, and AML consumers. Keep this register map distinct from the separate `RAMW` SystemMemory window whose base is read through the EC field `RAMB`.
 
 ### 4.10 Thermal and Fan Management — Page 12
 

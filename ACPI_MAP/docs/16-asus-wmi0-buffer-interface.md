@@ -75,7 +75,7 @@ The relevant relationships are:
 - `EIND` and `EDAT` are the index and data fields used by the `IndexField`.
 - `RAMB` is a 32-bit field at index offset `0xD0`.
 - `RAMW` maps 256 bytes of SystemMemory starting at the value read from `RAMB`.
-- `PMIM` is a 32-bit field within `RAMW), at byte offset `0x2A).
+- `PMIM` is a 32-bit field within `RAMW`, at byte offset `0x2A`.
 
 The distinction between the location of the `PMIM` field and its contents is important: the field is stored at `RAMB + 0x2A`, while the 32-bit value read from that field is used as the base address of the WMI buffer region.
 
@@ -97,7 +97,7 @@ The `WMIA` field layout contains eight WAG buffers followed by eight WPD buffers
 | Unassigned gap | — | `0x0800–0x0FFF` | — | 2048 bytes |
 | WPD | `WPD1`–`WPD8` | `0x1000–0x8FFF` | 4096 bytes | 32768 bytes |
 
-The complete region is `0x9000` bytes. The WAG and WPD fields occupy `0x8800` bytes in total; the `0x0800)-byte interval between them is not assigned to these fields in the inspected declaration.
+The complete region is `0x9000` bytes. The WAG and WPD fields occupy `0x8800` bytes in total; the `0x0800`-byte interval between them is not assigned to these fields in the inspected declaration.
 
 The names WAG and WPD are retained as firmware identifiers. Their semantic expansions and payload formats have not been established.
 
@@ -150,7 +150,7 @@ The complete slot mapping is:
 For these accessors:
 
 - The query methods take one argument and return the selected field.
-- The set methods take two arguments, assign `Arg1) to the selected field, and return `Zero`.
+- The set methods take two arguments, assign `Arg1` to the selected field, and return `Zero`.
 - `Arg0` is not used by the inspected AML method bodies.
 - No calls to the `WQxx` or `WSxx` methods were found in the inspected DSDT and `acpi-real/*.dsl` sources. This bounded search indicates that the AML does not internally use these accessors; it does not identify which external software, if any, uses them.
 
@@ -187,7 +187,7 @@ This establishes the static dispatch relationship. It does not establish that WA
 
 The inspected `WMIG` method performs the following high-level sequence:
 
-1. Calls `WGFN(Arg0)) to read the function/status header at the selected input address.
+1. Calls `WGFN(Arg0)` to read the function/status header at the selected input address.
 2. Extracts two 16-bit values from the returned DWORD.
 3. Calls `CWAC` with the input address, extracted values, and selector. If `CWAC` reports success, `WMIG` returns `Zero`.
 4. Otherwise calls `WGLN` with the input address, output address, extracted values, and selector.
@@ -273,7 +273,7 @@ A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees 
 - The WQ/WS accessor methods map consistently to those sixteen fields.
 - `WM05` selects one slot from the first DWORD of its input buffer and passes the corresponding WAG/WPD addresses to `WMIG`.
 - `WMIG` dispatches into the firmware handler sequence, including the MF63 function family.
-- `WM06` sets `WMIP) to one through `IN_T`.
+- `WM06` sets `WMIP` to one through `IN_T`.
 - `WM07` calls a stub that returns zero.
 - The `RAMB`/ `RAMW`/ `PMIM` declarations provide the base address used by the `WMIA` SystemMemory region.
 
@@ -285,11 +285,11 @@ A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees 
 
 ### Unknown or not verified
 
-- Runtime value of `RAMB) and the 32-bit value stored in `PMIM).
+- Runtime values of `RAMB` and the 32-bit value stored in `PMIM`.
 - Physical SystemMemory address of the `WMIA) region.
 - Which external client, if any, writes WAG/WPD data and invokes `WM05).
 - The payload formats and semantic meaning of WAG and WPD.
-- Runtime behavior and results of `WM05), `WM06), and `WM07); none was invoked.
+- Runtime behavior and results of `WM05`, `WM06`, and `WM07`; none was invoked.
 - Whether an external consumer exists outside the inspected Linux source tree.
 - The full semantics of the MF63 subfunctions and their data structures.
 

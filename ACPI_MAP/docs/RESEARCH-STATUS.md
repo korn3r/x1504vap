@@ -387,6 +387,21 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 **Not established:** Physical meaning of every event code, all conditional event paths, complete inventory of every `IANE()` call, and queue behavior under saturation. No state-changing WMI method was invoked.
 
 
+### 4.22 Display Brightness Notification — Page 15
+
+**Status:** Integrated into [Level 15 — Graphics and OpRegion](15-graphics-and-opregion.md), Section 8.3. Detailed command-level evidence remains in [display brightness notification research](../research/display-brightness-notification.md).
+
+**Documented path:**
+- EC Query `0xC4` dispatches to `_Q0D()`, which writes `P80B=0x0D` and calls `QLIB(0x26)`.
+- Under the `OSYS >= 0x07DC` condition, `QLIB(0x26)` calls `BRTN(0x87)`.
+- `BRTN()` conditionally sends ACPI notification `0x87` to the applicable display endpoint based on `DIDX`, `DIDY`, and `DGDX`.
+- Linux ACPI Video maps notification `0x87` to `KEY_BRIGHTNESSDOWN` and exposes the GFX0 Video Bus input device.
+- In the observed native i915 backlight configuration, ACPI Video does not register its own backlight device; the delayed ACPI Video brightness work therefore does not apply the change through the endpoint `_BCM` method.
+- Runtime `evtest` captured brightness-down key events on the Video Bus. Native `intel_backlight` values changed, and journal entries showed `xfpm-power-backlight-helper` setting corresponding values, strongly supporting XFCE Power Manager as the userspace brightness controller in that session.
+
+**Evidence boundary:** No single transaction was traced from EC Query through AML notification, Linux input event, userspace handling, and sysfs write. The EC Query code `0xC4` is distinct from the ATKD WMI event code `0xC4`; notification `0x87` is also separate from the OpRegion/GNOT notification `0x80`.
+
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:
@@ -403,10 +418,10 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 ## 6. Recommended Research Order
 
-1. **Display brightness notification** — integrate the confirmed EC Query → AML helper → ATKD/WMI or display-notification path into Level 15, keeping the exact event route and Linux handling distinct.
-2. **Sleep/wake and remaining ASUS firmware interfaces** — assess the accumulated RP06 WWAN wake/GPE findings and other ASUS interfaces for publication; keep firmware behavior distinct from Linux PM handling.
-3. **PCIe / PMC IPC documentation** — reconcile the research archive with the later CTRP/CTRQ/MCUI findings, then transfer only confirmed relationships to Level 13.
-4. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
+1. **Sleep/wake and remaining ASUS firmware interfaces** — assess the accumulated RP06 WWAN wake/GPE findings and other ASUS interfaces for publication; keep firmware behavior distinct from Linux PM handling.
+2. **PCIe / PMC IPC documentation** — reconcile the research archive with the later CTRP/CTRQ/MCUI findings, then transfer only confirmed relationships to Level 13.
+3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
+4. **Display brightness notification** — completed and integrated into Level 15, Section 8.3; retain the transaction-level tracing limitation in the research record.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.
 

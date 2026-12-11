@@ -4,7 +4,7 @@
 **Firmware source:** Decompiled DSDT and inspected `acpi-real/*.dsl` set  
 **Subsystem:** `\\WMI0` WMI0 buffer-method dispatcher  
 **Finding type:** Static AML call-path mapping  
-**Evidence status:** `MF11` dispatch and the `0x82` path are confirmed statically. The other five operation handlers are identified but not yet analyzed. Runtime invocation was not performed.
+**Evidence status (updated 2026-12-11):** `MF11` dispatch and operations `0x01`, `0x02`, `0x04`, and `0x82` are analyzed statically. Operations `0x80` (`GTSB`) and `0x81` (`GPST`) remain pending. No MF11 WMI operation was invoked at runtime.
 
 ## 1. Scope
 
@@ -42,7 +42,7 @@ The method first requires `Arg2 == 0x11`; otherwise it returns `Zero` without di
 |---:|---|---|
 | `0x01` | `GBAT(Arg0)` | Analyzed; initializes `BTNM=1`, `BTTP=0` |
 | `0x02` | `B0_2(Arg0, Arg3)` | Analyzed; SMBus word read/write and block read |
-| `0x04` | `B0_4(Arg0)` | Identified; body not yet analyzed |
+| `0x04` | `B0_4(Arg0)` | Analyzed; forwards a binary control value through `SBTL` to `ECXT(0xC4, ...)` |
 | `0x80` | `GTSB(Arg0)` | Identified; body not yet analyzed |
 | `0x81` | `GPST(Arg0)` | Identified; body not yet analyzed |
 | `0x82` | `B8_2(Arg0)` | Call path inspected; see Section 3 |
@@ -100,9 +100,34 @@ The call arguments use the previously inspected SMBus helper constants: `BADR` i
 
 `B0_2` does not itself write `EM11); its return value is separate from the dispatcher’s final `SM11` status handling. In the `MF11` `Arg3 == 0x02` branch, the dispatcher explicitly sets `EM11 = 0` after the method returns.
 
-## 5. Operation 0x82: B8_2 and H0_1
+## 5. Operation 0x04: B0_4 and SBTL
 
-### 3.1 B8_2
+DSDT location: `B0_4` approximately line 137575; `SBTL` is defined in the same WMI0/MF11 region.
+
+`B0_4(Arg0)` maps a 16-byte SystemMemory structure at `Arg0`:
+
+| Field | Offset | Width | Use |
+|---|---:|---:|---|
+| `SM1X` | `0x06` | 1 byte | Declared; not accessed by `B0_4` |
+| `EM1X` | `0x07` | 1 byte | Receives `SBTL(BCDC)` return value |
+| `BCDC` | `0x08` | 1 byte | Input selector |
+
+`B0_4` performs `EM1X = SBTL(BCDC)`. `SBTL(Arg0)` behaves as follows:
+- Input 0: calls `EC0.ECXT(0xC4, 0, 0, 0, 0, 0)`.
+- Input 1: calls `EC0.ECXT(0xC4, 1, 0, 0, 0, 0)`.
+- Other inputs: no `ECXT` call.
+
+`SBTL` always returns `Zero` and does not inspect or propagate the package returned by `ECXT`. Thus `EM1X` becomes zero even if `ECXT` reports an error, times out, or cannot acquire its mutex. This is not a hardware-success acknowledgement.
+
+The `ECXT` implementation uses the shared `ECW2` SystemMemory command window and mutex `MUEC`. It initializes a result package with status `0x10`; after acquiring the mutex it writes the command and arguments, signals the EC through `ESEM`, and polls `CMD1` with 1 ms sleeps while the command remains pending (initial counter `0x0300`). If `CMD1` clears, it returns status zero and response bytes; otherwise it returns status `0x10`. If mutex acquisition fails, the initial error package is retained. `SBTL` discards these results.
+
+The numeric `0xC4` in this `ECXT` call is an ECW2 command identifier. It is distinct from the EC Query event code `0xC4` handled by `EC0.SKEY` / `_Q0D`; matching numeric values do not establish a relationship between the paths.
+
+The `MF11` `Arg3 == 0x04` branch also explicitly sets `EM11 = 0` after `B0_4` returns. Thus dispatcher-level `SM11 = 0x80` can result regardless of the actual `ECXT` result: both `SBTL` and the dispatcher suppress the lower-level status.
+
+## 6. Operation 0x82: B8_2 and H0_1
+
+### 6.1 B8_2
 
 DSDT location: approximately line 137650.
 
@@ -118,7 +143,7 @@ Its behavior is:
 
 Important status caveat: in the `ENDI == 1` branch, `B8_2` does not explicitly set `EM11 = 0`. Consequently, the later `MF11` status test uses the value already present in the caller's structure unless another operation changes it. Do not describe this branch as unconditionally successful.
 
-### 3.2 H0_1
+### 6.2 H0_1
 
 DSDT location: approximately line 140884, in root scope `\\`.
 
@@ -133,7 +158,7 @@ The inspected `SMBW` implementation maps operation code `0x08` to its word-write
 
 `H0_1` does not access `AEIC/AEID` or the `ECW2` SystemMemory command window. It is separate from the `MF17 -> M173` `AEIC/AEID` read path.
 
-## 6. Handler locations and call-site search
+## 7. Handler locations and call-site search
 
 The following definitions and calls were found in `dsdt.dsl`:
 
@@ -155,32 +180,32 @@ grep -n -E 'Method \\(GBAT|B0_2|B0_4|GTSB|GPST)|\\b(GBAT|B0_2|B0_4|GTSB|GPST)[[:
 
 The observed output showed the six `MF11` dispatch calls and the five handler definitions. A separate search for `B8_2(` across `dsdt.dsl` and `acpi-real/SSDT*.dsl` found only the call in `MF11`. A search for `H0_1(` found the call in `B8_2` and the method definition.
 
-## 7. Evidence classification
+## 8. Evidence classification
 
 ### Confirmed by static AML inspection
 - `MF11` accepts this operation family only when `Arg2 == 0x11`.
 - The six operation codes and their corresponding handler names listed in Section 2.
 - `B8_2` reads `ENDI` from the structure at offset `0x08`.
 - `ENDI == 1` invokes `H0_1`; otherwise `B8_2` sets `EM11 = 1`.
+- `B0_4` reads `BCDC` at offset `0x08`, calls `SBTL`, and writes its always-zero return value to `EM1X` at offset `0x07`.
+- `SBTL` conditionally issues `ECXT(0xC4, 0/1, ...)` and ignores the returned status package.
 - `H0_1` sets bit 7 of EC RAM address `0x07FE` and issues two identical `SMBW` calls.
 - The `ENDI == 1` branch does not explicitly clear `EM11`.
 
 ### Not established
-- The semantic purpose of operations `0x01`, `0x02`, `0x04`, `0x80`, and `0x81`.
+- The semantic purpose of operations `0x01`, `0x02`, `0x04`, `0x80`, and `0x81` beyond the AML data movement and calls described here.
+- The semantic meaning of `BCDC` values 0 and 1, and whether ECW2 command `0xC4` changes a hardware backlight state.
 - The physical meaning of EC RAM bit 7 at `0x07FE).
 - The semantic meaning of SMBus command `0x00` / word value `0x0010` for device `0x0B).
 - Why the SMBus request is issued twice.
 - The external WMI client and runtime payloads.
 - Runtime success/failure behavior; no state-changing WMI method was invoked for this investigation.
 
-## 8. Next investigation
+## 9. Next investigation
 
-Inspect the five remaining handler bodies in this order:
+Continue with the two remaining handler bodies:
 
-1. `GBAT(Arg0)` — operation `0x01`.
-2. `B0_2(Arg0, Arg3)` — operation `0x02`.
-3. `B0_4(Arg0)` — operation `0x04`.
-4. `GTSB(Arg0)` — operation `0x80`.
-5. `GPST(Arg0)` — operation `0x81`.
+1. `GTSB(Arg0)` — operation `0x80`.
+2. `GPST(Arg0)` — operation `0x81`.
 
-For each, record the exact input/output structure fields, called AML methods, EC/SMBus/ECW2 accesses, status handling, and any unresolved semantics. Keep static AML facts separate from runtime observations.
+For each, record the exact input/output structure fields, called AML methods, EC/SMBus/ECW2 accesses, status handling, and unresolved semantics. Keep static AML facts separate from runtime observations.

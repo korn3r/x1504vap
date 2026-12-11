@@ -208,3 +208,35 @@ The GNVS declaration, field offsets, AML read-only use of `TPDT` / `TPDM`, and L
 Do not pursue further Linux NVS searches without new evidence. Resume this question only if a BIOS/SMM image, early-boot memory snapshot, or other direct evidence becomes available.
 
 **Next ACPI mapping topic:** EC indexed SystemIO interface `PECM` (ports `0x72` / `0x73`) and its `IndexField` register map. Keep this work separate from the GNVS memory region and from the dynamic `RAMW` SystemMemory region based on EC-provided `RAMB`.
+
+
+## 10. Final DSDT/SSDT cross-check: GNVS declarations and initialization references
+
+A final targeted search was performed in the local source directory:
+
+```bash
+grep -n -E 'OperationRegion (GNVS|0x73E67000)|Field (GNVS)' dsdt.dsl acpi-real/*.dsl
+grep -n -E '\\b(TPDT|TPDM)\\b' dsdt.dsl
+grep -n -E '\\b(TPDT|TPDM)\\b' acpi-real/*.dsl
+grep -n -E '\\b(GNVS|0x73E67000)\\b' dsdt.dsl
+```
+
+Observed results:
+
+- Exactly one GNVS OperationRegion declaration exists in the inspected source set: DSDT line 1729, base `0x73E67000`, length `0x0D1A`.
+- DSDT contains three `Field (GNVS, ...)` declarations: the main field block at line 1730 and two additional root-scope field blocks at lines 9021 and 9032.
+- The additional blocks describe only:
+  - `B1SC` at offset `0x20`, `B1SS` at `0x23`;
+  - `B2SC` at offset `0x21`, `B2SS` at `0x24`.
+  They are additional field declarations over the existing region, not separate memory allocations.
+- The DSDT search for `TPDT` / `TPDM` returned only their declarations at lines 2078–2079 and five conditional reads in the touchpad device methods at lines 102210, 102215, 102222, 102414, and 102429. No AML assignments were found.
+- The SSDT search returned only `External (TPDT, UnknownObj)` in SSDT6 line 362. This is an external declaration, not an assignment. No `TPDM` reference was found in the SSDTs.
+- Searching DSDT for `GNVS` or the literal base address returned only the one OperationRegion declaration and the three Field declarations. No method-level reference to the region name or literal base address was found elsewhere in DSDT.
+
+### Updated conclusion
+
+The inspected DSDT/SSDT set contains one GNVS SystemMemory OperationRegion, three Field declarations over it, and no AML initialization of `TPDT` or `TPDM`. The two additional Field blocks describe unrelated battery bytes. The touchpad fields are read-only from the perspective of the inspected AML.
+
+This closes the current AML-side GNVS initialization search. The initial writer and initialization stage remain unknown; pre-OS firmware initialization is plausible but not proven. Do not continue broad GNVS/AML searches without new evidence such as a firmware image, an early-boot memory snapshot, or a newly identified writer.
+
+**Next investigation:** continue with the separate EC indexed SystemIO interface `PECM` at ports `0x72` / `0x73`. Keep its `IndexField` register map distinct from GNVS and from `RAMW`, whose SystemMemory base is read through the EC field `RAMB`.

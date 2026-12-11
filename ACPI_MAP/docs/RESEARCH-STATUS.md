@@ -310,7 +310,7 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 - The `ENDI == 1` branch does not explicitly clear `EM11`; the final `SM11` status therefore depends on the value left in the shared input/output structure.
 - This path is separate from the `MF17/M173` `AEIC/AEID` interface and the `MF30` ECW2 command dispatcher.
 
-**Pending:** Analyze the bodies and input/output structures of `GBAT`, `B0_2`, `B0_4`, `GTSB`, and `GPST`. The external WMI caller, runtime payloads, and physical meaning of the EC/SMBus operations remain unknown. No state-changing WMI method was invoked.
+**Analyzed:** `GBAT` initializes `BTNM=1` and `BTTP=0` in the caller's structure. `B0_2` implements SMBus word read, word write, and block read for battery selector zero, with status translation and output-field handling documented in the research record. **Pending:** Analyze `B0_4`, `GTSB`, and `GPST`. The external WMI caller, runtime payloads, and physical meaning of several EC/SMBus fields and operations remain unknown. No state-changing WMI method was invoked.
 
 **Detailed evidence:** [WMI0 MF11 operation research record](../research/wmi0-mf11-operations.md).
 

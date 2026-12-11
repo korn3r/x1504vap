@@ -87,6 +87,8 @@ OperationRegion (\\WMIA, SystemMemory, \\_SB.PMIM, 0x9000)
 
 Thus `\\_SB.PMIM` supplies the SystemMemory base address for a 0x9000-byte region. The actual runtime value of `RAMB`, and therefore the value of `PMIM`, was not established.
 
+A bounded symbol search of the inspected DSDT found no other references to `RAMB`, `RAMW`, or `PMIM` beyond these declarations and the `WMI0` buffer interface. Within that DSDT, the indexed `RAMB` value and the `PMIM` buffer pointer therefore serve this WMI0 path; no separate AML consumer was identified. This does not exclude access by firmware code outside the inspected AML or by software using the shared memory region directly.
+
 ### 3.2. Buffer layout
 
 The `WMIA` field layout contains eight WAG buffers followed by eight WPD buffers:
@@ -276,6 +278,7 @@ A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees 
 - `WM06` sets `WMIP` to one through `IN_T`.
 - `WM07` calls a stub that returns zero.
 - The `RAMB`/ `RAMW`/ `PMIM` declarations provide the base address used by the `WMIA` SystemMemory region.
+- The inspected DSDT contains no other references to `RAMB`, `RAMW`, or `PMIM`; the bounded AML search identifies no separate consumer outside the WMI0 path.
 
 ### Confirmed at runtime
 

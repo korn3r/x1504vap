@@ -308,6 +308,23 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 **Detailed evidence:** [ATKD AGFN research record](../research/atkd-agfn.md).
 
 
+### 4.18 ASUS WMI0 — MF11 EC Operations
+
+**Status:** In progress; the dispatcher and operation handlers are recorded in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
+
+**Confirmed by static AML inspection:**
+- `WGLN` dispatches to `MF11`; `MF11` accepts `Arg2 == 0x11` and selects a handler by `Arg3`.
+- Operation codes: `0x01` → `GBAT`; `0x02` → `B0_2`; `0x04` → `B0_4`; `0x80` → `GTSB`; `0x81` → `GPST`; `0x82` → `B8_2`.
+- `B8_2` checks `ENDI` at input structure offset `0x08`; when set, it calls `H0_1`.
+- `H0_1` sets bit 7 of EC RAM address `0x07FE` and issues two identical SMBus word-write requests to device address `0x0B`, command `0x00`, data `0x0010`.
+- The `ENDI == 1` branch does not explicitly clear `EM11`; the final `SM11` status therefore depends on the value left in the shared input/output structure.
+- `B0_4` reads `BCDC` at offset `0x08` and calls `SBTL`; `SBTL` conditionally issues ECW2 command `ECXT(0xC4, 0/1, ...)` and always returns zero, discarding the lower-level result. This ECW2 command ID is distinct from the EC Query event code `0xC4` that dispatches `_Q0D`.
+- This MF11 path is separate from the `MF17/M173` `AEIC/AEID` interface and the `MF30` ECW2 command dispatcher.
+
+**Analyzed:** `GBAT`, `B0_2`, `B0_4`, and `B8_2/H0_1`. The `GBAT`, `B0_2`, and `B0_4` structure fields, calls, and status behavior are recorded in the research file. **Pending:** Analyze only `GTSB` (`0x80`) and `GPST` (`0x81`). The external WMI caller, runtime payloads, and physical meaning of several EC/SMBus fields and operations remain unknown. No state-changing MF11 WMI method was invoked.
+
+**Detailed evidence:** [WMI0 MF11 operation research record](../research/wmi0-mf11-operations.md).
+
 ### 4.19 PCIe Power Management — PWMR, PMC IPC, and RP06
 
 **Status:** Intermediate static AML analysis and runtime field observations preserved in [PCIe PWMR / PMC IPC / RP06 research](../research/pcie-pwmr-pmc-ipc-rp06.md). Not yet integrated into the published PCIe subsystem page.
@@ -327,24 +344,6 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 - The observed `WWEN=0` means the `WWEN == 2` PXP5 declaration branch was not active in that runtime configuration.
 
 **Pending:** Meaning of the PWMR request/ack pairs; external initialization of `PWRM`, `IPCC`,  `CR00`–`CR17`,  and WWAN-related GNVS fields; the `CTRP(5)=0xFF) result in the RP06 `SCLK=5` path; runtime activation and board-level meaning of RP06 GPIO signals. No direct GPIO MMIO access or state-changing AML invocation was performed.
-
-
-### 4.18 ASUS WMI0 — MF11 EC Operations
-
-**Status:** In progress; the dispatcher and operation handlers are recorded in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
-
-**Confirmed by static AML inspection:**
-- `WGLN` dispatches to `MF11`; `MF11` accepts `Arg2 == 0x11` and selects a handler by `Arg3`.
-- Operation codes: `0x01` → `GBAT`; `0x02` → `B0_2`; `0x04` → `B0_4`; `0x80` → `GTSB`; `0x81` → `GPST`; `0x82` → `B8_2`.
-- `B8_2` checks `ENDI` at input structure offset `0x08`; when set, it calls `H0_1`.
-- `H0_1` sets bit 7 of EC RAM address `0x07FE` and issues two identical SMBus word-write requests to device address `0x0B`, command `0x00`, data `0x0010`.
-- The `ENDI == 1` branch does not explicitly clear `EM11`; the final `SM11` status therefore depends on the value left in the shared input/output structure.
-- `B0_4` reads `BCDC` at offset `0x08` and calls `SBTL`; `SBTL` conditionally issues ECW2 command `ECXT(0xC4, 0/1, ...)` and always returns zero, discarding the lower-level result. This ECW2 command ID is distinct from the EC Query event code `0xC4` that dispatches `_Q0D`.
-- This MF11 path is separate from the `MF17/M173` `AEIC/AEID` interface and the `MF30` ECW2 command dispatcher.
-
-**Analyzed:** `GBAT`, `B0_2`, `B0_4`, and `B8_2/H0_1`. The `GBAT`, `B0_2`, and `B0_4` structure fields, calls, and status behavior are recorded in the research file. **Pending:** Analyze only `GTSB` (`0x80`) and `GPST` (`0x81`). The external WMI caller, runtime payloads, and physical meaning of several EC/SMBus fields and operations remain unknown. No state-changing MF11 WMI method was invoked.
-
-**Detailed evidence:** [WMI0 MF11 operation research record](../research/wmi0-mf11-operations.md).
 
 ## 5. Additional Research Candidates
 

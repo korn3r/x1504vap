@@ -361,15 +361,15 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 **Status:** Initial static AML and runtime mapping completed; preserved in [PECM indexed SystemIO research](../research/pecm-indexed-systemio-interface.md). Not yet integrated into a published subsystem page.
 
 **Confirmed by static AML inspection:**
-- `PECM` is a two-byte SystemIO OperationRegion at `0x72); `EIND` and `EDAT` form an indexed access pair at ports `0x72` and `0x73`.
-- The `IndexField` begins at index `0xD0) and defines fields through `0xEF`.
-- AML consumers were found for `RAMB`, `TCTP`, `TPFG`, `LEDF`, `KBBL), and `CTKB`. Their call paths and behavior are recorded in the research file.
-- `RAMB` supplies the base of the `RAMW` SystemMemory region; no AML consumer of `RAMW` was found.
-- `GU04` calls externally declared `\\_SB.PC00.SBUS.SRDB` and `SWRB`; definitions were not found in the inspected DSDT or SSDT1–SSDT21.
+- PECM is a two-byte SystemIO OperationRegion at ports 0x72–0x73; EIND and EDAT form the indexed access pair.
+- The IndexField begins at index 0xD0 and defines fields through 0xEF.
+- AML consumers were found for RAMB, TCTP, TPFG, LEDF, KBBL, and CTKB. Their call paths and behavior are recorded in the research file.
+- RAMB supplies the base of the RAMW SystemMemory region; no AML consumer of RAMW was found.
+- GU04 calls externally declared methods \\_SB.PC00.SBUS.SRDB and SWRB; definitions were not found in the inspected DSDT or SSDT1–SSDT21.
 
-**Runtime observations:** Values for the indexed fields were read with `acpidbg`; the point-in-time values and limitations are recorded in the research file.
+**Runtime observations:** Values for the indexed fields were read with acpidbg; the point-in-time values and limitations are recorded in the research file.
 
-**Pending:** Initialization provenance, external consumers, the use of `RAMW` outside AML, exact meanings of fields without AML consumers, and implementations of `SRDB/SWRB`.
+**Pending:** Initialization provenance, external consumers, the use of RAMW outside AML, exact meanings of fields without AML consumers, and implementations of SRDB/SWRB.
 
 ## 5. Additional Research Candidates
 

@@ -198,11 +198,20 @@ Previously established examples include:
 - i915 generates ACPI display IDs from DRM connector types; observed IDs `0x400` and `0x300` are consistent with the internal and external digital connector types.
 - The runtime ACPI namespace contains the 17 graphics child devices `DD01`–`DD0F`, `DD1F`, and `DD2F`.
 
+**Additional display-brightness notification investigation (2026-12-11):**
+- DSDT EC Query code `0xC4` dispatches to `_Q0D()`, which calls `QLIB(0x26)`; under the `OSYS >= 0x07DC` condition, that branch calls `BRTN(0x87)`.
+- `BRTN(0x87)` conditionally sends ACPI display notification `0x87` (`ACPI_VIDEO_NOTIFY_DEC_BRIGHTNESS`) to `DD1F`, `DD2F`, and/or `DEDP`, according to the display ID tests.
+- Linux 7.3.8 `acpi_video_device_notify()` maps `0x87` to `KEY_BRIGHTNESSDOWN`. Runtime `report_key_events=-1` leaves the brightness-key bit enabled; `hw_changes_brightness=-1` leaves the normal key-event path active.
+- Runtime `Video Bus` input device was `event2`; `evtest` captured `KEY_BRIGHTNESSDOWN` press/release pairs while the physical decrease key was pressed.
+- Native `intel_backlight` sysfs values changed from 13440 to 11520 after several key presses. Journal entries showed `xfpm-power-backlight-helper` setting 17280, 15360, 13440, and 11520; this strongly supports XFCE Power Manager as the userspace brightness-control component.
+- The selected native backlight path prevents ACPI Video from registering its own `acpi_videoN` backlight device; its delayed brightness-switch work therefore does not change brightness through the ACPI child `_BCM` method in this configuration.
+
+**Evidence boundary:** Source paths and runtime input/backlight observations are established separately. A single physical keypress was not traced transactionally from EC Query through AML notification, Linux input event, XFCE handling, and sysfs write. The XFCE consumer is strongly supported by helper journal entries, but the exact input subscription and the role of `systemd-logind` were not traced. Full details: [display brightness notification research record](../research/display-brightness-notification.md).
+
 **Limitations and pending questions:**
 - Initial sources of `GSSE` and `GSMI`, and the physical source of GPE `0x66`, remain unknown.
 - Runtime invocation of `GSCI()` and `GNOT()` was not observed.
 - `HNOT` is absent from the inspected runtime namespace; AML therefore uses the fallback notification when the relevant `GNOT()` branch is reached.
-- The complete runtime notification path has not been observed.
 - Individual mapping of DRM connectors to specific ACPI display endpoints remains unresolved.
 - The physical interpretation of all VBT child slots is not established.
 
@@ -300,7 +309,7 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 ### 4.18 ASUS WMI0 — MF11 EC Operations
 
-**Status:** In progress; the dispatcher and operation `0x82` path are recorded in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
+**Status:** In progress; the dispatcher and operation handlers are recorded in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
 
 **Confirmed by static AML inspection:**
 - `WGLN` dispatches to `MF11`; `MF11` accepts `Arg2 == 0x11` and selects a handler by `Arg3`.
@@ -308,9 +317,10 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 - `B8_2` checks `ENDI` at input structure offset `0x08`; when set, it calls `H0_1`.
 - `H0_1` sets bit 7 of EC RAM address `0x07FE` and issues two identical SMBus word-write requests to device address `0x0B`, command `0x00`, data `0x0010`.
 - The `ENDI == 1` branch does not explicitly clear `EM11`; the final `SM11` status therefore depends on the value left in the shared input/output structure.
-- This path is separate from the `MF17/M173` `AEIC/AEID` interface and the `MF30` ECW2 command dispatcher.
+- `B0_4` reads `BCDC` at offset `0x08` and calls `SBTL`; `SBTL` conditionally issues ECW2 command `ECXT(0xC4, 0/1, ...)` and always returns zero, discarding the lower-level result. This ECW2 command ID is distinct from the EC Query event code `0xC4` that dispatches `_Q0D`.
+- This MF11 path is separate from the `MF17/M173` `AEIC/AEID` interface and the `MF30` ECW2 command dispatcher.
 
-**Analyzed:** `GBAT` initializes `BTNM=1` and `BTTP=0` in the caller's structure. `B0_2` implements SMBus word read, word write, and block read for battery selector zero, with status translation and output-field handling documented in the research record. **Pending:** Analyze `B0_4`, `GTSB`, and `GPST`. The external WMI caller, runtime payloads, and physical meaning of several EC/SMBus fields and operations remain unknown. No state-changing WMI method was invoked.
+**Analyzed:** `GBAT`, `B0_2`, `B0_4`, and `B8_2/H0_1`. The `GBAT`, `B0_2`, and `B0_4` structure fields, calls, and status behavior are recorded in the research file. **Pending:** Analyze only `GTSB` (`0x80`) and `GPST` (`0x81`). The external WMI caller, runtime payloads, and physical meaning of several EC/SMBus fields and operations remain unknown. No state-changing MF11 WMI method was invoked.
 
 **Detailed evidence:** [WMI0 MF11 operation research record](../research/wmi0-mf11-operations.md).
 

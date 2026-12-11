@@ -480,6 +480,60 @@ Because i915 checks bit 0 of `CEVT` for notification `0x80`, these values do not
 
 The source code establishes the possible firmware and Linux handling paths. However, an actual runtime invocation of `GNOT()` and the complete notification path on this machine have not been observed.
 
+### 8.3 Display Brightness Notification — Event 0x87
+
+The firmware also implements a separate ACPI notification path for brightness hotkeys. This path is distinct from both the OpRegion `GNOT()` / notification `0x80` path above and the ASLE backlight-command mailbox in Section 7.
+
+The inspected DSDT path is:
+
+```text
+EC Query 0xC4
+    -> _Q0D()
+       -> P80B = 0x0D
+       -> QLIB(0x26)
+          -> [OSYS >= 0x07DC]
+             -> BRTN(0x87)
+                -> Notify(display endpoint, 0x87)
+```
+
+The `QLIB(0x26)` branch calls `BRTN(0x87)` only when the `OSYS >= 0x07DC` condition is true. `BRTN()` conditionally notifies these endpoints according to the display-ID fields:
+
+| Endpoint | AML condition |
+|---|---|
+| `GFX0.DD1F` | `(DIDX & 0x0F0F) == 0x0400` |
+| `GFX0.DD2F` | `(DIDY & 0x0F0F) == 0x0401` |
+| `PEGE.DEDP` | `(DGDX & 0x0F0F) == 0x0400` |
+
+Linux defines ACPI Video notification `0x87` as `ACPI_VIDEO_NOTIFY_DEC_BRIGHTNESS`. The EC Query code `0xC4` and the notification value `0x87` belong to different interfaces; neither should be confused with the ATKD WMI event code `0xC4` or the OpRegion notification `0x80`.
+
+#### Linux ACPI Video handling
+
+Linux registers the `GFX0` ACPI video device and the synthetic `Video Bus` input device. In `acpi_video_device_notify()`, notification `0x87` is translated to `KEY_BRIGHTNESSDOWN`.
+
+In the inspected runtime configuration:
+
+- The kernel registered `Video Device [GFX0]`; the `Video Bus` input device appeared as `event2`.
+- Runtime `DD1F` had a `physical_node` association with DRM connector `card0-eDP-1`. No corresponding DRM `physical_node` association was observed for `DD2F`.
+- `evtest` captured `KEY_BRIGHTNESSDOWN` press/release pairs on `/dev/input/event2` while the physical brightness-decrease key was pressed.
+- The module parameters `hw_changes_brightness` and `report_key_events` both read `-1`. With these values, the normal key-event reporting condition is enabled.
+- The system exposed `/sys/class/backlight/intel_backlight` with `type=raw`; no ACPI Video `acpi_videoN` backlight device was observed.
+
+The ACPI Video delayed brightness-switch work exits when its per-device `backlight` pointer is NULL. In this native i915 backlight configuration, ACPI Video does not register its own firmware backlight device, so the observed notification path reports the key event rather than applying the brightness change through the display endpoint's `_BCM` method.
+
+#### Userspace and brightness changes
+
+During the same test period, the native backlight values changed from `13440` to `11520`; `brightness` and `actual_brightness` tracked those values. The observed `max_brightness` was `19200`.
+
+The journal recorded `xfpm-power-backlight-helper --set-brightness` invocations with values `17280`, `15360`, `13440`, and `11520`. These values are spaced by 1920, or 10% of the observed maximum. Together with the running `xfce4-power-manager` process, this strongly supports XFCE Power Manager as the userspace component issuing the privileged brightness updates in this session.
+
+This does not prove the entire event chain as one transaction. The exact userspace input subscription and the role of `systemd-logind` were not traced.
+
+#### Evidence boundary
+
+Static AML and Linux source inspection establish the conditional firmware notification path and Linux's mapping of `0x87` to `KEY_BRIGHTNESSDOWN`. Runtime testing observed the Video Bus key events and subsequent native-backlight/helper changes. However, no trace correlated one individual EC Query `0xC4`, `BRTN()`, ACPI notification `0x87`, input event, userspace handler, and sysfs write as a single transaction. Neither `_Q0D()` nor `BRTN()` was invoked directly during testing.
+
+For the command-level evidence and full runtime observations, see [the display brightness notification research record](../research/display-brightness-notification.md).
+
 ## 9. Display Enumeration
 
 The OpRegion contains display ID lists used by the graphics driver and ACPI firmware.
@@ -719,6 +773,7 @@ No AML methods that modify display state were invoked solely for this investigat
 - [Level 10 — GNVS and Platform Configuration](10-gnvs-and-platform-configuration.md)
 - [Level 13 — PCI and PCI Express Architecture](13-pci-and-pcie-architecture.md)
 - [Level 14 — USB and UCSI](14-usb-and-ucsi.md)
+- [Display Brightness Notification research](../research/display-brightness-notification.md) — EC Query, ACPI Video notification, input event, and native backlight observations.
 
 ### Linux 7.3.8 source
 

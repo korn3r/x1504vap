@@ -114,14 +114,14 @@ Observed runtime value: `KBBL = 0`.
 ### CTKB: WMNB query and set
 
 WMI method `WMNB` handles `IIA0 = 0x00100046`.
-- In the query path, `CTKB` bit 0 controls response flag `0x0200), and bit 1 controls `0x0800`.
+- In the query path, `CTKB` bit 0 controls response flag `0x0200`, and bit 1 controls `0x0800`.
 - In the set path, input bits `0x0200` and `0x0800` set or clear the corresponding low two bits of `CTKB`.
 
 Observed runtime value: `CTKB = 0`.
 
 ### GU04: SMBus helper with unresolved external methods
 
-WMI0 helper `GU04(Arg0)` reads `SLVA`, `OFFS`, and `ADAD` from a SystemMemory buffer at offsets `+0x08), `+0x09), and `+0x0A).
+WMI0 helper `GU04(Arg0)` reads `SLVA`, `OFFS`, and `ADAD` from a SystemMemory buffer at offsets `+0x08`, `+0x09`, and `+0x0A`.
 
 - If `SLVA & 1` is set, it calls `\\_SB.PC00.SBUS.SRDB(SLVA, OFFS)` and stores the returned value in `ADAD`.
 - Otherwise it calls `\\_SB.PC00.SBUS.SWRB(SLVA, OFFS, ADAD)`.

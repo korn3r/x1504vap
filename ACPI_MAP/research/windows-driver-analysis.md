@@ -426,3 +426,220 @@ The string at `0x14007D178` is the terminating UTF-16 NUL of `ConnectorPrompt` (
 - Continue mapping the `0x00120057` return bitmask and the app's fan/profile state values.
 - Trace each relevant application setting through its consumer to `DSTS`/`DEVS`, DSDT dispatch, and any SMI/EC side effects.
 - Continue static analysis of the remaining package executables and kernel drivers; this EXE thread is one part of the wider Windows-driver workstream.
+
+
+## 2.7. AsusOptimization.exe — service lifecycle and driver-notification pipeline
+
+**Evidence files:**
+- `windows-drivers/AsusOptimization/AsusOptimization.exe`
+- `windows-drivers/AsusOptimization/functions2.txt`
+- `windows-drivers/AsusOptimization/AsusOptimization-api-calls.txt`
+
+### 2.7.1. Windows service entry points
+
+The PE import table and disassembly identify the service-control path:
+
+| Item | VA / IAT slot | Observation |
+|---|---:|---|
+| `StartServiceCtrlDispatcherW` | IAT `0x1400738F8` | Service dispatcher entry |
+| ServiceMain | `0x140001240` | Service main routine |
+| Service control handler | `0x140001520` | Registered service-control callback |
+| `SetServiceStatus` | IAT `0x140073900` | Reports service state |
+| `CreateThread` | IAT `0x1400734B8` | Starts worker threads |
+
+The control handler processes STOP and SHUTDOWN and also recognizes `SERVICE_CONTROL_POWEREVENT` (`dwControl = 0x0E`). The full power-event subtype handling has not yet been decoded.
+
+On the common stop path, the service reports `SERVICE_STOP_PENDING` and signals global event handles at `0x1400982C0` and `0x14009A3C8`. Their exact creation sites and all consumers still need to be mapped.
+
+### 2.7.2. Main worker and driver event registration
+
+The main worker at `0x140002D00` performs the following initialization and coordination:
+
+1. Calls the WMI wrappers for `OSVR(0x400)`, `INIT(0)`, and `SFUN(0)`, then checks a support bit in the returned data.
+2. Checks the registry `InstalledDir` against the running executable path and may refresh the application configuration through `0x140044C60`.
+3. Creates/uses a stop event at global `0x1400982C0`.
+4. Creates or opens the named event `ATK0100 Service Synchronized Event` (associated global `0x1400982A8`) and registers it with the driver through IOCTL `0x222400`.
+5. Also coordinates with the named event `Global\\ASUS ASLDRSrv Launch UserSession Apps Event`.
+6. Waits on an array containing the stop event, driver-notification event, and optional session event through `WaitForMultipleObjects` (IAT `0x140073678`).
+7. When the driver event is signaled, retrieves a queued notification using IOCTL `0x222408` and dispatches the returned code through `0x1400059A0`.
+
+Relevant synchronization imports include `CreateEventW` (`0x140073620`), `SetEvent` (`0x140073628`), `ResetEvent` (`0x140073658`), `WaitForSingleObject` (`0x140073630`), `WaitForMultipleObjects` (`0x140073678`), and `CloseHandle` (`0x1400732A8`).
+
+### 2.7.3. End-to-end notification path
+
+The combined DSDT, kernel-driver, and user-mode evidence establishes this notification path:
+
+```text
+DSDT ATKD.WMNB / Notify(ATKD, 0xFF)
+        |
+        v
+AsusWmiAcpi.sys WMI notification callback
+        |
+        v
+Driver notification queue
+        |
+        v
+KeSetEvent(user-registered event object)
+        |
+        v
+AsusOptimization.exe worker wakes
+        |
+        v
+IOCTL 0x222408 retrieves queued notification DWORD
+        |
+        v
+Dispatcher 0x1400059A0
+        |
+        v
+Notification-specific handler
+```
+
+The driver-side queue is 13 DWORDs. When full, it discards the oldest entry; the GET_NOTIFY_CODE path dequeues one value and re-signals the event if more entries remain. The callback accepts notification payloads of 1–4 bytes, decodes the integer, and signals the event object registered by the user-mode service.
+
+IOCTL `0x222400` accepts a user event handle, references the event object with `ObReferenceObjectByHandle`, and associates it with the calling process ID. IOCTL `0x222408` checks the process ID and returns one queued notification DWORD.
+
+This is evidence of an event-driven notification bridge, not a polling-only design.
+
+### 2.7.4. Notification dispatcher
+
+The dispatcher at `0x1400059A0` accepts notification codes in the range `0x4B`–`0xFA`; values outside this range return without normal dispatch.
+
+It uses a two-level lookup:
+- Byte lookup table at VA `0x140006B1C` (176 entries).
+- DWORD relative-offset handler table at VA `0x140006A6C` (44 entries), relative to the image base.
+- Handler index `0x2B` is the default/sentinel path, resolving to `0x1400068E2`.
+
+The recovered handler-address table is:
+
+| Index | Handler VA | Index | Handler VA |
+|---:|---:|---:|---:|
+| 00 | `0x140006432` | 16 | `0x140005C17` |
+| 01 | `0x140005D07` | 17 | `0x1400060C9` |
+| 02 | `0x1400064F9` | 18 | `0x140005C17` |
+| 03 | `0x140005B7D` | 19 | `0x140005A93` |
+| 04 | `0x140005B8A` | 1A | `0x140006825` |
+| 05 | `0x1400065B3` | 1B | `0x140005F19` |
+| 06 | `0x140005F38` | 1C | `0x140006848` |
+| 07 | `0x140005F89` | 1D | `0x1400062FB` |
+| 08 | `0x140005FC5` | 1E | `0x140005B29` |
+| 09 | `0x140005FEE` | 1F | `0x14000687F` |
+| 0A | `0x1400066A3` | 20 | `0x140006109` |
+| 0B | `0x14000602A` | 21 | `0x14000613A` |
+| 0C | `0x140006062` | 22 | `0x1400061E8` |
+| 0D | `0x1400060A9` | 23 | `0x140006168` |
+| 0E | `0x140005F4D` | 24 | `0x1400068B2` |
+| 0F | `0x1400060BF` | 25 | `0x1400068B9` |
+| 10 | `0x140005B97` | 26 | `0x140005AEC` |
+| 11 | `0x1400060C9` | 27 | `0x140005B09` |
+| 12 | `0x140005C17` | 28 | `0x1400068C3` |
+| 13 | `0x140005A93` | 29 | `0x140005CFB` |
+| 14 | `0x14000635E` | 2A | `0x140006215` |
+| 15 | `0x140005EBD` | 2B | `0x1400068E2` |
+
+**Caution:** the handler-address table above is a transcription of the recovered relative-offset table. Some indices appear duplicated in the working notes; the raw table and byte-index mapping should be rechecked before using this table as a definitive dispatch specification. The known examples are notification `0x4B` → index 0 and `0x57` → index 3, `0x58` → index 4.
+
+The byte-to-handler mapping has not yet been fully normalized. Do not infer the meaning of a notification code from its numeric proximity to an ACPI event.
+
+### 2.7.5. Example notification-to-firmware correlations
+
+- DSDT method `_QA0` (source line around 135851 in the inspected DSDT) generates notification `0x57` or `0x58` through `ATKD.IANE`, depending on the `ACAP`/`PWRS` state.
+- `ATKD.IANE(Arg0)` calls `IANQ(Arg0)` and then `Notify(ATKD, 0xFF)`.
+- DSDT methods `_QA5`, `_QCC`, and `_QBE` generate notification `0x6D`.
+- QLIB case `0x15` sends `0x7C`; case `0x24` sends `0x99`; case `0x25` sends `0xAE`.
+- EC query method `_Q15` sends `0x86`.
+- Notification `0x19` has been observed on Linux, but it is below this EXE dispatcher's accepted lower bound and is not handled by this dispatcher.
+
+These are event-generation correlations. The final user-visible effect still depends on the corresponding user-mode handler and any subsequent state checks.
+
+### 2.7.6. Hibernate-helper request path — semantics unresolved
+
+Dispatcher handler at `0x1400060A9` calls `0x140043DE0` with the notification parameter.
+
+The latter:
+- Reads registry value `LowBatteryAction`.
+- If the value exists and is nonzero, it does not start the helper.
+- Otherwise logs `Request Hibernate helper` and calls `0x140043D10(0)`, which starts a thread at `0x140043F50`.
+
+The thread at `0x140043F50` performs timestamp/state checks, compares elapsed time with `0x75300` (8 minutes), uses stop-event waits (including repeated waits of up to 1 second), may start another thread at `0x1400442A0`, reads registry state, waits 8 seconds, and calls `0x14002B800` with `ECX=0x17`, `EDX=1`.
+
+**Not established:** no direct call to a confirmed hibernate/suspend API has yet been identified in this path. The log string and helper name are not sufficient to conclude that the machine is hibernated. The import at IAT `0x140073060`, the worker at `0x1400442A0`, and function `0x14002B800` remain to be identified.
+
+## 2.8. AsusOptimization.exe — fan, thermal and audio-related paths
+
+### 2.8.1. DSDT FANL path
+
+DSDT method `FANL` is reached by `DSTS` Device ID `0x00110019`. In the inspected AML, the active branch is guarded by `If (Ones)`; the sibling `If (Zero)` branches are dead code.
+
+The active behavior is:
+
+| FANL argument | EC write | Profile method |
+|---:|---|---|
+| 0 | `0x08F4 = 1` | `SD15()` |
+| 1 | `0x08F4 = 2` | `WS15()` |
+| 2 | `0x08F4 = 3` | `PF15()` |
+
+Each of `SD15()`, `WS15()`, and `PF15()` performs 107 EC WRAM writes in the range `0x0A00`–`0x0AD9`. FANL stores the argument in `ODV0` and issues `Notify(IETM, 0x88)`.
+
+The EC and notification side effects are confirmed by the DSDT. The exact correspondence between application UI labels and all numeric values must be established from the EXE's setting/call paths, not inferred from the AML method names.
+
+### 2.8.2. FanOverboost registry state and profile coordination
+
+The UTF-16 registry value name `FanOverboost` occurs at VA `0x14007F5F8`. Helpers `0x140044A10` and `0x140044520` read/write it. Relevant callers include `0x1400042DE`, `0x140018A67`, `0x140018B48`, `0x140018BBE`, `0x1400455EF`, `0x14004756D`, and `0x1400475A4`.
+
+The value participates in state assembled from fields such as `edi << 8` and flags at globals `0x1400984FC` and `0x1400984F8`. This establishes registry-backed state coordination; it does not establish that the value directly maps to a hardware fan mode.
+
+Continuation at `0x140018F70`:
+- Reads and validates a registry setting (maximum accepted value 3).
+- Stores state in global `0x140096980`.
+- Compares a nine-element 16-bit state array with a table at `0x14007F618`.
+- Updates global `0x1400984A0`.
+- Checks state globals `0x1400984EC`, `0x1400984E8`, and `0x1400984E4`.
+- Calls `0x140048930`, `0x14001C190`, and `0x14001D5A0`.
+- Updates global `0x1400984F0`, reads/writes `FanOverboost`, calls `0x14001B090`, and closes handles.
+
+The state machine and its UI semantics remain under investigation.
+
+### 2.8.3. Undocumented DSTS identifiers used by fan/profile logic
+
+Function `0x14001C190` probes DSTS IDs `0x00110053` and `0x00110054`. It checks bit 16 in returned values. The second request uses a 4-byte input and 8-byte output; three 16-bit fields are extracted and stored in globals:
+
+- `0x14009843C`
+- `0x140098438`
+- `0x140098440`
+
+The code validates the ordering `0x140098438 <= 0x14009843C <= 0x140098440` and sets `0x140098444 = 1`. It also reads a registry value whose UTF-16 string is at VA `0x14007FB28`, extracts bits 21 and 17, and stores derived state at `0x140098430`.
+
+Function `0x14001D5A0` sends DSTS ID `0x00110039`, checks bit 16 and the low 16 bits, and updates globals `0x140098408` and `0x140098404`.
+
+These IDs do not have literal matching cases in the inspected DSDT. The DSDT generic WMI fallback may route supported IDs through SMI command `0xAA`, but that route's support response and SMM-side implementation have not yet been proven for these specific IDs. Their semantic names and effects remain unknown.
+
+### 2.8.4. Audio mute LED helpers
+
+- `0x1400187D0` sends DEVS Device ID `0x00040017` with a 4-byte value to control the microphone mute LED. It logs `Set microphone mute LED`. The DSDT path for this ID writes EC `0x07CE` bit 1 and issues SMI command `0x09020007`.
+- `0x1400188B0` sends DEVS Device ID `0x0004001C` with a Boolean value to control the speaker mute LED. The corresponding DSDT branch has not yet been located.
+- `0x140018970` sends DEVS Device ID `0x00110018` with a 4-byte payload; its purpose remains unresolved.
+- `0x1400189F0` is an audio notification caller/dispatcher, but its full control flow after `0x140018A80` has not yet been inspected.
+
+Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverboost` registry state merely because their callsites are adjacent in the binary.
+
+## 2.9. Current Windows analysis status and next actions
+
+### Confirmed
+
+- `AsusOptimization.exe` uses IOCTL `0x22240C` to call the `DSTS`/`DEVS` WMI methods through `AsusWmiAcpi.sys`.
+- The driver notification callback, queue, user event registration, IOCTL dequeue, and EXE notification dispatcher form a connected event-driven pipeline.
+- The service worker registers the named `ATK0100 Service Synchronized Event` with IOCTL `0x222400` and waits for notifications.
+- DSDT `FANL` for Device ID `0x00110019` writes EC state, performs 107 WRAM writes for the selected profile, updates `ODV0`, and notifies `IETM`.
+- The EXE has registry-backed fan/profile state logic and sends undocumented DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`.
+- Microphone mute LED control uses DEVS ID `0x00040017`; speaker mute LED control uses `0x0004001C`.
+
+### Open questions
+
+1. Reconstruct the raw notification byte lookup table and verify every handler index/address pair; correct any transcription errors in the working table.
+2. Decode the complete `SERVICE_CONTROL_POWEREVENT` branch and identify its event subtype handling.
+3. Identify IAT `0x140073060`, function `0x1400442A0`, and function `0x14002B800`; determine whether the hibernate-helper path actually invokes a power-state API.
+4. Recover the exact meanings and payload structures of DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`, including the SMM route if the DSDT support probe confirms it.
+5. Finish the fan/profile state machine and correlate each registry setting with the exact DSTS/DEVS request and firmware effect.
+6. Locate the DSDT implementation for speaker mute LED ID `0x0004001C` and finish the audio notification path.
+7. Continue analysis of `AsusSAIO.sys`, `bsitf.sys`, and their user-mode clients; the current findings concern the `ATKWMIACPIIO` / `AsusWmiAcpi.sys` path and `AsusOptimization.exe`, not the whole ASUS package.
+

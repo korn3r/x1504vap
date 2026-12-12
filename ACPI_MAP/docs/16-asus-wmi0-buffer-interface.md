@@ -201,25 +201,25 @@ This page records the dispatch architecture only. The individual MF63 subfunctio
 
 ## 7. WGLN / MF11 EC Operation Family
 
-The WMI0 dispatch path also contains an EC-oriented operation family that is separate from the eight-slot \`WM05\` buffer dispatch and the \`MF63\` subfunction family described above. \`WGLN\` dispatches to \`MF11\`; \`MF11\` accepts this family only when \`Arg2 == 0x11\` and selects a handler using \`Arg3\`.
+The WMI0 dispatch path also contains an EC-oriented operation family that is separate from the eight-slot `WM05` buffer dispatch and the `MF63` subfunction family described above. `WGLN` dispatches to `MF11`; `MF11` accepts this family only when `Arg2 == 0x11` and selects a handler using `Arg3`.
 
-| \`Arg3\` | Handler | Established behavior |
+| `Arg3` | Handler | Established behavior |
 |---:|---|---|
-| \`0x01\` | \`GBAT\` | Writes \`BTNM=1\` and \`BTTP=0\` into the caller's 16-byte structure at offsets \`0x08\` and \`0x09\` |
-| \`0x02\` | \`B0_2\` | Reads/writes Smart Battery SMBus words or reads a block, using a caller structure at \`Arg0\`; only battery selector 0 is accepted |
-| \`0x04\` | \`B0_4\` | Reads \`BCDC\` and calls \`SBTL\`, which conditionally issues ECW2 command \`0xC4\) |
-| \`0x80\` | \`GTSB\` | Handler identified; body not yet analyzed |
-| \`0x81\` | \`GPST\` | Handler identified; body not yet analyzed |
-| \`0x82\` | \`B8_2\` | Checks \`ENDI\`; when set, calls \`H0_1()\` |
+| `0x01` | `GBAT` | Writes `BTNM=1` and `BTTP=0` into the caller's 16-byte structure at offsets `0x08` and `0x09` |
+| `0x02` | `B0_2` | Reads/writes Smart Battery SMBus words or reads a block, using a caller structure at `Arg0`; only battery selector 0 is accepted |
+| `0x04` | `B0_4` | Reads `BCDC` and calls `SBTL`, which conditionally issues ECW2 command `0xC4) |
+| `0x80` | `GTSB` | Handler identified; body not yet analyzed |
+| `0x81` | `GPST` | Handler identified; body not yet analyzed |
+| `0x82` | `B8_2` | Checks `ENDI`; when set, calls `H0_1()` |
 
-The dispatcher writes \`SM11=0x80\` when the shared \`EM11\` byte is zero and \`SM11=0x82\` otherwise. For operations \`0x02\` and \`0x04\`, \`MF11\` explicitly clears \`EM11\` after the handler returns. Consequently, \`SM11=0x80\` does not prove that the underlying EC/SMBus operation succeeded in every path.
+The dispatcher writes `SM11=0x80` when the shared `EM11` byte is zero and `SM11=0x82` otherwise. For operations `0x02` and `0x04`, `MF11` explicitly clears `EM11` after the handler returns. Consequently, `SM11=0x80` does not prove that the underlying EC/SMBus operation succeeded in every path.
 
 Important handler details:
-- \`B0_2\` uses the EC SMBus helpers \`SMBR/SMBW\) with Smart Battery address \`0x0B\`; it supports word read, word write, and block read. The AML status is masked with \`0x1F\` and adjusted by \`0x10\` for nonzero results. The physical meaning of the selected SMBus register commands remains unknown.
-- \`B0_4\` writes the always-zero return value of \`SBTL\` to its output status byte. \`SBTL\` discards the result package returned by \`ECXT(0xC4, ...)\`; therefore this output is not an EC operation success acknowledgement.
-- \`B8_2\) calls \`H0_1()\` only when \`ENDI==1\`. \`H0_1()\` sets bit 7 of EC RAM address \`0x07FE\` and issues two identical SMBus word-write requests to device \`0x0B\`, command \`0x00\`, data \`0x0010\`. The physical meaning of this bit and SMBus command is unknown. The \`ENDI==1\` branch does not explicitly clear \`EM11\`, so final status depends on the caller's existing structure contents.
+- `B0_2` uses the EC SMBus helpers `SMBR/SMBW) with Smart Battery address `0x0B`; it supports word read, word write, and block read. The AML status is masked with `0x1F` and adjusted by `0x10` for nonzero results. The physical meaning of the selected SMBus register commands remains unknown.
+- `B0_4` writes the always-zero return value of `SBTL` to its output status byte. `SBTL` discards the result package returned by `ECXT(0xC4, ...)`; therefore this output is not an EC operation success acknowledgement.
+- `B8_2) calls `H0_1()` only when `ENDI==1`. `H0_1()` sets bit 7 of EC RAM address `0x07FE` and issues two identical SMBus word-write requests to device `0x0B`, command `0x00`, data `0x0010`. The physical meaning of this bit and SMBus command is unknown. The `ENDI==1` branch does not explicitly clear `EM11`, so final status depends on the caller's existing structure contents.
 
-No MF11 WMI method was invoked at runtime. The external WMI caller and runtime payloads are unknown; operations \`0x80\) and \`0x81\) remain the only uninspected handler bodies. Detailed structure offsets and AML locations are retained in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
+No MF11 WMI method was invoked at runtime. The external WMI caller and runtime payloads are unknown; operations `0x80) and `0x81) remain the only uninspected handler bodies. Detailed structure offsets and AML locations are retained in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
 
 ## 8. Companion Method Blocks
 

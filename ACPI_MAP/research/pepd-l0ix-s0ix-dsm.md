@@ -1,6 +1,6 @@
 # PEPD L0IX Buffer and Intel PMC S0ix DSM
 
-**Status:** Intermediate investigation, 2026-12-12. The PEPD buffer retrieval path is strongly supported by Linux runtime evidence. The buffer producer, DWORD semantics, and empty substate_requirements output remain unresolved.
+**Status:** Partial investigation, 2026-12-12. The PEPD buffer retrieval path and Linux driver call path are strongly supported by runtime/source evidence. The buffer producer and DWORD semantics remain unresolved. The initially empty `substate_requirements` debugfs output was identified as a Linux kernel bug; the user reports that the corrective kernel patch has been applied.
 
 **Platform:** ASUS Vivobook 15 X1504VAP, Intel Core 5 120U, Gentoo kernel 7.3.8-gentoo-dist-k.
 
@@ -151,7 +151,7 @@ substate_live_status_registers displayed six TGL-style live status maps:
 
 substate_status_registers showed zero values at the time sampled. The presence of S0i2.0 in residency output indicates LPM mode bit 0 is enabled; residency 0 is only a point-in-time accumulated residency observation.
 
-substate_requirements was present but returned no text. In core.c, the debugfs file is created conditionally when primary_pmc->lpm_req_regs is non-NULL. The show callback is expected to print a header before listing nonzero requirement masks. Therefore an empty file is not adequately explained by assuming all masks are zero. The exact callback assignment and output path still need inspection.
+substate_requirements was present but initially returned no text. Follow-up investigation identified this as a Linux kernel bug, and the user reports that the corrective patch has been applied. The empty output is therefore a resolved kernel-side issue, not evidence of an ACPI _DSM failure or an empty firmware requirements buffer. The original observation is retained here as historical diagnostic context.
 
 The PMT telemetry path was considered and does not appear to populate this device's lpm_req_regs: tgl_l_pmc_dev has no .dmu_guids or .pc_guid fields, while its .init explicitly calls the TGL _DSM loader.
 
@@ -179,7 +179,7 @@ A full module unload/reload resets the static variable. The module was successfu
 ### Not established / pending
 - The component that writes or refreshes the L0IX NVS data, and the timing of those updates.
 - The semantic mapping of all 48 DWORDs in the captured buffer.
-- Why substate_requirements is empty despite successful probe and conditional debugfs creation. Inspect the callback assignment, pmc_core_substate_req_regs_show(), and lpm_req_regs output/iteration logic.
+- Whether the kernel's copied 192 bytes are identical to the separate acpi_call snapshot; the two reads were not captured atomically.
 - Whether the kernel's copied 192 bytes are identical to the separate acpi_call snapshot; the two reads were not captured atomically.
 - Whether zero S0i2.0 residency reflects ordinary lack of residency during the sample interval; no deeper conclusion is warranted.
 
@@ -191,6 +191,6 @@ A full module unload/reload resets the static variable. The module was successfu
 - Do not infer the NVS producer or byte semantics from buffer size or TGL-like segmentation alone.
 - Keep static AML facts, Linux source-path facts, runtime observations, and interpretations explicitly separated.
 
-## 9. Next focused step
+## 9. Remaining research
 
-Inspect the sub_req_show callback assignment in the selected tgl_reg_map / PMC device data and the implementation of pmc_core_substate_req_regs_show(). Determine why the file exists but emits no header or rows. Do not modify the ACPI override or firmware tables for this investigation.
+The kernel debugfs output issue is closed by the applied kernel patch. Remaining firmware/platform questions are the L0IX buffer producer and update timing, the semantics of its 48 DWORDs, and whether the kernel's copied buffer is byte-for-byte identical to the separate `acpi_call` snapshot (the two reads were not captured atomically). Continue using the PMC driver's debugfs interface; do not read the physical NVS address or attempt raw MMIO access.

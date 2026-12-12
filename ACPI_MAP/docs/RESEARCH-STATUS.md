@@ -7,6 +7,16 @@ This document tracks the ASUS laptop ACPI investigation and the transfer of find
 It records the current page structure, documented findings, unresolved questions, and intended destinations for additional research.
 A published page may still contain open questions; publication does not imply that every behavior is fully understood.
 
+## 1.1. Primary Active Priority — Windows Driver Stack
+
+**Priority set on 2026-12-12:** perform a comprehensive static analysis of the Windows ASUS driver stack and its companion user-mode software for this laptop.
+
+The investigation starts with the `asussci2.inf` package and `AsusWmiAcpi.sys`, then follows the actual device interfaces, IOCTL callers, WMI GUIDs/method IDs, ACPI/EC interactions, and related ASUS driver packages. The goal is to establish the complete chain from Windows device/package installation through user-mode caller and kernel driver to firmware interface, without assuming that similarly named ASUS interfaces from other models are identical.
+
+The initial binary findings and staged investigation plan are recorded in [Windows Driver Analysis](../research/windows-driver-analysis.md). Preliminary `AsusWmiAcpi.sys` WMI/IOCTL findings are also preserved in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md), Section 12.
+
+**Current boundary:** the discovered `AsusWmiAcpi.sys` WMI GUID (`97845ED0-4E6D-11DE-8A39-0800200C9A66`) is distinct from the three WMI0 method GUIDs in the DSDT. No direct `WM05` / MF11 caller has yet been established. Do not treat the two interfaces as the same path without further evidence.
+
 ## 2. Status Definitions
 
 | Status | Meaning |

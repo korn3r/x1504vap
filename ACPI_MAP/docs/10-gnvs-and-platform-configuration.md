@@ -465,7 +465,7 @@ On the investigated Core 5 120U system, Linux 7.3.8 identifies CPUID model `0xBA
 
 The captured 192-byte buffer is consistent in size with eight modes and six 32-bit map words per mode. This matches the selected TGL-L map dimensions; the meaning of individual DWORDs and the component that initially populates or updates the NVS buffer remain unknown.
 
-The debugfs `substate_requirements` output was initially empty because of a Linux kernel bug; the user reports that a kernel patch has been applied. This is no longer treated as an unresolved firmware or ACPI behavior. Other PMC debugfs observations and the complete captured buffer are retained in [PEPD L0IX / Intel PMC S0ix research](../research/pepd-l0ix-s0ix-dsm.md).
+The initially empty debugfs `substate_requirements` output was caused by a Linux kernel bug; a corrective kernel patch has been applied. This is a resolved Linux-side issue, not an unresolved firmware or ACPI behavior. Other PMC debugfs observations and the complete captured buffer are retained in [PEPD L0IX / Intel PMC S0ix research](../research/pepd-l0ix-s0ix-dsm.md).
 
 ## 8. Evidence and Limitations
 
@@ -489,6 +489,6 @@ The following distinctions are important when interpreting this page:
 
 ## 10. Research Status
 
-The GNVS base address, region length, relevant field offsets, SDS references, I²C conditional-device logic, and the touchpad's separate indexed-I/O configuration have been investigated.
+The GNVS base address, region length, relevant field offsets, SDS references, I²C conditional-device logic, the touchpad's separate indexed-I/O configuration, and the PEPD L0IX address/driver path have been documented.
 
 The semantic meaning of several OEM configuration fields remains unknown. Further interpretation should be based on additional AML call-site analysis or runtime evidence rather than field names alone.

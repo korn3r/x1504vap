@@ -663,6 +663,9 @@ The following distinctions are essential when interpreting this platform's PCI a
 - Linux driver and ACPI firmware-node associations were inspected for the enumerated PCI functions.
 - The VMD subtree contains its own Root Port and PEG declarations, separate from the conventional `PC00` declarations.
 - VMD-specific `_ADR` values and configuration-space access logic differ from ordinary PCI `_ADR` encoding.
+- The PWMR region and `IPCS()` transaction structure are mapped at the AML level; `PSD0/PSD3` request/acknowledgement transitions and `HBCM()` ClkReq mapping are documented.
+- The conditional RP06 `PXP5` sequence combines PWMR, PMC IPC, and GPIO control; its observed runtime branch was inactive because `WWEN=0`.
+- RP06 `_PRW` maps the observed WWAN GPIO identifier to GPE `0x32`; Linux ACPICA wake-GPE handling has been traced at source level.
 
 ### Not Yet Established
 
@@ -677,6 +680,8 @@ The following distinctions are essential when interpreting this platform's PCI a
 - The discrepancy between the earlier `PC00.PEG0` mapping and the later `PC00/device:04` firmware-node path for `0000:00:06.0`.
 - The exact physical connector or motherboard routing associated with each conventional Root Port.
 - The reason why some PCI devices have no bound kernel driver.
+- The external initializer for PNVA `PWRM`, `IPCC`, and `CR00`–`CR17`; the meaning of the `CTRP()` values and `CTRQ()` mapping; and the physical identity of the RP06 GPIO signals.
+- Whether the RP06 WWAN wake path actually delivers an event and resumes the system; this was not experimentally tested.
 
 These items should remain unclassified until supported by additional firmware, PCI configuration-space, or hardware evidence.
 

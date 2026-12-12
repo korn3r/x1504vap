@@ -70,7 +70,7 @@ No other fields are accessed. The semantic meaning of `BTNM` and `BTTP` is not e
 
 DSDT location: approximately line 137484.
 
-`B0_2(Arg0, Arg1)` maps a `0x30)-byte SystemMemory structure at `Arg0`. The method body does not reference `Arg1`.
+`B0_2(Arg0, Arg1)` maps a `0x30-byte SystemMemory structure at `Arg0`. The method body does not reference `Arg1`.
 
 | Field | Offset | Width | Use |
 |---|---:|---:|---|
@@ -96,9 +96,9 @@ For block reads, the AML creates seven DWORD fields in a 32-byte local buffer at
 
 For all three supported operations, the method takes the SMBus status element `Local0[0]`, masks it with `0x1F`, and adds `0x10` if the masked value is nonzero. An unsupported `BATA` returns `0x10`.
 
-The call arguments use the previously inspected SMBus helper constants: `BADR` is the Smart Battery address `0x0B`; `RDWD` / `RDBL` select word/block reads, and `WRWD` selects word write. The physical meaning of each `REGS) command and the meaning of the returned status encoding beyond the AML arithmetic are not inferred here.
+The call arguments use the previously inspected SMBus helper constants: `BADR` is the Smart Battery address `0x0B`; `RDWD` / `RDBL` select word/block reads, and `WRWD` selects word write. The physical meaning of each `REGS command and the meaning of the returned status encoding beyond the AML arithmetic are not inferred here.
 
-`B0_2` does not itself write `EM11); its return value is separate from the dispatcher’s final `SM11` status handling. In the `MF11` `Arg3 == 0x02` branch, the dispatcher explicitly sets `EM11 = 0` after the method returns.
+`B0_2` does not itself write `EM11; its return value is separate from the dispatcher’s final `SM11` status handling. In the `MF11` `Arg3 == 0x02` branch, the dispatcher explicitly sets `EM11 = 0` after the method returns.
 
 ## 5. Operation 0x04: B0_4 and SBTL
 
@@ -195,8 +195,8 @@ The observed output showed the six `MF11` dispatch calls and the five handler de
 ### Not established
 - The semantic purpose of operations `0x01`, `0x02`, `0x04`, `0x80`, and `0x81` beyond the AML data movement and calls described here.
 - The semantic meaning of `BCDC` values 0 and 1, and whether ECW2 command `0xC4` changes a hardware backlight state.
-- The physical meaning of EC RAM bit 7 at `0x07FE).
-- The semantic meaning of SMBus command `0x00` / word value `0x0010` for device `0x0B).
+- The physical meaning of EC RAM bit 7 at `0x07FE.
+- The semantic meaning of SMBus command `0x00` / word value `0x0010` for device `0x0B`.
 - Why the SMBus request is issued twice.
 - The external WMI client and runtime payloads.
 - Runtime success/failure behavior; no state-changing WMI method was invoked for this investigation.

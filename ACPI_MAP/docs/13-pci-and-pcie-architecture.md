@@ -579,53 +579,53 @@ The firmware contains a separate PCIe slot-control path built from a PWMR System
 
 ### 11.1 PWMR and PMC IPC transport
 
-The DSDT declares \`PWRM\` as a 32-bit field in \`PNVA\` and uses it as the base of:
+The DSDT declares `PWRM` as a 32-bit field in `PNVA` and uses it as the base of:
 
-\`\`\`asl
+```asl
 OperationRegion (PWMR, SystemMemory, PWRM, 0x1E30)
-\`\`\`
+```
 
-No AML assignment to \`PWRM\` was found in the inspected DSDT/SSDT sources; its external initializer remains unknown.
+No AML assignment to `PWRM` was found in the inspected DSDT/SSDT sources; its external initializer remains unknown.
 
 The relevant PWMR layout includes:
-- \`CMDR\` at offset \`0x0000\`;
-- \`IBSY\` / \`IERR\` status fields and \`IERC\`;
-- input words \`IWB0\`–\`IWB3\` and result words \`IRB0\`–\`IRB3\` at offset \`0x0080\);
-- request and acknowledgement bit banks around offsets \`0x10D0\` and \`0x10D4\`.
+- `CMDR` at offset `0x0000`;
+- `IBSY` / `IERR` status fields and `IERC`;
+- input words `IWB0`–`IWB3` and result words `IRB0`–`IRB3` at offset `0x0080);
+- request and acknowledgement bit banks around offsets `0x10D0` and `0x10D4`.
 
-\`IPCS()\` writes four input words, constructs the command word from its arguments, writes \`CMDR\`, waits for \`IBSY\` to clear or \`IERR\` to be set, and returns the four result words or a status package. Its default timeout field \`TMOV\` was observed as \`0x0A\` ms.
+`IPCS()` writes four input words, constructs the command word from its arguments, writes `CMDR`, waits for `IBSY` to clear or `IERR` to be set, and returns the four result words or a status package. Its default timeout field `TMOV` was observed as `0x0A` ms.
 
 ### 11.2 Request/acknowledgement and ClkReq mapping
 
-The AML methods \`PSD0()\` and \`PSD3()\` implement opposite request/acknowledgement transitions for a selected port:
-- \`PSD0()\` clears the request bit and waits for its acknowledgement bit to clear.
-- \`PSD3()\` sets the request bit and waits for its acknowledgement bit to set.
+The AML methods `PSD0()` and `PSD3()` implement opposite request/acknowledgement transitions for a selected port:
+- `PSD0()` clears the request bit and waits for its acknowledgement bit to clear.
+- `PSD3()` sets the request bit and waits for its acknowledgement bit to set.
 
 These are firmware handshakes; the physical meaning of each pair is not established.
 
-\`HBCM()\` uses PMC IPC command \`0xAC\`, identified by an AML comment as \`V_PMC_PWRM_IPC_SRC_CLK_PORT_MAPPING_CMD\`, to mask or unmask a ClkReq mapping bit. The slot call sequence keeps this IPC operation distinct from the \`PSD0/PSD3\` request/acknowledgement handshake.
+`HBCM()` uses PMC IPC command `0xAC`, identified by an AML comment as `V_PMC_PWRM_IPC_SRC_CLK_PORT_MAPPING_CMD`, to mask or unmask a ClkReq mapping bit. The slot call sequence keeps this IPC operation distinct from the `PSD0/PSD3` request/acknowledgement handshake.
 
-The \`CTRP()\` helper maps indices 0–\`0x11\` to PNVA fields \`CR00\`–\`CR17\`. Runtime observations included \`CTRP(0)=0x40\`, \`CTRP(1)=0x06\`, \`CTRP(2..9)=0xFF\`, \`CTRP(0x0A..0x0F)=0x40\`, and \`CTRP(0x10..0x11)=0xFF\`. \`MCUI()\` uses this lookup to construct another mask/value pair before issuing the same PMC IPC command. The meaning of \`0xFF\` and the resulting shift behavior have not been validated. In the observed session, \`IPCC=1\`, \`WCLK=5\`, \`WWRP=6\`, and \`WWEN=0\); \`CTRP(5)\` returned \`0xFF\`.
+The `CTRP()` helper maps indices 0–`0x11` to PNVA fields `CR00`–`CR17`. Runtime observations included `CTRP(0)=0x40`, `CTRP(1)=0x06`, `CTRP(2..9)=0xFF`, `CTRP(0x0A..0x0F)=0x40`, and `CTRP(0x10..0x11)=0xFF`. `MCUI()` uses this lookup to construct another mask/value pair before issuing the same PMC IPC command. The meaning of `0xFF` and the resulting shift behavior have not been validated. In the observed session, `IPCC=1`, `WCLK=5`, `WWRP=6`, and `WWEN=0); `CTRP(5)` returned `0xFF`.
 
 ### 11.3 Conditional RP06 PowerResource
 
-The DSDT's RP06 subtree contains \`PXP5\`, conditionally declared when \`WWEN == 0x02\). Its AML combines three paths:
-1. \`PSD0/PSD3\` request/acknowledgement handshakes;
-2. \`SPCO()\` ClkReq control, which selects \`MCUI()\` when \`IPCC != 0\`;
-3. GPIO output control through the global \`PIN\` PowerResource and \`SGOV/GGOV\`.
+The DSDT's RP06 subtree contains `PXP5`, conditionally declared when `WWEN == 0x02`. Its AML combines three paths:
+1. `PSD0/PSD3` request/acknowledgement handshakes;
+2. `SPCO()` ClkReq control, which selects `MCUI()` when `IPCC != 0`;
+3. GPIO output control through the global `PIN` PowerResource and `SGOV/GGOV`.
 
 The GPIO identifiers observed at runtime were:
-- \`PRST=0x090B0005\`: group 9, line 5;
-- \`WFCP=0x090C000F\`: group 9, line 15;
-- \`WBRS=0x090C000E\`: group 9, line 14.
+- `PRST=0x090B0005`: group 9, line 5;
+- `WFCP=0x090C000F`: group 9, line 15;
+- `WBRS=0x090C000E`: group 9, line 14.
 
-The \`PXP5\` sequence uses these identifiers in \`RSTG\`, \`PWRG\), and \`BRST\` packages. The decoder extracts the group and line and accesses the corresponding GPIO configuration bit through SystemMemory. These are AML-requested logical levels, not direct observations of electrical pin states. Runtime \`WWEN=0\` means the \`WWEN == 2\` PXP5 declaration branch was not active in the observed configuration; the methods were not invoked for research.
+The `PXP5` sequence uses these identifiers in `RSTG`, `PWRG), and `BRST` packages. The decoder extracts the group and line and accesses the corresponding GPIO configuration bit through SystemMemory. These are AML-requested logical levels, not direct observations of electrical pin states. Runtime `WWEN=0` means the `WWEN == 2` PXP5 declaration branch was not active in the observed configuration; the methods were not invoked for research.
 
 ### 11.4 RP06 wake description
 
-When the observed runtime values \`WWKP=0x09080012\` and \`WWRP=6\` are supplied, \`RP06._PRW\` selects \`GGPE(WWKP)\), which evaluates to GPE \`0x32\). The GPIO identifier decodes to group 8, pin 18. \`GPRW(0x32, 4)\` returns the wake package with sleep state 4 and no PowerResource references. The inspected RP06 namespace has no \`_DSW\` or \`_PSW\), and no AML \`_L32\` or \`_E32\` handler was found.
+When the observed runtime values `WWKP=0x09080012` and `WWRP=6` are supplied, `RP06._PRW` selects `GGPE(WWKP)), which evaluates to GPE `0x32). The GPIO identifier decodes to group 8, pin 18. `GPRW(0x32, 4)` returns the wake package with sleep state 4 and no PowerResource references. The inspected RP06 namespace has no `_DSW` or `_PSW), and no AML `_L32` or `_E32` handler was found.
 
-Linux 7.3.8 ACPICA supports implicit notify dispatch for a wake GPE without an ordinary AML GPE method. However, installation of the separate Linux PM notifier for RP06 was not established. At the observed boot, \`/proc/acpi/wakeup\` listed RP06 as S4 and disabled; GPE 0x32 was valid but disabled with counter zero.
+Linux 7.3.8 ACPICA supports implicit notify dispatch for a wake GPE without an ordinary AML GPE method. However, installation of the separate Linux PM notifier for RP06 was not established. At the observed boot, `/proc/acpi/wakeup` listed RP06 as S4 and disabled; GPE 0x32 was valid but disabled with counter zero.
 
 **Evidence boundary:** No WWAN-originated event was observed on GPIO 18, no system wake through GPE 0x32 was tested, no manual GPE enable was performed, and no direct GPIO MMIO read was made. The physical signal identity and electrical behavior remain unknown.
 

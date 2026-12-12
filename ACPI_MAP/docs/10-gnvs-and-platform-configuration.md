@@ -435,37 +435,37 @@ It is handled by `i2c_hid_acpi`; the associated HID device was observed as `0018
 
 ## 7. PEPD Low-Power Idle Buffer and PNVA Mapping
 
-The DSDT exposes an Intel Power Engine ACPI device, \`\\_SB.PEPD\`, with \`_HID = "INT33A1"\`, \`_CID = "PNP0D80"\`, and \`_UID = 1\`. Its \`_DSM\` provides a low-power-idle requirements buffer used by the Linux Intel PMC driver.
+The DSDT exposes an Intel Power Engine ACPI device, `\\_SB.PEPD`, with `_HID = "INT33A1"`, `_CID = "PNP0D80"`, and `_UID = 1`. Its `_DSM` provides a low-power-idle requirements buffer used by the Linux Intel PMC driver.
 
 ### 7.1 PEPD _DSM and L0IX
 
-The relevant UUID is \`57a6512e-3979-4e9d-9708-ff13b2508972\`:
+The relevant UUID is `57a6512e-3979-4e9d-9708-ff13b2508972`:
 
-- Function 0 returns a one-byte buffer containing \`0x03\`.
-- Function 1 copies the \`L0IX\` field into a 192-byte buffer (\`LBUF\`) and returns it.
-- \`LS0I\` is a \`SystemMemory\` OperationRegion based on \`LPMR\`, length \`0xC0\`; \`L0IX\` spans 1536 bits (192 bytes).
+- Function 0 returns a one-byte buffer containing `0x03`.
+- Function 1 copies the `L0IX` field into a 192-byte buffer (`LBUF`) and returns it.
+- `LS0I` is a `SystemMemory` OperationRegion based on `LPMR`, length `0xC0`; `L0IX` spans 1536 bits (192 bytes).
 
 ### 7.2 PNVA address source and ACPI NVS classification
 
-\`LPMR\` is a 32-bit field in the \`PNVA\` SystemMemory region:
+`LPMR` is a 32-bit field in the `PNVA` SystemMemory region:
 
 | Property | Value |
 |---|---:|
-| PNVA base (\`PNVB\`) | \`0x73EFE198\` |
-| PNVA length (\`PNVL\`) | \`0x037A\` |
-| LPMR byte offset | \`0x7A2\`, bit 7 |
-| Runtime \`\\LPMR\` | \`0x73E44000\` |
-| LS0I length | \`0xC0\` |
+| PNVA base (`PNVB`) | `0x73EFE198` |
+| PNVA length (`PNVL`) | `0x037A` |
+| LPMR byte offset | `0x7A2`, bit 7 |
+| Runtime `\\LPMR` | `0x73E44000` |
+| LS0I length | `0xC0` |
 
-The runtime address maps into the Linux E820 ACPI NVS range \`0x73E11000–0x73EFEFFF\`, registered by the kernel as ACPI Non-volatile Storage. Thus the L0IX buffer is read from ACPI NVS, not from an ACPI table or ordinary System RAM.
+The runtime address maps into the Linux E820 ACPI NVS range `0x73E11000–0x73EFEFFF`, registered by the kernel as ACPI Non-volatile Storage. Thus the L0IX buffer is read from ACPI NVS, not from an ACPI table or ordinary System RAM.
 
 ### 7.3 Linux Intel PMC correlation
 
-On the investigated Core 5 120U system, Linux 7.3.8 identifies CPUID model \`0xBA\` as \`INTEL_RAPTORLAKE_P\` and selects the TGL-L PMC device data. Its \`tgl_core_init()\` path invokes the function-1 PEPD \`_DSM\` loader, which expects \`8 × 6 × 4 = 192\` bytes. Dynamic-debug checks showed neither of the two _DSM failure branches, and the \`intel_pmc_core\` driver initialized.
+On the investigated Core 5 120U system, Linux 7.3.8 identifies CPUID model `0xBA` as `INTEL_RAPTORLAKE_P` and selects the TGL-L PMC device data. Its `tgl_core_init()` path invokes the function-1 PEPD `_DSM` loader, which expects `8 × 6 × 4 = 192` bytes. Dynamic-debug checks showed neither of the two _DSM failure branches, and the `intel_pmc_core` driver initialized.
 
 The captured 192-byte buffer is consistent in size with eight modes and six 32-bit map words per mode. This matches the selected TGL-L map dimensions; the meaning of individual DWORDs and the component that initially populates or updates the NVS buffer remain unknown.
 
-The debugfs \`substate_requirements\` output was initially empty because of a Linux kernel bug; the user reports that a kernel patch has been applied. This is no longer treated as an unresolved firmware or ACPI behavior. Other PMC debugfs observations and the complete captured buffer are retained in [PEPD L0IX / Intel PMC S0ix research](../research/pepd-l0ix-s0ix-dsm.md).
+The debugfs `substate_requirements` output was initially empty because of a Linux kernel bug; the user reports that a kernel patch has been applied. This is no longer treated as an unresolved firmware or ACPI behavior. Other PMC debugfs observations and the complete captured buffer are retained in [PEPD L0IX / Intel PMC S0ix research](../research/pepd-l0ix-s0ix-dsm.md).
 
 ## 8. Evidence and Limitations
 

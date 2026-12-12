@@ -193,7 +193,123 @@ The `_PLD` data is a physical-location description, not a USB attachment-status 
 
 The inspected port descriptors use PLD revision 2, ignore color, panel value 4, vertical/horizontal position 1, and shape value 3.
 
-### 6.2 HS10 additional objects
+### 6.2 USB 2 / SuperSpeed Port Peer Mapping
+
+The xHCI controller exposes separate USB 2 and SuperSpeed root hubs. Linux uses ACPI physical-location information from `_PLD` to associate corresponding ports across these root hubs.
+
+#### 6.2.1 Runtime ACPI port descriptions
+
+The inspected runtime `_UPC` and `_PLD` values are:
+
+| Port | `_UPC[0]` | `_UPC[1]` | `_PLD.UserVisible` | `_PLD.GroupPosition` |
+|---|---:|---:|---:|---:|
+| HS01 | 1 | 3 | 1 | 1 |
+| HS02 | 1 | 0x0A | 1 | 2 |
+| HS03 | 1 | 0 | 1 | 3 |
+| HS04 | 1 | 0 | 1 | 4 |
+| HS05 | 0 | 0xFF | 0 | 5 |
+| HS06 | 0 | 0xFF | 0 | 6 |
+| HS07 | 1 | 0xFF | 0 | 7 |
+| HS08 | 1 | 0xFF | 0 | 8 |
+| HS09 | 1 | 0xFF | 0 | 9 |
+| HS10 | 1 | 0xFF | 0 | 10 |
+| SS01 | 1 | 3 | 1 | 1 |
+| SS02 | 1 | 0x0A | 1 | 2 |
+| SS03 | 1 | 0x0A | 1 | 2 |
+| SS04 | 1 | 3 | 1 | 4 |
+
+All these port descriptors have `_PLD.GroupToken = 0`.
+
+#### 6.2.2 ACPI-to-Linux port associations
+
+The root hub firmware-node `physical_node` links establish these associations:
+
+| ACPI port | Linux sysfs port |
+|---|---|
+| HS01 | `usb1-port1` |
+| HS02 | `usb1-port2` |
+| HS03 | `usb1-port3` |
+| HS04 | `usb1-port4` |
+| HS05 | `usb1-port5` |
+| HS06 | `usb1-port6` |
+| HS07 | `usb1-port7` |
+| HS08 | `usb1-port8` |
+| HS09 | `usb1-port9` |
+| HS10 | `usb1-port10` |
+| USR1 | `usb1-port11` |
+| USR2 | `usb1-port12` |
+| SS01 | `usb2-port1` |
+| SS02 | `usb2-port2` |
+| SS03 | `usb2-port3` |
+| SS04 | `usb2-port4` |
+
+These are direct sysfs firmware-node associations, not assignments inferred solely from port numbering.
+
+#### 6.2.3 Linux peer-matching implementation
+
+The Linux 7.3.8 source used for this system was inspected in:
+
+- `drivers/usb/core/usb-acpi.c`
+- `drivers/usb/core/port.c`
+
+The USB ACPI code constructs the port location from `_PLD.GroupToken` and `_PLD.GroupPosition`, marking it with `USB_ACPI_LOCATION_VALID`.
+
+In `find_and_link_peer()`, a port with nonzero location data is matched only by location. Linux searches the shared HCD for a port with the same location and returns without attempting the default port-number matching.
+
+The comparison in `match_location()` is:
+
+```c
+peer->location == port_dev->location
+```
+
+The `link_peers()` function enforces one-to-one pairing. If either port already has a peer, another pairing attempt returns `-EBUSY`.
+
+Therefore, duplicate `_PLD` location values can prevent the intended USB 2 / SuperSpeed peer associations.
+
+#### 6.2.4 Observed peer mapping and SS03 inconsistency
+
+The runtime sysfs `peer` links show:
+
+| USB 2 port | SuperSpeed port | Observed peer link |
+|---|---|---|
+| HS01 | SS01 | Present |
+| HS02 | SS02 | Present |
+| HS03 | SS03 | Absent on both ports |
+| HS04 | SS04 | Present |
+
+With `GroupToken = 0`, the corresponding Linux location values are:
+
+| Port | GroupPosition | Linux location |
+|---|---:|---:|
+| HS01 | 1 | `0x80000001` |
+| SS01 | 1 | `0x80000001` |
+| HS02 | 2 | `0x80000002` |
+| SS02 | 2 | `0x80000002` |
+| HS03 | 3 | `0x80000003` |
+| SS03 | 2 | `0x80000002` |
+| HS04 | 4 | `0x80000004` |
+| SS04 | 4 | `0x80000004` |
+
+The original SSDT11 description gives both SS02 and SS03 `GroupPosition = 2`, while HS03 has `GroupPosition = 3`.
+
+This explains the observed Linux behavior:
+
+1. HS02 and SS02 match and are paired using location `0x80000002`.
+2. SS03 has the same location as HS02. Its attempt to pair with HS02 is rejected because HS02 already has a peer.
+3. HS03 has location `0x80000003`, but no SuperSpeed port has that location.
+4. Neither HS03 nor SS03 receives a `peer` link.
+
+The SS03 `_PLD` declaration is therefore an apparent OEM firmware inconsistency. A `GroupPosition` value of `3` would make its location consistent with HS03 and with the other observed port pairs.
+
+This is a documented finding only. No ACPI correction has been applied or tested. The current SSDT11 override retains the original SS03 value; the inconsistency was not introduced by the override.
+
+#### 6.2.5 Evidence boundary
+
+The ACPI-to-Linux associations, runtime `_UPC` / `_PLD` values, sysfs peer-link state, and Linux 7.3.8 matching implementation were directly inspected.
+
+The HS03/SS03 correspondence is strongly supported by the matching numbering pattern and the other three peer pairs. However, the physical connector routing has not been independently verified against board schematics or electrical measurements, and no corrected ACPI table has been tested.
+
+### 6.3 HS10 additional objects
 
 The runtime namespace contains several additional objects beneath `HS10`, including:
 
@@ -582,6 +698,7 @@ Relevant documentation:
 - `UBTC._STA=0` because `UCMS=0`.
 - The runtime configuration reports `USTC=1` and `TTUP=1`.
 - The dynamic `UBTC.CR01` connector object is absent because `TP1U=0`.
+- Linux 7.3.8 matches USB 2 / SuperSpeed root-hub peers using ACPI `_PLD` location data. The duplicate SS03 `GroupPosition=2` value explains the missing HS03/SS03 peer links; no firmware correction has been applied.
 
 ### Unknown or not verified
 

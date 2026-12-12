@@ -91,9 +91,9 @@ The mapping between firmware processor objects and operating-system CPU identifi
 
 The currently loaded static table set contains 13 SSDTs, `SSDT1` through `SSDT13`. The CPU implementation is not represented by eight additional table files under the inspected `/sys/firmware/acpi/tables/dynamic/` directory.
 
-Instead, loaded `SSDT3` (`CpuRef/CpuSsdt`) contains an AML package named `SSDT` with addresses and lengths for CPU-specific AML fragments, including `CPU0CST`, `APCST`, `CPU0IST`, `APIST`, `CPU0HWP`, `APHWP`, `CPU0PSD`, and `APPSD`.
+Instead, loaded `SSDT8` (`CpuRef/CpuSsdt`) contains an AML package named `SSDT` with addresses and lengths for CPU-specific AML fragments, including `CPU0CST`, `APCST`, `CPU0IST`, `APIST`, `CPU0HWP`, `APHWP`, `CPU0PSD`, and `APPSD`.
 
-Processor methods in `SSDT3` conditionally map these memory regions and use AML `Load()` to add the corresponding fragments to the ACPI namespace. This is a different mechanism from treating them as ordinary files in the static table directory.
+Processor methods in `SSDT8` conditionally map these memory regions and use AML `Load()` to add the corresponding fragments to the ACPI namespace. This is a different mechanism from treating them as ordinary files in the static table directory.
 
 The C-state fragments were read from the addresses and lengths in the `SSDT` package and disassembled:
 
@@ -196,7 +196,7 @@ The coordination information is part of the ACPI processor power-management desc
 
 ## 9. ACPI Idle States
 
-The active C-state implementation is provided by the binary AML fragments embedded in loaded `SSDT3`, rather than the older standalone `ssdt16.dsl` / `ssdt21.dsl` source set.
+The active C-state implementation is provided by the binary AML fragments embedded in loaded `SSDT8` (`CpuRef/CpuSsdt`), rather than treating `ssdt16.dsl` / `ssdt21.dsl` as additional static firmware tables. Those two files are disassemblies of the `CPU0CST` and `APCST` AML fragments referenced by the `SSDT` package in `SSDT8`.
 
 The `CPU0CST` fragment defines the common `\\_SB.PR00._CST` implementation. The `APCST` fragment conditionally creates `_CST` methods for `PR01`–`PR63`; each returns `\\_SB.PR00._CST`. Runtime evaluation confirmed identical three-state packages for active processor objects `PR00`–`PR11`.
 
@@ -207,7 +207,7 @@ Runtime configuration and template inputs were:
 | Field | Runtime value |
 |---|---:|
 | `\\_SB.CFGD` | `0x00695B97` |
-| `\\PF00` | `0x00001BBF` |
+| `\\PF00` (root namespace) | `0x00001BBF` |
 | `C6LT` | 127 |
 | `C7LT` | 253 |
 | `CDLT` | 1048 |
@@ -217,7 +217,7 @@ Runtime configuration and template inputs were:
 | `C7MW` | `0x00` |
 | `CDMW` | `0x60` |
 
-With the observed `CFGD`, the method selects `C6TM` (not `C7TM`) for the ACPI type-2 entry and enables `CDTM` for the type-3 entry. The current feature flags select the FFH MWAIT descriptor path. The resulting runtime package is:
+With the observed `CFGD`, the method selects `C6TM` (not `C7TM`) for the ACPI type-2 entry and enables `CDTM` for the type-3 entry. At runtime, `CFGD & 0x0800`, `PF00 & 0x0200`, and `PF00 & 0x0100` are all nonzero. The first `If` branch therefore succeeds and takes precedence over the following `ElseIf`; the set `0x0100` bit does not select the second branch. This first branch changes all four templates (`C1TM`, `C6TM`, `C7TM`, and `CDTM`) to the FFH resource template and writes the corresponding MWAIT hints. With `CFGD = 0x00695B97`, bit `0x20` is clear, bit `0x10` is set, and bit `0x4000` is set, so `_CST` includes `C6TM` (not `C7TM`) and `CDTM`. The resulting runtime package is:
 
 | AML template | ACPI C-state type | FFH MWAIT hint | Latency | Power |
 |---|---:|---:|---:|---:|
@@ -541,8 +541,8 @@ The following findings have been established:
 - Scheduler capacity was 1024 for all 12 CPUs with HT enabled; with HT disabled it was 1024 for P-core CPUs and 608 for E-core CPUs.
 - The kernel source investigation traced the HT-dependent capacity behavior to the `intel_pstate` hybrid capacity-scaling path, which is not enabled when SMT is possible.
 - CPPC values differ between P-core and E-core groups as recorded in Section 5.
-- The active C-state fragments embedded in loaded `SSDT3` were extracted and disassembled; runtime `_CST` packages for `PR00`–`PR11` match Linux's three ACPI cpuidle descriptors.
-- Eight additional CPU-related SSDTs are present at runtime.
+- The active C-state fragments embedded in loaded `SSDT8` were extracted and disassembled; runtime `_CST` packages for `PR00`–`PR11` match Linux's three ACPI cpuidle descriptors.
+- The `CpuSsdt` package references eight CPU-related AML fragments; they are loaded selectively into the namespace and are not eight additional static SSDT files.
 - The investigated `_CPC` package contains 23 elements; runtime CPPC values distinguish the P-core and E-core groups as recorded in Section 5.
 - Linux exposes the listed CPPC values for CPU0.
 - The CPU reports `hwp` and `hwp_epp` capabilities.
@@ -571,7 +571,7 @@ The DSDT declares 64 processor objects. In the HT-enabled run, Linux reports 12 
 
 The CPU's CPPC values distinguish P-core and E-core performance classes. Linux scheduler capacity is 1024 for all CPUs when SMT is enabled because the inspected kernel does not activate hybrid asymmetric-capacity scaling in that configuration; with SMT disabled, the observed capacities were 1024 and 608.
 
-The active C-state implementation is dynamically loaded from AML fragments embedded in `SSDT3`. Its common `PR00._CST` method and the forwarding methods for other processor objects produce the three runtime descriptors that Linux exposes as `C1_ACPI`, `C2_ACPI`, and `C3_ACPI`.
+The active C-state implementation is dynamically loaded from AML fragments embedded in `SSDT8`. Its common `PR00._CST` method and the forwarding methods for other processor objects produce the three runtime descriptors that Linux exposes as `C1_ACPI`, `C2_ACPI`, and `C3_ACPI`.
 
 Separately, the firmware exposes three PPCC power-constraint profiles. The running system's `TDPL()` result confirms their PL1 ordering, and the AML establishes how `STDP()` maps requested levels to the corresponding profiles. The Linux caller and the effect on live RAPL limits remain unresolved.
 

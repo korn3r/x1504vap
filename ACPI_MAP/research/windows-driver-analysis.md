@@ -93,6 +93,49 @@ The package also contains license texts and configuration/data files, including 
 
 **Updated priority:** inspect all three kernel drivers and the INF service/device mappings before assuming that `AsusWmiAcpi.sys` is the only kernel component involved. Then trace the user-mode executables and DLLs that load those interfaces. The initial caller search should include `AsusAppService`, `AsusOptimization`, `AsusHotkey`, `AsusSwitch`, `AsusSystemAnalysis`, and the EC DLLs.
 
+### 2.5. INF installation topology and service registrations
+
+The full `asussci2.inf` was inspected. Its device model section matches two ACPI hardware IDs: `ACPI\\ASUS2018` and `ACPI\\ASUS2025`. Both use `NO_DRV64`, which includes `machine.inf` and needs the standard `NO_DRV` / `NO_DRV.Services` sections.
+
+**Only one kernel-driver service is registered by this INF:**
+
+| Service name | Binary | ServiceType | StartType | ErrorControl |
+|---|---|---:|---:|---:|
+| `ATKWMIACPIIO` | `ASUSOptimization\\AsusWmiAcpi.sys` | 1 (kernel driver) | 1 (system start) | 1 |
+
+The INF display name is `ATKWMIACPI Driver`.
+
+**Six user-mode services are also registered:**
+
+| Service name | Binary | ServiceType | StartType |
+|---|---|---:|---:|
+| `ASUSOptimization` | `ASUSOptimization\\AsusOptimization.exe` | 16 (Win32 share process) | 2 (automatic) |
+| `ASUSSystemDiagnosis` | `ASUSSystemDiagnosis\\AsusSystemDiagnosis.exe` | 16 | 2 |
+| `ASUSSystemAnalysis` | `ASUSSystemAnalysis\\AsusSystemAnalysis.exe` | 16 | 2 |
+| `ASUSSoftwareManager` | `ASUSSoftwareManager\\AsusSoftwareManager.exe` | 16 | 2 |
+| `AsusAppService` | `AsusAppService\\AsusAppService.exe` | 16 | 2 |
+| `ASUSSwitch` | `ASUSSwitch\\AsusSwitch.exe` | 16 | 2 |
+
+The six user-mode `AddService` entries use flag `0x00000800`; the kernel service entry does not.
+
+**Other driver binaries copied by this package, but not registered through an `AddService` entry in this INF:**
+
+| Binary | Copy group | Associated user-mode component |
+|---|---|---|
+| `ASUSSystemAnalysis\\AsusSAIO.sys` | `PackageCopyAnalysis` | `AsusSystemAnalysis.exe`, `AsusWinIO64.dll` |
+| `ASUSSoftwareManager\\bsitf.sys` | `PackageCopySoftwareManager` | Software Manager components |
+
+This INF proves that these two files are packaged and copied, but does **not** prove that this INF registers them as kernel services. Their registration/loading mechanism and runtime use must be found elsewhere. Do not classify them as inactive based solely on this absence.
+
+**EC libraries:** `AsusEC_X64.dll`, `AsusEC_ARM.dll`, and `AsusECDLL_Installer_X64.exe` are copied through the separate `PackageCopyECDLL` group. No service registration for them appears in this INF; their EC access path and consumers remain unknown.
+
+**Analysis implications:**
+- `AsusWmiAcpi.sys` is the only kernel driver explicitly registered as a service by this INF.
+- `AsusOptimization.exe` is a priority candidate for tracing calls into `ATKWMIACPIIO`.
+- `AsusSystemAnalysis.exe` and `AsusWinIO64.dll` should be analyzed with `AsusSAIO.sys`.
+- Software Manager binaries should be analyzed with `bsitf.sys`.
+- The EC DLLs form a separate investigation branch until their exports and callers reveal how they access the EC.
+
 ## 3. AsusWmiAcpi.sys — Initial Static Findings
 
 Binary inspected:

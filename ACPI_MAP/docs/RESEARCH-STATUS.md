@@ -112,6 +112,7 @@ Previously established examples include:
 - `SDS0`–`SDS4` selection for I²C0–I²C4.
 - `SDS7` and `SDS8` use by SPI1/SPI2 device paths.
 - `SDS9` use in the Bluetooth `BTH0._STA` condition.
+- `DSTS` as an 8-bit GNVS field at offset `0x30`, read by `RWAK()` to select the `RPWM` argument passed to SSDT11 `SWAK()`; the field's semantic meaning and initialization source remain unknown. The current `SWAK()` mask comparisons do not filter Root Port notifications because each `(Arg1 & mask)` result can never equal `One`.
 - Fingerprint-related `FPNT` HID/status selection.
 - Touchpad configuration split between GNVS fields (`TPDT` at `0x40C`, `TPDM` at `0x40D`) and indexed SystemIO fields in `PECM` (`TCTP` at index `0xE4`, bits 0–3; `TPFG` at index `0xE8`).
 - Detailed touchpad GNVS/EC field evidence, AML consumers, runtime comparison, and unresolved initialization provenance are preserved in [`research/touchpad-gnvs-fields.md`](../research/touchpad-gnvs-fields.md). `Offset (0x3FA)` precedes additional GNVS fields; it is not the `TPDT` offset.
@@ -127,6 +128,7 @@ Previously established examples include:
 - The cause of the boot-dependent `TPDT` value is not established. Firmware-side initialization before kernel table replacement is a hypothesis, not a confirmed explanation.
 - `TPDM=0` selects the GPIO-resource branch in `TPD0._CRS`; `TPDM=1` selects the alternate interrupt-resource branch.
 - The inspected DSDT contains only read references to `TPDT` and `TPDM`; no AML writes to these fields were found. No AML writes to `TCTP` or `TPFG` were found in the investigated DSDT/loaded SSDT sources. The initializer or external writer for these configuration values remains unknown; this bounded search does not exclude writers outside the inspected AML.
+- `DSTS` is another read-only-in-the-inspected-AML GNVS field: it is 8 bits at offset `0x30` and is read by `RWAK()` to choose `RPWM=0` or `0x0180`. No writes were found in the inspected DSDT or SSDT1–SSDT21 sources. Its semantic meaning and initialization source remain unknown; see the new subsection in `10-gnvs-and-platform-configuration.md`.
 
 **Linux NVS handling follow-up (2026-12-11):**
 - Linux 7.3.8 maps EFI `EFI_ACPI_MEMORY_NVS` descriptors to `E820_TYPE_NVS` in the x86 EFI stub; the optional `do_add_efi_memmap()` path in `arch/x86/platform/efi/efi.c` performs a similar conversion when `add_efi_memmap` is requested.

@@ -573,7 +573,65 @@ The method processes support and control capability buffers and conditionally cl
 
 The source code establishes the existence of this negotiation mechanism. The actual set of PCI control capabilities granted to Linux has not been independently established in this investigation.
 
-## 11. Important Distinctions
+## 11. PCIe Slot Power and Wake Control — PWMR, PMC IPC, and RP06
+
+The firmware contains a separate PCIe slot-control path built from a PWMR SystemMemory region, PMC IPC transactions, ClkReq mapping helpers, GPIO control, and an RP06 wake description. The following describes the AML path and observed values; it does not establish board-level signal names or prove that the conditional power sequence executed in the observed boot.
+
+### 11.1 PWMR and PMC IPC transport
+
+The DSDT declares \`PWRM\` as a 32-bit field in \`PNVA\` and uses it as the base of:
+
+\`\`\`asl
+OperationRegion (PWMR, SystemMemory, PWRM, 0x1E30)
+\`\`\`
+
+No AML assignment to \`PWRM\` was found in the inspected DSDT/SSDT sources; its external initializer remains unknown.
+
+The relevant PWMR layout includes:
+- \`CMDR\` at offset \`0x0000\`;
+- \`IBSY\` / \`IERR\` status fields and \`IERC\`;
+- input words \`IWB0\`–\`IWB3\` and result words \`IRB0\`–\`IRB3\` at offset \`0x0080\);
+- request and acknowledgement bit banks around offsets \`0x10D0\` and \`0x10D4\`.
+
+\`IPCS()\` writes four input words, constructs the command word from its arguments, writes \`CMDR\`, waits for \`IBSY\` to clear or \`IERR\` to be set, and returns the four result words or a status package. Its default timeout field \`TMOV\` was observed as \`0x0A\` ms.
+
+### 11.2 Request/acknowledgement and ClkReq mapping
+
+The AML methods \`PSD0()\` and \`PSD3()\` implement opposite request/acknowledgement transitions for a selected port:
+- \`PSD0()\` clears the request bit and waits for its acknowledgement bit to clear.
+- \`PSD3()\` sets the request bit and waits for its acknowledgement bit to set.
+
+These are firmware handshakes; the physical meaning of each pair is not established.
+
+\`HBCM()\` uses PMC IPC command \`0xAC\`, identified by an AML comment as \`V_PMC_PWRM_IPC_SRC_CLK_PORT_MAPPING_CMD\`, to mask or unmask a ClkReq mapping bit. The slot call sequence keeps this IPC operation distinct from the \`PSD0/PSD3\` request/acknowledgement handshake.
+
+The \`CTRP()\` helper maps indices 0–\`0x11\` to PNVA fields \`CR00\`–\`CR17\`. Runtime observations included \`CTRP(0)=0x40\`, \`CTRP(1)=0x06\`, \`CTRP(2..9)=0xFF\`, \`CTRP(0x0A..0x0F)=0x40\`, and \`CTRP(0x10..0x11)=0xFF\`. \`MCUI()\` uses this lookup to construct another mask/value pair before issuing the same PMC IPC command. The meaning of \`0xFF\` and the resulting shift behavior have not been validated. In the observed session, \`IPCC=1\`, \`WCLK=5\`, \`WWRP=6\`, and \`WWEN=0\); \`CTRP(5)\` returned \`0xFF\`.
+
+### 11.3 Conditional RP06 PowerResource
+
+The DSDT's RP06 subtree contains \`PXP5\`, conditionally declared when \`WWEN == 0x02\). Its AML combines three paths:
+1. \`PSD0/PSD3\` request/acknowledgement handshakes;
+2. \`SPCO()\` ClkReq control, which selects \`MCUI()\` when \`IPCC != 0\`;
+3. GPIO output control through the global \`PIN\` PowerResource and \`SGOV/GGOV\`.
+
+The GPIO identifiers observed at runtime were:
+- \`PRST=0x090B0005\`: group 9, line 5;
+- \`WFCP=0x090C000F\`: group 9, line 15;
+- \`WBRS=0x090C000E\`: group 9, line 14.
+
+The \`PXP5\` sequence uses these identifiers in \`RSTG\`, \`PWRG\), and \`BRST\` packages. The decoder extracts the group and line and accesses the corresponding GPIO configuration bit through SystemMemory. These are AML-requested logical levels, not direct observations of electrical pin states. Runtime \`WWEN=0\` means the \`WWEN == 2\` PXP5 declaration branch was not active in the observed configuration; the methods were not invoked for research.
+
+### 11.4 RP06 wake description
+
+When the observed runtime values \`WWKP=0x09080012\` and \`WWRP=6\` are supplied, \`RP06._PRW\` selects \`GGPE(WWKP)\), which evaluates to GPE \`0x32\). The GPIO identifier decodes to group 8, pin 18. \`GPRW(0x32, 4)\` returns the wake package with sleep state 4 and no PowerResource references. The inspected RP06 namespace has no \`_DSW\` or \`_PSW\), and no AML \`_L32\` or \`_E32\` handler was found.
+
+Linux 7.3.8 ACPICA supports implicit notify dispatch for a wake GPE without an ordinary AML GPE method. However, installation of the separate Linux PM notifier for RP06 was not established. At the observed boot, \`/proc/acpi/wakeup\` listed RP06 as S4 and disabled; GPE 0x32 was valid but disabled with counter zero.
+
+**Evidence boundary:** No WWAN-originated event was observed on GPIO 18, no system wake through GPE 0x32 was tested, no manual GPE enable was performed, and no direct GPIO MMIO read was made. The physical signal identity and electrical behavior remain unknown.
+
+The detailed AML call sequence, runtime values, and Linux source analysis are preserved in [PCIe PWMR / PMC IPC / RP06 research](../research/pcie-pwmr-pmc-ipc-rp06.md) and [RP06 WWAN wake GPE research](../research/rp06-wwan-wake-gpe.md).
+
+## 12. Important Distinctions
 
 The following distinctions are essential when interpreting this platform's PCI architecture:
 
@@ -586,7 +644,7 @@ The following distinctions are essential when interpreting this platform's PCI a
 - PCI enumeration, ACPI status, and kernel driver binding are separate observations.
 - Resource-template initial values are not necessarily the resource ranges returned by the runtime `_CRS` method.
 
-## 12. Confirmed Findings and Open Questions
+## 13. Confirmed Findings and Open Questions
 
 ### Confirmed
 
@@ -622,7 +680,7 @@ The following distinctions are essential when interpreting this platform's PCI a
 
 These items should remain unclassified until supported by additional firmware, PCI configuration-space, or hardware evidence.
 
-## 13. Useful Investigation Commands
+## 14. Useful Investigation Commands
 
 ```bash
 # PCI topology
@@ -658,7 +716,7 @@ sudo acpidbg -b "Evaluate \\_SB.PC00.VMD0.NVDR._STA"
 sudo acpidbg -b "Evaluate \\_SB.PC00.VMD0.NVDR.NVD1._STA"
 ```
 
-## 14. Related Documentation
+## 15. Related Documentation
 
 - [Level 1 — ACPI Tables](01-acpi-tables.md)
 - [Level 2 — ACPI Namespace](02-acpi-namespace.md)
@@ -668,6 +726,7 @@ sudo acpidbg -b "Evaluate \\_SB.PC00.VMD0.NVDR.NVD1._STA"
 - [Level 10 — GNVS and Platform Configuration](10-gnvs-and-platform-configuration.md)
 - [Level 11 — Embedded Controller](11-embedded-controller.md)
 - [Level 14 — USB and UCSI](14-usb-and-ucsi.md)
+- [Level 3 — GPIO Controller](03-gpio-controller.md)
 - [Level 15 — Graphics and OpRegion](15-graphics-and-opregion.md)
 
 ---

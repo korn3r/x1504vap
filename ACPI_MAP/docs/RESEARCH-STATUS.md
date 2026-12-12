@@ -77,6 +77,13 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 - The observed `STDP` mapping is 0 → `CPL2` (28/55 W), 1 → `CPL0` (15/55 W), 2 → `CPL1` (12/55 W).
 - A separate RAPL inspection observed PL1 = 15 W and PL2 = 64 W, while all three PPCC profiles advertise PL2 = 55 W. These are distinct observations and must not be presented as the same limit source.
 
+**C-state runtime mapping (2026-12-12), integrated into Page 05, Section 9:**
+- The active CPU AML source is the `CpuRef/CpuSsdt` package in `ACPI_DUMP/ssdt8.dsl`. Its `SSDT` package references the `CPU0CST` and `APCST` binary fragments. The files `ACPI_DUMP/ssdt16.dsl` (`Cpu0Cst`) and `ssdt21.dsl` (`ApCst`) are disassemblies of those fragments, not additional static firmware SSDTs. The separate `ssdt3.dsl` table has OEM Table ID `TbtTypeC`.
+- `CPU0CST` provides the common `\\_SB.PR00._CST` method. `APCST` conditionally defines `_CST` methods for `PR01`–`PR63`, each returning `\\_SB.PR00._CST`; runtime evaluation showed the same three-entry package for active `PR00`–`PR11`.
+- Runtime values: `\\_SB.CFGD=0x00695B97`, root-namespace `\\PF00=0x00001BBF`, `C6MW=0x21`, `C7MW=0x00`, and `CDMW=0x60`. Both `PF00 & 0x0200` and `PF00 & 0x0100` are nonzero. The first `If` branch in `CPU0CST` takes precedence over its `ElseIf`; all four templates are switched to FFH, while the returned package selects `C6TM` (not `C7TM`) and `CDTM`.
+- Runtime `PR00._CST` returns ACPI types 1, 2, and 3 with latencies 1, 127, and 1048 µs; the FFH MWAIT hints are `0x00`, `0x21`, and `0x60`. Linux `intel_idle` exposes the matching descriptors as `C1_ACPI`, `C2_ACPI`, and `C3_ACPI`; the observed target residencies are 1, 381, and 3144 µs.
+- The AML template names, ACPI C-state type numbers, and Linux cpuidle names are distinct naming layers. This mapping establishes the descriptors delivered to Linux, not equivalence to architectural or physical C6/C7/CD states.
+
 **Pending:** Identify the Linux-side caller of `STDP()` and establish how the ACPI PPCC package changes correlate with live RAPL PL1/PL2 registers. In particular, explain the observed 55 W PPCC PL2 versus 64 W RAPL PL2 difference. No state-changing `STDP()` call was made during this investigation. Preserve the distinction between firmware-advertised constraints, Linux CPPC values, and actual hardware power-limit values.
 
 ### 4.5 Audio — Page 06

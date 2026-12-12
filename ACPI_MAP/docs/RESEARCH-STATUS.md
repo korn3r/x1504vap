@@ -296,7 +296,7 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 ### 4.17 ASUS WMI Management Interface — AGFN command
 
-**Status:** Static AML investigation completed; runtime invocation not performed.
+**Status:** Static AML investigation completed and integrated into [Level 17 — ASUS ATKD WMI Event Transport](17-asus-atkd-wmi-event-transport.md), Section 2.1; runtime invocation not performed.
 
 **Confirmed:**
 - Linux 7.3.8 defines `ASUS_WMI_METHODID_AGFN = 0x4E464741` and invokes it through `ASUS_WMI_MGMT_GUID = 97845ED0-4E6D-11DE-8A39-0800200C9A66`.
@@ -319,7 +319,7 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 ### 4.18 ASUS WMI0 — MF11 EC Operations
 
-**Status:** In progress; the dispatcher and operation handlers are recorded in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
+**Status:** Partially integrated into [Level 16 — ASUS WMI0 Buffer Interface](16-asus-wmi0-buffer-interface.md), Section 7; detailed dispatcher/structure evidence remains in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
 
 **Confirmed by static AML inspection:**
 - `WGLN` dispatches to `MF11`; `MF11` accepts `Arg2 == 0x11` and selects a handler by `Arg3`.
@@ -336,7 +336,7 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 ### 4.19 PCIe Power Management — PWMR, PMC IPC, and RP06
 
-**Status:** Intermediate static AML analysis and runtime field observations preserved in [PCIe PWMR / PMC IPC / RP06 research](../research/pcie-pwmr-pmc-ipc-rp06.md). Not yet integrated into the published PCIe subsystem page.
+**Status:** Confirmed PWMR / PMC IPC / RP06 power and wake relationships integrated into [Level 13 — PCI and PCI Express Architecture](13-pci-and-pcie-architecture.md), Section 11. Detailed source analysis remains in the research archive.
 
 **Confirmed by static AML inspection:**
 - `PWMR` is a `0x1E30`-byte SystemMemory OperationRegion based on the 32-bit PNVA field `PWRM`; no AML assignment to `PWRM` was found in the inspected DSDT/SSDT sources.
@@ -367,7 +367,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 ### 4.20 EC Indexed SystemIO Interface — PECM
 
-**Status:** Initial static AML and runtime mapping completed; preserved in [PECM indexed SystemIO research](../research/pecm-indexed-systemio-interface.md). Not yet integrated into a published subsystem page.
+**Status:** Indexed interface and confirmed AML consumers integrated into [Level 11 — Embedded Controller](11-embedded-controller.md), Section 8. Detailed register map and runtime snapshot remain in [PECM indexed SystemIO research](../research/pecm-indexed-systemio-interface.md).
 
 **Confirmed by static AML inspection:**
 - PECM is a two-byte SystemIO OperationRegion at ports 0x72–0x73; EIND and EDAT form the indexed access pair.
@@ -378,7 +378,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 **Runtime observations:** Values for the indexed fields were read with acpidbg; the point-in-time values and limitations are recorded in the research file.
 
-**Pending:** Initialization provenance, external consumers, the use of RAMW outside AML, exact meanings of fields without AML consumers, and implementations of SRDB/SWRB.
+**Pending:** Initialization provenance, external consumers, use of RAMW outside AML, exact meanings of fields without AML consumers, and implementations of SRDB/SWRB. The runtime TCTP=8 / TPDT=5 HID selection is ASUP1301; the research note's earlier Default/ASUP1200 statement has been corrected.
 
 
 ### 4.21 ASUS ATKD WMI Event Transport
@@ -409,7 +409,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - With dynamic debug enabled before probe, neither _DSM failure branch was reported and the driver initialized, strongly supporting a successful 192-byte Buffer return.
 - Manual unbind followed by bind fails because pmc_core_probe() has a function-local static device_initialized flag that is not reset by pmc_core_remove(). Reloading the module resets it.
 
-**Pending:** Identify the L0IX buffer producer and DWORD semantics; explain why substate_requirements is empty despite its conditional debugfs creation; verify the callback/output path. No direct physical-memory or MMIO reads are permitted for this investigation.
+**Pending:** Identify the L0IX buffer producer and DWORD semantics; establish whether the kernel's copied 192-byte buffer is byte-for-byte identical to the separate acpi_call snapshot. The initially empty substate_requirements output was identified as a Linux kernel bug and the user reports that the corrective patch has been applied. No direct physical-memory or MMIO reads are permitted.
 
 ### 4.22 Display Brightness Notification — Page 15
 
@@ -447,7 +447,7 @@ These topics are not yet established as separate documentation requirements:
 
 | Topic | Possible destination | Initial evidence |
 |---|---|---|
-| Sleep, wake, and ACPI events | New page if scope warrants | `_GPE`, `_PTS`, `_WAK`, `_PRW`, notifications |
+| Remaining sleep/wake paths | Existing subsystem pages or a dedicated page only if additional evidence warrants it | Other `_GPE`, `_PTS`, `_WAK`, `_PRW`, and notification paths beyond the mapped RP06 WWAN wake route |
 | Other ASUS WMI and firmware interfaces | Existing subsystem pages or dedicated page | `ATKD`, `WMNB`, `SRSC`; distinct from the documented WMI0 GUID method blocks |
 | Platform power resources | Relevant subsystem pages or new page | `PowerResource`, `_PR0`, `_PR3`, `_PS0`, `_PS3` |
 | Storage controllers | Hardware Mapping or dedicated page | ACPI namespace and PCI inventory |
@@ -457,10 +457,13 @@ Create a dedicated page only when the findings justify an independent subsystem 
 
 ## 6. Recommended Research Order
 
-1. **Sleep/wake and remaining ASUS firmware interfaces** — assess the accumulated RP06 WWAN wake/GPE findings and other ASUS interfaces for publication; keep firmware behavior distinct from Linux PM handling.
-2. **PCIe / PMC IPC documentation** — reconcile the research archive with the later CTRP/CTRQ/MCUI findings, then transfer only confirmed relationships to Level 13.
-3. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
-4. **Display brightness notification** — completed and integrated into Level 15, Section 8.3; retain the transaction-level tracing limitation in the research record.
+1. **CPU power management** — continue the current P-state / HWP investigation, beginning with the existing CPU0IST / APIST artifacts and checking provenance before requesting new runtime data.
+2. **PCIe / PMC IPC residuals** — inspect CTRQ / CQ00–CQ17 and the external initialization of PNVA fields only where this can be done without state-changing AML or direct MMIO access.
+3. **WMI0 MF11** — inspect the remaining GTSB (0x80) and GPST (0x81) handlers; the other analyzed operations are now summarized in Level 16.
+4. **PEPD L0IX** — investigate buffer producer / DWORD semantics only if a safe firmware or kernel-side source becomes available; the substate_requirements debugfs bug is closed.
+5. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
+
+RP06 WWAN wake/GPE mapping, PECM layout, display brightness notification, and ATKD AGFN compatibility are integrated. Do not repeat those investigations without new evidence.
 
 This order reflects the current documentation state, not the numerical order of page identifiers.
 

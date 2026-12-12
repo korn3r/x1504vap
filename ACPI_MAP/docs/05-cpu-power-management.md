@@ -102,7 +102,7 @@ The C-state fragments were read from the addresses and lengths in the `SSDT` pac
 | `CPU0CST` | `Cpu0Cst` | `0x394` (916 bytes) | Common `PR00._CST` implementation |
 | `APCST` | `ApCst` | `0xFBB` (4027 bytes) | Conditional forwarding `_CST` methods for `PR01`–`PR63` |
 
-The other fragment names are present in the package, but their complete runtime behavior is not summarized here. The old local source files `ssdt*.dsl` belong to a different source numbering/extraction set and must not be equated with the current live CPU AML fragments by filename alone.
+The other fragment names are present in the package, but their complete runtime behavior is not summarized here. The filenames `ssdt16.dsl` and `ssdt21.dsl` identify extracted fragment disassemblies, not static table indices in the loaded `SSDT1`–`SSDT13` set; their OEM Table IDs and lengths match the `CPU0CST` and `APCST` entries in the `SSDT` package.
 
 These fragments contribute objects to the same ACPI namespace; they are not independent processor namespaces.
 

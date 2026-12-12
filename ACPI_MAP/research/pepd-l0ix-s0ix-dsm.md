@@ -180,7 +180,6 @@ A full module unload/reload resets the static variable. The module was successfu
 - The component that writes or refreshes the L0IX NVS data, and the timing of those updates.
 - The semantic mapping of all 48 DWORDs in the captured buffer.
 - Whether the kernel's copied 192 bytes are identical to the separate acpi_call snapshot; the two reads were not captured atomically.
-- Whether the kernel's copied 192 bytes are identical to the separate acpi_call snapshot; the two reads were not captured atomically.
 - Whether zero S0i2.0 residency reflects ordinary lack of residency during the sample interval; no deeper conclusion is warranted.
 
 ## 8. Safety and investigation constraints

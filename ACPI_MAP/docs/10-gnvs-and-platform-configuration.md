@@ -52,6 +52,43 @@ No AML assignment to `TPDT` was found in the inspected DSDT or loaded SSDT sourc
 
 With `TPDT=5`, `TPFG=1`, and `TCTP=8`, `TPD0._STA` returned `0x0F` and Linux registered `i2c-ASUP1301:00`. With the replacement DSDT, `TPDT=0` and `TPD0._STA` returned zero; the I²C client was absent and the touchpad did not initialize. The replacement DSDT is no longer used.
 
+### 2.3 DSTS — sleep/wake-related GNVS field
+
+The GNVS field sequence declares `DSTS` as an 8-bit field at offset `0x30` from the start of the GNVS OperationRegion.
+
+| Property | Value |
+|---|---|
+| Field | `DSTS` |
+| Width | 8 bits |
+| GNVS offset | `0x30` |
+| Calculated address | `0x73E67030` |
+| AML read found | `RWAK` |
+| AML writes found | None in the inspected DSDT and SSDT1–SSDT21 sources |
+
+The DSDT method `RWAK(Arg0)` reads this field after wake:
+
+```asl
+Name (RPWM, Zero)
+If ((DSTS == Zero))
+{
+    RPWM = Zero
+}
+Else
+{
+    RPWM = 0x0180
+}
+
+SWAK (Arg0, RPWM)
+```
+
+Thus, the observed AML logic selects `RPWM=0` when `DSTS` is zero and `RPWM=0x0180` otherwise. The semantic meaning of `DSTS`, the source that initializes or updates it, and the meaning of the selected `RPWM` value have not been established.
+
+In SSDT11, `SWAK` checks PCIe Root Ports after S3/S4 wake. Its per-port conditions use expressions of the form `(Arg1 & mask) != One`, with masks `0x02` through `0x10000000`. Because each mask is a power of two greater than one, the AND result can only be zero or that mask value, never one. Consequently, these conditions are always true; `RPWM` does not filter the Root Port notifications in the inspected AML. The method still checks that each port's `VDID` is not `0xFFFFFFFF`; the additional `RP13`–`RP28` group is conditional on `PCHS == PCHX`.
+
+A separate research record uses the four-character label `DSTS` for an ASUS WMI command ID (`0x53545344`). That WMI command identifier is not evidence for the meaning of the GNVS field documented here.
+
+**Evidence boundary:** The field location, width, AML read, and control flow above are confirmed by static ASL inspection. No runtime value or writer for this field has yet been identified. Do not infer its meaning from the field name or from the unrelated WMI command label.
+
 ## 3. I²C Configuration Fields
 
 The GNVS contains a group of fields used by the conditional I²C device descriptions.

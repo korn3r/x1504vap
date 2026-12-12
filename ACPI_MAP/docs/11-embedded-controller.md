@@ -310,9 +310,9 @@ These connections show that EC events are integrated into the wider ACPI platfor
 
 ## 8. Separate OEM Indexed SystemIO Interface — PECM
 
-The DSDT also declares an indexed SystemIO interface named \`PECM\` under \`\\_SB\`. It is separate from the active \`EC0\` device described above: PECM is not declared with the ACPI \`EmbeddedControl\` address space and must not be confused with EC0's standard data/command ports \`0x62\` and \`0x66\`.
+The DSDT also declares an indexed SystemIO interface named `PECM` under `\\_SB`. It is separate from the active `EC0` device described above: PECM is not declared with the ACPI `EmbeddedControl` address space and must not be confused with EC0's standard data/command ports `0x62` and `0x66`.
 
-\`\`\`asl
+```asl
 OperationRegion (PECM, SystemIO, 0x72, 0x02)
 Field (PECM, ByteAcc, Lock, Preserve)
 {
@@ -323,54 +323,54 @@ IndexField (EIND, EDAT, ByteAcc, NoLock, Preserve)
 {
     ...
 }
-\`\`\`
+```
 
-- \`EIND\` selects an indexed register through I/O port \`0x72\`.
-- \`EDAT\` accesses the selected register through I/O port \`0x73\`.
-- The \`IndexField\` declares fields from index \`0xD0\` through \`0xEF\`.
+- `EIND` selects an indexed register through I/O port `0x72`.
+- `EDAT` accesses the selected register through I/O port `0x73`.
+- The `IndexField` declares fields from index `0xD0` through `0xEF`.
 
 ### 8.1 Indexed field map
 
 | Index | Fields | Width | AML use found |
 |---|---|---:|---|
-| \`D0–D3\` | \`RAMB\` | 32 bits | Base address for \`RAMW\` |
-| \`D4–D7\` | \`RESV\` | 32 bits | No consumer found |
-| \`D8–DD\` | \`POS0–POS5\` | 6 × 8 bits | No consumer found |
-| \`DE\` | \`LDEF\` | 8 bits | No consumer found |
-| \`DF\` | \`SCUF\` | 8 bits | No consumer found |
-| \`E0\` | \`SLPN\` | 8 bits | No consumer found |
-| \`E1\` | \`CUST\` | 8 bits | No consumer found |
-| \`E2\` | \`KBBL\` | 8 bits | Read by \`WMNB\` |
-| \`E3\` | \`KBLT\` | 8 bits | No consumer found |
-| \`E4\` | \`TCTP\`, \`RES4\`, \`TPNP\` | 4, 2, 2 bits | \`TCTP\` used by touchpad AML |
-| \`E5\` | \`LEDF\` | 8 bits | Read by WMI0 helper \`GU03\` |
-| \`E6\` | \`MFFG\` | 8 bits | No consumer found |
-| \`E7\` | \`ECOF\`, \`ECOM\`, \`CAST\`, \`ELAB\`, \`RTCW\`, \`RTCF\` | 1, 2, 1, 2, 1, 1 bits | No consumer found |
-| \`E8\` | \`TPFG\` | 8 bits | Gates touchpad \`_STA\` |
-| \`E9\` | \`ISTO\` | 8 bits | No consumer found |
-| \`EA\` | \`TCCS\` | 8 bits | No consumer found |
-| \`EB\` | \`PTPS\`, \`CFF3\`, \`LSDT\`, \`RESB\` | 1, 1, 2, 4 bits | No consumer found |
-| \`EC\` | \`CTKB\` | 8 bits | Read/written by \`WMNB\` |
-| \`ED\` | \`RESD\` | 8 bits | No consumer found |
-| \`EE\` | \`RESE\` | 8 bits | No consumer found |
-| \`EF\` | \`RESF\` | 8 bits | No consumer found |
+| `D0–D3` | `RAMB` | 32 bits | Base address for `RAMW` |
+| `D4–D7` | `RESV` | 32 bits | No consumer found |
+| `D8–DD` | `POS0–POS5` | 6 × 8 bits | No consumer found |
+| `DE` | `LDEF` | 8 bits | No consumer found |
+| `DF` | `SCUF` | 8 bits | No consumer found |
+| `E0` | `SLPN` | 8 bits | No consumer found |
+| `E1` | `CUST` | 8 bits | No consumer found |
+| `E2` | `KBBL` | 8 bits | Read by `WMNB` |
+| `E3` | `KBLT` | 8 bits | No consumer found |
+| `E4` | `TCTP`, `RES4`, `TPNP` | 4, 2, 2 bits | `TCTP` used by touchpad AML |
+| `E5` | `LEDF` | 8 bits | Read by WMI0 helper `GU03` |
+| `E6` | `MFFG` | 8 bits | No consumer found |
+| `E7` | `ECOF`, `ECOM`, `CAST`, `ELAB`, `RTCW`, `RTCF` | 1, 2, 1, 2, 1, 1 bits | No consumer found |
+| `E8` | `TPFG` | 8 bits | Gates touchpad `_STA` |
+| `E9` | `ISTO` | 8 bits | No consumer found |
+| `EA` | `TCCS` | 8 bits | No consumer found |
+| `EB` | `PTPS`, `CFF3`, `LSDT`, `RESB` | 1, 1, 2, 4 bits | No consumer found |
+| `EC` | `CTKB` | 8 bits | Read/written by `WMNB` |
+| `ED` | `RESD` | 8 bits | No consumer found |
+| `EE` | `RESE` | 8 bits | No consumer found |
+| `EF` | `RESF` | 8 bits | No consumer found |
 
 “No consumer found” is limited to the inspected DSDT and SSDT1–SSDT21 source set. It does not exclude SMM, other firmware components, or software outside the inspected AML.
 
 ### 8.2 Confirmed AML consumers
 
-- **\`RAMB\` → \`RAMW\`:** the 32-bit indexed field supplies the base of a 256-byte \`SystemMemory\` OperationRegion. Its fields have no identified AML consumers in the inspected source set.
-- **Touchpad:** \`TCTP\` at index \`0xE4\` participates in HID selection in \`TPD0._INI\`; \`TPFG\` at \`0xE8\` gates \`TPD0._STA\`. With the observed \`TPDT=5\` and \`TCTP=8\`, the selected HID is \`ASUP1301\`.
-- **\`LEDF\`:** WMI0 helper \`GU03\` uses its low four bits to populate four LED-related bytes in a caller-supplied SystemMemory buffer. The observed value was zero; invocation was not established.
-- **\`KBBL\`:** \`WMNB\` uses it to select between two response prefixes for query \`IIA0=0x00050021\`.
-- **\`CTKB\`:** \`WMNB\` reads and updates its low two bits for query/set identifier \`IIA0=0x00100046\`.
-- **SMBus helper:** WMI0 helper \`GU04\` calls externally declared \`\\_SB.PC00.SBUS.SRDB\` and \`SWRB\`. Their definitions were not found in the inspected DSDT/SSDT set.
+- **`RAMB` → `RAMW`:** the 32-bit indexed field supplies the base of a 256-byte `SystemMemory` OperationRegion. Its fields have no identified AML consumers in the inspected source set.
+- **Touchpad:** `TCTP` at index `0xE4` participates in HID selection in `TPD0._INI`; `TPFG` at `0xE8` gates `TPD0._STA`. With the observed `TPDT=5` and `TCTP=8`, the selected HID is `ASUP1301`.
+- **`LEDF`:** WMI0 helper `GU03` uses its low four bits to populate four LED-related bytes in a caller-supplied SystemMemory buffer. The observed value was zero; invocation was not established.
+- **`KBBL`:** `WMNB` uses it to select between two response prefixes for query `IIA0=0x00050021`.
+- **`CTKB`:** `WMNB` reads and updates its low two bits for query/set identifier `IIA0=0x00100046`.
+- **SMBus helper:** WMI0 helper `GU04` calls externally declared `\\_SB.PC00.SBUS.SRDB` and `SWRB`. Their definitions were not found in the inspected DSDT/SSDT set.
 
 ### 8.3 Runtime observations and limits
 
-Read-only ACPICA evaluation recorded \`TCTP=8\`, \`TPFG=1\`, \`LEDF=0\`, \`KBBL=0\`, and \`CTKB=0\` at the time of inspection. These are point-in-time values, not initialization values or proof that the corresponding methods were invoked.
+Read-only ACPICA evaluation recorded `TCTP=8`, `TPFG=1`, `LEDF=0`, `KBBL=0`, and `CTKB=0` at the time of inspection. These are point-in-time values, not initialization values or proof that the corresponding methods were invoked.
 
-A targeted Linux 7.3.8 source search did not identify a direct Linux consumer of the \`0x72/0x73\` indexed interface. No write-side experiment or direct manual I/O-port access was performed. The firmware component that initializes/services the indexed registers remains unknown.
+A targeted Linux 7.3.8 source search did not identify a direct Linux consumer of the `0x72/0x73` indexed interface. No write-side experiment or direct manual I/O-port access was performed. The firmware component that initializes/services the indexed registers remains unknown.
 
 The detailed field map, complete runtime snapshot, and evidence boundaries are preserved in [PECM indexed SystemIO research](../research/pecm-indexed-systemio-interface.md).
 

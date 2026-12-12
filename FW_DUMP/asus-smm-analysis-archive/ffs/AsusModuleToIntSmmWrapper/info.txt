@@ -1,0 +1,13 @@
+Type: File
+Subtype: SMM module
+Text: AsusModuleToIntSmmWrapper
+Offset: 10D4D30h
+Full size: 38AEh (14510)
+Header size: 18h (24)
+Body size: 3896h (14486)
+File GUID: E724981B-2875-4C8A-9F9A-02AEC1965016
+Type: 0Ah
+Attributes: 00h
+State: F8h
+Header checksum: 39h, valid
+Data checksum: AAh, valid

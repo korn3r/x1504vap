@@ -1,0 +1,176 @@
+./disassembly/AsusSmmService.asm	60252 bytes
+./disassembly/NbSmi.asm	50686 bytes
+./disassembly/PchSmiDispatcher.asm	343649 bytes
+./disassembly/SleepSmi.asm	57465 bytes
+./ffs/AsusAppDxeSmm/0 DXE dependency section/body.bin	18 bytes
+./ffs/AsusAppDxeSmm/0 DXE dependency section/header.bin	4 bytes
+./ffs/AsusAppDxeSmm/0 DXE dependency section/info.txt	185 bytes
+./ffs/AsusAppDxeSmm/1 PE32 image section/body.bin	9504 bytes
+./ffs/AsusAppDxeSmm/1 PE32 image section/header.bin	4 bytes
+./ffs/AsusAppDxeSmm/1 PE32 image section/info.txt	348 bytes
+./ffs/AsusAppDxeSmm/2 UI section/body.bin	28 bytes
+./ffs/AsusAppDxeSmm/2 UI section/header.bin	4 bytes
+./ffs/AsusAppDxeSmm/2 UI section/info.txt	130 bytes
+./ffs/AsusAppDxeSmm/3 Version section/body.bin	8 bytes
+./ffs/AsusAppDxeSmm/3 Version section/header.bin	6 bytes
+./ffs/AsusAppDxeSmm/3 Version section/info.txt	148 bytes
+./ffs/AsusAppDxeSmm/body.bin	9578 bytes
+./ffs/AsusAppDxeSmm/header.bin	24 bytes
+./ffs/AsusAppDxeSmm/info.txt	276 bytes
+./ffs/AsusDxeSmmNvram/0 MM dependency section/body.bin	72 bytes
+./ffs/AsusDxeSmmNvram/0 MM dependency section/header.bin	4 bytes
+./ffs/AsusDxeSmmNvram/0 MM dependency section/info.txt	322 bytes
+./ffs/AsusDxeSmmNvram/1 PE32 image section/body.bin	30208 bytes
+./ffs/AsusDxeSmmNvram/1 PE32 image section/header.bin	4 bytes
+./ffs/AsusDxeSmmNvram/1 PE32 image section/info.txt	352 bytes
+./ffs/AsusDxeSmmNvram/2 UI section/body.bin	32 bytes
+./ffs/AsusDxeSmmNvram/2 UI section/header.bin	4 bytes
+./ffs/AsusDxeSmmNvram/2 UI section/info.txt	132 bytes
+./ffs/AsusDxeSmmNvram/3 Version section/body.bin	8 bytes
+./ffs/AsusDxeSmmNvram/3 Version section/header.bin	6 bytes
+./ffs/AsusDxeSmmNvram/3 Version section/info.txt	148 bytes
+./ffs/AsusDxeSmmNvram/body.bin	30338 bytes
+./ffs/AsusDxeSmmNvram/header.bin	24 bytes
+./ffs/AsusDxeSmmNvram/info.txt	281 bytes
+./ffs/AsusModuleToIntSmmWrapper/0 MM dependency section/body.bin	72 bytes
+./ffs/AsusModuleToIntSmmWrapper/0 MM dependency section/header.bin	4 bytes
+./ffs/AsusModuleToIntSmmWrapper/0 MM dependency section/info.txt	322 bytes
+./ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/body.bin	14336 bytes
+./ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/header.bin	4 bytes
+./ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/info.txt	352 bytes
+./ffs/AsusModuleToIntSmmWrapper/2 UI section/body.bin	52 bytes
+./ffs/AsusModuleToIntSmmWrapper/2 UI section/header.bin	4 bytes
+./ffs/AsusModuleToIntSmmWrapper/2 UI section/info.txt	142 bytes
+./ffs/AsusModuleToIntSmmWrapper/3 Version section/body.bin	8 bytes
+./ffs/AsusModuleToIntSmmWrapper/3 Version section/header.bin	6 bytes
+./ffs/AsusModuleToIntSmmWrapper/3 Version section/info.txt	148 bytes
+./ffs/AsusModuleToIntSmmWrapper/body.bin	14486 bytes
+./ffs/AsusModuleToIntSmmWrapper/header.bin	24 bytes
+./ffs/AsusModuleToIntSmmWrapper/info.txt	291 bytes
+./ffs/AsusSampleSmmWrapperPkg/0 MM dependency section/body.bin	108 bytes
+./ffs/AsusSampleSmmWrapperPkg/0 MM dependency section/header.bin	4 bytes
+./ffs/AsusSampleSmmWrapperPkg/0 MM dependency section/info.txt	416 bytes
+./ffs/AsusSampleSmmWrapperPkg/1 PE32 image section/body.bin	12288 bytes
+./ffs/AsusSampleSmmWrapperPkg/1 PE32 image section/header.bin	4 bytes
+./ffs/AsusSampleSmmWrapperPkg/1 PE32 image section/info.txt	352 bytes
+./ffs/AsusSampleSmmWrapperPkg/2 UI section/body.bin	48 bytes
+./ffs/AsusSampleSmmWrapperPkg/2 UI section/header.bin	4 bytes
+./ffs/AsusSampleSmmWrapperPkg/2 UI section/info.txt	140 bytes
+./ffs/AsusSampleSmmWrapperPkg/3 Version section/body.bin	8 bytes
+./ffs/AsusSampleSmmWrapperPkg/3 Version section/header.bin	6 bytes
+./ffs/AsusSampleSmmWrapperPkg/3 Version section/info.txt	148 bytes
+./ffs/AsusSampleSmmWrapperPkg/body.bin	12470 bytes
+./ffs/AsusSampleSmmWrapperPkg/header.bin	24 bytes
+./ffs/AsusSampleSmmWrapperPkg/info.txt	289 bytes
+./ffs/AsusSmmService/0 MM dependency section/body.bin	108 bytes
+./ffs/AsusSmmService/0 MM dependency section/header.bin	4 bytes
+./ffs/AsusSmmService/0 MM dependency section/info.txt	416 bytes
+./ffs/AsusSmmService/1 PE32 image section/body.bin	7168 bytes
+./ffs/AsusSmmService/1 PE32 image section/header.bin	4 bytes
+./ffs/AsusSmmService/1 PE32 image section/info.txt	350 bytes
+./ffs/AsusSmmService/2 UI section/body.bin	30 bytes
+./ffs/AsusSmmService/2 UI section/header.bin	4 bytes
+./ffs/AsusSmmService/2 UI section/info.txt	131 bytes
+./ffs/AsusSmmService/3 Version section/body.bin	8 bytes
+./ffs/AsusSmmService/3 Version section/header.bin	6 bytes
+./ffs/AsusSmmService/3 Version section/info.txt	148 bytes
+./ffs/AsusSmmService/body.bin	7334 bytes
+./ffs/AsusSmmService/header.bin	24 bytes
+./ffs/AsusSmmService/info.txt	277 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/0 MM dependency section/body.bin	90 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/0 MM dependency section/header.bin	4 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/0 MM dependency section/info.txt	368 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/body.bin	8704 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/header.bin	4 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/info.txt	350 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/2 UI section/body.bin	48 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/2 UI section/header.bin	4 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/2 UI section/info.txt	140 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/3 Version section/body.bin	8 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/3 Version section/header.bin	6 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/3 Version section/info.txt	148 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/body.bin	8870 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/header.bin	24 bytes
+./ffs/AsusWmiAtkDxeSmmCoreBin/info.txt	286 bytes
+./ffs/FlashSmiSmm/0 MM dependency section/body.bin	72 bytes
+./ffs/FlashSmiSmm/0 MM dependency section/header.bin	4 bytes
+./ffs/FlashSmiSmm/0 MM dependency section/info.txt	322 bytes
+./ffs/FlashSmiSmm/1 PE32 image section/body.bin	5120 bytes
+./ffs/FlashSmiSmm/1 PE32 image section/header.bin	4 bytes
+./ffs/FlashSmiSmm/1 PE32 image section/info.txt	350 bytes
+./ffs/FlashSmiSmm/2 UI section/body.bin	24 bytes
+./ffs/FlashSmiSmm/2 UI section/header.bin	4 bytes
+./ffs/FlashSmiSmm/2 UI section/info.txt	128 bytes
+./ffs/FlashSmiSmm/3 Version section/body.bin	8 bytes
+./ffs/FlashSmiSmm/3 Version section/header.bin	6 bytes
+./ffs/FlashSmiSmm/3 Version section/info.txt	148 bytes
+./ffs/FlashSmiSmm/body.bin	5242 bytes
+./ffs/FlashSmiSmm/header.bin	24 bytes
+./ffs/FlashSmiSmm/info.txt	274 bytes
+./ffs/NbSmi/0 MM dependency section/body.bin	126 bytes
+./ffs/NbSmi/0 MM dependency section/header.bin	4 bytes
+./ffs/NbSmi/0 MM dependency section/info.txt	462 bytes
+./ffs/NbSmi/1 PE32 image section/body.bin	6656 bytes
+./ffs/NbSmi/1 PE32 image section/header.bin	4 bytes
+./ffs/NbSmi/1 PE32 image section/info.txt	350 bytes
+./ffs/NbSmi/2 UI section/body.bin	12 bytes
+./ffs/NbSmi/2 UI section/header.bin	4 bytes
+./ffs/NbSmi/2 UI section/info.txt	121 bytes
+./ffs/NbSmi/3 Version section/body.bin	8 bytes
+./ffs/NbSmi/3 Version section/header.bin	6 bytes
+./ffs/NbSmi/3 Version section/info.txt	148 bytes
+./ffs/NbSmi/body.bin	6822 bytes
+./ffs/NbSmi/header.bin	24 bytes
+./ffs/NbSmi/info.txt	268 bytes
+./ffs/PchInitSmm/0 MM dependency section/body.bin	252 bytes
+./ffs/PchInitSmm/0 MM dependency section/header.bin	4 bytes
+./ffs/PchInitSmm/0 MM dependency section/info.txt	785 bytes
+./ffs/PchInitSmm/1 PE32 image section/body.bin	38912 bytes
+./ffs/PchInitSmm/1 PE32 image section/header.bin	4 bytes
+./ffs/PchInitSmm/1 PE32 image section/info.txt	353 bytes
+./ffs/PchInitSmm/2 UI section/body.bin	22 bytes
+./ffs/PchInitSmm/2 UI section/header.bin	4 bytes
+./ffs/PchInitSmm/2 UI section/info.txt	127 bytes
+./ffs/PchInitSmm/3 Version section/body.bin	8 bytes
+./ffs/PchInitSmm/3 Version section/header.bin	6 bytes
+./ffs/PchInitSmm/3 Version section/info.txt	148 bytes
+./ffs/PchInitSmm/body.bin	39214 bytes
+./ffs/PchInitSmm/header.bin	24 bytes
+./ffs/PchInitSmm/info.txt	275 bytes
+./ffs/PchSmiDispatcher/0 MM dependency section/body.bin	162 bytes
+./ffs/PchSmiDispatcher/0 MM dependency section/header.bin	4 bytes
+./ffs/PchSmiDispatcher/0 MM dependency section/info.txt	554 bytes
+./ffs/PchSmiDispatcher/1 PE32 image section/body.bin	36864 bytes
+./ffs/PchSmiDispatcher/1 PE32 image section/header.bin	4 bytes
+./ffs/PchSmiDispatcher/1 PE32 image section/info.txt	352 bytes
+./ffs/PchSmiDispatcher/2 UI section/body.bin	34 bytes
+./ffs/PchSmiDispatcher/2 UI section/header.bin	4 bytes
+./ffs/PchSmiDispatcher/2 UI section/info.txt	133 bytes
+./ffs/PchSmiDispatcher/3 Version section/body.bin	8 bytes
+./ffs/PchSmiDispatcher/3 Version section/header.bin	6 bytes
+./ffs/PchSmiDispatcher/3 Version section/info.txt	148 bytes
+./ffs/PchSmiDispatcher/body.bin	37090 bytes
+./ffs/PchSmiDispatcher/header.bin	24 bytes
+./ffs/PchSmiDispatcher/info.txt	281 bytes
+./ffs/SleepSmi/0 MM dependency section/body.bin	90 bytes
+./ffs/SleepSmi/0 MM dependency section/header.bin	4 bytes
+./ffs/SleepSmi/0 MM dependency section/info.txt	368 bytes
+./ffs/SleepSmi/1 PE32 image section/body.bin	6656 bytes
+./ffs/SleepSmi/1 PE32 image section/header.bin	4 bytes
+./ffs/SleepSmi/1 PE32 image section/info.txt	350 bytes
+./ffs/SleepSmi/2 UI section/body.bin	18 bytes
+./ffs/SleepSmi/2 UI section/header.bin	4 bytes
+./ffs/SleepSmi/2 UI section/info.txt	125 bytes
+./ffs/SleepSmi/3 Version section/body.bin	8 bytes
+./ffs/SleepSmi/3 Version section/header.bin	6 bytes
+./ffs/SleepSmi/3 Version section/info.txt	148 bytes
+./ffs/SleepSmi/body.bin	6794 bytes
+./ffs/SleepSmi/header.bin	24 bytes
+./ffs/SleepSmi/info.txt	271 bytes
+./FILES.txt	0 bytes
+./pe32/AsusSmmService.efi	7168 bytes
+./pe32/AsusWmiAtkDxeSmmCoreBin.efi	8704 bytes
+./pe32/NbSmi.efi	6656 bytes
+./pe32/PchSmiDispatcher.efi	36864 bytes
+./pe32/SleepSmi.efi	6656 bytes
+./SHA256SUMS	19435 bytes

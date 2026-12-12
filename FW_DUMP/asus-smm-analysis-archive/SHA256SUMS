@@ -1,0 +1,174 @@
+5284f1319881355a7c79618c08724c87bad5f0605becd2d39b035f18b5584e62  ./disassembly/AsusSmmService.asm
+7e605d98e95d799637994c1cacba0088f6735cd1eb75babd17ac4a340ec396a0  ./disassembly/NbSmi.asm
+9f21f33e1b1859d7e397ca3ea44fd839cb96c3ff311302fad4df198caf2f96fe  ./disassembly/PchSmiDispatcher.asm
+8e1664a51682e678a90a7961237e55d97ce0ae7fe1580bf4370e892e0d031baf  ./disassembly/SleepSmi.asm
+0022af439073edb110be200c19f758b076f4c818405aa7254cbe64cf48498a99  ./ffs/AsusAppDxeSmm/0 DXE dependency section/body.bin
+6e322163507db23a290b098a49566f1eac7cfd44477ea8948090c0f53f349c3e  ./ffs/AsusAppDxeSmm/0 DXE dependency section/header.bin
+bace2096fb833fe379e4337610521a317a024eefab6ef4a1eef4bb866114afb7  ./ffs/AsusAppDxeSmm/0 DXE dependency section/info.txt
+c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903  ./ffs/AsusAppDxeSmm/1 PE32 image section/body.bin
+677bb10f6692ac1b0a36e5c9b95fc31a72432dc079e2f356c9728979b4a2eed8  ./ffs/AsusAppDxeSmm/1 PE32 image section/header.bin
+0c79510551c7dd1d84ba780b32e30698cf87bd6047d69a0a02ea31fdffee8823  ./ffs/AsusAppDxeSmm/1 PE32 image section/info.txt
+b4b2e3a1fbe1eef42359a9237723cb61d5f205e6bb0c949e95da3f0561fd94c8  ./ffs/AsusAppDxeSmm/2 UI section/body.bin
+5112f0d6285196e23ab7c1e10e5a3f32f6123919f0d48ba1a0231fbd06998f88  ./ffs/AsusAppDxeSmm/2 UI section/header.bin
+b3c5021b476116b3dbe717e1f76e9c75f36cf7fb6894a6c57d365a362f94ee7c  ./ffs/AsusAppDxeSmm/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/AsusAppDxeSmm/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/AsusAppDxeSmm/3 Version section/header.bin
+bc53feed6f4093cbbc839cc38589864a5949137bd762e3a97796170659e756f0  ./ffs/AsusAppDxeSmm/3 Version section/info.txt
+f1ef1db1e4284aae6234ff1b1fc2ed620d1334dbdb6d541e3593cdec8bf90426  ./ffs/AsusAppDxeSmm/body.bin
+c7e50fb3ddc08626f1477db0a559de56e1f556954b6268ee148fd50514cf5aa4  ./ffs/AsusAppDxeSmm/header.bin
+2179d59cb4ac77bd333912568a646050e009323503b8760aa78c5a1af4064564  ./ffs/AsusAppDxeSmm/info.txt
+d547d75f679e71d32d1b25d1c0d69fab146e5bcdd34d5d048cc90574a7de8d6e  ./ffs/AsusDxeSmmNvram/0 MM dependency section/body.bin
+9f0caa1c881b914a7596d0cbecd89db4bd20920093d28687c093b69db8ded430  ./ffs/AsusDxeSmmNvram/0 MM dependency section/header.bin
+1cc3de8ef2bf56d92a5aab2c210dfaea9405109b00e91b7667566b1777964517  ./ffs/AsusDxeSmmNvram/0 MM dependency section/info.txt
+2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76  ./ffs/AsusDxeSmmNvram/1 PE32 image section/body.bin
+05acda8d69e1cea74f8eb98af33d3ed4a34337ff1f654c025b027366a288b810  ./ffs/AsusDxeSmmNvram/1 PE32 image section/header.bin
+bb624125e579aa36afcd1b019b6974b559e93c7204d37658c92d1258dcea7f0d  ./ffs/AsusDxeSmmNvram/1 PE32 image section/info.txt
+65b9170e23f4723c26052a4aee0756249081f72167af6f4f04d97601f758903a  ./ffs/AsusDxeSmmNvram/2 UI section/body.bin
+fe431b8dbb4e90618883271fad97ce881bd55da8ad0cc28d9f46a95027200ab6  ./ffs/AsusDxeSmmNvram/2 UI section/header.bin
+400f9aed7f32dca6c9abe2e5661e13b81dc6ba03e3f7b02e3625c0be7030b01d  ./ffs/AsusDxeSmmNvram/2 UI section/info.txt
+9d0caaf1aeb39b02c12fd84bcf8f3d2501a26c347a521146056cebad5de4c380  ./ffs/AsusDxeSmmNvram/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/AsusDxeSmmNvram/3 Version section/header.bin
+4b93f45b07825a00b13e7f4e2c1c1ca1b5de5897f8801dcb3fce4e1f30bfe7ae  ./ffs/AsusDxeSmmNvram/3 Version section/info.txt
+dda3b8d401b155f5ff496ed38be726f5b2266b4ac7becb9bb8286014d97f7409  ./ffs/AsusDxeSmmNvram/body.bin
+7d6ca3aa628fdf09cc6cc2ef6f728648721fb379274f0a6e3b53ffafa89d7c9c  ./ffs/AsusDxeSmmNvram/header.bin
+bd53c5ec43dea7a5ccbd381bb238235d0229d98a0a6d709975a7ec177f30545c  ./ffs/AsusDxeSmmNvram/info.txt
+d547d75f679e71d32d1b25d1c0d69fab146e5bcdd34d5d048cc90574a7de8d6e  ./ffs/AsusModuleToIntSmmWrapper/0 MM dependency section/body.bin
+9f0caa1c881b914a7596d0cbecd89db4bd20920093d28687c093b69db8ded430  ./ffs/AsusModuleToIntSmmWrapper/0 MM dependency section/header.bin
+1cc3de8ef2bf56d92a5aab2c210dfaea9405109b00e91b7667566b1777964517  ./ffs/AsusModuleToIntSmmWrapper/0 MM dependency section/info.txt
+bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a  ./ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/body.bin
+55f9e1845d106d0f2e9398cce71c86ab0a1853581e89b2dac9874ea34c9be9ed  ./ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/header.bin
+e064851d718c82222337898fe4050d57a011022dbafb46b41c1ed43b86a568b6  ./ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/info.txt
+7c1f88d4976dbbea35c2a23772a7450e6228525f75a9ab99ba0c3fb699ad48ad  ./ffs/AsusModuleToIntSmmWrapper/2 UI section/body.bin
+337e2c97dc1afe368547ba258227b9c014deb8842d688d8f71f6b13a9ac9e6fc  ./ffs/AsusModuleToIntSmmWrapper/2 UI section/header.bin
+475870f286c70acc6b8a092b202dc587858d2fcc48617d60386cd6c47b902a41  ./ffs/AsusModuleToIntSmmWrapper/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/AsusModuleToIntSmmWrapper/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/AsusModuleToIntSmmWrapper/3 Version section/header.bin
+2d47456f142f36c103429d9665ab36f7517e5ab5e3521060895855f390fc65c2  ./ffs/AsusModuleToIntSmmWrapper/3 Version section/info.txt
+52e06c616a3a1377d42fff615c67114d9c6a13f7f00b297f05e847bf3f70d339  ./ffs/AsusModuleToIntSmmWrapper/body.bin
+bd306eca6748e091795b7bd1a09e582adbb0686ce823541bbc5d74e9365be7ee  ./ffs/AsusModuleToIntSmmWrapper/header.bin
+7fb0821cc6c360c3d1766d384f8561336cfa5a00eda4beb1f0fb225c98a09990  ./ffs/AsusModuleToIntSmmWrapper/info.txt
+0b1b632793869d2e052a8bcd8fc5f099a65fd950b73f7e3527c58b5056de527b  ./ffs/AsusSampleSmmWrapperPkg/0 MM dependency section/body.bin
+1d4650c3cad2b2d1c51d4d23a9e21d09fec77e439d2895562fdf497877f4459e  ./ffs/AsusSampleSmmWrapperPkg/0 MM dependency section/header.bin
+f2b1265ea506589b7666a61f29c6826a3636c18b253405cfc048f5930a5e6699  ./ffs/AsusSampleSmmWrapperPkg/0 MM dependency section/info.txt
+b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01  ./ffs/AsusSampleSmmWrapperPkg/1 PE32 image section/body.bin
+52a5b4e6d71f26c0dea264f72d6f5755ca69f8f4c83d298919b029e65df59813  ./ffs/AsusSampleSmmWrapperPkg/1 PE32 image section/header.bin
+6f29c544dd8a8f0fdc1bbc06e9b1ae49759e7c33fbecb5a66f64d3a673d9567e  ./ffs/AsusSampleSmmWrapperPkg/1 PE32 image section/info.txt
+c95c476faa2c46ebe13dce5b4cf065cffb7f9b18ff025c47ac2790fd90f2f383  ./ffs/AsusSampleSmmWrapperPkg/2 UI section/body.bin
+d5f2ddfd1d84c21fbf75937e396d77aef28dee97954a4e7f2f3a170c4f4777f9  ./ffs/AsusSampleSmmWrapperPkg/2 UI section/header.bin
+9b5b52ab7f9e1242195d4294ed0803e5ade9d8cc012ee15e3eeb6aa63eb7b06e  ./ffs/AsusSampleSmmWrapperPkg/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/AsusSampleSmmWrapperPkg/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/AsusSampleSmmWrapperPkg/3 Version section/header.bin
+8c1acfead4fce440a3a94e76963a7b81a49a2a01eaacb2b0bf7c96207ef7f995  ./ffs/AsusSampleSmmWrapperPkg/3 Version section/info.txt
+a30a422f21778ddfcd4e133f09273bf1c4be9032605b8ab94fac76afc4d15e47  ./ffs/AsusSampleSmmWrapperPkg/body.bin
+49bc5e583030397e19f77a48c1b04b70e8c5c80cb4bf48378af764baf063b9ea  ./ffs/AsusSampleSmmWrapperPkg/header.bin
+effa54172fdc897ba2d6dcc558a25691ed65a71e12c0f16dc9385979a4998b44  ./ffs/AsusSampleSmmWrapperPkg/info.txt
+3e232fd96570239274df3efc5c42413331f745fa8bffcecb262ca86d7fd1b40b  ./ffs/AsusSmmService/0 MM dependency section/body.bin
+1d4650c3cad2b2d1c51d4d23a9e21d09fec77e439d2895562fdf497877f4459e  ./ffs/AsusSmmService/0 MM dependency section/header.bin
+c632127929aaff0f3e88c697cc1986b70dcb304f4aaca8b86c6f830755696b1a  ./ffs/AsusSmmService/0 MM dependency section/info.txt
+c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9  ./ffs/AsusSmmService/1 PE32 image section/body.bin
+7233ae93734187d4773cf0670e45ce241997862463bbbc7fad975b6a97013c6f  ./ffs/AsusSmmService/1 PE32 image section/header.bin
+e607f67aa87da7ba179691efc72c6f3f659cbd8d8de5ed6a3134b4300676f82d  ./ffs/AsusSmmService/1 PE32 image section/info.txt
+19a0cd4a4c58e643bf886354d607fde3d7c98f35f69dc057773dc43dc1f8f468  ./ffs/AsusSmmService/2 UI section/body.bin
+49c348730b80313dc77d33c83002060cd23a11fefb9d7c397a73ae369a15ae0d  ./ffs/AsusSmmService/2 UI section/header.bin
+939bf96033b326d1f8ad9b32d4a57fb5e9b9b325b1fae8e52274676a797963c9  ./ffs/AsusSmmService/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/AsusSmmService/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/AsusSmmService/3 Version section/header.bin
+a5783281127419118c228beb0f7964c30e681f571926a1968beb7364c404474f  ./ffs/AsusSmmService/3 Version section/info.txt
+e0da7388947ea28b54b0b0c31e27b50beddc800b13ca55a9d138ae42c54ab96d  ./ffs/AsusSmmService/body.bin
+1925a9bfe557fad39b4d3d28d89005cd6144e81a7b42ef2254c6fa433ca6b61b  ./ffs/AsusSmmService/header.bin
+3e55fed0eb0bf66e9774173b5b4797d8b88f2d1111cb2ff4050afbeb853ce4ad  ./ffs/AsusSmmService/info.txt
+038baa1df88a2801150f0122eb896ce052fcda2e38bab1db415bdbd85e4bb90c  ./ffs/AsusWmiAtkDxeSmmCoreBin/0 MM dependency section/body.bin
+0e1e72936f6370c6dc89e8c353f5f4375eabe4ed741de9e8dd7d49beb961b4f9  ./ffs/AsusWmiAtkDxeSmmCoreBin/0 MM dependency section/header.bin
+74b0d0dec2017c1230f2ead139809f95388c97249e90b3cea0c1bd3eda8a4df3  ./ffs/AsusWmiAtkDxeSmmCoreBin/0 MM dependency section/info.txt
+149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e  ./ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/body.bin
+e4c8bd4078a767f43562c2f98d5e47cb0fe81773cc115a0b15bc76c7346a4f07  ./ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/header.bin
+e4242da55df7e5c5c46a91ae73f83b290213ea39e85c3ceeb58367f4e6ec1c66  ./ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/info.txt
+4ff32c7e1b347ade175e5cc9728f8603ed760a2f6df8417ac6fa9f64039478a7  ./ffs/AsusWmiAtkDxeSmmCoreBin/2 UI section/body.bin
+d5f2ddfd1d84c21fbf75937e396d77aef28dee97954a4e7f2f3a170c4f4777f9  ./ffs/AsusWmiAtkDxeSmmCoreBin/2 UI section/header.bin
+76768051d713ff8f3a47950b150448a279f9ecab946024a3d582456905246ca1  ./ffs/AsusWmiAtkDxeSmmCoreBin/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/AsusWmiAtkDxeSmmCoreBin/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/AsusWmiAtkDxeSmmCoreBin/3 Version section/header.bin
+172b8c9966060de3165cd147aa0bd0da941b2417ad8d90280553bcd04e005b38  ./ffs/AsusWmiAtkDxeSmmCoreBin/3 Version section/info.txt
+b6b51189d48e72b684055b6408e6853fd5eea466b10d8229636bd125137581ad  ./ffs/AsusWmiAtkDxeSmmCoreBin/body.bin
+f30068a980df64cb37efa7982f5a266e146b307ae15d6b5f5a2fb208c33e3bce  ./ffs/AsusWmiAtkDxeSmmCoreBin/header.bin
+363478386de4bf4c385cfca7edd781a9e5f7bcb8576068bc7f71f76e0108c89c  ./ffs/AsusWmiAtkDxeSmmCoreBin/info.txt
+a83074a7495f9b6c72521a244cbbd392111c173ebd2fb45beddf5aeab0a593b0  ./ffs/FlashSmiSmm/0 MM dependency section/body.bin
+9f0caa1c881b914a7596d0cbecd89db4bd20920093d28687c093b69db8ded430  ./ffs/FlashSmiSmm/0 MM dependency section/header.bin
+1b9388ff834112377924f97c09a1ff2f5fd58116204d773794f3b7c1cfe41633  ./ffs/FlashSmiSmm/0 MM dependency section/info.txt
+d01ef2953929cd4a5f42cdc2c5bdd861fabf0f609979488dc6af4328ceb4fa21  ./ffs/FlashSmiSmm/1 PE32 image section/body.bin
+1a39011d3aca191c5aadba2526da8f7ebf76230ccbfd685d82caadc9eddd2770  ./ffs/FlashSmiSmm/1 PE32 image section/header.bin
+cda5a9ae391a2ab1c17d368cd572d42b57f30c7374e9144ca8670f8ecdf0a96a  ./ffs/FlashSmiSmm/1 PE32 image section/info.txt
+9826e88e3d569dfbbd5cd6c062b683e4051075b3191cc3d12b6815f7cb2a4f2e  ./ffs/FlashSmiSmm/2 UI section/body.bin
+0517840ba8ca287310792f8dd1e9f06166c8f258431e13f82d53bf544cf1e64a  ./ffs/FlashSmiSmm/2 UI section/header.bin
+bffba0d57f17fd2407bbb35743ca37ecdf857705b19de365501edd236133a431  ./ffs/FlashSmiSmm/2 UI section/info.txt
+9d0caaf1aeb39b02c12fd84bcf8f3d2501a26c347a521146056cebad5de4c380  ./ffs/FlashSmiSmm/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/FlashSmiSmm/3 Version section/header.bin
+05372556db6eda88978ac6357d7c4a1bca8d77314b330c072f1c357ef5080063  ./ffs/FlashSmiSmm/3 Version section/info.txt
+c93b77f2dbf62e2a41782a618c4184cdfd70399e890a045c18ef8b49643db20a  ./ffs/FlashSmiSmm/body.bin
+75f43e178fc42603df4bc651a5453370202f534c9eaf76ff26dd4a60df146401  ./ffs/FlashSmiSmm/header.bin
+8b6e44cc76dade7a88b1c885761a24499532bbbfc7a2d112e7d4fa80ee9eb00f  ./ffs/FlashSmiSmm/info.txt
+e34d1d206c9fc106cbc96b48902eb2404c6f396d2f07789a0e1618b462709444  ./ffs/NbSmi/0 MM dependency section/body.bin
+ead680058b9223cb230cb81cc26324006ec041dcaa3d21cee7b9cd69c3e494ba  ./ffs/NbSmi/0 MM dependency section/header.bin
+b68a5cafb797faaf10eb50ca8eed156f399bd98e2bfd557d15b429446287f4d3  ./ffs/NbSmi/0 MM dependency section/info.txt
+e184098dfb01a48290ea47da9b6103eab83a7fc3238650d738d26ae7b0f56938  ./ffs/NbSmi/1 PE32 image section/body.bin
+e72716c62b782ea3402a42416f0c97bf95a9f7ac9d178607b3d936d19d68d939  ./ffs/NbSmi/1 PE32 image section/header.bin
+36d0d00d5081849855dca00849d06759c1fde36145a514d1daf831155520dd3c  ./ffs/NbSmi/1 PE32 image section/info.txt
+7e646322a74fb915d19f5df82cf688a86233cc8f7745d527f79f381d9584983f  ./ffs/NbSmi/2 UI section/body.bin
+e7e6816ef31614fff785a4f7af438602f639f70793eb694584ae64813b79727e  ./ffs/NbSmi/2 UI section/header.bin
+e516381a08160b8fe793ec92af11a002c8dcb96b7ab211c8c6084af34ccfc099  ./ffs/NbSmi/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/NbSmi/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/NbSmi/3 Version section/header.bin
+021566a37ac7e488b6d637b7e24dfd5359f9b2325b7869e09f4d244e9421d22b  ./ffs/NbSmi/3 Version section/info.txt
+1b613896c4b396a338b0762c60d63a9d3c09d6deb46a3db8e78a09b756fa46ba  ./ffs/NbSmi/body.bin
+b28a0d9b9964545a230a204c4e309cd324b7aeb1738ee232e3028a5cdb6d1ac5  ./ffs/NbSmi/header.bin
+11bf0a366ffe33100473ea370e28a3a9d7890bebef903f699e1281d012e0eade  ./ffs/NbSmi/info.txt
+600094b511007d689f58e7f2258a0db4e0742e4ddcde9025e50fcb00163c3b17  ./ffs/PchInitSmm/0 MM dependency section/body.bin
+0e2805d20d47e015a6c417ecb4b068cfc7e3feae22ba4713036fdcdc2eb54986  ./ffs/PchInitSmm/0 MM dependency section/header.bin
+2b9052aad0c8c312ac8fd31d51fdff4e6f8800e89156e861eb0a67d271699b87  ./ffs/PchInitSmm/0 MM dependency section/info.txt
+ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50  ./ffs/PchInitSmm/1 PE32 image section/body.bin
+c1457421e73b498090e9d0c913445d867cb4a12ddaf498913bdc4be6db63aa02  ./ffs/PchInitSmm/1 PE32 image section/header.bin
+6fa2ef17dc809a4294f7b0525ade6d2ae0423a9cc23b7a5d29c0adfd4dfaf185  ./ffs/PchInitSmm/1 PE32 image section/info.txt
+055f5f9e644355de7b48ef426e4ff466fe1207767d0885853a326539214a2022  ./ffs/PchInitSmm/2 UI section/body.bin
+2615dd579016d79406de0b0a96d5aa1f9c8eebf8c4d86548ab133938d7b28a8f  ./ffs/PchInitSmm/2 UI section/header.bin
+319772a8b077309380959c8f423d9d12a65a86276c9816ff0d4a35ca214a073c  ./ffs/PchInitSmm/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/PchInitSmm/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/PchInitSmm/3 Version section/header.bin
+9ccf65ef638e8a2bcb158da0230dcf88379021ffd46e27e93f5380158b4aadd4  ./ffs/PchInitSmm/3 Version section/info.txt
+67470e1b5b42f2298a1be300f72783b87d7eb7317e9452ae66b6fcab7c75cc23  ./ffs/PchInitSmm/body.bin
+fef4ad830fffc5ba907a33f43c9994638f3bd9f8eb39ade4d5d1a507a4992087  ./ffs/PchInitSmm/header.bin
+6301bd7e5e6f65ee12223895a3e92ffa5a23423621b6aa8af4f29d79e8d14c4c  ./ffs/PchInitSmm/info.txt
+63a4f5a9842e95b187348a0c5e4aa001c4aa923d476e1d774d42122aa9fb5703  ./ffs/PchSmiDispatcher/0 MM dependency section/body.bin
+e2d95e8bf9152ede3b40200407cd867b33cab87ac69dd8826a8c942219565f4a  ./ffs/PchSmiDispatcher/0 MM dependency section/header.bin
+50fc91963cf053a633097fb0ed15e8d5bb0e2a7ecd262c931e2880a47863012b  ./ffs/PchSmiDispatcher/0 MM dependency section/info.txt
+6d5ea09319f664e137bab68165970b1afecce3ff6e835e18dcfd8c86c07f883c  ./ffs/PchSmiDispatcher/1 PE32 image section/body.bin
+e7aaec11b12442b528f579c9002911a17a673e8d0ced5bde38b11c6097f233d9  ./ffs/PchSmiDispatcher/1 PE32 image section/header.bin
+421716b6d5139051c2c5b9f7d96b2f17d9650393a3ef88ec230157054e425be8  ./ffs/PchSmiDispatcher/1 PE32 image section/info.txt
+16128c2961d33e59d9a06c4316ec9e1f692f056eec83140bb4d182523f377496  ./ffs/PchSmiDispatcher/2 UI section/body.bin
+a90e410dff8a84af71df4d3420ec965f51be7fd145f6d08018d1469a56df8fb2  ./ffs/PchSmiDispatcher/2 UI section/header.bin
+5eaba1fb60bf40bce869bf0ef89429fda04d18190ab1075a62c78f59f099ddef  ./ffs/PchSmiDispatcher/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/PchSmiDispatcher/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/PchSmiDispatcher/3 Version section/header.bin
+d2ed66f537fb3f5c405df0e0b834ae8a4ccc1068d79257d71f4d649218d790ea  ./ffs/PchSmiDispatcher/3 Version section/info.txt
+8bea52199334012bb1055d386b0c742f52b14ceabc159c244b421bd48308bf60  ./ffs/PchSmiDispatcher/body.bin
+854a49c39585a5541630c5edbfc11b479171875e4c4048cb93eef8a54a95aafb  ./ffs/PchSmiDispatcher/header.bin
+bc6fd9818357c17ba1aca6f1d0d536ea9496fb0a6c31272a31e6c62320500cde  ./ffs/PchSmiDispatcher/info.txt
+5eeee02445115f42092334d2f90c02a588daf1f25ff678222fd0f10befe91b4f  ./ffs/SleepSmi/0 MM dependency section/body.bin
+0e1e72936f6370c6dc89e8c353f5f4375eabe4ed741de9e8dd7d49beb961b4f9  ./ffs/SleepSmi/0 MM dependency section/header.bin
+280b8ce7e03774aefe02cc5409c0617ee22873de745d3e74f39820c20fead06d  ./ffs/SleepSmi/0 MM dependency section/info.txt
+4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f  ./ffs/SleepSmi/1 PE32 image section/body.bin
+e72716c62b782ea3402a42416f0c97bf95a9f7ac9d178607b3d936d19d68d939  ./ffs/SleepSmi/1 PE32 image section/header.bin
+71359bb58c86f095d6722c8270bcfea3c6cb2aee694fd30b360e79e3acda4343  ./ffs/SleepSmi/1 PE32 image section/info.txt
+80fc14cc65c478f63066beea1e5c1329f02da429537f195f72b49a8013824d58  ./ffs/SleepSmi/2 UI section/body.bin
+7f55042e417a93f935b54781a8f84b5027825b726c0174538517cc12e09453be  ./ffs/SleepSmi/2 UI section/header.bin
+511abca86b564dfe4e15dd5184d1d4f805d7b4359108da2bbe2ec64095bc994c  ./ffs/SleepSmi/2 UI section/info.txt
+d698e77c4a4c35c4a8a5a4633613d5d07319b67c5c9d4f6d792aab6e06eeb8d9  ./ffs/SleepSmi/3 Version section/body.bin
+df0d1eb4b8b4db6b3a3b387254ea5abb32913169d8a659bc1ae54e2fe1d867c9  ./ffs/SleepSmi/3 Version section/header.bin
+509d5a8ab97d60943e39ea0b56c81f63ef191a7b59ec4cc0def3927211b8b06a  ./ffs/SleepSmi/3 Version section/info.txt
+a03e161d4f78e0311d98f2894a9fbfb624dbee0263bef951bcb3129f96f4b3a2  ./ffs/SleepSmi/body.bin
+93e109cfd88023e27c8ac02ddc4d5e58b64cd18985d937bd0bf3d0067443100b  ./ffs/SleepSmi/header.bin
+2ac387dd4dac2650365b43251de0174ba1352fb98159bfc9f5c0cbca90203155  ./ffs/SleepSmi/info.txt
+c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9  ./pe32/AsusSmmService.efi
+149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e  ./pe32/AsusWmiAtkDxeSmmCoreBin.efi
+e184098dfb01a48290ea47da9b6103eab83a7fc3238650d738d26ae7b0f56938  ./pe32/NbSmi.efi
+6d5ea09319f664e137bab68165970b1afecce3ff6e835e18dcfd8c86c07f883c  ./pe32/PchSmiDispatcher.efi
+4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f  ./pe32/SleepSmi.efi

@@ -1,0 +1,13 @@
+Type: File
+Subtype: SMM module
+Text: AsusSampleSmmWrapperPkg
+Offset: 12E9EA8h
+Full size: 30CEh (12494)
+Header size: 18h (24)
+Body size: 30B6h (12470)
+File GUID: FC3269A5-5514-4279-8C56-5D23718D879F
+Type: 0Ah
+Attributes: 00h
+State: F8h
+Header checksum: 12h, valid
+Data checksum: AAh, valid

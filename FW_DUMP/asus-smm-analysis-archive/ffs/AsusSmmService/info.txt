@@ -1,0 +1,13 @@
+Type: File
+Subtype: SMM module
+Text: AsusSmmService
+Offset: C3C0C8h
+Full size: 1CBEh (7358)
+Header size: 18h (24)
+Body size: 1CA6h (7334)
+File GUID: 370C1DBF-9606-4FCC-B481-1388D6ABA12E
+Type: 0Ah
+Attributes: 00h
+State: F8h
+Header checksum: 26h, valid
+Data checksum: AAh, valid

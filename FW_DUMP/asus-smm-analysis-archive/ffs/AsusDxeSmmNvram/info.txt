@@ -1,0 +1,13 @@
+Type: File
+Subtype: SMM module
+Text: AsusDxeSmmNvram
+Offset: 10CA910h
+Full size: 769Ah (30362)
+Header size: 18h (24)
+Body size: 7682h (30338)
+File GUID: B461563A-CBA3-4396-9051-7F8B109F60C5
+Type: 0Ah
+Attributes: 00h
+State: F8h
+Header checksum: 3Bh, valid
+Data checksum: AAh, valid

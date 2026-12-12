@@ -33,6 +33,10 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 
 The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 
+## Active Research
+
+- [Windows Driver Analysis](research/windows-driver-analysis.md) — primary active priority: map the Windows ASUS driver stack, companion software, IOCTL/WMI interfaces, and their firmware relationships.
+
 ## Documentation Principles
 
 The documentation distinguishes between:

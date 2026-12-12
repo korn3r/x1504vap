@@ -433,7 +433,41 @@ i2c-ASUP1301:00
 
 It is handled by `i2c_hid_acpi`; the associated HID device was observed as `0018:093A:2009.0001`, handled by `hid-multitouch`.
 
-## 7. Evidence and Limitations
+## 7. PEPD Low-Power Idle Buffer and PNVA Mapping
+
+The DSDT exposes an Intel Power Engine ACPI device, \`\\_SB.PEPD\`, with \`_HID = "INT33A1"\`, \`_CID = "PNP0D80"\`, and \`_UID = 1\`. Its \`_DSM\` provides a low-power-idle requirements buffer used by the Linux Intel PMC driver.
+
+### 7.1 PEPD _DSM and L0IX
+
+The relevant UUID is \`57a6512e-3979-4e9d-9708-ff13b2508972\`:
+
+- Function 0 returns a one-byte buffer containing \`0x03\`.
+- Function 1 copies the \`L0IX\` field into a 192-byte buffer (\`LBUF\`) and returns it.
+- \`LS0I\` is a \`SystemMemory\` OperationRegion based on \`LPMR\`, length \`0xC0\`; \`L0IX\` spans 1536 bits (192 bytes).
+
+### 7.2 PNVA address source and ACPI NVS classification
+
+\`LPMR\` is a 32-bit field in the \`PNVA\` SystemMemory region:
+
+| Property | Value |
+|---|---:|
+| PNVA base (\`PNVB\`) | \`0x73EFE198\` |
+| PNVA length (\`PNVL\`) | \`0x037A\` |
+| LPMR byte offset | \`0x7A2\`, bit 7 |
+| Runtime \`\\LPMR\` | \`0x73E44000\` |
+| LS0I length | \`0xC0\` |
+
+The runtime address maps into the Linux E820 ACPI NVS range \`0x73E11000–0x73EFEFFF\`, registered by the kernel as ACPI Non-volatile Storage. Thus the L0IX buffer is read from ACPI NVS, not from an ACPI table or ordinary System RAM.
+
+### 7.3 Linux Intel PMC correlation
+
+On the investigated Core 5 120U system, Linux 7.3.8 identifies CPUID model \`0xBA\` as \`INTEL_RAPTORLAKE_P\` and selects the TGL-L PMC device data. Its \`tgl_core_init()\` path invokes the function-1 PEPD \`_DSM\` loader, which expects \`8 × 6 × 4 = 192\` bytes. Dynamic-debug checks showed neither of the two _DSM failure branches, and the \`intel_pmc_core\` driver initialized.
+
+The captured 192-byte buffer is consistent in size with eight modes and six 32-bit map words per mode. This matches the selected TGL-L map dimensions; the meaning of individual DWORDs and the component that initially populates or updates the NVS buffer remain unknown.
+
+The debugfs \`substate_requirements\` output was initially empty because of a Linux kernel bug; the user reports that a kernel patch has been applied. This is no longer treated as an unresolved firmware or ACPI behavior. Other PMC debugfs observations and the complete captured buffer are retained in [PEPD L0IX / Intel PMC S0ix research](../research/pepd-l0ix-s0ix-dsm.md).
+
+## 8. Evidence and Limitations
 
 The following distinctions are important when interpreting this page:
 
@@ -445,7 +479,7 @@ The following distinctions are important when interpreting this page:
 - The exact semantics of `UCMS`, `UTCE`, `FPTM`, `GFPS`, `GFPI`, and `TPNP` remain unverified beyond their observed values and demonstrated use in the investigated AML.
 - The absolute GNVS addresses in this document are calculated from the declared region base and field offsets. They are not independent physical-memory measurements.
 
-## 8. Related Documentation
+## 9. Related Documentation
 
 - [Level 1 — ACPI Tables](01-acpi-tables.md)
 - [Level 2 — ACPI Namespace](02-acpi-namespace.md)
@@ -453,7 +487,7 @@ The following distinctions are important when interpreting this page:
 - [Level 4 — I²C and Touchpad](04-i2c-and-touchpad.md)
 - [Level 9 — Hardware Mapping](09-hardware-mapping.md)
 
-## 9. Research Status
+## 10. Research Status
 
 The GNVS base address, region length, relevant field offsets, SDS references, I²C conditional-device logic, and the touchpad's separate indexed-I/O configuration have been investigated.
 

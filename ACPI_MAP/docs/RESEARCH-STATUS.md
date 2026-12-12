@@ -387,6 +387,21 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 **Not established:** Physical meaning of every event code, all conditional event paths, complete inventory of every `IANE()` call, and queue behavior under saturation. No state-changing WMI method was invoked.
 
 
+
+### 4.23 PEPD L0IX Buffer and Intel PMC S0ix DSM
+
+**Status:** Intermediate investigation in progress; detailed evidence is preserved in [PEPD L0IX / Intel PMC S0ix DSM research](../research/pepd-l0ix-s0ix-dsm.md).
+
+**Confirmed / strongly supported:**
+- PEPD _DSM UUID 57a6512e-3979-4e9d-9708-ff13b2508972, function 1, returns a 192-byte L0IX buffer.
+- L0IX is mapped through LS0I at runtime address 0x73E44000, within the E820 ACPI NVS range 0x73E11000–0x73EFEFFF.
+- The full buffer was extracted through acpi_call; its SHA-256 and captured bytes are in the research record.
+- Core 5 120U model 0xBA selects INTEL_RAPTORLAKE_P and the TGL-L PMC path. tgl_core_init() invokes the function-1 _DSM loader.
+- With dynamic debug enabled before probe, neither _DSM failure branch was reported and the driver initialized, strongly supporting a successful 192-byte Buffer return.
+- Manual unbind followed by bind fails because pmc_core_probe() has a function-local static device_initialized flag that is not reset by pmc_core_remove(). Reloading the module resets it.
+
+**Pending:** Identify the L0IX buffer producer and DWORD semantics; explain why substate_requirements is empty despite its conditional debugfs creation; verify the callback/output path. No direct physical-memory or MMIO reads are permitted for this investigation.
+
 ### 4.22 Display Brightness Notification — Page 15
 
 **Status:** Integrated into [Level 15 — Graphics and OpRegion](15-graphics-and-opregion.md), Section 8.3. Detailed command-level evidence remains in [display brightness notification research](../research/display-brightness-notification.md).

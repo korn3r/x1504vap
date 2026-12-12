@@ -145,7 +145,7 @@ Important status caveat: in the `ENDI == 1` branch, `B8_2` does not explicitly s
 
 ### 6.2 H0_1
 
-DSDT location: approximately line 140884, in root scope `\\`.
+DSDT location: approximately line 140884, in root scope `\`.
 
 `H0_1()` performs the following operations:
 

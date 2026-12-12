@@ -199,7 +199,29 @@ The inspected `WMIG` method performs the following high-level sequence:
 
 This page records the dispatch architecture only. The individual MF63 subfunctions and their EC mailbox interactions require a separate detailed map; names of fields and subfunctions must not be treated as proof of their physical meaning.
 
-## 7. Companion Method Blocks
+## 7. WGLN / MF11 EC Operation Family
+
+The WMI0 dispatch path also contains an EC-oriented operation family that is separate from the eight-slot \`WM05\` buffer dispatch and the \`MF63\` subfunction family described above. \`WGLN\` dispatches to \`MF11\`; \`MF11\` accepts this family only when \`Arg2 == 0x11\` and selects a handler using \`Arg3\`.
+
+| \`Arg3\` | Handler | Established behavior |
+|---:|---|---|
+| \`0x01\` | \`GBAT\` | Writes \`BTNM=1\` and \`BTTP=0\` into the caller's 16-byte structure at offsets \`0x08\` and \`0x09\` |
+| \`0x02\` | \`B0_2\` | Reads/writes Smart Battery SMBus words or reads a block, using a caller structure at \`Arg0\`; only battery selector 0 is accepted |
+| \`0x04\` | \`B0_4\` | Reads \`BCDC\` and calls \`SBTL\`, which conditionally issues ECW2 command \`0xC4\) |
+| \`0x80\` | \`GTSB\` | Handler identified; body not yet analyzed |
+| \`0x81\` | \`GPST\` | Handler identified; body not yet analyzed |
+| \`0x82\` | \`B8_2\` | Checks \`ENDI\`; when set, calls \`H0_1()\` |
+
+The dispatcher writes \`SM11=0x80\` when the shared \`EM11\` byte is zero and \`SM11=0x82\` otherwise. For operations \`0x02\` and \`0x04\`, \`MF11\` explicitly clears \`EM11\` after the handler returns. Consequently, \`SM11=0x80\` does not prove that the underlying EC/SMBus operation succeeded in every path.
+
+Important handler details:
+- \`B0_2\` uses the EC SMBus helpers \`SMBR/SMBW\) with Smart Battery address \`0x0B\`; it supports word read, word write, and block read. The AML status is masked with \`0x1F\` and adjusted by \`0x10\` for nonzero results. The physical meaning of the selected SMBus register commands remains unknown.
+- \`B0_4\` writes the always-zero return value of \`SBTL\` to its output status byte. \`SBTL\` discards the result package returned by \`ECXT(0xC4, ...)\`; therefore this output is not an EC operation success acknowledgement.
+- \`B8_2\) calls \`H0_1()\` only when \`ENDI==1\`. \`H0_1()\` sets bit 7 of EC RAM address \`0x07FE\` and issues two identical SMBus word-write requests to device \`0x0B\`, command \`0x00\`, data \`0x0010\`. The physical meaning of this bit and SMBus command is unknown. The \`ENDI==1\` branch does not explicitly clear \`EM11\`, so final status depends on the caller's existing structure contents.
+
+No MF11 WMI method was invoked at runtime. The external WMI caller and runtime payloads are unknown; operations \`0x80\) and \`0x81\) remain the only uninspected handler bodies. Detailed structure offsets and AML locations are retained in [WMI0 MF11 operation research](../research/wmi0-mf11-operations.md).
+
+## 8. Companion Method Blocks
 
 The other two WMI method blocks have much smaller AML implementations.
 
@@ -244,7 +266,7 @@ Method (WM07, 3, Serialized)
 
 A separate method named `WDOG` exists under `\\_SB.ATKD` and is called by the legacy `WMNB` dispatch path. It is a distinct namespace object and is also a stub returning `Zero`. The two methods must not be conflated.
 
-## 8. Linux WMI-Core Correlation
+## 9. Linux WMI-Core Correlation
 
 The Linux 7.3.8 WMI core derives method names from the WMI descriptor Object IDs and checks that the corresponding ACPI method exists before registering a method device. The observed runtime devices were:
 
@@ -267,7 +289,7 @@ The method devices expose their Object ID; they do not provide a generic sysfs i
 A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees found no references to the three ASUS method GUIDs. A search across the complete source tree also found no references to those GUIDs. This establishes that no in-tree Linux consumer was found in that source snapshot; it does not exclude external software or other kernel versions.
 
 
-## 9. Findings and Limitations
+## 10. Findings and Limitations
 
 ### Confirmed from AML
 
@@ -298,7 +320,7 @@ A recursive search of the inspected Linux 7.3.8 `drivers/` and `include/` trees 
 
 No direct access to SystemIO ports `0x72–0x73` was performed. The lack of a registered `/proc/ioports` owner is not sufficient justification for manual access to the indexed interface.
 
-## 10. Related Documentation
+## 11. Related Documentation
 
 - [Level 11 — Embedded Controller](11-embedded-controller.md) — EC mailbox access and EC-backed operations used by some firmware handlers.
 - [Level 12 — Thermal and Fan Management](12-thermal-and-fan-management.md) — fan and thermal interfaces that are separate from the WMI0 GUID method blocks.

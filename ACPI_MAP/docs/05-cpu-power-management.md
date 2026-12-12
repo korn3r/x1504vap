@@ -91,93 +91,159 @@ The mapping between firmware processor objects and operating-system CPU identifi
 
 The currently loaded static table set contains 13 SSDTs, `SSDT1` through `SSDT13`. The CPU implementation is not represented by eight additional table files under the inspected `/sys/firmware/acpi/tables/dynamic/` directory.
 
-Instead, loaded `SSDT8` (`CpuRef/CpuSsdt`) contains an AML package named `SSDT` with addresses and lengths for CPU-specific AML fragments, including `CPU0CST`, `APCST`, `CPU0IST`, `APIST`, `CPU0HWP`, `APHWP`, `CPU0PSD`, and `APPSD`.
+Instead, loaded `SSDT8` (`CpuRef/CpuSsdt`) contains an AML package named `SSDT` with addresses and lengths for CPU-specific AML fragments, including `CPU0CST`, `APCST`, `CPU0IST`, `APIST`, `CPU0HWP`, `APHWP`, `CPU0PSD`, and `APPSD`. Processor methods in `SSDT8` conditionally map these memory regions and use AML `Load()` to add fragments to the ACPI namespace.
 
-Processor methods in `SSDT8` conditionally map these memory regions and use AML `Load()` to add the corresponding fragments to the ACPI namespace. This is a different mechanism from treating them as ordinary files in the static table directory.
+The extracted disassemblies and established roles are:
 
-The C-state fragments were read from the addresses and lengths in the `SSDT` package and disassembled:
+| Fragment in the `SSDT` package | Disassembly | OEM Table ID | Length | Established role |
+|---|---|---|---:|---|
+| `CPU0CST` | `ssdt16.dsl` | `Cpu0Cst` | `0x394` | Common `PR00._CST` implementation |
+| `APCST` | `ssdt21.dsl` | `ApCst` | `0xFBB` | Conditional forwarding `_CST` methods for `PR01`–`PR63` |
+| `CPU0IST` | `ssdt20.dsl` | `Cpu0Ist` | — | Common legacy `PR00` P-state methods |
+| `APIST` | `ssdt14.dsl` | `ApIst` | — | Conditional forwarding legacy P-state methods for `PR01`–`PR63` |
+| `CPU0HWP` | `ssdt19.dsl` | `Cpu0Hwp` | `0x4B5` | Common `PR00._CPC` package data and `GCPC()` |
+| `APHWP` | `ssdt18.dsl` | `ApHwp` | `0x1038` | Conditional `_CPC` methods forwarding to `PR00.GCPC(index)` |
+| `CPU0PSD` | `ssdt15.dsl` | `Cpu0Psd` | — | Common processor performance-coordination description |
+| `APPSD` | `ssdt17.dsl` | `ApPsd` | — | Additional processor performance-coordination descriptions |
 
-| Fragment | OEM Table ID | Length | Established role |
-|---|---|---:|---|
-| `CPU0CST` | `Cpu0Cst` | `0x394` (916 bytes) | Common `PR00._CST` implementation |
-| `APCST` | `ApCst` | `0xFBB` (4027 bytes) | Conditional forwarding `_CST` methods for `PR01`–`PR63` |
+The lengths shown for the HWP and C-state fragments are taken from their extracted table headers. A dash means the length is not reproduced in this summary.
 
-The other fragment names are present in the package, but their complete runtime behavior is not summarized here. The filenames `ssdt16.dsl` and `ssdt21.dsl` identify extracted fragment disassemblies, not static table indices in the loaded `SSDT1`–`SSDT13` set; their OEM Table IDs and lengths match the `CPU0CST` and `APCST` entries in the `SSDT` package.
-
-These fragments contribute objects to the same ACPI namespace; they are not independent processor namespaces.
+The filenames identify extracted AML-fragment disassemblies, not static table indices in the loaded `SSDT1`–`SSDT13` set. For example, `ssdt16.dsl` is the `CPU0CST` fragment, not static `SSDT16`. These fragments contribute objects to the same ACPI namespace; they are not independent processor namespaces.
 
 ## 5. CPPC and HWP
 
-The platform exposes CPPC-related ACPI objects through the CPU HWP tables.
+The platform exposes ACPI Collaborative Processor Performance Control (CPPC) data through the `CPU0HWP` and `APHWP` AML fragments. Linux also reports Intel Hardware-Controlled Performance States (HWP) support and uses the `intel_pstate` driver in active mode.
 
-The investigated `_CPC` package contains 23 elements. With Hyper-Threading enabled, Linux reported the following CPPC values:
+### 5.1. Firmware construction of the _CPC packages
+
+The `CPU0HWP` fragment (`ACPI_DUMP/ssdt19.dsl`, OEM Table ID `Cpu0Hwp`) defines two 23-element, revision-3 packages, `CPC3` and `CPOC`, and the method `GCPC(Arg0)`.
+
+The common `PR00._CPC` method calls `GCPC(Zero)`. The `APHWP` fragment (`ACPI_DUMP/ssdt18.dsl`, OEM Table ID `ApHwp`) conditionally defines `_CPC` methods for `PR01`–`PR63`; each forwards its processor index to `PR00.GCPC(index)`. The same package-construction method therefore supplies processor-specific values according to the index and the firmware's `CORE` mask.
+
+When `INFS` is nonzero, `GCPC()` updates:
+- package element `[0x16]` with `NMFQ` (Nominal Frequency);
+- element `[0x03]` with `SFBC` for a set bit in `CORE`, otherwise `SFSC` (Nominal Performance);
+- element `[0x14]` with `RFBC` or `RFSC` (Reference Performance).
+
+The runtime `CORE=0x0F` mask selects the P-core values for processor indices 0–3 and the E-core values for indices 4–11. The observed runtime configuration is `INFS=1`, `SFBC=17`, `SFSC=9`, `RFBC=31`, `RFSC=25`, and `NMFQ=1400` MHz.
+
+The runtime `CFGD=0x00695B97` has neither `0x01000000` nor `0x02000000` set. With `ITBM=1) and `LMPS=0`, the method returns `CPC3`, not `CPOC`, on the observed configuration.
+
+In the 23-element package, the relevant fields are:
+- `[3]`: Nominal Performance;
+- `[20]`: Reference Performance;
+- `[22]`: Nominal Frequency.
+
+These indices must not be confused with the HWP Most Efficient Performance field or CPPC Lowest Nonlinear Performance.
+
+### 5.2. Runtime CPPC values
+
+With Hyper-Threading enabled, Linux reported:
 
 | CPUs | `highest_perf` | `nominal_perf` | `guaranteed_perf` | `lowest_nonlinear_perf` | `lowest_perf` | `reference_perf` | `nominal_freq` |
 |---|---:|---:|---:|---|---:|---:|---:|
 | P-core CPUs 0–3 | 64 | 17 | 18 | 18, 23, 25, 27 | 1 | 31 | 1400 MHz |
 | E-core CPUs 4–11 | 38 | 9 | 9 | 20, 20, 21, 19, 18, 17, 18, 19 | 1 | 25 | 1400 MHz |
 
-The CPPC values are per logical CPU. In particular, `lowest_nonlinear_perf` varies among CPUs and should not be generalized to one fixed value per core type.
+The CPPC values are per logical CPU. In particular, `lowest_nonlinear_perf` varies among CPUs and should not be generalized to one fixed value per core type. Performance values are relative performance levels, not MHz values.
 
-These are values reported by the Linux CPPC interface. They should not be treated as MHz values unless the individual attribute is explicitly a frequency.
+### 5.3. HWP capability and request registers
 
-In particular, the performance values describe relative performance levels or capabilities as defined by the CPPC interface.
+The CPU reports the `hwp` and `hwp_epp` features. Direct MSR reads showed `IA32_PM_ENABLE` (MSR `0x770`) equal to 1 on the sampled P- and E-core CPUs, confirming that HWP was enabled.
 
-The platform also reports the following CPU features:
+The `IA32_HWP_CAPABILITIES` register (MSR `0x771`) reported the following stable fields:
 
-```text
-hwp
-hwp_epp
-```
+| CPUs | Highest Performance | Guaranteed Performance | Lowest Performance | Observed Most Efficient Performance |
+|---|---:|---:|---:|---:|
+| P-core CPUs 0–3 | 64 | 18 | 1 | 20–25 |
+| E-core CPUs 4–11 | 38 | 9 | 1 | 15–19 |
 
-These flags indicate support for Intel Hardware-Controlled Performance States and Energy Performance Preference.
+The Most Efficient Performance field (bits 23:16) changed between repeated reads. It is a changing HWP capability value in the observed runtime, not a fixed synonym for CPPC `lowest_nonlinear_perf`.
 
-With HWP, the operating system can provide performance preferences and limits while the processor hardware manages performance-state selection.
+The `IA32_HWP_REQUEST` register (MSR `0x774`) was read on all 12 logical CPUs. Every CPU in each core class had the same request:
+
+| CPUs | Raw request | Minimum | Maximum | Desired | EPP | Activity Window | Package Control |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0–3 (P-core) | `0x4006` | 6 | 64 | 0 | 0 | 0 | 0 |
+| 4–11 (E-core) | `0x2604` | 4 | 38 | 0 | 0 | 0 | 0 |
+
+EPP value 0 corresponds to the `performance` preference. Linux sysfs independently reported `energy_performance_preference=performance` for the inspected policies.
+
+### 5.4. Linux intel_pstate and the meaning of base_frequency
+
+The running kernel reported:
+- `intel_pstate` status: `active`;
+- cpufreq driver: `intel_pstate`;
+- governor: `powersave`;
+- `hwp_dynamic_boost=0`;
+- `min_perf_pct=9`, `max_perf_pct=100`, and `no_turbo=0`;
+- EPP: `performance`.
+
+The `powersave` governor name does not mean that HWP EPP is set to a power-saving preference; the observed EPP is independently `performance`.
+
+Linux created 12 cpufreq policies, one per logical CPU. Each policy's `affected_cpus` and `related_cpus` contained only that CPU. The observed frequency limits were 400–5000 MHz for P-core policies and 400–3800 MHz for E-core policies.
+
+The sysfs attribute `base_frequency` is calculated by `show_base_frequency()` in Linux 7.3.8 `drivers/cpufreq/intel_pstate.c`; it is not a direct copy of the CPPC `nominal_freq` field. The function first obtains CPPC Guaranteed Performance (using Nominal Performance if Guaranteed Performance is zero); if that is unavailable, it falls back to the Guaranteed Performance field in `IA32_HWP_CAPABILITIES`. It multiplies that performance value by the HWP-to-frequency scaling factor and, when the HWP and PERF_CTL scales differ, rounds down to a multiple of the PERF_CTL scaling.
+
+The inspected kernel source defines:
+- `HYBRID_SCALING_FACTOR_ADL = 78741` for the supported Alder Lake / Raptor Lake hybrid model entries;
+- `INTEL_PSTATE_CORE_SCALING = 100000` for the standard PERF_CTL scale.
+
+The HWP scaling selection uses the hybrid factor for P-cores and the standard core scaling for E-cores. With the observed Guaranteed Performance values and scales, the reported frequencies are explained as follows:
+
+| Core type | Guaranteed Performance | HWP scaling | PERF_CTL scaling | Calculation | `base_frequency` |
+|---|---:|---:|---:|---|---:|
+| P-core | 18 | 78741 | 100000 | `18 × 78741 = 1,417,338 kHz`, rounded down to `1,400,000 kHz` | 1400 MHz |
+| E-core | 9 | 100000 | 100000 | `9 × 100000 = 900,000 kHz` | 900 MHz |
+
+This explains why Linux reports `base_frequency=1400 MHz` for P-cores and `900 MHz` for E-cores even though the firmware's observed `NMFQ` value is 1400 MHz for both classes. The sysfs attribute is a driver-derived value based on Guaranteed Performance and the driver's scaling rules; it must not be interpreted as a direct readout of `_CPC.Nominal Frequency`.
+
+The global `min_perf_pct` value and the per-CPU HWP request minimums are different interfaces. Their numerical relationship should not be assumed to be a direct one-to-one conversion without tracing the relevant driver path.
 
 ## 6. Additional Firmware Configuration Values
 
-The CPU-related ACPI implementation contains the following investigated values:
+The following values were evaluated in the running ACPI namespace or observed in the firmware AML:
 
-| Name | Value |
-|---|---:|
-| `OSCP` | `0x6A7EFF` |
-| `CFGD` | `0x695B97` |
-| `ITBM` | `1` |
-| `LMPS` | `0` |
-| `INFS` | `1` |
-| `CORE` | `3` |
-| `SFBC` | `0x11` |
-| `SFSC` | `9` |
-| `RFBC` | `0x1F` |
+| Name | Runtime value | Established use / interpretation |
+|---|---:|---|
+| `OSCP` | `0x006A7EFF` | OS capability mask; bit `0x40` is set in the observed configuration |
+| `CFGD` | `0x00695B97` | Selects the `CPC3` return path in `GCPC()` on the observed configuration |
+| `HWPV` | `2` | Set by `GCAP()` when the OS capability condition `OSCP & 0x40` is met |
+| `HWPE` | `1` | Runtime value observed; its complete meaning is not established |
+| `ITBM` | `1` | Input to the `GCPC()` package-selection condition |
+| `LMPS` | `0` | Input to the `GCPC()` package-selection condition |
+| `INFS` | `1` | Enables dynamic updates of selected `_CPC` package elements in `GCPC()` |
+| `CORE` | `0x0F` | Bit mask used by `GCPC()` to select P-core versus E-core package values |
+| `NMFQ` | `0x578` (1400 MHz) | Nominal Frequency inserted into package element `[0x16]` |
+| `SFBC` | `0x11` (17) | P-core Nominal Performance value inserted at `[0x03]` |
+| `SFSC` | `0x09` (9) | E-core Nominal Performance value inserted at `[0x03]` |
+| `RFBC` | `0x1F` (31) | P-core Reference Performance value inserted at `[0x14]` |
+| `RFSC` | `0x19` (25) | E-core Reference Performance value inserted at `[0x14]` |
 
-These values are recorded as firmware configuration data.
-
-Their complete semantic interpretation is not established here. They should not be assigned meanings based only on their names or numerical values.
+The values are configuration- and firmware-dependent observations, not universal constants. The meaning of `HWPE` remains unresolved; its name alone is not sufficient to assign semantics.
 
 ## 7. Legacy ACPI Performance States
 
-The CPU SSDTs also contain legacy ACPI performance-state objects and methods.
+The CPU AML fragments also provide legacy ACPI performance-state interfaces. The common implementation is in `CPU0IST` (`ssdt20.dsl`, OEM Table ID `Cpu0Ist`); `APIST` (`ssdt14.dsl`, OEM Table ID `ApIst`) conditionally defines forwarding methods for `PR01`–`PR63` that use the common `PR00` description.
 
-The investigated interfaces include:
+The investigated interfaces are:
 
-| Object or method | Purpose |
+| Object or method | Observed role |
 |---|---|
-| `_PPC` | Platform limit on the available performance states |
-| `_PCT` | Performance control and status register description |
-| `_PSS` | Supported processor performance states |
-| `LPSS` | Additional performance-state data |
-| `TPSS` | Additional performance-state data |
-| `_PSD` | Processor performance coordination domain |
+| `_PPC` | Returns the firmware field `\_SB.CPPC`; runtime value was 0 |
+| `_PCT` | Returns control and status register descriptors; both observed descriptors are `FFixedHW` with zero bit width and zero address |
+| `_PSS` | Returns the selected legacy performance-state package |
+| `LPSS` | 16-state legacy P-state package |
+| `TPSS` | 23-state legacy P-state package |
+| `_PSD` | Processor performance coordination domain description |
 
-The CPU0 performance-state description is provided through the Cpu0Ist table.
+The `_PSS` method selects `TPSS` when `OSCP & 0x0400` is set; otherwise it selects `LPSS`. The observed `OSCP=0x006A7EFF` has that bit set, and runtime evaluation of `PR00._PSS` returned 23 entries. The state descriptions span approximately 2501 MHz down to 400 MHz and contain the six ACPI _PSS fields: frequency, power, transition latency, bus-master latency, control, and status.
 
-Additional processor performance-state methods are supplied through the ApIst table.
+Runtime evaluation returned `PR00._PPC=0`. This means the legacy ACPI performance-state index limit is zero; it is not a frequency or percentage.
 
-The performance coordination descriptions are supplied through Cpu0Psd and ApPsd.
+The zero-width, zero-address `_PCT` descriptors do not expose conventional addressable performance-control/status registers in the returned resources. The presence of `_PSS` and `_PSD` in AML therefore does not establish that Linux uses legacy ACPI P-state switching.
 
-These legacy interfaces coexist in the firmware description with the newer CPPC/HWP interfaces.
-
-Their presence does not, by itself, establish which interface Linux uses for every performance-management operation.
+In the inspected runtime, Linux used the active `intel_pstate` driver with HWP enabled. This is evidence for the native Intel P-state/HWP path being active; it does not by itself prove that every legacy ACPI method is ignored for all purposes.
 
 ## 8. Performance Coordination Domains
 

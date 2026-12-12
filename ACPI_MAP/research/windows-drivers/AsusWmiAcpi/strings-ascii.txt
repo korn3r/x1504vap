@@ -1,0 +1,856 @@
+!This program cannot be run in DOS mode.
+Rich
+.text
+h.rdata
+H.data
+.pdata
+HPAGE
+`INIT
+b.rsrc
+B.reloc
+D$8H
+D$0H
+D$ E3
+L$8H3
+\$0H
+t$8H
+D$XA
+D$PA
+D$HA
+D$@A
+D$8A
+D$0A
+D$(A
+\$0D
+L$aA
+T$bA
+\$cA
+T$0D
+L$(H
+D$ L
+D$ L
+\$PH
+D$ L
+\$@H
+D$ L
+L$(M
+D$ L
+D$XI
+L$XH3
+T$(H
+L$ I
+L$0E
+L$(M
+T$ I
+L$@L
+L$0E
+L$(M
+T$ I
+\$xL
+L$pL
+\$hL
+L$`L
+\$XL
+L$PL
+\$HL
+L$@L
+\$8L
+L$0E
+L$(M
+T$ I
+\$hL
+L$`L
+\$XL
+L$PL
+\$HL
+L$@L
+\$8L
+L$0E
+L$(M
+T$ I
+t$ WATAUAVAWH
+D$HH
+\$(A
+Awmi
+fD;d$*w
+D$*A
+l$,A
+D$0L
+9t$8u9H
+D9d$8u
+AeoB
+L$HH3
+\$PI
+A_A^A]A\_
+x AVH
+GD!G
+\$ M
+\$@H
+t$PH
+l$HH
+|$XH
+x AVH
+H9GHu[
+tT9_
+\$0H
+t$@H
+|$HH
+VWATAVAWH
+D$8H
+AwmiA
+D$ D
+d$(D
+d$$H
+D$(H
+L$8H3
+\$@I
+A_A^A\_^
+\$0H
+AD!A
+D$@H
+L$8H
+D$0E3
+D$ E3
+Awmi
+L$0H
+D$0H
+L$8L
+L$8H
+L$@H3
+\$`H
+x ATAVAWH
+SDOF;
+GPSC;
+GNIC;
+SVGAtc
+t4A+
+DEVSA
+DEVSA
+DSTSA
+SNICt?
+WLLCt*
+GSMCt
+ALSC
+WLED;
+IPSCts
+DEVSA
+GALE
+DPWR;
+SDON;
+CASGtn
+SFNKtU
+SPBLt6
+CTPLt
+ALSL
+CDEV
+CWAPt<
+CFRQ
+CDEVA
+GLCSt^
+DSTSA
+\$@@
+l$HH
+t$PH
+|$XH
+ A_A^A\
+SFNKA
+SVGA
+GLKBtt
+GNICt@
+WLLCtA
+GALEt0
+GMLEt
+CASG
+SPBL
+CTPL
+TMPR
+DPWR
+BSTStJ
+QDEVt
+GPLV
+t7E3
+{ AVH
+D$HI
+T$8D
+L$(H
+L$0L
+L$HH3
+\$hH
+t$pH
+|$xH
+ffff
+s	L;
+-fffffff
+fffffff
+fffffff
+fffffff
+.fffffff
+fffffff
+fffffff
+OsPM
+fffffff
+NULL
+Call IoWMIExecuteMethod, MethodId = 
+Before call
+IoWMIExecuteMethod success, output buffer size = 
+IoWMIExecuteMethod fail with status = 
+After call
+IoWMIOpenBlock fail with status = 
+STATUS_INVALID_PARAMETER, Illegal integer
+STATUS_INVALID_PARAMETER, Unknown type
+STATUS_DATA_ERROR, OutBufferSize = 0
+STATUS_BUFFER_TOO_SMALL, lOutBufLength < 20
+STATUS_NOT_IMPLEMENTED, BIOS returns 0xFFFFFFFE
+STATUS_BUFFER_TOO_SMALL
+SystemBuffer
+STATUS_INSUFFICIENT_RESOURCES, pInOutBuffer = NULL
+STATUS_BUFFER_OVERFLOW, lInBufLength is too large
+STATUS_DATA_ERROR, wmiobj.OutBufferSize = 0
+STATUS_BUFFER_TOO_SMALL, lOutBufLength is too small
+STATUS_ACCESS_DENIED
+ObReferenceObjectByHandle success
+ObReferenceObjectByHandle fail with status = 
+More notify code in queue, set event
+NotificationCallback, flag is not with WNODE_FLAG_SINGLE_INSTANCE
+NotificationCallback, set event, notify code = 
+NotificationCallback, no event object, notify code = 
+Before input mapping, MethodId = 
+Before input mapping, Arg0, Arg1
+After input mapping, MethodId = 
+After input mapping, Arg0, Arg1
+Output mapping, BIOS returns, and Mapping returns
+9"JO
+4X/s;l
+RSDS
+D:\Recent\ATKRelation\Universal\asuswmiacpi\x64\Release_MyASUS\AsusWmiAcpi.pdb
+.text$mn
+.text$mn$00
+.text$mn$21
+.text$s
+.idata$5
+.00cfg
+.gfids
+.rdata
+.rdata$zzzdbg
+.xdata
+.data
+.bss
+.pdata
+PAGE
+PAGE$s
+INIT
+INIT$s
+.idata$2
+.idata$3
+.idata$4
+.idata$6
+.rsrc$01
+.rsrc$02
+H9GHu,
+\$03
+t$8H
+\$0H
+D$0H
+L$0H3
+\$0H
+L$ H
+UVWATAUAVAWH
+D$@L
+F 9A
+F$9A
+D$0u\H
+L$<A
+t$ H
+T$8A
+t$ L
+L$<D
+L$@H3
+PA_A^A]A\_^]
+\$0H
+WmiAcpiCreateClose
+IoControlCode = IOCTL_ATK_ACPI_ASSIGN_EVENT
+IoControlCode = IOCTL_ATK_ACPI_GET_NOTIFY_CODE
+IoControlCode = IOCTL_ATK_ACPI_FUNCTION
+IoControlCode = IOCTL_ATK_ACPI_WMIFUNCTION
+Unknown IoControlCode = 
+Register NotificationCallback success
+Register NotificationCallback fail with status = 
+Register NotificationCallback fail to open block with status = 
+No need to register NotificationCallback
+s WH
+D$hI
+D$@H
+D$0L
+L$XH
+T$HH
+D$@H
+L$hH3
+\$pI
+\$0H
+RtlInitUnicodeString
+IofCompleteRequest
+IoCreateDevice
+IoCreateSymbolicLink
+IoDeleteDevice
+IoDeleteSymbolicLink
+ObfDereferenceObject
+PsGetCurrentProcessId
+MmGetSystemRoutineAddress
+KeInitializeMutex
+KeReleaseMutex
+KeWaitForSingleObject
+IoWMIRegistrationControl
+PsGetCurrentThreadId
+KeSetEvent
+ExAllocatePoolWithTag
+ExFreePoolWithTag
+IoWMIOpenBlock
+IoWMIExecuteMethod
+IoWMISetNotificationCallback
+IoIs32bitProcess
+ObReferenceObjectByHandle
+ZwClose
+RtlEqualSid
+ZwOpenProcessTokenEx
+ZwQueryInformationToken
+ExEventObjectType
+	SeExports
+ntoskrnl.exe
+N0L0
+DigiCert Inc1
+www.digicert.com1!0
+DigiCert Trusted Root G40
+210429000000Z
+360428235959Z0i1
+DigiCert, Inc.1A0?
+8DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA10
+>Mp$d
+}4}L
+!xE.
+IpB2
+6*f(_
+[K]taM?
+m&vh
+J>@G_
+#!Y`
+x8E0
+SA|X=G
+q]dL
+k0i0$
+http://ocsp.digicert.com0A
+5http://cacerts.digicert.com/DigiCertTrustedRootG4.crt0C
+<0:08
+2http://crl3.digicert.com/DigiCertTrustedRootG4.crl0
+:#D=
+:]Hm
+v~7q
+!usR
+ov7,
+/"lA
+jj@0HK4
+VxN0
+ep@0
+DigiCert, Inc.1A0?
+8DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA10
+240402000000Z
+270401235959Z0
+Private Organization1
+236387771
+Taipei City1
+Beitou District1
+ASUSTeK COMPUTER INC.1
+ASUSTeK COMPUTER INC.0
+JX~/X
+F?Ur
+3Z _
+orS@
+z@"0
+\];}a
+tQ&2
+pBM2
+rXgW
+M\Q$
+60402
+0)0'
+http://www.digicert.com/CPS0
+Mhttp://crl3.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crl0S
+Mhttp://crl4.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crl0
+http://ocsp.digicert.com0\
+Phttp://cacerts.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crt0	
+Vq<m
+a>]q
+Hj$1
+P^~6
+SGi<
+`>KA
+ev@8
++Q2,
+0}0i1
+DigiCert, Inc.1A0?
+8DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1
+ep@0
+o+P:
+^dYh
+Ni/6
+C@,'
+Fb['9
+(dk,h
+20261019044601Z
+3O~EN
+DigiCert, Inc.1A0?
+8DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA10
+260805000000Z
+371104235959Z0c1
+DigiCert, Inc.1;09
+2DigiCert SHA256 RSA4096 Timestamp Responder 2026 10
+W3E)
+et~H
+?eq"
+wq}V
+lTl"
+, P|
+ms8B
+@!z\0%=
+http://ocsp.digicert.com0]
+Qhttp://cacerts.digicert.com/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.crt0_
+X0V0T
+Nhttp://crl3.digicert.com/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.crl0 
+~}(@
+kxXgMt
+W!yi
+rDN6
+8m)Y
+=+lu
+:"A#
+j		6
+.@C"
+DigiCert Inc1
+www.digicert.com1!0
+DigiCert Trusted Root G40
+250507000000Z
+380114235959Z0i1
+DigiCert, Inc.1A0?
+8DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA10
+P]&G
+"9<x:
+|4^o
+q)5U
+h`i<
+TxF4
+k cS
+q]dL
+k0i0$
+http://ocsp.digicert.com0A
+5http://cacerts.digicert.com/DigiCertTrustedRootG4.crt0C
+<0:08
+2http://crl3.digicert.com/DigiCertTrustedRootG4.crl0 
+Dwj|
+:U|r*C
+o84s[
+a:m1&
+DigiCert Inc1
+www.digicert.com1$0"
+DigiCert Assured ID Root CA0
+220801000000Z
+311109235959Z0b1
+DigiCert Inc1
+www.digicert.com1!0
+DigiCert Trusted Root G40
+]J<0"0i3
+t;mq
+u]xf
+v=Y]Bv
+p,A`
+RQGt
+|Lu?c
+ Qko
+q]dL
+m0k0$
+http://ocsp.digicert.com0C
+7http://cacerts.digicert.com/DigiCertAssuredIDRootCA.crt0E
+>0<0:
+4http://crl3.digicert.com/DigiCertAssuredIDRootCA.crl0
+Jz/-
+5FjiT
+wZ\T
+~qj#k"
+T-'~
+0}0i1
+DigiCert, Inc.1A0?
+8DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1
+3O~EN
+261019044601Z0+
+/1(0&0$0"
+Hdl_
+\VfJ
+&^nA
+IIy0!
+$cBw
+v}VJ
+50+9?O
+N0L0
+Washington1
+Redmond1
+Microsoft Corporation1806
+/Microsoft Windows Third Party Component CA 20120
+251113195940Z
+261110195940Z0
+Washington1
+Redmond1
+Microsoft Corporation1;09
+2Microsoft Windows Hardware Compatibility Publisher0
+;jrx
+.WV'
+:PiH
+FdyiS
+ =tp
+I0G1-0+
+$Microsoft Ireland Operations Limited1
+232825+5062440
+!vOR
+m0k0i
+chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+u0s0q
+ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+TW#nE_
+[K*0
+3E%|r
+Washington1
+Redmond1
+Microsoft Corporation1200
+)Microsoft Root Certificate Authority 20100
+120418234838Z
+270418235838Z0
+Washington1
+Redmond1
+Microsoft Corporation1806
+/Microsoft Windows Third Party Component CA 20120
+^W1&
+-g<'<V
+}PH.=C
+!vOR
+O0M0K
+Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+N0L0J
+>http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+i+w#
+ip(sf
+83ha
+p%|Yi1$
+pCq<
+fvr`
+/^ r
+ot?`
+Washington1
+Redmond1
+Microsoft Corporation1806
+/Microsoft Windows Third Party Component CA 2012
+o+P:
+1\0Z
+(https://www.microsoft.com/en-us/windows 0
+%1`N
+ y_PS!
+PK$;
+20261020071824.574Z0
+Washington1
+Redmond1
+Microsoft Corporation1-0+
+$Microsoft Ireland Operations Limited1'0%
+nShield TSS ESN:401A-05E0-D9471%0#
+Microsoft Time-Stamp Service
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 20100
+250814184826Z
+261113184826Z0
+Washington1
+Redmond1
+Microsoft Corporation1-0+
+$Microsoft Ireland Operations Limited1'0%
+nShield TSS ESN:401A-05E0-D9471%0#
+Microsoft Time-Stamp Service0
+I3#,i/t4
+9wA4FO@
+M@Q'
+yt-'
+K%NcgJ
+/^K'
+g3+U
+	YE_I-
+2~7{
+(;ZFsQ
+K1ho
+X0V0T
+Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+`0^0\
+Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+gbt8
+d[<gW
+^sf8
+!| q%
+&/is
+@Y8s
+n7Xm
+Washington1
+Redmond1
+Microsoft Corporation1200
+)Microsoft Root Certificate Authority 20100
+210930182225Z
+300930183225Z0|1
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 20100
+`}jR
+q\Q17
+&S|9a
+0\O,
+s=CN
+!]_0t
+\RQ]
+<F5)
+U0S0Q
+0A0?
+3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+O0M0K
+Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+N0L0J
+>http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+>NGdx
+fg:SM
+xSu$W
+as.,k{n?,	x
+J>f;O
+ctH,
+WITd
+!TkjE
+Af=i
+AI~~
+$5g+
+'B=%
+tt[j
+pcSM
+Washington1
+Redmond1
+Microsoft Corporation1-0+
+$Microsoft Ireland Operations Limited1'0%
+nShield TSS ESN:401A-05E0-D9471%0#
+Microsoft Time-Stamp Service
+~0|1
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 20100
+20261020071813Z
+20261021071813Z0t0:
+1,0*0
+1(0&0
+wa9m
+vLwZ
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 2010
+sQ~3
+~0|1
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 2010
+ eo@S
+QZ%@
+0J>ZA2)$(
+ 'ac:
+k&c,
+7s3T
+KS2x4
+X{Av
+(!l%
+cKOm
+,KUI
+SQPs5M
+g(v`F
+INWI	
+%"f'~
+N0L0
+Washington1
+Redmond1
+Microsoft Corporation1806
+/Microsoft Windows Third Party Component CA 20140
+260513181734Z
+270511181734Z0
+Washington1
+Redmond1
+Microsoft Corporation1;09
+2Microsoft Windows Hardware Compatibility Publisher0
+o=Am~QI4
+WY^s
+I0G1-0+
+$Microsoft Ireland Operations Limited1
+232147+5081130
+m0k0i
+chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202014.crl0
+u0s0q
+ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202014.crt0
+y[RYr
+vfCX9	
+(F<M~
+w}t}
+v3,;g
+[1usb
+C\Lp
+F=^5
+fYWJ
+*]Gh
+Washington1
+Redmond1
+Microsoft Corporation1200
+)Microsoft Root Certificate Authority 20100
+141015203127Z
+291015204127Z0
+Washington1
+Redmond1
+Microsoft Corporation1806
+/Microsoft Windows Third Party Component CA 20140
+sk=(
+$,/9
+}c!F
+Ng	7
+=)x(0t
+R'5s?
+I1s_
+	uHD3I
+VV.$
+u"xo
+]0[0
+0A0?
+3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+O0M0K
+Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+N0L0J
+>http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+t,7d
+iE'?s#2
+(Fx!
++YEz
+w*Uu'
+Ol:k
+UYd`3>.
+Washington1
+Redmond1
+Microsoft Corporation1806
+/Microsoft Windows Third Party Component CA 2014
+o+P:
+1\0Z
+(https://www.microsoft.com/en-us/windows 0
+s,d9
+ tQ9
+&8)u
+20261019060918.787Z0
+Washington1
+Redmond1
+Microsoft Corporation1-0+
+$Microsoft Ireland Operations Limited1'0%
+nShield TSS ESN:521A-05E0-D9471%0#
+Microsoft Time-Stamp Service
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 20100
+250814184823Z
+261113184823Z0
+Washington1
+Redmond1
+Microsoft Corporation1-0+
+$Microsoft Ireland Operations Limited1'0%
+nShield TSS ESN:521A-05E0-D9471%0#
+Microsoft Time-Stamp Service0
+j|Lz
+eVEfO
+X0V0T
+Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+`0^0\
+Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+'MGR
+	CgLJD
+[e]E
+sD"P
+Washington1
+Redmond1
+Microsoft Corporation1200
+)Microsoft Root Certificate Authority 20100
+210930182225Z
+300930183225Z0|1
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 20100
+`}jR
+q\Q17
+&S|9a
+0\O,
+s=CN
+!]_0t
+\RQ]
+<F5)
+U0S0Q
+0A0?
+3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+O0M0K
+Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+N0L0J
+>http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+>NGdx
+fg:SM
+xSu$W
+as.,k{n?,	x
+J>f;O
+ctH,
+WITd
+!TkjE
+Af=i
+AI~~
+$5g+
+'B=%
+tt[j
+pcSM
+Washington1
+Redmond1
+Microsoft Corporation1-0+
+$Microsoft Ireland Operations Limited1'0%
+nShield TSS ESN:521A-05E0-D9471%0#
+Microsoft Time-Stamp Service
+~0|1
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 20100
+.	0"
+20261019055001Z
+20261020055001Z0w0=
+1/0-0
+1(0&0
+3#G"
++%sH
+N#f}
+x.D{
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 2010
+=:`e
+P`>]
+~0|1
+Washington1
+Redmond1
+Microsoft Corporation1&0$
+Microsoft Time-Stamp PCA 2010
+ *c)
+|%b.]B)
+ZrDw]
+>.Tj
+_,L%h
+O:ii
+W}HxQ
+	v~qB

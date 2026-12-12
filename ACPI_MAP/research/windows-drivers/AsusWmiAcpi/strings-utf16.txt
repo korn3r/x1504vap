@@ -1,0 +1,36 @@
+ACPI\pnp0c14\ATK_0
+\DosDevices\ATKACPI
+PsGetVersion
+WmiTraceMessage
+WmiQueryTraceInformation
+EtwRegisterClassicProvider
+EtwUnregister
+\Device\ATKACPI
+\DosDevices\ATKACPI
+VS_VERSION_INFO
+StringFileInfo
+040904b0
+CompanyName
+ASUSTeK COMPUTER INC.
+FileDescription
+ASUS WMI ACPI Driver
+FileVersion
+2.1.76.0
+InternalName
+AsusWmiAcpi.sys
+LegalCopyright
+ ASUSTeK COMPUTER INC. All rights reserved.
+OriginalFilename
+AsusWmiAcpi.sys
+ProductName
+ASUS WMI ACPI Driver
+ProductVersion
+2.1.76.0
+VarFileInfo
+Translation
+SubC
+*ASUSTeK Computer Inc
+SubC
+SubC
+*ASUSTeK Computer Inc
+SubC

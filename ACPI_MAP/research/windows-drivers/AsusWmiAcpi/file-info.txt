@@ -1,0 +1,1 @@
+AsusWmiAcpi.sys: PE32+ executable for MS Windows 10.00 (native), x86-64, 8 sections

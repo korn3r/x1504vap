@@ -37,9 +37,9 @@ The presence of these descriptors establishes the firmware's WMI interface decla
 
 ### 2.1 ATKD management method: AGFN compatibility
 
-The method descriptor uses the ASUS WMI Management GUID and Object ID \`NB\`, which maps to the ACPI method \`\\_SB.ATKD.WMNB\`. Linux 7.3.8 defines \`ASUS_WMI_METHODID_AGFN = 0x4E464741\` and invokes it through this management method block.
+The method descriptor uses the ASUS WMI Management GUID and Object ID `NB`, which maps to the ACPI method `\\_SB.ATKD.WMNB`. Linux 7.3.8 defines `ASUS_WMI_METHODID_AGFN = 0x4E464741` and invokes it through this management method block.
 
-The inspected X1504VAP \`WMNB\` dispatcher has no branch for Method ID \`0x4E464741\`. An unrecognized Method ID reaches the final method-level \`Return (0xFFFFFFFE)\` fallback. This is distinct from the \`0xFFFFFFFE\` fallbacks inside the \`DSTS\` and \`DEVS\` branches, which handle unknown device IDs.
+The inspected X1504VAP `WMNB` dispatcher has no branch for Method ID `0x4E464741`. An unrecognized Method ID reaches the final method-level `Return (0xFFFFFFFE)` fallback. This is distinct from the `0xFFFFFFFE` fallbacks inside the `DSTS` and `DEVS` branches, which handle unknown device IDs.
 
 **Conclusion:** the inspected firmware AML does not implement the Linux AGFN Method ID. This is a static negative finding; AGFN was not invoked at runtime and the result must not be generalized to other ASUS models or firmware versions. The AGFN management command is separate from the ATKD event queue documented below. Detailed search evidence is retained in [ATKD AGFN research](../research/atkd-agfn.md).
 

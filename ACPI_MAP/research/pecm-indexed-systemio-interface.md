@@ -86,7 +86,7 @@ The touchpad `_STA` checks `TPFG`, `TCTP`, and `TPDT`. At the observed values `T
 
 `TPFG` is therefore confirmed as an availability/presence gate in this `_STA` implementation. Its broader semantic meaning is not independently established.
 
-Other relevant runtime values: root-scope GNVS fields `TPDT = 0x05` and `TPDM = 0x00). `TPDM` is not a PECM field.
+Other relevant runtime values: root-scope GNVS fields `TPDT = 0x05` and `TPDM = 0x00`. `TPDM` is not a PECM field.
 
 ### LEDF: WMI0 helper GU03
 

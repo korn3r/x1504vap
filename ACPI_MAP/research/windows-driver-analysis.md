@@ -109,14 +109,14 @@ The INF display name is `ATKWMIACPI Driver`.
 
 | Service name | Binary | ServiceType | StartType |
 |---|---|---:|---:|
-| `ASUSOptimization` | `ASUSOptimization\\AsusOptimization.exe` | 16 (Win32 share process) | 2 (automatic) |
+| `ASUSOptimization` | `ASUSOptimization\\AsusOptimization.exe` | 16 (Win32 own process) | 2 (automatic) |
 | `ASUSSystemDiagnosis` | `ASUSSystemDiagnosis\\AsusSystemDiagnosis.exe` | 16 | 2 |
 | `ASUSSystemAnalysis` | `ASUSSystemAnalysis\\AsusSystemAnalysis.exe` | 16 | 2 |
 | `ASUSSoftwareManager` | `ASUSSoftwareManager\\AsusSoftwareManager.exe` | 16 | 2 |
 | `AsusAppService` | `AsusAppService\\AsusAppService.exe` | 16 | 2 |
 | `ASUSSwitch` | `ASUSSwitch\\AsusSwitch.exe` | 16 | 2 |
 
-The six user-mode `AddService` entries use flag `0x00000800`; the kernel service entry does not.
+The six user-mode `AddService` entries use flag `0x00000800` (`SPSVCINST_STARTSERVICE`), requesting that the service be started after installation. This flag does not make the service an associated function driver. The kernel service entry has no such flag.
 
 **Other driver binaries copied by this package, but not registered through an `AddService` entry in this INF:**
 

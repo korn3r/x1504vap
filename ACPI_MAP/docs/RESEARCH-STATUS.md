@@ -37,7 +37,7 @@ The canonical subsystem documentation is under `ACPI_MAP/docs/`.
 | 11 | `11-embedded-controller.md` | Embedded Controller | Documented |
 | 12 | `12-thermal-and-fan-management.md` | Thermal and Fan Management | Documented |
 | 13 | `13-pci-and-pcie-architecture.md` | PCI and PCI Express Architecture | Documented |
-| 14 | `14-usb-and-ucsi.md` | USB and UCSI | Documented; Type-C runtime behavior partly open |
+| 14 | `14-usb-and-ucsi.md` | USB and UCSI | Documented; Type-C runtime behavior partly open; USB 2 / SuperSpeed peer mapping documented, SS03 `_PLD` inconsistency identified |
 | 15 | `15-graphics-and-opregion.md` | Graphics and OpRegion | Documented; runtime event paths partly unobserved |
 | 16 | `16-asus-wmi0-buffer-interface.md` | ASUS WMI0 Buffer Interface | Documented; runtime buffer address and external consumer unknown |
 
@@ -418,6 +418,21 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 **Evidence boundary:** No single transaction was traced from EC Query through AML notification, Linux input event, userspace handling, and sysfs write. The EC Query code `0xC4` is distinct from the ATKD WMI event code `0xC4`; notification `0x87` is also separate from the OpRegion/GNOT notification `0x80`.
 
+
+### 4.24 USB 2 / SuperSpeed Root Hub Peer Mapping — Page 14
+
+**Status:** Runtime port mapping and Linux 7.3.8 peer-matching behavior traced; findings integrated into [Level 14 — USB and UCSI](14-usb-and-ucsi.md), Section 6.2. No ACPI correction has been applied or tested.
+
+**Confirmed from runtime and Linux 7.3.8 source:**
+- The root hub firmware-node `physical_node` links map ACPI ports HS01–HS10 and USR1/USR2 to `usb1-port1`–`usb1-port12`, and SS01–SS04 to `usb2-port1`–`usb2-port4`.
+- Runtime `_PLD` data gives HS02 and SS02 location `0x80000002`; HS03 has `0x80000003`, while SS03 incorrectly duplicates `0x80000002`.
+- Linux 7.3.8 `usb-acpi.c` derives the port location from `_PLD.GroupToken` and `_PLD.GroupPosition`.
+- In `port.c`, `find_and_link_peer()` uses location matching exclusively when location data is present; `match_location()` searches the shared HCD for an equal location.
+- `link_peers()` rejects a second pairing when either port already has a peer (`-EBUSY`).
+- This implementation explains the observed state: HS02/SS02 are paired; SS03 cannot also pair with the already-paired HS02; HS03 has no matching SuperSpeed location; both HS03 and SS03 lack `peer` links.
+- The current SSDT11 override retains the original SS03 `_PLD` value. The inconsistency was not introduced by the override.
+
+**Finding / limitation:** SS03's `GroupPosition=2` is an apparent OEM firmware inconsistency. A value of `3` would align SS03 with HS03 and the other observed peer pairs, but physical routing has not been independently verified and the corrected ACPI value has not been tested. This remains a documented finding, not a pending change to the active firmware configuration.
 
 ## 5. Additional Research Candidates
 

@@ -80,7 +80,7 @@ Searches of DSDT and SSDT1–SSDT21 found the `RAMW` declaration but no AML cons
 
 ### Touchpad: TCTP and TPFG
 
-`TCTP` participates in touchpad device initialization and HID selection. The observed runtime value was `TCTP = 0x08`. With `TPDT = 0x05`, the `_INI` switch reaches its `Default` branch, which sets HID `ASUP1200`, I2C address `0x15`, and speed `400000`.
+`TCTP` participates in touchpad device initialization and HID selection. The observed runtime values were `TCTP = 0x08` and `TPDT = 0x05`. In the `TPDT == 0x05` branch, `TCTP = 8` selects HID `ASUP1301` (not the `Default` branch); the default HID `ASUP1200` applies only to values not listed in the switch. The I2C address is `0x15` and speed is `400000`.
 
 The touchpad `_STA` checks `TPFG`, `TCTP`, and `TPDT`. At the observed values `TPFG = 1`, `TCTP = 8`, and `TPDT = 5`, the AML returns `0x0F`.
 
@@ -162,6 +162,10 @@ The Linux ASUS WMI driver does call the generic ACPI WMI evaluation interface, b
 - Is `RAMW` consumed outside AML?
 - Where are `SRDB` and `SWRB` implemented?
 - What are the precise meanings of fields for which no AML consumer was found?
+
+## Intended documentation destination
+
+The PECM interface and confirmed consumers are summarized in [Level 11 — Embedded Controller](../docs/11-embedded-controller.md), Section 8. The detailed register map, point-in-time values, and unresolved external-interface questions remain in this research record.
 
 ## Conclusion
 

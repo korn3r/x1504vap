@@ -1,0 +1,1 @@
+AsusOptimization.exe: PE32+ executable for MS Windows 6.00 (GUI), x86-64, 6 sections

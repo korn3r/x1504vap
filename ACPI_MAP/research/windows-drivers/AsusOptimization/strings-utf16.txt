@@ -1,0 +1,1192 @@
+KERNEL32.DLL
+(null)
+minkernel\crts\ucrt\inc\corecrt_internal_strtox.h
+__crt_strtox::floating_point_value::as_double
+_is_double
+__crt_strtox::floating_point_value::as_float
+!_is_double
+INITY
+inity
+SNAN)
+snan)
+IND)ind)
+mscoree.dll
+Sunday
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+January
+February
+March
+April
+June
+July
+August
+September
+October
+November
+December
+MM/dd/yy
+dddd, MMMM dd, yyyy
+HH:mm:ss
+en-US
+         (((((                  H
+         (((((                  H
+      (                          
+ja-JP
+zh-CN
+ko-KR
+zh-TW
+api-ms-win-core-datetime-l1-1-1
+api-ms-win-core-fibers-l1-1-1
+api-ms-win-core-file-l1-2-2
+api-ms-win-core-localization-l1-2-1
+api-ms-win-core-localization-obsolete-l1-2-0
+api-ms-win-core-processthreads-l1-1-2
+api-ms-win-core-string-l1-1-0
+api-ms-win-core-synch-l1-2-0
+api-ms-win-core-sysinfo-l1-2-1
+api-ms-win-core-winrt-l1-1-0
+api-ms-win-core-xstate-l2-1-0
+api-ms-win-rtcore-ntuser-window-l1-1-0
+api-ms-win-security-systemfunctions-l1-1-0
+ext-ms-win-ntuser-dialogbox-l1-1-0
+ext-ms-win-ntuser-windowstation-l1-1-0
+advapi32
+kernel32
+ntdll
+api-ms-win-appmodel-runtime-l1-1-2
+user32
+api-ms-
+ext-ms-
+ca-ES
+cs-CZ
+da-DK
+de-DE
+el-GR
+fi-FI
+fr-FR
+he-IL
+hu-HU
+is-IS
+it-IT
+nl-NL
+nb-NO
+pl-PL
+pt-BR
+ro-RO
+ru-RU
+hr-HR
+sk-SK
+sq-AL
+sv-SE
+th-TH
+tr-TR
+ur-PK
+id-ID
+uk-UA
+be-BY
+sl-SI
+et-EE
+lv-LV
+lt-LT
+fa-IR
+vi-VN
+hy-AM
+az-AZ-Latn
+eu-ES
+mk-MK
+tn-ZA
+xh-ZA
+zu-ZA
+af-ZA
+ka-GE
+fo-FO
+hi-IN
+mt-MT
+se-NO
+ms-MY
+kk-KZ
+ky-KG
+sw-KE
+uz-UZ-Latn
+tt-RU
+bn-IN
+pa-IN
+gu-IN
+ta-IN
+te-IN
+kn-IN
+ml-IN
+mr-IN
+sa-IN
+mn-MN
+cy-GB
+gl-ES
+kok-IN
+syr-SY
+div-MV
+quz-BO
+ns-ZA
+mi-NZ
+ar-IQ
+de-CH
+en-GB
+es-MX
+fr-BE
+it-CH
+nl-BE
+nn-NO
+pt-PT
+sr-SP-Latn
+sv-FI
+az-AZ-Cyrl
+se-SE
+ms-BN
+uz-UZ-Cyrl
+quz-EC
+ar-EG
+zh-HK
+de-AT
+en-AU
+es-ES
+fr-CA
+sr-SP-Cyrl
+se-FI
+quz-PE
+ar-LY
+zh-SG
+de-LU
+en-CA
+es-GT
+fr-CH
+hr-BA
+smj-NO
+ar-DZ
+zh-MO
+de-LI
+en-NZ
+es-CR
+fr-LU
+bs-BA-Latn
+smj-SE
+ar-MA
+en-IE
+es-PA
+fr-MC
+sr-BA-Latn
+sma-NO
+ar-TN
+en-ZA
+es-DO
+sr-BA-Cyrl
+sma-SE
+ar-OM
+en-JM
+es-VE
+sms-FI
+ar-YE
+en-CB
+es-CO
+smn-FI
+ar-SY
+en-BZ
+es-PE
+ar-JO
+en-TT
+es-AR
+ar-LB
+en-ZW
+es-EC
+ar-KW
+en-PH
+es-CL
+ar-AE
+es-UY
+ar-BH
+es-PY
+ar-QA
+es-BO
+es-SV
+es-HN
+es-NI
+es-PR
+zh-CHT
+af-za
+ar-ae
+ar-bh
+ar-dz
+ar-eg
+ar-iq
+ar-jo
+ar-kw
+ar-lb
+ar-ly
+ar-ma
+ar-om
+ar-qa
+ar-sa
+ar-sy
+ar-tn
+ar-ye
+az-az-cyrl
+az-az-latn
+be-by
+bg-bg
+bn-in
+bs-ba-latn
+ca-es
+cs-cz
+cy-gb
+da-dk
+de-at
+de-ch
+de-de
+de-li
+de-lu
+div-mv
+el-gr
+en-au
+en-bz
+en-ca
+en-cb
+en-gb
+en-ie
+en-jm
+en-nz
+en-ph
+en-tt
+en-us
+en-za
+en-zw
+es-ar
+es-bo
+es-cl
+es-co
+es-cr
+es-do
+es-ec
+es-es
+es-gt
+es-hn
+es-mx
+es-ni
+es-pa
+es-pe
+es-pr
+es-py
+es-sv
+es-uy
+es-ve
+et-ee
+eu-es
+fa-ir
+fi-fi
+fo-fo
+fr-be
+fr-ca
+fr-ch
+fr-fr
+fr-lu
+fr-mc
+gl-es
+gu-in
+he-il
+hi-in
+hr-ba
+hr-hr
+hu-hu
+hy-am
+id-id
+is-is
+it-ch
+it-it
+ja-jp
+ka-ge
+kk-kz
+kn-in
+kok-in
+ko-kr
+ky-kg
+lt-lt
+lv-lv
+mi-nz
+mk-mk
+ml-in
+mn-mn
+mr-in
+ms-bn
+ms-my
+mt-mt
+nb-no
+nl-be
+nl-nl
+nn-no
+ns-za
+pa-in
+pl-pl
+pt-br
+pt-pt
+quz-bo
+quz-ec
+quz-pe
+ro-ro
+ru-ru
+sa-in
+se-fi
+se-no
+se-se
+sk-sk
+sl-si
+sma-no
+sma-se
+smj-no
+smj-se
+smn-fi
+sms-fi
+sq-al
+sr-ba-cyrl
+sr-ba-latn
+sr-sp-cyrl
+sr-sp-latn
+sv-fi
+sv-se
+sw-ke
+syr-sy
+ta-in
+te-in
+th-th
+tn-za
+tr-tr
+tt-ru
+uk-ua
+ur-pk
+uz-uz-cyrl
+uz-uz-latn
+vi-vn
+xh-za
+zh-chs
+zh-cht
+zh-cn
+zh-hk
+zh-mo
+zh-sg
+zh-tw
+zu-za
+zh-CHS
+ar-SA
+bg-BG
+CONOUT$
+ASUSOptimization
+ATKWMIACPIIO
+ATK0100 Service Synchronized Event
+Global\ASUS ASLDRSrv Launch UserSession Apps Event
+\\.\ATKACPI\ASLDSRV
+t{3A7E73B6-3A04-49ED-811E-CC39F7EA2E34}
+ChargingRate
+ChargingSmart
+PromptACInCount
+PromptDCOutCount
+PromptFullChargeCount
+PromptDate
+PromptACInDate
+PromptDCOutDate
+PromptSmart
+SOFTWARE\ASUS\ASUSExpertPanel
+DisplayName
+ASUS ExpertPanel
+BatteryConnectorPrompt
+%hu/%hu/%hu %hu:%hu:%hu:%hu
+"%04d/%02d/%02d %02d:%02d:%02d:%03d"
+BatteryHealthCharging
+FanProfile
+FanProfileDC
+SurfaceTemperatureControl
+OperatingMode
+MuxSwitch
+HibernateHelper
+MemoryAllocatedToGPU
+SharedMemoryAllocation
+AINoiseCancelingMicrophone
+AINoiseCancelingSpeaker
+SoundModes
+VolumeBooster
+ASUSOLEDCare
+OLEDFlickerFreeDimming
+OLEDFlickerFreeDimming2nd
+TargetMode
+Splendid
+Splendid2nd
+Tru2Life
+DisplayRefreshRate
+AMDFluidMotionFrames
+ASUSAiSenseCamera
+AdaptiveEdgeBrightness
+SmartBrightnessControl
+TaskFirst
+WiFiSmartConnect
+WiFiRangeboostSensor
+Touchpad
+NumberPadLock
+StylusLock
+SliderLock
+FunctionKeyLock
+AutomaticKeyboardBacklight
+KeyboardBacklightSleepMode
+AutoLockKeyboardAndTouchpad
+IntelligentPowerButton
+PresenceDetection
+HumanPresence
+powerperformance
+audio
+oled
+video
+connectivity
+inputdevicesettings
+privacysecurity
+force
+Main
+legal
+argument
+time
+category
+manufacturer
+version
+default
+timeout
+streamdetected
+powermoderelated
+smart
+valuedc
+value
+source
+shift
+taskbar
+manual
+eyecare
+colorspace
+ereading
+hdrcolorspace
+%s\ASUS\ASUS System Control Interface\AsusOptimization\Customization.ini
+tCollectBICustomization
+KeyCountReservedEx
+KeyCountReserved
+KeyCountSendEx
+KeyCountSend
+SecurityBI
+CollectBIPeriod
+KeyCountDate
+OLEDPWMPrompt
+PriorKeybdLightLevel
+AutoKeybdLight
+SOFTWARE\ASUS\DeviceLighting
+AutoBrighten
+AutoDim
+AutoKeybdLightBrightenPrompt
+AutoKeybdLightDimPrompt
+AutoKeybdLightEx
+AutoKeybdLightSection
+UX8406
+UX8407
+HT7407
+UX8200
+KeybdBatteryThreshold
+KeybdBatteryAutoLight
+CameraShutter
+CameraMaskLED
+CameraScreenXpert
+SOFTWARE\Classes\CLSID\%s\InProcServer32
+{679E3D4C-DD35-4970-88B5-78BBB8887206}
+%s\ASVidDMFT.dll
+%s\libarcsoft_video_enhance.dll
+SOFTWARE\ArcSoft\ASVidDMFT\Settings
+VideoBokeh
+EyeCorrection
+AutoZoom
+NightVideo
+T3300
+T3304
+E5202WHA
+E5402WHA
+B3402FEA
+sCameraIntelligent
+{F0811008-E0BE-4C12-B07F-D8139040DC96}
+{476665C3-78BF-452F-8FB3-F67A027A200E}
+{54410524-7BED-4C6C-BA5C-EA940279DF86}
+{AA488B70-412C-4751-930E-13D11C4B532A}
+{4DF2C18A-E5C9-444B-B739-811382A0553F}
+{D6424F3C-B478-4817-94F2-7ED9E184217A}
+S-1-5-19\Software\MorphoInc
+PIPES
+{937A7BC8-5258-448A-bE9A-C54BCDCA47B9}
+SOFTWARE\Mirametrix\DMFT\IPC
+FaceBeautification
+UserFraming
+BackgroundBlur
+FaceIllumination
+CameraPromptCount
+AutoRefreshRate
+MultipleRefreshRate
+SOFTWARE\Microsoft\Windows\CurrentVersion\AutoRotation\NonPreserve
+LastAutoRequest
+SOFTWARE\Microsoft\Windows\CurrentVersion\AutoRotation
+Enable
+%s %s
+SOUNDWIRE\SDCA_06&MAN_01FA&FUNC_4243&TYPE_03&VER_01&ADR_02
+SOUNDWIRE\SDCA_10&MAN_01FA&FUNC_4243&TYPE_03&VER_01&ADR_02
+SOUNDWIRE\SDCA_FUNCTION_10&MAN_01FA&FUNC_4243&TYPE_03&VER_01&ADR_02
+SOUNDWIRE\SDCA_FUNCTION_10&MAN_025D&FUNC_0721&TYPE_03&VER_01&ADR_02
+SOUNDWIRE\SDCA_10&MAN_025D&FUNC_0721&TYPE_03&VER_01&ADR_02
+SOUNDWIRE\SDCA_FUNCTION_10&MAN_0102&FUNC_0001&TYPE_03&VER_00&ADR_02
+SOUNDWIRE\SDCA_FUNCTION_10&MAN_0102&FUNC_5572&TYPE_03&VER_00&ADR_02
+&VEN_8086&
+VEN_1002&
+VEN_1022&
+DEVTYPE_0007
+DEVTYPE_0004
+%s%s
+eAINoiseCanceling
+MicrophoneEffectKeyIGO
+MicrophoneEffectKey
+MicrophoneEffectKeyQCOM
+}.BTHENUM\
+{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5
+{c876062a-a276-4ed6-b15b-3962e69007f8},2
+{D38F837A-9439-4256-8D63-DD5885442FA2}
+{348C62B2-0B77-466D-A7DB-E2AB84498212}
+FanOverboost
+UX3407QA
+{414EB175-3A3D-45E7-9B10-5C4166941823}
+{FC6F9CAF-F868-45A3-B88F-E82E7358EBB9}
+Global\MyASUSSysDiagFanDustRemovalEvent
+ntdll
+QuietFanDC
+QuietFan
+QuietFanSupported
+QuietFanPrompt
+QuietFanSlatePrompt
+DynamicPerformanceThreshold
+QuietFanPowerMode
+QuietFanHotkeyPrompt
+SOFTWARE\ASUS\ARMOURY CRATE ProArt Service\ThrottlePlugin\ROG ATKStatus
+ThrottleModeOnAC
+ThrottleModeOnDC
+HasBeenUsed
+\ASUS\Armoury Crate Config\Data\InitialSetting.ini
+ThermalSensor
+ThermalSensorLimit
+DesktopFan
+{4d36e968-e325-11ce-bfc1-08002be10318}
+\VEN_8086&
+SYSTEM\CurrentControlSet\Control\Class\%s
+DedicatedSegmentSize
+ResetFrameBuffer
+FrameBufferSupported
+SYSTEM\CurrentControlSet\Control\GraphicsDrivers\MemoryManager
+SystemPartitionCommitLimitPercentage
+SystemPartitionCommitLimitPercentageMax
+SOFTWARE\Intel\IntelGraphicsSoftware
+EnableSharedMemory
+ResetSharedMemory
+HidKeybdExist
+Global\AacNBHalMutex
+FxProperties
+Properties
+Capture
+Render
+SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio
+%s\%s\%s\%s
+{F005D60E-B43A-46CF-BAD3-6ACB1D314511}
+{FB19AA08-04A2-4810-8846-DF71A3DA56DB}
+{FD278210-3175-4909-B46A-DF2CA8C20D46}
+{FC6D7D4E-5D4B-4CF6-AC04-7A585769B45F}
+SYSTEM\CurrentControlSet\Control\intelliGo
+SW_ModeType
+onBoardMicSupportFunc
+isThirdMicSupportFunc
+Audio_Architecture_Ver
+voiceprinting_enroll_status
+SOFTWARE\Classes\AudioEngine\AudioProcessingObjects
+%s\%s
+FriendlyName
+Intelligo
+SYSTEM\CurrentControlSet\Control\Class\{5989fce8-9cd0-467d-8a6a-5419e31529d4}
+%s\Classes\CLSID\%s\InProcServer32
+{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},5
+{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},6
+{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},7
+{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},13
+{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},14
+{d04e05a6-594b-4fb6-a80d-01af5eed7d1d},15
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},1
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},300
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},3
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},4
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},600
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},400
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},100
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},9991
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},2
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},500
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},200
+{e3c9c164-ad30-4aee-863e-01e4b0847f62},5
+{4d99d9d2-c5de-4a46-8e6e-6d7307fe73ff}
+VoicePrintEnabled
+{7840c7e1-1d49-471d-b266-9dad6c084569},1
+{7840c7e1-1d49-471d-b266-9dad6c084569},0
+Global\AsLdrSrv_NamedPipeMux
+\\.\pipe\AsLdrSrv_NamedPipeCommand
+{%08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x}
+Session\%d\ASUS SimpleThermalIRSensor Application Event
+Global\AsMonStartupTask_NamedPipeMux
+%s_0x%x
+\\.\pipe\AsMonStartupTask_NamedPipeCommand
+UX7602
+%s\ntdll.dll
+DesktopLEDBar
+VID_0B05&PID_8835
+dAPanelOLED
+SOFTWARE\ASUS\ASUS System Control Interface\AsusOptimization\Audio
+LaptopMode
+Session\%d\ASUS Exclusive Lighting Effect Event
+B5402CEA
+B5402FEA
+B5602CEA
+B5602FEA
+B5402CBA
+B5402FBA
+B5602CBA
+B5602FBA
+B5402CVA
+B5402FVA
+B5602CVA
+B5602FVA
+TurnOffKeybdLightDC
+TurnOffKeybdLight
+TurnOffKeybdLightMode
+TurnOffLighting
+ApplyMode
+DCModeSwitch
+HidKeybdLightLevel
+KeybdLightLevel
+OOBEKeybdLight
+OOBECompleteDate
+dEnableUefiLogDebug
+%s\ASUS\ASUS System Control Interface\log
+%s\ASUS
+\ASUS System Control Interface
+\log
+%s\AsusUefiLog.txt
+Global\ASUS ASLDRSrv Laptop Mode Event
+Global\ASUS ASLDRSrv Mode Change Event
+Global\ASUS ASLDRSrv App ExitEvent
+Global\ASUS ASLDRSrv ScreenPad Power Event
+Global\ASUS ASLDRSrv ScreenPad Display Event
+Global\ASUS ASLDRSrv ScreenPad Display Support Event
+Global\ASUS ASLDRSrv ScreenPad Switching Event
+Global\ASUS AsHidSrv Toggle PTP Event
+Global\ASUS AsHidSrv KeybdLight Level Change Event
+Global\ASUS AsHidSrv Keyboard Lock Change Event
+Global\ASUS AsHidSrv Rollover Change Event
+Global\ASUS AsHidSrv Arrow Key Change Event
+Global\ASUS AsHidSrv Fn Switch Change Event
+Global\ASUS AsHidSrv Microphone Mute Change Event
+Global\ASUS AsHidSrv Camera Status Change Event
+Global\ASUS AsHidSrv Monitor Status Change Event
+Global\ASUS AsHidSrv OOBE Complete Change Event
+Global\ASUS AsHidSrv Device List Empty Event
+Global\ASUS AsHidSrv Auto Lock Keyboard Change Event
+Global\ASUS AsHidSrv KeybdLight Idle Time Change Event
+Global\ASUS ASLDRSrv Battery Health Charging Supported Event
+Global\ASUS ASLDRSrv Battery Health Charging Full Charge Event
+Global\ASUS ASLDRSrv Battery Health Charging Deferred Event
+Global\ASUS ASLDRSrv Battery Health Charging Smart Event
+Global\ASUS ASLDRSrv Battery Health Charging Smart Prompt Event
+Global\ASUS ASLDRSrv Battery Connector Status Event
+Global\ASUS ASLDRSrv Advanced Color Event
+Global\ASUS ASLDRSrv CPanel Advanced Color Event
+Global\ASUS ASLDRSrv Splendid Mode Apply Event
+Global\ASUS ASLDRSrv Splendid CPanel Mode Apply Event
+Global\ASUS ASLDRSrv Splendid Gdi Api Event
+Global\ASUS ASLDRSrv ProArt App Event
+Global\ASUS ASLDRSrv Link To MyASUS Status Event
+Global\ASUS ASLDRSrv Link To MyASUS Status Change Event
+Global\ASUS ASLDRSrv Smart Antenna App Event
+Global\ASUS ASLDRSrv Slate Indicator Event
+Global\ASUS ASLDRSrv Book Indicator Event
+Global\ASUS ASLDRSrv Camera Shutter Power Event
+Global\ASUS ASLDRSrv Camera Mask Status Event
+Global\ASUS ASLDRSrv Camera Privacy Status Event
+Global\ASUS ASLDRSrv Camera Effect Prompt Event
+Global\ASUS ASLDRSrv Power Mode Change Event
+Global\ASUS ASLDRSrv OLED Protection Event
+Global\ASUS ASLDRSrv NVIDIA Whisper Mode Event
+Global\ASUS ASLDRSrv Fan Mode DC Event
+Global\ASUS ASLDRSrv Fn Plus F Event
+Global\ASUS ASLDRSrv Exclusive APanel Event
+Global\ASUS ASLDRSrv Multiple Refresh Rate Event
+Global\ASUS ASLDRSrv Multiple Refresh Rate Second Event
+Global\ASUS ASLDRSrv KeybdLight Idle Behavior Change Event
+Global\ASUS ASLDRSrv KeybdLight Idle Customize Event
+Global\ASUS ASLDRSrv KeybdLight Auto Behavior Change Event
+Global\ASUS ASLDRSrv Display Orientation Status Event
+Global\ASUS ASLDRSrv UMA Switching Event
+Global\ASUS ASLDRSrv Optimized Switching Event
+Global\ASUS ASLDRSrv Precision Touchpad UI Event
+Global\ASUS ASLDRSrv Touchpad LED Event
+Global\ASUS ASLDRSrv LampArray Event
+Global\ASUS ASLDRSrv ScreenXpert UI Event
+Global\ASUS ASLDRSrv Alexa Status Change Event
+GZ302EA
+D940MX
+UX9702
+ProArt
+MINIPC
+%s\Wldp.dll
+{4d36e97d-e325-11ce-bfc1-08002be10318}
+ACPI\ASUS2018
+ACPI\ASUS1000
+ACPI\ASUS2025
+GamingSeries
+%s\Powrprof.dll
+{ffffffff-ffff-ffff-ffff-ffffffff}
+{961CC777-2547-4F9D-8174-7D86181b8A7A}
+{00000000-0000-0000-0000-000000000000}
+{DED574B5-45A0-4F42-8737-46345C09C238}
+GX651
+HT5306
+ChkExternalDisplay
+GraphicsModeSupported
+GraphicsOptimizedMode
+GraphicsModeResult
+GraphicsDGPUProcessSnapshot
+GraphicsDGPUProcess
+Session\%d\ASUS AsMonStartupTask Non Administrator Event
+PCI\VEN_10DE&
+PCI\VEN_8086&
+PCI\VEN_1002&
+SYSTEM\CurrentControlSet\Enum\%s
+Capabilities
+home
+wait
+norestart
+SOFTWARE\ASUS\ASUS System Control Interface\AsusOptimization\RpcMapping
+0x%XInt
+0x%XStr
+SmartAntenna
+AppInstalledDir
+%s\B9ECED6F.ASUSPCAssistant_%d.%d.%d.%d_x64__qmba6cd70vzyy
+WiFiRoaming
+RadioFrequencyPowerTable
+SOFTWARE\ASUS\GameFirst
+Path
+SOFTWARE\ASUS\GameFirst V
+SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Turbo LAN
+Intel Connectivity Service
+Intel Connectivity Network Service
+DataFocus
+B5604CMA
+B5604CVA
+B5604CVF
+B5404CMA
+B5404CVA
+B5404CVF
+B3604CMA
+B3604CVA
+B3604CVF
+B3404CMA
+B3404CVA
+B3404CVF
+BR1204CGA
+BR1204FGA
+BR1104CGA
+BR1104FGA
+B3402FVA
+L5404CHA
+B9403CVAR
+ASUS\ASUS System Control Interface\AsusOptimization\Splendid
+%s\%s\ASUS_PowerSaving.json
+OptimalBrightness
+SeShutdownPrivilege
+LowBatteryAction
+SYSTEM\CurrentControlSet\Services
+SOFTWARE\ASUS\ASUS System Control Interface\AsusOptimization\ASUS Keyboard Hotkeys
+InstalledDir
+AdvancedELPLevel
+AdvancedELPSupported
+ArrowKeySwitch
+AutoLockKeybd
+EnableChkAdapter
+FnSwitch
+FnSwitchPrompt
+HibernateHelperPrompt
+KeyCountHighDate
+KeyCountLowDate
+InstantFullChargeTime
+LastAdaptiveLock
+LastAdaptiveWake
+LidClosePrompt
+MaxRefreshRateInternal
+MaxRefreshRateSecond
+NKeyRollover
+OLEDPanel
+OLEDProtect
+OLEDProtectDate
+OLEDProtectHighDate
+OLEDProtectLowDate
+OLEDProtectScreensaver
+OLEDProtectPrompt
+PhysicalKey
+PixelShiftStartup
+PromptACInHighDate
+PromptACInLowDate
+PromptDCOutHighDate
+PromptDCOutLowDate
+PromptHighDate
+PromptLowDate
+SpeakerVolumeBoost
+SystemYear
+DeviceTouchpad
+DeviceTrackPoint
+InstalledConfigAction
+InstalledTaskScheduler
+InstantFullChargeTimeout
+InternalDisplayAdapterIdHigh
+InternalDisplayAdapterIdLow
+InternalDisplayAdapterId
+InternalDisplayId
+PromptACInRepeatedHours
+PromptDCOutRepeatedHours
+PromptRepeatedHours
+PromptShowMinutesAfterLogon
+ResetDefaultWithoutApp
+SecondDisplayAdapterId
+SecondDisplayId
+SecurityCheck
+Version
+SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\%s
+UninstallString
+SOFTWARE\ASUS\ASUS System Control Interface\AsusOptimization
+ASUS.pcInformation_qmba6cd70vzyy
+ncalrpc
+MyAsusOptimizationRpcEndpoint
+\B9ECED6F.ASUSPCAssistant_
+C:\Program Files\WindowsApps\B9ECED6F.ASUSPCAssistant_
+qmba6cd70vzyy\myasus\asusmyasus.exe
+qmba6cd70vzyy\myasus\myasus.exe
+%s, 0x%x, %d, success %d
+%s, 0x%x, %d, fail
+SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+UseOLEDTaskbarTransparency
+SOFTWARE\ASUS\ASUS System Control Interface\AsusOptimization\ScreenXpert
+FanMode
+BatteryCare
+Session\%d\ASUS AsMonStartupTask ScreenXpert Event
+TP3407SA
+TP3607SA
+TP3607SH
+S5406CA
+S5606CA
+UX8406CA
+UX3405CA
+S5406SA
+S5606SA
+SYSTEM\CurrentControlSet\Services\EllipticVPS
+%s\ServiceStatus
+EnabledInBios
+PluggedIn
+OnBattery
+%s\UserSettings\%s
+EnableLeave
+EnableApproach
+LockScreenTimeout
+Session\%d\ASUS AsMonStartupTask Splendid Event
+%s\%s\%s_my_sp_data.sys
+%s\spool\drivers\color\AsusICM\ForceUpdate.txt
+%s\spool\drivers\color
+%s\*.*
+_cmdef.icm
+.icm
+pqconfig.dv
+ASUS_
+%d %d
+H108
+%s %d
+ %d %d
+%d 0 %d
+%s Reset
+%d Reset
+CPanelMode
+Mode
+IsVideoEnhance
+CPanelColorTemperature
+ColorTemperature
+CPanelEyeCareLevel
+EyeCareLevel
+BWSupport
+CPanelBWEnable
+BWEnable
+CPanelBWContrast
+BWContrast
+CPanelBWColor
+BWColor
+HDRModeSupport
+CPanelHDRColorSpace
+HDRColorSpace
+IsCPanelHDRDefaultMode
+IsHDRDefaultMode
+SupportIntelCUI
+SupportAMD
+CMDEFICMExist
+IntelADLSup
+SupportNV
+CPanelLutDcScale
+LutDcScale
+CPanelColorSpaceMode
+ColorSpaceMode
+GMMP(CP)
+GMMP
+ICMTag
+CPanelICMExist
+ICMExist
+ColorSpace
+%d_%s,%d,%d,%d
+HBCS_OS
+HBCS_HDR
+IsSplendidInstall
+IsUWPSplendidInstall
+IsGameVisualInstall
+IcmFilename
+CPanelIcmFilename
+SupportVideoEnhance
+ModeSync
+PanelResetResult
+%d_%d_%d_%d_0x%x
+t%d_%d_0x%x
+Session\%d\ASUS AsMonStartupTask Panel Reset Complete Event %lld
+AsusSplendid.exe
+%s\mscms.dll
+\\.\PhysicalDrive0
+SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes
+ActivePowerScheme
+381b4222-f694-41f0-9685-ff5bb260df2e
+SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\%s
+5ca83367-6e45-459f-a27b-476b1d01c936
+4f971e89-eebd-4455-a8de-9e59040e7347
+7648efa3-dd9c-4e3e-b566-50f929386280
+29f6c1db-86da-48c5-9fdb-f2b67b1f44da
+238c9fa8-0aad-41ed-83f4-97be242c8f20
+3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e
+7516b95f-f776-4464-8c53-06167f40cc99
+%s\Wevtapi.dll
+Event/EventData/Data[@Name="Reason"]
+Event/System/TimeCreated/@SystemTime
+*[System[Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=506)]]
+System
+%s\ElanPointStickAPI.dll
+HID_DEVICE_UP:000D_U:0005
+HIDClass
+{745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Seamless
+\\.\AsusTPPC
+BTHLEDevice
+ImagePath
+SYSTEM\CurrentControlSet\Services\AsHidService
+AsHidService
+SYSTEM\CurrentControlSet\Services\ASLDRService
+ASLDRService
+@%s,-129
+SYSTEM\CurrentControlSet\Services\%s
+Start
+Description
+%s\ASUS\ATK Package\backup.ini
+%s\Wtsapi32.dll
+Winsta0\Default
+Winsta0\Screen-saver
+Winsta0\Winlogon
+AsusOptimizationStartupTask.exe
+"%s%s"
+"%s" -MonitorOff
+"%s" -MonitorOn
+"%s" -MonitorKeyboard
+"%s" -NumLock
+"%s" -StickCheck
+"%s" -NvidiaDDS
+"%s" -External%d
+"%s" -IdleCheck
+"%s" -KeyCheck
+"%s" -OLED
+"%s" -WhisperSupport
+"%s" -WhisperDisable
+"%s" -WhisperEnable
+"%s" -NumberPadSupport
+"%s" -NumberPadGet
+"%s" -NumberPadSet %d
+"%s" -RefreshRateSupport
+"%s" -RefreshRateSupport Second
+"%s" -RefreshRateSet %d
+"%s" -RefreshRateSet %d Second
+"%s" -DolbyBoostDisable
+"%s" -DolbyBoostEnable
+"%s" -DolbyBoostGEQ
+"%s" -StylusSupport
+"%s" -StylusGet
+"%s" -StylusSet %d
+"%s" -TouchpadFeatures
+"%s" -DiracBoostDisable
+"%s" -DiracBoostEnable
+"%s" -BIEvent
+"%s" -Orientation
+"%s" -BICustomization %d
+"%s" -DGPUUsage %d
+"%s" -SliderSupport
+"%s" -SliderGet
+"%s" -SliderSet %d
+"%s" -Landscape
+"%s" -AdvancedELPSupport
+"%s" -AdvancedELPSet %d %d
+"%s" -AdaptiveColor
+"%s" -OptimalSupport %d
+"%s" -OptimalSet %d
+"%s" -ToggleXGCCommand
+"%s" -ToggleXGCMessage
+ Second
+"%s" -HDRInit%s
+"%s" -HDRRetry%s
+"%s" -HDRReg%s
+%d %d %d %d
+-PanelFactory
+-PanelReset
+"%s" %s %s
+"%s%s" %s
+/startRun
+/stopRun
+AsusWiFiRangeboost.exe
+ "%s"
+AsusWiFiSmartConnect.exe
+AsusTaskFirst.exe
+"%s%s" %d "%s"
+"%s%s" %d
+sAsusHotkey.exe
+"%s%s" -BitLocker
+rC:\Windows
+powershell -Command "Suspend-BitLocker \"%C:\" -RebootCount 1"
+%s\WindowsApps
+\StringFileInfo\040904b0\PRODUCTVERSION
+%sAsusHotkey.exe
+schtasks /Create /TN "%s" /XML "%s"
+schtasks /Change /TN "%s" /TR "\"%s\" %s"
+schtasks /Delete /TN "%s" /F
+ASUS Optimization 36D18D69AFC3
+%s%s.xml
+-CancelShutdown
+AsusEC_X64
+%s\AsusECDLL\%s.dll
+SOFTWARE\ASUS\ASUSECDLL
+AsusECDLL_Installer_X64
+%s\AsusECDLL\%s.exe
+%s\user32.dll
+ACPI Notification through ATKHotkey from BIOS
+SeSystemEnvironmentPrivilege
+{3C901928-0243-4778-8ADC-BC2D3C6E6B0E}
+BluetoothPairingInfo
+{afd198ac-5f30-4e89-a789-5ddf60a69366}
+Bluetooth_
+SYSTEM\CurrentControlSet\Enum\SWD\RADIO
+%02x%02x%02x%02x%02x%02x
+SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Devices
+{607005d5-3f75-4b2e-98f0-85ba66797a3e}
+MyASUSStaticField
+ArmouryCrateStaticField
+AS000600C4
+VS_VERSION_INFO
+StringFileInfo
+040904b0
+CompanyName
+ASUSTeK COMPUTER INC.
+FileDescription
+ASUS Optimization
+FileVersion
+2.1.78.0
+InternalName
+AsusOptimization.exe
+LegalCopyright
+ ASUSTeK COMPUTER INC. All rights reserved.
+OriginalFilename
+AsusOptimization.exe
+ProductName
+ASUS Optimization
+ProductVersion
+2.1.78.0
+VarFileInfo
+Translation
+DPoskytuje r
+nosti p
+soben
+ a funkce konfigurace hardwaru.
+le testreszab
+si lehet
+geket 
+s hardverkonfigur
+s funkci
+kat biztos
+CZapewnia r
+ne opcje personalizacji i funkcje konfiguracji sprz
+OFurnizeaz
+ diverse op
+iuni de personalizare 
+i func
+ii de configurare hardware.
+JPoskytuje r
+zne mo
+nosti prisp
+sobenia a funkcie hardv
+rovej konfigur
+cie.
+UOfrece diversas opciones de personalizaci
+n y funciones de configuraci
+n de hardware.
+XGiver brugeren forskellige tilpasningsindstillinger og hardwarekonfigurationsfunktioner.
+TBietet verschiedene Personalisierungsoptionen und Hardware-Konfigurationsfunktionen.
+MProvides various personalization options and hardware configuration features.
+KTarjoaa erilaisia mukautusvaihtoehtoja ja laitteiston kokoonpanotoimintoja.
+ZOffre diverses options de personnalisation et fonctionnalit
+s de configuration mat
+rielle.
+RFornisce varie opzioni di personalizzazione e funzioni di configurazione hardware.
+IBiedt diverse personalisatieopties en functies voor hardwareconfiguratie.
+STilbyr ulike alternativer for tilpassing og funksjoner for maskinvarekonfigurasjon.
+QOferece diversas op
+es de personaliza
+o e recursos de configura
+o de hardware.
+FErbjuder olika personaliseringsalternativ och h
+rdvarukonfigurationer.
+NMenyediakan berbagai opsi personalisasi dan fitur konfigurasi perangkat keras.
+VOferece v
+rias op
+es de personaliza
+o e funcionalidades de configura
+o de hardware.
+itli ki
+iselle
+tirme se
+enekleri ve donan
+m yap
+land
+rma 
+zellikleri sunar.
+NCung c
+p nhi
+y ch
+nh n
+ng c
+nh ph
+ng kh
+c nhau.
+SubC
+*ASUSTeK Computer Inc
+SubC

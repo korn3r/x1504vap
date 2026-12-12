@@ -306,3 +306,123 @@ The work should proceed in evidence-driven layers:
 - [WMI0 MF11 operation analysis](wmi0-mf11-operations.md)
 - [ASUS WMI0 buffer interface — Level 16](../docs/16-asus-wmi0-buffer-interface.md)
 - [ACPI research status](../docs/RESEARCH-STATUS.md)
+
+
+## 2.6. AsusOptimization.exe — user-mode WMI bridge and configuration-directory check
+
+**Evidence files:**
+- `windows-drivers/AsusOptimization/AsusOptimization.exe`
+- `windows-drivers/AsusOptimization/functions2.txt`
+- `windows-drivers/AsusOptimization/AsusOptimization-api-calls.txt`
+- `win-drv-dump.txt`
+
+### 2.6.1. Connection to AsusWmiAcpi.sys
+
+Static analysis of `AsusOptimization.exe` identified a low-level helper at VA `0x140006C40` that constructs a request and calls `DeviceIoControl` with IOCTL `0x22240C`. Its arguments are:
+
+| Register / argument | Meaning |
+|---|---|
+| `RCX` | WMI MethodId |
+| `RDX` | Payload pointer |
+| `R8D` | Payload length |
+| `R9` | Output buffer |
+| stack argument | Pointer to output size |
+
+Two wrappers were identified:
+- `0x140006E10`: sends MethodId `DSTS` with a 4-byte Device ID.
+- `0x140006EB0`: sends MethodId `DEVS` with an 8-byte payload `[DeviceID, value]`.
+
+This matches the `0x22240C` IOCTL bridge in `AsusWmiAcpi.sys`, which passes the MethodId and payload to `IoWMIExecuteMethod`.
+
+### 2.6.2. WMI identity and ACPI correlation
+
+The driver opens WMI method GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66` with execute access. It also registers for notifications using GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C`.
+
+Both GUIDs match entries in the `_WDG` buffer of DSDT device `ATKD` (`_HID = "PNP0C14"`, `_UID = "ATK"`). The driver instance string is `ACPI\\pnp0c14\\ATK_0`, consistent with that ACPI device.
+
+The DSDT `ATKD.WMNB` dispatcher recognizes MethodIds including `INIT`, `BSTS`, `SFUN`, `WDOG`, `OSVR`, `DSTS`, and `DEVS`. The EXE callsite dump contains calls using these methods. For `DSTS` and `DEVS`, the Device ID is a separate payload field, not the WMI MethodId.
+
+### 2.6.3. Device ID observations
+
+The EXE callsites include numerous Device IDs passed to `DSTS` and `DEVS`. A partial extraction is recorded in the analysis notes; dynamic values and indirect call paths mean the lists should not yet be treated as a complete feature map.
+
+Direct DSDT correlations established so far include:
+
+| Device ID | Firmware path / observed behavior | Confidence and caveat |
+|---|---|---|
+| `0x00050021` | `GLKB()` / `SLKB()`, reading/writing EC address `0x9042` | Keyboard-backlight path confirmed; full GUI meaning of every caller not established |
+| `0x00050011` | DEVS path updates `BLCT` | Firmware correspondence confirmed; user-facing meaning needs further tracing |
+| `0x00040017` | DSTS reads EC `0x07CE` bit 1; DEVS also uses SMI command `0x09020007` | Exact feature label unresolved |
+| `0x00100023` | DSTS/DEVS paths issue SMI commands `0x9601` / `0x9602` via `W15H` | Operation path confirmed; feature label unresolved |
+| `0x00120057` | `SRSC()` battery charge-threshold path; EC writes include `0x038F`, `0x07E5`–`0x07E7`; battery notification `0x80` | Firmware path confirmed; application bitmask semantics still being mapped |
+| `0x00110019` | `FANL()`; writes EC `0x08F4`, invokes profile-related methods, updates `ODV0`, notifies `IETM` | Side effects confirmed; exact mapping of app values to profile names remains open |
+| `0x00100021` | DEVS path calls `SKEY()` | Firmware dispatch confirmed; exact UI label unresolved |
+| `0x00100013` | DEVS path calls `SPTP()`; argument 2 changes EC `0x0470`–`0x047A` and invokes `ECXT()` | Firmware path confirmed; semantic label unresolved |
+
+Unknown Device IDs may be routed through the DSDT SMI fallback (`WNVA=0x9603`, operation selector in `WNVB`, Device ID in `WNVC`, followed by `W15H()`). Therefore, an ID without a direct DSDT branch must not automatically be classified as unsupported.
+
+### 2.6.4. Registry-backed application settings
+
+A common registry helper at `0x140044430` opens:
+
+```text
+HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys
+```
+
+The helper at `0x140044520` uses `RegQueryValueExW`. The configuration routine at `0x140044C60`:
+1. Opens this key read-only and reads a large set of settings.
+2. Applies per-value validation, range checks, and fallback defaults.
+3. Closes the read handle.
+4. Creates/opens the same key with `KEY_ALL_ACCESS`.
+5. Writes a broad normalized configuration set back, including settings for charging, fan behavior, keyboard lighting, OLED protection, display refresh rates, prompts, and other features.
+
+This is strong evidence of a registry configuration load/validation/normalization routine. It is not safe to assume every value is rewritten unconditionally without checking the individual branches. Examples of observed validation include:
+- `OLEDProtectScreensaver`: accepts 60–3600; otherwise uses 1800.
+- `OLEDProtectPrompt`: accepts values up to 3; otherwise uses a preinitialized default.
+- `OOBEKeybdLight`: accepts values up to 2.
+- `OptimalBrightness` and `PixelShiftStartup`: accept 0 or 1.
+- `PriorKeybdLightLevel`: accepts values up to 3; otherwise uses `0x100`.
+- `QuietFan` and `QuietFanDC`: accept values up to 3.
+- `QuietFanPowerMode`: accepts values up to 3.
+- Several date values are read as QWORDs, with fallback reconstruction from legacy high/low DWORD values.
+
+The registry helper at `0x14001B530` reads either `QuietFan` or `QuietFanDC` depending on its flag, and extracts bit 21 when an output pointer is supplied. This establishes that the settings are consumed by application logic; it does not yet prove the exact correspondence between each registry value and a firmware Device ID/value.
+
+A separate registry path is used by another helper:
+
+```text
+HKLM\\SOFTWARE\\ASUS\\ARMOURY CRATE ProArt Service\\ThrottlePlugin\\ROG ATKStatus
+```
+
+That path contains values `ThrottleModeOnAC`, `ThrottleModeOnDC`, and `HasBeenUsed`; it must not be conflated with the ASUS Keyboard Hotkeys key.
+
+### 2.6.5. `InstalledDir` check before configuration refresh
+
+Function `0x140055450` contains a conditional call to the large configuration routine `0x140044C60`. The relevant code is at `0x1400554D3`–`0x1400555BB`.
+
+The function:
+1. Obtains the current executable path into a local UTF-16 buffer. The call at `0x14005539C` has the argument pattern of `GetModuleFileNameW(NULL, buffer, 0x104)`; the same path-processing helper sequence appears in the later block.
+2. Derives a directory string from that path using the last backslash (`0x5C`) and a copy helper.
+3. Opens the ASUS Keyboard Hotkeys registry key through `0x140044430`.
+4. Reads registry value `InstalledDir` (string address `0x140085928`) through `0x140044680`.
+5. Compares the registry string with the directory derived from the current executable path, character by character as UTF-16.
+
+The branch behavior is important:
+- If opening the key fails, or reading `InstalledDir` fails, execution reaches `0x140044C60`.
+- If the strings differ, the function waits on a global handle at `0x1400982C0`, then calls `0x140044C60`.
+- If the strings match, the configuration routine is skipped.
+
+The global handle is passed as the first argument to an indirect API call at IAT slot `0x140073630`, with a DWORD timeout (500, 5000, and other values occur at other callsites). The observed comparison against return value `0x102` elsewhere is consistent with `WAIT_TIMEOUT`, so the API is strongly identified as `WaitForSingleObject`; the import name should still be captured explicitly in the import-table notes. The handle is initialized through IAT slot `0x140073620` at startup; its exact creation API/object type remains to be confirmed.
+
+The string at `0x14007D178` is the terminating UTF-16 NUL of `ConnectorPrompt` (which begins at `0x14007D150`). In the comparison-mismatch path it is used only as a zero-character comparison to select the wait timeout (500 versus 5000 ms), not as a version string or registry value.
+
+**Interpretation:** `InstalledDir` is checked against the directory of the running executable. A missing key/value or a directory mismatch triggers the registry configuration routine. This is consistent with configuration refresh/initialization when the installed application location changes. The exact purpose of the global synchronization object and the initialization API at `0x140073620` remain open.
+
+### 2.6.6. Current unresolved points
+
+- Resolve import names for IAT slots `0x140073350`, `0x140073620`, and `0x140073630` from the PE import table.
+- Identify the global synchronization object's creation API and object type.
+- Recover the complete caller/call graph for `0x140044C60` and determine whether there are other callsites.
+- Continue mapping the `0x00120057` return bitmask and the app's fan/profile state values.
+- Trace each relevant application setting through its consumer to `DSTS`/`DEVS`, DSDT dispatch, and any SMI/EC side effects.
+- Continue static analysis of the remaining package executables and kernel drivers; this EXE thread is one part of the wider Windows-driver workstream.

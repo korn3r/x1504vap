@@ -399,7 +399,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 ### 4.23 PEPD L0IX Buffer and Intel PMC S0ix DSM
 
-**Status:** Intermediate investigation in progress; detailed evidence is preserved in [PEPD L0IX / Intel PMC S0ix DSM research](../research/pepd-l0ix-s0ix-dsm.md).
+**Status:** Partially integrated into [Level 10 — GNVS and Platform Configuration](10-gnvs-and-platform-configuration.md), Section 7; detailed buffer bytes, runtime debugfs observations, and evidence boundaries remain in [PEPD L0IX / Intel PMC S0ix DSM research](../research/pepd-l0ix-s0ix-dsm.md).
 
 **Confirmed / strongly supported:**
 - PEPD _DSM UUID 57a6512e-3979-4e9d-9708-ff13b2508972, function 1, returns a 192-byte L0IX buffer.
@@ -409,7 +409,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - With dynamic debug enabled before probe, neither _DSM failure branch was reported and the driver initialized, strongly supporting a successful 192-byte Buffer return.
 - Manual unbind followed by bind fails because pmc_core_probe() has a function-local static device_initialized flag that is not reset by pmc_core_remove(). Reloading the module resets it.
 
-**Pending:** Identify the L0IX buffer producer and DWORD semantics; establish whether the kernel's copied 192-byte buffer is byte-for-byte identical to the separate acpi_call snapshot. The initially empty substate_requirements output was identified as a Linux kernel bug and the user reports that the corrective patch has been applied. No direct physical-memory or MMIO reads are permitted.
+**Pending:** Identify the L0IX buffer producer and DWORD semantics; establish whether the kernel's copied 192-byte buffer is byte-for-byte identical to the separate acpi_call snapshot. The initially empty `substate_requirements` output was identified as a Linux kernel bug and the corrective patch has been applied; this issue is closed. No direct physical-memory or MMIO reads are permitted.
 
 ### 4.22 Display Brightness Notification — Page 15
 

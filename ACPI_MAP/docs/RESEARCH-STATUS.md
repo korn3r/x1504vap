@@ -67,7 +67,15 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 ### 4.4 CPU and Power Management — Page 05
 
-**Documented:** Processor namespace, CPPC/HWP, P-state and C-state investigation, and the firmware-defined ACPI power-constraint profile mechanism.
+**Documented:** Processor namespace, CPU AML fragments, CPPC/HWP, legacy P-state interfaces, C-state runtime mapping, and the firmware-defined ACPI power-constraint profile mechanism.
+
+**CPPC/HWP findings (2026-12-12), integrated into Page 05, Sections 4–6:**
+- `SSDT8` (`CpuRef/CpuSsdt`) embeds the `CPU0HWP` and `APHWP` AML fragments. `ssdt19.dsl` (`Cpu0Hwp`) defines the common 23-element CPPC revision-3 packages and `GCPC()`; `ssdt18.dsl` (`ApHwp`) forwards processor-specific `_CPC` methods to the common method.
+- Runtime `GCPC()` inputs include `INFS=1`, `CORE=0x0F`, `NMFQ=1400) MHz, `SFBC=17), `SFSC=9), `RFBC=31), and `RFSC=25). The observed `CFGD`, `ITBM), and `LMPS` select the `CPC3` package.
+- Linux CPPC values: P-core highest/nominal/guaranteed performance 64/17/18, reference performance 31, nominal frequency 1400 MHz; E-core 38/9/9, reference performance 25, nominal frequency 1400 MHz. Lowest Nonlinear Performance varies per logical CPU.
+- HWP is enabled (`IA32_PM_ENABLE=1)). All P-core requests are `0x4006` (min 6, max 64, EPP 0); all E-core requests are `0x2604` (min 4, max 38, EPP 0). HWP Most Efficient Performance was observed to vary between repeated reads and is not equated with CPPC Lowest Nonlinear Performance.
+- Linux 7.3.8 `intel_pstate` is active. Its HWP scaling and rounding explain `base_frequency=1400 MHz` for P-cores and `900 MHz` for E-cores, despite firmware `NMFQ=1400 MHz) for both classes. The sysfs attribute is driver-derived, not a direct copy of CPPC Nominal Frequency.
+- The legacy `_PPC`, `_PCT`, and `_PSS` findings are now also summarized in Page 05, Section 7. The observed runtime used active `intel_pstate` with HWP enabled; the exact role of legacy methods outside that path is not generalized.
 
 **ACPI power-profile findings now included in Page 05:**
 - SSDT9 methods `PPCC`, `CPL0()`–`CPL2()`, `TDPL()`, `STDP()`, and `CPNU()`.
@@ -79,8 +87,8 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 **C-state runtime mapping (2026-12-12), integrated into Page 05, Section 9:**
 - The active CPU AML source is the `CpuRef/CpuSsdt` package in `ACPI_DUMP/ssdt8.dsl`. Its `SSDT` package references the `CPU0CST` and `APCST` binary fragments. The files `ACPI_DUMP/ssdt16.dsl` (`Cpu0Cst`) and `ssdt21.dsl` (`ApCst`) are disassemblies of those fragments, not additional static firmware SSDTs. The separate `ssdt3.dsl` table has OEM Table ID `TbtTypeC`.
-- `CPU0CST` provides the common `\\_SB.PR00._CST` method. `APCST` conditionally defines `_CST` methods for `PR01`–`PR63`, each returning `\\_SB.PR00._CST`; runtime evaluation showed the same three-entry package for active `PR00`–`PR11`.
-- Runtime values: `\\_SB.CFGD=0x00695B97`, root-namespace `\\PF00=0x00001BBF`, `C6MW=0x21`, `C7MW=0x00`, and `CDMW=0x60`. Both `PF00 & 0x0200` and `PF00 & 0x0100` are nonzero. The first `If` branch in `CPU0CST` takes precedence over its `ElseIf`; all four templates are switched to FFH, while the returned package selects `C6TM` (not `C7TM`) and `CDTM`.
+- `CPU0CST` provides the common `\_SB.PR00._CST` method. `APCST` conditionally defines `_CST` methods for `PR01`–`PR63`, each returning `\_SB.PR00._CST`; runtime evaluation showed the same three-entry package for active `PR00`–`PR11`.
+- Runtime values: `\_SB.CFGD=0x00695B97`, root-namespace `\PF00=0x00001BBF`, `C6MW=0x21`, `C7MW=0x00`, and `CDMW=0x60`. Both `PF00 & 0x0200` and `PF00 & 0x0100` are nonzero. The first `If` branch in `CPU0CST` takes precedence over its `ElseIf`; all four templates are switched to FFH, while the returned package selects `C6TM` (not `C7TM`) and `CDTM`.
 - Runtime `PR00._CST` returns ACPI types 1, 2, and 3 with latencies 1, 127, and 1048 µs; the FFH MWAIT hints are `0x00`, `0x21`, and `0x60`. Linux `intel_idle` exposes the matching descriptors as `C1_ACPI`, `C2_ACPI`, and `C3_ACPI`; the observed target residencies are 1, 381, and 3144 µs.
 - The AML template names, ACPI C-state type numbers, and Linux cpuidle names are distinct naming layers. This mapping establishes the descriptors delivered to Linux, not equivalence to architectural or physical C6/C7/CD states.
 

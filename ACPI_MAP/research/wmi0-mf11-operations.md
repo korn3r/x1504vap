@@ -4,7 +4,7 @@
 **Firmware source:** Decompiled DSDT and inspected `acpi-real/*.dsl` set  
 **Subsystem:** `\\WMI0` WMI0 buffer-method dispatcher  
 **Finding type:** Static AML call-path mapping  
-**Evidence status (updated 2026-12-11):** `MF11` dispatch and operations `0x01`, `0x02`, `0x04`, and `0x82` are analyzed statically. Operations `0x80` (`GTSB`) and `0x81` (`GPST`) remain pending. No MF11 WMI operation was invoked at runtime.
+**Evidence status (updated 2026-12-12):** All six `MF11` operation handlers (`0x01`, `0x02`, `0x04`, `0x80`, `0x81`, and `0x82`) have been analyzed statically. No MF11 WMI operation was invoked at runtime.
 
 ## 1. Scope
 
@@ -43,8 +43,8 @@ The method first requires `Arg2 == 0x11`; otherwise it returns `Zero` without di
 | `0x01` | `GBAT(Arg0)` | Analyzed; initializes `BTNM=1`, `BTTP=0` |
 | `0x02` | `B0_2(Arg0, Arg3)` | Analyzed; SMBus word read/write and block read |
 | `0x04` | `B0_4(Arg0)` | Analyzed; forwards a binary control value through `SBTL` to `ECXT(0xC4, ...)` |
-| `0x80` | `GTSB(Arg0)` | Identified; body not yet analyzed |
-| `0x81` | `GPST(Arg0)` | Identified; body not yet analyzed |
+| `0x80` | `GTSB(Arg0)` | Analyzed; reads SMBus word command `0x16` into `BAST` |
+| `0x81` | `GPST(Arg0)` | Analyzed; computes `GPCT` according to `SORC` and `EPWS` |
 | `0x82` | `B8_2(Arg0)` | Call path inspected; see Section 3 |
 | other | No handler | Sets `EM11 = 1` |
 
@@ -180,7 +180,81 @@ grep -n -E 'Method \\(GBAT|B0_2|B0_4|GTSB|GPST)|\\b(GBAT|B0_2|B0_4|GTSB|GPST)[[:
 
 The observed output showed the six `MF11` dispatch calls and the five handler definitions. A separate search for `B8_2(` across `dsdt.dsl` and `acpi-real/SSDT*.dsl` found only the call in `MF11`. A search for `H0_1(` found the call in `B8_2` and the method definition.
 
-## 8. Evidence classification
+## 8. Operation 0x80: GTSB
+
+DSDT location: approximately line 137603.
+
+`GTSB(Arg0)` maps a 16-byte SystemMemory structure at `Arg0`:
+
+| Field | Offset | Width | Use |
+|---|---:|---:|---|
+| `SM1X` | `0x06` | 1 byte | Declared; not accessed |
+| `EM1X` | `0x07` | 1 byte | Set to 1 when the masked SMBus status is nonzero |
+| `BAST` | `0x08` | 2 bytes | Receives the SMBus word result |
+
+The method calls:
+
+```asl
+SMBR(RDWD, BADR, 0x16)
+```
+
+The inspected `BADR` constant is the Smart Battery address `0x0B`. The `SMBR` helper returns a three-element package: status at index `[0]`, length at `[1]`, and data at `[2]`. For a successful `RDWD` operation, the helper sets the length to two bytes and assembles the word from `EDA3:EDA2`.
+
+`GTSB` copies package element `[2]` to `BAST`, then masks package element `[0]` with `0x1F`. If the masked status is nonzero, it writes `EM1X = 1`.
+
+Status and data caveats:
+
+- `GTSB` does not explicitly clear `EM1X` when the SMBus operation succeeds. Its value on that path is whatever the caller supplied in the structure.
+- If `SMBR` cannot acquire `MUEC`, its initial package remains `[0]=0x07, [1]=0, [2]=0`; `GTSB` therefore sets `EM1X=1` and copies zero to `BAST`.
+- If the SMBus command times out, `SMBR` returns the `UKER` status, zero length, and data `0xFF`; `GTSB` copies that data value and sets `EM1X=1`.
+- The exact numeric values represented by the `GOOD` and `UKER` AML names are not assigned semantic meanings here.
+
+The MF11 dispatcher subsequently sets `SM11=0x80` only if the shared `EM11` byte is zero. `GTSB` writes its error indication to `EM1X`, which aliases the same structure byte as `EM11`.
+
+The command `0x16` is identified statically as the SMBus command passed to the Smart Battery address. Its semantic meaning for this battery/firmware implementation has not been established.
+
+## 9. Operation 0x81: GPST
+
+DSDT location: approximately line 137624.
+
+`GPST(Arg0)` maps a 16-byte SystemMemory structure at `Arg0`:
+
+| Field | Offset | Width | Use |
+|---|---:|---:|---|
+| `SM1X` | `0x06` | 1 byte | Declared; not accessed |
+| `EM1X` | `0x07` | 1 byte | Set to 1 for invalid `SORC` values |
+| `SORC` | `0x08` | 1 byte | Input selector |
+| `GPCT` | `0x09` | 1 byte | Output for selected paths |
+
+The method's behavior is:
+
+| `SORC` | AML behavior |
+|---:|---|
+| `0` | Sets `EM1X=1`; leaves `GPCT` unchanged |
+| `1` | Empty branch; does not write `EM1X` or `GPCT` |
+| `2` | Reads `EC0.EPWS & 0x02`; writes `GPCT=0` if the bit is set, otherwise `GPCT=1` |
+| `3` | Initializes a local variable to `Zero`, tests it, and consequently always writes `GPCT=1` |
+| greater than `3` | Sets `EM1X=1`; leaves `GPCT` unchanged |
+
+The `EPWS` field is declared in the `ECW1` SystemMemory operation region at base `0xFE0D0380), offset `0x01` (address `0xFE0D0381`). The existing battery/AC analysis establishes that:
+
+- `EPWS & 0x01` is used for external-power state.
+- `EPWS & 0x02` is used by `BATP(0)` as the battery-0 presence flag.
+- `EPWS & 0x04` is used by `BATP(1)` as the battery-1 presence flag.
+
+Therefore the `SORC==2` path tests the firmware's battery-0 presence flag, not its external-power flag. This is a direct correlation with the separately documented AML use of `EPWS`; it does not establish the physical implementation behind the field.
+
+Status caveats:
+
+- `GPST` does not clear `EM1X` on valid selector paths.
+- The `SORC==1` path is explicitly empty.
+- The `SORC==3` branch contains a constant-false test; its observable AML result is always `GPCT=1`.
+- For `SORC==0` or values greater than `3`, `GPCT` is not initialized by this method and retains the caller's prior value.
+- The semantic purpose of the selector values and the external interpretation of `GPCT` are unknown.
+
+`GPST` performs no SMBus transaction and does not call `ECXT`; its only external AML data read is `EC0.EPWS` for `SORC==2`.
+
+## 10. Evidence classification
 
 ### Confirmed by static AML inspection
 - `MF11` accepts this operation family only when `Arg2 == 0x11`.
@@ -191,6 +265,10 @@ The observed output showed the six `MF11` dispatch calls and the five handler de
 - `SBTL` conditionally issues `ECXT(0xC4, 0/1, ...)` and ignores the returned status package.
 - `H0_1` sets bit 7 of EC RAM address `0x07FE` and issues two identical `SMBW` calls.
 - The `ENDI == 1` branch does not explicitly clear `EM11`.
+- `GTSB` reads SMBus word command `0x16` from address `BADR` and copies the returned word to `BAST`.
+- `GTSB` masks the SMBus status with `0x1F` and sets `EM1X` when nonzero, but does not clear `EM1X` on success.
+- `GPST` implements selector values `0`–`3` as documented in Section 9; selector `2` tests `EPWS & 0x02`, and selector `3` always writes `GPCT=1`.
+- `GPST` does not issue SMBus or ECW2 commands.
 
 ### Not established
 - The semantic purpose of operations `0x01`, `0x02`, `0x04`, `0x80`, and `0x81` beyond the AML data movement and calls described here.
@@ -201,11 +279,6 @@ The observed output showed the six `MF11` dispatch calls and the five handler de
 - The external WMI client and runtime payloads.
 - Runtime success/failure behavior; no state-changing WMI method was invoked for this investigation.
 
-## 9. Next investigation
+## 11. Remaining questions
 
-Continue with the two remaining handler bodies:
-
-1. `GTSB(Arg0)` — operation `0x80`.
-2. `GPST(Arg0)` — operation `0x81`.
-
-For each, record the exact input/output structure fields, called AML methods, EC/SMBus/ECW2 accesses, status handling, and unresolved semantics. Keep static AML facts separate from runtime observations.
+All six `MF11` handler bodies have now been inspected statically. The next useful investigation is the external caller and runtime payload format, if an identifiable client or trace becomes available. In particular, the purpose of `GTSB` command `0x16`, the meaning of `GPST` selector values, and the consumer's interpretation of `GPCT` remain unknown. No MF11 WMI method was invoked at runtime.

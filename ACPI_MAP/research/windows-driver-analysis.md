@@ -55,6 +55,44 @@ The inspected installation contains MyASUS and ASUS System Control Interface sof
 
 The presence of these files does not establish which component calls a particular driver interface. Caller attribution remains pending.
 
+### 2.4. Complete `asussci2.inf` package inventory
+
+A recursive file inventory was collected from:
+
+```text
+/mnt/windows/Windows/System32/DriverStore/FileRepository/asussci2.inf_amd64_01a5341a45b84f7d
+```
+
+The package contains the INF and catalog, three kernel-driver binaries, and companion user-mode components. The presence of a component in this package is not proof that it is loaded or active.
+
+**Kernel drivers (first priority for static inspection):**
+
+| Binary | Size | Initial role to investigate |
+|---|---:|---|
+| `ASUSOptimization/AsusWmiAcpi.sys` | 51,976 bytes | WMI/ACPI bridge; already partially disassembled |
+| `ASUSSystemAnalysis/AsusSAIO.sys` | 51,288 bytes | System-analysis / low-level access path; role not yet established |
+| `ASUSSoftwareManager/bsitf.sys` | 55,632 bytes | Software-manager driver; role and device association not yet established |
+
+These three `.sys` files must be treated as separate drivers until INF service declarations, device IDs, and call paths establish their relationships.
+
+**Package metadata and installation:**
+- `asussci2.inf` — 13,938 bytes.
+- `asussci2.cat` — 51,616 bytes.
+
+**ASUS application/service components:**
+
+- `AsusAppService/`: `AsusAppService.exe`, `AsusJWTDecoder.exe`, `AsusVirtualKeyboardLauncher.exe`, `AsusWebFlowLib.dll`.
+- `ASUSOptimization/`: `AsusOptimization.exe`, `AsusOptimizationStartupTask.exe`, `AsusHotkey.exe`, `AsusOSD.exe`, `AsusSplendid.exe`, `AsusWiFiRangeboost.exe`, `AsusWiFiSmartConnect.exe`, and supporting DLLs including `AsusCCT.dll`, `AsusColorKernel.dll`, `AsusICM.dll`, `AsusPanelInfo.dll`, `AsusSmartBrightnessControl.dll`, `AsusSplendid.dll`, `AsusTru2Life.dll`, `AsusWiFiRangeBoostMTK.dll`, and `AsusWiFiRangeBoostRTK.dll`.
+- `ASUSSwitch/`: `AsusSwitch.exe`, `AsusSwitchAgent.exe`, `AsusSwitchExe.exe`, `AsusSwitchHelper.exe`, `AsusSwitchNet.exe`, and `AsusSwitchNetMDNS.exe`.
+- `ASUSSystemAnalysis/`: `AsusSystemAnalysis.exe`, `AsusSystemAnalysis.exe` support binary `AsusVerifyJWT.exe`, `AsusWinIO64.dll`, and `wlanCliDLL.dll`.
+- `ASUSSystemDiagnosis/`: `AsusSystemDiagnosis.exe`.
+- `ASUSSoftwareManager/`: `AsusSoftwareManager.exe`, `AsusSoftwareManagerAgent.exe`, `AsusSupportService.exe`, `AsusInstallerBI.exe`, `AsusSetup.exe`, `AsusSetupEx.exe`, `AsusToolkit.exe`, `AsusUpdateChecker.exe`, `WinFlash.exe`, and supporting .NET, SQLite, protobuf, update, and business-intelligence libraries.
+- `AsusECDLL/`: `AsusEC_X64.dll`, `AsusEC_ARM.dll`, and `AsusECDLL_Installer_X64.exe`.
+
+The package also contains license texts and configuration/data files, including `ASUS Optimization 36D18D69AFC3.xml` and the package's supporting license directories. DLL names such as `AsusEC_X64.dll` or `AsusWinIO64.dll` are leads only: their actual access mechanisms and callers must be confirmed by imports, exports, strings, and call-site analysis.
+
+**Updated priority:** inspect all three kernel drivers and the INF service/device mappings before assuming that `AsusWmiAcpi.sys` is the only kernel component involved. Then trace the user-mode executables and DLLs that load those interfaces. The initial caller search should include `AsusAppService`, `AsusOptimization`, `AsusHotkey`, `AsusSwitch`, `AsusSystemAnalysis`, and the EC DLLs.
+
 ## 3. AsusWmiAcpi.sys — Initial Static Findings
 
 Binary inspected:
@@ -202,11 +240,12 @@ The work should proceed in evidence-driven layers:
 
 ## 5. Immediate Next Steps
 
-1. Extract the complete `asussci2.inf` package inventory: INF files, catalog, all `.sys` binaries, co-installers, DLLs, and service registrations.
-2. Decode the instance-name string at `0x140003100` and map the helper imports used to initialize its `UNICODE_STRING`.
-3. Inspect the remaining code in `AsusWmiAcpi.sys` around IOCTL dispatch, device creation, symbolic links, security descriptors, and the four IOCTL handlers.
-4. Search the installed ASUS user-mode binaries for the device interface name, IOCTL values, and calls to `DeviceIoControl`.
-5. Only after identifying those callers, expand to the other ASUS driver packages and their related ACPI devices.
+1. **Map the package INF first:** extract all device hardware/compatible IDs, service-install sections, service names, binary paths, start types, and any co-installer or software-component associations. Establish which devices load `AsusWmiAcpi.sys`, `AsusSAIO.sys`, and `bsitf.sys`.
+2. **Analyze all three kernel drivers:** inspect PE metadata, imports/exports, entry points, dispatch tables, device creation, symbolic links, security descriptors, IOCTL handlers, WMI registration/calls, ACPI interfaces, EC access, and dynamically resolved routines.
+3. **Finish the AsusWmiAcpi.sys thread:** decode the instance-name string at `0x140003100`, identify the helper used to initialize its `UNICODE_STRING`, and trace all IOCTL handlers and request-buffer validation.
+4. **Identify user-mode callers:** search the package's executables and DLLs for device paths, IOCTL values, `CreateFile`, `DeviceIoControl`, WMI GUIDs/method IDs, and dynamic loading of ASUS libraries. Prioritize `AsusAppService`, `AsusOptimization`, `AsusHotkey`, `AsusSwitch`, `AsusSystemAnalysis`, and `AsusEC_X64.dll`.
+5. **Expand beyond this package only after mapping it:** correlate the discovered device interfaces and services with other ASUS DriverStore packages and ACPI devices.
+6. **Correlate firmware interfaces:** match confirmed GUIDs, method IDs, instance names, and payloads against this machine's DSDT/SSDT WMI descriptors and methods. Keep unrelated GUIDs and third-party model references separate.
 
 ## 6. Evidence and Safety Rules
 

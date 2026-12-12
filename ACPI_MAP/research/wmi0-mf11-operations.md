@@ -281,4 +281,84 @@ Status caveats:
 
 ## 11. Remaining questions
 
-All six `MF11` handler bodies have now been inspected statically. The next useful investigation is the external caller and runtime payload format, if an identifiable client or trace becomes available. In particular, the purpose of `GTSB` command `0x16`, the meaning of `GPST` selector values, and the consumer's interpretation of `GPCT` remain unknown. No MF11 WMI method was invoked at runtime.
+All six `MF11` handler bodies have now been inspected statically. A Windows kernel-mode WMI client has now been identified in `AsusWmiAcpi.sys`, but its opened WMI GUID is not one of the three WMI0 method GUIDs declared by this DSDT. The external caller and runtime payload format for the WMI0 `WM05` path therefore remain unknown. In particular, the purpose of `GTSB` command `0x16`, the meaning of `GPST` selector values, and the consumer's interpretation of `GPCT` remain unknown. No MF11 WMI method was invoked at runtime.
+
+
+## 12. Windows Driver Connection — Preliminary Findings
+
+The Windows installation contains `AsusWmiAcpi.sys` in the `asussci2.inf` package (version `3.1.73.0`, device identity `ACPI\\ASUS2018`). Static inspection of the PE import table confirms imports of `IoWMIOpenBlock` and `IoWMIExecuteMethod`.
+
+### 12.1. WMI GUID opened by the driver
+
+The 16 bytes at global address `0x140005008` are:
+
+```text
+d0 5e 84 97 6d 4e de 11 8a 39 08 00 20 0c 9a 66
+```
+
+They represent GUID:
+
+```text
+97845ED0-4E6D-11DE-8A39-0800200C9A66
+```
+
+At `0x140002B21–0x140002B30`, the driver passes the address of this GUID and `DesiredAccess=0x10` to `IoWMIOpenBlock`. The requested access is `WMIGUID_EXECUTE`.
+
+This GUID is distinct from the three WMI0 method GUIDs declared in the inspected DSDT:
+
+- `69142400-C6A3-40FA-BADB-8A2652834100` — `WM05`
+- `79142400-C6A3-40FA-BADB-8A2652834100` — `WM06`
+- `89142400-C6A3-40FA-BADB-8A2652834100` — `WM07`
+
+It is also distinct from the separate `69142400-C6A3-40FA-BADB-8A2652834100` GUID encountered in third-party material under the `MyFn1` name. Consequently, this binary evidence does **not** prove that `AsusWmiAcpi.sys` invokes `WM05` or any MF11 operation.
+
+### 12.2. WMI method call structure
+
+The call at `0x140002BBF` uses the documented `IoWMIExecuteMethod` signature:
+
+```c
+NTSTATUS IoWMIExecuteMethod(
+    PVOID DataBlockObject,
+    PUNICODE_STRING InstanceName,
+    ULONG MethodId,
+    ULONG InBufferSize,
+    PULONG OutBufferSize,
+    PUCHAR InOutBuffer
+);
+```
+
+The helper's request descriptor is 16 bytes:
+
+| Offset | Field | Use at the WMI call |
+|---:|---|---|
+| `+0x00` | MethodId | Passed in `R8D` |
+| `+0x04` | InBufferSize | Passed in `R9D` |
+| `+0x08` | OutBufferSize | Its address is passed at stack argument `[RSP+0x20]` |
+| `+0x0C` | InOutBuffer pointer | Passed at stack argument `[RSP+0x28]` |
+
+The opened WMI block object is passed in `RCX`; a separately constructed `UNICODE_STRING` is passed in `RDX`. The constant used to construct the instance name is referenced at `0x140003100`; its string contents have not yet been decoded.
+
+Microsoft API reference: [IoWMIExecuteMethod](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iowmiexecutemethod).
+
+### 12.3. IOCTL entry path
+
+The `0x22240C` IOCTL handler at `0x140001E5C` validates buffer lengths, allocates a 0x400-byte pool buffer, copies the user request, builds the 16-byte request descriptor, and calls the WMI execution helper at `0x140002AF4`. It then copies returned data to the IOCTL output buffer and frees the allocation.
+
+This establishes that the driver exposes a user-mode IOCTL route into its WMI method-execution helper. It does not identify which process calls the IOCTL or which WMI method IDs and instance names are used at runtime.
+
+The four IOCTL routes previously identified in the driver's dispatch path are:
+
+| IOCTL | Handler |
+|---:|---:|
+| `0x222400` | `0x140001C4C` |
+| `0x222408` | `0x140001D88` |
+| `0x222404` | `0x140001A2C` |
+| `0x22240C` | `0x140001E5C` |
+
+### 12.4. Evidence status and next steps
+
+**Confirmed statically:** the driver opens GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66` for execute access and contains an IOCTL path that forwards a caller-supplied method ID, input size, output-size field, and shared input/output buffer to `IoWMIExecuteMethod`.
+
+**Not established:** the WMI instance-name string, the actual method IDs used by the user-mode caller, the user-mode process/service that issues the IOCTL, the provider implementing this GUID, and any relationship between this WMI block and the DSDT `WMI0.WM05` interface.
+
+The primary follow-up is now full static analysis of the Windows ASUS driver stack and its user-mode callers. The work plan and package inventory are tracked in [Windows Driver Analysis](windows-driver-analysis.md). The Windows volume remains mounted read-only; no Windows binary was executed and no state-changing WMI method was invoked during this analysis.

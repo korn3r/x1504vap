@@ -73,6 +73,8 @@ Disassembly:
 
 ## 4. HOB and protocol infrastructure in AsusModuleToIntSmmWrapper
 
+The GUID identifications below are based on the byte sequences in the image and standard UEFI protocol definitions. Do not infer the meaning of other nearby GUIDs from proximity alone.
+
 Binary:
 `FW_DUMP/asus-smm-analysis-archive/ffs/AsusModuleToIntSmmWrapper/body.bin`
 
@@ -81,8 +83,7 @@ The wrapper's initialization at `0x12B8` obtains:
 - `EFI_SMM_ACCESS2_PROTOCOL`, GUID `C2702B74-800C-4131-8746-8FB5B89CE4AC`.
 
 It also resolves the HOB list through the standard HOB List GUID:
-`7739F24C-93D7-11D4-9A3A-0090273F C14D`
-(without the space: `7739F24C-93D7-11D4-9A3A-0090273FC14D`).
+`7739F24C-93D7-11D4-9A3A-0090273FC14D`.
 
 Helper `0x2330` searches a configuration-table-like array (count at object `+0x68`, entries at `+0x70`, stride `0x18`) for the HOB List GUID and caches the pointer from record `+0x10`.
 
@@ -143,3 +144,54 @@ Existing full assembly files include:
 For reproducible analysis, add focused `objdump -D -b pei-x86-64 -m i386:x86-64 -Mintel` output for the priority modules, rather than dumping every firmware module indiscriminately. Preserve the exact input path, command line, and binary SHA256 alongside each output. Use one output file per module, for example `disassembly/AsusAppDxeSmm-objdump.txt`.
 
 Do not confuse firmware FFS PE32 images with Windows `.sys` / `.exe` binaries. They are separate analysis sets and should have separate output directories.
+
+
+## 9. GitHub snapshot and next objdump batch
+
+The current repository already contains the firmware PE32 bodies for the relevant modules. Their sizes are:
+
+| Module | `body.bin` size | Current relevance |
+|---|---:|---|
+| `AsusSmmService` | 7,334 B | SMI 0xAA callback and internal registration API; full `AsusSmmService.asm` already exists |
+| `AsusAppDxeSmm` | 9,578 B | High-priority candidate: shared HOB/configuration-table infrastructure |
+| `AsusDxeSmmNvram` | 30,338 B | High-priority candidate: shared GUID-keyed HOB/configuration lookup infrastructure |
+| `AsusModuleToIntSmmWrapper` | 14,486 B | Medium-high: obtains SMM protocols and walks GUID-keyed records; no registration of the target key confirmed |
+| `AsusSampleSmmWrapperPkg` | 12,470 B | Medium: similar wrapper logic; likely useful as a comparison |
+| `AsusWmiAtkDxeSmmCoreBin` | 8,870 B | Lower for 0xAA: separate SMI 0xAB branch so far |
+| `PchSmiDispatcher` | 37,090 B | Generic SMI dispatch; full assembly already exists |
+| `NbSmi` | 6,822 B | Secondary candidate |
+| `PchInitSmm` | 39,214 B | Secondary candidate |
+| `SleepSmi` | 6,794 B | Secondary candidate |
+
+### Recommended first batch
+
+Generate full objdump output for these four modules first:
+
+1. `AsusAppDxeSmm`
+2. `AsusDxeSmmNvram`
+3. `AsusModuleToIntSmmWrapper`
+4. `AsusSampleSmmWrapperPkg`
+
+The first two are the strongest candidates for consumers of shared ASUS SMM infrastructure. The latter two are useful for identifying wrapper protocol contracts and comparing common initialization patterns.
+
+Do not regenerate `AsusSmmService.asm` or `PchSmiDispatcher.asm` in this batch; those full disassemblies already exist in the repository. Keep `AsusWmiAtkDxeSmmCoreBin` separate for now because its observed SMI 0xAB path has not been linked to SMI 0xAA.
+
+Suggested local generation command (run from the repository root):
+
+```bash
+set -euo pipefail
+BASE="FW_DUMP/asus-smm-analysis-archive"
+OUT="$BASE/disassembly"
+
+for module in AsusAppDxeSmm AsusDxeSmmNvram AsusModuleToIntSmmWrapper AsusSampleSmmWrapperPkg; do
+    input="$BASE/ffs/$module/body.bin"
+    output="$OUT/$module-objdump.txt"
+
+    objdump -D -b pei-x86-64 -m i386:x86-64 -Mintel "$input" > "$output"
+    sha256sum "$input" > "$OUT/$module-input-sha256.txt"
+done
+```
+
+Then review the generated files, stage only these eight new text files, and commit/push them. The firmware binaries themselves are already present in the repository; the goal is to add reproducible disassembly artifacts, not duplicate the binaries.
+
+Suggested commit message: `Add objdump listings for ASUS SMM wrapper and HOB consumers`.

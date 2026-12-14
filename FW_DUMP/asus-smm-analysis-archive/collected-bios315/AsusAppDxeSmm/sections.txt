@@ -1,0 +1,15 @@
+objdump: pe32-body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: pe32-body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+pe32-body.bin:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         000019c0  0000000000000260  0000000000000260  00000260  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000788  0000000000001c20  0000000000001c20  00001c20  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  2               0000009c  00000000000023c0  00000000000023c0  000023c0  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  3 .xdata        000000b0  0000000000002460  0000000000002460  00002460  2**2
+                  CONTENTS, LOAD, READONLY, DATA

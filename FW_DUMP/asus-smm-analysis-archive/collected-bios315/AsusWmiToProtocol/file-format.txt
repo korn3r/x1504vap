@@ -1,0 +1,8 @@
+objdump: pe32-body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: pe32-body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+pe32-body.bin:     формат файла pei-x86-64
+архитектура: i386:x86-64, флаги 0x0000012f:
+HAS_RELOC, EXEC_P, HAS_LINENO, HAS_DEBUG, HAS_LOCALS, D_PAGED
+начальный адрес 0x0000000000001230
+

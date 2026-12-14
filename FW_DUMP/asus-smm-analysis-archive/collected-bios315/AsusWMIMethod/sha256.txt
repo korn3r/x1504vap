@@ -1,0 +1,2 @@
+918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8  pe32-body.bin
+f3f8ac2b04df32b4513d42d1cc55ce6849b00bd6fa62df1974fe4c798fee52eb  ffs-body.bin

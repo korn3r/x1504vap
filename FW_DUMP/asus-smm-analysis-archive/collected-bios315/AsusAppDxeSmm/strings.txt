@@ -1,0 +1,161 @@
+    1c0 .text
+    1e7 h.data
+    237 B.xdata
+    25f BWQH1
+    3eb \$0H
+    441 L$ H
+    474 D$ H
+    4a1 D$ H
+    4db E E3
+    4e2 D$ H
+    52d UVWH
+    543 u0E3
+    555 D$ H
+    5ac D$ L
+    5e9 fA90t
+    5f6 f90u
+    665 f92t
+    66a f90t:I
+    69f L$ L
+    6c7 `_^]
+    6d5 p WH
+    6fd D$@3
+    721 L$@H
+    733 D$@3
+    739 @D;H
+    753 D$8H
+    758 T$8H
+    77e L$8E3
+    7a5 \$0H
+    7aa t$HH
+    807 *u(L
+    8ba \$0H
+    8bf l$8H
+    8cf VWAVH
+    93b D$XA
+    983 L$XA
+    9bf L$XI
+    9ff \$PH
+    a05 0A^_^
+    a41 D$ H
+    a87 E E3
+    a92 D$ H
+    afa D$ H
+    b4a D$ H
+    baa ~'H;
+    bc8 L$(I
+    bdf L$ UVWATAUAVAWH
+    d04 t	M;
+    d2d up@2
+    e82 9v&H
+    ea9 upE3
+    eb5 0r>H
+    ebb 9w4O
+   10aa D$pA
+   10b1 L$hH
+   10b9 T$`D
+   10be D$XE3
+   10c6 L$PL
+   10d2 T$HD
+   10db \$8A
+   1197 L$8H
+   119f T$0D
+   11a4 D$(E3
+   11ac L$ L
+   1261  w5Hk
+   129e L$ L
+   12e6 Ic	I
+   1471 up%!
+   1534 t1M;
+   15bf L$ A
+   1671 \$ I
+   16b5 \$ I
+   17c1 u;E3
+   1851 \$ I
+   186d mxH;
+   18f6 A_A^A]A\_^]
+   1936 H=@B
+   195f H=@B
+   19f1 D$8H
+   1a07 D$8H
+   1a21 x AVH
+   1a2b |$`I
+   1a47 D$ H
+   1a98 D$ L
+   1ab3 \$@H
+   1ab8 l$HH
+   1abd t$PH
+   1ac2 |$XH
+   1ae3 \$0M
+   1b20 WSQH
+   1b70 WVSf
+   1c72 p`u?.K
+   1c7c fyz>en-US;es-ES;de-DE;fr-FR;zh-chs;zh-cht;ru-RU;ko-KR;uk-UA;ja-JP;pt-PT
+   1cd0 zh-tw
+   1cda zh-cht
+   1ce4 zh-cn
+   1cee zh-chs
+   1cf8 en-*
+   1d02 en-US
+   1d0c fr-*
+   1d16 fr-FR
+   1d20 de-*
+   1d2a de-DE
+   1d34 es-*
+   1d3e es-ES
+   1d48 ko-*
+   1d52 ko-KR
+   1d5c ru-*
+   1d66 ru-RU
+   1d70 pt-*
+   1d7a pt-PT
+   1d84 ja-*
+   1d8e ja-JP
+   1d98 uk-*
+   1da2 uk-UA
+   1eb8 <null string>
+   1ec8 <null guid>
+   1ed8 %08x-%04x-%04x-%02x%02x-%02x%02x%02x%02x%02x%02x
+   1f10 <null time>
+   1f20 %02d/%02d/%04d  %02d:%02d
+   1f3c %08X
+   1f50 Success
+   1f69 Warning Unknown Glyph
+   1f82 Warning Delete Failure
+   1f9b Warning Write Failure
+   1fb4 Warning Buffer Too Small
+   1fcd Warning Stale Data
+   1ff0 Load Error
+   2005 Invalid Parameter
+   201a Unsupported
+   202f Bad Buffer Size
+   2044 Buffer Too Small
+   2059 Not Ready
+   206e Device Error
+   2083 Write Protected
+   2098 Out of Resources
+   20ad Volume Corrupt
+   20c2 Volume Full
+   20d7 No Media
+   20ec Media changed
+   2101 Not Found
+   2116 Access Denied
+   212b No Response
+   2140 No mapping
+   2155 Time out
+   216a Not started
+   217f Already started
+   2194 Aborted
+   21a9 ICMP Error
+   21be TFTP Error
+   21d3 Protocol Error
+   21e8 Incompatible Version
+   21fd Security Violation
+   2212 CRC Error
+   2227 End of Media
+   223c Reserved (29)
+   2251 Reserved (30)
+   2266 End of File
+   227b Invalid Language
+   2290 Compromised Data
+   22b0 0123456789ABCDEF

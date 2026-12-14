@@ -1,0 +1,1 @@
+bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a  FW_DUMP/asus-smm-analysis-archive/ffs/AsusModuleToIntSmmWrapper/1 PE32 image section/body.bin

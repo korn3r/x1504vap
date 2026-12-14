@@ -1,0 +1,35 @@
+Module: CryptoSMM
+FFS module: 254
+Input: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/254 CryptoSMM/1 PE32 image section/body.bin
+
+Input SHA256:
+b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37  /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/254 CryptoSMM/1 PE32 image section/body.bin
+
+Input size:
+61952 bytes
+
+objdump version:
+GNU objdump (Gentoo 2.47 p1) 2.47.0
+
+Section table:
+
+/home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/254 CryptoSMM/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         0000ce8f  0000000000001000  0000000000001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000d80  000000000000e000  000000000000e000  0000d400  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  2               00000594  000000000000f000  000000000000f000  0000e200  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  3 .xdata        00000664  0000000000010000  0000000000010000  0000e800  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  4 .reloc        00000014  0000000000011000  0000000000011000  0000f000  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+
+Disassembly SHA256:
+96f8fb0d3e8aed0582db3f587996a4d4e732930557ed3e2d046625d83f177fdb  FW_DUMP/asus-smm-analysis-archive/disassembly/CryptoSMM-full.asm
+
+Disassembly size:
+ 16404 832030 FW_DUMP/asus-smm-analysis-archive/disassembly/CryptoSMM-full.asm

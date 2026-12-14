@@ -1,0 +1,8 @@
+
+FW_DUMP/asus-smm-analysis-archive/ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+Содержимое раздела .data:
+ 2600 a0fe6a15 6d29f9b2 fa960000 02000000  ..j.m)..........
+ 2610 a8120000 00000000 fe335c39 7f283e41  .........3\9.(>A
+ 2620 a0558088 c0e1d43e 00000000 00000000  .U.....>........
+ 2630 00000000 00000000 41007300 75007300  ........A.s.u.s.

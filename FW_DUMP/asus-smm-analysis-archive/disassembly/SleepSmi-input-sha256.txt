@@ -1,0 +1,1 @@
+4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f  FW_DUMP/asus-smm-analysis-archive/ffs/SleepSmi/1 PE32 image section/body.bin

@@ -1,0 +1,1 @@
+ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50  FW_DUMP/asus-smm-analysis-archive/ffs/PchInitSmm/1 PE32 image section/body.bin

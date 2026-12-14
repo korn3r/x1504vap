@@ -1,0 +1,20 @@
+
+FW_DUMP/asus-smm-analysis-archive/ffs/AsusSmmService/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+Содержимое раздела .data:
+ 2000 411e7c85 1c7edb47 9fe7aaa9 cc2b6a76  A.|..~.G.....+jv
+ 2010 36292336 760ec831 a13a3af2 fc1c3932  6)#6v..1.::...92
+ 2020 61987661 63aece4d 8d482da8 31a4b53c  a.vac..M.H-.1..<
+ 2030 18fa1f44 14871e42 8c955870 80796fee  ...D...B..Xp.yo.
+ 2040 fe335c39 7f283e41 a0558088 c0e1d43e  .3\9.(>A.U.....>
+ 2050 7f3d47da 314b634d 92b73d90 5ef84b84  .=G.1KcM..=.^.K.
+ 2060 4cf23977 d793d411 9a3a0090 273fc14d  L.9w.....:..'?.M
+ 2070 b94841ca f947504f 93c0db13 6bfd9d09  .HA..GPO....k...
+ 2080 b7bfccf4 e0f6fd47 9dd410a8 f150c191  .......G.....P..
+ 2090 742b70c2 0c803141 87468fb5 b89ce4ac  t+p...1A.F......
+ 20a0 dcc6a318 ea5ec848 a1c1b533 89f98999  .....^.H...3....
+ 20b0 00af0001 00000000 f654ca3f a2e1204b  .........T.?.. K
+ 20c0 be76926b 4b48bfaa 28b8b2d2 2608a748  .v.kKH..(...&..H
+ 20d0 b3df983c 006024f0 772bfd6a c198cd4a  ...<.`$.w+.j...J
+ 20e0 a6f98a94 39de0fb1 b7bfccf4 e0f6fd47  ....9..........G
+ 20f0 9dd410a8 f150c191 00000000 00000000  .....P..........

@@ -1,0 +1,1 @@
+149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e  FW_DUMP/asus-smm-analysis-archive/ffs/AsusWmiAtkDxeSmmCoreBin/1 PE32 image section/body.bin

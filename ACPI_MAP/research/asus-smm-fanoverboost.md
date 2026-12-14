@@ -195,3 +195,101 @@ done
 Then review the generated files, stage only these eight new text files, and commit/push them. The firmware binaries themselves are already present in the repository; the goal is to add reproducible disassembly artifacts, not duplicate the binaries.
 
 Suggested commit message: `Add objdump listings for ASUS SMM wrapper and HOB consumers`.
+
+
+## 10. Follow-up: GUID 395C33FE-287F-413E-A055-8088C0E1D43E
+
+**Working symbol name:** `SmmRsTableGuid`, found in a third-party IDA naming database. This is a name association, not proof of the firmware interface's semantics.
+
+EFI GUID bytes:
+`FE 33 5C 39 7F 28 3E 41 A0 55 80 88 C0 E1 D4 3E`
+
+### Provider-array record layout
+
+The examined consumers use a repeated record layout:
+
+| Offset | Meaning observed |
+|---:|---|
+| `+0x00` | GUID, 16 bytes |
+| `+0x10` | interface pointer |
+| stride | `0x18` |
+
+Common provider-object fields:
+- `+0x98`: record count
+- `+0xA0`: record-array pointer
+
+The exact owner/type of this provider object is not yet established. Treat the field interpretation as a repeated binary-layout observation, not a named UEFI protocol definition.
+
+### AsusSmmService
+
+PE32 image SHA256:
+`c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9`
+
+Relevant constants:
+- VMA `0x2040`: first QWORD of target GUID
+- VMA `0x2048`: second QWORD of target GUID
+
+At `0x14D0–0x1511`, code obtains the provider object from global `0x2168`, reads count at `+0x98` and array at `+0xA0`, then compares each record's first two QWORDs against `0x2040/0x2048`, advancing by `0x18`.
+
+Important qualification: this particular loop does **not** load `record+0x10` or branch differently on a match. Both match and exhausted-search paths reach `0x1511`. It proves a GUID comparison/search in the provider array, but by itself does not prove that the matched interface is consumed.
+
+The subsequent code at `0x1511–0x1550` checks global `0x2178`. If it is null, it calls method `+0x140` on the interface at global `0x2160`, passing GUID at `0x2080` and output pointer `0x2178`; on success it invokes the returned interface's method at offset `+0` with GUID at `0x2180`. Then code at `0x1552–0x1569` calls method `+0xD0` on the object at `0x2168`, using GUID at `0x2050` and output pointer `0x21E0`.
+
+The distinct function at `0x1A60` searches the provider array using GUID at `0x2060/0x2068` (not the target GUID at `0x2040/0x2048`) and, on match, caches `record+0x10` in global `0x2170`. Do not conflate these two lookups.
+
+### CryptoSMM
+
+PE32 image SHA256:
+`b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37`
+
+Two copies of the target GUID:
+- VMA `0xE070`: used by the provider-array scan at `0x1499–0x14BC`.
+- VMA `0xE178`: passed to the 16-byte comparison helper `0x249C` by function `0x26D0`.
+
+Function `0x26D0`:
+1. Reads provider object from global `0xEA68`.
+2. Reads array pointer from `[object+0xA0]` and count from `[object+0x98]`.
+3. Compares each record's first 16 bytes with GUID at `0xE178`, stride `0x18`.
+4. On match returns QWORD at `record+0x10`; otherwise returns zero.
+
+Caller at `0x230A` invokes `0x26D0`. It tests the returned pointer and, when nonzero, selects it over the previous value in global `0xEA98`, then stores the selected pointer back. This confirms an actual interface lookup/selection path for the target GUID in CryptoSMM. The surrounding initialization and interface semantics remain to be decoded.
+
+The separate scan at `0x1499` compares the GUID at `0xE070` against provider records, but the shown path does not extract `record+0x10`; do not assume it is the same operation as `0x26D0`.
+
+### AsusSampleSmmWrapperPkg
+
+PE32 image SHA256:
+`b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01`
+
+- VMA `0x4030`: target GUID used by scan at `0x140C–0x1452`. This loop compares record GUIDs but does not extract the interface pointer in the shown range.
+- VMA `0x40D0`: target GUID passed to comparison helper `0x2A30`.
+- The caller's match path at `0x2A28` returns `[record+0x10]`; record stride is `0x18`.
+
+Thus the second path is a confirmed interface lookup returning the associated pointer. Its caller and downstream interface method usage still need analysis.
+
+### Evidence classification and limitations
+
+**Confirmed**
+- The target GUID occurs in multiple firmware modules and is used in provider-array GUID comparisons.
+- CryptoSMM function `0x26D0` returns the interface pointer associated with a matching target GUID record; caller `0x230A` uses that result during initialization.
+- AsusSampleSmmWrapperPkg has a second lookup path that returns `record+0x10`.
+- AsusSmmService and CryptoSMM each contain additional target-GUID scans that do not, in the shown code, extract the interface pointer.
+
+**Inferred**
+- These modules share or consume a common GUID-indexed interface registry/table.
+- The provider object may be a generic ASUS MM interface registry. Its formal protocol/type is not identified.
+
+**Unknown**
+- Which module publishes/adds the `SmmRsTableGuid` record.
+- The interface structure and method semantics behind the returned pointer.
+- Whether the GUID's third-party symbol name accurately describes its purpose in this firmware.
+- Whether any of these lookups participate in the FanOverboost SMI `0xAA` registration path.
+
+### Next investigation
+
+Prioritize the publisher side:
+1. Find writes/initialization of provider records with GUID `FE 33 5C 39 7F 28 3E 41 A0 55 80 88 C0 E1 D4 3E`.
+2. Search all firmware PE32 images for the raw GUID and inspect code references, not only dependency metadata or data constants.
+3. Trace CryptoSMM's selected interface pointer in `0xEA98` through calls after `0x230A`.
+4. Trace AsusSampleSmmWrapperPkg's returned interface pointer through its caller.
+5. Keep the FanOverboost registration question separate until a concrete path connects this interface to AsusSmmService registration key `(0x9603,1)`.

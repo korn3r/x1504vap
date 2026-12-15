@@ -204,6 +204,18 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
 **Confirmed:** AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and uses the three-byte signature test above. This corroborates the significance of the bytes at `MFG0+0x76` and `MFG0+0x77`, but does not yet identify their field names or the semantic meaning of the signature.
 
 
+
+### 3.7 KeyboardBacklightBin — another CNFG reader
+
+- Module: `KeyboardBacklightBin`, FFS index 157.
+- PE32 SHA-256: `1f8bbc0754b821d12daba9b16c17623c6e94fc8fa46cb1e5acfe2d900f2ea5ad`.
+- At `0x3A4–0x3B2`, the code calls the ordinary Runtime Services `GetVariable` slot (`RuntimeServices+0x48`) with GUID data at `0x800` and UTF-16 variable name at `0x15C8`.
+- The GUID bytes at `0x800` are the ASUS vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`; the name at `0x15C8` is `CNFG`.
+- The requested data size is initialized to `0x100`; after a successful read, the code checks byte `[rsp+0x11D]` against `0x7E` before proceeding to protocol lookup.
+
+**Confirmed:** KeyboardBacklightBin also reads `CNFG` through ordinary Runtime Services. This reinforces that the vendor GUID is a shared ASUS NVRAM namespace; it is not unique to the SMM shadow-table mechanism.
+
+
 ## 4. Record layout observed in consumers
 
 The repeated SMST configuration table record layout is:
@@ -232,6 +244,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 - AsusWmiToProtocol and AsusWMIMethod both select the shadow-table pointer and invoke its `GetVariable` slot. AsusWmiToProtocol reads `MFG0`; AsusWMIMethod reads `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
 - AsusAppDxeSmm reads `CNFG` from the same vendor GUID namespace using its ordinary Runtime Services pointer, not the shadow table.
 - AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and checks bytes `0x76–0x78`.
+- KeyboardBacklightBin independently reads `CNFG` through ordinary Runtime Services.
 
 ### Inferred
 

@@ -1085,3 +1085,71 @@ This is a bounded negative result for the five inspected images and the call pat
 3. Inspect raw `.data` sections and relocation-aware pointer relationships for candidate PPI descriptors; the GUID may not appear as readable text in disassembly.
 4. Check whether a candidate `InstallPpi()` descriptor references either target GUID and trace its interface pointer back to the installation call.
 5. Keep the two target PPIs separate; a provider for one does not imply a provider for the other.
+
+
+## 2026-12-15 Follow-up: BiosGuardRecovery Uses the Same 86C29AA5 PPI
+
+A second BIOSGuard module now provides an additional, byte-verified consumer reference for PPI GUID `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+
+### 1. Exact GUID bytes in BiosGuardRecovery
+
+Source object:
+
+`FW_DUMP/objdump-archive/objects/942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271/`
+
+Metadata identifies:
+- Format: TE, IA32.
+- Image SHA-256: `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271`.
+- `.data` section RVA: `0x47E0`.
+- `.data` section file offset: `0x4648` (decimal 17992).
+- Raw section file: `sections/01_.data.bin`.
+
+The GUID pointer used by the code is RVA `0x48C0`, which is `0xE0) bytes into `.data`. The corresponding raw section bytes are:
+
+```
+a5 9a c2 86 b0 0d 43 43 bd 52 7a 72 9f 37 c9 6d
+```
+
+These decode to:
+
+`86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+
+### 2. LocatePpi call and returned interface
+
+At BiosGuardRecovery RVA `0x12D8-0x12ED`:
+- The PEI Services table is loaded from the PEI Services pointer in ESI.
+- GUID pointer `0x48C0) is passed to PEI Services `LocatePpi()` (slot `+0x20`).
+- Global `0x4CF4` is passed as the output location for the returned PPI interface pointer.
+- Global `0x4CF8` is separately assigned the PEI Services pointer in ESI.
+
+The code later loads the interface pointer from global `0x4CF4` and calls methods at offsets `+0x08`, `+0x10`, and `+0x14`. In particular, the call at RVA `0x11B3` is through `[eax+0x10]`, where EAX was loaded from `ds:0x4CF4`.
+
+This resolves the earlier false-positive classification precisely: the `+0x10` call is not PEI Services `InstallPpi()`; it is a method on the interface returned by `LocatePpi()` for GUID `86C29AA5-...`.
+
+### 3. Cross-consumer interface evidence
+
+The same GUID is now explicitly used by three separate consumers:
+
+| Consumer | GUID source | LocatePpi call | Interface use |
+|---|---|---|---|
+| `BiosGuardVerifyRomImage` | RVA `0x4BA0`, raw TE offset `0x4A08` | Function `0xD56`, PEI Services slot `+0x20` | Global output `0x500C`; methods `+0x08`, `+0x10`, `+0x14`. |
+| `BiosGuardRecovery` | RVA `0x48C0), `.data` raw-section offset `0xE0` | RVA `0x12ED`, PEI Services slot `+0x20` | Global output `0x4CF4`; methods `+0x08`, `+0x10`, `+0x14`. |
+| Recovery PE32 image | RVA `0x1490` | RVA `0x10B9-0x10C1`, PEI Services slot `+0x20` | Returned interface is located; method semantics not reconstructed here. |
+
+This establishes a shared PPI GUID and repeated interface method offsets across multiple BIOSGuard-related consumers. It does not establish that the interface methods have identical semantics in every caller, nor does it identify the installing PEIM.
+
+### 4. Updated evidence boundary
+
+**Confirmed**
+- BiosGuardRecovery's raw `.data` bytes at RVA `0x48C0` decode to the same GUID used by VerifyRomImage at RVA `0x4BA0`.
+- BiosGuardRecovery passes that GUID pointer to PEI Services `LocatePpi()`.
+- BiosGuardRecovery stores the returned interface pointer at global `0x4CF4` and calls its methods at offsets `+0x08`, `+0x10`, and `+0x14`.
+- The earlier `0x11B3` call through `+0x10` is therefore a consumer-interface method call, not an installation call.
+
+**Still unknown**
+- The symbolic name and provider of PPI `86C29AA5-...`.
+- The semantic names, argument contracts, and return contracts of interface methods `+0x08`, `+0x10`, and `+0x14`.
+- Whether the PPI at `86C29AA5-...` is installed by another BIOSGuard component or a platform PEIM.
+- Whether PPI `F894643D-...` is related to this interface or is a separate support PPI.
+
+The next useful step is to trace the interface implementation/provider by following the PPI installation descriptors and the initialization of the three method pointers, not by naming methods from their offsets.

@@ -469,10 +469,10 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - AsusSmmService publishes a custom registration interface under GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`; method `+0x10` is the callback-registration helper.
 - `AsusWmiToProtocol` obtains an interface using Boot Services `LocateProtocol` with GUID `3FCA54F6-A2E1-4B20-BE76-926B4B48BFAA`, then calls its method `+0xD0` with the custom registration-interface GUID. The returned interface's method `+0x10` is called at RVA `0x17E2`. Its `.data` table at VMA `0x2130` contains `(0x9603, 1) → callback 0x1600`, followed by `(0x9603, 2) → 0x1474` and `(0x9603, 3) → 0x152C`. The formal type of the `3FCA54F6-...` interface remains unknown; this lookup must not be mislabeled as a direct SMST call.
 - The callback at `0x1600` tests the two payload DWORDs against `(0x00130012, 0)` and `(0x00100032, 2)` and writes a Boolean-like result to its first argument DWORD. It does not directly access hardware in the inspected function.
-- `AsusWmiAtkDxeSmmCoreBin` and `AsusWMIMethod` also consume the same interface, but register different keys.
+- `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusFnLockOption` also consume the same interface, but register different keys.
 
 **Unknown / not established:**
-- Whether another module also registers `(0x9603, 1)`; the exact-GUID search covered checked-in text dumps and is not an exhaustive binary scan of all 421 PE images.
+- Whether a PE32 image outside the 62 MM-dependency candidates, or code that constructs the key dynamically, also registers `(0x9603, 1)`. The bounded scan found no second literal registration.
 - Whether callback `0x1600` is the only callback for this key. For the examined payload `(0x00110018, 1)`, its static logic writes `0`; the SMI dispatcher continues walking matching records, so an additional callback may still exist.
 - Which callback, if any, performs the actual FanOverboost profile operation and changes hardware state.
 

@@ -244,7 +244,7 @@ def main():
                 data = path.read_bytes()
                 digest = sha256(data)
 
-                previous = previous_records.get(str(path))
+                previous = previous_records.get(str(path.relative_to(root)))
                 if previous and previous.get("sha256") == digest:
                     status = previous.get("object_status")
                     complete = (

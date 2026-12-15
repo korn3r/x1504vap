@@ -390,3 +390,51 @@ The extracted TE section table reports `.reloc` with both virtual size and raw s
 - **Unknown:** Whether the target GUID constant participates in any PPI descriptor or provider registration.
 
 Next, analyze the complete `.text` control/data references to the GUID cluster at `0xFFFFE140–0xFFFFE1E0`, and inspect the full `.data` region around `0xFFFFE118` and the contiguous GUID pool. Do not infer a producer from proximity alone.
+
+
+## 15. Absolute-address reference scan of the GUID cluster
+
+A focused scan searched the complete 12,800-byte `.text` raw range for little-endian 32-bit absolute addresses corresponding to the `.data` base and each of the eleven GUID constants. This is a scan for literal absolute-address operands; it does not detect every possible indirect, indexed, or computed access.
+
+### Results
+
+| Data VA | GUID / object | .text references | Initial interpretation |
+|---|---|---|---|
+| `0xFFFFE118` | .data base | `.text+0x0BCC`, VA `0xFFFFBAA4` | Used as a destination in the previously identified 0x24-byte runtime copy path |
+| `0xFFFFE140` | `2F3962B2-57C5-44EC-9EFC-A69FD302032B` | `.text+0x0C29` / `0xFFFFBB01`; `.text+0x1A31` / `0xFFFFC909` | Passed to the PEI-services interface call at vtable offset +0x20; previously identified as LocatePpi() |
+| `0xFFFFE150` | `0ECC666B-4662-47F9-9DD5-D096FF7DA49E` | None found | No direct absolute-address reference found |
+| `0xFFFFE160` | `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9` | None found | Target remains an unreferenced literal in this image's direct-reference scan |
+| `0xFFFFE170` | `C095791A-3001-47B2-80C9-EAC7319F2FA4` | `.text+0x0C8B` / `0xFFFFBB63` | Address loaded into ECX immediately before a relative helper call; exact helper/API semantics not yet established |
+| `0xFFFFE180` | `9E9F374B-8F16-4230-9824-5846EE766A97` | `.text+0x127E` / `0xFFFFC156` | Address loaded into EDX in a local call sequence; exact helper/API semantics not yet established |
+| `0xFFFFE190` | `6F8C2B35-FEF4-448D-8256-E11B19D61077` | `.text+0x12E1` / `0xFFFFC1B9` | Address loaded into EDX in a local call sequence; exact helper/API semantics not yet established |
+| `0xFFFFE1A0` | `CEAB683C-EC56-4A2D-A906-4053FA4E9C16` | None found | No direct absolute-address reference found |
+| `0xFFFFE1B0` | `27A71B1E-73EE-43D6-ACE3-521A2DC5D092` | `.text+0x0ED6` / `0xFFFFBDAE` | Passed to the PEI-services interface call at vtable offset +0x20; previously identified as LocatePpi() |
+| `0xFFFFE1C0` | `52888EAE-5B10-47D0-A87F-B822ABA0CAF4` | `.text+0x0D90` / `0xFFFFBC68` | Address loaded into EDX before a relative helper call; exact helper/API semantics not yet established |
+| `0xFFFFE1D0` | `BC1CFBDB-7E50-42BE-B487-22E0A90CB052` | `.text+0x0F19` / `0xFFFFBDF1` | Passed to the PEI-services interface call at vtable offset +0x20; previously identified as LocatePpi() |
+| `0xFFFFE1E0` | `1BA0062E-C779-4582-8566-336AE8F78F09` | `.text+0x129C` / `0xFFFFC174`; `.text+0x14CB` / `0xFFFFC3A3`; `.text+0x2CAB` / `0xFFFFDB83` | Multiple direct references; one sequence loads the address into EDI, another into ECX, and another into ESI. The associated data flow needs separate analysis |
+
+The reported instruction locations are virtual addresses derived from the TE image base and section RVA. The raw instruction contexts supplied for this scan include the immediate little-endian address values; the table deliberately does not assign semantic names to local helper functions where their full call/data-flow context has not yet been resolved.
+
+### Correction to the earlier GUID-cluster summary
+
+The earlier Section 10 table described several GUIDs as having no direct use found. The absolute-address scan now identifies literal references to six additional GUID addresses: `C095791A`, `9E9F374B`, `6F8C2B35`, `52888EAE`, and `1BA0062E`, in addition to the already known `2F3962B2`, `27A71B1E`, and `BC1CFBDB` references. Section 10 should therefore be read as an earlier, incomplete reference audit; this section supersedes its per-GUID direct-reference column.
+
+Three GUID addresses in this cluster are positively tied to the previously identified LocatePpi() call pattern: `2F3962B2` at two call sites, `27A71B1E`, and `BC1CFBDB`. Other addresses are passed in registers or used in local sequences, but the available snippets alone do not prove that those calls are LocatePpi() or InstallPpi().
+
+### Implications for FC4DD4F2
+
+**Confirmed:** No literal absolute-address reference to `0xFFFFE160` occurs in the scanned `.text` bytes. No raw target-GUID bytes occur in `.text`; the GUID remains in `.data` at RVA `0x3508) / VA `0xFFFFE160`.
+
+**Observed:** The same local GUID cluster contains multiple constants that are directly referenced by code, including three passed to LocatePpi(). Thus the cluster is not merely a wholly inert run of GUID-shaped data.
+
+**Not established:** The lack of a literal pointer to `0xFFFFE160` does not exclude indexed access through a base pointer, a computed pointer, a copied table, or an external data structure. It also does not establish that FC4DD4F2 is a PPI descriptor or provider GUID.
+
+**Current status:** The producer of FC4DD4F2 and the semantic layout of its 0xE0-byte interface remain **Unknown**.
+
+### Next analysis
+
+1. Disassemble and trace the call sites referencing `0xFFFFE170`, `0xFFFFE180`, `0xFFFFE190`, and `0xFFFFE1C0` far enough to identify their callee targets and argument conventions.
+2. Trace the three known LocatePpi() sites and their surrounding control flow to understand whether the GUID constants form a logical lookup set.
+3. Inspect the code using `0xFFFFE1E0` and determine whether it is a GUID argument, a structure/table pointer, or another kind of object.
+4. Search for indexed references to the `.data` cluster base and for copies of the GUID pool into runtime structures.
+5. Keep FC4DD4F2's producer unresolved unless a concrete InstallPpi() descriptor or equivalent provider registration is identified.

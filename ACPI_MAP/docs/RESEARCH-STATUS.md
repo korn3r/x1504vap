@@ -470,7 +470,7 @@ These topics are not yet established as separate documentation requirements:
 | Platform power resources | Relevant subsystem pages or new page | `PowerResource`, `_PR0`, `_PR3`, `_PS0`, `_PS3` |
 | Storage controllers | Hardware Mapping or dedicated page | ACPI namespace and PCI inventory |
 | Firmware diagnostics | New page if justified | `DEB0`, `PRT0`, `SPRT`, `GPSC` |
-| ASUS SMM Runtime Services shadow table | Research only; dedicated subsystem page only if further evidence warrants it | `RuntimeSmm` publishes `SmmRsTableGuid` through SMST and UEFI protocol interfaces; `AsusWmiToProtocol` reads `MFG0` and `AsusWMIMethod` reads the `CA1*` family through the shadow `GetVariable` stub; `AsusVmdAiControlKeepVmdMode` independently reads `MFG0`, and `AsusAppDxeSmm` reads `CNFG` through ordinary Runtime Services |
+| ASUS SMM Runtime Services shadow table | Research only; dedicated subsystem page only if further evidence warrants it | `RuntimeSmm` publishes `SmmRsTableGuid` through SMST and UEFI protocol interfaces; `AsusWmiToProtocol` reads `MFG0` and `AsusWMIMethod` reads the `CA1*` family through the shadow `GetVariable` stub; `AsusVmdAiControlKeepVmdMode` independently reads `MFG0`; `AsusAppDxeSmm`/`KeyboardBacklightBin` read `CNFG`, and `AsusWmiAtkDxeSmmCoreBin` also writes `CNFG` through SMM variable protocol |
 
 Create a dedicated page only when the findings justify an independent subsystem explanation.
 

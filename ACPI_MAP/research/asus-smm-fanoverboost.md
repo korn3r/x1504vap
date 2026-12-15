@@ -365,6 +365,3 @@ Prioritize the publisher side:
 5. **Updated:** a concrete path now connects `AsusWmiToProtocol` to AsusSmmService registration key `(0x9603,1)`; determine whether the callback is only a predicate or whether another module registers an additional operation handler.
 
 
-A repository-wide text search for the exact GUID byte sequence found four firmware-image text artifacts: `AsusSmmService`, `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusWmiToProtocol`. The first is the provider; the other three have confirmed GUID-lookup / method-`+0x10` consumer paths as described above. `AsusWmiToProtocol` uses a vendor-interface method at `+0xD0`, whose formal type is not established.
-
-This is a bounded search of the checked-in textual dumps, not an exhaustive binary scan of all 421 PE images listed by the normalized manifest. The normalized archive records the 421 PE inventory and object disassemblies, but does not include every original PE32 body or every module's raw `.data` bytes. A duplicate registration in an unarchived image or a GUID constructed dynamically is not excluded.

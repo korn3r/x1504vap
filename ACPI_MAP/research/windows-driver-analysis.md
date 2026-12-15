@@ -1647,7 +1647,7 @@ The import table in `ACPI_MAP/research/windows-drivers/AsusOptimization/pe-heade
 | `0x140073118` | `StringFromGUID2` | `api-ms-win-core-com-l1-1-0.dll` |
 | `0x140073130` | `IIDFromString` | `api-ms-win-core-com-l1-1-0.dll` |
 
-This resolves the key ambiguity in Section 13.11.10: the function converts textual GUID/IID values to binary GUID structures, formats GUID structures back to strings, compares the resulting strings with static GUID text, and invokes selector-specific indirect callbacks with GUID pointers.
+This resolves the key ambiguity in Section 13.11.10: the function converts textual GUID/IID values to binary GUID structures, formats GUID structures back to strings, compares the resulting strings with static GUID text, and contains selector-specific indirect callback call sites. The initial text literal is malformed as a standard GUID, so the first callback call site is expected to be bypassed on the observed path; the second callback path uses a separately constructed valid GUID string.
 
 The four callback storage locations (`0x140099110`, `0x140099118`, `0x140099120`, `0x140099128`) are referenced as indirect call targets and checked for null. No assignment to these globals was found in the current `functions2.txt` disassembly slice. Their registration sites must be recovered from initialization code or a more complete cross-reference/disassembly pass.
 

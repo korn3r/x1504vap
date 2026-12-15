@@ -2004,3 +2004,72 @@ This does not identify a non-NULL provider for `F894643D-...`. The only identifi
 3. Trace all writers/readers of `0xFED00148` across the FSP images to establish the complete interface hand-off.
 4. Continue the corrected IA32 `InstallPpi()` descriptor scan for a non-NULL F894 interface provider.
 5. Keep static callback registration, possible callback execution, and runtime-observed dispatch as separate evidence levels.
+
+
+## 2026-12-15 FSP GUID Decoding and NVS HOB Identification
+
+GUID constants were decoded from the archived `.data` sections. Raw bytes are shown in memory order; decoded GUIDs use UEFI field endianness.
+
+### 1. SiInitPreMemFsp callback GUIDs
+
+Object SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`
+
+The `.data` section begins at `0xFFBCDC6C`.
+
+| Address | Section offset | Raw bytes | Decoded GUID | Classification |
+|---|---:|---|---|---|
+| `0xFFBCE290` | `0x624` | `57 FE 33 C1 C7 17 09 4B 8B 3C 97 C1 89 D0 AB 8D` | `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` | Unknown PPI GUID |
+| `0xFFBCE420` | `0x7B4` | `63 CF E5 03 BB BE 41 40 B7 E7 BF 54 61 20 F1 C5` | `03E5CF63-BEBB-4041-B7E7-BF546120F1C5` | Unknown record GUID |
+
+The F894 callback at `0xFFB3D10B` passes the first GUID to the PEI Services `LocatePpi()` wrapper at `0xFFB48792`. It then passes the second GUID to custom counted-record search helper `0xFFB443F2`, using the located interface/object. The helper traverses records and compares the GUID field at record offset `+0x08`.
+
+No matching definitions or other repository references for these GUIDs were found in this search pass. Their semantic names and providers remain unknown.
+
+### 2. FspInitPreMem contains both FSP NVS HOB GUIDs
+
+Object SHA-256: `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`
+
+The `.data` section begins at `0xFFBDC318`.
+
+| Address | Section offset | Raw bytes | Decoded GUID | Identification |
+|---|---:|---|---|---|
+| `0xFFBDC348` | `0x30` | `02 CF 1A 72 77 4D 2A 4C B3 DC 27 0B 7B A9 E4 B0` | `721ACF02-4D77-4C2A-B3DC-270B7BA9E4B0` | `FSP_NON_VOLATILE_STORAGE_HOB_GUID` |
+| `0xFFBDC438` | `0x120` | `8F 78 66 48 A8 6B D8 47 83 06 AC F7 7F 55 10 46` | `4866788F-6BA8-47D8-8306-ACF77F551046` | `FSP_NON_VOLATILE_STORAGE_HOB2_GUID` |
+| `0xFFBDC468` | `0x150` | `25 0F 7E 06 4F 37 C2 47 17 92 86 DC DB C4 8A C9` | `067E0F25-374F-47C2-1792-86DCDBC48AC9` | Unknown GUID HOB |
+
+The two NVS GUID identifications match Intel's FSP External Architecture Specification v2.3, sections 10.2 and 10.3. The specification defines HOB2 as the newer format containing `NvsDataPtr` and `NvsDataLength`, and retains the original `721ACF02-...` HOB for backward compatibility. See [Intel FSP External Architecture Specification v2.3](https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf), sections 10.2–10.3.
+
+### 3. FspInitPreMem callback data flow for the legacy NVS HOB
+
+The callback registered for F894 is `0xFFBD6F20`. It reads the shared interface pointer at `0xFED00148` and calls helper `0xFFBD6C6C`.
+
+The helper performs these directly observed operations:
+
+1. Calls `0xFFBD721E`, which invokes interface method `+0x30` to obtain a HOB-list pointer.
+2. Calls `0xFFBD726A` to walk the HOB list and find a GUID Extension HOB whose GUID at HOB offset `+0x08` is `721ACF02-4D77-4C2A-B3DC-270B7BA9E4B0`.
+3. If found, computes the payload length as the HOB's 16-bit total length minus `0x18), the GUID HOB header size.
+4. Rounds the payload size up to a 4 KiB page count and calls `0xFFBD7481`. That helper calls PEI Services slot `+0x48` (`AllocatePages()`) with memory type `4`.
+5. Calls `0xFFBD750B` to copy the payload beginning at HOB offset `+0x18` into the allocated memory.
+
+This confirms a code path that copies the legacy FSP NVS HOB payload into newly allocated pages. Static disassembly does not establish whether the path executes on the target machine or whether the copied data is subsequently persisted to flash.
+
+### 4. FspInitPreMem also references the NVS HOB2 GUID
+
+After the legacy NVS HOB copy path, code at `0xFFBD6CD6-0xFFBD6CF9` uses GUID pointer `0xFFBDC438`, decoded as `FSP_NON_VOLATILE_STORAGE_HOB2_GUID`.
+
+Helper `0xFFBD72D0` invokes interface method `+0x34` with HOB type `4`, compares the candidate GUID at HOB offset `+0x08` with the supplied GUID, and returns the matching HOB payload pointer at offset `+0x18`. When this lookup returns a pointer, the caller copies `0x10` bytes from the payload into a local buffer. This size matches the two 64-bit fields in the specification's `FSP_NON_VOLATILE_STORAGE_HOB2` structure: `NvsDataPtr` and `NvsDataLength`.
+
+**Confirmed:** the image contains both legacy and HOB2 NVS GUIDs, and this helper has separate lookup/copy operations for the two formats.
+
+**Control-flow limitation:** in helper `0xFFBD6C6C`, the HOB2 lookup is reached only after the legacy HOB lookup succeeds and the legacy payload copy path completes. The reason for this ordering, and the behavior when only HOB2 is present, remain unresolved.
+
+### 5. Updated interpretation and next steps
+
+The FspInitPreMem callback explicitly handles Intel FSP NVS HOB formats used for preserving platform configuration data for scenarios such as S3 resume and fast boot. The specification describes the intended NVS hand-off and says HOB2 supersedes the legacy format; that specification-level purpose does not prove what this ASUS firmware saves or how it persists the data.
+
+Next:
+1. Trace the source and lifetime of the interface pointer at `0xFED00148`, including all writers and readers.
+2. Follow the copied NVS buffer after `0xFFBD6C6C` through the rest of `0xFFBD6F20` and its callees.
+3. Determine whether the HOB2-only case is handled elsewhere or is unsupported in this build.
+4. Identify `067E0F25-374F-47C2-1792-86DCDBC48AC9` and the two SiInitPreMemFsp GUIDs.
+5. Keep the F894 notification trigger separate from the FSP NVS HOB contents; the static evidence does not establish a direct semantic relationship between those GUIDs.

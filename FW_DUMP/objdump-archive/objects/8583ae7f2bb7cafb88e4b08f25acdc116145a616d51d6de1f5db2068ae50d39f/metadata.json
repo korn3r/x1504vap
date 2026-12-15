@@ -1,0 +1,51 @@
+{
+  "sha256": "8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f",
+  "size": 3232,
+  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 933,
+    "base_of_code": 544,
+    "image_base": 4287953788,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 2669,
+        "virtual_address": 544,
+        "raw_size": 2688,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4287954332
+      },
+      {
+        "name": ".data",
+        "virtual_size": 320,
+        "virtual_address": 3232,
+        "raw_size": 320,
+        "raw_pointer": 3232,
+        "file_offset": 2848,
+        "valid": true,
+        "disassembly_address": 4287957020
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 52,
+        "virtual_address": 3552,
+        "raw_size": 64,
+        "raw_pointer": 3552,
+        "file_offset": 3168,
+        "valid": true,
+        "disassembly_address": 4287957340
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

@@ -1,0 +1,51 @@
+{
+  "sha256": "93e95bbb308ad7ec9add260b3cff3393fae50194474af70ff2679d5e36425339",
+  "size": 928,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/4 AmtStatusCodePei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 637,
+    "base_of_code": 544,
+    "image_base": 4291364564,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 514,
+        "virtual_address": 544,
+        "raw_size": 544,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4291365108
+      },
+      {
+        "name": ".data",
+        "virtual_size": 188,
+        "virtual_address": 1088,
+        "raw_size": 192,
+        "raw_pointer": 1088,
+        "file_offset": 704,
+        "valid": true,
+        "disassembly_address": 4291365652
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 28,
+        "virtual_address": 1280,
+        "raw_size": 32,
+        "raw_pointer": 1280,
+        "file_offset": 896,
+        "valid": true,
+        "disassembly_address": 4291365844
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

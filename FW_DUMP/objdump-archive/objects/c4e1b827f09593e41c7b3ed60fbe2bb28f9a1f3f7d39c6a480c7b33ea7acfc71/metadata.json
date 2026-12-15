@@ -1,0 +1,51 @@
+{
+  "sha256": "c4e1b827f09593e41c7b3ed60fbe2bb28f9a1f3f7d39c6a480c7b33ea7acfc71",
+  "size": 2240,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/7 PcatSingleSegmentPciCfg2Pei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 637,
+    "base_of_code": 544,
+    "image_base": 4291368244,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 1842,
+        "virtual_address": 544,
+        "raw_size": 1856,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4291368788
+      },
+      {
+        "name": ".data",
+        "virtual_size": 172,
+        "virtual_address": 2400,
+        "raw_size": 192,
+        "raw_pointer": 2400,
+        "file_offset": 2016,
+        "valid": true,
+        "disassembly_address": 4291370644
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 24,
+        "virtual_address": 2592,
+        "raw_size": 32,
+        "raw_pointer": 2592,
+        "file_offset": 2208,
+        "valid": true,
+        "disassembly_address": 4291370836
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

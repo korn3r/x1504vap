@@ -1,0 +1,53 @@
+[250/11399] {'other': 237, 'PE': 13, 'status_ok': 13}
+[500/11399] {'other': 470, 'PE': 30, 'status_ok': 30}
+[750/11399] {'other': 703, 'PE': 47, 'status_ok': 47}
+[1000/11399] {'other': 937, 'PE': 63, 'status_ok': 63}
+[1250/11399] {'other': 1170, 'PE': 80, 'status_ok': 80}
+[1500/11399] {'other': 1403, 'PE': 97, 'status_ok': 97}
+[1750/11399] {'other': 1636, 'PE': 114, 'status_ok': 114}
+[2000/11399] {'other': 1869, 'PE': 131, 'status_ok': 131}
+[2250/11399] {'other': 2100, 'PE': 150, 'status_ok': 150}
+[2500/11399] {'other': 2332, 'PE': 168, 'status_ok': 168}
+[2750/11399] {'other': 2566, 'PE': 184, 'status_ok': 184}
+[3000/11399] {'other': 2799, 'PE': 201, 'status_ok': 201}
+[3250/11399] {'other': 3033, 'PE': 217, 'status_ok': 217}
+[3500/11399] {'other': 3279, 'PE': 221, 'status_ok': 221}
+[3750/11399] {'other': 3526, 'PE': 224, 'status_ok': 224}
+[4000/11399] {'other': 3772, 'PE': 228, 'status_ok': 228}
+[4250/11399] {'other': 4013, 'PE': 237, 'status_ok': 237}
+[4500/11399] {'other': 4257, 'PE': 243, 'status_ok': 243}
+[4750/11399] {'other': 4494, 'PE': 256, 'status_ok': 256}
+[5000/11399] {'other': 4738, 'PE': 262, 'status_ok': 262}
+[5250/11399] {'other': 4978, 'PE': 271, 'status_ok': 272, 'TE': 1}
+[5500/11399] {'other': 5214, 'PE': 285, 'status_ok': 286, 'TE': 1}
+[5750/11399] {'other': 5456, 'PE': 293, 'status_ok': 294, 'TE': 1}
+[6000/11399] {'other': 5689, 'PE': 310, 'status_ok': 311, 'TE': 1}
+[6250/11399] {'other': 5922, 'PE': 327, 'status_ok': 328, 'TE': 1}
+[6500/11399] {'other': 6155, 'PE': 344, 'status_ok': 345, 'TE': 1}
+[6750/11399] {'other': 6391, 'PE': 358, 'status_ok': 358, 'TE': 1, 'cached': 1}
+[7000/11399] {'other': 6622, 'PE': 377, 'status_ok': 377, 'TE': 1, 'cached': 1}
+[7250/11399] {'other': 6859, 'PE': 379, 'status_ok': 390, 'TE': 12, 'cached': 1}
+[7500/11399] {'other': 7094, 'PE': 384, 'status_ok': 405, 'TE': 22, 'cached': 1}
+[7750/11399] {'other': 7332, 'PE': 392, 'status_ok': 417, 'TE': 26, 'cached': 1}
+[8000/11399] {'other': 7570, 'PE': 399, 'status_ok': 429, 'TE': 31, 'cached': 1}
+[8250/11399] {'other': 7806, 'PE': 399, 'status_ok': 443, 'TE': 45, 'cached': 1}
+[8500/11399] {'other': 8039, 'PE': 399, 'status_ok': 460, 'TE': 62, 'cached': 1}
+[8750/11399] {'other': 8277, 'PE': 400, 'status_ok': 472, 'TE': 73, 'cached': 1}
+[9000/11399] {'other': 8520, 'PE': 400, 'status_ok': 479, 'TE': 80, 'cached': 1}
+[9250/11399] {'other': 8761, 'PE': 400, 'status_ok': 488, 'TE': 89, 'cached': 1}
+[9500/11399] {'other': 9003, 'PE': 400, 'status_ok': 488, 'TE': 97, 'cached': 9}
+[9750/11399] {'other': 9239, 'PE': 401, 'status_ok': 488, 'TE': 110, 'cached': 23}
+[10000/11399] {'other': 9474, 'PE': 406, 'status_ok': 488, 'TE': 120, 'cached': 38}
+[10250/11399] {'other': 9712, 'PE': 414, 'status_ok': 491, 'TE': 124, 'cached': 47}
+[10500/11399] {'other': 9949, 'PE': 420, 'status_ok': 498, 'TE': 131, 'cached': 53}
+[10750/11399] {'other': 10185, 'PE': 420, 'status_ok': 512, 'TE': 145, 'cached': 53}
+[11000/11399] {'other': 10419, 'PE': 420, 'status_ok': 528, 'TE': 161, 'cached': 53}
+[11250/11399] {'other': 10659, 'PE': 421, 'status_ok': 537, 'TE': 170, 'cached': 54}
+{
+  "other": 10801,
+  "PE": 421,
+  "status_ok": 544,
+  "TE": 177,
+  "cached": 54
+}
+Archive: /home/u/code/x1504vap/FW_DUMP/objdump-archive

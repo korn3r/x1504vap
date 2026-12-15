@@ -1,0 +1,51 @@
+{
+  "sha256": "7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d",
+  "size": 8136,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 448,
+    "adjustment": 408,
+    "entry_point": 800,
+    "base_of_code": 576,
+    "image_base": 4291764400,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 6734,
+        "virtual_address": 576,
+        "raw_size": 6752,
+        "raw_pointer": 576,
+        "file_offset": 168,
+        "valid": true,
+        "disassembly_address": 4291764976
+      },
+      {
+        "name": ".data",
+        "virtual_size": 1084,
+        "virtual_address": 7328,
+        "raw_size": 1088,
+        "raw_pointer": 7328,
+        "file_offset": 6920,
+        "valid": true,
+        "disassembly_address": 4291771728
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 116,
+        "virtual_address": 8416,
+        "raw_size": 128,
+        "raw_pointer": 8416,
+        "file_offset": 8008,
+        "valid": true,
+        "disassembly_address": 4291772816
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

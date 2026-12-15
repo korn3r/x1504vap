@@ -1,0 +1,51 @@
+{
+  "sha256": "558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70",
+  "size": 92608,
+  "source_example": "/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 456,
+    "adjustment": 416,
+    "entry_point": 1088,
+    "base_of_code": 576,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 77208,
+        "virtual_address": 576,
+        "raw_size": 77216,
+        "raw_pointer": 576,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 576
+      },
+      {
+        "name": ".data",
+        "virtual_size": 13936,
+        "virtual_address": 77792,
+        "raw_size": 13952,
+        "raw_pointer": 77792,
+        "file_offset": 77376,
+        "valid": true,
+        "disassembly_address": 77792
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 1252,
+        "virtual_address": 91744,
+        "raw_size": 1280,
+        "raw_pointer": 91744,
+        "file_offset": 91328,
+        "valid": true,
+        "disassembly_address": 91744
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

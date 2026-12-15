@@ -1,0 +1,51 @@
+{
+  "sha256": "94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b",
+  "size": 20520,
+  "source_example": "/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/21 BiosGuardVerifyRomImage/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 448,
+    "adjustment": 408,
+    "entry_point": 800,
+    "base_of_code": 576,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 18472,
+        "virtual_address": 576,
+        "raw_size": 18496,
+        "raw_pointer": 576,
+        "file_offset": 168,
+        "valid": true,
+        "disassembly_address": 576
+      },
+      {
+        "name": ".data",
+        "virtual_size": 1624,
+        "virtual_address": 19072,
+        "raw_size": 1632,
+        "raw_pointer": 19072,
+        "file_offset": 18664,
+        "valid": true,
+        "disassembly_address": 19072
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 224,
+        "virtual_address": 20704,
+        "raw_size": 224,
+        "raw_pointer": 20704,
+        "file_offset": 20296,
+        "valid": true,
+        "disassembly_address": 20704
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

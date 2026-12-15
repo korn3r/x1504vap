@@ -1,0 +1,21 @@
+{
+  "sha256": "45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147",
+  "size": 50016,
+  "source_example": "/home/u/code/x1504vap315-all-extract/09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/2 BE602BDD-5A74-406B-A9E4-BA8F9646F944/1 Volume image section/0 830C49DF-3D0C-4D56-A3A6-25AB364EFD39/5 TcpDxe/0 PE32 image section/body.bin",
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 176,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 1368,
+    "image_base": 0,
+    "entry_point_va": 1368
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

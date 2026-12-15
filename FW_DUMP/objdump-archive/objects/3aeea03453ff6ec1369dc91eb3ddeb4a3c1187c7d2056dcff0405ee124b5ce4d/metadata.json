@@ -1,0 +1,51 @@
+{
+  "sha256": "3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d",
+  "size": 44896,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 1208,
+    "base_of_code": 544,
+    "image_base": 4291511956,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 37362,
+        "virtual_address": 544,
+        "raw_size": 37376,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4291512500
+      },
+      {
+        "name": ".data",
+        "virtual_size": 6796,
+        "virtual_address": 37920,
+        "raw_size": 6816,
+        "raw_pointer": 37920,
+        "file_offset": 37536,
+        "valid": true,
+        "disassembly_address": 4291549876
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 532,
+        "virtual_address": 44736,
+        "raw_size": 544,
+        "raw_pointer": 44736,
+        "file_offset": 44352,
+        "valid": true,
+        "disassembly_address": 4291556692
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

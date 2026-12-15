@@ -1,0 +1,41 @@
+{
+  "sha256": "28be2d42a191b6d8af6cb0620574af05b8b5d07edf28f1ef745987e32148959a",
+  "size": 256,
+  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/21 SmBusPei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 512,
+    "base_of_code": 512,
+    "image_base": 4288033116,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 3,
+        "virtual_address": 512,
+        "raw_size": 32,
+        "raw_pointer": 512,
+        "file_offset": 128,
+        "valid": true,
+        "disassembly_address": 4288033628
+      },
+      {
+        "name": ".data",
+        "virtual_size": 92,
+        "virtual_address": 544,
+        "raw_size": 96,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4288033660
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

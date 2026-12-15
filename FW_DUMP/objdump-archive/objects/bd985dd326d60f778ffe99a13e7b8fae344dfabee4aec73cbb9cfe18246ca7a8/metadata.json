@@ -1,0 +1,51 @@
+{
+  "sha256": "bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8",
+  "size": 10496,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/27 BootGuardPei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 857,
+    "base_of_code": 544,
+    "image_base": 4291571232,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 8060,
+        "virtual_address": 544,
+        "raw_size": 8064,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4291571776
+      },
+      {
+        "name": ".data",
+        "virtual_size": 1696,
+        "virtual_address": 8608,
+        "raw_size": 1696,
+        "raw_pointer": 8608,
+        "file_offset": 8224,
+        "valid": true,
+        "disassembly_address": 4291579840
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 556,
+        "virtual_address": 10304,
+        "raw_size": 576,
+        "raw_pointer": 10304,
+        "file_offset": 9920,
+        "valid": true,
+        "disassembly_address": 4291581536
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

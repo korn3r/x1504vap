@@ -1,0 +1,71 @@
+{
+  "sha256": "9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef",
+  "size": 16912,
+  "source_example": "/home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/14 Volume Top File/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 440,
+    "adjustment": 400,
+    "entry_point": 640,
+    "base_of_code": 640,
+    "image_base": 4294945880,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 12773,
+        "virtual_address": 640,
+        "raw_size": 12800,
+        "raw_pointer": 640,
+        "file_offset": 240,
+        "valid": true,
+        "disassembly_address": 4294946520
+      },
+      {
+        "name": "_TEXT_PR",
+        "virtual_size": 30,
+        "virtual_address": 13440,
+        "raw_size": 32,
+        "raw_pointer": 13440,
+        "file_offset": 13040,
+        "valid": true,
+        "disassembly_address": 4294959320
+      },
+      {
+        "name": ".rodata",
+        "virtual_size": 6,
+        "virtual_address": 13472,
+        "raw_size": 32,
+        "raw_pointer": 13472,
+        "file_offset": 13072,
+        "valid": true,
+        "disassembly_address": 4294959352
+      },
+      {
+        "name": ".data",
+        "virtual_size": 3788,
+        "virtual_address": 13504,
+        "raw_size": 3808,
+        "raw_pointer": 13504,
+        "file_offset": 13104,
+        "valid": true,
+        "disassembly_address": 4294959384
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 0,
+        "virtual_address": 17312,
+        "raw_size": 0,
+        "raw_pointer": 17312,
+        "file_offset": 16912,
+        "valid": true,
+        "disassembly_address": 4294963192
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

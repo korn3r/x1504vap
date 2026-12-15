@@ -1,0 +1,51 @@
+{
+  "sha256": "c748eb578d5625426990554de3d02b52a3da2bd0a357adede1f0a88f26d6f1c7",
+  "size": 1376,
+  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 669,
+    "base_of_code": 544,
+    "image_base": 4288129884,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 919,
+        "virtual_address": 544,
+        "raw_size": 928,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4288130428
+      },
+      {
+        "name": ".data",
+        "virtual_size": 252,
+        "virtual_address": 1472,
+        "raw_size": 256,
+        "raw_pointer": 1472,
+        "file_offset": 1088,
+        "valid": true,
+        "disassembly_address": 4288131356
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 32,
+        "virtual_address": 1728,
+        "raw_size": 32,
+        "raw_pointer": 1728,
+        "file_offset": 1344,
+        "valid": true,
+        "disassembly_address": 4288131612
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

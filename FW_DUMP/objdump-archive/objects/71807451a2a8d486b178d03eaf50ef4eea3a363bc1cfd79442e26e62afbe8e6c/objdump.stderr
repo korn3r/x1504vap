@@ -1,0 +1,2 @@
+objdump: ошибка: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/71807451a2a8d486b178d03eaf50ef4eea3a363bc1cfd79442e26e62afbe8e6c/input.bin(UPX0) слишком велико (0x8000 байт)
+objdump: Ошибка при чтении UPX0 раздела, причина: файл усечён

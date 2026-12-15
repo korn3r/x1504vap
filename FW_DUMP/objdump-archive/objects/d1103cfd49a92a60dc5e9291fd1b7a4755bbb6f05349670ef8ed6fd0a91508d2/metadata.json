@@ -1,0 +1,51 @@
+{
+  "sha256": "d1103cfd49a92a60dc5e9291fd1b7a4755bbb6f05349670ef8ed6fd0a91508d2",
+  "size": 3112,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/35 AsusPeiGopVideo/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 448,
+    "adjustment": 408,
+    "entry_point": 672,
+    "base_of_code": 576,
+    "image_base": 4291629844,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 2414,
+        "virtual_address": 576,
+        "raw_size": 2432,
+        "raw_pointer": 576,
+        "file_offset": 168,
+        "valid": true,
+        "disassembly_address": 4291630420
+      },
+      {
+        "name": ".data",
+        "virtual_size": 396,
+        "virtual_address": 3008,
+        "raw_size": 416,
+        "raw_pointer": 3008,
+        "file_offset": 2600,
+        "valid": true,
+        "disassembly_address": 4291632852
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 76,
+        "virtual_address": 3424,
+        "raw_size": 96,
+        "raw_pointer": 3424,
+        "file_offset": 3016,
+        "valid": true,
+        "disassembly_address": 4291633268
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

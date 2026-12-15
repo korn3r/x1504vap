@@ -1,0 +1,51 @@
+{
+  "sha256": "074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a",
+  "size": 4224,
+  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 757,
+    "base_of_code": 544,
+    "image_base": 4288116628,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 3528,
+        "virtual_address": 544,
+        "raw_size": 3552,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4288117172
+      },
+      {
+        "name": ".data",
+        "virtual_size": 428,
+        "virtual_address": 4096,
+        "raw_size": 448,
+        "raw_pointer": 4096,
+        "file_offset": 3712,
+        "valid": true,
+        "disassembly_address": 4288120724
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 60,
+        "virtual_address": 4544,
+        "raw_size": 64,
+        "raw_pointer": 4544,
+        "file_offset": 4160,
+        "valid": true,
+        "disassembly_address": 4288121172
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

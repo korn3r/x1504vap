@@ -1,0 +1,21 @@
+{
+  "sha256": "c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5",
+  "size": 101888,
+  "source_example": "/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/6 RstVmdPeim/0 PE32 image section/body.bin",
+  "image": {
+    "format": "PE",
+    "machine": "0x014C",
+    "bits": 32,
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "objdump_format": "pei-i386",
+    "header_offset": 224,
+    "sections": 5,
+    "optional_header_magic": "0x010B",
+    "entry_point_rva": 17632,
+    "image_base": 0,
+    "entry_point_va": 17632
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

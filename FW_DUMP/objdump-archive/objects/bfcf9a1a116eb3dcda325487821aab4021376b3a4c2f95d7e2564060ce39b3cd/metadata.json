@@ -1,0 +1,51 @@
+{
+  "sha256": "bfcf9a1a116eb3dcda325487821aab4021376b3a4c2f95d7e2564060ce39b3cd",
+  "size": 1024,
+  "source_example": "/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/5 FspGlobalDataInitPei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 726,
+    "base_of_code": 544,
+    "image_base": 4286490508,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 610,
+        "virtual_address": 544,
+        "raw_size": 640,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4286491052
+      },
+      {
+        "name": ".data",
+        "virtual_size": 188,
+        "virtual_address": 1184,
+        "raw_size": 192,
+        "raw_pointer": 1184,
+        "file_offset": 800,
+        "valid": true,
+        "disassembly_address": 4286491692
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 28,
+        "virtual_address": 1376,
+        "raw_size": 32,
+        "raw_pointer": 1376,
+        "file_offset": 992,
+        "valid": true,
+        "disassembly_address": 4286491884
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

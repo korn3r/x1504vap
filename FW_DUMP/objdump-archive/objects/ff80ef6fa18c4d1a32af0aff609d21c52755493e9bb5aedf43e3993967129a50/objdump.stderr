@@ -1,0 +1,2 @@
+objdump: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50/input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50/input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data

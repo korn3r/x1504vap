@@ -1,0 +1,51 @@
+{
+  "sha256": "2f2e9a54c9b7c04e695b62eaefb51fc53cbb237bbab1d31ff4d916e9d5a31282",
+  "size": 608,
+  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/2 FirmwareBootMediaInfoPei/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 637,
+    "base_of_code": 544,
+    "image_base": 4287897660,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 246,
+        "virtual_address": 544,
+        "raw_size": 256,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4287898204
+      },
+      {
+        "name": ".data",
+        "virtual_size": 140,
+        "virtual_address": 800,
+        "raw_size": 160,
+        "raw_pointer": 800,
+        "file_offset": 416,
+        "valid": true,
+        "disassembly_address": 4287898460
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 16,
+        "virtual_address": 960,
+        "raw_size": 32,
+        "raw_pointer": 960,
+        "file_offset": 576,
+        "valid": true,
+        "disassembly_address": 4287898620
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

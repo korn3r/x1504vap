@@ -1,0 +1,51 @@
+{
+  "sha256": "dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638",
+  "size": 4000,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/40 RomDataMigration/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 806,
+    "base_of_code": 544,
+    "image_base": 4291660540,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 3470,
+        "virtual_address": 544,
+        "raw_size": 3488,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4291661084
+      },
+      {
+        "name": ".data",
+        "virtual_size": 272,
+        "virtual_address": 4032,
+        "raw_size": 288,
+        "raw_pointer": 4032,
+        "file_offset": 3648,
+        "valid": true,
+        "disassembly_address": 4291664572
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 56,
+        "virtual_address": 4320,
+        "raw_size": 64,
+        "raw_pointer": 4320,
+        "file_offset": 3936,
+        "valid": true,
+        "disassembly_address": 4291664860
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

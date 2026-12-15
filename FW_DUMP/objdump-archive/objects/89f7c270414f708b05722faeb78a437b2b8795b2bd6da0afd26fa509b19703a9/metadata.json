@@ -1,0 +1,51 @@
+{
+  "sha256": "89f7c270414f708b05722faeb78a437b2b8795b2bd6da0afd26fa509b19703a9",
+  "size": 1576,
+  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/52 AsusModuleToIntPeiWrapper/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 448,
+    "adjustment": 408,
+    "entry_point": 672,
+    "base_of_code": 576,
+    "image_base": 4288343348,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 1038,
+        "virtual_address": 576,
+        "raw_size": 1056,
+        "raw_pointer": 576,
+        "file_offset": 168,
+        "valid": true,
+        "disassembly_address": 4288343924
+      },
+      {
+        "name": ".data",
+        "virtual_size": 284,
+        "virtual_address": 1632,
+        "raw_size": 288,
+        "raw_pointer": 1632,
+        "file_offset": 1224,
+        "valid": true,
+        "disassembly_address": 4288344980
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 40,
+        "virtual_address": 1920,
+        "raw_size": 64,
+        "raw_pointer": 1920,
+        "file_offset": 1512,
+        "valid": true,
+        "disassembly_address": 4288345268
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

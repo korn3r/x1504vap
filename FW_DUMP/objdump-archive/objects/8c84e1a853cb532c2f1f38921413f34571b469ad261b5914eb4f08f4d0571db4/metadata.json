@@ -1,0 +1,21 @@
+{
+  "sha256": "8c84e1a853cb532c2f1f38921413f34571b469ad261b5914eb4f08f4d0571db4",
+  "size": 2592,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/body.bin",
+  "image": {
+    "format": "PE",
+    "machine": "0x014C",
+    "bits": 32,
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "objdump_format": "pei-i386",
+    "header_offset": 176,
+    "sections": 3,
+    "optional_header_magic": "0x010B",
+    "entry_point_rva": 637,
+    "image_base": 0,
+    "entry_point_va": 637
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

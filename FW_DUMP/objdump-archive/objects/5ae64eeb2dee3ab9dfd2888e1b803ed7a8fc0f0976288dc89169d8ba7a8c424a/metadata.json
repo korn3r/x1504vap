@@ -1,0 +1,71 @@
+{
+  "sha256": "5ae64eeb2dee3ab9dfd2888e1b803ed7a8fc0f0976288dc89169d8ba7a8c424a",
+  "size": 15920,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/39 CapsuleX64/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x8664",
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "subsystem": 11,
+    "stripped_size": 440,
+    "adjustment": 400,
+    "entry_point": 2872,
+    "base_of_code": 640,
+    "image_base": 4291644492,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 11467,
+        "virtual_address": 640,
+        "raw_size": 11488,
+        "raw_pointer": 640,
+        "file_offset": 240,
+        "valid": true,
+        "disassembly_address": 4291645132
+      },
+      {
+        "name": ".data",
+        "virtual_size": 3400,
+        "virtual_address": 12128,
+        "raw_size": 3424,
+        "raw_pointer": 12128,
+        "file_offset": 11728,
+        "valid": true,
+        "disassembly_address": 4291656620
+      },
+      {
+        "name": "",
+        "virtual_size": 276,
+        "virtual_address": 15552,
+        "raw_size": 288,
+        "raw_pointer": 15552,
+        "file_offset": 15152,
+        "valid": true,
+        "disassembly_address": 4291660044
+      },
+      {
+        "name": ".xdata",
+        "virtual_size": 312,
+        "virtual_address": 15840,
+        "raw_size": 320,
+        "raw_pointer": 15840,
+        "file_offset": 15440,
+        "valid": true,
+        "disassembly_address": 4291660332
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 148,
+        "virtual_address": 16160,
+        "raw_size": 160,
+        "raw_pointer": 16160,
+        "file_offset": 15760,
+        "valid": true,
+        "disassembly_address": 4291660652
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

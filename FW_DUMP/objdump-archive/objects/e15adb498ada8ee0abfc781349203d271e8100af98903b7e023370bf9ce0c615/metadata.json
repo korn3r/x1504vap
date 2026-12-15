@@ -1,0 +1,51 @@
+{
+  "sha256": "e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615",
+  "size": 4288,
+  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/54 AsusBiosPeiCrashFree/1 TE image section/body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 853,
+    "base_of_code": 544,
+    "image_base": 4291836168,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 2741,
+        "virtual_address": 544,
+        "raw_size": 2752,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4291836712
+      },
+      {
+        "name": ".data",
+        "virtual_size": 1264,
+        "virtual_address": 3296,
+        "raw_size": 1280,
+        "raw_pointer": 3296,
+        "file_offset": 2912,
+        "valid": true,
+        "disassembly_address": 4291839464
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 72,
+        "virtual_address": 4576,
+        "raw_size": 96,
+        "raw_pointer": 4576,
+        "file_offset": 4192,
+        "valid": true,
+        "disassembly_address": 4291840744
+      }
+    ]
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

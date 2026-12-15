@@ -1,0 +1,21 @@
+{
+  "exporter_version": "1.1",
+  "source_root": "/home/u/code/x1504vap315-all-extract",
+  "files_in_source_scan": 11399,
+  "manifest_paths": 11399,
+  "unique_image_objects": 544,
+  "run_statistics": {
+    "other": 10801,
+    "PE": 421,
+    "status_ok": 544,
+    "TE": 177,
+    "cached": 54
+  },
+  "statistics": {
+    "other": 10801,
+    "PE": 421,
+    "status_ok": 544,
+    "TE": 177,
+    "status_deduplicated_or_cached": 54
+  }
+}

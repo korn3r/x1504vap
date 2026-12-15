@@ -1,0 +1,21 @@
+{
+  "sha256": "1c91be0d960ca11a8af3c6c860097df07b0718ce216e09cb9e145ca4f2c02dd0",
+  "size": 4032,
+  "source_example": "/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/4 EzFlashInterfaceWrapper/1 PE32 image section/body.bin",
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 200,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 848,
+    "image_base": 4284775876,
+    "entry_point_va": 4284776724
+  },
+  "exporter_version": "1.1",
+  "export_status": "ok"
+}

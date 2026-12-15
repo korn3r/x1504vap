@@ -1985,9 +1985,9 @@ The callback at `0xFFBD6F20`:
 - it then calls `0xFFBD726A` to search the returned list for a GUID Extension HOB using the GUID stored at `0xFFBDC348`;
 - the callback tests fields in the returned object and follows allocation and data-processing paths when the relevant conditions are met.
 
-The callback and the separate notification-registration routine therefore share a concrete static dependency on the pointer stored at `0xFED00148`. The preceding FspGlobalDataInitPei callback is one identified code path that writes this location, using the A9B114C4 PPI interface.
+The callback and the separate notification-registration routine therefore share a concrete static dependency on the pointer stored at `0xFED00148`. The preceding FspGlobalDataInitPei callback is one identified code path that writes this location, using the A9B114C4 PPI interface. The NVS helper's HOB-list retrieval is performed through PEI Services GetHobList(), not through an A9B114C4 method.
 
-**Confirmed by disassembly:** FspInitPreMem registers an F894 dispatch notification; its callback consumes the interface pointer at `0xFED00148`, obtains a list through method `+0x30`, and searches it for a GUID Extension HOB.
+**Confirmed by disassembly:** FspInitPreMem registers an F894 dispatch notification; its callback reads the A9B114C4 context pointer at `0xFED00148`. The NVS helper separately obtains the HOB list through PEI Services slot `+0x30` (`GetHobList()`) and searches it for the legacy NVS GUID Extension HOB.
 
 **Unknown:** the semantic identity of the HOB GUID at `0xFFBDC348`, the full interface contract, and whether this callback is dispatched at runtime on the target machine.
 
@@ -2045,7 +2045,7 @@ The callback registered for F894 is `0xFFBD6F20`. It reads the shared interface 
 
 The helper performs these directly observed operations:
 
-1. Calls `0xFFBD721E`, which invokes interface method `+0x30` to obtain a HOB-list pointer.
+1. Calls `0xFFBD721E`, which recovers the PEI Services table through the IDTR-based mechanism and invokes PEI Services slot `+0x30` (`GetHobList()`). This is not an A9B114C4 interface method.
 2. Calls `0xFFBD726A` to walk the HOB list and find a GUID Extension HOB whose GUID at HOB offset `+0x08` is `721ACF02-4D77-4C2A-B3DC-270B7BA9E4B0`.
 3. If found, computes the payload length as the HOB's 16-bit total length minus `0x18), the GUID HOB header size.
 4. Rounds the payload size up to a 4 KiB page count and calls `0xFFBD7481`. That helper calls PEI Services slot `+0x48` (`AllocatePages()`) with memory type `4`.
@@ -2086,3 +2086,10 @@ A re-check of the helper implementation corrects the earlier description of the 
 - The caller copies 0x10 bytes from that newly created payload into a local stack buffer. The buffer is not used before the helper returns, and no NvsDataPtr/NvsDataLength initialization or dereference is visible.
 
 This supersedes earlier statements in this file that described helper 0xFFBD72D0 as comparing a candidate HOB GUID and returning a matching existing HOB. The legacy GUID path through helpers 0xFFBD721E and 0xFFBD726A remains a separate HOB-list search and is not changed by this correction.
+
+
+## 2026-12-15 Erratum: PEI Services calls are not A9B114C4 methods
+
+A re-check of helper 0xFFBD721E corrects the earlier description of the HOB-list retrieval path. The helper recovers the PEI Services table pointer using the IDTR-based mechanism and calls table slot +0x30, which is GetHobList() in the standard IA32 PEI Services table. Similarly, helper 0xFFBD7296 calls PEI Services slot +0x34 (CreateHob()), and helper 0xFFBD7481 calls slot +0x48 (AllocatePages()).
+
+These operations do not use methods at offsets +0x30, +0x34, or +0x48 in the A9B114C4 interface. The pointer stored at 0xFED00148 is an A9B114C4 PPI interface/context object used by other parts of FspInitPreMem, including the 067E HOB payload initializer. HOB-list retrieval, GUID-HOB creation, and page allocation are separate PEI Services operations.

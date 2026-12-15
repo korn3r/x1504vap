@@ -1346,12 +1346,19 @@ In the transition path, `0x140019A00` may re-apply a stored fan-profile value th
 
 Function `0x140030F10` calls imported `GetSystemPowerStatus` at `0x140073320`. If the API succeeds, it tests the first byte of the returned `SYSTEM_POWER_STATUS` structure (`ACLineStatus`) and returns `1` when that byte is zero. According to the Win32 structure definition, `ACLineStatus == 0` means offline/on battery; a nonzero value means online/connected to AC power. Thus, in the `0x1400969AC == 3` path, the application selects profile-array index `1` on battery and index `0` on AC power.
 
-The executable's UTF-16 string inventory contains the names `FanProfile`, `FanProfileDC`, and `OperatingMode`. Together with the AC-line-dependent selection above, this supports the following **Inferred** interpretation:
+The executable's UTF-16 string inventory contains the names `FanProfile`, `FanProfileDC`, and `OperatingMode`. The exact string pointers used by the profile update function were then resolved directly against the PE image's UTF-16 data:
 
-- array index `0` is likely the AC profile (`FanProfile`);
-- array index `1` is likely the DC/battery profile (`FanProfileDC`).
+- VA `0x14007F828` contains `QuietFan`.
+- VA `0x14007F810` contains `QuietFanDC`.
 
-This label assignment is not yet **Confirmed**: the exact string addresses used by the profile persistence helper have not been mapped back to those UTF-16 strings, and the global operating-mode values have not been fully decoded.
+At `0x14001961B–0x14001963B`, the function selects `QuietFan` when the profile index is zero and `QuietFanDC` when the index is nonzero, then passes that string pointer and the profile value to `0x140044A10`. The same function writes the value to the corresponding array element at `0x140098498 + index * 4`.
+
+**Updated status: Confirmed static index/name mapping for this helper:**
+
+- array index `0` → setting name `QuietFan`;
+- array index `1` → setting name `QuietFanDC`.
+
+The application also contains separate UTF-16 strings `FanProfile` and `FanProfileDC`, but those strings have not been mapped to this helper and must not be substituted for the confirmed `QuietFan` / `QuietFanDC` names. The global operating-mode values and the exact operation performed by `0x140044A10` remain unresolved.
 
 #### 13.11.4. Profile update and persistence paths
 

@@ -906,7 +906,7 @@ The recovered selector families are:
 | `0x54494E49` | `49 4E 49 54` | `INIT` | 1 | Additional WMI selector; semantics unresolved |
 | `0x4E554653` | `53 46 55 4E` | `SFUN` | 1 | Additional WMI selector; semantics unresolved |
 | `0x474F4457` | `57 44 4F 47` | `WDOG` | 2 | Additional WMI selector; semantics unresolved |
-| Dynamic | — | — | 1 | Selector is not established by the immediately preceding constant-load sequence |
+| Dynamic at wrapper callsite | — | — | 0 unresolved | The one non-immediate wrapper call is resolved through its caller in Section 13.8.2 |
 
 The counts above are a first-pass classification of the visible callsite setup. The `DSTS` and `DEVS` values are selectors passed as the WMI method ID to the driver; they are **not** the DSDT Device IDs. The DSDT Device ID is carried separately inside the payload assembled by the caller. This distinction is directly visible in callsites such as:
 
@@ -984,13 +984,36 @@ A second pass matched the payload pointer passed in `RDX` with the DWORD initial
 | `DSTS` | `0x0006006D` | `0x14002E4A3` | Variable-length payload |
 | `DSTS` | `0x00060077` | `0x14002E64B` | 4-byte query |
 | `DSTS` | `0x00060062` | `0x14002E788` | 4-byte query |
-| `DSTS` | `0x00050021` | `0x14002EE30`, `0x14002F030` | Variable-length / 4-byte payload |
+| `DSTS` | `0x00050021` | `0x14002EE30`, `0x14002F030`, via helper at `0x140006E5E` called from `0x14002E3B7` | Variable-length / 4-byte payload |
 | `DEVS` | `0x00050021` | `0x140030A19` | 8-byte ID + value |
 | `DSTS` | `0x0005002F` | `0x140031919` | Variable-length payload |
 | `DEVS` | `0x0005002F` | `0x140031D04` | 8-byte ID + value |
 
 The non-DSTS/DEVS calls to `OSVR` and `WDOG` carry DWORD payload values `0x00000400` and `0x00000010`, respectively; these are recorded as raw arguments, **not** classified as DSDT Device IDs. The `INIT` and `SFUN` callsites also need their enclosing function context before their payload fields can be interpreted.
 
-The following callsites have payload IDs or selectors that remain dynamic or need a wider context window: `0x140006E5E`, `0x140006F08`, `0x14000DB18`, `0x14000DE32`, `0x14002D115`, and the non-DSTS/DEVS calls at `0x1400033C7`, `0x140003417`, `0x140003AB8`.
+The following callsites have payload IDs or selectors that remain dynamic or need a wider context window: `0x140006F08`, `0x14000DB18`, `0x14000DE32`, `0x14002D115`, and the non-DSTS/DEVS calls at `0x1400033C7`, `0x140003417`, `0x140003AB8`.
 
 **Payload-shape caution:** “4-byte query” and “8-byte ID + value” describe the byte lengths explicitly supplied at the listed callsites. For variable-length payloads, the length is computed from an argument or local buffer and must be traced through the enclosing function before the full schema can be stated. A literal DWORD at the payload start is treated as a Device ID only where the callsite explicitly initializes that payload field and the selector context supports that interpretation.
+
+
+#### 13.8.2. Generic four-byte DSTS query helper
+
+The wrapper call at `0x140006E5E` is not an unknown selector. It occurs inside a generic helper beginning at `0x140006E10`.
+
+Recovered helper behavior:
+
+- Entry `RCX`: WMI method selector, forwarded unchanged as the first argument to `0x140006C40`.
+- Entry `EDX`: 32-bit payload value, written to a four-byte local request at `[RSP+0x34]`.
+- Entry `R8`: caller output DWORD pointer, saved in `RBX`.
+- The helper invokes `0x140006C40` with a four-byte input payload and a four-byte local output buffer.
+- On successful transport and a returned length of at least four bytes, it copies the output DWORD to the caller's pointer and returns success; otherwise it returns failure.
+
+The sole direct caller found in the complete `functions2.txt` listing is `0x14002E3B7`. Immediately before that call it sets:
+
+- `ECX = 0x53545344` (`DSTS`);
+- `EDX = 0x00050021`;
+- `R8 = &([RSP+0x30])`.
+
+Therefore the wrapper call at `0x140006E5E` is a `DSTS` query for Device ID `0x00050021`, with a four-byte result. This resolves the one callsite whose selector was not loaded as a constant immediately before the wrapper call.
+
+**Status: Confirmed from the helper body and its only recovered caller.** The higher-level meaning of Device ID `0x00050021` remains to be established from the corresponding AML/SMM path and the surrounding application logic.

@@ -46,9 +46,9 @@ Because the checked-in DSDT's DSTS handler for `0x0011001C` returns zero, a succ
 
 ## 4. Setter path `0x14001D1C0`
 
-The only direct callsite found in `functions2.txt` is from the internal dispatcher `0x1400059A0` at `0x140005F0F`. Its jump table maps dispatcher selector `0x9D` to the handler block at `0x140005D7F`, which computes the arguments and calls `0x14001D1C0`.
+The only direct callsite found in `functions2.txt` is from the generic dispatcher `0x1400059A0` at `0x140005F0F`. The dispatcher jump table maps selector `0x9D` to handler `0x140005D7F`, which transforms the dispatcher's second argument and calls `0x14001D1C0`. Selector `0x9D` is an internal dispatch opcode, not a proven external/API method name. The dispatcher has four direct callers in the inspected disassembly, including an IOCTL-buffer path, two input-byte parser paths, and an event/record path.
 
-The exact external/API name associated with selector `0x9D` is not established. `SetDesktopFanMode` is present as a string in the PE, but the string-to-dispatch mapping has not yet been proven.
+`SetDesktopFanMode` is present as an ASCII string in `.rdata`, but no direct absolute 64-bit pointer reference from the string was found and the string-to-dispatch mapping has not been proven. The separate getter-like helper `0x14001D560` has no direct callsite in the inspected `functions2.txt`; its association with `GetDesktopFanMode` remains unconfirmed.
 
 ### 4.1 Capability precondition
 
@@ -102,8 +102,8 @@ The direct literal references in the inspected `functions2.txt` are limited to t
 
 ## 8. Next steps
 
-1. Recover the dispatcher/API registration data that associates selector `0x9D` and the strings `GetDesktopFanMode` / `SetDesktopFanMode` with concrete handlers.
-2. Trace the caller and registration path for `0x14001D560` to confirm whether it is the `GetDesktopFanMode` implementation.
+1. Decode the IOCTL `0x222408` input protocol, the two input-byte parser paths, and the event-record producer that feed generic dispatcher `0x1400059A0`.
+2. Search for relative-offset, hash-based, or table-driven references to `GetDesktopFanMode` / `SetDesktopFanMode` and any indirect registration for `0x14001D560`.
 3. Inspect the callback/object list updated by `0x14001D1C0` to identify the notification contract without assigning unsupported semantics.
 4. Compare the same Device IDs against another ASUS firmware revision only if a matching, evidence-backed DSDT/SSDT is available.
 

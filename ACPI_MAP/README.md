@@ -57,6 +57,8 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [Windows FANL argument value 3 follow-up](research/windows-driver-fanl-value3-followup.md) — resolves the active AML behavior for value 3: no profile-specific EC write or profile-table method, but the common ODV0 assignment and IETM notification still run.
 
+- [Windows DesktopFan read/write state path](research/windows-driver-desktopfan-state-path-followup.md) — traces the registry read/write helpers, initialization and capability gates, the internal selector-0x9D setter/normalization path, and the DSDT zero-capability consequence.
+
 ## Documentation Principles
 
 The documentation distinguishes between:

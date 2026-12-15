@@ -384,3 +384,10 @@ ATKD.IANE(code) -> IANQ(code) -> Notify(ATKD, 0xFF)
 ```
 
 This does not prove that every firmware event maps to an application dispatcher selector or that any specific event produces selector `0x9D`. See [Windows WMI notification registration follow-up](windows-driver-wmi-notification-registration-followup.md) and [Windows IOCTL 0x222408 queue follow-up](windows-driver-ioctl-222408-notification-queue-followup.md).
+
+
+## 12. Event 0x9D Windows application crosswalk
+
+The DSDT source is `_Q69` (`ACPI_DUMP/dsdt.dsl:143519–143523`): it sets `P80B = 0x9D` and calls `QLIB(0x34)`. QLIB case `0x34` (`dsdt.dsl:143266–143271`) calls `ATKD.IANE(0x9D)` when `ATKP` is set. On Windows, the event block is consumed by `AsusWmiAcpi.sys` callback `0x140002030`, queued as a little-endian DWORD, and drained by `AsusOptimization.exe` through IOCTL `0x222408`.
+
+The application dispatcher maps selector `0x9D` to `0x140005D7F`, which reaches `0x14001D1C0`. In the notification-worker path the second dispatcher argument is zero, so this is the normalization/reconciliation branch, not the explicit setter path. Linux maps the same numeric event code to `KEY_FN_F`; this is a code-level cross-check only. See [Windows event 0x9D crosswalk](windows-driver-9d-fn-f-desktopfan-crosswalk.md).

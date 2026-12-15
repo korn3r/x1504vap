@@ -158,3 +158,12 @@ The additional raw occurrence in the FV_BB1_BACKUP Volume Top File was inspected
 RomLayoutPei does call InstallPpi(), but its descriptor at 0xFFFD342C resolves to the unrelated GUID 17EE496A-D8E4-4B9A-94D1-CE8272300850 with a NULL interface pointer. It is not the FC4DD4F2 provider.
 
 Detailed evidence and archive limitations are recorded in [FC4DD4F2 FV_BB1 producer search](fsp-fc4dd4f2-fvbb1-producer-search.md). The primary FV_BB1 counterpart was not present in the indexed object archive examined in that pass.
+
+
+## 9. Primary FV_BB1 raw-scan follow-up
+
+The primary extracted volume `18 -- FV_BB1.dump` is now available in the repository as `FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz`. A raw scan of its extracted `*.bin` files found four file/offset matches for the target GUID. These are extraction-path hits and have not yet been deduplicated into independent firmware objects.
+
+The primary `FvBb1Pei` and `RomLayoutPei` TE image-section hashes match the previously inspected FV_BB1_BACKUP counterparts. This establishes byte identity for those extracted TE image sections, not for the full FFS files or the complete volumes.
+
+The primary-volume scan therefore corrects the earlier archive-availability limitation, but it does not yet identify a provider. See [the updated FV_BB1 producer-search record](fsp-fc4dd4f2-fvbb1-producer-search.md) for offsets, hashes, evidence classification, and next steps.

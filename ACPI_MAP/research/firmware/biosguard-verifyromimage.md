@@ -257,3 +257,102 @@ VerifyRomImage compares its computed 32-byte digest with the bytes at `+0x30) of
 **Not confirmed:** that both modules hash the same source object, that their checks are invoked in the same boot/runtime phase, or that the HOB is created by either module. No HOB producer has been identified.
 
 The repository's historical investigation log also records negative checks of selected candidate modules (including BiosGuardPolicyOverride and BiosGuardPeiApRecoveryCapsule), but those are bounded negative results, not proof that no producer exists elsewhere in the firmware.
+
+
+## 2026-12-15 Follow-up: Branch Helpers 0xBC8, 0xB3A, and 0x85B
+
+Primary source:
+- `FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/disassembly.asm`
+- Disassembly blob SHA: `ec446e94c9413827213b7bc71f60f19dd204945c`
+- Function `0xD56): call sites at `0xED1`, `0xEE2`, and `0xF2D`.
+
+### 1. Call-site conditions in VerifyRomImage
+
+The helper selection is now verified directly from the complete `0xD56` control flow:
+
+- After the SHA-256 comparison succeeds, `0x7DB` compares the GUID at `[ESP+0x28]` with the GUID at `[EBX]`.
+- If those GUIDs match, `0x176F` compares 16 bytes at `EBX+0x28` with the constant at `0x4B30`.
+  - A zero result (equal) selects `0xBC8` at `0xED1`.
+  - A nonzero result selects `0xB3A` at `0xEE2`.
+- If the GUIDs do not match, execution follows the alternate 0x100-byte path and calls `0x85B` at `0xF2D`.
+
+The call arguments differ between these branches. Their full semantic types are not yet established; the notes below describe only operations visible in the callee.
+
+### 2. Helper 0xBC8: interface-mediated operation selected by the 16-byte match
+
+Observed operations:
+
+1. Reads a pointer from its stack arguments and returns `0x8000001A` if that pointer or its field at offset `+0x14` is null.
+2. Copies `0x20` bytes from the address held at field `+0x14` into a local buffer using the internal copy helper at `0x4860`.
+3. Builds an interface argument using:
+   - the interface pointer stored globally at `0x500C);
+   - a pointer derived from the caller interface at `ESI+0x38);
+   - a size/value derived from the caller interface field at `ESI+0x20), minus `0x18`;
+   - the local buffer.
+4. Calls interface method `[0x500C+0x14]`. A negative status returns through the common exit.
+5. Dispatches on a selector value. Values 1, 2, and 3 select static local templates at `0x4B10), `0x4B70), and `0x4B90), with associated lengths `0x20), `0x30), and `0x40), respectively. Other values return `0x80000003`.
+6. Calls helper `0x996) with the selected template and caller-provided data. On success it calls interface method `[0x500C+0x10]), passing a fixed length `0x30), local input/output pointers, and the selected template length.
+
+Interpretation limits:
+- The method offsets and selector-dependent template lengths are confirmed.
+- The interface at `0x500C) has not yet been resolved to a protocol name or documented ABI.
+- The templates at `0x4B10), `0x4B70), and `0x4B90) have not yet been decoded as structures or identified cryptographic objects.
+- It is not justified to label this function a signature verifier, key enrollment operation, or flash writer based on these instructions alone.
+
+### 3. Helper 0xB3A: construct a 0x100-byte request and submit it through interface +8
+
+Observed operations:
+
+1. Copies four DWORDs (16 bytes) from static address `0x4B10) into a local structure.
+2. Reads the caller interface field at `+0x14), masks it with `1), then adds one. The resulting value is therefore 1 or 2.
+3. Copies four DWORDs (16 bytes) from static address `0x4FB4) into another local structure.
+4. Sets a local length to `0x20) and a second local length to `0x100).
+5. Calls helper `0x996) using the caller interface, a pointer derived from `EBP+0x48), the two local structures, and the caller's stack argument.
+6. If that helper succeeds, calls interface method `[0x500C+0x08]), passing:
+   - the interface pointer at `0x500C);
+   - local structure pointers;
+   - a pointer to `EBP+0x148);
+   - length `0x100);
+   - the derived 1-or-2 value.
+
+This proves that the branch builds a request with a 256-byte data length and submits it via method offset `+0x08). It does not identify the request's meaning or prove that the 256-byte area is a BIOS image.
+
+### 4. Helper 0x85B: two interface reads around a 0x100-byte reversal and follow-up checks
+
+Observed operations:
+
+1. Allocates a local 0x100-byte buffer and calls the caller interface method `[interface+0x4C]) with length `0x100) and a pointer to that local buffer.
+2. Calls helper `0x78E) with the returned buffer and related arguments.
+3. Reverses the order of the first `0x80) byte pairs in the 0x100-byte buffer: byte 0 is swapped with byte 0xFF, byte 1 with 0xFE, continuing for 128 swaps. This is a full 256-byte reversal, not a byte-order swap limited to individual words.
+4. Calls interface method `[interface+0x4C]) again, with another local buffer/length argument.
+5. Calls internal helpers `0x1A52) and `0x1B4C) to process the returned data. The latter contains a multi-stage resource/buffer operation with additional helper calls; its full semantics are not yet resolved.
+6. Compares 32 bytes at offset `+0xE0) in a local/result structure against a supplied 32-byte value.
+   - If that comparison succeeds, it compares 48 bytes at offset `+0xD0) against a supplied 48-byte value.
+   - The resulting status is mapped to either success or `0x80000003).
+7. Cleans up temporary buffers through helper `0x2C0) and performs a final helper call at `0x18CA).
+
+Interpretation limits:
+- The 0x100-byte local buffer and its full byte reversal are directly visible.
+- The exact source of the bytes returned by interface method `+0x4C), and the reason for the reversal, are unknown.
+- The 32-byte and 48-byte comparisons are confirmed, but the compared fields have not been identified as hashes, signatures, certificates, or other specific structures.
+- No conclusion is made that this branch verifies a BIOS image or performs a flash operation.
+
+### 5. Updated cross-branch model
+
+| VerifyRomImage condition | Callee | Directly observed operation |
+|---|---|---|
+| HOB/GUID comparison succeeds and 16-byte value equals constant at `0x4B30) | `0xBC8` | Copies a 32-byte field, invokes interface method `+0x14), selects one of three templates, then invokes interface method `+0x10). |
+| HOB/GUID comparison succeeds and 16-byte value differs | `0xB3A` | Builds local request structures and submits a 0x100-byte request through interface method `+0x08). |
+| HOB/GUID comparison fails | `0x85B` | Obtains a 0x100-byte buffer through interface method `+0x4C), reverses all 256 bytes, obtains additional data, and performs 32-byte and 48-byte comparisons. |
+
+All three paths are reached only after the earlier SHA-256 comparison in `0xD56) has succeeded, except that an earlier error return bypasses them. The 16-byte check therefore selects between two post-digest branches; it is not itself the SHA-256 check.
+
+### 6. Next unresolved items
+
+1. Resolve the global interface pointer at `0x500C) and its methods at offsets `+0x08), `+0x10), and `+0x14) from its initialization/installation site.
+2. Decode static data at `0x4B10), `0x4B70), `0x4B90), `0x4FB4), and constant `0x4B30) using the original PE section bytes and relocation context.
+3. Trace the data returned by caller-interface method `+0x4C) in `0x85B), including the reason for the 256-byte reversal.
+4. Resolve helpers `0x78E), `0x1A52), `0x1B4C), `0x2C0), and `0x18CA).
+5. Compare the same branches in `BiosGuardRecovery), `FlashDriver), and `FlashDriverSmm` only after confirming equivalent call arguments and interface initialization.
+
+No new producer for GUID HOB `66F0C42D-...` has been identified in this stage.

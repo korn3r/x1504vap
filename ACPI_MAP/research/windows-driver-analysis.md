@@ -706,9 +706,9 @@ Handler: 0x140001C4C.
 Observed contract:
 
 - Requires output buffer length of at least 4 bytes; otherwise returns STATUS_BUFFER_TOO_SMALL (0xC0000023).
-- Calls helper 0x1400020C8 before accepting the request. That helper checks the caller process token for a privilege/identity condition; exact semantic label remains unresolved.
-- Requires input buffer length of at least 4 bytes.
-- Reads a user handle from the system buffer at offset +0x08 (8-byte value).
+- Calls helper 0x1400020C8 before accepting the request. The helper opens the current process token, queries TokenUser, and compares the resulting SID with a SID reached through the imported SeExports structure. This strongly suggests a LocalSystem-identity check, but the exact SeExports field offset should be verified against the target WDK layout before treating that label as confirmed.
+- The visible handler does not validate InputBufferLength before reading the system buffer. It reads the event handle at offset +0x00: a 32-bit value when IoIs32bitProcess reports a WOW64 caller, otherwise a 64-bit value. The companion service passes an 8-byte input buffer.
+- The handler requires output buffer length of at least 4 bytes; this is the length it explicitly checks before accessing the handle.
 - Calls ObReferenceObjectByHandle with desired access 0x2, object type from imported ExEventObjectType, and the driver's configured access mode. This establishes that the handle must refer to an event object with the requested access.
 - Stores the referenced event object pointer in the device extension at +0x08; stores the current process ID at +0x48.
 - If a previous event object pointer is present, dereferences it and clears the notification state before installing the new one.
@@ -730,7 +730,7 @@ Handler: 0x140001A2C.
 
 Observed contract:
 
-- Requires input buffer length at least 0x20 bytes. The handler uses the buffered system buffer as a structured request.
+- Requires output buffer length at least 0x20 bytes at entry. Later it requires input buffer length at least 0x14 bytes before returning the result. These are separate checks; the handler does not initially require input length 0x20.
 - Allocates a 0x400-byte nonpaged-pool work buffer with tag 0x696D7741 (Awmi) and zero-initializes it.
 - Request DWORD at +0x00 selects operation 1 or 2; any other value is rejected with STATUS_INVALID_PARAMETER (0xC000000D).
 - Operation 2 additionally requires DWORD +0x08 == 1, QWORD +0x10 == 0, and an internally consistent length field. Failure returns STATUS_INVALID_PARAMETER.

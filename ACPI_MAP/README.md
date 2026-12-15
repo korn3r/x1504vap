@@ -55,6 +55,8 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [Windows ATKD 0x0011001A / 0x0011001C follow-up](research/windows-driver-11001a-11001c-followup.md) — confirms explicit zero-return DSTS and DEVS AML branches, traces the corresponding Windows initialization helpers, and records the remaining registry-string/FANL questions.
 
+- [Windows FANL argument value 3 follow-up](research/windows-driver-fanl-value3-followup.md) — resolves the active AML behavior for value 3: no profile-specific EC write or profile-table method, but the common ODV0 assignment and IETM notification still run.
+
 ## Documentation Principles
 
 The documentation distinguishes between:

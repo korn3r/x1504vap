@@ -358,6 +358,9 @@ No `DEVS`, `WFOV`, or other state-changing WMI method was invoked as part of thi
 
 ## 11. Related Documentation
 
+- [Windows AsusWmiAcpi WMI notification registration](../research/windows-driver-wmi-notification-registration-followup.md) — documents the Windows consumer callback for the ATKD `FF` event block and its connection to IOCTL `0x222408`.
+
+
 - [Level 11 — Embedded Controller](11-embedded-controller.md) — EC mailbox access and EC-backed operations used by some firmware handlers.
 - [Level 12 — Thermal and Fan Management](12-thermal-and-fan-management.md) — thermal and fan interfaces that are separate from the ATKD event queue.
 - [Level 16 — ASUS WMI0 Buffer Interface](16-asus-wmi0-buffer-interface.md) — a distinct ASUS WMI interface under `\\WMI0`.

@@ -49,6 +49,34 @@ The shape is consistent with `EFI_RUNTIME_SERVICES`: a 24-byte `EFI_TABLE_HEADER
 
 **Caution:** This establishes the binary layout and code behavior. It does not by itself establish the intended security rationale or every consumer's runtime use.
 
+
+## 2.3 Second publication path: UEFI protocol installation
+
+Immediately after the SMST configuration-table installation, RuntimeSmm uses the saved Boot Services pointer (`0x2088`):
+
+```asm
+14b4: mov rax, QWORD PTR [rip+...]   # 0x2088 (BootServices)
+14bb: lea rdx, [rip+...]             # 0x2040 (SmmRsTableGuid)
+14c2: mov r8, QWORD PTR [rsp+0x38]   # newly allocated 0x88-byte table
+14c7: lea rcx, [rsp+0x30]            # EFI_HANDLE * output
+14cc: xor r9d, r9d                   # NULL terminator
+14cf: call QWORD PTR [rax+0x148]
+```
+
+On x64 EFI_BOOT_SERVICES, offset `+0x148` is `InstallMultipleProtocolInterfaces`. The argument arrangement matches its variadic protocol-install form: handle output pointer, protocol GUID, interface pointer, then NULL terminator. Thus RuntimeSmm also installs `SmmRsTableGuid` as a UEFI protocol on a newly created/returned handle, using the same table buffer.
+
+**Confirmed:** RuntimeSmm publishes the same table through two mechanisms:
+1. SMST `SmmInstallConfigurationTable` (SMST offset `+0x28`);
+2. Boot Services `InstallMultipleProtocolInterfaces` (Boot Services offset `+0x148`).
+
+This gives consumers two possible discovery routes: the SMM configuration-table array and UEFI protocol lookup. The currently examined consumer paths primarily use the SMST configuration-table array; do not assume they use the installed UEFI protocol unless a `LocateProtocol` call with this GUID is found.
+
+## 2.4 Does RuntimeSmm call its own unsupported stub?
+
+The full archived RuntimeSmm disassembly contains the stub body at `0x1410`. The only direct code reference to this address found in the full listing is the `lea rax, [rip+...]` at `0x1478`, which stores the address into each of the fourteen table slots. No direct `call 0x1410` or `jmp 0x1410` reference was found in RuntimeSmm.
+
+**Confirmed negative result:** in the inspected RuntimeSmm image, the stub is installed as an externally callable table method; RuntimeSmm itself does not directly call it in the disassembly. This does not rule out an indirect call through a pointer at runtime, but no such path was identified in the module's static code.
+
 ## 3. Consumer findings
 
 ### 3.1 AsusWmiAtkDxeSmmCoreBin

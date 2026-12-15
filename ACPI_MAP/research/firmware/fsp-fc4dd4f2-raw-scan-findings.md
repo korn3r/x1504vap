@@ -35,7 +35,7 @@ The 224-byte size is exactly the size copied by `RomDataMigration` for the `FC4D
 
 **Assessment: very strong candidate for the static PD_T object associated with FC4DD4F2.** This is not yet a byte-for-byte proof that this raw section is the exact runtime pointer returned by `LocatePpi(FC4DD4F2)`. The runtime allocation/copy provenance and any transformations must still be traced.
 
-The complete 224-byte payload has now been inspected. In addition to the `ADLUPD_T` signature, it contains two similar 0x30-byte regions at offsets `+0x60` and `+0x90`, repeated DWORD values `0x0001C200` and `0x00010801`, and address-shaped values `0xFE036000` and `0xFE034000` at `+0x88` and `+0xAC`. These remain raw observations without assigned semantics. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table.D occurrence: it is a distinct raw-section body whose complete size matches the migration copy length. This is the highest-priority object for the next binary inspection.
+The complete 224-byte payload has now been inspected. In addition to the `ADLUPD_T` signature, it contains two similar 0x30-byte regions at offsets `+0x60` and `+0x90`, repeated DWORD values `0x0001C200` and `0x00010801`, and address-shaped values `0xFE036000` and `0xFE034000` at `+0x88` and `+0xAC`. These remain raw observations without assigned semantics. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table.
 
 ## 3. FSP-M contains FC4DD4F2 and ADLU/PD_M
 

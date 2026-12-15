@@ -41,7 +41,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 - [BIOSGuard PEI PPI Provider Search](research/firmware/biosguard-pei-provider-search.md) — corrected IA32 PEI Services offsets, CryptoPPI installation of `86C29AA5-...`, and the conditional PeiCore `F894643D-...` installation attempt and consumers.
 
 - [FSP A9B114C4 Shared Interface and 0xFED00148](research/firmware/fsp-a9b114c4-fed00148.md) — initial writer/reader inventory for the shared FSP interface pointer, including the FSP-M installation/notification hand-off.
-- [FSP GUID HOB 067E0F25](research/firmware/fsp-hob-067e0f25.md) — GUID Extension HOB lookup and reconstruction of its 19-byte payload update in FspInitPreMem.
+- [FSP GUID HOB 067E0F25](research/firmware/fsp-hob-067e0f25.md) — GUID Extension HOB creation and reconstruction of its 19-byte payload initialization in FspInitPreMem.
 
 ## Documentation Principles
 

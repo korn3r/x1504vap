@@ -40,7 +40,7 @@ Disassembly:
 - Calls the matched callback through the function pointer at record offset `+0x8`.
 - The request's remaining DWORDs at `+0x2B` and `+0x2F` are parameters supplied to the matched callback.
 
-For the FanOverboost request, the likely registration key is therefore **`(0x9603, 1)`**. This follows directly from the callback's comparisons and the DSDT buffer layout. The identity of the registering module/callback is not yet confirmed.
+For the examined FanOverboost request, the registration key is **`(0x9603, 1)`**. This follows directly from the callback's comparisons and the DSDT buffer layout. A matching registration is now confirmed in `AsusWmiToProtocol`; see Section 5.3. The identity of any additional callback that performs the profile operation remains unknown.
 
 ### Internal registration helper at 0x15A0
 
@@ -129,7 +129,7 @@ PE32 image SHA-256: `918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a8
 
 ### 5.3 Confirmed FanOverboost-key registration — AsusWmiToProtocol
 
-<badge>Static registration confirmed; handler semantics unresolved</badge>
+**Evidence level:** Confirmed static registration; callback semantics unresolved.
 
 PE32 image SHA-256: `2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3`.
 
@@ -180,7 +180,7 @@ This is a bounded search of the checked-in textual dumps, not an exhaustive bina
 
 ### Strong inference, not yet closed
 
-- The FanOverboost handler is registered under key `(0x9603, 1)`.
+- The `AsusWmiToProtocol` callback registration is the callback intended to service the Windows FanOverboost request. Its exact key matches, but its code rejects the examined payload pair and has no direct hardware side effects.
 - The request's last two DWORDs, `0x00110018` and `1`, are callback parameters rather than registration-key components.
 
 ### Unknown
@@ -193,7 +193,7 @@ This is a bounded search of the checked-in textual dumps, not an exhaustive bina
 
 ## 7. Current next targets for the FanOverboost registration trace
 
-The initial disassembly batch described in the earlier version of this note has been completed and archived. The next task is no longer to generate those listings; it is to identify which module calls the AsusSmmService registration helper and supplies key `(0x9603, 1)`.
+The initial disassembly batch is archived. The key registration has now been found in `AsusWmiToProtocol`; the remaining task is to determine whether another module also registers `(0x9603, 1)` and whether another callback implements the profile operation.
 
 Priority:
 1. **Completed:** identify the AsusSmmService interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`, method `+0x10` (`0x15A0`), and method `+0x18` (`0x158C`). AsusWmiAtkDxeSmmCoreBin provides a confirmed consumer/call-signature example for the different key `(0x96FA, 2)`.
@@ -323,7 +323,7 @@ Thus the second path is a confirmed interface lookup returning the associated po
 - The provider object may be a generic ASUS MM interface registry. Its formal protocol/type is not identified.
 
 **Unknown**
-- Which module registers the FanOverboost key `(0x9603, 1)` and which callback implements it.
+- Whether the `AsusWmiToProtocol` registration is the only registration for `(0x9603, 1)` and which callback, if any, implements the actual profile operation.
 - Whether the wrapper modules are involved in that registration path or only provide generic infrastructure.
 - Whether the `SmmRsTableGuid` lookup paths participate in FanOverboost SMI `0xAA` registration.
 - Whether the pointer returned by the `AsusModuleToIntSmmWrapper` lookup is consumed downstream.
@@ -335,4 +335,4 @@ Prioritize the publisher side:
 2. Search all firmware PE32 images for the raw GUID and inspect code references, not only dependency metadata or data constants.
 3. **Completed:** trace CryptoSMM's selected `0xEA98` pointer after `0x230A`; no subsequent read or indirect call was found in the complete disassembly.
 4. Trace AsusSampleSmmWrapperPkg's returned interface pointer through its caller.
-5. Keep the FanOverboost registration question separate until a concrete path connects this interface to AsusSmmService registration key `(0x9603,1)`.
+5. **Updated:** a concrete path now connects `AsusWmiToProtocol` to AsusSmmService registration key `(0x9603,1)`; determine whether the callback is only a predicate or whether another module registers an additional operation handler.

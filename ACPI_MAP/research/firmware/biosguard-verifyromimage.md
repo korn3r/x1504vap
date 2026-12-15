@@ -356,3 +356,23 @@ All three paths are reached only after the earlier SHA-256 comparison in `0xD56)
 5. Compare the same branches in `BiosGuardRecovery), `FlashDriver), and `FlashDriverSmm` only after confirming equivalent call arguments and interface initialization.
 
 No new producer for GUID HOB `66F0C42D-...` has been identified in this stage.
+
+
+## 2026-12-15 Additional Helper Analysis Within the 0x85B Path
+
+The following helpers were examined in the same disassembly blob to refine the 0x85B description:
+
+| RVA | Confirmed behavior | Boundary |
+|---|---|---|
+| `0x78E` | Wrapper around helper `0x240`; returns the destination unchanged for zero length or identical pointers, otherwise delegates to the copy routine. | The wrapper itself does not identify the semantic data type. |
+| `0x240` | Copy routine with overlap handling: it selects forward or backward copying based on source/destination overlap. | Generic memory operation. |
+| `0x1A52` | Builds an internal descriptor: may allocate/copy a variable-length byte string (including a NUL terminator when input flag bit 7 is set), allocates a 12-byte descriptor, stores two subordinate allocations, and copies the associated data. | The descriptor's application-level type is unknown. |
+| `0x1B4C` | Creates/uses an internal context, obtains a size/capacity from helper calls, updates a caller-supplied length, and performs buffer/resource operations through helpers `0x1C54`, `0x1C70`, `0x1CC0`, `0x1D10), and `0x1D57). | Exact format and protocol meaning are unresolved; avoid naming it as a certificate or signature parser. |
+| `0x1D57` | Appends bytes into an internal buffer-like object, updating a count and setting bits in the destination storage. | Exact bitstream format is unknown. |
+| `0x2C0` | Fills a memory range with a caller-provided byte value (`rep stosb`). | Generic memory operation. |
+
+The additional analysis supports describing the 0x85B path as a sequence of buffer construction, buffer/resource manipulation, and fixed-size comparisons. It still does not establish whether the data represents a signature, certificate, firmware image, or another BIOSGuard-specific structure.
+
+### Clarification on the 0x100-byte reversal
+
+At `0x8A4-0x8BE`, the loop performs exactly 128 swaps between offsets `i` and `0xFF-i`, for `i = 0..127`. This reverses the order of all 256 bytes. It is not merely a 16-bit, 32-bit, or 64-bit endian conversion. The reason for the transformation remains unknown.

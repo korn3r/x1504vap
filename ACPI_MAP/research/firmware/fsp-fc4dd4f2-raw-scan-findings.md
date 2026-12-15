@@ -29,13 +29,13 @@ The scan reports:
 - Size: exactly `224` bytes (`0xE0`)
 - SHA-256: `8158d59e32b4230ca95eca16422b5e3705d46f59cfc8e6771852ca60840f7e00`
 - Match: `SIG_ADLU_PD_T` at offset `0x0`
-- The corresponding extracted raw-section payload appears in both primary and backup FV_T paths.
+- The corresponding extracted raw-section payload was subsequently recovered from both primary and backup FV_T paths and committed as `FW_DUMP/raw/FSP/PD_T-primary.bin` and `FW_DUMP/raw/FSP/PD_T-backup.bin`. Both files are 224 bytes and have identical Git blob SHA `70c6472c4604d346e893399b6f23a8139156a688`; the user's local SHA-256 for both extracted files is `8158d59e32b4230ca95eca16422b5e3705d46f59cfc8e6771852ca60840f7e00`.
 
 The 224-byte size is exactly the size copied by `RomDataMigration` for the `FC4DD4F2` interface block. The payload also begins with the `ADLU/PD_T` tag used by the FV_BB1 Volume Top code when populating the PPI-descriptor-compatible record for `FC4DD4F2`.
 
 **Assessment: very strong candidate for the static PD_T object associated with FC4DD4F2.** This is not yet a byte-for-byte proof that this raw section is the exact runtime pointer returned by `LocatePpi(FC4DD4F2)`. The runtime allocation/copy provenance and any transformations must still be traced.
 
-The 224-byte payload is not just a GUID occurrence: it is a distinct raw-section body whose complete size matches the migration copy length. This is the highest-priority object for the next binary inspection.
+The complete 224-byte payload has now been inspected. In addition to the `ADLUPD_T` signature, it contains two similar 0x30-byte regions at offsets `+0x60` and `+0x90`, repeated DWORD values `0x0001C200` and `0x00010801`, and address-shaped values `0xFE036000` and `0xFE034000` at `+0x88` and `+0xAC`. These remain raw observations without assigned semantics. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table.D occurrence: it is a distinct raw-section body whose complete size matches the migration copy length. This is the highest-priority object for the next binary inspection.
 
 ## 3. FSP-M contains FC4DD4F2 and ADLU/PD_M
 
@@ -135,7 +135,7 @@ The next disassembly target should be the IA32 PeiCore implementations in FV_BB1
 
 ## 8. Next steps
 
-1. Obtain the complete 224-byte FSP-T raw section `70BCF6A5-FFB1-47D8-B1AE-EFE5508E23EA/0 Raw section/body.bin` from both primary and backup FV_T, and compare them byte-for-byte. Dump all 224 bytes with offsets.
+1. Completed: the primary and backup 224-byte raw sections were recovered, compared, and documented in [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md).
 2. Disassemble the FSP-T wrapper/PEIMs that reference this raw section and find its address, copy sites, or PPI descriptor.
 3. Disassemble FV_BB1 and FV_FSP_M PeiCore around all references to `52888EAE`; determine whether they call LocatePpi or InstallPpi and trace the descriptor/interface pointer.
 4. Inspect the FSP-M FFS object containing `FC4DD4F2` at the exact nested offset `0x8BC4` and determine whether it is a consumer, descriptor, or other GUID table.

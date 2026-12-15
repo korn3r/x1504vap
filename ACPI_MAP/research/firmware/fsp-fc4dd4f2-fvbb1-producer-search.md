@@ -438,3 +438,75 @@ Three GUID addresses in this cluster are positively tied to the previously ident
 3. Inspect the code using `0xFFFFE1E0` and determine whether it is a GUID argument, a structure/table pointer, or another kind of object.
 4. Search for indexed references to the `.data` cluster base and for copies of the GUID pool into runtime structures.
 5. Keep FC4DD4F2's producer unresolved unless a concrete InstallPpi() descriptor or equivalent provider registration is identified.
+
+
+## 16. Call-site analysis of referenced GUID constants
+
+The next disassembly pass examined code around several absolute references identified in Section 15. The displayed addresses `0xFFFFBB40–0xFFFFDB9F` belong to the TE image's `.text` address range, despite the `objdump` section annotation showing `.data+...`; the section label in that output is not the correct basis for classifying these virtual addresses.
+
+### `C095791A-3001-47B2-80C9-EAC7319F2FA4` at `0xFFFFE170`
+
+At `0xFFFFBB5D`, the code checks a status returned by an indirect call. On the non-error path it prepares:
+
+- `ECX = 0xFFFFE170` (pointer to the GUID constant);
+- `EDX = &local_buffer` (address `[EBP-8]`);
+- stack argument `8`;
+- then calls local function `0xFFFFC401`.
+
+The call is at `0xFFFFBB67`. This establishes that the GUID is passed to a local helper together with an output-buffer address and a size-like stack argument. The helper's semantics are not yet established; it must not be labelled as LocatePpi() without disassembling its implementation.
+
+### `52888EAE-5B10-47D0-A87F-B822ABA0CAF4` at `0xFFFFE1C0`
+
+At `0xFFFFBC56`, the code calls local function `0xFFFFBA1C` and stores its return value in `ESI`. If non-NULL, it sets `EDI = ESI + 8`, loads `ECX = [EDI-4]`, places `EDX = 0xFFFFE1C0`, and calls `0xFFFFC49C`.
+
+This shows that the GUID is supplied to a helper together with a value loaded from the returned object's adjacent field. The helper's exact comparison or lookup semantics remain Unknown until `0xFFFFC49C` is disassembled.
+
+### `9E9F374B-8F16-4230-9824-5846EE766A97` and `6F8C2B35-FEF4-448D-8256-E11B19D61077`
+
+The routine beginning at `0xFFFFC13E` executes `SIDT` on a local 6-byte descriptor, then reads values from that descriptor and calls `0xFFFFC091` with:
+
+- `ECX` set to a value derived from the IDTR contents;
+- `EDX = 0xFFFFE180` in the first call, or `0xFFFFE190` in the second;
+- three local-buffer addresses passed on the stack.
+
+The first call is at `0xFFFFC16B`; the second is at `0xFFFFC1C8`, reached only when the first call returns `EFI_NOT_FOUND` (`0x8000000E) at `0xFFFFC1AE`). The code then passes `0xFFFFE1E0` to `0xFFFFC401` on the successful first path and again on the successful second path.
+
+This is evidence of a two-stage GUID-driven lookup/check sequence using data derived from IDTR. It is not evidence of a PEI PPI lookup. The helper `0xFFFFC091` and the subsequent `0xFFFFC401` call need to be decoded before assigning protocol or table semantics.
+
+### `1BA0062E-C779-4582-8566-336AE8F78F09` at `0xFFFFE1E0`
+
+The constant is used in at least three code paths:
+
+- At `0xFFFFC182–0xFFFFC184`, it is passed in `ECX` to `0xFFFFC401`.
+- At `0xFFFFC3A3), it is passed in `ECX` to `0xFFFFC49C).
+- At `0xFFFFDB82), it is loaded into `ESI`, followed by `MOVSL` instructions that copy DWORDs from the address in `ESI` to a destination in `EDI`.
+
+The third use is especially important: at this call site the address is treated as a source pointer for copying, rather than being visibly passed as a GUID argument to an interface method. The available excerpt does not show the complete copy loop or establish the destination structure's meaning. It is therefore not safe to infer that this constant is only a GUID lookup key.
+
+### Evidence assessment
+
+**Confirmed**
+
+- `C095791A`, `52888EAE`, `9E9F374B`, `6F8C2B35`, and `1BA0062E` are referenced by code in the Volume Top File `.text` image.
+- `9E9F374B` and `6F8C2B35` are passed to the same local helper in a two-stage sequence.
+- That sequence obtains IDTR contents with `SIDT` and tests for `EFI_NOT_FOUND` between the two attempts.
+- `1BA0062E` is used as a source pointer by a sequence containing `MOVSL`, in addition to its other references.
+
+**Inferred**
+
+- The `9E9F374B` / `6F8C2B35` sequence likely performs a GUID-keyed search or validation using information derived from the IDT. Its exact target structure and purpose are not established.
+- The `1BA0062E` constant may be part of a data structure or source region used by the routine at `0xFFFFDB70`; the excerpt is insufficient to classify the copied bytes.
+
+**Unknown**
+
+- The implementation and calling convention of local helpers `0xFFFFC091`, `0xFFFFC401`, and `0xFFFFC49C`.
+- Whether any of these helper paths are related to the FC4DD4F2 PPI consumer.
+- Whether the IDTR-based lookup is firmware-specific, CPU-feature-related, or part of a generic low-level service.
+- Whether the `1BA0062E` copy path contains a GUID table, descriptors, or unrelated data.
+
+### Next disassembly targets
+
+1. Disassemble the full functions containing `0xFFFFC091`, `0xFFFFC401`, and `0xFFFFC49C`, including their prologues, epilogues, and all callers.
+2. Disassemble the complete routine beginning at `0xFFFFDB70), including the loop following the first `MOVSL`, to determine the copy length and destination structure.
+3. Disassemble the routine at `0xFFFFBA1C` to identify the object returned in `ESI` before the `52888EAE` check.
+4. Keep the FC4DD4F2 provider unresolved; none of these snippets demonstrates an InstallPpi() descriptor for that GUID.

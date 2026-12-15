@@ -200,3 +200,83 @@ The PPI source GUIDs `9E9F374B` and `6F8C2B35` are not yet attributed to provide
 3. Trace the origin of XMM6 and the outer object field at `+0x04` that supplies the ADLU/PD_T pointer.
 4. Search raw extracted firmware sections for provider occurrences of GUIDs `9E9F374B` and `6F8C2B35`.
 5. Recover the consumer of GUID HOB `1BA0062E`; do not assume its payload is the same image used by BFBB.
+
+
+## 13. Next raw scan across extracted firmware volumes
+
+The next useful pass is a raw-byte scan across all extracted FFS/PE/TE bodies. It should include both GUIDs involved in the image-source path and the ADLU data signatures. The GUID byte strings below use UEFI in-memory byte order.
+
+Run locally:
+
+```bash
+python3 - <<'PY'
+from pathlib import Path
+from hashlib import sha256
+
+root = Path("/home/u/code/FW_DUMP/UEFIExtract")
+
+patterns = {
+    "FC4DD4F2": bytes.fromhex("f2 d4 4d fc 9e 17 f8 41 9d 6d fa d6 f9 d7 b8 b9"),
+    "PPI_9E9F374B": bytes.fromhex("4b 37 9f 9e 16 8f 30 42 98 24 58 46 ee 76 6a 97"),
+    "PPI_6F8C2B35": bytes.fromhex("35 2b 8c 6f f4 fe 8d 44 82 56 e1 1b 19 d6 10 77"),
+    "PPI_52888EAE": bytes.fromhex("ae 8e 88 52 10 5b d0 47 a8 7f b8 22 ab a0 ca f4"),
+    "HOB_1BA0062E": bytes.fromhex("2e 06 a0 1b c7 79 45 82 85 66 33 6a e8 f7 8f 09"),
+    "PPI_2F3962B2": bytes.fromhex("b2 62 39 2f c5 57 ec 44 9e fc a6 9f d3 02 03 2b"),
+    "PPI_0ECC666B": bytes.fromhex("6b 66 cc 0e 62 46 f9 47 9d d5 d0 96 ff 7d a4 9e"),
+    "SIG_ADLU_PD_T": bytes.fromhex("41 44 4c 55 50 44 5f 54"),
+    "SIG_ADLU_PD_M": bytes.fromhex("41 44 4c 55 50 44 5f 4d"),
+    "SIG_ADLU_PD_S": bytes.fromhex("41 44 4c 55 50 44 5f 53"),
+}
+
+# Deduplicate identical extracted payloads by SHA-256 while retaining all paths.
+records = {}
+
+for path in root.rglob("*"):
+    if not path.is_file():
+        continue
+    if path.name != "body.bin" and path.suffix.lower() != ".bin":
+        continue
+
+    try:
+        data = path.read_bytes()
+    except OSError:
+        continue
+
+    hits = []
+    for name, needle in patterns.items():
+        start = 0
+        while True:
+            offset = data.find(needle, start)
+            if offset < 0:
+                break
+            hits.append((name, offset))
+            start = offset + 1
+
+    if not hits:
+        continue
+
+    digest = sha256(data).hexdigest()
+    item = records.setdefault(digest, {
+        "size": len(data),
+        "paths": [],
+        "hits": set(),
+    })
+    item["paths"].append(str(path))
+    item["hits"].update(hits)
+
+out = Path("/tmp/fc4dd4f2-provider-scan.txt")
+with out.open("w") as f:
+    for digest, item in sorted(records.items()):
+        f.write(f"SHA256 {digest}  SIZE {item['size']}\n")
+        for p in sorted(item["paths"]):
+            f.write(f"  PATH {p}\n")
+        for name, offset in sorted(item["hits"], key=lambda x: (x[0], x[1])):
+            f.write(f"  HIT  {name}  offset=0x{offset:x}\n")
+        f.write("\n")
+
+print(f"Unique matching payloads: {len(records)}")
+print(f"Report: {out}")
+PY
+```
+
+Upload `/tmp/fc4dd4f2-provider-scan.txt` to `FW_DUMP/cmd-output/`. This scan should help identify the provider modules for `9E9F374B`, `6F8C2B35`, and `52888EAE), and any stored ADLU/PD_T data block. Hits in enclosing FV bodies and nested TE bodies may represent the same bytes; compare SHA-256 and paths before treating them as separate occurrences.

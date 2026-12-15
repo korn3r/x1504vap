@@ -1666,16 +1666,16 @@ The PE image was inspected directly (the checked-in `AsusOptimization.exe`). The
 
 | VA | GUID text | Role visible in `0x14001ABC0` |
 |---|---|---|
-| `0x140083E50` | `{FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFF}` | Initial GUID supplied to the first callback; also one comparison case |
+| `0x140083E50` | `{FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFF}` | Input text passed to `IIDFromString`; malformed as a standard GUID (final group has 8, not 12, hex digits) |
 | `0x140083EA0` | `{961CC777-2547-4F9D-8174-7D86181B8A7A}` | Comparison case mapped to classification `0` |
 | `0x140083EF0` | `{00000000-0000-0000-0000-000000000000}` | Comparison case mapped to classification `1`; also selected as a follow-up GUID string |
 | `0x140083F40` | `{DED574B5-45A0-4F42-8737-46345C09C238}` | Comparison case mapped to classification `2`; also selected as a follow-up GUID string |
 
 If the GUID returned through the first callback matches none of the three non-sentinel comparison cases, the initialized classification remains `3`. Thus the helper classifies the GUID produced by the first callback into four observed classes: `0`, `1`, `2`, or fallback `3`.
 
-The first callback receives a pointer to a mutable GUID structure initialized from the all-`F` sentinel. After the callback returns, the function formats that same structure with `StringFromGUID2` and compares the resulting text against the constants above. This establishes a GUID-by-reference callback contract; it is not merely a scalar-returning query.
+The code passes the all-`F` text at `0x140083E50` to `IIDFromString` and immediately tests the HRESULT. The literal has groups of 8-4-4-4-8 hexadecimal digits, rather than the standard 8-4-4-4-12 GUID layout. Under the documented `IIDFromString` contract, this is not a valid GUID string; a failed conversion branches directly to the classification logic and skips the first callback. Therefore the first callback call site is statically present, but this particular constant appears to select the conversion-failure/fallback path. Do not claim that a valid all-`F` GUID is passed to the callback.
 
-If the computed classification differs from the requested/derived target class, the function builds a second GUID string (the all-zero GUID for target class `1`, or the `DED574B5...` GUID for target class `2`), parses it with `IIDFromString`, and passes the resulting GUID structure to the second callback. It returns `1` after that second callback is invoked; otherwise it returns `0`.
+If the computed classification differs from the target class selected by the `ECX` state and global `0x1400984B0`, the function builds a second GUID string (the all-zero GUID for target class `1`, or the `DED574B5...` GUID for target class `2`), parses it with `IIDFromString`, and passes the resulting GUID structure to the second callback. It returns `1` after that second callback is invoked; otherwise it returns `0`. The visible branch sets target class `1` when `ECX == 0` and global `0x1400984B0 == 0`; otherwise the target remains class `2`.
 
 **Callback-slot storage:** the four callback slots lie in the virtual-only tail of the PE `.data` section:
 - `.data` RVA: `0x96000`;

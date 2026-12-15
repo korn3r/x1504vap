@@ -121,3 +121,31 @@ The PEIM name RomDataMigration is consistent with the observed relocation, but d
 4. Locate additional reads of the 0xE0-byte block and recover field offsets only from direct accesses.
 5. Check whether RomDataMigration is invoked as part of the temporary-to-permanent-memory transition and whether the updated pointer is consumed later.
 
+
+
+## 7. Repository-wide raw .data-section scan
+
+A byte-for-byte scan was performed over all 145 archived `sections/*_.data.bin` files present in the repository tree at the time of this investigation. The exact 16-byte GUID sequence was found in three data sections:
+
+| Firmware object | Section offset | Result |
+|---|---:|---|
+| FspGlobalDataInitPei, FV_FSP_M | +0x10 | Expected dependency GUID |
+| FspGlobalDataInitPei, FV_FSP_M_BACKUP | +0x10 | Matching backup copy |
+| TE image under FV_BB1_BACKUP Volume Top File | +0x48 | Additional raw occurrence |
+
+Additional occurrence:
+
+- Object SHA-256: 9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef
+- Source: `17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/14 Volume Top File/1 TE image section/body.bin`
+- Section: `03_.data.bin`
+- Section Git blob SHA: fa75c3e0e8dbc35000710841077a913fba651b43
+- Offset in section: 0x48
+- Raw bytes: `F2 D4 4D FC 9E 17 F8 41 9D 6D FA D6 F9 D7 B8 B9`
+
+The additional occurrence is a useful lead toward the BootBlock1-side consumer or producer, but raw presence in a data section alone does not prove that the image calls LocatePpi(), installs this PPI, or owns the 0xE0-byte data block. A literal search for the calculated data VA in the archived disassembly did not identify a direct absolute reference. Its role remains **Unknown**.
+
+### Scan limitations
+
+The scan covered the 145 archived `.data.bin` section files currently indexed in the repository. It did not cover every byte of every extracted firmware image, nor all `.text`, `.rodata`, compressed, or unarchived files. Therefore the three matches are a bounded inventory, not a proof that no additional occurrences exist.
+
+Next: inspect the FV_BB1_BACKUP top-file image's code/data references and compare the corresponding non-backup FV_BB1 image, then search other firmware volumes for a PPI descriptor whose GUID pointer resolves to this constant.

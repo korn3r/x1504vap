@@ -590,3 +590,9 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.40 Kernel IOCTL 0x222408 handler inspected
 
 **Status:** Confirmed static disassembly. The driver's PAGE dispatch routine at `0x1400070B0` maps IOCTL `0x222408` to handler `0x140001D88`. The handler checks a per-file context pointer and stored process ID, requires at least four output bytes, calls helper `0x140002A50`, returns a DWORD with `IoStatus.Information = 4`, and conditionally signals a kernel event through `KeSetEvent` (IAT `0x140004070`). It completes the IRP through `IofCompleteRequest`. This is a four-byte query/result path, not evidence that this IOCTL carries the 32-byte records read by user-mode worker `0x140027D70`. See [IOCTL 0x222408 kernel-handler follow-up](../research/windows-driver-ioctl-222408-kernel-handler-followup.md).
+
+
+
+### 4.41 WMI queue and subscriber-array input stream separated
+
+**Status:** Confirmed static separation of two notification mechanisms. The ATKD WMI callback `0x140002030` converts WNODE payload bytes into a DWORD queue consumed through IOCTL `0x222408` (four bytes per dequeue). Separately, AsusOptimization worker `0x140027D70` reads a handle-based stream in up-to-`0x1000`-byte chunks and parses `0x20`-byte records that update the application's subscriber array `0x14009AA70` / count `0x14009AAF0`. No evidence currently connects the worker's handle to the ATKD WMI event object or the `0x222408` queue. The worker's exact API/path remains Unknown. See [WMI queue vs. subscriber stream separation](../research/windows-driver-wmi-queue-vs-subscriber-stream-separation.md).

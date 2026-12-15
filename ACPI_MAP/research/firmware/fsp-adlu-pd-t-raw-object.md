@@ -89,7 +89,7 @@ Do not transfer the PD_M validator's checks at offsets `+0x28` and `+0x30` to PD
 - Primary and backup FV_FSP_T raw sections are 224 bytes and have identical SHA-256 values.
 - The two committed binary files are identical at the Git blob level.
 - The payload begins with `ADLUPD_T`.
-- The raw payload size equals the `0xE0)-byte RomDataMigration allocation/copy length.
+- The raw payload size equals the `0xE0`-byte RomDataMigration allocation/copy length.
 - FV_BB1 Volume Top conditionally populates the FC4DD4F2 descriptor's PPI field with an ADLU/PD_T-tagged pointer.
 
 **Strongly inferred**

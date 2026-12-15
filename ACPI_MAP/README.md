@@ -42,6 +42,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [FSP A9B114C4 Shared Interface and 0xFED00148](research/firmware/fsp-a9b114c4-fed00148.md) — initial writer/reader inventory for the shared FSP interface pointer, including the FSP-M installation/notification hand-off.
 - [FC4DD4F2 FV_BB1 producer search](research/firmware/fsp-fc4dd4f2-fvbb1-producer-search.md) — compares primary and backup FV_BB1 evidence, confirms a byte-identical Volume Top File TE image, maps its five sections and empty `.reloc` section, and audits absolute references to the local GUID cluster; FC4DD4F2 has no direct absolute-address reference in this image, and its producer remains unidentified.
+- [FV_BB1 Volume Top TE analysis](research/firmware/fvbb1-volume-top-te-analysis.md) — full IA32 TE disassembly, the three-entry PPI-descriptor-compatible table, conditional ADLU/PD_T pointer assignment for FC4DD4F2, and correlation with FSP-S ADLU/PD_M and ADLU/PD_S consumers.
 - [FSP Dependency PPI FC4DD4F2](research/firmware/fsp-ppi-fc4dd4f2.md) — GUID recovery, LocatePpi() call, and 0xE0-byte data-block migration by RomDataMigration.
 - [FSP GUID HOB 067E0F25](research/firmware/fsp-hob-067e0f25.md) — GUID Extension HOB creation and reconstruction of its 19-byte payload initialization in FspInitPreMem.
 

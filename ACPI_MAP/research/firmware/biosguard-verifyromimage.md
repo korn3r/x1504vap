@@ -2057,11 +2057,11 @@ This confirms a code path that copies the legacy FSP NVS HOB payload into newly 
 
 After the legacy NVS HOB copy path, code at `0xFFBD6CD6-0xFFBD6CF9` uses GUID pointer `0xFFBDC438`, decoded as `FSP_NON_VOLATILE_STORAGE_HOB2_GUID`.
 
-Helper `0xFFBD72D0` invokes interface method `+0x34` with HOB type `4`, compares the candidate GUID at HOB offset `+0x08` with the supplied GUID, and returns the matching HOB payload pointer at offset `+0x18`. When this lookup returns a pointer, the caller copies `0x10` bytes from the payload into a local buffer. This size matches the two 64-bit fields in the specification's `FSP_NON_VOLATILE_STORAGE_HOB2` structure: `NvsDataPtr` and `NvsDataLength`.
+Helper `0xFFBD72D0` calls helper `0xFFBD7296`, which obtains the PEI Services table pointer through the IDTR-based mechanism and invokes PEI Services slot `+0x34` (`CreateHob()`) with HOB type `4` and total length `0x28`. It then copies the supplied GUID into the new HOB header at offset `+0x08` and returns the new payload pointer at offset `+0x18`. In this call site the supplied GUID is `FSP_NON_VOLATILE_STORAGE_HOB2_GUID`. The caller then copies `0x10` bytes from the newly created HOB payload into a local stack buffer; it does not locate an existing HOB2 record. Although `0x10` matches the size of the two 64-bit fields in the specification's `FSP_NON_VOLATILE_STORAGE_HOB2` structure (`NvsDataPtr` and `NvsDataLength`), this code does not populate or use those fields.
 
-**Confirmed:** the image contains both legacy and HOB2 NVS GUIDs, and this helper has separate lookup/copy operations for the two formats.
+**Confirmed:** the image contains both legacy and HOB2 NVS GUID constants. The legacy GUID is used in a HOB-list search; the HOB2 GUID is passed to a CreateHob() path that creates a new GUID Extension HOB with a 16-byte payload.
 
-**Control-flow limitation:** in helper `0xFFBD6C6C`, the HOB2 lookup is reached only after the legacy HOB lookup succeeds and the legacy payload copy path completes. The reason for this ordering, and the behavior when only HOB2 is present, remain unresolved.
+**Control-flow limitation:** in helper `0xFFBD6C6C`, HOB2 creation is reached only after the legacy HOB lookup succeeds and the legacy payload copy path completes. If the legacy HOB is absent, this helper does not create the HOB2 record. The reason for this ordering remains unresolved.
 
 ### 5. Updated interpretation and next steps
 
@@ -2073,3 +2073,16 @@ Next:
 3. Determine whether the HOB2-only case is handled elsewhere or is unsupported in this build.
 4. Identify `067E0F25-374F-47C2-1792-86DCDBC48AC9` and the two SiInitPreMemFsp GUIDs.
 5. Keep the F894 notification trigger separate from the FSP NVS HOB contents; the static evidence does not establish a direct semantic relationship between those GUIDs.
+
+
+## 2026-12-15 Erratum: FspInitPreMem HOB2 operation is CreateHob(), not lookup
+
+A re-check of the helper implementation corrects the earlier description of the HOB2 path in this note.
+
+- Helper 0xFFBD7296 calls PEI Services slot +0x34. With the standard IA32 PEI Services table layout, this is CreateHob().
+- Helper 0xFFBD72D0 calls that routine with HOB type 0x0004 and requested payload length plus the 0x18-byte GUID-HOB header.
+- After CreateHob() returns, helper 0xFFBD72D0 copies the supplied 16-byte GUID into the new HOB header at offset +0x08 and returns the payload pointer at +0x18.
+- The HOB2 call site therefore creates a new HOB with GUID FSP_NON_VOLATILE_STORAGE_HOB2_GUID and a 0x10-byte payload. It does not search for an existing HOB2 record.
+- The caller copies 0x10 bytes from that newly created payload into a local stack buffer. The buffer is not used before the helper returns, and no NvsDataPtr/NvsDataLength initialization or dereference is visible.
+
+This supersedes earlier statements in this file that described helper 0xFFBD72D0 as comparing a candidate HOB GUID and returning a matching existing HOB. The legacy GUID path through helpers 0xFFBD721E and 0xFFBD726A remains a separate HOB-list search and is not changed by this correction.

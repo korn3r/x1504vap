@@ -289,7 +289,8 @@ The first-pass IOCTL contracts, the application-side `0x22240C` wrapper, and the
 2. **Trace battery charging policy UI:** follow the callers of `0x140006EB0` for Device ID `0x00120057`, map application values to `SRSC()` values `0x50`, `0x64`, and `0x80`, and correlate the UI labels with DSDT/EC state.
 3. **Finish keyboard-backlight control:** trace the application-side caller(s) of `0x140030900` and the value passed to `DEVS(0x00050021, value)`; decode how the `GLKB()` result is converted into UI level/on-off state.
 4. **Resolve remaining WMI IDs:** investigate `0x00110053`, `0x00110054`, and `0x00110039`. The current DSDT `ATKD.WMNB` dispatcher has no direct literal branch for the first two; inspect `WCHK()`, `W15H()`, `WNVA/WNVB/WNVC`, and possible SMM routing before assigning meanings.
-5. **Decode additional selectors and payloads:** trace `OSVR`, `INIT`, `SFUN`, and `WDOG` callsites, plus variable-length payloads and any helper paths not covered by the current DSTS/DEVS inventory.
+5. **Resolve the generic SMI feature IDs:** trace the UI callers for `0x00110053`, `0x00110054`, and `0x00110039`, then inspect the firmware/SMM implementation behind the DSDT's port-`0xB2` command `0xAA` handoff. The AML request envelope is documented in Section 13.10, but the SMM handler and feature semantics remain unknown.
+6. **Decode additional selectors and payloads:** trace `OSVR`, `INIT`, `SFUN`, and `WDOG` callsites, plus variable-length payloads and any helper paths not covered by the current DSTS/DEVS inventory.
 6. **Continue package-wide coverage:** after the AsusOptimization/AsusWmiAcpi path is mapped, inspect the remaining ASUS drivers and clients (`AsusSAIO.sys`, `bsitf.sys`, related services and executables) without assuming they share the same interface.
 
 ## 6. Evidence and Safety Rules
@@ -664,7 +665,7 @@ Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverbo
 1. Reconstruct the raw notification byte lookup table and verify every handler index/address pair; correct any transcription errors in the working table.
 2. Decode the complete `SERVICE_CONTROL_POWEREVENT` branch and identify its event subtype handling.
 3. Identify IAT `0x140073060`, function `0x1400442A0`, and function `0x14002B800`; determine whether the hibernate-helper path actually invokes a power-state API.
-4. Recover the exact meanings and payload structures of DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`, including the SMM route if the DSDT support probe confirms it.
+4. Recover the SMM-side meanings and payload structures of DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`; the DSDT generic `WCHK()` → `W15H()` → port `0xB2` SMI route is now confirmed in Section 13.10.
 5. Finish the fan/profile state machine and correlate each registry setting with the exact DSTS/DEVS request and firmware effect, as detailed in Section 5.
 6. Locate the DSDT implementation for speaker mute LED ID `0x0004001C` and finish the audio notification path.
 7. Continue analysis of `AsusSAIO.sys`, `bsitf.sys`, and their user-mode clients; the current findings concern the `ATKWMIACPIIO` / `AsusWmiAcpi.sys` path and `AsusOptimization.exe`, not the whole ASUS package.
@@ -1160,9 +1161,9 @@ The three mappings above are established by matching the application payload Dev
 The next high-value targets are:
 
 1. Trace the UI-facing callers and value translations for `0x00110019` (fan profiles) and `0x00120057` (battery charging policy).
-2. Decode Device IDs `0x00110053` and `0x00110054`, which have application callsites but no matching literal branches found in this DSDT's `ATKD.WMNB` dispatcher.
+2. Identify the UI-facing feature behind Device IDs `0x00110053`, `0x00110054`, and `0x00110039`, then recover the SMM handler semantics for their generic `WCHK()` requests (Section 13.10).
 3. Continue the `0x00050021` call chain to identify how the application translates the returned `GLKB` value and the `SLKB` argument into the keyboard-backlight UI.
-4. Keep any unmatched IDs or selectors classified as `Unknown` until a corresponding AML branch, external method, or other firmware interface is demonstrated.
+4. Keep the semantic feature names for `0x00110053`, `0x00110054`, and `0x00110039` classified as `Unknown` until the application UI path or SMM handler establishes their meaning.
 
 
 ### 13.10. Generic ATKD SMI fallback and unresolved fan-related DSTS identifiers

@@ -383,3 +383,91 @@ At `0x8A4-0x8BE`, the loop performs exactly 128 swaps between offsets `i` and `0
 The helper body at `0x738-0x766` confirms it receives one GUID pointer in ECX, repeatedly locates HOB type `0x0004` through `0x715`, and compares that one GUID with the 16 bytes at HOB offset `+0x08`. In `0xD56`, ECX points to the first local GUID, `66F0C42D-...`.
 
 The second local GUID, `4A3CA68B-...`, is not passed to `0x738`. It is compared later by `0x7DB` against the 16-byte value at `[EBX]` (`0xEA8-0xEA6) in the control-flow listing). This is consistent with the earlier SecSMIFlash observation that the second GUID is used to identify a record/structure in candidate memory regions. The record's exact format and semantic role remain unproven.
+
+
+
+## 2026-12-15 Follow-up: Origin of the VerifyRomImage Global Interface at 0x500C
+
+Primary source:
+- `FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/disassembly.asm`
+- Image metadata: `FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/metadata.json`
+- TE image SHA-256: `94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b`
+- Architecture: IA32; image base recorded as zero; .text RVA range begins at `0x240`, .data begins at `0x4A80`.
+
+### 1. Direct references to global address 0x500C
+
+The disassembly contains these relevant accesses to the global at `0x500C`:
+
+| RVA | Instruction / operation | Context |
+|---|---|---|
+| `0xB1C` | `mov eax, ds:0x500C`; then indirect call through `[eax]` | Helper `0xBC8)-adjacent request path |
+| `0xBB4` | `mov eax, ds:0x500C`; then call through `[eax+0x08]` | Helper `0xB3A` |
+| `0xC15` | `mov eax, ds:0x500C`; then call through `[eax+0x14]` | Helper `0xBC8` |
+| `0xC9A` | `mov eax, ds:0x500C`; then call through `[eax+0x10]` | Helper `0xBC8` |
+| `0xDC9` | Pushes immediate address `0x500C` as an argument to a method call | Function `0xD56`, before the HOB lookup and SHA-256 path |
+
+The first four references are consumers of the pointer stored at `0x500C`. The fifth is materially different: it passes the **address of the global storage location** as an argument.
+
+### 2. Output-parameter path at 0xD56
+
+At `0xDC7-0xDDC`, the code performs the following operations:
+
+```asm
+0xDC7  mov eax, DWORD PTR [esi]
+0xDC9  push 0x500C
+0xDCE  push edi
+0xDCF  push edi
+0xDD0  push 0x4BA0
+0xDD5  push esi
+0xDD6  mov DWORD PTR ds:0x5064, esi
+0xDDC  call DWORD PTR [eax+0x20]
+0xDDF  add esp, 0x14
+0xDE2  test eax, eax
+0xDE4  js 0xF3E
+```
+
+Directly established facts:
+
+- The receiver/vtable pointer for this call is obtained from the first DWORD at `[ESI]`.
+- The call target is the function pointer at receiver-vtable offset `+0x20`.
+- One of the stack arguments is the literal address `0x500C`, not the current contents of that global.
+- The call is followed by a status test; a negative status takes the error exit at `0xF3E`.
+- The global `0x5064` is assigned `ESI` immediately before the call.
+
+This is strong evidence that the method at receiver offset `+0x20` is asked to write or otherwise populate the global storage at `0x500C`. The method's exact ABI and semantic name are not established, so this is described as an output-parameter pattern rather than assigning a protocol name.
+
+### 3. Relationship to the later +0x08, +0x10, and +0x14 calls
+
+After the call at `0xDDC` succeeds, the function continues into the HOB lookup and digest-processing path. The branch helpers later load the pointer value from `ds:0x500C` and invoke methods at offsets `+0x08`, `+0x10`, and `+0x14`.
+
+The resulting data-flow model is:
+
+1. `VerifyRomImage` receives an external interface/context pointer in its arguments (the exact type remains unknown).
+2. It calls that object's method at vtable offset `+0x20`, passing `&global_0x500C` among its arguments.
+3. On nonnegative status, subsequent code consumes the pointer stored at `0x500C` through method offsets `+0x08`, `+0x10`, and `+0x14`.
+4. The global pointer is therefore not shown to originate from a direct `LocateProtocol` call inside the examined `VerifyRomImage` code. Its immediate producer is the method call at `0xDDC`; the implementation behind that method is still unresolved.
+
+### 4. Evidence boundary
+
+**Confirmed by disassembly**
+- `0x500C` is read as a pointer by the later branch helpers.
+- Function `0xD56` passes the address `0x500C` to a method call through the receiver vtable slot `+0x20`.
+- The call's status is checked before the subsequent HOB/digest processing.
+- The same function stores `ESI` at global `0x5064` immediately before the method call.
+
+**Observed / strong data-flow interpretation**
+- The method at receiver offset `+0x20` is an acquisition/initialization-style call that is expected to populate the output location at `0x500C`.
+- The interface subsequently used through `+0x08`, `+0x10`, and `+0x14` is returned or made available through this call.
+
+**Unknown**
+- The identity and ABI of the receiver interface at `[ESI]`.
+- The exact argument types and meaning of the static address `0x4BA0` passed to the method.
+- Whether the method always writes `0x500C`, or can return success without doing so.
+- The concrete protocol/interface type represented by the pointer stored at `0x500C`.
+- The implementation/provider of the receiver's method at vtable offset `+0x20`.
+
+### 5. Next investigation step
+
+Prioritize tracing the provenance of `ESI` at function `0xD56` and the origin of the object whose vtable is read from `[ESI]`. Then inspect the static data referenced at `0x4BA0` and the corresponding receiver method implementation in the other BIOSGuard/firmware modules. Do not equate the receiver's `+0x20` method with EFI `LocateProtocol` or assign a protocol name until the object type and call ABI are established.
+
+This narrows the immediate origin of the `0x500C` interface pointer, but does not yet identify its provider or the semantics of its methods.

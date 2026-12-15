@@ -283,12 +283,14 @@ The work should proceed in evidence-driven layers:
 
 ## 5. Immediate Next Steps
 
-1. **Map the package INF first:** extract all device hardware/compatible IDs, service-install sections, service names, binary paths, start types, and any co-installer or software-component associations. Establish which devices load `AsusWmiAcpi.sys`, `AsusSAIO.sys`, and `bsitf.sys`.
-2. **Analyze all three kernel drivers:** inspect PE metadata, imports/exports, entry points, dispatch tables, device creation, symbolic links, security descriptors, IOCTL handlers, WMI registration/calls, ACPI interfaces, EC access, and dynamically resolved routines.
-3. **Finish the AsusWmiAcpi.sys thread:** decode the instance-name string at `0x140003100`, identify the helper used to initialize its `UNICODE_STRING`, and trace all IOCTL handlers and request-buffer validation.
-4. **Identify user-mode callers:** search the package's executables and DLLs for device paths, IOCTL values, `CreateFile`, `DeviceIoControl`, WMI GUIDs/method IDs, and dynamic loading of ASUS libraries. Prioritize `AsusAppService`, `AsusOptimization`, `AsusHotkey`, `AsusSwitch`, `AsusSystemAnalysis`, and `AsusEC_X64.dll`.
-5. **Expand beyond this package only after mapping it:** correlate the discovered device interfaces and services with other ASUS DriverStore packages and ACPI devices.
-6. **Correlate firmware interfaces:** match confirmed GUIDs, method IDs, instance names, and payloads against this machine's DSDT/SSDT WMI descriptors and methods. Keep unrelated GUIDs and third-party model references separate.
+The first-pass IOCTL contracts, the application-side `0x22240C` wrapper, and the AML mappings for Device IDs `0x00050021`, `0x00110019`, and `0x00120057` are now documented in Sections 13.7–13.9. Continue from the recovered caller/firmware boundary rather than repeating the completed transport analysis.
+
+1. **Trace UI-facing value translation for fan profiles:** follow the callers of `0x140019400`, identify the origin of the values 0/1/2 and the application array at `0x140098498`, then connect these to registry values, displayed profile labels, and the AML `FANL()` argument.
+2. **Trace battery charging policy UI:** follow the callers of `0x140006EB0` for Device ID `0x00120057`, map application values to `SRSC()` values `0x50`, `0x64`, and `0x80`, and correlate the UI labels with DSDT/EC state.
+3. **Finish keyboard-backlight control:** trace the application-side caller(s) of `0x140030900` and the value passed to `DEVS(0x00050021, value)`; decode how the `GLKB()` result is converted into UI level/on-off state.
+4. **Resolve remaining WMI IDs:** investigate `0x00110053`, `0x00110054`, and `0x00110039`. The current DSDT `ATKD.WMNB` dispatcher has no direct literal branch for the first two; inspect `WCHK()`, `W15H()`, `WNVA/WNVB/WNVC`, and possible SMM routing before assigning meanings.
+5. **Decode additional selectors and payloads:** trace `OSVR`, `INIT`, `SFUN`, and `WDOG` callsites, plus variable-length payloads and any helper paths not covered by the current DSTS/DEVS inventory.
+6. **Continue package-wide coverage:** after the AsusOptimization/AsusWmiAcpi path is mapped, inspect the remaining ASUS drivers and clients (`AsusSAIO.sys`, `bsitf.sys`, related services and executables) without assuming they share the same interface.
 
 ## 6. Evidence and Safety Rules
 
@@ -651,7 +653,9 @@ Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverbo
 - `AsusOptimization.exe` uses IOCTL `0x22240C` to call the `DSTS`/`DEVS` WMI methods through `AsusWmiAcpi.sys`.
 - The driver notification callback, queue, user event registration, IOCTL dequeue, and EXE notification dispatcher form a connected event-driven pipeline.
 - The service worker registers the named `ATK0100 Service Synchronized Event` with IOCTL `0x222400` and waits for notifications.
-- DSDT `FANL` for Device ID `0x00110019` writes EC state, performs 107 WRAM writes for the selected profile, updates `ODV0`, and notifies `IETM`.
+- DSDT `FANL` for Device ID `0x00110019` writes EC state, performs 107 WRAM writes for the selected profile, updates `ODV0`, and notifies `IETM`; the application-side `DSTS`/`DEVS` calls and the `GQFS()`/`FANL()` AML dispatch are correlated in Section 13.9.2.
+- Device ID `0x00050021` maps to keyboard-backlight `GLKB()`/`SLKB()` and EC `0x9042` (Section 13.9.1).
+- Device ID `0x00120057` maps to battery charging-policy/status logic `SRSC()` and EC `0x07E7`, `0x038F`, `0x07E5`, and `0x07E6` (Section 13.9.3).
 - The EXE has registry-backed fan/profile state logic and sends undocumented DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`.
 - Microphone mute LED control uses DEVS ID `0x00040017`; speaker mute LED control uses `0x0004001C`.
 
@@ -661,7 +665,7 @@ Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverbo
 2. Decode the complete `SERVICE_CONTROL_POWEREVENT` branch and identify its event subtype handling.
 3. Identify IAT `0x140073060`, function `0x1400442A0`, and function `0x14002B800`; determine whether the hibernate-helper path actually invokes a power-state API.
 4. Recover the exact meanings and payload structures of DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`, including the SMM route if the DSDT support probe confirms it.
-5. Finish the fan/profile state machine and correlate each registry setting with the exact DSTS/DEVS request and firmware effect.
+5. Finish the fan/profile state machine and correlate each registry setting with the exact DSTS/DEVS request and firmware effect, as detailed in Section 5.
 6. Locate the DSDT implementation for speaker mute LED ID `0x0004001C` and finish the audio notification path.
 7. Continue analysis of `AsusSAIO.sys`, `bsitf.sys`, and their user-mode clients; the current findings concern the `ATKWMIACPIIO` / `AsusWmiAcpi.sys` path and `AsusOptimization.exe`, not the whole ASUS package.
 
@@ -679,7 +683,7 @@ The pending instance-name item in Section 3.5 is now resolved from the uploaded 
 
 **Status: Confirmed.** The driver targets the WMI instance `ACPI\\pnp0c14\\ATK_0`, corresponding to the machine's `ATKD` ACPI WMI device (`PNP0C14`, UID `ATK`). This is stronger than merely observing a matching string in the binary: the string is passed through `RtlInitUnicodeString` and then used as the `IoWMIExecuteMethod` instance argument.
 
-The next driver-focused task is to finish the complete request contract for all four IOCTLs (`0x222400`, `0x222404`, `0x222408`, `0x22240C`), including exact input/output lengths, process/handle checks, and return statuses, then cross-check every user-mode caller in `AsusOptimization.exe`. This stays within the Windows driver path and does not require returning to firmware analysis yet.
+The four IOCTL contracts and the `AsusOptimization.exe` `0x22240C` transport wrapper are now covered in Section 13. The next step is to decode the application callsites and their payload semantics, correlating them with the matching `ATKD.WMNB` branches and EC effects as prioritized in Section 5.
 
 
 ## 13. IOCTL contract recovery — first pass
@@ -793,14 +797,16 @@ The application then bounds the returned length against the caller's expected si
 
 ### 13.6. Current caller coverage and unresolved work
 
-From the uploaded AsusOptimization-api-calls.txt:
+From the uploaded AsusOptimization call-site listings:
 
-- Confirmed direct callsites: 0x222400 at 0x140005171, 0x222408 at 0x140005267, and 0x22240C at 0x140006CD2.
-- No literal 0x222404 callsite appears in this listing.
-- The 0x22240C caller is reached from a method/payload construction path around 0x140006C87–0x140006D29; the next step is to trace the source of the method ID and map the application-side payload structure.
-- The exact semantic policy in helper 0x1400020C8, the full operation-1/operation-2 structure for 0x222404, and other user-mode callers of 0x222404 remain open.
+- Confirmed direct IOCTL callsites: `0x222400` at `0x140005171`, `0x222408` at `0x140005267`, and `0x22240C` at `0x140006CD2`.
+- No literal `0x222404` callsite appears in the uploaded `AsusOptimization-api-calls.txt`; other ASUS components may still use it.
+- The `0x22240C` wrapper at `0x140006C40` is decoded in Section 13.7.
+- A scan of `functions2.txt` found 73 direct wrapper callsites and recovered the principal selectors and first-pass payload Device IDs in Section 13.8.
+- Application-to-AML mappings for Device IDs `0x00050021`, `0x00110019`, and `0x00120057` are documented in Section 13.9.
+- The exact semantic policy in helper `0x1400020C8`, the complete operation-1/operation-2 structure for IOCTL `0x222404`, and possible callers outside AsusOptimization remain open.
 
-All addresses and offsets in this section refer to the inspected PE image base 0x140000000. The analysis is static; no IOCTL was executed on the Windows installation.
+All addresses and offsets refer to the inspected PE image base `0x140000000`. The analysis is static; no IOCTL was executed on the Windows installation.
 
 
 ### 13.7. AsusOptimization.exe caller-side request construction — 0x140006C40

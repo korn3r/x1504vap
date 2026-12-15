@@ -2,7 +2,7 @@
 
 Recorded: 2026-12-15
 
-Status: The complete IA32 TE image has been inspected. The image contains a three-entry PPI-descriptor-shaped table with an entry for FC4DD4F2. Its PPI field is conditionally populated from an outer pointer carried in XMM6, after validating an ADLU/PD_T signature. This is a new provider-path lead, but this image contains no confirmed InstallPpi() call; registration and the origin of the pointer remain unresolved.
+Status: The complete IA32 TE image and the matching 0xE0-byte FSP-T ADLU/PD_T raw object have been inspected. The image contains a three-entry PPI-descriptor-compatible table with an entry for FC4DD4F2. Its PPI field is conditionally populated from an outer pointer carried in XMM6, after validating an ADLU/PD_T signature. The raw object is an exact-size and tag match for the FC4DD4F2 migration block, but runtime pointer identity, PPI registration, and the external pointer source remain unresolved.
 
 ## 1. Source image and disassembly
 
@@ -129,7 +129,7 @@ Known callers:
 - No write to XMM6 occurs in this image; the value is consumed from the live register context, but its producer/provenance is not established.
 - The image conditionally fills the FC4DD4F2 descriptor's PPI field, but the inspected code does not establish who consumes or installs the descriptor list.
 - The ADLU/PD_T signature checks establish a tag, not the full field layout or allocation size of the pointed-to object.
-- The known FspGlobalDataInitPei/RomDataMigration path still establishes a `0xE0`-byte relocation of the FC4DD4F2 block, but this image does not validate that length.
+- The FspGlobalDataInitPei/RomDataMigration path establishes a `0xE0`-byte relocation. A separate FV_FSP_T raw section is exactly `0xE0` bytes and carries the ADLU/PD_T tag; direct runtime pointer identity remains unproven.
 
 ## 8. Evidence assessment
 
@@ -143,18 +143,18 @@ Known callers:
 
 **Inferred**
 - FC4DD4F2 is likely associated with an ADLU/PD_T data object, part of the same tagged-data family as PD_M and PD_S.
-- The pointer populated into the descriptor may be the same opaque data block later relocated as `0xE0` bytes by RomDataMigration. This is not yet proven by a direct pointer/data-flow match.
+- The FV_FSP_T raw section (FFS GUID `70BCF6A5-FFB1-47D8-B1AE-EFE5508E23EA`) is a very strong candidate for the static ADLU/PD_T payload associated with FC4DD4F2: its size is exactly `0xE0`, matching RomDataMigration, and its tag matches the Volume Top validation. The runtime pointer may still reference a copied or patched instance.
 
 **Unknown**
 - The producer of the ADLU/PD_T object.
 - The external caller or context that supplies XMM6.
 - Who consumes or installs the descriptor list.
 - The formal semantic name of FC4DD4F2 and the meaning of the PD_T tag.
-- The internal layout of the `0xE0`-byte block beyond the two observed signature DWORDs.
+- The semantics of the internal `0xE0)-byte PD_T fields; raw values and offsets are documented separately in [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md).
 
 ## 9. Interim next-step list
 
-This initial list was expanded after the dynamic image dispatch and separate GUID-HOB paths were identified. The current prioritized steps are in Section 12, followed by the raw scan procedure in Section 13.
+This initial list was expanded after the dynamic image dispatch and separate GUID-HOB paths were identified. The current prioritized steps are in Section 12. The raw firmware scan is complete; its findings and the subsequent full PD_T object analysis are recorded in [the raw-scan report](fsp-fc4dd4f2-raw-scan-findings.md) and [the PD_T object report](fsp-adlu-pd-t-raw-object.md).
 
 
 
@@ -194,85 +194,19 @@ The PPI source GUIDs `9E9F374B` and `6F8C2B35` are not yet attributed to provide
 1. Recover the input image pointer used by `BFBB`: identify the runtime descriptor with GUID `52888EAE` or the fallback context pointer at `EBX+4`.
 2. Identify the dynamically invoked PE/TE image and inspect its entry point for InstallPpi() calls and use of the FC4DD4F2 descriptor.
 3. Trace the origin of XMM6 and the outer object field at `+0x04` that supplies the ADLU/PD_T pointer.
-4. Search raw extracted firmware sections for provider occurrences of GUIDs `9E9F374B` and `6F8C2B35`.
+4. The raw-byte scan across extracted firmware bodies is complete. It identified the 224-byte FSP-T PD_T raw section and positive hits for the other GUIDs, but did not yet identify their provider modules.
 5. Recover the consumer of GUID HOB `1BA0062E`; do not assume its payload is the same image used by BFBB.
 
 
-## 13. Next raw scan across extracted firmware volumes
+## 14. Completed FSP-T PD_T raw-object comparison
 
-The next useful pass is a raw-byte scan across all extracted FFS/PE/TE bodies. It should include both GUIDs involved in the image-source path and the ADLU data signatures. The GUID byte strings below use UEFI in-memory byte order.
+The primary and backup raw sections under FFS GUID `70BCF6A5-FFB1-47D8-B1AE-EFE5508E23EA` were recovered and compared:
 
-Run locally:
+- Both are exactly `0xE0` (224) bytes.
+- Both have SHA-256 `8158d59e32b4230ca95eca16422b5e3705d46f59cfc8e6771852ca60840f7e00`.
+- Both begin with `ADLUPD_T` and are byte-identical.
+- The complete payloads are committed as `FW_DUMP/raw/FSP/PD_T-primary.bin` and `FW_DUMP/raw/FSP/PD_T-backup.bin`.
 
-```bash
-python3 - <<'PY'
-from pathlib import Path
-from hashlib import sha256
+The object contains two similar 0x30-byte regions beginning at offsets `+0x60` and `+0x90`. Both contain DWORD `0x0001C200) and `0x00010801`; address-shaped values `0xFE036000` and `0xFE034000` occur at `+0x88` and `+0xAC), respectively. These values are retained as raw observations; their meanings are not assigned. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table and evidence limits.
 
-root = Path("/home/u/code/FW_DUMP/UEFIExtract")
-
-patterns = {
-    "FC4DD4F2": bytes.fromhex("f2 d4 4d fc 9e 17 f8 41 9d 6d fa d6 f9 d7 b8 b9"),
-    "PPI_9E9F374B": bytes.fromhex("4b 37 9f 9e 16 8f 30 42 98 24 58 46 ee 76 6a 97"),
-    "PPI_6F8C2B35": bytes.fromhex("35 2b 8c 6f f4 fe 8d 44 82 56 e1 1b 19 d6 10 77"),
-    "PPI_52888EAE": bytes.fromhex("ae 8e 88 52 10 5b d0 47 a8 7f b8 22 ab a0 ca f4"),
-    "HOB_1BA0062E": bytes.fromhex("2e 06 a0 1b c7 79 45 82 85 66 33 6a e8 f7 8f 09"),
-    "PPI_2F3962B2": bytes.fromhex("b2 62 39 2f c5 57 ec 44 9e fc a6 9f d3 02 03 2b"),
-    "PPI_0ECC666B": bytes.fromhex("6b 66 cc 0e 62 46 f9 47 9d d5 d0 96 ff 7d a4 9e"),
-    "SIG_ADLU_PD_T": bytes.fromhex("41 44 4c 55 50 44 5f 54"),
-    "SIG_ADLU_PD_M": bytes.fromhex("41 44 4c 55 50 44 5f 4d"),
-    "SIG_ADLU_PD_S": bytes.fromhex("41 44 4c 55 50 44 5f 53"),
-}
-
-# Deduplicate identical extracted payloads by SHA-256 while retaining all paths.
-records = {}
-
-for path in root.rglob("*"):
-    if not path.is_file():
-        continue
-    if path.name != "body.bin" and path.suffix.lower() != ".bin":
-        continue
-
-    try:
-        data = path.read_bytes()
-    except OSError:
-        continue
-
-    hits = []
-    for name, needle in patterns.items():
-        start = 0
-        while True:
-            offset = data.find(needle, start)
-            if offset < 0:
-                break
-            hits.append((name, offset))
-            start = offset + 1
-
-    if not hits:
-        continue
-
-    digest = sha256(data).hexdigest()
-    item = records.setdefault(digest, {
-        "size": len(data),
-        "paths": [],
-        "hits": set(),
-    })
-    item["paths"].append(str(path))
-    item["hits"].update(hits)
-
-out = Path("/tmp/fc4dd4f2-provider-scan.txt")
-with out.open("w") as f:
-    for digest, item in sorted(records.items()):
-        f.write(f"SHA256 {digest}  SIZE {item['size']}\n")
-        for p in sorted(item["paths"]):
-            f.write(f"  PATH {p}\n")
-        for name, offset in sorted(item["hits"], key=lambda x: (x[0], x[1])):
-            f.write(f"  HIT  {name}  offset=0x{offset:x}\n")
-        f.write("\n")
-
-print(f"Unique matching payloads: {len(records)}")
-print(f"Report: {out}")
-PY
-```
-
-Upload `/tmp/fc4dd4f2-provider-scan.txt` to `FW_DUMP/cmd-output/`. This scan should help identify the provider modules for `9E9F374B`, `6F8C2B35`, and `52888EAE), and any stored ADLU/PD_T data block. Hits in enclosing FV bodies and nested TE bodies may represent the same bytes; compare SHA-256 and paths before treating them as separate occurrences.
+The primary/backup equality and exact size match are confirmed. The conclusion that this is the static payload associated with FC4DD4F2 remains strongly inferred until the runtime pointer is traced to the raw-section data or a derived copy.

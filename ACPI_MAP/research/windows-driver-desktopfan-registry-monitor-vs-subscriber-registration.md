@@ -18,9 +18,10 @@ The function begins around `0x14001BBDC`. Its initialization sequence includes:
 - `0x140073620`: imported `CreateEventW`.
 - `0x140073580`: imported `RegOpenKeyExW` (argument pattern: predefined `HKEY_LOCAL_MACHINE`, subkey pointer, options, access mask, output handle).
 - `0x14001BE60`: helper that reads configuration values from the opened registry key.
+- `0x140073578`: imported `RegNotifyChangeKeyValue`.
 - `0x140073678`: imported `WaitForMultipleObjects`.
 
-At `0x14001BC99`, the worker calls `WaitForMultipleObjects(3, handle_array, FALSE, INFINITE)`. The handle array is prepared in the local stack frame; the wait is not a wait on the DesktopFan subscriber records themselves.
+At `0x14001BC99`, the worker arms `RegNotifyChangeKeyValue(key, FALSE, REG_NOTIFY_CHANGE_LAST_SET, event, TRUE)`. It then calls `WaitForMultipleObjects(3, handle_array, FALSE, INFINITE)` at `0x14001BCB7`. The three-handle array is local: it contains two pre-existing global handles (loaded from `0x1400982C0` and `0x14009A590`) plus the event created for the registry notification. When the registry event is handled, the worker re-arms `RegNotifyChangeKeyValue` at `0x14001BE06` before waiting again. This wait is not a wait on the DesktopFan per-record handles.
 
 After a wait result, the worker refreshes values via `0x14001BE60`, compares the returned values with the previously held values, and selects a small action/state argument before calling `0x14001C0A0`.
 
@@ -57,7 +58,7 @@ No store to `[0x14009AA70 + index*8]` and no increment/store to `0x14009AAF0` wa
 
 - The worker creates an event with `CreateEventW`.
 - It opens a registry key using `RegOpenKeyExW`.
-- It waits on three handles using `WaitForMultipleObjects` with an infinite timeout.
+- It arms registry change notification with `RegNotifyChangeKeyValue`, then waits on three handles using `WaitForMultipleObjects` with an infinite timeout; the wait array consists of two pre-existing global handles and the registry-notification event.
 - It refreshes registry-backed values through `0x14001BE60`.
 - It invokes `0x14001C0A0` after comparing old/new values.
 - It traverses the global pointer array and reads record offset `+0x00` for matching.

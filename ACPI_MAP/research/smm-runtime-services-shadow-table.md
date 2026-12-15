@@ -201,7 +201,7 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
   - `MFG0[0x78] == 0xFF`.
 - Only if all three checks pass does execution continue to a second variable query using a different GUID and name.
 
-**Confirmed:** AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and uses the three-byte signature test above. This corroborates the significance of the bytes at `MFG0+0x76) and `+0x77), but does not yet identify their field names or the semantic meaning of the signature.
+**Confirmed:** AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and uses the three-byte signature test above. This corroborates the significance of the bytes at `MFG0+0x76` and `MFG0+0x77`, but does not yet identify their field names or the semantic meaning of the signature.
 
 
 ## 4. Record layout observed in consumers

@@ -357,6 +357,8 @@ These are separate notification paths and must not be added to the ATKD event-co
 No `DEVS`, `WFOV`, or other state-changing WMI method was invoked as part of this event-mapping investigation.
 
 ## 11. Related Documentation
+- [Windows event 0x9D / Fn-F / DesktopFan crosswalk](../research/windows-driver-9d-fn-f-desktopfan-crosswalk.md) — connects DSDT `_Q69` and `QLIB(0x34)` to the Windows DesktopFan normalization path.
+
 
 - [Windows AsusWmiAcpi WMI notification registration](../research/windows-driver-wmi-notification-registration-followup.md) — documents the Windows consumer callback for the ATKD `FF` event block and its connection to IOCTL `0x222408`.
 

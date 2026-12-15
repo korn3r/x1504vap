@@ -45,6 +45,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 - [FV_BB1 Volume Top TE analysis](research/firmware/fvbb1-volume-top-te-analysis.md) — full IA32 TE disassembly, the three-entry PPI-descriptor-compatible table, conditional ADLU/PD_T pointer assignment for FC4DD4F2, and correlation with FSP-S ADLU/PD_M and ADLU/PD_S consumers.
 - [FSP Dependency PPI FC4DD4F2](research/firmware/fsp-ppi-fc4dd4f2.md) — GUID recovery, LocatePpi() call, and 0xE0-byte data-block migration by RomDataMigration.
 - [FSP GUID HOB 067E0F25](research/firmware/fsp-hob-067e0f25.md) — GUID Extension HOB creation and reconstruction of its 19-byte payload initialization in FspInitPreMem.
+- [ADLU Tagged-Object Consumers](research/firmware/fsp-adlu-tagged-object-consumers.md) — interim FSP-M/FSP-S cross-check of ADLU/PD_M and ADLU/PD_S validators, shared-context field +0x60, and remaining FC4DD4F2 provider questions.
 
 ## Documentation Principles
 

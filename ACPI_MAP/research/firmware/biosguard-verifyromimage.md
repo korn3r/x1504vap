@@ -531,3 +531,130 @@ This establishes that the immediate receiver object is caller-supplied to this c
 ### 5. Next step
 
 Trace the caller(s) of function `0x320` and identify how the object pointer is acquired or constructed. In parallel, decode the static data at `0x4BA0` passed by `0xD56` to the receiver's method `+0x20`. The current evidence does not justify naming this path as `LocateProtocol` or assigning a standard UEFI protocol identity.
+
+
+
+## 2026-12-15 Follow-up: PEI Services ABI and PPI Acquisition
+
+This stage resolves the previously unknown receiver object and the immediate source of the global interface pointer at `0x500C).
+
+Primary sources:
+- VerifyRomImage disassembly: `FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/disassembly.asm`
+- VerifyRomImage metadata: `FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/metadata.json`
+- Recovery comparison disassembly: `FW_DUMP/objdump-archive/objects/942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271/disassembly.asm`
+
+### 1. Function 0x320 is the TE image entry point
+
+The VerifyRomImage metadata records:
+- Image format: TE.
+- Machine: IA32 (`0x014C`).
+- Entry point: decimal `800`, which is RVA `0x320`.
+- Subsystem field: `11`.
+
+The function beginning at `0x320` therefore coincides exactly with the image entry point. The disassembly contains no ordinary direct call to `0x320`; its execution is initiated by the firmware image-loading/dispatch path.
+
+Its prologue uses two stack arguments. It forwards them to helper `0x1857`, then later passes the second argument (`[EBP+0x0C])) as ECX to function `0x62E`.
+
+This explains why a repository-wide search for `call 0x320` did not find an internal caller. The earlier description of `0x320` as a function whose caller still needed to be located is superseded by this entry-point identification.
+
+### 2. The second entry-point argument is used as a PEI Services pointer
+
+At `0x62E), the incoming ECX value is saved in EBX. At `0x665-0x66B`, the code:
+- reads the first DWORD at `[EBX]`;
+- calls the function pointer at offset `+0x30) in that table;
+- passes the original object pointer and a local output pointer.
+
+This call shape matches the PI PEI Services function `GetHobList()`, whose table slot is `+0x30) in the IA32 PEI Services table (after the 24-byte `EFI_TABLE_HEADER` and the preceding PEI service function pointers).
+
+The same table-offset interpretation is independently supported by the calls below:
+- `+0x20): `LocatePpi()`;
+- `+0x24): `NotifyPpi()`;
+- `+0x28): the PEI service slot used by the entry-point code's earlier indirect call.
+
+The first three offsets and their argument shapes align with the standard IA32 `EFI_PEI_SERVICES` table layout. This is substantially stronger evidence than treating the receiver as an unidentified generic interface.
+
+**Interpretation:** the second entry-point argument is being used as the PEI Services pointer (the standard PEI entry-point form passes a pointer to the PEI Services table pointer). The concrete caller-side dispatch record is not present in this TE image, but the service-table ABI is identifiable from the slot offsets and call signatures.
+
+### 3. Global 0x500C is populated by PEI LocatePpi
+
+At `0xDDC`, function `0xD56` calls the table slot `[eax+0x20]`, with these stack arguments pushed in reverse order:
+
+| Stack argument | Value | LocatePpi role |
+|---|---|---|
+| 1 (last pushed) | `ESI` | PEI Services pointer |
+| 2 | `0x4BA0` | PPI GUID pointer |
+| 3 | `EDI` (zero in this path) | Instance |
+| 4 | `EDI` (zero in this path) | Optional descriptor output |
+| 5 (first pushed) | `0x500C` | PPI interface output location |
+
+This matches the five-argument PI PEI Services `LocatePpi(PeiServices, Guid, Instance, Descriptor, Ppi)` call shape. The returned interface pointer is written to global storage at `0x500C`; the status is checked immediately afterward.
+
+Consequently, the previous statement that the provider of `0x500C` was unknown can now be refined:
+
+- **Confirmed by call shape and table slot:** `0x500C` is the output location supplied to PEI Services `LocatePpi()`.
+- **Confirmed by subsequent data flow:** the interface returned through that output location is consumed by the helpers using method offsets `+0x08`, `+0x10), and `+0x14).
+- **Unknown:** the PPI GUID stored at `0x4BA0` has not yet been decoded from the original .data bytes, so the PPI's symbolic identity is still unknown.
+
+This is not a direct `LocateProtocol()` call. The relevant service is PEI `LocatePpi()`.
+
+### 4. Earlier PPI lookup and notification registration in helper 0x1857
+
+The entry-point helper `0x1857` also uses the PEI Services table:
+
+- At `0x1865-0x1872`, it calls slot `+0x20` (`LocatePpi`) with GUID pointer `0x4B60`, instance zero, descriptor output zero, and a local output pointer.
+- If that lookup returns a negative status, at `0x1879-0x1885` it calls slot `+0x24` (`NotifyPpi`) with descriptor pointer `0x4A80`.
+- It then calls internal helper `0x17F0` with the PEI Services pointer and two zero arguments.
+
+The GUID at `0x4B60` and the notification descriptor at `0x4A80` are static .data objects. Their contents and semantic identities have not yet been decoded. The notification registration is conditional on the initial `LocatePpi` failure.
+
+This provides a concrete second PPI-related initialization path inside the module, but it does not yet prove that the PPI at `0x4B60` is the same PPI later located with GUID pointer `0x4BA0`.
+
+### 5. Static data location and decoding limitation
+
+VerifyRomImage metadata describes the TE sections as:
+- `.text`: RVA `0x240`, virtual size `18472`.
+- `.data`: RVA `0x4A80`, virtual size `1624`.
+- `.reloc`: RVA `0x50E0`, virtual size `224`.
+
+Therefore:
+- `0x4A80` is the start of the .data section and is passed as the notification descriptor pointer in the failure path of helper `0x1857`.
+- `0x4BA0` is inside .data, at offset `0x120) from the section start, and is passed as the PPI GUID pointer to `LocatePpi()`.
+- `0x4B60` is also inside .data, at offset `0xE0) from the section start, and is passed as a different PPI GUID pointer to `LocatePpi()`.
+
+The archived disassembly exporter omits the raw .data bytes from `disassembly.asm`. The current metadata gives section boundaries but not the contents at these offsets. No GUID bytes are inferred from the numeric addresses.
+
+The Recovery module has a similar `LocatePpi` call pattern at `0x12ED), using a static pointer `0x48C0) and a global output location `0x4CF8). Its metadata likewise identifies a TE IA32 image. This is a useful comparison lead, but does not establish that its PPI GUID is equal to VerifyRomImage's GUID at `0x4BA0).
+
+### 6. Revised interface acquisition model
+
+The evidence-supported flow is now:
+
+1. Firmware dispatches the TE image at entry point `0x320).
+2. The entry-point code receives the PEI Services argument and passes it into helper `0x62E`.
+3. Function `0x62E` obtains the HOB list using PEI Services slot `+0x30) (`GetHobList`).
+4. Function `0xD56` uses PEI Services slot `+0x20) (`LocatePpi`) with the GUID pointer at `0x4BA0).
+5. `LocatePpi` writes the returned PPI interface pointer to global `0x500C).
+6. The later branch helpers invoke methods on that PPI interface at offsets `+0x08), `+0x10), and `+0x14).
+
+This resolves the generic receiver object as the PEI Services table path and resolves the acquisition mechanism for `0x500C) as `LocatePpi`. The PPI's GUID and symbolic name remain unresolved.
+
+### 7. Updated evidence levels and next steps
+
+**Confirmed by disassembly plus standard PEI table layout**
+- `0x320) is the TE image entry point according to the image metadata.
+- The code uses the PEI Services table slots corresponding to `LocatePpi`, `NotifyPpi`, and `GetHobList`.
+- `0x500C) is passed as the PPI interface output location to `LocatePpi`.
+- Static pointers `0x4B60), `0x4A80), and `0x4BA0) lie in the image's .data section.
+
+**Observed / consistent with**
+- The module is executing in a PEI environment and follows the standard PEI entry-point argument convention.
+- The PPI located at `0x4BA0) supplies the methods later called through offsets `+0x08), `+0x10), and `+0x14).
+
+**Unknown**
+1. The actual GUID bytes and symbolic identity at `0x4BA0).
+2. The GUID and meaning of the separate PPI lookup at `0x4B60).
+3. The notification descriptor contents at `0x4A80).
+4. The semantics of the returned PPI methods at offsets `+0x08), `+0x10), and `+0x14).
+5. Whether the corresponding PPI is installed by a BIOSGuard module or by another PEIM elsewhere in the firmware.
+
+Next, recover the original TE .data bytes (or an equivalent raw section export) and decode the two GUIDs and notification descriptor. Then search all firmware modules for the GUID at `0x4BA0) and identify the PPI installation site. The producer must be established through an actual `InstallPpi` call and its descriptor/data flow, not merely by another GUID occurrence.

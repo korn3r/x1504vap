@@ -150,3 +150,7 @@ The AML side is independently documented in `atkd-wmi-events.md`: `IANE()` queue
 - The complete runtime synchronization/race behavior between WMI callbacks, the driver queue, and event signaling.
 
 **Evidence boundary:** Static PE/import/disassembly plus the existing DSDT `_WDG` / `_WED` map and Linux source/runtime observations. No Windows runtime execution, registry mutation, or state-changing WMI request was performed.
+
+## 10. Event-code example: 0x9D
+
+The exact DSDT source of one application-relevant event is `_Q69`: it calls `QLIB(0x34)`, whose `0x34` case sends `ATKD.IANE(0x9D)` when `ATKP` is set. The Windows consumer path therefore receives the same `0x9D` event code through the WMI callback and IOCTL queue. In the application dispatcher, this selector reaches `0x14001D1C0` through the zero-first-argument normalization/reconciliation path, not the explicit setter branch. See [Event 0x9D crosswalk](windows-driver-9d-fn-f-desktopfan-crosswalk.md).

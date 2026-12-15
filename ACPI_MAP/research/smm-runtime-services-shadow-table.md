@@ -186,6 +186,24 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
 **Confirmed:** AsusAppDxeSmm reads the `CNFG` variable from the same ASUS vendor-variable namespace using the original Runtime Services pointer. This is evidence of another variable in the namespace, but not evidence that AsusAppDxeSmm consumes or invokes the SMM shadow table.
 
 
+
+### 3.6 AsusVmdAiControlKeepVmdMode — another MFG0 reader
+
+- Module: `AsusVmdAiControlKeepVmdMode`, FFS index 166.
+- PE32 SHA-256: `1c488568dc0458e2b4daf8f69f86532e37d77121e6c70204292f1de5b3c7de9c`.
+- At `0x450–0x45E`, the code passes GUID data at `0x7A0` and UTF-16 variable name at `0x7C0` to helper `0x574`.
+- The GUID bytes at `0x7A0` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`, i.e. `91B89306-5BAC-4AE0-AAB3-207EC12E989B`.
+- The UTF-16 name at `0x7C0` is `MFG0`.
+- The helper calls the original Runtime Services pointer at global `0x838`, slot `+0x48` (GetVariable). Boot Services at `0x840` is used by the helper's buffer-management path. The module does not select or call the `SmmRsTableGuid` shadow pointer in this path.
+- After the read succeeds, the caller checks:
+  - `MFG0[0x76] == 0x41` (`'A'`);
+  - `MFG0[0x77] == 0x49` (`'I'`);
+  - `MFG0[0x78] == 0xFF`.
+- Only if all three checks pass does execution continue to a second variable query using a different GUID and name.
+
+**Confirmed:** AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and uses the three-byte signature test above. This corroborates the significance of the bytes at `MFG0+0x76) and `+0x77), but does not yet identify their field names or the semantic meaning of the signature.
+
+
 ## 4. Record layout observed in consumers
 
 The repeated SMST configuration table record layout is:
@@ -213,6 +231,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 - CryptoSMM function `0x26D0` returns `record+0x10` for a matching GUID; caller `0x230A` selects that result into global `0xEA98`.
 - AsusWmiToProtocol and AsusWMIMethod both select the shadow-table pointer and invoke its `GetVariable` slot. AsusWmiToProtocol reads `MFG0`; AsusWMIMethod reads `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
 - AsusAppDxeSmm reads `CNFG` from the same vendor GUID namespace using its ordinary Runtime Services pointer, not the shadow table.
+- AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and checks bytes `0x76–0x78`.
 
 ### Inferred
 
@@ -222,7 +241,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 ### Unknown / pending
 
 - The exact meanings and data layouts of the ASUS variables `MFG0`, `CNFG`, `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
-- The meaning of the tested data bytes (`MFG0+0x76`, `CNFG+0x70`) and the structures returned by these variables.
+- The semantic meaning of the `MFG0+0x76..0x78` signature (`A`, `I`, `0xFF`) and the `CNFG+0x70` test.
 - Whether other consumers invoke additional methods from the fourteen-slot shadow table.
 - Downstream uses, if any, of the pointer returned by AsusWmiToProtocol's lookup paths.
 - Why AsusWmiAtkDxeSmmCoreBin stores the selected pointer in `0x2878` when no later read of that global was found in the current disassembly.

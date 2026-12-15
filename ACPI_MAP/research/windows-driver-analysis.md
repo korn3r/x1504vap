@@ -1564,3 +1564,48 @@ When the incoming `ECX` argument (saved in `EBP`) is nonzero, the function calls
 3. Trace the values passed to `0x140019400` and `0x140044A10` back to their UI, registry-read, or device-notification sources.
 4. Follow `0x14001ABC0` and the subsequent AML transport path to determine how selected profile values reach `DEVS(0x00110019)` and `FANL()`.
 
+
+#### 13.11.10. Registry readback and the post-update helper
+
+The next pass over `functions2.txt` resolves two functions in the QuietFan state path: registry readback helper `0x14001B530` and post-update helper `0x14001ABC0`.
+
+**Registry readback: `0x14001B530`**
+
+Observed interface:
+- `RCX`: optional output pointer;
+- `EDX`: value-name selector (`0` = `QuietFan`, nonzero = `QuietFanDC`).
+
+The function opens the ASUS Keyboard Hotkeys key through `0x140044430` with selector `0` (read-only access), selects `QuietFan` at `0x14007F828` or `QuietFanDC` at `0x14007F810`, and queries it through `0x140044520`. It closes the key through the imported `RegCloseKey` after the query attempt.
+
+On a successful query:
+- the DWORD is accepted as the profile value only when it is in the inclusive range `0..3`; otherwise the returned profile value remains the initialized fallback `0`;
+- when the optional output pointer is non-null, the helper writes bit 21 of the queried DWORD to that pointer: `(value >> 21) & 1`.
+
+The function returns the accepted profile value in `EAX`. The output bit and low-order profile value are distinct pieces of the queried DWORD; do not describe the registry data as necessarily containing only a small integer.
+
+**Evidence status: Confirmed (static disassembly).** The key-open selector, value-name selection, query helper, close call, range check, optional bit extraction, and return value are directly visible. This proves an application-side readback path for the values written by `0x140044A10`; it does not prove that the values were present or read on a particular Windows runtime.
+
+**Post-update helper: `0x14001ABC0`**
+
+The body of `0x14001ABC0` is present in the checked-in disassembly and can be characterized more precisely, but its high-level purpose remains unresolved.
+
+Observed behavior:
+- Entry `ECX` is retained as a state/value argument; entry `EDX` is used as a zero/nonzero selector for paired global pointers and path-related branches.
+- The function returns early unless global `0x1400984B4` is nonzero, the selected per-profile DWORD at `0x1400984A8 + index*4` is zero, and bit 0 of byte `0x140096980` is set.
+- It selects between global pointer pairs `0x140099120/0x140099128` and `0x140099110/0x140099118` according to the index.
+- It invokes imported functions through IAT slots `0x140073130` and `0x140073118`, and internal helpers `0x14005AA60`, `0x140066164`, and `0x14005C918`, while inspecting and modifying local path/string buffers.
+- It compares path/string fragments associated with static UTF-16 data at `0x140083E50`, `0x140083EA0`, `0x140083EF0`, and `0x140083F40`.
+- Depending on the selected index and computed state, it invokes a function pointer stored in one of the global pointer slots and returns a boolean-like result.
+
+The disassembly therefore establishes conditional path/string processing and indirect callback invocation. Without a verified IAT name map for `0x140073130` and `0x140073118`, and without identifying the callback registrations behind the global pointer slots, assigning this function a specific role (for example, profile-file discovery, installation validation, or a particular UI action) would be speculative.
+
+The complete disassembly contains 12 direct call sites to `0x14001ABC0`, including calls from `0x1400195D8`, `0x140019644`, `0x140019673`, `0x1400198FE`, `0x140019C0B`, `0x140019C76`, `0x140019E07`, `0x14001A15F`, `0x14001AB49`, `0x14001B3DA`, `0x14001CF4D`, and `0x1400293D4`. Its broad caller distribution suggests shared state-processing logic, but does not independently establish its purpose.
+
+**Evidence status: Observed (static disassembly); high-level purpose Unknown.**
+
+**Updated next steps**
+
+1. Resolve the IAT names for `0x140073130` and `0x140073118`, then identify callback targets stored in `0x140099110`, `0x140099118`, `0x140099120`, and `0x140099128`.
+2. Trace callers of `0x14001B530` (including `0x140018DED`, `0x140019772`, `0x1400197CA`, `0x1400197EF`, `0x140019F62`, `0x14001B784`, `0x14001CEFD`, and `0x14001D049`) to determine when the persisted profile is read and how its optional bit-21 output is consumed.
+3. Trace `0x14001ABC0` callback registration/initialization and its relation to the two profile indices.
+4. Continue from registry readback into `0x140019400` and `DEVS(0x00110019)`, keeping the AML `FANL()` argument mapping separate from Windows UI labels until directly established.

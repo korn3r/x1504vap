@@ -733,3 +733,104 @@ To complete the GUID decode without guessing, add either:
 A 16-byte GUID is stored in UEFI binary representation (little-endian for the first three GUID fields); conversion to canonical GUID text must preserve that representation correctly. Once the bytes are available, search the full firmware module corpus for the GUID and trace the matching PEI `InstallPpi` descriptor and interface implementation.
 
 This stage narrows the binary recovery requirement to exact file offsets but does not claim a GUID decode or PPI provider identification.
+
+
+## 2026-12-15 Follow-up: Raw TE .data Decoded — PPI GUIDs and Notify Descriptor
+
+### 1. Binary provenance and duplicate-volume comparison
+
+The original extracted TE image was recovered from both firmware-volume trees:
+
+- `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../BiosGuardVerifyRomImage/1 TE image section/body.bin`
+- `19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/.../BiosGuardVerifyRomImage/1 TE image section/body.bin`
+
+Both files are 20,520 bytes (`0x5028`) and have the same SHA-256:
+
+`94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b`
+
+This matches the image SHA recorded in the firmware archive metadata and used to identify the disassembly object. The two extracted copies are therefore byte-identical by SHA-256. The accompanying TE metadata reports full size `0x502C` including the four-byte section header, TE signature `0x5A56`, IA32 machine type, three sections, subsystem `0x0B`, entry point RVA `0x320`, and adjusted image base `0x198`.
+
+### 2. PPI GUID at RVA 0x4BA0 — LocatePpi from function 0xD56
+
+The 16 bytes at RVA `0x4BA0` are at raw TE file offset `0x4A08` (the .data raw offset is `0x48E8`, and `0x4BA0 - 0x4A80 = 0x120`).
+
+Raw bytes:
+
+```
+a5 9a c2 86 b0 0d 43 43 bd 52 7a 72 9f 37 c9 6d
+```
+
+Decoded as a UEFI GUID (little-endian encoding for Data1, Data2, and Data3):
+
+**`86C29AA5-0DB0-4343-BD52-7A729F37C96D`**
+
+This is the GUID pointer passed to PEI Services `LocatePpi()` at function `0xD56`, table slot `+0x20`. The output interface pointer is written to global `0x500C`, then consumed through interface offsets `+0x08`, `+0x10`, and `+0x14`.
+
+The GUID value is now decoded, but its symbolic PPI name, provider, interface layout, and method semantics remain unverified.
+
+### 3. Separate PPI GUID at RVA 0x4B60 — helper 0x1857
+
+The 16 bytes at RVA `0x4B60` are at raw TE file offset `0x49C8` (offset `0xE0` within .data).
+
+Raw bytes:
+
+```
+3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+```
+
+Decoded UEFI GUID:
+
+**`F894643D-C449-42D1-8EA8-85BDD8C65BDE`**
+
+Helper `0x1857` passes this GUID to PEI Services `LocatePpi()` (slot `+0x20`). If the lookup fails, it calls `NotifyPpi()` (slot `+0x24`) with the static descriptor at RVA `0x4A80`.
+
+This is a distinct GUID from the one at RVA `0x4BA0`. No equivalence between the two PPI identities is implied.
+
+### 4. PEI notify descriptor at RVA 0x4A80
+
+The first 12 bytes at RVA `0x4A80` (raw TE file offset `0x48E8`) are:
+
+```
+20 00 00 80  60 4b 00 00  f0 17 00 00
+```
+
+Interpreted as the IA32 `EFI_PEI_NOTIFY_DESCRIPTOR` field layout:
+
+| Field | Raw value | Interpretation |
+|---|---:|---|
+| `Flags` | `0x80000020` | Descriptor flags; individual flag semantics not assigned here. |
+| `Guid` | `0x00004B60` | Pointer to the GUID at RVA `0x4B60`, decoded above as `F894643D-C449-42D1-8EA8-85BDD8C65BDE`. |
+| `Notify` | `0x000017F0` | Callback function RVA `0x17F0` in this TE image. |
+
+The pointer relationship is directly visible in the bytes: the descriptor's GUID pointer is `0x4B60`, matching the GUID used by the earlier `LocatePpi()` call in helper `0x1857`. The callback pointer `0x17F0` is an image-relative function address; its callback behavior must be analyzed separately before assigning semantics.
+
+The descriptor is passed to PEI Services `NotifyPpi()` only on the failure branch of the initial `LocatePpi()` lookup. This is evidence of a conditional notification registration for the PPI GUID above.
+
+### 5. Updated findings and evidence boundaries
+
+**Confirmed from recovered bytes and call sites**
+
+- The two extracted VerifyRomImage TE bodies (wrapper and backup FV copies) are byte-identical by SHA-256.
+- PPI GUID at RVA `0x4BA0`: `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+- PPI GUID at RVA `0x4B60`: `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- The static descriptor at RVA `0x4A80` contains flags `0x80000020`, GUID pointer `0x4B60`, and callback RVA `0x17F0`.
+- Helper `0x1857` first attempts `LocatePpi()` for the GUID at `0x4B60`; on failure it registers the descriptor with `NotifyPpi()`.
+- Function `0xD56` separately calls `LocatePpi()` for the GUID at `0x4BA0`.
+
+**Unknown / not yet established**
+
+1. Symbolic names and providers of either PPI.
+2. Whether the callback at RVA `0x17F0` is invoked in the observed boot path.
+3. Whether callback `0x17F0` locates, installs, or otherwise interacts with the PPI at `0x4BA0`.
+4. The interface method semantics behind the PPI returned for GUID `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+5. The meaning of descriptor flag value `0x80000020` in this specific registration.
+6. The actual firmware PEIM that installs either PPI.
+
+### 6. Next investigation
+
+1. Search the complete firmware corpus for both decoded GUIDs in UEFI binary byte order and canonical text form.
+2. Inspect callback `0x17F0` and its callers/callees to determine what happens when the notification fires.
+3. Search for PEI `InstallPpi()` call sites that reference either GUID, and validate the PPI descriptor/interface data flow.
+4. Compare the same GUIDs in BiosGuardRecovery and other BIOSGuard modules, but only treat a provider as identified when an actual installation path is established.
+
+No conclusion is made that either PPI is a flash writer, signature verifier, or BIOS update interface solely from its presence in this module.

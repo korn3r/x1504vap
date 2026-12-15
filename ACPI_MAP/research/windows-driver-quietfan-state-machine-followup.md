@@ -303,3 +303,10 @@ See [ATKD Device IDs 0x0011001A / 0x0011001C Follow-up](windows-driver-11001a-11
 1. Decode the UTF-16 literal at VA `0x14007FB88` and trace the registry open/query helpers `0x140044430` and `0x140044520`.
 2. Locate and inspect the complete AML `FANL()` method, especially its exact behavior for argument value 3.
 3. Continue the Windows driver caller/event-chain analysis only after the registry value identity and FANL fallback are established.
+
+
+### 15. Registry value identity resolved: DesktopFan
+
+The UTF-16 literal at VA `0x14007FB88` in AsusOptimization.exe is `DesktopFan`. The subkey literal at VA `0x140085880` is `SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`. Helper `0x140044430` opens this HKLM subkey, and helper `0x140044520` calls `RegQueryValueExW`. Therefore `0x14001D4E0` reads the `DesktopFan` DWORD, validates 0..3, and defaults to zero.
+
+This resolves the registry setting's identity and separates it from `QuietFan` / `QuietFanDC`. The matching AML DEVS handler for `0x0011001C` still explicitly returns zero. See [ATKD Device IDs 0x0011001A / 0x0011001C follow-up](../research/windows-driver-11001a-11001c-followup.md).

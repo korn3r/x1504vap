@@ -147,7 +147,7 @@ Additional PE modules from FV_MAIN_WRAPPER were checked. For all addresses below
 - **Confirmed:** AmiTcgPlatformDxe installs `8C939604-0700-4415-9D62-1161DB8164A6` (AMI TCG Platform Protocol), not the Digital Signature Protocol.
 - **Confirmed:** the examined InstallProtocolInterface calls in TcgDxe, Tcg2Dxe, AmiTcgNvflagSample, and HstiIhvDxe also pass different GUIDs.
 - **Unknown:** the provider of `5F87BA17-957D-433D-9E15-C0E7C8798899` has still not been found.
-- Next priority: investigate the remaining PE candidates, especially CryptoDXE/CryptoDxe, SecurityStubDxe, and other DXE modules where protocol installation can be proven. Do not classify `+0xA8` calls as SMM installation without checking the table type.
+- Next priority: continue screening the remaining PE candidates in the 421-object manifest for the provider of `5F87BA17-957D-433D-9E15-C0E7C8798899`. CryptoDXE/CryptoDxe and SecurityStubDxe have already received the bounded checks summarized in Section 9; do not repeat them as untouched candidates. For any indirect call, establish whether the base pointer is `EFI_BOOT_SERVICES` or `EFI_SMM_SYSTEM_TABLE2` before classifying its slot (in particular, `+0xA8`).
 
 
 ## 9. Additional Candidate Checks

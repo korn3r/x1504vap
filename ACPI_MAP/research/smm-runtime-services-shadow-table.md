@@ -123,13 +123,29 @@ No later read of `0xEA98` appears in the complete disassembly. The calls immedia
 
 ### 3.3 AsusWmiToProtocol
 
-The module contains two lookup paths for `SmmRsTableGuid`, at approximately `0x13FC–0x1463` and `0x1B50–0x1B8C`. The lookup code traverses the SMST configuration table array using the count and array fields at SMST offsets `+0x98` and `+0xA0`, with entry stride `0x18`; on a match it obtains the associated interface pointer from `record+0x10`.
+This module contains two different target-GUID code paths, and they have different evidentiary value.
+
+**Initialization scan at `0x13FC–0x143C`:**
+- Reads SMST count and array pointer from offsets `+0x98` and `+0xA0`.
+- Compares each record GUID against the constant at `0x2040`, stepping by `0x18`.
+- Both the match branch and the exhausted-search path converge at `0x143E`; this scan does not extract `record+0x10` or change the subsequent control flow in the inspected range.
+- The following call at `0x144E` is SMST method offset `+0xD0`, using a different GUID at `0x2050`.
+
+Treat this first scan as an observed GUID comparison, not proof of interface consumption.
+
+**Actual lookup and use at `0x16F8–0x1895`:**
+- The module obtains the SMST pointer in global `0x21D0`.
+- At `0x1703`, it calls helper `0x1B44`.
+- Helper `0x1B44` scans the SMST configuration-table array using count at `SMST+0x98`, array at `SMST+0xA0`, and stride `0x18`.
+- Its comparison helper `0x1B90` compares the record GUID with the constant at `0x20F0`; on a match, `0x1B44` returns the pointer at `record+0x10`.
+- The caller selects that pointer over the original Runtime Services pointer and saves it in global `0x21D8` (`0x1708–0x1724`).
+- At `0x1848–0x1895`, a later routine loads `0x21D8` and calls the function at offset `+0x48), passing a variable name, vendor GUID, attributes pointer, data-size pointer (initialized to `0x100`), and data buffer.
+
+For an `EFI_RUNTIME_SERVICES`-shaped table, offset `+0x48` is `GetVariable` (header size `0x18`, then method slots: GetTime `+0x18`, SetTime `+0x20`, GetWakeupTime `+0x28`, SetWakeupTime `+0x30`, SetVirtualAddressMap `+0x38`, ConvertPointer `+0x40`, GetVariable `+0x48`). If `SmmRsTable` was found, this call reaches RuntimeSmm's stub at `0x1410`, which returns `EFI_UNSUPPORTED`. The caller tests the returned status and takes its error path when the call fails.
+
+**Confirmed:** AsusWmiToProtocol does not merely locate the table; it selects the returned pointer and invokes its `GetVariable` slot. This is direct static evidence that at least one consumer uses the shadow table to route a Runtime Services operation to the unsupported stub.
 
 The module also obtains `EFI_SMM_BASE2_PROTOCOL` and `EFI_SMM_ACCESS2_PROTOCOL`. Its `EFI_SMM_ACCESS2_PROTOCOL.GetCapabilities` call is at interface offset `+0x18`; the method ordering is Open, Close, Lock, GetCapabilities.
-
-**Confirmed:** The module looks up the configuration-table interface pointer.  
-**Not yet established:** Whether and how the returned pointer is subsequently used to call a table method. Trace the pointer's destination and cross-references before assigning semantics.
-
 ## 4. Record layout observed in consumers
 
 The repeated SMST configuration table record layout is:

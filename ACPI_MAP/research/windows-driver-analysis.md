@@ -1825,3 +1825,16 @@ The inspected producer path at `0x140002030` checks bit `0x02` at context `+0x2C
 This completes the static bridge from the driver notification queue to the application dispatcher and the previously mapped DesktopFan handler: a queued DWORD equal to `0x9D` is dispatched to `0x140005D7F`, which calls `0x14001D1C0`. It does not establish that all notifications are `0x9D`, that a specific firmware event produces `0x9D`, or that every such notification changes DesktopFan.
 
 Full trace and evidence boundary: [AsusWmiAcpi IOCTL 0x222408 — Notification Queue Follow-up](windows-driver-ioctl-222408-notification-queue-followup.md).
+
+
+#### 13.11.23. WMI notification callback registration and WNODE payload
+
+The WMI notification callback is now directly mapped. Device initialization routine `0x140008000` calls `0x1400076A8` at `0x1400080F3`. The latter obtains the per-device context from `DeviceObject+0x40`, calls `IoWMIOpenBlock` (IAT `0x140004088`) with the GUID address `0x140005018` and access value `4` (`WMIGUID_NOTIFICATION`), then calls `IoWMISetNotificationCallback` (IAT `0x140004098`) with callback `0x140002030` and the same context pointer. The GUID correlates with the ATKD `_WDG` event descriptor `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C`, Object ID `FF`, Instance 1, flags `0x08`. This is separate from the `NB` method GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66` used for `IoWMIExecuteMethod`.
+
+Callback `0x140002030` receives `(Wnode, Context)`, checks `WNODE_HEADER.Flags` at `+0x2C` for bit `0x02` (`WNODE_FLAG_SINGLE_INSTANCE`), reads `SizeDataBlock` at `+0x3C`, and passes bytes at fixed offset `+0x40` to `0x140002A9C`. It does not read `DataBlockOffset` at `+0x38` and does not explicitly test the `WNODE_FLAG_EVENT_ITEM` bit. The converter accepts 0–4 bytes, rejects lengths >4 with `0xFFFFFFFF`, and produces a little-endian DWORD. The callback queues that DWORD only if the context event-object pointer at `+0x08` is present, then signals it through `KeSetEvent`.
+
+Important correction: `0x1400019C0` is not this WMI callback. It is passed by the separate `0x140007290` tracing path to dynamically resolved `EtwRegisterClassicProvider`; it updates ETW trace flags, level, and logger state. The WMI callback is `0x140002030`.
+
+Combining the existing AML event map with this registration gives the static path: `ATKD.IANE(code)` → `IANQ(code)` → `Notify(ATKD, 0xFF)` → WMI event GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C` → callback `0x140002030` → DWORD queue → `KeSetEvent` → application `DeviceIoControl(0x222408)`. This is a static crosswalk; Windows runtime delivery and any particular event-to-selector mapping remain unverified.
+
+Full trace: [AsusWmiAcpi WMI notification registration and WNODE callback](windows-driver-wmi-notification-registration-followup.md).

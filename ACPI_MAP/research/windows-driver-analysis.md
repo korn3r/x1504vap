@@ -1163,3 +1163,91 @@ The next high-value targets are:
 2. Decode Device IDs `0x00110053` and `0x00110054`, which have application callsites but no matching literal branches found in this DSDT's `ATKD.WMNB` dispatcher.
 3. Continue the `0x00050021` call chain to identify how the application translates the returned `GLKB` value and the `SLKB` argument into the keyboard-backlight UI.
 4. Keep any unmatched IDs or selectors classified as `Unknown` until a corresponding AML branch, external method, or other firmware interface is demonstrated.
+
+
+### 13.10. Generic ATKD SMI fallback and unresolved fan-related DSTS identifiers
+
+A further DSDT pass resolves an important distinction in the earlier “no literal AML branch” result: Device IDs `0x00110053`, `0x00110054`, and `0x00110039` do not have dedicated `IIA0` branches in the inspected `ATKD.WMNB` dispatcher, but they can enter its generic `WCHK()` fallback.
+
+#### 13.10.1. DSDT generic WMI-to-SMI route
+
+The `DSTS` dispatcher ends its known-ID branches with:
+
+- `If (WCHK(Zero, IIA0))`
+- otherwise return `0xFFFFFFFE`.
+
+The `DEVS` dispatcher similarly uses `WCHK(One, IIA0)` after its explicit Device ID branches.
+
+The helper `WCHK(Arg0, Arg1)` initializes the shared request fields:
+
+- `WNVA = 0x9603`
+- `WNVB = One`
+- `WNVC = Arg1` (the Device ID)
+- `WNVD = Arg0` (zero for the DSTS route; one for the DEVS route)
+- returns `W15H()`.
+
+The `DEVS` generic fallback additionally copies `IIA0..IIA4` into `AII0..AII4` before invoking `W15H()`.
+
+`W15H()` acquires mutex `MSMI`, writes `0xAA` to `WSCP`, releases the mutex, and returns `WNVA`.
+
+The DSDT declares `WSMI` as `OperationRegion(WSMI, SystemIO, 0xB2, 0x02)`, with `WSCP` as the first byte and `WSSP` as the second. Therefore the AML fallback writes the SMI command byte `0xAA` to System I/O port `0xB2`. This is direct static evidence of a firmware SMI handoff path.
+
+**Evidence boundary:** this establishes the AML request setup and the SMI trigger write. It does not reveal the SMM handler implementation, prove that the SMI handler accepts a particular Device ID, or prove that a request succeeds at runtime. The shared fields' full physical backing and the SMM-side interpretation still need separate evidence.
+
+#### 13.10.2. Device ID 0x00110053 — SMI support probe
+
+At `0x14001C1E5`, the application sends `DSTS(0x00110053)` with a four-byte Device ID payload and a four-byte output buffer.
+
+- It requires the returned DWORD to have bit 16 set.
+- If bit 16 is clear or the transport fails, the function exits through its unsupported/failure path.
+- If bit 16 is set, the function proceeds to query Device ID `0x00110054`.
+
+This matches the generic DSDT `WCHK(Zero, IIA0)` path: there is no dedicated AML branch for `0x00110053`, so the request is configured as a generic SMI query using `WNVC = 0x00110053`, `WNVD = 0`, and command `0xAA`.
+
+**Status: Confirmed generic SMI fallback; semantic feature identity Unknown.** The application uses this result as a support/availability gate, but the firmware-side meaning of the ID is not yet identified.
+
+#### 13.10.3. Device ID 0x00110054 — SMI query returning three packed 16-bit values
+
+If the `0x00110053` support probe succeeds, the same application function sends `DSTS(0x00110054)` at `0x14001C24D`.
+
+- Input payload length: four bytes (Device ID only).
+- Output capacity: eight bytes.
+- The application requires bit 16 of the returned 64-bit value to be set.
+- It extracts three 16-bit values from the returned QWORD:
+  - bits `15:0` → global `0x14009843C`;
+  - bits `31:16` → global `0x140098438`;
+  - bits `47:32` → global `0x140098440`.
+- It validates the ordering `value_1 <= value_0 <= value_2`.
+- It then reads a configured value through an application helper and clamps it against the returned bounds, storing the result at global `0x140098434`.
+- A subsequent query of Device ID `0x00110054` requests another eight-byte result and extracts bit 21 into application state global `0x140098430`.
+
+The DSDT generic `DSTS` fallback configures the SMI request with `WNVC = 0x00110054`, `WNVD = 0`, and the same `0xAA` command path. The eight-byte return is therefore supplied through the generic SMI mechanism rather than a dedicated AML Device ID branch.
+
+**Status: Confirmed request/response shape and application parsing.** The response contains three ordered 16-bit values and a separately consumed bit 21. Their physical meaning (for example, minimum/current/maximum of a particular control) is not established by this code alone; do not label them as fan RPM, temperature, or power limits without identifying the UI caller or SMM handler.
+
+#### 13.10.4. Device ID 0x00110039 — generic SMI state query
+
+At `0x14001D5F2`, the application sends `DSTS(0x00110039)` with a four-byte Device ID payload and four-byte output.
+
+- It requires result bit 16 to be set.
+- It compares the low 16 bits with `1`.
+- It writes a support/state flag to global `0x140098408` and a boolean derived from the comparison to global `0x140098404`.
+- A nearby helper at `0x14001D660` returns the cached state and may refresh it by calling the query function at `0x14001D5A0`.
+
+The DSDT has no dedicated `0x00110039` branch, so this request also follows the generic `WCHK(Zero, IIA0)` SMI route.
+
+**Status: Confirmed generic SMI query and application-side bit interpretation; semantic feature identity Unknown.**
+
+#### 13.10.5. Updated interpretation
+
+The absence of a literal Device ID branch in `ATKD.WMNB` does not mean the ID is unsupported or unhandled. The generic `WCHK()` fallback can route otherwise-unmatched IDs to the SMI handler through port `0xB2`.
+
+For the current identifiers:
+
+| Device ID | Application behavior | DSDT route | Current semantic status |
+|---|---|---|---|
+| `0x00110053` | Four-byte support probe; requires result bit 16 | Generic `WCHK(Zero, ID)` → `W15H()` → `WSCP=0xAA` | Feature identity Unknown |
+| `0x00110054` | Eight-byte result; parses three ordered 16-bit values and bit 21 | Generic `WCHK(Zero, ID)` → SMI | Feature identity Unknown |
+| `0x00110039` | Four-byte result; checks bit 16 and low word == 1 | Generic `WCHK(Zero, ID)` → SMI | Feature identity Unknown |
+
+The next step for these IDs is to identify the enclosing UI-facing functions and the SMM handler's interpretation of `WNVA/WNVB/WNVC/WNVD`. The current evidence does not justify naming the feature.

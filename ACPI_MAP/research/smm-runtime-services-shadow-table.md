@@ -178,7 +178,7 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
 
 - Module: `AsusAppDxeSmm`, FFS index 173.
 - PE32 SHA-256: `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903`.
-- At `0x8EE–0x906`, the code passes the vendor GUID at `0x1C60` and UTF-16 variable name at `0x1EA8` to helper `0x1A10).
+- At `0x8EE–0x906`, the code passes the vendor GUID at `0x1C60` and UTF-16 variable name at `0x1EA8` to helper `0x1A10`.
 - The string at `0x1EA8` is `CNFG`; the GUID bytes at `0x1C60` are the same `91B89306-5BAC-4AE0-AAB3-207EC12E989B` vendor GUID.
 - Helper `0x1A10` calls the ordinary Runtime Services pointer saved at global `0x2308`, slot `+0x48` (GetVariable). It does not use the SmmRsTable pointer: the module's globals at `0x2300` and `0x2308` are copied directly from the incoming `EFI_SYSTEM_TABLE` BootServices and RuntimeServices fields.
 - The caller requires the returned data size to equal `0x100`, then tests byte `[buffer+0x70]` against `0xFF` at `0x928–0x92C`.
@@ -231,11 +231,10 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 ## 6. Next analysis steps
 
-1. Trace RuntimeSmm function `0x1410` references and distinguish table-slot assignment from actual direct calls.
-2. Inspect all RuntimeSmm functions around table allocation/publication and memory/protocol helpers for additional configuration-table or protocol publication.
-3. Trace CryptoSMM global `0xEA98` through all reads and indirect calls.
-4. Trace both AsusWmiToProtocol lookup results into their consumers and determine whether any method slot is invoked.
-5. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
+1. Search the firmware for write-side calls to `SetVariable` using vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`; prioritize `MFG0`, `CNFG`, and the `CA1*` calibration family.
+2. Identify the structure/layout of the `MFG0` and `CNFG` buffers, starting from the confirmed tests at offsets `0x76` and `0x70`; do not assign field names without corroborating code.
+3. Inspect other exact-GUID hits from the 544-object archive and separate real GUID references from incidental byte-pattern matches.
+4. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
 
 ## 7. Reproducible archive references
 

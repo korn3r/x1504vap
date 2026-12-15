@@ -621,3 +621,28 @@ Updated conclusion:
 - **Unknown:** the origin of XMM6, the consumer/installer of the descriptor list, the formal PPI name, and the complete PD_T layout.
 
 This supersedes the earlier "unreferenced data occurrence" interpretation, but it does not yet identify a confirmed InstallPpi() producer.
+
+
+
+## 11. Dynamic image dispatch — descriptor consumer remains external
+
+A further control-flow pass identifies the consumer boundary for the descriptor list. The Volume Top image does not call InstallPpi() directly. Instead:
+
+- `0xFFFFBB74` builds an IDT and calls `0xFFFFBC40`.
+- `BC40` obtains the descriptor list from `BA1C`.
+- `BC40` scans the list for GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4`. If found, it obtains a pointer from that descriptor's PPI interface; otherwise it uses a context pointer as fallback.
+- It passes the selected structure to `BFBB`. Helpers `C7F0` and `C7A7` inspect PE/TE headers; `C7A7` recognizes MZ, TE (`VZ)), and PE signatures and computes an image entry-point address.
+- `BC40` invokes the returned entry point at `0xFFFFBD78), passing the processed descriptor-list pointer and its context.
+
+This establishes that a dynamically selected PE/TE image receives the descriptor list containing FC4DD4F2. That image is a plausible consumer or installer of the FC4DD4F2 descriptor, but its identity and behavior have not yet been recovered.
+
+### Separate GUID-HOB payload path
+
+Routine `C13E` independently locates PPI `9E9F374B-8F16-4230-9824-5846EE766A97`, falling back to `6F8C2B35-FEF4-448D-8256-E11B19D61077` only when the first lookup returns `EFI_NOT_FOUND`. Through the located interface method and the `C091` buffer-size/retry wrapper, it obtains a buffer and length, then creates a GUID Extension HOB with GUID `1BA0062E-C779-4582-8566-336AE8F78F09` and copies that buffer as the HOB payload.
+
+Helper `C02E` searches for that HOB through `C38E` and copies its payload to a caller-provided buffer. However, the direct call graph does not link this HOB helper to the `BFBB` image-entrypoint path: `BFBB` does not call `C02E` or `C38E`. The HOB payload must therefore be treated as a separate opaque data path until an external caller or the dynamically dispatched image is shown using it. It must not be labelled as the PE/TE image loaded by `BFBB` on current evidence.
+
+Updated next steps:
+1. Recover the runtime descriptor or fallback context that supplies the structure parsed by `BFBB`.
+2. Identify the dynamically invoked PE/TE image and inspect its entry point for InstallPpi() and FC4DD4F2 descriptor use.
+3. Identify the providers of PPI GUIDs `9E9F374B` and `6F8C2B35`, and the consumers of HOB GUID `1BA0062E`.

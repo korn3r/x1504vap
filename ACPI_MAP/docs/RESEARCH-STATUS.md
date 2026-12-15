@@ -516,3 +516,12 @@ This setting is distinct from `QuietFan` and `QuietFanDC`. The DSDT's matching D
 **Status:** Confirmed static AML control flow. The active `FANL()` block handles only arguments 0, 1, and 2. Argument 3 skips all active profile branches: it causes no active EC `0x08F4` write and calls none of `SD15()`, `WS15()`, or `PF15()`. The common tail still sets `ODV0=3`, sends `Notify(IETM,0x88)`, and returns `One`.
 
 The Windows application accepts values 0..3, so value 3 is an accepted argument but not a fourth active EC profile in the inspected DSDT. EC/SMM behavior after this path remains Unknown. See [FANL argument value 3 — AML fallback analysis](../research/windows-driver-fanl-value3-followup.md).
+
+
+### 4.29 DesktopFan read/write state path traced
+
+**Status:** Static PE/disassembly trace completed. The `DesktopFan` DWORD is read by `0x14001D4E0` (registry query, valid range 0..3). Getter-like helper `0x14001D560` returns `0xFFFFFFFF` when all `0x0011001C` capability flags are clear, otherwise returns the cached value or registry value. Setter/normalization helper `0x14001D1C0` is reached from dispatcher selector `0x9D` and, when capability gates permit, sends `DEVS(0x0011001C, value)` and persists `DesktopFan` using `0x140044A10`.
+
+The explicit setter requires capability flags corresponding to DSTS bits 16–18 for modes 1–3; mode 0 is accepted when at least one capability is present. The normalization path maps unsupported selections to zero, sends the normalized value, and persists only if changed. The selector's external/API name and the exact mapping from `GetDesktopFanMode` / `SetDesktopFanMode` strings to function addresses remain Unknown.
+
+The checked-in DSDT returns zero for DSTS `0x0011001C`; conditional on successful zero WMI responses, all capability flags remain clear, the setter returns false before registry/WMI writes, initialization exits early, and the getter returns `0xFFFFFFFF`. See [DesktopFan read/write state path follow-up](../research/windows-driver-desktopfan-state-path-followup.md).

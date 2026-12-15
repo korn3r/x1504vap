@@ -247,7 +247,7 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
 
 **Confirmed:** AsusDxeSmmNvram contains a real conditional write path for `MFG0`. It is not an unconditional update: the write is reached after a `GetVariable`-equivalent query reports `EFI_NOT_FOUND`, and only if helper `0x2758` successfully supplies the data. The final write uses either SMM Variable Protocol or ordinary Runtime Services depending on state bytes `0x7F60/0x7F61`.
 
-**Observed / Unknown:** helper `0x2758` scans an internal record range based on globals `0x8208` and `0x8220`, and prepares the data buffer. The exact origin, persistence model, and semantic layout of that source record are not yet established. Do not yet describe it as a particular flash backup format.
+**Observed / Unknown:** the source range is a firmware volume mapped at `0xFF090000`, with `FvLength=0x8000` at header offset `+0x20`, `_FVH` signature at `+0x28`, and `HeaderLength=0x48` at `+0x30`. Code at `0x1BB4–0x1C00` sets globals `0x8208=0xFF090000`, `0x8210=0x8000`, and derives the record-area start offset stored in `0x8220`; helper `0x2758` scans the resulting FV record area and extracts matching name/GUID data. This establishes an FV-backed recovery source, but the FV's identity/purpose and the semantic layout of each variable payload remain unknown. Do not yet label it a specific named ASUS backup format.
 
 
 ## 4. Record layout observed in consumers
@@ -300,10 +300,10 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 ## 6. Next analysis steps
 
-1. Trace AsusDxeSmmNvram helper `0x2758` and the initialization of globals `0x8208`/`0x8220` to identify the internal source range from which missing variables, including `MFG0`, are reconstructed.
-2. Determine whether the recovered `MFG0` payload contains the signature tested at offsets `0x76–0x78` (`A`, `I`, `0xFF`) and identify any corroborating consumers.
-3. Trace the callers and data provenance of the `MFG0` reads in AsusWmiToProtocol and AsusVmdAiControlKeepVmdMode; compare their different checks at offsets `0x76–0x78`.
-4. Identify the structures behind `MFG0` and `CNFG` without assigning field names from offsets alone; seek corroboration in setup-variable code and Windows ASUS drivers.
+1. Identify the `0xFF090000` firmware volume in the extracted BIOS image and determine its FV GUID, FFS contents, and relationship to ASUS variable recovery.
+2. Trace the FV record parser and helper `0x2758` to establish the exact on-volume record format, then locate the `MFG0` record if present.
+3. Determine whether the recovered `MFG0` payload contains the signature tested at offsets `0x76–0x78` (`A`, `I`, `0xFF`) and identify any corroborating consumers.
+4. Trace the callers and data provenance of the `MFG0` reads in AsusWmiToProtocol and AsusVmdAiControlKeepVmdMode; compare their different checks at offsets `0x76–0x78`.
 5. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
 
 ## 7. Reproducible archive references

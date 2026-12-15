@@ -1609,3 +1609,20 @@ The complete disassembly contains 12 direct call sites to `0x14001ABC0`, includi
 2. Trace callers of `0x14001B530` (including `0x140018DED`, `0x140019772`, `0x1400197CA`, `0x1400197EF`, `0x140019F62`, `0x14001B784`, `0x14001CEFD`, and `0x14001D049`) to determine when the persisted profile is read and how its optional bit-21 output is consumed.
 3. Trace `0x14001ABC0` callback registration/initialization and its relation to the two profile indices.
 4. Continue from registry readback into `0x140019400` and `DEVS(0x00110019)`, keeping the AML `FANL()` argument mapping separate from Windows UI labels until directly established.
+
+#### 13.11.11. Registry readback call-site contexts
+
+The direct callers of `0x14001B530` show that the helper is used in several distinct state-management paths, not only during startup.
+
+- **`0x140018DED` — reconciliation of the QuietFan value.** The caller initializes a local state/output value, sets global `0x140098498`, and reads `QuietFan` through `0x14001B530` with a non-null optional output pointer. It compares the returned profile value with global `0x140098498` and compares the optional output with its local expected value. If either comparison differs, it calls `0x140044A10("QuietFan", value)`. This is direct static evidence of a read/compare/conditional-write reconciliation path.
+
+- **`0x140019772`, `0x1400197CA`, and `0x1400197EF` — paired profile reads.** These call sites read `QuietFan` and, conditionally, `QuietFanDC`. The caller stores returned values in local state and compares them against global state/gates at `0x1400984D8`, `0x1400984DC`, `0x1400984EC`, `0x1400984E8`, and `0x1400984E4`. At `0x1400197A5`, a derived value is written back through `0x140044A10("QuietFan", value)`. The surrounding branch logic is more complex than a simple unconditional load; do not label it as startup initialization without tracing its caller.
+
+- **`0x140019F62` — selected-profile read.** When global `0x1400984B8` is zero, the caller reads the selected value using selector `r15d`; otherwise it reuses global `0x140098498`. The result then participates in comparisons against the three state gates `0x1400984EC`, `0x1400984E8`, and `0x1400984E4`.
+
+- **`0x14001B784` — AC/DC-dependent read and packed output.** The caller chooses between the cached global value and a registry read selected by `EDI`. It also builds a separate output DWORD from bits of `0x140096980` and a state-dependent `0x20000`/ `0x30000` field. The selected profile is subsequently compared against `3`. This is consistent with the helper's optional output being used as a separate feature/state bit, but the meaning of the packed fields is not yet established.
+
+- **`0x14001CEFD` and `0x14001D049` — boolean decisions based on the selected profile.** Both read a selected QuietFan value when the cache-valid global `0x1400984B8` is clear. The first compares the result with `1` and conditionally calls `0x140019400`, then persists the selected value through `0x140044A10` and proceeds into the `0x14001ABC0` path. The second converts the comparison `value == 1` into a boolean and may call `0x14001CB80` when the boolean differs from its prior state.
+
+**Evidence status: Confirmed (static call-site data flow).** The read operations, selected registry names, comparisons, conditional write, and downstream helper calls are visible. The exact external events that enter these callers, and the semantic labels for the global gates and packed output bits, remain Unknown.
+

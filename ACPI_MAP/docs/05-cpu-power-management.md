@@ -127,7 +127,7 @@ When `INFS` is nonzero, `GCPC()` updates:
 
 The runtime `CORE=0x0F` mask selects the P-core values for processor indices 0–3 and the E-core values for indices 4–11. The observed runtime configuration is `INFS=1`, `SFBC=17`, `SFSC=9`, `RFBC=31`, `RFSC=25`, and `NMFQ=1400` MHz.
 
-The runtime `CFGD=0x00695B97` has neither `0x01000000` nor `0x02000000` set. With `ITBM=1) and `LMPS=0`, the method returns `CPC3`, not `CPOC`, on the observed configuration.
+The runtime `CFGD=0x00695B97` has neither `0x01000000` nor `0x02000000` set. With `ITBM=1` and `LMPS=0`, the method returns `CPC3`, not `CPOC`, on the observed configuration.
 
 In the 23-element package, the relevant fields are:
 - `[3]`: Nominal Performance;

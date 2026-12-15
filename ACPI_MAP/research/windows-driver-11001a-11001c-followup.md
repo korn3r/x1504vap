@@ -74,9 +74,9 @@ With the inspected DSDT's explicit zero returns, a successful AML response leave
 
 ## 9. Next steps
 
-1. Recover the UTF-16 string at VA 0x14007FB88 from the checked-in AsusOptimization.exe image or a mapped string dump.
-2. Trace registry helpers 0x140044430 and 0x140044520 to establish key path, value type, and read/write semantics without assuming the value is fan-related.
-3. Inspect the complete AML FANL() method, including the exact path for argument value 3, and compare it with the application's 0..3 validation.
+1. Resolve the external/API registration mapping for dispatcher selector 0x9D and the strings `GetDesktopFanMode` / `SetDesktopFanMode`.
+2. Trace indirect registration/call paths for getter-like helper 0x14001D560.
+3. Compare Device IDs 0x0011001A and 0x0011001C against another ASUS firmware revision only when a matching, evidence-backed DSDT/SSDT is available.
 4. Keep runtime testing passive; do not write registry values or issue manual WMI requests to validate this path.
 
 ## 10. Evidence sources

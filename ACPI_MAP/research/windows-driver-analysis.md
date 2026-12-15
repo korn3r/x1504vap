@@ -969,6 +969,8 @@ A second pass matched the payload pointer passed in `RDX` with the DWORD initial
 | `DSTS` | `0x00130041` | `0x14001924F` | Variable-length payload |
 | `DSTS` | `0x00120075` | `0x140019329` | 4-byte query |
 | `DEVS` | `0x00110019` | `0x14001946D` | 8-byte ID + value |
+| `DEVS` | `0x00120057` | helper call at `0x140006F08`, reached from `0x140007312` and `0x14000738F` | 8-byte ID + value |
+| `DEVS` | `0x00050021` | helper call at `0x140006F08`, reached from `0x1400309C2` | 8-byte ID + value |
 | `DSTS` | `0x00110053` | `0x14001C1E5` | 4-byte query |
 | `DSTS` | `0x00110054` | `0x14001C24D` | Variable-length payload |
 | `DEVS` | `0x00110053` | `0x14001C569` | 8-byte ID + value |
@@ -1017,3 +1019,30 @@ The sole direct caller found in the complete `functions2.txt` listing is `0x1400
 Therefore the wrapper call at `0x140006E5E` is a `DSTS` query for Device ID `0x00050021`, with a four-byte result. This resolves the one callsite whose selector was not loaded as a constant immediately before the wrapper call.
 
 **Status: Confirmed from the helper body and its only recovered caller.** The higher-level meaning of Device ID `0x00050021` remains to be established from the corresponding AML/SMM path and the surrounding application logic.
+
+
+#### 13.8.3. Generic eight-byte DEVS setter helper
+
+The call at `0x140006F08` is inside a second generic helper, beginning at `0x140006EB0`. Unlike the four-byte query helper in Section 13.8.2, this helper constructs an eight-byte `DEVS` payload.
+
+Recovered behavior:
+
+- Entry `EDX`: Device ID, stored as the first DWORD of the payload.
+- Entry `R8D`: value DWORD, stored as the second DWORD.
+- Entry `R9`: pointer to a caller-owned output DWORD.
+- The helper constructs `[payload+0] = DeviceID` and `[payload+4] = value`, then calls `0x140006C40` with selector `0x53564544` (`DEVS`) and payload length 8.
+- It requests a four-byte response and copies that response to the caller's output DWORD on success.
+
+Three calls to this helper were found:
+
+| Caller | Device ID | Value source |
+|---|---:|---|
+| `0x140007312` | `0x00120057` | DWORD loaded from the caller structure at `[RCX]` in the enclosing function |
+| `0x14000738F` | `0x00120057` | Same preserved DWORD from the enclosing function's input structure |
+| `0x1400309C2` | `0x00050021` | `0x100` or `R14D + 0x100`, selected by the `ESI` condition |
+
+For the first two paths, the enclosing function at `0x1400072D0` also reads the second DWORD of its input structure and stores it in global `0x140096918`; the first DWORD is passed as the DEVS value. The function applies additional checks against `0x80`-related values and feature state before issuing the setter call. The full caller structure's origin and user-visible meaning remain unresolved.
+
+For `0x1400309C2`, the setter is guarded by state checks involving globals `0x140096AF0` and `0x140096B80`. The value is selected as either `0x100` or `R14D + 0x100`.
+
+**Status: Confirmed transport shape and caller arguments.** These findings identify two more DEVS payload Device IDs and show that the generic helper is a setter with a four-byte response. They do not yet establish the firmware-side meaning or whether the value is accepted by the platform.

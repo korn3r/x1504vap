@@ -914,3 +914,71 @@ No matching repository text hit was returned for GUID `F894643D-C449-42D1-8EA8-8
 3. Trace any PEI Services `InstallPpi()` call (slot `+0x10`) in that candidate and verify the descriptor's GUID pointer and interface pointer.
 4. Inspect the complete `0x17F0` → `0x786` path and the `0x4FB0` data object before naming the allocated structure.
 5. Search for GUID `F894643D-...` in raw binary data and metadata, not only textual disassembly.
+
+
+## 2026-12-15 Follow-up: Recovery PE32 Cross-Reference for PPI 86C29AA5
+
+### 1. Candidate object identity
+
+The earlier byte-pattern hit resolves to object:
+
+`FW_DUMP/objdump-archive/objects/07008be190900ef7604078c664b87e401effa12df0609d93d4409a057375beae/`
+
+Its metadata records:
+
+- Object SHA-256: `07008be190900ef7604078c664b87e401effa12df0609d93d4409a057375beae`
+- Image size: `6048` bytes
+- Format: PE32, IA32, `pei-i386`
+- Entry point RVA: `0x300`
+- Source example: `.../28 Recovery/1 .../0 PE32 image section/body.bin`
+
+This identifies the byte-pattern hit as a PE32 image extracted from the firmware's `Recovery` section. It is not, by itself, evidence that the image is the PPI provider.
+
+### 2. Exact PPI GUID use at RVA 0x1490
+
+The bytes beginning at RVA `0x1490` are:
+
+```
+a5 9a c2 86 b0 0d 43 43 bd 52 7a 72 9f 37 c9 6d
+```
+
+These decode to:
+
+`86C29AA5-0DB0-4343-BD52-7A729F37C96D`
+
+The Recovery PE32 image passes pointer `0x1490` to PEI Services `LocatePpi()` at RVA `0x10B9-0x10C1` (PEI Services table slot `+0x20`). This is stronger than an incidental byte-pattern match: the address of the matching GUID bytes is explicitly used as the GUID argument to `LocatePpi()`.
+
+The same image also calls `LocatePpi()` with pointer `0x14A0` at RVA `0x429-0x43C` and `0x92D-0x93E`. The bytes at `0x14A0` decode to a separate GUID:
+
+```
+25 ce e2 0d 6a 44 a7 45 bf c9 37 da 26 34 4b 37
+```
+
+Canonical GUID:
+
+`0DE2CE25-446A-45A7-BFC9-37DA26344B37`
+
+This second GUID is distinct from both GUIDs identified in VerifyRomImage.
+
+### 3. What the cross-module evidence establishes
+
+**Confirmed**
+
+- VerifyRomImage calls `LocatePpi()` with GUID `86C29AA5-0DB0-4343-BD52-7A729F37C96D` at `0xD56`.
+- The Recovery PE32 image independently calls `LocatePpi()` with the same GUID at `0x10B9-0x10C1`.
+- The Recovery image also calls `LocatePpi()` with GUID `0DE2CE25-446A-45A7-BFC9-37DA26344B37` at `0x43C` and `0x93E`.
+- The Recovery image's `LocatePpi()` call at `0x43C` uses instance `0`, descriptor output `0`, and an output pointer in its local stack frame.
+- The Recovery image's `LocatePpi()` call at `0x10C1` uses GUID pointer `0x1490` and the PEI Services pointer held in ESI.
+
+**Not established**
+
+- The Recovery PE32 image is a consumer of the PPI GUID at `0x1490`; no `InstallPpi()` call for this GUID has been demonstrated in the inspected code.
+- No provider for `86C29AA5-...` has yet been identified.
+- The semantics of the PPI interface returned by either LocatePpi call remain unknown.
+- The GUID `0DE2CE25-...` has not been semantically identified.
+
+### 4. Provider search status
+
+A targeted inspection of this Recovery PE32 disassembly found PEI Services `LocatePpi()` calls at the sites above. The inspected call using table slot `+0x10` at RVA `0xE94` is through a separately loaded interface pointer and is not sufficient to classify it as PEI Services `InstallPpi()`. No provider attribution is made from that call.
+
+The next provider search must identify an actual PEI Services table-slot `+0x10` call whose descriptor argument points to a structure containing GUID `86C29AA5-...` or `F894643D-...`, and whose interface pointer can be traced to the same descriptor.

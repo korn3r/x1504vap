@@ -279,10 +279,11 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 ## 6. Next analysis steps
 
-1. Search the firmware for write-side calls to `SetVariable` using vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`; prioritize `MFG0`, `CNFG`, and the `CA1*` calibration family.
-2. Identify the structure/layout of the `MFG0` and `CNFG` buffers, starting from the confirmed tests at offsets `0x76` and `0x70`; do not assign field names without corroborating code.
-3. Inspect other exact-GUID hits from the 544-object archive and separate real GUID references from incidental byte-pattern matches.
-4. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
+1. Continue searching for a write-side `SetVariable(MFG0, 91B89306-...)` call. A write path for `CNFG` is confirmed in AsusWmiAtkDxeSmmCoreBin; no `MFG0` writer has been identified in the modules traced so far.
+2. Trace the callers and data provenance of the `MFG0` reads in AsusWmiToProtocol and AsusVmdAiControlKeepVmdMode; compare their different checks at offsets `0x76–0x78`.
+3. Identify the structures behind `MFG0` and `CNFG` without assigning field names from offsets alone; seek corroboration in setup-variable code and Windows ASUS drivers.
+4. Inspect remaining exact-GUID hits from the 544-object archive and separate real GUID references from incidental byte-pattern matches.
+5. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
 
 ## 7. Reproducible archive references
 

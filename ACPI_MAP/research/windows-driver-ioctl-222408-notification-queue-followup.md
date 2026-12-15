@@ -80,7 +80,7 @@ The driver also contains callback-registration/setup code around `0x140007290` a
 ## 6. DesktopFan connection
 
 ```text
-ATKD / WMI notification transport
+WMI notification source (specific AML event correlation not asserted)
   -> AsusWmiAcpi.sys notification callback path
   -> driver notification queue (DWORD)
   -> KeSetEvent

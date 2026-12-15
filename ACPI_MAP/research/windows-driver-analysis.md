@@ -1459,10 +1459,49 @@ This confirms that `0x140044A10` uses the same ASUS Keyboard Hotkeys registry ke
 
 **Revised next steps:**
 
-1. Trace the three direct callers of `0x140019490` (`0x140019BE4`, `0x140019C4E`, and `0x1400286CB`) to determine where the QuietFan / QuietFanDC values originate and which transitions cause writes.
-2. Trace the higher-level callers that populate the profile array and determine how the values `0..3` are selected.
-3. Decode global `0x1400969AC` and the gates around `0x1400984B4`, `0x1400984A4`, and `0x14009A5A0`.
-4. Follow `0x14001ABC0`, `0x14001C3C0`, and `0x14001B1D0` to establish associated state refresh and notification behavior.
-5. Correlate the application-side AC/DC profile selection with the DSDT `FANL(0/1/2)` mapping without assigning UI labels to the AML values until the call chain proves that mapping.
+1. Trace the callers and producers of 0x140019BA0, which contains the two QuietFan/QuietFanDC update branches and calls 0x140019490 for indices 0 and 1.
+2. Decode the state flags and gates controlling those branches, including globals 0x1400984A8, 0x1400984AC, 0x1400984EC, 0x1400984A0, and 0x1400984B0.
+3. Determine the source and allowed range of the values stored in the profile array, then connect those values to the AML FANL() branches.
+4. Decode global 0x1400969AC and the gates around 0x1400984B4, 0x1400984A4, and 0x14009A5A0.
+5. Follow 0x14001ABC0, 0x14001C3C0, and 0x14001B1D0 to establish associated state refresh and notification behavior.
 
 The earlier "Unknown" items in Section 13.11.6 concerning the setter's key, hive, type, byte count, and close behavior are superseded by this recovered disassembly.
+
+#### 13.11.8. Direct callers of the QuietFan profile update helper
+
+The complete disassembly in functions2.txt identifies three direct call sites for 0x140019490. Two call sites belong to the same helper at 0x140019BA0; the third is in a separate worker/event-processing region near 0x1400286CB.
+
+**Caller 0x140019BA0: paired profile-state branches**
+
+The function preserves its entry ECX in EDI and entry EDX in ESI. It processes two separate state slots:
+
+- First branch, associated with profile-array element 0x140098498 (index 0 / QuietFan):
+  - It checks global state at 0x1400984A8.
+  - When the branch is active and entry EDX is nonzero, it calls 0x140019490 with ECX = computed state, EDX = 0, and R8D = 1.
+  - When entry EDX is zero and entry ECX is nonzero, it stores the computed state to 0x140098498, calls 0x140044A10("QuietFan", value), then calls 0x14001ABC0(value, 0).
+
+- Second branch, associated with profile-array element 0x14009849C (index 1 / QuietFanDC):
+  - It checks global state at 0x1400984AC and additional gates at 0x1400984EC, 0x1400984A0, and 0x1400984B0.
+  - When the branch is active and entry EDX is nonzero, it calls 0x140019490 with ECX = computed state, EDX = 1, and R8D = 1.
+  - When entry EDX is zero and entry ECX is zero, it stores the computed state to 0x14009849C, calls 0x140044A10("QuietFanDC", value), then calls 0x14001ABC0(value, 1).
+
+After either state branch, the helper may call 0x14001AE80(1) depending on its branch result. The exact semantic meaning of the entry flags and global gates is not established by this callsite alone.
+
+**Caller near 0x1400286CB: gated zero-state request**
+
+At 0x1400286A2–0x1400286D0, the worker/event-processing code checks bit 0x2 in a flags byte at [RBP + R13 + 0x4C]. If set, it calls 0x1400191B0 and 0x1400193E0, then compares the result/state with global 0x1400984B8. If the preceding checks pass, it calls:
+
+```text
+0x140019490(ECX = 0, EDX = 0, R8D = 0)
+```
+
+This establishes a third caller context for the generic profile update helper. The zero arguments do not by themselves prove that this is a reset, factory-default, or user-selection operation; the meanings of the worker flags and the preceding predicates remain unresolved.
+
+**What this adds to the state-machine model**
+
+- The QuietFan and QuietFanDC registry writes are not isolated calls: the helper at 0x140019BA0 contains separate branches that update array indices 0 and 1, persist the corresponding named DWORD, and then invoke 0x14001ABC0.
+- The same helper can instead call 0x140019490 for index 0 or 1 when its entry EDX is nonzero.
+- A separate worker path can invoke 0x140019490 with all-zero arguments under a bit-flag and state gate.
+
+**Evidence status: Confirmed (static callsite and data-flow observations).** The caller relationships, register arguments, two profile-array locations, setting-name selection, and branch predicates listed above are visible in the disassembly. The user-facing action, meaning of the global flags, runtime occurrence, and origin of the stored values remain Unknown.
+

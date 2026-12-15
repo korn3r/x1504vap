@@ -7,16 +7,18 @@
 
 The reciprocal pipe topology is not merely two unrelated endpoints. StartupTask's AsMon reader dispatch path contains calls into an internal 32-byte record queue, and its AsLdrSrv writer drains that same queue and writes each record to the AsLdrSrv pipe.
 
-The supported static path is:
+The supported static path inside StartupTask is:
 
-`AsusOptimization.exe` AsMon writer  
-→ StartupTask AsMon server/reader  
+**Unidentified AsMon client**  
+→ StartupTask PID-suffixed AsMon server/reader  
 → StartupTask record dispatch and event helpers  
 → shared 16-entry 0x20-byte output queue  
 → StartupTask AsLdrSrv writer  
-→ `AsusOptimization.exe` AsLdrSrv server/reader.
+→ unsuffixed AsLdrSrv server in `AsusOptimization.exe`.
 
-This establishes a message transformation/relay path at the application level. It is **not** evidence of transparent byte-for-byte forwarding: the reader dispatch constructs new outgoing 0x20-byte records, and the queue can also receive records from other internal producers.
+The AsLdrSrv endpoint names match exactly, so the StartupTask writer and AsusOptimization server form a statically matched endpoint pair. However, the AsusOptimization AsMon client does **not** currently match the StartupTask AsMon server: AsusOptimization constructs its suffix from `KUSER_SHARED_DATA.ActiveConsoleId` at `0x7FFE02D8`, whereas StartupTask constructs its suffix from its own `GetCurrentProcessId()` result. The source of StartupTask's AsMon input is therefore still Unknown.
+
+This establishes that StartupTask translates/queues records received on its AsMon server and emits records on the AsLdrSrv channel. It does **not** establish that the records entering its AsMon server originate from AsusOptimization.exe. It is also not transparent byte-for-byte forwarding: dispatch paths construct new outgoing 0x20-byte records, and the queue has additional producers.
 
 ## 2. Queue globals and initialization
 
@@ -114,6 +116,7 @@ The queue is shared by the process and has many additional producer callsites ou
 ## 7. Evidence classification
 
 ### Confirmed
+- The StartupTask AsMon server's client identity remains Unknown; the AsusOptimization AsMon writer suffix is derived from ActiveConsoleId and does not match StartupTask's PID-derived suffix by construction.
 - StartupTask has a 16-entry queue of 0x20-byte records at `0x140059290`.
 - Queue access is protected by the critical section at `0x1400594A0`.
 - Queue insertion signals the event handle at `0x140059498`.
@@ -121,7 +124,7 @@ The queue is shared by the process and has many additional producer callsites ou
 - AsMon reader dispatch/helper paths call the queue insertion helper and construct outgoing records with multiple explicit type values.
 
 ### Inferred
-- StartupTask implements an application-level event/message translation bridge between the AsMon and AsLdrSrv channels.
+- StartupTask implements an application-level event/message translation path from its AsMon server input into the AsLdrSrv outbound queue. The AsMon input source is not identified.
 - The queue is a shared outbound notification queue, not merely a raw copy buffer for AsMon input.
 
 ### Unknown
@@ -132,7 +135,9 @@ The queue is shared by the process and has many additional producer callsites ou
 
 ## 8. Next analysis
 
-1. Map the incoming AsMon record-type switch to its helper calls and outgoing queue records.
+1. Identify the client that connects to StartupTask's PID-suffixed AsMon server.
+2. Identify the server that accepts AsusOptimization's ActiveConsoleId-suffixed AsMon client.
+3. Map the incoming AsMon record-type switch to its helper calls and outgoing queue records.
 2. Identify all producer functions for `0x140013440` and group them by subsystem/event source.
 3. Map outgoing record types to the receiving AsLdrSrv reader in `AsusOptimization.exe`.
 4. Resolve the AsMon suffix source `[0x7FFE02D8]` against StartupTask's cached current PID.

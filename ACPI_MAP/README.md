@@ -37,6 +37,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [Windows Driver Analysis](research/windows-driver-analysis.md) — primary active priority: map the Windows ASUS driver stack, companion software, IOCTL/WMI interfaces, and their firmware relationships.
 - [ASUS SMM Runtime Services Shadow Table](research/smm-runtime-services-shadow-table.md) — static analysis of `SmmRsTableGuid`, ASUS NVRAM reads (`MFG0`, `CNFG`, `CA1*`), and the conditional `MFG0` restore/write path from the `GPNV` record area in an FV at `0xFF090000`.
+- [BIOSGuard VerifyRomImage and SecSMIFlash](research/firmware/biosguard-verifyromimage.md) — interim disassembly analysis of the VerifyRomImage SHA-256 path, vendor GUID/HOB lookups, and related FlashDriver/Recovery code; full data provenance and operation semantics remain under investigation.
 
 ## Documentation Principles
 

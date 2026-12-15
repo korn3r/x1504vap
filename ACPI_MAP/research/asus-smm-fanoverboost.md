@@ -87,7 +87,7 @@ It also resolves the HOB list through the standard HOB List GUID:
 
 Helper `0x2330` searches a configuration-table-like array (count at object `+0x68`, entries at `+0x70`, stride `0x18`) for the HOB List GUID and caches the pointer from record `+0x10`.
 
-The wrapper also searches records using GUID `3FCA54F6-A2E1-4B20-BE76-926B4B48BFAA`. A separate lookup compares a record against GUID `395C33FE-287F-413E-A055-8088C0E1D43E`, also observed in AsusWmiAtkDxeSmmCoreBin. The meaning of the latter GUID and the returned interface remain unknown.
+The wrapper also searches records using GUID `3FCA54F6-A2E1-4B20-BE76-926B4B48BFAA`. A separate lookup compares a record against GUID `395C33FE-287F-413E-A055-8088C0E1D43E`, also observed in AsusWmiAtkDxeSmmCoreBin. Separate follow-up research identifies this GUID by the working symbol name `SmmRsTableGuid` and traces RuntimeSmm's publication of an EFI_RUNTIME_SERVICES-shaped shadow table with unsupported method stubs. The role of the pointer returned by this wrapper's specific lookup remains unknown; no connection to FanOverboost registration is established.
 
 The analogous `AsusSampleSmmWrapperPkg` contains a closely matching initialization and record-walk pattern. Neither wrapper has yet been shown to register the FanOverboost key.
 
@@ -116,7 +116,7 @@ This module registers an SMI callback for command `0xAB`. Its callback dispatche
 - Which SMM module registers `(0x9603, 1)`.
 - Which callback implements the profile operation and what hardware state it changes.
 - Whether the two wrapper modules are relevant to this key or only generic infrastructure.
-- The meaning of GUID `395C33FE-287F-413E-A055-8088C0E1D43E`.
+- Whether the `SmmRsTableGuid` lookup paths in these modules participate in the FanOverboost SMI `0xAA` registration path.
 
 ## 7. Current next targets for the FanOverboost registration trace
 

@@ -149,13 +149,24 @@ Priority:
 
 Do not infer that a module registers the FanOverboost handler merely because it searches for `SmmRsTableGuid` or obtains a generic SMM interface.
 
+### 7.1 Bounded screening of three archived candidates
+
+The following PE32 images were checked against the confirmed AsusSmmService interface GUID and the literal FanOverboost key values:
+
+| Module | PE32 SHA-256 | Result |
+|---|---|---|
+| `AsusAppDxeSmm` | `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903` | No contiguous copy of GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76` found in the archived raw sections; no literal `0x9603` / `0x96FA` in the disassembly. |
+| `AsusDxeSmmNvram` | `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76` | Same bounded negative result. |
+| `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` | Same bounded negative result. |
+
+This does **not** prove that these modules never call the helper: a GUID may be constructed on the stack, passed through another wrapper, or obtained through an already-held interface pointer. It only records the absence of the exact contiguous GUID bytes in the archived raw sections and the absence of those literal key strings in the examined disassemblies. The `+0xA8`, `+0xD0`, and `+0x140` call sites in these modules still require base-pointer provenance before classification.
 ## 8. Existing disassembly artifacts
 
 The relevant FFS PE32 bodies are archived under `FW_DUMP/asus-smm-analysis-archive/ffs/<Module>/`. The initial four-module objdump batch is already present:
 
 | Module | PE32 SHA-256 | Disassembly |
 |---|---|---|
-| `AsusAppDxeSmm` | `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b7d80f9420d1e40903` |
+| `AsusAppDxeSmm` | `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903` |
 | `AsusDxeSmmNvram` | `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76` |
 | `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` |
 | `AsusSampleSmmWrapperPkg` | `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01` |

@@ -563,3 +563,9 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.35 Registry-monitor worker separated from subscriber registration
 
 **Status:** Confirmed static disassembly/import cross-reference. The worker around `0x14001BBDC` creates an event with `CreateEventW`, opens a registry key with `RegOpenKeyExW`, refreshes values through `0x14001BE60`, and waits on three handles with `WaitForMultipleObjects(3, ..., FALSE, INFINITE)`. It calls `0x14001C0A0` after detecting/processing configuration changes. Although this worker traverses the global array at `0x14009AA70` (count `0x14009AAF0`), the inspected block does not add/remove entries or update the count. It is therefore a consumer/lookup path, not proven subscriber registration. The actual record allocation/insertion/removal path remains Unknown. See [Registry monitor vs. subscriber registration follow-up](../research/windows-driver-desktopfan-registry-monitor-vs-subscriber-registration.md).
+
+
+
+### 4.36 Global subscriber-array consumer census
+
+**Status:** Confirmed static cross-reference census for the reviewed disassembly. The array at `0x14009AA70` is used by multiple routines updating record fields `+0x20`, `+0x28`, `+0x64`, `+0x70`, `+0x74`, `+0x80`, `+0x94`, and `+0xD0`, then signaling the per-record handle at `+0x10` with `SetEvent`. This indicates a generic notification-record array, not a DesktopFan-only list. Reviewed direct references to count `0x14009AAF0` are reads/loop bounds; no direct indexed slot write or direct count write was found in the reviewed sites. This does not exclude indirect initialization or writes outside the examined references. See [Subscriber array cross-reference census](../research/windows-driver-subscriber-array-cross-reference-census.md).

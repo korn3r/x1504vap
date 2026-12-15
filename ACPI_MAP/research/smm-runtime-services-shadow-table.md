@@ -110,6 +110,17 @@ A separate scan at `0x1499–0x14BC` compares the same GUID but does not, in tha
 **Confirmed:** CryptoSMM obtains and selects the interface pointer associated with a matching `SmmRsTableGuid` record.  
 **Not confirmed:** The semantic use of the selected pointer or a call through one of its fourteen methods. Continue tracing global `0xEA98` and its downstream uses.
 
+
+### 3.2.1 CryptoSMM downstream pointer trace (follow-up)
+
+A full-file search of CryptoSMM's disassembly found only two references to global `0xEA98`:
+- `0x22A1`: initially stores the Runtime Services pointer from `EFI_SYSTEM_TABLE+0x58`;
+- `0x230F–0x232B`: reads the prior value, conditionally selects the pointer returned by `0x26D0`, and stores the result.
+
+No later read of `0xEA98` appears in the complete disassembly. The calls immediately following the store (`0x2332` → `0x2564`, `0x2337` → `0x25EC`) do not read `0xEA98`; their code uses other globals and protocol/service pointers.
+
+**Confirmed negative result:** CryptoSMM performs the lookup and updates its saved pointer, but the inspected image contains no subsequent read or indirect call through global `0xEA98`. As with AsusWmiAtkDxeSmmCoreBin, do not claim that a method from the shadow table is invoked by this consumer based on the selection alone.
+
 ### 3.3 AsusWmiToProtocol
 
 The module contains two lookup paths for `SmmRsTableGuid`, at approximately `0x13FC–0x1463` and `0x1B50–0x1B8C`. The lookup code traverses the SMST configuration table array using the count and array fields at SMST offsets `+0x98` and `+0xA0`, with entry stride `0x18`; on a match it obtains the associated interface pointer from `record+0x10`.

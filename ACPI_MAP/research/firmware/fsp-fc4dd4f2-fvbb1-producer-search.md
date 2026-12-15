@@ -245,3 +245,78 @@ Their eight-byte offset difference is consistent with the enclosing section-body
 The two outer hits at FV-body offsets `0x3E0E8` and `0x3E160` are 0x78 bytes apart. Their relationship to the nested Volume Top File image is not established. They may correspond to separate GUID-bearing structures or to repeated extraction/encapsulation of the same file. A byte-level mapping is required.
 
 The next local collection should include file sizes, SHA-256 values, and byte windows around all four offsets, plus the first 0x80 bytes of the primary and backup Volume Top File TE image bodies. This will allow exact offset translation and a direct image comparison without assuming that path names identify independent firmware objects.
+
+
+## 13. Primary/backup Volume Top File identity and GUID offset correlation
+
+A follow-up byte-level inspection was performed on the primary FV_BB1 extraction and the corresponding FV_BB1_BACKUP extraction.
+
+### Exact extracted-file measurements
+
+| Representation | Size | SHA-256 | Target GUID offset |
+|---|---:|---|---:|
+| Primary Volume Top File TE image section body | 16,912 | `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef` | `0x3378` |
+| Primary enclosing Volume Top File body | 21,024 | `b434ddcf1b0604cdcaec7e993dc29b4259472b501545a2fe3c7cb7d5dc3614c2` | `0x3380` |
+| Primary parent FV body | 262,024 | `7fb788ddd117f53ab82b3ed2d151c69171b446c464119fa4ac62f71d09f72ff7` | `0x3E0E8` |
+| Primary root FV body | 262,144 | `aef678506c850a1710475dcfff97c6bb8633bd97695cf13ed3a5b4541d6ae187` | `0x3E160` |
+
+The 16-byte context around the target GUID is identical in all four reported windows. In particular, the GUID is preceded by the same two 16-byte constants and followed by the same subsequent GUID bytes in each representation.
+
+### Primary versus backup TE image
+
+The primary and backup Volume Top File TE image-section files were each 16,912 bytes and have the same SHA-256:
+
+```
+9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef
+```
+
+A direct byte comparison returned:
+
+- `Identical: True`
+- Common length: 16,912 bytes
+- Different bytes in common range: 0
+
+The first 128 bytes decode as a TE header with:
+
+| Field | Value |
+|---|---:|
+| Signature | `VZ` |
+| Machine | `0x014C` (IA32) |
+| NumberOfSections | `5` |
+| Subsystem | `0x0B` |
+| StrippedSize | `0x01B8` |
+| AddressOfEntryPoint | `0x0280` |
+| BaseOfCode | `0x0280` |
+| ImageBase | `0xFFFFAC58` |
+
+Thus the primary and backup FV_BB1 copies contain a byte-identical TE image payload for this Volume Top File. The image previously analyzed from the backup can be used as the representative image for code/data/relocation analysis. This identity result applies to the TE image-section payload; it does not prove that the enclosing FFS files or complete firmware volumes are identical.
+
+### Interpretation of the four GUID hits
+
+The observed offsets are:
+
+- TE image payload: `0x3378`
+- Enclosing Volume Top File body: `0x3380`
+- Parent FV body: `0x3E0E8`
+- Root FV body: `0x3E160`
+
+The first pair differs by eight bytes, consistent with the enclosing extracted representation retaining an eight-byte section header before the TE payload. The identical context windows support a common underlying byte sequence. The parent/root offsets differ by `0x78`, but their exact structural relationship has not yet been established.
+
+**Confirmed:** The primary and backup TE image-section payloads are byte-identical.
+
+**Confirmed:** The target GUID bytes occur at the four reported paths/offsets, with identical surrounding byte context.
+
+**Inferred:** The first two hits are two extraction representations of the same underlying GUID constant, with an eight-byte section-header offset difference.
+
+**Unknown:** Whether the two outer FV-body hits are additional independent occurrences or further nested representations of the same underlying occurrence. The offset difference alone is not sufficient to decide this.
+
+### Consequence for the producer search
+
+The Volume Top File image is now a stable, byte-identical primary/backup object. The next code-analysis pass should use one representative copy and focus on:
+
+1. Recovering all five TE sections, including `.text`, `.data`, and `.reloc`, with correct TE stripped-header adjustment.
+2. Rechecking relocation-aware references to the GUID constant at the corresponding image VA.
+3. Identifying whether the GUID belongs to a structured table or a contiguous GUID pool, and whether any code indexes that pool indirectly.
+4. Mapping the outer FV-body offsets `0x3E0E8` and `0x3E160` to their enclosing FFS/section boundaries before treating them as separate occurrences.
+
+No producer for `FC4DD4F2` and no semantic field layout for the 0xE0-byte interface have been identified by this stage.

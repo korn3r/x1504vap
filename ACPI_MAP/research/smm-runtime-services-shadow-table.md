@@ -216,6 +216,20 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
 **Confirmed:** KeyboardBacklightBin also reads `CNFG` through ordinary Runtime Services. This reinforces that the vendor GUID is a shared ASUS NVRAM namespace; it is not unique to the SMM shadow-table mechanism.
 
 
+
+### 3.8 AsusWmiAtkDxeSmmCoreBin — SMM variable protocol reads and writes CNFG
+
+- Module: `AsusWmiAtkDxeSmmCoreBin`, FFS index 277.
+- PE32 SHA-256: `149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e`.
+- At `0x1900–0x1917`, the module calls SMST `SmmLocateProtocol` at offset `+0xD0`, using GUID data at `0x2050` and output pointer `0x27F0`.
+- GUID bytes at `0x2050` are `33 D5 32 ED E6 99 09 42 9C C0 2D 72 CD D9 98 A7`, identifying `EFI_SMM_VARIABLE_PROTOCOL` (`ED32D533-99E6-4209-9CC0-2D72CDD998A7`).
+- Vendor GUID at `0x2020` is `91B89306-5BAC-4AE0-AAB3-207EC12E989B`; UTF-16 variable name at `0x26B8` is `CNFG`.
+- `0x12FC` calls the SMM variable interface's first method with (`CNFG`, vendor GUID), i.e. GetVariable.
+- `0x1385` calls interface offset `+0x10` with the same name and GUID, i.e. SetVariable.
+- A second read/write sequence appears at `0x1414` (GetVariable) and `0x15A7` (SetVariable), again using `CNFG` and the same vendor GUID.
+
+**Confirmed:** AsusWmiAtkDxeSmmCoreBin uses `EFI_SMM_VARIABLE_PROTOCOL` to read and write `CNFG` in the ASUS vendor-variable namespace. This is a real write path for `CNFG`, but it is not a write path for `MFG0`. Keep it distinct from the module's separate `SmmRsTableGuid` pointer-selection logic at global `0x2878`.
+
 ## 4. Record layout observed in consumers
 
 The repeated SMST configuration table record layout is:
@@ -245,6 +259,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 - AsusAppDxeSmm reads `CNFG` from the same vendor GUID namespace using its ordinary Runtime Services pointer, not the shadow table.
 - AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and checks bytes `0x76–0x78`.
 - KeyboardBacklightBin independently reads `CNFG` through ordinary Runtime Services.
+- AsusWmiAtkDxeSmmCoreBin reads and writes `CNFG` through `EFI_SMM_VARIABLE_PROTOCOL`; this is not evidence of an `MFG0` write.
 
 ### Inferred
 
@@ -255,6 +270,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 - The exact meanings and data layouts of the ASUS variables `MFG0`, `CNFG`, `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
 - The semantic meaning of the `MFG0+0x76..0x78` signature (`A`, `I`, `0xFF`) and the `CNFG+0x70` test.
+- A confirmed write path for `MFG0`; none has been identified in the modules traced so far.
 - Whether other consumers invoke additional methods from the fourteen-slot shadow table.
 - Downstream uses, if any, of the pointer returned by AsusWmiToProtocol's lookup paths.
 - Why AsusWmiAtkDxeSmmCoreBin stores the selected pointer in `0x2878` when no later read of that global was found in the current disassembly.

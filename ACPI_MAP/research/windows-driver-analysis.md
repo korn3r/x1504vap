@@ -1252,3 +1252,45 @@ For the current identifiers:
 | `0x00110039` | Four-byte result; checks bit 16 and low word == 1 | Generic `WCHK(Zero, ID)` → SMI | Feature identity Unknown |
 
 The next step for these IDs is to identify the enclosing UI-facing functions and the SMM handler's interpretation of `WNVA/WNVB/WNVC/WNVD`. The current evidence does not justify naming the feature.
+
+
+#### 13.10.6. Cross-correlation with the BIOS AsusSmmService callback
+
+The repository already contains the BIOS 315 SMM archive. Re-examining `FW_DUMP/asus-smm-analysis-archive/disassembly/AsusSmmService.asm` revealed a strong match for the DSDT `WCHK()` handoff.
+
+**DSDT shared-buffer layout:**
+
+- DSDT declares `EXBU` as `OperationRegion(EXBU, SystemMemory, 0x73EFEF98, 0x004B)`.
+- Its `Field` places `WNVA`, `WNVB`, `WNVC`, and `WNVD` consecutively after the preceding fields.
+- Counting the declared field widths gives:
+  - `WNVA`: EXBU offset `0x23`;
+  - `WNVB`: EXBU offset `0x27`;
+  - `WNVC`: EXBU offset `0x2B`;
+  - `WNVD`: EXBU offset `0x2F`.
+- The same DSDT's generic WMI fallback writes `WNVA=0x9603`, `WNVB=1`, `WNVC=DeviceID`, and `WNVD=0` for DSTS; the DEVS fallback uses `WNVB=3` and copies `IIA0..IIA4` into `AII0..AII4`.
+
+**AsusSmmService callback:**
+
+- At `0x17A4`, the code initializes a local 64-bit registration-context value to `0xAA`.
+- At `0x18D2–0x18D9`, it calls a protocol function pointer with callback address `0x1658`, the context pointer containing `0xAA`, and a pointer for the returned registration handle. This is consistent with registering a software-SMI callback for input value `0xAA`; the exact protocol GUID/interface identity should still be independently confirmed from the protocol GUID data.
+- The callback begins at `0x1658`. It checks the incoming context/buffer for the `0xAA` marker.
+- It obtains a shared data structure through the protocol interface and reads a DWORD at structure offset `+0x23`.
+- It accepts the request family when `(DWORD[+0x23] & 0x0000FF00) == 0x00009600`.
+- It then reads DWORDs at offsets `+0x27`, `+0x2B`, and `+0x2F`.
+- These offsets exactly match the DSDT `EXBU` fields `WNVA`, `WNVB`, `WNVC`, and `WNVD`.
+- The callback walks a registered-handler list. A list entry is matched against the first two request DWORDs, and the matching callback receives the four-DWORD request tuple. If no matching callback is found, the handler clears the request fields through its buffer-write helper.
+
+**Correlation assessment:**
+
+<badge color="success">Strong cross-binary match</badge>
+
+The DSDT and BIOS SMM code independently agree on all of the following:
+
+1. SMI command marker `0xAA`;
+2. request-family marker `0x96xx` (AML initializes `WNVA=0x9603`; SMM masks the high-order byte pair and checks `0x9600`);
+3. four consecutive 32-bit request fields at offsets `0x23`, `0x27`, `0x2B`, and `0x2F);
+4. a dispatch operation keyed by the first two DWORDs.
+
+This is strong evidence that the DSDT `WCHK()` → `W15H()` path reaches the BIOS `AsusSmmService` software-SMI callback and that the `WNVA..WNVD` tuple is the SMM-side request envelope. The callback-list entries and the code that registers the individual handlers still need to be identified before assigning meanings to particular Device IDs.
+
+**Important boundary:** the code match establishes the interface and dispatch envelope, not the successful handling of every `0x00110053`, `0x00110054`, or `0x00110039` request. It also does not yet identify which registered callback implements each feature. The next firmware step is to trace the list population path and callback registrations in the BIOS 315 SMM modules, starting with `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and any modules that register entries matching `WNVA=0x9603`.

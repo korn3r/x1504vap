@@ -1799,3 +1799,14 @@ The setter/normalization routine `0x14001D1C0` is called by the internal dispatc
 The current DSDT explicitly returns zero for `DSTS(0x0011001C)`, so a successful zero response leaves the three capability globals clear. Under that condition, `0x14001D1C0` returns false before any registry/WMI setter work, `0x14001D110` returns at its all-zero capability gate, and `0x14001D560` returns `0xFFFFFFFF`. This is a static conclusion conditional on successful WMI transport, not observed Windows runtime behavior.
 
 Direct `DesktopFan` registry writes found in the inspected disassembly: startup reconciliation at `0x140003E1D`, explicit setter at `0x14001D25F`, and normalization at `0x14001D452`. Full trace and evidence boundary: [DesktopFan read/write state path follow-up](windows-driver-desktopfan-state-path-followup.md).
+
+
+#### 13.11.21. DesktopFan dispatcher selector and API-registration boundary
+
+The dispatcher mapping has now been reconstructed from the PE tables. Generic dispatcher `0x1400059A0` subtracts `0x4B` from its first argument, indexes a byte table at VA `0x140006B1C`, then resolves a signed-relative target through the table at VA `0x140006A6C`. Selector `0x9D` maps to byte index `23` and handler `0x140005D7F`. That handler transforms the dispatcher's second argument into the arguments passed to `0x14001D1C0` at `0x140005F0F`.
+
+The selector `0x9D` is confirmed as an internal dispatcher opcode; it is **not** proven to be the external API method `SetDesktopFanMode`. The dispatcher has four direct callers in the inspected disassembly: an IOCTL `0x222408` input-buffer path (`0x140005281`), two input-byte parser paths (`0x140020846`, `0x140020A59`), and an event/record path (`0x140027FA6`). Their upstream protocol/record semantics remain partly unknown.
+
+The PE contains ASCII strings `GetDesktopFanMode` and `SetDesktopFanMode`, but no direct absolute 64-bit pointer references to those strings were found. There is also no direct callsite to getter-like helper `0x14001D560` in the inspected `functions2.txt`. Therefore the external name-to-handler mapping remains Unknown; hashed-name, relative-offset, or dynamic registration mechanisms have not been excluded.
+
+Full trace: [DesktopFan dispatcher and API registration follow-up](windows-driver-desktopfan-dispatch-registration-followup.md).

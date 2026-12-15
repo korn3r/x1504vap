@@ -461,128 +461,19 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 ### 4.25 ASUS SMM FanOverboost / SMI 0xAA — Research Only
 
-**Status:** Static firmware/driver research is in progress; no dedicated subsystem page has been created. The evidence and open questions are tracked in [ASUS SMM FanOverboost research](../research/asus-smm-fanoverboost.md).
+**Status:** The exact static registration for key `(0x9603, 1)` has been located in `AsusWmiToProtocol`; callback semantics and possible duplicate registrations remain open. No dedicated subsystem page has been created. See [ASUS SMM FanOverboost research](../research/asus-smm-fanoverboost.md).
 
 **Confirmed from the examined AML and PE32 disassembly:**
-- The Windows FanOverboost fallback reaches ACPI SMI command `0xAA` with request key `(0x9603, 1)`; the request also carries `0x00110018` and `1` as additional fields.
-- AsusSmmService handles SMI `0xAA` and dispatches its internal callback records by the first two DWORDs.
+- The Windows FanOverboost fallback reaches ACPI SMI command `0xAA` with request key `(0x9603, 1)` and payload DWORDs `0x00110018` and `1` for the examined call.
+- AsusSmmService handles SMI `0xAA` and dispatches internal callback records by the first two DWORDs.
 - AsusSmmService publishes a custom registration interface under GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`; method `+0x10` is the callback-registration helper.
-- AsusWmiAtkDxeSmmCoreBin locates this interface and calls method `+0x10` to register a different key, `(0x96FA, 2)`, with callback pointer `0x12A8`.
+- `AsusWmiToProtocol` locates this interface and calls method `+0x10` at RVA `0x17E2`. Its `.data` table at VMA `0x2130` contains `(0x9603, 1) → callback 0x1600`, followed by `(0x9603, 2) → 0x1474` and `(0x9603, 3) → 0x152C`.
+- The callback at `0x1600` tests the two payload DWORDs against `(0x00130012, 0)` and `(0x00100032, 2)` and writes a Boolean-like result to its first argument DWORD. It does not directly access hardware in the inspected function.
+- `AsusWmiAtkDxeSmmCoreBin` and `AsusWMIMethod` also consume the same interface, but register different keys.
 
 **Unknown / not established:**
-- Which module registers the FanOverboost key `(0x9603, 1)` and which callback implements it.
-- Whether the two additional request DWORDs are callback parameters and what hardware state the callback changes.
-- Whether the other modules that consume or search ASUS SMM interfaces participate in this specific registration path.
+- Whether another module also registers `(0x9603, 1)`; the exact-GUID search covered checked-in text dumps and is not an exhaustive binary scan of all 421 PE images.
+- Whether callback `0x1600` is the only callback for this key. For the examined payload `(0x00110018, 1)`, its static logic writes `0`; the SMI dispatcher continues walking matching records, so an additional callback may still exist.
+- Which callback, if any, performs the actual FanOverboost profile operation and changes hardware state.
 
-**Evidence boundary:** These are static call-path findings. The confirmed `(0x96FA, 2)` registration is not the FanOverboost key and must not be conflated with SMI `0xAB`. No runtime SMM callback execution has been demonstrated.
-
-## 5. Additional Research Candidates
-
-These topics are not yet established as separate documentation requirements:
-
-| Topic | Possible destination | Initial evidence |
-|---|---|---|
-| Remaining sleep/wake paths | Existing subsystem pages or a dedicated page only if additional evidence warrants it | Other `_GPE`, `_PTS`, `_WAK`, `_PRW`, and notification paths beyond the mapped RP06 WWAN wake route |
-| Other ASUS WMI and firmware interfaces | Existing subsystem pages or dedicated page | `ATKD`, `WMNB`, `SRSC`; distinct from the documented WMI0 GUID method blocks |
-| Platform power resources | Relevant subsystem pages or new page | `PowerResource`, `_PR0`, `_PR3`, `_PS0`, `_PS3` |
-| Storage controllers | Hardware Mapping or dedicated page | ACPI namespace and PCI inventory |
-| Firmware diagnostics | New page if justified | `DEB0`, `PRT0`, `SPRT`, `GPSC` |
-| ASUS SMM Runtime Services shadow table / ASUS NVRAM | Research only; dedicated subsystem page only if further evidence warrants it | `RuntimeSmm` publishes `SmmRsTableGuid`; `AsusWmiToProtocol`/`AsusWMIMethod` use its `GetVariable` stub; `AsusDxeSmmNvram` (FFS 468) conditionally restores missing `MFG0` from a `0x8000`-byte FV at `0xFF090000`; helper `0x2758` parses `GPNV` variable records and writes via `SetVariable` (SMM Variable Protocol or Runtime Services); `AsusWmiAtkDxeSmmCoreBin` reads/writes `CNFG` via SMM Variable Protocol |
-
-Create a dedicated page only when the findings justify an independent subsystem explanation.
-
-## 6. Recommended Research Order
-
-1. **CPU power management** — continue the current P-state / HWP investigation, beginning with the existing CPU0IST / APIST artifacts and checking provenance before requesting new runtime data.
-2. **PCIe / PMC IPC residuals** — inspect CTRQ / CQ00–CQ17 and the external initialization of PNVA fields only where this can be done without state-changing AML or direct MMIO access.
-3. **WMI0 MF11** — inspect the remaining GTSB (0x80) and GPST (0x81) handlers; the other analyzed operations are now summarized in Level 16.
-4. **PEPD L0IX** — investigate buffer producer / DWORD semantics only if a safe firmware or kernel-side source becomes available; the substate_requirements debugfs bug is closed.
-5. **Hardware Mapping (Level 09)** — completed and published; update the consolidated map when new subsystem evidence changes a verified relationship.
-
-RP06 WWAN wake/GPE mapping, PECM layout, display brightness notification, and ATKD AGFN compatibility are integrated. Do not repeat those investigations without new evidence.
-
-This order reflects the current documentation state, not the numerical order of page identifiers.
-
-## 7. Research Preservation Rules
-
-1. Preserve exact ACPI paths, field names, offsets, addresses, values, and command output.
-2. Record whether each value came from ASL, ACPICA runtime evaluation, Linux sysfs, kernel logs, or another source.
-3. Keep observed values separate from interpretations.
-4. Never infer physical hardware behavior solely from a namespace declaration.
-5. Never infer a field meaning solely from its four-character name.
-6. Do not repeat completed investigations unless new evidence or a specific inconsistency requires it.
-7. Record the purpose and relevant result of each diagnostic command.
-8. When findings are transferred to a subsystem page, update this tracker.
-9. Keep unresolved questions visible until answered or intentionally closed.
-10. Preserve firmware version, boot configuration, and runtime context when values may vary.
-11. Keep a portable research archive separate from published documentation. Preserve raw findings, AML declarations and call sites, runtime commands and values, hardware/Linux correlations, evidence levels, negative results, unresolved questions, and intended documentation destinations.
-
-## 8 — Battery and AC Adapter
-
-**Status:** ASL investigation completed; runtime semantics partially pending.
-
-### Confirmed ACPI objects
-
-- Active battery object: `\_SB.PC00.BAT0`, `_HID = PNP0C0A`, `_UID = 0`.
-- AC adapter object: `\_SB.PC00.AC0`, `_HID = ACPI0003`.
-- `AC0._STA` always returns `0x0F`; this reports the ACPI device as present and functional, independently of whether external power is connected.
-- `AC0._PSR` obtains external-power state through `EC0.ACAP()`.
-
-### EC-associated power field
-
-- `EPWS` is an 8-bit field in `OperationRegion (ECW1, SystemMemory, 0xFE0D0380, 0x80)`.
-- Its offset is `0x01`, giving address `0xFE0D0381`.
-- Bit `0x01` represents the external-power state in the inspected ASL paths.
-- Bits `0x02` and `0x04` are tested by `BATP(0)` and `BATP(1)` respectively.
-- `ACAP()` returns `EPWS & 1`.
-- `GPWS()` returns the full `EPWS` value; `ACPS()` returns `GPWS() & 1`.
-- `ACPS()` is called by `EC0._QAA` and `WMI0.BLAC`, in addition to its own definition.
-
-### Battery information and status
-
-- `_BIX` builds the 20-element extended battery information package.
-- Battery data is selected through `BATS(0)` and EC helper methods `BIF0`–`BIF4`, `BIF9`.
-- `FBIX` and `CBIX` perform package population and conditional scaling using `PUNT` and `DVOT`.
-- `_BST` builds the four-element battery status package.
-- `FBST` calculates status, rate, capacity and voltage fields; `CBST` performs additional scaling when required.
-- `_BTP` converts the requested trip point using EC RAM values at `0x03D2` and `0x03D3`, writes the result to `0x08F6` and `0x08F7`, and calls `ECXT(0xA5, ...)`.
-
-### Notifications and firmware integration
-
-- EC query `_QA1` sends battery notifications `0x80` and `0x81`.
-- `NBAT(Arg0)` conditionally forwards a notification to the active battery object.
-- `\_SB.ATKD.SRSC` writes EC RAM and sends `Notify(\_SB.PC00.BAT0, 0x80)`.
-- `_BST` conditionally adds status bit `0x08` when `RRAM(0x0390) >= 0x50` and `RRAM(0x038F) == 0x50`. Its OEM meaning is unresolved.
-- `_BST` also contains a conditional `Notify(BAT0, 0x81)` based on a comparison involving `LFCC` and `BIF2()`.
-
-### Inactive declarations
-
-- `\_SB.PC00.LPCB.H_EC` is a separate ACPI device with `_HID = PNP0C09`, `_UID = 1`.
-- Its `_STA` returns `Zero`.
-- It contains `BAT0`, `BAT1` and `BAT2` declarations whose `_STA` methods also return `Zero`.
-- These declarations must not be confused with the active `\_SB.PC00.BAT0` implementation.
-
-### Remaining questions
-
-- Runtime interpretation and units of the EC battery fields.
-- Physical meaning of the `PUNT` / `DVOT` scaling scheme.
-- Meaning of the OEM `_BST` status bit `0x08`.
-- Runtime behavior of `_BTP` and the EC notification paths.
-
-**Research outcome:** The static ASL call paths and arithmetic have been inspected. Runtime semantics not directly established by the ASL remain explicitly unresolved.
-
-## 99. Completion Criteria
-
-A subsystem investigation is ready for publication when:
-- Relevant ACPI objects and namespace paths have been identified.
-- Important ASL declarations and methods have been examined.
-- Runtime values have been checked where possible.
-- Linux device and driver relationships have been verified where applicable.
-- Confirmed facts are separated from observations, inferences, and unknowns.
-- Remaining limitations are explicitly documented.
-
-A page may be published while some questions remain open. It must describe established findings accurately without presenting unresolved details as facts.
-
----
-
-**This file is the central research tracking document for the ACPI mapping project.**
+**Evidence boundary:** These are static call-path and data-table findings. The exact registration is confirmed, but the callback's profile semantics and runtime execution have not been demonstrated. Do not equate the `(0x96FA, 2)` registration or SMI `0xAB` path with FanOverboost.

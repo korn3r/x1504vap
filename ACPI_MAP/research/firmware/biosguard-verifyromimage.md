@@ -115,7 +115,7 @@ At `0xD62-0xDA9`, the function constructs two GUIDs in local storage:
 - `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`
 - `4A3CA68B-7723-48FB-803D-578CC1FEC44D`
 
-The first is passed to helper `0xCB7` with the interface pointer in ECX and a local output pointer in EDX. If the helper returns zero, the returned value at local `[ESP+0x38]` is copied into local `[ESP+0x54]`; otherwise the latter remains zero.
+The function calls helper `0xCB7` with the interface pointer in ECX and a local output pointer in EDX. This call does **not** pass either GUID as an argument. If the helper returns zero, the returned value at local `[ESP+0x38]` is copied into local `[ESP+0x54]`; otherwise the latter remains zero. The GUID lookup occurs later through helper `0x738` (see Section 3).
 
 The function then invokes interface method `[ESI+0x20]` at `0xDDC`, passing the interface and several local/global pointers, including GUID/data at `0x4BA0` and a pointer to global `0x500C`. The exact method name and returned object's type remain unknown. A negative status exits through `0xF3E`.
 
@@ -168,7 +168,7 @@ If the GUID comparison at `0xEA8-0xEA6` does not match, a different path hashes 
 | `0x715` | Walks records using a 16-bit field at record offset `+2` as the step length; compares the 16-bit record type against a requested value. | Whether every caller supplies a standards-compliant HOB list. |
 | `0x738` | Repeatedly uses `0x715` to find type `4` records, then compares a 16-byte GUID at record offset `+8`. | Whether its input is always the canonical HOB-list head. |
 | `0x6EA` | Executes SIDT, reads a pointer at an IDTR-relative location, and calls interface method `+0x30`. | Identity and ABI of the recovered interface. |
-| `0xCB7` | Uses methods at interface offsets `+0x38`, `+0x3C`, and `+0x40` while iterating/indexing records and requesting a type-`0x19` object. | Exact interface type and method names. |
+| `0xCB7` | Uses methods at interface offsets `+0x38`, `+0x3C`, and `+0x40` while iterating/indexing records and requesting a type-`0x19` object. It is called before the explicit GUID-HOB search and does not receive either locally constructed GUID as an argument. | Exact interface type and method names; meaning of the returned object. |
 
 ### 7. Cross-Module GUID Search: Important New Leads
 
@@ -192,7 +192,7 @@ The same overall template (MSR reads at `0xCE` and `0x110`, feature-bit tests, G
 - The same first GUID occurs in FlashDriverSmm, FlashDriver, and BiosGuardRecovery disassembly.
 
 **Observed / consistent with**
-- Helper `0x738` appears to search GUID Extension HOB records (type `4`, GUID at `+8`).
+- Helper `0x738` appears to search GUID Extension HOB records (type `4`, GUID at `+8`); in this function it is the explicit lookup path for the locally constructed GUIDs.
 - The repeated FlashDriver/VerifyRomImage/Recovery code may be a shared BIOSGuard support path.
 
 **Unknown**

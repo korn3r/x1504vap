@@ -3,16 +3,18 @@
 **Date:** 2026-12-15  
 **Scope:** Static callsite and data-flow review of the uploaded PE disassembly, PE import table, and UTF-16 string inventory. No runtime tracing or process-memory inspection was performed.
 
-## 1. Main result
+## 1. Main result (corrected endpoint pairing)
 
-The StartupTask executable implements the complementary endpoint roles to those previously mapped in `AsusOptimization.exe`:
+The StartupTask executable implements a confirmed AsLdrSrv client/writer that matches the previously mapped AsLdrSrv server in `AsusOptimization.exe`. The AsMon endpoints, however, use different suffix sources and **must not be treated as a proven pair**.
 
-| Pipe family | `AsusOptimization.exe` | `AsusOptimizationStartupTask.exe` |
-|---|---|---|
-| `AsLdrSrv_NamedPipeCommand` | Creates inbound named-pipe server; worker reads records | Opens existing pipe with `GENERIC_WRITE`; sends 0x20-byte records |
-| `AsMonStartupTask_NamedPipeCommand` | Opens suffixed pipe with `GENERIC_WRITE`; sends 0x20-byte records | Creates inbound named-pipe server with a PID-suffixed name; worker reads records |
+| Pipe family | `AsusOptimization.exe` | `AsusOptimizationStartupTask.exe` | Pairing status |
+|---|---|---|---|
+| `AsLdrSrv_NamedPipeCommand` | Creates unsuffixed inbound named-pipe server; worker reads records | Opens the same unsuffixed path with `GENERIC_WRITE`; sends 0x20-byte records | Exact static path match |
+| `AsMonStartupTask_NamedPipeCommand` | Opens a suffixed path using `[0x7FFE02D8]` as the suffix value; sends 0x20-byte records | Creates a suffixed inbound server using its own current process ID | Suffix derivations differ; peer relationship unproven |
 
-This establishes a **reciprocal two-pipe static IPC topology** between the two executables: each binary contains a server for one pipe family and a writer/client for the other. It is much stronger than the earlier string/import-only candidate assessment. It remains static evidence: successful runtime connection, endpoint suffix equality, and the semantic meaning of transferred records have not yet been observed.
+The address `0x7FFE02D8` is the `ActiveConsoleId` field in `KUSER_SHARED_DATA` (base `0x7FFE0000`, offset `0x2D8`), not a process ID. See the documented structure layout: https://geoffchappell.com/studies/windows/km/ntoskrnl/inc/api/ntexapi_x/kuser_shared_data/index.htm.
+
+Consequently, only the AsLdrSrv channel is statically paired by exact endpoint name. StartupTask's AsMon server has no identified matching client yet; AsusOptimization's AsMon client has no identified matching server yet. A runtime equality between ActiveConsoleId and StartupTask's PID has not been demonstrated and should not be assumed.
 
 ## 2. PE and input artifact
 
@@ -115,25 +117,27 @@ After opening the AsLdrSrv pipe, the routine calls helper `0x1400135E0` to obtai
 
 It repeats while helper `0x1400135E0` reports another record. The helper's internal data source and the meaning of its record fields still need analysis.
 
-## 5. Cross-binary topology
+## 5. Cross-binary topology (corrected)
 
 Previously established in `AsusOptimization.exe`:
 
 - Its server creates unsuffixed `\\\\.\\pipe\\AsLdrSrv_NamedPipeCommand`; reader worker consumes 0x20-byte records.
-- Its writer/client constructs `\\\\.\\pipe\\AsMonStartupTask_NamedPipeCommand_0x<shared-DWORD>`, opens it with `GENERIC_WRITE`, and writes 0x20-byte records.
-- Its AsMon mutex probe constructs `Global\\AsMonStartupTask_NamedPipeMux_0x<shared-DWORD>`.
+- Its writer/client constructs `\\\\.\\pipe\\AsMonStartupTask_NamedPipeCommand_0x<ActiveConsoleId>`, opens it with `GENERIC_WRITE`, and writes 0x20-byte records.
+- Its AsMon mutex probe constructs `Global\\AsMonStartupTask_NamedPipeMux_0x<ActiveConsoleId>`.
 
 Newly established in StartupTask:
 
 - It creates `\\\\.\\pipe\\AsMonStartupTask_NamedPipeCommand_0x<current-process-PID>` and the matching PID-suffixed mutex.
 - It opens unsuffixed `\\\\.\\pipe\\AsLdrSrv_NamedPipeCommand` and writes 0x20-byte records.
 
-Therefore the static roles are reciprocal:
+Therefore:
 
-1. `AsusOptimization.exe → AsMonStartupTask pipe → AsusOptimizationStartupTask.exe`
-2. `AsusOptimizationStartupTask.exe → AsLdrSrv pipe → AsusOptimization.exe`
+1. The StartupTask AsLdrSrv writer and AsusOptimization AsLdrSrv server have an exact unsuffixed path match.
+2. The AsMon suffix derivations differ: AsusOptimization uses KUSER_SHARED_DATA.ActiveConsoleId; StartupTask uses GetCurrentProcessId(). No exact AsMon endpoint match is established.
+3. StartupTask's AsMon reader can enqueue outgoing records to its AsLdrSrv writer, but the process supplying its AsMon input is not identified by the current evidence.
+4. AsusOptimization's AsMon writer targets a session-ID-suffixed endpoint whose server remains unidentified.
 
-The suffix on the StartupTask AsMon endpoint is derived from its current process ID. The suffix on the AsusOptimization client endpoint is derived from the shared DWORD at `0x7FFE02D8`. Their equality is a necessary condition for the two sides to address the same named object, but that equality has not yet been demonstrated from a runtime snapshot or a proven interpretation of the shared DWORD. Do not silently equate these values.
+The previous claim of a proven reciprocal two-pipe connection between these two executables is superseded.
 
 ## 6. Evidence classification
 
@@ -142,19 +146,20 @@ The suffix on the StartupTask AsMon endpoint is derived from its current process
 - StartupTask connects the AsMon server and starts a reader worker that reads up to 0x1000 bytes and parses 0x20-byte records.
 - StartupTask opens the unsuffixed AsLdrSrv pipe with GENERIC_WRITE and writes 0x20-byte records.
 - StartupTask probes the unsuffixed AsLdrSrv mutex.
-- These roles complement the previously mapped server/client roles in AsusOptimization.exe.
+- AsusOptimization creates the same unsuffixed AsLdrSrv server path, so that endpoint pair is statically matched.
+- AsusOptimization's AsMon suffix value is KUSER_SHARED_DATA.ActiveConsoleId; StartupTask's AsMon suffix value is its current PID. These are different sources.
 
 ### Inferred
-- The two executables are designed for reciprocal communication over two distinct unidirectional message-pipe channels.
-- The AsMon client suffix in AsusOptimization.exe is likely intended to identify the StartupTask process instance. This depends on the still-unresolved equality between `[0x7FFE02D8]` and StartupTask's current PID.
+- StartupTask's AsMon server and AsusOptimization's AsMon client may be intended for different peers or may depend on additional session/process coordination not yet found. No direct pair is currently established.
 
 ### Unknown
-- Runtime equality of the AsMon endpoint suffixes and whether both processes successfully connect.
-- Whether records read from AsMon are forwarded to AsLdrSrv or processed locally and independently.
+- Identity of the process that connects to StartupTask's PID-suffixed AsMon server.
+- Identity of the server that accepts AsusOptimization's ActiveConsoleId-suffixed AsMon client.
+- Runtime success of the exact AsLdrSrv connection.
 - Record field meanings and event/type semantics.
-- The source of records emitted by StartupTask's AsLdrSrv writer helper `0x1400135E0`.
-- Pipe shutdown/reconnect behavior across both processes.
-- Whether any additional process participates in either pipe.
+- The source of records emitted by StartupTask's AsLdrSrv writer queue.
+- Pipe shutdown/reconnect behavior.
+- Whether any additional process participates in the AsMon channel(s).
 
 ## 7. Next analysis
 

@@ -911,7 +911,7 @@ No matching repository text hit was returned for GUID `F894643D-C449-42D1-8EA8-8
 
 1. Resolve the candidate object's metadata/manifest entry to identify its firmware module and source FV path.
 2. Inspect its raw section bytes and surrounding code/data to determine whether the GUID hit is a descriptor or incidental byte sequence.
-3. Trace any PEI Services `InstallPpi()` call (slot `+0x10`) in that candidate and verify the descriptor's GUID pointer and interface pointer.
+3. Trace any PEI Services `InstallPpi()` call (slot `+0x18`) in that candidate and verify the descriptor's GUID pointer and interface pointer.
 4. Inspect the complete `0x17F0` → `0x786` path and the `0x4FB0` data object before naming the allocated structure.
 5. Search for GUID `F894643D-...` in raw binary data and metadata, not only textual disassembly.
 
@@ -981,7 +981,7 @@ This second GUID is distinct from both GUIDs identified in VerifyRomImage.
 
 A targeted inspection of this Recovery PE32 disassembly found PEI Services `LocatePpi()` calls at the sites above. The inspected call using table slot `+0x10` at RVA `0xE94` is through a separately loaded interface pointer and is not sufficient to classify it as PEI Services `InstallPpi()`. No provider attribution is made from that call.
 
-The next provider search must identify an actual PEI Services table-slot `+0x10` call whose descriptor argument points to a structure containing GUID `86C29AA5-...` or `F894643D-...`, and whose interface pointer can be traced to the same descriptor.
+The next provider search must identify an actual PEI Services table-slot `+0x18` call whose descriptor argument points to a structure containing GUID `86C29AA5-...` or `F894643D-...`, and whose interface pointer can be traced to the same descriptor.
 
 
 ## 2026-12-15 Erratum and Provider-Search Status: PPI F894643D
@@ -1009,11 +1009,11 @@ No provider is assigned at this stage. In particular:
 - `F894643D-...` is confirmed as a PPI GUID requested by VerifyRomImage; a conditional notification descriptor is also registered for it.
 - `86C29AA5-...` is confirmed as a PPI GUID requested by VerifyRomImage and by the separate Recovery PE32 consumer.
 - Neither fact identifies the module that installs either PPI.
-- A provider claim requires tracing an actual PEI Services `InstallPpi()` call (table slot `+0x10`) to a descriptor whose GUID field matches the relevant GUID, and whose interface field can be tied to the installed instance.
+- A provider claim requires tracing an actual PEI Services `InstallPpi()` call (table slot `+0x18`) to a descriptor whose GUID field matches the relevant GUID, and whose interface field can be tied to the installed instance.
 
 ### Next provider-search procedure
 
-1. Enumerate PEI modules and inspect indirect calls through the PEI Services table at slot `+0x10`; do not rely on the string `InstallPpi`.
+1. Enumerate PEI modules and inspect indirect calls through the PEI Services table at slot `+0x18`; do not rely on the string `InstallPpi`.
 2. For each candidate, recover the descriptor address and decode its GUID pointer from raw image bytes.
 3. Match the descriptor GUID against both `F894643D-C449-42D1-8EA8-85BDD8C65BDE` and `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
 4. Trace the descriptor's interface pointer and the initialization path that populates it.
@@ -1047,9 +1047,9 @@ The following PEI-related images were inspected as a first targeted subset:
 | Module | Object SHA-256 | Observed relevant call pattern | Provider status |
 |---|---|---|---|
 | `FwKeyHobPei` | `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f` | Contains SIDT-derived interface calls at offsets `+0x3C` and `+0x40`; no PEI Services slot `+0x10` call identified in its disassembly. | Not identified as provider. |
-| `CryptoPPI` | `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571` | Contains calls through `+0x20` in candidate PEI paths; no slot `+0x10` provider call identified in the inspected disassembly. | Not identified as provider. |
-| `BootGuardPei` | `4667662caf59494a0a02e73c5990375af3174b599c0dd763450f0c55f069ae9b` | Several calls through `+0x20`; no matching slot `+0x10` installation call identified in the inspected disassembly. | Not identified as provider. |
-| `BiosGuardPeiApRecoveryCapsule` | `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a` | PEI Services-style calls through `+0x20`; no matching slot `+0x10` installation call identified in the inspected disassembly. | Not identified as provider. |
+| `CryptoPPI` | `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571` | Contains calls through `+0x20` in candidate PEI paths; the earlier scan used the wrong slot and provides no provider conclusion. | Not identified as provider. |
+| `BootGuardPei` | `4667662caf59494a0a02e73c5990375af3174b599c0dd763450f0c55f069ae9b` | Several calls through `+0x20`; the earlier scan used the wrong slot and provides no provider conclusion. | Not identified as provider. |
+| `BiosGuardPeiApRecoveryCapsule` | `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a` | PEI Services-style calls through `+0x20`; the earlier scan used the wrong slot and provides no provider conclusion. | Not identified as provider. |
 | `BiosGuardRecovery` | `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271` | Contains a call through `[eax+0x10]` at RVA `0x11B3`; its base is global `0x4CF4`, populated as the output interface pointer of a separate `LocatePpi()` call at RVA `0x12ED). | This is a method call on a located PPI interface, not PEI Services `InstallPpi()`. |
 
 ### 3. False-positive resolution: BiosGuardRecovery RVA 0x11B3
@@ -1218,7 +1218,7 @@ This independently confirms that `BiosGuardPolicyOverride` requests the same `F8
 
 ### 4. Other service-call observations in this module
 
-The disassembly also contains PEI Services slot `+0x20` and slot `+0x24` calls in helper paths. A slot `+0x10` occurrence must be classified by tracing its base pointer; no provider claim is made from the current inspection. The module's `.data` also contains another descriptor at RVA `0xF10`; its relationship to the second GUID and callback path is reserved for a separate focused pass.
+The disassembly also contains PEI Services slot `+0x20` and slot `+0x24` calls in helper paths. A candidate `+0x18` call must be classified by tracing its base pointer; no provider claim is made from the current inspection. The module's `.data` also contains another descriptor at RVA `0xF10`; its relationship to the second GUID and callback path is reserved for a separate focused pass.
 
 ### 5. Updated cross-module evidence
 
@@ -1301,20 +1301,20 @@ This is consumer/notification-callback evidence, not PPI installation evidence.
 
 ## 2026-12-15 Follow-up: Targeted FV_BB PEIM Service-Call Triage
 
-A further targeted review covered several IA32 PEIMs in the `FV_BB` / recovery firmware volumes. The purpose was to identify candidate PEI Services `InstallPpi()` calls (slot `+0x10`) and avoid confusing PPI consumers or notification registrations with providers.
+A further targeted review covered several IA32 PEIMs in the `FV_BB` / recovery firmware volumes. The purpose was to identify candidate PEI Services `InstallPpi()` calls (slot `+0x18`) and avoid confusing PPI consumers or notification registrations with providers.
 
 ### 1. Modules and inspected calls
 
 | Module | Image SHA-256 | Observed PEI service calls | Provider conclusion |
 |---|---|---|---|
-| `BootGuardPei` | `bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8` | Calls slot `+0x20` at disassembly addresses `0xFFCC3197`, `0xFFCC3300`, and helper `0xFFCC3427`; calls slot `+0x24` at `0xFFCC31CE`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
-| `BiosGuardPeiApRecoveryCapsule` | `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a` | Calls slot `+0x20` at `0xFF977FD4`; calls slot `+0x24` at `0xFF977FFA`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
-| `CryptoPei` | `16dcb8b512a33d11f8931aa6b92aada02fe8fa2c7c830debeb922b53faf276cd` | Calls slot `+0x20` at `0xFFCCA345` and `0xFFCCA3A1`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
-| `CryptoPPI` | `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571` | Calls slot `+0x20` at `0xBD6` and `0xDBD`; second path calls slot `+0x24` at `0xDCF`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
+| `BootGuardPei` | `bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8` | Calls slot `+0x20` at disassembly addresses `0xFFCC3197`, `0xFFCC3300`, and helper `0xFFCC3427`; calls slot `+0x24` at `0xFFCC31CE`. | The earlier scan used the wrong slot and provides no provider conclusion. |
+| `BiosGuardPeiApRecoveryCapsule` | `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a` | Calls slot `+0x20` at `0xFF977FD4`; calls slot `+0x24` at `0xFF977FFA`. | The earlier scan used the wrong slot and provides no provider conclusion. |
+| `CryptoPei` | `16dcb8b512a33d11f8931aa6b92aada02fe8fa2c7c830debeb922b53faf276cd` | Calls slot `+0x20` at `0xFFCCA345` and `0xFFCCA3A1`. | The earlier scan used the wrong slot and provides no provider conclusion. |
+| `CryptoPPI` | `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571` | Calls slot `+0x20` at `0xBD6` and `0xDBD`; second path calls slot `+0x24` at `0xDCF`. | The earlier scan used the wrong slot and provides no provider conclusion. |
 | `FwKeyHobPei` | `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f` | No direct call matching PEI Services slots `+0x10`, `+0x20`, or `+0x24` was identified by the direct-call pattern scan. | No provider evidence from this scan; indirect helper paths remain possible. |
 | `BiosGuardPolicyOverride` | `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9` | Calls `LocatePpi()` for `F894643D-...`, conditionally registers notification descriptor `0xDE0`, and has a second notification descriptor `0xF10`. | Consumer/notification module; no provider call identified in the inspected paths. |
 
-The PEI Services slot interpretation uses the IA32 PEI Services table layout already established in this note: `+0x10` = `InstallPpi()`, `+0x20` = `LocatePpi()`, and `+0x24` = `NotifyPpi()`.
+The earlier slot interpretation in this note was incorrect and is superseded by the correction below. The IA32 PEI Services table uses `+0x18` = `InstallPpi()`, `+0x20` = `LocatePpi()`, and `+0x24` = `NotifyPpi()`.
 
 ### 2. Important limits of the scan
 
@@ -1472,3 +1472,252 @@ This makes `F894643D-...` a shared dependency across multiple Boot Guard / BIOS 
 **Not confirmed:** any module calling PEI Services `InstallPpi()` with a descriptor for this GUID. The GUID's repeated presence in consumer modules is not provider evidence.
 
 The next provider search should prioritize the PEI modules and FSP components that initialize cryptographic services and Boot Guard dependencies, while tracing candidate installation descriptors rather than searching only for the GUID as text.
+
+
+## 2026-12-15 Correction: IA32 PEI Services Slot Offsets
+
+**The earlier PEI Services offset mapping in this note was wrong.** The previous provider scans that treated slot `+0x10` as `InstallPpi()` are superseded. Their negative results do not establish that the inspected modules lack PPI installation calls.
+
+The IA32 `EFI_PEI_SERVICES` table begins with the 24-byte (`0x18)-byte) `EFI_TABLE_HEADER`. The PPI service pointers follow in this order:
+
+| IA32 table offset | PEI Services method |
+|---:|---|
+| `+0x18` | `InstallPpi()` |
+| `+0x1C` | `ReInstallPpi()` |
+| `+0x20` | `LocatePpi()` |
+| `+0x24` | `NotifyPpi()` |
+| `+0x30` | `GetHobList()` |
+| `+0x48` | `AllocatePages()` |
+
+This ordering is specified by the UEFI PI `EFI_PEI_SERVICES` table definition. The 24-byte table header places the first function pointer at offset `0x18`. References:
+- [UEFI PI 1.8A — PEI Services Table](https://uefi.org/specs/PI/1.8A/V1_PEI_Services_Table.html)
+- [UEFI PI 1.8A — Services - PEI](https://uefi.org/specs/PI/1.8A/V1_Services_PEI.html)
+- [UEFI PI 1.8A — PEIM descriptors and PPI descriptor flags](https://uefi.org/specs/PI/1.8A/V1_PEIMs.html)
+
+The standard PPI descriptor flag values are:
+- `0x00000010`: `EFI_PEI_PPI_DESCRIPTOR_PPI`.
+- `0x00000020`: `EFI_PEI_PPI_DESCRIPTOR_NOTIFY_CALLBACK`.
+- `0x00000040`: `EFI_PEI_PPI_DESCRIPTOR_NOTIFY_DISPATCH`.
+- `0x00000060`: `EFI_PEI_PPI_DESCRIPTOR_NOTIFY_TYPES`.
+- `0x80000000`: `EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST`.
+
+The earlier `BiosGuardRecovery` call through interface offset `+0x10` at RVA `0x11B3` remains a method call on the interface returned by `LocatePpi()`; it is not a PEI Services table call. Interface offsets and PEI Services table offsets must continue to be distinguished by tracing the base pointer.
+
+## 2026-12-15 Provider Found: CryptoPPI Installs PPI 86C29AA5
+
+A confirmed provider for `86C29AA5-0DB0-4343-BD52-7A729F37C96D` has been identified in the `CryptoPPI` PE32 image.
+
+### 1. Module identity and source
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571/`
+
+Metadata:
+- Module: `CryptoPPI`.
+- Format: PE32, IA32.
+- Image base: `0x00000000`.
+- Entry point RVA: `0x3D0`.
+- Source: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../20 CryptoPPI/.../PE32 image section/body.bin`.
+
+The module's entry point is RVA `0x3D0`.
+
+### 2. Entry-point call to PEI Services InstallPpi()
+
+At RVA `0x3D0-0x3EA`:
+- `0x3D1`: loads the second PEIM entry-point argument into ESI.
+- `0x3D5-0x3DA`: passes ESI and the first entry-point argument to helper `0xDA5`.
+- `0x3DF`: loads the PEI Services table pointer from `[ESI]`.
+- `0x3E1`: pushes descriptor pointer `0xA318`.
+- `0x3E6`: pushes ESI (the PEI Services argument).
+- `0x3E7`: calls `[EAX+0x18]`.
+
+The base pointer is the PEI Services table passed to the PEIM entry point, and slot `+0x18` is `InstallPpi()`. This is a direct entry-point installation path, not an indirect method call on an already located PPI.
+
+### 3. PPI descriptor and GUID
+
+At RVA `0xA318`, the descriptor bytes are:
+
+```
+10 00 00 80 e0 a2 00 00 00 a3 00 00
+```
+
+As three IA32 fields:
+- Flags: `0x80000010` (`PPI | TERMINATE_LIST`).
+- GUID pointer: `0x0000A2E0`.
+- PPI interface pointer: `0x0000A300`.
+
+At RVA `0xA2E0`, the GUID bytes are:
+
+```
+a5 9a c2 86 b0 0d 43 43 bd 52 7a 72 9f 37 c9 6d
+```
+
+These decode to:
+
+`86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+
+Therefore the `InstallPpi()` call at entry-point RVA `0x3E7` installs the PPI GUID `86C29AA5-...`.
+
+### 4. Installed interface pointer table
+
+The descriptor's PPI field points to RVA `0xA300`. The six consecutive IA32 entries in this interface table decode as:
+
+| Interface offset | Function RVA |
+|---:|---:|
+| `+0x00` | `0x3EF` |
+| `+0x04` | `0x777` |
+| `+0x08` | `0x49A` |
+| `+0x0C` | `0x6EE` |
+| `+0x10` | `0x5A2` |
+| `+0x14` | `0x697` |
+
+This matches the three interface offsets used by the already identified consumers:
+- VerifyRomImage: `+0x08`, `+0x10`, `+0x14`.
+- BiosGuardRecovery: `+0x08`, `+0x10`, `+0x14`.
+
+The method entry points at `0x49A`, `0x5A2`, and `0x697` have been located in the provider image. Their full semantic names and complete argument/return contracts are not yet established. No cryptographic operation names are assigned solely from the module name or function shapes.
+
+### 5. CryptoPPI also consumes and notifies on F894643D
+
+The helper called by the entry point, `0xDA5`, performs a separate dependency lookup:
+- At RVA `0xDB7`, it passes GUID pointer `0xA290` to PEI Services slot `+0x20` (`LocatePpi()`).
+- The raw GUID bytes at `0xA290` decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- If the lookup fails, at RVA `0xDC9-0xDCF` it passes descriptor pointer `0xA1C0` to PEI Services slot `+0x24` (`NotifyPpi()`).
+
+The notification descriptor at RVA `0xA1C0` begins:
+
+```
+20 00 00 80 90 a2 00 00 3e 0d 00 00
+```
+
+Fields:
+- Flags: `0x80000020` (`NOTIFY_CALLBACK | TERMINATE_LIST`).
+- GUID pointer: `0xA290` (`F894643D-...`).
+- Callback pointer: `0x0D3E`.
+
+Callback `0xD3E`:
+- Receives the PEI Services argument and reads a global value at `0xA6B8`.
+- Calculates a 4 KiB page count from that value.
+- Calls PEI Services slot `+0x48` (`AllocatePages()`) with memory type `4`.
+- On successful allocation, calls helpers `0xBA4` (selector `9`) and `0x577F` with the allocated address and original global size.
+- Returns zero.
+
+The global at `0xA6B8` and the semantic purpose of the allocated region remain unknown. Notification delivery at runtime is not established by this static code path.
+
+This confirms that `CryptoPPI` is both:
+1. a provider of PPI `86C29AA5-...`, through its entry-point `InstallPpi()` call; and
+2. a consumer/notification registrant for PPI `F894643D-...`.
+
+It does **not** establish that `CryptoPPI` provides `F894643D-...`.
+
+### 6. Provider status update for 86C29AA5
+
+**Confirmed provider in the firmware image**
+- `CryptoPPI`, object SHA-256 `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571`.
+- Entry-point `InstallPpi()` call: RVA `0x3E7`, PEI Services slot `+0x18`.
+- Descriptor: RVA `0xA318`.
+- GUID: RVA `0xA2E0`, raw bytes decode to `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+- Interface pointer: RVA `0xA300).
+
+**Runtime limit**
+- The source image is located in the extracted `FV_BB_AFTER_MEMORY_WRAPPER` volume. This static finding proves that the image contains an installation path; it does not prove that this PEIM was dispatched or that the PPI was installed on the user's actual boot.
+
+## 2026-12-15 FSP-M Cross-References: F894643D Notifications, Not Provider
+
+Two FSP-M images also register notifications for `F894643D-...`. Their installation paths were checked separately so that notification registration is not mistaken for PPI installation.
+
+### 1. FspGlobalDataInitPei
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a/`
+
+The `.data` section begins at RVA `0x4A0). Its first 16 bytes decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+
+A notification descriptor at RVA `0x4D0` (section-relative offset `0x30`) contains:
+
+```
+20 00 00 80 2c 8c b3 ff 46 8b b3 ff
+```
+
+Fields:
+- Flags: `0x80000020` (`NOTIFY_CALLBACK | TERMINATE_LIST`).
+- GUID pointer: `0xFFB38C2C`, the F894 GUID at the beginning of `.data`.
+- Callback pointer: `0xFFB38B46`.
+
+At code address `0xFFB38B2B-0xFFB38B36`, the module passes descriptor `0xFFB38C5C` to PEI Services slot `+0x24` (`NotifyPpi()`).
+
+Separately, this module builds a PPI descriptor with flags `0x80000010`, GUID pointer `0xFFB38C4C`, and interface pointer ESI, then calls PEI Services slot `+0x18` through helper `0xFFB38BD8`. The GUID at `0xFFB38C4C` is `A9B114C4-C16E-4B4B-8D25-DC0A97B64491`, not either BIOSGuard target GUID.
+
+**Conclusion:** `FspGlobalDataInitPei` installs a different PPI and registers a notification for `F894643D-...`; it is not the provider of `F894643D-...`.
+
+### 2. SiInitPreMemFsp
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/`
+
+Metadata identifies a TE IA32 image in `12 -- FV_FSP_M.dump`.
+
+The `.data` section begins at disassembly address `0xFFBCDC6C). The F894 GUID occurs at section-relative offset `0x8F4`, i.e. address `0xFFBCE560), with raw bytes:
+
+```
+3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+```
+
+The notification descriptor is at section-relative offset `0xC7C), address `0xFFBCE8E8):
+
+```
+20 00 00 80 60 e5 bc ff 0b d1 b3 ff
+```
+
+Fields:
+- Flags: `0x80000020`.
+- GUID pointer: `0xFFBCE560` (`F894643D-...`).
+- Callback pointer: `0xFFB3D10B).
+
+At code address `0xFFB3D1E3-0xFFB3D1E8`, the module passes descriptor `0xFFBCE8E8` to helper `0xFFB487C3`. That helper calls PEI Services slot `+0x24`, confirming `NotifyPpi()`.
+
+The same image also has PEI Services `InstallPpi()` calls through slot `+0x18`. The descriptors passed at code address `0xFFB397B2`, `0xFFB397BE), and `0xFFB397CA` point to different GUIDs:
+- `A494060D-C598-4948-8457-74D71A3D0E85`.
+- `FEC36242-F8D8-4B43-8794-4F1F9F638DDC`.
+- `BC1CFBDB-7E50-42BE-B487-22E0A90CB052`.
+
+None of these three installation descriptors references `F894643D-...`.
+
+**Conclusion:** `SiInitPreMemFsp` registers a notification for `F894643D-...` and installs other PPIs. It is not demonstrated to install `F894643D-...`.
+
+### 3. Other corrected InstallPpi candidates checked
+
+The corrected `+0x18` scan also found installation calls in several previously inspected PEIMs. Their descriptor GUIDs do not match the two BIOSGuard target GUIDs:
+
+| Module | InstallPpi descriptor evidence | GUID installed |
+|---|---|---|
+| `BootGuardPei` | Calls at `0xFFCC32D0` and `0xFFCC3314`; descriptors at data offsets `0x68` and `0x5C`. | `4C860CB3-D932-4061-9BBA-CD4DA6900A71`; `6EE1B483-A9B8-4EAF-9AE1-3B28C5CFF36B`. |
+| `CryptoPei` | Call at `0xFFCCA406`; descriptor at data offset `0x20`. | `7DCE671B-C223-446A-A705-ED637AAF6771`. |
+| `FwKeyHobPei` | Call at RVA `0x4CC`; descriptor at RVA `0x750`. | `1173BB16-E2CE-42E9-957F-376B43639440`. |
+| `BiosGuardPeiApRecoveryCapsule` | Call at `0xFFCC5FA8`; descriptor at `0xFFCC6804` (data-relative offset `0x70`). | `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`. |
+
+These are positive `InstallPpi()` identifications for other GUIDs, not providers of `86C29AA5-...` or `F894643D-...`.
+
+## 2026-12-15 Updated Provider Conclusions
+
+### PPI 86C29AA5-0DB0-4343-BD52-7A729F37C96D
+
+**Provider found:** `CryptoPPI` in the extracted `FV_BB_AFTER_MEMORY_WRAPPER` volume. Its PEIM entry point installs the GUID through a descriptor at RVA `0xA318` and interface pointer at RVA `0xA300`.
+
+The provider's method table includes entries at offsets `+0x08`, `+0x10), and `+0x14` at RVAs `0x49A`, `0x5A2), and `0x697`, matching the methods called by VerifyRomImage and BiosGuardRecovery.
+
+### PPI F894643D-C449-42D1-8EA8-85BDD8C65BDE
+
+**Provider not yet found.** Additional confirmed consumers/notification registrants now include:
+- `BiosGuardVerifyRomImage`.
+- `BiosGuardPolicyOverride`.
+- `BootGuardPei`.
+- `CryptoPei`.
+- `CryptoPPI`.
+- `FspGlobalDataInitPei`.
+- `SiInitPreMemFsp`.
+
+The FSP-M modules and `CryptoPPI` register notifications for this GUID. Their observed `InstallPpi()` calls install other GUIDs. The next provider pass should search the remaining IA32 PE/TE images using the corrected `+0x18` slot and trace raw descriptors that point to the F894 GUID.

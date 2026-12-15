@@ -22,7 +22,7 @@ Decoded UEFI GUID:
 
 No public indexed match for the exact GUID was found in the search pass. Its symbolic name and producer remain unknown.
 
-## 2. Lookup path and HOB type
+## 2. Creation path and HOB type
 
 At callback RVA/address 0xFFBD6F20:
 
@@ -38,7 +38,7 @@ The lookup uses the A9B114C4 interface method at offset +0x34, reached through t
 
 ## 3. Payload processing at 0xFFBDA697
 
-If the HOB is found, callback 0xFFBD6F20 passes the payload pointer in ECX to 0xFFBDA697.
+If HOB creation succeeds, callback 0xFFBD6F20 passes the new HOB payload pointer in ECX to 0xFFBDA697.
 
 Directly observed operations in 0xFFBDA697:
 
@@ -71,7 +71,7 @@ This is a write/update of the located HOB payload, not merely a validation of ex
 
 Back in callback 0xFFBD6F20:
 
-- If 0xFFBDA697 returns a negative status, the callback calls 0xFFBD6A18 with the HOB payload pointer and length 0x13. That helper performs a zero-fill.
+- If 0xFFBDA697 returns a negative status, the callback calls 0xFFBD6A18 with the newly created HOB payload pointer and length 0x13. That helper performs a zero-fill. The HOB itself has already been created and is not removed by this path.
 - The callback then continues into the existing FSP NVS handling path: it loads the shared interface pointer at 0xFED00148 and calls 0xFFBD6C6C.
 - The latter path separately searches for legacy FSP NVS HOB and HOB2, as documented in ACPI_MAP/research/firmware/biosguard-verifyromimage.md.
 
@@ -81,9 +81,9 @@ This establishes that the 067E HOB payload update and the FSP NVS HOB handling o
 
 **Confirmed**
 - GUID bytes decode to 067E0F25-374F-47C2-1792-86DCDBC48AC9.
-- FspInitPreMem searches for it as a GUID Extension HOB (HOB type 0x0004).
-- The lookup requires at least 0x13 payload bytes.
-- On a successful lookup, callback 0xFFBD6F20 calls 0xFFBDA697 with the HOB payload pointer.
+- FspInitPreMem creates it as a GUID Extension HOB (HOB type 0x0004) through PEI Services CreateHob().
+- The created HOB has a 0x13-byte payload (total HOB length 0x2B).
+- On successful HOB creation, callback 0xFFBD6F20 calls 0xFFBDA697 with the new HOB payload pointer.
 - 0xFFBDA697 writes a 19-byte record consisting of two constants, a 12-byte copy from an interface-associated source, and a final flag byte.
 - On a negative return, the callback zeroes the 19-byte payload.
 
@@ -95,15 +95,20 @@ This establishes that the 067E HOB payload update and the FSP NVS HOB handling o
 - Symbolic name and intended purpose of GUID 067E0F25-...
 - Semantic meaning of constants 0x20F3000C and 0x20F3.
 - Meaning of the copied 12-byte source field and final flag.
-- Which module creates the HOB and initializes its initial payload.
+- Whether another module also creates the same GUID HOB.
 - Whether this callback is dispatched on the target machine.
 - Whether the payload is consumed or persisted by another component.
 
 ## 6. Next steps
 
-1. Search the remaining firmware images for the raw GUID byte sequence and candidate HOB construction paths.
+1. Search the remaining firmware images for consumers of the raw GUID byte sequence and the created 19-byte payload.
 2. Trace the source objects selected by [interface+0x2C] and [interface+0x68], including the data at source+0x78.
 3. Search for consumers of the 0x20F3000C / 0x20F3 record signature and the 12-byte payload.
-4. Trace all callers of the HOB lookup helper and determine whether the same record is used outside FspInitPreMem.
+4. Search for other producers or duplicate implementations of this GUID HOB.
 5. Continue the separate NVS-buffer destination and persistence investigation; do not infer persistence from this HOB update.
 
+
+
+## Erratum: producer, not consumer
+
+This section supersedes any earlier wording in this note that described helper 0xFFBD72D0 as searching for an existing HOB. A re-check of helper 0xFFBD7296 and the standard IA32 PEI Services table offsets shows that slot +0x34 is CreateHob(). Helper 0xFFBD72D0 creates the type-4 HOB, writes the GUID into its header, and returns its payload. The callback then initializes that newly created payload.

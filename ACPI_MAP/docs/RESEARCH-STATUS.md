@@ -19,7 +19,7 @@ The initial binary findings and staged investigation plan are recorded in [Windo
 
 **ACPI-to-Windows correlation audit (2026-12-15):** [Windows Driver / ACPI Correlation Audit](../research/windows-driver-acpi-correlation-audit.md) reviews the existing subsystem map and records the confirmed ATKD instance relationship, interface boundaries, and high-value Device ID crosswalks.
 
-**QuietFan / QuietFanDC follow-up (2026-12-15):** [QuietFan / QuietFanDC State-Machine Follow-up](../research/windows-driver-quietfan-state-machine-followup.md) records the `DSTS(0x00110019)` capability-bit processing, profile-array and registry mapping, automatic AC/DC selection, and the unresolved value-3/AML boundary. The primary Windows report was extended in Section 13.11.15. Static analysis only; no runtime operation was performed.
+**QuietFan / QuietFanDC follow-up (2026-12-15):** [QuietFan / QuietFanDC State-Machine Follow-up](../research/windows-driver-quietfan-state-machine-followup.md) records the `DSTS(0x00110019)` capability-bit processing, profile-array and registry mapping, automatic AC/DC selection, and the unresolved value-3/AML boundary. The primary Windows report was extended in Section 13.11.15. Static analysis only; no runtime operation was performed. A subsequent pass also identified the preceding `DSTS(0x0011001A)` / `DSTS(0x0011001C)` initialization gates that can suppress the fan capability query; see Section 12 of the follow-up and Section 13.11.16 of the primary report.
 
 ## 2. Status Definitions
 

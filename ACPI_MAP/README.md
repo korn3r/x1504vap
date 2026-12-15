@@ -59,6 +59,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [Windows DesktopFan read/write state path](research/windows-driver-desktopfan-state-path-followup.md) — traces the registry read/write helpers, initialization and capability gates, the internal selector-0x9D setter/normalization path, and the DSDT zero-capability consequence.
 
+- [Windows event 0x9D / Fn-F / DesktopFan crosswalk](research/windows-driver-9d-fn-f-desktopfan-crosswalk.md) — maps DSDT `_Q69` through ATKD WMI and IOCTL `0x222408` to the application's DesktopFan normalization path; distinguishes event-triggered reconciliation from an explicit setter.
 - [Windows AsusWmiAcpi WMI notification registration](research/windows-driver-wmi-notification-registration-followup.md) — confirms the `FF` event GUID registration, `IoWMISetNotificationCallback` target, WNODE payload parsing, little-endian DWORD conversion, and separation from ETW tracing callbacks.
 - [Windows AsusWmiAcpi IOCTL 0x222408 notification queue](research/windows-driver-ioctl-222408-notification-queue-followup.md) — traces the four-byte dequeue request, process-bound event context, 13-entry FIFO/drop-oldest behavior, and the bridge into the application dispatcher.
 - [Windows DesktopFan dispatcher and API-registration follow-up](research/windows-driver-desktopfan-dispatch-registration-followup.md) — maps internal selector `0x9D` to the DesktopFan setter and documents dispatcher callers without misidentifying the selector as an external API name.

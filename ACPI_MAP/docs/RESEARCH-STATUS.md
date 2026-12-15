@@ -17,7 +17,9 @@ The initial binary findings and staged investigation plan are recorded in [Windo
 
 **Current boundary:** the discovered `AsusWmiAcpi.sys` WMI GUID (`97845ED0-4E6D-11DE-8A39-0800200C9A66`) is distinct from the three WMI0 method GUIDs in the DSDT. No direct `WM05` / MF11 caller has yet been established. Do not treat the two interfaces as the same path without further evidence.
 
-**ACPI-to-Windows correlation audit (2026-12-15):** [Windows Driver / ACPI Correlation Audit](../research/windows-driver-acpi-correlation-audit.md) reviews the existing subsystem map and records the confirmed ATKD instance relationship, interface boundaries, and high-value Device ID crosswalks. The next driver pass should continue from the existing `AsusOptimization.exe` → `AsusWmiAcpi.sys` → `ATKD.WMNB` call paths, prioritizing the fan-profile state machine, battery charging policy, keyboard backlight, unresolved LED/SMI IDs, and remaining selectors.
+**ACPI-to-Windows correlation audit (2026-12-15):** [Windows Driver / ACPI Correlation Audit](../research/windows-driver-acpi-correlation-audit.md) reviews the existing subsystem map and records the confirmed ATKD instance relationship, interface boundaries, and high-value Device ID crosswalks.
+
+**QuietFan / QuietFanDC follow-up (2026-12-15):** [QuietFan / QuietFanDC State-Machine Follow-up](../research/windows-driver-quietfan-state-machine-followup.md) records the `DSTS(0x00110019)` capability-bit processing, profile-array and registry mapping, automatic AC/DC selection, and the unresolved value-3/AML boundary. The primary Windows report was extended in Section 13.11.15. Static analysis only; no runtime operation was performed.
 
 ## 2. Status Definitions
 

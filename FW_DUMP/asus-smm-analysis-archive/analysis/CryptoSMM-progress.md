@@ -109,4 +109,4 @@ The original `ffs/` archive still does not contain `CryptoSMM/body.bin`; the con
 
 - **Confirmed by disassembly:** field offsets, table strides, comparison keys, argument direction, and return of the located field.
 - **Confirmed by bytes:** the three decoded GUIDs listed above.
-- **Not established:** the publisher/owner of the provider-array record carrying `SmmRsTableGuid`, the formal type and method semantics of the returned interface, downstream method invocation through CryptoSMM's selected `EA98` pointer, and the purpose of the table scanned by `0x1E74`.
+- **Not established:** whether any module other than RuntimeSmm publishes a duplicate `SmmRsTableGuid` entry, the downstream method invocation through CryptoSMM's selected `EA98` pointer (no later read/call was found), and the purpose of the separate table scanned by `0x1E74`.

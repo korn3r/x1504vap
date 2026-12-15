@@ -211,7 +211,7 @@ The same scan command printed the following extracted module identities:
 
 | Module | Image section SHA-256 | Full extracted file SHA-256 |
 |---|---|---|
-| FvBb1Pei | `b4d87c14ecd93dd5407ae56988a002759c20ece52bc3bc54aa53d7e414cfaf09` | `e9f32254c3babd2f932afe2e85be6b44f9f23914471bda63553abdc228c05b34` |
+| FvBb1Pei | `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d` | `e9f32254c3babd2f932afe2e85be6b44f9f23914471bda63553abdc228c05b34` |
 | RomLayoutPei | `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09` | `8a0496802d113584497a41fa588bc28d907c2814a45676bc8e995e6bc8f401f5` |
 
 The image-section hashes match the previously inspected FV_BB1_BACKUP counterparts for both modules. This is a useful identity result: the primary and backup copies of these two PEIM images are byte-identical at the extracted TE image-section level. It does not establish that the surrounding FFS files, dependency sections, dispatch order, or volume-level contents are identical.
@@ -231,3 +231,17 @@ The image-section hashes match the previously inspected FV_BB1_BACKUP counterpar
 2. Disassemble the primary Volume Top File TE image and compare it byte-for-byte and by relocations with the FV_BB1_BACKUP Volume Top File image.
 3. Check whether the outer `body.bin` hit at `0x3E160` maps to the same GUID constant at the corresponding TE image VA previously identified in the backup image.
 4. Search the remaining primary FV_BB1 PEIM TE images and all data sections for direct/indirect references and PPI descriptor candidates; retain negative results as bounded evidence.
+
+
+## 12. Duplicate-path interpretation and next structural check
+
+The first two primary-volume hits are at offsets `0x3378` and `0x3380` in nested extraction outputs:
+
+- `.../14 Volume Top File/1 TE image section/body.bin`
+- `.../14 Volume Top File/body.bin`
+
+Their eight-byte offset difference is consistent with the enclosing section-body representation retaining an eight-byte section header before the TE image payload. This is a working structural explanation, not yet confirmed from the actual bytes. Until the header and payload are compared, count them as two extraction hits that may represent one underlying occurrence.
+
+The two outer hits at FV-body offsets `0x3E0E8` and `0x3E160` are 0x78 bytes apart. Their relationship to the nested Volume Top File image is not established. They may correspond to separate GUID-bearing structures or to repeated extraction/encapsulation of the same file. A byte-level mapping is required.
+
+The next local collection should include file sizes, SHA-256 values, and byte windows around all four offsets, plus the first 0x80 bytes of the primary and backup Volume Top File TE image bodies. This will allow exact offset translation and a direct image comparison without assuming that path names identify independent firmware objects.

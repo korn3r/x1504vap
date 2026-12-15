@@ -1399,3 +1399,43 @@ The same executable contains the UTF-16 strings `QuietFan`, `QuietFanDC`, `Quiet
 5. Correlate the application-side AC/DC profile selection with the DSDT `FANL(0/1/2)` mapping without assigning UI labels to the three AML values until the call chain proves that mapping.
 
 Static disassembly establishes code paths and API arguments; it does not establish that the corresponding Windows event or WMI request occurred on the inspected installation.
+
+
+#### 13.11.6. Registry setter audit: current proof boundary
+
+A second pass over the checked-in disassembly and PE import inventory narrows the contract of `0x140044A10`, but the function body itself is not present in the current `functions2.txt` disassembly.
+
+**Directly supported observations:**
+
+- The PE exception/unwind table records a function range `0x140044A10–0x140044AA5` (length `0x95`). Its unwind record shows a non-leaf function with saved `RSI`, `RBX`, and `RDI`, plus a `0x50`-byte stack allocation.
+- Call sites pass a UTF-16 value-name pointer in `RCX` and a 32-bit value in `EDX`. The QuietFan path selects the name pointer `0x14007F828` (`QuietFan`) for index zero and `0x14007F810` (`QuietFanDC`) for index one.
+- Callers commonly test `EAX` after the call, so the helper returns a status/boolean-like result used by its callers. The exact success convention is not established by the missing body.
+- The PE import table contains `RegCreateKeyExW`, `RegSetValueExW`, `RegDeleteValueW`, `RegQueryValueExW`, `RegCloseKey`, and `RegOpenKeyExW`.
+- A separate call site at `0x14000641C` invokes the imported `RegSetValueExW` IAT slot `0x140073550`. This proves that the executable uses `RegSetValueExW`, but that call site is outside `0x140044A10` and is not evidence that the missing helper itself calls that API.
+
+**Important disassembly gap:** the checked-in `functions2.txt` has no decoded instruction lines for the address range containing `0x140044A10` (the broader gap includes `0x140043000–0x140045500`). The PE unwind metadata establishes the function boundary, but not its instructions. Consequently, the current evidence does **not** establish:
+
+- whether `0x140044A10` calls `RegSetValueExW` directly or delegates to another helper;
+- which root key/subkey it opens;
+- whether it uses the ASUS Keyboard Hotkeys path for every setting name;
+- the `dwType` or `cbData` passed for `QuietFan` / `QuietFanDC`;
+- whether it creates the key, opens an existing key, or uses a cached handle;
+- how it handles API failures and closes handles.
+
+The registry path and the accepted `0..3` values for the two QuietFan settings are established by the separate configuration-load/read path in Section 8.4. They must not be used as a substitute for inspecting this setter's actual write path.
+
+**Status: Observed** — setter call ABI and PE function boundary. **Unknown** — exact registry write implementation, target key, value type, byte count, and error handling.
+
+**Required next artifact:** produce a focused disassembly of the missing function from the original executable, preserving absolute VAs and Intel syntax:
+
+```bash
+objdump -D -Mintel --start-address=0x140044a10 --stop-address=0x140044aa5 AsusOptimization.exe
+```
+
+Also retain a wider context around the adjacent helpers:
+
+```bash
+objdump -D -Mintel --start-address=0x140044430 --stop-address=0x140044aa5 AsusOptimization.exe
+```
+
+Once that output is available, trace the calls and arguments inside the function before assigning a registry path or value type. Microsoft documents `RegSetValueExW` as accepting an open key handle, value name, data type, data pointer, and byte count; those arguments must be recovered from the actual call sequence rather than inferred from the imported API name ([Microsoft Learn — RegSetValueExW](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regsetvalueexw)).

@@ -35,7 +35,7 @@ In the PE bytes (little-endian GUID representation):
 Function `0x2430`:
 - obtains an object from global `EA40`;
 - reads the record count from `[EA40+0x68]` and the array pointer from `[EA40+0x70]`;
-- compares each record GUID with the 16-byte key at `E090–E09F` (the two QWORD constants are loaded from `E090` and `E098`);
+- compares each record GUID with `EFI_HOB_LIST_GUID` at `E090–E09F` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`);
 - record stride is `0x18`;
 - on a match, returns field `[record+0x10]` and stores it in `EA58`;
 - returns NULL if no match is found.
@@ -44,7 +44,7 @@ This confirms that the GUID is used to search for a record in a table. The table
 
 ### Other Tables and Lookups
 
-- `0x2514` scans a table belonging to the object passed in `RCX`: count `[RCX+0x68]`, array `[RCX+0x70]`, stride `0x18`; it also compares against the 16-byte key at `E090–E09F` and returns `[record+0x10]` on a match. This is a separate lookup from the `SmmRsTableGuid` path.
+- `0x2514` scans a table belonging to the object passed in `RCX`: count `[RCX+0x68]`, array `[RCX+0x70]`, stride `0x18`; it also compares against `EFI_HOB_LIST_GUID` at `E090–E09F` and returns `[record+0x10]` on a match. This is a separate lookup from the `SmmRsTableGuid` path.
 - `0x26D0` scans provider array `EA68`: count `[EA68+0x98]`, array `[EA68+0xA0]`, stride `0x18`; compares GUID `E178`; returns `[record+0x10]` or NULL.
 - `0x249C` is a memory-block comparison helper; its use with a length of 16 bytes is consistent with GUID comparison, but the function itself is a generic comparator.
 - `0x2380` checks whether a pointer falls within ranges from the table at `ECE8`, with record count `ECE0` and stride `0x20`; range start is `[entry+8]`, and length is `[entry+0x10]`.
@@ -89,7 +89,7 @@ Addresses `E050`, `E060`, `E0E0`, `E0F0`, and `E168` still require a separate re
 
 ## 4. Correction of an Important Address Confusion
 
-Functions `0x2430` and `0x2514` both compare the 16-byte key at `E090–E09F`; the `0x2430` path uses the table object in `EA40` and caches the returned interface pointer in `EA58`. This key is **not** `SmmRsTableGuid`.
+Functions `0x2430` and `0x2514` both compare `EFI_HOB_LIST_GUID` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`) at `E090–E09F`; the `0x2430` path uses the table object in `EA40` and caches the returned interface pointer in `EA58`. This is **not** `SmmRsTableGuid`.
 
 The `SmmRsTableGuid` paths are separate: the scan at `0x1499` compares the copy at `E070`, while `0x26D0` compares the copy at `E178` and returns the associated `record+0x10` pointer. Keep these lookup paths distinct.
 

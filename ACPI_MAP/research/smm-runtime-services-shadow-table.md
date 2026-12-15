@@ -143,7 +143,15 @@ Treat this first scan as an observed GUID comparison, not proof of interface con
 
 For an `EFI_RUNTIME_SERVICES`-shaped table, offset `+0x48` is `GetVariable` (header size `0x18`, then method slots: GetTime `+0x18`, SetTime `+0x20`, GetWakeupTime `+0x28`, SetWakeupTime `+0x30`, SetVirtualAddressMap `+0x38`, ConvertPointer `+0x40`, GetVariable `+0x48`). If `SmmRsTable` was found, this call reaches RuntimeSmm's stub at `0x1410`, which returns `EFI_UNSUPPORTED`. The caller tests the returned status and takes its error path when the call fails.
 
-**Confirmed:** AsusWmiToProtocol does not merely locate the table; it selects the returned pointer and invokes its `GetVariable` slot. This is direct static evidence that at least one consumer uses the shadow table to route a Runtime Services operation to the unsupported stub.
+The constants passed to this call decode as:
+- UTF-16 variable name at `0x2160`: `MFG0`;
+- vendor GUID at `0x2070`: `0693B891-5BAC-4AE0-AAB3-207EC12E989B`;
+- data-size input: `0x100` bytes;
+- data buffer: local stack buffer.
+
+On successful `GetVariable`, the routine examines byte `[rsp+0xA6]` (offset `0x76` relative to the data buffer at `rsp+0x30`) and derives a `0x10000` or zero result. If the selected table is the RuntimeSmm shadow table, the stub returns `EFI_UNSUPPORTED`, and the routine follows its failure path before examining the data byte.
+
+**Confirmed:** AsusWmiToProtocol does not merely locate the table; it selects the returned pointer and invokes its `GetVariable` slot. This is direct static evidence that at least one consumer routes a specific NVRAM variable read (`MFG0`, vendor GUID above) through the shadow table's unsupported stub when the table is found.
 
 The module also obtains `EFI_SMM_BASE2_PROTOCOL` and `EFI_SMM_ACCESS2_PROTOCOL`. Its `EFI_SMM_ACCESS2_PROTOCOL.GetCapabilities` call is at interface offset `+0x18`; the method ordering is Open, Close, Lock, GetCapabilities.
 ## 4. Record layout observed in consumers

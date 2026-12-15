@@ -244,13 +244,13 @@ The `0x22240C` handler:
 5. Calls the WMI execution helper at `0x140002AF4`.
 6. Copies the returned data to the IOCTL output buffer and frees the allocation.
 
-This establishes a user-mode IOCTL entry point into the driver's WMI execution path. It does not yet identify the user-mode caller, the actual method IDs used, or which WMI instance is selected.
+This establishes a user-mode IOCTL entry point into the driver's WMI execution path. At the time this subsection was first written, the caller, method selectors, and WMI instance were unresolved. Later analysis identifies the AsusOptimization.exe caller, the `DSTS`/`DEVS` selectors and additional four-character selectors (Section 13.8), and the WMI instance `ACPI\\pnp0c14\\ATK_0` (Section 12). The per-selector payload semantics are still being decoded.
 
 ### 3.5. WMI instance name and request IDs — status updated in Section 12
 
 The helper constructs a `UNICODE_STRING` using a constant at `0x140003100`. The string and its use as the `IoWMIExecuteMethod` instance argument are resolved in Section 12.
 
-The method ID and buffer sizes are supplied by the request descriptor, so the helper itself does not hard-code a single WMI method ID. The application-side transport wrapper and payload-copy behavior are further resolved in Section 13.7; the semantic mapping of individual method IDs and their payloads remains an active task.
+The method ID and buffer sizes are supplied by the request descriptor, so the helper itself does not hard-code a single WMI method ID. The application-side transport wrapper and payload-copy behavior are resolved in Section 13.7; the common method selectors and a first-pass payload Device ID inventory are in Section 13.8. Individual method semantics and variable-length payload schemas remain active work.
 
 ## 4. Primary Research Priority
 

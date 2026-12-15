@@ -1153,3 +1153,81 @@ This establishes a shared PPI GUID and repeated interface method offsets across 
 - Whether PPI `F894643D-...` is related to this interface or is a separate support PPI.
 
 The next useful step is to trace the interface implementation/provider by following the PPI installation descriptors and the initialization of the three method pointers, not by naming methods from their offsets.
+
+
+## 2026-12-15 Follow-up: BiosGuardPolicyOverride References PPI F894643D
+
+A targeted review of the IA32 PEI module `BiosGuardPolicyOverride` found a second consumer-side reference to the PPI GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE`. This is a useful cross-reference to the PPI requested by VerifyRomImage, but it does not identify the provider.
+
+### 1. Module identity and sections
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/`
+
+Metadata:
+- Module: `BiosGuardPolicyOverride`.
+- Format: TE, IA32.
+- Image SHA-256: `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`.
+- Entry point: RVA `0x318`.
+- `.data` RVA: `0xDE0`, raw size `0x5C0`, file offset `0xC40`.
+
+### 2. LocatePpi request and notification descriptor
+
+At RVA `0x935-0x93F`, the code:
+- loads the PEI Services table from `[ESI]`;
+- pushes GUID pointer `0xED0`;
+- passes ESI as the PEI Services argument;
+- calls table slot `+0x20`, matching PEI Services `LocatePpi()`.
+
+If the lookup returns an error, at RVA `0x949-0x951` the code calls PEI Services slot `+0x24` (`NotifyPpi()`) with descriptor pointer `0xDE0`.
+
+Raw `.data` bytes at RVA `0xED0) (section-relative offset `0xF0)):
+
+```
+3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+```
+
+These decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+
+The descriptor at RVA `0xDE0) begins:
+
+```
+20 00 00 80 d0 0e 00 00 c0 08 00 00
+```
+
+Interpreted as three 32-bit fields:
+- Flags: `0x80000020`.
+- GUID pointer: `0x00000ED0`.
+- Notify callback pointer: `0x000008C0`.
+
+This independently confirms that `BiosGuardPolicyOverride` requests the same `F894643D-...` PPI as VerifyRomImage and registers a notification descriptor for that GUID if the initial lookup fails.
+
+### 3. Distinguish consumer and provider evidence
+
+**Confirmed**
+- `BiosGuardPolicyOverride` calls PEI Services `LocatePpi()` for `F894643D-...`.
+- On lookup failure it calls PEI Services `NotifyPpi()` with a descriptor that points to the same GUID and callback RVA `0x8C0`.
+- This is a second module-level reference to the PPI GUID in addition to VerifyRomImage's `LocatePpi()` request and notification registration.
+
+**Not established**
+- No `InstallPpi()` call for `F894643D-...` was identified in this module.
+- Notification registration is not PPI installation.
+- The callback at RVA `0x8C0` has not yet been semantically reconstructed.
+- The PPI provider remains unidentified.
+
+### 4. Other service-call observations in this module
+
+The disassembly also contains PEI Services slot `+0x20` and slot `+0x24` calls in helper paths. A slot `+0x10` occurrence must be classified by tracing its base pointer; no provider claim is made from the current inspection. The module's `.data` also contains another descriptor at RVA `0xF10`; its relationship to the second GUID and callback path is reserved for a separate focused pass.
+
+### 5. Updated cross-module evidence
+
+| PPI GUID | Consumer module | Evidence |
+|---|---|---|
+| `86C29AA5-0DB0-4343-BD52-7A729F37C96D` | `BiosGuardVerifyRomImage` | `LocatePpi()`, interface methods `+0x08/+0x10/+0x14`. |
+| `86C29AA5-0DB0-4343-BD52-7A729F37C96D` | `BiosGuardRecovery` | `LocatePpi()`, interface methods `+0x08/+0x10/+0x14`. |
+| `86C29AA5-0DB0-4343-BD52-7A729F37C96D` | Recovery PE32 image | `LocatePpi()` consumer. |
+| `F894643D-C449-42D1-8EA8-85BDD8C65BDE` | `BiosGuardVerifyRomImage` | `LocatePpi()` plus conditional `NotifyPpi()` registration. |
+| `F894643D-C449-42D1-8EA8-85BDD8C65BDE` | `BiosGuardPolicyOverride` | `LocatePpi()` plus conditional `NotifyPpi()` registration. |
+
+The provider of each GUID remains unknown. The repeated `F894643D-...` request and notification pattern suggests a shared dependency, but does not prove that the two modules use the PPI identically or that either installs it.

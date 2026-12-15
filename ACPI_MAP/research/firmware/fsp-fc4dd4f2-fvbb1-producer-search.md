@@ -151,3 +151,26 @@ A repository code-search pass for the literal `mov ebx,0xe0` returned exactly th
 No additional archived disassembly candidate was returned by this exact-literal search. This is consistent with the currently known use of 0xE0 as the migration copy length, but it does not rule out a producer that allocates a larger block, uses a variable size, or initializes the block through a helper.
 
 The search is limited to GitHub's indexed text and is not a byte-complete scan of every firmware object.
+
+
+## 10. The target lies inside a contiguous GUID-constant run
+
+The .data bytes from `0xFFFFE140` through `0xFFFFE1EF` contain eleven consecutive 16-byte GUID values:
+
+| VA | Decoded GUID | Direct use found in this object's disassembly |
+|---|---|---|
+| `0xFFFFE140` | `2F3962B2-57C5-44EC-9EFC-A69FD302032B` | Passed to LocatePpi() at `0xFFFFBAFE` and `0xFFFFC908` |
+| `0xFFFFE150` | `0ECC666B-4662-47F9-9DD5-D096FF7DA49E` | No direct reference found |
+| `0xFFFFE160` | `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9` | No direct reference found |
+| `0xFFFFE170` | `C095791A-3001-47B2-80C9-EAC7319F2FA4` | No direct reference found |
+| `0xFFFFE180` | `9E9F374B-8F16-4230-9824-5846EE766A97` | No direct reference found |
+| `0xFFFFE190` | `6F8C2B35-FEF4-448D-8256-E11B19D61077` | No direct reference found |
+| `0xFFFFE1A0` | `CEAB683C-EC56-4A2D-A906-4053FA4E9C16` | No direct reference found |
+| `0xFFFFE1B0` | `27A71B1E-73EE-43D6-ACE3-521A2DC5D092` | Passed to LocatePpi() at `0xFFFFBDAD` |
+| `0xFFFFE1C0` | `52888EAE-5B10-47D0-A87F-B822ABA0CAF4` | No direct reference found |
+| `0xFFFFE1D0` | `BC1CFBDB-7E50-42BE-B487-22E0A90CB052` | Passed to LocatePpi() at `0xFFFFBDF0` |
+| `0xFFFFE1E0` | `1BA0062E-C779-4582-8566-336AE8F78F09` | No direct reference found |
+
+This is a contiguous GUID-constant run, not yet a proven descriptor array or PPI database. Three values are passed directly to LocatePpi(); the target FC4DD4F2 is adjacent to them but has no direct reference in the inspected code. The neighboring CEAB683C GUID is also discussed in the separate BIOSGuard/PEI provider investigation, but its presence here does not prove that the two code paths are connected.
+
+This observation changes the interpretation slightly: FC4DD4F2 is not an isolated random 16-byte match; it is one member of a local GUID-constant cluster in an IA32 PEI-phase image. However, the exact consumer or indirect lookup mechanism remains unknown.

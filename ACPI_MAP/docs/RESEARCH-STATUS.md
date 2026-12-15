@@ -81,10 +81,10 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 **CPPC/HWP findings (2026-12-12), integrated into Page 05, Sections 4–6:**
 - `SSDT8` (`CpuRef/CpuSsdt`) embeds the `CPU0HWP` and `APHWP` AML fragments. `ssdt19.dsl` (`Cpu0Hwp`) defines the common 23-element CPPC revision-3 packages and `GCPC()`; `ssdt18.dsl` (`ApHwp`) forwards processor-specific `_CPC` methods to the common method.
-- Runtime `GCPC()` inputs include `INFS=1`, `CORE=0x0F`, `NMFQ=1400) MHz, `SFBC=17), `SFSC=9), `RFBC=31), and `RFSC=25). The observed `CFGD`, `ITBM), and `LMPS` select the `CPC3` package.
+- Runtime `GCPC()` inputs include `INFS=1`, `CORE=0x0F`, `NMFQ=1400 MHz`, `SFBC=17`, `SFSC=9`, `RFBC=31`, and `RFSC=25`. The observed `CFGD`, `ITBM`, and `LMPS` select the `CPC3` package.
 - Linux CPPC values: P-core highest/nominal/guaranteed performance 64/17/18, reference performance 31, nominal frequency 1400 MHz; E-core 38/9/9, reference performance 25, nominal frequency 1400 MHz. Lowest Nonlinear Performance varies per logical CPU.
-- HWP is enabled (`IA32_PM_ENABLE=1)). All P-core requests are `0x4006` (min 6, max 64, EPP 0); all E-core requests are `0x2604` (min 4, max 38, EPP 0). HWP Most Efficient Performance was observed to vary between repeated reads and is not equated with CPPC Lowest Nonlinear Performance.
-- Linux 7.3.8 `intel_pstate` is active. Its HWP scaling and rounding explain `base_frequency=1400 MHz` for P-cores and `900 MHz` for E-cores, despite firmware `NMFQ=1400 MHz) for both classes. The sysfs attribute is driver-derived, not a direct copy of CPPC Nominal Frequency.
+- HWP is enabled (`IA32_PM_ENABLE=1`). All P-core requests are `0x4006` (min 6, max 64, EPP 0); all E-core requests are `0x2604` (min 4, max 38, EPP 0). HWP Most Efficient Performance was observed to vary between repeated reads and is not equated with CPPC Lowest Nonlinear Performance.
+- Linux 7.3.8 `intel_pstate` is active. Its HWP scaling and rounding explain `base_frequency=1400 MHz` for P-cores and `900 MHz` for E-cores, despite firmware `NMFQ=1400 MHz` for both classes. The sysfs attribute is driver-derived, not a direct copy of CPPC Nominal Frequency.
 - The legacy `_PPC`, `_PCT`, and `_PSS` findings are now also summarized in Page 05, Section 7. The observed runtime used active `intel_pstate` with HWP enabled; the exact role of legacy methods outside that path is not generalized.
 
 **ACPI power-profile findings now included in Page 05:**

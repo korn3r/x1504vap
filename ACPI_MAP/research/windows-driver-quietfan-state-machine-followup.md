@@ -283,3 +283,23 @@ This is a confirmed control-flow dependency: the fan-profile capability query is
 2. Decode the string at `0x14007FB88` and the setter/readback pair used by the `0x0011001C` bit-28 path. Do not conflate this value with `QuietFan` / `QuietFanDC` until the string and callers prove the relationship.
 3. Follow `0x14001D4E0`, `0x14001D090`, and `0x14001D110` to determine how the `0x0011001C` capability state controls the subsequent fan query.
 4. Then return to the producer of the fan-query prerequisites and the caller/event chain for `0x140019CA0`.
+
+
+### 13. AML zero-return cross-check completed
+
+The checked-in `ACPI_DUMP/dsdt.dsl` has explicit `Return (Zero)` branches for both `0x0011001A` and `0x0011001C` in the DSTS dispatch, and matching explicit zero-return branches in DEVS. Therefore these are not merely unimplemented/unknown Device IDs in this firmware.
+
+The Windows helpers have also been traced:
+
+- `0x14001C8A0` tests bit 16 of DSTS `0x0011001A`; a successful zero AML response leaves the bit clear.
+- `0x14001D090` stores a local DWORD and conditionally sends DEVS `0x0011001C`; the AML handler returns zero without visible side effects.
+- `0x14001D110` exits immediately when all three globals sourced from DSTS `0x0011001C` bits 16–18 are zero. With successful zero AML responses, this is the expected static branch.
+- `0x14001D4E0` reads a registry DWORD under the value-name string at `0x14007FB88`, accepts only 0..3, and defaults to zero. The literal is not yet decoded.
+
+See [ATKD Device IDs 0x0011001A / 0x0011001C Follow-up](windows-driver-11001a-11001c-followup.md) for the full evidence and limitations.
+
+### 14. Revised next steps
+
+1. Decode the UTF-16 literal at VA `0x14007FB88` and trace the registry open/query helpers `0x140044430` and `0x140044520`.
+2. Locate and inspect the complete AML `FANL()` method, especially its exact behavior for argument value 3.
+3. Continue the Windows driver caller/event-chain analysis only after the registry value identity and FANL fallback are established.

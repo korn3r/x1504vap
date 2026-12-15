@@ -557,3 +557,9 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 **AML source cross-check:** `_Q69` belongs to `\\_SB.PC00.LPCB.EC0` and submits event `0x9D` through `QLIB(0x34)` under the `ATKP` gate. Sibling handlers `_Q6A`, `_Q6B`, and `_Q6C` submit `0x7C`, `0xCA`, and `0xCB`, respectively.
 
 **Pending:** Meaning of the shared-data DWORD read at `0x7FFE02D8`; subscriber record allocation/insertion/removal; the consumers that wait on these handles; and the physical EC condition that triggers query `0x69`. See [DesktopFan subscriber notification follow-up](../research/windows-driver-desktopfan-notification-subscribers-followup.md).
+
+
+
+### 4.35 Registry-monitor worker separated from subscriber registration
+
+**Status:** Confirmed static disassembly/import cross-reference. The worker around `0x14001BBDC` creates an event with `CreateEventW`, opens a registry key with `RegOpenKeyExW`, refreshes values through `0x14001BE60`, and waits on three handles with `WaitForMultipleObjects(3, ..., FALSE, INFINITE)`. It calls `0x14001C0A0` after detecting/processing configuration changes. Although this worker traverses the global array at `0x14009AA70` (count `0x14009AAF0`), the inspected block does not add/remove entries or update the count. It is therefore a consumer/lookup path, not proven subscriber registration. The actual record allocation/insertion/removal path remains Unknown. See [Registry monitor vs. subscriber registration follow-up](../research/windows-driver-desktopfan-registry-monitor-vs-subscriber-registration.md).

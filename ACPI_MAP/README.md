@@ -46,6 +46,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 - [FSP Dependency PPI FC4DD4F2](research/firmware/fsp-ppi-fc4dd4f2.md) — GUID recovery, LocatePpi() call, and 0xE0-byte data-block migration by RomDataMigration.
 - [FSP GUID HOB 067E0F25](research/firmware/fsp-hob-067e0f25.md) — GUID Extension HOB creation and reconstruction of its 19-byte payload initialization in FspInitPreMem.
 - [ADLU Tagged-Object Consumers](research/firmware/fsp-adlu-tagged-object-consumers.md) — interim FSP-M/FSP-S cross-check of ADLU/PD_M and ADLU/PD_S validators, shared-context field +0x60, and remaining FC4DD4F2 provider questions.
+- [FC4DD4F2 Raw Firmware Scan Findings](research/firmware/fsp-fc4dd4f2-raw-scan-findings.md) — identifies a 224-byte FSP-T ADLU/PD_T raw section matching the RomDataMigration copy size, plus FC4DD4F2/PD_M/52888EAE hits across FSP volumes and PeiCore images.
 
 ## Documentation Principles
 

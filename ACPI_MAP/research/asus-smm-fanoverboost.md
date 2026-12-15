@@ -136,7 +136,7 @@ PE32 image SHA-256: `2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843c
 
 **Interface acquisition and call path:**
 - The image contains GUID bytes `41 1E 7C 85 1C 7E DB 47 9F E7 AA A9 CC 2B 6A 76` at `.data` VMA `0x2000`.
-- At RVA `0x17A5`, it calls `EFI_SMM_SYSTEM_TABLE2.SmmLocateProtocol` (slot `+0xD0`) with the GUID at `0x2000`; the returned interface pointer is retained at `0x2190`.
+- At RVA `0x17A5`, it calls method `+0xD0` on the interface pointer at `0x21D0`, passing the custom GUID at `0x2000` and output pointer `0x2190`. The base interface was obtained at RVA `0x16C0` through `EFI_BOOT_SERVICES.LocateProtocol` with GUID `3FCA54F6-A2E1-4B20-BE76-926B4B48BFAA`. The formal type/semantics of that base interface and its `+0xD0` method remain unknown; this is not established as a direct SMST `SmmLocateProtocol` call.
 - At RVA `0x17B4`, it sets the registration-table cursor to `0x2134` and iterates three 16-byte entries.
 - At RVA `0x17E2`, it calls `[interface+0x10]`, i.e. the `AsusSmmService` registration helper. The arguments are assembled as `RCX = output-record pointer`, `RDX = callback pointer from [entry+8]`, and `R8 = pointer to the two DWORD key values`.
 
@@ -164,7 +164,7 @@ For the examined DSDT request `(0x9603, 1, 0x00110018, 1)`, callback `0x1600` se
 
 ### 5.4 Scope of the interface search
 
-A repository-wide text search for the exact GUID byte sequence found four firmware-image text artifacts: `AsusSmmService`, `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusWmiToProtocol`. The first is the provider; the other three have confirmed `SmmLocateProtocol` / method-`+0x10` consumer paths as described above.
+A repository-wide text search for the exact GUID byte sequence found four firmware-image text artifacts: `AsusSmmService`, `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusWmiToProtocol`. The first is the provider; the other three have confirmed GUID-lookup / method-`+0x10` consumer paths as described above. `AsusWmiToProtocol` uses a vendor-interface method at `+0xD0`, whose formal type is not established.
 
 This is a bounded search of the checked-in textual dumps, not an exhaustive binary scan of all 421 PE images listed by the normalized manifest. The normalized archive records the 421 PE inventory and object disassemblies, but does not include every original PE32 body or every module's raw `.data` bytes. A duplicate registration in an unarchived image or a GUID constructed dynamically is not excluded.
 ## 6. Current evidence classification

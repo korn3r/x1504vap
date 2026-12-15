@@ -52,6 +52,9 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 - [FSP-T ADLU/PD_T Raw Object Analysis](research/firmware/fsp-adlu-pd-t-raw-object.md) — complete 224-byte primary/backup raw-section comparison, byte layout, and evidence linking the tagged object to the FC4DD4F2 migration block.
 - [FV_FSP_T TE Image Relocation Analysis](research/firmware/fsp-t-te-image-relocation-analysis.md) — primary/backup TE structure, corrected ImageBase parsing, section map, and relocation-normalized binary comparison.
 
+
+- [Windows ATKD 0x0011001A / 0x0011001C follow-up](research/windows-driver-11001a-11001c-followup.md) — confirms explicit zero-return DSTS and DEVS AML branches, traces the corresponding Windows initialization helpers, and records the remaining registry-string/FANL questions.
+
 ## Documentation Principles
 
 The documentation distinguishes between:

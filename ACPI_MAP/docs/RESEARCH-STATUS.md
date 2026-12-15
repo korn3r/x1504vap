@@ -525,3 +525,10 @@ The Windows application accepts values 0..3, so value 3 is an accepted argument 
 The explicit setter requires capability flags corresponding to DSTS bits 16–18 for modes 1–3; mode 0 is accepted when at least one capability is present. The normalization path maps unsupported selections to zero, sends the normalized value, and persists only if changed. The selector's external/API name and the exact mapping from `GetDesktopFanMode` / `SetDesktopFanMode` strings to function addresses remain Unknown.
 
 The checked-in DSDT returns zero for DSTS `0x0011001C`; conditional on successful zero WMI responses, all capability flags remain clear, the setter returns false before registry/WMI writes, initialization exits early, and the getter returns `0xFFFFFFFF`. See [DesktopFan read/write state path follow-up](../research/windows-driver-desktopfan-state-path-followup.md).
+
+
+### 4.30 DesktopFan dispatcher selector reconstructed
+
+**Status:** Confirmed static PE table mapping. Generic dispatcher `0x1400059A0` maps selector `0x9D` through its byte-index and signed-relative target tables to handler `0x140005D7F`, which calls `0x14001D1C0`. This is an internal dispatcher opcode, not a proven external API method. Four direct dispatcher callers were identified: IOCTL input path `0x140005281`, input-byte parser paths `0x140020846` and `0x140020A59`, and event/record path `0x140027FA6`.
+
+The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct absolute 64-bit pointer references in the PE; `0x14001D560` has no direct callsite in the inspected disassembly. Exact external API registration remains Unknown. See [DesktopFan dispatcher and API registration follow-up](../research/windows-driver-desktopfan-dispatch-registration-followup.md).

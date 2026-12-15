@@ -1,0 +1,52 @@
+# AsusOptimizationStartupTask.exe IPC/API Callsite Index
+
+The original grep-generated file was empty because objdump's disassembly prints indirect calls through IAT addresses, not imported API names. The callsites below were resolved by matching the IAT entries in pe-headers.txt to the disassembly.
+
+ImageBase: 0x140000000
+
+## Named-pipe server: AsMonStartupTask (PID-suffixed)
+
+| API | IAT VA | Callsite | Notes |
+|---|---:|---:|---|
+| CreateMutexW | 0x14003A470 | 0x14001121B | Creates Global\AsMonStartupTask_NamedPipeMux_0x<current-PID> |
+| CreateNamedPipeW | 0x14003A270 | 0x1400112C3 | Creates \\.\pipe\AsMonStartupTask_NamedPipeCommand_0x<current-PID> |
+| CreateEventW | 0x14003A428 | 0x140011312 | Creates overlapped-connect event |
+| ConnectNamedPipe | 0x14003A258 | 0x14001133F | Connects server instance |
+| CreateThread | 0x14003A2D0 | 0x1400113C9 | Starts reader routine 0x1400114B0; pipe handle passed as parameter |
+| ReadFile | 0x14003A118 | 0x1400114FC | Reads up to 0x1000 bytes |
+| ReadFile | 0x14003A118 | 0x140012BBE | Additional read in reader loop |
+
+Name construction:
+- Format: VA 0x140045370, "%s_0x%x"
+- Mutex base: VA 0x140045320, "Global\AsMonStartupTask_NamedPipeMux"
+- Pipe base: VA 0x140045380, "\\.\pipe\AsMonStartupTask_NamedPipeCommand"
+- Suffix source: cached GetCurrentProcessId() result at 0x1400519A4.
+
+## AsLdrSrv client/writer
+
+| API | IAT VA | Callsite | Notes |
+|---|---:|---:|---|
+| OpenMutexW | 0x14003A450 | 0x14001321A | Probes unsuffixed Global\AsLdrSrv_NamedPipeMux with SYNCHRONIZE |
+| CreateFileW | 0x14003A100 | 0x140013258 | Opens unsuffixed AsLdrSrv pipe with GENERIC_WRITE / OPEN_EXISTING |
+| WaitNamedPipeW | 0x14003A268 | 0x140013280 | Waits 0x7D0 ms on ERROR_PIPE_BUSY |
+| WriteFile | 0x14003A0E8 | 0x1400132E0 | Writes one 0x20-byte record |
+| CreateEventW | 0x14003A428 | 0x140013358 | Creates queue wake event |
+| WaitForMultipleObjects | 0x14003A498 | 0x14001339D | Waits on stop and queue events |
+
+Name pointers:
+- AsLdr mutex: VA 0x140045A40, "Global\AsLdrSrv_NamedPipeMux"
+- AsLdr pipe: VA 0x140045A80, "\\.\pipe\AsLdrSrv_NamedPipeCommand"
+
+## Internal record queue
+
+| Routine | Address | Role |
+|---|---:|---|
+| Queue initialization | 0x140004AF0 | Zeroes 0x200-byte storage, count, event handle |
+| Enqueue helper | 0x140013440 | Adds a 0x20-byte record; capacity 16; signals queue event |
+| Dequeue helper | 0x1400135E0 | Removes first 0x20-byte record and compacts queue |
+| AsLdr writer | 0x1400131E0 | Drains queue and writes records to AsLdrSrv pipe |
+
+## Important endpoint qualification
+
+The AsMon server suffix is derived from StartupTask's current PID. The AsusOptimization.exe AsMon client suffix was previously resolved from `KUSER_SHARED_DATA.ActiveConsoleId` at `0x7FFE02D8`; those derivations differ. Do not treat the AsMon endpoints as a proven pair. The unsuffixed AsLdrSrv client/server path names match exactly.
+

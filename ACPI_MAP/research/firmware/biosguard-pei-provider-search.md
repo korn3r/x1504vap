@@ -79,3 +79,19 @@ These are static code-path findings only. They do not prove that the F894 notifi
 3. Trace all writers/readers of shared pointer `0xFED00148` across the FSP images.
 4. Continue the corrected IA32 `InstallPpi()` descriptor scan for a non-NULL F894 interface provider.
 5. Keep static registration, possible callback execution, and runtime-observed dispatch as separate evidence levels.
+
+
+## 2026-12-15 FSP NVS HOB Identification
+
+The callback follow-up decoded the HOB GUIDs in `FspInitPreMem`:
+
+- `721ACF02-4D77-4C2A-B3DC-270B7BA9E4B0` is Intel `FSP_NON_VOLATILE_STORAGE_HOB_GUID`.
+- `4866788F-6BA8-47D8-8306-ACF77F551046` is Intel `FSP_NON_VOLATILE_STORAGE_HOB2_GUID`.
+- The callback helper obtains the HOB list through the interface at `0xFED00148`, copies the legacy NVS HOB payload into newly allocated pages, and has a separate HOB2 lookup/copy path.
+
+The HOB2-only control-flow case and subsequent NVS persistence remain unresolved. The address-level evidence, raw GUID bytes, and exact call paths are in [biosguard-verifyromimage.md](biosguard-verifyromimage.md).
+
+Other newly decoded GUIDs remain unknown:
+- `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` — SiInitPreMemFsp LocatePpi GUID.
+- `03E5CF63-BEBB-4041-B7E7-BF546120F1C5` — SiInitPreMemFsp counted-record GUID.
+- `067E0F25-374F-47C2-1792-86DCDBC48AC9` — additional FspInitPreMem GUID HOB.

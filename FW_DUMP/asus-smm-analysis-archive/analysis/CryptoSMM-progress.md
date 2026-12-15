@@ -1,119 +1,119 @@
-# CryptoSMM — промежуточные результаты
+# CryptoSMM — Interim Findings
 
-Дата фиксации: 2026-12-14
+Recorded: 2026-12-14
 
-Статус: рабочая исследовательская заметка. Это не окончательная документация интерфейса и не доказательство семантики неизвестных GUID.
+Status: working research note. This is not final interface documentation and does not prove the semantics of unknown GUIDs.
 
-## 1. Исходный образ и дизассемблер
+## 1. Source Image and Disassembler
 
-Исходный PE32 image section:
+Source PE32 image section:
 
 `.../254 CryptoSMM/1 PE32 image section/body.bin`
 
-- Размер: **61 952 байта**.
+- Size: **61,952 bytes**.
 - SHA-256: `b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37`.
-- Полный листинг: [`disassembly/CryptoSMM-full.asm`](../disassembly/CryptoSMM-full.asm).
-- Метаданные: [`disassembly/CryptoSMM-full.meta.txt`](../disassembly/CryptoSMM-full.meta.txt).
-- Предупреждения objdump: [`disassembly/CryptoSMM-objdump-warnings.txt`](../disassembly/CryptoSMM-objdump-warnings.txt).
-- SHA-256 листинга: `96f8fb0d3e8aed0582db3f587996a4d4e732930557ed3e2d046625d83f177fdb`.
+- Full listing: [`disassembly/CryptoSMM-full.asm`](../disassembly/CryptoSMM-full.asm).
+- Metadata: [`disassembly/CryptoSMM-full.meta.txt`](../disassembly/CryptoSMM-full.meta.txt).
+- objdump warnings: [`disassembly/CryptoSMM-objdump-warnings.txt`](../disassembly/CryptoSMM-objdump-warnings.txt).
+- Listing SHA-256: `96f8fb0d3e8aed0582db3f587996a4d4e732930557ed3e2d046625d83f177fdb`.
 
-Согласно сохранённой таблице секций:
-- `.text`: VMA `0x1000`, размер `0xCE8F`, file offset `0x400`.
-- `.data`: VMA `0xE000`, размер `0x0D80`, file offset `0xD400`.
-- Следующая секция начинается с VMA `0xF000`.
+According to the saved section table:
+- `.text`: VMA `0x1000`, size `0xCE8F`, file offset `0x400`.
+- `.data`: VMA `0xE000`, size `0x0D80`, file offset `0xD400`.
+- The next section starts at VMA `0xF000`.
 
-## 2. Найденные структуры и функции
+## 2. Identified Structures and Functions
 
-### Таблица SmmRsTableGuid
+### SmmRsTableGuid Table
 
 GUID:
 `395C33FE-287F-413E-A055-8088C0E1D43E`
 
-В байтах PE (little-endian представление GUID):
+In the PE bytes (little-endian GUID representation):
 `fe 33 5c 39 7f 28 3e 41 a0 55 80 88 c0 e1 d4 3e`
 
-Функция `0x2430`:
-- получает объект из глобальной `EA40`;
-- читает количество записей из `[EA40+0x68]`, указатель на массив из `[EA40+0x70]`;
-- сравнивает GUID записи с константой `E070–E07F`;
-- шаг записи — `0x18`;
-- при совпадении возвращает поле `[record+0x10]` и сохраняет его в `EA58`;
-- при отсутствии совпадения возвращает NULL.
+Function `0x2430`:
+- obtains an object from global `EA40`;
+- reads the record count from `[EA40+0x68]` and the array pointer from `[EA40+0x70]`;
+- compares each record GUID with constant `E070–E07F`;
+- record stride is `0x18`;
+- on a match, returns field `[record+0x10]` and stores it in `EA58`;
+- returns NULL if no match is found.
 
-Это подтверждает использование GUID для поиска записи в таблице. Владелец/публикатор таблицы пока не установлен.
+This confirms that the GUID is used to search for a record in a table. The table's owner/publisher has not yet been identified.
 
-### Другие таблицы и поиск
+### Other Tables and Lookups
 
-- `0x2514` сканирует таблицу объекта, переданного в `RCX`: count `[RCX+0x68]`, array `[RCX+0x70]`, stride `0x18`; ключ сравнения расположен по адресу `E090`; результат — `[record+0x10]`.
-- `0x26D0` сканирует массив провайдера `EA68`: count `[EA68+0x98]`, array `[EA68+0xA0]`, stride `0x18`; сравнивает GUID `E178`; возвращает `[record+0x10]` или NULL.
-- `0x249C` — helper сравнения блоков памяти; его использование с длиной 16 байт соответствует сравнению GUID, но сама функция является общим сравнителем.
-- `0x2380` проверяет попадание указателя в диапазоны из таблицы `ECE8`, число записей `ECE0`, stride `0x20`; начало диапазона `[entry+8]`, длина `[entry+0x10]`.
+- `0x2514` scans a table belonging to the object passed in `RCX`: count `[RCX+0x68]`, array `[RCX+0x70]`, stride `0x18`; the comparison key is at `E090`; result is `[record+0x10]`.
+- `0x26D0` scans provider array `EA68`: count `[EA68+0x98]`, array `[EA68+0xA0]`, stride `0x18`; compares GUID `E178`; returns `[record+0x10]` or NULL.
+- `0x249C` is a memory-block comparison helper; its use with a length of 16 bytes is consistent with GUID comparison, but the function itself is a generic comparator.
+- `0x2380` checks whether a pointer falls within ranges from the table at `ECE8`, with record count `ECE0` and stride `0x20`; range start is `[entry+8]`, and length is `[entry+0x10]`.
 
-### Инициализация
+### Initialization
 
-Функция `0x1328`:
-- сохраняет входной объект в `EA40`;
-- получает `EA48 = [input+0x60]`;
-- делает запросы с GUID-адресами `E0E0` и `E0F0` через метод `[EA48+0x140]`;
-- получает/инициализирует объект `EA50` через дальнейшие методы;
-- сохраняет указатель таблицы диапазонов в `ECE8`, количество — в `ECE0`.
+Function `0x1328`:
+- stores the input object in `EA40`;
+- obtains `EA48 = [input+0x60]`;
+- issues requests using GUID addresses `E0E0` and `E0F0` through method `[EA48+0x140]`;
+- obtains/initializes object `EA50` through subsequent methods;
+- stores the range-table pointer in `ECE8` and the count in `ECE0`.
 
-Семантика этих интерфейсов по одному лишь GUID и смещениям пока неизвестна.
+The semantics of these interfaces cannot yet be determined from the GUIDs and offsets alone.
 
-### Подсистема EA60 / EAA0 / EA68
+### EA60 / EAA0 / EA68 Subsystem
 
-Функция `0x2274`:
-- кэширует входной объект в `EAB0`;
-- получает `EA60=[input+0x60]`, fallback `EA98=[input+0x58]`;
-- через `[EA60+0x140]` запрашивает интерфейс с GUID по адресу `E168`, результат сохраняет в `EAA0`;
-- вызывает методы полученного объекта; один из результатов сохраняется в `EA68`;
-- вызывает `0x26D0`, а затем `0x2564` и `0x25EC`.
+Function `0x2274`:
+- caches the input object in `EAB0`;
+- obtains `EA60=[input+0x60]`, with fallback `EA98=[input+0x58]`;
+- requests the interface identified by the GUID at `E168` through `[EA60+0x140]`, storing the result in `EAA0`;
+- calls methods on the returned object; one result is stored in `EA68`;
+- calls `0x26D0`, followed by `0x2564` and `0x25EC`.
 
-`EA68` используется как объект-провайдер с массивом записей по `+0x98/+0xA0). Это описание структуры по использованию, не установленное имя протокола.
+`EA68` is used as a provider object with a record array at `+0x98/+0xA0`. This is a usage-based structural description, not an established protocol name.
 
-### GUID с уже декодированными значениями
+### GUIDs with Decoded Values
 
-- `E148`: `D2B2B828-0826-48A7-B3DF-983C006024F0`. Используется в альтернативной ветви `0x2564`.
-- `E158`: `6AFD2B77-98C1-4ACD-A6F9-8A9439DE0FB1`. Используется в запросе интерфейса с выходом в `EA78`.
-- `E0C0`: `4E0F9BD4-E338-4B26-843E-BD3AD9B2837B`. Используется при поиске записей типа 4 в функции `0x1E74`.
+- `E148`: `D2B2B828-0826-48A7-B3DF-983C006024F0`. Used in the alternative branch of `0x2564`.
+- `E158`: `6AFD2B77-98C1-4ACD-A6F9-8A9439DE0FB1`. Used in an interface request whose output is stored in `EA78`.
+- `E0C0`: `4E0F9BD4-E338-4B26-843E-BD3AD9B2837B`. Used when searching for type-4 records in function `0x1E74`.
 
-Адреса `E050`, `E060`, `E0E0`, `E0F0`, `E168`, `E178` требуют отдельной перепроверки извлечённых 16-байтовых значений непосредственно из бинарника. До такой проверки не следует фиксировать их UUID-строки или считать совпадения между адресами доказанными.
+Addresses `E050`, `E060`, `E0E0`, `E0F0`, `E168`, and `E178` require a separate re-check of the extracted 16-byte values directly against the binary. Their UUID strings should not be recorded, nor should matches between addresses be considered proven, until that check is complete.
 
-## 3. Выходной буфер и копирование
+## 3. Output Buffer and Copying
 
-- `0x21F4` очищает `EA38`, вызывает `0x1E74` с выходной структурой `EA20), затем при успешном результате обрабатывает данные через `0x23C4` и `0xDCD0`.
-- `0x1E74` сканирует записи с sentinel WORD `0xFFFF`; WORD `[record+2]` используется для перехода к следующей записи. Для записи типа 4 сравнивает GUID `[record+8]` с `E0C0`.
-- При совпадении заполняет выход: QWORD `[record+0x18]`, QWORD `[record+0x20]`, DWORD `[record+0x30]`, указатель `record+0x34`.
-- `0xDCD0` реализует overlap-safe memmove (dest `RCX`, src `RDX`, size `R8`).
-- Семантика таблицы и полезной нагрузки пока неизвестна; называть её таблицей ресурсов или конфигурации преждевременно.
+- `0x21F4` clears `EA38`, calls `0x1E74` with output structure `EA20`, then, on success, processes data through `0x23C4` and `0xDCD0`.
+- `0x1E74` scans records using sentinel WORD `0xFFFF`; WORD `[record+2]` is used to advance to the next record. For type-4 records it compares GUID `[record+8]` with `E0C0`.
+- On a match, it fills the output with QWORD `[record+0x18]`, QWORD `[record+0x20]`, DWORD `[record+0x30]`, and pointer `record+0x34`.
+- `0xDCD0` implements overlap-safe memmove (dest `RCX`, src `RDX`, size `R8`).
+- The table and payload semantics remain unknown; calling it a resource or configuration table would be premature.
 
-## 4. Исправление важной адресной путаницы
+## 4. Correction of an Important Address Confusion
 
-В функции `0x2430` сравнивается ключ `E070–E07F` (GUID `SmmRsTableGuid`).
+Function `0x2430` compares key `E070–E07F` (GUID `SmmRsTableGuid`).
 
-В функции `0x2514` сравнивается ключ по адресу `E090`.
+Function `0x2514` compares the key at address `E090`.
 
-Не следует смешивать эти два поиска.
+These two lookups must not be conflated.
 
-## 5. Межмодульная проверка — ещё не выполнена
+## 5. Cross-Module Verification — Not Yet Performed
 
-В репозитории на момент проверки:
-- в `ffs/` найдено **55** файлов `body.bin`;
-- путь `ffs/*CryptoSMM*/body.bin` отсутствует;
-- полный листинг CryptoSMM и его метаданные присутствуют в `disassembly/`.
+At the time of the repository check:
+- **55** `body.bin` files were found in `ffs/`;
+- the path `ffs/*CryptoSMM*/body.bin` was absent;
+- the full CryptoSMM listing and its metadata were present in `disassembly/`.
 
-Предыдущая попытка искать GUID как текстовые строки в дизассемблерах других модулей не дала совпадений. Это **не является отрицательным результатом бинарного поиска**: формат вывода objdump не гарантирует непрерывное текстовое представление GUID.
+A previous attempt to search for GUIDs as text strings in disassemblies of other modules found no matches. This is **not a negative result from a binary search**: the objdump output format does not guarantee that a GUID will appear as a contiguous text string.
 
-Следующий корректный шаг:
-1. восстановить/скопировать оригинальный CryptoSMM `body.bin` из дерева UEFIExtract в архив `ffs/`;
-2. сверить SHA-256 с указанным выше;
-3. извлечь GUID-байты из PE-секции `.data` с учётом VMA `0xE000` и file offset `0xD400`;
-4. искать последовательности непосредственно в остальных `body.bin`;
-5. для совпадений сохранять модуль, файловое смещение и дизассемблированный контекст;
-6. различать простое присутствие GUID и реальный вызов/публикацию соответствующего интерфейса.
+The next appropriate step is:
+1. Restore/copy the original CryptoSMM `body.bin` from the UEFIExtract tree into the `ffs/` archive.
+2. Verify its SHA-256 against the value above.
+3. Extract GUID bytes from the PE `.data` section, accounting for VMA `0xE000` and file offset `0xD400`.
+4. Search for the byte sequences directly in the other `body.bin` files.
+5. For each match, record the module, file offset, and disassembled context.
+6. Distinguish mere GUID presence from an actual call/publication of the corresponding interface.
 
-## 6. Уровни достоверности
+## 6. Confidence Levels
 
-- **Подтверждено по дизассемблеру:** смещения полей, stride таблиц, ключи сравнения, направление передачи аргументов и возврат найденного поля.
-- **Подтверждено по байтам:** три декодированных GUID, перечисленных выше.
-- **Не установлено:** семантические имена большинства интерфейсов, владелец `SmmRsTableGuid`, связь GUID между разными модулями, назначение таблицы из `0x1E74`.
+- **Confirmed by disassembly:** field offsets, table strides, comparison keys, argument direction, and return of the located field.
+- **Confirmed by bytes:** the three decoded GUIDs listed above.
+- **Not established:** semantic names of most interfaces, owner of `SmmRsTableGuid`, relationships between GUIDs across modules, and purpose of the table in `0x1E74`.

@@ -1695,3 +1695,36 @@ This narrows the registration question: the callback pointers must be populated 
 1. Search for indirect or table-based registration paths that could populate the four BSS slots without a direct absolute-address reference in the current disassembly listing; inspect module initialization, TLS callbacks, and any cross-module registration interface.
 2. Inspect callers of `0x14001ABC0` to determine the source and expected range of `ECX` (requested/derived class) and `EDX` (profile selector), without assigning semantic names to these arguments prematurely.
 3. Correlate the GUID constants with other ASUS binaries and the AML/WMI interface only after the callback contract or matching GUID use is independently found.
+
+#### 13.11.14. Cross-check against AsusWmiAcpi.sys and caller arguments
+
+A byte-level scan of the checked-in `AsusWmiAcpi.sys` image (51,976 bytes; repository blob SHA `4003f3119c9fba9676cd9ceb01a4e2dcc4ad1a52`) found no exact in-memory GUID byte sequence for either valid nonzero GUID used by `0x14001ABC0`:
+- `961CC777-2547-4F9D-8174-7D86181B8A7A`;
+- `DED574B5-45A0-4F42-8737-46345C09C238`.
+
+The GUID strings also do not appear in the driver's checked-in ASCII/UTF-16 string listings or disassembly text. This is a bounded negative result for this specific driver image and exact GUID encodings. It does not exclude runtime construction, another ASUS module, or an indirect relationship through the WMI interface.
+
+The 12 direct call sites to `0x14001ABC0` pass varied values in `ECX` and `EDX`. Representative observed argument setups:
+
+| Call site | ECX setup | EDX setup | Immediate context |
+|---|---|---|---|
+| `0x1400195D8` | `profile_array[EBX]` | `EBX` | selected profile/state path |
+| `0x140019644` | `EDI` | `ESI` | profile array update and registry write |
+| `0x140019673` | `EDI` | `ESI` | profile apply/write path |
+| `0x1400198FE` | `EBX` | `ESI` | after `0x140019400` apply helper |
+| `0x140019C0B` | global `0x140098498` | `0` | QuietFan registry persistence path |
+| `0x140019C76` | global `0x14009849C` | `EDI + 1` | QuietFanDC registry persistence path |
+| `0x140019E07` | `EDI` | `R15D` | mode/profile transition path |
+| `0x14001A15F` | `EBX` | `R15D` | mode/profile transition path |
+| `0x14001AB49` | `DWORD PTR [R14 + RBP*4]` | `EDI` | per-profile array processing |
+| `0x14001B3DA` | `EBX` | `EBP` | mode/profile transition path |
+| `0x14001CF4D` | `ESI` | `EBX` | profile apply and registry write path |
+| `0x1400293D4` | `0` | `EBX` | separate state transition path |
+
+This confirms that `EDX` is used as a selector/index-like input and `ECX` carries a caller-derived state/value, but the values are not uniform enough to assign a single semantic enum without tracing each caller's entry conditions. The call-site evidence is static and does not prove that any path executes on Windows.
+
+**Evidence status:**
+- **Confirmed (static):** exact call-site argument setup and absence of the two GUID byte sequences from the checked-in `AsusWmiAcpi.sys` image.
+- **Unknown:** whether the callback interface belongs to another ASUS component, how the four BSS slots are populated, and the semantic mapping of all `ECX`/`EDX` values.
+
+**Next priority:** trace the initialization and state transitions around `0x140019593`, `0x1400198xx`, `0x140019Bxx`, and `0x1400293xx`; inspect any other ASUS user-mode modules or DLLs that could provide the callback registration path. Keep the current negative result scoped to `AsusWmiAcpi.sys`, not the whole ASUS software stack.

@@ -118,84 +118,42 @@ This module registers an SMI callback for command `0xAB`. Its callback dispatche
 - Whether the two wrapper modules are relevant to this key or only generic infrastructure.
 - The meaning of GUID `395C33FE-287F-413E-A055-8088C0E1D43E`.
 
-## 7. Recommended next targets for disassembly
+## 7. Current next targets for the FanOverboost registration trace
 
-Priority order for the next focused investigation:
+The initial disassembly batch described in the earlier version of this note has been completed and archived. The next task is no longer to generate those listings; it is to identify which module calls the AsusSmmService registration helper and supplies key `(0x9603, 1)`.
 
-1. **AsusAppDxeSmm** — already known to use the common ASUS HOB/configuration-table infrastructure; inspect all calls through acquired interfaces and any registration-like records.
-2. **AsusDxeSmmNvram** — uses the same GUID-keyed configuration/HOB lookup pattern; inspect its protocol consumers and any callback registration.
-3. **AsusModuleToIntSmmWrapper** and **AsusSampleSmmWrapperPkg** — compare their initialization and interface calls; likely wrapper/infrastructure modules, but do not assume they register the FanOverboost callback.
-4. **NbSmi, PchInitSmm, SleepSmi** — inspect for consumers of the AsusSmmService-published interface or matching registration-key data.
-5. **AsusWmiAtkDxeSmmCoreBin** — keep as a separate SMI 0xAB branch unless a concrete cross-reference appears.
+Priority:
+1. Trace the interface published by AsusSmmService during initialization, including the protocol/interface GUID, method-table layout, and the slot that exposes helper `0x15A0`.
+2. Search the already archived consumers `AsusAppDxeSmm`, `AsusDxeSmmNvram`, `AsusModuleToIntSmmWrapper`, and `AsusSampleSmmWrapperPkg` for calls through that exact interface and for callback-registration arguments matching the two-DWORD key.
+3. Review the existing `NbSmi`, `PchInitSmm`, and `SleepSmi` disassemblies for the same interface lookup or registration call. Record both positive and bounded negative results.
+4. Keep `AsusWmiAtkDxeSmmCoreBin` / SMI `0xAB` separate unless a concrete interface or call-path link to SMI `0xAA` is found.
 
-The most useful disassembly is not necessarily every function in every module. First identify calls through the interface returned by AsusSmmService, then disassemble the callers and callback functions they pass.
+Do not infer that a module registers the FanOverboost handler merely because it searches for `SmmRsTableGuid` or obtains a generic SMM interface.
 
-## 8. Disassembly artifact plan
+## 8. Existing disassembly artifacts
 
-The firmware FFS PE32 bodies are already archived under:
-`FW_DUMP/asus-smm-analysis-archive/ffs/<Module>/body.bin`.
+The relevant FFS PE32 bodies are archived under `FW_DUMP/asus-smm-analysis-archive/ffs/<Module>/`. The initial four-module objdump batch is already present:
 
-Existing full assembly files include:
-- `disassembly/AsusSmmService.asm`
-- `disassembly/PchSmiDispatcher.asm`
-- `disassembly/NbSmi.asm`
-- `disassembly/SleepSmi.asm`
+| Module | PE32 SHA-256 | Disassembly |
+|---|---|---|
+| `AsusAppDxeSmm` | `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b4b` |
+| `AsusDxeSmmNvram` | `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76` |
+| `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` |
+| `AsusSampleSmmWrapperPkg` | `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01` |
 
-For reproducible analysis, add focused `objdump -D -b pei-x86-64 -m i386:x86-64 -Mintel` output for the priority modules, rather than dumping every firmware module indiscriminately. Preserve the exact input path, command line, and binary SHA256 alongside each output. Use one output file per module, for example `disassembly/AsusAppDxeSmm-objdump.txt`.
+For each module, the corresponding `disassembly/<Module>-objdump.txt` and `disassembly/<Module>-input-sha256.txt` are stored in the archive. Existing full listings for `AsusSmmService`, `PchSmiDispatcher`, `NbSmi`, and `SleepSmi` are also retained. These are disassembly artifacts, not proof that any registration path executes at runtime.
 
-Do not confuse firmware FFS PE32 images with Windows `.sys` / `.exe` binaries. They are separate analysis sets and should have separate output directories.
+## 9. Completed first batch
 
+The four outputs listed above were generated and committed to the repository. No further regeneration is needed unless the input PE32 body changes. The next useful work is static call-path tracing against the already archived listings, preserving:
+- the exact input PE32 SHA-256;
+- the call-site RVA and disassembled context;
+- the source of the interface/base pointer;
+- the method-table slot and its verified protocol type;
+- the callback pointer and both registration-key DWORDs;
+- whether the conclusion is confirmed, inferred, or still unknown.
 
-## 9. GitHub snapshot and next objdump batch
-
-The current repository already contains the firmware PE32 bodies for the relevant modules. Their sizes are:
-
-| Module | `body.bin` size | Current relevance |
-|---|---:|---|
-| `AsusSmmService` | 7,334 B | SMI 0xAA callback and internal registration API; full `AsusSmmService.asm` already exists |
-| `AsusAppDxeSmm` | 9,578 B | High-priority candidate: shared HOB/configuration-table infrastructure |
-| `AsusDxeSmmNvram` | 30,338 B | High-priority candidate: shared GUID-keyed HOB/configuration lookup infrastructure |
-| `AsusModuleToIntSmmWrapper` | 14,486 B | Medium-high: obtains SMM protocols and walks GUID-keyed records; no registration of the target key confirmed |
-| `AsusSampleSmmWrapperPkg` | 12,470 B | Medium: similar wrapper logic; likely useful as a comparison |
-| `AsusWmiAtkDxeSmmCoreBin` | 8,870 B | Lower for 0xAA: separate SMI 0xAB branch so far |
-| `PchSmiDispatcher` | 37,090 B | Generic SMI dispatch; full assembly already exists |
-| `NbSmi` | 6,822 B | Secondary candidate |
-| `PchInitSmm` | 39,214 B | Secondary candidate |
-| `SleepSmi` | 6,794 B | Secondary candidate |
-
-### Recommended first batch
-
-Generate full objdump output for these four modules first:
-
-1. `AsusAppDxeSmm`
-2. `AsusDxeSmmNvram`
-3. `AsusModuleToIntSmmWrapper`
-4. `AsusSampleSmmWrapperPkg`
-
-The first two are the strongest candidates for consumers of shared ASUS SMM infrastructure. The latter two are useful for identifying wrapper protocol contracts and comparing common initialization patterns.
-
-Do not regenerate `AsusSmmService.asm` or `PchSmiDispatcher.asm` in this batch; those full disassemblies already exist in the repository. Keep `AsusWmiAtkDxeSmmCoreBin` separate for now because its observed SMI 0xAB path has not been linked to SMI 0xAA.
-
-Suggested local generation command (run from the repository root):
-
-```bash
-set -euo pipefail
-BASE="FW_DUMP/asus-smm-analysis-archive"
-OUT="$BASE/disassembly"
-
-for module in AsusAppDxeSmm AsusDxeSmmNvram AsusModuleToIntSmmWrapper AsusSampleSmmWrapperPkg; do
-    input="$BASE/ffs/$module/body.bin"
-    output="$OUT/$module-objdump.txt"
-
-    objdump -D -b pei-x86-64 -m i386:x86-64 -Mintel "$input" > "$output"
-    sha256sum "$input" > "$OUT/$module-input-sha256.txt"
-done
-```
-
-Then review the generated files, stage only these eight new text files, and commit/push them. The firmware binaries themselves are already present in the repository; the goal is to add reproducible disassembly artifacts, not duplicate the binaries.
-
-Suggested commit message: `Add objdump listings for ASUS SMM wrapper and HOB consumers`.
-
+Do not duplicate firmware binaries or regenerate already archived full listings as a substitute for tracing the registration call.
 
 ## 10. Follow-up: GUID 395C33FE-287F-413E-A055-8088C0E1D43E
 
@@ -290,6 +248,6 @@ Thus the second path is a confirmed interface lookup returning the associated po
 Prioritize the publisher side:
 1. Find writes/initialization of provider records with GUID `FE 33 5C 39 7F 28 3E 41 A0 55 80 88 C0 E1 D4 3E`.
 2. Search all firmware PE32 images for the raw GUID and inspect code references, not only dependency metadata or data constants.
-3. Trace CryptoSMM's selected interface pointer in `0xEA98` through calls after `0x230A`.
+3. **Completed:** trace CryptoSMM's selected `0xEA98` pointer after `0x230A`; no subsequent read or indirect call was found in the complete disassembly.
 4. Trace AsusSampleSmmWrapperPkg's returned interface pointer through its caller.
 5. Keep the FanOverboost registration question separate until a concrete path connects this interface to AsusSmmService registration key `(0x9603,1)`.

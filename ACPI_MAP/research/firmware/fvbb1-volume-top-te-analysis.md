@@ -126,7 +126,7 @@ Known callers:
 
 - No PEI Services call through the `InstallPpi()` table slot `+0x18` was identified in the executable code of this image.
 - No code instruction directly references the FC4DD4F2 GUID address `0xFFFFE160`; the GUID address is present in the descriptor table in `.data`.
-- No write to XMM6 occurs in this image; the pointer source is external to this image.
+- No write to XMM6 occurs in this image; the value is consumed from the live register context, but its producer/provenance is not established.
 - The image conditionally fills the FC4DD4F2 descriptor's PPI field, but the inspected code does not establish who consumes or installs the descriptor list.
 - The ADLU/PD_T signature checks establish a tag, not the full field layout or allocation size of the pointed-to object.
 - The known FspGlobalDataInitPei/RomDataMigration path still establishes a `0xE0`-byte relocation of the FC4DD4F2 block, but this image does not validate that length.
@@ -152,13 +152,9 @@ Known callers:
 - The formal semantic name of FC4DD4F2 and the meaning of the PD_T tag.
 - The internal layout of the `0xE0`-byte block beyond the two observed signature DWORDs.
 
-## 9. Next steps
+## 9. Interim next-step list
 
-1. Trace the caller of the Volume Top image's entry point and the path that supplies XMM6.
-2. Identify the owner of the outer object at XMM6+4 and trace where its PD_T pointer is initialized.
-3. Search the FSP-M, FSP-S, FV_BB, FV_BB1, and backup images for ADLU/PD_T initialization and the FC4DD4F2 descriptor.
-4. Compare the PD_T pointer with A9B114C4 context `+0x58` and the `0xE0`-byte RomDataMigration source.
-5. Find the code that consumes the returned descriptor list or calls InstallPpi() on it.
+This initial list was expanded after the dynamic image dispatch and separate GUID-HOB paths were identified. The current prioritized steps are in Section 12, followed by the raw scan procedure in Section 13.
 
 
 

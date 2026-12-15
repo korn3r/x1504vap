@@ -230,6 +230,26 @@ The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`
 
 **Confirmed:** AsusWmiAtkDxeSmmCoreBin uses `EFI_SMM_VARIABLE_PROTOCOL` to read and write `CNFG` in the ASUS vendor-variable namespace. This is a real write path for `CNFG`, but it is not a write path for `MFG0`. Keep it distinct from the module's separate `SmmRsTableGuid` pointer-selection logic at global `0x2878`.
 
+
+### 3.9 AsusDxeSmmNvram — conditional MFG0 restoration/write path
+
+- Module: `AsusDxeSmmNvram`, FFS index 468.
+- PE32 SHA-256: `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76`.
+- Current full-export disassembly:
+  `FW_DUMP/objdump-archive/objects/2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76/disassembly.asm`.
+- The module locates `EFI_SMM_VARIABLE_PROTOCOL` using GUID bytes at `0x7040`: `33 D5 32 ED E6 99 09 42 9C C0 2D 72 CD D9 98 A7` (`ED32D533-99E6-4209-9CC0-2D72CDD998A7`). SMST `SmmLocateProtocol` is called at `0x1619` and `0x1655`; the returned interface pointer is stored at global `0x7F68`.
+- A variable descriptor table starts at `0x7100), with `0x20)-byte records. Each record contains a name pointer at `+0x00`, a 16-byte vendor GUID at `+0x08), and expected data size at `+0x18`.
+- The second descriptor at `0x7120` is for `MFG0`: name pointer `0x7830`, UTF-16 string `MFG0`; vendor GUID bytes at `0x7128` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B` (`91B89306-5BAC-4AE0-AAB3-207EC12E989B`); expected size at `0x7138` is `0x100`.
+- Function `0x20C4` walks this table in `0x20)-byte steps, using the current record's name and GUID to query the variable. It is called from `0x1778` and `0x259C`.
+- If the query returns `EFI_NOT_FOUND` (`0x800000000000000E`), the code allocates a buffer of the descriptor's expected size and calls helper `0x2758` with the current name/GUID and buffer/size parameters. If that helper succeeds, the code writes the variable.
+- Write dispatch at `0x2280–0x22D7`: when either state byte `0x7F60` or `0x7F61` is nonzero, `0x22D7` calls interface slot `+0x10` on `0x7F68` (`EFI_SMM_VARIABLE_PROTOCOL.SetVariable`). When both bytes are zero, `0x22B2` calls slot `+0x58` on the saved ordinary Runtime Services pointer at `0x8048` (`EFI_RUNTIME_SERVICES.SetVariable`). Both branches pass attributes `7`, the current descriptor name/GUID, the recovered data size, and the allocated data buffer.
+- The loop increments the descriptor pointer by `0x20` at `0x22F1` and continues until the name pointer is null. Since `MFG0` is the second descriptor, it is included in this same conditional restore/write logic.
+
+**Confirmed:** AsusDxeSmmNvram contains a real conditional write path for `MFG0`. It is not an unconditional update: the write is reached after a `GetVariable`-equivalent query reports `EFI_NOT_FOUND`, and only if helper `0x2758` successfully supplies the data. The final write uses either SMM Variable Protocol or ordinary Runtime Services depending on state bytes `0x7F60/0x7F61`.
+
+**Observed / Unknown:** helper `0x2758` scans an internal record range based on globals `0x8208` and `0x8220`, and prepares the data buffer. The exact origin, persistence model, and semantic layout of that source record are not yet established. Do not yet describe it as a particular flash backup format.
+
+
 ## 4. Record layout observed in consumers
 
 The repeated SMST configuration table record layout is:
@@ -259,7 +279,8 @@ This is consistent with the standard SMM System Table configuration-table list. 
 - AsusAppDxeSmm reads `CNFG` from the same vendor GUID namespace using its ordinary Runtime Services pointer, not the shadow table.
 - AsusVmdAiControlKeepVmdMode independently reads `MFG0` through ordinary Runtime Services and checks bytes `0x76–0x78`.
 - KeyboardBacklightBin independently reads `CNFG` through ordinary Runtime Services.
-- AsusWmiAtkDxeSmmCoreBin reads and writes `CNFG` through `EFI_SMM_VARIABLE_PROTOCOL`; this is not evidence of an `MFG0` write.
+- AsusWmiAtkDxeSmmCoreBin reads and writes `CNFG` through `EFI_SMM_VARIABLE_PROTOCOL`.
+- AsusDxeSmmNvram (FFS 468) contains a conditional `MFG0` restore/write path: after a variable query returns `EFI_NOT_FOUND`, helper `0x2758` prepares data and the module calls `SetVariable` through either `EFI_SMM_VARIABLE_PROTOCOL` or ordinary Runtime Services, depending on state bytes `0x7F60/0x7F61`.
 
 ### Inferred
 
@@ -270,7 +291,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 - The exact meanings and data layouts of the ASUS variables `MFG0`, `CNFG`, `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
 - The semantic meaning of the `MFG0+0x76..0x78` signature (`A`, `I`, `0xFF`) and the `CNFG+0x70` test.
-- A confirmed write path for `MFG0`; none has been identified in the modules traced so far.
+- The origin and format of the internal record range consumed by AsusDxeSmmNvram helper `0x2758` (globals `0x8208`/`0x8220`), and the exact `MFG0` payload contents it may recover.
 - Whether other consumers invoke additional methods from the fourteen-slot shadow table.
 - Downstream uses, if any, of the pointer returned by AsusWmiToProtocol's lookup paths.
 - Why AsusWmiAtkDxeSmmCoreBin stores the selected pointer in `0x2878` when no later read of that global was found in the current disassembly.
@@ -279,10 +300,10 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 ## 6. Next analysis steps
 
-1. Continue searching for a write-side `SetVariable(MFG0, 91B89306-...)` call. A write path for `CNFG` is confirmed in AsusWmiAtkDxeSmmCoreBin; no `MFG0` writer has been identified in the modules traced so far.
-2. Trace the callers and data provenance of the `MFG0` reads in AsusWmiToProtocol and AsusVmdAiControlKeepVmdMode; compare their different checks at offsets `0x76–0x78`.
-3. Identify the structures behind `MFG0` and `CNFG` without assigning field names from offsets alone; seek corroboration in setup-variable code and Windows ASUS drivers.
-4. Inspect remaining exact-GUID hits from the 544-object archive and separate real GUID references from incidental byte-pattern matches.
+1. Trace AsusDxeSmmNvram helper `0x2758` and the initialization of globals `0x8208`/`0x8220` to identify the internal source range from which missing variables, including `MFG0`, are reconstructed.
+2. Determine whether the recovered `MFG0` payload contains the signature tested at offsets `0x76–0x78` (`A`, `I`, `0xFF`) and identify any corroborating consumers.
+3. Trace the callers and data provenance of the `MFG0` reads in AsusWmiToProtocol and AsusVmdAiControlKeepVmdMode; compare their different checks at offsets `0x76–0x78`.
+4. Identify the structures behind `MFG0` and `CNFG` without assigning field names from offsets alone; seek corroboration in setup-variable code and Windows ASUS drivers.
 5. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
 
 ## 7. Reproducible archive references

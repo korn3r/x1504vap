@@ -1,0 +1,5 @@
+"TaskName","TaskPath","State","Execute","Arguments","WorkingDirectory"
+"ASUS Optimization 36D18D69AFC3","\\","Ready","""C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusHotkey.exe""","-CancelShutdown",
+"ASUS Update Checker 2.0","\\","Ready","""C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusUpdateChecker.exe""",,
+"AsusSystemAnalysis_754F3273-0563-4F20-B12F-826510B07474","\\","Ready","""C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemAnalysis\AsusSystemAnalysis.exe""","-j0",
+"AsusSystemDiagnosis_DriverQuality","\\","Ready","""C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemDiagnosis\AsusSystemDiagnosis.exe""","-datacollection"

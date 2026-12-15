@@ -573,3 +573,51 @@ This is a concrete use of the GUID bytes as a 16-byte data value copied into a l
 3. Extend the `0xFFFFC091` disassembly through its epilogue and inspect the caller at `0xFFFFC13E` in full, including the values read from the IDTR descriptor.
 4. Continue `0xFFFFBA1C` beyond `0xFFFFBA80` to identify the object whose field is compared with GUID `52888EAE`.
 5. Do not assign a producer role to this Volume Top File image until a concrete FC4DD4F2 descriptor or provider registration is found.
+
+
+
+## 10. Primary FV_BB1 full TE-image follow-up — descriptor construction found
+
+The primary FV_BB1 Volume Top File TE image was uploaded and fully disassembled at:
+
+- `FW_DUMP/fvbb1-full-disasm/volume-top-full.asm`
+- Source TE SHA-256: `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`
+- Full listing SHA-256: `b977fcb60f81847ce2475f44da732ee27324fde412634cea8dc065b3b36702a8`
+
+The detailed analysis is in [FV_BB1 Volume Top TE analysis](fvbb1-volume-top-te-analysis.md).
+
+### Correction to the earlier interpretation
+
+The earlier statement that the bytes at `0xFFFFE118` only superficially resembled a PPI descriptor is superseded by the full-listing analysis.
+
+The first `0x24) bytes at `0xFFFFE118` decode as three 12-byte records with the field order `Flags`, `Guid`, `Ppi`. The final record uses flag `0x80000010`. This is an `EFI_PEI_PPI_DESCRIPTOR`-compatible list:
+
+- Entry 0: GUID `2F3962B2-57C5-44EC-9EFC-A69FD302032B`.
+- Entry 1: GUID `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9`.
+- Entry 2: GUID `0ECC666B-4662-47F9-9DD5-D096FF7DA49E`, with its PPI pointer targeting a one-entry interface whose method is at `0xFFFFBAEA`.
+
+Routine `0xFFFFBA1C` copies a runtime `0x24)-byte list into this area when necessary. It writes the first entry's PPI pointer and conditionally writes the second entry's PPI pointer at list offset `+0x14). The latter pointer is obtained from the low DWORD of XMM6, dereferenced at outer-object offset `+0x04), and accepted only if it begins with DWORDs `0x554C4441` (`ADLU`) and `0x545F4450` (`PD_T`).
+
+Thus, FC4DD4F2 is not merely an unreferenced GUID constant: the image contains a descriptor entry for it and code that conditionally populates that entry's PPI field with an ADLU/PD_T-tagged pointer.
+
+### FSP-S correlation
+
+The repository's `FW_DUMP/FSP/FspInit.text.asm` independently checks the same `ADLU` first DWORD with two other tags:
+
+- `ADLU/PD_M` at FspInit offsets `0x4076-0x40CA`, using shared-context fields `+0x5C) and `+0x60).
+- `ADLU/PD_S` at offsets `0x40CB-0x4142), using shared-context field `+0x60).
+
+This supports an ADLU-tagged data-object family. The PD_T object is a strong candidate for the FC4DD4F2 data block; the exact relationship to A9B114C4 context `+0x58) and the `0xE0)-byte RomDataMigration copy remains an inference until the pointers are directly matched.
+
+### Registration boundary remains open
+
+No call through the PEI Services `InstallPpi()` slot `+0x18) was identified in this TE image. The image prepares and returns/processes a descriptor list, but the inspected code does not establish which external callback or module consumes the list or performs installation. XMM6 is not written in this image, so its value is supplied by an external caller or execution context.
+
+Updated conclusion:
+
+- **Confirmed:** this image constructs an EFI_PEI_PPI_DESCRIPTOR-compatible list containing FC4DD4F2 and conditionally fills its PPI field with an ADLU/PD_T-tagged pointer.
+- **Observed:** the pointer is extracted indirectly through XMM6 and an outer-object field at offset `+0x04).
+- **Inferred:** ADLU/PD_T is the data-object variant associated with FC4DD4F2 and likely belongs to the same family as FSP-S ADLU/PD_M and ADLU/PD_S objects.
+- **Unknown:** the origin of XMM6, the consumer/installer of the descriptor list, the formal PPI name, and the complete PD_T layout.
+
+This supersedes the earlier "unreferenced data occurrence" interpretation, but it does not yet identify a confirmed InstallPpi() producer.

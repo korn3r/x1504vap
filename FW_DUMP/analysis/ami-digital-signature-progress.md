@@ -43,7 +43,7 @@ An external mapping identifies it as `gAmiSmmDigitalSignatureProtocolGuid`. The 
 
 This establishes the presence of a separate SMM interface with the corresponding GUID. A shared implementation with the DXE protocol `5F87BA17-...` has not yet been established.
 
-## 3. Candidate for Further Investigation: AmiTcgPlatformDxe
+## 3. Initial DXE Candidate: AmiTcgPlatformDxe (Ruled Out as the Digital Signature Provider)
 
 Object:
 - SHA-256: `588048a25cc0f81fd723f072c953cfca031b243e210013da833d6146eb3d0df9`
@@ -67,28 +67,28 @@ Assuming that `rax` contains a pointer to EFI_BOOT_SERVICES, slot `+0x80` is `In
 - R8 — InterfaceType = 0;
 - R9 — address of the interface `0x5740`.
 
-This confirms that the module installs some protocol, but GUID `0x54C0` has not yet been decoded. It cannot yet be claimed that this is the sought-after `5F87BA17-...`.
+At the time of this initial analysis, the module was only known to install a protocol; the GUID at `0x54C0` had not yet been decoded. The later byte-level result in Section 7 identifies it as the AMI TCG Platform Protocol (`8C939604-0700-4415-9D62-1161DB8164A6`), ruling out this installation site as the provider of `gAmiDigitalSignatureProtocolGuid`.
 
 This module also contains Boot Services `+0x140` calls (LocateProtocol), for example near RVAs `0x47F`, `0x49C`, `0x4B9`, `0x4D6`, and `0x4FD`. Their GUID arguments require separate decoding.
 
-Important: for this object, the current objdump archive contains `disassembly.asm`, `metadata.json`, and `objdump.stderr`, but the raw section binaries have not been exported. Therefore, addresses `0x54C0` and `0x5740` must be resolved against the original PE/sections from the firmware extraction, rather than decoded from the `.text` disassembly alone.
+Historical limitation: the initial objdump archive contained `disassembly.asm`, `metadata.json`, and `objdump.stderr`, but did not export raw section binaries. The follow-up in Section 7 resolved the GUID by returning to the extracted PE image and reading its `.data` bytes. The interface object at `0x5740` remains unanalyzed.
 
-## 4. Next Steps
+## 4. Current Next Steps
 
-1. Find the original AmiTcgPlatformDxe PE32 image in the full firmware extraction.
-2. Determine the RVA/VA and file offset for the data at addresses `0x54C0` and `0x5740`.
-3. Read the 16-byte GUID at `0x54C0`, decode it as EFI_GUID, and check whether it matches `5F87BA17-957D-433D-9E15-C0E7C8798899`.
-4. If the GUID matches, analyze the interface at `0x5740` and its method table; otherwise, continue checking other InstallProtocolInterface calls in candidate DXE modules.
-5. Check PEI/SMM providers separately; do not equate DXE and SMM protocols without evidence.
+1. Continue searching the remaining PE candidates for the provider of DXE GUID `5F87BA17-957D-433D-9E15-C0E7C8798899`, prioritizing modules with demonstrable `InstallProtocolInterface` calls.
+2. Complete the bounded candidate review across the 421 PE objects in the manifest; the negative results recorded in Sections 8–9 are not exhaustive.
+3. Investigate `SecurityStubDxe` call sites only after proving whether each base pointer is `EFI_BOOT_SERVICES` or `EFI_SMM_SYSTEM_TABLE2`; slot `+0xA8` alone is ambiguous.
+4. Analyze the `0x5740` interface only if a concrete consumer or protocol relationship makes its internal layout relevant.
+5. Keep PEI, DXE, and SMM providers separate unless GUID and call-path evidence establishes a relationship.
 
 ## 5. Evidence Levels
 
-- **Confirmed (by disassembly):** AmiTcgPlatformDxe calls EFI_BOOT_SERVICES.InstallProtocolInterface at RVA `0x52F`, passing GUID pointer `0x54C0` and interface pointer `0x5740`.
+- **Confirmed (by disassembly and bytes):** AmiTcgPlatformDxe calls EFI_BOOT_SERVICES.InstallProtocolInterface at RVA `0x52F`; GUID pointer `0x54C0` resolves to `8C939604-0700-4415-9D62-1161DB8164A6` (AMI TCG Platform Protocol), and interface pointer `0x5740` is passed as the interface.
 - **Observed:** AmiHsti requests GUID `5F87BA17-957D-433D-9E15-C0E7C8798899` through LocateProtocol and then calls interface method `+0x18`.
 - **Observed:** AmiHsti compares the result with the EFI_CERT_X509, EFI_CERT_SHA256, and EFI_CERT_RSA2048 GUIDs.
 - **Observed (previous SMM analysis):** BiosGuardSecSMIFlash uses a separate SMM protocol GUID `91ABC830-16FC-4D9E-A189-5FC8BB411402`.
 - **Inferred:** the DXE and SMM interfaces may be related through shared AMI Digital Signature functionality.
-- **Unknown:** the provider of DXE GUID `5F87BA17-...`, the semantics of method `+0x18`, the relationship between the DXE/SMM implementations, and the origin of FWKey HOB `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
+- **Unknown:** the provider of DXE GUID `5F87BA17-...`, the semantics of method `+0x18`, the relationship between the DXE/SMM implementations, and the origin of FWKey HOB `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`. AmiTcgPlatformDxe is not that provider.
 
 ## 6. Repository Sources
 

@@ -834,3 +834,83 @@ The descriptor is passed to PEI Services `NotifyPpi()` only on the failure branc
 4. Compare the same GUIDs in BiosGuardRecovery and other BIOSGuard modules, but only treat a provider as identified when an actual installation path is established.
 
 No conclusion is made that either PPI is a flash writer, signature verifier, or BIOS update interface solely from its presence in this module.
+
+
+## 2026-12-15 Follow-up: Notify Callback 0x17F0 and Cross-Module GUID Hit
+
+### 1. Callback RVA 0x17F0 — recovered control flow
+
+The static PEI notify descriptor at RVA `0x4A80` contains callback pointer `0x17F0`. The disassembly at that RVA is now available from the exact TE image object:
+
+`FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/disassembly.asm`
+
+At function `0x17F0`:
+
+- Argument `[EBP+0x08]` is treated as a PEI Services pointer; the first dword at that address is loaded as the PEI Services function table.
+- Global dword at RVA `0x4FB0` is read into EDI.
+- The function computes a page count from this global: it derives the number of 4-KiB pages needed to cover the value, using the low 12 bits and a right shift by 12.
+- It calls PEI Services table slot `+0x48` with arguments, in reverse stack order: output pointer to a local variable, computed page count, memory type `4`, and the PEI Services pointer.
+- This call pattern matches the PEI Services `AllocatePages()` slot at `+0x48`.
+- On non-error status and non-null returned address, it calls helper `0x786` with selector `9` and the allocated address, then calls `0x189E` with the allocated address and the original global value.
+- It returns zero unconditionally.
+
+The helper `0x189E` initializes a small descriptor/header in the allocated region when the address is non-null and the supplied size is at least `0x1C`. It writes an internal pointer/length layout and clears one field. This is observed initialization behavior; the descriptor's semantic type is not established.
+
+### 2. Important distinction: direct call versus notification invocation
+
+Helper `0x1857` does the following:
+
+1. Calls `LocatePpi()` for GUID pointer `0x4B60`.
+2. If the lookup fails, calls `NotifyPpi()` with descriptor `0x4A80`.
+3. Regardless of the lookup result, directly calls `0x17F0` with PEI Services as its first argument and two zero arguments.
+
+Therefore, the direct invocation of `0x17F0` from `0x1857` is confirmed by static control flow. A separate invocation of the same address as a PEI notification callback is structurally registered on the failed-`LocatePpi` path, but actual notification delivery during a particular boot is not established by static disassembly.
+
+The routine's first argument is compatible with PEI notification callback ABI usage, and its body accesses PEI Services directly. The code does not establish that the callback's later invocation is guaranteed or that the allocation succeeds.
+
+### 3. Cross-module byte-pattern hit for PPI GUID 86C29AA5-0DB0-4343-BD52-7A729F37C96D
+
+A repository code search for the GUID's initial byte sequence found a candidate occurrence in:
+
+`FW_DUMP/objdump-archive/objects/07008be190900ef7604078c664b87e401effa12df0609d93d4409a057375beae/disassembly.asm`
+
+Around file-disassembly address `0x148E`, the displayed instruction bytes include the contiguous sequence corresponding to the GUID at RVA `0x4BA0`:
+
+```
+a5 9a c2 86 b0 0d 43 43 bd 52 7a 72 9f 37 c9 6d
+```
+
+The disassembler renders these bytes as instructions, so this is a byte-pattern hit, not yet proof that the candidate module references the GUID as a GUID object or installs the corresponding PPI. Module identity, section mapping, descriptor references, and any `InstallPpi()` call must be checked before assigning provider status.
+
+No matching repository text hit was returned for GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE` in the current code-search pass. This is a limited search result, not evidence that the GUID is absent from the firmware.
+
+### 4. Current evidence status
+
+**Confirmed**
+
+- Callback pointer in the PEI notify descriptor is `0x17F0`.
+- Function `0x17F0` directly calls the PEI Services table slot `+0x48`, matching `AllocatePages()`.
+- Helper `0x1857` directly calls `0x17F0` after the LocatePpi/conditional NotifyPpi sequence.
+- A second firmware object contains the exact byte sequence for GUID `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+
+**Observed but not yet attributed**
+
+- The `0x17F0` allocation size is read from global RVA `0x4FB0`; its runtime value and semantic meaning have not yet been established.
+- The allocated region is initialized by helper `0x189E` with a size-dependent internal descriptor layout.
+- The cross-module GUID byte hit is located in a disassembly listing that renders the bytes as instructions.
+
+**Unknown**
+
+- Symbolic name/provider for either PPI.
+- Whether the candidate module installs PPI `86C29AA5-...`.
+- Whether callback `0x17F0` is invoked by NotifyPpi delivery in the actual boot path.
+- Meaning of the allocation contents and helper `0x786` selector `9` in this context.
+- Whether the second GUID appears in an unindexed raw binary or another archive representation.
+
+### 5. Next analysis actions
+
+1. Resolve the candidate object's metadata/manifest entry to identify its firmware module and source FV path.
+2. Inspect its raw section bytes and surrounding code/data to determine whether the GUID hit is a descriptor or incidental byte sequence.
+3. Trace any PEI Services `InstallPpi()` call (slot `+0x10`) in that candidate and verify the descriptor's GUID pointer and interface pointer.
+4. Inspect the complete `0x17F0` → `0x786` path and the `0x4FB0` data object before naming the allocated structure.
+5. Search for GUID `F894643D-...` in raw binary data and metadata, not only textual disassembly.

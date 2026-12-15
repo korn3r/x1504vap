@@ -1505,3 +1505,62 @@ This establishes a third caller context for the generic profile update helper. T
 
 **Evidence status: Confirmed (static callsite and data-flow observations).** The caller relationships, register arguments, two profile-array locations, setting-name selection, and branch predicates listed above are visible in the disassembly. The user-facing action, meaning of the global flags, runtime occurrence, and origin of the stored values remain Unknown.
 
+
+#### 13.11.9. Higher-level call sites of the paired profile helper
+
+A full cross-reference scan of the checked-in `functions2.txt` disassembly finds four direct call instructions to `0x140019BA0`, grouped into three caller regions. This extends the earlier analysis, which had focused on the helper body and the calls into `0x140019490`.
+
+**Call sites in the large profile/mode handler beginning at `0x140019CBD`**
+
+Two paths in this handler call `0x140019BA0`:
+
+- At `0x140019DF8–0x140019DFD`, the caller sets `ECX = r15d` and `EDX = 0`, then calls `0x140019BA0`.
+- At `0x14001A133–0x14001A138`, it again sets `ECX = r15d` and `EDX = 0`, then calls the helper.
+
+The surrounding code in this handler also:
+- calls `0x140019A00` to check/update convertible/slate-mode state;
+- derives `r15d` from global mode state at `0x1400969AC`, including a call to `0x140030F10` in the mode value `3` branch (the previously analyzed AC/battery-status helper);
+- writes a selected profile value through `0x140019400`;
+- chooses the `QuietFan` or `QuietFanDC` string pointer and calls `0x140044A10`;
+- calls `0x14001ABC0` after the paired profile helper.
+
+This places the paired helper inside a higher-level profile/mode transition path. The exact user-visible trigger and the semantic meaning of every mode value remain unresolved.
+
+**Call site in the handler around `0x14001B2F0`**
+
+At `0x14001B3CD–0x14001B3D1`, the caller sets `ECX = ebp` and `EDX = 0`, then calls `0x140019BA0`. The preceding code:
+- calls `0x140019A00` as part of its mode/state checks;
+- derives `ebp` from the same `0x1400969AC` mode selector and, for selector value `3`, calls `0x140030F10`;
+- applies additional gates using `0x1400984EC`, `0x1400984E8`, `0x1400984E4`, `0x1400984D0`, `0x1400984C0`, and `0x1400984BC`;
+- writes the selected profile through `0x140019400` and the registry setter before the call to `0x140019BA0`.
+
+This is a second distinct caller region with the same `(ECX = selected state, EDX = 0)` argument pattern.
+
+**Call site in `0x14001B670`: AC/DC-dependent re-application**
+
+At `0x14001B760–0x14001B76B`, the function computes `EDI` as follows:
+
+- If global `0x1400984B4` is zero, `EDI = 0`.
+- If it is nonzero and `0x1400969AC == 3`, it calls `0x140030F10` and uses its result.
+- If it is nonzero and `0x1400969AC == 1`, it uses the boolean result of that selector comparison.
+- Otherwise `EDI = 0`.
+
+When the incoming `ECX` argument (saved in `EBP`) is nonzero, the function calls `0x140019BA0(EDI, 1)`. This is a distinct call mode from the `EDX = 0` calls above and matches the helper's alternate branch behavior. The function then continues to derive a value from global `0x1400984B8` or helper `0x14001B530`; that returned value is not itself proof of a registry write.
+
+**Cross-reference summary**
+
+| Caller region | Arguments to `0x140019BA0` | Static context |
+|---|---|---|
+| `0x140019CBD` | `(r15d, 0)` at two call sites | Mode/profile handler; convertible state and profile selection |
+| `0x14001B2F0` | `(ebp, 0)` | Separate mode/state handling path |
+| `0x14001B670` | `(EDI, 1)` | Conditional re-application using AC/DC-derived state |
+
+**Evidence status: Confirmed (static disassembly and call-site cross-references).** The four call instructions, argument setup, and nearby branch/data-flow observations are directly visible. It is reasonable to describe these as mode/profile handling and conditional re-application paths based on their code context, but their exact external trigger (user action, power notification, resume, service callback, or another event) is not established by this static evidence.
+
+**Updated immediate priorities:**
+
+1. Recover the caller chain above `0x140019CBD`, `0x14001B2F0`, and `0x14001B670` to identify their registration/dispatch paths and external triggers.
+2. Decode the global state variables that gate the paired helper, particularly `0x1400984A8`, `0x1400984AC`, `0x1400984EC`, `0x1400984A0`, `0x1400984B0`, and `0x1400984B4`.
+3. Trace the values passed to `0x140019400` and `0x140044A10` back to their UI, registry-read, or device-notification sources.
+4. Follow `0x14001ABC0` and the subsequent AML transport path to determine how selected profile values reach `DEVS(0x00110019)` and `FANL()`.
+

@@ -1,0 +1,6 @@
+machine=0x014C
+sections=3
+stripped_size=0x1A8
+image_base=0x1A800007320
+entry_rva=0x644
+entry_va=0x1A800007964

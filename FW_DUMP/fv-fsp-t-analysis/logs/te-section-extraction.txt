@@ -1,0 +1,40 @@
+
+===== PRIMARY =====
+File: /home/u/code/FW_DUMP/UEFIExtract/FV/13 -- FV_FSP_T.dump/0 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D/1 5B94E419-C795-414D-A0D4-B80A877BE5FE/1 TE image section/body.bin
+Size: 29536
+Machine: 0x014C
+Sections: 3
+StrippedSize: 0x1A8
+Stripped delta: 0x180
+ImageBase: 0x1A800007320
+EntryPoint RVA: 0x644
+EntryPoint VA: 0x1A800007964
+.text: VA=0x220 VSize=0x6556 RawSize=0x6560 RawPtr=0x220 FileOffset=0xA0
+  Output: /home/u/code/FW_DUMP/fv-fsp-t-analysis/sections/primary/.text.bin
+  SHA256: 8e8c95c4e61d0ed2608bb581c21f8e19ae9cc069cd5828a391fd9454b9b72a46
+.data: VA=0x6780 VSize=0xBA0 RawSize=0xBA0 RawPtr=0x6780 FileOffset=0x6600
+  Output: /home/u/code/FW_DUMP/fv-fsp-t-analysis/sections/primary/.data.bin
+  SHA256: be1e9ab402de4f72d3abc849b05c0d7e4ce171c612b3a35f1ff41943038513b9
+.reloc: VA=0x7320 VSize=0x1A8 RawSize=0x1C0 RawPtr=0x7320 FileOffset=0x71A0
+  Output: /home/u/code/FW_DUMP/fv-fsp-t-analysis/sections/primary/.reloc.bin
+  SHA256: 90b6766f537ad01e50eab0e5c78c2f1f5b58deb26e963a55844120fa05bf3c85
+
+===== BACKUP =====
+File: /home/u/code/FW_DUMP/UEFIExtract/FV/22 -- FV_FSP_T_BACKUP.dump/0 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D/1 5B94E419-C795-414D-A0D4-B80A877BE5FE/1 TE image section/body.bin
+Size: 29536
+Machine: 0x014C
+Sections: 3
+StrippedSize: 0x1A8
+Stripped delta: 0x180
+ImageBase: 0x1A800007320
+EntryPoint RVA: 0x644
+EntryPoint VA: 0x1A800007964
+.text: VA=0x220 VSize=0x6556 RawSize=0x6560 RawPtr=0x220 FileOffset=0xA0
+  Output: /home/u/code/FW_DUMP/fv-fsp-t-analysis/sections/backup/.text.bin
+  SHA256: 1acadde3f4ca394cc661f190938fb2fbfe5cc869faf28b8c25970d1259337c72
+.data: VA=0x6780 VSize=0xBA0 RawSize=0xBA0 RawPtr=0x6780 FileOffset=0x6600
+  Output: /home/u/code/FW_DUMP/fv-fsp-t-analysis/sections/backup/.data.bin
+  SHA256: 093c19a424d309d00e902b710da3899d4c201eece5b950edb3eec3837da7c1a9
+.reloc: VA=0x7320 VSize=0x1A8 RawSize=0x1C0 RawPtr=0x7320 FileOffset=0x71A0
+  Output: /home/u/code/FW_DUMP/fv-fsp-t-analysis/sections/backup/.reloc.bin
+  SHA256: 90b6766f537ad01e50eab0e5c78c2f1f5b58deb26e963a55844120fa05bf3c85

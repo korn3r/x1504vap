@@ -48,3 +48,15 @@ A further pass over the remaining IA32 PEIMs found these F894 references. Each i
 
 These extend the F894 consumer set but do not add another `InstallPpi()` descriptor for F894.
 
+
+## FSP-S DxeIpl reference
+
+The IA32 `DxeIpl` image in `FV_FSP_S` is a separate object from the active `FV_BB` DxeIpl:
+
+- Object: `FW_DUMP/objdump-archive/objects/88899ff795983a6efcd5781345ffb1c424ba3fca28cde5ccda7eb5daed9ee4cd/`.
+- F894 GUID bytes: `.data` section-relative offset `0x90`, address `0xFFA839E0`.
+- Code at `0xFFA81B2E` passes that GUID pointer to helper `0xFFA82BCE`.
+- Helper `0xFFA82BCE` calls PEI Services slot `+0x20` (`LocatePpi()`).
+
+This is another F894 consumer. The same image contains an `InstallPpi()` wrapper at `0xFFA82BB2`, but no call to that wrapper was identified in the inspected code; the F894 GUID is used by the `LocatePpi()` path, not demonstrated as an installed PPI.
+

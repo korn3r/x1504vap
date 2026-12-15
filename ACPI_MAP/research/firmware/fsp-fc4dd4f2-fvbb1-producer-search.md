@@ -1,0 +1,121 @@
+# FC4DD4F2 PPI Producer Search — FV_BB1 Backup Follow-up
+
+Recorded: 2026-12-15
+
+Status: The additional raw GUID occurrence in the FV_BB1 backup Volume Top File has been inspected. It is not currently attributable to an InstallPpi() call or to a producer PEIM. The primary FV_BB1 counterpart was not found in the indexed object archive during this pass.
+
+## 1. Target GUID
+
+UEFI GUID:
+
+```
+FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9
+```
+
+Raw bytes:
+
+```
+F2 D4 4D FC 9E 17 F8 41 9D 6D FA D6 F9 D7 B8 B9
+```
+
+The known consumer remains FspGlobalDataInitPei, which calls LocatePpi() for this GUID and stores the returned interface pointer at A9B114C4 context +0x58. RomDataMigration later relocates 0xE0 bytes from that pointer.
+
+## 2. FV_BB1_BACKUP Volume Top File occurrence
+
+Object:
+
+- SHA-256: `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`
+- Source: `17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/14 Volume Top File/1 TE image section/body.bin`
+- Image: IA32 TE, image base `0xFFFFA? ` (see metadata for exact section layout)
+- .data VA base: `0xFFFFE118`
+- .data section raw file: `sections/03_.data.bin`
+- GUID section offset: `0x48`
+- GUID VA: `0xFFFFE160`
+
+The exact GUID is present at .data offset +0x48.
+
+## 3. Code-reference audit
+
+The entire archived disassembly for this object was searched for:
+
+- The GUID address `0xFFFFE160`.
+- The containing nearby data addresses `0xFFFFE118`, `0xFFFFE124`, `0xFFFFE128`, `0xFFFFE12C`, `0xFFFFE130`, `0xFFFFE134`, `0xFFFFE138`, `0xFFFFE13C`, and `0xFFFFE150`.
+- PEI Services calls through the InstallPpi() slot at table offset +0x18.
+- The raw 4-byte pointer `60 E1 FF FF` in the archived .text section.
+
+Results:
+
+- No instruction in the disassembly directly references `0xFFFFE160`.
+- No raw `0xFFFFE160` pointer was found in the 12,800-byte .text section.
+- No raw target GUID byte sequence was found in .text.
+- The visible LocatePpi() calls in this object use other GUID addresses:
+  - `0xFFFFE140` at `0xFFFFBAFE` and `0xFFFFC908`.
+  - `0xFFFFE1B0` at `0xFFFFBDAD`.
+  - `0xFFFFE1D0` at `0xFFFFBDF0`.
+- No InstallPpi() call using the target GUID was identified.
+
+One use of `0xFFFFE118` occurs at `0xFFFFBAA3`. The code computes a source pointer from a structure at [EDI+0x14]/[EDI+0x18], compares it with `0xFFFFE118`, and, if different, copies exactly `0x24` bytes into `0xFFFFE118` using a memmove-style helper. This makes the first 0x24 bytes at .data base a runtime copy destination. The target GUID at +0x48 lies outside that copied range.
+
+### Interpretation
+
+The static bytes around `0xFFFFE118` superficially resemble fields that could occur in an EFI_PEI_PPI_DESCRIPTOR (Flags, Guid pointer, Ppi pointer). However, the first 0x24 bytes are explicitly overwritten by a runtime copy, and no code reference to the target GUID pointer at `0xFFFFE160` was found. It would therefore be incorrect to label this as a proven PPI descriptor or producer registration.
+
+The target GUID occurrence is currently an **unreferenced data occurrence** in this archived image. It may be unused, referenced indirectly through a structure not resolved by the current disassembly, or associated with code/data not present in this object. Its role remains **Unknown**.
+
+## 4. FvBb1Pei and RomLayoutPei cross-check
+
+Two other modules from the same FV_BB1_BACKUP volume were inspected:
+
+### FvBb1Pei
+
+- Object SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`
+- Source: `17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/5 FvBb1Pei/1 TE image section/body.bin`
+- Contains a LocatePpi() call at `0xFFFCCDB8), using GUID address `0xFFFCD064).
+- No target GUID byte occurrence was found in the repository-wide archived .data scan.
+- No InstallPpi() call for FC4DD4F2 was identified.
+
+### RomLayoutPei
+
+- Object SHA-256: `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`
+- Source: `17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/6 RomLayoutPei/1 TE image section/body.bin`
+- Contains a LocatePpi() call at `0xFFFCD423), using GUID address `0xFFFD33BC).
+- Contains an InstallPpi() call at `0xFFFCD673), passing descriptor-list address `0xFFFD342C).
+- This InstallPpi() call is not a match for FC4DD4F2: the target GUID is not present in this module's archived .data section, and the descriptor's GUID field has not been resolved to FC4DD4F2.
+- The module also contains unrelated CPU feature and resource-management paths; those do not establish the target PPI producer.
+
+These checks are negative evidence only for the inspected modules and archived sections.
+
+## 5. Primary FV_BB1 counterpart
+
+The repository's indexed object archive contains metadata entries for the modules under `FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD`. The GitHub code-search pass for the exact volume GUID and `FV_BB1.dump` did not surface a primary-volume object.
+
+This does not prove that the primary FV_BB1 image is absent from every repository path or raw firmware artifact. It means only that a corresponding primary object could not be established from the indexed object metadata searched in this pass. A primary-versus-backup byte comparison is therefore still pending.
+
+## 6. Evidence assessment
+
+**Confirmed**
+
+- The target GUID occurs at .data offset +0x48 / VA `0xFFFFE160` in the FV_BB1_BACKUP Volume Top File object.
+- The object's .text contains no direct reference to that address and no raw pointer to it.
+- The visible LocatePpi() calls in this object use other GUID addresses.
+- The inspected FvBb1Pei and RomLayoutPei modules do not establish an FC4DD4F2 producer.
+- RomLayoutPei does contain an InstallPpi() call, but its relationship to FC4DD4F2 is not established.
+
+**Inferred**
+
+- The Volume Top File GUID occurrence may be an unused or indirectly consumed constant. No stronger interpretation is currently justified.
+
+**Unknown**
+
+- Whether the primary FV_BB1 image contains the same Volume Top File or related module.
+- Whether the target GUID is referenced indirectly by runtime data, a descriptor list, or an external PEIM.
+- Which PEIM installs FC4DD4F2.
+- The semantic structure of the 0xE0-byte PPI interface.
+
+## 7. Next steps
+
+1. Obtain or locate the primary FV_BB1 extracted image and compare its module inventory against FV_BB1_BACKUP.
+2. Resolve the InstallPpi() descriptor passed by RomLayoutPei at `0xFFFD342C`; record its actual GUID and interface pointer to rule it in or out precisely.
+3. Inspect the full source volume's FFS dependency-expression sections for FC4DD4F2, not only PE32 .data sections.
+4. Scan complete extracted firmware-volume bytes for the target GUID and its pointer references, including FFS raw/depex sections and compressed payloads.
+5. Search for a PEIM that allocates or initializes a 0xE0-byte data block before the FspGlobalDataInitPei LocatePpi() call.

@@ -1398,3 +1398,77 @@ These are structural observations only. The callback's full contract, the meanin
 - Whether this GUID is related to either BIOSGuard PPI already under investigation.
 
 This additional notification is not evidence that `BiosGuardPolicyOverride` installs the GUID; it is a registration by a consumer.
+
+
+## 2026-12-15 Follow-up: F894643D PPI Consumers in BootGuardPei and CryptoPei
+
+Raw `.data` inspection and call-site correlation identified two additional IA32 PEI consumers of PPI GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+
+### 1. BootGuardPei
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8/`
+
+Metadata:
+- TE, IA32.
+- Image base: `0xFFCC2E20`.
+- `.data` RVA: `0x21A0`, raw size `0x6A0`.
+
+The GUID occurs at `.data` section-relative offset `0x20`, i.e. RVA `0x21C0`, absolute disassembly address `0xFFCC4FE0`. Raw bytes:
+
+```
+3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+```
+
+At disassembly address `0xFFCC3191-0xFFCC3197`, the code pushes `0xFFCC4FE0` and calls PEI Services table slot `+0x20`, matching `LocatePpi()`.
+
+Therefore `BootGuardPei` is a confirmed consumer of PPI `F894643D-...`.
+
+The same module also registers notification descriptor(s) through slot `+0x24), but the inspected descriptor at `0xFFCC5010` points to a different GUID address (`0xFFCC4FC0)); it must not be attributed to `F894643D-...` without further evidence.
+
+### 2. CryptoPei
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/16dcb8b512a33d11f8931aa6b92aada02fe8fa2c7c830debeb922b53faf276cd/`
+
+Metadata:
+- TE, IA32.
+- Image base: `0xFFCC9E9C`.
+- `.data` RVA: `0x6A0), raw size `0xA00`.
+
+The GUID occurs at `.data` section-relative offset `0x10`, i.e. RVA `0x6B0`, absolute disassembly address `0xFFCCA54C`. Raw bytes:
+
+```
+3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+```
+
+At disassembly address `0xFFCCA33D-0xFFCCA345`, the code pushes `0xFFCCA54C` and calls PEI Services table slot `+0x20), matching `LocatePpi()`.
+
+Therefore `CryptoPei` is also a confirmed consumer of PPI `F894643D-...`.
+
+The same `.data` section begins with a separate GUID at RVA `0x6A0`:
+`7DCE671B-C223-446A-A705-ED637AAF6771`.
+A later call at `0xFFCCA399-0xFFCCA3A1` passes that separate GUID pointer to `LocatePpi()`. The notification descriptor at RVA `0x6C0` references the separate GUID, not the `F894643D-...` GUID at RVA `0x6B0`.
+
+### 3. Updated F894643D consumer inventory
+
+The following modules now have explicit code-to-GUID-pointer-to-raw-bytes evidence for PPI `F894643D-C449-42D1-8EA8-85BDD8C65BDE`:
+
+| Module | Evidence |
+|---|---|
+| `BiosGuardVerifyRomImage` | `LocatePpi()` at function `0xD56`, GUID RVA `0x4B60`; conditional `NotifyPpi()` registration. |
+| `BiosGuardPolicyOverride` | `LocatePpi()` at RVA `0x93F`, GUID RVA `0xED0`; conditional `NotifyPpi()` descriptor at RVA `0xDE0`. |
+| `BootGuardPei` | `LocatePpi()` at absolute disassembly address `0xFFCC3197`, GUID RVA `0x21C0`. |
+| `CryptoPei` | `LocatePpi()` at absolute disassembly address `0xFFCCA345`, GUID RVA `0x6B0`. |
+
+This makes `F894643D-...` a shared dependency across multiple Boot Guard / BIOS Guard / Crypto PEI components. It still does not identify the provider.
+
+### 4. Provider status
+
+**Confirmed:** four separate modules call PEI Services `LocatePpi()` with a pointer whose raw bytes decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+
+**Not confirmed:** any module calling PEI Services `InstallPpi()` with a descriptor for this GUID. The GUID's repeated presence in consumer modules is not provider evidence.
+
+The next provider search should prioritize the PEI modules and FSP components that initialize cryptographic services and Boot Guard dependencies, while tracing candidate installation descriptors rather than searching only for the GUID as text.

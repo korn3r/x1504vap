@@ -1838,3 +1838,16 @@ Important correction: `0x1400019C0` is not this WMI callback. It is passed by th
 Combining the existing AML event map with this registration gives the static path: `ATKD.IANE(code)` → `IANQ(code)` → `Notify(ATKD, 0xFF)` → WMI event GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C` → callback `0x140002030` → DWORD queue → `KeSetEvent` → application `DeviceIoControl(0x222408)`. This is a static crosswalk; Windows runtime delivery and any particular event-to-selector mapping remain unverified.
 
 Full trace: [AsusWmiAcpi WMI notification registration and WNODE callback](windows-driver-wmi-notification-registration-followup.md).
+
+
+#### 13.11.24. Event 0x9D source: DSDT `_Q69` → DesktopFan normalization
+
+The exact firmware source for notification `0x9D` is now identified in `ACPI_DUMP/dsdt.dsl`: `_Q69` (lines 143519–143523) sets `P80B = 0x9D` and calls `QLIB(0x34)`. The `QLIB` switch case `0x34` (lines 143266–143271) checks `ATKP` and then calls `ATKD.IANE(0x9D)`. This is a direct static AML mapping, conditional on `ATKP`.
+
+Combining the WMI callback registration and IOCTL queue trace: `IANE(0x9D)` → firmware event queue / `Notify(ATKD, 0xFF)` → WMI event GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C` → driver callback `0x140002030` → little-endian DWORD `0x9D` → IOCTL `0x222408` → application dispatcher `0x1400059A0`.
+
+Selector `0x9D` maps to handler `0x140005D7F`, which calls `0x14001D1C0`. In the `0x222408` worker path, the application passes EDX = 0 as the second dispatcher argument. The `0x9D` handler transforms this to `0x14001D1C0` arguments `(ECX=0, EDX=2, R8D=1)`, selecting the normalization/reconciliation branch (first argument zero), not the explicit nonzero setter branch. The routine reads the cached/registry DesktopFan selection, applies capability-dependent normalization, sends `DEVS(0x0011001C, selected)` and persists only if the normalized value differs. The current DSDT's `DSTS(0x0011001C)` returns zero, so the capability gate can prevent the request from progressing.
+
+The Linux generic ASUS WMI keymap also maps event `0x9D` to `KEY_FN_F`. This is a numeric event-code cross-check, not proof of identical Windows/Linux product semantics. No Windows runtime delivery or fan-mode change was observed.
+
+Full crosswalk: [Event 0x9D: DSDT `_Q69`, ATKD WMI, and Windows DesktopFan reconciliation](windows-driver-9d-fn-f-desktopfan-crosswalk.md).

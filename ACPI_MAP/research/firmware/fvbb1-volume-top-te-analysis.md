@@ -157,5 +157,5 @@ Known callers:
 1. Trace the caller of the Volume Top image's entry point and the path that supplies XMM6.
 2. Identify the owner of the outer object at XMM6+4 and trace where its PD_T pointer is initialized.
 3. Search the FSP-M, FSP-S, FV_BB, FV_BB1, and backup images for ADLU/PD_T initialization and the FC4DD4F2 descriptor.
-4. Compare the PD_T pointer with A9B114C4 context `+0x58` and the `0xE0)-byte RomDataMigration source.
+4. Compare the PD_T pointer with A9B114C4 context `+0x58` and the `0xE0`-byte RomDataMigration source.
 5. Find the code that consumes the returned descriptor list or calls InstallPpi() on it.

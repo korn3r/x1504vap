@@ -69,7 +69,7 @@ Standard SHA-256 initial constants were also found in BiosGuardRecovery and Bios
 ### Observed, but Semantics Not Established
 
 - The 32 bytes at offset `+0x30` are an expected SHA-256 digest.
-- The additional 16-byte check is part of an authenticity/integrity check.
+- A separate 16-byte equality check is performed after the SHA-256 comparison; its semantic purpose is unknown.
 - GUID `4A3CA68B-7723-48FB-803D-578CC1FEC44D` identifies a BiosGuard-related record.
 - HOB `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` contains data used by both modules.
 
@@ -125,7 +125,7 @@ After the interface call:
 - EDI is loaded from the stack argument at `[ESP+0xA0]`;
 - EBX is computed as `EBP + EDI - 0x800`;
 - helper `0x6EA` obtains a pointer through an IDTR-relative indirection and a method call at interface offset `+0x30`;
-- helper `0x738` searches a sequence using the two GUIDs prepared on the stack; its result is stored at local `[ESP+0x3C]`.
+- helper `0x738` searches the HOB list for the first GUID (`66F0C42D-...`) only; its result is stored at local `[ESP+0x3C]`. The second GUID (`4A3CA68B-...`) is used later by `0x7DB` to compare the first 16 bytes at `[EBX]`.
 
 If this search returns null, the function returns status `0x8000000E`.
 
@@ -376,3 +376,10 @@ The additional analysis supports describing the 0x85B path as a sequence of buff
 ### Clarification on the 0x100-byte reversal
 
 At `0x8A4-0x8BE`, the loop performs exactly 128 swaps between offsets `i` and `0xFF-i`, for `i = 0..127`. This reverses the order of all 256 bytes. It is not merely a 16-bit, 32-bit, or 64-bit endian conversion. The reason for the transformation remains unknown.
+
+
+### GUID-use clarification from the complete helper body
+
+The helper body at `0x738-0x766` confirms it receives one GUID pointer in ECX, repeatedly locates HOB type `0x0004` through `0x715`, and compares that one GUID with the 16 bytes at HOB offset `+0x08`. In `0xD56`, ECX points to the first local GUID, `66F0C42D-...`.
+
+The second local GUID, `4A3CA68B-...`, is not passed to `0x738`. It is compared later by `0x7DB` against the 16-byte value at `[EBX]` (`0xEA8-0xEA6) in the control-flow listing). This is consistent with the earlier SecSMIFlash observation that the second GUID is used to identify a record/structure in candidate memory regions. The record's exact format and semantic role remain unproven.

@@ -459,6 +459,23 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 **Finding / limitation:** SS03's `GroupPosition=2` is an apparent OEM firmware inconsistency. A value of `3` would align SS03 with HS03 and the other observed peer pairs, but physical routing has not been independently verified and the corrected ACPI value has not been tested. This remains a documented finding, not a pending change to the active firmware configuration.
 
+### 4.25 ASUS SMM FanOverboost / SMI 0xAA — Research Only
+
+**Status:** Static firmware/driver research is in progress; no dedicated subsystem page has been created. The evidence and open questions are tracked in [ASUS SMM FanOverboost research](../research/asus-smm-fanoverboost.md).
+
+**Confirmed from the examined AML and PE32 disassembly:**
+- The Windows FanOverboost fallback reaches ACPI SMI command `0xAA) with request key `(0x9603, 1)`; the request also carries `0x00110018) and `1` as additional fields.
+- AsusSmmService handles SMI `0xAA) and dispatches its internal callback records by the first two DWORDs.
+- AsusSmmService publishes a custom registration interface under GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76); method `+0x10) is the callback-registration helper.
+- AsusWmiAtkDxeSmmCoreBin locates this interface and calls method `+0x10) to register a different key, `(0x96FA, 2)), with callback pointer `0x12A8).
+
+**Unknown / not established:**
+- Which module registers the FanOverboost key `(0x9603, 1)) and which callback implements it.
+- Whether the two additional request DWORDs are callback parameters and what hardware state the callback changes.
+- Whether the other modules that consume or search ASUS SMM interfaces participate in this specific registration path.
+
+**Evidence boundary:** These are static call-path findings. The confirmed `(0x96FA, 2)) registration is not the FanOverboost key and must not be conflated with SMI `0xAB). No runtime SMM callback execution has been demonstrated.
+
 ## 5. Additional Research Candidates
 
 These topics are not yet established as separate documentation requirements:

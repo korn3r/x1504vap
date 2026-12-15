@@ -585,3 +585,8 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.39 Input worker handle origin traced to its caller
 
 **Status:** Confirmed static handle data flow; exact API/path unresolved. In the caller around `0x140027B86–0x140027C97`, string address `0x1400813D0` is passed to IAT `0x1400733F8`; the returned handle is stored in `rbx` and passed as the worker parameter to `CreateThread` at `0x140027C97` (start routine `0x140027D70`). The worker retains it in `rsi` and uses it for repeated `0x1000`-byte read-style calls. The UTF-16 string inventory contains `\\.\ATKACPI\ASLDSRV` and `ATKWMIACPIIO`, but the address-to-string mapping for `0x1400813D0` is not established; neither exact path nor IAT API name is claimed. See [Input worker handle-origin follow-up](../research/windows-driver-input-worker-handle-origin-followup.md).
+
+
+### 4.40 Kernel IOCTL 0x222408 handler inspected
+
+**Status:** Confirmed static disassembly. The driver's PAGE dispatch routine at `0x1400070B0` maps IOCTL `0x222408` to handler `0x140001D88`. The handler checks a per-file context pointer and stored process ID, requires at least four output bytes, calls helper `0x140002A50`, returns a DWORD with `IoStatus.Information = 4`, and conditionally signals a kernel event through `KeSetEvent` (IAT `0x140004070`). It completes the IRP through `IofCompleteRequest`. This is a four-byte query/result path, not evidence that this IOCTL carries the 32-byte records read by user-mode worker `0x140027D70`. See [IOCTL 0x222408 kernel-handler follow-up](../research/windows-driver-ioctl-222408-kernel-handler-followup.md).

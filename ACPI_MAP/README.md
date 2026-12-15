@@ -36,7 +36,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 ## Active Research
 
 - [Windows Driver Analysis](research/windows-driver-analysis.md) — primary active priority: map the Windows ASUS driver stack, companion software, IOCTL/WMI interfaces, and their firmware relationships.
-- [ASUS SMM Runtime Services Shadow Table](research/smm-runtime-services-shadow-table.md) — static analysis of `SmmRsTableGuid`, ASUS NVRAM reads (`MFG0`, `CNFG`, `CA1*`), the conditional `MFG0` restore/write path in `AsusDxeSmmNvram`, and the SMM-variable-protocol `CNFG` writer.
+- [ASUS SMM Runtime Services Shadow Table](research/smm-runtime-services-shadow-table.md) — static analysis of `SmmRsTableGuid`, ASUS NVRAM reads (`MFG0`, `CNFG`, `CA1*`), and the conditional `MFG0` restore/write path from an FV at `0xFF090000`.
 
 ## Documentation Principles
 

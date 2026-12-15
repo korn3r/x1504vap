@@ -502,3 +502,10 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - Why the Windows application retains these branches when the inspected firmware returns zero.
 
 **Evidence boundary:** Static source/disassembly only. Runtime WMI success and actual Windows branch execution have not been observed.
+
+
+### 4.27 DesktopFan registry value identity resolved
+
+**Status:** Confirmed by PE image string extraction and static registry-helper disassembly. The UTF-16 literal at VA `0x14007FB88` is `DesktopFan`; the subkey literal at VA `0x140085880` is `HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`. Helper `0x140044430` opens the key, and `0x140044520` calls `RegQueryValueExW`. The helper `0x14001D4E0` reads the `DesktopFan` DWORD and accepts values 0..3, defaulting to zero.
+
+This setting is distinct from `QuietFan` and `QuietFanDC`. The DSDT's matching DEVS handler for `0x0011001C` still returns zero. Full analysis: [ATKD Device IDs 0x0011001A / 0x0011001C follow-up](../research/windows-driver-11001a-11001c-followup.md).

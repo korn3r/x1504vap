@@ -289,7 +289,7 @@ The first-pass IOCTL contracts, the application-side `0x22240C` wrapper, and the
 2. **Trace battery charging policy UI:** follow the callers of `0x140006EB0` for Device ID `0x00120057`, map application values to `SRSC()` values `0x50`, `0x64`, and `0x80`, and correlate the UI labels with DSDT/EC state.
 3. **Finish keyboard-backlight control:** trace the application-side caller(s) of `0x140030900` and the value passed to `DEVS(0x00050021, value)`; decode how the `GLKB()` result is converted into UI level/on-off state.
 4. **Resolve remaining WMI IDs:** investigate `0x00110053`, `0x00110054`, and `0x00110039`. The current DSDT `ATKD.WMNB` dispatcher has no direct literal branch for the first two; inspect `WCHK()`, `W15H()`, `WNVA/WNVB/WNVC`, and possible SMM routing before assigning meanings.
-5. **Resolve the generic SMI feature IDs:** trace the UI callers for `0x00110053`, `0x00110054`, and `0x00110039`, then inspect the firmware/SMM implementation behind the DSDT's port-`0xB2` command `0xAA` handoff. The AML request envelope is documented in Section 13.10, but the SMM handler and feature semantics remain unknown.
+5. **Resolve the generic SMI feature IDs:** trace the UI callers for `0x00110053`, `0x00110054`, and `0x00110039`, then trace the callback-list population and per-feature handler registrations in the BIOS 315 SMM modules. The generic `0xAA` callback and its `WNVA..WNVD` envelope are now correlated in Section 13.10.6; per-ID handlers and feature semantics remain unresolved.
 6. **Decode additional selectors and payloads:** trace `OSVR`, `INIT`, `SFUN`, and `WDOG` callsites, plus variable-length payloads and any helper paths not covered by the current DSTS/DEVS inventory.
 6. **Continue package-wide coverage:** after the AsusOptimization/AsusWmiAcpi path is mapped, inspect the remaining ASUS drivers and clients (`AsusSAIO.sys`, `bsitf.sys`, related services and executables) without assuming they share the same interface.
 
@@ -1251,7 +1251,7 @@ For the current identifiers:
 | `0x00110054` | Eight-byte result; parses three ordered 16-bit values and bit 21 | Generic `WCHK(Zero, ID)` → SMI | Feature identity Unknown |
 | `0x00110039` | Four-byte result; checks bit 16 and low word == 1 | Generic `WCHK(Zero, ID)` → SMI | Feature identity Unknown |
 
-The next step for these IDs is to identify the enclosing UI-facing functions and the SMM handler's interpretation of `WNVA/WNVB/WNVC/WNVD`. The current evidence does not justify naming the feature.
+The generic SMM callback's dispatch envelope is now correlated with the DSDT fields in Section 13.10.6. The next step is to locate the callback-list population and identify the per-ID handlers; the current evidence still does not justify naming these features.
 
 
 #### 13.10.6. Cross-correlation with the BIOS AsusSmmService callback

@@ -59,6 +59,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [Windows DesktopFan read/write state path](research/windows-driver-desktopfan-state-path-followup.md) — traces the registry read/write helpers, initialization and capability gates, the internal selector-0x9D setter/normalization path, and the DSDT zero-capability consequence.
 
+- [Windows AsusWmiAcpi IOCTL 0x222408 notification queue](research/windows-driver-ioctl-222408-notification-queue-followup.md) — traces the four-byte dequeue request, process-bound event context, 13-entry FIFO/drop-oldest behavior, and the bridge into the application dispatcher.
 - [Windows DesktopFan dispatcher and API-registration follow-up](research/windows-driver-desktopfan-dispatch-registration-followup.md) — maps internal selector `0x9D` to the DesktopFan setter and documents dispatcher callers without misidentifying the selector as an external API name.
 
 ## Documentation Principles

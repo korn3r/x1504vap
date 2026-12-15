@@ -1659,3 +1659,39 @@ The four callback storage locations (`0x140099110`, `0x140099118`, `0x140099120`
 2. Recover the function pointers' targets and inspect their prototypes/argument use.
 3. Identify the GUID strings at `0x140083E50`, `0x140083EA0`, `0x140083EF0`, and `0x140083F40` from the mapped PE image or a string dump that preserves virtual addresses.
 4. Correlate the two callback pairs with the QuietFan and QuietFanDC state paths only after their registration and target functions are identified.
+
+#### 13.11.13. GUID constants and callback-slot storage
+
+The PE image was inspected directly (the checked-in `AsusOptimization.exe`). The four UTF-16 strings passed to the GUID comparison helper resolve as follows:
+
+| VA | GUID text | Role visible in `0x14001ABC0` |
+|---|---|---|
+| `0x140083E50` | `{FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFF}` | Initial GUID supplied to the first callback; also one comparison case |
+| `0x140083EA0` | `{961CC777-2547-4F9D-8174-7D86181B8A7A}` | Comparison case mapped to classification `0` |
+| `0x140083EF0` | `{00000000-0000-0000-0000-000000000000}` | Comparison case mapped to classification `1`; also selected as a follow-up GUID string |
+| `0x140083F40` | `{DED574B5-45A0-4F42-8737-46345C09C238}` | Comparison case mapped to classification `2`; also selected as a follow-up GUID string |
+
+If the GUID returned through the first callback matches none of the three non-sentinel comparison cases, the initialized classification remains `3`. Thus the helper classifies the GUID produced by the first callback into four observed classes: `0`, `1`, `2`, or fallback `3`.
+
+The first callback receives a pointer to a mutable GUID structure initialized from the all-`F` sentinel. After the callback returns, the function formats that same structure with `StringFromGUID2` and compares the resulting text against the constants above. This establishes a GUID-by-reference callback contract; it is not merely a scalar-returning query.
+
+If the computed classification differs from the requested/derived target class, the function builds a second GUID string (the all-zero GUID for target class `1`, or the `DED574B5...` GUID for target class `2`), parses it with `IIDFromString`, and passes the resulting GUID structure to the second callback. It returns `1` after that second callback is invoked; otherwise it returns `0`.
+
+**Callback-slot storage:** the four callback slots lie in the virtual-only tail of the PE `.data` section:
+- `.data` RVA: `0x96000`;
+- `.data` virtual size: `0x5B8C`;
+- `.data` raw size: `0x1000`;
+- slot RVAs: `0x99110`, `0x99118`, `0x99120`, and `0x99128`.
+
+All four slots are beyond the raw-backed portion of `.data` and therefore begin as zero-initialized image memory (BSS/virtual tail), rather than containing statically initialized function pointers in the file. A full textual scan of the checked-in `functions2.txt` (48,978 lines) finds references to these slots only at the null checks and indirect call sites in `0x14001ABC0`; it does not show direct stores to them.
+
+This narrows the registration question: the callback pointers must be populated dynamically (or the current disassembly omits the code path that performs registration). The present evidence does not identify their targets or prove that registration succeeds at runtime. Do not infer callback identities from the GUID constants alone.
+
+**Evidence status:**
+- **Confirmed (PE image + static disassembly):** exact GUID strings, comparison outcomes/classification values, callback argument shape, BSS placement, and absence of direct slot references other than null checks/indirect calls in the checked-in disassembly listing.
+- **Unknown:** dynamic registration mechanism, callback target addresses, and semantic meaning of each GUID/classification in the ASUS software stack.
+
+**Next steps**
+1. Search for indirect or table-based registration paths that could populate the four BSS slots without a direct absolute-address reference in the current disassembly listing; inspect module initialization, TLS callbacks, and any cross-module registration interface.
+2. Inspect callers of `0x14001ABC0` to determine the source and expected range of `ECX` (requested/derived class) and `EDX` (profile selector), without assigning semantic names to these arguments prematurely.
+3. Correlate the GUID constants with other ASUS binaries and the AML/WMI interface only after the callback contract or matching GUID use is independently found.

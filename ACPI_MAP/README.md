@@ -59,6 +59,8 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 
 - [Windows DesktopFan read/write state path](research/windows-driver-desktopfan-state-path-followup.md) — traces the registry read/write helpers, initialization and capability gates, the internal selector-0x9D setter/normalization path, and the DSDT zero-capability consequence.
 
+- [Windows DesktopFan dispatcher and API-registration follow-up](research/windows-driver-desktopfan-dispatch-registration-followup.md) — maps internal selector `0x9D` to the DesktopFan setter and documents dispatcher callers without misidentifying the selector as an external API name.
+
 ## Documentation Principles
 
 The documentation distinguishes between:

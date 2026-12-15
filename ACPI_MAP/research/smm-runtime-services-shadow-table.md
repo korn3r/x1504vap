@@ -141,7 +141,7 @@ Treat this first scan as an observed GUID comparison, not proof of interface con
 - Helper `0x1B44` scans the SMST configuration-table array using count at `SMST+0x98`, array at `SMST+0xA0`, and stride `0x18`.
 - Its comparison helper `0x1B90` compares the record GUID with the constant at `0x20F0`; on a match, `0x1B44` returns the pointer at `record+0x10`.
 - The caller selects that pointer over the original Runtime Services pointer and saves it in global `0x21D8` (`0x1708–0x1724`).
-- At `0x1848–0x1895`, a later routine loads `0x21D8` and calls the function at offset `+0x48), passing a variable name, vendor GUID, attributes pointer, data-size pointer (initialized to `0x100`), and data buffer.
+- At `0x1848–0x1895`, a later routine loads `0x21D8` and calls the function at offset `+0x48`, passing a variable name, vendor GUID, attributes pointer, data-size pointer (initialized to `0x100`), and data buffer.
 
 For an `EFI_RUNTIME_SERVICES`-shaped table, offset `+0x48` is `GetVariable` (header size `0x18`, then method slots: GetTime `+0x18`, SetTime `+0x20`, GetWakeupTime `+0x28`, SetWakeupTime `+0x30`, SetVirtualAddressMap `+0x38`, ConvertPointer `+0x40`, GetVariable `+0x48`). If `SmmRsTable` was found, this call reaches RuntimeSmm's stub at `0x1410`, which returns `EFI_UNSUPPORTED`. The caller tests the returned status and takes its error path when the call fails.
 
@@ -166,11 +166,24 @@ The module also obtains `EFI_SMM_BASE2_PROTOCOL` and `EFI_SMM_ACCESS2_PROTOCOL`.
 - Function at `0x16A4` calls the selected table's `+0x48` slot (GetVariable) twice:
   - `0x170B–0x1719`: variable name at `0x2148` (`CA1`), vendor GUID at `0x2080`;
   - `0x1762–0x1770`: variable name at `0x2138` (`CAL1`), same vendor GUID.
-- A later loop at `0x185E–0x1898` makes up to four additional GetVariable calls using the same vendor GUID and a table of variable-name pointers.
+- A later loop at `0x185E–0x1898` makes up to four additional GetVariable calls using the same vendor GUID and a table of variable-name pointers. The four UTF-16 names in the data are `CA14` (`0x2158`), `CA16` (`0x2168`), `CA15` (`0x2178`), and `CA17` (`0x2188`).
 
 The GUID bytes at `0x2080` are `06 93 B8 91 AC 5B E0 4A AA B3 20 7E C1 2E 98 9B`, i.e. `91B89306-5BAC-4AE0-AAB3-207EC12E989B`. This is the same ASUS variable namespace used by the `MFG0` query in AsusWmiToProtocol.
 
-**Confirmed:** AsusWMIMethod is another consumer of the SMM shadow table. It routes reads of `CA1` and `CAL1` (and up to four additional table-selected names) through the table's GetVariable slot. If RuntimeSmm's table is selected, those reads return `EFI_UNSUPPORTED`.
+**Confirmed:** AsusWMIMethod is another consumer of the SMM shadow table. It routes reads of `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17` through the table's GetVariable slot. If RuntimeSmm's table is selected, those reads return `EFI_UNSUPPORTED`.
+
+
+
+### 3.5 AsusAppDxeSmm — CNFG read through the ordinary Runtime Services pointer
+
+- Module: `AsusAppDxeSmm`, FFS index 173.
+- PE32 SHA-256: `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903`.
+- At `0x8EE–0x906`, the code passes the vendor GUID at `0x1C60` and UTF-16 variable name at `0x1EA8` to helper `0x1A10).
+- The string at `0x1EA8` is `CNFG`; the GUID bytes at `0x1C60` are the same `91B89306-5BAC-4AE0-AAB3-207EC12E989B` vendor GUID.
+- Helper `0x1A10` calls the ordinary Runtime Services pointer saved at global `0x2308`, slot `+0x48` (GetVariable). It does not use the SmmRsTable pointer: the module's globals at `0x2300` and `0x2308` are copied directly from the incoming `EFI_SYSTEM_TABLE` BootServices and RuntimeServices fields.
+- The caller requires the returned data size to equal `0x100`, then tests byte `[buffer+0x70]` against `0xFF` at `0x928–0x92C`.
+
+**Confirmed:** AsusAppDxeSmm reads the `CNFG` variable from the same ASUS vendor-variable namespace using the original Runtime Services pointer. This is evidence of another variable in the namespace, but not evidence that AsusAppDxeSmm consumes or invokes the SMM shadow table.
 
 
 ## 4. Record layout observed in consumers
@@ -198,7 +211,8 @@ This is consistent with the standard SMM System Table configuration-table list. 
 - The table consists of a copied 24-byte Runtime Services header and fourteen 8-byte function slots, all assigned to a stub returning `EFI_UNSUPPORTED`.
 - AsusWmiAtkDxeSmmCoreBin selects the located interface pointer instead of its original Runtime Services pointer and saves the choice in global `0x2878`.
 - CryptoSMM function `0x26D0` returns `record+0x10` for a matching GUID; caller `0x230A` selects that result into global `0xEA98`.
-- AsusWmiToProtocol and AsusWMIMethod both select the shadow-table pointer and invoke its `GetVariable` slot. AsusWmiToProtocol reads `MFG0`; AsusWMIMethod reads `CA1`, `CAL1`, and additional names from a local table.
+- AsusWmiToProtocol and AsusWMIMethod both select the shadow-table pointer and invoke its `GetVariable` slot. AsusWmiToProtocol reads `MFG0`; AsusWMIMethod reads `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
+- AsusAppDxeSmm reads `CNFG` from the same vendor GUID namespace using its ordinary Runtime Services pointer, not the shadow table.
 
 ### Inferred
 
@@ -207,8 +221,8 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 ### Unknown / pending
 
-- The exact meanings and data layouts of the ASUS variables `MFG0`, `CA1`, and `CAL1`.
-- The names and semantics of all four additional variable reads in AsusWMIMethod's loop.
+- The exact meanings and data layouts of the ASUS variables `MFG0`, `CNFG`, `CA1`, `CAL1`, `CA14`, `CA16`, `CA15`, and `CA17`.
+- The meaning of the tested data bytes (`MFG0+0x76`, `CNFG+0x70`) and the structures returned by these variables.
 - Whether other consumers invoke additional methods from the fourteen-slot shadow table.
 - Downstream uses, if any, of the pointer returned by AsusWmiToProtocol's lookup paths.
 - Why AsusWmiAtkDxeSmmCoreBin stores the selected pointer in `0x2878` when no later read of that global was found in the current disassembly.

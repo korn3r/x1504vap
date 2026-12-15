@@ -97,3 +97,54 @@ GUID FWKey, передаваемый методу:
 - `FW_DUMP/objdump-archive/objects/588048a25cc0f81fd723f072c953cfca031b243e210013da833d6146eb3d0df9/metadata.json`
 - `FW_DUMP/objdump-archive/objects/588048a25cc0f81fd723f072c953cfca031b243e210013da833d6146eb3d0df9/disassembly.asm`
 - Историческая точка поиска HOB/AMI SMM: `FW_DUMP/chat.txt`
+
+
+## 7. Проверка DXE-кандидатов по фактическим InstallProtocolInterface вызовам
+
+Важное уточнение по AmiTcgPlatformDxe:
+- RVA `0x52F` действительно является вызовом EFI_BOOT_SERVICES.InstallProtocolInterface (слот `+0x80`).
+- GUID по адресу `0x54C0` извлечён из байтов .data:
+  `04 96 93 8C 00 07 15 44 9D 62 11 61 DB 81 64 A6`.
+- EFI_GUID: `8C939604-0700-4415-9D62-1161DB8164A6`.
+- Внешнее сопоставление: `gAmiTcgPlatformProtocolguid`; подтверждается также публичным AMI TCG Platform source mirror.
+- Следовательно, AmiTcgPlatformDxe устанавливает TCG Platform Protocol, а не `gAmiDigitalSignatureProtocolGuid`. Интерфейсный объект передаётся по адресу `0x5740`. Его внутреннюю структуру здесь не разбирали.
+
+Проверены дополнительные PE-модули из FV_MAIN_WRAPPER. Для всех адресов ниже GUID восстановлены из байтов .data, адреса — RVA, как показаны objdump.
+
+### TcgDxe
+- SHA-256: `43ce4db210addf6fb6428008f937214cb856442d2763b595f05ca72a1298fe67`.
+- Два вызова InstallProtocolInterface: RVA `0x1813`, `0x1831`.
+- GUID pointers: `0x4760` и `0x4820`.
+- GUID по `0x4760`: `8C4C9A41-BF56-4627-9E0A-C8386D66115C`.
+- GUID по `0x4820`: `320BDC39-3FA0-4BA9-BF2D-B33F72BA9CA1`.
+- Ни один не совпадает с Digital Signature Protocol GUID.
+
+### Tcg2Dxe
+- SHA-256: `919d4102851902c8f1580868155662017c2e0f6801301158e3a3170f84862824`.
+- Найден вызов InstallProtocolInterface на RVA `0x4DA0`, GUID pointer `0xE390`.
+- GUID: `0325A554-05BE-466B-BC8C-70BE3C9DAFB1`.
+- Внешнее сопоставление: `gAmiTcg2InfoProtocolGuid`.
+- Это TCG2 Info Protocol, не Digital Signature Protocol.
+
+### AmiTcgNvflagSample
+- SHA-256: `eb1f3e1c7024ae25ec6b097ecd5f67732aa6df39147176d304eb5ace157f01de`.
+- Вызов InstallProtocolInterface на RVA `0x575`, GUID pointer `0x9A0`.
+- GUID: `E9008D70-2A4E-47EA-8EC4-72E25767E5EF`.
+- Не совпадает с Digital Signature Protocol GUID.
+
+### HstiIhvDxe
+- SHA-256: `a34d30a75f287745816989aed72a63b9ee74d510a430cec68634b0f9e6481d74`.
+- Два вызова InstallProtocolInterface: RVA `0x545`, `0xC40`.
+- GUID pointers: `0x4B50`, `0x4B60`.
+- GUID: `1B05DE41-C93B-4BB4-AD47-2A78AC0FC9E4` и `0F500BE6-ECE4-4ED8-9081-9AA9A523FB7B`.
+- Ни один не совпадает с Digital Signature Protocol GUID.
+
+### Важная осторожность по слотам
+`[table + 0x80]` трактуется как EFI_BOOT_SERVICES.InstallProtocolInterface только там, где контекст подтверждает, что base pointer — EFI_BOOT_SERVICES. Слот `+0xA8` сам по себе не доказывает SMM InstallProtocolInterface: для EFI_BOOT_SERVICES это RegisterProtocolNotify. Перед классификацией каждого вызова нужно отслеживать происхождение base pointer.
+
+## 8. Итог и следующий шаг
+
+- **Confirmed:** AmiTcgPlatformDxe устанавливает `8C939604-0700-4415-9D62-1161DB8164A6` (AMI TCG Platform Protocol), а не Digital Signature Protocol.
+- **Confirmed:** рассмотренные вызовы InstallProtocolInterface в TcgDxe, Tcg2Dxe, AmiTcgNvflagSample и HstiIhvDxe также передают другие GUID.
+- **Unknown:** поставщик `5F87BA17-957D-433D-9E15-C0E7C8798899` всё ещё не найден.
+- Следующий приоритет: исследовать оставшиеся PE-кандидаты, прежде всего CryptoDXE/CryptoDxe, SecurityStubDxe и остальные DXE-модули, где можно доказать установку протокола. Не считать вызовы `+0xA8` SMM install без проверки типа таблицы.

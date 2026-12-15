@@ -1755,3 +1755,18 @@ A further trace of the initialization path shows that `0x140018C60` is gated by 
 - The `0x0011001C` response bit-28 branch also stores a clamped low-16-bit value at `0x140098498` and conditionally persists a value under the string at `0x14007FB88`. That string and its relationship, if any, to the QuietFan settings still require verification.
 
 **Status:** Confirmed static data flow; meanings of Device IDs `0x0011001A` and `0x0011001C` and the product-level reason for the gate remain Unknown.
+
+
+#### 13.11.17. AML zero-return cross-check for Device IDs 0x0011001A and 0x0011001C
+
+The checked-in DSDT has now been cross-checked against the Windows helper paths. In the ATKD.WMNB DSTS dispatch, both Device IDs `0x0011001A` and `0x0011001C` have explicit `Return (Zero)` handlers. The DEVS dispatch also has explicit zero-return handlers for both IDs. These are not generic unknown-ID fallbacks.
+
+Consequences for the application-side flow:
+
+- `0x14001C8A0` sends `DSTS(0x0011001A)` and tests response bit 16. A successful zero response leaves this test false; transport failure is a separate false-return path.
+- `0x14001D090` builds `DEVS(0x0011001C, value)` and stores the value locally, but the corresponding AML branch returns zero and shows no EC/SMI side effect.
+- `0x14001D110` returns immediately when the three globals sourced from `DSTS(0x0011001C)` bits 16–18 are all zero. With successful zero responses from the inspected AML, that early-return condition is satisfied.
+- The subsequent `0x140018C60` fan capability query is not skipped by the four gates when all these values remain zero.
+- `0x14001D4E0` is a registry readback helper: it uses the string at `0x14007FB88`, returns zero by default, and accepts only DWORD values 0..3. The value-name literal remains undecoded; do not identify it as QuietFan/QuietFanDC yet.
+
+**Evidence status:** Confirmed static AML and PE control/data flow; inferred behavior is conditional on successful WMI transport. No runtime execution or state-changing operation was performed. Full evidence and helper details: [ATKD Device IDs 0x0011001A / 0x0011001C Follow-up](windows-driver-11001a-11001c-followup.md).

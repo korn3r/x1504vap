@@ -1338,3 +1338,63 @@ The PEI Services slot interpretation uses the IA32 PEI Services table layout alr
 ### 4. Next pass
 
 The next pass should inspect PEI modules whose data contains candidate PPI descriptors and trace all service-table pointer origins, including wrappers and callbacks. In parallel, inspect the second `BiosGuardPolicyOverride` notification descriptor at `0xF10` and its GUID at `0xEE0`; it may reveal another dependency relevant to the same module's initialization.
+
+
+## 2026-12-15 Follow-up: Second BiosGuardPolicyOverride Notification GUID
+
+The second notification descriptor in `BiosGuardPolicyOverride` was decoded from the raw `.data` section.
+
+### 1. Descriptor at RVA 0xF10
+
+Raw bytes at RVA `0xF10):
+
+```
+20 00 00 80 e0 0e 00 00 12 04 00 00
+```
+
+Fields:
+- Flags: `0x80000020`.
+- GUID pointer: RVA `0x0EE0`.
+- Callback pointer: RVA `0x0412`.
+
+Raw GUID bytes at RVA `0x0EE0) (the `.data` section begins at RVA `0x0DE0`, so this is section-relative offset `0x100`):
+
+```
+8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79
+```
+
+UEFI GUID decoding:
+
+`D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`.
+
+Thus `BiosGuardPolicyOverride` contains two distinct notification descriptors:
+- RVA `0xDE0`: GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, callback `0x8C0`.
+- RVA `0xF10`: GUID `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, callback `0x412`.
+
+### 2. Callback at RVA 0x412: initial structural observations
+
+The callback begins at RVA `0x412`. Its visible code:
+- Builds and initializes a local structure containing fixed values `0x20000`, `0x9A000`, `0xCF6000`, `0xE90000`, and `0x170000`.
+- Calls helper `0x782) with static data pointers `0xEB0` and `0xE90`.
+- Calls helper `0x822) with static data pointers `0xEC0` and `0xE70`.
+- Uses SIDT-derived PEI Services access and calls table slot `+0x30`, matching `GetHobList()`.
+- Later calls through a PEI Services table method at offset `+0x4C`; under the standard IA32 PEI Services layout this is the `FreePages()` slot.
+- Calls helper `0x373) with the PEI Services pointer.
+
+These are structural observations only. The callback's full contract, the meaning of its fixed range values, and the semantic types of its local structures are not yet established. The GUID is not assigned a symbolic protocol/PPI name.
+
+### 3. Evidence boundary
+
+**Confirmed**
+- A second notification descriptor is present at RVA `0xF10).
+- Its GUID is `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`.
+- Its callback pointer is RVA `0x412`.
+- The callback contains PEI Services table calls consistent with `GetHobList()` at `+0x30` and `FreePages()` at `+0x4C`.
+
+**Unknown**
+- The symbolic name and provider of `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`.
+- Whether and when this notification is delivered.
+- The full semantics of callback `0x412`, helpers `0x782`, `0x822`, and `0x373`.
+- Whether this GUID is related to either BIOSGuard PPI already under investigation.
+
+This additional notification is not evidence that `BiosGuardPolicyOverride` installs the GUID; it is a registration by a consumer.

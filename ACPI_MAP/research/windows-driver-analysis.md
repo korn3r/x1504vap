@@ -220,7 +220,7 @@ The call at `0x140002BBF` maps to that signature as follows:
 
 This corrects the earlier tentative interpretation of the request structure: `request+0x08` is the output-size DWORD, and `request+0x0C` is the pointer to the shared input/output payload buffer. The instance name is a separate `UNICODE_STRING`, not the payload buffer.
 
-The constant used to construct the instance name is referenced at `0x140003100`; its contents and the exact helper/import used to initialize the `UNICODE_STRING` still need to be decoded.
+The constant at `0x140003100` is a NUL-terminated UTF-16 string: `ACPI\\pnp0c14\\ATK_0`. The call at `0x140002B58` invokes IAT slot `0x140004000`, which the import table identifies as `RtlInitUnicodeString`; it initializes the local `UNICODE_STRING` at `[rsp+0x38]`. The same import-table entry is independently confirmed in `AsusWmiAcpi/objdump-full.txt`. Thus the WMI method is executed against the instance name `ACPI\\pnp0c14\\ATK_0`, matching the DSDT `ATKD` device (`_HID = PNP0C14`, `_UID = ATK`) and the driver's observed WMI instance string. This closes the instance-name question; it does not identify any per-method payload semantics beyond the request structure already mapped.
 
 Microsoft API reference: [IoWMIExecuteMethod](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iowmiexecutemethod).
 
@@ -665,3 +665,18 @@ Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverbo
 6. Locate the DSDT implementation for speaker mute LED ID `0x0004001C` and finish the audio notification path.
 7. Continue analysis of `AsusSAIO.sys`, `bsitf.sys`, and their user-mode clients; the current findings concern the `ATKWMIACPIIO` / `AsusWmiAcpi.sys` path and `AsusOptimization.exe`, not the whole ASUS package.
 
+
+
+### 3.6. Resolved WMI instance-name initialization
+
+The pending instance-name item in Section 3.5 is now resolved from the uploaded driver disassembly and import table:
+
+- Code reference: `0x140002B4C` loads the address `0x140003100`.
+- `0x140002B58` calls IAT slot `0x140004000` with the local `UNICODE_STRING` at `[rsp+0x38]` and the constant string as arguments.
+- Import slot `0x140004000` is `RtlInitUnicodeString` from `ntoskrnl.exe` (`AsusWmiAcpi/objdump-full.txt`, import table).
+- UTF-16 bytes at `0x140003100` decode to `ACPI\\pnp0c14\\ATK_0` followed by NUL.
+- The initialized `UNICODE_STRING` is passed as `InstanceName` (RDX) to `IoWMIExecuteMethod` at `0x140002BBF`.
+
+**Status: Confirmed.** The driver targets the WMI instance `ACPI\\pnp0c14\\ATK_0`, corresponding to the machine's `ATKD` ACPI WMI device (`PNP0C14`, UID `ATK`). This is stronger than merely observing a matching string in the binary: the string is passed through `RtlInitUnicodeString` and then used as the `IoWMIExecuteMethod` instance argument.
+
+The next driver-focused task is to finish the complete request contract for all four IOCTLs (`0x222400`, `0x222404`, `0x222408`, `0x22240C`), including exact input/output lengths, process/handle checks, and return statuses, then cross-check every user-mode caller in `AsusOptimization.exe`. This stays within the Windows driver path and does not require returning to firmware analysis yet.

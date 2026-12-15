@@ -66,16 +66,16 @@ After each dequeue, the IOCTL handler checks the remaining count. If it is nonze
 
 ## 5. Static notification producer path
 
-The inspected record-processing function at `0x140002030`:
+The registered WMI notification callback at `0x140002030` (registered through `IoWMISetNotificationCallback`; see the WMI callback-registration follow-up) processes the incoming WNODE record:
 
 1. Checks bit `0x02` in the DWORD at context offset `+0x2C`.
 2. If the bit is clear, logs the path and exits without enqueueing.
 3. If set, reads the payload length from context offset `+0x3C` and passes bytes beginning at `+0x40` to `0x140002A9C`.
-4. `0x140002A9C` accepts lengths 0 through 4; a length greater than 4 returns `0xFFFFFFFF`. For accepted lengths it folds bytes in order into a DWORD by shifting the accumulator left eight bits before adding each next byte.
+4. `0x140002A9C` accepts lengths 0 through 4; a length greater than 4 returns `0xFFFFFFFF`. For nonzero lengths it reads bytes from the end toward the beginning and shifts the accumulator left eight bits before adding each byte, yielding the little-endian DWORD interpretation. Length zero returns zero.
 5. The resulting DWORD is passed to `0x1400019F0` for enqueueing.
 6. If the event-object pointer is present, the producer signals it through IAT `0x140004070` (`KeSetEvent`).
 
-The driver also contains callback-registration/setup code around `0x140007290` and `0x1400076D7`, and callback/record functions at `0x1400019C0` and `0x140002030`. The precise API identity and complete argument contract of every indirect registration call remain a separate verification item; this report does not infer them solely from function shape.
+The WMI event callback registration is directly confirmed at `0x1400076A8`: `IoWMIOpenBlock` opens the event GUID at `0x140005018` with access `4` (`WMIGUID_NOTIFICATION`), then `IoWMISetNotificationCallback` registers `0x140002030` with the device context. The GUID correlates with the ATKD `_WDG` event descriptor `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C` / Object ID `FF`. The separate `0x140007290` / `0x1400019C0` path is ETW classic-provider tracing registration; `0x1400019C0` is not the WMI event callback. See [WMI notification registration follow-up](windows-driver-wmi-notification-registration-followup.md).
 
 ## 6. DesktopFan connection
 

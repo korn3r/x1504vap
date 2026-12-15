@@ -890,3 +890,37 @@ The driver-side handler independently limits the output to the IOCTL output leng
 - Whether a successful `DeviceIoControl` corresponds to successful execution of the firmware method; that depends on the returned WMI status and method-specific output.
 
 The full `functions2.txt` listing contains many calls to `0x140006C40`. The next analysis pass must enumerate those callsites, reconstruct their argument setup, and group them by method ID and payload shape. Do not equate the wrapper's method ID with a DSDT `DSTS`/ `DEVS` Device ID until the intermediate application helper and driver WMI method mapping are traced.
+
+
+### 13.8. First-pass inventory of AsusOptimization.exe WMI method selectors
+
+A scan of the complete uploaded `AsusOptimization/functions2.txt` listing found **73 direct callsites** to the generic wrapper `0x140006C40`. At these callsites, the first wrapper argument (the driver's WMI `MethodId`) is commonly loaded as a four-character ASCII selector encoded as a little-endian DWORD.
+
+The recovered selector families are:
+
+| DWORD passed as MethodId | Little-endian bytes | ASCII selector | Callsite count | Interpretation |
+|---:|---|---|---:|---|
+| `0x53545344` | `44 53 54 53` | `DSTS` |  | Device-status query method selector |
+| `0x53564544` | `44 45 56 53` | `DEVS` |  | Device-setting method selector |
+| `0x5256534F` | `4F 53 56 52` | `OSVR` | 1 | Additional WMI selector; semantics unresolved |
+| `0x54494E49` | `49 4E 49 54` | `INIT` | 1 | Additional WMI selector; semantics unresolved |
+| `0x4E554653` | `53 46 55 4E` | `SFUN` | 1 | Additional WMI selector; semantics unresolved |
+| `0x474F4457` | `57 44 4F 47` | `WDOG` | 2 | Additional WMI selector; semantics unresolved |
+| Dynamic | — | — | 1 | Selector is not established by the immediately preceding constant-load sequence |
+
+The counts above are a first-pass classification of the visible callsite setup. The `DSTS` and `DEVS` values are selectors passed as the WMI method ID to the driver; they are **not** the DSDT Device IDs. The DSDT Device ID is carried separately inside the payload assembled by the caller. This distinction is directly visible in callsites such as:
+
+- `0x140003510`: `ECX = 0x53545344` (`DSTS`), while the four-byte payload DWORD at `[RBP-0x2C]` is initialized to `0x00050013`.
+- `0x1400035DB`: `ECX = 0x53564544` (`DEVS`), while the eight-byte payload begins at `[RBP+0x30]` and includes Device ID `0x00050001` plus a value loaded from global `0x140096ACC`.
+- `0x140003D94`: `DSTS` with payload Device ID `0x0011001C`.
+- `0x1400043D8`: `DSTS` with payload Device ID `0x00040017`.
+- `0x14000445C`: `DSTS` with payload Device ID `0x0004001C`.
+
+Thus the application-to-driver contract has two distinct levels:
+
+1. IOCTL `0x22240C` transports a WMI method selector and opaque payload.
+2. The selector (for example `DSTS` or `DEVS`) determines the WMI method, while the payload contains the method-specific arguments, including a DSDT Device ID for these observed DSTS/DEVS calls.
+
+**Important correction to terminology:** earlier notes sometimes used “method ID” and “Device ID” too loosely. In the recovered ABI, the DWORD at IOCTL request offset `+0x00` is the WMI method selector (`DSTS`, `DEVS`, etc.). A Device ID such as `0x00110019` is an argument inside the payload, not the IOCTL's method-ID field.
+
+The dynamic-selector callsite at `0x140006E5E` and the non-DSTS/DEVS selectors require their enclosing functions and payloads to be traced before assigning semantics. This scan does not prove that every selector call succeeds at runtime.

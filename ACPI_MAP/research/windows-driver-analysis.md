@@ -1810,3 +1810,18 @@ The selector `0x9D` is confirmed as an internal dispatcher opcode; it is **not**
 The PE contains ASCII strings `GetDesktopFanMode` and `SetDesktopFanMode`, but no direct absolute 64-bit pointer references to those strings were found. There is also no direct callsite to getter-like helper `0x14001D560` in the inspected `functions2.txt`. Therefore the external name-to-handler mapping remains Unknown; hashed-name, relative-offset, or dynamic registration mechanisms have not been excluded.
 
 Full trace: [DesktopFan dispatcher and API registration follow-up](windows-driver-desktopfan-dispatch-registration-followup.md).
+
+
+#### 13.11.22. IOCTL 0x222408: driver notification queue dequeue
+
+The `AsusOptimization.exe` worker calls `DeviceIoControl` at `0x140005267` with IOCTL `0x222408`, a NULL input buffer, input length zero, and a four-byte output buffer at `[RBP+0xE0]`; the returned-byte-count pointer is `[RBP+0x164]`. On success, the returned DWORD is passed as ECX to dispatcher `0x1400059A0` (`EDX=0`, `R8D=1`). Therefore the dispatcher selector in this worker path comes from the driver notification queue, not from a direct user-mode setter call.
+
+The driver dispatch table maps `0x222408` to `0x140001D88`. The handler obtains a context at `[DeviceExtension+0x40]`, requires a non-NULL event object at context `+0x08`, compares `PsGetCurrentProcessId()` (IAT `0x140004038`) against the stored PID at `+0x48`, requires output length >= 4, pops one DWORD through `0x140002A50`, returns four bytes, and calls `KeSetEvent` (IAT `0x140004070`) when more queue entries remain.
+
+The queue helpers establish a 13-DWORD FIFO. `0x1400019F0` appends at `+0x14 + count*4` while count < 13. At count 13 it shifts the existing entries and replaces the oldest with the new DWORD, retaining a count of 13. `0x140002A50` removes the first DWORD, shifts remaining entries down, clears the final slot, and decrements the count. The empty-queue return value is the DWORD in the first slot; normal-path consumption of that value remains Unknown.
+
+The inspected producer path at `0x140002030` checks bit `0x02` at context `+0x2C`, reads payload length at `+0x3C` and payload bytes at `+0x40`, converts 0–4 bytes into a DWORD through `0x140002A9C`, then enqueues through `0x1400019F0`. Lengths greater than four produce `0xFFFFFFFF`. The producer signals the associated event through `KeSetEvent` when an event object is present. Driver callback-registration details around `0x140007290` / `0x1400076D7` remain subject to a separate exact API-contract check.
+
+This completes the static bridge from the driver notification queue to the application dispatcher and the previously mapped DesktopFan handler: a queued DWORD equal to `0x9D` is dispatched to `0x140005D7F`, which calls `0x14001D1C0`. It does not establish that all notifications are `0x9D`, that a specific firmware event produces `0x9D`, or that every such notification changes DesktopFan.
+
+Full trace and evidence boundary: [AsusWmiAcpi IOCTL 0x222408 — Notification Queue Follow-up](windows-driver-ioctl-222408-notification-queue-followup.md).

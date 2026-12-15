@@ -109,7 +109,7 @@ The PEIM name RomDataMigration is consistent with the observed relocation, but d
 
 - Formal symbolic name of GUID FC4DD4F2-...
 - Which PEIM installs this PPI.
-- Internal field layout and meaning of the 0xE0-byte block.
+- Semantic meaning of the 0xE0-byte block fields. The complete raw byte layout is now documented in [FSP-T ADLU/PD_T Raw Object Analysis](fsp-adlu-pd-t-raw-object.md), but field semantics remain unknown.
 - Other consumers of this block and whether they interpret its contents.
 - Whether the data is ROM metadata, platform configuration, or another category of state.
 
@@ -208,3 +208,24 @@ The dynamic image receives the descriptor containing FC4DD4F2. It is a plausible
 A separate path obtains a buffer from PPI `9E9F374B-8F16-4230-9824-5846EE766A97`, falling back to `6F8C2B35-FEF4-448D-8256-E11B19D61077`, and stores it in a GUID HOB `1BA0062E-C779-4582-8566-336AE8F78F09`. Helper `C02E` can retrieve that HOB payload. The current direct call graph does not connect `C02E`/`C38E` to the `BFBB` image-entrypoint path; do not assume the HOB payload is the PE/TE image passed to the dynamic entry point.
 
 The next investigation should identify the source structure passed to `BFBB`, recover the dynamically invoked image, and search for the actual InstallPpi() call that consumes the FC4DD4F2 descriptor.
+
+
+## 10. FSP-T ADLU/PD_T raw-object correlation
+
+The primary and backup FV_FSP_T raw section under FFS GUID `70BCF6A5-FFB1-47D8-B1AE-EFE5508E23EA` has now been recovered in full:
+
+- Size: `0xE0` bytes.
+- SHA-256 for both extracted copies: `8158d59e32b4230ca95eca16422b5e3705d46f59cfc8e6771852ca60840f7e00`.
+- Tag: `ADLUPD_T` at offset `+0x00`.
+- Primary and backup payloads are byte-identical.
+- Preserved as `FW_DUMP/raw/FSP/PD_T-primary.bin` and `FW_DUMP/raw/FSP/PD_T-backup.bin`.
+
+This is a strong static-object correlation: FV_BB1 Volume Top accepts an ADLU/PD_T-tagged pointer for its FC4DD4F2 descriptor, while RomDataMigration copies exactly `0xE0` bytes from the FC4DD4F2 interface pointer cached at A9B114C4 context `+0x58`. The FSP-T raw section matches both the tag and the complete copy length.
+
+The raw bytes contain repeated DWORDs and two similar 0x30-byte regions; their offsets and values are documented in [fsp-adlu-pd-t-raw-object.md](fsp-adlu-pd-t-raw-object.md). Their meanings are not assigned. In particular, this correlation does not yet prove that the runtime interface pointer directly references the raw section: a provider may create or patch a copy before publication.
+
+Updated evidence assessment:
+
+- **Confirmed:** primary/backup identity, 0xE0-byte size, ADLU/PD_T tag, FC4DD4F2 descriptor population check, and 0xE0-byte migration copy.
+- **Strongly inferred:** the raw section is the static template/source payload for the FC4DD4F2-associated PD_T object.
+- **Unknown:** provider module, runtime pointer provenance, pre-publication transformations, and field semantics.

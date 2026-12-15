@@ -642,3 +642,10 @@ The match confirms the ACPI-to-Linux temperature reporting path. It does not ide
 | Fan RPM conversion and profile-table semantics | Unverified |
 
 The documentation distinguishes firmware-defined behavior, observed runtime values, Linux-visible interfaces, and unresolved hardware semantics.
+
+
+### 5.2.1. Argument value 3
+
+The complete DSDT method was checked against the Windows application's accepted value range. The active `If (Ones)` profile block contains only arguments 0, 1, and 2. The surrounding profile blocks are guarded by `If (Zero)` and are inactive in this AML. For argument 3, no active profile-specific EC write to `0x08F4` and no `SD15()`, `WS15()`, or `PF15()` call occurs. The common tail still executes: `ODV0 = Arg0`, `Notify(IETM, 0x88)`, and `Return(One)`.
+
+Thus value 3 is accepted as a method argument but is not a fourth active EC profile in the inspected DSDT. The EC/SMM behavior after this no-profile-write path is unknown; do not assume it resets, retains, or substitutes a profile. See [FANL argument value 3 — AML fallback analysis](../research/windows-driver-fanl-value3-followup.md).

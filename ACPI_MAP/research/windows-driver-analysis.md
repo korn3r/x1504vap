@@ -1671,7 +1671,7 @@ The PE image was inspected directly (the checked-in `AsusOptimization.exe`). The
 | `0x140083EF0` | `{00000000-0000-0000-0000-000000000000}` | Comparison case mapped to classification `1`; also selected as a follow-up GUID string |
 | `0x140083F40` | `{DED574B5-45A0-4F42-8737-46345C09C238}` | Comparison case mapped to classification `2`; also selected as a follow-up GUID string |
 
-If the GUID returned through the first callback matches none of the three non-sentinel comparison cases, the initialized classification remains `3`. Thus the helper classifies the GUID produced by the first callback into four observed classes: `0`, `1`, `2`, or fallback `3`.
+The comparison logic maps a formatted GUID to class `0`, `1`, or `2`; if none match (including the observed conversion-failure branch), the initialized classification remains `3`. Although the code contains a first-callback call site, the malformed initial string means the currently visible path is expected to take the conversion-failure branch before that call.
 
 The code passes the all-`F` text at `0x140083E50` to `IIDFromString` and immediately tests the HRESULT. The literal has groups of 8-4-4-4-8 hexadecimal digits, rather than the standard 8-4-4-4-12 GUID layout. Under the documented `IIDFromString` contract, this is not a valid GUID string; a failed conversion branches directly to the classification logic and skips the first callback. Therefore the first callback call site is statically present, but this particular constant appears to select the conversion-failure/fallback path. Do not claim that a valid all-`F` GUID is passed to the callback.
 

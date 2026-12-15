@@ -596,3 +596,8 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.41 WMI queue and subscriber-array input stream separated
 
 **Status:** Confirmed static separation of two notification mechanisms. The ATKD WMI callback `0x140002030` converts WNODE payload bytes into a DWORD queue consumed through IOCTL `0x222408` (four bytes per dequeue). Separately, AsusOptimization worker `0x140027D70` reads a handle-based stream in up-to-`0x1000`-byte chunks and parses `0x20`-byte records that update the application's subscriber array `0x14009AA70` / count `0x14009AAF0`. No evidence currently connects the worker's handle to the ATKD WMI event object or the `0x222408` queue. The worker's exact API/path remains Unknown. See [WMI queue vs. subscriber stream separation](../research/windows-driver-wmi-queue-vs-subscriber-stream-separation.md).
+
+
+### 4.42 Subscriber-stream worker input resolved to a named pipe
+
+**Status:** Confirmed. AsusOptimization IAT `0x1400733F8` resolves to `CreateNamedPipeW`; callsite `0x140027BB6` creates an inbound message-type named pipe with overlapped I/O and `0x1000`-byte buffers. The returned handle is passed to `ConnectNamedPipe` at `0x140027C2A`, then to worker `0x140027D70`, which reads using `ReadFile` IAT `0x1400731E8`. Thus this stream is not a direct `IRP_MJ_READ` path through `AsusWmiAcpi.sys`. Exact pipe-name string at `0x1400813D0` and client/writer identity remain Unknown. See [subscriber-stream named-pipe origin follow-up](../research/windows-driver-subscriber-stream-named-pipe-origin-followup.md).

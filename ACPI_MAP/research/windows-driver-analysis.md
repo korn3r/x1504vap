@@ -1788,3 +1788,14 @@ The complete `ACPI_DUMP/dsdt.dsl` implementation of `FANL(Arg0)` has now been in
 This resolves the Windows/AML range mismatch: the application accepts 0..3, but the inspected DSDT implements only three active EC profile selections. Value 3 is not a fourth active profile in this AML. EC/SMM behavior beyond the common AML tail remains Unknown.
 
 Full evidence: [FANL argument value 3 — AML fallback analysis](windows-driver-fanl-value3-followup.md).
+
+
+#### 13.11.20. DesktopFan registry and ATKD state paths
+
+`DesktopFan` is a distinct DWORD under `HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`. The read helper `0x14001D4E0` opens the key, queries the value through `0x140044520` (`RegQueryValueExW`), and accepts only DWORD values 0..3. The getter-like helper `0x14001D560` returns `0xFFFFFFFF` when all three `DSTS(0x0011001C)` capability globals are clear; otherwise it returns cached `0x140098498` when `0x140098460` is set, or reads the registry value.
+
+The setter/normalization routine `0x14001D1C0` is called by the internal dispatcher `0x1400059A0` for selector `0x9D` (jump-table target `0x140005D7F`). The external/API name for selector `0x9D` has not been proven, although the PE contains strings `GetDesktopFanMode` and `SetDesktopFanMode`. In the explicit mode branch, values 1, 2, and 3 require the corresponding capability flags (DSTS bits 16, 17, and 18); value 0 is accepted when at least one capability is present. An accepted value is sent through `0x14001D090` as `DEVS(0x0011001C, value)` and persisted via `0x140044A10` under `DesktopFan`. The normalization branch obtains the cached/registry selection, maps unsupported selections to zero, sends the normalized value through `0x14001D090`, and persists it only when it differs from the original selection.
+
+The current DSDT explicitly returns zero for `DSTS(0x0011001C)`, so a successful zero response leaves the three capability globals clear. Under that condition, `0x14001D1C0` returns false before any registry/WMI setter work, `0x14001D110` returns at its all-zero capability gate, and `0x14001D560` returns `0xFFFFFFFF`. This is a static conclusion conditional on successful WMI transport, not observed Windows runtime behavior.
+
+Direct `DesktopFan` registry writes found in the inspected disassembly: startup reconciliation at `0x140003E1D`, explicit setter at `0x14001D25F`, and normalization at `0x14001D452`. Full trace and evidence boundary: [DesktopFan read/write state path follow-up](windows-driver-desktopfan-state-path-followup.md).

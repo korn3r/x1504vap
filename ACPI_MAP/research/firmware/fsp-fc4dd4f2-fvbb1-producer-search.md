@@ -320,3 +320,73 @@ The Volume Top File image is now a stable, byte-identical primary/backup object.
 4. Mapping the outer FV-body offsets `0x3E0E8` and `0x3E160` to their enclosing FFS/section boundaries before treating them as separate occurrences.
 
 No producer for `FC4DD4F2` and no semantic field layout for the 0xE0-byte interface have been identified by this stage.
+
+
+## 14. TE section map and relocation-section result
+
+The primary FV_BB1 Volume Top File TE image was parsed using the TE header's `StrippedSize` adjustment.
+
+### TE header and address translation
+
+| Field | Value |
+|---|---:|
+| Machine | `0x014C` (IA32) |
+| NumberOfSections | `5` |
+| Subsystem | `0x0B` |
+| StrippedSize | `0x01B8` |
+| TE file-pointer adjustment (`StrippedSize - 40`) | `0x0190` |
+| EntryPoint RVA | `0x0280` |
+| BaseOfCode RVA | `0x0280` |
+| ImageBase | `0xFFFFAC58` |
+
+For this image, the section raw file offset was calculated as `PointerToRawData - 0x190`. The resulting section ranges all fit within the 16,912-byte TE image payload.
+
+### Section map
+
+| Section | RVA | Virtual size | Raw size | PointerToRawData | TE file offset | Characteristics |
+|---|---:|---:|---:|---:|---:|---:|
+| `.text` | `0x0280` | `0x31E5` | `0x3200` | `0x0280` | `0x00F0` | `0x68000020` |
+| `_TEXT_PR` | `0x3480` | `0x1E` | `0x20` | `0x3480` | `0x32F0` | `0x68000020` |
+| `.rodata` | `0x34A0` | `0x06` | `0x20` | `0x34A0` | `0x3310` | `0x68000020` |
+| `.data` | `0x34C0` | `0xECC` | `0xEE0` | `0x34C0` | `0x3330` | `0xC8000040` |
+| `.reloc` | `0x43A0` | `0x00` | `0x00` | `0x43A0` | `0x4210` | `0x42000040` |
+
+The section hashes below were computed over each section's full raw-data range, including raw alignment padding where present:
+
+| Section | Raw bytes | SHA-256 |
+|---|---:|---|
+| `.text` | 12,800 | `3bf296e6972ce1dfbd198d39d0e5d71d724c3c5f102ea66818f720ab59b52ff7` |
+| `_TEXT_PR` | 32 | `0b5b7d1cd5eab0e5f321843aea1df75019c6d09f46ab3ad2c475dddd87a81bc9` |
+| `.rodata` | 32 | `d6390dc0fee5e90e355b24b3d3fec1767474684e60ace4117afab52a73f7fb89` |
+| `.data` | 3,808 | `8e9f5d3e238e27c07feff6de597dc55d20f37ea7a166be11b11733a62ef14140` |
+| `.reloc` | 0 | Empty section; SHA-256 of empty input: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+
+### GUID address resolution
+
+The raw GUID search found exactly one occurrence among the five section raw-data ranges:
+
+- Section: `.data`
+- Section-relative offset: `0x48`
+- RVA: `0x3508`
+- VA: `0xFFFFE160`
+
+This independently reproduces the previously identified .data address. The .data section begins at RVA `0x34C0`, so its image VA is `0xFFFFE118`; the target GUID is at .data + `0x48`.
+
+### Relocation evidence
+
+The extracted TE section table reports `.reloc` with both virtual size and raw size equal to zero. The section has no raw payload, and the script reports no relocation entries from the section header.
+
+**Confirmed:** The extracted TE image has an empty `.reloc` section according to its section header.
+
+**Not established:** This alone does not prove that the image has no relocation-related fixups applied elsewhere by the firmware extraction/loading pipeline, nor does it explain how the adjacent GUID constants are consumed. It does mean there is no non-empty base-relocation payload in this extracted `.reloc` section to resolve in the ordinary way.
+
+### Evidence assessment and next step
+
+- **Confirmed:** Five TE sections were parsed and all calculated raw ranges are within the image payload.
+- **Confirmed:** The target GUID is in `.data` at RVA `0x3508` / VA `0xFFFFE160`.
+- **Confirmed:** The extracted `.reloc` section has zero raw and virtual size.
+- **Observed:** `.text` raw data is 12,800 bytes; `.data` raw data is 3,808 bytes.
+- **Unknown:** Whether code indexes the GUID cluster by a base pointer or table index, without materializing a direct pointer to the target GUID.
+- **Unknown:** Whether the target GUID constant participates in any PPI descriptor or provider registration.
+
+Next, analyze the complete `.text` control/data references to the GUID cluster at `0xFFFFE140–0xFFFFE1E0`, and inspect the full `.data` region around `0xFFFFE118` and the contiguous GUID pool. Do not infer a producer from proximity alone.

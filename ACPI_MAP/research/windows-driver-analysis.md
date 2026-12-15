@@ -932,7 +932,6 @@ A second pass matched the payload pointer passed in `RDX` with the DWORD initial
 
 | WMI selector | Payload Device ID | Callsite(s) | Initial payload shape |
 |---|---:|---|---|
-| `OSVR` | `0x00000400` | `0x140003388` | 4-byte payload |
 | `DSTS` | `0x00050013` | `0x140003510`, `0x14000C87A` | 4-byte query |
 | `DSTS` | `0x00050001` | `0x14000356F` | 4-byte query |
 | `DEVS` | `0x00050001` | `0x1400035DB`, `0x14000C833` | 8-byte ID + value |
@@ -954,7 +953,6 @@ A second pass matched the payload pointer passed in `RDX` with the DWORD initial
 | `DSTS` | `0x00090026` | `0x140004C43` | 4-byte query |
 | `DSTS` | `0x00090031` | `0x140004D29` | 4-byte query |
 | `DSTS` | `0x00060027` | `0x140005BD8` | Variable-length payload |
-| `WDOG` | `0x00000010` | `0x1400066E3` | 4-byte payload |
 | `DSTS` | `0x00120057` | `0x140007063`, `0x14000831D` | 4-byte query |
 | `DSTS` | `0x0012006F` | `0x140008892` | 4-byte query |
 | `DSTS` | `0x00050002` | `0x14000CAF2` | Variable-length payload |
@@ -990,6 +988,8 @@ A second pass matched the payload pointer passed in `RDX` with the DWORD initial
 | `DEVS` | `0x00050021` | `0x140030A19` | 8-byte ID + value |
 | `DSTS` | `0x0005002F` | `0x140031919` | Variable-length payload |
 | `DEVS` | `0x0005002F` | `0x140031D04` | 8-byte ID + value |
+
+The non-DSTS/DEVS calls to `OSVR` and `WDOG` carry DWORD payload values `0x00000400` and `0x00000010`, respectively; these are recorded as raw arguments, **not** classified as DSDT Device IDs. The `INIT` and `SFUN` callsites also need their enclosing function context before their payload fields can be interpreted.
 
 The following callsites have payload IDs or selectors that remain dynamic or need a wider context window: `0x140006E5E`, `0x140006F08`, `0x14000DB18`, `0x14000DE32`, `0x14002D115`, and the non-DSTS/DEVS calls at `0x1400033C7`, `0x140003417`, `0x140003AB8`.
 

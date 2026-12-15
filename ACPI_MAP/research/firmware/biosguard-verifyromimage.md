@@ -1721,3 +1721,112 @@ The provider's method table includes entries at offsets `+0x08`, `+0x10), and `+
 - `SiInitPreMemFsp`.
 
 The FSP-M modules and `CryptoPPI` register notifications for this GUID. Their observed `InstallPpi()` calls install other GUIDs. The next provider pass should search the remaining IA32 PE/TE images using the corrected `+0x18` slot and trace raw descriptors that point to the F894 GUID.
+
+
+## 2026-12-15 FSP-M / PEI Core Follow-up: F894643D Install Attempt and Additional Notification
+
+### 1. PeiCore contains a conditional InstallPpi() attempt for F894643D
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/`
+
+Source path:
+
+`12 -- FV_FSP_M.dump/.../2 PeiCore/0 TE image section/body.bin`
+
+The `.data` section begins at disassembly address `0xFFB360BC`. At section-relative offset `0xE0` (address `0xFFB3619C`) the raw GUID bytes are:
+
+```
+3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+```
+
+These decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+
+A descriptor at section-relative offset `0x140` (address `0xFFB361FC`) is:
+
+```
+10 00 00 80 9c 61 b3 ff 00 00 00 00
+```
+
+Fields:
+- Flags: `0x80000010` (`PPI | TERMINATE_LIST`).
+- GUID pointer: `0xFFB3619C` (F894 GUID above).
+- PPI interface pointer: `0x00000000`.
+
+At code address `0xFFB31414-0xFFB31419`, the code loads descriptor pointer `0xFFB361FC` into ECX and calls helper `0xFFB34D27`. That helper obtains the PEI Services pointer using the SIDT-based mechanism and calls PEI Services slot `+0x18`, i.e. `InstallPpi()`.
+
+This is a real code-to-descriptor-to-GUID `InstallPpi()` path for `F894643D-...`, but its descriptor has a **NULL PPI interface pointer**. The call's return status is not checked at this call site. Therefore the strongest evidence classification is:
+
+- **Confirmed:** PeiCore attempts to call `InstallPpi()` with a PPI descriptor naming `F894643D-...`.
+- **Observed:** the descriptor's PPI field is zero.
+- **Unknown:** whether the PEI Core implementation accepts this marker-style descriptor and whether the installation succeeds at runtime.
+- **Not established:** that this is a callable cryptographic interface. Consumers that only test `LocatePpi()` status may be using the GUID as a presence/notification marker, but that semantic interpretation remains an inference.
+
+### 2. Condition that reaches the F894 InstallPpi() call
+
+Immediately before the descriptor installation:
+- Code at `0xFFB313FE-0xFFB31403` passes GUID pointer `0xFFB3613C` to helper `0xFFB34D75`.
+- Helper `0xFFB34D75` calls PEI Services slot `+0x20` (`LocatePpi()`).
+- Raw GUID bytes at `0xFFB3613C` (section-relative data offset `0x80`) are:
+
+```
+3c 68 ab ce 56 ec 2d 4a a9 06 40 53 fa 4e 9c 16
+```
+
+They decode to `CEAB683C-EC56-4A2D-A906-4053FA4E9C16`.
+
+At `0xFFB3140A-0xFFB3140C`, the result is tested and the code branches to the F894 descriptor installation when the `LocatePpi()` result is negative. If the lookup succeeds, the code instead loads the returned interface pointer and calls its first method.
+
+Thus the observed static control flow is:
+
+1. Try to locate PPI `CEAB683C-EC56-4A2D-A906-4053FA4E9C16`.
+2. If that lookup fails, attempt to install the F894 descriptor whose PPI pointer is NULL.
+3. If the lookup succeeds, call the returned interface's method at offset `+0x00`.
+
+The semantic purpose of the CEAB PPI and the reason for the F894 fallback remain unknown.
+
+### 3. FspInitPreMem registers a dispatch notification for F894
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/`
+
+Source path:
+
+`12 -- FV_FSP_M.dump/.../8 FspInitPreMem/1 TE image section/body.bin`
+
+The `.data` section begins at disassembly address `0xFFBDC318). F894 GUID bytes occur at section-relative offset `0x240`, address `0xFFBDC558).
+
+A descriptor at section-relative offset `0x370`, address `0xFFBDC688), begins:
+
+```
+40 00 00 80 58 c5 bd ff 20 6f bd ff
+```
+
+Fields:
+- Flags: `0x80000040` (`NOTIFY_DISPATCH | TERMINATE_LIST`).
+- GUID pointer: `0xFFBDC558` (F894).
+- Callback pointer: `0xFFBD6F20`.
+
+At code address `0xFFBD7207-0xFFBD7212`, the descriptor pointer `0xFFBDC688` is passed to PEI Services slot `+0x24` (`NotifyPpi()`).
+
+This is a dispatch-level notification registration for F894, not a PPI installation. The callback at `0xFFBD6F20` has not yet been semantically reconstructed, and notification delivery at runtime is not observed.
+
+The same FspInitPreMem image contains calls through PEI Services slot `+0x18` for other descriptors. The F894 GUID is referenced by the notification descriptor above; no F894 PPI installation descriptor was identified in the inspected data references.
+
+### 4. Updated F894 provider evidence
+
+The corrected provider search now has one important candidate path:
+
+| Module | PEI operation | Descriptor flags | PPI pointer | Assessment |
+|---|---|---:|---:|---|
+| `PeiCore` | `InstallPpi()` at helper call site `0xFFB31419`, slot `+0x18` | `0x80000010` | `NULL` | Confirmed install attempt for F894; successful runtime installation and marker semantics remain unknown. |
+| `CryptoPPI` | `LocatePpi()` + conditional `NotifyPpi()` | Notify descriptor `0x80000020` | callback `0xD3E` | Consumer/notification registrant, not F894 provider. |
+| `FspGlobalDataInitPei` | `NotifyPpi()` | `0x80000020` | callback `0xFFB38B46` | Consumer/notification registrant. |
+| `SiInitPreMemFsp` | `NotifyPpi()` | `0x80000020` | callback `0xFFB3D10B` | Consumer/notification registrant. |
+| `FspInitPreMem` | `NotifyPpi()` | `0x80000040` | callback `0xFFBD6F20` | Consumer/notification registrant. |
+
+**Current interpretation:** PeiCore is the first module found that actually submits an F894 PPI descriptor to `InstallPpi()`. Because the descriptor's interface pointer is NULL and the return status is unchecked, this is recorded as a confirmed installation attempt, not proof of a successful or callable PPI implementation.
+
+The next step is to reconstruct the PEI Core branch and its error/status path, determine whether the NULL-interface descriptor is intentionally used as a marker PPI, and inspect the three FSP notification callbacks for how they react to this GUID.

@@ -167,3 +167,27 @@ The primary extracted volume `18 -- FV_BB1.dump` is now available in the reposit
 The primary `FvBb1Pei` and `RomLayoutPei` TE image-section hashes match the previously inspected FV_BB1_BACKUP counterparts. This establishes byte identity for those extracted TE image sections, not for the full FFS files or the complete volumes.
 
 The primary-volume scan therefore corrects the earlier archive-availability limitation, but it does not yet identify a provider. See [the updated FV_BB1 producer-search record](fsp-fc4dd4f2-fvbb1-producer-search.md) for offsets, hashes, evidence classification, and next steps.
+
+
+
+## 8. ADLU/PD_T descriptor correlation from the primary FV_BB1 image
+
+The full primary FV_BB1 Volume Top File TE analysis is documented in [fvbb1-volume-top-te-analysis.md](fvbb1-volume-top-te-analysis.md).
+
+The new static evidence identifies a three-entry, 12-byte-stride PPI-descriptor-compatible list at `0xFFFFE118). Its second entry points to GUID `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9`. Routine `0xFFFFBA1C` conditionally fills that descriptor's PPI field at list offset `+0x14` with a pointer whose first two DWORDs must be:
+
+- `0x554C4441` — bytes `ADLU`.
+- `0x545F4450` — bytes `PD_T`.
+
+The pointer is obtained indirectly: the code extracts the low DWORD of XMM6, reads the pointer at outer-object offset `+0x04), validates the ADLU/PD_T signature, and stores the resulting pointer in the FC4DD4F2 descriptor.
+
+The FSP-S `FspInit` disassembly independently validates `ADLU/PD_M` and `ADLU/PD_S` objects in shared-context fields `+0x5C) and `+0x60). This makes an ADLU/PD_T interpretation of the FC4DD4F2 interface a strong inference.
+
+The known `RomDataMigration` consumer still copies exactly `0xE0` bytes from A9B114C4 context `+0x58). The Volume Top image does not validate the object length, and the PD_T pointer has not yet been directly matched to that context field.
+
+**Registration remains unresolved:** no PEI Services `InstallPpi()` call through slot `+0x18) was identified in the Volume Top image. It constructs and processes the descriptor list, but the external consumer or installer has not been identified. XMM6 is not written in this image; its source is external.
+
+Updated status:
+- **Confirmed:** a descriptor entry for FC4DD4F2 exists and its PPI field is conditionally populated with an ADLU/PD_T-tagged pointer.
+- **Inferred:** PD_T is likely the FC4DD4F2 data-object variant and belongs to the same tagged-object family as PD_M and PD_S.
+- **Unknown:** formal PPI name, exact PD_T layout, exact relationship to the 0xE0-byte migration source, and external installation path.

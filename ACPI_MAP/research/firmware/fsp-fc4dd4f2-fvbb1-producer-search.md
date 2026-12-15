@@ -26,7 +26,7 @@ Object:
 
 - SHA-256: `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`
 - Source: `17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/14 Volume Top File/1 TE image section/body.bin`
-- Image: IA32 TE, image base `0xFFFFA? ` (see metadata for exact section layout)
+- Image: IA32 TE, image base `0xFFFFAC58`
 - .data VA base: `0xFFFFE118`
 - .data section raw file: `sections/03_.data.bin`
 - GUID section offset: `0x48`
@@ -85,13 +85,33 @@ Two other modules from the same FV_BB1_BACKUP volume were inspected:
 
 These checks are negative evidence only for the inspected modules and archived sections.
 
-## 5. Primary FV_BB1 counterpart
+## 5. RomLayoutPei InstallPpi() descriptor resolution
 
-The repository's indexed object archive contains metadata entries for the modules under `FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD`. The GitHub code-search pass for the exact volume GUID and `FV_BB1.dump` did not surface a primary-volume object.
+The InstallPpi() call at `0xFFFCD673` in RomLayoutPei passes descriptor-list address `0xFFFD342C`.
+
+The .data section base is `0xFFFD331C`; the descriptor begins at section offset `0x110`:
+
+| Field | Address | Value |
+|---|---:|---|
+| Flags | `0xFFFD342C` | `0x80000010` |
+| Guid pointer | `0xFFFD3430` | `0xFFFD33DC` |
+| Ppi pointer | `0xFFFD3434` | `NULL` |
+
+The GUID at `0xFFFD33DC` decodes to:
+
+```
+17EE496A-D8E4-4B9A-94D1-CE8272300850
+```
+
+The descriptor has the normal-PPI flag (`0x10`) and terminate-list flag (`0x80000000`), but its interface pointer is NULL. Regardless of the precise semantic use of this marker-style interface, its GUID is not FC4DD4F2. This resolves the InstallPpi() call and rules out this particular call as the FC4DD4F2 producer.
+
+## 6. Primary FV_BB1 counterpart
+
+The repository's indexed object archive contains metadata entries for modules under `FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD`. A recursive repository-tree check found only `FW_DUMP/raw/BIOS315/BiosGuardVerifyRomImage.te.bin` under `FW_DUMP/raw/BIOS315`; no extracted primary FV_BB1 image or object path was found. GitHub code-search passes for the exact volume GUID and `FV_BB1.dump` also did not surface a primary-volume object.
 
 This does not prove that the primary FV_BB1 image is absent from every repository path or raw firmware artifact. It means only that a corresponding primary object could not be established from the indexed object metadata searched in this pass. A primary-versus-backup byte comparison is therefore still pending.
 
-## 6. Evidence assessment
+## 7. Evidence assessment
 
 **Confirmed**
 
@@ -99,7 +119,7 @@ This does not prove that the primary FV_BB1 image is absent from every repositor
 - The object's .text contains no direct reference to that address and no raw pointer to it.
 - The visible LocatePpi() calls in this object use other GUID addresses.
 - The inspected FvBb1Pei and RomLayoutPei modules do not establish an FC4DD4F2 producer.
-- RomLayoutPei does contain an InstallPpi() call, but its relationship to FC4DD4F2 is not established.
+- RomLayoutPei does contain an InstallPpi() call, but its descriptor GUID is confirmed as 17EE496A-D8E4-4B9A-94D1-CE8272300850, not FC4DD4F2.
 
 **Inferred**
 
@@ -112,10 +132,10 @@ This does not prove that the primary FV_BB1 image is absent from every repositor
 - Which PEIM installs FC4DD4F2.
 - The semantic structure of the 0xE0-byte PPI interface.
 
-## 7. Next steps
+## 8. Next steps
 
 1. Obtain or locate the primary FV_BB1 extracted image and compare its module inventory against FV_BB1_BACKUP.
-2. Resolve the InstallPpi() descriptor passed by RomLayoutPei at `0xFFFD342C`; record its actual GUID and interface pointer to rule it in or out precisely.
+2. Search other PEIMs and FFS dependency-expression sections for FC4DD4F2; the inspected RomLayoutPei InstallPpi() descriptor is a different GUID.
 3. Inspect the full source volume's FFS dependency-expression sections for FC4DD4F2, not only PE32 .data sections.
 4. Scan complete extracted firmware-volume bytes for the target GUID and its pointer references, including FFS raw/depex sections and compressed payloads.
 5. Search for a PEIM that allocates or initializes a 0xE0-byte data block before the FspGlobalDataInitPei LocatePpi() call.

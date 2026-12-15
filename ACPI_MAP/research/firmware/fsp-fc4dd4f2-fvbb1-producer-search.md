@@ -139,3 +139,15 @@ This does not prove that the primary FV_BB1 image is absent from every repositor
 3. Inspect the full source volume's FFS dependency-expression sections for FC4DD4F2, not only PE32 .data sections.
 4. Scan complete extracted firmware-volume bytes for the target GUID and its pointer references, including FFS raw/depex sections and compressed payloads.
 5. Search for a PEIM that allocates or initializes a 0xE0-byte data block before the FspGlobalDataInitPei LocatePpi() call.
+
+
+## 9. Indexed disassembly search for a 0xE0-byte producer allocation
+
+A repository code-search pass for the literal `mov ebx,0xe0` returned exactly the two already-known RomDataMigration copies:
+
+- FV_BB_BACKUP RomDataMigration: `0xFF98B004`
+- FV_BB RomDataMigration: `0xFFCD9004`
+
+No additional archived disassembly candidate was returned by this exact-literal search. This is consistent with the currently known use of 0xE0 as the migration copy length, but it does not rule out a producer that allocates a larger block, uses a variable size, or initializes the block through a helper.
+
+The search is limited to GitHub's indexed text and is not a byte-complete scan of every firmware object.

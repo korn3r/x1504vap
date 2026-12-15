@@ -179,7 +179,7 @@ This is consistent with the standard SMM System Table configuration-table list. 
 - The table consists of a copied 24-byte Runtime Services header and fourteen 8-byte function slots, all assigned to a stub returning `EFI_UNSUPPORTED`.
 - AsusWmiAtkDxeSmmCoreBin selects the located interface pointer instead of its original Runtime Services pointer and saves the choice in global `0x2878`.
 - CryptoSMM function `0x26D0` returns `record+0x10` for a matching GUID; caller `0x230A` selects that result into global `0xEA98`.
-- AsusWmiToProtocol contains two target-GUID lookup paths in its SMST configuration table array.
+- AsusWmiToProtocol has a GUID comparison path and a separate helper that retrieves the matching interface pointer; the latter is used to select the shadow table and call its `GetVariable` slot.
 
 ### Inferred
 
@@ -188,8 +188,8 @@ This is consistent with the standard SMM System Table configuration-table list. 
 
 ### Unknown / pending
 
-- Whether consumers actually invoke any of the fourteen stub methods.
-- Downstream uses of CryptoSMM global `0xEA98`.
+- Whether consumers other than AsusWmiToProtocol invoke any of the fourteen stub methods.
+- The complete set of variable reads or other operations blocked by the shadow table.
 - Downstream uses, if any, of the pointer returned by AsusWmiToProtocol's lookup paths.
 - Why AsusWmiAtkDxeSmmCoreBin stores the selected pointer in `0x2878` when no later read of that global was found in the current disassembly.
 - Whether RuntimeSmm has other publication paths or whether any code in RuntimeSmm directly calls the `0x1410` stub. Current evidence shows it installs the stub addresses into the table; an internal direct call has not been demonstrated.

@@ -658,3 +658,78 @@ This resolves the generic receiver object as the PEI Services table path and res
 5. Whether the corresponding PPI is installed by a BIOSGuard module or by another PEIM elsewhere in the firmware.
 
 Next, recover the original TE .data bytes (or an equivalent raw section export) and decode the two GUIDs and notification descriptor. Then search all firmware modules for the GUID at `0x4BA0) and identify the PPI installation site. The producer must be established through an actual `InstallPpi` call and its descriptor/data flow, not merely by another GUID occurrence.
+
+
+
+## 2026-12-15 Follow-up: Raw TE .data Recovery and GUID Decode Attempt
+
+### 1. Re-established the exact source artifact
+
+The VerifyRomImage archive metadata identifies the original extracted input as:
+
+`10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/21 BiosGuardVerifyRomImage/1 TE image section/body.bin`
+
+The metadata records the extracted TE image SHA-256 as:
+`94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b`
+
+The original binary is not present as a directly fetchable file in the checked repository paths. The archive object contains `metadata.json` and `disassembly.asm`, but not the original `body.bin`. The source path in metadata is provenance, not proof that the binary itself is committed.
+
+### 2. Exact .data file offsets for the pending objects
+
+The TE metadata reports the following section data:
+
+| Section | RVA | Raw size | File offset |
+|---|---:|---:|---:|
+| `.text` | `0x240` | `0x4840` | `0xA8` |
+| `.data` | `0x4A80` | `0x660` | `0x48E8` |
+| `.reloc` | `0x50E0` | `0xE0` | `0x4F48` |
+
+Within `.data`, the pending objects map to these raw TE file offsets:
+
+| Referenced address / RVA | Offset within .data | TE file offset | Current use |
+|---|---:|---:|---|
+| `0x4A80` | `0x000` | `0x48E8` | PEI notification descriptor pointer |
+| `0x4B60` | `0x0E0` | `0x49C8` | GUID pointer passed to `LocatePpi` in helper `0x1857` |
+| `0x4BA0` | `0x120` | `0x4A08` | GUID pointer passed to `LocatePpi` in function `0xD56` |
+
+These offsets are derived from the section's recorded file offset plus the RVA-relative offset within `.data`. They identify exactly which bytes must be recovered; they do not reveal the GUID values.
+
+### 3. Search for raw bytes and matching provider evidence
+
+Repository searches were made for:
+- the TE image SHA-256 and module name;
+- the nested FV / FFS source path;
+- the strings `body.bin` and `InstallPpi`;
+- the addresses `0x4BA0` and `0x4B60`.
+
+The searches located the metadata and disassembly archive entries, but did not locate the raw VerifyRomImage TE body or a text export of its .data section. No exact GUID bytes could therefore be decoded in this stage.
+
+A separate search for explicit `InstallPpi` text did not return a matching provider implementation. This negative search result is limited to the indexed repository text; it does not prove that no PEIM installs the PPI. Firmware code may call the service indirectly through the PEI Services table, and symbol names may be absent from disassembly exports.
+
+### 4. No GUID identity inferred from nearby artifacts
+
+The numeric addresses `0x4B60` and `0x4BA0` are image-local addresses, not globally meaningful identifiers. Similar numeric addresses in other firmware modules are not evidence of GUID equality. No GUID identity is assigned based solely on address coincidence, module naming, or the already-known BIOSGuard GUIDs.
+
+### 5. Evidence status
+
+**Confirmed**
+- The VerifyRomImage source path and image SHA-256 are recorded in the archive metadata.
+- The TE image metadata records a .data section at RVA `0x4A80), file offset `0x48E8), raw size `0x660`.
+- The GUID pointer arguments are `0x4B60` and `0x4BA0); their corresponding raw file offsets are `0x49C8` and `0x4A08`.
+- The current repository object archive does not include the raw TE `body.bin` alongside the metadata and disassembly files.
+
+**Unknown**
+- The actual 16-byte GUID at TE file offset `0x4A08`.
+- The actual 16-byte GUID at TE file offset `0x49C8`.
+- The notification descriptor contents beginning at TE file offset `0x48E8).
+- The PPI installation provider and its `InstallPpi` call/data flow.
+
+### 6. Required input for the next stage
+
+To complete the GUID decode without guessing, add either:
+1. the original extracted `body.bin` for `BiosGuardVerifyRomImage`, or
+2. a verified hex dump covering TE file offsets `0x48E8-0x4B08` (at minimum, bytes `0x49C8-0x49D7` and `0x4A08-0x4A17`).
+
+A 16-byte GUID is stored in UEFI binary representation (little-endian for the first three GUID fields); conversion to canonical GUID text must preserve that representation correctly. Once the bytes are available, search the full firmware module corpus for the GUID and trace the matching PEI `InstallPpi` descriptor and interface implementation.
+
+This stage narrows the binary recovery requirement to exact file offsets but does not claim a GUID decode or PPI provider identification.

@@ -1,0 +1,123 @@
+# FSP Dependency PPI FC4DD4F2 — Data-Block Migration
+
+Recorded: 2026-12-15
+
+Status: GUID and one consumer path confirmed by static disassembly. The formal PPI name and producer remain unidentified.
+
+## 1. GUID recovery
+
+The dependency GUID is referenced by FspGlobalDataInitPei at 0xFFB38C3C.
+
+Source object:
+
+- Module: FspGlobalDataInitPei
+- Main object SHA-256: 1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a
+- Source path: 12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/5 FspGlobalDataInitPei/1 TE image section/body.bin
+- .data VA base: 0xFFB38C2C
+- GUID address: 0xFFB38C3C (.data + 0x10)
+- .data section Git blob SHA: 5f908e3cd4adfd03d20129c7cacc7fcb50651358
+
+Raw GUID bytes:
+
+```
+F2 D4 4D FC 9E 17 F8 41 9D 6D FA D6 F9 D7 B8 B9
+```
+
+Decoded UEFI GUID:
+
+```
+FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9
+```
+
+The same 16 bytes occur at the same .data offset in the backup FspGlobalDataInitPei image:
+
+- Backup object SHA-256: bfcf9a1a116eb3dcda325487821aab4021376b3a4c2f95d7e2564060ce39b3cd
+- Source: 21 -- FV_FSP_M_BACKUP.dump/.../FspGlobalDataInitPei/1 TE image section/body.bin
+
+No symbolic name for this GUID was found in the repository's indexed text or in the exact-GUID web search pass.
+
+## 2. LocatePpi() call in FspGlobalDataInitPei
+
+At 0xFFB38AD0-0xFFB38ADB:
+
+- EAX is loaded from [EDI], the PEI Services table pointer.
+- The call arguments are pushed in IA32 order:
+  - Ppi output pointer: &local [EBP-0x4]
+  - PpiDescriptor output: NULL
+  - Instance: 0
+  - Guid: 0xFFB38C3C
+  - PeiServices: EDI
+- The call is made through [EAX+0x20], PEI Services LocatePpi().
+
+If the returned EFI_STATUS is non-negative, 0xFFB38AE7-0xFFB38AEA copies the returned PPI interface pointer into [ESI+0x58]. The object at ESI is the 0x198-byte A9B114C4 context described in fsp-a9b114c4-fed00148.md. It is then published at 0xFED00148 by 0xFFB38AED.
+
+Thus the result of LocatePpi(FC4DD4F2-..., Instance=0) is cached as A9B114C4 context field +0x58.
+
+## 3. Consumer in RomDataMigration
+
+The repository contains two matching RomDataMigration implementations:
+
+| Firmware copy | Object SHA-256 |
+|---|---|
+| FV_BB_BACKUP | 97bd24939d4b9e4a5751880dbfb0045fe613f32364b4603dcdbff276e5007867 |
+| FV_BB | dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638 |
+
+Both have source path under FFS file GUID 61C0F511-A691-4F54-974F-B9A42172CE53, file name RomDataMigration.
+
+At 0xFF98AFE2-0xFF98B028 in the backup copy (corresponding code at 0xFFCD8FE2-0xFFCD9028 in FV_BB):
+
+1. Load A9B114C4 context from 0xFED00148 into ESI.
+2. Validate context signature at [ESI+0x00] equals DWORD 0x44505346 ("FSPD").
+3. Require byte [ESI+0x15] == 1.
+4. Require [ESI+0x58] != NULL.
+5. Request a 0xE0-byte allocation using helper 0xFF98B1FD.
+6. If allocation succeeds and the returned pointer differs from the current [ESI+0x58], call 0xFF98AD1C with destination=EDI, source=[ESI+0x58], length=0xE0.
+7. Store EDI back into [ESI+0x58].
+
+Helper 0xFF98AD1C is a memmove-style routine: it handles overlapping ranges and copies the requested byte count.
+
+Helper 0xFF98B1FD calls 0xFF98B1C6 with the requested size in ECX. At 0xFF98B1E5-0xFF98B1E7, 0xFF98B1C6 calls [PEI Services table +0x4C]. In the IA32 PEI Services table this slot is AllocatePool(). Therefore the migration destination is a PEI pool allocation of 0xE0 bytes. The caller then copies the old 0xE0-byte block and updates the context pointer.
+
+The equivalent FV_BB path performs the same validation, allocation, copy, and pointer update at 0xFFCD8FE2-0xFFCD9028.
+
+## 4. What this establishes about the PPI interface
+
+The pointer returned by LocatePpi(FC4DD4F2-...) is not used as a callable function table in the inspected code. RomDataMigration treats it as the base of an opaque data block and copies exactly 0xE0 bytes from it into a new PEI pool allocation.
+
+The strongest supported description is therefore:
+
+> FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9 names a PPI whose returned interface pointer is cached in A9B114C4 context +0x58. The pointer addresses a 0xE0-byte data block that RomDataMigration relocates by allocating a new 0xE0-byte PEI pool buffer, copying the contents, and updating the context field.
+
+The PEIM name RomDataMigration is consistent with the observed relocation, but does not prove the formal PPI name or the semantic layout of the block.
+
+## 5. Evidence assessment
+
+**Confirmed**
+
+- Exact GUID bytes and decoded GUID.
+- FspGlobalDataInitPei calls LocatePpi() for Instance 0 and stores the returned interface at A9B114C4 context +0x58 on success.
+- RomDataMigration validates the A9B114C4 context and copies 0xE0 bytes from +0x58 to a new PEI AllocatePool() buffer.
+- RomDataMigration updates context +0x58 to the new buffer address.
+- Main and backup firmware copies contain the same GUID and equivalent code paths.
+
+**Observed**
+
+- The +0x58 object is treated as opaque data, not as a callable method table, by the inspected migration consumer.
+- The block length used by the migration path is exactly 0xE0 bytes.
+
+**Unknown**
+
+- Formal symbolic name of GUID FC4DD4F2-...
+- Which PEIM installs this PPI.
+- Internal field layout and meaning of the 0xE0-byte block.
+- Other consumers of this block and whether they interpret its contents.
+- Whether the data is ROM metadata, platform configuration, or another category of state.
+
+## 6. Next steps
+
+1. Find the PEIM that installs GUID FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9.
+2. Search other firmware images for this GUID in raw .data/.rodata sections, not only indexed disassembly text.
+3. Identify the producer's allocation size and initialization of the PPI interface block; compare it with the 0xE0-byte consumer copy.
+4. Locate additional reads of the 0xE0-byte block and recover field offsets only from direct accesses.
+5. Check whether RomDataMigration is invoked as part of the temporary-to-permanent-memory transition and whether the updated pointer is consumed later.
+

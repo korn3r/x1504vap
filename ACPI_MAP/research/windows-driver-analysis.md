@@ -1743,3 +1743,15 @@ Key additions:
 - Windows registry values are validated as 0..3, but the currently documented active AML `FANL()` branches accept 0, 1, and 2. Value 3 must not be assigned a profile meaning until the exact AML fallback is traced.
 
 **Status:** static caller/data-flow analysis only; no Windows runtime execution or state-changing operation was performed.
+
+
+#### 13.11.16. Initialization dependencies of the fan capability query
+
+A further trace of the initialization path shows that `0x140018C60` is gated by two earlier ATKD queries. The full interim analysis is in [QuietFan / QuietFanDC State-Machine Follow-up, Section 12](windows-driver-quietfan-state-machine-followup.md).
+
+- `0x14001C8A0` sends `DSTS(0x0011001A)`; its bit-16 test becomes global `0x140098474`.
+- The initialization code sends `DSTS(0x0011001C)`; response bits 16, 17, and 18 update globals `0x140098464`, `0x14009846C`, and `0x140098468`.
+- `0x14001D110` processes the latter three values. The subsequent `0x140018C60` fan-profile query is skipped if any of the four gate globals is nonzero.
+- The `0x0011001C` response bit-28 branch also stores a clamped low-16-bit value at `0x140098498` and conditionally persists a value under the string at `0x14007FB88`. That string and its relationship, if any, to the QuietFan settings still require verification.
+
+**Status:** Confirmed static data flow; meanings of Device IDs `0x0011001A` and `0x0011001C` and the product-level reason for the gate remain Unknown.

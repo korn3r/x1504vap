@@ -150,7 +150,7 @@ Known callers:
 - The external caller or context that supplies XMM6.
 - Who consumes or installs the descriptor list.
 - The formal semantic name of FC4DD4F2 and the meaning of the PD_T tag.
-- The internal layout of the `0xE0)-byte block beyond the two observed signature DWORDs.
+- The internal layout of the `0xE0`-byte block beyond the two observed signature DWORDs.
 
 ## 9. Next steps
 
@@ -176,6 +176,8 @@ The full listing shows that the descriptor list is passed to a dynamically selec
 This establishes a dynamic image-entrypoint hand-off. The entry-point image receives the descriptor list containing the FC4DD4F2 entry and is a plausible consumer or installer of that descriptor. Its identity and behavior remain unknown until the selected image source is recovered.
 
 **Correction:** the function pointer invoked at `0xFFFFBD78` is obtained from the `BFBB` image-header/load path. It is not proven to originate directly from a callback argument to `0xFFFFBB74`. The previous interpretation of that callback source is superseded.
+
+The only XMM6 access in this image is the read at `0xFFFFB1B8` (`movd eax,xmm6`); no instruction writes XMM6. The read occurs on the path reached from `0xFFFFB0B8`, which is part of the image's IDT/exception-handling flow. This is consistent with consuming a value present in the live CPU register context, but does not prove which earlier code placed the pointer in XMM6. Its exact provenance remains Unknown.
 
 ## 11. Separate GUID-HOB payload path — not yet linked to the dispatched image
 

@@ -482,3 +482,23 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - Which callback, if any, performs the actual FanOverboost profile operation and changes hardware state.
 
 **Evidence boundary:** These are static call-path and data-table findings. The exact registration is confirmed, but the callback's profile semantics and runtime execution have not been demonstrated. Do not equate the `(0x96FA, 2)` registration or SMI `0xAB` path with FanOverboost.
+
+
+### 4.26 Windows ATKD Device IDs 0x0011001A / 0x0011001C cross-check
+
+**Status:** Static AML/PE cross-check completed; registry literal and FANL value-3 behavior remain open. See [ATKD Device IDs 0x0011001A / 0x0011001C follow-up](../research/windows-driver-11001a-11001c-followup.md).
+
+**Confirmed:**
+- ATKD.WMNB DSTS has explicit `Return (Zero)` handlers for Device IDs `0x0011001A` and `0x0011001C`.
+- ATKD.WMNB DEVS also has explicit `Return (Zero)` handlers for both IDs; neither visible branch performs an EC write or SMI call.
+- Windows helper `0x14001C8A0` tests bit 16 of DSTS `0x0011001A`; a successful zero AML response leaves the bit clear.
+- Windows helper `0x14001D090` constructs DEVS `0x0011001C`, but its local return value does not prove that firmware applied a setting.
+- Windows helper `0x14001D110` returns early when the three DSTS `0x0011001C`-derived globals are zero.
+- `0x14001D4E0` reads a DWORD using the value-name string at VA `0x14007FB88`, accepts values 0..3, and defaults to zero.
+
+**Unknown:**
+- The literal UTF-16 string at `0x14007FB88` and its registry key/value semantics.
+- The exact AML behavior for FANL argument value 3.
+- Why the Windows application retains these branches when the inspected firmware returns zero.
+
+**Evidence boundary:** Static source/disassembly only. Runtime WMI success and actual Windows branch execution have not been observed.

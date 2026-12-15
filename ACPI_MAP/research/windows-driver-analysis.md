@@ -1439,3 +1439,64 @@ objdump -D -Mintel --start-address=0x140044430 --stop-address=0x140044aa5 AsusOp
 ```
 
 Once that output is available, trace the calls and arguments inside the function before assigning a registry path or value type. Microsoft documents `RegSetValueExW` as accepting an open key handle, value name, data type, data pointer, and byte count; those arguments must be recovered from the actual call sequence rather than inferred from the imported API name ([Microsoft Learn — RegSetValueExW](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regsetvalueexw)).
+
+
+#### 13.11.7. Recovered registry setter implementation
+
+The newly checked-in focused disassembly `ACPI_MAP/research/windows-drivers/AsusOptimization/functions-044a10.txt` covers `0x140044430–0x140044AA5` and closes the previous instruction-level evidence gap for `0x140044A10`.
+
+**Key-opening helper: `0x140044430`**
+
+- The helper receives an output `HKEY *` in `RCX` and an access-mode selector in `EDX`.
+- It initializes/copies the registry subkey string from VA `0x140085880` into a local path buffer. The UTF-16 string inventory identifies the path as:
+  `SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`.
+- It calls the imported registry open routine through IAT slot `0x140073580`, with predefined root handle `0x80000002` (`HKEY_LOCAL_MACHINE`), options `0`, the subkey path, the requested access mask, and the output handle pointer.
+- When `EDX == 0`, the requested access mask is `0x20019` (`KEY_READ`).
+- When `EDX != 0`, the requested access mask is `0xF003F` (`KEY_ALL_ACCESS`).
+- The helper returns a boolean-like result: nonzero on successful open, zero on failure.
+
+The path agrees with the registry path already documented from the separate configuration-read path in Section 8.4. The root hive and access-mask selection are now independently visible in this helper's call setup.
+
+**Setter: `0x140044A10`**
+
+The recovered function performs the following sequence:
+
+1. Saves the caller's value-name pointer from `RCX` and DWORD value from `EDX`.
+2. Calls `0x140044430` with access selector `1`, requesting `KEY_ALL_ACCESS` for the ASUS Keyboard Hotkeys key.
+3. If opening the key fails, it skips the write and returns zero.
+4. If the key opens, it calls the imported `RegSetValueExW` at IAT slot `0x140073550` with:
+   - `hKey`: the handle returned by `0x140044430`;
+   - `lpValueName`: the original `RCX` UTF-16 string pointer;
+   - `Reserved`: `0`;
+   - `dwType`: `4` (`REG_DWORD`);
+   - `lpData`: pointer to the saved 32-bit value;
+   - `cbData`: `4` bytes.
+5. Calls the imported `RegCloseKey` through IAT slot `0x140073568` after the write attempt.
+6. Returns `1` only when `RegSetValueExW` returns `ERROR_SUCCESS`; otherwise it returns `0`.
+
+**QuietFan / QuietFanDC application to this setter**
+
+The caller-side evidence from Section 13.11.3 supplies the value-name pointer:
+
+- profile-array index `0` → `QuietFan`;
+- profile-array index `1` → `QuietFanDC`.
+
+Combined with the recovered setter body, both names are written as four-byte `REG_DWORD` values under:
+
+```text
+HKEY_LOCAL_MACHINE\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys
+```
+
+This confirms that `0x140044A10` uses the same ASUS Keyboard Hotkeys registry key as the previously analyzed read path, rather than a separate key or an unknown persistence backend.
+
+**Evidence status: Confirmed (static disassembly and UTF-16 string correlation).** The target hive, subkey, requested access, value names, registry data type, byte count, close operation, and return condition are recovered. This remains static evidence: it does not prove that the Windows application executed these writes on the inspected machine, nor does it establish when the writes occur or whether the registry values were successfully persisted at runtime.
+
+**Revised next steps:**
+
+1. Trace the three direct callers of `0x140019490` (`0x140019BE4`, `0x140019C4E`, and `0x1400286CB`) to determine where the QuietFan / QuietFanDC values originate and which transitions cause writes.
+2. Trace the higher-level callers that populate the profile array and determine how the values `0..3` are selected.
+3. Decode global `0x1400969AC` and the gates around `0x1400984B4`, `0x1400984A4`, and `0x14009A5A0`.
+4. Follow `0x14001ABC0`, `0x14001C3C0`, and `0x14001B1D0` to establish associated state refresh and notification behavior.
+5. Correlate the application-side AC/DC profile selection with the DSDT `FANL(0/1/2)` mapping without assigning UI labels to the AML values until the call chain proves that mapping.
+
+The earlier "Unknown" items in Section 13.11.6 concerning the setter's key, hive, type, byte count, and close behavior are superseded by this recovered disassembly.

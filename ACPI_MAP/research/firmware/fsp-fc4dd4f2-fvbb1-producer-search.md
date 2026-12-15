@@ -174,3 +174,60 @@ The .data bytes from `0xFFFFE140` through `0xFFFFE1EF` contain eleven consecutiv
 This is a contiguous GUID-constant run, not yet a proven descriptor array or PPI database. Three values are passed directly to LocatePpi(); the target FC4DD4F2 is adjacent to them but has no direct reference in the inspected code. The neighboring CEAB683C GUID is also discussed in the separate BIOSGuard/PEI provider investigation, but its presence here does not prove that the two code paths are connected.
 
 This observation changes the interpretation slightly: FC4DD4F2 is not an isolated random 16-byte match; it is one member of a local GUID-constant cluster in an IA32 PEI-phase image. However, the exact consumer or indirect lookup mechanism remains unknown.
+
+
+
+## 11. Primary FV_BB1 raw GUID scan
+
+The primary extracted volume is:
+
+- Local extraction directory: `18 -- FV_BB1.dump`
+- Extracted directory size reported by `du -sh`: 2.0 MiB
+- Archive uploaded to `FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz`
+- User-reported archive SHA-256: `fb7c916070a1369bf2f626223d4b30f69887970e6e24eb42184cf4f444c81f41`
+
+The archive is present in the repository. Its GitHub Contents API blob SHA is `b96e147454860ab43abba67b52f568b6cfe4dd96`. The binary archive could not be independently hashed through the text-only GitHub fetch interface, so the archive SHA-256 above remains user-reported rather than independently verified here.
+
+A raw GUID scan was run over every `*.bin` file under the primary FV_BB1 extraction directory, searching for the EFI byte encoding of `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9`:
+
+```
+F2 D4 4D FC 9E 17 F8 41 9D 6D FA D6 F9 D7 B8 B9
+```
+
+The scan reported four file/offset hits:
+
+| Extracted file | Offset | Status |
+|---|---:|---|
+| `0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/14 Volume Top File/1 TE image section/body.bin` | `0x3378` | Raw match |
+| `0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/14 Volume Top File/body.bin` | `0x3380` | Raw match in enclosing extracted representation |
+| `0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/body.bin` | `0x3E0E8` | Raw match |
+| `body.bin` | `0x3E160` | Raw match |
+
+These are four file/offset hits, not yet four independent firmware objects. The nested Volume Top File representations may contain the same underlying bytes at offsets affected by their section/header framing. The two outer `body.bin` paths also require structural correlation before they can be counted as distinct GUID-bearing objects. Do not infer four separate providers from this scan.
+
+### FvBb1Pei and RomLayoutPei identities
+
+The same scan command printed the following extracted module identities:
+
+| Module | Image section SHA-256 | Full extracted file SHA-256 |
+|---|---|---|
+| FvBb1Pei | `b4d87c14ecd93dd5407ae56988a002759c20ece52bc3bc54aa53d7e414cfaf09` | `e9f32254c3babd2f932afe2e85be6b44f9f23914471bda63553abdc228c05b34` |
+| RomLayoutPei | `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09` | `8a0496802d113584497a41fa588bc28d907c2814a45676bc8e995e6bc8f401f5` |
+
+The image-section hashes match the previously inspected FV_BB1_BACKUP counterparts for both modules. This is a useful identity result: the primary and backup copies of these two PEIM images are byte-identical at the extracted TE image-section level. It does not establish that the surrounding FFS files, dependency sections, dispatch order, or volume-level contents are identical.
+
+### Evidence assessment
+
+- **Confirmed:** The primary FV_BB1 extracted tree contains four raw file/offset matches for the target GUID.
+- **Confirmed:** The primary FvBb1Pei and RomLayoutPei TE image-section SHA-256 values match the previously recorded FV_BB1_BACKUP image-section hashes.
+- **Observed:** The scan output places two matches in the nested Volume Top File extraction and two in outer `body.bin` representations.
+- **Unknown:** Whether these four hits represent one or more distinct underlying images/structures after accounting for nested extraction and section framing.
+- **Unknown:** Whether any of these occurrences is referenced indirectly at runtime, used as a PPI descriptor GUID, or associated with an InstallPpi() call.
+- **Not established:** The primary FV_BB1 scan does not yet identify a producer for the FC4DD4F2 interface or the 0xE0-byte migration block.
+
+### Next analysis
+
+1. Map each of the four hit offsets to its containing TE/FFS/FV structure and determine which matches are duplicate representations of the same bytes.
+2. Disassemble the primary Volume Top File TE image and compare it byte-for-byte and by relocations with the FV_BB1_BACKUP Volume Top File image.
+3. Check whether the outer `body.bin` hit at `0x3E160` maps to the same GUID constant at the corresponding TE image VA previously identified in the backup image.
+4. Search the remaining primary FV_BB1 PEIM TE images and all data sections for direct/indirect references and PPI descriptor candidates; retain negative results as bounded evidence.

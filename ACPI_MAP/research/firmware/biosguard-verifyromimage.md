@@ -982,3 +982,41 @@ This second GUID is distinct from both GUIDs identified in VerifyRomImage.
 A targeted inspection of this Recovery PE32 disassembly found PEI Services `LocatePpi()` calls at the sites above. The inspected call using table slot `+0x10` at RVA `0xE94` is through a separately loaded interface pointer and is not sufficient to classify it as PEI Services `InstallPpi()`. No provider attribution is made from that call.
 
 The next provider search must identify an actual PEI Services table-slot `+0x10` call whose descriptor argument points to a structure containing GUID `86C29AA5-...` or `F894643D-...`, and whose interface pointer can be traced to the same descriptor.
+
+
+## 2026-12-15 Erratum and Provider-Search Status: PPI F894643D
+
+This section explicitly supersedes the earlier statements in "Raw TE .data Recovery and GUID Decode Attempt" that the GUID at RVA `0x4B60` was still unknown and that raw bytes were unavailable. Those statements describe the state before the recovered `body.bin` was inspected.
+
+### Corrected binary identification
+
+In the exact VerifyRomImage TE image (SHA-256 `94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b`):
+
+- RVA `0x4B60` maps to raw file offset `0x49C8`.
+- Bytes: `3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de`.
+- UEFI GUID decoding: `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- Helper `0x1857` passes the address `0x4B60` to PEI Services `LocatePpi()` (table slot `+0x20`).
+- If that lookup fails, helper `0x1857` passes the descriptor at RVA `0x4A80` to PEI Services `NotifyPpi()` (slot `+0x24`).
+- The descriptor's first 12 bytes are `20 00 00 80 60 4b 00 00 f0 17 00 00`: flags `0x80000020`, GUID pointer `0x4B60`, callback RVA `0x17F0`.
+- Helper `0x1857` also directly calls `0x17F0`; this direct call is distinct from any later notification delivery.
+
+### Provider search: current bounded result
+
+A fresh repository code-search pass for the text `InstallPpi` and canonical GUID strings `F894643D` / `86C29AA5` returned no indexed matches. This is only a negative result for the repository's current text-search index. It does not establish that the GUIDs are absent or that no provider exists: PEI service calls are normally indirect through the PEI Services table, and raw GUID bytes may be disassembled as instructions rather than emitted as text.
+
+No provider is assigned at this stage. In particular:
+
+- `F894643D-...` is confirmed as a PPI GUID requested by VerifyRomImage; a conditional notification descriptor is also registered for it.
+- `86C29AA5-...` is confirmed as a PPI GUID requested by VerifyRomImage and by the separate Recovery PE32 consumer.
+- Neither fact identifies the module that installs either PPI.
+- A provider claim requires tracing an actual PEI Services `InstallPpi()` call (table slot `+0x10`) to a descriptor whose GUID field matches the relevant GUID, and whose interface field can be tied to the installed instance.
+
+### Next provider-search procedure
+
+1. Enumerate PEI modules and inspect indirect calls through the PEI Services table at slot `+0x10`; do not rely on the string `InstallPpi`.
+2. For each candidate, recover the descriptor address and decode its GUID pointer from raw image bytes.
+3. Match the descriptor GUID against both `F894643D-C449-42D1-8EA8-85BDD8C65BDE` and `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+4. Trace the descriptor's interface pointer and the initialization path that populates it.
+5. Keep notification registration, direct callback invocation, PPI lookup, and PPI installation as separate evidence categories.
+
+No symbolic PPI names or interface semantics are inferred from the GUID values or consumer call sites.

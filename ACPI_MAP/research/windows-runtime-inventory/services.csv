@@ -1,0 +1,8 @@
+"Name","DisplayName","State","StartMode","StartName","ProcessId","PathName"
+"AsusAppService","ASUS App Service","Running","Auto","LocalSystem","4740","C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\AsusAppService\AsusAppService.exe"
+"ASUSOptimization","ASUS Optimization","Running","Auto","LocalSystem","4148","C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe"
+"AsusPTPService","AsusPTPService","Running","Auto","LocalSystem","4736","C:\WINDOWS\System32\DriverStore\FileRepository\asusptpfilter.inf_amd64_2ee8df58cd61bdeb\AsusPTPService.exe"
+"ASUSSoftwareManager","ASUS Software Manager","Running","Auto","LocalSystem","4768","C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManager.exe"
+"ASUSSwitch","ASUS Switch","Running","Auto","LocalSystem","4780","C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSwitch\AsusSwitch.exe"
+"ASUSSystemAnalysis","ASUS System Analysis","Running","Auto","LocalSystem","4756","C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemAnalysis\AsusSystemAnalysis.exe"
+"ASUSSystemDiagnosis","ASUS System Diagnosis","Running","Auto","LocalSystem","4800","C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemDiagnosis\AsusSystemDiagnosis.exe"

@@ -68,7 +68,7 @@ On an accepted value, the routine calls `0x14001D090` (which builds `DEVS(0x0011
 
 ### 4.3 Normalization/reconciliation path
 
-When the first argument is zero, the routine obtains the current selection from the cached value (`0x140098498`) or the `DesktopFan` registry value (`0x14001D4E0`), then applies capability-dependent selection logic. If the selected value changes, it calls `0x14001D090` and persists the new value through `0x140044A10`. This is a separate path from the explicit setter branch.
+When the first argument is zero, the routine obtains the current selection from the cached value (`0x140098498`) or the `DesktopFan` registry value (`0x14001D4E0`), then applies capability-dependent selection logic. In the accepted path it calls `0x14001D090` with the normalized value; it calls `0x140044A10` to persist that value only when it differs from the original selection. This is a separate path from the explicit setter branch.
 
 Do not assign product semantics such as `silent`, `balanced`, `performance`, or AC/DC behavior to the numeric modes based on these branches alone.
 

@@ -569,3 +569,9 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.36 Global subscriber-array consumer census
 
 **Status:** Confirmed static cross-reference census for the reviewed disassembly. The array at `0x14009AA70` is used by multiple routines updating record fields `+0x20`, `+0x28`, `+0x64`, `+0x70`, `+0x74`, `+0x80`, `+0x94`, and `+0xD0`, then signaling the per-record handle at `+0x10` with `SetEvent`. This indicates a generic notification-record array, not a DesktopFan-only list. Reviewed direct references to count `0x14009AAF0` are reads/loop bounds; no direct indexed slot write or direct count write was found in the reviewed sites. This does not exclude indirect initialization or writes outside the examined references. See [Subscriber array cross-reference census](../research/windows-driver-subscriber-array-cross-reference-census.md).
+
+
+
+### 4.37 Subscriber-array configuration update path mapped
+
+**Status:** Confirmed static disassembly. Function `0x140013AE0` obtains per-item data through `0x140011A40`, reads the shared DWORD at `0x7FFE02D8`, traverses subscriber array `0x14009AA70` (count `0x14009AAF0`), matches `record+0x00`, requires a non-null event handle at `record+0x10`, updates one of two field/data-region pairs (`+0x4C` / `+0xD8` or `+0x50` / `+0x2D8`), and signals the record with `SetEvent` (IAT `0x140073628`). Caller `0x140013D20` coordinates updates from a separate linked structure rooted at `0x1400983B0`; neither routine visibly allocates or inserts subscriber records. The additional record fields' meanings and the shared DWORD's identity remain Unknown. See [Subscriber-array configuration-update follow-up](../research/windows-driver-subscriber-array-configuration-update-followup.md).

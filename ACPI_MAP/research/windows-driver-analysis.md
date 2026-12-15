@@ -283,15 +283,15 @@ The work should proceed in evidence-driven layers:
 
 ## 5. Immediate Next Steps
 
-The first-pass IOCTL contracts, the application-side `0x22240C` wrapper, and the AML mappings for Device IDs `0x00050021`, `0x00110019`, and `0x00120057` are now documented in Sections 13.7–13.9. Continue from the recovered caller/firmware boundary rather than repeating the completed transport analysis.
+The first-pass IOCTL contracts, the application-side `0x22240C` wrapper, the AML mappings for Device IDs `0x00050021`, `0x00110019`, and `0x00120057`, and the first QuietFan/QuietFanDC state-machine findings are documented in Sections 13.7–13.11. Continue from the recovered caller/firmware boundary rather than repeating the completed transport analysis.
 
-1. **Trace UI-facing value translation for fan profiles:** follow the callers of `0x140019400`, identify the origin of the values 0/1/2 and the application array at `0x140098498`, then connect these to registry values, displayed profile labels, and the AML `FANL()` argument.
+1. **Finish the QuietFan profile state machine:** trace the callers of `0x140019400` and `0x140019490`, identify the origin and meaning of the values sent through `DEVS(0x00110019, value)`, resolve the persistence helper `0x140044A10`, and connect the AC/DC `QuietFan` / `QuietFanDC` settings to the AML `FANL()` argument and the UI labels.
 2. **Trace battery charging policy UI:** follow the callers of `0x140006EB0` for Device ID `0x00120057`, map application values to `SRSC()` values `0x50`, `0x64`, and `0x80`, and correlate the UI labels with DSDT/EC state.
 3. **Finish keyboard-backlight control:** trace the application-side caller(s) of `0x140030900` and the value passed to `DEVS(0x00050021, value)`; decode how the `GLKB()` result is converted into UI level/on-off state.
 4. **Resolve remaining WMI IDs:** investigate `0x00110053`, `0x00110054`, and `0x00110039`. The current DSDT `ATKD.WMNB` dispatcher has no direct literal branch for the first two; inspect `WCHK()`, `W15H()`, `WNVA/WNVB/WNVC`, and possible SMM routing before assigning meanings.
 5. **Resolve the generic SMI feature IDs:** trace the UI callers for `0x00110053`, `0x00110054`, and `0x00110039`, then trace the callback-list population and per-feature handler registrations in the BIOS 315 SMM modules. The generic `0xAA` callback and its `WNVA..WNVD` envelope are now correlated in Section 13.10.6; per-ID handlers and feature semantics remain unresolved.
 6. **Decode additional selectors and payloads:** trace `OSVR`, `INIT`, `SFUN`, and `WDOG` callsites, plus variable-length payloads and any helper paths not covered by the current DSTS/DEVS inventory.
-6. **Continue package-wide coverage:** after the AsusOptimization/AsusWmiAcpi path is mapped, inspect the remaining ASUS drivers and clients (`AsusSAIO.sys`, `bsitf.sys`, related services and executables) without assuming they share the same interface.
+7. **Continue package-wide coverage:** after the AsusOptimization/AsusWmiAcpi path is mapped, inspect the remaining ASUS drivers and clients (`AsusSAIO.sys`, `bsitf.sys`, related services and executables) without assuming they share the same interface.
 
 ## 6. Evidence and Safety Rules
 
@@ -666,7 +666,7 @@ Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverbo
 2. Decode the complete `SERVICE_CONTROL_POWEREVENT` branch and identify its event subtype handling.
 3. Identify IAT `0x140073060`, function `0x1400442A0`, and function `0x14002B800`; determine whether the hibernate-helper path actually invokes a power-state API.
 4. Recover the SMM-side meanings and payload structures of DSTS IDs `0x00110053`, `0x00110054`, and `0x00110039`; the DSDT generic `WCHK()` → `W15H()` → port `0xB2` SMI route is now confirmed in Section 13.10.
-5. Finish the fan/profile state machine and correlate each registry setting with the exact DSTS/DEVS request and firmware effect, as detailed in Section 5.
+5. Finish the QuietFan/QuietFanDC state machine: identify the `0x140044A10` persistence operation, decode the profile values, and correlate AC/DC settings with the exact `DEVS(0x00110019, value)` request and AML `FANL()` argument (Sections 5 and 13.11).
 6. Locate the DSDT implementation for speaker mute LED ID `0x0004001C` and finish the audio notification path.
 7. Continue analysis of `AsusSAIO.sys`, `bsitf.sys`, and their user-mode clients; the current findings concern the `ATKWMIACPIIO` / `AsusWmiAcpi.sys` path and `AsusOptimization.exe`, not the whole ASUS package.
 
@@ -1160,7 +1160,7 @@ The three mappings above are established by matching the application payload Dev
 
 The next high-value targets are:
 
-1. Trace the UI-facing callers and value translations for `0x00110019` (fan profiles) and `0x00120057` (battery charging policy).
+1. Continue the caller/value analysis for `0x00110019` using the QuietFan/QuietFanDC state-machine findings in Section 13.11; then trace the UI values for `0x00120057` (battery charging policy).
 2. Identify the UI-facing feature behind Device IDs `0x00110053`, `0x00110054`, and `0x00110039`, then recover the SMM handler semantics for their generic `WCHK()` requests (Section 13.10).
 3. Continue the `0x00050021` call chain to identify how the application translates the returned `GLKB` value and the `SLKB` argument into the keyboard-backlight UI.
 4. Keep the semantic feature names for `0x00110053`, `0x00110054`, and `0x00110039` classified as `Unknown` until the application UI path or SMM handler establishes their meaning.

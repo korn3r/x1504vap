@@ -1298,7 +1298,7 @@ This is strong evidence that the DSDT `WCHK()` → `W15H()` path reaches the BIO
 
 ### 13.11. Fan-profile persistence and automatic AC/DC profile re-application
 
-A focused follow-up of the application functions around `0x140019400`, `0x140019490`, and `0x140019A00` resolves part of the fan-profile state machine. This section extends the static application-to-AML mapping in Section 13.9.2; it does not claim that the corresponding paths were observed executing at runtime.
+A focused follow-up of the application functions around `0x140019400`, `0x140019490`, and `0x140019A00` resolves part of the fan-profile state machine. Sources include `ACPI_MAP/research/windows-drivers/AsusOptimization/functions2.txt` and the PE image `AsusOptimization.exe` (SHA-256: `e1ac236b5724e014f121a52f0b0df7d6ad15adcbc2951d46cf89e90c71d402ae`). This section extends the static application-to-AML mapping in Section 13.9.2; it does not claim that the corresponding paths were observed executing at runtime.
 
 #### 13.11.1. Fan-profile setter helper
 
@@ -1368,7 +1368,7 @@ Function `0x140019490` is a second profile-state helper. Its entry registers are
 - `EDX`: profile-array index;
 - `R8D`: additional caller context/flag.
 
-Depending on global feature and transition gates, the function updates the profile array, calls `0x140019400` to apply a value, calls `0x14001ABC0` for additional profile-state processing, and calls `0x140044A10` with one of two string pointers (`0x14007F810` or `0x14007F828`). The helper's exact registry operation and the two pointed-to string contents remain to be resolved.
+Depending on global feature and transition gates, the function updates the profile array, calls `0x140019400` to apply a value, calls `0x14001ABC0` for additional profile-state processing, and calls `0x140044A10` with one of two string pointers (`0x14007F810` or `0x14007F828`). The exact operation performed by `0x140044A10` remains to be resolved. Its two string arguments are now identified as `QuietFanDC` and `QuietFan` (Section 13.11.3).
 
 Direct callers of `0x140019490` found in the complete disassembly are:
 
@@ -1387,12 +1387,12 @@ The same executable contains the UTF-16 strings `QuietFan`, `QuietFanDC`, `Quiet
 | `0x140019400` stores a value in the profile array and conditionally sends `DEVS(0x00110019, value)` | Confirmed | Runtime execution and the transport gate are not established |
 | `0x140019A00` queries `SM_CONVERTIBLESLATEMODE` and toggles an event | Confirmed | Event consumer and semantic polarity remain unknown |
 | `0x140030F10` returns the on-battery condition from `GetSystemPowerStatus` | Confirmed | Only the observed return logic is classified |
-| Index `0` corresponds to `FanProfile` and index `1` to `FanProfileDC` | Inferred | Exact string-pointer mapping and UI call chain remain to be proved |
+| Index `0` maps to `QuietFan` and index `1` maps to `QuietFanDC` in the profile update helper | Confirmed | The helper's exact persistence API semantics and UI-facing labels remain to be established |
 | Global `0x1400969AC` is an operating-mode selector | Observed / Inferred | Numeric mode meanings remain unknown |
 
 **Next steps:**
 
-1. Resolve the string contents at `0x14007F810` and `0x14007F828`, then identify the exact registry key/value operations performed by `0x140044A10`.
+1. Identify the exact registry/configuration operation performed by `0x140044A10`, including the key/path and value type.
 2. Trace the three callers of `0x140019490` and the higher-level callers that populate the profile array; identify the source of the values and indices.
 3. Decode global `0x1400969AC` and the gates around `0x1400984B4`, `0x1400984A4`, and `0x14009A5A0`.
 4. Follow `0x14001ABC0`, `0x14001C3C0`, and `0x14001B1D0` to establish persistence, notifications, and refresh behavior.

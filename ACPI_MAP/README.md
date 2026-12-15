@@ -36,6 +36,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 ## Active Research
 
 - [Windows Driver Analysis](research/windows-driver-analysis.md) — primary active priority: map the Windows ASUS driver stack, companion software, IOCTL/WMI interfaces, and their firmware relationships.
+- [ASUS SMM Runtime Services Shadow Table](research/smm-runtime-services-shadow-table.md) — static analysis of `SmmRsTableGuid`, RuntimeSmm publication through SMST and UEFI protocol interfaces, and consumer use of the `GetVariable` stub.
 
 ## Documentation Principles
 

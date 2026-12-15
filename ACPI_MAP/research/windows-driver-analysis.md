@@ -1585,23 +1585,34 @@ The function returns the accepted profile value in `EAX`. The output bit and low
 
 **Evidence status: Confirmed (static disassembly).** The key-open selector, value-name selection, query helper, close call, range check, optional bit extraction, and return value are directly visible. This proves an application-side readback path for the values written by `0x140044A10`; it does not prove that the values were present or read on a particular Windows runtime.
 
-**Post-update helper: `0x14001ABC0`**
+**GUID-processing helper: `0x14001ABC0`**
 
-The body of `0x14001ABC0` is present in the checked-in disassembly and can be characterized more precisely, but its high-level purpose remains unresolved.
+The import table resolves both previously unknown IAT slots:
 
-Observed behavior:
-- Entry `ECX` is retained as a state/value argument; entry `EDX` is used as a zero/nonzero selector for paired global pointers and path-related branches.
-- The function returns early unless global `0x1400984B4` is nonzero, the selected per-profile DWORD at `0x1400984A8 + index*4` is zero, and bit 0 of byte `0x140096980` is set.
-- It selects between global pointer pairs `0x140099120/0x140099128` and `0x140099110/0x140099118` according to the index.
-- It invokes imported functions through IAT slots `0x140073130` and `0x140073118`, and internal helpers `0x14005AA60`, `0x140066164`, and `0x14005C918`, while inspecting and modifying local path/string buffers.
-- It compares path/string fragments associated with static UTF-16 data at `0x140083E50`, `0x140083EA0`, `0x140083EF0`, and `0x140083F40`.
-- Depending on the selected index and computed state, it invokes a function pointer stored in one of the global pointer slots and returns a boolean-like result.
+- `0x140073130` = `IIDFromString` (COM API-set import `api-ms-win-core-com-l1-1-0.dll`);
+- `0x140073118` = `StringFromGUID2` (same import DLL).
 
-The disassembly therefore establishes conditional path/string processing and indirect callback invocation. Without a verified IAT name map for `0x140073130` and `0x140073118`, and without identifying the callback registrations behind the global pointer slots, assigning this function a specific role (for example, profile-file discovery, installation validation, or a particular UI action) would be speculative.
+This materially changes the interpretation of the function. Its observed operations are GUID/IID conversion and indirect callback dispatch, not generic filesystem path processing.
 
-The complete disassembly contains 12 direct call sites to `0x14001ABC0`, including calls from `0x1400195D8`, `0x140019644`, `0x140019673`, `0x1400198FE`, `0x140019C0B`, `0x140019C76`, `0x140019E07`, `0x14001A15F`, `0x14001AB49`, `0x14001B3DA`, `0x14001CF4D`, and `0x1400293D4`. Its broad caller distribution suggests shared state-processing logic, but does not independently establish its purpose.
+Static data flow in the function:
 
-**Evidence status: Observed (static disassembly); high-level purpose Unknown.**
+1. It parses the static GUID/IID text at `0x140083E50` into a GUID structure using `IIDFromString`.
+2. Depending on the profile selector (`EDX`), it calls an indirect function pointer stored at `0x140099120` or `0x140099128`, passing the parsed GUID structure.
+3. It formats the GUID structure into a UTF-16 string with `StringFromGUID2`.
+4. It compares the formatted GUID string against static strings at `0x140083E50`, `0x140083EA0`, `0x140083EF0`, and `0x140083F40` using internal helper `0x140066164`. The comparisons select a small state/classification value.
+5. Based on that classification and the input value, it may construct a further GUID string using `0x14005AA60` and `0x14005C918`, parse it with `IIDFromString`, and dispatch the resulting GUID through the second callback pair: `0x140099110` or `0x140099118`.
+
+The two callback pairs are selected consistently by the profile index:
+- selector zero: first callback `0x140099128`, second callback `0x140099118`;
+- selector nonzero: first callback `0x140099120`, second callback `0x140099110`.
+
+The function checks whether the selected callback slots are null before invoking them. The current disassembly establishes the indirect call sites and their arguments, but does not show where these four global callback slots are populated. Their concrete target functions and semantic contract therefore remain unresolved.
+
+**Evidence status:**
+- **Confirmed (static):** IAT mappings to `IIDFromString` and `StringFromGUID2`; GUID parsing/formatting; static GUID-string comparisons; selector-dependent indirect callback calls.
+- **Unknown:** callback registration/initialization sites, actual callback targets, and the higher-level meaning of the GUID categories. No runtime execution is established.
+
+The complete disassembly contains 12 direct call sites to `0x14001ABC0`, including calls from `0x1400195D8`, `0x140019644`, `0x140019673`, `0x1400198FE`, `0x140019C0B`, `0x140019C76`, `0x140019E07`, `0x14001A15F`, `0x14001AB49`, `0x14001B3DA`, `0x14001CF4D`, and `0x1400293D4`. Its broad caller distribution suggests shared GUID-based state processing, but does not independently establish its purpose.
 
 **Updated next steps**
 
@@ -1626,3 +1637,25 @@ The direct callers of `0x14001B530` show that the helper is used in several dist
 
 **Evidence status: Confirmed (static call-site data flow).** The read operations, selected registry names, comparisons, conditional write, and downstream helper calls are visible. The exact external events that enter these callers, and the semantic labels for the global gates and packed output bits, remain Unknown.
 
+
+#### 13.11.12. IAT resolution for the GUID-processing path
+
+The import table in `ACPI_MAP/research/windows-drivers/AsusOptimization/pe-headers.txt` maps the two IAT slots used by `0x14001ABC0`:
+
+| IAT VA | Import | DLL |
+|---|---|---|
+| `0x140073118` | `StringFromGUID2` | `api-ms-win-core-com-l1-1-0.dll` |
+| `0x140073130` | `IIDFromString` | `api-ms-win-core-com-l1-1-0.dll` |
+
+This resolves the key ambiguity in Section 13.11.10: the function converts textual GUID/IID values to binary GUID structures, formats GUID structures back to strings, compares the resulting strings with static GUID text, and invokes selector-specific indirect callbacks with GUID pointers.
+
+The four callback storage locations (`0x140099110`, `0x140099118`, `0x140099120`, `0x140099128`) are referenced as indirect call targets and checked for null. No assignment to these globals was found in the current `functions2.txt` disassembly slice. Their registration sites must be recovered from initialization code or a more complete cross-reference/disassembly pass.
+
+**Evidence status: Confirmed (PE import table + static disassembly).** The API names and call semantics are established; callback identity and runtime registration remain Unknown.
+
+**Next steps**
+
+1. Search the complete executable disassembly for writes to the four callback slots, including RIP-relative stores and LEA-to-store sequences; do not treat the absence of writes in this partial listing as proof that no registration exists.
+2. Recover the function pointers' targets and inspect their prototypes/argument use.
+3. Identify the GUID strings at `0x140083E50`, `0x140083EA0`, `0x140083EF0`, and `0x140083F40` from the mapped PE image or a string dump that preserves virtual addresses.
+4. Correlate the two callback pairs with the QuietFan and QuietFanDC state paths only after their registration and target functions are identified.

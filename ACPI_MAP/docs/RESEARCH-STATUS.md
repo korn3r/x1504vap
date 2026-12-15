@@ -509,3 +509,10 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 **Status:** Confirmed by PE image string extraction and static registry-helper disassembly. The UTF-16 literal at VA `0x14007FB88` is `DesktopFan`; the subkey literal at VA `0x140085880` is `HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`. Helper `0x140044430` opens the key, and `0x140044520` calls `RegQueryValueExW`. The helper `0x14001D4E0` reads the `DesktopFan` DWORD and accepts values 0..3, defaulting to zero.
 
 This setting is distinct from `QuietFan` and `QuietFanDC`. The DSDT's matching DEVS handler for `0x0011001C` still returns zero. Full analysis: [ATKD Device IDs 0x0011001A / 0x0011001C follow-up](../research/windows-driver-11001a-11001c-followup.md).
+
+
+### 4.28 FANL argument value 3 behavior resolved
+
+**Status:** Confirmed static AML control flow. The active `FANL()` block handles only arguments 0, 1, and 2. Argument 3 skips all active profile branches: it causes no active EC `0x08F4` write and calls none of `SD15()`, `WS15()`, or `PF15()`. The common tail still sets `ODV0=3`, sends `Notify(IETM,0x88)`, and returns `One`.
+
+The Windows application accepts values 0..3, so value 3 is an accepted argument but not a fourth active EC profile in the inspected DSDT. EC/SMM behavior after this path remains Unknown. See [FANL argument value 3 — AML fallback analysis](../research/windows-driver-fanl-value3-followup.md).

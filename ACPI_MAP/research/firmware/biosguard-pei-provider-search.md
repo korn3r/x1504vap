@@ -35,3 +35,16 @@ References: [PI PEI Services Table](https://uefi.org/specs/PI/1.8A/V1_PEI_Servic
 2. Inspect FSP/platform notification callbacks for F894.
 3. Complete the remaining active FV_BB scan for `InstallPpi()` descriptors referencing F894.
 4. Keep static install attempts separate from proof of runtime dispatch and successful PPI database installation.
+
+## Additional active FV_BB consumers
+
+A further pass over the remaining IA32 PEIMs found these F894 references. Each is a consumer or notification registrant, not a provider.
+
+- **DxeIpl** — GUID at `0xFFCAEA90`; code at `0xFFCAB375` passes it to helper `0xFFCAC41C`, which calls PEI Services `LocatePpi()` at slot `+0x20`.
+- **CmosPei** — GUID at `0xFFCF3D60`; code at `0xFFCF269E` calls `LocatePpi()` (+0x20). On the relevant branch it registers descriptor `0xFFCF3DD0` with `NotifyPpi()` (+0x24). Descriptor flags `0x80000020`, GUID pointer `0xFFCF3D60`, callback `0xFFCF2565`.
+- **EnhancePeiVariable** — two `NotifyPpi()` registrations for F894: descriptor `0xFFCF5E9C` at code `0xFFCF478C`, callback `0xFFCF443D`; descriptor `0xFFCF5EB8` at code `0xFFCF48C0`, callback `0xFFCF479B`. Both have flags `0x80000020` and GUID pointer `0xFFCF5E4C`.
+- **PegaPeim** — descriptor `0xFFCFCD3C` is passed to `NotifyPpi()` at code `0xFFCFC477`; flags `0x80000020`, GUID pointer `0xFFCFCD2C`, callback `0xFFCFC498`.
+- **CrbPei** — see [biosguard-crbpei-f894.md](biosguard-crbpei-f894.md): descriptor `0xFFCD0970`, callback `0xFFCCB659`.
+
+These extend the F894 consumer set but do not add another `InstallPpi()` descriptor for F894.
+

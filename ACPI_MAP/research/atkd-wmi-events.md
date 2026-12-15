@@ -368,3 +368,19 @@ If this mapping is extended, retain the distinction between:
 6. runtime-observed physical key action.
 
 Do not infer physical key labels from Linux key names alone.
+
+
+## 11. Windows AsusWmiAcpi event-consumer correlation
+
+The Windows driver registration path is now directly confirmed in `AsusWmiAcpi.sys`: device initialization calls `IoWMIOpenBlock` on the event GUID associated with `_WDG` Object ID `FF`, using `WMIGUID_NOTIFICATION` access `4`, then registers callback `0x140002030` through `IoWMISetNotificationCallback`. The callback interprets the event WNODE as a SINGLE_INSTANCE payload, converts 0–4 payload bytes to a little-endian DWORD, and places that DWORD in the driver queue when the application event object is installed. The queue is then drained by `AsusOptimization.exe` through IOCTL `0x222408`.
+
+This completes the static firmware-to-Windows event transport correlation:
+
+```text
+ATKD.IANE(code) -> IANQ(code) -> Notify(ATKD, 0xFF)
+  -> WMI event GUID 0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C
+  -> AsusWmiAcpi.sys callback 0x140002030
+  -> notification DWORD queue -> IOCTL 0x222408
+```
+
+This does not prove that every firmware event maps to an application dispatcher selector or that any specific event produces selector `0x9D`. See [Windows WMI notification registration follow-up](windows-driver-wmi-notification-registration-followup.md) and [Windows IOCTL 0x222408 queue follow-up](windows-driver-ioctl-222408-notification-queue-followup.md).

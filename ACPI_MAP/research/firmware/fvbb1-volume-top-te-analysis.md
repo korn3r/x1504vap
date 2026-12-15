@@ -210,3 +210,19 @@ The primary and backup raw sections under FFS GUID `70BCF6A5-FFB1-47D8-B1AE-EFE5
 The object contains two similar 0x30-byte regions beginning at offsets `+0x60` and `+0x90`. Both contain DWORD `0x0001C200` and `0x00010801`; address-shaped values `0xFE036000` and `0xFE034000` occur at `+0x88` and `+0xAC`, respectively. These values are retained as raw observations; their meanings are not assigned. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table and evidence limits.
 
 The primary/backup equality and exact size match are confirmed. The conclusion that this is the static payload associated with FC4DD4F2 remains strongly inferred until the runtime pointer is traced to the raw-section data or a derived copy.
+
+
+## 15. Verification of the newly uploaded full listing
+
+The uploaded files in `FW_DUMP/fvbb1-full-disasm/` were fetched and checked against this analysis:
+
+- `volume-top-full.asm` is 294,330 characters / 6,029 lines in the repository.
+- Its recorded disassembly SHA-256 in the accompanying README is `b977fcb60f81847ce2475f44da732ee27324fde412634cea8dc065b3b36702a8`.
+- `README.txt` identifies the same TE source SHA-256, `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`, and the same section map used above.
+- The listing's address range begins at `0xFFFFAED8`, the `.text` start VA, and includes the code through `_TEXT_PR`, followed by `.rodata` and `.data` bytes.
+- The listing is a raw-binary linear disassembly, not a section-aware symbolic disassembly. Its generic objdump label `.data` is not a reliable section classification. Use the README section map to classify addresses: executable code is in `.text` and `_TEXT_PR`; `.rodata` and `.data` must be treated as data even where objdump prints instruction mnemonics.
+- The listing contains elision markers (`...`). Consequently, not every byte in the source TE is represented by a printed instruction line. Do not infer file offsets from line numbers or assume omitted spans are zero without checking the raw TE bytes.
+
+The targeted re-check reproduced the key instruction sequences already documented above: `0xFFFFBA1C` copies/updates the three-entry descriptor list and conditionally assigns the ADLU/PD_T pointer to the FC4DD4F2 entry; `0xFFFFC091` uses the PEI Services slot at `+0x20`; and the HOB helper cluster is present at `0xFFFFC342`–`0xFFFFC401`. No new direct code reference to the FC4DD4F2 GUID address `0xFFFFE160` was found in the listing; the GUID remains a data-table entry.
+
+No change to the evidence assessment in Sections 7–8 is warranted from this upload alone. The producer of the incoming XMM6 value and the dynamic image that receives the descriptor list remain the highest-priority unresolved paths.

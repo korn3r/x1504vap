@@ -230,3 +230,56 @@ All VAs below refer to the inspected `AsusOptimization.exe` image base `0x140000
 | `0x140019CA0` | Higher-level profile selection/update handler |
 | `0x14001B530` | Registry profile readback |
 | `0x1400286A2–0x1400286D0` | Worker/event path to `0x140019490(0,0,0)` |
+
+
+## 12. Initialization Gate Before the Fan Capability Query
+
+A further pass traced the initialization sequence immediately before `0x140018C60`.
+
+### 12.1. `0x14001C8A0`: separate `DSTS(0x0011001A)` query
+
+At `0x140003D44–0x140003D4B`, the initialization code calls `0x14001C8A0(0)` and stores its return value in global `0x140098474`.
+
+The helper at `0x14001C8A0` sends:
+
+- selector `DSTS`;
+- payload Device ID `0x0011001A`;
+- four-byte payload and four-byte output.
+
+It returns success only when the returned DWORD has bit 16 set. On that path it stores the low 16 bits of the response in `0x140098470`. If its optional second argument is non-null, it also returns response bit 17 through that pointer; the initialization caller passes null.
+
+This means `0x140098474` is not an arbitrary uninitialized flag: it is the boolean-like result of the `DSTS(0x0011001A)` bit-16 test. The semantic name of Device ID `0x0011001A` and the meaning of its bits remain unresolved.
+
+### 12.2. `DSTS(0x0011001C)` populates three additional gates
+
+The same initialization sequence sends `DSTS(0x0011001C)` at `0x140003D65–0x140003D94`. Its response bits 16, 17, and 18 update:
+
+| Response bit | Global DWORD |
+|---:|---|
+| 16 | `0x140098464` |
+| 17 | `0x14009846C` |
+| 18 | `0x140098468` |
+
+Bit 28 also causes the low 16 response bits to be clamped to 0..3 and stored at `0x140098498`, followed by a call to `0x14001D4E0` and a conditional registry write to the string at `0x14007FB88`. That value-name string must be decoded before assigning it to the QuietFan settings; the code path is associated with Device ID `0x0011001C`, not `0x00110019`.
+
+### 12.3. `0x14001D110` and the guard on `0x140018C60`
+
+The helper at `0x14001D110` reads `0x14009846C`, `0x140098468`, and `0x140098464`. If all three are zero, it returns zero. Otherwise it selects a value based on `0x140098460` or calls `0x14001D4E0`, then calls `0x14001D090` through the selected branch.
+
+The caller then invokes `0x140018C60`. At entry, `0x140018C60` skips the fan-profile `DSTS(0x00110019)` query if **any** of these four values is nonzero:
+
+- `0x140098474` — result of the `DSTS(0x0011001A)` bit-16 test;
+- `0x14009846C` — `DSTS(0x0011001C)` bit 17;
+- `0x140098468` — `DSTS(0x0011001C)` bit 18;
+- `0x140098464` — `DSTS(0x0011001C)` bit 16.
+
+This is a confirmed control-flow dependency: the fan-profile capability query is gated by results from two other ATKD Device IDs. The product-level reason for this gating is not yet known. Do not label these flags as “fan unsupported” or “fan supported”; the evidence only establishes the branch predicate.
+
+**Evidence status: Confirmed static data flow.** The Device IDs, response bits, globals, helper calls, and skip condition are visible in the checked-in disassembly. The semantic meanings of Device IDs `0x0011001A` and `0x0011001C`, and the reason they gate the fan query, remain Unknown.
+
+### 12.4. Revised next steps
+
+1. Decode the DSDT `ATKD.WMNB` branches for Device IDs `0x0011001A` and `0x0011001C`; identify the exact AML handlers and return-bit construction.
+2. Decode the string at `0x14007FB88` and the setter/readback pair used by the `0x0011001C` bit-28 path. Do not conflate this value with `QuietFan` / `QuietFanDC` until the string and callers prove the relationship.
+3. Follow `0x14001D4E0`, `0x14001D090`, and `0x14001D110` to determine how the `0x0011001C` capability state controls the subsequent fan query.
+4. Then return to the producer of the fan-query prerequisites and the caller/event chain for `0x140019CA0`.

@@ -1,0 +1,148 @@
+# ASUS SMM Runtime Services Shadow Table — SmmRsTableGuid
+
+**Status:** Intermediate static firmware analysis.  
+**Firmware:** ASUS X1504VAP BIOS 315.  
+**Scope:** Publisher and consumers of GUID `395C33FE-287F-413E-A055-8088C0E1D43E`.  
+**Evidence boundary:** PE32 disassembly from the repository's normalized objdump archive; no runtime SMM execution or firmware behavior has been experimentally verified.
+
+## 1. GUID and archived binaries
+
+Working symbol name: `SmmRsTableGuid`. The name is a third-party symbol association; the firmware evidence establishes the GUID bytes and its use, not the historical origin of the name.
+
+GUID: `395C33FE-287F-413E-A055-8088C0E1D43E`  
+Little-endian bytes: `FE 33 5C 39 7F 28 3E 41 A0 55 80 88 C0 E1 D4 3E`.
+
+All PE32 disassemblies cited below are stored under `FW_DUMP/objdump-archive/objects/<sha256>/disassembly.asm`.
+
+| Module | FFS index | PE32 SHA-256 |
+|---|---:|---|
+| RuntimeSmm | 261 | `a4f8580484397016cf928fda558782eb3400f29c96a6a12efc1ef984369ae6d6` |
+| CryptoSMM | 254 | `b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37` |
+| AsusWmiToProtocol | 283 | `2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3` |
+| AsusWmiAtkDxeSmmCoreBin | 277 | `149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e` |
+
+## 2. RuntimeSmm publishes the configuration table
+
+### 2.1 EFI_SYSTEM_TABLE input
+
+In RuntimeSmm, function `0x12A4` receives the firmware system-table pointer in `RDX`. It reads:
+
+- `[RDX+0x58]` and saves it at global `0x2090`;
+- `[RDX+0x60]` and saves it at global `0x2088`;
+- the original `RDX` at global `0x2080`.
+
+These offsets match the `RuntimeServices` and `BootServices` fields of the x64 `EFI_SYSTEM_TABLE`. The code uses the Boot Services pointer at `0x2088` to call `LocateProtocol` at offset `+0x140`, requesting `EFI_SMM_BASE2_PROTOCOL` (GUID `F4CCBFB7-F6E0-479D-9DD4-10A8F150C191`). It then calls the returned interface's `GetSmstLocation` method at interface offset `+0x08`, saving the SMST pointer at `0x2098`.
+
+### 2.2 Table construction
+
+RuntimeSmm helper at `0x141C` constructs a buffer:
+
+- `0x1434–0x1445`: calls SMST `SmmAllocatePool` at SMST offset `+0x50`, with memory type `6` and size `0x88`.
+- `0x1451–0x1468`: copies `0x18` bytes from the pointer saved at `0x2090` into the start of the new buffer.
+- `0x1472–0x1495`: fills fourteen successive 8-byte function-pointer slots (offsets `0x18` through `0x80`) with address `0x1410`.
+- Function `0x1410` returns `0x8000000000000003`, the EFI status value `EFI_UNSUPPORTED`.
+- `0x1497–0x14B1`: calls SMST `SmmInstallConfigurationTable` at SMST offset `+0x28`, passing GUID at `0x2040`, the allocated buffer, and size `0x88`.
+
+The shape is consistent with `EFI_RUNTIME_SERVICES`: a 24-byte `EFI_TABLE_HEADER` followed by fourteen function pointers. The first 24 bytes are copied from the original Runtime Services table; the fourteen method slots are replaced with a common `EFI_UNSUPPORTED` stub.
+
+**Confirmed:** RuntimeSmm allocates and publishes a configuration table under `SmmRsTableGuid` whose layout matches the x64 `EFI_RUNTIME_SERVICES` table shape, with all fourteen service methods pointing to an `EFI_UNSUPPORTED` stub.
+
+**Caution:** This establishes the binary layout and code behavior. It does not by itself establish the intended security rationale or every consumer's runtime use.
+
+## 3. Consumer findings
+
+### 3.1 AsusWmiAtkDxeSmmCoreBin
+
+The module obtains `EFI_SYSTEM_TABLE` fields similarly:
+
+- `0x194C–0x1969`: saves the input system table, Boot Services (`0x2870`), Runtime Services (`0x2878`), and another input argument (`0x2890`).
+- `0x1979–0x19C5`: uses Boot Services `LocateProtocol` and SMM Base2 `GetSmstLocation`.
+- `0x19D0–0x19D7`: calls helper `0x1BDC` with the target GUID at `0x2618`.
+- `0x19DC–0x19F8`: selects the returned interface pointer when non-null; otherwise retains the original Runtime Services pointer; writes the selected pointer back to global `0x2878`.
+
+A second initialization path performs the same selection at `0x17A0–0x17C1`.
+
+A full disassembly search found the global `0x2878` being written and read at the selection points, but no later read of this global elsewhere in the module. The two immediately following helpers `0x1AB4` and `0x1AF8` use other globals (`0x2888`, `0x2870`) and do not read `0x2878`.
+
+**Confirmed:** The module looks up the table and substitutes its pointer for the saved Runtime Services pointer in its own global state.
+
+**Not confirmed:** A subsequent call through the substituted pointer. The observed selection alone does not prove that any of the fourteen stub methods is invoked.
+
+### 3.2 CryptoSMM
+
+CryptoSMM contains more than one GUID-related path; these must not be conflated.
+
+- Function `0x26D0` reads a configuration-table-like array from a saved provider object (count at `+0x98`, array pointer at `+0xA0`), scans entries with stride `0x18`, compares the GUID, and returns the interface pointer at `record+0x10`.
+- Caller `0x230A` invokes `0x26D0`, checks the result, and selects the returned pointer over the prior value in global `0xEA98`.
+
+This is a confirmed interface-pointer lookup and selection path.
+
+A separate scan at `0x1499–0x14BC` compares the same GUID but does not, in that code path, extract the interface pointer.
+
+**Confirmed:** CryptoSMM obtains and selects the interface pointer associated with a matching `SmmRsTableGuid` record.  
+**Not confirmed:** The semantic use of the selected pointer or a call through one of its fourteen methods. Continue tracing global `0xEA98` and its downstream uses.
+
+### 3.3 AsusWmiToProtocol
+
+The module contains two lookup paths for `SmmRsTableGuid`, at approximately `0x13FC–0x1463` and `0x1B50–0x1B8C`. The lookup code traverses the SMST configuration table array using the count and array fields at SMST offsets `+0x98` and `+0xA0`, with entry stride `0x18`; on a match it obtains the associated interface pointer from `record+0x10`.
+
+The module also obtains `EFI_SMM_BASE2_PROTOCOL` and `EFI_SMM_ACCESS2_PROTOCOL`. Its `EFI_SMM_ACCESS2_PROTOCOL.GetCapabilities` call is at interface offset `+0x18`; the method ordering is Open, Close, Lock, GetCapabilities.
+
+**Confirmed:** The module looks up the configuration-table interface pointer.  
+**Not yet established:** Whether and how the returned pointer is subsequently used to call a table method. Trace the pointer's destination and cross-references before assigning semantics.
+
+## 4. Record layout observed in consumers
+
+The repeated SMST configuration table record layout is:
+
+| Offset | Observed content |
+|---:|---|
+| `+0x00` | 16-byte GUID |
+| `+0x10` | Interface/table pointer |
+| stride | `0x18` |
+
+SMST fields used by the consumers:
+
+- `+0x98`: number of configuration-table entries;
+- `+0xA0`: configuration-table array pointer.
+
+This is consistent with the standard SMM System Table configuration-table list. Keep the record layout observation distinct from the separate ASUS internal registry patterns seen in other modules.
+
+## 5. Evidence summary
+
+### Confirmed
+
+- RuntimeSmm (FFS 261) allocates a `0x88`-byte table and publishes it using SMST `SmmInstallConfigurationTable` with `SmmRsTableGuid`.
+- The table consists of a copied 24-byte Runtime Services header and fourteen 8-byte function slots, all assigned to a stub returning `EFI_UNSUPPORTED`.
+- AsusWmiAtkDxeSmmCoreBin selects the located interface pointer instead of its original Runtime Services pointer and saves the choice in global `0x2878`.
+- CryptoSMM function `0x26D0` returns `record+0x10` for a matching GUID; caller `0x230A` selects that result into global `0xEA98`.
+- AsusWmiToProtocol contains two target-GUID lookup paths in its SMST configuration table array.
+
+### Inferred
+
+- The published object is an SMM-side shadow/replacement table with the same structural layout as `EFI_RUNTIME_SERVICES`.
+- The unsupported methods may be intended to prevent ordinary Runtime Services operations from being performed through this SMM-visible table. The precise design rationale is not established.
+
+### Unknown / pending
+
+- Whether consumers actually invoke any of the fourteen stub methods.
+- Downstream uses of CryptoSMM global `0xEA98`.
+- Downstream uses, if any, of the pointer returned by AsusWmiToProtocol's lookup paths.
+- Why AsusWmiAtkDxeSmmCoreBin stores the selected pointer in `0x2878` when no later read of that global was found in the current disassembly.
+- Whether RuntimeSmm has other publication paths or whether any code in RuntimeSmm directly calls the `0x1410` stub. Current evidence shows it installs the stub addresses into the table; an internal direct call has not been demonstrated.
+- Runtime behavior and security rationale; static disassembly only.
+
+## 6. Next analysis steps
+
+1. Trace RuntimeSmm function `0x1410` references and distinguish table-slot assignment from actual direct calls.
+2. Inspect all RuntimeSmm functions around table allocation/publication and memory/protocol helpers for additional configuration-table or protocol publication.
+3. Trace CryptoSMM global `0xEA98` through all reads and indirect calls.
+4. Trace both AsusWmiToProtocol lookup results into their consumers and determine whether any method slot is invoked.
+5. Keep the FanOverboost SMI `0xAA` registration branch separate unless a concrete call path connects it to this table.
+
+## 7. Reproducible archive references
+
+- RuntimeSmm assembly: `FW_DUMP/objdump-archive/objects/a4f8580484397016cf928fda558782eb3400f29c96a6a12efc1ef984369ae6d6/disassembly.asm`
+- CryptoSMM assembly: `FW_DUMP/objdump-archive/objects/b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37/disassembly.asm`
+- AsusWmiToProtocol assembly: `FW_DUMP/objdump-archive/objects/2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3/disassembly.asm`
+- AsusWmiAtkDxeSmmCoreBin assembly: `FW_DUMP/objdump-archive/objects/149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e/disassembly.asm`

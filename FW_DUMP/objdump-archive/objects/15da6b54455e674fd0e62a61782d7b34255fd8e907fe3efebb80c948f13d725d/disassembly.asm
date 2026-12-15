@@ -1,5 +1,5 @@
 
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d/sections/00_.text.bin:     формат файла binary
+sections/00_.text.bin:     формат файла binary
 
 
 Дизассемблирование раздела .data:

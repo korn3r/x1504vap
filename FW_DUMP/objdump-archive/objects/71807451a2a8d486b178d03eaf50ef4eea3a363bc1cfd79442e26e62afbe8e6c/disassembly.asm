@@ -1,5 +1,5 @@
 
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/71807451a2a8d486b178d03eaf50ef4eea3a363bc1cfd79442e26e62afbe8e6c/input.bin:     формат файла pei-i386
+input.bin:     формат файла pei-i386
 
 
 Дизассемблирование раздела UPX1:

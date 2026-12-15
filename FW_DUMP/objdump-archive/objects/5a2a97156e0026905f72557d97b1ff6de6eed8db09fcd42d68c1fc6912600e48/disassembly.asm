@@ -1,5 +1,5 @@
 
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/input.bin:     формат файла pei-x86-64
+input.bin:     формат файла pei-x86-64
 
 
 Дизассемблирование раздела .text:

@@ -1,7 +1,7 @@
 {
   "sha256": "5812718eae858d783c906804e867d2ee360648868bec8961491e3e5fcca32601",
   "size": 4352,
-  "source_example": "/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/0 Raw section with PE32 image/body.bin",
+  "source_example": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/0 Raw section with PE32 image/body.bin",
   "image": {
     "format": "PE",
     "machine": "0x8664",

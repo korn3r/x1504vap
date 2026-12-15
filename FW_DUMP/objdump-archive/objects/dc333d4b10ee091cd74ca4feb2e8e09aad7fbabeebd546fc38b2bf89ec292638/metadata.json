@@ -1,7 +1,7 @@
 {
   "sha256": "dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638",
   "size": 4000,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/40 RomDataMigration/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/40 RomDataMigration/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

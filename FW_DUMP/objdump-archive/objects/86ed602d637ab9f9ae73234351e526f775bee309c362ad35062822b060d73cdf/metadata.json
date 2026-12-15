@@ -1,7 +1,7 @@
 {
   "sha256": "86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf",
   "size": 1984,
-  "source_example": "/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/4 ResetSystemPei/1 TE image section/body.bin",
+  "source_example": "12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/4 ResetSystemPei/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

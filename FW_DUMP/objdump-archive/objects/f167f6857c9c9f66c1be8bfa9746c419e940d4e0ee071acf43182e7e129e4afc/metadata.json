@@ -1,7 +1,7 @@
 {
   "sha256": "f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc",
   "size": 2960,
-  "source_example": "/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/1 C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C/1 TE image section/body.bin",
+  "source_example": "12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/1 C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

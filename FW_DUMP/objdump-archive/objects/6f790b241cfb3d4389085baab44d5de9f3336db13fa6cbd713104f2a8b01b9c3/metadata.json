@@ -1,7 +1,7 @@
 {
   "sha256": "6f790b241cfb3d4389085baab44d5de9f3336db13fa6cbd713104f2a8b01b9c3",
   "size": 3112,
-  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/35 AsusPeiGopVideo/1 TE image section/body.bin",
+  "source_example": "23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/35 AsusPeiGopVideo/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

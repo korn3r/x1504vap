@@ -1,7 +1,7 @@
 {
   "sha256": "4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f",
   "size": 6656,
-  "source_example": "/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/237 SleepSmi/1 PE32 image section/body.bin",
+  "source_example": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/237 SleepSmi/1 PE32 image section/body.bin",
   "image": {
     "format": "PE",
     "machine": "0x8664",

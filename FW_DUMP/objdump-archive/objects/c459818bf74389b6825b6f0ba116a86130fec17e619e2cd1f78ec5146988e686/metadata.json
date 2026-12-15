@@ -1,7 +1,7 @@
 {
   "sha256": "c459818bf74389b6825b6f0ba116a86130fec17e619e2cd1f78ec5146988e686",
   "size": 544,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/8 AsusHeader/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/8 AsusHeader/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

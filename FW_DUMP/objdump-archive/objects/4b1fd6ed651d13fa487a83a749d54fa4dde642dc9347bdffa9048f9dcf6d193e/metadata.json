@@ -1,7 +1,7 @@
 {
   "sha256": "4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e",
   "size": 4224,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

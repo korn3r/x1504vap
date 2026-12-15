@@ -1,7 +1,7 @@
 {
   "sha256": "89b94019b4affc2c11e91e5c934ac1174ebc41d2aa8716c2c39575b4b3ef89c5",
   "size": 7616,
-  "source_example": "/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/3 FFCFC736-9DD8-4C63-ABDD-6DFB301799DF/1 Volume image section/0 A90774E1-C2BA-4D6B-A016-D35064414A53/0 CryptoDxe/1 PE32 image section/body.bin",
+  "source_example": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/3 FFCFC736-9DD8-4C63-ABDD-6DFB301799DF/1 Volume image section/0 A90774E1-C2BA-4D6B-A016-D35064414A53/0 CryptoDxe/1 PE32 image section/body.bin",
   "image": {
     "format": "PE",
     "machine": "0x8664",

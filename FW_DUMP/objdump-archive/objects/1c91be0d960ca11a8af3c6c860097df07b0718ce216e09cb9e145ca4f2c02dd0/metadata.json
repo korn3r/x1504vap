@@ -1,7 +1,7 @@
 {
   "sha256": "1c91be0d960ca11a8af3c6c860097df07b0718ce216e09cb9e145ca4f2c02dd0",
   "size": 4032,
-  "source_example": "/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/4 EzFlashInterfaceWrapper/1 PE32 image section/body.bin",
+  "source_example": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/4 EzFlashInterfaceWrapper/1 PE32 image section/body.bin",
   "image": {
     "format": "PE",
     "machine": "0x8664",

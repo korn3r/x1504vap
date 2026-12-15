@@ -1,7 +1,7 @@
 {
   "sha256": "bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8",
   "size": 10496,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/27 BootGuardPei/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/27 BootGuardPei/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

@@ -1,7 +1,7 @@
 {
   "sha256": "ebeada9a989e4a62dfbc9f718fb222f0bbd74013974f320e34e2fc90fdf901a5",
   "size": 7840,
-  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/29 PeiPciEnumeration/1 TE image section/body.bin",
+  "source_example": "23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/29 PeiPciEnumeration/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

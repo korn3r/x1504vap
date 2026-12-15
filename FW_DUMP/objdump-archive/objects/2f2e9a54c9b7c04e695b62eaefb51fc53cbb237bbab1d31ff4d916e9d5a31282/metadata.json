@@ -1,7 +1,7 @@
 {
   "sha256": "2f2e9a54c9b7c04e695b62eaefb51fc53cbb237bbab1d31ff4d916e9d5a31282",
   "size": 608,
-  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/2 FirmwareBootMediaInfoPei/1 TE image section/body.bin",
+  "source_example": "23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/2 FirmwareBootMediaInfoPei/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

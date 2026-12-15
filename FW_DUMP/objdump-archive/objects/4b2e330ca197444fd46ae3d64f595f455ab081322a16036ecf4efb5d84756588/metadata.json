@@ -1,7 +1,7 @@
 {
   "sha256": "4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588",
   "size": 10512,
-  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/1 TE image section/body.bin",
+  "source_example": "23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

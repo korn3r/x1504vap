@@ -1,7 +1,7 @@
 {
   "sha256": "98c64dc90ca55f36d46800ab7c52c1160d640d169cc79f83b7ce183950bf3ee1",
   "size": 1376,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

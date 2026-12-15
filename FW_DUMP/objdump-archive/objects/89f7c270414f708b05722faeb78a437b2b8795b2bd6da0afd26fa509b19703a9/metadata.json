@@ -1,7 +1,7 @@
 {
   "sha256": "89f7c270414f708b05722faeb78a437b2b8795b2bd6da0afd26fa509b19703a9",
   "size": 1576,
-  "source_example": "/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/52 AsusModuleToIntPeiWrapper/1 TE image section/body.bin",
+  "source_example": "23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/52 AsusModuleToIntPeiWrapper/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

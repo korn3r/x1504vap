@@ -1,7 +1,7 @@
 {
   "sha256": "c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc",
   "size": 2976,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/51 PegaPeim/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/51 PegaPeim/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

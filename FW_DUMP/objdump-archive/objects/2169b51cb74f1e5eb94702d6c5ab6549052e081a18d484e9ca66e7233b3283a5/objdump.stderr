@@ -1,4 +1,4 @@
-objdump: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-objdump: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .CRT
-objdump: /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rsrc
+objdump: input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+objdump: input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .CRT
+objdump: input.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rsrc

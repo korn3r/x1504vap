@@ -154,8 +154,8 @@ def disassemble_pe(data, info, out):
         "-Mintel", "--show-raw-insn", str(src)
     ]
     result = run(cmd)
-    (out / "disassembly.asm").write_text(result.stdout)
-    (out / "objdump.stderr").write_text(result.stderr)
+    (out / "disassembly.asm").write_text(result.stdout.replace(str(src), "input.bin"))
+    (out / "objdump.stderr").write_text(result.stderr.replace(str(src), "input.bin"))
     src.unlink(missing_ok=True)
     return "ok" if result.returncode == 0 else "objdump_error"
 
@@ -192,9 +192,10 @@ def disassemble_te(data, info, out):
             str(section_file)
         ]
         result = run(cmd)
-        results.append(result.stdout)
+        rel_section = str(section_file.relative_to(out))
+        results.append(result.stdout.replace(str(section_file), rel_section))
         if result.stderr:
-            errors.append(result.stderr)
+            errors.append(result.stderr.replace(str(section_file), rel_section))
 
     (out / "disassembly.asm").write_text(
         "\n\n".join(results)
@@ -256,7 +257,7 @@ def main():
                 size = len(data)
 
                 rec = {
-                    "path": str(path),
+                    "path": str(path.relative_to(root)),
                     "relative_path": str(path.relative_to(root)),
                     "size": size,
                     "sha256": digest,
@@ -308,7 +309,7 @@ def main():
                         atomic_json(meta, {
                             "sha256": digest,
                             "size": size,
-                            "source_example": str(path),
+                            "source_example": str(path.relative_to(root)),
                             "image": info,
                             "exporter_version": VERSION,
                         })
@@ -327,7 +328,7 @@ def main():
 
                         if status not in ("ok", "partial"):
                             errors.write(json.dumps({
-                                "path": str(path),
+                                "path": str(path.relative_to(root)),
                                 "sha256": digest,
                                 "error": status,
                             }, ensure_ascii=False) + "\n")
@@ -345,7 +346,7 @@ def main():
             except Exception as exc:
                 stats["exceptions"] += 1
                 errors.write(json.dumps({
-                    "path": str(path),
+                    "path": str(path.relative_to(root)),
                     "error": repr(exc),
                 }, ensure_ascii=False) + "\n")
 
@@ -370,7 +371,7 @@ def main():
 
     atomic_json(out / "summary.json", {
         "exporter_version": VERSION,
-        "source_root": str(root),
+        "source_root": root.name + " (external source tree; not included)",
         "files_in_source_scan": len(files),
         "manifest_paths": len(all_records),
         "unique_image_objects": len(image_hashes),

@@ -1,7 +1,7 @@
 {
   "sha256": "7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d",
   "size": 8136,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

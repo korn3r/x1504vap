@@ -1,7 +1,7 @@
 {
   "sha256": "c4e1b827f09593e41c7b3ed60fbe2bb28f9a1f3f7d39c6a480c7b33ea7acfc71",
   "size": 2240,
-  "source_example": "/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/7 PcatSingleSegmentPciCfg2Pei/1 TE image section/body.bin",
+  "source_example": "14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/7 PcatSingleSegmentPciCfg2Pei/1 TE image section/body.bin",
   "image": {
     "format": "TE",
     "machine": "0x014C",

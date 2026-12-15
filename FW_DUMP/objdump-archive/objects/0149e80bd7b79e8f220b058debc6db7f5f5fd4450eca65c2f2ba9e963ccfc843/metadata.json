@@ -1,7 +1,7 @@
 {
   "sha256": "0149e80bd7b79e8f220b058debc6db7f5f5fd4450eca65c2f2ba9e963ccfc843",
   "size": 30400,
-  "source_example": "/home/u/code/x1504vap315-all-extract/09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/5 RamDiskDxe/2 PE32 image section/body.bin",
+  "source_example": "09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/5 RamDiskDxe/2 PE32 image section/body.bin",
   "image": {
     "format": "PE",
     "machine": "0x8664",

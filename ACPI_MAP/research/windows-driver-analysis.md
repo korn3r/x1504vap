@@ -1779,3 +1779,12 @@ The previously unresolved UTF-16 literal at VA `0x14007FB88` has been decoded di
 Thus `0x14001D4E0` reads the `DesktopFan` DWORD from the ASUS Keyboard Hotkeys registry key, accepts values 0..3, and defaults to zero. This is not the `QuietFan` or `QuietFanDC` value. The driver-side code then uses this value in the `0x0011001C` state-selection path, but the inspected DSDT's DEVS handler for `0x0011001C` still returns zero without visible side effects.
 
 **Evidence status:** Confirmed PE image bytes + section mapping + static disassembly. Runtime registry contents and Windows execution remain unobserved.
+
+
+#### 13.11.19. FANL argument value 3: active AML fallback
+
+The complete `ACPI_DUMP/dsdt.dsl` implementation of `FANL(Arg0)` has now been inspected. Only the `If (Ones)` block is active; it contains profile branches for arguments 0, 1, and 2. The other profile blocks are guarded by `If (Zero)` and are inactive. Argument 3 therefore matches none of the active nested branches: no active write to EC `0x08F4` occurs and none of `SD15()`, `WS15()`, or `PF15()` is called. The method still reaches its common tail, assigns `ODV0 = Arg0`, issues `Notify(IETM, 0x88)`, and returns `One`.
+
+This resolves the Windows/AML range mismatch: the application accepts 0..3, but the inspected DSDT implements only three active EC profile selections. Value 3 is not a fourth active profile in this AML. EC/SMM behavior beyond the common AML tail remains Unknown.
+
+Full evidence: [FANL argument value 3 — AML fallback analysis](windows-driver-fanl-value3-followup.md).

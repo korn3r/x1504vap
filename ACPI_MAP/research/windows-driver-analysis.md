@@ -1358,7 +1358,7 @@ At `0x14001961B–0x14001963B`, the function selects `QuietFan` when the profile
 - array index `0` → setting name `QuietFan`;
 - array index `1` → setting name `QuietFanDC`.
 
-The application also contains separate UTF-16 strings `FanProfile` and `FanProfileDC`, but those strings have not been mapped to this helper and must not be substituted for the confirmed `QuietFan` / `QuietFanDC` names. The global operating-mode values and the exact operation performed by `0x140044A10` remain unresolved.
+Section 8.4 independently shows that `0x14001B530` reads either `QuietFan` or `QuietFanDC` through the registry helpers `0x140044430` and `0x140044520`. The key opened by `0x140044430` is `HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`; therefore these two settings belong to that configuration key. The existing validation path accepts values up to `3` for both names. The executable also contains separate strings `FanProfile` and `FanProfileDC`, but those strings are not the names used by this helper. The global operating-mode values and the exact persistence behavior of `0x140044A10` remain unresolved.
 
 #### 13.11.4. Profile update and persistence paths
 
@@ -1368,7 +1368,7 @@ Function `0x140019490` is a second profile-state helper. Its entry registers are
 - `EDX`: profile-array index;
 - `R8D`: additional caller context/flag.
 
-Depending on global feature and transition gates, the function updates the profile array, calls `0x140019400` to apply a value, calls `0x14001ABC0` for additional profile-state processing, and calls `0x140044A10` with one of two string pointers (`0x14007F810` or `0x14007F828`). The exact operation performed by `0x140044A10` remains to be resolved. Its two string arguments are now identified as `QuietFanDC` and `QuietFan` (Section 13.11.3).
+Depending on global feature and transition gates, the function updates the profile array, calls `0x140019400` to apply a value, calls `0x14001ABC0` for additional profile-state processing, and calls `0x140044A10` with one of two string pointers (`0x14007F810` or `0x14007F828`). The exact operation performed by `0x140044A10` remains to be resolved. Existing analysis in Section 10.2 shows that this helper participates in registry-backed `FanOverboost` state, while Section 8.4 identifies `0x140044520` as the `RegQueryValueExW` read helper. In the QuietFan path, `0x140044A10` receives the selected setting-name pointer (`QuietFan` or `QuietFanDC`) in `RCX` and the value in `EDX`, consistent with a registry write. The exact key opened by this setter and the value type still require direct confirmation.
 
 Direct callers of `0x140019490` found in the complete disassembly are:
 
@@ -1387,12 +1387,12 @@ The same executable contains the UTF-16 strings `QuietFan`, `QuietFanDC`, `Quiet
 | `0x140019400` stores a value in the profile array and conditionally sends `DEVS(0x00110019, value)` | Confirmed | Runtime execution and the transport gate are not established |
 | `0x140019A00` queries `SM_CONVERTIBLESLATEMODE` and toggles an event | Confirmed | Event consumer and semantic polarity remain unknown |
 | `0x140030F10` returns the on-battery condition from `GetSystemPowerStatus` | Confirmed | Only the observed return logic is classified |
-| Index `0` maps to `QuietFan` and index `1` maps to `QuietFanDC` in the profile update helper | Confirmed | The helper's exact persistence API semantics and UI-facing labels remain to be established |
+| Index `0` maps to `QuietFan` and index `1` maps to `QuietFanDC` in the profile update helper | Confirmed | The setter's exact key/value type and UI-facing labels remain to be established |
 | Global `0x1400969AC` is an operating-mode selector | Observed / Inferred | Numeric mode meanings remain unknown |
 
 **Next steps:**
 
-1. Identify the exact registry/configuration operation performed by `0x140044A10`, including the key/path and value type.
+1. Confirm the exact key and value type used by `0x140044A10`, then map the accepted `QuietFan` / `QuietFanDC` values `0..3` to the firmware-side `FANL()` behavior without assuming value `3` matches one of the active AML branches.
 2. Trace the three callers of `0x140019490` and the higher-level callers that populate the profile array; identify the source of the values and indices.
 3. Decode global `0x1400969AC` and the gates around `0x1400984B4`, `0x1400984A4`, and `0x14009A5A0`.
 4. Follow `0x14001ABC0`, `0x14001C3C0`, and `0x14001B1D0` to establish persistence, notifications, and refresh behavior.

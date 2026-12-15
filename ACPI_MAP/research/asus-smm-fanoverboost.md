@@ -119,13 +119,14 @@ The custom interface published by AsusSmmService can now be identified and one c
 PE32 image SHA-256: `918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8`.
 
 - The image contains the custom interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76` at `.data` VMA `0x2000`.
-- At RVA `0x14A5`, the module calls SMST `SmmLocateProtocol` (`+0xD0`) with that GUID. The returned interface is cached at `0x21C0`.
+- The module obtains `EFI_SMM_BASE2_PROTOCOL` through Boot Services `LocateProtocol` and calls `GetSmstLocation` to cache the SMST pointer at `0x2208`.
+- At RVA `0x14A5`, it calls `EFI_SMM_SYSTEM_TABLE2.SmmLocateProtocol` (SMST slot `+0xD0`) with the GUID at `0x2000`. The returned custom interface is cached at `0x21C0`.
 - At RVA `0x1508`, it calls interface method `+0x10` in a three-entry loop. The registration table begins at VMA `0x20B0`, with 16-byte entries.
 - The three registrations are `(0x9605, 0x47444353) → 0x16A4`, `(0x9605, 0x000600B1) → 0x17B0`, and `(0x9605, 0x000600B2) → 0x17B0`.
 
 **Conclusion:** AsusWMIMethod is a confirmed consumer of the same AsusSmmService registration interface, but the inspected registrations use key family `0x9605`, not FanOverboost key `(0x9603, 1)`. It is not evidence for the FanOverboost handler.
 
-**Evidence:** `collected-bios315/AsusWMIMethod/disassembly.asm` around `0x149E–0x1513`; `raw-sections.txt` `.data` VMA `0x2000–0x20E0`; `sha256.txt`.
+**Evidence:** `collected-bios315/AsusWMIMethod/disassembly.asm` around `0x14A5–0x1508` and `0x15AC–0x1641` (Boot Services → SMM Base2 → GetSmstLocation); `raw-sections.txt` `.data` VMA `0x2000–0x20E0`; `sha256.txt`.
 
 ### 5.3 Confirmed FanOverboost-key registration — AsusWmiToProtocol
 
@@ -159,7 +160,7 @@ For the examined DSDT request `(0x9603, 1, 0x00110018, 1)`, callback `0x1600` se
 
 **Important boundary:** The SMI `0xAA` dispatcher continues walking its registration list after calling a matching record. Therefore, this callback's zero result does not prove that no second callback is registered under the same key. Nor does the exact key match alone prove that callback `0x1600` performs the FanOverboost profile change: its inspected body behaves as a request predicate/filter and does not change hardware state. Search for duplicate `(0x9603, 1)` registrations and identify any additional callback before assigning the profile operation.
 
-**Evidence:** `collected-bios315/AsusWmiToProtocol/disassembly.asm` around `0x17A5–0x17ED` and `0x1600–0x1642`; `raw-sections.txt` `.data` VMA `0x2000–0x2160`; `sha256.txt`; `AsusSmmService.asm` around `0x16A5–0x1714`.
+**Evidence:** `collected-bios315/AsusWmiToProtocol/disassembly.asm` around `0x12A8–0x1308` (SMM Base2 / SMST acquisition), `0x16A4–0x16C0` (Boot Services lookup of the `3FCA54F6-...` interface), `0x17A5–0x17ED` (custom-GUID lookup and registration), and `0x1600–0x1642` (callback); `raw-sections.txt` `.data` VMA `0x2000–0x2160`; `sha256.txt`; `AsusSmmService.asm` around `0x16A5–0x1714`.
 
 ### 5.4 Scope of the interface search
 

@@ -1297,3 +1297,44 @@ This decodes structurally as flags `0x80000020`, GUID pointer `0x0EE0`, and call
 - The provider of PPI `F894643D-...`.
 
 This is consumer/notification-callback evidence, not PPI installation evidence.
+
+
+## 2026-12-15 Follow-up: Targeted FV_BB PEIM Service-Call Triage
+
+A further targeted review covered several IA32 PEIMs in the `FV_BB` / recovery firmware volumes. The purpose was to identify candidate PEI Services `InstallPpi()` calls (slot `+0x10`) and avoid confusing PPI consumers or notification registrations with providers.
+
+### 1. Modules and inspected calls
+
+| Module | Image SHA-256 | Observed PEI service calls | Provider conclusion |
+|---|---|---|---|
+| `BootGuardPei` | `bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8` | Calls slot `+0x20` at disassembly addresses `0xFFCC3197`, `0xFFCC3300`, and helper `0xFFCC3427`; calls slot `+0x24` at `0xFFCC31CE`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
+| `BiosGuardPeiApRecoveryCapsule` | `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a` | Calls slot `+0x20` at `0xFF977FD4`; calls slot `+0x24` at `0xFF977FFA`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
+| `CryptoPei` | `16dcb8b512a33d11f8931aa6b92aada02fe8fa2c7c830debeb922b53faf276cd` | Calls slot `+0x20` at `0xFFCCA345` and `0xFFCCA3A1`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
+| `CryptoPPI` | `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571` | Calls slot `+0x20` at `0xBD6` and `0xDBD`; second path calls slot `+0x24` at `0xDCF`. | No slot `+0x10` installation call identified in the inspected service-call paths. |
+| `FwKeyHobPei` | `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f` | No direct call matching PEI Services slots `+0x10`, `+0x20`, or `+0x24` was identified by the direct-call pattern scan. | No provider evidence from this scan; indirect helper paths remain possible. |
+| `BiosGuardPolicyOverride` | `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9` | Calls `LocatePpi()` for `F894643D-...`, conditionally registers notification descriptor `0xDE0`, and has a second notification descriptor `0xF10`. | Consumer/notification module; no provider call identified in the inspected paths. |
+
+The PEI Services slot interpretation uses the IA32 PEI Services table layout already established in this note: `+0x10` = `InstallPpi()`, `+0x20` = `LocatePpi()`, and `+0x24` = `NotifyPpi()`.
+
+### 2. Important limits of the scan
+
+- The direct-call pattern scan only classifies visible indirect calls when their base register is the PEI Services table pointer. Calls through a PPI interface or other service tables are not installation calls merely because their offset is `+0x10`.
+- The absence of a direct `+0x10` call in these modules is a bounded observation, not proof that they cannot install a PPI through a wrapper, helper, or another interface.
+- For `FwKeyHobPei`, the lack of direct `+0x10/+0x20/+0x24` patterns does not exclude calls hidden behind helper functions or another calling convention.
+- No target GUID was attributed to any installation descriptor in this pass.
+
+### 3. Updated result
+
+**Confirmed**
+- `BiosGuardPolicyOverride` is a second consumer/notification user of PPI `F894643D-...`, and its callback path performs PEI page allocation.
+- The inspected `BootGuardPei`, `BiosGuardPeiApRecoveryCapsule`, `CryptoPei`, and `CryptoPPI` paths contain PEI `LocatePpi()` and/or `NotifyPpi()` calls, but no confirmed PEI Services `InstallPpi()` call.
+- `FwKeyHobPei` did not expose a direct PEI Services slot-call pattern in the simple scan.
+
+**Still unknown**
+- Provider module for `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+- Provider module for `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- Whether either provider is in another PEI module, a PEI Core extension, an FSP component, or an image not represented by the current direct-call patterns.
+
+### 4. Next pass
+
+The next pass should inspect PEI modules whose data contains candidate PPI descriptors and trace all service-table pointer origins, including wrappers and callbacks. In parallel, inspect the second `BiosGuardPolicyOverride` notification descriptor at `0xF10` and its GUID at `0xEE0`; it may reveal another dependency relevant to the same module's initialization.

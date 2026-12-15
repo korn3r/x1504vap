@@ -924,3 +924,73 @@ Thus the application-to-driver contract has two distinct levels:
 **Important correction to terminology:** earlier notes sometimes used “method ID” and “Device ID” too loosely. In the recovered ABI, the DWORD at IOCTL request offset `+0x00` is the WMI method selector (`DSTS`, `DEVS`, etc.). A Device ID such as `0x00110019` is an argument inside the payload, not the IOCTL's method-ID field.
 
 The dynamic-selector callsite at `0x140006E5E` and the non-DSTS/DEVS selectors require their enclosing functions and payloads to be traced before assigning semantics. This scan does not prove that every selector call succeeds at runtime.
+
+
+#### 13.8.1. Literal payload Device IDs observed at wrapper callsites
+
+A second pass matched the payload pointer passed in `RDX` with the DWORD initialized at that payload address. The following literal IDs were recovered. This is a static inventory, not a semantic decode of every feature.
+
+| WMI selector | Payload Device ID | Callsite(s) | Initial payload shape |
+|---|---:|---|---|
+| `OSVR` | `0x00000400` | `0x140003388` | 4-byte payload |
+| `DSTS` | `0x00050013` | `0x140003510`, `0x14000C87A` | 4-byte query |
+| `DSTS` | `0x00050001` | `0x14000356F` | 4-byte query |
+| `DEVS` | `0x00050001` | `0x1400035DB`, `0x14000C833` | 8-byte ID + value |
+| `DEVS` | `0x00050013` | `0x14000362F`, `0x14000C8D9` | 8-byte ID + value |
+| `DSTS` | `0x0006005C` | `0x1400036C9`, `0x1400321F9` | 4-byte query |
+| `DSTS` | `0x00100051` | `0x14000378B` | 4-byte query |
+| `DEVS` | `0x00050011` | `0x140003BA1` | 8-byte ID + value |
+| `DSTS` | `0x00100023` | `0x140003BE9` | 4-byte query |
+| `DSTS` | `0x0011001C` | `0x140003D94` | 4-byte query |
+| `DSTS` | `0x00120078` | `0x140003FF5` | 4-byte query |
+| `DSTS` | `0x00040018` | `0x14000410F` | 4-byte query |
+| `DSTS` | `0x001200F1` | `0x140004185` | 4-byte query |
+| `DSTS` | `0x00110018` | `0x140004289` | 4-byte query |
+| `DSTS` | `0x00120065` | `0x140004343` | 4-byte query |
+| `DSTS` | `0x00040017` | `0x1400043D8` | 4-byte query |
+| `DSTS` | `0x0004001C` | `0x14000445C` | 4-byte query |
+| `DSTS` | `0x00010032` | `0x140004631` | 4-byte query |
+| `DSTS` | `0x00050042` | `0x140004BD2` | 4-byte query |
+| `DSTS` | `0x00090026` | `0x140004C43` | 4-byte query |
+| `DSTS` | `0x00090031` | `0x140004D29` | 4-byte query |
+| `DSTS` | `0x00060027` | `0x140005BD8` | Variable-length payload |
+| `WDOG` | `0x00000010` | `0x1400066E3` | 4-byte payload |
+| `DSTS` | `0x00120057` | `0x140007063`, `0x14000831D` | 4-byte query |
+| `DSTS` | `0x0012006F` | `0x140008892` | 4-byte query |
+| `DSTS` | `0x00050002` | `0x14000CAF2` | Variable-length payload |
+| `DSTS` | `0x00060079` | `0x14000DC2F` | 4-byte query |
+| `DEVS` | `0x00060078` | `0x14000DFF6` | 8-byte ID + value |
+| `DSTS` | `0x00060078` | `0x14000E10E` | 4-byte query |
+| `DSTS` | `0x00050043` | `0x14001060F` | 4-byte query |
+| `DSTS` | `0x0004001B` | `0x14001742F` | Variable-length payload |
+| `DEVS` | `0x0004001B` | `0x1400174F2` | 8-byte ID + value |
+| `DEVS` | `0x00040017` | `0x14001885B` | 8-byte ID + value |
+| `DEVS` | `0x0004001C` | `0x14001891E` | 8-byte ID + value |
+| `DEVS` | `0x00110018` | `0x1400189C6` | 8-byte ID + value |
+| `DSTS` | `0x00110019` | `0x140018CF6` | Variable-length payload |
+| `DSTS` | `0x00130041` | `0x14001924F` | Variable-length payload |
+| `DSTS` | `0x00120075` | `0x140019329` | 4-byte query |
+| `DEVS` | `0x00110019` | `0x14001946D` | 8-byte ID + value |
+| `DSTS` | `0x00110053` | `0x14001C1E5` | 4-byte query |
+| `DSTS` | `0x00110054` | `0x14001C24D` | Variable-length payload |
+| `DEVS` | `0x00110053` | `0x14001C569` | 8-byte ID + value |
+| `DSTS` | `0x0011001A` | `0x14001C8F7` | 4-byte query |
+| `DEVS` | `0x0011001A` | `0x14001CA24`, `0x14001CAFE` | 8-byte ID + value |
+| `DEVS` | `0x0011001C` | `0x14001D0EC` | 8-byte ID + value |
+| `DSTS` | `0x00110039` | `0x14001D5F2` | 4-byte query |
+| `DSTS` | `0x000600C4` | `0x14001DA31` | Variable-length payload |
+| `DEVS` | `0x000600C4` | `0x14001E252` | 8-byte ID + value |
+| `DEVS` | `0x00010034` | `0x14002030F` | 8-byte ID + value |
+| `DEVS` | `0x00010021` | `0x140020B79` | 8-byte ID + value |
+| `DSTS` | `0x00010066` | `0x14002C3AA` | 4-byte query |
+| `DSTS` | `0x0006006D` | `0x14002E4A3` | Variable-length payload |
+| `DSTS` | `0x00060077` | `0x14002E64B` | 4-byte query |
+| `DSTS` | `0x00060062` | `0x14002E788` | 4-byte query |
+| `DSTS` | `0x00050021` | `0x14002EE30`, `0x14002F030` | Variable-length / 4-byte payload |
+| `DEVS` | `0x00050021` | `0x140030A19` | 8-byte ID + value |
+| `DSTS` | `0x0005002F` | `0x140031919` | Variable-length payload |
+| `DEVS` | `0x0005002F` | `0x140031D04` | 8-byte ID + value |
+
+The following callsites have payload IDs or selectors that remain dynamic or need a wider context window: `0x140006E5E`, `0x140006F08`, `0x14000DB18`, `0x14000DE32`, `0x14002D115`, and the non-DSTS/DEVS calls at `0x1400033C7`, `0x140003417`, `0x140003AB8`.
+
+**Payload-shape caution:** “4-byte query” and “8-byte ID + value” describe the byte lengths explicitly supplied at the listed callsites. For variable-length payloads, the length is computed from an argument or local buffer and must be traced through the enclosing function before the full schema can be stated. A literal DWORD at the payload start is treated as a Device ID only where the callsite explicitly initializes that payload field and the selector context supports that interpretation.

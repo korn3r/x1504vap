@@ -159,3 +159,32 @@ Known callers:
 3. Search the FSP-M, FSP-S, FV_BB, FV_BB1, and backup images for ADLU/PD_T initialization and the FC4DD4F2 descriptor.
 4. Compare the PD_T pointer with A9B114C4 context `+0x58` and the `0xE0`-byte RomDataMigration source.
 5. Find the code that consumes the returned descriptor list or calls InstallPpi() on it.
+
+
+
+## 10. Descriptor-list callback boundary
+
+The full listing also resolves the immediate consumer boundary for the descriptor list:
+
+- `0xFFFFBB74` is called at `0xFFFFB11E), reached through the short trampoline at `0xFFFFE0F1).
+- `0xFFFFBB74` constructs a 34-entry IDT table on its stack, sets an IDTR limit of `0x10F), loads it with `LIDT`, and calls `0xFFFFC997`.
+- It then builds a `0x24)-byte context structure and calls `0xFFFFBC40`.
+- `0xFFFFBC40` calls `0xFFFFBA1C` to obtain the descriptor-list pointer, processes the list, and ultimately calls a callback pointer stored at context offset `+0x10). The callback receives the context pointer and the processed list pointer as arguments.
+- The callback pointer originates from an argument supplied to `0xFFFFBB74); the callback implementation is not inside the inspected image.
+
+The list is therefore prepared and passed across a callback boundary. The absence of an in-image InstallPpi() call is consistent with the actual installation or further processing being delegated to the caller-provided callback, but this remains unproven until that callback is identified.
+
+The call chain establishes where to continue:
+
+```text
+0xFFFFB0B8 -> 0xFFFFB11E -> 0xFFFFBB74
+                           -> 0xFFFFBC40
+                              -> 0xFFFFBA1C (build/update descriptor list)
+                              -> caller-supplied callback at context +0x10
+```
+
+The value read from XMM6 is not initialized in this image. The call chain explains where the value is consumed, but not where it was originally placed in XMM6; its exact provenance remains Unknown.
+
+### Updated next step
+
+Identify the caller-supplied callback passed to `0xFFFFBB74), trace the caller of `0xFFFFB0B8), and determine whether the callback installs the returned descriptor list through PEI Services InstallPpi() or performs a different registration operation.

@@ -665,3 +665,9 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.53 StartupTask IPC callsite index populated
 
 **Status:** Confirmed. The previously empty `AsusOptimizationStartupTask-analysis/ipc-api-references.txt` was empty because the grep searched for API names in objdump output, while indirect calls are represented by IAT addresses. The file now maps relevant IAT entries to concrete callsites for the AsMon server, AsLdrSrv client/writer, reader worker, queue helpers, and queue event. It also records the AsMon suffix-source mismatch from 4.52.
+
+
+
+### 4.54 Additional ASUS package binaries scanned for AsMon/AsLdr IPC peers
+
+**Status:** Confirmed targeted static PE import/UTF-16 string scan. Additional uploaded ASUS executables and DLLs were checked for exact AsMon/AsLdr named-pipe and mutex strings and named-pipe API imports. No additional scanned binary was identified as the missing AsMon peer. `AsusAppService.exe` is service-oriented and imports anonymous `CreatePipe` plus process/service APIs, but no named-pipe server/client API family. `AsusHotkey.exe` contains ASUS ASLDRSrv event names and event/mutex APIs, but no exact AsMon/AsLdr pipe names or named-pipe APIs in the scan. `AsusSplendid.exe` and `AsusWiFiSmartConnect.exe` import `PeekNamedPipe`, but no exact pipe-name strings were found. This is a bounded import/string scan, not proof that no additional process participates. See [ASUS package cross-binary IPC scan](../research/windows-driver-asus-package-cross-binary-ipc-scan.md).

@@ -470,7 +470,7 @@ These topics are not yet established as separate documentation requirements:
 | Platform power resources | Relevant subsystem pages or new page | `PowerResource`, `_PR0`, `_PR3`, `_PS0`, `_PS3` |
 | Storage controllers | Hardware Mapping or dedicated page | ACPI namespace and PCI inventory |
 | Firmware diagnostics | New page if justified | `DEB0`, `PRT0`, `SPRT`, `GPSC` |
-| ASUS SMM Runtime Services shadow table / ASUS NVRAM | Research only; dedicated subsystem page only if further evidence warrants it | `RuntimeSmm` publishes `SmmRsTableGuid`; `AsusWmiToProtocol`/`AsusWMIMethod` use its `GetVariable` stub; `AsusDxeSmmNvram` (FFS 468) conditionally restores missing `MFG0` from an FV at `0xFF090000` via helper `0x2758` and `SetVariable` (SMM Variable Protocol or Runtime Services); `AsusWmiAtkDxeSmmCoreBin` reads/writes `CNFG` via SMM Variable Protocol |
+| ASUS SMM Runtime Services shadow table / ASUS NVRAM | Research only; dedicated subsystem page only if further evidence warrants it | `RuntimeSmm` publishes `SmmRsTableGuid`; `AsusWmiToProtocol`/`AsusWMIMethod` use its `GetVariable` stub; `AsusDxeSmmNvram` (FFS 468) conditionally restores missing `MFG0` from a `0x8000`-byte FV at `0xFF090000`; helper `0x2758` parses `GPNV` variable records and writes via `SetVariable` (SMM Variable Protocol or Runtime Services); `AsusWmiAtkDxeSmmCoreBin` reads/writes `CNFG` via SMM Variable Protocol |
 
 Create a dedicated page only when the findings justify an independent subsystem explanation.
 

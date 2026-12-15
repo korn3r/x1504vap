@@ -162,29 +162,39 @@ Known callers:
 
 
 
-## 10. Descriptor-list callback boundary
+## 10. Dynamic image dispatch and descriptor-list hand-off
 
-The full listing also resolves the immediate consumer boundary for the descriptor list:
+The full listing shows that the descriptor list is passed to a dynamically selected image entry point:
 
-- `0xFFFFBB74` is called at `0xFFFFB11E), reached through the short trampoline at `0xFFFFE0F1).
-- `0xFFFFBB74` constructs a 34-entry IDT table on its stack, sets an IDTR limit of `0x10F), loads it with `LIDT`, and calls `0xFFFFC997`.
-- It then builds a `0x24)-byte context structure and calls `0xFFFFBC40`.
-- `0xFFFFBC40` calls `0xFFFFBA1C` to obtain the descriptor-list pointer, processes the list, and ultimately calls a callback pointer stored at context offset `+0x10). The callback receives the context pointer and the processed list pointer as arguments.
-- The callback pointer originates from an argument supplied to `0xFFFFBB74); the callback implementation is not inside the inspected image.
+- `0xFFFFBB74` is called at `0xFFFFB11E`, reached through the short trampoline at `0xFFFFE0F1` from the handler path beginning at `0xFFFFB0B8`.
+- `0xFFFFBB74` constructs a 34-entry IDT table on its stack, sets an IDTR limit of `0x10F`, loads it with `LIDT`, calls `0xFFFFC997`, builds a context structure, and calls `0xFFFFBC40`.
+- `0xFFFFBC40` calls `0xFFFFBA1C` to obtain/update the descriptor list.
+- `0xFFFFBC40` scans 12-byte records for GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4`. If found, it obtains the first DWORD from that record's PPI interface and passes it, together with a context pointer, to `0xFFFFBFBB`. If no matching record is found, it uses the context pointer as the fallback input.
+- `0xFFFFBFBB` calls image-header helpers `0xFFFFC7F0` and `0xFFFFC7A7`. `0xFFFFC7A7` recognizes MZ, TE (`VZ`), and PE signatures and computes an image entry-point address.
+- The resulting entry-point pointer is returned through a local output slot. `0xFFFFBC40` invokes it at `0xFFFFBD78), passing the processed descriptor-list pointer in EDI and the context pointer in EBX.
 
-The list is therefore prepared and passed across a callback boundary. The absence of an in-image InstallPpi() call is consistent with the actual installation or further processing being delegated to the caller-provided callback, but this remains unproven until that callback is identified.
+This establishes a dynamic image-entrypoint hand-off. The entry-point image receives the descriptor list containing the FC4DD4F2 entry and is a plausible consumer or installer of that descriptor. Its identity and behavior remain unknown until the selected image source is recovered.
 
-The call chain establishes where to continue:
+**Correction:** the function pointer invoked at `0xFFFFBD78` is obtained from the `BFBB` image-header/load path. It is not proven to originate directly from a callback argument to `0xFFFFBB74`. The previous interpretation of that callback source is superseded.
 
-```text
-0xFFFFB0B8 -> 0xFFFFB11E -> 0xFFFFBB74
-                           -> 0xFFFFBC40
-                              -> 0xFFFFBA1C (build/update descriptor list)
-                              -> caller-supplied callback at context +0x10
-```
+## 11. Separate GUID-HOB payload path — not yet linked to the dispatched image
 
-The value read from XMM6 is not initialized in this image. The call chain explains where the value is consumed, but not where it was originally placed in XMM6; its exact provenance remains Unknown.
+A separate path in this same image uses two other PPIs:
 
-### Updated next step
+1. Routine `0xFFFFC13E` calls `0xFFFFC091` with GUID `9E9F374B-8F16-4230-9824-5846EE766A97`.
+2. If that lookup returns `EFI_NOT_FOUND`, it retries with GUID `6F8C2B35-FEF4-448D-8256-E11B19D61077`.
+3. The `C091` helper invokes the located interface method. When the method returns `EFI_BUFFER_TOO_SMALL`, helper `0xFFFFC444` obtains a buffer through PEI Services AllocatePool() (slot `+0x4C`) and the interface method is called again.
+4. On success, `C13E` calls `0xFFFFC401` to create a GUID Extension HOB with GUID `1BA0062E-C779-4582-8566-336AE8F78F09`, using the returned buffer and size as its payload.
+5. `0xFFFFC38E` searches the HOB list for that GUID. Helper `0xFFFFC02E` uses this search to copy the HOB payload to a caller-provided buffer and implements the required-size / `EFI_BUFFER_TOO_SMALL` behavior.
 
-Identify the caller-supplied callback passed to `0xFFFFBB74), trace the caller of `0xFFFFB0B8), and determine whether the callback installs the returned descriptor list through PEI Services InstallPpi() or performs a different registration operation.
+This confirms that the image can publish and retrieve an opaque payload through a private GUID HOB. However, the direct call graph does **not** link this HOB helper to the `BFBB` image-entrypoint path: `BFBB` does not call `C02E` or `C38E`. The HOB payload must therefore remain a separate data path until an external caller or the dynamically dispatched image is shown using it.
+
+The PPI source GUIDs `9E9F374B` and `6F8C2B35` are not yet attributed to provider modules. The payload contents are also unknown; it must not yet be labelled as the dynamically dispatched PE/TE image.
+
+## 12. Updated next steps
+
+1. Recover the input image pointer used by `BFBB`: identify the runtime descriptor with GUID `52888EAE` or the fallback context pointer at `EBX+4`.
+2. Identify the dynamically invoked PE/TE image and inspect its entry point for InstallPpi() calls and use of the FC4DD4F2 descriptor.
+3. Trace the origin of XMM6 and the outer object field at `+0x04` that supplies the ADLU/PD_T pointer.
+4. Search raw extracted firmware sections for provider occurrences of GUIDs `9E9F374B` and `6F8C2B35`.
+5. Recover the consumer of GUID HOB `1BA0062E`; do not assume its payload is the same image used by BFBB.

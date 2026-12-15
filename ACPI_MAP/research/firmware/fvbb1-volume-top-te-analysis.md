@@ -207,6 +207,6 @@ The primary and backup raw sections under FFS GUID `70BCF6A5-FFB1-47D8-B1AE-EFE5
 - Both begin with `ADLUPD_T` and are byte-identical.
 - The complete payloads are committed as `FW_DUMP/raw/FSP/PD_T-primary.bin` and `FW_DUMP/raw/FSP/PD_T-backup.bin`.
 
-The object contains two similar 0x30-byte regions beginning at offsets `+0x60` and `+0x90`. Both contain DWORD `0x0001C200) and `0x00010801`; address-shaped values `0xFE036000` and `0xFE034000` occur at `+0x88` and `+0xAC), respectively. These values are retained as raw observations; their meanings are not assigned. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table and evidence limits.
+The object contains two similar 0x30-byte regions beginning at offsets `+0x60` and `+0x90`. Both contain DWORD `0x0001C200` and `0x00010801`; address-shaped values `0xFE036000` and `0xFE034000` occur at `+0x88` and `+0xAC`, respectively. These values are retained as raw observations; their meanings are not assigned. See [FSP-T ADLU/PD_T raw object analysis](fsp-adlu-pd-t-raw-object.md) for the full offset table and evidence limits.
 
 The primary/backup equality and exact size match are confirmed. The conclusion that this is the static payload associated with FC4DD4F2 remains strongly inferred until the runtime pointer is traced to the raw-section data or a derived copy.

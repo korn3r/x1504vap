@@ -417,7 +417,7 @@ The reported instruction locations are virtual addresses derived from the TE ima
 
 ### Correction to the earlier GUID-cluster summary
 
-The earlier Section 10 table described several GUIDs as having no direct use found. The absolute-address scan now identifies literal references to six additional GUID addresses: `C095791A`, `9E9F374B`, `6F8C2B35`, `52888EAE`, and `1BA0062E`, in addition to the already known `2F3962B2`, `27A71B1E`, and `BC1CFBDB` references. Section 10 should therefore be read as an earlier, incomplete reference audit; this section supersedes its per-GUID direct-reference column.
+The earlier Section 10 table described several GUIDs as having no direct use found. The absolute-address scan now identifies literal references to five additional GUID addresses: `C095791A`, `9E9F374B`, `6F8C2B35`, `52888EAE`, and `1BA0062E`, in addition to the already known `2F3962B2`, `27A71B1E`, and `BC1CFBDB` references. Section 10 should therefore be read as an earlier, incomplete reference audit; this section supersedes its per-GUID direct-reference column.
 
 Three GUID addresses in this cluster are positively tied to the previously identified LocatePpi() call pattern: `2F3962B2` at two call sites, `27A71B1E`, and `BC1CFBDB`. Other addresses are passed in registers or used in local sequences, but the available snippets alone do not prove that those calls are LocatePpi() or InstallPpi().
 

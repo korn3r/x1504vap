@@ -36,6 +36,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 ## Active Research
 
 - [Windows Driver Analysis](research/windows-driver-analysis.md) — primary active priority: map the Windows ASUS driver stack, companion software, IOCTL/WMI interfaces, and their firmware relationships.
+- [ACPI Audit for Windows Driver Correlation](research/windows-driver-acpi-correlation-audit.md) — crosswalk of the ATKD, WMI0, MF11, event-transport, fan, keyboard-backlight, battery-policy, and SMI paths to guide the next Windows-driver analysis pass.
 - [ASUS SMM Runtime Services Shadow Table](research/smm-runtime-services-shadow-table.md) — static analysis of `SmmRsTableGuid`, ASUS NVRAM reads (`MFG0`, `CNFG`, `CA1*`), and the conditional `MFG0` restore/write path from the `GPNV` record area in an FV at `0xFF090000`.
 - [BIOSGuard VerifyRomImage and SecSMIFlash](research/firmware/biosguard-verifyromimage.md) — interim disassembly analysis of the VerifyRomImage SHA-256 path, vendor GUID/HOB lookups, and related FlashDriver/Recovery code; full data provenance and operation semantics remain under investigation.
 - [BIOSGuard PEI PPI Provider Search](research/firmware/biosguard-pei-provider-search.md) — corrected IA32 PEI Services offsets, CryptoPPI installation of `86C29AA5-...`, and the conditional PeiCore `F894643D-...` installation attempt and consumers.

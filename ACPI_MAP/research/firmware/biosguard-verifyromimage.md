@@ -471,3 +471,63 @@ The resulting data-flow model is:
 Prioritize tracing the provenance of `ESI` at function `0xD56` and the origin of the object whose vtable is read from `[ESI]`. Then inspect the static data referenced at `0x4BA0` and the corresponding receiver method implementation in the other BIOSGuard/firmware modules. Do not equate the receiver's `+0x20` method with EFI `LocateProtocol` or assign a protocol name until the object type and call ABI are established.
 
 This narrows the immediate origin of the `0x500C` interface pointer, but does not yet identify its provider or the semantics of its methods.
+
+
+
+## 2026-12-15 Follow-up: Provenance of the 0xD56 Receiver Context
+
+The caller chain was followed one level farther to determine where the receiver object used by the `0xDDC` call comes from.
+
+### 1. Function 0x62E receives the receiver context as its own input
+
+At function `0x62E`:
+
+- `0x647`: `mov ebx, ecx` saves the incoming ECX argument.
+- `0x665-0x66B`: reads the first DWORD from `[EBX]` and invokes the object method at vtable offset `+0x30`, passing the object pointer and a local output pointer.
+- `0x674-0x67A`: uses the returned value to search for a type-4 GUID record through helper `0x738`.
+- `0x68A-0x6A9`: reads fields from the returned record and applies a size cap of `0x02550000`.
+- `0x6C8-0x6CF`: calls `0xD56` with ECX set back to the saved `EBX` value and EDX set to the capped size.
+
+Thus the receiver pointer used by `0xD56` is the same object pointer originally passed into `0x62E`; it is not allocated or located by `0xD56` itself.
+
+### 2. Caller of function 0x62E
+
+The only direct call to `0x62E` found in this disassembly is at `0x379`, inside the function beginning at `0x320`.
+
+The call is conditional:
+- the earlier indirect call through an object vtable slot `+0x28` must return a nonnegative status;
+- a helper obtained at `0x360` must return an object whose method at `+0x04`, called with selector `3`, returns `1`;
+- the stack value at `[ESP+0x0C]` must equal `0x12`.
+
+Immediately before the call, the caller loads ECX from `[EBP+0x0C]`. Therefore `0x62E` receives a pointer originating in the caller's argument area. The caller subsequently invokes `0x38D` with the same argument pointer.
+
+### 3. Refined object-flow model
+
+The currently demonstrated flow is:
+
+1. Function `0x320` receives an object/context pointer in its stack arguments.
+2. Under the conditions above, it passes that pointer in ECX to `0x62E`.
+3. Function `0x62E` saves the pointer, invokes its vtable method `+0x30` to obtain a value used as a HOB-list pointer, and performs a GUID Extension HOB lookup.
+4. Function `0x62E` passes the same object pointer in ECX to `0xD56`.
+5. Function `0xD56` obtains the receiver vtable from `[ESI]` and calls method `+0x20`, passing `&0x500C` as one argument.
+6. Subsequent helpers use the pointer returned/stored at `0x500C` through method offsets `+0x08`, `+0x10), and `+0x14`.
+
+This establishes that the immediate receiver object is caller-supplied to this chain. It does not identify the concrete type or provider of that object.
+
+### 4. Remaining provenance boundary
+
+**Confirmed by disassembly**
+- `0x62E` receives its object pointer through ECX and preserves it in EBX.
+- The same pointer is passed onward to `0xD56`.
+- The direct caller at `0x379` loads that pointer from its own argument area.
+- `0x62E` calls the receiver's vtable method `+0x30`; `0xD56` calls the receiver's vtable method `+0x20`.
+
+**Unknown**
+- The caller(s) of function `0x320` and the origin of its argument at `[EBP+0x0C]`.
+- The concrete interface/protocol type and ABI of the receiver object.
+- The semantics of its methods at offsets `+0x28`, `+0x30), and `+0x20`.
+- Whether the pointer stored at `0x500C` is a standard UEFI protocol interface or a vendor-private object.
+
+### 5. Next step
+
+Trace the caller(s) of function `0x320` and identify how the object pointer is acquired or constructed. In parallel, decode the static data at `0x4BA0` passed by `0xD56` to the receiver's method `+0x20`. The current evidence does not justify naming this path as `LocateProtocol` or assigning a standard UEFI protocol identity.

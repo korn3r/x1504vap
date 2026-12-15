@@ -158,7 +158,7 @@ The first row is an exact static match for the FanOverboost request key `(0x9603
 
 For the examined DSDT request `(0x9603, 1, 0x00110018, 1)`, callback `0x1600` sees payload pair `(0x00110018, 1)`. That pair matches neither `(0x00130012, 0)` nor `(0x00100032, 2)`, so this callback writes `0` to its first argument DWORD. This is a confirmed static consequence of the code, not a runtime observation.
 
-**Important boundary:** The SMI `0xAA` dispatcher continues walking its registration list after calling a matching record. Therefore, this callback's zero result does not prove that no second callback is registered under the same key. Nor does the exact key match alone prove that callback `0x1600` performs the FanOverboost profile change: its inspected body behaves as a request predicate/filter and does not change hardware state. Search for duplicate `(0x9603, 1)` registrations and identify any additional callback before assigning the profile operation.
+**Important boundary:** The SMI `0xAA` dispatcher continues walking its registration list after calling a matching record. Therefore, this callback's zero result does not prove that no second callback is registered under the same key. Nor does the exact key match alone prove that callback `0x1600` performs the FanOverboost profile change: its inspected body behaves as a request predicate/filter and does not change hardware state. The bounded scan of all 62 MM-dependency PE32 candidates found no second literal `(0x9603, 1)` registration. A duplicate outside that subset or one constructed dynamically remains possible; identify any additional callback before assigning the profile operation.
 
 **Evidence:** `collected-bios315/AsusWmiToProtocol/disassembly.asm` around `0x12A8–0x1308` (SMM Base2 / SMST acquisition), `0x16A4–0x16C0` (Boot Services lookup of the `3FCA54F6-...` interface), `0x17A5–0x17ED` (custom-GUID lookup and registration), and `0x1600–0x1642` (callback); `raw-sections.txt` `.data` VMA `0x2000–0x2160`; `sha256.txt`; `AsusSmmService.asm` around `0x16A5–0x1714`.
 
@@ -198,15 +198,16 @@ This is a strong bounded negative result for the **62 MM-dependency PE32 candida
 - DSDT FanOverboost fallback sends SMI command `0xAA`.
 - Request fields for the examined call are `(0x9603, 1, 0x00110018, 1)`.
 - AsusSmmService handles SMI `0xAA`.
-- AsusSmmService dispatches internal callbacks by the first two request DWORDs.
-- AsusSmmService publishes the registration helper as method `+0x10` of protocol GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`; AsusWmiAtkDxeSmmCoreBin and AsusWMIMethod are confirmed consumers under other keys.
+- AsusSmmService dispatches internal callbacks by the first two request DWORDs and passes the two payload DWORDs separately to the callback.
+- For the examined DSDT request, the payload is `(0x00110018, 1)`; callback `0x1600` returns a Boolean-like zero for that pair.
+- AsusSmmService publishes the registration helper as method `+0x10` of protocol GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`; four consumers are confirmed in the 62-image scan: `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, `AsusWmiToProtocol`, and `AsusFnLockOption`.
 - AsusWmiToProtocol locates that interface and calls method `+0x10` at RVA `0x17E2`; its `.data` table at VMA `0x2130` contains the exact registration `(0x9603, 1) → callback 0x1600`.
+- The 62-image scan found no other literal `03 96 00 00` key prefix in the MM-dependency PE32 subset.
 - PchSmiDispatcher is a generic SMI callback dispatcher.
 
 ### Strong inference, not yet closed
 
-- The `AsusWmiToProtocol` callback registration is the callback intended to service the Windows FanOverboost request. Its exact key matches, but its code rejects the examined payload pair and has no direct hardware side effects.
-- The request's last two DWORDs, `0x00110018` and `1`, are callback parameters rather than registration-key components.
+- Callback `0x1600` may be a request predicate/support filter rather than the FanOverboost profile changer. Its exact key matches the DSDT request, but it rejects the examined payload pair and has no direct hardware side effects.
 
 ### Unknown
 
@@ -218,7 +219,7 @@ This is a strong bounded negative result for the **62 MM-dependency PE32 candida
 
 ## 7. Current next targets for the FanOverboost registration trace
 
-The initial disassembly batch is archived. The key registration has now been found in `AsusWmiToProtocol`; the remaining task is to determine whether another module also registers `(0x9603, 1)` and whether another callback implements the profile operation.
+The initial disassembly batch is archived. The exact static registration has been found in `AsusWmiToProtocol`. The 62-image MM-dependency subset contains no second literal registration; remaining work is to check outside that subset and establish whether callback `0x1600` is only a predicate or part of a larger callback chain.
 
 Priority:
 1. **Completed:** identify the AsusSmmService interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`, method `+0x10` (`0x15A0`), and method `+0x18` (`0x158C`). AsusWmiAtkDxeSmmCoreBin provides a confirmed consumer/call-signature example for the different key `(0x96FA, 2)`.
@@ -240,6 +241,7 @@ The following PE32 images were checked against the confirmed AsusSmmService inte
 | `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` | Same bounded negative result. |
 
 This does **not** prove that these modules never call the helper: a GUID may be constructed on the stack, passed through another wrapper, or obtained through an already-held interface pointer. It only records the absence of the exact contiguous GUID bytes in the archived raw sections and the absence of those literal key strings in the examined disassemblies. The `+0xA8`, `+0xD0`, and `+0x140` call sites in these modules still require base-pointer provenance before classification.
+
 ## 8. Existing disassembly artifacts
 
 The relevant FFS PE32 bodies are archived under `FW_DUMP/asus-smm-analysis-archive/ffs/<Module>/`. The initial four-module objdump batch is already present:

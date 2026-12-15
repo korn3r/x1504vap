@@ -1,0 +1,878 @@
+  39410 nvapi64.dll
+  39428 nvldumd.dll
+  39440 nvldumdx.dll
+  39460 PCI\VEN_10DE&CC_0300
+  3948a PCI\VEN_10DE&CC_0302
+  394e0 cryptbase.dll
+  39500 wldp.dll
+  39518 devobj.dll
+  39530 drvstore.dll
+  39550 cryptnet.dll
+  39570 msasn1.dll
+  395b0 Shell32.dll
+  39600 Advapi32.dll
+  39658 CurrentBuildNumber
+  39680 SOFTWARE\Microsoft\Windows NT\CurrentVersion
+  39780 Setupapi.dll
+  397c8 \SystemRoot\system32\
+  39840 gdi32.dll
+  39860 SYSTEM\CurrentControlSet\Control\Class\
+  398f0 DriverSupportModules
+  39920 DriverSupportModulesWow
+  39950 SOFTWARE\Khronos\OpenCL\Vendors
+  39990 SOFTWARE\Khronos\Vulkan\Drivers
+  399d0 UserModeDListDriverName
+  39a00 OpenGLDriverName
+  39a28 UserModeDriverName
+  39a50 UserModeDListDriverNameWow
+  39a88 OpenGLDriverNameWow
+  39ab0 UserModeDriverNameWow
+  39af0 system32\
+  3a590 (null)
+  3b0f0 minkernel\crts\ucrt\inc\corecrt_internal_strtox.h
+  3b160 __crt_strtox::floating_point_value::as_double
+  3b1c0 _is_double
+  3b1e0 __crt_strtox::floating_point_value::as_float
+  3b240 !_is_double
+  3b2e8 INITY
+  3b2f8 inity
+  3b318 SNAN)
+  3b328 snan)
+  3b338 IND)ind)
+  3b428 mscoree.dll
+  3ba00 Sunday
+  3ba10 Monday
+  3ba20 Tuesday
+  3ba30 Wednesday
+  3ba48 Thursday
+  3ba60 Friday
+  3ba70 Saturday
+  3bae8 January
+  3baf8 February
+  3bb10 March
+  3bb20 April
+  3bb50 August
+  3bb60 September
+  3bb78 October
+  3bb88 November
+  3bba0 December
+  3bbc8 MM/dd/yy
+  3bbe0 dddd, MMMM dd, yyyy
+  3bc08 HH:mm:ss
+  3bc20 en-US
+  3bd70          (((((                  H
+  3c272          (((((                  H
+  3c370       (                          
+  3c498 ja-JP
+  3c4a8 zh-CN
+  3c4b8 ko-KR
+  3c4c8 zh-TW
+  3c580 api-ms-win-core-datetime-l1-1-1
+  3c5c0 api-ms-win-core-fibers-l1-1-1
+  3c600 api-ms-win-core-file-l1-2-2
+  3c640 api-ms-win-core-localization-l1-2-1
+  3c690 api-ms-win-core-localization-obsolete-l1-2-0
+  3c6f0 api-ms-win-core-processthreads-l1-1-2
+  3c740 api-ms-win-core-string-l1-1-0
+  3c780 api-ms-win-core-synch-l1-2-0
+  3c7c0 api-ms-win-core-sysinfo-l1-2-1
+  3c800 api-ms-win-core-winrt-l1-1-0
+  3c840 api-ms-win-core-xstate-l2-1-0
+  3c880 api-ms-win-rtcore-ntuser-window-l1-1-0
+  3c8d0 api-ms-win-security-systemfunctions-l1-1-0
+  3c930 ext-ms-win-ntuser-dialogbox-l1-1-0
+  3c980 ext-ms-win-ntuser-windowstation-l1-1-0
+  3c9d0 advapi32
+  3c9e8 kernel32
+  3ca00 ntdll
+  3ca10 api-ms-win-appmodel-runtime-l1-1-2
+  3ca58 user32
+  3ca68 api-ms-
+  3ca78 ext-ms-
+  3cb90 ca-ES
+  3cba0 cs-CZ
+  3cbb0 da-DK
+  3cbc0 de-DE
+  3cbd0 el-GR
+  3cbe0 fi-FI
+  3cbf0 fr-FR
+  3cc00 he-IL
+  3cc10 hu-HU
+  3cc20 is-IS
+  3cc30 it-IT
+  3cc40 nl-NL
+  3cc50 nb-NO
+  3cc60 pl-PL
+  3cc70 pt-BR
+  3cc80 ro-RO
+  3cc90 ru-RU
+  3cca0 hr-HR
+  3ccb0 sk-SK
+  3ccc0 sq-AL
+  3ccd0 sv-SE
+  3cce0 th-TH
+  3ccf0 tr-TR
+  3cd00 ur-PK
+  3cd10 id-ID
+  3cd20 uk-UA
+  3cd30 be-BY
+  3cd40 sl-SI
+  3cd50 et-EE
+  3cd60 lv-LV
+  3cd70 lt-LT
+  3cd80 fa-IR
+  3cd90 vi-VN
+  3cda0 hy-AM
+  3cdb0 az-AZ-Latn
+  3cdc8 eu-ES
+  3cdd8 mk-MK
+  3cde8 tn-ZA
+  3cdf8 xh-ZA
+  3ce08 zu-ZA
+  3ce18 af-ZA
+  3ce28 ka-GE
+  3ce38 fo-FO
+  3ce48 hi-IN
+  3ce58 mt-MT
+  3ce68 se-NO
+  3ce78 ms-MY
+  3ce88 kk-KZ
+  3ce98 ky-KG
+  3cea8 sw-KE
+  3ceb8 uz-UZ-Latn
+  3ced0 tt-RU
+  3cee0 bn-IN
+  3cef0 pa-IN
+  3cf00 gu-IN
+  3cf10 ta-IN
+  3cf20 te-IN
+  3cf30 kn-IN
+  3cf40 ml-IN
+  3cf50 mr-IN
+  3cf60 sa-IN
+  3cf70 mn-MN
+  3cf80 cy-GB
+  3cf90 gl-ES
+  3cfa0 kok-IN
+  3cfb0 syr-SY
+  3cfc0 div-MV
+  3cfd0 quz-BO
+  3cfe0 ns-ZA
+  3cff0 mi-NZ
+  3d000 ar-IQ
+  3d010 de-CH
+  3d020 en-GB
+  3d030 es-MX
+  3d040 fr-BE
+  3d050 it-CH
+  3d060 nl-BE
+  3d070 nn-NO
+  3d080 pt-PT
+  3d090 sr-SP-Latn
+  3d0a8 sv-FI
+  3d0b8 az-AZ-Cyrl
+  3d0d0 se-SE
+  3d0e0 ms-BN
+  3d0f0 uz-UZ-Cyrl
+  3d108 quz-EC
+  3d118 ar-EG
+  3d128 zh-HK
+  3d138 de-AT
+  3d148 en-AU
+  3d158 es-ES
+  3d168 fr-CA
+  3d178 sr-SP-Cyrl
+  3d190 se-FI
+  3d1a0 quz-PE
+  3d1b0 ar-LY
+  3d1c0 zh-SG
+  3d1d0 de-LU
+  3d1e0 en-CA
+  3d1f0 es-GT
+  3d200 fr-CH
+  3d210 hr-BA
+  3d220 smj-NO
+  3d230 ar-DZ
+  3d240 zh-MO
+  3d250 de-LI
+  3d260 en-NZ
+  3d270 es-CR
+  3d280 fr-LU
+  3d290 bs-BA-Latn
+  3d2a8 smj-SE
+  3d2b8 ar-MA
+  3d2c8 en-IE
+  3d2d8 es-PA
+  3d2e8 fr-MC
+  3d2f8 sr-BA-Latn
+  3d310 sma-NO
+  3d320 ar-TN
+  3d330 en-ZA
+  3d340 es-DO
+  3d350 sr-BA-Cyrl
+  3d368 sma-SE
+  3d378 ar-OM
+  3d388 en-JM
+  3d398 es-VE
+  3d3a8 sms-FI
+  3d3b8 ar-YE
+  3d3c8 en-CB
+  3d3d8 es-CO
+  3d3e8 smn-FI
+  3d3f8 ar-SY
+  3d408 en-BZ
+  3d418 es-PE
+  3d428 ar-JO
+  3d438 en-TT
+  3d448 es-AR
+  3d458 ar-LB
+  3d468 en-ZW
+  3d478 es-EC
+  3d488 ar-KW
+  3d498 en-PH
+  3d4a8 es-CL
+  3d4b8 ar-AE
+  3d4c8 es-UY
+  3d4d8 ar-BH
+  3d4e8 es-PY
+  3d4f8 ar-QA
+  3d508 es-BO
+  3d518 es-SV
+  3d528 es-HN
+  3d538 es-NI
+  3d548 es-PR
+  3d558 zh-CHT
+  3e3b0 af-za
+  3e3c0 ar-ae
+  3e3d0 ar-bh
+  3e3e0 ar-dz
+  3e3f0 ar-eg
+  3e400 ar-iq
+  3e410 ar-jo
+  3e420 ar-kw
+  3e430 ar-lb
+  3e440 ar-ly
+  3e450 ar-ma
+  3e460 ar-om
+  3e470 ar-qa
+  3e480 ar-sa
+  3e490 ar-sy
+  3e4a0 ar-tn
+  3e4b0 ar-ye
+  3e4c0 az-az-cyrl
+  3e4d8 az-az-latn
+  3e4f0 be-by
+  3e500 bg-bg
+  3e510 bn-in
+  3e520 bs-ba-latn
+  3e538 ca-es
+  3e548 cs-cz
+  3e558 cy-gb
+  3e568 da-dk
+  3e578 de-at
+  3e588 de-ch
+  3e598 de-de
+  3e5a8 de-li
+  3e5b8 de-lu
+  3e5c8 div-mv
+  3e5d8 el-gr
+  3e5e8 en-au
+  3e5f8 en-bz
+  3e608 en-ca
+  3e618 en-cb
+  3e628 en-gb
+  3e638 en-ie
+  3e648 en-jm
+  3e658 en-nz
+  3e668 en-ph
+  3e678 en-tt
+  3e688 en-us
+  3e698 en-za
+  3e6a8 en-zw
+  3e6b8 es-ar
+  3e6c8 es-bo
+  3e6d8 es-cl
+  3e6e8 es-co
+  3e6f8 es-cr
+  3e708 es-do
+  3e718 es-ec
+  3e728 es-es
+  3e738 es-gt
+  3e748 es-hn
+  3e758 es-mx
+  3e768 es-ni
+  3e778 es-pa
+  3e788 es-pe
+  3e798 es-pr
+  3e7a8 es-py
+  3e7b8 es-sv
+  3e7c8 es-uy
+  3e7d8 es-ve
+  3e7e8 et-ee
+  3e7f8 eu-es
+  3e808 fa-ir
+  3e818 fi-fi
+  3e828 fo-fo
+  3e838 fr-be
+  3e848 fr-ca
+  3e858 fr-ch
+  3e868 fr-fr
+  3e878 fr-lu
+  3e888 fr-mc
+  3e898 gl-es
+  3e8a8 gu-in
+  3e8b8 he-il
+  3e8c8 hi-in
+  3e8d8 hr-ba
+  3e8e8 hr-hr
+  3e8f8 hu-hu
+  3e908 hy-am
+  3e918 id-id
+  3e928 is-is
+  3e938 it-ch
+  3e948 it-it
+  3e958 ja-jp
+  3e968 ka-ge
+  3e978 kk-kz
+  3e988 kn-in
+  3e998 kok-in
+  3e9a8 ko-kr
+  3e9b8 ky-kg
+  3e9c8 lt-lt
+  3e9d8 lv-lv
+  3e9e8 mi-nz
+  3e9f8 mk-mk
+  3ea08 ml-in
+  3ea18 mn-mn
+  3ea28 mr-in
+  3ea38 ms-bn
+  3ea48 ms-my
+  3ea58 mt-mt
+  3ea68 nb-no
+  3ea78 nl-be
+  3ea88 nl-nl
+  3ea98 nn-no
+  3eaa8 ns-za
+  3eab8 pa-in
+  3eac8 pl-pl
+  3ead8 pt-br
+  3eae8 pt-pt
+  3eaf8 quz-bo
+  3eb08 quz-ec
+  3eb18 quz-pe
+  3eb28 ro-ro
+  3eb38 ru-ru
+  3eb48 sa-in
+  3eb58 se-fi
+  3eb68 se-no
+  3eb78 se-se
+  3eb88 sk-sk
+  3eb98 sl-si
+  3eba8 sma-no
+  3ebb8 sma-se
+  3ebc8 smj-no
+  3ebd8 smj-se
+  3ebe8 smn-fi
+  3ebf8 sms-fi
+  3ec08 sq-al
+  3ec18 sr-ba-cyrl
+  3ec30 sr-ba-latn
+  3ec48 sr-sp-cyrl
+  3ec60 sr-sp-latn
+  3ec78 sv-fi
+  3ec88 sv-se
+  3ec98 sw-ke
+  3eca8 syr-sy
+  3ecb8 ta-in
+  3ecc8 te-in
+  3ecd8 th-th
+  3ece8 tn-za
+  3ecf8 tr-tr
+  3ed08 tt-ru
+  3ed18 uk-ua
+  3ed28 ur-pk
+  3ed38 uz-uz-cyrl
+  3ed50 uz-uz-latn
+  3ed68 vi-vn
+  3ed78 xh-za
+  3ed88 zh-chs
+  3ed98 zh-cht
+  3eda8 zh-cn
+  3edb8 zh-hk
+  3edc8 zh-mo
+  3edd8 zh-sg
+  3ede8 zh-tw
+  3edf8 zu-za
+  3fc68 zh-CHS
+  3fe60 ar-SA
+  3fe70 bg-BG
+  41908 CONOUT$
+  41960 -adapter -Check -Rectangular
+  419a0 -adapter -Check
+  41a00 ATK MessageDialog Control App Class
+  41a48 EnableChkAdapter
+  41a70 ATK Package AsMonStartupTask Application Event
+  41ad0 ATK0100 ACPI UTILITY Mutex
+  41b10 Global\ASUS ASLDRSrv App ExitEvent
+  41b58 HCONTROL
+  41b70 HControl
+  41c30 ASUS AsMonStartupTask Panel Reset Complete Event %lld
+  41eb8 -apanel
+  41ec8 -oledshifter
+  41f38 -Camera
+  41f48 -Aura
+  41f58 -AuraCore
+  41f70 -TUFAuraCore
+  41f90 -AuraSeries
+  41fa8 -Calculate
+  41fc0 -lock
+  41fd0 -eject
+  41fe0 ImagePath
+  42000 SYSTEM\CurrentControlSet\Services\C-MediaAudioService
+  42070 \\.\ATKACPI
+  42090 B9ECED6F.ASUSBatteryHealthCharging_qmba6cd70vzyy
+  42100 Global\ASUS ASLDRSrv Battery Health Charging Full Charge Event
+  42180 Global\ASUS ASLDRSrv Battery Health Charging Smart Prompt Event
+  42200 -prompt charging
+  42228 -prompt acin80
+  42248 -prompt acin60
+  42268 -prompt dcout80
+  42288 -prompt dcout60
+  422a8 -prompt acinsmart
+  42300 -prompt fullcharge
+  42328 -prompt force
+  42348 PromptDate
+  42360 PromptACInDate
+  42380 PromptDCOutDate
+  423a0 PromptShowMinutesAfterLogon
+  423d8 PromptRepeatedHours
+  42400 PromptACInRepeatedHours
+  42430 PromptDCOutRepeatedHours
+  42468 PromptFullChargeCount
+  42498 OOBECompleteDate
+  424c0 Global\ASUS ASLDRSrv Battery Connector Status Event
+  42528 -prompt batconnectorremove
+  42560 -prompt batconnector
+  42590 BatteryConnectorPrompt
+  425c0 Global\ASUS ASLDRSrv Advanced Color Event
+  42620 Global\ASUS ASLDRSrv CPanel Advanced Color Event
+  426f0 InternalDisplayAdapterId
+  42728 SecondDisplayAdapterId
+  42758 InternalDisplayId
+  42780 SecondDisplayId
+  427a0 Global\ASUS ASLDRSrv Splendid CPanel Mode Apply Event
+  42810 Global\ASUS ASLDRSrv Splendid Mode Apply Event
+  42870 Global\ASUS ASLDRSrv Splendid Gdi Api Event
+  428d0 ASUS AsMonStartupTask Splendid Event
+  42920 B9ECED6F.ProArtCreatorCenter_qmba6cd70vzyy
+  42ac8 ChkExternalDisplay
+  42b10 ASUS\ASUS System Control Interface\AsusOptimization\Splendid
+  42b90 %s\%s\%s_gr_data.dat
+  42bc0 %s\%s\%s_gr_data_cp.dat
+  42bf0 %s\%s\%s_my_sp_data.sys
+  42c20 SupportIntelCUI
+  42d20 Global\ASUS ASLDRSrv Multiple Refresh Rate Event
+  42d90 Global\ASUS ASLDRSrv Multiple Refresh Rate Signal Event
+  42e00 Global\ASUS ASLDRSrv Multiple Refresh Rate Second Event
+  42e70 MaxRefreshRateInternal
+  42ea0 MaxRefreshRateSecond
+  42f20 Global\ASUS ASLDRSrv Display Orientation Status Event
+  42fd0 SOFTWARE\ASUS\FactoryConfig
+  43008 CPanelDevicePath
+  43260 Global\ASUS ASLDRSrv Camera Shutter Power Event
+  432c0 CameraMaskLED
+  432f0 B9ECED6F.ScreenPadMaster_qmba6cd70vzyy
+  43340 Value
+  43350 SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam
+  43410 {6bdd1fc6-810f-11d0-bec7-08002be2092f}
+  43460 {ca3e7ab9-b4c3-4ae6-8251-579ef933890f}
+  434b0 ROOT\
+  434c0 SkipCameraEnumeration
+  434f0 RtkSaveProperty
+  43510 SONIX\PCCAM\SNP2UVC\PropertySettings
+  43560 S-1-5-18
+  43578 S-1-5-19
+  43590 S-1-5-20
+  435b0 %s\Software\Realtek\DMFT\%s\Device Parameters\RtkSaveProperty
+  43630 SYSTEM\CurrentControlSet\Services\camera\Enum
+  43690 Count
+  436c0 Global\ASUS ASLDRSrv Camera Privacy Status Event
+  43730 Global\ASUS ASLDRSrv Camera Mask Status Event
+  43790 CameraScreenXpert
+  437b8 PhysicalKey
+  437d0 Global\ASUS ASLDRSrv Camera Effect Prompt Event
+  43830 CameraPromptCount
+  43858 NonPackaged
+  43870 LastUsedTimeStart
+  43898 LastUsedTimeStop
+  438d8 -prompt webcam
+  43900 SOFTWARE\Classes\CLSID\%s\InProcServer32
+  43960 {F0811008-E0BE-4C12-B07F-D8139040DC96}
+  439b0 {476665C3-78BF-452F-8FB3-F67A027A200E}
+  43a00 {AA488B70-412C-4751-930E-13D11C4B532A}
+  43a50 {937A7BC8-5258-448A-bE9A-C54BCDCA47B9}
+  43aa0 CNewOsd
+  43ab0 ATKOSD2
+  43ac0 -osduia
+  43b3e wConvertibleSlateMode
+  43b70 Global\ASUS ASLDRSrv Slate Indicator Event
+  43bc8 -prompt fanslateai
+  43bf0 -prompt fanslate
+  43c18 QuietFanSlatePrompt
+  43c40 Global\ASUS ASLDRSrv Book Indicator Event
+  43c98 -prompt fanadapterairemove
+  43cd0 -prompt fanadapterremove
+  43d08 -prompt fanadapterai
+  43d38 -prompt fanadapter
+  43d60 Global\ASUS ASLDRSrv NVIDIA Whisper Mode Event
+  43e10 Global\ASUS ASLDRSrv Fan Mode DC Event
+  43e60 Global\ASUS ASLDRSrv Fn Plus F Event
+  43eb0 -prompt fanhotkeyai
+  43ed8 -prompt fanhotkey
+  43f20 Global\AsMonStartupTask_NamedPipeMux
+  43f70 %s_0x%x
+  43f80 \\.\pipe\AsMonStartupTask_NamedPipeCommand
+  44030 -prompt finish
+  44050 -prompt fandcai
+  44070 -prompt fandc
+  44090 -prompt fandisallow
+  440b8 -prompt fandisallow full
+  440f0 -prompt fanoptionalai
+  44120 -prompt fanoptional
+  441d8 -prompt scrpwm uri
+  44200 -prompt scrpwm btn
+  44248 -prompt keyboardbattery
+  44278 -prompt autobrighten
+  442a8 -prompt autodim
+  442c8 -prompt keyboardlowbattery
+  44340 B9ECED6F.ASUSPCAssistant_qmba6cd70vzyy
+  44390 -prompt voicemic
+  443d8 -prompt hibernatehelper
+  44428 -prompt umaprocess
+  44450 -prompt umadisplay
+  44478 -prompt umadds
+  44498 -prompt umaport
+  444b8 -prompt umaauto
+  44506 E-prompt lidclose
+  44618 -bicustomization %d
+  44640 Global\AsLdrSrv_NamedPipeMux
+  44680 \\.\pipe\AsLdrSrv_NamedPipeCommand
+  446d0 Global\ASUS ASLDRSrv Exclusive APanel Event
+  44728 PNP0C50
+  44738 PNP0C51
+  44748 HID\VID_0B05&PID_19B6&
+  44778 HID_DEVICE_UP:0059_U:0001
+  447b0 HID\VID_0B05&PID_8854&
+  447e0 HID_DEVICE_UP:FF31_U:0077
+  44820 {745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+  44870 Global\ASUS ASLDRSrv LampArray Event
+  44940 %s\Powrprof.dll
+  449d0 ASUS AsMonStartupTask Non Administrator Event
+  44a30 Global\ASUS ASLDRSrv UMA Switching Event
+  44a88 -NVControlPanel
+  44aa8 DeviceTrackPoint
+  44ad0 AsusFoldableSwitcher
+  44b00 ASUSFOLDABLESWITCHER
+  44b46 d-sensormodechange
+  44b70 ASUS AsMonStartupTask PSensor Synchronize Event
+  44bd0 ASUS AsMonStartupTask PSensor Mode Event
+  44c30 SOFTWARE\Microsoft\Windows\CurrentVersion\AutoRotation\NonPreserve
+  44cb8 LastAutoRequest
+  44ce0 SOFTWARE\Microsoft\Windows\CurrentVersion\AutoRotation
+  44d50 SOFTWARE\Microsoft\Windows\CurrentVersion\PrecisionTouchPad\Status
+  44dd8 Enabled
+  44df0 Global\ASUS AsHidSrv Toggle PTP Event
+  44e40 Global\ASUS AsHidSrv Device List Empty Event
+  44ea0 MyASUS HWSetting TouchPad Change Event
+  44ef0 ASUS MyASUS CVF PSensor Mode Event
+  44f40 ASUS MyASUS Morpho Camera Privacy Event
+  44f90 SOFTWARE\ASUS\ASUS System Control Interface\AsusOptimization\ASUS Keyboard Hotkeys
+  45040 Global\ASUS ASLDRSrv ScreenPad Power Event
+  450a0 Global\ASUS ASLDRSrv ScreenPad Display Event
+  45100 Global\ASUS ASLDRSrv ScreenPad Display Support Event
+  45170 Global\ASUS ASLDRSrv ScreenPad Switching Event
+  451d0 ScreenPad
+  451e8 ScreenPadServerClass
+  45218 ScreenPadLoader
+  45238 ScreenPadLoaderClass
+  45268 ScreenPadServiceTitle
+  45298 SCREENPADSERVICE
+  452c0 LibraServiceTitle
+  452e8 LIBRASERVICE
+  45308 AgniServiceTitle
+  45330 AGNISERVICE
+  45348 AsusScreenPadMax
+  45370 ASUSSCREENPADMAX
+  453b0 Windows Default Lock Screen
+  453e8 Windows.UI.Core.CoreWindow
+  45420 Microsoft.LockApp_cw5n1h2txyewy
+  45460 Global\ASUS ASLDRSrv OLED Protection Event
+  45550 -prompt scrcheck
+  45578 -prompt scrprompt
+  455a0 ROGScreenSaver.scr
+  455c8 OLED Care Screensaver.scr
+  45600 %s\ASUS\ScreenSaver\%s
+  45630 SCRNSAVE.EXE
+  45650 Control Panel\Desktop
+  45680 WindowsThemeElement
+  456e0 ScreenSaveActive
+  45738 SOFTWARE\ASUS\OLEDCare
+  45768 HID_DEVICE_UP:0001_U:0005
+  457a0 HID_DEVICE_UP:0001_U:0004
+  457d8 OLEDProtectScreensaver
+  45808 OLEDProtect
+  45820 OLEDProtectPrompt
+  45848 OLEDProtectDate
+  45868 EnablePixelRefresh
+  45890 ScreenSaverTime
+  458b0 ScreenSaverImage
+  458e0 SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize
+  45960 EnableTransparency
+  45990 ASUS AsMonStartupTask ScreenXpert Event
+  459e0 FnSwitchPrompt
+  45a00 -fnswitch
+  45a30 https://gemini.google.com
+  45a68 DeviceTouchpad
+  45a90 Global\ASUS ASLDRSrv Precision Touchpad UI Event
+  45b00 Global\ASUS ASLDRSrv Touchpad LED Event
+  45bc0 -usbcabnormal
+  45be0 -prompt dcjack
+  45c00 -prompt usbcslowremove
+  45c30 -prompt usbcslow
+  45c58 Screen-saver
+  45c98 %s\Wtsapi32.dll
+  45d20 Winsta0\Default
+  45d40 https://www.tmall.com
+  45d70 GoPro.GoProPlayer_1h9vz9xjm6b8c
+  45db0 -GoPro
+  45dc0 ms-windows-store://pdp/?productid=9MW2BVRCG0B2
+  45e20 -UIAProgram -MediaPlayPause
+  45e58 -UIAProgram -MediaStop
+  45e88 -UIAProgram -MediaNextTrack
+  45ec0 -UIAProgram -MediaBackTrack
+  45ef8 -UIAProgram -EmptyKeybdEvent
+  45f38 -UIAProgram -LaunchEmail
+  45f70 -UIAProgram -LaunchBrowser
+  45fa8 -UIAProgram -LaunchCalculator
+  45fe8 -UIAProgram -GameBar
+  46018 -UIAProgram -SetForeground0x%x
+  46058 -UIAProgram -NumLock
+  46088 -UIAProgram -SnippingTool
+  460c0 -UIAProgram -Emoji
+  460e8 -UIAProgram -TouchpadToggle
+  46120 -UIAProgram -WinH
+  46148 -UIAProgram -Copilot
+  46178 -UIAProgram -Enter
+  461a0 -UIAProgram
+  461b8 %s\Shell32.dll
+  46230 ms-windows-store://pdp/?productid=9n7r5s6b0zzh
+  46290 ms-settings:bluetooth
+  462c0 asus-screenxpert://ControlCenterUserSettings
+  46320 ms-windows-store://pdp/?productid=9N5RFFGFHHP6
+  46380 -MyASUS
+  46390 -ProArt
+  463a0 ms-windows-store://pdp/?productid=9NM0HH6WDN7Q
+  46400 asus-support://KeyCode_FnN
+  46438 AsusHotkey.exe
+  46468  -StickRead
+  46480  -StickEnable
+  464a0  -StickDisable
+  464c0 -MFCameraFast
+  464e0 -MFCameraCommand
+  46508 "%s" %s %d %d %d
+  46530 %s\user32.dll
+  46fe0 ACPI Notification through ATKHotkey from BIOS
+  47040 ASUS AsMonStartupTask App OSD Request To UAP
+  470a0 Application Notification to ATKHotkey
+  470f0 XSplit.ControlMessage.XGC
+  47130 ACPI Simulation through ATKHotkey from Application
+  471a0 ATK MessageDialog Control Application Notification
+  47210 ATKConfig Application Notification to ATKHotkey
+  47270 Touchpad status reported from ATKHotkey
+  472c0 Camera status reported from ATKHotkey
+  47310 Lid mode status reported from FoldableSwitcher
+  47370 Keyboard power status reported from ATKHotkey
+  473d0 ACMON
+  473e0 ATKOSD2 MainFrm Window (Help)
+  47420 \ATKOSD2.exe
+  47440 \AsusOSD.exe
+  47460 ASUS AsHotkeyExec KeyLock App
+  474a0 ASUS AsHotkeyExec KeyLock App Class
+  474e8 ASUS AsHotkeyExec App
+  47518 ASUS AsHotkeyExec App Class
+  47550 __qmba6cd70vzyy\MyASUS.exe
+  47588 B9ECED6F.ASUSPCAssistant_
+  475e0 MyASUS
+  475f0 ApplicationFrameWindow
+  47620 __qmba6cd70vzyy\MyASUS\AsusMyASUS.exe
+  47690 HwndWrapper
+  476b2 MyASUS
+  476c8 ProArt Creator Hub
+  476f0 AsusProArt.exe
+  47710 ASUSMascot
+  47730 HwndWrapper[Virtual Pet.exe;;80c14470-9944-47a3-ae34-b4bf235f6cc1]
+  477b8 AsusExclusiveAgent
+  477e0 ASUSEXCLUSIVEAGENT
+  47808 User Session Helper Window
+  47840 UserSessionManagerEventClass
+  47880 Expert Panel
+  478a0 panel.MainWindow
+  478c8 AsusScreenXpertUI
+  478f0 ASUSSCREENXPERTUI
+  47918 SimpleThermalIRSensor
+  47948 ThermalIRSensor Class
+  479b8 ChargingRate
+  479d8 QuietFanDC
+  479f0 QuietFan
+  47a08 DesktopLEDBar
+  47a28 WiFiRoaming
+  47a40 SmartAntenna
+  47a60 RadioFrequencyPowerTable
+  47a98 DataFocus
+  47ab0 AutoRefreshRate
+  47ad0 SOFTWARE\ArcSoft\ASVidDMFT\Settings
+  47b18 VideoBokeh
+  47b30 EyeCorrection
+  47b50 AutoZoom
+  47b68 NightVideo
+  47b80 CameraIntelligent
+  47ba8 AutoKeybdLight
+  47bc8 KeybdBatteryAutoLight
+  47bf8 SpeakerVolumeBoost
+  47c20 SOFTWARE\Mirametrix\DMFT\IPC
+  47c60 FaceBeautification
+  47c88 UserFraming
+  47ca0 BackgroundBlur
+  47cc0 FaceIllumination
+  47ce8 HibernateHelper
+  47d08 AutoLockKeybd
+  47d38 CPanelMode
+  47d50 ColorSpaceMode
+  47d70 CPanelColorSpaceMode
+  47da0 LutDcScale
+  47db8 CPanelLutDcScale
+  47de0 BWSupport
+  47df8 BWEnable
+  47e10 CPanelBWEnable
+  47e30 HDRModeSupport
+  47e50 IsHDRDefaultMode
+  47e80 IsCPanelHDRDefaultMode
+  47eb0 %s\ASUS\ASUS System Control Interface\AsusOptimization\Splendid\%s_my_sp_data.sys
+  47fa0 "%s" -GammaRamp "%s" 0x%x
+  47fd8  Second
+  47fe8 ResetDefaultWithoutApp
+  48018 GamingSeries
+  48040 HARDWARE\DESCRIPTION\System\BIOS
+  48088 BaseBoardProduct
+  480c8 ActivatableClasses\Package
+  48130 SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\PackageRepository\Packages
+  48240 SOFTWARE\Microsoft\UserData\UninstallTimes
+  482b0 %s\%s\Schemas
+  482d0 PackageFullName
+  482f0 %u.%u.%u.%u
+  48310 SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData
+  483d8 B9ECED6F.
+  483f0 _x64__qmba6cd70vzyy
+  48470 B9ECED6F.ASUSBatteryHealthCharging_qmba6cd70vzyy!App
+  484e0 -Background
+  48500 B9ECED6F.ASUSProductRegistrationProgram_qmba6cd70vzyy!com.asus.aprp
+  48588 /aprp
+  485a0 B9ECED6F.ASUSProductRegistrationProgram_qmba6cd70vzyy
+  48610 B9ECED6F.ASUSFlipLockforUWP_qmba6cd70vzyy!B9ECED6F.ASUSFlipLockforUWP
+  486a0 B9ECED6F.ASUSFlipLockforUWP_qmba6cd70vzyy
+  48700 B9ECED6F.ASUSKeyboardHotkeys_qmba6cd70vzyy!App
+  48760 B9ECED6F.ASUSPCAssistant_qmba6cd70vzyy!AKHApp
+  487c0 B9ECED6F.ASUSKeyboardHotkeys_qmba6cd70vzyy
+  48820 B9ECED6F.ASUSKeyboardHotkeys.HControl.exe
+  48880 B9ECED6F.ASUSPCAssistant.AsusKeyboardHost.exe
+  488e0 B9ECED6F.ROGMacroKey_qmba6cd70vzyy!App
+  48930 B9ECED6F.ROGMacroKey_qmba6cd70vzyy
+  48980 B9ECED6F.ROGAura_qmba6cd70vzyy!App
+  489d0 B9ECED6F.ROGAuraCore_qmba6cd70vzyy!App
+  48a20 B9ECED6F.ROGAura_qmba6cd70vzyy
+  48a60 B9ECED6F.ROGAuraCore_qmba6cd70vzyy
+  48ab0 B9ECED6F.Splendid_qmba6cd70vzyy!App
+  48b00 B9ECED6F.Splendid_qmba6cd70vzyy
+  48b40 B9ECED6F.ROGGameVisual_qmba6cd70vzyy!App
+  48ba0 B9ECED6F.GameVisual_qmba6cd70vzyy!App
+  48bf0 B9ECED6F.ROGGameVisual_qmba6cd70vzyy
+  48c40 B9ECED6F.GameVisual_qmba6cd70vzyy
+  48c90 Microsoft.WindowsCalculator_8wekyb3d8bbwe!App
+  48cf0 Microsoft.WindowsCalculator_8wekyb3d8bbwe
+  48d50 Microsoft.WindowsCamera_8wekyb3d8bbwe!App
+  48db0 Microsoft.WindowsCamera_8wekyb3d8bbwe
+  48e00 B9ECED6F.TUFAuraCore_qmba6cd70vzyy!App
+  48e50 B9ECED6F.TUFAuraCore_qmba6cd70vzyy
+  48ea0 NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj!NVIDIACorp.NVIDIAControlPanel
+  48f40 NVIDIACorp.NVIDIAControlPanel_56jybvy8sckqj
+  48fa0 GoPro.GoProPlayer_1h9vz9xjm6b8c!App
+  48ff0 B9ECED6F.ProArtCreatorCenter_qmba6cd70vzyy!ProArtCreatorCenter
+  49070 B9ECED6F.ASUSPCAssistant_qmba6cd70vzyy!App
+  49118 asus-support://F12MyASUSKey
+  49160 B9ECED6F.ASUSPCAssistant.AsusMyASUSNotification.exe
+  491c8 -HWSettings %s
+  491e8 success
+  49208 %s %s, 0x%x
+  49220 %s\%s
+  49230 WasEverActivated
+  49280 %s\%s\%s
+  49298 State
+  492e0 Global\ASUS ASLDRSrv ProArt App Event
+  49330 Global\ASUS ASLDRSrv Smart Antenna App Event
+  493e0 SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{E66B539F-BEC3-416D-BC19-BAC70CCE788B}
+  49498 DisplayName
+  494b0 SOFTWARE\ASUS\%s
+  494d8 "%s" %s
+  49500 SOFTWARE\ASUS\ASUSOSDDriver
+  49538 pureos
+  495a0 XSplit.ControlMessage.1
+  495d0 InstallLocation
+  495f0 %sXSplit.Gamecaster.exe
+  49620 SOFTWARE\SplitmediaLabs\XSplitGC
+  49670 SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall
+  496d8 XSplit Gamecaster
+  49700 SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\%s
+  497a8 %s\ASUS\streaming.html
+  50020 BatteryHealthChargingStartupTask
+  50430 ASUSFlipLockforUWP
+  50638 ASUSKeyboardHotkeysStartupTask
+  50840 MacroKeyStartupTask
+  50a48 AuraStartupTask
+  50c50 AuraCoreStartupTask
+  50e58 SplendidStartupTask
+  51060 GameVisualStartupTask
+  51268 GameVisualStartupTask
+  51470 ASUSKeyboardHotkeysStartupTask
+  51680 B9ECED6F.ASUSBatteryHealthCharging_qmba6cd70vzyy
+  51888 B9ECED6F.ASUSProductRegistrationProgram_qmba6cd70vzyy
+  51a90 B9ECED6F.ASUSFlipLockforUWP_qmba6cd70vzyy
+  51c98 B9ECED6F.ASUSKeyboardHotkeys_qmba6cd70vzyy
+  51ea0 B9ECED6F.ROGMacroKey_qmba6cd70vzyy
+  520a8 B9ECED6F.ROGAura_qmba6cd70vzyy
+  522b0 B9ECED6F.ROGAuraCore_qmba6cd70vzyy
+  524b8 B9ECED6F.Splendid_qmba6cd70vzyy
+  526c0 B9ECED6F.ROGGameVisual_qmba6cd70vzyy
+  528c8 B9ECED6F.GameVisual_qmba6cd70vzyy
+  52ad0 B9ECED6F.ASUSPCAssistant_qmba6cd70vzyy
+  560a6 VS_VERSION_INFO
+  56102 StringFileInfo
+  56126 040904b0
+  5613e CompanyName
+  56158 ASUSTeK COMPUTER INC.
+  5618a FileDescription
+  561ac ASUS Optimization Startup Task
+  561f2 FileVersion
+  5620c 2.1.77.0
+  56226 InternalName
+  56240 AsusOptimizationStartupTask.exe
+  56286 LegalCopyright
+  562a6  ASUSTeK COMPUTER INC. All rights reserved.
+  56306 OriginalFilename
+  56328 AsusOptimizationStartupTask.exe
+  5636e ProductName
+  56388 ASUS Optimization Startup Task
+  563ce ProductVersion
+  563ec 2.1.77.0
+  56406 VarFileInfo
+  56426 Translation
+  5a70e *ASUSTeK Computer Inc

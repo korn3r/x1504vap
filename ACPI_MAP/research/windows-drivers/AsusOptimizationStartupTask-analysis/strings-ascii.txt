@@ -1,0 +1,1803 @@
+     4d !This program cannot be run in DOS mode.
+    10f qRich
+    228 .text
+    24f `.rdata
+    277 @.data
+    2a0 .pdata
+    2c7 @.rsrc
+    2ef @.reloc
+    570 @SUVH
+    661 |$ ATH
+    cf1 |$ ATH
+    ea7 |$ ATH
+    f54 8\t	H
+   1000 @SUVH
+   1170 @SUVWAUH
+   1197 @A]_^][
+   1244 f9+t4
+   12bd @A]_^][
+   14b0 f98t\H
+   1582 f98tZH
+   1687 8\t	H
+   1997 l$ VWATH
+   1a32 BD9%FC
+   1aa7 t$ WH
+   1ae6 H9=CA
+   1b37 L$0E3
+   1bfa WATAUH
+   1d9e 0A]A\_
+   1eef WATAUH
+   1f6d L$4E3
+   2012 @A]A\_
+   2020 @VWATH
+   225c |$ ATH
+   2299 H95X9
+   22c9 H9509
+   2577 l$ WATAUH
+   26b0 L$PE3
+   2756  A]A\_
+   2760 @UVWATH
+   27d0 tQH9574
+   2952 uRf;>tM
+   2985 Kf;;u
+   2a08 A\_^]
+   2a1a VWATAUAVH
+   2b4a TfD;u
+   2b73 KfD;3u
+   2b7a fD;3t
+   2c13 @A^A]A\_^
+   2c20 @WATAUAVAWH
+   2c69 t}H9=&0
+   2ced PA_A^A]A\_
+   2e16 PA_A^A]A\_
+   2ed2 \$ VH
+   2fe2 \$ UAUAVH
+   3375 A^A]]
+   3468 |$HE3
+   34b8 L$@E3
+   351d L$pH3
+   3547 l$ WH
+   35ac f;|$pt_H
+   37c1 D$@E3
+   380e L$ E3
+   38ba VWATH
+   3937 f9\$`u
+   3bb2 t$ WH
+   3c89 D$0H;
+   40b8 L$@H3
+   434f L$@H3
+   45c0 @USAVAWH
+   4851 D$ E3
+   495f D$ E3
+   4ac6 D$ E3
+   552c A_A^[]
+   5a10 @USVWATAUAVAWH
+   5b71 D$ E3
+   5f0d D$ E3
+   6562 \$(E3
+   72a5 fA;DI
+   7e70 A_A^A]A\_^[]
+   7e80 @USVWAVH
+   880a L$XE3
+   8831 zu#9|$\t
+   883a 9|$Xt
+   88ab L$\E3
+   88d5 9|$Xt	
+   88de 9|$\u
+   8912 L$\E3
+   89df L$\E3
+   8a06 zu#9|$Xt
+   8a0f 9|$\t
+   8a4e L$\E3
+   8e19 |$PE3
+   8ec8 A^_^[]
+   8f65 $$$$$$$$$$
+   8f70 $$$$$$$$$$
+   8f80 $$$$$$
+   8f8c $$$$$		$$$$
+   8f9b $$$$$$$$$
+   8faa $$$$$$$$$$$$$$
+   8fcf $$$$$$$$
+   8fd8 $$$$$$$$$$$
+   8ff3 $$$$$$$$$$$$$$$$$$$$$$ $$$$$$$$$$$$$$$$$$$$$$$$$$$!"$$$$$$$$$$$$#
+   906c T$ E3
+   90b7 L$0H3
+   9166 L$0H3
+   9187 L$ SUVWH
+   91d1 8_^][
+   91f7 L$ SUVWH
+   9241 8_^][
+   9250 @SUVWATAVAWH
+   92fc \$@D;
+   9380 A_A^A\_^][
+   9401 L$@H3
+   9416 L$@H3
+   9501 L$0E3
+   952b 9\$4t
+   95d1 9\$0t-H9
+   9678 L$8H3
+   96bd L$8H3
+   983f D$ E3
+   9ad1 D$ E3
+   9b6f L$`H3
+   9b90 @UAVAWH
+   9be8 )D$Pf
+   9cdd A_A^]
+   9e39 D$ E3
+   9f91 D$ E3
+   a08b L$`H3
+   a0ac |$ UATAUAVAWH
+   a512 A_A^A]A\]
+   a5e3 UVWATAUAVAWH
+   a653 uUD9~
+   a7cf t#A9^
+   a86d @A_A^A]A\_^]
+   a880 @UWATAWH
+   ab55 t8;D$Ts2H
+   abe5 A_A\_]
+   ad20 D$ E3
+   afb5 WAVAWH
+   b05a l$Xtg
+   b1cb 0A_A^_
+   b1dc 0A_A^_
+   b29c |$`E3
+   b370 D$ E3
+   b532 L$XH3
+   b6d0 l$`t	
+   b9d2 L$HH3
+   ba40 @SVWH
+   bb80 @UVWAVH
+   bd02 D$(E3
+   bd0a D$DE3
+   bdf9 A^_^]
+   be01 tSD95
+   be73 SUVWAVH
+   bf74 9GTuJH
+   c031 A^_^][
+   c040 @VATAUAWH
+   c1c7 9|$0t
+   c316 L$@H3
+   c324 XA_A]A\^
+   c330 ATAWH
+   c3ae D9|$0
+   c5dd L$8H3
+   c5eb HA_A\
+   c600 @VAVH
+   c7e7 WAVAWH
+   c7fc D$PE3
+   c8e8 L$PH3
+   c8fe `A_A^_
+   cf23 f9DL u
+   cff8 D$ E3
+   d152 l$ WH
+   d3b1 L$@H3
+   d3d0 @VAVAWH
+   d5fc f;D$\u
+   d603 fD;|$^u
+   d619 ;\$0r
+   d69a A_A^^
+   d6a2 l$ WH
+   d6e5 D$4E3
+   d74e D9t$4
+   d8ed L$8H3
+   d9c4 D$ E3
+   dc47 fA;L@
+   dc55 fA;L@
+   dd5e D$@E3
+   ddca D$ E3
+   de02 D$ E3
+   de89 T$@H9L$XA
+   dfc2 H9L$X
+   e060 @SUWH
+   e160 T$,E3
+   e240 @USVWAUH
+   e276 \$XE3
+   e2ca D$ E3
+   e310 D$HL;
+   e3c9 D$ E3
+   e3fc D$8E3
+   e428 D$ E3
+   e513 D$`E3
+   e641 L;t$0t
+   e69a T$HH;
+   e6da A]_^[]
+   e6fc t$ WH
+   eba7 t$`E3
+   ebaf D$ E3
+   ebf8 L$@H3
+   ec0d L$@H3
+   ec23 UATAVAWI
+   ed22 D$ E3
+   edc2 D$ E3
+   ee09 D$ E3
+   ee44 D$ E3
+   ef8f D$ E3
+   efca D$ E3
+   f16b D$HH;
+   f19a D$HH;
+   f21a A_A^A\]
+   f232 t$ UH
+   f296 D$ E3
+   f3bf D$ E3
+   f404 t9D9u
+   f780 tIH9=
+   f8e2 l$ AVH
+   fc92 t$ WH
+   fd69 D$ E3
+   fe3f L$`H3
+   fef4 L$@H3
+  1014d D8d$Pt
+  1020d $E;}H
+  1024c L$`H3
+  10415 \$PtX
+  10778 T$`E3
+  108b0 @UVAUH
+  113cb D$ E3
+  1269b L$hH3
+  12708 L$hH3
+  1277c T$ E3
+  127b3 t'fff
+  12821 L$0H3
+  1285b \$ H9
+  129f5 \$ H9
+  12d85 L$(H3
+  12fa0 @UAUAVH
+  12fd1 l$(E3
+  130cc tnA9.ui
+  1313f tkA9m
+  13222 D$XE3
+  132c7 fA;DN
+  13388 L$`H3
+  1339a A^A]]
+  133b0 @UVWH
+  133ed )D$0H
+  13400 )D$PA
+  13430 )L$`f
+  134a3 fA9.tW
+  134b5 9/t	H
+  134bc tB9.u>E3
+  1355c t$ AVH
+  13645 t|D9t$0tuH
+  136d2 D9t$4
+  13c17 t$ WH
+  1431d D$`E3
+  14332 d$HE3
+  14455 tfL9%
+  1446d \$pu!
+  14676 D$ E3
+  146a0 L$@H3
+  146df D$HE3
+  14728 D$ E3
+  1476d T$HH9L$XA
+  14833 T$HH9L$XA
+  14877 L$`H3
+  148d6 L$(H3
+  148eb L$(H3
+  1494f t$0E3
+  149a0 D$ E3
+  14a37 L$@H3
+  14b75 L$HH3
+  14bb5 D$8E3
+  14c08 D$ E3
+  14c4c T$8H9L$HA
+  14d0a T$8H9L$HA
+  14dfc \$ E3
+  14e40 @SVWH
+  14f00 @SVWH
+  14f31 D$ E3
+  15025 \$0E3
+  150e7 t$ WH
+  15125 D$(E3
+  15177 L$HH3
+  151ac |$ AVH
+  1556c t$ WH
+  1579c |$ AVH
+  15c18 L$@H3
+  15c2c L$@H3
+  15cb2 L$@H3
+  15cca L$@H3
+  15d93 ATAUH
+  15e23 D$PtYH
+  15f1d |$pt0H
+  16041 xA]A\
+  1604c xA]A\
+  16379 D$ E3
+  167a0 9L$<H
+  167aa GL$<9
+  16a89 L$@H3
+  16af2 t$hE3
+  16afa D$ E3
+  16b7d L$@H3
+  16c02 t$ WH
+  16c47 D$ E3
+  16dba D$0E3
+  16e74 |$8E3
+  16e88 9|$8t
+  16f16 L$4E3
+  16f37 L$8H3
+  16f5f D$0E3
+  16f7c L$8H3
+  16f9e L$8H3
+  16fc7 L$8H3
+  16fde L$8H3
+  16ff2 L$8H3
+  172a5 D$8E3
+  172ee D$ E3
+  17332 T$8H9L$HA
+  17426 T$8H9L$HA
+  17474 L$PH3
+  17486 L$PH3
+  174de )D$PA
+  176a2 fA;DL
+  176c3 CfA;LE
+  176d1 fA;LE
+  17800 |$`E3
+  17808 D$ E3
+  17843 L$@H3
+  1788b D$ E3
+  178d6 D$ E3
+  178ec F\$<H
+  178ff L$@H3
+  1793b D$ E3
+  17986 D$ E3
+  179b5 L$@H3
+  17a6d L$@H3
+  17a84 L$@H3
+  17a98 L$@H3
+  17c6a UWAWH
+  17cb8 t$pE3
+  17cc0 D$ E3
+  17e22 D$ E3
+  17ef7 PA__]
+  18066 |$0E3
+  180d0 f9>tD
+  1812f L$HH3
+  18144 L$HH3
+  1817f D$0E3
+  182b0 \$(E3
+  18432 L$HH3
+  18446 L$HH3
+  185bd D|$@H
+  18ad2 t$0E3
+  18b2c f97t"H
+  18ba2 )D$PH
+  18d97 L$@H3
+  1908d L$8H3
+  190e1 D$PE3
+  190e9 D$XE3
+  19360 @SUAVH
+  197f2 \$ UVWH
+  1ac0f 9|$ tdH
+  1ac53 L$ 9L$$t7L
+  1ac7d L$(H3
+  1ae4c t$ WATAUAVAW
+  1b037 A_A^A]A\_
+  1b230 9|$0tHL
+  1b5c4 t$`E3
+  1b5cc D$ E3
+  1b612 L$@H3
+  1b68d D$(E3
+  1b695 D$8E3
+  1b6d1 L$@H3
+  1b7b5 L$0E3
+  1b7e5 L$0E3
+  1b815 L$0E3
+  1b839 L$0E3
+  1b8a8 L$0E3
+  1b8c9 L$0E3
+  1b8ee L$0E3
+  1b913 L$0E3
+  1ba42 \$ UH
+  1bb23 L$@H3
+  1bbfb \$ E3
+  1bdd7 t$`E3
+  1bddf D$ E3
+  1be23 L$@H3
+  1bed0 @SUAVAWH
+  1bf15 D$ E3
+  1bfad u*;t$Hw
+  1c028 A_A^][
+  1c030 @SAVAWH
+  1c138 A_A^[
+  1c140 @UATAVAWH
+  1c28a A_A^A\]
+  1c2f3 L$0H3
+  1c314 L$0H3
+  1c331 L$0H3
+  1c392 d$@E3
+  1c47d D$ E3
+  1c4d2 D$ E3
+  1c5e9 L$4E3
+  1c609 zu&9\$0t
+  1c612 9\$4t
+  1c621 L$8H3
+  1c636 L$8H3
+  1c730 @SUVWATAUAVAWH
+  1c785 L$<E3
+  1c967 A_A^A]A\_^][
+  1c9ae 9\$0u<H9
+  1ca4c L$8H3
+  1caa3 L$8H3
+  1cae3 D$8E3
+  1cb22 D$ E3
+  1cb88 D$ E3
+  1cc44 L$HH3
+  1cc6f UATAUAVAWH
+  1ccbe D$ E3
+  1cf49 D$ E3
+  1cf8d D$ E3
+  1d2a9 D$ E3
+  1d2f5 D$ E3
+  1d39f l$(E3
+  1d496 A_A^A]A\]
+  1d5f0 @USAVH
+  1d645 T$HH9L$XA
+  1d792 D$ E3
+  1d7a2 9\$<u
+  1d849 D$ E3
+  1d9ca |$0E3
+  1d9f0 9|$0t
+  1d9f6 9|$4u
+  1da4d L$PH3
+  1daa5 UVWATAUAVAWH
+  1e4a1 D9|$8tg
+  1e505 D9|$8uHI
+  1e8d6 fB;Db
+  1eb23 A_A^A]A\_^]
+  1ecc9 D$(E3
+  1ed2f D$(E3
+  1edef D$ E3
+  1ee34 gfffL
+  1ef44 D$ E3
+  1f05b D$ E3
+  1f0de D$ E3
+  1f15c D$ E3
+  1f1e0 D$ E3
+  1f262 D$ E3
+  1f304 D$ E3
+  1f314 9|$\u
+  1f34a D$ E3
+  1f35a 9|$lu
+  1f390 D$ E3
+  1f3a0 9|$tu
+  1f3d3 D$ E3
+  1f441 D$ E3
+  1f490 D$ E3
+  1f4dd D$ E3
+  1f4ed 9|$`u
+  1f523 D$ E3
+  1f533 9|$pu
+  1f569 D$ E3
+  1f579 9|$\u
+  1f5ac D$ E3
+  1f611 D$ E3
+  1f688 D$ E3
+  1f6fb D$ E3
+  1f7c8 D$ E3
+  1f838 d$\E3
+  1f85f D9d$\t
+  1f869 D9d$du
+  1f8bd D$ E3
+  1f970 tvfD9e
+  1f9a6 d$\E3
+  1f9cd D9d$\t
+  1f9d4 D9d$dt
+  1fcbd L$`H3
+  1fcd1 L$`H3
+  1fe62 D$8E3
+  1fedc T$8E3
+  1ff58 D$PL+
+  203b4 \$0E3
+  203ff D$ E3
+  2042a L$@H3
+  20468 L$@H3
+  204e4 "u(9\$<t'
+  204ff L$@H3
+  2054c L$ SVWH
+  20e45 DEVSH
+  20e5a L$HH3
+  20e70 @USATAVH
+  20f22 D$ E3
+  21085 D$ E3
+  210dc D$ E3
+  21114 fA;LG
+  21185 D$ E3
+  21229 A^A\[]
+  213b8 @SVWH
+  21afa \$ UH
+  21b48 M H1E
+  21b5e  H3E H3E
+  21d8a ED$`H
+  21db9 u0HcH<H
+  21eea VWAVH
+  21f25 AuthD
+  21f36 ineIA
+  21f3d GenuA
+  220e7 t5HcP
+  2213f WATAUAVAWH
+  22183 |$8;3
+  22293  tDE3
+  22331 A_A^A]A\_
+  223ca HfA;(
+  223d5 fA;8upI
+  22513 fA;(t(fA98t
+  2266c t'fE9
+  22902 t<ffff
+  22a6f  v>H+
+  22aa1 fffffff
+  22d13 fffff
+  231c8 @USVWATAVAWH
+  232f6 D$0H;
+  2331e D$0H;
+  2333d D8d$Xt
+  23368 A_A^A\_^[]
+  2337f D$0H;
+  23394 @USVWATAVAWH
+  234c6 D$0H;
+  234ef D$0H;
+  2350f D8d$Xt
+  2353a A_A^A\_^[]
+  23551 D$0H;
+  23771 D+AHH
+  2380a M+BHH
+  2389b E+BHH
+  23937 M+BHH
+  23b26 VWAVH
+  23b8b D$@H;C
+  23bb8  A^_^
+  23bcc |$ AVH
+  23c30 D$0H;C
+  23dd0  t(<#t
+  23e91 x AVH
+  24209 AA<Fu
+  24271 <htr<jtb<lt6<tt&<wt
+  24356 !,X< w
+  243a6 yBNu'
+  24530 t$ WAVAWH
+  24692 D$P I
+  246c7 D<P0I
+  246e4 s4+sP+
+  24791 0A_A^_
+  247a4 t$ WATAUAVAWH
+  2482d L$8H3
+  2484c A_A^A]A\_
+  249c9 s4+sP+
+  24b8d AA,A$
+  24d51 ,I<%w
+  24f85 ,I<%w
+  2514f WAVAWH
+  2528a KXHcS8
+  252fc  A_A^_
+  25313 WAVAWH
+  2544e KXHcS8
+  254c6  A_A^_
+  25577 HcG(H
+  257ca L$@H3
+  257f4 t$ WH
+  258f2 x AVH
+  25994 WAVAWH
+  25a1a  A_A^_
+  25b02 UWAVH
+  25f1c @UAVAWH
+  25fe0 fD9#u
+  2610b A_A^]
+  26237 D$(H9
+  262b1 @8l$8t
+  26691 x AVH
+  266e4 D$(L9
+  2676a D8t$8t
+  26821 ` UAVAWH
+  26909 <	w	@
+  26b22 @A_A^]
+  26b36 VWATAVAWH
+  26b4e L9"u&
+  27100 ?D8d$@
+  2715f D8d$@t
+  27189 t&D8d$@t
+  271b0 %D8d$@t
+  271e6 A_A^A\_^
+  271fa VWATAVAWH
+  27215 L9"u&
+  273e7 f;\$|s
+  27476 T$ f;
+  27482 f;\$$
+  2748e T$(f;
+  2749a f;\$,
+  274a6 T$0f;
+  274b2 f;\$4
+  274be T$8f;
+  274ca f;\$<
+  274d6 T$@f;
+  274e2 f;\$D
+  274ee T$Hf;
+  274fa f;\$L
+  27506 T$Pf;
+  2750c rsf;\$T
+  2751a T$Xf;
+  27520 r_f;\$\
+  2752e T$`f;
+  27534 rKf;\$d
+  27542 T$hf;
+  27548 r7f;\$l
+  27556 T$pf;
+  2755c r#f;\$ts
+  2756a f;\$xs
+  27705 D$ f;
+  27711 f;\$$r
+  27719 D$(f;
+  27725 f;\$,r
+  2772d D$0f;
+  27739 f;\$4r
+  27741 D$8f;
+  2774d f;\$<
+  27759 D$@f;
+  27765 f;\$D
+  27771 D$Hf;
+  2777d f;\$L
+  27789 D$Pf;
+  2778f rvf;\$T
+  2779d D$Xf;
+  277a3 rbf;\$\
+  277b1 D$`f;
+  277b7 rNf;\$d
+  277c5 D$hf;
+  277cb r:f;\$l
+  277d9 D$pf;
+  277df r&f;\$ts
+  277ed f;\$xs	D
+  279af A_A^A\_^
+  27b52 \$ WH
+  27bfa \$ WH
+  27caa SUVWATAUAVAWH
+  27eee w"fA+
+  28023 f;\$0s
+  2836b \$0H9w
+  286ef uOH9w
+  2883f T$(fD;
+  28ae9 D$ D;
+  28ddb ED$ L
+  28f46 XA_A^A]A\_^][
+  28f65 x AV3
+  29030 t]H;B
+  29162 |$(A^
+  291b9 x ATAVAWH
+  2928c t[H;C
+  292ab w"fA+
+  294ff  A_A^A\
+  29864 t$ WATAUAVAWH
+  298a5 t	L9g
+  29b87 L$ f;
+  29b93 f;\$$
+  29b9f L$(f;
+  29bab f;\$,
+  29bb7 L$0f;
+  29bc3 f;\$4
+  29bcf L$8f;
+  29bdb f;\$<
+  29be7 L$@f;
+  29bf3 f;\$D
+  29bff L$Hf;
+  29c0b f;\$L
+  29c17 L$Pf;
+  29c23 f;\$T
+  29c2f L$Xf;
+  29c35 rvf;\$\
+  29c43 L$`f;
+  29c49 rbf;\$d
+  29c57 L$hf;
+  29c5d rNf;\$l
+  29c6b L$pf;
+  29c71 r:f;\$t
+  29c7f L$xf;
+  29c85 r&f;\$|s
+  29e71 D$ f;
+  29e7d f;\$$r
+  29e85 D$(f;
+  29e91 f;\$,r
+  29e99 D$0f;
+  29ea5 f;\$4
+  29eb1 D$8f;
+  29ebd f;\$<
+  29ec9 D$@f;
+  29ed5 f;\$D
+  29ee1 D$Hf;
+  29eed f;\$L
+  29ef9 D$Pf;
+  29f05 f;\$T
+  29f11 D$Xf;
+  29f17 r}f;\$\
+  29f25 D$`f;
+  29f2b rif;\$d
+  29f39 D$hf;
+  29f3f rUf;\$l
+  29f4d D$pf;
+  29f53 rAf;\$t
+  29f61 D$xf;
+  29f67 r-f;\$|s&
+  2a056 w"fA+
+  2a0fd t	L9g
+  2a134 t	L9g
+  2a174 t	L9g
+  2a199 A_A^A]A\_
+  2a1f0 8\$Pt>
+  2a1f9 t98_<t
+  2a290 8\$Pt@
+  2a299 t;8_<t
+  2a2e9 UVWATAUAVAWH
+  2a300 @8q<u;H
+  2a396 t$pE3
+  2a4b4 0A_A^A]A\_^]
+  2a4d0 t$ WATAUAVAWH
+  2a4ea 8Q<u;H
+  2a5d8  t38S<u
+  2a674  A_A^A]A\_
+  2a7fd HcC0H
+  2a804 @HcC(H
+  2a8f5 UVWATAUAVAWH
+  2ac92 0A_A^A]A\_^]
+  2acaf WATAUAVAWH
+  2ae0d t$@A_A^A]A\_
+  2ae25 UVWATAUAVAWH
+  2aec4 D$XA+
+  2aecf L$8M;
+  2b29b staE;
+  2b7d1 stcE;
+  2b9d2 T$`D8p
+  2ba5d L$@;L$T
+  2be6a st[D;
+  2becf stCD;
+  2bf6c L$<+L$4
+  2c165 D$`D90}
+  2c49e stZD;
+  2c502 stCD;
+  2c5a2 L$<+L$H
+  2c838 L$4E;
+  2ca24 |$HE;
+  2caa8 D;T$4
+  2cc01 A_A^A]A\_^]
+  2ce29 |$ H;
+  2cf40 L$0E;
+  2d40a @8y<t
+  2d4f8 t$ WH
+  2d574 @8|$Pu
+  2d57f @8{<t
+  2d5e1 8C<u	
+  2d612 f;S8tDH;C
+  2d782 H9A u
+  2dad8 L$0H;K
+  2dc70 t$ WATAUAVAWH
+  2dc94 L9&us
+  2dcb7 L9&u'H
+  2dd29 t$PfA
+  2dd45 fD9(u
+  2dd81 -uNI;
+  2dde3 fD9(u
+  2ddf3 fD9 u
+  2de35  A_A^A]A\_
+  2df6b LHcL$PH
+  2df97 HcD$P
+  2e053 UAVAWH
+  2e129 D8}/t
+  2e153 A_A^]
+  2e47d ` AWL
+  2e4aa fD9!u
+  2e54d fD99t
+  2e553 fD9!u7A
+  2e5fc d$(A_
+  2e669 UVWAVAWH
+  2e6e3 D$ E3
+  2e7dd 0A_A^_^]
+  2e7f4 H9=-z
+  2e85f WAVAWH
+  2e883 f94Bu
+  2e8c2 fA96tdH
+  2e8cf fA94nu
+  2e94b 0A_A^_
+  2e957 t$ E3
+  2eb23 L$ WH
+  2ec6a u3HcH<H
+  2ee6c L$ WH
+  2efbb L$ WH
+  2eff7 L$ WH
+  2f03d x ATAVAWH
+  2f1e7  A_A^A\
+  2f1ff WATAUAVAWH
+  2f32e  A_A^A]A\_
+  2f843 t$ UH
+  2fadd x AVH
+  2fafb D82u&H
+  2fb35 D$8L9
+  2fbaf r9D8v
+  2fbf8 D8t$Ht
+  2fc29 L$ WH
+  2fdbb L$ WH
+  2fdfb L$ WH
+  2fe3b L$ WH
+  2fe83 L$ WH
+  30447 WATAUAVAWH
+  30720 gfffffffH
+  30757 D8l$ht
+  30780 A_A^A]A\_
+  307de |$@-D
+  30879 x AWH
+  30991 80tWD
+  309ce gfffA
+  30a4d x AVH
+  30bdd |$@-H
+  310b5 x AVH
+  31261 x AVH
+  31279 fD9t$b
+  3183c t$ UH
+  31a25 UVWATAUAVAWH
+  31b1e fA9<Bu
+  31b7b fC9<hu
+  31c2e A_A^A]A\_^]
+  31c3f |$ E3
+  31c5f WATAUAVAWH
+  31c81 f9<iu
+  31cac 0A_A^A]A\_
+  31d15 u.H9>uBA
+  31dc2 |$ E3
+  31dd7 |$ E3
+  31dea \$ UVWAVAWH
+  31f0c A_A^_^]
+  31f21 |$\.u
+  31f27 f9|$^t&f
+  31f30 |$^.u
+  31f36 f9|$`t
+  31fb0 L$ WH
+  32676 \$0H;
+  32698 L$0H;
+  32767 l$ VWAUAVAWH
+  32832 L$&8\$&t-8Y
+  329f9 L$8H3
+  32a14 A_A^A]_^
+  32af1 \$0eH
+  3310a fD9	t(I
+  3313c @UATAUAVAWH
+  332bf e0A_A^A]A\]
+  336e7 WATAUAVAWH
+  338a3  A_A^A]A\_
+  33dd3 L$ WH
+  33e66 \$ VWATAUAWH
+  33e7a D!l$x@
+  3401b D$(H;
+  340ce @A_A]A\_^
+  340df L$ WH
+  3417b L$ VWAVH
+  341a8 \$8I;
+  34253 `A^_^
+  343cc @UATAUAVAWH
+  343f9 Hc]`M
+  34647 H!T$0D
+  3465a uf!T$(H!T$ 
+  346b8 A_A^A]A\]
+  3484c @USVWATAUAVAWH
+  3489b D$`E3
+  351af stbE;
+  3564c stdE;
+  356ab T$HE3
+  35783 D+d$8H
+  35834 t$XE3
+  35b00 D8l$ht
+  35b27 A_A^A]A\_^[]
+  35b39 l$ E3
+  35b4e l$ E3
+  35b63 l$ E3
+  35b78 l$ E3
+  35b8d l$ E3
+  35f75 |$ fA
+  36030 ATAUAVH
+  360c2 L$ fff
+  3633c L$ |+L;
+  36358 L$ I;
+  36383 L$ L;
+  363d6 A^A]A\
+  36409 x AVAWE3
+  364bc |$0A_A^
+  365bf L$ WH
+  366dd UVWATAUAVAWH
+  367a1 H}*M;
+  368ed A_A^A]A\_^]
+  36967 \$@H;
+  36a6f \$@H;
+  36ab0 D$@H+
+  36b26 VWATAVAW
+  36b92 D$PI;
+  36bda D$PH+
+  36c85 A_A^A\_^
+  36c9e WATAUAVAWH
+  36d6e  A_A^A]A\_
+  36d7e \$ UVWATAUAVAWH
+  36e4e B8\(8
+  36e7d B8\(9
+  37028 H!D$ E
+  3707a D08@t	
+  370b1 `A_A^A]A\_^]
+  3712e D$49C
+  373d9 ot$ H
+  373e2 ffffff
+  374ae ot$ H
+  37552 ot$ H
+  37696 ot$ H
+  37740 ot$ H
+  37798 ot$ H
+  377a1 fffffff
+  377c6 ot$ H
+  37802 ot$ H
+  37b6b USVWAVH
+  37c88 A^_^[]
+  37dcd (t$PH
+  37ddf L$ WH
+  384e7 t$ WH
+  38610 LcA<E3
+  386b8 u HcA<H
+  386f1 x AVH
+  39368 Unknown exception
+  39398 bad allocation
+  393c0 bad array new length
+  393f8 nvapi_QueryInterface
+  39588 \mfpmp.exe
+  39598 SHGetFolderPathW
+  395c8 CloseServiceHandle
+  395e0 OpenServiceW
+  395f0 OpenSCManagerW
+  39620 RegQueryValueExW
+  39638 RegCloseKey
+  39648 RegOpenKeyExW
+  396e0 SetupDiDestroyDeviceInfoList
+  39700 SetupDiGetDeviceInterfaceDetailW
+  39728 SetupDiGetDeviceRegistryPropertyW
+  39750 SetupDiEnumDeviceInfo
+  39768 SetupDiGetClassDevsW
+  397a0 QueryServiceConfigW
+  397b8 RegEnumValueW
+  397f8 D3DKMTEnumAdapters3
+  39810 D3DKMTQueryAdapterInfo
+  39828 D3DKMTEnumAdapters2
+  398b0 SetupGetInfDriverStoreLocationW
+  398d0 SetupDiGetDevicePropertyW
+  39e98 __based(
+  39ea8 __cdecl
+  39eb0 __pascal
+  39ec0 __stdcall
+  39ed0 __thiscall
+  39ee0 __fastcall
+  39ef0 __vectorcall
+  39f00 __clrcall
+  39f0c __eabi
+  39f18 __swift_1
+  39f28 __swift_2
+  39f38 __ptr64
+  39f40 __restrict
+  39f50 __unaligned
+  39f60 restrict(
+  39f78  delete
+  39fa0 operator
+  3a028 `vftable'
+  3a038 `vbtable'
+  3a048 `vcall'
+  3a050 `typeof'
+  3a060 `local static guard'
+  3a078 `string'
+  3a088 `vbase destructor'
+  3a0a0 `vector deleting destructor'
+  3a0c0 `default constructor closure'
+  3a0e0 `scalar deleting destructor'
+  3a100 `vector constructor iterator'
+  3a120 `vector destructor iterator'
+  3a140 `vector vbase constructor iterator'
+  3a168 `virtual displacement map'
+  3a188 `eh vector constructor iterator'
+  3a1b0 `eh vector destructor iterator'
+  3a1d0 `eh vector vbase constructor iterator'
+  3a1f8 `copy constructor closure'
+  3a218 `udt returning'
+  3a22c `RTTI
+  3a238 `local vftable'
+  3a248 `local vftable constructor closure'
+  3a26c  new[]
+  3a278  delete[]
+  3a288 `omni callsig'
+  3a298 `placement delete closure'
+  3a2b8 `placement delete[] closure'
+  3a2d8 `managed vector constructor iterator'
+  3a300 `managed vector destructor iterator'
+  3a328 `eh vector copy constructor iterator'
+  3a350 `eh vector vbase copy constructor iterator'
+  3a380 `dynamic initializer for '
+  3a3a0 `dynamic atexit destructor for '
+  3a3c8 `vector copy constructor iterator'
+  3a3f0 `vector vbase copy constructor iterator'
+  3a420 `managed vector copy constructor iterator'
+  3a450 `local static thread guard'
+  3a470 operator "" 
+  3a480 operator co_await
+  3a498  Type Descriptor'
+  3a4b0  Base Class Descriptor at (
+  3a4d0  Base Class Array'
+  3a4e8  Class Hierarchy Descriptor'
+  3a508  Complete Object Locator'
+  3a555 ('8PW
+  3a55e 700PP
+  3a570 `h`hhh
+  3a579 xwpwpp
+  3a5a0 (null)
+  3a86c [aOni*{
+  3a943 eLK(w
+  3aa4d ~ $s%r
+  3aa5c @b;zO]
+  3ab74 iu+-,
+  3abe5 obwQ4
+  3ae37 v2!L.2
+  3afba ^<V7w
+  3b440 CorExitProcess
+  3b560 NAN(SNAN)
+  3b570 nan(snan)
+  3b580 NAN(IND)
+  3b590 nan(ind)
+  3b59c e+000
+  3b88c Sunday
+  3b894 Monday
+  3b8a0 Tuesday
+  3b8a8 Wednesday
+  3b8b8 Thursday
+  3b8c4 Friday
+  3b8d0 Saturday
+  3b910 January
+  3b918 February
+  3b924 March
+  3b92c April
+  3b944 August
+  3b950 September
+  3b960 October
+  3b968 November
+  3b978 December
+  3b990 MM/dd/yy
+  3b9a0 dddd, MMMM dd, yyyy
+  3b9b8 HH:mm:ss
+  3c010  !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  3c190  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+  3ca90 FlsAlloc
+  3caa8 FlsFree
+  3cab8 FlsGetValue
+  3cad0 FlsSetValue
+  3cae8 InitializeCriticalSectionEx
+  3cb10 LCMapStringEx
+  3cb28 LocaleNameToLCID
+  3cb40 AppPolicyGetProcessTerminationMethod
+  3cb6c 1#INF
+  3cb74 1#QNAN
+  3cb7c 1#SNAN
+  3cb84 1#IND
+  3ffc0 UUUUUU
+  3fff0 UUUUUU
+  40071 TUUUU
+  408ff =imb;D
+  40a6a 1<.	/>:
+  40aae />58d%
+  40ae6 !>6'Y
+  40af7 >jtm}S
+  40b4e )>6{1n
+  40b5a r	Vr.>T
+  40b6c +f)>0'
+  40bbb Lj[;>
+  40bde 3>fvw
+  40bec ;H9>&X
+  40c12 *StO9>T
+  40c5c n03>Pu
+  40d32 K~Je#>!
+  40d6b +M<7>
+  40db5 c(>\,
+  40e0b bp(=>?g
+  40ecc BC?>6t9^	c:>
+  40f25 BF>^G
+  40f35 K&>.yC
+  40f44  'L>[
+  40f4c .xJ>Hf
+  40f53 y\PD>!
+  40f62 |b=})>
+  40f73 c [1>H'
+  40fb2 uzKs@>
+  40fce 3>N;kU
+  40ffc 	kE>fvw
+  4103e A>pP&
+  41044 V6E>`"(5
+  410bc 0iN>/
+  410cc +h->|
+  410de @>%>b
+  414df ?:kP<
+  414ef ?UUUUUU
+  41577 ?f`Y4
+  415a7 ?QY^&
+  418d7 ?7zQ6$
+  41900 log10
+  41930 Check adapter status
+  41948 Launch adapter warning
+  419c0 Launch adapter warning complete
+  419e0 Close adapter warning
+  41b88 Receive "ASUS AsMonStartupTask App OSD Request To UAP" message
+  41bc8 Receive "Application Notification to ATKHotkey" message
+  41c00 Receive Panel reset in factory request
+  41ca0 Receive "XSplit.ControlMessage.XGC" message
+  41cd0 Receive message "ACPI Simulation through ATKHotkey from Application"
+  41d20 Receive message "ATK MessageDialog Control Application Notification"
+  41d70 Receive message "ATKConfig Application Notification to ATKHotkey"
+  41db8 Receive message "Touchpad status reported from ATKHotkey"
+  41df8 Receive message "Camera status reported from ATKHotkey"
+  41e30 Receive message "Lid mode status reported from FoldableSwitcher"
+  41e88 OSD window does not find, launch OSD in MyASUS
+  41ef0 CheckNotificationFromService, dwNotifyCode = 0x%x, dwParam = 0x%x
+  422d0 ShowBatteryHealthChargingFullChargeToast
+  42688 Clone mode
+  42698 Get target adapterId and Id in user session
+  426c8 Check advanced color status result
+  42978 CheckExternalFromTimer
+  42990 CallServiceNamedPipeDisplayChange external status
+  429c8 CallServiceNamedPipeDisplayChange re-apply splendid
+  42a00 CallServiceNamedPipeDisplayChange re-apply splendid edid
+  42a40 CheckCPanelFromTimer
+  42a58 CallServiceNamedPipeDisplayChange CPanel status
+  42a88 CallServiceNamedPipeDisplayChange re-apply CPanel splendid
+  42af0 CheckSplendidStatusFromMessage
+  42c50 ChangeDisplaySettingsEx 1st result
+  42c78 ChangeDisplaySettingsEx 2nd result
+  42ca0 SetInternalDisplayRefreshRateCCD
+  42cc8 RefreshRateCCD SetDisplayConfig result
+  42cf0 RefreshRateSignal SetDisplayConfig result
+  42ed0 GetAutoRotationState
+  42ee8 ChangeDisplaySettingsEx landscape result
+  42f90 IsOrientationStatusRequired
+  42fb0 Require orientation feature
+  43030 Display topology
+  43048 GetDisplayTopologyGeneral GetDisplayConfigBufferSizes fail
+  43088 GetDisplayTopologyGeneral uiNumPath = 0 uiNumMode = 0
+  430c0 GetDisplayTopologyGeneral QueryDisplayConfig fail
+  430f8 GetDisplayTopologyDynamic GetDisplayConfigBufferSizes fail
+  43138 GetDisplayTopologyDynamic uiNumPath = 0 uiNumMode = 0
+  43170 GetDisplayTopologyDynamic QueryDisplayConfig fail
+  431a8 GetDisplayTopologyCPanel GetDisplayConfigBufferSizes fail
+  431e8 GetDisplayTopologyCPanel uiNumPath = 0 uiNumMode = 0
+  43220 GetDisplayTopologyCPanel QueryDisplayConfig fail
+  432e0 DualMIPICamera
+  436a0 camera path
+  438c0 CheckCameraInUse
+  43ad0 ExecuteOSDThread
+  43ae8 Find OSD with wrong z-order
+  43b08 OSD execution delay = %lld ms
+  43b28 Fail to find OSD window
+  43dc0 NvidiaClientJPACCallback Platform
+  43de8 NvidiaClientJPACCallback Enable
+  43f00 Launch fanhotkey toast
+  43fd8 MonLoopThread, NOTIFYCODE/OSDONLY
+  44000 MonLoopThread, IDLE
+  44018 MonLoopThread, PROMPT
+  44148 MonLoopThread, CODEONLY
+  44160 MonLoopThread, CHARGINGRATE
+  44180 MonLoopThread, FANMODE
+  44198 MonLoopThread, DISPLAYCHANGE
+  441b8 MonLoopThread, OLEDPROTECT
+  44228 MonLoopThread, KEYBDLIGHTEX
+  44300 MonLoopThread, REFRESHRATE
+  44320 MonLoopThread, AUDIO
+  443b8 MonLoopThread, HIBERNATEHELPER
+  44408 MonLoopThread, UMASWITCH
+  444d8 MonLoopThread, SPLENDID
+  444f0 MonLoopThread, LIDCLOSE
+  44530 MonLoopThread, LANDSCAPE
+  44550 MonLoopThread, BATTERYCONNECTOR
+  44570 MonLoopThread, THERMALSENSOR
+  44590 MonLoopThread, SCREENXPERT
+  445b0 MonLoopThread, TOUCHPADPTP
+  445d0 MonLoopThread, MSHIBERNATERESUME
+  445f8 MonLoopThread, BICUSTOMIZATION
+  448c0 CheckHIDDeviceFromTimer LampArray
+  448e8 CheckHIDDeviceFromTimer RGBKeyboard
+  44960 PowerRegisterForEffectivePowerModeNotifications
+  44990 PowerUnregisterFromEffectivePowerModeNotifications
+  44b30 PSensorMode was changed
+  45398 Post ScreenPad message
+  454b8 OLED screen saver is existing
+  454d8 Gaming screen saver is existing
+  454f8 OLED screen saver timeout
+  45518 IsExecuteScreensaverAcceptable
+  45538 Monitor off timeout
+  456a8 SendMessage SC_SCREENSAVE
+  456c8 ExecuteScreensaver
+  45708 ScreenSaveActive is not equal with 1
+  45a18 Launch fnswitch prompt
+  45c78 Belong to Screen-saver desktop
+  45cb8 WTSRegisterSessionNotification
+  45cd8 Get Wtsapi32 functions success
+  45cf8 WTSUnRegisterSessionNotification
+  461d8 ShellExecuteW
+  461e8 Get Shell32 ShellExecute function success
+  46218 SimulateKeyboardInput
+  46550 RegisterWindowMessageW
+  46568 success
+  46578 GetProcAddress "RegisterWindowMessageW"
+  465a0 PostMessageW
+  465b0 GetProcAddress "PostMessageW"
+  465d0 FindWindowW
+  465e0 GetProcAddress "FindWindowW"
+  46600 FindWindowExW
+  46610 GetProcAddress "FindWindowExW"
+  46630 LoadIconW
+  46640 GetProcAddress "LoadIconW"
+  46660 LoadCursorW
+  46670 GetProcAddress "LoadCursorW"
+  46690 RegisterClassExW
+  466a8 GetProcAddress "RegisterClassExW"
+  466d0 CreateWindowExW
+  466e0 GetProcAddress "CreateWindowExW"
+  46708 PostQuitMessage
+  46718 GetProcAddress "PostQuitMessage"
+  46740 DefWindowProcW
+  46750 GetProcAddress "DefWindowProcW"
+  46770 GetWindowThreadProcessId
+  46790 GetProcAddress "GetWindowThreadProcessId"
+  467c0 GetMessageW
+  467d0 GetProcAddress "GetMessageW"
+  467f0 TranslateMessage
+  46808 GetProcAddress "TranslateMessage"
+  46830 DispatchMessageW
+  46848 GetProcAddress "DispatchMessageW"
+  46870 SetTimer
+  46880 GetProcAddress "SetTimer"
+  468a0 KillTimer
+  468b0 GetProcAddress "KillTimer"
+  468d0 DestroyWindow
+  468e0 GetProcAddress "DestroyWindow"
+  46900 PeekMessageW
+  46910 GetProcAddress "PeekMessageW"
+  46930 RegisterPowerSettingNotification
+  46958 GetProcAddress "RegisterPowerSettingNotification"
+  46990 UnregisterPowerSettingNotification
+  469b8 GetProcAddress "UnregisterPowerSettingNotification"
+  469f0 ChangeWindowMessageFilterEx
+  46a10 GetProcAddress "ChangeWindowMessageFilterEx"
+  46a40 GetLastInputInfo
+  46a58 GetProcAddress "GetLastInputInfo"
+  46a80 GetThreadDesktop
+  46a98 GetProcAddress "GetThreadDesktop"
+  46ac0 GetUserObjectInformationW
+  46ae0 GetProcAddress "GetUserObjectInformationW"
+  46b10 SetWindowPos
+  46b20 GetProcAddress "SetWindowPos"
+  46b40 GetKeyboardState
+  46b58 GetProcAddress "GetKeyboardState"
+  46b80 QueryDisplayConfig
+  46b98 GetProcAddress "QueryDisplayConfig"
+  46bc0 GetDisplayConfigBufferSizes
+  46be0 GetProcAddress "GetDisplayConfigBufferSizes"
+  46c10 DisplayConfigGetDeviceInfo
+  46c30 GetProcAddress "DisplayConfigGetDeviceInfo"
+  46c60 SetDisplayConfig
+  46c78 GetProcAddress "SetDisplayConfig"
+  46ca0 IsImmersiveProcess
+  46cb8 GetProcAddress "IsImmersiveProcess"
+  46ce0 IsWindowVisible
+  46cf0 GetProcAddress "IsWindowVisible"
+  46d18 GetForegroundWindow
+  46d30 GetProcAddress "GetForegroundWindow"
+  46d58 SystemParametersInfoW
+  46d70 GetProcAddress "SystemParametersInfo"
+  46d98 SendMessageW
+  46da8 GetProcAddress "SendMessage"
+  46dc8 GetDesktopWindow
+  46de0 GetProcAddress "GetDesktopWindow"
+  46e08 GetClassNameW
+  46e18 GetProcAddress "GetClassNameW"
+  46e38 EnumDisplaySettingsExW
+  46e50 GetProcAddress "EnumDisplaySettingsExW"
+  46e78 ChangeDisplaySettingsExW
+  46e98 GetProcAddress "ChangeDisplaySettingsExW"
+  46ec8 GetProcAddress "GetAutoRotationState"
+  46ef0 GetKeyboardLayout
+  46f08 GetProcAddress "GetKeyboardLayout"
+  46f30 MapVirtualKeyExW
+  46f48 GetProcAddress "MapVirtualKeyEx"
+  46f70 OpenInputDesktop
+  46f88 GetProcAddress "OpenInputDesktop"
+  46fb0 CloseDesktop
+  46fc0 GetProcAddress "CloseDesktop"
+  475c0 MyASUS process is running
+  47670 MyASUSV3 process is running
+  47978 IsUserAnAdmin
+  47988 Get Shell32 IsUserAnAdmin function success
+  47f58 WTSQuerySessionInformationW
+  47f78 WTSFreeMemory
+  47f88 SHGetKnownFolderPath
+  480b0 GetBaseBoardProduct
+  48100 FindStoreAppPackageWithRetry cannot find
+  48220 GetStoreAppPackageFolder
+  48298 IsUAPEverUninstalled
+  48418 MyASUS is installed
+  48430 MyASUS is not installed
+  48448 Launch UAP
+  48458 Launch UAP forcedly
+  490c8 Try to set MyASUS window foreground
+  490f0 Try to set MyASUSV3 window foreground
+  49150 Launch
+  49258 Write UAP "WasEverActivated" registry
+  492a8 ResetDefaultSettingThread
+  492c8 ResetDefaultSetting
+  49390 MyASUS was updated
+  493a8 OSD was re-launched
+  493c0 CheckMyASUSUpdateThread exit
+  494e8 OSDPack was installed
+  49550 AsusOptimizationStartupTask
+  49770 Get Shell32 SHGetKnownFolderPath function success
+  49be4 D:\Recent\ATKRelation\Universal\AsMonStartupTask\x64\Release_MyASUS\AsusOptimizationStartupTask.pdb
+  49c68 .text
+  49c78 .text$di
+  49c8c .text$mn
+  49ca0 .text$mn$00
+  49cb4 .text$x
+  49cc4 .text$yd
+  49cd8 .idata$5
+  49cec .00cfg
+  49cfc .CRT$XCA
+  49d10 .CRT$XCAA
+  49d24 .CRT$XCU
+  49d38 .CRT$XCZ
+  49d4c .CRT$XIA
+  49d60 .CRT$XIAA
+  49d74 .CRT$XIAC
+  49d88 .CRT$XIC
+  49d9c .CRT$XIZ
+  49db0 .CRT$XPA
+  49dc4 .CRT$XPX
+  49dd8 .CRT$XPXA
+  49dec .CRT$XPZ
+  49e00 .CRT$XTA
+  49e14 .CRT$XTZ
+  49e28 .rdata
+  49e38 .rdata$r
+  49e4c .rdata$zzzdbg
+  49e64 .rtc$IAA
+  49e78 .rtc$IZZ
+  49e8c .rtc$TAA
+  49ea0 .rtc$TZZ
+  49eb4 .xdata
+  49ec4 .xdata$x
+  49ed8 .idata$2
+  49eec .idata$3
+  49f00 .idata$4
+  49f14 .idata$6
+  49f28 .data
+  49f38 .data$r
+  49f58 .pdata
+  49f68 .rsrc$01
+  49f7c .rsrc$02
+  4e2c2 CreateEventW
+  4e2d2 GetLastError
+  4e2e2 CloseHandle
+  4e2f0 CreateMutexW
+  4e300 OpenEventW
+  4e30e CreateThread
+  4e31e WaitForSingleObject
+  4e334 SetEvent
+  4e340 Sleep
+  4e348 GetTickCount64
+  4e35a WaitForMultipleObjects
+  4e374 DeviceIoControl
+  4e386 CreateFileW
+  4e394 ResetEvent
+  4e3a2 GetSystemTimeAsFileTime
+  4e3bc RegCloseKey
+  4e3ca GetPrivateProfileIntW
+  4e3e2 GetSystemPowerStatus
+  4e3fa RegOpenKeyExW
+  4e40a RegQueryValueExW
+  4e41e RegNotifyChangeKeyValue
+  4e438 CM_Get_Device_ID_List_SizeW
+  4e456 HeapAlloc
+  4e462 GetProcessHeap
+  4e474 CM_Get_Device_ID_ListW
+  4e48e CM_Locate_DevNodeW
+  4e4a4 CM_Get_DevNode_Status
+  4e4bc HeapFree
+  4e4c8 CM_Open_DevNode_Key
+  4e4de RegEnumKeyExW
+  4e4ee GetSystemMetrics
+  4e502 ProcessIdToSessionId
+  4e51a GetCurrentProcessId
+  4e530 CreateNamedPipeW
+  4e544 ConnectNamedPipe
+  4e558 ReadFile
+  4e564 DisconnectNamedPipe
+  4e57a OpenMutexW
+  4e588 WaitNamedPipeW
+  4e59a WriteFile
+  4e5a6 InitializeCriticalSection
+  4e5c2 DeleteCriticalSection
+  4e5da EnterCriticalSection
+  4e5f2 LeaveCriticalSection
+  4e60a GetTickCount
+  4e61a CM_Get_Parent
+  4e62a CM_Get_DevNode_PropertyW
+  4e646 GetSystemDirectoryW
+  4e65c LoadLibraryW
+  4e66c GetProcAddress
+  4e67e FreeLibrary
+  4e68c LocalAlloc
+  4e69a InitializeSecurityDescriptor
+  4e6ba AllocateAndInitializeSid
+  4e6d6 GetLengthSid
+  4e6e6 InitializeAcl
+  4e6f6 AddAce
+  4e700 SetSecurityDescriptorDacl
+  4e71c LocalFree
+  4e728 FreeSid
+  4e732 RegSetValueExW
+  4e744 OpenProcess
+  4e752 K32GetProcessImageFileNameW
+  4e770 GetWindowsDirectoryW
+  4e788 CallNtPowerInformation
+  4e7a2 SHDeleteValueW
+  4e7b4 HidD_GetHidGuid
+  4e7c6 CM_Get_Device_Interface_List_SizeW
+  4e7ec CM_Get_Device_Interface_ListW
+  4e80c HidD_GetPreparsedData
+  4e824 HidP_GetCaps
+  4e834 HidD_FreePreparsedData
+  4e84e CM_Unregister_Notification
+  4e86c CM_Register_Notification
+  4e888 CoTaskMemFree
+  4e898 GetCurrentThreadId
+  4e8ae CreateProcessW
+  4e8c0 GetExitCodeProcess
+  4e8d6 GetModuleFileNameW
+  4e8ec K32EnumProcesses
+  4e900 OpenProcessToken
+  4e914 GetCurrentProcess
+  4e928 GetTokenInformation
+  4e93e CreateWellKnownSid
+  4e954 CheckTokenMembership
+  4e96c GetPrivateProfileStringW
+  4e988 CoCreateInstance
+  4e99c GetPackagesByPackageFamily
+  4e9ba CoInitializeEx
+  4e9cc CoUninitialize
+  4e9de OOBEComplete
+  4e9ee RegisterWaitUntilOOBECompleted
+  4ea10 UnregisterWaitUntilOOBECompleted
+  4ea34 TraceMessage
+  4ea44 GetTraceLoggerHandle
+  4ea5c GetTraceEnableLevel
+  4ea72 GetTraceEnableFlags
+  4ea88 RegisterTraceGuidsW
+  4ea9e UnregisterTraceGuids
+  4eab6 WideCharToMultiByte
+  4eaca api-ms-win-core-synch-l1-1-0.dll
+  4eaec api-ms-win-core-errorhandling-l1-1-0.dll
+  4eb16 api-ms-win-core-handle-l1-1-0.dll
+  4eb38 api-ms-win-core-processthreads-l1-1-0.dll
+  4eb62 api-ms-win-core-synch-l1-2-0.dll
+  4eb84 api-ms-win-core-sysinfo-l1-1-0.dll
+  4eba8 api-ms-win-core-synch-l1-2-1.dll
+  4ebca api-ms-win-core-io-l1-1-0.dll
+  4ebe8 api-ms-win-core-file-l1-1-0.dll
+  4ec08 api-ms-win-core-registry-l1-1-0.dll
+  4ec2c api-ms-win-core-privateprofile-l1-1-0.dll
+  4ec56 api-ms-win-core-kernel32-legacy-l1-1-0.dll
+  4ec82 api-ms-win-devices-config-l1-1-1.dll
+  4eca8 api-ms-win-core-heap-l1-1-0.dll
+  4ecc8 api-ms-win-ntuser-sysparams-l1-1-0.dll
+  4ecf0 api-ms-win-core-namedpipe-l1-1-0.dll
+  4ed16 api-ms-win-core-libraryloader-l1-2-1.dll
+  4ed40 api-ms-win-core-libraryloader-l1-2-0.dll
+  4ed6a api-ms-win-core-heap-l2-1-0.dll
+  4ed8a api-ms-win-security-base-l1-1-0.dll
+  4edae api-ms-win-core-processthreads-l1-1-1.dll
+  4edd8 api-ms-win-core-psapi-l1-1-0.dll
+  4edfa api-ms-win-power-base-l1-1-0.dll
+  4ee1c api-ms-win-shcore-registry-l1-1-0.dll
+  4ee42 HID.DLL
+  4ee4a api-ms-win-core-com-l1-1-0.dll
+  4ee6a api-ms-win-appmodel-runtime-l1-1-0.dll
+  4ee92 api-ms-win-oobe-notification-l1-1-0.dll
+  4eeba api-ms-win-eventing-classicprovider-l1-1-0.dll
+  4eeea api-ms-win-core-string-l1-1-0.dll
+  4ef0e RtlCaptureContext
+  4ef22 RtlLookupFunctionEntry
+  4ef3c RtlVirtualUnwind
+  4ef50 UnhandledExceptionFilter
+  4ef6c SetUnhandledExceptionFilter
+  4ef8a TerminateProcess
+  4ef9e IsProcessorFeaturePresent
+  4efba QueryPerformanceCounter
+  4efd4 InitializeSListHead
+  4efea IsDebuggerPresent
+  4effe GetStartupInfoW
+  4f010 GetModuleHandleW
+  4f024 GetFileAttributesW
+  4f03a SetLastError
+  4f04a LoadLibraryExW
+  4f05c GetModuleFileNameA
+  4f072 VerifyVersionInfoW
+  4f088 VerSetConditionMask
+  4f09e GetFullPathNameW
+  4f0b0 api-ms-win-core-rtlsupport-l1-1-0.dll
+  4f0d6 api-ms-win-core-profile-l1-1-0.dll
+  4f0fa api-ms-win-core-interlocked-l1-1-0.dll
+  4f122 api-ms-win-core-debug-l1-1-0.dll
+  4f144 api-ms-win-core-kernel32-legacy-l1-1-1.dll
+  4f170 api-ms-win-core-sysinfo-l1-2-0.dll
+  4f196 RtlUnwindEx
+  4f1a4 RtlPcToFileHeader
+  4f1b8 RaiseException
+  4f1ca FlsAlloc
+  4f1d6 FlsSetValue
+  4f1e4 FlsFree
+  4f1ee InitializeCriticalSectionEx
+  4f20c GetStdHandle
+  4f21c MultiByteToWideChar
+  4f232 ExitProcess
+  4f240 GetModuleHandleExW
+  4f256 GetACP
+  4f260 GetFileType
+  4f26e FindClose
+  4f27a FindFirstFileExW
+  4f28e FindNextFileW
+  4f29e IsValidCodePage
+  4f2b0 GetOEMCP
+  4f2bc GetCPInfo
+  4f2c8 GetCommandLineA
+  4f2da GetCommandLineW
+  4f2ec GetEnvironmentStringsW
+  4f306 FreeEnvironmentStringsW
+  4f320 SetStdHandle
+  4f330 GetStringTypeW
+  4f342 InitializeCriticalSectionAndSpinCount
+  4f36a TlsAlloc
+  4f376 TlsGetValue
+  4f384 TlsSetValue
+  4f392 TlsFree
+  4f39c LCMapStringW
+  4f3ac HeapSize
+  4f3b8 HeapReAlloc
+  4f3c6 FlushFileBuffers
+  4f3da GetConsoleCP
+  4f3ea GetConsoleMode
+  4f3fc SetFilePointerEx
+  4f410 WriteConsoleW
+  4f41e api-ms-win-core-fibers-l1-1-0.dll
+  4f440 api-ms-win-core-processenvironment-l1-1-0.dll
+  4f46e api-ms-win-core-localization-l1-2-0.dll
+  4f496 api-ms-win-core-console-l1-1-0.dll
+  4f640 .?AVCSingletonCriticalSection@@
+  4f9ca                           
+  4faaa abcdefghijklmnopqrstuvwxyz
+  4faca ABCDEFGHIJKLMNOPQRSTUVWXYZ
+  4fbe2                           
+  4fcd1 abcdefghijklmnopqrstuvwxyz
+  4fcf1 ABCDEFGHIJKLMNOPQRSTUVWXYZ
+  52cf0 .?AVbad_alloc@std@@
+  52d18 .?AVexception@std@@
+  52d40 .?AVbad_array_new_length@std@@
+  52d70 .?AVtype_info@@
+  5644b <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  56484 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><ms_asmv2:trustInfo xmlns:ms_asmv2="urn:schemas-microsoft-com:asm.v2" xmlns="urn:schemas-microsoft-com:asm.v3"><ms_asmv2:security><ms_asmv2:requestedPrivileges><ms_asmv2:requestedExecutionLevel level="asInvoker" uiAccess="false"></ms_asmv2:requestedExecutionLevel></ms_asmv2:requestedPrivileges></ms_asmv2:security></ms_asmv2:trustInfo><compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application><supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}"></supportedOS><supportedOS Id="{e2011457-1546-43c5-a5fe-008deee3d3f0}"></supportedOS><supportedOS Id="{35138b9a-5d96-4fbd-8e2d-a2440225f93a}"></supportedOS><supportedOS Id="{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}"></supportedOS><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"></supportedOS></application></compatibility></assembly>
+  570dd DigiCert Inc1
+  570f4 www.digicert.com1!0
+  5710f DigiCert Trusted Root G40
+  5712b 210429000000Z
+  5713a 360428235959Z0i1
+  57161 DigiCert, Inc.1A0?
+  57179 8DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA10
+  5721a >Mp$d
+  5730e 6*f(_
+  5736a [K]taM?
+  57394 J>@G_
+  573bf SA|X=G
+  57466 k0i0$
+  57477 http://ocsp.digicert.com0A
+  5749c 5http://cacerts.digicert.com/DigiCertTrustedRootG4.crt0C
+  574da <0:08
+  574e4 2http://crl3.digicert.com/DigiCertTrustedRootG4.crl0
+  576fb jj@0HK4
+  57791 DigiCert, Inc.1A0?
+  577a9 8DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA10
+  577e6 240402000000Z
+  577f5 270401235959Z0
+  57825 Private Organization1
+  57844 236387771
+  57864 Taipei City1
+  5787a Beitou District1
+  57894 ASUSTeK COMPUTER INC.1
+  578b4 ASUSTeK COMPUTER INC.0
+  5790d JX~/X
+  57994 \];}a
+  57b3f 60402
+  57b5b http://www.digicert.com/CPS0
+  57bb0 Mhttp://crl3.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crl0S
+  57c05 Mhttp://crl4.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crl0
+  57c74 http://ocsp.digicert.com0\
+  57c99 Phttp://cacerts.digicert.com/DigiCertTrustedG4CodeSigningRSA4096SHA3842021CA1.crt0	
+  57f14 0}0i1
+  57f30 DigiCert, Inc.1A0?
+  57f48 8DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1
+  58049 '3n4$
+  58153 *x Nl
+  582e0 20260811023746Z
+  5833b DigiCert, Inc.1A0?
+  58353 8DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA10
+  58390 250604000000Z
+  5839f 360903235959Z0c1
+  583c6 DigiCert, Inc.1;09
+  583de 2DigiCert SHA256 RSA4096 Timestamp Responder 2025 10
+  584c1 p%w+q4
+  586d6 http://ocsp.digicert.com0]
+  586fb Qhttp://cacerts.digicert.com/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.crt0_
+  58755 X0V0T
+  5875f Nhttp://crl3.digicert.com/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.crl0 
+  58844 r&fR{a|
+  58a2c DigiCert Inc1
+  58a43 www.digicert.com1!0
+  58a5e DigiCert Trusted Root G40
+  58a7a 250507000000Z
+  58a89 380114235959Z0i1
+  58ab0 DigiCert, Inc.1A0?
+  58ac8 8DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA10
+  58bbe "9<x:
+  58db5 k0i0$
+  58dc6 http://ocsp.digicert.com0A
+  58deb 5http://cacerts.digicert.com/DigiCertTrustedRootG4.crt0C
+  58e29 <0:08
+  58e33 2http://crl3.digicert.com/DigiCertTrustedRootG4.crl0 
+  58fc7 :U|r*C
+  58ff6 o84s[
+  59009 a:m1&
+  590e4 DigiCert Inc1
+  590fb www.digicert.com1$0"
+  59116 DigiCert Assured ID Root CA0
+  59135 220801000000Z
+  59144 311109235959Z0b1
+  5916b DigiCert Inc1
+  59182 www.digicert.com1!0
+  5919d DigiCert Trusted Root G40
+  591de ]J<0"0i3
+  59300 v=Y]Bv
+  593a4 |Lu?c
+  59451 m0k0$
+  59462 http://ocsp.digicert.com0C
+  59487 7http://cacerts.digicert.com/DigiCertAssuredIDRootCA.crt0E
+  594c7 >0<0:
+  594d1 4http://crl3.digicert.com/DigiCertAssuredIDRootCA.crl0
+  595b9 5FjiT
+  59604 ~qj#k"
+  59638 0}0i1
+  59654 DigiCert, Inc.1A0?
+  5966c 8DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1
+  596f6 260811023746Z0+
+  5976f /1(0&0$0"
+  59848 p1S_|
+  5987f N}f/{
+  59a9a Washington1
+  59aaf Redmond1
+  59ac1 Microsoft Corporation1806
+  59ae0 /Microsoft Windows Third Party Component CA 20120
+  59b14 251113195940Z
+  59b23 261110195940Z0
+  59b4b Washington1
+  59b60 Redmond1
+  59b72 Microsoft Corporation1;09
+  59b91 2Microsoft Windows Hardware Compatibility Publisher0
+  59cc2 FdyiS
+  59d4a I0G1-0+
+  59d57 $Microsoft Ireland Operations Limited1
+  59d87 232825+5062440
+  59dbd m0k0i
+  59dc7 chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+  59e39 u0s0q
+  59e49 ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+  59f05 TW#nE_
+  59f3b 3E%|r
+  5a014 Washington1
+  5a029 Redmond1
+  5a03b Microsoft Corporation1200
+  5a05a )Microsoft Root Certificate Authority 20100
+  5a088 120418234838Z
+  5a097 270418235838Z0
+  5a0bf Washington1
+  5a0d4 Redmond1
+  5a0e6 Microsoft Corporation1806
+  5a105 /Microsoft Windows Third Party Component CA 20120
+  5a1c3 -g<'<V
+  5a228 }PH.=C
+  5a2f6 O0M0K
+  5a300 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  5a353 N0L0J
+  5a363 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  5a3ed ip(sf
+  5a44b p%|Yi1$
+  5a5df Washington1
+  5a5f4 Redmond1
+  5a606 Microsoft Corporation1806
+  5a625 /Microsoft Windows Third Party Component CA 2012
+  5a73c (https://www.microsoft.com/en-us/windows 0
+  5a7c8 /Mr|!W
+  5a7ef 0.rU-
+  5a81f }*E{c
+  5a902 ^;0*n~
+  5a924 20261020071814.658Z0
+  5a95e Washington1
+  5a973 Redmond1
+  5a985 Microsoft Corporation1-0+
+  5a9a4 $Microsoft Ireland Operations Limited1'0%
+  5a9d4 nShield TSS ESN:431A-05E0-D9471%0#
+  5a9fd Microsoft Time-Stamp Service
+  5aa68 Washington1
+  5aa7d Redmond1
+  5aa8f Microsoft Corporation1&0$
+  5aaaf Microsoft Time-Stamp PCA 20100
+  5aad0 250814184833Z
+  5aadf 261113184833Z0
+  5ab07 Washington1
+  5ab1c Redmond1
+  5ab2e Microsoft Corporation1-0+
+  5ab4d $Microsoft Ireland Operations Limited1'0%
+  5ab7d nShield TSS ESN:431A-05E0-D9471%0#
+  5aba6 Microsoft Time-Stamp Service0
+  5ad7c vxby+
+  5adb9 gR3M@
+  5ae38 X0V0T
+  5ae42 Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+  5ae9e `0^0\
+  5aeae Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+  5af5c G1TZMf
+  5af8d k'<l]`
+  5af9e <:,xz
+  5afe6 =CWOI
+  5b006 .9@xX"
+  5b0b7 oKKm'
+  5b195 Washington1
+  5b1aa Redmond1
+  5b1bc Microsoft Corporation1200
+  5b1db )Microsoft Root Certificate Authority 20100
+  5b209 210930182225Z
+  5b218 300930183225Z0|1
+  5b23f Washington1
+  5b254 Redmond1
+  5b266 Microsoft Corporation1&0$
+  5b286 Microsoft Time-Stamp PCA 20100
+  5b32a q\Q17
+  5b338 &S|9a
+  5b467 !]_0t
+  5b531 U0S0Q
+  5b553 3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+  5b5fe O0M0K
+  5b608 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  5b65b N0L0J
+  5b66b >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  5b6d7 >NGdx
+  5b701 fg:SM
+  5b737 xSu$W
+  5b787 as.,k{n?,	x
+  5b7a4 J>f;O
+  5b80b !TkjE
+  5b8ee Washington1
+  5b903 Redmond1
+  5b915 Microsoft Corporation1-0+
+  5b934 $Microsoft Ireland Operations Limited1'0%
+  5b964 nShield TSS ESN:431A-05E0-D9471%0#
+  5b98d Microsoft Time-Stamp Service
+  5b9c3 ~/F,GV
+  5b9f0 Washington1
+  5ba05 Redmond1
+  5ba17 Microsoft Corporation1&0$
+  5ba37 Microsoft Time-Stamp PCA 20100
+  5ba6e 20261020034805Z
+  5ba7f 20261021034805Z0t0:
+  5ba9e 1,0*0
+  5bada 1(0&0
+  5bc40 Washington1
+  5bc55 Redmond1
+  5bc67 Microsoft Corporation1&0$
+  5bc87 Microsoft Time-Stamp PCA 2010
+  5bd79 Washington1
+  5bd8e Redmond1
+  5bda0 Microsoft Corporation1&0$
+  5bdc0 Microsoft Time-Stamp PCA 2010

@@ -35,7 +35,7 @@ In the PE bytes (little-endian GUID representation):
 Function `0x2430`:
 - obtains an object from global `EA40`;
 - reads the record count from `[EA40+0x68]` and the array pointer from `[EA40+0x70]`;
-- compares each record GUID with constant `E070–E07F`;
+- compares each record GUID with the 16-byte key at `E090–E09F` (the two QWORD constants are loaded from `E090` and `E098`);
 - record stride is `0x18`;
 - on a match, returns field `[record+0x10]` and stores it in `EA58`;
 - returns NULL if no match is found.
@@ -44,7 +44,7 @@ This confirms that the GUID is used to search for a record in a table. The table
 
 ### Other Tables and Lookups
 
-- `0x2514` scans a table belonging to the object passed in `RCX`: count `[RCX+0x68]`, array `[RCX+0x70]`, stride `0x18`; the comparison key is at `E090`; result is `[record+0x10]`.
+- `0x2514` scans a table belonging to the object passed in `RCX`: count `[RCX+0x68]`, array `[RCX+0x70]`, stride `0x18`; it also compares against the 16-byte key at `E090–E09F` and returns `[record+0x10]` on a match. This is a separate lookup from the `SmmRsTableGuid` path.
 - `0x26D0` scans provider array `EA68`: count `[EA68+0x98]`, array `[EA68+0xA0]`, stride `0x18`; compares GUID `E178`; returns `[record+0x10]` or NULL.
 - `0x249C` is a memory-block comparison helper; its use with a length of 16 bytes is consistent with GUID comparison, but the function itself is a generic comparator.
 - `0x2380` checks whether a pointer falls within ranges from the table at `ECE8`, with record count `ECE0` and stride `0x20`; range start is `[entry+8]`, and length is `[entry+0x10]`.
@@ -77,7 +77,7 @@ Function `0x2274`:
 - `E158`: `6AFD2B77-98C1-4ACD-A6F9-8A9439DE0FB1`. Used in an interface request whose output is stored in `EA78`.
 - `E0C0`: `4E0F9BD4-E338-4B26-843E-BD3AD9B2837B`. Used when searching for type-4 records in function `0x1E74`.
 
-Addresses `E050`, `E060`, `E0E0`, `E0F0`, `E168`, and `E178` require a separate re-check of the extracted 16-byte values directly against the binary. Their UUID strings should not be recorded, nor should matches between addresses be considered proven, until that check is complete.
+Addresses `E050`, `E060`, `E0E0`, `E0F0`, and `E168` still require a separate re-check of the extracted 16-byte values directly against the binary. The later cross-module follow-up confirms that `E178` is a second copy of `SmmRsTableGuid` (`395C33FE-287F-413E-A055-8088C0E1D43E`); do not include it in the unresolved-address list.
 
 ## 3. Output Buffer and Copying
 
@@ -89,31 +89,24 @@ Addresses `E050`, `E060`, `E0E0`, `E0F0`, `E168`, and `E178` require a separate 
 
 ## 4. Correction of an Important Address Confusion
 
-Function `0x2430` compares key `E070–E07F` (GUID `SmmRsTableGuid`).
+Functions `0x2430` and `0x2514` both compare the 16-byte key at `E090–E09F`; the `0x2430` path uses the table object in `EA40` and caches the returned interface pointer in `EA58`. This key is **not** `SmmRsTableGuid`.
 
-Function `0x2514` compares the key at address `E090`.
+The `SmmRsTableGuid` paths are separate: the scan at `0x1499` compares the copy at `E070`, while `0x26D0` compares the copy at `E178` and returns the associated `record+0x10` pointer. Keep these lookup paths distinct.
 
-These two lookups must not be conflated.
+## 5. Subsequent Cross-Module Follow-Up
 
-## 5. Cross-Module Verification — Not Yet Performed
+The initial note above was followed by a broader static analysis documented in [ASUS SMM Runtime Services Shadow Table research](../../../ACPI_MAP/research/smm-runtime-services-shadow-table.md). The follow-up uses the same CryptoSMM PE32 SHA-256 (`b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37`) and establishes the following:
 
-At the time of the repository check:
-- **55** `body.bin` files were found in `ffs/`;
-- the path `ffs/*CryptoSMM*/body.bin` was absent;
-- the full CryptoSMM listing and its metadata were present in `disassembly/`.
+- The `SmmRsTableGuid` value is `395C33FE-287F-413E-A055-8088C0E1D43E`; CryptoSMM has copies at `E070` and `E178`.
+- The scan at `0x1499` compares `E070` against provider records but does not extract `record+0x10` in that code path.
+- Function `0x26D0` compares `E178`, returns `record+0x10`, and its caller at `0x230A` conditionally selects that pointer into global `EA98`.
+- A full-file downstream trace found no subsequent read or indirect call through `EA98`. Therefore the lookup and pointer selection are confirmed, but invocation of a method from the selected shadow table by CryptoSMM is **not** established.
+- The separate lookups at `0x2430` and `0x2514` use the key at `E090–E09F`, not `SmmRsTableGuid`; their results must not be conflated with the `EA68/EA98` path.
 
-A previous attempt to search for GUIDs as text strings in disassemblies of other modules found no matches. This is **not a negative result from a binary search**: the objdump output format does not guarantee that a GUID will appear as a contiguous text string.
-
-The next appropriate step is:
-1. Restore/copy the original CryptoSMM `body.bin` from the UEFIExtract tree into the `ffs/` archive.
-2. Verify its SHA-256 against the value above.
-3. Extract GUID bytes from the PE `.data` section, accounting for VMA `0xE000` and file offset `0xD400`.
-4. Search for the byte sequences directly in the other `body.bin` files.
-5. For each match, record the module, file offset, and disassembled context.
-6. Distinguish mere GUID presence from an actual call/publication of the corresponding interface.
+The original `ffs/` archive still does not contain `CryptoSMM/body.bin`; the content-addressed PE metadata and full disassembly are archived separately. This does not invalidate the static follow-up, but any future byte-level revalidation should use the original PE32 image and verify its SHA-256 before interpreting offsets.
 
 ## 6. Confidence Levels
 
 - **Confirmed by disassembly:** field offsets, table strides, comparison keys, argument direction, and return of the located field.
 - **Confirmed by bytes:** the three decoded GUIDs listed above.
-- **Not established:** semantic names of most interfaces, owner of `SmmRsTableGuid`, relationships between GUIDs across modules, and purpose of the table in `0x1E74`.
+- **Not established:** the publisher/owner of the provider-array record carrying `SmmRsTableGuid`, the formal type and method semantics of the returned interface, downstream method invocation through CryptoSMM's selected `EA98` pointer, and the purpose of the table scanned by `0x1E74`.

@@ -1020,3 +1020,68 @@ No provider is assigned at this stage. In particular:
 5. Keep notification registration, direct callback invocation, PPI lookup, and PPI installation as separate evidence categories.
 
 No symbolic PPI names or interface semantics are inferred from the GUID values or consumer call sites.
+
+
+## 2026-12-15 Follow-up: PEI Provider Search — Initial IA32 Candidate Review
+
+### 1. Archive-wide search scope
+
+The archive README and `manifest.jsonl` were re-read directly:
+
+- `FW_DUMP/objdump-archive/README.md`
+- `FW_DUMP/objdump-archive/manifest.jsonl`
+
+Manifest census:
+- 11,399 source records.
+- 598 PE/TE source records.
+- 544 unique PE/TE image objects.
+- 212 IA32 PE/TE source records.
+- 162 unique IA32 PE/TE objects after deduplicating by object path.
+
+The 162-object IA32 set is the relevant architecture subset for PEI consumers/providers using the IA32 PEI Services ABI. This count includes non-PEI images and does not mean all 162 are PEIMs.
+
+### 2. Initial candidate review
+
+The following PEI-related images were inspected as a first targeted subset:
+
+| Module | Object SHA-256 | Observed relevant call pattern | Provider status |
+|---|---|---|---|
+| `FwKeyHobPei` | `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f` | Contains SIDT-derived interface calls at offsets `+0x3C` and `+0x40`; no PEI Services slot `+0x10` call identified in its disassembly. | Not identified as provider. |
+| `CryptoPPI` | `2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571` | Contains calls through `+0x20` in candidate PEI paths; no slot `+0x10` provider call identified in the inspected disassembly. | Not identified as provider. |
+| `BootGuardPei` | `4667662caf59494a0a02e73c5990375af3174b599c0dd763450f0c55f069ae9b` | Several calls through `+0x20`; no matching slot `+0x10` installation call identified in the inspected disassembly. | Not identified as provider. |
+| `BiosGuardPeiApRecoveryCapsule` | `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a` | PEI Services-style calls through `+0x20`; no matching slot `+0x10` installation call identified in the inspected disassembly. | Not identified as provider. |
+| `BiosGuardRecovery` | `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271` | Contains a call through `[eax+0x10]` at RVA `0x11B3`; its base is global `0x4CF4`, populated as the output interface pointer of a separate `LocatePpi()` call at RVA `0x12ED). | This is a method call on a located PPI interface, not PEI Services `InstallPpi()`. |
+
+### 3. False-positive resolution: BiosGuardRecovery RVA 0x11B3
+
+The call at RVA `0x11B3` must not be counted as a PEI Services `InstallPpi()` call.
+
+At RVA `0x12D8-0x12ED`, the Recovery image:
+- loads the PEI Services table from the PEI Services pointer in ESI;
+- passes GUID pointer `0x48C0` to PEI Services `LocatePpi()` (slot `+0x20`);
+- passes global address `0x4CF4` as the PPI interface output location.
+
+A separate processing path later loads the value stored at global `0x4CF4` and invokes methods at interface offsets `+0x08`, `+0x10), and `+0x14` (including the call at `0x11B3`). Thus the `+0x10` call uses the interface returned by `LocatePpi()`, not the PEI Services table itself.
+
+This is a concrete example of why an isolated indirect call at offset `+0x10` is insufficient to identify `InstallPpi()`: the base pointer and its origin must be traced.
+
+### 4. Current result and limits
+
+**Confirmed**
+- The manifest contains 162 unique IA32 PE/TE image objects.
+- The five candidate images above were inspected for relevant PEI service/interface call patterns.
+- The `BiosGuardRecovery` call at RVA `0x11B3` is an interface method call on the object returned by `LocatePpi()`, not a PEI Services installation call.
+
+**Not found in this initial subset**
+- No installation of PPI GUID `86C29AA5-0DB0-4343-BD52-7A729F37C96D`.
+- No installation of PPI GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+
+This is a bounded negative result for the five inspected images and the call patterns reviewed. It is not a negative result for all 162 IA32 objects, and it does not establish that no provider exists elsewhere in the firmware.
+
+### 5. Next search pass
+
+1. Continue the 162-object IA32 inventory in batches, prioritizing PEIMs in `FV_BB`, `FV_BB_AFTER_MEMORY`, and the BIOSGuard-related volumes.
+2. For each candidate, identify the PEI Services base pointer from its entry point or caller before classifying a `+0x10` call.
+3. Inspect raw `.data` sections and relocation-aware pointer relationships for candidate PPI descriptors; the GUID may not appear as readable text in disassembly.
+4. Check whether a candidate `InstallPpi()` descriptor references either target GUID and trace its interface pointer back to the installation call.
+5. Keep the two target PPIs separate; a provider for one does not imply a provider for the other.

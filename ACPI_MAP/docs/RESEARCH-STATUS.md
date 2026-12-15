@@ -50,6 +50,7 @@ The canonical subsystem documentation is under `ACPI_MAP/docs/`.
 | 14 | `14-usb-and-ucsi.md` | USB and UCSI | Documented; Type-C runtime behavior partly open; USB 2 / SuperSpeed peer mapping documented, SS03 `_PLD` inconsistency identified |
 | 15 | `15-graphics-and-opregion.md` | Graphics and OpRegion | Documented; runtime event paths partly unobserved |
 | 16 | `16-asus-wmi0-buffer-interface.md` | ASUS WMI0 Buffer Interface | Documented; runtime buffer address and external consumer unknown |
+| 17 | `17-asus-atkd-wmi-event-transport.md` | ASUS ATKD WMI Event Transport | Documented; event-code semantics and complete runtime coverage partly open |
 
 Page numbers are stable identifiers, not a strict research sequence. Page 09 consolidates the hardware relationships established across the subsystem investigations.
 

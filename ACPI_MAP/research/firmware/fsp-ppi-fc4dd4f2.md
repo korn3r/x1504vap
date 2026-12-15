@@ -142,10 +142,10 @@ Additional occurrence:
 - Offset in section: 0x48
 - Raw bytes: `F2 D4 4D FC 9E 17 F8 41 9D 6D FA D6 F9 D7 B8 B9`
 
-The additional occurrence is a useful lead toward the BootBlock1-side consumer or producer, but raw presence in a data section alone does not prove that the image calls LocatePpi(), installs this PPI, or owns the 0xE0-byte data block. A literal search for the calculated data VA in the archived disassembly did not identify a direct absolute reference. Its role remains **Unknown**.
+The additional occurrence is a useful BootBlock1-side lead, but raw presence in a data section alone does not prove that the image calls LocatePpi(), installs this PPI, or owns the 0xE0-byte data block. In this object the GUID is at data VA 0xFFFFE160. The disassembly contains LocatePpi() calls using a different GUID at 0xFFFFE140, but no direct immediate reference to 0xFFFFE160 was found. The FC4DD4F2 occurrence may be part of an indirectly accessed data structure; its role remains **Unknown**.
 
 ### Scan limitations
 
-The scan covered the 145 archived `.data.bin` section files currently indexed in the repository. It did not cover every byte of every extracted firmware image, nor all `.text`, `.rodata`, compressed, or unarchived files. Therefore the three matches are a bounded inventory, not a proof that no additional occurrences exist.
+The scan covered the 145 archived `.data.bin`, 145 `.text.bin`, and 4 `.rodata.bin` section files currently indexed in the repository. It did not cover `.reloc`, other section types, compressed or unarchived files, or every byte of every extracted firmware image. Therefore the three matches are a bounded inventory, not a proof that no additional occurrences exist.
 
 Next: inspect the FV_BB1_BACKUP top-file image's code/data references and compare the corresponding non-backup FV_BB1 image, then search other firmware volumes for a PPI descriptor whose GUID pointer resolves to this constant.

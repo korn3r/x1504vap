@@ -101,18 +101,18 @@ The custom interface published by AsusSmmService can now be identified and one c
 
 **Provider — AsusSmmService:**
 - The interface GUID bytes at PE VMA `0x2000` are `41 1E 7C 85 1C 7E DB 47 9F E7 AA A9 CC 2B 6A 76`, decoding as `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`.
-- After obtaining the SMST pointer through the SMM Base2 `GetSmstLocation` path, AsusSmmService calls SMST slot `+0xA8` at RVA `0x1924` to install this protocol with interface pointer `0x2320`.
+- After obtaining the SMST pointer through the SMM Base2 `GetSmstLocation` path, AsusSmmService calls `EFI_SMM_SYSTEM_TABLE2.SmmInstallProtocolInterface` (SMST slot `+0xA8`) at RVA `0x1924` to install this protocol with interface pointer `0x2320`.
 - The interface object contains the registration helper `0x15A0` at offset `+0x10` and helper `0x158C` at offset `+0x18`. The `0x15A0` helper allocates a record, stores the callback at `record+0x08`, copies the two-DWORD key to `record+0x10`, and returns the record pointer.
 
 **Consumer — AsusWmiAtkDxeSmmCoreBin:**
 - Its MM dependency expression includes GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`.
-- At RVA `0x17F8`, it calls SMST `LocateProtocol` (`+0xD0`) with that GUID.
+- At RVA `0x17F8`, it calls `EFI_SMM_SYSTEM_TABLE2.SmmLocateProtocol` (SMST slot `+0xD0`) with that GUID.
 - At RVA `0x1839`, it calls the returned interface's method at offset `+0x10`, matching AsusSmmService's registration helper.
 - The registration arguments resolve to key DWORDs `0x000096FA` and `0x00000002`, callback pointer `0x12A8`, and an output pointer for the allocated registration record. RVA `0x12A8` is a tail jump to `0x10FC`; the callback's full semantics are not established here.
 
 **Conclusion:** This confirms that AsusWmiAtkDxeSmmCoreBin consumes the AsusSmmService interface and registers a callback under key `(0x96FA, 2)`. This is **not** the FanOverboost key `(0x9603, 1)`. The module's separate SMI `0xAB` callback path must not be conflated with the SMI `0xAA` FanOverboost path. The existence of this one consumer proves the interface is used, but does not establish that no other consumer registers `(0x9603, 1)`.
 
-**Evidence sources:** `AsusSmmService.asm` around `0x1846–0x1924`; AsusSmmService `.data` bytes at VMA `0x2000`; `AsusWmiAtkDxeSmmCoreBin-objdump.txt` around `0x17F8–0x1839`; its `.data` bytes at `0x2040` and `0x2608–0x2618`; and its MM dependency expression.
+**Evidence sources:** `AsusSmmService.asm` around `0x1846–0x1924`; AsusSmmService `.data` bytes at VMA `0x2000`; `AsusWmiAtkDxeSmmCoreBin-objdump.txt` around `0x17F8–0x1839`; its `.data` bytes at `0x2040` and `0x2608–0x2618`; and its MM dependency expression. The SMST slot names follow the [UEFI PI 1.9 `EFI_SMM_SYSTEM_TABLE2` definition](https://uefi.org/specs/PI/1.9/V4_Management_Backward_Compatibility_Types.html).
 
 ## 6. Current evidence classification
 

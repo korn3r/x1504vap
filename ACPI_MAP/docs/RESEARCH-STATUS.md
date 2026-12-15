@@ -542,3 +542,8 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.32 AsusWmiAcpi WMI event callback registration confirmed
 
 **Status:** Confirmed static registration and payload path. Device initialization calls `0x1400076A8`, which opens WMI event GUID address `0x140005018` with `WMIGUID_NOTIFICATION` access `4`, then registers callback `0x140002030` through `IoWMISetNotificationCallback`. The GUID correlates with ATKD `_WDG` event GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C` / Object ID `FF`, distinct from the `NB` method GUID. The callback reads a SINGLE_INSTANCE WNODE payload at fixed offset `+0x40`, converts 0–4 bytes to a little-endian DWORD, and queues/signals only when the application event object is installed. `0x1400019C0` is a separate ETW classic-provider callback, not the WMI callback. See [WMI notification registration follow-up](../research/windows-driver-wmi-notification-registration-followup.md).
+
+
+### 4.33 Event 0x9D mapped from DSDT `_Q69` to DesktopFan reconciliation
+
+**Status:** Confirmed static cross-layer mapping. DSDT `_Q69` (line 143519) calls `QLIB(0x34)`; QLIB case `0x34` (line 143266) sends `ATKD.IANE(0x9D)` when `ATKP` is set. The WMI callback/driver queue/IOCTL `0x222408` path preserves this event code as DWORD `0x9D`. `AsusOptimization.exe` dispatcher selector `0x9D` maps to `0x140005D7F`, which calls `0x14001D1C0` with the queue worker's second dispatcher argument zero, selecting the DesktopFan normalization/reconciliation branch rather than the explicit setter path. Linux generic ASUS WMI keymap maps `0x9D` to `KEY_FN_F`; no Windows runtime behavior or fan-mode change was observed. See [Event 0x9D crosswalk](../research/windows-driver-9d-fn-f-desktopfan-crosswalk.md).

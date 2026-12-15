@@ -59,7 +59,7 @@ The following mappings are already supported by the Windows analysis and the ACP
 
 | Windows-side request | Firmware-side path | Hardware / state correlation | Remaining work |
 |---|---|---|---|
-| `DSTS(0x00110019)` | `ATKD.WMNB` dispatch → `GQFS()` | Capability/status query used by the fan-profile path; result includes `0x00030000 | NRSI`, with `NRSI` read from `RAMB+0xB0`. | Trace all callers and the exact application interpretation of each returned bit/field. |
+| `DSTS(0x00110019)` | `ATKD.WMNB` dispatch → `GQFS()` | Capability/status query used by the fan-profile path; result includes `0x00030000 \\| NRSI`, with `NRSI` read from `RAMB+0xB0`. | Trace all callers and the exact application interpretation of each returned bit/field. |
 | `DEVS(0x00110019, value)` | `ATKD.WMNB` dispatch → `FANL(IIA1)` | Writes EC `0x08F4`, updates `ODV0`, and performs 107 WRAM writes across `0x0A00–0x0AD9`; the selected profile also triggers `IETM`. | Finish the QuietFan / QuietFanDC state machine, recover value provenance and persistence helper `0x140044A10`, and correlate AC/DC selection with the UI. |
 | `DSTS(0x00050021)` / `DEVS(0x00050021, value)` | `GLKB()` / `SLKB()` | Keyboard-backlight control; Windows analysis correlates it with EC address `0x9042`. | Finish the caller mapping and decode how `GLKB()` output is converted into UI level/on-off state. |
 | `DSTS(0x00120057)` / `DEVS(0x00120057, value)` | `SRSC()` | Battery charging policy/status path involving EC addresses `0x07E7`, `0x038F`, `0x07E5`, and `0x07E6`. | Trace UI labels and application values to AML values `0x50`, `0x64`, and `0x80`. |

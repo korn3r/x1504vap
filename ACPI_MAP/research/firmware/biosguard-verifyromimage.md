@@ -90,3 +90,125 @@ Standard SHA-256 initial constants were also found in BiosGuardRecovery and Bios
 4. Return to the FV2 ReadSection call in SecSMIFlash and correctly resolve Boot Services offsets relative to the actual saved pointer.
 
 Do not draw conclusions about verification of the complete BIOS image, a cryptographic signature, or the ability to write/update flash until these steps are complete.
+
+
+## 2026-12-15 Follow-up: Function 0xD56 Control-Flow Reconstruction
+
+Source re-read:
+- `FW_DUMP/objdump-archive/objects/94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b/disassembly.asm`
+- Blob SHA: `ec446e94c9413827213b7bc71f60f19dd204945c`
+- Relevant ranges: `0x6A0-0x7DB`, `0xCB7-0xF48`, `0x1B0C-0x1B4B`.
+
+### 1. Entry and Caller
+
+The caller at `0x6CF` passes:
+- ECX = EBX (the interface/context pointer retained by the caller);
+- EDX = ESI (a size/value capped at `0x02550000` at `0x6A0-0x6A9`);
+- two stack arguments: zero and EDI.
+
+It then calls `0xD56`. The callee saves EDX in EBP and ECX in ESI. The exact semantic types of these arguments are not established.
+
+### 2. GUIDs and First Lookup
+
+At `0xD62-0xDA9`, the function constructs two GUIDs in local storage:
+
+- `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`
+- `4A3CA68B-7723-48FB-803D-578CC1FEC44D`
+
+The first is passed to helper `0xCB7` with the interface pointer in ECX and a local output pointer in EDX. If the helper returns zero, the returned value at local `[ESP+0x38]` is copied into local `[ESP+0x54]`; otherwise the latter remains zero.
+
+The function then invokes interface method `[ESI+0x20]` at `0xDDC`, passing the interface and several local/global pointers, including GUID/data at `0x4BA0` and a pointer to global `0x500C`. The exact method name and returned object's type remain unknown. A negative status exits through `0xF3E`.
+
+### 3. Address Arithmetic and Second Lookup
+
+After the interface call:
+- EDI is loaded from the stack argument at `[ESP+0xA0]`;
+- EBX is computed as `EBP + EDI - 0x800`;
+- helper `0x6EA` obtains a pointer through an IDTR-relative indirection and a method call at interface offset `+0x30`;
+- helper `0x738` searches a sequence using the two GUIDs prepared on the stack; its result is stored at local `[ESP+0x3C]`.
+
+If this search returns null, the function returns status `0x8000000E`.
+
+The exact meaning of the `0x800` subtraction and of the two GUID-associated objects is not established. The arithmetic alone does not prove that the function scans a ROM image or firmware volume.
+
+### 4. SHA-256 Input and Digest Comparison
+
+At `0xE1B-0xE2A`, the code derives a pointer from fields at offsets `+0x1C` and `+0x20` relative to the structure addressed by EDI, together with the value at `[EDI]`. The resulting pointer is saved at `[ESP+0x14]`.
+
+The SHA-256 wrapper calls then show:
+- context size: `0x70` bytes (`0x1B21`);
+- initialization: `0x1B25`;
+- update length: `0x104` bytes (`0xE55`);
+- finalization writes a 32-byte digest to a local buffer (`0xE6C-0xE79`).
+
+The 32-byte digest is compared at `0xE7E-0xE8E` with 32 bytes at offset `+0x30` from the structure pointer held in local `[ESP+0x44]`. The comparison is byte-for-byte through helper `0x7B5`; a mismatch branches to status `0x80000015` at `0xF39`.
+
+This confirms the digest comparison, but not the identity or provenance of the 0x104-byte input nor the authority/provenance of the reference digest.
+
+### 5. Additional 16-Byte Check and Two Processing Branches
+
+After the digest comparison, helper `0x7DB` compares the GUID at local `[ESP+0x28]` with the GUID at `[EBX]`. If equal, the code performs a 16-byte comparison:
+- input: `EBX + 0x28`;
+- reference: `0x4B30`;
+- length: `0x10`;
+- comparison helper: `0x176F`.
+
+The result selects one of two branches:
+
+- If the 16-byte comparison succeeds, call `0xBC8` with the address `EBP - 0x800`, the local SHA digest, and other local data.
+- If it does not succeed, call `0xB3A` with `EBP - 0x800`.
+
+If the GUID comparison at `0xEA8-0xEA6` does not match, a different path hashes `0x100` bytes from a pointer derived from EDI and EBP, then calls `0x85B` with the digest and related values. The semantics of these callees and the meaning of the 16-byte value remain unknown.
+
+### 6. Helper Function Notes
+
+| RVA | Directly observed behavior | Not established |
+|---|---|---|
+| `0x7DB` | Compares four consecutive 32-bit words (16 bytes); returns AL=1 only if all match. | Semantic type of compared data. |
+| `0x715` | Walks records using a 16-bit field at record offset `+2` as the step length; compares the 16-bit record type against a requested value. | Whether every caller supplies a standards-compliant HOB list. |
+| `0x738` | Repeatedly uses `0x715` to find type `4` records, then compares a 16-byte GUID at record offset `+8`. | Whether its input is always the canonical HOB-list head. |
+| `0x6EA` | Executes SIDT, reads a pointer at an IDTR-relative location, and calls interface method `+0x30`. | Identity and ABI of the recovered interface. |
+| `0xCB7` | Uses methods at interface offsets `+0x38`, `+0x3C`, and `+0x40` while iterating/indexing records and requesting a type-`0x19` object. | Exact interface type and method names. |
+
+### 7. Cross-Module GUID Search: Important New Leads
+
+A repository-wide GitHub code search for the first GUID found additional binary occurrences beyond VerifyRomImage and SecSMIFlash:
+
+- `FlashDriverSmm`, PE32+ x86-64, object SHA-256 `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`, source example in `08 -- FV_MAIN_WRAPPER.dump/.../FlashDriverSmm/1 PE32 image section/body.bin`. It constructs the GUID at RVA `0x2CDE), then calls helper `0x2640` at `0x2D2E`.
+- `FlashDriver`, PE32+ x86-64, object SHA-256 `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1`, source example in `08 -- FV_MAIN_WRAPPER.dump/.../FlashDriver/1 PE32 image section/body.bin`. It constructs the GUID at RVA `0x2B9A), then calls helper `0x2444` at `0x2BEA`.
+- `BiosGuardRecovery`, TE IA32, object SHA-256 `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271`. Its analogous function starts at `0x1267` and constructs the same pair of GUIDs at `0x1273` and `0x129B`.
+
+In `FlashDriverSmm`, helper `0x2640` calls `0x2610), which obtains a list pointer through an interface method at offset `+0x50), then walks records and compares a GUID at offsets `+0x8) and `+0x10) for records whose type is `4`. This is consistent with searching a GUID Extension HOB. It is not evidence that these modules create the HOB.
+
+The same overall template (MSR reads at `0xCE` and `0x110`, feature-bit tests, GUID lookup, and global state updates) occurs in both FlashDriver variants. This is a strong cross-module code-pattern lead, but does not by itself prove identical runtime behavior or that either driver is the HOB producer.
+
+### 8. Updated Evidence Assessment
+
+**Confirmed by disassembly**
+- `0xD56` receives an interface/context pointer in ECX and a size/value in EDX from its caller; EDX is retained in EBP.
+- The function constructs both GUIDs listed above and uses helper lookups before hashing.
+- The SHA-256 path hashes exactly `0x104` bytes and compares a 32-byte digest against bytes at structure offset `+0x30).
+- A separate 16-byte comparison is performed against the constant at `0x4B30), and its result selects between calls to `0xBC8` and `0xB3A`.
+- The same first GUID occurs in FlashDriverSmm, FlashDriver, and BiosGuardRecovery disassembly.
+
+**Observed / consistent with**
+- Helper `0x738` appears to search GUID Extension HOB records (type `4`, GUID at `+8`).
+- The repeated FlashDriver/VerifyRomImage/Recovery code may be a shared BIOSGuard support path.
+
+**Unknown**
+1. The producer of GUID HOB `66F0C42D-...`.
+2. The exact interface type behind method offsets `+0x20), `+0x30), `+0x38), `+0x3C), and `+0x40).
+3. The provenance and exact layout of the object containing the reference digest at `+0x30).
+4. The provenance and meaning of the 16-byte value at `0x4B30).
+5. The semantic meaning of the `0x800) address adjustment and the `0x104)-byte input.
+6. The behavior of callees `0xBC8), `0xB3A), and `0x85B).
+
+### 9. Next Investigation Steps
+
+1. Analyze the complete callers and helper paths in FlashDriverSmm and FlashDriver, especially the function containing the MSR reads and the helper that locates GUID HOBs.
+2. Determine whether either module creates, modifies, or only consumes HOB `66F0C42D-...`.
+3. Analyze `0xBC8), `0xB3A), and `0x85B), including all callers and their input/output buffers.
+4. Resolve the PEI/SMM interface method tables from their initialization sites rather than assigning names from offsets alone.
+5. Search for the GUID's byte sequence in the remaining firmware objects and identify a producer only when a concrete HOB construction call and data-flow are present.
+
+No claim is made that the complete BIOS image is verified, that the 0x104-byte buffer is the ROM image, or that the 16-byte comparison is a cryptographic signature check.

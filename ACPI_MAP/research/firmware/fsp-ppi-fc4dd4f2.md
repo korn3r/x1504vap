@@ -149,3 +149,12 @@ The additional occurrence is a useful BootBlock1-side lead, but raw presence in 
 The scan covered the 145 archived `.data.bin`, 145 `.text.bin`, and 4 `.rodata.bin` section files currently indexed in the repository. It did not cover `.reloc`, other section types, compressed or unarchived files, or every byte of every extracted firmware image. Therefore the three matches are a bounded inventory, not a proof that no additional occurrences exist.
 
 Next: inspect the FV_BB1_BACKUP top-file image's code/data references and compare the corresponding non-backup FV_BB1 image, then search other firmware volumes for a PPI descriptor whose GUID pointer resolves to this constant.
+
+
+## 8. FV_BB1 producer-search follow-up
+
+The additional raw occurrence in the FV_BB1_BACKUP Volume Top File was inspected. Its .text contains no direct reference to the GUID address, and no InstallPpi() call for FC4DD4F2 was identified. The inspected FvBb1Pei module also does not establish a producer.
+
+RomLayoutPei does call InstallPpi(), but its descriptor at 0xFFFD342C resolves to the unrelated GUID 17EE496A-D8E4-4B9A-94D1-CE8272300850 with a NULL interface pointer. It is not the FC4DD4F2 provider.
+
+Detailed evidence and archive limitations are recorded in [FC4DD4F2 FV_BB1 producer search](fsp-fc4dd4f2-fvbb1-producer-search.md). The primary FV_BB1 counterpart was not present in the indexed object archive examined in that pass.

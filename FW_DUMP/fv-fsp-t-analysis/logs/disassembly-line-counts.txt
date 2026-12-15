@@ -1,0 +1,5 @@
+   175 fv-fsp-t-analysis/disasm/backup-entry.asm
+  9412 fv-fsp-t-analysis/disasm/backup-text.asm
+   175 fv-fsp-t-analysis/disasm/primary-entry.asm
+  9410 fv-fsp-t-analysis/disasm/primary-text.asm
+ 19172 итого

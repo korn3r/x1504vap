@@ -54,7 +54,7 @@ The DSDT DEVS branch for 0x0011001C returns zero. The application helper's retur
 
 The helper initializes its result to zero, then calls 0x140044430 to obtain a registry handle. If that succeeds, it calls 0x140044520 using the string at 0x14007FB88, closes the handle through the imported function at 0x140073568, and accepts the queried DWORD only when it is in the inclusive range 0..3. Otherwise it returns zero.
 
-This establishes that 0x14007FB88 is used as a registry value-name string by this helper. The literal string itself has not yet been decoded, so its semantic identity remains Unknown. It must not be labelled QuietFan or QuietFanDC based only on the shared use of the helper.
+The PE image was mapped by section RVA and the UTF-16 literal at VA 0x14007FB88 was decoded directly: it is `DesktopFan`. The helper 0x140044430 opens the HKLM subkey whose UTF-16 literal at VA 0x140085880 is `SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`; helper 0x140044520 calls RegQueryValueExW. Therefore 0x14001D4E0 reads the DWORD value `DesktopFan` from that registry key, accepts only values 0..3, and otherwise returns zero. This is a separate setting from the previously established `QuietFan` and `QuietFanDC` value names.
 
 ## 7. Windows helper 0x14001D110: gate processing
 

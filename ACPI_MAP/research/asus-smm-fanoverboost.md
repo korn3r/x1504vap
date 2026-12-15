@@ -210,7 +210,7 @@ Function `0x26D0`:
 3. Compares each record's first 16 bytes with GUID at `0xE178`, stride `0x18`.
 4. On match returns QWORD at `record+0x10`; otherwise returns zero.
 
-Caller at `0x230A` invokes `0x26D0`. It tests the returned pointer and, when nonzero, selects it over the previous value in global `0xEA98`, then stores the selected pointer back. This confirms an actual interface lookup/selection path for the target GUID in CryptoSMM. The surrounding initialization and interface semantics remain to be decoded.
+Caller at `0x230A` invokes `0x26D0`. It tests the returned pointer and, when nonzero, selects it over the previous value in global `0xEA98`, then stores the selected pointer back. This confirms an actual interface lookup/selection path for the target GUID in CryptoSMM. A later full-file trace found no subsequent read or indirect call through `0xEA98`; therefore, invocation of a method through the selected pointer is not established. See [the downstream pointer trace](smm-runtime-services-shadow-table.md#321-cryptosmm-downstream-pointer-trace-follow-up).
 
 The separate scan at `0x1499` compares the GUID at `0xE070` against provider records, but the shown path does not extract `record+0x10`; do not assume it is the same operation as `0x26D0`.
 
@@ -238,10 +238,10 @@ Thus the second path is a confirmed interface lookup returning the associated po
 - The provider object may be a generic ASUS MM interface registry. Its formal protocol/type is not identified.
 
 **Unknown**
-- Which module publishes/adds the `SmmRsTableGuid` record.
-- The interface structure and method semantics behind the returned pointer.
-- Whether the GUID's third-party symbol name accurately describes its purpose in this firmware.
-- Whether any of these lookups participate in the FanOverboost SMI `0xAA` registration path.
+- Which module registers the FanOverboost key `(0x9603, 1)` and which callback implements it.
+- Whether the wrapper modules are involved in that registration path or only provide generic infrastructure.
+- Whether the `SmmRsTableGuid` lookup paths participate in FanOverboost SMI `0xAA` registration.
+- Whether the pointer returned by the `AsusModuleToIntSmmWrapper` lookup is consumed downstream.
 
 ### Next investigation
 

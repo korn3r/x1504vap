@@ -41,7 +41,7 @@ The current page status and remaining research topics are tracked in [`docs/RESE
 - [BIOSGuard PEI PPI Provider Search](research/firmware/biosguard-pei-provider-search.md) — corrected IA32 PEI Services offsets, CryptoPPI installation of `86C29AA5-...`, and the conditional PeiCore `F894643D-...` installation attempt and consumers.
 
 - [FSP A9B114C4 Shared Interface and 0xFED00148](research/firmware/fsp-a9b114c4-fed00148.md) — initial writer/reader inventory for the shared FSP interface pointer, including the FSP-M installation/notification hand-off.
-- [FC4DD4F2 FV_BB1 producer search](research/firmware/fsp-fc4dd4f2-fvbb1-producer-search.md) — compares primary and backup FV_BB1 evidence, records the primary-volume raw GUID scan and matching FvBb1Pei/RomLayoutPei TE image hashes; producer remains unidentified.
+- [FC4DD4F2 FV_BB1 producer search](research/firmware/fsp-fc4dd4f2-fvbb1-producer-search.md) — compares primary and backup FV_BB1 evidence, confirms a byte-identical Volume Top File TE image, maps its five sections and empty `.reloc` section, and tracks GUID references; producer remains unidentified.
 - [FSP Dependency PPI FC4DD4F2](research/firmware/fsp-ppi-fc4dd4f2.md) — GUID recovery, LocatePpi() call, and 0xE0-byte data-block migration by RomDataMigration.
 - [FSP GUID HOB 067E0F25](research/firmware/fsp-hob-067e0f25.md) — GUID Extension HOB creation and reconstruction of its 19-byte payload initialization in FspInitPreMem.
 

@@ -148,3 +148,21 @@ GUID FWKey, передаваемый методу:
 - **Confirmed:** рассмотренные вызовы InstallProtocolInterface в TcgDxe, Tcg2Dxe, AmiTcgNvflagSample и HstiIhvDxe также передают другие GUID.
 - **Unknown:** поставщик `5F87BA17-957D-433D-9E15-C0E7C8798899` всё ещё не найден.
 - Следующий приоритет: исследовать оставшиеся PE-кандидаты, прежде всего CryptoDXE/CryptoDxe, SecurityStubDxe и остальные DXE-модули, где можно доказать установку протокола. Не считать вызовы `+0xA8` SMM install без проверки типа таблицы.
+
+
+## 9. Дополнительная проверка кандидатов
+
+Дополнительно проверены вызовы InstallProtocolInterface в четырёх модулях и просмотрены таблицы вызовов CryptoDXE/CryptoDxe/SecurityStubDxe.
+
+- `CryptoDXE` (`d14b1685...`) и `CryptoDxe` (`89b94019...`): в дизассемблировании не обнаружены прямые вызовы через слоты `+0x80`, `+0x88`, `+0x90`, `+0x98`, `+0xA8`, `+0x140`, `+0x168` в обычной форме `call QWORD PTR [reg+offset]`. Начало CryptoDXE содержит низкоуровневые примитивы (RDTSC, CLI/STI, memcpy/memset/memcmp и т.п.). Это не доказывает отсутствие установки протокола через обёртку/другую форму вызова; пока только отрицательный результат по прямым слот-вызовам.
+- `SecurityStubDxe`: найдены вызовы `+0xA8` и `+0x140`, но не найден прямой вызов `+0x80`. `+0xA8` нельзя классифицировать как SMM install без доказательства, что base pointer — SMST; при EFI_BOOT_SERVICES это RegisterProtocolNotify.
+- `TcgDxe`: два прямых вызова InstallProtocolInterface на RVA `0x1813` и `0x1831`; GUIDs `8C4C9A41-BF56-4627-9E0A-C8386D66115C` и `320BDC39-3FA0-4BA9-BF2D-B33F72BA9CA1`.
+- `Tcg2Dxe`: InstallProtocolInterface на RVA `0x4DA0`; GUID `0325A554-05BE-466B-BC8C-70BE3C9DAFB1`, внешнее имя `gAmiTcg2InfoProtocolGuid`.
+- `AmiTcgNvflagSample`: InstallProtocolInterface на RVA `0x575`; GUID `E9008D70-2A4E-47EA-8EC4-72E25767E5EF`.
+- `HstiIhvDxe`: InstallProtocolInterface на RVA `0x545` и `0xC40`; GUIDs `1B05DE41-C93B-4BB4-AD47-2A78AC0FC9E4` и `0F500BE6-ECE4-4ED8-9081-9AA9A523FB7B`.
+
+Эти GUIDs не совпадают с `5F87BA17-957D-433D-9E15-C0E7C8798899`. Это отрицательные результаты по рассмотренным местам установки, а не исчерпывающее доказательство по всем 421 PE-объектам из manifest.
+
+## 10. Источник сопоставления TCG Platform GUID
+
+Публичный AMI Aptio BIOS source mirror сопоставляет `8C939604-0700-4415-9D62-1161DB8164A6` с AMI TCG Platform Protocol и показывает потребительскую логику TcgDxePlatform. Это внешнее подтверждение названия GUID, не доказательство тождества исходного кода исследуемого бинарника и публичного исходника.

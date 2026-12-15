@@ -1294,3 +1294,101 @@ The DSDT and BIOS SMM code independently agree on all of the following:
 This is strong evidence that the DSDT `WCHK()` → `W15H()` path reaches the BIOS `AsusSmmService` software-SMI callback and that the `WNVA..WNVD` tuple is the SMM-side request envelope. The callback-list entries and the code that registers the individual handlers still need to be identified before assigning meanings to particular Device IDs.
 
 **Important boundary:** the code match establishes the interface and dispatch envelope, not the successful handling of every `0x00110053`, `0x00110054`, or `0x00110039` request. It also does not yet identify which registered callback implements each feature. The next firmware step is to trace the list population path and callback registrations in the BIOS 315 SMM modules, starting with `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and any modules that register entries matching `WNVA=0x9603`.
+
+
+### 13.11. Fan-profile persistence and automatic AC/DC profile re-application
+
+A focused follow-up of the application functions around `0x140019400`, `0x140019490`, and `0x140019A00` resolves part of the fan-profile state machine. This section extends the static application-to-AML mapping in Section 13.9.2; it does not claim that the corresponding paths were observed executing at runtime.
+
+#### 13.11.1. Fan-profile setter helper
+
+Function `0x140019400` has the following register-level contract:
+
+| Entry register | Observed use |
+|---|---|
+| `ECX` | Profile value to store/apply |
+| `EDX` | Profile-array index |
+| `R8` | Not used by the recovered body |
+
+The function:
+
+1. Sign-extends `EDX` and stores `ECX` at `0x140098498 + index * 4`.
+2. Clears global DWORD `0x1400984A4`.
+3. Checks the state at global QWORD `0x14009A5A0`. When the gate permits, it constructs an eight-byte `DEVS` payload containing Device ID `0x00110019` and the profile value in the second DWORD, then calls the common WMI transport helper at `0x140006C40`.
+4. Calls `0x14001C3C0` and returns `1`.
+
+The WMI request is therefore conditional; the array update and the subsequent local helper call are present in the function body independently of that transport gate. The precise meaning of the QWORD gate and the work performed by `0x14001C3C0` remain unresolved.
+
+**Status: Confirmed static function contract.** The helper stores a value in a four-entry profile array and can send `DEVS(0x00110019, value)`. The array's index-to-UI-label mapping is not yet directly established.
+
+#### 13.11.2. Convertible/slate-mode transition handling
+
+Function `0x140019A00` calls the imported `GetSystemMetrics` function with `ECX = 0x2003`. The PE import table maps the call target at `0x1400737E0` to `GetSystemMetrics`.
+
+Microsoft defines index `0x2003` as `SM_CONVERTIBLESLATEMODE`: zero means Slate Mode; nonzero means laptop mode. See [Microsoft Learn — GetSystemMetrics](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsystemmetrics).
+
+The function then uses the event handle stored at global QWORD `0x14009A4D8`:
+
+- When the metric is zero, it calls imported `SetEvent` at `0x140073628`.
+- When the metric is nonzero, it calls imported `ResetEvent` at `0x140073658`.
+- It compares the resulting state with global DWORD `0x1400984C4` and performs additional transition handling when the state changes.
+
+The function has several callers in the complete application disassembly, including `0x140005E02`, `0x1400194BC`, `0x140019CE5`, `0x14001AAF1`, `0x14001B30C`, and `0x1400294D8`. The event's higher-level consumer and the reason for the event's polarity have not yet been identified.
+
+#### 13.11.3. Automatic profile selection from operating and power state
+
+In the transition path, `0x140019A00` may re-apply a stored fan-profile value through `0x140019400`. The selected array index is derived from global DWORD `0x1400969AC` and, for one mode, from the current AC/battery state:
+
+- If `0x1400984B4` is zero, the function selects index `0`.
+- If `0x1400984B4` is nonzero and `0x1400969AC == 3`, it calls `0x140030F10` and uses that function's return value as the array index.
+- If `0x1400969AC == 1`, it selects index `1`.
+- Other values of `0x1400969AC` select index `0`.
+
+Function `0x140030F10` calls imported `GetSystemPowerStatus` at `0x140073320`. If the API succeeds, it tests the first byte of the returned `SYSTEM_POWER_STATUS` structure (`ACLineStatus`) and returns `1` when that byte is zero. According to the Win32 structure definition, `ACLineStatus == 0` means offline/on battery; a nonzero value means online/connected to AC power. Thus, in the `0x1400969AC == 3` path, the application selects profile-array index `1` on battery and index `0` on AC power.
+
+The executable's UTF-16 string inventory contains the names `FanProfile`, `FanProfileDC`, and `OperatingMode`. Together with the AC-line-dependent selection above, this supports the following **Inferred** interpretation:
+
+- array index `0` is likely the AC profile (`FanProfile`);
+- array index `1` is likely the DC/battery profile (`FanProfileDC`).
+
+This label assignment is not yet **Confirmed**: the exact string addresses used by the profile persistence helper have not been mapped back to those UTF-16 strings, and the global operating-mode values have not been fully decoded.
+
+#### 13.11.4. Profile update and persistence paths
+
+Function `0x140019490` is a second profile-state helper. Its entry registers are retained as:
+
+- `ECX`: value/state supplied by the caller;
+- `EDX`: profile-array index;
+- `R8D`: additional caller context/flag.
+
+Depending on global feature and transition gates, the function updates the profile array, calls `0x140019400` to apply a value, calls `0x14001ABC0` for additional profile-state processing, and calls `0x140044A10` with one of two string pointers (`0x14007F810` or `0x14007F828`). The helper's exact registry operation and the two pointed-to string contents remain to be resolved.
+
+Direct callers of `0x140019490` found in the complete disassembly are:
+
+- `0x140019BE4`;
+- `0x140019C4E`;
+- `0x1400286CB`.
+
+The broader call graph also contains 14 direct callsites to `0x140019400`, including `0x140005E47`, `0x14001964F`, `0x1400198F1`, `0x140019ABE`, `0x140019D35`, `0x140019DD7`, `0x14001A10E`, `0x14001A6CD`, `0x14001A910`, `0x14001AB0A`, `0x14001B3AD`, `0x14001CF29`, `0x1400293B0`, and `0x140029516`.
+
+The same executable contains the UTF-16 strings `QuietFan`, `QuietFanDC`, `QuietFanSupported`, `QuietFanPowerMode`, `FanMode`, and `FanOverboost`. These are useful leads for the higher-level feature/UI mapping, but their presence alone does not establish that any particular string is consumed by the functions above.
+
+#### 13.11.5. Evidence summary and next Windows-driver targets
+
+| Finding | Evidence level | Boundary |
+|---|---|---|
+| `0x140019400` stores a value in the profile array and conditionally sends `DEVS(0x00110019, value)` | Confirmed | Runtime execution and the transport gate are not established |
+| `0x140019A00` queries `SM_CONVERTIBLESLATEMODE` and toggles an event | Confirmed | Event consumer and semantic polarity remain unknown |
+| `0x140030F10` returns the on-battery condition from `GetSystemPowerStatus` | Confirmed | Only the observed return logic is classified |
+| Index `0` corresponds to `FanProfile` and index `1` to `FanProfileDC` | Inferred | Exact string-pointer mapping and UI call chain remain to be proved |
+| Global `0x1400969AC` is an operating-mode selector | Observed / Inferred | Numeric mode meanings remain unknown |
+
+**Next steps:**
+
+1. Resolve the string contents at `0x14007F810` and `0x14007F828`, then identify the exact registry key/value operations performed by `0x140044A10`.
+2. Trace the three callers of `0x140019490` and the higher-level callers that populate the profile array; identify the source of the values and indices.
+3. Decode global `0x1400969AC` and the gates around `0x1400984B4`, `0x1400984A4`, and `0x14009A5A0`.
+4. Follow `0x14001ABC0`, `0x14001C3C0`, and `0x14001B1D0` to establish persistence, notifications, and refresh behavior.
+5. Correlate the application-side AC/DC profile selection with the DSDT `FANL(0/1/2)` mapping without assigning UI labels to the three AML values until the call chain proves that mapping.
+
+Static disassembly establishes code paths and API arguments; it does not establish that the corresponding Windows event or WMI request occurred on the inspected installation.

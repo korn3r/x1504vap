@@ -76,7 +76,7 @@ Repository indexed-text searches for GUIDs 9E9F374B, 6F8C2B35, and 52888EAE retu
 This is a limited negative result:
 - GitHub code search indexes text, not every raw extracted firmware byte.
 - GUIDs may appear in binary data that is not represented in indexed disassembly text.
-- The full raw-byte scan across extracted body.bin and .bin payloads has not yet been supplied.
+- The raw-byte scan across extracted `body.bin` and `.bin` payloads is complete. It found a 224-byte FSP-T ADLU/PD_T raw section; primary and backup copies are byte-identical. See [the raw-scan findings](fsp-fc4dd4f2-raw-scan-findings.md) and [the full PD_T object analysis](fsp-adlu-pd-t-raw-object.md).
 
 ## 5. Evidence assessment
 
@@ -99,8 +99,8 @@ This is a limited negative result:
 
 ## 6. Next steps
 
-1. Run the raw-byte scan in Section 13 of fvbb1-volume-top-te-analysis.md and upload fc4dd4f2-provider-scan.txt under FW_DUMP/cmd-output/.
+1. Completed: the raw-byte scan identified the FSP-T ADLU/PD_T raw section. The complete 224-byte primary and backup payloads are preserved under `FW_DUMP/raw/FSP/` and analyzed in [fsp-adlu-pd-t-raw-object.md](fsp-adlu-pd-t-raw-object.md).
 2. Recover the exact input pointer passed to BFBB through the 52888EAE record or fallback context, then identify the selected PE/TE image.
 3. Inspect the entry point of that selected image for PPI installation and use of the FC4DD4F2 descriptor.
 4. Trace the source of XMM6 in the Volume Top exception/IDT path.
-5. Compare the PD_T object's first 0xE0 bytes with the RomDataMigration source/destination path if a raw image or runtime dump becomes available.
+5. If a runtime memory capture becomes available, compare the FC4DD4F2 object at A9B114C4 context +0x58 before and after RomDataMigration with the static PD_T payload. The static object has now been fully recovered; runtime pointer identity remains unproven.

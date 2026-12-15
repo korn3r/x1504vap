@@ -1046,3 +1046,114 @@ For the first two paths, the enclosing function at `0x1400072D0` also reads the 
 For `0x1400309C2`, the setter is guarded by state checks involving globals `0x140096AF0` and `0x140096B80`. The value is selected as either `0x100` or `R14D + 0x100`.
 
 **Status: Confirmed transport shape and caller arguments.** These findings identify two more DEVS payload Device IDs and show that the generic helper is a setter with a four-byte response. They do not yet establish the firmware-side meaning or whether the value is accepted by the platform.
+
+
+### 13.9. Correlating application selectors with ATKD.WMNB AML handlers
+
+**Sources examined:**
+
+- `ACPI_MAP/research/windows-drivers/AsusOptimization/functions.txt` — focused function disassembly.
+- `ACPI_MAP/research/windows-drivers/AsusOptimization/functions2.txt` — complete application disassembly and caller contexts.
+- `ACPI_DUMP/dsdt.dsl` — extracted DSDT AML disassembly, including `\_SB.ATKD.WMNB` and its helper methods.
+
+This section correlates the application-side `DSTS`/`DEVS` requests with the corresponding AML branches. The transport selectors are the WMI MethodIds; the Device IDs below are the first DWORD in the method payload.
+
+#### 13.9.1. Device ID 0x00050021 — keyboard backlight
+
+**Application-side query:**
+
+- Generic four-byte query helper: `0x140006E10`.
+- Device ID: `0x00050021`.
+- Main state-query function: `0x14002EDC0`.
+- The query call is at `0x14002EE30`, with WMI selector `DSTS`, a four-byte Device ID payload, and a four-byte result.
+- The function tests the returned DWORD with mask `0x00050000`; it then consumes individual bits 19–22 and updates application state globals.
+- One caller is `0x140003B05`, which invokes `0x14002EDC0` during a broader initialization path.
+- The separate application helper `0x140030900` uses the same Device ID for setter/getter paths. Its `DEVS` branch at `0x140030A19` builds an eight-byte payload: Device ID `0x00050021` plus a selected value. Another branch calls the generic `DEVS` helper at `0x1400309C2`.
+
+**AML-side confirmation:**
+
+- In `\_SB.ATKD.WMNB`, the `DSTS` branch for `IIA0 == 0x00050021` calls `GLKB(One)` as the availability check.
+- If available, it calls `GLKB(0x02)` to read EC address `0x9042`.
+- It prefixes the returned level with `0x00340000` when `KBBL == One`, otherwise with `0x00350000`.
+- The `DEVS` branch for the same Device ID calls `SLKB(IIA1)` and returns `One`.
+- `SLKB(Arg0)` writes EC address `0x9042`: if bit 7 is set, it writes the low nibble; otherwise it writes zero.
+- `GLKB(0x02)` reads EC `0x9042`, sets bit 7 in the returned value when the EC value is nonzero, and returns it. `GLKB(One)` returns `One`; `GLKB(0x03)` returns `0x80`.
+
+**Conclusion — Confirmed static mapping:** Device ID `0x00050021` is the keyboard-backlight status/control path. The DSDT explicitly connects the `DSTS` and `DEVS` requests to `GLKB`/`SLKB` and EC address `0x9042`. The precise UI meaning of every bit consumed by the application, and runtime execution of each branch, remain separate questions.
+
+#### 13.9.2. Device ID 0x00110019 — fan profile query and selection
+
+**Application-side setter:**
+
+- Generic setter helper: `0x140006EB0`.
+- Device ID: `0x00110019`.
+- Application helper: `0x140019400`.
+- At `0x140019443–0x14001946D`, the helper builds an eight-byte payload with Device ID `0x00110019` and the input value, then calls `0x140006C40` with selector `DEVS`.
+- The helper also stores the input value in a four-entry application array at global base `0x140098498`, indexed by its second argument, and calls `0x14001C3C0` after the WMI request.
+- Multiple application functions call this helper, including callsites around `0x14001964F`, `0x1400198F1`, `0x140019ABE`, `0x140019D35`, `0x140019DD7`, `0x14001A10E`, `0x14001A6CD`, `0x14001A910`, `0x14001AB0A`, `0x14001B3AD`, and `0x14001CF29`.
+- A callsite at `0x140005E47` selects a value from the application array and passes it to `0x140019400`.
+
+**AML-side confirmation:**
+
+- In the `DSTS` branch, Device ID `0x00110019` returns `GQFS()`.
+- `GQFS()` returns a status word containing constant bits `0x00020000` and `0x00010000`, plus `NRSI`.
+- In the `DEVS` branch, Device ID `0x00110019` calls `FANL(IIA1)`.
+- `FANL(Arg0)` selects one of three active profile branches:
+  - value `0`: writes EC `0x08F4 = 1`, calls `SD15()`;
+  - value `1`: writes EC `0x08F4 = 2`, calls `WS15()`;
+  - value `2`: writes EC `0x08F4 = 3`, calls `PF15()`.
+- The active AML branch is guarded by `If (Ones)`; the sibling `If (Zero)` branches for older profile tables are statically inactive.
+- The method stores the original argument in `ODV0`, issues `Notify(IETM, 0x88)`, and returns `One`.
+- Existing DSDT analysis records that the selected profile methods perform 107 EC WRAM writes each in the range `0x0A00–0x0AD9`.
+
+**Conclusion — Confirmed static mapping:** Device ID `0x00110019` is the fan-profile query/selection path. `DSTS` returns `GQFS()`; `DEVS` calls `FANL()`, which updates EC `0x08F4`, applies one of the three active profile tables, updates `ODV0`, and notifies `IETM`. The mapping of application array indices and UI labels to the three AML values is not yet fully established.
+
+#### 13.9.3. Device ID 0x00120057 — battery charging policy/status
+
+**Application-side status query:**
+
+- Initialization function `0x140007000` issues `DSTS(0x00120057)` with a four-byte Device ID input and an output capacity initialized to eight bytes.
+- The returned DWORD is tested bit-by-bit; the function updates application state globals at `0x1400982FC–0x140098320` and invokes follow-up helpers depending on those flags.
+- Function `0x1400082A0` also issues `DSTS(0x00120057)`, with a four-byte output buffer. It consumes result bits 9 and 11 and updates application state / notification-related state.
+- The initialization caller at `0x140007A30` invokes `0x140007000`.
+- Another caller at `0x140005CFD` invokes `0x1400082A0`.
+
+**AML-side status decode:**
+
+- The `DSTS` branch for `IIA0 == 0x00120057` initializes the returned word with bits `0x00010000`, `0x00800000`, and `0x00080000`.
+- It reads EC `0x07E7`. If bit 0 is set, AML writes `0x50` to EC `0x038F`, clears selected bits in the `0x07E7` value using mask `0xBE`, and writes the result back to `0x07E7`.
+- It then sets result bit 9 if bit 1 of the `0x07E7` value is set.
+- It reads EC `0x038F` and sets result bit 11 if that byte equals `0x80`.
+- It returns the resulting DWORD.
+
+This is a status method with observable AML side effects: the `DSTS` query itself can normalize the EC state when bit 0 of EC `0x07E7` is set. Do not model this particular DSTS call as a pure read.
+
+**Application-side setter and AML-side confirmation:**
+
+- The generic setter helper `0x140006EB0` constructs `DEVS(DeviceID, value)`.
+- The AML `DEVS` branch for Device ID `0x00120057` calls `SRSC(IIA1)`, notifies `\_SB.PC00.BAT0` with status-change notification `0x80`, and returns the `SRSC` result.
+- `SRSC(Arg0)` writes EC `0x038F = Arg0`, reads EC `0x07E7`, and applies value-specific changes:
+  - `Arg0 == 0x80`: sets bits `0xC0` in EC `0x07E7`, writes `0x5F` to EC `0x07E5` and `0x64` to EC `0x07E6`;
+  - `Arg0 == 0x50`: sets bit `0x80`, clears bit `0x40` in EC `0x07E7`, and writes `Arg0` to EC `0x07E6` and EC `0x07E5`;
+  - `Arg0 == 0x64`: clears bits `0xC0` in EC `0x07E7`, writes `0x5F` to EC `0x07E5` and `0x64` to EC `0x07E6`.
+- It then notifies `BAT0` of a status change and returns `One`.
+
+**Conclusion — Confirmed static mapping:** Device ID `0x00120057` is the battery charging-policy/status path. The AML reads and writes EC addresses `0x07E7`, `0x038F`, `0x07E5`, and `0x07E6`, and sends a battery status-change notification. The human-facing labels for the returned status bits and the application UI values still require tracing through the higher-level UI logic and validating against runtime behavior.
+
+#### 13.9.4. Evidence boundaries and next targets
+
+The three mappings above are established by matching the application payload Device IDs and WMI selectors to explicit `ATKD.WMNB` branches, then following the AML methods to their EC operations.
+
+**Static evidence does not establish:**
+
+- that every branch is reached on this particular Windows installation;
+- that every WMI call succeeds at runtime;
+- that the UI exposes every AML-supported value;
+- that the EC writes have the same effect under all BIOS/EC firmware states.
+
+The next high-value targets are:
+
+1. Trace the UI-facing callers and value translations for `0x00110019` (fan profiles) and `0x00120057` (battery charging policy).
+2. Decode Device IDs `0x00110053` and `0x00110054`, which have application callsites but no matching literal branches found in this DSDT's `ATKD.WMNB` dispatcher.
+3. Continue the `0x00050021` call chain to identify how the application translates the returned `GLKB` value and the `SLKB` argument into the keyboard-backlight UI.
+4. Keep any unmatched IDs or selectors classified as `Unknown` until a corresponding AML branch, external method, or other firmware interface is demonstrated.

@@ -212,3 +212,48 @@ The same overall template (MSR reads at `0xCE` and `0x110`, feature-bit tests, G
 5. Search for the GUID's byte sequence in the remaining firmware objects and identify a producer only when a concrete HOB construction call and data-flow are present.
 
 No claim is made that the complete BIOS image is verified, that the 0x104-byte buffer is the ROM image, or that the 16-byte comparison is a cryptographic signature check.
+
+
+## 2026-12-15 Cross-Check Against BiosGuardSecSMIFlash HOB Consumer
+
+The corresponding SMM disassembly was re-opened to validate the shared HOB interpretation:
+
+- Source: `FW_DUMP/objdump-archive/objects/d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a/disassembly.asm`
+- Relevant ranges: `0x2A52-0x2BDA` and `0x4BA0-0x4C57`.
+
+### GUID lookup equivalence
+
+At `0x2A72-0x2A87`, BiosGuardSecSMIFlash constructs GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` and passes its address to `0x4C0C). The helper:
+1. obtains a HOB-list pointer through `0x4BA0`;
+2. walks records using the 16-bit HOB type and length fields;
+3. selects type `0x0004`;
+4. compares the 16-byte GUID at HOB offset `+0x08);
+5. returns the matching HOB address or NULL.
+
+This is structurally equivalent to the behavior of VerifyRomImage helper `0x738` (which uses `0x715` to walk type-`4` records and compares the GUID at `+0x08`). This strongly supports interpreting the lookup at `0xE04` in VerifyRomImage as a GUID Extension HOB search, rather than a generic list search.
+
+### HOB field-use cross-check
+
+After locating the HOB, BiosGuardSecSMIFlash uses the following direct data movements:
+
+| HOB offset | Size | Observed use |
+|---|---:|---|
+| `+0x30` | `0x20` | Copied to global buffer `0xAD70`; used as a 32-byte expected digest in a later SMM verification path. |
+| `+0x50` | `0x20` | Copied to global buffer `0xA900`. |
+| `+0x70` | `0x20` | Copied to global buffer `0xA940`. |
+| `+0xBC` | `1` | Read as a byte and passed onward in the subsequent initialization path. |
+| `+0xC0` | `0x200` | Copied to global buffer `0xA960`. |
+
+These are usage-based field descriptions only. The semantic names and intended contents of the fields remain unknown.
+
+The standard `EFI_HOB_GUID_TYPE` header occupies `0x18` bytes, so HOB offset `+0x30` is payload offset `+0x18). This explains why the digest field is not at the beginning of the HOB payload.
+
+### Implication for VerifyRomImage
+
+VerifyRomImage compares its computed 32-byte digest with the bytes at `+0x30) of the structure found through its matching GUID lookup. SecSMIFlash independently copies the same HOB offset `+0x30) into `0xAD70), which is later used as an expected digest in its own verification path.
+
+**Confirmed:** both modules consume the same GUID Extension HOB format and use HOB offset `+0x30) as a 32-byte digest input/reference in their respective code paths.
+
+**Not confirmed:** that both modules hash the same source object, that their checks are invoked in the same boot/runtime phase, or that the HOB is created by either module. No HOB producer has been identified.
+
+The repository's historical investigation log also records negative checks of selected candidate modules (including BiosGuardPolicyOverride and BiosGuardPeiApRecoveryCapsule), but those are bounded negative results, not proof that no producer exists elsewhere in the firmware.

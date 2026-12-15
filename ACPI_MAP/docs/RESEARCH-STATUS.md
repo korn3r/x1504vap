@@ -547,3 +547,13 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 ### 4.33 Event 0x9D mapped from DSDT `_Q69` to DesktopFan reconciliation
 
 **Status:** Confirmed static cross-layer mapping. DSDT `_Q69` (line 143519) calls `QLIB(0x34)`; QLIB case `0x34` (line 143266) sends `ATKD.IANE(0x9D)` when `ATKP` is set. The WMI callback/driver queue/IOCTL `0x222408` path preserves this event code as DWORD `0x9D`. `AsusOptimization.exe` dispatcher selector `0x9D` maps to `0x140005D7F`, which calls `0x14001D1C0` with the queue worker's second dispatcher argument zero, selecting the DesktopFan normalization/reconciliation branch rather than the explicit setter path. Linux generic ASUS WMI keymap maps `0x9D` to `KEY_FN_F`; no Windows runtime behavior or fan-mode change was observed. See [Event 0x9D crosswalk](../research/windows-driver-9d-fn-f-desktopfan-crosswalk.md).
+
+
+
+### 4.34 DesktopFan subscriber notification fan-out traced
+
+**Status:** Confirmed static PE/disassembly path. `0x14001D1C0` walks the global pointer array at `0x14009AA70`, bounded by count `0x14009AAF0`. For matching records with a non-null handle at `record+0x10`, it stores the selected DesktopFan DWORD at `record+0x64` and calls imported `SetEvent` (IAT `0x140073628`) on that handle. Both explicit setter and normalization/reconciliation branches contain this pattern. The entries are therefore event-handle subscriber records, not function-pointer callbacks.
+
+**AML source cross-check:** `_Q69` belongs to `\\_SB.PC00.LPCB.EC0` and submits event `0x9D` through `QLIB(0x34)` under the `ATKP` gate. Sibling handlers `_Q6A`, `_Q6B`, and `_Q6C` submit `0x7C`, `0xCA`, and `0xCB`, respectively.
+
+**Pending:** Meaning of the shared-data DWORD read at `0x7FFE02D8`; subscriber record allocation/insertion/removal; the consumers that wait on these handles; and the physical EC condition that triggers query `0x69`. See [DesktopFan subscriber notification follow-up](../research/windows-driver-desktopfan-notification-subscribers-followup.md).

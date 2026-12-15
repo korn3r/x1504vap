@@ -162,7 +162,209 @@ For the examined DSDT request `(0x9603, 1, 0x00110018, 1)`, callback `0x1600` se
 
 **Evidence:** `collected-bios315/AsusWmiToProtocol/disassembly.asm` around `0x12A8–0x1308` (SMM Base2 / SMST acquisition), `0x16A4–0x16C0` (Boot Services lookup of the `3FCA54F6-...` interface), `0x17A5–0x17ED` (custom-GUID lookup and registration), and `0x1600–0x1642` (callback); `raw-sections.txt` `.data` VMA `0x2000–0x2160`; `sha256.txt`; `AsusSmmService.asm` around `0x16A5–0x1714`.
 
-### 5.4 Scope of the interface search
+### 5.4 Confirmed additional consumer — AsusFnLockOption (different keys)
+
+PE32 SHA-256: `57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591`.
+
+- The `.data` image contains the exact registration-interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76` at VMA `0x2000`.
+- The module obtains `EFI_SMM_BASE2_PROTOCOL` through Boot Services `LocateProtocol` and obtains the SMST pointer using `GetSmstLocation`; the cached SMST pointer is used at RVA `0x1611` to call `EFI_SMM_SYSTEM_TABLE2.SmmLocateProtocol` (`+0xD0`) with the GUID at `0x2000`.
+- The returned interface pointer is used at RVA `0x1666` to call method `+0x10`, matching the AsusSmmService registration helper.
+- The two-entry registration table begins at VMA `0x20B0`:
+
+| Entry VMA | Key DWORD 0 | Key DWORD 1 | Callback RVA |
+|---:|---:|---:|---:|
+| `0x20B0` | `0x00009601` | `0x00100023` | `0x1680` |
+| `0x20C0` | `0x00009602` | `0x00100023` | `0x175C` |
+
+**Conclusion:** AsusFnLockOption is a confirmed consumer of the same interface, but neither registration is the FanOverboost key `(0x9603, 1)`. The callback semantics are not decoded in this pass.
+
+**Evidence:** normalized object disassembly `FW_DUMP/objdump-archive/objects/57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591/disassembly.asm` around `0x12A8–0x1308`, `0x15F9–0x166D`, and `.data` VMA `0x2000–0x20C8`.
+
+### 5.5 Scope of the interface and key search
+
+The normalized manifest contains **62 PE32 images with an MM dependency section**. All 62 corresponding object disassemblies were scanned byte-by-byte across their decoded sections for the exact registration-interface GUID and the literal key prefix `03 96 00 00`.
+
+Results:
+- Exact GUID occurrences were found in five images: `AsusSmmService` (provider), `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, `AsusWmiToProtocol`, and `AsusFnLockOption` (four confirmed consumers).
+- The literal key prefix `03 96 00 00` was found only in `AsusWmiToProtocol`, at VMA `0x2130`, `0x2140`, and `0x2150`. Only the first record is the exact key `(0x9603, 1)`; the next two are selectors 2 and 3.
+- No other one of the 62 MM-dependency PE32 images contained the exact GUID bytes or literal `0x9603` key prefix in its decoded sections.
+
+This is a strong bounded negative result for the **62 MM-dependency PE32 candidates**, not for all 421 PE32 images in the manifest. It also cannot exclude a GUID/key constructed dynamically, passed through another module, or registered by a PE image without an MM dependency section. The 62-image scan does not establish that the `AsusWmiToProtocol` callback is the only runtime registration.
+
+A repository-wide text search for the exact GUID byte sequence found four firmware-image text artifacts: `AsusSmmService`, `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusWmiToProtocol`. The first is the provider; the other three have confirmed GUID-lookup / method-`+0x10` consumer paths as described above. `AsusWmiToProtocol` uses a vendor-interface method at `+0xD0`, whose formal type is not established.
+
+This is a bounded search of the checked-in textual dumps, not an exhaustive binary scan of all 421 PE images listed by the normalized manifest. The normalized archive records the 421 PE inventory and object disassemblies, but does not include every original PE32 body or every module's raw `.data` bytes. A duplicate registration in an unarchived image or a GUID constructed dynamically is not excluded.
+## 6. Current evidence classification
+
+### Confirmed
+
+- DSDT FanOverboost fallback sends SMI command `0xAA`.
+- Request fields for the examined call are `(0x9603, 1, 0x00110018, 1)`.
+- AsusSmmService handles SMI `0xAA`.
+- AsusSmmService dispatches internal callbacks by the first two request DWORDs.
+- AsusSmmService publishes the registration helper as method `+0x10` of protocol GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`; AsusWmiAtkDxeSmmCoreBin and AsusWMIMethod are confirmed consumers under other keys.
+- AsusWmiToProtocol locates that interface and calls method `+0x10` at RVA `0x17E2`; its `.data` table at VMA `0x2130` contains the exact registration `(0x9603, 1) → callback 0x1600`.
+- PchSmiDispatcher is a generic SMI callback dispatcher.
+
+### Strong inference, not yet closed
+
+- The `AsusWmiToProtocol` callback registration is the callback intended to service the Windows FanOverboost request. Its exact key matches, but its code rejects the examined payload pair and has no direct hardware side effects.
+- The request's last two DWORDs, `0x00110018` and `1`, are callback parameters rather than registration-key components.
+
+### Unknown
+
+- Whether a PE image outside the 62 MM-dependency candidates, or code that constructs the key dynamically, also registers `(0x9603, 1)`. The bounded 62-image scan found no second literal registration.
+- Whether callback `0x1600` is the only `(0x9603, 1)` callback. Its inspected body tests payload pairs and returns a Boolean-like result; it does not change hardware.
+- Which callback, if any, implements the actual FanOverboost profile operation and what hardware state it changes.
+- Whether the two wrapper modules are relevant to this key or only generic infrastructure.
+- Whether the `SmmRsTableGuid` lookup paths in these modules participate in the FanOverboost SMI `0xAA` registration path.
+
+## 7. Current next targets for the FanOverboost registration trace
+
+The initial disassembly batch is archived. The key registration has now been found in `AsusWmiToProtocol`; the remaining task is to determine whether another module also registers `(0x9603, 1)` and whether another callback implements the profile operation.
+
+Priority:
+1. **Completed:** identify the AsusSmmService interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`, method `+0x10` (`0x15A0`), and method `+0x18` (`0x158C`). AsusWmiAtkDxeSmmCoreBin provides a confirmed consumer/call-signature example for the different key `(0x96FA, 2)`.
+2. **Completed for the MM-dependency subset:** all 62 PE32 candidates were scanned; the interface GUID occurs only in the provider and four consumers (`AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, `AsusWmiToProtocol`, `AsusFnLockOption`). The literal `0x9603` key prefix occurs only in `AsusWmiToProtocol`.
+3. Determine whether any PE32 image outside the 62 MM-dependency candidates or any dynamically constructed key registers a duplicate `(0x9603, 1)` callback. Keep this as an open boundary rather than a negative claim.
+4. Analyze the `AsusWmiToProtocol` callbacks `0x1474` and `0x152C` for the adjacent `(0x9603, 2)` / `(0x9603, 3)` selectors, and determine whether callback `0x1600` is a filter or part of a multi-callback operation.
+5. Keep `AsusWmiAtkDxeSmmCoreBin` / SMI `0xAB` separate unless a concrete interface or call-path link to SMI `0xAA` is found.
+
+Do not infer that a module registers the FanOverboost handler merely because it searches for `SmmRsTableGuid` or obtains a generic SMM interface.
+
+### 7.1 Bounded screening of three archived candidates
+
+The following PE32 images were checked against the confirmed AsusSmmService interface GUID and the literal FanOverboost key values:
+
+| Module | PE32 SHA-256 | Result |
+|---|---|---|
+| `AsusAppDxeSmm` | `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903` | No contiguous copy of GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76` found in the archived raw sections; no literal `0x9603` / `0x96FA` in the disassembly. |
+| `AsusDxeSmmNvram` | `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76` | Same bounded negative result. |
+| `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` | Same bounded negative result. |
+
+This does **not** prove that these modules never call the helper: a GUID may be constructed on the stack, passed through another wrapper, or obtained through an already-held interface pointer. It only records the absence of the exact contiguous GUID bytes in the archived raw sections and the absence of those literal key strings in the examined disassemblies. The `+0xA8`, `+0xD0`, and `+0x140` call sites in these modules still require base-pointer provenance before classification.
+## 8. Existing disassembly artifacts
+
+The relevant FFS PE32 bodies are archived under `FW_DUMP/asus-smm-analysis-archive/ffs/<Module>/`. The initial four-module objdump batch is already present:
+
+| Module | PE32 SHA-256 | Disassembly |
+|---|---|---|
+| `AsusAppDxeSmm` | `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903` |
+| `AsusDxeSmmNvram` | `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76` |
+| `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` |
+| `AsusSampleSmmWrapperPkg` | `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01` |
+
+For each module, the corresponding `disassembly/<Module>-objdump.txt` and `disassembly/<Module>-input-sha256.txt` are stored in the archive. Existing full listings for `AsusSmmService`, `PchSmiDispatcher`, `NbSmi`, and `SleepSmi` are also retained. These are disassembly artifacts, not proof that any registration path executes at runtime.
+
+## 9. Completed first batch
+
+The four outputs listed above were generated and committed to the repository. No further regeneration is needed unless the input PE32 body changes. The next useful work is static call-path tracing against the already archived listings, preserving:
+- the exact input PE32 SHA-256;
+- the call-site RVA and disassembled context;
+- the source of the interface/base pointer;
+- the method-table slot and its verified protocol type;
+- the callback pointer and both registration-key DWORDs;
+- whether the conclusion is confirmed, inferred, or still unknown.
+
+Do not duplicate firmware binaries or regenerate already archived full listings as a substitute for tracing the registration call.
+
+## 10. Follow-up: GUID 395C33FE-287F-413E-A055-8088C0E1D43E
+
+**Working symbol name:** `SmmRsTableGuid`, found in a third-party IDA naming database. This is a name association, not proof of the firmware interface's semantics.
+
+EFI GUID bytes:
+`FE 33 5C 39 7F 28 3E 41 A0 55 80 88 C0 E1 D4 3E`
+
+### Provider-array record layout
+
+The examined consumers use a repeated record layout:
+
+| Offset | Meaning observed |
+|---:|---|
+| `+0x00` | GUID, 16 bytes |
+| `+0x10` | interface pointer |
+| stride | `0x18` |
+
+Common provider-object fields:
+- `+0x98`: record count
+- `+0xA0`: record-array pointer
+
+The exact owner/type of this provider object is not yet established. Treat the field interpretation as a repeated binary-layout observation, not a named UEFI protocol definition.
+
+### AsusSmmService
+
+PE32 image SHA256:
+`c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9`
+
+Relevant constants:
+- VMA `0x2040`: first QWORD of target GUID
+- VMA `0x2048`: second QWORD of target GUID
+
+At `0x14D0–0x1511`, code obtains the provider object from global `0x2168`, reads count at `+0x98` and array at `+0xA0`, then compares each record's first two QWORDs against `0x2040/0x2048`, advancing by `0x18`.
+
+Important qualification: this particular loop does **not** load `record+0x10` or branch differently on a match. Both match and exhausted-search paths reach `0x1511`. It proves a GUID comparison/search in the provider array, but by itself does not prove that the matched interface is consumed.
+
+The subsequent code at `0x1511–0x1550` checks global `0x2178`. If it is null, it calls method `+0x140` on the interface at global `0x2160`, passing GUID at `0x2080` and output pointer `0x2178`; on success it invokes the returned interface's method at offset `+0` with GUID at `0x2180`. Then code at `0x1552–0x1569` calls method `+0xD0` on the object at `0x2168`, using GUID at `0x2050` and output pointer `0x21E0`.
+
+The distinct function at `0x1A60` searches the provider array using GUID at `0x2060/0x2068` (not the target GUID at `0x2040/0x2048`) and, on match, caches `record+0x10` in global `0x2170`. Do not conflate these two lookups.
+
+### CryptoSMM
+
+PE32 image SHA256:
+`b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37`
+
+Two copies of the target GUID:
+- VMA `0xE070`: used by the provider-array scan at `0x1499–0x14BC`.
+- VMA `0xE178`: passed to the 16-byte comparison helper `0x249C` by function `0x26D0`.
+
+Function `0x26D0`:
+1. Reads provider object from global `0xEA68`.
+2. Reads array pointer from `[object+0xA0]` and count from `[object+0x98]`.
+3. Compares each record's first 16 bytes with GUID at `0xE178`, stride `0x18`.
+4. On match returns QWORD at `record+0x10`; otherwise returns zero.
+
+Caller at `0x230A` invokes `0x26D0`. It tests the returned pointer and, when nonzero, selects it over the previous value in global `0xEA98`, then stores the selected pointer back. This confirms an actual interface lookup/selection path for the target GUID in CryptoSMM. A later full-file trace found no subsequent read or indirect call through `0xEA98`; therefore, invocation of a method through the selected pointer is not established. See [the downstream pointer trace](smm-runtime-services-shadow-table.md#321-cryptosmm-downstream-pointer-trace-follow-up).
+
+The separate scan at `0x1499` compares the GUID at `0xE070` against provider records, but the shown path does not extract `record+0x10`; do not assume it is the same operation as `0x26D0`.
+
+### AsusSampleSmmWrapperPkg
+
+PE32 image SHA256:
+`b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01`
+
+- VMA `0x4030`: target GUID used by scan at `0x140C–0x1452`. This loop compares record GUIDs but does not extract the interface pointer in the shown range.
+- VMA `0x40D0`: target GUID passed to comparison helper `0x2A30`.
+- The caller's match path at `0x2A28` returns `[record+0x10]`; record stride is `0x18`.
+
+Thus the second path is a confirmed interface lookup returning the associated pointer. Its caller and downstream interface method usage still need analysis.
+
+### Evidence classification and limitations
+
+**Confirmed**
+- The target GUID occurs in multiple firmware modules and is used in provider-array GUID comparisons.
+- CryptoSMM function `0x26D0` returns the interface pointer associated with a matching target GUID record; caller `0x230A` uses that result during initialization.
+- AsusSampleSmmWrapperPkg has a second lookup path that returns `record+0x10`.
+- AsusSmmService and CryptoSMM each contain additional target-GUID scans that do not, in the shown code, extract the interface pointer.
+
+**Inferred**
+- These modules share or consume a common GUID-indexed interface registry/table.
+- The provider object may be a generic ASUS MM interface registry. Its formal protocol/type is not identified.
+
+**Unknown**
+- Whether the `AsusWmiToProtocol` registration is the only registration for `(0x9603, 1)` and which callback, if any, implements the actual profile operation.
+- Whether the wrapper modules are involved in that registration path or only provide generic infrastructure.
+- Whether the `SmmRsTableGuid` lookup paths participate in FanOverboost SMI `0xAA` registration.
+- Whether the pointer returned by the `AsusModuleToIntSmmWrapper` lookup is consumed downstream.
+
+### Next investigation
+
+Prioritize the publisher side:
+1. **Completed:** RuntimeSmm publishes `SmmRsTableGuid` through SMST `SmmInstallConfigurationTable` and also installs it as a UEFI protocol; see [SMM Runtime Services Shadow Table research](smm-runtime-services-shadow-table.md). This identifies the publisher of the configuration-table entry, not a FanOverboost registration.
+2. Search all firmware PE32 images for the raw GUID and inspect code references, not only dependency metadata or data constants.
+3. **Completed:** trace CryptoSMM's selected `0xEA98` pointer after `0x230A`; no subsequent read or indirect call was found in the complete disassembly.
+4. Trace AsusSampleSmmWrapperPkg's returned interface pointer through its caller.
+5. **Updated:** a concrete path now connects `AsusWmiToProtocol` to AsusSmmService registration key `(0x9603,1)`; determine whether the callback is only a predicate or whether another module registers an additional operation handler.
+
 
 A repository-wide text search for the exact GUID byte sequence found four firmware-image text artifacts: `AsusSmmService`, `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusWmiToProtocol`. The first is the provider; the other three have confirmed GUID-lookup / method-`+0x10` consumer paths as described above. `AsusWmiToProtocol` uses a vendor-interface method at `+0xD0`, whose formal type is not established.
 

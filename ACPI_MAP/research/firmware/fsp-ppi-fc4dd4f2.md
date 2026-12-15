@@ -191,3 +191,20 @@ Updated status:
 - **Confirmed:** a descriptor entry for FC4DD4F2 exists and its PPI field is conditionally populated with an ADLU/PD_T-tagged pointer.
 - **Inferred:** PD_T is likely the FC4DD4F2 data-object variant and belongs to the same tagged-object family as PD_M and PD_S.
 - **Unknown:** formal PPI name, exact PD_T layout, exact relationship to the 0xE0-byte migration source, and external installation path.
+
+
+
+## 9. Dynamic consumer boundary and separate HOB path
+
+The Volume Top full-listing follow-up shows that its descriptor list is passed to a dynamically selected PE/TE image entry point:
+
+- `BC40` obtains the descriptor list from `BA1C).
+- It selects an input structure through descriptor GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4`, or uses a context-pointer fallback.
+- `BFBB` and helpers `C7F0`/`C7A7` inspect the PE/TE image and calculate its entry point.
+- `BC40` invokes that entry point with the processed descriptor list and context.
+
+The dynamic image receives the descriptor containing FC4DD4F2. It is a plausible consumer or installer, but its identity and InstallPpi() behavior are not yet known.
+
+A separate path obtains a buffer from PPI `9E9F374B-8F16-4230-9824-5846EE766A97`, falling back to `6F8C2B35-FEF4-448D-8256-E11B19D61077`, and stores it in a GUID HOB `1BA0062E-C779-4582-8566-336AE8F78F09`. Helper `C02E` can retrieve that HOB payload. The current direct call graph does not connect `C02E`/`C38E` to the `BFBB` image-entrypoint path; do not assume the HOB payload is the PE/TE image passed to the dynamic entry point.
+
+The next investigation should identify the source structure passed to `BFBB`, recover the dynamically invoked image, and search for the actual InstallPpi() call that consumes the FC4DD4F2 descriptor.

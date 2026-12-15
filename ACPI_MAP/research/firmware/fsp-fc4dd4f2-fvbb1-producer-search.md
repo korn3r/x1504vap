@@ -510,3 +510,66 @@ The third use is especially important: at this call site the address is treated 
 2. Disassemble the complete routine beginning at `0xFFFFDB70), including the loop following the first `MOVSL`, to determine the copy length and destination structure.
 3. Disassemble the routine at `0xFFFFBA1C` to identify the object returned in `ESI` before the `52888EAE` check.
 4. Keep the FC4DD4F2 provider unresolved; none of these snippets demonstrates an InstallPpi() descriptor for that GUID.
+
+
+## 17. Helper implementation review and IDTR-derived service access
+
+The next disassembly pass examined the implementations around `0xFFFFC091`, `0xFFFFC401`, and `0xFFFFC49C`, plus the GUID-copy sequence at `0xFFFFDB70`.
+
+### GUID equality helper at `0xFFFFC49C`
+
+The function compares four consecutive DWORDs:
+
+```asm
+mov eax, [ecx]
+cmp eax, [edx]
+...
+mov eax, [ecx+0x0C]
+cmp eax, [edx+0x0C]
+```
+
+It returns `AL=1` only if all 16 bytes match; otherwise it returns `AL=0`. This is a confirmed 16-byte equality helper and is consistent with GUID comparison. The call at `0xFFFFBC68` therefore compares the 16-byte value at `[EDI-4]` with the GUID at `0xFFFFE1C0` (`52888EAE-5B10-47D0-A87F-B822ABA0CAF4`).
+
+### IDTR-derived interface calls in `0xFFFFC091`
+
+The function executes `SIDT` into a local 6-byte descriptor, reads a pointer-sized value derived from the IDTR base, dereferences it, and calls the function pointer at offset `+0x20` of the resulting interface/table. If that call returns success, it makes another indirect call through the first field of a returned object. It handles `EFI_NOT_FOUND` (`0x8000000E`) distinctly and, on one path, calls a helper at `0xFFFFC444` before retrying.
+
+This establishes an IDTR-derived service/interface dispatch sequence. It does **not** yet establish the identity of the interface, the meaning of its `+0x20` slot, or that the call is PEI LocatePpi(). The earlier description of this path as a possible GUID-keyed lookup remains a hypothesis, not a confirmed API identification.
+
+### Helper at `0xFFFFC401)
+
+The function receives a GUID-like pointer in `ECX`, another pointer/value in `EDX`, and a third stack argument. It calls `0xFFFFC3C8` with an address derived from the third argument plus `0x18`. If a non-NULL object is returned, it copies 16 bytes from the supplied GUID pointer into the object at offset `+8` using `0xFFFFC483`. It then conditionally calls `0xFFFFC46D` with the object field at offset `+0x18`, the value in `EDX`, and the third argument.
+
+The copy operation is confirmed. The meaning of the allocated/returned object, the `+0x18` field, and the final helper call are not yet established. In particular, this is not sufficient evidence that `C401` registers or locates a PEI PPI.
+
+### GUID copy at `0xFFFFDB82`
+
+The sequence loads `ESI=0xFFFFE1E0`, sets `EDI` to a stack destination, and executes four `MOVSL` instructions. In this exact sequence, four DWORDs (16 bytes) are copied from `0xFFFFE1E0` to the destination. The source bytes are the GUID `1BA0062E-C779-4582-8566-336AE8F78F09`.
+
+This is a concrete use of the GUID bytes as a 16-byte data value copied into a local structure. It does not show a 0xE0-byte copy and must not be conflated with the separate RomDataMigration block relocation.
+
+### Evidence assessment
+
+**Confirmed**
+- `0xFFFFC49C` performs a 16-byte equality comparison.
+- The `0xFFFFBC68` call compares a value at `[ESI+4]` (equivalently `[EDI-4]` after `EDI=ESI+8`) with GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4`.
+- `0xFFFFC091` obtains an interface/table pointer through data derived from `SIDT` and invokes its slot at offset `+0x20`.
+- `0xFFFFC401` copies 16 bytes from its GUID argument into a returned object's offset `+8`.
+- The `0xFFFFDB98–0xFFFFDBA1` sequence copies exactly 16 bytes from `0xFFFFE1E0`; it does not copy the 0xE0-byte migration block.
+
+**Inferred**
+- The IDTR-derived dispatch and GUID comparisons likely implement a firmware-specific discovery or registration mechanism. Its exact abstraction remains unknown.
+
+**Unknown**
+- The identity and layout of the IDTR-derived interface/table.
+- Whether the `+0x20` call is a PEI service, another firmware service, or a private interface method.
+- The semantic type of the object returned by `C3C8` and modified by `C401`.
+- Whether any of these paths are related to the FC4DD4F2 PPI consumer.
+
+### Next disassembly targets
+
+1. Obtain the complete function beginning at `0xFFFFC3C8`, including its prologue and all callers; the current excerpt begins inside it.
+2. Obtain the complete `0xFFFFC46D` and `0xFFFFB128` helpers to resolve the final `C401` operation.
+3. Extend the `0xFFFFC091` disassembly through its epilogue and inspect the caller at `0xFFFFC13E` in full, including the values read from the IDTR descriptor.
+4. Continue `0xFFFFBA1C` beyond `0xFFFFBA80` to identify the object whose field is compared with GUID `52888EAE`.
+5. Do not assign a producer role to this Volume Top File image until a concrete FC4DD4F2 descriptor or provider registration is found.

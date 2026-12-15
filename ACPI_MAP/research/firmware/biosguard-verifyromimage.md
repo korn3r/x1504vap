@@ -1914,3 +1914,93 @@ These findings broaden the F894 dependency footprint into platform initializatio
 - The additional platform and VT-d modules above are consumers/notification registrants.
 - No non-NULL F894 interface implementation has been found.
 - Whether PeiCore's NULL-interface descriptor is accepted as a marker PPI remains unverified in this firmware.
+
+
+## 2026-12-15 FSP Notification Callback Reconstruction
+
+This pass follows the callback addresses in the FSP notification descriptors rather than treating `NotifyPpi()` registration as evidence of a provider. All addresses below are disassembly virtual addresses within the corresponding image.
+
+### 1. FspGlobalDataInitPei: F894 notification caches a different PPI interface
+
+Object SHA-256:
+
+`1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a`
+
+Disassembly blob SHA:
+
+`1602fa3c5310c423501612004ac24f80f2133deb`
+
+The previously identified F894 notification descriptor is submitted through PEI Services slot `+0x24` at `0xFFB38B2B-0xFFB38B36`; its callback pointer is `0xFFB38B46`.
+
+The callback at `0xFFB38B46`:
+- recovers the PEI Services pointer using the SIDT-based mechanism;
+- calls PEI Services slot `+0x20` (`LocatePpi()`) with GUID pointer `0xFFB38C4C);
+- on a non-negative lookup result, stores the returned interface pointer at `0xFED00148`;
+- returns zero.
+
+The GUID at `0xFFB38C4C` is the separately installed PPI `A9B114C4-C16E-4B4B-8D25-DC0A97B64491`, not `F894643D-...`. The module's installation path for A9B114C4 is visible at `0xFFB38AF9-0xFFB38B1C`; the F894 notification registration follows at `0xFFB38B22-0xFFB38B36`.
+
+**Confirmed by disassembly:** FspGlobalDataInitPei installs A9B114C4 and registers an F894 notification. Its F894 callback locates A9B114C4 and, when found, caches that interface pointer at `0xFED00148`.
+
+**Not established:** whether the callback is delivered on the user's actual boot, or the semantic name and full contract of the A9B114C4 interface.
+
+### 2. SiInitPreMemFsp: F894 callback performs a separate PPI and record lookup
+
+Object SHA-256:
+
+`a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`
+
+Disassembly blob SHA:
+
+`e55333b44660194196a9331a78e69e772a782154`
+
+The F894 notification descriptor points to callback `0xFFB3D10B`. Its callback path includes:
+
+1. A call through helper `0xFFB48792`, which invokes PEI Services slot `+0x20` (`LocatePpi()`), using GUID pointer `0xFFBCE290`.
+2. A call through helper `0xFFB443F2`, using GUID pointer `0xFFBCE420` and the interface returned by the preceding lookup.
+3. A call to helper `0xFFB3D09C`, which repeats the PPI lookup and record lookup, tests a byte at offset `+0x1C` in the selected record, and conditionally invokes a function pointer at record offset `+0x38` with argument `2`.
+
+Helper `0xFFB443F2` is a custom counted-record search in the inspected code: it reads a count at object offset `+0x1E`, traverses records beginning at object offset `+0x24), advances by each record's 16-bit length field at `+0x02`, and compares a GUID at record offset `+0x08`. This is not a PEI Services `NotifyPpi()` or `LocatePpi()` call.
+
+**Confirmed by disassembly:** the F894 callback performs a LocatePpi operation for the GUID at `0xFFBCE290`, then searches the returned object's counted records using the GUID at `0xFFBCE420`. The selected record's fields influence a later conditional function-pointer call.
+
+**Unknown:** the decoded values and semantic identities of both GUIDs, the interface contract, and the meaning of the record fields. The record search is not classified as a HOB search.
+
+### 3. FspInitPreMem: callback consumes an interface cached at 0xFED00148
+
+Object SHA-256:
+
+`ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`
+
+Disassembly blob SHA:
+
+`7a3b8b75ff7c18798f6cf0639e65b0968da880ac`
+
+The F894 dispatch-notification descriptor at `0xFFBDC688` points to callback `0xFFBD6F20`. A separate routine beginning at `0xFFBD70A4` submits that descriptor through PEI Services slot `+0x24` at `0xFFBD7207-0xFFBD7212`.
+
+The callback at `0xFFBD6F20`:
+- reads the shared pointer at `0xFED00148`;
+- calls helper `0xFFBD6C6C`;
+- that helper calls `0xFFBD721E`, which obtains a list pointer through interface method offset `+0x30`;
+- it then calls `0xFFBD726A` to search the returned list for a GUID Extension HOB using the GUID stored at `0xFFBDC348`;
+- the callback tests fields in the returned object and follows allocation and data-processing paths when the relevant conditions are met.
+
+The callback and the separate notification-registration routine therefore share a concrete static dependency on the pointer stored at `0xFED00148`. The preceding FspGlobalDataInitPei callback is one identified code path that writes this location, using the A9B114C4 PPI interface.
+
+**Confirmed by disassembly:** FspInitPreMem registers an F894 dispatch notification; its callback consumes the interface pointer at `0xFED00148`, obtains a list through method `+0x30`, and searches it for a GUID Extension HOB.
+
+**Unknown:** the semantic identity of the HOB GUID at `0xFFBDC348`, the full interface contract, and whether this callback is dispatched at runtime on the target machine.
+
+### 4. Updated interpretation
+
+The FSP callback evidence shows that F894 is used as a notification trigger by several modules, while callback work can depend on other PPIs, shared interface pointers, and HOB/record data. In particular, the FspGlobalDataInitPei callback does not locate F894 itself; it locates A9B114C4 after the F894 notification.
+
+This does not identify a non-NULL provider for `F894643D-...`. The only identified installation attempt remains the PeiCore descriptor with a NULL interface pointer. No conclusion is made about successful runtime installation or notification delivery.
+
+### 5. Next steps
+
+1. Decode the GUID bytes at `0xFFBCE290` and `0xFFBCE420` in SiInitPreMemFsp, then trace their providers and consumers.
+2. Decode the GUID at `0xFFBDC348` and reconstruct the HOB fields consumed by FspInitPreMem.
+3. Trace all writers/readers of `0xFED00148` across the FSP images to establish the complete interface hand-off.
+4. Continue the corrected IA32 `InstallPpi()` descriptor scan for a non-NULL F894 interface provider.
+5. Keep static callback registration, possible callback execution, and runtime-observed dispatch as separate evidence levels.

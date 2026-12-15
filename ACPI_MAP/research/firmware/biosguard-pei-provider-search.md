@@ -60,3 +60,22 @@ The IA32 `DxeIpl` image in `FV_FSP_S` is a separate object from the active `FV_B
 
 This is another F894 consumer. The same image contains an `InstallPpi()` wrapper at `0xFFA82BB2`, but no call to that wrapper was identified in the inspected code; the F894 GUID is used by the `LocatePpi()` path, not demonstrated as an installed PPI.
 
+
+
+## 2026-12-15 FSP Callback Follow-up
+
+The first callback-reconstruction pass is recorded in [biosguard-verifyromimage.md](biosguard-verifyromimage.md).
+
+- `FspGlobalDataInitPei` installs `A9B114C4-C16E-4B4B-8D25-DC0A97B64491`, registers an F894 notification, and its F894 callback locates A9B114C4 and stores the interface pointer at `0xFED00148`.
+- `SiInitPreMemFsp`'s F894 callback locates another PPI and searches a counted record collection using a second GUID. Both GUID values and the interface semantics remain unresolved.
+- `FspInitPreMem` registers an F894 dispatch notification. Its callback consumes the interface pointer at `0xFED00148`, obtains a list through interface method `+0x30`, and searches for a GUID Extension HOB whose GUID remains undecoded.
+
+These are static code-path findings only. They do not prove that the F894 notification is delivered during a boot on the target machine, and they do not identify a non-NULL F894 provider.
+
+## Revised Next Steps
+
+1. Decode and trace the SiInitPreMemFsp GUIDs at `0xFFBCE290` and `0xFFBCE420`.
+2. Decode the FspInitPreMem HOB GUID at `0xFFBDC348` and map the fields consumed by its callback.
+3. Trace all writers/readers of shared pointer `0xFED00148` across the FSP images.
+4. Continue the corrected IA32 `InstallPpi()` descriptor scan for a non-NULL F894 interface provider.
+5. Keep static registration, possible callback execution, and runtime-observed dispatch as separate evidence levels.

@@ -1770,3 +1770,12 @@ Consequences for the application-side flow:
 - `0x14001D4E0` is a registry readback helper: it uses the string at `0x14007FB88`, returns zero by default, and accepts only DWORD values 0..3. The value-name literal remains undecoded; do not identify it as QuietFan/QuietFanDC yet.
 
 **Evidence status:** Confirmed static AML and PE control/data flow; inferred behavior is conditional on successful WMI transport. No runtime execution or state-changing operation was performed. Full evidence and helper details: [ATKD Device IDs 0x0011001A / 0x0011001C Follow-up](windows-driver-11001a-11001c-followup.md).
+
+
+#### 13.11.18. Registry identity behind the 0x0011001C helper
+
+The previously unresolved UTF-16 literal at VA `0x14007FB88` has been decoded directly from the checked-in PE image using the PE section map: it is `DesktopFan`. The registry-open helper `0x140044430` uses the UTF-16 subkey at VA `0x140085880`, decoded as `HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys`; the query helper `0x140044520` calls `RegQueryValueExW`.
+
+Thus `0x14001D4E0` reads the `DesktopFan` DWORD from the ASUS Keyboard Hotkeys registry key, accepts values 0..3, and defaults to zero. This is not the `QuietFan` or `QuietFanDC` value. The driver-side code then uses this value in the `0x0011001C` state-selection path, but the inspected DSDT's DEVS handler for `0x0011001C` still returns zero without visible side effects.
+
+**Evidence status:** Confirmed PE image bytes + section mapping + static disassembly. Runtime registry contents and Windows execution remain unobserved.

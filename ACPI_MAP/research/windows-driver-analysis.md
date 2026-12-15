@@ -246,11 +246,11 @@ The `0x22240C` handler:
 
 This establishes a user-mode IOCTL entry point into the driver's WMI execution path. It does not yet identify the user-mode caller, the actual method IDs used, or which WMI instance is selected.
 
-### 3.5. WMI instance name and request IDs — pending
+### 3.5. WMI instance name and request IDs — status updated in Section 12
 
-The helper constructs a `UNICODE_STRING` using a constant at `0x140003100`. The actual string has not yet been extracted.
+The helper constructs a `UNICODE_STRING` using a constant at `0x140003100`. The string and its use as the `IoWMIExecuteMethod` instance argument are resolved in Section 12.
 
-The method ID and buffer sizes are supplied by the request descriptor, so the helper itself does not hard-code a single WMI method ID. The next static steps are to decode the instance-name constant and trace every caller of the IOCTL path and the request descriptor.
+The method ID and buffer sizes are supplied by the request descriptor, so the helper itself does not hard-code a single WMI method ID. The application-side transport wrapper and payload-copy behavior are further resolved in Section 13.7; the semantic mapping of individual method IDs and their payloads remains an active task.
 
 ## 4. Primary Research Priority
 
@@ -308,7 +308,7 @@ The work should proceed in evidence-driven layers:
 - [ACPI research status](../docs/RESEARCH-STATUS.md)
 
 
-## 2.6. AsusOptimization.exe — user-mode WMI bridge and configuration-directory check
+## 8. AsusOptimization.exe — user-mode WMI bridge and configuration-directory check
 
 **Evidence files:**
 - `windows-drivers/AsusOptimization/AsusOptimization.exe`
@@ -316,7 +316,7 @@ The work should proceed in evidence-driven layers:
 - `windows-drivers/AsusOptimization/AsusOptimization-api-calls.txt`
 - `win-drv-dump.txt`
 
-### 2.6.1. Connection to AsusWmiAcpi.sys
+### 8.1. Connection to AsusWmiAcpi.sys
 
 Static analysis of `AsusOptimization.exe` identified a low-level helper at VA `0x140006C40` that constructs a request and calls `DeviceIoControl` with IOCTL `0x22240C`. Its arguments are:
 
@@ -334,7 +334,7 @@ Two wrappers were identified:
 
 This matches the `0x22240C` IOCTL bridge in `AsusWmiAcpi.sys`, which passes the MethodId and payload to `IoWMIExecuteMethod`.
 
-### 2.6.2. WMI identity and ACPI correlation
+### 8.2. WMI identity and ACPI correlation
 
 The driver opens WMI method GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66` with execute access. It also registers for notifications using GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C`.
 
@@ -342,7 +342,7 @@ Both GUIDs match entries in the `_WDG` buffer of DSDT device `ATKD` (`_HID = "PN
 
 The DSDT `ATKD.WMNB` dispatcher recognizes MethodIds including `INIT`, `BSTS`, `SFUN`, `WDOG`, `OSVR`, `DSTS`, and `DEVS`. The EXE callsite dump contains calls using these methods. For `DSTS` and `DEVS`, the Device ID is a separate payload field, not the WMI MethodId.
 
-### 2.6.3. Device ID observations
+### 8.3. Device ID observations
 
 The EXE callsites include numerous Device IDs passed to `DSTS` and `DEVS`. A partial extraction is recorded in the analysis notes; dynamic values and indirect call paths mean the lists should not yet be treated as a complete feature map.
 
@@ -361,7 +361,7 @@ Direct DSDT correlations established so far include:
 
 Unknown Device IDs may be routed through the DSDT SMI fallback (`WNVA=0x9603`, operation selector in `WNVB`, Device ID in `WNVC`, followed by `W15H()`). Therefore, an ID without a direct DSDT branch must not automatically be classified as unsupported.
 
-### 2.6.4. Registry-backed application settings
+### 8.4. Registry-backed application settings
 
 A common registry helper at `0x140044430` opens:
 
@@ -396,7 +396,7 @@ HKLM\\SOFTWARE\\ASUS\\ARMOURY CRATE ProArt Service\\ThrottlePlugin\\ROG ATKStatu
 
 That path contains values `ThrottleModeOnAC`, `ThrottleModeOnDC`, and `HasBeenUsed`; it must not be conflated with the ASUS Keyboard Hotkeys key.
 
-### 2.6.5. `InstalledDir` check before configuration refresh
+### 8.5. `InstalledDir` check before configuration refresh
 
 Function `0x140055450` contains a conditional call to the large configuration routine `0x140044C60`. The relevant code is at `0x1400554D3`–`0x1400555BB`.
 
@@ -418,7 +418,7 @@ The string at `0x14007D178` is the terminating UTF-16 NUL of `ConnectorPrompt` (
 
 **Interpretation:** `InstalledDir` is checked against the directory of the running executable. A missing key/value or a directory mismatch triggers the registry configuration routine. This is consistent with configuration refresh/initialization when the installed application location changes. The exact purpose of the global synchronization object and the initialization API at `0x140073620` remain open.
 
-### 2.6.6. Current unresolved points
+### 8.6. Current unresolved points
 
 - Resolve import names for IAT slots `0x140073350`, `0x140073620`, and `0x140073630` from the PE import table.
 - Identify the global synchronization object's creation API and object type.
@@ -428,14 +428,14 @@ The string at `0x14007D178` is the terminating UTF-16 NUL of `ConnectorPrompt` (
 - Continue static analysis of the remaining package executables and kernel drivers; this EXE thread is one part of the wider Windows-driver workstream.
 
 
-## 2.7. AsusOptimization.exe — service lifecycle and driver-notification pipeline
+## 9. AsusOptimization.exe — service lifecycle and driver-notification pipeline
 
 **Evidence files:**
 - `windows-drivers/AsusOptimization/AsusOptimization.exe`
 - `windows-drivers/AsusOptimization/functions2.txt`
 - `windows-drivers/AsusOptimization/AsusOptimization-api-calls.txt`
 
-### 2.7.1. Windows service entry points
+### 9.1. Windows service entry points
 
 The PE import table and disassembly identify the service-control path:
 
@@ -451,7 +451,7 @@ The control handler processes STOP and SHUTDOWN and also recognizes `SERVICE_CON
 
 On the common stop path, the service reports `SERVICE_STOP_PENDING` and signals global event handles at `0x1400982C0` and `0x14009A3C8`. Their exact creation sites and all consumers still need to be mapped.
 
-### 2.7.2. Main worker and driver event registration
+### 9.2. Main worker and driver event registration
 
 The main worker at `0x140002D00` performs the following initialization and coordination:
 
@@ -465,7 +465,7 @@ The main worker at `0x140002D00` performs the following initialization and coord
 
 Relevant synchronization imports include `CreateEventW` (`0x140073620`), `SetEvent` (`0x140073628`), `ResetEvent` (`0x140073658`), `WaitForSingleObject` (`0x140073630`), `WaitForMultipleObjects` (`0x140073678`), and `CloseHandle` (`0x1400732A8`).
 
-### 2.7.3. End-to-end notification path
+### 9.3. End-to-end notification path
 
 The combined DSDT, kernel-driver, and user-mode evidence establishes this notification path:
 
@@ -500,7 +500,7 @@ IOCTL `0x222400` accepts a user event handle, references the event object with `
 
 This is evidence of an event-driven notification bridge, not a polling-only design.
 
-### 2.7.4. Notification dispatcher
+### 9.4. Notification dispatcher
 
 The dispatcher at `0x1400059A0` accepts notification codes in the range `0x4B`–`0xFA`; values outside this range return without normal dispatch.
 
@@ -562,7 +562,7 @@ The recovered handler-address table is:
 
 The byte-to-handler mapping has not yet been fully normalized. Do not infer the meaning of a notification code from its numeric proximity to an ACPI event.
 
-### 2.7.5. Example notification-to-firmware correlations
+### 9.5. Example notification-to-firmware correlations
 
 - DSDT method `_QA0` (source line around 135851 in the inspected DSDT) generates notification `0x57` or `0x58` through `ATKD.IANE`, depending on the `ACAP`/`PWRS` state.
 - `ATKD.IANE(Arg0)` calls `IANQ(Arg0)` and then `Notify(ATKD, 0xFF)`.
@@ -573,7 +573,7 @@ The byte-to-handler mapping has not yet been fully normalized. Do not infer the 
 
 These are event-generation correlations. The final user-visible effect still depends on the corresponding user-mode handler and any subsequent state checks.
 
-### 2.7.6. Hibernate-helper request path — semantics unresolved
+### 9.6. Hibernate-helper request path — semantics unresolved
 
 Dispatcher handler at `0x1400060A9` calls `0x140043DE0` with the notification parameter.
 
@@ -586,9 +586,9 @@ The thread at `0x140043F50` performs timestamp/state checks, compares elapsed ti
 
 **Not established:** no direct call to a confirmed hibernate/suspend API has yet been identified in this path. The log string and helper name are not sufficient to conclude that the machine is hibernated. The import at IAT `0x140073060`, the worker at `0x1400442A0`, and function `0x14002B800` remain to be identified.
 
-## 2.8. AsusOptimization.exe — fan, thermal and audio-related paths
+## 10. AsusOptimization.exe — fan, thermal and audio-related paths
 
-### 2.8.1. DSDT FANL path
+### 10.1. DSDT FANL path
 
 DSDT method `FANL` is reached by `DSTS` Device ID `0x00110019`. In the inspected AML, the active branch is guarded by `If (Ones)`; the sibling `If (Zero)` branches are dead code.
 
@@ -604,7 +604,7 @@ Each of `SD15()`, `WS15()`, and `PF15()` performs 107 EC WRAM writes in the rang
 
 The EC and notification side effects are confirmed by the DSDT. The exact correspondence between application UI labels and all numeric values must be established from the EXE's setting/call paths, not inferred from the AML method names.
 
-### 2.8.2. FanOverboost registry state and profile coordination
+### 10.2. FanOverboost registry state and profile coordination
 
 The UTF-16 registry value name `FanOverboost` occurs at VA `0x14007F5F8`. Helpers `0x140044A10` and `0x140044520` read/write it. Relevant callers include `0x1400042DE`, `0x140018A67`, `0x140018B48`, `0x140018BBE`, `0x1400455EF`, `0x14004756D`, and `0x1400475A4`.
 
@@ -621,7 +621,7 @@ Continuation at `0x140018F70`:
 
 The state machine and its UI semantics remain under investigation.
 
-### 2.8.3. Undocumented DSTS identifiers used by fan/profile logic
+### 10.3. Undocumented DSTS identifiers used by fan/profile logic
 
 Function `0x14001C190` probes DSTS IDs `0x00110053` and `0x00110054`. It checks bit 16 in returned values. The second request uses a 4-byte input and 8-byte output; three 16-bit fields are extracted and stored in globals:
 
@@ -635,7 +635,7 @@ Function `0x14001D5A0` sends DSTS ID `0x00110039`, checks bit 16 and the low 16 
 
 These IDs do not have literal matching cases in the inspected DSDT. The DSDT generic WMI fallback may route supported IDs through SMI command `0xAA`, but that route's support response and SMM-side implementation have not yet been proven for these specific IDs. Their semantic names and effects remain unknown.
 
-### 2.8.4. Audio mute LED helpers
+### 10.4. Audio mute LED helpers
 
 - `0x1400187D0` sends DEVS Device ID `0x00040017` with a 4-byte value to control the microphone mute LED. It logs `Set microphone mute LED`. The DSDT path for this ID writes EC `0x07CE` bit 1 and issues SMI command `0x09020007`.
 - `0x1400188B0` sends DEVS Device ID `0x0004001C` with a Boolean value to control the speaker mute LED. The corresponding DSDT branch has not yet been located.
@@ -644,7 +644,7 @@ These IDs do not have literal matching cases in the inspected DSDT. The DSDT gen
 
 Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverboost` registry state merely because their callsites are adjacent in the binary.
 
-## 2.9. Current Windows analysis status and next actions
+## 11. Current Windows analysis status and next actions
 
 ### Confirmed
 
@@ -667,7 +667,7 @@ Do not conflate the microphone/speaker mute LED paths with the nearby `FanOverbo
 
 
 
-### 3.6. Resolved WMI instance-name initialization
+## 12. Resolved WMI instance-name initialization
 
 The pending instance-name item in Section 3.5 is now resolved from the uploaded driver disassembly and import table:
 
@@ -682,7 +682,7 @@ The pending instance-name item in Section 3.5 is now resolved from the uploaded 
 The next driver-focused task is to finish the complete request contract for all four IOCTLs (`0x222400`, `0x222404`, `0x222408`, `0x22240C`), including exact input/output lengths, process/handle checks, and return statuses, then cross-check every user-mode caller in `AsusOptimization.exe`. This stays within the Windows driver path and does not require returning to firmware analysis yet.
 
 
-## 3.7. IOCTL contract recovery — first pass
+## 13. IOCTL contract recovery — first pass
 
 The driver disassembly and AsusOptimization.exe call-site listing were re-read together. The four dispatch routes are:
 
@@ -695,11 +695,11 @@ The driver disassembly and AsusOptimization.exe call-site listing were re-read t
 
 The handler behavior is consistent with the previously recovered symbolic names ASSIGN_EVENT, FUNCTION, GET_NOTIFY_CODE, and WMIFUNCTION, respectively. The names are not a complete ABI specification.
 
-### 3.7.1. Common dispatch mechanics
+### 13.1. Common dispatch mechanics
 
 The handlers read the current IO_STACK_LOCATION from Irp+0xB8 and the buffered I/O system buffer from Irp+0x18. They write the final byte count to Irp->IoStatus.Information through the IRP field at +0x38. This is consistent with a METHOD_BUFFERED IOCTL interface. The precise CTL_CODE method/access fields should still be independently verified against the dispatch table and device-control constants before treating the buffering method as fully confirmed.
 
-### 3.7.2. IOCTL_ATK_ACPI_ASSIGN_EVENT — 0x222400
+### 13.2. IOCTL_ATK_ACPI_ASSIGN_EVENT — 0x222400
 
 Handler: 0x140001C4C.
 
@@ -724,7 +724,7 @@ The input QWORD is populated from the application's global event-handle slot bef
 
 Status: event-object registration path confirmed. The helper's exact privilege policy and the application's complete event lifecycle remain to be decoded.
 
-### 3.7.3. IOCTL_ATK_ACPI_FUNCTION — 0x222404
+### 13.3. IOCTL_ATK_ACPI_FUNCTION — 0x222404
 
 Handler: 0x140001A2C.
 
@@ -744,7 +744,7 @@ The precise per-operation meaning and the complete byte layout of this request a
 
 No 0x222404 callsite was found in the currently uploaded AsusOptimization-api-calls.txt. This negative result is limited to that disassembly file; another ASUS user-mode component may issue it.
 
-### 3.7.4. IOCTL_ATK_ACPI_GET_NOTIFY_CODE — 0x222408
+### 13.4. IOCTL_ATK_ACPI_GET_NOTIFY_CODE — 0x222408
 
 Handler: 0x140001D88.
 
@@ -759,7 +759,7 @@ Observed contract:
 
 The application callsite at 0x140005267 uses IOCTL 0x222408, input length 0, output buffer [rbp+0xE0], output length 4, no input buffer and no bytes-returned pointer. After a successful call, the application reads the returned DWORD and passes it to 0x1400059A0 for further dispatch. This ties the IOCTL to the application's notification-processing path.
 
-### 3.7.5. IOCTL_ATK_ACPI_WMIFUNCTION — 0x22240C
+### 13.5. IOCTL_ATK_ACPI_WMIFUNCTION — 0x22240C
 
 Handler: 0x140001E5C.
 
@@ -791,7 +791,7 @@ The application callsite at 0x140006CD2 builds exactly this input layout:
 
 The application then bounds the returned length against the caller's expected size before consuming the output. The caller-side method-ID source and payload builder are being followed separately; this section establishes the transport format, not the meaning of each WMI method.
 
-### 3.7.6. Current caller coverage and unresolved work
+### 13.6. Current caller coverage and unresolved work
 
 From the uploaded AsusOptimization-api-calls.txt:
 
@@ -801,3 +801,92 @@ From the uploaded AsusOptimization-api-calls.txt:
 - The exact semantic policy in helper 0x1400020C8, the full operation-1/operation-2 structure for 0x222404, and other user-mode callers of 0x222404 remain open.
 
 All addresses and offsets in this section refer to the inspected PE image base 0x140000000. The analysis is static; no IOCTL was executed on the Windows installation.
+
+
+### 13.7. AsusOptimization.exe caller-side request construction — 0x140006C40
+
+**Evidence:** uploaded focused disassembly `windows-drivers/AsusOptimization/AsusOptimization-ioctl-22240c-caller.asm`, cross-checked against `AsusOptimization/functions2.txt`.
+
+#### 13.7.1. Wrapper signature inferred from register use
+
+The function beginning at `0x140006C40` receives the following arguments under the Windows x64 calling convention:
+
+| Argument | Location on entry | Observed use |
+|---|---|---|
+| WMI method ID | `ECX` | Saved in `R15D`, then written to request `+0x00` |
+| Input payload pointer | `RDX` | Saved in `R12`, then passed to the payload-copy helper |
+| Input payload length | `R8D` | Saved in `EBX`, written to request `+0x04` |
+| Caller output buffer | `R9` | Saved in `RDI`; receives the bounded result |
+| Caller output capacity | stack argument `[entry RSP+0x28]` | Saved in `R14` as a pointer to a DWORD capacity/returned-length variable |
+
+The last argument is a pointer, not an inline capacity value: the function later reads `DWORD PTR [R14]`, compares it with the actual returned byte count, and writes the number of bytes copied back to that DWORD.
+
+This is a static calling-convention reconstruction from the function body. The names of the arguments are descriptive labels, not recovered source symbols.
+
+#### 13.7.2. Request allocation and header
+
+At `0x140006C78`, the wrapper requests an allocation of `payload_length + 8` bytes through helper `0x140058D94`.
+
+If allocation succeeds:
+
+- `[request+0x00] = method_id` (`R15D`);
+- `[request+0x04] = payload_length` (`EBX`);
+- `request+0x08` is the payload destination;
+- helper `0x140006F50` copies `payload_length` bytes from the caller's payload pointer into `request+0x08`.
+
+The call at `0x140006C9F` passes the destination, source, requested length, and capacity to `0x140006F50`. That helper checks for a null destination/source and validates the requested size against the supplied capacity before calling the application's copy routine at `0x14005C4E0`. In this call, requested size and capacity are both the payload length. The copy is therefore a byte-for-byte copy; no application-side transformation of the payload is visible in this wrapper.
+
+If allocation fails, the wrapper branches to its failure return path without issuing IOCTL `0x22240C`.
+
+#### 13.7.3. DeviceIoControl argument mapping
+
+The call at `0x140006CDC` uses the imported/dynamically resolved function pointer at `0x140073310`. Its arguments map to the Windows `DeviceIoControl` signature:
+
+| DeviceIoControl argument | Value at call |
+|---|---|
+| `hDevice` | global handle at `0x14009A5A0` |
+| `dwIoControlCode` | `0x22240C` |
+| `lpInBuffer` | allocated request at `RSI` |
+| `nInBufferSize` | `payload_length + 8` |
+| `lpOutBuffer` | local buffer at `[RSP+0x50]` |
+| `nOutBufferSize` | `0x400` |
+| `lpBytesReturned` | local DWORD at `[RSP+0x40]` |
+| `lpOverlapped` | `NULL` |
+
+This independently confirms the request layout already recovered from the kernel handler: a DWORD method ID, a DWORD payload length, and the payload bytes.
+
+#### 13.7.4. Response handling and bounds
+
+After `DeviceIoControl` succeeds:
+
+1. The wrapper reads the actual byte count from the local DWORD at `[RSP+0x40]`.
+2. It reads the caller-provided capacity from `DWORD PTR [R14]`.
+3. It computes the copy length as the smaller of those two values.
+4. If the copy length is nonzero, it requires a non-null caller output pointer and copies only that many bytes from the local response buffer at `[RSP+0x50]`.
+5. It writes the actual number of bytes copied back through `R14`.
+6. It frees the allocated request buffer through `0x140058D9C`.
+
+The wrapper has explicit error paths for a missing destination and for a response/capacity mismatch. The observed error constants `0x16` and `0x22` are written through the application's error-reporting helpers; their user-visible meanings should not be assigned without resolving those helpers.
+
+The driver-side handler independently limits the output to the IOCTL output length and reports its returned byte count through `IoStatus.Information`. The application wrapper adds a second caller-buffer bound before copying into the caller's destination.
+
+#### 13.7.5. What this establishes — and what it does not
+
+**Confirmed from static code:**
+
+- `0x140006C40` is a generic `0x22240C` transport wrapper.
+- Its method ID and payload are supplied by its caller.
+- The wrapper constructs the driver's eight-byte request header.
+- The payload is copied byte-for-byte into the request.
+- The output IOCTL buffer is `0x400` bytes.
+- The wrapper bounds the response copy against the caller's supplied capacity and returns the copied length through the capacity/length pointer.
+- Allocation failure prevents the IOCTL call.
+
+**Not yet established:**
+
+- The semantic meaning of each method ID passed to this wrapper.
+- The complete payload schema for each method ID.
+- Whether every callsite reaches the same device handle state or is guarded by higher-level feature checks.
+- Whether a successful `DeviceIoControl` corresponds to successful execution of the firmware method; that depends on the returned WMI status and method-specific output.
+
+The full `functions2.txt` listing contains many calls to `0x140006C40`. The next analysis pass must enumerate those callsites, reconstruct their argument setup, and group them by method ID and payload shape. Do not equate the wrapper's method ID with a DSDT `DSTS`/ `DEVS` Device ID until the intermediate application helper and driver WMI method mapping are traced.

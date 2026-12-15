@@ -470,6 +470,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - `AsusWmiToProtocol` obtains an interface using Boot Services `LocateProtocol` with GUID `3FCA54F6-A2E1-4B20-BE76-926B4B48BFAA`, then calls its method `+0xD0` with the custom registration-interface GUID. The returned interface's method `+0x10` is called at RVA `0x17E2`. Its `.data` table at VMA `0x2130` contains `(0x9603, 1) → callback 0x1600`, followed by `(0x9603, 2) → 0x1474` and `(0x9603, 3) → 0x152C`. The formal type of the `3FCA54F6-...` interface remains unknown; this lookup must not be mislabeled as a direct SMST call.
 - The callback at `0x1600` tests the two payload DWORDs against `(0x00130012, 0)` and `(0x00100032, 2)` and writes a Boolean-like result to its first argument DWORD. It does not directly access hardware in the inspected function.
 - `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusFnLockOption` also consume the same interface, but register different keys.
+- A byte-level scan of all 62 PE32 images with an MM dependency section found the interface GUID only in the provider and these four consumers. The literal key prefix `03 96 00 00` appears only in `AsusWmiToProtocol`'s three-entry table; no second literal `(0x9603, 1)` registration was found in that subset.
 
 **Unknown / not established:**
 - Whether a PE32 image outside the 62 MM-dependency candidates, or code that constructs the key dynamically, also registers `(0x9603, 1)`. The bounded scan found no second literal registration.

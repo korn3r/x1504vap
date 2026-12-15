@@ -680,3 +680,124 @@ The pending instance-name item in Section 3.5 is now resolved from the uploaded 
 **Status: Confirmed.** The driver targets the WMI instance `ACPI\\pnp0c14\\ATK_0`, corresponding to the machine's `ATKD` ACPI WMI device (`PNP0C14`, UID `ATK`). This is stronger than merely observing a matching string in the binary: the string is passed through `RtlInitUnicodeString` and then used as the `IoWMIExecuteMethod` instance argument.
 
 The next driver-focused task is to finish the complete request contract for all four IOCTLs (`0x222400`, `0x222404`, `0x222408`, `0x22240C`), including exact input/output lengths, process/handle checks, and return statuses, then cross-check every user-mode caller in `AsusOptimization.exe`. This stays within the Windows driver path and does not require returning to firmware analysis yet.
+
+
+## 3.7. IOCTL contract recovery — first pass
+
+The driver disassembly and AsusOptimization.exe call-site listing were re-read together. The four dispatch routes are:
+
+| IOCTL | Handler VA | Handler role established by behavior | AsusOptimization.exe caller found |
+|---:|---:|---|---|
+| 0x222400 | 0x140001C4C | Register/replace a user event object for notifications | Yes, 0x140005171 |
+| 0x222404 | 0x140001A2C | Generic function request; validates a structured request and calls the driver's WMI execution path | No callsite found in the uploaded AsusOptimization-api-calls.txt |
+| 0x222408 | 0x140001D88 | Retrieve a 32-bit notification code and signal the registered event when appropriate | Yes, 0x140005267 |
+| 0x22240C | 0x140001E5C | Execute a WMI method using a method ID plus a variable-length payload | Yes, 0x140006CD2 |
+
+The handler behavior is consistent with the previously recovered symbolic names ASSIGN_EVENT, FUNCTION, GET_NOTIFY_CODE, and WMIFUNCTION, respectively. The names are not a complete ABI specification.
+
+### 3.7.1. Common dispatch mechanics
+
+The handlers read the current IO_STACK_LOCATION from Irp+0xB8 and the buffered I/O system buffer from Irp+0x18. They write the final byte count to Irp->IoStatus.Information through the IRP field at +0x38. This is consistent with a METHOD_BUFFERED IOCTL interface. The precise CTL_CODE method/access fields should still be independently verified against the dispatch table and device-control constants before treating the buffering method as fully confirmed.
+
+### 3.7.2. IOCTL_ATK_ACPI_ASSIGN_EVENT — 0x222400
+
+Handler: 0x140001C4C.
+
+Observed contract:
+
+- Requires output buffer length of at least 4 bytes; otherwise returns STATUS_BUFFER_TOO_SMALL (0xC0000023).
+- Calls helper 0x1400020C8 before accepting the request. That helper checks the caller process token for a privilege/identity condition; exact semantic label remains unresolved.
+- Requires input buffer length of at least 4 bytes.
+- Reads a user handle from the system buffer at offset +0x08 (8-byte value).
+- Calls ObReferenceObjectByHandle with desired access 0x2, object type from imported ExEventObjectType, and the driver's configured access mode. This establishes that the handle must refer to an event object with the requested access.
+- Stores the referenced event object pointer in the device extension at +0x08; stores the current process ID at +0x48.
+- If a previous event object pointer is present, dereferences it and clears the notification state before installing the new one.
+- Clears the IRP information field on return; no meaningful output payload is written by this handler.
+
+The companion callsite at AsusOptimization-api-calls.txt / VA 0x140005171 invokes DeviceIoControl with:
+- IOCTL 0x222400;
+- input buffer [rbp+0xB0], input length 8;
+- output buffer [rbp+0x160], output length 8;
+- bytes-returned pointer [rbp+0xB8].
+
+The input QWORD is populated from the application's global event-handle slot before the call. The handler itself only requires 4 input bytes and 4 output bytes, so the caller's 8/8 sizes are larger than the minimum. The application creates an event with CreateEventW(NULL, TRUE, FALSE, NULL) in its initialization path (previously recorded in AsusOptimization/functions2.txt); this is consistent with the driver retaining an event object for later notification.
+
+Status: event-object registration path confirmed. The helper's exact privilege policy and the application's complete event lifecycle remain to be decoded.
+
+### 3.7.3. IOCTL_ATK_ACPI_FUNCTION — 0x222404
+
+Handler: 0x140001A2C.
+
+Observed contract:
+
+- Requires input buffer length at least 0x20 bytes. The handler uses the buffered system buffer as a structured request.
+- Allocates a 0x400-byte nonpaged-pool work buffer with tag 0x696D7741 (Awmi) and zero-initializes it.
+- Request DWORD at +0x00 selects operation 1 or 2; any other value is rejected with STATUS_INVALID_PARAMETER (0xC000000D).
+- Operation 2 additionally requires DWORD +0x08 == 1, QWORD +0x10 == 0, and an internally consistent length field. Failure returns STATUS_INVALID_PARAMETER.
+- Uses fields at +0x04, +0x2C, and helper 0x1400021D4 to build the driver's internal WMI request descriptor.
+- Calls 0x140002AF4, which opens WMI GUID 97845ED0-4E6D-11DE-8A39-0800200C9A66 and executes a method against instance ACPI\pnp0c14\ATK_0.
+- Requires output buffer length at least 0x14 bytes before writing the result structure; otherwise returns STATUS_BUFFER_TOO_SMALL.
+- The handler writes a result header into the work buffer (including signature DWORD 0x426F6541, output-size field 8, and a one-valued field) and may call helper 0x140002808 for the second operation.
+- Copies the resulting header/data back through the buffered I/O system buffer and sets IoStatus.Information to the input length observed on entry.
+
+The precise per-operation meaning and the complete byte layout of this request are not yet fully decoded. In particular, do not interpret fields at +0x10, +0x2A, or +0x2C as ordinary pointers without following the helper and all caller paths.
+
+No 0x222404 callsite was found in the currently uploaded AsusOptimization-api-calls.txt. This negative result is limited to that disassembly file; another ASUS user-mode component may issue it.
+
+### 3.7.4. IOCTL_ATK_ACPI_GET_NOTIFY_CODE — 0x222408
+
+Handler: 0x140001D88.
+
+Observed contract:
+
+- Requires output buffer length at least 4 bytes; otherwise returns STATUS_BUFFER_TOO_SMALL.
+- Requires a registered event object in the device extension and requires the current process ID to equal the process ID saved by 0x222400; otherwise returns STATUS_ACCESS_DENIED (0xC0000022).
+- Calls helper 0x140002A50 to obtain a 32-bit notification code and writes it to the output system buffer at offset 0.
+- Sets IoStatus.Information = 4.
+- If the notification queue/state indicates pending work, calls imported KeSetEvent on the registered event object.
+- When the handler detects an empty notification queue/state, it does not signal the event.
+
+The application callsite at 0x140005267 uses IOCTL 0x222408, input length 0, output buffer [rbp+0xE0], output length 4, no input buffer and no bytes-returned pointer. After a successful call, the application reads the returned DWORD and passes it to 0x1400059A0 for further dispatch. This ties the IOCTL to the application's notification-processing path.
+
+### 3.7.5. IOCTL_ATK_ACPI_WMIFUNCTION — 0x22240C
+
+Handler: 0x140001E5C.
+
+Observed input format:
+
+| Offset | Width | Meaning |
+|---:|---:|---|
+| +0x00 | DWORD | WMI method ID |
+| +0x04 | DWORD | payload length |
+| +0x08 | variable | payload bytes |
+
+Validation and execution:
+
+- Requires input length at least 8 bytes for the initial header, then at least 12 bytes before accepting a non-empty payload.
+- Requires payload length no greater than 0x400 and no greater than InputBufferLength - 8.
+- Requires output buffer length at least 8 bytes for the internal header/result handling.
+- Allocates a 0x400-byte nonpaged-pool buffer with tag Awmi, zeroes it, copies the payload, and builds the internal descriptor for helper 0x140002AF4.
+- On success, requires a nonzero returned length and checks that it does not exceed the caller's output buffer length.
+- Copies the bounded result to the output system buffer and sets IoStatus.Information to the returned byte count.
+- Returns the WMI execution error if the helper fails; malformed lengths are rejected and the temporary allocation is freed on all observed exit paths.
+
+The application callsite at 0x140006CD2 builds exactly this input layout:
+- DWORD method ID at [buffer+0];
+- DWORD payload length at [buffer+4];
+- payload at [buffer+8];
+- IOCTL 0x22240C;
+- input length = payload length + 8;
+- output length = 0x400.
+
+The application then bounds the returned length against the caller's expected size before consuming the output. The caller-side method-ID source and payload builder are being followed separately; this section establishes the transport format, not the meaning of each WMI method.
+
+### 3.7.6. Current caller coverage and unresolved work
+
+From the uploaded AsusOptimization-api-calls.txt:
+
+- Confirmed direct callsites: 0x222400 at 0x140005171, 0x222408 at 0x140005267, and 0x22240C at 0x140006CD2.
+- No literal 0x222404 callsite appears in this listing.
+- The 0x22240C caller is reached from a method/payload construction path around 0x140006C87–0x140006D29; the next step is to trace the source of the method ID and map the application-side payload structure.
+- The exact semantic policy in helper 0x1400020C8, the full operation-1/operation-2 structure for 0x222404, and other user-mode callers of 0x222404 remain open.
+
+All addresses and offsets in this section refer to the inspected PE image base 0x140000000. The analysis is static; no IOCTL was executed on the Windows installation.

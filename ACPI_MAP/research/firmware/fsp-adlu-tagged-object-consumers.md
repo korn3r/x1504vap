@@ -1,0 +1,106 @@
+# ADLU Tagged-Object Consumers — FSP-M and FSP-S Cross-Check
+
+Recorded: 2026-12-15
+
+## Scope
+
+This interim pass follows the ADLU/PD_T pointer accepted by the FV_BB1 Volume Top image for PPI GUID FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9. It identifies other firmware code validating the same tagged-object family. This pass used indexed repository disassembly and object metadata; it is not a substitute for the pending raw-byte scan across all extracted firmware bodies.
+
+## 1. FSP-S TE object E039988B
+
+Source example:
+
+    20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/1 E039988B-0F21-4D95-AE34-C469B10E13F8/1 TE image section/body.bin
+
+- Backup object SHA-256: 8475fbdf2de70332f751f69b8a3bbc187eb21937c988dc21a24e0eedbe952328
+- Primary FV_FSP_S object SHA-256: b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4
+- Both extracted TE payloads are 1,440 bytes and have the same section sizes, entry point RVA, and relative code layout. Their image bases differ, so object hashes differ; byte identity has not been established.
+- FFS file GUID: E039988B-0F21-4D95-AE34-C469B10E13F8.
+- Module symbolic name is not recovered.
+
+### ADLU validation routine
+
+At backup-image VA 0xFF732520:
+
+- Input ECX == 3: requires non-NULL EDX, checks [EDX+0] == ADLU, then [EDX+4] == PD_M.
+- It additionally requires [EDX+0x28] != 0.
+- It tests [EDX+0x30] & 0xFFF and branches according to that result.
+- Input ECX == 5: loads the shared context pointer from 0xFED00148, reads context field +0x60, and if that field is NULL falls back to supplied EDX. It validates the selected pointer as ADLU/PD_S.
+- A failed validation returns EFI_UNSUPPORTED (0x80000002); accepted paths return success (zero).
+
+The caller at 0xFF732448-0xFF732476 invokes the helper with selector 3 and a pointer from its argument/local state. Another caller at 0xFF7324CF-0xFF7324F1 invokes it with selector 5 and a candidate pointer, then clears context field +0x18 after the validation path.
+
+Confirmed: this FSP-S TE object validates ADLU/PD_M and ADLU/PD_S objects, and the PD_S path explicitly consults shared-context field +0x60.
+
+Not established: semantic names of fields +0x28 and +0x30, the formal interface contract, or the origin of the candidate pointer.
+
+## 2. FSP-M TE object C5BC0719
+
+Source examples:
+
+    21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/1 C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C/1 TE image section/body.bin
+    12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/1 C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C/1 TE image section/body.bin
+
+- Backup object SHA-256: 33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412
+- Primary object SHA-256: f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc
+- Both extracted TE payloads are 2,960 bytes with the same section layout and corresponding code.
+- FFS file GUID: C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C.
+- Symbolic module name remains unresolved.
+
+At backup-image VA 0xFF7E29F2, the same validation logic appears:
+
+- Selector 3 validates an input pointer as ADLU/PD_M, checks offset +0x28 for nonzero, and tests the low 12 bits of the DWORD at +0x30.
+- Selector 5 reads shared context field +0x60, falls back to the supplied pointer when that field is NULL, and validates ADLU/PD_S.
+- The failure status is EFI_UNSUPPORTED (0x80000002).
+
+The primary and backup copies use different image bases and therefore have different object hashes. The corresponding code structure is the same in the inspected regions; a complete function-by-function binary equivalence check has not been performed.
+
+## 3. Relationship to FC4DD4F2 / ADLU-PD_T
+
+The evidence now shows three tag variants in related firmware paths:
+
+| Tag | Evidence location | Current interpretation |
+|---|---|---|
+| ADLU/PD_T | FV_BB1 Volume Top TE; descriptor entry for FC4DD4F2 | Pointer accepted into the FC4DD4F2 PPI-descriptor-compatible record |
+| ADLU/PD_M | FSP-S TE E039988B and FSP-M TE C5BC0719 | Validated candidate object |
+| ADLU/PD_S | FSP-S TE E039988B and FSP-M TE C5BC0719; shared context +0x60 | Validated candidate object |
+
+This is strong evidence for a common tagged-object family, but the suffixes T/M/S must remain opaque labels. Their expansions and semantic roles are unknown.
+
+The PD_M validator's checks at offsets +0x28 and +0x30 are useful structure leads. They cannot yet be transferred to PD_T: no code shown so far validates PD_T using those offsets.
+
+## 4. Search coverage and negative findings
+
+Repository indexed-text searches for GUIDs 9E9F374B, 6F8C2B35, and 52888EAE returned only the already-known Volume Top analysis and GUID inventory. No additional provider module was identified by those indexed searches.
+
+This is a limited negative result:
+- GitHub code search indexes text, not every raw extracted firmware byte.
+- GUIDs may appear in binary data that is not represented in indexed disassembly text.
+- The full raw-byte scan across extracted body.bin and .bin payloads has not yet been supplied.
+
+## 5. Evidence assessment
+
+**Confirmed**
+- FSP-S TE object E039988B contains ADLU/PD_M and ADLU/PD_S validation paths.
+- FSP-M TE object C5BC0719 contains corresponding validation paths.
+- The PD_S validation path reads shared context field 0xFED00148 + 0x60.
+- The PD_M validation path checks object offsets +0x28 and +0x30.
+
+**Inferred**
+- PD_T, PD_M, and PD_S are variants of a shared ADLU-tagged object family.
+- The FSP-M and FSP-S validators may be consumers of objects constructed or selected earlier in the boot flow.
+
+**Unknown**
+- The producer of ADLU/PD_T and the PPI provider for FC4DD4F2.
+- The meaning of T/M/S.
+- The semantic meaning of PD_M offsets +0x28 and +0x30.
+- Whether the FC4DD4F2 0xE0-byte migration block is identical to the PD_T object.
+- The providers of PPIs 9E9F374B and 6F8C2B35, and the image source identified by 52888EAE.
+
+## 6. Next steps
+
+1. Run the raw-byte scan in Section 13 of fvbb1-volume-top-te-analysis.md and upload fc4dd4f2-provider-scan.txt under FW_DUMP/cmd-output/.
+2. Recover the exact input pointer passed to BFBB through the 52888EAE record or fallback context, then identify the selected PE/TE image.
+3. Inspect the entry point of that selected image for PPI installation and use of the FC4DD4F2 descriptor.
+4. Trace the source of XMM6 in the Volume Top exception/IDT path.
+5. Compare the PD_T object's first 0xE0 bytes with the RomDataMigration source/destination path if a raw image or runtime dump becomes available.

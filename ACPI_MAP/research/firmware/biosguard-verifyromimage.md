@@ -1830,3 +1830,87 @@ The corrected provider search now has one important candidate path:
 **Current interpretation:** PeiCore is the first module found that actually submits an F894 PPI descriptor to `InstallPpi()`. Because the descriptor's interface pointer is NULL and the return status is unchecked, this is recorded as a confirmed installation attempt, not proof of a successful or callable PPI implementation.
 
 The next step is to reconstruct the PEI Core branch and its error/status path, determine whether the NULL-interface descriptor is intentionally used as a marker PPI, and inspect the three FSP notification callbacks for how they react to this GUID.
+
+
+## 2026-12-15 Additional F894 Consumers in Platform PEIMs
+
+A further corrected-slot pass over the active `FV_BB` PEIM set found additional F894 references. The descriptor and service-table base were traced to distinguish notification registrations from PPI installations.
+
+### 1. PlatformInitPreMem
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4/`
+
+The `.data` section begins at `0xFFC9B0B8). F894 GUID bytes occur at section-relative offset `0x100`, address `0xFFC9B1B8).
+
+Notification descriptor at section-relative offset `0x210), address `0xFFC9B2C8):
+
+```
+20 00 00 80 b8 b1 c9 ff 82 3e c9 ff
+```
+
+Fields:
+- Flags: `0x80000020` (`NOTIFY_CALLBACK | TERMINATE_LIST`).
+- GUID pointer: `0xFFC9B1B8` (F894).
+- Callback pointer: `0xFFC93E82`.
+
+At code address `0xFFC93C82`, the descriptor address is loaded into ECX and control transfers to helper `0xFFC9407C). That helper obtains the PEI Services pointer through the SIDT-based mechanism and calls slot `+0x24`, confirming `NotifyPpi()`.
+
+**Conclusion:** `PlatformInitPreMem` registers a callback notification for F894; it does not install the F894 PPI in this path.
+
+### 2. PlatformInitAdvancedPreMem
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/`
+
+The `.data` section begins at `0xFFCA4FF8). F894 GUID bytes occur at section-relative offset `0x100), address `0xFFCA50F8`.
+
+Two notification descriptors reference this same GUID:
+
+| Descriptor address | Data-relative offset | Flags | Callback |
+|---|---:|---:|---:|
+| `0xFFCA5208` | `0x210` | `0x80000020` | `0xFFC9EF25` |
+| `0xFFCA52A0` | `0x2A8` | `0x80000020` | `0xFFCA1763` |
+
+Both descriptors contain GUID pointer `0xFFCA50F8`. The first is passed to helper `0xFFC9FB0E` from code at `0xFFC9FAAF); the second is passed to the same helper from code at `0xFFC9EC16). Helper `0xFFC9FB0E` calls PEI Services slot `+0x24` (`NotifyPpi()`).
+
+A separate code path at `0xFFC9EC01-0xFFC9EC07` passes `0xFFCA50F8` to PEI Services slot `+0x20` (`LocatePpi()`). On lookup failure it registers the second notification descriptor.
+
+**Conclusion:** `PlatformInitAdvancedPreMem` is an additional F894 consumer and notification registrant. Its two F894 descriptors are notify descriptors, not PPI descriptors.
+
+### 3. IntelVTdDmarPei
+
+Object:
+
+`FW_DUMP/objdump-archive/objects/ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848/`
+
+The `.data` section begins at `0xFFCA9010). F894 GUID bytes occur at section-relative offset `0x20), address `0xFFCA9030).
+
+At code address `0xFFCA79FD-0xFFCA7A05`, the module passes `0xFFCA9030` to helper `0xFFCA8E46`, which calls PEI Services slot `+0x20` (`LocatePpi()`).
+
+If the lookup fails, the module calls helper `0xFFCA8CB7` with callback address `0xFFCA77AD`. This helper walks a HOB-list-like sequence and invokes the supplied callback for matching records; it is not PEI Services `NotifyPpi()`.
+
+The same image calls PEI Services slot `+0x18` at `0xFFCA8E3D`, but the descriptor at `0xFFCA9130` points to GUID address `0xFFCA9020`, not the F894 GUID at `0xFFCA9030`. A separate path uses `ReInstallPpi()` slot `+0x1C` with that descriptor. Neither operation installs F894.
+
+**Conclusion:** `IntelVTdDmarPei` consumes F894 through `LocatePpi()` and has a separate HOB callback path. Its observed PPI install/reinstall descriptor references another GUID.
+
+### 4. Updated F894 consumer inventory
+
+The corrected evidence now includes these additional modules:
+
+| Module | F894 operation | Evidence |
+|---|---|---|
+| `PlatformInitPreMem` | `NotifyPpi()` | Descriptor `0xFFC9B2C8`, callback `0xFFC93E82`. |
+| `PlatformInitAdvancedPreMem` | `LocatePpi()` + two `NotifyPpi()` registrations | GUID `0xFFCA50F8`; descriptors `0xFFCA5208` and `0xFFCA52A0`. |
+| `IntelVTdDmarPei` | `LocatePpi()` | GUID `0xFFCA9030`; failure path registers a HOB-list callback, not `NotifyPpi()`. |
+
+These findings broaden the F894 dependency footprint into platform initialization and VT-d PEIMs. They do not add another F894 `InstallPpi()` attempt.
+
+### 5. Updated provider boundary
+
+- `PeiCore` remains the only identified image in this pass that submits an F894 PPI descriptor to `InstallPpi()`; its interface field is NULL and the return status is not checked.
+- The additional platform and VT-d modules above are consumers/notification registrants.
+- No non-NULL F894 interface implementation has been found.
+- Whether PeiCore's NULL-interface descriptor is accepted as a marker PPI remains unverified in this firmware.

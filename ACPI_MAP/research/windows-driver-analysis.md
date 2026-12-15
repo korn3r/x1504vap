@@ -1728,3 +1728,18 @@ This confirms that `EDX` is used as a selector/index-like input and `ECX` carrie
 - **Unknown:** whether the callback interface belongs to another ASUS component, how the four BSS slots are populated, and the semantic mapping of all `ECX`/`EDX` values.
 
 **Next priority:** trace the initialization and state transitions around `0x140019593`, `0x1400198xx`, `0x140019Bxx`, and `0x1400293xx`; inspect any other ASUS user-mode modules or DLLs that could provide the callback registration path. Keep the current negative result scoped to `AsusWmiAcpi.sys`, not the whole ASUS software stack.
+
+
+#### 13.11.15. Capability-bit and automatic profile-selection follow-up
+
+A focused follow-up of `functions2.txt` now documents the `DSTS(0x00110019)` query at `0x140018C60`, its response-bit-to-global-state updates, and the automatic profile selection path through `0x140019CA0`. The complete interim analysis is preserved in [QuietFan / QuietFanDC State-Machine Follow-up](windows-driver-quietfan-state-machine-followup.md).
+
+Key additions:
+
+- The initialization path at `0x140003D44–0x140003E27` calls `0x14001D110()` and then `0x140018C60()`. The latter sends `DSTS(0x00110019)` and processes response bits 16, 17, 18, 20, 21, 24, 25, 27, 28, and 29 into global profile/support state. The meaning of the individual bits remains unresolved.
+- The profile array's first two entries are confirmed as index 0 = `QuietFan` and index 1 = `QuietFanDC`. The setter at `0x140019400` can send `DEVS(0x00110019, value)` when the WMI handle gate permits.
+- In operating-mode selector 3, with automatic AC/DC selection enabled, `GetSystemPowerStatus` determines the index: AC selects 0 (`QuietFan`), battery selects 1 (`QuietFanDC`).
+- The worker path at `0x1400286A2–0x1400286D0` can call `0x140019490(0,0,0)` behind event-flag and state gates. The event producer and semantic meaning are not yet known.
+- Windows registry values are validated as 0..3, but the currently documented active AML `FANL()` branches accept 0, 1, and 2. Value 3 must not be assigned a profile meaning until the exact AML fallback is traced.
+
+**Status:** static caller/data-flow analysis only; no Windows runtime execution or state-changing operation was performed.

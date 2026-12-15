@@ -1231,3 +1231,69 @@ The disassembly also contains PEI Services slot `+0x20` and slot `+0x24` calls i
 | `F894643D-C449-42D1-8EA8-85BDD8C65BDE` | `BiosGuardPolicyOverride` | `LocatePpi()` plus conditional `NotifyPpi()` registration. |
 
 The provider of each GUID remains unknown. The repeated `F894643D-...` request and notification pattern suggests a shared dependency, but does not prove that the two modules use the PPI identically or that either installs it.
+
+
+## 2026-12-15 Follow-up: F894643D Notification Callback in BiosGuardPolicyOverride
+
+The callback registered by `BiosGuardPolicyOverride` for PPI `F894643D-...` was inspected further. Its behavior provides a concrete connection between the notification path and a PEI memory-allocation path, but it does not identify the PPI provider.
+
+### 1. Descriptor and callback relationship
+
+The notification descriptor at RVA `0xDE0` contains:
+- Flags `0x80000020`.
+- GUID pointer `0xED0`, whose raw bytes decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- Callback pointer `0x8C0`.
+
+The registration path at RVA `0x949-0x951` passes descriptor `0xDE0` to PEI Services `NotifyPpi()` (slot `+0x24`) after a failed `LocatePpi()` for the same GUID.
+
+### 2. Callback RVA 0x8C0
+
+At RVA `0x8C0-0x926`, the callback:
+1. Reads its first stack argument as a PEI Services pointer.
+2. Reads a global value from address `0x12B0).
+3. Calculates a page count from that value using 4 KiB page units, rounding up when the low 12 bits are nonzero.
+4. Calls PEI Services slot `+0x48), matching `AllocatePages()`, with:
+   - memory type `4`;
+   - calculated page count;
+   - output address at local stack storage;
+   - PEI Services pointer.
+5. On non-error return and non-null allocated address, calls helper `0x8B8` with selector `9` and the allocated address.
+6. Calls helper `0x9A5` with the allocated address and the original global value from `0x12B0`.
+7. Returns zero unconditionally.
+
+The value at `0x12B0`, the semantic meaning of the allocated region, and the operations performed by helpers `0x8B8` and `0x9A5` remain unknown.
+
+### 3. Direct callback invocation is separate from notification delivery
+
+After the `LocatePpi()` / conditional `NotifyPpi()` sequence, code at RVA `0x956-0x959` pushes three arguments (two zero values and the PEI Services pointer) and directly calls `0x8C0`.
+
+This is a statically visible direct call to the same callback routine. It is not evidence that the registered notification was delivered by PEI Core. Notification delivery at runtime remains unobserved.
+
+### 4. Separate notification descriptor at RVA 0xF10
+
+A second helper at RVA `0x7AF-0x7D7` obtains the PEI Services pointer using the same SIDT-based mechanism and passes descriptor pointer `0xF10` to PEI Services `NotifyPpi()` (slot `+0x24`).
+
+The raw descriptor at RVA `0xF10) begins:
+
+```
+20 00 00 80 e0 0e 00 00 12 04 00 00
+```
+
+This decodes structurally as flags `0x80000020`, GUID pointer `0x0EE0`, and callback pointer `0x0412`. The GUID bytes at `0xEE0` and the callback at `0x412` have not yet been semantically identified. This second notification descriptor must not be conflated with the `F894643D-...` descriptor at `0xDE0`.
+
+### 5. Evidence boundary
+
+**Confirmed**
+- `BiosGuardPolicyOverride` registers a notification for `F894643D-...` using descriptor `0xDE0` and callback `0x8C0`.
+- Callback `0x8C0` uses PEI Services `AllocatePages()` (slot `+0x48)) and helpers `0x8B8` / `0x9A5`.
+- The same callback is also invoked directly by code at `0x956-0x959`.
+- A separate notification descriptor exists at `0xF10), with GUID pointer `0xEE0` and callback pointer `0x412`.
+
+**Unknown**
+- Whether the `F894643D-...` notification is ever delivered at runtime.
+- The purpose and contents of the allocated memory.
+- The runtime value and meaning of global `0x12B0`.
+- The GUID at `0xEE0) and behavior of callback `0x412`.
+- The provider of PPI `F894643D-...`.
+
+This is consumer/notification-callback evidence, not PPI installation evidence.

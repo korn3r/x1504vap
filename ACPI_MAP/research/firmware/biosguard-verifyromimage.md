@@ -2065,7 +2065,7 @@ Helper `0xFFBD72D0` calls helper `0xFFBD7296`, which obtains the PEI Services ta
 
 ### 5. Updated interpretation and next steps
 
-The FspInitPreMem callback explicitly handles Intel FSP NVS HOB formats used for preserving platform configuration data for scenarios such as S3 resume and fast boot. The specification describes the intended NVS hand-off and says HOB2 supersedes the legacy format; that specification-level purpose does not prove what this ASUS firmware saves or how it persists the data.
+The FspInitPreMem callback has a confirmed legacy-NVS-HOB path that allocates PEI pages and copies the legacy payload into RAM. The HOB2 GUID path in this image creates a new 16-byte GUID Extension HOB but does not populate or consume its NvsDataPtr/NvsDataLength fields in the inspected function. The Intel specification describes the intended HOB2 NVS hand-off and its role relative to the legacy format; that specification-level purpose does not prove that this ASUS implementation performs HOB2 restoration or persists either buffer.
 
 Next:
 1. Trace the source and lifetime of the interface pointer at `0xFED00148`, including all writers and readers.

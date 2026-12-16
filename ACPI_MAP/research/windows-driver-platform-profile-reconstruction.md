@@ -168,3 +168,101 @@ A passive capture that includes one explicit MyASUS profile change, with the sel
 - [Level 5 — CPU and Power Management](../docs/05-cpu-power-management.md).
 - [Level 12 — Thermal and Fan Management](../docs/12-thermal-and-fan-management.md).
 - [ACPI Power Profile Switching Investigation](../../POWER_SWITCHING.md).
+
+
+## 9. New runtime evidence: IRPmon and Procmon exports (2026-12-16)
+
+### 9.1. IRPmon capture: actual requests to the ATK ACPI device
+
+Source: `ACPI_MAP/research/windows-drivers/1234.log`  
+Blob SHA: `10470a9ceb9321f00454e23bc3d4f53f3e0972f1`
+
+The text log contains 46 records: 23 IRP submissions and 23 corresponding completion records. All 23 submitted IRPs target:
+
+- Device: `\\Device\\ATKACPI`
+- Driver: `\\Driver\\ATKWMIACPIIO`
+- IOCTL: `0x22240C`
+- Requestor mode: `UserMode`
+- IRQL: `Passive`
+
+The capture spans 2026-12-16 18:35:45 through 18:36:20.
+
+Two request-size classes are present:
+
+| Submitted IRPs | Input length | Output length | IRP status |
+|---:|---:|---:|---|
+| 19 | 12 bytes | 256 or 1024 bytes | 18 `STATUS_NOT_IMPLEMENTED`, 1 `STATUS_SUCCESS` |
+| 4 | 16 bytes | 1024 bytes | 4 `STATUS_SUCCESS` |
+
+The four 16-byte requests are consecutive in the log:
+
+| IRP record ID | Time | PID | TID | Input | Output | IRP result |
+|---:|---|---:|---:|---:|---:|---|
+| 39 | 18:36:17 | 3772 | 8064 | 16 | 1024 | `STATUS_SUCCESS` |
+| 41 | 18:36:18 | 3772 | 8064 | 16 | 1024 | `STATUS_SUCCESS` |
+| 43 | 18:36:19 | 3772 | 11172 | 16 | 1024 | `STATUS_SUCCESS` |
+| 45 | 18:36:20 | 3772 | 10356 | 16 | 1024 | `STATUS_SUCCESS` |
+
+For each of these, the matching completion record reports `IOSB.Status = STATUS_SUCCESS` and `IOSB.Information = 0x400` (1024 bytes).
+
+**Interpretation boundary:** this confirms real user-mode traffic through the same device and IOCTL identified by static analysis. It does not expose the 12-/16-byte input buffers, the WMI method selector, Device ID, or argument values. The PID-to-image mapping for this IRPmon capture is not available in the supplied files. Do not identify PID 3772 as `AsusOptimization.exe` based on a different Procmon capture: that capture has a different PID and timestamp range.
+
+The 12-byte requests returning `STATUS_NOT_IMPLEMENTED` are distinct from their IRP completion records. Some IRPs have a completion record with `Result = STATUS_SUCCESS` while the final `IOSB.Status` is `STATUS_NOT_IMPLEMENTED`; the latter is the operation's final I/O status. Do not interpret the completion record's own bookkeeping result as a successful device operation.
+
+### 9.2. Procmon CSV: profile-related registry writes
+
+Source: `ACPI_MAP/research/windows-drivers/Logfile2.CSV`
+
+The CSV contains 8,324 event rows (plus header) covering approximately 21:20:29–21:20:48. It contains no `DeviceIoControl` events. This is consistent with the user's observation that Procmon did not display the device-control traffic; it does not contradict the independent IRPmon capture.
+
+However, the CSV contains eight successful `RegSetValue` operations by `AsusOptimization.exe` (PID 3844) to the same `QuietFan` registry value:
+
+`HKLM\\SOFTWARE\\ASUS\\ASUS System Control Interface\\AsusOptimization\\ASUS Keyboard Hotkeys\\QuietFan`
+
+All writes are four-byte `REG_DWORD` values:
+
+| Procmon time | PID | Value written |
+|---|---:|---:|
+| 21:20:30.4374110 | 3844 | 0 |
+| 21:20:34.9881929 | 3844 | 1 |
+| 21:20:37.6907319 | 3844 | 0 |
+| 21:20:38.5551555 | 3844 | 2 |
+| 21:20:40.3502060 | 3844 | 0 |
+| 21:20:42.0228831 | 3844 | 1 |
+| 21:20:43.0887811 | 3844 | 0 |
+| 21:20:43.8821405 | 3844 | 2 |
+
+The writes form four repeated pairs: `0 → 1`, `0 → 2`, `0 → 1`, `0 → 2`. This is a useful runtime observation of the application's profile-state persistence behavior. The repeated zero writes may be an intermediate reset/default step, but that interpretation is not yet proven. The CSV does not include a UI action marker, so the exact correspondence between each pair and the remembered sequence of user selections remains provisional.
+
+The same process also writes three two-byte regions in `Customization.ini` after each `QuietFan` update, at offsets 660, 682, and 700. The CSV records the file offsets and lengths but not the semantic names or values of those fields. They should be decoded against the actual INI file and the application's parser before assigning meaning.
+
+Other `RegSetValue` events in this CSV belong to `AsusSystemAnalysis.exe` and its `JobSpecificTime` setting; they are unrelated to the profile path.
+
+### 9.3. Timestamp and process-correlation limitation
+
+The IRPmon capture is timestamped 18:35:45–18:36:20, while the Procmon CSV is timestamped 21:20:29–21:20:48. These are not the same observable time window in the supplied logs. The process IDs also differ (IRPmon PIDs 13620, 2568, 4560, 4584, 3772; Procmon's `AsusOptimization.exe` PID is 3844).
+
+Consequently, the eight registry writes and the four successful 16-byte IRPs must currently be treated as two independent runtime observations. They cannot yet be joined event-by-event or assigned to the same process instance.
+
+### 9.4. Updated evidence status
+
+| Finding | Status |
+|---|---|
+| User-mode requests reach `\\Device\\ATKACPI` / `ATKWMIACPIIO` using IOCTL `0x22240C` | **Confirmed — IRPmon runtime** |
+| The observed request lengths include 12 and 16 bytes | **Confirmed — IRPmon runtime** |
+| Four 16-byte requests completed with final `IOSB.Status = STATUS_SUCCESS` | **Confirmed — IRPmon runtime** |
+| The 16-byte requests contain `DEVS` / Device ID `0x00110019` | **Unknown — buffers not captured** |
+| The 16-byte requests are the four UI profile transitions | **Plausible, not proven** |
+| `AsusOptimization.exe` wrote `QuietFan` DWORD values 0, 1, 0, 2, 0, 1, 0, 2 | **Confirmed — Procmon runtime** |
+| Each 0→1 or 0→2 pair represents one UI profile transition | **Inferred; needs UI timeline correlation** |
+| Procmon captured DeviceIoControl events | **No — zero matching events in supplied CSV** |
+| IRPmon PID 3772 is `AsusOptimization.exe` | **Unknown — PID mapping unavailable** |
+
+### 9.5. Next analysis steps from these captures
+
+1. Recover the process image names for the IRPmon PIDs from the same Windows session, if an existing process inventory or event log is available. Do not use PIDs from the separate Procmon capture as a substitute.
+2. Determine why the IOCTL input size is 12 bytes for most requests and 16 bytes for the four successful requests. Compare these sizes with the statically recovered application helper and driver dispatch/parser.
+3. Inspect the 16-byte request layout in the user-mode caller and the driver's input validation path. The current IRPmon text log does not contain buffer bytes.
+4. Decode `Customization.ini` at offsets 660, 682, and 700 and map the fields to the parser in `AsusOptimization.exe`.
+5. Correlate the eight `QuietFan` writes with the exact UI selection sequence. Until then, keep the 0→1 / 0→2 pairing as an observed pattern, not a confirmed state machine.
+6. If a further capture is needed, use IRPmon with process-name capture and input-buffer logging if supported and safe; otherwise use a debugger/API trace at the user-mode `DeviceIoControl` callsite. Do not modify driver behavior or replay captured IOCTLs.

@@ -1,0 +1,243 @@
+PS C:\WINDOWS\system32> Get-ChildItem '\\.\pipe\' |
+    Where-Object {
+        $_.Name -match 'AsMonStartupTask|AsLdrSrv'
+    } |
+    Select-Object Name, FullName |
+    Format-List
+
+
+
+Name     : AsLdrSrv_NamedPipeCommand
+FullName : \\.\pipe\AsLdrSrv_NamedPipeCommand
+
+Name     : AsMonStartupTask_NamedPipeCommand_0x1
+FullName : \\.\pipe\AsMonStartupTask_NamedPipeCommand_0x1
+
+
+
+
+
+PS C:\WINDOWS\system32> Get-CimInstance Win32_Process |
+    Where-Object {
+        $_.Name -match 'Asus|AsLdr|AsMon'
+    } |
+    Select-Object ProcessId, ParentProcessId,
+                  SessionId, Name,
+                  ExecutablePath, CommandLine |
+    Format-List
+
+
+ProcessId       : 3868
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusOptimization.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe
+
+ProcessId       : 4444
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusSoftwareManager.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManager.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManager.exe
+
+ProcessId       : 4452
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusPTPService.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asusptpfilter.inf_amd64_2ee8df58cd61bdeb\AsusPTPService.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asusptpfilter.inf_amd64_2ee8df58cd61bdeb\AsusPTPService.exe
+
+ProcessId       : 4460
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusAppService.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\AsusAppService\AsusAppService.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\AsusAppService\AsusAppService.exe
+
+ProcessId       : 4468
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusSwitch.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSwitch\AsusSwitch.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSwitch\AsusSwitch.exe
+
+ProcessId       : 4496
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusSystemAnalysis.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemAnalysis\AsusSystemAnalysis.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemAnalysis\AsusSystemAnalysis.exe
+
+ProcessId       : 4548
+ParentProcessId : 1220
+SessionId       : 0
+Name            : AsusSystemDiagnosis.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemDiagnosis\AsusSystemDiagnosis.exe
+CommandLine     : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemDiagnosis\AsusSystemDiagnosis.exe
+
+ProcessId       : 6092
+ParentProcessId : 3868
+SessionId       : 1
+Name            : AsusOptimizationStartupTask.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimizationStartupTask.exe
+CommandLine     : "C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimizationStartupTask.exe"
+
+ProcessId       : 13688
+ParentProcessId : 3428
+SessionId       : 1
+Name            : AsusOSD.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOSD.exe
+CommandLine     : "C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOSD.exe" 
+
+ProcessId       : 9888
+ParentProcessId : 4444
+SessionId       : 1
+Name            : AsusSoftwareManagerAgent.exe
+ExecutablePath  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManagerAgent.exe
+CommandLine     : "C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManagerAgent.exe" Start "410acabd-e
+                  43e-467a-a063-53dfae2e69f6"
+
+
+
+
+PS C:\WINDOWS\system32>     Get-CimInstance Win32_Process `
+    -Filter "ProcessId = 3868" |
+    Format-List *
+
+
+ProcessName                : AsusOptimization.exe
+Handles                    : 281
+VM                         : 4400738304
+WS                         : 14790656
+Path                       : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe
+Caption                    : AsusOptimization.exe
+Description                : AsusOptimization.exe
+InstallDate                : 
+Name                       : AsusOptimization.exe
+Status                     : 
+CreationClassName          : Win32_Process
+CreationDate               : 16.12.2026 10:26:40
+CSCreationClassName        : Win32_ComputerSystem
+CSName                     : DESKTOP-GIFHC11
+ExecutionState             : 
+Handle                     : 3868
+KernelModeTime             : 17968750
+OSCreationClassName        : Win32_OperatingSystem
+OSName                     : Майкрософт Windows 11 IoT Корпоративная|C:\WINDOWS|\Device\Harddisk0\Partition3
+Priority                   : 8
+TerminationDate            : 
+UserModeTime               : 2031250
+WorkingSetSize             : 14790656
+CommandLine                : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe
+ExecutablePath             : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe
+HandleCount                : 281
+MaximumWorkingSetSize      : 1380
+MinimumWorkingSetSize      : 200
+OtherOperationCount        : 1344
+OtherTransferCount         : 222114
+PageFaults                 : 5215
+PageFileUsage              : 2840
+ParentProcessId            : 1220
+PeakPageFileUsage          : 3472
+PeakVirtualSize            : 4428005376
+PeakWorkingSetSize         : 15000
+PrivatePageCount           : 2908160
+ProcessId                  : 3868
+QuotaNonPagedPoolUsage     : 13
+QuotaPagedPoolUsage        : 129
+QuotaPeakNonPagedPoolUsage : 23
+QuotaPeakPagedPoolUsage    : 137
+ReadOperationCount         : 249
+ReadTransferCount          : 260378
+SessionId                  : 0
+ThreadCount                : 13
+VirtualSize                : 4400738304
+WindowsVersion             : 10.0.26300
+WriteOperationCount        : 58
+WriteTransferCount         : 1896
+PSComputerName             : 
+CimClass                   : root/cimv2:Win32_Process
+CimInstanceProperties      : {Caption, Description, InstallDate, Name...}
+CimSystemProperties        : Microsoft.Management.Infrastructure.CimSystemProperties
+
+
+
+
+
+PS C:\WINDOWS\system32> Get-CimInstance Win32_Service |
+    Where-Object {
+        $_.PathName -match 'ASUS|asussci'
+    } |
+    Select-Object Name, State, ProcessId,
+                  StartMode, PathName |
+    Format-List
+
+
+Name      : AsusAppService
+State     : Running
+ProcessId : 4460
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\AsusAppService\AsusAppService.exe
+
+Name      : ASUSOptimization
+State     : Running
+ProcessId : 3868
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSOptimization\AsusOptimization.exe
+
+Name      : AsusPTPService
+State     : Running
+ProcessId : 4452
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asusptpfilter.inf_amd64_2ee8df58cd61bdeb\AsusPTPService.exe
+
+Name      : ASUSSoftwareManager
+State     : Running
+ProcessId : 4444
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManager.exe
+
+Name      : ASUSSwitch
+State     : Running
+ProcessId : 4468
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSwitch\AsusSwitch.exe
+
+Name      : ASUSSystemAnalysis
+State     : Running
+ProcessId : 4496
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemAnalysis\AsusSystemAnalysis.exe
+
+Name      : ASUSSystemDiagnosis
+State     : Running
+ProcessId : 4548
+StartMode : Auto
+PathName  : C:\WINDOWS\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSystemDiagnosis\AsusSystemDiagnosis.exe
+
+
+
+
+
+PS C:\Users\u\Downloads\Handle> .\handle64.exe -accepteula -a AsMonStartupTask
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 6092   type: Event          144: \Sessions\1\BaseNamedObjects\ATK Package AsMonStartupTask Application Event
+AsusOptimizationStartupTask.exe pid: 6092   type: Event          2B4: \Sessions\1\BaseNamedObjects\ASUS AsMonStartupTask Splendid Event
+AsusOptimizationStartupTask.exe pid: 6092   type: Event          2CC: \Sessions\1\BaseNamedObjects\ASUS AsMonStartupTask ScreenXpert Event
+AsusOptimizationStartupTask.exe pid: 6092   type: Mutant         2D0: \BaseNamedObjects\AsMonStartupTask_NamedPipeMux_0x1
+AsusOptimizationStartupTask.exe pid: 6092   type: File           40C: \Device\NamedPipe\AsMonStartupTask_NamedPipeCommand_0x1
+
+
+
+PS C:\Users\u\Downloads\Handle> .\handle64.exe -accepteula -a AsLdrSrv
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 6092   type: Event          154: \BaseNamedObjects\ASUS ASLDRSrv App ExitEvent

@@ -1,0 +1,232 @@
+PS C:\WINDOWS\system32> cd C:\Users\u\Downloads\Handle
+
+PS C:\Users\u\Downloads\Handle> $names = @(
+    'AsMonStartupTask_NamedPipeCommand_0x1',
+    'AsMonStartupTask_NamedPipeMux_0x1',
+    'AsMonStartupTask_NamedPipeCommand_0x17CC',
+    'AsMonStartupTask_NamedPipeMux_0x17CC'
+)
+
+foreach ($name in $names) {
+    Write-Host "`n========== $name =========="
+    .\handle64.exe -accepteula -a $name
+}
+
+
+
+
+Get-ChildItem '\\.\pipe\' |
+    Where-Object {
+        $_.Name -match 'AsMonStartupTask|AsLdrSrv'
+    } |
+    Select-Object Name
+
+
+
+
+Get-CimInstance Win32_Process |
+    Where-Object {
+        $_.Name -in @(
+            'AsusOptimization.exe',
+            'AsusOptimizationStartupTask.exe'
+        )
+    } |
+    Select-Object Name, ProcessId, ParentProcessId, SessionId
+
+
+========== AsMonStartupTask_NamedPipeCommand_0x1 ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 8628   type: File           22C: \Device\NamedPipe\AsMonStartupTask_NamedPipeCommand_0x1
+
+========== AsMonStartupTask_NamedPipeMux_0x1 ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 8628   type: Mutant         224: \BaseNamedObjects\AsMonStartupTask_NamedPipeMux_0x1
+
+========== AsMonStartupTask_NamedPipeCommand_0x17CC ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+No matching handles found.
+
+========== AsMonStartupTask_NamedPipeMux_0x17CC ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+No matching handles found.
+
+Name                                 
+----                                 
+AsLdrSrv_NamedPipeCommand            
+AsMonStartupTask_NamedPipeCommand_0x1
+AsusOptimization.exe                 
+AsusOptimizationStartupTask.exe      
+
+
+
+
+
+PS C:\Users\u\Downloads\Handle> $names = @(
+    'AsMonStartupTask_NamedPipeCommand_0x1',
+    'AsMonStartupTask_NamedPipeMux_0x1',
+    'AsMonStartupTask_NamedPipeCommand_0x17CC',
+    'AsMonStartupTask_NamedPipeMux_0x17CC'
+)
+
+foreach ($name in $names) {
+    Write-Host "`n========== $name =========="
+    .\handle64.exe -accepteula -a $name
+}
+
+
+
+
+Get-ChildItem '\\.\pipe\' |
+    Where-Object {
+        $_.Name -match 'AsMonStartupTask|AsLdrSrv'
+    } |
+    Select-Object Name
+
+
+
+
+Get-CimInstance Win32_Process |
+    Where-Object {
+        $_.Name -in @(
+            'AsusOptimization.exe',
+            'AsusOptimizationStartupTask.exe'
+        )
+    } |
+    Select-Object Name, ProcessId, ParentProcessId, SessionId
+
+
+========== AsMonStartupTask_NamedPipeCommand_0x1 ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 8628   type: File           22C: \Device\NamedPipe\AsMonStartupTask_NamedPipeCommand_0x1
+
+========== AsMonStartupTask_NamedPipeMux_0x1 ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 8628   type: Mutant         224: \BaseNamedObjects\AsMonStartupTask_NamedPipeMux_0x1
+
+========== AsMonStartupTask_NamedPipeCommand_0x17CC ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+No matching handles found.
+
+========== AsMonStartupTask_NamedPipeMux_0x17CC ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+No matching handles found.
+
+Name                                 
+----                                 
+AsLdrSrv_NamedPipeCommand            
+AsMonStartupTask_NamedPipeCommand_0x1
+AsusOptimization.exe                 
+AsusOptimizationStartupTask.exe      
+
+
+
+
+
+
+
+PS C:\Users\u\Downloads\Handle> $names = @(
+    'AsMonStartupTask_NamedPipeCommand_0x1',
+    'AsMonStartupTask_NamedPipeMux_0x1',
+    'AsMonStartupTask_NamedPipeCommand_0x17CC',
+    'AsMonStartupTask_NamedPipeMux_0x17CC'
+)
+
+foreach ($name in $names) {
+    Write-Host "`n========== $name =========="
+    .\handle64.exe -accepteula -a $name
+}
+
+
+
+
+Get-ChildItem '\\.\pipe\' |
+    Where-Object {
+        $_.Name -match 'AsMonStartupTask|AsLdrSrv'
+    } |
+    Select-Object Name
+
+
+
+
+Get-CimInstance Win32_Process |
+    Where-Object {
+        $_.Name -in @(
+            'AsusOptimization.exe',
+            'AsusOptimizationStartupTask.exe'
+        )
+    } |
+    Select-Object Name, ProcessId, ParentProcessId, SessionId
+
+
+========== AsMonStartupTask_NamedPipeCommand_0x1 ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 8628   type: File           22C: \Device\NamedPipe\AsMonStartupTask_NamedPipeCommand_0x1
+
+========== AsMonStartupTask_NamedPipeMux_0x1 ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+AsusOptimizationStartupTask.exe pid: 8628   type: Mutant         224: \BaseNamedObjects\AsMonStartupTask_NamedPipeMux_0x1
+
+========== AsMonStartupTask_NamedPipeCommand_0x17CC ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+No matching handles found.
+
+========== AsMonStartupTask_NamedPipeMux_0x17CC ==========
+
+Nthandle v5.0 - Handle viewer
+Copyright (C) 1997-2022 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+No matching handles found.
+
+Name                                 
+----                                 
+AsLdrSrv_NamedPipeCommand            
+AsMonStartupTask_NamedPipeCommand_0x1
+AsusOptimization.exe                 
+AsusOptimizationStartupTask.exe      
+
+

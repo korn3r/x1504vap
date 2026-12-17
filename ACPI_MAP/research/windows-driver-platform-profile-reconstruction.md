@@ -266,3 +266,53 @@ Consequently, the eight registry writes and the four successful 16-byte IRPs mus
 4. Decode `Customization.ini` at offsets 660, 682, and 700 and map the fields to the parser in `AsusOptimization.exe`.
 5. Correlate the eight `QuietFan` writes with the exact UI selection sequence. Until then, keep the 0→1 / 0→2 pairing as an observed pattern, not a confirmed state machine.
 6. If a further capture is needed, use IRPmon with process-name capture and input-buffer logging if supported and safe; otherwise use a debugger/API trace at the user-mode `DeviceIoControl` callsite. Do not modify driver behavior or replay captured IOCTLs.
+
+
+### 9.6. IRPmon buffer capture: decoded DEVS requests (2026-12-17)
+
+Source: newly supplied `1234.log` capture from 2026-12-17 09:34:13–09:34:16. This is a separate capture from the 2026-12-16 log described in Section 9.1, despite sharing the same filename.
+
+Four successful `DeviceControl` IRPs target `\\Device\\ATKACPI` / `\\Driver\\ATKWMIACPIIO` using IOCTL `0x22240C`. Each has a 16-byte input buffer, a 1024-byte output buffer, requestor mode `UserMode`, PID 9952, and TID 10308. IRPmon reports `Associated data = True` and `Data stripped = False` for the captured buffers.
+
+The four 16-byte input buffers decode as four little-endian DWORD fields:
+
+| Time | Offset 0 | Offset 4 | Offset 8 | Offset 12 |
+|---|---|---:|---:|---:|
+| 09:34:13 | ASCII `DEVS` | 8 | `0x00110019` | 0 |
+| 09:34:14 | ASCII `DEVS` | 8 | `0x00110019` | 2 |
+| 09:34:15 | ASCII `DEVS` | 8 | `0x00110019` | 0 |
+| 09:34:16 | ASCII `DEVS` | 8 | `0x00110019` | 1 |
+
+Example raw input:
+
+```text
+44 45 56 53  08 00 00 00  19 00 11 00  00 00 00 00
+D  E  V  S   8             0x00110019              0
+```
+
+This establishes the runtime request layout:
+
+| Offset | Size | Meaning | Evidence |
+|---:|---:|---|---|
+| 0 | 4 | WMI method selector `DEVS` | Direct buffer bytes; matches static disassembly |
+| 4 | 4 | Payload length = 8 bytes | Direct buffer bytes |
+| 8 | 4 | Device ID = `0x00110019` | Direct buffer bytes; matches static profile setter |
+| 12 | 4 | Profile value (0, 2, 0, 1 in this capture) | Direct buffer bytes |
+
+**This is the first direct runtime confirmation that the successful 16-byte ATKACPI requests are the statically recovered `DEVS(0x00110019, value)` setter calls.** It closes the earlier gap in Sections 9.1 and 9.4: the four successful 16-byte requests are not merely suspected profile requests; their selector, payload length, and Device ID are now visible and match the static ABI exactly.
+
+All four requests completed with `IOSB.Status = STATUS_SUCCESS` and `IOSB.Information = 0x400` (1024 bytes). Each captured 1024-byte output buffer begins with `01 00 00 00`; the remaining captured bytes are zero. Record this as the observed output-buffer content only; do not infer a higher-level profile meaning from the leading DWORD without the driver's documented return convention.
+
+**Limits:** the capture does not identify PID 9952's process image, and it does not include an explicit UI-action annotation. The observed value sequence is `0, 2, 0, 1`; it confirms that these values were sent for Device ID `0x00110019`, but does not by itself establish which MyASUS labels correspond to 0, 1, or 2, nor whether each request corresponds to a distinct user-visible transition.
+
+Updated evidence status:
+
+| Finding | Status |
+|---|---|
+| Runtime IOCTL `0x22240C` input begins with `DEVS` | **Confirmed — IRPmon input-buffer capture** |
+| The next DWORD is payload length 8 | **Confirmed — IRPmon input-buffer capture** |
+| The payload contains Device ID `0x00110019` | **Confirmed — IRPmon input-buffer capture; matches static setter** |
+| The final DWORD is passed as the selected value | **Confirmed as request field — direct buffer observation** |
+| Values 0, 1, and 2 were sent for Device ID `0x00110019` | **Confirmed — runtime capture** |
+| PID 9952 belongs to `AsusOptimization.exe` | **Unknown — process image not captured** |
+| Numeric values 0/1/2 map to specific MyASUS labels | **Unknown — UI timeline not recorded in this capture** |

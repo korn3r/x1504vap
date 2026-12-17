@@ -316,3 +316,42 @@ Updated evidence status:
 | Values 0, 1, and 2 were sent for Device ID `0x00110019` | **Confirmed — runtime capture** |
 | PID 9952 belongs to `AsusOptimization.exe` | **Unknown — process image not captured** |
 | Numeric values 0/1/2 map to specific MyASUS labels | **Unknown — UI timeline not recorded in this capture** |
+
+
+### 9.7. Controlled MyASUS UI timeline: numeric profile labels mapped (2026-12-17)
+
+The user supplied the UI transition sequence for the separate IRPmon capture in `new.log`:
+
+1. At 07:12, changed **Quiet → Balanced**.
+2. At 07:13, changed **Balanced → Performance**.
+3. At 07:14, changed **Performance → Quiet**.
+
+The three corresponding IRP submissions in `new.log` are timestamped 07:12:58, 07:13:33, and 07:14:42. Each request uses IOCTL `0x22240C`, selector `DEVS`, payload length 8, and Device ID `0x00110019`; each completed with final `IOSB.Status = STATUS_SUCCESS`.
+
+| User-reported transition | IRP timestamp | Value at input offset 12 |
+|---|---|---:|
+| Quiet → Balanced | 07:12:58 | 0 |
+| Balanced → Performance | 07:13:33 | 2 |
+| Performance → Quiet | 07:14:42 | 1 |
+
+Assuming each recorded request follows its corresponding UI transition, this controlled sequence maps the MyASUS destination profiles as follows:
+
+| MyASUS profile label | `DEVS(0x00110019, value)` |
+|---|---:|
+| Balanced | 0 |
+| Performance | 2 |
+| Quiet | 1 |
+
+This is a runtime UI-to-ABI correlation based on the user's contemporaneous transition annotations and the matching IRP timestamps. The mapping is now **Observed / strongly correlated**, rather than unknown. It is not a mapping inferred from the AML branch names. The firmware-side AML branch mapping remains independently documented in Section 2.3; do not assume that AML method names such as `SD15`, `WS15`, and `PF15` are user-facing labels.
+
+The capture does not exercise numeric value 3, so its MyASUS meaning and firmware behavior remain unknown. The capture also does not identify the process image for PID 3192; do not attribute the requests to a specific executable without a same-session process inventory.
+
+Evidence status update:
+
+| Finding | Status |
+|---|---|
+| MyASUS Balanced selects value 0 for Device ID `0x00110019` | **Observed — controlled UI timeline + IRPmon buffer** |
+| MyASUS Performance selects value 2 for Device ID `0x00110019` | **Observed — controlled UI timeline + IRPmon buffer** |
+| MyASUS Quiet selects value 1 for Device ID `0x00110019` | **Observed — controlled UI timeline + IRPmon buffer** |
+| Numeric value 3 corresponds to a MyASUS profile | **Unknown** |
+| PID 3192's process image | **Unknown — not present in this capture** |

@@ -28,7 +28,7 @@ Observed under `/sys/firmware/acpi/tables`:
 - SSDT5: 13,625 bytes
 - SSDT6: 8,116 bytes
 - SSDT7: 7,816 bytes
-- SSDT8: 8,116 bytes
+- SSDT8: 10,883 bytes
 - SSDT9: 37,863 bytes
 - SSDT10: 5,911 bytes
 - SSDT11: 3,573 bytes

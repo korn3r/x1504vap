@@ -101,3 +101,45 @@ Please provide the complete output of Tests 1–3. This will let us determine wh
 - RAPL driver bound but powercap zones absent;
 - powercap zones present under an unexpected hierarchy;
 - ASUS WMI interface present, with PPT support still to be checked using safe, driver-mediated presence probes.
+
+
+## Results received — 2026-12-26
+
+The host is running `7.3.11-gentoo-dist-k`. `intel_rapl_common` and `processor_thermal_rapl` are loaded. The standalone `intel_rapl_mmio` and `intel_rapl_msr` module names are not found by `modinfo`, but sysfs contains a registered `/sys/devices/virtual/powercap/intel-rapl-mmio/intel-rapl-mmio:0` zone with energy and three constraint groups. The kernel log reports a RAPL package domain and PMU energy domains.
+
+The WMI inventory lists multiple method, data, and event instances, but no WMI method was invoked. The output does not yet identify ASUS PPT device-state IDs.
+
+Two command fragments in the submitted output failed because shell backslashes/escaping were passed incorrectly. Use the simplified commands below; they avoid multiline escaping.
+
+## Next read-only capture — actual MMIO constraint values
+
+Run exactly:
+
+```sh
+d=/sys/devices/virtual/powercap/intel-rapl-mmio/intel-rapl-mmio:0
+for f in name enabled energy_uj max_energy_range_uj \
+         constraint_0_name constraint_0_power_limit_uw constraint_0_max_power_uw constraint_0_time_window_us \
+         constraint_1_name constraint_1_power_limit_uw constraint_1_max_power_uw constraint_1_time_window_us \
+         constraint_2_name constraint_2_power_limit_uw constraint_2_max_power_uw constraint_2_time_window_us; do
+    if [ -r "$d/$f" ]; then
+        printf '%s=' "$f"
+        cat "$d/$f"
+    fi
+done
+```
+
+This only reads sysfs. Do not write to any `constraint_*` file yet.
+
+For completeness, list the registered hierarchy:
+
+```sh
+find /sys/devices/virtual/powercap/intel-rapl-mmio -maxdepth 3 -type f -print
+```
+
+## Next ASUS WMI step
+
+Do not invoke the enumerated WMI methods manually. We should first inspect the exact kernel source/header version and the existing ASUS WMI driver binding. In particular, determine whether `asus_wmi` is built/loaded and whether its DSTS-based device-state presence probe can be used to test the PPT IDs safely. The GUID inventory by itself is insufficient to identify those IDs.
+
+## MSR backend decision
+
+Do not build or load `intel_rapl_msr` yet. The registered MMIO powercap zone means we already have a working RAPL powercap registration path to inspect. First collect the current read-only constraint values and establish whether the ASUS WMI PPT interface exists.

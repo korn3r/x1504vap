@@ -78,3 +78,59 @@ These are firmware-defined profile selections through ACPI. They are **not yet p
 3. Does the ASUS WMI management interface expose the PPT device IDs (`PPT_PL1_SPL`, `PPT_PL2_SPPT`, `PPT_PL3_FPPT`)?
 4. Are these PPT IDs backed by firmware methods on X1504VAP, or are they absent?
 5. What mechanism currently reapplies or overrides limits after an ACPI `STDP()` request?
+
+
+## 2026-12-26 — Runtime RAPL and WMI inventory (kernel 7.3.11)
+
+**Source:** user-provided host command output, captured on 2026-12-26.
+
+### Kernel and RAPL module state
+
+Observed:
+
+- Running kernel: `7.3.11-gentoo-dist-k`.
+- `lsmod` reports `rapl`, `processor_thermal_rapl`, and `intel_rapl_common`.
+- `processor_thermal_rapl` depends on `intel_rapl_common`.
+- `modinfo intel_rapl_mmio` and `modinfo intel_rapl_msr` both report that the named modules cannot be found.
+- `intel_rapl_common.ko` exists at `/lib/modules/7.3.11-gentoo-dist-k/kernel/drivers/powercap/intel_rapl_common.ko`.
+- `/proc/config.gz` reports `CONFIG_X86_MSR=y`, `CONFIG_INTEL_RAPL_CORE=m`, `CONFIG_INTEL_RAPL_TPMI=m`, and `# CONFIG_INTEL_RAPL is not set`.
+
+The absence of standalone `intel_rapl_mmio.ko` and `intel_rapl_msr.ko` files is not evidence that the MMIO powercap interface is absent. The runtime sysfs evidence below demonstrates that an MMIO-named RAPL powercap device is registered.
+
+### Powercap runtime registration
+
+Observed under `/sys/devices/virtual/powercap`:
+
+- `intel-rapl-mmio/`
+- `intel-rapl-mmio/intel-rapl-mmio:0/`
+- The zone exposes `energy_uj`, `max_energy_range_uj`, `name`, `enabled`, and `constraint_0`, `constraint_1`, and `constraint_2` attributes, including power-limit and time-window files.
+
+The initial `find /sys/class/powercap` emitted no entries, while the virtual powercap hierarchy contains the MMIO zone. Therefore, for this host the virtual hierarchy is the currently observed path to inspect. No attribute values were captured yet.
+
+Kernel log observations:
+
+- `intel_rapl_common: Found RAPL domain package`.
+- RAPL PMU reports package, pp0-core, pp1-gpu, and psys energy domains.
+
+The PMU log entries establish energy-counter support; they do not establish that the powercap constraints have particular values or that Armoury-compatible WMI PPT controls exist.
+
+### WMI runtime inventory
+
+Observed WMI instances include:
+
+- ASUS/vendor-looking method instances: `1F13AB7F-6220-4210-8F8E-8BB5E71EE969`, `2BC49DEF-7B15-4F05-8BB7-EE37B9547C0B`, `49B51985-EEF2-4471-B005-B9FAB4CCEBC1`, `69142400-C6A3-40FA-BADB-8A2652834100`, `79142400-C6A3-40FA-BADB-8A2652834100`, `89142400-C6A3-40FA-BADB-8A2652834100`, and `97845ED0-4E6D-11DE-8A39-0800200C9A66`.
+- Multiple `491424xx` and `4A1424xx` data instances.
+- Event instances including `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C`, `59142400-C6A3-40FA-BADB-8A2652834100`, and `A6FEA33E-DABF-46F5-BFC8-460D961BEC9F).
+- The listed WMI instances expose `modalias`/uevent metadata; no ASUS WMI platform module appears in the supplied `lsmod | grep -Ei 'asus|wmi'` output (only `wmi_bmof` is shown).
+
+**Important limitation:** WMI instance type and GUID presence alone do not identify a PPT device ID, prove that a method is safe to invoke, or establish that the kernel ASUS WMI driver is bound. No WMI method was called and no WMI write was attempted.
+
+### Evidence classification
+
+- **Confirmed:** a virtual powercap device named `intel-rapl-mmio` and a child zone are registered in sysfs.
+- **Confirmed:** the child zone exposes three constraint groups and energy-counter attributes; their values remain uncollected.
+- **Confirmed:** the kernel reports a RAPL package domain and energy PMU domains.
+- **Observed:** several WMI method/data/event instances are enumerated.
+- **Unknown:** whether the registered MMIO constraints correspond to the same power limits configured by ACPI `STDP()` or ASUS WMI PPT.
+- **Unknown:** whether the ASUS WMI PPT device IDs are present on this firmware.
+- **Unknown:** why standalone module metadata for `intel_rapl_mmio` and `intel_rapl_msr` is unavailable; the current evidence does not justify building or loading the MSR backend.

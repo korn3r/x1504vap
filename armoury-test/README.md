@@ -1,0 +1,30 @@
+# ASUS Armoury Test Support — X1504VAP
+
+This directory tracks the investigation into whether the ASUS Armoury WMI driver can safely expose CPU power-limit controls on the ASUS Vivobook 15 X1504VAP.
+
+## Target system
+
+- Board: `X1504VAP`
+- Product: `ASUS Vivobook 15 X1504VAP_X1504VA`
+- Product version: `1.0`
+- CPU: Intel Core 5 120U
+- BIOS: X1504VAP.315 (from the existing project inventory)
+
+## Contents
+
+- [00-status-and-evidence.md](00-status-and-evidence.md) — current facts, evidence levels, and open questions.
+- [01-armoury-source-analysis.md](01-armoury-source-analysis.md) — analysis of the supplied `asus-armoury.c` and `asus-armoury.h`.
+- [02-host-inventory-and-next-tests.md](02-host-inventory-and-next-tests.md) — read-only Linux inventory plan and requested outputs.
+
+## Safety boundary
+
+No new WMI writes, raw MSR writes, EC writes, or ACPI writes are authorized by this research directory. First establish which firmware interfaces exist and how they are represented by the running kernel. Do not add guessed DMI power ranges to the driver.
+
+The original source files supplied for this analysis are retained in the ChatGPT conversation/library as `asus-armoury.c` and `asus-armoury.h`. This directory records the analysis; it does not claim that these are a complete upstream source checkout.
+
+## Evidence labels
+
+- **Confirmed** — directly shown by supplied source or command output.
+- **Observed** — reported runtime state or command output from the target laptop.
+- **Inferred** — plausible interpretation that still needs validation.
+- **Unknown** — not established yet.

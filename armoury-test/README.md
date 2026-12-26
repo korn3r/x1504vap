@@ -31,6 +31,7 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [12-powerboss-odvp-retrieval-call-sites.md](12-powerboss-odvp-retrieval-call-sites.md) — three direct callers of the ODVP parser, their shared virtual-interface slot (`+0xA8`), and the MathFunctionCalculator OEM-variable update path.
 - [13-powerboss-odvp-interface-callsite-context.md](13-powerboss-odvp-interface-callsite-context.md) — detailed disassembly context for the three callers, their parent-object offsets, and the ODVP diagnostic-construction path.
 - [14-fourth-odvp-parser-caller.md](14-fourth-odvp-parser-caller.md) — fourth direct parser caller; confirms four call sites share virtual slot `+0xA8`, while the concrete provider implementation remains unknown.
+- [15-dptf-framework-oem-vars-and-fan-mode-evidence.md](15-dptf-framework-oem-vars-and-fan-mode-evidence.md) — shared DPTF framework contains a `GET_OEM_VARS` primitive identifier, an OEM-variable table identifier, and fan operating-mode event-handler diagnostics; ASUS-specific event linkage remains unproven.
 - [batch-summary/](batch-summary/) — unpacked per-binary PE metadata, sections, imports/exports, relocations, symbols, and ASCII/UTF-16 string inventories for all 41 binaries.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.

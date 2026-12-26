@@ -23,6 +23,8 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [07-ipf-acpi-string-offset-crosswalk.md](07-ipf-acpi-string-offset-crosswalk.md) — PE file-offset to virtual-address mapping for notification and ACPI-evaluation strings; notes that `ODVP` is not present as a literal ASCII string in this binary.
 - [07-ipf-acpi-string-offsets.txt](07-ipf-acpi-string-offsets.txt) — raw string-offset extraction and PE section table.
 - [08-ipf-acpi-notification-callback-path.md](08-ipf-acpi-notification-callback-path.md) — callback registration, notification argument preservation/logging, and forwarding to an IPF-facing interface; downstream method semantics remain open.
+- [09-ipf-lf-cpu-static-analysis.md](09-ipf-lf-cpu-static-analysis.md) — IPF LF ACPI-to-ESIF event mapping, generic ACPI/MSR/MMIO/MBI action backends, and platform/RAPL power-limit primitive inventory; runtime use remains unproven.
+- [09-ipf-lf-cpu-static-inventory.txt](09-ipf-lf-cpu-static-inventory.txt) — raw PE/import/string inventory for `ipf_lf.sys` and `ipf_cpu.sys`.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.
 

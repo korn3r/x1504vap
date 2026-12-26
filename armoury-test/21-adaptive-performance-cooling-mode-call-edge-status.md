@@ -30,10 +30,12 @@ In particular, the candidate callback body at `0x1800A6681` does not contain a v
 
 ### 2. Shared indirect interface slot
 
-Both methods perform an indirect call through the same global pointer slot:
+Both methods perform an indirect call through the same dispatch slot:
 
 - Callback: `0x1800A66A2` calls through `[rip+0x19C38]`, resolving to `0x1800C02E0`.
 - Cooling Mode updater: `0x1800A6C34` calls through `[rip+0x196A6]`, resolving to `0x1800C02E0`.
+
+The relevant `.rdata` bytes show a pointer at `0x1800C02E0` to `0x1800A48A0`. That address is a two-byte thunk (`jmp rax`), not a substantive method body. The adjacent pointer at `0x1800C02E8` targets `0x1800A48C0`, another thunk that jumps through `0x1800C02E0`. These are dispatch stubs; they do not identify the eventual virtual target. The preceding instructions load a function pointer from a vtable slot into `RAX` before calling the thunk.
 
 Both methods also:
 - retrieve an object through a field at offset `+0x108`;
@@ -43,7 +45,7 @@ Both methods also:
 
 **Evidence level: Confirmed** — the instructions and common indirect-call slot are visible in the disassembly.
 
-**Interpretation: Inferred** — both methods participate in a shared condition/interface mechanism. The identity and semantic contract of the function pointer at `0x1800C02E0` are not established here. The matching slot does not establish a callback-to-updater call.
+**Interpretation: Inferred** — both methods use the same compiler/linker-style indirect-call dispatch mechanism. The actual vtable targets and their semantic contract remain unresolved. The matching thunk does not establish a callback-to-updater call.
 
 ### 3. Registration remains unresolved
 

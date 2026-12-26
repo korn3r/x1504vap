@@ -823,3 +823,18 @@ grep -E 'drivers/platform/x86/asus-wmi.c|asus_wmi_dev_is_present' \
 ```
 
 Enabling dynamic debug now would not recover the DSTS results from the earlier probe; it would only make subsequent executions of those call sites visible. Do not rebind the driver or invoke DSTS/DEVS manually just to obtain this information.
+
+## Dynamic-debug status of the ASUS WMI probe diagnostic
+
+**Observed on the X1504VAP host:**
+- Kernel configuration has `CONFIG_DYNAMIC_DEBUG=y` and `CONFIG_DYNAMIC_DEBUG_CORE=y`.
+- `/sys/kernel/debug/dynamic_debug/control` contains the callsite at `drivers/platform/x86/asus-wmi.c:660`, function `asus_wmi_dev_is_present`, with flags `=_`.
+- The callsite is registered but its `pr_debug()` output is currently disabled. This explains why the earlier `dmesg` search returned no lines; that absence is not evidence that either thermal-policy WMI ID is absent.
+- The diagnostic is emitted during device-presence detection in the ASUS WMI probe path. Enabling it after probe does not replay the earlier result.
+
+**Next diagnostic option (not yet performed):**
+- Enable only the line-660 callsite using dynamic debug, then cause a controlled reprobe of the ASUS WMI platform device to capture the DSTS results and determine which ID was selected.
+- A reprobe temporarily detaches the driver and may reset platform policy to its default. Do not perform it until the user is ready for that temporary disruption.
+- No WMI methods were called manually and no firmware state was written during this check.
+
+**Evidence status:** Dynamic-debug support and callsite registration are Confirmed. The runtime-selected thermal-policy ID remains Unknown.

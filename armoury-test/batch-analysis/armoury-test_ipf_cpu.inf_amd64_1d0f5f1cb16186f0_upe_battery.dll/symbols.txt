@@ -1,0 +1,7 @@
+
+armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/upe_battery.dll:     формат файла pei-x86-64
+
+SYMBOL TABLE:
+нет символов
+
+

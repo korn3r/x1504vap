@@ -1,0 +1,19 @@
+
+armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/ipfipc.dll:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         00066627  0000000180001000  0000000180001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        0001c318  0000000180068000  0000000180068000  00066c00  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00001000  0000000180085000  0000000180085000  00083000  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        00006a68  0000000180088000  0000000180088000  00084000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  000000018008f000  000000018008f000  0008ac00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         000009a8  0000000180090000  0000000180090000  0008ae00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        0000080c  0000000180091000  0000000180091000  0008b800  2**2
+                  CONTENTS, LOAD, READONLY, DATA

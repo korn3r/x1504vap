@@ -1,0 +1,4130 @@
+=== ASCII strings ===
+     4d !This program cannot be run in DOS mode.
+     e0 Rich
+    208 .text
+    22f `.rdata
+    257 @.data
+    280 .pdata
+    2a7 @_RDATA
+    2cf @.rsrc
+    2f7 @.reloc
+    41c L$ SVWH
+    42b t$`H
+    438 t$(L
+    461 0_^[
+    487 D$`I
+    4ee D$0H
+    50f D$ L
+    533 D$0H
+    587 |$PL
+    58c D$8H
+    5d4 D$ H
+    64e D$8H
+    71a |$PL
+    71f |$pL
+    724 t$xL
+    747 L$`H3
+    76c |$ AVH
+    79e L$ L
+    7c5 \$@H
+    7fe D$ H
+    8e9 9=u1
+    93a \$@H
+    93f l$HH
+    944 t$PH
+    949 |$XH
+    963 tTSH
+    a0d x UAVAWH
+    aa9 G(I+
+    d5c M'H3
+    d82 A_A^]
+    db7 B(I+
+    dc2 r&H=
+    faa UWATAVAWH
+   1000 H+C H=
+   1181 H+C H=
+   118b w7D9
+   1356 \$PI
+   1364 A_A^A\_]
+   1393 )t$0H
+   139b )|$ 
+   13b0 t=E;
+   1460 \$PH
+   1465 l$XH
+   146e (t$0
+   1477 (|$ 
+   1495 X UVWATAUAVAWH
+   1522 L$pI
+   153f D$@H
+   1555 |$$D
+   155d D$`D
+   1582 L$xA
+   15b0 t$(H
+   1688 t$$L
+   1691 |$ 3
+   16b9 *L$ 
+   16d8 *T$$
+   1976 D$@L
+   197b D$@E
+   1a16 D$xL
+   1a1b D$xE
+   1a7b ,\$(
+   1aa6 D$@L
+   1aab D$@E
+   1b3a D$xL
+   1b3f D$xE
+   1c02 A_A^A]A\_^]
+   1c21 T$(L
+   1e0c |$ UATAUAVAWH
+   1e5e D$XH
+   1e81 D$`H
+   1ea3 D$hH
+   1fe5 D$XH
+   1ff6 l$0D
+   2006 D$0H
+   2026 \$ L
+   2046 D$0H
+   205b D$0I
+   2063 D$0H
+   207d D$8H
+   2090 D$8=
+   20b9 D$(L
+   20cb d$ H
+   2146 L$4H
+   214b D$0H
+   216d L$4H
+   2172 D$0H
+   2194 L$4H
+   2199 D$0H
+   21bb L$4H
+   21c0 D$0H
+   21e2 L$4H
+   21e7 D$0A
+   21f9 D$xA
+   2210 M H3
+   2231 A_A^A]A\]
+   2249 k VWATAVAWH
+   2266 D$x3
+   22f1 t$ L
+   2329 D$0.
+   2339 l$(A
+   235d D$(A
+   2368 D$XA
+   2370 D$ H
+   239d |$0H
+   23a9 D$(L
+   23ba |$ A
+   23dd |$(A
+   23e8 D$ L
+   242a t$ L
+   2462 D$00
+   2472 l$(A
+   2496 D$(A
+   24a1 D$XA
+   24a9 D$ H
+   24cf |$0H
+   24db D$(L
+   24ec |$ A
+   250f |$(A
+   251a D$ L
+   2560 t$ L
+   2596 D$02
+   25a6 l$(A
+   25ca D$(A
+   25d5 D$XA
+   25dd D$ H
+   2603 t$0H
+   260f D$(L
+   2620 |$ A
+   2643 t$(A
+   264e D$ L
+   268c D$8H
+   26b2 D$(H
+   26c8 L$xH3
+   26e6 A_A^A\_^
+   271a D$ H
+   2758 D$ H
+   2772 \$@H
+   2781 |$PH
+   2917 |$PH
+   291c t$HH
+   2921 \$@H
+   2930 @UVWATH
+   297b D$(H
+   29fe d$\L
+   2a35 t$ L
+   2a6f D$0,
+   2a7f t$(A
+   2aaa D$(A
+   2ab5 D$XA
+   2abd D$ H
+   2ae8 \$0H
+   2af4 D$(A
+   2b2a \$(A
+   2b35 D$ L
+   2b88 D$(L
+   2bfd L9%$
+   2c0a D$tH
+   2cc1 t$ L
+   2d0a t$(A
+   2d2e D$(A
+   2d40 D$ H
+   2d66 \$0L
+   2d72 D$(H
+   2dad \$(A
+   2db8 D$ L
+   2def D$(H
+   2e5f t$ L
+   2ea8 t$(A
+   2ecb D$(A
+   2edd D$ H
+   2f03 \$0L
+   2f0f D$(H
+   2f4a \$(A
+   2f55 D$ L
+   2f92 D$(H
+   2fb8 L9%i
+   3002 t$ L
+   304b t$(A
+   306e D$(A
+   3080 D$ H
+   30a6 \$0L
+   30b2 D$(H
+   30ed \$(A
+   30f8 D$ L
+   3135 D$(H
+   3194 g\ff
+   3202 D$ H
+   3232 d$(L
+   324a d$ 3
+   3291 |$(A
+   329c D$ L
+   32f5 A\_^]
+   331c D$ H
+   335a D$ H
+   33a9 |$0ti
+   33d2 KhE3
+   3432 KhE3
+   3461 |$0t
+   34d0 @SVAWH
+   3509 D$ H
+   3527 A_^[
+   36f4 L9?u
+   37e3 tFH;
+   387d L9?u
+   3970 D$XH
+   397e D$PH
+   39a2 D$0H
+   39ae D$(H
+   3a71 D$ H
+   3aa1 A_^[
+   3ab0 @USWAVAWH
+   3b7d D$(L
+   3bdc D$ H
+   3c22 |$(H
+   3c53 L$(A
+   3c65 L$ H
+   3c86 |$0L
+   3c92 D$(H
+   3ccf |$(A
+   3cda D$ L
+   3d10 D$(H
+   3d29 D$ A
+   3d6a t$(H
+   3d7d D$ H
+   3dbf |$(H
+   3dd2 D$ H
+   3e0e D$(H
+   3e27 D$ A
+   3e5c M/H3
+   3e6d A_A^_[]
+   3e85 UVWATAUAVAWH
+   3f42 d$ L
+   3f79 D$0{
+   3f89 t$(A
+   3fac D$(A
+   3fbe D$ I
+   3fe7 t$0L
+   3ff3 D$(H
+   4030 t$(A
+   403b D$ L
+   40ab d$ L
+   40f1 t$(A
+   4114 D$(A
+   4126 D$ I
+   414c \$0L
+   4158 D$(H
+   4197 \$(A
+   41a2 D$ L
+   4238 D$ H
+   42f8 |$XA
+   4302 |$PD
+   4307 \$HD
+   430c T$@D
+   4311 D$8L
+   4321 D$(H
+   436b A_A^A]A\_^]
+   4383 USAVAWI
+   446d d$ L
+   44bb \$(A
+   44de D$(A
+   44f0 D$ H
+   451f t$0H
+   452b D$(A
+   4560 t$(H
+   45ba d$ L
+   4601 \$(A
+   4645 d$ L
+   468c \$(A
+   46cc d$ L
+   4716 \$(A
+   473c D$(A
+   474e D$ H
+   4773 \$0H
+   477f D$(H
+   4790 t$ A
+   47cc \$0H
+   47d7 D$(A
+   4823 d$ L
+   4865 \$(A
+   4888 D$(A
+   489a D$ H
+   48c2 |$0H
+   48ce D$(L
+   48df t$ A
+   48ff |$(H
+   4918 D$ H
+   4971 A_A^[]
+   4980 @SVWH
+   4997 D$x3
+   49a0 D$pI
+   49a8 D$\H
+   49b0 D$dH
+   49b5 D$pH
+   49ba D$DH
+   4a08 D$ H
+   4a2d |$8H
+   4a38 D$0&
+   4a48 \$(H
+   4a7a L$(A
+   4a85 L$XD
+   4a8e L$ H
+   4aad \$0L
+   4ab9 D$(H
+   4af4 \$(A
+   4aff D$ L
+   4b26 L$xH3
+   4b47 UVWH
+   4bd1 D$ H
+   4c06 D$08
+   4c16 |$(H
+   4c4b L$(A
+   4c61 L$ H
+   4c80 |$0L
+   4c8c D$(H
+   4cc7 |$(A
+   4cd2 D$ L
+   4d20 D$(L
+   4d96 D$pf
+   4d9f T$pf
+   4dc4 s(I#
+   4ea7 D$ H
+   4ed0 L$0H
+   4edc T$(L
+   4eef D$ A
+   4f75 UVWATAUAVAWH
+   5005 |$ L
+   503d D$0;
+   504d |$(A
+   5070 D$(A
+   5082 D$ H
+   50af |$0H
+   50bb D$(L
+   50cc l$ A
+   510b |$ L
+   5143 D$0;
+   5153 |$(A
+   5176 D$(A
+   5188 D$ H
+   51ae |$0H
+   51ba D$(L
+   51cb l$ A
+   520b |$ L
+   5243 D$0;
+   5253 |$(A
+   5276 D$(A
+   5288 D$ H
+   52ae |$0H
+   52ba D$(L
+   52cb l$ A
+   530b |$ L
+   5343 D$0;
+   5353 |$(A
+   5376 D$(A
+   5388 D$ H
+   53ae |$0H
+   53ba D$(L
+   53cb l$ A
+   540b |$ L
+   5443 D$0;
+   5453 |$(A
+   5476 D$(A
+   5488 D$ H
+   54ae |$0H
+   54ba D$(L
+   54cb l$ A
+   550b |$ L
+   5534 D$8	
+   5543 D$0;
+   5553 |$(A
+   5576 D$(A
+   5588 D$ H
+   55ae |$0H
+   55ba D$(L
+   55cb l$ A
+   560f |$ L
+   5645 D$0;
+   5655 |$(A
+   5678 D$(A
+   568a D$ H
+   56b0 \$0H
+   56bc D$(L
+   56cd l$ A
+   5708 A_A^A]A\_^]
+   5720 @USH
+   575e D$(H
+   58d3 D$ H
+   592e D$(H
+   59e9 D;cdu,
+   59fe t	A;
+   5a43 D$(L
+   5a63 D$ A
+   5ac3 M'H3
+   5cd4 (w<Hc
+   6e7f  !"#$%&'()
+   6e8a *+,-
+   6e93 0123456789:;<=>?@ABCDEFG
+   6eaf HIJKLMNOPQRSTUVWXYZ[\
+   6ef2 cdefghijklmnopqrstu
+   6f0a xyz{|}~
+   6f45 D$ L
+   6f60 l$pH
+   6f65 t$xH
+   6f83 D$ L
+   708c l$HH
+   7095 D$8H
+   70a9 T$(H
+   70d4 T$@A
+   70e3 T$8H
+   70ee D$0H
+   7121 |$0L
+   712d D$(H
+   715c l$pH
+   7182 t$pH
+   71a4 D$ H
+   71e0 D$ H
+   7214 fD9K
+   724d D$(H
+   7289 D$(H
+   729c D$ A
+   72fd |$xH
+   7331 D$ H
+   73eb D$ H
+   741a |$xH
+   742b \$(A
+   7436 D$ L
+   7489 D$ H
+   74ca L$HA
+   74dc D$8H
+   74f0 T$(H
+   7512 t$pA
+   7523 \$0L
+   752f D$(H
+   7583 D$ H
+   7611 L$0L
+   761d D$(H
+   76bc D$0L
+   76c8 L$(H
+   76da D$ H
+   770a D$(L
+   777e \$(A
+   7789 D$ L
+   77c0 \$(A
+   77cb D$ L
+   77e8 DEPP
+   77f4 SOCWt
+   7896 D$ H
+   7939 D$ H
+   7998 \$0L
+   79a4 D$(H
+   79d3 \$PH
+   7a3f D$0L
+   7a52 \$(A
+   7a5d D$ H
+   7a8e D$(L
+   7ad6 D$(L
+   7b22 D$ H
+   7b4c \$0L
+   7b58 D$(H
+   7ba1 |$p3
+   7bd5 D$0L
+   7be1 L$(H
+   7bf3 D$ H
+   7c21 D$(L
+   7c8b t$(H
+   7c9e D$ H
+   7cd7 L$(H
+   7ce8 D$ L
+   7d32 L$(L
+   7d43 D$ H
+   7df4 L$(H
+   7e05 D$ A
+   7e36 D$(L
+   7eae \$0L
+   7eba D$(H
+   7ee9 \$PH
+   7f42 D$ H
+   7f6f D$(L
+   7fca \$0L
+   7fd6 D$(H
+   8005 \$PH
+   804b D$ H
+   8066 \$@H
+   8081 D$(L
+   80d3 \$@H
+   811b D$ H
+   8136 \$@H
+   8151 D$(L
+   81a3 \$@H
+   81c9 H SVWH
+   81ef l$0L
+   8203 |$ H
+   822d P_^[
+   8237 P_^[
+   8243 SUVH
+   8259 D$pH
+   8269 D$TD
+   826e L$@I
+   82cc l$HH
+   82e2 D$hH
+   82f5 D$hD
+   8324 \$(3
+   832e |$ H
+   83e8 D$hL
+   83f4 D$8L
+   83ff D$@H
+   8406 D$0H
+   840e t$(H
+   8433 D$0H+
+   843b t$(L
+   8443 L$ I
+   8476 t=Hc
+   84be L$PA
+   8502 L$pH3
+   854b D$xH
+   85a3 T$p9
+   85bc T$(D
+   85f5 D$pL
+   8600 D$(H
+   8619 D$ A
+   8659 D$ H
+   8691 D$05
+   86a1 \$(H
+   86d3 D$(A
+   86de D$XA
+   86e6 D$ H
+   870a \$0L
+   8716 D$(H
+   8752 \$(H
+   8765 D$ H
+   878f L$xH3
+   87cb D$xI
+   880b L$(D
+   8868 D$ H
+   88a0 D$05
+   88b0 \$(H
+   88e2 D$(A
+   88ed D$XA
+   88f5 D$ H
+   8919 \$0L
+   8925 D$(H
+   8961 \$(H
+   8974 D$ H
+   899e L$xH3
+   8a5c |$ AVH
+   8a82 D$@@
+   8b46 \$0H
+   8b4b t$8H
+   8b50 |$HH
+   8b83 \$@H
+   8bfe VWAVH
+   8d11 \$xH
+   8d17 @A^_^
+   8d4b \$0H
+   8d50 t$8H
+   8dcc D$8H
+   8dd8 D$8H
+   8df6 D$@H
+   8e74 @SVWH
+   8e93 T$`H
+   8eac L$hH
+   8eb1 T$`L
+   8eb9 L$0L
+   8ec1 L$pH
+   8ec6 L$(3
+   8ee0 @_^[
+   8eea \$ UH
+   8f38 M H1E
+   8f4e  H3E H3E
+   8f81 \$HH
+   8fd7 t!eH
+   90d8 L$PH
+   90dd \$0H
+   90e2 l$8H
+   90e7 t$@H
+   9223 uxHc
+   9247 uTL+
+   938e L$0L
+   939d L$(H
+   93a6 L$ 3
+   93ba L$PH
+   940a D$PH
+   940f D$@H
+   941b D$H3
+   9487 \$0H
+   94c3 \$0H
+   94f5 ntelA
+   94fc GenuD
+   9513 ineI
+   953f t(=`
+   9546 t!=p
+   9556  w$H
+   95fe T$ H
+   9603 D$ "
+   964d D$ $
+   9665 \$(3
+   966c t$0H
+   988e 9csm
+   989c A - 
+   98af t7HcP
+   9991 t=L;
+   9a34 ffff
+   9a62 ffffff
+   9c11 \$0H
+   9c16 t$8H
+   9d3f  v.H+
+   a126 L$0H
+   a12b T$8D
+   a130 D$@H
+   a14a T$8H
+   a176 L$0H
+   a17b T$8D
+   a180 D$@H
+   a1a6 L$0H
+   a1ab T$8H
+   a1b0 T$8H
+   a1d6 L$0H
+   a1db T$8L
+   a1e0 D$@D
+   a1e5 L$HE
+   a204 T$8A
+   a3ce T$ L
+   a408 @SUH
+   a430 8csm
+   b020 __based(
+   b030 __cdecl
+   b038 __pascal
+   b048 __stdcall
+   b058 __thiscall
+   b068 __fastcall
+   b078 __vectorcall
+   b088 __clrcall
+   b094 __eabi
+   b0a0 __swift_1
+   b0b0 __swift_2
+   b0c0 __ptr64
+   b0c8 __restrict
+   b0d8 __unaligned
+   b0e8 restrict(
+   b0f4  new
+   b100  delete
+   b120 operator
+   b198 `vftable'
+   b1a8 `vbtable'
+   b1b8 `vcall'
+   b1c0 `typeof'
+   b1d0 `local static guard'
+   b1e8 `string'
+   b1f8 `vbase destructor'
+   b210 `vector deleting destructor'
+   b230 `default constructor closure'
+   b250 `scalar deleting destructor'
+   b270 `vector constructor iterator'
+   b290 `vector destructor iterator'
+   b2b0 `vector vbase constructor iterator'
+   b2d8 `virtual displacement map'
+   b2f8 `eh vector constructor iterator'
+   b320 `eh vector destructor iterator'
+   b340 `eh vector vbase constructor iterator'
+   b368 `copy constructor closure'
+   b388 `udt returning'
+   b39c `RTTI
+   b3a8 `local vftable'
+   b3b8 `local vftable constructor closure'
+   b3dc  new[]
+   b3e8  delete[]
+   b3f8 `omni callsig'
+   b408 `placement delete closure'
+   b428 `placement delete[] closure'
+   b448 `managed vector constructor iterator'
+   b470 `managed vector destructor iterator'
+   b498 `eh vector copy constructor iterator'
+   b4c0 `eh vector vbase copy constructor iterator'
+   b4f0 `dynamic initializer for '
+   b510 `dynamic atexit destructor for '
+   b538 `vector copy constructor iterator'
+   b560 `vector vbase copy constructor iterator'
+   b590 `managed vector copy constructor iterator'
+   b5c0 `local static thread guard'
+   b5e0 operator "" 
+   b5f0 operator co_await
+   b608 operator<=>
+   b618  Type Descriptor'
+   b630  Base Class Descriptor at (
+   b650  Base Class Array'
+   b668  Class Hierarchy Descriptor'
+   b688  Complete Object Locator'
+   b6a8 `anonymous namespace'
+   b6c0 ESIF_DATA_ANGLE
+   b6d0 ESIF_DATA_AUTO
+   b6e0 ESIF_DATA_BINARY
+   b6f8 ESIF_DATA_BLOB
+   b708 ESIF_DATA_DECIBEL
+   b720 ESIF_DATA_DSP
+   b730 ESIF_DATA_ENUM
+   b740 ESIF_DATA_FREQUENCY
+   b758 ESIF_DATA_GUID
+   b768 ESIF_DATA_HANDLE
+   b780 ESIF_DATA_INSTANCE
+   b798 ESIF_DATA_INT16
+   b7a8 ESIF_DATA_INT32
+   b7b8 ESIF_DATA_INT64
+   b7c8 ESIF_DATA_INT8
+   b7d8 ESIF_DATA_IPV4
+   b7e8 ESIF_DATA_IPV6
+   b7f8 ESIF_DATA_JSON
+   b808 ESIF_DATA_PERCENT
+   b820 ESIF_DATA_POINTER
+   b838 ESIF_DATA_POWER
+   b848 ESIF_DATA_QUALIFIER
+   b860 ESIF_DATA_REGISTER
+   b878 ESIF_DATA_STRING
+   b890 ESIF_DATA_STRUCTURE
+   b8a8 ESIF_DATA_TABLE
+   b8b8 ESIF_DATA_TEMPERATURE
+   b8d0 ESIF_DATA_TIME
+   b8e0 ESIF_DATA_UINT16
+   b8f8 ESIF_DATA_UINT32
+   b910 ESIF_DATA_UINT64
+   b928 ESIF_DATA_UINT8
+   b938 ESIF_DATA_UNICODE
+   b950 ESIF_DATA_VOID
+   b960 ESIF_DATA_XML
+   b970 ESIF_EVENT_NONE
+   b980 ESIF_EVENT_DTT_ACTIVE_RELATIONSHIP_TABLE_CHANGED
+   b9b8 ESIF_EVENT_DTT_THERMAL_RELATIONSHIP_TABLE_CHANGED
+   b9f0 ESIF_EVENT_FOREGROUND_APP_CHANGED
+   ba18 ESIF_EVENT_PARTICIPANT_SUSPEND
+   ba38 ESIF_EVENT_PARTICIPANT_RESUME
+   ba58 ESIF_EVENT_CORE_CAPABILITY_CHANGED
+   ba80 ESIF_EVENT_DTT_DISPLAY_CAPABILITY_CHANGED
+   bab0 ESIF_EVENT_DTT_DISPLAY_STATUS_CHANGED
+   bad8 ESIF_EVENT_PERF_CAPABILITY_CHANGED
+   bb00 ESIF_EVENT_PERF_CONTROL_CHANGED
+   bb20 ESIF_EVENT_POWER_CAPABILITY_CHANGED
+   bb48 ESIF_EVENT_DTT_PRIORITY_CHANGED
+   bb68 ESIF_EVENT_TEMP_THRESHOLD_CROSSED
+   bb90 ESIF_EVENT_PARTICIPANT_SPEC_INFO_CHANGED
+   bbc0 ESIF_EVENT_PARTICIPANT_CREATE
+   bbe0 ESIF_EVENT_PARTICIPANT_UNREGISTER
+   bc08 ESIF_EVENT_PARTICIPANT_SHUTDOWN
+   bc28 ESIF_EVENT_ACPI
+   bc38 ESIF_EVENT_DTT_PASSIVE_TABLE_CHANGED
+   bc60 ESIF_EVENT_DISPLAY_ORIENTATION_CHANGED
+   bc88 ESIF_EVENT_DEVICE_ORIENTATION_CHANGED
+   bcb0 ESIF_EVENT_MOTION_CHANGED
+   bcd0 ESIF_EVENT_DTT_SYSTEM_COOLING_POLICY_CHANGED
+   bd00 ESIF_EVENT_RF_PROFILE_CHANGED
+   bd20 ESIF_EVENT_RF_CONNECTION_STATUS_CHANGED
+   bd48 ESIF_EVENT_LOG_VERBOSITY_CHANGED
+   bd70 ESIF_EVENT_POWER_SOURCE_CHANGED
+   bd90 ESIF_EVENT_DRIVER_TEMP_THRESHOLD_INTERRUPT
+   bdc0 ESIF_EVENT_DRIVER_SUSPEND
+   bde0 ESIF_EVENT_DRIVER_RESUME
+   be00 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_CONDITIONS_TABLE_CHANGED
+   be40 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_ACTIONS_TABLE_CHANGED
+   be80 ESIF_EVENT_OS_POWER_SOURCE_CHANGED
+   bea8 ESIF_EVENT_OS_LID_STATE_CHANGED
+   bec8 ESIF_EVENT_OS_BATTERY_PERCENT_CHANGED
+   bef0 ESIF_EVENT_OS_PLATFORM_TYPE_CHANGED
+   bf18 ESIF_EVENT_OS_DOCK_MODE_CHANGED
+   bf38 ESIF_EVENT_OEM_VARS_CHANGED
+   bf58 ESIF_EVENT_DTT_VIRTUAL_SENSOR_CALIB_TABLE_CHANGED
+   bf90 ESIF_EVENT_DTT_VIRTUAL_SENSOR_POLLING_TABLE_CHANGED
+   bfc8 ESIF_EVENT_DTT_VIRTUAL_SENSOR_RECALC_CHANGED
+   bff8 ESIF_EVENT_BATTERY_STATUS_CHANGED
+   c020 ESIF_EVENT_BATTERY_INFORMATION_CHANGED
+   c048 ESIF_EVENT_PLATFORM_BATTERY_STEADY_STATE_CHANGED
+   c080 ESIF_EVENT_PLATFORM_POWER_SOURCE_CHANGED
+   c0b0 ESIF_EVENT_CHARGER_TYPE_CHANGED
+   c0d0 ESIF_EVENT_PLATFORM_REST_OF_POWER_CHANGED
+   c100 ESIF_EVENT_DTT_POWER_BOSS_CONDITIONS_TABLE_CHANGED
+   c138 ESIF_EVENT_DTT_POWER_BOSS_ACTIONS_TABLE_CHANGED
+   c168 ESIF_EVENT_DTT_POLICY_LOADED_UNLOADED
+   c190 ESIF_EVENT_DTT_POLICY_ACTIVITY_LOGGING_ENABLED
+   c1c0 ESIF_EVENT_DTT_POLICY_ACTIVITY_LOGGING_DISABLED
+   c1f0 ESIF_EVENT_DTT_PARTICIPANT_ACTIVITY_LOGGING_ENABLED
+   c228 ESIF_EVENT_DTT_PARTICIPANT_ACTIVITY_LOGGING_DISABLED
+   c260 ESIF_EVENT_DTT_PARTICIPANT_CONTROL_ACTION
+   c290 ESIF_EVENT_MAX_BATTERY_POWER_CHANGED
+   c2b8 ESIF_EVENT_OS_POWERSCHEME_PERSONALITY_CHANGED
+   c2e8 ESIF_EVENT_OS_MOBILE_NOTIFICATION
+   c310 ESIF_EVENT_EMERGENCY_CALL_MODE_TABLE_CHANGED
+   c340 ESIF_EVENT_APP_LOADED
+   c358 ESIF_EVENT_APP_UNLOADED
+   c370 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_PARTICIPANT_CONDITION_TABLE_CHANGED
+   c3b8 ESIF_EVENT_ACTION_LOADED
+   c3d8 ESIF_EVENT_ACTION_UNLOADED
+   c3f8 ESIF_EVENT_DTT_PID_ALGORITHM_TABLE_CHANGED
+   c428 ESIF_EVENT_DTT_POWER_BOSS_MATH_TABLE_CHANGED
+   c458 ESIF_EVENT_APP_UNLOADING
+   c478 ESIF_EVENT_DTT_ACTIVE_CONTROL_POINT_RELATIONSHIP_TABLE_CHANGED
+   c4b8 ESIF_EVENT_PARTICIPANT_UNREGISTER_COMPLETE
+   c4e8 ESIF_EVENT_DTT_SUPPORTED_POLICIES_CHANGED
+   c518 ESIF_EVENT_LF_UNLOADED
+   c530 ESIF_EVENT_ENERGY_THRESHOLD_CROSSED
+   c558 ESIF_EVENT_DTT_POWER_SHARING_ALGORITHM_TABLE_CHANGED
+   c590 ESIF_EVENT_DTT_WORKLOAD_HINT_CONFIGURATION_CHANGED
+   c5c8 ESIF_EVENT_PRIMARY_PARTICIPANT_ARRIVED
+   c5f0 ESIF_EVENT_FAN_CAPABILITIES_CHANGED
+   c618 ESIF_EVENT_DTT_ALIVE_REQUEST
+   c638 ESIF_EVENT_OS_MIXED_REALITY_MODE_CHANGED
+   c668 ESIF_EVENT_BATTERY_COUNT_NOTIFICATION
+   c690 ESIF_EVENT_OS_SCREEN_STATE_CHANGED
+   c6b8 ESIF_EVENT_OS_USER_PRESENCE_CHANGED
+   c6e0 ESIF_EVENT_BATTERY_HIGH_FREQUENCY_IMPEDANCE_CHANGED
+   c718 ESIF_EVENT_BATTERY_NO_LOAD_VOLTAGE_CHANGED
+   c748 ESIF_EVENT_BATTERY_STATE_OF_CHARGE_CHANGED
+   c778 ESIF_EVENT_BATTERY_TEMPERATURE_CHANGED
+   c7a0 ESIF_EVENT_DTT_VOLTAGE_THRESHOLD_MATH_TABLE_CHANGED
+   c7d8 ESIF_EVENT_OS_POWER_SLIDER_VALUE_CHANGED
+   c808 ESIF_EVENT_WORKLOAD_CLASSIFICATION_CHANGED
+   c838 ESIF_EVENT_DTT_POWER_SHARING_ALGORITHM_TABLE_2_CHANGED
+   c870 ESIF_EVENT_OS_GAME_MODE_CHANGED
+   c890 ESIF_EVENT_SESSION_STATE_CHANGED
+   c8b8 ESIF_EVENT_SENSOR_USER_PRESENCE_CHANGED
+   c8e0 ESIF_EVENT_PLATFORM_USER_PRESENCE_CHANGED
+   c910 ESIF_EVENT_EXTERNAL_MONITOR_CONNECTION_STATE_CHANGED
+   c948 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_INSTANCE_CHANGED
+   c980 ESIF_EVENT_PARTICIPANT_CREATE_COMPLETE
+   c9a8 ESIF_EVENT_DTT_EPP_SENSITIVITY_HINT_CHANGED
+   c9d8 ESIF_EVENT_OS_USER_INTERACTION_CHANGED
+   ca00 ESIF_EVENT_FOREGROUND_BACKGROUND_RATIO_CHANGED
+   ca30 ESIF_EVENT_SENSOR_MODE_CHANGED
+   ca50 ESIF_EVENT_USER_PRESENCE_CORRELATION_STATUS_CHANGED
+   ca88 ESIF_EVENT_DISPLAY_OFF
+   caa0 ESIF_EVENT_DISPLAY_ON
+   cab8 ESIF_EVENT_DTT_INTELLIGENT_THERMAL_MANAGEMENT_TABLE_CHANGED
+   caf8 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_WAKE
+   cb28 ESIF_EVENT_ONLOOKER_SENSOR_STATUS_CHANGED
+   cb58 ESIF_EVENT_ONLOOKER_SENSOR_HUMAN_COUNT_CHANGED
+   cb88 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_DISTANCE_CHANGED
+   cbc0 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_STATUS_CHANGED
+   cbf8 ESIF_EVENT_APP_BROADCAST
+   cc18 ESIF_EVENT_WINDOWS_LOW_POWER_MODE_ENTRY
+   cc40 ESIF_EVENT_WINDOWS_LOW_POWER_MODE_EXIT
+   cc68 ESIF_EVENT_APP_BROADCAST_UNPRIVILEGED
+   cc90 ESIF_EVENT_TPG_POWER_STATE_CHANGED
+   ccb8 ESIF_EVENT_COLLABORATION_CHANGED
+   cce0 ESIF_EVENT_NUM_FACES_ENROLLED_CHANGED
+   cd08 ESIF_EVENT_FACE_ID_CAPABILITY_SUPPORT_CHANGED
+   cd38 ESIF_EVENT_FAN_SPEED_THRESHOLD_CROSSED
+   cd60 ESIF_EVENT_ACTION_UNLOAD_REQUEST
+   cd88 ESIF_EVENT_TPG_TPP_LIMIT_CHANGED
+   cdb0 ESIF_EVENT_SOC_WORKLOADTYPE_CHANGED
+   cdd8 ESIF_EVENT_SOC_POWER_FLOOR_CHANGED
+   ce00 ESIF_EVENT_PCIE_THROTTLE_REQUESTED
+   ce28 ESIF_EVENT_PROCESS_LOAD_NOTIFICATION
+   ce50 ESIF_EVENT_SYSTEM_IN_BAG
+   ce70 ESIF_EVENT_IP_ALIGNMENT_STATE_CHANGED
+   ce98 ESIF_EVENT_SESSION_DISCONNECTED
+   ceb8 Error: Required input parameter is NULL
+   cee0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\socwc_action.c
+   cf30 HandleEsifEvents
+   cf48 Error: Data buffer too small: Len = %d
+   cf70 Info: Battery percentage %d
+   cf90 Info: Power Source %d
+   cfa8 Info: Event type not supported %d
+   cfd0 Error: responsePtr/buf_ptr == NULL
+   cff8 GetSOCWorkloadClassification
+   d018 GetEppSensitivityHint
+   d030 Warning: Failed to initialize socwc model - 0x%x
+   d068 InitializeAction
+   d080 Info: next_token is NULL
+   d0a0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\socwc_deserialized_tree.c
+   d0f8 SOCWC_SplitString
+   d110 Info: root feature is NULL
+   d130 SOCWCDecisionTrees_DeSerialize
+   d150 Info: root operators is NULL
+   d170 Info: root probability is NULL
+   d190 (0 0 0 0 0)
+   d1a0 Error: root is NULL
+   d1b8 SOCWCDecisionTrees_GetProbability
+   d1e0 Debug: Probability is (0 0 0 0 0)
+   d218 SOCWCDecisionTrees_GetSumOfProbabilities
+   d250 Warning: probability smaller than 0 or greater than 10000 [%d]
+   d290 SOCWCDecisionTrees_Create
+   d2b0 pkgc0MeanLong
+   d2c0 pkgc0MeanShort
+   d2d0 pkgc0MedianLong
+   d2e0 pkgc0MedianShort
+   d2f8 pkgc0StdDevLong
+   d308 pkgc0StdDevShort
+   d320 powerMaxLong
+   d330 powerMeanLong
+   d340 powerMeanShort
+   d350 powerMedianLong
+   d360 powerMedianShort
+   d378 powerStdDevLong
+   d388 powerStdDevShort
+   d3a0 powerJumpingShort
+   d3b8 semiActiveFrequencyLong
+   d3d0 Info: GET_SUPPORT_EPP_HINT failed - 0x%x
+   d400 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\socwc_model.c
+   d450 GetSupportEppHint
+   d468 Supported
+   d478 Not Supported
+   d488 Info: GET_SUPPORT_EPP_HINT is %s
+   d4b0 Info: GET_SOCWC_AC_POLLING_PERIOD failed - 0x%x
+   d4e8 GetPollingPeriods
+   d500 Info: GET_SOCWC_DC_POLLING_PERIOD failed - 0x%x
+   d538 Info: GET_SOCWC_SLOW_POLLING_PERIOD failed - 0x%x
+   d570 Debug: AC Polling Period %u, DC Polling Period %u, Slow Polling Period %u
+   d5c0 Info: GET_MBT_MODEL_VERSION failed - 0x%x
+   d5f0 GetMBTModelVersion
+   d608 Info: MBT Model Version is %u
+   d628 Info: GET_EPP_BATTERY_LIFE_BURSTY_THRESHOLD failed - 0x%x
+   d668 GetPowerMaxBTLBurstyThreshold
+   d690 Info: Power Max BatteryLife to Bursty Threshold (EPP_BATTERY_LIFE_BURSTY_THRESHOLD) is %u
+   d6f0 Info: GET_SOCWC_POWER_DIFFS_COUNT_THRESHOLD failed - 0x%x
+   d730 GetPowerVarBTLBurstyThreshold
+   d750 Info: Power Var BatteryLife to Bursty Threshold (SOCWC_POWER_DIFFS_COUNT_THRESHOLD) is %u
+   d7b0 Debug: Power Src == AC, EPP hint clear not required
+   d7e8 UpdateEPPSensitivityHint
+   d808 Error: SOCWC_GetWorkloadClassification params NULL
+   d840 SOCWC_GetWorkloadClassification
+   d860 Error: SOCWC_GetEppSensitivityHint params NULL
+   d890 SOCWC_GetEppSensitivityHint
+   d8b0 Debug: socwcModelPtr CREATE
+   d8d0 SOCWCModel_Create
+   d8e8 Error: socwcModelPtr NULL
+   d908 Debug: socwcModelPtr DESTROY
+   d928 SOCWCModel_Destroy
+   d940 Info: self ptr NULL
+   d958 Debug: socwcModelPtr bInitializedSocwcModel = 0x%x
+   d990 SOCWCModel_Initialize
+   d9a8 Error: currSocTelemetryPtr NULL
+   d9d0 Error: SOCWCModel_TelemetryThread create failed - (0x%x)
+   da10 Error: modelPredictionInfoPtr is NULL
+   da38 SOCWC_ModelSendFeatures
+   da50 Error: socTelemetryPtr NULL
+   da70 Error: prediction ptr is NULL
+   da90 0.2.22
+   daa0 Info: SOCWC: Version=%s, MBT Model Version=%d, Power Max Threshold=%d, Power Variance Threshold=%d, Time=%llu, TSC=%llu, TDP=%d, Average Power=%d, PkgC0=%d, SOC Model prediction=%ld, P1=%u, P2=%u, P3=%u, P4=%u, P5=%u, EPP Model prediction=%ld, EPP_P1=%u, EPP_P2=%u, EPP_P3=%u, EPP_P4=%u, EPP_P5=%u
+   dbd0 Info: TDP = %d
+   dbe0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\socwc_telemetry.c
+   dc30 GetSOCTelemetry
+   dc40 Info: PL1 = %d
+   dc50 Info: PL2 = %d
+   dc60 Info: Setting Model TDP to MIN (Pl1, PL2, TDP) = %d
+   dc98 Warning: GET_RAPL_ENERGY_UNIT failed - 0x%x
+   dcc8 GetAveragePower
+   dcd8 Warning: GET_RAPL_ENERGY failed - 0x%x
+   dd00 Info: Must have second sample to determine power
+   dd38 Info: Skipping calculation for rollover
+   dd70 Debug: Unit Energy 0x%08X, UJ Per Energy Unit 0x%08X, Current Energy 0x%08X, Previous Energy 0x%08X, Energy Used %u, Time Delta %u, Energy Units Per Sec %d, averagePower %d
+   de20 Warning: GET_CONFIG_TDP_CONTROL failed - 0x%x
+   de50 GetProcessorConfigTdp
+   de68 Warning: TDP Control = %d. Get Config TDP Level failed - 0x%x
+   dea8 Warning: GET_CONFIG_TDP_LOCK failed - 0x%x
+   ded8 Warning: GetProcessorConfigTdp failed - 0x%x
+   df08 GetProcessorTdp
+   df18 Warning: GET_PROC_THERMAL_DESIGN_POWER failed - 0x%x
+   df50 Warning: GET_RAPL_POWER_LIMIT failed - 0x%x
+   df80 GetPL
+   df88 Warning: GET_PROC_PKG_CSTATE_RESIDENCY failed - 0x%x
+   dfc0 GetResidencies
+   dfd0 Warning: GET_PROC_TSC failed - 0x%x
+   dff8 GetProcessorTsc
+   e008 Warning: TSC Delta is 0
+   e028 CalculateProcessorPkgC0
+   e040 Warning: Total Processor Pkg CState Residency count = 0x%llX > TSC Delta = 0x%llX 
+   e098 SOCWC_SendWkldChangeEvent
+   e0b8 Debug: Effective Polling Period %u
+   e0e0 Debug: bTelemetryThreadExitFlag - 0x%x
+   e108 SOCWCModel_TelemetryThread
+   e128 Error: Failed to send features to model - 0x%x
+   e158 Warning: Failed to allocate memory for SOC Telemetry pointer.
+   e198 CreateSocTelemetryEntry
+   e1b8 ESIF_OK
+   e1c0 ESIF_I_ACPI_TRIP_POINT_NOT_PRESENT
+   e1e8 ESIF_I_ACPI_OBJECT_NOT_PRESENT
+   e208 ESIF_I_AGAIN
+   e218 ESIF_I_MSR_AFFINITY
+   e230 ESIF_I_INIT_PAUSED
+   e248 ESIF_I_NO_LEGACY_SUPPORT
+   e268 ESIF_E_NOT_IMPLEMENTED
+   e280 ESIF_E_NO_LOWER_FRAMEWORK
+   e2a0 ESIF_E_NOT_SUPPORTED
+   e2b8 ESIF_E_UNSPECIFIED
+   e2d0 ESIF_E_INVALID_HANDLE
+   e2e8 ESIF_E_ITERATION_DONE
+   e300 ESIF_E_STOP_POLL
+   e318 ESIF_E_ORDERED_INSERT
+   e330 ESIF_E_API_ERROR
+   e348 ESIF_E_MAXIMUM_CAPACITY_REACHED
+   e368 ESIF_E_DISABLED
+   e378 ESIF_E_NOT_INITIALIZED
+   e390 ESIF_E_UNSUPPORTED_CLIENT_SDK
+   e3b0 ESIF_E_NO_ACPI_SUPPORT
+   e3c8 ESIF_E_NO_ACPII_SUPPORT
+   e3e0 ESIF_E_NO_ACPI5_SUPPORT
+   e3f8 ESIF_E_ACPI_RESULT_TYPE
+   e410 ESIF_E_ACPI_REQUEST_TYPE
+   e430 ESIF_E_ACPI_EVAL_FAILURE
+   e450 ESIF_E_ACPI_OBJECT_NOT_FOUND
+   e470 ESIF_E_UNSUPPORTED_ACPI_NOTIFY_EVENT
+   e498 ESIF_E_ACTION_NOT_IMPLEMENTED
+   e4b8 ESIF_E_OVERFLOWED_RESULT_TYPE
+   e4d8 ESIF_E_UNSUPPORTED_ACTION_TYPE
+   e4f8 ESIF_E_UNSUPPORTED_REQUEST_DATA_TYPE
+   e520 ESIF_E_UNSUPPORTED_RESULT_DATA_TYPE
+   e548 ESIF_E_INVALID_REQUEST_TYPE
+   e568 ESIF_E_XFORM_NOT_AVAILABLE
+   e588 ESIF_E_REQUEST_DATA_OUT_OF_BOUNDS
+   e5b0 ESIF_E_ACTION_ALREADY_STARTED
+   e5d0 ESIF_E_APP_ALREADY_STARTED
+   e5f0 ESIF_E_NEED_LARGER_BUFFER
+   e610 ESIF_E_NEED_BINARY_BUFFER
+   e630 ESIF_E_REQ_SIZE_TYPE_MISTMATCH
+   e650 ESIF_E_COMPRESSION_ERROR
+   e670 ESIF_E_CALLBACK_IS_NULL
+   e688 ESIF_E_COMMAND_DATA_INVALID
+   e6a8 ESIF_E_DSP_ALREADY_LOADED
+   e6c8 ESIF_E_CPC_SHORT
+   e6e0 ESIF_E_CPC_SIZE_INVALID
+   e6f8 ESIF_E_CPC_SIGNATURE
+   e710 ESIF_E_CPC_PRIMITIVE_SIZE_INVALID
+   e738 ESIF_E_IPC_DATA_INVALID
+   e750 ESIF_E_NO_MEMORY
+   e768 ESIF_E_NO_CREATE
+   e780 ESIF_E_NO_MMIO_SUPPORT
+   e798 ESIF_E_NO_MBI_SUPPORT
+   e7b0 ESIF_E_MSR_IO_FAILURE
+   e7c8 ESIF_E_MSR_MULTI_VALUES
+   e7e0 ESIF_E_MSR_AFFINITY
+   e7f8 ESIF_E_PARTICIPANT_NOT_FOUND
+   e818 ESIF_E_PARAMETER_IS_NULL
+   e838 ESIF_E_PARAMETER_IS_OUT_OF_BOUNDS
+   e860 ESIF_E_NULL_PRIMITIVE
+   e878 ESIF_E_NEED_DSP
+   e888 ESIF_E_PRIMITIVE_ACTION_FAILURE
+   e8a8 ESIF_E_PRIMITIVE_DST_UNAVAIL
+   e8c8 ESIF_E_PRIMITIVE_NOT_FOUND_IN_DSP
+   e8f0 ESIF_E_OPCODE_NOT_IMPLEMENTED
+   e910 ESIF_E_PRIMITIVE_NO_ACTION_SUCCESSFUL
+   e938 ESIF_E_PRIMITIVE_NO_ACTION_AVAIL
+   e960 ESIF_E_PRIMITIVE_SUR_NOT_FOUND_IN_DSP
+   e988 ESIF_E_UNSUPPORTED_REQUEST_TEMP_TYPE
+   e9b0 ESIF_E_UNSUPPORTED_RESULT_TEMP_TYPE
+   e9d8 ESIF_E_TIMEOUT
+   e9e8 ESIF_E_NOT_TABLE
+   ea00 ESIF_E_UNSUPPORTED_REQUEST_POWER_TYPE
+   ea28 ESIF_E_UNSUPPORTED_RESULT_POWER_TYPE
+   ea50 ESIF_E_NEED_ALGORITHM
+   ea68 ESIF_E_UNSUPPORTED_ALGORITHM
+   ea88 ESIF_E_NOT_FOUND
+   eaa0 ESIF_E_READONLY
+   eab0 ESIF_E_IO_ERROR
+   eac0 ESIF_E_IO_OPEN_FAILED
+   ead8 ESIF_E_IO_DELETE_FAILED
+   eaf0 ESIF_E_IO_HASH_FAILED
+   eb08 ESIF_E_IO_INVALID_NAME
+   eb20 ESIF_E_IO_ALREADY_EXISTS
+   eb40 ESIF_E_WS_DISC
+   eb50 ESIF_E_WS_INIT_FAILED
+   eb68 ESIF_E_WS_SOCKET_ERROR
+   eb80 ESIF_E_WS_SERVER_ERROR
+   eb98 ESIF_E_WS_INVALID_ADDR
+   ebb0 ESIF_E_WS_ALREADY_STARTED
+   ebd0 ESIF_E_WS_INCOMPLETE
+   ebe8 ESIF_E_WS_INVALID_REQUEST
+   ec08 ESIF_E_WS_UNAUTHORIZED
+   ec20 ESIF_E_UNSUPPORTED_REQUEST_TIME_TYPE
+   ec48 ESIF_E_UNSUPPORTED_RESULT_TIME_TYPE
+   ec70 ESIF_E_UNSUPPORTED_REQUEST_PERCENT_TYPE
+   ec98 ESIF_E_UNSUPPORTED_RESULT_PERCENT_TYPE
+   ecc0 ESIF_E_IFACE_DISABLED
+   ecd8 ESIF_E_IFACE_NOT_SUPPORTED
+   ecf8 ESIF_E_EVENT_NOT_FOUND
+   ed10 ESIF_E_EVENT_FILTERED
+   ed28 ESIF_E_INVALID_ARGUMENT_COUNT
+   ed48 ESIF_E_INVALID_PARTICIPANT_ID
+   ed68 ESIF_E_INVALID_DOMAIN_ID
+   ed88 ESIF_E_INVALID_CAPABILITY_MASK
+   eda8 ESIF_E_SESSION_DISCONNECTED
+   edc8 ESIF_E_SESSION_REQUEST_FAILED
+   ede8 ESIF_E_SESSION_ALREADY_STARTED
+   ee08 ESIF_E_SESSION_PERMISSION_DENIED
+   ee30 ESIF_E_ABAT_ERRORS_RSVD
+   ee48 Info: Entry
+   ee60 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\upe_iface.c
+   eeb0 GetActionInterface
+   eec8 Error: Action interface pointer is NULL
+   eef0 Error: Interface not supported: Type = %d, size = %d; Req %d:%d
+   ef30 UPE_SOCWC
+   ef40 UPE SOCWC Action Description
+   ef60 Info: 
+   ef67 UPE INTERFACE
+   ef75   Version: %d
+   ef83   Size: %d
+   ef8e   Type: %d
+   ef99   Name: %s
+   efa4   Desc: %s
+   efaf   Action version: %d
+   efc8 Info: Exit status = %s(%d)
+   efe8 ActionCreate
+   f000 Error: Interface not supported: Type = %d, size = %d, ver = %d; Req %d:%d:%d
+   f050 Info: Changing trace level to %d
+   f078 Info: Changed trace level to %d
+   f0a0 Error: ESIF access pointer is NULL
+   f0c8 Info: 
+   f0cf CREATED UPE ACTION
+   f0e2   UPE Ctx: %p
+   f0f8 ActionDestroy
+   f108 ActionGet
+   f118 Error: Response buffer size/type mismatch: Len = %d, Type = %s
+   f158 Error: P1 buffer too small: %d
+   f178 Debug: Executing UPE GET Action: 0x%08X
+   f1a0 Debug: Exit status = %s(%d)
+   f1c0 ActionSet
+   f1d0 Error: Request buffer size/type mismatch: Len = %d, Type = %s
+   f210 Debug: Executing UPE SET Action:  0x%08X
+   f240 Error: Data buffer size/type mismatch: Len = %d, Type = %s
+   f280 ActionReceiveEvent
+   f298 Debug: Received %s event
+   f2b8 Info: Trace level changed to %d
+   f2e0 Warning: Send event pointer not available
+   f310 ActionSendEvent
+   f320 Debug: Sending %s event to ESIF
+   f340 Error: Event registration function pointer not initialized
+   f380 ActionRegisterEvent
+   f398 Debug: SOCWC UPE is registering for event: %s 
+   f3d0 Error: Trying to unregister event but registration function pointer not initialized
+   f428 ActionUnregisterEvent
+   f440 Debug: SOCWC UPE is unregistering for event: %s 
+   f478 Error: Primitive execution function pointer not initialized
+   f4b8 ActionExecutePrimitive
+   f4d0 Debug: Executing primitive: PartID 0x%016llX, PrimID %d, Instance %d
+   f518 %s:[%s@%s#%d]<%llu ms>: 
+   f540 Debug: Not programming EPP hint (prev val == current val): 0x%x
+   f590 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\win\socwc_utility.c
+   f5e8 SetEPPSensitivityHint
+   f600 Debug: Programming EPP HINT value - 0x%x
+   f630 Warning: SET_EPP_SENSITIVITY_HINT failed - 0x%x
+   f668 Debug: Clear EPP HINT value - 0x%x
+   f690 ClearEPPSensitivityHint
+   f6bc ;)2?d3
+   f8d0 RSDS
+   f8e8 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_SOCWC\Sources\win\projs\x64\Win10Release\upe_socwc.pdb
+   f964 GCTL
+   f970 .text$mn
+   f984 .text$mn$00
+   f998 .text$x
+   f9a8 .idata$5
+   f9bc .00cfg
+   f9cc .CRT$XCA
+   f9e0 .CRT$XCZ
+   f9f4 .CRT$XIA
+   fa08 .CRT$XIZ
+   fa1c .CRT$XPA
+   fa30 .CRT$XPZ
+   fa44 .CRT$XTA
+   fa58 .CRT$XTZ
+   fa6c .gfids
+   fa7c .rdata
+   fa8c .rdata$zzzdbg
+   faa4 .rtc$IAA
+   fab8 .rtc$IZZ
+   facc .rtc$TAA
+   fae0 .rtc$TZZ
+   faf4 .xdata
+   fb04 .edata
+   fb14 .idata$2
+   fb28 .idata$3
+   fb3c .idata$4
+   fb50 .idata$6
+   fb64 .data
+   fb74 .bss
+   fb84 .pdata
+   fb94 _RDATA
+   fba4 .rsrc$01
+   fbb8 .rsrc$02
+  10382 upe_socwc.dll
+  10390 GetActionInterface
+  1064a ReleaseSRWLockExclusive
+  10664 AcquireSRWLockExclusive
+  1067e InitializeSRWLock
+  10692 ReleaseSemaphore
+  106a6 WaitForSingleObject
+  106bc CloseHandle
+  106ca CreateThread
+  106da CreateSemaphoreW
+  106ee QueryPerformanceFrequency
+  1070a QueryPerformanceCounter
+  10722 KERNEL32.dll
+  10732 strtok_s
+  1073e _strdup
+  10748 free
+  10750 __stdio_common_vsscanf
+  1076a malloc
+  10774 _invalid_parameter_noinfo
+  10790 _errno
+  1079a round
+  107a2 strncpy_s
+  107ae strncat_s
+  107ba __stdio_common_vsnprintf_s
+  107d8 __stdio_common_vsprintf
+  107f2 strnlen
+  107fa api-ms-win-crt-string-l1-1-0.dll
+  1081c api-ms-win-crt-heap-l1-1-0.dll
+  1083c api-ms-win-crt-stdio-l1-1-0.dll
+  1085c api-ms-win-crt-runtime-l1-1-0.dll
+  1087e api-ms-win-crt-math-l1-1-0.dll
+  108a0 __C_specific_handler
+  108b8 RtlCaptureContext
+  108cc RtlLookupFunctionEntry
+  108e6 RtlVirtualUnwind
+  108fa UnhandledExceptionFilter
+  10916 SetUnhandledExceptionFilter
+  10934 GetCurrentProcess
+  10948 TerminateProcess
+  1095c IsProcessorFeaturePresent
+  10978 GetCurrentProcessId
+  1098e GetCurrentThreadId
+  109a4 GetSystemTimeAsFileTime
+  109be InitializeSListHead
+  109d4 IsDebuggerPresent
+  109e8 InterlockedFlushSList
+  10a00 GetLastError
+  10a10 SetLastError
+  10a20 FlsAlloc
+  10a2c FlsGetValue
+  10a3a FlsSetValue
+  10a48 FlsFree
+  10a52 InitializeCriticalSectionEx
+  10a70 DeleteCriticalSection
+  10a88 _initterm
+  10a94 _initterm_e
+  10aa2 _seh_filter_dll
+  10ab4 _configure_narrow_argv
+  10ace _initialize_narrow_environment
+  10af0 _initialize_onexit_table
+  10b0c _execute_onexit_table
+  10b24 _cexit
+  10b2e terminate
+  10b3a abort
+  10b42 calloc
+  10b58 sqrt
+  10b60 strcmp
+  10c50 powerMeanShort <= -11610.3 (0 0 0 0 0)
+  10c7e powerMedianLong <= -13177.25 (0 0 0 0 0)
+  10cac pkgc0MedianLong <= 7996.5 (0 0 0 0 0)
+  10cda null null 0 (0 0 1423 0 8577)
+  10d08 null null 0 (0 0 9923 0 77)
+  10d36 pkgc0MeanShort <= 7889.8 (0 0 0 0 0)
+  10d64 null null 0 (0 0 6369 0 3631)
+  10d92 powerMedianLong <= -12851.5 (0 0 0 0 0)
+  10dc0 null null 0 (0 0 10000 0 0)
+  10dee powerStdDevShort <= 96.85 (0 0 0 0 0)
+  10e1c pkgc0MeanShort <= 8910.5 (0 0 0 0 0)
+  10e4a null null 0 (0 0 9026 0 974)
+  10e78 null null 0 (0 0 10000 0 0)
+  10ea6 pkgc0MedianLong <= 8099.0 (0 0 0 0 0)
+  10ed4 null null 0 (0 0 9423 0 577)
+  10f02 powerMaxLong <= -9962.5 (0 0 0 0 0)
+  10f30 null null 0 (0 0 10000 0 0)
+  10f5e powerMaxLong <= -9757.5 (0 0 0 0 0)
+  10f8c null null 0 (0 0 9300 0 700)
+  10fba null null 0 (0 0 10000 0 0)
+  10fe8 pkgc0MeanLong <= 1309.12 (0 0 0 0 0)
+  11016 powerMaxLong <= -105.0 (0 0 0 0 0)
+  11044 pkgc0StdDevLong <= 261.88 (0 0 0 0 0)
+  11072 pkgc0StdDevShort <= 197.67 (0 0 0 0 0)
+  110a0 powerMeanShort <= -5926.8 (0 0 0 0 0)
+  110ce pkgc0MedianLong <= 328.25 (0 0 0 0 0)
+  110fc null null 0 (2111 1615 6275 0 0)
+  1112a powerStdDevShort <= 76.04 (0 0 0 0 0)
+  11158 null null 0 (745 435 2816 0 6004)
+  11186 null null 0 (1110 1459 3625 0 3806)
+  111b4 powerMedianLong <= -5086.5 (0 0 0 0 0)
+  111e2 powerMeanLong <= -5251.29 (0 0 0 0 0)
+  11210 pkgc0StdDevShort <= 70.57 (0 0 0 0 0)
+  1123e null null 0 (8 277 1054 0 8661)
+  1126c powerMedianLong <= -5795.25 (0 0 0 0 0)
+  1129a null null 0 (540 0 720 0 8740)
+  112c8 null null 0 (6 67 284 0 9643)
+  112f6 pkgc0StdDevLong <= 70.46 (0 0 0 0 0)
+  11324 null null 0 (0 226 2239 0 7535)
+  11352 semiActiveFrequencyLong <= 0.26 (0 0 0 0 0)
+  11380 null null 0 (0 147 882 0 8971)
+  113ae null null 0 (0 0 219 0 9781)
+  113dc powerMedianShort <= -4627.5 (0 0 0 0 0)
+  1140a pkgc0StdDevLong <= 129.48 (0 0 0 0 0)
+  11438 powerStdDevLong <= 160.35 (0 0 0 0 0)
+  11466 null null 0 (0 0 37 0 9963)
+  11494 null null 0 (0 0 212 0 9788)
+  114c2 powerMeanShort <= -4849.5 (0 0 0 0 0)
+  114f0 null null 0 (0 0 497 0 9503)
+  1151e null null 0 (0 0 1056 0 8944)
+  1154c pkgc0MeanLong <= 1052.17 (0 0 0 0 0)
+  1157a pkgc0MedianLong <= 860.0 (0 0 0 0 0)
+  115a8 null null 0 (0 17 566 0 9417)
+  115d6 null null 0 (0 0 1769 0 8231)
+  11604 powerStdDevLong <= 97.04 (0 0 0 0 0)
+  11632 null null 0 (0 0 0 0 10000)
+  11660 null null 0 (0 0 136 0 9864)
+  1168e semiActiveFrequencyLong <= -0.0 (0 0 0 0 0)
+  116bc null null 0 (23 92 577 0 9308)
+  116ea null null 0 (53 57 1612 0 8278)
+  11718 powerMedianLong <= -4572.25 (0 0 0 0 0)
+  11746 pkgc0MeanShort <= 664.0 (0 0 0 0 0)
+  11774 powerMeanLong <= -4776.33 (0 0 0 0 0)
+  117a2 powerMedianShort <= -5912.0 (0 0 0 0 0)
+  117d0 null null 0 (547 911 3122 0 5420)
+  117fe null null 0 (12 124 1611 0 8253)
+  1182c null null 0 (0 125 3579 0 6296)
+  1185a powerMeanLong <= -5037.25 (0 0 0 0 0)
+  11888 null null 0 (108 0 406 0 9486)
+  118b6 pkgc0MedianShort <= 624.0 (0 0 0 0 0)
+  118e4 null null 0 (0 67 2468 0 7465)
+  11912 powerMaxLong <= -2453.5 (0 0 0 0 0)
+  11940 null null 0 (0 0 1748 0 8252)
+  1196e powerStdDevLong <= 1199.1 (0 0 0 0 0)
+  1199c null null 0 (0 35 608 0 9357)
+  119ca null null 0 (0 0 1223 0 8777)
+  119f8 powerMeanShort <= -4443.7 (0 0 0 0 0)
+  11a26 null null 0 (0 67 4542 0 5391)
+  11a54 powerStdDevShort <= 821.91 (0 0 0 0 0)
+  11a82 null null 0 (0 0 1303 0 8697)
+  11ab0 pkgc0MeanShort <= 1275.2 (0 0 0 0 0)
+  11ade null null 0 (0 58 4765 0 5177)
+  11b0c null null 0 (0 0 1616 0 8384)
+  11b3a powerMeanLong <= -3446.0 (0 0 0 0 0)
+  11b68 powerMaxLong <= 7685.0 (0 0 0 0 0)
+  11b96 powerMeanLong <= -4630.96 (0 0 0 0 0)
+  11bc4 null null 0 (32 235 7776 0 1956)
+  11bf2 powerMeanShort <= -5233.8 (0 0 0 0 0)
+  11c20 null null 0 (0 69 9030 0 901)
+  11c4e pkgc0StdDevLong <= 1239.73 (0 0 0 0 0)
+  11c7c pkgc0MeanShort <= 1452.2 (0 0 0 0 0)
+  11caa semiActiveFrequencyLong <= 0.05 (0 0 0 0 0)
+  11cd8 null null 0 (0 59 9899 0 42)
+  11d06 null null 0 (0 0 9547 0 453)
+  11d34 null null 0 (0 249 9104 0 647)
+  11d62 pkgc0MeanLong <= 1007.5 (0 0 0 0 0)
+  11d90 null null 0 (0 88 8907 0 1005)
+  11dbe pkgc0MeanLong <= 1196.38 (0 0 0 0 0)
+  11dec null null 0 (0 255 9660 0 86)
+  11e1a null null 0 (0 327 9073 0 600)
+  11e48 null null 0 (2 697 6919 0 2381)
+  11e76 null null 0 (0 1321 6415 0 2264)
+  11ea4 pkgc0StdDevShort <= 2.39 (0 0 0 0 0)
+  11ed2 powerMedianShort <= -1095.5 (0 0 0 0 0)
+  11f00 powerMaxLong <= -2501.0 (0 0 0 0 0)
+  11f2e powerStdDevLong <= 1274.35 (0 0 0 0 0)
+  11f5c null null 0 (0 0 10000 0 0)
+  11f8a null null 0 (0 0 9847 0 153)
+  11fb8 null null 0 (0 0 8955 0 1045)
+  11fe6 pkgc0StdDevLong <= 2477.67 (0 0 0 0 0)
+  12014 powerStdDevLong <= 4890.11 (0 0 0 0 0)
+  12042 powerMedianLong <= 1375.0 (0 0 0 0 0)
+  12070 null null 0 (0 136 0 9864 0)
+  1209e powerMaxLong <= 18484.5 (0 0 0 0 0)
+  120cc null null 0 (0 0 0 10000 0)
+  120fa null null 0 (0 75 0 9925 0)
+  12128 null null 0 (0 595 0 9405 0)
+  12156 powerMedianLong <= 8692.75 (0 0 0 0 0)
+  12184 null null 0 (0 6320 891 2789 0)
+  121b2 powerMedianShort <= 15094.0 (0 0 0 0 0)
+  121e0 null null 0 (0 2751 0 7249 0)
+  1220e null null 0 (0 5191 0 4809 0)
+  1223c pkgc0MeanLong <= 3292.17 (0 0 0 0 0)
+  1226a powerStdDevLong <= 1325.87 (0 0 0 0 0)
+  12298 powerMedianShort <= -3282.0 (0 0 0 0 0)
+  122c6 powerStdDevLong <= 719.18 (0 0 0 0 0)
+  122f4 pkgc0StdDevLong <= 148.67 (0 0 0 0 0)
+  12322 pkgc0StdDevShort <= 108.46 (0 0 0 0 0)
+  12350 powerMeanLong <= -3879.88 (0 0 0 0 0)
+  1237e null null 0 (0 112 102 0 9786)
+  123ac null null 0 (0 0 0 0 10000)
+  123da null null 0 (0 0 509 0 9491)
+  12408 pkgc0StdDevShort <= 156.72 (0 0 0 0 0)
+  12436 null null 0 (0 78 533 0 9389)
+  12464 null null 0 (0 61 1287 0 8652)
+  12492 powerMaxLong <= -568.5 (0 0 0 0 0)
+  124c0 semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  124ee null null 0 (0 0 2048 0 7952)
+  1251c null null 0 (0 20 497 0 9483)
+  1254a null null 0 (0 74 2937 0 6989)
+  12578 pkgc0MedianShort <= 2250.5 (0 0 0 0 0)
+  125a6 null null 0 (0 1378 4377 0 4244)
+  125d4 null null 0 (0 738 1306 0 7956)
+  12602 powerMaxLong <= -101.0 (0 0 0 0 0)
+  12630 powerMeanLong <= -3342.33 (0 0 0 0 0)
+  1265e null null 0 (0 73 1847 0 8080)
+  1268c null null 0 (0 120 3175 0 6705)
+  126ba pkgc0MedianShort <= 351.5 (0 0 0 0 0)
+  126e8 pkgc0StdDevLong <= 3497.38 (0 0 0 0 0)
+  12716 null null 0 (0 1722 5225 0 3053)
+  12744 null null 0 (0 7344 1836 0 820)
+  12772 powerMedianLong <= -5078.0 (0 0 0 0 0)
+  127a0 powerStdDevShort <= 13083.9 (0 0 0 0 0)
+  127ce semiActiveFrequencyLong <= 0.62 (0 0 0 0 0)
+  127fc null null 0 (2 704 8463 0 830)
+  1282a null null 0 (0 3662 4427 0 1911)
+  12858 null null 0 (8 7067 960 0 1965)
+  12886 powerMeanShort <= 2274.7 (0 0 0 0 0)
+  128b4 powerMaxLong <= 8913.5 (0 0 0 0 0)
+  128e2 null null 0 (0 294 9554 0 152)
+  12910 null null 0 (0 683 8674 0 643)
+  1293e powerMedianLong <= -3219.75 (0 0 0 0 0)
+  1296c null null 0 (0 1274 8046 0 680)
+  1299a null null 0 (0 3551 6449 0 0)
+  129c8 powerMedianLong <= -197.25 (0 0 0 0 0)
+  129f6 pkgc0MedianShort <= 8325.5 (0 0 0 0 0)
+  12a24 pkgc0MedianLong <= 5686.0 (0 0 0 0 0)
+  12a52 pkgc0MedianShort <= 561.5 (0 0 0 0 0)
+  12a80 powerMaxLong <= 23893.0 (0 0 0 0 0)
+  12aae null null 0 (0 3952 6048 0 0)
+  12adc null null 0 (0 10000 0 0 0)
+  12b0a powerMaxLong <= 1318.5 (0 0 0 0 0)
+  12b38 null null 0 (0 340 1275 0 8385)
+  12b66 powerMaxLong <= 17157.5 (0 0 0 0 0)
+  12b94 null null 0 (0 2173 7393 6 428)
+  12bc2 null null 0 (0 5570 4268 49 112)
+  12bf0 pkgc0MeanShort <= 7526.5 (0 0 0 0 0)
+  12c1e powerMedianLong <= -9761.75 (0 0 0 0 0)
+  12c4c powerJumpingShort <= 0.1 (0 0 0 0 0)
+  12c7a null null 0 (0 0 11 0 9989)
+  12ca8 null null 0 (0 0 157 0 9843)
+  12cd6 null null 0 (0 1128 2850 0 6022)
+  12d04 null null 0 (0 0 2969 0 7031)
+  12d32 powerMaxLong <= -1395.5 (0 0 0 0 0)
+  12d60 pkgc0StdDevShort <= 868.3 (0 0 0 0 0)
+  12d8e powerStdDevLong <= 2189.8 (0 0 0 0 0)
+  12dbc semiActiveFrequencyLong <= -0.05 (0 0 0 0 0)
+  12dea null null 0 (0 0 9892 0 108)
+  12e18 null null 0 (0 0 10000 0 0)
+  12e46 null null 0 (0 0 9528 0 472)
+  12e74 null null 0 (0 0 8021 0 1979)
+  12ea2 powerStdDevLong <= 10361.42 (0 0 0 0 0)
+  12ed0 powerMeanShort <= 5109.9 (0 0 0 0 0)
+  12efe null null 0 (0 1716 6865 193 1226)
+  12f2c pkgc0StdDevShort <= 3283.77 (0 0 0 0 0)
+  12f5a null null 0 (0 9438 562 0 0)
+  12f88 null null 0 (0 4012 5780 0 208)
+  12fb6 powerMedianShort <= 28320.0 (0 0 0 0 0)
+  12fe4 null null 0 (0 9109 713 0 178)
+  13012 null null 0 (0 10000 0 0 0)
+  13040 pkgc0MeanShort <= 6959.9 (0 0 0 0 0)
+  1306e powerMedianLong <= 609.0 (0 0 0 0 0)
+  1309c powerMaxLong <= 8255.5 (0 0 0 0 0)
+  130ca null null 0 (0 3480 6209 311 0)
+  130f8 pkgc0StdDevShort <= 1753.72 (0 0 0 0 0)
+  13126 null null 0 (0 8140 1860 0 0)
+  13154 null null 0 (0 5573 4268 0 159)
+  13182 pkgc0StdDevLong <= 3892.71 (0 0 0 0 0)
+  131b0 powerMeanLong <= 3021.58 (0 0 0 0 0)
+  131de pkgc0MeanLong <= 4744.58 (0 0 0 0 0)
+  1320c null null 0 (0 6233 3767 0 0)
+  1323a null null 0 (0 7463 984 967 586)
+  13268 pkgc0MeanLong <= 6507.08 (0 0 0 0 0)
+  13296 null null 0 (0 9779 0 221 0)
+  132c4 null null 0 (0 7534 0 2466 0)
+  132f2 powerMeanLong <= 2201.92 (0 0 0 0 0)
+  13320 null null 0 (0 9130 870 0 0)
+  1334e null null 0 (0 10000 0 0 0)
+  1337c pkgc0StdDevShort <= 2981.97 (0 0 0 0 0)
+  133aa pkgc0StdDevLong <= 2078.48 (0 0 0 0 0)
+  133d8 pkgc0MeanShort <= 9539.4 (0 0 0 0 0)
+  13406 null null 0 (0 2033 0 7967 0)
+  13434 null null 0 (0 365 0 9635 0)
+  13462 pkgc0MedianLong <= 9075.0 (0 0 0 0 0)
+  13490 pkgc0MeanLong <= 6344.92 (0 0 0 0 0)
+  134be null null 0 (0 8871 762 367 0)
+  134ec null null 0 (0 6114 440 2345 1100)
+  1351a null null 0 (0 5054 546 4400 0)
+  13548 powerStdDevLong <= 5173.74 (0 0 0 0 0)
+  13576 null null 0 (0 5272 2963 1765 0)
+  135a4 null null 0 (0 8564 103 1204 129)
+  141ae pkgc0MeanShort <= 1290.9 (0 0 0 0 0)
+  141dc powerMaxLong <= -8.5 (0 0 0 0 0)
+  1420a powerStdDevLong <= 543.05 (0 0 0 0 0)
+  14238 powerMaxLong <= -5702.5 (0 0 0 0 0)
+  14266 powerStdDevShort <= 84.6 (0 0 0 0 0)
+  14294 null null 0 (828 576 2195 0 6401)
+  142c2 powerMeanShort <= -6027.2 (0 0 0 0 0)
+  142f0 null null 0 (2061 2145 5794 0 0)
+  1431e null null 0 (1268 551 3461 0 4720)
+  1434c powerMeanShort <= -5944.5 (0 0 0 0 0)
+  1437a null null 0 (1095 1864 3787 0 3254)
+  143a8 pkgc0StdDevLong <= 247.41 (0 0 0 0 0)
+  143d6 pkgc0MedianShort <= 438.5 (0 0 0 0 0)
+  14404 pkgc0StdDevLong <= 63.43 (0 0 0 0 0)
+  14432 null null 0 (0 296 1424 0 8280)
+  14460 powerMedianLong <= -5281.25 (0 0 0 0 0)
+  1448e powerMeanLong <= -5251.29 (0 0 0 0 0)
+  144bc null null 0 (12 73 226 0 9690)
+  144ea null null 0 (0 110 559 0 9331)
+  14518 powerMedianLong <= -5086.5 (0 0 0 0 0)
+  14546 null null 0 (0 81 1116 0 8802)
+  14574 null null 0 (0 0 73 0 9927)
+  145a2 powerMaxLong <= -3500.5 (0 0 0 0 0)
+  145d0 pkgc0MedianLong <= 1070.25 (0 0 0 0 0)
+  145fe pkgc0MedianLong <= 838.5 (0 0 0 0 0)
+  1462c null null 0 (14 5 193 0 9787)
+  1465a null null 0 (0 0 1012 0 8988)
+  14688 powerMedianShort <= -4152.5 (0 0 0 0 0)
+  146b6 null null 0 (0 0 150 0 9850)
+  146e4 null null 0 (0 0 0 0 10000)
+  14712 null null 0 (0 0 1292 0 8708)
+  14740 pkgc0MedianLong <= 727.25 (0 0 0 0 0)
+  1476e null null 0 (6 0 1155 0 8839)
+  1479c null null 0 (0 0 2216 0 7784)
+  147ca pkgc0MedianShort <= 808.0 (0 0 0 0 0)
+  147f8 powerMedianShort <= -5959.0 (0 0 0 0 0)
+  14826 null null 0 (418 303 3228 0 6052)
+  14854 pkgc0StdDevLong <= 813.46 (0 0 0 0 0)
+  14882 powerMedianShort <= -5400.5 (0 0 0 0 0)
+  148b0 null null 0 (34 21 491 0 9454)
+  148de pkgc0StdDevShort <= 112.22 (0 0 0 0 0)
+  1490c null null 0 (0 119 814 0 9068)
+  1493a pkgc0StdDevShort <= 425.3 (0 0 0 0 0)
+  14968 null null 0 (0 56 2944 0 7000)
+  14996 powerMeanLong <= -4372.29 (0 0 0 0 0)
+  149c4 null null 0 (0 0 893 0 9107)
+  149f2 null null 0 (0 187 2347 0 7467)
+  14a20 semiActiveFrequencyLong <= 0.04 (0 0 0 0 0)
+  14a4e null null 0 (8 179 3023 0 6789)
+  14a7c null null 0 (0 286 1415 0 8299)
+  14aaa pkgc0MedianShort <= 1007.5 (0 0 0 0 0)
+  14ad8 pkgc0StdDevLong <= 511.91 (0 0 0 0 0)
+  14b06 null null 0 (0 0 5469 0 4531)
+  14b34 null null 0 (0 0 3438 0 6562)
+  14b62 pkgc0MeanShort <= 1186.2 (0 0 0 0 0)
+  14b90 null null 0 (0 0 2163 0 7837)
+  14bbe null null 0 (0 0 1103 0 8897)
+  14bec pkgc0StdDevLong <= 3704.06 (0 0 0 0 0)
+  14c1a pkgc0StdDevLong <= 2319.69 (0 0 0 0 0)
+  14c48 powerMaxLong <= 5962.0 (0 0 0 0 0)
+  14c76 powerMaxLong <= 3029.0 (0 0 0 0 0)
+  14ca4 semiActiveFrequencyLong <= 0.62 (0 0 0 0 0)
+  14cd2 pkgc0StdDevLong <= 1022.68 (0 0 0 0 0)
+  14d00 pkgc0StdDevLong <= 963.52 (0 0 0 0 0)
+  14d2e pkgc0MedianLong <= 471.5 (0 0 0 0 0)
+  14d5c null null 0 (0 214 9436 0 349)
+  14d8a null null 0 (0 37 9858 0 105)
+  14db8 null null 0 (0 61 9067 0 872)
+  14de6 powerMaxLong <= 690.5 (0 0 0 0 0)
+  14e14 null null 0 (0 288 9653 0 59)
+  14e42 powerMedianShort <= -4955.5 (0 0 0 0 0)
+  14e70 null null 0 (0 0 9954 0 46)
+  14e9e null null 0 (0 56 9815 0 128)
+  14ecc null null 0 (0 161 8916 0 922)
+  14efa powerMeanLong <= -3304.67 (0 0 0 0 0)
+  14f28 pkgc0MedianShort <= 611.0 (0 0 0 0 0)
+  14f56 pkgc0MedianShort <= 407.0 (0 0 0 0 0)
+  14f84 null null 0 (0 216 8856 0 928)
+  14fb2 null null 0 (2 56 9784 0 159)
+  14fe0 null null 0 (0 95 8141 0 1764)
+  1500e pkgc0StdDevShort <= 159.47 (0 0 0 0 0)
+  1503c null null 0 (0 242 9296 0 462)
+  1506a powerJumpingShort <= 0.1 (0 0 0 0 0)
+  15098 null null 0 (0 116 9773 0 111)
+  150c6 null null 0 (0 63 9937 0 0)
+  150f4 pkgc0StdDevLong <= 1803.94 (0 0 0 0 0)
+  15122 null null 0 (0 718 7437 0 1846)
+  15150 pkgc0MedianLong <= 661.0 (0 0 0 0 0)
+  1517e null null 0 (0 734 8258 0 1007)
+  151ac pkgc0MeanLong <= 1955.29 (0 0 0 0 0)
+  151da null null 0 (0 24 9571 0 406)
+  15208 null null 0 (0 843 8812 0 344)
+  15236 powerMeanShort <= -5232.3 (0 0 0 0 0)
+  15264 null null 0 (0 1338 5469 0 3193)
+  15292 powerMeanLong <= -2023.71 (0 0 0 0 0)
+  152c0 pkgc0MeanShort <= 802.3 (0 0 0 0 0)
+  152ee null null 0 (0 476 7823 0 1701)
+  1531c null null 0 (0 289 7456 0 2255)
+  1534a pkgc0MeanLong <= 2791.25 (0 0 0 0 0)
+  15378 pkgc0MedianShort <= 851.0 (0 0 0 0 0)
+  153a6 pkgc0MeanLong <= 2444.29 (0 0 0 0 0)
+  153d4 null null 0 (0 199 9557 0 244)
+  15402 null null 0 (0 421 9504 0 75)
+  15430 null null 0 (0 399 8459 0 1141)
+  1545e pkgc0StdDevShort <= 363.15 (0 0 0 0 0)
+  1548c null null 0 (0 2091 7435 0 474)
+  154ba null null 0 (0 998 9002 0 0)
+  154e8 powerStdDevLong <= 10734.37 (0 0 0 0 0)
+  15516 pkgc0MeanLong <= 4358.71 (0 0 0 0 0)
+  15544 pkgc0MeanLong <= 3761.75 (0 0 0 0 0)
+  15572 null null 0 (0 2199 7630 0 171)
+  155a0 null null 0 (0 5190 4810 0 0)
+  155ce null null 0 (0 8538 1462 0 0)
+  155fc null null 0 (0 10000 0 0 0)
+  1562a powerMedianShort <= 835.0 (0 0 0 0 0)
+  15658 powerMedianLong <= -11701.25 (0 0 0 0 0)
+  15686 pkgc0MedianLong <= 7950.5 (0 0 0 0 0)
+  156b4 powerMedianShort <= -13198.0 (0 0 0 0 0)
+  156e2 null null 0 (0 0 516 0 9484)
+  15710 null null 0 (0 0 4881 0 5119)
+  1573e pkgc0MedianLong <= 8056.5 (0 0 0 0 0)
+  1576c null null 0 (0 0 8844 0 1156)
+  1579a powerMedianLong <= -11994.75 (0 0 0 0 0)
+  157c8 powerMedianLong <= -12423.75 (0 0 0 0 0)
+  157f6 pkgc0MeanLong <= 8181.04 (0 0 0 0 0)
+  15824 null null 0 (0 0 9921 0 79)
+  15852 null null 0 (0 0 10000 0 0)
+  15880 powerStdDevShort <= 1295.94 (0 0 0 0 0)
+  158ae null null 0 (0 0 10000 0 0)
+  158dc null null 0 (0 0 9784 0 216)
+  1590a powerMaxLong <= -9776.5 (0 0 0 0 0)
+  15938 null null 0 (0 0 9776 0 224)
+  15966 null null 0 (0 0 10000 0 0)
+  15994 pkgc0StdDevLong <= 1143.79 (0 0 0 0 0)
+  159c2 pkgc0MeanShort <= 8349.0 (0 0 0 0 0)
+  159f0 powerMeanLong <= -3475.54 (0 0 0 0 0)
+  15a1e powerStdDevShort <= 1942.5 (0 0 0 0 0)
+  15a4c powerMaxLong <= -567.5 (0 0 0 0 0)
+  15a7a powerMeanLong <= -3950.58 (0 0 0 0 0)
+  15aa8 pkgc0MedianLong <= 7226.25 (0 0 0 0 0)
+  15ad6 null null 0 (1 30 190 0 9779)
+  15b04 null null 0 (0 0 1379 0 8621)
+  15b32 powerStdDevLong <= 236.19 (0 0 0 0 0)
+  15b60 null null 0 (0 0 391 0 9609)
+  15b8e null null 0 (0 0 2198 0 7802)
+  15bbc null null 0 (0 67 4101 0 5831)
+  15bea pkgc0MedianLong <= 1057.0 (0 0 0 0 0)
+  15c18 powerMedianLong <= -4560.75 (0 0 0 0 0)
+  15c46 null null 0 (5 25 6685 0 3285)
+  15c74 null null 0 (0 0 9495 0 505)
+  15ca2 null null 0 (0 199 6056 0 3744)
+  15cd0 powerMeanShort <= -2978.3 (0 0 0 0 0)
+  15cfe pkgc0StdDevShort <= 609.89 (0 0 0 0 0)
+  15d2c powerMaxLong <= -27.5 (0 0 0 0 0)
+  15d5a powerMaxLong <= -1047.0 (0 0 0 0 0)
+  15d88 null null 0 (0 122 880 0 8998)
+  15db6 null null 0 (0 24 2260 0 7716)
+  15de4 null null 0 (0 34 9917 0 49)
+  15e12 null null 0 (0 191 8174 0 1635)
+  15e40 powerMaxLong <= -30.0 (0 0 0 0 0)
+  15e6e null null 0 (0 962 2337 0 6701)
+  15e9c pkgc0MeanLong <= 3039.0 (0 0 0 0 0)
+  15eca powerMeanLong <= -2904.08 (0 0 0 0 0)
+  15ef8 null null 0 (0 35 9815 0 150)
+  15f26 null null 0 (0 273 9727 0 0)
+  15f54 powerMeanLong <= 209.67 (0 0 0 0 0)
+  15f82 null null 0 (0 868 7593 0 1539)
+  15fb0 null null 0 (0 1219 8712 70 0)
+  15fde powerMedianShort <= -3184.0 (0 0 0 0 0)
+  1600c pkgc0MedianLong <= 8691.75 (0 0 0 0 0)
+  1603a null null 0 (0 0 9699 0 301)
+  16068 null null 0 (0 0 10000 0 0)
+  16096 null null 0 (0 30 6923 3046 0)
+  160c4 powerMedianLong <= -426.0 (0 0 0 0 0)
+  160f2 pkgc0MedianLong <= 3986.25 (0 0 0 0 0)
+  16120 powerStdDevLong <= 9240.23 (0 0 0 0 0)
+  1614e semiActiveFrequencyLong <= 0.88 (0 0 0 0 0)
+  1617c powerMaxLong <= -15.5 (0 0 0 0 0)
+  161aa null null 0 (0 19 1288 0 8693)
+  161d8 pkgc0StdDevShort <= 4018.54 (0 0 0 0 0)
+  16206 null null 0 (0 599 9068 0 333)
+  16234 null null 0 (3 980 7426 0 1591)
+  16262 powerMeanLong <= -540.42 (0 0 0 0 0)
+  16290 powerStdDevShort <= 2323.12 (0 0 0 0 0)
+  162be null null 0 (0 1801 6942 0 1257)
+  162ec null null 0 (0 634 9366 0 0)
+  1631a powerMeanShort <= -2376.6 (0 0 0 0 0)
+  16348 null null 0 (0 5504 4380 0 116)
+  16376 null null 0 (0 3884 6116 0 0)
+  163a4 pkgc0MedianLong <= 535.0 (0 0 0 0 0)
+  163d2 null null 0 (3 7727 789 0 1480)
+  16400 semiActiveFrequencyLong <= 0.38 (0 0 0 0 0)
+  1642e null null 0 (0 2921 6762 0 317)
+  1645c null null 0 (0 8873 1127 0 0)
+  1648a pkgc0MeanShort <= 7847.6 (0 0 0 0 0)
+  164b8 powerStdDevLong <= 2835.81 (0 0 0 0 0)
+  164e6 null null 0 (0 158 1544 0 8298)
+  16514 pkgc0MeanLong <= 5277.0 (0 0 0 0 0)
+  16542 null null 0 (0 1730 5753 0 2517)
+  16570 null null 0 (0 1694 3111 95 5099)
+  1659e null null 0 (0 0 6738 0 3262)
+  165cc pkgc0MeanShort <= 5947.1 (0 0 0 0 0)
+  165fa pkgc0MeanLong <= 4011.67 (0 0 0 0 0)
+  16628 null null 0 (0 3043 6957 0 0)
+  16656 pkgc0StdDevLong <= 4017.65 (0 0 0 0 0)
+  16684 powerStdDevLong <= 4500.46 (0 0 0 0 0)
+  166b2 null null 0 (0 6394 2482 521 603)
+  166e0 powerMeanLong <= 2989.88 (0 0 0 0 0)
+  1670e null null 0 (0 7354 2264 311 71)
+  1673c null null 0 (0 8928 0 1072 0)
+  1676a powerMeanLong <= 3914.29 (0 0 0 0 0)
+  16798 null null 0 (0 9696 304 0 0)
+  167c6 null null 0 (0 10000 0 0 0)
+  167f4 null null 0 (0 3553 2437 3629 381)
+  16822 pkgc0StdDevShort <= 37.33 (0 0 0 0 0)
+  16850 powerMeanShort <= 18798.3 (0 0 0 0 0)
+  1687e pkgc0StdDevLong <= 3719.89 (0 0 0 0 0)
+  168ac pkgc0StdDevLong <= 1274.54 (0 0 0 0 0)
+  168da powerMedianLong <= 1421.75 (0 0 0 0 0)
+  16908 null null 0 (0 83 0 9917 0)
+  16936 powerMedianShort <= 15664.0 (0 0 0 0 0)
+  16964 null null 0 (0 0 0 10000 0)
+  16992 null null 0 (0 25 0 9975 0)
+  169c0 null null 0 (0 1963 260 7777 0)
+  169ee null null 0 (0 7573 151 2277 0)
+  16a1c null null 0 (0 5908 0 4092 0)
+  16a4a semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  16a78 powerMeanLong <= 2935.12 (0 0 0 0 0)
+  16aa6 powerMeanLong <= 198.96 (0 0 0 0 0)
+  16ad4 powerStdDevLong <= 6147.24 (0 0 0 0 0)
+  16b02 pkgc0MedianShort <= 5228.0 (0 0 0 0 0)
+  16b30 pkgc0MeanShort <= 3986.8 (0 0 0 0 0)
+  16b5e null null 0 (0 255 9745 0 0)
+  16b8c null null 0 (0 924 9076 0 0)
+  16bba powerMedianShort <= 4802.0 (0 0 0 0 0)
+  16be8 null null 0 (0 1495 7922 0 583)
+  16c16 null null 0 (0 847 9153 0 0)
+  16c44 null null 0 (0 2587 7024 0 389)
+  16c72 pkgc0MedianShort <= 9530.5 (0 0 0 0 0)
+  16ca0 powerStdDevLong <= 6564.7 (0 0 0 0 0)
+  16cce null null 0 (0 2459 4973 495 2072)
+  16cfc null null 0 (0 2207 7744 0 50)
+  16d2a pkgc0MeanShort <= 8176.6 (0 0 0 0 0)
+  16d58 null null 0 (0 5083 4026 316 575)
+  16d86 null null 0 (0 5033 2092 2876 0)
+  16db4 pkgc0MeanLong <= 6334.12 (0 0 0 0 0)
+  16de2 null null 0 (0 9374 626 0 0)
+  16e10 null null 0 (0 1135 0 8865 0)
+  16e3e powerMedianLong <= -1181.0 (0 0 0 0 0)
+  16e6c powerStdDevLong <= 9222.39 (0 0 0 0 0)
+  16e9a powerMeanLong <= 119.38 (0 0 0 0 0)
+  16ec8 powerMeanShort <= 2374.1 (0 0 0 0 0)
+  16ef6 null null 0 (0 2901 7099 0 0)
+  16f24 null null 0 (0 1471 8266 0 263)
+  16f52 null null 0 (0 5592 4206 0 202)
+  16f80 powerMeanShort <= 17662.5 (0 0 0 0 0)
+  16fae null null 0 (0 8700 1300 0 0)
+  16fdc null null 0 (0 10000 0 0 0)
+  1700a powerMeanLong <= 7774.04 (0 0 0 0 0)
+  17038 powerMaxLong <= 10361.5 (0 0 0 0 0)
+  17066 powerJumpingShort <= 0.3 (0 0 0 0 0)
+  17094 null null 0 (0 9593 133 274 0)
+  170c2 powerMeanLong <= 1137.67 (0 0 0 0 0)
+  170f0 null null 0 (0 5577 3736 0 687)
+  1711e null null 0 (0 8855 608 537 0)
+  1714c powerMeanLong <= 2588.79 (0 0 0 0 0)
+  1717a null null 0 (0 8770 932 64 233)
+  171a8 pkgc0MeanShort <= 6125.2 (0 0 0 0 0)
+  171d6 null null 0 (0 9857 0 143 0)
+  17204 powerMeanShort <= 10093.8 (0 0 0 0 0)
+  17232 null null 0 (0 8025 83 1892 0)
+  17260 null null 0 (0 9607 0 393 0)
+  1728e pkgc0StdDevLong <= 2087.0 (0 0 0 0 0)
+  172bc null null 0 (0 3082 0 6918 0)
+  172ea pkgc0MeanLong <= 7814.75 (0 0 0 0 0)
+  17318 null null 0 (0 9925 0 75 0)
+  17346 null null 0 (0 8637 0 1363 0)
+  1770c pkgc0MeanLong <= 1325.38 (0 0 0 0 0)
+  1773a powerMaxLong <= -8.5 (0 0 0 0 0)
+  17768 powerStdDevShort <= 216.61 (0 0 0 0 0)
+  17796 powerMeanShort <= -5954.7 (0 0 0 0 0)
+  177c4 pkgc0MeanShort <= 366.9 (0 0 0 0 0)
+  177f2 null null 0 (1574 1102 7325 0 0)
+  17820 semiActiveFrequencyLong <= 0.0 (0 0 0 0 0)
+  1784e null null 0 (1054 516 6367 0 2063)
+  1787c powerMeanLong <= -6043.08 (0 0 0 0 0)
+  178aa null null 0 (490 896 3923 0 4691)
+  178d8 null null 0 (1065 2237 1218 0 5479)
+  17906 powerMaxLong <= -1759.0 (0 0 0 0 0)
+  17934 powerMeanShort <= -5073.7 (0 0 0 0 0)
+  17962 pkgc0StdDevLong <= 278.85 (0 0 0 0 0)
+  17990 semiActiveFrequencyLong <= 0.22 (0 0 0 0 0)
+  179be powerMedianShort <= -5309.5 (0 0 0 0 0)
+  179ec powerMaxLong <= -5465.0 (0 0 0 0 0)
+  17a1a null null 0 (838 0 2094 0 7068)
+  17a48 null null 0 (13 122 423 0 9442)
+  17a76 pkgc0StdDevShort <= 67.13 (0 0 0 0 0)
+  17aa4 null null 0 (0 123 1321 0 8556)
+  17ad2 null null 0 (0 148 785 0 9068)
+  17b00 powerMeanLong <= -5231.62 (0 0 0 0 0)
+  17b2e pkgc0StdDevShort <= 75.9 (0 0 0 0 0)
+  17b5c null null 0 (0 0 231 0 9769)
+  17b8a null null 0 (8 8 0 0 9984)
+  17bb8 null null 0 (0 0 372 0 9628)
+  17be6 null null 0 (16 24 2213 0 7747)
+  17c14 powerStdDevLong <= 117.88 (0 0 0 0 0)
+  17c42 powerMedianLong <= -5057.25 (0 0 0 0 0)
+  17c70 null null 0 (0 0 300 0 9700)
+  17c9e powerMaxLong <= -4461.5 (0 0 0 0 0)
+  17ccc powerMedianLong <= -4768.5 (0 0 0 0 0)
+  17cfa null null 0 (0 0 99 0 9901)
+  17d28 null null 0 (0 0 0 0 10000)
+  17d56 powerMaxLong <= -4226.0 (0 0 0 0 0)
+  17d84 null null 0 (0 9 216 0 9775)
+  17db2 null null 0 (0 0 80 0 9920)
+  17de0 powerMaxLong <= -4289.5 (0 0 0 0 0)
+  17e0e powerMedianShort <= -4736.5 (0 0 0 0 0)
+  17e3c pkgc0MedianShort <= 616.5 (0 0 0 0 0)
+  17e6a null null 0 (0 0 199 0 9801)
+  17e98 null null 0 (0 0 41 0 9959)
+  17ec6 null null 0 (0 0 30 0 9970)
+  17ef4 pkgc0MeanShort <= 935.3 (0 0 0 0 0)
+  17f22 semiActiveFrequencyLong <= 0.0 (0 0 0 0 0)
+  17f50 null null 0 (0 23 1832 0 8145)
+  17f7e null null 0 (0 31 563 0 9407)
+  17fac pkgc0MedianShort <= 1076.5 (0 0 0 0 0)
+  17fda null null 0 (0 0 301 0 9699)
+  18008 null null 0 (0 0 44 0 9956)
+  18036 null null 0 (0 12 2873 0 7115)
+  18064 pkgc0StdDevLong <= 266.68 (0 0 0 0 0)
+  18092 powerStdDevShort <= 275.18 (0 0 0 0 0)
+  180c0 pkgc0StdDevLong <= 137.42 (0 0 0 0 0)
+  180ee null null 0 (26 0 762 0 9211)
+  1811c null null 0 (53 0 1996 0 7952)
+  1814a powerMeanLong <= -4485.33 (0 0 0 0 0)
+  18178 pkgc0MedianShort <= 625.5 (0 0 0 0 0)
+  181a6 null null 0 (84 102 606 0 9207)
+  181d4 null null 0 (3 0 175 0 9823)
+  18202 null null 0 (0 0 1387 0 8613)
+  18230 semiActiveFrequencyLong <= 0.39 (0 0 0 0 0)
+  1825e powerStdDevLong <= 1399.08 (0 0 0 0 0)
+  1828c pkgc0MedianLong <= 1070.25 (0 0 0 0 0)
+  182ba powerJumpingShort <= 0.1 (0 0 0 0 0)
+  182e8 semiActiveFrequencyLong <= -0.02 (0 0 0 0 0)
+  18316 null null 0 (13 102 3780 0 6106)
+  18344 pkgc0StdDevShort <= 341.32 (0 0 0 0 0)
+  18372 null null 0 (0 75 3034 0 6891)
+  183a0 null null 0 (6 0 1528 0 8466)
+  183ce powerMedianLong <= -4563.5 (0 0 0 0 0)
+  183fc pkgc0MeanLong <= 939.21 (0 0 0 0 0)
+  1842a null null 0 (39 11 354 0 9596)
+  18458 null null 0 (2 33 949 0 9015)
+  18486 null null 0 (0 0 2572 0 7428)
+  184b4 null null 0 (0 0 503 0 9497)
+  184e2 pkgc0MedianLong <= 602.25 (0 0 0 0 0)
+  18510 null null 0 (34 148 2201 0 7618)
+  1853e null null 0 (0 204 3445 0 6350)
+  1856c null null 0 (19 25 3707 0 6249)
+  1859a powerStdDevLong <= 3350.21 (0 0 0 0 0)
+  185c8 powerStdDevLong <= 2390.69 (0 0 0 0 0)
+  185f6 powerMaxLong <= 2836.5 (0 0 0 0 0)
+  18624 powerMedianShort <= -5042.5 (0 0 0 0 0)
+  18652 pkgc0MeanLong <= 846.21 (0 0 0 0 0)
+  18680 powerMedianShort <= -5284.0 (0 0 0 0 0)
+  186ae null null 0 (6 158 9158 0 678)
+  186dc null null 0 (0 0 9593 0 407)
+  1870a powerMeanShort <= -4767.9 (0 0 0 0 0)
+  18738 null null 0 (0 75 9925 0 0)
+  18766 null null 0 (0 148 9515 0 337)
+  18794 pkgc0MeanShort <= 1432.7 (0 0 0 0 0)
+  187c2 powerStdDevShort <= 261.61 (0 0 0 0 0)
+  187f0 null null 0 (0 205 9599 0 196)
+  1881e pkgc0MedianShort <= 682.5 (0 0 0 0 0)
+  1884c null null 0 (0 28 9972 0 0)
+  1887a null null 0 (0 0 10000 0 0)
+  188a8 null null 0 (0 51 9704 0 245)
+  188d6 null null 0 (0 27 9114 0 858)
+  18904 powerMedianShort <= -5272.5 (0 0 0 0 0)
+  18932 null null 0 (10 219 8239 0 1531)
+  18960 pkgc0StdDevShort <= 996.27 (0 0 0 0 0)
+  1898e null null 0 (0 71 9474 0 455)
+  189bc null null 0 (0 345 8734 0 921)
+  189ea pkgc0MeanShort <= 616.6 (0 0 0 0 0)
+  18a18 null null 0 (0 765 5387 0 3848)
+  18a46 powerJumpingShort <= 0.3 (0 0 0 0 0)
+  18a74 null null 0 (5 1565 6301 0 2129)
+  18aa2 null null 0 (0 613 9168 0 219)
+  18ad0 powerMedianShort <= 831.5 (0 0 0 0 0)
+  18afe pkgc0MeanLong <= 8101.46 (0 0 0 0 0)
+  18b2c powerMaxLong <= -18.5 (0 0 0 0 0)
+  18b5a pkgc0MedianLong <= 7907.75 (0 0 0 0 0)
+  18b88 powerMaxLong <= -2884.0 (0 0 0 0 0)
+  18bb6 powerMeanShort <= -12575.6 (0 0 0 0 0)
+  18be4 null null 0 (0 0 1779 0 8221)
+  18c12 pkgc0MedianShort <= 1914.0 (0 0 0 0 0)
+  18c40 pkgc0MedianLong <= 1554.75 (0 0 0 0 0)
+  18c6e null null 0 (0 138 410 0 9453)
+  18c9c null null 0 (0 42 1341 0 8618)
+  18cca powerMeanLong <= -10424.88 (0 0 0 0 0)
+  18cf8 null null 0 (0 0 0 0 10000)
+  18d26 pkgc0MedianShort <= 3196.0 (0 0 0 0 0)
+  18d54 null null 0 (0 0 0 0 10000)
+  18d82 null null 0 (0 0 416 0 9584)
+  18db0 pkgc0MeanShort <= 1885.1 (0 0 0 0 0)
+  18dde semiActiveFrequencyLong <= 0.83 (0 0 0 0 0)
+  18e0c powerMedianShort <= -3516.5 (0 0 0 0 0)
+  18e3a powerMeanShort <= -4253.3 (0 0 0 0 0)
+  18e68 null null 0 (0 36 2610 0 7354)
+  18e96 null null 0 (0 0 1373 0 8627)
+  18ec4 null null 0 (0 0 3503 0 6497)
+  18ef2 null null 0 (0 1810 4883 0 3306)
+  18f20 powerMeanLong <= -2860.58 (0 0 0 0 0)
+  18f4e powerMedianLong <= -3462.5 (0 0 0 0 0)
+  18f7c null null 0 (0 160 406 0 9434)
+  18faa null null 0 (0 498 759 0 8743)
+  18fd8 null null 0 (0 336 2048 0 7616)
+  19006 null null 0 (0 0 5573 0 4427)
+  19034 powerMedianLong <= -415.25 (0 0 0 0 0)
+  19062 pkgc0MeanShort <= 411.5 (0 0 0 0 0)
+  19090 powerMaxLong <= 34778.0 (0 0 0 0 0)
+  190be null null 0 (0 1442 6834 0 1723)
+  190ec powerMeanLong <= 6258.96 (0 0 0 0 0)
+  1911a null null 0 (0 9067 772 0 161)
+  19148 null null 0 (0 10000 0 0 0)
+  19176 powerMeanLong <= 2107.5 (0 0 0 0 0)
+  191a4 pkgc0MeanLong <= 3352.38 (0 0 0 0 0)
+  191d2 powerMaxLong <= 24189.0 (0 0 0 0 0)
+  19200 powerMeanShort <= -5547.1 (0 0 0 0 0)
+  1922e null null 0 (0 1381 6444 0 2175)
+  1925c null null 0 (0 424 9213 0 363)
+  1928a null null 0 (0 4159 4620 0 1222)
+  192b8 pkgc0StdDevLong <= 4315.47 (0 0 0 0 0)
+  192e6 semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  19314 null null 0 (0 612 8603 5 780)
+  19342 null null 0 (0 3547 5632 0 821)
+  19370 null null 0 (0 6599 3054 0 347)
+  1939e pkgc0MeanShort <= 1580.3 (0 0 0 0 0)
+  193cc null null 0 (0 9357 643 0 0)
+  193fa powerMeanLong <= 3237.08 (0 0 0 0 0)
+  19428 null null 0 (0 5808 4192 0 0)
+  19456 null null 0 (0 9832 168 0 0)
+  19484 powerMeanShort <= -2523.6 (0 0 0 0 0)
+  194b2 pkgc0MedianShort <= 1069.0 (0 0 0 0 0)
+  194e0 null null 0 (0 10000 0 0 0)
+  1950e null null 0 (0 8603 718 679 0)
+  1953c pkgc0MeanLong <= 3782.46 (0 0 0 0 0)
+  1956a null null 0 (0 2200 7800 0 0)
+  19598 semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  195c6 null null 0 (0 3197 5794 682 326)
+  195f4 powerMaxLong <= 7142.0 (0 0 0 0 0)
+  19622 null null 0 (0 7467 1982 0 551)
+  19650 powerMeanLong <= 3225.79 (0 0 0 0 0)
+  1967e null null 0 (0 8767 956 219 57)
+  196ac null null 0 (0 9634 0 366 0)
+  196da powerMeanLong <= -1849.58 (0 0 0 0 0)
+  19708 powerMeanShort <= -11629.1 (0 0 0 0 0)
+  19736 pkgc0MeanLong <= 8178.04 (0 0 0 0 0)
+  19764 null null 0 (0 0 9922 0 78)
+  19792 powerMedianShort <= -13126.5 (0 0 0 0 0)
+  197c0 powerMaxLong <= -12227.5 (0 0 0 0 0)
+  197ee null null 0 (0 0 10000 0 0)
+  1981c null null 0 (0 0 9917 0 83)
+  1984a powerMedianLong <= -12423.75 (0 0 0 0 0)
+  19878 null null 0 (0 0 10000 0 0)
+  198a6 powerMedianLong <= -12388.25 (0 0 0 0 0)
+  198d4 null null 0 (0 0 9919 0 81)
+  19902 null null 0 (0 0 10000 0 0)
+  19930 powerMedianShort <= -9916.5 (0 0 0 0 0)
+  1995e pkgc0StdDevLong <= 713.42 (0 0 0 0 0)
+  1998c null null 0 (0 0 10000 0 0)
+  199ba null null 0 (0 0 8235 0 1765)
+  199e8 powerStdDevLong <= 2181.56 (0 0 0 0 0)
+  19a16 powerMedianLong <= -9579.75 (0 0 0 0 0)
+  19a44 null null 0 (0 0 9914 0 86)
+  19a72 null null 0 (0 0 10000 0 0)
+  19aa0 null null 0 (0 0 9558 0 442)
+  19ace null null 0 (0 1364 0 7882 754)
+  19afc pkgc0MeanShort <= 9669.1 (0 0 0 0 0)
+  19b2a semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  19b58 pkgc0MedianLong <= 6004.75 (0 0 0 0 0)
+  19b86 pkgc0MedianLong <= 502.75 (0 0 0 0 0)
+  19bb4 null null 0 (0 5228 4564 0 207)
+  19be2 powerMedianShort <= 9063.5 (0 0 0 0 0)
+  19c10 pkgc0MedianLong <= 3767.75 (0 0 0 0 0)
+  19c3e pkgc0MeanShort <= 5379.0 (0 0 0 0 0)
+  19c6c semiActiveFrequencyLong <= 0.0 (0 0 0 0 0)
+  19c9a null null 0 (0 380 9589 0 31)
+  19cc8 null null 0 (0 1146 8815 0 39)
+  19cf6 pkgc0StdDevLong <= 3331.48 (0 0 0 0 0)
+  19d24 null null 0 (0 2559 6886 0 555)
+  19d52 null null 0 (0 1971 8029 0 0)
+  19d80 null null 0 (0 2369 5964 0 1667)
+  19dae pkgc0MedianShort <= 9989.5 (0 0 0 0 0)
+  19ddc null null 0 (0 3939 5937 0 124)
+  19e0a null null 0 (0 7162 2838 0 0)
+  19e38 null null 0 (0 2182 478 6677 663)
+  19e66 powerMeanLong <= 156.88 (0 0 0 0 0)
+  19e94 powerStdDevShort <= 5305.68 (0 0 0 0 0)
+  19ec2 null null 0 (0 3260 6648 0 91)
+  19ef0 null null 0 (0 1781 8143 0 76)
+  19f1e pkgc0StdDevLong <= 2341.81 (0 0 0 0 0)
+  19f4c pkgc0MeanLong <= 6593.5 (0 0 0 0 0)
+  19f7a powerMedianLong <= 1248.25 (0 0 0 0 0)
+  19fa8 null null 0 (0 6772 3144 83 0)
+  19fd6 null null 0 (0 9878 72 50 0)
+  1a004 null null 0 (0 4261 0 5739 0)
+  1a032 powerMedianLong <= -1158.25 (0 0 0 0 0)
+  1a060 powerMeanLong <= 2356.42 (0 0 0 0 0)
+  1a08e null null 0 (0 5156 4844 0 0)
+  1a0bc powerStdDevLong <= 18830.72 (0 0 0 0 0)
+  1a0ea null null 0 (0 9296 704 0 0)
+  1a118 null null 0 (0 10000 0 0 0)
+  1a146 powerStdDevLong <= 5217.67 (0 0 0 0 0)
+  1a174 null null 0 (0 8508 976 516 0)
+  1a1a2 powerMaxLong <= 24118.0 (0 0 0 0 0)
+  1a1d0 pkgc0MedianShort <= 8870.0 (0 0 0 0 0)
+  1a1fe null null 0 (0 9491 102 280 127)
+  1a22c null null 0 (0 8846 125 1030 0)
+  1a25a null null 0 (0 9947 0 53 0)
+  1a288 powerJumpingShort <= 0.1 (0 0 0 0 0)
+  1a2b6 pkgc0MeanLong <= 7825.04 (0 0 0 0 0)
+  1a2e4 null null 0 (0 6359 0 3641 0)
+  1a312 powerMaxLong <= 12522.5 (0 0 0 0 0)
+  1a340 pkgc0StdDevLong <= 0.44 (0 0 0 0 0)
+  1a36e powerMaxLong <= 2010.5 (0 0 0 0 0)
+  1a39c null null 0 (0 44 0 9956 0)
+  1a3ca null null 0 (0 0 0 10000 0)
+  1a3f8 null null 0 (0 42 0 9958 0)
+  1a426 semiActiveFrequencyLong <= 0.41 (0 0 0 0 0)
+  1a454 powerMedianLong <= 14400.0 (0 0 0 0 0)
+  1a482 null null 0 (0 120 0 9880 0)
+  1a4b0 null null 0 (0 0 0 10000 0)
+  1a4de null null 0 (0 808 0 9192 0)
+  1a50c powerStdDevLong <= 4816.11 (0 0 0 0 0)
+  1a53a powerMaxLong <= 10417.0 (0 0 0 0 0)
+  1a568 semiActiveFrequencyLong <= 0.0 (0 0 0 0 0)
+  1a596 null null 0 (0 26 60 9914 0)
+  1a5c4 null null 0 (0 568 568 8865 0)
+  1a5f2 semiActiveFrequencyLong <= 0.05 (0 0 0 0 0)
+  1a620 null null 0 (0 0 0 10000 0)
+  1a64e null null 0 (0 123 0 9877 0)
+  1a67c powerStdDevShort <= 2012.21 (0 0 0 0 0)
+  1a6aa null null 0 (0 7218 0 2782 0)
+  1a6d8 pkgc0StdDevLong <= 3602.59 (0 0 0 0 0)
+  1a706 null null 0 (0 1597 0 8403 0)
+  1a734 null null 0 (0 7585 0 2415 0)
+  1ac6a pkgc0StdDevLong <= 139.74 (0 0 0 0 0)
+  1ac98 pkgc0MedianShort <= 8019.0 (0 0 0 0 0)
+  1acc6 pkgc0MeanLong <= 635.25 (0 0 0 0 0)
+  1acf4 powerMedianLong <= -5926.0 (0 0 0 0 0)
+  1ad22 pkgc0StdDevShort <= 81.75 (0 0 0 0 0)
+  1ad50 null null 0 (1214 888 7536 0 362)
+  1ad7e powerMaxLong <= -5857.0 (0 0 0 0 0)
+  1adac null null 0 (782 190 1958 0 7070)
+  1adda null null 0 (2171 791 4132 0 2906)
+  1ae08 powerMedianShort <= -5087.5 (0 0 0 0 0)
+  1ae36 powerMedianShort <= -5262.5 (0 0 0 0 0)
+  1ae64 powerMeanLong <= -5240.88 (0 0 0 0 0)
+  1ae92 powerMedianShort <= -5319.5 (0 0 0 0 0)
+  1aec0 powerMeanShort <= -5275.7 (0 0 0 0 0)
+  1aeee pkgc0MedianShort <= 332.5 (0 0 0 0 0)
+  1af1c null null 0 (0 60 276 0 9664)
+  1af4a null null 0 (308 26 968 0 8697)
+  1af78 null null 0 (0 94 1248 0 8658)
+  1afa6 powerMedianShort <= -5315.5 (0 0 0 0 0)
+  1afd4 powerStdDevShort <= 94.88 (0 0 0 0 0)
+  1b002 null null 0 (0 45 0 0 9955)
+  1b030 null null 0 (0 78 133 0 9789)
+  1b05e powerMaxLong <= -5116.5 (0 0 0 0 0)
+  1b08c null null 0 (0 47 827 0 9126)
+  1b0ba null null 0 (0 143 354 0 9504)
+  1b0e8 powerMedianLong <= -5265.75 (0 0 0 0 0)
+  1b116 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  1b144 pkgc0StdDevShort <= 80.46 (0 0 0 0 0)
+  1b172 null null 0 (0 43 742 0 9215)
+  1b1a0 null null 0 (0 261 1067 0 8672)
+  1b1ce null null 0 (0 0 516 0 9484)
+  1b1fc null null 0 (0 69 1568 0 8363)
+  1b22a pkgc0StdDevLong <= 84.74 (0 0 0 0 0)
+  1b258 powerStdDevShort <= 93.64 (0 0 0 0 0)
+  1b286 null null 0 (0 73 1551 0 8377)
+  1b2b4 null null 0 (0 121 555 0 9323)
+  1b2e2 null null 0 (0 160 1792 0 8048)
+  1b310 powerStdDevShort <= 118.11 (0 0 0 0 0)
+  1b33e null null 0 (0 0 0 0 10000)
+  1b36c null null 0 (0 0 252 0 9748)
+  1b39a powerMeanShort <= -4601.3 (0 0 0 0 0)
+  1b3c8 powerMedianShort <= -4661.5 (0 0 0 0 0)
+  1b3f6 powerStdDevShort <= 174.32 (0 0 0 0 0)
+  1b424 pkgc0MedianLong <= 673.75 (0 0 0 0 0)
+  1b452 null null 0 (0 0 0 0 10000)
+  1b480 powerMedianShort <= -4802.0 (0 0 0 0 0)
+  1b4ae null null 0 (0 0 0 0 10000)
+  1b4dc pkgc0MeanLong <= 732.38 (0 0 0 0 0)
+  1b50a null null 0 (0 0 200 0 9800)
+  1b538 powerMeanLong <= -4672.42 (0 0 0 0 0)
+  1b566 null null 0 (0 0 0 0 10000)
+  1b594 null null 0 (0 0 52 0 9948)
+  1b5c2 null null 0 (0 0 105 0 9895)
+  1b5f0 powerMaxLong <= -4440.5 (0 0 0 0 0)
+  1b61e null null 0 (0 0 0 0 10000)
+  1b64c null null 0 (0 23 313 0 9664)
+  1b67a powerMedianLong <= -4470.5 (0 0 0 0 0)
+  1b6a8 null null 0 (0 24 1273 0 8703)
+  1b6d6 powerMeanLong <= -3584.04 (0 0 0 0 0)
+  1b704 pkgc0MedianLong <= 1039.25 (0 0 0 0 0)
+  1b732 powerMeanShort <= -4359.4 (0 0 0 0 0)
+  1b760 null null 0 (0 0 402 0 9598)
+  1b78e null null 0 (0 0 1313 0 8687)
+  1b7bc powerMedianLong <= -3954.0 (0 0 0 0 0)
+  1b7ea powerMedianShort <= -4392.5 (0 0 0 0 0)
+  1b818 null null 0 (0 0 172 0 9828)
+  1b846 pkgc0MeanLong <= 1113.62 (0 0 0 0 0)
+  1b874 null null 0 (0 0 137 0 9863)
+  1b8a2 null null 0 (0 0 13 0 9987)
+  1b8d0 null null 0 (0 0 453 0 9547)
+  1b8fe null null 0 (0 247 974 0 8779)
+  1b92c pkgc0StdDevLong <= 2.61 (0 0 0 0 0)
+  1b95a semiActiveFrequencyLong <= 0.16 (0 0 0 0 0)
+  1b988 powerStdDevShort <= 90.07 (0 0 0 0 0)
+  1b9b6 semiActiveFrequencyLong <= -0.04 (0 0 0 0 0)
+  1b9e4 null null 0 (0 0 386 9614 0)
+  1ba12 powerMedianShort <= 2425.5 (0 0 0 0 0)
+  1ba40 null null 0 (0 0 855 9145 0)
+  1ba6e null null 0 (0 0 0 10000 0)
+  1ba9c powerMedianShort <= -1512.5 (0 0 0 0 0)
+  1baca null null 0 (0 0 10000 0 0)
+  1baf8 powerMeanLong <= 1471.8 (0 0 0 0 0)
+  1bb26 null null 0 (0 273 0 9727 0)
+  1bb54 powerMedianShort <= 2503.5 (0 0 0 0 0)
+  1bb82 powerMeanLong <= 2114.5 (0 0 0 0 0)
+  1bbb0 null null 0 (0 78 0 9922 0)
+  1bbde null null 0 (0 0 0 10000 0)
+  1bc0c null null 0 (0 0 0 10000 0)
+  1bc3a null null 0 (0 0 0 10000 0)
+  1bc68 powerStdDevLong <= 1705.43 (0 0 0 0 0)
+  1bc96 powerMeanShort <= -5389.6 (0 0 0 0 0)
+  1bcc4 null null 0 (0 0 10000 0 0)
+  1bcf2 null null 0 (0 251 6646 3103 0)
+  1bd20 null null 0 (0 0 6049 3951 0)
+  1bd4e pkgc0MeanLong <= 8101.71 (0 0 0 0 0)
+  1bd7c pkgc0StdDevLong <= 817.5 (0 0 0 0 0)
+  1bdaa powerStdDevShort <= 1828.29 (0 0 0 0 0)
+  1bdd8 powerStdDevLong <= 1318.84 (0 0 0 0 0)
+  1be06 pkgc0MedianLong <= 7908.0 (0 0 0 0 0)
+  1be34 pkgc0MeanShort <= 2940.3 (0 0 0 0 0)
+  1be62 pkgc0StdDevLong <= 262.97 (0 0 0 0 0)
+  1be90 pkgc0MeanLong <= 588.29 (0 0 0 0 0)
+  1bebe powerMedianLong <= -5861.75 (0 0 0 0 0)
+  1beec null null 0 (936 824 4709 0 3531)
+  1bf1a null null 0 (50 18 1126 0 8807)
+  1bf48 powerMedianShort <= -4703.5 (0 0 0 0 0)
+  1bf76 null null 0 (4 50 322 0 9624)
+  1bfa4 null null 0 (0 67 954 0 8978)
+  1bfd2 powerStdDevShort <= 969.62 (0 0 0 0 0)
+  1c000 powerMeanShort <= -3371.4 (0 0 0 0 0)
+  1c02e null null 0 (14 46 2324 0 7616)
+  1c05c null null 0 (0 1391 4415 0 4194)
+  1c08a powerStdDevLong <= 1080.45 (0 0 0 0 0)
+  1c0b8 null null 0 (11 107 1316 0 8566)
+  1c0e6 null null 0 (17 53 3139 0 6791)
+  1c114 powerMedianShort <= -12192.0 (0 0 0 0 0)
+  1c142 null null 0 (0 0 1446 0 8554)
+  1c170 powerMedianLong <= -10090.75 (0 0 0 0 0)
+  1c19e null null 0 (0 0 0 0 10000)
+  1c1cc null null 0 (0 337 411 0 9252)
+  1c1fa null null 0 (0 0 6903 0 3097)
+  1c228 pkgc0MedianLong <= 738.25 (0 0 0 0 0)
+  1c256 null null 0 (7 200 3084 0 6709)
+  1c284 powerStdDevLong <= 1461.77 (0 0 0 0 0)
+  1c2b2 null null 0 (0 27 7332 0 2641)
+  1c2e0 null null 0 (0 102 9220 0 678)
+  1c30e powerMaxLong <= -64.5 (0 0 0 0 0)
+  1c33c null null 0 (4 125 2861 0 7010)
+  1c36a powerMedianShort <= -3453.5 (0 0 0 0 0)
+  1c398 null null 0 (4 309 8404 0 1283)
+  1c3c6 null null 0 (0 743 9194 0 62)
+  1c3f4 powerMaxLong <= -18.5 (0 0 0 0 0)
+  1c422 powerMedianLong <= -9787.25 (0 0 0 0 0)
+  1c450 powerStdDevLong <= 1415.89 (0 0 0 0 0)
+  1c47e null null 0 (0 0 0 0 10000)
+  1c4ac null null 0 (0 0 159 0 9841)
+  1c4da powerMeanShort <= -4900.7 (0 0 0 0 0)
+  1c508 null null 0 (46 255 2917 0 6782)
+  1c536 pkgc0MeanShort <= 1912.2 (0 0 0 0 0)
+  1c564 pkgc0MedianLong <= 1266.5 (0 0 0 0 0)
+  1c592 pkgc0MedianShort <= 645.0 (0 0 0 0 0)
+  1c5c0 null null 0 (13 160 2192 0 7635)
+  1c5ee pkgc0MedianShort <= 833.0 (0 0 0 0 0)
+  1c61c null null 0 (0 22 543 0 9436)
+  1c64a null null 0 (2 0 1441 0 8557)
+  1c678 null null 0 (0 138 3682 0 6180)
+  1c6a6 null null 0 (4 79 242 0 9675)
+  1c6d4 powerMeanLong <= 962.21 (0 0 0 0 0)
+  1c702 semiActiveFrequencyLong <= 0.87 (0 0 0 0 0)
+  1c730 pkgc0MeanShort <= 3933.5 (0 0 0 0 0)
+  1c75e pkgc0MedianLong <= 4217.75 (0 0 0 0 0)
+  1c78c powerStdDevShort <= 11315.3 (0 0 0 0 0)
+  1c7ba powerMedianLong <= -6050.75 (0 0 0 0 0)
+  1c7e8 null null 0 (20 2611 5418 0 1951)
+  1c816 null null 0 (0 396 9293 0 311)
+  1c844 null null 0 (20 3319 4811 0 1850)
+  1c872 null null 0 (0 5317 4246 229 208)
+  1c8a0 powerMeanShort <= -664.9 (0 0 0 0 0)
+  1c8ce null null 0 (0 1147 5793 67 2994)
+  1c8fc pkgc0MedianShort <= 8059.0 (0 0 0 0 0)
+  1c92a semiActiveFrequencyLong <= 0.12 (0 0 0 0 0)
+  1c958 null null 0 (0 1296 8169 9 527)
+  1c986 null null 0 (0 3095 6246 0 659)
+  1c9b4 pkgc0StdDevShort <= 4006.11 (0 0 0 0 0)
+  1c9e2 null null 0 (0 4581 5026 0 393)
+  1ca10 null null 0 (0 2938 6717 0 345)
+  1ca3e pkgc0StdDevShort <= 137.48 (0 0 0 0 0)
+  1ca6c pkgc0MeanShort <= 699.0 (0 0 0 0 0)
+  1ca9a null null 0 (0 1800 658 0 7542)
+  1cac8 null null 0 (0 1800 4114 0 4086)
+  1caf6 pkgc0MedianShort <= 2412.5 (0 0 0 0 0)
+  1cb24 powerMeanShort <= -3480.7 (0 0 0 0 0)
+  1cb52 pkgc0StdDevShort <= 373.08 (0 0 0 0 0)
+  1cb80 null null 0 (0 2767 6640 0 593)
+  1cbae null null 0 (0 853 8038 0 1108)
+  1cbdc pkgc0StdDevLong <= 2890.21 (0 0 0 0 0)
+  1cc0a null null 0 (0 875 9125 0 0)
+  1cc38 null null 0 (0 4267 5733 0 0)
+  1cc66 powerMedianLong <= -413.5 (0 0 0 0 0)
+  1cc94 powerJumpingShort <= 0.5 (0 0 0 0 0)
+  1ccc2 null null 0 (0 3134 5800 0 1066)
+  1ccf0 null null 0 (0 2147 7768 0 85)
+  1cd1e null null 0 (0 7141 2859 0 0)
+  1cd4c pkgc0MeanShort <= 8768.3 (0 0 0 0 0)
+  1cd7a powerMaxLong <= 24180.5 (0 0 0 0 0)
+  1cda8 pkgc0MedianLong <= 3098.25 (0 0 0 0 0)
+  1cdd6 powerMeanLong <= 2415.29 (0 0 0 0 0)
+  1ce04 powerMeanShort <= 5805.7 (0 0 0 0 0)
+  1ce32 null null 0 (0 2250 7750 0 0)
+  1ce60 null null 0 (0 4007 5993 0 0)
+  1ce8e powerMeanShort <= -2049.9 (0 0 0 0 0)
+  1cebc null null 0 (0 9301 699 0 0)
+  1ceea null null 0 (0 6290 3710 0 0)
+  1cf18 powerStdDevShort <= 4202.85 (0 0 0 0 0)
+  1cf46 powerMedianLong <= 366.0 (0 0 0 0 0)
+  1cf74 null null 0 (0 7561 2354 85 0)
+  1cfa2 null null 0 (0 9165 393 441 0)
+  1cfd0 pkgc0MedianLong <= 4212.25 (0 0 0 0 0)
+  1cffe null null 0 (0 6329 3616 55 0)
+  1d02c null null 0 (0 7217 948 1408 427)
+  1d05a pkgc0MeanShort <= 4843.5 (0 0 0 0 0)
+  1d088 powerMaxLong <= 38991.0 (0 0 0 0 0)
+  1d0b6 powerMedianLong <= -1176.75 (0 0 0 0 0)
+  1d0e4 null null 0 (0 6455 3545 0 0)
+  1d112 null null 0 (0 10000 0 0 0)
+  1d140 null null 0 (0 10000 0 0 0)
+  1d16e powerStdDevLong <= 12586.44 (0 0 0 0 0)
+  1d19c null null 0 (0 9669 331 0 0)
+  1d1ca null null 0 (0 10000 0 0 0)
+  1d1f8 pkgc0StdDevLong <= 3728.64 (0 0 0 0 0)
+  1d226 null null 0 (0 4457 407 5136 0)
+  1d254 powerMedianLong <= 8818.75 (0 0 0 0 0)
+  1d282 powerStdDevLong <= 8562.81 (0 0 0 0 0)
+  1d2b0 null null 0 (0 9341 659 0 0)
+  1d2de null null 0 (0 10000 0 0 0)
+  1d30c null null 0 (0 6364 0 3636 0)
+  1d33a powerMedianShort <= -1795.5 (0 0 0 0 0)
+  1d368 pkgc0MeanLong <= 8189.71 (0 0 0 0 0)
+  1d396 null null 0 (0 48 8969 152 830)
+  1d3c4 pkgc0StdDevShort <= 1048.84 (0 0 0 0 0)
+  1d3f2 pkgc0StdDevShort <= 6.71 (0 0 0 0 0)
+  1d420 null null 0 (0 0 9617 0 383)
+  1d44e powerMedianLong <= -9993.5 (0 0 0 0 0)
+  1d47c powerStdDevLong <= 1164.86 (0 0 0 0 0)
+  1d4aa null null 0 (0 0 10000 0 0)
+  1d4d8 powerMedianShort <= -12972.5 (0 0 0 0 0)
+  1d506 null null 0 (0 0 9923 0 77)
+  1d534 null null 0 (0 0 10000 0 0)
+  1d562 pkgc0MeanLong <= 9100.58 (0 0 0 0 0)
+  1d590 null null 0 (0 0 9505 0 495)
+  1d5be null null 0 (0 0 10000 0 0)
+  1d5ec null null 0 (0 59 9198 323 420)
+  1d61a pkgc0StdDevLong <= 2339.79 (0 0 0 0 0)
+  1d648 semiActiveFrequencyLong <= 0.62 (0 0 0 0 0)
+  1d676 pkgc0StdDevShort <= 1232.51 (0 0 0 0 0)
+  1d6a4 null null 0 (0 172 0 9828 0)
+  1d6d2 null null 0 (0 1533 0 8467 0)
+  1d700 null null 0 (0 3582 0 6418 0)
+  1d72e semiActiveFrequencyLong <= 0.69 (0 0 0 0 0)
+  1d75c null null 0 (0 4389 291 5048 273)
+  1d78a null null 0 (0 7842 0 1993 165)
+  1e1c8 pkgc0StdDevLong <= 137.76 (0 0 0 0 0)
+  1e1f6 powerMeanShort <= -583.3 (0 0 0 0 0)
+  1e224 pkgc0MedianLong <= 7983.75 (0 0 0 0 0)
+  1e252 powerMedianShort <= -5922.5 (0 0 0 0 0)
+  1e280 pkgc0MeanShort <= 463.3 (0 0 0 0 0)
+  1e2ae pkgc0MeanShort <= 365.4 (0 0 0 0 0)
+  1e2dc null null 0 (1809 1470 6721 0 0)
+  1e30a pkgc0StdDevLong <= 98.66 (0 0 0 0 0)
+  1e338 null null 0 (1592 348 1592 0 6468)
+  1e366 null null 0 (3271 2617 2243 0 1869)
+  1e394 null null 0 (79 111 697 0 9113)
+  1e3c2 powerMeanLong <= -5039.29 (0 0 0 0 0)
+  1e3f0 powerMedianLong <= -5273.25 (0 0 0 0 0)
+  1e41e semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  1e44c powerMeanLong <= -5263.12 (0 0 0 0 0)
+  1e47a pkgc0MedianShort <= 492.5 (0 0 0 0 0)
+  1e4a8 pkgc0MeanLong <= 359.21 (0 0 0 0 0)
+  1e4d6 null null 0 (0 399 671 0 8930)
+  1e504 null null 0 (23 64 303 0 9610)
+  1e532 null null 0 (80 0 0 0 9920)
+  1e560 pkgc0MedianLong <= 344.25 (0 0 0 0 0)
+  1e58e pkgc0StdDevLong <= 72.85 (0 0 0 0 0)
+  1e5bc null null 0 (0 515 1765 0 7721)
+  1e5ea null null 0 (0 148 711 0 9141)
+  1e618 powerStdDevShort <= 101.37 (0 0 0 0 0)
+  1e646 null null 0 (0 214 550 0 9237)
+  1e674 null null 0 (0 20 89 0 9891)
+  1e6a2 pkgc0MedianLong <= 344.75 (0 0 0 0 0)
+  1e6d0 powerMeanLong <= -5254.46 (0 0 0 0 0)
+  1e6fe semiActiveFrequencyLong <= 0.69 (0 0 0 0 0)
+  1e72c null null 0 (0 0 76 0 9924)
+  1e75a null null 0 (0 0 0 0 10000)
+  1e788 null null 0 (0 13 240 0 9747)
+  1e7b6 null null 0 (25 0 470 0 9505)
+  1e7e4 pkgc0MeanLong <= 397.62 (0 0 0 0 0)
+  1e812 null null 0 (0 117 2262 0 7620)
+  1e840 pkgc0MedianLong <= 418.0 (0 0 0 0 0)
+  1e86e powerMeanLong <= -5188.17 (0 0 0 0 0)
+  1e89c null null 0 (0 94 717 0 9189)
+  1e8ca null null 0 (0 0 98 0 9902)
+  1e8f8 null null 0 (0 0 1628 0 8372)
+  1e926 pkgc0MedianShort <= 739.5 (0 0 0 0 0)
+  1e954 powerStdDevShort <= 169.49 (0 0 0 0 0)
+  1e982 powerMedianLong <= -4640.25 (0 0 0 0 0)
+  1e9b0 pkgc0StdDevLong <= 64.64 (0 0 0 0 0)
+  1e9de null null 0 (0 0 253 0 9747)
+  1ea0c semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  1ea3a null null 0 (0 0 36 0 9964)
+  1ea68 null null 0 (0 0 152 0 9848)
+  1ea96 null null 0 (0 66 250 0 9684)
+  1eac4 null null 0 (0 0 407 0 9593)
+  1eaf2 pkgc0MedianShort <= 994.5 (0 0 0 0 0)
+  1eb20 pkgc0MedianShort <= 828.5 (0 0 0 0 0)
+  1eb4e pkgc0MeanLong <= 796.79 (0 0 0 0 0)
+  1eb7c null null 0 (0 0 0 0 10000)
+  1ebaa null null 0 (0 0 689 0 9311)
+  1ebd8 powerMaxLong <= -4136.5 (0 0 0 0 0)
+  1ec06 null null 0 (0 0 2094 0 7906)
+  1ec34 null null 0 (0 0 1159 0 8841)
+  1ec62 powerMedianShort <= -3734.0 (0 0 0 0 0)
+  1ec90 pkgc0MedianLong <= 1294.0 (0 0 0 0 0)
+  1ecbe powerStdDevLong <= 167.56 (0 0 0 0 0)
+  1ecec null null 0 (0 0 46 0 9954)
+  1ed1a null null 0 (0 0 214 0 9786)
+  1ed48 null null 0 (0 0 404 0 9596)
+  1ed76 null null 0 (0 88 1001 0 8911)
+  1eda4 null null 0 (0 0 10000 0 0)
+  1edd2 powerMeanShort <= 1401.1 (0 0 0 0 0)
+  1ee00 null null 0 (0 202 0 9798 0)
+  1ee2e powerMeanShort <= 2011.0 (0 0 0 0 0)
+  1ee5c null null 0 (0 27 0 9973 0)
+  1ee8a null null 0 (0 0 0 10000 0)
+  1eeb8 pkgc0MeanLong <= 8101.5 (0 0 0 0 0)
+  1eee6 powerMeanLong <= -3917.12 (0 0 0 0 0)
+  1ef14 powerMeanLong <= -4616.12 (0 0 0 0 0)
+  1ef42 pkgc0MedianShort <= 441.5 (0 0 0 0 0)
+  1ef70 powerMeanShort <= -5869.7 (0 0 0 0 0)
+  1ef9e null null 0 (330 295 6261 0 3114)
+  1efcc powerStdDevLong <= 738.79 (0 0 0 0 0)
+  1effa pkgc0MeanShort <= 437.0 (0 0 0 0 0)
+  1f028 null null 0 (0 153 997 0 8850)
+  1f056 null null 0 (57 117 2350 0 7477)
+  1f084 null null 0 (43 219 3958 0 5780)
+  1f0b2 powerMeanShort <= -12496.2 (0 0 0 0 0)
+  1f0e0 powerMeanShort <= -13018.4 (0 0 0 0 0)
+  1f10e null null 0 (0 0 2115 0 7885)
+  1f13c null null 0 (0 0 6423 0 3577)
+  1f16a pkgc0MedianLong <= 4268.5 (0 0 0 0 0)
+  1f198 pkgc0StdDevLong <= 922.08 (0 0 0 0 0)
+  1f1c6 powerMedianShort <= -5867.5 (0 0 0 0 0)
+  1f1f4 null null 0 (130 815 1862 0 7194)
+  1f222 powerStdDevShort <= 127.21 (0 0 0 0 0)
+  1f250 null null 0 (11 0 241 0 9749)
+  1f27e null null 0 (26 27 931 0 9016)
+  1f2ac null null 0 (13 452 5436 0 4099)
+  1f2da powerStdDevShort <= 1033.19 (0 0 0 0 0)
+  1f308 powerMaxLong <= -10575.0 (0 0 0 0 0)
+  1f336 null null 0 (0 0 155 0 9845)
+  1f364 pkgc0MedianLong <= 6780.25 (0 0 0 0 0)
+  1f392 null null 0 (0 0 0 0 10000)
+  1f3c0 null null 0 (0 0 50 0 9950)
+  1f3ee null null 0 (0 0 293 0 9707)
+  1f41c powerStdDevLong <= 1370.62 (0 0 0 0 0)
+  1f44a pkgc0StdDevLong <= 225.06 (0 0 0 0 0)
+  1f478 powerStdDevShort <= 199.04 (0 0 0 0 0)
+  1f4a6 null null 0 (0 0 245 0 9755)
+  1f4d4 null null 0 (0 0 1061 0 8939)
+  1f502 pkgc0MeanShort <= 1322.3 (0 0 0 0 0)
+  1f530 powerMedianLong <= -4568.75 (0 0 0 0 0)
+  1f55e pkgc0MeanShort <= 716.7 (0 0 0 0 0)
+  1f58c null null 0 (0 24 2435 0 7541)
+  1f5ba pkgc0MedianShort <= 770.5 (0 0 0 0 0)
+  1f5e8 null null 0 (0 51 493 0 9457)
+  1f616 null null 0 (0 49 1786 0 8165)
+  1f644 powerMeanShort <= -4432.1 (0 0 0 0 0)
+  1f672 null null 0 (0 84 3851 0 6065)
+  1f6a0 powerJumpingShort <= 0.1 (0 0 0 0 0)
+  1f6ce null null 0 (0 11 1332 0 8657)
+  1f6fc null null 0 (0 46 4277 0 5677)
+  1f72a pkgc0MeanLong <= 1184.62 (0 0 0 0 0)
+  1f758 null null 0 (0 0 1192 0 8808)
+  1f786 null null 0 (0 19 425 0 9557)
+  1f7b4 pkgc0StdDevLong <= 774.35 (0 0 0 0 0)
+  1f7e2 null null 0 (0 145 5576 0 4279)
+  1f810 pkgc0MeanLong <= 1138.75 (0 0 0 0 0)
+  1f83e pkgc0StdDevLong <= 1378.72 (0 0 0 0 0)
+  1f86c powerMeanLong <= -4485.08 (0 0 0 0 0)
+  1f89a powerMaxLong <= 2278.5 (0 0 0 0 0)
+  1f8c8 null null 0 (0 76 9493 0 431)
+  1f8f6 null null 0 (0 0 9958 0 42)
+  1f924 powerMaxLong <= 454.5 (0 0 0 0 0)
+  1f952 null null 0 (0 77 8374 0 1548)
+  1f980 null null 0 (0 22 9319 0 659)
+  1f9ae powerMeanLong <= -4254.71 (0 0 0 0 0)
+  1f9dc null null 0 (0 149 7554 0 2297)
+  1fa0a null null 0 (4 102 9021 0 873)
+  1fa38 powerStdDevLong <= 1936.98 (0 0 0 0 0)
+  1fa66 null null 0 (0 183 5961 0 3856)
+  1fa94 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  1fac2 null null 0 (1 266 9075 0 658)
+  1faf0 null null 0 (0 875 7352 0 1773)
+  1fb1e powerStdDevLong <= 1325.78 (0 0 0 0 0)
+  1fb4c powerStdDevShort <= 771.42 (0 0 0 0 0)
+  1fb7a powerMedianShort <= -3101.0 (0 0 0 0 0)
+  1fba8 powerStdDevLong <= 685.3 (0 0 0 0 0)
+  1fbd6 pkgc0MeanLong <= 1879.88 (0 0 0 0 0)
+  1fc04 null null 0 (0 38 960 0 9002)
+  1fc32 null null 0 (0 20 181 0 9799)
+  1fc60 pkgc0StdDevLong <= 632.91 (0 0 0 0 0)
+  1fc8e null null 0 (0 37 2620 0 7343)
+  1fcbc null null 0 (0 47 1131 0 8822)
+  1fcea null null 0 (0 2399 1452 0 6149)
+  1fd18 powerMedianLong <= -3847.5 (0 0 0 0 0)
+  1fd46 null null 0 (0 53 2527 0 7420)
+  1fd74 null null 0 (0 415 4137 0 5448)
+  1fda2 pkgc0MedianLong <= 3536.25 (0 0 0 0 0)
+  1fdd0 pkgc0MedianShort <= 8230.0 (0 0 0 0 0)
+  1fdfe powerMeanLong <= 2359.29 (0 0 0 0 0)
+  1fe2c powerMeanShort <= 5550.7 (0 0 0 0 0)
+  1fe5a pkgc0MeanShort <= 393.8 (0 0 0 0 0)
+  1fe88 null null 0 (0 2062 4164 0 3775)
+  1feb6 powerMeanShort <= 1974.7 (0 0 0 0 0)
+  1fee4 null null 0 (0 629 8848 0 522)
+  1ff12 null null 0 (0 1662 7856 0 481)
+  1ff40 powerMaxLong <= 21495.0 (0 0 0 0 0)
+  1ff6e null null 0 (0 3887 6113 0 0)
+  1ff9c null null 0 (3 6242 3218 0 536)
+  1ffca powerStdDevShort <= 1867.23 (0 0 0 0 0)
+  1fff8 semiActiveFrequencyLong <= 0.65 (0 0 0 0 0)
+  20026 null null 0 (0 9492 508 0 0)
+  20054 null null 0 (0 10000 0 0 0)
+  20082 semiActiveFrequencyLong <= 0.15 (0 0 0 0 0)
+  200b0 null null 0 (0 5932 4068 0 0)
+  200de powerMeanLong <= 4519.25 (0 0 0 0 0)
+  2010c null null 0 (0 9403 597 0 0)
+  2013a null null 0 (0 10000 0 0 0)
+  20168 powerMeanLong <= 2590.17 (0 0 0 0 0)
+  20196 powerMeanLong <= 425.58 (0 0 0 0 0)
+  201c4 null null 0 (0 3380 6117 0 503)
+  201f2 powerStdDevLong <= 8031.21 (0 0 0 0 0)
+  20220 null null 0 (0 8997 1003 0 0)
+  2024e null null 0 (0 3816 5788 0 396)
+  2027c semiActiveFrequencyLong <= 0.12 (0 0 0 0 0)
+  202aa null null 0 (0 9260 740 0 0)
+  202d8 pkgc0MedianLong <= 1828.75 (0 0 0 0 0)
+  20306 null null 0 (0 10000 0 0 0)
+  20334 null null 0 (0 9854 146 0 0)
+  20362 powerMaxLong <= 7545.0 (0 0 0 0 0)
+  20390 pkgc0StdDevLong <= 2577.89 (0 0 0 0 0)
+  203be powerStdDevLong <= 3016.67 (0 0 0 0 0)
+  203ec powerMeanLong <= 424.67 (0 0 0 0 0)
+  2041a null null 0 (0 416 7981 0 1603)
+  20448 null null 0 (0 2727 7273 0 0)
+  20476 null null 0 (0 3275 6067 168 489)
+  204a4 powerMedianLong <= 613.5 (0 0 0 0 0)
+  204d2 null null 0 (0 3242 5897 144 718)
+  20500 powerMeanLong <= 673.38 (0 0 0 0 0)
+  2052e null null 0 (0 8339 1502 159 0)
+  2055c null null 0 (0 5905 3812 283 0)
+  2058a pkgc0MeanLong <= 6615.42 (0 0 0 0 0)
+  205b8 pkgc0MeanLong <= 4739.21 (0 0 0 0 0)
+  205e6 semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  20614 null null 0 (0 1855 7851 0 294)
+  20642 powerMedianLong <= 20.0 (0 0 0 0 0)
+  20670 null null 0 (0 5224 4776 0 0)
+  2069e null null 0 (0 8698 1302 0 0)
+  206cc semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  206fa null null 0 (0 2626 2787 354 4234)
+  20728 powerMeanLong <= 1278.92 (0 0 0 0 0)
+  20756 null null 0 (0 4198 2742 0 3060)
+  20784 null null 0 (0 9655 84 261 0)
+  207b2 pkgc0MeanShort <= 6704.1 (0 0 0 0 0)
+  207e0 powerMeanLong <= 6530.5 (0 0 0 0 0)
+  2080e null null 0 (0 6824 269 2403 504)
+  2083c null null 0 (0 9360 0 640 0)
+  2086a powerMedianLong <= 10257.0 (0 0 0 0 0)
+  20898 null null 0 (0 2777 286 5936 1001)
+  208c6 null null 0 (0 6307 0 3693 0)
+  208f4 pkgc0StdDevLong <= 1227.23 (0 0 0 0 0)
+  20922 powerMedianLong <= -748.25 (0 0 0 0 0)
+  20950 pkgc0StdDevLong <= 904.35 (0 0 0 0 0)
+  2097e pkgc0MeanLong <= 8284.38 (0 0 0 0 0)
+  209ac powerStdDevShort <= 275.92 (0 0 0 0 0)
+  209da null null 0 (0 0 10000 0 0)
+  20a08 null null 0 (0 0 9515 0 485)
+  20a36 powerMaxLong <= -8385.0 (0 0 0 0 0)
+  20a64 null null 0 (0 0 10000 0 0)
+  20a92 powerJumpingShort <= 0.1 (0 0 0 0 0)
+  20ac0 powerMaxLong <= -7824.0 (0 0 0 0 0)
+  20aee null null 0 (0 0 9927 0 73)
+  20b1c null null 0 (0 0 10000 0 0)
+  20b4a null null 0 (0 0 10000 0 0)
+  20b78 null null 0 (0 0 9023 0 977)
+  20ba6 null null 0 (0 722 0 9278 0)
+  20bd4 powerMaxLong <= 3156.0 (0 0 0 0 0)
+  20c02 null null 0 (0 1291 5096 1014 2598)
+  20c30 powerStdDevShort <= 3003.21 (0 0 0 0 0)
+  20c5e pkgc0StdDevLong <= 2348.86 (0 0 0 0 0)
+  20c8c null null 0 (0 1684 0 7937 380)
+  20cba null null 0 (0 3277 0 6723 0)
+  20ce8 semiActiveFrequencyLong <= 0.63 (0 0 0 0 0)
+  20d16 null null 0 (0 2078 271 7651 0)
+  20d44 null null 0 (0 9039 0 961 0)
+  21726 pkgc0MeanLong <= 1327.33 (0 0 0 0 0)
+  21754 pkgc0StdDevShort <= 245.54 (0 0 0 0 0)
+  21782 pkgc0MeanLong <= 837.79 (0 0 0 0 0)
+  217b0 pkgc0StdDevLong <= 813.88 (0 0 0 0 0)
+  217de pkgc0StdDevLong <= 247.71 (0 0 0 0 0)
+  2180c powerMaxLong <= -5698.5 (0 0 0 0 0)
+  2183a powerStdDevShort <= 72.81 (0 0 0 0 0)
+  21868 null null 0 (542 446 3911 0 5101)
+  21896 powerMedianLong <= -6072.5 (0 0 0 0 0)
+  218c4 null null 0 (2549 1176 6275 0 0)
+  218f2 null null 0 (1126 474 4335 0 4064)
+  21920 powerMedianShort <= -5964.0 (0 0 0 0 0)
+  2194e null null 0 (2389 2006 3057 0 2548)
+  2197c pkgc0MedianShort <= 619.5 (0 0 0 0 0)
+  219aa semiActiveFrequencyLong <= 0.15 (0 0 0 0 0)
+  219d8 pkgc0MedianLong <= 336.25 (0 0 0 0 0)
+  21a06 null null 0 (0 152 342 0 9505)
+  21a34 null null 0 (18 102 721 0 9159)
+  21a62 pkgc0StdDevLong <= 85.87 (0 0 0 0 0)
+  21a90 null null 0 (0 0 48 0 9952)
+  21abe null null 0 (11 12 380 0 9597)
+  21aec powerStdDevLong <= 162.06 (0 0 0 0 0)
+  21b1a pkgc0MedianLong <= 760.25 (0 0 0 0 0)
+  21b48 null null 0 (0 2 31 0 9966)
+  21b76 null null 0 (0 90 257 0 9653)
+  21ba4 null null 0 (3 12 475 0 9510)
+  21bd2 powerMedianLong <= -5752.25 (0 0 0 0 0)
+  21c00 null null 0 (396 601 3662 0 5341)
+  21c2e powerMeanLong <= -4776.33 (0 0 0 0 0)
+  21c5c null null 0 (0 41 991 0 8968)
+  21c8a null null 0 (0 0 1802 0 8198)
+  21cb8 powerMeanShort <= -5253.5 (0 0 0 0 0)
+  21ce6 null null 0 (48 64 8347 0 1542)
+  21d14 null null 0 (0 0 9878 0 122)
+  21d42 powerStdDevLong <= 1302.19 (0 0 0 0 0)
+  21d70 pkgc0MedianLong <= 1057.0 (0 0 0 0 0)
+  21d9e powerMeanShort <= -4612.5 (0 0 0 0 0)
+  21dcc null null 0 (0 110 421 0 9469)
+  21dfa powerMaxLong <= -3302.5 (0 0 0 0 0)
+  21e28 powerMeanLong <= -4463.58 (0 0 0 0 0)
+  21e56 null null 0 (0 0 1833 0 8167)
+  21e84 powerMeanLong <= -4305.79 (0 0 0 0 0)
+  21eb2 pkgc0MeanShort <= 867.4 (0 0 0 0 0)
+  21ee0 null null 0 (0 22 758 0 9220)
+  21f0e null null 0 (0 0 421 0 9579)
+  21f3c null null 0 (0 0 1449 0 8551)
+  21f6a null null 0 (0 100 3813 0 6087)
+  21f98 powerStdDevLong <= 206.46 (0 0 0 0 0)
+  21fc6 pkgc0MeanShort <= 1259.8 (0 0 0 0 0)
+  21ff4 pkgc0StdDevLong <= 72.9 (0 0 0 0 0)
+  22022 pkgc0MeanLong <= 1137.96 (0 0 0 0 0)
+  22050 null null 0 (0 0 48 0 9952)
+  2207e null null 0 (0 0 148 0 9852)
+  220ac semiActiveFrequencyLong <= -0.05 (0 0 0 0 0)
+  220da null null 0 (0 0 49 0 9951)
+  22108 null null 0 (0 0 0 0 10000)
+  22136 null null 0 (0 0 329 0 9671)
+  22164 pkgc0MedianShort <= 1086.0 (0 0 0 0 0)
+  22192 null null 0 (0 0 1133 0 8867)
+  221c0 null null 0 (0 0 442 0 9558)
+  221ee powerStdDevLong <= 3482.5 (0 0 0 0 0)
+  2221c powerStdDevLong <= 1621.52 (0 0 0 0 0)
+  2224a null null 0 (0 137 7276 0 2587)
+  22278 powerMaxLong <= 3171.5 (0 0 0 0 0)
+  222a6 pkgc0MedianShort <= 564.0 (0 0 0 0 0)
+  222d4 null null 0 (0 41 9901 0 58)
+  22302 null null 0 (0 139 9396 0 464)
+  22330 null null 0 (0 204 8777 0 1019)
+  2235e null null 0 (0 702 5675 0 3624)
+  2238c powerMaxLong <= -129.5 (0 0 0 0 0)
+  223ba pkgc0MedianShort <= 393.5 (0 0 0 0 0)
+  223e8 null null 0 (144 139 3570 0 6148)
+  22416 pkgc0MeanShort <= 1429.5 (0 0 0 0 0)
+  22444 powerMedianShort <= -4632.5 (0 0 0 0 0)
+  22472 powerMedianLong <= -5034.5 (0 0 0 0 0)
+  224a0 powerStdDevShort <= 1312.0 (0 0 0 0 0)
+  224ce null null 0 (33 198 794 0 8975)
+  224fc null null 0 (15 0 1357 0 8628)
+  2252a pkgc0MedianShort <= 621.5 (0 0 0 0 0)
+  22558 null null 0 (0 141 3874 0 5985)
+  22586 null null 0 (0 13 1179 0 8808)
+  225b4 powerStdDevLong <= 1052.55 (0 0 0 0 0)
+  225e2 powerStdDevLong <= 852.39 (0 0 0 0 0)
+  22610 null null 0 (0 66 2665 0 7269)
+  2263e null null 0 (0 22 1746 0 8232)
+  2266c null null 0 (0 0 3506 0 6494)
+  2269a null null 0 (11 0 488 0 9501)
+  226c8 pkgc0StdDevShort <= 2898.79 (0 0 0 0 0)
+  226f6 pkgc0MedianLong <= 351.0 (0 0 0 0 0)
+  22724 null null 0 (10 704 8225 0 1062)
+  22752 powerStdDevShort <= 1881.97 (0 0 0 0 0)
+  22780 powerStdDevShort <= 692.99 (0 0 0 0 0)
+  227ae null null 0 (0 29 9646 0 326)
+  227dc pkgc0MeanShort <= 950.4 (0 0 0 0 0)
+  2280a null null 0 (0 0 10000 0 0)
+  22838 null null 0 (0 28 9972 0 0)
+  22866 semiActiveFrequencyLong <= -0.0 (0 0 0 0 0)
+  22894 powerMedianLong <= -4715.5 (0 0 0 0 0)
+  228c2 null null 0 (0 270 9678 0 51)
+  228f0 null null 0 (0 328 9416 0 256)
+  2291e pkgc0MeanShort <= 1620.7 (0 0 0 0 0)
+  2294c pkgc0MeanShort <= 1373.2 (0 0 0 0 0)
+  2297a null null 0 (0 105 9352 0 542)
+  229a8 null null 0 (0 194 8574 0 1232)
+  229d6 null null 0 (3 193 9438 0 367)
+  22a04 null null 0 (0 1499 7370 0 1131)
+  22a32 powerMedianLong <= 620.25 (0 0 0 0 0)
+  22a60 pkgc0MeanShort <= 8050.8 (0 0 0 0 0)
+  22a8e powerMeanLong <= -3506.58 (0 0 0 0 0)
+  22abc powerMaxLong <= -0.5 (0 0 0 0 0)
+  22aea pkgc0MedianLong <= 7938.25 (0 0 0 0 0)
+  22b18 pkgc0MeanShort <= 1879.5 (0 0 0 0 0)
+  22b46 pkgc0MedianLong <= 1554.5 (0 0 0 0 0)
+  22b74 pkgc0MeanLong <= 1474.58 (0 0 0 0 0)
+  22ba2 powerMeanLong <= -3867.62 (0 0 0 0 0)
+  22bd0 null null 0 (0 44 1008 0 8948)
+  22bfe null null 0 (0 21 3173 0 6807)
+  22c2c pkgc0StdDevLong <= 314.14 (0 0 0 0 0)
+  22c5a null null 0 (0 67 76 0 9857)
+  22c88 null null 0 (0 56 1533 0 8411)
+  22cb6 null null 0 (0 115 3106 0 6779)
+  22ce4 powerMedianLong <= -12155.25 (0 0 0 0 0)
+  22d12 null null 0 (0 0 1443 0 8557)
+  22d40 powerMeanShort <= -9037.4 (0 0 0 0 0)
+  22d6e powerMaxLong <= -7321.0 (0 0 0 0 0)
+  22d9c null null 0 (0 0 0 0 10000)
+  22dca null null 0 (0 0 186 0 9814)
+  22df8 pkgc0MeanLong <= 2133.12 (0 0 0 0 0)
+  22e26 null null 0 (0 0 37 0 9963)
+  22e54 null null 0 (0 18 526 0 9456)
+  22e82 pkgc0StdDevShort <= 336.27 (0 0 0 0 0)
+  22eb0 powerStdDevLong <= 277.16 (0 0 0 0 0)
+  22ede null null 0 (0 0 9153 0 847)
+  22f0c null null 0 (0 0 10000 0 0)
+  22f3a null null 0 (0 0 7709 0 2291)
+  22f68 powerStdDevLong <= 2314.4 (0 0 0 0 0)
+  22f96 powerMeanShort <= -4216.7 (0 0 0 0 0)
+  22fc4 null null 0 (0 0 9555 0 445)
+  22ff2 semiActiveFrequencyLong <= 0.02 (0 0 0 0 0)
+  23020 null null 0 (0 74 9926 0 0)
+  2304e null null 0 (0 19 9820 0 162)
+  2307c semiActiveFrequencyLong <= 0.31 (0 0 0 0 0)
+  230aa pkgc0MedianShort <= 860.5 (0 0 0 0 0)
+  230d8 null null 0 (0 323 9281 0 396)
+  23106 null null 0 (0 878 8652 0 470)
+  23134 null null 0 (0 1369 6093 0 2539)
+  23162 powerMeanLong <= 2157.08 (0 0 0 0 0)
+  23190 powerMedianLong <= -509.5 (0 0 0 0 0)
+  231be powerStdDevLong <= 1264.79 (0 0 0 0 0)
+  231ec pkgc0MeanLong <= 2968.25 (0 0 0 0 0)
+  2321a pkgc0StdDevShort <= 496.78 (0 0 0 0 0)
+  23248 powerMedianLong <= -3251.25 (0 0 0 0 0)
+  23276 null null 0 (0 65 1294 0 8641)
+  232a4 null null 0 (0 1374 2805 0 5820)
+  232d2 null null 0 (0 222 4346 0 5432)
+  23300 null null 0 (0 722 357 0 8921)
+  2332e powerMeanShort <= 5321.6 (0 0 0 0 0)
+  2335c pkgc0MeanLong <= 3386.67 (0 0 0 0 0)
+  2338a powerMeanShort <= -5209.1 (0 0 0 0 0)
+  233b8 null null 0 (0 1870 6240 0 1891)
+  233e6 null null 0 (0 482 8999 0 519)
+  23414 pkgc0MedianShort <= 3423.5 (0 0 0 0 0)
+  23442 null null 0 (0 2608 7143 0 249)
+  23470 null null 0 (0 1399 6896 0 1705)
+  2349e powerStdDevShort <= 12015.38 (0 0 0 0 0)
+  234cc powerJumpingShort <= 0.5 (0 0 0 0 0)
+  234fa null null 0 (0 5084 4916 0 0)
+  23528 null null 0 (0 3372 6482 0 146)
+  23556 null null 0 (0 5017 4180 0 804)
+  23584 powerMeanShort <= 1435.6 (0 0 0 0 0)
+  235b2 powerMedianLong <= -113.0 (0 0 0 0 0)
+  235e0 null null 0 (0 2940 6374 68 618)
+  2360e powerMaxLong <= 7228.5 (0 0 0 0 0)
+  2363c null null 0 (0 3884 5617 498 0)
+  2366a null null 0 (0 5413 4587 0 0)
+  23698 null null 0 (0 5760 3307 168 765)
+  236c6 powerStdDevLong <= 17131.43 (0 0 0 0 0)
+  236f4 pkgc0StdDevShort <= 2961.11 (0 0 0 0 0)
+  23722 pkgc0MeanLong <= 4535.12 (0 0 0 0 0)
+  23750 null null 0 (0 8333 1667 0 0)
+  2377e null null 0 (0 9944 0 56 0)
+  237ac semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  237da null null 0 (0 2905 7095 0 0)
+  23808 null null 0 (0 8894 932 175 0)
+  23836 null null 0 (0 10000 0 0 0)
+  23864 pkgc0MeanLong <= 8006.62 (0 0 0 0 0)
+  23892 pkgc0StdDevLong <= 3827.56 (0 0 0 0 0)
+  238c0 null null 0 (0 1755 1522 238 6485)
+  238ee pkgc0StdDevShort <= 2667.41 (0 0 0 0 0)
+  2391c null null 0 (0 9368 632 0 0)
+  2394a null null 0 (0 5726 4127 0 147)
+  23978 powerMaxLong <= -2190.5 (0 0 0 0 0)
+  239a6 pkgc0StdDevLong <= 959.76 (0 0 0 0 0)
+  239d4 powerMeanLong <= -13098.04 (0 0 0 0 0)
+  23a02 null null 0 (0 0 9757 0 243)
+  23a30 powerMedianLong <= -13159.75 (0 0 0 0 0)
+  23a5e null null 0 (0 0 9619 0 381)
+  23a8c pkgc0MedianLong <= 8103.25 (0 0 0 0 0)
+  23aba null null 0 (0 0 9850 0 150)
+  23ae8 null null 0 (0 0 10000 0 0)
+  23b16 null null 0 (0 0 9195 0 805)
+  23b44 null null 0 (0 0 7320 2421 259)
+  23b72 pkgc0MeanLong <= 9100.67 (0 0 0 0 0)
+  23ba0 powerMeanShort <= 5874.7 (0 0 0 0 0)
+  23bce pkgc0MedianShort <= 5366.5 (0 0 0 0 0)
+  23bfc semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  23c2a null null 0 (0 5063 3095 1758 84)
+  23c58 powerMedianLong <= 1792.25 (0 0 0 0 0)
+  23c86 powerMedianLong <= 1025.0 (0 0 0 0 0)
+  23cb4 null null 0 (0 9882 118 0 0)
+  23ce2 null null 0 (0 8377 1623 0 0)
+  23d10 pkgc0StdDevLong <= 3837.77 (0 0 0 0 0)
+  23d3e powerMedianShort <= -1180.0 (0 0 0 0 0)
+  23d6c null null 0 (0 8705 0 1295 0)
+  23d9a pkgc0StdDevShort <= 1807.5 (0 0 0 0 0)
+  23dc8 null null 0 (0 10000 0 0 0)
+  23df6 null null 0 (0 9520 391 90 0)
+  23e24 null null 0 (0 10000 0 0 0)
+  23e52 pkgc0MeanLong <= 7645.25 (0 0 0 0 0)
+  23e80 powerStdDevShort <= 4081.26 (0 0 0 0 0)
+  23eae null null 0 (0 8719 717 296 269)
+  23edc null null 0 (0 5659 3279 615 447)
+  23f0a null null 0 (0 4029 571 5399 0)
+  23f38 pkgc0MeanLong <= 6616.96 (0 0 0 0 0)
+  23f66 powerStdDevLong <= 12131.95 (0 0 0 0 0)
+  23f94 powerMeanLong <= 4938.38 (0 0 0 0 0)
+  23fc2 null null 0 (0 9525 93 382 0)
+  23ff0 null null 0 (0 10000 0 0 0)
+  2401e null null 0 (0 9192 0 808 0)
+  2404c powerMedianLong <= 10325.25 (0 0 0 0 0)
+  2407a null null 0 (0 2464 0 7536 0)
+  240a8 powerJumpingShort <= 0.3 (0 0 0 0 0)
+  240d6 null null 0 (0 5108 0 4892 0)
+  24104 pkgc0MeanLong <= 8278.42 (0 0 0 0 0)
+  24132 null null 0 (0 8246 0 1754 0)
+  24160 null null 0 (0 6221 0 3779 0)
+  2418e pkgc0MeanLong <= 9692.17 (0 0 0 0 0)
+  241bc null null 0 (0 1839 0 8161 0)
+  241ea powerMeanLong <= 1482.5 (0 0 0 0 0)
+  24218 null null 0 (0 294 0 9706 0)
+  24246 powerMedianLong <= 2388.25 (0 0 0 0 0)
+  24274 null null 0 (0 16 0 9984 0)
+  242a2 null null 0 (0 0 0 10000 0)
+  24c84 pkgc0MeanShort <= 1309.5 (0 0 0 0 0)
+  24cb2 powerMaxLong <= -108.5 (0 0 0 0 0)
+  24ce0 powerMedianShort <= -5945.0 (0 0 0 0 0)
+  24d0e powerStdDevLong <= 76.13 (0 0 0 0 0)
+  24d3c null null 0 (660 586 1843 0 6911)
+  24d6a semiActiveFrequencyLong <= -0.01 (0 0 0 0 0)
+  24d98 null null 0 (1098 493 6765 0 1644)
+  24dc6 pkgc0MedianLong <= 327.5 (0 0 0 0 0)
+  24df4 null null 0 (2867 251 6882 0 0)
+  24e22 powerMaxLong <= -5420.0 (0 0 0 0 0)
+  24e50 null null 0 (1003 1861 2482 0 4654)
+  24e7e null null 0 (438 375 2574 0 6613)
+  24eac pkgc0MeanShort <= 800.7 (0 0 0 0 0)
+  24eda pkgc0MedianLong <= 638.25 (0 0 0 0 0)
+  24f08 powerMeanLong <= -4782.54 (0 0 0 0 0)
+  24f36 pkgc0StdDevShort <= 71.29 (0 0 0 0 0)
+  24f64 powerMeanLong <= -5265.21 (0 0 0 0 0)
+  24f92 null null 0 (28 139 227 0 9605)
+  24fc0 pkgc0StdDevLong <= 69.41 (0 0 0 0 0)
+  24fee null null 0 (0 386 2097 0 7517)
+  2501c powerStdDevShort <= 78.65 (0 0 0 0 0)
+  2504a null null 0 (0 110 453 0 9437)
+  25078 null null 0 (0 67 999 0 8934)
+  250a6 semiActiveFrequencyLong <= 0.16 (0 0 0 0 0)
+  250d4 powerMedianShort <= -5094.5 (0 0 0 0 0)
+  25102 powerMeanLong <= -5248.62 (0 0 0 0 0)
+  25130 null null 0 (32 102 450 0 9416)
+  2515e null null 0 (0 152 1085 0 8764)
+  2518c powerStdDevLong <= 129.44 (0 0 0 0 0)
+  251ba null null 0 (0 0 0 0 10000)
+  251e8 null null 0 (0 0 172 0 9828)
+  25216 powerStdDevLong <= 151.17 (0 0 0 0 0)
+  25244 powerMeanShort <= -5255.2 (0 0 0 0 0)
+  25272 null null 0 (1 0 0 0 9999)
+  252a0 null null 0 (0 0 343 0 9657)
+  252ce null null 0 (32 84 1088 0 8796)
+  252fc powerMeanLong <= -4636.29 (0 0 0 0 0)
+  2532a null null 0 (0 20 2461 0 7519)
+  25358 null null 0 (0 329 3702 0 5969)
+  25386 pkgc0StdDevLong <= 157.18 (0 0 0 0 0)
+  253b4 powerMedianLong <= -4631.75 (0 0 0 0 0)
+  253e2 semiActiveFrequencyLong <= -0.01 (0 0 0 0 0)
+  25410 powerStdDevShort <= 89.33 (0 0 0 0 0)
+  2543e null null 0 (0 0 328 0 9672)
+  2546c powerStdDevShort <= 116.38 (0 0 0 0 0)
+  2549a null null 0 (0 0 0 0 10000)
+  254c8 null null 0 (0 0 52 0 9948)
+  254f6 powerMeanLong <= -4627.62 (0 0 0 0 0)
+  25524 pkgc0MedianLong <= 734.25 (0 0 0 0 0)
+  25552 null null 0 (0 0 18 0 9982)
+  25580 null null 0 (0 0 98 0 9902)
+  255ae null null 0 (0 0 103 0 9897)
+  255dc null null 0 (0 138 473 0 9389)
+  2560a powerStdDevShort <= 165.82 (0 0 0 0 0)
+  25638 null null 0 (0 50 455 0 9495)
+  25666 null null 0 (0 98 1275 0 8626)
+  25694 pkgc0StdDevShort <= 268.86 (0 0 0 0 0)
+  256c2 powerMeanShort <= -4461.7 (0 0 0 0 0)
+  256f0 powerMedianLong <= -4525.0 (0 0 0 0 0)
+  2571e pkgc0MeanShort <= 922.1 (0 0 0 0 0)
+  2574c powerMeanShort <= -4560.3 (0 0 0 0 0)
+  2577a null null 0 (0 0 826 0 9174)
+  257a8 null null 0 (0 0 1602 0 8398)
+  257d6 null null 0 (0 0 0 0 10000)
+  25804 null null 0 (0 0 4045 0 5955)
+  25832 powerMaxLong <= -1801.5 (0 0 0 0 0)
+  25860 pkgc0MedianLong <= 922.0 (0 0 0 0 0)
+  2588e semiActiveFrequencyLong <= 0.05 (0 0 0 0 0)
+  258bc null null 0 (0 0 1594 0 8406)
+  258ea null null 0 (0 0 516 0 9484)
+  25918 powerStdDevShort <= 216.92 (0 0 0 0 0)
+  25946 powerMedianLong <= -4395.25 (0 0 0 0 0)
+  25974 null null 0 (0 0 302 0 9698)
+  259a2 null null 0 (0 0 40 0 9960)
+  259d0 null null 0 (0 0 979 0 9021)
+  259fe null null 0 (0 0 2164 0 7836)
+  25a2c semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  25a5a powerMeanLong <= -4374.38 (0 0 0 0 0)
+  25a88 pkgc0StdDevShort <= 585.95 (0 0 0 0 0)
+  25ab6 null null 0 (0 23 901 0 9076)
+  25ae4 null null 0 (9 0 319 0 9672)
+  25b12 pkgc0StdDevLong <= 501.08 (0 0 0 0 0)
+  25b40 null null 0 (0 0 3217 0 6783)
+  25b6e powerStdDevShort <= 1312.5 (0 0 0 0 0)
+  25b9c null null 0 (0 34 1588 0 8378)
+  25bca null null 0 (0 40 3205 0 6754)
+  25bf8 null null 0 (0 200 4666 0 5135)
+  25c26 pkgc0StdDevLong <= 3703.95 (0 0 0 0 0)
+  25c54 powerMaxLong <= 17146.5 (0 0 0 0 0)
+  25c82 pkgc0MedianShort <= 355.5 (0 0 0 0 0)
+  25cb0 pkgc0MedianLong <= 351.25 (0 0 0 0 0)
+  25cde null null 0 (9 366 7942 0 1684)
+  25d0c powerStdDevLong <= 2575.92 (0 0 0 0 0)
+  25d3a null null 0 (0 46 9692 0 262)
+  25d68 null null 0 (0 431 7365 0 2204)
+  25d96 pkgc0StdDevLong <= 2647.38 (0 0 0 0 0)
+  25dc4 powerStdDevShort <= 189.36 (0 0 0 0 0)
+  25df2 powerMeanShort <= -4369.2 (0 0 0 0 0)
+  25e20 powerMedianLong <= -4360.0 (0 0 0 0 0)
+  25e4e pkgc0MedianLong <= 772.5 (0 0 0 0 0)
+  25e7c null null 0 (0 166 9340 0 494)
+  25eaa null null 0 (0 128 9768 0 104)
+  25ed8 null null 0 (0 337 8462 0 1202)
+  25f06 null null 0 (0 95 8227 0 1678)
+  25f34 semiActiveFrequencyLong <= 0.44 (0 0 0 0 0)
+  25f62 pkgc0MeanLong <= 1481.17 (0 0 0 0 0)
+  25f90 pkgc0MeanShort <= 672.0 (0 0 0 0 0)
+  25fbe null null 0 (0 418 8836 0 746)
+  25fec null null 0 (0 66 9735 0 199)
+  2601a pkgc0MeanShort <= 860.9 (0 0 0 0 0)
+  26048 null null 0 (0 0 10000 0 0)
+  26076 null null 0 (0 132 9868 0 0)
+  260a4 pkgc0MedianLong <= 980.25 (0 0 0 0 0)
+  260d2 null null 0 (0 177 8872 0 951)
+  26100 null null 0 (0 687 9241 0 73)
+  2612e powerMeanLong <= -2275.04 (0 0 0 0 0)
+  2615c null null 0 (0 1089 6389 0 2522)
+  2618a pkgc0MedianShort <= 703.0 (0 0 0 0 0)
+  261b8 null null 0 (0 279 9667 0 53)
+  261e6 pkgc0StdDevShort <= 372.49 (0 0 0 0 0)
+  26214 null null 0 (0 1159 7998 0 843)
+  26242 null null 0 (0 664 9209 0 127)
+  26270 null null 0 (0 1552 6158 0 2290)
+  2629e powerStdDevLong <= 10736.05 (0 0 0 0 0)
+  262cc pkgc0MedianLong <= 1986.25 (0 0 0 0 0)
+  262fa pkgc0MeanLong <= 3673.96 (0 0 0 0 0)
+  26328 null null 0 (0 2120 7614 0 266)
+  26356 null null 0 (0 5498 4502 0 0)
+  26384 null null 0 (0 8283 1508 0 209)
+  263b2 pkgc0StdDevLong <= 4281.94 (0 0 0 0 0)
+  263e0 null null 0 (0 9861 139 0 0)
+  2640e null null 0 (0 10000 0 0 0)
+  2643c powerMedianShort <= 832.5 (0 0 0 0 0)
+  2646a powerMeanLong <= -11539.12 (0 0 0 0 0)
+  26498 powerMedianLong <= -13181.25 (0 0 0 0 0)
+  264c6 powerStdDevLong <= 324.97 (0 0 0 0 0)
+  264f4 powerMeanLong <= -13191.04 (0 0 0 0 0)
+  26522 null null 0 (0 0 5698 0 4302)
+  26550 null null 0 (0 0 4286 0 5714)
+  2657e null null 0 (0 0 7090 0 2910)
+  265ac pkgc0MedianLong <= 7993.25 (0 0 0 0 0)
+  265da null null 0 (0 0 6689 0 3311)
+  26608 powerMedianLong <= -11995.5 (0 0 0 0 0)
+  26636 powerMeanShort <= -12877.1 (0 0 0 0 0)
+  26664 null null 0 (0 0 10000 0 0)
+  26692 powerStdDevShort <= 53.91 (0 0 0 0 0)
+  266c0 null null 0 (0 0 9762 0 238)
+  266ee powerMaxLong <= -12610.5 (0 0 0 0 0)
+  2671c null null 0 (0 0 9949 0 51)
+  2674a powerMeanLong <= -12302.75 (0 0 0 0 0)
+  26778 null null 0 (0 0 10000 0 0)
+  267a6 null null 0 (0 0 9986 0 14)
+  267d4 powerStdDevLong <= 792.8 (0 0 0 0 0)
+  26802 null null 0 (0 0 10000 0 0)
+  26830 null null 0 (0 0 9829 0 171)
+  2685e pkgc0StdDevLong <= 1150.53 (0 0 0 0 0)
+  2688c pkgc0MeanShort <= 8347.3 (0 0 0 0 0)
+  268ba powerStdDevLong <= 1323.15 (0 0 0 0 0)
+  268e8 semiActiveFrequencyLong <= 0.53 (0 0 0 0 0)
+  26916 powerStdDevLong <= 946.7 (0 0 0 0 0)
+  26944 powerMaxLong <= -1991.5 (0 0 0 0 0)
+  26972 pkgc0MeanShort <= 1480.6 (0 0 0 0 0)
+  269a0 null null 0 (0 43 1121 0 8836)
+  269ce null null 0 (0 5 162 0 9832)
+  269fc null null 0 (0 248 1191 0 8561)
+  26a2a powerMeanShort <= -3443.2 (0 0 0 0 0)
+  26a58 pkgc0StdDevLong <= 799.81 (0 0 0 0 0)
+  26a86 null null 0 (0 50 1690 0 8259)
+  26ab4 null null 0 (5 0 375 0 9620)
+  26ae2 null null 0 (0 180 3448 0 6372)
+  26b10 powerStdDevShort <= 298.58 (0 0 0 0 0)
+  26b3e null null 0 (0 1172 3044 0 5784)
+  26b6c null null 0 (0 503 2212 0 7285)
+  26b9a powerMeanLong <= -4465.75 (0 0 0 0 0)
+  26bc8 null null 0 (9 85 1308 0 8598)
+  26bf6 powerMaxLong <= -79.0 (0 0 0 0 0)
+  26c24 null null 0 (0 229 3057 0 6714)
+  26c52 pkgc0MedianLong <= 5243.5 (0 0 0 0 0)
+  26c80 pkgc0MeanLong <= 2742.0 (0 0 0 0 0)
+  26cae null null 0 (0 67 9682 0 251)
+  26cdc null null 0 (0 495 8915 0 590)
+  26d0a null null 0 (0 975 7798 96 1131)
+  26d38 powerMeanShort <= -3000.8 (0 0 0 0 0)
+  26d66 powerMedianLong <= -9970.0 (0 0 0 0 0)
+  26d94 pkgc0StdDevLong <= 668.79 (0 0 0 0 0)
+  26dc2 null null 0 (0 0 10000 0 0)
+  26df0 null null 0 (0 0 8674 0 1326)
+  26e1e null null 0 (0 0 10000 0 0)
+  26e4c null null 0 (0 93 6335 3572 0)
+  26e7a powerMeanLong <= 932.62 (0 0 0 0 0)
+  26ea8 powerStdDevLong <= 1990.85 (0 0 0 0 0)
+  26ed6 powerMedianShort <= -4640.5 (0 0 0 0 0)
+  26f04 null null 0 (0 45 3113 0 6842)
+  26f32 powerJumpingShort <= 0.3 (0 0 0 0 0)
+  26f60 powerStdDevLong <= 1765.2 (0 0 0 0 0)
+  26f8e null null 0 (0 323 4484 156 5037)
+  26fbc null null 0 (0 330 6289 0 3381)
+  26fea null null 0 (0 192 8464 38 1305)
+  27018 pkgc0MeanLong <= 4870.46 (0 0 0 0 0)
+  27046 powerMaxLong <= 24189.0 (0 0 0 0 0)
+  27074 pkgc0MeanLong <= 3347.67 (0 0 0 0 0)
+  270a2 pkgc0StdDevShort <= 4157.38 (0 0 0 0 0)
+  270d0 null null 0 (0 464 9256 0 280)
+  270fe null null 0 (2 942 6833 0 2223)
+  2712c pkgc0MeanLong <= 3742.88 (0 0 0 0 0)
+  2715a null null 0 (0 1660 8134 0 206)
+  27188 null null 0 (0 2393 7299 0 308)
+  271b6 null null 0 (6 3698 4315 0 1981)
+  271e4 pkgc0MeanShort <= 3830.1 (0 0 0 0 0)
+  27212 null null 0 (0 6000 3810 0 190)
+  27240 powerMedianLong <= -1231.25 (0 0 0 0 0)
+  2726e null null 0 (0 280 3745 0 5975)
+  2729c null null 0 (0 3655 4545 965 835)
+  272ca powerMeanLong <= 2353.17 (0 0 0 0 0)
+  272f8 pkgc0MeanLong <= 3991.42 (0 0 0 0 0)
+  27326 semiActiveFrequencyLong <= 0.13 (0 0 0 0 0)
+  27354 null null 0 (0 1551 8449 0 0)
+  27382 null null 0 (0 4492 5508 0 0)
+  273b0 pkgc0MeanLong <= 4297.83 (0 0 0 0 0)
+  273de null null 0 (0 5066 4934 0 0)
+  2740c powerMedianLong <= 91.75 (0 0 0 0 0)
+  2743a null null 0 (0 5087 4197 60 656)
+  27468 null null 0 (0 7687 523 1696 93)
+  27496 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  274c4 null null 0 (0 5784 2108 2108 0)
+  274f2 pkgc0MeanShort <= 4716.5 (0 0 0 0 0)
+  27520 powerMeanLong <= 3038.46 (0 0 0 0 0)
+  2754e null null 0 (0 8635 1184 181 0)
+  2757c pkgc0MedianLong <= 7119.5 (0 0 0 0 0)
+  275aa null null 0 (0 10000 0 0 0)
+  275d8 null null 0 (0 9775 0 225 0)
+  27606 null null 0 (0 8316 274 1410 0)
+  27634 pkgc0MeanLong <= 8704.38 (0 0 0 0 0)
+  27662 pkgc0MedianLong <= 3448.5 (0 0 0 0 0)
+  27690 pkgc0MedianShort <= 9480.0 (0 0 0 0 0)
+  276be powerStdDevLong <= 9477.11 (0 0 0 0 0)
+  276ec pkgc0MeanLong <= 3388.83 (0 0 0 0 0)
+  2771a semiActiveFrequencyLong <= 0.15 (0 0 0 0 0)
+  27748 powerMaxLong <= 8770.0 (0 0 0 0 0)
+  27776 powerStdDevShort <= 4708.24 (0 0 0 0 0)
+  277a4 null null 0 (0 581 9419 0 0)
+  277d2 null null 0 (0 277 9723 0 0)
+  27800 pkgc0MeanShort <= 5476.4 (0 0 0 0 0)
+  2782e null null 0 (0 1248 8752 0 0)
+  2785c null null 0 (0 2587 7413 0 0)
+  2788a null null 0 (0 2570 7430 0 0)
+  278b8 pkgc0StdDevShort <= 2899.27 (0 0 0 0 0)
+  278e6 null null 0 (0 4606 4748 0 645)
+  27914 powerMedianLong <= -2902.5 (0 0 0 0 0)
+  27942 null null 0 (0 1344 8656 0 0)
+  27970 null null 0 (0 2507 7218 0 275)
+  2799e null null 0 (0 6621 3075 0 303)
+  279cc powerMeanShort <= 9501.6 (0 0 0 0 0)
+  279fa null null 0 (0 5548 4170 0 282)
+  27a28 powerJumpingShort <= 0.5 (0 0 0 0 0)
+  27a56 null null 0 (0 9906 94 0 0)
+  27a84 null null 0 (0 9243 655 0 102)
+  27ab2 semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  27ae0 powerMeanLong <= 2933.83 (0 0 0 0 0)
+  27b0e null null 0 (0 2418 5527 520 1535)
+  27b3c null null 0 (0 3388 114 6498 0)
+  27b6a pkgc0MeanLong <= 6616.96 (0 0 0 0 0)
+  27b98 pkgc0MedianShort <= 5225.5 (0 0 0 0 0)
+  27bc6 pkgc0MeanShort <= 4747.7 (0 0 0 0 0)
+  27bf4 null null 0 (0 7158 2842 0 0)
+  27c22 null null 0 (0 9262 385 353 0)
+  27c50 powerMedianLong <= 241.0 (0 0 0 0 0)
+  27c7e null null 0 (0 8077 769 353 801)
+  27cac powerStdDevLong <= 7598.22 (0 0 0 0 0)
+  27cda powerMeanLong <= 2044.75 (0 0 0 0 0)
+  27d08 null null 0 (0 9114 886 0 0)
+  27d36 null null 0 (0 9903 0 97 0)
+  27d64 pkgc0StdDevShort <= 2146.63 (0 0 0 0 0)
+  27d92 null null 0 (0 9476 0 524 0)
+  27dc0 null null 0 (0 8689 0 1311 0)
+  27dee pkgc0MeanShort <= 9991.4 (0 0 0 0 0)
+  27e1c pkgc0MeanShort <= 7026.0 (0 0 0 0 0)
+  27e4a null null 0 (0 9206 0 794 0)
+  27e78 powerMedianLong <= 10156.75 (0 0 0 0 0)
+  27ea6 null null 0 (0 5091 349 4560 0)
+  27ed4 null null 0 (0 9065 0 935 0)
+  27f02 null null 0 (0 3286 0 6714 0)
+  27f30 powerJumpingShort <= 0.1 (0 0 0 0 0)
+  27f5e pkgc0StdDevLong <= 16.15 (0 0 0 0 0)
+  27f8c powerMedianLong <= 1489.0 (0 0 0 0 0)
+  27fba null null 0 (0 227 0 9773 0)
+  27fe8 null null 0 (0 0 0 10000 0)
+  28016 null null 0 (0 863 0 9137 0)
+  28044 pkgc0StdDevShort <= 1462.88 (0 0 0 0 0)
+  28072 pkgc0StdDevLong <= 842.16 (0 0 0 0 0)
+  280a0 powerMedianShort <= 3233.5 (0 0 0 0 0)
+  280ce null null 0 (0 83 0 9917 0)
+  280fc powerMedianShort <= 13784.0 (0 0 0 0 0)
+  2812a null null 0 (0 0 0 10000 0)
+  28158 null null 0 (0 42 0 9958 0)
+  28186 null null 0 (0 2037 198 7765 0)
+  281b4 null null 0 (0 4350 0 5650 0)
+  281e2 powerMedianLong <= -11564.0 (0 0 0 0 0)
+  28210 pkgc0MeanLong <= 8010.92 (0 0 0 0 0)
+  2823e null null 0 (0 0 1322 0 8678)
+  2826c pkgc0MedianLong <= 8044.0 (0 0 0 0 0)
+  2829a null null 0 (0 0 8402 0 1598)
+  282c8 powerMeanShort <= -11654.7 (0 0 0 0 0)
+  282f6 powerMedianLong <= -12423.75 (0 0 0 0 0)
+  28324 pkgc0StdDevLong <= 776.74 (0 0 0 0 0)
+  28352 null null 0 (0 0 10000 0 0)
+  28380 null null 0 (0 0 9912 0 88)
+  283ae powerMedianShort <= -12769.0 (0 0 0 0 0)
+  283dc null null 0 (0 0 9836 0 164)
+  2840a null null 0 (0 0 10000 0 0)
+  28438 powerMedianLong <= -11955.25 (0 0 0 0 0)
+  28466 null null 0 (0 0 10000 0 0)
+  28494 null null 0 (0 0 9768 0 232)
+  284c2 powerMeanShort <= -3820.7 (0 0 0 0 0)
+  284f0 powerMeanLong <= -3834.83 (0 0 0 0 0)
+  2851e pkgc0MeanLong <= 8376.25 (0 0 0 0 0)
+  2854c pkgc0MeanLong <= 845.29 (0 0 0 0 0)
+  2857a powerStdDevLong <= 1618.73 (0 0 0 0 0)
+  285a8 powerMedianShort <= -5945.0 (0 0 0 0 0)
+  285d6 semiActiveFrequencyLong <= 0.15 (0 0 0 0 0)
+  28604 powerStdDevLong <= 135.63 (0 0 0 0 0)
+  28632 powerMeanShort <= -6030.5 (0 0 0 0 0)
+  28660 null null 0 (2506 843 6169 0 482)
+  2868e null null 0 (1394 0 2459 0 6147)
+  286bc null null 0 (1094 72 7198 0 1636)
+  286ea null null 0 (451 1016 2837 0 5696)
+  28718 powerStdDevShort <= 216.64 (0 0 0 0 0)
+  28746 powerMedianShort <= -5087.5 (0 0 0 0 0)
+  28774 powerMaxLong <= -4660.5 (0 0 0 0 0)
+  287a2 null null 0 (10 117 560 0 9313)
+  287d0 null null 0 (10 36 1543 0 8410)
+  287fe powerMedianLong <= -4625.5 (0 0 0 0 0)
+  2882c null null 0 (0 0 152 0 9848)
+  2885a null null 0 (0 69 443 0 9488)
+  28888 powerMaxLong <= -4173.5 (0 0 0 0 0)
+  288b6 powerMeanLong <= -5028.29 (0 0 0 0 0)
+  288e4 null null 0 (125 22 959 0 8894)
+  28912 null null 0 (0 0 189 0 9811)
+  28940 powerMeanShort <= -4467.6 (0 0 0 0 0)
+  2896e null null 0 (8 40 1970 0 7982)
+  2899c null null 0 (0 23 962 0 9015)
+  289ca pkgc0MeanLong <= 718.08 (0 0 0 0 0)
+  289f8 null null 0 (19 113 9490 0 377)
+  28a26 null null 0 (16 74 7792 0 2118)
+  28a54 powerStdDevLong <= 1420.4 (0 0 0 0 0)
+  28a82 pkgc0MeanLong <= 1083.0 (0 0 0 0 0)
+  28ab0 powerMeanShort <= -4463.3 (0 0 0 0 0)
+  28ade powerMedianShort <= -4592.5 (0 0 0 0 0)
+  28b0c powerStdDevLong <= 714.63 (0 0 0 0 0)
+  28b3a null null 0 (0 0 1102 0 8898)
+  28b68 null null 0 (1 141 2054 0 7804)
+  28b96 null null 0 (1 162 3703 0 6133)
+  28bc4 powerMeanLong <= -4282.38 (0 0 0 0 0)
+  28bf2 powerStdDevLong <= 210.8 (0 0 0 0 0)
+  28c20 null null 0 (0 0 294 0 9706)
+  28c4e null null 0 (0 42 1111 0 8847)
+  28c7c null null 0 (0 14 2627 0 7359)
+  28caa pkgc0StdDevLong <= 419.85 (0 0 0 0 0)
+  28cd8 powerMaxLong <= -3262.5 (0 0 0 0 0)
+  28d06 pkgc0MedianLong <= 1146.75 (0 0 0 0 0)
+  28d34 null null 0 (0 0 71 0 9929)
+  28d62 null null 0 (0 28 237 0 9735)
+  28d90 null null 0 (0 0 609 0 9391)
+  28dbe pkgc0MedianShort <= 1008.5 (0 0 0 0 0)
+  28dec pkgc0MedianShort <= 808.0 (0 0 0 0 0)
+  28e1a null null 0 (0 146 1483 0 8371)
+  28e48 null null 0 (0 0 4301 0 5699)
+  28e76 powerMaxLong <= -6821.0 (0 0 0 0 0)
+  28ea4 null null 0 (0 0 58 0 9942)
+  28ed2 null null 0 (0 38 1078 0 8884)
+  28f00 powerMedianLong <= -6133.75 (0 0 0 0 0)
+  28f2e null null 0 (0 275 1132 0 8593)
+  28f5c powerMedianLong <= -5560.25 (0 0 0 0 0)
+  28f8a null null 0 (1 474 5414 0 4111)
+  28fb8 powerMaxLong <= 1.0 (0 0 0 0 0)
+  28fe6 null null 0 (0 142 3329 0 6530)
+  29014 powerMaxLong <= 5314.5 (0 0 0 0 0)
+  29042 null null 0 (0 95 9809 0 96)
+  29070 null null 0 (0 80 8179 0 1742)
+  2909e semiActiveFrequencyLong <= 0.08 (0 0 0 0 0)
+  290cc null null 0 (0 0 10000 0 0)
+  290fa null null 0 (0 0 9619 0 381)
+  29128 semiActiveFrequencyLong <= 0.49 (0 0 0 0 0)
+  29156 pkgc0MeanLong <= 3762.46 (0 0 0 0 0)
+  29184 powerMaxLong <= -104.0 (0 0 0 0 0)
+  291b2 null null 0 (0 0 2557 0 7443)
+  291e0 powerMedianLong <= -5092.75 (0 0 0 0 0)
+  2920e powerMaxLong <= 12386.0 (0 0 0 0 0)
+  2923c null null 0 (0 876 8940 0 183)
+  2926a null null 0 (0 1149 8010 0 841)
+  29298 pkgc0StdDevShort <= 339.6 (0 0 0 0 0)
+  292c6 powerMeanLong <= -2627.71 (0 0 0 0 0)
+  292f4 pkgc0MeanLong <= 1543.04 (0 0 0 0 0)
+  29322 null null 0 (0 102 9657 0 242)
+  29350 null null 0 (0 438 8727 0 835)
+  2937e powerStdDevLong <= 5536.03 (0 0 0 0 0)
+  293ac null null 0 (0 70 9889 0 40)
+  293da null null 0 (0 206 9520 0 274)
+  29408 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  29436 powerMedianLong <= -4325.25 (0 0 0 0 0)
+  29464 null null 0 (0 93 9874 0 33)
+  29492 null null 0 (0 23 9977 0 0)
+  294c0 null null 0 (0 509 9491 0 0)
+  294ee powerMaxLong <= 6261.0 (0 0 0 0 0)
+  2951c null null 0 (0 7439 2324 84 153)
+  2954a null null 0 (0 4004 4133 203 1661)
+  29578 pkgc0MeanShort <= 430.5 (0 0 0 0 0)
+  295a6 semiActiveFrequencyLong <= 0.88 (0 0 0 0 0)
+  295d4 null null 0 (0 9450 550 0 0)
+  29602 null null 0 (0 5472 683 0 3845)
+  29630 pkgc0StdDevLong <= 3411.15 (0 0 0 0 0)
+  2965e powerStdDevShort <= 217.32 (0 0 0 0 0)
+  2968c null null 0 (0 619 4935 0 4445)
+  296ba powerMeanLong <= -2652.67 (0 0 0 0 0)
+  296e8 null null 0 (0 307 8413 0 1281)
+  29716 null null 0 (0 1690 6133 0 2177)
+  29744 pkgc0MeanLong <= 3650.71 (0 0 0 0 0)
+  29772 null null 0 (0 5886 1890 0 2224)
+  297a0 powerMeanLong <= 2238.79 (0 0 0 0 0)
+  297ce null null 0 (0 7605 2053 0 342)
+  297fc null null 0 (0 10000 0 0 0)
+  2982a pkgc0StdDevShort <= 25.34 (0 0 0 0 0)
+  29858 powerMedianLong <= -651.5 (0 0 0 0 0)
+  29886 null null 0 (0 275 9185 0 540)
+  298b4 powerStdDevLong <= 7178.32 (0 0 0 0 0)
+  298e2 pkgc0MeanLong <= 9283.92 (0 0 0 0 0)
+  29910 null null 0 (0 2966 753 6280 0)
+  2993e null null 0 (0 8 0 9992 0)
+  2996c powerMeanLong <= 7441.04 (0 0 0 0 0)
+  2999a null null 0 (0 7427 0 2573 0)
+  299c8 pkgc0StdDevLong <= 3605.42 (0 0 0 0 0)
+  299f6 null null 0 (0 1292 0 8708 0)
+  29a24 null null 0 (0 6612 0 3388 0)
+  29a52 powerMeanLong <= 1059.5 (0 0 0 0 0)
+  29a80 powerMedianLong <= -403.75 (0 0 0 0 0)
+  29aae powerJumpingShort <= 0.1 (0 0 0 0 0)
+  29adc powerMaxLong <= -27.5 (0 0 0 0 0)
+  29b0a pkgc0MeanShort <= 1865.0 (0 0 0 0 0)
+  29b38 semiActiveFrequencyLong <= 0.49 (0 0 0 0 0)
+  29b66 pkgc0StdDevLong <= 365.24 (0 0 0 0 0)
+  29b94 null null 0 (0 14 614 0 9372)
+  29bc2 null null 0 (0 20 2720 0 7260)
+  29bf0 null null 0 (0 2042 2984 0 4974)
+  29c1e pkgc0MeanShort <= 2537.4 (0 0 0 0 0)
+  29c4c null null 0 (0 348 757 0 8895)
+  29c7a null null 0 (0 16 185 0 9799)
+  29ca8 pkgc0MedianLong <= 2810.5 (0 0 0 0 0)
+  29cd6 pkgc0StdDevShort <= 404.14 (0 0 0 0 0)
+  29d04 powerMeanLong <= -2120.79 (0 0 0 0 0)
+  29d32 null null 0 (0 103 9729 0 168)
+  29d60 null null 0 (0 812 9043 0 145)
+  29d8e null null 0 (0 632 9049 0 319)
+  29dbc null null 0 (0 2195 7002 0 802)
+  29dea powerMaxLong <= -35.0 (0 0 0 0 0)
+  29e18 powerMedianLong <= -4269.5 (0 0 0 0 0)
+  29e46 powerMeanShort <= -3687.7 (0 0 0 0 0)
+  29e74 null null 0 (0 0 2632 0 7368)
+  29ea2 null null 0 (0 0 879 0 9121)
+  29ed0 pkgc0MeanLong <= 1710.25 (0 0 0 0 0)
+  29efe null null 0 (0 25 3358 0 6617)
+  29f2c null null 0 (0 264 1982 0 7754)
+  29f5a pkgc0MeanShort <= 3933.9 (0 0 0 0 0)
+  29f88 powerMeanLong <= -344.91 (0 0 0 0 0)
+  29fb6 pkgc0StdDevShort <= 4013.98 (0 0 0 0 0)
+  29fe4 null null 0 (0 400 9296 0 304)
+  2a012 null null 0 (8 1186 6670 0 2137)
+  2a040 powerMeanLong <= 302.25 (0 0 0 0 0)
+  2a06e null null 0 (1 1372 8516 0 111)
+  2a09c null null 0 (0 2216 7784 0 0)
+  2a0ca pkgc0MeanShort <= 6109.4 (0 0 0 0 0)
+  2a0f8 pkgc0MedianLong <= 4162.0 (0 0 0 0 0)
+  2a126 null null 0 (0 1427 8197 0 376)
+  2a154 null null 0 (0 584 7423 0 1993)
+  2a182 pkgc0MeanLong <= 4217.71 (0 0 0 0 0)
+  2a1b0 null null 0 (0 3787 5864 0 349)
+  2a1de null null 0 (0 1354 6326 0 2321)
+  2a20c pkgc0StdDevShort <= 2649.79 (0 0 0 0 0)
+  2a23a semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  2a268 null null 0 (0 1072 8145 783 0)
+  2a296 pkgc0StdDevLong <= 2107.02 (0 0 0 0 0)
+  2a2c4 null null 0 (0 4409 4991 0 600)
+  2a2f2 null null 0 (0 7145 2455 0 400)
+  2a320 pkgc0MedianLong <= 5415.5 (0 0 0 0 0)
+  2a34e null null 0 (0 5326 4674 0 0)
+  2a37c null null 0 (0 5758 1962 1270 1010)
+  2a3aa powerMeanLong <= 2826.71 (0 0 0 0 0)
+  2a3d8 pkgc0MedianLong <= 3444.25 (0 0 0 0 0)
+  2a406 pkgc0MeanShort <= 7399.0 (0 0 0 0 0)
+  2a434 pkgc0MeanLong <= 4254.88 (0 0 0 0 0)
+  2a462 semiActiveFrequencyLong <= 0.05 (0 0 0 0 0)
+  2a490 powerMeanShort <= 5481.7 (0 0 0 0 0)
+  2a4be null null 0 (0 791 9209 0 0)
+  2a4ec null null 0 (0 3524 6476 0 0)
+  2a51a semiActiveFrequencyLong <= 0.77 (0 0 0 0 0)
+  2a548 null null 0 (0 5266 4734 0 0)
+  2a576 null null 0 (0 3481 6519 0 0)
+  2a5a4 null null 0 (0 5333 4667 0 0)
+  2a5d2 null null 0 (0 7335 2515 0 150)
+  2a600 powerStdDevLong <= 5586.43 (0 0 0 0 0)
+  2a62e semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  2a65c null null 0 (0 3936 1836 4228 0)
+  2a68a pkgc0MeanLong <= 4484.92 (0 0 0 0 0)
+  2a6b8 null null 0 (0 8051 1949 0 0)
+  2a6e6 powerStdDevLong <= 4697.96 (0 0 0 0 0)
+  2a714 null null 0 (0 8719 891 390 0)
+  2a742 null null 0 (0 10000 0 0 0)
+  2a770 powerMaxLong <= 14491.0 (0 0 0 0 0)
+  2a79e null null 0 (0 4823 2562 480 2135)
+  2a7cc null null 0 (0 4752 4848 400 0)
+  2a7fa semiActiveFrequencyLong <= 0.05 (0 0 0 0 0)
+  2a828 pkgc0MeanShort <= 6976.6 (0 0 0 0 0)
+  2a856 null null 0 (0 6861 1214 1925 0)
+  2a884 null null 0 (0 1535 0 8465 0)
+  2a8b2 pkgc0MedianShort <= 5867.0 (0 0 0 0 0)
+  2a8e0 powerMeanLong <= 8328.12 (0 0 0 0 0)
+  2a90e pkgc0StdDevShort <= 3464.16 (0 0 0 0 0)
+  2a93c pkgc0MeanLong <= 4410.83 (0 0 0 0 0)
+  2a96a null null 0 (0 9859 141 0 0)
+  2a998 null null 0 (0 9977 0 23 0)
+  2a9c6 null null 0 (0 9375 429 196 0)
+  2a9f4 null null 0 (0 9289 0 711 0)
+  2aa22 pkgc0MedianLong <= 8921.0 (0 0 0 0 0)
+  2aa50 pkgc0StdDevLong <= 3066.74 (0 0 0 0 0)
+  2aa7e null null 0 (0 6969 0 3031 0)
+  2aaac powerJumpingShort <= 0.5 (0 0 0 0 0)
+  2aada null null 0 (0 9620 160 220 0)
+  2ab08 null null 0 (0 10000 0 0 0)
+  2ab36 semiActiveFrequencyLong <= 0.62 (0 0 0 0 0)
+  2ab64 null null 0 (0 3410 0 6590 0)
+  2ab92 pkgc0MeanShort <= 8689.4 (0 0 0 0 0)
+  2abc0 null null 0 (0 9158 0 842 0)
+  2abee null null 0 (0 5067 0 4933 0)
+  2b740 pkgc0MeanLong <= 1315.7 (0 0 0 0 0)
+  2b76e powerStdDevLong <= 1380.75 (0 0 0 0 0)
+  2b79c powerMeanShort <= -5927.8 (0 0 0 0 0)
+  2b7ca powerStdDevLong <= 81.59 (0 0 0 0 0)
+  2b7f8 null null 0 (1018 652 2048 0 6283)
+  2b826 pkgc0StdDevShort <= 82.11 (0 0 0 0 0)
+  2b854 null null 0 (818 929 7074 0 1179)
+  2b882 powerStdDevLong <= 121.38 (0 0 0 0 0)
+  2b8b0 null null 0 (1551 974 5089 0 2386)
+  2b8de null null 0 (1260 1276 2745 0 4718)
+  2b90c powerStdDevShort <= 222.5 (0 0 0 0 0)
+  2b93a powerMedianShort <= -5090.5 (0 0 0 0 0)
+  2b968 powerMeanLong <= -5252.29 (0 0 0 0 0)
+  2b996 pkgc0StdDevShort <= 71.13 (0 0 0 0 0)
+  2b9c4 powerMeanLong <= -5267.38 (0 0 0 0 0)
+  2b9f2 null null 0 (20 95 273 0 9611)
+  2ba20 null null 0 (0 316 1291 0 8393)
+  2ba4e powerMeanLong <= -5744.12 (0 0 0 0 0)
+  2ba7c null null 0 (553 55 1012 0 8379)
+  2baaa pkgc0MeanLong <= 359.62 (0 0 0 0 0)
+  2bad8 null null 0 (0 139 588 0 9273)
+  2bb06 pkgc0MedianLong <= 329.75 (0 0 0 0 0)
+  2bb34 null null 0 (0 381 465 0 9154)
+  2bb62 null null 0 (4 49 152 0 9794)
+  2bb90 powerMaxLong <= -5091.5 (0 0 0 0 0)
+  2bbbe null null 0 (0 258 1981 0 7762)
+  2bbec powerMeanLong <= -5233.04 (0 0 0 0 0)
+  2bc1a powerMedianLong <= -5305.75 (0 0 0 0 0)
+  2bc48 null null 0 (0 171 1258 0 8571)
+  2bc76 pkgc0MedianShort <= 333.5 (0 0 0 0 0)
+  2bca4 null null 0 (0 163 604 0 9233)
+  2bcd2 null null 0 (0 40 200 0 9761)
+  2bd00 semiActiveFrequencyLong <= 0.15 (0 0 0 0 0)
+  2bd2e powerMedianLong <= -5086.25 (0 0 0 0 0)
+  2bd5c null null 0 (0 132 1406 0 8462)
+  2bd8a null null 0 (0 0 688 0 9312)
+  2bdb8 null null 0 (0 0 419 0 9581)
+  2bde6 pkgc0MeanShort <= 1069.5 (0 0 0 0 0)
+  2be14 pkgc0MeanLong <= 856.38 (0 0 0 0 0)
+  2be42 powerMeanLong <= -4601.88 (0 0 0 0 0)
+  2be70 pkgc0StdDevLong <= 129.66 (0 0 0 0 0)
+  2be9e pkgc0StdDevLong <= 64.64 (0 0 0 0 0)
+  2becc null null 0 (0 0 183 0 9817)
+  2befa null null 0 (0 0 39 0 9961)
+  2bf28 null null 0 (0 0 783 0 9217)
+  2bf56 semiActiveFrequencyLong <= -0.0 (0 0 0 0 0)
+  2bf84 null null 0 (0 84 1060 0 8855)
+  2bfb2 null null 0 (0 0 542 0 9458)
+  2bfe0 powerStdDevShort <= 162.99 (0 0 0 0 0)
+  2c00e pkgc0MeanShort <= 857.3 (0 0 0 0 0)
+  2c03c null null 0 (0 18 531 0 9451)
+  2c06a powerMedianShort <= -4457.5 (0 0 0 0 0)
+  2c098 null null 0 (0 0 3636 0 6364)
+  2c0c6 null null 0 (0 0 1202 0 8798)
+  2c0f4 null null 0 (0 157 2983 0 6861)
+  2c122 pkgc0MeanShort <= 1155.9 (0 0 0 0 0)
+  2c150 pkgc0StdDevShort <= 112.56 (0 0 0 0 0)
+  2c17e null null 0 (0 0 0 0 10000)
+  2c1ac null null 0 (0 0 107 0 9893)
+  2c1da powerMedianLong <= -4322.0 (0 0 0 0 0)
+  2c208 null null 0 (0 0 36 0 9964)
+  2c236 powerStdDevShort <= 97.65 (0 0 0 0 0)
+  2c264 null null 0 (0 0 379 0 9621)
+  2c292 powerMeanShort <= -4134.8 (0 0 0 0 0)
+  2c2c0 null null 0 (0 0 182 0 9818)
+  2c2ee null null 0 (0 0 0 0 10000)
+  2c31c powerMedianShort <= -4502.0 (0 0 0 0 0)
+  2c34a semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  2c378 powerMeanShort <= -4279.3 (0 0 0 0 0)
+  2c3a6 pkgc0MedianShort <= 625.5 (0 0 0 0 0)
+  2c3d4 powerStdDevLong <= 348.1 (0 0 0 0 0)
+  2c402 null null 0 (88 66 702 0 9145)
+  2c430 powerStdDevShort <= 628.8 (0 0 0 0 0)
+  2c45e null null 0 (12 70 3426 0 6492)
+  2c48c null null 0 (60 69 1138 0 8733)
+  2c4ba powerMeanLong <= -4528.08 (0 0 0 0 0)
+  2c4e8 powerMedianShort <= -4779.5 (0 0 0 0 0)
+  2c516 null null 0 (3 0 97 0 9900)
+  2c544 null null 0 (0 0 878 0 9122)
+  2c572 null null 0 (0 0 1650 0 8350)
+  2c5a0 powerMaxLong <= -1229.5 (0 0 0 0 0)
+  2c5ce null null 0 (0 0 629 0 9371)
+  2c5fc null null 0 (0 0 519 0 9481)
+  2c62a null null 0 (32 23 2285 0 7660)
+  2c658 pkgc0MedianShort <= 1020.0 (0 0 0 0 0)
+  2c686 powerMaxLong <= -1972.5 (0 0 0 0 0)
+  2c6b4 null null 0 (0 43 2950 0 7007)
+  2c6e2 null null 0 (0 25 3767 0 6208)
+  2c710 powerMeanLong <= -4112.38 (0 0 0 0 0)
+  2c73e null null 0 (6 0 988 0 9006)
+  2c76c null null 0 (0 33 1920 0 8047)
+  2c79a powerStdDevLong <= 1606.16 (0 0 0 0 0)
+  2c7c8 powerMaxLong <= 6.5 (0 0 0 0 0)
+  2c7f6 pkgc0StdDevShort <= 715.96 (0 0 0 0 0)
+  2c824 null null 0 (17 116 4681 0 5186)
+  2c852 null null 0 (8 71 2160 0 7761)
+  2c880 null null 0 (0 98 9790 0 112)
+  2c8ae powerStdDevShort <= 6524.85 (0 0 0 0 0)
+  2c8dc pkgc0MeanShort <= 1289.7 (0 0 0 0 0)
+  2c90a pkgc0MedianShort <= 346.5 (0 0 0 0 0)
+  2c938 powerMedianShort <= -5304.5 (0 0 0 0 0)
+  2c966 null null 0 (23 160 8812 0 1005)
+  2c994 null null 0 (0 418 7756 0 1826)
+  2c9c2 powerMedianShort <= -5354.0 (0 0 0 0 0)
+  2c9f0 null null 0 (13 180 7832 0 1975)
+  2ca1e powerMaxLong <= 5720.5 (0 0 0 0 0)
+  2ca4c pkgc0StdDevLong <= 1178.98 (0 0 0 0 0)
+  2ca7a pkgc0MeanLong <= 1146.12 (0 0 0 0 0)
+  2caa8 null null 0 (0 7 9850 0 143)
+  2cad6 null null 0 (0 108 9324 0 567)
+  2cb04 powerMedianShort <= -5077.5 (0 0 0 0 0)
+  2cb32 null null 0 (0 20 9746 0 233)
+  2cb60 null null 0 (0 206 8837 0 957)
+  2cb8e null null 0 (0 774 8034 0 1191)
+  2cbbc powerMeanLong <= -4436.54 (0 0 0 0 0)
+  2cbea null null 0 (11 317 7253 0 2418)
+  2cc18 powerStdDevLong <= 2288.81 (0 0 0 0 0)
+  2cc46 pkgc0StdDevLong <= 1004.8 (0 0 0 0 0)
+  2cc74 null null 0 (0 0 8960 0 1040)
+  2cca2 null null 0 (0 0 9307 0 693)
+  2ccd0 powerStdDevLong <= 3033.69 (0 0 0 0 0)
+  2ccfe null null 0 (0 106 8157 0 1737)
+  2cd2c null null 0 (0 822 8612 0 567)
+  2cd5a null null 0 (6 1188 6963 0 1844)
+  2cd88 powerMedianLong <= 631.0 (0 0 0 0 0)
+  2cdb6 powerMeanLong <= -11530.79 (0 0 0 0 0)
+  2cde4 pkgc0MedianLong <= 7951.5 (0 0 0 0 0)
+  2ce12 null null 0 (0 0 2269 0 7731)
+  2ce40 pkgc0MedianLong <= 8056.75 (0 0 0 0 0)
+  2ce6e null null 0 (0 0 8915 0 1085)
+  2ce9c pkgc0StdDevShort <= 58.59 (0 0 0 0 0)
+  2ceca powerMeanLong <= -12945.62 (0 0 0 0 0)
+  2cef8 null null 0 (0 0 10000 0 0)
+  2cf26 null null 0 (0 0 9755 0 245)
+  2cf54 pkgc0MeanLong <= 8178.33 (0 0 0 0 0)
+  2cf82 null null 0 (0 0 9835 0 165)
+  2cfb0 pkgc0StdDevLong <= 786.26 (0 0 0 0 0)
+  2cfde null null 0 (0 0 10000 0 0)
+  2d00c null null 0 (0 0 9771 0 229)
+  2d03a pkgc0StdDevShort <= 368.39 (0 0 0 0 0)
+  2d068 pkgc0MeanLong <= 8475.21 (0 0 0 0 0)
+  2d096 powerMaxLong <= -69.5 (0 0 0 0 0)
+  2d0c4 pkgc0MedianShort <= 1860.0 (0 0 0 0 0)
+  2d0f2 powerMedianShort <= -3443.5 (0 0 0 0 0)
+  2d120 pkgc0MedianShort <= 1192.0 (0 0 0 0 0)
+  2d14e null null 0 (0 0 2041 0 7959)
+  2d17c pkgc0StdDevShort <= 156.58 (0 0 0 0 0)
+  2d1aa null null 0 (0 79 543 0 9377)
+  2d1d8 null null 0 (0 118 1939 0 7943)
+  2d206 null null 0 (0 1335 2476 0 6189)
+  2d234 powerMeanLong <= -9885.83 (0 0 0 0 0)
+  2d262 null null 0 (0 0 0 0 10000)
+  2d290 pkgc0StdDevLong <= 217.14 (0 0 0 0 0)
+  2d2be null null 0 (0 0 25 0 9975)
+  2d2ec null null 0 (0 93 553 0 9354)
+  2d31a powerMeanLong <= 1973.05 (0 0 0 0 0)
+  2d348 powerMedianShort <= -5248.5 (0 0 0 0 0)
+  2d376 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  2d3a4 null null 0 (0 774 8957 0 268)
+  2d3d2 pkgc0StdDevLong <= 3638.43 (0 0 0 0 0)
+  2d400 null null 0 (0 1833 2841 0 5326)
+  2d42e null null 0 (0 7201 2799 0 0)
+  2d45c semiActiveFrequencyLong <= 0.76 (0 0 0 0 0)
+  2d48a powerMedianLong <= -2987.75 (0 0 0 0 0)
+  2d4b8 null null 0 (0 255 9208 0 537)
+  2d4e6 null null 0 (0 1738 7946 0 315)
+  2d514 powerMeanLong <= -804.83 (0 0 0 0 0)
+  2d542 null null 0 (0 1117 5970 0 2913)
+  2d570 null null 0 (0 5820 3635 0 545)
+  2d59e powerMedianLong <= -4796.5 (0 0 0 0 0)
+  2d5cc powerMedianShort <= -5292.5 (0 0 0 0 0)
+  2d5fa null null 0 (0 9433 567 0 0)
+  2d628 null null 0 (0 10000 0 0 0)
+  2d656 null null 0 (0 8940 1060 0 0)
+  2d684 powerStdDevShort <= 128.15 (0 0 0 0 0)
+  2d6b2 null null 0 (0 0 8997 643 360)
+  2d6e0 powerMeanLong <= -3458.21 (0 0 0 0 0)
+  2d70e powerJumpingShort <= 0.3 (0 0 0 0 0)
+  2d73c null null 0 (0 0 10000 0 0)
+  2d76a null null 0 (0 0 9938 0 62)
+  2d798 null null 0 (0 0 8799 1201 0)
+  2d7c6 powerMeanLong <= 2474.17 (0 0 0 0 0)
+  2d7f4 powerMedianShort <= -9842.5 (0 0 0 0 0)
+  2d822 pkgc0MeanShort <= 8171.2 (0 0 0 0 0)
+  2d850 pkgc0StdDevLong <= 1024.26 (0 0 0 0 0)
+  2d87e null null 0 (0 0 0 0 10000)
+  2d8ac null null 0 (0 0 1344 0 8656)
+  2d8da pkgc0StdDevLong <= 632.45 (0 0 0 0 0)
+  2d908 null null 0 (0 0 10000 0 0)
+  2d936 null null 0 (0 0 8926 0 1074)
+  2d964 powerStdDevLong <= 1371.53 (0 0 0 0 0)
+  2d992 pkgc0MedianLong <= 1708.75 (0 0 0 0 0)
+  2d9c0 powerMedianShort <= -3985.5 (0 0 0 0 0)
+  2d9ee null null 0 (0 24 2576 0 7400)
+  2da1c null null 0 (0 196 1746 0 8058)
+  2da4a powerJumpingShort <= 0.1 (0 0 0 0 0)
+  2da78 null null 0 (0 642 2936 0 6422)
+  2daa6 null null 0 (0 227 6084 26 3663)
+  2dad4 pkgc0MeanLong <= 3389.88 (0 0 0 0 0)
+  2db02 powerMaxLong <= -15.5 (0 0 0 0 0)
+  2db30 null null 0 (0 165 2296 0 7539)
+  2db5e pkgc0MedianLong <= 376.0 (0 0 0 0 0)
+  2db8c null null 0 (5 2070 4357 0 3568)
+  2dbba null null 0 (0 557 9251 0 192)
+  2dbe8 powerMeanShort <= 1419.1 (0 0 0 0 0)
+  2dc16 powerMedianLong <= -308.75 (0 0 0 0 0)
+  2dc44 null null 0 (0 1319 7729 3 948)
+  2dc72 null null 0 (0 4746 4797 457 0)
+  2dca0 pkgc0MedianShort <= 9994.0 (0 0 0 0 0)
+  2dcce null null 0 (0 3581 5795 64 561)
+  2dcfc null null 0 (0 6790 2994 217 0)
+  2dd2a powerMeanLong <= 2802.33 (0 0 0 0 0)
+  2dd58 null null 0 (0 6564 3359 77 0)
+  2dd86 powerMaxLong <= 24616.5 (0 0 0 0 0)
+  2ddb4 pkgc0MeanLong <= 4789.92 (0 0 0 0 0)
+  2dde2 null null 0 (0 8391 1609 0 0)
+  2de10 null null 0 (0 9772 0 228 0)
+  2de3e null null 0 (0 10000 0 0 0)
+  2de6c pkgc0MeanLong <= 8670.62 (0 0 0 0 0)
+  2de9a pkgc0MeanLong <= 6598.25 (0 0 0 0 0)
+  2dec8 pkgc0MedianLong <= 4650.0 (0 0 0 0 0)
+  2def6 pkgc0StdDevShort <= 1276.22 (0 0 0 0 0)
+  2df24 null null 0 (0 9893 107 0 0)
+  2df52 pkgc0MeanShort <= 4837.5 (0 0 0 0 0)
+  2df80 null null 0 (0 5585 4415 0 0)
+  2dfae null null 0 (0 8123 1877 0 0)
+  2dfdc powerMeanLong <= 1837.67 (0 0 0 0 0)
+  2e00a powerStdDevShort <= 3629.07 (0 0 0 0 0)
+  2e038 null null 0 (0 8586 1270 0 144)
+  2e066 null null 0 (0 6096 2969 79 857)
+  2e094 pkgc0MeanLong <= 6309.38 (0 0 0 0 0)
+  2e0c2 powerStdDevShort <= 7529.0 (0 0 0 0 0)
+  2e0f0 pkgc0StdDevLong <= 3723.11 (0 0 0 0 0)
+  2e11e powerStdDevLong <= 5845.99 (0 0 0 0 0)
+  2e14c null null 0 (0 10000 0 0 0)
+  2e17a null null 0 (0 9779 0 221 0)
+  2e1a8 null null 0 (0 10000 0 0 0)
+  2e1d6 null null 0 (0 9144 360 495 0)
+  2e204 null null 0 (0 8468 254 1278 0)
+  2e232 pkgc0MedianShort <= 6260.0 (0 0 0 0 0)
+  2e260 powerMedianLong <= 9108.5 (0 0 0 0 0)
+  2e28e null null 0 (0 7185 265 2550 0)
+  2e2bc null null 0 (0 9563 0 437 0)
+  2e2ea powerStdDevShort <= 1477.18 (0 0 0 0 0)
+  2e318 null null 0 (0 2953 0 7047 0)
+  2e346 pkgc0StdDevShort <= 2956.56 (0 0 0 0 0)
+  2e374 pkgc0StdDevShort <= 25.6 (0 0 0 0 0)
+  2e3a2 null null 0 (0 3300 152 6548 0)
+  2e3d0 powerMedianShort <= 10490.5 (0 0 0 0 0)
+  2e3fe null null 0 (0 3401 108 6086 405)
+  2e42c null null 0 (0 6869 0 3131 0)
+  2e45a null null 0 (0 6987 385 1786 842)
+  2e488 pkgc0MeanShort <= 9863.9 (0 0 0 0 0)
+  2e4b6 powerMedianLong <= 10476.25 (0 0 0 0 0)
+  2e4e4 null null 0 (0 1623 73 8304 0)
+  2e512 null null 0 (0 4954 0 5046 0)
+  2e540 pkgc0MeanLong <= 9558.5 (0 0 0 0 0)
+  2e56e null null 0 (0 1044 184 8772 0)
+  2e59c powerMedianShort <= 1284.5 (0 0 0 0 0)
+  2e5ca null null 0 (0 152 0 9848 0)
+  2e5f8 powerMeanLong <= 2124.58 (0 0 0 0 0)
+  2e626 null null 0 (0 21 0 9979 0)
+  2e654 null null 0 (0 0 0 10000 0)
+  2ec9e powerMedianLong <= -11574.25 (0 0 0 0 0)
+  2eccc powerMedianShort <= -13179.5 (0 0 0 0 0)
+  2ecfa pkgc0MedianShort <= 7985.0 (0 0 0 0 0)
+  2ed28 null null 0 (0 0 1214 0 8786)
+  2ed56 null null 0 (0 0 9498 0 502)
+  2ed84 pkgc0MeanShort <= 7903.9 (0 0 0 0 0)
+  2edb2 null null 0 (0 0 6802 0 3198)
+  2ede0 powerMedianLong <= -13131.0 (0 0 0 0 0)
+  2ee0e null null 0 (0 0 8698 0 1302)
+  2ee3c pkgc0MeanLong <= 8169.96 (0 0 0 0 0)
+  2ee6a null null 0 (0 0 8435 0 1565)
+  2ee98 null null 0 (0 0 10000 0 0)
+  2eec6 pkgc0StdDevLong <= 739.21 (0 0 0 0 0)
+  2eef4 pkgc0MedianShort <= 7881.5 (0 0 0 0 0)
+  2ef22 powerMeanShort <= -3287.6 (0 0 0 0 0)
+  2ef50 powerMeanShort <= -3956.9 (0 0 0 0 0)
+  2ef7e powerMaxLong <= -1824.5 (0 0 0 0 0)
+  2efac pkgc0StdDevShort <= 197.67 (0 0 0 0 0)
+  2efda pkgc0MedianShort <= 438.5 (0 0 0 0 0)
+  2f008 powerMedianShort <= -5942.0 (0 0 0 0 0)
+  2f036 pkgc0StdDevLong <= 145.2 (0 0 0 0 0)
+  2f064 null null 0 (1654 1198 3853 0 3295)
+  2f092 null null 0 (643 385 7213 0 1759)
+  2f0c0 pkgc0MedianLong <= 336.25 (0 0 0 0 0)
+  2f0ee null null 0 (0 107 279 0 9614)
+  2f11c null null 0 (3 95 816 0 9087)
+  2f14a pkgc0MeanShort <= 1069.4 (0 0 0 0 0)
+  2f178 powerMeanLong <= -4585.62 (0 0 0 0 0)
+  2f1a6 null null 0 (16 8 181 0 9796)
+  2f1d4 null null 0 (0 17 1141 0 8843)
+  2f202 powerStdDevLong <= 83.01 (0 0 0 0 0)
+  2f230 null null 0 (0 173 283 0 9544)
+  2f25e null null 0 (0 0 61 0 9939)
+  2f28c powerMeanShort <= -7935.7 (0 0 0 0 0)
+  2f2ba null null 0 (0 0 0 0 10000)
+  2f2e8 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  2f316 pkgc0StdDevLong <= 266.72 (0 0 0 0 0)
+  2f344 null null 0 (29 11 797 0 9163)
+  2f372 null null 0 (19 47 1809 0 8125)
+  2f3a0 null null 0 (55 164 3443 0 6338)
+  2f3ce powerMeanShort <= -4809.7 (0 0 0 0 0)
+  2f3fc null null 0 (0 183 1516 0 8301)
+  2f42a powerMeanLong <= -3976.21 (0 0 0 0 0)
+  2f458 null null 0 (1 51 2946 0 7002)
+  2f486 null null 0 (0 0 5417 0 4583)
+  2f4b4 pkgc0MedianShort <= 1008.5 (0 0 0 0 0)
+  2f4e2 null null 0 (0 122 5293 0 4585)
+  2f510 powerStdDevShort <= 271.78 (0 0 0 0 0)
+  2f53e pkgc0StdDevLong <= 208.34 (0 0 0 0 0)
+  2f56c pkgc0MedianShort <= 1554.5 (0 0 0 0 0)
+  2f59a null null 0 (0 0 453 0 9547)
+  2f5c8 null null 0 (0 0 189 0 9811)
+  2f5f6 null null 0 (0 141 1934 0 7925)
+  2f624 pkgc0MeanShort <= 1363.4 (0 0 0 0 0)
+  2f652 null null 0 (0 0 3666 0 6334)
+  2f680 null null 0 (0 38 1860 0 8102)
+  2f6ae pkgc0StdDevShort <= 428.57 (0 0 0 0 0)
+  2f6dc null null 0 (0 1027 1636 0 7337)
+  2f70a powerMeanShort <= -2267.0 (0 0 0 0 0)
+  2f738 null null 0 (0 250 5217 0 4533)
+  2f766 null null 0 (0 914 8216 0 870)
+  2f794 pkgc0MeanLong <= 9998.88 (0 0 0 0 0)
+  2f7c2 powerMaxLong <= 56.0 (0 0 0 0 0)
+  2f7f0 null null 0 (0 0 10000 0 0)
+  2f81e null null 0 (0 203 0 9797 0)
+  2f84c powerMeanShort <= -1057.4 (0 0 0 0 0)
+  2f87a null null 0 (0 0 10000 0 0)
+  2f8a8 powerMedianLong <= 1375.0 (0 0 0 0 0)
+  2f8d6 null null 0 (0 251 0 9749 0)
+  2f904 powerMeanShort <= 2011.0 (0 0 0 0 0)
+  2f932 null null 0 (0 63 0 9937 0)
+  2f960 null null 0 (0 0 0 10000 0)
+  2f98e powerMedianLong <= -176.5 (0 0 0 0 0)
+  2f9bc pkgc0StdDevLong <= 3708.69 (0 0 0 0 0)
+  2f9ea pkgc0MedianLong <= 5260.25 (0 0 0 0 0)
+  2fa18 powerMeanShort <= -3061.1 (0 0 0 0 0)
+  2fa46 pkgc0StdDevLong <= 1065.24 (0 0 0 0 0)
+  2fa74 semiActiveFrequencyLong <= 0.09 (0 0 0 0 0)
+  2faa2 powerStdDevLong <= 1542.69 (0 0 0 0 0)
+  2fad0 powerStdDevLong <= 1301.8 (0 0 0 0 0)
+  2fafe null null 0 (5 90 1523 0 8383)
+  2fb2c null null 0 (30 50 4234 0 5686)
+  2fb5a powerStdDevShort <= 1692.16 (0 0 0 0 0)
+  2fb88 null null 0 (2 55 9754 0 189)
+  2fbb6 null null 0 (6 45 8519 0 1429)
+  2fbe4 powerMaxLong <= -5.5 (0 0 0 0 0)
+  2fc12 null null 0 (0 57 1349 0 8594)
+  2fc40 null null 0 (0 42 9420 0 538)
+  2fc6e semiActiveFrequencyLong <= 0.85 (0 0 0 0 0)
+  2fc9c powerMaxLong <= -15.5 (0 0 0 0 0)
+  2fcca pkgc0MedianShort <= 634.0 (0 0 0 0 0)
+  2fcf8 null null 0 (0 401 1780 0 7819)
+  2fd26 null null 0 (4 31 489 0 9476)
+  2fd54 powerStdDevShort <= 167.56 (0 0 0 0 0)
+  2fd82 null null 0 (2 306 9072 0 621)
+  2fdb0 null null 0 (1 239 9581 0 179)
+  2fdde powerMaxLong <= 15741.0 (0 0 0 0 0)
+  2fe0c powerMeanLong <= -3641.54 (0 0 0 0 0)
+  2fe3a null null 0 (0 507 3846 0 5647)
+  2fe68 null null 0 (0 1059 7120 0 1821)
+  2fe96 null null 0 (0 3623 1692 0 4685)
+  2fec4 pkgc0StdDevLong <= 3069.6 (0 0 0 0 0)
+  2fef2 powerMaxLong <= -43.0 (0 0 0 0 0)
+  2ff20 null null 0 (0 50 2925 0 7025)
+  2ff4e powerMedianLong <= -806.0 (0 0 0 0 0)
+  2ff7c powerMeanLong <= -82.96 (0 0 0 0 0)
+  2ffaa null null 0 (1 547 9092 0 360)
+  2ffd8 null null 0 (0 2334 7407 0 259)
+  30006 pkgc0MeanShort <= 3692.3 (0 0 0 0 0)
+  30034 null null 0 (0 2668 7260 0 73)
+  30062 null null 0 (0 5596 4190 76 138)
+  30090 pkgc0MedianLong <= 3102.75 (0 0 0 0 0)
+  300be semiActiveFrequencyLong <= 0.88 (0 0 0 0 0)
+  300ec powerMeanShort <= 6764.8 (0 0 0 0 0)
+  3011a null null 0 (0 1199 8310 0 491)
+  30148 null null 0 (0 6052 3795 0 153)
+  30176 null null 0 (0 4810 5190 0 0)
+  301a4 null null 0 (0 4709 3587 0 1704)
+  301d2 pkgc0MedianLong <= 8705.0 (0 0 0 0 0)
+  30200 powerMaxLong <= 2546.5 (0 0 0 0 0)
+  3022e powerMeanLong <= -9923.62 (0 0 0 0 0)
+  3025c powerMedianLong <= -11230.0 (0 0 0 0 0)
+  3028a null null 0 (0 0 52 0 9948)
+  302b8 null null 0 (0 0 0 0 10000)
+  302e6 null null 0 (0 0 1956 0 8044)
+  30314 null null 0 (0 802 5161 47 3990)
+  30342 null null 0 (0 0 9469 0 531)
+  30370 powerMaxLong <= 24189.0 (0 0 0 0 0)
+  3039e powerMaxLong <= 3858.5 (0 0 0 0 0)
+  303cc null null 0 (0 5166 1626 0 3209)
+  303fa pkgc0StdDevShort <= 3162.03 (0 0 0 0 0)
+  30428 semiActiveFrequencyLong <= 0.08 (0 0 0 0 0)
+  30456 null null 0 (0 1937 8063 0 0)
+  30484 semiActiveFrequencyLong <= 0.89 (0 0 0 0 0)
+  304b2 pkgc0StdDevLong <= 4191.88 (0 0 0 0 0)
+  304e0 null null 0 (0 5501 4228 0 271)
+  3050e null null 0 (0 8739 1261 0 0)
+  3053c null null 0 (0 8660 1340 0 0)
+  3056a powerMedianShort <= 1682.0 (0 0 0 0 0)
+  30598 powerMaxLong <= 15468.5 (0 0 0 0 0)
+  305c6 null null 0 (0 1169 8406 0 425)
+  305f4 null null 0 (0 2176 7717 0 107)
+  30622 pkgc0MedianLong <= 1777.0 (0 0 0 0 0)
+  30650 null null 0 (0 2987 6741 0 272)
+  3067e null null 0 (0 4871 4910 0 219)
+  306ac powerMeanLong <= 3179.71 (0 0 0 0 0)
+  306da null null 0 (0 7741 1782 0 477)
+  30708 powerStdDevLong <= 17360.36 (0 0 0 0 0)
+  30736 null null 0 (0 9847 153 0 0)
+  30764 null null 0 (0 10000 0 0 0)
+  30792 semiActiveFrequencyLong <= 0.11 (0 0 0 0 0)
+  307c0 pkgc0MedianLong <= 5787.25 (0 0 0 0 0)
+  307ee pkgc0MeanShort <= 5088.0 (0 0 0 0 0)
+  3081c null null 0 (0 1775 8225 0 0)
+  3084a null null 0 (0 2630 7013 0 358)
+  30878 powerMedianShort <= 2292.0 (0 0 0 0 0)
+  308a6 pkgc0MedianShort <= 4515.0 (0 0 0 0 0)
+  308d4 null null 0 (0 7303 353 2344 0)
+  30902 null null 0 (0 2578 1161 5033 1228)
+  30930 pkgc0StdDevShort <= 1460.71 (0 0 0 0 0)
+  3095e null null 0 (0 714 181 9104 0)
+  3098c null null 0 (0 2146 204 6884 766)
+  309ba pkgc0MeanShort <= 9982.6 (0 0 0 0 0)
+  309e8 pkgc0MeanShort <= 6812.3 (0 0 0 0 0)
+  30a16 pkgc0MeanLong <= 3949.38 (0 0 0 0 0)
+  30a44 null null 0 (0 7150 2850 0 0)
+  30a72 pkgc0MedianLong <= 3971.25 (0 0 0 0 0)
+  30aa0 powerMedianLong <= 408.75 (0 0 0 0 0)
+  30ace null null 0 (0 8575 1425 0 0)
+  30afc null null 0 (0 9136 864 0 0)
+  30b2a semiActiveFrequencyLong <= 0.32 (0 0 0 0 0)
+  30b58 null null 0 (0 8698 548 754 0)
+  30b86 powerMedianLong <= 1209.0 (0 0 0 0 0)
+  30bb4 null null 0 (0 9300 629 0 71)
+  30be2 null null 0 (0 9772 33 195 0)
+  30c10 pkgc0StdDevLong <= 2042.52 (0 0 0 0 0)
+  30c3e null null 0 (0 4071 0 5929 0)
+  30c6c powerStdDevShort <= 2424.89 (0 0 0 0 0)
+  30c9a null null 0 (0 9757 144 99 0)
+  30cc8 powerStdDevLong <= 10114.26 (0 0 0 0 0)
+  30cf6 pkgc0StdDevLong <= 3175.52 (0 0 0 0 0)
+  30d24 null null 0 (0 7252 0 2748 0)
+  30d52 null null 0 (0 8983 489 528 0)
+  30d80 null null 0 (0 9826 0 174 0)
+  30dae powerJumpingShort <= 0.1 (0 0 0 0 0)
+  30ddc null null 0 (0 3033 0 6967 0)
+  30e0a pkgc0MeanLong <= 6871.04 (0 0 0 0 0)
+  30e38 null null 0 (0 8662 0 1338 0)
+  30e66 null null 0 (0 3288 0 6712 0)
+  33068 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+  330a1 <assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion='1.0'>
+  330ec   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+  33124     <security>
+  33134       <requestedPrivileges>
+  33151         <requestedExecutionLevel level='asInvoker' uiAccess='false' />
+  33199       </requestedPrivileges>
+  331b7     </security>
+  331c8   </trustInfo>
+  331d8 </assembly>
+  33442 j0h03
+  33479 >010
+  334f9 Greater Manchester1
+  33516 Salford1
+  33528 Comodo CA Limited1!0
+  33544 AAA Certificate Services0
+  33560 210525000000Z
+  3356f 281231235959Z0V1
+  33596 Sectigo Limited1-0+
+  335af $Sectigo Public Code Signing Root R460
+  336ce tFkG5
+  336d6 3Oc.
+  33707 E>nZ_
+  33756 xF|p
+  33777 gO(^
+  337a6 F65|
+  33835 H/(@Bp 6
+  3389d <0:08
+  338a7 2http://crl.comodoca.com/AAACertificateServices.crl04
+  338e7 (0&0$
+  338f8 http://ocsp.comodoca.com0
+  33949 k^- 
+  339c1 L=l9s
+  339de Lf}/c
+  33a6c Sectigo Limited1+0)
+  33a85 "Sectigo Public Code Signing CA R360
+  33aac 230317000000Z
+  33abb 240316235959Z0Z1
+  33ae2 California1
+  33af7 Intel Corporation1
+  33b13 Intel Corporation0
+  33bb9 zLS[+
+  33c74 <P.z
+  33cb4 SI	_
+  33d4d C0A05
+  33d60 0%0#
+  33d70 https://sectigo.com/CPS0
+  33d99 B0@0>
+  33da3 8http://crl.sectigo.com/SectigoPublicCodeSigningCAR36.crl0y
+  33de9 m0k0D
+  33df9 8http://crt.sectigo.com/SectigoPublicCodeSigningCAR36.crt0#
+  33e40 http://ocsp.sectigo.com0#
+  33e64 pkiengineering@intel.com0
+  33f50 ,6S@
+  33fa3 7*]#
+  33fb5 ?VwD
+  33ffe j;)g
+  34058 Sectigo Limited1-0+
+  34071 $Sectigo Public Code Signing Root R460
+  3409a 210322000000Z
+  340a9 360321235959Z0T1
+  340d0 Sectigo Limited1+0)
+  340e9 "Sectigo Public Code Signing CA R360
+  34153 FFlCx@
+  3419a 1xR:
+  34210 ^5hu9
+  342ce H/(@Bp 6
+  34358 D0B0@
+  34362 :http://crl.sectigo.com/SectigoPublicCodeSigningRootR46.crl0{
+  343aa o0m0F
+  343ba :http://crt.sectigo.com/SectigoPublicCodeSigningRootR46.p7c0#
+  34403 http://ocsp.sectigo.com0
+  34432 wc6n{
+  34493 1`GT
+  344fb 84mC
+  34514 =&Z<
+  34540 ts7!:o
+  345aa n0PPd}
+  34679 Washington1
+  3468e Redmond1
+  346a0 Microsoft Corporation1)0'
+  346bf  Microsoft Code Verification Root0
+  346e4 150722210349Z
+  346f3 250722210349Z0
+  3471b New Jersey1
+  34730 Jersey City1
+  34746 The USERTRUST Network1.0,
+  34765 %USERTrust RSA Certification Authority0
+  347c6  M	-d	
+  3487d ~;hf
+  348be %&k3m
+  348e4 ]:l5\
+  3492e 5Ut	I
+  34966 XB.C
+  34976 &FJP
+  34a23 	TPk
+  34a35 N0L0J
+  34a3f Dhttp://crl.microsoft.com/pki/crl/products/MicrosoftCodeVerifRoot.crl0
+  34a9b <=9Tqdk
+  34ae5 '^<v
+  34bdb Vs5sE
+  34c31 w~f|
+  34ca3 0h0T1
+  34cbf Sectigo Limited1+0)
+  34cd8 "Sectigo Public Code Signing CA R36
+  34d6c CV1"
+  34de7 yuQY.
+  34e3c a?][
+  34ed3 &&q.
+  34ef1 d![p'%]O
+  34f15 $.(8h
+  34f9d '0|#
+  34fd2 20231020163746Z
+  34fe4 l0j1
+  34fff Manchester1
+  35014 Sectigo Limited1,0*
+  3502d #Sectigo RSA Time Stamping Signer #4
+  3509d Greater Manchester1
+  350ba Salford1
+  350cc Sectigo Limited1%0#
+  350e6 Sectigo RSA Time Stamping CA0
+  35106 230503000000Z
+  35115 340802235959Z0j1
+  3513c Manchester1
+  35151 Sectigo Limited1,0*
+  3516a #Sectigo RSA Time Stamping Signer #40
+  351f9  r dAl
+  35263 U38z	
+  35280 KP{r
+  35377 BSqt
+  353d1 AwE(
+  3543a C0A05
+  3544d 0%0#
+  3545d https://sectigo.com/CPS0
+  35486 =0;09
+  35490 3http://crl.sectigo.com/SectigoRSATimeStampingCA.crl0t
+  354d1 h0f0?
+  354e1 3http://crt.sectigo.com/SectigoRSATimeStampingCA.crt0#
+  35523 http://ocsp.sectigo.com0
+  355ff O_(ql
+  3563c &tv\7
+  3564d OYDeKCd
+  356b1 gg$\P
+  356d4 v}{hO
+  35736 	j|+
+  35797 New Jersey1
+  357ac Jersey City1
+  357c2 The USERTRUST Network1.0,
+  357e1 %USERTrust RSA Certification Authority0
+  3580b 190502000000Z
+  3581a 380118235959Z0}1
+  35841 Greater Manchester1
+  3585e Salford1
+  35870 Sectigo Limited1%0#
+  3588a Sectigo RSA Time Stamping CA0
+  35900 2Ry.
+  35921 ]IMrV
+  35971 ;4!{
+  359d3 0g+F
+  35a03 9T-&
+  35a9f J}E6
+  35b08 AwE(
+  35b68 I0G0E
+  35b72 ?http://crl.usertrust.com/USERTrustRSACertificationAuthority.crl0v
+  35bbf j0h0?
+  35bcf 3http://crt.usertrust.com/USERTrustRSAAddTrustCA.crt0%
+  35c11 http://ocsp.usertrust.com0
+  35ccb rRj;B7|
+  35cdc mAmg
+  35d03 oZ%pb
+  35d84 [C]e=P
+  35dbb xe ;
+  35dee 8	+I
+  35e16 5]3v
+  35e66 Greater Manchester1
+  35e83 Salford1
+  35e95 Sectigo Limited1%0#
+  35eaf Sectigo RSA Time Stamping CA
+  35f1d 231020163746Z0?
+  35f45 W4Q*]S
+  35f64 '^&7
+  35fd9 New Jersey1
+  35fee Jersey City1
+  36004 The USERTRUST Network1.0,
+  36023 %USERTrust RSA Certification Authority
+  36073 ]RO"R
+  3611f 8=Ng`
+  36147 q.';
+  3614c Fm<.
+  36174 qg^C
+  361c2 @x$2
+  36234 Snrk
+  36254 /^;u@
+  362bc N0L0
+  3635b Washington1
+  36370 Redmond1
+  36382 Microsoft Corporation1806
+  363a1 /Microsoft Windows Third Party Component CA 20120
+  363d5 230914191423Z
+  363e4 240904191423Z0
+  3640c Washington1
+  36421 Redmond1
+  36433 Microsoft Corporation1;09
+  36452 2Microsoft Windows Hardware Compatibility Publisher0
+  364ee C$`v
+  36572 'V:VAP
+  3660b :081
+  36619 Microsoft Corporation1
+  36639 232825+5014930
+  3665b !vOR
+  3666f m0k0i
+  36679 chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+  366eb u0s0q
+  366fb ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+  367a1 ha	f
+  367b4 vR!!
+  367ec ^0tg
+  367ff @8F3
+  36868 ItEPxe
+  368c6 Washington1
+  368db Redmond1
+  368ed Microsoft Corporation1200
+  3690c )Microsoft Root Certificate Authority 20100
+  3693a 120418234838Z
+  36949 270418235838Z0
+  36971 Washington1
+  36986 Redmond1
+  36998 Microsoft Corporation1806
+  369b7 /Microsoft Windows Third Party Component CA 20120
+  36a1b ^W1&
+  36a75 -g<'<V
+  36ada }PH.=C
+  36b3a !vOR
+  36ba8 O0M0K
+  36bb2 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  36c05 N0L0J
+  36c15 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  36c7b i+w#
+  36c9f ip(sf
+  36ccd 83ha
+  36cfd p%|Yi1$
+  36d49 pCq<
+  36d8f fvr`
+  36dd5 /^ r
+  36e46 ot?`
+  36e91 Washington1
+  36ea6 Redmond1
+  36eb8 Microsoft Corporation1806
+  36ed7 /Microsoft Windows Third Party Component CA 2012
+  36f8f #//c
+  36fb9 1T0R
+  36fe6 (https://www.microsoft.com/en-us/windows 0
+  37032 acw"
+  37092 h}-~
+  3711e 	35W
+  371ce 20231024152558.126Z0
+  37208 Washington1
+  3721d Redmond1
+  3722f Microsoft Corporation1%0#
+  3724f Microsoft America Operations1'0%
+  37276 nShield TSS ESN:E002-05E0-D9471%0#
+  3729f Microsoft Time-Stamp Service
+  3730a Washington1
+  3731f Redmond1
+  37331 Microsoft Corporation1&0$
+  37351 Microsoft Time-Stamp PCA 20100
+  37372 230601183258Z
+  37381 240201183258Z0
+  373a9 Washington1
+  373be Redmond1
+  373d0 Microsoft Corporation1%0#
+  373f0 Microsoft America Operations1'0%
+  37417 nShield TSS ESN:E002-05E0-D9471%0#
+  37440 Microsoft Time-Stamp Service0
+  37489 BuCo
+  374da A4R"
+  374e4 +5Pf 
+  3754a )fUu;
+  37572 	jBG4
+  3757d iv?"
+  3761a 53Be
+  37677 &zQy
+  376d2 X0V0T
+  376dc Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+  37738 `0^0\
+  37748 Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+  3782b LWZXA
+  37852 ,d."
+  3786a gZh2
+  37874 mbIF?9
+  378b0 	bgZ5
+  378fb BY[W
+  3796d \|>0
+  37a2f Washington1
+  37a44 Redmond1
+  37a56 Microsoft Corporation1200
+  37a75 )Microsoft Root Certificate Authority 20100
+  37aa3 210930182225Z
+  37ab2 300930183225Z0|1
+  37ad9 Washington1
+  37aee Redmond1
+  37b00 Microsoft Corporation1&0$
+  37b20 Microsoft Time-Stamp PCA 20100
+  37bad `}jR
+  37bc4 q\Q17
+  37bd2 &S|9a
+  37c51 0\O,
+  37cc5 s=CN
+  37d01 !]_0t
+  37d22 \RQ]
+  37d9a <F5)
+  37dcb U0S0Q
+  37dde 0A0?
+  37ded 3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+  37e98 O0M0K
+  37ea2 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  37ef5 N0L0J
+  37f05 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  37f71 >NGdx
+  37f9b fg:SM
+  37fd1 xSu$W
+  38021 as.,k{n?,	x
+  3803e J>f;O
+  3806c ctH,
+  38085 WITd
+  380a5 !TkjE
+  380cc Af=i
+  380d3 AI~~
+  38108 $5g+
+  38117 'B=%
+  3811d tt[j
+  3813e pcSM
+  38187 Washington1
+  3819c Redmond1
+  381ae Microsoft Corporation1%0#
+  381ce Microsoft America Operations1'0%
+  381f5 nShield TSS ESN:E002-05E0-D9471%0#
+  3821e Microsoft Time-Stamp Service
+  38266 ~0|1
+  38281 Washington1
+  38296 Redmond1
+  382a8 Microsoft Corporation1&0$
+  382c8 Microsoft Time-Stamp PCA 20100
+  382f9 TO0"
+  382ff 20231024143351Z
+  38310 20231025143351Z0w0=
+  3832f 1/0-0
+  3836e 1(0&0
+  383cd jgA#
+  3841b bi&N"
+  38477 {7dG
+  384d4 Washington1
+  384e9 Redmond1
+  384fb Microsoft Corporation1&0$
+  3851b Microsoft Time-Stamp PCA 2010
+  38595 F+yL
+  385f2 ~0|1
+  3860d Washington1
+  38622 Redmond1
+  38634 Microsoft Corporation1&0$
+  38654 Microsoft Time-Stamp PCA 2010
+  38724 p!9W
+  387a0 YHr]
+  38856 "ml~
+  3889c (M?M
+  388a4 b&i!
+
+=== UTF-16LE strings ===
+  32ca6 VS_VERSION_INFO
+  32d02 StringFileInfo
+  32d26 040904B0
+  32d3e CompanyName
+  32d58 Intel Corporation
+  32d82 FileDescription
+  32da4 Intel(R) Innovation Platform Framework SOCWC Action
+  32e12 FileVersion
+  32e2c 1.0.11404.39976
+  32e52 InternalName
+  32e6c upe_socwc.dll
+  32e8e LegalCopyright
+  32eac Copyright (c) 2013-2023 Intel Corporation All Rights Reserved
+  32f2e OriginalFilename
+  32f50 upe_socwc.dll
+  32f72 ProductName
+  32f8c Intel(R) Innovation Platform Framework
+  32fe2 ProductVersion
+  33000 1.0.11404.39976
+  33026 VarFileInfo
+  33046 Translation
+  3345f <<<Obsolete>>
+  36b58 SubC
+  36fc0 "Intel Corporatio
+  37e48 SubC

@@ -1,0 +1,19 @@
+
+armoury-test/dtt_sw.inf_amd64_a56d66a9d40a4cb2/DptfPolicyActive2.dll:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         000aa64c  0000000180001000  0000000180001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        00021de8  00000001800ac000  00000001800ac000  000aac00  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00007a00  00000001800ce000  00000001800ce000  000cca00  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        00009300  00000001800d7000  00000001800d7000  000d4400  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  00000001800e1000  00000001800e1000  000dd800  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         000005d8  00000001800e2000  00000001800e2000  000dda00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        000017dc  00000001800e3000  00000001800e3000  000de000  2**2
+                  CONTENTS, LOAD, READONLY, DATA

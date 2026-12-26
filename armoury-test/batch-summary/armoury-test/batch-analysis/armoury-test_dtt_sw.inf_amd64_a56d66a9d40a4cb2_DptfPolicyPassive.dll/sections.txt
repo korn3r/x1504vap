@@ -1,0 +1,19 @@
+
+armoury-test/dtt_sw.inf_amd64_a56d66a9d40a4cb2/DptfPolicyPassive.dll:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         000bf21c  0000000180001000  0000000180001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        000234b6  00000001800c1000  00000001800c1000  000bf800  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00008000  00000001800e5000  00000001800e5000  000e2e00  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        0000a164  00000001800ef000  00000001800ef000  000eae00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  00000001800fa000  00000001800fa000  000f5000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         000005d8  00000001800fb000  00000001800fb000  000f5200  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        000016cc  00000001800fc000  00000001800fc000  000f5800  2**2
+                  CONTENTS, LOAD, READONLY, DATA

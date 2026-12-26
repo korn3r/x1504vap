@@ -1,0 +1,2759 @@
+=== ASCII strings ===
+     4d !This program cannot be run in DOS mode.
+     e8 Rich0
+    200 .text
+    227 `.rdata
+    24f @.data
+    278 .pdata
+    29f @_RDATA
+    2c7 @.rsrc
+    2ef @.reloc
+    674 (w<Hc
+   181f  !"#$%&'()
+   182a *+,-
+   1833 0123456789:;<=>?@ABCDEFG
+   184f HIJKLMNOPQRSTUVWXYZ[\
+   1892 cdefghijklmnopqrstu
+   18aa xyz{|}~
+   18e5 D$ L
+   1900 l$pH
+   1905 t$xH
+   1923 D$ L
+   1a2c l$HH
+   1a35 D$8H
+   1a49 T$(H
+   1a81 D$0H
+   1a8c T$(H
+   1aba |$0L
+   1ac6 D$(H
+   1af5 l$pH
+   1b43 D$ H
+   1b7f D$ H
+   1bb3 fD9K
+   1bec D$(H
+   1c28 D$(H
+   1c3b D$ A
+   1cca D$(L
+   1d2a D$ H
+   1d5c D$(L
+   1dd7 D$ H
+   1e18 L$HA
+   1e2a D$8H
+   1e3e T$(H
+   1e6c \$0L
+   1e78 D$(H
+   1ea2 \$pH
+   1ed5 D$ H
+   1f1a D$ H
+   1f40 D$(L
+   1fc5 L$0L
+   1fd1 D$(H
+   2011 |$ AVH
+   2076 D$0L
+   2089 \$(A
+   2094 D$ H
+   20c5 D$(L
+   2105 0|/H
+   2111 t$(A
+   211c D$ L
+   2178 D$ H
+   21bc D$ H
+   2238 D$ H
+   2277 l$(A
+   2282 D$ L
+   22b4 l$(A
+   22bf D$ L
+   2306 D$0L
+   2319 t$(A
+   2324 D$ H
+   2354 t$0H
+   235f t$(L
+   2371 D$ H
+   23af D$(H
+   23f6 D$ H
+   2420 \$0L
+   242c D$(H
+   245b \$PH
+   2460 t$`H
+   2465 |$hH
+   2480 l$PH
+   2485 t$XH
+   248d |$`H
+   24e1 D$0L
+   24f4 \$(A
+   24ff D$ H
+   2530 D$(L
+   2570 (|.H
+   257b l$(A
+   2586 D$ L
+   25e2 D$ H
+   2626 D$ H
+   26a2 D$ H
+   26e1 t$(A
+   26ec D$ L
+   271e t$(A
+   2729 D$ L
+   276e D$0L
+   2780 l$(A
+   278b D$ H
+   27b6 l$0H
+   27c1 |$(L
+   27d3 D$ H
+   2817 D$ H
+   2839 |$`H
+   283e t$XH
+   2843 l$P|:
+   2850 \$0L
+   285c D$(H
+   28a1 |$p3
+   28d5 D$0L
+   28e1 L$(H
+   28f3 D$ H
+   2921 D$(L
+   2985 L$(H
+   2996 D$ A
+   29c7 D$(L
+   2a15 D$ H
+   2a3f \$0L
+   2a4b D$(H
+   2a7a \$PH
+   2ad2 D$ H
+   2afd D$(L
+   2b58 \$0L
+   2b64 D$(H
+   2b93 \$PH
+   2bdb D$ H
+   2c0f \$0L
+   2c1b |$(H
+   2c43 L$pA
+   2c4e L$(A
+   2c7c \$0L
+   2c88 D$(H
+   2cb2 \$PH
+   2cd9 H SVWH
+   2cff l$0L
+   2d13 |$ H
+   2d3d P_^[
+   2d47 P_^[
+   2d53 SUVH
+   2d69 D$pH
+   2d79 D$TD
+   2d7e L$@I
+   2ddc l$HH
+   2df2 D$hH
+   2e05 D$hD
+   2e34 \$(3
+   2e3e |$ H
+   2ef8 D$hL
+   2f04 D$8L
+   2f0f D$@H
+   2f16 D$0H
+   2f1e t$(H
+   2f43 D$0H+
+   2f4b t$(L
+   2f53 L$ I
+   2f86 t=Hc
+   2fce L$PA
+   3012 L$pH3
+   309c \$0H
+   30dc \$0H
+   30ec \$0H
+   31d6 t$X3
+   31f8 D$ L
+   3215 \$P3
+   32f2 D$(A
+   330b D$ H
+   333d D$(A
+   3368 D$(A
+   33b5 D$(L
+   3404 D$(L
+   3457 D$(L
+   34bf t$(L
+   34d6 t$ 3
+   3504 |$@H
+   3509 t$X|:
+   3516 \$0L
+   3522 D$(H
+   354c \$PH
+   35f7 D$ H
+   3684 t'ff
+   3781 9{`twH
+   3854 D$ H
+   38a1 D$ H
+   38ee D$ H
+   3962 \$@H
+   3975 VATAUAVAWH
+   3a0f D$DH
+   3a14 D$@H
+   3a3e D$PL
+   3a49 D$0H
+   3a54 D$LA
+   3a79 L$DH
+   3ac0 D$@H
+   3ac5 \$DH
+   3ae4 L$DH
+   3b23 D$ H
+   3b64 D$ H
+   3b7f L$DL
+   3b84 D$XH
+   3c23 D$X3
+   3c62 D$ H
+   3c8b L$DH
+   3c9f L$`H3
+   3cb5 pA_A^A]A\^
+   3cc2 \$ UH
+   3cec L$PA
+   3cfe D$0 
+   3d0b D$<r
+   3d21 D$@r
+   3d5e L$ L
+   3df2 \$(A
+   3dfd D$ L
+   3e58 L$nL+
+   3ea0 M.L+
+   3f3b L$nL+
+   3f83 M.L+
+   401e L$nL+
+   4066 M.L+
+   41d7 D$0H
+   422a VWAVH
+   423e D$`3
+   426b D$ H
+   42c9 \$(H
+   43a6 D$(L
+   43fb D$ H
+   4437 D$ H
+   4474 D$(L
+   44c9 D$(L
+   4522 D$X2
+   452b D$@H
+   456b \$0L
+   4577 D$(H
+   45a9 L$`H3
+   45b6 \$pI
+   45c4 A^_^
+   45e0 D$@H
+   4605 D$82
+   461b D$ H
+   464a L$@H3
+   4670 D$@H
+   4686 D$82
+   469c D$ H
+   46da L$@H3
+   4786 \$0H
+   489c t$ WH
+   490b \$8H
+   4913 t$HH
+   4918 l$@H
+   4967 L$ D
+   4988 \$PH
+   498d t$XH
+   49c6 \$0H
+   4a5f D$ L
+   4a81 \$PH
+   4a86 t$XH
+   4b46 \$PH
+   4b4b t$XH
+   4b97 T$(H
+   4b9c L$ L
+   4bc4 \$@H
+   4bd2 \$@H
+   4c00 D$ H
+   4c3c D$ H
+   4c56 \$@H
+   4c87 D$ H
+   4d47 D$ H
+   4d9c \$@H
+   4dcd D$ H
+   4e61 \$@H
+   4e8b D$HH
+   4ead l$@@8k)t6
+   4ebe u	|*H
+   4eca t$(D
+   4ed3 D$ L
+   4eec @8k(
+   4f06 t$(H
+   4f19 D$ H
+   4f2e L$@H
+   4f33 l$ A
+   4f51 D$0L
+   4f62 t$(H
+   4f75 D$ A
+   4f83 t$`@
+   4fd8 @8-'
+   5095 L$HH3
+   50a2 \$hH
+   50a7 l$pH
+   50e9 D$ H
+   5120 L$ L
+   513d L$HH3
+   516d D$(	
+   5184 D$ H
+   51a7 L$@D
+   51cf \$0H
+   51da D$(	
+   51ea D$ H
+   5226 D$ H
+   5249 L$@D
+   526d \$0H
+   5288 D$ H
+   52ae \$(A
+   52b9 D$ L
+   52e2 \$hH
+   52e7 L$HH3
+   5322 H(M9Q
+   5397 t$ WH
+   53ab D$`H
+   53b7 D$XH
+   53cc D$DH
+   53df l$XH
+   5409 D$(L
+   546c L$(H
+   547d D$ A
+   54d8 D$X)
+   5515 D$8)
+   5525 T$0A
+   556d D$X(
+   55aa D$8(
+   55ef D$ H
+   561a D$X'
+   5653 D$8'
+   5669 L$0H
+   566e t$(L
+   569b L$`H3
+   56a8 \$pI
+   56cc t$ WH
+   56e3 D$ 3
+   56e9 l$(H
+   5702 D$ D9@ s
+   570c l$(H
+   5738 UUUUUUU
+   5748 |$@H
+   5782 )D$PH
+   5788 T$PH
+   579c \$`I
+   5a60 @SVWH
+   5aa8  _^[
+   5ae8 H95Y
+   5b0a L$ D
+   5b47 D$@A
+   5bc0 D$ H
+   5bfb D$ H
+   5c1e D$ H
+   5c5e D$ H
+   5c81 D$ H
+   5cbd D$ H
+   5ce0 D$ H
+   5d03 \$HH
+   5d08 |$PH
+   5d52 |$(A
+   5d5d L$ L
+   5d83 |$PH
+   5dc2 L$ L
+   5e03 D$ H
+   5e36 D$(A
+   5e41 L$ L
+   5ebb D$ H
+   5ee5 T$0H
+   5eea |$P3
+   5efa |$4H
+   5f1c D$(A
+   5f35 D$ H
+   5f58 D$0L
+   5f63 D$(H
+   5f89 9|$0t]H
+   5fa9 T$4H
+   5fc7 D$(A
+   6068 |$PH
+   606d L$8H3
+   6080 @SWAV
+   60ac L$PD
+   60b1 t$@3
+   60e0 D$ H
+   60f5 D$PH
+   611c D$(L
+   6165 D$@L
+   6170 D$(H
+   6199 D9t$@
+   61ae |$PL
+   61eb |$0L
+   61f6 t$(H
+   6226 d$ L
+   6256 L9s t
+   6272 s L9
+   62f6 l$(L
+   6308 l$ H
+   6322 ;t$@
+   6371 A^_[
+   6380 @SVAVH
+   63ae D$ H
+   63eb L$ L
+   6409 0A^^[
+   641c |$XI
+   6424 |$`H
+   645d D$ H
+   647f l$P|*H
+   649a D$ H
+   64e6 D$ H
+   6547 D$ H
+   6582 D$ H
+   65f8 D$ H
+   666e l$PI
+   6683 |$XH
+   6689 0A^^[
+   66a7 D$`I
+   66e6 T$XH
+   6707 D$(A
+   673e T$XL
+   6743 L$HL
+   6764 D$(A
+   6776 L9|$Hu<
+   67a0 D$ H
+   67c4 D9|$@
+   67f4 T$PH
+   67fd L$HL
+   6822 D$PL
+   682e D$0H
+   6839 t$(A
+   6853 L$PH
+   6876 D$PH
+   6898 ;t$@
+   68c3 D$(L
+   690a L$XH
+   691a L$HH
+   692d D$@A
+   693c |$pL
+   6941 t$xH
+   6956 \$(A
+   6961 D$ L
+   6980 L$`H3
+   69a0 @UWATAUAVAWH
+   69bb D$HL
+   69cd l$@M
+   6a01 D$ H
+   6a1d t$PH
+   6a70 D$ H
+   6a90 t$PH
+   6a95 L$HH3
+   6aa3 XA_A^A]A\_]
+   6aef L$@L
+   6b14 d$0L
+   6b1f D$(H
+   6b8f D$ H
+   6bb0 @UVWATAVAWH
+   6bca D$HH
+   6bdc d$@I
+   6c0f D$ H
+   6c63 D$ H
+   6cc5 L$@L
+   6cea |$0L
+   6cf5 D$(H
+   6d41 \$PH
+   6d46 L$HH3
+   6d54 XA_A^A\_^]
+   6d76 D$8H
+   6d7e T$0H
+   6d8f |$4H
+   6dad D$(A
+   6dc6 D$ H
+   6dee D$0L
+   6df9 D$(H
+   6e1f 9|$0ucH
+   6e3f T$4H
+   6e61 D$(A
+   6e8c L$8H3
+   6e99 \$XH
+   6ed0 D$(L
+   6f2b \$(A
+   6f36 D$ L
+   6f55 \$0H
+   6f72 D$@I
+   6f8f T$8L
+   6f94 D$8H
+   6fd4 D$ H
+   6feb \$`H
+   6ff0 L$@H3
+   7017 T$0L
+   7031 D$0;D$8|
+   7050 D$(H
+   7055 L$ L
+   70a5 D$ H
+   70bd L$@H3
+   70d0 @UVWAVAWH
+   713e d$xL
+   72ac l$pL
+   72b1 d$xH
+   72e3 A_A^_^]
+   737a L$ D
+   73b2 D$@A
+   7462 D$(A
+   7491 D$(A
+   7505 D$ H
+   7538 \$HH
+   76e3 \$(L
+   7707 \$@H
+   7710 @USH
+   7731 t$xH
+   7741 t$PE3
+   77a7 D$(A
+   77f2 D$(A
+   783b D$(A
+   7886 D$(A
+   790f D$(A
+   795d D$(A
+   79a6 D$(A
+   79f1 D$(A
+   7a7a D$(A
+   7ac8 D$(A
+   7b11 D$(A
+   7b55 D$(A
+   7b82 \$(H
+   7b9b D$ H
+   7bc8 t$xH
+   7be7 t$PH
+   7c3e 9{pt
+   7c85 9{xt
+   7d0b \$0H
+   7d35 \$ 3
+   7de2 \$ H
+   7df1 \$ H
+   7e10 D$8H
+   7e1b T$0H
+   7e54 D$0L
+   7e5f D$(H
+   7eb3 D$ H
+   7ecb L$8H3
+   7ee4 L$8H3
+   7efd L$8H3
+   7f16 \$@L
+   7f20 |$0H
+   7f36 L$(H
+   7f48 D$ L
+   7f77 t$HH
+   7f95 D$(L
+   7ff9 D$ H
+   8038 D$ H
+   8053 t$HH
+   8062 |$0H
+   8067 \$@H
+   80c4 D$ H
+   80e9 t$(A
+   80f4 D$ L
+   8120 l$(A
+   812b D$ L
+   815b t$(A
+   8166 D$ L
+   819a \$@3
+   81a1 l$HH
+   81a6 t$PH
+   81e3 D$ H
+   8208 \$(A
+   8213 D$ L
+   823f |$(A
+   824a D$ L
+   8267 \$@3
+   8280 @SVAVH
+   82a4 D$8E
+   82cf D$ H
+   8322 D$ H
+   8383 D$4A
+   838a T$8+
+   83be D$ H
+   83d3 T$8D
+   83e2 T$<A;
+   83f0 |$@L
+   8402 D$0H
+   842a D$0L
+   8435 D$(H
+   846b D$<;D$4~
+   848f D$ H
+   84b9 l$(A
+   84c4 D$ L
+   8515 t$(A
+   8520 D$ L
+   8551 D$(L
+   85a8 T$(H
+   85bb D$ A
+   8600 D9@ s
+   861c u&D;B r I;
+   865f D$ H
+   8692 l$(A
+   869d D$ L
+   86ee A^^[
+   8728 D$ H
+   87a4 D$ H
+   87ca l$(A
+   87d5 D$ L
+   8801 t$(A
+   880c D$ L
+   883c t$(A
+   8847 D$ L
+   887b \$@3
+   8882 l$HH
+   8887 t$PH
+   88b3 D$ H
+   895c D$(H
+   899a t$(A
+   89a5 D$ L
+   89d3 |$(A
+   89de D$ L
+   8a28 D$ H
+   8a51 |$(A
+   8a5c D$ L
+   8ad0 L$H+
+   8aef |$(A
+   8afa D$ L
+   8b23 ;8~N
+   8b5e |$(H
+   8b94 D$ H
+   8bad T$DL
+   8bb6 L$L;
+   8bd2 D$@I
+   8bf6 D$@L
+   8c01 D$(H
+   8c3a D$L;D$D~
+   8c62 D$ H
+   8c8a |$(A
+   8c95 D$ L
+   8cb9 |$`H
+   8cc2 t$hH
+   8cc7 |$pH
+   8cf1 L$PH3
+   8d11 D$(L
+   8d83 D$ H
+   8e3e D$(H
+   8e76 t$(A
+   8e81 D$ L
+   8ead t$(A
+   8eb8 D$ L
+   8ef7 D$ H
+   8f25 t$(A
+   8f30 D$ L
+   8f55 H9] 
+   8fac T$DD
+   8fb3 L$HD+
+   8fc0 D;0~O
+   8ffd t$(H
+   9033 D$ H
+   904c T$DL
+   9055 L$L;
+   9072 D$@I
+   9098 D$@L
+   90a3 D$(H
+   90dc D$L;D$D~
+   9104 D$ H
+   912d t$(A
+   9138 D$ L
+   915d d$pH
+   9166 |$`L
+   916b t$hH
+   9195 L$PH3
+   91b6 D$(L
+   9213 D$ H
+   926b D$pA
+   9274 D$XA
+   9283 D$`I
+   9298 x )s
+   9318 L$XL
+   931d D$`H
+   9343 L$XA
+   9351 D$(H
+   9364 D$ H
+   9392 L$XL
+   93bc L$XA
+   93ca D$(H
+   93e5 D$DL
+   943c D$ H
+   94a3 D$ H
+   94f3 D$ H
+   9534 T$HH
+   956e D$ H
+   9584 L$PH3
+   95a6 x )s
+   95c3 \$`uS
+   95c9 y )wMH;
+   95eb D$4L
+   963a D$ H
+   9650 \$`H
+   9655 L$PH3
+   9746 RFCIt"
+   974e RFCSt
+   9790 @USWAUH
+   97bb T$@3
+   980c D$Xs
+   9860 D$ H
+   988a \$(A
+   9895 D$ L
+   98b2 D$HE3
+   98db D$(L
+   991d T$PL
+   995b L$XL
+   9964 T$dH
+   9987 D$(A
+   99aa D$0A
+   99b4 \$(H
+   99eb t$tA
+   9a10 \$(A
+   9a1b D$ L
+   9a46 \$(H
+   9a5f D$ H
+   9ac0 +|3D
+   9ac5 l$0L
+   9ad0 |$(H
+   9b0f D$0L
+   9b1a |$(A
+   9b51 D$0L
+   9b63 |$(A
+   9b6e D$ H
+   9b92 {$|3D
+   9b98 |$0H
+   9ba3 |$(L
+   9bb5 D$ H
+   9bec l$@L
+   9cb6 |$0A
+   9cc0 D$(H
+   9cd3 D$ H
+   9d0f A]_[]
+   9d20 @USWATAUH
+   9d4d T$@3
+   9d6c D$hH
+   9d82 D$PA
+   9da1 D$Xs
+   9dd0 D8g)t8
+   9df5 D$ H
+   9e1f \$(A
+   9e2a D$ L
+   9e47 D$HE3
+   9e70 D$(L
+   9eae T$PL
+   9ec5 D8g)
+   9eed L$XL
+   9ef6 T$dH
+   9f19 D$(A
+   9f3c D$0A
+   9f46 \$(H
+   9fff \$(H
+   a046 \$(H
+   a052 L$ A
+   a081 D$0L
+   a093 \$(A
+   a09e D$ H
+   a0c3 D$0L
+   a0d5 \$(A
+   a0e0 D$ H
+   a104 t$0L
+   a10f \$(H
+   a145 l$@E3
+   a1fa D$ H
+   a21f \$(H
+   a238 D$ H
+   a259 t$0A
+   a263 D$(H
+   a276 D$ H
+   a2b2 A]A\_[]
+   a311 \$(A
+   a31c D$ L
+   a36c D$ H
+   a397 D$(H
+   a39c L$ L
+   a3dd L$ L
+   a410 @UAVAWH
+   a449 D$ L
+   a46b PA_A^]
+   a487 \$pH
+   a493 t$xI
+   a49c d$HH
+   a4a5 l$@H
+   a4da D$0L
+   a4e5 |$(H
+   a4f1 L$ A
+   a532 L$0L
+   a53d |$(A
+   a576 D$0L
+   a588 |$(A
+   a593 D$ H
+   a5be D$0L
+   a5d0 |$(A
+   a5db D$ H
+   a607 D$0L
+   a619 |$(A
+   a624 D$ H
+   a648 c4|,D
+   a64e d$0L
+   a659 |$(H
+   a688 {@|3L
+   a68e |$0H
+   a699 |$(L
+   a6ab D$ H
+   a6e1 l$@L
+   a6e6 d$HH
+   a6eb t$xH
+   a6f0 \$pH
+   a701 PA_A^]
+   a74e l$@A
+   a791 l$(A
+   a79c D$ L
+   a7ec D$ H
+   a817 D$(H
+   a81c L$ L
+   a84b \$HH
+   a850 t$PH
+   a871 L$ L
+   a893 \$HH
+   a898 t$PH
+   a8b0 @UATAVAWH
+   a8ee HA_A^A\]
+   a8fd \$pH
+   a909 t$xH
+   a920 l$@L
+   a95a \$(H
+   a966 L$ A
+   a991 D$0L
+   a99c \$(A
+   a9da O	|2
+   a9df L$0H
+   a9ea \$(L
+   a9fb D$ A
+   aa2c D$0L
+   aa3e \$(A
+   aa49 D$ H
+   aa6d D$0L
+   aa7f \$(A
+   aa8a D$ H
+   aaae D$0L
+   aac0 \$(A
+   aacb D$ H
+   aaff \$(L
+   ab11 D$ H
+   ab2e g!|,L
+   ab34 d$0L
+   ab3f \$(H
+   ab7c l$@A
+   ab8c t$xH
+   ab91 \$pH
+   ab97 HA_A^A\]
+   abb8 L$ L
+   abdb HA_A^A\]
+   ac50 \$(H
+   ac7e \$HH
+   ac9c t$ WH
+   ad2f \$8H
+   ad37 l$@H
+   ad3c t$HH
+   ad56 _TMPt,
+   ad5e PPSSt
+   adc3 SPPCt
+   ae35 D$`H
+   ae3a D$HH
+   ae63 L$`A
+   ae76 T$PH
+   aeaf D$ H
+   aecf D$@L
+   aed4 L$PH
+   aed9 D$ D
+   aef9 D$(L
+   af30 gfff
+   af51 D$PL
+   af5c T$0A
+   af66 D$(H
+   afe6 D$ H
+   b001 \$@H
+   b01e D$(H
+   b04b C89G
+   b059 \$@H
+   b084 \$@H
+   b0a8 \$@H
+   b0c0 @UWAUH
+   b0d5 D$8E3
+   b0e0 l$0A
+   b0e5 mdL9i0
+   b0f6 T$0L
+   b0fb |$@H
+   b12a L$ L
+   b14c \$xL
+   b151 t$HDkt$0fA
+   b187 L$ L
+   b1a7 t$HH
+   b1ac \$xL
+   b1b1 |$@H
+   b1b6 L$8H3
+   b1c4 PA]_]
+   b1e8 L$03
+   b28a ;t$0
+   b317 D$ H
+   b335 \$@H
+   b360 \$@H
+   b382 D$H3
+   b388 |$@H9yH
+   b39a \$hH
+   b3d8 D$ H
+   b405 T$@H
+   b417 D$0H
+   b445 T$@H
+   b457 D$0H
+   b472 t$pH
+   b47e L$HH3
+   b508 \$8H
+   b520 t$@H
+   b540 @UWAVH
+   b596 D$|s
+   b5d6 T$PH
+   b60f D$ H
+   b691 \$8H
+   b69c D$0A
+   b6c3 PAT0t
+   b6cc PAT1
+   b6f9 D$@L
+   b6fe L$XH
+   b703 D$ D
+   b71f D$(L
+   b774 A^_]
+   b780 @SWAVH
+   b7dd D$ H
+   b7f6 T$PI
+   b82c D$ H
+   b84b T$PD
+   b87c D$ H
+   b8f0 D$@H
+   b8f5 \$@|2
+   b8fb \$0L
+   b966 D$ H
+   b982 \$LH
+   b98e t$H|+
+   b994 t$0L
+   b99f \$(H
+   ba09 D$ H
+   ba3b |$(A
+   ba46 D$ L
+   ba7a D$(H
+   baa4 L$XH3
+   bab2 `A^_[
+   baef D$`3
+   baf6 D$HA
+   bb0f |$PH
+   bb18 \$TD
+   bb20 D$ L
+   bb3d |$0L
+   bb48 D$(H
+   bbce L$ L
+   bc1f D$ H
+   bc37 \$0H
+   bc48 \$0H
+   bc7e L$ L
+   bccf D$ H
+   bce7 \$0H
+   bcf8 \$0H
+   bd44 D$ H
+   bd84 D$(A
+   bd9d D$ H
+   bde3 D$(A
+   be16 |$(L
+   be3a \$HH
+   be7d D$ H
+   bebd D$(A
+   bed6 D$ H
+   bf1c D$(A
+   bf91 dwYH;
+   c00c D$ H
+   c061 dwYH;
+   c0dc D$ H
+   c0fb \$HH
+   c11a VWAVH
+   c15c D$ H
+   c19e D$(A
+   c21a D$ H
+   c244 D$(A
+   c25d D$ H
+   c282 \$(A
+   c28d D$ L
+   c2d0 D$(A
+   c2e3 l$P;
+   c311 D$(A
+   c32a D$ H
+   c34f \$(A
+   c35a D$ L
+   c379 \$XH
+   c37e l$`H
+   c384 0A^_^
+   c3b6 D$PH
+   c3bb D$HH
+   c3ef D$@E3
+   c3f7 D$ A
+   c413 D$0L
+   c434 D$ H
+   c48a |$(A
+   c495 D$ L
+   c4d8 L$ L
+   c50a UWAVH
+   c55b D$ L
+   c597 D$ A
+   c5f1 D$@D
+   c5f6 t$HH
+   c607 D$@9P
+   c611 t$HH
+   c632 u	;Q
+   c65d t$`L
+   c6a7 )D$pL
+   c6b0 T$pH
+   c700 D$(H
+   c70c D$ A
+   c73e D$(H
+   c74a D$ A
+   c77c D$(H
+   c788 D$ A
+   c7ba D$(H
+   c7c6 D$ A
+   c7f8 D$(H
+   c804 D$ A
+   c836 D$(H
+   c842 D$ A
+   c874 D$(H
+   c880 D$ A
+   c8ae D$(H
+   c8ba D$ A
+   c8e8 D$(H
+   c8f4 D$ A
+   c939 A^_]
+   c97d D$P3
+   c984 L$PH
+   c989 D$HA
+   c99c D$@E3
+   c9a4 D$ A
+   c9c0 D$0L
+   c9e1 D$ H
+   ca37 |$(A
+   ca42 D$ L
+   ca85 L$ L
+   caba UWAVH
+   cb0b D$ L
+   cb47 D$ A
+   cba3 D$@D
+   cba8 t$HH
+   cbc2 D$@9P
+   cbcc t$HH
+   cbed u	;Q
+   cbfa vb'vb'v
+   cc18 t$`L
+   cc62 )D$pL
+   cc6b T$pH
+   ccbd D$(H
+   ccc9 D$ A
+   ccfb D$(H
+   cd07 D$ A
+   cd39 D$(H
+   cd45 D$ A
+   cd77 D$(H
+   cd83 D$ A
+   cdb5 D$(H
+   cdc1 D$ A
+   cdef D$(H
+   cdfb D$ A
+   ce29 D$(H
+   ce35 D$ A
+   ce7a A^_]
+   cef7 w&H;
+   cf3e D$ H
+   cfbc D$ H
+   d084 w@I;
+   d0aa D$ H
+   d11f D$ H
+   d1a0 dw&H;
+   d1e8 D$ H
+   d268 D$ H
+   d330 w@I;
+   d356 D$ H
+   d3cb D$ H
+   d426 L$(H
+   d437 D$ D
+   d4d6 L$(H
+   d4e7 D$ D
+   d57f D$ H
+   d5de D$ H
+   d67f D$ H
+   d717 wQH;
+   d72f \$(H
+   d734 T$ L
+   d79b D$ H
+   d7ff D$ H
+   d85e D$ H
+   d909 D$ H
+   d9a2 wQH;
+   d9c0 \$(L
+   d9cc D$ H
+   da26 D$ H
+   da6e D$ 3
+   da74 T$(H
+   da84 D$ D9@
+   da8e T$(H
+   dab8 UUUUUUU
+   dac8 |$@H
+   db06 )D$PH
+   db0c T$PH
+   db20 \$xH
+   db40 @SVWH
+   db88  _^[
+   db90 @SVWH
+   dbd8  _^[
+   dcf3 t!eH
+   ddf4 L$PH
+   ddf9 \$0H
+   ddfe l$8H
+   de03 t$@H
+   df3f uxHc
+   df63 uTL+
+   e0cc |$ AVH
+   e0f2 D$@@
+   e1b6 \$0H
+   e1bb t$8H
+   e1c0 |$HH
+   e1f3 \$@H
+   e26e VWAVH
+   e381 \$xH
+   e387 @A^_^
+   e3bb \$0H
+   e3c0 t$8H
+   e43c D$8H
+   e448 D$8H
+   e466 D$@H
+   e4e4 @SVWH
+   e503 T$`H
+   e51c L$hH
+   e521 T$`L
+   e529 L$0L
+   e531 L$pH
+   e536 L$(3
+   e550 @_^[
+   e5e1 ntelA
+   e5e8 GenuD
+   e5ff ineI
+   e62b t(=`
+   e632 t!=p
+   e642  w$H
+   e6ea T$ H
+   e6ef D$ "
+   e739 D$ $
+   e751 \$(3
+   e758 t$0H
+   e7fe L$0L
+   e80d L$(H
+   e816 L$ 3
+   e82a L$PH
+   e87a D$PH
+   e87f D$@H
+   e88b D$H3
+   e8d6 \$ UH
+   e924 M H1E
+   e93a  H3E H3E
+   e96d \$HH
+   e9fb \$0H
+   ea37 \$0H
+   ea99 D$ H
+   eca8 D$@H
+   ecc5 x AV
+   ed35 D8L$0uP
+   edcb t$ H
+   edd0 |$(A^
+   eded L$0t
+   edfc L$0A
+   ee47 UAVAWH
+   ef3c K$E;
+   ef67 \$`I
+   ef7f (t$P
+   ef8c A_A^]
+   f030 HcE_L
+   f058 HcEgH
+   f066 D$(I
+   f088 D$0H
+   f08d D$ H
+   f285 H;XXs
+   f2c2 H;xXu5
+   f2f4 \$0H
+   f369 p WH
+   f3ba T$@L
+   f3df D$@H
+   f3fa D$ H
+   f407 \$`I
+   f42e 9csm
+   f43c A - 
+   f44f t7HcP
+   f4f9 ?RCC
+   f501 ?MOC
+   f509 ?csm
+   f527 \$03
+   f5f5 \$0H
+   f5fa t$8H
+   f5ff |$@H
+   f6b7 t$ WH
+   f6ee T$ H
+   f6fc D$ H
+   f71a |$(L
+   f71f L$(H
+   f72e \$8H
+   f733 D$@D
+   f742 \$pH
+   f747 t$xH
+   f7e1 t=L;
+   f884 ffff
+   f8b2 ffffff
+   f92b A	H+
+   fac1 \$0H
+   fac6 t$8H
+   fc3f AUAVAWH
+   fca1 u	9{
+   fd80 u4I9}(
+   fdb5 ;I9}(tiH
+   fdf9 \$PH
+   fdfe t$XH
+   fe03 |$`H
+   fe09 0A_A^A]
+   fedb \$0H
+   fee0 t$8H
+   fee5 |$@H
+   ff03 UVWATAUAVAWH
+   ff8a L$PI
+   ff92 |$HH
+   ff9f |$0L
+   ffa4 l$(H
+   ffbc `A_A^A]A\_^]
+   ffcc @USVWATAUAVAWH
+  1000f T$xI
+  100bd ;csm
+  100d3 C - 
+  1011f ;csm
+  1012d C - 
+  101a0 ;csm
+  101b6 C - 
+  101de D$(H
+  101ea t$ D
+  10223 D$hA
+  10264 E0E3
+  102b4 K0HcQ
+  102d1 D$pHc
+  102fa d$dH
+  1030b d$dD;d$lta
+  10328 T$xM
+  1032f D$XH
+  1033a D$PH
+  1034d D$@H
+  10356 D$8H
+  1035f d$0H
+  10364 D$(L
+  1040f L$h;M
+  10461 d$8M
+  10468 D$0I
+  1046f |$(H
+  104a1 A_A^A]A\_^[]
+  104f8 @USVWATAUAVAWH
+  1053e D$pL
+  1057d >MOC
+  10585 >RCC
+  1058e D$pL
+  10596 D$xI
+  1059e |$8H
+  105a6 D$0D
+  105ab d$(L
+  105dc d$(H
+  105e8 t$ E
+  10626 D$`A
+  106cf @uIH
+  106d4 D$pL
+  106dc D$xI
+  106f1 D$HH
+  106fa d$@H
+  106ff D$8H
+  1070e D$(L
+  1071d D$hL
+  107b5 L$`;M
+  107c3 M(H3
+  107d4 A_A^A]A\_^[]
+  107f9 x AVH
+  10884 tK9_
+  1090c \$0H
+  10911 l$8H
+  10916 t$@H
+  1091b |$HH
+  10939 x AVH
+  109c5 tK9_
+  10a51 \$0H
+  10a56 l$8H
+  10a5b t$@H
+  10a60 |$HH
+  10a7b WAVAWH
+  10ab6 9p@u+
+  10abc ;csm
+  10ac1 t#D9
+  10c19 L$PH
+  10c24 9t$Pu	
+  10c34 ;csm
+  10c4c C09p
+  10c5d C0HcH
+  10c74 L$8M
+  10c87 L$0I
+  10c95 L$(H
+  10cb5 D$8M
+  10cc6 D$0H
+  10cd4 D$(H
+  10cfd A_A^_
+  10d2f IH9B
+  10d34 tEHcR
+  10ec3 SVWATAUAWH
+  10f20 D$0H
+  10f39 D$PL
+  10f46 D$pH
+  10f9f D$@H
+  10fbf L$8A
+  10fda D$(H
+  10fe8 D$(H
+  10ffb \$(I
+  1100b |$0D
+  11056 D$8L
+  1107d \$(L
+  11082 l$HH
+  11087 |$0D
+  11094 d$@I
+  110a7 >csm
+  110b5 F - 
+  11109 A_A]A\_^[
+  111d8 Ic	I
+  11243 < u\A
+  112cf A A+
+  112db B(I9A(u
+  112f9 I A+
+  11353 \$0H
+  1135f SVWATAUAVAWH
+  11395 L$pH
+  1139a L$`H
+  1139f T$xD
+  113b1 D$hH
+  11409 t@HcS
+  11465 D$0H
+  1146a T$8H
+  11477 D$PH
+  1147c T$XH
+  11481 D$PH
+  11486 D$ L
+  1148b L$0E
+  114c3 t$8L;
+  114cf L;t$X
+  114dc T$8H
+  114eb t$8H
+  11500 (D$0f
+  1150f T$8H
+  11522 t$8H
+  11527 D$0H
+  1152c D$ D
+  11573 L$@E
+  115a2 D$`H
+  115e7 t$DL
+  115ec |$pH
+  115f1 |$xD
+  11630 A_A^A]A\_^[
+  11650 t$ WATAUAVAWH
+  11686 E0Lc`
+  1169d E0HcH
+  116aa ~THc
+  116d2 T$XL
+  1170d \$PA
+  11715 l$`H
+  1171a t$hH
+  11720  A_A^A]A\_
+  1174d 9)~P3
+  117a5 \$0H
+  117aa l$8H
+  117af t$@H
+  11887 UVWATAUAVAWH
+  118b6 99~CE
+  118e0 T$`H
+  118fa d$xI
+  11939  A_A^A]A\_^]
+  11959 |$`I
+  11991 D$ f
+  119a5 L$ H
+  119c9 D$ f
+  119de L$ H
+  11a01 \$@H
+  11a06 t$HH
+  11a96 L$0H
+  11a9b T$8D
+  11aa0 D$@H
+  11aba T$8H
+  11ae6 L$0H
+  11aeb T$8D
+  11af0 D$@H
+  11b16 L$0H
+  11b1b T$8H
+  11b20 T$8H
+  11b46 L$0H
+  11b4b T$8L
+  11b50 D$@D
+  11b55 L$HE
+  11b74 T$8A
+  11b99 t#eH
+  11bff  v.H+
+  120f9 x AVH
+  12154 \$0H
+  12159 l$8H
+  1215e t$@H
+  12163 |$HH
+  12185 x AVH
+  121da \$0H
+  121df l$8H
+  121e4 t$@H
+  121e9 |$HH
+  123cc T$ L
+  123ee @SUH
+  1244f D$ L
+  1248d @SUH
+  124b5 8csm
+  12552 @SUH
+  12573 ;csm
+  12581 C - 
+  12df8 bad allocation
+  12f48 bad exception
+  13660 __based(
+  13670 __cdecl
+  13678 __pascal
+  13688 __stdcall
+  13698 __thiscall
+  136a8 __fastcall
+  136b8 __vectorcall
+  136c8 __clrcall
+  136d4 __eabi
+  136e0 __swift_1
+  136f0 __swift_2
+  13700 __ptr64
+  13708 __restrict
+  13718 __unaligned
+  13728 restrict(
+  13734  new
+  13740  delete
+  13768 operator
+  137f0 `vftable'
+  13800 `vbtable'
+  13810 `vcall'
+  13818 `typeof'
+  13828 `local static guard'
+  13840 `string'
+  13850 `vbase destructor'
+  13868 `vector deleting destructor'
+  13888 `default constructor closure'
+  138a8 `scalar deleting destructor'
+  138c8 `vector constructor iterator'
+  138e8 `vector destructor iterator'
+  13908 `vector vbase constructor iterator'
+  13930 `virtual displacement map'
+  13950 `eh vector constructor iterator'
+  13978 `eh vector destructor iterator'
+  13998 `eh vector vbase constructor iterator'
+  139c0 `copy constructor closure'
+  139e0 `udt returning'
+  139f4 `RTTI
+  13a00 `local vftable'
+  13a10 `local vftable constructor closure'
+  13a34  new[]
+  13a40  delete[]
+  13a50 `omni callsig'
+  13a60 `placement delete closure'
+  13a80 `placement delete[] closure'
+  13aa0 `managed vector constructor iterator'
+  13ac8 `managed vector destructor iterator'
+  13af0 `eh vector copy constructor iterator'
+  13b18 `eh vector vbase copy constructor iterator'
+  13b48 `dynamic initializer for '
+  13b68 `dynamic atexit destructor for '
+  13b90 `vector copy constructor iterator'
+  13bb8 `vector vbase copy constructor iterator'
+  13be8 `managed vector copy constructor iterator'
+  13c18 `local static thread guard'
+  13c38 operator "" 
+  13c48 operator co_await
+  13c60 operator<=>
+  13c70  Type Descriptor'
+  13c88  Base Class Descriptor at (
+  13ca8  Base Class Array'
+  13cc0  Class Hierarchy Descriptor'
+  13ce0  Complete Object Locator'
+  13d00 `anonymous namespace'
+  13d18 ESIF_DATA_ANGLE
+  13d28 ESIF_DATA_AUTO
+  13d38 ESIF_DATA_BINARY
+  13d50 ESIF_DATA_BLOB
+  13d60 ESIF_DATA_DECIBEL
+  13d78 ESIF_DATA_DSP
+  13d88 ESIF_DATA_ENUM
+  13d98 ESIF_DATA_FREQUENCY
+  13db0 ESIF_DATA_GUID
+  13dc0 ESIF_DATA_HANDLE
+  13dd8 ESIF_DATA_INSTANCE
+  13df0 ESIF_DATA_INT16
+  13e00 ESIF_DATA_INT32
+  13e10 ESIF_DATA_INT64
+  13e20 ESIF_DATA_INT8
+  13e30 ESIF_DATA_IPV4
+  13e40 ESIF_DATA_IPV6
+  13e50 ESIF_DATA_JSON
+  13e60 ESIF_DATA_PERCENT
+  13e78 ESIF_DATA_POINTER
+  13e90 ESIF_DATA_POWER
+  13ea0 ESIF_DATA_QUALIFIER
+  13eb8 ESIF_DATA_REGISTER
+  13ed0 ESIF_DATA_STRING
+  13ee8 ESIF_DATA_STRUCTURE
+  13f00 ESIF_DATA_TABLE
+  13f10 ESIF_DATA_TEMPERATURE
+  13f28 ESIF_DATA_TIME
+  13f38 ESIF_DATA_UINT16
+  13f50 ESIF_DATA_UINT32
+  13f68 ESIF_DATA_UINT64
+  13f80 ESIF_DATA_UINT8
+  13f90 ESIF_DATA_UNICODE
+  13fa8 ESIF_DATA_VOID
+  13fb8 ESIF_DATA_XML
+  13fd0 ESIF_OK
+  13fd8 ESIF_I_ACPI_TRIP_POINT_NOT_PRESENT
+  14000 ESIF_I_ACPI_OBJECT_NOT_PRESENT
+  14020 ESIF_I_AGAIN
+  14030 ESIF_I_MSR_AFFINITY
+  14048 ESIF_I_INIT_PAUSED
+  14060 ESIF_I_NO_LEGACY_SUPPORT
+  14080 ESIF_E_NOT_IMPLEMENTED
+  14098 ESIF_E_NO_LOWER_FRAMEWORK
+  140b8 ESIF_E_NOT_SUPPORTED
+  140d0 ESIF_E_UNSPECIFIED
+  140e8 ESIF_E_INVALID_HANDLE
+  14100 ESIF_E_ITERATION_DONE
+  14118 ESIF_E_STOP_POLL
+  14130 ESIF_E_ORDERED_INSERT
+  14148 ESIF_E_API_ERROR
+  14160 ESIF_E_MAXIMUM_CAPACITY_REACHED
+  14180 ESIF_E_DISABLED
+  14190 ESIF_E_NOT_INITIALIZED
+  141a8 ESIF_E_UNSUPPORTED_CLIENT_SDK
+  141c8 ESIF_E_NO_ACPI_SUPPORT
+  141e0 ESIF_E_NO_ACPII_SUPPORT
+  141f8 ESIF_E_NO_ACPI5_SUPPORT
+  14210 ESIF_E_ACPI_RESULT_TYPE
+  14228 ESIF_E_ACPI_REQUEST_TYPE
+  14248 ESIF_E_ACPI_EVAL_FAILURE
+  14268 ESIF_E_ACPI_OBJECT_NOT_FOUND
+  14288 ESIF_E_UNSUPPORTED_ACPI_NOTIFY_EVENT
+  142b0 ESIF_E_ACTION_NOT_IMPLEMENTED
+  142d0 ESIF_E_OVERFLOWED_RESULT_TYPE
+  142f0 ESIF_E_UNSUPPORTED_ACTION_TYPE
+  14310 ESIF_E_UNSUPPORTED_REQUEST_DATA_TYPE
+  14338 ESIF_E_UNSUPPORTED_RESULT_DATA_TYPE
+  14360 ESIF_E_INVALID_REQUEST_TYPE
+  14380 ESIF_E_XFORM_NOT_AVAILABLE
+  143a0 ESIF_E_REQUEST_DATA_OUT_OF_BOUNDS
+  143c8 ESIF_E_ACTION_ALREADY_STARTED
+  143e8 ESIF_E_APP_ALREADY_STARTED
+  14408 ESIF_E_NEED_LARGER_BUFFER
+  14428 ESIF_E_NEED_BINARY_BUFFER
+  14448 ESIF_E_REQ_SIZE_TYPE_MISTMATCH
+  14468 ESIF_E_COMPRESSION_ERROR
+  14488 ESIF_E_CALLBACK_IS_NULL
+  144a0 ESIF_E_COMMAND_DATA_INVALID
+  144c0 ESIF_E_DSP_ALREADY_LOADED
+  144e0 ESIF_E_CPC_SHORT
+  144f8 ESIF_E_CPC_SIZE_INVALID
+  14510 ESIF_E_CPC_SIGNATURE
+  14528 ESIF_E_CPC_PRIMITIVE_SIZE_INVALID
+  14550 ESIF_E_IPC_DATA_INVALID
+  14568 ESIF_E_NO_MEMORY
+  14580 ESIF_E_NO_CREATE
+  14598 ESIF_E_NO_MMIO_SUPPORT
+  145b0 ESIF_E_NO_MBI_SUPPORT
+  145c8 ESIF_E_MSR_IO_FAILURE
+  145e0 ESIF_E_MSR_MULTI_VALUES
+  145f8 ESIF_E_MSR_AFFINITY
+  14610 ESIF_E_PARTICIPANT_NOT_FOUND
+  14630 ESIF_E_PARAMETER_IS_NULL
+  14650 ESIF_E_PARAMETER_IS_OUT_OF_BOUNDS
+  14678 ESIF_E_NULL_PRIMITIVE
+  14690 ESIF_E_NEED_DSP
+  146a0 ESIF_E_PRIMITIVE_ACTION_FAILURE
+  146c0 ESIF_E_PRIMITIVE_DST_UNAVAIL
+  146e0 ESIF_E_PRIMITIVE_NOT_FOUND_IN_DSP
+  14708 ESIF_E_OPCODE_NOT_IMPLEMENTED
+  14728 ESIF_E_PRIMITIVE_NO_ACTION_SUCCESSFUL
+  14750 ESIF_E_PRIMITIVE_NO_ACTION_AVAIL
+  14778 ESIF_E_PRIMITIVE_SUR_NOT_FOUND_IN_DSP
+  147a0 ESIF_E_UNSUPPORTED_REQUEST_TEMP_TYPE
+  147c8 ESIF_E_UNSUPPORTED_RESULT_TEMP_TYPE
+  147f0 ESIF_E_TIMEOUT
+  14800 ESIF_E_NOT_TABLE
+  14818 ESIF_E_UNSUPPORTED_REQUEST_POWER_TYPE
+  14840 ESIF_E_UNSUPPORTED_RESULT_POWER_TYPE
+  14868 ESIF_E_NEED_ALGORITHM
+  14880 ESIF_E_UNSUPPORTED_ALGORITHM
+  148a0 ESIF_E_NOT_FOUND
+  148b8 ESIF_E_READONLY
+  148c8 ESIF_E_IO_ERROR
+  148d8 ESIF_E_IO_OPEN_FAILED
+  148f0 ESIF_E_IO_DELETE_FAILED
+  14908 ESIF_E_IO_HASH_FAILED
+  14920 ESIF_E_IO_INVALID_NAME
+  14938 ESIF_E_IO_ALREADY_EXISTS
+  14958 ESIF_E_WS_DISC
+  14968 ESIF_E_WS_INIT_FAILED
+  14980 ESIF_E_WS_SOCKET_ERROR
+  14998 ESIF_E_WS_SERVER_ERROR
+  149b0 ESIF_E_WS_INVALID_ADDR
+  149c8 ESIF_E_WS_ALREADY_STARTED
+  149e8 ESIF_E_WS_INCOMPLETE
+  14a00 ESIF_E_WS_INVALID_REQUEST
+  14a20 ESIF_E_WS_UNAUTHORIZED
+  14a38 ESIF_E_UNSUPPORTED_REQUEST_TIME_TYPE
+  14a60 ESIF_E_UNSUPPORTED_RESULT_TIME_TYPE
+  14a88 ESIF_E_UNSUPPORTED_REQUEST_PERCENT_TYPE
+  14ab0 ESIF_E_UNSUPPORTED_RESULT_PERCENT_TYPE
+  14ad8 ESIF_E_IFACE_DISABLED
+  14af0 ESIF_E_IFACE_NOT_SUPPORTED
+  14b10 ESIF_E_EVENT_NOT_FOUND
+  14b28 ESIF_E_EVENT_FILTERED
+  14b40 ESIF_E_INVALID_ARGUMENT_COUNT
+  14b60 ESIF_E_INVALID_PARTICIPANT_ID
+  14b80 ESIF_E_INVALID_DOMAIN_ID
+  14ba0 ESIF_E_INVALID_CAPABILITY_MASK
+  14bc0 ESIF_E_SESSION_DISCONNECTED
+  14be0 ESIF_E_SESSION_REQUEST_FAILED
+  14c00 ESIF_E_SESSION_ALREADY_STARTED
+  14c20 ESIF_E_SESSION_PERMISSION_DENIED
+  14c48 ESIF_E_ABAT_ERRORS_RSVD
+  14c60 ESIF_EVENT_NONE
+  14c70 ESIF_EVENT_DTT_ACTIVE_RELATIONSHIP_TABLE_CHANGED
+  14ca8 ESIF_EVENT_DTT_THERMAL_RELATIONSHIP_TABLE_CHANGED
+  14ce0 ESIF_EVENT_FOREGROUND_APP_CHANGED
+  14d08 ESIF_EVENT_PARTICIPANT_SUSPEND
+  14d28 ESIF_EVENT_PARTICIPANT_RESUME
+  14d48 ESIF_EVENT_CORE_CAPABILITY_CHANGED
+  14d70 ESIF_EVENT_DTT_DISPLAY_CAPABILITY_CHANGED
+  14da0 ESIF_EVENT_DTT_DISPLAY_STATUS_CHANGED
+  14dc8 ESIF_EVENT_PERF_CAPABILITY_CHANGED
+  14df0 ESIF_EVENT_PERF_CONTROL_CHANGED
+  14e10 ESIF_EVENT_POWER_CAPABILITY_CHANGED
+  14e38 ESIF_EVENT_DTT_PRIORITY_CHANGED
+  14e58 ESIF_EVENT_TEMP_THRESHOLD_CROSSED
+  14e80 ESIF_EVENT_PARTICIPANT_SPEC_INFO_CHANGED
+  14eb0 ESIF_EVENT_PARTICIPANT_CREATE
+  14ed0 ESIF_EVENT_PARTICIPANT_UNREGISTER
+  14ef8 ESIF_EVENT_PARTICIPANT_SHUTDOWN
+  14f18 ESIF_EVENT_ACPI
+  14f28 ESIF_EVENT_DTT_PASSIVE_TABLE_CHANGED
+  14f50 ESIF_EVENT_DISPLAY_ORIENTATION_CHANGED
+  14f78 ESIF_EVENT_DEVICE_ORIENTATION_CHANGED
+  14fa0 ESIF_EVENT_MOTION_CHANGED
+  14fc0 ESIF_EVENT_DTT_SYSTEM_COOLING_POLICY_CHANGED
+  14ff0 ESIF_EVENT_RF_PROFILE_CHANGED
+  15010 ESIF_EVENT_RF_CONNECTION_STATUS_CHANGED
+  15038 ESIF_EVENT_LOG_VERBOSITY_CHANGED
+  15060 ESIF_EVENT_POWER_SOURCE_CHANGED
+  15080 ESIF_EVENT_DRIVER_TEMP_THRESHOLD_INTERRUPT
+  150b0 ESIF_EVENT_DRIVER_SUSPEND
+  150d0 ESIF_EVENT_DRIVER_RESUME
+  150f0 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_CONDITIONS_TABLE_CHANGED
+  15130 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_ACTIONS_TABLE_CHANGED
+  15170 ESIF_EVENT_OS_POWER_SOURCE_CHANGED
+  15198 ESIF_EVENT_OS_LID_STATE_CHANGED
+  151b8 ESIF_EVENT_OS_BATTERY_PERCENT_CHANGED
+  151e0 ESIF_EVENT_OS_PLATFORM_TYPE_CHANGED
+  15208 ESIF_EVENT_OS_DOCK_MODE_CHANGED
+  15228 ESIF_EVENT_OEM_VARS_CHANGED
+  15248 ESIF_EVENT_DTT_VIRTUAL_SENSOR_CALIB_TABLE_CHANGED
+  15280 ESIF_EVENT_DTT_VIRTUAL_SENSOR_POLLING_TABLE_CHANGED
+  152b8 ESIF_EVENT_DTT_VIRTUAL_SENSOR_RECALC_CHANGED
+  152e8 ESIF_EVENT_BATTERY_STATUS_CHANGED
+  15310 ESIF_EVENT_BATTERY_INFORMATION_CHANGED
+  15338 ESIF_EVENT_PLATFORM_BATTERY_STEADY_STATE_CHANGED
+  15370 ESIF_EVENT_PLATFORM_POWER_SOURCE_CHANGED
+  153a0 ESIF_EVENT_CHARGER_TYPE_CHANGED
+  153c0 ESIF_EVENT_PLATFORM_REST_OF_POWER_CHANGED
+  153f0 ESIF_EVENT_DTT_POWER_BOSS_CONDITIONS_TABLE_CHANGED
+  15428 ESIF_EVENT_DTT_POWER_BOSS_ACTIONS_TABLE_CHANGED
+  15458 ESIF_EVENT_DTT_POLICY_LOADED_UNLOADED
+  15480 ESIF_EVENT_DTT_POLICY_ACTIVITY_LOGGING_ENABLED
+  154b0 ESIF_EVENT_DTT_POLICY_ACTIVITY_LOGGING_DISABLED
+  154e0 ESIF_EVENT_DTT_PARTICIPANT_ACTIVITY_LOGGING_ENABLED
+  15518 ESIF_EVENT_DTT_PARTICIPANT_ACTIVITY_LOGGING_DISABLED
+  15550 ESIF_EVENT_DTT_PARTICIPANT_CONTROL_ACTION
+  15580 ESIF_EVENT_MAX_BATTERY_POWER_CHANGED
+  155a8 ESIF_EVENT_OS_POWERSCHEME_PERSONALITY_CHANGED
+  155d8 ESIF_EVENT_OS_MOBILE_NOTIFICATION
+  15600 ESIF_EVENT_EMERGENCY_CALL_MODE_TABLE_CHANGED
+  15630 ESIF_EVENT_APP_LOADED
+  15648 ESIF_EVENT_APP_UNLOADED
+  15660 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_PARTICIPANT_CONDITION_TABLE_CHANGED
+  156a8 ESIF_EVENT_ACTION_LOADED
+  156c8 ESIF_EVENT_ACTION_UNLOADED
+  156e8 ESIF_EVENT_DTT_PID_ALGORITHM_TABLE_CHANGED
+  15718 ESIF_EVENT_DTT_POWER_BOSS_MATH_TABLE_CHANGED
+  15748 ESIF_EVENT_APP_UNLOADING
+  15768 ESIF_EVENT_DTT_ACTIVE_CONTROL_POINT_RELATIONSHIP_TABLE_CHANGED
+  157a8 ESIF_EVENT_PARTICIPANT_UNREGISTER_COMPLETE
+  157d8 ESIF_EVENT_DTT_SUPPORTED_POLICIES_CHANGED
+  15808 ESIF_EVENT_LF_UNLOADED
+  15820 ESIF_EVENT_ENERGY_THRESHOLD_CROSSED
+  15848 ESIF_EVENT_DTT_POWER_SHARING_ALGORITHM_TABLE_CHANGED
+  15880 ESIF_EVENT_DTT_WORKLOAD_HINT_CONFIGURATION_CHANGED
+  158b8 ESIF_EVENT_PRIMARY_PARTICIPANT_ARRIVED
+  158e0 ESIF_EVENT_FAN_CAPABILITIES_CHANGED
+  15908 ESIF_EVENT_DTT_ALIVE_REQUEST
+  15928 ESIF_EVENT_OS_MIXED_REALITY_MODE_CHANGED
+  15958 ESIF_EVENT_BATTERY_COUNT_NOTIFICATION
+  15980 ESIF_EVENT_OS_SCREEN_STATE_CHANGED
+  159a8 ESIF_EVENT_OS_USER_PRESENCE_CHANGED
+  159d0 ESIF_EVENT_BATTERY_HIGH_FREQUENCY_IMPEDANCE_CHANGED
+  15a08 ESIF_EVENT_BATTERY_NO_LOAD_VOLTAGE_CHANGED
+  15a38 ESIF_EVENT_BATTERY_STATE_OF_CHARGE_CHANGED
+  15a68 ESIF_EVENT_BATTERY_TEMPERATURE_CHANGED
+  15a90 ESIF_EVENT_DTT_VOLTAGE_THRESHOLD_MATH_TABLE_CHANGED
+  15ac8 ESIF_EVENT_OS_POWER_SLIDER_VALUE_CHANGED
+  15af8 ESIF_EVENT_WORKLOAD_CLASSIFICATION_CHANGED
+  15b28 ESIF_EVENT_DTT_POWER_SHARING_ALGORITHM_TABLE_2_CHANGED
+  15b60 ESIF_EVENT_OS_GAME_MODE_CHANGED
+  15b80 ESIF_EVENT_SESSION_STATE_CHANGED
+  15ba8 ESIF_EVENT_SENSOR_USER_PRESENCE_CHANGED
+  15bd0 ESIF_EVENT_PLATFORM_USER_PRESENCE_CHANGED
+  15c00 ESIF_EVENT_EXTERNAL_MONITOR_CONNECTION_STATE_CHANGED
+  15c38 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_INSTANCE_CHANGED
+  15c70 ESIF_EVENT_PARTICIPANT_CREATE_COMPLETE
+  15c98 ESIF_EVENT_DTT_EPP_SENSITIVITY_HINT_CHANGED
+  15cc8 ESIF_EVENT_OS_USER_INTERACTION_CHANGED
+  15cf0 ESIF_EVENT_FOREGROUND_BACKGROUND_RATIO_CHANGED
+  15d20 ESIF_EVENT_SENSOR_MODE_CHANGED
+  15d40 ESIF_EVENT_USER_PRESENCE_CORRELATION_STATUS_CHANGED
+  15d78 ESIF_EVENT_DISPLAY_OFF
+  15d90 ESIF_EVENT_DISPLAY_ON
+  15da8 ESIF_EVENT_DTT_INTELLIGENT_THERMAL_MANAGEMENT_TABLE_CHANGED
+  15de8 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_WAKE
+  15e18 ESIF_EVENT_ONLOOKER_SENSOR_STATUS_CHANGED
+  15e48 ESIF_EVENT_ONLOOKER_SENSOR_HUMAN_COUNT_CHANGED
+  15e78 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_DISTANCE_CHANGED
+  15eb0 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_STATUS_CHANGED
+  15ee8 ESIF_EVENT_APP_BROADCAST
+  15f08 ESIF_EVENT_WINDOWS_LOW_POWER_MODE_ENTRY
+  15f30 ESIF_EVENT_WINDOWS_LOW_POWER_MODE_EXIT
+  15f58 ESIF_EVENT_APP_BROADCAST_UNPRIVILEGED
+  15f80 ESIF_EVENT_TPG_POWER_STATE_CHANGED
+  15fa8 ESIF_EVENT_COLLABORATION_CHANGED
+  15fd0 ESIF_EVENT_NUM_FACES_ENROLLED_CHANGED
+  15ff8 ESIF_EVENT_FACE_ID_CAPABILITY_SUPPORT_CHANGED
+  16028 ESIF_EVENT_FAN_SPEED_THRESHOLD_CROSSED
+  16050 ESIF_EVENT_ACTION_UNLOAD_REQUEST
+  16078 ESIF_EVENT_TPG_TPP_LIMIT_CHANGED
+  160a0 ESIF_EVENT_SOC_WORKLOADTYPE_CHANGED
+  160c8 ESIF_EVENT_SOC_POWER_FLOOR_CHANGED
+  160f0 ESIF_EVENT_PCIE_THROTTLE_REQUESTED
+  16118 ESIF_EVENT_PROCESS_LOAD_NOTIFICATION
+  16140 ESIF_EVENT_SYSTEM_IN_BAG
+  16160 ESIF_EVENT_IP_ALIGNMENT_STATE_CHANGED
+  16188 ESIF_EVENT_SESSION_DISCONNECTED
+  161a8 Info: Entry
+  161c0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\upe_iface.c
+  16210 GetActionInterface
+  16228 Warning: Action interface pointer is NULL
+  16260 Warning: Interface not supported: Type = %d, size = %d; Req %d:%d
+  162a4 WWAN
+  162b0 WWAN Action
+  162c0 Info: 
+  162c7 UPE INTERFACE
+  162d5   Version: %d
+  162e3   Size: %d
+  162ee   Type: %d
+  162f9   Name: %s
+  16304   Desc: %s
+  1630f   Action version: %d
+  16328 Info: Exit status = %s(%d)
+  16348 ActionCreate
+  16360 Warning: Interface not supported: Type = %d, size = %d, ver = %d; Req %d:%d:%d
+  163b0 Info: Changing trace level to %d
+  163d8 Info: Changed trace level to %d
+  16400 Warning: ESIF access pointer is NULL
+  16428 Info: 
+  1642f CREATED UPE ACTION
+  16442   UPE Ctx: %p
+  16458 ActionDestroy
+  16468 Warning: Required input parameter is NULL
+  16498 ActionGet
+  164b0 Warning: Response buffer size/type mismatch: Len = %d, Type = %s
+  164f8 Warning: P1 buffer too small: %d
+  16520 Debug: Executing UPE GET Action: 0x%08X
+  16548 Warning: ExecuteGetAction failed (0x%x): %d
+  16578 Debug: Response length: %d
+  16598 Debug: Exit status = %s(%d)
+  165b8 ActionSet
+  165d0 Warning: Request buffer size/type mismatch: Len = %d, Type = %s
+  16610 Debug: Executing UPE SET Action:  0x%08X
+  16640 Warning: ExecuteSetAction failed (0x%x): %d
+  16670 Warning: Data buffer size/type mismatch: Len = %d, Type = %s
+  166b0 ActionReceiveEvent
+  166c8 Debug: Received %s event
+  166e8 Warning: Data buffer too small: Len = %d
+  16718 Info: Trace level changed to %d
+  16740 Warning: Send event pointer not available
+  16770 ActionSendEvent
+  16780 Debug: Sending %s event to ESIF
+  167a0 Warning: Event registration function pointer not initialized
+  167e0 ActionRegisterEvent
+  167f8 Debug: WWAN UPE is registering for event: %s 
+  16830 Warning: Trying to unregister event but registration function pointer not initialized
+  16888 ActionUnregisterEvent
+  168a0 Debug: WWAN UPE is unregistering for event: %s 
+  168d8 Warning: Primitive execution function pointer not initialized
+  16918 ActionExecutePrimitive
+  16930 Debug: Executing primitive: PartID 0x%016llX, PrimID %d, Instance %d
+  16978 %s:[%s@%s#%d]<%llu ms>: 
+  169f8 INT3408
+  16a00 ESIF_DOMAIN_TYPE_INVALID
+  16a20 ESIF_DOMAIN_TYPE_PROCESSOR
+  16a40 ESIF_DOMAIN_TYPE_GRAPHICS
+  16a60 ESIF_DOMAIN_TYPE_MEMORY
+  16a78 ESIF_DOMAIN_TYPE_TEMPERATURE
+  16a98 ESIF_DOMAIN_TYPE_FAN
+  16ab0 ESIF_DOMAIN_TYPE_CHIPSET
+  16ad0 ESIF_DOMAIN_TYPE_ETHERNET
+  16af0 ESIF_DOMAIN_TYPE_WIRELESS
+  16b10 ESIF_DOMAIN_TYPE_AHCI
+  16b28 ESIF_DOMAIN_TYPE_MULTIFUNCTION
+  16b48 ESIF_DOMAIN_TYPE_DISPLAY
+  16b68 ESIF_DOMAIN_TYPE_BATTERYCHARGER
+  16b88 ESIF_DOMAIN_TYPE_BATTERY
+  16ba8 ESIF_DOMAIN_TYPE_AUDIO
+  16bc0 ESIF_DOMAIN_TYPE_OTHER
+  16bd8 ESIF_DOMAIN_TYPE_WWAN
+  16bf0 ESIF_DOMAIN_TYPE_POWER
+  16c08 ESIF_DOMAIN_TYPE_THERMISTOR
+  16c28 ESIF_DOMAIN_TYPE_INFRARED
+  16c48 ESIF_DOMAIN_TYPE_VIRTUAL
+  16c68 ESIF_DOMAIN_TYPE_AMBIENT
+  16c88 ESIF_DOMAIN_TYPE_CAM2D
+  16ca0 ESIF_DOMAIN_TYPE_NVME
+  16cb8 ESIF_DOMAIN_TYPE_DSX
+  16cd0 ESIF_DOMAIN_TYPE_RFEM
+  16ce8 ESIF_DOMAIN_TYPE_M2CNV
+  16d00 ESIF_DOMAIN_TYPE_SOCCNV
+  16d18 ESIF_DOMAIN_TYPE_IVCAM
+  16d30 ESIF_DOMAIN_TYPE_DGFXCORE
+  16d50 ESIF_DOMAIN_TYPE_DGFXMEM
+  16d70 ESIF_DOMAIN_TYPE_DGFXMCP
+  16d90 ESIF_DOMAIN_TYPE_WWANANALOG
+  16db0 ESIF_DOMAIN_TYPE_WWANDIGITAL
+  16dd0 ESIF_DOMAIN_TYPE_WWANRFIM
+  16df0 ESIF_DOMAIN_TYPE_IDGFXCORE
+  16e10 ESIF_DOMAIN_TYPE_IDGFX2
+  16e28 ESIF_DOMAIN_TYPE_NVDGX
+  16e40 ESIF_DOMAIN_TYPE_PCIE
+  16e58 ESIF_DOMAIN_TYPE_VPU
+  16e70 ESIF_DOMAIN_TYPE_IPU
+  16e88 ESIF_DOMAIN_TYPE_UBAT
+  16ea0 ESIF_DOMAIN_TYPE_MANAGER
+  16ec0 ESIF_DOMAIN_TYPE_ALL
+  16ed8 ESIF_DOMAIN_TYPE_
+  16ef0 Debug: Initializing Com
+  16f10 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\wwan_action.cpp
+  16f68 InitializeAction
+  16f80 Warning: CWwanMbimIntfc CreateInstance failed (0x%x)
+  16fb8 Warning: CWwanMbnSinks CreateInstance failed (0x%x)
+  16ff0 Warning: CWwanDeviceMgr CreateInstance failed (0x%x)
+  17028 Warning: WWAN Analog InitDevice failed (0x%x)
+  17058 Warning: WWAN Digital InitDevice failed (0x%x)
+  17088 Warning: WWAN RF InitDevice failed (0x%x)
+  170b8 Info: g_wwanMbimThread closed
+  170d8 UnInitializeAction
+  170f0 Warning: No device manager pointer
+  17118 ExecuteGetAction
+  17130 Warning: No interface pointer
+  17150 Warning: MBIM is not initialized
+  17178 Info: GetDevice failed
+  17190 Warning: AssociateParticipant failed (0x%x)
+  171c0 Debug: AssociateParticipant succeed (0x%x)
+  171f0 Warning: ExecuteGetAction failed(opcode:0x%x, rc:0x%x)
+  17228 ExecuteSetAction
+  17240 Warning: ExecuteSetAction failed(opcode:0x%x, rc:0x%x)
+  17280 Debug: Re-malloc: original buffer size %u; New buffer size %u byte
+  172c8 IsAutoEnumerationEnabled
+  172e8 Error: Failed to re-allocate larger response buffer
+  17320 Debug: Primitive failure, enumeration disallowed
+  17358 Debug: Empty list present, assuming enumeration allowed
+  173a0 Debug: Auto-enumeration disabled, participant will not be created.
+  173e8 CreateWwanParticipant
+  17400 WWAG
+  17408 WWAN Analog Device
+  17420 CNJR.%s
+  17428 WWDG
+  17430 WWAN Digital Device
+  17444 WWRF
+  17450 WWAN RF Device
+  17460 Warning: Incorrect type = %d
+  17480 /sys/class/thermal/
+  17498 EsifWwanUpe_MbimIntThread
+  174b8 Warning: MBIM Initialize failed (0x%x). Waiting for %d ms
+  174f8 Info: g_wwanMbimThreadExitFlag is TRUE. Exiting...
+  17530 Warning: MBIM is not acive
+  17550 Unknown exception
+  17568 bad array new length
+  17580 map/set too long
+  175a0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\wwan_device_mgr.cpp
+  175f8 CWwanDeviceMgr::CreateInstance
+  17618 Info: m_pInst != NULL
+  17630 Warning: Failed to allocate m_wwanAnalogDev
+  17660 Warning: Failed to allocate m_wwanDigitalDev
+  17690 Warning: Unsupported pType(0x%x)
+  176b8 CWwanDeviceMgr::InitDevice
+  176d8 Info: Initializing RFIM Device
+  176f8 CWwanDeviceMgr::InitRFIMDevice
+  17718 Warning: m_wwanRfimDevPtr == NULL
+  17740 Warning: ActivateAdpClk failed(0x%x)
+  17768 Info: Initializing Thermal Analog Device
+  17798 CWwanDeviceMgr::InitThermalAnalogDevice
+  177c0 Info: m_wwanAnalogDevPtr == NULL
+  177e8 Info: Failed to discover thermal proxy supported devices 
+  17828 Info: Failed to discover devices 
+  17850 Info: Initializing Thermal Digital Device
+  17880 CWwanDeviceMgr::InitThermalDigitalDevice
+  178b0 Info: m_wwanDigitalDevPtr == NULL
+  178d8 Warning: GET_PARTICIPANT_TYPE failed (0x%x)
+  17908 CWwanDeviceMgr::GetParticipantType
+  17930 Warning: m_wwanAnalogDevPtr == NULL
+  17958 CWwanDeviceMgr::AssociateParticipant
+  17980 Info: Associated WWAN Analog Participant(%d, %p) with pType: %d
+  179c8 Warning: m_wwanDigitalDevPtr == NULL
+  179f0 Info: Associated WWAN Digital Participant(%d, %p) with pType: %d
+  17a38 Info: Associated WWAN RFIM Participant(%d, %p) with pType: %d
+  17a78 Warning: Unsupported pType (0x%x)
+  17ab0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\wwan_mbim_interface.cpp
+  17b10 CWwanMbimIntfc::CreateInstance
+  17b30 Debug: Initializing Managers
+  17b50 Warning: InitManagers() failed: %x
+  17b78 Info: Already initialized
+  17b98 CWwanMbimIntfc::Initialize
+  17bb8 Debug: Initializing Interfaces
+  17bd8 Warning: InitInterfaces() failed: %x
+  17c00 Debug: Uninitializing Interfaces
+  17c28 CWwanMbimIntfc::UnInitialize
+  17c48 Debug: Initializing Interface Manager
+  17c70 CWwanMbimIntfc::InitManagers
+  17c90 Debug: Initializing Device Services Manager
+  17cc0 Debug: Initializing Connection Manager
+  17ce8 Info: Releasing m_MbnConnectionManager
+  17d10 CWwanMbimIntfc::UnInitManagers
+  17d30 Info: Releasing m_MbnDeviceServicesManager
+  17d60 Info: Releasing m_InterfaceMgr
+  17d80 Debug: Enumerating all MBIM Interfaces
+  17da8 CWwanMbimIntfc::InitInterfaces
+  17dc8 Warning: EnumInterfaces Failed : %x
+  17df0 Info: EnumInterface Succeeded. Found %d interfaces
+  17e28 Debug: 
+  17e30 Interface [%d] = %s
+  17e48 Debug: Initializing DPTF MBIM Interface
+  17e78 Debug: InitDPTFMbimInterface Failed : 0x%x
+  17ea8 Debug: Getting Device Service Context
+  17ed0 CWwanMbimIntfc::InitDPTFMbimInterface
+  17ef8 Warning: Failed SysAllocString for interfaceID
+  17f28 Warning: Failed GetDeviceServicesContext
+  17f58 Debug: Getting DPTF Device Service Interface
+  17fe0 Warning: Failed SysAllocString for MBIM_SERVICE_INTEL_DPTF_W
+  18020 Warning: Failed GetDeviceService
+  18048 Debug: Getting MBIM Interface
+  18068 Warning: Failed GetInterface
+  18088 Debug: Getting Radio Interface
+  180a8 Warning: Failed to get Radio interface
+  180d0 Warning: EnumInterfaces failed (0x%x)
+  180f8 CWwanMbimIntfc::EnumInterfaces
+  18118 Warning: CopyArrayOfInterfaces failed (0x%x)
+  18148 Warning: pList == NULL
+  18160 Warning: StringFromIID failed (0x%x)
+  18188 Info: 
+  1818f Interface [%d] = %s
+  181a8 Info: EnumInterfaces (0x%x)
+  181c8 Warning: Not initialized
+  181e8 CWwanMbimIntfc::QueryCommand
+  18208 Warning: mbimRspDataPtr/bufPtr == NULL
+  18230 Warning: OpenCommandSession failed
+  18258 Warning: QueryCommand failed(0x%x), cmdID(0x%x)
+  18290 CWwanMbimIntfc::SetCommand
+  182b0 Warning: SetCommand failed(0x%x), cmdID(0x%x)
+  182e0 Warning: get_IsCommandSessionOpen Failed (0x%x)
+  18318 CWwanMbimIntfc::OpenCommandSession
+  18340 Info: bCommandSessionOpen = %d
+  18360 Warning: OpenCommandSession failed(0x%x)
+  18390 CWwanMbimIntfc::CloseCommandSession
+  183b8 Warning: CloseCommandSession failed(0x%x)
+  183e8 Warning: Wait failed/timedout (0x%x)
+  18410 CWwanMbimIntfc::WaitForCmdCompletion
+  18438 Warning: Mbim CMD failed(0x%x)
+  18458 Warning: cmdLength == 0 / cmdDataPtr == NULL
+  18488 CWwanMbimIntfc::CreateSafeArrayCmdData
+  184b0 Warning: SafeArrayCreate failed
+  184d8 Warning: SafeArrayPutElement failed(0x%x)
+  18530 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\wwan_mbim_sink.cpp
+  18588 CWwanMbnSinks::Initialize
+  185a8 Warning: InitEvents failed (0x%x)
+  185d0 Warning: RegisterNotifications failed (0x%x)
+  18600 CWwanMbnSinks::CreateInstance
+  18620 Warning: Failed to init CWwanMbnSinks
+  18650 Warning: CreateEvent failed for m_EventOnSetSoftwareRadioStateComplete(0x%x)
+  186a0 CWwanMbnSinks::InitEvents
+  186c0 Warning: CreateEvent failed for m_EventOnQueryCommandComplete(0x%x)
+  18710 Warning: CreateEvent failed for m_EventOnOpenCommandSessionComplete(0x%x)
+  18760 Warning: CreateEvent failed for m_EventOnCloseCommandSessionComplete(0x%x)
+  187b0 Warning: CreateEvent failed for m_EventOnSetCommandComplete(0x%x)
+  187f8 Warning: Mgr/Interface NULL(0x%x)
+  18820 CWwanMbnSinks::RegisterNotifications
+  18848 Warning: RadioEvents QueryInterface failed (0x%x)
+  18880 Warning: RadioEvents FindConnectionPoint failed (0x%x)
+  188b8 Warning: RadioEvents IID_IUnknown query failed (0x%x)
+  188f0 Warning: RadioEvents Advise failed (0x%x)
+  18920 Warning: DeviceServiceEvents QueryInterface failed (0x%x)
+  18960 Warning: DeviceServiceEvents FindConnectionPoint failed (0x%x)
+  189a0 Warning: DeviceServiceEvents IID_IUnknown query failed (0x%x)
+  189e0 Warning: DeviceServiceEvents Advise failed (0x%x)
+  18a18 Warning: ConnectionManagerEvents QueryInterface failed (0x%x)
+  18a60 Warning: ConnectionManagerEvents FindConnectionPoint failed (0x%x)
+  18ab0 Warning: ConnectionManagerEvents IID_IUnknown query failed (0x%x)
+  18af8 Warning: ConnectionManagerEvents Advise failed (0x%x)
+  18b30 Warning: 	 Failed getting SoftwareRadioState
+  18b60 CWwanMbnSinks::OnRadioStateChange
+  18b88 Info:  *****Received OnRadioStateChange(%d) Event
+  18bc0 Warning: 	 Unknown SoftwareRadioState
+  18be8 Warning: status = 0x%x
+  18c00 CWwanMbnSinks::OnSetSoftwareRadioStateComplete
+  18c30 Warning: get_SoftwareRadioState failed(0x%x)
+  18c60 Debug:  OnSetSoftwareRadioStateComplete: New SoftwareRadioState 	Off
+  18cb0 Debug:  OnSetSoftwareRadioStateComplete: New SoftwareRadioState 	On
+  18cf8 Debug:  *****Received OnCloseCommandSessionComplete Event
+  18d38 CWwanMbnSinks::OnCloseCommandSessionComplete
+  18d68 Debug:  *****status = %x
+  18d88 Debug:  *****requestID = %x
+  18da8 Debug:  *****Received OnCloseDataSessionComplete Event
+  18de0 CWwanMbnSinks::OnCloseDataSessionComplete
+  18e10 Debug:  *****Received OnEventNotification Event
+  18e48 CWwanMbnSinks::OnEventNotification
+  18e70 Warning: deviceServiceData == NULL
+  18e98 Warning: Event buf (%d) > MAX_EVENT_DATA_SIZE
+  18ec8 Debug: Event Data = 
+  18ee0 Warning: SafeArrayGetElement failed (0x%x)
+  18f10 Debug: %02X 
+  18f20 Debug: 
+  18f30 Debug: NumElements = %d
+  18f50 Info: Unsupported event id (0x%x)
+  18f78 Debug:  *****Received OnInterfaceStateChange Event
+  18fb0 CWwanMbnSinks::OnInterfaceStateChange
+  18fd8 Debug:  *****Received OnOpenCommandSessionComplete Event
+  19018 CWwanMbnSinks::OnOpenCommandSessionComplete
+  19048 Debug:  *****deviceService = %x
+  19070 Info:  *****Received OnOpenDataSessionComplete Event
+  190a8 CWwanMbnSinks::OnOpenDataSessionComplete
+  190d8 Debug:  *****Received OnQueryCommandComplete Event
+  19110 CWwanMbnSinks::OnQueryCommandComplete
+  19138 Debug:  *****requestID = %d
+  19158 Info:  *****responseID = %d
+  19178 Info:  *****status = %x
+  19198 Warning: Invalid data len(%d)
+  191b8 Warning: Invalid buf len(%d/%d)
+  191e0 Debug:  Response = 
+  191f8 Debug:  NumElements = %d
+  19218 Debug:  *****Received OnReadData Event
+  19240 CWwanMbnSinks::OnReadData
+  19260 Debug:  *****Received OnSetCommandComplete Event
+  19298 CWwanMbnSinks::OnSetCommandComplete
+  192c0 Debug:  *****responseID = %d
+  192e0 Debug:  *****Received OnWriteDataComplete Event
+  19318 CWwanMbnSinks::OnWriteDataComplete
+  19340 CWwanMbnSinks::HandleThermalEvent
+  19368 Warning: Unsupported sensor id(%d)
+  19390 Warning: wwanDevPtr == NULL
+  193b0 CWwanMbnSinks::HandleRfimEvent
+  193d0 Warning: GetMbimFreqVal5G failed: 0x%x, connectStatus = %d
+  19410 Warning: GetMbimFreqVal failed: 0x%x, connectStatus = %d
+  19450 Debug:  *****Received OnConnectionArrival Event
+  19488 CWwanMbnSinks::OnConnectionArrival
+  194b0 Debug:  *****Received OnConnectionRemoval Event
+  194e8 CWwanMbnSinks::OnConnectionRemoval
+  19510 Warning: g_wwanDevMgrPtr == NULL
+  19538 CWwanMbnSinks::HandleConnectionEvent
+  19660 Debug: Set Command to activate Adp Clk 5G: 0x%x
+  196a0 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\wwan_rfim_device.cpp
+  196f8 CWwanRfimDevice::ActivateAdpClk
+  19718 Warning: CMD(0x%x) failed for 5G: 0x%x
+  19740 Debug: Set Command to activate Adp Clk 4G: 0x%x
+  19778 Warning: CMD(0x%x) failed for 4G: 0x%x
+  197a0 Debug: Found 5G: 0x%x
+  197b8 CWwanRfimDevice::DeActivateAdpClk
+  197e0 Debug: Set Command to deactivate Adp Clk: 0x%x
+  19810 Warning: CMD(0x%x) failed: 0x%x
+  19838 Debug: Found 5G
+  19850 CWwanRfimDevice::GetChannelInfo
+  19870 Debug: Query Command to get channel information: 0x%x
+  198a8 Warning: QueryCommand failed: 0x%x
+  198d0 Warning: GetMbimFreqVal5G failed: %d, connectStatus = %d
+  19910 Warning: GetRfProfileFromMbimFreqVal5G failed: %d
+  19948 Warning: GetMbimFreqVal failed: %d, connectStatus = %d
+  19980 Warning: GetRfProfileFromMbimFreqVal failed: %d
+  199b8 CWwanRfimDevice::GetActiveRfChannels
+  199e0 Warning: GetActiveRfProfileFromMbimFreqVal5G failed: %d
+  19a20 Warning: GetActiveRfProfileFromMbimFreqVal failed: %d
+  19a58 Debug: NULL pointer was passed
+  19a78 CWwanRfimDevice::GetMbimFreqVal5G
+  19aa0 Debug: elementCount = 0x%x
+  19ac0 Debug: Invalid element count
+  19ae0 Debug: Connect Status = %d
+  19b00 Debug: Invalid number of channels: 0x%x
+  19b30 CWwanRfimDevice::GetRfProfileFromMbimFreqVal5G
+  19b60 Debug: Is 5G for channel %d = %d
+  19b88 Debug: Serving Cell Info for channel %d = %d
+  19bb8 Debug: Center Frequency for channel %d = %d
+  19be8 Debug: Frequency Spread for channel %d = %d
+  19c18 Debug: Connect Status for channel %d = %d
+  19c48 Debug: Channel Number for channel %d = %d
+  19c78 Debug: Band for channel %d = %d
+  19ca0 CWwanRfimDevice::GetMbimFreqVal
+  19cc0 Debug: Element Count = 0x%x
+  19ce0 CWwanRfimDevice::GetRfProfileFromMbimFreqVal
+  19d10 CWwanRfimDevice::GetActiveRfProfileFromMbimFreqVal
+  19d48 Debug: Version for channel %d = %d
+  19d70 Debug: Channel Priority for channel %d = %d
+  19da0 CWwanRfimDevice::GetActiveRfProfileFromMbimFreqVal5G
+  19e38 Warning: Default Sensor not found
+  19e60 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\wwan_thermal_device.cpp
+  19ec0 CWwanThermalDevice::GetTemperature
+  19ee8 Debug: Temperature for sensor id %d = %d
+  19f18 Warning: PPSS not created
+  19f38 CWwanThermalDevice::GetPpss
+  19f58 Debug: PPSS table size = %d
+  19f78 Warning: Failed to get number of throttling levels
+  19fb0 CWwanThermalDevice::CreatePpss
+  19fd0 Warning: Unable to allocate PPSS table%
+  19ffc State
+  1a008 Warning: Unsupported ptype
+  1a028 CWwanThermalDevice::getNumberOfThrottlingLevels
+  1a058 CWwanThermalDevice::CreateWwanActuatorPStateMappingTable
+  1a098 CWwanThermalDevice::SetThreshold
+  1a0c0 Debug: Setting 0x%x Threshold for Sensor Id %d = %d
+  1a0f8 Warning: SetCommand failed: 0x%x
+  1a120 Debug: Found WWAN 5G
+  1a138 CWwanThermalDevice::SetPerfPresentCapability
+  1a168 Warning: Failed to find default actuator id 
+  1a198 Debug: Found WWAN 4G
+  1a1b0 Debug: Set throttling level = %d
+  1a1d8 Warning: Failed to throttle the ptype = %d actuators 
+  1a210 Warning: Did not find wwanActuatorPStateMappingTable
+  1a248 CWwanThermalDevice::throttleActuators
+  1a270 Debug: Setting throttling level = %d for actuator id = %d
+  1a2b0 Warning: Failed to set new throttling level
+  1a2e0 Warning: SetCommand failed: 0x%x for actuator: %d
+  1a318 CWwanThermalDevice::setNewThrottlingLevel
+  1a348 Info: Already Discovered
+  1a368 CWwanThermalDevice::DiscoverThermalProxySupportedDevices
+  1a3b0 Info: Failed to discover thermal proxy supported sensors and actuators 
+  1a400 CWwanThermalDevice::DiscoverDevices
+  1a428 Info: Failed to discover sensors and actuators 
+  1a460 Warning: Failed to discover thermal proxy supported sensors: 0x%x
+  1a4b0 CWwanThermalDevice::DiscoverThermalProxySupportedSensorsAndActuators
+  1a500 Warning: Failed to discover thermal proxy supported actuators: 0x%x
+  1a548 Warning: Failed to discover sensors: 0x%x
+  1a578 CWwanThermalDevice::DiscoverSensorsAndActuators
+  1a5a8 Warning: Failed to discover actuators: 0x%x
+  1a5d8 Warning: m_sensors not empty
+  1a5f8 CWwanThermalDevice::DiscoverThermalProxySupportedSensors
+  1a638 Warning: Failed to get number of sensors: 0x%x
+  1a668 Warning: Failed to populate sensor information: 0x%x
+  1a6a0 CWwanThermalDevice::DiscoverSensors
+  1a6c8 CWwanThermalDevice::GetNumberOfSensors
+  1a6f0 Info: Number of sensors found: %d
+  1a718 Warning: No sensors found
+  1a738 CWwanThermalDevice::PopulateSensorInfo
+  1a760 Info: Sensor Name: %.*s
+  1a780 Info: Sensor Id: %d
+  1a798 Info: Zone Id which contains this sensor: %d
+  1a7c8 Info: Sensor Type: %d
+  1a7e0 Info: Measurement Type: %d
+  1a800 Info: Sensor max temperature: %d
+  1a828 Info: Sensor min temperature: %d
+  1a850 Info: Sensor accuracy: %d
+  1a870 Info: Worst case temperature resolution: %d
+  1a8a0 Warning: m_actuators not empty
+  1a8c0 CWwanThermalDevice::DiscoverThermalProxySupportedActuators
+  1a900 Warning: Failed to get number of actuators: 0x%x
+  1a938 Warning: Failed to populate actuator information: 0x%x
+  1a970 CWwanThermalDevice::DiscoverActuators
+  1a998 CWwanThermalDevice::GetNumberOfActuators
+  1a9c8 Info: Number of actuators found: %d
+  1a9f0 Warning: No actuators found
+  1aa10 CWwanThermalDevice::PopulateActuatorInfo
+  1aa40 Info: Actuator Name: %.*s
+  1aa60 Info: Actuator Id: %d
+  1aa78 Info: Zone Id that contains this actuator: %d
+  1aaa8 Info: Number of throttling levels supported by actuator: %d
+  1aae8 Info: Current throttling level of actuator: %d
+  1ab18 Info: Level of impact on user experience: %d
+  1ab48 Info: Level of efficiency on power reduction: %d
+  1ab80 Warning: sensor/actuator map empty
+  1aba8 CWwanThermalDevice::CheckThermalAnalogDevices
+  1abd8 Warning: Did not find SENSOR_ID_ANALOG
+  1ac00 Info: Successfully found SENSOR_ID_ANALOG
+  1ac30 Warning: Did not find SENSOR_ID_PA
+  1ac58 Info: Successfully found SENSOR_ID_PA
+  1ac80 Warning: Did not find ACTUATOR_ID_ANALOG
+  1acb0 Info: Successfully found ACTUATOR_ID_ANALOG
+  1ace0 Warning: Did not find ACTUATOR_ID_TX_POWER
+  1ad10 Info: Successfully found ACTUATOR_ID_TX_POWER
+  1ad40 CWwanThermalDevice::CheckThermalDigitalDevices
+  1ad70 Warning: Did not find SENSOR_ID_DIGITAL
+  1ada0 Info: Successfully found SENSOR_ID_DIGITAL
+  1add0 Warning: Did not find SENSOR_ID_SPCU_PHY
+  1ae00 Info: Successfully found SENSOR_ID_SPCU_PHY
+  1ae30 Warning: Did not find ACTUATOR_ID_DIGITAL
+  1ae60 Info: Successfully found ACTUATOR_ID_DIGITAL
+  1ae90 Warning: Did not find ACTUATOR_ID_LTE_DL_TDEC
+  1aec0 Info: Successfully found ACTUATOR_ID_LTE_DL_TDEC
+  1aef8 Warning: UnSupported pType(0x%x)
+  1af20 CWwanThermalDevice::GetDefaultSensorId
+  1af48 CWwanThermalDevice::GetDefaultActuatorId
+  1af78 Debug: Get Analog Actuators Number of Throttling Levels
+  1afb8 CWwanThermalDevice::getAnalogActuatorsNumberOfThrottlingLevels
+  1aff8 Warning: Actuator not found for ACTUATOR_ID_ANALOG
+  1b030 Warning: Actuator not found for ACTUATOR_ID_UL_THROUGHPUT
+  1b070 Warning: Actuator not found for ACTUATOR_ID_TX_POWER
+  1b0a8 Debug: Number of throttling levels = %d
+  1b0d8 Debug: Get Digital Actuators Number of Throttling Levels
+  1b120 CWwanThermalDevice::getDigitalActuatorsNumberOfThrottlingLevels
+  1b160 Warning: Actuator not found for ACTUATOR_ID_DIGITAL
+  1b198 Warning: Actuator not found for ACTUATOR_ID_LTE_DL_TDEC
+  1b1d8 Warning: Actuator not found for ACTUATOR_ID_CA_SUSP
+  1b210 Warning: SENSOR_ID_DIGITAL not found 
+  1b240 CWwanThermalDevice::updateFoundThermalProxySupportedDeviceBasedOnSensorInfo
+  1b290 Warning: SENSOR_ID_ANALOG not found 
+  1b2b8 Warning: ACTUATOR_ID_DIGITAL not found
+  1b2e0 CWwanThermalDevice::updateFoundThermalProxySupportedDeviceBasedOnActuatorInfo
+  1b330 Warning: ACTUATOR_ID_ANALOG not found
+  1c06c RSDSB
+  1c084 C:\jenkins\workspace\dptf\Src\ESIF\Products\UPE_WWAN\Sources\win\projs\x64\Win10Release\upe_wwan.pdb
+  1c100 GCTL
+  1c10c .text$di
+  1c120 .text$mn
+  1c134 .text$mn$00
+  1c148 .text$x
+  1c158 .text$yd
+  1c16c .idata$5
+  1c180 .00cfg
+  1c190 .CRT$XCA
+  1c1a4 .CRT$XCU
+  1c1b8 .CRT$XCZ
+  1c1cc .CRT$XIA
+  1c1e0 .CRT$XIZ
+  1c1f4 .CRT$XPA
+  1c208 .CRT$XPZ
+  1c21c .CRT$XTA
+  1c230 .CRT$XTZ
+  1c244 .gfids
+  1c254 .rdata
+  1c264 .rdata$r
+  1c278 .rdata$zzzdbg
+  1c290 .rtc$IAA
+  1c2a4 .rtc$IZZ
+  1c2b8 .rtc$TAA
+  1c2cc .rtc$TZZ
+  1c2e0 .xdata
+  1c2f0 .xdata$x
+  1c304 .edata
+  1c314 .idata$2
+  1c328 .idata$3
+  1c33c .idata$4
+  1c350 .idata$6
+  1c364 .data
+  1c374 .data$r
+  1c384 .bss
+  1c394 .pdata
+  1c3a4 _RDATA
+  1c3b4 .rsrc$01
+  1c3c8 .rsrc$02
+  1cfe7 @6,/
+  1daa2 upe_wwan.dll
+  1daaf GetActionInterface
+  1de4a QueryPerformanceFrequency
+  1de66 QueryPerformanceCounter
+  1de80 InitializeSRWLock
+  1de94 ReleaseSemaphore
+  1dea8 CoUninitialize
+  1deba WaitForSingleObject
+  1ded0 CoDecrementMTAUsage
+  1dee6 ReleaseSRWLockExclusive
+  1df00 AcquireSRWLockExclusive
+  1df1a CoIncrementMTAUsage
+  1df30 CloseHandle
+  1df3e CreateThread
+  1df4e CreateSemaphoreW
+  1df62 CoInitializeEx
+  1df74 CoCreateInstance
+  1df88 CoTaskMemFree
+  1df98 IIDFromString
+  1dfa8 StringFromIID
+  1dfb8 ResetEvent
+  1dfc6 CreateEventW
+  1dfd6 GetLastError
+  1dfe6 SetEvent
+  1dff0 KERNEL32.dll
+  1dffe ole32.dll
+  1e008 OLEAUT32.dll
+  1e018 strncpy_s
+  1e024 strncat_s
+  1e030 __stdio_common_vsnprintf_s
+  1e04e __stdio_common_vsprintf
+  1e068 free
+  1e070 strnlen
+  1e07a malloc
+  1e084 strtok_s
+  1e090 _invalid_parameter_noinfo
+  1e0ac _strnicmp
+  1e0b8 _errno
+  1e0c2 _stricmp
+  1e0ce wcsnlen
+  1e0d8 wcscpy_s
+  1e0e2 api-ms-win-crt-string-l1-1-0.dll
+  1e104 api-ms-win-crt-stdio-l1-1-0.dll
+  1e124 api-ms-win-crt-heap-l1-1-0.dll
+  1e144 api-ms-win-crt-runtime-l1-1-0.dll
+  1e168 __C_specific_handler
+  1e180 RtlCaptureContext
+  1e194 RtlLookupFunctionEntry
+  1e1ae RtlVirtualUnwind
+  1e1c2 UnhandledExceptionFilter
+  1e1de SetUnhandledExceptionFilter
+  1e1fc GetCurrentProcess
+  1e210 TerminateProcess
+  1e224 IsProcessorFeaturePresent
+  1e240 IsDebuggerPresent
+  1e254 GetCurrentProcessId
+  1e26a GetCurrentThreadId
+  1e280 GetSystemTimeAsFileTime
+  1e29a InitializeSListHead
+  1e2b0 RtlUnwindEx
+  1e2be RtlPcToFileHeader
+  1e2d2 RaiseException
+  1e2e4 InterlockedFlushSList
+  1e2fc SetLastError
+  1e30c FlsAlloc
+  1e318 FlsGetValue
+  1e326 FlsSetValue
+  1e334 FlsFree
+  1e33e EncodePointer
+  1e34e InitializeCriticalSectionEx
+  1e36c DeleteCriticalSection
+  1e384 _callnewh
+  1e390 _seh_filter_dll
+  1e3a2 _configure_narrow_argv
+  1e3bc _initialize_narrow_environment
+  1e3de _initialize_onexit_table
+  1e3fa _register_onexit_function
+  1e416 _execute_onexit_table
+  1e42e _crt_atexit
+  1e43c _cexit
+  1e446 _initterm
+  1e452 _initterm_e
+  1e460 terminate
+  1e46c abort
+  1e474 strcpy_s
+  1e480 calloc
+  1e9f0 .?AVtype_info@@
+  1ea10 .?AVlogic_error@std@@
+  1ea38 .?AVlength_error@std@@
+  1ea60 .?AVbad_exception@std@@
+  1ea88 .?AUIUnknown@@
+  1eaa8 .?AVCUnknown@@
+  1eac8 .?AVCWwanDevice@@
+  1eaf0 .?AVbad_alloc@std@@
+  1eb18 .?AVCWwanDeviceMgr@@
+  1eb40 .?AVexception@std@@
+  1eb68 .?AVbad_array_new_length@std@@
+  1eb98 .?AVCWwanMbimIntfc@@
+  1ebc0 .?AUIMbnConnectionManagerEvents@@
+  1ebf8 .?AUIMbnRadioEvents@@
+  1ec20 .?AUIMbnDeviceServicesEvents@@
+  1ec50 .?AVCWwanMbnSinks@@
+  1ec78 .?AVCWwanRfimDevice@@
+  1eca0 .?AVCWwanThermalDevice@@
+  20668 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+  206a1 <assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion='1.0'>
+  206ec   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+  20724     <security>
+  20734       <requestedPrivileges>
+  20751         <requestedExecutionLevel level='asInvoker' uiAccess='false' />
+  20799       </requestedPrivileges>
+  207b7     </security>
+  207c8   </trustInfo>
+  207d8 </assembly>
+  20c42 j0h03
+  20c79 >010
+  20cf9 Greater Manchester1
+  20d16 Salford1
+  20d28 Comodo CA Limited1!0
+  20d44 AAA Certificate Services0
+  20d60 210525000000Z
+  20d6f 281231235959Z0V1
+  20d96 Sectigo Limited1-0+
+  20daf $Sectigo Public Code Signing Root R460
+  20ece tFkG5
+  20ed6 3Oc.
+  20f07 E>nZ_
+  20f56 xF|p
+  20f77 gO(^
+  20fa6 F65|
+  21035 H/(@Bp 6
+  2109d <0:08
+  210a7 2http://crl.comodoca.com/AAACertificateServices.crl04
+  210e7 (0&0$
+  210f8 http://ocsp.comodoca.com0
+  21149 k^- 
+  211c1 L=l9s
+  211de Lf}/c
+  2126c Sectigo Limited1+0)
+  21285 "Sectigo Public Code Signing CA R360
+  212ac 230317000000Z
+  212bb 240316235959Z0Z1
+  212e2 California1
+  212f7 Intel Corporation1
+  21313 Intel Corporation0
+  213b9 zLS[+
+  21474 <P.z
+  214b4 SI	_
+  2154d C0A05
+  21560 0%0#
+  21570 https://sectigo.com/CPS0
+  21599 B0@0>
+  215a3 8http://crl.sectigo.com/SectigoPublicCodeSigningCAR36.crl0y
+  215e9 m0k0D
+  215f9 8http://crt.sectigo.com/SectigoPublicCodeSigningCAR36.crt0#
+  21640 http://ocsp.sectigo.com0#
+  21664 pkiengineering@intel.com0
+  21750 ,6S@
+  217a3 7*]#
+  217b5 ?VwD
+  217fe j;)g
+  21858 Sectigo Limited1-0+
+  21871 $Sectigo Public Code Signing Root R460
+  2189a 210322000000Z
+  218a9 360321235959Z0T1
+  218d0 Sectigo Limited1+0)
+  218e9 "Sectigo Public Code Signing CA R360
+  21953 FFlCx@
+  2199a 1xR:
+  21a10 ^5hu9
+  21ace H/(@Bp 6
+  21b58 D0B0@
+  21b62 :http://crl.sectigo.com/SectigoPublicCodeSigningRootR46.crl0{
+  21baa o0m0F
+  21bba :http://crt.sectigo.com/SectigoPublicCodeSigningRootR46.p7c0#
+  21c03 http://ocsp.sectigo.com0
+  21c32 wc6n{
+  21c93 1`GT
+  21cfb 84mC
+  21d14 =&Z<
+  21d40 ts7!:o
+  21daa n0PPd}
+  21e79 Washington1
+  21e8e Redmond1
+  21ea0 Microsoft Corporation1)0'
+  21ebf  Microsoft Code Verification Root0
+  21ee4 150722210349Z
+  21ef3 250722210349Z0
+  21f1b New Jersey1
+  21f30 Jersey City1
+  21f46 The USERTRUST Network1.0,
+  21f65 %USERTrust RSA Certification Authority0
+  21fc6  M	-d	
+  2207d ~;hf
+  220be %&k3m
+  220e4 ]:l5\
+  2212e 5Ut	I
+  22166 XB.C
+  22176 &FJP
+  22223 	TPk
+  22235 N0L0J
+  2223f Dhttp://crl.microsoft.com/pki/crl/products/MicrosoftCodeVerifRoot.crl0
+  2229b <=9Tqdk
+  222e5 '^<v
+  223db Vs5sE
+  22431 w~f|
+  224a3 0h0T1
+  224bf Sectigo Limited1+0)
+  224d8 "Sectigo Public Code Signing CA R36
+  225cd qb.T1ol
+  225ed {[\0
+  2263f R!ds(
+  226d3 ?BUz
+  2270e C^Mu6k
+  227d1 20231020163740Z
+  227e3 l0j1
+  227fe Manchester1
+  22813 Sectigo Limited1,0*
+  2282c #Sectigo RSA Time Stamping Signer #4
+  2289c Greater Manchester1
+  228b9 Salford1
+  228cb Sectigo Limited1%0#
+  228e5 Sectigo RSA Time Stamping CA0
+  22905 230503000000Z
+  22914 340802235959Z0j1
+  2293b Manchester1
+  22950 Sectigo Limited1,0*
+  22969 #Sectigo RSA Time Stamping Signer #40
+  229f8  r dAl
+  22a62 U38z	
+  22a7f KP{r
+  22b76 BSqt
+  22bd0 AwE(
+  22c39 C0A05
+  22c4c 0%0#
+  22c5c https://sectigo.com/CPS0
+  22c85 =0;09
+  22c8f 3http://crl.sectigo.com/SectigoRSATimeStampingCA.crl0t
+  22cd0 h0f0?
+  22ce0 3http://crt.sectigo.com/SectigoRSATimeStampingCA.crt0#
+  22d22 http://ocsp.sectigo.com0
+  22dfe O_(ql
+  22e3b &tv\7
+  22e4c OYDeKCd
+  22eb0 gg$\P
+  22ed3 v}{hO
+  22f35 	j|+
+  22f96 New Jersey1
+  22fab Jersey City1
+  22fc1 The USERTRUST Network1.0,
+  22fe0 %USERTrust RSA Certification Authority0
+  2300a 190502000000Z
+  23019 380118235959Z0}1
+  23040 Greater Manchester1
+  2305d Salford1
+  2306f Sectigo Limited1%0#
+  23089 Sectigo RSA Time Stamping CA0
+  230ff 2Ry.
+  23120 ]IMrV
+  23170 ;4!{
+  231d2 0g+F
+  23202 9T-&
+  2329e J}E6
+  23307 AwE(
+  23367 I0G0E
+  23371 ?http://crl.usertrust.com/USERTrustRSACertificationAuthority.crl0v
+  233be j0h0?
+  233ce 3http://crt.usertrust.com/USERTrustRSAAddTrustCA.crt0%
+  23410 http://ocsp.usertrust.com0
+  234ca rRj;B7|
+  234db mAmg
+  23502 oZ%pb
+  23583 [C]e=P
+  235ba xe ;
+  235ed 8	+I
+  23615 5]3v
+  23665 Greater Manchester1
+  23682 Salford1
+  23694 Sectigo Limited1%0#
+  236ae Sectigo RSA Time Stamping CA
+  2371c 231020163740Z0?
+  23767 dl"0
+  237d8 New Jersey1
+  237ed Jersey City1
+  23803 The USERTRUST Network1.0,
+  23822 %USERTrust RSA Certification Authority
+  23871 }h``o
+  2388c bc$q33f
+  238e5 :9kKt+
+  2394a |;OO
+  239a3 1Su8Aa
+  23a13 IU1B
+  23a42 4<nr:
+  23abb N0L0
+  23b5a Washington1
+  23b6f Redmond1
+  23b81 Microsoft Corporation1806
+  23ba0 /Microsoft Windows Third Party Component CA 20120
+  23bd4 230914191423Z
+  23be3 240904191423Z0
+  23c0b Washington1
+  23c20 Redmond1
+  23c32 Microsoft Corporation1;09
+  23c51 2Microsoft Windows Hardware Compatibility Publisher0
+  23ced C$`v
+  23d71 'V:VAP
+  23e0a :081
+  23e18 Microsoft Corporation1
+  23e38 232825+5014930
+  23e5a !vOR
+  23e6e m0k0i
+  23e78 chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+  23eea u0s0q
+  23efa ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+  23fa0 ha	f
+  23fb3 vR!!
+  23feb ^0tg
+  23ffe @8F3
+  24067 ItEPxe
+  240c5 Washington1
+  240da Redmond1
+  240ec Microsoft Corporation1200
+  2410b )Microsoft Root Certificate Authority 20100
+  24139 120418234838Z
+  24148 270418235838Z0
+  24170 Washington1
+  24185 Redmond1
+  24197 Microsoft Corporation1806
+  241b6 /Microsoft Windows Third Party Component CA 20120
+  2421a ^W1&
+  24274 -g<'<V
+  242d9 }PH.=C
+  24339 !vOR
+  243a7 O0M0K
+  243b1 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  24404 N0L0J
+  24414 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  2447a i+w#
+  2449e ip(sf
+  244cc 83ha
+  244fc p%|Yi1$
+  24548 pCq<
+  2458e fvr`
+  245d4 /^ r
+  24645 ot?`
+  24690 Washington1
+  246a5 Redmond1
+  246b7 Microsoft Corporation1806
+  246d6 /Microsoft Windows Third Party Component CA 2012
+  24789   %US
+  247a8 ta0b
+  247b8 1T0R
+  247e5 (https://www.microsoft.com/en-us/windows 0
+  24883 k>U_
+  248e1 *;s!
+  249cd 20231024152600.886Z0
+  24a07 Washington1
+  24a1c Redmond1
+  24a2e Microsoft Corporation1-0+
+  24a4d $Microsoft Ireland Operations Limited1&0$
+  24a7d Thales TSS ESN:179E-4BB0-82461%0#
+  24aa5 Microsoft Time-Stamp Service
+  24b10 Washington1
+  24b25 Redmond1
+  24b37 Microsoft Corporation1&0$
+  24b57 Microsoft Time-Stamp PCA 20100
+  24b78 220920202211Z
+  24b87 231214202211Z0
+  24baf Washington1
+  24bc4 Redmond1
+  24bd6 Microsoft Corporation1-0+
+  24bf5 $Microsoft Ireland Operations Limited1&0$
+  24c25 Thales TSS ESN:179E-4BB0-82461%0#
+  24c4d Microsoft Time-Stamp Service0
+  24d34 )tmC
+  24dc3 KH,B
+  24dd2 nW70
+  24e0c bNeg53='
+  24e3f qK3u
+  24e83 w1{D
+  24eaf :MU;f
+  24edf X0V0T
+  24ee9 Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+  24f45 `0^0\
+  24f55 Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+  25030 BA-'KM
+  25089 (Ejh
+  250d2 x>\]
+  251c6 ^c7K
+  2523c Washington1
+  25251 Redmond1
+  25263 Microsoft Corporation1200
+  25282 )Microsoft Root Certificate Authority 20100
+  252b0 210930182225Z
+  252bf 300930183225Z0|1
+  252e6 Washington1
+  252fb Redmond1
+  2530d Microsoft Corporation1&0$
+  2532d Microsoft Time-Stamp PCA 20100
+  253ba `}jR
+  253d1 q\Q17
+  253df &S|9a
+  2545e 0\O,
+  254d2 s=CN
+  2550e !]_0t
+  2552f \RQ]
+  255a7 <F5)
+  255d8 U0S0Q
+  255eb 0A0?
+  255fa 3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+  256a5 O0M0K
+  256af Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  25702 N0L0J
+  25712 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  2577e >NGdx
+  257a8 fg:SM
+  257de xSu$W
+  2582e as.,k{n?,	x
+  2584b J>f;O
+  25879 ctH,
+  25892 WITd
+  258b2 !TkjE
+  258d9 Af=i
+  258e0 AI~~
+  25915 $5g+
+  25924 'B=%
+  2592a tt[j
+  2594b pcSM
+  25995 Washington1
+  259aa Redmond1
+  259bc Microsoft Corporation1-0+
+  259db $Microsoft Ireland Operations Limited1&0$
+  25a0b Thales TSS ESN:179E-4BB0-82461%0#
+  25a33 Microsoft Time-Stamp Service
+  25a7b ~0|1
+  25a96 Washington1
+  25aab Redmond1
+  25abd Microsoft Corporation1&0$
+  25add Microsoft Time-Stamp PCA 20100
+  25b14 20231024230034Z
+  25b25 20231025230034Z0w0=
+  25b44 1/0-0
+  25b83 1(0&0
+  25c0d E=]v
+  25c68 Washington1
+  25c7d Redmond1
+  25c8f Microsoft Corporation1&0$
+  25caf Microsoft Time-Stamp PCA 2010
+  25d62 5-hg
+  25d86 ~0|1
+  25da1 Washington1
+  25db6 Redmond1
+  25dc8 Microsoft Corporation1&0$
+  25de8 Microsoft Time-Stamp PCA 2010
+  25e58 x!Rs
+  25e7b T@.2
+  25eb2 _nv 
+  25efe <,8I}
+  25f75 &KF=
+  25fb1 )Vri
+
+=== UTF-16LE strings ===
+  17f90 {FDC22AF2-F441-4D46-AF8D-259FCDDE4635}
+  202a6 VS_VERSION_INFO
+  20302 StringFileInfo
+  20326 040904B0
+  2033e CompanyName
+  20358 Intel Corporation
+  20382 FileDescription
+  203a4 Intel(R) Innovation Platform Framework WWAN Action
+  20412 FileVersion
+  2042c 1.0.11404.39976
+  20452 InternalName
+  2046c upe_wwan.dll
+  2048e LegalCopyright
+  204ac Copyright (c) 2013-2023 Intel Corporation All Rights Reserved
+  2052e OriginalFilename
+  20550 upe_wwan.dll
+  20572 ProductName
+  2058c Intel(R) Innovation Platform Framework
+  205e2 ProductVersion
+  20600 1.0.11404.39976
+  20626 VarFileInfo
+  20646 Translation
+  20c5f <<<Obsolete>>
+  24357 SubC
+  247bf "Intel Corporatio
+  25655 SubC

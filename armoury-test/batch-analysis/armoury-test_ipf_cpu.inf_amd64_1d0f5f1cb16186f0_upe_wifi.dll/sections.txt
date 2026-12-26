@@ -1,0 +1,19 @@
+
+armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/upe_wifi.dll:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         00005f4e  0000000180001000  0000000180001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        00005e9e  0000000180007000  0000000180007000  00006400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00000600  000000018000d000  000000018000d000  0000c400  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        000005ac  000000018000e000  000000018000e000  0000ca00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  000000018000f000  000000018000f000  0000d000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         000005e8  0000000180010000  0000000180010000  0000d200  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        00000110  0000000180011000  0000000180011000  0000d800  2**2
+                  CONTENTS, LOAD, READONLY, DATA

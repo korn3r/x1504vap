@@ -1,0 +1,1164 @@
+=== Binary ===
+armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys
+
+=== Sections ===
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rdata
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .pdata
+
+armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         00009dd6  0000000140001000  0000000140001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        000011fc  000000014000b000  000000014000b000  0000a200  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00001000  000000014000d000  000000014000d000  0000b400  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        000003cc  000000014000f000  000000014000f000  0000c400  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 PAGE          00001665  0000000140010000  0000000140010000  0000c800  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  5 INIT          00000868  0000000140012000  0000000140012000  0000e000  2**2
+                  CONTENTS, LOAD, READONLY, CODE
+  6 .rsrc         00001628  0000000140013000  0000000140013000  0000ea00  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  7 .reloc        00000104  0000000140015000  0000000140015000  00010200  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+
+=== Imports / exports ===
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rdata
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .pdata
+
+armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys:     формат файла pei-x86-64
+
+Характеристики 0x22
+	executable
+	large address aware
+
+Time/Date		Fri Oct 20 19:34:54 2023
+Magic			020b	(PE32+)
+MajorLinkerVersion	14
+MinorLinkerVersion	27
+SizeOfCode		000000000000c000
+SizeOfInitializedData	0000000000004200
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	0000000000008700
+BaseOfCode		0000000000001000
+ImageBase		0000000140000000
+SectionAlignment	00001000
+FileAlignment		00000200
+MajorOSystemVersion	10
+MinorOSystemVersion	0
+MajorImageVersion	10
+MinorImageVersion	0
+MajorSubsystemVersion	10
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00016000
+SizeOfHeaders		00000400
+CheckSum		00021c64
+Subsystem		00000001	(NT native)
+DllCharacteristics	00004160
+					HIGH_ENTROPY_VA
+					DYNAMIC_BASE
+					NX_COMPAT
+					GUARD_CF
+SizeOfStackReserve	0000000000100000
+SizeOfStackCommit	0000000000001000
+SizeOfHeapReserve	0000000000100000
+SizeOfHeapCommit	0000000000001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000012438 0000003c Import Directory [parts of .idata]
+Entry 2 0000000000013000 00001628 Resource Directory [.rsrc]
+Entry 3 000000000000f000 000003cc Exception Directory [.pdata]
+Entry 4 0000000000010400 000054c0 Security Directory
+Entry 5 0000000000015000 00000104 Base Relocation Directory [.reloc]
+Entry 6 000000000000b740 00000054 Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 000000000000b7a0 00000118 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 000000000000b000 00000128 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+В INIT имеется таблица импорта по адресу 0x140012438
+
+Таблицы импорта (обработан раздел INIT)
+ vma:            Таблица    Отметка   Цепочка    Имя       Первый
+                  Указаний  Времени   Пересылки  DLL       Шлюз
+ 00012438	000124a0 00000000 00000000 000127d4 0000b028
+
+	Имя DLL: ntoskrnl.exe
+	vma:     Ordinal  Hint  Имя-элемента Привязан-к
+	0000b028  <none>  00a3  ExAllocatePoolWithTag
+	0000b030  <none>  00ca  ExFreePoolWithTag
+	0000b038  <none>  0597  MmMapIoSpace
+	0000b040  <none>  05c7  MmUnmapIoSpace
+	0000b048  <none>  0333  IoGetDeviceObjectPointer
+	0000b050  <none>  007f  EtwWriteTransfer
+	0000b058  <none>  0391  IoRegisterPlugPlayNotification
+	0000b060  <none>  03e7  IoUnregisterPlugPlayNotification
+	0000b068  <none>  0673  ObfDereferenceObject
+	0000b070  <none>  0b8c  _vsnprintf
+	0000b078  <none>  02b5  InitSafeBootMode
+	0000b080  <none>  0bcb  strnlen
+	0000b088  <none>  086d  RtlGetVersion
+	0000b090  <none>  0bc1  strchr
+	0000b098  <none>  0bc7  strncat_s
+	0000b0a0  <none>  087f  RtlInitUnicodeString
+	0000b0a8  <none>  095a  RtlUnicodeStringToAnsiString
+	0000b0b0  <none>  07c9  RtlCompareUnicodeString
+	0000b0b8  <none>  083d  RtlFreeAnsiString
+	0000b0c0  <none>  0074  EtwRegister
+	0000b0c8  <none>  0079  EtwUnregister
+	0000b0d0  <none>  0073  EtwProviderEnabled
+	0000b0d8  <none>  007e  EtwWriteString
+	0000b0e0  <none>  0b8e  _vsnwprintf
+	0000b0e8  <none>  0585  MmGetSystemRoutineAddress
+	0000b0f0  <none>  07dc  RtlCopyUnicodeString
+	0000b0f8  <none>  005e  DbgPrintEx
+	0000b100  <none>  0bca  strncpy_s
+	0000b108  <none>  0bd7  vDbgPrintEx
+	0000b110  <none>  0bb3  memmove_s
+	0000b118  <none>  0bc8  strncmp
+
+ 0001244c	00012478 00000000 00000000 0001285c 0000b000
+
+	Имя DLL: WDFLDR.SYS
+	vma:     Ordinal  Hint  Имя-элемента Привязан-к
+	0000b000  <none>  0008  WdfVersionUnbind
+	0000b008  <none>  0006  WdfVersionBind
+	0000b010  <none>  0009  WdfVersionUnbindClass
+	0000b018  <none>  0007  WdfVersionBindClass
+
+ 00012460	00000000 00000000 00000000 00000000 00000000
+
+Таблица функций (обработано содержимое раздела .pdata)
+vma:			Нач адрес   	  Кон адрес	   Раскр данные
+ 000000014000f000:	0000000140001000 000000014000105b 000000014000bb60
+ 000000014000f00c:	00000001400010b8 00000001400011d1 000000014000bb6c
+ 000000014000f018:	00000001400011e0 000000014000127b 000000014000bd68
+ 000000014000f024:	000000014000127c 0000000140001434 000000014000bddc
+ 000000014000f030:	0000000140001434 000000014000164e 000000014000bdb8
+ 000000014000f03c:	0000000140001650 00000001400017f4 000000014000bd78
+ 000000014000f048:	00000001400017f4 0000000140001f4e 000000014000bd94
+ 000000014000f054:	0000000140001f50 0000000140002023 000000014000bbc0
+ 000000014000f060:	0000000140002030 00000001400020d0 000000014000bbc0
+ 000000014000f06c:	00000001400020d0 000000014000234c 000000014000be08
+ 000000014000f078:	000000014000234c 0000000140002560 000000014000be2c
+ 000000014000f084:	0000000140002560 000000014000273c 000000014000bc94
+ 000000014000f090:	000000014000273c 000000014000291c 000000014000bc94
+ 000000014000f09c:	000000014000291c 00000001400029ad 000000014000bb8c
+ 000000014000f0a8:	00000001400029b0 0000000140002abc 000000014000bd2c
+ 000000014000f0b4:	0000000140002ac0 0000000140002ca5 000000014000bc94
+ 000000014000f0c0:	0000000140002cb0 0000000140002ef5 000000014000bd0c
+ 000000014000f0cc:	0000000140002ef8 0000000140003367 000000014000be48
+ 000000014000f0d8:	0000000140003368 00000001400033b8 000000014000bbc0
+ 000000014000f0e4:	00000001400033b8 00000001400033f2 000000014000bbcc
+ 000000014000f0f0:	00000001400033f4 000000014000345b 000000014000bbe0
+ 000000014000f0fc:	000000014000345c 00000001400034c5 000000014000bbe0
+ 000000014000f108:	00000001400034c8 000000014000351c 000000014000bbf4
+ 000000014000f114:	000000014000351c 000000014000359c 000000014000bc08
+ 000000014000f120:	000000014000359c 0000000140003632 000000014000bc1c
+ 000000014000f12c:	0000000140003640 0000000140004316 000000014000bd44
+ 000000014000f138:	0000000140004318 00000001400044f3 000000014000be90
+ 000000014000f144:	00000001400044f4 00000001400045a8 000000014000beb0
+ 000000014000f150:	00000001400045a8 00000001400047c1 000000014000be74
+ 000000014000f15c:	00000001400047c4 000000014000482a 000000014000bba0
+ 000000014000f168:	000000014000482c 0000000140004919 000000014000bbb0
+ 000000014000f174:	000000014000491c 0000000140004957 000000014000bdfc
+ 000000014000f180:	0000000140004958 0000000140004d14 000000014000bf70
+ 000000014000f18c:	0000000140004d14 00000001400054cb 000000014000bf90
+ 000000014000f198:	00000001400054cc 0000000140005716 000000014000bfd4
+ 000000014000f1a4:	0000000140005718 000000014000596c 000000014000bf2c
+ 000000014000f1b0:	000000014000596c 00000001400059b9 000000014000bf20
+ 000000014000f1bc:	00000001400059bc 0000000140005fef 000000014000bf4c
+ 000000014000f1c8:	0000000140005ff0 00000001400062ec 000000014000bff4
+ 000000014000f1d4:	00000001400062ec 0000000140006413 000000014000bcb0
+ 000000014000f1e0:	0000000140006414 00000001400066df 000000014000c014
+ 000000014000f1ec:	00000001400066e0 0000000140006947 000000014000bfb4
+ 000000014000f1f8:	0000000140006968 0000000140006b5e 000000014000c080
+ 000000014000f204:	0000000140006b6c 0000000140006ccb 000000014000bed8
+ 000000014000f210:	0000000140006ccc 0000000140006d0b 000000014000bec8
+ 000000014000f21c:	0000000140006d10 0000000140006e13 000000014000c03c
+ 000000014000f228:	0000000140006e14 0000000140006e2a 000000014000c048
+ 000000014000f234:	0000000140006e2c 0000000140006e51 000000014000c054
+ 000000014000f240:	0000000140006e54 0000000140006ec2 000000014000bef4
+ 000000014000f24c:	0000000140006ec4 000000014000716c 000000014000c134
+ 000000014000f258:	000000014000716c 0000000140007647 000000014000c0a8
+ 000000014000f264:	0000000140007648 0000000140007a4c 000000014000c0d0
+ 000000014000f270:	0000000140007a4c 0000000140007c07 000000014000bcec
+ 000000014000f27c:	0000000140007c08 0000000140008042 000000014000c0f4
+ 000000014000f288:	0000000140008044 00000001400083b3 000000014000c118
+ 000000014000f294:	00000001400083b4 000000014000849d 000000014000c060
+ 000000014000f2a0:	00000001400084a0 000000014000853a 000000014000bf08
+ 000000014000f2ac:	0000000140008550 000000014000856e 000000014000c158
+ 000000014000f2b8:	0000000140008590 000000014000861c 000000014000c164
+ 000000014000f2c4:	0000000140008624 0000000140008642 000000014000c178
+ 000000014000f2d0:	0000000140008644 00000001400086a4 000000014000c178
+ 000000014000f2dc:	00000001400086d0 0000000140008700 000000014000c178
+ 000000014000f2e8:	0000000140008700 000000014000872c 000000014000c1b0
+ 000000014000f2f4:	000000014000872c 0000000140008880 000000014000c194
+ 000000014000f300:	0000000140008880 000000014000888f 000000014000c178
+ 000000014000f30c:	0000000140008890 00000001400088bd 000000014000c178
+ 000000014000f318:	00000001400088c0 0000000140008975 000000014000c1c0
+ 000000014000f324:	0000000140008978 0000000140008b47 000000014000c1e0
+ 000000014000f330:	0000000140008b48 0000000140008bc4 000000014000c1d0
+ 000000014000f33c:	0000000140008c00 0000000140008c05 000000014000c160
+ 000000014000f348:	0000000140008c40 0000000140008d29 000000014000c188
+ 000000014000f354:	0000000140008d40 0000000140008fea 000000014000c190
+ 000000014000f360:	0000000140010000 0000000140010245 000000014000bd0c
+ 000000014000f36c:	0000000140010250 0000000140010372 000000014000bc94
+ 000000014000f378:	0000000140010380 000000014001053e 000000014000bcb0
+ 000000014000f384:	0000000140010540 00000001400107df 000000014000bcb0
+ 000000014000f390:	00000001400107e0 0000000140010a41 000000014000bcec
+ 000000014000f39c:	0000000140010a50 0000000140010d2e 000000014000bccc
+ 000000014000f3a8:	0000000140010d30 0000000140011183 000000014000bc70
+ 000000014000f3b4:	0000000140011190 00000001400112a5 000000014000bc58
+ 000000014000f3c0:	0000000140012000 000000014001230a 000000014000bc30
+
+Дамп .rdata
+ 000000014000bb60 (rva: 0000bb60): 0000000140001000 - 000000014000105b
+	Version: 2, Flags: none
+	Nbr codes: 4, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x59 [pad]
+	  pc+0x0a: alloc small area: rsp = rsp - 0x20
+	  pc+0x06: push rbx
+ 000000014000bb6c (rva: 0000bb6c): 00000001400010b8 - 00000001400011d1
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 10, Prologue size: 0x20, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0b) at pc+: 0x10e [pad]
+	  pc+0x11: alloc small area: rsp = rsp - 0x50
+	  pc+0x0d: push r15
+	  pc+0x0b: push r14
+	  pc+0x09: push r13
+	  pc+0x07: push rdi
+	  pc+0x06: push rsi
+	  pc+0x05: push rbp
+	  pc+0x04: push rbx
+	Handler: 0000000140008624.
+	User data:
+	  000: 40 00 00 00
+ 000000014000bd68 (rva: 0000bd68): 00000001400011e0 - 000000014000127b
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x99 [pad]
+	  pc+0x0a: save rbx at rsp + 0x60
+	  pc+0x0a: alloc small area: rsp = rsp - 0x50
+	  pc+0x06: push rdi
+ 000000014000bddc (rva: 0000bddc): 000000014000127c - 0000000140001434
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 9, Prologue size: 0x25, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x1b6 [pad]
+	  pc+0x17: save rdi at rsp + 0xb0
+	  pc+0x17: save rbx at rsp + 0xa0
+	  pc+0x17: alloc large area: rsp = rsp - 0x90
+	  pc+0x0b: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 88 00 00 00
+ 000000014000bdb8 (rva: 0000bdb8): 0000000140001434 - 000000014000164e
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 11, Prologue size: 0x28, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x214 [pad]
+	  pc+0x16: save rsi at rsp + 0x100
+	  pc+0x16: save rbx at rsp + 0xf8
+	  pc+0x16: alloc large area: rsp = rsp - 0xd0
+	  pc+0x0f: push r13
+	  pc+0x0d: push r12
+	  pc+0x0b: push rdi
+	Handler: 0000000140008624.
+	User data:
+	  000: c0 00 00 00
+ 000000014000bd78 (rva: 0000bd78): 0000000140001650 - 00000001400017f4
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x1a1 [pad]
+	  pc+0x19: save rdi at rsp + 0x78
+	  pc+0x19: save rsi at rsp + 0x70
+	  pc+0x19: save rbp at rsp + 0x68
+	  pc+0x19: save rbx at rsp + 0x60
+	  pc+0x19: alloc small area: rsp = rsp - 0x50
+	  pc+0x15: push r14
+ 000000014000bd94 (rva: 0000bd94): 00000001400017f4 - 0000000140001f4e
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x28, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0c) at pc+: 0x74e [pad]
+	  pc+0x1a: save rbx at rsp + 0xc8
+	  pc+0x1a: alloc small area: rsp = rsp - 0x80
+	  pc+0x10: push r15
+	  pc+0x0e: push r14
+	  pc+0x0c: push r13
+	  pc+0x0a: push r12
+	  pc+0x08: push rdi
+	  pc+0x07: push rsi
+	  pc+0x06: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 70 00 00 00
+ 000000014000bbc0 (rva: 0000bbc0): 0000000140001f50 - 0000000140002023
+	Version: 2, Flags: none
+	Nbr codes: 4, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0xd1 [pad]
+	  pc+0x06: alloc small area: rsp = rsp - 0x30
+	  pc+0x02: push rbx
+ 000000014000bbc0 also used for function at 0000000140002030
+ 000000014000be08 (rva: 0000be08): 00000001400020d0 - 000000014000234c
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x29, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 09) at pc+: 0x273 [pad]
+	  pc+0x1a: save rbp at rsp + 0xc8
+	  pc+0x1a: save rbx at rsp + 0xc0
+	  pc+0x1a: alloc small area: rsp = rsp - 0x80
+	  pc+0x13: push r14
+	  pc+0x11: push r13
+	  pc+0x0f: push r12
+	  pc+0x0d: push rdi
+	  pc+0x0c: push rsi
+	Handler: 0000000140008624.
+	User data:
+	  000: 70 00 00 00
+ 000000014000be2c (rva: 0000be2c): 000000014000234c - 0000000140002560
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x18, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x20e [pad]
+	  pc+0x18: save rsi at rsp + 0x80
+	  pc+0x18: save rbp at rsp + 0x78
+	  pc+0x18: save rbx at rsp + 0x70
+	  pc+0x18: alloc small area: rsp = rsp - 0x50
+	  pc+0x14: push r15
+	  pc+0x12: push r12
+	  pc+0x10: push rdi
+ 000000014000bc94 (rva: 0000bc94): 0000000140002560 - 000000014000273c
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x1d9 [pad]
+	  pc+0x19: save r12 at rsp + 0x68
+	  pc+0x19: save rdi at rsp + 0x60
+	  pc+0x19: save rsi at rsp + 0x58
+	  pc+0x19: save rbx at rsp + 0x50
+	  pc+0x19: alloc small area: rsp = rsp - 0x40
+	  pc+0x15: push r15
+ 000000014000bc94 also used for function at 000000014000273c
+ 000000014000bb8c (rva: 0000bb8c): 000000014000291c - 00000001400029ad
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 4, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x90 [pad]
+	  pc+0x07: alloc large area: rsp = rsp - 0x188
+	Handler: 0000000140008624.
+	User data:
+	  000: 70 01 00 00
+ 000000014000bd2c (rva: 0000bd2c): 00000001400029b0 - 0000000140002abc
+	Version: 2, Flags: none
+	Nbr codes: 10, Prologue size: 0x15, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x109 [pad]
+	  pc+0x15: save r14 at rsp + 0x60
+	  pc+0x15: save rdi at rsp + 0x58
+	  pc+0x15: save rbx at rsp + 0x50
+	  pc+0x15: alloc small area: rsp = rsp - 0x40
+	  pc+0x11: push r15
+ 000000014000bc94 (rva: 0000bc94): 0000000140002ac0 - 0000000140002ca5
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x1e2 [pad]
+	  pc+0x19: save r12 at rsp + 0x68
+	  pc+0x19: save rdi at rsp + 0x60
+	  pc+0x19: save rsi at rsp + 0x58
+	  pc+0x19: save rbx at rsp + 0x50
+	  pc+0x19: alloc small area: rsp = rsp - 0x40
+	  pc+0x15: push r15
+ 000000014000bd0c (rva: 0000bd0c): 0000000140002cb0 - 0000000140002ef5
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1d, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0x23e [pad]
+	  pc+0x1d: save rdi at rsp + 0x78
+	  pc+0x1d: save rsi at rsp + 0x70
+	  pc+0x1d: save rbp at rsp + 0x68
+	  pc+0x1d: save rbx at rsp + 0x60
+	  pc+0x1d: alloc small area: rsp = rsp - 0x40
+	  pc+0x19: push r15
+	  pc+0x17: push r14
+	  pc+0x15: push r13
+ 000000014000be48 (rva: 0000be48): 0000000140002ef8 - 0000000140003367
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 15, Prologue size: 0x31, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0a) at pc+: 0x465 [pad]
+	  pc+0x23: save rdi at rsp + 0x148
+	  pc+0x23: save rsi at rsp + 0x140
+	  pc+0x23: save rbx at rsp + 0x138
+	  pc+0x23: alloc large area: rsp = rsp - 0x100
+	  pc+0x18: push r15
+	  pc+0x16: push r14
+	  pc+0x14: push r13
+	  pc+0x12: push r12
+	  pc+0x10: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: f0 00 00 00
+ 000000014000bbc0 (rva: 0000bbc0): 0000000140003368 - 00000001400033b8
+	Version: 2, Flags: none
+	Nbr codes: 4, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x4e [pad]
+	  pc+0x06: alloc small area: rsp = rsp - 0x30
+	  pc+0x02: push rbx
+ 000000014000bbcc (rva: 0000bbcc): 00000001400033b8 - 00000001400033f2
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 3, Prologue size: 0x13, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x39 [pad]
+	  pc+0x04: alloc small area: rsp = rsp - 0x58
+	Handler: 0000000140008624.
+	User data:
+	  000: 40 00 00 00
+ 000000014000bbe0 (rva: 0000bbe0): 00000001400033f4 - 000000014000345b
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 3, Prologue size: 0x1a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x66 [pad]
+	  pc+0x0b: alloc small area: rsp = rsp - 0x78
+	Handler: 0000000140008624.
+	User data:
+	  000: 60 00 00 00
+ 000000014000bbe0 also used for function at 000000014000345c
+ 000000014000bbf4 (rva: 0000bbf4): 00000001400034c8 - 000000014000351c
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 3, Prologue size: 0x1a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x53 [pad]
+	  pc+0x0b: alloc small area: rsp = rsp - 0x68
+	Handler: 0000000140008624.
+	User data:
+	  000: 50 00 00 00
+ 000000014000bc08 (rva: 0000bc08): 000000014000351c - 000000014000359c
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 3, Prologue size: 0x13, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x7f [pad]
+	  pc+0x04: alloc small area: rsp = rsp - 0x68
+	Handler: 0000000140008624.
+	User data:
+	  000: 50 00 00 00
+ 000000014000bc1c (rva: 0000bc1c): 000000014000359c - 0000000140003632
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 3, Prologue size: 0x13, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x95 [pad]
+	  pc+0x04: alloc small area: rsp = rsp - 0x78
+	Handler: 0000000140008624.
+	User data:
+	  000: 60 00 00 00
+ 000000014000bd44 (rva: 0000bd44): 0000000140003640 - 0000000140004316
+	Version: 2, Flags: none
+	Nbr codes: 15, Prologue size: 0x1f, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0a) at pc+: 0xccc [pad]
+	  pc+0x1f: save rsi at rsp + 0xe8
+	  pc+0x1f: save rbp at rsp + 0xe0
+	  pc+0x1f: save rbx at rsp + 0xd8
+	  pc+0x1f: alloc large area: rsp = rsp - 0xa0
+	  pc+0x18: push r15
+	  pc+0x16: push r14
+	  pc+0x14: push r13
+	  pc+0x12: push r12
+	  pc+0x10: push rdi
+ 000000014000be90 (rva: 0000be90): 0000000140004318 - 00000001400044f3
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 10, Prologue size: 0x23, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x1d9 [pad]
+	  pc+0x14: save rsi at rsp + 0x98
+	  pc+0x14: save rbp at rsp + 0x90
+	  pc+0x14: save rbx at rsp + 0x88
+	  pc+0x14: alloc small area: rsp = rsp - 0x70
+	  pc+0x10: push rdi
+	Handler: 0000000140008624.
+	User data:
+	  000: 60 00 00 00
+ 000000014000beb0 (rva: 0000beb0): 00000001400044f4 - 00000001400045a8
+	Version: 2, Flags: none
+	Nbr codes: 10, Prologue size: 0x14, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0xb2 [pad]
+	  pc+0x14: save rsi at rsp + 0x40
+	  pc+0x14: save rbp at rsp + 0x38
+	  pc+0x14: save rbx at rsp + 0x30
+	  pc+0x14: alloc small area: rsp = rsp - 0x20
+	  pc+0x10: push rdi
+ 000000014000be74 (rva: 0000be74): 00000001400045a8 - 00000001400047c1
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x18, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x213 [pad]
+	  pc+0x18: save rsi at rsp + 0x80
+	  pc+0x18: save rbp at rsp + 0x78
+	  pc+0x18: save rbx at rsp + 0x70
+	  pc+0x18: alloc small area: rsp = rsp - 0x50
+	  pc+0x14: push r15
+	  pc+0x12: push r14
+	  pc+0x10: push rdi
+ 000000014000bba0 (rva: 0000bba0): 00000001400047c4 - 000000014000482a
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x11, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 04) at pc+: 0x62 [pad]
+	  pc+0x11: alloc small area: rsp = rsp - 0x20
+	  pc+0x0d: push rdi
+	  pc+0x0c: push rsi
+	  pc+0x0b: push rbx
+ 000000014000bbb0 (rva: 0000bbb0): 000000014000482c - 0000000140004919
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0xec [pad]
+	  pc+0x0a: save rdi at rsp + 0x10
+	  pc+0x05: save rbx at rsp + 0x8
+ 000000014000bdfc (rva: 0000bdfc): 000000014000491c - 0000000140004957
+	Version: 2, Flags: none
+	Nbr codes: 3, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x3a [pad]
+	  pc+0x04: alloc small area: rsp = rsp - 0x38
+ 000000014000bf70 (rva: 0000bf70): 0000000140004958 - 0000000140004d14
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1c, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0a) at pc+: 0x3b2 [pad]
+	  pc+0x1c: save rsi at rsp + 0xb0
+	  pc+0x1c: save rbp at rsp + 0xa8
+	  pc+0x1c: save rbx at rsp + 0xa0
+	  pc+0x1c: alloc small area: rsp = rsp - 0x70
+	  pc+0x18: push r15
+	  pc+0x16: push r14
+	  pc+0x14: push r13
+	  pc+0x12: push r12
+	  pc+0x10: push rdi
+ 000000014000bf90 (rva: 0000bf90): 0000000140004d14 - 00000001400054cb
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x27, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0d) at pc+: 0x5cc
+	  pc+0x19: alloc large area: rsp = rsp - 0xc8
+	  pc+0x0d: push r15
+	  pc+0x0b: push r14
+	  pc+0x09: push r13
+	  pc+0x07: push r12
+	  pc+0x05: push rdi
+	  pc+0x04: push rsi
+	  pc+0x03: push rbx
+	  pc+0x02: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: b0 00 00 00
+ 000000014000bfd4 (rva: 0000bfd4): 00000001400054cc - 0000000140005716
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 10, Prologue size: 0x1e, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0b) at pc+: 0x23f [pad]
+	  pc+0x0f: alloc small area: rsp = rsp - 0x60
+	  pc+0x0b: push r15
+	  pc+0x09: push r14
+	  pc+0x07: push r13
+	  pc+0x05: push rdi
+	  pc+0x04: push rsi
+	  pc+0x03: push rbp
+	  pc+0x02: push rbx
+	Handler: 0000000140008624.
+	User data:
+	  000: 58 00 00 00
+ 000000014000bf2c (rva: 0000bf2c): 0000000140005718 - 000000014000596c
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1c, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0a) at pc+: 0x24a [pad]
+	  pc+0x1c: save rsi at rsp + 0x90
+	  pc+0x1c: save rbp at rsp + 0x88
+	  pc+0x1c: save rbx at rsp + 0x80
+	  pc+0x1c: alloc small area: rsp = rsp - 0x50
+	  pc+0x18: push r15
+	  pc+0x16: push r14
+	  pc+0x14: push r13
+	  pc+0x12: push r12
+	  pc+0x10: push rdi
+ 000000014000bf20 (rva: 0000bf20): 000000014000596c - 00000001400059b9
+	Version: 2, Flags: none
+	Nbr codes: 3, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x4c [pad]
+	  pc+0x04: alloc small area: rsp = rsp - 0x48
+ 000000014000bf4c (rva: 0000bf4c): 00000001400059bc - 0000000140005fef
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x26, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0c) at pc+: 0x4cb
+	  pc+0x17: save rbx at rsp + 0xd8
+	  pc+0x17: alloc small area: rsp = rsp - 0x80
+	  pc+0x10: push r15
+	  pc+0x0e: push r14
+	  pc+0x0c: push r13
+	  pc+0x0a: push r12
+	  pc+0x08: push rdi
+	  pc+0x07: push rsi
+	  pc+0x06: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 78 00 00 00
+ 000000014000bff4 (rva: 0000bff4): 0000000140005ff0 - 00000001400062ec
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 10, Prologue size: 0x1e, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0b) at pc+: 0x2f1 [pad]
+	  pc+0x0f: alloc small area: rsp = rsp - 0x70
+	  pc+0x0b: push r15
+	  pc+0x09: push r14
+	  pc+0x07: push r12
+	  pc+0x05: push rdi
+	  pc+0x04: push rsi
+	  pc+0x03: push rbp
+	  pc+0x02: push rbx
+	Handler: 0000000140008624.
+	User data:
+	  000: 68 00 00 00
+ 000000014000bcb0 (rva: 0000bcb0): 00000001400062ec - 0000000140006413
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x18, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x121 [pad]
+	  pc+0x18: save rsi at rsp + 0x70
+	  pc+0x18: save rbp at rsp + 0x68
+	  pc+0x18: save rbx at rsp + 0x60
+	  pc+0x18: alloc small area: rsp = rsp - 0x40
+	  pc+0x14: push r13
+	  pc+0x12: push r12
+	  pc+0x10: push rdi
+ 000000014000c014 (rva: 0000c014): 0000000140006414 - 00000001400066df
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 13, Prologue size: 0x2c, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 09) at pc+: 0x2c2 [pad]
+	  pc+0x1e: save rsi at rsp + 0xe0
+	  pc+0x1e: save rbx at rsp + 0xd8
+	  pc+0x1e: alloc large area: rsp = rsp - 0xa0
+	  pc+0x12: push r15
+	  pc+0x10: push r14
+	  pc+0x0e: push r13
+	  pc+0x0c: push rdi
+	  pc+0x0b: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 90 00 00 00
+ 000000014000bfb4 (rva: 0000bfb4): 00000001400066e0 - 0000000140006947
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1d, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0x260 [pad]
+	  pc+0x1d: save rdi at rsp + 0x88
+	  pc+0x1d: save rsi at rsp + 0x80
+	  pc+0x1d: save rbp at rsp + 0x78
+	  pc+0x1d: save rbx at rsp + 0x70
+	  pc+0x1d: alloc small area: rsp = rsp - 0x50
+	  pc+0x19: push r14
+	  pc+0x17: push r13
+	  pc+0x15: push r12
+ 000000014000c080 (rva: 0000c080): 0000000140006968 - 0000000140006b5e
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 13, Prologue size: 0x2c, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 09) at pc+: 0x1ed [pad]
+	  pc+0x1e: save rsi at rsp + 0xd8
+	  pc+0x1e: save rbx at rsp + 0xd0
+	  pc+0x1e: alloc large area: rsp = rsp - 0x90
+	  pc+0x12: push r15
+	  pc+0x10: push r14
+	  pc+0x0e: push r12
+	  pc+0x0c: push rdi
+	  pc+0x0b: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 88 00 00 00
+ 000000014000bed8 (rva: 0000bed8): 0000000140006b6c - 0000000140006ccb
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x21, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x159 [pad]
+	  pc+0x21: save rsi at rsp + 0x60
+	  pc+0x21: save rbp at rsp + 0x58
+	  pc+0x21: save rbx at rsp + 0x50
+	  pc+0x21: alloc small area: rsp = rsp - 0x30
+	  pc+0x1d: push r15
+	  pc+0x1b: push r14
+	  pc+0x19: push rdi
+ 000000014000bec8 (rva: 0000bec8): 0000000140006ccc - 0000000140006d0b
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x3d [pad]
+	  pc+0x0a: save rbx at rsp + 0x30
+	  pc+0x0a: alloc small area: rsp = rsp - 0x20
+	  pc+0x06: push rdi
+ 000000014000c03c (rva: 0000c03c): 0000000140006d10 - 0000000140006e13
+	Version: 2, Flags: none
+	Nbr codes: 4, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x101 0xc2
+	  pc+0x06: alloc small area: rsp = rsp - 0x20
+	  pc+0x02: push rbx
+ 000000014000c048 (rva: 0000c048): 0000000140006e14 - 0000000140006e2a
+	Version: 2, Flags: none
+	Nbr codes: 3, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x15 [pad]
+	  pc+0x04: alloc small area: rsp = rsp - 0x28
+ 000000014000c054 (rva: 0000c054): 0000000140006e2c - 0000000140006e51
+	Version: 2, Flags: none
+	Nbr codes: 4, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x23 [pad]
+	  pc+0x06: alloc small area: rsp = rsp - 0x20
+	  pc+0x02: push rbx
+ 000000014000bef4 (rva: 0000bef4): 0000000140006e54 - 0000000140006ec2
+	Version: 2, Flags: none
+	Nbr codes: 7, Prologue size: 0x13, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x68 [pad]
+	  pc+0x13: alloc small area: rsp = rsp - 0x28
+	  pc+0x0f: push r14
+	  pc+0x0d: push rdi
+	  pc+0x0c: push rsi
+	  pc+0x0b: push rbx
+ 000000014000c134 (rva: 0000c134): 0000000140006ec4 - 000000014000716c
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x23, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0c) at pc+: 0x20d
+	  pc+0x14: save rbx at rsp + 0xc0
+	  pc+0x14: alloc small area: rsp = rsp - 0x70
+	  pc+0x10: push r15
+	  pc+0x0e: push r14
+	  pc+0x0c: push r13
+	  pc+0x0a: push r12
+	  pc+0x08: push rdi
+	  pc+0x07: push rsi
+	  pc+0x06: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 68 00 00 00
+ 000000014000c0a8 (rva: 0000c0a8): 000000014000716c - 0000000140007647
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 13, Prologue size: 0x30, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0c) at pc+: 0x439
+	  pc+0x1f: save rbx at rsp + 0x218
+	  pc+0x1f: alloc large area: rsp = rsp - 0x1c0
+	  pc+0x10: push r15
+	  pc+0x0e: push r14
+	  pc+0x0c: push r13
+	  pc+0x0a: push r12
+	  pc+0x08: push rdi
+	  pc+0x07: push rsi
+	  pc+0x06: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: b0 01 00 00
+ 000000014000c0d0 (rva: 0000c0d0): 0000000140007648 - 0000000140007a4c
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x27, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0d) at pc+: 0x2b5
+	  pc+0x19: alloc large area: rsp = rsp - 0xd8
+	  pc+0x0d: push r15
+	  pc+0x0b: push r14
+	  pc+0x09: push r13
+	  pc+0x07: push r12
+	  pc+0x05: push rdi
+	  pc+0x04: push rsi
+	  pc+0x03: push rbx
+	  pc+0x02: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: c0 00 00 00
+ 000000014000bcec (rva: 0000bcec): 0000000140007a4c - 0000000140007c07
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1d, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0x1b4 [pad]
+	  pc+0x1d: save rdi at rsp + 0x88
+	  pc+0x1d: save rsi at rsp + 0x80
+	  pc+0x1d: save rbp at rsp + 0x78
+	  pc+0x1d: save rbx at rsp + 0x70
+	  pc+0x1d: alloc small area: rsp = rsp - 0x50
+	  pc+0x19: push r15
+	  pc+0x17: push r14
+	  pc+0x15: push r13
+ 000000014000c0f4 (rva: 0000c0f4): 0000000140007c08 - 0000000140008042
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 12, Prologue size: 0x23, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0c) at pc+: 0x398
+	  pc+0x14: save rbx at rsp + 0xb8
+	  pc+0x14: alloc small area: rsp = rsp - 0x60
+	  pc+0x10: push r15
+	  pc+0x0e: push r14
+	  pc+0x0c: push r13
+	  pc+0x0a: push r12
+	  pc+0x08: push rdi
+	  pc+0x07: push rsi
+	  pc+0x06: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 58 00 00 00
+ 000000014000c118 (rva: 0000c118): 0000000140008044 - 00000001400083b3
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x1a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 0c) at pc+: 0x222
+	  pc+0x1a: save rbx at rsp + 0xc0
+	  pc+0x1a: alloc small area: rsp = rsp - 0x70
+	  pc+0x16: push r15
+	  pc+0x14: push r14
+	  pc+0x12: push r13
+	  pc+0x10: push r12
+	  pc+0x0e: push rdi
+	  pc+0x0d: push rsi
+	  pc+0x0c: push rbp
+ 000000014000c060 (rva: 0000c060): 00000001400083b4 - 000000014000849d
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1d, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0xe2 [pad]
+	  pc+0x1d: save rdi at rsp + 0x58
+	  pc+0x1d: save rsi at rsp + 0x50
+	  pc+0x1d: save rbp at rsp + 0x48
+	  pc+0x1d: save rbx at rsp + 0x40
+	  pc+0x1d: alloc small area: rsp = rsp - 0x20
+	  pc+0x19: push r15
+	  pc+0x17: push r14
+	  pc+0x15: push r12
+ 000000014000bf08 (rva: 0000bf08): 00000001400084a0 - 000000014000853a
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 6, Prologue size: 0x21, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x98 [pad]
+	  pc+0x12: save rbx at rsp + 0x78
+	  pc+0x12: alloc small area: rsp = rsp - 0x50
+	  pc+0x0e: push rdi
+	Handler: 0000000140008624.
+	User data:
+	  000: 40 00 00 00
+ 000000014000c158 (rva: 0000c158): 0000000140008550 - 000000014000856e
+	Version: 1, Flags: none
+	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+	User data:
+	  000: 00 00 00 00
+ 000000014000c164 (rva: 0000c164): 0000000140008590 - 000000014000861c
+	Version: 2, Flags: none
+	Nbr codes: 8, Prologue size: 0x0f, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x89
+	  pc+0x0f: save rsi at rsp + 0x48
+	  pc+0x0f: save rbx at rsp + 0x40
+	  pc+0x0f: alloc small area: rsp = rsp - 0x30
+	  pc+0x0b: push rdi
+ 000000014000c178 (rva: 0000c178): 0000000140008624 - 0000000140008642
+	Version: 2, Flags: none
+	Nbr codes: 3, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0x1c
+	  pc+0x04: alloc small area: rsp = rsp - 0x28
+	User data:
+	  000: 00 00 00 00
+ 000000014000c178 also used for function at 0000000140008644
+ 000000014000c178 also used for function at 00000001400086d0
+ 000000014000c1b0 (rva: 0000c1b0): 0000000140008700 - 000000014000872c
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x29
+	  pc+0x0a: save rbx at rsp + 0x30
+	  pc+0x0a: alloc small area: rsp = rsp - 0x20
+	  pc+0x06: push rdi
+ 000000014000c194 (rva: 0000c194): 000000014000872c - 0000000140008880
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x104
+	  pc+0x19: save rdi at rsp + 0x58
+	  pc+0x19: save rsi at rsp + 0x50
+	  pc+0x19: save rbp at rsp + 0x48
+	  pc+0x19: save rbx at rsp + 0x40
+	  pc+0x19: alloc small area: rsp = rsp - 0x30
+	  pc+0x15: push r14
+ 000000014000c178 (rva: 0000c178): 0000000140008880 - 000000014000888f
+	Version: 2, Flags: none
+	Nbr codes: 3, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 01) at pc+: 0xd
+	  pc+0x04: alloc small area: rsp = rsp - 0x28
+	User data:
+	  000: 00 00 00 00
+ 000000014000c178 also used for function at 0000000140008890
+ 000000014000c1c0 (rva: 0000c1c0): 00000001400088c0 - 0000000140008975
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x7e
+	  pc+0x0a: save rbx at rsp + 0x50
+	  pc+0x0a: alloc small area: rsp = rsp - 0x40
+	  pc+0x06: push rdi
+ 000000014000c1e0 (rva: 0000c1e0): 0000000140008978 - 0000000140008b47
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x10b
+	  pc+0x19: save rdi at rsp + 0x68
+	  pc+0x19: save rsi at rsp + 0x60
+	  pc+0x19: save rbp at rsp + 0x58
+	  pc+0x19: save rbx at rsp + 0x50
+	  pc+0x19: alloc small area: rsp = rsp - 0x40
+	  pc+0x15: push r14
+ 000000014000c1d0 (rva: 0000c1d0): 0000000140008b48 - 0000000140008bc4
+	Version: 2, Flags: none
+	Nbr codes: 6, Prologue size: 0x0a, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 02) at pc+: 0x79
+	  pc+0x0a: save rbx at rsp + 0x40
+	  pc+0x0a: alloc small area: rsp = rsp - 0x30
+	  pc+0x06: push rdi
+ 000000014000c160 (rva: 0000c160): 0000000140008c00 - 0000000140008c05
+	Version: 1, Flags: none
+	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+ 000000014000c188 (rva: 0000c188): 0000000140008c40 - 0000000140008d29
+	Version: 1, Flags: none
+	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+	User data:
+	  000: 00 00 00 00
+ 000000014000c190 (rva: 0000c190): 0000000140008d40 - 0000000140008fea
+	Version: 1, Flags: none
+	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+ 000000014000bd0c (rva: 0000bd0c): 0000000140010000 - 0000000140010245
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1d, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0x23e [pad]
+	  pc+0x1d: save rdi at rsp + 0x78
+	  pc+0x1d: save rsi at rsp + 0x70
+	  pc+0x1d: save rbp at rsp + 0x68
+	  pc+0x1d: save rbx at rsp + 0x60
+	  pc+0x1d: alloc small area: rsp = rsp - 0x40
+	  pc+0x19: push r15
+	  pc+0x17: push r14
+	  pc+0x15: push r13
+ 000000014000bc94 (rva: 0000bc94): 0000000140010250 - 0000000140010372
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x19, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x11f [pad]
+	  pc+0x19: save r12 at rsp + 0x68
+	  pc+0x19: save rdi at rsp + 0x60
+	  pc+0x19: save rsi at rsp + 0x58
+	  pc+0x19: save rbx at rsp + 0x50
+	  pc+0x19: alloc small area: rsp = rsp - 0x40
+	  pc+0x15: push r15
+ 000000014000bcb0 (rva: 0000bcb0): 0000000140010380 - 000000014001053e
+	Version: 2, Flags: none
+	Nbr codes: 12, Prologue size: 0x18, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 06) at pc+: 0x1b8 [pad]
+	  pc+0x18: save rsi at rsp + 0x70
+	  pc+0x18: save rbp at rsp + 0x68
+	  pc+0x18: save rbx at rsp + 0x60
+	  pc+0x18: alloc small area: rsp = rsp - 0x40
+	  pc+0x14: push r13
+	  pc+0x12: push r12
+	  pc+0x10: push rdi
+ 000000014000bcb0 also used for function at 0000000140010540
+ 000000014000bcec (rva: 0000bcec): 00000001400107e0 - 0000000140010a41
+	Version: 2, Flags: none
+	Nbr codes: 14, Prologue size: 0x1d, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0x25a [pad]
+	  pc+0x1d: save rdi at rsp + 0x88
+	  pc+0x1d: save rsi at rsp + 0x80
+	  pc+0x1d: save rbp at rsp + 0x78
+	  pc+0x1d: save rbx at rsp + 0x70
+	  pc+0x1d: alloc small area: rsp = rsp - 0x50
+	  pc+0x19: push r15
+	  pc+0x17: push r14
+	  pc+0x15: push r13
+ 000000014000bccc (rva: 0000bccc): 0000000140010a50 - 0000000140010d2e
+	Version: 2, Flags: none
+	Nbr codes: 13, Prologue size: 0x1c, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 03) at pc+: 0x2db [pad]
+	  pc+0x1c: save r13 at rsp + 0xc8
+	  pc+0x1c: save rdi at rsp + 0xc0
+	  pc+0x1c: save rsi at rsp + 0xb8
+	  pc+0x1c: save rbx at rsp + 0xb0
+	  pc+0x1c: alloc large area: rsp = rsp - 0xa0
+	  pc+0x15: push r15
+ 000000014000bc70 (rva: 0000bc70): 0000000140010d30 - 0000000140011183
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 11, Prologue size: 0x2c, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 08) at pc+: 0x44b [pad]
+	  pc+0x1b: save rbx at rsp + 0x1d0
+	  pc+0x1b: alloc large area: rsp = rsp - 0x190
+	  pc+0x0c: push r14
+	  pc+0x0a: push r13
+	  pc+0x08: push rdi
+	  pc+0x07: push rsi
+	  pc+0x06: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: 80 01 00 00
+ 000000014000bc58 (rva: 0000bc58): 0000000140011190 - 00000001400112a5
+	Version: 2, Flags: none
+	Nbr codes: 10, Prologue size: 0x15, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 07) at pc+: 0x10e [pad]
+	  pc+0x15: save rdi at rsp + 0x60
+	  pc+0x15: save rbp at rsp + 0x58
+	  pc+0x15: save rbx at rsp + 0x50
+	  pc+0x15: alloc small area: rsp = rsp - 0x40
+	  pc+0x11: push r14
+ 000000014000bc30 (rva: 0000bc30): 0000000140012000 - 000000014001230a
+	Version: 2, Flags: UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+	Nbr codes: 13, Prologue size: 0x32, Frame offset: 0x0, Frame reg: none
+	v2 epilog (length: 09) at pc+: 0x301 [pad]
+	  pc+0x21: save rsi at rsp + 0x238
+	  pc+0x21: save rbx at rsp + 0x230
+	  pc+0x21: alloc large area: rsp = rsp - 0x1f0
+	  pc+0x12: push r15
+	  pc+0x10: push r14
+	  pc+0x0e: push r12
+	  pc+0x0c: push rdi
+	  pc+0x0b: push rbp
+	Handler: 0000000140008624.
+	User data:
+	  000: e0 01 00 00
+
+
+Начало перемещений в PE-файле (обработан раздел .reloc)
+
+Виртуальный адрес: 0000b000 Размер блока 20 (0x14) Число местоположений 6
+	перемещение    0 смещение  128 [b128] DIR64
+	перемещение    1 смещение  130 [b130] DIR64
+	перемещение    2 смещение  7f8 [b7f8] DIR64
+	перемещение    3 смещение  810 [b810] DIR64
+	перемещение    4 смещение  818 [b818] DIR64
+	перемещение    5 смещение  820 [b820] DIR64
+
+Виртуальный адрес: 0000d000 Размер блока 240 (0xf0) Число местоположений 116
+	перемещение    0 смещение    0 [d000] DIR64
+	перемещение    1 смещение  750 [d750] DIR64
+	перемещение    2 смещение  758 [d758] DIR64
+	перемещение    3 смещение  760 [d760] DIR64
+	перемещение    4 смещение  768 [d768] DIR64
+	перемещение    5 смещение  770 [d770] DIR64
+	перемещение    6 смещение  778 [d778] DIR64
+	перемещение    7 смещение  780 [d780] DIR64
+	перемещение    8 смещение  788 [d788] DIR64
+	перемещение    9 смещение  790 [d790] DIR64
+	перемещение   10 смещение  798 [d798] DIR64
+	перемещение   11 смещение  7a0 [d7a0] DIR64
+	перемещение   12 смещение  7a8 [d7a8] DIR64
+	перемещение   13 смещение  7b0 [d7b0] DIR64
+	перемещение   14 смещение  7b8 [d7b8] DIR64
+	перемещение   15 смещение  7c0 [d7c0] DIR64
+	перемещение   16 смещение  7c8 [d7c8] DIR64
+	перемещение   17 смещение  7d0 [d7d0] DIR64
+	перемещение   18 смещение  7d8 [d7d8] DIR64
+	перемещение   19 смещение  7e0 [d7e0] DIR64
+	перемещение   20 смещение  7e8 [d7e8] DIR64
+	перемещение   21 смещение  7f0 [d7f0] DIR64
+	перемещение   22 смещение  7f8 [d7f8] DIR64
+	перемещение   23 смещение  800 [d800] DIR64
+	перемещение   24 смещение  808 [d808] DIR64
+	перемещение   25 смещение  810 [d810] DIR64
+	перемещение   26 смещение  818 [d818] DIR64
+	перемещение   27 смещение  820 [d820] DIR64
+	перемещение   28 смещение  828 [d828] DIR64
+	перемещение   29 смещение  830 [d830] DIR64
+	перемещение   30 смещение  838 [d838] DIR64
+	перемещение   31 смещение  840 [d840] DIR64
+	перемещение   32 смещение  848 [d848] DIR64
+	перемещение   33 смещение  850 [d850] DIR64
+	перемещение   34 смещение  858 [d858] DIR64
+	перемещение   35 смещение  860 [d860] DIR64
+	перемещение   36 смещение  868 [d868] DIR64
+	перемещение   37 смещение  870 [d870] DIR64
+	перемещение   38 смещение  878 [d878] DIR64
+	перемещение   39 смещение  880 [d880] DIR64
+	перемещение   40 смещение  888 [d888] DIR64
+	перемещение   41 смещение  890 [d890] DIR64
+	перемещение   42 смещение  898 [d898] DIR64
+	перемещение   43 смещение  8a0 [d8a0] DIR64
+	перемещение   44 смещение  8a8 [d8a8] DIR64
+	перемещение   45 смещение  8b0 [d8b0] DIR64
+	перемещение   46 смещение  8b8 [d8b8] DIR64
+	перемещение   47 смещение  8c0 [d8c0] DIR64
+	перемещение   48 смещение  8c8 [d8c8] DIR64
+	перемещение   49 смещение  8d0 [d8d0] DIR64
+	перемещение   50 смещение  8d8 [d8d8] DIR64
+	перемещение   51 смещение  8e0 [d8e0] DIR64
+	перемещение   52 смещение  8e8 [d8e8] DIR64
+	перемещение   53 смещение  8f0 [d8f0] DIR64
+	перемещение   54 смещение  8f8 [d8f8] DIR64
+	перемещение   55 смещение  900 [d900] DIR64
+	перемещение   56 смещение  908 [d908] DIR64
+	перемещение   57 смещение  910 [d910] DIR64
+	перемещение   58 смещение  918 [d918] DIR64
+	перемещение   59 смещение  920 [d920] DIR64
+	перемещение   60 смещение  928 [d928] DIR64
+	перемещение   61 смещение  930 [d930] DIR64
+	перемещение   62 смещение  938 [d938] DIR64
+	перемещение   63 смещение  940 [d940] DIR64
+	перемещение   64 смещение  948 [d948] DIR64
+	перемещение   65 смещение  950 [d950] DIR64
+	перемещение   66 смещение  958 [d958] DIR64
+	перемещение   67 смещение  960 [d960] DIR64
+	перемещение   68 смещение  968 [d968] DIR64
+	перемещение   69 смещение  970 [d970] DIR64
+	перемещение   70 смещение  978 [d978] DIR64
+	перемещение   71 смещение  980 [d980] DIR64
+	перемещение   72 смещение  988 [d988] DIR64
+	перемещение   73 смещение  990 [d990] DIR64
+	перемещение   74 смещение  998 [d998] DIR64
+	перемещение   75 смещение  9a0 [d9a0] DIR64
+	перемещение   76 смещение  9a8 [d9a8] DIR64
+	перемещение   77 смещение  9b0 [d9b0] DIR64
+	перемещение   78 смещение  9b8 [d9b8] DIR64
+	перемещение   79 смещение  9c0 [d9c0] DIR64
+	перемещение   80 смещение  9c8 [d9c8] DIR64
+	перемещение   81 смещение  9d0 [d9d0] DIR64
+	перемещение   82 смещение  9d8 [d9d8] DIR64
+	перемещение   83 смещение  9e0 [d9e0] DIR64
+	перемещение   84 смещение  9e8 [d9e8] DIR64
+	перемещение   85 смещение  9f0 [d9f0] DIR64
+	перемещение   86 смещение  9f8 [d9f8] DIR64
+	перемещение   87 смещение  a00 [da00] DIR64
+	перемещение   88 смещение  a08 [da08] DIR64
+	перемещение   89 смещение  a10 [da10] DIR64
+	перемещение   90 смещение  a18 [da18] DIR64
+	перемещение   91 смещение  a20 [da20] DIR64
+	перемещение   92 смещение  a28 [da28] DIR64
+	перемещение   93 смещение  a30 [da30] DIR64
+	перемещение   94 смещение  a38 [da38] DIR64
+	перемещение   95 смещение  a40 [da40] DIR64
+	перемещение   96 смещение  a48 [da48] DIR64
+	перемещение   97 смещение  a50 [da50] DIR64
+	перемещение   98 смещение  a58 [da58] DIR64
+	перемещение   99 смещение  a60 [da60] DIR64
+	перемещение  100 смещение  a68 [da68] DIR64
+	перемещение  101 смещение  a70 [da70] DIR64
+	перемещение  102 смещение  a78 [da78] DIR64
+	перемещение  103 смещение  a80 [da80] DIR64
+	перемещение  104 смещение  a88 [da88] DIR64
+	перемещение  105 смещение  c38 [dc38] DIR64
+	перемещение  106 смещение  d90 [dd90] DIR64
+	перемещение  107 смещение  d98 [dd98] DIR64
+	перемещение  108 смещение  da0 [dda0] DIR64
+	перемещение  109 смещение  db0 [ddb0] DIR64
+	перемещение  110 смещение  dc0 [ddc0] DIR64
+	перемещение  111 смещение  dd8 [ddd8] DIR64
+	перемещение  112 смещение  de8 [dde8] DIR64
+	перемещение  113 смещение  e18 [de18] DIR64
+	перемещение  114 смещение  e30 [de30] DIR64
+	перемещение  115 смещение  e58 [de58] DIR64
+
+В .rdata имеется отладочный каталог по адресу 0x14000b740
+
+Тип                Размер     Rva      Смещение
+  2        CodeView 0000007c 0000b8b8 0000aab8
+(формат RSDS подпись e95fee9102244fbda9187fa9530f6837 возраст 1 pdb C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_LF\Sources\win\projs\x64\Win10Release\ipf_acpi.pdb)
+ 13         CoffGrp 00000228 0000b934 0000ab34
+ 20         Unknown 00000004 0000bb5c 0000ad5c
+
+The .rsrc Resource Directory section:
+000  Type Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 1, ID: 3
+010   Элемент: имя: [значение: 80000140 длина 13]: WEVT_TEMPLATE, значение: 0x80000030
+030    Name Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+040     Элемент: ID: 0x000001, значение: 0x80000090
+090      Language Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+0a0       Элемент: ID: 0x000409, значение: 0x0000f0
+0f0        лист: адрес: 0x013850, размер: 0x000dd2, кодовая страница: 0
+018   Элемент: ID: 0x00000a, значение: 0x80000048
+048    Name Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 1, ID: 0
+058     Элемент: имя: [значение: 80000130 длина 7]: RESNAME, значение: 0x800000a8
+0a8      Language Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+0b8       Элемент: ID: 0x000409, значение: 0x000100
+100        лист: адрес: 0x013160, размер: 0x000037, кодовая страница: 0
+020   Элемент: ID: 0x00000b, значение: 0x80000060
+060    Name Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+070     Элемент: ID: 0x000001, значение: 0x800000c0
+0c0      Language Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+0d0       Элемент: ID: 0x000409, значение: 0x000110
+110        лист: адрес: 0x013568, размер: 0x0002e4, кодовая страница: 0
+028   Элемент: ID: 0x000010, значение: 0x80000078
+078    Name Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+088     Элемент: ID: 0x000001, значение: 0x800000d8
+0d8      Language Таблица: Символ: 0, Время: 00000000, Версия: 0/0, Кол-во имён: 0, ID: 1
+0e8       Элемент: ID: 0x000409, значение: 0x000120
+120        лист: адрес: 0x013198, размер: 0x0003cc, кодовая страница: 0
+ Таблица строк начинается со смещения: 0x140
+ Ресурсы начинаются со смещения: 0x850
+

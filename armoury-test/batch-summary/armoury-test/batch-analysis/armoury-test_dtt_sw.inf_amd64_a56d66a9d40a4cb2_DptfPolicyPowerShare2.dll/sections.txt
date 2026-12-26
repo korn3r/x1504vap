@@ -1,0 +1,19 @@
+
+armoury-test/dtt_sw.inf_amd64_a56d66a9d40a4cb2/DptfPolicyPowerShare2.dll:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         000ca73c  0000000180001000  0000000180001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        00027468  00000001800cc000  00000001800cc000  000cac00  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00007400  00000001800f4000  00000001800f4000  000f2200  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        0000b370  00000001800fe000  00000001800fe000  000f9600  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  000000018010a000  000000018010a000  00104a00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         000005f8  000000018010b000  000000018010b000  00104c00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        000016d0  000000018010c000  000000018010c000  00105200  2**2
+                  CONTENTS, LOAD, READONLY, DATA

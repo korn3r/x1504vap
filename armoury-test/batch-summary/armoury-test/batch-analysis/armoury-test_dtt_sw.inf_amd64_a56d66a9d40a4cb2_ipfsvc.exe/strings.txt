@@ -1,0 +1,8489 @@
+=== ASCII strings ===
+     4d !This program cannot be run in DOS mode.
+     f0 Richuh
+    210 .text
+    237 `.rdata
+    25f @.data
+    288 .pdata
+    2af @_RDATA
+    2d7 @.rsrc
+    2ff @.reloc
+    466 D$hH
+    46b D$(H
+    470 D$`H
+    493 SUWATAUAWH
+    4d5 D$xI
+    4ef L$@I
+    52c L$`H
+    531 |$`H
+    556 l$`H
+    56c D$hH
+    576 L$pH
+    5a6 l$(M
+    5b1 |$ 3
+    5d8 D$hM
+    637 t$hH
+    664 D$`L
+    670 D$8L
+    67b D$@H
+    682 D$0H
+    68a \$(L
+    6a2 l$ I
+    6d1 t;Hc
+    718 gfffL
+    748 D$|H
+    750 |$ H
+    776 D$LH
+    77e |$LH
+    78a D$TL
+    793 D$XM
+    7e1 A_A]A\_][
+    839 \$0H
+    8a9 H SVWH
+    8cf l$0L
+    8e3 |$ H
+    90c P_^[
+    916 P_^[
+    92c L$ SVWH
+    93b t$`H
+    94b t$ L
+    95f 0_^[
+    997 T$pL
+    99f T$0L
+    9fd \$@H
+    a4d t$HH
+    a7b |$(M
+    a92 |$ 3
+    ab5 t$HH
+    aba \$@H
+    bb4 L$ A
+    bc7 T$ A
+    c63 \$ H
+    c77 VWAVH
+    f53 D8?t
+    f7c A^_^
+    fcd \$@H
+   101d t$HH
+   104b |$(M
+   1062 |$ 3
+   1085 t$HH
+   108a \$@H
+   10bd |$0H
+   128c |$0H
+   12c3 |$xH
+   12e1 D$ H
+   1338 d$pL
+   1344 t$hE3
+   134c |$`L
+   136c L90uJH
+   138d D$(H
+   139e d$ A
+   140a t$(L
+   1419 t$ 3
+   153b |$`L
+   1540 t$hL
+   1545 d$pH
+   1561 |$x|*H
+   157c D$ H
+   15bd \$PH
+   15db D$ H
+   1639 D$(L
+   16f6 L$0H
+   1702 D$(L
+   1761 D$ H
+   1794 D$(L
+   1868 D$(L
+   194d D$ H
+   1999 D$ H
+   19cc D$(L
+   1a6f |$@u/H
+   1aac \$P|*H
+   1ac7 D$ H
+   1b04 D$XH
+   1b4f |$(H
+   1b62 D$ H
+   1c0c |$(H
+   1c1f D$ H
+   1c68 |$(H
+   1c7b D$ H
+   1cc5 \$(A
+   1cd0 D$ L
+   1d0c t$hH
+   1d11 L$XH3
+   1d37 |$(H
+   1d4a D$ H
+   1d75 t$`L
+   1d82 td9h
+   1d96 D$@H
+   1da6 D$HH
+   1dba D$@H
+   1dbf D$0E3
+   1dc6 l$(3
+   1dd2 \$ H
+   1e50 T$(H
+   1e63 D$ H
+   1e8c L$XH3
+   2014 \$0H
+   204b \$0H
+   2056 \$03
+   2c0d H SVAUAVH
+   2c5b l$(M
+   2c66 \$ 3
+   2ca0 |$hLc
+   2ccc l$0H
+   2cd4 \$(L
+   2cd9 t$ I
+   2d14 l$DH
+   2d21 |$hH
+   2d26 |$xL
+   2d30 D$@H
+   2d43 A^A]^[
+   2d50 @SUAWH
+   2d7a |$hL
+   2d89 |$(L
+   2dcf t$xLc
+   2df4 |$0M
+   2e10 l$ H
+   2e51 t$`L
+   2e56 t$xH
+   2e5b |$hL
+   2e60 d$pH
+   2e69 @A_][
+   2e7d H SVWAVH
+   2ec6 t$(M
+   2ed1 \$ 3
+   2f0b d$xL
+   2f10 |$hLc
+   2f45 D$0M
+   2f4d \$(H
+   2f55 t$ I
+   2f93 l$DH
+   2fa0 d$xL
+   2fa5 |$hL
+   2faf D$@H
+   2fc2 A^_^[
+   2fd0 @SUATH
+   2ffa |$xL
+   300c d$(L
+   3052 t$HLc
+   305a |$@O
+   3080 d$0E3
+   3096 |$(H
+   309b l$ H
+   30db t$HH
+   30e0 t$pL
+   30e5 |$@H
+   30ea |$xL
+   30fb PA\][
+   3121 |$ AVH
+   31b6 l$8H
+   31be \$0H
+   31c3 t$@H
+   31c8 |$HH
+   31e2 \$ VH
+   3206 L$ A
+   3291 D$ A
+   32f5 UVWATAUAVAWH
+   3385 \$pI
+   33eb D$(L
+   346b \$pK
+   347c d$ L
+   3481 l$(M
+   34c1 \$xH
+   34c7 0A_A^A]A\_^]
+   34ed K UI
+   35bb tKA+
+   35c0 t7A+
+   35c5 t#A;
+   3636 |$xH
+   3646 M/H3
+   36d4 \$03
+   3774 \$03
+   3814 \$03
+   38b4 \$03
+   3925 \$PH
+   392a l$XH
+   392f t$`H
+   39c4 D$ H
+   39c9 \$$H
+   39ef \$$H
+   3a01 \$`3
+   3a08 t$hH
+   3a22 T$8M
+   3a41 D$(M
+   3a55 R$fE;J*
+   3af2 B*E3
+   3bb2 l$ VAUAWH
+   3c0a |$HL
+   3c0f t$PL
+   3e1d |$HH
+   3e22 \$@L
+   3e27 t$PH
+   3e2c l$XH
+   3e32  A_A]^
+   3e42 l$X3
+   3e4a  A_A]^
+   3fa1 L$ SVWH
+   3fca t$ L
+   3fde 0_^[
+   4031 \$0H
+   4070 \$0H
+   40af \$0H
+   40ee \$0H
+   4117 \$0H
+   412f D$ 3
+   4139 D$ H
+   41a6 |$ H
+   41ca |$0L
+   41cf L$8L
+   41d7 T$(H
+   41fa T$ H
+   4310 @SWH
+   43f5 D$(A
+   44c2 D$(A
+   4548 D$ H
+   45d5 D$(A
+   45e7 t$ H
+   46da D$(H
+   46eb l$ A
+   474b T$@H
+   4766 D$@H
+   47b0 D$(H
+   47c1 t$ A
+   483b D$ H
+   5356 D$pI
+   53ec D$ H
+   540e t$0H
+   5472 t$`H
+   5477 D$PH
+   547c L$PH
+   5488 t$hH
+   54ba L$pH3
+   54d0 @USATAUAVH
+   5508 D$`A
+   5555 L$`H
+   55ab D$`A
+   55b9 D$ H
+   55df |$ L
+   55fc D$`A
+   560a D$ H
+   5652 A^A]A\[]
+   565d L$`H
+   5662 D$hH
+   5667 D$(H
+   5682 D$ E3
+   5696 L$`H
+   569b D$hH
+   56a0 D$(H
+   5723 D$0H
+   5746 D$4I
+   5790 L$`E3
+   579d D$hH
+   57a2 D$hH
+   57a7 D$(L
+   57dd D$ L
+   57e5 L$pI
+   5820 @SUVWATAUAWH
+   585e D$tH
+   5885 D$pH
+   588a |$tH
+   58d8 \$`A
+   58e3 \$XL
+   58eb \$PI
+   58f3 \$HH
+   58fb \$@H
+   59d0 |$tH
+   59f9 A_A]A\_^][
+   5a6e L$@A
+   5ac2 D$(L
+   5b3a T$@H
+   5b55 D$@H
+   5b91 D$(L
+   5d66 D$ H
+   5d96 \$03
+   5dc0 \$0H
+   5e61 |$ H
+   5e66 \$0H
+   5e80 D$@H
+   5e95 \$`3
+   5f5f |$PH
+   5f64 \$`H
+   5f69 L$@H3
+   5f80 @USVWAVH
+   5fb6 \$PA
+   5fc1 \$XH
+   6034 D$PA
+   6042 D$ H
+   6047 T$`H
+   6060 T$`H
+   607b L$PH
+   6080 D$XH
+   6085 \$@H
+   6091 D$8E3
+   6099 \$0E3
+   6138 L$(H
+   6144 L$XH
+   6190 L$(H
+   6195 L$XH
+   61f3 A^_^[]
+   6207 L$ SUVWH
+   6217 l$xH
+   6227 l$(L
+   6251 8_^][
+   6272 D$@3
+   628a L$@H3
+   629f t$h3
+   63ab |$pH
+   63b7 L$@H3
+   63e0 D$PH
+   63f5 \$p3
+   646c D$0L
+   6471 D$ H
+   64e0 |$`H
+   64e5 \$pH
+   64ea L$PH3
+   6514 \$0H
+   6520 t$8H
+   6607 t18C
+   662c \$0H
+   6631 t$8H
+   6646 t$8H
+   665b t$8H
+   6670 t$8H
+   66a1 |$ AVH
+   6738 \$0H
+   673d l$8H
+   6742 t$@H
+   6747 |$HH
+   6812 t$0H
+   69b0 |$0H
+   6ae4 \$0H
+   6b1b \$0H
+   6b26 \$03
+   6b54 \$0H
+   6b60 t$8H
+   6be4 uLf9s
+   6c24 \$0H
+   6c29 t$8H
+   6c3e t$8H
+   6c53 t$8H
+   6c81 |$ AVH
+   6d18 \$0H
+   6d1d l$8H
+   6d22 t$@H
+   6d27 |$HH
+   6dee t$0H
+   6e5c \$8H
+   6f53 tsSH
+   6f5c |$0H
+   6fc0 |$0H
+   7064 \$0H
+   709b \$0H
+   70a6 \$03
+   70d4 \$0H
+   70e0 t$8H
+   7180 ucf9s
+   71d7 \$0H
+   71dc t$8H
+   71f1 t$8H
+   7206 t$8H
+   7231 |$ AVH
+   72c8 \$0H
+   72cd l$8H
+   72d2 t$@H
+   72d7 |$HH
+   73a2 t$0H
+   7550 |$0H
+   7694 \$0H
+   76cb \$0H
+   76d6 \$03
+   76f3 ATAVAWH
+   7709 D$XE3
+   775d \$@H
+   7791 D$@H
+   77bd t$@H
+   77c2 |$`H
+   77d7 d$PL
+   780e D8'u
+   781a L$TH
+   782d L$TH
+   7832 D$HD
+   7837 d$(D
+   7859 L$HH
+   785e D$PH
+   7863 D$0D
+   786c |$(L
+   787a d$ D
+   7897 t$hH
+   78ce L$XH3
+   78dc pA_A^A\
+   78f0 @SVWH
+   79b0 L$`H
+   79b5 \$(L
+   79c1 l$ H
+   7a28 T$0H
+   7a99 \$(L
+   7a9e L$`L
+   7aaa l$ H
+   7b19 H SVWH
+   7b3f l$0L
+   7b53 |$ H
+   7b7c P_^[
+   7b86 P_^[
+   8029 \$@H
+   802e t$HH
+   80a1 \$0H
+   816c D$8H
+   8178 D$8H
+   8196 D$@H
+   8254 D$(H
+   8260 D$(H
+   82ab T$0H
+   82f9 D$8H
+   8305 D$8H
+   837a T$@H
+   8396 D$H9D$ s"
+   83b4 D$PI
+   83d6 \$ WH
+   83f0 T$PH
+   840c L$XH
+   8411 T$PL
+   8419 L$0L
+   8421 L$`H
+   8426 L$(3
+   8438 \$hH
+   8444 @SVWH
+   8463 T$`H
+   847c L$hH
+   8481 T$`L
+   8489 L$0L
+   8491 L$pH
+   8496 L$(3
+   84b0 @_^[
+   84d4 LcA<A
+   8537 HcA<H
+   856f t!eH
+   8670 L$PH
+   8675 \$0H
+   867a l$8H
+   867f t$@H
+   87bb uxHc
+   87df uTL+
+   893a M H1E
+   8950  H3E H3E
+   8972 \$ UH
+   89c0 M H1E
+   89d6  H3E H3E
+   8a09 \$HH
+   8b36 L$0L
+   8b45 L$(H
+   8b4e L$ 3
+   8b62 L$PH
+   8bb2 D$PH
+   8bb7 D$@H
+   8bc3 D$H3
+   8c07 L$ D
+   8c2a ED$`H
+   8c5d u0HcH<H
+   8cc1 ;csm
+   8ce6 \$03
+   8d3f \$0H
+   8d83 \$0H
+   8dad ntelA
+   8db4 GenuD
+   8dcb ineI
+   8df7 t(=`
+   8dfe t!=p
+   8e0e  w$H
+   8eb6 T$ H
+   8ebb D$ "
+   8f05 D$ $
+   8f1d \$(3
+   8f24 t$0H
+   9161 t=L;
+   9204 ffff
+   9232 ffffff
+   92df  v.H+
+   9734 A:8ucI
+   9865 t&A:
+   98ea t%fE9
+   9b67 A	H+
+   9bf7 WATAUAVAWH
+   9c23 D$(L
+   9c98 )D$0L
+   9ce3 \$@I
+   9cf5 A_A^A]A\_
+   9d0e 9csm
+   9d1c A - 
+   9d2f t7HcP
+   9d89 ;csm
+   9d97 C - 
+   9da5 \$03
+   9e41 ?RCC
+   9e49 ?MOC
+   9e51 ?csm
+   9e6f \$03
+   9edc T$ H
+   9f5b :csm
+   9f69 B - 
+   9f7b R8HcH
+   a201 \$0H
+   a206 t$8H
+   a255 \$0H
+   a47d t$8H
+   a485 \$0H
+   a535 t$8H
+   a53d \$0H
+   a5d1 \$0H
+   a635 \$0H
+   a699 \$0H
+   a6fd \$0H
+   a761 \$0H
+   a7f9 \$0H
+   a7fe t$8H
+   a803 |$@H
+   a89a \$0H
+   a89f t$8H
+   a932 \$0H
+   a937 t$8H
+   a9a7 toE3
+   aa1e t$8H
+   aa26 \$0H
+   aaff \$0H
+   ab04 t$8H
+   ab5e D$8E3
+   ab66 L$5L
+   ab81 \$5L3
+   abcb D$5I
+   abe1 L$8H3
+   ac06 D$8E3
+   ac0e L$4L
+   ac20 T$4I
+   ac55 D$4I
+   ac6b L$8H3
+   ae39 t$8H
+   ae41 \$0H
+   aee2 \$@H
+   af19 L$ H
+   af26 \$@H
+   af57 D$(H
+   af67 L$ H
+   b0e9 \$0H
+   b20b \$0H
+   b234 t^H91u
+   b296 t$8H
+   b29e \$0H
+   b363 \$0H
+   b449 UVWATAUAVAWH
+   b466 D$@L
+   b4c9 T$XH
+   b4d8 D$PM
+   b58b L$0tA
+   b5b4 T$PH
+   b5c7 \$XH
+   b5e1 \$H3
+   b601 T$PI
+   b610 L$0H
+   b61d D$0H
+   b665 L$pH
+   b66a D$PA
+   b67b (D$Pf
+   b68c D$0H
+   b69f D$PH
+   b6cd D$PH
+   b6d6 (D$PH
+   b6dc L$@f
+   b738 D$0H
+   b73d T$PH
+   b75d D$@H
+   b793 T$xH
+   b7cb D$PH
+   b7d0 L$PH
+   b7e7 D$PH
+   b7ec L$PH
+   b809 D$PH
+   b84c D$P3
+   b895 <`t)H
+   b8a7 L$0H
+   b8b5 D$0H
+   b8c4 T$0L
+   b8cd T$8H
+   b90f L$0tz
+   b91b D$@H
+   b937 D$HI
+   b971 T$0H
+   b97f T$0H
+   b995 L$@D8l$Ht
+   b9c0 D$@A
+   b9c9 D$HL
+   b9ea L!d$PH
+   b9f1 L$PD!d$X
+   ba08 T$0H
+   ba17 T$0H
+   ba6b D$0H
+   ba74 (D$0H
+   ba9d T$PH
+   badb T$`H
+   bb40 D$0H
+   bb49 (D$0H
+   bb4f L$`f
+   bb74 L$0A
+   bb9f D$0H
+   bba8 (D$0H
+   bbae L$@f
+   bbbe l$8H
+   bbca D$0L
+   bbd3 (D$0H
+   bbd9 T$`H
+   bbde L$pf
+   bc3d T$0H
+   bcb5 D8l$Ht
+   bcd3 L$HH
+   bd1a D8l$Ht
+   bd38 L$HH
+   bd45 D8l$Ht
+   bd84 D$@I
+   bd8c D$HA
+   bdd8 tkA;
+   bdf0 D$0H
+   bdf9 (D$0H
+   bdff L$@A
+   be14 L$0H
+   be21 D$0H
+   be32 D$PH
+   be47 T$@H
+   be64 T$@H
+   bee2 D$8 
+   bef2 D$0H
+   befb (D$0H
+   bf01 L$@f
+   bf2f D$80
+   bf38 D$0H
+   bf41 (D$0H
+   bf47 L$@f
+   bf75 D$8/
+   bfd6 D$@H
+   bfdb T$0H
+   bfea D$0H
+   bffa T$@H
+   c017 D$HE3
+   c02b D9epA
+   c089 D$0H
+   c092 (D$0H
+   c098 L$`f
+   c0a8 D$@H
+   c0ba D$0H
+   c0c7 D$HE
+   c103 D$0H
+   c10c (D$0H
+   c112 L$`f
+   c122 D$@H
+   c134 D$0H
+   c17b D$8	
+   c1e0 D$0H
+   c1e9 (D$0H
+   c1ef L$`f
+   c1ff D$@H
+   c211 D$0H
+   c21e D$HA
+   c24f D$0H
+   c258 (D$0H
+   c25e L$`f
+   c26e D$@H
+   c280 D$0H
+   c2a7 D$0H
+   c2b0 (D$0H
+   c2b6 L$`f
+   c2c6 D$@H
+   c2d8 D$0H
+   c2e5 D$HH
+   c2ea D$@H
+   c309 A_A^A]A\_^]
+   c3f7 \$0H
+   c4a7 wKH9+u
+   c51e T$@H
+   c543 T$ H
+   c548 L$0H
+   c581 T$0H
+   c58c H9=%
+   c5b1 'H9+t
+   c5db l$hH
+   c5e3 \$`H
+   c5e8 t$pH
+   c643 8@tz
+   c747 \$`H
+   c787 T$ H
+   c7c3 8@u:H
+   c7f2 D$ H
+   c827 UAVAWH
+   c8b1 D88tS3
+   c909 L9?tb
+   c993 L9:tgH
+   ca59 A_A^]
+   caa7 <0t0<2t
+   caaf <5u`
+   cb4d \$`H
+   cb69 p UH
+   cd83 WtDv9
+   cd8a Yw4H
+   d07e \$`H
+   d086 |$pH
+   d08b t$hL
+   d090 t$xH
+   d0f0 D$X$$h
+   d0f9 D$XH
+   d133 \$@H
+   d138 l$HH
+   d13d t$PH
+   d187 T$XH
+   d23f wFt=
+   d30a |$XH
+   d312 \$PH
+   d32f UATAUAVAWH
+   d35d \$ 8
+   d379 D$ H
+   d38f D$XH
+   d3b6 \$pH
+   d451 D$@H
+   d4e0 D$@H
+   d50e L$XH
+   d591 L$hH
+   d5d4 8$u*E
+   d5dd D$ H
+   d5f3 D$0H
+   d669 D$@H
+   d66e T$xH
+   d686 \$HM
+   d693 T$xH
+   d6a2 D$hH
+   d6bd \$HE3
+   d6c3 L9d$Xt2A
+   d6cf T$xH
+   d6de D$@H
+   d6f9 \$H@
+   d70f D9d$8
+   d72b D$0H
+   d734 (D$0H
+   d73a L$xf
+   d74a D$@H
+   d75c D$0H
+   d769 D$HH
+   d773 D8 t(H
+   d784 D$@H
+   d7a9 d$8L
+   d7ae D$@H
+   d7b3 D$0H
+   d7d9 D8 tTH
+   d802 \$HH
+   d81e @t$3
+   d870 D$@H
+   d8b5 \$H@
+   d8bf D$8	
+   d8cf D$0H
+   d8d8 (D$0H
+   d8de L$xf
+   d8ee D$@H
+   d904 \$8H
+   d90d \$H@
+   d927 D$0H
+   d930 (D$0H
+   d936 L$xf
+   d946 D$@H
+   d95c \$8H
+   d965 \$HD8d$PtB
+   d980 D$0L
+   d989 (D$0H
+   d98f T$xH
+   d994 L$@f
+   d9ae \$HD8d$QtB
+   d9c9 D$0L
+   d9d2 (D$0H
+   d9d8 T$xH
+   d9dd L$@f
+   da1a uSM9&tN
+   da25 d$XH
+   da2a L$XD
+   da3c T$0H
+   da4e T$xH
+   da80 d$XH
+   da85 L$XD
+   da97 M9&t;
+   daa0 d$XH
+   daa5 L$XD
+   dab7 T$0H
+   dac6 T$0H
+   dad9 D8d$ t
+   dae6 D$@H
+   db06 uzH9
+   db15 uGI9
+   db24 \$8M
+   db2c D$0H
+   db42 T$xH
+   db69 \$8H
+   db6e D$0H
+   dba9 A_A^A]A\]
+   dbd2 D$8H
+   dc1b 8?t{
+   dca9 L$ H
+   dcf8 \$pH
+   dd13 UAVAWH
+   ddb6 8$u	
+   dfe2 A_A^]
+   dff9 p UH
+   e045 <	w]H
+   e117 \$`H
+   e13c 8_u4
+   e143 _u.H
+   e22a Wu	H
+   e25b \$pH
+   e3c6 <1~=<3~*<4tK<5t
+   e4b1 \$`H
+   e6b5 \$pH
+   e722 T$@H
+   e747 T$`H
+   e759 T$pH
+   e7ba @81u
+   e7d3 ,0<	w 
+   e803 @8t$(tRH
+   e80c D$ H
+   e81c \$ fI
+   e83f T$0H
+   e8b7 UATAUAVAWH
+   e8db D8)u#L
+   e92a )u%D8)t
+   e9ef D8(tLH
+   ec01 M9/tA
+   eccd `<`t
+   edd3 A_A^A]A\]
+   eefc T$0H
+   ef0e L$0H
+   ef1b \$`H
+   efa4 \$0H
+   efa9 t$8H
+   efdd 8_u<
+   efe4 Eu6H
+   efec D$(	
+   effc T$ H
+   f00c (D$ f
+   f0b5 ` UAVAWH
+   f0d9 d$ H
+   f0e1 d$(A
+   f0f4 d$XA
+   f148 L$ D
+   f159 L9d$ tOH
+   f171 D$@H
+   f179 (D$@H
+   f190 D$ H
+   f1ac D$(H
+   f1b1 D$ H
+   f1dc A_A^]
+   f1e4 d$0M
+   f236 t$0H
+   f25a <>u<8\$8
+   f297 t$08\$8
+   f2a9 d$0H
+   f2ae L$0D
+   f2ee t$0M
+   f300 D8&u
+   f306 D$8L
+   f335 D$(H
+   f35f D$ H
+   f37c D$(M
+   f38a T$0H
+   f4f1 L$@A
+   f4fe L$HH
+   f553 L$ H
+   f57e L$ H
+   f5bb L$PD
+   f602 D$PH
+   f607 T$`H
+   f6be L$`H
+   f6ee D$ H
+   f727 L$ H
+   f758 T$XH
+   f7fe 8?u1H
+   f823 8@u%H
+   f85d D$@H
+   f865 (D$@H
+   f86b L$pf
+   f87a D$pH
+   f8b3 @t'H
+   f95a L$ H
+   f976 L9d$ 
+   f983 l$(	
+   fa83 <$t9
+   faaf |$hH
+   fab7 \$`H
+   fc8b 8XugH
+   fd13 8$uF
+   fd20 TuVH
+   fe13 |$hH
+   fe1b \$`H
+   fe33 UAVAWH
+   fe7d _t1L
+   fe84 \$ H
+   ff67 tfI9
+   ff73 OH9]
+   ffde \$PH
+   fff3 A_A^]
+  101c9 \$pH
+  10223 UAUAVH
+  1025d D85h
+  10266 D85`
+  10273 L97t{L
+  102c0 t$PH
+  102c5 L$PD
+  1035d t$(H
+  10366 \$ H
+  103a9 L$`f
+  103b9 D$ H
+  103e8 \$ D8t$(uZH
+  10406 t$pH
+  1040b L$pD
+  1041a D$ H
+  104aa ?uVH
+  10599 T$0H
+  105a6 D$0H
+  105bb 9	tYH
+  10629 D80t
+  1062f 8@ttD
+  10647 L97u
+  1065b l$0L
+  1066f (D$0H
+  10675 L$0f
+  1067f t$8H
+  106c1 A^A]]
+  10717 8@tTL
+  107f0 t$xH
+  107f8 \$pH
+  10830 <?u@H
+  10867 L$ H
+  1087e \$PH
+  108aa D$8H
+  10964 t$8H
+  1096c \$0H
+  10a65 \$0H
+  10af5 <_u{H
+  10b01 L$0H
+  10b65 D$ H
+  10c35 8?u$H
+  10c3d 8$u	
+  10c81 ` UAVAWH
+  10d2b 9$uFH
+  10d33 9$t>H
+  10da8 >	t:H
+  10ecf A_A^]
+  10eee UATAUAVAWH
+  10f4b L$0D
+  10f58 T$PH
+  10ff3 D8t$(
+  10fff H!|$ H
+  11006 L$ !|$(
+  11059 |$ H
+  11071 <>u:D8t$(
+  110ac |$ D8t$(
+  110bb H!|$ H
+  110c2 L$ !|$(
+  110fe |$ E
+  1112c D$0H
+  1116b A_A^A]A\]
+  11182 UWATAVAWH
+  11220 8@u8H
+  11238 T$PH
+  11248 (D$@f
+  11260 t$0H
+  1127f L$0H
+  1130e L$`H
+  113e1 D$0H
+  113ea (D$0H
+  113ff D$@H
+  1142b D$0H
+  11433 (D$0H
+  11447 D$@H
+  11473 D$0H
+  1147b (D$0H
+  1148f D$@H
+  114c4 t$ H
+  11506 KH9t$ u
+  11512 t$ H
+  11598 KH9t$ u
+  115a4 t$ H
+  11600 KH9t$ u
+  1160c t$ H
+  11667 L$ H
+  11677 MpH3
+  11694 A_A^A\_]
+  116ce Xu6H
+  117f7 \$pI
+  11832 D$HH
+  1191e 8O~/A
+  1195e ,0<	w!A
+  119f1 <0|LE
+  11a90 0twA+
+  11a96 thA+
+  11a9b t\A+
+  11aa0 tOA+
+  11aa5 t@A+
+  11aaa t1A+
+  11aaf t"A+
+  11bf1 L$ A
+  11c3c L$ E3
+  11d24 \$@H
+  11d29 t$HH
+  11d6f T$ H
+  11d82 (D$ f
+  11dbd T$8H
+  11de6 L$8L
+  11f9b (D$ f
+  1219f 8@u4H
+  121fd x UAVAWH
+  1225e 9?uU3
+  12347 D$ H
+  12350 (D$ f
+  12387 L$ H
+  123f0 D$ H
+  12420 D$ H
+  1247c >	t.H
+  124ba M7H3
+  124db A_A^]
+  1263d \$0H
+  126b1 @uWH
+  1270e $uh3
+  12768 \$`H
+  12770 |$hH
+  12882 D$0H
+  12887 D$pH
+  1291e D$xH
+  12931 D$xH
+  1293d D$ H
+  129fb T$`L
+  12a03 T$(L
+  12a0e \$ H
+  12a3f L$ SUVWH
+  12a4f l$xH
+  12a5f l$(L
+  12a84 8_^][
+  12ad9 D$xH
+  12ade D$xH
+  12aea D$ H
+  12c37 L$xL
+  12c3f L$pH
+  12c56 \$(H
+  12c5b L$ H
+  12c75 l$XH
+  12c7a t$`H
+  12cd8 L$x3
+  12cfd \$(H
+  12d02 L$ H
+  12d1c l$XH
+  12d21 t$`H
+  12d84 D$@H
+  12dd8 D$@H
+  12f29 \$0H
+  12f2e t$8H
+  12f5d x AV
+  12fcd D8L$0uP
+  13063 t$ H
+  13068 |$(A^
+  13149 L$HI
+  1318e \$0H
+  13193 t$8H
+  131a9 L$0t
+  131b8 L$0A
+  131da VWATAVAWH
+  13209 tzIcF
+  1322f T$PE3
+  13243 D$PD
+  13287 \$XH
+  1328f l$`H
+  13295  A_A^A\_^
+  132d3 WATAUAVAWH
+  1337c D;9|
+  133a8 d$ A
+  133b0 d$0A
+  133b9 \$@I
+  133c5 D$(A
+  133ce D$ D
+  133f3 A_A^A]A\_
+  13413 UAVAWH
+  13508 K$E;
+  13533 \$`I
+  1354b (t$P
+  13558 A_A^]
+  1363f HcE_H
+  1365d D$(I
+  13671 D$0H
+  1367d D$ H
+  13740 HcE_L
+  13768 HcEgH
+  13776 D$(I
+  13798 D$0H
+  1379d D$ H
+  139b9 H;XXs
+  139f6 H;xXu5
+  13a28 \$0H
+  13aad p WH
+  13aee T$PH
+  13af8 D$8H
+  13b01 D$(H
+  13b06 L$ H
+  13b13 \$XH
+  13b18 l$`H
+  13b1d t$hH
+  13b35 p WH
+  13b86 T$@L
+  13bab D$@H
+  13bc6 D$ H
+  13bd3 \$`I
+  13beb (McH
+  13c18 L$@I
+  13c6b L$@;|
+  13c7a \$0H
+  13ca0 tRLcY
+  13e0f AUAVAWH
+  13f4d u4I9}(
+  13f82 ;I9}(tiH
+  13fc6 \$PH
+  13fcb t$XH
+  13fd0 |$`H
+  13fd6 0A_A^A]
+  1400f AUAVAWH
+  14071 u	9{
+  14150 u4I9}(
+  14185 ;I9}(tiH
+  141c9 \$PH
+  141ce t$XH
+  141d3 |$`H
+  141d9 0A_A^A]
+  142aa \$0H
+  142af t$8H
+  142b4 |$@H
+  1436b \$0H
+  14370 t$8H
+  14375 |$@H
+  14393 UVWATAUAVAWH
+  1441a L$PI
+  14422 |$HH
+  1442f |$0L
+  14434 l$(H
+  1444c `A_A^A]A\_^]
+  14467 UVWATAUAVAWH
+  144ee L$PI
+  144f6 |$HH
+  14503 |$0L
+  14508 l$(H
+  14520 `A_A^A]A\_^]
+  14530 @USVWATAUAVAWH
+  1456d D$hH
+  14575 T$xE2
+  1458f l$`I
+  145b0 ;csm
+  145c6 C - 
+  14617 ;csm
+  14625 C - 
+  14681 t$hH
+  14691 ;csm
+  146a7 C - 
+  146d2 D$(H
+  146de |$ E
+  147b2 K0HcQ
+  147ca L$pL
+  147cf C0Hc	H
+  147ec D$dH
+  14822 d$xL
+  1482a D$hI
+  14831 D$XH
+  1483c D$PH
+  1484f D$@H
+  14858 D$8H
+  14861 D$0H
+  1486a D$(H
+  1486f |$ D
+  14884 d$xD
+  14890 d$xD
+  14895 l$`L
+  148cb D9w t
+  148d6 HcO H
+  14911 D9w t
+  14922 HcG H
+  1495e D$hH
+  1496d t$HL
+  1497a L$0I
+  14982 |$(L
+  14995 v>D8
+  149b0 D$8M
+  149c0 D$0H
+  149c8 |$(H
+  149e3 M0H3
+  149f4 A_A^A]A\_^[]
+  14a3b L$hH
+  14a50 @USVWATAUAVAWH
+  14a93 T$xI
+  14b41 ;csm
+  14b57 C - 
+  14ba3 ;csm
+  14bb1 C - 
+  14c24 ;csm
+  14c3a C - 
+  14c62 D$(H
+  14c6e t$ D
+  14ca7 D$hA
+  14ce8 E0E3
+  14d38 K0HcQ
+  14d55 D$pHc
+  14d7e d$dH
+  14d8f d$dD;d$lta
+  14dac T$xM
+  14db3 D$XH
+  14dbe D$PH
+  14dd1 D$@H
+  14dda D$8H
+  14de3 d$0H
+  14de8 D$(L
+  14e93 L$h;M
+  14ee5 d$8M
+  14eec D$0I
+  14ef3 |$(H
+  14f25 A_A^A]A\_^[]
+  14f8b UVWATAUAVAWH
+  14fde >MOC
+  14fe7 >RCC
+  14fee mwtMH
+  15002 d$8I
+  1500a D$0D
+  1500f l$(H
+  1502f A_A^A]A\_^]
+  15057 l$(H
+  15063 |$ E
+  150f9 t-Lck
+  1512a @uDH
+  1514b D$HH
+  15154 l$@H
+  15159 D$8H
+  15164 \$(H
+  1517a MGD;}
+  15194 @USVWATAUAVAWH
+  151da D$pL
+  15219 >MOC
+  15221 >RCC
+  1522a D$pL
+  15232 D$xI
+  1523a |$8H
+  15242 D$0D
+  15247 d$(L
+  15278 d$(H
+  15284 t$ E
+  152c2 D$`A
+  1536b @uIH
+  15370 D$pL
+  15378 D$xI
+  1538d D$HH
+  15396 d$@H
+  1539b D$8H
+  153aa D$(L
+  153b9 D$hL
+  15451 L$`;M
+  1545f M(H3
+  15470 A_A^A]A\_^[]
+  15495 x AVH
+  15520 tK9_
+  155a8 \$0H
+  155ad l$8H
+  155b2 t$@H
+  155b7 |$HH
+  155d5 x AVH
+  15661 tK9_
+  156ed \$0H
+  156f2 l$8H
+  156f7 t$@H
+  156fc |$HH
+  15719 x AVH
+  15753 ?csm
+  157af  tc9
+  15847 HcK H
+  15871 ?csm
+  1589b G0HcH
+  158b2 L$8M
+  158c5 L$0I
+  158d3 L$(H
+  158f3 D$8M
+  15904 D$0H
+  15912 D$(H
+  15926 \$`H
+  1592b l$hH
+  15930 t$pH
+  15935 |$xH
+  15957 WAVAWH
+  15992 9p@u+
+  15998 ;csm
+  1599d t#D9
+  15af5 L$PH
+  15b00 9t$Pu	
+  15b10 ;csm
+  15b28 C09p
+  15b39 C0HcH
+  15b50 L$8M
+  15b63 L$0I
+  15b71 L$(H
+  15b91 D$8M
+  15ba2 D$0H
+  15bb0 D$(H
+  15bd9 A_A^_
+  15c0b IH9B
+  15c10 tEHcR
+  15d7c t1HcR
+  15fbd t$@H
+  15fd6 l$8H
+  160a6 \$0H
+  160f6 \$0H
+  16130 @SVWATAUAVAWH
+  16148 |$ D!
+  16153 L!|$(L!
+  16191 D$0H
+  1619e D$HL
+  161a7 t$PH
+  161e0 D$8L9
+  1621d D$(H
+  16283 |$ H
+  16288 \$(L
+  1628d l$@H
+  1629a t$PL
+  1629f d$8I
+  162b0 >csm
+  162be F - 
+  162f5 D$0HcH
+  1630d pA_A^A]A\_^[
+  16323 SVWATAUAWH
+  16380 D$0H
+  16399 D$PL
+  163a6 D$pH
+  163ff D$@H
+  1641f L$8A
+  1643a D$(H
+  16448 D$(H
+  1645b \$(I
+  1646b |$0D
+  164b6 D$8L
+  164dd \$(L
+  164e2 l$HH
+  164e7 |$0D
+  164f4 d$@I
+  16507 >csm
+  16515 F - 
+  16569 A_A]A\_^[
+  16638 Ic	I
+  166a3 < u\A
+  1672f A A+
+  1673b B(I9A(u
+  16759 I A+
+  167b3 \$0H
+  167be L$ L
+  167cb SVWATAUAVAWH
+  167f0 D$(L
+  168ea |$pL
+  1692d 0A_A^A]A\_^[
+  1694b SVWATAUAVAWH
+  16981 L$pH
+  16986 L$`H
+  1698b T$xD
+  1699d D$hH
+  169f5 t@HcS
+  16a51 D$0H
+  16a56 T$8H
+  16a63 D$PH
+  16a68 T$XH
+  16a6d D$PH
+  16a72 D$ L
+  16a77 L$0E
+  16aaf t$8L;
+  16abb L;t$X
+  16ac8 T$8H
+  16ad7 t$8H
+  16aec (D$0f
+  16afb T$8H
+  16b0e t$8H
+  16b13 D$0H
+  16b18 D$ D
+  16b5f L$@E
+  16b8e D$`H
+  16bd3 t$DL
+  16bd8 |$pH
+  16bdd |$xD
+  16c1c A_A^A]A\_^[
+  16c57 L$HL
+  16c84 L$HH
+  16cbb \$0H
+  16cc0 t$@H
+  16d1f \$0H
+  16d38 t/HcR
+  16d78 t$ WATAUAVAWH
+  16dae E0Lc`
+  16dc5 E0HcH
+  16dd2 ~THc
+  16dfa T$XL
+  16e35 \$PA
+  16e3d l$`H
+  16e42 t$hH
+  16e48  A_A^A]A\_
+  16e75 9)~P3
+  16ecd \$0H
+  16ed2 l$8H
+  16ed7 t$@H
+  16fb6 \$0H+
+  16fc1 t$8H
+  16ff5 \$0H+
+  17000 t$8H
+  1708f 9Q t
+  1709c HcC H
+  170f5 \$0H
+  1713f UVWATAUAVAWH
+  1716e 99~CE
+  17198 T$`H
+  171b2 d$xI
+  171f1  A_A^A]A\_^]
+  17211 |$`I
+  17249 D$ f
+  1725d L$ H
+  17281 D$ f
+  17296 L$ H
+  172b9 \$@H
+  172be t$HH
+  17340 \$0H
+  173a6 L$0H
+  173ab T$8D
+  173b0 D$@H
+  173ca T$8H
+  173f6 L$0H
+  173fb T$8D
+  17400 D$@H
+  17426 L$0H
+  1742b T$8H
+  17430 T$8H
+  17456 L$0H
+  1745b T$8L
+  17460 D$@D
+  17465 L$HE
+  17484 T$8A
+  17575 \$0H
+  1757a t$8H
+  1757f |$@H
+  175cd t#eH
+  17608 t(eH
+  17652 t0eH
+  17686 \$0H
+  17697 t$ WH
+  176ce T$ H
+  176dc D$ H
+  176fa |$(L
+  176ff L$(H
+  1770e \$8H
+  17713 D$@D
+  17722 \$pH
+  17727 t$xH
+  177e1 x AVH
+  17872 N0E3
+  178d6 \$0H
+  178db l$8H
+  178e0 t$@H
+  178e5 |$HH
+  179dc D$0H
+  179e4 D$(L
+  17a15 A8fD
+  17a60 D$0L
+  17a68 D$(L
+  17a99 A8fD
+  17b00 D$0H
+  17b08 D$(L
+  17b39 A8fD
+  17b84 D$0H
+  17b8c D$(L
+  17bc1 A@fD
+  17c0c D$0L
+  17c14 D$(L
+  17c49 A@fD
+  17cb0 D$0H
+  17cb8 D$(L
+  17ced A@fD
+  17d38 D$0H
+  17d40 D$(L
+  17d71 A8fD
+  17dbc D$0L
+  17dc4 D$(L
+  17df5 A8fD
+  17e5c D$0H
+  17e64 D$(L
+  17e95 A8fD
+  17ee0 D$0H
+  17ee8 D$(L
+  17f1d A@fD
+  17f68 D$0L
+  17f70 D$(L
+  17fa5 A@fD
+  1800c D$0H
+  18014 D$(L
+  18049 A@fD
+  1808b L$ WH
+  180b8 \$0H
+  180cb L$ WH
+  180f8 \$0H
+  1810b L$ WH
+  18138 \$0H
+  1814b L$ WH
+  18178 \$0H
+  1818b L$ WH
+  181b8 \$0H
+  181cb L$ WH
+  181f8 \$0H
+  18639 p AWH
+  1868c L$`H
+  186a2 D$pH
+  186a7 D$(H
+  186ac D$hH
+  186c4 8"uu
+  186d9 D$pH
+  186de D$(H
+  186e3 D$hH
+  18706 8"u3
+  18742 \$@H
+  18747 t$HH
+  1874c |$PL
+  18751 t$XH
+  1876b ATAVAWH
+  18784 L9d$p
+  187c2 L$pH
+  187e0 D$(H
+  187e5 D$xH
+  187fd 8"uz
+  1881a D$(H
+  1881f D$xH
+  18843 8"u4
+  18853 y)fD
+  18880 \$PH
+  18885 t$XH
+  1888a |$`H
+  18890 0A_A^A\
+  18898 @USVWATAVAWH
+  1890f d$9fD
+  18915 d$=D
+  1891a d$?H
+  1891f t$ H
+  18924 |$(L
+  18929 d$0A
+  18934 d$8H
+  18943 D$ L
+  18948 d$pH
+  18954 L$`H
+  18959 D$HL
+  18962 D$hH
+  18995 |$`H
+  1899a \$xD
+  189c6 D$0H;
+  189d0 x(H;
+  189ee D$0H;
+  18a0d D8d$Xt
+  18a38 A_A^A\_^[]
+  18a4f D$0H;
+  18a64 @USVWATAVAWH
+  18adb d$9fD
+  18ae1 d$=D
+  18ae6 d$?H
+  18aeb t$ H
+  18af0 |$(L
+  18af5 d$0A
+  18b00 d$8H
+  18b0f D$ L
+  18b14 d$pH
+  18b20 L$`H
+  18b25 D$HL
+  18b2e D$hH
+  18b65 |$`H
+  18b6a \$xD
+  18b96 D$0H;
+  18ba0 x*H;
+  18bbf D$0H;
+  18bc5 tgfD
+  18bdf D8d$Xt
+  18c0a A_A^A\_^[]
+  18c21 D$0H;
+  18c38 @USVWATAUAWH
+  18caf l$9fD
+  18cb5 l$=D
+  18cba l$?H
+  18cbf t$ H
+  18cc4 |$(L
+  18cc9 l$0A
+  18cd4 l$8H
+  18cf6 L$`H
+  18d02 D$HH
+  18d07 D$hH
+  18d17 l$pL
+  18d43 d$`H
+  18d48 \$xD
+  18d82 D$0H;
+  18d8c x(H;
+  18daa D$0H;
+  18dc9 D8l$Xt
+  18df4 A_A]A\_^[]
+  18e0b D$0H;
+  18e20 @USVWATAUAWH
+  18e97 l$9fD
+  18e9d l$=D
+  18ea2 l$?H
+  18ea7 t$ H
+  18eac |$(L
+  18eb1 l$0A
+  18ebc l$8H
+  18ede L$`H
+  18eea D$HH
+  18eef D$hH
+  18eff l$pL
+  18f2f d$`H
+  18f34 \$xD
+  18f6e D$0H;
+  18f78 x*H;
+  18f97 D$0H;
+  18f9d tgfD
+  18fb7 D8l$Xt
+  18fe2 A_A]A\_^[]
+  18ff9 D$0H;
+  19010 @USVWATAVAWH
+  19087 d$9fD
+  1908d d$=D
+  19092 d$?H
+  19097 t$ H
+  1909c |$(L
+  190a1 d$0A
+  190ac d$8H
+  190bb D$ L
+  190c0 d$pH
+  190cc L$`H
+  190d1 D$HL
+  190da D$hH
+  1910d |$`H
+  19112 \$xD
+  1913e D$0H;
+  19148 x(H;
+  19166 D$0H;
+  19185 D8d$Xt
+  191b0 A_A^A\_^[]
+  191c7 D$0H;
+  191dc @USVWATAVAWH
+  19253 d$9fD
+  19259 d$=D
+  1925e d$?H
+  19263 t$ H
+  19268 |$(L
+  1926d d$0A
+  19278 d$8H
+  19287 D$ L
+  1928c d$pH
+  19298 L$`H
+  1929d D$HL
+  192a6 D$hH
+  192dd |$`H
+  192e2 \$xD
+  1930e D$0H;
+  19318 x*H;
+  19337 D$0H;
+  1933d tgfD
+  19357 D8d$Xt
+  19382 A_A^A\_^[]
+  19399 D$0H;
+  193ca D$hH
+  193cf D$(H
+  193d4 D$`H
+  19434 D$hH
+  19439 D$(H
+  1943e D$`H
+  19479 \$@H
+  19527 v	H;
+  1956f \$0H
+  19574 l$8H
+  19579 t$@H
+  195d2 v	H;
+  1961a \$0H
+  1961f l$8H
+  19624 t$@H
+  1967f @uSD
+  196b1 D$ A
+  1973b @uSD
+  1976d D$ A
+  197f7 @uUD
+  1982b D$ A
+  198b7 @uUD
+  198eb D$ A
+  199c7 @uSD
+  199f9 D$ A
+  19a83 @uSD
+  19ab5 D$ A
+  19b3f @uUD
+  19b73 D$ A
+  19bff @uUD
+  19c33 D$ A
+  19d0f @uSD
+  19d41 D$ A
+  19dcb @uSD
+  19dfd D$ A
+  19e87 @uUD
+  19ebb D$ A
+  19f47 @uUD
+  19f7b D$ A
+  1a056 @uSD
+  1a088 D$ A
+  1a10e @uSD
+  1a140 D$ A
+  1a1ef @uSD
+  1a221 D$ A
+  1a2ab @uSD
+  1a2dd D$ A
+  1a367 @uUD
+  1a39b D$ A
+  1a427 @uUD
+  1a45b D$ A
+  1a4fe I LcA
+  1a536 @uSD
+  1a568 D$ A
+  1a5ba I LcA
+  1a5f2 @uSD
+  1a624 D$ A
+  1a676 I LcA
+  1a6ae @uUD
+  1a6e2 D$ A
+  1a732 I LcA
+  1a76a @uUD
+  1a79e D$ A
+  1a7df A HcH
+  1a7f3 A HcH
+  1a807 A HcH
+  1a81b A HcH
+  1a876 @uSD
+  1a8a8 D$ A
+  1a932 @uSD
+  1a964 D$ A
+  1a9ee @uUD
+  1aa22 D$ A
+  1aaaa @uUD
+  1aade D$ A
+  1abb6 @uSD
+  1abe8 D$ A
+  1ac72 @uSD
+  1aca4 D$ A
+  1ad2e @uUD
+  1ad62 D$ A
+  1adea @uUD
+  1ae1e D$ A
+  1af0a @uSD
+  1af3c D$ A
+  1b002 @uSD
+  1b034 D$ A
+  1b0fa @uUD
+  1b12e D$ A
+  1b1f2 @uUD
+  1b226 D$ A
+  1b2d6 @uSD
+  1b308 D$ A
+  1b392 @uSD
+  1b3c4 D$ A
+  1b44e @uUD
+  1b482 D$ A
+  1b50a @uUD
+  1b53e D$ A
+  1b614 @uSD
+  1b646 D$ A
+  1b6d0 @uSD
+  1b702 D$ A
+  1b78c @uUD
+  1b7c0 D$ A
+  1b848 @uUD
+  1b87c D$ A
+  1b966 @uSD
+  1b998 D$ A
+  1ba22 @uSD
+  1ba54 D$ A
+  1bade @uUD
+  1bb12 D$ A
+  1bb9a @uUD
+  1bbce D$ A
+  1bca6 @uSD
+  1bcd8 D$ A
+  1bd62 @uSD
+  1bd94 D$ A
+  1be1e @uUD
+  1be52 D$ A
+  1beda @uUD
+  1bf0e D$ A
+  1bfe8 @uSD
+  1c01a D$ A
+  1c0a4 @uSD
+  1c0d6 D$ A
+  1c160 @uUD
+  1c194 D$ A
+  1c220 @uUD
+  1c254 D$ A
+  1c4a2 	t#A
+  1c73d D+AHH
+  1c7c5 D+AHH
+  1c84d D+AHH
+  1c8d5 D+AHH
+  1c95d D+AHH
+  1c9e5 D+AHH
+  1ce4b E+BHH
+  1cedb E+BHH
+  1cf6b E+BHH
+  1cffb E+BHH
+  1d08b E+BHH
+  1d11b E+BHH
+  1d522 x AVH
+  1d57a \$0H
+  1d57f l$8H
+  1d584 t$@H
+  1d589 |$HH
+  1d5ae x AVH
+  1d60c \$0H
+  1d611 l$8H
+  1d616 t$@H
+  1d61b |$HH
+  1d732 D$(H
+  1d73b D$0H
+  1d77a D$(H
+  1d783 D$0H
+  1d7c2 D$(H
+  1d7cb D$0H
+  1d7e6 D$(H
+  1d7ef D$0H
+  1d822 D$(H
+  1d82b D$0H
+  1d846 D$(H
+  1d84f D$0H
+  1d940 D$(H
+  1d949 D$0H
+  1d9a0 D$(H
+  1d9a9 D$0H
+  1da03 D$(H
+  1da0c D$0H
+  1da67 D$(H
+  1da70 D$0H
+  1dab2 Q8fD
+  1dacd D$(H
+  1dad6 D$0H
+  1db1e Q8fD
+  1db39 D$(H
+  1db42 D$0H
+  1dba6 Q8fD
+  1dbc1 D$(H
+  1dbca D$0H
+  1dc12 Q8fD
+  1dc2d D$(H
+  1dc36 D$0H
+  1dc7e Q8fD
+  1dc99 D$(H
+  1dca2 D$0H
+  1dd06 Q8fD
+  1dd21 D$(H
+  1dd2a D$0H
+  1dd76 Q@fD
+  1dd91 D$(H
+  1dd9a D$0H
+  1dde6 Q@fD
+  1de01 D$(H
+  1de0a D$0H
+  1de72 Q@fD
+  1de8d D$(H
+  1de96 D$0H
+  1dee2 Q@fD
+  1defd D$(H
+  1df06 D$0H
+  1df52 Q@fD
+  1df6d D$(H
+  1df76 D$0H
+  1dfde Q@fD
+  1dff9 D$(H
+  1e002 D$0H
+  1e0c6 \$0H
+  1e0ce t$8H
+  1e5df \$0H
+  1e60a UWAVH
+  1e645 L$ @
+  1e659 D$(H
+  1e67f L$@L
+  1e684 t$PL
+  1e689 t$hL
+  1e68e t$pD
+  1e693 t$xfD
+  1e6b3 D$@H
+  1e6b8 D$HL
+  1e6bd L$XL
+  1e6c2 T$`D
+  1e6e6 D8t$8t
+  1e728 A^_]
+  1e752 UWAVH
+  1e78d L$ @
+  1e7a1 D$(H
+  1e7e0 t$PL
+  1e7e5 t$hL
+  1e7ea t$pD
+  1e7ef t$xD
+  1e813 D$@L
+  1e818 T$XL
+  1e81d L$`D
+  1e84f D8t$8t
+  1e891 A^_]
+  1e8ba UWAVH
+  1e8f5 L$ @
+  1e909 D$(H
+  1e948 t$PL
+  1e94d t$hL
+  1e952 t$pD
+  1e957 t$xfD
+  1e977 D$@L
+  1e97c T$XL
+  1e981 L$`D
+  1e9b3 D8t$8t
+  1e9f5 A^_]
+  1ea06 UWAVH
+  1ea41 L$ @
+  1ea55 D$(H
+  1ea7b L$@L
+  1ea80 t$PL
+  1ea85 t$hL
+  1ea8a t$pD
+  1ea8f t$xD
+  1eab3 D$@H
+  1eab8 D$HL
+  1eabd L$XL
+  1eac2 T$`D
+  1eae6 D8t$8t
+  1eb28 A^_]
+  1eb4a UWAVH
+  1eb85 L$ @
+  1eb99 D$(H
+  1ebbf L$@L
+  1ebc4 t$PL
+  1ebc9 t$hL
+  1ebce t$pD
+  1ebd3 t$xD
+  1ebf7 D$@H
+  1ebfc D$HL
+  1ec01 L$XL
+  1ec06 T$`D
+  1ec2a D8t$8t
+  1ec6c A^_]
+  1ec7e UWAVH
+  1ecb9 L$ @
+  1eccd D$(H
+  1ecf3 L$@L
+  1ecf8 t$PL
+  1ecfd t$hL
+  1ed02 t$pD
+  1ed07 t$xfD
+  1ed27 D$@H
+  1ed2c D$HL
+  1ed31 L$XL
+  1ed36 T$`D
+  1ed5a D8t$8t
+  1ed9c A^_]
+  1ee70 t+E3
+  1eec0 t+E3
+  1ef10 t+E3
+  1ef60 t+E3
+  1f5cc |$P	
+  1f5e5 L$PH
+  1f63b \$PE
+  1f685 \$0H
+  1f76c |$P	
+  1f785 L$PH
+  1f7db \$PE
+  1f825 \$0H
+  1f906 upA9
+  1f91d |$P	
+  1f932 L$PH
+  1f98d \$0H
+  1f992 t$8H
+  1fa72 upA9
+  1fa89 |$P	
+  1fa9e L$PH
+  1faf9 \$0H
+  1fafe t$8H
+  1fb7e VWAVH
+  1fbe2 D$@H;G
+  1fc01 \$H@
+  1fc09 l$PH
+  1fc0f  A^_^
+  1fc22 VWAVH
+  1fc86 D$@H;G
+  1fca5 \$H@
+  1fcad l$PH
+  1fcb3  A^_^
+  1fcc6 VWAVH
+  1fd2a D$@H;G
+  1fd49 \$H@
+  1fd51 l$PH
+  1fd57  A^_^
+  1fd6a VWAVH
+  1fdce D$@H;G
+  1fded \$H@
+  1fdf5 l$PH
+  1fdfb  A^_^
+  1fe0e VWAVH
+  1fe72 D$@H;G
+  1fe91 \$H@
+  1fe99 l$PH
+  1fe9f  A^_^
+  1feb2 VWAVH
+  1ff16 D$@H;G
+  1ff35 \$H@
+  1ff3d l$PH
+  1ff43  A^_^
+  1ff58 |$ AVH
+  1ffbb D$0H;G
+  1ffdb \$8H
+  1ffe0 t$@H
+  1ffe5 |$HH
+  1fffc |$ AVH
+  2005f D$0H;G
+  2007f \$8H
+  20084 t$@H
+  20089 |$HH
+  200a0 |$ AVH
+  20103 D$0H;G
+  20123 \$8H
+  20128 t$@H
+  2012d |$HH
+  20144 |$ AVH
+  201a7 D$0H;G
+  201c7 \$8H
+  201cc t$@H
+  201d1 |$HH
+  201e8 |$ AVH
+  2024b D$0H;G
+  2026b \$8H
+  20270 t$@H
+  20275 |$HH
+  2028c |$ AVH
+  202ef D$0H;G
+  2030f \$8H
+  20314 t$@H
+  20319 |$HH
+  20494  t(<#t
+  204a3 <0uC
+  20537 \$0H
+  2053c |$8H
+  20557 WAVAWH
+  20588 \$@H
+  2058d l$HH
+  20592 t$PH
+  20598  A_A^_
+  2063c CA, <Zw
+  206d7 {A*H
+  2070f 9.}H
+  2071f {A*H
+  20760 CA< t(<#t
+  20772 <0uC
+  20822 \$0H
+  20827 |$8H
+  20975  t(<#t
+  20984 <0uG
+  20b62  t(<#t
+  20b71 <0u>
+  20bc8 9s,t
+  20beb \$0H
+  20bf0 t$8H
+  20bf5 |$@H
+  20c23 WAVAWH
+  20cd7 CA, <Zw
+  20d72 {A*H
+  20daa 9.}H
+  20dba {A*H
+  20dfb CA< t(<#t
+  20e0d <0u?
+  20e8f \$@H
+  20e94 l$HH
+  20e99 t$PH
+  20e9f  A_A^_
+  21009  t(<#t
+  21018 <0uC
+  2108c \$0H
+  21091 |$8H
+  210c1 x AVH
+  2122e t3fA
+  21234 #t'fA
+  2125d j	k0
+  212e1 9s,t
+  21304 \$0H
+  21309 l$8H
+  2130e t$@H
+  21313 |$HH
+  21345 x ATAUAVH
+  214a6 {B*H
+  214de 9.}I
+  214ef {B*H
+  21531 CBfA;
+  2153c #t$f
+  21562 -D	c0
+  215d3 \$@H
+  215d8 l$HH
+  215dd t$PH
+  215e2 |$XH
+  215e8  A^A]A\
+  21601 x AVH
+  2176e t3fA
+  21774 #t'fA
+  2179d j	k0
+  21839 \$0H
+  2183e l$8H
+  21843 t$@H
+  21848 |$HH
+  21879 x AVH
+  219e6 #t$f
+  21a0c i	k0
+  21a8f 9s,t
+  21ab2 \$0H
+  21ab7 l$8H
+  21abc t$@H
+  21ac1 |$HH
+  21af1 x ATAUAVH
+  21c52 {B*H
+  21c8a 9.}I
+  21c9b {B*H
+  21cdd CBfA;
+  21ce8 #t$f
+  21d0e -D	c0
+  21d7f \$@H
+  21d84 l$HH
+  21d89 t$PH
+  21d8e |$XH
+  21d94  A^A]A\
+  21dad x AVH
+  21f1a #t$f
+  21f40 i	k0
+  21fdb \$0H
+  21fe0 l$8H
+  21fe5 t$@H
+  21fea |$HH
+  2223d AA< t(<#t
+  22275 AA< t(<#t
+  222ad AA< t(<#t
+  222e5 AA< t(<#t
+  2231d AA< t(<#t
+  22355 AA< t(<#t
+  2239d #t$f
+  223c3 		Q0
+  223e1 #t$f
+  22407 		Q0
+  22425 #t$f
+  2244b 		Q0
+  22469 #t$f
+  2248f 		Q0
+  224ad #t$f
+  224d3 		Q0
+  224f1 #t$f
+  22517 		Q0
+  233d1 yA*H
+  233ff yA*H
+  23445 yA*H
+  2346d yA*H
+  2349b yA*H
+  234e1 yA*H
+  2350a yB*H
+  23538 yB*H
+  2357e yB*H
+  235a6 yB*H
+  235d4 yB*H
+  2361a yB*H
+  23645 AA<Fu
+  23664 <Nu'
+  236ad <htl<jt\<lt4<tt$<wt
+  2376d 8<6u
+  23789 ,X< w
+  237b5 AA<Fu
+  237d4 <Nu'
+  2381d <htl<jt\<lt4<tt$<wt
+  238dd 8<6u
+  238f9 ,X< w
+  23925 AA<Fu
+  23944 <Nu'
+  2398d <htl<jt\<lt4<tt$<wt
+  23a4d 8<6u
+  23a69 ,X< w
+  23a95 AA<Fu
+  23ab4 <Nu'
+  23afd <htl<jt\<lt4<tt$<wt
+  23bbd 8<6u
+  23bd9 ,X< w
+  23c05 AA<Fu
+  23c24 <Nu'
+  23c6d <htl<jt\<lt4<tt$<wt
+  23d2d 8<6u
+  23d49 ,X< w
+  23d75 AA<Fu
+  23d94 <Nu'
+  23ddd <htl<jt\<lt4<tt$<wt
+  23e9d 8<6u
+  23eb9 ,X< w
+  23f5b htxf
+  23f61 jtff
+  23f67 lt:f
+  23f6d tt(f
+  240ef htxf
+  240f5 jtff
+  240fb lt:f
+  24101 tt(f
+  24283 htxf
+  24289 jtff
+  2428f lt:f
+  24295 tt(f
+  24417 htxf
+  2441d jtff
+  24423 lt:f
+  24429 tt(f
+  245ab htxf
+  245b1 jtff
+  245b7 lt:f
+  245bd tt(f
+  2473f htxf
+  24745 jtff
+  2474b lt:f
+  24751 tt(f
+  24864 t$ WAVAWH
+  24898 <Ct-<D
+  248ac <StW@:
+  248b3 tg<Zt
+  248df <g~{<itd<ntY<ot7<pt
+  248f7 <utT@:
+  2497f D$P3
+  2499d D$P-
+  249a9 D$P+
+  249b9 D$P I
+  249f2 D<P0@:
+  24a05 t<QH
+  24a0d k4+kP+
+  24a61 D$ H
+  24a66 T$PI
+  24ac5 \$XH
+  24aca l$`H
+  24acf t$hH
+  24ad5 0A_A^_
+  24ae8 t$ WAVAWH
+  24b1c <Ct-<D
+  24b30 <StW@:
+  24b37 tg<Zt
+  24b63 <g~{<itd<ntY<ot7<pt
+  24b7b <utT@:
+  24c19 D$P3
+  24c37 D$P-
+  24c43 D$P+
+  24c53 D$P I
+  24c8c D<P0@:
+  24c9f t<QH
+  24ca7 k4+kP+
+  24cfb D$ H
+  24d00 T$PI
+  24d5f \$XH
+  24d64 l$`H
+  24d69 t$hH
+  24d6f 0A_A^_
+  24d84 t$ WAVAWH
+  24db8 <Ct-<D
+  24dcc <StW@:
+  24dd3 tg<Zt
+  24dff <g~{<itd<ntY<ot7<pt
+  24e17 <utT@:
+  24e9f D$P3
+  24ebd D$P-
+  24ec9 D$P+
+  24ed9 D$P I
+  24f12 D<P0@:
+  24f25 t<QH
+  24f2d k4+kP+
+  24f81 D$ H
+  24f86 T$PI
+  24fe5 \$XH
+  24fea l$`H
+  24fef t$hH
+  24ff5 0A_A^_
+  25008 t$ WAVAWH
+  2503c <Ct-<D
+  25050 <StW@:
+  25057 tg<Zt
+  25083 <g~{<itd<ntY<ot7<pt
+  2509b <utT@:
+  25123 D$P3
+  25141 D$P-
+  2514d D$P+
+  2515d D$P I
+  25196 D<P0@:
+  251a9 t<QH
+  251b5 k(+sPL
+  251e4 D$ H
+  251e9 T$PI
+  2524b \$XH
+  25250 l$`H
+  25255 t$hH
+  2525b 0A_A^_
+  25270 t$ WAVAWH
+  252a4 <Ct-<D
+  252b8 <StW@:
+  252bf tg<Zt
+  252eb <g~{<itd<ntY<ot7<pt
+  25303 <utT@:
+  253a1 D$P3
+  253bf D$P-
+  253cb D$P+
+  253db D$P I
+  25414 D<P0@:
+  25427 t<QH
+  25433 k(+sPL
+  25462 D$ H
+  25467 T$PI
+  254c9 \$XH
+  254ce l$`H
+  254d3 t$hH
+  254d9 0A_A^_
+  254ec t$ WAVAWH
+  25520 <Ct-<D
+  25534 <StW@:
+  2553b tg<Zt
+  25567 <g~{<itd<ntY<ot7<pt
+  2557f <utT@:
+  25607 D$P3
+  25625 D$P-
+  25631 D$P+
+  25641 D$P I
+  2567a D<P0@:
+  2568d t<QH
+  25699 k(+sPL
+  256c8 D$ H
+  256cd T$PI
+  2572f \$XH
+  25734 l$`H
+  25739 t$hH
+  2573f 0A_A^_
+  25752 VWAUAVAWH
+  25799 Ct9f
+  257b3 Stof;
+  257be Zt f
+  257f8 itnf
+  257fe ntaf
+  25804 ot=f
+  25816 utTf;
+  2589c D$03
+  258db t	fD
+  258e0 l$0I
+  2592a L|0f;
+  2593d t|2H
+  25945 s4+sP+
+  2599b D$ H
+  259a0 T$0I
+  25a01 L$8H3
+  25a0e \$@I
+  25a1c A_A^A]_^
+  25a32 VWAUAVAWH
+  25a79 Ct9f
+  25a93 Stof;
+  25a9e Zt f
+  25ad8 itnf
+  25ade ntaf
+  25ae4 ot=f
+  25af6 utTf;
+  25b92 D$03
+  25bd1 t	fD
+  25bd6 l$0I
+  25c20 L|0f;
+  25c33 t|2H
+  25c3b s4+sP+
+  25c91 D$ H
+  25c96 T$0I
+  25cf7 L$8H3
+  25d04 \$@I
+  25d12 A_A^A]_^
+  25d26 VWAUAVAWH
+  25d6d Ct9f
+  25d87 Stof;
+  25d92 Zt f
+  25dcc itnf
+  25dd2 ntaf
+  25dd8 ot=f
+  25dea utTf;
+  25e70 D$03
+  25eaf t	fD
+  25eb4 l$0I
+  25efe L|0f;
+  25f11 t|2H
+  25f19 s4+sP+
+  25f6f D$ H
+  25f74 T$0I
+  25fd5 L$8H3
+  25fe2 \$@I
+  25ff0 A_A^A]_^
+  26008 t$ WATAUAVAWH
+  26053 Ct9f
+  2606d Stof;
+  26078 Zt f
+  260b2 itnf
+  260b8 ntaf
+  260be ot=f
+  260d0 utTf;
+  26156 D$03
+  26195 t	fD
+  2619a l$0I
+  261e4 d|0f;
+  261f7 t|2H
+  26203 s(+kPH
+  26233 D$ H
+  26238 T$0H
+  2629d L$8H3
+  262aa \$@I
+  262bc A_A^A]A\_
+  262d4 t$ WATAUAVAWH
+  2631f Ct9f
+  26339 Stof;
+  26344 Zt f
+  2637e itnf
+  26384 ntaf
+  2638a ot=f
+  2639c utTf;
+  26438 D$03
+  26477 t	fD
+  2647c l$0I
+  264c6 d|0f;
+  264d9 t|2H
+  264e5 s(+kPH
+  26515 D$ H
+  2651a T$0H
+  2657f L$8H3
+  2658c \$@I
+  2659e A_A^A]A\_
+  265b4 t$ WATAUAVAWH
+  265ff Ct9f
+  26619 Stof;
+  26624 Zt f
+  2665e itnf
+  26664 ntaf
+  2666a ot=f
+  2667c utTf;
+  26702 D$03
+  26741 t	fD
+  26746 l$0I
+  26790 d|0f;
+  267a3 t|2H
+  267af s(+kPH
+  267df D$ H
+  267e4 T$0H
+  26849 L$8H3
+  26856 \$@I
+  26868 A_A^A]A\_
+  26875 yA*L
+  268af yA*H
+  268f9 yA*L
+  2692d yA*L
+  26967 yA*H
+  269b1 yA*L
+  269e6 yB*L
+  26a20 yB*H
+  26a6e yB*L
+  26aa2 yB*L
+  26adc yB*H
+  26b2a yB*L
+  26c03 w.Hc
+  26d5c AA,c
+  26daa T$8H
+  26dcd T$8H
+  26df7 CA,c
+  26e70 AA,c
+  26ee4 AA,c
+  26f32 T$8H
+  26f55 T$8H
+  26f7f CA,c
+  26ff8 AA,c
+  270a3 \$0H
+  270a8 t$8H
+  270ed |$8H
+  2713c \$0H
+  27141 t$@H
+  271b7 \$0H
+  271bc t$8H
+  27233 \$0H
+  27238 t$8H
+  2727d |$8H
+  272cc \$0H
+  272d1 t$@H
+  27347 \$0H
+  2734c t$8H
+  27371 AA,A$
+  27389 yAgt
+  27391 yAGu
+  2740b D$`H
+  2745c D$@H
+  2746f L$(H
+  27474 L$`H
+  27479 T$ H
+  274a2 CA,G
+  274cc K0@H
+  274d8 ,I<%w
+  274f3 CAsH
+  2750a \$hH
+  27558 CA,A$
+  27570 {Agt
+  27578 {AGu
+  27590 sXHc
+  275cf T$`H
+  2764b D$@H
+  2765e L$(H
+  27663 L$`H
+  27668 T$ H
+  27691 CA,G
+  276bb K0@H
+  276c7 ,I<%w
+  276e2 CAsH
+  276fe \$hH
+  27703 t$pH
+  27725 AA,A$
+  2773d yAgt
+  27745 yAGu
+  277bf D$`H
+  27810 D$@H
+  27823 L$(H
+  27828 L$`H
+  2782d T$ H
+  27856 CA,G
+  27880 K0@H
+  2788c ,I<%w
+  278a7 CAsH
+  278be \$hH
+  278e1 AA,A$
+  278f9 yAgt
+  27901 yAGu
+  2797b D$`H
+  279cc D$@H
+  279df L$(H
+  279e4 L$`H
+  279e9 T$ H
+  27a12 CA,G
+  27a3c K0@H
+  27a48 ,I<%w
+  27a63 CAsH
+  27a7a \$hH
+  27ac8 CA,A$
+  27ae0 {Agt
+  27ae8 {AGu
+  27b00 sXHc
+  27b3f T$`H
+  27bbb D$@H
+  27bce L$(H
+  27bd3 L$`H
+  27bd8 T$ H
+  27c01 CA,G
+  27c2b K0@H
+  27c37 ,I<%w
+  27c52 CAsH
+  27c6e \$hH
+  27c73 t$pH
+  27c95 AA,A$
+  27cad yAgt
+  27cb5 yAGu
+  27d2f D$`H
+  27d80 D$@H
+  27d93 L$(H
+  27d98 L$`H
+  27d9d T$ H
+  27dc6 CA,G
+  27df0 K0@H
+  27dfc ,I<%w
+  27e17 CAsH
+  27e2e \$hH
+  27e63 AfA#
+  27e7c yBgt	3
+  27e85 yBGu
+  27eff D$`H
+  27f50 D$@H
+  27f63 L$(H
+  27f68 L$`H
+  27f6d T$ H
+  27fc5 K0@H
+  27fd1 ,I<%w
+  2800d \$hH
+  28024 |$ AWH
+  2806e AfA#
+  28087 {Bgt	3
+  28090 {BGu
+  280a8 sXHc
+  280e7 T$`H
+  28163 D$@H
+  28176 L$(H
+  2817b L$`H
+  28180 T$ H
+  281d8 K0@H
+  281e4 ,I<%w
+  28220 \$hH
+  28225 t$pH
+  2822a |$xH
+  2825f AfA#
+  28278 yBgt	3
+  28281 yBGu
+  282fb D$`H
+  2834c D$@H
+  2835f L$(H
+  28364 L$`H
+  28369 T$ H
+  283c1 K0@H
+  283cd ,I<%w
+  28409 \$hH
+  2843f AfA#
+  28458 yBgt	3
+  28461 yBGu
+  284db D$`H
+  2852c D$@H
+  2853f L$(H
+  28544 L$`H
+  28549 T$ H
+  285a1 K0@H
+  285ad ,I<%w
+  285e9 \$hH
+  28600 |$ AWH
+  2864a AfA#
+  28663 {Bgt	3
+  2866c {BGu
+  28684 sXHc
+  286c3 T$`H
+  2873f D$@H
+  28752 L$(H
+  28757 L$`H
+  2875c T$ H
+  287b4 K0@H
+  287c0 ,I<%w
+  287fc \$hH
+  28801 t$pH
+  28806 |$xH
+  2883b AfA#
+  28854 yBgt	3
+  2885d yBGu
+  288d7 D$`H
+  28928 D$@H
+  2893b L$(H
+  28940 L$`H
+  28945 T$ H
+  2899d K0@H
+  289a9 ,I<%w
+  289e5 \$hH
+  28a72 CA,c
+  28b44 CA,c
+  28b58 T$@f
+  28b5d |$@H
+  28baf L$@H
+  28c1b \$HH
+  28c46 CA,c
+  28d0e CA,c
+  28de0 CA,c
+  28df4 T$@f
+  28df9 |$@H
+  28e4b L$@H
+  28eb7 \$HH
+  28ee2 CA,c
+  28fd0 T$0@
+  28fd5 t$0H
+  28fdc D$1H
+  2900e t$@H
+  29025 \$8H
+  29090 D$0H
+  29095 T$0L
+  290a0 D$0@
+  290a5 t$1H
+  290c4 D$0H
+  290ee \$8H
+  290f3 t$@H
+  29144 T$0@
+  29149 t$0H
+  29150 D$1H
+  29182 t$@H
+  29199 \$8H
+  291ec T$0@
+  291f1 t$0H
+  291f8 D$1H
+  2922a t$@H
+  29241 \$8H
+  292ac D$0H
+  292b1 T$0L
+  292bc D$0@
+  292c1 t$1H
+  292e0 D$0H
+  2930a \$8H
+  2930f t$@H
+  29360 T$0@
+  29365 t$0H
+  2936c D$1H
+  2939e t$@H
+  293b5 \$8H
+  29491 x AVH
+  2957b HcS8
+  295e6 \$0H
+  295eb l$8H
+  295f0 t$@H
+  295f5 |$HH
+  2960a VWAVH
+  2972c HcS8
+  29797 \$HH
+  2979c l$PH
+  297a2  A^_^
+  297b9 x AVH
+  298a3 HcS8
+  2990e \$0H
+  29913 l$8H
+  29918 t$@H
+  2991d |$HH
+  29939 x AVH
+  29a23 HcS8
+  29a8e \$0H
+  29a93 l$8H
+  29a98 t$@H
+  29a9d |$HH
+  29ab2 VWAVH
+  29bd4 HcS8
+  29c3f \$HH
+  29c44 l$PH
+  29c4a  A^_^
+  29c61 x AVH
+  29d4b HcS8
+  29db6 \$0H
+  29dbb l$8H
+  29dc0 t$@H
+  29dc5 |$HH
+  29de1 x AVH
+  29ecb HcS8
+  29f22 KHf9
+  29f3c \$0H
+  29f41 l$8H
+  29f46 t$@H
+  29f4b |$HH
+  29f62 VWAVH
+  2a084 HcS8
+  2a0db KHf9
+  2a0f5 \$HH
+  2a0fa l$PH
+  2a100  A^_^
+  2a119 x AVH
+  2a203 HcS8
+  2a25a KHf9
+  2a274 \$0H
+  2a279 l$8H
+  2a27e t$@H
+  2a283 |$HH
+  2a2a1 x AVH
+  2a38b HcS8
+  2a3e2 KHf9
+  2a3fc \$0H
+  2a401 l$8H
+  2a406 t$@H
+  2a40b |$HH
+  2a422 VWAVH
+  2a544 HcS8
+  2a59b KHf9
+  2a5b5 \$HH
+  2a5ba l$PH
+  2a5c0  A^_^
+  2a5d9 x AVH
+  2a6c3 HcS8
+  2a71a KHf9
+  2a734 \$0H
+  2a739 l$8H
+  2a73e t$@H
+  2a743 |$HH
+  2a7a7 HcC(H
+  2a7cd \$0H
+  2a7e6 T$8H
+  2a84b D$8HcK(H
+  2a8df HcC(H
+  2a905 \$0H
+  2a967 HcC(H
+  2a98d \$0H
+  2a9a6 T$8H
+  2aa0b D$8HcK(H
+  2aa9f HcC(H
+  2aac5 \$0H
+  2ab27 HcC(H
+  2ab4d \$0H
+  2ab66 T$8H
+  2abcb D$8HcK(H
+  2ac5f HcC(H
+  2ac85 \$0H
+  2ace7 HcC(H
+  2ad0d \$0H
+  2ad26 T$8H
+  2ad8b D$8HcK(H
+  2ae1f HcC(H
+  2ae45 \$0H
+  2ae61 Q0E3
+  2ae81 Q0E3
+  2aea1 Q0E3
+  2aec1 Q0E3
+  2aee1 Q0E3
+  2af01 Q0E3
+  2af21 Q0E3
+  2af41 Q0E3
+  2af61 Q0E3
+  2af81 Q0E3
+  2afa1 Q0E3
+  2afc1 Q0E3
+  2b134 CA,c
+  2b153 KHIc
+  2b171 KHIc
+  2b1e2 CA,c
+  2b234 \$0H
+  2b284 CA,c
+  2b2a3 KHIc
+  2b2c1 KHIc
+  2b31c CA,c
+  2b33b KHIc
+  2b359 KHIc
+  2b3ca CA,c
+  2b41c \$0H
+  2b46c CA,c
+  2b48b KHIc
+  2b4a9 KHIc
+  2b513 _HHc
+  2b534 _HE3
+  2b579 \$0H
+  2b57e t$8H
+  2b65e \$0H
+  2b663 l$8H
+  2b668 t$@H
+  2b6c7 _HHc
+  2b6e8 _HE3
+  2b72d \$0H
+  2b732 t$8H
+  2b78f _HHc
+  2b7b0 _HE3
+  2b7f5 \$0H
+  2b7fa t$8H
+  2b8da \$0H
+  2b8df l$8H
+  2b8e4 t$@H
+  2b943 _HHc
+  2b964 _HE3
+  2b9a9 \$0H
+  2b9ae t$8H
+  2b9ba IHHc
+  2b9c6 IHHc
+  2b9d2 IHHc
+  2b9de IHHc
+  2b9ea IHHc
+  2b9f6 IHHc
+  2ba07 IHE3
+  2ba5b IHE3
+  2baaf IHE3
+  2bb03 IHE3
+  2bb57 IHE3
+  2bbab IHE3
+  2bdaa T$@3
+  2bdb1 |$@D
+  2bddf 9$uu
+  2be31 D$ H
+  2be84 \$HH
+  2bec2 T$@3
+  2bec9 |$@D
+  2bef7 9$uu
+  2bf49 D$ H
+  2bf9c \$HH
+  2bfda T$@3
+  2bfe1 |$@D
+  2c010 9$uw
+  2c064 D$ H
+  2c0b7 \$HH
+  2c0f2 T$@3
+  2c0f9 |$@D
+  2c128 9$uw
+  2c17c D$ H
+  2c1cf \$HH
+  2c25a T$@3
+  2c261 |$@D
+  2c28f 9$uu
+  2c2e1 D$ H
+  2c334 \$HH
+  2c372 T$@3
+  2c379 |$@D
+  2c3a7 9$uu
+  2c3f9 D$ H
+  2c44c \$HH
+  2c48a T$@3
+  2c491 |$@D
+  2c4c0 9$uw
+  2c514 D$ H
+  2c567 \$HH
+  2c5a2 T$@3
+  2c5a9 |$@D
+  2c5d8 9$uw
+  2c62c D$ H
+  2c67f \$HH
+  2c78c D$`u
+  2c7cc D$`u
+  2c80c D$`u
+  2c84c D$`u
+  2c899 <%ti
+  2c8ad ,0<	w[D
+  2c8cb 8$u-
+  2c92a T$8A
+  2c9a5 <%ti
+  2c9b9 ,0<	w[D
+  2c9d7 8$u-
+  2ca36 T$8A
+  2cacf 	w\D
+  2cae6 D$0f
+  2caeb 8$u-
+  2cb4a T$8A
+  2cbe3 	w\D
+  2cbfa D$0f
+  2cbff 8$u-
+  2cc5e T$8A
+  2cdb8 u^Hc
+  2ce54 u^Hc
+  2cef0 u^Hc
+  2cf8c u^Hc
+  2d01e uwHc
+  2d073 D$ A
+  2d0ba uwHc
+  2d10f D$ A
+  2d156 uyHc
+  2d1ad D$ A
+  2d1f6 uyHc
+  2d24d D$ A
+  2d571 T$4D
+  2d59c D$0E
+  2d5d5 T$4H
+  2d5e4 ;{Pu
+  2d636 L$@H3
+  2d643 \$hH
+  2d648 t$pH
+  2d695 T$4D
+  2d6c0 D$0E
+  2d6f9 T$4H
+  2d708 ;{Pu
+  2d75a L$@H3
+  2d767 \$hH
+  2d76c t$pH
+  2d7b9 T$4D
+  2d7e4 D$0E
+  2d81d T$4H
+  2d82c ;{Pu
+  2d87e L$@H3
+  2d88b \$hH
+  2d890 t$pH
+  2d8d5 T$4D
+  2d900 D$0E
+  2d912 D$ H
+  2d928 ;{Pu
+  2d95a L$@H3
+  2d967 \$hH
+  2d96c t$pH
+  2d9b1 T$4D
+  2d9dc D$0E
+  2d9ee D$ H
+  2da04 ;{Pu
+  2da36 L$@H3
+  2da43 \$hH
+  2da48 t$pH
+  2da8d T$4D
+  2dab8 D$0E
+  2daca D$ H
+  2dae0 ;{Pu
+  2db12 L$@H3
+  2db1f \$hH
+  2db24 t$pH
+  2db3a VWAVH
+  2db48 D8qT
+  2db52 D9qP
+  2db69 L$PfD
+  2db6f t$PH
+  2dbd0 ;{Pu
+  2dc26 l$`H
+  2dc2c 0A^_^
+  2dc3e VWAVH
+  2dc4c D8qT
+  2dc56 D9qP
+  2dc6d L$PfD
+  2dc73 t$PH
+  2dcd4 ;{Pu
+  2dd2a l$`H
+  2dd30 0A^_^
+  2dd42 VWAVH
+  2dd50 D8qT
+  2dd5a D9qP
+  2dd71 L$PfD
+  2dd77 t$PH
+  2ddd8 ;{Pu
+  2de2e l$`H
+  2de34 0A^_^
+  2de48 t$ WH
+  2de55 @8iT
+  2de74 L$@f
+  2de79 l$@H
+  2de9b T$@H
+  2dedd ;{Pu
+  2df14 l$PH
+  2df19 t$XH
+  2df30 t$ WH
+  2df3d @8iT
+  2df5c L$@f
+  2df61 l$@H
+  2df83 T$@H
+  2dfc5 ;{Pu
+  2dffc l$PH
+  2e001 t$XH
+  2e018 t$ WH
+  2e025 @8iT
+  2e044 L$@f
+  2e049 l$@H
+  2e06b T$@H
+  2e0ad ;{Pu
+  2e0e4 l$PH
+  2e0e9 t$XH
+  2e156 x AVH
+  2e184 ?H+A
+  2e1c6 \$0H
+  2e1cb l$8H
+  2e1d0 t$@H
+  2e1d5 |$HH
+  2e1f8 WAVAWH
+  2e227 DH+A
+  2e26e \$@H
+  2e273 l$HH
+  2e278 t$PH
+  2e27e  A_A^_
+  2e299 x ATAVAWH
+  2e2a7 |$`I
+  2e30f 8*u;I
+  2e360 \$@H
+  2e365 l$HH
+  2e36a t$PH
+  2e36f |$XH
+  2e375  A_A^A\
+  2e391 x ATAVAWH
+  2e39f |$`I
+  2e40a 8*uEI
+  2e463 \$@H
+  2e468 l$HH
+  2e46d t$PH
+  2e472 |$XH
+  2e478  A_A^A\
+  2e833 WATAWH
+  2e88b L$pH
+  2e8a9 D$(H
+  2e8ae D$xH
+  2e8e7 D$(H
+  2e8ec D$xH
+  2e90e 8"u@
+  2e95b \$PH
+  2e960 t$`H
+  2e966 0A_A\_
+  2e981 x ATAUAWH
+  2e99c L9l$p
+  2e9df L$pH
+  2e9fd D$(H
+  2ea02 D$xH
+  2ea3b D$(H
+  2ea40 D$xH
+  2ea63 8"uA
+  2eab1 \$PH
+  2eab6 t$`H
+  2eabb |$hH
+  2eac1 0A_A]A\
+  2eaf6 D$hH
+  2eafb D$(H
+  2eb00 D$`H
+  2eb70 D$hH
+  2eb75 D$(H
+  2eb7a D$`H
+  2ebb5 \$@H
+  2ed2c \$0A
+  2eee4 \$0A
+  2f036 fD9	tvH
+  2f06f fD9	t	H
+  2f0a6 fD9	t
+  2f151 wu	H
+  2f2d9 wu	I
+  2f5b9 uDI+
+  2f5da wu	H
+  2f6a5 wu	H
+  2f6b7 fD9	t	H
+  2f711 uAI+
+  2f80c fD9	t	H
+  2f90d wu	H
+  2fbc4 wu	I
+  2fbd6 fA9	t	I
+  2fca4 fA9	
+  2fd20 @UAVAWH
+  2fd2c l$PH
+  2fda2 D$8I
+  2fe48 \$PH
+  2feae D$8D
+  2feb3 |$0H
+  2ff1b A_A^]
+  3000f D$(H
+  30032 \$PH
+  3004c D$HH
+  30097 L$HH3
+  300b8 D$HH
+  30103 L$HH3
+  30124 D$HH
+  30170 L$HH3
+  30190 D$HH
+  301dc L$HH3
+  301ee \$ WH
+  30202 D$HH
+  3024a D$ H
+  3026f L$HH3
+  3027c \$xH
+  30288 @SVWH
+  3029c D$H3
+  302bd t4A90}
+  302e3 D$ H
+  30308 L$HH3
+  30316 P_^[
+  3031e \$ WH
+  30332 D$HH
+  3037a D$ H
+  3039f L$HH3
+  303ac \$xH
+  303b8 @SVWH
+  303cc D$H3
+  303ed t4I90}
+  30413 D$ H
+  30438 L$HH3
+  30446 P_^[
+  304a6 D$H3
+  304f6 L$HH3
+  30508 @SVWH
+  3051c D$HH
+  30566 D$ H
+  3058d L$HH3
+  3059b P_^[
+  305b2 D$H3
+  30603 L$HH3
+  30614 @SVWH
+  30628 D$HH
+  30672 D$ H
+  30699 L$HH3
+  306a7 P_^[
+  306be D$H3
+  3070e L$HH3
+  30722 \$ UVWH
+  30738 D$H3
+  30759 t8A9(}
+  30781 D$ H
+  307a8 L$HH3
+  307be P_^]
+  307d6 D$H3
+  30827 L$HH3
+  3083a \$ UVWH
+  30850 D$H3
+  30871 t8I9(}
+  30899 D$ H
+  308c0 L$HH3
+  308d6 P_^]
+  308fb *!Nb
+  3090c L$0H;
+  30967 *!Nb
+  30978 L$0H;
+  309f6 D$0H
+  309fe *!Nb
+  30a8a D$0H
+  30a92 *!Nb
+  30b21 D$0H
+  30b29 *!Nb
+  30bb5 D$0H
+  30bbd *!Nb
+  30c2b *!Nb
+  30c3c L$0H;
+  30c97 *!Nb
+  30ca8 L$0H;
+  30d15 L$0H
+  30d27 *!Nb
+  30d38 L$0H;
+  30d77 \$8H
+  30dad L$0H
+  30dbf *!Nb
+  30dd0 L$0H
+  30e10 \$8H
+  30e2d x AVH
+  30e44 u$D8r(t
+  30e6a D81uUL9r
+  30e73 uED8r(t
+  30eca t$(L
+  30f04 vAD8s(t
+  30f50 T$(L
+  30f5a D$ A
+  30f7c \$@H
+  30f81 l$HH
+  30f86 t$PH
+  30f8b |$XH
+  30fa9 x AVH
+  30fbf u"8Z(t
+  30fe5 uUH9Z
+  30feb uF8Z(t
+  31041 \$(L
+  3107b vC8_(t
+  310c9 L$(L
+  310d3 D$ A
+  310fa \$@H
+  310ff t$PH
+  31104 |$XH
+  3115b D$(L
+  31160 L$ A
+  3123b \$0H
+  313b9 x AVH
+  313d0 u$D8r(t
+  313f6 D81uUL9r
+  313ff uED8r(t
+  31456 t$(L
+  31490 vAD8s(t
+  314dc T$(L
+  314e6 D$ A
+  31508 \$@H
+  3150d l$HH
+  31512 t$PH
+  31517 |$XH
+  3152f D$(L
+  31534 L$ A
+  3173f L$@L
+  31744 L$0f
+  31749 |$0H
+  3176b \$8H
+  31783 L$ WH
+  317ab \$0H
+  319ce u3HcH<H
+  31a47 \$`H
+  31a68 t(eH
+  31ac9 u0HcH<H
+  31b5c L$8H
+  31b7b L$8H
+  31c5b fD9	t(L
+  31dad x ATAVAWH
+  31e01 T$(H
+  31e30 fE9>s
+  31e61 T$(I
+  31e6d fD9>s
+  31e9c T$(H
+  31ecf \$`H
+  31ed4 l$hH
+  31ed9 t$pH
+  31ede |$xH
+  31ee4 @A_A^A\
+  31ef3 t$ H
+  31efb UWATAVAWH
+  31fce t$(D
+  31ff4 zucL
+  32009 D8&t 
+  32021 D8&t4H
+  3203b t$(D
+  320d5 \$PI
+  320e3 A_A^A\_]
+  32103 ATAVAWH
+  3218d L$(I
+  321b9 t5H;
+  321f8 D8d$8t
+  32214 \$`H
+  32219 |$pH
+  3221f @A_A^A\
+  3224a D$`H
+  32264 @USVWATAVAWH
+  32384 fD98t
+  32399 fD98u
+  323b1 D$8L
+  323ba t$(L
+  323bf t$ D
+  323f4 D$8L
+  323fd t$(L
+  32402 t$ H
+  32464 D$8L
+  3246d D$(H
+  32476 D$ A
+  32546 D$8L
+  3254b |$0D
+  32550 |$(L
+  32555 |$ H
+  325b4 A_A^A\_^[]
+  325cc t%fD9
+  3263b L!1L
+  32640 D$PL;
+  32655 L$XH
+  3269a t*H;
+  326d3 \$0H
+  326d8 t$8H
+  326dd |$@H
+  326f6 D$`H
+  32828 D$@3
+  3289b L$@H3
+  32c94 L$ WH
+  32d1d \$0H
+  32d22 t$8H
+  32d38 L$ WH
+  32dc2 \$0H
+  32dc7 t$8H
+  32ddc L$ WH
+  32e65 \$0H
+  32e6a t$8H
+  32e80 L$ WH
+  32eed D$PH
+  32f1b \$pH
+  32f20 t$xH
+  32f45 x AVH
+  32f5c u$D8r(t
+  32f82 D81uUL9r
+  32f8b uED8r(t
+  32fe2 t$(L
+  3301c vAD8s(t
+  33068 T$(L
+  33072 D$ A
+  33094 \$@H
+  33099 l$HH
+  3309e t$PH
+  330a3 |$XH
+  3318b B HcU
+  33262 B HcU
+  3334a B0HcU
+  33422 B HcU
+  3359d \$pI
+  335ba VWAVH
+  33601 |$0D
+  33669 \$`H
+  3366e l$pH
+  33674 @A^_^
+  336a8 T$hfD
+  336c9 D$hE
+  336d2 |$(A
+  337d5 \$pI
+  337f2 VWAVH
+  3389f \$`H
+  338a4 l$pH
+  338aa @A^_^
+  338de T$hfD
+  338ff D$hE
+  33908 t$(A
+  33a0d \$pI
+  33a2a VWAVH
+  33a88 t$0D
+  33b12 A^_^
+  33b7c t$(A
+  33c85 \$pI
+  33ca2 VWAVH
+  33d4f \$`H
+  33d54 l$pH
+  33d5a @A^_^
+  33d8e T$hfD
+  33daf D$hE
+  33db8 t$(A
+  33e49 D$`D
+  33e7a \$PH
+  33e7f l$XH
+  33eed D$`D
+  33f1e \$PH
+  33f23 l$XH
+  33f91 D$`D
+  33fc5 \$PH
+  33fca l$XH
+  34039 D$`D
+  3406d \$PH
+  34072 l$XH
+  34081 UVWAVAWH
+  341d7 L$ E3
+  34213 A_A^_^]
+  34221 UVWAVAWH
+  34378 L$ E3
+  343b6 A_A^_^]
+  343c5 UVWAVAWH
+  34525 L$ E3
+  34563 A_A^_^]
+  34571 UVWAVAWH
+  346d0 L$ E3
+  3470c A_A^_^]
+  34786 D$(D
+  3481f D$(D
+  34848 D$8E
+  34867 D$@D
+  34873 \$8D
+  34878 \$0[
+  34888 D$8E
+  348a7 D$@D
+  348b3 \$8D
+  348b8 \$0[
+  348c6 D$8E
+  348dd T$8D
+  348e5 D$(D
+  348ea T$0D
+  348fe D$8E
+  34915 T$8D
+  3491d D$(D
+  34922 T$0D
+  34aeb D$PH
+  34c23 D$(L
+  34c28 L$ A
+  34c79 x AVH
+  34ce5 \$0H
+  34cea l$8H
+  34cef t$@H
+  34cf4 |$HH
+  34e04 f9)t
+  34eaa t$@f
+  34f0f :u(f9Q
+  34fe9 9zw	f
+  35015 fD9A
+  3504e utfD9A
+  3505b ugfD9A
+  35062 t`f9Q
+  35074 tNfA;
+  3509c t&fA;
+  350cb \t	f
+  350e6 VWAVH
+  35135 L$ H
+  3515a 8"uQ
+  35184 fD94Gu
+  351e0 A^_^
+  35262 B HcU
+  35339 B HcU
+  35421 B0HcU
+  354f9 B HcU
+  35b5b \$0H
+  35b60 l$8H
+  35b65 t$@H
+  35bd8 T$@E3
+  35c00 D$@D
+  35c0f D$0L
+  35c14 D$ L
+  35c19 L$0I
+  35c57 WAVAWH
+  35cf7 fA94Ou
+  35d05 <v(H
+  35d79 \$PH
+  35d7e l$XH
+  35d83 t$`H
+  35d89 0A_A^_
+  35d95 t$ E3
+  35db4 D$hM
+  35dbc L$`M
+  35dc7 D$ M
+  35ef1 UVWAVAWH
+  35f5e @8>u
+  35f74 D$ E3
+  36016 H9:t
+  36022 H98u
+  36052 \$`H
+  36058 0A_A^_^]
+  36069 UVWAVAWH
+  360d2 f9>u
+  360e8 D$ E3
+  3618a H9:t
+  36196 H98u
+  361c6 \$`H
+  361cc 0A_A^_^]
+  36205 x ATAVAWH
+  36213 |$`M
+  36333 < t=<	t9
+  36396 \$@H
+  3639b l$HH
+  363a0 t$PH
+  363a5 |$XH
+  363ab  A_A^A\
+  363c5 ` AWL
+  363cb T$03
+  363f2 fD9!u
+  36467 	u	H
+  3649e 	fE;
+  364b5 fD9a
+  364f6  t$f
+  36549 |$ L
+  3654e d$(A_
+  3676d UVWAVAWH
+  367d5 @8>u
+  367eb D$ E3
+  368a6 H9:t
+  368b2 H98u
+  368e5 0A_A^_^]
+  368f5 UVWAVAWH
+  36959 f9>u
+  3696f D$ E3
+  36a2a H9:t
+  36a36 H98u
+  36a69 0A_A^_^]
+  36aa6 u&H9
+  36af6 u&H9
+  36b3a u&H9
+  36b76 u&H9
+  36c07 \$0H
+  36c1c H9=ug
+  36c6e \$0H
+  36cf7 WAVAWH
+  36d5d A84.u
+  36d66 <=t5
+  36dc1 \$PH
+  36dc9 t$`H
+  36dce l$XH
+  36dd4 0A_A^_
+  36de0 t$ E3
+  36dff WAVAWH
+  36e2e fA94@u
+  36e6e fA94nu
+  36ed6 \$PH
+  36ede t$`H
+  36ee3 l$XH
+  36ee9 0A_A^_
+  36ef5 t$ E3
+  36f3c \$0H
+  36f80 \$0H
+  36fc0 \$PH
+  36fc5 t$XH
+  37029 t$(H
+  37090 \$@H
+  37095 t$HH
+  370dd t$(3
+  371b9 \$0H
+  371be t$8H
+  371fd \$0H
+  37202 t$8H
+  372af D$8A
+  372b8 D$03
+  372be D$(H
+  372da L$(A
+  372e3 D$ L
+  37412 u&H9
+  3744e u&H9
+  374de u&H9
+  3752e u&H9
+  375c5 \$0H
+  375ca l$8H
+  375cf t$@H
+  3760c \$0H
+  376a2 ATAVAWH
+  376fd xe;=
+  37779 \$HH
+  3777e t$PH
+  37783 |$XH
+  37789  A_A^A\
+  37983 L$ WH
+  379b1 \$0H
+  379c3 L$ WH
+  37aed \$0H
+  37b04 L$ WH
+  37b27 \$ H
+  37b36 H93t
+  37b58 \$@H
+  37b5d t$HH
+  37b6f L$ WH
+  37b8d D$8H
+  37ba0 \$0H
+  37bae L$ SH
+  37cb2 H93t
+  37cd0 \$0H
+  37cd5 t$8H
+  37d02 D$(H
+  37d0b D$0H
+  37d5e D$(H
+  37d67 D$0H
+  37ed2 \$ WH
+  37f06 L$hH
+  37f0b D$ L
+  37f10 D$ H
+  37f19 T$pH
+  37f1e D$(H
+  37f23 L$`H
+  37f2c D$0H
+  37f35 D$8H
+  37f55 \$xH
+  38178 \$@H
+  38293 Us0H
+  382ca \$@H
+  382cf t$HH
+  38315 D$8I
+  3831d D$@I
+  3835f f9(t
+  3836d D$ D
+  38386 f9(t
+  38394 D$ A
+  383aa \$@H
+  383af l$HH
+  383b4 t$PH
+  383c2 l$ E3
+  383e3 WAVAWH
+  38402 fD9;u
+  38411 ;.u1L
+  38419 fE98t'
+  38492 @stf
+  38498 _tnH
+  384ba ,uLH
+  3850e \$PH
+  38513 l$XH
+  38518 t$`H
+  3851e 0A_A^_
+  3852a |$ E3
+  386a1 D$ 3
+  386e0 @USVWATAUAVAWH
+  38723 D$pM
+  3872b T$xH
+  38733 |$0H
+  3873b t$hH
+  3875b A_A^A]A\_^[]
+  3876a 9Cu,fD9y
+  387a7 l$HA
+  387b2 |$PH
+  387ba D$XE
+  387c2 |$`H
+  387cb L$8L
+  387db L$@L
+  38801 fB9<{u
+  38838 D$@L
+  38880 |$8H
+  388c1 T$0L
+  388f3 |$8H
+  3890b l$0L
+  38a25 L$PH
+  38a51 l$0L
+  38aa9 fD9,pu
+  38acc t$`fD9+t$I
+  38ae0 L$@L
+  38afb D$@fD
+  38b09 D$8M
+  38b11 L$hH
+  38b38 l$ E3
+  38b4d l$ E3
+  38c04 @USWH
+  38cba 0_[]
+  38cd1 x ATAVAWH
+  38deb \$@H
+  38df0 l$HH
+  38df5 t$PH
+  38dfa |$XH
+  38e00  A_A^A\
+  38e14 L$ SUVWH
+  38e21 |$x3
+  38e48 ;\$p|
+  38e51 8_^][
+  38f23 WATAUAVAWH
+  38f4f \$`H
+  38f54 l$hH
+  38f59 t$pH
+  38f5f 0A_A^A]A\_
+  38f90 D$(A
+  38ff2 T$(A
+  3901a D$ L
+  390ee d$ E3
+  39102 \$ UVWATAUAVAWH
+  391e7 fD9,Au
+  39237 L$@M
+  39261 D$@fD
+  392c7 A_A^A]A\_^]
+  392d9 D$0A
+  392e4 D$(L
+  392f1 T$@H
+  392f6 D$ U
+  3931a D$@H+
+  39380 l$ E3
+  39392 \$ UVWATAUAVAWH
+  393d7 D$@A
+  393e2 D$(H
+  393e7 T$`H
+  393ef D$ U
+  3940c L$`H
+  39415 D;(L
+  3943e D$`H
+  3946a L;(L
+  3946f D$`H
+  39474 L$HH
+  3948c L$DH
+  394a4 |$`CI
+  394ae D;(u
+  394b3 f9t$bu
+  394da D$@D
+  3955b D$(A
+  3960c D$HH
+  39611 D;(J
+  39623 D$PI
+  3965d A_A^A]A\_^]
+  39670 H9L$Ht?H
+  396ab t;(J
+  396c0 D;(L
+  396d2 t$ E3
+  39713 D$8A
+  39741 UVWATAUAVAWH
+  397b2 fE9,Fu
+  39812 tNH;
+  3992f A_A^A]A\_^]
+  399ee \$@H
+  39a21 x AVH
+  39ae8 \$@H
+  39aed l$HH
+  39af2 t$PH
+  39af7 |$XH
+  39b88 \$@H
+  39bff \$0H
+  39c04 t$8H
+  39c09 |$@H
+  39c6c \$0H
+  39c71 t$8H
+  39c76 |$@H
+  39d0f L$ WH
+  39d3a \$0H
+  39d4b L$ WH
+  39d76 \$0H
+  39ec8 t$ WAVAWH
+  39ef6 H33M3
+  3a055 \$HH
+  3a05a l$PH
+  3a05f t$XH
+  3a065  A_A^_
+  3a09b WAVAWH
+  3a18b \$@H
+  3a190 l$HH
+  3a195 t$PH
+  3a19b  A_A^_
+  3a20d D$PI
+  3a49a H9+t
+  3a4b8 \$0H
+  3a4bd l$8H
+  3a4c2 t$@H
+  3a4ef H9:t
+  3a501 \$0H
+  3a81d x AUAVAWH
+  3a887 D$(H
+  3a8ce <	w	@
+  3a974 	w	@
+  3a9a6 t2A;
+  3a9ab s-A;
+  3a9e8 @88t
+  3aa4e t@A;
+  3aaf1 \$`H
+  3aaf6 l$hH
+  3aafb t$pH
+  3ab00 |$xH
+  3ab06 @A_A^A]
+  3ab1a VWATAVAWH
+  3ab33 L9"u
+  3ab70 |$xA
+  3acc7 Hvf;
+  3acf1 Hvf;
+  3ad05 Hvf;
+  3ad33 Hvf;
+  3ad47 HFf;
+  3ae16 t:f9
+  3aee7 Avf;
+  3aefb Avf;
+  3af0f Avf;
+  3af23 Avf;
+  3af51 Avf;
+  3af69 Avf;
+  3af9b Avf;
+  3afaf AFf;
+  3aff2 Q&f+
+  3b045 t7A;
+  3b04a s2A;
+  3b086 |$xH
+  3b0b2 ?D8d$8t
+  3b0fb t@A;
+  3b117 D8d$8t
+  3b14e t'D8d$8t
+  3b176 %D8d$8t
+  3b19e \$@I
+  3b1ac A_A^A\_^
+  3b1c7 WAVAWH
+  3b22a D$(H
+  3b26f <	w	@
+  3b31c 	w	@
+  3b34e t2A;
+  3b390 @88t
+  3b48e \$`H
+  3b493 l$hH
+  3b498 t$pH
+  3b49e @A_A^_
+  3b4b2 VWATAVAWH
+  3b4ce L9"u
+  3b58a D$(f
+  3b598 D$,p
+  3b5a4 D$0f
+  3b5b2 D$4p
+  3b5d0 D$@f
+  3b5d8 D$Dp
+  3b5e0 D$HP
+  3b5e8 D$LZ
+  3b600 D$X 
+  3b608 D$\*
+  3b610 D$`@
+  3b618 D$dJ
+  3b70b L$ f;
+  3b717 f;\$$s
+  3b729 L$(f;
+  3b735 f;\$,r
+  3b73d L$0f;
+  3b749 f;\$4r
+  3b751 L$8f;
+  3b75d f;\$<r
+  3b765 L$@f;
+  3b771 f;\$Dr
+  3b779 L$Hf;
+  3b77f r{f;\$Lr
+  3b789 L$Pf;
+  3b78f rkf;\$Tr
+  3b799 L$Xf;
+  3b79f r[f;\$\
+  3b7ad L$`f;
+  3b7b3 rGf;\$d
+  3b7c1 L$hf;
+  3b7c7 r3f;\$l
+  3b7e9 f;\$t
+  3b860 t6f9
+  3b931 Avf;
+  3b945 Avf;
+  3b95b D$ f;
+  3b967 f;\$$r
+  3b96f D$(f;
+  3b97b f;\$,r
+  3b983 D$0f;
+  3b98f f;\$4
+  3b99b D$8f;
+  3b9a7 f;\$<
+  3b9b3 D$@f;
+  3b9bf f;\$D
+  3b9cb D$Hf;
+  3b9d7 f;\$L
+  3b9e3 D$Pf;
+  3b9e9 ruf;\$T
+  3b9f7 D$Xf;
+  3b9fd raf;\$\
+  3ba0b D$`f;
+  3ba11 rMf;\$d
+  3ba1f D$hf;
+  3ba25 r9f;\$l
+  3ba49 f;\$ts
+  3ba87 t6A;
+  3bb4c t1D8
+  3bbf4 A_A^A\_^
+  3bc06 L$ I
+  3bc0e T$(H
+  3bc1e T$ H
+  3bc36 L$ I
+  3bc3e T$(H
+  3bc4e T$ H
+  3bc66 L$ I
+  3bc6e T$(H
+  3bc7e T$ H
+  3bc96 L$ I
+  3bc9e T$(H
+  3bcae T$ H
+  3be23 Pvf;
+  3be37 Pvf;
+  3be4f Pvf;
+  3be67 Pvf;
+  3be99 Pvf;
+  3beb1 Pvf;
+  3bee3 Pvf;
+  3bef7 PFf;
+  3c0b3 Pvf;
+  3c0c7 Pvf;
+  3c0db Pvf;
+  3c0f3 Pvf;
+  3c125 Pvf;
+  3c13d Pvf;
+  3c16f Pvf;
+  3c183 PFf;
+  3c218 T$ H
+  3c21d L$ A
+  3c247 L$ H
+  3c24c T$ H
+  3c277 L$ H
+  3c27c T$ H
+  3c2a7 L$ H
+  3c2ac T$ H
+  3c2d7 L$ H
+  3c2dc T$ H
+  3c34b \$0H
+  3c350 t$@H
+  3c3bf \$0H
+  3c3c4 l$8H
+  3c3c9 t$@H
+  3c3e0 T$ H
+  3c3e5 L$ A
+  3c40c T$ H
+  3c411 L$ A
+  3c43b L$ H
+  3c440 T$ H
+  3c46b L$ H
+  3c470 T$ H
+  3c498 T$ H
+  3c49d L$ A
+  3c4c7 L$ H
+  3c4cc T$ H
+  3c4f4 T$ H
+  3c4f9 L$ A
+  3c523 L$ H
+  3c528 T$ H
+  3c550 T$ H
+  3c555 L$ A
+  3c57c T$ H
+  3c581 L$ A
+  3c5a8 T$ H
+  3c5ad L$ A
+  3c6a2 \$ WH
+  3c6bc T$PH
+  3c6d8 L$XH
+  3c6dd T$PL
+  3c6e5 L$0L
+  3c6ed L$`H
+  3c6f2 L$(3
+  3c704 \$hH
+  3c722 UWAVH
+  3c75b L$pA
+  3c77c D$pH
+  3c781 D$HH
+  3c7a0 T$@I
+  3c7bc L$XH
+  3c7c1 T$@L
+  3c7c9 L$0M
+  3c7d1 L$`H
+  3c7d6 L$(H
+  3c7df L$ 3
+  3c804 t$pH
+  3c86e A^_]
+  3c8e8 T$`D
+  3c8f0 T$ L
+  3c904 \$@H
+  3c909 l$HH
+  3c90e t$PH
+  3c93e L$`I
+  3c94d D$`H
+  3cae1 \$0H
+  3cc9f t7SH
+  3cd17 L$ WH
+  3cd80 \$0H
+  3d373 WAVAWH
+  3d3d9 WuAD
+  3d461 \$@H
+  3d466 l$HH
+  3d46b t$PH
+  3d471  A_A^_
+  3d48f WATAUAVAWH
+  3d63b \$PH
+  3d640 l$XH
+  3d645 t$`H
+  3d64b  A_A^A]A\_
+  3d669 x AVH
+  3d73d \$0H
+  3d742 l$8H
+  3d747 t$@H
+  3d74c |$HH
+  3d769 x ATAVAWH
+  3d7d5 WuAD
+  3d872 \$@H
+  3d877 l$HH
+  3d87c t$PH
+  3d881 |$XH
+  3d887  A_A^A\
+  3d8b4 WuDD
+  3dae2 D$@L
+  3daea L$8H
+  3db02 L$(H
+  3db0f L$ H
+  3db51 \$`H
+  3db56 l$hH
+  3db5b t$pH
+  3dba6 L$`L
+  3dbbb D$`H
+  3dbc0 D$@L
+  3dbcf D$@H
+  3dbd8 D$4H
+  3dbeb \$hH
+  3dbf0 t$pH
+  3dd1c \$0H
+  3dd7e D$0L
+  3dd85 L$(H
+  3dd8a L$pH
+  3dd8f L$ H
+  3ddad D$xL
+  3ddbb D$pH
+  3ddcb \$PH
+  3ddd0 l$XH
+  3ddd5 t$`H
+  3de8b \$@H
+  3de90 l$HH
+  3de95 t$PH
+  3df2d D$xL
+  3df3c D$(L
+  3df44 L$ H
+  3df62 D$xL
+  3df70 D$pH
+  3df80 \$PH
+  3df85 l$XH
+  3df8a t$`H
+  3dfec \$0H
+  3e034 \$0H
+  3e09f \$0H
+  3e0a4 t$8H
+  3e165 \$@H
+  3e16a l$HH
+  3e16f t$PH
+  3e1d2 D$@L
+  3e1da L$8H
+  3e1f2 L$(H
+  3e1ff L$ H
+  3e241 \$`H
+  3e246 l$hH
+  3e24b t$pH
+  3e29b \$0H
+  3e2e9 \$0H
+  3e2ee t$8H
+  3e35c \$@H
+  3e361 l$HH
+  3e366 t$PH
+  3e3d0 \$@H
+  3e3d5 l$HH
+  3e3da t$PH
+  3e49a \$0H
+  3e558 \$0H
+  3e7ea D$@L
+  3e84d D$0H!L$ H
+  3e85b L$8D
+  3e884 L$@H3
+  3e891 \$`H
+  3e918 \$$;
+  3e921 tmHc
+  3e958 D$ H
+  3e99b D$ H
+  3e9a0 \$@H
+  3e9b3 L$ WH
+  3ea3d \$0H
+  3ea4f L$ VWAVH
+  3ea7c \$8I;
+  3ea8d D$ H
+  3eacc D$ L
+  3ead1 D$@H
+  3ead6 D$HH
+  3eadb L$PH
+  3eae0 T$XH
+  3eae5 D$ H
+  3eaea D$(H
+  3eaef D$0L
+  3eaf4 L$(L
+  3eaf9 D$@H
+  3eafe T$0H
+  3eb22 `A^_^
+  3eb2f L$ WH
+  3eb5f \$0H
+  3ec26 D$(H
+  3ec79 UVWH
+  3ed17 \$pH
+  3ed1d P_^]
+  3ee14 EE(H
+  3ef54 \$0H
+  3ef59 t$8H
+  3efbe L$HH
+  3efe9 D$HH
+  3efee D$XL
+  3eff3 L$PH
+  3eff8 D$HL
+  3effd D$XH
+  3f002 T$ H
+  3f007 D$PH
+  3f00c L$@H
+  3f0a5 x AVH
+  3f0bd fD9t$b
+  3f0cb D$hH
+  3f195 x AVH
+  3f277 \$0H
+  3f27c l$8H
+  3f281 t$@H
+  3f286 |$HH
+  3f39e L$ I
+  3f3a6 T$(H
+  3f3b6 T$ H
+  3f3ce L$ I
+  3f3d6 T$(H
+  3f3e6 T$ H
+  3f3fe L$ I
+  3f406 T$(H
+  3f416 T$ H
+  3f42e L$ I
+  3f436 T$(H
+  3f446 T$ H
+  3f45e L$ I
+  3f466 T$(H
+  3f476 T$ H
+  3f48e L$ I
+  3f496 T$(H
+  3f4a6 T$ H
+  3f4be L$ I
+  3f4c6 T$(H
+  3f4d6 T$ H
+  3f4ee L$ I
+  3f4f6 T$(H
+  3f506 T$ H
+  3f51e L$ H
+  3f523 T$(H
+  3f533 T$ 3
+  3f54a L$ I
+  3f552 T$(H
+  3f562 T$ H
+  3f57a L$ I
+  3f582 T$(H
+  3f592 T$ H
+  3f5aa L$ I
+  3f5b2 T$(H
+  3f5c2 T$ H
+  3f5da L$ I
+  3f5e2 T$(H
+  3f5f2 T$ H
+  3f60a L$ H
+  3f60f T$(H
+  3f61f T$ 3
+  3f636 L$ I
+  3f63e T$(H
+  3f64e T$ H
+  3f666 L$ I
+  3f66e T$(H
+  3f67e T$ H
+  3f696 L$ I
+  3f69e T$(H
+  3f6ae T$ H
+  3f6c6 L$ I
+  3f6ce T$(H
+  3f6de T$ H
+  3f6f6 L$ H
+  3f6fb T$(H
+  3f70b T$ 3
+  3f722 L$ I
+  3f72a T$(H
+  3f73a T$ H
+  3f752 L$ I
+  3f75a T$(H
+  3f76a T$ H
+  3f782 L$ I
+  3f78a T$(H
+  3f79a T$ H
+  3f7b2 L$ I
+  3f7ba T$(H
+  3f7ca T$ H
+  3f7e2 L$ H
+  3f7e7 T$(H
+  3f7f7 T$ 3
+  3f80e L$ I
+  3f816 T$(H
+  3f826 T$ H
+  3f83e L$ I
+  3f846 T$(H
+  3f856 T$ H
+  3f86e L$ I
+  3f876 T$(H
+  3f886 T$ H
+  3f89e L$ I
+  3f8a6 T$(H
+  3f8b6 T$ H
+  3f8ce L$ H
+  3f8d3 T$(H
+  3f8e3 T$ 3
+  3f8fa L$ H
+  3f8ff T$(H
+  3f90f T$ 3
+  3f926 L$ H
+  3f92b T$(H
+  3f93b T$ 3
+  3f952 L$ H
+  3f957 T$(H
+  3f967 T$ 3
+  3f97e L$ H
+  3f983 T$(H
+  3f993 T$ 3
+  3f9aa L$ H
+  3f9af T$(H
+  3f9bf T$ 3
+  3f9d6 L$ H
+  3f9db T$(H
+  3f9eb T$ 3
+  3fa02 L$ H
+  3fa07 T$(H
+  3fa17 T$ 3
+  3fa2e L$ H
+  3fa33 T$(H
+  3fa43 T$ 3
+  3fa5a L$ H
+  3fa5f T$(H
+  3fa6f T$ 3
+  3fa86 L$ H
+  3fa8b T$(H
+  3fa9b T$ 3
+  3fab2 L$ H
+  3fab7 T$(H
+  3fac7 T$ 3
+  3fb09 @8*u
+  3fb75 @8l$Ht
+  3fba2 L$8D
+  3fbad ~/A;
+  3fbc8 D$(H
+  3fbe5 r>@8o
+  3fc04 D$(A
+  3fc0d D$8H
+  3fc43 \$`H
+  3fc48 l$hH
+  3fc4d t$pH
+  3fc7f D$8H
+  3fc99 D$8H
+  3fcdc L$ UVWH
+  3fdd4 `_^]
+  3fdfc D$8L
+  3fe10 t$(3
+  3fe92 L$PLc
+  3fee3 L$ WH
+  3ff12 \$0H
+  3ff23 L$ WH
+  3ff50 \$0H
+  3ff63 L$ WH
+  3ff98 \$0H
+  3ffab L$ WH
+  3fffa \$0H
+  40666 \$0H
+  40727 \$0H
+  4072f t$8H
+  407ba \$0H
+  408e8 \$0H
+  408ed t$8H
+  40a59 \$0H
+  40a67 t$8H
+  40bfd u9fA
+  40c4b WATAUAVAWH
+  40cd0 D$HL
+  40ce2 t$@I
+  40ce9 D$8H
+  40cfa |$(H
+  40dc2 D$XH
+  40f15 d|.H
+  40f53 gfffffffH
+  40f89 D8t$ht
+  40fb2 A_A^A]A\_
+  4100d |$@-H
+  41020 D$(3
+  41072 D$8H
+  41099 \$`H
+  4109e l$hH
+  410a3 t$pH
+  410bd x AWH
+  410f8 \$`H
+  410fd l$hH
+  41102 t$pH
+  41107 |$xH
+  4117b D$8H
+  411d5 80tWD
+  41212 gfffA
+  41292 D$pI
+  41299 t$xM
+  412bb D$4E3
+  412c2 |$0-D
+  412d8 D$(I+
+  412e0 T$ D
+  4130f L$0H
+  41314 D$(D
+  4132c \$PH
+  41331 t$XH
+  4134d x AVH
+  41357 T$xH
+  4141a D$(H
+  41486 \$P3
+  4148d l$XH
+  41492 t$`H
+  41497 |$hH
+  414e8 t$DE3
+  414ef |$@-D
+  41505 D$(I+
+  4150d L$ A
+  41515 L$@H
+  41552 }=D;
+  4156f L$@D
+  4157f D$(H
+  415b1 D$8H
+  415d5 \$`H
+  415da l$hH
+  415df |$pH
+  41630 T$`E
+  416d5 x ATAVAWH
+  4179f L9?|
+  417b2 L9?}
+  417bd \$@H
+  417c2 l$HH
+  417c7 t$PH
+  417cc |$XH
+  417d2  A_A^A\
+  417f5 x AVH
+  419ab D$HI
+  419bd T$8H
+  419c9 D$(L
+  419ce L$ M
+  419e7 D$PI
+  41a06 D$TE3
+  41a0d |$P-H
+  41a15 t$(A
+  41a1d D$ I+
+  41a55 L$PH
+  41a5a D$(D
+  41a7e t$HI
+  41a91 T$8H
+  41a9d D$(L
+  41aa2 L$ M
+  41abb t$HI
+  41ace T$8H
+  41ada D$(L
+  41adf L$ M
+  41aec \$`I
+  41b42 VWAVH
+  41c24 8]8}KD
+  41c33 T$$H
+  41c42 u)9\$ ~FH
+  41c65 ;\$ |
+  41c95 L$0H3
+  41ca2 \$hH
+  41ca7 l$pH
+  41cad @A^_^
+  41d11 \$0H
+  41de5 d$ H
+  41e07 \$@H
+  4206b \$0H
+  42076 t4SH
+  420bb T$0H
+  420c7 L$0H
+  420d4 D$0H
+  4211c @UATAUAVAWH
+  4212c l$PH
+  42149 Hc]`M
+  421f5 t$PH
+  42232 d$(D
+  422cb D$(I
+  42301 tSH;
+  42329 \$PH
+  42379 |$(I
+  42395 H!T$0D
+  423a8 ue!T$(H!T$ 
+  42405 A_A^A]A\]
+  42410 D$(H
+  4246a D$@L
+  4247b D$8H
+  42489 D$0H
+  424be \$pI
+  425a5 l$8H
+  425ad \$0H
+  4262d l$8H
+  42635 \$0H
+  4285b \$0H
+  42860 l$8H
+  42865 |$@H
+  42881 p AWH
+  42aac \$0H
+  42ab1 l$8H
+  42ab6 |$@L
+  42abb t$HH
+  42ad6 gfffA
+  42aed gfffA
+  42b2e gfffA
+  42b48 gfffA
+  42c02 \$0H
+  42cb1 l$8H
+  42cb9 \$0H
+  42d41 l$8H
+  42d49 \$0H
+  42d8e \$0H
+  42dca \$0H
+  42dd4 @USWH
+  42e00 @_[]
+  42e16 ~A H
+  42e8a wY+M0H
+  42ec4 U )E H
+  42ef9 ;9E8t
+  42f1c +}0A
+  43090 @USWH
+  430bc @_[]
+  430d2 ~A H
+  43158 w`HcE H
+  43192 HcE8H
+  431cd Hc;9E0t
+  431f2 HcE H+
+  4340b t$8H
+  43413 \$0H
+  4345b t$8H
+  43463 \$0H
+  43495 *u.3
+  434ed *u/3
+  43593 T$0H
+  4359f L$0H
+  435ac D$0H
+  436c3 L$8eH
+  436d1 H 9Y
+  4370f L$8eH
+  4371d H 9Y
+  43757 L$8eH
+  437bb L$03
+  437cb H 9Y
+  43866 u9!\$0
+  4388e 9\$0u
+  438c2 \$0eH
+  438e2 9\$0u
+  43909 \$0eH
+  43917 H 9Y
+  43952 \$0eH
+  439cb T$`A
+  43a06 D$8H
+  43a2a D$ L
+  43a2f D$`A
+  43ae3 D$(H
+  43c25 D$(H
+  43d6e WATAUAVAWH
+  43da2 D8/u
+  43dd1 L$PH
+  43e6e \$XH
+  43e73 l$`H
+  43e79  A_A^A]A\_
+  43e87 D8/u
+  43eed x ATAVAWH
+  43f98 D8d$H
+  43fbc E9&tJ
+  43fe6 D$(A
+  4407c D$(H
+  44081 D$8H
+  440bb D$(A
+  440c4 D$8H
+  44110 \$PI
+  44126 A_A^A\
+  4413c |$ UATAUAVAWH
+  441e5 D$(H
+  441f1 d$ H
+  4421e D$(H
+  4422a d$ H
+  44272 \$`I
+  44284 A_A^A]A\]
+  442a9 D$X3
+  442af L$@H
+  442b4 \$(L
+  442b9 D$@H
+  442be T$HH
+  442c3 \$XH
+  442c8 L$Pf
+  442cd \$HD
+  442de 9\$P
+  442e9 D$Hf
+  4431d D$ H
+  44322 L$P3
+  4432c HcD$PH
+  44381 D$ H
+  4438e HcD$HH
+  443e4 D$PH
+  443ec L$XL;
+  44452 \$0H
+  44457 l$8H
+  4445c t$@H
+  4451d D$HE
+  44525 L$@L
+  4453e D$HL
+  44546 L$@E
+  44561 UVWATAUAVAWH
+  4457c D$0H
+  44587 L$ M
+  445a7 d$(I
+  445c4 tPL;
+  44626 L$(L
+  44654 L$0H3
+  4466a @A_A^A]A\_^]
+  4467e H WH
+  44736 L$@H
+  4473b L$8H
+  44745 t$(H
+  4474a |$ A
+  447a6 \$pI
+  447b8 @USVWAUAVAWH
+  44874 D$(H
+  448ec D$(H
+  448fb l$ H
+  44989 A_A^A]_^[]
+  44a0d \$0H
+  44a12 t$8H
+  44a2e L$ H
+  44a3d L$@M
+  44a4e D$@H
+  44a6a D$@H
+  44aa9 D$ H
+  44ac6 HcD$0H
+  44ad2 L$@H3
+  44b29 D$PH
+  44b31 L$XL;
+  44ba1 \$0H
+  44ba6 t$8H
+  44c15 L$HH3
+  44c8e D$":
+  44c97 L$ H
+  44cbc L$(H3
+  44cf8 L$ A
+  44d1f f9|$ tyf
+  44d28 |$":uq
+  44d79 f9;t
+  44dfd x AVH
+  44e14 u$D8r(t
+  44e3a D81uUL9r
+  44e43 uED8r(t
+  44e9a t$(L
+  44ed4 vAD8s(t
+  44f20 T$(L
+  44f2a D$ A
+  44f4c \$@H
+  44f51 l$HH
+  44f56 t$PH
+  44f5b |$XH
+  44f79 x AVH
+  44f90 u$D8r(t
+  44fb6 fD91uTL9r
+  44fc0 uED8r(t
+  45012 t$8A
+  4501b t$0L
+  45023 t$(3
+  4505b v@D8s(t
+  450a7 t$8L
+  450b5 T$(3
+  450da \$PH
+  450df l$XH
+  450e4 t$`H
+  450e9 |$hH
+  45118 @8j(t
+  45133 f9)u4H9j
+  4513c u%@8j(t
+  4516e l$8A
+  45177 l$0L
+  4517e l$(3
+  451b5 @8k(t
+  451cb l$8L
+  451d3 l$03
+  451fa \$PH
+  451ff l$XH
+  45204 t$`H
+  45217 t$ UWAVH
+  45253 D$pH
+  4526b L$xH
+  45270 D$@L
+  45283 L$H3
+  4528a L$XH
+  4528f L$ H
+  452d2 8D$8t
+  45305 T$@H
+  45318 L$PH
+  45382 A^_]
+  4538f t$ UWAVH
+  453cb D$pH
+  453e3 L$xH
+  453e8 D$@L
+  453fb L$H3
+  45402 L$XH
+  45407 L$ H
+  4544a 8D$8t
+  4547d T$@H
+  45490 L$PH
+  454fa A^_]
+  45511 x AVH
+  4554c xH;w
+  4555d 8_(t
+  455ce \$0H
+  455d3 t$@H
+  455d8 |$HH
+  4561f )H;G
+  4562c 8_(t
+  4564d \$0H
+  45669 x AVH
+  456a4 xH;w
+  456b5 8_(t
+  45726 \$0H
+  4572b t$@H
+  45730 |$HH
+  45760 8Z(t
+  4577c u0H9Z
+  45782 u"8Z(t
+  457b0 \$8A
+  457b9 \$0L
+  457c0 \$(3
+  457f7 8_(t
+  4580b \$8L
+  45813 \$03
+  4583f \$PH
+  45844 t$`H
+  45861 x AVH
+  45877 u"8Z(t
+  4589e uTH9Z
+  458a4 uF8Z(t
+  458f6 \$8A
+  458ff \$0L
+  45906 \$(3
+  4593f vB8_(t
+  4598d \$8L
+  45995 \$03
+  4599b L$(A
+  459c6 \$PH
+  459cb t$`H
+  459d0 |$hH
+  45a17 /H;C
+  45a98 xH;{
+  45b13 \$0H
+  45b18 l$8H
+  45b1d t$@H
+  45b70 xH;{
+  45beb \$0H
+  45bf0 l$8H
+  45bf5 t$@H
+  45c9f \$`H
+  45ca4 |$hH
+  45ccd tlf9
+  45d50 \$`H
+  45d55 |$hH
+  45ea9 D$(L
+  45eae L$ A
+  45f13 D$(L
+  45f18 L$ A
+  45f49 D$(L
+  45f4e L$ A
+  46072 \$0H
+  460ff \$0H
+  46191 x AVH
+  4624a \$0H
+  4624f l$8H
+  46254 t$@H
+  46259 |$HH
+  46275 x AVH
+  46331 \$0H
+  46336 l$8H
+  4633b t$@H
+  46340 |$HH
+  4634e 8A(t
+  46447 |$hH
+  4644f \$`H
+  46475 tif9
+  464f8 |$hH
+  46500 \$`H
+  46585 \$0H
+  4658a t$8H
+  4662b WAVAWH
+  4666d T$(H
+  46699 fD93s
+  466c8 T$(H
+  466d4 fD96s
+  46703 T$(H
+  4672c \$`H
+  46731 l$hH
+  46736 t$pH
+  4673c @A_A^_
+  46837 \$0H
+  4683f t$@H
+  46844 l$8H
+  46892 \$0H
+  46897 t$8H
+  468d4 \$@H
+  468d9 t$HH
+  468de |$PH
+  468fd \$ ;
+  46981 x AVH
+  46a16 \$0H
+  46a1b l$8H
+  46a20 t$@H
+  46a25 |$HH
+  46a67 ATAVAWH
+  46aea t$(I;
+  46b7e \$PH
+  46b83 t$XH
+  46b88 |$`H
+  46b8e 0A_A^A\
+  46c3e \$0H
+  46c43 t$8H
+  46c48 |$@H
+  46c7c s*Hc
+  46d30 \$@H
+  46d35 t$PH
+  46e1c @USVWATAUAVAWH
+  47009 xA_A^A]A\_^[]
+  4701c t$ E3
+  4702c @USVWATAUAVAWH
+  4704e Lcep
+  47058 LcmhA
+  47232 xA_A^A]A\_^[]
+  47245 t$ E3
+  472de \$0H
+  473bc \$0A
+  474f8 \$0H
+  474fd l$8H
+  47502 t$@H
+  4759d \$0H
+  475a2 l$8H
+  475a7 t$@H
+  476a4 \$0H
+  476a9 l$8H
+  476ae t$@H
+  47749 \$0H
+  4774e l$8H
+  47753 t$@H
+  477a5 x AVH
+  477bc u$D8r(t
+  477e2 D81uUL9r
+  477eb uED8r(t
+  47842 t$(L
+  4787c vAD8s(t
+  478c8 T$(L
+  478d2 D$ A
+  478f4 \$@H
+  478f9 l$HH
+  478fe t$PH
+  47903 |$XH
+  47921 x AVH
+  47938 u$D8r(t
+  4795e fD91uTL9r
+  47968 uED8r(t
+  479ba t$8A
+  479c3 t$0L
+  479cb t$(3
+  47a03 v@D8s(t
+  47a4f t$8L
+  47a5d T$(3
+  47a82 \$PH
+  47a87 l$XH
+  47a8c t$`H
+  47a91 |$hH
+  47aad x AVH
+  47ac3 u"8Z(t
+  47aea uTH9Z
+  47af0 uF8Z(t
+  47b42 \$8A
+  47b4b \$0L
+  47b52 \$(3
+  47b8b vB8_(t
+  47bd9 \$8L
+  47be1 \$03
+  47be7 L$(A
+  47c12 \$PH
+  47c17 t$`H
+  47c1c |$hH
+  47c32 UVWATAUAVAWH
+  47c81 EP*?H
+  47ce4 }PI+
+  47d5c UXM;
+  47d76 C8<(u
+  47db2 EXM;
+  47e0f `A_A^A]A\_^]
+  47e21 |$ E3
+  47e39 UVWATAUAVAWH
+  47e68 T$XL
+  47e95 D$0H
+  47e9a t$8L
+  47e9f t$0H
+  47ea4 |$@H
+  47ee8 L$0E3
+  47efa t$8D
+  47f36 :u#I
+  47f44 L$0E3
+  47f78 |$(H
+  47f80 D$`H
+  47fb8 t$Pf
+  47fd7 L$0M
+  47ff2 |$HH
+  47ff7 T$`H
+  48009 t$8L
+  4800e t$0H
+  48016 D$PI+
+  48062 t$8L
+  48067 t$0E
+  480be fA9<Cu
+  48106 L$HL
+  4810f t^I+
+  48116 D$PM
+  48123 fC9<`u
+  48155 D$PH
+  4815a L$HN
+  48171 D$XD
+  481dd A_A^A]A\_^]
+  481ee |$ E3
+  4820f WATAUAVAWH
+  48231 @84)u
+  4824f \$`H
+  48254 l$hH
+  48259 t$pH
+  4825f 0A_A^A]A\_
+  482cc H97u+A
+  482fb mL+7H
+  48377 t$ E3
+  48397 WATAUAVAWH
+  483b9 f94iu
+  483d4 \$`H
+  483d9 l$hH
+  483de t$pH
+  483e4 0A_A^A]A\_
+  48456 H97u+A
+  48485 mL+7H
+  48501 t$ E3
+  48516 \$ UVWATAUAVAWH
+  4855b ,/<-w
+  485d3 L$0H
+  485f1 D$8A
+  48600 @8|$Ht
+  48621 @8|$Ht
+  4863c @8|$Ht
+  48669 |$(H
+  4866e |$ H
+  486a5 M+4$I
+  486b1 |$pH
+  486b6 L$PH
+  486bb |$xH
+  486d5 D$XD9x
+  486de @8|$ht
+  486ff @8|$ht
+  4871a @8|$ht
+  48732 T$pH
+  48755 t <.u
+  487b3 t)I+
+  48816 A_A^A]A\_^]
+  48826 \$ UVWAVAWH
+  488c2 |$(H
+  488ca D$0H
+  4890f I+6H
+  48918 |$\.u
+  4891e f9|$^t&f
+  48927 |$^.u
+  4892d f9|$`t
+  48939 L$\M
+  4894d T$0H
+  489b7 A_A^_^]
+  48b34 \$0H
+  48b74 \$0H
+  48b9f D$(L
+  48ba4 L$ A
+  48c3d D$(L
+  48c42 L$ A
+  48cca \$0H
+  48d75 \$0H
+  48d7a l$8H
+  48d7f t$@H
+  48e55 \$0H
+  48e5a l$8H
+  48e5f t$@H
+  48f22 H99u+
+  48f52 H+1H
+  48fac \$0H
+  48fb1 l$8H
+  48fb6 t$@H
+  48fea H99u+
+  4901a H+1H
+  49074 \$0H
+  49079 l$8H
+  4907e t$@H
+  490aa D$(A
+  490d7 8D$8t
+  49120 \$PH
+  4915a D$(A
+  49187 8D$8t
+  491d0 \$PH
+  49284 @8j(t
+  4929f f9)u4H9j
+  492a8 u%@8j(t
+  492da l$8A
+  492e3 l$0L
+  492ea l$(3
+  49321 @8k(t
+  49337 l$8L
+  4933f l$03
+  49366 \$PH
+  4936b l$XH
+  49370 t$`H
+  49395 D$(L
+  4939a L$ A
+  49416 L$ H
+  4941e \$@3
+  49425 D$HH
+  4942a D$XH
+  4943e D$(A
+  4946b 8D$8t
+  4949d T$@H
+  494ab D$`H
+  494db L$ WH
+  49685 \$0H
+  49876 \$0H
+  4987b l$8H
+  499f5 \$0H
+  499fa l$8H
+  499ff t$@H
+  49a70 D$VH
+  49a79 D$p 
+  49ae9 D$8H
+  49af1 t$0H
+  49b1f D$8H
+  49b2a t$0H
+  49bf3 L$ L
+  49bfb UVWH
+  49cf0 \$`H
+  49cf6 @_^]
+  49df6 \$0H;
+  49e18 L$0H;
+  49e50 \$8H
+  49e55 t$@H
+  49f65 UVWATAUAVAWH
+  49f80 D$8H
+  4a04d L$&8\$&t,8Y
+  4a133 t>8Z
+  4a1f6 L$8H3
+  4a20c @A_A^A]A\_^]
+  4a295 \$0H
+  4a29a t$8H
+  4a2dd D$(H
+  4a30b \$PH
+  4a310 t$XH
+  4a443 D$0H
+  4a651 x AVH
+  4a671 fD90t
+  4a67e fD94Fu
+  4a68d fD96u
+  4a695 t$8H+
+  4a69d t$0H
+  4a6af t$(3
+  4a6b6 t$ 3
+  4a6d9 t$8D
+  4a6e1 t$0L
+  4a6e8 l$(3
+  4a725 \$PH
+  4a72d t$`H
+  4a732 l$XH
+  4a737 |$hH
+  4a76b f90t
+  4a777 f9tE
+  4a7cd \$0H
+  4a7d5 t$@H
+  4a7da l$8H
+  4a7ed UVWATAUAVAWH
+  4a845 L;5\+
+  4a852 l$pu
+  4a87a t?H95
+  4a918 H95y*
+  4a97f xWI96tRI
+  4aa35 9t$x
+  4aa49 C847u
+  4aa86 \$pH
+  4aae2 0A_A^A]A\_^]
+  4aaf4 t$ E3
+  4ab13 WATAUAVAWH
+  4ab69 L;50(
+  4ac78 fB94ht	H
+  4ac9e xXI96tSI
+  4ad68 fC94wu
+  4ad97 uxfA
+  4adf6 \$`H
+  4adfb l$hH
+  4ae00 t$pH
+  4ae06 0A_A^A]A\_
+  4ae16 t$ E3
+  4ae49 \$@H
+  4ae4e t$HH
+  4ae53 |$PH
+  4af21 x AVH
+  4af37 \$@H
+  4af3c l$HH
+  4af41 t$PH
+  4af46 |$XH
+  4af56 H9/t
+  4af62 H9(u
+  4af91 f9,pu
+  4afe9 l$ E3
+  4b0bb l$8H
+  4b0c3 \$0H
+  4b0c8 t$@H
+  4b0e5 x AVH
+  4b11f <p=t
+  4b124 fD94pt	H
+  4b149 l$8H
+  4b151 \$0H
+  4b156 t$@H
+  4b15b |$HH
+  4b35f T$0H
+  4b36b L$0H
+  4b38f T$0H
+  4b39b L$0H
+  4b3bf T$0H
+  4b3cb L$0H
+  4b3d8 D$0H
+  4b3f3 T$0H
+  4b3ff L$0H
+  4b43d s WATAUAVAWH
+  4b49e |$ A
+  4b52b H9\$X
+  4b59d D$P;
+  4b5d3 t*8Y
+  4b623 D$0H
+  4b628 L$(3
+  4b62e D$ D
+  4b659 \$@A
+  4b66c D$0H
+  4b671 L$(3
+  4b692 \$0A
+  4b69c D$(M
+  4b6ab L$ 3
+  4b6dd D$h9t$P
+  4b765 w%Hc
+  4b83c A|fA
+  4b9ac D$`H
+  4b9b4 D$hH
+  4ba87 A_A^A]A\_
+  4bb09 K H;
+  4bb1b K(H;
+  4bb2d K0H;
+  4bb3f K8H;
+  4bb51 K@H;
+  4bb63 KHH;
+  4bb75 KhH;
+  4bb87 KpH;
+  4bb99 KxH;
+  4bbff UATAUAVAWH
+  4bcd4 D$ A
+  4bcf5 L$ L
+  4bd15 L$ L
+  4bd3e D$ A
+  4bd58 l$ H
+  4bd7f D$ A
+  4bda0 D$ A
+  4bdc1 D$ 3
+  4bde0 D$ 3
+  4bdff D$ 3
+  4be1a D$ 3
+  4be3d D$ 3
+  4be5c D$ 3
+  4be7b D$ 3
+  4be9a D$ 3
+  4beb9 D$ A
+  4beda D$ A
+  4befb D$ A
+  4bf1f D$ A
+  4bf43 D$ A
+  4bf60 D$ L
+  4c106 \$@I
+  4c118 A_A^A]A\]
+  4c15b tfSH
+  4c19c KXH;
+  4c1ae K`H;
+  4c1df WATAUAVAWH
+  4c2fd L$0H
+  4c312 t$ A
+  4c329 L$ L
+  4c331 L$0A
+  4c34d l$ A
+  4c375 D$ A
+  4c397 D$ A
+  4c3e5 Q<;u
+  4c49b \$@I
+  4c4ad A_A^A]A\_
+  4c5ba \$0H
+  4c5bf t$8H
+  4c629 \$0H
+  4c653 UATAUAVAWH
+  4c6db D$ H
+  4c720 D$ H
+  4c76e |$ M
+  4c7eb D$ D
+  4c813 D$ M
+  4c87e D$ A
+  4c8a2 D$ A
+  4c8c9 D$ M
+  4c8ec D$ H
+  4c92c D$ M
+  4c954 D$ A
+  4c978 A_A^A]A\]
+  4caa2 \$0H
+  4caa7 l$8H
+  4cb3e \$0H
+  4cb43 t$8H
+  4cb9d \$0H
+  4cba9 f99t
+  4cc7c \$0A
+  4cd84 @UATAUAVAWH
+  4cd94 l$0H
+  4ce49 \$0H
+  4ce8b t$(M
+  4ceed M H3
+  4cf05 e0A_A^A]A\]
+  4d0ff \$0H
+  4d104 l$8H
+  4d109 t$@H
+  4d143 t0SH
+  4d2a7 \$0H
+  4d314 \$0H
+  4d363 D$03
+  4d36b fB9<Hu
+  4d3b5 |$ E3
+  4d3e4 f9<Ju
+  4d3fd fB9<@u
+  4d48e \$0H
+  4d4b1 fB9<Bu
+  4d527 \$0H
+  4d56a VWAUH
+  4d597 D$0H
+  4d5f8 D$0H
+  4d638 fB9,Nu
+  4d644 uP9k
+  4d655 T$0H
+  4d672 fB9,Nu
+  4d714 f9,~u
+  4d743 fB9,Nu
+  4d75d f9,Ju
+  4d7ab fA9,Au
+  4d7c3 f9)u:H
+  4d7cb f9,~u
+  4d7e1 f9)u
+  4d7e9 f9,~u
+  4d830 A]_^
+  4d83a l$ E3
+  4d884 D$0H
+  4d8cf fB94Ou
+  4d92a t$ E3
+  4d9bf D$0H
+  4d9e2 \$8H
+  4d9e7 t$@H
+  4da1a D$8A
+  4da25 D$ H
+  4da40 L$ H
+  4da5a L$8H3
+  4dada \$0H
+  4daf5 x ATAVAWH
+  4db6a \$@H
+  4db6f |$XH
+  4db75  A_A^A\
+  4db91 x ATAVAWH
+  4dbd8 fD9 t
+  4dbf5 fD9!H
+  4dc01 fD9 t
+  4dc37 fD9 t
+  4dc61 fD9&u
+  4dc67 fD9!u
+  4dcc6 fG9$Ou
+  4ddb1 \$PH
+  4ddb6 l$XH
+  4ddbb t$`H
+  4ddc0 |$hH
+  4ddc6 0A_A^A\
+  4ddd3 d$ E3
+  4ddfc t$ WH
+  4de8c f;0t
+  4defd f9<Pu
+  4df2e \$0H
+  4df84 fB9<Hu
+  4df9e fB9<@u
+  4e020 \$0H
+  4e051 fB9<Bu
+  4e0b9 \$0H
+  4e0fa VWAVH
+  4e1dc t;LcF
+  4e1e4 T$ H
+  4e206 fD94Au
+  4e2a4 PD9v
+  4e2b1 fD94iu
+  4e2c8 u4D9v
+  4e335 A^_^
+  4e4b2 tSf91tNH
+  4e50c D$0A
+  4e538 \$8H
+  4e53d t$@H
+  4e5ae tU;\$0tH
+  4e609 \$8H
+  4e60e t$@H
+  4e627 WAVAWH
+  4e672 \$@H
+  4e677 l$HH
+  4e67c t$PH
+  4e682  A_A^_
+  4e698 @USVWATAVAWH
+  4e702 fD9 t
+  4e72d tyfD9 tsH
+  4e73d fD9 t
+  4e78c fD9 t
+  4e7ae tQfD9 tK
+  4e7cc fD9$Hu
+  4e90a @A_A^A\_^[]
+  4e923 T$0H
+  4e92f L$0H
+  4e93c D$0H
+  4e9d6 \$0H
+  4e9db l$8H
+  4e9e0 t$@H
+  4ea6f t1H;
+  4eaa6 \$0H
+  4eaab t$8H
+  4ec24 \$0H
+  4ec3f L$ WH
+  4ec74 \$0H
+  4ed91 \$0H
+  4eea5 D$8I
+  4eead D$@I
+  4ef0a \$ VWATAUAVH
+  4ef1e D!l$xA
+  4ef9c @A^A]A\_^
+  4f075 D$0I
+  4f0c2 D$(H;
+  4f22c |$ I
+  4f33a \$@H
+  4f33f |$HL
+  4f344 t$PH
+  4f424 D$(H
+  4f4fb WAVAWH
+  4f55c \$@H
+  4f561 l$HH
+  4f566 t$PH
+  4f56c  A_A^_
+  4f63f \$@H
+  4f644 l$HH
+  4f649 t$PH
+  4f677 WAVAWH
+  4f700 \$@H
+  4f705 l$HH
+  4f70a t$PH
+  4f710  A_A^_
+  4f792 \$0H
+  4f7c8 \$8H
+  4f807 L$ WH
+  4f883 \$0H
+  4f99e T$XL
+  4f9a3 L$PH
+  4f9a8 T$XH
+  4f9ad D$ L
+  4f9b2 D$ H
+  4fa1a H!D$ H
+  4fa3c \$@H
+  4fa4d UVWATAUAVAWH
+  4face L$XE3
+  4fb0e L$DD
+  4fb3b D8\0>t
+  4fcd3 H}-H
+  4fd08 L$HH
+  4fd27 D$HH
+  4fd2c \$8H
+  4fd35 \$0E
+  4fd5f L$LD
+  4fd67 \$ H
+  4fd8f 9t$L
+  4fdaa L$Lf
+  4fdaf D$DE
+  4fdb8 \$ H
+  4fe07 ~-H+
+  4fed6 L$@D8]
+  4ff16 A_A^A]A\_^]
+  4ff2c L$@8]
+  4ff45 x AVH
+  4ffad l$8H
+  4ffb5 \$0H
+  4ffba t$@H
+  4ffbf |$HH
+  50031 T$8H
+  5004b \$0H
+  50050 |$@H
+  50066 VWAV
+  500c6 \$@H;
+  500fa D$@+
+  50101 L$0D
+  50109 T$@I
+  50159 A^_^
+  5016a VWAV
+  501ce \$@H;
+  5020f D$@H+
+  50217 L$0H
+  50274 A^_^
+  50286 VWATAVAW
+  502f1 D$PI;
+  5032e L$PH
+  50339 D$PH+
+  50340 D$(U
+  50354 L$ D
+  50384 L$@D
+  5039e t$@;
+  503e3 A_A^A\_^
+  5040a WATAUAVAWH
+  504d1 \$XH
+  504d6 t$`H
+  504dc  A_A^A]A\_
+  504ea \$ UVWATAUAVAWH
+  5070b H!D$ H
+  507be `A_A^A]A\_^]
+  5094f \$0H
+  50954 t$8H
+  5096f WAVAWH
+  50a42 ?0t0
+  50aa4 \$@H
+  50aa9 l$HH
+  50aae t$PH
+  50ab4  A_A^_
+  50abc @USVWATAVAWH
+  50af5 D$hL
+  50b04 D$@H
+  50b09 T$@L
+  50b11 L$PI
+  50bef t$0A
+  50c4e swtA
+  50cca t$pA
+  50cf2 t$0A
+  50d51 swyA
+  50dd2 t$pA
+  50e3a t$0t
+  50f43 t$0H
+  51273 L$@H
+  5128f T$0E
+  512a9 u!E;
+  512e3 st]A
+  51396 \$(A
+  513a5 L$@H
+  513aa T$0A
+  51417 L$,H
+  51421 +L$8A
+  514d0 t$PH
+  51512 |$ps
+  5151d D$pD
+  51650 |$pss
+  51657 D$pD
+  51661 |$pA
+  51676 t$pA
+  5168c \$tM
+  5169b T$pM
+  516aa L$tL;
+  51737 T$tA
+  51755 L$XH
+  5175a T$tE
+  5176f T$@E
+  51789 u!E;
+  517c3 st]A
+  51876 \$,A
+  51885 L$XH
+  5188a T$@A
+  518a2 |$pM
+  518b1 L$tL;
+  518f1 T$(L
+  518fb +T$<
+  51977 |$pss%
+  5197e D$pD
+  51988 |$pA
+  519a4 t$PH
+  51aaf D$hH
+  51acc T$pA
+  51b11 |$pss
+  51b18 D$pD
+  51b5e T$pD
+  51bc5 |$ H+
+  51bde D8t$ D
+  51c03 A_A^A\_^[]
+  51c7e \$0H
+  51dc5 SUVWATAVAWH
+  51e11 D$DH
+  51eaa l$@L
+  51f90 \$ E
+  51ffa \$8H
+  51fff D$0E;
+  5203e L$0E
+  52046 D$(I
+  5205e L$ A
+  52072 D$(3
+  521de A_A^A\_^][
+  52272 \$0H
+  52277 t$8A
+  52290 @USVWH
+  522c8 u)E3
+  523b5 u(E3
+  5248e D$(E
+  5249f \$ E3
+  52502 stTD
+  52562 stAD
+  525ad stjL
+  52615 _^[]
+  5261c D$4D
+  5264c u+E3
+  52653 D$$D
+  52692 t^E3
+  526e7 ss"E
+  52714 D$$D
+  52745 UVWATAUAVAWH
+  52791 D$(D
+  527bd l$$A
+  5292f u-E3
+  529b5 |$ E
+  529ea |$ 2
+  52a72 stXD
+  52b59 |$ E3
+  52b89 D$(H
+  52bbb d$@E3
+  52bf3 A_A^A]A\_^]
+  52c04 D$DE3
+  52c21 |$ 2
+  52c36 d$@E3
+  52cc9 d$@L
+  52cce D$DE
+  52d40 @UVATAVAWH
+  52d9c sv0E
+  52da8 D$$D
+  52dad d$ E3
+  52dc6 A_A^A\^]
+  52dea sv%E
+  52df6 D$$D
+  52dfb d$ E3
+  52eb2 A_A^A\^]
+  52ebc @USVWATAVAWH
+  52ee9 L$8M
+  52ef1 L$hL
+  52f07 D$hA
+  52f2a |$pH
+  53023 |$0H#
+  53039 D$XH
+  5303e T$XL
+  53045 t$`I
+  53166 swkA
+  53254 swkA
+  5345c svBE3
+  53741 \$DH
+  53753 T$8E
+  53775 u!E;
+  537af st]A
+  53862 \$DA
+  53871 L$XH
+  53876 T$8E
+  538e4 L$HH
+  538ee +L$LA
+  5392d taE3
+  53bf1 \$HH
+  53c00 T$XE
+  53c22 u!E;
+  53c5c st]A
+  53d0f \$HA
+  53d22 T$XE
+  53d87 T$DL
+  53d91 +T$P
+  53dc6 tjA;
+  5404a t$0H+
+  54069 D8|$0A
+  540b0 u8E3
+  540df A_A^A\_^[]
+  54179 \$0H
+  5417e t$8H
+  54292 \$0H
+  5434f \$0H
+  543f1 B8 t
+  5441b T$0A
+  5442e \$8H
+  54433 t$@H
+  5449e D$0f
+  544d9 B8 t
+  54503 T$0A
+  54516 \$8H
+  5451b t$@H
+  54572 D$83
+  54586 T$0H
+  54598 D$0H9D$8
+  5465e \$0H
+  5471b \$0H
+  54744 s&Hc
+  549e2 \$0H
+  54a1e \$0H
+  54a62 ~A M
+  54bfe ~A H
+  54c0b D$@H=@W
+  54c49 D$@L
+  54d4f \$8H
+  54e85 >y%H
+  54ec5 \$0H
+  54eca |$@H
+  54f7b t$8H
+  54f83 \$0H
+  54fcb t$8H
+  54fd3 \$0H
+  54ff1 p WATAUAVAWH
+  55092 L$H3
+  55098 T$@A
+  550a4 |$0D
+  55192 \$HD
+  55197 \$@D
+  5519c T$8D
+  551b1 |$HD
+  551ca \$8A
+  551d8 |$(A
+  551df D$ A
+  55200 |$@D
+  55207 \$8A
+  55213 |$0A
+  5521b |$(A
+  55244 }3A;
+  5525d \$`I
+  5526f A_A^A]A\_
+  55289 |2kM
+  552c6 |$ E3
+  5532a VWAVH
+  553e7 kT$p
+  553f6 T$xD;D$x
+  5548e \$XH
+  55493 l$`H
+  55499 0A^_^
+  554a7 L$PD
+  554c0 iL$P
+  55557 L$8H
+  5556c D$8L
+  5559d \$0H
+  55611 8D$Xt
+  55652 D$(?
+  55667 \$pH
+  5566c t$xH
+  55691 UVWATAUAVAWH
+  5571d fD9,Nu
+  55759 fD9,~u
+  557cf fD9.t
+  55871 :u3H
+  558b1 uHfD9/A
+  558f7 \$pH
+  558fd 0A_A^A]A\_^]
+  5590f l$ E3
+  55922 \$ UVWH
+  559c5 U t	Ak
+  559d0 E f9
+  55a88 \$hH
+  55a8e 0_^]
+  55a98 \$ E3
+  55b16 L$ H
+  55b34 D$ L
+  55b5d D$0H
+  55b6f f97t
+  55be8 L$8A
+  55bf1 L$0L
+  55bf8 D$(@
+  55c0f \$PH
+  55c14 t$XH
+  55c22 L$ E3
+  55d25 D$(H
+  55d3c \$`H
+  55d41 l$hH
+  55d46 t$pH
+  55d55 UVWAVAWH
+  55d6c D$0E3
+  55db9 fE9S
+  55f09 L$0H3
+  55f16 \$xH
+  55f1c @A_A^_^]
+  55f58 uOf;
+  55fb6 D$@A
+  5603d x AVH
+  56054 u$D8r(t
+  5607a D81uUL9r
+  56083 uED8r(t
+  560da t$(L
+  56114 vAD8s(t
+  56160 T$(L
+  5616a D$ A
+  5618c \$@H
+  56191 l$HH
+  56196 t$PH
+  5619b |$XH
+  561b9 x AVH
+  561d0 u$D8r(t
+  561f6 fD91uTL9r
+  56200 uED8r(t
+  56252 t$8A
+  5625b t$0L
+  56263 t$(3
+  5629b v@D8s(t
+  562e7 t$8L
+  562f5 T$(3
+  5631a \$PH
+  5631f l$XH
+  56324 t$`H
+  56329 |$hH
+  56358 @8j(t
+  56373 f9)u4H9j
+  5637c u%@8j(t
+  563ae l$8A
+  563b7 l$0L
+  563be l$(3
+  563f5 @8k(t
+  5640b l$8L
+  56413 l$03
+  5643a \$PH
+  5643f l$XH
+  56444 t$`H
+  5648b /H;C
+  5650c xH;{
+  56587 \$0H
+  5658c l$8H
+  56591 t$@H
+  565e4 xH;{
+  5665f \$0H
+  56664 l$8H
+  56669 t$@H
+  5667e UWAVH
+  566ad \$pH
+  566b2 t$xH
+  566b8 PA^_]
+  566f3 E1:.
+  567cc @USVWAVH
+  56819 `A^_^[]
+  56991 D$(L
+  56996 L$ A
+  569fb D$(L
+  56a00 L$ A
+  56a31 D$(L
+  56a36 L$ A
+  56a91 D$":
+  56a9a L$ H
+  56a9f L$ f
+  56ab7 L$(H3
+  56bd1 \$0H
+  56bd6 t$8H
+  56be8 l$0H
+  56c49 \$0H
+  56c4e D$ H
+  56c8b l$ WAVAWH
+  56c99 \$@M
+  56ca1 t$HI
+  56ca9 d$PH
+  56d20 d$PH
+  56d25 t$HH
+  56d2a \$@H
+  56d2f l$XH
+  56d35  A_A^_
+  56d70 ATAUAVH
+  56e02 L$ fff
+  56e90 L$ H
+  5701e s I+
+  5706c L$ |+L;
+  57088 L$ I;
+  570b3 L$ L;
+  57106 A^A]A\
+  5715a L$0H
+  571a3 \$PH
+  57290 D$8H
+  572b2 |$(D
+  572f5 \$`H
+  572fa l$hH
+  572ff t$pH
+  57394 D$HH
+  573a5 L$HL
+  573c3 D$8L
+  573ca |$0A
+  57431 x AVH
+  57448 u$D8r(t
+  5746e D81uUL9r
+  57477 uED8r(t
+  574ce t$(L
+  57508 vAD8s(t
+  57554 T$(L
+  5755e D$ A
+  57580 \$@H
+  57585 l$HH
+  5758a t$PH
+  5758f |$XH
+  575a7 D$(L
+  575ac L$ A
+  575d3 UAVAWH
+  5772d D8}?t	H
+  57755 A_A^]
+  5775c @UAVAWH
+  57768 l$@H
+  57803 \$@H
+  5786a D$(A
+  57873 T$ L
+  578b1 M H3
+  578cd e0A_A^]
+  578d8 @SUVWATAVAWH
+  57963 D$@H
+  57990 |$ D
+  579c6 |$ D
+  579fc u;E3
+  57a49 D$0D
+  57a80 A_A^A\_^][
+  57a90 |$ E3
+  57ab1 x AVH
+  57ac7 8\$Pt
+  57b4d \$0H
+  57b52 l$8H
+  57b57 t$@H
+  57b5c |$HH
+  57b77 WAVAWH
+  57b92 D8|$`t
+  57c25 \$@H
+  57c2a l$HH
+  57c2f t$PH
+  57c35  A_A^_
+  57c4d x AVH
+  57c60 8\$Pt
+  57cee \$0H
+  57cf3 l$8H
+  57cf8 t$@H
+  57cfd |$HH
+  57d17 WAVAWH
+  57d2f D8|$`t
+  57dca \$@H
+  57dcf l$HH
+  57dd4 t$PH
+  57dda  A_A^_
+  57e3b L$`A
+  57e7c L$`f
+  57ea5 L$`A
+  57f0f L$`I
+  57f50 L$`f
+  57f79 L$`I
+  57fa8 D$ I
+  58000 D$ I
+  58057 D$ I
+  580a7 D$ I
+  580f7 D$ I
+  58147 D$ I
+  58318 \$0H
+  5835b L$ WH
+  583bc \$0H
+  584d9 \$0H
+  58542 T$XL
+  58547 L$PH
+  5854c T$XH
+  58551 D$ L
+  58556 D$ H
+  5863c \$0H
+  587d8 \$0H
+  587e0 t$@H
+  587e5 l$8H
+  5884a WATAUAVAWH
+  58911 \$XH
+  58916 t$`H
+  5891c  A_A^A]A\_
+  58936 WATAUAVAWH
+  58a01 \$XH
+  58a06 t$`H
+  58a0c  A_A^A]A\_
+  58a5c D$ H
+  58a83 D$XH
+  58a8b D$XD
+  58aa0 D$XH=
+  58aad T$ E3
+  58af8 \$@H
+  58afd l$HH
+  58b02 t$PH
+  58b47 D$HH
+  58b6b D$HH
+  58b97 \$0H
+  58b9c t$8H
+  58bc1 D$ H
+  58beb D$XH
+  58bf3 D$XD
+  58c13 T$ E3
+  58c33 D$XH
+  58c38 \$@H
+  58c3d t$HH
+  58c73 D$HH
+  58ca3 L$ WH
+  58cd3 \$0H
+  58d5e D$PI
+  58db2 \$ UVWATAUAVAWH
+  58e69 L$xL
+  58e71 T$pI
+  58f45 0A_A^A]A\_^]
+  58f54 @SUVWATAUAVAWH
+  58ff6 s%fD9
+  59081 8Htz
+  5918e 8A_A^A]A\_^][
+  59206 L$ SUVWATAUAVAWH
+  5931d 8Ht0
+  59458 8Ht;H
+  594b4 D$(D
+  59514 8A_A^A]A\_^][
+  595c6 AUAVAWH
+  596b5 \$HH
+  596ba |$PL
+  596bf d$XH
+  596c5  A_A^A]
+  596da UVWATAUAVAWH
+  59734 L$HM
+  59747 D$@L
+  597bc t=A;
+  5985a D$@H
+  59889 |$PA
+  59920 D$@H
+  59932 8}mH
+  59937 L$8H
+  59955 L$8L
+  599a4 t$HH
+  599a9 L$8L
+  599b9 t$ I
+  599e4 T$@L
+  59a2e @8t$HtsL
+  59a37 T$PI
+  59a66 fA90u
+  59aaa T$PA
+  59b19 `A_A^A]A\_^]
+  59bd9 D$09
+  59be1 D$49C
+  59c1b D$8H
+  59c6e @CH;
+  59d47 T-3j
+  59d4f /-+j
+  59d83 /5gk
+  59db5 /%Uk
+  59e89 ot$ H
+  59e92 ffffff
+  59eea X%pj
+  59f5e ot$ H
+  5a002 ot$ H
+  5a033 /-Gg
+  5a093 /%wh
+  5a146 ot$ H
+  5a1cc Y%Nf
+  5a1f0 ot$ H
+  5a248 ot$ H
+  5a251 fffffff
+  5a276 ot$ H
+  5a287 t'H;
+  5a2b2 ot$ H
+  5aabc |$ D
+  5abcd |$ fA
+  5acde \$0H
+  5acf9 p AWH
+  5adab \$@H
+  5adb0 t$HH
+  5adb5 |$PL
+  5adba t$XH
+  5adc6 \$ E3
+  5aded p AWH
+  5aea0 \$@H
+  5aea5 t$HH
+  5aeaa |$PL
+  5aeaf t$XH
+  5aebb \$ E3
+  5af05 \$@H
+  5af0a t$HH
+  5af0f |$PH
+  5afb9 x AVH
+  5afe3 \$@H
+  5afe8 l$HH
+  5afed t$PH
+  5aff2 |$XH
+  5b027 f9,Xu
+  5b076 l$ E3
+  5b1c3 \$0H
+  5b1c8 t$8H
+  5b206 f9,^u
+  5b21b f9,Hu
+  5b228 <X=u
+  5b259 \$0H
+  5b25e l$8H
+  5b263 t$@H
+  5b27d p AWH
+  5b332 \$@H
+  5b337 t$HH
+  5b33c |$PL
+  5b341 t$XH
+  5b34d \$ E3
+  5b375 p AWH
+  5b42c \$@H
+  5b431 t$HH
+  5b436 |$PL
+  5b43b t$XH
+  5b447 \$ E3
+  5b4f2 \$@H
+  5b4f7 t$HH
+  5b581 f9,Hu
+  5b5b4 \$@H
+  5b5b9 l$HH
+  5b5be t$PH
+  5b5cc l$ E3
+  5b6c5 x AVH
+  5b72d D$(I
+  5b758 \$`H
+  5b75d l$hH
+  5b762 t$pH
+  5b767 |$xH
+  5b86a D$(L
+  5b8af \$PH
+  5b8b4 t$XH
+  5b8c0 @USVWATAUAVAWH
+  5b8d6 l$PH
+  5b8e5 E(Hc
+  5b9b0 r	:H
+  5b9bf D8 u
+  5b9e0 t D8`
+  5b9ee r	:H
+  5b9fd D8 u
+  5ba0e d$(D
+  5ba76 |$PH
+  5bab0 d$(D
+  5bb3b \$PH
+  5bb70 |$(D
+  5bbb0 |$(H
+  5bc02 M(H3
+  5bc0e e8A_A^A]A\_^[]
+  5bc52 D$8L
+  5bc63 D$0H
+  5bc9b \$pH
+  5bca0 t$xH
+  5bdeb \$0D
+  5bdf3 \$(H
+  5befc \$PH
+  5bf01 t$`H
+  5c12a t A;
+  5c197 D$0%
+  5c1c4 ?tKA
+  5c222 ATAVAWH
+  5c380 \$@=
+  5c39a \$@A
+  5c4c3 \$HH
+  5c4c8 t$PH
+  5c4ce  A_A^A\
+  5c534 D$@H
+  5c5e5 t$83
+  5c5ff USVWAVH
+  5c641 D$@H
+  5c64c D$PH
+  5c685 D$HH
+  5c68a D$(H
+  5c68f T$@H
+  5c69b L$`H
+  5c6b7 D$@M
+  5c6fe D$HH
+  5c71c A^_^[]
+  5c727 USVWAVH
+  5c773 D$PH
+  5c7ac D$@H
+  5c7b1 D$(H
+  5c7b6 T$HH
+  5c7c2 L$`H
+  5c7df D$@M
+  5c832 D$@H
+  5c850 A^_^[]
+  5c8d3 T$ H
+  5c8d8 D$ D
+  5c9d2 D$8A
+  5c9e2 D$("
+  5c9fc t$xL
+  5ca0d (t$PH
+  5ca8a D$8A
+  5ca9a D$("
+  5caba t$PL
+  5cacb (t$`H
+  5cb8b UVWH
+  5cbce u1!D$0H
+  5cbe2 D$(H
+  5cc7f UVWH
+  5ccf0 D$(H
+  5cdb9 UVWATAUAVAWH
+  5cdcc )t$ 
+  5ce47 t`H=
+  5ce4f t?H=
+  5cff9 (t$ 
+  5d001 \$xA
+  5d00e 0A_A^A]A\_^]
+  5d02f D$xH
+  5d034 D$(H
+  5d039 D$pH
+  5d1ae t>H=
+  5d1b6 t&H=
+  5d229 !P H
+  5d245 !P`H
+  5d25e A A#
+  5d285 B`A#
+  5d346 \$8H
+  5d34b t$@H
+  5d350 |$HH
+  5d36f D$(H
+  5d374 D$pH
+  5d40d D$(H
+  5d4b3 t$ WH
+  5d51a \$@H
+  5d51f t$HH
+  5d57a D$ H
+  5d57f D$ f
+  5d7a6 0fA#
+  5d9f5 x AVH
+  5da50 \$0H
+  5da55 l$8H
+  5da5a t$@H
+  5da5f |$HH
+  5dae5 x AVH
+  5db3a \$0H
+  5db3f l$8H
+  5db44 t$@H
+  5db49 |$HH
+  5dc4e T$8H
+  5dd5c @SUH
+  5dd84 8csm
+  5de14 @SUH
+  5de67 D$ L
+  5dea5 @SUH
+  5df06 D$ L
+  5df69 @SUH
+  5df8a ;csm
+  5df98 C - 
+  5e010 @SUH
+  5e031 ;csm
+  5e03f C - 
+  5e4dd u"HcMHH
+  5f1b0 GET_AC_PEAK_POWER
+  5f1c8 GET_ACTIVE_CONTROL_POINT_RELATIONSHIP_TABLE
+  5f1f8 GET_ACTIVE_RELATIONSHIP_TABLE
+  5f218 GET_ACTIVITY_COUNTER_WIDTH
+  5f238 GET_ACUR
+  5f248 GET_ADAPTER_POWER_RATING
+  5f268 GET_ADAPTIVE_PERFORMANCE_ACTIONS_TABLE
+  5f290 GET_ADAPTIVE_PERFORMANCE_CONDITIONS_TABLE
+  5f2c0 GET_ADAPTIVE_PERFORMANCE_PARTICIPANT_CONDITION_TABLE
+  5f2f8 GET_AGGREGATE_DISPLAY_INFORMATION
+  5f320 GET_AGGRESSIVENESS_LEVEL
+  5f340 GET_AP01
+  5f350 GET_AP02
+  5f360 GET_AP10
+  5f370 GET_AUTO_ENUM_LIST
+  5f388 GET_AUTO_ENUM_LIST_MTL
+  5f3a0 GET_AVAILABLE_DEVICES
+  5f3b8 GET_AVOL
+  5f3c8 GET_BASELINE_SSC_GUARD_BAND
+  5f3e8 GET_BASELINE_SSC_SPREAD_VALUE
+  5f408 GET_BASELINE_SSC_THRESHOLD
+  5f428 GET_BATTERY_HIGH_FREQUENCY_IMPEDANCE
+  5f450 GET_BATTERY_INFORMATION
+  5f468 GET_BATTERY_MAX_PEAK_CURRENT
+  5f488 GET_BATTERY_NO_LOAD_VOLTAGE
+  5f4a8 GET_BATTERY_PARTICIPANT_CAPABILITY
+  5f4d0 GET_BATTERY_PERCENTAGE
+  5f4e8 GET_BATTERY_STATUS
+  5f500 GET_BIOMETRIC_PRESENCE_SENSOR_INSTANCE
+  5f528 GET_CAPABILITY_LIST
+  5f540 GET_CAPABILITY_LIST_MTL
+  5f558 GET_CHARGER_TYPE
+  5f570 GET_CLOCK_ORIGINAL_FREQUENCY
+  5f590 GET_CONFIG
+  5f5a0 GET_CONFIG_ACCESS_CONTROL_SUR
+  5f5c0 GET_CONFIG_DATAVAULT_DESCRIPTION
+  5f5e8 GET_CONFIG_DATAVAULT_SUR
+  5f608 GET_CONFIG_TDP_CONTROL
+  5f620 GET_CONFIG_TDP_LEVEL0
+  5f638 GET_CONFIG_TDP_LEVEL1
+  5f650 GET_CONFIG_TDP_LEVEL2
+  5f668 GET_CONFIG_TDP_LOCK
+  5f680 GET_CORE_ACTIVITY_COUNTER
+  5f6a0 GET_CPU_RWEIGHT
+  5f6b0 GET_CPU_UTILIZATION
+  5f6c8 GET_CURRENT_CHARGING_RATE
+  5f6e8 GET_DC_PEAK_POWER
+  5f700 GET_DDR_DVFS_DATA_RATE
+  5f718 GET_DDR_DVFS_DATA_RATE_REG_HI
+  5f738 GET_DDR_DVFS_DATA_RATE_REG_LO
+  5f758 GET_DDR_DVFS_RFI_RESTRICTION_REG
+  5f780 GET_DDR_RFI_TABLE
+  5f798 GET_DEVICE_UNIQUE_ID
+  5f7b0 GET_DISENGAGED_STABILITY_WINDOW
+  5f7d0 GET_DISK_INFO
+  5f7e0 GET_DISPLAY_BRIGHTNESS
+  5f7f8 GET_DISPLAY_BRIGHTNESS_LEVELS
+  5f818 GET_DISPLAY_BRIGHTNESS_SOFT
+  5f838 GET_DISPLAY_CAPABILITY
+  5f850 GET_DISPLAY_DEPTH_LIMIT
+  5f868 GET_DLVR_PLL_FREQ_CHANGE_BUSY
+  5f888 GET_DLVR_REVISION
+  5f8a0 GET_DLVR_RFI_ENABLE
+  5f8b8 GET_DOMAIN_PRIORITY
+  5f8d0 GET_DYNAMIC_BOOST_STATE
+  5f8e8 GET_DYNAMIC_BOOST_STATE_SUR
+  5f908 GET_EMERGENCY_CALL_MODE_TABLE
+  5f928 GET_EPP_BATTERY_LIFE_BURSTY_THRESHOLD
+  5f950 GET_EPP_SENSITIVITY_HINT
+  5f970 GET_EPP_SENSITIVITY_HINT_MODEL
+  5f990 GET_ES_DISPLAY_REQUIRED
+  5f9a8 GET_EXPECTED_BATTERY_LIFE
+  5f9c8 GET_FAN_CAPABILITIES
+  5f9e0 GET_FAN_DIRECTION
+  5f9f8 GET_FAN_INFORMATION
+  5fa10 GET_FAN_MODE_CAPABILITIES
+  5fa30 GET_FAN_OPERATING_MODE
+  5fa48 GET_FAN_PERFORMANCE_STATES
+  5fa68 GET_FAN_SPEED_HIGH_THRESHOLD
+  5fa88 GET_FAN_SPEED_HIGH_THRESHOLD_SUR
+  5fab0 GET_FAN_SPEED_LOW_THRESHOLD
+  5fad0 GET_FAN_SPEED_LOW_THRESHOLD_SUR
+  5faf0 GET_FAN_SPEED_THRESHOLD_HYSTERESIS
+  5fb18 GET_FAN_STATUS
+  5fb28 GET_FAST_POLL_TIME
+  5fb40 GET_FIVR_VERSION
+  5fb58 GET_FIVR_VERSION_PLATFORM_SUR
+  5fb78 GET_FIVR_VERSION_SUR
+  5fb90 GET_GT_CLIP_REASONS
+  5fba8 GET_GT_RWEIGHT
+  5fbb8 GET_HID_ACCESS_INFO
+  5fbd0 GET_HID_DELAY
+  5fbe0 GET_HW_ID
+  5fbf0 GET_HW_SOC_WORKLOAD
+  5fc08 GET_HWP_EPP_VALUE
+  5fc20 GET_HWP_GUARANTEED_PERFORMANCE_LEVEL
+  5fc48 GET_HWP_HIGHEST_PERFORMANCE_LEVEL
+  5fc70 GET_HWP_LOWEST_PERFORMANCE_LEVEL
+  5fc98 GET_HWP_MOST_EFFICIENT_PERFORMANCE_LEVEL
+  5fcc8 GET_HWPF_STATE
+  5fcd8 GET_IA_CLIP_REASONS
+  5fcf0 GET_INFO
+  5fd00 GET_INSTANTANEOUS_POWER
+  5fd18 GET_INTELLIGENT_THERMAL_MANAGEMENT_TABLE
+  5fd48 GET_IOCTL
+  5fd58 GET_IP_ALIGNMENT_SETTINGS
+  5fd78 GET_IPU_RWEIGHT
+  5fd88 GET_IS_BIOMETRIC_PRESENCE_SENSOR_CAPABLE
+  5fdb8 GET_IS_EXTERNAL_MONITOR_CONNECTED
+  5fde0 GET_IS_FACE_DETECTION_CAPABLE
+  5fe00 GET_LAST_EWMA_POWER
+  5fe18 GET_LAST_HID_INPUT_TIME
+  5fe30 GET_LAST_POWER_USED
+  5fe48 GET_MBT_MODEL_VERSION
+  5fe60 GET_MEDIA_RWEIGHT
+  5fe78 GET_MINIMUM_SAMPLE_PERIOD
+  5fe98 GET_NEGATIVE_EVENT_FILTERING_STATE
+  5fec0 GET_NOT_PRESENT_STABILITY_WINDOW
+  5fee8 GET_NOTIFICATION_TEMP_THRESHOLD
+  5ff08 GET_NV_TGP_VALUE_AC
+  5ff20 GET_NV_TGP_VALUE_DC
+  5ff38 GET_OC_MBOX
+  5ff48 GET_OEM_VARS
+  5ff58 GET_OPTIMIZATION_SLIDER
+  5ff70 GET_OPTIMIZATION_SLIDER_STATUS
+  5ff90 GET_OS_FOREGROUND_APPLICATION
+  5ffb0 GET_PARTICIPANT_CAPABILITIES
+  5ffd0 GET_PARTICIPANT_ENERGY_THRESHOLD
+  5fff8 GET_PARTICIPANT_FRIENDLY_NAME
+  60018 GET_PARTICIPANT_HANDLE_LIST
+  60038 GET_PARTICIPANT_MAX_CORE_UTILIZATION
+  60060 GET_PARTICIPANT_PERF_PRESENT_CAPABILITY
+  60088 GET_PARTICIPANT_RESIDENCY_UTILIZATION
+  600b0 GET_PARTICIPANT_SAMPLE_PERIOD
+  600d0 GET_PARTICIPANT_TYPE
+  600e8 GET_PARTICIPANT_UTILIZATION
+  60108 GET_PARTICIPANT_UTILIZATION_SUR
+  60128 GET_PARTICIPANT_UTILIZATION_THRESHOLD
+  60150 GET_PASSIVE_RELATIONSHIP_TABLE
+  60170 GET_PCIE_THROTTLING_OPTION
+  60190 GET_PERF_PREFERENCE_MAX
+  601a8 GET_PERF_PREFERENCE_MIN
+  601c0 GET_PERF_PREFERENCE_RANGE
+  601e0 GET_PERF_PREFERENCE_RANGE_SUR
+  60200 GET_PERF_PREFERENCE_SUR
+  60218 GET_PERF_PSTATE_DEPTH_LIMIT
+  60238 GET_PERF_SUPPORT_STATES
+  60250 GET_PERF_SUPPORT_STATES_SUR
+  60270 GET_PERFMON_FIXED_COUNTER
+  60290 GET_PID_ALGORITHM_TABLE
+  602a8 GET_PID_KI_TERM
+  602b8 GET_PID_KP_TERM
+  602c8 GET_PID_TIME_AVERAGE_CONSTANT
+  602e8 GET_PLATFORM_BATTERY_STEADY_STATE
+  60310 GET_PLATFORM_MAX_BATTERY_POWER
+  60330 GET_PLATFORM_POWER_LIMIT
+  60350 GET_PLATFORM_POWER_LIMIT_DUTY_CYCLE
+  60378 GET_PLATFORM_POWER_LIMIT_ENABLE
+  60398 GET_PLATFORM_POWER_LIMIT_TIME_WINDOW
+  603c0 GET_PLATFORM_POWER_SOURCE
+  603e0 GET_PLATFORM_REST_OF_POWER
+  60400 GET_PORT
+  60410 GET_POSITIVE_EVENT_FILTERING_STATE
+  60438 GET_POWER_ALPHA
+  60448 GET_POWER_BOSS_ACTIONS_TABLE
+  60468 GET_POWER_BOSS_CONDITIONS_TABLE
+  60488 GET_POWER_BOSS_MATH_TABLE
+  604a8 GET_POWER_DELTA
+  604b8 GET_POWER_SAMPLE_PERIOD
+  604d0 GET_POWER_SEED
+  604e0 GET_POWER_SHARE_EFFECTIVE_BIAS
+  60500 GET_POWER_SHARE_POLICY_POWER
+  60520 GET_POWER_SHARE_TEMPERATURE_THRESHOLD
+  60548 GET_POWER_SHARING_ALGORITHM_TABLE
+  60570 GET_POWER_SHARING_ALGORITHM_TABLE_2
+  60598 GET_POWERSHARE_POWER_LIMIT_TIME_WINDOW
+  605c0 GET_PPM_PARAM_VALUES
+  605d8 GET_PRESENT_STABILITY_WINDOW
+  605f8 GET_PROC_BRAND_MODIFIER
+  60610 GET_PROC_HDC_OOB_ENABLE
+  60628 GET_PROC_HWP_ENABLE
+  60640 GET_PROC_HWP_SUPPORT_CHECK
+  60660 GET_PROC_LOGICAL_PROCESSOR_AFFINITY
+  60688 GET_PROC_LOGICAL_PROCESSOR_COUNT
+  606b0 GET_PROC_PER_CORE_CSTATE_RESIDENCY
+  606d8 GET_PROC_PERF_PRESENT_CAPABILITY
+  60700 GET_PROC_PERF_PSTATE_DEPTH_LIMIT
+  60728 GET_PROC_PERF_SUPPORT_STATES
+  60748 GET_PROC_PERF_THROTTLE_PRESENT_CAPABILITY
+  60778 GET_PROC_PERF_TSTATE_DEPTH_LIMIT
+  607a0 GET_PROC_PHYSICAL_CORE_COUNT
+  607c0 GET_PROC_PKG_CSTATE_RESIDENCY
+  607e0 GET_PROC_RF_TUNING_AVAILABLE
+  60800 GET_PROC_RP_STATE_CAPABILITY
+  60820 GET_PROC_THERMAL_DESIGN_POWER
+  60840 GET_PROC_THREAD_STALL_COUNTER
+  60860 GET_PROC_THREAD_STALL_COUNTER_STATUS
+  60888 GET_PROC_TJMAX
+  60898 GET_PROC_TSC
+  608a8 GET_PROCESS_AFFINITY_MASK
+  608c8 GET_RAPL_ENERGY
+  608d8 GET_RAPL_ENERGY_COUNTER_INFO
+  608f8 GET_RAPL_ENERGY_COUNTER_INFO_SUR
+  60920 GET_RAPL_ENERGY_COUNTER_WIDTH
+  60940 GET_RAPL_ENERGY_CPU_SUR
+  60958 GET_RAPL_ENERGY_GPU_SUR
+  60970 GET_RAPL_ENERGY_UNIT
+  60988 GET_RAPL_ENERGY_UNIT_CPU_SUR
+  609a8 GET_RAPL_ENERGY_UNIT_GPU_SUR
+  609c8 GET_RAPL_FLOOR_STATE
+  609e0 GET_RAPL_POWER
+  609f0 GET_RAPL_POWER_CONTROL_CAPABILITIES
+  60a18 GET_RAPL_POWER_DEFAULT
+  60a30 GET_RAPL_POWER_LIMIT
+  60a48 GET_RAPL_POWER_LIMIT_DUTY_CYCLE
+  60a68 GET_RAPL_POWER_LIMIT_ENABLE
+  60a88 GET_RAPL_POWER_LIMIT_LOCK
+  60aa8 GET_RAPL_POWER_LIMIT_TIME_WINDOW
+  60ad0 GET_RAPL_POWER_MAX
+  60ae8 GET_RAPL_POWER_MAX_TIME_WINDOW
+  60b08 GET_RAPL_POWER_MIN
+  60b20 GET_RAPL_POWER_SUR
+  60b38 GET_RAPL_POWER_UNIT
+  60b50 GET_RAPL_TIME_UNIT
+  60b68 GET_RAPL_TIME_WINDOW
+  60b80 GET_RF_ACTIVE_CHANNELS
+  60b98 GET_RF_ACTIVE_CHANNELS_SUR
+  60bb8 GET_RF_CHANNEL_INFO
+  60bd0 GET_RFI_DISABLE
+  60be0 GET_RFPROFILE_CENTER_FREQUENCY
+  60c00 GET_RFPROFILE_CENTER_FREQUENCY_DLVR
+  60c28 GET_RFPROFILE_CENTER_FREQUENCY_DLVR_SUR
+  60c50 GET_RFPROFILE_CENTER_FREQUENCY_FIVR
+  60c78 GET_RFPROFILE_CENTER_FREQUENCY_FIVR_PLATFORM
+  60ca8 GET_RFPROFILE_CENTER_FREQUENCY_MCIVR
+  60cd0 GET_RFPROFILE_CLIP_PERCENT_LEFT
+  60cf0 GET_RFPROFILE_CLIP_PERCENT_RIGHT
+  60d18 GET_RFPROFILE_DEFAULT_CENTER_FREQUENCY
+  60d40 GET_RFPROFILE_DEFAULT_CENTER_FREQUENCY_FIVR
+  60d70 GET_RFPROFILE_DEFAULT_CENTER_FREQUENCY_MCIVR
+  60da0 GET_RFPROFILE_FIVR_RFI_XTAL_19_24
+  60dc8 GET_RFPROFILE_FIVR_RFI_XTAL_19_24_PLATFORM
+  60df8 GET_RFPROFILE_FIVR_RFI_XTAL_38
+  60e18 GET_RFPROFILE_FIVR_RFI_XTAL_38_PLATFORM
+  60e40 GET_RFPROFILE_FREQUENCY_ADJUST_RESOLUTION
+  60e70 GET_RFPROFILE_MAX_FREQUENCY
+  60e90 GET_RFPROFILE_MAX_FREQUENCY_XTAL_19_2
+  60eb8 GET_RFPROFILE_MAX_FREQUENCY_XTAL_24
+  60ee0 GET_RFPROFILE_MAX_FREQUENCY_XTAL_38_4
+  60f08 GET_RFPROFILE_MIN_FREQUENCY
+  60f28 GET_RFPROFILE_MIN_FREQUENCY_XTAL_19_2
+  60f50 GET_RFPROFILE_MIN_FREQUENCY_XTAL_24
+  60f78 GET_RFPROFILE_MIN_FREQUENCY_XTAL_38_4
+  60fa0 GET_RFPROFILE_SSC
+  60fb8 GET_RFPROFILE_SSC_DLVR
+  60fd0 GET_RFPROFILE_SSC_DLVR_CTRL_LOCK
+  60ff8 GET_RFPROFILE_SSC_FIVR
+  61010 GET_RFPROFILE_SSC_FIVR_PLATFORM
+  61030 GET_RFPROFILE_SSC_MCIVR
+  61048 GET_RFPROFILE_WIFI24_FREQ_GUARD_BAND
+  61070 GET_RFPROFILE_WIFI5_FREQ_GUARD_BAND
+  61098 GET_RFPROFILE_WWAN_FREQ_GUARD_BAND
+  610c0 GET_RWEIGHTS
+  610d0 GET_SLOW_POLL_TIME
+  610e8 GET_SLOWPOLL_POWER_THRESHOLD
+  61108 GET_SOC_DGPU_WEIGHTS
+  61120 GET_SOC_OPTIMIZATION_CONFIG
+  61140 GET_SOC_POWER_FLOOR_INT_ENABLE
+  61160 GET_SOC_POWER_FLOOR_STATE
+  61180 GET_SOC_PREDICTION_CHANGE_INT_ENABLE
+  611a8 GET_SOC_PREDICTION_CHANGE_TIME_WINDOW
+  611d0 GET_SOC_PREDICTION_CONTROLS
+  611f0 GET_SOC_SYSTEM_USAGE_MODE
+  61210 GET_SOC_WORKLOAD
+  61228 GET_SOCWC_AC_POLLING_PERIOD
+  61248 GET_SOCWC_DC_POLLING_PERIOD
+  61268 GET_SOCWC_POWER_DIFFS_COUNT_THRESHOLD
+  61290 GET_SOCWC_SLOW_POLLING_PERIOD
+  612b0 GET_SOCWLC_SOURCE
+  612c8 GET_STANDBY_TEMPERATURE_SAMPLE_PERIOD
+  612f0 GET_STORAGE_BUS_CONTROLLER_LOCATION
+  61318 GET_STORAGE_SAMPLE_PERIOD
+  61338 GET_SUPPORT_EPP_HINT
+  61350 GET_SUPPORTED_POLICIES
+  61368 GET_TCC_LOCK_STATUS
+  61380 GET_TCC_OFFSET
+  61390 GET_TEMPERATURE
+  613a0 GET_TEMPERATURE_ACPI_SUR
+  613c0 GET_TEMPERATURE_APPROX_TABLE
+  613e0 GET_TEMPERATURE_SUR
+  613f8 GET_TEMPERATURE_THRESHOLD_HYSTERESIS
+  61420 GET_TEMPERATURE_THRESHOLDS
+  61440 GET_TEMPERATURE_VRAM_SUR
+  61460 GET_TGP_MAX_AC_SUR
+  61478 GET_TGP_MAX_DC_SUR
+  61490 GET_TGP_MIN_AC_SUR
+  614a8 GET_THERMAL_MBOX_CMD_DATA
+  614c8 GET_THERMAL_MBOX_CMD_REG
+  614e8 GET_THERMAL_MBOX_DATA_REG
+  61508 GET_THERMAL_MBOX_DATA_REG_HI
+  61528 GET_THERMAL_RELATIONSHIP_TABLE
+  61548 GET_TPG_POWER_STATE
+  61560 GET_TPG_POWER_STATE_SUR
+  61578 GET_TPG_TPP_LIMIT_AC_SUR
+  61598 GET_TPG_TPP_LIMIT_DC_SUR
+  615b8 GET_TRIP_POINT_ACTIVE
+  615d0 GET_TRIP_POINT_CRITICAL
+  615e8 GET_TRIP_POINT_HOT
+  61600 GET_TRIP_POINT_PASSIVE
+  61618 GET_TRIP_POINT_WARM
+  61630 GET_TSC_WIDTH
+  61640 GET_TSTATES
+  61650 GET_USER_BASED_REFRESH_RATE
+  61670 GET_USER_BASED_REFRESH_RATE_CAPABILITY
+  61698 GET_USER_BASED_REFRESH_RATE_CAPABILITY_SUR
+  616c8 GET_USER_BASED_REFRESH_RATE_SUR
+  616e8 GET_UVTH
+  616f8 GET_VIRTUAL_SENSOR_CALIB_TABLE
+  61718 GET_VIRTUAL_SENSOR_POLLING_TABLE
+  61740 GET_VOLTAGE_THRESHOLD_MATH_TABLE
+  61768 GET_VPU_RWEIGHT
+  61778 GET_WEIGHTED_SLOWPOLL_CONSTANT
+  61798 GET_WIFI_CAPABILITIES
+  617b0 SET_AC_PEAK_POWER
+  617c8 SET_ACTIVE_CONTROL_POINT_RELATIONSHIP_TABLE
+  617f8 SET_ACTIVE_POWER_SCHEME
+  61810 SET_ACTIVE_RELATIONSHIP_TABLE
+  61830 SET_ACUR
+  61840 SET_ADAPTER_POWER_RATING
+  61860 SET_ADAPTIVE_PERFORMANCE_ACTIONS_TABLE
+  61888 SET_ADAPTIVE_PERFORMANCE_CONDITIONS_TABLE
+  618b8 SET_ADAPTIVE_PERFORMANCE_PARTICIPANT_CONDITION_TABLE
+  618f0 SET_AGGRESSIVENESS_LEVEL
+  61910 SET_AP01
+  61920 SET_AP02
+  61930 SET_AP10
+  61940 SET_APP_ALIVE_RESPONSE
+  61958 SET_APP_COMPAT
+  61968 SET_APP_COMPAT_DELETE
+  61980 SET_AVOL
+  61990 SET_BASELINE_SSC_GUARD_BAND
+  619b0 SET_BASELINE_SSC_SPREAD_VALUE
+  619d0 SET_BASELINE_SSC_THRESHOLD
+  619f0 SET_BATTERY_CONTROL_STATES
+  61a10 SET_BATTERY_HIGH_FREQUENCY_IMPEDANCE
+  61a38 SET_BATTERY_MAX_PEAK_CURRENT
+  61a58 SET_BATTERY_NO_LOAD_VOLTAGE
+  61a78 SET_BATTERY_PERCENTAGE
+  61a90 SET_BIOMETRIC_PRESENCE_SENSOR_INSTANCE
+  61ab8 SET_CLEAR_ALL_SIMULATION_MODE_EVENT_TYPE
+  61ae8 SET_CLEAR_SIMULATION_MODE_EVENT_TYPE
+  61b10 SET_CONFIG_DATAVAULT
+  61b28 SET_CONFIG_RESET
+  61b40 SET_CPU_RWEIGHT
+  61b50 SET_DC_PEAK_POWER
+  61b68 SET_DDR_DVFS_RFI_RESTRICTION
+  61b88 SET_DDR_DVFS_RFI_RESTRICTION_REG
+  61bb0 SET_DDR_RFI_TABLE
+  61bc8 SET_DEVICE_TEMPERATURE_INDICATION
+  61bf0 SET_DISENGAGED_STABILITY_WINDOW
+  61c10 SET_DISPLAY_BRIGHTNESS
+  61c28 SET_DISPLAY_BRIGHTNESS_LEVELS
+  61c48 SET_DISPLAY_BRIGHTNESS_SOFT
+  61c68 SET_DISPLAY_CAPABILITY
+  61c80 SET_DISPLAY_DEPTH_LIMIT
+  61c98 SET_DLVR_SSC_TO_CNVI
+  61cb0 SET_DTT_MASTER_TO_CNVI
+  61cc8 SET_DYNAMIC_BOOST_STATE
+  61ce0 SET_DYNAMIC_BOOST_STATE_SUR
+  61d00 SET_EMERGENCY_CALL_MODE_TABLE
+  61d20 SET_ENERGY_THRESHOLD_COUNT
+  61d40 SET_ENERGY_THRESHOLD_INT_DISABLE
+  61d68 SET_EPP_BATTERY_LIFE_BURSTY_THRESHOLD
+  61d90 SET_EPP_SENSITIVITY_HINT
+  61db0 SET_EPP_WORKLOAD_TYPE
+  61dc8 SET_EXECUTE_SIMULATION
+  61de0 SET_EXPECTED_BATTERY_LIFE
+  61e00 SET_FAN_CAPABILITIES
+  61e18 SET_FAN_DIRECTION
+  61e30 SET_FAN_LEVEL
+  61e40 SET_FAN_OPERATING_MODE
+  61e58 SET_FAN_SPEED_HIGH_THRESHOLD
+  61e78 SET_FAN_SPEED_HIGH_THRESHOLD_SUR
+  61ea0 SET_FAN_SPEED_LOW_THRESHOLD
+  61ec0 SET_FAN_SPEED_LOW_THRESHOLD_SUR
+  61ee0 SET_FOREGROUND_APP_RATIO_PERIOD
+  61f00 SET_GT_RWEIGHT
+  61f10 SET_HID_DELAY
+  61f20 SET_HID_DELAY_SUR
+  61f38 SET_HWPF_CONFIG
+  61f48 SET_INTELLIGENT_THERMAL_MANAGEMENT_TABLE
+  61f78 SET_IP_ALIGNMENT_DISABLE
+  61f98 SET_IP_ALIGNMENT_ENABLE
+  61fb0 SET_IP_ALIGNMENT_START
+  61fc8 SET_IP_ALIGNMENT_STOP
+  61fe0 SET_IP_ALIGNMENT_SUPPORT_STATE
+  62000 SET_IPU_RWEIGHT
+  62010 SET_JAVA_HELPER_SERVICE_NOTIFICATION
+  62038 SET_LAST_EWMA_POWER
+  62050 SET_LAST_POWER_USED
+  62068 SET_MBT_MODEL_VERSION
+  62080 SET_MEDIA_RWEIGHT
+  62098 SET_NEGATIVE_EVENT_FILTERING_STATE
+  620c0 SET_NOT_PRESENT_STABILITY_WINDOW
+  620e8 SET_NV_TGP_VALUE_SUR
+  62100 SET_NVAPI_ACTION_STATE_DISABLE
+  62120 SET_NVAPI_ACTION_STATE_ENABLE
+  62140 SET_OC_MBOX
+  62150 SET_OEM_VARS
+  62160 SET_OPERATING_SYSTEM_CAPABILITIES
+  62188 SET_OPTIMIZATION_SLIDER
+  621a0 SET_OPTIMIZATION_SLIDER_SUR
+  621c0 SET_OS_BATTERY_PERCENTAGE
+  621e0 SET_OS_COOLING_MODE
+  621f8 SET_OS_DOCK_MODE
+  62210 SET_OS_FOREGROUND_APPLICATION
+  62230 SET_OS_LID_STATE
+  62248 SET_OS_MIXED_REALITY_MODE
+  62268 SET_OS_PLATFORM_TYPE
+  62280 SET_OS_POWER_SOURCE
+  62298 SET_PARTICIPANT_CAPABILITIES_EVAL
+  622c0 SET_PARTICIPANT_ENERGY_THRESHOLD
+  622e8 SET_PARTICIPANT_HYSTERESIS_BEHAVIOR
+  62310 SET_PARTICIPANT_MAX_PERF_STATE
+  62330 SET_PARTICIPANT_RESIDENCY_UTILIZATION
+  62358 SET_PARTICIPANT_SAMPLE_BEHAVIOR
+  62378 SET_PARTICIPANT_SAMPLE_PERIOD
+  62398 SET_PARTICIPANT_TYPE
+  623b0 SET_PARTICIPANT_UTILIZATION_THRESHOLD
+  623d8 SET_PASSIVE_RELATIONSHIP_TABLE
+  623f8 SET_PBOK
+  62408 SET_PERF_PREFERENCE_MAX
+  62420 SET_PERF_PREFERENCE_MIN
+  62438 SET_PERF_PREFERENCE_SUR
+  62450 SET_PERF_PRESENT_CAPABILITY
+  62470 SET_PERF_PRESENT_CAPABILITY_SUR
+  62490 SET_PERF_PSTATE_DEPTH_LIMIT
+  624b0 SET_PERF_SUPPORT_STATES
+  624c8 SET_PERFMON_COUNTERS_FIXED_CTR_CTRL
+  624f0 SET_PERFMON_COUNTERS_GLOBAL_CTRL
+  62518 SET_PID_ALGORITHM_TABLE
+  62530 SET_PID_KI_TERM
+  62540 SET_PID_KP_TERM
+  62550 SET_PID_TIME_AVERAGE_CONSTANT
+  62570 SET_PLATFORM_BATTERY_STEADY_STATE
+  62598 SET_PLATFORM_MAX_BATTERY_POWER
+  625b8 SET_PLATFORM_POWER_LIMIT
+  625d8 SET_PLATFORM_POWER_LIMIT_DUTY_CYCLE
+  62600 SET_PLATFORM_POWER_LIMIT_ENABLE
+  62620 SET_PLATFORM_POWER_LIMIT_TIME_WINDOW
+  62648 SET_PLATFORM_REST_OF_POWER
+  62668 SET_PORT
+  62678 SET_POSITIVE_EVENT_FILTERING_STATE
+  626a0 SET_POWER_ALPHA
+  626b0 SET_POWER_BOSS_ACTIONS_TABLE
+  626d0 SET_POWER_BOSS_CONDITIONS_TABLE
+  626f0 SET_POWER_BOSS_MATH_TABLE
+  62710 SET_POWER_DELTA
+  62720 SET_POWER_SAMPLE_BEHAVIOR
+  62740 SET_POWER_SCHEME_EPP
+  62758 SET_POWER_SEED
+  62768 SET_POWER_SHARE_EFFECTIVE_BIAS
+  62788 SET_POWER_SHARE_POLICY_POWER
+  627a8 SET_POWER_SHARE_TEMPERATURE_THRESHOLD
+  627d0 SET_POWER_SHARING_ALGORITHM_TABLE
+  627f8 SET_POWER_SHARING_ALGORITHM_TABLE_2
+  62820 SET_POWER_THRESHOLDS
+  62838 SET_PPM_NON_BALANCED_VALUES
+  62858 SET_PPM_PARAM_VALUES
+  62870 SET_PPM_PARAMS_TO_NULL
+  62888 SET_PRESENT_STABILITY_WINDOW
+  628a8 SET_PROC_LOGICAL_PROCESSOR_AFFINITY
+  628d0 SET_PROC_MAX_THROTTLE_STATE
+  628f0 SET_PROC_NUMBER_OFFLINE_CORES
+  62910 SET_PROC_PERF_PSTATE_DEPTH_LIMIT
+  62938 SET_PROC_PERF_SUPPORT_STATES
+  62958 SET_PROC_PERF_TSTATE_DEPTH_LIMIT
+  62980 SET_PROCESS_AFFINITY_MASK
+  629a0 SET_RAPL_ENERGY
+  629b0 SET_RAPL_FLOOR_STATE
+  629c8 SET_RAPL_POWER
+  629d8 SET_RAPL_POWER_CONTROL_CAPABILITIES
+  62a00 SET_RAPL_POWER_LIMIT
+  62a18 SET_RAPL_POWER_LIMIT_CLEAR
+  62a38 SET_RAPL_POWER_LIMIT_DUTY_CYCLE
+  62a58 SET_RAPL_POWER_LIMIT_ENABLE
+  62a78 SET_RAPL_POWER_LIMIT_TIME_WINDOW
+  62aa0 SET_RAPL_POWER_MIN
+  62ab8 SET_RAPL_POWER_MIN_CLEAR
+  62ad8 SET_RF_ACTIVE_CHANNELS
+  62af0 SET_RF_CHANNEL_INFO
+  62b08 SET_RFPROFILE_CENTER_FREQUENCY
+  62b28 SET_RFPROFILE_CENTER_FREQUENCY_DLVR
+  62b50 SET_RFPROFILE_CENTER_FREQUENCY_DLVR_SUR
+  62b78 SET_RFPROFILE_CENTER_FREQUENCY_FIVR
+  62ba0 SET_RFPROFILE_CENTER_FREQUENCY_MCIVR
+  62bc8 SET_RFPROFILE_CENTER_FREQUENCY_SUR
+  62bf0 SET_RFPROFILE_FIVR_RFI_XTAL_19_24
+  62c18 SET_RFPROFILE_FIVR_RFI_XTAL_38
+  62c38 SET_RFPROFILE_SSC_DLVR
+  62c50 SET_RFPROFILE_SSC_DLVR_SUR
+  62c70 SET_RFPROFILE_SSC_FIVR
+  62c88 SET_RFPROFILE_SSC_MCIVR
+  62ca0 SET_RFPROFILE_WIFI24_FREQ_GUARD_BAND
+  62cc8 SET_RFPROFILE_WIFI5_FREQ_GUARD_BAND
+  62cf0 SET_RFPROFILE_WWAN_FREQ_GUARD_BAND
+  62d18 SET_RWEIGHTS
+  62d28 SET_SCREEN_AUTO_LOCK_STATE
+  62d48 SET_SCREEN_STATE
+  62d60 SET_SIMULATION_MODE_EVENT_TYPE
+  62d80 SET_SLOWPOLL_POWER_THRESHOLD
+  62da0 SET_SOC_OPTIMIZATION_CONFIG
+  62dc0 SET_SOC_POWER_FLOOR_INT_ENABLE
+  62de0 SET_SOC_POWER_FLOOR_INT_ENABLE_SUR
+  62e08 SET_SOC_PREDICTION_CHANGE_INT_ENABLE
+  62e30 SET_SOC_PREDICTION_CHANGE_INT_ENABLE_SUR
+  62e60 SET_SOC_PREDICTION_CHANGE_TIME_WINDOW
+  62e88 SET_SOC_PREDICTION_CONTROLS
+  62ea8 SET_SOC_SYSTEM_USAGE_MODE
+  62ec8 SET_SOCWC_AC_POLLING_PERIOD
+  62ee8 SET_SOCWC_DC_POLLING_PERIOD
+  62f08 SET_SOCWC_POWER_DIFFS_COUNT_THRESHOLD
+  62f30 SET_SOCWC_SLOW_POLLING_PERIOD
+  62f50 SET_SOCWLC_SOURCE
+  62f68 SET_SPECIFIC_ACTION_PRIMITIVE
+  62f88 SET_STANDBY_TEMPERATURE_SAMPLE_PERIOD
+  62fb0 SET_STORAGE_BUS_CONTROLLER_LOCATION
+  62fd8 SET_SUPPORT_EPP_HINT
+  62ff0 SET_SUPPORTED_POLICIES
+  63008 SET_SYSTEM_HIBERNATE
+  63020 SET_SYSTEM_SHUTDOWN
+  63038 SET_SYSTEM_SLEEP
+  63050 SET_TCC_OFFSET
+  63060 SET_TEMPERATURE
+  63070 SET_TEMPERATURE_INTERRUPT_STATE
+  63090 SET_TEMPERATURE_THRESHOLD_HYSTERESIS
+  630b8 SET_TEMPERATURE_THRESHOLDS
+  630d8 SET_TEMPERATURE_THRESHOLDS_SUR
+  630f8 SET_TGP_MAX_AC_SUR
+  63110 SET_TGP_MAX_CLEAR_SUR
+  63128 SET_TGP_MIN_AC_SUR
+  63140 SET_TGP_MIN_CLEAR_SUR
+  63158 SET_THERMAL_MBOX_CMD_DATA
+  63178 SET_THERMAL_MBOX_CMD_GET_DDDR_SUR
+  631a0 SET_THERMAL_MBOX_CMD_GET_RWEIGHT_SUR
+  631c8 SET_THERMAL_MBOX_CMD_GET_SSUM_SUR
+  631f0 SET_THERMAL_MBOX_CMD_REG
+  63210 SET_THERMAL_MBOX_CMD_SET_DDRR_SUR
+  63238 SET_THERMAL_MBOX_CMD_SET_RWEIGHT_SUR
+  63260 SET_THERMAL_MBOX_CMD_SET_SSUM_SUR
+  63288 SET_THERMAL_MBOX_DATA_REG
+  632a8 SET_THERMAL_MBOX_DATA_REG_HI
+  632c8 SET_THERMAL_RELATIONSHIP_TABLE
+  632e8 SET_TPG_TPP_LIMIT_AC_SUR
+  63308 SET_TPG_TPP_LIMIT_CLEAR_SUR
+  63328 SET_TRIP_POINT_ACTIVE
+  63340 SET_TRIP_POINT_CRITICAL
+  63358 SET_TRIP_POINT_HOT
+  63370 SET_TRIP_POINT_PASSIVE
+  63388 SET_TRIP_POINT_WARM
+  633a0 SET_TSTATE_CURRENT
+  633b8 SET_UNDER_VOLTAGE_THRESHOLD
+  633d8 SET_USER_BASED_REFRESH_RATE
+  633f8 SET_USER_BASED_REFRESH_RATE_RESET
+  63420 SET_USER_BASED_REFRESH_RATE_RESET_SUR
+  63448 SET_USER_BASED_REFRESH_RATE_SUR
+  63468 SET_UVTH
+  63478 SET_VIRTUAL_SENSOR_CALIB_TABLE
+  63498 SET_VIRTUAL_SENSOR_POLLING_TABLE
+  634c0 SET_VIRTUAL_TEMPERATURE
+  634d8 SET_VOLTAGE_THRESHOLD_MATH_TABLE
+  63500 SET_VPU_RWEIGHT
+  63510 SET_WAKE_ON_APPROACH_STATE
+  63530 SET_WEIGHTED_SLOWPOLL_CONSTANT
+  63550 SET_WORKSTATION_LOCK
+  63568 FATAL
+  63570 ERROR
+  63578 WARNING
+  63580 INFO
+  63588 DEBUG
+  63590 ESIF_DATA_ANGLE
+  635a0 ESIF_DATA_AUTO
+  635b0 ESIF_DATA_BINARY
+  635c8 ESIF_DATA_BLOB
+  635d8 ESIF_DATA_DECIBEL
+  635f0 ESIF_DATA_DSP
+  63600 ESIF_DATA_ENUM
+  63610 ESIF_DATA_FREQUENCY
+  63628 ESIF_DATA_GUID
+  63638 ESIF_DATA_HANDLE
+  63650 ESIF_DATA_INSTANCE
+  63668 ESIF_DATA_INT16
+  63678 ESIF_DATA_INT32
+  63688 ESIF_DATA_INT64
+  63698 ESIF_DATA_INT8
+  636a8 ESIF_DATA_IPV4
+  636b8 ESIF_DATA_IPV6
+  636c8 ESIF_DATA_JSON
+  636d8 ESIF_DATA_PERCENT
+  636f0 ESIF_DATA_POINTER
+  63708 ESIF_DATA_POWER
+  63718 ESIF_DATA_QUALIFIER
+  63730 ESIF_DATA_REGISTER
+  63748 ESIF_DATA_STRING
+  63760 ESIF_DATA_STRUCTURE
+  63778 ESIF_DATA_TABLE
+  63788 ESIF_DATA_TEMPERATURE
+  637a0 ESIF_DATA_TIME
+  637b0 ESIF_DATA_UINT16
+  637c8 ESIF_DATA_UINT32
+  637e0 ESIF_DATA_UINT64
+  637f8 ESIF_DATA_UINT8
+  63808 ESIF_DATA_UNICODE
+  63820 ESIF_DATA_VOID
+  63830 ESIF_DATA_XML
+  63840 ESIF_DOMAIN_TYPE_INVALID
+  63860 ESIF_DOMAIN_TYPE_PROCESSOR
+  63880 ESIF_DOMAIN_TYPE_GRAPHICS
+  638a0 ESIF_DOMAIN_TYPE_MEMORY
+  638b8 ESIF_DOMAIN_TYPE_TEMPERATURE
+  638d8 ESIF_DOMAIN_TYPE_FAN
+  638f0 ESIF_DOMAIN_TYPE_CHIPSET
+  63910 ESIF_DOMAIN_TYPE_ETHERNET
+  63930 ESIF_DOMAIN_TYPE_WIRELESS
+  63950 ESIF_DOMAIN_TYPE_AHCI
+  63968 ESIF_DOMAIN_TYPE_MULTIFUNCTION
+  63988 ESIF_DOMAIN_TYPE_DISPLAY
+  639a8 ESIF_DOMAIN_TYPE_BATTERYCHARGER
+  639c8 ESIF_DOMAIN_TYPE_BATTERY
+  639e8 ESIF_DOMAIN_TYPE_AUDIO
+  63a00 ESIF_DOMAIN_TYPE_OTHER
+  63a18 ESIF_DOMAIN_TYPE_WWAN
+  63a30 ESIF_DOMAIN_TYPE_POWER
+  63a48 ESIF_DOMAIN_TYPE_THERMISTOR
+  63a68 ESIF_DOMAIN_TYPE_INFRARED
+  63a88 ESIF_DOMAIN_TYPE_VIRTUAL
+  63aa8 ESIF_DOMAIN_TYPE_AMBIENT
+  63ac8 ESIF_DOMAIN_TYPE_CAM2D
+  63ae0 ESIF_DOMAIN_TYPE_NVME
+  63af8 ESIF_DOMAIN_TYPE_DSX
+  63b10 ESIF_DOMAIN_TYPE_RFEM
+  63b28 ESIF_DOMAIN_TYPE_M2CNV
+  63b40 ESIF_DOMAIN_TYPE_SOCCNV
+  63b58 ESIF_DOMAIN_TYPE_IVCAM
+  63b70 ESIF_DOMAIN_TYPE_DGFXCORE
+  63b90 ESIF_DOMAIN_TYPE_DGFXMEM
+  63bb0 ESIF_DOMAIN_TYPE_DGFXMCP
+  63bd0 ESIF_DOMAIN_TYPE_WWANANALOG
+  63bf0 ESIF_DOMAIN_TYPE_WWANDIGITAL
+  63c10 ESIF_DOMAIN_TYPE_WWANRFIM
+  63c30 ESIF_DOMAIN_TYPE_IDGFXCORE
+  63c50 ESIF_DOMAIN_TYPE_IDGFX2
+  63c68 ESIF_DOMAIN_TYPE_NVDGX
+  63c80 ESIF_DOMAIN_TYPE_PCIE
+  63c98 ESIF_DOMAIN_TYPE_VPU
+  63cb0 ESIF_DOMAIN_TYPE_IPU
+  63cc8 ESIF_DOMAIN_TYPE_UBAT
+  63ce0 ESIF_DOMAIN_TYPE_MANAGER
+  63d00 ESIF_DOMAIN_TYPE_ALL
+  63d18 ESIF_PARTICIPANT_ENUM_INVALID
+  63d38 ESIF_PARTICIPANT_ENUM_ACPI
+  63d58 ESIF_PARTICIPANT_ENUM_PCI
+  63d78 ESIF_PARTICIPANT_ENUM_PLAT
+  63d98 ESIF_PARTICIPANT_ENUM_CONJURE
+  63db8 ESIF_PARTICIPANT_ENUM_USB
+  63dd8 ESIF_PARTICIPANT_ENUM_SYSFS
+  63df8 [<%s>%s@%s#%d]<%llu ms>: 
+  63e18 %s %s:%s
+  63e28 ESIF_EVENT_NONE
+  63e38 ESIF_EVENT_DTT_ACTIVE_RELATIONSHIP_TABLE_CHANGED
+  63e70 ESIF_EVENT_DTT_THERMAL_RELATIONSHIP_TABLE_CHANGED
+  63ea8 ESIF_EVENT_FOREGROUND_APP_CHANGED
+  63ed0 ESIF_EVENT_PARTICIPANT_SUSPEND
+  63ef0 ESIF_EVENT_PARTICIPANT_RESUME
+  63f10 ESIF_EVENT_CORE_CAPABILITY_CHANGED
+  63f38 ESIF_EVENT_DTT_DISPLAY_CAPABILITY_CHANGED
+  63f68 ESIF_EVENT_DTT_DISPLAY_STATUS_CHANGED
+  63f90 ESIF_EVENT_PERF_CAPABILITY_CHANGED
+  63fb8 ESIF_EVENT_PERF_CONTROL_CHANGED
+  63fd8 ESIF_EVENT_POWER_CAPABILITY_CHANGED
+  64000 ESIF_EVENT_DTT_PRIORITY_CHANGED
+  64020 ESIF_EVENT_TEMP_THRESHOLD_CROSSED
+  64048 ESIF_EVENT_PARTICIPANT_SPEC_INFO_CHANGED
+  64078 ESIF_EVENT_PARTICIPANT_CREATE
+  64098 ESIF_EVENT_PARTICIPANT_UNREGISTER
+  640c0 ESIF_EVENT_PARTICIPANT_SHUTDOWN
+  640e0 ESIF_EVENT_ACPI
+  640f0 ESIF_EVENT_DTT_PASSIVE_TABLE_CHANGED
+  64118 ESIF_EVENT_DISPLAY_ORIENTATION_CHANGED
+  64140 ESIF_EVENT_DEVICE_ORIENTATION_CHANGED
+  64168 ESIF_EVENT_MOTION_CHANGED
+  64188 ESIF_EVENT_DTT_SYSTEM_COOLING_POLICY_CHANGED
+  641b8 ESIF_EVENT_RF_PROFILE_CHANGED
+  641d8 ESIF_EVENT_RF_CONNECTION_STATUS_CHANGED
+  64200 ESIF_EVENT_LOG_VERBOSITY_CHANGED
+  64228 ESIF_EVENT_POWER_SOURCE_CHANGED
+  64248 ESIF_EVENT_DRIVER_TEMP_THRESHOLD_INTERRUPT
+  64278 ESIF_EVENT_DRIVER_SUSPEND
+  64298 ESIF_EVENT_DRIVER_RESUME
+  642b8 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_CONDITIONS_TABLE_CHANGED
+  642f8 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_ACTIONS_TABLE_CHANGED
+  64338 ESIF_EVENT_OS_POWER_SOURCE_CHANGED
+  64360 ESIF_EVENT_OS_LID_STATE_CHANGED
+  64380 ESIF_EVENT_OS_BATTERY_PERCENT_CHANGED
+  643a8 ESIF_EVENT_OS_PLATFORM_TYPE_CHANGED
+  643d0 ESIF_EVENT_OS_DOCK_MODE_CHANGED
+  643f0 ESIF_EVENT_OEM_VARS_CHANGED
+  64410 ESIF_EVENT_DTT_VIRTUAL_SENSOR_CALIB_TABLE_CHANGED
+  64448 ESIF_EVENT_DTT_VIRTUAL_SENSOR_POLLING_TABLE_CHANGED
+  64480 ESIF_EVENT_DTT_VIRTUAL_SENSOR_RECALC_CHANGED
+  644b0 ESIF_EVENT_BATTERY_STATUS_CHANGED
+  644d8 ESIF_EVENT_BATTERY_INFORMATION_CHANGED
+  64500 ESIF_EVENT_PLATFORM_BATTERY_STEADY_STATE_CHANGED
+  64538 ESIF_EVENT_PLATFORM_POWER_SOURCE_CHANGED
+  64568 ESIF_EVENT_CHARGER_TYPE_CHANGED
+  64588 ESIF_EVENT_PLATFORM_REST_OF_POWER_CHANGED
+  645b8 ESIF_EVENT_DTT_POWER_BOSS_CONDITIONS_TABLE_CHANGED
+  645f0 ESIF_EVENT_DTT_POWER_BOSS_ACTIONS_TABLE_CHANGED
+  64620 ESIF_EVENT_DTT_POLICY_LOADED_UNLOADED
+  64648 ESIF_EVENT_DTT_POLICY_ACTIVITY_LOGGING_ENABLED
+  64678 ESIF_EVENT_DTT_POLICY_ACTIVITY_LOGGING_DISABLED
+  646a8 ESIF_EVENT_DTT_PARTICIPANT_ACTIVITY_LOGGING_ENABLED
+  646e0 ESIF_EVENT_DTT_PARTICIPANT_ACTIVITY_LOGGING_DISABLED
+  64718 ESIF_EVENT_DTT_PARTICIPANT_CONTROL_ACTION
+  64748 ESIF_EVENT_MAX_BATTERY_POWER_CHANGED
+  64770 ESIF_EVENT_OS_POWERSCHEME_PERSONALITY_CHANGED
+  647a0 ESIF_EVENT_OS_MOBILE_NOTIFICATION
+  647c8 ESIF_EVENT_EMERGENCY_CALL_MODE_TABLE_CHANGED
+  647f8 ESIF_EVENT_APP_LOADED
+  64810 ESIF_EVENT_APP_UNLOADED
+  64830 ESIF_EVENT_DTT_ADAPTIVE_PERFORMANCE_PARTICIPANT_CONDITION_TABLE_CHANGED
+  64878 ESIF_EVENT_ACTION_LOADED
+  64898 ESIF_EVENT_ACTION_UNLOADED
+  648b8 ESIF_EVENT_DTT_PID_ALGORITHM_TABLE_CHANGED
+  648e8 ESIF_EVENT_DTT_POWER_BOSS_MATH_TABLE_CHANGED
+  64918 ESIF_EVENT_APP_UNLOADING
+  64938 ESIF_EVENT_DTT_ACTIVE_CONTROL_POINT_RELATIONSHIP_TABLE_CHANGED
+  64978 ESIF_EVENT_PARTICIPANT_UNREGISTER_COMPLETE
+  649a8 ESIF_EVENT_DTT_SUPPORTED_POLICIES_CHANGED
+  649d8 ESIF_EVENT_LF_UNLOADED
+  649f0 ESIF_EVENT_ENERGY_THRESHOLD_CROSSED
+  64a18 ESIF_EVENT_DTT_POWER_SHARING_ALGORITHM_TABLE_CHANGED
+  64a50 ESIF_EVENT_DTT_WORKLOAD_HINT_CONFIGURATION_CHANGED
+  64a88 ESIF_EVENT_PRIMARY_PARTICIPANT_ARRIVED
+  64ab0 ESIF_EVENT_FAN_CAPABILITIES_CHANGED
+  64ad8 ESIF_EVENT_DTT_ALIVE_REQUEST
+  64af8 ESIF_EVENT_OS_MIXED_REALITY_MODE_CHANGED
+  64b28 ESIF_EVENT_BATTERY_COUNT_NOTIFICATION
+  64b50 ESIF_EVENT_OS_SCREEN_STATE_CHANGED
+  64b78 ESIF_EVENT_OS_USER_PRESENCE_CHANGED
+  64ba0 ESIF_EVENT_BATTERY_HIGH_FREQUENCY_IMPEDANCE_CHANGED
+  64bd8 ESIF_EVENT_BATTERY_NO_LOAD_VOLTAGE_CHANGED
+  64c08 ESIF_EVENT_BATTERY_STATE_OF_CHARGE_CHANGED
+  64c38 ESIF_EVENT_BATTERY_TEMPERATURE_CHANGED
+  64c60 ESIF_EVENT_DTT_VOLTAGE_THRESHOLD_MATH_TABLE_CHANGED
+  64c98 ESIF_EVENT_OS_POWER_SLIDER_VALUE_CHANGED
+  64cc8 ESIF_EVENT_WORKLOAD_CLASSIFICATION_CHANGED
+  64cf8 ESIF_EVENT_DTT_POWER_SHARING_ALGORITHM_TABLE_2_CHANGED
+  64d30 ESIF_EVENT_OS_GAME_MODE_CHANGED
+  64d50 ESIF_EVENT_SESSION_STATE_CHANGED
+  64d78 ESIF_EVENT_SENSOR_USER_PRESENCE_CHANGED
+  64da0 ESIF_EVENT_PLATFORM_USER_PRESENCE_CHANGED
+  64dd0 ESIF_EVENT_EXTERNAL_MONITOR_CONNECTION_STATE_CHANGED
+  64e08 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_INSTANCE_CHANGED
+  64e40 ESIF_EVENT_PARTICIPANT_CREATE_COMPLETE
+  64e68 ESIF_EVENT_DTT_EPP_SENSITIVITY_HINT_CHANGED
+  64e98 ESIF_EVENT_OS_USER_INTERACTION_CHANGED
+  64ec0 ESIF_EVENT_FOREGROUND_BACKGROUND_RATIO_CHANGED
+  64ef0 ESIF_EVENT_SENSOR_MODE_CHANGED
+  64f10 ESIF_EVENT_USER_PRESENCE_CORRELATION_STATUS_CHANGED
+  64f48 ESIF_EVENT_DISPLAY_OFF
+  64f60 ESIF_EVENT_DISPLAY_ON
+  64f78 ESIF_EVENT_DTT_INTELLIGENT_THERMAL_MANAGEMENT_TABLE_CHANGED
+  64fb8 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_WAKE
+  64fe8 ESIF_EVENT_ONLOOKER_SENSOR_STATUS_CHANGED
+  65018 ESIF_EVENT_ONLOOKER_SENSOR_HUMAN_COUNT_CHANGED
+  65048 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_DISTANCE_CHANGED
+  65080 ESIF_EVENT_BIOMETRIC_PRESENCE_SENSOR_STATUS_CHANGED
+  650b8 ESIF_EVENT_APP_BROADCAST
+  650d8 ESIF_EVENT_WINDOWS_LOW_POWER_MODE_ENTRY
+  65100 ESIF_EVENT_WINDOWS_LOW_POWER_MODE_EXIT
+  65128 ESIF_EVENT_APP_BROADCAST_UNPRIVILEGED
+  65150 ESIF_EVENT_TPG_POWER_STATE_CHANGED
+  65178 ESIF_EVENT_COLLABORATION_CHANGED
+  651a0 ESIF_EVENT_NUM_FACES_ENROLLED_CHANGED
+  651c8 ESIF_EVENT_FACE_ID_CAPABILITY_SUPPORT_CHANGED
+  651f8 ESIF_EVENT_FAN_SPEED_THRESHOLD_CROSSED
+  65220 ESIF_EVENT_ACTION_UNLOAD_REQUEST
+  65248 ESIF_EVENT_TPG_TPP_LIMIT_CHANGED
+  65270 ESIF_EVENT_SOC_WORKLOADTYPE_CHANGED
+  65298 ESIF_EVENT_SOC_POWER_FLOOR_CHANGED
+  652c0 ESIF_EVENT_PCIE_THROTTLE_REQUESTED
+  652e8 ESIF_EVENT_PROCESS_LOAD_NOTIFICATION
+  65310 ESIF_EVENT_SYSTEM_IN_BAG
+  65330 ESIF_EVENT_IP_ALIGNMENT_STATE_CHANGED
+  65358 ESIF_EVENT_SESSION_DISCONNECTED
+  65378 ESIF_OK
+  65380 ESIF_I_ACPI_TRIP_POINT_NOT_PRESENT
+  653a8 ESIF_I_ACPI_OBJECT_NOT_PRESENT
+  653c8 ESIF_I_AGAIN
+  653d8 ESIF_I_MSR_AFFINITY
+  653f0 ESIF_I_INIT_PAUSED
+  65408 ESIF_I_NO_LEGACY_SUPPORT
+  65428 ESIF_E_NOT_IMPLEMENTED
+  65440 ESIF_E_NO_LOWER_FRAMEWORK
+  65460 ESIF_E_NOT_SUPPORTED
+  65478 ESIF_E_UNSPECIFIED
+  65490 ESIF_E_INVALID_HANDLE
+  654a8 ESIF_E_ITERATION_DONE
+  654c0 ESIF_E_STOP_POLL
+  654d8 ESIF_E_ORDERED_INSERT
+  654f0 ESIF_E_API_ERROR
+  65508 ESIF_E_MAXIMUM_CAPACITY_REACHED
+  65528 ESIF_E_DISABLED
+  65538 ESIF_E_NOT_INITIALIZED
+  65550 ESIF_E_UNSUPPORTED_CLIENT_SDK
+  65570 ESIF_E_NO_ACPI_SUPPORT
+  65588 ESIF_E_NO_ACPII_SUPPORT
+  655a0 ESIF_E_NO_ACPI5_SUPPORT
+  655b8 ESIF_E_ACPI_RESULT_TYPE
+  655d0 ESIF_E_ACPI_REQUEST_TYPE
+  655f0 ESIF_E_ACPI_EVAL_FAILURE
+  65610 ESIF_E_ACPI_OBJECT_NOT_FOUND
+  65630 ESIF_E_UNSUPPORTED_ACPI_NOTIFY_EVENT
+  65658 ESIF_E_ACTION_NOT_IMPLEMENTED
+  65678 ESIF_E_OVERFLOWED_RESULT_TYPE
+  65698 ESIF_E_UNSUPPORTED_ACTION_TYPE
+  656b8 ESIF_E_UNSUPPORTED_REQUEST_DATA_TYPE
+  656e0 ESIF_E_UNSUPPORTED_RESULT_DATA_TYPE
+  65708 ESIF_E_INVALID_REQUEST_TYPE
+  65728 ESIF_E_XFORM_NOT_AVAILABLE
+  65748 ESIF_E_REQUEST_DATA_OUT_OF_BOUNDS
+  65770 ESIF_E_ACTION_ALREADY_STARTED
+  65790 ESIF_E_APP_ALREADY_STARTED
+  657b0 ESIF_E_NEED_LARGER_BUFFER
+  657d0 ESIF_E_NEED_BINARY_BUFFER
+  657f0 ESIF_E_REQ_SIZE_TYPE_MISTMATCH
+  65810 ESIF_E_COMPRESSION_ERROR
+  65830 ESIF_E_CALLBACK_IS_NULL
+  65848 ESIF_E_COMMAND_DATA_INVALID
+  65868 ESIF_E_DSP_ALREADY_LOADED
+  65888 ESIF_E_CPC_SHORT
+  658a0 ESIF_E_CPC_SIZE_INVALID
+  658b8 ESIF_E_CPC_SIGNATURE
+  658d0 ESIF_E_CPC_PRIMITIVE_SIZE_INVALID
+  658f8 ESIF_E_IPC_DATA_INVALID
+  65910 ESIF_E_NO_MEMORY
+  65928 ESIF_E_NO_CREATE
+  65940 ESIF_E_NO_MMIO_SUPPORT
+  65958 ESIF_E_NO_MBI_SUPPORT
+  65970 ESIF_E_MSR_IO_FAILURE
+  65988 ESIF_E_MSR_MULTI_VALUES
+  659a0 ESIF_E_MSR_AFFINITY
+  659b8 ESIF_E_PARTICIPANT_NOT_FOUND
+  659d8 ESIF_E_PARAMETER_IS_NULL
+  659f8 ESIF_E_PARAMETER_IS_OUT_OF_BOUNDS
+  65a20 ESIF_E_NULL_PRIMITIVE
+  65a38 ESIF_E_NEED_DSP
+  65a48 ESIF_E_PRIMITIVE_ACTION_FAILURE
+  65a68 ESIF_E_PRIMITIVE_DST_UNAVAIL
+  65a88 ESIF_E_PRIMITIVE_NOT_FOUND_IN_DSP
+  65ab0 ESIF_E_OPCODE_NOT_IMPLEMENTED
+  65ad0 ESIF_E_PRIMITIVE_NO_ACTION_SUCCESSFUL
+  65af8 ESIF_E_PRIMITIVE_NO_ACTION_AVAIL
+  65b20 ESIF_E_PRIMITIVE_SUR_NOT_FOUND_IN_DSP
+  65b48 ESIF_E_UNSUPPORTED_REQUEST_TEMP_TYPE
+  65b70 ESIF_E_UNSUPPORTED_RESULT_TEMP_TYPE
+  65b98 ESIF_E_TIMEOUT
+  65ba8 ESIF_E_NOT_TABLE
+  65bc0 ESIF_E_UNSUPPORTED_REQUEST_POWER_TYPE
+  65be8 ESIF_E_UNSUPPORTED_RESULT_POWER_TYPE
+  65c10 ESIF_E_NEED_ALGORITHM
+  65c28 ESIF_E_UNSUPPORTED_ALGORITHM
+  65c48 ESIF_E_NOT_FOUND
+  65c60 ESIF_E_READONLY
+  65c70 ESIF_E_IO_ERROR
+  65c80 ESIF_E_IO_OPEN_FAILED
+  65c98 ESIF_E_IO_DELETE_FAILED
+  65cb0 ESIF_E_IO_HASH_FAILED
+  65cc8 ESIF_E_IO_INVALID_NAME
+  65ce0 ESIF_E_IO_ALREADY_EXISTS
+  65d00 ESIF_E_WS_DISC
+  65d10 ESIF_E_WS_INIT_FAILED
+  65d28 ESIF_E_WS_SOCKET_ERROR
+  65d40 ESIF_E_WS_SERVER_ERROR
+  65d58 ESIF_E_WS_INVALID_ADDR
+  65d70 ESIF_E_WS_ALREADY_STARTED
+  65d90 ESIF_E_WS_INCOMPLETE
+  65da8 ESIF_E_WS_INVALID_REQUEST
+  65dc8 ESIF_E_WS_UNAUTHORIZED
+  65de0 ESIF_E_UNSUPPORTED_REQUEST_TIME_TYPE
+  65e08 ESIF_E_UNSUPPORTED_RESULT_TIME_TYPE
+  65e30 ESIF_E_UNSUPPORTED_REQUEST_PERCENT_TYPE
+  65e58 ESIF_E_UNSUPPORTED_RESULT_PERCENT_TYPE
+  65e80 ESIF_E_IFACE_DISABLED
+  65e98 ESIF_E_IFACE_NOT_SUPPORTED
+  65eb8 ESIF_E_EVENT_NOT_FOUND
+  65ed0 ESIF_E_EVENT_FILTERED
+  65ee8 ESIF_E_INVALID_ARGUMENT_COUNT
+  65f08 ESIF_E_INVALID_PARTICIPANT_ID
+  65f28 ESIF_E_INVALID_DOMAIN_ID
+  65f48 ESIF_E_INVALID_CAPABILITY_MASK
+  65f68 ESIF_E_SESSION_DISCONNECTED
+  65f88 ESIF_E_SESSION_REQUEST_FAILED
+  65fa8 ESIF_E_SESSION_ALREADY_STARTED
+  65fc8 ESIF_E_SESSION_PERMISSION_DENIED
+  65ff0 ESIF_E_ABAT_ERRORS_RSVD
+  66010 Library
+  66020 Try loading the app library: %s
+  66040 C:\jenkins\workspace\dptf\Src\IPF\Sources\Common\ipf_apploader.c
+  66088 LoadLibraries
+  66098 Error loading library (%d): %s
+  660b8 GetIpfInterface
+  660c8 GetApplicationInterfaceV2
+  660e8 IPF core app found : %s
+  66100 ESIF core app found : %s
+  66120 No app interface found: %s
+  66140 ipfipc.dll
+  66150 Loading IPF IPC Library: %s
+  66170 AppWorkerThread Starting
+  66190 AppWorkerThread
+  661a0 Connecting to %s via CORE ...
+  661c0 1.0.11404
+  661d0 Connected. SDK:%s Client:%s
+  661f0 Disconnected
+  66208 Connecting to %s via IPC ...
+  66228 Connected
+  66238 Exiting AppWorkerThread
+  66258 AppManagerThread Starting
+  66278 AppManagerThread
+  66290 LoadLibraries = %s
+  662a8 Exiting AppManagerThread
+  66318 Error in formatting event message
+  66508 Invalid servicename: %ws
+  66528 Valid special characters are "%ws"
+  66550 Invalid displayname: %ws
+  66570 Invalid application dll name: %ws
+  66598 Invalid server address: %ws
+  665b8 Application dll name is required for installation.
+  665f0 Invalid parameter(s)
+  66608 Executing as a service application.
+  66630 Error installing service
+  66650 Successfully installed service %ws and set application %ws in the registry.
+  666a0 Error uninstalling service %ws
+  666c0 1.0.11404.39881
+  666d0 IPF Application Container Service v%s (SDK %s)
+  66700 Copyright (c) 2013-2023 Intel Corporation All Rights Reserved
+  66740 Usage:
+  66748     %ws --%ws --%ws:<appname> [OPTIONS]
+  66780         Installs container service for the specified application library.
+  667d0         Service name is "%ws" unless specified
+  66800     %ws --%ws [--%ws:<service_name>]
+  66828         Uninstalls container service.
+  66850         Service name is "%ws" unless specified.
+  66888 Options:
+  668a0     --%ws:<service_name>  Service name to be installed or uninstalled.
+  668f0     --%ws:<display_name>  Service display name to be installed or uninstalled.
+  66940     --%ws:<server_address> Address of the ipf IPC server.
+  66980 Error: Unable to start service. Status = %lu
+  669b0 IpfSvc
+  669b8 Unable to allocate context.
+  669d8 C:\jenkins\workspace\dptf\Src\IPF\Sources\ipfsvc\win\service.c
+  66a18 ServiceMain
+  66a28 Unable to register service control handler. Error = %lu
+  66a60 Unable to create the control event. Error = %lu
+  66a90 Unable to create the synchronization mutex. Error = %lu
+  66ac8 IPF Container Service Started.
+  66ae8 Unable to reset the control event. Error = %lu
+  66b18 Error getting application config from registry: %s
+  66b50 perform_delayed_service_init
+  66b70 Error starting application: %s
+  66b90 IPF Service Stopped.
+  66ba8 signal_service_stopped
+  66bc0 Error: Unable to get the executable file path.
+  66bf0 Error: Unable to get a handle to the SCM.
+  66c20 Error: Unable to create the service (%lu).
+  66c50 Error: Unable to update service description.
+  66c80 Error: Unable to store configuration in the registry.
+  66cb8 %ws successfully installed.
+  66cd8 Error: Unable to get handle to the SCM. Status = %lu
+  66d10 Error: Unable to open service handle. Status = %lu
+  66d48 Error: Unable to update service failure actions.
+  66d80 %S service failure actions successfully updated.
+  66db8 Error: Unable to start the service. Status = %lu
+  66df0 %S started.
+  66e00 Error: Unable to stop the service. Status = %lu
+  66e38 %S stopped
+  66e48 Error: Unable to delete service. Status = %lu
+  66e78 %ws uninstalled
+  66ed8 Error opening registry key %ws: %lu
+  66f18 Error creating registry key %ws: %lu
+  66f50 Error setting application %ws: %lu
+  66f88 Error setting server %ws: %lu
+  67090 pipe://ipfsrv.public
+  670a8 GetIpcInterface
+  670bc %s%s%s
+  670c8 \Intel\IPF
+  670d8 InstallDir
+  67820 __based(
+  67830 __cdecl
+  67838 __pascal
+  67848 __stdcall
+  67858 __thiscall
+  67868 __fastcall
+  67878 __vectorcall
+  67888 __clrcall
+  67894 __eabi
+  678a0 __swift_1
+  678b0 __swift_2
+  678c0 __ptr64
+  678c8 __restrict
+  678d8 __unaligned
+  678e8 restrict(
+  678f4  new
+  67900  delete
+  67928 operator
+  679b0 `vftable'
+  679c0 `vbtable'
+  679d0 `vcall'
+  679d8 `typeof'
+  679e8 `local static guard'
+  67a00 `string'
+  67a10 `vbase destructor'
+  67a28 `vector deleting destructor'
+  67a48 `default constructor closure'
+  67a68 `scalar deleting destructor'
+  67a88 `vector constructor iterator'
+  67aa8 `vector destructor iterator'
+  67ac8 `vector vbase constructor iterator'
+  67af0 `virtual displacement map'
+  67b10 `eh vector constructor iterator'
+  67b38 `eh vector destructor iterator'
+  67b58 `eh vector vbase constructor iterator'
+  67b80 `copy constructor closure'
+  67ba0 `udt returning'
+  67bb4 `RTTI
+  67bc0 `local vftable'
+  67bd0 `local vftable constructor closure'
+  67bf4  new[]
+  67c00  delete[]
+  67c10 `omni callsig'
+  67c20 `placement delete closure'
+  67c40 `placement delete[] closure'
+  67c60 `managed vector constructor iterator'
+  67c88 `managed vector destructor iterator'
+  67cb0 `eh vector copy constructor iterator'
+  67cd8 `eh vector vbase copy constructor iterator'
+  67d08 `dynamic initializer for '
+  67d28 `dynamic atexit destructor for '
+  67d50 `vector copy constructor iterator'
+  67d78 `vector vbase copy constructor iterator'
+  67da8 `managed vector copy constructor iterator'
+  67dd8 `local static thread guard'
+  67df8 operator "" 
+  67e08 operator co_await
+  67e20 operator<=>
+  67e30  Type Descriptor'
+  67e48  Base Class Descriptor at (
+  67e68  Base Class Array'
+  67e80  Class Hierarchy Descriptor'
+  67ea0  Complete Object Locator'
+  67ec0 `anonymous namespace'
+  67ed8 CV: 
+  67ee8 template-parameter-
+  67f00 `template-parameter-
+  67f18 generic-type-
+  67f28 `generic-type-
+  67f40 `non-type-template-parameter
+  67f64 ??_C
+  67f70 NULL
+  67f80 `template-type-parameter-
+  67fa0 `generic-class-parameter-
+  67fc0 `generic-method-parameter-
+  67fdc void
+  67fe8 `template-parameter
+  68008 `vtordispex{
+  68018 `vtordisp{
+  68028 `adjustor{
+  68038 `local static destructor helper'
+  68060 `template static data member constructor helper'
+  68098 `template static data member destructor helper'
+  680c8 static 
+  680d0 virtual 
+  680e0 private: 
+  680f0 protected: 
+  68100 public: 
+  68110 [thunk]:
+  68120 extern "C" 
+  68130 char 
+  68138 short 
+  68140 int 
+  68148 long 
+  68150 unsigned 
+  6815c void 
+  68168 volatile 
+  68178 volatile
+  68188 std::nullptr_t 
+  68198 std::nullptr_t
+  681a8 <ellipsis>
+  681b4 ,...
+  681c0 ,<ellipsis>
+  681d0  noexcept
+  681e8 char
+  681f0 short
+  681fc long
+  68204 float
+  6820c double
+  68214 bool
+  6821c __int8
+  68228 __int16
+  68230 __int32
+  68238 __int64
+  68240 __int128
+  68250 <unknown>
+  68260 char8_t
+  68268 char16_t
+  68278 char32_t
+  68288 wchar_t
+  68290 __w64 
+  68298 UNKNOWN
+  682a0 signed 
+  682a8 const
+  682b0  volatile
+  682c0 `unknown ecsu'
+  682d0 union 
+  682d8 struct 
+  682e0 class 
+  682e8 coclass 
+  682f8 cointerface 
+  68308 enum 
+  68310 const 
+  68320 cli::array<
+  68330 cli::pin_ptr<
+  68344 {flat}
+  6834c {for 
+  68550  ?? 
+  68710 Unknown exception
+  68740 bad exception
+  68f60 (null)
+  68fc0 CorExitProcess
+  6920f  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  69be0 AreFileApisANSI
+  69bf8 CompareStringEx
+  69c10 EnumSystemLocalesEx
+  69c30 FlsAlloc
+  69c48 FlsFree
+  69c58 FlsGetValue
+  69c70 FlsSetValue
+  69c88 GetActiveWindow
+  69ca0 GetDateFormatEx
+  69cb8 GetEnabledXStateFeatures
+  69ce0 GetLastActivePopup
+  69d00 GetLocaleInfoEx
+  69d18 GetProcessWindowStation
+  69d38 GetSystemTimePreciseAsFileTime
+  69d60 GetTimeFormatEx
+  69d78 GetUserDefaultLocaleName
+  69da0 GetUserObjectInformationW
+  69dc8 GetXStateFeaturesMask
+  69de8 InitializeCriticalSectionEx
+  69e10 IsValidLocaleName
+  69e30 LCMapStringEx
+  69e48 LCIDToLocaleName
+  69e68 LocaleNameToLCID
+  69e88 LocateXStateFeature
+  69ea8 MessageBoxA
+  69ec0 MessageBoxW
+  69ed0 RoInitialize
+  69ee8 RoUninitialize
+  69f00 AppPolicyGetProcessTerminationMethod
+  69f30 AppPolicyGetThreadInitializationType
+  69f60 AppPolicyGetShowDeveloperDiagnostic
+  69f88 AppPolicyGetWindowingModel
+  69fb0 SetThreadStackGuarantee
+  69fd0 SystemFunction036
+  6a080 NAN(SNAN)
+  6a090 nan(snan)
+  6a0a0 NAN(IND)
+  6a0b0 nan(ind)
+  6a0bc e+000
+  6a3ac Sunday
+  6a3b4 Monday
+  6a3c0 Tuesday
+  6a3c8 Wednesday
+  6a3d8 Thursday
+  6a3e4 Friday
+  6a3f0 Saturday
+  6a430 January
+  6a438 February
+  6a444 March
+  6a44c April
+  6a454 June
+  6a45c July
+  6a464 August
+  6a470 September
+  6a480 October
+  6a488 November
+  6a498 December
+  6a4b0 MM/dd/yy
+  6a4c0 dddd, MMMM dd, yyyy
+  6a4d8 HH:mm:ss
+  6aaf0  !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  6ac70  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+  6f3e0 d8L2
+  6f40c [aOni*{
+  6f436 @2&@
+  6f46a "RP(
+  6f4e3 eLK(w
+  6f550 FEMh
+  6f55e h0'D
+  6f5b0 owM&
+  6f5ed ~ $s%r
+  6f5fc @b;zO]
+  6f63b $qE}
+  6f679 ;*xh
+  6f6e3 ["93
+  6f714 iu+-,
+  6f77a \lo}
+  6f785 obwQ4
+  6f79f &Sgw
+  6f828 R	E]
+  6f837 ?nz(
+  6f8ea =87M
+  6f9d7 v2!L.2
+  6fa20 	cQr
+  6fa59 X/4B
+  6faf7 k=yI
+  6fb5a ^<V7w
+  6fbad W&|.
+  6fc90 1#INF
+  6fc98 1#QNAN
+  6fca0 1#SNAN
+  6fca8 1#IND
+  6fcb0 SunMonTueWedThuFriSat
+  6fcc8 JanFebMarAprMayJunJulAugSepOctNovDec
+  6feb0 UUUUUU
+  6fee0 UUUUUU
+  6ff61 TUUUU
+  6ff84 #Ib?
+  707ff =imb;D
+  70807 =W>6
+  708ca :		r
+  708ef >[^j
+  708f7 >Kb|
+  70936 +>De
+  7096a 1<.	/>:
+  709a9 11Y@
+  709ae />58d%
+  709c4 MJ$>
+  709df >cQ6
+  709e6 !>6'Y
+  709f7 >jtm}S
+  70a2f >77:
+  70a4e )>6{1n
+  70a5a r	Vr.>T
+  70a6c +f)>0'
+  70abb Lj[;>
+  70ade 3>fvw
+  70aec ;H9>&X
+  70b12 *StO9>T
+  70b3e .>Tu
+  70b44 .(!>
+  70b5c n03>Pu
+  70bd6 />	V
+  70bdd S9>H
+  70c24 x.&>
+  70c32 K~Je#>!
+  70c44 -/!>
+  70c56 (>aI
+  70c5f =cQ6
+  70c6b +M<7>
+  70c7e *>f[
+  70c8c o ->
+  70cac l(>>
+  70cb5 c(>\,
+  70cc4 ET5>
+  70cce ;>9l
+  70ce4 mG4>
+  70d0b bp(=>?g
+  70d1c 36,>
+  70d6d 37>k
+  70d9c ~X3>
+  70dae 6>J`
+  70db6 ?>!T
+  70dcc BC?>6t9^	c:>
+  70ded 8'>0
+  70e11 '._M
+  70e1f =4<,
+  70e25 BF>^G
+  70e35 K&>.yC
+  70e44  'L>[
+  70e4c .xJ>Hf
+  70e53 y\PD>!
+  70e62 |b=})>
+  70e73 c [1>H'
+  70e84 dL?>
+  70eb2 uzKs@>
+  70ece 3>N;kU
+  70efc 	kE>fvw
+  70f15 eF>t
+  70f26 L>ev
+  70f3e A>pP&
+  70f44 V6E>`"(5
+  70f8d ,=>B
+  70f96 ">}t
+  70fbc 0iN>/
+  70fcc +h->|
+  70fde @>%>b
+  7101f ?qBJ
+  71162 l@6 
+  711d7 ?-hk
+  712a9 OZQ%
+  71399 -)4d
+  713df ?:kP<
+  713ef ?UUUUUU
+  71477 ?f`Y4
+  714a7 ?QY^&
+  714e7 ?U)#
+  7169f ?ysB
+  716c7 ?$G4
+  716df ?30]
+  717d7 ?7zQ6$
+  71800 logf
+  71808 log10f
+  71814 log10
+  71a08 sinh
+  71a10 cosh
+  71a18 tanh
+  71a20 asin
+  71a28 acos
+  71a30 atan
+  71a38 atan2
+  71a40 sqrt
+  71a54 ceil
+  71a5c floor
+  71a64 fabs
+  71a6c modf
+  71a74 ldexp
+  71a7c _cabs
+  71a84 _hypot
+  71a8c fmod
+  71a94 frexp
+  71aa8 _logb
+  71ab0 _nextafter
+  72124 RSDS
+  7213c C:\jenkins\workspace\dptf\Src\IPF\Windows\Solution\Build\x64\Release\ipfsvc.pdb
+  721ac .text$mn
+  721c0 .text$mn$00
+  721d4 .text$x
+  721e4 .idata$5
+  721f8 .00cfg
+  72208 .CRT$XCA
+  7221c .CRT$XCAA
+  72230 .CRT$XCZ
+  72244 .CRT$XIA
+  72258 .CRT$XIAA
+  7226c .CRT$XIAC
+  72280 .CRT$XIC
+  72294 .CRT$XIZ
+  722a8 .CRT$XPA
+  722bc .CRT$XPX
+  722d0 .CRT$XPXA
+  722e4 .CRT$XPZ
+  722f8 .CRT$XTA
+  7230c .CRT$XTZ
+  72320 .gfids
+  72330 .rdata
+  72340 .rdata$r
+  72354 .rdata$zzzdbg
+  7236c .rtc$IAA
+  72380 .rtc$IZZ
+  72394 .rtc$TAA
+  723a8 .rtc$TZZ
+  723bc .xdata
+  723cc .xdata$x
+  723e0 .idata$2
+  723f4 .idata$3
+  72408 .idata$4
+  7241c .idata$6
+  72430 .data
+  72440 .data$r
+  72450 .bss
+  72460 .pdata
+  72470 _RDATA
+  72480 .rsrc$01
+  72494 .rsrc$02
+  79a72 QueryPerformanceCounter
+  79a8c QueryPerformanceFrequency
+  79aa8 GetFileAttributesA
+  79abe CloseHandle
+  79acc GetLastError
+  79adc InitializeSRWLock
+  79af0 ReleaseSRWLockExclusive
+  79b0a AcquireSRWLockExclusive
+  79b24 ReleaseSemaphore
+  79b38 WaitForSingleObject
+  79b4e Sleep
+  79b56 CreateSemaphoreW
+  79b6a CreateThread
+  79b7a FreeLibrary
+  79b88 GetModuleHandleExA
+  79b9e GetProcAddress
+  79bb0 LoadLibraryExA
+  79bc2 LocalFree
+  79bce FormatMessageA
+  79be0 GetSystemDirectoryW
+  79bf6 GetModuleFileNameW
+  79c0c EventRegister
+  79c1c EventUnregister
+  79c2e EventWrite
+  79c3c OutputDebugStringA
+  79c52 EventProviderEnabled
+  79c6a EventWriteString
+  79c7e SetEvent
+  79c8a ResetEvent
+  79c98 ReleaseMutex
+  79ca8 CreateMutexW
+  79cb8 CreateEventW
+  79cc8 RegCloseKey
+  79cd6 RegCreateKeyExW
+  79ce8 RegOpenKeyExW
+  79cf8 RegQueryValueExW
+  79d0c RegSetValueExW
+  79d1e ChangeServiceConfig2W
+  79d36 CloseServiceHandle
+  79d4c ControlService
+  79d5e CreateServiceW
+  79d70 DeleteService
+  79d80 OpenSCManagerW
+  79d92 OpenServiceW
+  79da2 RegisterServiceCtrlHandlerExW
+  79dc2 SetServiceStatus
+  79dd6 StartServiceCtrlDispatcherW
+  79df4 StartServiceW
+  79e04 GetServiceRegistryStateKey
+  79e22 GetModuleFileNameA
+  79e38 HeapAlloc
+  79e44 HeapFree
+  79e50 GetProcessHeap
+  79e62 GetSystemDirectoryA
+  79e78 RegGetValueA
+  79e88 CM_Get_Device_ID_ListA
+  79ea2 CM_Get_Device_ID_List_SizeA
+  79ec0 CM_Get_Device_Interface_List_SizeA
+  79ee6 CM_Locate_DevNodeA
+  79efc CM_Open_DevNode_Key
+  79f10 KERNEL32.dll
+  79f1e ADVAPI32.dll
+  79f2c api-ms-win-service-core-l1-1-3.dll
+  79f50 SETUPAPI.dll
+  79f60 __C_specific_handler
+  79f78 RtlCaptureContext
+  79f8c RtlLookupFunctionEntry
+  79fa6 RtlVirtualUnwind
+  79fba UnhandledExceptionFilter
+  79fd6 SetUnhandledExceptionFilter
+  79ff4 GetCurrentProcess
+  7a008 TerminateProcess
+  7a01c IsProcessorFeaturePresent
+  7a038 GetCurrentProcessId
+  7a04e GetCurrentThreadId
+  7a064 GetSystemTimeAsFileTime
+  7a07e InitializeSListHead
+  7a094 IsDebuggerPresent
+  7a0a8 GetStartupInfoW
+  7a0ba GetModuleHandleW
+  7a0ce InterlockedPushEntrySList
+  7a0ea InterlockedFlushSList
+  7a102 SetLastError
+  7a112 FlsAlloc
+  7a11e FlsGetValue
+  7a12c FlsSetValue
+  7a13a FlsFree
+  7a144 EnterCriticalSection
+  7a15c LeaveCriticalSection
+  7a174 InitializeCriticalSectionEx
+  7a192 DeleteCriticalSection
+  7a1aa RtlUnwindEx
+  7a1b8 EncodePointer
+  7a1c8 RaiseException
+  7a1da RtlPcToFileHeader
+  7a1ee ExitProcess
+  7a1fc GetModuleHandleExW
+  7a212 CreateFileW
+  7a220 GetDriveTypeW
+  7a230 GetFileInformationByHandle
+  7a24e GetFileType
+  7a25c PeekNamedPipe
+  7a26c SystemTimeToTzSpecificLocalTime
+  7a28e FileTimeToSystemTime
+  7a2a6 GetStdHandle
+  7a2b6 WriteFile
+  7a2c2 GetCommandLineA
+  7a2d4 GetCommandLineW
+  7a2e6 InitializeCriticalSectionAndSpinCount
+  7a30e TlsAlloc
+  7a31a TlsGetValue
+  7a328 TlsSetValue
+  7a336 TlsFree
+  7a340 LoadLibraryExW
+  7a352 GetDateFormatW
+  7a364 GetTimeFormatW
+  7a376 CompareStringW
+  7a388 LCMapStringW
+  7a398 GetLocaleInfoW
+  7a3aa IsValidLocale
+  7a3ba GetUserDefaultLCID
+  7a3d0 EnumSystemLocalesW
+  7a3e6 GetCurrentThread
+  7a3fa MultiByteToWideChar
+  7a410 DeleteFileW
+  7a41e RemoveDirectoryW
+  7a432 GetStringTypeW
+  7a444 WideCharToMultiByte
+  7a45a SetCurrentDirectoryW
+  7a472 GetCurrentDirectoryW
+  7a48a GetFullPathNameW
+  7a49e SetStdHandle
+  7a4ae OutputDebugStringW
+  7a4c4 FindClose
+  7a4d0 FindFirstFileExW
+  7a4e4 FindNextFileW
+  7a4f4 IsValidCodePage
+  7a506 GetACP
+  7a510 GetOEMCP
+  7a51c GetCPInfo
+  7a528 GetEnvironmentStringsW
+  7a542 FreeEnvironmentStringsW
+  7a55c SetEnvironmentVariableW
+  7a576 SetConsoleCtrlHandler
+  7a58e FlushFileBuffers
+  7a5a2 GetConsoleOutputCP
+  7a5b8 GetConsoleMode
+  7a5ca GetFileSizeEx
+  7a5da SetFilePointerEx
+  7a5ee GetTimeZoneInformation
+  7a608 HeapSize
+  7a614 HeapReAlloc
+  7a622 ReadFile
+  7a62e ReadConsoleW
+  7a63e WriteConsoleW
+  7a64e RtlUnwind
+  7acba                           
+  7ad9a abcdefghijklmnopqrstuvwxyz
+  7adba ABCDEFGHIJKLMNOPQRSTUVWXYZ
+  7aed2                           
+  7afc1 abcdefghijklmnopqrstuvwxyz
+  7afe1 ABCDEFGHIJKLMNOPQRSTUVWXYZ
+  7b520 .?AVbad_alloc@std@@
+  7b548 .?AVDNameNode@@
+  7b568 .?AVcharNode@@
+  7b588 .?AVpcharNode@@
+  7b5a8 .?AVpDNameNode@@
+  7b5d0 .?AVDNameStatusNode@@
+  7b5f8 .?AVpairNode@@
+  7b618 .?AVbad_exception@std@@
+  7b640 .?AVexception@std@@
+  7b668 .?AVtype_info@@
+  818f8 CRIM
+  81930 WEVT
+  81978 TTBL
+  81984 TEMP
+  81a44 PRVA8
+  81a7c OPCO
+  81a88 LEVL8
+  81ac0 TASK
+  81acc KEYW0
+  81b00 EVNT@
+  81b40 WEVTP
+  81b90 CHAN8
+  81bc8 TTBL
+  81bd4 TEMP
+  81c8c PRVA$
+  81cb0 OPCO
+  81cbc LEVL
+  81d74 TASK
+  81d80 KEYW
+  81d90 EVNT
+  81e98 SAMPLE_IDENTIFIER{504102d4-2172-473c-8adf-cd96e308f257}
+  82298 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+  822d1 <assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion='1.0'>
+  8231c   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+  82354     <security>
+  82364       <requestedPrivileges>
+  82381         <requestedExecutionLevel level='requireAdministrator' uiAccess='false' />
+  823d4       </requestedPrivileges>
+  823f2     </security>
+  82403   </trustInfo>
+  82413 </assembly>
+  83042 j0h03
+  83079 >010
+  83098 #q_(:
+  830f9 Greater Manchester1
+  83116 Salford1
+  83128 Comodo CA Limited1!0
+  83144 AAA Certificate Services0
+  83160 210525000000Z
+  8316f 281231235959Z0V1
+  83196 Sectigo Limited1-0+
+  831af $Sectigo Public Code Signing Root R460
+  832ce tFkG5
+  832d6 3Oc.
+  83307 E>nZ_
+  83356 xF|p
+  83377 gO(^
+  833a6 F65|
+  83435 H/(@Bp 6
+  8349d <0:08
+  834a7 2http://crl.comodoca.com/AAACertificateServices.crl04
+  834e7 (0&0$
+  834f8 http://ocsp.comodoca.com0
+  83549 k^- 
+  835c1 L=l9s
+  835de Lf}/c
+  8366c Sectigo Limited1+0)
+  83685 "Sectigo Public Code Signing CA R360
+  836ac 230317000000Z
+  836bb 240316235959Z0Z1
+  836e2 California1
+  836f7 Intel Corporation1
+  83713 Intel Corporation0
+  837b9 zLS[+
+  83874 <P.z
+  838b4 SI	_
+  8394d C0A05
+  83960 0%0#
+  83970 https://sectigo.com/CPS0
+  83999 B0@0>
+  839a3 8http://crl.sectigo.com/SectigoPublicCodeSigningCAR36.crl0y
+  839e9 m0k0D
+  839f9 8http://crt.sectigo.com/SectigoPublicCodeSigningCAR36.crt0#
+  83a40 http://ocsp.sectigo.com0#
+  83a64 pkiengineering@intel.com0
+  83b50 ,6S@
+  83ba3 7*]#
+  83bb5 ?VwD
+  83bfe j;)g
+  83c58 Sectigo Limited1-0+
+  83c71 $Sectigo Public Code Signing Root R460
+  83c9a 210322000000Z
+  83ca9 360321235959Z0T1
+  83cd0 Sectigo Limited1+0)
+  83ce9 "Sectigo Public Code Signing CA R360
+  83d53 FFlCx@
+  83d9a 1xR:
+  83e10 ^5hu9
+  83ece H/(@Bp 6
+  83f58 D0B0@
+  83f62 :http://crl.sectigo.com/SectigoPublicCodeSigningRootR46.crl0{
+  83faa o0m0F
+  83fba :http://crt.sectigo.com/SectigoPublicCodeSigningRootR46.p7c0#
+  84003 http://ocsp.sectigo.com0
+  84032 wc6n{
+  84093 1`GT
+  840fb 84mC
+  84114 =&Z<
+  84140 ts7!:o
+  841aa n0PPd}
+  84279 Washington1
+  8428e Redmond1
+  842a0 Microsoft Corporation1)0'
+  842bf  Microsoft Code Verification Root0
+  842e4 150722210349Z
+  842f3 250722210349Z0
+  8431b New Jersey1
+  84330 Jersey City1
+  84346 The USERTRUST Network1.0,
+  84365 %USERTrust RSA Certification Authority0
+  843c6  M	-d	
+  8447d ~;hf
+  844be %&k3m
+  844e4 ]:l5\
+  8452e 5Ut	I
+  84566 XB.C
+  84576 &FJP
+  84623 	TPk
+  84635 N0L0J
+  8463f Dhttp://crl.microsoft.com/pki/crl/products/MicrosoftCodeVerifRoot.crl0
+  8469b <=9Tqdk
+  846e5 '^<v
+  847db Vs5sE
+  84831 w~f|
+  848a3 0h0T1
+  848bf Sectigo Limited1+0)
+  848d8 "Sectigo Public Code Signing CA R36
+  84979 2XKD
+  84a28 E(%V	H
+  84a95 g~sN/
+  84ac8 xHEq
+  84ae8 s6|D
+  84b17 $-/}
+  84bbd O{8F
+  84bd2 20231016050104Z
+  84be4 l0j1
+  84bff Manchester1
+  84c14 Sectigo Limited1,0*
+  84c2d #Sectigo RSA Time Stamping Signer #4
+  84c9d Greater Manchester1
+  84cba Salford1
+  84ccc Sectigo Limited1%0#
+  84ce6 Sectigo RSA Time Stamping CA0
+  84d06 230503000000Z
+  84d15 340802235959Z0j1
+  84d3c Manchester1
+  84d51 Sectigo Limited1,0*
+  84d6a #Sectigo RSA Time Stamping Signer #40
+  84df9  r dAl
+  84e63 U38z	
+  84e80 KP{r
+  84f77 BSqt
+  84fd1 AwE(
+  8503a C0A05
+  8504d 0%0#
+  8505d https://sectigo.com/CPS0
+  85086 =0;09
+  85090 3http://crl.sectigo.com/SectigoRSATimeStampingCA.crl0t
+  850d1 h0f0?
+  850e1 3http://crt.sectigo.com/SectigoRSATimeStampingCA.crt0#
+  85123 http://ocsp.sectigo.com0
+  851ff O_(ql
+  8523c &tv\7
+  8524d OYDeKCd
+  852b1 gg$\P
+  852d4 v}{hO
+  85336 	j|+
+  85397 New Jersey1
+  853ac Jersey City1
+  853c2 The USERTRUST Network1.0,
+  853e1 %USERTrust RSA Certification Authority0
+  8540b 190502000000Z
+  8541a 380118235959Z0}1
+  85441 Greater Manchester1
+  8545e Salford1
+  85470 Sectigo Limited1%0#
+  8548a Sectigo RSA Time Stamping CA0
+  85500 2Ry.
+  85521 ]IMrV
+  85571 ;4!{
+  855d3 0g+F
+  85603 9T-&
+  8569f J}E6
+  85708 AwE(
+  85768 I0G0E
+  85772 ?http://crl.usertrust.com/USERTrustRSACertificationAuthority.crl0v
+  857bf j0h0?
+  857cf 3http://crt.usertrust.com/USERTrustRSAAddTrustCA.crt0%
+  85811 http://ocsp.usertrust.com0
+  858cb rRj;B7|
+  858dc mAmg
+  85903 oZ%pb
+  85984 [C]e=P
+  859bb xe ;
+  859ee 8	+I
+  85a16 5]3v
+  85a66 Greater Manchester1
+  85a83 Salford1
+  85a95 Sectigo Limited1%0#
+  85aaf Sectigo RSA Time Stamping CA
+  85b1d 231016050104Z0?
+  85bd9 New Jersey1
+  85bee Jersey City1
+  85c04 The USERTRUST Network1.0,
+  85c23 %USERTrust RSA Certification Authority
+  85c6f gc+V
+  85cea tQOW Y
+  85d05 z|/"
+  85dc2 khte'
+  85e46 `u<9
+  85ebc N0L0
+  85ef6 #q_(:
+  85f24 3zVp@
+  85f5b Washington1
+  85f70 Redmond1
+  85f82 Microsoft Corporation1806
+  85fa1 /Microsoft Windows Third Party Component CA 20120
+  85fd5 230914191422Z
+  85fe4 240904191422Z0
+  8600c Washington1
+  86021 Redmond1
+  86033 Microsoft Corporation1;09
+  86052 2Microsoft Windows Hardware Compatibility Publisher0
+  860b2 2]=6b
+  86133 (,8J
+  8620b I0G1-0+
+  86218 $Microsoft Ireland Operations Limited1
+  86248 232825+5015220
+  8626a !vOR
+  8627e m0k0i
+  86288 chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+  862fa u0s0q
+  8630a ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+  863c9 sRVK
+  863de Rx{_
+  863f6 oh_G
+  8640f vgdH_B
+  86416 edTz]
+  864d5 Washington1
+  864ea Redmond1
+  864fc Microsoft Corporation1200
+  8651b )Microsoft Root Certificate Authority 20100
+  86549 120418234838Z
+  86558 270418235838Z0
+  86580 Washington1
+  86595 Redmond1
+  865a7 Microsoft Corporation1806
+  865c6 /Microsoft Windows Third Party Component CA 20120
+  8662a ^W1&
+  86684 -g<'<V
+  866e9 }PH.=C
+  86749 !vOR
+  867b7 O0M0K
+  867c1 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  86814 N0L0J
+  86824 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  8688a i+w#
+  868ae ip(sf
+  868dc 83ha
+  8690c p%|Yi1$
+  86958 pCq<
+  8699e fvr`
+  869e4 /^ r
+  86a55 ot?`
+  86aa0 Washington1
+  86ab5 Redmond1
+  86ac7 Microsoft Corporation1806
+  86ae6 /Microsoft Windows Third Party Component CA 2012
+  86b1e 3zVp@
+  86bc8 1T0R
+  86bf5 (https://www.microsoft.com/en-us/windows 0
+  86c43 W,8<qN
+  86c52 GtyN
+  86c6e Q3K	
+  86cb0 Chf>
+  86d0d -|*M
+  86dc2 O8I8
+  86ddd 20231023232617.137Z0
+  86e17 Washington1
+  86e2c Redmond1
+  86e3e Microsoft Corporation1-0+
+  86e5d $Microsoft Ireland Operations Limited1&0$
+  86e8d Thales TSS ESN:86DF-4BBC-93351%0#
+  86eb5 Microsoft Time-Stamp Service
+  86f20 Washington1
+  86f35 Redmond1
+  86f47 Microsoft Corporation1&0$
+  86f67 Microsoft Time-Stamp PCA 20100
+  86f88 220920202214Z
+  86f97 231214202214Z0
+  86fbf Washington1
+  86fd4 Redmond1
+  86fe6 Microsoft Corporation1-0+
+  87005 $Microsoft Ireland Operations Limited1&0$
+  87035 Thales TSS ESN:86DF-4BBC-93351%0#
+  8705d Microsoft Time-Stamp Service0
+  87131 U`pq
+  871f7 u!l<;
+  87207 94 X
+  8722d Z].~
+  87268 )MN$
+  87289 u>E?pd I`
+  872ef X0V0T
+  872f9 Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+  87355 `0^0\
+  87365 Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+  87406 \R]6
+  8740c X/6#
+  874cd g?f`
+  87510 5/TO
+  87547 )a"R
+  8764c Washington1
+  87661 Redmond1
+  87673 Microsoft Corporation1200
+  87692 )Microsoft Root Certificate Authority 20100
+  876c0 210930182225Z
+  876cf 300930183225Z0|1
+  876f6 Washington1
+  8770b Redmond1
+  8771d Microsoft Corporation1&0$
+  8773d Microsoft Time-Stamp PCA 20100
+  877ca `}jR
+  877e1 q\Q17
+  877ef &S|9a
+  8786e 0\O,
+  878e2 s=CN
+  8791e !]_0t
+  8793f \RQ]
+  879b7 <F5)
+  879e8 U0S0Q
+  879fb 0A0?
+  87a0a 3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+  87ab5 O0M0K
+  87abf Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  87b12 N0L0J
+  87b22 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  87b8e >NGdx
+  87bb8 fg:SM
+  87bee xSu$W
+  87c3e as.,k{n?,	x
+  87c5b J>f;O
+  87c89 ctH,
+  87ca2 WITd
+  87cc2 !TkjE
+  87ce9 Af=i
+  87cf0 AI~~
+  87d25 $5g+
+  87d34 'B=%
+  87d3a tt[j
+  87d5b pcSM
+  87da5 Washington1
+  87dba Redmond1
+  87dcc Microsoft Corporation1-0+
+  87deb $Microsoft Ireland Operations Limited1&0$
+  87e1b Thales TSS ESN:86DF-4BBC-93351%0#
+  87e43 Microsoft Time-Stamp Service
+  87e8b ~0|1
+  87ea6 Washington1
+  87ebb Redmond1
+  87ecd Microsoft Corporation1&0$
+  87eed Microsoft Time-Stamp PCA 20100
+  87f24 20231024003054Z
+  87f35 20231025003054Z0t0:
+  87f54 1,0*0
+  87f90 1(0&0
+  87ff8 Ey2hm
+  87fff gN)A
+  8803b m:4S
+  88075 Washington1
+  8808a Redmond1
+  8809c Microsoft Corporation1&0$
+  880bc Microsoft Time-Stamp PCA 2010
+  8816b  l'x
+  88193 ~0|1
+  881ae Washington1
+  881c3 Redmond1
+  881d5 Microsoft Corporation1&0$
+  881f5 Microsoft Time-Stamp PCA 2010
+  88232 57!VV
+  882a5 w5q#
+  882b0 QS6<
+  88312  >Zf
+  88334 })H%lU
+  883c0 Mfe]
+  883c6 #5w;
+  883dc Q*!UCP
+  883f8 GaA@
+
+=== UTF-16LE strings ===
+  66348 -_,.!@#$()[]{}:;~ 
+  66378 :/-_.
+  66408 ipfsvc
+  66420 Intel(R) Platform Framework Service
+  66480 install
+  66490 uninstall
+  664a8 servicename
+  664c0 displayname
+  664d8 appname
+  664e8 appdll
+  664f8 server
+  66e90 SYSTEM\CurrentControlSet\Services
+  66f00 Parameters
+  66f40 AppName
+  66f78 Server
+  66fb0 BSPDRIVERS\CurrentControlSet\Services\%s\%s
+  67010 OEMDRIVERS\CurrentControlSet\Services\%s\%s
+  67068 Application
+  67080 .dll
+  68f50 (null)
+  68fa8 mscoree.dll
+  68ff8 .exe
+  69008 .cmd
+  69018 .bat
+  69028 .com
+  69120 Runtime Error!
+  69140 Program: 
+  69158 <program name unknown>
+  691a0 Microsoft Visual C++ Runtime Library
+  69300 LC_ALL
+  69310 LC_COLLATE
+  69328 LC_CTYPE
+  69340 LC_MONETARY
+  69358 LC_NUMERIC
+  69370 LC_TIME
+  696d0 api-ms-win-core-datetime-l1-1-1
+  69710 api-ms-win-core-fibers-l1-1-1
+  69750 api-ms-win-core-file-l1-2-2
+  69790 api-ms-win-core-localization-l1-2-1
+  697e0 api-ms-win-core-localization-obsolete-l1-2-0
+  69840 api-ms-win-core-processthreads-l1-1-2
+  69890 api-ms-win-core-string-l1-1-0
+  698d0 api-ms-win-core-synch-l1-2-0
+  69910 api-ms-win-core-sysinfo-l1-2-1
+  69950 api-ms-win-core-winrt-l1-1-0
+  69990 api-ms-win-core-xstate-l2-1-0
+  699d0 api-ms-win-rtcore-ntuser-window-l1-1-0
+  69a20 api-ms-win-security-systemfunctions-l1-1-0
+  69a80 ext-ms-win-ntuser-dialogbox-l1-1-0
+  69ad0 ext-ms-win-ntuser-windowstation-l1-1-0
+  69b20 advapi32
+  69b38 kernel32
+  69b50 ntdll
+  69b60 api-ms-win-appmodel-runtime-l1-1-2
+  69ba8 user32
+  69bb8 api-ms-
+  69bc8 ext-ms-
+  6a520 Sunday
+  6a530 Monday
+  6a540 Tuesday
+  6a550 Wednesday
+  6a568 Thursday
+  6a580 Friday
+  6a590 Saturday
+  6a608 January
+  6a618 February
+  6a630 March
+  6a640 April
+  6a650 June
+  6a660 July
+  6a670 August
+  6a680 September
+  6a698 October
+  6a6a8 November
+  6a6c0 December
+  6a6e8 MM/dd/yy
+  6a700 dddd, MMMM dd, yyyy
+  6a728 HH:mm:ss
+  6a740 en-US
+  6a850          (((((                  H
+  6ad52          (((((                  H
+  6ae50       (                          
+  6afa0 ja-JP
+  6afb0 zh-CN
+  6afc0 ko-KR
+  6afd0 zh-TW
+  6b578 american
+  6b590 american english
+  6b5b8 american-english
+  6b5e0 australian
+  6b5f8 belgian
+  6b608 canadian
+  6b630 chinese
+  6b640 chinese-hongkong
+  6b668 chinese-simplified
+  6b690 chinese-singapore
+  6b6b8 chinese-traditional
+  6b6e0 dutch-belgian
+  6b700 english-american
+  6b728 english-aus
+  6b740 english-belize
+  6b760 english-can
+  6b778 english-caribbean
+  6b7a0 english-ire
+  6b7b8 english-jamaica
+  6b7d8 english-nz
+  6b7f0 english-south africa
+  6b820 english-trinidad y tobago
+  6b858 english-uk
+  6b870 english-us
+  6b888 english-usa
+  6b8a0 french-belgian
+  6b8c0 french-canadian
+  6b8e0 french-luxembourg
+  6b908 french-swiss
+  6b928 german-austrian
+  6b948 german-lichtenstein
+  6b970 german-luxembourg
+  6b998 german-swiss
+  6b9b8 irish-english
+  6b9d8 italian-swiss
+  6b9f8 norwegian
+  6ba10 norwegian-bokmal
+  6ba38 norwegian-nynorsk
+  6ba60 portuguese-brazilian
+  6ba90 spanish-argentina
+  6bab8 spanish-bolivia
+  6bad8 spanish-chile
+  6baf8 spanish-colombia
+  6bb20 spanish-costa rica
+  6bb48 spanish-dominican republic
+  6bb80 spanish-ecuador
+  6bba0 spanish-el salvador
+  6bbc8 spanish-guatemala
+  6bbf0 spanish-honduras
+  6bc18 spanish-mexican
+  6bc38 spanish-modern
+  6bc58 spanish-nicaragua
+  6bc80 spanish-panama
+  6bca0 spanish-paraguay
+  6bcc8 spanish-peru
+  6bce8 spanish-puerto rico
+  6bd10 spanish-uruguay
+  6bd30 spanish-venezuela
+  6bd58 swedish-finland
+  6bd78 swiss
+  6bda0 america
+  6bdb0 britain
+  6bdc0 china
+  6bdd0 czech
+  6bde0 england
+  6bdf0 great britain
+  6be10 holland
+  6be20 hong-kong
+  6be38 new-zealand
+  6be58 pr china
+  6be70 pr-china
+  6be88 puerto-rico
+  6bea0 slovak
+  6beb0 south africa
+  6bed0 south korea
+  6bee8 south-africa
+  6bf08 south-korea
+  6bf20 trinidad & tobago
+  6bf48 united-kingdom
+  6bf68 united-states
+  6bf88 utf8
+  6bfa0 utf-8
+  6ce28 zh-CHS
+  6d020 ar-SA
+  6d030 bg-BG
+  6d040 ca-ES
+  6d050 cs-CZ
+  6d060 da-DK
+  6d070 de-DE
+  6d080 el-GR
+  6d090 fi-FI
+  6d0a0 fr-FR
+  6d0b0 he-IL
+  6d0c0 hu-HU
+  6d0d0 is-IS
+  6d0e0 it-IT
+  6d0f0 nl-NL
+  6d100 nb-NO
+  6d110 pl-PL
+  6d120 pt-BR
+  6d130 ro-RO
+  6d140 ru-RU
+  6d150 hr-HR
+  6d160 sk-SK
+  6d170 sq-AL
+  6d180 sv-SE
+  6d190 th-TH
+  6d1a0 tr-TR
+  6d1b0 ur-PK
+  6d1c0 id-ID
+  6d1d0 uk-UA
+  6d1e0 be-BY
+  6d1f0 sl-SI
+  6d200 et-EE
+  6d210 lv-LV
+  6d220 lt-LT
+  6d230 fa-IR
+  6d240 vi-VN
+  6d250 hy-AM
+  6d260 az-AZ-Latn
+  6d278 eu-ES
+  6d288 mk-MK
+  6d298 tn-ZA
+  6d2a8 xh-ZA
+  6d2b8 zu-ZA
+  6d2c8 af-ZA
+  6d2d8 ka-GE
+  6d2e8 fo-FO
+  6d2f8 hi-IN
+  6d308 mt-MT
+  6d318 se-NO
+  6d328 ms-MY
+  6d338 kk-KZ
+  6d348 ky-KG
+  6d358 sw-KE
+  6d368 uz-UZ-Latn
+  6d380 tt-RU
+  6d390 bn-IN
+  6d3a0 pa-IN
+  6d3b0 gu-IN
+  6d3c0 ta-IN
+  6d3d0 te-IN
+  6d3e0 kn-IN
+  6d3f0 ml-IN
+  6d400 mr-IN
+  6d410 sa-IN
+  6d420 mn-MN
+  6d430 cy-GB
+  6d440 gl-ES
+  6d450 kok-IN
+  6d460 syr-SY
+  6d470 div-MV
+  6d480 quz-BO
+  6d490 ns-ZA
+  6d4a0 mi-NZ
+  6d4b0 ar-IQ
+  6d4c0 de-CH
+  6d4d0 en-GB
+  6d4e0 es-MX
+  6d4f0 fr-BE
+  6d500 it-CH
+  6d510 nl-BE
+  6d520 nn-NO
+  6d530 pt-PT
+  6d540 sr-SP-Latn
+  6d558 sv-FI
+  6d568 az-AZ-Cyrl
+  6d580 se-SE
+  6d590 ms-BN
+  6d5a0 uz-UZ-Cyrl
+  6d5b8 quz-EC
+  6d5c8 ar-EG
+  6d5d8 zh-HK
+  6d5e8 de-AT
+  6d5f8 en-AU
+  6d608 es-ES
+  6d618 fr-CA
+  6d628 sr-SP-Cyrl
+  6d640 se-FI
+  6d650 quz-PE
+  6d660 ar-LY
+  6d670 zh-SG
+  6d680 de-LU
+  6d690 en-CA
+  6d6a0 es-GT
+  6d6b0 fr-CH
+  6d6c0 hr-BA
+  6d6d0 smj-NO
+  6d6e0 ar-DZ
+  6d6f0 zh-MO
+  6d700 de-LI
+  6d710 en-NZ
+  6d720 es-CR
+  6d730 fr-LU
+  6d740 bs-BA-Latn
+  6d758 smj-SE
+  6d768 ar-MA
+  6d778 en-IE
+  6d788 es-PA
+  6d798 fr-MC
+  6d7a8 sr-BA-Latn
+  6d7c0 sma-NO
+  6d7d0 ar-TN
+  6d7e0 en-ZA
+  6d7f0 es-DO
+  6d800 sr-BA-Cyrl
+  6d818 sma-SE
+  6d828 ar-OM
+  6d838 en-JM
+  6d848 es-VE
+  6d858 sms-FI
+  6d868 ar-YE
+  6d878 en-CB
+  6d888 es-CO
+  6d898 smn-FI
+  6d8a8 ar-SY
+  6d8b8 en-BZ
+  6d8c8 es-PE
+  6d8d8 ar-JO
+  6d8e8 en-TT
+  6d8f8 es-AR
+  6d908 ar-LB
+  6d918 en-ZW
+  6d928 es-EC
+  6d938 ar-KW
+  6d948 en-PH
+  6d958 es-CL
+  6d968 ar-AE
+  6d978 es-UY
+  6d988 ar-BH
+  6d998 es-PY
+  6d9a8 ar-QA
+  6d9b8 es-BO
+  6d9c8 es-SV
+  6d9d8 es-HN
+  6d9e8 es-NI
+  6d9f8 es-PR
+  6da08 zh-CHT
+  6e860 af-za
+  6e870 ar-ae
+  6e880 ar-bh
+  6e890 ar-dz
+  6e8a0 ar-eg
+  6e8b0 ar-iq
+  6e8c0 ar-jo
+  6e8d0 ar-kw
+  6e8e0 ar-lb
+  6e8f0 ar-ly
+  6e900 ar-ma
+  6e910 ar-om
+  6e920 ar-qa
+  6e930 ar-sa
+  6e940 ar-sy
+  6e950 ar-tn
+  6e960 ar-ye
+  6e970 az-az-cyrl
+  6e988 az-az-latn
+  6e9a0 be-by
+  6e9b0 bg-bg
+  6e9c0 bn-in
+  6e9d0 bs-ba-latn
+  6e9e8 ca-es
+  6e9f8 cs-cz
+  6ea08 cy-gb
+  6ea18 da-dk
+  6ea28 de-at
+  6ea38 de-ch
+  6ea48 de-de
+  6ea58 de-li
+  6ea68 de-lu
+  6ea78 div-mv
+  6ea88 el-gr
+  6ea98 en-au
+  6eaa8 en-bz
+  6eab8 en-ca
+  6eac8 en-cb
+  6ead8 en-gb
+  6eae8 en-ie
+  6eaf8 en-jm
+  6eb08 en-nz
+  6eb18 en-ph
+  6eb28 en-tt
+  6eb38 en-us
+  6eb48 en-za
+  6eb58 en-zw
+  6eb68 es-ar
+  6eb78 es-bo
+  6eb88 es-cl
+  6eb98 es-co
+  6eba8 es-cr
+  6ebb8 es-do
+  6ebc8 es-ec
+  6ebd8 es-es
+  6ebe8 es-gt
+  6ebf8 es-hn
+  6ec08 es-mx
+  6ec18 es-ni
+  6ec28 es-pa
+  6ec38 es-pe
+  6ec48 es-pr
+  6ec58 es-py
+  6ec68 es-sv
+  6ec78 es-uy
+  6ec88 es-ve
+  6ec98 et-ee
+  6eca8 eu-es
+  6ecb8 fa-ir
+  6ecc8 fi-fi
+  6ecd8 fo-fo
+  6ece8 fr-be
+  6ecf8 fr-ca
+  6ed08 fr-ch
+  6ed18 fr-fr
+  6ed28 fr-lu
+  6ed38 fr-mc
+  6ed48 gl-es
+  6ed58 gu-in
+  6ed68 he-il
+  6ed78 hi-in
+  6ed88 hr-ba
+  6ed98 hr-hr
+  6eda8 hu-hu
+  6edb8 hy-am
+  6edc8 id-id
+  6edd8 is-is
+  6ede8 it-ch
+  6edf8 it-it
+  6ee08 ja-jp
+  6ee18 ka-ge
+  6ee28 kk-kz
+  6ee38 kn-in
+  6ee48 kok-in
+  6ee58 ko-kr
+  6ee68 ky-kg
+  6ee78 lt-lt
+  6ee88 lv-lv
+  6ee98 mi-nz
+  6eea8 mk-mk
+  6eeb8 ml-in
+  6eec8 mn-mn
+  6eed8 mr-in
+  6eee8 ms-bn
+  6eef8 ms-my
+  6ef08 mt-mt
+  6ef18 nb-no
+  6ef28 nl-be
+  6ef38 nl-nl
+  6ef48 nn-no
+  6ef58 ns-za
+  6ef68 pa-in
+  6ef78 pl-pl
+  6ef88 pt-br
+  6ef98 pt-pt
+  6efa8 quz-bo
+  6efb8 quz-ec
+  6efc8 quz-pe
+  6efd8 ro-ro
+  6efe8 ru-ru
+  6eff8 sa-in
+  6f008 se-fi
+  6f018 se-no
+  6f028 se-se
+  6f038 sk-sk
+  6f048 sl-si
+  6f058 sma-no
+  6f068 sma-se
+  6f078 smj-no
+  6f088 smj-se
+  6f098 smn-fi
+  6f0a8 sms-fi
+  6f0b8 sq-al
+  6f0c8 sr-ba-cyrl
+  6f0e0 sr-ba-latn
+  6f0f8 sr-sp-cyrl
+  6f110 sr-sp-latn
+  6f128 sv-fi
+  6f138 sv-se
+  6f148 sw-ke
+  6f158 syr-sy
+  6f168 ta-in
+  6f178 te-in
+  6f188 th-th
+  6f198 tn-za
+  6f1a8 tr-tr
+  6f1b8 tt-ru
+  6f1c8 uk-ua
+  6f1d8 ur-pk
+  6f1e8 uz-uz-cyrl
+  6f200 uz-uz-latn
+  6f218 vi-vn
+  6f228 xh-za
+  6f238 zh-chs
+  6f248 zh-cht
+  6f258 zh-cn
+  6f268 zh-hk
+  6f278 zh-mo
+  6f288 zh-sg
+  6f298 zh-tw
+  6f2a8 zu-za
+  6ffc0 CONOUT$
+  8177a WEVT_TEMPLATE
+  81796 RESNAME
+  81844 Log Always
+  81864 Critical
+  81880 Error
+  81894 Warning
+  818ac Information
+  818cc Application
+  819b9 	EventData
+  819db Data
+  819ee Name
+  819fa 	stringPtr
+  81a30 stringPtr
+  81a58 IpfSvcEtwProvider
+  81aa4 win:LogAlways
+  81aec Default
+  81bb0 Application
+  81c09 	EventData
+  81c2b Data
+  81c3e Name
+  81c4c Message
+  81c7c Message
+  81ca0 IPFSVC
+  81cfc win:Critical
+  81d1c win:Error
+  81d34 win:Warning
+  81d50 win:Informational
+  81ed6 VS_VERSION_INFO
+  81f32 StringFileInfo
+  81f56 040904B0
+  81f6e CompanyName
+  81f88 Intel Corporation
+  81fb2 FileDescription
+  81fd4 Intel(R) Innovation Platform Framework Service Container
+  8204e FileVersion
+  82068 1.0.11404.39881
+  8208e InternalName
+  820a8 ipfsvc.exe
+  820c6 LegalCopyright
+  820e4 Copyright (c) 2013-2023 Intel Corporation All Rights Reserved
+  82166 OriginalFilename
+  82188 ipfsvc.exe
+  821a6 ProductName
+  821c0 Intel(R) Innovation Platform Framework
+  82216 ProductVersion
+  82234 1.0.11404.39881
+  8225a VarFileInfo
+  8227a Translation
+  8305f <<<Obsolete>>
+  86767 SubC
+  86bcf "Intel Corporatio
+  87a65 SubC

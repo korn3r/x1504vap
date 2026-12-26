@@ -1,0 +1,1960 @@
+=== ASCII strings ===
+     4d !This program cannot be run in DOS mode.
+     f7 nRich
+    218 .text
+    23f `.rdata
+    267 @.data
+    290 .pdata
+    2b7 @_RDATA
+    2df @.rsrc
+    307 @.reloc
+    430 @USWH
+    44c E?E3
+    53f D$0H
+    548 D$(H
+    551 D$ L
+    5c5 M?H3
+    5e0 @SWH
+    5f3 D$`L
+    62b D$X]
+    630 f;D$Xu
+    663 D$PL
+    668 L$PH
+    66d D$XI
+    675 D$8H
+    6ab L$`H3
+    731 L$(H3
+    74c D$ H
+    761 D$ H
+    772 ;CXw
+    77d CPH+
+    788 D$ u
+    85d 9qPt3
+    9cb \$0H
+    9d0 l$8H
+    9d5 t$@H
+    a02 D;JXw
+    a17 B$D;
+    aca QhE3
+    b23 D9KXuB
+    b38 K@L+
+    b97 WATAUAVAWD
+    ba2 d$XI
+    baa l$PE3
+    bb2 L$hE3
+    bdc ;D$`s}9D$XH
+    bf0 #D$`
+    c69 \$0H
+    c6e l$8H
+    c73 t$HA_A^A]A\_
+    c85 UVWATAUAVAWH
+    d29 |$(H
+    d32 D$$I
+    d92 D$,B
+    e0c |$(H
+    e1a D$,A
+    e5f @A_A^A]A\_^]
+    e75 SUVWATAUAVAWH
+    eee C8H#
+    f85 D$(H
+    fef D$@L
+    ff4 \$`H
+    ff9 l$PD
+    ffe T$DH
+   1003 D$XE
+   1030 L$XM
+   1053 D$HH
+   107e t$PB
+   10f3 D$@L
+   10f8 \$`D
+   1106 D$HA
+   1142 xA_A^A]A\_^][
+   1155 SUVWATAUAVAWH
+   123e t'D;w
+   12c3 D$(H
+   1315 \$DH
+   131a T$XH
+   131f l$PI
+   132a D$@E
+   1360 D$XL
+   1383 D$HH
+   13b0 d$PB
+   1427 D$@D
+   1435 D$HA
+   146f hA_A^A]A\_^][
+   1485 UVWATAUAVAWH
+   156b t'D;w
+   15e0 W0E;
+   1601 L$`H
+   1606 T$xD
+   160b L$pI
+   1686 L$`H
+   168b T$xD
+   16ca \$hH
+   16d0  A_A^A]A\_^]
+   1734 D$(H
+   1765 \$PH
+   17a2 C8D3
+   17f0 D$(H
+   1825 \$PH
+   18dd D$(H
+   1912 \$PH
+   1917 l$XH
+   191c t$`H
+   19eb \$0H
+   19f0 t$8H
+   1a06 SUVWATAUAVAWH
+   1a73 L$4H
+   1a94 D$0D
+   1aa8 \$8H
+   1b25 9\$ t7H
+   1b34 L$4H
+   1b3c DD$(
+   1b4c #T$0
+   1e6e H#L$(H+
+   221e L\ A
+   225f D\ A
+   2283 L\ C
+   2289 T\8A
+   22cc D\8A
+   232e H#L$(H+
+   239a L\PD;
+   23f5 L\PC
+   23fb L\hD;
+   2cd4 L$ A
+   2d22 HA_A^A]A\_^][
+   2d4b \$(A
+   2de1 s L;
+   2e86 y I;
+   2e9f +A@;
+   2eab Q@D+
+   2f12 K(D+C@H+
+   2f40 u29CDu
+   2f4a 9C@r
+   2f5d H9{(s
+   2f63 H9s0s	
+   2f76 \$0H
+   2f7b t$8H
+   2f9d x ATAUAVAWD
+   302b 9kDu
+   3030 9k@tBH
+   3054 D#C@
+   30ea KHH9K(s
+   3120 ,FE;
+   3185 D~ D+
+   31e2 \N8D+
+   325d s	L;
+   3273 \NPD+
+   32ad LNhD+
+   355f \$(H
+   3564 l$0H
+   3569 t$8H
+   356e |$@A_A^A]A\
+   358b WATAUAVAWH
+   359a l$xE3
+   35eb D9cd
+   35f5 D8ch
+   3638 K<vE
+   369c L9k(
+   36ee C0I+
+   3770 riD+
+   37e6 D9c<u	
+   37fe D9c<t
+   3816 \$PH
+   381b l$XH
+   3820 t$`H
+   3826  A_A^A]A\_
+   38d8 ;{`t?H
+   3920 \$0H
+   392c @USVWATAUAVAWH
+   398d L$0L
+   3996 T$HL
+   39a9 T$0H
+   39be D$0L
+   39d7 L$@H
+   39dc D$@L
+   3a13 T$HH
+   3a37 A_A^A]A\_^[]
+   3abd \$0H
+   3ac2 t$8H
+   3b25 H;B0v$A
+   3b34 9B0v
+   3b3e 9B0v	
+   3bae D9R }
+   3bbb D9R$u
+   3bd2 B$D9R,}
+   3ceb \$pH
+   3d11 I0H+
+   3d3c \$0H
+   3d94 H;K u
+   3dbd H;C u
+   3dd4 \$0H
+   3e75 \$0H
+   3e7a t$8H
+   3f17 WATAUAVAWH
+   40f3 \$PH
+   40f8 l$XH
+   40fd t$`H
+   4103  A_A^A]A\_
+   41d9 SUVWATAUAVAWH
+   4282 |$pD
+   4361 (A_A^A]A\_^][
+   43c0 ;wHt
+   4412 \$0H
+   4417 l$8H
+   441c t$@H
+   4431 USVWATAUAVAWH
+   4450 q09qLu
+   44c8 E: uIA
+   4532 A;~Hr(
+   4560 A;^H
+   45ba s	E:
+   45f1 FhA#V`
+   465e VDE3
+   46e5 ugD9]
+   4a0b D;Uwt
+   4a53 A;FH
+   4c76 A#V`I
+   4d2f UwE+
+   4d54 E9^@
+   4d5d F^@D
+   4e18 NHD;
+   51cd A#F`A
+   5349 s%fA
+   5613 A#F`
+   572f s*fA
+   5765 EwD;E
+   591a A_A^A]A\_^[]
+   5935 p WATAUAVAWH
+   594a D9yLu
+   59f6 ;sHsOA;
+   5a11 ;{HrZ
+   5b57 r	D;
+   5c27 \$XH
+   5c2c l$`H
+   5c31 t$hH
+   5c37  A_A^A]A\_
+   5c99 x AWH
+   5dc2 GxA;
+   5e44 \$0H
+   5e49 l$8H
+   5e4e t$@H
+   5e53 |$HH
+   5f7a \$ UVWATAUAVAWH
+   62a3 A_A^A]A\_^]
+   62c1 ` UAVAWH
+   642b \$`L
+   644c A_A^]
+   6496 \$ D
+   64a2 UVWATAUAVAWH
+   65c3 K09K4u
+   65fd T$pD
+   6605 SDE#
+   667f KDL+
+   683e l$pH
+   6a25 l$pH
+   6a2d L$`A
+   6bf3 T$`E
+   6c37 KxA;
+   6deb l$pE
+   6df1 D)kL
+   6e91 +D$h=
+   6eba +D$hH
+   6ecf \$xH
+   6ed5  A_A^A]A\_^]
+   705b @ I+
+   7062 A!HLA
+   712c \$0H
+   7131 l$8H
+   7136 t$@H
+   7320 \$@H
+   7325 t$HH
+   7370 \$0H
+   7435 s WH
+   7448 D$@H
+   74e8 D$0H)
+   74ff L$@H3
+   750c \$hH
+   7511 t$xH
+   752b WAVAWH
+   759e t$ M
+   75fa \$PI
+   760c A_A^_
+   76bc |$ AVH
+   76e2 D$@@
+   77a6 \$0H
+   77ab t$8H
+   77b0 |$HH
+   77e3 \$@H
+   785e VWAVH
+   7971 \$xH
+   7977 @A^_^
+   79ab \$0H
+   79b0 t$8H
+   7a2c D$8H
+   7a38 D$8H
+   7a56 D$@H
+   7b14 D$(H
+   7b20 D$(H
+   7b6b T$0H
+   7b86 \$ WH
+   7ba0 T$PH
+   7bbc L$XH
+   7bc1 T$PL
+   7bc9 L$0L
+   7bd1 L$`H
+   7bd6 L$(3
+   7be8 \$hH
+   7bf4 @SVWH
+   7c13 T$`H
+   7c2c L$hH
+   7c31 T$`L
+   7c39 L$0L
+   7c41 L$pH
+   7c46 L$(3
+   7c60 @_^[
+   7c6a \$ UH
+   7cb8 M H1E
+   7cce  H3E H3E
+   7d01 \$HH
+   7d67 t!eH
+   7e68 L$PH
+   7e6d \$0H
+   7e72 l$8H
+   7e77 t$@H
+   7fb3 uxHc
+   7fd7 uTL+
+   811e L$0L
+   812d L$(H
+   8136 L$ 3
+   814a L$PH
+   819a D$PH
+   819f D$@H
+   81ab D$H3
+   8217 \$0H
+   8253 \$0H
+   8285 ntelA
+   828c GenuD
+   82a3 ineI
+   82cf t(=`
+   82d6 t!=p
+   82e6  w$H
+   838e T$ H
+   8393 D$ "
+   83dd D$ $
+   83f5 \$(3
+   83fc t$0H
+   84ee 9csm
+   84fc A - 
+   850f t7HcP
+   85f1 t=L;
+   8694 ffff
+   86c2 ffffff
+   8871 \$0H
+   8876 t$8H
+   899f  v.H+
+   8d86 L$0H
+   8d8b T$8D
+   8d90 D$@H
+   8daa T$8H
+   8dd6 L$0H
+   8ddb T$8D
+   8de0 D$@H
+   8e06 L$0H
+   8e0b T$8H
+   8e10 T$8H
+   8e36 L$0H
+   8e3b T$8L
+   8e40 D$@D
+   8e45 L$HE
+   8e64 T$8A
+   8eea UWAVH
+   8f23 L$pA
+   8f44 D$pH
+   8f49 D$HH
+   8f68 T$@I
+   8f84 L$XH
+   8f89 T$@L
+   8f91 L$0M
+   8f99 L$`H
+   8f9e L$(H
+   8fa7 L$ 3
+   8fcc t$pH
+   9036 A^_]
+   907c T$`D
+   9084 T$ L
+   9098 \$@H
+   909d l$HH
+   90a2 t$PH
+   90d2 L$`I
+   90e1 D$`H
+   91e9 \$0H
+   9285 \$0H
+   928a l$8H
+   928f t$@H
+   92cc \$0H
+   945b \$0H
+   9460 l$8H
+   9465 t$@H
+   9477 L$ WH
+   949f \$0H
+   95aa u3HcH<H
+   9623 \$`H
+   9644 t(eH
+   96a8 L$8H
+   96c7 L$8H
+   9719 x ATAVAWH
+   9727 |$`M
+   9847 < t=<	t9
+   98aa \$@H
+   98af l$HH
+   98b4 t$PH
+   98b9 |$XH
+   98bf  A_A^A\
+   992d UVWAVAWH
+   9995 @8>u
+   99ab D$ E3
+   9a66 H9:t
+   9a72 H98u
+   9aa5 0A_A^_^]
+   9abc H9=e;
+   9b13 \$0H
+   9b2b WAVAWH
+   9b91 A84.u
+   9b9a <=t5
+   9bf5 \$PH
+   9bfd t$`H
+   9c02 l$XH
+   9c08 0A_A^_
+   9c14 t$ E3
+   9c5c \$0H
+   9ce7 L$ WH
+   9d12 \$0H
+   9d2b WAVAWH
+   9e1b \$@H
+   9e20 l$HH
+   9e25 t$PH
+   9e2b  A_A^_
+   9e59 D$PI
+   a1de \$0H
+   a1e6 t$8H
+   a28b t7SH
+   a32f L$ WH
+   a35e \$0H
+   a36f L$ WH
+   a39c \$0H
+   a3af L$ WH
+   a3e4 \$0H
+   a3f7 L$ WH
+   a446 \$0H
+   a696 \$0H
+   a7a4 \$0H
+   a7a9 t$8H
+   a915 \$0H
+   a923 t$8H
+   aa6d \$0eH
+   aa7b H 9Y
+   ab45 x AVH
+   ab5b u"8Z(t
+   ab81 uUH9Z
+   ab87 uF8Z(t
+   abdd \$(L
+   ac17 vC8_(t
+   ac65 L$(L
+   ac6f D$ A
+   ac96 \$@H
+   ac9b t$PH
+   aca0 |$XH
+   acbd x AVH
+   acd3 u"8Z(t
+   acfa uTH9Z
+   ad00 uF8Z(t
+   ad52 \$8A
+   ad5b \$0L
+   ad62 \$(3
+   ad9b vB8_(t
+   ade9 \$8L
+   adf1 \$03
+   adf7 L$(A
+   ae22 \$PH
+   ae27 t$`H
+   ae2c |$hH
+   ae42 UVWATAUAVAWH
+   ae91 EP*?H
+   aef4 }PI+
+   af6c UXM;
+   af86 C8<(u
+   afc2 EXM;
+   b01f `A_A^A]A\_^]
+   b031 |$ E3
+   b053 WATAUAVAWH
+   b075 @84)u
+   b093 \$`H
+   b098 l$hH
+   b09d t$pH
+   b0a3 0A_A^A]A\_
+   b110 H97u+A
+   b13f mL+7H
+   b1bb t$ E3
+   b1ce \$ UVWATAUAVAWH
+   b213 ,/<-w
+   b28b L$0H
+   b2a9 D$8A
+   b2b8 @8|$Ht
+   b2d9 @8|$Ht
+   b2f4 @8|$Ht
+   b321 |$(H
+   b326 |$ H
+   b35d M+4$I
+   b369 |$pH
+   b36e L$PH
+   b373 |$xH
+   b38d D$XD9x
+   b396 @8|$ht
+   b3b7 @8|$ht
+   b3d2 @8|$ht
+   b3ea T$pH
+   b40d t <.u
+   b46b t)I+
+   b4ce A_A^A]A\_^]
+   b508 8Z(t
+   b524 u0H9Z
+   b52a u"8Z(t
+   b558 \$8A
+   b561 \$0L
+   b568 \$(3
+   b59f 8_(t
+   b5b3 \$8L
+   b5bb \$03
+   b5e7 \$PH
+   b5ec t$`H
+   b65a L$ H
+   b662 \$@3
+   b669 D$HH
+   b66e D$XH
+   b682 D$(A
+   b6af 8D$8t
+   b6e1 T$@H
+   b6ef D$`H
+   b71f L$ WH
+   b8c9 \$0H
+   b9d1 \$0H
+   b9d6 l$8H
+   b9db t$@H
+   ba4c D$VH
+   ba55 D$p 
+   bac5 D$8H
+   bacd t$0H
+   bafb D$8H
+   bb06 t$0H
+   bbcf L$ L
+   bbd7 UVWH
+   bccc \$`H
+   bcd2 @_^]
+   bdd2 \$0H;
+   bdf4 L$0H;
+   be2c \$8H
+   be31 t$@H
+   bec1 UVWATAUAVAWH
+   bedc D$8H
+   bfa9 L$&8\$&t,8Y
+   c08f t>8Z
+   c152 L$8H3
+   c168 @A_A^A]A\_^]
+   c1b1 D$(H
+   c1df \$PH
+   c1e4 t$XH
+   c259 *u/3
+   c305 D$HE
+   c30d L$@L
+   c326 D$HL
+   c32e L$@E
+   c355 x AVH
+   c375 fD90t
+   c382 fD94Fu
+   c391 fD96u
+   c399 t$8H+
+   c3a1 t$0H
+   c3b3 t$(3
+   c3ba t$ 3
+   c3dd t$8D
+   c3e5 t$0L
+   c3ec l$(3
+   c429 \$PH
+   c431 t$`H
+   c436 l$XH
+   c43b |$hH
+   c4ca \$0H
+   c4cf l$8H
+   c4d4 t$@H
+   c4ef WATAUAVAWH
+   c69b \$PH
+   c6a0 l$XH
+   c6a5 t$`H
+   c6ab  A_A^A]A\_
+   c864 \$0H
+   c8c3 \$0H
+   c8c8 t$8H
+   c92e D$@L
+   c936 L$8H
+   c94e L$(H
+   c95b L$ H
+   c99d \$`H
+   c9a2 l$hH
+   c9a7 t$pH
+   c9f7 \$0H
+   cacd x AVH
+   cae5 fD9t$b
+   caf3 D$hH
+   cbbd x AVH
+   cc9f \$0H
+   cca4 l$8H
+   cca9 t$@H
+   ccae |$HH
+   cd7b t1H;
+   cdb2 \$0H
+   cdb7 t$8H
+   ce6f L$ WH
+   cea4 \$0H
+   cec5 D$8I
+   cecd D$@I
+   cf02 \$ VWATAUAVH
+   cf16 D!l$xA
+   cf94 @A^A]A\_^
+   d06d D$0I
+   d0ba D$(H;
+   d1cb L$ WH
+   d255 \$0H
+   d267 L$ VWAVH
+   d294 \$8I;
+   d2a5 D$ H
+   d2e4 D$ L
+   d2e9 D$@H
+   d2ee D$HH
+   d2f3 L$PH
+   d2f8 T$XH
+   d2fd D$ H
+   d302 D$(H
+   d307 D$0L
+   d30c L$(L
+   d311 D$@H
+   d316 T$0H
+   d33a `A^_^
+   d394 EE(H
+   d40c \$0H
+   d411 t$8H
+   d481 x AVH
+   d512 N0E3
+   d576 \$0H
+   d57b l$8H
+   d580 t$@H
+   d585 |$HH
+   d635 @8*u
+   d6a1 @8l$Ht
+   d6ce L$8D
+   d6d9 ~/A;
+   d6f4 D$(H
+   d711 r>@8o
+   d730 D$(A
+   d739 D$8H
+   d76f \$`H
+   d774 l$hH
+   d779 t$pH
+   d828 L$ WH
+   d84b \$ H
+   d85a H93t
+   d87c \$@H
+   d881 t$HH
+   d8b5 D$8I
+   d8bd D$@I
+   d8db T$0H
+   d8e7 L$0H
+   d8f4 D$0H
+   daf3 \$0H
+   daf8 l$8H
+   dafd t$@H
+   db37 t0SH
+   dc9b \$0H
+   dd08 \$0H
+   dd20 ATAUAVH
+   ddb2 L$ fff
+   de40 L$ H
+   dfce s I+
+   e01c L$ |+L;
+   e038 L$ I;
+   e063 L$ L;
+   e0b6 A^A]A\
+   e0f8 \$0A
+   e1a4 D$@3
+   e217 L$@H3
+   e652 L$0H
+   e69b \$PH
+   e6a4 @UATAUAVAWH
+   e6b4 l$0H
+   e769 \$0H
+   e7ab t$(M
+   e80d M H3
+   e825 e0A_A^A]A\]
+   e834 @UATAUAVAWH
+   e844 l$PH
+   e861 Hc]`M
+   e90d t$PH
+   e94a d$(D
+   e9e3 D$(I
+   ea19 tSH;
+   ea41 \$PH
+   ea91 |$(I
+   eaad H!T$0D
+   eac0 ue!T$(H!T$ 
+   eb1d A_A^A]A\]
+   eb28 D$(H
+   eb7e D$@L
+   eb8f D$8H
+   eb9d D$0H
+   ebd2 \$pI
+   ec84 \$0H
+   ecfb WAVAWH
+   ed84 \$@H
+   ed89 l$HH
+   ed8e t$PH
+   ed94  A_A^_
+   ee2b \$0H
+   ee33 t$@H
+   ee38 l$8H
+   ee86 \$0H
+   ee8b t$8H
+   eec8 \$@H
+   eecd t$HH
+   eed2 |$PH
+   eef1 \$ ;
+   f032 \$0H
+   f037 t$8H
+   f03c |$@H
+   f070 s*Hc
+   f0c7 L$ WH
+   f143 \$0H
+   f1a2 T$XL
+   f1a7 L$PH
+   f1ac T$XH
+   f1b1 D$ L
+   f1b6 D$ H
+   f1e5 UVWATAUAVAWH
+   f266 L$XE3
+   f2a6 L$DD
+   f2d3 D8\0>t
+   f46b H}-H
+   f4a0 L$HH
+   f4bf D$HH
+   f4c4 \$8H
+   f4cd \$0E
+   f4f7 L$LD
+   f4ff \$ H
+   f527 9t$L
+   f542 L$Lf
+   f547 D$DE
+   f550 \$ H
+   f59f ~-H+
+   f66e L$@D8]
+   f6ae A_A^A]A\_^]
+   f6c4 L$@8]
+   f6d6 VWAV
+   f736 \$@H;
+   f76a D$@+
+   f771 L$0D
+   f779 T$@I
+   f7c9 A^_^
+   f7da VWAV
+   f83e \$@H;
+   f87f D$@H+
+   f887 L$0H
+   f8e4 A^_^
+   f8f6 VWATAVAW
+   f961 D$PI;
+   f99e L$PH
+   f9a9 D$PH+
+   f9b0 D$(U
+   f9c4 L$ D
+   f9f4 L$@D
+   fa0e t$@;
+   fa53 A_A^A\_^
+   fa6a WATAUAVAWH
+   fb31 \$XH
+   fb36 t$`H
+   fb3c  A_A^A]A\_
+   fb4a \$ UVWATAUAVAWH
+   fd6b H!D$ H
+   fe1e `A_A^A]A\_^]
+   fe4c \$$;
+   fe55 tmHc
+   fe8c D$ H
+   fecf D$ H
+   fed4 \$@H
+   ff40 s&Hc
+   ff9f D$(H
+  10012 WATAUAVAWH
+  10046 D8/u
+  10075 L$PH
+  10112 \$XH
+  10117 l$`H
+  1011d  A_A^A]A\_
+  1012b D8/u
+  101a5 K H;
+  101b7 K(H;
+  101c9 K0H;
+  101db K8H;
+  101ed K@H;
+  101ff KHH;
+  10211 KhH;
+  10223 KpH;
+  10235 KxH;
+  1028f tfSH
+  102d0 KXH;
+  102e2 K`H;
+  10342 \$0H
+  10347 t$8H
+  1044a \$0H
+  1044f l$8H
+  104ff D$HH
+  10523 D$HH
+  1054f \$0H
+  10554 t$8H
+  1061e \$0H
+  10654 \$8H
+  10691 UVWAVAWH
+  106a8 D$0E3
+  106f5 fE9S
+  10845 L$0H3
+  10852 \$xH
+  10858 @A_A^_^]
+  108a7 T-Cw
+  108af /-;w
+  108e3 /5wx
+  10915 /%ex
+  109e9 ot$ H
+  109f2 ffffff
+  10abe ot$ H
+  10b62 ot$ H
+  10b93 /-Wt
+  10ca6 ot$ H
+  10d2c Y%^s
+  10d50 ot$ H
+  10da8 ot$ H
+  10db1 fffffff
+  10dd6 ot$ H
+  10de7 t'H;
+  10e12 ot$ H
+  10e33 \$0D
+  10e3b \$(H
+  10f3c \$PH
+  10f41 t$`H
+  10f53 L$ WH
+  10fb4 \$0H
+  1101e T$XL
+  11023 L$PH
+  11028 T$XH
+  1102d D$ L
+  11032 D$ H
+  11118 \$0H
+  1119c D$@H
+  1124d t$83
+  11267 USVWAVH
+  112a9 D$@H
+  112b4 D$PH
+  112ed D$HH
+  112f2 D$(H
+  112f7 T$@H
+  11303 L$`H
+  1131f D$@M
+  11366 D$HH
+  11384 A^_^[]
+  113d3 T$ H
+  113d8 D$ D
+  11472 D$8A
+  11482 D$("
+  1149c t$xL
+  114ad (t$PH
+  1152b D$xH
+  11530 D$(H
+  11535 D$pH
+  116aa t>H=
+  116b2 t&H=
+  11725 !P H
+  11741 !P`H
+  1175a A A#
+  11781 B`A#
+  11842 \$8H
+  11847 t$@H
+  1184c |$HH
+  118af t$ WH
+  11916 \$@H
+  1191b t$HH
+  11bbe T$ L
+  11bf8 @SUH
+  11c20 8csm
+  12b30 __based(
+  12b40 __cdecl
+  12b48 __pascal
+  12b58 __stdcall
+  12b68 __thiscall
+  12b78 __fastcall
+  12b88 __vectorcall
+  12b98 __clrcall
+  12ba4 __eabi
+  12bb0 __swift_1
+  12bc0 __swift_2
+  12bd0 __ptr64
+  12bd8 __restrict
+  12be8 __unaligned
+  12bf8 restrict(
+  12c04  new
+  12c10  delete
+  12c38 operator
+  12cc0 `vftable'
+  12cd0 `vbtable'
+  12ce0 `vcall'
+  12ce8 `typeof'
+  12cf8 `local static guard'
+  12d10 `string'
+  12d20 `vbase destructor'
+  12d38 `vector deleting destructor'
+  12d58 `default constructor closure'
+  12d78 `scalar deleting destructor'
+  12d98 `vector constructor iterator'
+  12db8 `vector destructor iterator'
+  12dd8 `vector vbase constructor iterator'
+  12e00 `virtual displacement map'
+  12e20 `eh vector constructor iterator'
+  12e48 `eh vector destructor iterator'
+  12e68 `eh vector vbase constructor iterator'
+  12e90 `copy constructor closure'
+  12eb0 `udt returning'
+  12ec4 `RTTI
+  12ed0 `local vftable'
+  12ee0 `local vftable constructor closure'
+  12f04  new[]
+  12f10  delete[]
+  12f20 `omni callsig'
+  12f30 `placement delete closure'
+  12f50 `placement delete[] closure'
+  12f70 `managed vector constructor iterator'
+  12f98 `managed vector destructor iterator'
+  12fc0 `eh vector copy constructor iterator'
+  12fe8 `eh vector vbase copy constructor iterator'
+  13018 `dynamic initializer for '
+  13038 `dynamic atexit destructor for '
+  13060 `vector copy constructor iterator'
+  13088 `vector vbase copy constructor iterator'
+  130b8 `managed vector copy constructor iterator'
+  130e8 `local static thread guard'
+  13108 operator "" 
+  13118 operator co_await
+  13130 operator<=>
+  13140  Type Descriptor'
+  13158  Base Class Descriptor at (
+  13178  Base Class Array'
+  13190  Class Hierarchy Descriptor'
+  131b0  Complete Object Locator'
+  131d0 `anonymous namespace'
+  13450 CorExitProcess
+  13b70 AreFileApisANSI
+  13b88 FlsAlloc
+  13ba0 FlsFree
+  13bb0 FlsGetValue
+  13bc8 FlsSetValue
+  13be0 InitializeCriticalSectionEx
+  13c08 LCMapStringEx
+  13c20 LocaleNameToLCID
+  13c38 AppPolicyGetProcessTerminationMethod
+  13f3c Sunday
+  13f44 Monday
+  13f50 Tuesday
+  13f58 Wednesday
+  13f68 Thursday
+  13f74 Friday
+  13f80 Saturday
+  13fc0 January
+  13fc8 February
+  13fd4 March
+  13fdc April
+  13fe4 June
+  13fec July
+  13ff4 August
+  14000 September
+  14010 October
+  14018 November
+  14028 December
+  14040 MM/dd/yy
+  14050 dddd, MMMM dd, yyyy
+  14068 HH:mm:ss
+  14680  !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  14800  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+  17d20 UUUUUU
+  17d50 UUUUUU
+  17dd1 TUUUU
+  17df4 #Ib?
+  1866f =imb;D
+  18677 =W>6
+  1873a :		r
+  1875f >[^j
+  18767 >Kb|
+  187a6 +>De
+  187da 1<.	/>:
+  18819 11Y@
+  1881e />58d%
+  18834 MJ$>
+  1884f >cQ6
+  18856 !>6'Y
+  18867 >jtm}S
+  1889f >77:
+  188be )>6{1n
+  188ca r	Vr.>T
+  188dc +f)>0'
+  1892b Lj[;>
+  1894e 3>fvw
+  1895c ;H9>&X
+  18982 *StO9>T
+  189ae .>Tu
+  189b4 .(!>
+  189cc n03>Pu
+  18a46 />	V
+  18a4d S9>H
+  18a94 x.&>
+  18aa2 K~Je#>!
+  18ab4 -/!>
+  18ac6 (>aI
+  18acf =cQ6
+  18adb +M<7>
+  18aee *>f[
+  18afc o ->
+  18b1c l(>>
+  18b25 c(>\,
+  18b34 ET5>
+  18b3e ;>9l
+  18b54 mG4>
+  18b7b bp(=>?g
+  18b8c 36,>
+  18bdd 37>k
+  18c0c ~X3>
+  18c1e 6>J`
+  18c26 ?>!T
+  18c3c BC?>6t9^	c:>
+  18c5d 8'>0
+  18c81 '._M
+  18c8f =4<,
+  18c95 BF>^G
+  18ca5 K&>.yC
+  18cb4  'L>[
+  18cbc .xJ>Hf
+  18cc3 y\PD>!
+  18cd2 |b=})>
+  18ce3 c [1>H'
+  18cf4 dL?>
+  18d22 uzKs@>
+  18d3e 3>N;kU
+  18d6c 	kE>fvw
+  18d85 eF>t
+  18d96 L>ev
+  18dae A>pP&
+  18db4 V6E>`"(5
+  18dfd ,=>B
+  18e06 ">}t
+  18e2c 0iN>/
+  18e3c +h->|
+  18e4e @>%>b
+  18e8f ?qBJ
+  18fd2 l@6 
+  19047 ?-hk
+  19119 OZQ%
+  19209 -)4d
+  1924f ?:kP<
+  1925f ?UUUUUU
+  192e7 ?f`Y4
+  19317 ?QY^&
+  19357 ?U)#
+  1950f ?ysB
+  19537 ?$G4
+  1954f ?30]
+  19647 ?7zQ6$
+  19670 log10
+  196c0 							
+  198b0 RSDS\
+  198c8 C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_CMP\Sources\win\projs\x64\Win10Release\ipf_cmp.pdb
+  19940 GCTL
+  1994c .text$mn
+  19960 .text$mn$00
+  19974 .text$x
+  19984 .idata$5
+  19998 .00cfg
+  199a8 .CRT$XCA
+  199bc .CRT$XCZ
+  199d0 .CRT$XIA
+  199e4 .CRT$XIC
+  199f8 .CRT$XIZ
+  19a0c .CRT$XPA
+  19a20 .CRT$XPX
+  19a34 .CRT$XPXA
+  19a48 .CRT$XPZ
+  19a5c .CRT$XTA
+  19a70 .CRT$XTZ
+  19a84 .gfids
+  19a94 .rdata
+  19aa4 .rdata$zzzdbg
+  19abc .rtc$IAA
+  19ad0 .rtc$IZZ
+  19ae4 .rtc$TAA
+  19af8 .rtc$TZZ
+  19b0c .xdata
+  19b1c .edata
+  19b2c .idata$2
+  19b40 .idata$3
+  19b54 .idata$4
+  19b68 .idata$6
+  19b7c .data
+  19b8c .bss
+  19b9c .pdata
+  19bac _RDATA
+  19bbc .rsrc$01
+  19bd0 .rsrc$02
+  1a93c ipf_cmp.dll
+  1a948 IpfCompress
+  1a954 IpfDecompress
+  1abd0 KERNEL32.dll
+  1abe0 __C_specific_handler
+  1abf8 RtlCaptureContext
+  1ac0c RtlLookupFunctionEntry
+  1ac26 RtlVirtualUnwind
+  1ac3a UnhandledExceptionFilter
+  1ac56 SetUnhandledExceptionFilter
+  1ac74 GetCurrentProcess
+  1ac88 TerminateProcess
+  1ac9c IsProcessorFeaturePresent
+  1acb8 QueryPerformanceCounter
+  1acd2 GetCurrentProcessId
+  1ace8 GetCurrentThreadId
+  1acfe GetSystemTimeAsFileTime
+  1ad18 InitializeSListHead
+  1ad2e IsDebuggerPresent
+  1ad42 GetStartupInfoW
+  1ad54 GetModuleHandleW
+  1ad68 InterlockedFlushSList
+  1ad80 GetLastError
+  1ad90 SetLastError
+  1ada0 FlsAlloc
+  1adac FlsGetValue
+  1adba FlsSetValue
+  1adc8 FlsFree
+  1add2 EnterCriticalSection
+  1adea LeaveCriticalSection
+  1ae02 InitializeCriticalSectionEx
+  1ae20 DeleteCriticalSection
+  1ae38 RaiseException
+  1ae4a ExitProcess
+  1ae58 FreeLibrary
+  1ae66 GetModuleHandleExW
+  1ae7c GetProcAddress
+  1ae8e GetModuleFileNameW
+  1aea4 HeapFree
+  1aeb0 HeapAlloc
+  1aebc FindClose
+  1aec8 FindFirstFileExW
+  1aedc FindNextFileW
+  1aeec IsValidCodePage
+  1aefe GetACP
+  1af08 GetOEMCP
+  1af14 GetCPInfo
+  1af20 GetCommandLineA
+  1af32 GetCommandLineW
+  1af44 MultiByteToWideChar
+  1af5a WideCharToMultiByte
+  1af70 GetEnvironmentStringsW
+  1af8a FreeEnvironmentStringsW
+  1afa4 InitializeCriticalSectionAndSpinCount
+  1afcc TlsAlloc
+  1afd8 TlsGetValue
+  1afe6 TlsSetValue
+  1aff4 TlsFree
+  1affe LoadLibraryExW
+  1b010 LCMapStringW
+  1b020 GetProcessHeap
+  1b032 GetStdHandle
+  1b042 GetFileType
+  1b050 GetStringTypeW
+  1b062 HeapSize
+  1b06e HeapReAlloc
+  1b07c SetStdHandle
+  1b08c FlushFileBuffers
+  1b0a0 WriteFile
+  1b0ac GetConsoleOutputCP
+  1b0c2 GetConsoleMode
+  1b0d4 SetFilePointerEx
+  1b0e8 CreateFileW
+  1b0f6 CloseHandle
+  1b104 WriteConsoleW
+  1b2da                           
+  1b3ba abcdefghijklmnopqrstuvwxyz
+  1b3da ABCDEFGHIJKLMNOPQRSTUVWXYZ
+  1b4f2                           
+  1b5e1 abcdefghijklmnopqrstuvwxyz
+  1b601 ABCDEFGHIJKLMNOPQRSTUVWXYZ
+  1d270 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+  1d2a9 <assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion='1.0'>
+  1d2f4   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+  1d32c     <security>
+  1d33c       <requestedPrivileges>
+  1d359         <requestedExecutionLevel level='asInvoker' uiAccess='false' />
+  1d3a1       </requestedPrivileges>
+  1d3bf     </security>
+  1d3d0   </trustInfo>
+  1d3e0 </assembly>
+  1dc42 j0h03
+  1dc79 >010
+  1dcf9 Greater Manchester1
+  1dd16 Salford1
+  1dd28 Comodo CA Limited1!0
+  1dd44 AAA Certificate Services0
+  1dd60 210525000000Z
+  1dd6f 281231235959Z0V1
+  1dd96 Sectigo Limited1-0+
+  1ddaf $Sectigo Public Code Signing Root R460
+  1dece tFkG5
+  1ded6 3Oc.
+  1df07 E>nZ_
+  1df56 xF|p
+  1df77 gO(^
+  1dfa6 F65|
+  1e035 H/(@Bp 6
+  1e09d <0:08
+  1e0a7 2http://crl.comodoca.com/AAACertificateServices.crl04
+  1e0e7 (0&0$
+  1e0f8 http://ocsp.comodoca.com0
+  1e149 k^- 
+  1e1c1 L=l9s
+  1e1de Lf}/c
+  1e26c Sectigo Limited1+0)
+  1e285 "Sectigo Public Code Signing CA R360
+  1e2ac 230317000000Z
+  1e2bb 240316235959Z0Z1
+  1e2e2 California1
+  1e2f7 Intel Corporation1
+  1e313 Intel Corporation0
+  1e3b9 zLS[+
+  1e474 <P.z
+  1e4b4 SI	_
+  1e54d C0A05
+  1e560 0%0#
+  1e570 https://sectigo.com/CPS0
+  1e599 B0@0>
+  1e5a3 8http://crl.sectigo.com/SectigoPublicCodeSigningCAR36.crl0y
+  1e5e9 m0k0D
+  1e5f9 8http://crt.sectigo.com/SectigoPublicCodeSigningCAR36.crt0#
+  1e640 http://ocsp.sectigo.com0#
+  1e664 pkiengineering@intel.com0
+  1e750 ,6S@
+  1e7a3 7*]#
+  1e7b5 ?VwD
+  1e7fe j;)g
+  1e858 Sectigo Limited1-0+
+  1e871 $Sectigo Public Code Signing Root R460
+  1e89a 210322000000Z
+  1e8a9 360321235959Z0T1
+  1e8d0 Sectigo Limited1+0)
+  1e8e9 "Sectigo Public Code Signing CA R360
+  1e953 FFlCx@
+  1e99a 1xR:
+  1ea10 ^5hu9
+  1eace H/(@Bp 6
+  1eb58 D0B0@
+  1eb62 :http://crl.sectigo.com/SectigoPublicCodeSigningRootR46.crl0{
+  1ebaa o0m0F
+  1ebba :http://crt.sectigo.com/SectigoPublicCodeSigningRootR46.p7c0#
+  1ec03 http://ocsp.sectigo.com0
+  1ec32 wc6n{
+  1ec93 1`GT
+  1ecfb 84mC
+  1ed14 =&Z<
+  1ed40 ts7!:o
+  1edaa n0PPd}
+  1ee79 Washington1
+  1ee8e Redmond1
+  1eea0 Microsoft Corporation1)0'
+  1eebf  Microsoft Code Verification Root0
+  1eee4 150722210349Z
+  1eef3 250722210349Z0
+  1ef1b New Jersey1
+  1ef30 Jersey City1
+  1ef46 The USERTRUST Network1.0,
+  1ef65 %USERTrust RSA Certification Authority0
+  1efc6  M	-d	
+  1f07d ~;hf
+  1f0be %&k3m
+  1f0e4 ]:l5\
+  1f12e 5Ut	I
+  1f166 XB.C
+  1f176 &FJP
+  1f223 	TPk
+  1f235 N0L0J
+  1f23f Dhttp://crl.microsoft.com/pki/crl/products/MicrosoftCodeVerifRoot.crl0
+  1f29b <=9Tqdk
+  1f2e5 '^<v
+  1f3db Vs5sE
+  1f431 w~f|
+  1f4a3 0h0T1
+  1f4bf Sectigo Limited1+0)
+  1f4d8 "Sectigo Public Code Signing CA R36
+  1f5a3 v;^+
+  1f5cb +a]^
+  1f674 wH+VO\
+  1f6e3 oc0 
+  1f7a3 d3:yhD
+  1f7d1 20231020163750Z
+  1f7e3 l0j1
+  1f7fe Manchester1
+  1f813 Sectigo Limited1,0*
+  1f82c #Sectigo RSA Time Stamping Signer #4
+  1f89c Greater Manchester1
+  1f8b9 Salford1
+  1f8cb Sectigo Limited1%0#
+  1f8e5 Sectigo RSA Time Stamping CA0
+  1f905 230503000000Z
+  1f914 340802235959Z0j1
+  1f93b Manchester1
+  1f950 Sectigo Limited1,0*
+  1f969 #Sectigo RSA Time Stamping Signer #40
+  1f9f8  r dAl
+  1fa62 U38z	
+  1fa7f KP{r
+  1fb76 BSqt
+  1fbd0 AwE(
+  1fc39 C0A05
+  1fc4c 0%0#
+  1fc5c https://sectigo.com/CPS0
+  1fc85 =0;09
+  1fc8f 3http://crl.sectigo.com/SectigoRSATimeStampingCA.crl0t
+  1fcd0 h0f0?
+  1fce0 3http://crt.sectigo.com/SectigoRSATimeStampingCA.crt0#
+  1fd22 http://ocsp.sectigo.com0
+  1fdfe O_(ql
+  1fe3b &tv\7
+  1fe4c OYDeKCd
+  1feb0 gg$\P
+  1fed3 v}{hO
+  1ff35 	j|+
+  1ff96 New Jersey1
+  1ffab Jersey City1
+  1ffc1 The USERTRUST Network1.0,
+  1ffe0 %USERTrust RSA Certification Authority0
+  2000a 190502000000Z
+  20019 380118235959Z0}1
+  20040 Greater Manchester1
+  2005d Salford1
+  2006f Sectigo Limited1%0#
+  20089 Sectigo RSA Time Stamping CA0
+  200ff 2Ry.
+  20120 ]IMrV
+  20170 ;4!{
+  201d2 0g+F
+  20202 9T-&
+  2029e J}E6
+  20307 AwE(
+  20367 I0G0E
+  20371 ?http://crl.usertrust.com/USERTrustRSACertificationAuthority.crl0v
+  203be j0h0?
+  203ce 3http://crt.usertrust.com/USERTrustRSAAddTrustCA.crt0%
+  20410 http://ocsp.usertrust.com0
+  204ca rRj;B7|
+  204db mAmg
+  20502 oZ%pb
+  20583 [C]e=P
+  205ba xe ;
+  205ed 8	+I
+  20615 5]3v
+  20665 Greater Manchester1
+  20682 Salford1
+  20694 Sectigo Limited1%0#
+  206ae Sectigo RSA Time Stamping CA
+  2071c 231020163750Z0?
+  207d8 New Jersey1
+  207ed Jersey City1
+  20803 The USERTRUST Network1.0,
+  20822 %USERTrust RSA Certification Authority
+  208ac `d,X	b
+  208ec f=+ZKG
+  208f3 %M~;LVULR
+  20900 "xE3
+  2099c om@8
+  209cc t{yeC`
+  209f6 tg-P{
+  20a5f 1j'U
+  20abb N0L0
+  20b5a Washington1
+  20b6f Redmond1
+  20b81 Microsoft Corporation1806
+  20ba0 /Microsoft Windows Third Party Component CA 20120
+  20bd4 230914191423Z
+  20be3 240904191423Z0
+  20c0b Washington1
+  20c20 Redmond1
+  20c32 Microsoft Corporation1;09
+  20c51 2Microsoft Windows Hardware Compatibility Publisher0
+  20ced C$`v
+  20d71 'V:VAP
+  20e0a :081
+  20e18 Microsoft Corporation1
+  20e38 232825+5014930
+  20e5a !vOR
+  20e6e m0k0i
+  20e78 chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+  20eea u0s0q
+  20efa ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+  20fa0 ha	f
+  20fb3 vR!!
+  20feb ^0tg
+  20ffe @8F3
+  21067 ItEPxe
+  210c5 Washington1
+  210da Redmond1
+  210ec Microsoft Corporation1200
+  2110b )Microsoft Root Certificate Authority 20100
+  21139 120418234838Z
+  21148 270418235838Z0
+  21170 Washington1
+  21185 Redmond1
+  21197 Microsoft Corporation1806
+  211b6 /Microsoft Windows Third Party Component CA 20120
+  2121a ^W1&
+  21274 -g<'<V
+  212d9 }PH.=C
+  21339 !vOR
+  213a7 O0M0K
+  213b1 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  21404 N0L0J
+  21414 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  2147a i+w#
+  2149e ip(sf
+  214cc 83ha
+  214fc p%|Yi1$
+  21548 pCq<
+  2158e fvr`
+  215d4 /^ r
+  21645 ot?`
+  21690 Washington1
+  216a5 Redmond1
+  216b7 Microsoft Corporation1806
+  216d6 /Microsoft Windows Third Party Component CA 2012
+  217b8 1T0R
+  217e5 (https://www.microsoft.com/en-us/windows 0
+  21852 |m?;
+  21899 &8Va7
+  218ce bH](
+  219cd 20231024152540.667Z0
+  21a07 Washington1
+  21a1c Redmond1
+  21a2e Microsoft Corporation1%0#
+  21a4e Microsoft America Operations1'0%
+  21a75 nShield TSS ESN:E002-05E0-D9471%0#
+  21a9e Microsoft Time-Stamp Service
+  21b09 Washington1
+  21b1e Redmond1
+  21b30 Microsoft Corporation1&0$
+  21b50 Microsoft Time-Stamp PCA 20100
+  21b71 230601183258Z
+  21b80 240201183258Z0
+  21ba8 Washington1
+  21bbd Redmond1
+  21bcf Microsoft Corporation1%0#
+  21bef Microsoft America Operations1'0%
+  21c16 nShield TSS ESN:E002-05E0-D9471%0#
+  21c3f Microsoft Time-Stamp Service0
+  21c88 BuCo
+  21cd9 A4R"
+  21ce3 +5Pf 
+  21d49 )fUu;
+  21d71 	jBG4
+  21d7c iv?"
+  21e19 53Be
+  21e76 &zQy
+  21ed1 X0V0T
+  21edb Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+  21f37 `0^0\
+  21f47 Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+  2202a LWZXA
+  22051 ,d."
+  22069 gZh2
+  22073 mbIF?9
+  220af 	bgZ5
+  220fa BY[W
+  2216c \|>0
+  2222e Washington1
+  22243 Redmond1
+  22255 Microsoft Corporation1200
+  22274 )Microsoft Root Certificate Authority 20100
+  222a2 210930182225Z
+  222b1 300930183225Z0|1
+  222d8 Washington1
+  222ed Redmond1
+  222ff Microsoft Corporation1&0$
+  2231f Microsoft Time-Stamp PCA 20100
+  223ac `}jR
+  223c3 q\Q17
+  223d1 &S|9a
+  22450 0\O,
+  224c4 s=CN
+  22500 !]_0t
+  22521 \RQ]
+  22599 <F5)
+  225ca U0S0Q
+  225dd 0A0?
+  225ec 3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+  22697 O0M0K
+  226a1 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  226f4 N0L0J
+  22704 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  22770 >NGdx
+  2279a fg:SM
+  227d0 xSu$W
+  22820 as.,k{n?,	x
+  2283d J>f;O
+  2286b ctH,
+  22884 WITd
+  228a4 !TkjE
+  228cb Af=i
+  228d2 AI~~
+  22907 $5g+
+  22916 'B=%
+  2291c tt[j
+  2293d pcSM
+  22986 Washington1
+  2299b Redmond1
+  229ad Microsoft Corporation1%0#
+  229cd Microsoft America Operations1'0%
+  229f4 nShield TSS ESN:E002-05E0-D9471%0#
+  22a1d Microsoft Time-Stamp Service
+  22a65 ~0|1
+  22a80 Washington1
+  22a95 Redmond1
+  22aa7 Microsoft Corporation1&0$
+  22ac7 Microsoft Time-Stamp PCA 20100
+  22af8 TO0"
+  22afe 20231024143351Z
+  22b0f 20231025143351Z0w0=
+  22b2e 1/0-0
+  22b6d 1(0&0
+  22bcc jgA#
+  22c1a bi&N"
+  22c76 {7dG
+  22cd3 Washington1
+  22ce8 Redmond1
+  22cfa Microsoft Corporation1&0$
+  22d1a Microsoft Time-Stamp PCA 2010
+  22df1 ~0|1
+  22e0c Washington1
+  22e21 Redmond1
+  22e33 Microsoft Corporation1&0$
+  22e53 Microsoft Time-Stamp PCA 2010
+  22f2a ,_JT
+  22f41 HroW
+  22f55 ()WN=
+  22f62 Aiv^I
+  22f71 ,[&Oy
+  22fcc ZxhD
+  22fd9 Y!)U
+  22ff7 rD2(
+  23031 *m"dd
+  23074 !)1X
+  23081 _W|7
+  23098 ^.5|
+
+=== UTF-16LE strings ===
+  13438 mscoree.dll
+  13580 ja-JP
+  13590 zh-CN
+  135a0 ko-KR
+  135b0 zh-TW
+  13660 api-ms-win-core-datetime-l1-1-1
+  136a0 api-ms-win-core-fibers-l1-1-1
+  136e0 api-ms-win-core-file-l1-2-2
+  13720 api-ms-win-core-localization-l1-2-1
+  13770 api-ms-win-core-localization-obsolete-l1-2-0
+  137d0 api-ms-win-core-processthreads-l1-1-2
+  13820 api-ms-win-core-string-l1-1-0
+  13860 api-ms-win-core-synch-l1-2-0
+  138a0 api-ms-win-core-sysinfo-l1-2-1
+  138e0 api-ms-win-core-winrt-l1-1-0
+  13920 api-ms-win-core-xstate-l2-1-0
+  13960 api-ms-win-rtcore-ntuser-window-l1-1-0
+  139b0 api-ms-win-security-systemfunctions-l1-1-0
+  13a10 ext-ms-win-ntuser-dialogbox-l1-1-0
+  13a60 ext-ms-win-ntuser-windowstation-l1-1-0
+  13ab0 advapi32
+  13ac8 kernel32
+  13ae0 ntdll
+  13af0 api-ms-win-appmodel-runtime-l1-1-2
+  13b38 user32
+  13b48 api-ms-
+  13b58 ext-ms-
+  140b0 Sunday
+  140c0 Monday
+  140d0 Tuesday
+  140e0 Wednesday
+  140f8 Thursday
+  14110 Friday
+  14120 Saturday
+  14198 January
+  141a8 February
+  141c0 March
+  141d0 April
+  141e0 June
+  141f0 July
+  14200 August
+  14210 September
+  14228 October
+  14238 November
+  14250 December
+  14278 MM/dd/yy
+  14290 dddd, MMMM dd, yyyy
+  142b8 HH:mm:ss
+  142d0 en-US
+  143e0          (((((                  H
+  15738 zh-CHS
+  15940 ar-SA
+  15950 bg-BG
+  15960 ca-ES
+  15970 cs-CZ
+  15980 da-DK
+  15990 de-DE
+  159a0 el-GR
+  159b0 fi-FI
+  159c0 fr-FR
+  159d0 he-IL
+  159e0 hu-HU
+  159f0 is-IS
+  15a00 it-IT
+  15a10 nl-NL
+  15a20 nb-NO
+  15a30 pl-PL
+  15a40 pt-BR
+  15a50 ro-RO
+  15a60 ru-RU
+  15a70 hr-HR
+  15a80 sk-SK
+  15a90 sq-AL
+  15aa0 sv-SE
+  15ab0 th-TH
+  15ac0 tr-TR
+  15ad0 ur-PK
+  15ae0 id-ID
+  15af0 uk-UA
+  15b00 be-BY
+  15b10 sl-SI
+  15b20 et-EE
+  15b30 lv-LV
+  15b40 lt-LT
+  15b50 fa-IR
+  15b60 vi-VN
+  15b70 hy-AM
+  15b80 az-AZ-Latn
+  15b98 eu-ES
+  15ba8 mk-MK
+  15bb8 tn-ZA
+  15bc8 xh-ZA
+  15bd8 zu-ZA
+  15be8 af-ZA
+  15bf8 ka-GE
+  15c08 fo-FO
+  15c18 hi-IN
+  15c28 mt-MT
+  15c38 se-NO
+  15c48 ms-MY
+  15c58 kk-KZ
+  15c68 ky-KG
+  15c78 sw-KE
+  15c88 uz-UZ-Latn
+  15ca0 tt-RU
+  15cb0 bn-IN
+  15cc0 pa-IN
+  15cd0 gu-IN
+  15ce0 ta-IN
+  15cf0 te-IN
+  15d00 kn-IN
+  15d10 ml-IN
+  15d20 mr-IN
+  15d30 sa-IN
+  15d40 mn-MN
+  15d50 cy-GB
+  15d60 gl-ES
+  15d70 kok-IN
+  15d80 syr-SY
+  15d90 div-MV
+  15da0 quz-BO
+  15db0 ns-ZA
+  15dc0 mi-NZ
+  15dd0 ar-IQ
+  15de0 de-CH
+  15df0 en-GB
+  15e00 es-MX
+  15e10 fr-BE
+  15e20 it-CH
+  15e30 nl-BE
+  15e40 nn-NO
+  15e50 pt-PT
+  15e60 sr-SP-Latn
+  15e78 sv-FI
+  15e88 az-AZ-Cyrl
+  15ea0 se-SE
+  15eb0 ms-BN
+  15ec0 uz-UZ-Cyrl
+  15ed8 quz-EC
+  15ee8 ar-EG
+  15ef8 zh-HK
+  15f08 de-AT
+  15f18 en-AU
+  15f28 es-ES
+  15f38 fr-CA
+  15f48 sr-SP-Cyrl
+  15f60 se-FI
+  15f70 quz-PE
+  15f80 ar-LY
+  15f90 zh-SG
+  15fa0 de-LU
+  15fb0 en-CA
+  15fc0 es-GT
+  15fd0 fr-CH
+  15fe0 hr-BA
+  15ff0 smj-NO
+  16000 ar-DZ
+  16010 zh-MO
+  16020 de-LI
+  16030 en-NZ
+  16040 es-CR
+  16050 fr-LU
+  16060 bs-BA-Latn
+  16078 smj-SE
+  16088 ar-MA
+  16098 en-IE
+  160a8 es-PA
+  160b8 fr-MC
+  160c8 sr-BA-Latn
+  160e0 sma-NO
+  160f0 ar-TN
+  16100 en-ZA
+  16110 es-DO
+  16120 sr-BA-Cyrl
+  16138 sma-SE
+  16148 ar-OM
+  16158 en-JM
+  16168 es-VE
+  16178 sms-FI
+  16188 ar-YE
+  16198 en-CB
+  161a8 es-CO
+  161b8 smn-FI
+  161c8 ar-SY
+  161d8 en-BZ
+  161e8 es-PE
+  161f8 ar-JO
+  16208 en-TT
+  16218 es-AR
+  16228 ar-LB
+  16238 en-ZW
+  16248 es-EC
+  16258 ar-KW
+  16268 en-PH
+  16278 es-CL
+  16288 ar-AE
+  16298 es-UY
+  162a8 ar-BH
+  162b8 es-PY
+  162c8 ar-QA
+  162d8 es-BO
+  162e8 es-SV
+  162f8 es-HN
+  16308 es-NI
+  16318 es-PR
+  16328 zh-CHT
+  17180 af-za
+  17190 ar-ae
+  171a0 ar-bh
+  171b0 ar-dz
+  171c0 ar-eg
+  171d0 ar-iq
+  171e0 ar-jo
+  171f0 ar-kw
+  17200 ar-lb
+  17210 ar-ly
+  17220 ar-ma
+  17230 ar-om
+  17240 ar-qa
+  17250 ar-sa
+  17260 ar-sy
+  17270 ar-tn
+  17280 ar-ye
+  17290 az-az-cyrl
+  172a8 az-az-latn
+  172c0 be-by
+  172d0 bg-bg
+  172e0 bn-in
+  172f0 bs-ba-latn
+  17308 ca-es
+  17318 cs-cz
+  17328 cy-gb
+  17338 da-dk
+  17348 de-at
+  17358 de-ch
+  17368 de-de
+  17378 de-li
+  17388 de-lu
+  17398 div-mv
+  173a8 el-gr
+  173b8 en-au
+  173c8 en-bz
+  173d8 en-ca
+  173e8 en-cb
+  173f8 en-gb
+  17408 en-ie
+  17418 en-jm
+  17428 en-nz
+  17438 en-ph
+  17448 en-tt
+  17458 en-us
+  17468 en-za
+  17478 en-zw
+  17488 es-ar
+  17498 es-bo
+  174a8 es-cl
+  174b8 es-co
+  174c8 es-cr
+  174d8 es-do
+  174e8 es-ec
+  174f8 es-es
+  17508 es-gt
+  17518 es-hn
+  17528 es-mx
+  17538 es-ni
+  17548 es-pa
+  17558 es-pe
+  17568 es-pr
+  17578 es-py
+  17588 es-sv
+  17598 es-uy
+  175a8 es-ve
+  175b8 et-ee
+  175c8 eu-es
+  175d8 fa-ir
+  175e8 fi-fi
+  175f8 fo-fo
+  17608 fr-be
+  17618 fr-ca
+  17628 fr-ch
+  17638 fr-fr
+  17648 fr-lu
+  17658 fr-mc
+  17668 gl-es
+  17678 gu-in
+  17688 he-il
+  17698 hi-in
+  176a8 hr-ba
+  176b8 hr-hr
+  176c8 hu-hu
+  176d8 hy-am
+  176e8 id-id
+  176f8 is-is
+  17708 it-ch
+  17718 it-it
+  17728 ja-jp
+  17738 ka-ge
+  17748 kk-kz
+  17758 kn-in
+  17768 kok-in
+  17778 ko-kr
+  17788 ky-kg
+  17798 lt-lt
+  177a8 lv-lv
+  177b8 mi-nz
+  177c8 mk-mk
+  177d8 ml-in
+  177e8 mn-mn
+  177f8 mr-in
+  17808 ms-bn
+  17818 ms-my
+  17828 mt-mt
+  17838 nb-no
+  17848 nl-be
+  17858 nl-nl
+  17868 nn-no
+  17878 ns-za
+  17888 pa-in
+  17898 pl-pl
+  178a8 pt-br
+  178b8 pt-pt
+  178c8 quz-bo
+  178d8 quz-ec
+  178e8 quz-pe
+  178f8 ro-ro
+  17908 ru-ru
+  17918 sa-in
+  17928 se-fi
+  17938 se-no
+  17948 se-se
+  17958 sk-sk
+  17968 sl-si
+  17978 sma-no
+  17988 sma-se
+  17998 smj-no
+  179a8 smj-se
+  179b8 smn-fi
+  179c8 sms-fi
+  179d8 sq-al
+  179e8 sr-ba-cyrl
+  17a00 sr-ba-latn
+  17a18 sr-sp-cyrl
+  17a30 sr-sp-latn
+  17a48 sv-fi
+  17a58 sv-se
+  17a68 sw-ke
+  17a78 syr-sy
+  17a88 ta-in
+  17a98 te-in
+  17aa8 th-th
+  17ab8 tn-za
+  17ac8 tr-tr
+  17ad8 tt-ru
+  17ae8 uk-ua
+  17af8 ur-pk
+  17b08 uz-uz-cyrl
+  17b20 uz-uz-latn
+  17b38 vi-vn
+  17b48 xh-za
+  17b58 zh-chs
+  17b68 zh-cht
+  17b78 zh-cn
+  17b88 zh-hk
+  17b98 zh-mo
+  17ba8 zh-sg
+  17bb8 zh-tw
+  17bc8 zu-za
+  17e30 CONOUT$
+  1cea6 VS_VERSION_INFO
+  1cf02 StringFileInfo
+  1cf26 040904B0
+  1cf3e CompanyName
+  1cf58 Intel Corporation
+  1cf82 FileDescription
+  1cfa4 Intel(R) Innovation Platform Framework Compression Library
+  1d022 FileVersion
+  1d03c 1.0.11404.39976
+  1d062 InternalName
+  1d07c ipf_cmp.dll
+  1d09a LegalCopyright
+  1d0b8 Copyright (c) 2013-2023 Intel Corporation All Rights Reserved
+  1d13a OriginalFilename
+  1d15c ipf_cmp.dll
+  1d17a ProductName
+  1d194 Intel(R) Innovation Platform Framework
+  1d1ea ProductVersion
+  1d208 1.0.11404.39976
+  1d22e VarFileInfo
+  1d24e Translation
+  1dc5f <<<Obsolete>>
+  21357 SubC
+  217bf "Intel Corporatio
+  22647 SubC

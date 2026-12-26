@@ -1,0 +1,19 @@
+
+armoury-test/dtt_sw.inf_amd64_a56d66a9d40a4cb2/ipfsvc.exe:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         0005e40a  0000000140001000  0000000140001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        0001bc58  0000000140060000  0000000140060000  0005ea00  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00001000  000000014007c000  000000014007c000  0007a800  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        00005ac0  000000014007f000  000000014007f000  0007b800  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  0000000140085000  0000000140085000  00081400  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         00000e20  0000000140086000  0000000140086000  00081600  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        00000820  0000000140087000  0000000140087000  00082600  2**2
+                  CONTENTS, LOAD, READONLY, DATA

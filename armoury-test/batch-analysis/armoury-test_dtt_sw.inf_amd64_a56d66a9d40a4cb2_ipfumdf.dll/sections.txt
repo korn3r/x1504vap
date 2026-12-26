@@ -1,0 +1,19 @@
+
+armoury-test/dtt_sw.inf_amd64_a56d66a9d40a4cb2/ipfumdf.dll:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         0001b5c7  0000000180001000  0000000180001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        0000d056  000000018001d000  000000018001d000  0001ba00  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00000e00  000000018002b000  000000018002b000  00028c00  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        000017c4  000000018002e000  000000018002e000  00029a00  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 _RDATA        00000100  0000000180030000  0000000180030000  0002b200  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .rsrc         00000c40  0000000180031000  0000000180031000  0002b400  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .reloc        0000068c  0000000180032000  0000000180032000  0002c200  2**2
+                  CONTENTS, LOAD, READONLY, DATA

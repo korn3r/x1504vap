@@ -1,0 +1,7 @@
+objdump: armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/ipf_cpu.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/ipf_cpu.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rdata
+objdump: armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/ipf_cpu.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+objdump: armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/ipf_cpu.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .pdata
+
+armoury-test/ipf_cpu.inf_amd64_1d0f5f1cb16186f0/ipf_cpu.sys:     формат файла pei-x86-64
+

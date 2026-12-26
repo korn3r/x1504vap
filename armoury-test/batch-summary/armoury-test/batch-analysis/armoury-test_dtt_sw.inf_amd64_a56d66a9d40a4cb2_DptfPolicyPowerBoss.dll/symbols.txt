@@ -1,0 +1,7 @@
+
+armoury-test/dtt_sw.inf_amd64_a56d66a9d40a4cb2/DptfPolicyPowerBoss.dll:     формат файла pei-x86-64
+
+SYMBOL TABLE:
+нет символов
+
+

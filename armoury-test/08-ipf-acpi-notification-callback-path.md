@@ -9,7 +9,7 @@ This pass traces the code references in 06-ipf-acpi-disassembly.txt using the st
 The routine beginning at 0x14000234C references the string AcpiRegisterNotificationHandler at 0x140009780 as its function-name string in diagnostic logging. This identifies the routine as the notification-registration path.
 
 Within that routine:
-- At 0x1400023E3–0x140002402, it obtains an interface-related pointer from global state and makes an indirect call through the slot at 0x14000B130.
+- At 0x1400023E3–0x140002402, it loads a method pointer from the global interface object at offset +0x650 into RAX and invokes it through the common CFG dispatch address at 0x14000B130.
 - At 0x140002485–0x140002494, it prepares/uses a returned interface object and checks the result.
 - At 0x1400024AC–0x1400024C7, it loads a callback-registration function pointer from the returned object at offset +0xD8, sets RDX to 0x1400020D0, RCX from the object at +0x98, R8 to the device/context pointer, and calls the function pointer loaded from the object at +0xD8. The call is routed through 0x14000B130.
 
@@ -23,7 +23,7 @@ The callback routine begins at 0x1400020D0. Its prologue saves the incoming EDX 
 
 - 0x140002273 reloads that saved value into EDX.
 - 0x140002273–0x140002281 prepares the diagnostic call, including the format string at 0x140009710 ("received ACPI notification 0x%X").
-- 0x140002194–0x1400021B3 forwards the saved notification value in RDX to an indirect interface call. The target function pointer is loaded from the interface-related object at global offset +0x650 into RAX; the call instruction uses the common indirect-call dispatch address 0x14000B130.
+- 0x140002194–0x1400021B3 invokes an interface method. RDX is set to RSI, which holds the original RCX callback context; it is not the notification value. The target function pointer is loaded from the interface-related object at global offset +0x650 into RAX and invoked through the common CFG dispatch address 0x14000B130.
 
 After the interface call returns an object pointer in RAX (saved in RBP), the callback logs the saved notification value. It then passes a small event descriptor to helper 0x14000491C: RCX=RBP, EDX=0x15, R8=&descriptor (call at 0x1400022BE). The descriptor begins at [RSP+0x50]; its first DWORD is initialized to 3 at 0x1400020FF, and the original notification value saved at [RSP+0x68] is located at descriptor offset +0x18. The helper validates object state, obtains an object/method pointer through [object+0x30] and [that pointer+0x1A0], then invokes it with R8D=0x4E41 and R9=descriptor pointer (call at 0x14000494A). This is strong evidence that the notification value is carried in a structured event payload to a downstream object method. The exact event and method semantics remain unknown.
 

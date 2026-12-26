@@ -1116,3 +1116,40 @@ Interpretation:
 - **Confirmed:** no PPT sysfs controls were registered by this initialization.
 - Combined with the init-time DSTS results recorded above and the Linux source's unsupported-method handling, the missing PPT groups are explained by the firmware returning the unsupported-method sentinel for all five tested PPT IDs, not by failure to create the firmware-attributes device.
 - No PPT value was written. No firmware state was changed by this inspection.
+
+
+## 2026-12-26 — ASUS platform_profile to WMI thermal-policy source path
+
+**Source:** user-provided excerpts and grep output from the Linux 7.3.11 source tree at `/home/u/Загрузки/linux-7.3.11`.
+
+### Profile mapping
+
+`asus_wmi_platform_profile_set()` maps the platform-profile values as follows:
+- `PLATFORM_PROFILE_BALANCED` → internal `ASUS_THROTTLE_THERMAL_POLICY_DEFAULT` (`0`).
+- `PLATFORM_PROFILE_PERFORMANCE` → internal `ASUS_THROTTLE_THERMAL_POLICY_OVERBOOST` (`1`).
+- `PLATFORM_PROFILE_QUIET` → internal `ASUS_THROTTLE_THERMAL_POLICY_SILENT` (`2`).
+
+It stores the internal mode and calls `throttle_thermal_policy_write()`.
+
+### WMI write path and Vivo value mapping
+
+`throttle_thermal_policy_write()` calls `asus_wmi_set_devstate(throttle_thermal_policy_dev, value, NULL)`. For the Vivo device ID `0x00110019`, the source maps the internal modes to firmware values DEFAULT=0, OVERBOOST=2, SILENT=1. For the generic ID `0x00120075`, it uses the internal values directly (DEFAULT=0, OVERBOOST=1, SILENT=2).
+
+The write helper also notifies the deprecated `throttle_thermal_policy` sysfs attribute and disables any enabled custom fan curves after a successful write when those curves are available.
+
+### Initialization behavior
+
+`platform_profile_setup()` returns without registering the profile interface if no thermal-policy device ID was selected. Otherwise it sets DEFAULT (Balanced) during probe, logs `Using throttle_thermal_policy for platform_profile support`, and registers the `asus-wmi` platform-profile device.
+
+The source selects the generic ID `0x00120075` first if present, otherwise the Vivo ID `0x00110019`. The user's earlier runtime log reports `Detected ATK, not ASUSWMI, use DSTS` and `Using throttle_thermal_policy for platform_profile support`; this confirms the DSTS-based path was used and profile support was registered, but does not identify which of the two IDs was selected.
+
+### Evidence assessment
+
+- **Confirmed (source):** platform-profile changes are translated to an ASUS WMI DEVS write through `asus_wmi_set_devstate()`.
+- **Confirmed (source):** Vivo uses a different numeric encoding for Silent and Overboost from the generic encoding.
+- **Confirmed (source):** the driver writes DEFAULT during platform-profile setup.
+- **Observed (runtime):** the target registers ASUS WMI platform-profile support using the throttle thermal policy path.
+- **Unknown:** which thermal-policy WMI ID the target selected at runtime; the dynamic-debug probe at `asus_wmi_dev_is_present()` has not yet been captured.
+- **Not established:** any direct call from this profile path to ACPI `STDP()`, or any causal effect on `TCPU.PPCC` or MMIO RAPL constraints.
+
+No profile was changed during this source inspection, and no WMI method was manually invoked.

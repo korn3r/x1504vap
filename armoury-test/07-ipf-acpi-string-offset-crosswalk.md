@@ -28,15 +28,15 @@ VA = 0x140001000 + (file_offset - 0x400)
 | AcpiRegisterNotificationHandler | 0x8B80 | 0x140009780 |
 | registration diagnostic format | 0x8BA0 | 0x1400097A0 |
 | AcpiUnregisterNotificationHandler | 0x8C00 | 0x140009800 |
-| _STR | 0x9460 | 0x140009060 |
-| PTYP | 0x9470 | 0x140009070 |
-| PGMB | 0x94A0 | 0x1400090A0 |
-| DptfSendIrpToAcpi | 0x9840 | 0x140009E40 |
-| acpi_evaluate_object | 0x9A60 | 0x14000A060 |
-| acpi_child_method_set | 0x9A80 | 0x14000A080 |
-| acpi_child_method_get | 0x9B10 | 0x14000A110 |
-| acpi_local_method_set | 0x9B70 | 0x14000A170 |
-| acpi_local_method_get | 0x9B90 | 0x14000A190 |
+| _STR | 0x9460 | 0x14000A060 |
+| PTYP | 0x9470 | 0x14000A070 |
+| PGMB | 0x94A0 | 0x14000A0A0 |
+| DptfSendIrpToAcpi | 0x9840 | 0x14000A440 |
+| acpi_evaluate_object | 0x9A60 | 0x14000A660 |
+| acpi_child_method_set | 0x9A80 | 0x14000A680 |
+| acpi_child_method_get | 0x9B10 | 0x14000A710 |
+| acpi_local_method_set | 0x9B70 | 0x14000A770 |
+| acpi_local_method_get | 0x9B90 | 0x14000A790 |
 
 The mapped addresses identify string data, not function entry points. We must find code references to these addresses and then recover the containing functions from .pdata/unwind metadata or a disassembler.
 

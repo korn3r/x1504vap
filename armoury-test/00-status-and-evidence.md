@@ -1376,3 +1376,21 @@ The boot log then reports:
 - **Confirmed:** the boot-time dynamic-debug query worked; its callsite output is present in `dmesg`.
 - **Not established:** this does not prove that the Vivo WMI policy maps to ACPI `TCPU.PPCC` / `STDP()`, nor does it identify any PPT/PL1/PL2 WMI controls.
 - **Diagnostic note:** the user's exact `grep -F 'asus_wmi.c:660'` query returned no line from dynamic_debug/control, but this does not negate the boot log evidence. The log directly proves the callsite executed and emitted messages.
+
+
+## 2026-12-26 — Runtime platform-profile state after boot
+
+User-provided read-only runtime output:
+
+- `/sys/firmware/acpi/platform_profile` = `quiet`
+- `/sys/firmware/acpi/platform_profile_choices` = `quiet balanced performance`
+- `/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy` = `2`
+- dmesg confirms `Detected ATK, not ASUSWMI, use DSTS` and `Using throttle_thermal_policy for platform_profile support`.
+
+### Interpretation
+
+- **Confirmed:** Linux exposes all three platform-profile choices and currently reports `quiet`.
+- **Confirmed:** the ASUS driver's thermal-policy attribute reports its internal policy enum value `2`, consistent with the driver's `SILENT` state.
+- **Important distinction:** this sysfs value is the driver's internal/canonical policy state; it must not be interpreted as the raw Vivo WMI DEVS argument. The source mapping for the Vivo device translates the canonical `SILENT` state to the Vivo-specific firmware value `1`.
+- **Not established:** these reads do not show the current firmware DSTS value, prove an ACPI `STDP()` invocation, or demonstrate a change in RAPL/MMIO power limits.
+- No profile was changed and no WMI write was performed during this check.

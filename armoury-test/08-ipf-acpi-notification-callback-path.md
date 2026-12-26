@@ -25,7 +25,7 @@ The callback routine begins at 0x1400020D0. Its prologue saves the incoming EDX 
 - 0x140002273–0x140002281 prepares the diagnostic call, including the format string at 0x140009710 ("received ACPI notification 0x%X").
 - 0x140002194–0x1400021B3 forwards the saved notification value in RDX to an indirect interface call. The target function pointer is loaded from the interface-related object at global offset +0x650 into RAX; the call instruction uses the common indirect-call dispatch address 0x14000B130.
 
-Thus the callback does not merely contain a diagnostic string: it receives a notification argument, logs that value, and passes the value to a downstream interface method. This is consistent with forwarding an ACPI notification into the IPF/ESIF layer.
+After the interface call returns an object pointer in RAX (saved in RBP), the callback logs the saved notification value. It then passes a small event descriptor to helper 0x14000491C: RCX=RBP, EDX=0x15, R8=&descriptor (call at 0x1400022BE). The descriptor begins at [RSP+0x50]; its first DWORD is initialized to 3 at 0x1400020FF, and the original notification value saved at [RSP+0x68] is located at descriptor offset +0x18. The helper validates object state, obtains an object/method pointer through [object+0x30] and [that pointer+0x1A0], then invokes it with R8D=0x4E41 and R9=descriptor pointer (call at 0x14000494A). This is strong evidence that the notification value is carried in a structured event payload to a downstream object method. The exact event and method semantics remain unknown.
 
 ## What this proves — and what it does not
 
@@ -34,16 +34,16 @@ Thus the callback does not merely contain a diagnostic string: it receives a not
 | Is there a distinct notification callback body? | **Confirmed** | Routine at 0x1400020D0 references AcpiNotificationHandler as its function-name string. |
 | Does the registration routine pass 0x1400020D0 as a callback address? | **Confirmed** | At 0x1400024B6, RDX is set to 0x1400020D0 immediately before the indirect call at 0x1400024C7. |
 | Does the callback receive and log a notification value? | **Confirmed** | Incoming EDX is saved and later supplied to the 0x%X diagnostic format. |
-| Does the callback forward that value downstream? | **Confirmed** | The saved value is restored into RDX; the interface method pointer loaded from object offset +0x650 is called at 0x1400021B3. |
+| Is the notification value included in a downstream event payload? | **Confirmed** | Saved EDX is stored at [RSP+0x68], which is descriptor offset +0x18; the descriptor is passed to helper 0x14000491C with event type 0x15. |
 | Is the downstream method specifically an ESIF event-notification API? | **Inferred** | Driver strings, participant/ESIF context and forwarding structure support this, but the interface contract is not yet resolved. |
-| Does the callback explicitly branch on notification 0x88? | **Not established** | The examined callback path does not show a 0x88-specific comparison or switch. |
+| Does the callback explicitly branch on notification 0x88? | **Not established** | No 0x88-specific comparison or switch is visible in the examined callback body; the value is stored in the event descriptor. |
 | Does the downstream IPF stack query ODVP() or update PL1/PL2? | **Unknown** | Not established by this callback path. |
 
 ## Important correction to the original hypothesis
 
 The current static evidence supports this narrower chain:
 
-ACPI notification callback registration -> callback receives notification value -> callback forwards the value to an IPF/ESIF-facing interface.
+ACPI notification callback registration -> callback receives notification value -> callback stores it in a structured event payload -> helper dispatches event type 0x15 to an object method.
 
 It does not yet support the complete proposed chain:
 
@@ -53,7 +53,7 @@ The first two links are already established by the separate AML investigation. T
 
 ## Next analysis target
 
-Resolve the interface method pointer loaded from offset +0x650 and the callback-registration method pointer loaded from offset +0xD8. The common dispatch address at 0x14000B130 appears to be CFG machinery rather than the IPF method. Inspect:
+Resolve the interface method pointer loaded from offset +0x650, the callback-registration method pointer loaded from offset +0xD8, and the event method reached through [object+0x30]+0x1A0. The common dispatch address at 0x14000B130 appears to be CFG machinery rather than the IPF method. Inspect:
 
 1. The .rdata bytes around VA 0x14000B130 and references/initialization of that slot.
 2. The initialization of the global interface object at 0x14000E0B8 and the object at 0x14000E0C0.

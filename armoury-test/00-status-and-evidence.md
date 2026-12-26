@@ -1267,3 +1267,33 @@ The user notes `CONFIG_ASUS_WMI=y`, so the core `asus_wmi` implementation is bui
 - The fact that `CONFIG_ASUS_WMI=y` makes the ASUS WMI core built-in explains why it cannot be unloaded as a module, but is separate from the missing bind/unbind attributes.
 
 No reprobe, driver unbind, profile change, or WMI write was performed.
+
+
+## 2026-12-26 — Root cause of missing ASUS NB-WMI bind/unbind attributes confirmed
+
+**Source:** user-provided Linux 7.3.11 source output from `drivers/base/platform.c` and `include/linux/platform_device.h`.
+
+### Registration chain
+
+1. `asus_wmi_register_driver()` calls `platform_create_bundle()`.
+2. `include/linux/platform_device.h:379-380` defines `platform_create_bundle(...)` as a call to `__platform_create_bundle(..., THIS_MODULE, KBUILD_MODNAME)`.
+3. `drivers/base/platform.c` implements `__platform_create_bundle()` using the platform-driver probe-registration path.
+4. The inspected `__platform_driver_probe()` implementation explicitly sets:
+   ```c
+   /* make sure driver won't have bind/unbind attributes */
+   drv->driver.suppress_bind_attrs = true;
+   ```
+   before registering the driver.
+
+### Evidence assessment
+
+- **Confirmed:** the ASUS WMI bundle registration path uses `platform_create_bundle()`.
+- **Confirmed:** the platform bundle macro resolves to `__platform_create_bundle()`.
+- **Confirmed:** the one-shot platform-driver probe path sets `suppress_bind_attrs = true`.
+- **Confirmed:** this setting explains why `/sys/bus/platform/drivers/asus-nb-wmi/{bind,unbind}` are absent.
+- **Correction:** the earlier unbind write failure should not be interpreted as a permission or lockdown restriction. The sysfs controls are intentionally not created by this registration path.
+- **Operational consequence:** do not retry runtime unbind/rebind for this driver. The ASUS WMI core is built-in on this host, and the one-shot probe registration deliberately suppresses those controls.
+
+### Next diagnostic direction
+
+To capture the thermal-policy WMI ID presence checks, enable dynamic debug for `drivers/platform/x86/asus-wmi.c:660` before the built-in ASUS WMI driver registers during boot. A boot-time dynamic-debug parameter or an equivalent early kernel dynamic-debug configuration should be evaluated against this kernel's command-line handling. No WMI method was manually invoked and no profile or power limit was changed.

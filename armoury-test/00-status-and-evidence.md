@@ -1394,3 +1394,16 @@ User-provided read-only runtime output:
 - **Important distinction:** this sysfs value is the driver's internal/canonical policy state; it must not be interpreted as the raw Vivo WMI DEVS argument. The source mapping for the Vivo device translates the canonical `SILENT` state to the Vivo-specific firmware value `1`.
 - **Not established:** these reads do not show the current firmware DSTS value, prove an ACPI `STDP()` invocation, or demonstrate a change in RAPL/MMIO power limits.
 - No profile was changed and no WMI write was performed during this check.
+
+
+## 2026-12-26 — Correction: quiet profile was selected manually
+
+User clarification: the laptop defaults to `balanced` at boot; the user manually selects `quiet`. Therefore the previously observed runtime `quiet` / internal policy value `2` must be treated as a manually selected state, not as the driver's boot-time default or firmware's initial profile.
+
+The user's DSDT search found three explicit checks for the Vivo thermal-policy ID `0x00110019`:
+
+- `/home/u/acpi_dump/dsdt.dsl:141995`
+- `/home/u/acpi_dump/dsdt.dsl:142104`
+- `/home/u/acpi_dump/dsdt.dsl:142426`
+
+Each is an `If ((IIA0 == 0x00110019))` branch. This establishes that the DSDT contains explicit handling for the Vivo ID, but the branch semantics and relationship to `STDP()` are not yet established. The prior broad `STDP|WMxx|WQxx|WSxx|WMI` grep was truncated by `head -100`, so its output cannot establish whether `STDP` references exist elsewhere in the DSDT.

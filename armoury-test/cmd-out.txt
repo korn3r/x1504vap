@@ -1,0 +1,766 @@
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Processor Participant
+InstanceId   : PCI\VEN_8086&DEV_A71D&SUBSYS_1D831043&REV_01\3&11583659&0&20
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                        
+-------                         ----                                                        
+DEVPKEY_Device_Service          ipf_cpu                                                     
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0058                 
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                          
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                             
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Processor Participant
+DEVPKEY_Device_DriverInfPath    oem6.inf                                                    
+DEVPKEY_Device_DriverInfSection IpfInstall_Win10_17763.NTamd64                              
+DEVPKEY_Device_DriverProvider   Intel                                                       
+DEVPKEY_Device_DriverRank       16719873                                                    
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Processor Participant
+DeviceID           : PCI\VEN_8086&DEV_A71D&SUBSYS_1D831043&REV_01\3&11583659&0&20
+InfName            : oem6.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : SoftwareComponent
+FriendlyName : Intel(R) Innovation Platform Framework Base Provider
+InstanceId   : SWD\DRIVERENUM\{002C4697-5B34-4222-B9C9-6277B0869281}#IPFBASEPROVIDERCOMPONENT&4&47199A9&0
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                               Data                                       
+-------                               ----                                       
+DEVPKEY_Device_Driver                 {5c4c3332-344d-483c-8739-259e934c9cc8}\0003
+DEVPKEY_Device_DriverDate             21.06.2006 4:00:00                         
+DEVPKEY_Device_DriverVersion          10.0.19041.1                               
+DEVPKEY_Device_DriverDesc             Generic software component                 
+DEVPKEY_Device_DriverInfPath          c_swcomponent.inf                          
+DEVPKEY_Device_DriverInfSection       SoftwareComponent                          
+DEVPKEY_Device_DriverProvider         Microsoft                                  
+DEVPKEY_Device_DriverRank             16723968                                   
+DEVPKEY_Device_GenericDriverInstalled True                                       
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Generic software component
+DeviceID           : SWD\DRIVERENUM\{002C4697-5B34-4222-B9C9-6277B0869281}#IPFBASEPROVIDERCOMPONENT&4&47199A9&0
+InfName            : c_swcomponent.inf
+DriverProviderName : Microsoft
+DriverVersion      : 10.0.19041.1
+DriverDate         : 21.06.2006 4:00:00
+Manufacturer       : Microsoft
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : SoftwareComponent
+FriendlyName : Intel(R) Dynamic Tuning Technology Device Extension Component
+InstanceId   : SWD\DRIVERENUM\{BC7814A1-A80E-44B3-87C6-652EAC676387}#DTTEXTCOMPONENT&4&47199A9&0
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                       
+-------                         ----                                       
+DEVPKEY_Device_Service          WUDFRd                                     
+DEVPKEY_Device_Driver           {5c4c3332-344d-483c-8739-259e934c9cc8}\0000
+DEVPKEY_Device_DriverDate       15.10.2023 3:00:00                         
+DEVPKEY_Device_DriverVersion    9.0.11404.39881                            
+DEVPKEY_Device_DriverDesc       Intel(R) Dynamic Tuning Technology         
+DEVPKEY_Device_DriverInfPath    oem4.inf                                   
+DEVPKEY_Device_DriverInfSection DttInstall_Win10_17763.NTamd64             
+DEVPKEY_Device_DriverProvider   Intel                                      
+DEVPKEY_Device_DriverRank       16711680                                   
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Dynamic Tuning Technology
+DeviceID           : SWD\DRIVERENUM\{BC7814A1-A80E-44B3-87C6-652EAC676387}#DTTEXTCOMPONENT&4&47199A9&0
+InfName            : oem4.inf
+DriverProviderName : Intel
+DriverVersion      : 9.0.11404.39881
+DriverDate         : 15.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN1
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0048               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN1
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN2
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0049               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN2
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN3
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0050               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN3
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN4
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0051               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN4
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN5
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0052               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN5
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN6
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0053               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN6
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN7
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0054               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN7
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN8
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0055               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN8
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Generic Participant
+InstanceId   : ACPI\INTC10A1\SEN9
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                      
+-------                         ----                                                      
+DEVPKEY_Device_Service          ipf_acpi                                                  
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0056               
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                                        
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                                           
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Generic Participant
+DEVPKEY_Device_DriverInfPath    oem5.inf                                                  
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                                           
+DEVPKEY_Device_DriverProvider   Intel                                                     
+DEVPKEY_Device_DriverRank       16711681                                                  
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Generic Participant
+DeviceID           : ACPI\INTC10A1\SEN9
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : System
+FriendlyName : Intel(R) Innovation Platform Framework Manager
+InstanceId   : ACPI\INTC10A0\IETM
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                          
+-------                         ----                                          
+DEVPKEY_Device_Service          ipf_acpi                                      
+DEVPKEY_Device_Driver           {4d36e97d-e325-11ce-bfc1-08002be10318}\0057   
+DEVPKEY_Device_DriverDate       20.10.2023 3:00:00                            
+DEVPKEY_Device_DriverVersion    1.0.11404.39976                               
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Manager
+DEVPKEY_Device_DriverInfPath    oem5.inf                                      
+DEVPKEY_Device_DriverInfSection IpfAcpi.NTamd64                               
+DEVPKEY_Device_DriverProvider   Intel                                         
+DEVPKEY_Device_DriverRank       16711681                                      
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Manager
+DeviceID           : ACPI\INTC10A0\IETM
+InfName            : oem5.inf
+DriverProviderName : Intel
+DriverVersion      : 1.0.11404.39976
+DriverDate         : 20.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== DEVICE ==========
+
+
+Status       : OK
+Class        : SoftwareComponent
+FriendlyName : Intel(R) Innovation Platform Framework Extensible Framework Component
+InstanceId   : SWD\DRIVERENUM\{002C4697-5B34-4222-B9C9-6277B0869281}#IPFEFEXTCOMPONENT&4&47199A9&0
+
+
+
+
+========== DEVICE PROPERTIES ==========
+
+KeyName                         Data                                                       
+-------                         ----                                                       
+DEVPKEY_Device_Driver           {5c4c3332-344d-483c-8739-259e934c9cc8}\0004                
+DEVPKEY_Device_DriverDate       23.10.2023 3:00:00                                         
+DEVPKEY_Device_DriverVersion    2.1.10103.18                                               
+DEVPKEY_Device_DriverDesc       Intel(R) Innovation Platform Framework Extensible Framework
+DEVPKEY_Device_DriverInfPath    oem8.inf                                                   
+DEVPKEY_Device_DriverInfSection IpfEfInstall.NTamd64                                       
+DEVPKEY_Device_DriverProvider   Intel                                                      
+DEVPKEY_Device_DriverRank       16711680                                                   
+
+
+
+========== SIGNED DRIVER ==========
+
+
+DeviceName         : Intel(R) Innovation Platform Framework Extensible Framework
+DeviceID           : SWD\DRIVERENUM\{002C4697-5B34-4222-B9C9-6277B0869281}#IPFEFEXTCOMPONENT&4&47199A9&0
+InfName            : oem8.inf
+DriverProviderName : Intel
+DriverVersion      : 2.1.10103.18
+DriverDate         : 23.10.2023 3:00:00
+Manufacturer       : Intel
+DriverName         : 
+
+
+
+
+========== RELATED DRIVER PACKAGES ==========
+
+Driver                   OriginalFileName                                                                                                                            ProviderName                         Cl
+                                                                                                                                                                                                          as
+                                                                                                                                                                                                          sN
+                                                                                                                                                                                                          am
+                                                                                                                                                                                                          e 
+------                   ----------------                                                                                                                            ------------                         --
+iagpio.inf               C:\Windows\System32\DriverStore\FileRepository\iagpio.inf_amd64_07b64df61e783bfe\iagpio.inf                                                 Intel Corporation                    Sy
+iai2c.inf                C:\Windows\System32\DriverStore\FileRepository\iai2c.inf_amd64_a77c815b2999404d\iai2c.inf                                                   Intel Corporation                    Sy
+ialpss2i_gpio2_bxt_p.inf C:\Windows\System32\DriverStore\FileRepository\ialpss2i_gpio2_bxt_p.inf_amd64_8be317e01b44bf5a\ialpss2i_gpio2_bxt_p.inf                     Intel Corporation                    Sy
+ialpss2i_gpio2_cnl.inf   C:\Windows\System32\DriverStore\FileRepository\ialpss2i_gpio2_cnl.inf_amd64_a60833fda31e9831\ialpss2i_gpio2_cnl.inf                         Intel Corporation                    Sy
+ialpss2i_gpio2_glk.inf   C:\Windows\System32\DriverStore\FileRepository\ialpss2i_gpio2_glk.inf_amd64_dad1e0a2b185e32b\ialpss2i_gpio2_glk.inf                         Intel Corporation                    Sy
+ialpss2i_gpio2_skl.inf   C:\Windows\System32\DriverStore\FileRepository\ialpss2i_gpio2_skl.inf_amd64_b68199ad84607c21\ialpss2i_gpio2_skl.inf                         Intel Corporation                    Sy
+ialpss2i_i2c_bxt_p.inf   C:\Windows\System32\DriverStore\FileRepository\ialpss2i_i2c_bxt_p.inf_amd64_190858fd8e931883\ialpss2i_i2c_bxt_p.inf                         Intel Corporation                    Sy
+ialpss2i_i2c_cnl.inf     C:\Windows\System32\DriverStore\FileRepository\ialpss2i_i2c_cnl.inf_amd64_f668309b543472eb\ialpss2i_i2c_cnl.inf                             Intel Corporation                    Sy
+ialpss2i_i2c_glk.inf     C:\Windows\System32\DriverStore\FileRepository\ialpss2i_i2c_glk.inf_amd64_7b6c08738ca8a856\ialpss2i_i2c_glk.inf                             Intel Corporation                    Sy
+ialpss2i_i2c_skl.inf     C:\Windows\System32\DriverStore\FileRepository\ialpss2i_i2c_skl.inf_amd64_9d9dbb01837eba23\ialpss2i_i2c_skl.inf                             Intel Corporation                    Sy
+ialpssi_gpio.inf         C:\Windows\System32\DriverStore\FileRepository\ialpssi_gpio.inf_amd64_62ffa3c95446bcfc\ialpssi_gpio.inf                                     Intel Corporation                    Sy
+ialpssi_i2c.inf          C:\Windows\System32\DriverStore\FileRepository\ialpssi_i2c.inf_amd64_8e00e1aed7fbdf70\ialpssi_i2c.inf                                       Intel Corporation                    Sy
+intelta.inf              C:\Windows\System32\DriverStore\FileRepository\intelta.inf_amd64_bf3c0f37c937104d\intelta.inf                                               Intel(R) Telemetry Aggregator Device Sy
+oem10.inf                C:\Windows\System32\DriverStore\FileRepository\gna.inf_amd64_6f93b7542fd3ead9\gna.inf                                                       Intel Corporation                    Sy
+oem100.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-hsystem.inf_amd64_cef306a739575d10\tigerlakepch-hsystem.inf                     INTEL                                Sy
+oem101.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-hsystemish.inf_amd64_7635a2d81b755ab7\tigerlakepch-hsystemish.inf               INTEL                                Sy
+oem102.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-hsystemlpss.inf_amd64_db5e392e0b761338\tigerlakepch-hsystemlpss.inf             INTEL                                Sy
+oem103.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-hsystemnorthpeak.inf_amd64_00f1a51683f1c7c3\tigerlakepch-hsystemnorthpeak.inf   INTEL                                Sy
+oem104.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-hsystemthermal.inf_amd64_9d9759712fc0e43b\tigerlakepch-hsystemthermal.inf       INTEL                                Sy
+oem105.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-lpdmasecextension.inf_amd64_fb3a470c5bbb59b6\tigerlakepch-lpdmasecextension.inf INTEL                                Ex
+oem106.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-lpsystem.inf_amd64_4dee61c27bbc67d2\tigerlakepch-lpsystem.inf                   INTEL                                Sy
+oem107.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-lpsystemlpss.inf_amd64_f9b8005a3b5524d8\tigerlakepch-lpsystemlpss.inf           INTEL                                Sy
+oem109.inf               C:\Windows\System32\DriverStore\FileRepository\tigerlakesystem.inf_amd64_745c67c4f68dfd5a\tigerlakesystem.inf                               INTEL                                Sy
+oem11.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakedmasecextension.inf_amd64_f0d7eea44ed4e421\alderlakedmasecextension.inf             INTEL                                Ex
+oem110.inf               C:\Windows\System32\DriverStore\FileRepository\iclsclient.inf_amd64_5fc2aa9407432355\iclsclient.inf                                         Intel                                So
+oem111.inf               C:\Windows\System32\DriverStore\FileRepository\issei.inf_amd64_09767aead1052429\issei.inf                                                   Intel Corporation                    Sy
+oem112.inf               C:\Windows\System32\DriverStore\FileRepository\dal.inf_amd64_10dc6d5261b8f621\dal.inf                                                       Intel                                So
+oem113.inf               C:\Windows\System32\DriverStore\FileRepository\heci.inf_amd64_8aa2a580e0a96b6f\heci.inf                                                     Intel                                Sy
+oem114.inf               C:\Windows\System32\DriverStore\FileRepository\mewmiprov.inf_amd64_47b9a82f73e9dad8\mewmiprov.inf                                           Intel                                So
+oem115.inf               C:\Windows\System32\DriverStore\FileRepository\ialpss2_gpio2_adl.inf_amd64_bda8110c074a36f5\ialpss2_gpio2_adl.inf                           Intel Corporation                    Sy
+oem116.inf               C:\Windows\System32\DriverStore\FileRepository\ialpss2_i2c_adl.inf_amd64_c4c17f8529a3943d\ialpss2_i2c_adl.inf                               Intel Corporation                    Sy
+oem117.inf               C:\Windows\System32\DriverStore\FileRepository\ialpss2_spi_adl.inf_amd64_30453d6d1e260f1a\ialpss2_spi_adl.inf                               Intel Corporation                    Sy
+oem118.inf               C:\Windows\System32\DriverStore\FileRepository\ialpss2_uart2_adl.inf_amd64_d0516100086dd669\ialpss2_uart2_adl.inf                           Intel Corporation                    Sy
+oem12.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-ndmasecextension.inf_amd64_c1a7e34728e428a8\alderlakepch-ndmasecextension.inf   INTEL                                Ex
+oem13.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-nsystem.inf_amd64_23100d9890c77cd8\alderlakepch-nsystem.inf                     INTEL                                Sy
+oem14.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-nsystemnorthpeak.inf_amd64_5300f2fe1668d958\alderlakepch-nsystemnorthpeak.inf   INTEL                                Sy
+oem15.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-pdmasecextension.inf_amd64_c26ba4a8cd64b537\alderlakepch-pdmasecextension.inf   INTEL                                Ex
+oem16.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-psystem.inf_amd64_c27bc8858e991c72\alderlakepch-psystem.inf                     INTEL                                Sy
+oem17.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-psystemlpss.inf_amd64_0e6561d312fa21bf\alderlakepch-psystemlpss.inf             INTEL                                Sy
+oem18.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-psystemnorthpeak.inf_amd64_b199b2eb5b8a3f6d\alderlakepch-psystemnorthpeak.inf   INTEL                                Sy
+oem19.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-ssystem.inf_amd64_2d3c87d4553e8e1f\alderlakepch-ssystem.inf                     INTEL                                Sy
+oem20.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-ssystemlpss.inf_amd64_83277bd8dd9068fb\alderlakepch-ssystemlpss.inf             INTEL                                Sy
+oem21.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakepch-ssystemnorthpeak.inf_amd64_28ea92119865f1be\alderlakepch-ssystemnorthpeak.inf   INTEL                                Sy
+oem22.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakesystem.inf_amd64_0565e3956cec3231\alderlakesystem.inf                               INTEL                                Sy
+oem23.inf                C:\Windows\System32\DriverStore\FileRepository\alderlakesystemnorthpeak.inf_amd64_97aaa5270d91ce72\alderlakesystemnorthpeak.inf             INTEL                                Sy
+oem25.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-hsystem.inf_amd64_22f53879fd35d50f\cannonlake-hsystem.inf                         INTEL                                Sy
+oem26.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-hsystemlpss.inf_amd64_07c09eb709f05559\cannonlake-hsystemlpss.inf                 INTEL                                Sy
+oem27.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-hsystemnorthpeak.inf_amd64_e601295a7f1f64fe\cannonlake-hsystemnorthpeak.inf       INTEL                                Sy
+oem28.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-hsystemthermal.inf_amd64_0df2612d09b904c3\cannonlake-hsystemthermal.inf           INTEL                                Sy
+oem3.inf                 C:\Windows\System32\DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf                                               Intel                                Ex
+oem30.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-lpsystem.inf_amd64_f33d0569bd2fa287\cannonlake-lpsystem.inf                       INTEL                                Sy
+oem31.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-lpsystemlpss.inf_amd64_148f50a05e5bc234\cannonlake-lpsystemlpss.inf               INTEL                                Sy
+oem32.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-lpsystemnorthpeak.inf_amd64_ee66a8d322716f1a\cannonlake-lpsystemnorthpeak.inf     INTEL                                Sy
+oem33.inf                C:\Windows\System32\DriverStore\FileRepository\cannonlake-lpsystemthermal.inf_amd64_b937931c2f8af6b7\cannonlake-lpsystemthermal.inf         INTEL                                Sy
+oem34.inf                C:\Windows\System32\DriverStore\FileRepository\coffeelakesystem.inf_amd64_e332dbefa69fd95b\coffeelakesystem.inf                             INTEL                                Sy
+oem35.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-hsystem.inf_amd64_cec2641df6169032\cometlakepch-hsystem.inf                     INTEL                                Sy
+oem36.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-hsystemlpss.inf_amd64_22d06c9c84227dd3\cometlakepch-hsystemlpss.inf             INTEL                                Sy
+oem37.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-hsystemthermal.inf_amd64_4edfab76b66317e0\cometlakepch-hsystemthermal.inf       INTEL                                Sy
+oem38.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-lpdmasecextension.inf_amd64_37a8fb3645946f29\cometlakepch-lpdmasecextension.inf INTEL                                Ex
+oem39.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-lpsystem.inf_amd64_fc3171efa1c345e6\cometlakepch-lpsystem.inf                   INTEL                                Sy
+oem4.inf                 C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf                                                 Intel                                So
+oem40.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-lpsystemnorthpeak.inf_amd64_d6b316e40892791d\cometlakepch-lpsystemnorthpeak.inf INTEL                                Sy
+oem41.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-lpsystemthermal.inf_amd64_90626726aa4e768b\cometlakepch-lpsystemthermal.inf     INTEL                                Sy
+oem42.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-vsystem.inf_amd64_5ed9e5716d6db7f6\cometlakepch-vsystem.inf                     INTEL                                Sy
+oem43.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-vsystemlpss.inf_amd64_15c157a24ffabf7c\cometlakepch-vsystemlpss.inf             INTEL                                Sy
+oem44.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-vsystemnorthpeak.inf_amd64_b8b09c2ab4a312e5\cometlakepch-vsystemnorthpeak.inf   INTEL                                Sy
+oem45.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakepch-vsystemthermal.inf_amd64_9d323373d250b836\cometlakepch-vsystemthermal.inf       INTEL                                Sy
+oem46.inf                C:\Windows\System32\DriverStore\FileRepository\cometlakesystem.inf_amd64_2336b5cf6c2e78cc\cometlakesystem.inf                               INTEL                                Sy
+oem47.inf                C:\Windows\System32\DriverStore\FileRepository\elkhartlakesystem.inf_amd64_53f94e0d263859df\elkhartlakesystem.inf                           INTEL                                Sy
+oem48.inf                C:\Windows\System32\DriverStore\FileRepository\elkhartlakesystemgmm.inf_amd64_21c976758d494831\elkhartlakesystemgmm.inf                     INTEL                                Sy
+oem49.inf                C:\Windows\System32\DriverStore\FileRepository\elkhartlakesystemlpss.inf_amd64_9d6547e3255e2d2e\elkhartlakesystemlpss.inf                   INTEL                                Sy
+oem5.inf                 C:\Windows\System32\DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf                                             Intel                                Sy
+oem50.inf                C:\Windows\System32\DriverStore\FileRepository\emmitsburgsystem.inf_amd64_1866b540328ccff1\emmitsburgsystem.inf                             INTEL                                Sy
+oem51.inf                C:\Windows\System32\DriverStore\FileRepository\emmitsburgsystemlpss.inf_amd64_38745ad18dc67044\emmitsburgsystemlpss.inf                     INTEL                                Sy
+oem52.inf                C:\Windows\System32\DriverStore\FileRepository\geminilakesystem.inf_amd64_f6688c404f17eb9a\geminilakesystem.inf                             INTEL                                Sy
+oem53.inf                C:\Windows\System32\DriverStore\FileRepository\geminilakesystemgmm.inf_amd64_f1af1c4d81175fe8\geminilakesystemgmm.inf                       INTEL                                Sy
+oem54.inf                C:\Windows\System32\DriverStore\FileRepository\geminilakesystemlpss.inf_amd64_9e12f4606841614d\geminilakesystemlpss.inf                     INTEL                                Sy
+oem55.inf                C:\Windows\System32\DriverStore\FileRepository\geminilakesystemnorthpeak.inf_amd64_be194fc67212a56b\geminilakesystemnorthpeak.inf           INTEL                                Sy
+oem56.inf                C:\Windows\System32\DriverStore\FileRepository\icelakepch-lpsystem.inf_amd64_b6f393c97caba67a\icelakepch-lpsystem.inf                       INTEL                                Sy
+oem57.inf                C:\Windows\System32\DriverStore\FileRepository\icelakepch-lpsystemlpss.inf_amd64_897bf32b9e72ceb4\icelakepch-lpsystemlpss.inf               INTEL                                Sy
+oem58.inf                C:\Windows\System32\DriverStore\FileRepository\icelakepch-lpsystemnorthpeak.inf_amd64_0135728da74899dc\icelakepch-lpsystemnorthpeak.inf     INTEL                                Sy
+oem59.inf                C:\Windows\System32\DriverStore\FileRepository\icelakepch-nsystem.inf_amd64_a59d6e4b42b8fd70\icelakepch-nsystem.inf                         INTEL                                Sy
+oem6.inf                 C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf                                               Intel                                Sy
+oem60.inf                C:\Windows\System32\DriverStore\FileRepository\icelakepch-nsystemlpss.inf_amd64_cc1f67cc5eda1f96\icelakepch-nsystemlpss.inf                 INTEL                                Sy
+oem61.inf                C:\Windows\System32\DriverStore\FileRepository\icelakesystemthermal.inf_amd64_a26965b441d75fc9\icelakesystemthermal.inf                     INTEL                                Sy
+oem63.inf                C:\Windows\System32\DriverStore\FileRepository\jasperlake+system.inf_amd64_f6bb21ea42d19e1d\jasperlake+system.inf                           INTEL                                Sy
+oem64.inf                C:\Windows\System32\DriverStore\FileRepository\jasperlake+systemnorthpeak.inf_amd64_1d24a34355f848b3\jasperlake+systemnorthpeak.inf         INTEL                                Sy
+oem65.inf                C:\Windows\System32\DriverStore\FileRepository\jasperlakepch-nsystem.inf_amd64_6ee776b78730ccd8\jasperlakepch-nsystem.inf                   INTEL                                Sy
+oem66.inf                C:\Windows\System32\DriverStore\FileRepository\jasperlakepch-nsystemlpss.inf_amd64_1d924260f4b5b20f\jasperlakepch-nsystemlpss.inf           INTEL                                Sy
+oem67.inf                C:\Windows\System32\DriverStore\FileRepository\jasperlakepch-nsystemnorthpeak.inf_amd64_adf7c9508124570b\jasperlakepch-nsystemnorthpeak.inf INTEL                                Sy
+oem68.inf                C:\Windows\System32\DriverStore\FileRepository\kabylakepch-hsystem.inf_amd64_a5046aab4ba27930\kabylakepch-hsystem.inf                       INTEL                                Sy
+oem69.inf                C:\Windows\System32\DriverStore\FileRepository\kabylakepch-hsystemlpss.inf_amd64_497e553fa45d3580\kabylakepch-hsystemlpss.inf               INTEL                                Sy
+oem7.inf                 C:\Windows\System32\DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf                                         Intel                                Ex
+oem70.inf                C:\Windows\System32\DriverStore\FileRepository\kabylakepch-hsystemnorthpeak.inf_amd64_9dcb1959b5ba7423\kabylakepch-hsystemnorthpeak.inf     INTEL                                Sy
+oem71.inf                C:\Windows\System32\DriverStore\FileRepository\kabylakepch-hsystemthermal.inf_amd64_a803ec86c2bc12bb\kabylakepch-hsystemthermal.inf         INTEL                                Sy
+oem72.inf                C:\Windows\System32\DriverStore\FileRepository\kabylakesystem.inf_amd64_42856509e73752bb\kabylakesystem.inf                                 INTEL                                Sy
+oem73.inf                C:\Windows\System32\DriverStore\FileRepository\kabylakesystemgmm.inf_amd64_d0cfa8fb52eef542\kabylakesystemgmm.inf                           INTEL                                Sy
+oem74.inf                C:\Windows\System32\DriverStore\FileRepository\lakefieldsystem.inf_amd64_038da6a27794f8f7\lakefieldsystem.inf                               INTEL                                Sy
+oem75.inf                C:\Windows\System32\DriverStore\FileRepository\lakefieldsystemlpss.inf_amd64_db9abb34abd81c23\lakefieldsystemlpss.inf                       INTEL                                Sy
+oem76.inf                C:\Windows\System32\DriverStore\FileRepository\lakefieldsystemnorthpeak.inf_amd64_0f2a322c2e28f9a4\lakefieldsystemnorthpeak.inf             INTEL                                Sy
+oem77.inf                C:\Windows\System32\DriverStore\FileRepository\meteorlakepch-ssystem.inf_amd64_533eaff1e6025468\meteorlakepch-ssystem.inf                   INTEL                                Sy
+oem78.inf                C:\Windows\System32\DriverStore\FileRepository\meteorlakesystem.inf_amd64_ff69daa6884130e3\meteorlakesystem.inf                             INTEL                                Sy
+oem79.inf                C:\Windows\System32\DriverStore\FileRepository\meteorlakesystemnorthpeak.inf_amd64_c07f51edbae50a75\meteorlakesystemnorthpeak.inf           INTEL                                Sy
+oem8.inf                 C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf                                           Intel                                So
+oem80.inf                C:\Windows\System32\DriverStore\FileRepository\raptorlakepch-ssystem.inf_amd64_8155b85580014d4f\raptorlakepch-ssystem.inf                   INTEL                                Sy
+oem81.inf                C:\Windows\System32\DriverStore\FileRepository\raptorlakepch-ssystemlpss.inf_amd64_9dec7e65a237382a\raptorlakepch-ssystemlpss.inf           INTEL                                Sy
+oem82.inf                C:\Windows\System32\DriverStore\FileRepository\raptorlakesystem.inf_amd64_53911bfa89a28e84\raptorlakesystem.inf                             INTEL                                Sy
+oem83.inf                C:\Windows\System32\DriverStore\FileRepository\rocketlakesystem.inf_amd64_72203900995a90b2\rocketlakesystem.inf                             INTEL                                Sy
+oem84.inf                C:\Windows\System32\DriverStore\FileRepository\sapphirerapidssystem.inf_amd64_d7bcc66a5e473f8b\sapphirerapidssystem.inf                     INTEL                                Sy
+oem85.inf                C:\Windows\System32\DriverStore\FileRepository\server_commonsystem.inf_amd64_149bf260ae371a7a\server_commonsystem.inf                       INTEL                                Sy
+oem86.inf                C:\Windows\System32\DriverStore\FileRepository\server_commonsystemnorthpeak.inf_amd64_920ede89c625bd1e\server_commonsystemnorthpeak.inf     INTEL                                Sy
+oem87.inf                C:\Windows\System32\DriverStore\FileRepository\skylakesystem.inf_amd64_08fa7b2b687c2cdf\skylakesystem.inf                                   INTEL                                Sy
+oem88.inf                C:\Windows\System32\DriverStore\FileRepository\skylakesystemgmm.inf_amd64_6bb566673a722c38\skylakesystemgmm.inf                             INTEL                                Sy
+oem89.inf                C:\Windows\System32\DriverStore\FileRepository\skylakesystemthermal.inf_amd64_a691a6509ef43a01\skylakesystemthermal.inf                     INTEL                                Sy
+oem90.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-hsystem.inf_amd64_faabe6f8021d363e\sunrisepoint-hsystem.inf                     INTEL                                Sy
+oem91.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-hsystemlpss.inf_amd64_c9d037bd4e88d627\sunrisepoint-hsystemlpss.inf             INTEL                                Sy
+oem92.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-hsystemthermal.inf_amd64_68cbe289aa2b5014\sunrisepoint-hsystemthermal.inf       INTEL                                Sy
+oem94.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-lpsystem.inf_amd64_3f329cdb9ca0ee45\sunrisepoint-lpsystem.inf                   INTEL                                Sy
+oem95.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-lpsystemlpss.inf_amd64_d740dd5821107592\sunrisepoint-lpsystemlpss.inf           INTEL                                Sy
+oem96.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-lpsystemnorthpeak.inf_amd64_e8abb62db32c7e7c\sunrisepoint-lpsystemnorthpeak.inf INTEL                                Sy
+oem97.inf                C:\Windows\System32\DriverStore\FileRepository\sunrisepoint-lpsystemthermal.inf_amd64_69d67dea5b7151f8\sunrisepoint-lpsystemthermal.inf     INTEL                                Sy
+oem98.inf                C:\Windows\System32\DriverStore\FileRepository\tigerlakedmasecextension.inf_amd64_39b34b96675a690e\tigerlakedmasecextension.inf             INTEL                                Ex
+oem99.inf                C:\Windows\System32\DriverStore\FileRepository\tigerlakepch-hdmasecextension.inf_amd64_b1898451bf82f465\tigerlakepch-hdmasecextension.inf   INTEL                                Ex
+
+
+
+========== IPF SERVICES ==========
+
+
+Name        : IpFilterDriver
+DisplayName : Драйвер фильтра IP-трафика
+State       : Stopped
+StartMode   : Manual
+PathName    : C:\Windows\system32\DRIVERS\ipfltdrv.sys
+
+Name        : ipf_acpi
+DisplayName : ipf_acpi
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.sys
+
+Name        : ipf_cpu
+DisplayName : ipf_cpu
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.sys
+
+Name        : ipf_lf
+DisplayName : ipf_lf
+State       : Running
+StartMode   : Manual
+PathName    : C:\Windows\system32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_lf.sys
+
+
+
+
+========== RELATED SERVICES ==========
+
+
+Name        : dptftcs
+DisplayName : Intel(R) Dynamic Tuning Technology Telemetry Service
+State       : Running
+StartMode   : Auto
+PathName    : "C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\ipfsvc.exe"
+
+Name        : ipfsvc
+DisplayName : Intel(R) Innovation Platform Framework Service
+State       : Running
+StartMode   : Auto
+PathName    : "C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_uf.exe"

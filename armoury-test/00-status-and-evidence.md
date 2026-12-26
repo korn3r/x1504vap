@@ -1352,3 +1352,27 @@ Prefer a one-time edit in the GRUB menu editor rather than modifying `/etc/defau
 `dyndbg="file drivers/platform/x86/asus-wmi.c line 660 +p"`
 
 No persistent GRUB configuration has been changed.
+
+
+## 2026-12-26 — Boot-time probe confirms Vivo thermal-policy WMI ID
+
+**Runtime evidence:** user booted Linux 7.3.11 with the one-time GRUB argument `dyndbg="file drivers/platform/x86/asus-wmi.c line 660 +p"`. `/proc/cmdline` confirms the argument was passed. The boot log contains the dynamic-debug output from the ASUS WMI probe.
+
+Relevant results:
+
+| WMI device ID | DSTS return | Interpretation |
+|---|---:|---|
+| `0x00120075` (`ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY`) | `0xfffffffe` | `ASUS_WMI_UNSUPPORTED_METHOD`; generic thermal-policy ID is unsupported. |
+| `0x00110019` (`ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO`) | `0x00030000` | Presence bit `0x00010000` is set; Vivo thermal-policy device is present. |
+
+The boot log then reports:
+
+`asus-nb-wmi asus-nb-wmi: Using throttle_thermal_policy for platform_profile support`
+
+### Evidence assessment
+
+- **Confirmed:** the target firmware rejects the generic thermal-policy ID and reports the Vivo-specific ID as present.
+- **Confirmed:** this explains why the Linux ASUS WMI driver selects its Vivo thermal-policy path for `platform_profile` on this machine.
+- **Confirmed:** the boot-time dynamic-debug query worked; its callsite output is present in `dmesg`.
+- **Not established:** this does not prove that the Vivo WMI policy maps to ACPI `TCPU.PPCC` / `STDP()`, nor does it identify any PPT/PL1/PL2 WMI controls.
+- **Diagnostic note:** the user's exact `grep -F 'asus_wmi.c:660'` query returned no line from dynamic_debug/control, but this does not negate the boot log evidence. The log directly proves the callsite executed and emitted messages.

@@ -1061,3 +1061,41 @@ Inspect the module's exact init/exit and WMI probe/remove paths before deciding 
 ### Proposed controlled test (requires user approval)
 
 If approved, enable only `drivers/platform/x86/asus-armoury.c:150` in dynamic debug, capture a timestamped dmesg baseline, unload and reload `asus_armoury`, then collect the new `armoury_has_devstate` messages. Separate the exit-time probe messages from the subsequent init-time messages by bracketing the unload and reload. Do not write any PPT attributes or invoke WMI methods manually.
+
+
+## 2026-12-26 — Armoury PPT DSTS probes return unsupported sentinel
+
+**Source:** user-provided runtime log from a controlled `asus_armoury` unload/reload, plus Linux ASUS WMI source/header semantics.
+
+### Runtime observations
+
+The user marked the unload and reload phases with kernel-log markers. During module exit, the five PPT IDs were probed and each returned `0xfffffffe`. During module initialization (between `ARMOURY_TEST_RELOAD_BEGIN` and `ARMOURY_TEST_RELOAD_END`), the same five IDs returned `0xfffffffe`:
+
+| PPT WMI ID | Name | Init DSTS retval |
+|---|---|---:|
+| `0x001200A3` | `PPT_PL1_SPL` | `0xfffffffe` |
+| `0x001200A0` | `PPT_PL2_SPPT` | `0xfffffffe` |
+| `0x001200C1` | `PPT_PL3_FPPT` | `0xfffffffe` |
+| `0x001200B0` | `PPT_APU_SPPT` | `0xfffffffe` |
+| `0x001200B1` | `PPT_PLAT_SPPT` | `0xfffffffe` |
+
+Other observed values in the init phase:
+- GPU mux VIVO ID `0x00090026` returned `0x00000000`.
+- GPU mux ID `0x00090016` returned `0xfffffffe`.
+
+### Interpretation
+
+- **Confirmed:** Linux defines `ASUS_WMI_UNSUPPORTED_METHOD` as `0xFFFFFFFE`.
+- **Confirmed:** `asus_wmi_evaluate_method3()` translates this exact firmware return value into `-ENODEV` (while the debug callsite still prints the raw retval).
+- **Confirmed:** Armoury's `armoury_has_devstate()` returns true only when `asus_wmi_evaluate_method()` returns status 0 and the DSTS presence bit is set. Therefore a logged `0xfffffffe` is an unsupported-method result, not a positive presence indication.
+- **Confirmed:** all five Armoury PPT DSTS probes return the unsupported sentinel during initialization. The X1504VAP firmware does not expose these five Armoury PPT controls through the tested DSTS interface.
+- **Confirmed:** the VIVO GPU mux ID returns zero, which also has no DSTS presence bit; the standard GPU mux ID returns the unsupported sentinel.
+- **Scope:** this establishes absence of these specific WMI device-state IDs through this DSTS path. It does not rule out other WMI methods, ACPI methods, EC interfaces, or a different firmware path for CPU power limits.
+
+### Sysfs directory caveat
+
+The earlier `find /sys/class/firmware-attributes/asus-armoury -maxdepth 3 -print` output listed only the class path. Since class entries can be symlinks, default `find` does not traverse the target. That output alone does not establish that the device has no `attributes` or `pending_reboot` entries. Use `find -L` or inspect the resolved device path before drawing that conclusion.
+
+### Test safety
+
+The controlled unload/reload completed successfully. No PPT values were written and no DEVS calls were made.

@@ -886,3 +886,26 @@ Keep this separate from the already confirmed ACPI `TDPL() → STDP()` path and 
 ### Next read-only collection
 
 Collect the running-kernel configuration/module/sysfs state and inspect the local source for the DMI table and WMI ID-presence checks before attempting any firmware write.
+
+## 2026-12-26 — Initial local Armoury checks
+
+**Source:** user report.
+
+- **Observed:** the `asus-armoury` driver is available on the target system.
+- **Observed:** the target board identifier `X1504VAP` is not present in the inspected `asus-armoury.c` DMI support table.
+
+### Interpretation
+
+- Driver availability means the kernel can provide the Armoury implementation; it does not establish that the driver has a valid board-specific policy entry or that PPT controls are exposed for this model.
+- The missing `X1504VAP` DMI entry means the current source does not explicitly provide the target with a board-specific Armoury limits/policy record in that table.
+- This does **not** establish that the BIOS lacks the PPT WMI device IDs. Firmware DSTS presence and DMI policy support are separate checks.
+- Do not add a guessed DMI entry or write PPT values before recovering the exact DMI structure, its validation semantics, and firmware ID presence.
+
+### Next source/runtime checks
+
+1. Inspect the Armoury DMI table and the code that selects a DMI entry and gates PPT sysfs attributes.
+2. Inspect the PPT device-ID presence checks and record whether they are performed independently of DMI matching.
+3. Capture the runtime driver's current sysfs attributes and logs, without writing any values.
+4. Only after these checks decide whether the next step is a read-only firmware capability check, a board policy entry based on measured/documented limits, or a driver change.
+
+**Evidence status:** driver availability and missing DMI entry are Observed from the user's report. Firmware PPT ID presence and safe board-specific PPT ranges remain Unknown.

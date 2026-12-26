@@ -909,3 +909,59 @@ Collect the running-kernel configuration/module/sysfs state and inspect the loca
 4. Only after these checks decide whether the next step is a read-only firmware capability check, a board policy entry based on measured/documented limits, or a driver change.
 
 **Evidence status:** driver availability and missing DMI entry are Observed from the user's report. Firmware PPT ID presence and safe board-specific PPT ranges remain Unknown.
+
+
+## 2026-12-26 — Armoury DMI policy is separate from PPT WMI presence gating
+
+**Source:** user-provided grep excerpts from Linux 7.3.11 `drivers/platform/x86/asus-armoury.c`, plus a runtime search under `/sys/devices/platform`.
+
+### Source control-flow findings
+
+- `init_rog_tunables()` calls `dmi_first_match(power_limits)`.
+- If there is no DMI match, it logs `No matching power limits found for this system` and returns success without allocating AC or DC `rog_tunables` objects.
+- `asus_fw_attr_add()` independently iterates `armoury_attr_groups[]`. For each group it first calls `armoury_has_devstate(wmi_devid)`, which performs the driver's DSTS presence check.
+- The PPT groups are included in this same list: PL1/SPL, PL2/SPPT, PL3/FPPT, APU/SPPT, and platform/SPPT.
+- The code initializes `should_create = true`. It applies the `has_valid_limit()` DMI policy check only when `ac_rog_tunables` and its `power_limits` pointer are non-NULL.
+- Therefore, when no DMI entry matches and no AC tunables object exists, the missing DMI record does **not**, by itself, suppress creation of a PPT attribute group. The DSTS presence check remains the direct firmware capability gate in this code path.
+- The write path has an optional `requires_fan_curve` guard for PPT IDs, but that flag is sourced from matched DMI `power_data`. No X1504VAP-specific requirement has been established.
+
+### Runtime observation
+
+The user's command:
+
+```sh
+find /sys/devices/platform -type f \\
+    \\( -name 'ppt_*' -o -name '*ppt*' \\) 2>/dev/null
+```
+
+returned no paths.
+
+This means no matching PPT-named files were found under that search root in that run. It does not reveal the DSTS result for any individual PPT ID.
+
+### Updated assessment
+
+- **Confirmed (source):** DMI limits are not an unconditional prerequisite for the PPT group-presence checks in `asus_fw_attr_add()`.
+- **Confirmed (source):** the firmware DSTS presence result is checked independently for each PPT WMI ID before its attribute group is created.
+- **Confirmed (source):** with no DMI limits object, the source leaves `should_create` true; thus a present PPT WMI ID can still lead to an attribute group being created, subject to the rest of the driver initialization succeeding.
+- **Observed (runtime):** no PPT-named files were found under `/sys/devices/platform` by the user's command.
+- **Unknown (runtime):** whether the five PPT WMI IDs are absent, or whether the driver/module was not successfully initialized/bound, or whether attributes are located outside the searched subtree.
+- **Not established:** whether a write can be safely attempted. No PPT value was written.
+
+### Next diagnostic
+
+Before any driver modification or firmware write, establish the exact runtime Armoury binding and search the firmware-attributes class as well as platform devices:
+
+```sh
+echo "=== Armoury module ==="
+lsmod | grep -i armoury
+modinfo asus-armoury 2>&1 | head -n 20
+
+echo "=== Platform driver/device ==="
+find /sys/bus/platform/devices -maxdepth 2 -type l -name driver -print 2>/dev/null
+find /sys/class/firmware-attributes -maxdepth 4 -type f -print 2>/dev/null
+
+echo "=== Armoury-related kernel messages ==="
+sudo dmesg | grep -iE 'asus.armoury|firmware.attributes|PPT|power limits'
+```
+
+If the driver is loaded and initialized, the next safe source-level step is to enable the existing `armoury_has_devstate()` dynamic-debug callsite before a controlled driver probe, or inspect the driver probe log if it already records missing IDs. Reprobe is a stateful operation and should be agreed before doing it. Do not manually invoke DSTS/DEVS or add guessed DMI limits.

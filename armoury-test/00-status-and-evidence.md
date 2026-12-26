@@ -134,3 +134,53 @@ Observed WMI instances include:
 - **Unknown:** whether the registered MMIO constraints correspond to the same power limits configured by ACPI `STDP()` or ASUS WMI PPT.
 - **Unknown:** whether the ASUS WMI PPT device IDs are present on this firmware.
 - **Unknown:** why standalone module metadata for `intel_rapl_mmio` and `intel_rapl_msr` is unavailable; the current evidence does not justify building or loading the MSR backend.
+
+
+## 2026-12-26 — Read-only MMIO package constraint values
+
+**Source:** user-provided read-only sysfs output for:
+
+`/sys/devices/virtual/powercap/intel-rapl-mmio/intel-rapl-mmio:0`
+
+Observed values:
+
+| Attribute | Value | Interpretation |
+|---|---:|---|
+| `name` | `package-0` | Package powercap zone |
+| `enabled` | `1` | Zone enabled |
+| `energy_uj` | `921550070` | Energy counter at capture time |
+| `max_energy_range_uj` | `262143328850` | Counter wrap range |
+| `constraint_0_name` | `long_term` | Long-term constraint |
+| `constraint_0_power_limit_uw` | `15000000` | 15 W |
+| `constraint_0_max_power_uw` | `15000000` | Reported maximum 15 W |
+| `constraint_0_time_window_us` | `27983872` | 27.983872 s |
+| `constraint_1_name` | `short_term` | Short-term constraint |
+| `constraint_1_power_limit_uw` | `55000000` | 55 W |
+| `constraint_1_max_power_uw` | `0` | Kernel reports zero for this attribute; semantics not inferred here |
+| `constraint_1_time_window_us` | `2440` | 2.440 ms |
+| `constraint_2_name` | `peak_power` | Peak-power constraint |
+| `constraint_2_power_limit_uw` | `102000000` | 102 W |
+| `constraint_2_max_power_uw` | `0` | Kernel reports zero for this attribute; semantics not inferred here |
+| `constraint_2_time_window_us` | read failed | Attribute returned “No data available” |
+
+### Comparison with existing ACPI profile evidence
+
+The current MMIO readback is numerically consistent with the previously documented ACPI `STDP(1)` profile values for PL1/PL2:
+
+- MMIO long-term limit: 15 W; documented `STDP(1)` PL1: 15 W.
+- MMIO short-term limit: 55 W; documented `STDP(1)` PL2: 55 W.
+- MMIO peak-power limit: 102 W; existing hardware observations have also recorded a 102 W peak.
+
+**Important:** this is a value-level correlation, not proof that the powercap values were set by `STDP(1)`, nor proof that ACPI PPCC and MMIO RAPL are the same control interface. Capture was not explicitly paired with a controlled `STDP()` transition in this result.
+
+### Evidence classification
+
+- **Confirmed:** the registered MMIO package zone currently reports 15 W long-term, 55 W short-term, and 102 W peak-power limits.
+- **Confirmed:** the long-term and short-term time windows are reported as 27.983872 s and 2.440 ms respectively.
+- **Observed:** `constraint_2_time_window_us` exists/read check was attempted but reading it failed with “No data available”.
+- **Unknown:** whether the zero `max_power_uw` values mean “not provided”, “unbounded”, or another driver-specific condition; do not interpret them without checking the kernel driver implementation.
+- **Unknown:** whether the three constraints change after selecting ACPI `STDP(0)` or `STDP(2)`, or after a Windows/MyASUS profile change.
+
+### Next experiment
+
+Keep the next step read-only. Capture the same attributes before and after a controlled ACPI profile selection (`STDP(0)`, then `STDP(1)`, then `STDP(2)`), one transition at a time, recording the exact command and timestamp. Do not write to powercap constraint files. If the values change in lockstep with the ACPI selection, that will provide direct evidence of a relationship; if they do not, the two paths may be independent or one may be overwritten asynchronously.

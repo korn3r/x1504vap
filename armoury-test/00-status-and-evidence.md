@@ -350,3 +350,59 @@ The `PPCC()` output in each run had the form:
 The corrected ACPI profile-selection script is working at the ACPI namespace/PPCC level. The earlier uncertainty about whether the intended profiles were selected is resolved. The outstanding investigation is now specifically the relationship between the ACPI PPCC notification/state and the MMIO RAPL powercap constraints, not whether `STDP()` selects the three PPCC profiles.
 
 No powercap attributes were written during these tests.
+
+
+## 2026-12-26 — Kernel tracepoint and boot-log inventory for ACPI notification investigation
+
+**Source:** user-provided command output.
+
+### Trace event discovery
+
+The command:
+
+```sh
+find /sys/kernel/tracing/events -maxdepth 2 -type d 2>/dev/null | grep -Ei 'acpi|rapl|powercap'
+```
+
+printed no matching directories.
+
+**Limitation:** this alone does not establish that the kernel has no relevant tracepoints. The output does not show whether tracefs is mounted, whether the events directory is populated, or whether the kernel was built with the relevant tracing support.
+
+### Kernel log observations
+
+The supplied boot log contains:
+
+```
+asus-nb-wmi: Using throttle_thermal_policy for platform_profile support
+intel_rapl_common: Found RAPL domain package
+RAPL PMU: hw unit of domain package 2^-14 Joules
+```
+
+It also reports ACPI thermal zones and an unrelated WLAN AML resolution failure:
+
+```
+Could not resolve symbol [^^RP28.PXSX.WIST], AE_NOT_FOUND
+```
+
+The ASUS platform-profile log is relevant because it confirms that `asus-nb-wmi` selected its `throttle_thermal_policy` platform-profile implementation on this boot. It does not prove that this interface controls the CPU PL1/PL2 values exposed by `TCPU.PPCC`, nor that it handles the `0x83` notification.
+
+### ACPI debug configuration output
+
+The supplied pipeline printed no configuration lines:
+
+```sh
+grep -E 'CONFIG_ACPI_DEBUG|CONFIG_ACPI_DEBUGGER' /proc/config.gz 2>/dev/null | zcat 2>/dev/null
+```
+
+This pipeline applies grep to the compressed file before decompression, so the empty output is inconclusive. The correct read-only check is:
+
+```sh
+zcat /proc/config.gz | grep -E 'CONFIG_ACPI_DEBUG|CONFIG_ACPI_DEBUGGER'
+```
+
+### Next checks
+
+1. Verify tracefs mount and inspect the event directory without filtering.
+2. Read ACPI debug config using the corrected decompression order.
+3. Inspect the read-only `platform_profile` sysfs interface and the bound `asus-nb-wmi` driver.
+4. Keep ACPI `PPCC()` and MMIO powercap readbacks as separate observations; do not write powercap constraints or invoke undocumented WMI methods.

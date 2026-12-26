@@ -1502,3 +1502,28 @@ No direct AML call from `FANL()`, `GQFS()`, `SD15()`, `WS15()`, or `PF15()` to `
 - `WS15()`: starts at line 144928.
 - `FANL()`: lines 145372–145442.
 - `GQFS()`: lines 145444–145451.
+
+
+## 2026-12-26 — SSDT9 IETM exposure of ODV profile state
+
+**Source:** `ACPI_DUMP/ssdt9.dsl`, static AML inspection.
+
+A follow-up search for the `FANL()` notification target found the `\_SB.IETM` device implementation in SSDT9:
+
+- `Device (IETM)` is declared at SSDT9 lines 195 onward. Its `_HID` is selected by `GHID()`; the device-ID mapping includes `INTC10A0` for one branch and `INTC1041` for the other. The repository hardware map records the runtime device as `INTC10A0`.
+- At SSDT9 lines 557–575, `ODVX` is a six-element package and `ODVP()` copies the global values `ODV0` through `ODV5` into its six slots, then returns that package.
+- DSDT `FANL()` sets `ODV0` and then sends `Notify(IETM, 0x88)`.
+
+This establishes a firmware-visible data path in which the fan-profile setter updates `ODV0`, while the IETM device exposes all six ODV values through `ODVP()`. The notification and getter are consistent with an OS thermal-framework refresh path, but the inspected AML does not establish that notification code `0x88` causes the OS to call `ODVP()`, nor does it establish the semantics of the other ODV slots.
+
+The SSDT9 `IETM` device also has a `_DSM` dispatcher through `HIWC()` / `HIDW()`, but no direct `ODVP()` call from that dispatcher was identified in the inspected source. A repository search finds `ODVP` only at its method definition; the actual external caller is therefore not identified by AML cross-references.
+
+### Updated interpretation
+
+- **Confirmed (static AML):** `FANL()` updates `ODV0` and emits `Notify(IETM, 0x88)`.
+- **Confirmed (static AML):** `\_SB.IETM.ODVP()` returns a package containing `ODV0`–`ODV5`.
+- **Inferred:** the notification likely signals the platform thermal framework that ODV state has changed; this needs OS-driver or runtime evidence.
+- **Unknown:** whether the IETM/Intel thermal driver reads `ODVP()` in response to notification 0x88, what `ODV0) means to that driver, and whether that downstream handling affects CPU power limits.
+- **Confirmed negative within inspected AML:** no direct `STDP()` call was found in `FANL()`, `GQFS()`, the selected profile-table methods, or the `ODVP()` getter.
+
+Next static target: identify the Windows driver bound to `INTC10A0` on this platform and inspect its ACPI notification handling / method-query contract. This is the most direct route to determining whether the IETM notification merely refreshes thermal-framework state or causes a further power-policy action.

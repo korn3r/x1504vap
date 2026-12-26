@@ -1,0 +1,1565 @@
+=== SHA256 ===
+f6e5cbda3360098fe6e9f5685bd28e87015810be287452552b15bec7e4ad5a24  armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys
+
+=== PE sections ===
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rdata
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+objdump: armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .pdata
+
+armoury-test/ipf_acpi.inf_amd64_b5556c03cda5f7f8/ipf_acpi.sys:     формат файла pei-x86-64
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         00009dd6  0000000140001000  0000000140001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        000011fc  000000014000b000  000000014000b000  0000a200  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         00001000  000000014000d000  000000014000d000  0000b400  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .pdata        000003cc  000000014000f000  000000014000f000  0000c400  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 PAGE          00001665  0000000140010000  0000000140010000  0000c800  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  5 INIT          00000868  0000000140012000  0000000140012000  0000e000  2**2
+                  CONTENTS, LOAD, READONLY, CODE
+  6 .rsrc         00001628  0000000140013000  0000000140013000  0000ea00  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  7 .reloc        00000104  0000000140015000  0000000140015000  00010200  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+
+=== Relevant strings with file offsets ===
+   89f0 acpi_recv_event
+   8a80 AcpiNotificationHandler
+   8b10 DEBUG:[%s@%s#%d]: %s received ACPI notification 0x%X
+   8b80 AcpiRegisterNotificationHandler
+   8ba0 DEBUG:[%s@%s#%d]: RegisterForDeviceNotification Callback for All ACPI devices return %d
+   8c00 AcpiUnregisterNotificationHandler
+   9460 _STR
+   9470 PTYP
+   94a0 PGMB
+   9840 DptfSendIrpToAcpi
+   9920 DEBUG:[%s@%s#%d]: DptfSendIrpToAcpi status = %08x
+   9a60 acpi_evaluate_object
+   9a80 acpi_child_method_set
+   9b10 acpi_child_method_get
+   9b70 acpi_local_method_set
+   9b90 acpi_local_method_get
+
+=== All strings with file offsets ===
+     4d !This program cannot be run in DOS mode.
+     d8 Rich
+    1f8 .text
+    21f h.rdata
+    247 H.data
+    270 .pdata
+    297 HPAGE
+    2bf `INIT
+    2e7 b.rsrc
+    30f B.reloc
+    403 sUSH
+    4bb SUVWAUAVAWH
+    4d5 D$@E
+    513 D$ L
+    529 D$(H
+    52e t$ H
+    53a D$0H
+    546 D$8L
+    5b7 L$@H3
+    5c5 PA_A^A]_^][
+    62c |$@H
+    654 L$(H
+    660 L$ E
+    670 \$`3
+    7ed  t!L
+    7f8 \$ E3
+    815 MOH3
+    83e WATAUH
+    8ac D$8?
+    8bc d$0A
+    8c7 l$(E3
+    8e2 L$PD
+    8f7 L$`H
+    903 D$hL
+    91b D$pH
+    930 |$PH
+    935 L$ H
+    98b D$8Q
+    99b d$0D
+    9a3 l$(A
+    9f0 t$@H
+    9fb D$8V
+    a0a d$0E3
+    a48 A]A\_
+    a61 x AVH
+    ace L$0E3
+    add T$(H
+    bb0 L$0E3
+    bc1 L$(H
+    bd9 \$`3
+    be0 l$hH
+    be5 t$pH
+    bea |$xH
+    bf9 UVWATAUAVAWH
+    c35 D9%0
+    c88 L$0E3
+    c97 T$(H
+    cbd esiF
+    d51 |$0L
+    d5d |$(E
+    e73 INT3400
+    e89 INTC1040H;
+    ea1 INTC1041H;
+    eb9 INTC1042H;
+    ed1 INTC10A0H;
+   103e D9%'
+   1087 T$@E
+   10a8 L$(H
+   1112 L$0E
+   1123 L$(H
+   1140 D9%%
+   118c \$HA
+   1196 T$@E
+   119d D$8#
+   11a8 L$0H
+   11b4 L$(H
+   11c0 L$ A
+   11ee D9%w
+   1231 T$HE
+   1246 D$8)
+   124f L$0H
+   125b L$(H
+   12f5 l$@H
+   1300 D$84
+   130c |$0E3
+   1342 A_A^A]A\_^]
+   1364 T$ L
+   1443 T$ L
+   14d9 k VWATAUAVH
+   14f6 D$pA
+   1507 D95^
+   1516 T$hI
+   1578 d$0E
+   1580 l$(E3
+   1610 d$0D
+   1618 l$(D
+   1631 D954
+   1670 T$hH
+   1682 T$HI
+   169d d$0L
+   16a2 l$(H
+   1707 d$0E
+   170f l$(E3
+   1725 L$pH3
+   1743 A^A]A\_^
+   175b WATAWH
+   17c4 |$0A
+   17cf d$(E3
+   1864 |$0D
+   186c d$(D
+   1911 |$@H
+   192b |$0D
+   195a A_A\_
+   1971 ` AWH
+   19d9 |$0A
+   19e4 d$(E3
+   1aa0 |$0D
+   1aa8 d$(D
+   1b02 |$0A
+   1b0d d$(E3
+   1b23 \$PH
+   1b28 t$XH
+   1b2d |$`L
+   1b32 d$hH
+   1b4d ` AWH
+   1ba5 D$8"
+   1bb5 |$0A
+   1bc0 d$(E3
+   1c3c D$8'
+   1c4c |$0D
+   1c54 d$(D
+   1cd2 D$85
+   1ce2 |$0A
+   1ced d$(E3
+   1d03 \$PH
+   1d08 t$XH
+   1d0d |$`L
+   1d12 d$hH
+   1d3d D$00
+   1d46 L$PH
+   1d6a t)E3
+   1e22 t$0A
+   1e2d |$(E3
+   1e87 t$0A
+   1e92 |$(E3
+   1ea8 \$PH
+   1ead |$XL
+   1eb2 t$`H
+   1ed1 ` AWH
+   1f39 |$0A
+   1f44 d$(E3
+   1fd0 |$0D
+   1fd8 d$(D
+   1ff3 esiFH
+   206b |$0A
+   2076 d$(E3
+   208c \$PH
+   2091 t$XH
+   2096 |$`L
+   209b d$hH
+   20c1 x AUAVAWH
+   212b l$0E3
+   219c l$0E
+   21a4 L$(E
+   2239 l$0L
+   2245 |$(D
+   224d L$ D
+   22b8 l$0E
+   22c0 |$(E3
+   22dd t$pH
+   22e2 l$hH
+   22e7 |$xH
+   22ed @A_A^A]
+   2305 x UATAUAVAWH
+   239d L$0E3
+   23ac T$(H
+   23ca V(E3
+   2424 |$@H
+   243b L$0E
+   244c L$(H
+   2502 |$HE
+   250a T$@E
+   251c L$0H
+   2528 L$(H
+   2560 \$(A
+   2573 L$ A
+   25d1 |$@H
+   25dc D$8$
+   25e8 L$0E
+   25f9 L$(H
+   2617 fA;^Ju
+   2628 D95=
+   2661 D$8+
+   267b l$0E
+   2701 |$@H
+   270c D$80
+   2718 l$0E3
+   273c M'H3
+   275d A_A^A]A\]
+   2776 T$`A
+   27c8 D$@H
+   27cd D$0A
+   27e2 L$@H3
+   280b D$`A
+   284b L$`H3
+   2873 D$`I
+   28b5 L$`H3
+   28df D$PI
+   290c L$PH3
+   292c D$PE3
+   295a L$HH
+   2966 \$LI
+   2972 D$@A
+   297d D$0H
+   298c L$PH3
+   29ac D$`E3
+   29da L$HH
+   29e6 \$LI
+   29f8 D$@A
+   2a0e D$PH
+   2a13 D$0H
+   2a22 L$`H3
+   2a4c t$ WATAUAVAWH
+   2acd l$0A
+   2ad8 |$(E3
+   2b3e D$PH
+   2b62 l$0H
+   2b67 |$(H
+   2bd0 l$0H
+   2bdc l$(E
+   2be4 L$ D
+   2c88 D$xD
+   2c8d L$pD
+   2c92 T$hD
+   2ca8 t$HD
+   2caf D$@H
+   2cd5 D$(H
+   2db0 D$xD
+   2db5 L$pD
+   2dba T$hD
+   2dd0 t$HD
+   2dd7 D$@H
+   2dfd D$(H
+   2e7a l$0H
+   2e7f D$(H
+   2fa8 L$xD
+   2fad T$pD
+   2fce D$@D
+   2fe5 D$0H
+   2ff1 D$(D
+   3066 d$0L
+   3072 l$(D
+   30e4 d$0D
+   30ec l$(D
+   31ca L$xD
+   31cf T$pD
+   31e3 |$PH
+   31f7 D$@D
+   320e |$0H
+   3213 D$(D
+   3234 E8wx
+   3290 |$0L
+   329c d$(A
+   32a7 L$ D
+   32bf E8wyu
+   3325 |$0A
+   3330 d$(D
+   3381 D$8	
+   3391 |$0A
+   339c L$(D
+   3460 d$0L
+   346c l$(D
+   3490 E8wx
+   34e8 d$0A
+   34f3 l$(D
+   3507 E8wyu{I
+   3569 d$0A
+   3574 l$(D
+   35ff D$8+
+   361c l$0H
+   3628 l$(D
+   36bf |$@H
+   36ca D$8?
+   36d9 l$0E3
+   36e8 L$ A
+   370c A_A^A]A\_
+   3725 s WH
+   3738 D$`I
+   37b1 \$@A
+   37bb D$8Z
+   37c4 L$0H
+   37d7 L$ E
+   3813 D$P3
+   381a |$0H
+   381f l$(H
+   386b \$@H
+   3876 D$8n
+   3893 L$(H
+   389f L$ E
+   38c0 L$PH
+   38d2 L$`H3
+   38df \$pI
+   3916 esiFH
+   3995 \$0H
+   399a l$8H
+   399f t$@H
+   39b7 WAVAWH
+   3a32 l$HH
+   3a41 D$8<
+   3a4a L$0H
+   3a56 D$(E
+   3a71 _yD95
+   3ac1 T$@E
+   3ac8 D$8B
+   3ad3 L$0H
+   3adf L$(H
+   3af5 8_xu-8_yu(H
+   3b27 D95>
+   3b71 T$@E
+   3b78 D$8H
+   3b83 L$0H
+   3b8f L$(H
+   3bbb A_A^_
+   3bcb L$ SVWH
+   3c25  _^[
+   3ca2 uUfD;
+   3ca8 wOf;
+   3cc9 t!I+
+   3d67 WATAUAVAWH
+   3d85 D$hH
+   3dd8 D$8O
+   3de4 l$0E3
+   3e20 D8 t
+   3e50 L$`E3
+   3eb0 \$HH
+   3ebc t$@E
+   3ec3 D$8^
+   3ed3 L$0D
+   3ee2 t$(H
+   3efa t$hH
+   3f19 fE9 
+   3f3e D9-'
+   3f8d T$PE
+   3f94 T$HD
+   3fa2 D$8r
+   3fb2 L$0H
+   3fbe t$(H
+   4014 t$@H
+   401f D$8j
+   402f L$0E
+   403e t$(H
+   4043 L$ D
+   40c4 \$@H
+   40cf D$8t
+   40db l$0E3
+   410a A_A^A]A\_
+   4114 @USVWATAUAVAWH
+   41b5 d$0E3
+   428b t$HH
+   4297 l$@L
+   42b2 d$0A
+   42bd |$(E
+   437b D$0H
+   4387 D$(H
+   43f0 D$HE
+   43f8 L$@H
+   440c L$0H
+   4418 L$(H
+   44b8 |$HA
+   44c3 L$@L
+   44de d$0E
+   454d L$@E
+   4572 L$(H
+   45e6 L$HA
+   45f1 l$@H
+   4616 L$(H
+   4698 t$@H
+   46b2 d$0E3
+   46e0 A_A^A]A\_^[]
+   4735 T$HL
+   4741 l$@A
+   475e L$(H
+   47f2 L$@H
+   4814 d$0L
+   4821 L$ A
+   488b L$@H
+   48cc @SUVWAUAVAWH
+   48e7 D$X3
+   48ef H!l$PL
+   4954 l$0E3
+   497d D$PH
+   49f3 l$0L
+   49ff t$(D
+   4a07 L$ D
+   4a1a L$PH
+   4ac5 l$@H
+   4ad0 D$8 
+   4adf l$0E3
+   4afc L$XH3
+   4b0a `A_A^A]_^][
+   4b27 WATAUAVAWH
+   4bff t$@E
+   4c15 L$0H
+   4c28 L$ A
+   4c8f l$@H
+   4caa l$0L
+   4cb6 |$(E
+   4cbe L$ E
+   4d15 l$@H
+   4d2c l$0E
+   4d62 A_A^A]A\_
+   4d86 D$(E
+   4d9e L$ L
+   4dbe \$ UVWATAUAVAWH
+   4ddf D$xH
+   4df5 D$pL
+   4dfe 9=hx
+   4e09 D$`r
+   4e57 L$0E3
+   4e66 T$(H
+   4e8c D$ L
+   4e95 D$PAeiH
+   4ef9 t$@H
+   4f10 L$0E
+   4f3c 9=*w
+   4f85 L$0D
+   4fb0 |$`AeiG
+   4fbf t$dA
+   5008 t$@H
+   501f L$0A
+   5033 L$(H
+   5057 esiFI
+   50ed t$@H
+   50f8 D$8	
+   5104 L$0A
+   5118 L$(H
+   5130 t$(L
+   5135 D$PA
+   519c t$@H
+   51b3 L$0E
+   51c4 L$(H
+   51f8 9=nt
+   522b t$@H
+   5236 D$80
+   5242 L$0E3
+   5253 L$(H
+   526d L$xH3
+   5287 A_A^A]A\_^]
+   5294 ?AeiG
+   52ea T$@E
+   52f1 D$8"
+   530b L$(H
+   532e D9=7s
+   537c t$HE
+   5383 D$@A
+   538d D$8)
+   53ab D$(H
+   53f0 @SUVWATAVAWH
+   540b D$hE3
+   5423 d$`A
+   546e D$8p
+   547d L$0E3
+   548c T$(H
+   54a6 D$`H
+   550f D$8u
+   5529 t$0L
+   5535 |$(D
+   5550 D$`H
+   5556 fD9dB
+   5640 L$PA
+   5648 D$XI
+   569b |$@H
+   56b5 t$0E3
+   56d2 L$hH3
+   56e0 pA_A^A\_^][
+   56fb WATAUH
+   5756 D$8P
+   5766 d$0A
+   5771 l$(E3
+   57c9 D$8_
+   57d9 d$0A
+   57e4 l$(E3
+   5801 t$pH
+   5806 l$hH
+   580c @A]A\_
+   581e UWAUAVAWH
+   58ba D$80
+   58c6 l$0E3
+   595e D$89
+   596e l$0D
+   5976 L$(A
+   5a12 t$@H
+   5a1d D$8F
+   5a2d l$0E
+   5a35 t$(A
+   5a89 D$8G
+   5a99 l$0E
+   5aa1 t$(E3
+   5ab9 M'H3
+   5ad6 A_A^A]_]
+   5af1 x ATAUAVH
+   5b63 d$0A
+   5b6e l$(E3
+   5bf3 d$0D
+   5bfb l$(D
+   5c33 l$(H
+   5c8d t$@H
+   5ca4 d$0D
+   5cf3 t$@H
+   5d0d d$0E3
+   5d40 A^A]A\
+   5d6f t$ UWATAVAWH
+   5e16 L$0E3
+   5e25 T$(H
+   5e68 L$8H
+   5e7e L$(H
+   5e91 L$ H
+   5ef6 |$@H
+   5f0d L$0E3
+   5f1e L$(H
+   5f55 A_A^A\_]
+   5f84 WAVAWH
+   5fab ESIF
+   5fe4 ESIF
+   6069 |$ A
+   6092 ESIFH
+   60a5 ESIFH
+   60b4 \$PH
+   60b9 l$XH
+   60be t$`H
+   60c4 0A_A^_
+   6102 \$0H
+   6118 T$`3
+   6139 D$PM
+   614d R$fA;Z*
+   625b L$ SVWAVH
+   62bb (A^_^[
+   62c9 UVWATAUAVAWH
+   62e4 D$hL
+   62f6 \$dD
+   6326 T$dM
+   6346 9- c
+   6386 D$dA
+   6397 t$PH
+   63a7 |$@E
+   63af D$82
+   63b8 D$0H
+   63c4 D$(H
+   63e9 9-}b
+   6424 t$PH
+   6430 d$HA
+   6440 D$8+
+   6449 L$0H
+   6455 L$(E
+   6475 \$`D
+   647d T$`M
+   6493 9l$`
+   64ba L$hH3
+   64d0 pA_A^A]A\_^]
+   6522 t$PD
+   652a d$HD
+   6537 D$87
+   6540 L$0H
+   654c L$(H
+   656e \$ UVWATAUAVAWH
+   6622 L$0E3
+   6631 T$(H
+   6654 esiF
+   66a8 \$PH
+   6737 D$`L
+   6756 |$(A
+   6761 t$ L
+   6766 D$`H
+   6783 u	A;
+   67bd ?D9-
+   680b T$@E
+   6812 D$8	
+   682c L$(H
+   6838 L$ A
+   6843 Lc'A
+   6848 esiFI
+   68aa L$PL
+   68bd D$(H
+   68e5 esiFI
+   6914 9=R]
+   6947 \$@H
+   6952 D$89
+   695e L$0E3
+   696f L$(H
+   69a5 A_A^A]A\_^]
+   69f5 D$8+
+   6a05 L$0E
+   6a25 L$ A
+   6a48 @USVWATAUAVAWH
+   6ae2 D$8k
+   6aee L$0E3
+   6afd T$(H
+   6bb7 esiFA
+   6bfd esiFA
+   6cb1 \$@H
+   6cc8 d$0E3
+   6cfd A_A^A]A\_^[]
+   6db7 |$XA
+   6dc1 T$PA
+   6dd5 T$@E
+   6de8 d$0H
+   6ded L$(H
+   6e22 |$(L
+   6e5d x AUAVAWH
+   6ec5 D$8B
+   6ed1 L$0E3
+   6ee0 T$(H
+   6fa8 \$@H
+   6fb3 D$8X
+   6fbf L$0E3
+   6fd0 L$(H
+   7000 A_A^A]
+   700a \$ UVWATAUAVAWH
+   7028 D$XH
+   7097 L$0E3
+   70a6 T$(H
+   70c9 esiF
+   7129 D$PM
+   7131 L$TA
+   714a t$(E
+   7154 l$ L
+   7159 D$PI
+   7176 u	A;
+   71a9 7D9%
+   7210 T$@E
+   7231 L$(H
+   723d L$ A
+   7248 Lc?A
+   724d esiFI
+   72bd D$(I
+   72e8 esiFH
+   7312 D9%SS
+   7347 \$@H
+   735e L$0E3
+   736f L$(H
+   7389 L$XH3
+   739f `A_A^A]A\_^]
+   7400 L$0E
+   7420 L$ A
+   744f UVWATAUAVAWH
+   74bb D$8L
+   74c7 L$0E3
+   74d6 T$(H
+   7525 esiFA
+   756b esiF
+   75ec D9=yP
+   7621 \$@H
+   7638 d$0E3
+   7665 pA_A^A]A\_^]
+   771f l$XE
+   7726 T$PA
+   774f d$0H
+   7754 L$(H
+   7789 l$(L
+   77c5 x ATAVAWH
+   7880 \$@H
+   7885 l$HH
+   788a t$PH
+   788f |$XH
+   7895  A_A^A\
+   78aa \$ WH
+   78d9 T$0H
+   78f8 D$"H
+   7900 D$(;
+   7924 L$@H3
+   7931 \$xH
+   7a0d \$@H
+   7a12 t$HH
+   7b22 \$0H
+   7b3d x AVH
+   7bf5 t$ D
+   7c1a \$@H
+   7c1f l$HH
+   7c24 t$PH
+   7c29 |$XH
+   7c3b @8h0t&H
+   7cec \$(H
+   7d14 (u*H
+   7d37 \$PH
+   7d57 D$((
+   7d62 D$ H
+   7d89 x AVH
+   7e00 sPI;
+   7e47 D$03
+   7e52 D$(H
+   7e6d \$PH
+   7e72 l$XH
+   7e77 t$`H
+   7e7c |$hH
+   7eb8 |$(L
+   7eff |$8H
+   7f04 D$0P
+   7f0c T$(3
+   7f6d tIH;
+   7fba \$@H
+   805d OsPM
+   80a1 fffffff
+   81b4 ffff
+   81c7 s	L;
+   8212 -fffffff
+   8222 fffffff
+   8231 fffffff
+   82aa fffffff
+   82d1 .fffffff
+   82e1 fffffff
+   82f0 fffffff
+   83f0 INT3400
+   8400 Manager Participant
+   8420 INT3401
+   8430 Processor Participant
+   8450 INT3402
+   8460 Memory Participant
+   8480 INT3403
+   8490 Generic Participant
+   84b0 INT3404
+   84c0 Fan Participant
+   84d0 INT3405
+   84e0 FIVR Participant
+   8500 INT3406
+   8510 Display Participant
+   8530 INT3407
+   8540 Power Participant
+   8560 INT3408
+   8570 Wireless Participant
+   8590 INT3409
+   85a0 Ambient Temperature Sensor Participant
+   85d0 INT340A
+   85e0 Storage Participant
+   8600 INT340B
+   8610 Intel(R) RealSense(TM) 3D Camera Participant
+   8640 INT340C
+   8650 Thunderbolt Participant
+   8670 INT340D
+   8680 Discrete Graphics Participant
+   86a0 INT3530
+   86b0 MultiChip Package
+   86d0 INT3532
+   86e0 Battery Participant
+   8700 INTC1040
+   8710 INTC1041
+   8720 INTC1042
+   8730 INTC1043
+   8740 INTC1044
+   8750 INTC1045
+   8760 INTC1046
+   8770 INTC1047
+   8780 INTC1048
+   8790 INTC1049
+   87a0 INTC1050
+   87b0 INTC1060
+   87c0 INTC1061
+   87d0 INTC1062
+   87e0 INTC1063
+   87f0 INTC1064
+   8800 INTC1065
+   8810 INTC1066
+   8820 INTC1068
+   8830 INTC1069
+   8840 INTC106A
+   8850 INTC106B
+   8860 INTC106C
+   8870 INTC106D
+   8880 INTC10A0
+   8890 INTC10A1
+   88a0 INTC10A2
+   88b0 INTC10A3
+   88c0 INTC10A4
+   88d0 INTC10A5
+   88e0 INTC10D4
+   88f0 INTC10D5
+   8900 INTC10D6
+   8910 INTC10D7
+   8920 INTC10D8
+   8930 INTC10D9
+   8950 ERROR:
+   8960 WARNING:
+   8970 INFO:
+   8980 DEBUG:
+   8990 C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_LF\Sources\win\dptf_acpi_os_win.c
+   89f0 acpi_recv_event
+   8a00 DEBUG:[%s@%s#%d]: event received %d
+   8a80 AcpiNotificationHandler
+   8aa0 DEBUG:[%s@%s#%d]: Entering Function...
+   8ad0 ERROR:[%s@%s#%d]: Unable to get device extension
+   8b10 DEBUG:[%s@%s#%d]: %s received ACPI notification 0x%X
+   8b50 DEBUG:[%s@%s#%d]: Exiting Function...
+   8b80 AcpiRegisterNotificationHandler
+   8ba0 DEBUG:[%s@%s#%d]: RegisterForDeviceNotification Callback for All ACPI devices return %d
+   8c00 AcpiUnregisterNotificationHandler
+   8c30 EvtDeviceD0Entry
+   8c50 DEBUG:[%s@%s#%d]: ipf_acpi.sys Driver Entering D0...
+   8c90 EvtDeviceCleanupCallback
+   8cb0 EvtCleanupCallback
+   8cd0 GetParticipantInterface
+   8cf0 DEBUG:[%s@%s#%d]: ipf_acpi.sys I/O target create status=%08x
+   8d30 DEBUG:[%s@%s#%d]: ipf_acpi.sys I/O target open status for %S = %08X
+   8d80 DEBUG:[%s@%s#%d]: ipf_acpi.sys Query for interface status=%08x
+   8dc0 DEBUG:[%s@%s#%d]: ipf_acpi.sys HAVE ESIF IFACE
+   8df0 DEBUG:[%s@%s#%d]: Exit Status=0x%08X
+   8e20 RegisterParticipant
+   8e40 DEBUG:[%s@%s#%d]: ipf_acpi.sys %s registration status=0x%08X
+   8e80 DEBUG:[%s@%s#%d]: ipf_acpi.sys Participant %s registered
+   8ec0 DEBUG:[%s@%s#%d]:  %s sent creation event
+   8ef0 PnpRegisterForDeviceChangeNotifications
+   8f20 DEBUG:[%s@%s#%d]: IoGetDeviceObjectPointer status = 0X%08X
+   8f60 DEBUG:[%s@%s#%d]: IoRegisterPlugPlayNotification status = 0X%08X
+   8fb0 PnpNotifyInterfaceChange
+   8fd0 DEBUG:[%s@%s#%d]: Interface change notification: Version=%d
+   900c Size=%d
+   9014 Event=%08x
+   9020 ERROR:[%s@%s#%d]: Invalid context provided 
+   9050 DEBUG:[%s@%s#%d]: PnP Event GUID = %08lX-%04hX-%04hX-%02X%02X-%02X%02X%02X%02X%02X%02X
+   90b0 DEBUG:[%s@%s#%d]: ipf_acpi.sys Interface arrival: %08lX-%04hX-%04hX-%02X%02X-%02X%02X%02X%02X%02X%02X
+   9120 DEBUG:[%s@%s#%d]: ipf_acpi.sys SymbolicLink %S
+   9150 DEBUG:[%s@%s#%d]: ipf_acpi.sys Interface removed: %08lX-%04hX-%04hX-%02X%02X-%02X%02X%02X%02X%02X%02X
+   91c0 DEBUG:[%s@%s#%d]: ipf_acpi.sys Participant unregistered
+   9200 DEBUG:[%s@%s#%d]: ipf_acpi.sys ESIF interface disabled
+   9240 DEBUG:[%s@%s#%d]: ipf_acpi.sys Device removal complete: %08lX-%04hX-%04hX-%02X%02X-%02X%02X%02X%02X%02X%02X
+   92b0 DEBUG:[%s@%s#%d]: ipf_acpi.sys Disabling LF interface
+   92f0 DEBUG:[%s@%s#%d]: ipf_acpi.sys Unregistered participant
+   9330 DEBUG:[%s@%s#%d]: ipf_acpi.sys Unregistering from device notifications
+   9380 DEBUG:[%s@%s#%d]: ipf_acpi.sys Device remove query
+   93c0 DEBUG:[%s@%s#%d]: ipf_acpi.sys Device remove cancelled
+   9400 AcpiInitDevExt
+   9410 AcpiInitParticipantInterface
+   9430 ERROR:[%s@%s#%d]: Resource allocation failure
+   9460 _STR
+   9470 PTYP
+   9480 _UID
+   94a0 PGMB
+   94b0 DEBUG:[%s@%s#%d]: ipf_acpi.sys bios_addr 0x%08X
+   94f0 DEBUG:[%s@%s#%d]: resource_len %i
+   9520 DEBUG:[%s@%s#%d]: physical_addr high %08x low %08x
+   9560 DEBUG:[%s@%s#%d]: mmio base %p mmio len %d
+   9590 AcpiCreateInterrupt
+   95b0 ERROR:[%s@%s#%d]: Unable to create interrupt object
+   9780 AcpiThermalWorkItemProc
+   97a0 ERROR:[%s@%s#%d]: Unable to obtain work item context
+   97e0 C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_LF\Sources\win\dptf_common_os_win.c
+   9840 DptfSendIrpToAcpi
+   9860 DptfGetAcpiDevice
+   9880 DEBUG:[%s@%s#%d]: acpi_scope_len %d
+   98b0 DEBUG:[%s@%s#%d]: acpi_scope %s
+   98e0 DEBUG:[%s@%s#%d]: acpi_device %s
+   9910 DptfGetAcpiName
+   9920 DEBUG:[%s@%s#%d]: DptfSendIrpToAcpi status = %08x
+   9960 DEBUG:[%s@%s#%d]: Have expected STATUS_BUFFER_OVERFLOW
+   99a0 DEBUG:[%s@%s#%d]: Required buffer Size %08x
+   99d0 DEBUG:[%s@%s#%d]: Have output buffer size %08x
+   9a00 DEBUG:[%s@%s#%d]: Have %d acpi children
+   9a30 DEBUG:[%s@%s#%d]: acpi name size %d name %s
+   9a60 acpi_evaluate_object
+   9a80 acpi_child_method_set
+   9ab0 DEBUG:[%s@%s#%d]: SET with count %d, inputBufferSize %d (%d), outputBufferSize %d
+   9b10 acpi_child_method_get
+   9b30 DEBUG:[%s@%s#%d]: Have data copy to output buffer
+   9b70 acpi_local_method_set
+   9b90 acpi_local_method_get
+   9bb0 acpi_calc_input_params_size
+   9bd0 DEBUG:[%s@%s#%d]: Type Integer: size %d cur_param_ptr[%d] %p
+   9c10 DEBUG:[%s@%s#%d]: Type Buffer: size %d cur_param_ptr[%d] %p (DataLen %d)
+   9c60 DEBUG:[%s@%s#%d]: Unsupported SET Data Type %d cur_param_ptr[%d] %p!
+   9cb0 DptfAcpiEvalObjAsInt
+   9cd0 DEBUG:[%s@%s#%d]: Method %s failed %08x
+   9d00 DEBUG:[%s@%s#%d]: Invalid or non-integer object for method %s
+   9d40 DEBUG:[%s@%s#%d]: Method %s value 0x%08x %u
+   9d70 DptfAcpiEvalObjAsString
+   9d90 DEBUG:[%s@%s#%d]: Method %s length %d count %d
+   9dc0 DEBUG:[%s@%s#%d]: Method %s argument type %d length %d
+   9e00 DEBUG:[%s@%s#%d]: Method %s have string %s
+   9e30 DEBUG:[%s@%s#%d]: Method %s have buffer
+   9e60 DEBUG:[%s@%s#%d]: Method %s have unicode str %wZ
+   9ea0 DEBUG:[%s@%s#%d]: Method %s convert to ascii str %s
+   9ee0 DEBUG:[%s@%s#%d]: Method %s have package
+   9f10 DEBUG:[%s@%s#%d]: Method %s NOT a string object
+   9f50 DptfGetDeviceProperty
+   9f70 ERROR:[%s@%s#%d]: Driver does not have a default target
+   9fb0 ERROR:[%s@%s#%d]: Failed to object property %08x
+   9ff0 DptfCopyUniStrFromMemoryObjToAsciiBuffer
+   a020 ERROR:[%s@%s#%d]: Failed to get memory buffer
+   a050 ERROR:[%s@%s#%d]: Buffer size specified too small 
+   a0b0 DptfGetBusTypeFromProperties
+   a0d0 DEBUG:[%s@%s#%d]: Detected bus Type = %d
+   a100 DptfGetBusEnumeratorFromBusType
+   a120 DptfGetAcpiNameFromHdwIdMemObj
+   a140 ERROR:[%s@%s#%d]: Multi-string memory buffer does not end in a null terminator
+   a190 ERROR:[%s@%s#%d]: Unable to find ACPI name in multi-string 
+   a4d8 DEVICE_EXTENSION
+   a4f0 WORK_ITEM_DEVICE_EXTENSION
+   a538 DriverEntry failed 0x%x for driver %wZ
+   a560 FxStubInitTypes: invalid driver image, the address of symbol __KMDF_TYPE_INIT_START 0x%p is greater than the address of symbol __KMDF_TYPE_INIT_END 0x%p, status 0x%x
+   a610 FxStubInitTypes: WDF_OBJECT_CONTEXT_TYPE_INFO 0x%p, size 0x%x incorrect, expected 0x%x, status 0x%x
+   a680 FxStubBindClasses: invalid driver image, the address of symbol __KMDF_CLASS_BIND_START 0x%p is greater than the address of symbol __KMDF_CLASS_BIND_END 0x%p, status 0x%x
+   a730 FxStubBindClasses: invalid driver image.
+   a759 Not enough space for WDF_CLASS_BIND_INFO.Size field.
+   a7a0 FxStubBindClasses: WDF_CLASS_BIND_INFO 0x%p, class %S, size 0x%x incorrect, expected 0x%Ix, status 0x%x
+   a810 FxStubBindClasses: invalid driver image.
+   a839 Not enough space for WDF_CLASS_BIND_INFO.
+   a870 FxStubBindClasses: ClientBindClass %p, WDF_CLASS_BIND_INFO 0x%p, class %S, returned status 0x%x
+   a8e0 FxStubBindClasses: VersionBindClass WDF_CLASS_BIND_INFO 0x%p, class %S, returned status 0x%x
+   aab8 RSDS
+   aad0 C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_LF\Sources\win\projs\x64\Win10Release\ipf_acpi.pdb
+   ab40 .text$mn
+   ab54 .text$mn$00
+   ab68 .text$mn$21
+   ab7c .text$s
+   ab8c .idata$5
+   aba0 .00cfg
+   abb0 .gfids
+   abc0 .rdata
+   abd0 .rdata$zzzdbg
+   abe8 .xdata
+   abf8 .data
+   ac08 .kmdfclassbind$a
+   ac24 .kmdfclassbind$c
+   ac40 .kmdfclassbind$d
+   ac5c .kmdftypeinit$a
+   ac74 .kmdftypeinit$c
+   ac8c .bss
+   ac9c .pdata
+   acac PAGE
+   acbc PAGE$s
+   accc INIT
+   acdc INIT$s
+   acec .idata$2
+   ad00 .idata$3
+   ad14 .idata$4
+   ad28 .idata$6
+   ad3c .rsrc$01
+   ad50 .rsrc$02
+   b430 AeiB
+   b43c AeiA
+   b448 AeiC
+   b454 AeiF
+   b460 AeoB
+   b560 AeiK
+   b56c AeiO
+   b578 AeiN
+   b584 AeiR
+   b590 AeoK
+   beac ACPI
+   beec ACPI Participant
+   bf2c ipf_acpi.sys
+   c811 x AUAVAWH
+   c826 D95?
+   c87b l$0E3
+   c8ec l$0E
+   c8f4 L$(E
+   c989 l$0L
+   c995 |$(D
+   c99d L$ D
+   ca08 l$0E
+   ca10 |$(E3
+   ca2d t$pH
+   ca32 l$hH
+   ca37 |$xH
+   ca3d @A_A^A]
+   ca61 ` AWH
+   cab9 D$8K
+   cac9 |$0A
+   cad4 d$(E3
+   cb26 D$8O
+   cb36 |$0A
+   cb41 d$(E3
+   cb57 \$P3
+   cb5e t$XH
+   cb63 |$`L
+   cb68 d$hH
+   cb8f WATAUH
+   cbf8 d$0A
+   cc03 l$(E3
+   cc91 d$0D
+   cc99 l$(D
+   cd04 d$0A
+   cd0f l$(E3
+   cd2c t$pH
+   cd31 l$hH
+   cd37 @A]A\_
+   cd4f WATAUH
+   cda8 D$8a
+   cdb8 d$0A
+   cdc3 l$(E3
+   ce48 D$8f
+   ce58 d$0D
+   ce60 l$(D
+   cef6 D$8v
+   cf06 L$0E
+   cfa5 d$0A
+   cfb0 l$(E3
+   cfcd l$hH
+   cfd2 t$pH
+   cfd8 @A]A\_
+   cff1 x AUAVAWH
+   d006 D95_
+   d04f D$8q
+   d05f l$0E
+   d067 |$(E3
+   d0ec D$8v
+   d0fc l$0D
+   d104 |$(D
+   d11d D95H
+   d15e D$8{
+   d16e l$0E
+   d176 L$(E
+   d1a0 H!o8H
+   d1b3 H!o@L
+   d1f2 l$@H
+   d209 l$0E3
+   d224 \$PI
+   d23a A_A^A]
+   d261 h AWH
+   d2bc D$8L
+   d2cc l$0A
+   d2d7 |$(E3
+   d35a D$8Q
+   d36a l$0D
+   d372 |$(A
+   d416 D$h\
+   d42e D$P*G
+   d436 D$H"
+   d446 D$8Z
+   d44f l$0H
+   d454 L$(H
+   d474 D$0L
+   d4db t$@H
+   d4e6 D$8d
+   d4f5 l$0E3
+   d535 UVWAUAVH
+   d561 T$X3
+   d56a H!t$P3
+   d5f5 D$8S
+   d604 l$0E3
+   d635 T$XH
+   d6b4 L$P!t$dL
+   d6bd D$`H!t$pH
+   d6c7 T$XH
+   d6ee D$xH
+   d6fe D$`8
+   d761 t$@H
+   d76c D$8s
+   d778 l$0D
+   d78e L$ A
+   d7ae T$PH
+   d808 D$8}
+   d818 l$0D
+   d820 L$(D
+   d847 D$PI
+   d8cc T$PH
+   d935 l$0A
+   d940 L$(E3
+   d97b A^A]_^]
+   d9f2 D$89
+   da02 l$0A
+   da0d t$(E3
+   da5c D$8:
+   da6c l$0A
+   da77 t$(D
+   da8d \$PH
+   da92 l$XH
+   da97 |$`H
+   dab0 C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_LF\Sources\win\dptf_acpi_os_win.c
+   db10 EvtDriverUnload
+   db20 DEBUG:[%s@%s#%d]: Entering Function...
+   db50 DEBUG:[%s@%s#%d]: Driver unloading...
+   db80 EvtDriverDeviceAdd
+   dba0 ERROR:[%s@%s#%d]: Device creation failure %08x
+   dbd0 ERROR:[%s@%s#%d]: Unable to get device extension
+   dc10 DEBUG:[%s@%s#%d]: Exiting Function...
+   dc40 EvtDevicePrepareHardware
+   dc60 EvtDeviceReleaseHardware
+   dc80 DEBUG:[%s@%s#%d]: ipf_acpi.sys Unregistered participant
+   dcc0 EvtDeviceD0Exit
+   dcd0 DEBUG:[%s@%s#%d]: ipf_acpi.sys Driver Exiting D0...
+   dd10 EvtDeviceQueryStop
+   dd30 EvtDeviceSelfManagedIoInit
+   dd50 DEBUG:[%s@%s#%d]: ipf_acpi.sys Registering for PnP notifications for %08lX-%04hX-%04hX-%02X%02X-%02X%02X%02X%02X%02X%02X
+   ddd0 DEBUG:[%s@%s#%d]: Exit Status=0x%08X
+   de00 EvtDeviceSelfManagedIoCleanup
+   de20 DEBUG:[%s@%s#%d]: ipf_acpi.sys Unregistering from PnP notifications
+   e007 t$ UWATAVAWH
+   e03a d$dL
+   e055 D$P0
+   e099 t%E3
+   e139 L$0E3
+   e148 T$(H
+   e1b9 L$0H
+   e1c5 L$(E
+   e1e8 D$` 
+   e1f1 D$hH
+   e1f6 L$`H
+   e202 d$xH
+   e207 D$pL
+   e216 D$|esiFH
+   e255 d$(H
+   e25a L$ H
+   e29f |$@H
+   e2aa D$80
+   e2b6 L$0E3
+   e2c7 L$(H
+   e301 A_A^A\_]
+   e340 C:\jenkins\workspace\dptf\Src\ESIF\Products\ESIF_LF\Sources\win\dptf_acpi_os_win.c
+   e3a0 DriverEntry
+   e3b0 DEBUG:[%s@%s#%d]: Entering Function...
+   e3e0 1.0.11404.39976
+   e3f0 INFO:[%s@%s#%d]: %s
+   e410 DEBUG:[%s@%s#%d]: Exit Status=0x%08X
+   e5a2 strncmp
+   e5ac vDbgPrintEx
+   e5ba strncpy_s
+   e5c6 MmGetSystemRoutineAddress
+   e5e2 RtlGetVersion
+   e5f2 ExAllocatePoolWithTag
+   e60a ExFreePoolWithTag
+   e61e MmMapIoSpace
+   e62e MmUnmapIoSpace
+   e640 IoGetDeviceObjectPointer
+   e65c EtwWriteTransfer
+   e670 IoRegisterPlugPlayNotification
+   e692 IoUnregisterPlugPlayNotification
+   e6b6 ObfDereferenceObject
+   e6ce _vsnprintf
+   e6dc InitSafeBootMode
+   e6f0 strnlen
+   e6fa memmove_s
+   e706 strchr
+   e710 strncat_s
+   e71c RtlInitUnicodeString
+   e732 Z	RtlUnicodeStringToAnsiString
+   e754 RtlCompareUnicodeString
+   e76e RtlFreeAnsiString
+   e782 EtwRegister
+   e790 EtwUnregister
+   e7a0 EtwProviderEnabled
+   e7b6 EtwWriteString
+   e7c8 _vsnwprintf
+   e7d4 ntoskrnl.exe
+   e7e4 RtlCopyUnicodeString
+   e7fc DbgPrintEx
+   e80a WdfVersionBind
+   e81c WdfVersionUnbind
+   e830 WdfVersionBindClass
+   e846 WdfVersionUnbindClass
+   e85c WDFLDR.SYS
+   eb60 SAMPLE_IDENTIFIER{1bc93793-694f-48fe-9372-81e2b05556fd}
+   f250 CRIM
+   f274 WEVT
+   f2bc TTBL
+   f2c8 TEMP
+   f388 TEMP0
+   f4b8 TEMP
+   f56c TEMP
+   f620 TEMP
+   f73c TEMPL
+   f888 PRVA<
+   f8c4 OPCOT
+   f918 LEVL
+   f9d0 TASK
+   f9dc KEYW
+   fdd8 EVNTH
+  10442 j0h03
+  10479 >010
+  104f9 Greater Manchester1
+  10516 Salford1
+  10528 Comodo CA Limited1!0
+  10544 AAA Certificate Services0
+  10560 210525000000Z
+  1056f 281231235959Z0V1
+  10596 Sectigo Limited1-0+
+  105af $Sectigo Public Code Signing Root R460
+  106ce tFkG5
+  106d6 3Oc.
+  10707 E>nZ_
+  10756 xF|p
+  10777 gO(^
+  107a6 F65|
+  10835 H/(@Bp 6
+  1089d <0:08
+  108a7 2http://crl.comodoca.com/AAACertificateServices.crl04
+  108e7 (0&0$
+  108f8 http://ocsp.comodoca.com0
+  10949 k^- 
+  109c1 L=l9s
+  109de Lf}/c
+  10a6c Sectigo Limited1+0)
+  10a85 "Sectigo Public Code Signing CA R360
+  10aac 230317000000Z
+  10abb 240316235959Z0Z1
+  10ae2 California1
+  10af7 Intel Corporation1
+  10b13 Intel Corporation0
+  10bb9 zLS[+
+  10c74 <P.z
+  10cb4 SI	_
+  10d4d C0A05
+  10d60 0%0#
+  10d70 https://sectigo.com/CPS0
+  10d99 B0@0>
+  10da3 8http://crl.sectigo.com/SectigoPublicCodeSigningCAR36.crl0y
+  10de9 m0k0D
+  10df9 8http://crt.sectigo.com/SectigoPublicCodeSigningCAR36.crt0#
+  10e40 http://ocsp.sectigo.com0#
+  10e64 pkiengineering@intel.com0
+  10f50 ,6S@
+  10fa3 7*]#
+  10fb5 ?VwD
+  10ffe j;)g
+  11058 Sectigo Limited1-0+
+  11071 $Sectigo Public Code Signing Root R460
+  1109a 210322000000Z
+  110a9 360321235959Z0T1
+  110d0 Sectigo Limited1+0)
+  110e9 "Sectigo Public Code Signing CA R360
+  11153 FFlCx@
+  1119a 1xR:
+  11210 ^5hu9
+  112ce H/(@Bp 6
+  11358 D0B0@
+  11362 :http://crl.sectigo.com/SectigoPublicCodeSigningRootR46.crl0{
+  113aa o0m0F
+  113ba :http://crt.sectigo.com/SectigoPublicCodeSigningRootR46.p7c0#
+  11403 http://ocsp.sectigo.com0
+  11432 wc6n{
+  11493 1`GT
+  114fb 84mC
+  11514 =&Z<
+  11540 ts7!:o
+  115aa n0PPd}
+  11679 Washington1
+  1168e Redmond1
+  116a0 Microsoft Corporation1)0'
+  116bf  Microsoft Code Verification Root0
+  116e4 150722210349Z
+  116f3 250722210349Z0
+  1171b New Jersey1
+  11730 Jersey City1
+  11746 The USERTRUST Network1.0,
+  11765 %USERTrust RSA Certification Authority0
+  117c6  M	-d	
+  1187d ~;hf
+  118be %&k3m
+  118e4 ]:l5\
+  1192e 5Ut	I
+  11966 XB.C
+  11976 &FJP
+  11a23 	TPk
+  11a35 N0L0J
+  11a3f Dhttp://crl.microsoft.com/pki/crl/products/MicrosoftCodeVerifRoot.crl0
+  11a9b <=9Tqdk
+  11ae5 '^<v
+  11bdb Vs5sE
+  11c31 w~f|
+  11ca3 0h0T1
+  11cbf Sectigo Limited1+0)
+  11cd8 "Sectigo Public Code Signing CA R36
+  11d74 Mo+N
+  11d7d &4-~
+  11de6 +(9c
+  11eea =S<&#
+  11efe fVM&n
+  11fd1 20231020163730Z
+  11fe3 l0j1
+  11ffe Manchester1
+  12013 Sectigo Limited1,0*
+  1202c #Sectigo RSA Time Stamping Signer #4
+  1209c Greater Manchester1
+  120b9 Salford1
+  120cb Sectigo Limited1%0#
+  120e5 Sectigo RSA Time Stamping CA0
+  12105 230503000000Z
+  12114 340802235959Z0j1
+  1213b Manchester1
+  12150 Sectigo Limited1,0*
+  12169 #Sectigo RSA Time Stamping Signer #40
+  121f8  r dAl
+  12262 U38z	
+  1227f KP{r
+  12376 BSqt
+  123d0 AwE(
+  12439 C0A05
+  1244c 0%0#
+  1245c https://sectigo.com/CPS0
+  12485 =0;09
+  1248f 3http://crl.sectigo.com/SectigoRSATimeStampingCA.crl0t
+  124d0 h0f0?
+  124e0 3http://crt.sectigo.com/SectigoRSATimeStampingCA.crt0#
+  12522 http://ocsp.sectigo.com0
+  125fe O_(ql
+  1263b &tv\7
+  1264c OYDeKCd
+  126b0 gg$\P
+  126d3 v}{hO
+  12735 	j|+
+  12796 New Jersey1
+  127ab Jersey City1
+  127c1 The USERTRUST Network1.0,
+  127e0 %USERTrust RSA Certification Authority0
+  1280a 190502000000Z
+  12819 380118235959Z0}1
+  12840 Greater Manchester1
+  1285d Salford1
+  1286f Sectigo Limited1%0#
+  12889 Sectigo RSA Time Stamping CA0
+  128ff 2Ry.
+  12920 ]IMrV
+  12970 ;4!{
+  129d2 0g+F
+  12a02 9T-&
+  12a9e J}E6
+  12b07 AwE(
+  12b67 I0G0E
+  12b71 ?http://crl.usertrust.com/USERTrustRSACertificationAuthority.crl0v
+  12bbe j0h0?
+  12bce 3http://crt.usertrust.com/USERTrustRSAAddTrustCA.crt0%
+  12c10 http://ocsp.usertrust.com0
+  12cca rRj;B7|
+  12cdb mAmg
+  12d02 oZ%pb
+  12d83 [C]e=P
+  12dba xe ;
+  12ded 8	+I
+  12e15 5]3v
+  12e65 Greater Manchester1
+  12e82 Salford1
+  12e94 Sectigo Limited1%0#
+  12eae Sectigo RSA Time Stamping CA
+  12f1c 231020163730Z0?
+  12f4a J:b3
+  12fd8 New Jersey1
+  12fed Jersey City1
+  13003 The USERTRUST Network1.0,
+  13022 %USERTrust RSA Certification Authority
+  1309b }T<:
+  1316c W~@Q*geu
+  131b9 X\@-Y
+  131cd tq)b
+  1321c ?]cPY
+  132bb N0L0
+  1335a Washington1
+  1336f Redmond1
+  13381 Microsoft Corporation1806
+  133a0 /Microsoft Windows Third Party Component CA 20120
+  133d4 230914191423Z
+  133e3 240904191423Z0
+  1340b Washington1
+  13420 Redmond1
+  13432 Microsoft Corporation1;09
+  13451 2Microsoft Windows Hardware Compatibility Publisher0
+  134ed C$`v
+  13571 'V:VAP
+  1360a :081
+  13618 Microsoft Corporation1
+  13638 232825+5014930
+  1365a !vOR
+  1366e m0k0i
+  13678 chttp://www.microsoft.com/pkiops/crl/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crl0
+  136ea u0s0q
+  136fa ehttp://www.microsoft.com/pkiops/certs/Microsoft%20Windows%20Third%20Party%20Component%20CA%202012.crt0
+  137a0 ha	f
+  137b3 vR!!
+  137eb ^0tg
+  137fe @8F3
+  13867 ItEPxe
+  138c5 Washington1
+  138da Redmond1
+  138ec Microsoft Corporation1200
+  1390b )Microsoft Root Certificate Authority 20100
+  13939 120418234838Z
+  13948 270418235838Z0
+  13970 Washington1
+  13985 Redmond1
+  13997 Microsoft Corporation1806
+  139b6 /Microsoft Windows Third Party Component CA 20120
+  13a1a ^W1&
+  13a74 -g<'<V
+  13ad9 }PH.=C
+  13b39 !vOR
+  13ba7 O0M0K
+  13bb1 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  13c04 N0L0J
+  13c14 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  13c7a i+w#
+  13c9e ip(sf
+  13ccc 83ha
+  13cfc p%|Yi1$
+  13d48 pCq<
+  13d8e fvr`
+  13dd4 /^ r
+  13e45 ot?`
+  13e90 Washington1
+  13ea5 Redmond1
+  13eb7 Microsoft Corporation1806
+  13ed6 /Microsoft Windows Third Party Component CA 2012
+  13fb8 1T0R
+  13fe5 (https://www.microsoft.com/en-us/windows 0
+  14088 FZJ=h
+  140b0 L3o9
+  140e8 h ]pV
+  141b4 >Z^w
+  141cd 20231024152538.435Z0
+  14207 Washington1
+  1421c Redmond1
+  1422e Microsoft Corporation1%0#
+  1424e Microsoft America Operations1'0%
+  14275 nShield TSS ESN:E002-05E0-D9471%0#
+  1429e Microsoft Time-Stamp Service
+  14309 Washington1
+  1431e Redmond1
+  14330 Microsoft Corporation1&0$
+  14350 Microsoft Time-Stamp PCA 20100
+  14371 230601183258Z
+  14380 240201183258Z0
+  143a8 Washington1
+  143bd Redmond1
+  143cf Microsoft Corporation1%0#
+  143ef Microsoft America Operations1'0%
+  14416 nShield TSS ESN:E002-05E0-D9471%0#
+  1443f Microsoft Time-Stamp Service0
+  14488 BuCo
+  144d9 A4R"
+  144e3 +5Pf 
+  14549 )fUu;
+  14571 	jBG4
+  1457c iv?"
+  14619 53Be
+  14676 &zQy
+  146d1 X0V0T
+  146db Nhttp://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l
+  14737 `0^0\
+  14747 Phttp://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0
+  1482a LWZXA
+  14851 ,d."
+  14869 gZh2
+  14873 mbIF?9
+  148af 	bgZ5
+  148fa BY[W
+  1496c \|>0
+  14a2e Washington1
+  14a43 Redmond1
+  14a55 Microsoft Corporation1200
+  14a74 )Microsoft Root Certificate Authority 20100
+  14aa2 210930182225Z
+  14ab1 300930183225Z0|1
+  14ad8 Washington1
+  14aed Redmond1
+  14aff Microsoft Corporation1&0$
+  14b1f Microsoft Time-Stamp PCA 20100
+  14bac `}jR
+  14bc3 q\Q17
+  14bd1 &S|9a
+  14c50 0\O,
+  14cc4 s=CN
+  14d00 !]_0t
+  14d21 \RQ]
+  14d99 <F5)
+  14dca U0S0Q
+  14ddd 0A0?
+  14dec 3http://www.microsoft.com/pkiops/Docs/Repository.htm0
+  14e97 O0M0K
+  14ea1 Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z
+  14ef4 N0L0J
+  14f04 >http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0
+  14f70 >NGdx
+  14f9a fg:SM
+  14fd0 xSu$W
+  15020 as.,k{n?,	x
+  1503d J>f;O
+  1506b ctH,
+  15084 WITd
+  150a4 !TkjE
+  150cb Af=i
+  150d2 AI~~
+  15107 $5g+
+  15116 'B=%
+  1511c tt[j
+  1513d pcSM
+  15186 Washington1
+  1519b Redmond1
+  151ad Microsoft Corporation1%0#
+  151cd Microsoft America Operations1'0%
+  151f4 nShield TSS ESN:E002-05E0-D9471%0#
+  1521d Microsoft Time-Stamp Service
+  15265 ~0|1
+  15280 Washington1
+  15295 Redmond1
+  152a7 Microsoft Corporation1&0$
+  152c7 Microsoft Time-Stamp PCA 20100
+  152f8 TO0"
+  152fe 20231024143351Z
+  1530f 20231025143351Z0w0=
+  1532e 1/0-0
+  1536d 1(0&0
+  153cc jgA#
+  1541a bi&N"
+  15476 {7dG
+  154d3 Washington1
+  154e8 Redmond1
+  154fa Microsoft Corporation1&0$
+  1551a Microsoft Time-Stamp PCA 2010
+  155a3 R]X%
+  155f1 ~0|1
+  1560c Washington1
+  15621 Redmond1
+  15633 Microsoft Corporation1&0$
+  15653 Microsoft Time-Stamp PCA 2010
+  156bc q9cY-
+  156fe )]oVs
+  15748 QWb'
+  1578b @2q	
+  15796 ]kX<;
+  157f1 3S%*
+  15818 .	!$

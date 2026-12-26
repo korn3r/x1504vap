@@ -103,3 +103,63 @@ Next steps should remain static:
 4. Compare the observed 12-byte record layout against the actual AML `ODVP()` package before asserting a firmware-to-DPTF data bridge.
 
 Do not infer that the MyASUS `FANL()` notification or ACPI notification `0x88` reaches these PowerBoss actions until an explicit event/policy/action call chain is recovered.
+
+
+## 5. Audit of the setter-name references
+
+A closer inspection changes the interpretation of the earlier setter-name xrefs:
+
+- The six references to `PowerControlFacade::setPowerLimitPL1` are inside six separate functions whose ranges are:
+  - `0x1800DF628–0x1800DF7D1`
+  - `0x1800DF837–0x1800DFA19`
+  - `0x1800DFAAF–0x1800DFC58`
+  - `0x1800DFCBE–0x1800DFEA0`
+- The two references to `PowerControlFacade::setPowerLimitTimeWindowPL1` are inside:
+  - `0x1800DFF5C–0x1800E0105`
+  - `0x1800E018F–0x1800E0338`
+
+At each reference, the code loads the diagnostic string address, initializes a local string object, and calls the common string-building helper at `0x180011940`. The surrounding functions also call logging/diagnostic helpers. These references are therefore **diagnostic-context construction**, not direct call instructions to `PowerControlFacade::setPowerLimitPL1` or `setPowerLimitTimeWindowPL1`.
+
+The earlier PL1/PL2 parameter-name references at `0x18007E626` and `0x18007E658` likewise occur in a string-name construction routine: the code initializes a string object, copies the relevant parameter name, and returns it. This establishes name mapping, not a power-limit read/write.
+
+**Correction:** do not treat these string xrefs as recovered ActionPL1/ActionPL2 execution sites. The actual action-to-facade call path remains unresolved.
+
+## 6. Upstream DPTF source cross-reference (framework semantics, not binary identity)
+
+The DLL metadata reports a PE timestamp of `2023-10-16 07:59:00`. Its strings include the build source path:
+
+`C:\\jenkins\\workspace\\dptf\\Src\\DPTF\\Sources\\Policies\\PolicyLib\\PowerControlFacade.cpp`
+
+The public Intel repository `intel/dptf` contains a source file at that same relative path. The current public source is a useful framework cross-reference, but its current revision is later than the binary timestamp and is **not proof of byte-for-byte source identity**.
+
+In the public implementation:
+
+1. `PowerControlFacade::setPowerLimitPL1(powerLimit)` ensures the PL1 time window is non-zero when needed, then calls:
+   `domainPowerControl->setPowerLimit(participantIndex, domainIndex, PL1, powerLimit)`.
+2. `PolicyServicesDomainPowerControl::setPowerLimit(...)` resolves the participant by `participantIndex` and calls that participant's `setPowerLimit(domainIndex, policyIndex, controlType, powerLimit)`.
+3. `DomainPowerControl_001::setPowerLimit(...)` validates the control type and capability range, then issues:
+   `SET_RAPL_POWER_LIMIT(powerLimit, domainIndex, controlType)`.
+
+The corresponding PL1 time-window path in the public source issues `SET_RAPL_POWER_LIMIT_TIME_WINDOW(timeWindow, domainIndex, PL1)`.
+
+Source references (Intel public repository, current revision `468699545442788999071d0a8ccb71b35332cdf1`):
+
+- `DPTF/Sources/Policies/PolicyLib/PowerControlFacade.cpp`
+- `DPTF/Sources/Manager/PolicyServicesDomainPowerControl.cpp`
+- `DPTF/Sources/UnifiedParticipant/DomainPowerControl_001.cpp`
+
+**Assessment — Confirmed for the public DPTF source:** this is the generic framework route from a PowerControlFacade PL1 request to the ESIF `SET_RAPL_POWER_LIMIT` primitive.
+
+**Assessment — Inferred for this installed DLL:** the same route is plausible because the binary contains the matching source-file path and method identifiers. Exact source revision equivalence is not established.
+
+**Unknown for this ASUS system:** which participant index and domain index the PowerBoss actions pass; whether the target is `TCPU`; whether this PowerBoss DLL invokes these setters in the profile-change path; and whether the ESIF primitive resolves to the same hardware path as the IPF CPU participant.
+
+## 7. Next target
+
+Do not continue following the diagnostic string xrefs as if they were setter call sites. The next binary target is the PowerBoss action dispatch/creation path:
+
+- Find construction and vtable use for RTTI classes `ActionPL1`, `ActionPL2`, and `ActionPL1TimeWindow`.
+- Recover the participant/domain indices passed into the facade or its interface.
+- Establish whether those actions are activated by the PowerBoss policy's ODVP-derived variables or by a separate event/table.
+- Only then cross-check the participant/domain against the IPF `TCPU` participant and the ESIF event path.
+

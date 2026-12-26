@@ -1187,3 +1187,22 @@ No profile change or WMI write was performed during this inspection.
 - **Not established:** the actor or event that selected Quiet after driver initialization. Source shows probe initializes DEFAULT, but this snapshot alone does not establish when or by whom the later change occurred.
 
 No sysfs writes or WMI calls were made; this was a read-only observation.
+
+
+## 2026-12-26 — Dynamic debug enabled; platform-driver unbind was denied
+
+**User-provided runtime output:**
+
+- Dynamic debug for `drivers/platform/x86/asus-wmi.c` line 660 was successfully enabled; control file showed `=p` for `asus_wmi_dev_is_present()`.
+- Before the attempted test, `/sys/firmware/acpi/platform_profile` contained `quiet`.
+- Writing `asus-nb-wmi` to `/sys/bus/platform/drivers/asus-nb-wmi/unbind` through `sudo tee` failed with `Permission denied`.
+- Because the shell used `set -e`, the sequence stopped at unbind. The bind operation and post-test state checks were not executed.
+- The dmesg output contains the marker `ASUS_NB_WMI_UNBIND_BEGIN` but no new `asus_wmi_dev_is_present()` debug lines. The marker is not evidence that unbind occurred.
+
+**Assessment:**
+- **Confirmed:** the target dynamic-debug callsite is enabled.
+- **Not performed:** driver unbind/rebind and the associated WMI ID presence probes.
+- **Observed before attempt:** platform profile was `quiet`.
+- **Unknown:** why sysfs rejected the unbind write. Need inspect driver binding, sysfs permissions, and relevant kernel policy before attempting another method.
+
+No profile write or WMI method invocation was performed by this test. Do not retry unbind until the permission failure is understood.

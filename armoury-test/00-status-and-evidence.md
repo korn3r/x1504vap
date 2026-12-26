@@ -215,3 +215,27 @@ Before investigating ASUS WMI PPT support, verify the ACPI call and its state tr
 4. Repeat one profile transition at a time and preserve the raw outputs.
 
 Do not write to powercap constraint files, and do not infer that a successful shell-script exit proves that firmware applied the requested profile.
+
+
+## 2026-12-26 — All three STDP selections leave MMIO readback unchanged
+
+**Source:** user clarification.
+
+The user confirms that the unchanged MMIO powercap readback was observed after testing all three ACPI profile selections:
+
+- STDP(0)
+- STDP(1)
+- STDP(2)
+
+The user also confirms that no user-space daemon is currently changing profiles during this test; thermald is disabled.
+
+### Updated evidence assessment
+
+- **Observed:** none of the three tested STDP selections produced a visible change in the inspected intel-rapl-mmio constraint values.
+- **Observed:** thermald was disabled during the test, according to the user.
+- **Conclusion limited to this interface:** the initial 15 W / 55 W MMIO readback cannot be attributed to STDP(1) based on the available evidence. The earlier numerical match is coincidental unless further evidence establishes a relationship.
+- **Unknown:** whether each STDP call was accepted by firmware and changed the ACPI PPCC state, whether the firmware notification caused any other effect, and whether a separate interface controls the MMIO power limits.
+
+### Next step
+
+Treat ACPI STDP/PPCC profile selection and MMIO RAPL constraints as separate control paths until proven otherwise. The next useful test is to verify the ACPI-side state transition independently (using existing safe read-only diagnostics), rather than repeating the same MMIO comparison. Do not write to powercap constraints.

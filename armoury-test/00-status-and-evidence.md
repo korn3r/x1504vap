@@ -965,3 +965,42 @@ sudo dmesg | grep -iE 'asus.armoury|firmware.attributes|PPT|power limits'
 ```
 
 If the driver is loaded and initialized, the next safe source-level step is to enable the existing `armoury_has_devstate()` dynamic-debug callsite before a controlled driver probe, or inspect the driver probe log if it already records missing IDs. Reprobe is a stateful operation and should be agreed before doing it. Do not manually invoke DSTS/DEVS or add guessed DMI limits.
+
+
+## 2026-12-26 — Armoury module loaded, but no firmware attributes registered
+
+**Source:** user-provided runtime output on kernel `7.3.11-gentoo-dist-k`.
+
+### Runtime observations
+
+- `lsmod` reports `asus_armoury` loaded (86,016 bytes, use count 0).
+- `modinfo asus-armoury` identifies `/lib/modules/7.3.11-gentoo-dist-k/kernel/drivers/platform/x86/asus-armoury.ko`, with WMI alias GUID `0B3CBB35-E3C2-45ED-91C2-4C5A6D195D1C`.
+- `firmware_attributes_class` is loaded as a dependency.
+- `find /sys/class/firmware-attributes -maxdepth 4 -type f` returned no files.
+- The only Armoury-related dmesg line returned was:
+  `asus_armoury: No matching power limits found for this system`.
+- The supplied platform-device driver-link search returned no entries.
+
+### Interpretation
+
+- **Confirmed:** the Armoury kernel module is loaded.
+- **Confirmed:** the module emitted its no-DMI-power-limits warning during initialization.
+- **Observed:** no files were found under the firmware-attributes class by the supplied search.
+- **Not established:** whether the Armoury WMI probe completed successfully, whether the firmware-attributes device directory exists but is empty, or whether PPT DSTS checks returned absent.
+- The DMI warning alone does not explain the missing PPT attributes: source inspection shows that, without AC tunables, the PPT groups remain eligible for creation if their individual DSTS presence checks succeed.
+- The module's WMI alias identifies the WMI interface it binds to; it does not prove that the five PPT device IDs are supported.
+
+### Next diagnostic — inspect the driver's own DSTS debug callsite
+
+Do not invoke WMI methods manually. Check whether the Armoury DSTS diagnostic is registered in dynamic debug:
+
+```sh
+sudo grep -iE 'asus-armoury.c|armoury_has_devstate' \\
+    /sys/kernel/debug/dynamic_debug/control 2>/dev/null
+
+echo
+echo "=== Firmware-attributes directories ==="
+find /sys/class/firmware-attributes -maxdepth 3 -print 2>/dev/null
+```
+
+If the callsite exists but is disabled, enabling it now will not replay the earlier probe. A controlled module reload would be required to capture the DSTS results, and that is a stateful operation. Before considering it, inspect the exact probe/init and exit paths and agree on the temporary driver unload/reload. No module reload, WMI write, or PPT value change has been performed as part of this observation.

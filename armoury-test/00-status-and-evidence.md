@@ -1099,3 +1099,20 @@ The earlier `find /sys/class/firmware-attributes/asus-armoury -maxdepth 3 -print
 ### Test safety
 
 The controlled unload/reload completed successfully. No PPT values were written and no DEVS calls were made.
+
+
+## 2026-12-26 — Resolved Armoury firmware-attributes directory inspected
+
+**Source:** user-provided `readlink -f` and `find -L` output after the controlled module reload.
+
+Observed:
+- `/sys/class/firmware-attributes/asus-armoury` resolves to `/sys/devices/virtual/firmware-attributes/asus-armoury`.
+- Following the class symlink shows the `attributes` kset and its `pending_reboot` file.
+- No PPT attribute groups or other tunable files appear under this device.
+- `find -L` also reports the expected `subsystem` symlink cycle; this is a traversal warning, not a driver failure.
+
+Interpretation:
+- **Confirmed:** Armoury's firmware-attributes device and base `attributes/pending_reboot` entry were created successfully.
+- **Confirmed:** no PPT sysfs controls were registered by this initialization.
+- Combined with the init-time DSTS results recorded above and the Linux source's unsupported-method handling, the missing PPT groups are explained by the firmware returning the unsupported-method sentinel for all five tested PPT IDs, not by failure to create the firmware-attributes device.
+- No PPT value was written. No firmware state was changed by this inspection.

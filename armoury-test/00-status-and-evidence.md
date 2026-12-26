@@ -302,3 +302,51 @@ The energy counter in this capture is 2213985604 uJ; it is cumulative and is not
 ### Next evidence required
 
 Collect the complete console output from one run of each profile, including the TDPL() response, STDP() response, and PPCC() package. The decisive comparison is the PPCC() result after each selection; MMIO output alone cannot establish whether the ACPI-side state changed.
+
+
+## 2026-12-26 — ACPI PPCC confirms all three TDPL() → STDP() profiles
+
+**Source:** user-provided complete console output from `cpu-acpi-profile.sh` for `min`, `mid`, and `max`.
+
+For each run, the script called `TDPL()`, then the corresponding `STDP()`, then read `PPCC()`.
+
+### Raw profile-selection results
+
+| Requested mode | STDP call | PPCC PL1 field | Decimal | PPCC second-package first limit |
+|---|---:|---:|---:|---:|
+| Minimum | `STDP(2)` | `0x2EE0` | 12,000 mW (12 W) | `0xD6D8` |
+| Medium | `STDP(1)` | `0x3A98` | 15,000 mW (15 W) | `0xD6D8` |
+| Maximum | `STDP(0)` | `0x6D60` | 28,000 mW (28 W) | `0xD6D8` |
+
+The `TDPL()` response was identical in all three runs:
+
+```
+[[0x6d60, 0x9c4, 0x2, 0x19, 0x0],
+ [0x3a98, 0x578, 0x0, 0xe, 0x0],
+ [0x2ee0, 0x320, 0x1, 0x8, 0x0]]
+```
+
+The `STDP()` response was `0x1f4` (500 decimal) for all three calls.
+
+The `PPCC()` output in each run had the form:
+
+- Minimum: `[0x2, [0x0, 0x7d, 0x2ee0, 0x6d60, 0x7d00, 0x1f4], [0x1, 0xd6d8, 0xd6d8, 0x0, 0x0, 0x1f4]]`
+- Medium: `[0x2, [0x0, 0x7d, 0x3a98, 0x6d60, 0x7d00, 0x1f4], [0x1, 0xd6d8, 0xd6d8, 0x0, 0x0, 0x1f4]]`
+- Maximum: `[0x2, [0x0, 0x7d, 0x6d60, 0x6d60, 0x7d00, 0x1f4], [0x1, 0xd6d8, 0xd6d8, 0x0, 0x0, 0x1f4]]`
+
+### Evidence assessment
+
+- **Confirmed:** `TDPL()` returns the three profile entries and initializes the profile-level mapping in each tested run.
+- **Confirmed:** after `STDP(2)`, the PL1 value reported in the first `PPCC()` package is `0x2EE0` (12 W).
+- **Confirmed:** after `STDP(1)`, the corresponding PL1 value is `0x3A98` (15 W).
+- **Confirmed:** after `STDP(0)`, the corresponding PL1 value is `0x6D60` (28 W).
+- **Observed:** the second `PPCC()` package is identical in all three captures; its two leading limit fields are `0xD6D8`. The existing ACPI analysis identifies the relevant PL2 profile limit as 55 W.
+- **Confirmed:** the ACPI-side PPCC state changes to the requested PL1 profile when using the corrected `TDPL()` → `STDP()` sequence.
+- **Still observed:** the separate intel-rapl-mmio powercap readback remained 15 W / 55 W / 102 W after all three selections, according to the preceding capture.
+- **Unknown:** why the ACPI PPCC profile state and intel-rapl-mmio constraint readback do not track each other. Do not treat the PPCC result as proof that the hardware RAPL register or powercap readback changed.
+
+### Updated conclusion
+
+The corrected ACPI profile-selection script is working at the ACPI namespace/PPCC level. The earlier uncertainty about whether the intended profiles were selected is resolved. The outstanding investigation is now specifically the relationship between the ACPI PPCC notification/state and the MMIO RAPL powercap constraints, not whether `STDP()` selects the three PPCC profiles.
+
+No powercap attributes were written during these tests.

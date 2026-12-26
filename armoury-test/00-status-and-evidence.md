@@ -741,3 +741,59 @@ The setup function skips platform-profile registration if no thermal-policy devi
 2. Determine whether the existing driver's read-only debug/sysfs interfaces expose the selected device ID or DSTS result. Do not add a direct WMI invocation solely to discover it.
 3. If runtime comparison is needed, first record current `platform_profile`, ACPI `PPCC()`, and MMIO powercap values; then change only the standard `/sys/firmware/acpi/platform_profile` interface to one supported choice and capture all three readbacks. This is a real firmware state change, so do it only when the user explicitly chooses to test it.
 4. Keep the ASUS PPT device IDs separate from the thermal-policy IDs. No evidence in this source excerpt establishes that the PPT IDs are present on X1504VAP.
+
+
+## 2026-12-26 — ASUS WMI probe ordering and runtime device-ID diagnostic
+
+**Source:** user-provided source excerpts from Linux 7.3.11 `drivers/platform/x86/asus-wmi.c`.
+
+### Probe call order
+
+The supplied call-site output confirms that the driver:
+
+1. Probes the generic thermal-policy device ID `0x00120075`.
+2. Probes the Vivo thermal-policy device ID `0x00110019` only if the generic ID is not present.
+3. Stores the selected ID in `asus->throttle_thermal_policy_dev`.
+4. Calls `platform_profile_setup(asus)` immediately after this selection and after the fan-boost presence check.
+5. On successful setup, continues with the remaining initialization.
+
+If neither thermal-policy ID is present, `platform_profile_setup()` returns without registering the ASUS platform-profile provider. The observed boot message that this driver is using `throttle_thermal_policy` therefore indicates that at least one of the two IDs was selected, assuming the running driver matches the inspected source implementation.
+
+### Presence-probe logging
+
+The source's `asus_wmi_dev_is_present()` helper performs a DSTS-backed state read, logs the device ID and returned value with `pr_debug()`, and returns true only when the call succeeds and the DSTS presence bit is set:
+
+```c
+int status = asus_wmi_get_devstate(asus, dev_id, &retval);
+pr_debug("%s called (0x%08x), retval: 0x%08x\\n",
+         __func__, dev_id, retval);
+return status == 0 && (retval & ASUS_WMI_DSTS_PRESENCE_BIT);
+```
+
+This provides a possible existing diagnostic for identifying which ID was detected, without manually invoking WMI methods. If dynamic debug was enabled for this source at probe time, the kernel log may contain entries for `0x00120075` and/or `0x00110019`. Absence of such entries is inconclusive because `pr_debug()` output is normally suppressed unless enabled.
+
+### Other source details
+
+- The selected thermal-policy ID is also used by fan-curve code to derive the factory-default fan-curve mode and to restore the thermal-policy mode when custom fan curves are disabled. Thus the thermal-policy ID is not only a platform-profile registration gate.
+- The driver's `platform_profile_setup()` applies DEFAULT before registering the provider.
+- The supplied excerpts do not show any direct call from this path to ACPI `STDP()`.
+
+### Evidence assessment
+
+- **Confirmed (source):** thermal-policy device detection occurs before `platform_profile_setup()`.
+- **Confirmed (source):** generic ID `0x00120075` has priority; Vivo ID `0x00110019` is the fallback.
+- **Confirmed (source):** the selected ID is stored in `asus->throttle_thermal_policy_dev` and used by the platform-profile DEVS writer.
+- **Confirmed (source):** the driver has a `pr_debug()` diagnostic that logs each probed device ID and DSTS result.
+- **Observed (runtime):** the boot log reports that `asus-nb-wmi` is using `throttle_thermal_policy` for platform-profile support; this implies a thermal-policy ID was selected if the running driver follows this source.
+- **Unknown (runtime):** which of the two IDs was selected on X1504VAP. The ordinary informational boot message does not include the ID.
+- **Unknown:** whether the full Linux 7.3.11 source tree is identical to the exact source used for the running Gentoo kernel.
+
+### Next read-only check
+
+Search the existing kernel log for the two exact debug messages:
+
+```sh
+sudo dmesg | grep -E 'asus_wmi_dev_is_present called \\(0x00120075\\)|asus_wmi_dev_is_present called \\(0x00110019\\)'
+```
+
+If no entries appear, do not infer that either ID is absent. The `pr_debug()` messages may simply have been disabled at probe time. Do not manually call DSTS/DEVS or rebind the driver just to obtain this diagnostic.

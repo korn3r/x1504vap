@@ -455,3 +455,65 @@ Inspect driver binding and platform-profile implementation without changing stat
 - inspect the kernel config for `CONFIG_ACPI_PLATFORM_PROFILE`, `CONFIG_ASUS_WMI`, `CONFIG_ASUS_NB_WMI`, `CONFIG_TRACING`, and `CONFIG_TRACEFS_FS` (where present in this kernel version).
 
 Do not change platform_profile or powercap limits yet. First establish whether platform_profile and the custom ACPI `STDP()` path converge or remain independent.
+
+
+## 2026-12-26 — ASUS platform_profile driver binding confirmed
+
+**Source:** user-provided read-only sysfs, kernel-config, and dmesg output.
+
+### Driver binding
+
+Observed:
+
+- `/sys/bus/platform/devices/asus-nb-wmi/driver` resolves to `/sys/bus/platform/drivers/asus-nb-wmi`.
+- `/sys/bus/platform/devices/asus-nb-wmi/driver/module` resolves to `/sys/module/asus_wmi`.
+- The device modalias is `platform:asus-nb-wmi`.
+- `/sys/bus/platform/devices/ASUS2018:00` has no driver symlink; its modalias is `acpi:ASUS2018:`.
+
+### Kernel configuration
+
+Observed from `/proc/config.gz`:
+
+- `CONFIG_ACPI_PLATFORM_PROFILE=y`
+- `CONFIG_ASUS_WMI=y`
+- `CONFIG_ASUS_NB_WMI=y`
+- `CONFIG_SENSORS_ASUS_WMI=m`
+- `CONFIG_ASUS_WMI_DEPRECATED_ATTRS=y`
+- `CONFIG_TRACING_SUPPORT=y`
+
+The ASUS WMI core and NB-WMI support are built into this kernel according to these config values. The separate `SENSORS_ASUS_WMI` option is a different configuration symbol and should not be confused with the platform-profile driver.
+
+### Platform-profile sysfs interface
+
+Observed:
+
+- `/sys/firmware/acpi/platform_profile` exists and is readable/writable by root; its current value is `balanced`.
+- `/sys/firmware/acpi/platform_profile_choices` is read-only and reports `quiet balanced performance`.
+- The interface is therefore present independently of the unbound `ASUS2018:00` platform device.
+
+### Driver log
+
+The boot log reports:
+
+```
+asus-nb-wmi: Detected ATK, not ASUSWMI, use DSTS
+asus-nb-wmi: Using throttle_thermal_policy for platform_profile support
+```
+
+It also reports ASUS WMI initialization and SFUN value `0x21`.
+
+### Evidence assessment
+
+- **Confirmed:** the platform device `asus-nb-wmi` is bound to the `asus-nb-wmi` driver, backed by the built-in `asus_wmi` module.
+- **Confirmed:** the running kernel has ACPI platform-profile, ASUS WMI, and ASUS NB-WMI support enabled.
+- **Confirmed:** the kernel driver explicitly selected its `throttle_thermal_policy` implementation for platform-profile support.
+- **Confirmed:** the available profile names are `quiet`, `balanced`, and `performance`; current value at capture time was `balanced`.
+- **Observed:** `ASUS2018:00` is not bound to a platform driver in this capture.
+- **Unknown:** the exact ACPI/WMI operations and payloads used by `throttle_thermal_policy` on this kernel revision.
+- **Unknown:** whether these operations change `TCPU.PPCC`, invoke `STDP()`, alter MMIO RAPL registers, or use an independent firmware control path.
+
+### Next investigation
+
+Inspect the exact `asus-nb-wmi` / `asus_wmi` implementation in the source matching the running kernel (7.3.11-gentoo-dist-k), especially the `throttle_thermal_policy` callbacks and their call chain. Then compare that implementation with the target AML and existing runtime evidence.
+
+Do not write a new `platform_profile` value yet. First identify the callback's actual firmware operations and whether the operation is reversible and safe. Do not equate the Linux platform-profile choices with the ACPI `STDP()` levels or Windows MyASUS profile values without a demonstrated mapping.

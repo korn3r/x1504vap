@@ -1029,3 +1029,35 @@ If the callsite exists but is disabled, enabling it now will not replay the earl
 ### Next step
 
 Inspect the module's exact init/exit and WMI probe/remove paths before deciding whether a controlled unload/reload is acceptable. If the reload is approved, enable only the line-150 callsite before reloading, then collect the DSTS log lines. Do not manually invoke DSTS/DEVS and do not write any PPT values.
+
+
+## 2026-12-26 — Armoury module init/exit path reviewed
+
+**Source:** Linux 7.3.11 `drivers/platform/x86/asus-armoury.c`, excerpts supplied by the user.
+
+### Initialization path
+
+- `asus_fw_init()` first calls `wmi_get_acpi_device_uid(ASUS_WMI_MGMT_GUID)`.
+- It returns `-ENODEV` if no UID is found or if the UID equals `ASUS_ACPI_UID_ASUSWMI` (the comment says this case requires DCTS rather than DSTS).
+- Otherwise it calls `init_rog_tunables()`, then `asus_fw_attr_add()`.
+- `asus_fw_attr_add()` creates the firmware-attributes device, the `attributes` kset, and `pending_reboot`, then probes MiniLED, GPU mux, and each entry in `armoury_attr_groups[]` using `armoury_has_devstate()`.
+- The PPT attribute groups are only created when their corresponding DSTS presence checks succeed, subject to the source's power-limit validation condition.
+
+### Exit path
+
+- `asus_fw_exit()` loops over `armoury_attr_groups[]` in reverse and calls `armoury_has_devstate()` again before removing each corresponding sysfs group.
+- It then removes optional GPU mux/MiniLED groups, removes `pending_reboot`, unregisters the kset/device, and frees AC/DC tunables.
+- Consequently, if dynamic debug is enabled before a controlled reload, line 150 can log DSTS checks during both initialization and module exit. The exit-time checks must not be mistaken for initialization results.
+
+### Safety and diagnostic implications
+
+- **Confirmed:** this is a standalone module with explicit `module_init(asus_fw_init)` and `module_exit(asus_fw_exit)`.
+- **Confirmed:** the init path performs DSTS probes; the exit path also performs DSTS probes.
+- **Confirmed:** `init_rog_tunables()` returning successfully despite no DMI power-limit match is consistent with the previously observed warning; the source path proceeds to `asus_fw_attr_add()`.
+- **Not established:** whether the module can currently be unloaded cleanly (for example, whether any sysfs attribute is open/in use), or whether another component depends on it.
+- **Not established:** whether the firmware's WMI responses for the PPT IDs indicate presence.
+- No module unload/reload, WMI write, or PPT change has been performed.
+
+### Proposed controlled test (requires user approval)
+
+If approved, enable only `drivers/platform/x86/asus-armoury.c:150` in dynamic debug, capture a timestamped dmesg baseline, unload and reload `asus_armoury`, then collect the new `armoury_has_devstate` messages. Separate the exit-time probe messages from the subsequent init-time messages by bracketing the unload and reload. Do not write any PPT attributes or invoke WMI methods manually.

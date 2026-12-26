@@ -1004,3 +1004,28 @@ find /sys/class/firmware-attributes -maxdepth 3 -print 2>/dev/null
 ```
 
 If the callsite exists but is disabled, enabling it now will not replay the earlier probe. A controlled module reload would be required to capture the DSTS results, and that is a stateful operation. Before considering it, inspect the exact probe/init and exit paths and agree on the temporary driver unload/reload. No module reload, WMI write, or PPT value change has been performed as part of this observation.
+
+
+## 2026-12-26 — Armoury DSTS dynamic-debug callsite and device directory found
+
+**Source:** user-provided runtime output.
+
+### Observations
+
+- `/sys/kernel/debug/dynamic_debug/control` contains the callsite:
+  `drivers/platform/x86/asus-armoury.c:150 [asus_armoury]armoury_has_devstate`.
+- Its flags are `=_`, so the DSTS diagnostic is registered but disabled.
+- The callsite's format string logs the WMI device ID and the returned DSTS value.
+- `/sys/class/firmware-attributes/asus-armoury` exists, but the user's `find -maxdepth 3 -print` output shows no child files or subdirectories below it.
+
+### Evidence assessment
+
+- **Confirmed:** the Armoury module has a registered dynamic-debug callsite for each `armoury_has_devstate()` invocation.
+- **Confirmed:** that callsite is currently disabled; enabling it now will not replay the earlier module initialization.
+- **Confirmed:** the Armoury firmware-attributes device directory exists.
+- **Observed:** no attribute files or child directories were listed beneath the device directory.
+- **Unknown:** the DSTS results for PPT IDs `0x001200A3`, `0x001200A0`, `0x001200C1`, `0x001200B0`, and `0x001200B1`.
+
+### Next step
+
+Inspect the module's exact init/exit and WMI probe/remove paths before deciding whether a controlled unload/reload is acceptable. If the reload is approved, enable only the line-150 callsite before reloading, then collect the DSTS log lines. Do not manually invoke DSTS/DEVS and do not write any PPT values.

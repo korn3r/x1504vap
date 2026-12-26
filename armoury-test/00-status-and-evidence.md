@@ -239,3 +239,29 @@ The user also confirms that no user-space daemon is currently changing profiles 
 ### Next step
 
 Treat ACPI STDP/PPCC profile selection and MMIO RAPL constraints as separate control paths until proven otherwise. The next useful test is to verify the ACPI-side state transition independently (using existing safe read-only diagnostics), rather than repeating the same MMIO comparison. Do not write to powercap constraints.
+
+
+## 2026-12-26 — Reassessment: the profile script omitted TDPL initialization
+
+**Source:** review of the user-provided cpu-acpi-profile.sh and the repository's existing POWER_SWITCHING.md runtime record.
+
+The current script calls STDP(level) directly. It does not call TDPL() first.
+
+The existing ACPI investigation documents that TDPL() initializes the LEV0/LEV1/LEV2 mapping used by STDP(). The previously recorded successful runtime sequence explicitly called TDPL() before STDP(0). In that earlier test, PPCC() changed its PL1 maximum from 15 W to 28 W after STDP(0), and STDP(1) restored the 15 W maximum.
+
+### Correction to the previous MMIO test interpretation
+
+The user's report that all three script selections left MMIO values unchanged remains a valid observation of the script's behavior, but it is **not a valid test of all three firmware profile selections**, because the script omitted the required TDPL() initialization.
+
+Accordingly:
+
+- **Observed:** direct STDP(0), STDP(1), and STDP(2) calls made by the current script did not change the inspected MMIO readback.
+- **Not established:** whether those calls selected the intended firmware profiles; LEV0/LEV1/LEV2 may not have been initialized in the current boot/session by TDPL().
+- **Previously confirmed in POWER_SWITCHING.md:** the sequence TDPL() → STDP(0) changed PPCC() PL1 maximum from 15 W to 28 W; STDP(1) restored 15 W.
+- **Still unknown:** whether a correctly initialized TDPL() → STDP() sequence changes the current MMIO powercap readback on kernel 7.3.11.
+
+The earlier statement that the initial 15 W / 55 W match was merely coincidental is premature and is withdrawn pending a correctly initialized test.
+
+### Required test sequence
+
+For each profile, call TDPL() first, then STDP(level), then read PPCC(), followed by the same read-only MMIO constraint inspection. Record raw output for all three steps. Do not write to powercap constraint files.

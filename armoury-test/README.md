@@ -18,6 +18,8 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [03-windows-ipf-driver-inventory.md](03-windows-ipf-driver-inventory.md) — installed Intel IPF Manager, Processor Participant, services, INF packages, and next static-analysis targets.
 - [04-ipf-package-topology.md](04-ipf-package-topology.md) — INF-derived IPF component topology, service/binary mapping, hashes, and reverse-engineering priorities.
 - [05-ipf-inf-interface-and-etw-crosswalk.md](05-ipf-inf-interface-and-etw-crosswalk.md) — INF-declared device interfaces, named-pipe endpoints, ETW providers, and binary-analysis status.
+- [06-ipf-acpi-driver-first-disassembly.md](06-ipf-acpi-driver-first-disassembly.md) — first static pass over `ipf_acpi.sys`, including ACPI notification/evaluation evidence and unresolved `0x88` semantics.
+- [06-ipf-acpi-disassembly.txt](06-ipf-acpi-disassembly.txt) — raw PE headers, imports, disassembly, and string output for `ipf_acpi.sys`.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.
 

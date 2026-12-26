@@ -1153,3 +1153,22 @@ The source selects the generic ID `0x00120075` first if present, otherwise the V
 - **Not established:** any direct call from this profile path to ACPI `STDP()`, or any causal effect on `TCPU.PPCC` or MMIO RAPL constraints.
 
 No profile was changed during this source inspection, and no WMI method was manually invoked.
+
+
+## 2026-12-26 — Additional ASUS thermal-policy call sites and ID selection
+
+**Source:** user-provided excerpts and grep output from Linux 7.3.11 `drivers/platform/x86/asus-wmi.c`.
+
+- The call near line 3627 is not a profile change. `fan_curve_get_factory_default()` reads the current `throttle_thermal_policy_mode`, swaps mode 1 and 2 for fan-curve selection, and passes the result as an argument to `asus_wmi_evaluate_method_buf()` for the fan-curve device. This is a fan-curve lookup.
+- The call near line 3866 occurs when a custom fan curve is disabled on systems with a throttle thermal-policy device. The driver calls `throttle_thermal_policy_write()` to restore the fan's default operating mode. This re-sends the currently selected thermal-policy value; it does not select a new platform profile.
+- During initialization, the driver probes generic thermal-policy ID `0x00120075` first. Only if it is not present does it probe Vivo ID `0x00110019`. The selected ID is stored in `asus->throttle_thermal_policy_dev` and later used by `throttle_thermal_policy_write()`.
+- The supplied output does not include the result of either ID-presence probe, so the exact ID selected on X1504VAP remains unknown.
+- The WMI set helper is `asus_wmi_set_devstate()`, which calls `asus_wmi_evaluate_method(ASUS_WMI_METHODID_DEVS, dev_id, ctrl_param, retval)`. This confirms the Linux-side method ID and argument path; it does not reveal the firmware AML implementation or prove an `STDP()` call.
+
+**Evidence assessment:**
+- **Confirmed (source):** disabling a custom fan curve can re-send the current thermal-policy setting.
+- **Confirmed (source):** generic thermal-policy ID is preferred over the Vivo ID.
+- **Unknown:** which ID the target selected at runtime.
+- **Unknown:** whether the firmware's DEVS handler for either ID changes ACPI `TCPU.PPCC`, invokes `STDP()`, or adjusts power limits through another mechanism.
+
+No profile change or WMI write was performed during this inspection.

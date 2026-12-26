@@ -406,3 +406,52 @@ zcat /proc/config.gz | grep -E 'CONFIG_ACPI_DEBUG|CONFIG_ACPI_DEBUGGER'
 2. Read ACPI debug config using the corrected decompression order.
 3. Inspect the read-only `platform_profile` sysfs interface and the bound `asus-nb-wmi` driver.
 4. Keep ACPI `PPCC()` and MMIO powercap readbacks as separate observations; do not write powercap constraints or invoke undocumented WMI methods.
+
+
+## 2026-12-26 — Tracefs, platform_profile, and current MMIO readback
+
+**Source:** user-provided host command output.
+
+### Tracing availability
+
+Observed:
+- `/sys/kernel/tracing` does not exist.
+- `mount` shows debugfs mounted at `/sys/kernel/debug`, but no tracefs mount.
+- `/sys/kernel/tracing/events` cannot be listed because the directory is absent.
+- Attempting `mount -t tracefs tracefs /sys/kernel/tracing` fails with `unknown filesystem type 'tracefs'`.
+- Kernel config reports `CONFIG_TRACING_SUPPORT=y`, `CONFIG_ACPI_DEBUGGER=y`, `CONFIG_ACPI_DEBUGGER_USER=y`, and `CONFIG_ACPI_DEBUG=y`.
+
+**Assessment:** tracefs-based event inspection is currently unavailable. `CONFIG_TRACING_SUPPORT=y` alone does not establish that tracefs is enabled or mountable; the relevant kernel config options and filesystem support need separate inspection. No conclusion about ACPI notification handling can be drawn from the absent tracefs path.
+
+### Platform profile interface
+
+Observed:
+- `/sys/firmware/acpi/platform_profile` reads `balanced`.
+- `/sys/firmware/acpi/platform_profile_choices` reads `quiet balanced performance`.
+- `/sys/bus/platform/devices` contains `ASUS2018:00` and `asus-nb-wmi`.
+- The supplied `lsmod` output shows `wmi_bmof` and other modules, but no module named `asus_wmi` or `asus_nb_wmi`.
+
+The boot log from the preceding capture states:
+```
+asus-nb-wmi: Using throttle_thermal_policy for platform_profile support
+```
+
+**Assessment:** an ACPI platform-profile interface is registered and reports three choices. The boot log associates the ASUS NB-WMI path with `throttle_thermal_policy`, but the current evidence does not establish that changing this interface updates `TCPU.PPCC` or the MMIO RAPL constraints. Absence from `lsmod` does not prove that the implementation is absent; it may be built in or provided through another driver arrangement.
+
+### Current MMIO readback
+
+Observed:
+- `constraint_0_name=long_term`, limit `15000000` uW (15 W), window `27983872` us.
+- `constraint_1_name=short_term`, limit `55000000` uW (55 W), window `2440` us.
+- `constraint_2_name=peak_power`, limit `102000000` uW (102 W); its time-window read fails with “No data available”.
+
+This is another read-only capture showing the same MMIO values as before. It was not paired with a new PPCC capture in this command set.
+
+### Next diagnostic step
+
+Inspect driver binding and platform-profile implementation without changing state:
+- resolve the sysfs driver symlink for `asus-nb-wmi` and `ASUS2018:00`;
+- inspect `/sys/firmware/acpi/platform_profile` ownership and relevant uevents;
+- inspect the kernel config for `CONFIG_ACPI_PLATFORM_PROFILE`, `CONFIG_ASUS_WMI`, `CONFIG_ASUS_NB_WMI`, `CONFIG_TRACING`, and `CONFIG_TRACEFS_FS` (where present in this kernel version).
+
+Do not change platform_profile or powercap limits yet. First establish whether platform_profile and the custom ACPI `STDP()` path converge or remain independent.

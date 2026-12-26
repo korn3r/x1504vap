@@ -1333,3 +1333,22 @@ User-provided runtime inventory:
 - `/etc/default/grub` sets the same arguments in `GRUB_CMDLINE_LINUX_DEFAULT`.
 - GRUB menu contains the standard Gentoo entry, an advanced submenu with Linux 7.3.11 and 7.3.10 entries, and a separate `Gentoo GNU/Linux - ACPI SSDT11 test` entry.
 - The active menu-entry definition and exact kernel/initrd lines have not yet been inspected. No GRUB changes have been made.
+
+
+## 2026-12-26 — GRUB entry selection for the boot-time ASUS WMI probe
+
+User-provided `/boot/grub/grub.cfg` inspection:
+
+- The standard `Gentoo GNU/Linux` entry boots `/boot/kernel-7.3.11-gentoo-dist-k` with `/boot/initramfs-7.3.11-gentoo-dist-k.img`.
+- The first advanced-menu entry for Linux 7.3.11 uses the same kernel and initramfs.
+- The separate `Gentoo GNU/Linux - ACPI SSDT11 test` entry boots Linux 7.3.8 with `/boot/acpi-override.cpio`; it is not the target for this test.
+- `/etc/default/grub` does not define `GRUB_DEFAULT` explicitly.
+- The standard 7.3.11 entry already carries the required `acpi_osi`, resume UUID, and `resume_offset` arguments.
+
+### Test method
+
+Prefer a one-time edit in the GRUB menu editor rather than modifying `/etc/default/grub` or regenerating `grub.cfg`. This limits the diagnostic parameter to one boot and avoids affecting recovery, older-kernel, or SSDT override entries. Append the dynamic-debug query to the existing `linux` line of the standard `Gentoo GNU/Linux` entry, preserving all existing arguments:
+
+`dyndbg="file drivers/platform/x86/asus-wmi.c line 660 +p"`
+
+No persistent GRUB configuration has been changed.

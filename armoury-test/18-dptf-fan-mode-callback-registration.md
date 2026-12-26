@@ -123,3 +123,47 @@ The DPTF internal key `0x32` must not be equated with the ASUS AML notification 
 5. Keep the PowerBoss PL1/PL2 action path separate until an actual event-to-policy/action edge is recovered.
 
 No runtime writes or undocumented control calls are justified by these static findings.
+
+## Finding 4 — The registration object is created by a larger DPTF initialization routine
+
+The only direct code call to `0x18009CC90` in the disassembly is at `0x1800C1E0D`:
+
+```asm
+1800c1df9: lea    rax,[rip+0x18a9e8]  # 0x18024C7E8
+1800c1e00: mov    QWORD PTR [rdi],rax
+1800c1e03: lea    rbx,[rdi+0x10]
+1800c1e07: mov    rdx,rsi
+1800c1e0a: mov    rcx,rbx
+1800c1e0d: call   0x18009CC90
+1800c1e12: nop
+1800c1e13: mov    QWORD PTR [rbp+0xE8],rbx
+1800c1e1A: mov    QWORD PTR [rsi+0x60],rbx
+```
+
+This shows the larger routine allocating/initializing an object whose vtable pointer is `0x18024C7E8`, then calling `0x18009CC90` with:
+- `RCX=RDI+0x10`: the subobject being initialized by `0x18009CC90`;
+- `RDX=RSI`: the parent/context pointer captured by the registered callbacks.
+
+After the call, the subobject pointer is stored at `[RBP+0xE8]` and `[RSI+0x60]`.
+
+**Confirmed:** `0x1800C1E0D` is the direct caller of the registration/initialization routine `0x18009CC90`; the latter is embedded in a larger object initialization path.
+
+**Unknown:** the owning C++ class name and the upstream DPTF component that creates this parent object. No public/event producer has yet been traced to this constructor.
+
+## Updated chain
+
+```text
+larger DPTF object initialization (caller containing 0x1800C1E0D)
+  |
+  +-- creates/initializes subobject at RDI+0x10
+        |
+        +-- 0x18009CC90
+              |
+              +-- registers callable under key 0x32
+                    |
+                    +-- 0x18009F510
+                          |
+                          +-- 0x18009E7B0
+                                |
+                                +-- fan-operating-mode handler diagnostics
+```

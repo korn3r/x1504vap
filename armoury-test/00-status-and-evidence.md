@@ -797,3 +797,29 @@ sudo dmesg | grep -E 'asus_wmi_dev_is_present called \\(0x00120075\\)|asus_wmi_d
 ```
 
 If no entries appear, do not infer that either ID is absent. The `pr_debug()` messages may simply have been disabled at probe time. Do not manually call DSTS/DEVS or rebind the driver just to obtain this diagnostic.
+
+
+## 2026-12-26 — ASUS WMI presence-probe messages absent from dmesg
+
+**Source:** user-provided result of the read-only kernel-log query for the two asus_wmi_dev_is_present() debug messages.
+
+The user queried dmesg for the generic thermal-policy ID 0x00120075 and Vivo thermal-policy ID 0x00110019. No matching lines were returned.
+
+### Evidence assessment
+
+- **Observed:** the current kernel log query contains no matching pr_debug() records for generic thermal-policy ID 0x00120075 or Vivo thermal-policy ID 0x00110019.
+- **Not established:** neither ID's DSTS presence result. The source emits these diagnostics through pr_debug(), so they may have been suppressed when the driver probed.
+- **Still supported by earlier runtime evidence:** the boot log says asus-nb-wmi is using throttle_thermal_policy for platform-profile support. Assuming the inspected Linux 7.3.11 source matches the running driver, this means one of the two IDs was selected, but the ordinary informational message does not identify which one.
+
+### Next read-only check
+
+Check whether dynamic-debug support is built and whether the ASUS WMI source has controllable call-site entries:
+
+```sh
+zgrep -E 'CONFIG_DYNAMIC_DEBUG|CONFIG_DYNAMIC_DEBUG_CORE' /proc/config.gz 2>/dev/null
+
+grep -E 'drivers/platform/x86/asus-wmi.c|asus_wmi_dev_is_present' \
+    /sys/kernel/debug/dynamic_debug/control 2>/dev/null | head -n 30
+```
+
+Enabling dynamic debug now would not recover the DSTS results from the earlier probe; it would only make subsequent executions of those call sites visible. Do not rebind the driver or invoke DSTS/DEVS manually just to obtain this information.

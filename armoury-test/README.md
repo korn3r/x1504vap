@@ -25,6 +25,7 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [08-ipf-acpi-notification-callback-path.md](08-ipf-acpi-notification-callback-path.md) — callback registration, notification argument preservation/logging, and forwarding to an IPF-facing interface; downstream method semantics remain open.
 - [09-ipf-lf-cpu-static-analysis.md](09-ipf-lf-cpu-static-analysis.md) — IPF LF ACPI-to-ESIF event mapping, generic ACPI/MSR/MMIO/MBI action backends, and platform/RAPL power-limit primitive inventory; runtime use remains unproven.
 - [09-ipf-lf-cpu-static-inventory.txt](09-ipf-lf-cpu-static-inventory.txt) — raw PE/import/string inventory for `ipf_lf.sys` and `ipf_cpu.sys`.
+- [10-ipf-lf-cpu-disassembly.txt](10-ipf-lf-cpu-disassembly.txt) — raw instruction disassembly for both binaries.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.
 

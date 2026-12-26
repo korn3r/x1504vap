@@ -1231,3 +1231,18 @@ No profile write or WMI method invocation was performed by this test. Do not ret
 **User-provided source search:** in Linux 7.3.11 `drivers/platform/x86/asus-nb-wmi.c`, no `struct platform_driver` declaration or `suppress_bind_attrs` match was found. Instead, the file defines `static struct asus_wmi_driver asus_nb_wmi_driver` at line 696 and registers/unregisters it through `asus_wmi_register_driver()` / `asus_wmi_unregister_driver()` at lines 711 and 716.
 
 The user notes `CONFIG_ASUS_WMI=y`, so the core `asus_wmi` implementation is built into the kernel. This explains why it cannot be unloaded as a standalone module, but does not by itself explain the absent sysfs bind/unbind files. The registration wrapper implementation must be inspected to determine how the platform device/driver is registered and whether bind attributes are suppressed.
+
+
+## 2026-12-26 — ASUS WMI wrapper registers a platform-driver bundle
+
+**Source evidence from user-provided Linux 7.3.11 output:**
+
+- `asus_wmi_register_driver()` obtains `&driver->platform_driver`, assigns `.remove`, `.owner`, `.name`, and `.pm`, then calls `platform_create_bundle(platform_driver, asus_wmi_probe, NULL, 0, NULL, 0)`.
+- `asus_wmi_unregister_driver()` calls `platform_device_unregister()` and `platform_driver_unregister()`.
+- `struct asus_wmi_driver` embeds both `struct platform_driver platform_driver` and `struct platform_device *platform_device`.
+- `asus-nb-wmi.c` supplies an `asus_wmi_driver` instance and calls this wrapper from its registration path.
+
+**Assessment:**
+- **Confirmed (source):** `asus-nb-wmi` is registered through a platform-driver/platform-device bundle, despite not declaring a standalone `struct platform_driver` in `asus-nb-wmi.c`.
+- **Confirmed (configuration/context):** the ASUS WMI core is built into this kernel (`CONFIG_ASUS_WMI=y`, as previously reported by the user); this prevents unloading it as a module, but does not itself explain missing sysfs bind/unbind attributes.
+- **Unknown:** whether the embedded platform driver sets `driver.suppress_bind_attrs`, or whether the platform bundle helper changes that setting. Inspect the complete `asus_nb_wmi_driver` initializer and `platform_create_bundle()` implementation before attempting another reprobe mechanism.

@@ -15,6 +15,8 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [00-status-and-evidence.md](00-status-and-evidence.md) — current facts, evidence levels, and open questions.
 - [01-armoury-source-analysis.md](01-armoury-source-analysis.md) — analysis of the supplied `asus-armoury.c` and `asus-armoury.h`.
 - [02-host-inventory-and-next-tests.md](02-host-inventory-and-next-tests.md) — read-only Linux inventory plan and requested outputs.
+- [03-windows-ipf-driver-inventory.md](03-windows-ipf-driver-inventory.md) — installed Intel IPF Manager, Processor Participant, services, INF packages, and next static-analysis targets.
+- [cmd-out.txt](cmd-out.txt) — raw Windows inventory output supplied for the IPF investigation.
 
 ## Safety boundary
 

@@ -29,6 +29,7 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [10-batch-inventory-and-powerboss-crosswalk.md](10-batch-inventory-and-powerboss-crosswalk.md) — 41-binary batch inventory and new DPTF PowerBoss findings for ODVP, PL1/PL2 actions, and the still-unresolved ACPI-event-to-policy path.
 - [11-powerboss-odvp-parser-and-power-limit-xrefs.md](11-powerboss-odvp-parser-and-power-limit-xrefs.md) — targeted cross-references in the existing PowerBoss disassembly: ODVP record validation, PL1/PL2 parameter names, and setter diagnostic paths.
 - [12-powerboss-odvp-retrieval-call-sites.md](12-powerboss-odvp-retrieval-call-sites.md) — three direct callers of the ODVP parser, their shared virtual-interface slot (`+0xA8`), and the MathFunctionCalculator OEM-variable update path.
+- [13-powerboss-odvp-interface-callsite-context.md](13-powerboss-odvp-interface-callsite-context.md) — detailed disassembly context for all three callers, their parent-object offsets, and the ODVP diagnostic-construction path.
 - [batch-summary/](batch-summary/) — unpacked per-binary PE metadata, sections, imports/exports, relocations, symbols, and ASCII/UTF-16 string inventories for all 41 binaries.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.

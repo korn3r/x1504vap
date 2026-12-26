@@ -1438,3 +1438,67 @@ Each is an `If ((IIA0 == 0x00110019))` branch. This establishes that the DSDT co
 - **Confirmed (static AML):** the separate CPU profile selector is implemented in SSDT9, not in this DSDT WMI dispatch path.
 - **Not established:** whether `FANL()` or another downstream firmware component indirectly changes any CPU power limit. The current dispatcher itself contains no `STDP()` call.
 - **Not established:** runtime execution of the Windows path on this Linux boot; the DSDT inspection is static evidence.
+
+
+## 2026-12-26 — DSDT implementation of FANL() and GQFS()
+
+**Source:** `ACPI_DUMP/dsdt.dsl`, checked-in DSDT disassembly. Static AML inspection only; no AML method was invoked.
+
+### `FANL(Arg0)`: active profile path
+
+The implementation is at DSDT lines 145372–145442. The method:
+
+1. Calls `D8XH(One, 0x69)`.
+2. Copies `Arg0` to `Local0`.
+3. Contains three profile-selection blocks. The first and third are guarded by `If (Zero)` and are inactive in the current AML. The middle block is guarded by `If (Ones)` and is active.
+4. In the active block:
+   - `Arg0 == 0`: writes EC WRAM `0x08F4 = 1`, then calls `SD15()`.
+   - `Arg0 == 1`: writes EC WRAM `0x08F4 = 2`, then calls `WS15()`.
+   - `Arg0 == 2`: writes EC WRAM `0x08F4 = 3`, then calls `PF15()`.
+5. The common tail always assigns `ODV0 = Arg0`, sends `Notify(IETM, 0x88)`, and returns `One`.
+
+The selected `SD15()`, `WS15()`, and `PF15()` methods each contain a fixed table of EC WRAM writes over the `0x0A00–0x0AD9` address range. The existing thermal/fan documentation records the table contents and 107 writes per selected table. These are EC/WRAM fan-policy table updates, not calls to `TCPU.STDP()`.
+
+The leading `D8XH(One, 0x69)` writes the high byte of the `P80T` debug value and then writes `P80B`; it is a port-80/debug breadcrumb, not a CPU power-profile call.
+
+**Value boundary:** the active AML branches select a profile only for arguments 0, 1, and 2. Other values skip all three active profile branches but still reach the common `ODV0` assignment, `IETM` notification, and success return. The previously documented value-3 analysis remains unchanged. No value-3 test was performed or is proposed here.
+
+### `GQFS()`: DSTS capability/status response
+
+The method is at DSDT lines 145444–145451. It constructs and returns:
+
+```text
+0x00030000 | NRSI
+```
+
+The two constant bits are bit 16 and bit 17. `NRSI` is an 8-bit field in the `RAMW` SystemMemory operation region. That region is based at the address held in `RAMB`; the field layout places `NRSI` at offset `0xB0` from that base. `RAMB` itself is read from the indexed I/O field beginning at index `0xD0` through the `EIND/EDAT` pair at ports `0x72/0x73`.
+
+Consequently, `DSTS(0x00110019)` advertises bits 16 and 17 unconditionally in this AML and includes the current `NRSI` byte in the low bits. This is a status/capability response; `GQFS()` does not read `ODV0`, does not call `FANL()`, and does not access `TCPU.PPCC` or `STDP()`.
+
+### Cross-path conclusion
+
+The checked-in AML supports two distinct paths:
+
+- **ASUS fan/thermal policy:** `DEVS(0x00110019, value)` → `ATKD.WMNB` → `FANL(value)` → EC WRAM profile selector/table + `ODV0` + `Notify(IETM, 0x88)`.
+- **CPU PPCC policy:** `TCPU.TDPL()` / `TCPU.STDP(level)` → `CPL0–CPL2` PPCC selection + `Notify(TCPU, 0x83)`.
+
+No direct AML call from `FANL()`, `GQFS()`, `SD15()`, `WS15()`, or `PF15()` to `TCPU.STDP()` was found in the inspected implementation. This does not exclude an indirect EC/SMM/firmware effect after the WRAM table update or the `IETM` notification.
+
+### Evidence classification
+
+- **Confirmed (static AML):** exact active/inactive `FANL()` branches, EC WRAM selector values, selected table methods, common tail, and `GQFS()` response composition.
+- **Confirmed (static AML):** `GQFS()` includes constant bits 16 and 17 and the `NRSI` field; the field is located at `RAMB + 0xB0`.
+- **Confirmed (static AML):** the inspected fan-policy methods do not directly invoke `TCPU.STDP()`.
+- **Unknown:** what the EC/SMM firmware does after the WRAM table writes and `IETM` notification; whether any such downstream component also changes CPU power limits.
+- **Not tested:** no WMI call, `FANL()` invocation, EC write, SMI operation, or runtime profile transition was performed during this static pass.
+
+### Source locations
+
+- `D8XH()`: DSDT lines 30450–30463.
+- `RAMB` indexed field and `RAMW` SystemMemory region: lines 133769–133820.
+- `NRSI` field declaration: line 133923.
+- `PF15()`: starts at line 144706.
+- `SD15()`: starts at line 144817.
+- `WS15()`: starts at line 144928.
+- `FANL()`: lines 145372–145442.
+- `GQFS()`: lines 145444–145451.

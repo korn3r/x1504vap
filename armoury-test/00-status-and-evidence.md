@@ -1527,3 +1527,35 @@ The SSDT9 `IETM` device also has a `_DSM` dispatcher through `HIWC()` / `HIDW()`
 - **Confirmed negative within inspected AML:** no direct `STDP()` call was found in `FANL()`, `GQFS()`, the selected profile-table methods, or the `ODVP()` getter.
 
 Next static target: identify the Windows driver bound to `INTC10A0` on this platform and inspect its ACPI notification handling / method-query contract. This is the most direct route to determining whether the IETM notification merely refreshes thermal-framework state or causes a further power-policy action.
+
+
+## 2026-12-26 — INTC10A0 identified as Intel Innovation Platform Framework Manager
+
+**Sources:** `ACPI_DUMP/ssdt9.dsl`; repository hardware map; Microsoft Update Catalog; Linux Intel DPTF documentation.
+
+### ACPI identity and enablement gate
+
+- SSDT9 `\\_SB.IETM.GHID("IETM")` returns `INTC10A0` on the CPU-ID branch used by this platform. The alternate branch returns `INTC1041`.
+- The IETM device's `_STA` returns present/enabled (`0x0F`) only when both global conditions `DPTF == 1` and `IN34 == 1`; otherwise it returns zero. Thus the existence of the AML device does not alone prove that Windows enumerates it on every boot/configuration.
+- The device's `_DSM` delegates to externally defined `HIWC()` and `HIDW()` methods when present. Those definitions were not located in the inspected SSDT9 source, and their definitions/call semantics remain unresolved.
+- `_OSC` handles UUID `b23ba85d-c8b7-3542-88de-8de2ffcfd698` and may adjust thermal trip-point values (`APSV`, `AAC0`, `ACRT`) and notify `\\_TZ.TZ00` with `0x81`. This is a separate thermal-zone capability negotiation path; it is not evidence that IETM notification `0x88` changes CPU PPCC.
+
+### Driver identity corroboration
+
+- Microsoft Update Catalog identifies `ACPI\\INTC10A0` as a supported hardware ID for **Intel(R) Innovation Platform Framework Manager** in Intel System driver packages. The catalog package also lists the related Generic, Fan, PCH ACPI, Power, and Battery Participant devices.
+- The repository hardware map independently records runtime `\\_SB_.IETM` as `INTC10A0`.
+- Linux Intel DPTF documentation explicitly includes `INTC10A0` among the platform devices exposing DPTF sysfs interfaces. It documents `odvp*` as read-only firmware thermal-status variables and `data_vault` as the binary thermal table interface. This matches the role of SSDT9 `IETM.ODVP()`, which returns `ODV0`–`ODV5`.
+- This cross-platform agreement makes Intel Innovation Platform Framework / DPTF Manager the correct driver family to investigate. It does not yet identify the exact Windows INF, service, binary, or version installed on this laptop.
+
+### Current evidence boundary
+
+- **Confirmed (static AML):** IETM's hardware ID selection, `_STA` enablement condition, `_DSM` delegation points, `_OSC` thermal trip-point negotiation, and `ODVP()` package contents.
+- **Confirmed (external driver catalog):** `INTC10A0` is associated with Intel Innovation Platform Framework Manager.
+- **Confirmed (Linux driver documentation):** `INTC10A0` belongs to the Intel DPTF interface family and exposes `odvp*` / `data_vault` interfaces.
+- **Inferred:** `Notify(IETM,0x88)` likely prompts the Intel platform/thermal driver to refresh ODV state; the exact Windows notification handling and whether it reads `ODVP()` are not yet established.
+- **Unknown:** whether `HIWC/HIDW` provide the ODV query contract, which Windows IPF component handles notification `0x88`, and whether the driver or downstream firmware changes CPU power limits.
+- **Not established:** no direct `FANL()` → `STDP()` call exists in the inspected AML; no runtime Windows driver trace for IETM notification handling has been collected.
+
+### Next required Windows evidence
+
+Collect the actual device binding for the ACPI device instance whose instance path ends in `IETM`: device description, hardware IDs, INF name, service name, provider, driver version, and driver file list. Then inspect that exact installed package's INF and binaries rather than assuming a generic IPF package layout. Do not change any ACPI, EC, or WMI state for this inventory.

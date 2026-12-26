@@ -596,3 +596,62 @@ The user reports that a separate, full Linux 7.3.11 source tree is available at:
 ### Next step
 
 Repeat the exact source search against `/home/u/Загрузки/linux-7.3.11/`. First verify its version and locate the ASUS/WMI implementation; do not assume that a directory named `linux-7.3.11` is byte-for-byte identical to the running Gentoo kernel source.
+
+
+## 2026-12-26 — Full Linux 7.3.11 source found; ASUS Vivo thermal-policy implementation located
+
+**Source:** user-provided recursive search output from `/home/u/Загрузки/linux-7.3.11/`.
+
+The separate source tree identifies itself as Linux 7.3.11:
+- `VERSION = 7`
+- `PATCHLEVEL = 3`
+- `SUBLEVEL = 11`
+- `EXTRAVERSION =` (empty)
+
+Unlike the incomplete `/usr/src/linux-7.3.11-gentoo-dist-k` checkout, this tree contains:
+- `drivers/platform/x86/asus-wmi.c`
+- `drivers/platform/x86/asus-nb-wmi.c`
+- `drivers/platform/x86/asus-armoury.c`
+
+### Vivo thermal-policy identifiers and value mapping
+
+The source search confirms:
+- `ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY` = `0x00120075`
+- `ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO` = `0x00110019`
+
+In `drivers/platform/x86/asus-wmi.c`, lines 98–104 define the generic policy values and the Vivo-specific values:
+
+- Generic: DEFAULT=0, OVERBOOST=1, SILENT=2.
+- Vivo: DEFAULT=0, SILENT=1, OVERBOOST=2.
+
+Thus the Vivo mapping intentionally swaps the numeric values for Silent and Overboost relative to the generic mapping.
+
+### Implementation locations identified
+
+The supplied search output identifies these relevant locations in `drivers/platform/x86/asus-wmi.c`:
+
+- Lines 591–604: `asus_wmi_get_devstate_dsts()`.
+- Lines 621–626: `asus_wmi_set_devstate()`.
+- Lines 4158–4185: `throttle_thermal_policy_write()`, including the Vivo-specific value mapping and the call to `asus_wmi_set_devstate(asus->throttle_thermal_policy_dev, value, NULL)`.
+- Lines 4203–4209: default-policy initialization.
+- Lines 4213–4245: sysfs policy show/store path.
+- Lines 4266–4308: mapping between platform-profile modes and thermal-policy modes.
+- Lines 4335–4348: platform-profile setup and driver log message.
+- Lines 5241–5244: detection of the generic ID first, then the Vivo ID if the generic ID is not present.
+- Line 5378: default policy is applied during initialization.
+
+The grep output establishes the locations and key symbols, but not the complete control flow or exact platform-profile-to-Vivo value mapping. Those details require inspection of the surrounding source lines.
+
+### Evidence assessment
+
+- **Confirmed:** Linux 7.3.11 source contains the ASUS WMI implementation and a Vivo-specific thermal-policy ID.
+- **Confirmed:** the Vivo ID is `0x00110019`, matching the device ID previously reconstructed in the Windows/MyASUS investigation.
+- **Confirmed:** Linux uses a Vivo-specific numeric mapping: DEFAULT=0, SILENT=1, OVERBOOST=2.
+- **Confirmed:** the driver checks for the generic thermal-policy ID first and checks the Vivo ID as a fallback.
+- **Not established:** whether the X1504VAP firmware reports either ID as present.
+- **Not established:** whether this Linux driver is the exact implementation/configuration used by the running Gentoo kernel.
+- **Not established:** whether MyASUS labels Quiet/Balanced/Performance map one-to-one to Linux Silent/Default/Overboost on this laptop.
+
+### Next inspection
+
+Inspect the surrounding source for lines 4150–4355 and 5230–5250, plus the WMI DSTS/DEVS helpers around lines 580–630. Determine the exact mapping and initialization behavior before considering any runtime experiment.

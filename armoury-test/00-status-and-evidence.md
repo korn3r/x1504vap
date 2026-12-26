@@ -1323,3 +1323,13 @@ dyndbg="file drivers/platform/x86/asus-wmi.c line 660 +p"
 - **Confirmed:** the target callsite is a dynamic-debug site and was previously enabled successfully at runtime.
 - **Expected diagnostic value:** the callsite logs the DSTS return value for each `asus_wmi_dev_is_present()` check during the ASUS WMI probe, including the generic and Vivo thermal-policy IDs.
 - **Not yet performed:** no bootloader configuration has been changed and no reboot has been requested/performed for this test.
+
+
+## 2026-12-26 — Current boot arguments and GRUB menu inventory
+
+User-provided runtime inventory:
+
+- Running kernel command line includes `quiet splash rootflags=logbsize=64k acpi_osi=! "acpi_osi=Windows 2015" resume=UUID=c8a64a17-3d77-4642-a1d5-554d4f58576c resume_offset=77135273`.
+- `/etc/default/grub` sets the same arguments in `GRUB_CMDLINE_LINUX_DEFAULT`.
+- GRUB menu contains the standard Gentoo entry, an advanced submenu with Linux 7.3.11 and 7.3.10 entries, and a separate `Gentoo GNU/Linux - ACPI SSDT11 test` entry.
+- The active menu-entry definition and exact kernel/initrd lines have not yet been inspected. No GRUB changes have been made.

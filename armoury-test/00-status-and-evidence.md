@@ -1407,3 +1407,34 @@ The user's DSDT search found three explicit checks for the Vivo thermal-policy I
 - `/home/u/acpi_dump/dsdt.dsl:142426`
 
 Each is an `If ((IIA0 == 0x00110019))` branch. This establishes that the DSDT contains explicit handling for the Vivo ID, but the branch semantics and relationship to `STDP()` are not yet established. The prior broad `STDP|WMxx|WQxx|WSxx|WMI` grep was truncated by `head -100`, so its output cannot establish whether `STDP` references exist elsewhere in the DSDT.
+
+
+## 2026-12-26 — Repository DSDT confirms the Vivo DSTS/DEVS dispatch
+
+**Source inspected:** `ACPI_DUMP/dsdt.dsl` from the repository (not the user's local `/home/u/acpi_dump` copy). The repository file is the 4,972,944-byte disassembly; the inspected WMNB dispatcher starts at line 141602.
+
+### ATKD.WMNB transport
+
+- `\_SB.ATKD.WMNB(Arg0, Arg1, Arg2)` creates `IIA0`–`IIA4` from the request buffer and selects the operation using `Arg1`.
+- Operation selector `0x53545344` is the DSTS branch (line 141667).
+- Operation selector `0x53564544` is the DEVS branch (line 142125).
+
+### Device ID `0x00110019`
+
+- DSTS branch: `IIA0 == 0x00110019` returns `GQFS()` at lines 141995–141997.
+- The same DSTS branch contains a second identical `0x00110019` → `GQFS()` check at lines 142104–142107. Since the earlier identical condition returns, the later check is unreachable for this ID in normal sequential AML execution; record as a duplicated/dead branch, not as a second distinct behavior.
+- DEVS branch: `IIA0 == 0x00110019` returns `FANL(IIA1)` at lines 142426–142428. Thus the second argument supplied to DEVS is forwarded as the FANL profile argument.
+
+### Relationship to CPU PPCC/STDP
+
+- The inspected DSDT WMI dispatcher does not call `STDP()` in either the DSTS or DEVS path for `0x00110019`.
+- Repository code search locates the `STDP` implementation in `ACPI_DUMP/ssdt9.dsl` (and the corresponding alternate `ACPI_DUMP/acpi-real/SSDT1.dsl`), where it updates the CPU PPCC profile and sends `Notify(\\_SB.PC00.TCPU, 0x83)`.
+- Therefore the static AML evidence supports two separate paths: `DEVS(0x00110019, value)` → `ATKD.WMNB` → `FANL(value)` for the ASUS fan/thermal profile; and `TCPU.STDP(level)` → PPCC profile selection for CPU power constraints. No direct AML bridge between these paths has been identified.
+
+### Evidence assessment
+
+- **Confirmed (static AML):** the DSDT routes DSTS for `0x00110019` to `GQFS()` and DEVS for `0x00110019` to `FANL(IIA1)`.
+- **Confirmed (static AML):** the DSTS branch contains a duplicate identical condition.
+- **Confirmed (static AML):** the separate CPU profile selector is implemented in SSDT9, not in this DSDT WMI dispatch path.
+- **Not established:** whether `FANL()` or another downstream firmware component indirectly changes any CPU power limit. The current dispatcher itself contains no `STDP()` call.
+- **Not established:** runtime execution of the Windows path on this Linux boot; the DSDT inspection is static evidence.

@@ -20,6 +20,8 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [05-ipf-inf-interface-and-etw-crosswalk.md](05-ipf-inf-interface-and-etw-crosswalk.md) — INF-declared device interfaces, named-pipe endpoints, ETW providers, and binary-analysis status.
 - [06-ipf-acpi-driver-first-disassembly.md](06-ipf-acpi-driver-first-disassembly.md) — first static pass over `ipf_acpi.sys`, including ACPI notification/evaluation evidence and unresolved `0x88` semantics.
 - [06-ipf-acpi-disassembly.txt](06-ipf-acpi-disassembly.txt) — raw PE headers, imports, disassembly, and string output for `ipf_acpi.sys`.
+- [07-ipf-acpi-string-offset-crosswalk.md](07-ipf-acpi-string-offset-crosswalk.md) — PE file-offset to virtual-address mapping for notification and ACPI-evaluation strings; notes that `ODVP` is not present as a literal ASCII string in this binary.
+- [07-ipf-acpi-string-offsets.txt](07-ipf-acpi-string-offsets.txt) — raw string-offset extraction and PE section table.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.
 

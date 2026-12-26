@@ -517,3 +517,55 @@ It also reports ASUS WMI initialization and SFUN value `0x21`.
 Inspect the exact `asus-nb-wmi` / `asus_wmi` implementation in the source matching the running kernel (7.3.11-gentoo-dist-k), especially the `throttle_thermal_policy` callbacks and their call chain. Then compare that implementation with the target AML and existing runtime evidence.
 
 Do not write a new `platform_profile` value yet. First identify the callback's actual firmware operations and whether the operation is reversible and safe. Do not equate the Linux platform-profile choices with the ACPI `STDP()` levels or Windows MyASUS profile values without a demonstrated mapping.
+
+
+## 2026-12-26 — Kernel header identifies the Vivo thermal-policy WMI device ID
+
+**Source:** user-provided recursive grep output from the matching Linux source tree, `/usr/src/linux-7.3.11-gentoo-dist-k`.
+
+### ASUS WMI thermal-policy identifiers
+
+The source header `include/linux/platform_data/x86/asus-wmi.h` defines:
+
+```c
+#define ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY      0x00120075
+#define ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO 0x00110019
+```
+
+**Important cross-platform correlation:** `0x00110019` is the same device ID previously recovered from the Windows MyASUS / AsusOptimization runtime path, where the application sends `DEVS(0x00110019, value)`. The Windows AML path was previously traced to `FANL(value)`.
+
+This is a strong identifier-level correlation between the Linux ASUS WMI driver's Vivo thermal-policy support and the Windows MyASUS profile-switching interface. It does not by itself prove that Linux invokes this ID on this laptop, nor that the Linux profile values map one-to-one to Windows Quiet/Balanced/Performance values.
+
+### PPT identifiers in the same header
+
+The same header output reports:
+
+| Macro | Device ID |
+|---|---:|
+| `ASUS_WMI_DEVID_PPT_PL2_SPPT` | `0x001200A0` |
+| `ASUS_WMI_DEVID_PPT_PL1_SPL` | `0x001200A3` |
+| `ASUS_WMI_DEVID_PPT_APU_SPPT` | `0x001200B0` |
+| `ASUS_WMI_DEVID_PPT_PLAT_SPPT` | `0x001200B1` |
+| `ASUS_WMI_DEVID_PPT_PL3_FPPT` | `0x001200C1` |
+
+These are kernel header constants, not evidence that the X1504VAP firmware exposes those IDs. No DSTS probe or DEVS write was performed.
+
+### Source-tree search result and limitation
+
+The user's recursive search found the thermal-policy and PPT constants in the header, but did not find ASUS WMI implementation C files under `drivers/platform/x86`. The final `find ... -type f \( -iname '*asus*' -o -iname '*wmi*' \)` command printed no files. The broad text search also did not locate the `throttle_thermal_policy` implementation there.
+
+This is an incomplete source-level trace: the header constants are confirmed, but the callback body and the actual call to the Vivo device ID have not yet been recovered from this source checkout. Do not infer the Linux profile payload values from the header alone.
+
+### Evidence assessment
+
+- **Confirmed:** the matching kernel source header defines Vivo thermal-policy device ID `0x00110019`.
+- **Confirmed:** this numeric ID matches the device ID previously observed in the Windows MyASUS runtime trace.
+- **Confirmed:** the same header defines the generic ASUS PPT IDs listed above.
+- **Observed:** the user's source-tree search did not locate the corresponding ASUS WMI implementation C files under `drivers/platform/x86`.
+- **Unknown:** whether the Linux `throttle_thermal_policy` callback uses `ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO` on this platform, and which profile values it sends.
+- **Unknown:** whether any PPT ID is reported present by the X1504VAP firmware.
+- **Not tested:** no WMI method invocation or firmware write was attempted.
+
+### Next source-location check
+
+Search the entire kernel source tree (not only `drivers/platform/x86`) for the exact macro and ASUS WMI implementation symbols, and list all C source files with ASUS/WMI names. If the implementation is absent from the source checkout, inspect the Gentoo kernel ebuild/patch set or matching upstream source revision before drawing conclusions. Keep runtime testing read-only until the callback payloads are known.

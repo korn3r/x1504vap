@@ -1,0 +1,549 @@
+========== PACKAGE FILES AND HASHES ==========
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8 =====
+
+Name         Length LastWriteTime      
+----         ------ -------------      
+ipf_acpi.cat  12939 26.11.2023 20:24:22
+ipf_acpi.inf   6677 26.11.2023 20:24:22
+ipf_acpi.sys  88256 26.11.2023 20:24:22
+
+
+
+Path                                                                                            Hash                                                            
+----                                                                                            ----                                                            
+C:\Windows\System32\DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.sys F6E5CBDA3360098FE6E9F5685BD28E87015810BE287452552B15BEC7E4AD5A24
+
+
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0 =====
+
+Name             Length LastWriteTime      
+----             ------ -------------      
+dsp.dv           504341 26.11.2023 20:24:22
+ipfcore.dll      706240 26.11.2023 20:24:20
+ipfipc.dll       595648 26.11.2023 20:24:20
+ipfsrv.dll       783040 26.11.2023 20:24:20
+ipf_cmp.dll      143552 26.11.2023 20:24:22
+ipf_cpu.cat       20632 26.11.2023 20:24:22
+ipf_cpu.inf       17347 26.11.2023 20:24:22
+ipf_cpu.sys       85696 26.11.2023 20:24:22
+ipf_helper.exe   628416 26.11.2023 20:24:22
+ipf_lf.sys       484544 26.11.2023 20:24:22
+ipf_uf.exe      3006656 26.11.2023 20:24:20
+ipf_umdf2.dll   1225920 26.11.2023 20:24:20
+ppm.dv           241532 26.11.2023 20:24:20
+upe_battery.dll   74944 26.11.2023 20:24:20
+upe_capi.dll      64192 26.11.2023 20:24:20
+upe_hwpf.dll      79040 26.11.2023 20:24:20
+upe_nvapi.dll    105152 26.11.2023 20:24:20
+upe_nvme.dll     124096 26.11.2023 20:24:20
+upe_socwc.dll    231616 26.11.2023 20:24:22
+upe_wifi.dll      77504 26.11.2023 20:24:22
+upe_wwan.dll     155736 26.11.2023 20:24:22
+
+
+
+Path                                                                                              Hash                                                            
+----                                                                                              ----                                                            
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipfcore.dll     9EDA43EC2729147330F74ACD7ED051BFFD8CAF1DC8EDD9C3CC8C11A45EB742D2
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipfipc.dll      C51088DED0C7550E1FA864A3EC4995C7A9CF7D58E47B46F1FE1C39649AD795C9
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipfsrv.dll      581CCF2C45DA2407213C0DFABF0076EC0D0BC83DCEC6DE02BC4E76C3C813A257
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cmp.dll     6FB40167637FDFF6E6B1F102055353A52468C569311B3FE152B814C068A5B287
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.sys     6D1413FFD7D26CCD24C9659CA0FFE627F8B50F738FF02BDC06D07741CA3157F4
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_helper.exe  85934EFB900C2F37D913DC1D1C9B25702A45B41DA44F29F9F2F0D3B7DA342194
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_lf.sys      8487162F8F912744ADA4116D5DC7A202A1D31778BDCD23341B7DC8E1C35DE2C4
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_uf.exe      DE4F507293D2B759DD5BE8C1B95EF3B24260C29D83D7BE4683802CF4DEA8FBCC
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_umdf2.dll   F24EE53B7EC86F24404556990A106414E81B603439314E6D52293CCBCA157DDF
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_battery.dll 2B9682D58234D9D89F4C59068E84DA5B6FB3269583939C09029B3F8EE65B822E
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_capi.dll    DE9EE6A77AA65F18758C93C70859720770FCBD6AB94BAE0BCB11D581FE94EED3
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_hwpf.dll    8C18C6E52E85024A31014841223A636BE8B56B26FC3E2F5B976F460D18113F7C
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_nvapi.dll   E8466545EFDE6D15295D7BEFDD268DFB93A7ED6406C6CBA452D0327851FD984B
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_nvme.dll    527A6B8ECCDA9099AE05767F0507CFB03AC935110BCB384185A916C4C20A3E76
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_socwc.dll   DDC65E318B34E8CB4D6025F17E3239950ABE9ECF11075884233E2170C1F1D073
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_wifi.dll    08FD213BB8419576A12FD3812144B95DC0B846DF5C54E269688F07D8CA82D51E
+C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\upe_wwan.dll    F0D68BF45825AE2FD9C18271875AF77EFE087903A27B5685973C293D09C7A541
+
+
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895 =====
+
+Name           Length LastWriteTime      
+----           ------ -------------      
+ipf_ef_ext.cat  11246 26.11.2023 20:24:34
+ipf_ef_ext.inf   4644 26.11.2023 20:24:34
+
+
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61 =====
+
+Name                      Length LastWriteTime      
+----                      ------ -------------      
+ClientApiProxy.dll        616432 26.11.2023 20:24:34
+CoreApiProxy.dll          276568 26.11.2023 20:24:34
+CoreProvider.dll         1104872 26.11.2023 20:24:34
+ipf_ef_sw.cat              13071 26.11.2023 20:24:34
+ipf_ef_sw.inf               5989 26.11.2023 20:24:34
+NamespaceMgr.dll         1075688 26.11.2023 20:24:34
+ProviderCatalogProxy.dll  659944 26.11.2023 20:24:34
+
+
+
+Path                                                                                                         Hash                                                            
+----                                                                                                         ----                                                            
+C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ClientApiProxy.dll       A9D4FEB787BAA64C1CE88C655EF2B61F0828E8E138737310FB72AB22EF2EA821
+C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\CoreApiProxy.dll         B53FAE25CE1C0750ACF691AE360567E5D90C43C6522B2A203F0C29D10941FB6A
+C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\CoreProvider.dll         0EE1ECDE16FD2D35FF082EEEFC51C5A953AF7FECA7AF526C19701F9F633645A2
+C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\NamespaceMgr.dll         44BDC10D5041936958CFEC5E548BDE491CB2DFB50A467D54CA54C8BA2D46AB1B
+C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ProviderCatalogProxy.dll AF174FD54D473960083C51B3FF4520BDEACCEBCB118F67803877A222C763F490
+
+
+
+===== C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2 =====
+
+Name                                        Length LastWriteTime      
+----                                        ------ -------------      
+ApoProvider.dll                             693968 26.11.2023 20:22:44
+Dptf.dll                                   3228368 26.11.2023 20:22:44
+DptfPolicyActive.dll                        761040 26.11.2023 20:22:44
+DptfPolicyActive2.dll                       937168 26.11.2023 20:22:44
+DptfPolicyAdaptivePerformance.dll          1097424 26.11.2023 20:22:44
+DptfPolicyApplicationOptimizer.dll         1017032 26.11.2023 20:22:44
+DptfPolicyCritical.dll                      738512 26.11.2023 20:22:42
+DptfPolicyEnergyPerformanceOptimizer.dll   1051856 26.11.2023 20:22:42
+DptfPolicyIntelligentThermalManagement.dll 1080928 26.11.2023 20:22:42
+DptfPolicyPassive.dll                      1033424 26.11.2023 20:22:42
+DptfPolicyPassive2.dll                     1012320 26.11.2023 20:22:42
+DptfPolicyPid.dll                           914640 26.11.2023 20:22:42
+DptfPolicyPowerBoss.dll                    1291976 26.11.2023 20:22:42
+DptfPolicyPowerShare.dll                    933984 26.11.2023 20:22:42
+DptfPolicyPowerShare2.dll                  1097312 26.11.2023 20:22:42
+DptfPolicyRfim.dll                          960608 26.11.2023 20:22:42
+DptfPolicySystemConfiguration.dll           966352 26.11.2023 20:22:42
+DptfPolicyThirdPartyGraphics.dll            974944 26.11.2023 20:22:44
+DptfPolicyVirtualSensor.dll                 901216 26.11.2023 20:22:44
+DptfPolicyVirtualSensor2.dll                984672 26.11.2023 20:22:44
+dptftcs.dll                                1613920 26.11.2023 20:22:44
+dtt_sw.cat                                   24831 26.11.2023 20:22:44
+dtt_sw.inf                                   15636 26.11.2023 20:22:44
+ipfsvc.exe                                  558176 26.11.2023 20:22:44
+ipfumdf.dll                                 204496 26.11.2023 20:22:44
+
+
+
+Path                                                                                                                        Hash                                                            
+----                                                                                                                        ----                                                            
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\ApoProvider.dll                            C9A56F0C9DCB2128D267A706794E7E75C88B42AA3AF724E8EDEE4D894E77AE97
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\Dptf.dll                                   A9DA1491832A6F2E193D1CECCCCC7A22A0C2C824689CF16F41A6BB7E3C0A4FFF
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyActive.dll                       C9A0230EB92CDE4F95B1A779BE734EA4E70C4D8DCE1592047F171027DA0A6088
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyActive2.dll                      8528F61F53A05000568C29ACAF6F5B135353ADC30C0C934953C26C2B0B7BD5CC
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyAdaptivePerformance.dll          EA411292EB0BE9EB88378C01F51510F59491B7D615EFCCC8F413F737783713F6
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyApplicationOptimizer.dll         F2DC6B41D25740AED6EB7C005722A5B6EAC8F3C873BA92BF11E93F7E499BAE8B
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyCritical.dll                     DE5A26AB487754162351D7F39B5817FB061DF857DE279E71E5C5881B298F73C3
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyEnergyPerformanceOptimizer.dll   EC5759006A48C10642D227865323BBD29D78229F0876FD722248B4E7F4344798
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyIntelligentThermalManagement.dll E488EC0718E5338A4B22A5D20EF30B34755A92C0E5C5DFA5587D00FD5B22B874
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyPassive.dll                      90C427FFC32D9663EC3674F98BA8D917B8DB0B4220B600106A8D0FFFCFDCFB21
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyPassive2.dll                     5DF6114A3CDDDEB3B8EB8E915E9DD52B53D1A0D9D27ED7BDA05F717184BD5C2A
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyPid.dll                          8A22D92348FE3AACA284DC1251034B55DD7917F71B089F7912EC4B59EC5D6C37
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyPowerBoss.dll                    149C74AB21450130A483A3906457878C33A4E4F6B66486D773DDC6212AE1DEA6
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyPowerShare.dll                   334531A71BBE8EBB36A84BC087334C9D40BD6833EC3D9F46A538F93F78BAC559
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyPowerShare2.dll                  3EFCC0D5B6D6210A3B70FB5A387B9290C64DB0236B5120C6D37C6B709C191DB8
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyRfim.dll                         E1F91E15340240D471292F828D9C4BDD3AF0CB15C56F08F7CBD50F91492AC432
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicySystemConfiguration.dll          2E52F6AA8020F62A8C316FD5FB06130312880C338D9ED730BB54100F104A578F
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyThirdPartyGraphics.dll           36BC289506A5AFE009F45AD8F984880D528CC90B940E2FD1B215C3D826F9D030
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyVirtualSensor.dll                60DDA2DE13B9DC36311F98EF53D8E1C7F87BF004DBA22841D4708AF35632F0CD
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\DptfPolicyVirtualSensor2.dll               959B50BC7DEF4AD0283CD87F12C50FE5B4823BC1D37F04C7248C992188B39930
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dptftcs.dll                                B88170F34143C1295055CA8D127F3B017EBA321CBD8231937045BA736BD9DFAB
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\ipfsvc.exe                                 271C9372C80B8101373D9494EF0A51415CD6B770A228DA5041D4DD1327CB85B6
+C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\ipfumdf.dll                                9DFEBB60A89A7BE93B4140A2DDADBFDC799A9DD0D55221689A9E680BD89A1A72
+
+
+
+===== C:\Windows\System32\DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8 =====
+
+Name        Length LastWriteTime      
+----        ------ -------------      
+dtt_ext.cat  11220 26.11.2023 20:22:44
+dtt_ext.inf   4266 26.11.2023 20:22:44
+
+
+========== INF INSTALL / SERVICE DECLARATIONS ==========
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf =====
+
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:23:[Version] 
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:24:Signature = "$WINDOWS NT$" 
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:25:Class=System
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:50:[Manufacturer]
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:51:%INTEL% = INTEL,NTamd64.10.0...17763
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:52:
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:53:[INTEL.NTamd64.10.0...17763]
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:54:%IdttManager.DeviceDesc%      = IpfAcpi,ACPI\INTC1067
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:55:%IdttManager.DeviceDesc%      = IpfAcpi,ACPI\INTC1041
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:67:%IdttManager.DeviceDesc%      = IpfAcpi,ACPI\INTC10A0
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:68:%IdttGeneric.DeviceDesc%      = IpfAcpi,ACPI\INTC10A1
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:69:%IdttFan.DeviceDesc%          = IpfAcpi,ACPI\INTC10A2
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:70:%IdttPch.DeviceDesc%          = IpfAcpi,ACPI\INTC10A3
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:77:[IpfAcpi.NTamd64]
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:78:CopyFiles=CopyDriver
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:79:
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:80:[CopyDriver]
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:83:[IpfAcpi.NTamd64.Services]
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:84:AddService = ipf_acpi,2,IpfAcpiDriverService,IpfAcpiEtw_Install, System, ipf_acpi
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:85:
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:86:[IpfAcpiDriverService]
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:87:ServiceType    = %SERVICE_KERNEL_DRIVER%
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:88:StartType      = %SERVICE_DEMAND_START%
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:89:ErrorControl   = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:90:ServiceBinary  = %13%\ipf_acpi.sys
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:91:LoadOrderGroup = Base
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:92:
+> DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:93:[IpfAcpi.NTamd64.Wdf]
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:94:KmdfService = ipf_acpi, KMDFVersion
+  DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.inf:95:
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf =====
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:23:[Version] 
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:24:Signature = "$WINDOWS NT$" 
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:25:Class=System
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:62:IpfCpu_CopyFiles = 13
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:63:
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:64:;-------------------------------------------------------------------------------
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:68:[Manufacturer]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:69:%INTEL% = INTEL, NTamd64.10.0...17763, NTamd64.10.0...22621
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:70:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:71:[INTEL.NTamd64.10.0...17763]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:72:%PROCADL.DeviceDesc%  = IpfInstall_Win10_17763,PCI\VEN_8086&DEV_461D
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:73:%PROCFHF.DeviceDesc%  = IpfInstall_Win10_17763,PCI\VEN_8086&DEV_3258
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:74:%PROCRPL.DeviceDesc%  = IpfInstall_Win10_17763,PCI\VEN_8086&DEV_A71D
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:75:%PROCMTL.DeviceDesc%  = IpfInstall_Win10_17763,PCI\VEN_8086&DEV_7D03
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:76:%PROCMTLS.DeviceDesc% = IpfInstall_Win10_17763,PCI\VEN_8086&DEV_AD03
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:78:[INTEL.NTamd64.10.0...22621]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:79:%PROCADL.DeviceDesc%  = IpfInstall_Win11_22621,PCI\VEN_8086&DEV_461D
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:80:%PROCFHF.DeviceDesc%  = IpfInstall_Win11_22621,PCI\VEN_8086&DEV_3258
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:81:%PROCRPL.DeviceDesc%  = IpfInstall_Win11_22621,PCI\VEN_8086&DEV_A71D
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:82:%PROCMTL.DeviceDesc%  = IpfInstall_Win11_22621,PCI\VEN_8086&DEV_7D03
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:83:%PROCMTLS.DeviceDesc% = IpfInstall_Win11_22621,PCI\VEN_8086&DEV_AD03
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:89:[IpfInstall_Win10_17763.NTamd64]
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:90:CopyFiles = IpfCpu_CopyFiles
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:91:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:92:[IpfInstall_Win11_22621.NTamd64]
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:93:CopyFiles = IpfCpu_CopyFiles
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:94:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:95:[IpfInstall_Win10_17763.NTamd64.Services]
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:96:AddService = ipf_lf,, IpfLfService_Install, IpfLfEtw_Install, System, ipf_lf
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:97:AddService = ipf_cpu,0x00000002, IpfCpuService_Install, IpfCpuEtw_Install, System, ipf_cpu
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:98:AddService = WUDFRd,0x000001f8, WUDFRDService_Install, IpfUfLogging_Install, Application
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:99:AddService = ipfsvc, 0x000009f8, IpfUfService_Install_Win10_17763, IpfUfSupportLogging_Install, Application, IPF
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:100:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:101:[IpfInstall_Win11_22621.NTamd64.Services]
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:102:AddService = ipf_lf,, IpfLfService_Install, IpfLfEtw_Install, System, ipf_lf
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:103:AddService = ipf_cpu,0x00000002, IpfCpuService_Install, IpfCpuEtw_Install, System, ipf_cpu
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:104:AddService = WUDFRd,0x000001f8, WUDFRDService_Install, IpfUfLogging_Install, Application
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:105:AddService = ipfsvc, 0x000009f8, IpfUfService_Install_Win11_22621, IpfUfSupportLogging_Install, Application, IPF
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:106:
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:107:[IpfLfService_Install]
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:108:ServiceType    = %SERVICE_KERNEL_DRIVER%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:109:StartType      = %SERVICE_DEMAND_START%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:110:ErrorControl   = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:111:ServiceBinary  = %13%\ipf_lf.sys
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:112:LoadOrderGroup = Base
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:113:AddReg = IpfVersion_AddReg
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:114:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:121:ServiceType    = %SERVICE_KERNEL_DRIVER%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:122:StartType      = %SERVICE_DEMAND_START%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:123:ErrorControl   = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:124:ServiceBinary  = %13%\ipf_cpu.sys
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:125:LoadOrderGroup = Base
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:126:
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:127:[WUDFRDService_Install]
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:128:DisplayName    = %ReflectorName%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:129:ServiceType    = %SERVICE_KERNEL_DRIVER%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:130:StartType      = %SERVICE_DEMAND_START%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:131:ErrorControl   = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:132:ServiceBinary  = %12%\WUDFRd.sys
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:133:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:134:[IpfInstall_Win10_17763.NTamd64.HW]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:135:AddReg = Hw_AddFilterReg
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:136:AddReg = Hw_AddLocationReg
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:138:[IpfInstall_Win11_22621.NTamd64.HW]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:139:AddReg = Hw_AddFilterReg
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:140:AddReg = Hw_AddLocationReg
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:150:[IpfInstall_Win10_17763.NTamd64.Wdf]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:151:KmdfService = ipf_lf, Wdf_KmdfSection
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:152:KmdfService = ipf_cpu, Wdf_KmdfSection
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:153:UmdfService = ipf_umdf2, Wdf_UmdfSection10.0
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:154:UmdfServiceOrder = ipf_umdf2
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:155:UmdfImpersonationLevel = Impersonation
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:156:UmdfKernelModeClientPolicy = AllowKernelModeClients 
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:161:[IpfInstall_Win11_22621.NTamd64.Wdf]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:162:KmdfService = ipf_lf, Wdf_KmdfSection
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:163:KmdfService = ipf_cpu, Wdf_KmdfSection
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:164:UmdfService = ipf_umdf2, Wdf_UmdfSection10.0
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:165:UmdfServiceOrder = ipf_umdf2
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:166:UmdfImpersonationLevel = Impersonation
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:167:UmdfKernelModeClientPolicy = AllowKernelModeClients 
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:177:ServiceBinary = %13%\ipf_umdf2.dll
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:178:
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:179:;----------------------------------------------------------------------
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:231:[IpfCpu_CopyFiles]
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:232:ipf_lf.sys,,,2
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:233:ipf_cpu.sys,,,2
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:253:DisplayName=%ServiceDisplayName%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:254:Description=%ServiceDescription%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:255:ServiceType = %SERVICE_WIN32_OWN_PROCESS%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:256:StartType = %SERVICE_AUTO_START%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:257:ErrorControl = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:258:ServiceBinary = """%13%\%ServiceFile%"""
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:259:AddReg = IpfUfService_AddReg
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:260:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:265:DisplayName=%ServiceDisplayName%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:266:Description=%ServiceDescription%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:267:ServiceType = %SERVICE_WIN32_OWN_PROCESS%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:268:StartType = %SERVICE_AUTO_START%
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:269:ErrorControl = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:270:ServiceBinary = """%13%\%ServiceFile%"""
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:271:FailureActions=ServiceFailureActions
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:272:
+> DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:368:ServiceDisplayName="Intel(R) Innovation Platform Framework Service"
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:369:ServiceDescription="Intel(R) Innovation Platform Framework Service"
+  DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.inf:370:ServiceFile="ipf_uf.exe"
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf =====
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:23:[Version] 
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:24:Signature = "$WINDOWS NT$" 
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:25:Class = Extension
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:47:[Manufacturer]
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:48:%INTEL% = INTEL,NTamd64.10.0...17763
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:49:
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:50:[INTEL.NTamd64.10.0...17763]
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:51:%PROCADL.DeviceDesc%  = IpfEfExtInstall,PCI\VEN_8086&DEV_461D
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:52:%PROCFHF.DeviceDesc%  = IpfEfExtInstall,PCI\VEN_8086&DEV_3258
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:53:%PROCRPL.DeviceDesc%  = IpfEfExtInstall,PCI\VEN_8086&DEV_A71D
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:54:%PROCMTL.DeviceDesc%  = IpfEfExtInstall,PCI\VEN_8086&DEV_7D03
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:55:%PROCMTLS.DeviceDesc% = IpfEfExtInstall,PCI\VEN_8086&DEV_AD03
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:60:[IpfEfExtInstall.NTamd64]
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:61:AddReg = IpfEfExtInstall_AddReg
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:62:AddReg = IpfBaseProviderExtInstall_AddReg
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:66:HKR,"IPFEF","DisplayName",,"Intel(R) Innovation Platform Framework Extensible Framework"
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:67:
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:68:[IpfBaseProviderExtInstall_AddReg]
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:70:HKR,"IPFBASEPROVIDER","DisplayName",,%IpfBaseProviderDescription%
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:71:
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:72:;-------------------------------------------------------------------------------
+> DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:75:[IpfEfExtInstall.NTamd64.Components]
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:76:AddComponent = IpfEfExtComponent,,IpfEfExtComponentInstall
+  DriverStore\FileRepository\ipf_ef_ext.inf_amd64_0a7fc00cee720895\ipf_ef_ext.inf:77:AddComponent = IpfBaseProviderComponent,,IpfBaseProviderComponentInstall
+
+===== C:\Windows\System32\DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf =====
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:23:[Version] 
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:24:Signature = "$WINDOWS NT$" 
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:25:Class = SoftwareComponent
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:51:[Manufacturer]
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:52:%INTEL% = INTEL,NTamd64.10.0...17763
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:53:
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:54:[INTEL.NTamd64.10.0...17763]
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:55:%IpfEf_FriendlyName% = IpfEfInstall, SWC\VID8086_IPFEF_1.0
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:56:
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:60:[IpfEfInstall.NTamd64]
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:61:CopyFiles = IpfEf_CopyFiles
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:62:AddReg = IpfNamespaceMgrEtw_AddReg
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:63:AddReg = IpfClientApiProxyEtw_AddReg
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:67:[IpfEfInstall.NTamd64.Services]
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:68:AddService = ,2
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:69:
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:70:[IpfEf_CopyFiles]
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:71:ClientApiProxy.dll
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:72:NamespaceMgr.dll
+> DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:104:[IpfEfInstall.NTamd64.Interfaces]
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:105:AddInterface = {9DD57132-5929-476A-8CCB-9D42B1E4ABED},,IpfEfInstallInterface,0
+  DriverStore\FileRepository\ipf_ef_sw.inf_amd64_6c99301ac7e71a61\ipf_ef_sw.inf:106:AddInterface = %ProviderInterface%,,IpfBaseProviderSwInstallInterface,0
+
+===== C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf =====
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:23:[Version] 
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:24:Signature = "$WINDOWS NT$" 
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:25:Class     = SoftwareComponent
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:73:Dtt_CopyFiles = 13
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:74:DttConfiguration_CopyFiles = 13, configuration
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:75:
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:76:;-------------------------------------------------------------------------------
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:80:[Manufacturer]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:81:%INTEL% = INTEL, NTamd64.10.0...17763, NTamd64.10.0...22621
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:82:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:83:[INTEL.NTamd64.10.0...17763]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:84:%DTT_FriendlyName% = DttInstall_Win10_17763, SWC\VID8086_DTT_1.0
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:85:%DTTCFG_FriendlyName% = DttCfgInstall_Win10_17763, SWC\VID8086_DTTCFG_1.0
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:87:[INTEL.NTamd64.10.0...22621]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:88:%DTT_FriendlyName% = DttInstall_Win11_22621, SWC\VID8086_DTT_1.0
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:89:%DTTCFG_FriendlyName% = DttCfgInstall_Win11_22621, SWC\VID8086_DTTCFG_1.0
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:94:[DttInstall_Win10_17763.NTamd64]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:95:CopyFiles = Dtt_CopyFiles, DttConfiguration_CopyFiles
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:96:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:97:[DttInstall_Win11_22621.NTamd64]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:98:CopyFiles = Dtt_CopyFiles, DttConfiguration_CopyFiles
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:99:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:100:[DttCfgInstall_Win10_17763.NTamd64]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:101:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:102:[DttCfgInstall_Win11_22621.NTamd64]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:103:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:104:[Dtt_CopyFiles]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:105:ipfumdf.dll,,,%COPYFLG_NOSKIP%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:106:ipfsvc.exe,,,%COPYFLG_NOSKIP%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:129:[DttConfiguration_CopyFiles]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:130:epo.config,,,%COPYFLG_NOSKIP%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:131:itm.config,,,%COPYFLG_NOSKIP%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:141:[DttInstall_Win10_17763.NTamd64.Services]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:142:AddService=WUDFRd,0x000001fa,ReflectorService,,,
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:143:AddService=dptftcs,0x000009f8,IpfTcs_InstallService_Win10_17763, DttLogging_Install, Application, DTT
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:144:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:145:[DttInstall_Win11_22621.NTamd64.Services]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:146:AddService=WUDFRd,0x000001fa,ReflectorService,,,
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:147:AddService=dptftcs,0x000009f8,IpfTcs_InstallService_Win11_22621, DttLogging_Install, Application, DTT
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:148:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:149:[DttCfgInstall_Win10_17763.NTamd64.Services]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:150:AddService = ,2,,,,
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:151:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:152:[DttCfgInstall_Win11_22621.NTamd64.Services]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:153:AddService = ,2,,,,
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:154:
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:155:[ReflectorService]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:156:DisplayName    = %ReflectorName%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:157:ServiceType    = %SERVICE_KERNEL_DRIVER%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:158:StartType      = %SERVICE_DEMAND_START%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:159:ErrorControl   = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:160:ServiceBinary  = %12%\WUDFRd.sys
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:161:
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:162:[IpfTcs_InstallService_Win10_17763]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:163:DisplayName=%ServiceDisplayName%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:164:Description=%ServiceDescription%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:165:ServiceType = %SERVICE_WIN32_OWN_PROCESS%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:166:StartType = %SERVICE_AUTO_START%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:167:StartName = "NT Authority\LocalService"
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:168:ErrorControl = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:169:ServiceBinary = """%13%\ipfsvc.exe"""
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:170:AddReg = Hw_AddParams_Win10_17763
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:171:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:173:DisplayName=%ServiceDisplayName%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:174:Description=%ServiceDescription%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:175:ServiceType = %SERVICE_WIN32_OWN_PROCESS%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:176:StartType = %SERVICE_AUTO_START%
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:177:StartName = "NT Authority\LocalService"
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:178:ErrorControl = %SERVICE_ERROR_NORMAL%
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:179:ServiceBinary = """%13%\ipfsvc.exe"""
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:180:AddReg = Hw_AddParams_Win11_22621
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:181:FailureActions=ServiceFailureActions
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:267:[DttInstall_Win10_17763.NTamd64.HW]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:268:AddReg = Hw_AddParams_Win10_17763
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:269:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:270:[DttInstall_Win11_22621.NTamd64.HW]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:271:AddReg = Hw_AddParams_Win11_22621
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:272:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:289:[DttInstall_Win10_17763.NTamd64.Wdf]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:290:UmdfService = ipfumdf, DttUmdfSection
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:291:UmdfServiceOrder = ipfumdf
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:292:UmdfHostProcessSharing = ProcessSharingDisabled
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:293:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:294:[DttInstall_Win11_22621.NTamd64.Wdf]
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:295:UmdfService = ipfumdf, DttUmdfSection
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:296:UmdfServiceOrder = ipfumdf
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:297:UmdfHostProcessSharing = ProcessSharingDisabled
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:298:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:301:ServiceBinary = %13%\ipfumdf.dll
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:302:AddReg = UmdfServiceParameters_AddReg
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:303:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:304:[UmdfServiceParameters_AddReg]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:305:HKR,"Parameters","Display",,"Intel(R) Dynamic Tuning Technology"
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:306:HKR,"Parameters","AppName",,"dptf"
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:314:[DttInstall_Win10_17763.NTamd64.Interfaces]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:315:AddInterface = %ProviderInterface%,,DttInstall_ProviderInterface,0
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:316:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:317:[DttInstall_Win11_22621.NTamd64.Interfaces]
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:318:AddInterface = %ProviderInterface%,,DttInstall_ProviderInterface,0
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:319:
+> DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:337:ServiceDisplayName="Intel(R) Dynamic Tuning Technology Telemetry Service"
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:338:ServiceDescription="Intel(R) Dynamic Tuning Technology Telemetry Service"
+  DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\dtt_sw.inf:339:
+
+===== C:\Windows\System32\DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf =====
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:23:[Version] 
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:24:Signature = "$WINDOWS NT$" 
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:25:Class       = Extension
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:49:[Manufacturer]
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:50:%INTEL% = INTEL,NTamd64.10.0...17763
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:51:
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:52:[INTEL.NTamd64.10.0...17763]
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:53:%PROCADL.DeviceDesc%  = DttExtInstall,PCI\VEN_8086&DEV_461D
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:54:%PROCFHF.DeviceDesc%  = DttExtInstall,PCI\VEN_8086&DEV_3258
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:55:%PROCRPL.DeviceDesc%  = DttExtInstall,PCI\VEN_8086&DEV_A71D
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:56:%PROCMTL.DeviceDesc%  = DttExtInstall,PCI\VEN_8086&DEV_7D03
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:57:%PROCMTLS.DeviceDesc% = DttExtInstall,PCI\VEN_8086&DEV_AD03
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:62:[DttExtInstall.NTamd64]
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:63:
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:64:;------------------------------------------------------------------------------
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:67:[DttExtInstall.NTamd64.Components]
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:68:AddComponent = DttExtComponent,,DttExtComponentInstall
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:69:
+> DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:77:[DttExtInstall.NTamd64.HW]
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:78:AddReg = Hw_AddParams
+  DriverStore\FileRepository\dtt_ext.inf_amd64_4d97f2a4af73e5f8\dtt_ext.inf:79:
+========== SERVICE REGISTRY CONFIGURATION ==========
+
+===== ipf_acpi =====
+
+
+
+
+ImagePath : \SystemRoot\System32\DriverStore\FileRepository\ipf_acpi.inf_amd64_b5556c03cda5f7f8\ipf_acpi.sys
+Start     : 3
+Type      : 1
+Group     : Base
+
+
+
+
+===== ipf_cpu =====
+
+
+ImagePath : \SystemRoot\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_cpu.sys
+Start     : 3
+Type      : 1
+Group     : Base
+
+
+
+
+===== ipf_lf =====
+
+
+ImagePath : \SystemRoot\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_lf.sys
+Start     : 3
+Type      : 1
+Group     : Base
+
+
+
+
+===== ipfsvc =====
+
+
+ImagePath   : "C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_1d0f5f1cb16186f0\ipf_uf.exe"
+DisplayName : @oem6.inf,%ServiceDisplayName%;Intel(R) Innovation Platform Framework Service
+Description : @oem6.inf,%ServiceDescription%;Intel(R) Innovation Platform Framework Service
+Start       : 2
+Type        : 16
+Group       : 
+ObjectName  : LocalSystem
+
+
+
+
+===== dptftcs =====
+
+
+ImagePath   : "C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_a56d66a9d40a4cb2\ipfsvc.exe"
+DisplayName : @oem4.inf,%ServiceDisplayName%;Intel(R) Dynamic Tuning Technology Telemetry Service
+Description : @oem4.inf,%ServiceDescription%;Intel(R) Dynamic Tuning Technology Telemetry Service
+Start       : 2
+Type        : 16
+ObjectName  : NT Authority\LocalService
+

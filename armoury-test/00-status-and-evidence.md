@@ -1206,3 +1206,21 @@ No sysfs writes or WMI calls were made; this was a read-only observation.
 - **Unknown:** why sysfs rejected the unbind write. Need inspect driver binding, sysfs permissions, and relevant kernel policy before attempting another method.
 
 No profile write or WMI method invocation was performed by this test. Do not retry unbind until the permission failure is understood.
+
+
+## 2026-12-26 — ASUS NB-WMI sysfs bind/unbind controls are absent
+
+**User-provided read-only runtime output:**
+
+- `/sys/bus/platform/devices/asus-nb-wmi/driver` resolves to `.../bus/platform/drivers/asus-nb-wmi`; the device remains bound.
+- The driver's `module` symlink resolves to `/sys/module/asus_wmi`.
+- `/sys/bus/platform/drivers/asus-nb-wmi/unbind` and `bind` do not exist (`ls` reports no such file or directory).
+- The device modalias is `platform:asus-nb-wmi`.
+- `/sys/kernel/security/lockdown` is absent.
+- No matching unbind/permission/lockdown messages appeared in the inspected dmesg tail.
+
+**Assessment:**
+- **Confirmed:** the driver remains bound and sysfs does not expose the standard platform-driver `bind`/`unbind` attributes for this driver.
+- **Correction to prior diagnosis:** the earlier `tee: .../unbind: Permission denied` was not evidence of a permission policy rejecting an existing attribute; the follow-up inspection shows that the attribute path itself is absent.
+- **Not established:** why bind attributes are suppressed. Inspect the `asus-nb-wmi` platform-driver declaration and its `suppress_bind_attrs` setting in the matching kernel source before choosing another reprobe method.
+- Do not attempt alternate forced reprobe mechanisms until that source check is complete.

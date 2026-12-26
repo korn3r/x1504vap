@@ -838,3 +838,51 @@ Enabling dynamic debug now would not recover the DSTS results from the earlier p
 - No WMI methods were called manually and no firmware state was written during this check.
 
 **Evidence status:** Dynamic-debug support and callsite registration are Confirmed. The runtime-selected thermal-policy ID remains Unknown.
+
+## Standard asus-armoury PPT support verification plan
+
+The target question is whether the in-kernel `asus-armoury` driver can expose and control the X1504VAP CPU PPT limits through its normal sysfs interface.
+
+Keep this separate from the already confirmed ACPI `TDPL() → STDP()` path and from the generic `platform_profile` Quiet/Balanced/Performance interface.
+
+### Required evidence, in order
+
+1. **Driver availability and binding**
+   - Confirm whether the running kernel has `CONFIG_ASUS_ARMOURY` enabled and whether the `asus-armoury` driver/module is available or loaded.
+   - Inspect the runtime sysfs device and its attributes. The presence of the module alone does not prove that the firmware exposes any PPT controls.
+
+2. **Target DMI support**
+   - Inspect the exact `asus-armoury.c` DMI match table in the source corresponding to the running kernel.
+   - Determine whether `X1504VAP` is matched and whether a board-specific limits entry exists.
+   - Do not add a DMI entry or guess AC/DC min/max/default values merely to force attribute creation.
+
+3. **Firmware PPT device-state support**
+   - The relevant ASUS WMI IDs in the inspected Linux source header are:
+     - `PPT_PL1_SPL`: `0x001200A3`
+     - `PPT_PL2_SPPT`: `0x001200A0`
+     - `PPT_PL3_FPPT`: `0x001200C1`
+     - `PPT_APU_SPPT`: `0x001200B0`
+     - `PPT_PLAT_SPPT`: `0x001200B1`
+   - Establish which IDs the running firmware reports present through the driver's supported DSTS probe path. Do not manually issue undocumented WMI calls or write DEVS values.
+   - The thermal-policy IDs `0x00120075` and `0x00110019` are not PPT IDs and do not establish PPT support.
+
+4. **Read-only control baseline**
+   - If the driver creates PPT attributes, capture their initial values, permissions, units, and any documented limits.
+   - Capture the MMIO powercap constraints and ACPI PPCC state alongside them. These are comparison readbacks, not assumed aliases of the Armoury controls.
+
+5. **Controlled write test (only after the above)**
+   - Use only a value explicitly permitted by the matched board's driver limits and firmware documentation.
+   - Change one PPT attribute at a time, read it back, and capture the resulting powercap/PPCC values and behavior.
+   - Do not test guessed values or bypass DMI/range validation.
+
+### Current status
+
+- **Confirmed:** the inspected Armoury implementation uses ASUS WMI device-state methods for PPT controls and has board-specific DMI limits/policy.
+- **Unknown:** whether the running kernel includes and binds `asus-armoury` on this host.
+- **Unknown:** whether `X1504VAP` has a DMI limits entry in the exact source revision.
+- **Unknown:** whether any of the five PPT WMI IDs are present on this firmware.
+- **Not tested:** no Armoury PPT attribute write has been attempted.
+
+### Next read-only collection
+
+Collect the running-kernel configuration/module/sysfs state and inspect the local source for the DMI table and WMI ID-presence checks before attempting any firmware write.

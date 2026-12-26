@@ -265,3 +265,40 @@ The earlier statement that the initial 15 W / 55 W match was merely coincidental
 ### Required test sequence
 
 For each profile, call TDPL() first, then STDP(level), then read PPCC(), followed by the same read-only MMIO constraint inspection. Record raw output for all three steps. Do not write to powercap constraint files.
+
+
+## 2026-12-26 — MMIO readback remains unchanged after TDPL() → STDP(0..2)
+
+**Source:** user-provided powercap sysfs output after testing all three profiles with the revised script that calls TDPL() before STDP().
+
+The user reports that the output is the same for all three selections. The captured values are:
+
+| Attribute | Readback |
+|---|---:|
+| name | package-0 |
+| enabled | 1 |
+| constraint_0_name | long_term |
+| constraint_0_power_limit_uw | 15000000 (15 W) |
+| constraint_0_max_power_uw | 15000000 (15 W) |
+| constraint_0_time_window_us | 27983872 (27.983872 s) |
+| constraint_1_name | short_term |
+| constraint_1_power_limit_uw | 55000000 (55 W) |
+| constraint_1_max_power_uw | 0 (semantics not established) |
+| constraint_1_time_window_us | 2440 (2.440 ms) |
+| constraint_2_name | peak_power |
+| constraint_2_power_limit_uw | 102000000 (102 W) |
+| constraint_2_max_power_uw | 0 (semantics not established) |
+| constraint_2_time_window_us | unavailable (sysfs reports no data available) |
+
+The energy counter in this capture is 2213985604 uJ; it is cumulative and is not a profile setting. max_energy_range_uj is 262143328850.
+
+### Interpretation
+
+- **Observed:** the inspected MMIO powercap constraints remain 15 W / 55 W / 102 W after the user tested all three selections using the revised TDPL() → STDP(level) script.
+- **Not established:** whether PPCC() changed for each selection. The user has supplied the MMIO output but not yet the corresponding TDPL(), STDP(), and PPCC() responses.
+- **Not established:** whether the MMIO values are controlled by a separate firmware path or whether the powercap driver reports a register set not updated by this ACPI method.
+- Do not claim that STDP() is ineffective overall until its return value and PPCC() readback have been checked.
+
+### Next evidence required
+
+Collect the complete console output from one run of each profile, including the TDPL() response, STDP() response, and PPCC() package. The decisive comparison is the PPCC() result after each selection; MMIO output alone cannot establish whether the ACPI-side state changed.

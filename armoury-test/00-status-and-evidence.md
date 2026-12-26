@@ -1246,3 +1246,24 @@ The user notes `CONFIG_ASUS_WMI=y`, so the core `asus_wmi` implementation is bui
 - **Confirmed (source):** `asus-nb-wmi` is registered through a platform-driver/platform-device bundle, despite not declaring a standalone `struct platform_driver` in `asus-nb-wmi.c`.
 - **Confirmed (configuration/context):** the ASUS WMI core is built into this kernel (`CONFIG_ASUS_WMI=y`, as previously reported by the user); this prevents unloading it as a module, but does not itself explain missing sysfs bind/unbind attributes.
 - **Unknown:** whether the embedded platform driver sets `driver.suppress_bind_attrs`, or whether the platform bundle helper changes that setting. Inspect the complete `asus_nb_wmi_driver` initializer and `platform_create_bundle()` implementation before attempting another reprobe mechanism.
+
+
+## 2026-12-26 — ASUS platform bind attributes suppressed by bundle helper
+
+**Source:** user-provided Linux 7.3.11 source output from `asus-nb-wmi.c`, `asus-wmi.c`, `asus-wmi.h`, and a recursive search of `drivers/base/platform.c`.
+
+### Additional source observations
+
+- The complete `asus_nb_wmi_driver` initializer sets its name, owner, event GUID, keymap, input metadata, quirk detector, and key filters. It does not explicitly set `platform_driver.driver.suppress_bind_attrs`.
+- `asus_wmi_register_driver()` calls `platform_create_bundle()` with the embedded platform driver and ASUS WMI probe callback.
+- The recursive search found `drv->driver.suppress_bind_attrs = true` at `drivers/base/platform.c:1069`.
+- The user's initial grep for a function definition named `platform_create_bundle` returned no lines, so the exact surrounding helper implementation has not yet been captured.
+
+### Assessment
+
+- **Confirmed:** the ASUS NB-WMI driver initializer does not explicitly suppress bind attributes.
+- **Strongly indicated, pending context check:** the platform bundle helper path is associated with setting `suppress_bind_attrs = true`, which would explain why the driver's sysfs `bind` and `unbind` files are absent.
+- **Not established yet:** the exact function containing line 1069 and whether that code is reached by `platform_create_bundle()`. Inspect the surrounding lines and helper declarations before treating the causal link as fully confirmed.
+- The fact that `CONFIG_ASUS_WMI=y` makes the ASUS WMI core built-in explains why it cannot be unloaded as a module, but is separate from the missing bind/unbind attributes.
+
+No reprobe, driver unbind, profile change, or WMI write was performed.

@@ -33,6 +33,7 @@ This directory tracks the investigation into whether the ASUS Armoury WMI driver
 - [14-fourth-odvp-parser-caller.md](14-fourth-odvp-parser-caller.md) — fourth direct parser caller; confirms four call sites share virtual slot `+0xA8`, while the concrete provider implementation remains unknown.
 - [15-dptf-framework-oem-vars-and-fan-mode-evidence.md](15-dptf-framework-oem-vars-and-fan-mode-evidence.md) — shared DPTF framework contains a `GET_OEM_VARS` primitive identifier, an OEM-variable table identifier, and fan operating-mode event-handler diagnostics; ASUS-specific event linkage remains unproven.
 - [16-dptf-oem-and-fan-event-xref-status.md](16-dptf-oem-and-fan-event-xref-status.md) — narrows the xref evidence: `GET_OEM_VARS` is currently a string accessor, while the fan-mode handler and success/failure messages are diagnostic references; neither execution path is recovered yet.
+- [17-dptf-fan-mode-handler-function-boundary.md](17-dptf-fan-mode-handler-function-boundary.md) — identifies the substantial candidate handler at `0x18009E7B0` and a direct wrapper at `0x18009F510`; callback-table installation and upstream event source remain unknown.
 - [batch-summary/](batch-summary/) — unpacked per-binary PE metadata, sections, imports/exports, relocations, symbols, and ASCII/UTF-16 string inventories for all 41 binaries.
 - [cmd-out.txt](cmd-out.txt) — raw first-stage Windows inventory output.
 - [ipf-package-inventory.txt](ipf-package-inventory.txt) — raw DriverStore package, INF, service, and SHA-256 inventory.

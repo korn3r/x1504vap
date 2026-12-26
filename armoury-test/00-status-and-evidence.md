@@ -1224,3 +1224,10 @@ No profile write or WMI method invocation was performed by this test. Do not ret
 - **Correction to prior diagnosis:** the earlier `tee: .../unbind: Permission denied` was not evidence of a permission policy rejecting an existing attribute; the follow-up inspection shows that the attribute path itself is absent.
 - **Not established:** why bind attributes are suppressed. Inspect the `asus-nb-wmi` platform-driver declaration and its `suppress_bind_attrs` setting in the matching kernel source before choosing another reprobe method.
 - Do not attempt alternate forced reprobe mechanisms until that source check is complete.
+
+
+## 2026-12-26 — ASUS NB-WMI uses ASUS WMI driver registration wrapper
+
+**User-provided source search:** in Linux 7.3.11 `drivers/platform/x86/asus-nb-wmi.c`, no `struct platform_driver` declaration or `suppress_bind_attrs` match was found. Instead, the file defines `static struct asus_wmi_driver asus_nb_wmi_driver` at line 696 and registers/unregisters it through `asus_wmi_register_driver()` / `asus_wmi_unregister_driver()` at lines 711 and 716.
+
+The user notes `CONFIG_ASUS_WMI=y`, so the core `asus_wmi` implementation is built into the kernel. This explains why it cannot be unloaded as a standalone module, but does not by itself explain the absent sysfs bind/unbind files. The registration wrapper implementation must be inspected to determine how the platform device/driver is registered and whether bind attributes are suppressed.

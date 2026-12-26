@@ -184,3 +184,34 @@ The current MMIO readback is numerically consistent with the previously document
 ### Next experiment
 
 Keep the next step read-only. Capture the same attributes before and after a controlled ACPI profile selection (`STDP(0)`, then `STDP(1)`, then `STDP(2)`), one transition at a time, recording the exact command and timestamp. Do not write to powercap constraint files. If the values change in lockstep with the ACPI selection, that will provide direct evidence of a relationship; if they do not, the two paths may be independent or one may be overwritten asynchronously.
+
+
+## 2026-12-26 — No observed MMIO constraint change after ACPI profile script
+
+**Source:** user report after running the CPU ACPI profile script.
+
+Observed:
+
+- The user reports that the values exposed by the intel-rapl-mmio powercap zone do not change after applying the ACPI profile script.
+- No user-space profile/power-management daemon is currently active for this test; specifically, thermald is disabled.
+- Therefore, an active thermald process is not an explanation for the unchanged readback in this capture.
+
+### Interpretation
+
+- **Observed:** no change in the inspected MMIO powercap values was seen after the script was applied.
+- **Observed:** thermald is disabled, and the user reports no other user-space daemon changing profiles at the moment.
+- **Not established:** whether the ACPI method call itself completed successfully for every requested profile, whether the firmware changed an internal PPCC state, or whether another kernel/firmware component independently controls the MMIO registers.
+- **Not established:** whether the MMIO constraints are independent of ACPI STDP(). The current result shows only that the expected change was not visible through these sysfs readbacks under the reported test conditions.
+
+This weakens the earlier value-level correlation between the initial 15 W / 55 W MMIO readback and the documented STDP(1) values. That numerical match must not be treated as evidence that STDP(1) configured the MMIO constraints.
+
+### Next diagnostic step
+
+Before investigating ASUS WMI PPT support, verify the ACPI call and its state transition independently of powercap:
+
+1. Record the exact script command and requested STDP() argument.
+2. Capture the ACPI/PPCC state exposed by the existing project diagnostics immediately before and after the call, if a safe read-only method is available.
+3. Re-read the same MMIO constraint attributes immediately after the call.
+4. Repeat one profile transition at a time and preserve the raw outputs.
+
+Do not write to powercap constraint files, and do not infer that a successful shell-script exit proves that firmware applied the requested profile.

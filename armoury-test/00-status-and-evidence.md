@@ -1172,3 +1172,18 @@ No profile was changed during this source inspection, and no WMI method was manu
 - **Unknown:** whether the firmware's DEVS handler for either ID changes ACPI `TCPU.PPCC`, invokes `STDP()`, or adjusts power limits through another mechanism.
 
 No profile change or WMI write was performed during this inspection.
+
+
+## 2026-12-26 — Runtime thermal-policy sysfs state is Quiet
+
+**User-provided read-only runtime output:**
+
+- `/sys/firmware/acpi/platform_profile` contains `quiet`.
+- `/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy` exists and contains `2`.
+
+**Interpretation:**
+- **Confirmed (runtime):** the bound ASUS WMI driver exposes the deprecated `throttle_thermal_policy` attribute and its in-memory mode is `2` (SILENT), consistent with the platform-profile value `quiet`.
+- **Not identified:** this attribute reports `asus->throttle_thermal_policy_mode`, not the selected WMI device ID or a fresh firmware readback. It therefore does not distinguish generic ID `0x00120075` from Vivo ID `0x00110019`.
+- **Not established:** the actor or event that selected Quiet after driver initialization. Source shows probe initializes DEFAULT, but this snapshot alone does not establish when or by whom the later change occurred.
+
+No sysfs writes or WMI calls were made; this was a read-only observation.

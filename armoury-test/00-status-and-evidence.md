@@ -655,3 +655,89 @@ The grep output establishes the locations and key symbols, but not the complete 
 ### Next inspection
 
 Inspect the surrounding source for lines 4150–4355 and 5230–5250, plus the WMI DSTS/DEVS helpers around lines 580–630. Determine the exact mapping and initialization behavior before considering any runtime experiment.
+
+
+## 2026-12-26 — Linux platform-profile callback and Vivo DEVS payload mapping
+
+**Source:** user-provided surrounding source excerpts from `/home/u/Загрузки/linux-7.3.11/drivers/platform/x86/asus-wmi.c`, including the DSTS/DEVS helpers, thermal-policy write path, platform-profile callbacks, device-ID detection, and the excerpt labelled initialization.
+
+### DSTS presence check and DEVS write
+
+The source implements the following sequence:
+
+- `asus_wmi_get_devstate_dsts(dev_id, &retval)` invokes `ASUS_WMI_METHODID_DSTS` with the device ID and argument zero.
+- It returns `-ENODEV` if the DSTS call fails or if `ASUS_WMI_DSTS_PRESENCE_BIT` is clear in the returned value.
+- `asus_wmi_set_devstate(dev_id, ctrl_param, retval)` invokes `ASUS_WMI_METHODID_DEVS` with the supplied device ID and control parameter.
+- The source comment explicitly requires a successful DSTS presence check to be paired with a DEVS write.
+
+This establishes the Linux driver's intended support check and write mechanism. It does not expose the X1504VAP's actual DSTS result in the supplied runtime evidence.
+
+### Exact platform-profile to WMI value mapping
+
+The platform-profile setter maps the Linux profile enum to an internal thermal-policy mode:
+
+| Linux `platform_profile` | Internal thermal-policy mode |
+|---|---:|
+| `balanced` | DEFAULT (0) |
+| `performance` | OVERBOOST (1) |
+| `quiet` | SILENT (2) |
+
+The getter performs the inverse mapping from the driver's cached `throttle_thermal_policy_mode`. It does not issue a DSTS read or independently read the current firmware value in this callback.
+
+The write helper then selects the actual DEVS payload according to the detected device ID:
+
+| Detected WMI device ID | DEFAULT / balanced | SILENT / quiet | OVERBOOST / performance |
+|---|---:|---:|---:|
+| Generic `0x00120075` | 0 | 2 | 1 |
+| Vivo `0x00110019` | 0 | 1 | 2 |
+
+For the Vivo ID, Linux explicitly translates its internal policy mode to the Vivo-specific payload before calling:
+
+```c
+asus_wmi_set_devstate(asus->throttle_thermal_policy_dev, value, NULL);
+```
+
+The DEVS call is made with a NULL return-value pointer. The helper treats the operation as successful if the WMI method call itself returns no error; its comment notes that some machines do not return an error code as a result. The driver then sends a sysfs notification for `throttle_thermal_policy`.
+
+**Important:** this callback does not call ACPI `STDP()` directly in the inspected code. The supplied excerpt shows a WMI DEVS write, not a direct call into the TCPU PPCC/STDP namespace.
+
+### Device-ID selection
+
+The source checks device presence in this order:
+
+1. Probe generic thermal-policy ID `0x00120075`.
+2. If generic is absent, probe Vivo thermal-policy ID `0x00110019`.
+3. Store the first detected ID in `asus->throttle_thermal_policy_dev`.
+
+Consequently, the source's Vivo payload mapping is used only when the generic ID is not detected and the Vivo ID is selected. The boot message `Using throttle_thermal_policy for platform_profile support` confirms that a thermal-policy device was selected for platform-profile support, but does not log which of the two IDs was selected.
+
+The Windows/MyASUS runtime ID `0x00110019` remains a strong cross-platform correlation. It is not yet proof that the Linux driver selected the Vivo ID on this host.
+
+### Default policy and lifecycle clarification
+
+The supplied excerpt labelled “Initialization” for lines 5360–5390 actually shows the `asus_wmi_remove()` function. In that function, the driver calls `throttle_thermal_policy_set_default(asus)` during device removal, restoring the DEFAULT policy on removal.
+
+The separately supplied `platform_profile_setup()` excerpt also calls `throttle_thermal_policy_set_default(asus)` before registering the platform-profile device. Thus the default policy is applied during platform-profile setup, and again during driver removal. The line-5378 excerpt should not be cited as probe initialization; it is in the remove path.
+
+The setup function skips platform-profile registration if no thermal-policy device was detected. If a device is present, it applies DEFAULT, logs `Using throttle_thermal_policy for platform_profile support`, and registers the `asus-wmi` platform-profile provider.
+
+### Evidence assessment
+
+- **Confirmed (source):** Linux obtains thermal-policy device support through DSTS and checks the presence bit before selecting a device ID.
+- **Confirmed (source):** Linux changes the policy through DEVS, using the selected thermal-policy device ID.
+- **Confirmed (source):** `balanced` maps to DEFAULT, `performance` to OVERBOOST, and `quiet` to SILENT.
+- **Confirmed (source):** the Vivo device ID `0x00110019` uses payloads DEFAULT=0, SILENT=1, OVERBOOST=2; the generic ID `0x00120075` uses DEFAULT=0, OVERBOOST=1, SILENT=2.
+- **Confirmed (source):** platform-profile getter returns the driver's cached policy mode; the inspected getter does not read the firmware state back.
+- **Confirmed (source):** the DEVS call in this helper passes a NULL result pointer and is not an explicit ACPI `STDP()` invocation.
+- **Confirmed (source):** platform-profile setup applies DEFAULT before registering the provider; driver removal also applies DEFAULT.
+- **Observed (runtime):** this host's boot log says `asus-nb-wmi` is using `throttle_thermal_policy` for platform-profile support.
+- **Unknown (runtime):** whether the host selected generic ID `0x00120075` or Vivo ID `0x00110019`; the supplied log does not report the selected ID.
+- **Unknown (runtime):** whether Linux platform-profile writes change `TCPU.PPCC`, the MMIO RAPL constraints, or another firmware state on X1504VAP.
+- **Unknown:** whether the Windows and Linux user-facing profile labels have identical semantics beyond the shared WMI device ID correlation.
+
+### Safe next checks
+
+1. Inspect the remaining source around the actual probe path to verify exactly when `platform_profile_setup()` is called and how the selected ID is initialized.
+2. Determine whether the existing driver's read-only debug/sysfs interfaces expose the selected device ID or DSTS result. Do not add a direct WMI invocation solely to discover it.
+3. If runtime comparison is needed, first record current `platform_profile`, ACPI `PPCC()`, and MMIO powercap values; then change only the standard `/sys/firmware/acpi/platform_profile` interface to one supported choice and capture all three readbacks. This is a real firmware state change, so do it only when the user explicitly chooses to test it.
+4. Keep the ASUS PPT device IDs separate from the thermal-policy IDs. No evidence in this source excerpt establishes that the PPT IDs are present on X1504VAP.

@@ -569,3 +569,30 @@ This is an incomplete source-level trace: the header constants are confirmed, bu
 ### Next source-location check
 
 Search the entire kernel source tree (not only `drivers/platform/x86`) for the exact macro and ASUS WMI implementation symbols, and list all C source files with ASUS/WMI names. If the implementation is absent from the source checkout, inspect the Gentoo kernel ebuild/patch set or matching upstream source revision before drawing conclusions. Keep runtime testing read-only until the callback payloads are known.
+
+
+## 2026-12-26 — Gentoo kernel source checkout is incomplete for ASUS WMI implementation review
+
+**Source:** user-provided recursive search output and clarification.
+
+The search of `/usr/src/linux-7.3.11-gentoo-dist-k` produced:
+
+- No files matching `*asus*.c` or `*wmi*.c` anywhere in that checkout.
+- The exact `ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO` reference appears only in `include/linux/platform_data/x86/asus-wmi.h`, defining it as `0x00110019`.
+- `asus_wmi_set_devstate`, `asus_wmi_get_devstate_dsts`, and `throttle_thermal_policy` appear only as declarations/macros in that header; no implementation C source was found.
+- The checkout directory is `/usr/src/linux-7.3.11-gentoo-dist-k`.
+
+The user reports that a separate, full Linux 7.3.11 source tree is available at:
+
+`/home/u/Загрузки/linux-7.3.11/`
+
+### Evidence assessment
+
+- **Confirmed:** the currently linked Gentoo source directory does not contain the ASUS/WMI C implementation files needed for this call-chain review, according to the supplied whole-tree search.
+- **Confirmed:** the header declarations and device-ID constants are present in that checkout.
+- **Unknown:** whether the separate full source tree is the exact source revision/configuration used to build the running Gentoo kernel, and whether it contains Gentoo-specific patches.
+- **Not established:** whether the missing files were intentionally omitted by the Gentoo source package, excluded by a partial source install, or stored elsewhere.
+
+### Next step
+
+Repeat the exact source search against `/home/u/Загрузки/linux-7.3.11/`. First verify its version and locate the ASUS/WMI implementation; do not assume that a directory named `linux-7.3.11` is byte-for-byte identical to the running Gentoo kernel source.

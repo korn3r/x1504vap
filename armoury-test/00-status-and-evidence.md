@@ -1297,3 +1297,29 @@ No reprobe, driver unbind, profile change, or WMI write was performed.
 ### Next diagnostic direction
 
 To capture the thermal-policy WMI ID presence checks, enable dynamic debug for `drivers/platform/x86/asus-wmi.c:660` before the built-in ASUS WMI driver registers during boot. A boot-time dynamic-debug parameter or an equivalent early kernel dynamic-debug configuration should be evaluated against this kernel's command-line handling. No WMI method was manually invoked and no profile or power limit was changed.
+
+
+## 2026-12-26 — Boot-time dynamic debug is supported for built-in ASUS WMI
+
+**Source:** user-provided Linux 7.3.11 kernel documentation and implementation search.
+
+- `Documentation/admin-guide/dynamic-debug-howto.rst` states that `dyndbg="QUERY"` activates debug messages for core code and built-in modules during boot, before userspace and debugfs exist.
+- The query is processed just after dynamic-debug tables are processed, as part of `early_initcall`; it enables messages in code executed after that point.
+- The documentation gives the x86 ACPI initialization path as an example of code observable with boot-time dynamic debug.
+- The documented query length limit is 1023 characters.
+- `lib/dynamic_debug.c` contains `ddebug_dyndbg_boot_param_cb()` and processes boot arguments after the ddebug tables are loaded.
+
+### Target query
+
+The identified callsite can be enabled with:
+
+```text
+dyndbg="file drivers/platform/x86/asus-wmi.c line 660 +p"
+```
+
+### Evidence assessment
+
+- **Confirmed:** this kernel's dynamic-debug documentation supports boot-time activation for built-in code.
+- **Confirmed:** the target callsite is a dynamic-debug site and was previously enabled successfully at runtime.
+- **Expected diagnostic value:** the callsite logs the DSTS return value for each `asus_wmi_dev_is_present()` check during the ASUS WMI probe, including the generic and Vivo thermal-policy IDs.
+- **Not yet performed:** no bootloader configuration has been changed and no reboot has been requested/performed for this test.

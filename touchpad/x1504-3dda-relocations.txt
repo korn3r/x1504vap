@@ -1,0 +1,746 @@
+===== FILE =====
+7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1  /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin
+Size: 7456 bytes
+
+===== PE SECTIONS =====
+
+File: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x1690
+    VirtualAddress: 0x260
+    RawDataSize: 5792
+    PointerToRawData: 0x260
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0x2C4
+    VirtualAddress: 0x1900
+    RawDataSize: 736
+    PointerToRawData: 0x1900
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: (00 00 00 00 00 00 00 00)
+    VirtualSize: 0x90
+    VirtualAddress: 0x1BE0
+    RawDataSize: 160
+    PointerToRawData: 0x1BE0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 4
+    Name: .xdata (2E 78 64 61 74 61 00 00)
+    VirtualSize: 0x94
+    VirtualAddress: 0x1C80
+    RawDataSize: 160
+    PointerToRawData: 0x1C80
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+
+===== PE RELOCATIONS =====
+
+File: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+Relocations [
+]
+
+===== RELOCATION-AWARE DISASSEMBLY: INITIALIZATION =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+     300: 9c                           	pushfq
+     301: 58                           	popq	%rax
+     302: c3                           	retq
+     303: cc                           	int3
+     304: cc                           	int3
+     305: cc                           	int3
+     306: cc                           	int3
+     307: cc                           	int3
+     308: cc                           	int3
+     309: cc                           	int3
+     30a: cc                           	int3
+     30b: cc                           	int3
+     30c: cc                           	int3
+     30d: cc                           	int3
+     30e: cc                           	int3
+     30f: cc                           	int3
+     310: 40 53                        	pushq	%rbx
+     312: 48 83 ec 20                  	subq	$0x20, %rsp
+     316: 48 8b da                     	movq	%rdx, %rbx
+     319: e8 0e 00 00 00               	callq	0x32c <.text+0xcc>
+     31e: 48 8b d3                     	movq	%rbx, %rdx
+     321: e8 ce 00 00 00               	callq	0x3f4 <.text+0x194>
+     326: 48 83 c4 20                  	addq	$0x20, %rsp
+     32a: 5b                           	popq	%rbx
+     32b: c3                           	retq
+     32c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+     331: 57                           	pushq	%rdi
+     332: 48 83 ec 20                  	subq	$0x20, %rsp
+     336: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     33a: 48 89 05 f7 16 00 00         	movq	%rax, 0x16f7(%rip)      # 0x1a38
+     341: 48 89 15 e8 16 00 00         	movq	%rdx, 0x16e8(%rip)      # 0x1a30
+     348: e8 e7 13 00 00               	callq	0x1734 <.text+0x14d4>
+     34d: e8 e2 13 00 00               	callq	0x1734 <.text+0x14d4>
+     352: 48 8b 15 5f 16 00 00         	movq	0x165f(%rip), %rdx      # 0x19b8
+     359: 41 b9 ff ff 00 00            	movl	$0xffff, %r9d           # imm = 0xFFFF
+     35f: 4c 8b 05 4a 16 00 00         	movq	0x164a(%rip), %r8       # 0x19b0
+     366: eb 0d                        	jmp	0x375 <.text+0x115>
+     368: 66 83 f9 04                  	cmpw	$0x4, %cx
+     36c: 74 12                        	je	0x380 <.text+0x120>
+     36e: 0f b7 48 02                  	movzwl	0x2(%rax), %ecx
+     372: 48 03 c1                     	addq	%rcx, %rax
+     375: 0f b7 08                     	movzwl	(%rax), %ecx
+     378: 66 41 3b c9                  	cmpw	%r9w, %cx
+     37c: 75 ea                        	jne	0x368 <.text+0x108>
+     37e: 33 c0                        	xorl	%eax, %eax
+     380: 48 85 c0                     	testq	%rax, %rax
+     383: 74 0e                        	je	0x393 <.text+0x133>
+     385: 4c 3b 40 08                  	cmpq	0x8(%rax), %r8
+     389: 75 e3                        	jne	0x36e <.text+0x10e>
+     38b: 48 3b 50 10                  	cmpq	0x10(%rax), %rdx
+     38f: 74 58                        	je	0x3e9 <.text+0x189>
+     391: eb db                        	jmp	0x36e <.text+0x10e>
+     393: e8 68 ff ff ff               	callq	0x300 <.text+0xa0>
+     398: 48 8b d8                     	movq	%rax, %rbx
+     39b: e8 50 ff ff ff               	callq	0x2f0 <.text+0x90>
+     3a0: c1 eb 09                     	shrl	$0x9, %ebx
+     3a3: 80 e3 01                     	andb	$0x1, %bl
+     3a6: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3ab: ed                           	inl	%dx, %eax
+     3ac: 8b f8                        	movl	%eax, %edi
+     3ae: 81 e7 ff ff ff 00            	andl	$0xffffff, %edi         # imm = 0xFFFFFF
+     3b4: e8 17 ff ff ff               	callq	0x2d0 <.text+0x70>
+     3b9: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3be: ed                           	inl	%dx, %eax
+     3bf: 8d 8f 6b 01 00 00            	leal	0x16b(%rdi), %ecx
+     3c5: 2b c8                        	subl	%eax, %ecx
+     3c7: 0f ba e1 17                  	btl	$0x17, %ecx
+     3cb: 72 07                        	jb	0x3d4 <.text+0x174>
+     3cd: e8 ee fe ff ff               	callq	0x2c0 <.text+0x60>
+     3d2: eb e5                        	jmp	0x3b9 <.text+0x159>
+     3d4: e8 f7 fe ff ff               	callq	0x2d0 <.text+0x70>
+     3d9: 84 db                        	testb	%bl, %bl
+     3db: 74 07                        	je	0x3e4 <.text+0x184>
+     3dd: e8 fe fe ff ff               	callq	0x2e0 <.text+0x80>
+     3e2: eb 05                        	jmp	0x3e9 <.text+0x189>
+     3e4: e8 07 ff ff ff               	callq	0x2f0 <.text+0x90>
+     3e9: 48 8b 5c 24 30               	movq	0x30(%rsp), %rbx
+     3ee: 48 83 c4 20                  	addq	$0x20, %rsp
+     3f2: 5f                           	popq	%rdi
+     3f3: c3                           	retq
+     3f4: 48 89 4c 24 08               	movq	%rcx, 0x8(%rsp)
+     3f9: 57                           	pushq	%rdi
+     3fa: 48 83 ec 30                  	subq	$0x30, %rsp
+     3fe: 48 83 3d 52 16 00 00 00      	cmpq	$0x0, 0x1652(%rip)      # 0x1a58
+     406: 48 c7 44 24 40 b1 00 00 00   	movq	$0xb1, 0x40(%rsp)
+     40f: 75 1f                        	jne	0x430 <.text+0x1d0>
+     411: 48 89 15 40 16 00 00         	movq	%rdx, 0x1640(%rip)      # 0x1a58
+     418: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     41c: 48 89 05 25 16 00 00         	movq	%rax, 0x1625(%rip)      # 0x1a48
+     423: 48 8b 42 58                  	movq	0x58(%rdx), %rax
+     427: 48 89 05 22 16 00 00         	movq	%rax, 0x1622(%rip)      # 0x1a50
+     42e: eb 07                        	jmp	0x437 <.text+0x1d7>
+     430: 48 8b 05 19 16 00 00         	movq	0x1619(%rip), %rax      # 0x1a50
+     437: 48 8d 0d 42 16 00 00         	leaq	0x1642(%rip), %rcx      # 0x1a80
+     43e: 48 89 4c 24 20               	movq	%rcx, 0x20(%rsp)
+     443: 4c 8d 4c 24 40               	leaq	0x40(%rsp), %r9
+     448: 48 8d 0d 81 15 00 00         	leaq	0x1581(%rip), %rcx      # 0x19d0
+     44f: 4c 8d 05 ca 15 00 00         	leaq	0x15ca(%rip), %r8       # 0x1a20
+     456: 48 8d 15 13 15 00 00         	leaq	0x1513(%rip), %rdx      # 0x1970
+     45d: ff 50 48                     	callq	*0x48(%rax)
+     460: 48 85 c0                     	testq	%rax, %rax
+     463: 0f 88 90 00 00 00            	js	0x4f9 <.text+0x299>
+     469: 48 8b 05 d8 15 00 00         	movq	0x15d8(%rip), %rax      # 0x1a48
+     470: 48 8d 3d b1 15 00 00         	leaq	0x15b1(%rip), %rdi      # 0x1a28
+     477: 45 33 c9                     	xorl	%r9d, %r9d
+     47a: 48 89 7c 24 20               	movq	%rdi, 0x20(%rsp)
+     47f: 4c 8d 05 82 0d 00 00         	leaq	0xd82(%rip), %r8        # 0x1208 <.text+0xfa8>
+     486: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     48b: 41 8d 51 10                  	leal	0x10(%r9), %edx
+     48f: ff 50 50                     	callq	*0x50(%rax)
+     492: 48 85 c0                     	testq	%rax, %rax
+     495: 78 62                        	js	0x4f9 <.text+0x299>
+     497: 48 8b 05 aa 15 00 00         	movq	0x15aa(%rip), %rax      # 0x1a48
+     49e: 4c 8d 05 bb 15 00 00         	leaq	0x15bb(%rip), %r8       # 0x1a60
+     4a5: 48 8b 15 7c 15 00 00         	movq	0x157c(%rip), %rdx      # 0x1a28
+     4ac: 48 8d 0d 9d 14 00 00         	leaq	0x149d(%rip), %rcx      # 0x1950
+     4b3: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+     4b9: 48 85 c0                     	testq	%rax, %rax
+     4bc: 78 3b                        	js	0x4f9 <.text+0x299>
+     4be: e8 a1 10 00 00               	callq	0x1564 <.text+0x1304>
+     4c3: 48 85 c0                     	testq	%rax, %rax
+     4c6: 78 31                        	js	0x4f9 <.text+0x299>
+     4c8: 48 8d 05 f1 14 00 00         	leaq	0x14f1(%rip), %rax      # 0x19c0
+     4cf: 48 89 7c 24 28               	movq	%rdi, 0x28(%rsp)
+     4d4: 45 33 c9                     	xorl	%r9d, %r9d
+     4d7: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     4dc: 48 8b 05 65 15 00 00         	movq	0x1565(%rip), %rax      # 0x1a48
+     4e3: 4c 8d 05 02 0e 00 00         	leaq	0xe02(%rip), %r8        # 0x12ec <.text+0x108c>
+     4ea: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     4ef: 41 8d 51 08                  	leal	0x8(%r9), %edx
+     4f3: ff 90 70 01 00 00            	callq	*0x170(%rax)
+     4f9: 48 83 c4 30                  	addq	$0x30, %rsp
+     4fd: 5f                           	popq	%rdi
+     4fe: c3                           	retq
+     4ff: cc                           	int3
+
+===== RELOCATION-AWARE DISASSEMBLY: PROTOCOL INSTALLATION =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+     470: 48 8d 3d b1 15 00 00         	leaq	0x15b1(%rip), %rdi      # 0x1a28
+     477: 45 33 c9                     	xorl	%r9d, %r9d
+     47a: 48 89 7c 24 20               	movq	%rdi, 0x20(%rsp)
+     47f: 4c 8d 05 82 0d 00 00         	leaq	0xd82(%rip), %r8        # 0x1208 <.text+0xfa8>
+     486: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     48b: 41 8d 51 10                  	leal	0x10(%r9), %edx
+     48f: ff 50 50                     	callq	*0x50(%rax)
+     492: 48 85 c0                     	testq	%rax, %rax
+     495: 78 62                        	js	0x4f9 <.text+0x299>
+     497: 48 8b 05 aa 15 00 00         	movq	0x15aa(%rip), %rax      # 0x1a48
+     49e: 4c 8d 05 bb 15 00 00         	leaq	0x15bb(%rip), %r8       # 0x1a60
+     4a5: 48 8b 15 7c 15 00 00         	movq	0x157c(%rip), %rdx      # 0x1a28
+     4ac: 48 8d 0d 9d 14 00 00         	leaq	0x149d(%rip), %rcx      # 0x1950
+     4b3: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+     4b9: 48 85 c0                     	testq	%rax, %rax
+     4bc: 78 3b                        	js	0x4f9 <.text+0x299>
+     4be: e8 a1 10 00 00               	callq	0x1564 <.text+0x1304>
+     4c3: 48 85 c0                     	testq	%rax, %rax
+     4c6: 78 31                        	js	0x4f9 <.text+0x299>
+     4c8: 48 8d 05 f1 14 00 00         	leaq	0x14f1(%rip), %rax      # 0x19c0
+     4cf: 48 89 7c 24 28               	movq	%rdi, 0x28(%rsp)
+     4d4: 45 33 c9                     	xorl	%r9d, %r9d
+     4d7: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     4dc: 48 8b 05 65 15 00 00         	movq	0x1565(%rip), %rax      # 0x1a48
+     4e3: 4c 8d 05 02 0e 00 00         	leaq	0xe02(%rip), %r8        # 0x12ec <.text+0x108c>
+     4ea: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     4ef: 41 8d 51 08                  	leal	0x8(%r9), %edx
+
+===== SECOND INSTALLATION PATH =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+    1570: 00 48 8d                     	addb	%cl, -0x73(%rax)
+    1573: 35 b0 04 00 00               	xorl	$0x4b0, %eax            # imm = 0x4B0
+    1578: 45 33 c9                     	xorl	%r9d, %r9d
+    157b: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    1580: 4c 8d 05 b1 ff ff ff         	leaq	-0x4f(%rip), %r8        # 0x1538 <.text+0x12d8>
+    1587: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+    158c: 41 8d 51 10                  	leal	0x10(%r9), %edx
+    1590: ff 50 50                     	callq	*0x50(%rax)
+    1593: 48 85 c0                     	testq	%rax, %rax
+    1596: 78 6b                        	js	0x1603 <.text+0x13a3>
+    1598: 48 8b 05 a9 04 00 00         	movq	0x4a9(%rip), %rax       # 0x1a48
+    159f: 4c 8d 05 ba 04 00 00         	leaq	0x4ba(%rip), %r8        # 0x1a60
+    15a6: 48 8b 15 7b 04 00 00         	movq	0x47b(%rip), %rdx       # 0x1a28
+    15ad: 48 8d 0d 4c 03 00 00         	leaq	0x34c(%rip), %rcx       # 0x1900
+    15b4: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    15ba: 48 8b 05 87 04 00 00         	movq	0x487(%rip), %rax       # 0x1a48
+    15c1: 4c 8d 05 78 ff ff ff         	leaq	-0x88(%rip), %r8        # 0x1540 <.text+0x12e0>
+    15c8: 45 33 c9                     	xorl	%r9d, %r9d
+    15cb: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    15d0: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+    15d5: 41 8d 51 10                  	leal	0x10(%r9), %edx
+    15d9: ff 50 50                     	callq	*0x50(%rax)
+    15dc: 48 85 c0                     	testq	%rax, %rax
+    15df: 78 22                        	js	0x1603 <.text+0x13a3>
+    15e1: 48 8b 05 60 04 00 00         	movq	0x460(%rip), %rax       # 0x1a48
+    15e8: 4c 8d 05 71 04 00 00         	leaq	0x471(%rip), %r8        # 0x1a60
+    15ef: 48 8b 15 32 04 00 00         	movq	0x432(%rip), %rdx       # 0x1a28
+    15f6: 48 8d 0d 33 03 00 00         	leaq	0x333(%rip), %rcx       # 0x1930
+    15fd: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    1603: 48 83 c4 30                  	addq	$0x30, %rsp
+    1607: 5e                           	popq	%rsi
+    1608: c3                           	retq
+    1609: cc                           	int3
+    160a: cc                           	int3
+    160b: cc                           	int3
+    160c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+
+===== DATA AROUND PROTOCOL GUID AND GLOBALS =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+Contents of section .text:
+ 0260 56574889 d64889cf 4e8d4c06 ff4839fe  VWH..H..N.L..H9.
+ 0270 4889f873 054939f9 73104c89 c14983e0  H..s.I9.s.L..I..
+ 0280 0748c1e9 03f348a5 eb094c89 ce4a8d7c  .H....H...L..J.|
+ 0290 07fffd4c 89c1f3a4 fc5f5ec3 cccccccc  ...L....._^.....
+ 02a0 57514831 c04889cf 4889d148 c1e90348  WQH1.H..H..H...H
+ 02b0 83e207f3 48ab89d1 f3aa585f c3cccccc  ....H.....X_....
+ 02c0 f390c3cc cccccccc cccccccc cccccccc  ................
+ 02d0 0f3148c1 e2204809 d0c3cccc cccccccc  .1H.. H.........
+ 02e0 fbc3cccc cccccccc cccccccc cccccccc  ................
+ 02f0 fac3cccc cccccccc cccccccc cccccccc  ................
+ 0300 9c58c3cc cccccccc cccccccc cccccccc  .X..............
+ 0310 40534883 ec20488b dae80e00 0000488b  @SH.. H.......H.
+ 0320 d3e8ce00 00004883 c4205bc3 48895c24  ......H.. [.H.\$
+ 0330 08574883 ec20488b 42604889 05f71600  .WH.. H.B`H.....
+ 0340 00488915 e8160000 e8e71300 00e8e213  .H..............
+ 0350 0000488b 155f1600 0041b9ff ff00004c  ..H.._...A.....L
+ 0360 8b054a16 0000eb0d 6683f904 74120fb7  ..J.....f...t...
+ 0370 48024803 c10fb708 66413bc9 75ea33c0  H.H.....fA;.u.3.
+ 0380 4885c074 0e4c3b40 0875e348 3b501074  H..t.L;@.u.H;P.t
+ 0390 58ebdbe8 68ffffff 488bd8e8 50ffffff  X...h...H...P...
+ 03a0 c1eb0980 e301ba08 180000ed 8bf881e7  ................
+ 03b0 ffffff00 e817ffff ffba0818 0000ed8d  ................
+ 03c0 8f6b0100 002bc80f bae11772 07e8eefe  .k...+.....r....
+ 03d0 ffffebe5 e8f7feff ff84db74 07e8fefe  ...........t....
+ 03e0 ffffeb05 e807ffff ff488b5c 24304883  .........H.\$0H.
+ 03f0 c4205fc3 48894c24 08574883 ec304883  . _.H.L$.WH..0H.
+ 0400 3d521600 000048c7 442440b1 00000075  =R....H.D$@....u
+ 0410 1f488915 40160000 488b4260 48890525  .H..@...H.B`H..%
+ 0420 16000048 8b425848 89052216 0000eb07  ...H.BXH..".....
+ 0430 488b0519 16000048 8d0d4216 00004889  H......H..B...H.
+ 0440 4c24204c 8d4c2440 488d0d81 1500004c  L$ L.L$@H......L
+ 0450 8d05ca15 0000488d 15131500 00ff5048  ......H.......PH
+ 0460 4885c00f 88900000 00488b05 d8150000  H........H......
+ 0470 488d3db1 15000045 33c94889 7c24204c  H.=....E3.H.|$ L
+ 0480 8d05820d 0000b900 02000041 8d5110ff  ...........A.Q..
+ 0490 50504885 c0786248 8b05aa15 00004c8d  PPH..xbH......L.
+ 04a0 05bb1500 00488b15 7c150000 488d0d9d  .....H..|...H...
+ 04b0 140000ff 90a80000 004885c0 783be8a1  .........H..x;..
+ 04c0 10000048 85c07831 488d05f1 14000048  ...H..x1H......H
+ 04d0 897c2428 4533c948 89442420 488b0565  .|$(E3.H.D$ H..e
+ 04e0 1500004c 8d05020e 0000b900 02000041  ...L...........A
+ 04f0 8d5108ff 90700100 004883c4 305fc3cc  .Q...p...H..0_..
+ 0500 48895424 10555357 488bec48 83ec4048  H.T$.USWH..H..@H
+ 0510 8d453045 33c04889 4424204c 8d4d2848  .E0E3.H.D$ L.M(H
+ 0520 8b052215 0000488d 15331400 00408af9  .."...H..3...@..
+ 0530 418d4802 ff903801 00004885 c00f88bc  A.H...8...H.....
+ 0540 00000033 db48395d 280f869d 00000048  ...3.H9](......H
+ 0550 8b4d304c 8d453848 8b05ea14 0000488d  .M0L.E8H......H.
+ 0560 15fb1300 00488b0c d9ff9098 00000048  .....H.........H
+ 0570 85c0786b 488d45f0 41b90400 00004889  ..xkH.E.A.....H.
+ 0580 44242045 33c0488b 4538488b c8418d51  D$ E3.H.E8H..A.Q
+ 0590 feff5030 4885c078 468a45fb 8a4dfa40  ..P0H..xF.E..M.@
+ 05a0 80ff1175 093c0275 3680f980 745b4080  ...u.<.u6...t[@.
+ 05b0 ff107508 3c027527 84c9744d 4080ff16  ..u.<.u'..tM@...
+ 05c0 75093c0d 751980f9 40743e40 80ff1475  u.<.u...@t>@...u
+ 05d0 0e84c075 0a84c975 06807dfc ff742a48  ...u...u..}..t*H
+ 05e0 ffc3483b 5d280f82 63ffffff 488b4d30  ..H;](..c...H.M0
+ 05f0 4885c974 0a488b05 4c140000 ff504832  H..t.H..L....PH2
+ 0600 c04883c4 405f5b5d c3b001eb f4cccccc  .H..@_[]........
+ 0610 40555357 488bec48 83ec3048 83653800  @USWH..H..0H.e8.
+ 0620 408af948 83652800 48836530 0080f9ff  @..H.e(.H.e0....
+ 0630 7507b001 e9b50000 00488d45 284533c0  u........H.E(E3.
+ 0640 48894424 204c8d4d 38488b05 f8130000  H.D$ L.M8H......
+ 0650 488d1529 13000041 8d4802ff 90380100  H..)...A.H...8..
+ 0660 004885c0 0f888200 000033db 48395d38  .H........3.H9]8
+ 0670 7667488b 4d284c8d 4530488b 05c71300  vgH.M(L.E0H.....
+ 0680 00488d15 b8120000 488b0cd9 ff909800  .H......H.......
+ 0690 00004885 c0783948 8b553080 3a7f7506  ..H..x9H.U0.:.u.
+ 06a0 807a01ff 742a803a 03750c80 7a010575  .z..t*.:.u..z..u
+ 06b0 06403a7a 04743f0f b64a030f b6420248  .@:z.t?..J...B.H
+ 06c0 c1e10848 03c2488d 14084889 5530ebcb  ...H..H...H.U0..
+ 06d0 48ffc348 3b5d3872 99488b4d 284885c9  H..H;]8r.H.M(H..
+ 06e0 740a488b 055f1300 00ff5048 32c04883  t.H.._....PH2.H.
+ 06f0 c4305f5b 5dc3488b 4d284885 c90f842f  .0_[].H.M(H..../
+ 0700 ffffff48 8b053e13 0000ff50 48e920ff  ...H..>....PH. .
+ 0710 ffffcccc 88542410 55535657 41544155  .....T$.USVWATAU
+ 0720 41564157 488dac24 f8fcffff 4881ec08  AVAWH..$....H...
+ 0730 0400004c 8be966c7 45a00001 33db66c7  ...L..f.E...3.f.
+ 0740 45c00002 4c8d4162 48895c24 304883c1  E...L.AbH.\$0H..
+ 0750 61889d50 03000049 8d456688 9d680300  a..P...I.Ef..h..
+ 0760 00488945 a88d5301 498d4565 889d6003  .H.E..S.I.Ee..`.
+ 0770 00004889 45b04d8d 7564498d 45684889  ..H.E.M.udI.EhH.
+ 0780 5c245048 8945c844 8ae3498d 45674889  \$PH.E.D..I.EgH.
+ 0790 5c244848 8945d049 8d456348 8945f049  \$HH.E.I.EcH.E.I
+ 07a0 8d456a48 89450849 8d456948 89451049  .EjH.E.I.EiH.E.I
+ 07b0 8d456c48 89452849 8d456b48 89453049  .ElH.E(I.EkH.E0I
+ 07c0 8d456e48 89454849 8d456d48 89455049  .EnH.EHI.EmH.EPI
+ 07d0 8d457448 89456849 8d457348 89457049  .EtH.EhI.EsH.EpI
+ 07e0 8d457048 89858800 0000498d 456f4889  .EpH......I.EoH.
+ 07f0 85900000 00498d45 72488985 a8000000  .....I.ErH......
+ 0800 498d4571 488985b0 00000049 8d453b48  I.EqH......I.E;H
+ 0810 8985e800 0000498d 453a4889 85f00000  ......I.E:H.....
+ 0820 0066895d 804c8945 8848894d 90885d98  .f.].L.E.H.M..].
+ 0830 885db888 55d866c7 45e00003 4c8975e8  .]..U.f.E...L.u.
+ 0840 8855f866 c7450000 04885518 66c74520  .U.f.E....U.f.E 
+ 0850 00058855 3866c745 40000788 555866c7  ...U8f.E@...UXf.
+ 0860 4560000c 88557866 c7858000 00000008  E`...Uxf........
+ 0870 889d9800 000066c7 85a00000 00000a88  ......f.........
+ 0880 9db80000 0066c785 c0000000 000d4c89  .....f........L.
+ 0890 85c80000 0048898d d0000000 889dd800  .....H..........
+ 08a0 000066c7 85e00000 00010e88 9df80000  ..f.............
+ 08b0 0066c785 00010000 010f498d 453d8895  .f........I.E=..
+ 08c0 18010000 48898508 0100004d 8d7d3749  ....H......M.}7I
+ 08d0 8d453c66 c7852001 00000210 48898510  .E<f.. .....H...
+ 08e0 01000049 8d754e49 8d453588 95380100  ...I.uNI.E5..8..
+ 08f0 00488985 28010000 8d7b1c49 8d453466  .H..(....{.I.E4f
+ 0900 c7854001 00000211 48898530 01000049  ..@.....H..0...I
+ 0910 8d453648 89855001 0000498d 454d4889  .E6H..P...I.EMH.
+ 0920 85700100 00498d45 4a488985 88010000  .p...I.EJH......
+ 0930 498d4549 48898590 01000049 8d454c48  I.EIH......I.ELH
+ 0940 8985a801 0000498d 454b4889 85b00100  ......I.EKH.....
+ 0950 00498d45 3f488985 c8010000 498d453e  .I.E?H......I.E>
+ 0960 488985d0 01000049 8d454348 8985e801  H......I.ECH....
+ 0970 0000498d 45424889 85f00100 00498d45  ..I.EBH......I.E
+ 0980 39488985 08020000 498d4538 48898510  9H......I.E8H...
+ 0990 02000049 8d455048 89852802 0000498d  ...I.EPH..(...I.
+ 09a0 454f4889 85300200 00498d45 52488985  EOH..0...I.ERH..
+ 09b0 48020000 498d4551 48898550 02000049  H...I.EQH..P...I
+ 09c0 8d454148 89856802 0000498d 45404889  .EAH..h...I.E@H.
+ 09d0 85700200 00498d45 5a488985 88020000  .p...I.EZH......
+ 09e0 498d4559 48898590 02000049 8d45544c  I.EYH......I.ETL
+ 09f0 89bd4801 0000889d 58010000 66c78560  ..H.....X...f..`
+ 0a00 01000002 134889b5 68010000 889d7801  .....H..h.....x.
+ 0a10 000066c7 85800100 00021588 95980100  ..f.............
+ 0a20 0066c785 a0010000 02168895 b8010000  .f..............
+ 0a30 66c785c0 01000002 148895d8 01000066  f..............f
+ 0a40 c785e001 0000021a 8895f801 000066c7  ..............f.
+ 0a50 85000200 00031b88 9d180200 0066c785  .............f..
+ 0a60 20020000 031c4889 7c247088 95380200   .....H.|$p..8..
+ 0a70 0066c785 40020000 031d889d 58020000  .f..@.......X...
+ 0a80 66c78560 02000004 1f889578 02000066  f..`.......x...f
+ 0a90 c7858002 00000520 889d9802 000066c7  ....... ......f.
+ 0aa0 85a00200 00062148 8985a802 00004c8d  ......!H......L.
+ 0ab0 4c246049 8d455388 9db80200 00488985  L$`I.ES......H..
+ 0ac0 b0020000 488d15b5 0e000049 8d455666  ....H......I.EVf
+ 0ad0 c785c002 00000622 488985c8 0200008d  ......."H.......
+ 0ae0 4b02498d 4555889d d8020000 488985d0  K.I.EU......H...
+ 0af0 02000045 33c0498d 455866c7 85e00200  ...E3.I.EXf.....
+ 0b00 00062348 8985e802 0000498d 45574889  ..#H......I.EWH.
+ 0b10 85f00200 00488d44 24684889 44242048  .....H.D$hH.D$ H
+ 0b20 8b05220f 0000889d f8020000 48895c24  ..".........H.\$
+ 0b30 6048895c 24684889 5c2458ff 90380100  `H.\$hH.\$X..8..
+ 0b40 004885c0 0f888e00 00008bfb 48395c24  .H..........H9\$
+ 0b50 60766c44 8d630148 8b4c2468 4c8d4424  `vlD.c.H.L$hL.D$
+ 0b60 58488b05 e00e0000 488d15d1 0d000048  XH......H......H
+ 0b70 8b0cf9ff 90980000 004885c0 7834488b  .........H..x4H.
+ 0b80 54245880 3a7f7506 807a01ff 7424803a  T$X.:.u..z..t$.:
+ 0b90 03750680 7a010574 190fb64a 030fb642  .u..z..t...J...B
+ 0ba0 0248c1e1 084803d0 4803d148 89542458  .H...H..H..H.T$X
+ 0bb0 ebd14903 fc483b7c 2460729b 448ae348  ..I..H;|$`r.D..H
+ 0bc0 8b4c2468 4885c974 0a488b05 780e0000  .L$hH..t.H..x...
+ 0bd0 ff5048bf 1c000000 80bd5803 00000275  .PH.......X....u
+ 0be0 7d488b05 600e0000 4c8d4424 4833d248  }H..`...L.D$H3.H
+ 0bf0 8d0d2a0d 0000ff90 40010000 48898550  ..*.....@...H..P
+ 0c00 0300004c 8bc04885 c0784b48 8b4c2448  ...L..H..xKH.L$H
+ 0c10 488b8570 01000048 8b11418a 0f884a19  H..p...H..A...J.
+ 0c20 488b4c24 48488b11 418a0e88 4a1a3818  H.L$HH..A...J.8.
+ 0c30 752441b8 01000000 488b4424 48488b08  u$A.....H.D$HH..
+ 0c40 8a068844 0b194903 d84883fb 027ce94c  ...D..I..H...|.L
+ 0c50 8b855003 0000498b c0e94004 0000448a  ..P...I...@...D.
+ 0c60 bd580300 004584ff 75524c8b c7488d4d  .X...E..uRL..H.M
+ 0c70 90bf0100 0000488b 41f84038 38753244  ......H.A.@88u2D
+ 0c80 8a49f18a d3c74424 3c0c1a20 09c64424  .I....D$<.. ..D$
+ 0c90 400b0fb6 c244384c 043c7410 4002d780  @....D8L.<t.@...
+ 0ca0 fa0572ee 488b0140 8838eb05 488b0188  ..r.H..@.8..H...
+ 0cb0 184883c1 204c2bc7 75bceb05 bf010000  .H.. L+.u.......
+ 0cc0 00488b05 800d0000 4c8d4424 3033d248  .H......L.D$03.H
+ 0cd0 8d0dca0c 0000ff90 40010000 4885c00f  ........@...H...
+ 0ce0 88b90300 004c8b54 24304183 3a0c0f85  .....L.T$0A.:...
+ 0cf0 aa030000 33c94c8d 4c245045 33c033d2  ....3.L.L$PE3.3.
+ 0d00 41ff92c8 00000048 85c00f88 8e030000  A......H........
+ 0d10 48395c24 50750f48 b8010000 00000000  H9\$Pu.H........
+ 0d20 80e97803 00000fb7 d341bbff 00000048  ..x......A.....H
+ 0d30 8b442450 0fb7ca44 385c4801 74096603  .D$P...D8\H.t.f.
+ 0d40 d766413b d372e848 8d7d9044 0fb7f3b8  .fA;.r.H.}.D....
+ 0d50 01000000 4c8b5424 50410fb7 d6458a44  ....L.T$PA...E.D
+ 0d60 5201453a c3750a45 381c520f 84c40200  R.E:.u.E8.R.....
+ 0d70 00408a77 f1443ac6 0f85a802 00000fb6  .@.w.D:.........
+ 0d80 4ff0410f b6c7c1e0 060bc883 f9400f87  O.A..........@..
+ 0d90 f1010000 0f841001 000085c9 0f849100  ................
+ 0da0 000083e9 01747083 e901743b 83e90174  .....tp...t;...t
+ 0db0 1783e901 0f846702 000083e9 01741383  ......g......t..
+ 0dc0 f9010f85 59020000 488b0788 18e94f02  ....Y...H.....O.
+ 0dd0 0000488b 074080fe 2075f041 80c40144  ..H..@.. u.A...D
+ 0de0 8820e93a 020000b8 01000000 38470875  . .:........8G.u
+ 0df0 08418ac8 e807f7ff ff84c074 05488b07  .A.........t.H..
+ 0e00 88184080 fe160f85 15020000 488b07c6  ..@.........H...
+ 0e10 0001e90a 020000b8 01000000 38470875  ............8G.u
+ 0e20 08418ac8 e8e30700 0084c00f 84f00100  .A..............
+ 0e30 00eb95b8 01000000 38470875 09418a0c  ........8G.u.A..
+ 0e40 52e8caf7 ffff84c0 744d488b 07400fb6  R.......tMH..@..
+ 0e50 ce83e909 743083e9 02741a83 f9017404  ....t0...t....t.
+ 0e60 8818eb33 8a8d5003 000080c1 01888d50  ...3..P........P
+ 0e70 030000eb 208a8d60 03000080 c101888d  .... ..`........
+ 0e80 60030000 eb0f8a8d 68030000 80c10188  `.......h.......
+ 0e90 8d680300 008808b8 01000000 403af00f  .h..........@:..
+ 0ea0 85810100 00e91eff ffff488b 47f8418a  ..........H.G.A.
+ 0eb0 1452400f b6ce448a 00418a45 60f6d845  .R@...D..A.E`..E
+ 0ec0 1adb4522 d883e909 0f848600 0000b802  ..E"............
+ 0ed0 0000002b c8744f83 e901741c 4533c945  ...+.tO...t.E3.E
+ 0ee0 8ac383f9 0174078b c8e92801 0000b903  .....t....(.....
+ 0ef0 000000e9 1e010000 408ab550 0300008b  ........@..P....
+ 0f00 c8488b44 24304402 c64533c9 ff90c800  .H.D$0D..E3.....
+ 0f10 0000b801 00000040 02f04088 b5500300  .......@..@..P..
+ 0f20 00e90001 0000408a b5600300 008bc848  ......@..`.....H
+ 0f30 8b442430 4402c645 33c9ff90 c8000000  .D$0D..E3.......
+ 0f40 b8010000 004002f0 4088b560 030000e9  .....@..@..`....
+ 0f50 d2000000 488b4424 30b90200 0000408a  ....H.D$0.....@.
+ 0f60 b5680300 004533c9 4402c6ff 90c80000  .h...E3.D.......
+ 0f70 00b80100 00004002 f04088b5 68030000  ......@..@..h...
+ 0f80 e9a10000 0083e941 747983e9 01746d83  .......Aty...tm.
+ 0f90 e9017461 83e90174 5583e901 741f83f9  ..ta...tU...t...
+ 0fa0 01757e40 0fb6ce83 e921740a 83e90174  .u~@.....!t....t
+ 0fb0 0583f901 756bb90a 000000eb 4b4080fe  ....uk......K@..
+ 0fc0 20755e48 8b47f8b9 09000000 418a1452   u^H.G......A..R
+ 0fd0 4533c944 8a00488b 44243045 02c4ff90  E3.D..H.D$0E....
+ 0fe0 c8000000 b8010000 004402e0 eb38b908  .........D...8..
+ 0ff0 000000eb 13b90700 0000eb0c b9060000  ................
+ 1000 00eb05b9 05000000 488b47f8 4533c941  ........H.G.E3.A
+ 1010 8a145244 8a00488b 442430ff 90c80000  ..RD..H.D$0.....
+ 1020 00b80100 00006644 03f041bb ff000000  ......fD..A.....
+ 1030 e91ffdff ff4883c7 20ba0100 00004829  .....H.. .....H)
+ 1040 5424700f 8502fdff ff443afa 751c488b  T$p......D:.u.H.
+ 1050 4424308b ca458a45 604533c9 418ad3ff  D$0..E.E`E3.A...
+ 1060 90c80000 00ba0100 00004138 5d4d7504  ..........A8]Mu.
+ 1070 41885536 488b05d5 09000048 8d15ee08  A.U6H......H....
+ 1080 0000448b 05970900 00488d0d 40090000  ..D......H..@...
+ 1090 41b9b100 00004c89 6c2420ff 50584881  A.....L.l$ .PXH.
+ 10a0 c4080400 00415f41 5e415d41 5c5f5e5b  .....A_A^A]A\_^[
+ 10b0 5dc3cccc 4055488d ac2450ff ffff4881  ]...@UH..$P...H.
+ 10c0 ecb00100 0083a5c0 00000000 4c8d8dd0  ............L...
+ 10d0 000000b8 b1000000 4c8d0541 09000048  ........L..A...H
+ 10e0 8985d000 0000488d 15830800 00488985  ......H......H..
+ 10f0 c8000000 488d0dd5 08000048 8d442430  ....H......H.D$0
+ 1100 48894424 20488b05 44090000 ff504848  H.D$ H..D....PHH
+ 1110 85c07879 488d4424 30ba8000 00000f10  ..xyH.D$0.......
+ 1120 00488d4d f00f1048 100f1101 0f104020  .H.M...H......@ 
+ 1130 0f114910 0f104830 0f114120 0f104040  ..I...H0..A ..@@
+ 1140 0f114930 0f104850 0f114140 0f104060  ..I0..HP..A@..@`
+ 1150 0f114950 0f114160 4803ca0f 10407048  ..IP..A`H....@pH
+ 1160 03c2b201 0f1141f0 0f10080f 1040100f  ......A......@..
+ 1170 11090f10 48208a40 300f1141 100f1149  ....H .@0..A...I
+ 1180 20884130 488d4df0 e887f5ff ff488d44   .A0H.M......H.D
+ 1190 24304889 4424204c 8d8dc800 0000488b  $0H.D$ L......H.
+ 11a0 05ab0800 004c8d85 c0000000 488d15bd  .....L......H...
+ 11b0 07000048 8d0d1608 0000ff50 48807c24  ...H.......PH.|$
+ 11c0 6300753a 4885c078 354c8b8d c8000000  c.u:H..x5L......
+ 11d0 488d4424 30448b85 c0000000 488d158d  H.D$0D......H...
+ 11e0 07000048 89442420 488d0de1 07000048  ...H.D$ H......H
+ 11f0 8b055a08 0000c644 246301ff 50584881  ..Z....D$c..PXH.
+ 1200 c4b00100 005dc3cc 488bc448 89580857  .....]..H..H.X.W
+ 1210 4881ecf0 00000048 c74018b1 0000004c  H......H.@.....L
+ 1220 8d481848 8b052608 0000488d 1d4f0800  .H.H..&...H..O..
+ 1230 00488bf9 48895c24 204c8d05 e0070000  .H..H.\$ L......
+ 1240 488d1529 07000048 8d0d8207 0000ff50  H..)...H.......P
+ 1250 484885c0 78760f10 03488d4c 2430b880  HH..xv...H.L$0..
+ 1260 0000000f 104b1033 d20f1101 0f104320  .....K.3......C 
+ 1270 0f114910 0f104b30 0f114120 0f104340  ..I...K0..A ..C@
+ 1280 0f114930 0f104b50 0f114140 0f104360  ..I0..KP..A@..C`
+ 1290 0f114950 0f114160 4803c80f 10437048  ..IP..A`H....CpH
+ 12a0 03d80f11 41f00f10 0b8a4330 0f104310  ....A.....C0..C.
+ 12b0 0f11090f 104b200f 1141100f 11492088  .....K ..A...I .
+ 12c0 4130488d 4c2430e8 48f4ffff 488b0575  A0H.L$0.H...H..u
+ 12d0 07000048 8bcfff50 70488b9c 24000100  ...H...PpH..$...
+ 12e0 004881c4 f0000000 5fc3cccc 48895c24  .H......_...H.\$
+ 12f0 0848897c 24105548 8dac2450 ffffff48  .H.|$.UH..$P...H
+ 1300 81ecb001 000083a5 d0000000 00488d44  .............H.D
+ 1310 24304889 4424204c 8d8dd800 0000488b  $0H.D$ L......H.
+ 1320 052b0700 004c8d85 d0000000 488bd948  .+...L......H..H
+ 1330 c785d800 0000b100 0000488d 152f0600  ..........H../..
+ 1340 00488d0d 88060000 ff504880 7c246300  .H.......PH.|$c.
+ 1350 bf800000 000f8544 01000048 85c00f88  .......D...H....
+ 1360 3b010000 c6442463 01488d44 24300f10  ;....D$c.H.D$0..
+ 1370 00488d4d f033d20f 1048100f 11010f10  .H.M.3...H......
+ 1380 40200f11 49100f10 48300f11 41200f10  @ ..I...H0..A ..
+ 1390 40400f11 49300f10 48500f11 41400f10  @@..I0..HP..A@..
+ 13a0 40600f11 49500f10 48704803 c70f1141  @`..IP..HpH....A
+ 13b0 604803cf 0f10000f 1149f00f 1048100f  `H.......I...H..
+ 13c0 11010f10 40208a40 300f1149 100f1141  ....@ .@0..I...A
+ 13d0 20884130 488d4df0 e837f3ff ff4885c0   .A0H.M..7...H..
+ 13e0 0f883a01 0000488d 442430b2 010f1000  ..:...H.D$0.....
+ 13f0 4c8d45f0 0f104810 488d4df0 410f1100  L.E...H.H.M.A...
+ 1400 0f104020 410f1148 100f1048 30410f11  ..@ A..H...H0A..
+ 1410 40200f10 4040410f 1148300f 10485041  @ ..@@A..H0..HPA
+ 1420 0f114040 0f104060 410f1148 500f1048  ..@@..@`A..HP..H
+ 1430 704803c7 410f1140 604c03c7 0f100041  pH..A..@`L.....A
+ 1440 0f1148f0 0f104810 410f1100 0f104020  ..H...H.A.....@ 
+ 1450 8a403041 0f114810 410f1140 20418840  .@0A..H.A..@ A.@
+ 1460 30e8aef2 ffff4885 c00f88b1 0000004c  0.....H........L
+ 1470 8b8dd800 0000488d 44243044 8b85d000  ......H.D$0D....
+ 1480 0000488d 15e70400 00488944 2420488d  ..H......H.D$ H.
+ 1490 0d3b0500 00488b05 b4050000 ff505848  .;...H.......PXH
+ 14a0 8d442430 b2020f10 00488d4d f00f1048  .D$0.....H.M...H
+ 14b0 100f1101 0f104020 0f114910 0f104830  ......@ ..I...H0
+ 14c0 0f114120 0f104040 0f114930 0f104850  ..A ..@@..I0..HP
+ 14d0 0f114140 0f104060 0f114950 0f104870  ..A@..@`..IP..Hp
+ 14e0 4803c70f 11416048 03cf0f10 000f1149  H....A`H.......I
+ 14f0 f00f1048 100f1101 0f104020 8a40300f  ...H......@ .@0.
+ 1500 1149100f 11412088 4130488d 4df0e801  .I...A .A0H.M...
+ 1510 f2ffff48 8b052e05 0000488b cbff5070  ...H......H...Pp
+ 1520 4c8d9c24 b0010000 498b5b10 498b7b18  L..$....I.[.I.{.
+ 1530 498be35d c3cccccc e977fbff ffcccccc  I..].....w......
+ 1540 40534883 ec20488b d9e866fb ffff488b  @SH.. H...f...H.
+ 1550 05f30400 00488bcb 4883c420 5b48ff60  .....H..H.. [H.`
+ 1560 70cccccc 40564883 ec30488b 05d70400  p...@VH..0H.....
+ 1570 00488d35 b0040000 4533c948 89742420  .H.5....E3.H.t$ 
+ 1580 4c8d05b1 ffffffb9 00020000 418d5110  L...........A.Q.
+ 1590 ff505048 85c0786b 488b05a9 0400004c  .PPH..xkH......L
+ 15a0 8d05ba04 0000488b 157b0400 00488d0d  ......H..{...H..
+ 15b0 4c030000 ff90a800 0000488b 05870400  L.........H.....
+ 15c0 004c8d05 78ffffff 4533c948 89742420  .L..x...E3.H.t$ 
+ 15d0 b9000200 00418d51 10ff5050 4885c078  .....A.Q..PPH..x
+ 15e0 22488b05 60040000 4c8d0571 04000048  "H..`...L..q...H
+ 15f0 8b153204 0000488d 0d330300 00ff90a8  ..2...H..3......
+ 1600 00000048 83c4305e c3cccccc 48895c24  ...H..0^....H.\$
+ 1610 08555657 488bec48 83ec5033 f6488d45  .UVWH..H..P3.H.E
+ 1620 f8488944 24204c8d 4df0488b 05170400  .H.D$ L.M.H.....
+ 1630 00488d15 d8020000 408af948 8975e045  .H......@..H.u.E
+ 1640 33c08975 288d4e02 488975e8 89753089  3..u(.N.H.u..u0.
+ 1650 7538ff90 38010000 4885c00f 88bd0000  u8..8...H.......
+ 1660 00408ade 483975f0 0f86b000 00008bc6  .@..H9u.........
+ 1670 488b4df8 4c8d45e8 488d1591 02000048  H.M.L.E.H......H
+ 1680 8b0cc148 8b05be03 0000ff90 98000000  ...H............
+ 1690 4885c078 7a488b45 e84c8d45 30488d55  H..xzH.E.L.E0H.U
+ 16a0 38488bc8 ff502848 85c07863 488b0595  8H...P(H..xcH...
+ 16b0 0300004c 8d45e0ba 00020000 b9040000  ...L.E..........
+ 16c0 00ff5040 4885c078 46488b05 78030000  ..P@H..xFH..x...
+ 16d0 4533c048 8b4de0ba 00020000 ff906801  E3.H.M........h.
+ 16e0 0000488b 45e84c8d 4528488b 55e0488b  ..H.E.L.E(H.U.H.
+ 16f0 c8c74528 00020000 ff501848 85c0780f  ..E(.....P.H..x.
+ 1700 488b45e0 6639307d 064080ff 0f741efe  H.E.f90}.@...t..
+ 1710 c30fb6c3 483b45f0 0f8252ff ffff32c0  ....H;E...R...2.
+ 1720 488b5c24 704883c4 505f5e5d c3b001eb  H.\$pH..P_^]....
+ 1730 efcccccc 488b0d05 03000033 c04885c9  ....H......3.H..
+ 1740 7557488b 15e70200 008bc848 8905ee02  uWH........H....
+ 1750 00004c8b 42684d85 c0743e4c 8b4a704c  ..L.BhM..t>L.JpL
+ 1760 8b153202 0000498b d14c8b1d 20020000  ..2...I..L.. ...
+ 1770 4c3b1a75 064c3b52 08740e48 ffc04883  L;.u.L;R.t.H..H.
+ 1780 c218493b c07312eb e7488d04 40498b4c  ..I;.s...H..@I.L
+ 1790 c1104889 0da70200 00488bc1 c3cccccc  ..H......H......
+ 17a0 0f3148c1 e220480b c2c3cccc cccccccc  .1H.. H.........
+ 17b0 534c8b5c 24304d8b d14d8bc8 4c8bc28b  SL.\$0M..M..L...
+ 17c0 c1418b0a 0fa24d0b c0740341 89004d0b  .A....M..t.A..M.
+ 17d0 c9740341 89194d0b d2740341 890a4d0b  .t.A..M..t.A..M.
+ 17e0 db740341 89135bc3 cccccccc cccccccc  .t.A..[.........
+ 17f0 57535148 8bf9488b ca498bc0 8ae0668b  WSQH..H..I....f.
+ 1800 d848c1e0 10668bc3 4883f904 722b488b  .H...f..H...r+H.
+ 1810 d74883e2 03741248 f7da4883 c2044887  .H...t.H..H...H.
+ 1820 ca482bd1 f3aa488b ca488bd1 48c1e902  .H+...H..H..H...
+ 1830 f3ab4883 e203488b caf3aa58 5b5fc3cc  ..H...H....X[_..
+ 1840 57565366 9c51488b f2488bf9 498bc8b2  WVSf.QH..H..I...
+ 1850 00488bc6 482bc773 16488d1c 3148f7d8  .H..H+.s.H..1H..
+ 1860 483bdf72 0a488bf3 488d3c39 b201fd48  H;.r.H..H.<9...H
+ 1870 83f90872 684883f8 08726248 8bc6488b  ...rhH...rbH..H.
+ 1880 df4883e0 074883e3 0784d274 0648ffce  .H...H.....t.H..
+ 1890 48ffcf48 3bc3751a 4885c074 1584d275  H..H;.u.H..t...u
+ 18a0 0748f7d8 4883c008 4891482b c1f3a448  .H..H...H.H+...H
+ 18b0 8bc884d2 74084883 ee074883 ef07488b  ....t.H...H...H.
+ 18c0 c148c1e9 03f348a5 4883e007 741b84d2  .H....H.H...t...
+ 18d0 74084883 c6084883 c708488b c884d274  t.H...H...H....t
+ 18e0 0648ffce 48ffcff3 a458669d 5b5e5fc3  .H..H....Xf.[^_.
+Contents of section .data:
+ 1900 af5a5bbc a65ae64c 9bc8807e 3816080d  .Z[..Z.L...~8...
+ 1910 7fa632d4 dc144b48 b3bb3f02 91849327  ..2...KH..?....'
+ 1920 61987661 63aece4d 8d482da8 31a4b53c  a.vac..M.H-.1..<
+ 1930 83252fca da64a745 9b0409ba 5b9a6900  .%/..d.E....[.i.
+ 1940 916e5709 3f6dd211 8e3900a0 c969723b  .nW.?m...9...ir;
+ 1950 3fb4b6d0 c3ab6743 819cf783 6adf4970  ?.....gC....j.Ip
+ 1960 00b2f54c b868a54c 9eecb23e 3f50029a  ...L.h.L...>?P..
+ 1970 0a2263d7 1482104f 8658de40 ef1769e1  ."c....O.X.@..i.
+ 1980 d6682f2b d20ccf44 8e8bbba2 0b1b5b75  .h/+...D......[u
+ 1990 4cf23977 d793d411 9a3a0090 273fc14d  L.9w.....:..'?.M
+ 19a0 04efda3d c353374f bc84a7cc e3b2c823  ...=.S7O.......#
+ 19b0 f654ca3f a2e1204b be76926b 4b48bfaa  .T.?.. K.v.kKH..
+ 19c0 b38fe87c d74b7946 87a8a8d8 dee50d2b  ...|.KyF.......+
+ 19d0 41007300 75007300 53006500 74007500  A.s.u.s.S.e.t.u.
+ 19e0 70004900 74006500 6d005600 61007200  p.I.t.e.m.V.a.r.
+ 19f0 69006100 62006c00 65000000 00000000  i.a.b.l.e.......
+ 1a00 00000000 00000000 00000000 00000000  ................
+ 1a10 00000000 00000000 00000000 00000000  ................
+ 1a20 00000000 00000000 00000000 00000000  ................
+ 1a30 00000000 00000000 00000000 00000000  ................
+ 1a40 00000000 00000000 00000000 00000000  ................
+ 1a50 00000000 00000000 00000000 00000000  ................
+ 1a60 00000000 00000000 00000000 00000000  ................
+ 1a70 00000000 00000000 00000000 00000000  ................
+ 1a80 00000000 00000000 00000000 00000000  ................
+ 1a90 00000000 00000000 00000000 00000000  ................
+ 1aa0 00000000 00000000 00000000 00000000  ................
+ 1ab0 00000000 00000000 00000000 00000000  ................
+ 1ac0 00000000 00000000 00000000 00000000  ................
+ 1ad0 00000000 00000000 00000000 00000000  ................
+ 1ae0 00000000 00000000 00000000 00000000  ................
+ 1af0 00000000 00000000 00000000 00000000  ................
+ 1b00 00000000 00000000 00000000 00000000  ................
+ 1b10 00000000 00000000 00000000 00000000  ................
+ 1b20 00000000 00000000 00000000 00000000  ................
+ 1b30 00000000 00000000 00000000 00000000  ................
+ 1b40 00000000 00000000 00000000 00000000  ................
+ 1b50 00000000 00000000 00000000 00000000  ................
+ 1b60 00000000 00000000 00000000 00000000  ................
+ 1b70 00000000 00000000 00000000 00000000  ................
+ 1b80 00000000 00000000 00000000 00000000  ................
+ 1b90 00000000 00000000 00000000 00000000  ................
+ 1ba0 00000000 00000000 00000000 00000000  ................
+ 1bb0 00000000 00000000 00000000 00000000  ................
+ 1bc0 00000000                             ....
+Contents of section :
+ 1be0 00000000 00000000 00000000 00000000  ................
+ 1bf0 00000000 00000000 00000000 00000000  ................
+ 1c00 00000000 00000000 00000000 00000000  ................
+ 1c10 00000000 00000000 00000000 00000000  ................
+ 1c20 00000000 00000000 00000000 00000000  ................
+ 1c30 00000000 00000000 00000000 00000000  ................
+ 1c40 00000000 00000000 00000000 00000000  ................
+ 1c50 00000000 00000000 00000000 00000000  ................
+ 1c60 00000000 00000000 00000000 00000000  ................
+Contents of section .xdata:
+ 1c80 00000000 00000000 00000000 00000000  ................
+ 1c90 00000000 00000000 00000000 00000000  ................
+ 1ca0 00000000 00000000 00000000 00000000  ................
+ 1cb0 00000000 00000000 00000000 00000000  ................
+ 1cc0 00000000 00000000 00000000 00000000  ................
+ 1cd0 00000000 00000000 00000000 00000000  ................
+ 1ce0 00000000 00000000 00000000 00000000  ................
+ 1cf0 00000000 00000000 00000000 00000000  ................
+ 1d00 00000000 00000000 00000000 00000000  ................
+ 1d10 00000000                             ....

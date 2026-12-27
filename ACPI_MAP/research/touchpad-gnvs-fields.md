@@ -15,7 +15,7 @@ This note records the distinction between the GNVS touchpad fields `TPDT` / `TPD
 The DSDT declares:
 
 ```asl
-OperationRegion (GNVS, SystemMemory, 0x73E67000, 0x0D1A)
+OperationRegion (GNVS, SystemMemory, 0x73E57000, 0x0D1A)
 Field (GNVS, AnyAcc, Lock, Preserve)
 {
     ...
@@ -51,10 +51,10 @@ TPDM, 8,
 
 | Field | GNVS-relative offset | Absolute SystemMemory address | Width |
 |---|---:|---:|---:|
-| `TPDT` | `0x40C` | `0x73E6740C` | 8 bits |
-| `TPDM` | `0x40D` | `0x73E6740D` | 8 bits |
+| `TPDT` | `0x40C` | `0x73E5740C` | 8 bits |
+| `TPDM` | `0x40D` | `0x73E5740D` | 8 bits |
 
-Calculation: `0x73E67000 + 0x40C = 0x73E6740C`; the next byte is `TPDM`.
+Calculation: `0x73E57000 + 0x40C = 0x73E5740C`; the next byte is `TPDM`.
 
 These offsets agree with the existing GNVS research entry in `ACPI_MAP/docs/RESEARCH-STATUS.md`. A previous conversational calculation that treated `0x3FA` as the `TPDT` offset was incorrect; do not reuse the resulting addresses `0x73E673FA` / `0x73E673FB`.
 
@@ -192,3 +192,14 @@ The SSDT6 result was only `External (TPDT, UnknownObj)`; no `TPDT` or `TPDM` con
 - Primary destination: `ACPI_MAP/docs/10-gnvs-and-platform-configuration.md` for GNVS field layout and provenance limitations.
 - Cross-reference: `ACPI_MAP/docs/04-i2c-and-touchpad.md` for the touchpad initialization and Linux device relationship.
 - This note remains the detailed portable research record; it does not replace either published subsystem page.
+
+
+## 4. Firmware initialization source found (2026-12-27)
+
+The tracked BIOS module `AdvancedAcpiDxe` contains direct writes to the GNVS touchpad fields:
+- source byte at module data address `0xCB38` is written to `GNVS+0x40C` (`TPDT`);
+- source byte at `0xCB39` is written to `GNVS+0x40D` (`TPDM`).
+
+The same module allocates one page using the EFI Boot Services call pattern for `AllocatePages(AllocateMaxAddress, EfiACPIMemoryNVS, 1, &address)`, stores the returned pointer, and patches the DSDT `GNVS` OperationRegion address and length. Thus the GNVS base is dynamically selected; the current active DSDT snapshot uses `0x73E57000`, while the earlier `0x73E67000` value belongs to a prior snapshot. The source bytes' actual values and their upstream configuration source remain unknown.
+
+See [AdvancedAcpiDxe firmware analysis](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).

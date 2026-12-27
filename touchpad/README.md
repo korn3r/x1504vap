@@ -92,3 +92,18 @@ The standard ACPI-WMI `WMxx` ABI resolves the apparent signature mismatch: `WM05
 - **Observed (firmware search):** no direct `0xFE0D0700` literal was found in the indexed SMM disassembly; one SMM wrapper reads bytes from the adjacent `0xFE0D0380` ECW1 window. This does not identify an ECW2 consumer.
 - **Unknown:** semantic meaning of the touchpad's 11-byte payload and the lower-level mechanism that suppresses/restores touchpad input.
 - **Historical failed test:** the earlier class-target invocation returned “Invalid method parameters”; the corrected explicit-instance invocation succeeded.
+
+
+## 2026-12-27 SPTP control-flow audit
+
+The full DSDT cross-reference found exactly one SPTP call site: ATKD WMNB dispatch for Device_ID 0x00100013. The dispatcher calls SPTP(IIA1) and then unconditionally returns One. SPTP has no explicit Return statement. For argument 0 or 1 its branches are empty; argument 2 performs the EC staging sequence only when OSYS >= 0x07DC; other arguments do not match a branch.
+
+The eleven WRAM return values and the ECXT(0xC1, 0x0B, ...) result package are discarded. Each WRAM/ECXT transaction acquires MUEC individually, but SPTP does not hold one outer lock across the full sequence. Thus AML describes the intended transaction order, not a single atomic operation or a caller-visible transaction status. The runtime OFF/ON toggle is confirmed independently, but individual EC mailbox completions have not been traced.
+
+A full DSDT search found four literal ECXT(0xC1, ...) sites: the unreferenced generic C1MD helper, two submissions in EC Query _Q14 (lengths 4 and 7), and SPTP (length 11). No additional SPTP caller was found. Detailed line-by-line evidence is in [EC mailbox command 0xC1 analysis](ec-mailbox-command-c1-analysis-2026-12-27.md#9-sptp-control-flow-and-error-propagation-audit-2026-12-27) and its full DSDT cross-reference section.
+
+### Updated next steps
+
+1. Continue static firmware analysis for the ECW2 mailbox consumer and the implementation of command 0xC1. The existing SMM search did not identify one; the EC firmware remains a possible separate consumer.
+2. Inspect the ECW1/ECW2-related firmware accessors and any indirect address construction in the SMM archive. Do not treat the nearby ECW1 read accessor as evidence for ECW2.
+3. Keep runtime work paused unless a read-only trace can expose the mailbox transactions without changing EC state. Do not repeat the empty WMI Activity ETW capture and do not write EC addresses directly.

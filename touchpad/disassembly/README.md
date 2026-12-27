@@ -181,3 +181,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - SetupVariablePei candidate 0xFFC91537 validated as a PEI Services InstallPpi call. It selects one of two static descriptors (GUIDs DA549F2B-B2ED-43A2-B24D-C36767A8CF27 and A09B1A0C-690C-4D48-A898-A12C9426D706); neither is AMI CMOS Access PPI. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- NvramPei active FV_BB InstallPpi call 0xFFCD301F validated; dynamic list allocation and first two descriptor templates decoded as EFI_PEI_READ_ONLY_VARIABLE2_PPI (2AB86EF5-ECB5-4134-B556-3854CA1FE1B4) and 3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA. Neither is AMI CMOS Access PPI; full list construction remains under analysis. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

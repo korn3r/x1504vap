@@ -1,0 +1,345 @@
+===== ENCLOSING CODE =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/471 AsusSetupVariableItem/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+    3600: 85 e5                        	testl	%esp, %ebp
+    3602: 21 00                        	andl	%eax, (%rax)
+    3604: 00 00                        	addb	%al, (%rax)
+    3606: 00 00                        	addb	%al, (%rax)
+    3608: 9f                           	lahf
+    3609: c7 85 1d 22 00 00 00 00 00 a0	movl	$0xa0000000, 0x221d(%rbp) # imm = 0xA0000000
+    3613: c6 85 58 22 00 00 a1         	movb	$-0x5f, 0x2258(%rbp)
+    361a: f2 0f 11 85 68 22 00 00      	movsd	%xmm0, 0x2268(%rbp)
+    3622: 8b 05 c8 14 00 00            	movl	0x14c8(%rip), %eax      # 0x4af0
+    3628: 0f 10 05 c9 14 00 00         	movups	0x14c9(%rip), %xmm0     # 0x4af8
+    362f: 89 85 70 22 00 00            	movl	%eax, 0x2270(%rbp)
+    3635: 0f b7 05 b8 14 00 00         	movzwl	0x14b8(%rip), %eax      # 0x4af4
+    363c: 66 89 85 74 22 00 00         	movw	%ax, 0x2274(%rbp)
+    3643: 33 c0                        	xorl	%eax, %eax
+    3645: 48 89 85 76 22 00 00         	movq	%rax, 0x2276(%rbp)
+    364c: 48 89 85 7e 22 00 00         	movq	%rax, 0x227e(%rbp)
+    3653: 48 89 85 86 22 00 00         	movq	%rax, 0x2286(%rbp)
+    365a: 66 89 85 8e 22 00 00         	movw	%ax, 0x228e(%rbp)
+    3661: 48 8d 83 a6 00 00 00         	leaq	0xa6(%rbx), %rax
+    3668: 48 89 85 98 22 00 00         	movq	%rax, 0x2298(%rbp)
+    366f: 8a 05 93 14 00 00            	movb	0x1493(%rip), %al       # 0x4b08
+    3675: 88 85 b0 22 00 00            	movb	%al, 0x22b0(%rbp)
+    367b: 33 c0                        	xorl	%eax, %eax
+    367d: 48 89 85 b1 22 00 00         	movq	%rax, 0x22b1(%rbp)
+    3684: 48 89 85 b9 22 00 00         	movq	%rax, 0x22b9(%rbp)
+    368b: 89 85 c1 22 00 00            	movl	%eax, 0x22c1(%rbp)
+    3691: 48 8d 83 a7 00 00 00         	leaq	0xa7(%rbx), %rax
+    3698: 48 89 85 d0 22 00 00         	movq	%rax, 0x22d0(%rbp)
+    369f: 8b 05 73 14 00 00            	movl	0x1473(%rip), %eax      # 0x4b18
+    36a5: 89 85 e0 22 00 00            	movl	%eax, 0x22e0(%rbp)
+    36ab: 8a 05 6b 14 00 00            	movb	0x146b(%rip), %al       # 0x4b1c
+    36b1: 88 85 e4 22 00 00            	movb	%al, 0x22e4(%rbp)
+    36b7: 33 c0                        	xorl	%eax, %eax
+    36b9: 48 89 85 e5 22 00 00         	movq	%rax, 0x22e5(%rbp)
+    36c0: 48 89 85 ed 22 00 00         	movq	%rax, 0x22ed(%rbp)
+    36c7: 48 89 85 f5 22 00 00         	movq	%rax, 0x22f5(%rbp)
+    36ce: 48 8d 83 a8 00 00 00         	leaq	0xa8(%rbx), %rax
+    36d5: 48 89 85 08 23 00 00         	movq	%rax, 0x2308(%rbp)
+    36dc: 8a 05 4e 14 00 00            	movb	0x144e(%rip), %al       # 0x4b30
+    36e2: 88 85 20 23 00 00            	movb	%al, 0x2320(%rbp)
+    36e8: 33 c0                        	xorl	%eax, %eax
+    36ea: 48 89 85 21 23 00 00         	movq	%rax, 0x2321(%rbp)
+    36f1: 48 89 85 29 23 00 00         	movq	%rax, 0x2329(%rbp)
+    36f8: 89 85 31 23 00 00            	movl	%eax, 0x2331(%rbp)
+    36fe: 48 8d 83 a9 00 00 00         	leaq	0xa9(%rbx), %rax
+    3705: 48 89 85 40 23 00 00         	movq	%rax, 0x2340(%rbp)
+    370c: 8b 05 2e 14 00 00            	movl	0x142e(%rip), %eax      # 0x4b40
+    3712: 89 85 50 23 00 00            	movl	%eax, 0x2350(%rbp)
+    3718: 8a 05 26 14 00 00            	movb	0x1426(%rip), %al       # 0x4b44
+    371e: 88 85 54 23 00 00            	movb	%al, 0x2354(%rbp)
+    3724: 33 c0                        	xorl	%eax, %eax
+    3726: 48 89 85 55 23 00 00         	movq	%rax, 0x2355(%rbp)
+    372d: 48 89 85 5d 23 00 00         	movq	%rax, 0x235d(%rbp)
+    3734: 48 89 85 65 23 00 00         	movq	%rax, 0x2365(%rbp)
+    373b: 48 8d 83 aa 00 00 00         	leaq	0xaa(%rbx), %rax
+    3742: 48 89 85 78 23 00 00         	movq	%rax, 0x2378(%rbp)
+    3749: 8b 05 09 14 00 00            	movl	0x1409(%rip), %eax      # 0x4b58
+    374f: 0f 29 85 a0 22 00 00         	movaps	%xmm0, 0x22a0(%rbp)
+    3756: f2 0f 10 05 b2 13 00 00      	movsd	0x13b2(%rip), %xmm0     # 0x4b10
+    375e: 89 85 90 23 00 00            	movl	%eax, 0x2390(%rbp)
+    3764: 8a 05 f2 13 00 00            	movb	0x13f2(%rip), %al       # 0x4b5c
+    376a: f2 0f 11 85 d8 22 00 00      	movsd	%xmm0, 0x22d8(%rbp)
+    3772: 0f 10 05 a7 13 00 00         	movups	0x13a7(%rip), %xmm0     # 0x4b20
+    3779: 88 85 94 23 00 00            	movb	%al, 0x2394(%rbp)
+    377f: 33 c0                        	xorl	%eax, %eax
+    3781: 48 89 85 95 23 00 00         	movq	%rax, 0x2395(%rbp)
+    3788: 0f 29 85 10 23 00 00         	movaps	%xmm0, 0x2310(%rbp)
+    378f: f2 0f 10 05 a1 13 00 00      	movsd	0x13a1(%rip), %xmm0     # 0x4b38
+    3797: 48 89 85 9d 23 00 00         	movq	%rax, 0x239d(%rbp)
+    379e: 48 8d 83 ab 00 00 00         	leaq	0xab(%rbx), %rax
+    37a5: f2 0f 11 85 48 23 00 00      	movsd	%xmm0, 0x2348(%rbp)
+    37ad: 0f 10 05 94 13 00 00         	movups	0x1394(%rip), %xmm0     # 0x4b48
+    37b4: 48 89 85 b0 23 00 00         	movq	%rax, 0x23b0(%rbp)
+    37bb: 8a 05 af 13 00 00            	movb	0x13af(%rip), %al       # 0x4b70
+    37c1: 0f 29 85 80 23 00 00         	movaps	%xmm0, 0x2380(%rbp)
+    37c8: 0f 10 05 91 13 00 00         	movups	0x1391(%rip), %xmm0     # 0x4b60
+    37cf: 88 85 c8 23 00 00            	movb	%al, 0x23c8(%rbp)
+    37d5: 33 c0                        	xorl	%eax, %eax
+    37d7: 48 89 85 c9 23 00 00         	movq	%rax, 0x23c9(%rbp)
+    37de: 48 89 85 d1 23 00 00         	movq	%rax, 0x23d1(%rbp)
+    37e5: 89 85 d9 23 00 00            	movl	%eax, 0x23d9(%rbp)
+    37eb: c6 85 90 22 00 00 a2         	movb	$-0x5e, 0x2290(%rbp)
+    37f2: c7 85 c5 22 00 00 00 00 00 a3	movl	$0xa3000000, 0x22c5(%rbp) # imm = 0xA3000000
+    37fc: c7 85 fd 22 00 00 00 00 00 a4	movl	$0xa4000000, 0x22fd(%rbp) # imm = 0xA4000000
+    3806: c7 85 35 23 00 00 00 00 00 a5	movl	$0xa5000000, 0x2335(%rbp) # imm = 0xA5000000
+    3810: c7 85 6d 23 00 00 00 00 00 a6	movl	$0xa6000000, 0x236d(%rbp) # imm = 0xA6000000
+    381a: c7 85 a5 23 00 00 00 00 00 a7	movl	$0xa7000000, 0x23a5(%rbp) # imm = 0xA7000000
+    3824: 0f 11 85 b8 23 00 00         	movups	%xmm0, 0x23b8(%rbp)
+    382b: c7 85 dd 23 00 00 00 00 00 a8	movl	$0xa8000000, 0x23dd(%rbp) # imm = 0xA8000000
+    3835: f2 0f 10 05 3b 13 00 00      	movsd	0x133b(%rip), %xmm0     # 0x4b78
+    383d: 48 8d 83 ac 00 00 00         	leaq	0xac(%rbx), %rax
+    3844: 48 89 85 e8 23 00 00         	movq	%rax, 0x23e8(%rbp)
+    384b: 48 8d 5c 24 20               	leaq	0x20(%rsp), %rbx
+    3850: 0f b7 05 29 13 00 00         	movzwl	0x1329(%rip), %eax      # 0x4b80
+    3857: bf a9 00 00 00               	movl	$0xa9, %edi
+    385c: 66 89 85 f8 23 00 00         	movw	%ax, 0x23f8(%rbp)
+    3863: 33 c0                        	xorl	%eax, %eax
+    3865: 48 89 85 fa 23 00 00         	movq	%rax, 0x23fa(%rbp)
+    386c: 48 89 85 02 24 00 00         	movq	%rax, 0x2402(%rbp)
+    3873: 48 89 85 0a 24 00 00         	movq	%rax, 0x240a(%rbp)
+    387a: 89 85 12 24 00 00            	movl	%eax, 0x2412(%rbp)
+    3880: 66 89 85 16 24 00 00         	movw	%ax, 0x2416(%rbp)
+    3887: f2 0f 11 85 f0 23 00 00      	movsd	%xmm0, 0x23f0(%rbp)
+    388f: 48 8b 43 08                  	movq	0x8(%rbx), %rax
+    3893: 40 8a ce                     	movb	%sil, %cl
+    3896: 0f b6 13                     	movzbl	(%rbx), %edx
+    3899: 44 8a 00                     	movb	(%rax), %r8b
+    389c: 48 8b 05 ad 13 00 00         	movq	0x13ad(%rip), %rax      # 0x4c50
+    38a3: ff 90 c0 00 00 00            	callq	*0xc0(%rax)
+    38a9: 48 8d 5b 38                  	leaq	0x38(%rbx), %rbx
+    38ad: 48 83 ef 01                  	subq	$0x1, %rdi
+    38b1: 75 dc                        	jne	0x388f <.text+0x362f>
+    38b3: 4c 8d 9c 24 20 25 00 00      	leaq	0x2520(%rsp), %r11
+    38bb: 49 8b 5b 10                  	movq	0x10(%r11), %rbx
+    38bf: 49 8b 73 18                  	movq	0x18(%r11), %rsi
+    38c3: 49 8b 7b 20                  	movq	0x20(%r11), %rdi
+    38c7: 49 8b e3                     	movq	%r11, %rsp
+    38ca: 5d                           	popq	%rbp
+    38cb: c3                           	retq
+    38cc: 48 8b c4                     	movq	%rsp, %rax
+    38cf: 53                           	pushq	%rbx
+
+===== ALL REFERENCES TO CODE RANGE 0x3800-0x38B1 =====
+     310: 40 53                        	pushq	%rbx
+     312: 48 83 ec 20                  	subq	$0x20, %rsp
+     316: 48 8b da                     	movq	%rdx, %rbx
+     319: e8 0e 00 00 00               	callq	0x32c <.text+0xcc>
+     31e: 48 8b d3                     	movq	%rbx, %rdx
+     321: e8 6e 37 00 00               	callq	0x3a94 <.text+0x3834>
+     326: 48 83 c4 20                  	addq	$0x20, %rsp
+     32a: 5b                           	popq	%rbx
+     32b: c3                           	retq
+     32c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+     331: 57                           	pushq	%rdi
+--
+     706: 0f 10 05 03 39 00 00         	movups	0x3903(%rip), %xmm0     # 0x4010
+     70d: 8a 05 41 39 00 00            	movb	0x3941(%rip), %al       # 0x4054
+     713: 88 85 e4 01 00 00            	movb	%al, 0x1e4(%rbp)
+     719: 33 c0                        	xorl	%eax, %eax
+     71b: 0f 29 85 60 01 00 00         	movaps	%xmm0, 0x160(%rbp)
+     722: 0f 10 05 ff 38 00 00         	movups	0x38ff(%rip), %xmm0     # 0x4028
+     729: 48 89 85 e5 01 00 00         	movq	%rax, 0x1e5(%rbp)
+     730: 48 89 85 ed 01 00 00         	movq	%rax, 0x1ed(%rbp)
+     737: 0f 11 85 98 01 00 00         	movups	%xmm0, 0x198(%rbp)
+     73e: c6 85 a8 00 00 00 07         	movb	$0x7, 0xa8(%rbp)
+     745: 0f 10 05 f4 38 00 00         	movups	0x38f4(%rip), %xmm0     # 0x4040
+     74c: c6 85 e0 00 00 00 08         	movb	$0x8, 0xe0(%rbp)
+     753: c6 85 18 01 00 00 09         	movb	$0x9, 0x118(%rbp)
+     75a: c7 85 4d 01 00 00 00 00 00 0a	movl	$0xa000000, 0x14d(%rbp) # imm = 0xA000000
+     764: c7 85 85 01 00 00 00 00 00 0b	movl	$0xb000000, 0x185(%rbp) # imm = 0xB000000
+     76e: c7 85 bd 01 00 00 00 00 00 0c	movl	$0xc000000, 0x1bd(%rbp) # imm = 0xC000000
+     778: 0f 29 85 d0 01 00 00         	movaps	%xmm0, 0x1d0(%rbp)
+     77f: 0f 10 05 d2 38 00 00         	movups	0x38d2(%rip), %xmm0     # 0x4058
+     786: 48 8d 43 11                  	leaq	0x11(%rbx), %rax
+     78a: c7 85 f5 01 00 00 00 00 00 0d	movl	$0xd000000, 0x1f5(%rbp) # imm = 0xD000000
+     794: 48 89 85 00 02 00 00         	movq	%rax, 0x200(%rbp)
+     79b: 44 8d 47 01                  	leal	0x1(%rdi), %r8d
+     79f: 0f b7 05 c2 38 00 00         	movzwl	0x38c2(%rip), %eax      # 0x4068
+     7a6: 48 8d 8d 7f 02 00 00         	leaq	0x27f(%rbp), %rcx
+     7ad: 66 89 85 18 02 00 00         	movw	%ax, 0x218(%rbp)
+     7b4: 33 d2                        	xorl	%edx, %edx
+     7b6: 33 c0                        	xorl	%eax, %eax
+     7b8: c6 85 30 02 00 00 0e         	movb	$0xe, 0x230(%rbp)
+--
+     7c6: 48 89 85 22 02 00 00         	movq	%rax, 0x222(%rbp)
+     7cd: 89 85 2a 02 00 00            	movl	%eax, 0x22a(%rbp)
+     7d3: 66 89 85 2e 02 00 00         	movw	%ax, 0x22e(%rbp)
+     7da: 48 8d 43 12                  	leaq	0x12(%rbx), %rax
+     7de: 48 89 85 38 02 00 00         	movq	%rax, 0x238(%rbp)
+     7e5: 0f b7 05 94 38 00 00         	movzwl	0x3894(%rip), %eax      # 0x4080
+     7ec: 66 89 85 50 02 00 00         	movw	%ax, 0x250(%rbp)
+     7f3: 8a 05 89 38 00 00            	movb	0x3889(%rip), %al       # 0x4082
+     7f9: 88 85 52 02 00 00            	movb	%al, 0x252(%rbp)
+     7ff: 33 c0                        	xorl	%eax, %eax
+     801: 48 89 85 53 02 00 00         	movq	%rax, 0x253(%rbp)
+     808: 48 89 85 5b 02 00 00         	movq	%rax, 0x25b(%rbp)
+     80f: 89 85 63 02 00 00            	movl	%eax, 0x263(%rbp)
+     815: 48 8d 43 13                  	leaq	0x13(%rbx), %rax
+     819: 48 89 85 70 02 00 00         	movq	%rax, 0x270(%rbp)
+     820: 8b 05 5e 38 00 00            	movl	0x385e(%rip), %eax      # 0x4084
+     826: 89 85 78 02 00 00            	movl	%eax, 0x278(%rbp)
+     82c: 0f b7 05 55 38 00 00         	movzwl	0x3855(%rip), %eax      # 0x4088
+     833: 0f 11 85 08 02 00 00         	movups	%xmm0, 0x208(%rbp)
+     83a: 66 89 85 7c 02 00 00         	movw	%ax, 0x27c(%rbp)
+     841: 0f 10 05 28 38 00 00         	movups	0x3828(%rip), %xmm0     # 0x4070
+     848: 8a 05 3c 38 00 00            	movb	0x383c(%rip), %al       # 0x408a
+     84e: 88 85 7e 02 00 00            	movb	%al, 0x27e(%rbp)
+     854: 0f 29 85 40 02 00 00         	movaps	%xmm0, 0x240(%rbp)
+     85b: 66 c7 85 67 02 00 00 00 0f   	movw	$0xf00, 0x267(%rbp)     # imm = 0xF00
+     864: e8 17 36 00 00               	callq	0x3e80 <.text+0x3c20>
+     869: f2 0f 10 05 1f 38 00 00      	movsd	0x381f(%rip), %xmm0     # 0x4090
+     871: 48 8d 43 14                  	leaq	0x14(%rbx), %rax
+     875: 48 89 85 a8 02 00 00         	movq	%rax, 0x2a8(%rbp)
+     87c: 8b 05 16 38 00 00            	movl	0x3816(%rip), %eax      # 0x4098
+     882: 89 85 b8 02 00 00            	movl	%eax, 0x2b8(%rbp)
+     888: 33 c0                        	xorl	%eax, %eax
+     88a: 48 89 85 bc 02 00 00         	movq	%rax, 0x2bc(%rbp)
+     891: 48 89 85 c4 02 00 00         	movq	%rax, 0x2c4(%rbp)
+     898: 48 89 85 cc 02 00 00         	movq	%rax, 0x2cc(%rbp)
+--
+    37de: 48 89 85 d1 23 00 00         	movq	%rax, 0x23d1(%rbp)
+    37e5: 89 85 d9 23 00 00            	movl	%eax, 0x23d9(%rbp)
+    37eb: c6 85 90 22 00 00 a2         	movb	$-0x5e, 0x2290(%rbp)
+    37f2: c7 85 c5 22 00 00 00 00 00 a3	movl	$0xa3000000, 0x22c5(%rbp) # imm = 0xA3000000
+    37fc: c7 85 fd 22 00 00 00 00 00 a4	movl	$0xa4000000, 0x22fd(%rbp) # imm = 0xA4000000
+    3806: c7 85 35 23 00 00 00 00 00 a5	movl	$0xa5000000, 0x2335(%rbp) # imm = 0xA5000000
+    3810: c7 85 6d 23 00 00 00 00 00 a6	movl	$0xa6000000, 0x236d(%rbp) # imm = 0xA6000000
+    381a: c7 85 a5 23 00 00 00 00 00 a7	movl	$0xa7000000, 0x23a5(%rbp) # imm = 0xA7000000
+    3824: 0f 11 85 b8 23 00 00         	movups	%xmm0, 0x23b8(%rbp)
+    382b: c7 85 dd 23 00 00 00 00 00 a8	movl	$0xa8000000, 0x23dd(%rbp) # imm = 0xA8000000
+    3835: f2 0f 10 05 3b 13 00 00      	movsd	0x133b(%rip), %xmm0     # 0x4b78
+    383d: 48 8d 83 ac 00 00 00         	leaq	0xac(%rbx), %rax
+    3844: 48 89 85 e8 23 00 00         	movq	%rax, 0x23e8(%rbp)
+    384b: 48 8d 5c 24 20               	leaq	0x20(%rsp), %rbx
+    3850: 0f b7 05 29 13 00 00         	movzwl	0x1329(%rip), %eax      # 0x4b80
+    3857: bf a9 00 00 00               	movl	$0xa9, %edi
+    385c: 66 89 85 f8 23 00 00         	movw	%ax, 0x23f8(%rbp)
+    3863: 33 c0                        	xorl	%eax, %eax
+    3865: 48 89 85 fa 23 00 00         	movq	%rax, 0x23fa(%rbp)
+    386c: 48 89 85 02 24 00 00         	movq	%rax, 0x2402(%rbp)
+    3873: 48 89 85 0a 24 00 00         	movq	%rax, 0x240a(%rbp)
+    387a: 89 85 12 24 00 00            	movl	%eax, 0x2412(%rbp)
+    3880: 66 89 85 16 24 00 00         	movw	%ax, 0x2416(%rbp)
+    3887: f2 0f 11 85 f0 23 00 00      	movsd	%xmm0, 0x23f0(%rbp)
+    388f: 48 8b 43 08                  	movq	0x8(%rbx), %rax
+    3893: 40 8a ce                     	movb	%sil, %cl
+    3896: 0f b6 13                     	movzbl	(%rbx), %edx
+    3899: 44 8a 00                     	movb	(%rax), %r8b
+    389c: 48 8b 05 ad 13 00 00         	movq	0x13ad(%rip), %rax      # 0x4c50
+    38a3: ff 90 c0 00 00 00            	callq	*0xc0(%rax)
+    38a9: 48 8d 5b 38                  	leaq	0x38(%rbx), %rbx
+    38ad: 48 83 ef 01                  	subq	$0x1, %rdi
+    38b1: 75 dc                        	jne	0x388f <.text+0x362f>
+    38b3: 4c 8d 9c 24 20 25 00 00      	leaq	0x2520(%rsp), %r11
+    38bb: 49 8b 5b 10                  	movq	0x10(%r11), %rbx
+    38bf: 49 8b 73 18                  	movq	0x18(%r11), %rsi
+    38c3: 49 8b 7b 20                  	movq	0x20(%r11), %rdi
+    38c7: 49 8b e3                     	movq	%r11, %rsp
+    38ca: 5d                           	popq	%rbp
+    38cb: c3                           	retq
+    38cc: 48 8b c4                     	movq	%rsp, %rax
+    38cf: 53                           	pushq	%rbx
+    38d0: 48 81 ec f0 00 00 00         	subq	$0xf0, %rsp
+    38d7: 48 c7 40 18 b1 00 00 00      	movq	$0xb1, 0x18(%rax)
+    38df: 4c 8d 48 18                  	leaq	0x18(%rax), %r9
+    38e3: 48 8b 05 56 13 00 00         	movq	0x1356(%rip), %rax      # 0x4c40
+    38ea: 48 8d 1d 6f 13 00 00         	leaq	0x136f(%rip), %rbx      # 0x4c60
+    38f1: 45 33 c0                     	xorl	%r8d, %r8d
+    38f4: 48 89 5c 24 20               	movq	%rbx, 0x20(%rsp)
+    38f9: 48 8d 15 00 06 00 00         	leaq	0x600(%rip), %rdx       # 0x3f00
+    3900: 48 8d 0d 81 12 00 00         	leaq	0x1281(%rip), %rcx      # 0x4b88
+    3907: ff 50 48                     	callq	*0x48(%rax)
+    390a: 0f 10 03                     	movups	(%rbx), %xmm0
+    390d: 48 8d 4c 24 30               	leaq	0x30(%rsp), %rcx
+    3912: b8 80 00 00 00               	movl	$0x80, %eax
+--
+    3a9f: 48 8d 6c 24 a9               	leaq	-0x57(%rsp), %rbp
+    3aa4: 48 81 ec f0 00 00 00         	subq	$0xf0, %rsp
+    3aab: 83 65 67 00                  	andl	$0x0, 0x67(%rbp)
+    3aaf: 48 83 3d 91 11 00 00 00      	cmpq	$0x0, 0x1191(%rip)      # 0x4c48
+    3ab7: 48 c7 45 77 b1 00 00 00      	movq	$0xb1, 0x77(%rbp)
+    3abf: 75 1f                        	jne	0x3ae0 <.text+0x3880>
+    3ac1: 48 89 15 80 11 00 00         	movq	%rdx, 0x1180(%rip)      # 0x4c48
+    3ac8: 4c 8b 4a 60                  	movq	0x60(%rdx), %r9
+    3acc: 48 8b 42 58                  	movq	0x58(%rdx), %rax
+    3ad0: 4c 89 0d 61 11 00 00         	movq	%r9, 0x1161(%rip)       # 0x4c38
+    3ad7: 48 89 05 62 11 00 00         	movq	%rax, 0x1162(%rip)      # 0x4c40
+    3ade: eb 07                        	jmp	0x3ae7 <.text+0x3887>
+    3ae0: 4c 8b 0d 51 11 00 00         	movq	0x1151(%rip), %r9       # 0x4c38
+    3ae7: 4c 8d 05 62 11 00 00         	leaq	0x1162(%rip), %r8       # 0x4c50
+    3aee: 33 d2                        	xorl	%edx, %edx
+    3af0: 48 8d 0d 29 04 00 00         	leaq	0x429(%rip), %rcx       # 0x3f20
+    3af7: 41 ff 91 40 01 00 00         	callq	*0x140(%r9)
+    3afe: 48 85 c0                     	testq	%rax, %rax
+    3b01: 0f 88 4d 01 00 00            	js	0x3c54 <.text+0x39f4>
+    3b07: 48 8b 05 42 11 00 00         	movq	0x1142(%rip), %rax      # 0x4c50
+    3b0e: 83 38 0c                     	cmpl	$0xc, (%rax)
+    3b11: 74 0f                        	je	0x3b22 <.text+0x38c2>
+    3b13: 48 b8 01 00 00 00 00 00 00 80	movabsq	$-0x7fffffffffffffff, %rax # imm = 0x8000000000000001
+    3b1d: e9 32 01 00 00               	jmp	0x3c54 <.text+0x39f4>
+    3b22: 48 8b 05 17 11 00 00         	movq	0x1117(%rip), %rax      # 0x4c40
+    3b29: 48 8d 3d 30 11 00 00         	leaq	0x1130(%rip), %rdi      # 0x4c60
+    3b30: 4c 8d 4d 77                  	leaq	0x77(%rbp), %r9
+--
+    3c1c: 48 89 7c 24 20               	movq	%rdi, 0x20(%rsp)
+    3c21: ff 50 58                     	callq	*0x58(%rax)
+    3c24: 48 85 c0                     	testq	%rax, %rax
+    3c27: 78 2b                        	js	0x3c54 <.text+0x39f4>
+    3c29: 48 8d 15 c0 02 00 00         	leaq	0x2c0(%rip), %rdx       # 0x3ef0
+    3c30: 48 8d 0d 95 fc ff ff         	leaq	-0x36b(%rip), %rcx      # 0x38cc <.text+0x366c>
+    3c37: e8 98 00 00 00               	callq	0x3cd4 <.text+0x3a74>
+    3c3c: 48 85 c0                     	testq	%rax, %rax
+    3c3f: 78 13                        	js	0x3c54 <.text+0x39f4>
+    3c41: 48 8d 15 98 02 00 00         	leaq	0x298(%rip), %rdx       # 0x3ee0
+    3c48: 48 8d 0d 3d fd ff ff         	leaq	-0x2c3(%rip), %rcx      # 0x398c <.text+0x372c>
+
+===== INTERFACE POINTER AND RECORD REFERENCES =====
+    3873: 48 89 85 0a 24 00 00         	movq	%rax, 0x240a(%rbp)
+    387a: 89 85 12 24 00 00            	movl	%eax, 0x2412(%rbp)
+    3880: 66 89 85 16 24 00 00         	movw	%ax, 0x2416(%rbp)
+    3887: f2 0f 11 85 f0 23 00 00      	movsd	%xmm0, 0x23f0(%rbp)
+    388f: 48 8b 43 08                  	movq	0x8(%rbx), %rax
+    3893: 40 8a ce                     	movb	%sil, %cl
+    3896: 0f b6 13                     	movzbl	(%rbx), %edx
+    3899: 44 8a 00                     	movb	(%rax), %r8b
+    389c: 48 8b 05 ad 13 00 00         	movq	0x13ad(%rip), %rax      # 0x4c50
+    38a3: ff 90 c0 00 00 00            	callq	*0xc0(%rax)
+    38a9: 48 8d 5b 38                  	leaq	0x38(%rbx), %rbx
+    38ad: 48 83 ef 01                  	subq	$0x1, %rdi
+    38b1: 75 dc                        	jne	0x388f <.text+0x362f>
+    38b3: 4c 8d 9c 24 20 25 00 00      	leaq	0x2520(%rsp), %r11
+    38bb: 49 8b 5b 10                  	movq	0x10(%r11), %rbx
+    38bf: 49 8b 73 18                  	movq	0x18(%r11), %rsi
+    38c3: 49 8b 7b 20                  	movq	0x20(%r11), %rdi
+--
+    3abf: 75 1f                        	jne	0x3ae0 <.text+0x3880>
+    3ac1: 48 89 15 80 11 00 00         	movq	%rdx, 0x1180(%rip)      # 0x4c48
+    3ac8: 4c 8b 4a 60                  	movq	0x60(%rdx), %r9
+    3acc: 48 8b 42 58                  	movq	0x58(%rdx), %rax
+    3ad0: 4c 89 0d 61 11 00 00         	movq	%r9, 0x1161(%rip)       # 0x4c38
+    3ad7: 48 89 05 62 11 00 00         	movq	%rax, 0x1162(%rip)      # 0x4c40
+    3ade: eb 07                        	jmp	0x3ae7 <.text+0x3887>
+    3ae0: 4c 8b 0d 51 11 00 00         	movq	0x1151(%rip), %r9       # 0x4c38
+    3ae7: 4c 8d 05 62 11 00 00         	leaq	0x1162(%rip), %r8       # 0x4c50
+    3aee: 33 d2                        	xorl	%edx, %edx
+    3af0: 48 8d 0d 29 04 00 00         	leaq	0x429(%rip), %rcx       # 0x3f20
+    3af7: 41 ff 91 40 01 00 00         	callq	*0x140(%r9)
+    3afe: 48 85 c0                     	testq	%rax, %rax
+    3b01: 0f 88 4d 01 00 00            	js	0x3c54 <.text+0x39f4>
+    3b07: 48 8b 05 42 11 00 00         	movq	0x1142(%rip), %rax      # 0x4c50
+    3b0e: 83 38 0c                     	cmpl	$0xc, (%rax)
+    3b11: 74 0f                        	je	0x3b22 <.text+0x38c2>
+    3b13: 48 b8 01 00 00 00 00 00 00 80	movabsq	$-0x7fffffffffffffff, %rax # imm = 0x8000000000000001
+    3b1d: e9 32 01 00 00               	jmp	0x3c54 <.text+0x39f4>
+    3b22: 48 8b 05 17 11 00 00         	movq	0x1117(%rip), %rax      # 0x4c40
+    3b29: 48 8d 3d 30 11 00 00         	leaq	0x1130(%rip), %rdi      # 0x4c60
+    3b30: 4c 8d 4d 77                  	leaq	0x77(%rbp), %r9
+    3b34: 48 89 7c 24 20               	movq	%rdi, 0x20(%rsp)

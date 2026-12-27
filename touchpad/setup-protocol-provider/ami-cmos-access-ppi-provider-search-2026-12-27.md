@@ -3307,3 +3307,20 @@ These are bounded static-triage negatives, not proof that the modules contain no
 - Confirmed: HeciInit contains NotifyPpi-shaped calls but no direct InstallPpi slot-`+0x18` call in its complete normalized disassembly.
 - Observed: the three DXE-labelled FSP payloads are x64 images and show no direct calls matching the inspected PEI Services slots.
 - Unknown: provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.
+
+
+## PEI image inventory coverage correction — 2026-12-28
+
+A review of `scan-all-pei-installppi-candidates.py` found a path-parsing limitation in its PEI-name fallback. It obtains the candidate module name using `PurePosixPath(path).parts[-3]`. For nested PE32 images whose path is `.../<module>/<N Compressed section>/<N PE32 image section>/body.bin`, this resolves to the compressed-section component rather than the enclosing module. When the manifest omits `image.subsystem`, a PEI-named nested PE32 payload can therefore be excluded by the existing fallback filter.
+
+This does not invalidate already scanned images selected through `subsystem == 11`, nor does it invalidate per-image disassembly results. It does mean the earlier 146-image count should not be treated as a proven exhaustive inventory of all PEI-named nested PE32 payloads.
+
+A corrected inclusive inventory tool was added:
+
+- `touchpad/tools/inventory-pei-image-candidates.py`
+- It walks backward past numbered section components to recover the enclosing firmware-file/module name.
+- It includes every PE/TE image with PEI subsystem 11, plus images whose enclosing module name contains `Pei`, regardless of architecture.
+- It reports source records and unique SHA-256 objects separately and groups the unique candidates by FV.
+- Selection is intentionally inclusive; candidates still require module-role validation.
+
+Next step: run the script against the local archive and inspect the new unique candidates against the already audited SHA-256 set before scanning their disassemblies. The AMI CMOS Access PPI provider remains Unknown.

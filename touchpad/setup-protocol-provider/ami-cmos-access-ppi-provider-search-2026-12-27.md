@@ -124,3 +124,24 @@ Evidence classification:
 - Confirmed: AsusModuleToIntPeiWrapper locates GUID 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4.
 - Confirmed: it installs a descriptor for GUID 6865994F-0901-48E3-8E40-E5AA238BF3E6.
 - Confirmed: neither GUID is target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+
+## Additional TE-volume GUID scan
+
+The exact target GUID was also searched in the raw .data section files available for the following TE-image groups:
+
+- FV_BB1: 9 unique TE images.
+- FV_FSP_S: 3 unique TE images.
+
+Eleven .data section payloads were available and scanned; no target GUID occurrence was found. The FV_BB1 Volume Top File TE image had metadata/disassembly but its raw .data section file was not present in the archive, so it was not included in the byte scan.
+
+Raw .data section payloads for FV_BB_AFTER_MEMORY_BACKUP and FV_FSP_M objects were not available at the expected archive section paths during this pass. Those groups are not covered by this negative result and remain open.
+
+## Updated bounded search status
+
+Exact target-GUID byte scans completed:
+- Current FV_BB: 44/44 .data sections; hits only in CmosPei and NvramPei.
+- FV_BB_BACKUP: 44/44 .data sections; hits only in CmosPei and NvramPei.
+- FV_BB1 + FV_FSP_S: 11 available .data sections scanned; no hits; one FV_BB1 image's raw .data payload unavailable.
+
+The target PPI provider is still unresolved. The strongest next data sources are the raw TE sections for FV_BB_AFTER_MEMORY_BACKUP and FV_FSP_M, followed by any PEI image in those volumes that constructs a descriptor list dynamically.

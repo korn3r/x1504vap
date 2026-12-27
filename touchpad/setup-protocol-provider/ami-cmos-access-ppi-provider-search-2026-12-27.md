@@ -1105,3 +1105,28 @@ The FFS file ranges, file-name GUIDs, section types, and offsets are the same in
 ### Corrected raw-scan interpretation
 
 The raw scan JSONL had previously been summarized as reporting full-FV offsets `0x446C4` and `0x63D70`. Direct byte verification shows that the correct offsets are `0x44724` and `0x63D70`. The `0x446C4` location contains unrelated bytes. The JSONL records the scan output as originally uploaded; this report supersedes the earlier offset interpretation.
+
+## PEI variable-module triage: EnhancePeiVariable
+
+The extracted active FV_BB contains a PEIM named `EnhancePeiVariable` (module path `14 -- FV_BB.dump/.../44 EnhancePeiVariable`). Its TE image body is 8,080 bytes, SHA-256 `99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58`; the backup copy is 8,080 bytes, SHA-256 `ea509ef40b1d8c8ce71c1664be4ade1f11defc9df8a115bac5afc3050eba9323`.
+
+Evidence reviewed:
+
+- The whole-archive PEI InstallPpi candidate file `touchpad/all-pei-installppi-candidates-20261227.jsonl` contains no candidate record for `EnhancePeiVariable`.
+- The whole-archive literal-GUID scan contains no target GUID hit in this image or its backup copy.
+- The archived metadata identifies an IA-32 TE image with entry point RVA `0x320`, .text RVA `0x240` / raw size `0x1B20`, and .data RVA `0x1D60` / raw size `0x360`.
+- The available disassembly includes NVAR-oriented parsing and variable-data handling, but the current archive disassembly view is not sufficient to make a complete statement about every code path in the .text section. No target PPI descriptor or PEI Services InstallPpi call has been established in this module.
+
+Classification:
+- Observed: `EnhancePeiVariable` is a PEIM in current and backup FV_BB and is relevant to variable-store handling by name and code content.
+- Observed: no InstallPpi candidate was emitted for it by the current whole-archive candidate scanner.
+- Unknown: whether it publishes any PPI through a call pattern not detected by that scanner.
+- Not established: publication of AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+This is a triage result, not a proof that the module cannot publish the target PPI. The next useful check is to compare its PEI dependency expression and entry-point/control-flow disassembly against `CmosPei` and `NvramPei`, then prioritize the next PEI module only if that reveals a concrete registration or CMOS-access path.
+
+## Extracted-name inventory: variable and CMOS-related modules
+
+The user's directory inventory found these relevant PEI modules in current FV_BB and backup FV_BB: `NvramPei`, `CmosPei`, `EnhancePeiVariable`, and `SetupVariablePei`. The corresponding FV_MAIN_WRAPPER tree contains later-phase modules including `CmosSmm`, `NvramSmm`, `NvramDxe`, `CmosDxe`, `SmiVariable`, `AsusGlobalVariable`, and several variable-item DXE modules. These DXE/SMM modules are not direct PEI InstallPpi candidates, but may be useful later for understanding the CMOS backend and handoff.
+
+The name-based inventory is only a prioritization aid; module names do not establish PPI publication or execution order.

@@ -1195,3 +1195,53 @@ Classification:
 - Not established: SiliconPolicyPeiPreMem publishes AMI CMOS Access PPI.
 
 This module is therefore not the missing target publisher based on the three resolved InstallPpi descriptors. The unresolved dynamic path and possible runtime GUID construction remain bounded caveats, not evidence of target publication.
+
+## PlatformInitPreMem descriptor data decoded from the .data section
+
+Image SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+The user supplied a raw dump of the descriptor/GUID regions in the image's `.data` section (base VA `0xFFC9B0B8`). GUIDs below are decoded from EFI in-memory GUID byte order.
+
+The four arguments passed to the InstallPpi wrapper resolve as follows:
+
+### Descriptor list at `0xFFC9B32C`
+
+This is a two-entry descriptor list, not a single descriptor:
+
+| Descriptor VA | Flags | GUID pointer | PPI/interface pointer | Decoded GUID |
+|---|---:|---:|---:|---|
+| `0xFFC9B32C` | `0x00000010` | `0xFFC9B148` | `0xFFC9B328` | `B6EC423C-21D2-490D-85C6-DD5864EAA674` |
+| `0xFFC9B338` | `0x80000010` | `0xFFC9B198` | `0xFFC9B2D4` | `9A7EF41E-C140-4BD1-B884-1E11240B4CE6` |
+
+The second entry has `PPI_DESCRIPTOR_TERMINATE_LIST`; therefore the list ends after these two descriptors.
+
+### Separately passed descriptors
+
+| Descriptor VA | Flags | GUID pointer | PPI/interface pointer | Decoded GUID |
+|---|---:|---:|---:|---|
+| `0xFFC9B344` | `0x80000010` | `0xFFC9B228` | `NULL` | `17EE496A-D8E4-4B9A-94D1-CE8272300850` |
+| `0xFFC9B350` | `0x80000010` | `0xFFC9B158` | `NULL` | `7408D748-FC8C-4EE6-9288-C4BEC092A410` |
+| `0xFFC9B2D8` | `0x80000010` | `0xFFC9B1C8` | `0xFFC9B2E4` | `BAE23646-BD60-4F8B-B3F9-F391EE7EE6C8` |
+
+The GUID `7408D748-FC8C-4EE6-9288-C4BEC092A410` is independently seen as a NotifyPpi GUID in SetupVariablePei and SbPei. That cross-module relationship is consistent with the previously decoded PlatformInitPreMem publication and notification flow; it is not the target CMOS Access PPI.
+
+### Related NotifyPpi descriptor
+
+At `0xFFC9B35C`, the data contains a descriptor-shaped record:
+
+- Flags: `0x80000020` (PPI notification descriptor with terminate-list).
+- GUID pointer: `0xFFC9B2B8`.
+- GUID: `A09B1A0C-690C-4D48-A898-A12C9426D706`.
+- Callback pointer: `0xFFC945D0`.
+
+This GUID also appears as one of the boot-mode-dependent PPIs installed by SetupVariablePei. The data layout and callback pointer are consistent with a NotifyPpi registration; the registration call/control-flow association should be treated separately from the descriptor-byte decode.
+
+### Classification
+
+- Confirmed: the user-provided bytes decode the two-entry list at `0xFFC9B32C` and the three separately passed descriptors listed above.
+- Confirmed: all five decoded InstallPpi GUIDs differ from target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- Observed: the `0xFFC9B35C` record has NotifyPpi flags and points to callback `0xFFC945D0`; its GUID is `A09B1A0C-690C-4D48-A898-A12C9426D706`.
+- Unknown: the semantic names and interfaces of the non-standard GUIDs `9A7EF41E-C140-4BD1-B884-1E11240B4CE6`, `17EE496A-D8E4-4B9A-94D1-CE8272300850`, and `BAE23646-BD60-4F8B-B3F9-F391EE7EE6C8`.
+- Not established: PlatformInitPreMem publishes AMI CMOS Access PPI.
+
+This descriptor decode adds no provider candidate. It strengthens the conclusion that the inspected PlatformInitPreMem InstallPpi calls publish unrelated services. It does not prove that the target provider is absent from the firmware.
+

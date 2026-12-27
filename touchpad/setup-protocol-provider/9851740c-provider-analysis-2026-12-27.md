@@ -736,3 +736,26 @@ This is a concrete false positive for the raw `call [reg+0x18]` heuristic: PEI S
 - **Confirmed:** PlatformVTdInfoSamplePei's inspected `+0x18` calls follow a LocatePpi-then-interface-method path; they are not InstallPpi calls.
 - **Observed:** the descriptor scanner's unresolved `+0x18` rows include ordinary PPI method calls.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## SiliconPolicyPeiPreMem unresolved-candidate reconciliation (2026-12-28)
+
+The 34 unresolved rows for current/backup `SiliconPolicyPeiPreMem` in the v2 descriptor scan do not represent 34 independent InstallPpi publishers. Instruction-level review shows that most `+0x18` patterns are unrelated object methods. The module has one actual PEI Services InstallPpi wrapper at current VA `0xFFCB7061` (the `SIDT`-based service-table recovery helper), with five direct callsites in current image. The five callsites publish the following descriptors:
+
+| Caller VA | Descriptor source | GUID |
+|---|---|---|
+| `0xFFCB4BC4` | allocated descriptor; GUID pointer `0xFFCBDAC4` | `85270BEF-6984-4375-A6EA-B5AA906EDD4A` |
+| `0xFFCB65E5` | static descriptor at `0xFFCBDEE4`; GUID pointer `0xFFCBDE44` | `633194BE-1697-11E1-B5F0-2CB24824019B` |
+| `0xFFCB660A` | static descriptor at `0xFFCBDEF0`; GUID pointer `0xFFCBDD84` | `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` |
+| `0xFFCB9034` | allocated descriptor; GUID pointer `0xFFCBDB34` | `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` |
+| `0xFFCBC4C8` | dynamically initialized descriptor at `EDI`; GUID pointer `EBX = 0xFFCBDD04` | `DADE7CE3-6971-4B75-825E-0EE0EB17722D` |
+
+The GUID values were decoded from the current image's `.data` section after resolving each descriptor's GUID pointer. The dynamically initialized fifth descriptor is particularly relevant to the scan methodology: its GUID pointer is selected through a register, but the pointed-to GUID is still a static image object and is not the target AMI CMOS Access PPI GUID.
+
+The wrapper call at `0xFFCB7061` is confirmed by its local implementation: it recovers the PEI Services pointer using `SIDT` and invokes the service-table slot at offset `+0x18`. Its five callers were individually located. None publishes `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Evidence classification
+
+- **Confirmed:** five current-image InstallPpi callsites through the PEI Services wrapper; all five descriptor GUIDs decoded and non-target.
+- **Observed:** the 34 scanner rows overstate independent InstallPpi activity because many are unrelated interface-method calls and multiple entries are backup-image duplicates.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

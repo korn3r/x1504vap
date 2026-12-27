@@ -2303,3 +2303,43 @@ Correction: 0xFF880290 is not a descriptor address in the 0xFF7EBCF3 path; it is
 - Not established: SiInitPreMemFsp publishes the AMI CMOS Access PPI.
 
 The target provider remains Unknown. Next, decode the GUID bytes referenced by 0xFF880290 and trace runtime descriptor construction around 0xFF7EBCF3, 0xFF802F37, 0xFF803880, and 0xFF8057B9, then compare the corresponding current-image paths.
+
+
+### SiInitPreMemFsp follow-up: dynamic GUID decoded and current/backup descriptor comparison (2026-12-27)
+
+The user decoded the GUID pointer used by the dynamic descriptor constructed at backup VA 0xFF7EBCE2–0xFF7EBCF3 and the corresponding current path at 0xFFB39CE2–0xFFB39CF3.
+
+- Backup descriptor construction writes flags 0x80000010, GUID pointer 0xFF880290, and interface pointer ESI before calling the InstallPpi wrapper at 0xFF7EBCF3.
+- Current descriptor construction writes the same fields, with GUID pointer 0xFFBCE290, before calling the wrapper at 0xFFB39CF3.
+- GUID bytes at both referenced addresses are 57 FE 33 C1 C7 17 09 4B 8B 3C 97 C1 89 D0 AB 8D.
+- Decoded GUID: C133FE57-17C7-4B09-8B3C-97C189D0AB8D.
+- This is a confirmed dynamic InstallPpi descriptor with a non-NULL interface pointer (ESI); it is not target GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+The user also decoded the corresponding static descriptor arguments in the current image. The 11 listed current descriptors all have flags 0x80000010 and GUIDs different from the target:
+
+| Current descriptor | GUID |
+|---|---|
+| 0xFFBCE8DC | BC1CFBDB-7E50-42BE-B487-22E0A90CB052 |
+| 0xFFBCE8D0 | FEC36242-F8D8-4B43-8794-4F1F9F638DDC |
+| 0xFFBCE8C4 | 16A7EEAA-6EB6-4C84-AF57-C2A7CF36505C |
+| 0xFFBCE8B8 | A494060D-98C5-4948-8457-74D71A3D0E85 |
+| 0xFFBD4028 | 53864900-5C89-48AB-A057-AAAB63C6A5E1 |
+| 0xFFBCEA64 | D14319E2-407A-9580-8DE5-51A8FFC6D7D7 |
+| 0xFFBD066C | 38CDD10B-767D-4F6E-A744-67EE1DFE2FA5 |
+| 0xFFBD0660 | 9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22 |
+| 0xFFBD0684 | A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9 |
+| 0xFFBD0758 | D497B143-F3EF-4192-A8C5-5EF6CD6E4C87 |
+| 0xFFBD0884 | 009E0CF9-CF4C-11EC-AFDB-8038FB7444F5 |
+| 0xFFBD0890 | A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9 |
+
+Correction to the preceding caller inventory: the current-image descriptor at 0xFFBD4028 corresponds to the backup descriptor at 0xFF886028. The current dump supplied here does not yet include every descriptor argument from all 18 callers; do not treat the current static table above as a complete 18-call decode.
+
+The backup image has 13 decoded static descriptor arguments, all non-target, as recorded above. The corresponding dynamic GUID at 0xFF880290 is now resolved as C133FE57-17C7-4B09-8B3C-97C189D0AB8D.
+
+Classification:
+- Confirmed: the dynamic InstallPpi path at current 0xFFB39CF3 / backup 0xFF7EBCF3 publishes GUID C133FE57-17C7-4B09-8B3C-97C189D0AB8D with interface ESI.
+- Confirmed: all 11 static descriptor arguments decoded in the current output and all 13 static descriptor arguments decoded in the backup output have non-target GUIDs.
+- Unknown: four remaining direct wrapper callers per image still require descriptor-argument/runtime-state resolution; some may be duplicates or dynamic descriptors.
+- Not established: SiInitPreMemFsp publishes AMI CMOS Access PPI.
+
+Provider status remains Unknown. Continue by resolving the remaining dynamic caller contexts at current 0xFFB50F37, 0xFFB51880, and 0xFFB537B9 (and their backup counterparts), then reconcile the complete 18-call inventory before closing this module.

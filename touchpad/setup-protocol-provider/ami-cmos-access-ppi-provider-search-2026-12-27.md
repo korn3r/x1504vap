@@ -2553,3 +2553,39 @@ Classification:
 - Confirmed: current and backup images agree on the GUID bytes at the corresponding .data offset.
 - Confirmed: the GUID differs from the target AMI CMOS Access PPI.
 - Not established: NvmeUnlockPei publishes the target AMI CMOS Access PPI.
+
+
+## FspS3Notify (FV_FSP_S current and backup): seven InstallPpi registrations (2026-12-27)
+
+Images:
+- Current FV_FSP_S SHA-256: `5ae078354d8a89f5cf5f997e21eb2586b585eaf9786d6f8df6b2fe9f7b08c456` (TE, IA-32; module path names FspS3Notify).
+- FV_FSP_S_BACKUP SHA-256: `3b5810532ac6bda869aad3e492b461616727149e81af24bce45bd0a5851a143e` (corresponding backup image).
+
+### InstallPpi wrapper and registrations
+- Helper at current VA `0xFFAB769B` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls PEI Services slot `+0x18` at `0xFFAB76B7`, forwarding the descriptor pointer in ECX.
+- Routine at `0xFFAB7652` invokes this wrapper seven times, passing static descriptor pointers: `0xFFAB7784`, `0xFFAB776C`, `0xFFAB77C0`, `0xFFAB7778`, `0xFFAB779C`, `0xFFAB7790`, and `0xFFAB77B4`.
+- All seven descriptors have flags `0x80000010` and NULL interface pointers. Each is a terminating single-entry PPI descriptor.
+
+| Descriptor VA | GUID pointer | GUID |
+|---|---|---|
+| `0xFFAB776C` | `0xFFAB773C` | `30CFE3E7-3DE1-4586-BE20-DEABA1B3B793` |
+| `0xFFAB7778` | `0xFFAB76FC` | `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` |
+| `0xFFAB7784` | `0xFFAB770C` | `84E3F112-3C91-476C-A061-E33FA08CCAF8` |
+| `0xFFAB7790` | `0xFFAB771C` | `BD44F629-EAE7-4198-87F1-39FAB0FD717E` |
+| `0xFFAB779C` | `0xFFAB774C` | `D8D9A0E1-C34E-4FDB-8CCF-10515BE4765D` |
+| `0xFFAB77B4` | `0xFFAB772C` | `4AF40FFA-60CB-4A9F-A0AA-0A66C013BAF0` |
+| `0xFFAB77C0` | `0xFFAB76EC` | `DB0F224F-0D43-4D77-8621-96BBD4AD5C91` |
+
+All seven GUIDs differ from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Backup cross-check
+- The backup image has the same seven GUID values and descriptor layouts at corresponding .data offsets.
+- Descriptor offsets: `0x80`, `0x8C`, `0x98`, `0xA4`, `0xB0`, `0xC8`, and `0xD4`.
+- Backup descriptor VAs range from `0xFF76976C` through `0xFF7697C0`; every descriptor has flags `0x80000010` and interface NULL.
+
+Classification:
+- Confirmed: FspS3Notify registers seven PPIs through PEI Services InstallPpi.
+- Confirmed: all seven descriptors are terminating, have NULL interface pointers, and carry the GUIDs listed above.
+- Confirmed: current and backup images agree on all seven GUIDs and descriptor layouts.
+- Confirmed: none of the seven GUIDs is the target AMI CMOS Access PPI.
+- Not established: FspS3Notify publishes the target AMI CMOS Access PPI.

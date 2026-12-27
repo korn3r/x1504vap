@@ -2445,3 +2445,59 @@ Classification:
 - Confirmed: this GUID differs from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 - Confirmed: this closes the GUID resolution for the dynamic InstallPpi path at 0xFFB50F37; together with the previously decoded dynamic paths, all four dynamic InstallPpi callers in the current SiInitPreMemFsp image now have non-target GUIDs.
 - Not established: SiInitPreMemFsp publishes the target AMI CMOS Access PPI.
+
+
+## CrbPei (FV_BB current and backup): InstallPpi caller and descriptor audit (2026-12-27)
+
+Images:
+- Current FV_BB image SHA-256: `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4` (TE, IA-32; module path `34 CrbPei`).
+- FV_BB_BACKUP image SHA-256: `a1a92b0d4ba3ed685cbcededd47580804b8b45058042cb38aa722802915ad145` (TE, IA-32; same module path).
+- The current and backup .data sections have the same decoded GUID values and descriptor layout at corresponding data offsets.
+
+### PEI Services wrappers
+
+- Current InstallPpi wrapper begins at `0xFFCCB8C3`; its service-table call is at `0xFFCCB8DF`. It recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18`, forwarding the descriptor-list pointer in ECX.
+- The adjacent wrapper at `0xFFCCB8E8` calls PEI Services slot `+0x20` (LocatePpi), not InstallPpi.
+- Calls at `0xFFCCB40E` and `0xFFCCBDDB` are object/interface method calls, not PEI Services InstallPpi. At 0xFFCCBDDB, EAX is the interface returned through the LocatePpi path; the call uses [EAX+0x18].
+
+### Two dynamically constructed PPI descriptors
+
+The helper at `0xFFCCB93A` builds an interface object, allocates a 12-byte descriptor through `0xFFCCC070`, sets flags `0x80000010`, stores the GUID pointer in descriptor +4 and the interface pointer in descriptor +8, then calls the InstallPpi wrapper at `0xFFCCB8C3`.
+
+Two callers select separate GUIDs:
+
+1. Caller at `0xFFCCB721` sets CL=0. The helper selects GUID pointer `0xFFCD08B0`, allocates a 0x24-byte interface object, and installs it. GUID bytes: `4B A2 7C EA D5 DE AD 4D A3 89 BF 82 7E 8F 9B 38`; decoded GUID: `EA7CA24B-DED5-4DAD-A389-BF827E8F9B38`.
+2. Caller at `0xFFCCBCE6` sets CL=1. The helper selects GUID pointer `0xFFCD0920`, allocates a 0x20-byte interface object, and installs it. GUID bytes: `C1 B1 ED 49 21 BF 61 47 BB 12 EB 00 31 AA BB 39`; decoded GUID: `49EDB1C1-BF21-4761-BB12-EB0031AABB39`.
+
+Both dynamic descriptors have non-NULL interface pointers. Both GUIDs differ from target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Static descriptor registrations
+
+Two further InstallPpi wrapper calls were identified:
+
+- Caller `0xFFCCBD9E` passes descriptor-list pointer `0xFFCD09C4`. This is a two-entry list:
+  - Descriptor `0xFFCD09C4`: flags `0x00000010`, GUID pointer `0xFFCD08E0`, interface NULL; GUID `745DE80C-AB06-44D1-8058-5439DF51B3F1`.
+  - Descriptor `0xFFCD09D0`: flags `0x80000010`, GUID pointer `0xFFCD0900`, interface NULL; GUID `735EFCAE-EAD4-4FC6-85BA-D84AC39F47AB`.
+- Caller `0xFFCCBDC4` passes the single terminating descriptor at `0xFFCD09B8`: flags `0x80000010`, GUID pointer `0xFFCD0910`, interface NULL; GUID `17EE496A-D8E4-4B9A-94D1-CE8272300850`.
+
+All three static descriptor GUIDs differ from the target. The `17EE496A-D8E4-4B9A-94D1-CE8272300850` GUID also occurs in other PEIMs, including IsRecovery and IsSecRecoveryPEI; this is a GUID match, not a target-provider relationship.
+
+### Current/backup comparison
+
+The backup image has the corresponding code and data structures at its relocated addresses. Its GUID pointers resolve to:
+- `0xFF9828B0` -> `EA7CA24B-DED5-4DAD-A389-BF827E8F9B38`.
+- `0xFF982920` -> `49EDB1C1-BF21-4761-BB12-EB0031AABB39`.
+- `0xFF9828E0` -> `745DE80C-AB06-44D1-8058-5439DF51B3F1`.
+- `0xFF982900` -> `735EFCAE-EAD4-4FC6-85BA-D84AC39F47AB`.
+- `0xFF982910` -> `17EE496A-D8E4-4B9A-94D1-CE8272300850`.
+
+The corresponding backup descriptors at `0xFF9829C4`, `0xFF9829D0`, and `0xFF9829B8` have the same flags, GUID-pointer relationships, and NULL interface fields as the current image.
+
+Classification:
+- Confirmed: CrbPei contains two dynamic InstallPpi registrations and two wrapper invocations for static descriptor lists (one list with two entries, one single-entry list), totaling five published PPI descriptors.
+- Confirmed: all five GUIDs are resolved and differ from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- Confirmed: current and backup CrbPei copies agree on all five GUID values and descriptor layouts.
+- Observed: the two dynamic descriptors expose non-NULL interfaces; the three static descriptors have NULL interface pointers.
+- Not established: CrbPei publishes the target AMI CMOS Access PPI.
+
+This closes the CrbPei InstallPpi descriptor audit for the current/backup pair. It does not prove that the target provider is absent from FV_BB or other volumes.

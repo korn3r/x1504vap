@@ -223,3 +223,9 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 - `AmiTpm20PlatformPei` (FV_BB_AFTER_MEMORY_WRAPPER, SHA-256 `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79`): confirmed InstallPpi wrapper at `0x2D7B`, called at `0x1EBB` with descriptor pointer `0xD56C`; descriptor GUID remains undecoded. Not established as the CMOS Access PPI provider. 
 - `PlatformInitPostMem` (SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`): confirmed PEI Services InstallPpi wrapper at `0x62E`, with three direct callers at `0x620`, `0x3922`, and `0xEB3E`. Descriptor GUIDs remain to be decoded. See the [AMI CMOS Access PPI provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+### FV_BB_AFTER_MEMORY_WRAPPER descriptor decode update
+
+- AmiTpm20PlatformPei: InstallPpi descriptor at 0xD56C, GUID 2893DAED-008B-42D6-A02D-BA2FB9936852, flags 0x80000010, interface NULL. Not the AMI CMOS Access PPI.
+- PlatformInitPostMem: decoded InstallPpi GUIDs D570DE8C-B9C4-4FFA-ADEE-A5827CE31779, 5F252C18-1781-4290-A7B6-FD99634C6A8A, and 562FA1C8-55EE-4E2F-91CA-8D8450032F0E; none is the target CMOS Access PPI. See the provider-search report.
+- Full disassemblies, metadata, and section binaries for both modules are stored under FW_DUMP/objdump-archive/objects/<sha256>/.

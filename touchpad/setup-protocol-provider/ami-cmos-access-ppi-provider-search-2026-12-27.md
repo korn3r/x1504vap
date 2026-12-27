@@ -3933,3 +3933,36 @@ The decoded v2 inventory lists NvramPei's InstallPpi-shaped candidate at `0xFFCD
 - **Confirmed:** the uploaded v2 descriptor output contains no statically decoded target-GUID descriptor.
 - **Unknown:** target PPI provider; dynamic or indirect publication remains possible.
 - **Next analysis:** continue from the consumer interface contract: trace NvramPei's interface calls at offsets `+0x04` and `+0x08`, and CmosPei's first lookup path at offsets `+0xB6` and `+0xA2`. Correlate any discovered method table or initializer with the remaining PEIMs and FFS modules; do not infer method names from offsets alone.
+
+
+## Consumer interface call-site argument trace (2026-12-28)
+
+A fresh read of the archived current-image disassemblies refines the raw call contract of the target PPI consumers. The offsets below are byte offsets in the returned interface object; method names and prototypes remain unknown.
+
+### NvramPei
+
+At `0xFFCD2398–0xFFCD23A4`, NvramPei passes `0xFFCD4724` (target GUID) to PEI Services `LocatePpi()` through slot `+0x20`. The returned interface pointer is written to local `[EBP-0x8]`. On success:
+
+- At `0xFFCD23BD`, it calls interface method `+0x04`. Explicit arguments, in source push order, are selector `0x8238` and the address of local byte `[EBP-0x1]`.
+- At `0xFFCD23C6`, it calls interface method `+0x08`. Explicit arguments are selector `0x8238` and value `0`.
+- The caller then tests the local byte returned/modified by the first call; if it equals `1`, it writes `0x0E` to I/O port `0xCF9`.
+
+This confirms the two method offsets and their call-site arguments. It does not establish whether `+0x04` is a read operation, whether `+0x08` is a write operation, or the semantic meaning of selector `0x8238`; those names are intentionally left unresolved.
+
+### CmosPei
+
+At `0xFFCF25A7`, CmosPei calls `LocatePpi()` for the same target GUID. On success it loads the returned interface pointer into `ESI`, writes the current PEI Services pointer (`EDI`) to the first DWORD at `[ESI]`, then:
+
+- calls interface method `+0xB6` at `0xFFCF25BB`, passing the interface pointer as `this` and the address of the LocatePpi output local as its explicit argument;
+- calls interface method `+0xA2` at `0xFFCF25C4`, passing `0x40` as its explicit argument.
+
+A separate lookup at `0xFFCF2C06` calls method `+0xA2` at `0xFFCF2C1B` with explicit argument `2` on one branch. This is separate from the first lookup and its later `AllocatePool(0xDC)` path; do not merge the two interface flows.
+
+### Evidence status and next lead
+
+- **Confirmed:** NvramPei invokes target-interface offsets `+0x04` and `+0x08` with selector `0x8238` and the arguments described above.
+- **Confirmed:** CmosPei invokes target-interface offsets `+0xB6` and `+0xA2`; the latter is called with constants `0x40` and, on a separate branch, `2`.
+- **Observed:** CmosPei writes its PEI Services pointer into the first DWORD of the returned interface object before the `+0xB6` / `+0xA2` calls.
+- **Unknown:** method prototypes, method semantics, selector `0x8238`, and provider identity.
+
+The next static search should look for interface objects whose initializer places callable pointers at offsets `+0x04`, `+0x08`, `+0xA2`, and `+0xB6`, including dynamically allocated or packed structures. A literal target-GUID search alone will not find a provider that receives the GUID indirectly or builds the descriptor at runtime.

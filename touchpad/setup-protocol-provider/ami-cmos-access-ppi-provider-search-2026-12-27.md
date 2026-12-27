@@ -814,3 +814,33 @@ No InstallPpi/ReInstallPpi publication of 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 h
 1. Inspect FspInitPreMem's .data region around offset 0x220 and trace references to the containing table, including indexed and copied pointers rather than only direct absolute xrefs.
 2. Enumerate and validate InstallPpi/ReInstallPpi descriptors in PEIMs that execute before the confirmed LocatePpi consumers. Treat descriptor construction through copied GUIDs or runtime buffers as possible, but require a validated PEI Services slot +0x18 / +0x1C call and descriptor contents before claiming publication.
 3. Keep the separate target AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81 provider search open; resolving this shared dependency GUID is supporting context, not a substitute for locating the target PPI provider.
+
+
+## Identification of shared DEPEX GUID 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+
+The GUID is the standard PI/EDK II EFI_PEI_RESET2_PPI_GUID (also named EfiPeiReset2Ppi). This resolves the previously unknown shared DEPEX dependency. The GUID mapping is independently listed in the EDK II GUID database mirror and the consolidated EDK II DEC/INF GUID list.
+
+The DEPEX expressions now read:
+
+- NvramPei: EFI_PEI_RESET2_PPI_GUID AND EFI_PEI_PCD_PPI_GUID.
+- CmosPei: EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID AND EFI_PEI_RESET2_PPI_GUID AND EFI_PEI_PCD_PPI_GUID.
+
+This explains the cross-module literal uses:
+- PeiCore calls LocatePpi with EFI_PEI_RESET2_PPI_GUID.
+- ResetSystemPei calls LocatePpi with EFI_PEI_RESET2_PPI_GUID.
+- AmiTpm20PlatformPei calls LocatePpi with EFI_PEI_RESET2_PPI_GUID.
+- PlatformInitAdvancedPreMem separately searches the HOB list for a GUID HOB carrying the same GUID value. That remains a GUID-HOB lookup, not PPI publication evidence.
+- FspInitPreMem contains a data occurrence, but its use is not resolved and no direct reference to the exact GUID address was found in the archived disassembly.
+
+This identification does not identify which PEIM installs EFI_PEI_RESET2_PPI. The provider of Reset2 remains unresolved in this firmware image set, and the separate AMI CMOS Access PPI provider (CCBF2786-CD6C-4308-BDFA-625870CEBF81) also remains unresolved.
+
+External GUID cross-reference:
+- DSecurity/efiSeek GUID database: EFI_PEI_RESET2_PPI_GUID = 6cc45765-cce4-42fd-bc56-011aaac6c9a8.
+- Consolidated EDK II DEC/INF GUID list: the same GUID is named EfiPeiReset2Ppi.
+
+Evidence classification:
+- Confirmed by external GUID cross-reference: 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 is EFI_PEI_RESET2_PPI_GUID.
+- Confirmed by disassembly: PeiCore, ResetSystemPei, and AmiTpm20PlatformPei call LocatePpi using this GUID.
+- Confirmed by DEPEX: NvramPei and CmosPei both require Reset2 PPI.
+- Unknown: the PEIM that publishes Reset2 PPI in this firmware.
+- Unknown: the provider of AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81.

@@ -104,3 +104,33 @@ The loop reads the record's first byte and dereferences the pointer at `+8`; it 
 ### Next static check
 
 The remaining useful step is to identify the routine's entry/callers and trace the origin of `SIL`, then decode the stack table's initializers into 0x38-byte records. The current dump shows the table construction but does not yet label the fields semantically. Keep this investigation static; no Windows reboot or hardware-facing protocol call is justified.
+
+
+## Caller dataflow correction and input-buffer mapping
+
+The complete function dump identifies the origin of the loop's `SIL` value:
+
+```asm
+03F4: ...                    ; routine entry
+0419: lea 0x4(%rcx), %rax
+041D: movb %dl, %sil
+0428: movq %rcx, %rbx
+```
+
+Thus `SIL` is explicitly initialized from the low byte of this routine's second argument (`DL`). The earlier wording that described `SIL` as merely caller-preserved was incomplete. At each `+0xC0` invocation, `CL` carries that same input byte.
+
+The stack table is constructed with pointers into the input buffer. Its pointer fields advance through input offsets `+4`, `+5`, `+6`, and onward; the last visible pointer is formed with `lea 0xAC(%RBX), RAX` at RVA `0x383D`. Together with the loop count `0xA9`, this maps the 169 entries to the inclusive input-byte range `+4..+0xAC` (169 bytes). For each entry, the loop passes:
+- `DL`: the record's first byte (a per-entry metadata/tag byte);
+- `R8B`: the byte in the original input buffer at that entry's corresponding offset;
+- `CL`: the low byte of the routine's second argument, common to all entries.
+
+The outer caller at RVA `0x321` invokes wrapper/routine `0x3A94` after preserving the original `RDX` in `RBX`. The current dump does not include the body at `0x3A94`, so the exact arguments passed from that wrapper into the table-building routine `0x3F4` still need to be decoded.
+
+### Evidence classification update
+
+- **Confirmed:** `SIL = DL` at routine entry (`0x41D)); consequently the method's `CL` argument is the low byte of the routine's second argument.
+- **Confirmed:** 169 per-byte entries reference the input buffer offsets `+4` through `+0xAC`, inclusive.
+- **Confirmed:** each `+0xC0` invocation receives a per-entry metadata byte in `DL` and the corresponding input-buffer byte in `R8B`.
+- **Unknown:** semantic meaning of the metadata/tag byte, the input structure fields, and the second argument's value at the `0x3F4` entry.
+- **Unknown:** exact setup performed by wrapper/routine `0x3A94` before it reaches `0x3F4`.
+

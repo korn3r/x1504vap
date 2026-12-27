@@ -147,3 +147,8 @@ No complete 11-byte SPTP payload match was found. Five suffix-only hits are not 
 ### DSDT identity confirmation for the ECW2 scan (2026-12-27)
 
 The FFS Raw section C118F50D-391D-45F4-B3D3-11BC931AA56D is now confirmed as a DSDT by its ACPI header: signature DSDT, length 704,976 bytes, OEM ID _ASUS_, OEM Table ID Notebook, OEM Revision 0x01072009, Creator INTL. Its SHA-256 is c2b30116...; this differs from the previously recorded original DSDT hash prefix d7550dfc, so identical binary content must not be assumed. The ECW2 hits are therefore confirmed AML declarations in the firmware DSDT, not hits in an identified EC firmware consumer. See the detailed ECW2 consumer firmware search.
+
+
+## Active Linux DSDT comparison (2026-12-27)
+
+The active kernel-exposed DSDT was copied and disassembled directly. It is not byte-identical to the BIOS FFS DSDT (68 differing byte positions, including checksum), but both retain the same OEM Revision 0x01072009. The active ASL diff localizes changes to selected initializers and SystemMemory/NVS OperationRegions; active values include concrete GNVS/NVS addresses and lengths where the raw firmware table contains sentinel-like placeholders. No symbolic diff hunk appears in ECW2/ECXT/WRAM/SPTP, ATKD DEVS, or WMI0 WM05/WM06/WM07. This is consistent with selective platform fixups, but the stage responsible is unknown. Detailed table and evidence classification: [firmware DSDT vs active Linux DSDT comparison](dsdt-firmware-vs-linux-comparison-2026-12-27.md).

@@ -204,3 +204,8 @@ Additional EXBU consumers mapped: `AsusIoSecInterface` writes `WLDP`/`BTDP` (+0x
 ### AML byte-offset mapping
 
 The iASL `-vt` disassembly embeds a hexadecimal dump with address labels. Use [the validated extractor](tools/extract-iasl-vt-offsets.py) to recover and byte-compare those rows against the original DSDT before relying on any offsets. Initial active-table candidates include the `GNVS` and `ECW2` OperationRegion encodings; exact offset use remains gated on a complete zero-mismatch validation.
+
+
+### Validated active DSDT byte offsets
+
+The iASL `-vt` dump has now been extracted and compared against the complete active DSDT: 704,976/704,976 bytes covered, zero gaps, zero mismatches. Active-table AML object starts are GNVS OperationRegion file offset `0x98E0` (AML-relative `0x98BC`), ECW2 `0x957FF` (`0x957DB`), EXBU `0xA26EC` (`0xA26C8`), and SPTP MethodOp `0xABD37` (`0xABD13`). The BIOS template still needs the same validation before comparing object offsets across the two binaries.

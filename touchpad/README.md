@@ -161,17 +161,17 @@ The active DSDT has GNVS at `0x73E57000`, length `0x0D1A`; no `0x73E67000` refer
 
 ### Active DSDT Field-layout extraction (2026-12-27)
 
-The current active DSDT Field blocks are now extracted. GNVS touchpad fields are laid out after offset `0x3FA`; `TPDT` is at offset `0x40C` (active address `0x73E5740C`), and `TPDM` at `0x40D`. TPNV/SBNV/ABNV layouts match their declared region lengths; CPNV exposes only one byte (`NTPB`) in a 32-byte region. EXBU contains a field named `TPME`, but its relationship to the touchpad event path is not established. The extraction does not include per-field consumer searches. See [detailed findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-systemmemory-field-layout-extraction-2026-12-27) and [raw output](cmd-output.txt).
+The current active DSDT Field blocks are now extracted. GNVS touchpad fields are laid out after offset `0x3FA`; `TPDT` is at offset `0x40C` (active address `0x73E5740C`), and `TPDM` at `0x40D`. TPNV/SBNV/ABNV layouts match their declared region lengths; CPNV exposes only one byte (`NTPB`) in a 32-byte region. EXBU is a 75-byte ACPI NVS region allocated by the `GNVS`/`GNVSmm` modules; their EndOfDxe callbacks patch the DSDT OperationRegion to that buffer. `TPME` is at EXBU+`0x1B` (absolute `0x73EFEFB3`) and selects the ATKD notification path. The extraction does not include per-field consumer searches. See [detailed findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-systemmemory-field-layout-extraction-2026-12-27) and [raw output](cmd-output.txt).
 
 
 ### Active DSDT touchpad-field references (2026-12-27)
 
-The active DSDT lexical scan found `TPDT` and `TPDM` references in the touchpad/I²C device logic, and one `TPME` occurrence immediately before `ATKD.IANE(0x6B)`. `FPTT/FPTM` belong to fingerprint-reader device logic. Enclosing AML methods and the fully qualified `TPME` path still need resolution; see [detailed scan findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-field-reference-scan-2026-12-27).
+The active DSDT lexical scan found `TPDT` and `TPDM` references in the touchpad/I²C device logic, and one `EXBU.TPME` occurrence in the `_Q0F` ATKD notification branch. `FPTT/FPTM` belong to fingerprint-reader device logic. The `TPME` field path and consumer are resolved; see [detailed scan findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-field-reference-scan-2026-12-27).
 
 
 ### Active TPD0 AML control flow (2026-12-27)
 
-The active DSDT context confirms that `TPDT` gates TPD0 presence and selects the ASUS I²C HID identity (with `TCTP==0x08` mapping to `ASUP1301`), while `TPDM` selects GPIO initialization and interrupt-resource handling. The active offsets are `TPDT=0x73E5740C` and `TPDM=0x73E5740D`. `TPME=0x73EFEFB2` selects ATKD notification `0x6B` vs `0x6F` in Case `0x2A`; this remains a notification path, not proof of device power control. See [detailed AML analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-device-and-tpme-context-2026-12-27).
+The active DSDT context confirms that `TPDT` gates TPD0 presence and selects the ASUS I²C HID identity (with `TCTP==0x08` mapping to `ASUP1301`), while `TPDM` selects GPIO initialization and interrupt-resource handling. The active offsets are `TPDT=0x73E5740C` and `TPDM=0x73E5740D`. `TPME=0x73EFEFB3` selects ATKD notification `0x6B` vs `0x6F` in Case `0x2A`; this remains a notification path, not proof of device power control. See [detailed AML analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-device-and-tpme-context-2026-12-27).
 
 
 ### AdvancedAcpiDxe GNVS initializer (2026-12-27)
@@ -194,3 +194,5 @@ The existing GitHub disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `A
 ### ASUS auxiliary NVS protocol
 
 The `GNVS` firmware module allocates a separate 75-byte `EfiACPIMemoryNVS` block and publishes its pointer through the volatile `AsusGnvsVariable` UEFI variable and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. Multiple ASUS WMI/SMM modules consume this pointer and access fields in the block. This is distinct from the 0xD1A-byte DSDT GNVS region; no direct TPDT/TPDM mapping is established. See [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+The `EXBU` OperationRegion is now directly mapped to the 75-byte `AsusGnvsVariable` auxiliary NVS buffer and its shared DXE/SMM protocol. See [auxiliary NVS protocol and EXBU mapping](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

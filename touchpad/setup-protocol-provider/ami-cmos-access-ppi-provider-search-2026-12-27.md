@@ -4990,3 +4990,17 @@ The `0xFFCF25A7` lookup is therefore specifically part of the EndOfPei callback'
 - Callback boot-mode gate and target LocatePpi: `0xFFCF2565–0xFFCF25AA`.
 - Callback's returned-interface handling: `0xFFCF25B1–0xFFCF25CF`.
 - HOB builder: `0xFFCF23DD`.
+## Narrow cross-image search for the CmosPei interface initializer pattern (2026-12-28)
+
+After resolving the EndOfPei callback, a repository code search was run against archived disassemblies for the distinctive CmosPei object-layout initialization forms around callback slots `+0xA2` and `+0xB6`.
+
+- Queries for `mov DWORD PTR [edx+0xa2]`, `mov DWORD PTR [edx+0xb6]`, and `mov DWORD PTR [ebx+0xa2]` returned only the current and backup CmosPei disassemblies.
+- Queries for indirect calls through `[esi+0xA2]` / `[esi+0xB6]` returned CmosPei plus unrelated generic/interface call sites; they did not identify another initializer for the same object layout.
+- This is a bounded text-index search, not a byte-complete negative scan. An equivalent provider could initialize the interface through a copy, a different base register, a helper, or generated/runtime data.
+
+### Current conclusion
+
+- **Confirmed:** CmosPei is a conditional provider of `CCBF2786-CD6C-4308-BDFA-625870CEBF81` on its ordinary boot-mode fallback path, and it is also a consumer of an already-installed instance.
+- **Confirmed:** the EndOfPei callback at `0xFFCF2565` is a consumer path used in the `EFI_UNSUPPORTED` boot-mode branch; it looks up the target PPI and feeds the returned context into the private HOB builder.
+- **Unknown:** whether a distinct PEIM publishes the target PPI in the `EFI_UNSUPPORTED` branch, or whether the lookup finds an instance installed by another earlier path.
+- **Next static target:** inspect the PEI image inventory for alternate initializers/copies of the CmosPei context layout and trace the target PPI's method-table contract, rather than repeat literal-GUID searches.

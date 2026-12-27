@@ -3657,3 +3657,74 @@ The `LocatePpi` call at `0xFFCD2398` passes `0xFFCD4724` as its GUID argument. T
 The adjacent bytes at `0xF0` begin another GUID-like value and must be treated as a separate data object unless further references establish a relationship.
 
 Evidence: user-provided `xxd` output in the conversation (dump range `.data` offset `0xD0`, length `0x40`).
+
+
+## Consumer interface-call trace (2026-12-28)
+
+This pass follows the target-PPI interfaces after successful `LocatePpi()` calls in both consumers. The purpose is to record call-site ABI evidence without assigning undocumented method names.
+
+### NvramPei
+
+Image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+
+At `0xFFCD2384`, the routine obtains its PEI Services pointer from the first argument structure and prepares a `LocatePpi()` call:
+
+- `0xFFCD2398`: pushes target GUID pointer `0xFFCD4724`.
+- `0xFFCD23A4`: actual indirect call through PEI Services slot `+0x20` (`LocatePpi`).
+- The interface output pointer is the local at `[EBP-0x8]`.
+
+On successful lookup:
+
+- `0xFFCD23B8–0xFFCD23BD`: pushes a pointer to a one-byte local result, constant `0x8238`, and the returned interface pointer; calls the interface function at offset `+0x04`.
+- `0xFFCD23C0–0xFFCD23C6`: pushes `0`, constant `0x8238`, and the same interface pointer; calls the interface function at offset `+0x08`.
+- `0xFFCD23C9`: reads the one-byte local result.
+- If the result is `1`, the code writes `0x0E` to I/O port `0xCF9` (reset-request path).
+
+Confirmed facts:
+- NvramPei calls the target PPI's interface at byte offsets `+0x04` and `+0x08`.
+- Both calls use selector/value `0x8238`; the first additionally receives a pointer to a byte-sized output.
+- The second call receives zero as its final explicit argument.
+- The method names, exact prototypes, and semantic meaning of `0x8238` are not established. Do not label these as CMOS read/write without additional evidence.
+
+Address correction: the GUID argument is prepared at `0xFFCD2398`, but the actual `LocatePpi` indirect call instruction is at `0xFFCD23A4`. Earlier notes that called `0xFFCD2398` the call-site address should be read as referring to the GUID-argument setup.
+
+### CmosPei
+
+Image SHA-256: `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`.
+
+First target lookup:
+
+- `0xFFCF25A1`: pushes target GUID pointer `0xFFCF3D70`.
+- `0xFFCF25A7`: actual `LocatePpi` call through PEI Services slot `+0x20`.
+- The returned interface pointer is read from local `[EBP-0x4]` into `ESI`.
+- The code writes the caller-supplied value from `EDI` to `[ESI]`, then calls function pointers at `[ESI+0xB6]` and `[ESI+0xA2]`.
+- The `+0xB6` call receives the interface pointer and the local interface-output slot; the `+0xA2` call receives the interface pointer and constant `0x40`.
+
+Second target lookup:
+
+- `0xFFCF2C00`: pushes the same target GUID pointer.
+- `0xFFCF2C06`: actual `LocatePpi` call.
+- On the success path, `0xFFCF2C1B` calls the returned interface function at offset `+0xA2`, passing the interface pointer and constant `2`.
+
+The same image contains a separate object-construction routine beginning at `0xFFCF2B37`, which writes internal callback addresses into a structure at offsets including `+0xA2`, `+0xA6`, and `+0xB6`. The current evidence does not establish that this constructed object is the target PPI interface returned by `LocatePpi`; the relationship must not be assumed merely because the offsets match. This is a useful local lead for subsequent data-flow analysis.
+
+### Cross-consumer comparison
+
+| Consumer | Target-PPI interface offsets called | Observed explicit arguments | Status |
+|---|---|---|---|
+| NvramPei | `+0x04`, `+0x08` | `0x8238`, byte-output pointer; then `0x8238`, zero | Confirmed calls; semantics unknown |
+| CmosPei | `+0xA2`, `+0xB6` | `0x40`, `2`, interface/output pointers | Confirmed calls; object relationship and semantics unresolved |
+
+The different offsets do not yet justify assuming two different PPI GUIDs or different interfaces. The provider may expose a larger structure, or the consumers may use a wrapper/context object. This needs to be resolved from the actual returned-pointer data flow and candidate provider initialization.
+
+### Repository-wide code-search check
+
+A GitHub code search for the exact disassembly patterns `[esi+0xA2]` and `[esi+0xB6]` returned the current and backup CmosPei copies as the only matching object disassemblies in the repository index, plus unrelated FSP code that writes a 16-bit field at offset `+0xB6`. This is an index-limited search result, not a complete binary scan and not evidence that the provider is absent.
+
+### Updated conclusion
+
+- **Confirmed:** NvramPei consumes the target PPI through interface calls at offsets `+0x04` and `+0x08`.
+- **Confirmed:** CmosPei consumes the target PPI through interface calls at offsets `+0xA2` and `+0xB6`.
+- **Unknown:** method names/prototypes and the meaning of the observed arguments.
+- **Unknown:** whether CmosPei's locally constructed callback structure at `0xFFCF2B37` is related to the returned target-PPI interface.
+- **Unknown:** target PPI provider remains unidentified.

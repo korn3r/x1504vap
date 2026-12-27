@@ -145,3 +145,25 @@ Exact target-GUID byte scans completed:
 - FV_BB1 + FV_FSP_S: 11 available .data sections scanned; no hits; one FV_BB1 image's raw .data payload unavailable.
 
 The target PPI provider is still unresolved. The strongest next data sources are the raw TE sections for FV_BB_AFTER_MEMORY_BACKUP and FV_FSP_M, followed by any PEI image in those volumes that constructs a descriptor list dynamically.
+
+
+## Exact GUID scan of FV_BB and FV_BB_BACKUP .text sections
+
+The same 16-byte target GUID sequence was searched in the raw .text section payloads for all 44 current FV_BB TE PEI images and all 44 FV_BB_BACKUP TE PEI images.
+
+Results:
+- Current FV_BB: 44/44 .text sections scanned; no exact target-GUID sequence found.
+- FV_BB_BACKUP: 44/44 .text sections scanned; no exact target-GUID sequence found.
+
+Combined with the earlier .data scans, the exact GUID bytes occur only in the CmosPei and NvramPei .data sections across both 44-image FV_BB sets. No occurrence was found in the .text sections of either set.
+
+This remains a bounded scan of raw .text and .data section bytes. It does not cover relocation-generated values, dynamically assembled GUIDs, other firmware volumes without raw section payloads, or data external to the PEI image.
+
+## Refined current hypothesis
+
+The two known consumer modules carry their own copies of the target GUID. No exact literal copy has been found in any other raw .text/.data section among the current and backup FV_BB PEI images. The provider may therefore be:
+- in another firmware volume or PEI image not yet covered by raw-section scans;
+- represented through a runtime-generated/copied descriptor or external data structure;
+- installed by a PEIM whose raw section payload is not available in the checked-in archive.
+
+Do not claim the provider is absent from FV_BB solely from these scans; a dynamic construction or indirection remains possible.

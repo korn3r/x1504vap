@@ -944,3 +944,26 @@ The candidate JSONL was inspected against image sections and descriptor contents
    - None matches the target AMI CMOS Access PPI.
 
 These results demonstrate why slot-offset matches need descriptor-level validation. None of the four inspected publishers establishes the target PPI provider. Current provider status remains Unknown.
+
+
+
+## Whole-archive InstallPpi descriptor decode (2026-12-27)
+
+Input: `touchpad/all-pei-installppi-descriptors-20261227.jsonl`, produced from 239 slot-offset candidates across 146 unique PEI images.
+
+Decoder summary:
+- Candidate records: 239
+- Static descriptors decoded: 66
+- No static immediate descriptor: 87
+- Descriptor address not mapped to an image section: 86
+- Exact target GUID matches (`CCBF2786-CD6C-4308-BDFA-625870CEBF81`): 0
+
+The 66 decoded records include repeated current/backup firmware copies. They resolve to known or unrelated PPI GUIDs; none is the AMI CMOS Access PPI. The 86 `DESCRIPTOR_NOT_IN_IMAGE_SECTIONS` records are not validated publications: the computed descriptor address did not resolve into a mapped image section. The 87 `NO_STATIC_IMMEDIATE_DESCRIPTOR` records may use dynamically built descriptors, indirect arguments, or false-positive slot-offset matches.
+
+The candidate records for `NvramPei` and `CmosPei` remain dynamic/unresolved in this decoder:
+- NvramPei current: call candidate 0xFFCD301F; backup: 0xFF98501F.
+- CmosPei current: candidates 0xFFCF2557 and 0xFFCF2B05; backup: 0xFF9A4557 and 0xFF9A4B05.
+
+These are not new evidence of the target provider. Prior function-level analysis already established that the inspected CmosPei InstallPpi call publishes a different GUID with a NULL interface, while NvramPei's dynamic descriptor list publishes other GUIDs. The target PPI provider remains Unknown.
+
+The next useful step is not another literal-GUID scan. It is to inspect the remaining dynamic/unresolved candidate call sites in the active FV_BB image, beginning with SetupVariablePei, then the CMOS/NVRAM-adjacent initialization paths. For each candidate, validate the PEI Services table provenance, follow the descriptor pointer back to its construction site, and decode the GUID after all writes/copies. Do not classify a slot-offset match as InstallPpi until the call base is proven to be the PEI Services table.

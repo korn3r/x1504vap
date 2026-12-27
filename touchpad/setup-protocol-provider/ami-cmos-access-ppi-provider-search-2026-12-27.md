@@ -5163,3 +5163,27 @@ Thus, for the freshly initialized fallback object, both CMOS bit-7 states reach 
 The earlier sections titled `CmosPei publication gate: boot-mode branch and object-flag conditions`, `CmosPei publication-gate flag provenance re-audit`, `CmosPei capability callback arrays decoded`, and `CmosPei secondary CMOS-status flag pair (0x80 / 0x1000)` contain provisional descriptions that called `0x80000` and `0x20000` mandatory publication gates or said the `+0x88` path is unreachable on a fresh object. Those specific claims are superseded by this control-flow correction. The callback-array provenance and CMOS bit-7 mapping remain valid.
 
 Evidence: branch targets `0xFFCF2764–0xFFCF2778`; `0x1080` branch and +0x88 calls `0xFFCF27AE–0xFFCF2818`; publication callback and final flag test `0xFFCF2819–0xFFCF283A`; InstallPpi callback `0xFFCF2AF6–0xFFCF2B32`.
+## Fresh-object +0x88 helper path decoded (2026-12-28)
+
+The previously identified `+0x88` callback resolves to `0xFFCF2975`. Its argument is a private operation mask; no semantic enum name is assigned.
+
+- The helper rejects an argument containing both bits `0x04` and `0x08` (`arg & 0x0C == 0x0C`) with `EFI_INVALID_PARAMETER`.
+- With bit `0x04` set (`+0x88(4)`), it first tests object flag `0x2000`. If already set, it returns success without rebuilding the table.
+- If `0x2000` is clear, it tests flag `0x40`. When `0x40` is also clear, it allocates `2 * object[0x7A]` bytes through PEI AllocatePool, copies that many bytes from the table at object `+0x76`, and replaces object `+0x76` with the new allocation.
+- It then sets flag `0x2000`, invokes the callback at object `+0x8E` with a pointer to object `+0x8C`, and invokes the callback at object `+0x96` with the resulting 16-bit value from `+0x8C`.
+- With bit `0x08` set (`+0x88(8)`), it clears flag `0x2000`; it does not run the allocation/copy/refresh sequence.
+
+### Effect on the fresh local-object path
+
+- When CMOS index `0x8D` bit 7 is **1**, fresh-object flags `0x80` and `0x1000` remain clear; `+0xAE(0x1080)` is false and `+0x88` is skipped before InstallPpi.
+- When CMOS index `0x8D` bit 7 is **0**, fresh-object flags `0x80` and `0x1000` are set; the `0x1080` branch reaches `+0x88(4)`. Since the fresh allocation is zero-filled and the constructor/callback initialization shown so far does not set `0x2000` or `0x40`, the observed branch requests the table-copy/refresh sequence before InstallPpi.
+- Both cases still converge on InstallPpi. The `0x8D` bit therefore selects whether this private table refresh occurs before publication; its platform-level meaning remains Unknown.
+
+### Evidence and limits
+
+- **Confirmed:** `+0x88` target and operation-mask handling at `0xFFCF2975–0xFFCF2A25`.
+- **Confirmed:** `+0x88(4)` can allocate/copy the object `+0x76` table and then set `0x2000`; `+0x88(8)` clears `0x2000`.
+- **Confirmed:** the refresh callback sequence is `+0x8E(&object[0x8C])`, then `+0x96(object[0x8C])`.
+- **Unknown:** semantic names for flag `0x2000`, flag `0x40`, the table at `+0x76`, and the 16-bit value at `+0x8C`; the exact higher-level purpose of the refresh sequence is not assigned.
+
+Evidence: helper `0xFFCF2975–0xFFCF2A25`; constructor table pointers and counts `0xFFCF25DC–0xFFCF26C6`; callback `+0x8E` at `0xFFCF35F2`; callback `+0x96` at `0xFFCF33F3`.

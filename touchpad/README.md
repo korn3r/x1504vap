@@ -341,3 +341,8 @@ The extended `AsusSetupVariableItem` disassembly further resolves the `+0xC0` ca
 
 
 A fuller function dump maps the 169 `+0xC0` calls to input-buffer bytes `+4..+0xAC` (inclusive). Each call passes the record's metadata byte in `DL`, the corresponding input byte in `R8B`, and the low byte of the routine's second argument in `CL` (`SIL` is initialized from `DL` at routine entry). The outer wrapper at RVA `0x3A94` still needs inspection to resolve that second argument and the input structure's meaning. See the [detailed call-site analysis](asus-setup-variable-item-3dda-method-c0-analysis-2026-12-27.md#caller-dataflow-correction-and-input-buffer-mapping).
+
+
+## Complete ASUS Setup Variable module disassemblies
+
+Full `llvm-objdump` outputs for FFS 471 `AsusSetupVariableItem`, FFS 474 `AsusSetupReserveVariableItem`, and FFS 475 `AsusSetupDxeVariableItem` are now checked in under [setup-modules-full-disassembly/](setup-modules-full-disassembly/). The directory README documents source-image sizes, SHA-256 hashes, artifact scope, and reproduction commands. These are complete executable-section disassemblies of the extracted PE32 image bodies; non-executable data is not decoded as instructions. See the [disassembly index](setup-modules-full-disassembly/README.md).

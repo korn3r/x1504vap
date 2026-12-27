@@ -153,3 +153,16 @@ This maps the shared protocol's observed structure offsets directly to AML field
 ### Duplicate publisher note
 
 `GNVS` (PE entrypoint RVA `0x370`, FFS file 160) and `GNVSmm` (PE entrypoint RVA `0x1290`, FFS file 279) are both present in `FV_MAIN_WRAPPER`. `GNVSmm` has an MM dependency section. Both images implement the 75-byte EXBU allocation, volatile variable publication, custom protocol publication, and EndOfDxe DSDT patch. The active DSDT address `0x73EFEF98` is consistent with one of these callbacks having patched EXBU, but this analysis has not established which image's buffer is active or whether both DXE protocol instances are installed. Preserve this as an explicit dispatch-order unknown.
+
+
+## 8. Additional EXBU consumers and current TPME writer status
+
+Additional exact-GUID scans found three more consumers:
+
+- `AsusIoSecInterface` (SHA-256 `7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1`, FFS file 476) locates the custom protocol at RVA `0xBF6), dereferences the interface, and writes bytes at EXBU offsets `+0x19` and `+0x1A`. These map to AML fields `WLDP` and `BTDP).
+- `AsusSampleDxeWrapperPkg` (SHA-256 `bc8abaf5c1ec778c9ee8d1bb3c595385a9bc35569b61a2d16bf0d9fbc5039138`, FFS file 494) locates the protocol at RVA `0xC73), then sets `KBLV` (+0x18) to `1` and `KBLC` (+0x17) to `0x80).
+- `AsusSampleSmmWrapperPkg` (SHA-256 `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01`, FFS file 495) has a corresponding lookup at RVA `0x1D8F) and sets the same `KBLV/KBLC` fields.
+
+These consumers show that EXBU is a shared ASUS platform-state block, not a touchpad-only structure: it also carries keyboard-backlight, wireless/Bluetooth, display/EDID, and WMI/SMM state.
+
+A scan of the currently identified ASUS protocol consumers found no direct access to EXBU offset `+0x1B) (`TPME`). The AML reads `TPME` to choose ATKD notification code `0x6B) or `0x6F`, but its writer remains unknown. This is a bounded negative result over the modules scanned, not proof that no other firmware component writes it.

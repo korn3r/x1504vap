@@ -3124,15 +3124,57 @@ The InstallPpi wrapper at `0x4D4` has a direct caller at `0x3E4` passing descrip
 
 This descriptor is not the target AMI CMOS Access PPI.
 
-### Remaining descriptor data
+### PcatSingleSegmentPciCfg2Pei descriptor
 
-- PcatSingleSegmentPciCfg2Pei: full disassembly is available in the archive and the InstallPpi-shaped wrapper at `0x8F7` is confirmed, but the descriptor argument and GUID are not yet decoded.
-- SiInitFsp: full disassembly is available in the archive; its InstallPpi wrapper and multiple static/dynamic caller paths were identified. The descriptor/GUID reconciliation remains pending.
-- The four image hashes are identical between the main and backup FV_FSP_S payloads, as previously verified. Do not treat this as evidence that the descriptor GUIDs match across different modules; each module must be decoded independently.
+Image SHA-256: f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881.
+
+The direct caller at image offset 0x2B1 calls the wrapper at 0x8F7. The wrapper obtains the PEI Services pointer through the SIDT-based pattern and calls service-table slot +0x18 with descriptor pointer 0xA00. The user-provided .data dump shows:
+
+- Descriptor VA: 0xA00.
+- Flags: 0x80000010 (PPI descriptor + terminate-list).
+- GUID pointer: 0x9D0.
+- GUID bytes: 9A 44 7A 05 DC 1F 06 4C BF C9 F5 3F 6A 99 BB 92.
+- Decoded GUID: 057A449A-1FDC-4C06-BFC9-F53F6A99BB92.
+- Interface pointer: 0x9F0.
+
+This is a confirmed InstallPpi descriptor, but it does not publish target GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+### SiInitFsp InstallPpi descriptor reconciliation
+
+Image SHA-256: f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d.
+
+The wrapper at 0x1B071 dispatches through PEI Services slot +0x18. Reconciliation of its 13 observed callsites identifies nine static descriptors and four dynamically constructed descriptors. All decoded GUIDs are non-target.
+
+Static descriptors:
+
+| Caller offset | Descriptor VA | Flags | GUID pointer | Decoded GUID | Interface pointer |
+|---:|---:|---:|---:|---|---:|
+| 0x845 | 0x37A00 | 0x80000010 | 0x374E0 | 5B2F6272-3957-49D1-A7F8-0D3DE900FB4C | 0x00000000 |
+| 0xCCB | 0x37A0C | 0x80000010 | 0x37210 | 8E3BB474-0545-4902-86B0-6CB5E264B4A5 | 0x00000000 |
+| 0xF28 | 0x37A30 | 0x80000010 | 0x372A0 | E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88 | 0x00000000 |
+| 0x429 | 0x37A3C | 0x80000010 | 0x37970 | F69ABF86-4048-44EF-A8EF-6C7F204AC8DA | 0x37A58 |
+| 0x433 (tail-jump) | 0x37A48 | 0x80000010 | 0x37850 | E77B8D85-385A-42EF-8DC4-27BF3141683E | 0x37A54 |
+| 0x2068 | 0x37A5C | 0x80000010 | 0x377C0 | 42A187C8-CA0A-4750-82FD-C9A0D509FED1 | 0x00000000 |
+| 0x276C | 0x37A68 | 0x80000010 | 0x377E0 | 5AD291B8-ACE4-416A-B750-076359FCC15B | 0x00000000 |
+| 0x18C74 | 0x3AB40 | 0x80000010 | 0x37880 | A82485CE-AD6B-4101-99D3-E1358C9E7E37 | 0x00000000 |
+| 0x1C996 | 0x3AB8C | 0x80000010 | 0x371C0 | 54B522BC-BEF2-419B-A966-7EC4F015E821 | 0x00000000 |
+
+Dynamic descriptors:
+
+| Caller offset | Descriptor construction | GUID pointer | Decoded GUID |
+|---:|---|---:|---|
+| 0x4ED | Allocate 12-byte descriptor; initialize flags/GUID/interface at 0x4DB–0x4ED | 0x372F0 | AEBFFA01-7EDC-49FF-8D88-CB848C5E8670 |
+| 0x1A540 | Allocate 12-byte descriptor; initialize at 0x1A52E–0x1A540 | 0x37640 | ED7C9CE9-5912-4807-EC90-2218BC7BFC6C |
+| 0x2FBF1 | Allocate 12-byte descriptor; EDI holds GUID pointer 0x37650; initialize at 0x2FBE2–0x2FBF1 | 0x37650 | 97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE |
+| 0x1CCEF | Helper 0x34AE5 allocates and initializes descriptor; returns its address to caller | 0x373A0 | B3BFAB9B-9F9C-4E8B-AD37-7F8C51FC6280 |
+
+The dynamic descriptor returned by 0x34AE5 is initialized with flags 0x80000010, GUID pointer 0x373A0, and interface pointer to an allocated object. The helper allocates a 12-byte descriptor. This closes the previously unresolved dynamic path at caller 0x1CCEF.
+
+Two nearby descriptors at 0x37A18 and 0x37A24 are passed to wrapper 0x1B0C5, not the InstallPpi wrapper 0x1B071; they are NotifyPpi paths and are intentionally excluded from the InstallPpi inventory.
 
 ### Updated status
 
-- Confirmed: complete disassemblies for all four PE32 payloads are already stored in the normalized archive and are linked above.
-- Confirmed: the two decoded CpuMpPei descriptors and the decoded CpuFeaturesPei descriptor do not publish target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
-- Unknown: PcatSingleSegmentPciCfg2Pei and SiInitFsp descriptor GUIDs.
-- Unknown: the provider of AMI CMOS Access PPI remains unidentified.
+- Confirmed: PcatSingleSegmentPciCfg2Pei descriptor at 0xA00 publishes GUID 057A449A-1FDC-4C06-BFC9-F53F6A99BB92, not the target.
+- Confirmed: all nine static and four dynamic InstallPpi descriptor paths observed in SiInitFsp resolve to GUIDs other than the target.
+- Confirmed: decoded CpuMpPei and CpuFeaturesPei descriptors are also non-target.
+- Unknown: provider of AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81 remains unidentified. These negative results apply to the audited callsites and do not prove the provider is absent from firmware.

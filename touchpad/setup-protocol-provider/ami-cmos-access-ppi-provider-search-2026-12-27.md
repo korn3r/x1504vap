@@ -3767,3 +3767,45 @@ This does **not** yet explain the provider's role or the allocation/lifetime/ini
 - **Unknown:** who allocates/owns the returned object, what its initial contents are, and how the provider uses it.
 - **Unknown:** whether the first CmosPei lookup path receives an already initialized object or follows another initialization path.
 - **Still confirmed:** NvramPei calls the target interface at offsets `+0x04` and `+0x08); these are the strongest current leads to the provider-facing service methods, but their prototypes and semantics remain unnamed.
+
+
+## NvramPei extended AMI CMOS Access interface usage (current/backup cross-check, 2026-12-28)
+
+The earlier consumer trace covered the initial target-PPI calls at offsets `+0x04` and `+0x08`. A further pass over the current and backup NvramPei disassemblies confirms a larger method set.
+
+Current image:
+- SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+- Main routine at `0xFFCD2A1B).
+
+Backup image:
+- SHA-256: `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`.
+- Corresponding routine at `0xFF984A1B).
+
+The current and backup copies show the same call sequence, with relocation-adjusted addresses:
+
+| Operation | Current call VA | Backup call VA | Interface offset | Observed arguments / result |
+|---|---:|---:|---:|---|
+| Enumerate/query | `0xFFCD2A36` | `0xFF984A36` | `+0x38` | `This=ESI`, index `EBX` (starts at 0 and increments), output pointer `[EBP-4]` |
+| Lookup by file GUID | `0xFFCD2A57` | `0xFF984A57` | `+0x68` | Previous result `[EBP-4]`, GUID pointer `0xFFCD4750` / `0xFF986750`, output pointer `[EBP-8]` |
+| Follow-up operation | `0xFFCD2A6D` | `0xFF984A6D` | `+0x40` | `This=ESI`, selector `0x19`, previous result `[EBP-8]`, output pointer `[EBP-0xC]` |
+
+The GUID at current VA `0xFFCD4750` / backup VA `0xFF986750` is the previously identified `NVRAM_NVAR_BB_DEFAULTS_FILE_GUID` (`AF516361-...`; retain the full GUID from the associated raw data/report rather than reconstructing it from this abbreviated label).
+
+After the `+0x40` call succeeds, the code reads bytes immediately preceding the returned pointer, constructs a length/value from those bytes, and passes the result into local parsing/validation helpers at `0xFFCD389E` and `0xFFCD38F6` (backup counterparts `0xFF98589E` and `0xFF9858F6`). A successful final validation sets bit `0x08` in the flags byte at `[EDI+0x1C]`. The exact record format and method semantics remain unassigned.
+
+### What this adds
+
+- **Confirmed:** current and backup NvramPei both use target-PPI interface offsets `+0x04`, `+0x08`, `+0x38`, `+0x68`, and `+0x40).
+- **Confirmed:** the `+0x68` call receives the NVAR defaults-file GUID as an argument; this is a data argument to the already-located interface, not evidence that NvramPei publishes the target PPI.
+- **Observed:** the `+0x38` / `+0x68` / `+0x40` sequence performs indexed retrieval followed by GUID-based lookup and a selector-`0x19` operation, then validates returned data.
+- **Unknown:** exact prototypes, method names, record structure, and the relationship between this NVAR workflow and physical CMOS access.
+
+### Revised search direction
+
+The most useful provider-side signature is now the full interface surface, not only the target GUID:
+
+1. Look for code that initializes or publishes an interface with callable entries corresponding to offsets `+0x04`, `+0x08`, `+0x38`, `+0x40`, and `+0x68), or a containing object that exposes these services.
+2. Prioritize PEIMs that manipulate NVAR/defaults-file GUID `AF516361-...` or perform similar indexed enumeration / GUID-keyed retrieval.
+3. Treat isolated `call [reg+0x68]` hits as weak matches until the receiver is proven to be the AMI CMOS Access interface or a wrapper around it.
+
+No provider is identified by this additional consumer trace. Provider status remains **Unknown**.

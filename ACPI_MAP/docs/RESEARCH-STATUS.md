@@ -1084,3 +1084,10 @@ The full extracted-tree scan found GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` i
 Added a targeted read-only disassembler that verifies candidate module SHA-256 values and extracts wider instruction windows around install calls: [disassemble-3dda-install-candidates.sh](../../touchpad/tools/disassemble-3dda-install-candidates.sh). Raw scan output: [x1504-asus-smm-protocol-provider-scan.txt](../../touchpad/x1504-asus-smm-protocol-provider-scan.txt). Detailed interpretation: [3DDA protocol provider scan](../../touchpad/asus-smm-protocol-provider-scan-2026-12-27.md).
 
 **Next:** reconstruct EFI install-call arguments and compare each referenced GUID to 3DDA. This is static Linux-side work only; no Windows reboot, runtime protocol invocation, or EC/NVS write is needed.
+
+
+## 4.88 First 3DDA install-call disassembly review (2026-12-27)
+
+The uploaded instruction windows exposed false positives in the broad install-call scanner: several reported offsets are ordinary instructions or unrelated helper code. Three genuine indirect calls through `[RAX+0xA8]` are present in AsusIoSecInterface (FFS 476), at RVAs `0x4B3`, `0x15B4`, and `0x15FD`. Each loads `RDX` from global slot `0x1A28`; the 3DDA GUID bytes are separately present at image offset `0x19A0`. The current evidence does not establish that the global pointer resolves to that GUID or that the call slot uses the assumed standard SMM protocol-install ABI. Provider identity remains unconfirmed.
+
+Added a focused read-only helper to dump the relevant data bytes and disassembly cross-references: [inspect-asus-iosec-3dda-candidate.sh](../../touchpad/tools/inspect-asus-iosec-3dda-candidate.sh). Next output: `touchpad/x1504-asus-iosec-3dda-detail.txt`. Full interpretation: [3DDA provider scan and instruction review](../../touchpad/asus-smm-protocol-provider-scan-2026-12-27.md).

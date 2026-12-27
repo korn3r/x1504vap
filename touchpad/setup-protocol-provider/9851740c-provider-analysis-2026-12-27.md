@@ -196,3 +196,77 @@ Dispatcher `0x1350` interprets the matched 16-bit entry as an encoded bit/field 
 - **Confirmed:** selectors `0x1230–0x1233` are looked up in that HOB-provided list and dispatched as encoded field descriptors.
 - **Unknown:** HOB producer, actual payload values, meanings of selectors `0x1230–0x1233`, and whether the four selectors are present in this platform's runtime HOB.
 - **Not established:** any direct connection from these CMOS operations or HOB selectors to ECW2, EC firmware, SMM, or Platform Profile switching.
+
+
+## HOB producer identified: CmosPei (2026-12-27)
+
+A repository-wide GitHub code search for the first DWORD of the private HOB GUID found two additional archived firmware images containing the complete GUID construction sequence. Both are PEI TE images named `CmosPei`, FFS file GUID `61C0F511-A691-4F54-974F-B9A42172CE53`, section `TE image section/body.bin`:
+
+| Firmware volume | SHA-256 | Size |
+|---|---|---:|
+| `FV_BB_BACKUP` | `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d` | 8,136 B |
+| `FV_BB` | `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d` | 8,136 B |
+
+Both are IA32 TE images. Their disassemblies have the same instruction sequence at the corresponding addresses; the different hashes/image bases reflect separate FV copies, not evidence of different producer logic.
+
+### Confirmed CreateHob call
+
+In both images, routine VA `0xFF9A43DD` (backup copy; corresponding routine in the FV_BB copy is rebased) prepares this call:
+
+- pushes output pointer `&Hob`;
+- pushes length `0x334`;
+- pushes HOB type `0x0004`;
+- passes the PEI Services pointer;
+- calls PEI Services table slot `+0x34` at VA `0xFF9A4418`.
+
+Under the PI PEI Services ABI, slot `+0x34` is `CreateHob`; its parameters are `PeiServices, Type, Length, Hob`. PI Specification 1.8A documents this service and its signature. The call therefore creates a GUID Extension HOB of total length `0x334`.
+
+Immediately after the call, the routine copies four DWORDs (16 bytes) into the HOB starting at offset `+8`, constructing exactly:
+
+`D5367802-B873-4C0F-B544-31B7CCF5C555`
+
+This is the same GUID searched by FFS 447 `CmosDxe` at its HOB-walk path.
+
+### Payload construction
+
+After the HOB is created, `CmosPei` populates its payload from a PEI context structure (base pointer in `EBX` in routine VA `0xFF9A43DD`):
+
+| HOB offset | Source in PEI context | Operation |
+|---:|---:|---|
+| `+0x18` | `+0x9E` | copy DWORD |
+| `+0x1C` | `+0x8C` | copy WORD |
+| `+0x1E` | `+0x6C` | copy WORD |
+| `+0x20` | `+0x6E` | copy WORD |
+| `+0x22` | `+0x74` | copy WORD |
+| `+0x24` | pointer `+0x70`, count `+0x74` | copy `count * 2` bytes |
+| `+0x46` | `+0x7A` | copy WORD |
+| `+0x48` | pointer `+0x76`, count `+0x7A` | copy `count * 2` bytes |
+| `+0x1B0` | `+0x80` | copy WORD |
+| `+0x1B2` | pointer `+0x7C`, count `+0x80` | copy `count * 2` bytes |
+| `+0x310` | `+0x86` | copy WORD |
+| `+0x312` | pointer `+0x82`, count `+0x86` | copy `count * 2` bytes |
+
+The four copied arrays are therefore bounded by their source counts and embedded into the HOB. This layout matches the fields that FFS 447 `CmosDxe` reads:
+- `HOB+0x24` and count `HOB+0x22` become object selector table `+0xCC/+0xD4`;
+- `HOB+0x48` and count `HOB+0x46` become object table `+0xD6/+0xDE`;
+- `HOB+0x1B2` and count `HOB+0x1B0` become object table `+0xE0/+0xE8`;
+- `HOB+0x312` and count `HOB+0x310` become object table `+0xEA/+0xF2`.
+
+This closes the producer-to-consumer structure mapping for all four HOB arrays. The actual runtime values are not in the PEI image: they are copied from a PEI context supplied to `CmosPei`.
+
+### Upstream data source remains unresolved
+
+The caller around VA `0xFF9A4565` performs a PEI Services `LocatePpi` call through slot `+0x20), passing GUID pointer `0xFF9A5D70`. On successful lookup it obtains a PPI interface and invokes methods at interface offsets `+0xB6` and `+0xA2`, then calls the HOB-building routine with the returned/context object.
+
+This establishes that `CmosPei` is not shown inventing the selector arrays itself: it obtains an upstream PPI/context and copies its table pointers/counts into the HOB. The PPI GUID bytes at `0xFF9A5D70`, the provider module, and the actual source array contents still need to be identified. The static data backing this PPI GUID is outside the currently available disassembly text.
+
+### Evidence classification
+
+- **Confirmed:** both `CmosPei` FV copies contain code that calls PEI Services `CreateHob` with type `0x0004` and length `0x334`.
+- **Confirmed:** the created HOB is tagged with `D5367802-B873-4C0F-B544-31B7CCF5C555`, exactly matching the GUID consumed by FFS 447 `CmosDxe`.
+- **Confirmed:** `CmosPei` copies four count-bounded arrays and associated metadata from a PEI context into the HOB at the offsets consumed by `CmosDxe`.
+- **Confirmed:** the PEI context is obtained through a `LocatePpi` lookup using a GUID pointer at VA `0xFF9A5D70`.
+- **Unknown:** the upstream PPI GUID value/provider, table contents, and actual selector entries `0x1230–0x1233` on this BIOS.
+- **Not established:** whether the resulting HOB was present in the user's observed boot, or whether `CmosDxe` executed its fallback-provider branch on that boot.
+
+The PI specification's `CreateHob` signature and semantics are documented in the UEFI PI Specification 1.8A, Volume I, section 4.4.2.

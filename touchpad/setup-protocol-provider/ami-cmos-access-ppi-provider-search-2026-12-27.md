@@ -3513,3 +3513,47 @@ The complete normalized disassembly (1,099 lines) contains one SIDT-based PEI Se
 - Observed: FirmwareBootMediaInfoPei's inspected SIDT wrapper uses slot `+0x34`, not InstallPpi.
 - Observed: TpvPei's inspected SIDT wrapper uses slot `+0x30`, not InstallPpi.
 - Unknown: neither result identifies the AMI CMOS Access PPI provider; target provider remains unresolved.
+
+
+## Corrected cross-FV PEI image inventory (2026-12-28)
+
+The corrected inventory script `touchpad/tools/inventory-pei-image-candidates.py` was run and its JSONL output was committed as `touchpad/pei-image-candidates-20261228.jsonl`.
+
+### Inventory totals
+
+- Source records: 191.
+- Unique image SHA-256 values: 152.
+- Distinct enclosing module names: 89.
+- FV groups represented: 11.
+- Formats: TE and PE/PE32; all rows in this output identify IA32 machine `0x014C`.
+- The 191 rows include repeated current/backup copies and duplicate records for some images; SHA-256 is the deduplication key.
+
+The previous broad InstallPpi-candidate JSONL contains 239 candidate rows but only 108 distinct SHA-256 values. Comparing by SHA-256, 44 of the 152 corrected inventory hashes are absent from that earlier candidate file. This is a reconciliation delta, not 44 newly discovered modules: it includes images already examined by separate paths, current/backup variants, and PEI-subsystem images whose module names do not contain `Pei`. The old figure of 146 should not be used as a definitive unique-image inventory count.
+
+### Delta triage against the earlier candidate file
+
+The following modules in the SHA delta are already covered by separate analyses in this report or adjacent FSP-S documentation and should not be re-counted as unexamined: CpuFeaturesPei, CpuMpPei, FspEndOfPei2Peim, FspNotifyPhasePeim, IntelGraphicsPeim, PcatSingleSegmentPciCfg2Pei, PcdRecoveryPei, SmbiosPeim, TcgPeiplatform, MsegSmramPeim, FirmwarePerformancePei, TpvPei, and the known BiosGuard recovery/verification family where prior module-specific notes apply. Current/backup copies of previously audited FV_BB and FSP modules are distinct hashes but not independent module families.
+
+Initial normalized-disassembly triage of additional delta images:
+
+| Image | SHA-256 | Initial observation |
+|---|---|---|
+| FSP-M module `C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C` | `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc` | No direct `call [reg+0x18]` or SIDT pattern found in normalized disassembly. Role/provider status unresolved. |
+| FspPcdInit | `866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731` | Observed indirect call through `[ECX+0x20]`; no direct slot-`+0x18` or SIDT pattern found. Not evidence of InstallPpi. |
+| FSP-T module `5B94E419-C795-414D-A0D4-B80A877BE5FE` | `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae` | No direct `call [reg+0x18]` or SIDT pattern found in normalized disassembly. Large image; requires a more complete PEI-service/entry-point audit before exclusion. |
+| EnhancePeiVariable | `99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58` | Observed indirect call through `[ECX+0x20]`; no direct slot-`+0x18` or SIDT pattern found. |
+| PegaPeim | `c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc` | No direct `call [reg+0x18]` or SIDT pattern found. |
+| PlatformConfigTool | `94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7` | Observed indirect call through `[EDX+0x20]`; no direct slot-`+0x18` or SIDT pattern found. |
+| RomDataMigration | `dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638` | Observed indirect call through `[EDX+0x20]`; no direct slot-`+0x18` or SIDT pattern found. |
+| SecMigrationPei | `08c18d5d76c88e7f66b1e15fbee750e54a982a5ff2272c733a58d1f40041f00b` | Very small image (376 bytes); no direct slot-`+0x18` or SIDT pattern found. |
+| SmBusPei | `40f333440d35a7933e673b3d17d17b6713a2d030e856a8a0c1ce2b3deab80fd7` | 256-byte image; normalized disassembly is a minimal `xor eax,eax; ret` stub. |
+
+These are triage observations only. An absence of a direct slot-`+0x18` pattern in an image does not exclude registration through a helper, callback, shared descriptor, or indirect service-table wrapper. The target PPI provider remains **Unknown**.
+
+### Next analysis priority
+
+1. Perform full entry-point and PEI Services tracing for the FSP-T image `5B94E419-C795-414D-A0D4-B80A877BE5FE` and the FSP-M `C5BC...` image; their GUID-like module names make the module role less obvious, and simple call-pattern triage is insufficient.
+2. Trace the FSP-M `FspPcdInit` and FV_BB `EnhancePeiVariable` `[reg+0x20]` calls to identify the exact PEI service and data flow; do not infer service semantics from the offset alone.
+3. Review the remaining small FV_BB images and then inspect dynamic descriptor sources (PCD/HOB/global structures) only where a concrete caller path references them.
+
+No new provider for AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is established by this inventory or triage.

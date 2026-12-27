@@ -1934,3 +1934,68 @@ Classification:
 ### Aggregate impact
 
 These five images add one confirmed non-target InstallPpi publication (NvmeRecovery). The other four contain service lookups, HOB operations, or notification registration; no target provider was identified.
+
+## Follow-up: BIOS Guard PEIMs and TcgPeiplatform cross-check
+
+### BiosGuardPolicyOverride
+
+Image SHA-256: cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9 (TE, IA-32).
+
+- PEI Services pointer recovery via SIDT / [IDTR.Base - 4] is present in the inspected routines.
+- Calls through the recovered table:
+  - 0x4F7 uses slot +0x30 (GetHobList).
+  - 0x7A5 uses slot +0x20 (LocatePpi).
+  - 0x7CF uses slot +0x24 (NotifyPpi).
+- No call through slot +0x18 (InstallPpi) was identified in the inspected service-table call paths.
+- Additional +0x20/+0x24 calls at 0x93F and 0x951 use a previously obtained interface pointer; they are not new PEI Services table publications.
+
+Classification:
+- Confirmed: GetHobList, LocatePpi, and NotifyPpi service calls.
+- Not observed: confirmed InstallPpi publication in this module.
+- Unknown: semantic identity of the NotifyPpi GUID registered at the 0x7CF path; not required to classify the call as NotifyPpi.
+
+### BiosGuardRecovery
+
+Image SHA-256: 942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271 (TE, IA-32).
+
+- Inspected PEI Services table calls include:
+  - 0x4C1: slot +0x28 (GetBootMode).
+  - 0x630: slot +0x34 (CreateHob).
+  - 0x74B and 0x7D1: slot +0x30 (GetHobList).
+  - 0x872, 0x12ED, 0x14CA, 0x16E4: slot +0x20 (LocatePpi).
+  - 0x96E: slot +0x30 (GetHobList).
+- No service-table slot +0x18 (InstallPpi) call was identified in the inspected call paths.
+- Calls through +0x20/+0x24 on already obtained interface pointers at 0x16E4/0x16F6 are interface methods, not PEI Services InstallPpi/NotifyPpi calls.
+
+Classification:
+- Confirmed: inspected services are GetBootMode, CreateHob, GetHobList, and LocatePpi.
+- Not observed: confirmed InstallPpi publication in this module.
+
+### BiosGuardVerifyRomImage
+
+Image SHA-256: 94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b (TE, IA-32).
+
+- Inspected PEI Services table calls:
+  - 0x355: slot +0x28 (GetBootMode).
+  - 0x66B and 0x709: slot +0x30 (GetHobList).
+  - 0x826, 0xDDC, 0x163A, 0x186F: slot +0x20 (LocatePpi).
+- No service-table slot +0x18 (InstallPpi) call was identified in the inspected call paths.
+- Interface calls at +0x20/+0x24 after a successful LocatePpi are methods on the returned PPI interface, not PEI Services calls.
+
+Classification:
+- Confirmed: inspected services are GetBootMode, GetHobList, and LocatePpi.
+- Not observed: confirmed InstallPpi publication in this module.
+
+### TcgPeiplatform: notification descriptor details
+
+Image SHA-256: 220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1 (TE, IA-32).
+
+- The dynamic descriptor is allocated/populated before the service call at 0x3E4.
+- Flags 0x80000020 identify a terminating NotifyPpi descriptor.
+- GUID pointer is 0x430; callback pointer is 0x30A.
+- The registration call uses the PEI Services table slot +0x24, independently confirming that this is notification registration rather than InstallPpi publication.
+- GUID bytes at 0x430 were not decoded in this pass; no provider inference is made from the notification.
+
+### Aggregate impact
+
+The three BIOS Guard PEIMs show service consumption (GetBootMode/GetHobList/LocatePpi) and, for BiosGuardPolicyOverride, NotifyPpi registration. No confirmed InstallPpi publisher was found in the inspected paths. The target AMI CMOS Access PPI provider remains unidentified.

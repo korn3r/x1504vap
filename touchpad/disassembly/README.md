@@ -121,3 +121,5 @@ The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call
 - Additional current FV_BB InstallPpi descriptor decodes in StallServicePei, IntelVTdDmarPei, IsSecRecoveryPEI, BootGuardPei, and TCMPEI also yielded non-target GUIDs; exact descriptor addresses and GUIDs are recorded in the provider report.
 
 - Further FV_BB_AFTER_MEMORY checks confirmed non-target InstallPpi publications in FspsWrapperPeim, FspWrapperPeim, AmiTpm20PlatformPei, and PiSmmCommunicationPei; FspWrapperPeim also registers a separate non-target NotifyPpi. Details and descriptor/GUID addresses are in the [AMI CMOS Access PPI provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+- FV_BB_AFTER_MEMORY checks also confirmed non-target InstallPpi publications in AmiTcgPlatformPeiAfterMem and PlatformInitPostMem; the latter builds its descriptor dynamically but uses a static non-target GUID. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

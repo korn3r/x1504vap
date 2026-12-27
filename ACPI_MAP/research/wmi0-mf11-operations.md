@@ -8,7 +8,7 @@
 
 ## 1. Scope
 
-This record tracks the `MF11` method handler and its operation codes. It is separate from the legacy ASUS `ATKD.WMNB` method-ID dispatcher and from the WMI0 `MF30` ECW2 command dispatcher.
+This record tracks the `MF11` function handler and its operation codes. It is separate from the legacy ASUS `ATKD.WMNB` method-ID dispatcher. It is **not** a separate top-level WMI interface from `WM05`: the WMI0 call path is `WM05 -> WMIG -> WGLN -> MF11`. `MF30` is another WGLN function handler, distinct from MF11 but reached through the same WMI0 WM05/WMIG/WGLN dispatch framework.
 
 The inspected call chain is:
 
@@ -362,3 +362,25 @@ The four IOCTL routes previously identified in the driver's dispatch path are:
 **Not established:** the WMI instance-name string, the actual method IDs used by the user-mode caller, the user-mode process/service that issues the IOCTL, the provider implementing this GUID, and any relationship between this WMI block and the DSDT `WMI0.WM05` interface.
 
 The primary follow-up is now full static analysis of the Windows ASUS driver stack and its user-mode callers. The work plan and package inventory are tracked in [Windows Driver Analysis](windows-driver-analysis.md). The Windows volume remains mounted read-only; no Windows binary was executed and no state-changing WMI method was invoked during this analysis.
+
+
+## WMI0 dispatch relationship clarification (2026-12-27)
+
+The MF11 operation family is **not a separate entry path from WM05**. The correct nesting is:
+
+```text
+Windows WMI method call (WMI0 GUID 69142400-...; method ID 1)
+  -> ACPI WMI method WM05(instance, method_id, input_buffer)
+    -> first DWORD of input_buffer selects WAG/WPD slot 1..8
+      -> WMIG
+        -> WGLN function dispatch
+          -> MF11 (function selector 0x11; operation selected by Arg3)
+          -> MF30 (function selector 0x30; EC01 bridge)
+          -> MF63 and other registered handlers
+```
+
+The standard WMxx ABI is documented by the Linux ACPI-WMI interface: Arg0 is the instance number, Arg1 is the WMI method ID, and Arg2 is the method-argument buffer ([kernel documentation](https://www.kernel.org/doc/html/v6.6/wmi/acpi-interface.html)). The local Windows `root/WMI` inventory lists `MyWMIMethodClass` under the exact WMI0 WM05 GUID `69142400-C6A3-40FA-BADB-8A2652834100`; its `MyFn1` method has `WmiMethodId=1` and one UInt32 input `Indx`. This is the Windows CIM/MOF-facing name/signature for the same WMI0 method block, not a second unrelated GUID. The DSDT WM05 body interprets the first DWORD in Arg2 as the WAG/WPD slot selector.
+
+The WMI0 MF11 family and MF30 family are distinct **function handlers within WGLN**, not separate top-level WMI method interfaces. MF11's `Arg2 == 0x11` check is the WGLN handler's function-ID test; it is not the `WM05.Arg2` slot selector. These are different argument scopes and must not be conflated.
+
+**Evidence status:** static AML dispatch structure plus local Windows CIM metadata and the standard WMxx ABI. No WMI0 method was invoked. This clarification does not identify which Windows process calls `MyFn1`, nor prove that MyASUS uses this WMI0 path.

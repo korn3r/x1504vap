@@ -379,3 +379,27 @@ The following apparent PEI Services InstallPpi wrappers were also checked by tra
 | TCMPEI | 0xFFCC9F10 | 0x80000010 | A062CF1F-8473-4BF3-8793-600BC4FFAAAA |
 
 None matches target CCBF2786-CD6C-4308-BDFA-625870CEBF81. These are confirmed descriptor/GUID decodes; the table does not imply that every candidate call in each module is InstallPpi.
+
+
+### Additional FV_BB_AFTER_MEMORY provider candidates: FSP wrappers, TPM PEIM, and SMM communication PEIM
+
+These modules were examined by tracing the SIDT-derived PEI Services pointer and decoding the descriptor argument passed to slot +0x18.
+
+| Module | InstallPpi call | Descriptor RVA | Flags | GUID pointer | PPI interface | Decoded GUID |
+|---|---:|---:|---:|---:|---:|---|
+| FspsWrapperPeim | 0x4DF (wrapper at 0x75B) | dynamically allocated | 0x80000010 | static RVA 0xAE0 | dynamic buffer | 6E056FF9-C695-4364-9E2C-6126F5CEEAAE |
+| FspWrapperPeim | 0x496 (wrapper at 0x618) | 0x374C | 0x80000010 | 0x3700 | 0x3758 | 61C68702-4D7E-4F43-8DEF-A74305CE74C5 |
+| AmiTpm20PlatformPei | 0x2D9B (wrapper at 0x2D84) | 0xD56C | 0x80000010 | 0xD490 | NULL | 2893DAED-008B-42D6-A02D-BA2FB9936852 |
+| PiSmmCommunicationPei | 0x5CE (wrapper at 0x5B7) | 0x660 | 0x80000010 | 0x650 | 0x66C | AE933E1C-CC47-4E38-8F0E-E2F61D2605DF |
+
+All four are genuine InstallPpi publications (PEI Services slot +0x18 via the validated SIDT idiom). None publishes target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+Additional FspWrapperPeim observation: it separately calls NotifyPpi (+0x24) with descriptor RVA 0x3740. That descriptor has flags 0x80000020, GUID pointer 0x3710, callback pointer 0x363; the GUID at 0x3710 is 605EA650-C65C-42E1-BA80-91A52AB618C6. This is a notification registration, not another InstallPpi publication, and is not the target.
+
+The FspsWrapperPeim descriptor is built at runtime: the code allocates/obtains a descriptor buffer, writes flags 0x80000010, stores GUID pointer 0xAE0, stores the dynamic PPI interface pointer, then calls the InstallPpi wrapper. The GUID itself is static in the image data and decodes to 6E056FF9-C695-4364-9E2C-6126F5CEEAAE.
+
+### Evidence status update
+
+- Confirmed: FspsWrapperPeim, FspWrapperPeim, AmiTpm20PlatformPei, and PiSmmCommunicationPei each publish the decoded non-target PPI through InstallPpi.
+- Confirmed: FspWrapperPeim's separate NotifyPpi descriptor is non-target.
+- Unknown: whether the target PPI is installed by another PEIM or through a descriptor whose GUID is copied/generated from external state at runtime.

@@ -964,3 +964,14 @@ Validated object starts: GNVS OperationRegion at file offset `0x98E0` / AML-rela
 The `GNVS`/`GNVSmm` EXBU initializer's source protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` is also queried by `AsusIoSecInterface`, `AsusSetupVariableItem`, `AsusWmiToProtocol`, `NvramDxe`, and `NvramSmm`. DXE consumers use Boot Services `LocateProtocol`; SMM consumers use `SmmLocateProtocol`. No provider has yet been identified. The second source GUID `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF` is built on the stack by the initializer and appears in Setup image data, but no direct code reference to that data location was found. The two fields populated from these protocols are `CCNM` (+0x0D) and `ACPF` (+0x13), respectively; their semantic meanings remain unknown.
 
 **Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+## 4.81 BIOS FFS DSDT byte map validated (2026-12-27)
+
+The BIOS FFS DSDT was independently disassembled with iASL 20241212 `-vt` and passed complete byte-map validation: 704,976 bytes extracted, 44,061 rows, zero uncovered ranges, zero mismatches against the original FFS DSDT body. The active DSDT and BIOS FFS DSDT therefore both have validated complete maps and equal table lengths.
+
+Key AML locations match exactly in both binaries: GNVS OperationRegion `0x98E0`; ECW2 OperationRegion `0x957FF`; EXBU OperationRegion `0xA26EC`; SPTP MethodOp `0xABD37`; SPTP NameString `0xABD3A`; SPTP call-site NameString `0xA3477`. This confirms aligned locations for these objects, not blanket identity of all AML methods. The previously recorded binary diff contains 68 differing bytes including checksum; no recorded non-checksum changed range overlaps the listed SPTP/ECW2 offsets. A targeted range comparison is still appropriate before claiming the entire ATKD dispatch block is identical.
+
+The unresolved external-method warning in iASL is a symbolic-disassembly limitation and does not affect the byte-for-byte validation of the emitted hexadecimal dump.
+
+**Detailed evidence:** [DSDT firmware comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).

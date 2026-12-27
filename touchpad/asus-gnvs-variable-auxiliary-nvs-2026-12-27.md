@@ -2,13 +2,13 @@
 
 ## Scope and distinction
 
-This note documents a separate ASUS-specific NVS allocation and protocol discovered while tracing the `GNVS` module.
+This note documents the ASUS-specific NVS allocation and protocol discovered while tracing the `GNVS` module. The 75-byte object is the DSDT `EXBU` OperationRegion, not the separate main DSDT `GNVS` OperationRegion.
 
-**Do not conflate this object with the DSDT `GNVS` OperationRegion.**
+**Do not conflate `EXBU` with the main DSDT `GNVS` OperationRegion.**
 - DSDT GNVS: `AdvancedAcpiDxe` allocates one ACPI NVS page and patches the DSDT OperationRegion to length `0x0D1A`.
 - Auxiliary `AsusGnvsVariable` object: the `GNVS` module allocates a separate `0x4B`-byte (`75)-byte) ACPI NVS pool block and publishes a pointer to it through a custom protocol.
 
-No direct mapping from the auxiliary structure to DSDT GNVS offsets `TPDT=0x40C` or `TPDM=0x40D` has been established.
+No direct mapping from EXBU fields to main DSDT GNVS offsets `TPDT=0x40C` or `TPDM=0x40D` has been established.
 
 ## 1. Identifiers
 
@@ -104,3 +104,47 @@ The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` ex
 2. Identify the two source protocols used to populate auxiliary NVS offsets `+0x0D) and `+0x13`.
 3. Trace the WMI/ATK paths that write/read structure offsets `+0x1F), `+0x0E/+0x0F), `+0x23–+0x2F), and `+0x37/+0x3B`.
 4. Only if those fields or their consumers lead to touchpad-specific methods should this auxiliary structure be connected to the MyASUS touchpad toggle path.
+
+
+## 7. Direct mapping to DSDT EXBU and field-level consumers
+
+### EndOfDxe DSDT patch
+
+Both `GNVS` and `GNVSmm` register a `CreateEventEx` callback using event-group GUID `02CE967A-DD7E-4FFC-9EE7-810CF0470880` (`gEfiEndOfDxeEventGroupGuid`). The callbacks are at `GNVS` RVA `0x554` and `GNVSmm` RVA `0x14B4`.
+
+The callback:
+1. Uses `EFI_ACPI_SDT_PROTOCOL` GUID `EB97088E-CFDF-49C6-BE4B-D906A5B20E86` to enumerate ACPI tables and locate the DSDT through the FADT.
+2. Scans the DSDT AML for the four-byte name `EXBU` and verifies the preceding AML opcode bytes are `5B 80` (`ExtOpPrefix + OpRegionOp`).
+3. Obtains a pointer to the OperationRegion address/length term arguments.
+4. Writes the low 32 bits of the allocated NVS pointer into the 32-bit region address and writes length `0x004B` into the 16-bit region length.
+5. Recomputes the DSDT ACPI table checksum at header offset `+0x09`.
+
+The active DSDT dump independently shows:
+- `OperationRegion (EXBU, SystemMemory, 0x73EFEF98, 0x004B)`
+- EXBU declared Field widths total exactly 75 bytes.
+
+Thus the 75-byte object published through `AsusGnvsVariable` is the EXBU OperationRegion. The active address/length are consistent with the EndOfDxe patch code having executed; the exact allocation instance is not independently captured in a runtime memory dump.
+
+### Corrected EXBU field offsets
+
+The EXBU Field list includes `BTDP` immediately before `TPME`. Counting all preceding declared widths gives `BTDP` at offset `0x1A` and `TPME` at offset `0x1B`. This corrects the earlier offset calculation that omitted `BTDP`.
+
+| EXBU offset | Field | Width | Observed producer/consumer |
+|---:|---|---:|---|
+| `0x09` | `AMLA` | 32 | EndOfDxe callback writes a 32-bit value derived from the allocated NVS address |
+| `0x0D` | `CCNM` | 8 | DXE initializer populates it from a byte at offset `+0x19` of a protocol-returned structure |
+| `0x0E` | `FSMI` | 8 | Read by `AsusWmiAtkDxeSmmCoreBin` |
+| `0x0F` | `ALPR` | 32 | Written by `AsusWmiAtkDxeSmmCoreBin` |
+| `0x13` | `ACPF` | 8 | DXE initializer populates it from a second protocol method result |
+| `0x1B` | `TPME` | 8 | Read by AML in the ATKD notification branch; true selects `IANE(0x6B)`, false selects `IANE(0x6F)` |
+| `0x1F` | `EDID` | 32 | Written by `AsusWmiAtkDxeCore` |
+| `0x23` | `WNVA` | 32 | Read/written by `AsusSmmService` |
+| `0x27` | `WNVB` | 32 | Read/written by `AsusSmmService` |
+| `0x2B` | `WNVC` | 32 | Read/written by `AsusSmmService` |
+| `0x2F` | `WNVD` | 32 | Read/written by `AsusSmmService` |
+| `0x37` | `AII0` | 32 | Read by `AsusWmiToProtocol` |
+| `0x3B` | `AII1` | 32 | Read by `AsusWmiToProtocol` |
+
+The corrected absolute address of `TPME` in the active boot is `0x73EFEF98 + 0x1B = 0x73EFEFB3`. The previously documented `0x73EFEFB2` was the address of `BTDP`, not `TPME`.
+
+This maps the shared protocol's observed structure offsets directly to AML field names and confirms a touchpad-adjacent role for EXBU through `TPME). It still does not map EXBU to main GNVS fields `TPDT`/`TPDM`, and the `TPME` notification branch does not prove a hardware enable/disable operation.

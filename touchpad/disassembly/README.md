@@ -368,3 +368,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI provider search — S3Pei audit (2026-12-27):** current and backup S3Pei images publish two PPIs, GUIDs `61C68702-4D7E-4F43-8DEF-A74305CE74C5` and `268F33A9-CCCD-48BE-8817-86053AC32ED6`; both are non-target. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - **AMI CMOS Access PPI provider search — CryptoPei and UfsBlockIoPei audits (2026-12-27):** CryptoPei installs one non-target PPI (`7DCE671B-C223-446A-A705-ED637AAF6771`); UfsBlockIoPei installs a two-entry list (`695D8AA1-42EE-4C46-805C-6EA6BCE799E3`, `26CC0FAD-BEB3-478A-91B2-0C188F726198`). Current/backup copies agree. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+- **AMI CMOS Access PPI provider search — PeiPciEnumeration audit (2026-12-27):** current and backup PeiPciEnumeration images publish one terminating descriptor with GUID `FB232EDF-6164-483A-94F4-19B7ACF921D2` and NULL interface. It is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

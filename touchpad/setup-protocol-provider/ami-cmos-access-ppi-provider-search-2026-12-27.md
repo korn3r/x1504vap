@@ -4494,3 +4494,30 @@ The dispatcher reads its port-routing descriptor pointer and count from the runt
 The function `0xFFCF3BE0` previously considered in the allocation path is a byte-fill/memset-style helper, not the table initializer: it fills the requested allocation with a repeated byte. This correction avoids attributing the port table's construction to that helper.
 
 Evidence status: **Confirmed** — +0xD6/+0xDA descriptor-array use, 12-byte record field accesses, inclusive selector-range dispatch, direct IN/OUT vs callback branch, and selector translation via +0x70/+0x74; **Unknown** — concrete descriptor values, provider-side initialization, and semantic identity of each selector range.
+
+
+## Correction: CmosPei itself initializes the port-routing descriptor table (2026-12-28)
+
+The uploaded `cmos-port-descriptor-writers-20261228.jsonl` contains three image rows: current CmosPei, backup CmosPei, and PlatformInitPostMem. The only image writing both fields +0xD6 and +0xDA is CmosPei (current and backup copies). The PlatformInitPostMem row writes only a BYTE at +0xDA and is not evidence for this descriptor object.
+
+This corrects the preceding section's statement that the target PPI provider (or an earlier object-construction stage) must supply the table. The audited CmosPei constructor itself initializes it:
+
+- `[object+0xDA] = 4` (WORD count).
+- `[object+0xD6] = 0xFFCF3D80` (current image; backup relocation differs).
+- The table is in the CmosPei image's own `.data` section, not provider-supplied runtime memory.
+
+The generic dispatcher starts at descriptor index 1, so index 0 is a zero/sentinel record. The three active 12-byte records decoded from current CmosPei `.data` are:
+
+| Index | Selector range | Callback | Observed behavior |
+|---:|---:|---:|---|
+| 1 | 0x0000–0x007F | 0xFFCF3ACA | CMOS index/data ports 0x70/0x71 |
+| 2 | 0x0080–0x00CF | 0xFFCF3A7B | secondary index/data ports 0x72/0x73 |
+| 3 | 0x00F0–0x00FF | 0xFFCF3A7B | same 0x72/0x73 callback |
+
+For all three active records, the descriptor's direct output/input port fields are zero and the callback field is nonzero. The callback at `0xFFCF3ACA` rejects selectors above 0x7F, uses ports 0x70/0x71, and for read operations with selectors <= 0x09 first polls through index 0x8A until the returned status byte's high bit clears. It then writes the selector with bit 7 set to port 0x70 and reads or writes port 0x71 according to the operation argument.
+
+The callback at `0xFFCF3A7B` subtracts 0x80 from the selector, rejects values above 0x7F, and accesses ports 0x72/0x73. Thus the active mapping intentionally leaves selector range 0x00D0–0x00EF uncovered by these descriptors. No meaning is assigned here to the reserved gap or individual CMOS bytes.
+
+This directly establishes the CmosPei backend's selector-range routing and its two index/data port pairs. It does **not** identify the publisher of `EFI_PEI_CMOS_ACCESS_GUID`: the static port table belongs to CmosPei's own extended object. The PPI provider remains **Unknown**. The descriptor-writer scan was useful for locating the table initializer, but it does not show the target PPI publisher.
+
+Evidence status: **Confirmed** — table count, pointer, static records, selector ranges, callbacks, and callback I/O behavior in current CmosPei; backup has matching field-write pattern. **Unknown** — semantic identity of the selector ranges/CMOS bytes and identity of the target PPI provider.

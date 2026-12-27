@@ -2771,3 +2771,57 @@ Classification:
 - Confirmed: both GUIDs are decoded and differ from target AMI CMOS Access PPI.
 - Confirmed: current and backup images agree on both GUID values.
 - Not established: S3Pei publishes the target AMI CMOS Access PPI.
+
+
+## CryptoPei (FV_BB current and backup): one InstallPpi registration (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `16dcb8b512a33d11f8931aa6b92aada02fe8fa2c7c830debeb922b53faf276cd`.
+- FV_BB_BACKUP SHA-256: `b0206bfb797158fa4e03f64feea495454cd9ba2d056b65db9dc59d9851449e1d`.
+
+### Confirmed registration
+- At current VA `0xFFCCA406`, the code recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18` (InstallPpi).
+- It passes descriptor pointer `0xFFCCA55C`.
+- Descriptor `0xFFCCA55C`: flags `0x80000010`, GUID pointer `0xFFCCA53C`, interface pointer `0xFFCCA56C` (non-NULL).
+- GUID bytes at `0xFFCCA53C`: `1B 67 CE 7D 23 C2 6A 44 A7 05 ED 63 7A AF 67 71`.
+- Decoded GUID: `7DCE671B-C223-446A-A705-ED637AAF6771`, not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Backup cross-check
+- Backup descriptor at `0xFF97C55C`: flags `0x80000010`, GUID pointer `0xFF97C53C`, interface pointer `0xFF97C56C`.
+- GUID is identical: `7DCE671B-C223-446A-A705-ED637AAF6771`.
+
+Classification:
+- Confirmed: CryptoPei calls PEI Services InstallPpi with one terminating descriptor and non-NULL interface.
+- Confirmed: current and backup images agree on the descriptor GUID.
+- Confirmed: the GUID differs from target AMI CMOS Access PPI.
+- Not established: CryptoPei publishes the target AMI CMOS Access PPI.
+
+## UfsBlockIoPei (FV_BB current and backup): two-entry InstallPpi list (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `6fd97f7256d27da0a837a10d8790e2665f2d877885b5202b1a93e976ad8364b6`.
+- FV_BB_BACKUP SHA-256: `7d487cc437ecbcd3069b699ed61d681dc458d2ea5c6f18919e17c53e868ecb20`.
+
+### InstallPpi path and template-backed descriptor list
+- InstallPpi wrapper at `0xFFCC2B28` recovers the PEI Services pointer and calls slot `+0x18` at `0xFFCC2B44`.
+- Caller at `0xFFCC0C54` passes `ESI+0x30` as the PPI descriptor-list pointer.
+- ESI is an allocated object returned by helper `0xFFCC2B0C`. That helper allocates 0x108 bytes and copies a 0x108-byte template from `0xFFCC2D08`; therefore the descriptor list is embedded in the copied template at template offset `+0x30`.
+- First descriptor at `0xFFCC2D38`: flags `0x00000010`, GUID pointer `0xFFCC2CD8`, interface NULL; GUID `695D8AA1-42EE-4C46-805C-6EA6BCE799E3`.
+- Second descriptor at `0xFFCC2D44`: flags `0x80000010`, GUID pointer `0xFFCC2CC8`, interface NULL; GUID `26CC0FAD-BEB3-478A-91B2-0C188F726198`.
+- The second descriptor terminates the two-entry list.
+
+### Candidate separation
+- Scanner candidate at `0xFFCC0E05` is an object/interface call through [EAX+0x18] after EAX is loaded from a global pointer; it is not a PEI Services table call.
+- The GUIDs above also appear in AhciRecovery. This is a GUID match across modules only; no further interface semantics are inferred here.
+
+### Backup cross-check
+- Backup .data base: `0xFF974CB8`; copied-template descriptor offsets are `0x80` and `0x8C`.
+- Backup descriptors at `0xFF974D38` and `0xFF974D44` have flags `0x10` and `0x80000010`, respectively; both interfaces are NULL.
+- The GUIDs match the current image exactly.
+
+Classification:
+- Confirmed: UfsBlockIoPei passes a two-entry, template-backed descriptor list to PEI Services InstallPpi.
+- Confirmed: both GUIDs are decoded; first descriptor is non-terminating, second terminates the list, and both interfaces are NULL.
+- Confirmed: current and backup images agree on both GUIDs and descriptor layout.
+- Confirmed: neither GUID is target AMI CMOS Access PPI.
+- Not established: UfsBlockIoPei publishes the target AMI CMOS Access PPI.

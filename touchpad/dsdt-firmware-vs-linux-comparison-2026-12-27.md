@@ -75,3 +75,47 @@ The active table was read successfully as root from `/sys/firmware/acpi/tables/D
 ### Next verification
 
 Copy the active sysfs table to a regular file, disassemble that exact copy, and compare its ASL output with the already disassembled firmware DSDT. This will locate the changed AML objects while keeping the original binaries untouched. Because iASL disassembly can vary with external-method declarations, treat source-level differences cautiously and correlate them with the raw byte offsets.
+
+
+## Active DSDT disassembly comparison (2026-12-27)
+
+The exact active binary was copied from `/sys/firmware/acpi/tables/DSDT` to `/tmp/ACTIVE_DSDT.aml`; its SHA-256 remained `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`. iASL 20241212 successfully disassembled it to `/tmp/ACTIVE_DSDT.dsl` (4,972,405 bytes). As with the firmware-only disassembly, iASL warned that 244 external control methods were found but only 500 were resolved; the same missing-SSDT/external-method caveat applies.
+
+A unified diff against `/tmp/FV_MAIN_WRAPPER_DSDT.dsl` contains 144 lines, but almost all content changes are concentrated in a small set of initializers and SystemMemory regions. Ignoring the disassembly-path and checksum header lines, the changed ASL items are:
+
+| Object | Firmware DSDT | Active Linux DSDT |
+|---|---|---|
+| `TTPF` / `TTDP` | `One` / `Zero` | `Zero` / `One` |
+| `FTPM` | `0xFFFFFFFF` | `0xFED40040` |
+| `PPIM` / `PPIL` | `0xFFFF0000` / `0xF0` | `0x73EFEC98` / `0x1C` |
+| `TPMF` / `PPIV` / `DTP1` | `Zero` / `Zero` / `Zero` | `One` / `One` / `One` |
+| `SANB` / `SANL` | `0xFFFF0000` / `0xAA55` | `0x73EFE598` / `0x01BC` |
+| `GNVS` region | `0xFFFF0000`, `0xAA55` | `0x73E57000`, `0x0D1A` |
+| `TPNB` / `TPNL` | `0xFFFF0000` / `0xAA55` | `0x73E5D000` / `0x003F` |
+| `SS1` | `One` | `Zero` |
+| `IOST` / `TOPM` | `0xFFFF` / `0x000FFFFF` | `0xC400` / `Zero` |
+| `CNVB` / `CNVL` | `0xFFFF0000` / `0xAA55` | `0x73CE8000` / `0x0020` |
+| `SNVB` / `SNVL` (`SBNV`) | `0xFFFF0000` / `0xAA55` | `0x73E5E000` / `0x0008` |
+| `PNVB` / `PNVL` (`PNVA`) | `0xFFFF0000` / `0xAA55` | `0x73EFE198` / `0x037A` |
+| `ABNV` region | `0xFFFF0000`, `0xAA55` | `0x73E42000`, `0x0016` |
+| `TMRQ` | `0xFFFFFFFF` | `Zero` |
+| `EXBU` region | `0xFFFF0000`, `0xAA55` | `0x73EFEF98`, `0x004B` |
+
+The ASL diff contains no hunk for `ECW2`, `ECXT`, `WRAM`, `SPTP`, ATKD `DEVS` dispatch, or WMI0 `WM05/WM06/WM07`. At the iASL symbolic-disassembly level, these investigated control paths appear unchanged between the extracted firmware DSDT and the active Linux DSDT. This is strong evidence for those paths, but not a formal opcode-by-opcode proof: disassembler output can be affected by external method resolution, and a raw AML range comparison has not yet been performed for each method.
+
+**Interpretation:** The active DSDT retains the firmware table identity and OEM revision, but has selected platform/runtime values populated where the raw firmware DSDT contains sentinel-like placeholders. The active GNVS and several other NVS/SystemMemory region bases and lengths are populated with concrete addresses and sizes. The pattern is consistent with selective table fixups or platform initialization before the table became visible to Linux. The responsible stage is still Unknown; this evidence does not distinguish firmware/boot-time fixup from a bootloader override.
+
+The active table is distinct from the earlier `/home/u/acpi_dump/dsdt.dsl` comparison input, whose header reported OEM revision `0x0107200A`. Do not use that older DSL as a proxy for the currently active DSDT.
+
+### Updated evidence classification
+
+- **Confirmed:** The active binary has been disassembled directly and its hash matches the sysfs table capture.
+- **Observed:** The 144-line ASL diff contains the initializer and OperationRegion changes listed above; remaining diff lines are file path and checksum/header metadata.
+- **Observed:** No symbolic ASL diff hunk appears in the investigated ECW2/SPTP/ATKD/WMI0 paths.
+- **Inferred:** The concrete NVS/SystemMemory addresses and sizes in the active table are populated platform/runtime values replacing sentinel-like firmware defaults.
+- **Unknown:** The stage and mechanism responsible for these substitutions.
+- **Not established:** Exact AML opcode identity for each unchanged control path.
+
+### Next step
+
+Prioritize the active-vs-firmware AML byte ranges for the changed initializers/regions and establish which stage supplies the concrete values. Do not spend another Windows reboot on this; the current evidence is Linux-side and read-only.

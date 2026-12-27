@@ -170,15 +170,6 @@ The presence of a field in GNVS does not establish that the associated feature i
 
 The field names suggest that this region contains graphics and platform-related information. Individual field meanings should be established from their ASL definitions and usage rather than inferred from names alone.
 
-### 4.3.1 PCI Interrupt-Link State (`SBNV`)
-
-`SBNV` is an eight-byte SystemMemory region containing `PIRA`–`PIRH`. The corresponding fields are used by PCI Interrupt Link Devices `LNKA`–`LNKH` (`_HID = PNP0C0F`) in `_STA`, `_CRS`, `_DIS`, and `_SRS`. Each byte therefore stores the AML-visible state for one interrupt-link device. The current active-table base is `0x73E5E000`; an older checked-in DSDT source snapshot contains `0x73E6E000`, so use the current-boot mapping for the address.
-
-### 4.3.2 Unresolved NVS Regions (`TPNV` and `ABNV`)
-
-`TPNV` contains 23 fields across 63 bytes, while `ABNV` contains eight fields across 22 bytes. A full word-boundary scan of the checked-in DSDT found each of their FieldUnit names only at its declaration; no DSDT method consumer was found. `HYSS` is also declared as an External in two indexed SSDT disassemblies, but neither file contains an actual field access. Their purpose and external firmware/driver consumers remain unknown. In particular, the `TP` prefix does not establish a touchpad-control role; do not conflate TPNV with the separate GNVS `TPDT/TPDM` configuration or the ATKD touchpad-toggle path.
-
-The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).
 ### 4.3 Platform Configuration Data (`PNVA`)
 
 `PNVA` is another large SystemMemory operation region.
@@ -193,6 +184,15 @@ The region also contains numerous repeated field groups related to platform devi
 
 The presence of these fields does not establish that every corresponding device or feature is active.
 
+### 4.4 PCI Interrupt-Link State (`SBNV`)
+
+`SBNV` is an eight-byte SystemMemory region containing `PIRA`–`PIRH`. The corresponding fields are used by PCI Interrupt Link Devices `LNKA`–`LNKH` (`_HID = PNP0C0F`) in `_STA`, `_CRS`, `_DIS`, and `_SRS`. Each byte therefore stores the AML-visible state for one interrupt-link device. The current active-table base is `0x73E5E000`; an older checked-in DSDT source snapshot contains `0x73E6E000`, so use the current-boot mapping for the address.
+
+### 4.5 Unresolved NVS Regions (`TPNV` and `ABNV`)
+
+`TPNV` contains 23 fields across 63 bytes, while `ABNV` contains eight fields across 22 bytes. A full word-boundary scan of the checked-in DSDT found each of their FieldUnit names only at its declaration; no DSDT method consumer was found. `HYSS` is also declared as an External in two indexed SSDT disassemblies, but neither file contains an actual field access. Their purpose and external firmware/driver consumers remain unknown. In particular, the `TP` prefix does not establish a touchpad-control role; do not conflate TPNV with the separate GNVS `TPDT/TPDM` configuration or the ATKD touchpad-toggle path.
+
+The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).
 ## 5. Processor and Power-Management Namespace
 
 The processor-related namespace includes the `\_PR_` branch and processor objects such as:

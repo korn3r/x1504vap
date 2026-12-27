@@ -222,3 +222,39 @@ The read-only extraction of `/tmp/ACTIVE_DSDT.dsl` is archived as [`touchpad/cmd
 ### Scope and next step
 
 The extraction script's “References” section counts occurrences of the OperationRegion names and their base/length symbols; it does **not** enumerate references to every Field member. Therefore it is not evidence that these fields are unused. Next, search the active ASL for fully qualified and unqualified member references, especially GNVS touchpad fields (`TPDT`, `TPDM`, `TPDB`, `TPDH`, `TPDS`, `FPTT`, `FPTM`, `GPTD`, `SPTD`) and `EXBU.TPME`, then classify actual read/write callsites. No writes or runtime experiments against these SystemMemory regions are recommended from this static extraction alone.
+
+
+## Active DSDT touchpad-field reference scan (2026-12-27)
+
+A text scan of the active DSDT disassembly (`/tmp/ACTIVE_DSDT.dsl`, 145,669 lines) produced the reference inventory supplied in the conversation. The scan excludes the primary OperationRegion/Field declarations and field-declaration lines, but it is lexical: it does not resolve AML namespace paths or reliably identify enclosing methods.
+
+### Results
+
+| Field | Non-declaration textual references | Observation |
+|---|---:|---|
+| TPDT | 2 | Tests `TPDT == 0x05` and `TPDT != Zero` in the touchpad/I²C device code around lines 102205 and 102397. |
+| TPDM | 3 | Tests values zero/one around lines 102193 and 102198; another zero test around line 102412. |
+| TPDB | 0 | No non-declaration reference found by this scan. |
+| TPDH | 0 | No non-declaration reference found by this scan. |
+| TPDS | 0 | No non-declaration reference found by this scan. |
+| FPTT | 26 | Repeated checks in two near-identical device blocks around lines 102785–102953 and 102977–103145. Values select fingerprint-reader HID IDs and device/resource behavior. |
+| FPTM | 6 | Used alongside FPTT in the fingerprint-device resource selection logic. |
+| WTVX, WITX, GPTD, GDBT, UTKX, SPTD | 0 each | No non-declaration references found by this lexical scan. |
+| TPME | 1 | One occurrence at line 143187, immediately before `^^^^ATKD.IANE (0x6B)` at line 143189. This is consistent with the previously documented ATKD notification path, but the field's resolved namespace path still needs verification. |
+
+### Interpretation and limitations
+
+- **Confirmed:** the active ASL contains the listed textual references at the cited lines.
+- **Confirmed:** `TPDT` and `TPDM` are consulted in the code around the touchpad/I²C device block; `TPDT` selects a branch for value `0x05`, while `TPDM` selects behavior for values zero and one.
+- **Observed:** `FPTT/FPTM` references occur in two structurally similar blocks that build fingerprint-reader identity and resource behavior. They are not evidence of touchpad control.
+- **Observed:** the single `TPME` occurrence is adjacent to the ATKD event notification `IANE(0x6B)`. This strengthens the connection to the already documented touchpad-toggle notification route, but does not independently prove the exact fully qualified field reference.
+- **Unknown:** whether the zero-reference fields are genuinely unused. The lexical scan may miss aliases, indirect references, or names resolved through AML namespace rules.
+- **Important tooling limitation:** the scanner reported “no enclosing Method identified” for every hit. Its method-span parser did not correctly identify the enclosing AML methods. Do not use its method labels as evidence. The line numbers and snippets remain useful.
+
+### Next static inspection
+
+Inspect the surrounding source ranges directly to recover the containing Device/Scope/Method declarations and full control flow:
+- lines 102150–102430 (touchpad/I²C device logic),
+- lines 102750–103160 (two fingerprint-related blocks),
+- lines 143150–143210 (ATKD notification and `TPME`).
+Then resolve the fully qualified namespace path of `TPME` and identify whether its condition is the `_Q0F` method already studied. No runtime writes or hardware experiments are required.

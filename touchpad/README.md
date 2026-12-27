@@ -451,3 +451,12 @@ NvmeRecovery has one confirmed InstallPpi descriptor with GUID `695D8AA1-42EE-4C
 ### TcgPei and CapsuleX64 candidates resolved (2026-12-28)
 
 TcgPei has one confirmed InstallPpi descriptor, GUID `05687F4A-3CA7-4D19-9BC5-E180CEA3569F` (non-target); its other `+0x18` candidate is a method on a LocatePpi-returned interface. CapsuleX64's two candidates are object-interface methods, not InstallPpi. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#tcgpei-and-capsulex64-candidate-follow-up-2026-12-28).
+
+
+### PlatformInitPostMem / SiInitPreMemFsp dynamic paths closed (2026-12-28)
+
+- PlatformInitPostMem's three InstallPpi call sites are reconciled. GUIDs: `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, `5F252C18-1781-4290-A7B6-FD99634C6A8A`, and `562FA1C8-55EE-4E2F-91CA-8D8450032F0E`. The earlier `5432122D...` value for pointer `0x135D0` was an incorrect decode and has been explicitly corrected in the original provider-search report.
+- SiInitPreMemFsp's 18 current-image InstallPpi wrapper calls are reconciled: 13 static descriptor arguments, four runtime-built descriptors, and one repeated static descriptor call. Four dynamic GUIDs: `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, `9CA93627-B65B-4324-A202-C0B461764543`, `DADE7CE3-6971-4B75-825E-0EE0EB17722D`, and `97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE`. They are fixed image-data references, not HOB/PCD/runtime-array-sourced GUIDs.
+- Neither module has an unresolved InstallPpi GUID in the reviewed current-image call inventory. Target provider remains `Unknown`.
+
+[Detailed call-chain and raw-data evidence](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#platforminitpostmem-and-siinitprememfsp-dynamic-descriptor-closure-2026-12-28).

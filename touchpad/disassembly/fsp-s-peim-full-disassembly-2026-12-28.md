@@ -21,3 +21,18 @@ Fetched complete text lengths: CpuMpPei 524,996 characters; CpuFeaturesPei 305,8
 - SiInitFsp: nine static and four dynamic InstallPpi descriptors decoded; all GUIDs are non-target. See the provider-search report for caller offsets and descriptor fields.
 
 Target AMI CMOS Access PPI GUID: CCBF2786-CD6C-4308-BDFA-625870CEBF81. Provider remains Unknown.
+
+## Additional FSP-S PEIMs audited on 2026-12-28
+
+The following full disassemblies were already present in the normalized archive and were checked against their PE32 `.data` dumps:
+
+| Module | SHA-256 | Result |
+|---|---|---|
+| FspInit | `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b` | Five confirmed InstallPpi registrations; all five GUIDs are non-target. |
+| FspEndOfPei2Peim | `60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313` | One confirmed InstallPpi descriptor; GUID `22839181-D018-4D7C-9D62-F5A5701C6680`, non-target. |
+| FspNotifyPhasePeim | `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb` | Five confirmed InstallPpi registrations; all five GUIDs are non-target. |
+| SaInitFsp | `65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5` | Three NotifyPpi-shaped descriptors; no InstallPpi call confirmed in inspected code. |
+
+The full caller offsets, descriptor flags, GUID pointers, and decoded GUIDs are recorded in the [AMI CMOS Access PPI provider-search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+The target provider remains Unknown.

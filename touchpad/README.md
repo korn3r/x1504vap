@@ -189,3 +189,8 @@ A full-module scan found no direct stores to the `0xCBxx` source globals and no 
 ### Cross-module firmware audit (2026-12-27)
 
 The existing GitHub disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTableDxe`, and `PlatformWrapperDxe` were checked; no direct `TPDT`/`TPDM` GNVS writer was identified in their current disassemblies. The initial scan also covered `PlatformInitAdvancedDxe`, `PolicyInitAdvancedDxe`, `PcdPeim`, `PciDynamicSetup`, `PlatformSetup`, and `DxeDgOpregionInit`. Indirect PCD/protocol/shared-structure paths remain open. See [cross-module audit](AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).
+
+
+### ASUS auxiliary NVS protocol
+
+The `GNVS` firmware module allocates a separate 75-byte `EfiACPIMemoryNVS` block and publishes its pointer through the volatile `AsusGnvsVariable` UEFI variable and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. Multiple ASUS WMI/SMM modules consume this pointer and access fields in the block. This is distinct from the 0xD1A-byte DSDT GNVS region; no direct TPDT/TPDM mapping is established. See [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

@@ -324,3 +324,10 @@ See provider-search report for descriptor fields and exact list boundaries.
 - Published GUID A9B114C4-C16E-4B4B-8D25-DC0A97B64491; interface pointer ESI (FSP global-data context).
 - Separately locates FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9.
 - Neither GUID is target. Exact evidence is in provider-search report.
+
+### FspInitPreMem (FV_FSP_M)
+
+- SHA ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830: InstallPpi wrapper at 0xFFBD742E / PEI Services slot +0x18 at 0xFFBD744A. Six callers resolved.
+- GUIDs published or conditionally installed: D38F1E2B-21B3-43D1-9FA8-A5E178731E88; 1F4C6F90-B06B-48D8-A201-BAE5F1CD7D56; 7408D748-FC8C-4EE6-9288-C4BEC092A410; 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB; 85270BEF-6984-4375-A6EA-B5AA906EDD4A; 49EDB1C1-BF21-4761-BB12-EB0031AABB39.
+- Three descriptors are dynamically allocated. The first call conditionally uses InstallPpi on lookup failure or ReInstallPpi on success.
+- None of the resolved GUIDs is target. See report for descriptor pointers, interface values, and cross-module matches.

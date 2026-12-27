@@ -670,3 +670,29 @@ The four HOB destinations and count offsets match the fields consumed by the arc
 ### Next static step
 
 Use the context layout as a structural signature when reviewing remaining PEIMs and dynamic descriptor candidates: look for initialization of the four pointer/count pairs at \`+0x70/+0x74\`, \`+0x76/+0x7A\`, \`+0x7C/+0x80\`, and \`+0x82/+0x86\`, plus the object methods consumed at \`+0xA2\` and \`+0xB6\`. A partial offset match is only a lead; confirm the same object is passed as the interface in a target-GUID InstallPpi descriptor before naming a provider.
+
+
+## PEI context-layout scan results (2026-12-28)
+
+The uploaded `touchpad/cmos-context-layout-scan-20261228.jsonl` contains 55 candidate rows from the 152-image PEI inventory. Instruction-level triage produces one strong structural match, but it is the already-known consumer:
+
+- Current FV_BB `CmosPei`, SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`: all 13 queried context offsets are present, with 21 indirect calls through `+0xA2` and two through `+0xB6`.
+- Backup FV_BB `CmosPei`, SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`: the same 13 offsets and same call counts. This is a duplicate firmware copy, not an independent implementation.
+
+No other candidate row contains either an indirect call through `+0xA2` or `+0xB6`. The most complete non-CmosPei offset matches are not convincing context-layout matches:
+- `RstVmdPeim` reports all 13 numeric offsets, but its hits include stack-relative operands (for example `[esp+0x6c]`), indexed array operands (for example `[esi+edi*8+0x6c]`), and unrelated flag fields. It has no `+0xA2` / `+0xB6` method-call hits.
+- `SiInitPreMemFsp` current/backup report 12 offsets, but the hits are generic structure/stack offsets across a very large silicon-init image; neither copy has the two target method-call slots.
+- Other modules show smaller partial offset overlaps without the method-call pattern.
+
+### Scanner limitation
+
+The current scanner is a deliberately broad lead generator. Its offset matcher records numeric displacement matches without proving that the base register denotes the same object, and can match stack slots or indexed-array elements. Therefore, a high `distinct_context_offsets` score alone is not evidence that a module uses the CmosPei context structure. The method-call hits are more discriminating, but even those require receiver/data-flow validation.
+
+### Evidence classification
+
+- **Confirmed:** the current and backup CmosPei images contain the known context-field access pattern and indirect calls through offsets `+0xA2` / `+0xB6`.
+- **Observed:** among the 55 scanner rows, no non-CmosPei image contains either method-call offset pattern.
+- **Observed:** RstVmdPeim and SiInitPreMemFsp have broad numeric-offset overlaps, but their hits do not establish the same context object.
+- **Unknown:** target PPI provider, original context initializer, and any implementation whose interface methods are invoked through a different wrapper or computed dispatch.
+
+The scan does not identify a provider. The next useful static pass is to improve the matcher so it reports only object-relative memory operands (excluding ESP/EBP stack slots and indexed arrays), then prioritize writes to the pointer/count pairs and trace them into a PEI Services InstallPpi descriptor. Do not repeat the literal target-GUID scan.

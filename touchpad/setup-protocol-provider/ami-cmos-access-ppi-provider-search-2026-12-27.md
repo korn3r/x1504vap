@@ -5004,3 +5004,37 @@ After resolving the EndOfPei callback, a repository code search was run against 
 - **Confirmed:** the EndOfPei callback at `0xFFCF2565` is a consumer path used in the `EFI_UNSUPPORTED` boot-mode branch; it looks up the target PPI and feeds the returned context into the private HOB builder.
 - **Unknown:** whether a distinct PEIM publishes the target PPI in the `EFI_UNSUPPORTED` branch, or whether the lookup finds an instance installed by another earlier path.
 - **Next static target:** inspect the PEI image inventory for alternate initializers/copies of the CmosPei context layout and trace the target PPI's method-table contract, rather than repeat literal-GUID searches.
+## EFI_UNSUPPORTED branch adopts and reinitializes the located interface storage (2026-12-28)
+
+A deeper trace of the `BL=1` path corrects the interpretation of the successful target-PPI lookup. The located interface is not merely consumed unchanged: CmosPei passes the returned interface address to its own constructor and overwrites its method table and private extension fields.
+
+### Branch and object provenance
+
+- `0xFFCF2C06` calls PEI Services `LocatePpi` for `CCBF2786-CD6C-4308-BDFA-625870CEBF81`, with the output pointer stored at `[esp+0x10]`.
+- On success with `BL=1` (`GetBootMode` returned `EFI_UNSUPPORTED`), the branch at `0xFFCF2C12` jumps to `0xFFCF2C5F`.
+- `0xFFCF2C5F` loads the returned interface pointer from `[esp+0x10]` into EDX; `0xFFCF2C65` calls constructor `0xFFCF2B37` with that pointer.
+- Constructor `0xFFCF2B37` writes the PEI Services pointer at object `+0x00`, the AMI-compatible methods at `+0x04..+0x18`, and CmosPei-specific callbacks at `+0x20`, `+0x24`, `+0x88`, `+0x8E`, `+0x92`, `+0x96`, `+0x9A`, `+0xA2`, `+0xA6`, `+0xAA`, `+0xAE`, `+0xB6`, and `+0xBA`.
+- `0xFFCF2C6E` then calls `0xFFCF25DC` on the same object. That helper initializes the private table pointers/counts and performs a separate LocatePpi for the EndOfPei notification GUID.
+- After returning to the entry routine, `BL=1` skips the ordinary local-object capability/publication path and registers the EndOfPei notification descriptor through PEI Services `NotifyPpi` at `0xFFCF271D`.
+
+### Contrast with the ordinary path
+
+- On ordinary boot (`BL=0`), successful target LocatePpi does not call the constructor; it calls the located interface's own `+0xA2(0x02)` setter and returns through the existing-instance path.
+- On ordinary boot when target LocatePpi fails, CmosPei allocates a `0xDC`-byte object through PEI Services `AllocatePool` (`0xFFCF2C39–0xFFCF2C5C`), constructs it, evaluates capability flags, and may publish it through the target-GUID InstallPpi descriptor.
+- On `BL=1` successful LocatePpi, CmosPei reuses the returned address as storage and replaces the object contents with its own implementation; it does not allocate a new object in this branch and does not take the ordinary target InstallPpi path.
+- On `BL=1` failed LocatePpi, the helper returns NULL and the entry routine registers the EndOfPei notification; no local target-PPI object is allocated by this branch.
+
+### Implications and limits
+
+- **Confirmed:** the `BL=1` success path adopts the exact interface pointer returned by LocatePpi as the destination for CmosPei's constructor.
+- **Confirmed:** after construction, the object contains CmosPei method pointers, including `+0xA2 = 0xFFCF2953`, `+0xAE = 0xFFCF2880`, and `+0xB6 = 0xFFCF2A26`; later EndOfPei callback calls through these methods are therefore routed to CmosPei's implementation, assuming the object has not subsequently been modified.
+- **Confirmed:** the EndOfPei callback's successful lookup then invokes `+0xB6` and `+0xA2(0x40)` on the located/reinitialized object before passing it to the private GUID-HOB builder.
+- **Inferred:** the target PPI must already have been installed by some PEIM before the `BL=1` entrypoint's LocatePpi can succeed. CmosPei then repurposes the returned interface storage rather than publishing a new target PPI instance in this branch.
+- **Unknown:** which PEIM allocated and initially installed that storage; whether it is an AMI CMOS manager, an ASUS PEIM, or another compatibility provider; whether the initial PPI implementation's own methods are intentionally discarded by this takeover.
+- **Unknown:** whether the `BL=1` LocatePpi success branch is reached on the user's actual firmware boot.
+
+### Private HOB data contract observed
+
+The HOB builder at `0xFFCF23DD` allocates a `0x334`-byte GUID HOB with GUID `D5367802-B873-4C0F-B544-31B7CCF5C555`. It copies four table regions described by the object's pointer/count pairs at `+0x70/+0x74`, `+0x76/+0x7A`, `+0x7C/+0x80`, and `+0x82/+0x86`, then records selected scalar fields including `+0x6C`, `+0x6E`, `+0x74`, `+0x7A`, `+0x80`, `+0x86`, `+0x8C`, and the state DWORD at `+0x9E`. This confirms that these fields are a private CmosPei context/HOB contract, not part of the public seven-function AMI PPI prefix.
+
+Evidence: HOB allocation/copy and field reads at `0xFFCF23DD–0xFFCF255D`; BL branch and object pointer flow at `0xFFCF2C06–0xFFCF2C79`; constructor writes at `0xFFCF2B37–0xFFCF2BE9`; private layout setup at `0xFFCF25DC–0xFFCF26C6`; EndOfPei callback at `0xFFCF2565–0xFFCF25D7`.

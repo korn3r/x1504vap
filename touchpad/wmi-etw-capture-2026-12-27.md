@@ -143,3 +143,87 @@ Evidence assessment:
 - **Confirmed:** this 15-second idle preflight contains zero WMI-Activity events; only two ETW metadata records were decoded.
 - **Not established:** whether the provider emits the desired WMI activity records during actual MyASUS actions. The preflight deliberately contained no touchpad or Platform Profile changes, so zero provider events here is not evidence that the provider is unusable.
 - **Next step:** reuse the now-validated direct `logman start -ets ... -o ... -p ...` workflow for one instrumented action capture. Do not repeat the idle preflight.
+
+
+
+## Interactive action capture — 2026-12-27 06:50 (+03:00)
+
+Source directory: `touchpad/WMI-Action-Capture-20261227-065041/`.
+
+Uploaded artifacts:
+- `wmi-activity.etl` (8,192 bytes)
+- `events.xml`
+- `summary.txt`
+- `tracerpt.log`
+- `logman.txt`
+- `timeline.txt`
+- `transcript.txt`
+- `process-snapshots.csv`
+
+### Recorded actions
+
+The timeline records the following operator-confirmed sequence while the ETW session was reported as running:
+
+| Time (+03:00) | Marker |
+|---|---|
+| 06:50:47.949 | Before: touchpad ON -> OFF |
+| 06:50:59.424 | After: touchpad ON -> OFF |
+| 06:50:59.476 | Before: touchpad OFF -> ON |
+| 06:51:06.656 | After: touchpad OFF -> ON |
+| 06:51:19.231 | Initial Platform Profile: Quiet |
+| 06:51:19.239 | Before: Quiet -> Balanced |
+| 06:51:28.862 | After: Platform Profile -> Balanced |
+| 06:51:28.957 | Before: Balanced -> Performance |
+| 06:51:35.141 | After: Platform Profile -> Performance |
+| 06:51:35.247 | Before: Performance -> Quiet |
+| 06:51:39.527 | After: Platform Profile -> Quiet |
+
+These are operator timeline markers, not independent instrumentation of the actual firmware state. The capture script reports all requested actions completed and returned to the initial Quiet profile.
+
+### ETW result
+
+The transcript confirms:
+- Session name: `WMIAction_065041`.
+- Provider: `Microsoft-Windows-WMI-Activity`, GUID `{1418EF04-B0B4-4623-BF7E-D74AB47BBDAA}`.
+- Level 5, `KeywordsAny=0xFFFFFFFF`.
+- `logman start -ets` and `logman stop -ets` both reported success.
+- The session was queried while running and showed the expected ETL output path.
+- The ETL file was present after stop.
+
+`tracerpt` processed the ETL successfully:
+- Total buffers processed: 1
+- Total events processed: 2
+- Total events lost: 0
+- Both records are ETW session metadata (`EventTrace/Header` and `EventTrace/PartitionInfoExtension`).
+- No event from `Microsoft-Windows-WMI-Activity` was recorded.
+- The XML processing warning 15005 concerns the partition-info extension; it does not change the event count or introduce provider events.
+
+**Confirmed:** the ETW writer/session lifecycle works and the capture spans the full action sequence. **Confirmed:** this action capture contains zero WMI Activity provider events. This reproduces the idle-preflight result under real touchpad and Platform Profile actions. It is not evidence that no WMI calls occurred: it establishes only that this ETW provider/session configuration yielded no WMI Activity event records in this run.
+
+### Process snapshots
+
+The CSV contains 1,178 process rows across seven snapshots: before trace, after each of the five action groups, and after all actions. The following relevant process names were present in the snapshots:
+- `AsusOptimization.exe`
+- `AsusOptimizationStartupTask.exe` (child of `AsusOptimization.exe`)
+- `AsusAppService.exe`
+- `AsusMyASUS.exe`
+- `AsusSwitch.exe`
+- `AsusSwitchAgent.exe`
+- `AsusSwitchNet.exe`
+- `AsusOSD.exe`
+- `WmiPrvSE.exe` (two instances)
+- `WMIRegistrationService.exe`
+- Intel DTT processes `ipfsvc.exe` and `ipf_uf.exe`
+
+The ASUS process set was already present in the pre-trace snapshot and remained present at the action markers. These snapshots are point-in-time process inventories, not API-call traces. They do not identify which process initiated an action or establish that a listed process participated in it. The two `WmiPrvSE.exe` instances likewise do not by themselves establish that WMI was used for the UI operations.
+
+### Evidence assessment and next direction
+
+- **Confirmed:** the requested touchpad and Platform Profile action sequence was recorded in the timeline.
+- **Confirmed:** the ETW session was running during the action markers, stopped successfully, and produced a readable ETL.
+- **Confirmed:** the ETL contains only two ETW metadata records and zero WMI Activity provider events.
+- **Observed:** ASUS optimization/switching processes, MyASUS, WMI provider hosts, and Intel DTT processes were present during the capture.
+- **Unknown:** which process/API path performed each touchpad or Platform Profile action.
+- **Not established:** absence of WMI calls, use/non-use of WMI0, or use/non-use of ATKD WMI.
+
+Do not repeat the same `logman` capture unchanged: it has now failed to produce provider events in both the idle preflight and the real-action capture. The next investigation should switch to a different evidence source/configuration (for example, process-level API/IOCTL tracing or a validated WMI client-call trace), rather than asking for another identical ETW run. The process snapshots can be used to prioritize ASUS components, but not to attribute the actions.

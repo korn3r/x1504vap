@@ -469,3 +469,17 @@ The second read is followed by a test of byte `[RSP+0x35]` against 1. If equal, 
 - **Confirmed:** the FFS 474 call at BootServices+0x170 is `CalculateCrc32`, with the arguments described above.
 - **Confirmed:** FFS 475 reads the two named variables `AsusSetupItemReserveVariable` and `AsusSetupItemVariable` through Runtime Services `GetVariable`, using one shared vendor GUID.
 - **Unknown:** semantic layout of the 8-byte CRC input, exact GUID value in FFS 475, and meaning of the tested status byte and subsequent helper logic.
+
+
+## FFS 475 follow-up: Setup variable path and mode-related metadata (2026-12-27)
+
+Further inspection of the full FFS 475 disassembly resolves the branch after the two initial Runtime Services reads:
+
+- The module reads `AsusSetupItemReserveVariable` and then `AsusSetupItemVariable`, both with the vendor GUID stored at image RVA `0x8E0`.
+- After the second successful read it tests byte `[RSP+0x35]` for value 1.
+- If the byte is 1, it calls helper `0x720` and then routine `0x4D8`; otherwise it returns through the common exit.
+- Routine `0x4D8` constructs a GUID on its stack, passes the UTF-16 name `Setup` and that GUID to helper `0x66C`, then builds a sequence of three metadata records. The record metadata references image strings `gAsusSetupItemVariable.AsusSetupVarInDefaultMode` and `gAsusSetupItemVariable.AsusStyleMarket`, and includes pointers into the Setup-variable data buffer (including offsets `+0x06` and `+0x7D` from the returned buffer).
+- The routine iterates the three record descriptors and copies their associated byte values into the target locations described by the descriptors. The complete semantic layout of these descriptors and the purpose of the values remain unresolved.
+- Helper `0x720` calls Boot Services table entries at offsets `+0x80` and `+0x90`. These correspond to InstallProtocolInterface and UninstallProtocolInterface in the UEFI Boot Services table; the exact protocol GUID/interface and intended lifecycle need confirmation from the full argument/data reconstruction.
+
+**Evidence status:** the string `AsusSetupVarInDefaultMode` is referenced by the FFS 475 code path reached only when the tested byte at buffer offset `0x35` equals 1. This establishes a code/data association, not the user-visible meaning of that variable or that it controls the HOB condition.

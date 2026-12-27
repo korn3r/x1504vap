@@ -80,13 +80,13 @@ def main():
     out.append("SLOT_OFFSETS: InstallPpi=0x18, LocatePpi=0x20, CreateHob=0x34")
     out.append("")
 
-    slot_ref = re.compile(r"\\[([a-z0-9]+)(?:\\+0x0*18)\\]", re.I)
-    direct_call = re.compile(r"\\bcall\\s+(?:DWORD PTR )?\\[[^]]+\\+0x0*18\\]", re.I)
-    mov_slot = re.compile(
+    slot_ref = re.compile(r"\[([a-z0-9]+)(?:\+0x0*18)\]", re.I)
+    direct_call = re.compile(r"\bcall\s+(?:DWORD PTR )?\[[^]]+\+0x0*18\]", re.I)
+    mov_slot = re.compile(r"\bmov\s+([a-z0-9]+),\s*(?:DWORD PTR )?\[([a-z0-9]+)\+0x0*18\]", re.I)
         r"\\bmov\\s+([a-z0-9]+),\\s*(?:DWORD PTR )?\\[([a-z0-9]+)\\+0x0*18\\]",
         re.I
     )
-    reg_call = re.compile(r"\\b(?:call|jmp)\\s+([a-z0-9]+)\\s*$", re.I)
+    reg_call = re.compile(r"\b(?:call|jmp)\s+([a-z0-9]+)\s*$", re.I)
 
     total_refs = 0
     total_direct = 0

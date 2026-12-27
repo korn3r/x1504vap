@@ -68,10 +68,10 @@ The SMST/MM service-table offsets used by this image are consistent with the alr
 
 | Consumer | Protocol lookup | Observed use of the returned interface |
 |---|---|---|
-| `AsusWmiAtkDxeCore` | DXE Boot Services `LocateProtocol`, RVA `0x3F4) | Dereferences interface to get structure pointer; writes a DWORD at structure offset `+0x1F` |
-| `AsusWmiAtkDxeSmmCoreBin` | SMM `SmmLocateProtocol`, RVA `0x167B) | Dereferences interface; stores pointer at global `0x28A0`; reads byte `+0x0E), writes DWORD `+0x0F` |
-| `AsusSmmService` | SMM `SmmLocateProtocol`, RVA `0x194C) | Dereferences interface; stores pointer at global `0x2310`; reads/writes fields at `+0x23), `+0x27), `+0x2B), `+0x2F) |
-| `AsusWmiToProtocol` | DXE Boot Services `LocateProtocol`, RVA `0x1806) | Dereferences interface; stores pointer at global `0x2348); reads fields at `+0x37) and `+0x3B) |
+| `AsusWmiAtkDxeCore` | DXE Boot Services `LocateProtocol`, RVA `0x3F4` | Dereferences interface to get structure pointer; writes a DWORD at structure offset `+0x1F` |
+| `AsusWmiAtkDxeSmmCoreBin` | SMM `SmmLocateProtocol`, RVA `0x167B` | Dereferences interface; stores pointer at global `0x28A0`; reads byte `+0x0E`, writes DWORD `+0x0F` |
+| `AsusSmmService` | SMM `SmmLocateProtocol`, RVA `0x194C` | Dereferences interface; stores pointer at global `0x2310`; reads/writes fields at `+0x23`, `+0x27`, `+0x2B`, `+0x2F` |
+| `AsusWmiToProtocol` | DXE Boot Services `LocateProtocol`, RVA `0x1806` | Dereferences interface; stores pointer at global `0x2348`; reads/copies `AII0..AII4` at `+0x37,+0x3B,+0x3F,+0x43,+0x47` and clears these 20 bytes |
 
 The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` explicitly include GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, corroborating their dependency on this SMM protocol.
 
@@ -86,7 +86,7 @@ The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` ex
 - Multiple ASUS WMI/SMM modules consume the protocol and access a shared structure through the first QWORD of the interface.
 
 **Observed, semantics unknown**
-- Structure fields at offsets `0x0D), `0x0E), `0x0F), `0x13), `0x1F), `0x23), `0x27), `0x2B), `0x2F), `0x37), and `0x3B) are read or written by the listed modules.
+- Structure fields at offsets `0x0D`, `0x0E`, `0x0F`, `0x13`, `0x1F`, `0x23`, `0x27`, `0x2B`, `0x2F`, `0x37`, `0x3B`, `0x3F`, `0x43`, and `0x47` are read or written by the listed modules.
 
 **Unknown**
 - Semantic names and meanings of the 75-byte structure fields.
@@ -96,7 +96,7 @@ The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` ex
 
 **Not established**
 - No mapping from this 75-byte auxiliary structure to DSDT `TPDT` or `TPDM` has been found.
-- This structure is not the `0x0D1A)-byte DSDT GNVS region allocated by `AdvancedAcpiDxe`.
+- This structure is not the `0x0D1A`-byte DSDT GNVS region allocated by `AdvancedAcpiDxe`.
 
 ## 6. Next static work
 
@@ -183,6 +183,6 @@ The DXE initializer's source protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823
 
 The GUID is therefore used across both DXE and SMM consumers. The GNVS initializer checks the returned interface's leading DWORD for `0x0C`, then calls its method at interface offset `+0x58` to obtain the byte copied to EXBU `ACPF` (+0x13). The protocol's semantic name/provider has not yet been identified. The presence of the GUID in `NvramDxe` and `NvramSmm` does not prove either module installs it; the observed code in both is a lookup.
 
-The other initializer source GUID, `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF`, is constructed on the stack by the `GNVS` module. The raw GUID also occurs in the large `Setup` image data at RVA `0x27360), but no direct code reference to that data location was found. It may be part of a resource/form GUID table; it is not yet evidence that `Setup` provides the protocol. The GNVS initializer calls interface method offset `+0` and reads byte `+0x19) from the returned structure to populate EXBU `CCNM` (+0x0D).
+The other initializer source GUID, `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF`, is constructed on the stack by the `GNVS` module. The raw GUID also occurs in the large `Setup` image data at RVA `0x27360`, but no direct code reference to that data location was found. It may be part of a resource/form GUID table; it is not yet evidence that `Setup` provides the protocol. The GNVS initializer calls interface method offset `+0` and reads byte `+0x19` from the returned structure to populate EXBU `CCNM` (+0x0D).
 
 **Current status:** both source protocol identities and their providers remain unknown. The callsite map is recorded to guide the next provider search; no runtime method invocation or data write was performed.

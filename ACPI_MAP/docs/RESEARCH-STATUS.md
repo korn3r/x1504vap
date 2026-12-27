@@ -1068,8 +1068,8 @@ This confirms the shared ASUS EXBU protocol provider and duplicate publisher, as
 - MWGF Device ID 0x0006001F sets FSMI=2 and calls \_SB.ASMI(Zero).
 - FFS 277 AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB. Its handler reads FSMI at EXBU +0x0E and ALPR at +0x0F; selector 1 enters helper RVA 0x10FC, selector 2 enters 0x12B0.
 
-This is a distinct DSDT WMI-to-SMI route from the SMI-0xAA generic DSTS/DEVS fallback. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly found no literal MWGF, 0x00010016, or 0x0006001F; this is bounded to those artifacts. The exact Windows/WMI client and semantic names of these two Device IDs remain Unknown.
+This is a distinct DSDT WMI-to-SMI route from the SMI-0xAA generic DSTS/DEVS fallback. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly found no literal MWGF, 0x00010016, or 0x0006001F; this is bounded to those artifacts. The WMI method inventory `touchpad/wmi-output.txt` lists `MWGF` in class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`), confirming that the method is exposed through Windows WMI. The exact client process, parameter signature, and semantic names of these two Device IDs remain Unknown.
 
-A separate root-scope \\ASMI writes SMCM=0xCE; it is not \\_SB.ASMI. The root DBGR call to ASMI(0xCF) is a separate path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable. No ECW2 0xFE0D0700 or ECXT command 0xC1 access has been identified in this MWGF/SMI-0xAB path.
+A separate root-scope \ASMI writes SMCM=0xCE; it is not \_SB.ASMI. The root DBGR call to ASMI(0xCF) is a separate path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable. No ECW2 0xFE0D0700 or ECXT command 0xC1 access has been identified in this MWGF/SMI-0xAB path.
 
 **Detailed evidence:** [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md) and [ASUS SMI 0xAA/0xAB callback research](../research/asus-smm-fanoverboost.md).

@@ -356,3 +356,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI provider search — NvmeUnlockPei audit (2026-12-27):** current and backup NvmeUnlockPei images publish one dynamic PPI descriptor with GUID `62F52AED-F299-4167-8E94-EA619F0512AD` and a non-NULL interface. It is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - **AMI CMOS Access PPI provider search — FspS3Notify audit (2026-12-27):** current and backup FspS3Notify images register the same seven terminating PPI descriptors; all seven GUIDs are decoded and non-target, with NULL interfaces. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+- **AMI CMOS Access PPI provider search — NbPei audit (2026-12-27):** current and backup NbPei images publish one terminating descriptor with GUID `71A8917B-0891-4E27-8A73-A9B334840393` and NULL interface. The other apparent slot-`+0x18` candidate examined is an object method, not InstallPpi. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

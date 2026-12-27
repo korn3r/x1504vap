@@ -264,3 +264,10 @@ See provider-search report for exact descriptor offsets and evidence.
 - CryptoPPI (SHA-256 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571): inspected GetHobList/LocatePpi paths; no confirmed InstallPpi publication path in inspected contexts.
 - Inventory correction: SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306 belongs to UsbPei according to its metadata, not CryptoPPI.
 See provider-search report for exact evidence and unresolved descriptor details.
+
+### PE32 module identity correction
+
+- SHA ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21 is AhciRecovery (metadata source path), not UsbPei. Its InstallPpi helper callers at 0x9FC and 0xA23 pass descriptors 0x2660/0x266C; GUIDs unresolved.
+- SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306 is UsbPei. It constructs a runtime descriptor at 0x1848 / EDI+0x1192B3 and calls InstallPpi; GUID 53BFA8E3-53D6-A346-284D-7E94096AE108, non-NULL interface, not target.
+- SHA 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571 is CryptoPPI; no confirmed InstallPpi publication in inspected paths.
+The provider-search report contains the correction details.

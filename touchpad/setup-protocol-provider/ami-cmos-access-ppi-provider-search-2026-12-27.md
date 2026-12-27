@@ -2948,3 +2948,34 @@ Classification:
 - Confirmed: CapsuleX64 candidates are object-vtable methods with RCX=This, not PEI Services calls.
 - Confirmed: Volume Top File candidate is a structure-field read followed by a callback call, not a PEI Services table operation.
 - Not established: any of these four modules publishes target AMI CMOS Access PPI.
+
+
+## Investigation checkpoint and next search direction (2026-12-27)
+
+### Closed InstallPpi inventories in this continuation
+
+The following additional current/backup module pairs or images have now had their relevant InstallPpi descriptors decoded and compared. The 29 descriptor entries below are all non-target:
+- CrbPei: 5 descriptors.
+- FspS3Notify: 7 descriptors.
+- PeiCore: 4 descriptors.
+- S3Pei: 2 descriptors.
+- PlatformVTdInfoSamplePei: 2 descriptors.
+- UfsBlockIoPei: 2 descriptors.
+- CapsulePei, NvmeUnlockPei, NbPei, CryptoPei, PeiPciEnumeration, BiosGuardPeiApRecoveryCapsule, and AmtStatusCodePei: 1 descriptor each.
+
+SiInitPreMemFsp has also been reconciled separately: all 18 direct InstallPpi wrapper callsites are accounted for, with all descriptor GUIDs resolved and non-target. Other previously documented modules (including PlatformInitPreMem, PlatformInitAdvancedPreMem, PlatformInitPostMem, SetupVariablePei, FspInitPreMem, FspGlobalDataInitPei, and the PEIMs in FV_BB_AFTER_MEMORY_WRAPPER) remain as recorded in their respective sections.
+
+### Candidate classification checkpoint
+
+- The whole-archive scanner output contains candidate records associated with 60 module names; every such module name is now referenced in this report.
+- Several apparent slot-`+0x18` calls have been separated from real PEI Services InstallPpi calls by tracing the receiver: object-vtable methods and methods on LocatePpi-returned interfaces are not counted as InstallPpi.
+- UfsPciHcPei contains an InstallPpi-shaped wrapper in both current and backup images, but no direct caller or literal .data reference to that wrapper has been identified. No descriptor GUID is attributed to it yet.
+- Exact target-GUID scans across the archived PE/TE image set remain negative outside the known CmosPei and NvramPei consumer copies.
+
+### Current conclusion
+
+Provider status remains **Unknown**. No confirmed InstallPpi descriptor for target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81` has been identified. The known target-GUID references in CmosPei and NvramPei are consumer-side LocatePpi references.
+
+### Next step
+
+Run a partial-field scan for the target GUID's Data1/Data2/Data3/Data4 byte fragments across every raw section payload in all 544 archived PE/TE image objects, not just exact full-GUID matches in .text/.data. Search both EFI little-endian GUID field encoding and the corresponding big-endian field spellings. This is intended to catch a provider that assembles the GUID from constants or stores its fields in a different representation. Treat fragment matches as leads only; validate each hit against code/data flow before classifying it.

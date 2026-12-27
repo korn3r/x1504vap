@@ -314,3 +314,10 @@ The uploaded full-tree scan found 45 file representations containing GUID `3DDAE
 Detailed result: [3DDA protocol provider scan](asus-smm-protocol-provider-scan-2026-12-27.md); [raw scan output](x1504-asus-smm-protocol-provider-scan.txt).
 
 A read-only [targeted install-call disassembler](tools/disassemble-3dda-install-candidates.sh) now extracts wider instruction windows around the candidate callsites and verifies module SHA-256 values before disassembly. Run it on Gentoo and upload its output for argument-level GUID validation; no Windows reboot or hardware access is required.
+
+
+### First 3DDA install-call disassembly review (2026-12-27)
+
+The broad scanner's call-slot hits include false positives when checked at instruction boundaries. Three actual indirect calls through `[RAX+0xA8]` occur in AsusIoSecInterface (FFS 476) at RVAs `0x4B3`, `0x15B4`, and `0x15FD`. All load `RDX` from global slot `0x1A28`; the 3DDA GUID bytes occur separately at image offset `0x19A0`. The current disassembly does not prove that the pointer at `0x1A28` points to the GUID at `0x19A0`, or that slot `+0xA8` has the assumed standard SMM install-call ABI. AsusIoSecInterface is the best lead, but not a confirmed provider.
+
+Added [focused AsusIoSec inspection helper](tools/inspect-asus-iosec-3dda-candidate.sh), which dumps the relevant data bytes and all disassembly references to the candidate globals. Run it on Gentoo and upload `x1504-asus-iosec-3dda-detail.txt`. Details: [3DDA provider analysis](asus-smm-protocol-provider-scan-2026-12-27.md).

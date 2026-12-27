@@ -4831,3 +4831,37 @@ Important correction: the three +0xAA results in step 7 are not accumulated. The
 - **Confirmed:** 0x80000, 0x10, 0x10000, and 0x20000 are populated from callback-array results; 0x40000 is set unconditionally by the helper after those loops.
 - **Confirmed:** the three tests 0x80, 0x1000, 0x80000 do not all gate the branch; only the last result is tested.
 - **Unknown:** semantic names for the capability bits and callback functions, and whether this gate evaluates true on the user's actual boot.
+
+
+## CmosPei capability callback arrays decoded (2026-12-28)
+
+Decoded the four callback arrays used by helper 0xFFCF2BEC from the current FV_BB CmosPei .data image (base VA 0xFFCF3D50, raw size 0x440). The array pointers are installed in the object at +0xC2, +0xC6, +0xCA, and +0xCE. Entries are 8-byte callback/context pairs; the context DWORDs observed here are zero.
+
+| Object field | Array VA | Callback targets | Flag updated by the helper |
+|---|---:|---|---:|
+| +0xC2 | 0xFFCF3DB0 | 0xFFCF3B40, 0xFFCF3ABB, 0xFFCF3BB6, 0xFFCF3B29 | 0x10 |
+| +0xC6 | 0xFFCF3DC0 | 0xFFCF3BB6, 0xFFCF3B29 | 0x10000 |
+| +0xCA | 0xFFCF3DEC | 0xFFCF3BB6 | 0x20000 |
+| +0xCE | 0xFFCF3DC8 | 0xFFCF3B29 | 0x80000 |
+
+### Callback behavior established from code
+
+- 0xFFCF3BB6 is a constant-true callback: it returns AL=1. It appears in the +0xC2, +0xC6, and +0xCA arrays. Because the helper only ORs the corresponding flag when a callback returns true, this makes flags 0x10, 0x10000, and 0x20000 set on this initialization path regardless of the other callbacks' results.
+- 0xFFCF3B29 writes index 0x8D to CMOS index port 0x70, reads port 0x71, shifts the returned byte right by seven, and returns that bit. It is the only callback in the +0xCE array. Therefore flag 0x80000 is exactly gated by bit 7 of CMOS register/index 0x8D on this path. This identifies the tested hardware bit, not its platform-level meaning.
+- 0xFFCF3ABB reads byte address 0xFE001024, shifts right by two, inverts the result, masks bit zero, and returns it. This is one of the additional callbacks contributing to flag 0x10; it is not required for that flag to become set because the same array also contains the constant-true callback.
+- 0xFFCF3B40 performs a LocatePpi using the GUID at 0xFFCF3D50. If the PPI is found, it calls the returned interface's first function pointer with a local GUID-like structure and associated arguments; the callback returns true when LocatePpi fails or that method returns an error. It is another contributor to flag 0x10, but does not control whether that flag is ultimately set because 0xFFCF3BB6 returns true.
+- The helper unconditionally sets 0x40000 after completing the four callback-array loops.
+
+### Consequence for the target-PPI publication gate
+
+For a newly initialized local CmosPei object, the callback-array logic makes 0x10, 0x10000, 0x20000, and 0x40000 true. The only one of the previously identified mandatory capability checks that remains dependent on a hardware read is 0x80000, which is the high bit of CMOS register 0x8D.
+
+The ordinary publication path still first checks the existing object's 0x08 and 0x02 flags. If both are already set, it returns success without calling InstallPpi. Otherwise it requires 0x80000 and 0x20000; on the local initialization path, 0x20000 is supplied by the constant-true callback, while 0x80000 depends on CMOS 0x8D bit 7. Since 0x10 and 0x10000 are also true on this path, the corresponding +0x9A and +0xB6(0) operations are reached once the mandatory checks pass.
+
+### Evidence classification
+
+- **Confirmed:** callback-array contents and callback targets in current FV_BB CmosPei .data.
+- **Confirmed:** 0xFFCF3BB6 returns true unconditionally.
+- **Confirmed:** 0xFFCF3B29 reads CMOS index 0x8D and returns bit 7; this callback is the sole source of 0x80000 in the array.
+- **Confirmed:** 0x10, 0x10000, and 0x20000 are set by arrays containing the constant-true callback; 0x40000 is set unconditionally.
+- **Unknown:** semantic name/purpose of CMOS register 0x8D bit 7, and whether it is set on the user's actual boot.

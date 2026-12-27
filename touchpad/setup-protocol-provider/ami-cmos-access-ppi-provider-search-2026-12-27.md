@@ -5552,3 +5552,7 @@ This creates a notable static inconsistency: CmosDxe's ReadyToBoot callback (`RV
 - Unknown: why the extra descriptors are present contiguously in `.data` but excluded by the count; whether a different HOB producer, indirect object mutation, or alternate firmware-volume build supplies a longer table at runtime; and whether CmosDxe's unchecked ReadyToBoot calls are intentionally stale/dead paths.
 
 Evidence: CmosPei `.data` offset `0xA4` / VA `0xFFCF3DF4`; CmosPei RVA/VA `0xFFCF2617`, `0xFFCF2D79–0xFFCF2DAE`, `0xFFCF311B–0xFFCF31E4`, `0xFFCF244B–0xFFCF24C7`; CmosDxe PE32 RVA `0x682–0x68E`, `0x143C–0x14F4`, `0x1A4C–0x1B1A`, `0x758–0x7A1`, `0x15B3–0x1618`.
+
+### Backup-image cross-check
+
+The backup CmosPei object (`70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`) has the same 1089-byte `.data` size and byte-identical descriptor sequence at offset `0xA4`, including the trailing `0x8228` and `0x1230–0x1233` words. Its constructor also stores count 6 at the relocated equivalent of object `+0x74` (`0xFF9A4601`). The bounded six-WORD HOB-copy behavior is therefore present in both archived CmosPei variants, not just the current image.

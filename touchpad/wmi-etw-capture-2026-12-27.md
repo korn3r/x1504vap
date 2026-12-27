@@ -119,3 +119,27 @@ Evidence assessment:
 - **Not tested:** no touchpad or Platform Profile action was performed during this 15-second preflight; this was intentionally a writer-only test.
 
 Next step: decode/inspect this existing ETL before starting a full capture. Do not repeat the preflight or the user-action experiment yet. If ETL inspection cannot be performed from the uploaded artifact, use `tracerpt` on this exact file during the next Windows session and upload its XML/summary output; avoid another reboot solely to repeat the capture.
+
+
+## ETL decoding of writer preflight — 2026-12-27
+
+Additional artifacts in `touchpad/WMI-ETW-Probe-20261227-033529/`:
+- `tracerpt-log.txt`
+- `tracerpt-summary.txt`
+- `tracerpt-output.xml`
+
+The uploaded ETL was decoded successfully by `tracerpt`.
+
+Summary:
+- Total buffers processed: 1
+- Total events processed: 2
+- Total events lost: 0
+- Both decoded records are ETW session metadata: `EventTrace/Header` and `EventTrace/PartitionInfoExtension`, provider GUID `{68fdd900-4a3e-11d1-84f4-0000f80464e3}`.
+- No `Microsoft-Windows-WMI-Activity` provider event appears in the decoded ETL.
+- XML contains the ETW session header identifying session `WMIProbe_033529` and the expected ETL path. The second record has a processing warning (error code 15005) for the partition-info extension; it does not change the event-count result.
+
+Evidence assessment:
+- **Confirmed:** the ETL is structurally readable by `tracerpt`; it contains the session header and no lost buffers/events are reported.
+- **Confirmed:** this 15-second idle preflight contains zero WMI-Activity events; only two ETW metadata records were decoded.
+- **Not established:** whether the provider emits the desired WMI activity records during actual MyASUS actions. The preflight deliberately contained no touchpad or Platform Profile changes, so zero provider events here is not evidence that the provider is unusable.
+- **Next step:** reuse the now-validated direct `logman start -ets ... -o ... -p ...` workflow for one instrumented action capture. Do not repeat the idle preflight.

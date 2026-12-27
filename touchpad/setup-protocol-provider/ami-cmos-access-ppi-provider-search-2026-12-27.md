@@ -4153,3 +4153,18 @@ The v2 candidate inventory reports 21 unresolved `+0x18` call-shaped rows for th
 - The caller at `0x3922` passes `0x13688` to the wrapper. The object at that address was not confidently decoded as a standard PPI descriptor in this pass; its role and GUID remain unresolved. It is not evidence for the target GUID.
 
 This reconciliation narrows the apparent 21 rows to one actual InstallPpi wrapper body plus four callers; three caller GUIDs are directly decoded and non-target, while the fourth argument remains unresolved. It does not identify the AMI CMOS Access PPI provider. Further work should resolve the `0x13688` object and then continue to other PEIMs with genuine dynamically built descriptors, rather than treating interface-method `+0x18` calls as registrations.
+
+
+## SiliconPolicyPeiPreMem unresolved-candidate reconciliation (2026-12-28)
+
+Current image SHA-256: `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`.
+
+The v2 scanner reports 17 unresolved `+0x18` rows for this PEIM. The actual InstallPpi wrapper is at `0xFFCB7061`; its service-table call is at `0xFFCB707D`. The five already-audited direct callers are `0xFFCB4BC4`, `0xFFCB65E5`, `0xFFCB660A`, `0xFFCB9034`, and `0xFFCBC4C8`; their descriptor GUIDs were decoded previously and are all non-target.
+
+The other scan rows inspected here are interface methods, not InstallPpi calls. For example:
+- `0xFFCB764C` follows a call to `0xFFCB6DF2` and uses the returned EAX interface at `[EAX+0x18]`.
+- `0xFFCB80E7` follows the same `0xFFCB6DF2` lookup helper and invokes `[EAX+0x18]` with selector/token `0x53`.
+- `0xFFCB9AD9` likewise follows `0xFFCB6DF2`; the returned interface is called at `+0x18` after a separate method call at `+0x04`.
+- `0xFFCB6DF2` calls `0xFFCB7086` with GUID pointer `0xFFCBDEC4`; the latter is the PEI Services LocatePpi path, not InstallPpi.
+
+Thus the 17-row scanner count is not evidence of 17 registrations. The five actual InstallPpi callers remain the relevant publisher inventory for this module, and their descriptors are non-target. No evidence that SiliconPolicyPeiPreMem publishes the AMI CMOS Access PPI was found.

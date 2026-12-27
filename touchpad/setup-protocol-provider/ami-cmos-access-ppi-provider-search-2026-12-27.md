@@ -2036,3 +2036,27 @@ Classification:
 - Confirmed: AmiTpm20PlatformPei separately registers a NotifyPpi descriptor at 0xD560.
 - Not established: semantic interface name/layout for GUID 2893DAED-008B-42D6-A02D-BA2FB9936852.
 - Not the target: the published GUID differs from AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+## CryptoPPI: service-consumer classification and PEIM inventory checkpoint
+
+Image SHA-256: 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571 (PE32, IA-32; metadata source path explicitly names CryptoPPI).
+
+### PEI Services calls
+
+- Routine at 0x71D recovers PEI Services using SIDT / [IDTR.Base - 4] and calls slot +0x30 at 0x731 (GetHobList).
+- Routine at 0xBBE recovers PEI Services and calls slot +0x20 at 0xBD6 (LocatePpi). Its GUID argument is the data address 0xA2F0.
+- The apparent slot +0x18 call at 0x3E7 is not a PEI Services call: ESI is an interface pointer supplied to the routine; EAX is loaded from [ESI], then [EAX+0x18] is invoked with interface/context arguments.
+- The +0x20/+0x24 calls at 0xDBD/0xDCF likewise use a previously obtained interface pointer in ESI, not the PEI Services table.
+- No confirmed PEI Services InstallPpi slot +0x18 publication path was identified in the image.
+
+Classification:
+- Confirmed: CryptoPPI consumes PEI services GetHobList and LocatePpi.
+- Confirmed: the examined +0x18 call is an object/interface method, not InstallPpi.
+- Not observed: confirmed InstallPpi publication in this image.
+- Unknown: semantic identity of the PPI GUID passed to LocatePpi at 0xBD6; the GUID data at 0xA2F0 was not decoded in this pass.
+
+### Inventory checkpoint
+
+The 29 unique PE/TE image payloads enumerated from FV_BB_AFTER_MEMORY_WRAPPER have now been individually triaged in the provider-search workstream. Confirmed InstallPpi publications found among the reviewed images are recorded in the preceding module-specific sections. The exact target GUID literal scan across the wider 544-image archive remains a bounded negative: only the known CmosPei/NvramPei consumer copies were found. No provider has been identified.
+
+This is an inventory checkpoint, not proof that the target provider is absent. Remaining blind spots include runtime GUID construction/copy, GUIDs stored in PCD/HOB/configuration data, provider code outside the selected FV/image set, and indirect registration paths not resolved by static disassembly.

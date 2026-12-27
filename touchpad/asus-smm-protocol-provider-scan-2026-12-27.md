@@ -33,7 +33,7 @@ The previously established code references classify these as consumers of the GU
 - DXE consumers use Boot Services `LocateProtocol`.
 - SMM consumers use `SmmLocateProtocol`.
 - `AsusWmiToProtocol` uses the returned interface methods `+0xD8` and `+0xE0` for the generic DSTS/DEVS path.
-- The GNVS initializer checks interface revision/value `0x0C) and calls method `+0x58` to populate EXBU `ACPF).
+- The GNVS initializer checks interface revision/value `0x0C` and calls method `+0x58` to populate EXBU `ACPF`.
 
 A raw GUID occurrence does not establish whether the same image also installs that GUID.
 
@@ -61,7 +61,7 @@ The scanner also reports candidates in generic firmware modules such as `PchSmiD
 **Not established**
 - No provider of `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` has been confirmed.
 - No install-call argument has yet been shown to point to the 3DDA GUID.
-- No semantics for interface methods `+0x58`, `+0xD8), or `+0xE0` have been established beyond their observed callers.
+- No semantics for interface methods `+0x58`, `+0xD8`, or `+0xE0` have been established beyond their observed callers.
 - No connection from this protocol to ECW2 (`0xFE0D0700`) or ECXT command `0xC1` has been established.
 
 ## Next static step

@@ -1022,3 +1022,21 @@ The second descriptor has the PI `PPI_DESCRIPTOR_TERMINATE_LIST` bit set (`0x800
 The internal interface/context is initialized from `0xFFCD2CC1` onward. Its count and record fields are accessed through offsets such as `+0x08`, `+0x10`, `+0x88`, `+0x8C`, `+0x90`, and `+0x94`; the `0x28`-byte stride is for those internal records. The routine also creates a GUID HOB using GUID `C0EC00FD-C2F8-4E47-90EF-9C8155285BEC` at `0xFFCD2FB8`. Neither this HOB GUID nor either installed PPI GUID is the target AMI CMOS Access PPI GUID.
 
 **Conclusion for this call site:** Confirmed publication is limited to the two descriptors above. Neither is `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The previous statement that a dynamically appended PPI descriptor might remain was too broad; the terminating second descriptor and the actual interface pointer assignment bound the list to two entries. This closes the active `FV_BB` NvramPei call at `0xFFCD301F` as a non-target publisher. It does not exclude a different provider elsewhere in firmware.
+
+
+### CmosPei candidate at 0xFFCF2B05 is not InstallPpi (active FV_BB)
+
+Image: CmosPei, SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`.
+
+The whole-archive slot-offset scanner reported `0xFFCF2B05` as an InstallPpi-shaped candidate because the instruction is an indirect call through an operand at `+0x18`. Call-site provenance disproves that classification:
+
+- The function at `0xFFCF2AF6` loads `ECX = [ESI]`, then `EDX = [ECX]`, and calls `[EDX + 0x18]` at `0xFFCF2B05`.
+- The call base is a function table reached through an object pointer, not the PEI Services table pointer used by the confirmed InstallPpi path at `0xFFCF2557`.
+- The routine passes the object/context pointer and a buffer at `ESI + 0x48`; after the call it dispatches callbacks through offsets `+0xA2` and `+0xA6` in the context object.
+- A separate initializer at `0xFFCF2B37` populates this context with callback addresses, including `0xFFCF2AF6` at context offset `+0x20`.
+
+Therefore, `0xFFCF2B05` is an indirect method call, not a PEI Services `InstallPpi` call. It must be removed from the set of unresolved InstallPpi candidates for this image.
+
+The nearby call at `0xFFCF2C06` is a different operation: it calls `[PEI Services + 0x20]` with GUID pointer `0xFFCF3D70`, which is the target AMI CMOS Access PPI GUID lookup already identified in the CmosPei analysis. Its success path invokes an interface method at offset `+0xA2`; the lookup itself is a consumer operation, not publication.
+
+**Disposition:** the scanner's `0xFFCF2B05` record is a false positive. This does not change the provider status; the AMI CMOS Access PPI provider remains Unknown.

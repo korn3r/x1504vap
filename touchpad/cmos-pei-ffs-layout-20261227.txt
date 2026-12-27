@@ -1,0 +1,76 @@
+
+================================================================
+FFS DIRECTORY: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei
+================================================================
+0 PEI dependency section/body.bin	36 bytes
+0 PEI dependency section/header.bin	4 bytes
+0 PEI dependency section/info.txt	244 bytes
+1 TE image section/body.bin	10512 bytes
+1 TE image section/header.bin	4 bytes
+1 TE image section/info.txt	336 bytes
+2 UI section/body.bin	18 bytes
+2 UI section/header.bin	4 bytes
+2 UI section/info.txt	138 bytes
+3 Version section/body.bin	8 bytes
+3 Version section/header.bin	6 bytes
+3 Version section/info.txt	161 bytes
+body.bin	10594 bytes
+header.bin	24 bytes
+info.txt	285 bytes
+
+================================================================
+FFS DIRECTORY: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei
+================================================================
+0 PEI dependency section/body.bin	54 bytes
+0 PEI dependency section/header.bin	4 bytes
+0 PEI dependency section/info.txt	290 bytes
+1 TE image section/body.bin	8136 bytes
+1 TE image section/header.bin	4 bytes
+1 TE image section/info.txt	334 bytes
+2 UI section/body.bin	16 bytes
+2 UI section/header.bin	4 bytes
+2 UI section/info.txt	137 bytes
+3 Version section/body.bin	8 bytes
+3 Version section/header.bin	6 bytes
+3 Version section/info.txt	161 bytes
+body.bin	8234 bytes
+header.bin	24 bytes
+info.txt	282 bytes
+
+================================================================
+FFS DIRECTORY: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei
+================================================================
+0 PEI dependency section/body.bin	36 bytes
+0 PEI dependency section/header.bin	4 bytes
+0 PEI dependency section/info.txt	244 bytes
+1 TE image section/body.bin	10512 bytes
+1 TE image section/header.bin	4 bytes
+1 TE image section/info.txt	336 bytes
+2 UI section/body.bin	18 bytes
+2 UI section/header.bin	4 bytes
+2 UI section/info.txt	138 bytes
+3 Version section/body.bin	8 bytes
+3 Version section/header.bin	6 bytes
+3 Version section/info.txt	161 bytes
+body.bin	10594 bytes
+header.bin	24 bytes
+info.txt	285 bytes
+
+================================================================
+FFS DIRECTORY: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei
+================================================================
+0 PEI dependency section/body.bin	54 bytes
+0 PEI dependency section/header.bin	4 bytes
+0 PEI dependency section/info.txt	290 bytes
+1 TE image section/body.bin	8136 bytes
+1 TE image section/header.bin	4 bytes
+1 TE image section/info.txt	334 bytes
+2 UI section/body.bin	16 bytes
+2 UI section/header.bin	4 bytes
+2 UI section/info.txt	137 bytes
+3 Version section/body.bin	8 bytes
+3 Version section/header.bin	6 bytes
+3 Version section/info.txt	161 bytes
+body.bin	8234 bytes
+header.bin	24 bytes
+info.txt	282 bytes

@@ -1337,3 +1337,13 @@ Classification:
 - This is a source-label lookup negative only; it does not establish that the firmware volume or its PEI modules are absent.
 
 Next step: inspect manifest keys and representative values, then enumerate all values containing `FV_BB` across every string field. Do not assume `source_example` contains the extracted directory name.
+
+## Manifest schema correction: FV_BB_AFTER_MEMORY_WRAPPER
+
+Inspection of the uploaded `touchpad/cmd-output.txt` shows the manifest keys are:
+`classification`, `file_name`, `path`, `relative_path`, `sha256`, `size`.
+There are no `source_example` or `module` fields. Therefore the earlier zero-result queries using those fields were invalid and must not be interpreted as evidence that the volume or module name is absent.
+
+The all-string-field scan returned 6,432 matches because it counted both `path` and `relative_path` and included every artifact below FV_BB-named volumes. It visibly confirms that the archive path prefix is `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/`. Example PEI image path present in the output: `FwKeyHobPei`. This is not yet a complete inventory of PEI images in that volume.
+
+Next enumerate records by the `path` field only, restricted to the exact prefix, and select image-body entries under `TE image section/body.bin` or `PE32 image section/body.bin`. Recover the module name from the path component immediately preceding the image-section directory; deduplicate by SHA-256. Then prioritize candidates by module identity and inspect actual InstallPpi/LocatePpi call paths.

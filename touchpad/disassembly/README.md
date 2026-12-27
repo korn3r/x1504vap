@@ -151,3 +151,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - DEPEX GUID refinement: `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is `EFI_PEI_PCD_PPI_GUID`; `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` is `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID` and is published by NvramPei. The remaining shared DEPEX GUID `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` remains unknown. AsusModuleToIntPeiWrapper's known 2AB86... lookup is not evidence of target CMOS Access PPI publication. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- The whole-archive PE/TE GUID scanner now accepts an arbitrary target via `--guid` (default remains the AMI CMOS Access PPI GUID). Commit: `7cb6a51ae7f5a170514c685d77d4fc0e3a370de5`. This is used to trace the unresolved shared DEPEX PPI GUID `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`.

@@ -862,3 +862,11 @@ At `0x65A5–0x65C5`, the module reads bytes from static data addresses `0xCB38`
 The current active DSDT snapshot uses GNVS base `0x73E57000`; older notes used `0x73E67000`. Dynamic `AllocateMaxAddress` allocation and AML fixup explain the differing bases across snapshots. The actual source values at `0xCB38/0xCB39` and the call path into the population block remain to be established. This boot-time initializer is not evidence that MyASUS toggling writes TPDT/TPDM.
 
 **Detailed evidence:** [AdvancedAcpiDxe GNVS allocation and touchpad-field writer](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).
+
+## 4.70 AdvancedAcpiDxe source-global bytes (2026-12-27)
+
+The exact tracked PE image was inspected. RVAs `0xCB20–0xCB6F` and `0xC4E0–0xC50F` lie in writable `.data`; the dumped raw bytes are all zero, including `0xCB38` (`TPDT` source), `0xCB39` (`TPDM` source), and `0xC4F8` (runtime GNVS pointer slot). The previous assumption that the `0xCBxx` source operands might be immutable read-only defaults is therefore superseded: they are writable data locations with zero initial bytes in the extracted PE.
+
+This is not proof that the runtime values copied into GNVS are zero. The module may populate these globals before the GNVS copy block, including through indirect/runtime initialization. Static references to the individual source locations in the inspected disassembly are reads; no direct store to those exact locations has yet been identified. Runtime population, indirect writes, and the call path/timing of the GNVS copy block remain unknown.
+
+**Detailed evidence:** [AdvancedAcpiDxe source-data inspection](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-source-data-inspection-2026-12-27).

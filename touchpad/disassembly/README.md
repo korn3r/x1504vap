@@ -103,3 +103,11 @@ verify the image SHA-256.
 ## Current NvramPei InstallPpi trace
 
 The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call (`+0x4C`) requesting `0xAC` bytes. Its two descriptor records and GUIDs are decoded; neither is the target CMOS Access PPI. See [the NvramPei descriptor analysis](../setup-protocol-provider/nvrampei-ami-cmos-ppi-installppi-candidate-2026-12-27.md).
+
+### Additional PEI Services / PPI evidence
+
+- PlatformInitPreMem uses a SIDT-based PEI Services table-pointer idiom. Its helper wrappers resolve to InstallPpi (+0x18), LocatePpi (+0x20), NotifyPpi (+0x24), GetBootMode (+0x28), and SetBootMode (+0x2C). Its decoded InstallPpi descriptors do not contain the target AMI CMOS Access PPI GUID.
+- SetupVariablePei registers NotifyPpi for GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410, then installs one of two boot-mode-dependent PPIs; neither is the target.
+- SbPei also registers NotifyPpi for GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410. This cross-module relationship confirms the SIDT-based PEI Services pointer interpretation.
+- Other decoded InstallPpi publishers in current FV_BB include IsRecovery, NbPei, SbPei, AsusPeiGopVideo, and AsusBiosPeiCrashFree; their decoded GUIDs do not match the target.
+- Detailed results and the correction to the earlier SIDT interpretation are in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

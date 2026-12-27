@@ -229,3 +229,9 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 - AmiTpm20PlatformPei: InstallPpi descriptor at 0xD56C, GUID 2893DAED-008B-42D6-A02D-BA2FB9936852, flags 0x80000010, interface NULL. Not the AMI CMOS Access PPI.
 - PlatformInitPostMem: decoded InstallPpi GUIDs D570DE8C-B9C4-4FFA-ADEE-A5827CE31779, 5F252C18-1781-4290-A7B6-FD99634C6A8A, and 562FA1C8-55EE-4E2F-91CA-8D8450032F0E; none is the target CMOS Access PPI. See the provider-search report.
 - Full disassemblies, metadata, and section binaries for both modules are stored under FW_DUMP/objdump-archive/objects/<sha256>/.
+
+### FV_BB_AFTER_MEMORY_WRAPPER additional module triage
+
+- SmbiosPeim (SHA-256 89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83): confirmed LocatePpi (+0x20) and GetHobList (+0x30) service paths; no confirmed InstallPpi path identified.
+- PcdRecoveryPei (SHA-256 542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7): confirmed GetHobList (+0x30) path; no confirmed InstallPpi path identified.
+- FwKeyHobPei (SHA-256 ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f): confirmed InstallPpi at 0x4CC with descriptor 0x750, GUID 1173BB16-E2CE-42E9-957F-376B43639440 and NULL interface; not the CMOS Access PPI. See provider-search report.

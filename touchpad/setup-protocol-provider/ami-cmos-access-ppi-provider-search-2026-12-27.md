@@ -4945,3 +4945,48 @@ The BL selector is set when GetBootMode returns EFI_UNSUPPORTED (0x80000014). In
 - **Confirmed:** the constructor at 0xFFCF2B37 sets 0x08 and does not set 0x02.
 - **Confirmed:** BL=1 (GetBootMode EFI_UNSUPPORTED) bypasses the 0x02 setter and follows the NotifyPpi branch.
 - **Unknown:** the implementation and semantic meaning of the located interface's +0xA2 callback for other possible providers; the exact boot-time branch taken on the user's machine; whether the NotifyPpi registration is later signaled.
+
+## CmosPei EndOfPei notification callback resolves the first LocatePpi path (2026-12-28)
+
+The first target-PPI lookup at `0xFFCF25A7` is performed by an EndOfPei notification callback, not by the ordinary CmosPei entrypoint.
+
+### Notify descriptor decoded from the current image .data
+
+The current CmosPei `.data` section has VA base `0xFFCF3D50` and raw size 1089 bytes. At data offset `0x80` (VA `0xFFCF3DD0`), the bytes decode as:
+
+| Field | VA | Value |
+|---|---:|---|
+| Flags | `0xFFCF3DD0` | `0x80000020` |
+| Notify GUID pointer | `0xFFCF3DD4` | `0xFFCF3D60` |
+| Notify callback | `0xFFCF3DD8` | `0xFFCF2565` |
+
+The 16-byte GUID at `0xFFCF3D60` is `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, the standard `EFI_END_OF_PEI_PHASE_PPI_GUID`. The descriptor is passed to PEI Services `NotifyPpi` (slot `+0x24`) at `0xFFCF271D` in the `BL=1` / `GetBootMode == EFI_UNSUPPORTED` branch.
+
+### Callback behavior
+
+Callback `0xFFCF2565`:
+1. Obtains the PEI Services pointer from its callback argument.
+2. Calls `GetBootMode` through PEI Services slot `+0x28`.
+3. Skips the target lookup if the returned boot mode equals `0x11` or if the service call fails.
+4. Otherwise calls `LocatePpi` through slot `+0x20` at `0xFFCF25A7`, using target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+5. On successful lookup, writes the PEI Services pointer into `[interface+0]`, calls the returned interface at `+0xB6`, then calls `+0xA2(0x40)`.
+6. Passes that same interface/context pointer to helper `0xFFCF23DD`, which creates the separate `D5367802-B873-4C0F-B544-31B7CCF5C555` GUID HOB and copies its metadata/tables.
+
+The `0xFFCF25A7` lookup is therefore specifically part of the EndOfPei callback's upstream-context acquisition. It is not the initial target-PPI lookup at `0xFFCF2C06` in the PEIM entrypoint.
+
+### Consequence for provider/reuse analysis
+
+- **Confirmed:** in the `EFI_UNSUPPORTED` boot-mode branch, CmosPei registers an EndOfPei notification using the standard EndOfPei PPI GUID and callback `0xFFCF2565`.
+- **Confirmed:** the EndOfPei callback performs a second, independent LocatePpi for the AMI CMOS Access PPI and uses the returned interface as the source of the private HOB payload.
+- **Confirmed:** the callback does not itself contain a target-GUID InstallPpi call; its successful path consumes the located interface and builds the HOB.
+- **Inferred:** when the initial `BL=1` lookup did not provide a usable interface, this callback gives CmosPei a later opportunity to find an instance published by another PEIM during the remaining PEI dispatch.
+- **Unknown:** whether the callback actually ran, whether its later LocatePpi succeeded on this BIOS boot, and which PEIM supplied the instance if it did.
+- **Unknown:** whether the located interface in this callback is a separate provider's object or an object already registered by CmosPei earlier in the same boot.
+
+### Evidence
+
+- Notify descriptor bytes: `.data` offset `0x80`–`0x9B`; callback pointer resolves to `0xFFCF2565`.
+- NotifyPpi registration: `0xFFCF2717–0xFFCF2722`.
+- Callback boot-mode gate and target LocatePpi: `0xFFCF2565–0xFFCF25AA`.
+- Callback's returned-interface handling: `0xFFCF25B1–0xFFCF25CF`.
+- HOB builder: `0xFFCF23DD`.

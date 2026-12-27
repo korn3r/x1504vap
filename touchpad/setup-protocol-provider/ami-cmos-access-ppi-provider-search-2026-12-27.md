@@ -5187,3 +5187,56 @@ The previously identified `+0x88` callback resolves to `0xFFCF2975`. Its argumen
 - **Unknown:** semantic names for flag `0x2000`, flag `0x40`, the table at `+0x76`, and the 16-bit value at `+0x8C`; the exact higher-level purpose of the refresh sequence is not assigned.
 
 Evidence: helper `0xFFCF2975–0xFFCF2A25`; constructor table pointers and counts `0xFFCF25DC–0xFFCF26C6`; callback `+0x8E` at `0xFFCF35F2`; callback `+0x96` at `0xFFCF33F3`.
+
+## CmosPei +0x8E checksum validation and +0x96 checksum writeback decoded (2026-12-28)
+
+A deeper trace of the fresh-object `+0x88(4)` path identifies the role of the two callbacks that it invokes. The code implements a 16-bit additive checksum-like validation and refresh over a configured range of CMOS selectors. This is a behavioral description; no vendor-level name for the checksum or the covered CMOS data set has been recovered.
+
+### Read and compare path: callback +0x8E
+
+- Constructor slot `object+0x8E` points to `0xFFCF35F2`.
+- The callback initializes a 16-bit accumulator at the caller-provided output pointer (`object+0x8C)) to zero.
+- It iterates selector values from `object+0x6C` through `object+0x6E`, inclusive. The current constructor initializes these bounds to `0x0040` and `0x00F2`.
+- For each selector, helper `0xFFCF354B` checks the two private selector lists at `object+0x7C` (count `object+0x80`) and `object+0x82` (count `object+0x86`). Selectors found in either list are skipped by this checksum loop.
+- For each selector not skipped, the callback calls `0xFFCF307E` in read mode and adds the returned byte to the 16-bit accumulator. The addition is modulo 16 bits.
+- After the loop, helper `0xFFCF33C9` reads the previously stored 16-bit comparison value through the AMI interface Read method: it reads selector `0x8200), shifts that byte into the high half, then reads selector `0x8208` into the low half.
+- The computed accumulator is compared with that stored value. A mismatch sets object flag `0x80` through `+0xA2`; a match clears it through `+0xA6`.
+
+This is stronger than merely observing two selector accesses: the callback explicitly sums the selected CMOS bytes and compares the result with the two-byte value stored at selectors `0x8200`/`0x8208`.
+
+### Writeback path: callback +0x96
+
+- Constructor slot `object+0x96` points to `0xFFCF33F3).
+- The callback receives the 16-bit computed value.
+- If the private context pointer at `object+0xB2` is non-NULL, it stores the value at `[context+0x1C]`.
+- It sets object flag `0x400), writes the low byte to selector `0x8208` through the public AMI Write method at `object+0x08), shifts the value right by eight, then writes the high byte to selector `0x8200`.
+- It clears flag `0x400) after the two writes.
+
+Thus the +0x96 callback persists the newly computed 16-bit sum in the same selector pair that +0x8E reads for comparison. The ordering is low byte at `0x8208), high byte at `0x8200`.
+
+### Meaning of the +0x76 table: keep separate from the checksum claim
+
+The constructor sets `object+0x76 = 0xFFCF3E18` and `object+0x7A = 0x00AF`; the +0x88 helper allocates/copies `2 * 0x00AF` bytes when it refreshes this array. The nearby token/bitfield helper `0xFFCF311B` uses entries from the `+0x76) WORD array to map token indices to CMOS byte/bit positions. The checksum callback itself does not directly index `+0x76` in its visible loop; it uses the selector bounds, the two exclusion lists, and the `0xFFCF307E` read helper. Do not describe the +0x76 array as the checksum table without additional evidence.
+
+### Effect on the CMOS 0x8D bit-7 branch
+
+For a fresh local object with CMOS index `0x8D) bit 7 clear, the earlier `+0x88(4)` path now has a concrete interpretation:
+
+1. It ensures the private `0x2000) state and copies the `+0x76) WORD array when required.
+2. It calls +0x8E to calculate the 16-bit additive checksum-like value and compare it with the stored pair at selectors `0x8200)/`0x8208`.
+3. It calls +0x96 to save the computed value in the private context (if present) and write it back to the same selector pair.
+4. It then continues to the target-GUID InstallPpi callback; this branch still does not suppress publication.
+
+With CMOS index `0x8D) bit 7 set, this +0x88(4) validation/writeback sequence is skipped on the fresh-object path. The semantic meaning of bit 7 itself remains Unknown.
+
+### Evidence classification and limits
+
+- **Confirmed:** +0x8E callback address and its inclusive selector loop, skip-list checks, byte reads, 16-bit accumulation, comparison, and `0x80) flag update (`0xFFCF35F2–0xFFCF3670`).
+- **Confirmed:** +0x96 callback stores the computed WORD in context+0x1C, brackets two AMI Write calls with flag `0x400), and writes low/high bytes to selectors `0x8208`/`0x8200` (`0xFFCF33F3–0xFFCF3440`).
+- **Confirmed:** helper `0xFFCF33C9` reads the stored value from selectors `0x8200) and `0x8208`; helper `0xFFCF354B` checks the two private skip lists; helper `0xFFCF307E` is the read path used by the checksum loop.
+- **Observed:** constructor bounds are `0x40–0xF2), the +0x76 array count is `0xAF) WORDs, and the two skip-list counts are `0x11) and `0x06`.
+- **Inferred:** the +0x8E/+0x96 pair is intended to validate and refresh a 16-bit additive checksum over a selected CMOS region.
+- **Unknown:** the platform-level name/purpose of the covered CMOS fields, the exact semantic names of the skip lists and +0x76 token map, and whether this refresh runs on the user's actual boot.
+- **Unknown:** the stored checksum's compatibility/versioning rules and whether the two-byte selectors are physically backed by the same CMOS bank on every platform revision.
+
+Evidence: +0x8E at `0xFFCF35F2–0xFFCF3670`; skip-list helper at `0xFFCF354B–0xFFCF35A5`; read helper at `0xFFCF307E–0xFFCF311A`; stored-value reader at `0xFFCF33C9–0xFFCF33F2`; writeback at `0xFFCF33F3–0xFFCF3440`; +0x88 caller at `0xFFCF2975–0xFFCF2A25`; constructor table layout at `0xFFCF25DC–0xFFCF26C6`.

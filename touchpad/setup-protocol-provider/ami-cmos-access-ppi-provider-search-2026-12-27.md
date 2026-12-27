@@ -3619,3 +3619,17 @@ The parent FFS file `7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D` contains the TE image
 ### Delta reconciliation status
 
 The 44 SHA delta rows resolve into a small number of module families and current/backup variants. The new audits above did not identify an AMI CMOS Access PPI publisher. The FSP-T image remains unresolved as a module-role question, but its direct InstallPpi evidence is still negative. The provider for `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains **Unknown**.
+
+
+## NvramPei target-GUID cross-reference recheck (2026-12-28)
+
+A recheck of all direct code references in `NvramPei` (SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`) found an important distinction:
+
+- The complete target GUID byte sequence `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is present in the `.data` section (previous raw-section scan reported offset `0xE8`).
+- The current normalized disassembly has no direct immediate/address reference to the corresponding expected VA `0xFFCD472C` (`.data` base `0xFFCD4644` + `0xE8`).
+- A `LocatePpi` call at `0xFFCD23A4` passes `0xFFCD4724` (section offset `0xE0`), which is eight bytes before the previously reported target-GUID location. Other observed LocatePpi calls pass `0xFFCD4684` and `0xFFCD4788`; none is the target-GUID address.
+- `NvramPei` also has a confirmed InstallPpi call at `0xFFCD301F`, but its two published descriptor GUIDs are `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` and `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`, not the target.
+
+Therefore, the mere presence of the target GUID bytes in `NvramPei` does **not** establish that the module calls `LocatePpi` for that GUID or publishes it. The apparent eight-byte discrepancy between the target literal and the `0xFFCD4724` LocatePpi argument must be resolved from the actual `.data` bytes/descriptor layout before assigning that reference. Current classification: **Observed** target GUID literal in NvramPei data; **Unknown** whether any code path references it.
+
+For comparison, `CmosPei` has a direct, confirmed `LocatePpi` call at `0xFFCF25A7` passing `0xFFCF3D70`, exactly the target GUID address (`.data` base `0xFFCF3D48` + `0x28`). Its second target lookup is at `0xFFCF2C06`. The returned interface is called through offsets `+0xB6` and `+0xA2` at `0xFFCF25BB` and `0xFFCF25C4`, respectively. These offsets remain unnamed interface methods; the calls are direct evidence that CmosPei consumes the target PPI.

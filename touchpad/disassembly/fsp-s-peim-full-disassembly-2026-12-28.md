@@ -36,3 +36,5 @@ The following full disassemblies were already present in the normalized archive 
 The full caller offsets, descriptor flags, GUID pointers, and decoded GUIDs are recorded in the [AMI CMOS Access PPI provider-search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
 The target provider remains Unknown.
+
+| PchInitFspTgl | `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6` | Complete 1,453-line disassembly checked; no direct PEI Services slot-`+0x18` call pattern found. This is triage, not proof that the module cannot publish a PPI indirectly. |

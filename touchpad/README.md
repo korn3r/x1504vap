@@ -406,3 +406,8 @@ Four unresolved `+0x18` call candidates in PlatformVTdInfoSamplePei were traced.
 ### SiliconPolicyPeiPreMem: unresolved InstallPpi candidates reconciled (2026-12-28)
 
 The 34 unresolved scan rows collapse to one PEI Services InstallPpi wrapper with five current-image callers. Their five descriptor GUIDs were decoded: `85270BEF-6984-4375-A6EA-B5AA906EDD4A`, `633194BE-1697-11E1-B5F0-2CB24824019B`, `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`, and `DADE7CE3-6971-4B75-825E-0EE0EB17722D`. None is the AMI CMOS Access PPI GUID. This validates the need to trace service-table provenance and descriptor pointers instead of treating every `+0x18` call as a publication. [Detailed callsite and descriptor trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#siliconpolicypeipremem-unresolved-candidate-reconciliation-2026-12-28).
+
+
+### PeiCore InstallPpi candidates reconciled (2026-12-28)
+
+The current FV_FSP_M PeiCore image has four confirmed InstallPpi callers through its PEI Services wrapper. Their descriptor GUIDs are `B9E0ABFE-5979-4914-977F-6DEE78C278A6`, `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, `8C8CE578-8A3D-4F1C-9935-896185C32DD3`, and `5473C07A-3DCB-4DCA-BD6F-1E9689E7349A`; none is the target CMOS Access PPI. A separate `+0x18` call at `0xFFB32004` is an object-method call on a PFVP-signature object, not PEI Services. [Detailed PeiCore trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#peicore-unresolved-installppi-candidate-reconciliation-2026-12-28).

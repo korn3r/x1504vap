@@ -370,3 +370,37 @@ The matching control-flow shape in both modules suggests related or duplicated s
 - **Confirmed:** FFS 471, FFS 474, and FFS 475 each contain code that searches the HOB list for the same GUID Extension HOB.
 - **Not confirmed:** any producer or payload schema for this GUID HOB.
 - **Unknown:** what setup-variable state the HOB represents and why all three modules use the same fallback wait on port `0x1808`.
+
+
+## HOB match branch and HOB-list helper cross-check (FFS 474 / 475)
+
+The new branch-focused disassembly confirms the control-flow interpretation and clarifies what happens after a match.
+
+### HOB-list helper
+
+- FFS 474 helper RVA `0x1CEC` and FFS 475 helper RVA `0x5D4` use the cached EFI System Table pointer.
+- They read `NumberOfTableEntries` at SystemTable+0x68 and `ConfigurationTable` at +0x70.
+- They iterate 0x18-byte EFI Configuration Table entries and compare the two 64-bit halves of `EFI_HOB_LIST_GUID` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`).
+- On match, they return/cache the table entry's pointer at +0x10. This is the HOB-list pointer. No HOB is created by these helpers.
+
+### HOB scan result
+
+Both setup-variable modules use the same logic:
+- Walk HOBs by their header length.
+- For type `0x0004`, compare the GUID at HOB offset +8 against `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+- On GUID match, branch to the common return from the HOB-check routine (`0x429` in FFS 474; `0x3E9` in FFS 475).
+- On reaching HOB type `0xFFFF` without a match, enter the port-`0x1808` fallback.
+- The matching path does not dereference the GUID HOB payload in the shown code.
+
+This means the HOB is used as a **presence/absence gate** by these routines; the available disassembly does not show payload consumption.
+
+### Important control-flow distinction
+
+The HOB-check routine is called by the module's entry/init flow, but a successful HOB match only returns from that check. The outer caller then continues into its subsequent initialization routine (FFS 474 call at RVA `0x434`; FFS 475 call at RVA `0x3F4`). Therefore, avoid describing the HOB match as skipping the entire module initialization. It skips only the fallback wait path; later setup-variable processing still follows.
+
+### Evidence status
+
+- **Confirmed:** both FFS 474 and FFS 475 resolve the standard EFI HOB-list pointer through the EFI System Table ConfigurationTable.
+- **Confirmed:** the target GUID Extension HOB is tested for presence, and its payload is not read on the visible match path.
+- **Confirmed:** absence triggers the port-`0x1808` wait; presence bypasses that wait.
+- **Not confirmed:** any producer, payload layout, or semantic meaning for the target HOB.

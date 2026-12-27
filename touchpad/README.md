@@ -370,3 +370,8 @@ python3 touchpad/tools/scan-cmos-context-layout.py \
 ```
 
 Upload the JSONL output for instruction-level triage. The current provider status remains **Unknown**.
+
+
+### AMI CMOS Access PPI: context-layout scan triage (2026-12-28)
+
+The uploaded 55-row scan confirms the full 13-offset pattern and indirect calls through `+0xA2` / `+0xB6` only in the current and backup `CmosPei` copies. Non-CmosPei high-offset matches (notably `RstVmdPeim` and `SiInitPreMemFsp`) include stack-relative, indexed, or unrelated fields and do not show either method-call slot. The scanner is broad and does not prove common object identity from displacement matches alone. Provider remains **Unknown**. Detailed triage and limitations: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#pei-context-layout-scan-results-2026-12-28).

@@ -1856,3 +1856,15 @@ Full crosswalk: [Event 0x9D: DSDT `_Q69`, ATKD WMI, and Windows DesktopFan recon
 ### WMI0 relationship correction (2026-12-27)
 
 The local `root/WMI` inventory's `MyWMIMethodClass` GUID `69142400-C6A3-40FA-BADB-8A2652834100` is exactly the WMI0 Object ID 05 / `WM05` GUID. Its `MyFn1` method is the CIM-facing method name for this WMI0 method block (method ID 1), not an unrelated third-party GUID. The standard WMxx ABI and local metadata place its UInt32 `Indx` in the WM05 input buffer. This correction does not change the separate finding that `AsusWmiAcpi.sys` opens GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`, not the WMI0 WM05 GUID.
+
+### WMI0 WAG/WPD local Windows schema confirmation (2026-12-27)
+
+A read-only `Get-CimClass -Namespace root/WMI` query confirmed that the local Windows installation exposes all 16 WMI0 buffer classes:
+
+- `MyWMIARGClass1..8`: `WAG1..WAG8`, CIM type `UInt8Array`, `MAX=256`, `WmiDataId=1`, qualifiers `read=True` and `write=True`.
+- `MyWMIPayloadClass1..8`: `WPD1..WPD8`, CIM type `UInt8Array`, `MAX=4096`, `WmiDataId=1`, qualifiers `read=True` and `write=True`.
+- Every class also exposes Boolean read-only `Active` and String key/read-only `InstanceName`.
+
+This independently confirms the local Windows CIM schema corresponding to the WAG/WPD arrays declared in the DSDT. The query inspected class metadata only: it did not enumerate instances, access buffer values, or invoke WMI methods. Access qualifiers do not establish operational safety.
+
+**Evidence status:** Confirmed local Windows class metadata. **Unknown:** runtime buffer contents, active slot selection, the Windows process/module that writes these properties and invokes `MyFn1`, and whether MyASUS uses this interface for profile or touchpad control.

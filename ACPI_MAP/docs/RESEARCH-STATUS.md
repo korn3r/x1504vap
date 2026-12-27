@@ -712,3 +712,15 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 - **Identifier collision warning:** the `0xC1` value listed in Section 4.51 is an application-level AsMon-to-AsLdr 0x20-byte IPC record type. It is unrelated to ECW2 mailbox command `0xC1`; the identical numeric value is coincidental across separate interfaces.
 
 **Detailed evidence:** [Touchpad EC mailbox / command 0xC1 analysis](../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md); [Windows driver analysis](../research/windows-driver-analysis.md); [WMI0 MF11 EC operations](../research/wmi0-mf11-operations.md).
+
+### 4.55 ECW2 consumer firmware inventory follow-up (2026-12-27)
+
+**Status:** Tracked firmware inventory and indexed address-search pass complete; ECW2 consumer remains Unknown.
+
+- The tracked repository tree contains no separately named EC/KBC firmware image or extraction directory.
+- The PE/TE archive search found no direct `0xFE0D0700` reference in indexed firmware disassembly.
+- Two PegaPeim TE copies contain a nearby `0xFE0D0001` reference and compare against `0xFE0D0000`; the inspected code does not establish access to ECW2 or command `0xC1`.
+- The existing SMM accessor at offset `0x2B30` reads from ECW1 (`0xFE0D0380`), not ECW2.
+- Limitation: the external source extraction tree is not checked in, and the PE/TE archive reports 10,801 non-PE/TE files. Opaque EC-related data in that external tree is not excluded.
+
+**Detailed evidence:** [ECW2 consumer firmware search](../../touchpad/ecw2-consumer-firmware-search-2026-12-27.md). The ECW2 consumer and command-`0xC1` implementation remain unidentified; do not write directly to the EC RAM staging area or mailbox.

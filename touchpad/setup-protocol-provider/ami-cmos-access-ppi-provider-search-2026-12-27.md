@@ -2589,3 +2589,37 @@ Classification:
 - Confirmed: current and backup images agree on all seven GUIDs and descriptor layouts.
 - Confirmed: none of the seven GUIDs is the target AMI CMOS Access PPI.
 - Not established: FspS3Notify publishes the target AMI CMOS Access PPI.
+
+
+## NbPei (FV_BB current and backup): InstallPpi wrapper and descriptor audit (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0` (TE, IA-32; module path names NbPei).
+- FV_BB_BACKUP SHA-256: `79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f`.
+
+### Confirmed InstallPpi path
+
+- Wrapper at current VA `0xFFCAF9B6` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18` at `0xFFCAF9D6`.
+- Direct caller at `0xFFCAF27E` invokes this wrapper.
+- The wrapper passes static descriptor-list pointer `0xFFCAFEB4` to PEI Services InstallPpi.
+- Descriptor at `0xFFCAFEB4`: flags `0x80000010`, GUID pointer `0xFFCAFD78`, interface pointer NULL.
+- GUID bytes at `0xFFCAFD78` decode to `71A8917B-0891-4E27-8A73-A9B334840393`.
+- This GUID differs from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### False-positive candidate separation
+
+- Candidate at `0xFFCAF0C5` is an object/interface call through `[EAX+0x18]` after EAX is loaded from [ESI]. It is not a PEI Services table call.
+- The separate descriptor-shaped data associated with the `B6EC423C-21D2-490D-85C6-DD5864EAA674` GUID must not be counted as an InstallPpi publication based solely on that object-method call.
+- Other inspected service wrappers in this area use GetHobList (+0x30), LocatePpi (+0x20), and GetBootMode (+0x28); they are not additional InstallPpi publications.
+
+### Backup cross-check
+
+- The corresponding backup descriptor is at `0xFF961EB4`, flags `0x80000010`, GUID pointer `0xFF961D78`, interface NULL.
+- GUID at `0xFF961D78` is identical: `71A8917B-0891-4E27-8A73-A9B334840393`.
+
+Classification:
+- Confirmed: NbPei has one InstallPpi registration in the inspected current image, publishing GUID `71A8917B-0891-4E27-8A73-A9B334840393` with NULL interface.
+- Confirmed: current and backup images agree on the descriptor and GUID.
+- Confirmed: the published GUID is not the target AMI CMOS Access PPI.
+- Observed: the apparent slot-+0x18 candidate at `0xFFCAF0C5` is an interface method call and not InstallPpi.
+- Not established: NbPei publishes the target AMI CMOS Access PPI.

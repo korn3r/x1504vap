@@ -964,7 +964,7 @@ The candidate records for `NvramPei` and `CmosPei` remain dynamic/unresolved in 
 - NvramPei current: call candidate 0xFFCD301F; backup: 0xFF98501F.
 - CmosPei current: candidates 0xFFCF2557 and 0xFFCF2B05; backup: 0xFF9A4557 and 0xFF9A4B05.
 
-These are not new evidence of the target provider. Prior function-level analysis already established that the inspected CmosPei InstallPpi call publishes a different GUID with a NULL interface, while NvramPei's dynamic descriptor list publishes other GUIDs. The target PPI provider remains Unknown.
+Prior function-level analysis established that CmosPei also publishes a separate static PPI GUID with a NULL interface, while NvramPei publishes other GUIDs. That finding did not cover the separate dynamic descriptor at object +0x48; the later trace below confirms that CmosPei conditionally publishes the target AMI CMOS Access GUID.
 
 The next useful step is not another literal-GUID scan. It is to inspect the remaining dynamic/unresolved candidate call sites in the active FV_BB image, beginning with SetupVariablePei, then the CMOS/NVRAM-adjacent initialization paths. For each candidate, validate the PEI Services table provenance, follow the descriptor pointer back to its construction site, and decode the GUID after all writes/copies. Do not classify a slot-offset match as InstallPpi until the call base is proven to be the PEI Services table.
 
@@ -1031,11 +1031,11 @@ Image: CmosPei, SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67f
 The whole-archive slot-offset scanner reported `0xFFCF2B05` as an InstallPpi-shaped candidate because the instruction is an indirect call through an operand at `+0x18`. Call-site provenance disproves that classification:
 
 - The function at `0xFFCF2AF6` loads `ECX = [ESI]`, then `EDX = [ECX]`, and calls `[EDX + 0x18]` at `0xFFCF2B05`.
-- The call base is a function table reached through an object pointer, not the PEI Services table pointer used by the confirmed InstallPpi path at `0xFFCF2557`.
-- The routine passes the object/context pointer and a buffer at `ESI + 0x48`; after the call it dispatches callbacks through offsets `+0xA2` and `+0xA6` in the context object.
-- A separate initializer at `0xFFCF2B37` populates this context with callback addresses, including `0xFFCF2AF6` at context offset `+0x20`.
+- `ESI` is the AMI-compatible CMOS-access object. `[ESI]` is its `PeiServices` pointer-to-pointer field; `ECX = [ESI]` and `EDX = [ECX]` therefore recover the actual PEI Services table pointer.
+- The routine passes `ESI + 0x48` (the embedded PPI descriptor) and the `PeiServices` pointer-to-pointer to the service call. Thus `[EDX + 0x18]` at `0xFFCF2B05` is a genuine PEI Services `InstallPpi` call, not an ordinary object method.
+- The initializer at `0xFFCF2B37` populates the AMI-compatible object and stores `0xFFCF2AF6` at object offset +0x20; that callback performs the InstallPpi call.
 
-Therefore, `0xFFCF2B05` is an indirect method call, not a PEI Services `InstallPpi` call. It must be removed from the set of unresolved InstallPpi candidates for this image.
+**Correction:** the earlier classification of `0xFFCF2B05` as a false positive was wrong. It resulted from failing to dereference the `PeiServices` pointer-to-pointer at object +0. The later descriptor trace establishes that this call installs the target-GUID descriptor embedded at object +0x48; see the definitive dynamic-publication section below.
 
 The nearby call at `0xFFCF2C06` is a different operation: it calls `[PEI Services + 0x20]` with GUID pointer `0xFFCF3D70`, which is the target AMI CMOS Access PPI GUID lookup already identified in the CmosPei analysis. Its success path invokes an interface method at offset `+0xA2`; the lookup itself is a consumer operation, not publication.
 
@@ -4250,7 +4250,7 @@ This clarifies an important distinction: the GUID is expected to be a statically
 
 The header is from a public third-party mirror of AMI compatibility sources, not verified as the exact source revision used to build BIOS X1504VAP.315. Treat its GUID identity and interface contract as a strong AMI reference, but confirm exact binary correspondence against the firmware.
 
-The existing firmware evidence remains: CmosPei and NvramPei locate this PPI; the reviewed CmosPei InstallPpi descriptor publishes a different GUID. Thus those observations support their consumer role, not provider identification. The provider remains Unknown.
+The existing firmware evidence shows CmosPei and NvramPei locate this PPI. CmosPei also conditionally publishes it through the local implementation path: descriptor object+0x48 carries the target GUID and callback object+0x20 invokes PEI Services InstallPpi. Its separate static descriptor publishes a different GUID. See the definitive dynamic-publication section below.
 
 Reference: `https://github.com/chunbee/RAIDOOBMODULE/blob/abf3a08719182c16769d5549db1235e05ec97fc0/AmiCompatibilityPkg/Include/CmosAccess.h`.
 
@@ -4720,3 +4720,8 @@ The same dynamic publication path is present in the backup CmosPei image (SHA-25
 - The callback's PEI Services InstallPpi call is at `0xFF9A4B05`, passing object+0x48.
 
 This confirms the path is present in both current and backup CmosPei binaries, rather than being an artifact of one extracted image. It still does not establish that the conditional path was exercised during a particular boot.
+
+
+### Correction to the earlier 0xFFCF2B05 call classification
+
+The previous analysis incorrectly treated `0xFFCF2B05` as an ordinary interface-method call. The missed pointer indirection is decisive: `ESI` is the AMI-compatible object; `[ESI]` is the `PeiServices` pointer-to-pointer; `ECX = [ESI]`; `EDX = [ECX]` recovers the PEI Services table; and `call [EDX+0x18]` is `InstallPpi`. The first argument is the embedded descriptor at `ESI+0x48`. This is the same target-GUID publication path detailed above. The old false-positive disposition is superseded.

@@ -2428,3 +2428,20 @@ Classification:
 - Not established: SiInitPreMemFsp publishes the target AMI CMOS Access PPI.
 
 Next step: decode 16 bytes at current VA 0xFFBCE1D0. This is a read-only static-data check.
+
+
+### SiInitPreMemFsp: final resolution of the embedded descriptor at 0xFFB50F37 (2026-12-27)
+
+The 16 bytes at current-image VA 0xFFBCE1D0 (offset 0x564 in .data, base VA 0xFFBCDC6C) are:
+
+`27 36 A9 9C 5B B6 24 43 A2 02 C0 B4 61 76 45 43`
+
+Decoded using EFI GUID little-endian field encoding: `9CA93627-B65B-4324-A202-C0B461764543`.
+
+This resolves the GUID pointer used by the embedded descriptor constructed by helper 0xFFB50D4F and passed to the InstallPpi wrapper at 0xFFB50F37. The descriptor fields are flags `0x80000010`, GUID pointer `0xFFBCE1D0`, and interface pointer `object_base+0x10`; the descriptor itself is at `object_base+4`.
+
+Classification:
+- Confirmed: the descriptor GUID is `9CA93627-B65B-4324-A202-C0B461764543`.
+- Confirmed: this GUID differs from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- Confirmed: this closes the GUID resolution for the dynamic InstallPpi path at 0xFFB50F37; together with the previously decoded dynamic paths, all four dynamic InstallPpi callers in the current SiInitPreMemFsp image now have non-target GUIDs.
+- Not established: SiInitPreMemFsp publishes the target AMI CMOS Access PPI.

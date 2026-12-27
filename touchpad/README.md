@@ -431,3 +431,8 @@ Eleven actual InstallPpi descriptors were traced across these four modules: seve
 ### PCI/UFS PEI candidate triage (2026-12-28)
 
 PeiPciEnumeration has one confirmed InstallPpi descriptor (`FB232EDF-6164-483A-94F4-19B7ACF921D2`, non-target). PlatformInfoPei, PeiPciePhyFwLoadingInit, and UfsBlockIoPei candidates were traced to PPI interface methods or unreferenced helper bodies. UfsPciHcPei retains one PEI Services InstallPpi call whose descriptor pointer is passed from a stack slot and still needs provenance analysis. [Detailed call-chain findings](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#pciufsplatforminfo-peim-candidate-triage-2026-12-28).
+
+
+### UfsPciHcPei dynamic descriptor resolved (2026-12-28)
+
+The PEIM entrypoint allocates a UFSP-signature object, copies a three-DWORD InstallPpi descriptor template from `0xFFCBFD34` into `EBX+8`, then calls the PEI Services InstallPpi wrapper. The template GUID is `DC54B283-1A77-4CD6-83BB-FDDA469A2EC6`, not the target. [Detailed descriptor reconstruction](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#ufspcihcpei-descriptor-provenance-resolved-2026-12-28).

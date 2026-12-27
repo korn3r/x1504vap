@@ -244,3 +244,31 @@ The exact purpose and initial value of this flag are unknown, but it is distinct
 ### Next static step
 
 Decode the 16 bytes at RVA `0x3F10` and inspect the surrounding data constants. Then identify the configuration-table GUID and search the firmware archive for modules publishing or consuming that table. Separately, search other firmware images for the byte pattern/address-independent references to the selector's data structure; the global address `0x4C66` is image-local and should not be searched as a runtime address.
+
+
+## Configuration Table GUID decoded: EFI_HOB_LIST_GUID
+
+The newly uploaded data dump at RVA `0x3EF0–0x3F50` contains the 16-byte GUID at RVA `0x3F10`:
+
+`4C F2 39 77 D7 93 D4 11 9A 3A 00 90 27 3F C1 4D`
+
+Decoded GUID: `7739F24C-93D7-11D4-9A3A-0090273FC14D`, the standard `EFI_HOB_LIST_GUID`.
+
+The GUID is identified as `EFI_HOB_LIST_GUID` in EDK II/UEFI-related references. It identifies the HOB list in the UEFI System Table ConfigurationTable. See:
+- U-Boot EFI table documentation, which labels this GUID `EFI_HOB_LIST`: https://docs.u-boot.org/en/next/usage/cmd/efi.html
+- EDK II GUID references identifying it as `gEfiHobListGuid`: https://github.com/mfleming/bits/blob/master/python/efi.py
+- UEFI lesson/reference documenting the HOB list passed from PEI to DXE: https://git.joursoir.net/UEFI-Lessons/tree/Lesson_26/README.md
+
+### Consequence for helper 0x3C68
+
+The helper does not search for an ASUS-specific configuration table. It locates the standard HOB-list entry in the EFI System Table's ConfigurationTable and caches its pointer at global `0x4C30`.
+
+This makes the following code in initialization routine `0x32C` a HOB-list consumer/parser candidate. Its exact HOB traversal and any selected HOB payload still need to be established from the instructions and data structures; do not infer a specific HOB type or payload yet.
+
+### Evidence classification
+
+- **Confirmed:** GUID at RVA `0x3F10` is `EFI_HOB_LIST_GUID`.
+- **Confirmed:** helper `0x3C68` obtains the HOB-list pointer from the UEFI ConfigurationTable and caches it at `0x4C30`.
+- **Inferred:** routine `0x32C` likely inspects HOB data after locating the list; its exact parsing semantics are not yet established.
+- **Unknown:** which HOB records or payloads are used, and whether they influence the 3DDA method `+0xC0` conversion.
+

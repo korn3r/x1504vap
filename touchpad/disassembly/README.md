@@ -287,3 +287,10 @@ All listed GUIDs differ from the target AMI CMOS Access PPI. See provider-search
 - MsegSmramPeim SHA a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49: GetHobList and CreateHob; no confirmed InstallPpi identified.
 - TcgPeiplatform SHA 220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1: dynamically registers a NotifyPpi descriptor (flags 0x80000020) via slot +0x24; not an InstallPpi publisher.
 See the provider-search report for exact descriptor and call-site evidence.
+
+### BIOS Guard PEIMs
+
+- BiosGuardPolicyOverride SHA cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9: confirmed GetHobList (+0x30), LocatePpi (+0x20), NotifyPpi (+0x24); no confirmed InstallPpi path identified.
+- BiosGuardRecovery SHA 942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271: inspected service calls are GetBootMode (+0x28), CreateHob (+0x34), GetHobList (+0x30), LocatePpi (+0x20); no confirmed InstallPpi path identified.
+- BiosGuardVerifyRomImage SHA 94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b: inspected service calls are GetBootMode/GetHobList/LocatePpi; no confirmed InstallPpi path identified.
+See provider-search report for call-site addresses and evidence qualifications.

@@ -30,7 +30,7 @@ for region in FIELD_NAMES:
     PATTERNS[f"{region}_OperationRegionOp_NameSeg"] = bytes.fromhex("5B 80") + region.encode("ascii")
     PATTERNS[f"{region}_FieldOp_NameSeg"] = bytes.fromhex("5B 81") + region.encode("ascii")
     for field in FIELD_NAMES[region]:
-        PATTERNS[f"{region}_field_{field}"] = field.encode("ascii")
+        PATTERNS[f"{region}_member_NameSeg_{field}"] = field.encode("ascii")
 
 # Current active-table addresses plus older checked-in/template values.
 PATTERNS.update({
@@ -129,6 +129,7 @@ def main():
         "notes": [
             "Read-only scan; input files were not modified.",
             "ASCII NameSeg hits in a DSDT/SSDT copy are expected; look for additional hits in PE/TE modules.",
+            "Member_NameSeg hits are raw four-byte string matches only; the region prefix in the pattern label identifies the source DSDT member list, not AML namespace ownership or a proven access to that OperationRegion.",
             "A NameSeg or address hit is a lead, not proof of a consumer, writer, or runtime access.",
             "Known addresses may be dynamically assigned and may therefore be absent from firmware modules.",
             "This pass scans stored file bytes and does not decompress nested archives.",

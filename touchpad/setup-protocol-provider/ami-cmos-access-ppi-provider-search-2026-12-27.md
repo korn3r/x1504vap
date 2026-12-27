@@ -4399,3 +4399,20 @@ This structure explains why CmosPei contains local method slots at offsets in th
 Crucially, this constructor is not an InstallPpi publication site. The previously audited CmosPei InstallPpi descriptor still publishes GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, not target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The target GUID remains a consumer-side LocatePpi dependency in CmosPei and NvramPei.
 
 Evidence status: **Confirmed** — CmosPei initializes the listed private object and stores PEI Services at offset +0; **Observed** — the object contains callback pointers at +0xA2 and +0xB6; **Unknown** — whether the object layout is shared with, wraps, or is otherwise related to the target PPI interface returned by LocatePpi. Provider remains **Unknown**.
+
+
+## CmosPei private object: first three fields and extended callback table (2026-12-28)
+
+A closer disassembly review of the object initialized at `0xFFCF2B37` establishes additional structure details:
+
+- The object begins with a PEI Services pointer at +0.
+- +0x04 and +0x08 are initialized to code pointers `0xFFCF31E5` and `0xFFCF3671`.
+- +0x0C, +0x10, +0x14, +0x18 are also initialized with code pointers.
+- The object has further callbacks at +0xA2, +0xA6, +0xAA, +0xAE, +0xB6, and +0xBA, among other fields.
+- The +0x04 routine at `0xFFCF31E5` and +0x08 routine at `0xFFCF3671` both accept an object pointer and a 16-bit selector-like argument; their bodies dispatch through extended callbacks such as [object+0xAA]. Their exact Read/Write semantics have not been independently proven here.
+
+This is a genuine CmosPei-owned service object whose first three DWORDs structurally resemble the public AMI interface prefix (+0 PeiServices, +4 Read, +8 Write). It is not, however, the target PPI publication: the object is constructed as a local/context object and passed to `0xFFCF25DC`; the already-audited InstallPpi descriptor in that helper has interface pointer cleared to NULL and publishes the separate GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`. Therefore the structural match is a useful implementation-pattern reference, not proof that this is the provider for `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+The target-GUID LocatePpi path still invokes +0xA2/+0xB6 through its located pointer. The private object initializer shows that CmosPei uses a larger internal callback structure with those offsets, but does not establish that the located target interface and this locally constructed object are identical or share the same base. The next static step is to trace the exact pointer returned through the LocatePpi output slot into the +0xA2/+0xB6 callsites and compare it with the local object pointer passed to `0xFFCF25DC`.
+
+Evidence status: **Confirmed** — private CmosPei object prefix and callback targets; **Observed** — +0x04/+0x08 routines dispatch through extended object callbacks; **Unknown** — whether these routines implement the exact public AMI Read/Write semantics; **Rejected as provider evidence** — this object is not published under the target GUID by the audited InstallPpi path.

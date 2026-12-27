@@ -1066,9 +1066,11 @@ This confirms the shared ASUS EXBU protocol provider and duplicate publisher, as
 - \_SB.ATKD.WMNB dispatches selector 0x4647574D (MWGF) to MWGF(IIA0, IIA1, Local0).
 - MWGF Device ID 0x00010016 calls OFBD(Arg1); if nonzero, sets FSMI=1 and calls \_SB.ASMI(Arg1).
 - MWGF Device ID 0x0006001F sets FSMI=2 and calls \_SB.ASMI(Zero).
-- FFS 277 AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB. Its handler reads FSMI at EXBU +0x0E and ALPR at +0x0F; selector 1 enters helper RVA 0x10FC, selector 2 enters 0x12B0.
+- FFS 277 AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB. Its handler reads FSMI at EXBU +0x0E and ALPR at +0x0F. Selector 1 performs SetVariable for AsusFirstBootOrder (GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E, attributes 7, data size 4); selector 2 calls helper 0x10FC (reads AsusManufactureVersion/AsusManufactureData); selector 3 calls 0x12B0 (CNFG variable, GUID 91B89306-5BAC-4AE0-AAB3-207EC12E989B); selector 4 calls 0x13BC (CMOS RTC / AsusSetupBackup path).
 
 This is a distinct DSDT WMI-to-SMI route from the SMI-0xAA generic DSTS/DEVS fallback. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly found no literal MWGF, 0x00010016, or 0x0006001F; this is bounded to those artifacts. The WMI method inventory `touchpad/wmi-output.txt` lists `MWGF` in class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`); prior PowerShell/CIM inventory records parameters `Control_Flag`, `Device_ID`, and `result` (Boolean return). The method-specific WmiMethodId and parameter ID qualifiers were not captured. DSDT uses selector `0x4647574D` and treats its first input as Device_ID and second as the value passed to OFBD, suggesting Device_ID→IIA0 and Control_Flag→IIA1 pending qualifier confirmation. The exact client process and semantic names of Device IDs `0x00010016` / `0x0006001F` remain Unknown.
+
+The same AsusWmiAtkDxeSmmCoreBin image registers AsusSmmService callback key (0x96FA,2) with stub RVA 0x12A8, which tail-jumps to helper 0x10FC. Thus the SMI-0xAA callback and SMI-0xAB selector-2 path share the manufacturer-variable helper. The active DSDT contains no literal 0x96FA, and no producer of that request key is identified; this is code reuse, not proof that SMI 0xAA triggers SMI 0xAB.
 
 A separate root-scope \ASMI writes SMCM=0xCE; it is not \_SB.ASMI. The root DBGR call to ASMI(0xCF) is a separate path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable. No ECW2 0xFE0D0700 or ECXT command 0xC1 access has been identified in this MWGF/SMI-0xAB path.
 

@@ -169,3 +169,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Whole-archive PEI InstallPpi candidate triage: `all-pei-installppi-candidates-20261227.jsonl` contains 239 slot-offset candidates from 146 unique PEI images (179 source records), no missing disassemblies. These are unvalidated candidates, not 239 confirmed InstallPpi calls. Analysis is recorded in the [AMI CMOS Access PPI provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- Descriptor-level validation of additional PEI InstallPpi candidates found non-target publications in `AsusModuleToIntPeiWrapper`, `AsusBiosPeiCrashFree`, `RomLayoutPei`, and `StatusCodePei`; none publishes AMI CMOS Access PPI. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

@@ -601,3 +601,16 @@ Helper RVA 0x1990 uses Boot Services LocateProtocol (+0x140) with GUID at RVA 0x
 The event-group GUID at FFS 474 RVA 0x1F60 is not an unidentified ASUS GUID. It is the standard UEFI `gEfiEndOfDxeEventGroupGuid` (02CE967A-DD7E-4FFC-9EE7-810CF0470880). The existing GNVS/EXBU analysis independently identifies the same GUID and shows that both `GNVS` and `GNVSmm` register their own EndOfDxe callbacks to patch the DSDT EXBU OperationRegion.
 
 Therefore FFS 474's callback at RVA 0x18F8 is statically registered for EndOfDxe, alongside those GNVS callbacks. This establishes the intended event phase, but not actual callback execution order or which callback runs first. The FFS 474 callback's conditional ResetSystem path makes the ordering and policy worth understanding, but no runtime reset or boot experiment is requested.
+
+
+## Protocol GUID 9851740C scan: candidate inventory (2026-12-27)
+
+The uploaded raw-byte scan for GUID `9851740C-22E0-440D-9090-EF2D71C251C9` found the following hits in the extracted FV_MAIN_WRAPPER tree:
+
+- FFS 474 `AsusSetupReserveVariableItem` PE32 image: offset `0x1F70` (the GUID constant used by its `LocateProtocol` path).
+- FFS 447 `CmosDxe` PE32 image: offset `0x2380` in its PE32 image (the GUID bytes also occur at offset `0x23C0` in the parent module body, which is the same nested image representation).
+- Several hits in `unc_data.bin`, the parent volume-image body, and nested volume-section bodies. These are overlapping/duplicate representations of the same firmware volume bytes, not separate provider modules.
+
+**Current candidate:** FFS 447 `CmosDxe` is the only additional distinct PE32 image identified by this scan. This makes it the next module to inspect for `InstallProtocolInterface` / `InstallMultipleProtocolInterfaces` or SMM protocol publication using the target GUID. A GUID byte hit alone does not establish that CmosDxe installs the protocol; it could also be a consumer or inert data.
+
+The complete FFS 474 disassembly is already archived under `setup-modules-complete/474-AsusSetupReserveVariableItem/`. The next required complete artifact is FFS 447 `CmosDxe`, including its PE headers, section bytes, full executable disassembly, strings, relocations, and SHA-256. No Windows experiment or firmware runtime access is needed for this step.

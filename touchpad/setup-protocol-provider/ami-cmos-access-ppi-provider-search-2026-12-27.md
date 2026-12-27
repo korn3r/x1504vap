@@ -704,3 +704,17 @@ Evidence classification:
 - Confirmed: the CmosPei target-PPI lookup's success path feeds the context used by its CreateHob routine.
 - Confirmed: that routine creates the HOB identified by D5367802-B873-4C0F-B544-31B7CCF5C555 and copies tables from the supplied context.
 - Unknown: the PEIM that publishes the AMI CMOS Access PPI and the origin of the context object.
+
+
+## FFS layout inventory for CmosPei and NvramPei (2026-12-27)
+
+The extracted FFS directory inventory confirms that both current FV_BB and FV_BB_BACKUP copies of these PEIMs contain explicit PEI dependency sections:
+
+| PEIM | Variant | DEPEX body size | TE image body size |
+|---|---|---:|---:|
+| NvramPei | current / backup | 36 bytes | 10,512 bytes |
+| CmosPei | current / backup | 54 bytes | 8,136 bytes |
+
+The inventory also shows UI and Version sections for each image. Current and backup section sizes match for both PEIMs. The uploaded inventory lists sizes and paths only; it does not contain the DEPEX section bytes, so no dependency GUIDs or boolean expressions have yet been decoded. The FFS directory layout alone does not establish which PEIM provides the AMI CMOS Access PPI.
+
+Next evidence required: raw hex (or binary bytes) of each of the four DEPEX `body.bin` files, plus their corresponding `info.txt` metadata. Decode the PEI DEPEX opcode stream and resolve every GUID against the firmware's PEIM/protocol inventory. Keep provider identification Unknown until a publisher path is independently confirmed.

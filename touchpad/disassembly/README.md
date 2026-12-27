@@ -163,3 +163,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Reset2 PPI provider identified: ResetSystemPei (FV_FSP_M image, SHA-256 86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf) calls InstallPpi at 0xFFB38626 with descriptor 0xFFB38750; its GUID pointer resolves to EFI_PEI_RESET2_PPI_GUID. See the [AMI CMOS Access PPI provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- Added `tools/scan-all-pei-installppi-candidates.py` to triage architecture-specific PEI Services InstallPpi call candidates across the full PEI PE/TE archive (IA32 slot +0x18; X64 slot +0x30). Candidates still require base-pointer and descriptor validation.

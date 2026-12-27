@@ -986,3 +986,14 @@ Added `touchpad/tools/compare-dsdt-aml-bytes.py` (commit `b618c38`). It independ
 A bounded search of 112 PE/TE images with module names matching `IoSec`, `Security`, `Platform`, `Setup`, `Wmi`, `Smm`, or `Acpi` searched disassemblies for literal memory operands at `+0x40C`/`+0x40D`. The only confirmed stores through the known main-GNVS pointer remain `AdvancedAcpiDxe` at `0x65B2` (`TPDT`) and `0x65C5` (`TPDM`). Other hits were stack/local-structure offsets or unrelated RIP-relative displacements. This does not exclude computed/bulk-copy writes or modules outside the selected set; it is a bounded negative result.
 
 **Detailed evidence:** [cross-module GNVS offset scan](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md#cross-module-literal-gnvs-offset-scan-2026-12-27).
+
+
+## 4.83 BIOS-to-active DSDT AML change groups classified (2026-12-27)
+
+Both iASL `-vt` maps passed full-table byte validation (704,976 bytes each, zero gaps and mismatches). The comparison reports 68 changed byte positions: one ACPI header checksum byte and 67 AML bytes in 28 contiguous AML groups. All 28 groups have now been mapped to their AML Name objects or OperationRegion operands, with active/BIOS values and semantic limits recorded in the [detailed classification](../../touchpad/dsdt-changed-aml-object-classification-2026-12-27.md).
+
+A critical subsystem distinction: the `TTPF`, `TTDP`, `TPMF`, `PPIV`, and `DTP1` changes belong to the TPM configuration/resource/PPI block, not touchpad control. `TTDP` selects TPM HID/description, `TPMF` gates TPM `_STA`, `PPIV` selects TPM PPI version, and `DTP1` selects a TPM `_CRS` resource path. Do not interpret these names as touchpad flags. `TPNB/TPNL` only identify the base/length of `TPNV`; its consumer semantics remain to be established.
+
+Other changes populate SystemMemory OperationRegion bases/lengths for `SANV`, `TPNV`, `CPNV`, `SBNV`, `PNVA`, `ABNV`, and `EXBU`, and alter `SS1` (used in the `GPRW` wake mask), `IOST` (tested by PS/2 mouse `_CRS`), `TOPM` (no consumer found in the checked-in DSDT), and TPM interrupt state `TMRQ`. The raw active binary values are authoritative; stale address literals in a checked-in disassembly must not be substituted for the current table values.
+
+This classification does not identify which firmware module or initialization phase writes each value, and static AML references do not prove runtime method execution.

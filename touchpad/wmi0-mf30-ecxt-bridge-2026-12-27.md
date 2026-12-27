@@ -182,3 +182,73 @@ Method qualifiers observed:
 **Safety:** these results were obtained by metadata enumeration only. No `MyFn1`, `Init`, or `WDOG` method was invoked, and no EC command was submitted.
 
 Next step: inspect the AML implementation and the Windows provider/driver path that supplies the WMI generic-function buffer. Do not invoke these methods experimentally until the input-buffer contract and side effects are understood.
+
+
+## 10. WMI method ABI and the eight WAG/WPD data-block classes (2026-12-27)
+
+### 10.1. Standard WMxx call contract resolves the three AML arguments
+
+The ACPI-WMI method ABI defines the three arguments of a `WMxx` control method as:
+
+1. `Arg0`: WMI instance number.
+2. `Arg1`: WMI method ID.
+3. `Arg2`: input argument buffer.
+
+This is documented by the Linux ACPI-WMI interface description, which mirrors the ACPI-WMI method contract. See:
+- [Linux kernel ACPI-WMI interface documentation](https://www.kernel.org/doc/html/v6.6/wmi/acpi-interface.html)
+- [Linux kernel ACPI-WMI interface source](https://code.googlesource.com/linux/torvalds/linux/+/refs/heads/master/Documentation/wmi/acpi-interface.rst)
+
+The Windows CIM metadata for this machine identifies:
+- WMI method class GUID `69142400-C6A3-40FA-BADB-8A2652834100`.
+- CIM method `MyFn1`, with `WmiMethodId=1`.
+- One input parameter: `Indx`, type `UInt32`.
+
+The DSDT `WM05` body uses `Arg2` as a buffer and reads its first DWORD as the slot selector. It does not use `Arg0` or `Arg1` in the inspected body.
+
+Therefore the one CIM parameter `Indx` maps to the first DWORD of the AML `WM05.Arg2` buffer; it is not the AML `Arg0` instance argument. The expected standard call envelope is instance number 0, method ID 1, and an input buffer containing the UInt32 `Indx`. This mapping is established from the standard WMxx ABI plus the matching local CIM and AML metadata; no method was invoked to test it.
+
+For `WM05`, `Indx` selects WAG/WPD slot 1 through 8. Values outside that range take the AML no-dispatch path.
+
+### 10.2. Eight argument and eight payload data classes are present in the local Windows inventory
+
+The previously captured local `root/WMI` inventory (`touchpad/wmi-output.txt`) contains all sixteen expected class names and GUIDs:
+
+| Slot | Argument class GUID | Payload class GUID |
+|---:|---|---|
+| 1 | `49142400-C6A3-40FA-BADB-8A2652834100` | `4A142400-C6A3-40FA-BADB-8A2652834100` |
+| 2 | `49142401-C6A3-40FA-BADB-8A2652834100` | `4A142401-C6A3-40FA-BADB-8A2652834100` |
+| 3 | `49142402-C6A3-40FA-BADB-8A2652834100` | `4A142402-C6A3-40FA-BADB-8A2652834100` |
+| 4 | `49142403-C6A3-40FA-BADB-8A2652834100` | `4A142403-C6A3-40FA-BADB-8A2652834100` |
+| 5 | `49142404-C6A3-40FA-BADB-8A2652834100` | `4A142404-C6A3-40FA-BADB-8A2652834100` |
+| 6 | `49142405-C6A3-40FA-BADB-8A2652834100` | `4A142405-C6A3-40FA-BADB-8A2652834100` |
+| 7 | `49142406-C6A3-40FA-BADB-8A2652834100` | `4A142406-C6A3-40FA-BADB-8A2652834100` |
+| 8 | `49142407-C6A3-40FA-BADB-8A2652834100` | `4A142407-C6A3-40FA-BADB-8A2652834100` |
+
+The same inventory also contains the event-code class GUID `39142400-C6A3-40FA-BADB-8A2652834100` and event class GUID `59142400-C6A3-40FA-BADB-8A2652834100`, in addition to the three method classes.
+
+### 10.3. External MOF schema corroboration
+
+A public third-party project for Huawei MateBook X, [cytrinox/matebook-hotkeys](https://github.com/cytrinox/matebook-hotkeys), contains `bmf.mof` with the exact same GUID family and class names. Its MOF declares:
+- `MyWMIARGClass1..8`: writable/readable `uint8 WAG1..WAG8[256]` properties, each with `WmiDataId(1)`.
+- `MyWMIPayloadClass1..8`: writable/readable `uint8 WPD1..WPD8[4096]` properties, each with `WmiDataId(1)`.
+- `MyWMIMethodClass.MyFn1([in] uint32 Indx)`, with `WmiMethodId(1)`.
+- The same `Init` and `WDOG` method class signatures found in the local Windows inventory.
+
+This external MOF is schema corroboration, not proof that the ASUS installation imports that exact MOF file or that the Huawei implementation has identical runtime behavior. The stronger device-specific evidence is that the local Windows inventory contains the same sixteen argument/payload class GUIDs, and the ASUS DSDT independently declares the corresponding eight 256-byte WAG and eight 4096-byte WPD buffers.
+
+### 10.4. Updated evidence status
+
+**Confirmed:**
+- The standard `WMxx` ABI defines `Arg0` as instance number, `Arg1` as method ID, and `Arg2` as the input buffer.
+- The local CIM method exposes one `UInt32 Indx` input parameter under method ID 1.
+- The DSDT reads the first DWORD of `WM05.Arg2` as the slot selector. Thus `Indx` is the slot selector, not the instance number.
+- The local Windows inventory contains all eight argument-class GUIDs and all eight payload-class GUIDs matching the WMI0 slot family.
+- A public third-party MOF independently documents the matching class names and array sizes: WAG = 256 bytes per slot; WPD = 4096 bytes per slot.
+
+**Still unknown:**
+- Which Windows process or driver reads/writes these sixteen data blocks and calls `MyFn1`.
+- Whether any ASUS user-mode component uses the WMI0 path during MyASUS operations.
+- The runtime contents of the WAG/WPD buffers and the selected slot during a real operation.
+- Whether the local class property schemas, including their array sizes and write access, exactly match the external MOF; the current local inventory output records class GUIDs and method metadata, but not full property declarations.
+
+**Safety:** this was static schema correlation only. No WAG/WPD data block was read or written, no WMI0 method was invoked, and no EC command was submitted.

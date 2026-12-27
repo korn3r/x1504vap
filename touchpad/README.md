@@ -496,3 +496,8 @@ Partial GUID-field matches in both PEIMs were compared with their prior InstallP
 ### PlatformInitPostMem InstallPpi-candidate reconciliation (2026-12-28)
 
 The 21 unresolved `+0x18` scan rows were reconciled against disassembly. Most are methods on interfaces returned by LocatePpi, not InstallPpi. One real PEI Services InstallPpi wrapper has four callers; three descriptor GUIDs decode as non-target, and one argument at `0x13688` remains unresolved. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#platforminitpostmem-unresolved-installppi-candidate-reconciliation-2026-12-28).
+
+
+### SiliconPolicyPeiPreMem unresolved-candidate reconciliation (2026-12-28)
+
+Seventeen unresolved scanner rows were reconciled: the genuine InstallPpi wrapper has five already-audited callers with non-target GUIDs; inspected remaining `+0x18` rows are methods on LocatePpi-returned interfaces. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#siliconpolicypeipremem-unresolved-candidate-reconciliation-2026-12-28).

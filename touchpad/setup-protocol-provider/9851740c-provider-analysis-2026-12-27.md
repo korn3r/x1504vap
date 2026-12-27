@@ -410,3 +410,32 @@ The second occurrence is preceded by `3D64943D-C449-42D1-8EA8-85BDD8C65BDE` and 
 ### Next step
 
 Map these FFS file GUIDs to the corresponding UEFIExtract output directories and inspect their PE32/TE sections. For each image, trace PEI entry point and all PEI Services `InstallPpi()` calls, including GUID construction or copied GUID data. The provider verdict remains open until the interface pointer is paired with this PPI GUID at an actual publication call.
+
+
+## Ownership of the two raw-FV hits resolved (2026-12-27)
+
+The uploaded `find-cmos-ppi-modules.txt` maps the FFS header GUIDs to the extracted module directories in both `FV_BB` and `FV_BB_BACKUP`:
+
+| Raw FV hit | Owning FFS file GUID | Extracted module |
+|---:|---|---|
+| `0x44724` | `838DCF34-907B-4D55-9A4B-A0EF7167B5F4` | `NvramPei` |
+| `0x63D70` | `654FE61A-2EDA-4749-A76A-56ED7ADE1CBE` | `CmosPei` |
+
+The UEFIExtract paths explicitly identify the owners:
+- `.../FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/header.bin`;
+- `.../FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/header.bin`;
+with matching copies under `FV_BB_BACKUP`.
+
+Thus the two raw-FV occurrences are not new provider candidates. They are the already-known `NvramPei` and `CmosPei` consumer modules. The FFS file GUIDs above identify the module files; `61C0F511-A691-4F54-974F-B9A42172CE53` is the enclosing FV directory identifier in these paths, not the FFS file GUID.
+
+### Updated evidence classification
+
+- **Confirmed:** the `0x44724` target-GUID occurrence is inside FFS `838DCF34-907B-4D55-9A4B-A0EF7167B5F4`, extracted as `NvramPei`.
+- **Confirmed:** the `0x63D70` target-GUID occurrence is inside FFS `654FE61A-2EDA-4749-A76A-56ED7ADE1CBE`, extracted as `CmosPei`.
+- **Confirmed:** these are the two previously identified PPI consumers; their inspected code uses PEI Services `LocatePpi()` with `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- **Not established:** either module publishes this PPI. No `InstallPpi()` call pairing this GUID with an interface has been demonstrated.
+- **Unknown:** the actual AMI CMOS Access PPI provider and whether it constructs the GUID dynamically or obtains it through an unscanned/indirect source.
+
+### Search conclusion
+
+The two previously unmapped raw-FV hits are now accounted for and do not expand the provider candidate set. The earlier bounded scan still has no third named PEI module containing the literal GUID. Continue by auditing PEI publication paths and possible dynamic GUID construction, rather than treating these two consumer hits as provider evidence.

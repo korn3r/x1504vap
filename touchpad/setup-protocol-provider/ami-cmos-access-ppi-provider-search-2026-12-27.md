@@ -4373,3 +4373,29 @@ The refreshed output still contains broad whole-image aggregates in modules such
 CmosPei and NvramPei also appear in the refreshed scan, but their matches are consumer-side calls/other structures; their confirmed target-GUID use is via LocatePpi, not publication. The existing call-site and descriptor audits continue to classify both as consumers.
 
 Evidence status: **Observed** — 102 result rows, zero explicit immediate 0x70/0x71 leads; **Confirmed false positive** — FspGlobalDataInitPei +0x04/+0x08 are descriptor GUID/interface fields and its PPI GUID is non-target; **Unknown** — AMI CMOS Access PPI provider remains unidentified. Do not infer provider absence from this scan.
+
+
+## CmosPei internal service-object initializer identified (2026-12-28)
+
+The corrected initializer inventory surfaced a function-local, contiguous structure initializer in the current CmosPei image. This is materially stronger than whole-image slot aggregation, but it is an internal CmosPei object, not evidence that CmosPei publishes the target AMI CMOS Access PPI.
+
+Current image SHA: `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`; corresponding backup image SHA: `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`.
+
+At current-image address `0xFFCF2B37`, CmosPei initializes an object whose base is passed in EDX and whose first field is populated from ECX:
+
+- `[EDX+0x00] = ECX` (the caller supplies the PEI Services pointer in this construction path).
+- `+0x04 = 0xFFCF31E5`
+- `+0x08 = 0xFFCF3671`
+- `+0x0C = 0xFFCF2DAF`
+- `+0x10 = 0xFFCF325C`
+- `+0x14 = 0xFFCF39FA`
+- `+0x18 = 0xFFCF391C`
+- Additional entries: `+0x20 = 0xFFCF2AF6`, `+0x24 = 0xFFCF2848`, `+0x88 = 0xFFCF2975`, `+0x8E = 0xFFCF35F2`, `+0x92 = 0xFFCF33C9`, `+0x96 = 0xFFCF33F3`, `+0x9A = 0xFFCF36F5`, `+0xA2 = 0xFFCF2953`, `+0xA6 = 0xFFCF2964`, `+0xAA = 0xFFCF286A`, `+0xAE = 0xFFCF2880`, `+0xB6 = 0xFFCF2A26`, and `+0xBA = 0xFFCF2A92`.
+
+The constructor is called at `0xFFCF2C65` after ECX is loaded from ESI and EDX from the local output/context pointer at `[ESP+0x10]`. It is followed by a call to `0xFFCF25DC` with that local object. The same initializer is present in the backup image at relocated addresses (`0xFF9A4B37` onward).
+
+This structure explains why CmosPei contains local method slots at offsets in the +0xA2/+0xB6 region: CmosPei builds a larger private service/context object with callbacks at those offsets. It does **not**, by itself, prove that the interface returned by the target-GUID LocatePpi calls has this same layout or that the public AMI header describes the exact firmware ABI. In the target lookup path, the indirect calls at +0xA2/+0xB6 are made through the located pointer; receiver provenance and object identity still need to be tied together before assigning those slots to the located PPI.
+
+Crucially, this constructor is not an InstallPpi publication site. The previously audited CmosPei InstallPpi descriptor still publishes GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, not target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The target GUID remains a consumer-side LocatePpi dependency in CmosPei and NvramPei.
+
+Evidence status: **Confirmed** — CmosPei initializes the listed private object and stores PEI Services at offset +0; **Observed** — the object contains callback pointers at +0xA2 and +0xB6; **Unknown** — whether the object layout is shared with, wraps, or is otherwise related to the target PPI interface returned by LocatePpi. Provider remains **Unknown**.

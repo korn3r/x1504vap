@@ -4048,3 +4048,38 @@ python3 touchpad/tools/scan-pe-te-guid-field-fragments.py \
 ```
 
 This is a candidate-discovery scan, not a provider verdict. Isolated 2-byte matches are expected to be noisy. A hit becomes meaningful only after tracing its use into a GUID structure or a demonstrated InstallPpi descriptor and confirming the interface pointer and registration path. Do not rerun the previous 145-object section scan; the new scan targets the full unique PE/TE body set.
+
+
+## Full-image GUID-field fragment scan triage (2026-12-28)
+
+The uploaded `touchpad/cmos-ppi-guid-field-fragments-20261228.jsonl` contains 544 records for 544 unique PE/TE image SHA-256 values. All 544 records report `status: ok`; the scan therefore completed its manifest-listed image-body coverage without a reported missing-source or hash-mismatch record.
+
+### Exact-GUID result
+
+Only four image records report a `full_efi_guid` hit for `CCBF2786-CD6C-4308-BDFA-625870CEBF81`:
+
+- current `CmosPei`: SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`, body offset `0x1B28`;
+- backup `CmosPei`: SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`, body offset `0x1B28`;
+- current `NvramPei`: SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`, body offset `0x2530`;
+- backup `NvramPei`: SHA-256 `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`, body offset `0x2530`.
+
+These are the two already-confirmed consumers and their backup copies. No additional full EFI-order target-GUID occurrence was found in the 544-image set.
+
+### Partial-field results and interpretation
+
+The scan reports partial field fragments in 326 of 544 images overall; among the 162 IA-32 images, 61 have at least one fragment hit. The most common hit classes are short fragments such as `data3_canonical` and 16-bit Data1/Data4 subfields. These are not rare enough to identify a provider by themselves.
+
+Examples from already-reviewed PEIMs illustrate the limitation:
+
+- `CrbPei` has isolated `data3_canonical` hits at body offsets `0x9FD` and `0x3957`, plus `data3_efi` at `0x31CF`. Its previously reconstructed InstallPpi descriptor is the unrelated `F894643D-C449-42D1-8EA8-85BDD8C65BDE`; the fragment hits do not establish another descriptor.
+- `CapsulePei` has isolated `data3_canonical` hits at `0x4AD`, `0x4F7`, and `0xFE1`. Its previously audited InstallPpi descriptor is non-target. These fragments have not been tied to a target-GUID structure or registration path.
+- `PlatformInitAdvancedPreMem`, `SiInitPreMemFsp`, and several other PEIMs contain scattered field-fragment matches, but the prior call-site audits decoded their reviewed InstallPpi descriptors as non-target. Fragment hits alone do not supersede those call-site results.
+
+The scanner's partial-field output is therefore a lead inventory, not evidence that these modules publish the target PPI. A provider claim still requires reconstructing all 16 GUID bytes at a coherent structure, tracing that structure to a PEI Services InstallPpi call, and identifying the published interface pointer.
+
+### Status
+
+- **Confirmed:** the only complete target-GUID occurrences in this scan are in current/backup `CmosPei` and `NvramPei`, consistent with their known LocatePpi consumer paths.
+- **Observed:** partial GUID-field fragments are widespread; the scan adds no new provider candidate that is supported by a complete GUID structure and InstallPpi call chain.
+- **Unknown:** the AMI CMOS Access PPI provider remains unidentified. The absence of a full literal GUID does not exclude runtime construction, copied/encoded GUID data, or a provider outside the scanned image set.
+

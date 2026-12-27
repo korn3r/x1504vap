@@ -2623,3 +2623,51 @@ Classification:
 - Confirmed: the published GUID is not the target AMI CMOS Access PPI.
 - Observed: the apparent slot-+0x18 candidate at `0xFFCAF0C5` is an interface method call and not InstallPpi.
 - Not established: NbPei publishes the target AMI CMOS Access PPI.
+
+
+## PeiCore (FV_FSP_M current and backup): four InstallPpi registrations (2026-12-27)
+
+Images:
+- Current FV_FSP_M PeiCore SHA-256: `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db` (TE, IA-32).
+- FV_FSP_M_BACKUP PeiCore SHA-256: `cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7` (corresponding backup image).
+
+### InstallPpi wrapper and direct callers
+
+- Wrapper at `0xFFB34D27` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls service slot `+0x18` at `0xFFB34D43`.
+- Four direct callers pass static descriptor pointers:
+  1. `0xFFB31390` passes `0xFFB36394`.
+  2. `0xFFB31419` passes `0xFFB361FC`.
+  3. `0xFFB31896` passes `0xFFB36318`.
+  4. `0xFFB318A0` passes `0xFFB36294`.
+
+Decoded descriptors:
+| InstallPpi caller | Descriptor | Flags | GUID | Interface |
+|---|---|---:|---|---|
+| `0xFFB31390` | `0xFFB36394` | `0x80000010` | `B9E0ABFE-5979-4914-977F-6DEE78C278A6` | `0xFFB363A0` |
+| `0xFFB31419` | `0xFFB361FC` | `0x80000010` | `F894643D-C449-42D1-8EA8-85BDD8C65BDE` | NULL |
+| `0xFFB31896` | `0xFFB36318` | `0x80000010` | `8C8CE578-8A3D-4F1C-9935-896185C32DD3` | `0xFFB362A8` |
+| `0xFFB318A0` | `0xFFB36294` | `0x80000010` | `5473C07A-3DCB-4DCA-BD6F-1E9689E7349A` | `0xFFB362F0` |
+
+All four descriptors are terminating PPI descriptors. All four GUIDs differ from target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Service-slot distinction and false-positive separation
+
+- Wrapper at `0xFFB34D4C` calls PEI Services slot `+0x1C` (ReInstallPpi), not InstallPpi. Calls at `0xFFB313EF`, `0xFFB327F2`, and `0xFFB3283F` go through this separate wrapper and are not additional InstallPpi publications.
+- Wrapper at `0xFFB34D75` calls slot `+0x20` (LocatePpi); wrapper at `0xFFB34DA4` calls slot `+0x24` (NotifyPpi).
+- Candidate at `0xFFB32004` compares an object field at +0x24 with `0x10030` and then calls `[EAX+0x18]`; it is an object/interface method call, not a PEI Services InstallPpi call.
+
+### Backup cross-check
+
+The backup image has the same four descriptors at corresponding .data offsets:
+- `0xFF7E8394` -> `B9E0ABFE-5979-4914-977F-6DEE78C278A6`.
+- `0xFF7E81FC` -> `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- `0xFF7E8318` -> `8C8CE578-8A3D-4F1C-9935-896185C32DD3`.
+- `0xFF7E8294` -> `5473C07A-3DCB-4DCA-BD6F-1E9689E7349A`.
+Flags, interface pointers, and GUID values match the current image.
+
+Classification:
+- Confirmed: PeiCore contains four InstallPpi publications in the inspected current image.
+- Confirmed: all four descriptor GUIDs are decoded and differ from target AMI CMOS Access PPI.
+- Confirmed: current and backup images agree on all four descriptors.
+- Confirmed: the other identified wrapper calls are ReInstallPpi, LocatePpi, or NotifyPpi, not additional InstallPpi publications.
+- Not established: PeiCore publishes the target AMI CMOS Access PPI.

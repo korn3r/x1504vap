@@ -291,7 +291,7 @@ The custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` is the publisher
 | `AsusWmiAtkDxeSmmCoreBin` | 277 | SMM `LocateProtocol` | Reads `+0x0E`; writes DWORD `+0x0F`; registers SW SMI `0xAB` |
 | `AsusSmmService` | 280 | SMM `LocateProtocol` | Uses `+0x08), `+0x23–+0x2F`; registers SW SMI `0xAA` |
 | `AsusWmiAtkDxeCore` | 465 | DXE Boot Services `LocateProtocol` | Writes DWORD `+0x1F` |
-| `AsusWmiToProtocol` | 283 | DXE/SMM paths in the image | Reads `+0x37) and `+0x3B` |
+| `AsusWmiToProtocol` | 283 | DXE and SMM paths in the image | Reads/copies `AII0..AII4` at `+0x37..+0x47`; callbacks clear this 20-byte request area after copying |
 | `AsusIoSecInterface` | 476 | SMM `LocateProtocol` | Writes bytes `+0x19) and `+0x1A` |
 | `AsusSampleDxeWrapperPkg` | 494 | DXE `LocateProtocol` | Writes `+0x17=0x80), `+0x18=1` |
 | `AsusSampleSmmWrapperPkg` | 495 | DXE `LocateProtocol` in the observed path | Writes `+0x17=0x80), `+0x18=1` |
@@ -311,6 +311,33 @@ The `AsusSmmService` image also registers a handler through the standard `EFI_SM
 **Confirmed:** `AsusSmmService` registers software SMI input value `0xAA`, with handler RVA `0x1658`. This is the handler that validates the shared buffer marker at offset `+0x08` (`0xAA`) and dispatches messages whose DWORD at offset `+0x23` has high byte `0x96`. The SMI input value `0xAA` and the buffer marker `0xAA` are distinct fields that happen to have the same value.
 
 This confirms that the `0x9600` callback dispatcher is reachable through a registered software SMI `0xAA`. It still does not establish that any of its callback entries access ECW2 or handle ACPI command `0xC1`.
+
+### AsusWmiToProtocol — SMI 0xAA callback registrations and indirect protocol path
+
+The `AsusWmiToProtocol` PE image (FFS 283; PE SHA-256 `2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3`) registers three callbacks through the `AsusSmmService` registration interface. The registration table at data VMA `0x2130` is:
+
+| Request key | Callback RVA | DSDT role |
+|---|---:|---|
+| `(0x9603,1)` | `0x1600` | Support probe |
+| `(0x9603,2)` | `0x1474` | Actual generic DSTS operation |
+| `(0x9603,3)` | `0x152C` | Actual generic DEVS operation |
+
+The DSDT sequence is two-stage:
+- Generic DSTS first calls `WCHK(Zero, DeviceID)`, which sends key `(0x9603,1)` with `WNVD=0`. If accepted, DSDT sends a second request with key `(0x9603,2)`, copies `IIA0..IIA4` into `AII0..AII4`, and triggers SMI `0xAA`.
+- Generic DEVS first calls `WCHK(One, DeviceID)`, which sends key `(0x9603,1)` with `WNVD=1`. If accepted, DSDT sends key `(0x9603,3)` with the same five argument fields and triggers SMI `0xAA`.
+
+**Support callback `0x1600`:** the two table rows at data VMA `0x2110` and `0x2120` are Device ID `0x00130012` with flag `0`, and Device ID `0x00100032` with flag `2`. The first row is accepted only when `WNVD=0`; the special flag-2 path accepts the second row for either DSTS or DEVS. Other Device IDs are rejected by this callback. For the examined `0x00110018) request, the support probe therefore returns zero and DSDT does not send the actual key-3 DEVS request through this fallback.
+
+**DSTS callback `0x1474`:**
+- Copies five DWORDs from EXBU offsets `+0x37,+0x3B,+0x3F,+0x43,+0x47` (`AII0..AII4`) into a local block, then clears those 20 bytes in EXBU.
+- Device ID `0x00130012` calls internal helper `0x1848`, which uses `EFI_RUNTIME_SERVICES.GetVariable` (slot `+0x48`) for variable `MFG0` and vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`. It checks a returned data byte at local offset `+0x76) against `0xFF` and returns `0x10000` on a match. This is a variable query, not an ECW2 operation.
+- Device ID `0x00100032` calls method `+0xD8` on a separate protocol interface at global `0x21A0), after checking its leading revision DWORD is `0x0C`.
+
+**DEVS callback `0x152C`:**
+- Also copies and clears `AII0..AII4`.
+- The `0x00130012` row is not enabled for DEVS; Device ID `0x00100032` calls method `+0xE0` on the same interface at `0x21A0), requiring revision `0x0C`.
+
+**Indirect protocol:** `AsusWmiToProtocol` obtains the `0x21A0` interface via the SMM System Table's `SmmLocateProtocol` method at RVA `0x175C–0x1763`, using GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`. This GUID is also queried by the `GNVS`/`GNVSmm` auxiliary NVS initializer (method `+0x58), and by `AsusIoSecInterface`, `AsusSetupVariableItem`, `NvramDxe`, and `NvramSmm`. Its provider is not yet identified. Methods `+0xD8/+0xE0` are the strongest current indirect lead to a downstream hardware implementation, but no ECW2 access is established.
 
 ### Candidate scan result and remaining ECW2 question
 

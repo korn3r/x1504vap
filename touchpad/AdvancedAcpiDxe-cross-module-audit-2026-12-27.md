@@ -91,3 +91,15 @@ This confirms the PCD service infrastructure exists in the same FV as `AdvancedA
 The `GNVS` module is no longer treated as merely a generic variable-access candidate: it is confirmed to publish a separate 75-byte ASUS ACPI NVS object via the volatile `AsusGnvsVariable` pointer and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. This object is distinct from the DSDT `GNVS` region; see [detailed protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
 
 The `GNVSmm` image is now confirmed to contain a second implementation of the auxiliary EXBU NVS publisher. Both `GNVS` (FFS file 160, entrypoint RVA `0x370`) and `GNVSmm` (FFS file 279, entrypoint RVA `0x1290`, with MM dependency section) implement the same allocation/variable/protocol/EndOfDxe-patching pattern. Dispatch order and the active buffer/provider instance remain unknown.
+
+## Cross-module literal GNVS-offset scan (2026-12-27)
+
+A bounded scan was run over 112 PE/TE images in the tracked firmware archive whose module paths matched `IoSec|Security|Platform|Setup|Wmi|Smm|Acpi`. The disassemblies were searched for memory operands containing displacement `+0x40C` or `+0x40D`.
+
+**Result:** the only confirmed stores through the known main-GNVS pointer at these offsets remain the `AdvancedAcpiDxe` instructions:
+- `0x65B2`: `BYTE PTR [GNVS+0x40C]` (`TPDT`)
+- `0x65C5`: `BYTE PTR [GNVS+0x40D]` (`TPDM`)
+
+Other literal hits were unrelated stack or local-structure offsets (including `SmmWifiToolDriver`, `Setup`/`NvramSmm`, `CryptoSMM`, `AsusSetupVariableItem`, and `PlatformInitPostMem`) or a RIP-relative displacement in the generic `ACPI` module. No GNVS pointer relationship was identified for those hits.
+
+**Evidence boundary:** this is a negative result for direct literal-offset references in the 112 selected images. It does not exclude computed offsets, bulk-copy writers, modules outside the selected set, or runtime changes through a shared pointer/protocol. The historical runtime observation `TPDT=0x05`, `TPDM=0x00` still has no identified writer beyond the known `AdvancedAcpiDxe` copy block.

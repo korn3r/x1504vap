@@ -531,3 +531,8 @@ NvramPei call-site recheck: `0xFFCD23BD` calls the located interface +0x04 with 
 ### AMI CMOS Access interface initializer scan prepared (2026-12-28)
 
 Added tools/scan-ami-cmos-interface-initializers.py to rank PEI images for writes to the documented AMI CMOS Access method slots (+0x04 through +0x1C) and direct CMOS I/O leads at ports 0x70/0x71. Run it against pei-image-candidates-20261228.jsonl; results are triage only and require object/function-pointer and InstallPpi/GUID provenance. The direct-port code-search leads reviewed so far are DXE images, not a PEI provider. [Detailed method and limitations](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#ami-interface-initializer-scan-prepared-2026-12-28).
+
+
+### AMI interface initializer scan output reviewed (2026-12-28)
+
+The 122-row scan output is triage only. Whole-image register aggregation does not prove a single interface object, and the original generic DX port-I/O count included VGA, PCI, serial, reset-port, and unrelated dynamically selected I/O. Scanner corrected in commit 8181e99c to count only explicit immediate operands 0x70/0x71. No provider candidate confirmed. [Review and evidence limits](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#review-of-ami-interface-initializer-scan-output-2026-12-28).

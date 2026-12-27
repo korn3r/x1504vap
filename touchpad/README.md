@@ -356,3 +356,17 @@ The first target-PPI lookup at CmosPei `0xFFCF25A7` uses the PEI Services pointe
 ### AMI CMOS Access PPI: CmosPei context-table copy-back (2026-12-28)
 
 CmosPei helper \`0xFFCF23DD\` allocates the \`D5367802-B873-4C0F-B544-31B7CCF5C555\` GUID HOB, copies four count-bounded WORD tables from the located PPI context into HOB offsets \`0x24\`, \`0x48\`, \`0x1B2\`, and \`0x312\`, then rewrites the context's pointer fields at \`+0x70\`, \`+0x76\`, \`+0x7C\`, and \`+0x82\` to point to those HOB copies. The count fields are at \`+0x74\`, \`+0x7A\`, \`+0x80\`, and \`+0x86\`. The same helper publishes a separate PPI GUID \`5A6A93F4-2907-4A34-BD11-6CA8A0959E09\` with a NULL interface; it is not the target PPI. Provider identity remains unknown. See [detailed context-table trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-hob-copy-back-and-context-table-layout-2026-12-28).
+
+
+### Structural scan for the AMI CMOS Access PPI context (2026-12-28)
+
+A read-only [context-layout scanner](tools/scan-cmos-context-layout.py) now checks the 152-image PEI inventory for references to the four pointer/count pairs and scalar fields consumed by CmosPei, plus indirect calls through slots `+0xA2` and `+0xB6`. It is a candidate-ranking tool only: offset matches are not provider proof. Run:
+
+```bash
+python3 touchpad/tools/scan-cmos-context-layout.py \
+    --archive FW_DUMP/objdump-archive \
+    --inventory touchpad/pei-image-candidates-20261228.jsonl \
+    --output touchpad/cmos-context-layout-scan-20261228.jsonl
+```
+
+Upload the JSONL output for instruction-level triage. The current provider status remains **Unknown**.

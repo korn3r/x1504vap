@@ -187,3 +187,7 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - CmosPei candidate 0xFFCF2B05 reclassified as a false positive: it calls an object method through a function table, not PEI Services InstallPpi. The nearby 0xFFCF2C06 call is the target AMI CMOS Access PPI LocatePpi consumer path. Provider remains Unknown. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+- CmosPei candidate 0xFFCF2B05 reclassified as a false positive: it calls an object method through a function table, not PEI Services InstallPpi. The corresponding backup call at 0xFF9A4B05 has the same pattern. The nearby 0xFFCF2C06 call is the target AMI CMOS Access PPI LocatePpi consumer path. Provider remains Unknown. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+- Added `tools/scan-raw-firmware-guid.py` to search all binary files in the extracted firmware tree for the AMI CMOS Access PPI GUID in EFI/canonical byte order and ASCII/UTF-16LE forms. This extends coverage beyond PE/TE image sections to raw FV and PCD payloads. Run instructions are in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

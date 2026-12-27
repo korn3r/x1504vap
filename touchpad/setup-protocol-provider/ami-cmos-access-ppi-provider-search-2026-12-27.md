@@ -4778,3 +4778,56 @@ When BL=1 (GetBootMode returned EFI_UNSUPPORTED), the caller invokes PEI Service
 - **Unknown:** semantic names for these masks, the meaning of the wrapper's second argument (EDI), and whether the local fallback/InstallPpi branch executed on the user's particular boot.
 
 The static disassembly proves that CmosPei contains a conditional publisher and specifies its gate. It does not prove which branch ran during a particular boot; runtime tracing or a PEI instrumentation experiment would be needed for that.
+
+
+## CmosPei publication-gate flag provenance re-audit (2026-12-28)
+
+Re-audited the current FV_BB CmosPei disassembly around 0xFFCF26C7–0xFFCF2D6A, including the flag-mutator callbacks and the helper that prepares the local object. This section supersedes the earlier provisional interpretation that the EDI value tested at 0xFFCF27D8 might be a caller-supplied policy value, and clarifies that the tests of 0x80 and 0x1000 do not both gate the following branch.
+
+### Entry arguments and EDI provenance
+
+- The small entry stub at 0xFFCF23D0 loads its first stack argument into ECX and its second stack argument into EDX, then tail-jumps to 0xFFCF26C7.
+- 0xFFCF26D4 copies EDX into EDI; 0xFFCF2708 passes that value as ECX to helper 0xFFCF2BEC. That helper dereferences the object at [ESI] to obtain the PEI Services table and performs the target-GUID LocatePpi. This is consistent with the second PEIM entry argument being the PEI Services pointer-to-pointer, not a caller-provided publication mask.
+- Later, at 0xFFCF2755, EDI is overwritten with the immediate constant 0x80000. Therefore the push EDI at 0xFFCF27D8 passes the literal mask 0x80000 to callback +0xAA. It is not the original entry argument.
+
+### Where the private flag bits come from
+
+The larger object stores its private DWORD at object+0x9E. The constructor/initialization path starts from a zeroed allocation (the 0xFFCF3BE0 helper is a byte-fill routine; the caller supplies size 0xDC and fill byte zero), then callback +0xA2 sets bits and +0xA6 clears bits.
+
+The target-lookup helper 0xFFCF2BEC populates several flags by iterating callback arrays stored in the object:
+
+- Array pointer at object+0xCE: each callback is invoked with the PEI Services pointer. A true return sets 0x80000; a false return clears it. This is the source of the required 0x80000 capability bit.
+- Array pointer at object+0xC2: a true callback return sets 0x10.
+- Array pointer at object+0xC6: a true callback return sets 0x10000.
+- Array pointer at object+0xCA: a true callback return sets 0x20000.
+- After those callback arrays are exhausted, the helper unconditionally sets 0x40000 and invokes the object +0x8E callback with a pointer to the object field at +0x8C.
+
+These are callback-derived capability/state bits. Their semantic names and the meanings of the individual callback functions remain unknown; do not infer them from bit values alone.
+
+### Exact publication gate and the overwritten test results
+
+On the ordinary (non-EFI_UNSUPPORTED boot-mode) path in 0xFFCF26C7:
+
+1. The target interface pointer must be non-NULL.
+2. +0xAA(0x08) must return true.
+3. +0xAA(0x02) must return true. If both are true, the routine returns success immediately without calling the publication callback.
+4. Otherwise, +0xAA(0x80000) must return true; failure exits with EFI_UNSUPPORTED.
+5. +0xAA(0x20000) must return true; failure exits with EFI_UNSUPPORTED.
+6. If +0xAA(0x10) is true, the routine additionally requires +0xAA(0x10000) before invoking +0x9A. It then calls +0xB6(0).
+7. It tests whether any bit in 0x1080 is set via +0xAE. If so, it calls +0xAA for 0x80, then 0x1000, then 0x80000.
+
+Important correction: the three +0xAA results in step 7 are not accumulated. The code pushes all three masks and performs the calls, then tests AL only after the third call. Thus the branch at 0xFFCF27E3 is controlled only by the 0x80000 result. The 0x80 and 0x1000 results are overwritten and do not gate that branch. If the 0x80000 test is true, the helper calls +0xAA(0x40000); if that is true it calls +0x9A and +0x88(8), otherwise it calls +0x88(4). Both paths then invoke the +0x20 publication callback, which submits the descriptor at object +0x48 to PEI Services InstallPpi.
+
+### Other observed flag mutations
+
+- The +0xA2 / +0xA6 methods are generic bit set/clear operations on object+0x9E.
+- In the object-preparation helper, callback results set or clear 0x80000; the other callback arrays set 0x10, 0x10000, and 0x20000.
+- Additional code paths set/clear masks including 0x01, 0x02, 0x04, 0x08, 0x10, 0x80, 0x100, 0x200, 0x400, 0x1000, and 0x4000. Their higher-level meanings remain unknown.
+- The entry's original second argument is used as the PEI Services pointer-to-pointer in the setup helper; it is not the 0x80000 publication-gate mask.
+
+### Evidence classification
+
+- **Confirmed:** the 0x80000 gate tests a literal mask; EDI is overwritten with that mask before the call.
+- **Confirmed:** 0x80000, 0x10, 0x10000, and 0x20000 are populated from callback-array results; 0x40000 is set unconditionally by the helper after those loops.
+- **Confirmed:** the three tests 0x80, 0x1000, 0x80000 do not all gate the branch; only the last result is tested.
+- **Unknown:** semantic names for the capability bits and callback functions, and whether this gate evaluates true on the user's actual boot.

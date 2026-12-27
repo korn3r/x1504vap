@@ -252,3 +252,14 @@ The seven Binwalk-selected firmware payloads were scanned for structurally valid
 The PE candidate at `FV_MAIN_WRAPPER+0x0E92DCC` (SHA-256 `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa`) validates an `SMM_INFO` signature/version `0x20000` and consumes a four-byte patch-record table at `+0xD4`: Type, Size, Offset, terminated by Type `0xFF`. The record validator enforces type-specific sizes and bounds; a typed lookup routine extracts fields by Type/Size, and the image-processing path copies selected patch bytes into a destination image. The SMM_INFO header/table is also SHA-256 checked. The accepted Type/Size matrix also matches the public Intel ISRD SMM_INFO patch-entry table, making an ISRD-compatible `PiSmmCpuDxeSmm`-style installer/consumer a strong inference (exact FFS identity still unconfirmed). This is patch metadata, not a callback dispatcher. No ECW2/C1 handler is established. See [SMM_INFO embedded PE candidate analysis](smm-info-embedded-pe-candidate-2026-12-27.md).
 
 A read-only [Intel ISRD GUID scanner](tools/scan-intel-isrd-guid-candidates.py) is available to identify the exact FFS/module GUIDs and related SPS blobs in the full extraction tree. Run instructions are in the detailed SMM_INFO analysis.
+
+
+## PiSmmCpuDxeSmm PE inspection (2026-12-27)
+
+The actual FFS 274 PiSmmCpuDxeSmm PE32 image (82,432 bytes; SHA-256 e276b7cdf8495bb904a23a56d6f1e0bbceddc7b6310a79b97f0ca9cab2fb09fe) was independently disassembled. It contains SMM entry/exit code (RSM/IRETQ), CPU register and save-state handling, MSR access, and page-table management. This confirms its role as low-level CPU/SMM infrastructure, but does not identify an ASUS ECW2 command handler.
+
+The selected ASCII marker scan found no ECW2, ECXT, WRAM, MUEC, FE0D0700, or 0xC1 literals in this image. This is bounded negative evidence only: computed addresses, indirect calls, and handlers in other modules remain possible. The separate 40,960-byte SMM_INFO candidate is not byte-identical to this FFS 274 image and must not be identified as PiSmmCpuDxeSmm on current evidence.
+
+Detailed disassembly and interpretation: [SMM_INFO candidate and PiSmmCpuDxeSmm analysis](smm-info-embedded-pe-candidate-2026-12-27.md). Raw output: [x1504-pissmmcpu-inspection.txt](x1504-pissmmcpu-inspection.txt).
+
+**Next:** prioritize platform-specific ASUS SMM modules and shared ASUS NVS protocol consumers for indirect ECW2/command-0xC1 dispatch; do not spend further effort on generic CPU save-state code unless a concrete cross-reference appears.

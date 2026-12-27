@@ -284,13 +284,30 @@ Across the 144 unique TE images scanned, the only literal target-GUID copies are
 This substantially narrows the provider search but does not prove that the provider is absent from the firmware. Remaining possibilities include a PE32/PE32+ PEIM outside the scanned TE set, a dynamically assembled or copied GUID, a descriptor sourced from a HOB/PCD or external data structure, or a provider hidden in a different image format/volume not represented by these TE objects.
 
 
-## Remaining PE32 PEIM coverage
+## IA-32 PE32 PEIM literal-GUID scan — completed
 
-The manifest contains nine unique IA-32 PE32 PEI image bodies in addition to the 144 TE images scanned above. The archive stores disassembly for these PE32 images but does not retain their raw section payloads, so their .data/.rdata bytes have not yet been included in the exact GUID scan.
+The nine unique IA-32 PE32 PEI image bodies outside the TE set have now been scanned. The user ran the committed scanner against the extracted firmware tree and uploaded:
+- Result: touchpad/pe32-pei-guid-scan-20261227.jsonl
+- All 9 records have status `scanned`.
+- `MISSING_SOURCE=0`, `HASH_MISMATCH=0`.
+- All 9 records have an empty `hits` array.
+- No target GUID occurrence was found in any of the nine complete PE32 image bodies.
 
-A no-dependency local scanner was added:
+The nine images are IntelGraphicsPeim, UsbPei, FspEndOfPei2Peim, TcgStorageSecurityPei, RstVmdPeim, CpuMpPei, CpuFeaturesPei, FspNotifyPhasePeim, and PcatSingleSegmentPciCfg2Pei.
+
+Scanner:
 - Script: touchpad/tools/scan-pe32-pei-guid-data.py
-- Commit: d32e62333a8f9748e28f3fd9bc4208bcab8296d2
-- It reads the original PE32 body.bin paths referenced by manifest.jsonl, verifies each SHA-256, scans the complete image for the target GUID bytes, and maps any hit to a PE section/RVA.
+- Commit: d32e62333a8f9748e28f3fd9bc4208bcab8296d
+- It verifies each source body against the manifest SHA-256 and scans the complete PE image, not just .data/.rdata.
 
-This is the remaining immediate static-scan gap before moving to dynamic GUID construction or non-PEIM providers.
+## Combined literal-GUID scan conclusion
+
+The current scan coverage is 153 unique IA-32 PEI images: 144 TE images plus 9 PE32 images. Across these images, literal target-GUID bytes occur only in CmosPei and NvramPei, in current FV_BB and backup FV_BB images. The PE32 scan found no additional occurrences.
+
+This is a strong bounded negative result for literal GUID storage in the scanned IA-32 PEI images. It does not exclude:
+- a GUID assembled or copied at runtime;
+- a GUID obtained from a PCD, HOB, shared data structure, or another external source;
+- publication by a PE32+ / AMD64 image, another image class, or a module outside the scanned IA-32 PEI set;
+- a provider whose PPI descriptor is built indirectly or whose GUID is transformed before use.
+
+The target PPI provider remains unidentified. The next step should focus on code paths that install PPI descriptors without a literal copy of the target GUID, and on PEIMs outside this 153-image set.

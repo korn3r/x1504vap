@@ -2898,3 +2898,23 @@ Classification:
 - Confirmed: current and backup images agree on the descriptor GUID.
 - Confirmed: the GUID differs from target AMI CMOS Access PPI.
 - Not established: AmtStatusCodePei publishes the target AMI CMOS Access PPI.
+
+
+## UfsPciHcPei (FV_BB current and backup): unreferenced InstallPpi-wrapper candidate (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `e3ebc8da2820de0cb802070accf40011f0fef94377fdcdf0a839b9917cde49f5`.
+- FV_BB_BACKUP SHA-256: `1600ddc788419713d15c18521a97c1c705553f68498b4ffcfc84699f1810320f`.
+
+### Wrapper-shaped candidate
+- Current function begins at `0xFFCBFCD0`; at `0xFFCBFCEB` it recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18`.
+- The wrapper forwards the incoming ECX argument as the PPI descriptor-list pointer.
+- No direct call to `0xFFCBFCD0` was found in the current disassembly, and no literal pointer to that function was found in the current .data section.
+- The backup contains the corresponding wrapper at `0xFF971CD0`; likewise, no direct call or .data function-pointer reference was found in the inspected backup disassembly/data.
+
+Classification:
+- Confirmed: both images contain an InstallPpi-wrapper-shaped helper that calls PEI Services slot +0x18.
+- Observed: the helper has no direct callsite or literal .data reference in the inspected current/backup images.
+- Unknown: whether an indirect or external mechanism invokes this helper.
+- Not established: any PPI descriptor published by UfsPciHcPei; no GUID can be attributed to this wrapper without evidence of an invocation and its descriptor argument.
+- Not established: UfsPciHcPei publishes the target AMI CMOS Access PPI.

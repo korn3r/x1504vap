@@ -5349,3 +5349,36 @@ Additional evidence:
 - CmosDxe HOB parser and field assignments: `447-CmosDxe/pe32/disassembly.txt`, `.text+0x583–0x6F6`.
 - CmosDxe indexed accessor: `.text+0x1160–0x123F`.
 - CmosDxe count-bounded range loop and shadow low-byte read: `.text+0x1B8F–0x1C67`.
+
+## CmosDxe token/bitfield descriptor table (+0xCC) and consumer logic (2026-12-28)
+
+The CmosDxe HOB parser imports HOB +0x24 as the +0xCC table pointer and HOB +0x22 as its WORD count at +0xD4 (`.text+0x682–0x68E`). This is separate from the shadow array at +0xD6 and its WORD count at +0xDE.
+
+Routine `.text+0x1350–0x143A` indexes +0xCC as a WORD array:
+- descriptor bits 0–2 are used as a bit position (`descriptor & 7`);
+- bits 12–15 are used in a shift/mask calculation based on `8 - (descriptor >> 12)`;
+- bits 3–11 are passed as a WORD key to the common access helper at `.text+0x1268`;
+- the helper obtains the current byte and the caller's bit mask is tested/updated through the selected bit position.
+The exact semantic encoding of bits 3–11 and 12–15 is not yet established. In particular, do not call bits 3–11 a raw CMOS address without more evidence.
+
+Routine `.text+0x1268–0x134C` checks context flags 0x2000 and 0x80000, then searches two HOB-provided sorted WORD lists:
+- +0xE0 pointer, +0xE8 count (HOB +0x1B2 / HOB +0x1B0);
+- +0xEA pointer, +0xF2 count (HOB +0x312 / HOB +0x310).
+A key found in either list dispatches to `.text+0x104C`; a non-match dispatches to `.text+0x1150`. These lists select between two access implementations. Their platform-level meanings remain Unknown. They are separate from the +0xCC descriptor table and +0xD6 shadow array.
+
+Routine `.text+0x18A4–0x191B` performs selector/key membership tests against those same lists. Routine `.text+0x191C–0x1991` is an accumulator-adjustment helper: on its listed-key branch it obtains an existing 16-bit value through `.text+0x1698`, computes a byte delta, adds it to the caller's 16-bit accumulator, and updates context flag 0x100 through callbacks +0x122/+0x12A.
+
+Routine `.text+0x1994–0x1A4B` sums bytes over the configured range +0xC8 through +0xCA, applying the +0xE0/+0xEA membership filter. It reads the stored 16-bit comparison value through `.text+0x1698`, which accesses selectors 0x8200 and 0x8208, compares the sum, and sets or clears flag 0x80. This is the DXE-side counterpart of the PEI checksum mechanism.
+
+Routine `.text+0x1C51–0x1C78` uses the low byte of the +0xD6 shadow array as a fallback/initial byte before calling the common access helper. It does not inspect the high byte.
+
+Evidence classification:
+- **Confirmed:** HOB +0x24/+0x22 become the +0xCC descriptor table pointer/count (+0xD4).
+- **Confirmed:** +0xCC is indexed as WORD descriptors; bits 0–2 and 12–15 participate in bit/mask operations.
+- **Observed:** bits 3–11 are passed as a key to the common access helper; their precise semantic encoding is Unknown.
+- **Confirmed:** +0xE0 and +0xEA are two sorted WORD key lists that select between access routines +0x104C and +0x1150.
+- **Confirmed:** DXE recomputes a 16-bit checksum over its configured selector range and compares it with the 0x8200/0x8208 pair.
+- **Confirmed:** the +0xD6 shadow array is read as low bytes only in the inspected consumer.
+- **Unknown:** semantic names for the descriptors, the exact encoding of their middle/high fields, and the platform meaning of the two dispatch lists.
+
+Evidence in `447-CmosDxe/pe32/disassembly.txt`: HOB imports +0x682–0x6DF; common dispatch +0x1268–0x134C; descriptor operation +0x1350–0x143A; checksum pair read/write +0x1698–0x1739; list membership +0x18A4–0x191B; accumulator adjustment +0x191C–0x1991; checksum loop +0x1994–0x1A4B; shadow fallback +0x1C51–0x1C78.

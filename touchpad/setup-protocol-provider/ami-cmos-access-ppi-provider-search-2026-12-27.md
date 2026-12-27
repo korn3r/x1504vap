@@ -403,3 +403,39 @@ The FspsWrapperPeim descriptor is built at runtime: the code allocates/obtains a
 - Confirmed: FspsWrapperPeim, FspWrapperPeim, AmiTpm20PlatformPei, and PiSmmCommunicationPei each publish the decoded non-target PPI through InstallPpi.
 - Confirmed: FspWrapperPeim's separate NotifyPpi descriptor is non-target.
 - Unknown: whether the target PPI is installed by another PEIM or through a descriptor whose GUID is copied/generated from external state at runtime.
+
+
+### Additional FV_BB_AFTER_MEMORY checks: TCG platform and PlatformInitPostMem
+
+#### AmiTcgPlatformPeiAfterMem
+
+Image SHA-256: 3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a.
+
+At RVA 0x3CC the PEI Services table call uses slot +0x18. The descriptor pointer is static RVA 0x7B90. Descriptor decode from the image .data section (VA 0x7A60):
+
+- Flags: 0x80000010 (PPI | TERMINATE_LIST)
+- GUID pointer: 0x7AF0
+- PPI interface pointer: 0x7B9C
+- GUID at 0x7AF0: 890C2CEF-43C8-4209-A78D-AE14AA1798B4
+
+This is a confirmed InstallPpi publication, not the target CMOS Access PPI.
+
+#### PlatformInitPostMem
+
+Image SHA-256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70.
+
+At RVA 0x610 the code allocates a 12-byte descriptor and initializes it:
+
+- Flags = 0x80000010
+- GUID pointer = RVA 0x135D0
+- PPI interface pointer = the runtime value in EBX
+
+The descriptor is passed to a wrapper at RVA 0x62E. That wrapper uses the validated SIDT / [IDTR.Base - 4] idiom and calls PEI Services slot +0x18 at RVA 0x64A. GUID bytes at .data RVA 0x135D0 decode to 5432122D-D034-49D2-A6DE-65A829EB4C74.
+
+This is a confirmed runtime-built InstallPpi descriptor with a static, non-target GUID. It is an additional example of a dynamic descriptor that does not imply a dynamically sourced GUID.
+
+### Evidence status
+
+- Confirmed: AmiTcgPlatformPeiAfterMem publishes GUID 890C2CEF-43C8-4209-A78D-AE14AA1798B4.
+- Confirmed: PlatformInitPostMem dynamically builds and publishes a descriptor for GUID 5432122D-D034-49D2-A6DE-65A829EB4C74.
+- Neither publication matches CCBF2786-CD6C-4308-BDFA-625870CEBF81.

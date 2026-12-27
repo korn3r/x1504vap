@@ -2204,3 +2204,24 @@ Classification:
 - Confirmed: three descriptors are dynamically allocated at runtime; their GUID pointers resolve to static .data GUIDs.
 - Unknown: semantic interface names/layouts for the non-standard GUIDs beyond independently observed GUID matches.
 - Not established: FspInitPreMem publishes the AMI CMOS Access PPI.
+
+## FspmWrapperPeim: dynamic InstallPpi descriptor (FV_BB)
+
+Image SHA-256: fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e (TE, IA-32; metadata source path identifies FspmWrapperPeim). .data base: 0xFFCA6720.
+
+- Helper at 0xFFCA65E6 recovers PEI Services using SIDT / [IDTR.Base - 4] and calls service slot +0x18 at 0xFFCA6602.
+- Direct caller at 0xFFCA6527 passes a descriptor allocated at 0xFFCA6510.
+- Descriptor fields are written immediately before the call:
+  - flags 0x80000010 at 0xFFCA6517;
+  - GUID pointer 0xFFCA6770 at 0xFFCA651D;
+  - interface pointer ESI at 0xFFCA6524.
+- Data pointer 0xFFCA6770 resolves to .data offset 0x50.
+- GUID bytes: F9 6F 05 6E 95 C6 64 43 9E 2C 61 26 F5 CE EA AE.
+- GUID: 6E056FF9-C695-4364-9E2C-6126F5CEEAAE.
+- This is a confirmed dynamic InstallPpi publication with a non-NULL interface. The GUID matches the one previously decoded in FspsWrapperPeim, but differs from the target AMI CMOS Access PPI.
+
+Classification:
+- Confirmed: one dynamic InstallPpi descriptor is constructed and passed through PEI Services slot +0x18.
+- Confirmed: published GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; interface pointer ESI is non-NULL.
+- Confirmed: same GUID is present in FspsWrapperPeim; this is a cross-module GUID match only.
+- Not the target: GUID differs from CCBF2786-CD6C-4308-BDFA-625870CEBF81.

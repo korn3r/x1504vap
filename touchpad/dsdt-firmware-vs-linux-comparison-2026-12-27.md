@@ -119,3 +119,30 @@ The active table is distinct from the earlier `/home/u/acpi_dump/dsdt.dsl` compa
 ### Next step
 
 Prioritize the active-vs-firmware AML byte ranges for the changed initializers/regions and establish which stage supplies the concrete values. Do not spend another Windows reboot on this; the current evidence is Linux-side and read-only.
+
+
+## Current boot-path check: no DSDT override loaded (2026-12-27)
+
+The user clarified that the currently running kernel was booted without ACPI table overrides and supplied the read-only boot inventory.
+
+### Observed boot configuration
+
+- `/proc/cmdline` identifies `BOOT_IMAGE=/boot/kernel-7.3.11-gentoo-dist-k`; it contains the usual `acpi_osi` settings but no ACPI table override parameter.
+- The matching active GRUB entry loads only `/boot/initramfs-7.3.11-gentoo-dist-k.img`.
+- The active GRUB entry does **not** load `/boot/acpi-override.cpio`.
+- The separate custom GRUB entry for kernel `7.3.8-gentoo-dist-k` does load `/boot/acpi-override.cpio` before its matching initramfs.
+- The archive was inspected: its only ACPI table payload is `kernel/firmware/acpi/SSDT11.aml`; it contains no DSDT.
+- The active DSDT remains the 704,976-byte table captured from `/sys/firmware/acpi/tables/DSDT`, SHA-256 `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`. The kernel log identifies it at physical address `0x73D5C000`, length `0x0AC1D0`, OEM revision `0x01072009`.
+
+### Consequence for the firmware comparison
+
+**Confirmed:** The active DSDT used in this comparison was not supplied by the currently configured `acpi-override.cpio` path. That archive is attached only to the separate 7.3.8 GRUB entry, while the running 7.3.11 entry loads a different initramfs without the archive. The archive itself contains only SSDT11, not a DSDT.
+
+**Confirmed:** The 68-byte binary difference between the active DSDT and the BIOS FFS DSDT therefore cannot be attributed to this ACPI override archive in the current boot.
+
+**Inferred:** The concrete SystemMemory/NVS addresses and selected initializer differences were already present in the DSDT before Linux acquired the table, and are consistent with firmware-side or earlier pre-kernel table fixups.
+
+**Unknown:** Which pre-kernel stage performs those changes. The current evidence excludes the known custom ACPI override archive for this boot, but does not independently exclude every possible firmware/boot-chain mechanism.
+
+The kernel log lists the active DSDT as `0x73D5C000` and confirms OEM revision `01072009`. The current active GNVS initializer in that table is `0x73E57000` length `0x0D1A`; retain this value as the current-boot observation and do not silently substitute the older runtime note `0x73E67000`.
+

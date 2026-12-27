@@ -50,6 +50,7 @@ A separate prior runtime GNVS observation reports `TPDT=0x05`, `TPDM=0x00`. Ther
 | `PlatformSetup` | `3bd00970bb9d6ac1045e3355ebd11cdc55a21fa940e9db8d6299b5846307ce1b` | No touchpad/GNVS field references identified in the current scan. |
 | `DxeDgOpregionInit` | `2f8c62e7d8bbed624786ec86be4f871df522bbd5f7ac822b9be2dc76fabb2879` | No touchpad/GNVS field references identified in the current scan. |
 | `PcdPeim` | `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d` | PEI PCD module; no direct touchpad/GNVS strings or offsets identified. Its database relationship to `AdvancedAcpiDxe` remains a worthwhile next check. |
+| `PcdDxe` | `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8` | DXE PCD service provider image in the same FV; no direct touchpad/GNVS field references identified in the current scan. |
 | `AmiSyncSetupData` | `48abbcf1b21a277488f3b01f1607e4cace19362244bef1ba39c52b6efc785a04` | No touchpad/GNVS field references identified in the current scan. |
 
 A missing literal/reference match is not proof that a module cannot affect GNVS indirectly through a protocol, shared structure, PCD database, or callback.
@@ -73,7 +74,7 @@ The cross-module scan found a concrete shared service relationship:
 - The main initializer uses the cached PCD interface for other GNVS/configuration fields. For example, at `0x67E0–0x67EF` it obtains the interface via `0xABD8`, passes token `0x207`, and calls interface method slot `+0x18`; the returned DWORD is subsequently copied into GNVS offset `0x944). The exact token's semantic name is not recovered here.
 - `PlatformInitAdvancedDxe` independently contains the same PCD protocol GUID at data address `0xAAC0`; helper `0x11D4` locates it with Boot Services `LocateProtocol` and caches the interface pointer at `0xCFA8`.
 
-This confirms that both modules consume the PCD protocol. It does **not** show that `TPDT` or `TPDM` are PCD values: the touchpad writer at `0x65A5–0x65C5` still performs direct loads from `AdvancedAcpiDxe` writable data addresses `0xCB38/0xCB39`, with no PCD call in those two copy sequences. The PCD database remains a candidate for investigating other configuration fields and module setup, but no PCD token has yet been mapped to `TPDT` or `TPDM`.
+This confirms that both modules consume the native PCD protocol. The `AdvancedAcpiDxe` call at `0x67EC` is specifically `Get32(TokenNumber=0x207)`, and its result is written to GNVS offset `0x945`. It does **not** show that `TPDT` or `TPDM` are PCD values: the touchpad writer at `0x65A5–0x65C5` still performs direct loads from `AdvancedAcpiDxe` writable data addresses `0xCB38/0xCB39`, with no PCD call in those two copy sequences. The PCD database remains a candidate for investigating other configuration fields and module setup, but no PCD token has yet been mapped to `TPDT` or `TPDM`.
 
 **Evidence classification**
 - **Confirmed:** the PCD protocol GUID is present in both modules and is passed to `LocateProtocol`.

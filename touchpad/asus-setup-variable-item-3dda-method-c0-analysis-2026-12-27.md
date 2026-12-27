@@ -614,3 +614,47 @@ The uploaded raw-byte scan for GUID `9851740C-22E0-440D-9090-EF2D71C251C9` found
 **Current candidate:** FFS 447 `CmosDxe` is the only additional distinct PE32 image identified by this scan. This makes it the next module to inspect for `InstallProtocolInterface` / `InstallMultipleProtocolInterfaces` or SMM protocol publication using the target GUID. A GUID byte hit alone does not establish that CmosDxe installs the protocol; it could also be a consumer or inert data.
 
 The complete FFS 474 disassembly is already archived under `setup-modules-complete/474-AsusSetupReserveVariableItem/`. The next required complete artifact is FFS 447 `CmosDxe`, including its PE headers, section bytes, full executable disassembly, strings, relocations, and SHA-256. No Windows experiment or firmware runtime access is needed for this step.
+
+## FFS 447 CmosDxe: target GUID is consumed, not shown as published (2026-12-27)
+
+The complete PE32 disassembly for FFS 447 CmosDxe is archived under `touchpad/setup-protocol-provider/447-CmosDxe/pe32/`. Its PE32 image is 10,464 bytes (SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`); the enclosing module body is 10,562 bytes (SHA-256 `1001b948740f45118c1c76eeea22c65208d76cea6421a12b71dd113aa4ce413b`). Entry point is RVA `0x350`, subsystem EFI Boot Service Driver.
+
+### Confirmed consumer path: ReadyToBoot callback
+
+The image's initialization path at RVA `0x434` calls Boot Services `CreateEventEx` through table offset `+0x170` with event type `0x200` (`EVT_NOTIFY_SIGNAL`), TPL `8`, callback RVA `0x718`, null context, event-group GUID at RVA `0x2430` (`7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B`, `gEfiEventReadyToBootGuid`), and output event handle at RVA `0x24C0`.
+
+Callback RVA `0x718`:
+1. Calls Boot Services `LocateProtocol` (+0x140) with GUID pointer RVA `0x2380` and an output interface pointer.
+2. On successful lookup, calls the returned interface method at byte offset `+0x20`, passing a local output buffer.
+3. Reads the byte at local buffer offset `+4`; the branch condition is equivalent to testing whether bit 1 is clear.
+4. If that condition is met, calls the same interface method at byte offset `+0x10` four times with command values `0x1230`, `0x1231`, `0x1232`, and `0x1233`, with `R8=0`.
+5. Closes the event through Boot Services +0x70 using the saved event handle.
+
+This proves that FFS 447 is a **consumer** of GUID `9851740C-22E0-440D-9090-EF2D71C251C9` in this path: it locates the protocol rather than publishing it.
+
+### Independent second LocateProtocol reference
+
+A second routine beginning at RVA `0xD3C` also calls Boot Services `LocateProtocol` with the same GUID pointer RVA `0x2380` (call at RVA `0xD6A`). The subsequent path is distinct from the ReadyToBoot callback and includes an indirect call through the located interface at offset `+0x122` on one branch. The full semantics of this second path are not assigned here.
+
+### Cross-check against FFS 474
+
+FFS 474 helper RVA `0x1990` independently calls `LocateProtocol` with the same GUID, calls the returned interface method at byte offset `+0x20`, reads the returned status byte at local buffer offset `+4`, and tests bits `0x04` and `0x20` before selecting its subsequent setup-helper path.
+
+Thus FFS 447 and FFS 474 agree on the protocol GUID, method slot `+0x20`, and output-byte location. FFS 447 additionally demonstrates method slot `+0x10`, used with command values `0x1230–0x1233`. This is a strong interface-contract cross-reference, but does not identify the provider or the meaning of the status bits/commands.
+
+### Artifact limitation
+
+The PE32 executable disassembly is complete. Direct disassembly of the enclosing 10,562-byte FFS module-body container failed with an `llvm-objdump` “not recognized as a valid object file” error; this does not invalidate the nested PE32 disassembly. Module-body strings and hashes are retained.
+
+### Evidence status
+
+- **Confirmed:** FFS 447 CmosDxe contains the target GUID at PE32 RVA `0x2380` and passes it to Boot Services `LocateProtocol` in at least two code paths.
+- **Confirmed:** its ReadyToBoot callback at RVA `0x718` calls interface method `+0x20`, examines output byte `+4`, and conditionally calls method `+0x10` with `0x1230–0x1233`.
+- **Confirmed:** FFS 474 uses the same GUID, method slot `+0x20`, and output-byte offset `+4`.
+- **Confirmed:** FFS 447 is a consumer in the observed code paths; the GUID hit is not evidence that it is the provider.
+- **Unknown:** provider module, protocol method semantics, status-bit meanings, and whether the `0x1230–0x1233` operations reach SMM, ECW2, or hardware.
+- **Not established:** that either FFS 447 or FFS 474 executes these paths on the target boot.
+
+### Next static step
+
+Search other PE32 images for this GUID and inspect candidates for `InstallProtocolInterface` / `InstallMultipleProtocolInterfaces` or protocol-notify publication. Require an installation call with this exact GUID and a reconstructed interface pointer/table before identifying a provider.

@@ -47,7 +47,19 @@ The validator at RVA `0x3FC4` receives the record pointer in RCX and the image/r
 
 It validates type-specific size constraints, then checks that the 16-bit offset is below the supplied length and that `Offset + Size` does not exceed that length. This is a bounded patch-record format, not a pointer/callback table.
 
-This matches the externally documented Intel `SMM_INFO_ENTRY` layout (`Type`, `SizeInBytes`, `Offset`) and its use as runtime patch metadata. The match is supported by both the exact 4-byte record stride and the candidate's actual field accesses, not only by the signature. See the external [SMM isolation / SMI deprivileging analysis](https://tandasat.github.io/blog/2024/02/29/ISRD.html). The external description is corroboration of the format; it does not identify this ASUS image by name.
+This matches the externally documented Intel `SMM_INFO_ENTRY` layout (`Type`, `SizeInBytes`, `Offset`) and its use as runtime patch metadata. The match is supported by the exact 4-byte record stride and actual field accesses, not only by the signature.
+
+More importantly, the validator's type/size matrix matches the public Intel ISRD example, including:
+- Type `0x01` / size `0x06`
+- Type `0x02` / size `0x0A`
+- Type `0x03` / size `0x04`
+- Type `0x05` / size `0x08`
+- Types `0x06–0x0B` / size `0x04`
+- Types `0x0C–0x0D` / size `0x01`
+- Types `0x16` / `0x08`, `0x17` / `0x04`
+- Types `0x80` / `0x01`, `0x81` / `0x08`, `0x82–0x83` / `0x04`, `0x84` / `0x08`, `0x85–0x86` / `0x04`, `0x91` / `0x08`, and `0x94–0x95` / `0x08`.
+
+The public reverse-engineering description identifies `PiSmmCpuDxeSmm` as the component that walks this table to patch Intel's `DgrReleaseSpsSmmEntryPoint` blob during ISRD setup. Our candidate has the same signature/version, record layout, and corresponding type/size validation. This makes an ISRD-compatible `PiSmmCpuDxeSmm`-style installer/consumer a **strong inference**, substantially stronger than the earlier generic “SMM-adjacent” classification. It is still not an exact module identity until its FFS file GUID or another unique identifier is established. See the external [SMM isolation / SMI deprivileging analysis](https://tandasat.github.io/blog/2024/02/29/ISRD.html), especially its PiSmmCpuDxeSmm and SMM_INFO patch-entry sections.
 
 ### Record consumption and image validation
 
@@ -71,16 +83,16 @@ Together with the SMM_INFO patch-record consumer, these features strongly associ
 
 - **Confirmed (static):** SMM_INFO signature/version validation; 4-byte patch-record format; sentinel termination; type/size/range validation; typed record lookup; copying patch bytes into a destination image; SHA-256 integrity check over the SMM_INFO metadata.
 - **Observed (static):** PE subsystem is EFI Boot Service Driver; no PE import/export directory was reported; image contains MSR, VMX, TXT, PCI-config, and privileged interrupt/dispatch code.
-- **Strongly inferred:** this is an Intel SMM/monitor infrastructure component or loader/consumer for a monitor image, rather than a general ASUS EC/WMI handler. The record format and behavior closely match the documented Intel SMM_INFO patch mechanism.
+- **Strongly inferred:** this is an ISRD-compatible Intel SMM Policy Shim installer/consumer, likely a `PiSmmCpuDxeSmm`-style component, rather than a general ASUS EC/WMI handler. The record format and type/size matrix closely match the documented Intel SMM_INFO patch mechanism.
 - **Unknown:** exact module identity, whether this image is the Intel PiSmmCpuDxeSmm consumer or an adjacent monitor component, the exact semantic names of all patch types, and whether this candidate is active in the boot path on this laptop.
 
 This candidate is not identified as the ECW2 consumer. No reference to `0xFE0D0700`, `ECW2`, `ECXT`, `WRAM`, or command `0xC1` was established. The bounded literal search also does not exclude indirect access by another module.
 
 ## Next static checks
 
-1. Identify the FFS file/GUID and firmware-volume context containing this PE, then correlate it with the module inventory and adjacent SMM/CPU firmware components.
-2. Decode the requested patch Type IDs in RVA `0x42CC` against the record validator and compare their semantics with the Intel SMM_INFO patch-type documentation.
-3. Trace the absolute dispatch table at `0x8004` to determine which exception/interrupt vectors are installed and whether this code configures a monitor entry path.
-4. Return to the ECW2 search separately; this candidate currently looks like infrastructure, not the command-`0xC1` handler.
+1. Identify the FFS file/GUID and firmware-volume context containing this PE; compare it with the public PiSmmCpuDxeSmm GUID `A3FF0EF5-0C28-42F5-B544-8C7DE1E80014`.
+2. Confirm whether the extracted blob metadata includes the Intel SPS entry-point GUID `7C7D635B-8B9C-463C-9F7F-91F60906848F` or SPS payload GUID `7134E3EE-7FA6-4489-87A7-AE38984EAED8`.
+3. Trace the absolute dispatch table at `0x8004` only if needed to identify the installed interrupt/exception path.
+4. Return to the ECW2 search separately; this candidate is an SMM infrastructure installer/consumer, not the command-`0xC1` handler based on current evidence.
 
 No runtime experiment or firmware write is required.

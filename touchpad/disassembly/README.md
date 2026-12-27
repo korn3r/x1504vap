@@ -331,3 +331,9 @@ See provider-search report for descriptor fields and exact list boundaries.
 - GUIDs published or conditionally installed: D38F1E2B-21B3-43D1-9FA8-A5E178731E88; 1F4C6F90-B06B-48D8-A201-BAE5F1CD7D56; 7408D748-FC8C-4EE6-9288-C4BEC092A410; 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB; 85270BEF-6984-4375-A6EA-B5AA906EDD4A; 49EDB1C1-BF21-4761-BB12-EB0031AABB39.
 - Three descriptors are dynamically allocated. The first call conditionally uses InstallPpi on lookup failure or ReInstallPpi on success.
 - None of the resolved GUIDs is target. See report for descriptor pointers, interface values, and cross-module matches.
+
+### FspmWrapperPeim (FV_BB)
+
+- SHA fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e: confirmed dynamic InstallPpi descriptor at 0xFFCA6510, passed at 0xFFCA6527 through wrapper 0xFFCA65E6 / PEI Services slot +0x18.
+- GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; interface ESI, non-NULL. Same GUID appears in FspsWrapperPeim; not target.
+See provider-search report for exact descriptor writes and GUID bytes.

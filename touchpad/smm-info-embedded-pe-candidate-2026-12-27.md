@@ -265,13 +265,13 @@ Interpretation:
 
 ### AsusWmiAtkDxeSmmCoreBin — shared helper registered with AsusSmmService
 
-The same image also consumes the AsusSmmService registration interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76) and registers key `(0x96FA,2)) with callback stub RVA `0x12A8` (registration call around RVA `0x1839`). Stub `0x12A8` is a tail jump to helper `0x10FC).
+The same image also consumes the AsusSmmService registration interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76` and registers key `(0x96FA,2)` with callback stub RVA `0x12A8` (registration call around RVA `0x1839`). Stub `0x12A8` is a tail jump to helper `0x10FC`.
 
 Helper `0x10FC` uses SMM variable services to read:
 - `AsusManufactureVersion`
 - `AsusManufactureData`
 
-Both names are referenced with vendor GUID `607005D5-3F75-4B2E-98F0-85BA66797A3E). This same helper is called by the SMI-`0xAB` handler when EXBU.FSMI is `2`. Therefore the SMI-`0xAA` registered callback `(0x96FA,2)` and the SMI-`0xAB` selector-`2` path share the same manufacturer-variable helper.
+Both names are referenced with vendor GUID `607005D5-3F75-4B2E-98F0-85BA66797A3E`. This same helper is called by the SMI-`0xAB` handler when EXBU.FSMI is `2`. Therefore the SMI-`0xAA` registered callback `(0x96FA,2)` and the SMI-`0xAB` selector-`2` path share the same manufacturer-variable helper.
 
 The active DSDT contains no literal `0x96FA`, and the producer of this request key is unknown. This is confirmed code reuse, **not** proof that SMI `0xAA` triggers SMI `0xAB`. No ECW2 access is present in helper `0x10FC`.
 
@@ -347,9 +347,9 @@ The DSDT sequence is two-stage:
 
 **DEVS callback `0x152C`:**
 - Also copies and clears `AII0..AII4`.
-- The `0x00130012` row is not enabled for DEVS; Device ID `0x00100032` calls method `+0xE0` on the same interface at `0x21A0), requiring revision `0x0C`.
+- The `0x00130012` row is not enabled for DEVS; Device ID `0x00100032` calls method `+0xE0` on the same interface at `0x21A0`, requiring revision `0x0C`.
 
-**Indirect protocol:** `AsusWmiToProtocol` obtains the `0x21A0` interface via the SMM System Table's `SmmLocateProtocol` method at RVA `0x175C–0x1763`, using GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`. This GUID is also queried by the `GNVS`/`GNVSmm` auxiliary NVS initializer (method `+0x58), and by `AsusIoSecInterface`, `AsusSetupVariableItem`, `NvramDxe`, and `NvramSmm`. Its provider is not yet identified. Methods `+0xD8/+0xE0` are the strongest current indirect lead to a downstream hardware implementation, but no ECW2 access is established.
+**Indirect protocol:** `AsusWmiToProtocol` obtains the `0x21A0` interface via the SMM System Table's `SmmLocateProtocol` method at RVA `0x175C–0x1763`, using GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`. This GUID is also queried by the `GNVS`/`GNVSmm` auxiliary NVS initializer (method `+0x58`), and by `AsusIoSecInterface`, `AsusSetupVariableItem`, `NvramDxe`, and `NvramSmm`. Its provider is not yet identified. Methods `+0xD8/+0xE0` are the strongest current indirect lead to a downstream hardware implementation, but no ECW2 access is established.
 
 ### DSDT ATKD.MWGF → ASMI → SMI 0xAB caller path
 

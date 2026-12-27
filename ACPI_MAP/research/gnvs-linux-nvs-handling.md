@@ -4,7 +4,7 @@
 **Kernel source inspected:** Linux `7.3.8-gentoo-dist-k`  
 **Runtime context:** UEFI boot, EFI v2.8 (American Megatrends); command line inspected on 2026-12-11  
 **Scope:** Determine what Linux does with the ACPI NVS range containing GNVS, and whether the inspected Linux source directly initializes GNVS touchpad fields `TPDT` / `TPDM`.  
-**Status:** E820 NVS registration path confirmed; original source of the boot-time E820 entry and GNVS field initialization remain unknown.
+**Status:** E820 NVS registration path confirmed. The `0x73E67000` GNVS base below is a historical runtime snapshot. A later active DSDT uses `0x73E57000`; firmware-side GNVS allocation and TPDT/TPDM writes are now identified in Section 8.
 
 ## 1. Relevant firmware memory layout
 

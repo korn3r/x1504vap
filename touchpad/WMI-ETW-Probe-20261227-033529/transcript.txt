@@ -1,0 +1,90 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261227033529
+Имя пользователя: DESKTOP-L440LEF\u
+Запуск от имени пользователя: DESKTOP-L440LEF\u
+Имя конфигурации: 
+Компьютер: DESKTOP-L440LEF (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\Windows\system32\WindowsPowerShell\v1.0\PowerShell_ISE.exe
+ИД процесса: 5112
+PSVersion: 5.1.19041.4412
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.4412
+BuildVersion: 10.0.19041.4412
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Транскрибирование запущено, выходной файл C:\Users\u\Desktop\WMI-ETW-Probe-20261227-033529\transcript.txt
+
+=== WINDOWS / PROVIDER ===
+2026-12-27T03:35:29.6230659+03:00
+
+Microsoft-Windows-WMI-Activity           {1418EF04-B0B4-4623-BF7E-D74AB47BBDAA}
+
+=== START ETW SESSION ===
+Љ®¬ ­¤  ўлЇ®«­Ґ­  гбЇҐи­®.
+START EXIT CODE: 0
+
+=== QUERY ACTIVE SESSION ===
+
+€¬п:                  WMIProbe_033529
+‘®бв®п­ЁҐ:            ђ Ў®в Ґв
+Љ®а­Ґў®© Їгвм:        C:\Users\u\Desktop\WMI-ETW-Probe-20261227-033529
+‘ҐЈ¬Ґ­в:              ўлЄ«.
+ђ бЇЁб ­Ёп:           ўЄ«.
+
+€¬п:                  WMIProbe_033529\WMIProbe_033529
+’ЁЇ:                  ‘«Ґ¦Ґ­ЁҐ
+ђ §¬ҐйҐ­ЁҐ ўлў®¤ :    C:\Users\u\Desktop\WMI-ETW-Probe-20261227-033529\wmi-activity-probe.etl
+„®Ў ў«Ґ­ЁҐ:           ўлЄ«.
+–ЁЄ«ЁзҐбЄЁ©:          ўлЄ«.
+‡ ¬Ґ­ :               ўлЄ«.
+ђ §¬Ґа ЎгдҐа :        8
+Џ®вҐап­® ЎгдҐа®ў:     0
+‡ ЇЁб ­® ЎгдҐа®ў:     1
+’ ©¬Ґа ®зЁбвЄЁ ЎгдҐа :0
+’ЁЇ в ©¬Ґа :          Џа®Ё§ў®¤ЁвҐ«м­®бвм
+ђҐ¦Ё¬ д ©« :          ” ©«
+
+Џ®бв ўйЁЄ:
+€¬п:                  Microsoft-Windows-WMI-Activity
+GUID Ї®бв ўйЁЄ :      {1418EF04-B0B4-4623-BF7E-D74AB47BBDAA}
+Level:                5
+KeywordsAll:          0x0
+KeywordsAny:          0xffffffff
+Properties:           64
+’ЁЇ дЁ«мва :          0
+
+Љ®¬ ­¤  ўлЇ®«­Ґ­  гбЇҐи­®.
+
+=== COLLECTING FOR 15 SECONDS ===
+
+=== STOP ETW SESSION ===
+Љ®¬ ­¤  ўлЇ®«­Ґ­  гбЇҐи­®.
+STOP EXIT CODE: 0
+
+=== ETL FILE CHECK ===
+
+
+
+FullName                                                                Length LastWriteTime
+--------                                                                ------ -------------
+C:\Users\u\Desktop\WMI-ETW-Probe-20261227-033529\wmi-activity-probe.etl   8192 27.12.2026 3:35:47
+
+
+
+=== OUTPUT DIRECTORY ===
+
+Name                   Length LastWriteTime
+----                   ------ -------------
+commands.log             1994 27.12.2026 3:35:47
+transcript.txt            983 27.12.2026 3:35:29
+wmi-activity-probe.etl   8192 27.12.2026 3:35:47
+
+
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261227033550
+**********************

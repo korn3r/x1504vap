@@ -18,7 +18,7 @@ Artifacts:
 
 ## TPNV: external AML references found
 
-The earlier conclusion was limited to the checked-in DSDT: no TPNV FieldUnit was referenced by a method in that DSDT. The firmware byte scan now finds TPNV FieldUnit NameSegs in additional ACPI/AML-looking raw sections under three FFS file GUID directories in `08 -- FV_MAIN_WRAPPER.dump`:
+The earlier conclusion was limited to the checked-in DSDT: no TPNV FieldUnit was referenced by a method in that DSDT. The raw-byte scanner matched several strings that happen to be members of the DSDT TPNV Field declaration in additional FFS files. Its `TPNV_field_*` pattern labels identify which DSDT member-name list was searched; they do **not** prove that the matched NameSeg belongs to the TPNV region. The iASL follow-up below establishes the actual namespace and use.
 
 | FFS entry | GUID | Relevant findings |
 |---|---|---|
@@ -28,10 +28,10 @@ The earlier conclusion was limited to the checked-in DSDT: no TPNV FieldUnit was
 
 ### Concrete byte-level leads
 
-- FFS 289, raw section 0, SHA-256 `552d162b0b58c9f9dfb0bfd8310d215efeddf4e37ba717850501317fda5a2648`: the `MXD2` hit at offset `0x7A5` is in the byte sequence `70 41 44 50 4D 4D 58 44 32`. The leading AML opcode byte `0x70` is `StoreOp`; the following NameSegs are `ADPM` and `MXD2`. This is a strong candidate for `Store (ADPM, MXD2)`, pending full-table iASL disassembly and namespace resolution.
-- The same logical sequence occurs in FFS 289 raw section 1 at offsets `0x730` and `0x742`, with a different SHA-256 due to the table variant.
-- FFS 290, raw section 0, SHA-256 `cad23f3bc24376e54e2c0c4143e749eff51f57ef2ce8b02f64ce355053b697df`: `MXD2` hits at `0x7DB` and `0x7ED` show the same AML-like `StoreOp`/NameSeg pattern.
-- FFS 290 raw section 0 has `HYSS` hits at `0x2F4` and `0x307`; the surrounding bytes include sequences consistent with `Store (HYSS, NVID)` and `Store (HYSS, ATID)`. Treat these as candidate AML expressions until disassembly verifies package boundaries and namespace paths.
+- FFS 289, raw section 0, SHA-256 `552d162b0b58c9f9dfb0bfd8310d215efeddf4e37ba717850501317fda5a2648`: the `MXD2` hit at offset `0x7A5` is in a `StoreOp` expression. Full iASL disassembly resolves it as a store of the result of `ADPM (MXD2, One)` into a temporary buffer field, not `Store (ADPM, MXD2)`. See the exact decoded expression in the follow-up below.
+- The same logical expression occurs in FFS 289 raw section 1 at offsets `0x730` and `0x742`, with a different SHA-256 due to the table variant.
+- FFS 290, raw section 0, SHA-256 `cad23f3bc24376e54e2c0c4143e749eff51f57ef2ce8b02f64ce355053b697df`: `MXD2` hits at `0x7DB` and `0x7ED` occur in the corresponding graphics capability-mask expression.
+- FFS 290 raw section 0 has `HYSS` hits at `0x2F4` and `0x307`; iASL confirms assignments of `HYSS` to `NVID` or `ATID` according to the graphics vendor ID.
 - FFS 439 raw sections contain NameSeg references in contexts that visibly include the namespace path `\_SB.PC00.PEG1.PEGP`, and names `NVID`, `ATID`, `VEND`, `DEID`, `P0DL`, and `P1SN`.
 
 ### Why the PEG1/PEGP context matters
@@ -82,3 +82,50 @@ python3 touchpad/tools/disassemble-nvs-aml-candidates.py \
 ```
 
 Upload the generated output directory contents (or a tar.gz containing them) to `touchpad/DSDT-NVS-AML-20261227/`. The manifest records each source path, signature, SHA-256, disassembly status, DSL path, and iASL log. No Windows boot or runtime NVS access is required.
+
+
+## Follow-up: iASL disassembly of FFS 289, 290, and 439 (2026-12-27)
+
+The generated output was uploaded to `touchpad/DSDT-NVS-AML-20261227/`. The manifest records 59 source sections: **55 SSDTs disassembled successfully** and four non-SSDT ACPI tables skipped by the helper's AML-only signature filter (one HPET, two APIC, one MCFG). The 55 disassembled source hashes are all distinct. Distribution: FFS 289 = 7 SSDTs; FFS 290 = 7 SSDTs; FFS 439 = 41 SSDTs.
+
+### Important scanner-label correction
+
+`scan-dsdt-nvs-firmware.py` searches each DSDT member NameSeg as a raw four-byte ASCII string. Its output pattern name, for example `TPNV_field_MXD2`, means only "the bytes for the DSDT TPNV member MXD2 were found". The scanner does not parse the surrounding AML or prove the token is an access to the TPNV OperationRegion. The same applies to `TPNV_field_VEND`, `TPNV_field_P0DL`, and the other labels. The raw hits must be interpreted using the iASL disassembly and namespace context.
+
+### FFS 289: AMD graphics ACPI support
+
+The seven disassembled tables are SSDTs with OEM ID `AmdBrD` and OEM Table ID `AmdBrgDT` (table variants). The principal table, source raw section 0, SHA-256 `552d162b0b58c9f9dfb0bfd8310d215efeddf4e37ba717850501317fda5a2648`, has:
+- `Scope (\\_SB.PC00.PEG1.PEGP)` and graphics endpoint objects;
+- `OperationRegion (MSID, SystemMemory, EBAS, 0x0500)`, with fields including `VEID`, `NVID`, and `ATID`;
+- `Scope (\\_SB.PC00.GFX0)` and an `ADPM(Arg0, Arg1)` method that extracts capability bits from its first argument;
+- calls such as `ADPM (MXD2, One)` and corresponding calls for `MXD1`–`MXD8`.
+
+The byte sequence at offset `0x7A5` is decoded in context as a Store whose source is the method invocation `ADPM (MXD2, One)` and whose destination is a temporary buffer field. It is not a store to the `ADPM` FieldUnit. This is a graphics capability/configuration consumer of DSDT root-scope fields, not evidence of touchpad control.
+
+### FFS 290: graphics power-resource and hybrid-graphics support
+
+The seven SSDTs include AMD-reference, Optimus-reference, and NVIDIA-related OEM table variants. In the first `AmdBrD/AmdBrgDT` table (raw section 0, SHA-256 `cad23f3bc24376e54e2c0c4143e749eff51f57ef2ce8b02f64ce355053b697df`), the AML defines a `MSID` SystemMemory region and graphics power-resource methods. When `VEID == 0x10DE`, it assigns `HYSS` to `NVID`; when `VEID == 0x1002`, it assigns `HYSS` to `ATID`. It also calls `ADPM` with `MXD1`–`MXD8` arguments in the graphics capability path.
+
+These are explicit AML uses of DSDT member names in a graphics namespace. The exact table variant selected/loaded on this laptop is not established by static disassembly alone.
+
+### FFS 439: Intel-platform Runtime D3 / PEG graphics tables
+
+The 41 SSDTs include OEM families `Rtd3` (table IDs for Alder Lake and Raptor Lake variants), `INTEL` (platform-specific `xh_*` tables), and one `TherRv/Ther_Rvp` table. Four other sections in this FFS are HPET/APIC/MCFG tables rather than AML tables.
+
+A concrete example is raw section 10, SHA-256 `9de2611e1f2bf19a89748bceb0027efb6735981906c2770e5178900f327337a2`, OEM ID `Rtd3`, OEM Table ID `AdlSB3Rv`. Its disassembly contains External references to `VEND`, `DEID`, `P0DL`, and `P1SN`, with methods under the PEG1/PEGP graphics path. Observed uses include:
+- comparing `VEND` against NVIDIA (`0x10DE`) and AMD (`0x1002`) vendor IDs;
+- passing `VEND` and `DEID` to `NCHK`;
+- assigning `P1SN` to the local `SCLK` value;
+- calling `Sleep (P0DL)` in the graphics power-transition path.
+
+This confirms that at least one SSDT in FFS 439 consumes several fields that the DSDT declares inside TPNV, in a PEG graphics Runtime D3/power-management context. It does not prove that this particular table is loaded on the current machine; the FFS contains multiple platform variants.
+
+### Revised assessment
+
+- **Confirmed:** TPNV's member fields are not touchpad controls merely because the region name starts with `TP`. At least some members are consumed by SSDT graphics/PEG code.
+- **Confirmed:** FFS 289/290 contain AMD/hybrid-graphics reference SSDTs that use `MXD*`, `EBAS`, and `HYSS` in graphics paths.
+- **Confirmed:** FFS 439 contains platform Runtime D3/PEG SSDTs that use `VEND`, `DEID`, `P0DL`, and `P1SN` in graphics paths.
+- **Unknown:** which of these FFS table variants are installed/loaded on this exact X1504VAP BIOS boot, and which runtime values are written by firmware or a Windows driver.
+- **Not established:** any relationship between TPNV and the I2C touchpad `\\_SB.PC00.I2C1.TPD0`, the GNVS touchpad fields `TPDT/TPDM`, or the confirmed ATKD `SPTP` touchpad-toggle path.
+
+The static evidence now shifts the TPNV investigation away from touchpad control and toward identifying the selected graphics/Runtime D3 SSDT and the writer of its shared configuration fields.

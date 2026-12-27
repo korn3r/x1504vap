@@ -100,11 +100,11 @@ The namespace dump identifies the following notable regions.
 |---|---|---:|---:|---|
 | `GNVS` | SystemMemory | `0x73E57000` | `0xD1A` | Large global firmware data area |
 | `SANV` | SystemMemory | `0x73EFE598` | `0x1BC` | Graphics/platform-related fields |
-| `TPNV` | SystemMemory | `0x73E5D000` | `0x3F` | Touchpad-related named data fields |
+| `TPNV` | SystemMemory | `0x73E5D000` | `0x3F` | 23 fields; no DSDT consumers found; purpose unknown |
 | `CPNV` | SystemMemory | `0x73CE8000` | `0x20` | Contains the `NTPB` field |
-| `SBNV` | SystemMemory | `0x73E5E000` | `0x08` | Contains fields `PIRA` through `PIRH` |
+| `SBNV` | SystemMemory | `0x73E5E000` | `0x08` | PCI interrupt-link state for `LNKA`–`LNKH` |
 | `PNVA` | SystemMemory | `0x73EFE198` | `0x37A` | Large platform configuration and device data area |
-| `ABNV` | SystemMemory | `0x73E42000` | `0x16` | Contains `AB*` fields |
+| `ABNV` | SystemMemory | `0x73E42000` | `0x16` | Eight fields; no DSDT consumers found; purpose unknown |
 | `WMIA` | SystemMemory | `0x73EF5000` | `0x9000` | WMI-related operation region |
 | `EXBU` | SystemMemory | `0x73EFEF98` | `0x4B` | Contains firmware and device-related fields |
 | `PWMR` | SystemMemory | `0xFE000000` | `0x1E30` | Contains numerous hardware-related fields |
@@ -170,6 +170,15 @@ The presence of a field in GNVS does not establish that the associated feature i
 
 The field names suggest that this region contains graphics and platform-related information. Individual field meanings should be established from their ASL definitions and usage rather than inferred from names alone.
 
+### 4.3.1 PCI Interrupt-Link State (`SBNV`)
+
+`SBNV` is an eight-byte SystemMemory region containing `PIRA`–`PIRH`. The corresponding fields are used by PCI Interrupt Link Devices `LNKA`–`LNKH` (`_HID = PNP0C0F`) in `_STA`, `_CRS`, `_DIS`, and `_SRS`. Each byte therefore stores the AML-visible state for one interrupt-link device. The current active-table base is `0x73E5E000`; an older checked-in DSDT source snapshot contains `0x73E6E000`, so use the current-boot mapping for the address.
+
+### 4.3.2 Unresolved NVS Regions (`TPNV` and `ABNV`)
+
+`TPNV` contains 23 fields across 63 bytes, while `ABNV` contains eight fields across 22 bytes. A full word-boundary scan of the checked-in DSDT found each of their FieldUnit names only at its declaration; no DSDT method consumer was found. `HYSS` is also declared as an External in two indexed SSDT disassemblies, but neither file contains an actual field access. Their purpose and external firmware/driver consumers remain unknown. In particular, the `TP` prefix does not establish a touchpad-control role; do not conflate TPNV with the separate GNVS `TPDT/TPDM` configuration or the ATKD touchpad-toggle path.
+
+The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).
 ### 4.3 Platform Configuration Data (`PNVA`)
 
 `PNVA` is another large SystemMemory operation region.

@@ -511,3 +511,8 @@ The fourth direct InstallPpi descriptor at `0x13688` resolves to GUID `4EABCD09-
 ### Additional candidate triage: SiInitPreMemFsp, RstVmdPeim, UfsBlockIoPei (2026-12-28)
 
 The remaining scanner rows in these modules were reconciled: SiInitPreMemFsp's row includes the known InstallPpi wrapper body plus interface-method calls; RstVmdPeim's two rows are interface methods; UfsBlockIoPei has one interface method and one wrapper body with no direct call/jump reference found. No new target-PPI publication path was established. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#additional-unresolved-installppi-candidate-triage-2026-12-28).
+
+
+### PlatformInitPreMem unresolved-candidate reconciliation (2026-12-28)
+
+Three unresolved rows reduce to one InstallPpi wrapper body and two methods on LocatePpi-returned interfaces. The PEIM's previously audited InstallPpi descriptors remain non-target; no new target publisher path was found. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#platforminitpremem-unresolved-candidate-reconciliation-2026-12-28).

@@ -682,3 +682,7 @@ Constructor 0xFFCF2B37 explicitly sets object flag 0x08: it pushes mask 0x08 and
 ### CmosPei flag 0x02 provenance and boot-mode split (2026-12-28)
 
 A full scan of immediate mask-0x02 operations shows that CmosPei sets this flag only after a successful target-GUID LocatePpi on the ordinary boot-mode path, by calling `+0xA2(0x02)` on the interface pointer returned by LocatePpi. A failed LocatePpi leads to local-object construction; the constructor sets 0x08 but not 0x02, so the normal conditional InstallPpi gates remain relevant. When GetBootMode returns EFI_UNSUPPORTED, the 0x02 setter is bypassed and the code follows the separate NotifyPpi path. [Full branch and state analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-flag-0x02-provenance-and-locateppi-reuse-state-2026-12-28).
+
+### CmosPei EndOfPei callback and upstream PPI lookup (2026-12-28)
+
+The first CmosPei target-PPI lookup at `0xFFCF25A7` is inside callback `0xFFCF2565` registered through a `NotifyPpi` descriptor for `EFI_END_OF_PEI_PHASE_PPI_GUID` (`F894643D-C449-42D1-8EA8-85BDD8C65BDE`). The callback looks up the AMI CMOS Access PPI and, on success, passes the returned context to the private GUID-HOB builder. This separates the EndOfPei consumer path from the PEIM entrypoint's initial lookup at `0xFFCF2C06`. [Full descriptor, callback, and evidence analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-endofpei-notification-callback-resolves-the-first-locateppi-path-2026-12-28).

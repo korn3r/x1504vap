@@ -3633,3 +3633,27 @@ A recheck of all direct code references in `NvramPei` (SHA-256 `6170359dd2e9b379
 Therefore, the mere presence of the target GUID bytes in `NvramPei` does **not** establish that the module calls `LocatePpi` for that GUID or publishes it. The apparent eight-byte discrepancy between the target literal and the `0xFFCD4724` LocatePpi argument must be resolved from the actual `.data` bytes/descriptor layout before assigning that reference. Current classification: **Observed** target GUID literal in NvramPei data; **Unknown** whether any code path references it.
 
 For comparison, `CmosPei` has a direct, confirmed `LocatePpi` call at `0xFFCF25A7` passing `0xFFCF3D70`, exactly the target GUID address (`.data` base `0xFFCF3D48` + `0x28`). Its second target lookup is at `0xFFCF2C06`. The returned interface is called through offsets `+0xB6` and `+0xA2` at `0xFFCF25BB` and `0xFFCF25C4`, respectively. These offsets remain unnamed interface methods; the calls are direct evidence that CmosPei consumes the target PPI.
+
+
+## NvramPei target-GUID data xref correction (2026-12-28)
+
+The user-provided raw dump of NvramPei `.data` bytes at offset `0xD0` resolves the earlier eight-byte discrepancy.
+
+At `.data` offset `0xE0`, the bytes are:
+
+```
+86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81
+```
+
+This is the EFI in-memory byte order of target PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The current NvramPei `.data` base is `0xFFCD4644`, so offset `0xE0` resolves to VA `0xFFCD4724`.
+
+The `LocatePpi` call at `0xFFCD2398` passes `0xFFCD4724` as its GUID argument. Therefore:
+
+- **Confirmed:** NvramPei calls `LocatePpi()` for target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- **Confirmed:** the target GUID begins at `.data` offset `0xE0`, not `0xE8`.
+- **Retracted:** the previous “eight-byte mismatch / xref unresolved” caveat was caused by an incorrect offset interpretation and is superseded by this byte-level confirmation.
+- **Still not established:** NvramPei is the provider. Its inspected `InstallPpi` descriptors at `0xFFCD301F` publish two different GUIDs, not the target.
+
+The adjacent bytes at `0xF0` begin another GUID-like value and must be treated as a separate data object unless further references establish a relationship.
+
+Evidence: user-provided output saved as `touchpad/nvrampei-data-xref-20261228.txt`.

@@ -2671,3 +2671,34 @@ Classification:
 - Confirmed: current and backup images agree on all four descriptors.
 - Confirmed: the other identified wrapper calls are ReInstallPpi, LocatePpi, or NotifyPpi, not additional InstallPpi publications.
 - Not established: PeiCore publishes the target AMI CMOS Access PPI.
+
+
+## SbPei (FV_BB current and backup): slot-+0x18 candidates are object methods (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904` (TE, IA-32; module path names SbPei).
+- FV_BB_BACKUP SHA-256: `bd38c71c76616a039edc21bbcc0b5acbc4025335bcfc1514a15e4e71259766cb`.
+
+### Candidate validation
+The whole-image candidate scanner reported two slot-`+0x18` call sites in each image. In the current image:
+- `0xFFCB0475`: EAX is loaded from [EBX], then the code calls [EAX+0x18] with EBX and pointer `0xFFCB10B8` as arguments.
+- `0xFFCB04F2`: EAX is again loaded from [EBX], then [EAX+0x18] is called with pointer `0xFFCB10FC` and EBX.
+- The adjacent call at `0xFFCB04FD` uses [EAX+0x24] with pointer `0xFFCB10C4`; it is also an object/interface method call.
+
+These calls use an object vtable obtained from [EBX], not the PEI Services table recovered from the IDTR area. They are not InstallPpi or NotifyPpi table calls.
+
+### PEI Services operations observed
+The module does contain SIDT-based PEI Services accessors. Inspected calls use:
+- `+0x20`: LocatePpi (for example `0xFFCB0B7F`);
+- `+0x28`: GetBootMode (for example `0xFFCB0C30`);
+- `+0x30`: GetHobList (for example `0xFFCB0EAC`);
+- `+0x80`: another PEI Services table entry at `0xFFCB0BA9`, semantic identity not assigned here.
+
+No SIDT-derived PEI Services call to slot `+0x18` (InstallPpi) was found in the inspected current-image disassembly. The backup candidate sites have the same object-vtable call pattern at relocated addresses `0xFF962475` and `0xFF9624F2`.
+
+Classification:
+- Confirmed: the two scanner-reported slot-+0x18 calls in current SbPei are object/interface method calls, not PEI Services InstallPpi.
+- Confirmed: the backup copies preserve the same call pattern.
+- Observed: the inspected PEI Services accessors use slots +0x20, +0x28, +0x30, and +0x80; no InstallPpi slot +0x18 call was identified.
+- Not established: SbPei publishes the target AMI CMOS Access PPI.
+- Bounded negative: no InstallPpi publication path was identified in the inspected current/backup SbPei disassembly; this is not a proof about unrelated firmware images or runtime-generated paths elsewhere.

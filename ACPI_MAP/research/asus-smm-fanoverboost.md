@@ -207,7 +207,9 @@ A separate DSDT route now identifies an ACPI-side trigger for the AsusWmiAtkDxeS
 
 **Important namespace distinction:** the DSDT also has a different root-scope \ASMI method near source line 133950. It writes a different SMCM field with command 0xCE; it is not \_SB.ASMI and is not the SMI-0xAB path above. The DBGR call to root ASMI(0xCF) is likewise separate. The ANVI code after its unconditional Return (0xFFFFFFFE) is unreachable and is not counted as a live ASMI callsite.
 
-**Evidence boundary:** the ACPI method-dispatch-to-SMI-0xAB path is confirmed statically. The exact Windows/WMI client that invokes selector MWGF, and the meaning of Device IDs 0x00010016 / 0x0006001F, remain Unknown. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly did not find literal MWGF or these two values; this is bounded to those artifacts. No direct ECW2 address or command 0xC1 appears in this path so far.
+**Windows exposure:** the archived WMI method inventory `touchpad/wmi-output.txt` lists `MWGF` among the methods of class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`). Thus the method is exposed through the Windows WMI class. The inventory does not include its parameter signature or identify a calling process. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly found no literal MWGF or the two Device IDs; this is bounded to those artifacts.
+
+**Evidence boundary:** the ACPI method-dispatch-to-SMI-0xAB path is confirmed statically and MWGF is present in the Windows WMI method inventory. Whether MyASUS/AsusOptimization actually invokes it, and the meanings of Device IDs 0x00010016 / 0x0006001F, remain Unknown. No direct ECW2 address or command 0xC1 appears in this path so far.
 
 ### 5.6 DSDT support probe, actual DSTS/DEVS callbacks, and the 3DDA protocol
 

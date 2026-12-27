@@ -18,7 +18,7 @@ AsusAtkWmi_WMNB.DEVS → checks device ID 0x00100013 → calls SPTP(Control_stat
 
 For SPTP(2), when OSYS >= 0x07DC, AML writes fixed values to EC addresses 0x0470–0x047A and calls ECXT(0xC1, 0x0B, Zero, Zero, Zero, Zero).
 
-The physical meaning of these EC writes and the EC command is not yet established. Do not label SPTP(2) a toggle solely from its name or from the current failed WMI test.
+The physical meaning of these EC writes and the EC command is not yet established. However, the successful runtime experiment below independently confirms that the complete `DEVS(0x00100013, 2)` path toggles touchpad input on this machine.
 
 ## WMI metadata observed
 
@@ -52,7 +52,7 @@ A previous IRP capture showed a request to \Device\ATKACPI through \Driver\ATKWM
 - Decoded: signature DEVS, payload length 8, device/method ID 0x00100013, argument 2
 - Output buffer began with 01 00 00 00; IOSB.Information was 0x400.
 
-The same request was observed for the MyASUS UI action identified by the user as OFF and for the subsequent action identified as ON. This is compatible with a toggle-like operation but does not prove that the AML command itself toggles the device.
+The same request was observed for the MyASUS UI action identified by the user as OFF and for the subsequent action identified as ON. The independent successful PowerShell experiment now confirms that the corresponding `DEVS(0x00100013, 2)` AML path toggles touchpad input.
 
 ## PnP observations
 

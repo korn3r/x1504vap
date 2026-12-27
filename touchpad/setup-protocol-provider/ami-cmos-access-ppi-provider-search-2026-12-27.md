@@ -2501,3 +2501,31 @@ Classification:
 - Not established: CrbPei publishes the target AMI CMOS Access PPI.
 
 This closes the CrbPei InstallPpi descriptor audit for the current/backup pair. It does not prove that the target provider is absent from FV_BB or other volumes.
+
+
+## CapsulePei (FV_BB current and backup): InstallPpi registration audit (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `98049a1a3786eee1521a2acda83e9b5e820ff4fb0b95fbb7dcefdb8cfd74ec27` (TE, IA-32; metadata source path names CapsulePei).
+- FV_BB_BACKUP SHA-256: `0109fa29f62cb1577b1aef8470271d55c0b23a3a40aa50aa45bc175d823e0d18` (TE, IA-32; corresponding backup image).
+
+### InstallPpi wrapper and caller
+
+- Current helper at `0xFFCAA937` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls table slot `+0x18` at `0xFFCAA953`.
+- Direct caller at `0xFFCAA107` sets ECX to descriptor pointer `0xFFCAAE44` and calls the helper.
+- Descriptor at `0xFFCAAE44`: flags `0x80000010`, GUID pointer `0xFFCAAE50`, interface pointer NULL.
+- GUID bytes at `0xFFCAAE50`: `2B 90 6E 2A F3 F1 75 42 BC 7B 40 FD 4B 54 81 E7`.
+- Decoded GUID: `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`.
+- The GUID is not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Backup cross-check
+
+- The corresponding backup descriptor is at `0xFF95CE44`, with flags `0x80000010`, GUID pointer `0xFF95CE50`, and NULL interface.
+- GUID bytes at `0xFF95CE50` decode to the same `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`.
+
+Classification:
+- Confirmed: CapsulePei calls PEI Services InstallPpi with one terminating descriptor in the current image.
+- Confirmed: the descriptor interface pointer is NULL and its GUID is `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`.
+- Confirmed: current and backup images agree on the descriptor and GUID.
+- Confirmed: this GUID differs from the target AMI CMOS Access PPI.
+- Not established: CapsulePei publishes the target AMI CMOS Access PPI.

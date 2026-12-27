@@ -131,3 +131,42 @@ A second, more directly Raptor Lake-labelled candidate is raw section 18, SHA-25
 - **Not established:** any relationship between TPNV and the I2C touchpad `\\_SB.PC00.I2C1.TPD0`, the GNVS touchpad fields `TPDT/TPDM`, or the confirmed ATKD `SPTP` touchpad-toggle path.
 
 The static evidence now shifts the TPNV investigation away from touchpad control and toward identifying the selected graphics/Runtime D3 SSDT and the writer of its shared configuration fields.
+
+
+## Runtime ACPI inventory correlation (2026-12-27)
+
+The current Linux inventory supplied by the user contains 13 SSDTs. Relevant entries:
+
+| Runtime file | OEM ID / Table ID | Length | SHA-256 |
+|---|---|---:|---|
+| SSDT6 | `_ASUS_ / AdlP_Rvp` | 8,116 | `305625c5b2c079e16603f3d85cba8a8562a40674ad1ce4939e824332378001ac` |
+| SSDT7 | `_ASUS_ / Ther_Rvp` | 7,816 | `c31ed78072ff8e38192c1a8ac227a2e99049504bcf68d17a924efc4634f13ceb` |
+| SSDT11 | `INTEL / xh_adlLP` | 3,573 | `1957cfbae71033f85c76ef9fca4945123ce21557e34a504dd11598ca698c5b5f` |
+
+No `Rtd3/Rpl*` table appears in this runtime inventory. Thus the Raptor Lake-labelled `RplSBRvp` table in FFS 439 is a firmware candidate, not an observed loaded table in this boot. The runtime set includes Alder Lake-labelled ASUS tables (`AdlP_Rvp`, `Ther_Rvp`) and Intel `xh_adlLP`; OEM Table IDs are descriptive firmware metadata and do not alone establish CPU compatibility or the exact selection policy.
+
+### Exact SSDT11 match
+
+The runtime SSDT11 SHA-256 exactly matches FFS 439 raw section 29:
+- Source FFS GUID: `7E374E25-8E01-4FEE-87F2-390C23C606CD`
+- Raw section index: 29
+- Source SHA-256: `1957cfbae71033f85c76ef9fca4945123ce21557e34a504dd11598ca698c5b5f`
+- OEM ID / Table ID: `INTEL / xh_adlLP`
+- Length: 3,573 bytes
+
+This is byte-for-byte identity between the live SSDT11 binary and the extracted firmware section. The boot configuration separately records an SSDT11 override payload; the hash match does not establish whether the table was installed by firmware or supplied as an identical override.
+
+The matched SSDT11 disassembly contains USB/XHCI and connectivity-related namespace objects. A complete NameSeg scan found none of the TPNV member names (`MXD1`–`MXD8`, `EBAS`, `DGVS`, `DGVB`, `HYSS`, `VEND`, `DEID`, `P0DL`, `P1SN`). It is not a TPNV consumer.
+
+The checked-in disassemblies of active `SSDT6/AdlP_Rvp` and `SSDT7/Ther_Rvp` likewise contain no TPNV member names in executable AML. In SSDT6, `DEID`, `HYSS`, `P0DL`, `P1SN`, and `VEND` occur only as unused `External` declarations. They are not read or written by that table's AML body.
+
+### Updated runtime conclusion
+
+- **Confirmed:** the firmware image contains graphics/PEG SSDT variants that consume TPNV members.
+- **Confirmed:** the supplied current runtime inventory does not include an `Rtd3/Rpl*` table.
+- **Confirmed:** live SSDT11 is byte-identical to FFS 439 section 29 (`INTEL/xh_adlLP`) and does not consume TPNV.
+- **Observed in checked-in disassemblies:** active SSDT6 and SSDT7 contain no executable TPNV member accesses.
+- **Unknown:** whether another active SSDT among SSDT1–SSDT5 or SSDT8–SSDT10 consumes TPNV; the current evidence here does not establish a loaded TPNV consumer across all 13 tables.
+- **Unknown:** which firmware table-selection condition excludes or selects the Rtd3/Rpl variants, and who initializes/writes the TPNV block.
+
+The next static step is to scan all 13 live SSDT binaries (or their corresponding complete disassemblies) against the full 23-member TPNV NameSeg list, then compare any matches against the FFS variants. No runtime NVS writes are warranted.

@@ -352,3 +352,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI provider search — CrbPei audit (2026-12-27):** current and backup CrbPei images contain two dynamic and three static PPI publications; all five GUIDs are resolved and non-target. Current/backup data agree. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - **AMI CMOS Access PPI provider search — CapsulePei audit (2026-12-27):** current and backup CapsulePei images publish the same single terminating PPI descriptor, GUID `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`, with NULL interface. It is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+- **AMI CMOS Access PPI provider search — NvmeUnlockPei audit (2026-12-27):** current and backup NvmeUnlockPei images publish one dynamic PPI descriptor with GUID `62F52AED-F299-4167-8E94-EA619F0512AD` and a non-NULL interface. It is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

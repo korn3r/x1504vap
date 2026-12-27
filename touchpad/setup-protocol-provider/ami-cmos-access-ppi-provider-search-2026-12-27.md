@@ -3557,3 +3557,32 @@ These are triage observations only. An absence of a direct slot-`+0x18` pattern 
 3. Review the remaining small FV_BB images and then inspect dynamic descriptor sources (PCD/HOB/global structures) only where a concrete caller path references them.
 
 No new provider for AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is established by this inventory or triage.
+
+
+## Follow-up FSP-M/FSP-T disassembly triage (2026-12-28)
+
+### FspPcdInit — PEI Services consumer path, not an InstallPpi publisher
+
+Image SHA-256: `866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731`.
+
+The complete normalized disassembly contains a SIDT-based PEI Services lookup helper at `0xFFB38F7A`. It recovers the service-table pointer using the same firmware idiom documented earlier, then calls `[ECX+0x20]` at `0xFFB38FA1`. This is the established PEI Services `LocatePpi` slot. The main routine also calls `[EAX+0x28]` at `0xFFB38F57`, matching the already established `GetBootMode` slot. No InstallPpi slot-`+0x18` call or InstallPpi descriptor path was found in the complete 162-line disassembly.
+
+Classification: **Observed** PEI Services LocatePpi/GetBootMode consumer; no InstallPpi publisher identified in this image.
+
+### FSP-M C5BC module
+
+Image SHA-256: `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc`.
+
+The complete normalized disassembly (954 lines) has no SIDT instruction and no direct indirect-call pattern through `[reg+0x18]`. It contains an indirect call through `[EBP+0x14]` at `0xFFB30695`; the receiver's provenance and interface semantics are not established. No InstallPpi publication is confirmed. Treat the result as a bounded static triage, not proof that the image cannot participate in publication through an external helper.
+
+### FSP-T module 5B94...
+
+Image SHA-256: `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`.
+
+The complete normalized disassembly contains 413 call instructions and no SIDT instruction. The only far call observed in the initial call listing is at `0xFFC80BF5` (`call 0x0:0xffff00cf`); no direct `[reg+0x18]` indirect call was found. The purpose of the far call and the module's entry/PEI-service integration have not been established. This image remains a priority for entry-point and FSP-T interface analysis; it is not cleared as a provider solely by this call-pattern scan.
+
+### Updated status
+
+- Observed: FspPcdInit uses PEI Services LocatePpi (`+0x20`) and GetBootMode (`+0x28`); no InstallPpi path identified in its complete disassembly.
+- Observed: the C5BC and 5B94 images have no direct SIDT / slot-`+0x18` pattern in their normalized disassemblies; both remain bounded negatives only.
+- Unknown: the provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.

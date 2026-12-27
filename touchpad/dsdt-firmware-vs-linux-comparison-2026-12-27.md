@@ -352,7 +352,7 @@ This directly ties global `0xC4F8` to the DSDT `GNVS` OperationRegion, rather th
 
 ### Touchpad-field writes
 
-At disassembly addresses `0x65A5–0x6687), the module reads bytes/words from its own static data addresses and stores them through the same GNVS pointer `0xC4F8`:
+At disassembly addresses `0x65A5–0x6687`, the module reads bytes/words from its own writable `.data` globals and stores them through the same GNVS pointer `0xC4F8`:
 
 | GNVS offset | Active DSDT field | Source data address | Firmware instruction |
 |---:|---|---:|---:|
@@ -369,7 +369,7 @@ At disassembly addresses `0x65A5–0x6687), the module reads bytes/words from it
 | `0x412` | `FPTT` | `0xCB4B` | `0x6667–0x6674` |
 | `0x413` | `FPTM` | `0xCB4C` | `0x667A–0x6687` |
 
-The writes at `0x65A5–0x65C5` are direct firmware writes to the GNVS bytes that the active DSDT declares as `TPDT` and `TPDM`. The source operands are module data addresses, not AML assignments.
+The writes at `0x65A5–0x65C5` are direct firmware writes to the GNVS bytes that the active DSDT declares as `TPDT` and `TPDM`. The source operands are module `.data` addresses, not AML assignments.
 
 ### Current and historical GNVS bases
 
@@ -381,13 +381,13 @@ The writes at `0x65A5–0x65C5` are direct firmware writes to the GNVS bytes tha
 
 - **Confirmed (static firmware disassembly):** `AdvancedAcpiDxe` allocates an `EfiACPIMemoryNVS` page, stores the returned pointer in `0xC4F8`, and uses that pointer to patch the DSDT `GNVS` OperationRegion address and length.
 - **Confirmed (static firmware disassembly + active DSDT layout):** the same pointer is used for byte/word writes to GNVS offsets `0x40C` and `0x40D`, corresponding to `TPDT` and `TPDM`.
-- **Observed:** the source operands are static data locations `0xCB38` and `0xCB39`; disassembly references them as reads. The raw section bytes and section classification have not yet been extracted in this investigation.
-- **Unknown:** the actual values stored at `0xCB38` and `0xCB39`; whether these bytes are immutable defaults or are populated by another mechanism outside the disassembled module; and the exact callback/call path that reaches the field-population block.
+- **Observed:** the source operands are writable `.data` locations `0xCB38` and `0xCB39`; the raw PE bytes at both locations are zero. The static disassembly references each individual source address as a load; no direct store to those exact locations has been identified.
+- **Unknown:** whether these globals are populated at runtime through indirect or external initialization, what values they contain when copied, and the exact callback/call path that reaches the field-population block.
 - **Not established:** a runtime MyASUS touchpad toggle writing these GNVS fields. The confirmed MyASUS path remains ATKD `DEVS(0x00100013,2)` -> `SPTP(2)` -> ECW2 command `0xC1`; this firmware initialization path is a separate boot-time GNVS population mechanism unless further evidence links them.
 
-### Next static check
+### Next static checks
 
-Dump the PE section headers and bytes around `0xCB30–0xCB60` from the exact `AdvancedAcpiDxe/body.bin` in the original extraction tree. This will identify the source bytes and whether they reside in `.rdata` or writable data. No reboot or hardware write is required.
+The PE section and raw-byte inspection is complete. Remaining static work is to trace any runtime initialization or indirect writes to the writable source globals and to establish the call path/timing of the GNVS population block. No reboot or hardware write is required.
 
 ### AdvancedAcpiDxe source-data inspection (2026-12-27)
 
@@ -418,3 +418,10 @@ This corrects the earlier tentative description of the `0xCBxx` operands as poss
 - **Not established:** that runtime `TPDT`/`TPDM` are zero. The raw image's initial bytes alone do not prove the values at the time of the GNVS writes.
 
 The earlier “Next static check” request to dump the PE sections and source bytes is complete. The remaining work is to trace any initialization or writes to the writable source globals and establish the call path/timing of the GNVS population block. No reboot or hardware write is required for that static analysis.
+
+
+### Cross-check against the observed runtime GNVS values (2026-12-27)
+
+A previously recorded runtime observation reports `TPDT = 0x05` and `TPDM = 0x00` in root-scope GNVS. This differs from the zero bytes found at the corresponding source globals in the extracted PE image. Therefore, the raw PE contents cannot be treated as the final runtime values. At least one of the following remains possible: the source globals are populated before the copy block runs; the copy block is not the final writer of these GNVS fields; or the runtime observation comes from a different initialization state/snapshot. The current evidence does not distinguish these cases.
+
+The observed runtime `TPDT=0x05` is consistent with the active DSDT path that selects `ASUP1301` when `TCTP=0x08`, but it does not identify which firmware component supplied the value.

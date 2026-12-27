@@ -84,3 +84,48 @@ This confirms the target GUID and interface pointer are paired in the actual pro
 ## Next static target
 
 Inspect the complete FFS 447 interface methods at `+0x10), `+0x20), `+0x122), and `+0x12A), especially the bodies assigned by the object initializer at RVA `0xC28). Trace their callees and data sources before assigning hardware/SMM semantics. No runtime invocation or direct EC/NVS write is justified.
+
+
+## Initial interface-method classification
+
+The fallback interface initializer at RVA `0xC28` assigns:
+- `+0x10 -> RVA 0x1A4C`;
+- `+0x20 -> RVA 0x1504`;
+- `+0x122 -> RVA 0x8EC` (stub into common method body at `0x80C`);
+- `+0x12A -> RVA 0x8F8`.
+
+### Method +0x10 (RVA 0x1A4C)
+
+The method receives the interface object in `RCX`, a 16-bit selector in `DX`, and an input byte in `R8B`.
+
+- For selectors `0x00–0x0E`, it calls helper `0xF6C` in write mode, passing the selector and a pointer to the saved input byte.
+- For selectors above `0x0E) but below `0x1000`, it queries object method `+0x132` with flag `0x80000), then follows a bounded selector/range path.
+- For selectors at or above `0x1000`, it searches a 16-bit selector table at object offset `+0xCC` (count at `+0xD4)); on a match it calls internal dispatcher/helper RVA `0x1350`.
+
+The ReadyToBoot commands `0x1230–0x1233` therefore use the selector-table/callback path, not the simple `0x00–0x0E` port-write branch. Their callback semantics remain unknown.
+
+### Method +0x20 (RVA 0x1504)
+
+This method receives an output-buffer pointer in `RDX`. It initializes a small response structure (including bytes `0x0E` and `0x0D`), calls helper `0xF6C` in read mode for selector `0x0E`, and stores the returned byte at response offset `+3`. It then queries several object methods/status selectors and assembles status bits in response byte `+4`. This matches the consumer's observed use of output byte `+4`, but does not assign semantic names to those bits.
+
+### Helper +0xF6C: table-driven port I/O
+
+The helper uses a descriptor array pointer at object offset `+0x18A` and a descriptor count at `+0x192` (initialized to 4). Each descriptor is 16 bytes. It searches descriptors by a selector range stored at descriptor offsets `+4` and `+6`.
+
+For a matching descriptor:
+- if the descriptor's function pointer at `+8` is non-null, the helper calls that callback;
+- otherwise it performs x86 `OUT` and, depending on direction, `IN` or another `OUT` using port numbers stored in the descriptor.
+
+This confirms a table-driven low-level I/O abstraction in the fallback interface. The actual port values and callback targets in descriptor data at image RVA `0x2390` have not yet been decoded. Do not equate this with ECW2 or EC RAM access: no such address is established by these instructions.
+
+### Updated evidence status
+
+- **Confirmed:** the fallback interface implements distinct selector-table dispatch and table-driven port-I/O paths.
+- **Confirmed:** consumer commands `0x1230–0x1233` go through the `+0x10` selector-table path.
+- **Confirmed:** method `+0x20` reads selector `0x0E` through the descriptor helper and constructs a response with status byte `+4`.
+- **Unknown:** exact I/O port values, descriptor callback meanings, command `0x1230–0x1233` semantics, and meanings of response bits.
+- **Not established:** any connection between this protocol and ECW2, EC firmware, or the SMM service path.
+
+### Next static step
+
+Decode the four 16-byte descriptors at RVA `0x2390` and the selector-to-callback table at object offsets `+0xCC/+0xD4). Then trace the functions selected for commands `0x1230–0x1233`. This can establish whether the ReadyToBoot setup operations are CMOS/port accesses, protocol callbacks, or a mixture; do not infer ECW2 access from the protocol's presence alone.

@@ -4979,9 +4979,10 @@ The `0xFFCF25A7` lookup is therefore specifically part of the EndOfPei callback'
 - **Confirmed:** in the `EFI_UNSUPPORTED` boot-mode branch, CmosPei registers an EndOfPei notification using the standard EndOfPei PPI GUID and callback `0xFFCF2565`.
 - **Confirmed:** the EndOfPei callback performs a second, independent LocatePpi for the AMI CMOS Access PPI and uses the returned interface as the source of the private HOB payload.
 - **Confirmed:** the callback does not itself contain a target-GUID InstallPpi call; its successful path consumes the located interface and builds the HOB.
-- **Inferred:** when the initial `BL=1` lookup did not provide a usable interface, this callback gives CmosPei a later opportunity to find an instance published by another PEIM during the remaining PEI dispatch.
+- **Inferred:** when the second-invocation lookup did not provide a usable interface, the EndOfPei callback gives CmosPei a later opportunity to find an instance that may have been published by another PEIM before the notification fires. If the first CmosPei invocation published its own instance, that is the simpler expected source.
 - **Unknown:** whether the callback actually ran, whether its later LocatePpi succeeded on this BIOS boot, and which PEIM supplied the instance if it did.
-- **Unknown:** whether the located interface in this callback is a separate provider's object or an object already registered by CmosPei earlier in the same boot.
+- **Inferred:** if the first CmosPei invocation published its target PPI, the later EndOfPei callback is expected to find that same CmosPei-owned instance.
+- **Unknown:** whether an additional PEIM can publish a separate target instance on an alternate path.
 
 ### Evidence
 
@@ -5004,7 +5005,7 @@ After resolving the EndOfPei callback, a repository code search was run against 
 - **Confirmed:** the EndOfPei callback at `0xFFCF2565` is a consumer path used in the `EFI_UNSUPPORTED` boot-mode branch; it looks up the target PPI and feeds the returned context into the private HOB builder.
 - **Unknown:** whether a distinct PEIM publishes the target PPI in the `EFI_UNSUPPORTED` branch, or whether the lookup finds an instance installed by another earlier path.
 - **Next static target:** inspect the PEI image inventory for alternate initializers/copies of the CmosPei context layout and trace the target PPI's method-table contract, rather than repeat literal-GUID searches.
-## EFI_UNSUPPORTED branch adopts and reinitializes the located interface storage (2026-12-28)
+## RegisterForShadow second invocation adopts and reinitializes the located interface storage (2026-12-28)
 
 A deeper trace of the `BL=1` path corrects the interpretation of the successful target-PPI lookup. The located interface is not merely consumed unchanged: CmosPei passes the returned interface address to its own constructor and overwrites its method table and private extension fields.
 

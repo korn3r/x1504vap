@@ -980,3 +980,9 @@ The unresolved external-method warning in iASL is a symbolic-disassembly limitat
 ## 4.82 Reproducible DSDT changed-byte grouping tool (2026-12-27)
 
 Added `touchpad/tools/compare-dsdt-aml-bytes.py` (commit `b618c38`). It independently validates both iASL `-vt` listings against the BIOS and active DSDT binaries, then groups differing bytes and reports file offsets, AML-relative offsets, surrounding bytes, and the corresponding `-vt` row. The tool supports exact byte-to-disassembly correlation but is not an AML semantic parser. See the run command in the [DSDT comparison record](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).
+
+## 4.80 Cross-module main GNVS offset scan (2026-12-27)
+
+A bounded search of 112 PE/TE images with module names matching `IoSec`, `Security`, `Platform`, `Setup`, `Wmi`, `Smm`, or `Acpi` searched disassemblies for literal memory operands at `+0x40C`/`+0x40D`. The only confirmed stores through the known main-GNVS pointer remain `AdvancedAcpiDxe` at `0x65B2` (`TPDT`) and `0x65C5` (`TPDM`). Other hits were stack/local-structure offsets or unrelated RIP-relative displacements. This does not exclude computed/bulk-copy writes or modules outside the selected set; it is a bounded negative result.
+
+**Detailed evidence:** [cross-module GNVS offset scan](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md#cross-module-literal-gnvs-offset-scan-2026-12-27).

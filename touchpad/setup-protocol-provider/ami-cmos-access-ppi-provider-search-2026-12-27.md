@@ -1327,3 +1327,13 @@ Classification:
 - Unknown: whether the corresponding functionality exists under another module name, is located in a different firmware volume, or was not exported into the archive.
 - Do not infer that SMBIOS PEI functionality is absent from firmware. Next enumerate all archived images sourced from `FV_BB_AFTER_MEMORY_WRAPPER` and inspect their actual module names / PEI image records, rather than continuing to search for the absent literal name.
 
+## FV_BB_AFTER_MEMORY_WRAPPER source-field lookup
+
+A manifest filter for the literal substring `FV_BB_AFTER_MEMORY_WRAPPER` in `source_example` returned `UNIQUE_RECORDS: 0`.
+
+Classification:
+- Observed: the manifest's `source_example` field has no matching record for that exact volume label.
+- Unknown: whether the volume label is represented differently, stored in another manifest field, or absent from this archive's manifest.
+- This is a source-label lookup negative only; it does not establish that the firmware volume or its PEI modules are absent.
+
+Next step: inspect manifest keys and representative values, then enumerate all values containing `FV_BB` across every string field. Do not assume `source_example` contains the extracted directory name.

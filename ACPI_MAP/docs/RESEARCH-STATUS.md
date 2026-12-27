@@ -931,3 +931,14 @@ The `GNVS` image (FFS file 160, PE entrypoint RVA 0x370) and `GNVSmm` image (FFS
 Further exact-GUID scans found `AsusIoSecInterface`, `AsusSampleDxeWrapperPkg`, and `AsusSampleSmmWrapperPkg` consuming the shared EXBU protocol. `AsusIoSecInterface` writes `WLDP` (+0x19) and `BTDP` (+0x1A); the two sample wrapper modules set `KBLC` (+0x17) to 0x80 and `KBLV` (+0x18) to 1. This supplements the earlier mappings: `FSMI` (+0x0E)/`ALPR` (+0x0F), `EDID` (+0x1F), `WNVA–WNVD` (+0x23–+0x2F), and `AII0/AII1` (+0x37/+0x3B). The field `TPME` is at +0x1B and is read by AML, but no direct writer to +0x1B was found in the currently scanned protocol consumers. The negative result is bounded to those scanned modules.
 
 **Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+## 4.78 Active DSDT raw-byte map and GNVS address correction (2026-12-27)
+
+A privileged raw comparison of the active DSDT and the BIOS FFS template confirms 68 differing byte positions: one checksum byte and 67 AML-body bytes. Both tables are 704,976 bytes. Active SHA-256: `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`; firmware-template SHA-256: `c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842`. The AML differences occur in compact clusters, not throughout the table.
+
+The active DSDT encodes GNVS at `0x73E57000`, length `0x0D1A` (AML-relative offsets `0x98C5–0x98CA`). The BIOS template has placeholder values at these positions. The active address lies within the kernel-reported ACPI NVS range `0x73E11000–0x73EFEFFF`; the DSDT itself is logged at `0x73D5C000`. The older runtime note `GNVS=0x73E67000` is not confirmed for this boot and must not be used as the current GNVS base. Its provenance remains unresolved.
+
+Other populated active mappings include PPIM `0x73EFEC98/0x1C`, SANB `0x73EFE598/0x1BC`, TPNB `0x73E5D000/0x3F`, CNVB `0x73CE8000/0x20`, SBNV `0x73E5E000/0x08`, PNVA `0x73EFE198/0x37A`, ABNV `0x73E42000/0x16`, and EXBU `0x73EFEF98/0x4B`. EXBU's EndOfDxe patch mechanism is independently documented in the auxiliary NVS analysis.
+
+The raw byte offsets and detailed evidence are recorded in [the DSDT firmware comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md). Exact AML-object attribution for every remaining cluster is pending; the next step is an AML-offset-aware listing/disassembly. The raw comparison alone does not establish which firmware phase writes each value.

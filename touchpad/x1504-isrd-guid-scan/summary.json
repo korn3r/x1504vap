@@ -1,0 +1,15 @@
+{
+  "root": "/home/u/code/x1504vap315-all-extract",
+  "files_scanned": 11399,
+  "bytes_scanned": 298619410,
+  "unreadable_count": 0,
+  "hit_count": 63,
+  "targets": {
+    "PiSmmCpuDxeSmm": "A3FF0EF5-0C28-42F5-B544-8C7DE1E80014",
+    "DgrReleaseSpsSmmEntryPoint": "7C7D635B-8B9C-463C-9F7F-91F60906848F",
+    "DgrReleaseSps": "7134E3EE-7FA6-4489-87A7-AE38984EAED8",
+    "PpamPlatformSmm": "91D211BF-37C2-495A-8DF7-9546BD2555C0",
+    "SmmResourceConfigProtocol": "A37FC2D2-822D-4A63-9C42-BEB1D6EE8539"
+  },
+  "note": "Stored bytes and paths only; nested archives were not decompressed."
+}

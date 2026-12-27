@@ -1096,3 +1096,41 @@ The 13 decoded static descriptor GUIDs from this module remain:
 - **Confirmed:** SiInitPreMemFsp has 18 direct wrapper calls, including four runtime-built descriptors whose GUIDs are all decoded above; all are non-target.
 - **Confirmed:** the four dynamic SiInitPreMemFsp GUIDs are fixed image-data references, not HOB/PCD/runtime-array-sourced GUID values.
 - **Unknown:** target AMI CMOS Access PPI provider remains unidentified. These two modules no longer contain unresolved InstallPpi descriptor GUIDs in the reviewed current-image call inventory.
+
+
+## Caller inventory for CmosDxe protocol methods (2026-12-28)
+
+Target protocol: `9851740C-22E0-440D-9090-EF2D71C251C9`. The inventory below separates the external consumer from CmosDxe's own ReadyToBoot self-use. It is based on the archived FFS 447 and FFS 474 PE32 disassemblies and the earlier firmware-wide target-GUID scan (380 PE32+ images).
+
+### External consumer: FFS 474 AsusSetupReserveVariableItem
+
+FFS 474 PE32 SHA-256: `b74014a038d6a1de97886681c9125488760c02e4b8d82823c37f20261dbb8a61`.
+
+At RVA `0x47A–0x488`, FFS 474 passes the target protocol GUID (RVA `0x1F70`) and callback address (RVA `0x1990`) to helper RVA `0x1D58`. The helper:
+- calls Boot Services `CreateEvent` at table slot `+0x50`, with event type `0x200`, notify TPL `8`, and callback RVA `0x1990`;
+- if event creation succeeds, calls `RegisterProtocolNotify` at Boot Services slot `+0xA8`, passing the target GUID, event handle, and registration-key output pointer.
+
+Callback RVA `0x1990` then calls `LocateProtocol` at Boot Services slot `+0x140` for the same GUID. If successful, it invokes the returned protocol interface method at offset `+0x20` with a four-byte output buffer. It tests bits `0x04` and `0x20` in output byte `+4`; if either bit is set, it updates its own local state via helper RVA `0x1590` with `CL=2`.
+
+Therefore the only confirmed external use of the CmosDxe interface in FFS 474 is a status query through method `+0x20` (implementation RVA `0x1504`). This callback does not invoke methods `+0x08` or `+0x10`, does not pass CMOS selectors `0x45` or `0x46`, and does not itself establish a CMOS write.
+
+### CmosDxe's own ReadyToBoot callback
+
+FFS 447 `CmosDxe` registers a ReadyToBoot event from its main initialization routine at RVA `0x4F0–0x522`, with callback RVA `0x718`. That callback:
+- locates the same protocol GUID at RVA `0x728–0x737`;
+- calls interface method `+0x20` at RVA `0x741–0x749` and tests status bits in output byte `+4`;
+- if the status gate passes, calls interface method `+0x10` four times with selectors `0x1230`, `0x1231`, `0x1232`, and `0x1233`, and `R8D=0` (RVA `0x758–0x7A1`).
+
+The implementation of method `+0x10` is RVA `0x1A4C`. For selector values >=`0x1000`, it searches the HOB-provided selector array at object `+0xCC` (count `+0xD4`) and dispatches a matching encoded descriptor through RVA `0x1350`. These values `0x1230–0x1233` are CmosDxe API/token selectors; they must not be equated with physical CMOS byte offsets `0x30–0x33` or `0x45–0x46`.
+
+Within CmosDxe's status-building method RVA `0x1504`, internal calls through interface method `+0x08` read selectors `0x1230`, `0x1232`, `0x1233`, and `0x1231` (RVA `0x15B8–0x1618`). This is internal self-use of the locally initialized interface, not a second external consumer.
+
+### Bounded caller conclusion
+
+- Confirmed: FFS 474 registers for notification of protocol `9851740C-22E0-440D-9090-EF2D71C251C9`, then locates it and calls only method `+0x20` in the callback path.
+- Confirmed: FFS 447 CmosDxe's own ReadyToBoot callback calls `+0x20`, then conditionally writes token selectors `0x1230–0x1233` through `+0x10`.
+- Confirmed: no explicit `0x45` or `0x46` selector is passed by either caller in these traced paths.
+- Unknown: whether HOB-provided descriptors behind token selectors `0x1230–0x1233` ultimately reference physical CMOS offsets `0x45` or `0x46`; this requires decoding the CmosPei-produced HOB descriptor payload and its token-to-selector mapping.
+- Bounded negative: the prior target-GUID scan found only FFS 447 CmosDxe and FFS 474 AsusSetupReserveVariableItem among the scanned 380 PE32+ images. This does not rule out indirect use through a copied interface pointer, another firmware volume, or runtime-generated data.
+
+Evidence: FFS 474 `disassembly.txt` RVA `0x47A–0x488`, `0x1D58–0x1DA9`, `0x1990–0x19E2`; FFS 447 CmosDxe `pe32/disassembly.txt` RVA `0x4F0–0x522`, `0x718–0x7B9`, `0x1504–0x1618`, `0x1A4C–0x1B1A`.

@@ -4594,3 +4594,26 @@ CmosPei's only previously decoded InstallPpi descriptor remains GUID 5A6A93F4-29
 We now have a concrete implementation signature: a seven-entry interface prefix with PeiServices at +0 and method pointers at +4 through +0x18 in the exact AMI order. Future candidate analysis should identify function-local initialization of this prefix and then trace the owning object to an InstallPpi descriptor. Whole-image register aggregates are insufficient; generic structure copies and cryptographic/Tcg function tables are false positives.
 
 Evidence status: **Confirmed** — exact local field initialization, method target addresses, public-layout offset match, LocatePpi target call, and separate non-target InstallPpi descriptor. **Inferred** — the local object is an AMI-compatible implementation/adapter based on exact layout and matching method roles. **Unknown** — the PEIM that publishes the target GUID for other consumers.
+
+
+## AMI CMOS interface cluster scan results (2026-12-28)
+
+The uploaded `touchpad/ami-cmos-interface-clusters-20261228.jsonl` contains 47 image records and 351 sliding-window clusters. These are heuristic address windows, not proven functions or object lifetimes; many overlapping windows represent the same underlying instruction region.
+
+### Exact public-prefix triage
+
+- 161 cluster windows include writes to all seven public offsets (+0x00, +0x04, +0x08, +0x0C, +0x10, +0x14, +0x18). This count is inflated by overlapping windows and must not be interpreted as 161 objects.
+- Filtering for a plausible prefix shape — a register-sourced value at +0 and immediate code-address values at +4 and +8 — leaves only three clusters:
+  - Current CmosPei at 0xFFCF2B3A.
+  - Backup CmosPei at 0xFF9A4B3A.
+  - PeiPciePhyFwLoadingInit at 0x205D, which is a false positive: the stored constants are SHA-256 initial/state constants (for example 0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A), not method entry points.
+- The CmosPei current/backup clusters reproduce the already-decoded local AMI-compatible constructor: +0 is the PEI Services pointer, +4..+0x18 are the six public method pointers, and +0x20/+0x24 plus the higher offsets are CmosPei-specific extensions. The backup image is a relocated duplicate, not a second implementation.
+- Other full-prefix matches are structurally unrelated: TPM/crypto initialization constants, BIOS Guard objects, descriptor or interface records, and byte-oriented structures. A seven-offset address-window match alone is not an interface identity.
+
+### Provider-search result
+
+**Observed:** Across the 47 emitted image records, the only strong seven-field AMI-prefix initialization is the known CmosPei local constructor (current and backup copies). The one additional register-at-+0 / immediate-method-address pattern is a cryptographic false positive.
+
+**Not found in this scan:** A second AMI-compatible constructor that can be traced to an `InstallPpi` descriptor for `EFI_PEI_CMOS_ACCESS_GUID`. No new provider candidate is established. This remains a bounded negative result: the scanner only recognizes direct MOV writes in a 0x200-byte sliding address window and can miss copied templates, split initialization, helper-based writes, or descriptors assembled through other mechanisms.
+
+The target PPI publisher therefore remains **Unknown**. The CmosPei constructor is confirmed as a local adapter/fallback path, not evidence that CmosPei publishes the target PPI. The next useful path is to inspect PEIMs that may initialize or copy a descriptor/interface through helper routines and trace those objects into genuine PEI Services `InstallPpi` calls; do not repeat broad exact-GUID or generic offset scans.

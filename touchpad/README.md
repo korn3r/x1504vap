@@ -113,3 +113,23 @@ A full DSDT search found four literal ECXT(0xC1, ...) sites: the unreferenced ge
 The tracked firmware inventory contains no separately named EC/KBC firmware image or extraction directory. The PE/TE archive search found no direct `0xFE0D0700` reference. Two PegaPeim TE copies contain a nearby but different `0xFE0D0001` / `0xFE0D0000` reference; this is not evidence of an ECW2 or command-`0xC1` handler. The existing SMM routine at `0x2B30` remains an ECW1 read accessor only.
 
 **Limitation:** the complete external BIOS extraction tree is not checked in, and the PE/TE archive does not semantically decode all 10,801 non-PE/TE files. An opaque EC-related payload in that external tree is not excluded. Full inventory and evidence: [ECW2 consumer firmware search](ecw2-consumer-firmware-search-2026-12-27.md).
+
+## Next local firmware scan
+
+The external extraction tree `/home/u/code/x1504vap315-all-extract` is not checked into this repository. A read-only scanner is available at [`tools/scan-ecw2-firmware.py`](tools/scan-ecw2-firmware.py).
+
+Run on Gentoo:
+
+```bash
+python3 touchpad/tools/scan-ecw2-firmware.py \
+    /home/u/code/x1504vap315-all-extract \
+    --out /tmp/ecw2-scan-output
+```
+
+The scanner records SHA-256 and size for every scanned file, searches raw bytes for ECW1/ECW2 address encodings, selected EC RAM address fragments, and the exact 11-byte SPTP payload plus partial payload windows. It writes:
+
+- `ecw2-scan-summary.json` — counts, extension distribution, hit totals, unreadable files.
+- `ecw2-byte-hits.jsonl` — offsets and surrounding bytes for matches.
+- `ecw2-file-inventory.tsv` — relative path, size, and SHA-256 for each scanned file.
+
+The scan is read-only. Keep the output directory outside the input tree. This first pass searches stored bytes only; it does not decompress nested archives. A hit is a lead, not proof of a handler. Upload the three output files to `touchpad/ECW2-scan-20261227/` for correlation with the original extraction.

@@ -1150,3 +1150,20 @@ Updated classification:
 - Not established: any publication of AMI CMOS Access PPI by EnhancePeiVariable.
 
 This finding makes EnhancePeiVariable a downstream variable-service consumer rather than a leading candidate for the missing CMOS Access PPI publisher. The earlier triage note above should be read with this refinement: its status is no longer merely an unclassified variable-related PEIM.
+
+
+## CpuIoPei InstallPpi-slot candidate: descriptor GUID is non-target
+
+Current FV_BB image SHA-256: `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`.
+
+- Candidate call site: `0xFFCF721D`.
+- The code uses SIDT / `[IDTR.Base - 4]` to recover a PEI Services pointer, then calls slot `+0x18` with descriptor pointer `0xFFCF724C`.
+- The bytes at `0xFFCF723C` decode to GUID `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`.
+- The descriptor bytes at `0xFFCF724C` decode as flags `0x80000010`, GUID pointer `0xFFCF723C`, and a zero interface field.
+
+Classification:
+- Observed: a PEI Services slot-`+0x18` call candidate passes a descriptor containing a non-target GUID.
+- Unknown: whether the zero interface field is populated through another path or whether this call is a valid PPI publication as-is. Do not mark this as a confirmed publisher without resolving that field and the surrounding entry-point path.
+- Confirmed negative for this descriptor: its GUID is not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+This candidate is retained as a non-target lead because it may describe a low-level I/O service used elsewhere, but no relationship to AMI CMOS Access PPI has been proven.

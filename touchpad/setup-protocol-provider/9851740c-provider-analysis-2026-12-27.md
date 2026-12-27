@@ -759,3 +759,27 @@ The wrapper call at `0xFFCB7061` is confirmed by its local implementation: it re
 - **Confirmed:** five current-image InstallPpi callsites through the PEI Services wrapper; all five descriptor GUIDs decoded and non-target.
 - **Observed:** the 34 scanner rows overstate independent InstallPpi activity because many are unrelated interface-method calls and multiple entries are backup-image duplicates.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## PeiCore unresolved InstallPpi-candidate reconciliation (2026-12-28)
+
+The current `PeiCore` image in `FV_FSP_M` (SHA `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`) was reviewed to resolve its six v2-scan rows (three image copies / two unique code variants).
+
+- Candidate at `0xFFB34D43` is the inner call of a PEI Services InstallPpi wrapper at `0xFFB34D27`. Four direct callers pass descriptor pointers in ECX. Their descriptors decode as:
+
+| Caller VA | Descriptor VA | Descriptor GUID |
+|---|---|---|
+| `0xFFB31390` | `0xFFB36394` | `B9E0ABFE-5979-4914-977F-6DEE78C278A6` |
+| `0xFFB31419` | `0xFFB361FC` | `F894643D-C449-42D1-8EA8-85BDD8C65BDE` |
+| `0xFFB31896` | `0xFFB36318` | `8C8CE578-8A3D-4F1C-9935-896185C32DD3` |
+| `0xFFB318A0` | `0xFFB36294` | `5473C07A-3DCB-4DCA-BD6F-1E9689E7349A` |
+
+- Candidate at `0xFFB32004` is not a PEI Services call. It invokes `[EAX+0x18]` on a validated object whose fields include signature `0x50564650` ("PFVP") and version `0x00010030`; its receiver is that object, not the PEI Services table.
+
+The four confirmed PeiCore descriptors are all non-target. This closes the current-image InstallPpi wrapper callsites visible through this candidate path; it does not establish that no provider exists elsewhere.
+
+### Evidence classification
+
+- **Confirmed:** four PeiCore InstallPpi callsites and their descriptor GUIDs; all non-target.
+- **Confirmed:** `0xFFB32004` is an object-method call, not InstallPpi.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

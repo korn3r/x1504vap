@@ -2392,3 +2392,21 @@ Classification:
 - Unknown: whether either unresolved GUID or the descriptor embedded at EDI+4 is the target AMI CMOS Access PPI.
 
 Next data-only step: decode 16 bytes at current VAs 0xFFBCE4E0 and 0xFFBCE580 using the existing mapped-section reader, then inspect the caller setup leading into 0xFFB50F37 to determine the source and layout of EDI. No Windows reboot or runtime experiment is needed for these static checks.
+
+
+### SiInitPreMemFsp: dynamic descriptor embedded in an allocated object (2026-12-27)
+
+Further disassembly around the InstallPpi caller at 0xFFB50F37 shows:
+
+- The containing routine begins at 0xFFB50E6A. It allocates 0x1B8 bytes through helper 0xFFB46E93 at 0xFFB50E7F, and stores the returned pointer in EDI at 0xFFB50E89.
+- It passes EDI and EDX=[ESI+8] to helper 0xFFB50D7F at 0xFFB50E9E, then performs chipset/register setup before calling InstallPpi with EDI+4 at 0xFFB50F37.
+- Thus the descriptor is embedded at offset +4 in a runtime-allocated 0x1B8-byte object. Its fields are not yet decoded; the helper 0xFFB50D7F is the immediate next point to inspect for descriptor initialization.
+- The call at 0xFFB50E53 is an indirect method call through the PEI Services pointer recovered from the IDTR area, at table offset +0x1C. It is not the InstallPpi call; InstallPpi is the later wrapper call at 0xFFB50F37.
+
+Classification:
+- Confirmed: allocation size 0x1B8, object base in EDI, and InstallPpi argument EDI+4.
+- Observed: helper 0xFFB50D7F receives the allocated object and a value from [ESI+8] before publication.
+- Unknown: descriptor flags, GUID pointer, interface pointer, and GUID value inside the allocated object.
+- Not established: this dynamic descriptor is the AMI CMOS Access PPI.
+
+Next static step: inspect the full helper at 0xFFB50D7F and decode current .data GUID candidates at 0xFFBCE4E0 and 0xFFBCE580. No runtime experiment is required.

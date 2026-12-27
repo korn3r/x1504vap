@@ -15,9 +15,9 @@ import re
 from pathlib import Path, PurePosixPath
 
 DEFAULTS = [
-    Path("/home/u/code/FW_DUMP/asus-smm-analysis-archive/objdump-archive"),
+    Path("/home/u/code/x1504vap/FW_DUMP/objdump-archive"),
     Path("/home/u/code/FW_DUMP/objdump-archive"),
-    Path("/home/u/code/FW_DUMP/asus-smm-analysis-archive"),
+    Path("/home/u/code/asus-smm-analysis-archive/objdump-archive"),
 ]
 
 def find_archive():
@@ -62,9 +62,17 @@ def main():
                                "/PE32 image section/body.bin",
                                "/PE32+ image section/body.bin")):
                 continue
-            if fmt not in ("TE", "PE32", "PE32+"):
+            if fmt not in ("TE", "PE", "PE32", "PE32+"):
                 continue
-            if img.get("machine") != "0x014C" or img.get("subsystem") != 11:
+            if img.get("machine") != "0x014C":
+                continue
+
+            # TE metadata includes the PE subsystem. Some PE metadata records
+            # omit it, so identify those by the enclosing firmware-file name.
+            if fmt == "TE":
+                if img.get("subsystem") != 11:
+                    continue
+            elif not re.search(r"/[^/]*Pei[^/]*/", p, re.I):
                 continue
             records.append(rec)
 

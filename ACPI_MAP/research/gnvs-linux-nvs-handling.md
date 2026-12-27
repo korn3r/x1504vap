@@ -256,3 +256,8 @@ The firmware explanation is now available from the tracked `AdvancedAcpiDxe` ima
 This is direct firmware-side initialization evidence. The source values at `0xCB38/0xCB39` and their upstream origin remain unknown. The inspected Linux E820/EFI paths explain reservation and classification of ACPI NVS; they are not the writer of these GNVS touchpad bytes.
 
 See [AdvancedAcpiDxe GNVS allocation and touchpad-field writer](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).
+
+
+## 9. Separate ASUS auxiliary NVS object
+
+The firmware also contains an `AsusGnvsVariable` mechanism that must not be conflated with the DSDT GNVS OperationRegion documented above. The `GNVS` module allocates a separate 75-byte `EfiACPIMemoryNVS` block, stores its pointer in a volatile 8-byte UEFI variable, and publishes it through custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` in both DXE and MM/SMM protocol databases. Several ASUS WMI/SMM modules consume this pointer. No direct mapping from this auxiliary structure to DSDT GNVS offsets `TPDT`/`TPDM` has been established. See [the detailed auxiliary NVS protocol analysis](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

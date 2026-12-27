@@ -967,3 +967,36 @@ This is a confirmed dynamic descriptor publication, but its GUID is not the targ
 - **Confirmed:** NvmeUnlockPei publishes one dynamic InstallPpi descriptor with GUID `62F52AED-F299-4167-8E94-EA619F0512AD`, non-target.
 - **Confirmed:** AsusBiosPeiCrashFree candidate `0xFFD03E77` is a method call on a LocatePpi-returned interface, not InstallPpi.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## NvmeRecovery and TcgPlatformSetupPeiPolicy follow-up (2026-12-28)
+
+### NvmeRecovery
+
+- Current image SHA: `3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6`.
+- PEI Services InstallPpi wrapper body at image offset `0x228E` is called once, from offset `0x347`.
+- Caller constructs a descriptor at `0x2460` and passes it through ECX.
+- Descriptor fields:
+  - Flags: `0x80000010`
+  - GUID pointer: `0x2400`
+  - Interface: NULL
+  - GUID at `0x2400`: `695D8AA1-42EE-4C46-805C-6EA6BCE799E3`
+- The GUID is non-target. This is a confirmed InstallPpi publication, not the CMOS Access PPI.
+
+### TcgPlatformSetupPeiPolicy
+
+- Candidate call at `0xFFCC905A` is not InstallPpi.
+- It follows helper `0xFFCC90CB`, which calls `0xFFCC90E2`; that helper recovers PEI Services and invokes slot `+0x20` (LocatePpi) with GUID pointer `0xFFCC915C`.
+- The receiver of the `+0x18` call at `0xFFCC905A` is the located interface returned by the helper. The explicit argument is selector/token `0x17`.
+- This is a LocatePpi-then-interface-method false positive.
+
+### DxeIpl cross-reference note
+
+DxeIpl's HOB-backed guided-section extraction PPI registrations are already analyzed in the earlier provider-search report `ami-cmos-access-ppi-provider-search-2026-12-27.md`. The HOB GUID `86D70125-BAA3-4296-A62F-602BEBBB9081` is the DxeIpl FFS file GUID/caller ID in that build; the GUID array contains guided-section format GUIDs, not an arbitrary platform PPI registry. Do not re-open this as an unresolved generic provider path.
+
+### Evidence classification
+
+- **Confirmed:** NvmeRecovery publishes one InstallPpi descriptor with GUID `695D8AA1-42EE-4C46-805C-6EA6BCE799E3`, non-target.
+- **Confirmed:** TcgPlatformSetupPeiPolicy's candidate `+0x18` call is a method on a LocatePpi-returned interface, not InstallPpi.
+- **Cross-referenced:** DxeIpl HOB-backed GUID list is already scoped to guided-section extraction; it is not evidence for the CMOS Access PPI.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

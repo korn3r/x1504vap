@@ -470,3 +470,33 @@ The iASL 20241212 disassembler option `-vt` produces an expanded `.dsl` containi
 These are promising source-byte offsets, but they are not yet treated as validated until the dump is extracted and compared byte-for-byte against `ACTIVE_DSDT.aml`. A dedicated read-only extractor has been added at [extract-iasl-vt-offsets.py](tools/extract-iasl-vt-offsets.py). It parses the dump rows, checks coverage and every extracted byte against the supplied original table, and reports candidate occurrences of the requested four-character AML names. It does not parse or execute AML.
 
 The first validation target is the complete active DSDT. Only after the script reports full-table coverage and zero byte mismatches should the offsets be used as an authoritative map. The same procedure can then be applied to the BIOS FFS DSDT.
+
+
+## Validated iASL -vt byte map for the active DSDT (2026-12-27)
+
+The extractor completed successfully against `/tmp/ACTIVE_DSDT.aml` and `ACTIVE-VT.dsl`:
+
+- Table size: `0xAC1D0` (704,976 bytes).
+- Dump rows: 44,061.
+- Extracted bytes: 704,976.
+- Dump range: `0x0–0xAC1CF`.
+- Uncovered ranges: 0.
+- Byte mismatches against the original active DSDT: 0.
+- Result: `VALIDATION: PASS`.
+
+Therefore, the hexadecimal rows emitted by iASL `-vt` reproduce the complete original table byte-for-byte. The reported row addresses are validated file offsets. AML-relative offsets are file offsets minus the 36-byte ACPI header.
+
+Validated active-table object locations:
+
+| Object | File offset (AML byte) | AML-relative offset | Evidence |
+|---|---:|---:|---|
+| GNVS OperationRegion opcode | `0x98E0` | `0x98BC` | `5B 80 47 4E 56 53` |
+| ECW2 OperationRegion opcode | `0x957FF` | `0x957DB` | `5B 80 45 43 57 32` |
+| EXBU OperationRegion opcode | `0xA26EC` | `0xA26C8` | `5B 80 45 58 42 55` |
+| SPTP MethodOp opcode | `0xABD37` | `0xABD13` | `14 43 15 53 50 54 50 01` |
+| SPTP method NameString | `0xABD3A` | `0xABD16` | `53 50 54 50` |
+| SPTP call-site NameString | `0xA3477` | `0xA3453` | `53 50 54 50` |
+
+The `SPTP` ASCII occurrences are not OperationRegion declarations. The method declaration is identified from the preceding AML `MethodOp` byte `0x14` and package-length encoding. The call-site occurrence is a separate NameString. The extractor reports raw four-character occurrences as candidates; object classification above uses the surrounding validated bytes and disassembly context.
+
+This establishes the active-table source offsets for the principal objects. The same full-coverage/zero-mismatch procedure is still required for the BIOS FFS DSDT before cross-table offset comparisons are accepted.

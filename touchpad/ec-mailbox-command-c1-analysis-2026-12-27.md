@@ -188,3 +188,13 @@ A literal WRAM(0x0470, ...) search found only the two _Q14 payloads and the SPTP
 The checked-in DSDT therefore exposes three active-looking AML call paths to command C1: two sequential payload submissions in _Q14 and one in SPTP(2), plus an unreferenced generic C1MD helper. All three use a length argument matching the number of staged bytes. This strengthens the buffer-plus-length interpretation of C1, but still does not identify the ECW2 command consumer or the meaning of any payload.
 
 The full cross-reference also means there is no second direct SPTP caller in this DSDT to investigate. The next firmware-side work should focus on the C1 mailbox consumer and the EC implementation, rather than looking for another AML touchpad path.
+
+## 11. Firmware inventory follow-up (2026-12-27)
+
+A broader tracked-repository inventory and address search is recorded in [ECW2 consumer firmware search](ecw2-consumer-firmware-search-2026-12-27.md).
+
+The tracked tree contains no separately named EC/KBC firmware image or extraction directory. The PE/TE archive search found no direct `0xFE0D0700` reference. Two PegaPeim TE copies contain `0xFE0D0001` and compare against `0xFE0D0000`, but the inspected sequence does not access ECW2 offsets or identify command `0xC1`; this remains an unrelated/undecoded nearby address hit, not a mailbox-handler finding.
+
+The archive's external source tree contains 10,801 files classified as non-PE/TE, and the complete source extraction is not checked into the repository. Consequently, an opaque EC-related payload is not excluded. The known SMM routine at offset `0x2B30` still establishes only a read accessor into ECW1 (`0xFE0D0380`).
+
+**Current conclusion:** the ECW2 consumer and command-`0xC1` implementation remain unidentified. No direct writes or experimental mailbox submissions are justified by this search.

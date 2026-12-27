@@ -2225,3 +2225,81 @@ Classification:
 - Confirmed: published GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; interface pointer ESI is non-NULL.
 - Confirmed: same GUID is present in FspsWrapperPeim; this is a cross-module GUID match only.
 - Not the target: GUID differs from CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+
+## SiInitPreMemFsp (FV_FSP_M): InstallPpi wrapper and caller inventory
+
+Current image SHA-256: a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3  
+Backup image SHA-256: 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242  
+Both are IA-32 TE images, size 645064 bytes.
+
+### PEI Services wrappers
+
+The backup image contains three SIDT-based PEI Services wrappers:
+- InstallPpi: wrapper entry 0xFF7FA76B; service-table call at 0xFF7FA789, slot +0x18.
+- LocatePpi: wrapper entry 0xFF7FA792; service-table call at slot +0x20.
+- NotifyPpi: wrapper entry 0xFF7FA7C3; service-table call at slot +0x24.
+
+The current image has the corresponding InstallPpi wrapper at 0xFFB4876B; its service-table call is at 0xFFB48789. In both images, the wrapper forwards the caller-supplied descriptor pointer to PEI Services InstallPpi.
+
+### Direct InstallPpi wrapper callers
+
+There are 18 direct calls to the InstallPpi wrapper in each image. Backup call sites and descriptor arguments/construction patterns:
+
+| Backup call site | Descriptor argument / construction | Status |
+|---|---|---|
+| 0xFF7EB7B2 | 0xFF8808DC | Static descriptor decoded |
+| 0xFF7EB7BE | 0xFF8808D0 | Static descriptor decoded |
+| 0xFF7EB7CA | 0xFF8808C4 | Static descriptor decoded |
+| 0xFF7EBAE0 | 0xFF8808B8 | Static descriptor decoded |
+| 0xFF7EBBFB | 0xFF886028 | Static descriptor decoded |
+| 0xFF7EBCF3 | Runtime descriptor; GUID pointer written as 0xFF880290 | GUID bytes still need direct decode |
+| 0xFF7F0910 | 0xFF880A64 | Static descriptor decoded |
+| 0xFF7FDB89 | 0xFF882740 | Static descriptor decoded |
+| 0xFF7FEEB7 | 0xFF88266C | Static descriptor decoded |
+| 0xFF7FEF95 | 0xFF882660 | Static descriptor decoded |
+| 0xFF7FF5CE | 0xFF882684 | Static descriptor decoded |
+| 0xFF802F37 | Runtime descriptor at EDI+4 | Fields require caller-context tracing |
+| 0xFF803880 | Runtime descriptor at EDI | Fields require caller-context tracing |
+| 0xFF80491F | 0xFF882758 | Static descriptor decoded |
+| 0xFF8057B9 | Runtime descriptor at ECX | Fields require caller-context tracing |
+| 0xFF808D4F | 0xFF882884 | Static descriptor decoded |
+| 0xFF808EDD | 0xFF882890 | Static descriptor decoded |
+| 0xFF808F0D | 0xFF882884 | Static descriptor decoded |
+
+The current image has the corresponding 18 direct callers. Its wrapper entry is 0xFFB4876B. The first three calls at 0xFFB397B2, 0xFFB397BE, and 0xFFB397CA pass descriptors 0xFFBCE8DC, 0xFFBCE8D0, and 0xFFBCE8C4. Other current-image call sites are 0xFFB39AE0, 0xFFB39BFB, 0xFFB39CF3, 0xFFB3E910, 0xFFB4BB89, 0xFFB4CEB7, 0xFFB4CF95, 0xFFB4D5CE, 0xFFB50F37, 0xFFB51880, 0xFFB5291F, 0xFFB537B9, 0xFFB56D4F, 0xFFB56EDD, and 0xFFB56F0D. Several require tracing runtime descriptor state before assigning a GUID.
+
+### Decoded backup-image static descriptors
+
+The following records were decoded from the backup image's .data section. Each has flags 0x80000010:
+
+| Descriptor VA | GUID pointer | Interface pointer | Decoded GUID |
+|---|---:|---:|---|
+| 0xFF8808DC | 0xFF8805E0 | 0xFF8808B4 | BC1CFBDB-7E50-42BE-B487-22E0A90CB052 |
+| 0xFF8808D0 | 0xFF8806F0 | 0xFF8808AC | FEC36242-F8D8-4B43-8794-4F1F9F638DDC |
+| 0xFF8808C4 | 0xFF880500 | 0xFF8808B0 | 16A7EEAA-6EB6-4C84-AF57-C2A7CF36505C |
+| 0xFF8808B8 | 0xFF880380 | NULL | A494060D-98C5-4948-8457-74D71A3D0E85 |
+| 0xFF886028 | 0xFF8806E0 | NULL | 53864900-5C89-48AB-A057-AAAB63C6A5E1 |
+| 0xFF880A64 | 0xFF8807B0 | 0xFF880A70 | D14319E2-407A-9580-8DE5-51A8FFC6D7D7 |
+| 0xFF882740 | 0xFF880240 | 0xFF882728 | F38D1338-AF7A-4FB6-91DB-1A9C2183570D |
+| 0xFF88266C | 0xFF8802A0 | NULL | 38CDD10B-767D-4F6E-A744-67EE1DFE2FA5 |
+| 0xFF882660 | 0xFF880520 | NULL | 9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22 |
+| 0xFF882684 | 0xFF880180 | NULL | A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9 |
+| 0xFF882758 | 0xFF880880 | NULL | D497B143-F3EF-4192-A8C5-5EF6CD6E4C87 |
+| 0xFF882884 | 0xFF8803D0 | NULL | 009E0CF9-CF4C-11EC-AFDB-8038FB7444F5 |
+| 0xFF882890 | 0xFF880180 | NULL | A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9 |
+
+The backup descriptor at 0xFF882684 is passed at 0xFF7FF5CE only when BL == 5. Its GUID is A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9 and its interface field is NULL. It is not the target AMI CMOS Access PPI.
+
+Correction: 0xFF880290 is not a descriptor address in the 0xFF7EBCF3 path; it is written into the dynamically constructed descriptor's GUID-pointer field. Do not decode its 12 bytes as an EFI_PEI_PPI_DESCRIPTOR.
+
+### Classification
+
+- Confirmed: both current and backup images contain a genuine SIDT-based PEI Services InstallPpi wrapper and 18 direct callers.
+- Confirmed: the 13 decoded backup static descriptor records have GUIDs other than CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Confirmed: the conditional descriptor at 0xFF882684 is a non-target PPI descriptor.
+- Observed: several remaining callers build descriptors dynamically or pass pointers into runtime objects; their GUIDs/interfaces are not all resolved.
+- Unknown: whether any unresolved dynamic descriptor in SiInitPreMemFsp is the target PPI. No match has been demonstrated.
+- Not established: SiInitPreMemFsp publishes the AMI CMOS Access PPI.
+
+The target provider remains Unknown. Next, decode the GUID bytes referenced by 0xFF880290 and trace runtime descriptor construction around 0xFF7EBCF3, 0xFF802F37, 0xFF803880, and 0xFF8057B9, then compare the corresponding current-image paths.

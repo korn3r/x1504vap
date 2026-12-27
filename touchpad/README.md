@@ -142,3 +142,8 @@ The read-only scan of all 11,399 files in /home/u/code/x1504vap315-all-extract c
 No complete 11-byte SPTP payload match was found. Five suffix-only hits are not meaningful without further data-flow evidence. Full counts, offsets, hashes, and interpretation: ecw2-consumer-firmware-search-2026-12-27.md, section 6.
 
 **Next narrow check:** inspect the FFS info.txt and first 36 bytes of body.bin for GUID C118F50D-391D-45F4-B3D3-11BC931AA56D. No Windows-side experiment and no direct ECW2/EC RAM write are needed.
+
+
+### DSDT identity confirmation for the ECW2 scan (2026-12-27)
+
+The FFS Raw section C118F50D-391D-45F4-B3D3-11BC931AA56D is now confirmed as a DSDT by its ACPI header: signature DSDT, length 704,976 bytes, OEM ID _ASUS_, OEM Table ID Notebook, OEM Revision 0x01072009, Creator INTL. Its SHA-256 is c2b30116...; this differs from the previously recorded original DSDT hash prefix d7550dfc, so identical binary content must not be assumed. The ECW2 hits are therefore confirmed AML declarations in the firmware DSDT, not hits in an identified EC firmware consumer. See the detailed ECW2 consumer firmware search.

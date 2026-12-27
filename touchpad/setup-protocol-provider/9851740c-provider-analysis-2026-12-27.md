@@ -586,12 +586,14 @@ They map to:
 The confirmed target-PPI calls in NvramPei remain the interface methods at offsets `+0x04` and `+0x08` after the target `LocatePpi()` at `0xFF9843A4`. The previous classification of `+0x38`, `+0x68`, and `+0x40` as AMI CMOS Access PPI methods is retracted.
 
 
-## CmosPei callback implementation cross-reference (2026-12-28)
+## CmosPei local Read/Write callback object (2026-12-28) — corrected allocation data flow
 
-The target-PPI output pointer returned by CmosPei's second `LocatePpi()` path is passed to local initializer `0xFFCF2B37`. The initializer stores local function addresses at object offsets `+0x04` and `+0x08`:
+CmosPei's second target-PPI lookup at `0xFFCF2C06` is followed, on one success branch, by PEI Services `AllocatePool()` at slot `+0x4C`, requesting `0xDC) bytes. The allocation-output pointer reuses the same local stack slot that previously received the `LocatePpi()` interface pointer. The pointer passed to initializer `0xFFCF2B37` at `0xFFCF2C65` is therefore the **new allocation**, not the target-PPI interface pointer.
+
+The initializer writes local function addresses into that separately allocated object:
 - `+0x04 = 0xFFCF31E5`: read handler. It calls common helper `0xFFCF2E10` with direction `1`; the helper performs `IN AL, DX` and stores the byte in the caller's output buffer.
 - `+0x08 = 0xFFCF3671`: write handler. It calls the same helper with direction `0`; the helper reads the caller's input byte and performs `OUT DX, AL`.
 
-Thus the target-PPI object is populated by CmosPei with its CMOS read/write callback implementations. This does not identify the upstream PEIM that publishes the target GUID or the allocator/owner of the returned object. NvramPei's target-interface calls at `+0x04` and `+0x08` are consistent with these callbacks.
+These functions are confirmed CMOS byte-I/O handlers for CmosPei's separately allocated callback object. They are **not proven** to be the methods at offsets `+0x04` and `+0x08` of the target PPI interface returned by `LocatePpi()`. NvramPei's target-interface calls at those offsets remain separate evidence; the implementation relationship is unknown.
 
-The extended NvramPei calls at `+0x38`, `+0x68`, and `+0x40` are PEI Services FFS calls, as corrected in the preceding section; they are not target-PPI methods.
+The extended NvramPei calls at `+0x38`, `+0x68`, and `+0x40` are PEI Services FFS calls, not target-PPI methods.

@@ -5409,3 +5409,36 @@ Evidence classification:
 - Confirmed: union of nonzero entries covers every selector from 0x40 through 0xF2 exactly once.
 - Withdrawn: prior short-list lengths and the derived checksum-exclusion conclusion.
 - Unknown: exact semantic role of the two sets in PEI checksum path and whether their use is identical to DXE dispatch semantics.
+
+## Correction: CmosPei list counts are 17 and 4, not 0xAF and 5 (2026-12-28)
+
+The preceding section titled “Correction: the two CmosPei WORD lists are full-size static tables, not short prefixes” is itself incorrect and is superseded here. It conflated the shadow-array count at object +0x7A with the first membership-list count at +0x80, and misread adjacent bytes after the second list as an additional WORD.
+
+Constructor disassembly at 0xFFCF25F8–0xFFCF263D explicitly initializes:
+- object +0x80 = 0x11 (17 WORD entries) for the list pointer at +0x7C;
+- object +0x86 = 4 WORD entries for the list pointer at +0x82;
+- object +0x7A = 0xAF WORD slots for the separate shadow array at +0x76.
+
+The raw static contents therefore resolve as:
+- +0x7C, 17 WORDs: 0000, 0040, 0041, 0047, 0048, 0049, 004A, 004B, 004C, 004D, 004E, 004F, 0050, 0051, 0052, 0053, 0054.
+- +0x82, 4 WORDs: 0000, 0042, 0043, 0044.
+- The UTF-16 string MonotonicCounter follows the four-WORD second list; bytes that looked like a fifth WORD in the earlier interpretation belong to the string and are not an entry.
+
+### Exact membership and checksum polarity
+
+Helper 0xFFCF354B starts the +0x7C scan at index 1, deliberately skipping its zero sentinel, and scans while index < object[+0x80]. It then scans the +0x82 list from index 0 while index < object[+0x86]. It initializes CL=1 and sets CL=0 on an exact match; therefore it returns AL=0 when the selector is present in either list and AL=1 when absent.
+
+The checksum loop at 0xFFCF3608–0xFFCF363B calls this helper for each selector from object +0x6C through object +0x6E inclusive. It reads and adds the byte only when AL is nonzero. Thus the lists are indeed checksum exclusions, but only for selectors 0x40, 0x41, 0x42, 0x43, 0x44, and 0x47–0x54. Selectors 0x45 and 0x46 are not in either list and are included in the checksum. Other selectors in the configured range 0x40–0xF2 are also included unless present in the two lists.
+
+Helper 0xFFCF35A6 uses the same membership result with the same polarity: a listed selector (AL=0) takes the branch that clears flag 0x100; an unlisted selector (AL=1) adjusts the accumulator using the stored checksum byte pair and sets flag 0x100.
+
+### Withdrawals and evidence status
+
+- Withdrawn: prior statement that +0x7C contains 0xAF WORDs and +0x82 contains five WORDs.
+- Withdrawn: prior statement that the two lists partition all selectors 0x40–0xF2.
+- Confirmed: list counts are 17 and 4 from constructor immediate values and field writes; shadow count 0xAF belongs to +0x7A only.
+- Confirmed: membership helper skips the first-list sentinel, checks both arrays, and returns 1 only when a selector is absent from both.
+- Confirmed: checksum loop sums unlisted selectors and skips listed selectors; exact exclusion set is 0x40–0x44 and 0x47–0x54.
+- Unknown: semantic/platform meaning of these excluded CMOS selector ranges; no label is inferred from the MonotonicCounter string adjacent to the second list.
+
+Evidence: current CmosPei disassembly at 0xFFCF25F8–0xFFCF263D (field/count initialization), 0xFFCF354B–0xFFCF35A5 (membership helper), 0xFFCF35A6–0xFFCF35F1 (accumulator adjustment), and 0xFFCF3608–0xFFCF363B (checksum iteration/read gate); raw .data at file offsets 0x230–0x251 and 0x390–0x397.

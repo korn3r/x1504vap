@@ -4,9 +4,11 @@ This directory records the Windows/MyASUS touchpad-control investigation for the
 
 ## Current status
 
-**The direct WMI test is inconclusive.** The PowerShell script attempted to invoke the DEVS method twice, but both calls returned the localized error “Недопустимые параметры метода” (“Invalid method parameters”).
+**Direct WMI control is now experimentally confirmed.** A self-contained PowerShell script successfully invoked `DEVS` on the explicit `ACPI\\PNP0C14\\ATK_0` instance with `Device_ID = 0x00100013` and `Control_status = 2`.
 
-Therefore, the transcript does not establish that either invocation reached the AML DEVS handler or executed SPTP(2). The user reports that the touchpad was off, but the displayed script output alone does not establish that the failed WMI calls caused that state. Keep the device state and the WMI call result as separate observations.
+Two consecutive identical, successful calls produced opposite observed touchpad states: the first disabled touchpad input; the second restored it. Both calls returned `result = 1` and `ReturnValue = True`. This confirms that, on this machine and firmware, `DEVS(0x00100013, 2)` acts as a toggle command. The output value `result = 1` indicates successful method completion; it is not itself a readable current-state indicator.
+
+An earlier invocation attempt failed with “Invalid method parameters”; that was a PowerShell/CIM invocation issue and is superseded by the successful explicit-instance invocation documented below.
 
 ## Confirmed static firmware path
 
@@ -38,7 +40,7 @@ Intended values inferred from the static AML path and captured driver request:
 - Device_ID = 0x00100013
 - Control_status = 2
 
-The mapping of WMI IDs is metadata, not proof that the attempted PowerShell invocation was accepted by the provider.
+The mapping of WMI IDs is confirmed by metadata. The successful explicit-instance call now also confirms that these arguments are accepted by the provider.
 
 ## Earlier driver capture
 
@@ -66,14 +68,15 @@ This shows that the observed OFF state was not accompanied by removal of these P
 
 ## Next investigation
 
-1. Resolve why Invoke-CimMethod rejects the method arguments. Test invocation against the explicit CimInstance using -InputObject rather than assuming class-target invocation is equivalent, and inspect the complete CIM error record and error code.
-2. Do not retry blindly while the touchpad state is uncertain. First restore a known working state through the MyASUS UI or reboot if needed.
-3. Once a WMI call is accepted, record actual touchpad input behavior before and after each call, along with method return value and output result.
-4. Only conclude toggle semantics if two accepted identical calls demonstrably produce opposite touchpad input states.
+1. Trace the successful `DEVS` call through the driver/WMI provider into the AML `WMNB` handler and `SPTP(2)`.
+2. Investigate the EC mailbox transaction `ECXT(0xC1, 0x0B, ...)` and the fixed writes to EC addresses `0x0470–0x047A` to determine the physical control mechanism.
+3. Determine whether the toggle state is stored in the EC, applied to the I2C-HID device, or enforced at another firmware/input layer.
+4. Develop a Linux-side implementation only after identifying a safe, supported interface; do not write EC addresses directly based only on the current AML observation.
 
 ## Evidence labels
 
 - **Confirmed (static):** DSDT DEVS dispatch and SPTP(2) EC operations.
 - **Observed (Windows):** WMI class/instance and method metadata; driver IRP request; stable PnP entries across MyASUS OFF state.
-- **Inconclusive:** direct PowerShell WMI invocation. Both calls in the 2026-12-27 test returned “Invalid method parameters”.
-- **Unknown:** exact physical meaning of EC writes/command; whether SPTP(2) is intrinsically a toggle; why the PowerShell provider rejected the invocation.
+- **Confirmed (runtime):** two accepted, identical `DEVS(0x00100013, 2)` calls changed the touchpad to OFF and then ON, confirming toggle behavior.
+- **Unknown:** exact physical meaning of EC writes/command and the lower-level mechanism that suppresses/restores touchpad input.
+- **Historical failed test:** the earlier class-target invocation returned “Invalid method parameters”; the corrected explicit-instance invocation succeeded.

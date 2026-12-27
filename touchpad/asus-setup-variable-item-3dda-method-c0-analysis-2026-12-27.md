@@ -59,3 +59,48 @@ The call at RVA `0x3D1F` through `[BootServices+0xA8]` is `RegisterProtocolNotif
 
 Disassemble a wider range around RVA `0x37E0–0x38C8` and identify the enclosing function's entry and callers. Reconstruct the register/stack arguments at the `+0xC0` call and the source record layout. Then inspect all other xrefs to the interface global `0x4C50` and compare the method slot with other consumers. No Windows reboot, runtime protocol invocation, or hardware write is needed for this static step.
 
+
+
+## Extended call-site reconstruction from the 0x3600–0x38D0 disassembly
+
+The uploaded follow-up resolves the loop bounds and the three register arguments at the call.
+
+Immediately before the loop:
+- RVA `0x384B`: `RBX = RSP + 0x20`, the start of the stack-resident record array.
+- RVA `0x3857`: `EDI = 0xA9`, the iteration count (169).
+- The loop body begins at `0x388F`.
+- RVA `0x38A3`: calls `[RAX+0xC0]`, where `RAX` was loaded from global interface pointer `0x4C50).
+- RVA `0x38A9`: advances `RBX` by `0x38`.
+- RVA `0x38AD`: decrements `RDI`.
+- RVA `0x38B1`: repeats while the count is nonzero.
+- RVA `0x38CB`: returns from this routine.
+
+The per-iteration argument setup is:
+
+```asm
+388F: movq 0x8(%rbx), %rax
+3893: movb %sil, %cl
+3896: movzbl (%rbx), %edx
+3899: movb (%rax), %r8b
+389C: movq 0x4c50(%rip), %rax
+38A3: callq *0xc0(%rax)
+```
+
+Therefore, at the call:
+- `CL` is the low byte of `SIL`, a value carried into this routine from its caller;
+- `EDX` is the zero-extended byte at record offset `+0`;
+- `R8B` is the byte at the address stored in the record's pointer-sized field at offset `+8`.
+
+The loop reads the record's first byte and dereferences the pointer at `+8`; it does not pass the record pointer itself as an argument. The record stride is `0x38` bytes. The table occupies `0xA9 * 0x38 = 0x24C8` bytes, consistent with the large stack frame and the array construction visible before the loop.
+
+### Evidence classification update
+
+- **Confirmed:** the method is invoked 169 times in this routine when execution reaches the loop.
+- **Confirmed:** the record array starts at `RSP+0x20`, has a stride of `0x38`, and the loop uses the count `0xA9`.
+- **Confirmed:** the method receives three byte-sized values in `CL`, `DL`, and `R8B` (the upper bits of `RDX` are zeroed by `movzbl`; only `R8B` is explicitly loaded).
+- **Unknown:** meaning of the 169 records, the source/meaning of the caller-provided `SIL` value, and the semantic contract of interface slot `+0xC0`.
+- **Unknown:** whether the method implementation performs variable management only, communicates with SMM, or reaches ECW2/EC firmware.
+
+### Next static check
+
+The remaining useful step is to identify the routine's entry/callers and trace the origin of `SIL`, then decode the stack table's initializers into 0x38-byte records. The current dump shows the table construction but does not yet label the fields semantically. Keep this investigation static; no Windows reboot or hardware-facing protocol call is justified.

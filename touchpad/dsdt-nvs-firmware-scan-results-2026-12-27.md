@@ -43,7 +43,7 @@ The checked-in DSDT defines:
 
 This is the PCIe graphics-port/endpoint namespace, not the I²C touchpad device namespace (`\_SB.PC00.I2C1.TPD0`). The additional AML references under PEG1/PEGP therefore provide a strong lead that at least some TPNV fields participate in graphics/PEG device support rather than touchpad control.
 
-**Evidence level:** Observed raw AML-like NameSeg/opcode patterns; likely PEG1/PEGP graphics path. Exact table identity, complete method bodies, runtime loading, and field semantics are not yet confirmed. The FFS entries may contain multiple table variants or nested copies; duplicate byte hits are not independent callsites.
+**Initial evidence level (superseded):** raw NameSeg/opcode matches only. The later iASL follow-up below confirms graphics/PEG consumers in the disassembled SSDTs; runtime loading and the writer remain unknown.
 
 ### ADPM caveat
 
@@ -67,9 +67,9 @@ This establishes an `ABNV` string adjacent to a UTF-16LE `CpuSetup` string in th
 - `SBNV` hits are attributable to nested copies of the DSDT and do not identify a new consumer.
 - No current or older TPNV/ABNV base-address byte encoding was found in the scan. The base may be dynamically assigned, so absence of the address does not disprove use of the region.
 
-## Next step: disassemble the candidate ACPI tables
+## Completed step: disassemble the candidate ACPI tables
 
-Added [`disassemble-nvs-aml-candidates.py`](tools/disassemble-nvs-aml-candidates.py). It searches only the three FFS GUID directories above for `Raw section/body.bin` files, checks for ACPI table signatures, and runs `iasl -d` into a separate output directory. It does not modify firmware inputs or execute AML.
+Added [`disassemble-nvs-aml-candidates.py`](tools/disassemble-nvs-aml-candidates.py). It searches only the three FFS GUID directories above for `Raw section/body.bin` files, checks for ACPI table signatures, and runs `iasl -d` into a separate output directory. It does not modify firmware inputs or execute AML. The generated output was subsequently uploaded and analyzed; see the follow-up section below.
 
 Run on Linux:
 
@@ -81,7 +81,7 @@ python3 touchpad/tools/disassemble-nvs-aml-candidates.py \
     --out /tmp/DSDT-NVS-AML-20261227
 ```
 
-Upload the generated output directory contents (or a tar.gz containing them) to `touchpad/DSDT-NVS-AML-20261227/`. The manifest records each source path, signature, SHA-256, disassembly status, DSL path, and iASL log. No Windows boot or runtime NVS access is required.
+The generated output directory contents were uploaded to `touchpad/DSDT-NVS-AML-20261227/`. The manifest records each source path, signature, SHA-256, disassembly status, DSL path, and iASL log. No Windows boot or runtime NVS access was required.
 
 
 ## Follow-up: iASL disassembly of FFS 289, 290, and 439 (2026-12-27)

@@ -1,0 +1,16 @@
+File appears to be binary: found 10167 non-ASCII characters, disassembling
+Binary file appears to be a valid ACPI table, disassembling
+Input file /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/439 7E374E25-8E01-4FEE-87F2-390C23C606CD/16 Raw section/body.bin, Length 0x8B79 (35705) bytes
+ACPI: SSDT 0x0000000000000000 008B79 (v02 Rtd3   RplPxWan 00001000 INTL 20200717)
+Pass 1 parse of [SSDT]
+Pass 2 parse of [SSDT]
+Parsing Deferred Opcodes (Methods/Buffers/Packages/Regions)
+
+Parsing completed
+Disassembly completed
+ASL Output:    /tmp/DSDT-NVS-AML-20261227/439-7E374E25_0_5C60F367-A505-419A-859E-2A4FF6CA6FE5_439_7E374E25-8E01-4FEE-87F2-390C23C606CD_7b51d02347.dsl - 276122 bytes
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20241212
+Copyright (c) 2000 - 2023 Intel Corporation
+

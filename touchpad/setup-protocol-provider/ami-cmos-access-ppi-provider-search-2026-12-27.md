@@ -1245,3 +1245,25 @@ This GUID also appears as one of the boot-mode-dependent PPIs installed by Setup
 
 This descriptor decode adds no provider candidate. It strengthens the conclusion that the inspected PlatformInitPreMem InstallPpi calls publish unrelated services. It does not prove that the target provider is absent from the firmware.
 
+## PlatformInitAdvancedPreMem: slot-+0x18 candidate reclassification
+
+Image SHA-256: `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930` (IA-32 TE image).
+
+The seven scanner candidates previously noted at `0xFFC9F054`, `0xFFC9F08E`, `0xFFC9F4CF`, `0xFFC9F68E`, `0xFFC9F6F5`, `0xFFC9F736`, and the related method-dispatch sequence are not evidence of InstallPpi. The visible call paths first call `0xFFCA0DB4`, then pass small numeric selectors such as `0x53`, `0x16E`, `0x16D`, or `0x18D` to `[EAX+0x18]`. They do not pass an `EFI_PEI_PPI_DESCRIPTOR *`. The receiver is an interface/object obtained through the helper; these are object-method calls, not PEI Services table calls.
+
+A separate function at `0xFFC9FABC` is a genuine PEI Services InstallPpi wrapper:
+- It executes `SIDT` and recovers the PEI Services pointer using the same `[IDTR.Base - 4]` idiom seen in other PEIMs.
+- It loads the services table and calls `[Services+0x18]`, forwarding the caller-supplied descriptor-list pointer.
+- A neighboring wrapper at `0xFFC9FAE1` calls `[Services+0x20]` (LocatePpi), forwarding a GUID pointer and output interface pointer.
+
+The wrapper's existence alone does not establish that PlatformInitAdvancedPreMem publishes a PPI. Direct callers / descriptor arguments for `0xFFC9FABC` have not yet been resolved. The target GUID literal scan for this image is negative (the whole-image scan record has no target GUID hit).
+
+Classification:
+- Confirmed: the seven prominent scanner hits using `0xFFCA0DB4` are interface-method calls with numeric selector arguments, not InstallPpi calls.
+- Confirmed: the image contains an InstallPpi wrapper at `0xFFC9FABC` and a LocatePpi wrapper at `0xFFC9FAE1`.
+- Observed: the target AMI CMOS Access PPI GUID is not present as a literal in this image.
+- Unknown: whether the InstallPpi wrapper has call sites with static or dynamically constructed descriptors; its callers remain to be resolved.
+- Not established: PlatformInitAdvancedPreMem publishes AMI CMOS Access PPI.
+
+Next step: enumerate code references to `0xFFC9FABC` and `0xFFC9FAE1`, then inspect every InstallPpi caller's argument construction. Do not treat the mere presence of the wrapper as a publisher.
+

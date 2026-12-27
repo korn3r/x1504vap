@@ -746,3 +746,26 @@ Notably, the target AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF8
 ### Next step
 
 Resolve the two shared DEPEX GUIDs against all PEIM InstallPpi/ReInstallPpi descriptors, not just literal GUID hits in image bodies. In parallel, analyze NvramPei's two InstallPpi interfaces (including the interface at GUID 2AB86EF5...) to determine whether it initializes or proxies CMOS access data. Do not equate its confirmed publication of GUID 2AB86EF5 with publication of the separate target GUID CCBF2786.
+
+
+## DEPEX GUID cross-reference refinement (2026-12-27)
+
+The shared DEPEX GUIDs were cross-checked against the existing PcdPeim descriptor analysis and public EDK II GUID references.
+
+- `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is `gEfiPeiPcdPpiGuid` / `EFI_PEI_PCD_PPI_GUID`. The existing repository analysis of PcdPeim records this GUID among its ReInstallPpi descriptors. This is consistent with the standard PEI PCD service dependency.
+- `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` is `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID`; NvramPei's InstallPpi descriptor publishes it, and CmosPei's DEPEX requires it.
+- `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` remains unidentified. Do not equate it with the standard PCD PPI GUID `06E81C58-4AD7-44BC-8390-F10265F72480`; those are distinct GUIDs.
+
+The external cross-check for the standard `gEfiPeiPcdPpiGuid` value is the EDK II PCD GUID listing reproduced in the Lab-Z UEFI PcdPeim analysis: https://www.lab-z.com/stu250/ . That source lists `01F34D25-4DE2-23AD-3FF3-36353FF323F1` as `gEfiPeiPcdPpiGuid`. This name mapping does not identify the publisher of the separate 6CC... GUID.
+
+### Correction to the AsusModuleToIntPeiWrapper lead
+
+A repository search excerpt also showed that AsusModuleToIntPeiWrapper locates NvramPei's `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` PPI and publishes a different PPI `6865994F-0901-48E3-8E40-E5AA238BF3E6`. This is not evidence that AsusModuleToIntPeiWrapper contains or publishes the target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The earlier conversational suggestion to treat it as a target-GUID candidate was too broad; it should remain only a consumer of the ReadOnlyVariable2 PPI unless a separate target-GUID code path is demonstrated.
+
+### Evidence classification
+
+- Confirmed by GUID cross-reference: `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is the PEI PCD PPI GUID.
+- Confirmed by existing image descriptor analysis: PcdPeim has a ReInstallPpi descriptor for that GUID.
+- Confirmed by GUID cross-reference and NvramPei descriptor analysis: `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` is the ReadOnlyVariable2 PPI GUID and is published by NvramPei.
+- Unknown: `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` publisher and semantic name.
+- Unknown: AMI CMOS Access PPI provider remains unidentified.

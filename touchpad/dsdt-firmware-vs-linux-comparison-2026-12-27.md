@@ -146,3 +146,49 @@ The user clarified that the currently running kernel was booted without ACPI tab
 
 The kernel log lists the active DSDT as `0x73D5C000` and confirms OEM revision `01072009`. The current active GNVS initializer in that table is `0x73E57000` length `0x0D1A`; retain this value as the current-boot observation and do not silently substitute the older runtime note `0x73E67000`.
 
+
+## Current-boot GNVS and SystemMemory region cross-reference (2026-12-27)
+
+The follow-up read-only inspection used the active DSDT disassembly at `/tmp/ACTIVE_DSDT.dsl` and current kernel memory/log output.
+
+### GNVS address reconciliation
+
+**Confirmed:** The active DSDT contains exactly one textual reference to either candidate address `0x73E57000` or `0x73E67000`: the declaration at ASL line 1729:
+
+```asl
+OperationRegion (GNVS, SystemMemory, 0x73E57000, 0x0D1A)
+```
+
+No occurrence of `0x73E67000` was found in the active disassembly. For this boot, use GNVS base `0x73E57000`, length `0x0D1A`. The older runtime note `0x73E67000` is not corroborated for this boot and must not be carried forward as the active GNVS address.
+
+The kernel log reports BIOS-e820 ACPI NVS as `0x73E11000–0x73EFEFFF`, and later registers that same range as ACPI NVS (974,848 bytes). GNVS `0x73E57000–0x73E57D19` is wholly inside that range.
+
+### Active SystemMemory OperationRegion values
+
+The active ASL contains the following concrete declarations/initializer-resolved values:
+
+| Object | Base | Length | Evidence |
+|---|---:|---:|---|
+| GNVS | `0x73E57000` | `0x0D1A` | Direct literal in OperationRegion |
+| SANV | `0x73EFE598` | `0x01BC` | SANB/SANL initializers |
+| TPNV | `0x73E5D000` | `0x003F` | TPNB/TPNL initializers |
+| CPNV | `0x73CE8000` | `0x0020` | CNVB/CNVL initializers |
+| SBNV | `0x73E5E000` | `0x0008` | SNVB/SNVL initializers |
+| PNVA | `0x73EFE198` | `0x037A` | PNVB/PNVL initializers |
+| ABNV | `0x73E42000` | `0x0016` | Direct literal in OperationRegion |
+| EXBU | `0x73EFEF98` | `0x004B` | Direct literal in OperationRegion |
+
+The object names and address/length values are confirmed; their higher-level semantic purposes should be established from their field layouts and consumers, not inferred from names alone.
+
+### Memory-map relationship and one boundary case
+
+The captured `/proc/iomem` output places `0x73CE8000–0x73CE801F` inside the broad `Reserved` range `0x6AEB8000–0x73CE8FFF`, immediately before the reported `ACPI Tables` range begins at `0x73CE9000`. Thus CPNV is not inside the ACPI NVS interval reported by the kernel; it is inside the preceding Reserved interval. Do not describe every SystemMemory region above as ACPI NVS.
+
+The kernel log independently confirms:
+- BIOS-e820 ACPI NVS: `0x73E11000–0x73EFEFFF`.
+- DSDT physical address: `0x73D5C000`, length `0x0AC1D0`.
+- FACS physical address: `0x73EF4000`, length `0x40`.
+
+The active DSDT binary SHA-256 remains `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`.
+
+**Next:** correlate each region's Field declarations and AML read/write callsites to determine actual consumers. In particular, keep the CPNV/Reserved placement separate from the ACPI NVS-backed regions. No direct writes to these regions are warranted.

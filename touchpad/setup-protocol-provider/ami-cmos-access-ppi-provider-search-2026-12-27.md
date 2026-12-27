@@ -2874,3 +2874,27 @@ Classification:
 - Confirmed: current and backup BiosGuardPeiApRecoveryCapsule images agree.
 - Confirmed: the GUID differs from target AMI CMOS Access PPI.
 - Not established: BiosGuardPeiApRecoveryCapsule publishes the target AMI CMOS Access PPI.
+
+
+## AmtStatusCodePei (FV_BB current and backup): one InstallPpi registration (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `93e95bbb308ad7ec9add260b3cff3393fae50194474af70ff2679d5e36425339`.
+- FV_BB_BACKUP SHA-256: `b2be7c35f20e14903bd0fbf8dc62e0438cf3b493714e97274867834cb9571064`.
+
+### Confirmed registration
+- Current image calls PEI Services slot `+0x18` at `0xFFC90AC0`, using the PEI Services pointer recovered from [IDTR.Base - 4].
+- Descriptor pointer is pushed as `0xFFC90B44`.
+- Descriptor `0xFFC90B44`: flags `0x80000010`, GUID pointer `0xFFC90B24`, interface pointer NULL.
+- GUID bytes at `0xFFC90B24`: `31 6A 0B 38 87 8A 25 46 AA 5F 8C 80 A6 42 CB E2`.
+- Decoded GUID: `380B6A31-8A87-4625-AA5F-8C80A642CBE2`, not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Backup cross-check
+- Backup descriptor at `0xFF942B44`: flags `0x80000010`, GUID pointer `0xFF942B24`, interface NULL.
+- GUID is identical: `380B6A31-8A87-4625-AA5F-8C80A642CBE2`.
+
+Classification:
+- Confirmed: AmtStatusCodePei calls PEI Services InstallPpi with one terminating descriptor and NULL interface.
+- Confirmed: current and backup images agree on the descriptor GUID.
+- Confirmed: the GUID differs from target AMI CMOS Access PPI.
+- Not established: AmtStatusCodePei publishes the target AMI CMOS Access PPI.

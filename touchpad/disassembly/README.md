@@ -248,3 +248,11 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 - Usb4PlatformPei (SHA-256 c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a): confirmed NotifyPpi for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6, also registered by PlatformInitPostMem; not the target.
 - AmiTcgPlatformPeiBeforeMem (SHA-256 876c0ed4881e1911fc6a67bd7f3fbd916225034def665dc5dde12c85b1d9ca30): LocatePpi and GetBootMode paths; its slot +0x18 call is an object-method call, not confirmed InstallPpi.
 See the provider-search report for descriptor bytes, addresses, and classifications.
+
+### S3 / SMM communication / core PEI triage
+
+- PiSmmCommunicationPei (SHA-256 278b22e3dfaa2de74da3ee3479d4841497afe46a74db468b8c13bbd1d377de49): confirmed InstallPpi at 0x5CE, descriptor 0x660, GUID AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E, non-NULL interface; not the target.
+- S3Resume2Pei (SHA-256 cb1bb64372fa4c6f750fd3f4dfd0a9f012b9d79a14b5e305d3fa9f8802692d5f): confirmed InstallPpi calls at 0x55F, 0x591, and 0x89C. GUIDs 88C9D306-0900-4EB5-8260-3E2DBEDA1F89, 605EA650-C65C-42E1-BA80-91A52AB618C6, and 8F9D4825-797D-48FC-8471-845025792EF6; all interface pointers NULL; none is target.
+- CpuPei (SHA-256 37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0): CreateHob and GetHobList paths; no confirmed InstallPpi path identified.
+- FirmwarePerformancePei (SHA-256 e4a15c3b9337132b9c4a33a1a26e1f1b5b7ff493c927a2a5c5235ea0cabf331f): GetHobList and LocatePpi paths; no confirmed InstallPpi path identified.
+See provider-search report for exact descriptor offsets and evidence.

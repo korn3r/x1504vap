@@ -267,9 +267,9 @@ Detailed disassembly and interpretation: [SMM_INFO candidate and PiSmmCpuDxeSmm 
 
 ## ASUS SMM dispatcher follow-up (2026-12-27)
 
-Instruction-level review of the archived AsusSmmService PE found a structured-message callback dispatcher: it requests a 0x4B-byte buffer, checks buffer[8] == 0xAA and (DWORD at +0x23 & 0xFF00) == 0x9600, then dispatches by two DWORD keys to registered callbacks. It clears the argument fields after dispatch. This is a strong ASUS SMM service lead, but no ECW2/FE0D0700/command-0xC1 connection is established yet.
+Instruction-level review confirms that AsusSmmService registers SW SMI input 0xAA with handler RVA 0x1658. The handler uses a 0x4B-byte buffer from the shared ASUS SMM context protocol, checks buffer[8] == 0xAA and (DWORD at +0x23 & 0xFF00) == 0x9600, then dispatches by two DWORD keys to registered callbacks. It clears the argument fields after dispatch. This is a confirmed ASUS SMM dispatch path, but no ECW2/FE0D0700/command-0xC1 connection is established yet.
 
-The AsusWmiAtkDxeSmmCoreBin 0xC1 byte hit is part of the standard EFI_SMM_SW_DISPATCH2_PROTOCOL GUID 18A3C6DC-5EEA-48C8-A1C1-B53389F98999. This is a useful SMM software-dispatch lead, but the stack-local GUID has not yet been traced into a LocateProtocol/Register call, so handler registration is not yet confirmed. The same image has a CMOS/RTC port 0x70/0x71 path, distinct from the ECW2 SystemMemory mailbox.
+The AsusWmiAtkDxeSmmCoreBin also registers SW SMI input 0xAB with handler RVA 0x15BC through EFI_SMM_SW_DISPATCH2. That handler reads selector byte +0x0E and DWORD +0x0F from the same shared context object; its internal paths include ASUS variable handling and CMOS/RTC port 0x70/0x71 access. This is distinct from ECW2, and no ECW2 access is established.
 
 Detailed evidence and RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).
 
@@ -277,3 +277,10 @@ Detailed evidence and RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embe
 ## Adjacent ECW1 window found in AsusSampleSmmWrapperPkg
 
 FFS 495 AsusSampleSmmWrapperPkg reads bytes from SystemMemory base 0xFE0D0380 + index and reads 16-bit values at 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396. These are direct reads from a separate adjacent window, not accesses to ECW2 at 0xFE0D0700. No write to this window or command-0xC1 handling is established. Detailed RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).
+
+
+## Shared ASUS SMM context and two SW SMI handlers
+
+The custom protocol GUID 61769861-AE63-4DCE-8D48-2DA831A4B53C appears in AsusWmiAtkDxeSmmCoreBin, AsusSampleSmmWrapperPkg, and AsusSmmService. Each module locates it and dereferences the first protocol-interface field as a context/buffer pointer. AsusWmiAtkDxeSmmCoreBin registers SW SMI 0xAB; AsusSmmService registers SW SMI 0xAA. The latter handler dispatches the 0x9600-tagged message format. AsusSampleSmmWrapperPkg writes context flags at offsets +0x17 and +0x18. The exact protocol provider and the relation of these interfaces to ECW2 remain unknown.
+
+A read-only [shared ASUS SMM GUID scanner](tools/scan-asus-smm-protocol-guid-candidates.py) searches the 371 carved PE candidates for the shared GUID, related ASUS protocol GUIDs, standard SMM protocol GUIDs, and ECW1/ECW2 address constants. Run it after the PE candidate scan; details are in the full analysis.

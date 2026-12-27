@@ -46,21 +46,53 @@ This is a bounded byte-scan result. It does not rule out a GUID assembled/copied
 
 ## Candidate triage: apparent slot +0x18 calls
 
+### PEI Services table-pointer idiom
+
+The earlier interpretation of SIDT-based calls as IDT/vector dispatch was incorrect. In these IA-32 PEIMs, the code uses SIDT to read the IDTR base, then loads a pointer from [IDTR.Base - 4]. That pointer is used as the PEI Services table pointer. The helper family in PlatformInitPreMem provides a strong internal cross-check:
+
+- 0xFFC94029: obtains the PEI Services pointer this way and calls slot +0x18 (InstallPpi).
+- 0xFFC9404E: same pointer recovery, then slot +0x20 (LocatePpi).
+- 0xFFC9407C: slot +0x24 (NotifyPpi).
+- 0xFFC940A1: slot +0x28 (GetBootMode).
+- 0xFFC940C6: slot +0x2C (SetBootMode).
+
+Therefore, a SIDT instruction in this firmware must not be used by itself to reject an apparent PEI Services call.
+
 ### PlatformInitPreMem
 
 Image SHA-256: f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4
 
-The seven apparent call [reg+0x18] sites are not evidence of PEI Services InstallPpi:
+The helper at 0xFFC94029 is an InstallPpi wrapper. Calls to it pass static descriptor addresses or dynamically constructed descriptors:
 
-- At 0xFFC94045, the receiver is derived from the IDTR using SIDT and an interrupt-vector lookup. This is an IDT/vector call path.
-- At 0xFFC94803, 0xFFC94E36, 0xFFC9666F, 0xFFC96F3A, 0xFFC97A72, and 0xFFC99D55, the calls use helper-returned interface objects and small status/selector arguments. No PEI Services table base or PPI descriptor construction was established.
-- The 0xFFC99D55 call passes 0x50000015 and a data pointer; it is an interface method call, not a proven InstallPpi.
+| InstallPpi call site | Descriptor | Decoded PPI GUID |
+|---|---:|---|
+| 0xFFC93FD1 | 0xFFC9B344 | 17EE496A-D8E4-4B9A-94D1-CE8272300850 |
+| 0xFFC93FDB | 0xFFC9B350 | 7408D748-FC8C-4EE6-9288-C4BEC092A410 |
+| 0xFFC93FEA | 0xFFC9B32C | B6EC423C-21D2-490D-85C6-DD5864EAA674 |
+| 0xFFC9401D | 0xFFC9B2D8 | BAE23646-BD60-4F8B-B3F9-F391EE7EE6C8 |
+| 0xFFC9485E | 0xFFC9BE48 | DA549F2B-B2ED-43A2-B24D-C36767A8CF27 |
+| 0xFFC95F6A | 0xFFC9C188 | DA549F2B-B2ED-43A2-B24D-C36767A8CF27 |
+| 0xFFC96C79 | 0xFFC9C288 | DA549F2B-B2ED-43A2-B24D-C36767A8CF27 |
+| 0xFFC976BE | 0xFFC9C7BC | DA549F2B-B2ED-43A2-B24D-C36767A8CF27 |
+| 0xFFC9A312 | dynamic descriptor | 1792429D-9D94-4E08-A099-73A286AEB435 |
+| 0xFFC9A344 | dynamic descriptor | 191DCFCF-E16E-43BB-9BC3-6EEE6FAB3A27 |
+
+The descriptor GUIDs above are all different from target CCBF2786-CD6C-4308-BDFA-625870CEBF81. The dynamic descriptors at 0xFFC9A304 and 0xFFC9A336 are built with flags 0x80000010 and GUID pointers 0xFFC9B288 / 0xFFC9B2A8, respectively.
 
 ### SetupVariablePei
 
 Image SHA-256: 09c1554c2da6dfbc50fb53c644cf4b6045e81adc5d98ec0f7706a5e80056df52
 
-Its single call [edx+0x18] at 0xFFC91537 is reached after a SIDT-based interrupt-vector lookup, not through a recovered PEI Services table. It is not evidence of InstallPpi.
+This module uses the same SIDT / [IDTR.Base - 4] PEI Services pointer idiom.
+
+- Entry point: 0xFFC914A1.
+- Entry point registers a NotifyPpi descriptor through slot +0x24 at 0xFFC914C1. Descriptor address: 0xFFC9158C.
+- Notify descriptor flags: 0x80000020; GUID pointer: 0xFFC91544; callback: 0xFFC914CC.
+- Notify GUID: 7408D748-FC8C-4EE6-9288-C4BEC092A410.
+- Callback at 0xFFC914CC calls GetBootMode through slot +0x28, then selects one of two PPI descriptors and calls the InstallPpi wrapper at 0xFFC9151B:
+  - Descriptor 0xFFC91574, flags 0x80000010, GUID DA549F2B-B2ED-43A2-B24D-C36767A8CF27.
+  - Descriptor 0xFFC91580, flags 0x80000010, GUID A09B1A0C-690C-4D48-A898-A12C9426D706.
+- Neither installed GUID is the target AMI CMOS Access PPI.
 
 ### PlatformInitAdvancedPreMem
 
@@ -167,3 +199,62 @@ The two known consumer modules carry their own copies of the target GUID. No exa
 - installed by a PEIM whose raw section payload is not available in the checked-in archive.
 
 Do not claim the provider is absent from FV_BB solely from these scans; a dynamic construction or indirection remains possible.
+
+
+## Additional confirmed InstallPpi publishers in current FV_BB
+
+These modules were inspected because the broad slot-+0x18 scanner flagged direct candidates. In each case, the PEI Services pointer and descriptor argument were traced. None publishes the target AMI CMOS Access PPI.
+
+### IsRecovery
+
+Image SHA-256: af9ad65e4ee82841cdac6350cdee304b1589bc428ab038f06e8c57ea704fb8cd
+
+- Entry point: 0xFFC92BC5.
+- Calls PEI Services InstallPpi (+0x18) at 0xFFC92BD1 with descriptor pointer 0xFFC9388C.
+- Descriptor flags: 0x80000010.
+- GUID pointer: 0xFFC937E0; GUID: F13DA2ED-6AFB-45CC-BF72-55435904C568.
+- Interface pointer: 0xFFC93898.
+- This is a confirmed PPI publication, but not the target GUID.
+
+### NbPei
+
+Image SHA-256: 3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0
+
+- Entry point: 0xFFCAF098; the second PEIM argument is used as the PEI Services pointer.
+- Calls InstallPpi (+0x18) at 0xFFCAF0C5 with descriptor-list pointer 0xFFCAFE9C.
+- The list contains:
+  - GUID B6EC423C-21D2-490D-85C6-DD5864EAA674 (flags 0x10).
+  - GUID 9CE4D938-9C87-41D0-9E55-34923FAF8B4F (flags 0x80000010).
+- Neither is the target GUID.
+
+### SbPei
+
+Image SHA-256: 9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904
+
+- Entry point: 0xFFCB0349; its second argument is passed as the PEI Services pointer.
+- Calls InstallPpi (+0x18) at 0xFFCB0475 with descriptor pointer 0xFFCB10B8.
+- Descriptor GUID: DB75358D-FEF0-4471-A80D-2EEB13082D2D.
+- A second InstallPpi call occurs at 0xFFCB04F2 with descriptor-list pointer 0xFFCB10FC. The first two decoded entries reference GUIDs C5CBDDEA-5364-4BCA-80A3-D0C0969721CB and EF398D58-9DFD-4103-BF94-78C6F4FE712F. The full list termination still needs a separate check.
+- The call at 0xFFCB04FD uses slot +0x24 (NotifyPpi), not ReinstallPpi; it registers a notification descriptor at 0xFFCB10C4.
+
+### AsusPeiGopVideo
+
+Image SHA-256: d1103cfd49a92a60dc5e9291fd1b7a4755bbb6f05349670ef8ed6fd0a91508d2
+
+- Calls InstallPpi (+0x18) at 0xFFCD16A2 with descriptor pointer 0xFFCD1F90.
+- Descriptor GUID: 4A46B716-C6FB-4EBC-9EAD-18693214D428.
+- Not the target GUID.
+
+### AsusBiosPeiCrashFree
+
+Image SHA-256: e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615
+
+- PEIM entry point: 0xFFD03C5D.
+- Calls InstallPpi (+0x18) at 0xFFD03C79 with descriptor pointer 0xFFD04664.
+- Descriptor GUID: E65A5D44-C187-4D97-85D7-19A79C427F10.
+- Subsequent calls at 0xFFD03C8A, 0xFFD03C9B, and 0xFFD03CA6 use slot +0x24 (NotifyPpi), not InstallPpi.
+- Not the target GUID.
+
+### Evidence correction
+
+The earlier statement that SIDT-based +0x18 calls in PlatformInitPreMem and SetupVariablePei were IDT/vector false positives is retracted. In these images, SIDT is used to recover the PEI Services pointer from [IDTR.Base - 4]. The corrected analysis above identifies real InstallPpi/NotifyPpi calls and decodes their GUIDs. The target GUID remains absent from these decoded descriptors.

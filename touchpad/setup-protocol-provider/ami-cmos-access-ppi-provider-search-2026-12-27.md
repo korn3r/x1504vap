@@ -4003,3 +4003,23 @@ The selector remains correlated with the CmosPei HOB selector array at zero-base
 - **Confirmed:** the only literal `0x8238` matches in the scanned PEI disassemblies are the current and backup `NvramPei` consumer copies.
 - **Unknown:** target PPI provider and implementation of interface methods `+0x04` / `+0x08`.
 - **Next:** prioritize the unresolved first `CmosPei` target-PPI lookup at `0xFFCF25A7` and trace the returned interface's `+0xB6` / `+0xA2` dispatch and object provenance. Keep it separate from the second lookup followed by `AllocatePool(0xDC)`.
+
+
+### PlatformInitPostMem GUID correction and complete call-site reconciliation (2026-12-28)
+
+**Correction:** the earlier paragraph above incorrectly decoded the GUID at pointer RVA `0x135D0` as `5432122D-D034-49D2-A6DE-65A829EB4C74`. Re-reading the archived `.data` bytes at the referenced location gives `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`. The prior `5432122D...` value is not present at that location and must not be used as the PPI GUID.
+
+The full InstallPpi wrapper call inventory has been reconciled. The wrapper at RVA `0x62E` calls PEI Services slot `+0x18` at `0x64A`. Its three direct callers are:
+
+| Caller RVA | Descriptor | GUID pointer | Interface | Correct GUID |
+|---|---|---|---|---|
+| `0x620` | dynamically allocated 12-byte descriptor | `0x135D0` | EBX | `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` |
+| `0xEB3E` | dynamically allocated 12-byte descriptor | `0x13230` | `[ESP+0x30]` value | `5F252C18-1781-4290-A7B6-FD99634C6A8A` |
+| `0x3922` | static descriptor `0x13688` | `0x131B0` | `0x13670` | `562FA1C8-55EE-4E2F-91CA-8D8450032F0E` |
+
+Raw `.data` bytes confirm the three GUID values. The `0x392C` and `0x3936` calls are separate calls to the wrapper at `0x680`, not further InstallPpi registrations. The adjacent records at `0x13664` and `0x1367C` are NotifyPpi-shaped records, not additional InstallPpi descriptors.
+
+Classification:
+- **Confirmed:** PlatformInitPostMem publishes the three non-target InstallPpi GUIDs listed above.
+- **Correction:** replace the earlier `5432122D-D034-49D2-A6DE-65A829EB4C74` claim with `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` for pointer `0x135D0`.
+- **Unknown:** target AMI CMOS Access PPI provider remains unidentified.

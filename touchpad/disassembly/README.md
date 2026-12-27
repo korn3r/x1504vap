@@ -337,3 +337,6 @@ See provider-search report for descriptor fields and exact list boundaries.
 - SHA fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e: confirmed dynamic InstallPpi descriptor at 0xFFCA6510, passed at 0xFFCA6527 through wrapper 0xFFCA65E6 / PEI Services slot +0x18.
 - GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; interface ESI, non-NULL. Same GUID appears in FspsWrapperPeim; not target.
 See provider-search report for exact descriptor writes and GUID bytes.
+
+
+- `SiInitPreMemFsp` (FV_FSP_M; current SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`, backup SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`): confirmed SIDT-based PEI Services InstallPpi wrappers and 18 direct wrapper callers in each image. Thirteen backup static descriptors were decoded; none has the target AMI CMOS Access PPI GUID. Several other callers construct descriptors dynamically and remain unresolved. The conditional descriptor at backup VA `0xFF882684` publishes GUID `A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9`, not the target. Provider remains Unknown. See the [provider-search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

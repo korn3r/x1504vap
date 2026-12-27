@@ -129,3 +129,22 @@ SANV already has a separate consumer analysis. Its `ASLB` field is used as the b
 | SANV | 444 bytes | DSDT + SSDT5 graphics path | Intel graphics/platform shared data |
 
 The next useful static step for TPNV and ABNV is to search the firmware PE/TE and Windows-driver corpus for their field-name strings, characteristic structure sizes, and any shared-memory/protocol initialization path. This should remain a static investigation until a specific, safe runtime interface is identified. Do not write to these regions experimentally.
+
+
+## Initial repository-wide search and next firmware scan
+
+An initial search of the repository's indexed text for `TPNB`, `TPNL`, `MXD1`, `ABMA`, and `ABTS` returned only DSDT-derived output, diffs, and documentation; no additional firmware PE/TE disassembly or Windows-driver source hit was found. `HYSS` appears in the two External declarations noted above. This is a bounded text-index result, not a scan of every raw firmware byte or compressed archive member.
+
+Added [`scan-dsdt-nvs-firmware.py`](tools/scan-dsdt-nvs-firmware.py), a read-only scanner for the TPNV/ABNV/SBNV NameSegs, all declared field names, AML OperationRegion/Field opcode prefixes, and current/older base-address encodings. It scans stored bytes in the original extraction tree and does not decompress nested archives.
+
+Run on Linux (no Windows session or reboot is needed):
+
+```bash
+git pull
+
+python3 touchpad/tools/scan-dsdt-nvs-firmware.py \
+    /home/u/code/x1504vap315-all-extract \
+    --out /tmp/DSDT-NVS-scan-20261227
+```
+
+The two outputs are `nvs-name-hits.jsonl` and `nvs-name-summary.json`. Keep the output directory outside the scanned tree. Upload them to `touchpad/DSDT-NVS-scan-20261227/` so PE/TE hits can be separated from the expected DSDT/SSDT declaration hits.

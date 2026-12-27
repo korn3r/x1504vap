@@ -125,3 +125,5 @@ The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call
 - FV_BB_AFTER_MEMORY checks also confirmed non-target InstallPpi publications in AmiTcgPlatformPeiAfterMem and PlatformInitPostMem; the latter builds its descriptor dynamically but uses a static non-target GUID. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
 - NvmeRecovery (FV_BB_AFTER_MEMORY) dynamically constructs an InstallPpi descriptor but uses static non-target GUID 6AF31B2C-03BE-46C1-B12D-EA4A36DFA74C. Other inspected TCG/BiosGuard/firmware-performance call sites in this batch resolve to LocatePpi, NotifyPpi, or unrelated interface methods. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+- AmiTcgPlatformPeiBeforeMem also publishes a non-target PPI (GUID C1E6791D-F35B-43EF-920A-BE06BA7F86A1) through InstallPpi. Descriptor details are in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

@@ -1778,3 +1778,21 @@ Classification:
 ### Naming correction
 
 The image SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306, previously listed in the unique-image inventory under a CryptoPPI label, has metadata identifying its source module as UsbPei (PE32 image). It is therefore treated as the second UsbPei image, not as a second CryptoPPI image.
+
+## Explicit image-identity correction and completed UsbPei descriptor
+
+A metadata cross-check of the PE32 images requires correcting the module labels in the preceding follow-up:
+
+- SHA ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21 has metadata source path naming **AhciRecovery**, not UsbPei. The two InstallPpi callers at 0x9FC and 0xA23 therefore belong to this AhciRecovery image. They pass descriptor-list pointers 0x2660 and 0x266C; descriptor contents remain unresolved in this analysis.
+- SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306 has metadata source path naming **UsbPei**, not CryptoPPI. This image contains a confirmed InstallPpi publication:
+  - At 0x1848, code constructs a descriptor at runtime at EDI+0x1192B3.
+  - Flags: 0x80000010.
+  - GUID pointer: 0x6ED0.
+  - Interface pointer: ESI (non-NULL).
+  - The PE32 .data disassembly begins at 0x6E20. Bytes at 0x6ED0: E3 A8 BF 53 D6 53 46 A3 28 4D 7E 94 09 6A E1 08.
+  - Decoded GUID: 53BFA8E3-53D6-A346-284D-7E94096AE108.
+  - The descriptor is passed to the PEI Services InstallPpi wrapper at 0x6A4F (which calls table slot +0x18 at 0x6A6B).
+  - This GUID differs from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- SHA 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571 remains the CryptoPPI image; the inspected paths documented above are GetHobList/LocatePpi, with no confirmed InstallPpi publication identified.
+
+This correction supersedes the earlier module-name assignments for these two PE32 payloads; the hashes and observed instruction/data addresses are unchanged.

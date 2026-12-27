@@ -1,0 +1,758 @@
+===== TOUCHPAD / I2C DEVICE =====
+            I2CN = SDS1 /* \SDS1 */
+            I2CX = One
+        }
+
+        Device (TPD0)
+        {
+            Name (HID2, Zero)
+            Name (SBFB, ResourceTemplate ()
+            {
+                I2cSerialBusV2 (0x0000, ControllerInitiated, 0x00061A80,
+                    AddressingMode7Bit, "NULL",
+                    0x00, ResourceConsumer, _Y51, Exclusive,
+                    )
+            })
+            Name (SBFG, ResourceTemplate ()
+            {
+                GpioInt (Level, ActiveLow, ExclusiveAndWake, PullDefault, 0x0000,
+                    "\\_SB.GPI0", 0x00, ResourceConsumer, ,
+                    )
+                    {   // Pin list
+                        0x0000
+                    }
+            })
+            Name (SBFI, ResourceTemplate ()
+            {
+                Interrupt (ResourceConsumer, Level, ActiveLow, ExclusiveAndWake, ,, _Y52)
+                {
+                    0x00000000,
+                }
+            })
+            CreateWordField (SBFB, \_SB.PC00.I2C1.TPD0._Y51._ADR, BADR)  // _ADR: Address
+            CreateDWordField (SBFB, \_SB.PC00.I2C1.TPD0._Y51._SPE, SPED)  // _SPE: Speed
+            CreateWordField (SBFG, 0x17, INT1)
+            CreateDWordField (SBFI, \_SB.PC00.I2C1.TPD0._Y52._INT, INT2)  // _INT: Interrupts
+            Method (_INI, 0, Serialized)  // _INI: Initialize
+            {
+                If ((OSYS < 0x07DC))
+                {
+                    SRXO (GPDI, One)
+                }
+
+                INT1 = GNUM (GPDI)
+                INT2 = INUM (GPDI)
+                If ((TPDM == Zero))
+                {
+                    SHPO (GPDI, One)
+                }
+
+                If ((TPDM == One))
+                {
+                    SGRA (GPDI, One)
+                    SGII (GPDI, Zero)
+                    GRXE (GPDI, Zero)
+                }
+
+                If ((TPDT == 0x05))
+                {
+                    Switch (ToInteger (TCTP))
+                    {
+                        Case (One)
+                        {
+                            _HID = "ASUE1200"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x02)
+                        {
+                            _HID = "ASUF1200"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x03)
+                        {
+                            _HID = "ASUP1200"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x04)
+                        {
+                            _HID = "ASUP1204"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x05)
+                        {
+                            _HID = "ASUE120B"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x06)
+                        {
+                            _HID = "ASUE1300"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x07)
+                        {
+                            _HID = "ASUF1300"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x08)
+                        {
+                            _HID = "ASUP1301"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x09)
+                        {
+                            _HID = "ASUP1303"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x0A)
+                        {
+                            _HID = "ASUE1307"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x0B)
+                        {
+                            _HID = "ASUE1411"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x0C)
+                        {
+                            _HID = "ASUF1411"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Case (0x0D)
+                        {
+                            _HID = "ASUP1411"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+                        Default
+                        {
+                            _HID = "ASUP1200"
+                            HID2 = One
+                            BADR = 0x15
+                            SPED = 0x00061A80
+                            Return (Zero)
+                        }
+
+                    }
+                }
+            }
+
+            Name (_HID, "XXXX0000")  // _HID: Hardware ID
+            Name (_CID, "PNP0C50" /* HID Protocol Device (I2C bus) */)  // _CID: Compatible ID
+            Name (_S0W, Zero)  // _S0W: S0 Device Wake State
+            Method (_DSM, 4, Serialized)  // _DSM: Device-Specific Method
+            {
+                If ((TCTP == One))
+                {
+                    If ((Arg0 == ToUUID ("3cdff6f7-4267-4555-ad05-b30a3d8938de") /* HID I2C Device */))
+                    {
+                        If ((Arg2 == Zero))
+                        {
+                            If ((Arg1 == One))
+                            {
+                                Return (Buffer (One)
+                                {
+                                     0x03                                             // .
+                                })
+                            }
+                            Else
+                            {
+                                Return (Buffer (One)
+                                {
+                                     0x00                                             // .
+                                })
+                            }
+                        }
+
+                        If ((Arg2 == One))
+                        {
+                            Return (One)
+                        }
+                    }
+                    Else
+                    {
+                        Return (Buffer (One)
+                        {
+                             0x00                                             // .
+                        })
+                    }
+                }
+                Else
+                {
+                    If ((Arg0 == HIDG))
+                    {
+                        Return (HIDD (Arg0, Arg1, Arg2, Arg3, HID2))
+                    }
+
+                    If ((Arg0 == TP7G))
+                    {
+                        Return (TP7D (Arg0, Arg1, Arg2, Arg3, SBFB, SBFG))
+                    }
+
+                    Return (Buffer (One)
+                    {
+                         0x00                                             // .
+                    })
+                }
+            }
+
+            Method (_STA, 0, NotSerialized)  // _STA: Status
+            {
+                If ((TPFG == Zero))
+                {
+                    Return (Zero)
+                }
+
+                If ((TCTP == Zero))
+                {
+                    Return (Zero)
+                }
+
+                If ((TPDT != Zero))
+                {
+                    Return (0x0F)
+                }
+
+                Return (Zero)
+            }
+
+            Method (_CRS, 0, NotSerialized)  // _CRS: Current Resource Settings
+            {
+                If ((OSYS < 0x07DC))
+                {
+                    Return (SBFI) /* \_SB_.PC00.I2C1.TPD0.SBFI */
+                }
+
+                If ((TPDM == Zero))
+                {
+                    Return (ConcatenateResTemplate (I2CM (I2CX, BADR, SPED), SBFG))
+                }
+
+                Return (ConcatenateResTemplate (I2CM (I2CX, BADR, SPED), SBFI))
+            }
+        }
+
+        Device (PD01)
+        {
+            Name (_HID, "INT3515")  // _HID: Hardware ID
+            Method (_UID, 0, NotSerialized)  // _UID: Unique ID
+            {
+                Return (I2CI) /* \_SB_.PC00.I2C1.I2CI */
+            }
+
+            Method (_CRS, 0, Serialized)  // _CRS: Current Resource Settings
+            {
+
+===== FINGERPRINT DEVICE BLOCKS =====
+                Package (0x02)
+                {
+                    "SS-active-latency-tolerance", 
+                    0xFFFF
+                }, 
+
+                Package (0x02)
+                {
+                    "FM-active-latency-tolerance", 
+                    0xFFFF
+                }, 
+
+                Package (0x02)
+                {
+                    "FMP-active-latency-tolerance", 
+                    0xFFFF
+                }
+            }
+        })
+    }
+
+    Scope (_SB.PC00.SPI1)
+    {
+        Name (SPIP, Zero)
+        Name (SPIX, Zero)
+        Method (_INI, 0, NotSerialized)  // _INI: Initialize
+        {
+            SPIP = SDS7 /* \SDS7 */
+            SPIX = 0x07
+        }
+
+        Device (FPNT)
+        {
+            Method (_HID, 0, NotSerialized)  // _HID: Hardware ID
+            {
+                If ((FPTT == One))
+                {
+                    Return ("FPC1011")
+                }
+
+                If ((FPTT == 0x02))
+                {
+                    Return ("FPC1020")
+                }
+
+                If ((FPTT == 0x03))
+                {
+                    Return ("VFSI6101")
+                }
+
+                If ((FPTT == 0x04))
+                {
+                    Return ("VFSI7500")
+                }
+
+                If ((FPTT == 0x05))
+                {
+                    Return ("EGIS0300")
+                }
+
+                If ((FPTT == 0x06))
+                {
+                    Return ("FPC1021")
+                }
+
+                Return ("DUMY0000")
+            }
+
+            Method (_INI, 0, NotSerialized)  // _INI: Initialize
+            {
+                SHPO (GFPI, One)
+                SHPO (GFPS, One)
+            }
+
+            Method (_STA, 0, NotSerialized)  // _STA: Status
+            {
+                If (((FPTT != Zero) && (SPIP == One)))
+                {
+                    Return (0x0F)
+                }
+
+                Return (Zero)
+            }
+
+            Method (_CRS, 0, Serialized)  // _CRS: Current Resource Settings
+            {
+                Name (BBUF, ResourceTemplate ()
+                {
+                    GpioIo (Exclusive, PullDefault, 0x0000, 0x0000, IoRestrictionOutputOnly,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer, ,
+                        )
+                        {   // Pin list
+                            0x0008
+                        }
+                })
+                Name (IBUF, ResourceTemplate ()
+                {
+                    Interrupt (ResourceConsumer, Level, ActiveLow, ExclusiveAndWake, ,, _Y59)
+                    {
+                        0x00000000,
+                    }
+                })
+                Name (GBUF, ResourceTemplate ()
+                {
+                    GpioInt (Level, ActiveLow, ExclusiveAndWake, PullDefault, 0x0000,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer, _Y5A,
+                        )
+                        {   // Pin list
+                            0x0000
+                        }
+                })
+                Name (UBUF, ResourceTemplate ()
+                {
+                    GpioIo (Exclusive, PullDefault, 0x0000, 0x0000, IoRestrictionInputOnly,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer, ,
+                        )
+                        {   // Pin list
+                            0x0000
+                        }
+                })
+                CreateWordField (BBUF, 0x17, SPIN)
+                CreateWordField (GBUF, 0x17, GPIN)
+                CreateDWordField (IBUF, \_SB.PC00.SPI1.FPNT._CRS._Y59._INT, IPIN)  // _INT: Interrupts
+                CreateWordField (UBUF, 0x17, UPIN)
+                CreateBitField (IBUF, \_SB.PC00.SPI1.FPNT._CRS._Y59._LL, ILVL)  // _LL_: Low Level
+                CreateBitField (IBUF, \_SB.PC00.SPI1.FPNT._CRS._Y59._HE, ITRG)  // _HE_: High-Edge
+                CreateField (GBUF, \_SB.PC00.SPI1.FPNT._CRS._Y5A._POL, 0x02, GLVL)  // _POL: Polarity
+                CreateBitField (GBUF, \_SB.PC00.SPI1.FPNT._CRS._Y5A._MOD, GTRG)  // _MOD: Mode
+                SPIN = GNUM (GFPS)
+                GPIN = GNUM (GFPI)
+                IPIN = INUM (GFPI)
+                UPIN = GNUM (GFPI)
+                If (((FPTT == 0x02) || (FPTT == 0x06)))
+                {
+                    ILVL = Zero
+                    ITRG = One
+                    GLVL = Zero
+                    GTRG = One
+                }
+
+                If ((FPTT == 0x04))
+                {
+                    ILVL = Zero
+                    ITRG = One
+                }
+
+                Switch (ToInteger (FPTT))
+                {
+                    Case (One)
+                    {
+                        Local1 = 0x00989680
+                        Local0 = Zero
+                    }
+                    Case (0x02)
+                    {
+                        Local1 = 0x002DC6C0
+                        Local0 = Zero
+                    }
+                    Case (0x03)
+                    {
+                        Local1 = 0x007A1200
+                        Local0 = One
+                    }
+                    Case (0x04)
+                    {
+                        Local1 = 0x007A1200
+                        Local0 = Zero
+                    }
+                    Case (0x05)
+                    {
+                        Local1 = 0x00F42400
+                        Local0 = Zero
+                    }
+                    Case (0x06)
+                    {
+                        Local1 = 0x002DC6C0
+                        Local0 = Zero
+                    }
+                    Default
+                    {
+                        Local1 = Zero
+                        Local0 = Zero
+                    }
+
+                }
+
+                If ((FPTT == One))
+                {
+                    Return (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF))
+                }
+
+                If (((FPTT == 0x04) && (FPTM == Zero)))
+                {
+                    Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), ConcatenateResTemplate (UBUF, GBUF
+                        )))
+                }
+
+                If (((FPTT == 0x04) && (FPTM != Zero)))
+                {
+                    Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), ConcatenateResTemplate (UBUF, IBUF
+                        )))
+                }
+
+                If ((FPTM == Zero))
+                {
+                    Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), GBUF))
+                }
+
+                Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), IBUF))
+            }
+        }
+    }
+
+    Scope (_SB.PC00.SPI2)
+    {
+        Name (SPIP, Zero)
+        Name (SPIX, Zero)
+        Method (_INI, 0, NotSerialized)  // _INI: Initialize
+        {
+            SPIP = SDS8 /* \SDS8 */
+            SPIX = 0x08
+        }
+
+        Device (FPNT)
+        {
+            Method (_HID, 0, NotSerialized)  // _HID: Hardware ID
+            {
+                If ((FPTT == One))
+                {
+                    Return ("FPC1011")
+                }
+
+                If ((FPTT == 0x02))
+                {
+                    Return ("FPC1020")
+                }
+
+                If ((FPTT == 0x03))
+                {
+                    Return ("VFSI6101")
+                }
+
+                If ((FPTT == 0x04))
+                {
+                    Return ("VFSI7500")
+                }
+
+                If ((FPTT == 0x05))
+                {
+                    Return ("EGIS0300")
+                }
+
+                If ((FPTT == 0x06))
+                {
+                    Return ("FPC1021")
+                }
+
+                Return ("DUMY0000")
+            }
+
+            Method (_INI, 0, NotSerialized)  // _INI: Initialize
+            {
+                SHPO (GFPI, One)
+                SHPO (GFPS, One)
+            }
+
+            Method (_STA, 0, NotSerialized)  // _STA: Status
+            {
+                If (((FPTT != Zero) && (SPIP == One)))
+                {
+                    Return (0x0F)
+                }
+
+                Return (Zero)
+            }
+
+            Method (_CRS, 0, Serialized)  // _CRS: Current Resource Settings
+            {
+                Name (BBUF, ResourceTemplate ()
+                {
+                    GpioIo (Exclusive, PullDefault, 0x0000, 0x0000, IoRestrictionOutputOnly,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer, ,
+                        )
+                        {   // Pin list
+                            0x0008
+                        }
+                })
+                Name (IBUF, ResourceTemplate ()
+                {
+                    Interrupt (ResourceConsumer, Level, ActiveLow, ExclusiveAndWake, ,, _Y5B)
+                    {
+                        0x00000000,
+                    }
+                })
+                Name (GBUF, ResourceTemplate ()
+                {
+                    GpioInt (Level, ActiveLow, ExclusiveAndWake, PullDefault, 0x0000,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer, _Y5C,
+                        )
+                        {   // Pin list
+                            0x0000
+                        }
+                })
+                Name (UBUF, ResourceTemplate ()
+                {
+                    GpioIo (Exclusive, PullDefault, 0x0000, 0x0000, IoRestrictionInputOnly,
+                        "\\_SB.GPI0", 0x00, ResourceConsumer, ,
+                        )
+                        {   // Pin list
+                            0x0000
+                        }
+                })
+                CreateWordField (BBUF, 0x17, SPIN)
+                CreateWordField (GBUF, 0x17, GPIN)
+                CreateDWordField (IBUF, \_SB.PC00.SPI2.FPNT._CRS._Y5B._INT, IPIN)  // _INT: Interrupts
+                CreateWordField (UBUF, 0x17, UPIN)
+                CreateBitField (IBUF, \_SB.PC00.SPI2.FPNT._CRS._Y5B._LL, ILVL)  // _LL_: Low Level
+                CreateBitField (IBUF, \_SB.PC00.SPI2.FPNT._CRS._Y5B._HE, ITRG)  // _HE_: High-Edge
+                CreateField (GBUF, \_SB.PC00.SPI2.FPNT._CRS._Y5C._POL, 0x02, GLVL)  // _POL: Polarity
+                CreateBitField (GBUF, \_SB.PC00.SPI2.FPNT._CRS._Y5C._MOD, GTRG)  // _MOD: Mode
+                SPIN = GNUM (GFPS)
+                GPIN = GNUM (GFPI)
+                IPIN = INUM (GFPI)
+                UPIN = GNUM (GFPI)
+                If (((FPTT == 0x02) || (FPTT == 0x06)))
+                {
+                    ILVL = Zero
+                    ITRG = One
+                    GLVL = Zero
+                    GTRG = One
+                }
+
+                If ((FPTT == 0x04))
+                {
+                    ILVL = Zero
+                    ITRG = One
+                }
+
+                Switch (ToInteger (FPTT))
+                {
+                    Case (One)
+                    {
+                        Local1 = 0x00989680
+                        Local0 = Zero
+                    }
+                    Case (0x02)
+                    {
+                        Local1 = 0x002DC6C0
+                        Local0 = Zero
+                    }
+                    Case (0x03)
+                    {
+                        Local1 = 0x007A1200
+                        Local0 = One
+                    }
+                    Case (0x04)
+                    {
+                        Local1 = 0x007A1200
+                        Local0 = Zero
+                    }
+                    Case (0x05)
+                    {
+                        Local1 = 0x00F42400
+                        Local0 = Zero
+                    }
+                    Case (0x06)
+                    {
+                        Local1 = 0x002DC6C0
+                        Local0 = Zero
+                    }
+                    Default
+                    {
+                        Local1 = Zero
+                        Local0 = Zero
+                    }
+
+                }
+
+                If ((FPTT == One))
+                {
+                    Return (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF))
+                }
+
+                If (((FPTT == 0x04) && (FPTM == Zero)))
+                {
+                    Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), ConcatenateResTemplate (UBUF, GBUF
+                        )))
+                }
+
+                If (((FPTT == 0x04) && (FPTM != Zero)))
+                {
+                    Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), ConcatenateResTemplate (UBUF, IBUF
+                        )))
+                }
+
+                If ((FPTM == Zero))
+                {
+                    Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), GBUF))
+                }
+
+                Return (ConcatenateResTemplate (ConcatenateResTemplate (SPIM (SPIX, Local0, Local1), BBUF), IBUF))
+            }
+        }
+    }
+
+    Method (PKG1, 1, Serialized)
+    {
+        Name (PKG, Package (0x01)
+        {
+            Zero
+        })
+
+===== TPME / ATKD NOTIFICATION =====
+                Case (0x28)
+                {
+                    If ((BLCT == Zero)){}
+                    ElseIf ((BLCT == One)){}
+                }
+                Case (0x29)
+                {
+                    If ((OSYS >= 0x07DC))
+                    {
+                        If ((F8FG == Zero))
+                        {
+                            F8FG = One
+                            S2SC (0xE0)
+                            S2SC (0x5B)
+                        }
+
+                        S2SC (0x19)
+                        S2SC (0x99)
+                        Return (One)
+                    }
+
+                    If ((OSYS == 0x07D9))
+                    {
+                        If ((^^^^ATKD.SWKP == One))
+                        {
+                            S2SC (0xE0)
+                            S2SC (0x5B)
+                            S2SC (0x19)
+                            S2SC (0x99)
+                            Return (One)
+                        }
+                    }
+                }
+                Case (0x2A)
+                {
+                    If (ATKP)
+                    {
+                        If (TPME)
+                        {
+                            ^^^^ATKD.IANE (0x6B)
+                        }
+                        Else
+                        {
+                            ^^^^ATKD.IANE (0x6F)
+                        }
+                    }
+                }
+                Case (0x2B)
+                {
+                    If (ATKP)
+                    {
+                        ^^^^ATKD.IANE (0x88)
+                    }
+                }
+                Case (0x2C)
+                {
+                    If (ATKP)
+                    {
+                        ^^^^ATKD.IANE (0x8A)
+                    }
+                }

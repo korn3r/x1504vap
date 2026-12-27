@@ -3248,3 +3248,29 @@ Image SHA-256: `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6
 
 The complete normalized disassembly (1,453 lines) was checked for PEI Services slot-`+0x18` call patterns. No direct `call [table+0x18]` occurrence was found. This is a bounded disassembly-pattern negative only: it does not exclude an indirect wrapper, a shared helper, or descriptor publication through another mechanism. No InstallPpi publication is confirmed from this pass.
 
+
+
+## FSP-S executable PE32 inventory — 2026-12-28 (corrected count)
+
+The corrected recursive scan of the extracted `FV_FSP_S.dump` tree returned **14** files matching `body.bin` under a numbered `PE32 image section` directory. This is the complete result of that exact scan against this extracted tree; it does not establish that the tree contains every executable component in the firmware image.
+
+| Module | SHA-256 | Triage status |
+|---|---|---|
+| CpuFeaturesPei | `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | InstallPpi descriptor decoded; non-target. |
+| CpuMpPei | `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c` | Two InstallPpi descriptors decoded; both non-target. |
+| FspEndOfPei2Peim | `60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313` | InstallPpi descriptor decoded; non-target. |
+| FspInit | `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b` | Five InstallPpi descriptors decoded; all non-target. |
+| FspNotifyPhasePeim | `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb` | Five InstallPpi descriptors decoded; all non-target. |
+| HeciInit | `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436` | Pending InstallPpi/NotifyPpi triage. |
+| HeciInitDxeFsp | `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0` | Pending triage; DXE-labelled module with PE32 payload. |
+| IntelGraphicsPeim | `13a2bab9ba4dad353b6ddc20015f67168bcb3044e5946e32293ecfa38f02326d` | Inspected +0x18 calls are object methods, not PEI Services InstallPpi. |
+| PcatSingleSegmentPciCfg2Pei | `f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881` | InstallPpi descriptor decoded; non-target. |
+| PchInitDxeFsp | `f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817` | Pending triage; DXE-labelled module with PE32 payload. |
+| PchInitFspTgl | `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6` | Full disassembly checked for direct slot-+0x18 pattern; none found. |
+| SaInitDxeFsp | `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7` | Pending triage; DXE-labelled module with PE32 payload. |
+| SaInitFsp | `65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5` | Three NotifyPpi-shaped records; no InstallPpi call confirmed. |
+| SiInitFsp | `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d` | Static and dynamic InstallPpi descriptors decoded; all non-target. |
+
+The next untriaged candidates are `HeciInit`, `HeciInitDxeFsp`, `PchInitDxeFsp`, and `SaInitDxeFsp`. The PEI/DXE suffixes in module names are preserved from the extracted firmware; a PE32 section alone does not establish that a module publishes PEI PPIs.
+
+Current target status: no provider identified for AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.

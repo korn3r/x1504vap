@@ -476,3 +476,8 @@ python3 touchpad/tools/scan-pe-te-guid-field-fragments.py \
 ```
 
 Expected coverage is the unique PE/TE image set represented in the manifest; the script reports missing paths and hash mismatches separately. Upload the JSONL and console summary for triage. Do not treat isolated 2-byte matches as evidence of a provider.
+
+
+### Full-image AMI CMOS Access PPI GUID-fragment scan triage (2026-12-28)
+
+The full PE/TE-body scan covered 544 unique image hashes; all records completed with verified source hashes. The only complete EFI-order target-GUID occurrences are the already-known current/backup `CmosPei` and `NvramPei` consumer images. Partial field fragments are widespread (326 images overall; 61 of 162 IA-32 images) and do not establish a provider. The reviewed `CrbPei`, `CapsulePei`, `PlatformInitAdvancedPreMem`, and `SiInitPreMemFsp` fragment hits do not supersede their earlier non-target InstallPpi descriptor audits. Provider remains **Unknown**. Full evidence and limitations: [GUID-field fragment scan triage](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#full-image-guid-field-fragment-scan-triage-2026-12-28).

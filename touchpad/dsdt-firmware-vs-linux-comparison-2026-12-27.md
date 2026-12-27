@@ -425,3 +425,12 @@ The earlier “Next static check” request to dump the PE sections and source b
 A previously recorded runtime observation reports `TPDT = 0x05` and `TPDM = 0x00` in root-scope GNVS. This differs from the zero bytes found at the corresponding source globals in the extracted PE image. Therefore, the raw PE contents cannot be treated as the final runtime values. At least one of the following remains possible: the source globals are populated before the copy block runs; the copy block is not the final writer of these GNVS fields; or the runtime observation comes from a different initialization state/snapshot. The current evidence does not distinguish these cases.
 
 The observed runtime `TPDT=0x05` is consistent with the active DSDT path that selects `ASUP1301` when `TCTP=0x08`, but it does not identify which firmware component supplied the value.
+
+### Full-module reference cross-check (2026-12-27)
+
+A second scan of the complete tracked `AdvancedAcpiDxe` disassembly found:
+- The explicit RIP-relative references into `0xCB00–0xCBFF` are reads (plus one address calculation for a pointer); no direct store to the source-global addresses was found.
+- The explicit GNVS-pointer stores to `GNVS+0x40C` and `GNVS+0x40D` occur at `0x65B2` and `0x65C5`, respectively. No second explicit store to either offset was found elsewhere in this module.
+- The adjacent field stores listed above likewise occur in this same population block.
+
+This narrows the source of the runtime `TPDT=0x05` / `TPDM=0x00` observation: the extracted `AdvancedAcpiDxe` image does not show a second direct writer to those GNVS offsets or a direct store into the referenced `0xCBxx` source globals. It does not exclude indirect writes, another firmware module, or a later runtime component.

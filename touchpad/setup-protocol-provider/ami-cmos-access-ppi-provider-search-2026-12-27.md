@@ -234,8 +234,11 @@ Image SHA-256: 9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904
 - Entry point: 0xFFCB0349; its second argument is passed as the PEI Services pointer.
 - Calls InstallPpi (+0x18) at 0xFFCB0475 with descriptor pointer 0xFFCB10B8.
 - Descriptor GUID: DB75358D-FEF0-4471-A80D-2EEB13082D2D.
-- A second InstallPpi call occurs at 0xFFCB04F2 with descriptor-list pointer 0xFFCB10FC. The first two decoded entries reference GUIDs C5CBDDEA-5364-4BCA-80A3-D0C0969721CB and EF398D58-9DFD-4103-BF94-78C6F4FE712F. The full list termination still needs a separate check.
-- The call at 0xFFCB04FD uses slot +0x24 (NotifyPpi), not ReinstallPpi; it registers a notification descriptor at 0xFFCB10C4.
+- A second InstallPpi call occurs at 0xFFCB04F2 with descriptor-list pointer 0xFFCB10FC. The list contains three entries:
+  - C5CBDDEA-5364-4BCA-80A3-D0C0969721CB (flags 0x10).
+  - EF398D58-9DFD-4103-BF94-78C6F4FE712F (flags 0x10).
+  - 95E8152B-1B98-4F11-8A77-DB26583EBC42 (flags 0x80000010; terminates the list).
+- The call at 0xFFCB04FD uses slot +0x24 (NotifyPpi), not ReinstallPpi; its descriptor at 0xFFCB10C4 registers a notification for GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410.
 
 ### AsusPeiGopVideo
 
@@ -258,3 +261,14 @@ Image SHA-256: e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615
 ### Evidence correction
 
 The earlier statement that SIDT-based +0x18 calls in PlatformInitPreMem and SetupVariablePei were IDT/vector false positives is retracted. In these images, SIDT is used to recover the PEI Services pointer from [IDTR.Base - 4]. The corrected analysis above identifies real InstallPpi/NotifyPpi calls and decodes their GUIDs. The target GUID remains absent from these decoded descriptors.
+
+
+### Cross-module validation of GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410
+
+This GUID appears in three independently decoded roles:
+
+- PlatformInitPreMem installs a PPI descriptor for GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410 at call site 0xFFC93FDB (descriptor 0xFFC9B350).
+- SetupVariablePei registers a NotifyPpi descriptor for the same GUID at 0xFFC914C1 (descriptor 0xFFC9158C); its callback then installs a boot-mode-dependent PPI.
+- SbPei registers a NotifyPpi descriptor for the same GUID at 0xFFCB04FD (descriptor 0xFFCB10C4).
+
+This cross-module producer/notification relationship independently validates that the SIDT / [IDTR.Base - 4] idiom recovers the PEI Services table pointer. It also confirms that the decoded descriptor addresses are being interpreted as real PPI/notification descriptors. The shared GUID is not the target AMI CMOS Access PPI.

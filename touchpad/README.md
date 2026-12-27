@@ -564,3 +564,8 @@ The object initialized at `0xFFCF2B37` is based on the target LocatePpi output s
 ### CmosPei extended callback semantics recovered (2026-12-28)
 
 The constructor's +0xA2/+0xA6 callbacks set/clear bits in object DWORD +0x9E; +0xAA tests that all mask bits are set; +0xAE tests whether any are set. +0xB6 writes a 32-bit value as four selector-backed CMOS bytes (tokens 0x42..0x45), while +0xBA reads and assembles those four bytes. These are extended methods of the larger object, not the public interface's minimal +0x04/+0x08 methods. Flag and CMOS-field semantics remain partly unknown. [Function-level reconstruction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-extended-callback-semantics-recovered-from-constructor-targets-2026-12-28).
+
+
+### CMOS selector-to-port dispatcher reconstructed (2026-12-28)
+
+CmosPei's generic helper uses a runtime descriptor array at object +0xD6 with WORD count +0xDA. Each 12-byte record contains output/input port WORDs, inclusive selector lower/upper bounds, and an optional callback pointer. The helper routes matching selectors through either callback dispatch or direct OUT/IN using those runtime port values. Concrete records are not initialized by the audited CmosPei constructor, so their values and provider-side origin remain unknown. [Descriptor ABI and selector routing](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmos-selector-to-port-dispatcher-and-descriptor-abi-recovered-2026-12-28).

@@ -4136,3 +4136,20 @@ A valid next step would require disassembling the exact containing instructions 
 ### Conclusion
 
 Neither PEIM is promoted to a provider candidate. Their already-audited InstallPpi descriptor sets remain non-target; the fragment scan supplies leads only, not a new registration path. Provider remains **Unknown**.
+
+
+## PlatformInitPostMem unresolved InstallPpi-candidate reconciliation (2026-12-28)
+
+Image SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`.
+
+The v2 candidate inventory reports 21 unresolved `+0x18` call-shaped rows for this module. Disassembly inspection shows that these rows must not be counted as 21 InstallPpi calls:
+
+- The repeated calls at `0x23C7`, `0x38BB`, `0x4D41`, `0x6B17`, `0x6C70`, `0x714B`, `0xC688`, `0xD408`, `0xD41F`, `0xD44F`, `0xD6BF`, `0xDC5F`, `0xE4EE`, and `0xEEB6` are interface-method calls. Their call paths first invoke helper `0xB1B1` (or an equivalent interface lookup helper) and then call a method through the returned interface at offset `+0x18`.
+- Helper `0xB1B1` calls `0x653`; that helper recovers PEI Services with SIDT and invokes slot `+0x20`, i.e. LocatePpi. The returned interface is then used by the callers. These are consumer-side method calls, not InstallPpi publication.
+- The candidate at `0x64A` is the actual PEI Services slot-`+0x18` call inside the local InstallPpi wrapper at `0x62E`. Its direct call/jump callers include `0x620`, `0x3922`, `0xEB3E`, and `0x11A6C`.
+- At `0x620`, the caller initializes a descriptor with flags `0x80000010`, GUID pointer `0x135D0`, and interface pointer from EBX. The GUID bytes at that address decode to `524ED3CA-B250-49F5-94D9-A2BAFFC70E14` (non-target).
+- At `0xEB3E`, the caller initializes flags `0x80000010`, GUID pointer `0x13230`, and an interface pointer from its stack frame. The GUID at `0x13230` is `9749A5FB-9130-44F0-8F61-DBFF8EF2CAC7` (non-target).
+- At `0x11A6C`, a descriptor is initialized with flags `0x80000010`, GUID pointer `0x13100`, and interface pointer ESI. The GUID at `0x13100` is `D38F1E2B-21B3-43D1-9FA8-A5E178731E88` (non-target).
+- The caller at `0x3922` passes `0x13688` to the wrapper. The object at that address was not confidently decoded as a standard PPI descriptor in this pass; its role and GUID remain unresolved. It is not evidence for the target GUID.
+
+This reconciliation narrows the apparent 21 rows to one actual InstallPpi wrapper body plus four callers; three caller GUIDs are directly decoded and non-target, while the fourth argument remains unresolved. It does not identify the AMI CMOS Access PPI provider. Further work should resolve the `0x13688` object and then continue to other PEIMs with genuine dynamically built descriptors, rather than treating interface-method `+0x18` calls as registrations.

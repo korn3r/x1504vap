@@ -101,3 +101,26 @@ The backup FV_BB therefore reproduces the same consumer pattern as current FV_BB
 1. Inspect other PEI-capable volumes, starting with FV_BB_AFTER_MEMORY_BACKUP and FV_BB1, for exact GUID bytes and plausible InstallPpi descriptor construction.
 2. Check the FSP_M / FSP_S TE images if the preceding volumes do not reveal a provider.
 3. For each candidate, establish the PEI Services table base and descriptor-list contents; raw slot +0x18 matches remain insufficient.
+
+
+## AsusModuleToIntPeiWrapper cross-check of NvramPei's first installed PPI
+
+Image SHA-256: 430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1
+
+This module provides a useful independent cross-check of the NvramPei descriptor decode:
+
+- At VA 0xFFCFD018, it calls PEI Services slot +0x20 (LocatePpi) with GUID pointer 0xFFCFD394.
+- The 16 bytes at 0xFFCFD394 decode to GUID 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4, exactly matching NvramPei descriptor 1.
+- The same module calls PEI Services slot +0x18 at VA 0xFFCFCFE1, passing descriptor pointer 0xFFCFD3E8.
+- Descriptor at 0xFFCFD3E8:
+  - Flags: 0x80000010 (PPI descriptor + terminate-list).
+  - GUID pointer: 0xFFCFD3A4.
+  - Interface pointer: 0xFFCFD3D4.
+- GUID bytes at 0xFFCFD3A4 decode to 6865994F-0901-48E3-8E40-E5AA238BF3E6.
+
+Therefore AsusModuleToIntPeiWrapper consumes the first PPI published by NvramPei and publishes a different PPI. This validates the identity of NvramPei's first descriptor but does not identify the AMI CMOS Access PPI provider.
+
+Evidence classification:
+- Confirmed: AsusModuleToIntPeiWrapper locates GUID 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4.
+- Confirmed: it installs a descriptor for GUID 6865994F-0901-48E3-8E40-E5AA238BF3E6.
+- Confirmed: neither GUID is target CCBF2786-CD6C-4308-BDFA-625870CEBF81.

@@ -711,3 +711,7 @@ The branch outcomes for missing `0x80000` or `0x20000` at `0xFFCF2764/0xFFCF2776
 ### First-invocation publication conditions clarified (2026-12-28)
 
 For a fresh local fallback object, the constructor sets `0x08`, while `0x02` remains clear. The `0x80000` and `0x20000` tests do not return an error when false; both branch to the helper sequence and still converge on InstallPpi at `0xFFCF281A`. CMOS 0x8D bit 7 selects whether `+0x88(4)` runs, not whether publication is attempted. The meaningful failure points are earlier object acquisition/initialization and the InstallPpi service result itself. [Detailed correction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmos-0x8d-bit-7-is-not-an-installppi-publication-gate-2026-12-28).
+
+### CmosPei +0x88 auxiliary table refresh decoded (2026-12-28)
+
+The private `+0x88` callback (`0xFFCF2975`) uses argument `4` to ensure flag `0x2000`, allocating/copying the object `+0x76` table if needed, then invoking `+0x8E(&object[0x8C])` and `+0x96(object[0x8C])`. Argument `8` clears `0x2000`. For a fresh object, CMOS 0x8D bit 7 = 0 selects `+0x88(4)` before InstallPpi; bit 7 = 1 skips this helper. The meaning of the private table and flag remains Unknown. [Instruction-level analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#fresh-object-0x88-helper-path-decoded-2026-12-28).

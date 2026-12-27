@@ -388,3 +388,33 @@ The writes at `0x65A5–0x65C5` are direct firmware writes to the GNVS bytes tha
 ### Next static check
 
 Dump the PE section headers and bytes around `0xCB30–0xCB60` from the exact `AdvancedAcpiDxe/body.bin` in the original extraction tree. This will identify the source bytes and whether they reside in `.rdata` or writable data. No reboot or hardware write is required.
+
+### AdvancedAcpiDxe source-data inspection (2026-12-27)
+
+The exact PE image was checked again; its SHA-256 matches the tracked image:
+`21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`.
+
+The PE section table places the relevant RVAs in `.data`:
+
+| Section | RVA/VMA start | Size | Flags |
+|---|---:|---:|---|
+| `.text` | `0x0260` | `0xB93E` | read-only code |
+| `.data` | `0xBBA0` | `0x1F70` | initialized data, writable |
+| unnamed data section | `0xDB20` | `0x0204` | read-only data |
+| `.xdata` | `0xDD40` | `0x01AC` | read-only data |
+
+Both `0xCB20–0xCB6F` and `0xC4E0–0xC50F` are within `.data`. The raw bytes dumped from these ranges are all zero. In particular:
+- `0xCB38` (source for GNVS `TPDT`) = `0x00` in the extracted PE image.
+- `0xCB39` (source for GNVS `TPDM`) = `0x00` in the extracted PE image.
+- The adjacent source bytes/words used for `TPDB/TPDH/TPDS/TPLT/TPLM/TPLB/TPLH/TPLS/FPTT/FPTM` in the inspected `0xCB30–0xCB60` range are likewise zero in the raw image.
+- Global pointer slot `0xC4F8` is also zero in the raw image, consistent with it being populated at runtime after page allocation.
+
+This corrects the earlier tentative description of the `0xCBxx` operands as possibly immutable static defaults: they are in writable `.data`, not read-only `.rdata`, and the extracted image contains zero bytes at the inspected locations. The disassembly's explicit references to the individual source addresses are loads in the GNVS population block; no direct store to these exact source addresses has been identified in the static disassembly scan. This does not exclude indirect writes or initialization by a runtime mechanism.
+
+**Evidence classification**
+- **Confirmed (raw PE):** the inspected source locations are in writable `.data` and contain zero bytes in the extracted image.
+- **Confirmed (static disassembly):** the GNVS population block loads these locations and copies their values into the corresponding GNVS offsets.
+- **Unknown:** whether these globals are subsequently populated at runtime, whether indirect writes occur, and what values are present when the GNVS population block executes.
+- **Not established:** that runtime `TPDT`/`TPDM` are zero. The raw image's initial bytes alone do not prove the values at the time of the GNVS writes.
+
+The earlier “Next static check” request to dump the PE sections and source bytes is complete. The remaining work is to trace any initialization or writes to the writable source globals and establish the call path/timing of the GNVS population block. No reboot or hardware write is required for that static analysis.

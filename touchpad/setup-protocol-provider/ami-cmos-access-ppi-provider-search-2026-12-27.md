@@ -2346,3 +2346,30 @@ Provider status remains Unknown. Continue by resolving the remaining dynamic cal
 
 
 Correction to the SiInitPreMemFsp follow-up count: the current-image output contains 12 decoded static descriptors, not 11. One additional direct caller at current VA 0xFFB4BB89 passes descriptor 0xFFBD0740; that descriptor was not included in the user's decode list and remains to be decoded. Thus, 12 current static descriptors are decoded, one current static descriptor remains unresolved, and three current dynamic descriptor paths remain to be traced. The backup has 13 decoded static descriptors and its corresponding unresolved caller inventory must be reconciled separately.
+
+
+### SiInitPreMemFsp: additional current static descriptor and dynamic caller triage (2026-12-27)
+
+The user decoded the previously omitted current descriptor passed by the caller at 0xFFB4BB89:
+
+- Descriptor VA: 0xFFBD0740
+- Flags: 0x80000010
+- GUID pointer: 0xFFBCE240
+- Interface pointer: 0xFFBD0728
+- GUID: F38D1338-AF7A-4FB6-91DB-1A9C2183570D
+
+This GUID is non-target. It matches the GUID decoded from the backup descriptor at 0xFF882740, establishing the current/backup counterpart relationship for this descriptor. This increases the current static descriptor count from 12 to 13; all 13 decoded current static descriptors are non-target.
+
+The user supplied additional caller context:
+
+- At 0xFFB51880, code allocates 0x70 bytes, initializes an object at EDI+0x10 through helper 0xFFB53898, then constructs a terminating PPI descriptor at EDI: flags 0x80000010, GUID pointer EBX, interface pointer EDI+0x18. It calls the InstallPpi wrapper at 0xFFB51880. The GUID value in EBX and its origin are not yet resolved.
+- At 0xFFB537B9, code allocates a 0x0C-byte descriptor and a separate 0xD58-byte object; it writes flags 0x80000010, GUID pointer EDI, and interface pointer to the 0xD58-byte allocation, then calls InstallPpi. The GUID value in EDI and its origin are not yet resolved.
+- At 0xFFB50F37, the caller passes EDI+4 to the wrapper. The supplied local context shows the pointer expression and subsequent use of ESI, but does not yet reveal the descriptor fields or the GUID pointer. Do not classify this as a decoded descriptor until the backing structure is identified.
+
+Classification:
+- Confirmed: current descriptor 0xFFBD0740 publishes non-target GUID F38D1338-AF7A-4FB6-91DB-1A9C2183570D with interface 0xFFBD0728.
+- Confirmed: the 0xFFB51880 and 0xFFB537B9 paths construct runtime InstallPpi descriptors with flags 0x80000010; their GUIDs remain unresolved.
+- Observed: 0xFFB50F37 passes EDI+4; descriptor layout and GUID remain unresolved.
+- Unknown: whether any unresolved runtime descriptor in this module uses target GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+Provider remains Unknown. Continue by tracing EBX at 0xFFB51880, EDI at 0xFFB537B9, and the backing object passed as EDI+4 at 0xFFB50F37; compare the corresponding backup paths.

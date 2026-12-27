@@ -221,3 +221,8 @@ The BIOS FFS DSDT `FIRMWARE-VT.dsl` also passed complete byte-map validation: 70
 
 Added `tools/compare-dsdt-aml-bytes.py` (commit `b618c38`). It validates both iASL `-vt` dumps against their original binaries before producing contiguous changed-byte groups, AML-relative offsets, surrounding bytes, and the corresponding `-vt` row. It is a byte-level correlation tool, not an AML semantic parser.
 A bounded literal-offset scan of 112 relevant firmware PE/TE modules found no second confirmed main-GNVS writer to `TPDT`/`TPDM`; the only confirmed stores remain in `AdvancedAcpiDxe`. Other matches were unrelated stack or local-structure offsets. This does not rule out indirect writes or modules outside the scan. See [cross-module scan details](AdvancedAcpiDxe-cross-module-audit-2026-12-27.md#cross-module-literal-gnvs-offset-scan-2026-12-27).
+
+
+### BIOS-versus-active DSDT changed-object classification
+
+The validated binary diff is now classified across all 28 AML change groups. Importantly, the `TTPF/TTDP/TPMF/PPIV/DTP1` cluster is TPM configuration, not touchpad control; `TPNB/TPNL` remains semantically unclassified pending consumer tracing. The active DSDT populates multiple SystemMemory OperationRegion bases/lengths and also changes wake/I/O/TPM state values. See [the complete changed-object classification](dsdt-changed-aml-object-classification-2026-12-27.md).

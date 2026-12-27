@@ -1,0 +1,1484 @@
+TRIAGE_DIR	/tmp/x1504-pe-triage
+LLVM_READOBJ	/usr/lib/llvm/23/bin/llvm-readobj
+
+====================================================================================================
+CANDIDATE	0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00a1782c.efi
+SIZE	18752
+SHA256	7b69ef6a08f9011cf0852c1f43469d7ed426fcbd3ddfc982216ca03bea4dfc04
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00a1782c.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 3
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2E)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+    IMAGE_FILE_LINE_NUMS_STRIPPED (0x4)
+    IMAGE_FILE_LOCAL_SYMS_STRIPPED (0x8)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 0
+  MinorLinkerVersion: 0
+  SizeOfCode: 17600
+  SizeOfInitializedData: 512
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x3FF2
+  BaseOfCode: 0x240
+  ImageBase: 0x0
+  SectionAlignment: 64
+  FileAlignment: 64
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 0
+  MinorSubsystemVersion: 0
+  SizeOfImage: 18752
+  SizeOfHeaders: 576
+  CheckSum: 0x9D39
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 0
+  SizeOfStackCommit: 0
+  SizeOfHeapReserve: 0
+  SizeOfHeapCommit: 0
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x4940
+    CertificateTableSize: 0x2588
+    BaseRelocationTableRVA: 0x4900
+    BaseRelocationTableSize: 0x40
+    DebugRVA: 0x4854
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 0
+  FileSizeInPages: 0
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 0
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 0
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 128
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x44C0
+    VirtualAddress: 0x240
+    RawDataSize: 17600
+    PointerToRawData: 0x240
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x60000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0x200
+    VirtualAddress: 0x4700
+    RawDataSize: 512
+    PointerToRawData: 0x4700
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC0000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0x40
+    VirtualAddress: 0x4900
+    RawDataSize: 64
+    PointerToRawData: 0x4900
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	2
+STRING	0x44BE	ASCII	Device Error
+STRING	0x4623	ASCII	Protocol Error
+
+====================================================================================================
+CANDIDATE	0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00a2877c.efi
+SIZE	160320
+SHA256	4a439278baa7b88adfcfe5ad6804bf9332c2759440d63142cb070100351a4d0c
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00a2877c.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 5
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2022)
+    IMAGE_FILE_DLL (0x2000)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 28
+  SizeOfCode: 136736
+  SizeOfInitializedData: 22944
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x28C
+  BaseOfCode: 0x280
+  ImageBase: 0x0
+  SectionAlignment: 32
+  FileAlignment: 32
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 0
+  MinorSubsystemVersion: 0
+  SizeOfImage: 160320
+  SizeOfHeaders: 640
+  CheckSum: 0x30356
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 0
+  SizeOfStackCommit: 0
+  SizeOfHeapReserve: 0
+  SizeOfHeapCommit: 0
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x27240
+    CertificateTableSize: 0x25A0
+    BaseRelocationTableRVA: 0x271C0
+    BaseRelocationTableSize: 0x70
+    DebugRVA: 0x25EFC
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 0
+  FileSizeInPages: 0
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 0
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 0
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 176
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x2160C
+    VirtualAddress: 0x280
+    RawDataSize: 136736
+    PointerToRawData: 0x280
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0x47F0
+    VirtualAddress: 0x218A0
+    RawDataSize: 18432
+    PointerToRawData: 0x218A0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: (00 00 00 00 00 00 00 00)
+    VirtualSize: 0xA80
+    VirtualAddress: 0x260A0
+    RawDataSize: 2688
+    PointerToRawData: 0x260A0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 4
+    Name: .xdata (2E 78 64 61 74 61 00 00)
+    VirtualSize: 0x6A0
+    VirtualAddress: 0x26B20
+    RawDataSize: 1696
+    PointerToRawData: 0x26B20
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 5
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0x70
+    VirtualAddress: 0x271C0
+    RawDataSize: 128
+    PointerToRawData: 0x271C0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	7
+STRING	0x21D09	UTF16LE	Save RealManage Configuration to NvRam
+STRING	0x21F52	UTF16LE	Device Information
+STRING	0x21F79	UTF16LE	Device Name:
+STRING	0x245B0	UTF16LE	Device Error !!!
+STRING	0x252EE	ASCII	Device Error
+STRING	0x25453	ASCII	Protocol Error
+STRING	0x25B60	ASCII	d:\uefi\edk2\MdePkg\Library\UefiDevicePathLib\DevicePathUtilities.c
+
+====================================================================================================
+CANDIDATE	0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00a51fa4.efi
+SIZE	110464
+SHA256	690c6c6db7bb62240f7d53119ef51514cf927bf922cf5cc7427ab8aa44d8fd29
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00a51fa4.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 5
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2022)
+    IMAGE_FILE_DLL (0x2000)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 28
+  SizeOfCode: 81504
+  SizeOfInitializedData: 28320
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x2BC
+  BaseOfCode: 0x280
+  ImageBase: 0x0
+  SectionAlignment: 32
+  FileAlignment: 32
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 0
+  MinorSubsystemVersion: 0
+  SizeOfImage: 110464
+  SizeOfHeaders: 640
+  CheckSum: 0x21593
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 0
+  SizeOfStackCommit: 0
+  SizeOfHeapReserve: 0
+  SizeOfHeapCommit: 0
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x1AF80
+    CertificateTableSize: 0x25A0
+    BaseRelocationTableRVA: 0x1AEC0
+    BaseRelocationTableSize: 0xB8
+    DebugRVA: 0x19ADC
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 0
+  FileSizeInPages: 0
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 0
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 0
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 176
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x13E50
+    VirtualAddress: 0x280
+    RawDataSize: 81504
+    PointerToRawData: 0x280
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0x6170
+    VirtualAddress: 0x140E0
+    RawDataSize: 24960
+    PointerToRawData: 0x140E0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: (00 00 00 00 00 00 00 00)
+    VirtualSize: 0x600
+    VirtualAddress: 0x1A260
+    RawDataSize: 1536
+    PointerToRawData: 0x1A260
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 4
+    Name: .xdata (2E 78 64 61 74 61 00 00)
+    VirtualSize: 0x648
+    VirtualAddress: 0x1A860
+    RawDataSize: 1632
+    PointerToRawData: 0x1A860
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 5
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0xB8
+    VirtualAddress: 0x1AEC0
+    RawDataSize: 192
+    PointerToRawData: 0x1AEC0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	3
+STRING	0x193F0	ASCII	d:\uefi\edk2\MdePkg\Library\UefiDevicePathLib\DevicePathUtilities.c
+STRING	0x197BE	ASCII	Device Error
+STRING	0x19923	ASCII	Protocol Error
+
+====================================================================================================
+CANDIDATE	0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00e92dcc.efi
+SIZE	40960
+SHA256	23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00e92dcc.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 3
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2022)
+    IMAGE_FILE_DLL (0x2000)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 0
+  SizeOfCode: 28672
+  SizeOfInitializedData: 8192
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x1000
+  BaseOfCode: 0x1000
+  ImageBase: 0x0
+  SectionAlignment: 4096
+  FileAlignment: 4096
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 1
+  MinorSubsystemVersion: 0
+  SizeOfImage: 40960
+  SizeOfHeaders: 4096
+  CheckSum: 0x0
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 16384
+  SizeOfStackCommit: 16384
+  SizeOfHeapReserve: 65536
+  SizeOfHeapCommit: 65536
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x80A8
+    ExceptionTableSize: 0x330
+    CertificateTableRVA: 0x0
+    CertificateTableSize: 0x0
+    BaseRelocationTableRVA: 0x9000
+    BaseRelocationTableSize: 0x1C
+    DebugRVA: 0x85D0
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 144
+  FileSizeInPages: 3
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 4
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 65535
+  InitialRelativeSS: 0
+  InitialSP: 184
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 64
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 192
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x63B3
+    VirtualAddress: 0x1000
+    RawDataSize: 28672
+    PointerToRawData: 0x1000
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0xBA0
+    VirtualAddress: 0x8000
+    RawDataSize: 4096
+    PointerToRawData: 0x8000
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0x1C
+    VirtualAddress: 0x9000
+    RawDataSize: 4096
+    PointerToRawData: 0x9000
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	1
+STRING	0x4DF4	ASCII	SMM_INFOH9
+
+====================================================================================================
+CANDIDATE	0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010c0914.efi
+SIZE	39424
+SHA256	db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010c0914.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 5
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2022)
+    IMAGE_FILE_DLL (0x2000)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 9
+  MinorLinkerVersion: 0
+  SizeOfCode: 28768
+  SizeOfInitializedData: 9984
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x2A0
+  BaseOfCode: 0x2A0
+  ImageBase: 0x0
+  SectionAlignment: 32
+  FileAlignment: 32
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 0
+  MinorSubsystemVersion: 0
+  SizeOfImage: 39424
+  SizeOfHeaders: 672
+  CheckSum: 0x0
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 0
+  SizeOfStackCommit: 0
+  SizeOfHeapReserve: 0
+  SizeOfHeapCommit: 0
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x9A00
+    CertificateTableSize: 0x5C0
+    BaseRelocationTableRVA: 0x99E0
+    BaseRelocationTableSize: 0x18
+    DebugRVA: 0x0
+    DebugSize: 0x0
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 0
+  FileSizeInPages: 0
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 0
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 0
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 208
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x705D
+    VirtualAddress: 0x2A0
+    RawDataSize: 28768
+    PointerToRawData: 0x2A0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0x1990
+    VirtualAddress: 0x7300
+    RawDataSize: 6560
+    PointerToRawData: 0x7300
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: (00 00 00 00 00 00 00 00)
+    VirtualSize: 0x5AC
+    VirtualAddress: 0x8CA0
+    RawDataSize: 1472
+    PointerToRawData: 0x8CA0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 4
+    Name: .xdata (2E 78 64 61 74 61 00 00)
+    VirtualSize: 0x768
+    VirtualAddress: 0x9260
+    RawDataSize: 1920
+    PointerToRawData: 0x9260
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 5
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0x18
+    VirtualAddress: 0x99E0
+    RawDataSize: 32
+    PointerToRawData: 0x99E0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	4
+STRING	0x7406	ASCII	EFI_DEVICE_ERROR
+STRING	0x75AF	ASCII	EFI_PROTOCOL_ERROR
+STRING	0x79F8	ASCII	RBEPFTPRNFTPISHCPMCPIOMPTBTPDPHYNPHYSPHYPPHYPCHC$EZFLASH$EzflashInterface_250509S1
+STRING	0x7AC0	UTF16LE	AsusEzflashStatus
+
+====================================================================================================
+CANDIDATE	0_B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083_0042f504.efi
+SIZE	160096
+SHA256	c1a17e69ac9425fcd93c2fad39333ca4a65ff18c4bb404194a7588b1ca72d2f8
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083_0042f504.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 5
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2022)
+    IMAGE_FILE_DLL (0x2000)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 0
+  SizeOfCode: 88192
+  SizeOfInitializedData: 71264
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x2B8
+  BaseOfCode: 0x280
+  ImageBase: 0x0
+  SectionAlignment: 32
+  FileAlignment: 32
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 0
+  MinorSubsystemVersion: 0
+  SizeOfImage: 160096
+  SizeOfHeaders: 640
+  CheckSum: 0x29D40
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 0
+  SizeOfStackCommit: 0
+  SizeOfHeapReserve: 0
+  SizeOfHeapCommit: 0
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x27160
+    CertificateTableSize: 0x2930
+    BaseRelocationTableRVA: 0x26C40
+    BaseRelocationTableSize: 0x518
+    DebugRVA: 0x25610
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 0
+  FileSizeInPages: 0
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 0
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 0
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 176
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x1587D
+    VirtualAddress: 0x280
+    RawDataSize: 88192
+    PointerToRawData: 0x280
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0xFC60
+    VirtualAddress: 0x15B00
+    RawDataSize: 64608
+    PointerToRawData: 0x15B00
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: (00 00 00 00 00 00 00 00)
+    VirtualSize: 0xAB0
+    VirtualAddress: 0x25760
+    RawDataSize: 2752
+    PointerToRawData: 0x25760
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 4
+    Name: .xdata (2E 78 64 61 74 61 00 00)
+    VirtualSize: 0xA08
+    VirtualAddress: 0x26220
+    RawDataSize: 2592
+    PointerToRawData: 0x26220
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 5
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0x518
+    VirtualAddress: 0x26C40
+    RawDataSize: 1312
+    PointerToRawData: 0x26C40
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	4
+STRING	0x160C8	ASCII	RtkSupDriverEntryPoint: InstallMultipleProtocolInterfaces %r
+STRING	0x16108	ASCII	c:\supplicant-driver\SupProtocol.c
+STRING	0x24FB8	ASCII	Device Error
+STRING	0x250C8	ASCII	Protocol Error
+
+====================================================================================================
+CANDIDATE	0_B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083_00458fdc.efi
+SIZE	4351136
+SHA256	da6e1a09ba4964a914250edcf56b086df1b978d57c3b666ae95d7d2a5772d237
+LLVM_READOBJ_BEGIN
+
+File: /tmp/x1504-pe-triage/0_B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083_00458fdc.efi
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 5
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x2022)
+    IMAGE_FILE_DLL (0x2000)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 0
+  SizeOfCode: 1671680
+  SizeOfInitializedData: 2678784
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x2D8
+  BaseOfCode: 0x2A0
+  ImageBase: 0x0
+  SectionAlignment: 32
+  FileAlignment: 32
+  MajorOperatingSystemVersion: 0
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 0
+  MinorSubsystemVersion: 0
+  SizeOfImage: 4351136
+  SizeOfHeaders: 672
+  CheckSum: 0x42D411
+  Subsystem: IMAGE_SUBSYSTEM_EFI_BOOT_SERVICE_DRIVER (0xB)
+  Characteristics [ (0x0)
+  ]
+  SizeOfStackReserve: 0
+  SizeOfStackCommit: 0
+  SizeOfHeapReserve: 0
+  SizeOfHeapCommit: 0
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x0
+    ImportTableSize: 0x0
+    ResourceTableRVA: 0x0
+    ResourceTableSize: 0x0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x4264A0
+    CertificateTableSize: 0x2968
+    BaseRelocationTableRVA: 0x424BE0
+    BaseRelocationTableSize: 0x18A4
+    DebugRVA: 0x28D670
+    DebugSize: 0x1C
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x0
+    IATSize: 0x0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 0
+  FileSizeInPages: 0
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 0
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 0
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 200
+}
+Sections [
+  Section {
+    Number: 1
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x1981F1
+    VirtualAddress: 0x2A0
+    RawDataSize: 1671680
+    PointerToRawData: 0x2A0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x68000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: .data (2E 64 61 74 61 00 00 00)
+    VirtualSize: 0x27CF00
+    VirtualAddress: 0x1984A0
+    RawDataSize: 2608896
+    PointerToRawData: 0x1984A0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC8000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_NOT_PAGED (0x8000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: (00 00 00 00 00 00 00 00)
+    VirtualSize: 0xB910
+    VirtualAddress: 0x4153A0
+    RawDataSize: 47392
+    PointerToRawData: 0x4153A0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 4
+    Name: .xdata (2E 78 64 61 74 61 00 00)
+    VirtualSize: 0x3F0C
+    VirtualAddress: 0x420CC0
+    RawDataSize: 16160
+    PointerToRawData: 0x420CC0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Number: 5
+    Name: .reloc (2E 72 65 6C 6F 63 00 00)
+    VirtualSize: 0x18A4
+    VirtualAddress: 0x424BE0
+    RawDataSize: 6336
+    PointerToRawData: 0x424BE0
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0x42000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_DISCARDABLE (0x2000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+]
+LLVM_READOBJ_EXIT	0
+LLVM_READOBJ_END
+INTERESTING_STRINGS	128
+STRING	0x1A2D60	ASCII	PowerSaveMode
+STRING	0x1A2F40	ASCII	TxPowerLevel
+STRING	0x1A41A0	ASCII	LoadBiosSarTablefromACPI
+STRING	0x1A4200	ASCII	ACPIProfile
+STRING	0x1A5820	ASCII	WifiProtocol_phy0
+STRING	0x1A5940	ASCII	WifiProtocol_phy1
+STRING	0x1A5A60	ASCII	WifiProtocol_2G
+STRING	0x1A5AC0	ASCII	WifiProtocol_5G
+STRING	0x1A5B20	ASCII	WifiProtocol_6G
+STRING	0x1A7EC0	ASCII	WifiProtocol_TRxSTBC_phy0
+STRING	0x1A7F20	ASCII	WifiProtocol_TRxSTBC_phy1
+STRING	0x1AEDB3	ASCII	profile
+STRING	0x1FA344	ASCII	HAL8851B_GPIO_RAM.c
+STRING	0x1FA440	ASCII	haltc2info : %x ,Firmware State: %x, EPC: %x
+STRING	0x1FA5D4	ASCII	haltc2info : %x ,Firmware State: %x, RA: %x
+STRING	0x1FA960	ASCII	Wlan8851B_Wlan_Power_Ctrl_RAM.c
+STRING	0x1FA980	ASCII	Wlan8851B_Wlan_PowerSave_RAM.c
+STRING	0x1FA9D0	ASCII	WlanComm_Wlan_PowerSave_RAM.c
+STRING	0x1FBA40	ASCII	c:\orange_v2\orange\windows_server\uefi\edk2\udk2018\Build\OptionRomPkg\RELEASE_VS2015\X64\driver\rtwlan\PLATFORM\UEFI\RtkUndiDxe\DEBUG\AutoGen.c
+STRING	0x1FBAF0	ASCII	c:\orange_v2\orange\windows_server\uefi\driver\rtwlan\PLATFORM\UEFI\PCI\UEFI_Pci_main.c
+STRING	0x1FBCD0	ASCII	c:\orange_v2\orange\windows_server\uefi\driver\rtwlan\PLATFORM\UEFI\ComponentName.c
+STRING	0x1FBF90	ASCII	c:\orange_v2\orange\windows_server\uefi\driver\rtwlan\PLATFORM\UEFI\UEFI_Aip.c
+STRING	0x1FCA28	ASCII	PxeTransmit
+STRING	0x1FE0F8	ASCII	PreTransmitTCB
+STRING	0x2011A0	ASCII	phl_register_tx_ring
+STRING	0x2011B8	ASCII	phl_deregister_tx_ring
+STRING	0x202878	ASCII	rtw_phl_mr_get_opch_list
+STRING	0x202AF0	ASCII	Callback of platform is null
+STRING	0x202B10	ASCII	Endian of platform error
+STRING	0x202C18	ASCII	Power switch fail
+STRING	0x202DE8	ASCII	Power state error
+STRING	0x208198	ASCII	[WARN]MAC is not power on %d
+STRING	0x2082A0	ASCII	MAC Registers:
+STRING	0x209EF8	ASCII	R_AX_PLATFORM_ENABLE=0x%x
+STRING	0x20EA35	ASCII	profile
+STRING	0x21AA18	ASCII	SEC_local_Register 0x9D00 =0x%08x
+STRING	0x21AA40	ASCII	SEC_local_Register 0x9D04 =0x%08x
+STRING	0x21AA68	ASCII	SEC_local_Register 0x9D10 =0x%08x
+STRING	0x21AA90	ASCII	SEC_local_Register 0x9D14 =0x%08x
+STRING	0x21AAB8	ASCII	SEC_local_Register 0x9D18 =0x%08x
+STRING	0x21AAE0	ASCII	SEC_local_Register 0x9D20 =0x%08x
+STRING	0x21AB08	ASCII	SEC_local_Register 0x9D24 =0x%08x
+STRING	0x21AB30	ASCII	SEC_local_Register 0x9D28 =0x%08x
+STRING	0x21AB58	ASCII	SEC_local_Register 0x9D2C =0x%08x
+STRING	0x21B5C0	ASCII	%s: Not in power saving!
+STRING	0x21CA90	ASCII	[ERR]gpio_init %d
+STRING	0x26FFD8	ASCII	c2h_sys_flash_pkt
+STRING	0x270010	ASCII	adapter->flash_info.read_addr = 0x%x
+STRING	0x270060	ASCII	adapter->flash_info.write_addr = 0x%x
+STRING	0x2700B8	ASCII	adapter->flash_info.erase_addr = 0x%x
+STRING	0x270290	ASCII	SYS0_GPIO
+STRING	0x2738D0	ASCII	flash
+STRING	0x274F30	ASCII	Config firmware log level %d,output 0x%08x,comp 0x%08x,comp ext 0x%08x.
+STRING	0x2751FA	ASCII	==> [Register Check]:FAIL!!
+STRING	0x27521A	ASCII	==> [Register Check]:PASS!!
+STRING	0x275F20	ASCII	fw_status_flashinfo_handler
+STRING	0x275F58	ASCII	u1FlashType : %d
+STRING	0x275F70	ASCII	u4FlashSize : %d
+STRING	0x276619	ASCII	[Register Check Start]:
+STRING	0x276669	ASCII	[Register Check End]:
+STRING	0x2766A9	ASCII	[Register Value Change]:
+STRING	0x27B048	ASCII	Aboart BT mailbox
+STRING	0x27B060	ASCII	Mailbox dequeue fail
+STRING	0x27B210	ASCII	_setup_gpio_dbg(): phdl->gpio_dbg.en_map = %x
+STRING	0x27B240	ASCII	_setup_gpio_dbg(): dbg_signal-%d ==> gpio-%d
+STRING	0x27B270	ASCII	_setup_gpio_dbg(): enable dbg_signal-%d ==> gpio-%d
+STRING	0x27B2E0	ASCII	mailbox enqueue fail
+STRING	0x27B2F8	ASCII	mailbox: curr abalible bytes: %d
+STRING	0x27B3B0	ASCII	BTCoexMailboxSendComm return because mailbox not-avl (%x)
+STRING	0x27B3F0	ASCII	BTCoexMailboxDataHDLComm: id = %d
+STRING	0x27B4C0	ASCII	_btc_gpio
+STRING	0x27B900	ASCII	[BTC], _set_bt_tx_power(): level = %d
+STRING	0x27BF30	ASCII	FW from flash
+STRING	0x27C008	ASCII	Enter flash FW loader
+STRING	0x280048	ASCII	 SysMib.PInternal->PDebugInfo->DbgLvl =%x
+STRING	0x281000	ASCII	Platform error (%d)!
+STRING	0x282DF8	ASCII	gpio num > 15
+STRING	0x282E08	ASCII	gpio pulse duration cant be 0
+STRING	0x282E28	ASCII	gpio pulse period can less than duration
+STRING	0x282E58	ASCII	gpio pulse count cant be 0
+STRING	0x282E78	ASCII	mac_cfg_dev2hst_gpio
+STRING	0x282E90	ASCII	dev2hst_gpio size %d, using CMD Q
+STRING	0x282EB8	ASCII	dev2hst_gpio size %d, using DATA Q
+STRING	0x282EE0	ASCII	dev2hst_gpio size %d, using LDATA Q
+STRING	0x282F08	ASCII	dev2hst_gpio size %d, exceed LDATA Q size, abort
+STRING	0x282F40	ASCII	dev2hst_gpio tx H2C fail (%d)
+STRING	0x283538	ASCII	device_status (%d), printer_status (%d), printer_err (%x %x)
+STRING	0x284808	ASCII	[WARN]%s: _patch_otp_power_issue fail
+STRING	0x284B00	ASCII	MAC has already powered off
+STRING	0x284B20	ASCII	interface power switch func is NULL
+STRING	0x286AD8	ASCII	The GPIO number is wrong: %d
+STRING	0x286AF8	ASCII	The GPIO function is NOT available in %d
+STRING	0x286B40	ASCII	%s: Wrong GPIO num: %d
+STRING	0x286BD8	ASCII	Wrong UART GPIO
+STRING	0x286BF0	ASCII	Wrong GPIO function
+STRING	0x286C58	ASCII	%s: config SW GPIO fail: %d
+STRING	0x286CC0	ASCII	_mac_set_sw_gpio_mode
+STRING	0x286CD8	ASCII	mac_set_sw_gpio_mode
+STRING	0x286D10	ASCII	%s: Wrong SW GPIO mode: %d
+STRING	0x286D30	ASCII	mac_sw_gpio_ctrl
+STRING	0x286D48	ASCII	%s: Set GPIO mode fail
+STRING	0x286D70	ASCII	The gpio%d is %d
+STRING	0x286D88	ASCII	mac_get_gpio_val
+STRING	0x286DA0	ASCII	mac_get_wl_dis_gpio
+STRING	0x286DE0	ASCII	%s: Get WL_DIS GPIO fail
+STRING	0x28A140	ASCII	[ERR] Power sequence polling timeout
+STRING	0x28A410	ASCII	Device Error
+STRING	0x28A520	ASCII	Protocol Error
+STRING	0x28BB40	ASCII	c:\orange_v2\orange\windows_server\uefi\edk2\udk2018\MdePkg\Library\UefiDevicePathLib\DevicePathUtilities.c
+STRING	0x28BBD0	ASCII	(Length >= sizeof (EFI_DEVICE_PATH_PROTOCOL)) && (Length < 0x00010000)
+STRING	0x28BC18	ASCII	AcpiAdr != ((void *) 0)
+STRING	0x28BC30	ASCII	c:\orange_v2\orange\windows_server\uefi\edk2\udk2018\MdePkg\Library\UefiDevicePathLib\DevicePathFromText.c
+STRING	0x28BF70	UTF16LE	AcpiPath
+STRING	0x28C008	UTF16LE	AcpiEx
+STRING	0x28C018	UTF16LE	AcpiExp
+STRING	0x28C028	UTF16LE	AcpiAdr
+STRING	0x28C310	UTF16LE	UsbDeviceFirmwareUpdate
+STRING	0x28C488	UTF16LE	RamDisk
+STRING	0x28C570	ASCII	c:\orange_v2\orange\windows_server\uefi\edk2\udk2018\MdePkg\Library\UefiDevicePathLib\DevicePathToText.c
+STRING	0x28C8F0	UTF16LE	Acpi(PNP%04x,0x%x)
+STRING	0x28C918	UTF16LE	Acpi(0x%08x,0x%x)
+STRING	0x28C958	UTF16LE	AcpiExp(%s,%s,%a)
+STRING	0x28C980	UTF16LE	AcpiEx(%a,
+STRING	0x28C998	UTF16LE	AcpiEx(%s,
+STRING	0x28C9C8	UTF16LE	AcpiEx(%s,%s,0x%x,%a,%a,%a)
+STRING	0x28CA00	UTF16LE	AcpiAdr(0x%x
+STRING	0x28CCF0	UTF16LE	UsbDeviceFirmwareUpdate(0x%x,0x%x,0x%x)
+STRING	0x28D488	UTF16LE	RamDisk(0x%lx,0x%lx,%d,%g)
+
+DONE

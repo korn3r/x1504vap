@@ -2849,3 +2849,28 @@ Classification:
 - Confirmed: current and backup images agree on the descriptor GUID.
 - Confirmed: the GUID differs from target AMI CMOS Access PPI.
 - Not established: PeiPciEnumeration publishes the target AMI CMOS Access PPI.
+
+
+## BiosGuardPeiApRecoveryCapsule (FV_BB current and backup): one InstallPpi registration (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e`.
+- FV_BB_BACKUP SHA-256: `074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a`.
+
+### Confirmed registration
+- The current image calls PEI Services slot `+0x18` at `0xFFCC5FA8`, using the PEI Services pointer recovered from [IDTR.Base - 4].
+- Descriptor pointer passed to InstallPpi: `0xFFCC6804`.
+- Descriptor `0xFFCC6804`: flags `0x80000010`, GUID pointer `0xFFCC67D4`, interface pointer NULL.
+- GUID at `0xFFCC67D4`: `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`.
+- This GUID differs from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Cross-module relationship and backup
+- CapsulePei independently publishes the same GUID `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7` with a NULL interface (see the CapsulePei section above). This is a confirmed GUID match; the reason for the duplicate publication is not inferred.
+- Backup descriptor at `0xFF978804`: flags `0x80000010`, GUID pointer `0xFF9787D4`, interface NULL; GUID is identical.
+
+Classification:
+- Confirmed: BiosGuardPeiApRecoveryCapsule publishes one terminating PPI descriptor with GUID `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7` and NULL interface.
+- Confirmed: CapsulePei publishes a descriptor with the same GUID; this is a cross-module GUID match.
+- Confirmed: current and backup BiosGuardPeiApRecoveryCapsule images agree.
+- Confirmed: the GUID differs from target AMI CMOS Access PPI.
+- Not established: BiosGuardPeiApRecoveryCapsule publishes the target AMI CMOS Access PPI.

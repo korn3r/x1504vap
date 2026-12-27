@@ -100,7 +100,7 @@ The namespace dump identifies the following notable regions.
 |---|---|---:|---:|---|
 | `GNVS` | SystemMemory | `0x73E57000` | `0xD1A` | Large global firmware data area |
 | `SANV` | SystemMemory | `0x73EFE598` | `0x1BC` | Graphics/platform-related fields |
-| `TPNV` | SystemMemory | `0x73E5D000` | `0x3F` | 23 fields; no DSDT consumers found; purpose unknown |
+| `TPNV` | SystemMemory | `0x73E5D000` | `0x3F` | 23 fields; graphics/PEG SSDT consumers identified in firmware; active table variant/writer unresolved |
 | `CPNV` | SystemMemory | `0x73CE8000` | `0x20` | Contains the `NTPB` field |
 | `SBNV` | SystemMemory | `0x73E5E000` | `0x08` | PCI interrupt-link state for `LNKA`–`LNKH` |
 | `PNVA` | SystemMemory | `0x73EFE198` | `0x37A` | Large platform configuration and device data area |
@@ -188,11 +188,20 @@ The presence of these fields does not establish that every corresponding device 
 
 `SBNV` is an eight-byte SystemMemory region containing `PIRA`–`PIRH`. The corresponding fields are used by PCI Interrupt Link Devices `LNKA`–`LNKH` (`_HID = PNP0C0F`) in `_STA`, `_CRS`, `_DIS`, and `_SRS`. Each byte therefore stores the AML-visible state for one interrupt-link device. The current active-table base is `0x73E5E000`; an older checked-in DSDT source snapshot contains `0x73E6E000`, so use the current-boot mapping for the address.
 
-### 4.5 Unresolved NVS Regions (`TPNV` and `ABNV`)
+### 4.5 TPNV and ABNV
 
-TPNV contains 23 fields across 63 bytes, while ABNV contains eight fields across 22 bytes. A full word-boundary scan of the checked-in DSDT found each of their FieldUnit names only at its declaration; no DSDT method consumer was found. A subsequent firmware byte scan found additional AML-like TPNV references in FFS entries 289, 290, and 439. Context from entry 439 includes the `\_SB.PC00.PEG1.PEGP` namespace and names such as `NVID`/`ATID`, suggesting a graphics/PEG path rather than touchpad control; full iASL disassembly is pending. ABNV appears only as a string in the `BiosGuardNvs` PE32 image adjacent to `CpuSetup`; no ABMA–ABTS access is established. The `TP` prefix does not establish a touchpad-control role; do not conflate TPNV with the separate GNVS `TPDT/TPDM` configuration or the ATKD touchpad-toggle path.
+TPNV contains 23 fields across 63 bytes. A full word-boundary scan of the checked-in DSDT found the FieldUnit names only at their declarations; there are no method consumers within that DSDT. Subsequent iASL disassembly of firmware SSDTs from FFS entries 289, 290, and 439 confirmed that TPNV member names are consumed by graphics/PEG ACPI paths:
 
-The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md). The firmware byte-scan results and next disassembly step are in [DSDT NVS Firmware-Scan Results](../../touchpad/dsdt-nvs-firmware-scan-results-2026-12-27.md).
+- FFS 289/290 AMD-reference SSDTs use `MXD1`–`MXD8`, `EBAS`, and `HYSS` in graphics capability and hybrid-graphics paths.
+- FFS 439 Runtime D3/PEG SSDTs use `VEND`, `DEID`, `P0DL`, and `P1SN` in GPU power-transition paths.
+
+The current runtime inventory (2026-12-27) contains `SSDT6 = _ASUS_/AdlP_Rvp`, `SSDT7 = _ASUS_/Ther_Rvp`, and `SSDT11 = INTEL/xh_adlLP`; no `Rtd3/Rpl*` SSDT appears in the supplied inventory. The active SSDT11 hash exactly matches FFS 439 section 29 (`INTEL/xh_adlLP`) and its disassembly contains no TPNV member references. The active SSDT6 and SSDT7 disassemblies also contain no TPNV member references; the TPNV-related names in the SSDT6 output occur only as unused `External` declarations, not AML operations. Consequently, the firmware contains graphics/PEG SSDT consumers, but the supplied current runtime inventory does not yet identify a loaded TPNV consumer. Which firmware SSDT variant is actually selected for the graphics path, and who initializes/writes TPNV, remain unresolved.
+
+ABNV contains eight fields across 22 bytes. It appears only as a string adjacent to UTF-16LE `CpuSetup` in the `BiosGuardNvs` PE32 image; no ABMA–ABTS FieldUnit access is established.
+
+The `TP` prefix does not establish a touchpad-control role. Do not conflate TPNV with the separate GNVS `TPDT/TPDM` configuration or the confirmed ATKD touchpad-toggle path.
+
+The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md). Firmware scan and iASL results are in [DSDT NVS Firmware-Scan Results](../../touchpad/dsdt-nvs-firmware-scan-results-2026-12-27.md).
 
 ## 5. Processor and Power-Management Namespace
 

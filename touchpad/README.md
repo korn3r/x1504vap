@@ -235,3 +235,8 @@ A whole-file DSDT field-name scan now distinguishes the unresolved TPNV and ABNV
 ### Next static firmware scan: TPNV / ABNV / SBNV
 
 The first repository-index search found no additional PE/TE or Windows-driver source references to TPNV/ABNV field names. Added [`scan-dsdt-nvs-firmware.py`](tools/scan-dsdt-nvs-firmware.py) to scan the original extracted firmware tree for all region/field NameSegs, AML OperationRegion/Field prefixes, and current/older base-address encodings. It is read-only and requires no Windows reboot. Run it against `/home/u/code/x1504vap315-all-extract`; upload `nvs-name-hits.jsonl` and `nvs-name-summary.json` from the output directory to `touchpad/DSDT-NVS-scan-20261227/`.
+
+
+### TPNV firmware-scan follow-up (2026-12-27)
+
+The uploaded 11,399-file raw-byte scan found AML-like TPNV FieldUnit references in FFS entries 289, 290, and 439. Entry 439's hit context includes the DSDT namespace path \\_SB.PC00.PEG1.PEGP and names NVID/ATID, a strong preliminary graphics/PEG lead rather than a touchpad-control path. ABNV appears only as a string in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS access is proven. Added [scan results](dsdt-nvs-firmware-scan-results-2026-12-27.md) and a [targeted iASL disassembly helper](tools/disassemble-nvs-aml-candidates.py). Run it against the original extraction tree; no Windows reboot or runtime NVS access is needed.

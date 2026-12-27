@@ -39,7 +39,7 @@ A separate prior runtime GNVS observation reports `TPDT=0x05`, `TPDM=0x00`. Ther
 
 | Module | Image SHA-256 | Result relevant to `TPDT/TPDM` |
 |---|---|---|
-| `GNVS` | `5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c` | Contains UEFI variable/protocol access code; no direct `TPDT`/`TPDM` field write or matching GNVS offsets identified in the inspected disassembly. Keep as a secondary candidate because of its role/name, but do not assume it populates these fields. |
+| `GNVS` | `5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c` | Allocates a separate 75-byte ACPI NVS block and publishes its pointer through `AsusGnvsVariable` and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` in DXE and SMM. This is not the DSDT `GNVS` OperationRegion; no direct `TPDT`/`TPDM` mapping has been found. See [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md). |
 | `GNVSmm` | `7855635feb4d9f2facb4dbd61293590e77f6044cc78b07b2b21c78d49b132755` | Inspected disassembly begins with SMM/CPU context and memory utility routines; no direct `TPDT`/`TPDM` or GNVS-field references identified by the current scan. |
 | `AsusGlobalVariable` | `42f2924f16d8632e0dee3ad44966dcc053bf12163633a3b978ca5c92ab645d48` | Utility/variable-related code; no direct `TPDT`/`TPDM` or GNVS-field writes identified. |
 | `AcpiTableDxe` | `fa4b912392bc400578551c871b87ebcf5383c450dd5ee660aa75917d83695b3e` | ACPI table protocol and table-management code; no direct writes to the GNVS touchpad offsets identified. |
@@ -86,3 +86,6 @@ This confirms that both modules consume the native PCD protocol. The `AdvancedAc
 The `PcdDxe` image (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`, entrypoint RVA `0x2E0`) was checked beyond its module name. Its entrypoint reaches routine `0x348`, which calls Boot Services `InstallMultipleProtocolInterfaces` at slot `+0x148`. The GUID data passed to that installation call includes both `11B34006-D85B-4D0A-A290-D5A571310EF7` (native `PCD_PROTOCOL`) and `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (`EFI_PCD_PROTOCOL`). The image also contains typed-size access wrappers that call an internal PCD lookup routine. This confirms `PcdDxe` is the provider of the two PCD interfaces used by later DXE consumers.
 
 This confirms the PCD service infrastructure exists in the same FV as `AdvancedAcpiDxe`; it still does not map `TPDT`/`TPDM` to a PCD token or explain the zero-filled `0xCB38/0xCB39` source globals.
+
+
+The `GNVS` module is no longer treated as merely a generic variable-access candidate: it is confirmed to publish a separate 75-byte ASUS ACPI NVS object via the volatile `AsusGnvsVariable` pointer and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. This object is distinct from the DSDT `GNVS` region; see [detailed protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

@@ -1362,3 +1362,13 @@ Example confirmed PEI image:
 The prior `UNIQUE_PE_IMAGES: 0` was caused by the incorrect suffix match (the numeric section index precedes `TE`/`PE32`). It is not evidence that the volume has no PE images.
 
 Next enumerate records where a path component matches `^\\d+ (TE|PE32) image section$`, with the immediately preceding component as the module directory, and deduplicate by SHA-256.
+
+## FV_BB_AFTER_MEMORY_WRAPPER full-disassembly inventory
+
+The corrected manifest parser enumerated 29 unique PE/TE image bodies from `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/`. All 29 corresponding `FW_DUMP/objdump-archive/objects/<image-body-sha256>/disassembly.asm` files were verified retrievable from the repository. They were already committed in the object archive, so no duplicate copies were created. A curated module-to-object index was added at `touchpad/setup-protocol-provider/fv-bb-after-memory-wrapper-disassembly-index-2026-12-27.md`.
+
+This establishes that `SmbiosPeim` is present in this volume and that its full disassembly is available in Git:
+- Image-body SHA-256: `89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83`
+- Object path: `FW_DUMP/objdump-archive/objects/89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83/disassembly.asm`
+
+The inventory is a navigation aid, not evidence that any listed module publishes the target AMI CMOS Access PPI.

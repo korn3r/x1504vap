@@ -597,3 +597,28 @@ The initializer writes local function addresses into that separately allocated o
 These functions are confirmed CMOS byte-I/O handlers for CmosPei's separately allocated callback object. They are **not proven** to be the methods at offsets `+0x04` and `+0x08` of the target PPI interface returned by `LocatePpi()`. NvramPei's target-interface calls at those offsets remain separate evidence; the implementation relationship is unknown.
 
 The extended NvramPei calls at `+0x38`, `+0x68`, and `+0x40` are PEI Services FFS calls, not target-PPI methods.
+
+
+## CmosPei target-interface receiver and PEI Services context (2026-12-28)
+
+A re-read of the complete current CmosPei disassembly resolves an important part of the first target-PPI lookup at `0xFFCF25A7`:
+
+- The routine obtains its PEI Services pointer from the caller argument at `[EBP+8]` into `EDI` (`0xFFCF2594`). It dereferences the first DWORD of that pointer and calls PEI Services slot `+0x20` at `0xFFCF25A7`, passing the GUID pointer `0xFFCF3D70`. This is the target AMI CMOS Access PPI GUID.
+- On success, the returned interface pointer is loaded from the LocatePpi output local into `ESI` (`0xFFCF25B2`). CmosPei then writes the PEI Services pointer `EDI` to the first DWORD of the returned interface (`[ESI] = EDI`, `0xFFCF25B5`).
+- It calls the returned interface at byte offset `+0xB6` (`0xFFCF25BB`), passing the interface pointer and the address of the LocatePpi output local; then calls offset `+0xA2` (`0xFFCF25C4`) with explicit argument `0x40`.
+- It passes the same interface pointer to helper `0xFFCF23DD` (`0xFFCF25CF`). That helper creates a type-`0x04`, length-`0x334` HOB and copies selector/metadata data from the interface/context object. The HOB GUID remains `D5367802-B873-4C0F-B544-31B7CCF5C555`, distinct from the target PPI GUID.
+
+This confirms that the first DWORD of the located interface is used as a PEI Services pointer by CmosPei after it overwrites that field. It does **not** establish the provider's original interface layout, the meaning of methods `+0xB6` / `+0xA2`, or which module allocated/initialized the returned interface. The write could be an expected context-field initialization, but that interpretation remains an inference until the provider-side structure is found.
+
+The second target-PPI lookup at `0xFFCF2C06` is a separate consumer path. On its success branch, it invokes interface offset `+0xA2` with argument `2` (`0xFFCF2C1B`). The subsequent `AllocatePool(0xDC)` path allocates a different local callback object initialized by `0xFFCF2B37`; do not conflate that allocation with the target interface returned by LocatePpi.
+
+### Evidence classification
+
+- **Confirmed:** first target-PPI lookup at `0xFFCF25A7` uses the PEI Services pointer passed at `[EBP+8]` and target GUID at `0xFFCF3D70`.
+- **Confirmed:** after successful LocatePpi, CmosPei writes that PEI Services pointer to `[interface+0]` and calls interface offsets `+0xB6` and `+0xA2`.
+- **Confirmed:** helper `0xFFCF23DD` consumes the same returned interface/context pointer to construct the separate GUID HOB.
+- **Unknown:** provider module, allocation site, original interface layout, and semantic prototypes for offsets `+0xB6` and `+0xA2`.
+
+### Next static step
+
+Search all firmware image data and code references for the interface's distinctive method-table/field layout and the callback behavior required by CmosPei, rather than repeating the target GUID literal scan. In particular, inspect the provider candidates' PPI installation paths and trace any descriptor whose interface points to an object with methods/fields at offsets `+0xA2`, `+0xB6`, or the selector-table fields read by `0xFFCF23DD`.

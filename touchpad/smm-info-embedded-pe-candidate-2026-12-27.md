@@ -265,3 +265,23 @@ Interpretation:
 1. Trace the `AsusSmmService` `0x9600` dispatcher backwards to its registration/transport interface and identify which module registers callback nodes (especially nodes matching `0x96xx`).
 2. Search the callback registrations and associated protocol GUIDs for cross-references to `AsusWmiAtkDxeSmmCoreBin`, the known ASUS WMI GUID family, and the SMM/NVS GUIDs already recorded in this research.
 3. Only after a callback or protocol cross-reference is established, test whether it reaches `ECW2`/command `0xC1`. Continue to avoid direct writes to `0xFE0D0700` or EC RAM.
+
+
+### AsusSampleSmmWrapperPkg — adjacent ECW1 SystemMemory reads
+
+A further pass over FFS 495 (`AsusSampleSmmWrapperPkg`) confirms the earlier ECW1 lead with more precise instruction-level detail.
+
+- PE image size: 12,288 bytes
+- SHA-256: `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01`
+- The routine at RVA `0x2B30` computes `0xFE0D0380 + index`, reads one byte from that address, and copies the byte to the caller's output pointer (RVA `0x2B30–0x2B51`).
+- A separate dispatch routine at RVA `0x2318` selects fixed addresses `0xFE0D0390`, `0xFE0D0394`, or `0xFE0D0396`, then calls the local copy routine at `0x1000` with a 2-byte length (RVA `0x23CF–0x23F5`). In this image, `0x1000` is a memory-copy routine, so these callsites read two bytes from those SystemMemory addresses into a local word.
+- The same image has port-I/O helpers for port `0x1830` (RVA `0x2F14–0x2F36`), including read, write, and read/modify/write operations. The purpose of that port is not identified here.
+
+This is **confirmed direct read access** to an adjacent SystemMemory window beginning at `0xFE0D0380`, not EmbeddedControl access and not the ECW2 region at `0xFE0D0700`. The inspected read routines do not establish writes to the ECW1 window, and they do not prove that the sample wrapper services ECW2 command `0xC1`. The closeness of the two bases is a useful structural clue only; do not infer that the windows share a handler or command format without a cross-reference.
+
+### Updated combined interpretation
+
+- `AsusSmmService` is the strongest current lead for a tagged ASUS SMM callback-dispatch path (`0x9600` family).
+- `AsusWmiAtkDxeSmmCoreBin` contains the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID in a stack-local structure, but its use has not yet been traced to a protocol lookup/register call.
+- `AsusSampleSmmWrapperPkg` directly reads a separate SystemMemory window at `0xFE0D0380`.
+- None of these observations yet provides the missing cross-reference from a Windows/MyASUS request to `ECW2` at `0xFE0D0700` or to `ECXT(0xC1,...)`.

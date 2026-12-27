@@ -154,3 +154,51 @@ The wrapper's call to `0x3A94` is the path that must be inspected next to determ
 - **Confirmed:** `0x310` calls `0x32C`, then calls `0x3A94` with the original incoming `RDX` restored.
 - **Confirmed:** `0x3F4` copies its second argument's low byte from `DL` to `SIL`; the later method call passes that byte in `CL`.
 - **Unknown:** the body and call chain at `0x3A94`, the arguments ultimately supplied to `0x3F4`, and the meaning of the port-`0x1808` initialization.
+
+
+## Caller reconstruction: method +0xC0 transforms the setup-variable buffer
+
+The newly uploaded disassembly around RVA `0x3A94` resolves the previously unknown second argument to the table-processing routine.
+
+### Wrapper and function roles
+
+- RVA `0x310` is a wrapper. It preserves the incoming `RDX` in `RBX`, calls initialization routine `0x32C`, restores the original value to `RDX`, then calls `0x3A94`.
+- RVA `0x32C` stores the System Table / Boot Services context and calls helper `0x3C68) twice before continuing its own initialization.
+- RVA `0x3A94` performs the 3DDA protocol lookup, reads `AsusSetupItemVariable`, invokes the transformation routine `0x3F4`, and writes the variable back with Runtime Services `SetVariable`.
+
+### Data path in RVA 0x3A94
+
+1. The routine obtains the 3DDA interface with Boot Services `LocateProtocol` at `0x3AF7`; it checks interface revision `0x0C` at `0x3B07–0x3B11`.
+2. It calls Runtime Services `GetVariable` at `0x3B4B` for UTF-16 variable name `AsusSetupItemVariable`, vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`, using a buffer at global `0x4C60`.
+3. The routine copies the 0x80-byte record and the trailing data region into a local working buffer (copy sequence `0x3B5B–0x3BC9`).
+4. It calls `0x3F4` at `0x3BD8`, passing the local buffer in `RCX` and selecting `DL=0` or `DL=4` according to the byte flag at global `0x4C66`:
+   - `0x4C66 == 0` → `DL=0`;
+   - `0x4C66 != 0` → `DL=4`.
+5. On the successful path, it prepares and calls Runtime Services `SetVariable` at `0x3C21` with the same variable name and vendor GUID, writing the updated buffer back. The routine sets global `0x4C64=1`, clears `0x4C66=0`, and restores the buffer size to `0xB1` before the write.
+
+### Consequence for the 169 calls
+
+The routine at `0x3F4` copies its second argument's low byte (`DL`) into `SIL`. Its loop then passes that byte in `CL` to interface method `+0xC0` for each of the 169 entries.
+
+Therefore the observed calls use:
+- `CL=0` when `0x4C66` is zero;
+- `CL=4` when `0x4C66` is nonzero.
+
+The other two per-entry arguments remain:
+- `DL`: the record's metadata/tag byte;
+- `R8B`: the corresponding byte from the input buffer at offsets `+4..+0xAC`.
+
+This establishes a concrete data-flow relationship: the 3DDA method is applied to per-byte entries in the `AsusSetupItemVariable` data, and the transformed buffer is subsequently submitted to `SetVariable`.
+
+### Evidence classification
+
+- **Confirmed:** `0x3A94` obtains the 3DDA interface, reads `AsusSetupItemVariable`, calls `0x3F4`, then invokes Runtime Services `SetVariable` on the same variable/vendor-GUID pair.
+- **Confirmed:** the second argument to `0x3F4` is selected as 0 or 4 from global byte `0x4C66`.
+- **Confirmed:** the selected value is passed as `CL` to each of the 169 calls through interface slot `+0xC0`.
+- **Confirmed:** the transformation loop processes 169 input bytes corresponding to offsets `+4..+0xAC), with a per-entry metadata byte.
+- **Unknown:** who sets `0x4C66`, the semantic meaning of modes 0 and 4, the per-entry metadata values, and the implementation/provider of 3DDA method `+0xC0`.
+- **Not established:** whether the method reaches SMM, ECW2, EC firmware, or another service.
+
+### Next static step
+
+Trace all reads and writes of global `0x4C66` and inspect helper `0x3C68` (called twice by initialization routine `0x32C`). This should clarify whether the 0/4 selector is initialized from hardware state, a UEFI variable, or another setup/configuration source. Continue with static disassembly only.

@@ -148,3 +148,33 @@ python3 touchpad/tools/compare-isrd-ffs-pe-candidates.py \\
 ```
 
 Upload `/tmp/x1504-isrd-ffs-pe-compare.txt` to `touchpad/`.
+
+
+## Exact FFS image comparison (2026-12-27)
+
+The candidate at FV_MAIN_WRAPPER offset `0x0E92DCC` has size 40,960 bytes and SHA-256 `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa`.
+
+A read-only comparison against the extracted FFS payloads in FFS directories 248, 274, 436, and 437 found **zero exact size+SHA-256 matches**. Key image sizes:
+
+- FFS 274 `PiSmmCpuDxeSmm`: PE32 image section 82,432 bytes; full FFS body 82,618 bytes.
+- FFS 248 `PpamPlatformSmm`: PE32 image section 9,216 bytes; full FFS body 9,382 bytes.
+- FFS 436 `DgrReleaseSps`: PE32 image section 20,480 bytes; full FFS body 20,484 bytes.
+- FFS 437 `DgrReleaseSpsSmmEntryPoint`: raw section body 2,094 bytes; no 40,960-byte payload.
+
+This rules out a byte-identical match to the tested extracted payloads. It does not rule out code sharing, a wrapper/dispatcher relationship, a compressed or relocated representation elsewhere, or a separately embedded image not represented by these four FFS payloads. The earlier association with PiSmmCpuDxeSmm must therefore remain **unconfirmed**.
+
+Comparison output: `touchpad/x1504-isrd-ffs-pe-compare.txt`.
+
+### Next step
+
+Inspect the actual 82,432-byte PiSmmCpuDxeSmm PE32 image independently for its SMM_INFO validation, descriptor traversal, and registration/callback logic. Script: `touchpad/tools/disassemble-pissmmcpu.py`.
+
+Run:
+
+```bash
+python3 touchpad/tools/disassemble-pissmmcpu.py \\
+    /home/u/code/x1504vap315-all-extract \\
+    | tee /tmp/x1504-pissmmcpu-inspection.txt
+```
+
+Upload `/tmp/x1504-pissmmcpu-inspection.txt` to `touchpad/`. This is a read-only static-analysis step; no reboot or runtime interaction is needed.

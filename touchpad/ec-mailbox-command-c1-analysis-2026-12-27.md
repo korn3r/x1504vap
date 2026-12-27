@@ -236,3 +236,18 @@ The existing ECW1 accessor in `AsusSampleSmmWrapperPkg` remains unrelated to the
 Detailed module inventory, instruction offsets, and evidence boundaries: [ECW2 / command 0xC1 SMM handler search](ecw2-c1-smm-handler-search-2026-12-27.md).
 
 **Current conclusion unchanged:** the ECW2 consumer and command-`0xC1` implementation remain unidentified. Continue with static search across the broader extracted firmware; do not write directly to EC RAM or the ECW2 mailbox.
+
+
+## 15. Expanded PE/TE disassembly candidate search (2026-12-27)
+
+The hash-deduplicated `FW_DUMP/objdump-archive` contains 544 unique PE/TE objects. A module-name-based candidate filter selected 57 unique SMM/WMI/ATK/PCH/PMC/EC/thermal/power-related objects; all 57 disassembly files were searched.
+
+No candidate disassembly contains literal `0xFE0D0700`. The only `0xFE0D0380` hit remains the known ECW1 accessor in `AsusSampleSmmWrapperPkg`.
+
+Two apparent `0xC1` hits were classified as unrelated:
+- `AsusWmiAtkDxeSmmCoreBin`: a byte within GUID `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`.
+- `UsbRtSmm`: an immediate value written with `OUT DX, AX` to a port-I/O register in a USB SMM routine, not an ECW2 SystemMemory access.
+
+This materially broadens the negative disassembly search but is still not exhaustive: the candidate filter is based on module names, and undisassembled or indirectly addressed services remain possible.
+
+Full inventory, scope, and evidence boundaries: [ECW2 / command 0xC1 SMM handler search](ecw2-c1-smm-handler-search-2026-12-27.md).

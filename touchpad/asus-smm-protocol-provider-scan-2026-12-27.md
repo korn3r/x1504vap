@@ -39,11 +39,11 @@ A raw GUID occurrence does not establish whether the same image also installs th
 
 ## Install-call candidates requiring argument-level validation
 
-The following callsites are present in GUID-bearing or otherwise relevant modules. Their GUID arguments and interface pointers have not yet been resolved by this scan.
+The following callsites were reported by the original heuristic scan. Subsequent instruction-level review has reclassified the AsusIoSecInterface sites as notification registrations; the remaining entries still require argument-level validation.
 
 | Module | FFS | Candidate callsites | Notes |
 |---|---:|---|---|
-| `AsusIoSecInterface` | 476 | `0x4B3`, `0x15B4`, `0x15FD` | Also has a known DXE `LocateProtocol` consumer at RVA `0xCD6`; do not infer that any install call publishes the 3DDA GUID. |
+| `AsusIoSecInterface` | 476 | **Removed from provider candidates** | Its three `+0xA8` calls are Boot Services `RegisterProtocolNotify`, not installation. A separate `LocateProtocol` call at RVA `0xCD7` consumes 3DDA. |
 | `AsusSampleSmmWrapperPkg` | 495 | `0x1629` | Known EXBU consumer; also reads the separate SystemMemory window near `0xFE0D0380`. |
 | `NvramSmm` | 230 | `0x1B55`, `0x761E`, `0x7641`, `0x7664`, `0x7687`, `0xA68D` | The module is a known SMM `LocateProtocol` consumer of 3DDA at RVA `0xD967`; these install candidates may concern different interfaces. |
 | `GNVSmm` | 279 | `0x15DA`, `0x17B4` | The SMM install call at `0x15DA` uses the known shared EXBU protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, not 3DDA. |

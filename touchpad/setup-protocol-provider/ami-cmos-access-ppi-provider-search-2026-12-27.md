@@ -4886,3 +4886,27 @@ Evidence:
 - **Confirmed:** 0xFFCF3441 sets/clears 0x1000 and sets 0x80 according to the final callback result.
 - **Confirmed for fresh local object:** the 0x1080 test is complementary to the 0x80000 CMOS bit-7 gate; the later +0x88 branch is skipped if the publication gate proceeds.
 - **Unknown:** semantic meaning of CMOS 0x8D bit 7 and source of flag 0x08 on non-fresh/reused objects.
+
+
+## CmosPei flag 0x08 provenance resolved (2026-12-28)
+
+A complete reference scan of DWORD accesses to object+0x9E found only the generic set/clear implementation and two additional direct mutations. The source of flag 0x08 is the local constructor itself.
+
+- Constructor 0xFFCF2B37 pushes immediate 0x08 and the object pointer, initializes the AMI-compatible interface prefix and extension callbacks, then calls 0xFFCF2953 at 0xFFCF2BE2.
+- Callback +0xA2 at 0xFFCF2953 is the generic set-bit wrapper: it calls 0xFFCF2892 with operation=1 and the supplied mask. In this constructor call the mask argument is 0x08. Therefore the constructor explicitly sets object flag 0x08.
+- This is not a hardware-derived capability bit and does not depend on CMOS 0x8D.
+- The other relevant direct flag mutations in 0xFFCF2892 are:
+  - when setting a mask containing 0x1000 and the 0x80000 capability is true, the code writes selector 0x1230 with value 0, sets flag 0x80, and writes selector 0x1231 with value 0;
+  - generic clear path removes the supplied mask;
+  - helper 0xFFCF388E ORs a runtime mask from its local stack argument into object+0x9E, then clears 0x400 and sets 0x4000 through the generic callbacks.
+- The constructor does not set flag 0x02. The previously traced successful target-LocatePpi reuse path sets 0x02 at 0xFFCF2C1B. Thus the fast-return condition (+0x08 and +0x02) distinguishes an object that has both constructor/initialization state and the successful reuse marker; it is not automatically satisfied merely by constructing a fresh local object.
+
+### Revised interpretation of the ordinary publication gate
+
+For a fresh local object, constructor 0xFFCF2B37 sets 0x08, while the callback-array initialization establishes 0x10, 0x10000, 0x20000, and 0x40000, and CMOS 0x8D bit 7 determines 0x80000. The fresh local constructor does not set 0x02. Therefore the early return requiring both 0x08 and 0x02 is not taken solely because of local construction. If the CMOS bit-7 gate passes, the object can proceed to the publication callback; if it fails, the mandatory 0x80000 check returns EFI_UNSUPPORTED.
+
+Evidence classification:
+- **Confirmed:** constructor explicitly sets 0x08 by calling +0xA2 with mask 0x08.
+- **Confirmed:** successful target-LocatePpi reuse path sets 0x02; constructor does not set it.
+- **Confirmed:** the direct flag-storage reference scan shows no other independent write that establishes 0x08 in the examined CmosPei image; generic set/clear callbacks remain the common mutation path.
+- **Unknown:** whether the user's actual boot takes local construction, successful reuse, or another object-state path; no runtime trace of this branch has been supplied.

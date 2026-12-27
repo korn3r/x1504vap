@@ -616,3 +616,8 @@ python3 touchpad/tools/scan-ami-cmos-interface-clusters.py \
 ~~~
 
 Upload the JSONL result for candidate-by-candidate review. The highest-value hits are clusters with all seven public fields (+0..+0x18) and one or more CmosPei extension slots, followed by a trace from the initialized object to an InstallPpi descriptor.
+
+
+### AMI CMOS interface cluster scan triage (2026-12-28)
+
+Reviewed uploaded `touchpad/ami-cmos-interface-clusters-20261228.jsonl`: 47 image records, 351 sliding-window clusters, and 161 overlapping windows containing all seven public offsets. After filtering for a register-sourced +0 field and immediate code-address values at +4/+8, only the known CmosPei constructor (current and backup copies) remains plausible. The third match in PeiPciePhyFwLoadingInit is a SHA-256 state-constant table, not a function table. Other matches are unrelated TPM/crypto, BIOS Guard, descriptor, or byte-oriented structures. No new target-GUID publisher was identified; provider remains Unknown. Full evidence and scanner limitations are recorded in `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

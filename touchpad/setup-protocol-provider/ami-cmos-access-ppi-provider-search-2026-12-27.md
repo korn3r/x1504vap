@@ -4865,3 +4865,24 @@ The ordinary publication path still first checks the existing object's 0x08 and 
 - **Confirmed:** 0xFFCF3B29 reads CMOS index 0x8D and returns bit 7; this callback is the sole source of 0x80000 in the array.
 - **Confirmed:** 0x10, 0x10000, and 0x20000 are set by arrays containing the constant-true callback; 0x40000 is set unconditionally.
 - **Unknown:** semantic name/purpose of CMOS register 0x8D bit 7, and whether it is set on the user's actual boot.
+
+
+## CmosPei secondary CMOS-status flag pair (0x80 / 0x1000) (2026-12-28)
+
+A further check of the object callback at +0x8E and the follow-up helper 0xFFCF3441 resolves the origin of the 0x80/0x1000 pair on the fresh local-object path.
+
+- Constructor field object+0xD2 points to 0xFFCF3DB8.
+- The array at 0xFFCF3DB8 contains callback/context pairs for 0xFFCF3BB6 and 0xFFCF3B29, followed by a zero terminator.
+- Helper 0xFFCF3441 invokes each callback with the PEI Services pointer and retains the most recent return value in CL. The last callback is 0xFFCF3B29, the CMOS index 0x8D bit-7 reader described above.
+- If the final callback result is nonzero, helper 0xFFCF3441 clears flag 0x1000. If it is zero, it sets both 0x1000 and 0x80.
+- The helper does not clear 0x80 in the nonzero case. However, the local allocation is zero-filled before this initialization, so on the fresh local-object path the pair is: CMOS 0x8D bit 7 = 1 -> both bits remain clear; bit 7 = 0 -> both bits are set.
+
+This creates a useful cross-check with the main publication gate: the mandatory 0x80000 flag is set when CMOS 0x8D bit 7 is 1, while the 0x1080 any-bit test is false in that same fresh-object case. If bit 7 is 0, the 0x80000 mandatory test fails earlier. Therefore the later +0x88(4/8) branch is not reached on the freshly zeroed local-object path under the currently reconstructed callbacks. This conclusion is specific to that initialization path; a reused/pre-populated object can have additional state.
+
+The source of flag 0x08 remains unresolved. Flag 0x02 is explicitly set by the successful target-LocatePpi reuse path; it is not set by the four capability arrays. The existing-object fast-return condition (+0x08 and +0x02 both set) therefore remains a separate state case.
+
+Evidence:
+- **Confirmed:** +0xD2 array contents and callback order in current FV_BB CmosPei.
+- **Confirmed:** 0xFFCF3441 sets/clears 0x1000 and sets 0x80 according to the final callback result.
+- **Confirmed for fresh local object:** the 0x1080 test is complementary to the 0x80000 CMOS bit-7 gate; the later +0x88 branch is skipped if the publication gate proceeds.
+- **Unknown:** semantic meaning of CMOS 0x8D bit 7 and source of flag 0x08 on non-fresh/reused objects.

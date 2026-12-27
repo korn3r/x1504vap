@@ -382,3 +382,31 @@ This establishes that both CmosPei and NvramPei consume the AMI CMOS Access PPI.
 - **Not established:** any link from this PPI to ECW2, EC RAM, SMM command 0xC1, or MyASUS Platform Profile switching.
 
 External cross-reference sources: the public IDA GUID-name map identifies CCBF2786-... as gAmiCmosAccessPpiGuid and 2AB86EF5-... as gEfiPeiReadOnlyVariable2PpiGuid; UEFITool's nvram.h identifies AF516361-... as NVRAM_NVAR_BB_DEFAULTS_FILE_GUID. These names are corroborative labels; the actual firmware call arguments and GUID bytes are independently confirmed from the archived image.
+
+
+## Unmapped raw-FV GUID occurrences assigned to PEI FFS files (2026-12-27)
+
+The uploaded `map-cmos-ppi-ffs.txt` maps both previously unresolved occurrences in raw `FV_BB` (`body.bin`, 1 MiB) to valid FFS file extents. The FV parser found 56 FFS files; both owning files have FFS type `0x06` (PEI module).
+
+| Raw FV offset | FFS file GUID | FFS start | Relative offset | FFS size |
+|---:|---|---:|---:|---:|
+| `0x44724` | `838DCF34-907B-4D55-9A4B-A0EF7167B5F4` | `0x421B0` | `0x2574` | `0x297A` |
+| `0x63D70` | `654FE61A-2EDA-4749-A76A-56ED7ADE1CBE` | `0x621F0` | `0x1B80` | `0x2042` |
+
+The first occurrence is embedded between GUID-shaped values:
+- preceding: `4E71A654-7D06-4318-9FE3-9DB43286133D`;
+- target: `CCBF2786-CD6C-4308-BDFA-625870CEBF81`;
+- following: `81883601-ADC4-1D4B-B631-D57A8EC8DB6B`.
+
+The second occurrence is preceded by `3D64943D-C449-42D1-8EA8-85BDD8C65BDE` and followed by zero-filled bytes in the captured context.
+
+### Evidence classification
+
+- **Confirmed:** both raw occurrences are inside parsed FFS file extents, not unowned FV padding.
+- **Confirmed:** both owner files have FFS type `0x06`, the PI firmware-volume file type for PEI modules.
+- **Unknown:** module names, section layout, whether the GUIDs are executable references or data, and whether either module publishes AMI CMOS Access PPI.
+- **Not established:** either FFS is the provider. Presence of the PPI GUID inside a PEI module is not equivalent to an `InstallPpi()` call.
+
+### Next step
+
+Map these FFS file GUIDs to the corresponding UEFIExtract output directories and inspect their PE32/TE sections. For each image, trace PEI entry point and all PEI Services `InstallPpi()` calls, including GUID construction or copied GUID data. The provider verdict remains open until the interface pointer is paired with this PPI GUID at an actual publication call.

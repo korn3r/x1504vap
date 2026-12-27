@@ -398,3 +398,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 
 
 - Added `tools/inventory-pei-image-candidates.py`: corrected nested PE32/TE PEI candidate inventory. It resolves the enclosing module name by skipping numbered section components, includes PEI subsystem 11 and PEI-named modules, and reports source records separately from unique SHA-256 objects. This addresses a path-component bug in the earlier broad InstallPpi scanner's PEI-name fallback; see the provider-search report for scope and caveats.
+
+- **AMI CMOS Access PPI provider search — CpuIoPei descriptor decode (2026-12-28):** confirmed InstallPpi descriptor at `0xFFCF724C`, GUID `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`, NULL interface; non-target. The active FV_BB PlatformInfoPei slot-`+0x18` call was resolved as an object method on a LocatePpi-returned interface, not InstallPpi. CrbPei's five non-target publications were already audited. See the provider-search report.

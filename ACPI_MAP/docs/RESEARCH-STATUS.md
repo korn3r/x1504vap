@@ -1018,3 +1018,6 @@ The uploaded raw-byte scan covered 11,399 files / 298,619,410 bytes with no unre
 ABNV appears only as an ABNV string in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS FieldUnit access is established. The RtkFmacDriver NCPT hit is a false-positive substring inside _RAM_FUNCPTR_START_. No runtime NVS access or write was performed.
 
 Added [firmware scan results](../../touchpad/dsdt-nvs-firmware-scan-results-2026-12-27.md) and [targeted candidate-table disassembler](../../touchpad/tools/disassemble-nvs-aml-candidates.py). Next step is a read-only iASL disassembly of ACPI-signature raw sections under the three FFS GUID directories.
+
+
+**Embedded PE triage follow-up (2026-12-27):** a structural scan of selected firmware `unc_data.bin` payloads found 371 PE candidates, including six exact hash matches to existing archived modules (`PchInitSmm`, `AsusAppDxeSmm`, `AsusDxeSmmNvram`, `AsusModuleToIntSmmWrapper`, `AsusSampleSmmWrapperPkg`, and `AsusWmiAtkDxeSmmCoreBin`). No searched ECW2 mailbox marker was found as a literal in the carved candidates. This bounded negative result does not identify or exclude an indirect ECW2 command-`0xC1` handler. See [embedded PE triage results](../../touchpad/embedded-pe-triage-results-2026-12-27.md).

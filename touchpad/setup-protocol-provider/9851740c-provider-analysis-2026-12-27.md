@@ -622,3 +622,51 @@ The second target-PPI lookup at `0xFFCF2C06` is a separate consumer path. On its
 ### Next static step
 
 Search all firmware image data and code references for the interface's distinctive method-table/field layout and the callback behavior required by CmosPei, rather than repeating the target GUID literal scan. In particular, inspect the provider candidates' PPI installation paths and trace any descriptor whose interface points to an object with methods/fields at offsets `+0xA2`, `+0xB6`, or the selector-table fields read by `0xFFCF23DD`.
+
+
+## CmosPei HOB copy-back and context-table layout (2026-12-28)
+
+Further instruction-level review of helper \`0xFFCF23DD\` shows that it does more than copy data into a HOB: it also redirects the corresponding table pointers in the located AMI CMOS Access PPI context to the HOB-backed copies.
+
+The helper receives the located context pointer in \`EBX\`. Since the caller previously wrote the PEI Services pointer to \`[interface+0]\`, \`[EBX]\` supplies the PEI Services pointer used for \`CreateHob()\` and the later \`InstallPpi()\` call. The helper allocates a type-\`0x04\` HOB of length \`0x334\`, writes GUID \`D5367802-B873-4C0F-B544-31B7CCF5C555\`, and copies metadata and four count-bounded tables from the context.
+
+### Four source table descriptors
+
+The context contains four packed pointer/count pairs. Each pointer is a DWORD and each count is a WORD at the listed offsets:
+
+| Context pointer | Context count | HOB destination | HOB count field | Copy length |
+|---:|---:|---:|---:|---|
+| \`+0x70\` | \`+0x74\` | \`+0x24\` | \`+0x22\` | count × 2 bytes |
+| \`+0x76\` | \`+0x7A\` | \`+0x48\` | \`+0x46\` | count × 2 bytes |
+| \`+0x7C\` | \`+0x80\` | \`+0x1B2\` | \`+0x1B0\` | count × 2 bytes |
+| \`+0x82\` | \`+0x86\` | \`+0x312\` | \`+0x310\` | count × 2 bytes |
+
+For each table, the helper reads the source pointer and WORD count from the context, copies exactly \`count * 2\` bytes to the corresponding HOB location, and then overwrites the context pointer field with the address of that HOB-backed copy. Thus, after the helper completes, the context's four pointer fields refer to the HOB copy rather than their original source buffers. The count fields remain the associated WORD values.
+
+The helper also copies additional scalar metadata from context offsets \`+0x6C\`, \`+0x6E\`, \`+0x8C\`, and \`+0x9E\` into HOB fields; it stores the HOB data pointer in context offset \`+0xB2\`. These are raw field mappings only; semantic names are not assigned.
+
+### Separate PPI published by CmosPei
+
+At the end of the same helper, CmosPei constructs a PEI PPI descriptor inside the context at offset \`+0x3C\`:
+
+- flags: \`0x80000010\`;
+- GUID pointer: \`0xFFCF3DDC\`, which is the separate GUID \`5A6A93F4-2907-4A34-BD11-6CA8A0959E09\`;
+- interface field at context offset \`+0x44\`: explicitly cleared to NULL;
+- PEI Services \`InstallPpi()\` call: \`0xFFCF2557\`.
+
+This is not the target AMI CMOS Access PPI GUID. The call is a separate CmosPei publication performed after HOB construction and pointer redirection. The fact that its descriptor is embedded in the same context object does not make it the provider or republisher of the target PPI.
+
+### Cross-check with CmosDxe
+
+The four HOB destinations and count offsets match the fields consumed by the archived FFS 447 \`CmosDxe\` implementation, as already documented in the producer/consumer structure mapping. This independently supports the reconstructed HOB layout. It does not reveal the original source arrays' allocation or their provider-side initializer.
+
+### Evidence classification
+
+- **Confirmed:** CmosPei copies four WORD-element tables from the located context into the GUID HOB, using the pointer/count offsets and HOB destinations listed above.
+- **Confirmed:** CmosPei rewrites the four context pointer fields to point to the HOB-backed copies and stores the HOB data pointer at context offset \`+0xB2\`.
+- **Confirmed:** the helper publishes a separate PPI with GUID \`5A6A93F4-2907-4A34-BD11-6CA8A0959E09\` and NULL interface; this is not the target PPI.
+- **Unknown:** semantic names for the four tables/scalar fields, original source buffers, and the module that initialized the target PPI context.
+
+### Next static step
+
+Use the context layout as a structural signature when reviewing remaining PEIMs and dynamic descriptor candidates: look for initialization of the four pointer/count pairs at \`+0x70/+0x74\`, \`+0x76/+0x7A\`, \`+0x7C/+0x80\`, and \`+0x82/+0x86\`, plus the object methods consumed at \`+0xA2\` and \`+0xB6\`. A partial offset match is only a lead; confirm the same object is passed as the interface in a target-GUID InstallPpi descriptor before naming a provider.

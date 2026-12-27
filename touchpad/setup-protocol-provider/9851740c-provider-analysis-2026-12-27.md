@@ -584,3 +584,14 @@ They map to:
 - slot `+0x40`: `FfsFindSectionData()`, with section type `0x19`.
 
 The confirmed target-PPI calls in NvramPei remain the interface methods at offsets `+0x04` and `+0x08` after the target `LocatePpi()` at `0xFF9843A4`. The previous classification of `+0x38`, `+0x68`, and `+0x40` as AMI CMOS Access PPI methods is retracted.
+
+
+## CmosPei callback implementation cross-reference (2026-12-28)
+
+The target-PPI output pointer returned by CmosPei's second `LocatePpi()` path is passed to local initializer `0xFFCF2B37`. The initializer stores local function addresses at object offsets `+0x04` and `+0x08`:
+- `+0x04 = 0xFFCF31E5`: read handler. It calls common helper `0xFFCF2E10` with direction `1`; the helper performs `IN AL, DX` and stores the byte in the caller's output buffer.
+- `+0x08 = 0xFFCF3671`: write handler. It calls the same helper with direction `0`; the helper reads the caller's input byte and performs `OUT DX, AL`.
+
+Thus the target-PPI object is populated by CmosPei with its CMOS read/write callback implementations. This does not identify the upstream PEIM that publishes the target GUID or the allocator/owner of the returned object. NvramPei's target-interface calls at `+0x04` and `+0x08` are consistent with these callbacks.
+
+The extended NvramPei calls at `+0x38`, `+0x68`, and `+0x40` are PEI Services FFS calls, as corrected in the preceding section; they are not target-PPI methods.

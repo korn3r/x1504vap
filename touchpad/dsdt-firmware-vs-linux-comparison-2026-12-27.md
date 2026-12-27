@@ -217,11 +217,11 @@ The read-only extraction of `/tmp/ACTIVE_DSDT.dsl` is archived as [`touchpad/cmd
 | SBNV | `0x73E5E000 / 0x0008` | Eight one-byte members, `PIRA` through `PIRH`, exactly covering the declared 8 bytes (lines 9083–9092). |
 | PNVA | `0x73EFE198 / 0x037A` | Large structured block with PCI/port-like and other fields; declaration spans lines 10007–10385. Names alone do not establish ownership or semantics. |
 | ABNV | `0x73E42000 / 0x0016` | Eight members; declared widths total 22 bytes, matching the region length (lines 132748–132757). |
-| EXBU | `0x73EFEF98 / 0x004B` | 31 members; declared widths total 75 bytes, matching the region length. Includes `FADR`, `FSIZ`, `FSTA`, `FSFN`, `AMLA`, `FSMI`, and a one-byte field named `TPME` (lines 141337–141369). The presence of `TPME` here does not, by itself, prove that it is the same namespace object or consumer used by the previously documented `_Q0F` path; resolve its fully qualified name and callsites before connecting them. |
+| EXBU | `0x73EFEF98 / 0x004B` | 31 members; declared widths total 75 bytes, matching the region length. The `GNVS`/`GNVSmm` modules allocate a 75-byte ACPI NVS block and patch this OperationRegion to that buffer at EndOfDxe. `TPME` is EXBU offset `0x1B` (not `0x1A`); it is read by the `_Q0F` ATKD notification branch. See [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md). |
 
 ### Scope and next step
 
-The extraction script's “References” section counts occurrences of the OperationRegion names and their base/length symbols; it does **not** enumerate references to every Field member. Therefore it is not evidence that these fields are unused. Next, search the active ASL for fully qualified and unqualified member references, especially GNVS touchpad fields (`TPDT`, `TPDM`, `TPDB`, `TPDH`, `TPDS`, `FPTT`, `FPTM`, `GPTD`, `SPTD`) and `EXBU.TPME`, then classify actual read/write callsites. No writes or runtime experiments against these SystemMemory regions are recommended from this static extraction alone.
+The extraction script's “References” section counts occurrences of the OperationRegion names and their base/length symbols; it does **not** enumerate references to every Field member. Therefore it is not evidence that fields are unused. The `EXBU.TPME` path is now resolved to the DSDT `_Q0F` ATKD notification branch, and the 75-byte EXBU allocation/patching path is documented separately. No writes or runtime experiments against these SystemMemory regions are recommended from this static extraction alone.
 
 
 ## Active DSDT touchpad-field reference scan (2026-12-27)
@@ -240,14 +240,14 @@ A text scan of the active DSDT disassembly (`/tmp/ACTIVE_DSDT.dsl`, 145,669 line
 | FPTT | 26 | Repeated checks in two near-identical device blocks around lines 102785–102953 and 102977–103145. Values select fingerprint-reader HID IDs and device/resource behavior. |
 | FPTM | 6 | Used alongside FPTT in the fingerprint-device resource selection logic. |
 | WTVX, WITX, GPTD, GDBT, UTKX, SPTD | 0 each | No non-declaration references found by this lexical scan. |
-| TPME | 1 | One occurrence at line 143187, immediately before `^^^^ATKD.IANE (0x6B)` at line 143189. This is consistent with the previously documented ATKD notification path, but the field's resolved namespace path still needs verification. |
+| TPME | 1 | The occurrence at line 143187 is `EXBU.TPME`, in the `_Q0F` `Case (0x2A)` branch immediately before the ATKD notification selection. The field path and consumer are resolved. |
 
 ### Interpretation and limitations
 
 - **Confirmed:** the active ASL contains the listed textual references at the cited lines.
 - **Confirmed:** `TPDT` and `TPDM` are consulted in the code around the touchpad/I²C device block; `TPDT` selects a branch for value `0x05`, while `TPDM` selects behavior for values zero and one.
 - **Observed:** `FPTT/FPTM` references occur in two structurally similar blocks that build fingerprint-reader identity and resource behavior. They are not evidence of touchpad control.
-- **Observed:** the single `TPME` occurrence is adjacent to the ATKD event notification `IANE(0x6B)`. This strengthens the connection to the already documented touchpad-toggle notification route, but does not independently prove the exact fully qualified field reference.
+- **Confirmed:** the single `TPME` occurrence is the `EXBU.TPME` Field member read by the `_Q0F` ATKD notification branch. It selects notification code `0x6B` or `0x6F`; this remains a notification path, not proof of hardware state control.
 - **Unknown:** whether the zero-reference fields are genuinely unused. The lexical scan may miss aliases, indirect references, or names resolved through AML namespace rules.
 - **Important tooling limitation:** the scanner reported “no enclosing Method identified” for every hit. Its method-span parser did not correctly identify the enclosing AML methods. Do not use its method labels as evidence. The line numbers and snippets remain useful.
 
@@ -257,7 +257,7 @@ Inspect the surrounding source ranges directly to recover the containing Device/
 - lines 102150–102430 (touchpad/I²C device logic),
 - lines 102750–103160 (two fingerprint-related blocks),
 - lines 143150–143210 (ATKD notification and `TPME`).
-Then resolve the fully qualified namespace path of `TPME` and identify whether its condition is the `_Q0F` method already studied. No runtime writes or hardware experiments are required.
+The fully qualified field path and `_Q0F` consumer are now resolved. The remaining work is to identify which runtime component sets `TPME`; no runtime writes or hardware experiments are required.
 
 
 ## Active DSDT touchpad-device and TPME context (2026-12-27)
@@ -297,7 +297,7 @@ This arithmetic confirms the previously recorded offsets.
 
 ### TPME and the ATKD notification
 
-The active DSDT declares `TPME` as an 8-bit Field member in `Field (EXBU,...)`. `EXBU` is based at `0x73EFEF98). The preceding Field members occupy `0x1A` bytes, so `TPME` is at EXBU offset `0x1A`, absolute address `0x73EFEFB2`.
+The active DSDT declares `TPME` as an 8-bit Field member in `Field (EXBU,...)`. `EXBU` is based at `0x73EFEF98). The preceding Field members occupy `0x1B` bytes: `BTDP` is at offset `0x1A`, then `TPME` is at EXBU offset `0x1B`, absolute address `0x73EFEFB3`. This corrects the earlier offset calculation that omitted `BTDP`.
 
 The supplied context shows the `Case (0x2A)` branch:
 - If `ATKP` is true and `TPME` is true, call `ATKD.IANE(0x6B)`.
@@ -309,7 +309,7 @@ The earlier DSDT call-path analysis maps `_Q0F` to `QLIB(0x2A)`; this excerpt su
 
 - **Confirmed (static AML):** `TPDM` selects distinct GPIO setup calls in `TPD0._INI` and distinct interrupt resource templates in `TPD0._CRS`.
 - **Confirmed (static AML):** `TPDT` gates TPD0 presence in `_STA`; when `TPDT==0x05`, `_INI` maps `TCTP` to the I²C HID identity. `TCTP==0x08` maps to `ASUP1301`.
-- **Confirmed (layout):** `TPDT=0x73E5740C`, `TPDM=0x73E5740D), `TPME=0x73EFEFB2` from the active DSDT Field layouts and region bases.
+- **Confirmed (layout):** `TPDT=0x73E5740C`, `TPDM=0x73E5740D), `TPME=0x73EFEFB3` from the active DSDT Field layouts and region bases.
 - **Confirmed (static AML):** `TPME) selects between ATKD notification codes `0x6B` and `0x6F` in Case `0x2A`.
 - **Unknown:** runtime values of `TPDM` and `TPME` during boot or a MyASUS toggle; whether any of these fields are modified at runtime; and whether `0x6B/0x6F` has any effect beyond the notification path.
 - **Not established:** that changing `TPDM` or `TPDT` at runtime is a safe or supported control method. Do not write these fields experimentally.
@@ -441,3 +441,8 @@ This narrows the source of the runtime `TPDT=0x05` / `TPDM=0x00` observation: th
 The PE entrypoint at `0x434` calls `0x448` and then the main initialization routine at `0x20C8`. That routine allocates a `0xAA8`-byte stack frame and has its epilogue at `0x9C08–0x9C1B`. Within it, `0x22A9` calls the GNVS allocator at `0xAF98`; later, the same routine contains the field-copy block at `0x65A5–0x6687`. Thus the static path from the PE entrypoint to the routine containing the GNVS field writes is now established. This is static control-flow evidence, not proof that the firmware completed the path at runtime on a particular boot.
 
 The existing disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTableDxe`, and `PlatformWrapperDxe` were also inspected. The current scans found no direct `TPDT`/`TPDM` or `GNVS+0x40C/0x40D` writer in those modules. `PlatformInitAdvancedDxe`, `PolicyInitAdvancedDxe`, `PcdPeim`, `PciDynamicSetup`, `PlatformSetup`, and `DxeDgOpregionInit` were added to the candidate set; no direct touchpad-field literal/reference was found in the initial scan of those images. Absence of a direct literal match does not exclude indirect protocol/PCD/shared-structure writes. Full evidence and hashes: [cross-module audit](AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).
+
+
+### EXBU allocation and EndOfDxe patch (2026-12-27)
+
+The 75-byte EXBU OperationRegion is now directly tied to the `AsusGnvsVariable` auxiliary NVS protocol. The `GNVS` and `GNVSmm` modules allocate a 0x4B-byte `EfiACPIMemoryNVS` block, populate fields including `CCNM` (+0x0D) and `ACPF` (+0x13), store its pointer in the volatile `AsusGnvsVariable` variable, and publish it via protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. Their EndOfDxe callbacks locate the DSDT through `EFI_ACPI_SDT_PROTOCOL`, find the AML `OperationRegion (EXBU,...)` opcode/name, patch its address and length to the allocated buffer/0x4B, and recompute the DSDT checksum. The active DSDT EXBU base `0x73EFEF98` and length `0x4B` match this mechanism. Detailed field-level mapping and consumers: [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

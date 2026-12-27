@@ -1,0 +1,231 @@
+--- /home/u/acpi_dump/dsdt.dsl	2026-12-08 00:24:40.171334588 +0300
++++ /tmp/FV_MAIN_WRAPPER_DSDT.dsl	2026-12-27 07:16:46.517025207 +0300
+@@ -5,16 +5,16 @@
+  * 
+  * Disassembling to symbolic ASL+ operators
+  *
+- * Disassembly of ../dsdt.dat
++ * Disassembly of /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/291 C118F50D-391D-45F4-B3D3-11BC931AA56D/0 Raw section/body.bin
+  *
+  * Original Table Header:
+  *     Signature        "DSDT"
+  *     Length           0x000AC1D0 (704976)
+  *     Revision         0x02
+- *     Checksum         0x3A
++ *     Checksum         0x6B
+  *     OEM ID           "_ASUS_"
+  *     OEM Table ID     "Notebook"
+- *     OEM Revision     0x0107200A (17244170)
++ *     OEM Revision     0x01072009 (17244169)
+  *     Compiler ID      "INTL"
+  *     Compiler Version 0x20200717 (538969879)
+  */
+@@ -1510,24 +1510,24 @@
+     Name (TMF1, Zero)
+     Name (TMF2, Zero)
+     Name (TMF3, Zero)
+-    Name (TTPF, Zero)
+-    Name (TTDP, One)
++    Name (TTPF, One)
++    Name (TTDP, Zero)
+     Name (TPMB, 0xFFFFFFFF)
+     Name (TPBS, 0x1000)
+     Name (TPMC, 0xFFFFFFFF)
+     Name (TPCS, 0x1000)
+     Name (TPMM, 0xFED40000)
+-    Name (FTPM, 0xFED40040)
+-    Name (PPIM, 0x73EFEC98)
+-    Name (PPIL, 0x1C)
++    Name (FTPM, 0xFFFFFFFF)
++    Name (PPIM, 0xFFFF0000)
++    Name (PPIL, 0xF0)
+     Name (AMDT, Zero)
+-    Name (TPMF, One)
+-    Name (PPIV, One)
+-    Name (DTP1, One)
++    Name (TPMF, Zero)
++    Name (PPIV, Zero)
++    Name (DTP1, Zero)
+     Name (OSFG, Zero)
+     Name (EXSI, 0xAB)
+-    Name (SANB, 0x73EFE598)
+-    Name (SANL, 0x01BC)
++    Name (SANB, 0xFFFF0000)
++    Name (SANL, 0xAA55)
+     Name (BRMT, Zero)
+     Name (RDLY, 0xA0)
+     OperationRegion (SANV, SystemMemory, SANB, SANL)
+@@ -1726,7 +1726,7 @@
+         PFG3,   8
+     }
+ 
+-    OperationRegion (GNVS, SystemMemory, 0x73E67000, 0x0D1A)
++    OperationRegion (GNVS, SystemMemory, 0xFFFF0000, 0xAA55)
+     Field (GNVS, AnyAcc, Lock, Preserve)
+     {
+         OSYS,   16, 
+@@ -3679,8 +3679,8 @@
+         DR04,   32
+     }
+ 
+-    Name (TPNB, 0x73E6D000)
+-    Name (TPNL, 0x003F)
++    Name (TPNB, 0xFFFF0000)
++    Name (TPNL, 0xAA55)
+     OperationRegion (TPNV, SystemMemory, TPNB, TPNL)
+     Field (TPNV, AnyAcc, Lock, Preserve)
+     {
+@@ -3709,16 +3709,16 @@
+         NCPT,   16
+     }
+ 
+-    Name (SS1, Zero)
++    Name (SS1, One)
+     Name (SS2, Zero)
+     Name (SS3, One)
+     Name (SS4, One)
+-    Name (IOST, 0xC400)
+-    Name (TOPM, 0x00000000)
++    Name (IOST, 0xFFFF)
++    Name (TOPM, 0x000FFFFF)
+     Name (ROMS, 0xFFE00000)
+     Name (VGAF, One)
+-    Name (CNVB, 0x73CE8000)
+-    Name (CNVL, 0x0020)
++    Name (CNVB, 0xFFFF0000)
++    Name (CNVL, 0xAA55)
+     OperationRegion (CPNV, SystemMemory, CNVB, CNVL)
+     Field (CPNV, AnyAcc, Lock, Preserve)
+     {
+@@ -9077,8 +9077,8 @@
+         }
+     }
+ 
+-    Name (SNVB, 0x73E6E000)
+-    Name (SNVL, 0x0008)
++    Name (SNVB, 0xFFFF0000)
++    Name (SNVL, 0xAA55)
+     OperationRegion (SBNV, SystemMemory, SNVB, SNVL)
+     Field (SBNV, AnyAcc, Lock, Preserve)
+     {
+@@ -10001,8 +10001,8 @@
+         }
+     }
+ 
+-    Name (PNVB, 0x73EFE198)
+-    Name (PNVL, 0x037A)
++    Name (PNVB, 0xFFFF0000)
++    Name (PNVL, 0xAA55)
+     OperationRegion (PNVA, SystemMemory, PNVB, PNVL)
+     Field (PNVA, AnyAcc, Lock, Preserve)
+     {
+@@ -93118,20 +93118,13 @@
+                     CreateWordField (Arg3, 0x02, CMDP)
+                     If ((CMDT == One))
+                     {
+-                        If ((WGAS == One))
++                        If (((WGAS == One) && ^^RP28.PXSX.WIST ()))
+                         {
+-                            If (CondRefOf (^^RP28.PXSX.WIST))
+-                            {
+-                                If (^^RP28.PXSX.WIST ())
+-                                {
+-                                    Return (RSTY)
+-                                }
+-                            }
++                            Return (RSTY) /* External reference */
+                         }
+-
+-                        If (CondRefOf (\_SB.PC00.CNVW.RSTT))
++                        ElseIf (CondRefOf (\_SB.PC00.CNVW.RSTT))
+                         {
+-                            Return (RSTT)
++                            Return (RSTT) /* \_SB_.PC00.CNVW.RSTT */
+                         }
+                         Else
+                         {
+@@ -93141,27 +93134,20 @@
+ 
+                     If ((CMDT == 0x02))
+                     {
+-                        If (CondRefOf (^^RP28.PXSX.WIST))
++                        If ((^^RP28.PXSX.WIST () == (WGAS == One)))
+                         {
+-                            If ((^^RP28.PXSX.WIST () == (WGAS == One)))
+-                            {
+-                                Local0 = (CMDP & One)
+-                                RSTY = Local0
+-                                Local1 = (CMDP & 0x02)
+-                                Local1 >>= One
+-                                FLRC = Local1
+-                                Local2 = (CMDP & 0x04)
+-                                Local2 >>= 0x02
+-                                BOFC = Local2
+-                            }
+-                            ElseIf (CondRefOf (\_SB.PC00.CNVW.RSTT))
+-                            {
+-                                RSTT = CMDP
+-                            }
++                            Local0 = (CMDP & One)
++                            RSTY = Local0
++                            Local1 = (CMDP & 0x02)
++                            Local1 >>= One
++                            FLRC = Local1
++                            Local2 = (CMDP & 0x04)
++                            Local2 >>= 0x02
++                            BOFC = Local2
+                         }
+                         ElseIf (CondRefOf (\_SB.PC00.CNVW.RSTT))
+                         {
+-                            RSTT = CMDP
++                            RSTT = CMDP /* \_SB_.PC00.CNVW.IFUN.CMDP */
+                         }
+ 
+                         Return (Zero)
+@@ -93171,15 +93157,12 @@
+                     {
+                         If (CondRefOf (\_SB.PC00.CNVW.PRRS))
+                         {
+-                            Return (PRRS)
++                            Return (PRRS) /* \_SB_.PC00.CNVW.PRRS */
+                         }
+-                        ElseIf (CondRefOf (^^RP28.PXSX.WIST))
++                        ElseIf (^^RP28.PXSX.WIST ())
+                         {
+-                            If (^^RP28.PXSX.WIST ())
+-                            {
+-                                ADBG (Concatenate ("Get Last_PRR status DPRS = ", ToHexString (DPRS)))
+-                                Return (DPRS)
+-                            }
++                            ADBG (Concatenate ("Get Last_PRR status DPRS = ", ToHexString (DPRS)))
++                            Return (DPRS) /* External reference */
+                         }
+                     }
+ 
+@@ -132761,7 +132744,7 @@
+         }
+     }
+ 
+-    OperationRegion (ABNV, SystemMemory, 0x73E52000, 0x0016)
++    OperationRegion (ABNV, SystemMemory, 0xFFFF0000, 0xAA55)
+     Field (ABNV, AnyAcc, Lock, Preserve)
+     {
+         ABMA,   64, 
+@@ -133266,7 +133249,7 @@
+ 
+     Device (_SB.TPM)
+     {
+-        Name (TMRQ, 0x00000000)
++        Name (TMRQ, 0xFFFFFFFF)
+         Name (TLVL, 0xFFFFFFFF)
+         Method (_HID, 0, NotSerialized)  // _HID: Hardware ID
+         {
+@@ -141350,7 +141333,7 @@
+         }
+     }
+ 
+-    OperationRegion (EXBU, SystemMemory, 0x73EFEF98, 0x004B)
++    OperationRegion (EXBU, SystemMemory, 0xFFFF0000, 0xAA55)
+     Field (EXBU, AnyAcc, Lock, Preserve)
+     {
+         FADR,   32, 

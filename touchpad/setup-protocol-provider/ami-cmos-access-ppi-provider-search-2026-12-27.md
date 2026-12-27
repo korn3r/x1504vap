@@ -4459,3 +4459,38 @@ The +0xB6/+0xBA pair is different: both use selectors `0x42` through `0x45`. The
 The ordinary target LocatePpi success path at `0xFFCF2C1B` calls +0xA2 with mask 2. In this recovered implementation, that is an in-memory flag-set operation on [object+0x9E], not a CMOS byte read. Other +0xA2 calls set flags such as 1, 4, 0x100, 0x400, and 0x1000; +0xA6 clears corresponding masks.
 
 Evidence status: **Confirmed** — callback target mapping and bitset semantics for +0xA2/+0xA6/+0xAA/+0xAE; **Confirmed** — +0xB6 writes and +0xBA reads four selector-backed bytes at tokens 0x42..0x45; **Unknown** — semantic names/meaning of the flag bits, meaning of the four CMOS bytes, and identity of the PEIM that initially installs the target GUID PPI.
+
+
+## CMOS selector-to-port dispatcher and descriptor ABI recovered (2026-12-28)
+
+The CmosPei generic access helper at `0xFFCF2E10` was reconstructed from its instruction-level control flow.
+
+### Object fields
+
+- `[object+0xD6]`: pointer to an array of port-routing descriptors.
+- `[object+0xDA]`: WORD descriptor count.
+- Each descriptor is 12 bytes (`index * 0x0C`) and has this observed layout:
+  - +0x00: WORD output port.
+  - +0x02: WORD input port.
+  - +0x04: WORD inclusive lower selector/token bound.
+  - +0x06: WORD inclusive upper selector/token bound.
+  - +0x08: DWORD optional callback pointer.
+
+The helper iterates descriptors from index 1 up to (but excluding) the count at +0xDA. It selects a descriptor when the requested selector is within the inclusive range [+0x04, +0x06]. If +0x08 is nonzero, it calls that callback with the object pointer and operation arguments. If +0x08 is zero, it writes the supplied byte to the WORD port at +0x00, then either reads from the WORD port at +0x02 (read operation) or writes the supplied byte to that port (write operation).
+
+The direct I/O path therefore uses per-descriptor port numbers; it does not hardcode ports 0x70/0x71 in this routine. This is consistent with the earlier explicit-port scan finding no immediate 0x70/0x71 operands in PEI images. The absence of immediate constants does not exclude runtime-provided port values.
+
+### Selector routing and CMOS bitfield translation
+
+- The +0x04 method (`0xFFCF31E5`) routes selector values <= `0x000E` directly to the generic helper. Selectors in the range `0x000F..` below `0x1000` require capability flag `0x80000`; higher selectors are translated through helper `0xFFCF2D79`.
+- The +0x08 method (`0xFFCF3671`) has the same general selector routing, including the `0x80000` capability check for selectors below `0x1000).
+- The selector-to-CMOS bitfield table at object +0x70 is WORD-based, with count at +0x74. Entries encode a CMOS byte index and bit offset; helper `0xFFCF311B` extracts/inserts the selected bitfield and dispatches through the generic port helper.
+- The separate table at +0x82 with count +0x86 is searched by helper `0xFFCF354B`; it is used for selector membership/translation, but its semantic labels are not established here.
+
+### What remains unavailable statically
+
+The dispatcher reads its port-routing descriptor pointer and count from the runtime object (+0xD6/+0xDA). The audited constructor at `0xFFCF2B37` initializes callback pointers only through +0xBA and does not populate +0xD6/+0xDA. The target PPI provider (or an earlier object-construction stage) must supply those runtime fields. The currently archived disassembly does not yet expose the concrete descriptor values, so no specific port pair or selector range can be reported.
+
+The function `0xFFCF3BE0` previously considered in the allocation path is a byte-fill/memset-style helper, not the table initializer: it fills the requested allocation with a repeated byte. This correction avoids attributing the port table's construction to that helper.
+
+Evidence status: **Confirmed** — +0xD6/+0xDA descriptor-array use, 12-byte record field accesses, inclusive selector-range dispatch, direct IN/OUT vs callback branch, and selector translation via +0x70/+0x74; **Unknown** — concrete descriptor values, provider-side initialization, and semantic identity of each selector range.

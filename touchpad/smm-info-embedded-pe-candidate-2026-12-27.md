@@ -90,9 +90,20 @@ This candidate is not identified as the ECW2 consumer. No reference to `0xFE0D07
 
 ## Next static checks
 
-1. Identify the FFS file/GUID and firmware-volume context containing this PE; compare it with the public PiSmmCpuDxeSmm GUID `A3FF0EF5-0C28-42F5-B544-8C7DE1E80014`.
+1. Identify the FFS file/GUID and firmware-volume context containing this PE; compare it with the public PiSmmCpuDxeSmm GUID `A3FF0EF5-0C28-42F5-B544-8C7DE1E80014`. A read-only scanner is available at [`tools/scan-intel-isrd-guid-candidates.py`](tools/scan-intel-isrd-guid-candidates.py); run it against the original extraction tree to search the PiSmmCpuDxeSmm, SPS entry-point, SPS payload, PpamPlatformSmm, and SMM resource-configuration protocol GUIDs.
 2. Confirm whether the extracted blob metadata includes the Intel SPS entry-point GUID `7C7D635B-8B9C-463C-9F7F-91F60906848F` or SPS payload GUID `7134E3EE-7FA6-4489-87A7-AE38984EAED8`.
 3. Trace the absolute dispatch table at `0x8004` only if needed to identify the installed interrupt/exception path.
 4. Return to the ECW2 search separately; this candidate is an SMM infrastructure installer/consumer, not the command-`0xC1` handler based on current evidence.
 
 No runtime experiment or firmware write is required.
+
+
+Run the GUID scan on Gentoo:
+
+```bash
+python3 touchpad/tools/scan-intel-isrd-guid-candidates.py \\
+    /home/u/code/x1504vap315-all-extract \\
+    --out /tmp/x1504-isrd-guid-scan
+```
+
+Upload `summary.json` and `hits.jsonl` to `touchpad/ISRD-GUID-scan-20261227/`. The scan is read-only and searches stored bytes and path names; it does not decompress nested archives.

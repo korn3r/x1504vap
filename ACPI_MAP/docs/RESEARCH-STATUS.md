@@ -802,3 +802,17 @@ The active DSDT GNVS initializer is `0x73E57000` / `0x0D1A`; preserve this curre
 
 **Detailed evidence:** [DSDT firmware comparison and current boot-path check](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).
 
+
+## 4.65 Current-boot GNVS address and NVS-region mapping (2026-12-27)
+
+The active DSDT disassembly contains one reference to either historical GNVS candidate: `OperationRegion (GNVS, SystemMemory, 0x73E57000, 0x0D1A)` at ASL line 1729. No `0x73E67000` reference appears in the active disassembly. Use `0x73E57000/0x0D1A` as the confirmed current-boot GNVS mapping; the older `0x73E67000` runtime note is not valid for this boot unless separately re-established.
+
+The kernel log reports and registers ACPI NVS at `0x73E11000–0x73EFEFFF` (974,848 bytes). GNVS lies wholly inside it. Other active SystemMemory regions resolved from the ASL are: SANV `0x73EFE598/0x01BC`, TPNV `0x73E5D000/0x003F`, CPNV `0x73CE8000/0x0020`, SBNV `0x73E5E000/0x0008`, PNVA `0x73EFE198/0x037A`, ABNV `0x73E42000/0x0016`, and EXBU `0x73EFEF98/0x004B`.
+
+**Important boundary distinction:** the captured memory map places CPNV at `0x73CE8000–0x73CE801F` inside the broad Reserved interval ending at `0x73CE8FFF), not inside the ACPI NVS interval. Do not classify all these SystemMemory regions as ACPI NVS.
+
+The kernel log also confirms DSDT at `0x73D5C000` (length `0x0AC1D0`) and FACS at `0x73EF4000`. The active DSDT SHA-256 remains `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`.
+
+**Evidence classification:** Confirmed — active GNVS declaration, absence of the old candidate in the active ASL, NVS interval and DSDT/FACS placement. Confirmed — CPNV falls in Reserved rather than ACPI NVS according to the captured `/proc/iomem` ranges. Unknown — semantic purpose of each region beyond its AML name and field/callsite definitions.
+
+**Detailed evidence:** [Active DSDT firmware comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), section “Current-boot GNVS and SystemMemory region cross-reference”.

@@ -129,3 +129,70 @@ This confirms a table-driven low-level I/O abstraction in the fallback interface
 ### Next static step
 
 Decode the four 16-byte descriptors at RVA `0x2390` and the selector-to-callback table at object offsets `+0xCC/+0xD4). Then trace the functions selected for commands `0x1230–0x1233`. This can establish whether the ReadyToBoot setup operations are CMOS/port accesses, protocol callbacks, or a mixture; do not infer ECW2 access from the protocol's presence alone.
+
+
+## CMOS descriptor table and HOB-backed selector table (2026-12-27)
+
+### Static low-level I/O descriptor table at image RVA 0x2390
+
+The fallback initializer at RVA `0x5F3–0x5FA` stores the address `0x2390` in object field `+0x18A`; it stores descriptor count `4` in `+0x192` at `0x5A3–0x5B0`. The helper at RVA `0xF6C` indexes 16-byte entries and deliberately starts at entry index 1, so entry 0 is a sentinel/reserved slot.
+
+Decoded 16-byte entries (little-endian; function field is a 64-bit image RVA):
+
+| Entry | Selector range | Callback / direct I/O | Interpretation |
+|---|---:|---|---|
+| 0 (`0x2390`) | all zero | NULL | reserved/sentinel |
+| 1 (`0x23A0`) | `0x0000–0x007F` | callback `0x20E8` | standard CMOS index/data ports |
+| 2 (`0x23B0`) | `0x0080–0x00CF` | callback `0x1FDC` | extended CMOS index/data ports |
+| 3 (`0x23C0`) | `0x00F0–0x00FF` | callback `0x1FDC` | same extended CMOS callback |
+
+The table is not a direct list of port addresses: the callback functions implement the port operations.
+
+#### Callback 0x20E8: CMOS range 0x00–0x7F
+
+- Rejects selectors above `0x7F`.
+- Uses index port `0x70` and data port `0x71).
+- Writes the selector with bit 7 set to port `0x70`, then reads from or writes to `0x71) depending on the operation mode.
+- For read-mode selectors `0x00–0x09`, first writes `0x8A` to `0x70` and polls `0x71` until the sign bit clears before performing the normal indexed read.
+
+#### Callback 0x1FDC: CMOS range 0x80–0xCF and 0xF0–0xFF
+
+- Accepts selector values in the `0x80–0xFF` range and subtracts `0x80`.
+- Uses index port `0x72` and data port `0x73).
+- Writes the selector (with bit 7 set) to `0x72`, then reads from or writes to `0x73) according to operation mode.
+- Returns an error for selectors outside its supported range.
+
+This establishes that the fallback protocol provides indexed CMOS/RTC access through legacy I/O ports `0x70/0x71` and `0x72/0x73`. It is not evidence of EC RAM access or the SystemMemory ECW2 mailbox at `0xFE0D0700`.
+
+### Selector table is supplied by a GUID HOB, not embedded as a static array
+
+The initializer at RVA `0x587–0x6F6` obtains a HOB list and searches for a GUID Extension HOB (HOB type `0x0004`) with GUID:
+
+`D5367802-B873-4C0F-B544-31B7CCF5C555`
+
+The code first locates the HOB list through the System Table ConfigurationTable entry for standard `EFI_HOB_LIST_GUID` `7739F24C-93D7-11D4-9A3A-0090273FC14D` (image data RVA `0x2370`). It then walks the HOB list by each HOB's 16-bit length until the end-of-list marker `0xFFFF`, looking for type `0x0004` and the vendor GUID above.
+
+On a matching HOB, the driver copies HOB fields into its runtime interface object:
+- object `+0xC8`, `+0xCA`: 16-bit values from HOB offsets `+0x1E), `+0x20);
+- object `+0xCC`: pointer to HOB offset `+0x24), a 16-bit selector/descriptor array;
+- object `+0xD4`: 16-bit count from HOB offset `+0x22);
+- object `+0xD6` / `+0xDE`: pointer/count pair from HOB offsets `+0x48` / `+0x46);
+- object `+0xE0` / `+0xE8`: pointer/count pair from HOB offsets `+0x1B2` / `+0x1B0`;
+- object `+0xEA` / `+0xF2`: pointer/count pair from HOB offsets `+0x312` / `+0x310`;
+- object `+0xFC`: 32-bit value from HOB offset `+0x18).
+
+The object selector array at `+0xCC) is therefore runtime HOB payload data. It is not present as a fixed selector list in the PE image. The HOB producer and actual payload bytes are not yet identified.
+
+### Meaning of selectors 0x1230–0x1233: bounded conclusion
+
+The ReadyToBoot callback at RVA `0x718) issues selectors `0x1230`, `0x1231`, `0x1232`, and `0x1233` through interface method `+0x10`. That method's RVA `0x1A4C` recognizes values >=`0x1000` by searching the HOB-provided 16-bit array at object `+0xCC), count `+0xD4). If a matching selector is found, it calls dispatcher RVA `0x1350` with the matching array index.
+
+Dispatcher `0x1350` interprets the matched 16-bit entry as an encoded bit/field descriptor and calls helper `0x1268`; it is not a direct function-pointer lookup. The helper uses other HOB-derived tables/metadata in the object (including fields `+0xD6/+0xDE` and `+0xE0/+0xE8`). Exact field semantics and the four selector entries remain unknown until the corresponding runtime HOB payload is recovered.
+
+### Evidence classification
+
+- **Confirmed:** fallback protocol's static low-level I/O descriptors implement CMOS/RTC access via ports `0x70/0x71` and `0x72/0x73`.
+- **Confirmed:** the protocol's selector list is copied from GUID Extension HOB `D5367802-B873-4C0F-B544-31B7CCF5C555`.
+- **Confirmed:** selectors `0x1230–0x1233` are looked up in that HOB-provided list and dispatched as encoded field descriptors.
+- **Unknown:** HOB producer, actual payload values, meanings of selectors `0x1230–0x1233`, and whether the four selectors are present in this platform's runtime HOB.
+- **Not established:** any direct connection from these CMOS operations or HOB selectors to ECW2, EC firmware, SMM, or Platform Profile switching.

@@ -1027,3 +1027,72 @@ DxeIpl's HOB-backed guided-section extraction PPI registrations are already anal
 - **Confirmed:** TcgPei's second candidate is a method on a LocatePpi-returned interface.
 - **Confirmed:** CapsuleX64 candidates are methods on an existing interface object, not InstallPpi.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## PlatformInitPostMem and SiInitPreMemFsp dynamic-descriptor closure (2026-12-28)
+
+### PlatformInitPostMem: all three InstallPpi call sites reconciled
+
+Image SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70` (current and backup paths reference the same image body).
+
+The InstallPpi wrapper is at RVA `0x62E`; it obtains PEI Services using the validated `SIDT` / `[IDTR.Base - 4]` sequence and calls slot `+0x18` at RVA `0x64A`. Three direct call sites are present:
+
+| Caller RVA | Descriptor source | Flags | GUID pointer | Interface | Decoded GUID |
+|---|---|---:|---:|---|---|
+| `0x620` | 12-byte descriptor allocated at `0x605` | `0x80000010` | `0x135D0` | runtime EBX | `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` |
+| `0xEB3E` | 12-byte descriptor allocated at `0xEB15` | `0x80000010` | `0x13230` | `[ESP+0x30]` value | `5F252C18-1781-4290-A7B6-FD99634C6A8A` |
+| `0x3922` | static descriptor `0x13688` | `0x80000010` | `0x131B0` | `0x13670` | `562FA1C8-55EE-4E2F-91CA-8D8450032F0E` |
+
+Raw `.data` section bytes independently confirm the GUID values:
+- `0x135D0` -> `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` (raw section offset `0x5F0`).
+- `0x13230` -> `5F252C18-1781-4290-A7B6-FD99634C6A8A` (raw section offset `0x250`).
+- `0x131B0` -> `562FA1C8-55EE-4E2F-91CA-8D8450032F0E` (raw section offset `0x4D0`).
+
+The calls at `0x392C` and `0x3936` target the separate wrapper at `0x680`, which invokes PEI Services slot `+0x20`/`+0x24` as decoded in the existing call-path analysis; the adjacent records at `0x13664` and `0x1367C` are not additional InstallPpi descriptors. The terminating flag on descriptor `0x13688` also means the following NotifyPpi-shaped record is a separate object, not a continuation of its InstallPpi list.
+
+**Correction to the earlier provider-search report:** its PlatformInitPostMem paragraph identified the GUID at `0x135D0` as `5432122D-D034-49D2-A6DE-65A829EB4C74`. That value is not present at the referenced address in the archived `.data` bytes. The correct GUID is `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`. The three GUIDs in the table above agree with the independent descriptor decode and the existing disassembly index.
+
+### SiInitPreMemFsp: all four dynamic InstallPpi paths decoded
+
+Current image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`. The wrapper at `0xFFB4876B` is the PEI Services InstallPpi wrapper. Its 18 direct call sites have now been reconciled as 13 static descriptor arguments, four runtime-built descriptors, and one repeated call using an already-decoded static descriptor. Current/backup images are variants, not independent providers.
+
+The four runtime-built descriptor paths are:
+
+| Caller | Descriptor construction | GUID source/value | Interface |
+|---|---|---|---|
+| `0xFFB39CF3` | Allocated descriptor; flags `0x80000010`; GUID pointer `0xFFBCE290` | Static `.data` GUID `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` | ESI |
+| `0xFFB50F37` | Passes `EDI+4`; helper `0xFFB50D7F` initializes descriptor fields inside the allocated object | Static pointer `0xFFBCE1D0`; GUID `9CA93627-B65B-4324-A202-C0B461764543` | `EDI+0x10` |
+| `0xFFB51880` | Allocates `0x70` bytes; flags at `[EDI]`, GUID pointer at `[EDI+4]`, interface at `[EDI+8]` | Caller sets EBX to static address `0xFFBCE4E0`; GUID `DADE7CE3-6971-4B75-825E-0EE0EB17722D` | `EDI+0x18` |
+| `0xFFB537B9` | Allocates a `0x0C` descriptor and a separate `0xD58` interface object | Caller sets EDI to static address `0xFFBCE580`; GUID `97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE` | allocated `0xD58` object |
+
+The `0xFFB50F37` path is now fully resolved. The containing routine allocates a `0x1B8`-byte object at `0xFFB50E0E`/`0xFFB50E12`, passes the object to helper `0xFFB50D7F`, and then passes `EDI+4` to InstallPpi. The helper writes:
+- object signature `0x626D7370` at `[EDI]`;
+- descriptor flags `0x80000010` at `[EDI+4]`;
+- GUID pointer `0xFFBCE1D0` at `[EDI+8]`;
+- interface pointer `EDI+0x10` at `[EDI+0xC]`;
+- callback pointers in the interface substructure beginning at `EDI+0x10`.
+
+The four GUID byte sequences are all static image data, not GUIDs copied from a HOB, PCD, or runtime table. For the `0xFFB51880` and `0xFFB537B9` paths, the caller first invokes LocatePpi with the same static GUID pointer and only constructs/installs its descriptor on the not-found status path. The `0xFFB50F37` path's GUID is also a fixed immediate pointer written by the helper. The `0xFFB39CF3` path writes a fixed GUID pointer into a dynamically allocated descriptor.
+
+The 13 decoded static descriptor GUIDs from this module remain:
+
+- `BC1CFBDB-7E50-42BE-B487-22E0A90CB052`
+- `FEC36242-F8D8-4B43-8794-4F1F9F638DDC`
+- `16A7EEAA-6EB6-4C84-AF57-C2A7CF36505C`
+- `A494060D-98C5-4948-8457-74D71A3D0E85`
+- `53864900-5C89-48AB-A057-AAAB63C6A5E1`
+- `D14319E2-407A-9580-8DE5-51A8FFC6D7D7`
+- `38CDD10B-767D-4F6E-A744-67EE1DFE2FA5`
+- `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`
+- `A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9`
+- `D497B143-F3EF-4192-A8C5-5EF6CD6E4C87`
+- `009E0CF9-CF4C-11EC-AFDB-8038FB7444F5`
+- `F38D1338-AF7A-4FB6-91DB-1A9C2183570D`
+- `A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9` (reused descriptor value)
+
+### Evidence classification
+
+- **Confirmed:** PlatformInitPostMem has three InstallPpi calls; their GUIDs are `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, `5F252C18-1781-4290-A7B6-FD99634C6A8A`, and `562FA1C8-55EE-4E2F-91CA-8D8450032F0E`.
+- **Confirmed:** SiInitPreMemFsp has 18 direct wrapper calls, including four runtime-built descriptors whose GUIDs are all decoded above; all are non-target.
+- **Confirmed:** the four dynamic SiInitPreMemFsp GUIDs are fixed image-data references, not HOB/PCD/runtime-array-sourced GUID values.
+- **Unknown:** target AMI CMOS Access PPI provider remains unidentified. These two modules no longer contain unresolved InstallPpi descriptor GUIDs in the reviewed current-image call inventory.

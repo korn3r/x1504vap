@@ -524,3 +524,5 @@ Public AMI compatibility header confirms `CCBF2786-CD6C-4308-BDFA-625870CEBF81` 
 
 
 AMI CMOS Access provider search: the documented packed interface layout (+0x00 PeiServices, +0x04 Read, +0x08 Write, then methods through +0x1C) structurally matches NvramPei's calls through +0x04/+0x08 using selector 0x8238. CmosPei's previously noted +0xB6/+0xA2 calls do not match this layout and are flagged for receiver-provenance recheck. Provider remains unknown. [Detailed cross-check](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#ami-interface-layout-cross-check-against-nvrampei-calls-2026-12-28).
+
+NvramPei call-site recheck: `0xFFCD23BD` calls the located interface +0x04 with `(interface, 0x8238, &local_byte)`; `0xFFCD23C6` calls +0x08 with `(interface, 0x8238, EBX)`. This matches AMI's documented `Read` / `Write` argument layouts and strongly confirms the located object's contract, but not the provider. [Instruction-level mapping](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvrampei-call-site-argument-mapping-2026-12-28-recheck).

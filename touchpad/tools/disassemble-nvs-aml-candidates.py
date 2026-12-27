@@ -46,7 +46,7 @@ def main() -> None:
     # Search by basename, then validate the parent directory. Path.rglob()
     # does not reliably match a slash-containing pattern across components.
     for path in sorted(root.rglob("body.bin")):
-        if path.parent.name != "Raw section":
+        if not path.parent.name.endswith("Raw section"):
             continue
         target = next((name for name, guid in TARGETS.items()
                        if guid.lower() in str(path).lower()), None)
@@ -101,7 +101,7 @@ def main() -> None:
         "records": records,
         "notes": [
             "Input files are never modified.",
-            "Only body.bin files directly inside Raw section directories under the three selected FFS GUID paths are considered.",
+            "Only body.bin files directly inside directories whose names end with Raw section (for example, 0 Raw section) under the three selected FFS GUID paths are considered.",
             "Only DSDT/SSDT/PSDT/OSDT ACPI signatures are passed to iasl.",
             "Nested container copies may represent duplicate firmware content; compare SHA-256 values before treating them as independent tables.",
             "This is static analysis only; no AML method or NVS field is executed or written.",

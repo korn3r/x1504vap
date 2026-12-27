@@ -180,7 +180,12 @@ The BIOS `AdvancedAcpiDxe` module allocates one page as `EfiACPIMemoryNVS`, stor
 
 ### AdvancedAcpiDxe source globals inspected (2026-12-27)
 
-The source operands used by the GNVS population block are in writable `.data`, not `.rdata`. The raw PE bytes at `0xCB38` (`TPDT` source), `0xCB39` (`TPDM` source), the inspected adjacent `0xCB30–0xCB60` range, and global pointer slot `0xC4F8` are zero in the extracted image. This does **not** prove that runtime GNVS `TPDT/TPDM` are zero: the writable globals may be initialized before the copy block executes. Their runtime initialization and the block's call path remain unknown. See [detailed source-data inspection](dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-source-data-inspection-2026-12-27).
+The source operands used by the GNVS population block are in writable `.data`, not `.rdata`. The raw PE bytes at `0xCB38` (`TPDT` source), `0xCB39` (`TPDM` source), the inspected adjacent `0xCB30–0xCB60` range, and global pointer slot `0xC4F8` are zero in the extracted image. This does **not** prove that runtime GNVS `TPDT/TPDM` are zero: the writable globals may be initialized before the copy block executes. Their runtime initialization remains unknown. The static path from the PE entrypoint (`0x434`) to the main initializer (`0x20C8`), which calls the GNVS allocator (`0xAF98`) and contains the later field-copy block (`0x65A5–0x6687`), is now established. See [detailed source-data inspection](dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-source-data-inspection-2026-12-27).
 
 A prior runtime GNVS capture reports `TPDT=0x05` and `TPDM=0x00`, so the zero raw-image source bytes are not the final runtime values. Runtime initialization or a later GNVS writer remains to be identified.
 A full-module scan found no direct stores to the `0xCBxx` source globals and no second explicit `GNVS+0x40C/0x40D` writer in `AdvancedAcpiDxe`; only the known population block writes those offsets in this module.
+
+
+### Cross-module firmware audit (2026-12-27)
+
+The existing GitHub disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTableDxe`, and `PlatformWrapperDxe` were checked; no direct `TPDT`/`TPDM` GNVS writer was identified in their current disassemblies. The initial scan also covered `PlatformInitAdvancedDxe`, `PolicyInitAdvancedDxe`, `PcdPeim`, `PciDynamicSetup`, `PlatformSetup`, and `DxeDgOpregionInit`. Indirect PCD/protocol/shared-structure paths remain open. See [cross-module audit](AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).

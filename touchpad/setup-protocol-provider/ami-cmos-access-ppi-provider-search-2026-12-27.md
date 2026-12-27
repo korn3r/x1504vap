@@ -4286,3 +4286,24 @@ The archived disassembly at `0xFFCD2398` resolves the argument shape directly:
 - The local byte is then tested at `0xFFCD23C9–0xFFCD23D4`. If it equals 1, the code writes `0x0E` to I/O port `0xCF9` at `0xFFCD23D6–0xFFCD23DD`.
 
 This call sequence matches the documented AMI prototypes in order and argument shape: `Read(Cmos, CmosToken, &CmosValue)` at interface +0x04, followed by `Write(Cmos, CmosToken, CmosValue)` at +0x08. The code uses the same token `0x8238` for both. This is now a **strong structural confirmation** that NvramPei's located interface follows the AMI CMOS Access PPI contract. It does not identify the implementation/provider, and the later conditional port-0xCF9 write is not itself a CMOS Access PPI operation.
+
+
+## AMI interface initializer scan prepared (2026-12-28)
+
+The next static pass uses the public packed IA32 interface layout as a structural signature. Added touchpad/tools/scan-ami-cmos-interface-initializers.py. It scans the corrected 152-image PEI candidate inventory for simple MOV writes to the method slots at offsets +0x04, +0x08, +0x0C, +0x10, +0x14, +0x18, and +0x1C, grouped by base register. It also records direct CMOS I/O instruction leads involving ports 0x70/0x71.
+
+Run:
+
+```sh
+cd /home/u/code/x1504vap
+python3 touchpad/tools/scan-ami-cmos-interface-initializers.py \
+    --archive FW_DUMP/objdump-archive \
+    --inventory touchpad/pei-image-candidates-20261228.jsonl \
+    --output touchpad/ami-cmos-interface-initializers-20261228.jsonl
+```
+
+This is deliberately a ranking scan, not a provider detector. A base-register group can combine unrelated writes if register identity changes between instructions; stored values may be data rather than function pointers; and implementations may use static .data tables or helper libraries without explicit slot writes in the PEIM. A candidate becomes meaningful only after tracing the initialized object, verifying callable targets, and following its address into an actual InstallPpi descriptor whose GUID resolves to CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+A separate repository code-search check for direct 0x70/0x71 port instructions surfaced HpetTimerDxe, SbRun, and the already-known CmosDxe backend. The two newly inspected objects are x64 DXE images, not PEI provider evidence. This shows that direct CMOS-port access exists elsewhere in the firmware, but it does not establish that the PEI PPI provider uses direct I/O; it may delegate to a shared helper or another firmware service.
+
+Status remains: **Unknown** — no provider has been identified. The new scan is the next discriminating static pass; no Windows reboot or runtime capture is needed at this stage.

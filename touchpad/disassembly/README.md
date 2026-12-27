@@ -317,3 +317,10 @@ See provider-search report for module-by-module evidence and limits.
 - Each list contains two descriptors, terminated by the second entry. Four GUIDs: 06E81C58-4AD7-44BC-8390-F10265F72480; 01F34D25-4DE2-23AD-3FF3-36353FF323F1; 4D8B155B-C059-4C8F-8926-06FD4331DB8A; A60C6B59-E459-425D-9C69-0BCC9CB27D81. All interfaces are non-NULL; none is target.
 - Separate helper at 0x15A0 is ReInstallPpi (+0x1C), not InstallPpi.
 See provider-search report for descriptor fields and exact list boundaries.
+
+### FspGlobalDataInitPei (FV_FSP_M)
+
+- SHA 1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a: dynamically allocates a 0x0C descriptor and calls InstallPpi through helper 0xFFB38BD8 / service slot +0x18 at 0xFFB38BF4.
+- Published GUID A9B114C4-C16E-4B4B-8D25-DC0A97B64491; interface pointer ESI (FSP global-data context).
+- Separately locates FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9.
+- Neither GUID is target. Exact evidence is in provider-search report.

@@ -1000,3 +1000,30 @@ DxeIpl's HOB-backed guided-section extraction PPI registrations are already anal
 - **Confirmed:** TcgPlatformSetupPeiPolicy's candidate `+0x18` call is a method on a LocatePpi-returned interface, not InstallPpi.
 - **Cross-referenced:** DxeIpl HOB-backed GUID list is already scoped to guided-section extraction; it is not evidence for the CMOS Access PPI.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## TcgPei and CapsuleX64 candidate follow-up (2026-12-28)
+
+### TcgPei
+
+- Current image SHA: `bdec125458bcb28952bf5e9a9e3446d2cda10e538bed9f6e93acdb2707a7090a`.
+- Candidate at image offset `0x3C6` is a real PEI Services InstallPpi call: the caller loads the PEI Services table from `[EBX]`, pushes descriptor address `0x23D4`, and invokes slot `+0x18`.
+- Descriptor at `0x23D4`:
+  - Flags: `0x80000010`
+  - GUID pointer: `0x23C0`
+  - Interface pointer: `0x23D0`
+  - GUID: `05687F4A-3CA7-4D19-9BC5-E180CEA3569F`
+- The GUID is non-target.
+- Candidate at `0x57C` is not InstallPpi: it follows a LocatePpi call through slot `+0x20`, and the `+0x18` receiver is the returned interface pointer. It is an interface method call.
+
+### CapsuleX64
+
+- Current image SHA: `5ae64eeb2dee3ab9dfd2888e1b803ed7a8fc0f0976288dc89169d8ba7a8c424a`.
+- Candidates at `0xFFCD7B04` and `0xFFCD7B55` are calls through methods at offsets `+0x30` on an existing object (`RDI`/`RAX` interface dispatch). They occur in the capsule-processing loop and are not PEI Services InstallPpi calls.
+
+### Evidence classification
+
+- **Confirmed:** TcgPei publishes one InstallPpi descriptor with GUID `05687F4A-3CA7-4D19-9BC5-E180CEA3569F`, non-target.
+- **Confirmed:** TcgPei's second candidate is a method on a LocatePpi-returned interface.
+- **Confirmed:** CapsuleX64 candidates are methods on an existing interface object, not InstallPpi.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

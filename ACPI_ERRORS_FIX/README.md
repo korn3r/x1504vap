@@ -791,7 +791,7 @@ The GNVS declaration and the inspected `TPDT` / `TPDM` field layout were identic
 OperationRegion (GNVS, SystemMemory, 0x73E67000, 0x0D1A)
 ```
 
-The inspected DSDT and loaded SSDT sources contained no AML assignments to `TPDT`. The mechanism that initializes or writes this field remains unknown.
+The inspected DSDT and loaded SSDT sources contained no AML assignments to `TPDT`. This AML-only negative result is superseded by the firmware disassembly finding: `AdvancedAcpiDxe` writes module data bytes `0xCB38` / `0xCB39` to GNVS offsets `0x40C` / `0x40D` (`TPDT` / `TPDM`). The actual source-byte values remain unknown.
 
 **Observed conclusion:** the replacement DSDT boot is associated with `TPDT=0` and failure of touchpad initialization. Retaining the firmware DSDT with SSDT11 gives `TPDT=5` and a working touchpad.
 
@@ -839,3 +839,6 @@ SHA-256:
 ```
 
 The DSDT checksum identifies a historical test artifact that has been removed from the repository; it is not part of the current boot configuration. The SSDT11 checksum identifies the retained override binary.
+
+
+**Later firmware finding (2026-12-27):** `AdvancedAcpiDxe` allocates GNVS as `EfiACPIMemoryNVS`, patches the DSDT GNVS OperationRegion, and writes the touchpad configuration bytes. See [touchpad GNVS field analysis](../ACPI_MAP/research/touchpad-gnvs-fields.md). The `0x73E67000` OperationRegion shown in the historical comparison above belongs to the earlier snapshot; the current active DSDT uses `0x73E57000`.

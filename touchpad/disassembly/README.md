@@ -166,3 +166,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Added `tools/scan-all-pei-installppi-candidates.py` to triage architecture-specific PEI Services InstallPpi call candidates across the full PEI PE/TE archive (IA32 slot +0x18; X64 slot +0x30). Candidates still require base-pointer and descriptor validation.
+
+
+- Whole-archive PEI InstallPpi candidate triage: `all-pei-installppi-candidates-20261227.jsonl` contains 239 slot-offset candidates from 146 unique PEI images (179 source records), no missing disassemblies. These are unvalidated candidates, not 239 confirmed InstallPpi calls. Analysis is recorded in the [AMI CMOS Access PPI provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

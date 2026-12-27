@@ -657,3 +657,8 @@ Backup CmosPei image corroborates the same dynamic target-GUID descriptor and ca
 ### CmosPei target-PPI publication gate (2026-12-28)
 
 The conditional InstallPpi path is gated by GetBootMode and private object flags. With GetBootMode status EFI_UNSUPPORTED, CmosPei takes a separate NotifyPpi (+0x24) branch. On the ordinary branch, a successful target-GUID LocatePpi reuses the existing interface and sets flag 0x02; if flags 0x08 and 0x02 are then both present, the function returns success without InstallPpi. A failed LocatePpi leads to local object construction and target descriptor setup; InstallPpi is reached only after further flag checks, including 0x80000 and 0x20000. Private flag semantics and runtime branch selection remain unknown. Full instruction-level details: touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md.
+
+
+### CmosPei publication-gate flag provenance re-audit (2026-12-28)
+
+The 0x80000 publication-gate mask is a literal: the entry's original second argument is passed to the setup helper as the PEI Services pointer-to-pointer, then EDI is overwritten with 0x80000 before the +0xAA test. The capability bits 0x80000, 0x10, 0x10000, and 0x20000 are populated from callback-array results; 0x40000 is set unconditionally after those loops. A sequence that tests 0x80, 0x1000, then 0x80000 only branches on the final result because AL is overwritten by each callback. Exact gate and callback-array details are in the [provider-search report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-publication-gate-flag-provenance-re-audit-2026-12-28).

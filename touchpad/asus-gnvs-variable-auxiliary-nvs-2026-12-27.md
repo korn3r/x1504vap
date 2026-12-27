@@ -101,8 +101,8 @@ The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` ex
 ## 6. Next static work
 
 1. Reconcile the second SMM publisher in `GNVSmm` with the `GNVS` module's 75-byte allocation and pointer.
-2. Identify the two source protocols used to populate auxiliary NVS offsets `+0x0D) and `+0x13`.
-3. Trace the WMI/ATK paths that write/read structure offsets `+0x1F), `+0x0E/+0x0F), `+0x23–+0x2F), and `+0x37/+0x3B`.
+2. Identify the provider and semantics of source protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, especially methods `+0xD8/+0xE0` used by `AsusWmiToProtocol`; then revisit the `+0x58` ACPF query.
+3. Trace the WMI/ATK paths that write/read structure offsets `+0x1F`, `+0x0E/+0x0F`, `+0x23–+0x2F`, and `+0x37..+0x47`.
 4. Only if those fields or their consumers lead to touchpad-specific methods should this auxiliary structure be connected to the MyASUS touchpad toggle path.
 
 
@@ -142,12 +142,15 @@ The EXBU Field list includes `BTDP` immediately before `TPME`. Counting all prec
 | `0x27` | `WNVB` | 32 | Read/written by `AsusSmmService` |
 | `0x2B` | `WNVC` | 32 | Read/written by `AsusSmmService` |
 | `0x2F` | `WNVD` | 32 | Read/written by `AsusSmmService` |
-| `0x37` | `AII0` | 32 | Read by `AsusWmiToProtocol` |
-| `0x3B` | `AII1` | 32 | Read by `AsusWmiToProtocol` |
+| `0x37` | `AII0` | 32 | Read/copied and cleared by `AsusWmiToProtocol` callbacks |
+| `0x3B` | `AII1` | 32 | Read/copied and cleared by `AsusWmiToProtocol` callbacks |
+| `0x3F` | `AII2` | 32 | Read/copied and cleared by `AsusWmiToProtocol` callbacks |
+| `0x43` | `AII3` | 32 | Read/copied and cleared by `AsusWmiToProtocol` callbacks |
+| `0x47` | `AII4` | 32 | Read/copied and cleared by `AsusWmiToProtocol` callbacks |
 
 The corrected absolute address of `TPME` in the active boot is `0x73EFEF98 + 0x1B = 0x73EFEFB3`. The previously documented `0x73EFEFB2` was the address of `BTDP`, not `TPME`.
 
-This maps the shared protocol's observed structure offsets directly to AML field names and confirms a touchpad-adjacent role for EXBU through `TPME). It still does not map EXBU to main GNVS fields `TPDT`/`TPDM`, and the `TPME` notification branch does not prove a hardware enable/disable operation.
+This maps the shared protocol's observed structure offsets directly to AML field names and confirms a touchpad-adjacent role for EXBU through `TPME`. It still does not map EXBU to main GNVS fields `TPDT`/`TPDM`, and the `TPME` notification branch does not prove a hardware enable/disable operation.
 
 
 ### Duplicate publisher note

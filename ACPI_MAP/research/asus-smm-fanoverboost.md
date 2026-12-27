@@ -3,21 +3,24 @@
 **Status:** Intermediate findings; static analysis only.  
 **Primary question:** identify the SMM module that registers the internal handler for request key `(0x9603, 1)`, reached from Windows FanOverboost through ACPI SMI command `0xAA`.
 
-## 1. Confirmed ACPI → SMI path
+## 1. Confirmed ACPI → SMI path and support-probe distinction
 
-For Windows `DEVS(0x00110018, profile)`:
+For Windows `DEVS(0x00110018, profile)`, the DSDT generic fallback is a two-stage protocol, not a single operation request:
 
-1. The Windows helper issues `DEVS` with device ID `0x00110018`.
-2. The DSDT has no explicit `DEVS(0x00110018)` implementation.
-3. The generic `WCHK(One, IIA0)` fallback calls `W15H`.
-4. `WCHK` prepares:
+1. The Windows helper issues `DEVS` with Device ID `0x00110018`.
+2. The DSDT has no explicit `DEVS(0x00110018)` implementation and enters `WCHK(One, IIA0)`.
+3. `WCHK` prepares a **support probe**:
    - `WNVA = 0x9603`
    - `WNVB = 1`
    - `WNVC = 0x00110018`
-   - `WNVD = 1` for the examined call
-5. `W15H` writes `0xAA` to `WSCP`, issuing SMI command byte `0xAA`.
+   - `WNVD = 1` (DEVS probe)
+4. `W15H` writes `0xAA` to `WSCP`, issuing SMI command byte `0xAA`. AsusSmmService dispatches key `(0x9603, 1)` to callback `AsusWmiToProtocol+0x1600`.
+5. That callback's static allow-table contains Device IDs `0x00130012` and `0x00100032), not `0x00110018`. For the examined `(DeviceID=0x00110018, WNVD=1)` probe, it writes zero to the result field.
+6. Because `WCHK` returns zero, the DSDT does **not** proceed to the second, actual DEVS request `(0x9603, 3)` for Device ID `0x00110018` through this generic fallback.
 
-The Windows helper at `0x140018970` returns 1 independently of the actual `DEVS` result; that return value does not prove that the SMM operation succeeded.
+If a support probe succeeds, the DSDT sends a second SMI request: DSTS uses key `(0x9603, 2)`; DEVS uses key `(0x9603, 3)`. The actual request carries `AII0..AII4` in the EXBU block. These two callbacks are analyzed in Section 5.6.
+
+The Windows helper at `0x140018970` returns 1 independently of the actual `DEVS` result; that return value does not prove that the SMM operation succeeded. Thus the examined generic fallback does not establish a working FanOverboost profile operation for Device ID `0x00110018`.
 
 ## 2. AsusSmmService: SMI 0xAA callback
 
@@ -179,6 +182,54 @@ PE32 SHA-256: `57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591`
 **Conclusion:** AsusFnLockOption is a confirmed consumer of the same interface, but neither registration is the FanOverboost key `(0x9603, 1)`. The callback semantics are not decoded in this pass.
 
 **Evidence:** normalized object disassembly `FW_DUMP/objdump-archive/objects/57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591/disassembly.asm` around `0x12A8–0x1308`, `0x15F9–0x166D`, and `.data` VMA `0x2000–0x20C8`.
+
+### 5.6 DSDT support probe, actual DSTS/DEVS callbacks, and the 3DDA protocol
+
+The DSDT source `ACPI_DUMP/dsdt.dsl` resolves the meaning of the three registration keys. The exact call sequence is:
+
+| DSDT path | First SMI: support probe | If accepted, second SMI: operation |
+|---|---|---|
+| Generic DSTS | `WCHK(Zero, IIA0)`: `(WNVA,WNVB)=(0x9603,1)`, `WNVD=0` | `(0x9603,2)`; copies `IIA0..IIA4` to `AII0..AII4` |
+| Generic DEVS | `WCHK(One, IIA0)`: `(WNVA,WNVB)=(0x9603,1)`, `WNVD=1` | `(0x9603,3)`; copies `IIA0..IIA4` to `AII0..AII4` |
+
+The DSDT evidence is at source lines around 142109–142119 (DSTS), 142431–142441 (DEVS), and 145611–145617 (`WCHK`). Both stages call `W15H()`, which writes SMI command byte `0xAA` to I/O port `0xB2`.
+
+#### Support callback `0x1600` — key `(0x9603,1)`
+
+The two 16-byte records at `.data` VMA `0x2110` and `0x2120` are:
+
+| Device ID | Table flag | Support-probe behavior |
+|---|---:|---|
+| `0x00130012` | `0` | Accepted when `WNVD=0` (DSTS probe); rejected when `WNVD=1` |
+| `0x00100032` | `2` | Special flag path accepts either DSTS or DEVS probe |
+| Other IDs | — | Rejected |
+
+Callback `0x1600` writes a Boolean-like value to the first DWORD of its argument block. This is a support filter; it is not the actual DSTS/DEVS operation handler.
+
+For the previously examined Device ID `0x00110018`, neither table record matches, so the support probe returns zero. This explains why the generic DSDT path does not continue to its operation request for that ID, even though the Windows helper itself returns 1.
+
+#### DSTS callback `0x1474` — key `(0x9603,2)`
+
+The callback:
+- Matches the Device ID in the request payload against the same two-entry table.
+- Copies five DWORDs from the shared EXBU block at offsets `+0x37,+0x3B,+0x3F,+0x43,+0x47` (`AII0..AII4`) into a local argument block.
+- Clears those 20 bytes in EXBU before dispatch.
+- For Device ID `0x00130012`, calls internal helper `0x1848`. That helper calls `EFI_RUNTIME_SERVICES.GetVariable` (interface offset `+0x48`) for UTF-16 variable name `MFG0` and vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`; it checks a returned data byte at local offset `+0x76` against `0xFF` and returns `0x10000` on a match. This path is variable/state lookup, not an ECW2 access.
+- For Device ID `0x00100032`, falls back to method `+0xD8` of a separate protocol interface cached at global `0x21A0), after checking the interface's first DWORD equals `0x0C`.
+
+#### DEVS callback `0x152C` — key `(0x9603,3)`
+
+The callback similarly copies `AII0..AII4` from EXBU and clears the 20-byte request area. Its table flags make the `0x00130012` row ineligible for DEVS; for Device ID `0x00100032`, it calls method `+0xE0` on the same protocol interface at `0x21A0), again requiring revision DWORD `0x0C`.
+
+#### Protocol behind the indirect DSTS/DEVS route
+
+`AsusWmiToProtocol` obtains the interface at `0x21A0` through the SMM System Table's `SmmLocateProtocol` call at RVA `0x175C–0x1763), using GUID:
+
+`3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`.
+
+This is also the protocol GUID queried by the `GNVS`/`GNVSmm` auxiliary NVS initializer for method `+0x58) (the source of EXBU field `ACPF`), and by `AsusIoSecInterface`, `AsusSetupVariableItem`, `NvramDxe`, and `NvramSmm`. Its provider has not yet been identified. The methods `+0xD8` and `+0xE0` are therefore a concrete indirect route worth tracing, but their semantics and any ECW2 relationship remain **Unknown**.
+
+**ECW2 assessment:** neither callback body contains a direct `0xFE0D0700` reference. The possible hardware path is behind the unresolved `3DDA...` protocol's methods `+0xD8/+0xE0`; do not infer ECW2 use until the provider or downstream implementation is found.
 
 ### 5.5 Scope of the interface and key search
 

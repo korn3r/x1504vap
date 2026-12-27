@@ -120,6 +120,8 @@ A concrete example is raw section 10, SHA-256 `9de2611e1f2bf19a89748bceb0027efb6
 
 This confirms that at least one SSDT in FFS 439 consumes several fields that the DSDT declares inside TPNV, in a PEG graphics Runtime D3/power-management context. It does not prove that this particular table is loaded on the current machine; the FFS contains multiple platform variants.
 
+A second, more directly Raptor Lake-labelled candidate is raw section 18, SHA-256 `2dd3bc1bca536afcfe0fc909ecd49c6a61e36c3a796fd87f3e39acab43c327ae`, OEM ID `Rtd3`, OEM Table ID `RplSBRvp`. Its AML also has the PEG1/PEGP Runtime D3 structure and uses `VEND`/`DEID` in vendor/device checks (including `NCHK(VEND, DEID)`) and `P0DL` in the graphics transition delay. This makes it a relevant static candidate for a Raptor Lake system, but the table name alone does not establish that it is the variant selected by this BIOS.
+
 ### Revised assessment
 
 - **Confirmed:** TPNV's member fields are not touchpad controls merely because the region name starts with `TP`. At least some members are consumed by SSDT graphics/PEG code.

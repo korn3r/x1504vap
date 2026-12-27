@@ -117,3 +117,30 @@ The confirmed touchpad operation remains the ATKD path:
 Enumerate `root/WMI` classes and locate any class exposing method `WM05`. Inspect its class qualifiers, method qualifiers, and parameter metadata only. Do not invoke `WM05` or `MF30` during this discovery step.
 
 A self-contained PowerShell inventory script is provided in the conversation accompanying this note. Its purpose is discovery only; it must not send an EC command.
+
+
+## 8. Windows WMI inventory (2026-12-27)
+
+A read-only PowerShell inventory of 1,558 classes in `root/WMI` found the exact WMI0 GUID:
+
+- CIM class: `MyWMIMethodClass`
+- Class qualifier: `guid = {69142400-C6A3-40fa-BADB-8A2652834100}`
+- CIM method exposed by that class: `MyFn1`
+
+The same inventory did **not** find a CIM method named `WM05`. This is not evidence that the WMI0 block is absent: the GUID is present, but Windows exposes the method under the generic CIM name `MyFn1`, rather than the AML method name `WM05`.
+
+The inventory also lists the separate ATKD class `AsusAtkWmi_WMNB` with its `DEVS` method and GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`. These are distinct WMI interfaces.
+
+### Evidence status update
+
+**Confirmed (Windows runtime inventory):**
+- The WMI0 Object ID 05 GUID is represented in `root/WMI` by `MyWMIMethodClass`.
+- The CIM method exposed on that class is named `MyFn1`, not `WM05`.
+
+**Not yet established:**
+- The `MyFn1` parameter names, types, and input/output qualifiers.
+- Whether `MyFn1` maps to the AML `WM05` method and how its input/output buffers are encoded.
+- Whether the Object ID 06 and 07 GUIDs are exposed by Windows.
+- Whether any Windows ASUS component calls this interface.
+
+Next step: inspect the `MyWMIMethodClass` class qualifiers, `MyFn1` method qualifiers and parameter metadata, and any instances. This must remain read-only; do not invoke `MyFn1` until its buffer contract is understood.

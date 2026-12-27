@@ -554,3 +554,8 @@ CmosPei constructs a larger private service/context object at `0xFFCF2B37`, with
 ### CmosPei private service-object callback layout clarified (2026-12-28)
 
 The local CmosPei object at `0xFFCF2B37` has PEI Services at +0, code pointers at +0x04/+0x08 and further callbacks through +0xBA. Its first fields resemble the public AMI CMOS Access interface prefix, but it is a private/context object passed to the HOB helper, not the target-GUID InstallPpi publication. The +0xA2/+0xB6 LocatePpi receiver identity remains unresolved. [Detailed disassembly analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-private-object-first-three-fields-and-extended-callback-table-2026-12-28).
+
+
+### CmosPei LocatePpi receiver provenance refined (2026-12-28)
+
+The object initialized at `0xFFCF2B37` is based on the target LocatePpi output slot at `0xFFCF2C06`, or on a `0xDC)-byte AllocatePool fallback populated through `0xFFCF3BE0`. On the ordinary success branch, CmosPei invokes +0xA2 on the located object and later +0xAA through the returned pointer. The object therefore has an extended ABI beyond the public 0x20-byte AMI interface prefix; exact ABI/source correspondence remains unknown. [Control-flow and pointer provenance](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmospei-constructor-input-is-the-locateppi-output-object-2026-12-28).

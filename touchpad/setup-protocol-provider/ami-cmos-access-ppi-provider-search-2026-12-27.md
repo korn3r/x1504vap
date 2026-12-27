@@ -4910,3 +4910,38 @@ Evidence classification:
 - **Confirmed:** successful target-LocatePpi reuse path sets 0x02; constructor does not set it.
 - **Confirmed:** the direct flag-storage reference scan shows no other independent write that establishes 0x08 in the examined CmosPei image; generic set/clear callbacks remain the common mutation path.
 - **Unknown:** whether the user's actual boot takes local construction, successful reuse, or another object-state path; no runtime trace of this branch has been supplied.
+
+
+## CmosPei flag 0x02 provenance and LocatePpi reuse state (2026-12-28)
+
+A focused re-audit of every immediate `push 0x2` in the current CmosPei disassembly resolves the source and condition for flag 0x02.
+
+### Exact source and target object
+
+- The only immediate `push 0x02` followed by a flag operation is at 0xFFCF2C18–0xFFCF2C1B. The other `push 0x02` at 0xFFCF273F is an argument to the read-only capability test `+0xAA(0x02)`, not a write.
+- In `0xFFCF2BEC`, PEI Services LocatePpi (+0x20) is called with the target GUID at 0xFFCF3D70 and an output pointer to a stack local at `[esp+0x10]`.
+- When LocatePpi returns status zero, and the boot-mode selector BL is zero (ordinary path), code at 0xFFCF2C14 loads the interface pointer from that output local and calls its `+0xA2` method with mask `0x02`.
+- Thus the bit is set in the interface object returned by LocatePpi, not in a newly allocated CmosPei object. The callback is indirect through the located interface's own method table; CmosPei does not directly write the returned object's flag storage at this point.
+- If LocatePpi fails, execution does not reach this setter. The ordinary path continues through the local-object allocation/initialization path at 0xFFCF2C39–0xFFCF2C6E; the constructor sets 0x08 but not 0x02.
+- The ordinary caller then tests flags 0x08 and 0x02 on the returned/current object. When both are true it takes the fast success return without calling the target InstallPpi callback.
+
+### Boot-mode exception
+
+The BL selector is set when GetBootMode returns EFI_UNSUPPORTED (0x80000014). In that branch, successful LocatePpi does not execute the 0x02 setter: the code jumps from 0xFFCF2C10 to 0xFFCF2C5F, then reinitializes the returned object and prepares the local descriptor before returning to the outer NotifyPpi path. If LocatePpi fails in this BL=1 branch, the helper returns NULL; the outer routine still follows its NotifyPpi branch. This is separate from the ordinary LocatePpi reuse behavior.
+
+### State transition summary
+
+| Case | Object pointer used | Flag 0x02 | Consequence |
+|---|---|---|---|
+| Ordinary boot, target LocatePpi succeeds | Existing interface returned by LocatePpi | Set through returned object's +0xA2(0x02) | Caller can fast-return if 0x08 is also set |
+| Ordinary boot, target LocatePpi fails | Newly allocated local CmosPei object | Not set by constructor | Caller evaluates the normal publication gates; target InstallPpi remains conditional |
+| GetBootMode returns EFI_UNSUPPORTED, LocatePpi succeeds | Returned interface is passed to constructor/setup path | The 0x02 setter is bypassed | Outer path uses NotifyPpi, not the ordinary fast-return/publication gate |
+| GetBootMode returns EFI_UNSUPPORTED, LocatePpi fails | No returned target interface | Not set | Helper returns NULL; outer path still uses NotifyPpi |
+
+### Evidence classification
+
+- **Confirmed:** the only immediate mask-0x02 flag setter in the current CmosPei image is the successful ordinary LocatePpi branch at 0xFFCF2C18–0xFFCF2C1B.
+- **Confirmed:** the setter operates on the interface pointer returned through LocatePpi's output parameter.
+- **Confirmed:** the constructor at 0xFFCF2B37 sets 0x08 and does not set 0x02.
+- **Confirmed:** BL=1 (GetBootMode EFI_UNSUPPORTED) bypasses the 0x02 setter and follows the NotifyPpi branch.
+- **Unknown:** the implementation and semantic meaning of the located interface's +0xA2 callback for other possible providers; the exact boot-time branch taken on the user's machine; whether the NotifyPpi registration is later signaled.

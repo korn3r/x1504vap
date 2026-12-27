@@ -4632,3 +4632,40 @@ This is a scanner-coverage gap, not evidence that the 44 images contain InstallP
 Added `touchpad/tools/scan-pei-installppi-candidates-v2.py` to scan all unique images in the corrected inventory for IA32 PEI Services `InstallPpi` slot +0x18 and `ReInstallPpi` slot +0x1C. It recognizes direct indirect-call operands and a loaded-service-pointer-then-register-call form. The output remains a candidate list: service-table provenance, call target, and descriptor/object data flow must be validated. It does not claim coverage of arbitrary helper-mediated service wrappers or descriptor copies.
 
 **Next action:** run the scanner against the corrected inventory and upload `touchpad/pei-installppi-candidates-v2-20261228.jsonl`; reconcile new rows with the previously audited callers and inspect any genuinely new +0x18/+0x1C paths. Until that result is reviewed, the provider remains **Unknown**.
+
+
+## Corrected-inventory InstallPpi/ReInstallPpi scan results (2026-12-28)
+
+Reviewed uploaded `touchpad/pei-installppi-candidates-v2-20261228.jsonl` against the corrected inventory and the prior candidate output.
+
+### Scan totals
+
+- Input inventory: 191 source records, 152 unique image SHA-256 values.
+- Scanner output: 298 rows across 65 module labels and 114 unique image SHA-256 values.
+- Service-slot forms: 248 `InstallPpi` (+0x18) rows and 50 `ReInstallPpi` (+0x1C) rows.
+- These are syntactic call-site candidates, not 298 confirmed PEI Services invocations. Each still requires service-table provenance and descriptor/object data-flow validation.
+
+### Reconciliation with previous scan
+
+- Previous broad candidate inventory represented 108 unique image SHA values.
+- The corrected-inventory scanner adds six image SHA values with candidate calls: `CpuFeaturesPei`, `CpuMpPei`, `FspEndOfPei2Peim`, `FspNotifyPhasePeim`, `IntelGraphicsPeim`, and `PcatSingleSegmentPciCfg2Pei`.
+- These six are already known FSP/CPU/graphics/platform paths. The current review did not establish a new CMOS PPI publisher in them; previously decoded descriptors and GUIDs remain non-target where already audited.
+- 38 unique images in the corrected inventory produced no matching direct +0x18/+0x1C candidate rows (50 inventory records because of FV duplicates). This is a bounded negative for the scanner's recognized call forms, not proof those images cannot reach a PEI Services wrapper through other helper/copy patterns.
+
+### Important classification: Volume Top File
+
+The `Volume Top File` TE image (SHA-256 `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`, FV_BB1_BACKUP) produced five rows. Manual review shows:
+
+- `0xffffc1a8` and `0xffffc200`: actual `ReInstallPpi` calls through PEI Services slot +0x1C. The code obtains the PEI Services pointer using the IDT-based recovery pattern, then calls `[Services+0x1C]` with descriptor-related pointers `0xffffe22c` and `0xffffe238`.
+- `0xffffdf61` and `0xffffdf99`: additional `ReInstallPpi` calls through an interface whose first field is the PEI Services pointer; these are service calls in a PPI iteration/reinstallation path.
+- `0xffffbd5c`: not established as PEI Services InstallPpi. It loads a callback from `[EBX+0x18]` and invokes the callback register; the scanner's loaded-slot heuristic is a false positive here.
+
+This image is PEI infrastructure/reinstallation logic, not evidence of the CMOS PPI provider. The `ReInstallPpi` calls are consumers/updaters of existing PPI database entries, not publication of a new target PPI. The two referenced descriptors have not been attributed to the CMOS target.
+
+### Current conclusion
+
+No newly reviewed row establishes an `InstallPpi` or `ReInstallPpi` publication of `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The provider remains **Unknown**. Exact target-GUID scans and the complete-image GUID-fragment scan remain bounded negatives outside the already-known CmosPei/NvramPei consumer references.
+
+### Next inspection priority
+
+The remaining no-hit images include vendor/platform modules such as `EnhancePeiVariable`, `TpvPei`, `RomDataMigration`, `PlatformConfigTool`, and `AsusTopSwapPeiFaultTolerance`, plus numerous small stubs and BIOS Guard components. Prioritize the larger vendor modules for helper-mediated PEI service wrappers, interface copies, and dynamically assembled descriptors. Do not treat raw +0x18/+0x1C structure accesses as PEI Services without receiver provenance.

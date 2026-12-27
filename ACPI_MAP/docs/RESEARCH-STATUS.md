@@ -870,3 +870,8 @@ The exact tracked PE image was inspected. RVAs `0xCB20–0xCB6F` and `0xC4E0–0
 This is not proof that the runtime values copied into GNVS are zero. The module may populate these globals before the GNVS copy block, including through indirect/runtime initialization. Static references to the individual source locations in the inspected disassembly are reads; no direct store to those exact locations has yet been identified. Runtime population, indirect writes, a possible later GNVS writer, and the call path/timing of the GNVS copy block remain unknown. The runtime `TPDT=0x05` value is consistent with the active DSDT `ASUP1301` selection branch when `TCTP=0x08`, but does not identify the writer.
 
 **Detailed evidence:** [AdvancedAcpiDxe source-data inspection](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-source-data-inspection-2026-12-27).
+## 4.71 AdvancedAcpiDxe full-module writer cross-check (2026-12-27)
+
+A full scan of the tracked `AdvancedAcpiDxe` disassembly found no direct stores to the `0xCB00–0xCBFF` source-global addresses and no second explicit store to GNVS offsets `0x40C/0x40D` beyond the known population block at `0x65B2/0x65C5`. This does not exclude indirect writes, another firmware module, or later runtime writes. The prior runtime observation `TPDT=0x05`, `TPDM=0x00` therefore remains unexplained by the raw PE source bytes alone.
+
+**Detailed evidence:** [AdvancedAcpiDxe full-module reference cross-check](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#full-module-reference-cross-check-2026-12-27).

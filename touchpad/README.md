@@ -481,3 +481,8 @@ Expected coverage is the unique PE/TE image set represented in the manifest; the
 ### Full-image AMI CMOS Access PPI GUID-fragment scan triage (2026-12-28)
 
 The full PE/TE-body scan covered 544 unique image hashes; all records completed with verified source hashes. The only complete EFI-order target-GUID occurrences are the already-known current/backup `CmosPei` and `NvramPei` consumer images. Partial field fragments are widespread (326 images overall; 61 of 162 IA-32 images) and do not establish a provider. The reviewed `CrbPei`, `CapsulePei`, `PlatformInitAdvancedPreMem`, and `SiInitPreMemFsp` fragment hits do not supersede their earlier non-target InstallPpi descriptor audits. Provider remains **Unknown**. Full evidence and limitations: [GUID-field fragment scan triage](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#full-image-guid-field-fragment-scan-triage-2026-12-28).
+
+
+### CrbPei / CapsulePei GUID-fragment candidates triaged (2026-12-28)
+
+Their full-image scan hits are isolated two-byte fragments from target GUID Data3: CrbPei has three such hits across current/backup copies; CapsulePei has three. Neither has corroborating Data1/Data2/Data4 fragments, and their prior InstallPpi audits did not identify a target descriptor. Neither is promoted to a provider candidate. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#target-guid-partial-fragment-candidate-triage-crbpei-and-capsulepei-2026-12-28).

@@ -282,3 +282,15 @@ This cross-module producer/notification relationship independently validates tha
 Across the 144 unique TE images scanned, the only literal target-GUID copies are the two known consumer copies in CmosPei and NvramPei, plus their backup-volume equivalents. No other scanned TE image contains the target bytes in .text or .data.
 
 This substantially narrows the provider search but does not prove that the provider is absent from the firmware. Remaining possibilities include a PE32/PE32+ PEIM outside the scanned TE set, a dynamically assembled or copied GUID, a descriptor sourced from a HOB/PCD or external data structure, or a provider hidden in a different image format/volume not represented by these TE objects.
+
+
+## Remaining PE32 PEIM coverage
+
+The manifest contains nine unique IA-32 PE32 PEI image bodies in addition to the 144 TE images scanned above. The archive stores disassembly for these PE32 images but does not retain their raw section payloads, so their .data/.rdata bytes have not yet been included in the exact GUID scan.
+
+A no-dependency local scanner was added:
+- Script: touchpad/tools/scan-pe32-pei-guid-data.py
+- Commit: d32e62333a8f9748e28f3fd9bc4208bcab8296d2
+- It reads the original PE32 body.bin paths referenced by manifest.jsonl, verifies each SHA-256, scans the complete image for the target GUID bytes, and maps any hit to a PE section/RVA.
+
+This is the remaining immediate static-scan gap before moving to dynamic GUID construction or non-PEIM providers.

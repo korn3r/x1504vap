@@ -123,7 +123,7 @@ The project index is maintained in [the ACPI_MAP README](../README.md).
 
 **Observed regression:** Booting with the replacement DSDT caused `TPDT=0`, `TPD0._STA=0`, and no `i2c-ASUP1301:00` client. The same SSDT11 override with the firmware DSDT produced `TPDT=5`, `TPD0._STA=0x0F`, and a working touchpad.
 
-**Pending:** The source/initialization mechanism responsible for the GNVS `TPDT` difference is unknown. Firmware-side initialization before kernel table replacement is a hypothesis only. Do not reintroduce the DSDT override unless a method is found that preserves touchpad initialization.
+**Superseded by Section 4.69:** Firmware-side initialization is confirmed in `AdvancedAcpiDxe`: it writes the `TPDT` and `TPDM` GNVS bytes from module data. The actual source-byte values and the reason the replacement-DSDT test observed `TPDT=0` remain to be resolved. Do not reintroduce the DSDT override unless a method is found that preserves touchpad initialization.
 
 ### 4.7 Battery and AC Adapter — Page 08
 
@@ -135,7 +135,7 @@ Do not infer OEM status semantics from a bit value alone. Detailed ASL findings 
 
 ### 4.8 GNVS and Platform Configuration — Page 10
 
-**Documented:** GNVS SystemMemory OperationRegion at base `0x73E67000`, length `0x0D1A`; selected field offsets and runtime values; platform-selection fields `SDS0`–`SDSA`; conditional I²C/SPI device descriptions; and the distinction between GNVS and other configuration storage.
+**Documented:** GNVS SystemMemory OperationRegion at current active-table base `0x73E57000`, length `0x0D1A`; selected field offsets and runtime values; platform-selection fields `SDS0`–`SDSA`; conditional I²C/SPI device descriptions; and the distinction between GNVS and other configuration storage.
 
 Previously established examples include:
 - `UCMS`, `UCG1`–`UCG4`, and `UTCE` configuration fields.
@@ -145,7 +145,7 @@ Previously established examples include:
 - `DSTS` as an 8-bit GNVS field at offset `0x30`, read by `RWAK()` to select the `RPWM` argument passed to SSDT11 `SWAK()`; the field's semantic meaning and initialization source remain unknown. The current `SWAK()` mask comparisons do not filter Root Port notifications because each `(Arg1 & mask)` result can never equal `One`.
 - Fingerprint-related `FPNT` HID/status selection.
 - Touchpad configuration split between GNVS fields (`TPDT` at `0x40C`, `TPDM` at `0x40D`) and indexed SystemIO fields in `PECM` (`TCTP` at index `0xE4`, bits 0–3; `TPFG` at index `0xE8`).
-- Detailed touchpad GNVS/EC field evidence, AML consumers, runtime comparison, and unresolved initialization provenance are preserved in [`research/touchpad-gnvs-fields.md`](../research/touchpad-gnvs-fields.md). `Offset (0x3FA)` precedes additional GNVS fields; it is not the `TPDT` offset.
+- Detailed touchpad GNVS/EC field evidence, AML consumers, runtime comparison, and firmware initialization evidence are preserved in [`research/touchpad-gnvs-fields.md`](../research/touchpad-gnvs-fields.md). `Offset (0x3FA)` precedes additional GNVS fields; it is not the `TPDT` offset.
 
 **Limitations:**
 - The page documents selected GNVS fields, not every field in the region.
@@ -154,10 +154,10 @@ Previously established examples include:
 - `TPD0._INI` assigns `ASUP1301` in the `TPDT=0x05` branch when `TCTP=8`. The previously observed ACPI HID `ASUP1301` and Linux client `i2c-ASUP1301:00` identify that initialization path; they do not establish the current `TPDT` value.
 - Controlled boot comparison: with the firmware DSDT plus SSDT11 override, `TPDT=5`, `TPDM=0`, `TPD0._STA=0x0F`, and `i2c-ASUP1301:00` was present; the touchpad worked.
 - With the recompiled replacement DSDT (tested without SSDT11), `TPDT=0`, `TPDM=0`, `TPD0._STA=0`, and the I²C client was absent; the touchpad did not initialize.
-- The GNVS OperationRegion declaration and inspected `TPDT` / `TPDM` field layout were identical in the two DSDT source blocks. No AML assignments to `TPDT` were found in the inspected DSDT or loaded SSDT sources. The initializer or external writer remains unknown.
-- The cause of the boot-dependent `TPDT` value is not established. Firmware-side initialization before kernel table replacement is a hypothesis, not a confirmed explanation.
+- The GNVS OperationRegion declaration and inspected `TPDT` / `TPDM` field layout were identical in the two DSDT source blocks. No AML assignments to `TPDT` were found in the inspected DSDT or loaded SSDT sources. The AML contains no assignment, but the firmware writer is identified in Section 4.69.
+- The firmware-side initializer is confirmed in Section 4.69. The actual bytes copied from module data and the reason the replacement-DSDT test observed `TPDT=0` remain unknown.
 - `TPDM=0` selects the GPIO-resource branch in `TPD0._CRS`; `TPDM=1` selects the alternate interrupt-resource branch.
-- The inspected DSDT contains only read references to `TPDT` and `TPDM`; no AML writes to these fields were found. No AML writes to `TCTP` or `TPFG` were found in the investigated DSDT/loaded SSDT sources. The initializer or external writer for these configuration values remains unknown; this bounded search does not exclude writers outside the inspected AML.
+- The inspected DSDT contains only read references to `TPDT` and `TPDM`; no AML writes to these fields were found. No AML writes to `TCTP` or `TPFG` were found in the investigated DSDT/loaded SSDT sources. The firmware writer for `TPDT` / `TPDM` is identified in Section 4.69. Writers for `TCTP` / `TPFG` remain unknown; this bounded search does not exclude writers outside the inspected AML.
 - `DSTS` is another read-only-in-the-inspected-AML GNVS field: it is 8 bits at offset `0x30` and is read by `RWAK()` to choose `RPWM=0` or `0x0180`. No writes were found in the inspected DSDT or SSDT1–SSDT21 sources. Its semantic meaning and initialization source remain unknown; see the new subsection in `10-gnvs-and-platform-configuration.md`.
 
 **Linux NVS handling follow-up (2026-12-11):**
@@ -166,8 +166,8 @@ Previously established examples include:
 - `acpi_nvs_register()` records existing NVS ranges for preservation across applicable suspend/hibernate paths; it does not allocate GNVS or initialize `TPDT` / `TPDM`.
 - A search of `arch/x86`, `drivers/acpi`, `drivers/platform/x86`, and `drivers/firmware/efi` found no direct textual references to `GNVS`, `TPDT`, or `TPDM`.
 - The original source of the E820 NVS entry is unresolved: the EFI stub can derive E820 entries from EFI descriptors, so the absence of the later `add_efi_memmap` option does not establish whether the entry originated from legacy E820 or earlier EFI conversion.
-- GNVS initialization and the external writer of `TPDT` / `TPDM` remain unknown. Detailed source review, commands, runtime evidence, and limitations: [Linux ACPI NVS handling research](../research/gnvs-linux-nvs-handling.md).
-- Follow-up search found one GNVS `OperationRegion`, two additional `Field (GNVS)` blocks for unrelated battery bytes at offsets `0x20`–`0x24`, and no GNVS aliases or alternate names for `TPDT` / `TPDM`. The touchpad fields remain read-only in the inspected AML. Their initializer is still unknown; firmware-side initialization is an inference only.
+- Firmware-side GNVS allocation and the `TPDT` / `TPDM` writer are identified in Section 4.69. Linux NVS registration remains a separate preservation/classification path. Detailed Linux source review, commands, runtime evidence, and limitations: [Linux ACPI NVS handling research](../research/gnvs-linux-nvs-handling.md).
+- Follow-up search found one GNVS `OperationRegion`, two additional `Field (GNVS)` blocks for unrelated battery bytes at offsets `0x20`–`0x24`, and no GNVS aliases or alternate names for `TPDT` / `TPDM`. The touchpad fields remain read-only in the inspected AML; their firmware-side initializer is documented in Section 4.69.
 
 **Targeted follow-up:**
 - `UBCB` and `ODV0`–`ODV5` are covered in the USB/UCSI page; keep protocol details there and cross-reference rather than duplicate them.

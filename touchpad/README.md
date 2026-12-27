@@ -215,3 +215,8 @@ The EXBU initializer's two source protocols remain unidentified. GUID `3DDAEF04-
 ### BIOS FFS DSDT byte map validated
 
 The BIOS FFS DSDT `FIRMWARE-VT.dsl` also passed complete byte-map validation: 704,976 bytes covered, zero gaps, zero mismatches. GNVS, ECW2, EXBU, and SPTP declaration/call-site offsets match the active DSDT exactly (`0x98E0`, `0x957FF`, `0xA26EC`, `0xABD37`, `0xABD3A`, and `0xA3477`, respectively). See the detailed comparison document for the scope and limitations of this structural result.
+
+
+### Firmware-versus-active DSDT byte comparison tool
+
+Added `tools/compare-dsdt-aml-bytes.py` (commit `b618c38`). It validates both iASL `-vt` dumps against their original binaries before producing contiguous changed-byte groups, AML-relative offsets, surrounding bytes, and the corresponding `-vt` row. It is a byte-level correlation tool, not an AML semantic parser.

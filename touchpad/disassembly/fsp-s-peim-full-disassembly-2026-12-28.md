@@ -43,3 +43,15 @@ The target provider remains Unknown.
 ## Complete extracted FV_FSP_S PE32 inventory
 
 A corrected recursive scan of the extracted `FV_FSP_S.dump` tree returned 14 PE32 image bodies. The scan output, SHA-256 values, and paths were reconciled with the provider-search report. The next untriaged modules are HeciInit, HeciInitDxeFsp, PchInitDxeFsp, and SaInitDxeFsp. See the [provider-search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) for the complete inventory and evidence status.
+
+
+## Additional FSP-S payload triage — 2026-12-28
+
+| Module | SHA-256 | Result |
+|---|---|---|
+| HeciInit | `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436` | Full 4,932-line disassembly checked. Calls through PEI Services slots `+0x24` and `+0x28` were observed; no direct slot-`+0x18` InstallPpi call found. |
+| HeciInitDxeFsp | `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0` | x64 PE32 payload; no direct calls matching inspected PEI Services slots `+0x18/+0x24/+0x28`. DXE-labelled; not evidence of a PEI PPI publisher. |
+| PchInitDxeFsp | `f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817` | x64 PE32 payload; no direct calls matching inspected PEI Services slots. DXE-labelled; no PEI publisher established. |
+| SaInitDxeFsp | `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7` | x64 PE32 payload; no direct calls matching inspected PEI Services slots. DXE-labelled; no PEI publisher established. |
+
+These are bounded static-triage results. The AMI CMOS Access PPI provider remains Unknown.

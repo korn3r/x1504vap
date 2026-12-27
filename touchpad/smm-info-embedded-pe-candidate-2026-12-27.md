@@ -351,7 +351,7 @@ The active DSDT contains a direct ACPI trigger for the SMI 0xAB handler register
 - MWGF branch Device ID 0x0006001F sets FSMI=2 and calls \_SB.ASMI(Zero).
 - The SMM handler at RVA 0x15BC reads EXBU.FSMI (+0x0E) and EXBU.ALPR (+0x0F); selector 1 dispatches to helper 0x10FC and selector 2 to helper 0x12B0.
 
-This is a confirmed static DSDT-to-SMI-0xAB request path. It is separate from the SMI-0xAA DSTS/DEVS fallback. The exact Windows/WMI client invoking MWGF and the meanings of Device IDs 0x00010016 / 0x0006001F remain unknown; the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly contain no literal MWGF or these values.
+This is a confirmed static DSDT-to-SMI-0xAB request path. The archived WMI method inventory `touchpad/wmi-output.txt` lists `MWGF` in class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`), so the method is exposed through Windows WMI. The exact Windows/WMI client invoking it and the meanings of Device IDs `0x00010016` / `0x0006001F` remain unknown; the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly contain no literal MWGF or these values.
 
 Namespace caution: a separate root-scope \ASMI method writes SMCM=0xCE and is not \_SB.ASMI. The root-scope DBGR call to ASMI(0xCF) is a different path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable and is not counted as a live callsite. No direct ECW2 / ECXT C1 access has been identified in the MWGF/SMI-0xAB path.
 

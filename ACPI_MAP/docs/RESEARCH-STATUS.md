@@ -473,8 +473,8 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - `AsusSmmService` handles SMI `0xAA`, dispatching by the first two request DWORDs.
 - `AsusSmmService` publishes registration helper method `+0x10` under GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`.
 - `AsusWmiToProtocol` registers `(0x9603,1) → 0x1600`, `(0x9603,2) → 0x1474`, and `(0x9603,3) → 0x152C`.
-- Support callback `0x1600` accepts Device ID `0x00130012` only for DSTS probe (`WNVD=0)); Device ID `0x00100032` follows a special flag-2 path accepted for either DSTS/DEVS. Other IDs, including `0x00110018`, are rejected by this table.
-- For Device ID `0x00130012`, DSTS callback `0x1474` queries UEFI variable `MFG0` (vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B)); no ECW2 access is present in that helper.
+- Support callback `0x1600` accepts Device ID `0x00130012` only for DSTS probe (`WNVD=0`); Device ID `0x00100032` follows a special flag-2 path accepted for either DSTS/DEVS. Other IDs, including `0x00110018`, are rejected by this table.
+- For Device ID `0x00130012`, DSTS callback `0x1474` queries UEFI variable `MFG0` (vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`); no ECW2 access is present in that helper.
 - For Device ID `0x00100032`, DSTS callback `0x1474` calls protocol method `+0xD8`; DEVS callback `0x152C` calls method `+0xE0` on interface GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, requiring interface revision DWORD `0x0C`. Both callbacks copy and clear `AII0..AII4` at EXBU offsets `+0x37..+0x47`.
 
 **FanOverboost boundary:** for the examined Device ID `0x00110018`, callback `0x1600` returns zero during the support probe. Therefore the DSDT does not proceed to the actual DEVS key `(0x9603,3)` for this ID through the generic fallback. The Windows helper's return value of 1 is independent of the actual firmware result; it is not evidence that the SMM profile operation succeeded. This generic fallback does not establish a working FanOverboost operation for `0x00110018`.
@@ -485,7 +485,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - Whether any other module registers duplicate callbacks for these keys.
 - Whether a separate, non-generic path implements the Windows FanOverboost request.
 
-**Next static step:** run [the read-only 3DDA protocol-provider candidate scanner](../../touchpad/tools/scan-asus-smm-protocol-provider.py) against the full BIOS extraction. It records exact GUID occurrences and candidate SMM/DXE protocol-install callsites (`+0xA8`, `+0x68`, `+0x148)); a call-slot hit alone is not provider proof.
+**Next static step:** run [the read-only 3DDA protocol-provider candidate scanner](../../touchpad/tools/scan-asus-smm-protocol-provider.py) against the full BIOS extraction. It records exact GUID occurrences and candidate SMM/DXE protocol-install callsites (`+0xA8`, `+0x68`, `+0x148`); a call-slot hit alone is not provider proof.
 
 ### 4.26 Windows ATKD Device IDs 0x0011001A / 0x0011001C cross-check
 
@@ -1043,7 +1043,7 @@ Static review confirms FFS 280 AsusSmmService registers SW SMI input 0xAA with h
 
 ### AsusSampleSmmWrapperPkg adjacent SystemMemory window — 2026-12-27
 
-FFS 278 AsusSampleSmmWrapperPkg contains direct reads from SystemMemory base 0xFE0D0380 + index (byte read helper at RVA 0x2B30) and 16-bit reads from 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396 (RVA 0x23CF–0x23F5). This is a distinct window from ECW2 at 0xFE0D0700. The image also has port 0x1830 read/write helpers, purpose unknown. No ECW2 command-0xC1 connection or write to the adjacent window is established. Details: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md).
+FFS 495 AsusSampleSmmWrapperPkg contains direct reads from SystemMemory base 0xFE0D0380 + index (byte read helper at RVA 0x2B30) and 16-bit reads from 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396 (RVA 0x23CF–0x23F5). This is a distinct window from ECW2 at 0xFE0D0700. The image also has port 0x1830 read/write helpers, purpose unknown. No ECW2 command-0xC1 connection or write to the adjacent window is established. Details: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md).
 
 
 ### Shared ASUS SMM context protocol and SW SMI handlers — 2026-12-27

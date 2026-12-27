@@ -347,3 +347,38 @@ This is a real code reference to the GUID, but it is **not** a direct PEI Servic
 - **Unknown:** actual PPI provider and whether its GUID is constructed or supplied indirectly, or resides in a module representation not covered by this stored-byte scan.
 
 The scan is a bounded negative result over the uploaded extraction tree; it does not cover runtime-generated GUIDs, data constructed from fragments, or firmware components that were not present in the scanned tree. No connection to ECW2, EC RAM, SMM command `0xC1`, or MyASUS Platform Profile switching is established by this search.
+
+
+## Correction and interface identification: NvramPei consumes the AMI CMOS Access PPI (2026-12-27)
+
+The preceding subsection's interpretation of the NvramPei call at 0xFF984A57 was incorrect. The argument pushed there is **not** the CCBF2786-... GUID. The call at 0xFF984A57 receives the distinct GUID at 0xFF986750. The actual CCBF2786-... lookup is the earlier PEI Services LocatePpi() call at 0xFF9843A4.
+
+### Exact PPI identity
+
+The raw .data section confirms:
+- VA 0xFF986724: CCBF2786-CD6C-4308-BDFA-625870CEBF81 — identified in the public IDA GUID-name database as gAmiCmosAccessPpiGuid.
+- VA 0xFF986788: 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 — EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID.
+- VA 0xFF986750: AF516361-B4C5-436E-A7E3-A149A31B1461 — identified by UEFITool's NVRAM GUID definitions as NVRAM_NVAR_BB_DEFAULTS_FILE_GUID, not the ReadOnlyVariable2 PPI GUID.
+
+### NvramPei call sequence
+
+1. At 0xFF9843A4, NvramPei calls PEI Services slot +0x20 (LocatePpi) with GUID pointer 0xFF986724, i.e. AMI CMOS Access PPI. The returned interface is stored in the local at [ebp-0x8].
+2. On success, it invokes methods at interface offsets +0x04 and +0x08, passing the returned interface, a constant pointer 0x8238, and output/status locals. The exact method names are not yet established.
+3. A separate LocatePpi call at 0xFF98443B uses GUID pointer 0xFF986788, i.e. EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. On success, the returned interface is used through its method at offset +0x00 (consistent with the standard first method slot for GetVariable, although this firmware call's exact argument interpretation still needs full ABI reconstruction).
+4. In routine 0xFF984A1B, the AMI CMOS Access interface method at offset +0x38 is called first. Then method +0x68 is called with GUID pointer 0xFF986750 (NVRAM_NVAR_BB_DEFAULTS_FILE_GUID) and local input/output arguments. A further method at offset +0x40 is called with selector/operation value 0x19 and the preceding result. These are AMI-specific interface methods; their semantic names are not yet known.
+
+### Provider status
+
+This establishes that both CmosPei and NvramPei consume the AMI CMOS Access PPI. Neither observed path is an InstallPpi() publication of CCBF2786-.... The uploaded raw-byte scan's hits are limited to the two consumer modules (plus duplicate/enclosing FV representations); it did not identify a separate static copy in a named provider module. This is a bounded scan result, not proof that no provider exists: the provider may construct the GUID, be represented in an unscanned/packed image, or be embedded in a module not separately extracted.
+
+### Evidence classification
+
+- **Confirmed:** CCBF2786-... is the GUID passed to LocatePpi() by both CmosPei and NvramPei.
+- **Confirmed by external GUID-name cross-reference:** this GUID is named gAmiCmosAccessPpiGuid.
+- **Confirmed:** NvramPei separately locates EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID at 0xFF986788.
+- **Confirmed by external GUID definition:** AF516361-... is NVRAM_NVAR_BB_DEFAULTS_FILE_GUID; it is passed as an argument to AMI CMOS Access interface method +0x68.
+- **Observed:** NvramPei invokes AMI CMOS Access interface methods +0x04, +0x08, +0x38, +0x68, and +0x40 in the inspected paths.
+- **Unknown:** exact method names/semantics, the AMI CMOS Access PPI provider module, and whether its GUID is constructed dynamically by the provider.
+- **Not established:** any link from this PPI to ECW2, EC RAM, SMM command 0xC1, or MyASUS Platform Profile switching.
+
+External cross-reference sources: the public IDA GUID-name map identifies CCBF2786-... as gAmiCmosAccessPpiGuid and 2AB86EF5-... as gEfiPeiReadOnlyVariable2PpiGuid; UEFITool's nvram.h identifies AF516361-... as NVRAM_NVAR_BB_DEFAULTS_FILE_GUID. These names are corroborative labels; the actual firmware call arguments and GUID bytes are independently confirmed from the archived image.

@@ -92,3 +92,33 @@ Do not treat the selected SMM subset as exhaustive. Expand the search to the bro
 - references to the ECW1 window `0xFE0D0380` and whether any module accesses the ECW2 window by a corresponding accessor pattern.
 
 Keep EC RAM and SystemMemory mailbox writes out of runtime experiments. The current evidence supports continuing with static extraction/search only.
+
+
+## Expanded hash-deduplicated PE/TE disassembly search
+
+The repository's separate `FW_DUMP/objdump-archive` was then used to widen the search beyond the small curated SMM archive.
+
+- Manifest: 11,399 source records.
+- Classified images: 421 PE + 177 TE = 598 source records.
+- Unique PE/TE image objects: 544 (deduplicated by source SHA-256).
+- Candidate-name filter: 57 unique objects with module path components matching SMM/WMI/ATK/PCH/PMC/EC/thermal/power-related names.
+- All 57 candidate disassembly files were searched in this pass for literal ECW2/ECW1 addresses and immediate command-like values.
+
+### Results
+
+1. **No candidate disassembly contains literal `0xFE0D0700`.**
+2. The only exact `0xFE0D0380` instruction reference in this candidate set is the previously known `AsusSampleSmmWrapperPkg` ECW1 accessor at offset `0x2B3E`.
+3. Two apparent `0xC1` candidates were examined:
+   - `AsusWmiAtkDxeSmmCoreBin`: byte `0xC1` is part of the GUID-shaped stack object described above.
+   - `UsbRtSmm`: at offset `0xE06B`, code loads `EAX=0xC1` and executes `OUT DX, AX` at `0xE070`; the port number is loaded from a structure field at `[RBX+0x18]`. The surrounding routine is in the USB SMM module and performs port-I/O register transactions. This is not a SystemMemory access to ECW2 and does not establish a relationship to the AML EC command.
+4. The `AsusSmmService` `0x9600` field comparison remains the separate structure-field test described above.
+
+The 57-object selection is based on module-name/path heuristics, not a semantic classification of every firmware image. It excludes unrelated modules by name even though an indirectly named component could theoretically implement a shared hardware service. The archive also notes that PE/TE disassembly includes data sections and that disassembly alone does not establish code reachability.
+
+### Updated assessment
+
+**Confirmed:** no literal ECW2 base address was found in the 57 selected disassembly objects. The apparent C1 hits examined so far belong to a GUID byte and a USB port-I/O transaction, not the AML ECW2 command path.
+
+**Still unknown:** whether an unselected PE/TE module, opaque/non-PE payload, indirectly constructed address, chipset/PMC service, or the EC firmware handles the ECW2 mailbox. The raw firmware scan and this disassembly scan are complementary; neither proves global absence.
+
+Next step remains a targeted search of unselected firmware modules and raw data sections, prioritizing modules with evidence of EC/KBC, eSPI, SMBus, PMC, or ACPI OpRegion access. No runtime mailbox writes are justified.

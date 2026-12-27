@@ -621,3 +621,20 @@ Upload the JSONL result for candidate-by-candidate review. The highest-value hit
 ### AMI CMOS interface cluster scan triage (2026-12-28)
 
 Reviewed uploaded `touchpad/ami-cmos-interface-clusters-20261228.jsonl`: 47 image records, 351 sliding-window clusters, and 161 overlapping windows containing all seven public offsets. After filtering for a register-sourced +0 field and immediate code-address values at +4/+8, only the known CmosPei constructor (current and backup copies) remains plausible. The third match in PeiPciePhyFwLoadingInit is a SHA-256 state-constant table, not a function table. Other matches are unrelated TPM/crypto, BIOS Guard, descriptor, or byte-oriented structures. No new target-GUID publisher was identified; provider remains Unknown. Full evidence and scanner limitations are recorded in `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+
+### Corrected-inventory InstallPpi/ReInstallPpi rescan (2026-12-28)
+
+Added `touchpad/tools/scan-pei-installppi-candidates-v2.py` to scan every unique image in the corrected PEI inventory, including images missed by the older manifest path heuristic. It checks IA32 PEI Services slots `+0x18` (InstallPpi) and `+0x1C` (ReInstallPpi), both direct indirect-call forms and a loaded-slot-then-register-call form. Matches are triage candidates only; validate service-table provenance and descriptor data flow.
+
+Run:
+
+~~~sh
+cd /home/u/code/x1504vap
+python3 touchpad/tools/scan-pei-installppi-candidates-v2.py \
+    --archive FW_DUMP/objdump-archive \
+    --inventory touchpad/pei-image-candidates-20261228.jsonl \
+    --output touchpad/pei-installppi-candidates-v2-20261228.jsonl
+~~~
+
+Upload the JSONL result for reconciliation against previously audited callers and dynamic descriptor paths.

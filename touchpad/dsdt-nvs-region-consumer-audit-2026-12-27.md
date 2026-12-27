@@ -10,7 +10,7 @@ No runtime memory read or write was performed. No values were inferred from fiel
 
 The checked-in DSDT disassembly is not authoritative for every current-boot address initializer. For example, its SBNV initializer is an older value (`0x73E6E000`), while the active DSDT for the current boot uses `0x73E5E000`. Use the active-table mapping for current addresses and the disassembly here for the symbolic Field layout and consumer structure.
 
-## TPNV: 63-byte region, no DSDT field consumers found
+## TPNV: 63-byte region, no DSDT consumers; external SSDT graphics consumers found
 
 Current active DSDT mapping:
 
@@ -54,7 +54,9 @@ A whole-file word-boundary scan of the DSDT found each of the 23 field names exa
 
 **Confirmed:** the region layout and absence of field references in the scanned DSDT are established.
 
-**Unknown:** the purpose of the region, who initializes it, whether a Windows driver or firmware module consumes it, and whether an SSDT or other table not represented by these indexed source files accesses it. The `TP` prefix is not sufficient evidence that the region controls the touchpad. Do not equate TPNV with the separate GNVS fields `TPDT/TPDM` or the ATKD/ECW2 touchpad toggle path.
+**Confirmed from additional SSDT disassembly:** fields from this DSDT block are consumed by graphics/PEG ACPI code in FFS entries 289, 290, and 439. FFS 289/290 use `MXD1`–`MXD8`, `EBAS`, and `HYSS` in AMD/hybrid-graphics paths. FFS 439 includes Runtime D3/PEG SSDTs that use `VEND`, `DEID`, `P0DL`, and `P1SN` in graphics power-management paths. See [the full firmware scan and iASL follow-up](dsdt-nvs-firmware-scan-results-2026-12-27.md).
+
+**Unknown:** which table variants are actually installed/loaded on this exact X1504VAP boot, who initializes the fields, and whether a Windows driver or firmware module writes them. The `TP` prefix is not sufficient evidence that the region controls the touchpad. Do not equate TPNV with the separate GNVS fields `TPDT/TPDM` or the ATKD/ECW2 touchpad toggle path.
 
 ## ABNV: 22-byte region, no DSDT field consumers found
 
@@ -123,7 +125,7 @@ SANV already has a separate consumer analysis. Its `ASLB` field is used as the b
 
 | Region | Field layout | DSDT consumers | Current interpretation |
 |---|---|---|---|
-| TPNV | 23 fields / 63 bytes | None in DSDT; external AML references found in firmware FFS candidates | Preliminary PEG1/PEGP graphics-path lead; exact semantics pending disassembly |
+| TPNV | 23 fields / 63 bytes | None in DSDT; external SSDT consumers confirmed in FFS 289/290/439 | Graphics/PEG and Runtime D3 configuration; selected runtime table and writer unknown |
 | ABNV | 8 fields / 22 bytes | None found | Purpose and external owner unknown |
 | SBNV | 8 fields / 8 bytes | LNKA–LNKH methods | PCI interrupt-link state |
 | SANV | 444 bytes | DSDT + SSDT5 graphics path | Intel graphics/platform shared data |
@@ -155,3 +157,15 @@ The two outputs are `nvs-name-hits.jsonl` and `nvs-name-summary.json`. Keep the 
 The uploaded raw-byte scan changes the TPNV assessment. The absence of references in the DSDT remains correct, but additional AML-like raw sections in FFS entries 289 (GUID 6A061113-...), 290 (GUID 9B65FE7C-...), and 439 (GUID 7E374E25-...) contain TPNV FieldUnit NameSegs and candidate AML Store/reference sequences. Entry 439's context includes \_SB.PC00.PEG1.PEGP, CEDR, NVID, and ATID; the DSDT defines PEG1 at _ADR 0x00010000 with child PEGP. This is a strong preliminary graphics/PEG path lead, not a touchpad-control finding. Full iASL disassembly is required before assigning exact consumers or semantics.
 
 ABNV appears as a string at offset 0xB20 in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS field access is established. RtkFmacDriver NCPT hits are false-positive substrings in _RAM_FUNCPTR_START_ debug strings. See [firmware scan results](dsdt-nvs-firmware-scan-results-2026-12-27.md) and [the candidate AML disassembly helper](tools/disassemble-nvs-aml-candidates.py).
+
+
+## SSDT consumer confirmation (2026-12-27)
+
+The 55 generated iASL outputs (7 SSDTs from FFS 289, 7 from FFS 290, and 41 from FFS 439) confirm that the TPNV member NameSegs are used by graphics-related SSDTs. Examples:
+- FFS 289 `AmdBrD/AmdBrgDT`: `MXD1`–`MXD8` are passed to `ADPM` in the `\\_SB.PC00.GFX0` capability path; `EBAS` supplies the base of a graphics SystemMemory region.
+- FFS 290 `AmdBrD/AmdBrgDT`: `HYSS` is assigned to `NVID` for NVIDIA vendor ID `0x10DE` or to `ATID` for AMD vendor ID `0x1002`; `ADPM` consumes the `MXD*` values.
+- FFS 439 section 10 (`Rtd3/AdlSB3Rv`): `VEND` and `DEID` participate in graphics-device checks, `P1SN` is copied into `SCLK`, and `P0DL` is passed to `Sleep` in the PEG Runtime D3/power-transition path.
+
+The scanner's historical pattern labels such as `TPNV_field_MXD2` mean only that the four ASCII bytes for a TPNV-declared member were found. They do not encode AML namespace ownership. The iASL output is the evidence for the actual consumer path.
+
+**Updated interpretation:** TPNV is used as a graphics/PEG configuration block by at least some firmware SSDT variants. No evidence connects it to the I2C touchpad or the ATKD touchpad-toggle path. Which variant is loaded and who writes its values remain unknown.

@@ -4253,3 +4253,24 @@ The header is from a public third-party mirror of AMI compatibility sources, not
 The existing firmware evidence remains: CmosPei and NvramPei locate this PPI; the reviewed CmosPei InstallPpi descriptor publishes a different GUID. Thus those observations support their consumer role, not provider identification. The provider remains Unknown.
 
 Reference: `https://github.com/chunbee/RAIDOOBMODULE/blob/abf3a08719182c16769d5549db1235e05ec97fc0/AmiCompatibilityPkg/Include/CmosAccess.h`.
+
+
+## AMI interface-layout cross-check against NvramPei calls (2026-12-28)
+
+The public AMI `CmosAccess.h` contract specifies a packed IA32 `EFI_CMOS_ACCESS_INTERFACE` whose first three DWORDs are:
+- +0x00: `PeiServices`
+- +0x04: `Read` function pointer
+- +0x08: `Write` function pointer
+
+The already-audited `NvramPei` target-PPI consumer calls the located interface at offsets +0x04 and +0x08, passing selector `0x8238` and an output byte pointer / value respectively. This is a strong structural match to AMI's documented `Read` and `Write` slots. The exact method semantics still require instruction-level argument and return-value tracing, but the agreement independently supports that the located interface is the AMI CMOS Access PPI rather than an unrelated object.
+
+The `CmosPei` target-GUID lookup path has previously been observed to call offsets +0xB6 and +0xA2 on a register described as the returned interface. These offsets do not match the public packed interface layout. Do not silently equate those calls with the documented Read/Write entries: re-check the receiver register provenance, pointer adjustment, and whether the indirect call is actually through the located PPI interface or a nested/derived object. This discrepancy is an explicit unresolved item.
+
+### Updated provider-search priority
+
+1. Use the AMI interface contract as a structural signature: an object beginning with a PEI Services pointer followed by callable entries at +0x04 and +0x08, with the remaining documented slots at +0x0C through +0x1C.
+2. Trace the `NvramPei` calls at +0x04/+0x08 completely (arguments, return status, data flow) to confirm the documented Read/Write behavior and derive concrete callee expectations.
+3. Search PEI-capable images and shared code for initialization of such an interface object and for CMOS I/O accessors. Direct x86 I/O to ports 0x70/0x71 is a useful lead, not a required signature: an implementation may use helper libraries, chipset-specific access, or a CMOS shadow/virtualized backend.
+4. For every candidate object, trace its address into an actual PPI descriptor and verify the descriptor GUID field resolves to the target GUID or an equivalent shared GUID object. A matching method table without the publication path is not provider proof.
+
+Evidence status: **Confirmed** AMI header layout; **Observed** NvramPei calls at interface offsets +0x04/+0x08 with selector 0x8238; **Strongly supported** correspondence to AMI Read/Write slots; **Unknown** provider and the CmosPei +0xB6/+0xA2 receiver discrepancy.

@@ -584,3 +584,8 @@ python3 touchpad/tools/scan-cmos-port-descriptor-writers.py \
 ```
 
 Upload the JSONL output to `touchpad/cmos-port-descriptor-writers-20261228.jsonl`. Prioritize candidates where the same base-register group has writes to both +0xD6 and +0xDA; then trace the base register and inspect the source of the descriptor array. A one-sided match is only a lead.
+
+
+### CmosPei static port-routing table decoded (2026-12-28)
+
+The +0xD6/+0xDA writer scan identified CmosPei itself as the table initializer: count=4, pointer to static `.data` table. The dispatcher skips index 0 (sentinel) and uses three active records: selectors 0x00–0x7F through callback 0xFFCF3ACA (ports 0x70/0x71); 0x80–0xCF and 0xF0–0xFF through callback 0xFFCF3A7B (ports 0x72/0x73). The range 0xD0–0xEF is not covered by these records. This corrects the earlier assumption that the table must be supplied by the target PPI provider. Full decoding and limitations: [CmosPei port-routing table](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmospei-itself-initializes-the-port-routing-descriptor-table-2026-12-28).

@@ -623,3 +623,34 @@ All four hits are in EFI in-memory GUID byte order. No other scanned image conta
 ### Next investigation direction
 
 The literal search has reached the complete PE/TE image archive and found no provider. Stop repeating exact-GUID scans. The next useful path is semantic analysis of AMI/firmware PEIM initialization and CMOS service plumbing: inspect the callers and dependencies around NvramPei/CmosPei LocatePpi sites, identify which earlier PEIMs establish CMOS access, and trace any GUID/descriptor values passed through shared data, PCD, HOB, or initialization structures. Also inspect non-image/raw firmware data only where it is referenced by a candidate registration path.
+
+
+## Consumer-side dependency trace: CmosPei and NvramPei
+
+The current FV_BB disassemblies were re-opened and the target-PPI call sites were traced beyond the GUID reference. The backup image bodies have matching SHA-distinct copies; the call-site addresses below refer to the current FV_BB images.
+
+### CmosPei
+
+Image SHA-256: `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`.
+
+- At VA `0xFFCF2557`, the module calls PEI Services slot `+0x18` (InstallPpi). The descriptor at `EBX+0x3C` has flags `0x80000010`; its GUID pointer is `0xFFCF3DDC`; the interface field at `EBX+0x44` is explicitly cleared to NULL. This publishes a separate PPI, not the target CMOS Access PPI.
+- At VA `0xFFCF25A7`, the module calls PEI Services slot `+0x20` (LocatePpi) with GUID pointer `0xFFCF3D70`, the target CMOS Access PPI GUID. On success it stores the returned interface pointer and invokes function-pointer fields at interface offsets `+0xB6` and `+0xA2` (calls at `0xFFCF25BB` and `0xFFCF25C4`). Their semantic names/signatures are not established here.
+- A second LocatePpi call occurs at `0xFFCF26A4`, using GUID pointer `0xFFCF3D60`. This is a separate dependency and must not be conflated with the target GUID at `0xFFCF3D70`.
+
+### NvramPei
+
+Image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+
+- At VA `0xFFCD239E`, the module calls PEI Services slot `+0x20` (LocatePpi) with GUID pointer `0xFFCD4724`, the target CMOS Access PPI GUID.
+- On successful lookup, it calls interface function-pointer fields at offsets `+0x04` and `+0x08` (calls at `0xFFCD23BD` and `0xFFCD23C6`). The calls pass a buffer/size value including `0x8238`; exact method semantics are not assigned without the interface definition.
+- If the lookup fails, the observed error path writes I/O port `0xCF9` with value `0x0E` (reset request path). This is an observed failure behavior, not proof of normal runtime behavior.
+
+### Interpretation and next step
+
+- Confirmed: both CmosPei and NvramPei are consumers of the target PPI through PEI Services LocatePpi.
+- Confirmed: CmosPei also publishes a different PPI through InstallPpi; its descriptor's interface field is NULL at the point shown in the disassembly.
+- Confirmed: NvramPei publishes two other PPI descriptors later in its initialization; neither is the target GUID.
+- Unknown: semantic names and exact signatures of the target PPI interface methods used by these consumers.
+- Unknown: the target PPI provider remains unidentified.
+
+Next, identify the interface layout expected by the call sites (method offsets and argument shapes), then inspect the firmware's PEI initialization order and candidate CMOS/NVRAM modules for a runtime-built descriptor or a PCD/HOB-fed GUID. The exact-GUID scan is complete; do not repeat it.

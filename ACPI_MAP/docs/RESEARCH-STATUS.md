@@ -713,7 +713,7 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 
 **Detailed evidence:** [Touchpad EC mailbox / command 0xC1 analysis](../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md); [Windows driver analysis](../research/windows-driver-analysis.md); [WMI0 MF11 EC operations](../research/wmi0-mf11-operations.md).
 
-### 4.55 ECW2 consumer firmware inventory follow-up (2026-12-27)
+### 4.59 ECW2 consumer firmware inventory follow-up (2026-12-27)
 
 **Status:** Tracked firmware inventory and indexed address-search pass complete; ECW2 consumer remains Unknown.
 

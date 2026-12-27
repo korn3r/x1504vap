@@ -1999,3 +1999,40 @@ Image SHA-256: 220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1 
 ### Aggregate impact
 
 The three BIOS Guard PEIMs show service consumption (GetBootMode/GetHobList/LocatePpi) and, for BiosGuardPolicyOverride, NotifyPpi registration. No confirmed InstallPpi publisher was found in the inspected paths. The target AMI CMOS Access PPI provider remains unidentified.
+
+## AmiTpm20PlatformPei: confirmed InstallPpi and cross-module notification match
+
+Image SHA-256: 95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79 (TE, IA-32). Metadata source path identifies AmiTpm20PlatformPei. .data base: 0xD3E0.
+
+### InstallPpi path
+
+- Helper at 0x2D7B recovers PEI Services using SIDT / [IDTR.Base - 4].
+- It passes descriptor pointer 0xD56C to PEI Services slot +0x18 at 0x2D9B.
+- The helper is called from 0x1EBB after the preceding status check in the caller at 0x1EA9–0x1EBB.
+- Descriptor at 0xD56C (data offset 0x18C):
+  - flags: 0x80000010 (PPI_DESCRIPTOR_PPI | PPI_DESCRIPTOR_TERMINATE_LIST);
+  - GUID pointer: 0xD490;
+  - interface pointer: NULL.
+- GUID bytes at 0xD490 (data offset 0xB0): ED DA 93 28 8B 00 D6 42 A0 2D BA 2F B9 93 68 52.
+- Decoded GUID: 2893DAED-008B-42D6-A02D-BA2FB9936852.
+
+### Relationship to TrEEPei
+
+- TrEEPei (SHA-256 ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b) has a confirmed NotifyPpi registration using the same GUID 2893DAED-008B-42D6-A02D-BA2FB9936852.
+- This establishes a cross-module GUID match: AmiTpm20PlatformPei publishes a PPI with this GUID; TrEEPei registers a notification for that GUID.
+- The match is consistent with the normal PEI producer/notification relationship. It does not by itself establish the semantic name or interface layout of the PPI.
+- This GUID differs from the target AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+### Separate notification in AmiTpm20PlatformPei
+
+- After the InstallPpi helper returns, caller 0x1ECF passes descriptor 0xD560 to PEI Services slot +0x24 (NotifyPpi) at 0x1ED3.
+- This is a separate notification registration and must not be conflated with the InstallPpi descriptor at 0xD56C.
+- The descriptor at 0xD560 is at .data offset 0x180; its flags are 0x80000020 and callback pointer is 0x1B85. Its GUID pointer is 0xD420. GUID semantics not decoded in this pass.
+
+Classification:
+- Confirmed: AmiTpm20PlatformPei publishes one terminating PPI descriptor through PEI Services InstallPpi.
+- Confirmed: published GUID is 2893DAED-008B-42D6-A02D-BA2FB9936852; interface pointer is NULL.
+- Confirmed: TrEEPei registers NotifyPpi for the same GUID.
+- Confirmed: AmiTpm20PlatformPei separately registers a NotifyPpi descriptor at 0xD560.
+- Not established: semantic interface name/layout for GUID 2893DAED-008B-42D6-A02D-BA2FB9936852.
+- Not the target: the published GUID differs from AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.

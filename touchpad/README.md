@@ -220,3 +220,4 @@ The BIOS FFS DSDT `FIRMWARE-VT.dsl` also passed complete byte-map validation: 70
 ### Firmware-versus-active DSDT byte comparison tool
 
 Added `tools/compare-dsdt-aml-bytes.py` (commit `b618c38`). It validates both iASL `-vt` dumps against their original binaries before producing contiguous changed-byte groups, AML-relative offsets, surrounding bytes, and the corresponding `-vt` row. It is a byte-level correlation tool, not an AML semantic parser.
+A bounded literal-offset scan of 112 relevant firmware PE/TE modules found no second confirmed main-GNVS writer to `TPDT`/`TPDM`; the only confirmed stores remain in `AdvancedAcpiDxe`. Other matches were unrelated stack or local-structure offsets. This does not rule out indirect writes or modules outside the scan. See [cross-module scan details](AdvancedAcpiDxe-cross-module-audit-2026-12-27.md#cross-module-literal-gnvs-offset-scan-2026-12-27).

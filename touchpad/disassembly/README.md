@@ -219,3 +219,7 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 - FV_BB_AFTER_MEMORY_WRAPPER path structure is `<index> TE image section/body.bin`; the previous suffix matcher omitted the numeric section index. A confirmed example is FwKeyHobPei, SHA-256 `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f`. See provider-search report.
 
 - FV_BB_AFTER_MEMORY_WRAPPER: 29 PE/TE image disassemblies verified present; curated inventory at [provider-search disassembly index](../setup-protocol-provider/fv-bb-after-memory-wrapper-disassembly-index-2026-12-27.md).
+
+
+- `AmiTpm20PlatformPei` (FV_BB_AFTER_MEMORY_WRAPPER, SHA-256 `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79`): confirmed InstallPpi wrapper at `0x2D7B`, called at `0x1EBB` with descriptor pointer `0xD56C`; descriptor GUID remains undecoded. Not established as the CMOS Access PPI provider. 
+- `PlatformInitPostMem` (SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`): confirmed PEI Services InstallPpi wrapper at `0x62E`, with three direct callers at `0x620`, `0x3922`, and `0xEB3E`. Descriptor GUIDs remain to be decoded. See the [AMI CMOS Access PPI provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

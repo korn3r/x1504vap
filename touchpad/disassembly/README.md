@@ -393,3 +393,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - `fsp-s-peim-full-disassembly-2026-12-28.md` — index of the complete CpuMpPei, CpuFeaturesPei, PcatSingleSegmentPciCfg2Pei, and SiInitFsp disassemblies already stored in the canonical object archive; includes current PPI descriptor decode status.
 
 - **AMI CMOS Access PPI provider search — additional FV_FSP_S PEIMs (2026-12-28):** FspInit has five confirmed non-target InstallPpi registrations; FspEndOfPei2Peim has one non-target registration; FspNotifyPhasePeim has five non-target registrations. SaInitFsp's inspected descriptor records are NotifyPpi-shaped, with no InstallPpi call confirmed. Full disassemblies remain in the canonical object archive; details are in `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md` and `touchpad/disassembly/fsp-s-peim-full-disassembly-2026-12-28.md`.
+
+- **AMI CMOS Access PPI provider search — PchInitFspTgl triage (2026-12-28):** complete normalized disassembly checked; no direct PEI Services slot-`+0x18` call pattern found. This is a bounded triage result, not proof of no indirect publication. See provider-search report.

@@ -15,9 +15,9 @@ Fetched complete text lengths: CpuMpPei 524,996 characters; CpuFeaturesPei 305,8
 
 ## Current descriptor status
 
-- CpuMpPei: two direct InstallPpi descriptors decoded; GUIDs `5CB9CB3D-31A4-480C-9498-29D269BACFBA` and `9E9F374B-8F16-4230-9824-5846EE766A97`, both non-target.
-- CpuFeaturesPei: one direct InstallPpi descriptor decoded; GUID `C77C3A41-61AB-4341-983E-3339280628E5`, non-target.
-- PcatSingleSegmentPciCfg2Pei: InstallPpi wrapper confirmed; descriptor argument/GUID unresolved.
-- SiInitFsp: wrapper and static/dynamic caller paths identified; descriptor/GUID reconciliation pending.
+- CpuMpPei: two direct InstallPpi descriptors decoded; GUIDs 5CB9CB3D-31A4-480C-9498-29D269BACFBA and 9E9F374B-8F16-4230-9824-5846EE766A97, both non-target.
+- CpuFeaturesPei: one direct InstallPpi descriptor decoded; GUID C77C3A41-61AB-4341-983E-3339280628E5, non-target.
+- PcatSingleSegmentPciCfg2Pei: descriptor at 0xA00 decoded as 057A449A-1FDC-4C06-BFC9-F53F6A99BB92, non-target.
+- SiInitFsp: nine static and four dynamic InstallPpi descriptors decoded; all GUIDs are non-target. See the provider-search report for caller offsets and descriptor fields.
 
-Target AMI CMOS Access PPI GUID: `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. Provider remains Unknown.
+Target AMI CMOS Access PPI GUID: CCBF2786-CD6C-4308-BDFA-625870CEBF81. Provider remains Unknown.

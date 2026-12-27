@@ -265,7 +265,7 @@ Interpretation:
 
 ### AsusSampleSmmWrapperPkg — adjacent ECW1 SystemMemory reads
 
-A further pass over FFS 278 (`AsusSampleSmmWrapperPkg`) confirms the earlier ECW1 lead with more precise instruction-level detail.
+A further pass over FFS 495 (`AsusSampleSmmWrapperPkg`) confirms the earlier ECW1 lead with more precise instruction-level detail.
 
 - PE image size: 12,288 bytes
 - SHA-256: `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01`

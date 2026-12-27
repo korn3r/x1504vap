@@ -3083,3 +3083,56 @@ These observations confirm real PEI Services InstallPpi-shaped wrappers in the m
 The CpuMpPei and CpuFeaturesPei nested PE32 payloads have identical hashes in current and backup FSP-S volumes. The Pcat nested PE32 payload likewise matches in current and backup FSP-S volumes. The top-level PEIM `body.bin` files are different objects (CpuMpPei `e21bc5...`, CpuFeaturesPei `6532c4...`, Pcat `2e32f5...`) and must not be used as substitutes for the nested PE32 payloads. Pcat also exists as a separate FV_BB TE image; that is a different image/build and should not be conflated with the FSP-S nested PE32 copy.
 
 **Next evidence required:** Decode the static descriptor bytes from the PE32 images at CpuMpPei offsets `0x67BC` and `0x67D4`, and CpuFeaturesPei offset `0x3C20`. For Pcat, resolve the direct caller(s) of its InstallPpi wrapper at `0x8F7` and identify the descriptor argument(s). No descriptor GUID has been decoded from these three images in this update; none is identified as the AMI CMOS Access PPI publisher. Provider status remains **Unknown**.
+
+
+## FSP-S nested PE32 disassembly availability and descriptor decoding (2026-12-28)
+
+The complete normalized disassemblies for the four nested FSP-S PE32 images already exist in the repository's canonical object archive. They were fetched and verified by SHA-256 object identity; no second copy is needed.
+
+| Module | Image SHA-256 | Full disassembly |
+|---|---|---|
+| CpuMpPei | `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm) |
+| CpuFeaturesPei | `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233/disassembly.asm) |
+| PcatSingleSegmentPciCfg2Pei | `f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881/disassembly.asm) |
+| SiInitFsp | `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm) |
+
+The fetched disassembly lengths were 524,996 characters (CpuMpPei), 305,835 (CpuFeaturesPei), 33,492 (PcatSingleSegmentPciCfg2Pei), and 4,560,306 (SiInitFsp). The archive copies are therefore full existing disassemblies, not the short excerpts previously quoted in this report.
+
+### CpuMpPei descriptor arguments
+
+Image SHA-256: `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`.
+
+The two direct InstallPpi wrapper callers previously located pass static descriptor addresses `0x67BC` and `0x67D4`. The user-provided `.data` dump (VMA base `0x66C0`) decodes these as:
+
+| Descriptor VA | Flags | GUID pointer | Decoded GUID | Interface pointer |
+|---|---:|---:|---|---:|
+| `0x67BC` | `0x00000010` | `0x6780` | `5CB9CB3D-31A4-480C-9498-29D269BACFBA` | `0x6890` |
+| `0x67D4` | `0x80000010` | `0x66E0` | `9E9F374B-8F16-4230-9824-5846EE766A97` | `0x67E0` |
+
+Both descriptors are non-target. The second descriptor has the terminate-list flag. These decode the two known direct caller arguments; this does not assert that every other path in CpuMpPei has been exhaustively audited.
+
+### CpuFeaturesPei descriptor argument
+
+Image SHA-256: `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233`.
+
+The InstallPpi wrapper at `0x4D4` has a direct caller at `0x3E4` passing descriptor address `0x3C20`. The user-provided `.data` dump (VMA base `0x3BE0`) decodes it as:
+
+- Flags: `0x80000010` (PPI descriptor + terminate-list).
+- GUID pointer: `0x3C00`.
+- GUID: `C77C3A41-61AB-4341-983E-3339280628E5`.
+- Interface pointer: `0x00000000`.
+
+This descriptor is not the target AMI CMOS Access PPI.
+
+### Remaining descriptor data
+
+- PcatSingleSegmentPciCfg2Pei: full disassembly is available in the archive and the InstallPpi-shaped wrapper at `0x8F7` is confirmed, but the descriptor argument and GUID are not yet decoded.
+- SiInitFsp: full disassembly is available in the archive; its InstallPpi wrapper and multiple static/dynamic caller paths were identified. The descriptor/GUID reconciliation remains pending.
+- The four image hashes are identical between the main and backup FV_FSP_S payloads, as previously verified. Do not treat this as evidence that the descriptor GUIDs match across different modules; each module must be decoded independently.
+
+### Updated status
+
+- Confirmed: complete disassemblies for all four PE32 payloads are already stored in the normalized archive and are linked above.
+- Confirmed: the two decoded CpuMpPei descriptors and the decoded CpuFeaturesPei descriptor do not publish target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- Unknown: PcatSingleSegmentPciCfg2Pei and SiInitFsp descriptor GUIDs.
+- Unknown: the provider of AMI CMOS Access PPI remains unidentified.

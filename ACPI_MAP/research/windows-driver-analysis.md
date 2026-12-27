@@ -1890,3 +1890,8 @@ Process snapshots show `AsusOptimization.exe`, its `AsusOptimizationStartupTask.
 
 
 Process-snapshot timing detail: `AsusOptimization.exe`, `AsusOptimizationStartupTask.exe`, `AsusAppService.exe`, `AsusSwitch.exe`, `AsusSwitchAgent.exe`, and `AsusSwitchNet.exe` were already present before tracing. `AsusOSD.exe` was not in the pre-trace snapshot; it first appears in the snapshot immediately after the touchpad ON -> OFF action and remains in later snapshots. Its parent was not present in the sampled process list. This is a timing correlation only, not proof that the touchpad toggle launched `AsusOSD.exe` or that it issued the control request. The detail is recorded in the full capture report.
+
+
+### Touchpad SPTP mailbox status audit (2026-12-27)
+
+A follow-up read of the DSDT SPTP, WRAM, and ECXT bodies refines the previously documented ATKD path. SPTP(2), when OSYS >= 0x07DC, issues eleven WRAM writes to EC RAM 0x0470–0x047A and then ECXT(0xC1, 0x0B, 0, 0, 0, 0). However, SPTP does not inspect any WRAM return value or the ECXT result package. WRAM and ECXT each acquire MUEC for their own transaction; SPTP itself is NotSerialized and does not hold one outer lock across the full sequence. Therefore the source establishes the intended order of calls, but not successful completion of each mailbox transaction or atomicity of the entire twelve-command sequence. SPTP arguments 0 and 1 have empty branches; argument 2 is gated by OSYS >= 0x07DC; other values do not match a branch. The method has no explicit Return statement. See [touchpad EC mailbox analysis](../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md#9-sptp-control-flow-and-error-propagation-audit-2026-12-27).

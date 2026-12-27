@@ -168,3 +168,21 @@ These consumers show that EXBU is a shared ASUS platform-state block, not a touc
 A scan of the currently identified ASUS protocol consumers found no direct access to EXBU offset `+0x1B) (`TPME`). The AML reads `TPME` to choose ATKD notification code `0x6B) or `0x6F`, but its writer remains unknown. This is a bounded negative result over the modules scanned, not proof that no other firmware component writes it.
 
 The `AsusSampleSmmWrapperPkg` lookup at RVA `0x1D8F` uses the Boot Services table pointer cached at global `0x42F0` and calls slot `+0x140` (`LocateProtocol`); despite the module name, this particular consumer path is a DXE protocol lookup.
+
+## 9. Source-protocol GUID follow-up
+
+The DXE initializer's source protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` is also present in several other modules. Current callsite evidence:
+
+| Module | GUID data RVA | Lookup callsite | Lookup context |
+|---|---:|---:|---|
+| `AsusIoSecInterface` | `0x19A0` | `0xCD6` | DXE Boot Services `LocateProtocol` |
+| `AsusSetupVariableItem` | `0x3F20` | `0x3AF2` | DXE Boot Services `LocateProtocol` |
+| `AsusWmiToProtocol` | `0x20A0` | `0x1804` | SMM `SmmLocateProtocol` |
+| `NvramDxe` | `0x112D0` | `0xDE63` | SMM `SmmLocateProtocol` |
+| `NvramSmm` | `0x11300` | `0xD967` | SMM `SmmLocateProtocol` |
+
+The GUID is therefore used across both DXE and SMM consumers. The GNVS initializer checks the returned interface's leading DWORD for `0x0C`, then calls its method at interface offset `+0x58` to obtain the byte copied to EXBU `ACPF` (+0x13). The protocol's semantic name/provider has not yet been identified. The presence of the GUID in `NvramDxe` and `NvramSmm` does not prove either module installs it; the observed code in both is a lookup.
+
+The other initializer source GUID, `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF`, is constructed on the stack by the `GNVS` module. The raw GUID also occurs in the large `Setup` image data at RVA `0x27360), but no direct code reference to that data location was found. It may be part of a resource/form GUID table; it is not yet evidence that `Setup` provides the protocol. The GNVS initializer calls interface method offset `+0` and reads byte `+0x19) from the returned structure to populate EXBU `CCNM` (+0x0D).
+
+**Current status:** both source protocol identities and their providers remain unknown. The callsite map is recorded to guide the next provider search; no runtime method invocation or data write was performed.

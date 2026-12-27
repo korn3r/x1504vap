@@ -4737,8 +4737,8 @@ Reviewed the caller at **0xFFCF26C7**, its wrapper at **0xFFCF23D0**, object acq
 
 - Wrapper **0xFFCF23D0** loads its first stack argument into ECX and second into EDX, then tail-jumps to **0xFFCF26C7**. The second argument is retained in EDI and later passed to an object flag-test callback; its semantic meaning is **Unknown**.
 - **0xFFCF26C7** obtains a PEI Services pointer via the IDT-based recovery pattern and calls service slot +0x74 (GetBootMode).
-- If GetBootMode returns a negative status other than **0x80000014**, the function returns that status immediately.
-- If GetBootMode returns exactly **0x80000014** (EFI_UNSUPPORTED), it sets BL=1. Otherwise the ordinary success path has BL=0.
+- If RegisterForShadow returns a negative status other than **0x80000014**, the function returns that status immediately.
+- If RegisterForShadow returns exactly **0x80000014** (EFI_UNSUPPORTED), it sets BL=1. Otherwise the ordinary path has BL=0.
 - It calls **0xFFCF2BEC** with the original first argument as ECX and this mode byte as DL.
 
 ### Object acquisition behavior in 0xFFCF2BEC
@@ -4766,7 +4766,7 @@ After object acquisition, the caller applies these checks in order:
 
 ### NotifyPpi branch
 
-When BL=1 (GetBootMode returned EFI_UNSUPPORTED), the caller invokes PEI Services slot +0x24 (NotifyPpi) with GUID pointer **0xFFCF3DD0**, then returns success from this branch. This is separate from target-GUID InstallPpi publication. The semantic identity of GUID 0xFFCF3DD0 is not assigned here.
+When BL=1 (RegisterForShadow returned EFI_UNSUPPORTED), the caller invokes PEI Services slot +0x24 (NotifyPpi) with GUID pointer **0xFFCF3DD0**, then returns success from this branch. This is separate from target-GUID InstallPpi publication. The semantic identity of GUID 0xFFCF3DD0 is not assigned here.
 
 ### Evidence classification and limits
 
@@ -4927,7 +4927,7 @@ A focused re-audit of every immediate `push 0x2` in the current CmosPei disassem
 
 ### Boot-mode exception
 
-The BL selector is set when GetBootMode returns EFI_UNSUPPORTED (0x80000014). In that branch, successful LocatePpi does not execute the 0x02 setter: the code jumps from 0xFFCF2C10 to 0xFFCF2C5F, then reinitializes the returned object and prepares the local descriptor before returning to the outer NotifyPpi path. If LocatePpi fails in this BL=1 branch, the helper returns NULL; the outer routine still follows its NotifyPpi branch. This is separate from the ordinary LocatePpi reuse behavior.
+The BL selector is set when RegisterForShadow returns EFI_UNSUPPORTED (0x80000014). In that branch, successful LocatePpi does not execute the 0x02 setter: the code jumps from 0xFFCF2C10 to 0xFFCF2C5F, then reinitializes the returned object and prepares the local descriptor before returning to the outer NotifyPpi path. If LocatePpi fails in this BL=1 branch, the helper returns NULL; the outer routine still follows its NotifyPpi branch. This is separate from the ordinary LocatePpi reuse behavior.
 
 ### State transition summary
 
@@ -4935,15 +4935,15 @@ The BL selector is set when GetBootMode returns EFI_UNSUPPORTED (0x80000014). In
 |---|---|---|---|
 | Ordinary boot, target LocatePpi succeeds | Existing interface returned by LocatePpi | Set through returned object's +0xA2(0x02) | Caller can fast-return if 0x08 is also set |
 | Ordinary boot, target LocatePpi fails | Newly allocated local CmosPei object | Not set by constructor | Caller evaluates the normal publication gates; target InstallPpi remains conditional |
-| GetBootMode returns EFI_UNSUPPORTED, LocatePpi succeeds | Returned interface is passed to constructor/setup path | The 0x02 setter is bypassed | Outer path uses NotifyPpi, not the ordinary fast-return/publication gate |
-| GetBootMode returns EFI_UNSUPPORTED, LocatePpi fails | No returned target interface | Not set | Helper returns NULL; outer path still uses NotifyPpi |
+| RegisterForShadow returns EFI_UNSUPPORTED, LocatePpi succeeds | Returned interface is passed to constructor/setup path | The 0x02 setter is bypassed | Outer path uses NotifyPpi, not the ordinary fast-return/publication gate |
+| RegisterForShadow returns EFI_UNSUPPORTED, LocatePpi fails | No returned target interface | Not set | Helper returns NULL; outer path still uses NotifyPpi |
 
 ### Evidence classification
 
 - **Confirmed:** the only immediate mask-0x02 flag setter in the current CmosPei image is the successful ordinary LocatePpi branch at 0xFFCF2C18–0xFFCF2C1B.
 - **Confirmed:** the setter operates on the interface pointer returned through LocatePpi's output parameter.
 - **Confirmed:** the constructor at 0xFFCF2B37 sets 0x08 and does not set 0x02.
-- **Confirmed:** BL=1 (GetBootMode EFI_UNSUPPORTED) bypasses the 0x02 setter and follows the NotifyPpi branch.
+- **Confirmed:** BL=1 (RegisterForShadow EFI_UNSUPPORTED) bypasses the 0x02 setter and follows the NotifyPpi branch.
 - **Unknown:** the implementation and semantic meaning of the located interface's +0xA2 callback for other possible providers; the exact boot-time branch taken on the user's machine; whether the NotifyPpi registration is later signaled.
 
 ## CmosPei EndOfPei notification callback resolves the first LocatePpi path (2026-12-28)
@@ -4960,7 +4960,7 @@ The current CmosPei `.data` section has VA base `0xFFCF3D50` and raw size 1089 b
 | Notify GUID pointer | `0xFFCF3DD4` | `0xFFCF3D60` |
 | Notify callback | `0xFFCF3DD8` | `0xFFCF2565` |
 
-The 16-byte GUID at `0xFFCF3D60` is `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, the standard `EFI_END_OF_PEI_PHASE_PPI_GUID`. The descriptor is passed to PEI Services `NotifyPpi` (slot `+0x24`) at `0xFFCF271D` in the `BL=1` / `GetBootMode == EFI_UNSUPPORTED` branch.
+The 16-byte GUID at `0xFFCF3D60` is `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, the standard `EFI_END_OF_PEI_PHASE_PPI_GUID`. The descriptor is passed to PEI Services `NotifyPpi` (slot `+0x24`) at `0xFFCF271D` in the `BL=1` / `RegisterForShadow == EFI_UNSUPPORTED` branch.
 
 ### Callback behavior
 
@@ -5011,7 +5011,7 @@ A deeper trace of the `BL=1` path corrects the interpretation of the successful 
 ### Branch and object provenance
 
 - `0xFFCF2C06` calls PEI Services `LocatePpi` for `CCBF2786-CD6C-4308-BDFA-625870CEBF81`, with the output pointer stored at `[esp+0x10]`.
-- On success with `BL=1` (`GetBootMode` returned `EFI_UNSUPPORTED`), the branch at `0xFFCF2C12` jumps to `0xFFCF2C5F`.
+- On success with `BL=1` (`RegisterForShadow` returned `EFI_UNSUPPORTED`), the branch at `0xFFCF2C12` jumps to `0xFFCF2C5F`.
 - `0xFFCF2C5F` loads the returned interface pointer from `[esp+0x10]` into EDX; `0xFFCF2C65` calls constructor `0xFFCF2B37` with that pointer.
 - Constructor `0xFFCF2B37` writes the PEI Services pointer at object `+0x00`, the AMI-compatible methods at `+0x04..+0x18`, and CmosPei-specific callbacks at `+0x20`, `+0x24`, `+0x88`, `+0x8E`, `+0x92`, `+0x96`, `+0x9A`, `+0xA2`, `+0xA6`, `+0xAA`, `+0xAE`, `+0xB6`, and `+0xBA`.
 - `0xFFCF2C6E` then calls `0xFFCF25DC` on the same object. That helper initializes the private table pointers/counts and performs a separate LocatePpi for the EndOfPei notification GUID.
@@ -5092,3 +5092,17 @@ The target-GUID lookup at `0xFFCF2C06` is the CmosPei entrypoint's initial `Loca
 - **Confirmed:** target `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is not a DEPEX prerequisite.
 - **Confirmed:** the `BL=1` entrypoint branch performs its target lookup before registering the EndOfPei notification; the callback's own target lookup happens later if that notification is signaled.
 - **Unknown:** the provider/allocator of the pre-existing AMI CMOS Access interface storage that CmosPei adopts when the `BL=1` entrypoint lookup succeeds. The three DEPEX providers are not thereby implicated as the target-PPI provider.
+## Correction: BL=1 is selected by RegisterForShadow, not GetBootMode (2026-12-28)
+
+Earlier branch notes incorrectly attributed the `EFI_UNSUPPORTED` status that sets BL=1 to `GetBootMode`. Re-reading the PEI Services table slot and entrypoint arguments corrects this:
+
+- The call at `0xFFCF26E8` is through PEI Services slot `+0x74`, which is `RegisterForShadow`, not `GetBootMode`.
+- The PEIM entry stub at `0xFFCF23D0` passes the first entrypoint argument in ECX and the PEI Services argument in EDX to `0xFFCF26C7`. The call sequence pushes ECX as the single argument to `RegisterForShadow`, consistent with the PEIM FileHandle parameter.
+- If `RegisterForShadow` returns `EFI_UNSUPPORTED` (`0x80000014`), code sets `BL=1` and takes the branch that registers the EndOfPei notification. Other negative statuses return through the error path; ordinary success keeps `BL=0`.
+- `GetBootMode` is independently called inside EndOfPei callback `0xFFCF2565` through PEI Services slot `+0x28`; that callback checks for boot mode `0x11` before its target-PPI LocatePpi.
+
+### Corrected interpretation
+
+The special branch is a PEIM shadow-registration outcome, not a boot-mode outcome. Therefore all earlier descriptions of `BL=1` as `GetBootMode == EFI_UNSUPPORTED` are superseded. The `BL=1` successful LocatePpi path still adopts and reinitializes the returned interface storage as documented above; the EndOfPei callback still performs its own later `GetBootMode` check.
+
+Evidence: entrypoint argument forwarding at `0xFFCF23D0–0xFFCF23D8`; PEI Services call and status test at `0xFFCF26E2–0xFFCF2703`; callback GetBootMode call at `0xFFCF257E–0xFFCF258E`.

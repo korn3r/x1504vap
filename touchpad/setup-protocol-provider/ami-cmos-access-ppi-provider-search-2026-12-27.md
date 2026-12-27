@@ -4796,7 +4796,7 @@ The larger object stores its private DWORD at object+0x9E. The constructor/initi
 
 The target-lookup helper 0xFFCF2BEC populates several flags by iterating callback arrays stored in the object:
 
-- Array pointer at object+0xCE: each callback is invoked with the PEI Services pointer. A true return sets 0x80000; a false return clears it. This is the source of the required 0x80000 capability bit.
+- Array pointer at object+0xCE: each callback is invoked with the PEI Services pointer. A true return sets 0x80000; a false return clears it. This is the source of flag 0x80000; its absence selects a different helper path and does not by itself prevent InstallPpi.
 - Array pointer at object+0xC2: a true callback return sets 0x10.
 - Array pointer at object+0xC6: a true callback return sets 0x10000.
 - Array pointer at object+0xCA: a true callback return sets 0x20000.
@@ -4856,7 +4856,7 @@ Decoded the four callback arrays used by helper 0xFFCF2BEC from the current FV_B
 
 For a newly initialized local CmosPei object, the callback-array logic makes 0x10, 0x10000, 0x20000, and 0x40000 true. The only one of the previously identified mandatory capability checks that remains dependent on a hardware read is 0x80000, which is the high bit of CMOS register 0x8D.
 
-The ordinary publication path still first checks the existing object's 0x08 and 0x02 flags. If both are already set, it returns success without calling InstallPpi. Otherwise it requires 0x80000 and 0x20000; on the local initialization path, 0x20000 is supplied by the constant-true callback, while 0x80000 depends on CMOS 0x8D bit 7. Since 0x10 and 0x10000 are also true on this path, the corresponding +0x9A and +0xB6(0) operations are reached once the mandatory checks pass.
+The ordinary path first checks 0x08 and 0x02. If 0x08 is absent, it returns EFI_UNSUPPORTED; if both 0x08 and 0x02 are present, it returns success without calling InstallPpi. For a fresh local object, constructor sets 0x08 and does not set 0x02. The 0x80000/0x20000 tests select subsequent helper flow; they are not hard failure gates. With fresh-object callback arrays, 0x10, 0x10000, and 0x20000 are set, 0x40000 is set unconditionally, and 0x80000 follows CMOS 0x8D bit 7. Both bit-7 states converge on the InstallPpi callback.
 
 ### Evidence classification
 
@@ -4884,7 +4884,7 @@ The source of flag 0x08 remains unresolved. Flag 0x02 is explicitly set by the s
 Evidence:
 - **Confirmed:** +0xD2 array contents and callback order in current FV_BB CmosPei.
 - **Confirmed:** 0xFFCF3441 sets/clears 0x1000 and sets 0x80 according to the final callback result.
-- **Confirmed for fresh local object:** the 0x1080 test is complementary to the 0x80000 CMOS bit-7 gate; the later +0x88 branch is skipped if the publication gate proceeds.
+- **Confirmed for fresh local object:** the 0x1080 test is complementary to the CMOS 0x8D bit-7-derived 0x80000 flag; it selects whether +0x88(4) runs before InstallPpi.
 - **Unknown:** semantic meaning of CMOS 0x8D bit 7 and source of flag 0x08 on non-fresh/reused objects.
 
 
@@ -5092,7 +5092,7 @@ The target-GUID lookup at `0xFFCF2C06` is the CmosPei entrypoint's initial `Loca
 - **Confirmed:** CmosPei's DEPEX PPI requirements are provided by NvramPei, ResetSystemPei, and PcdPeim.
 - **Confirmed:** target `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is not a DEPEX prerequisite.
 - **Confirmed:** the `BL=1` entrypoint branch performs its target lookup before registering the EndOfPei notification; the callback's own target lookup happens later if that notification is signaled.
-- **Inferred:** the pre-existing interface storage found by the second invocation is most simply explained as the object allocated and published by CmosPei on its first invocation, if that first invocation passed its publication gates. The three DEPEX providers are unrelated to the target PPI.
+- **Inferred:** the pre-existing interface storage found by the second invocation is most simply explained as the object allocated and published by CmosPei on its first invocation, if the first invocation allocated and initialized the fallback object and its InstallPpi call succeeded. The three DEPEX providers are unrelated to the target PPI.
 ## Correction: BL=1 is selected by RegisterForShadow, not GetBootMode (2026-12-28)
 
 Earlier branch notes incorrectly attributed the `EFI_UNSUPPORTED` status that sets BL=1 to `GetBootMode`. Re-reading the PEI Services slot and EFI_STATUS constant corrects both errors:
@@ -5118,7 +5118,7 @@ The previous correction identified the service as `RegisterForShadow` but retain
 
 ### Reconstructed CmosPei lifecycle
 
-1. **First invocation:** `RegisterForShadow(FileHandle)` returns `EFI_SUCCESS`; `BL=0`. CmosPei performs the ordinary target LocatePpi. If absent, it allocates and initializes its own object, evaluates the CMOS capability gates, and conditionally publishes `CCBF2786-CD6C-4308-BDFA-625870CEBF81` through its dynamic InstallPpi callback.
+1. **First invocation:** `RegisterForShadow(FileHandle)` returns `EFI_SUCCESS`; `BL=0`. CmosPei performs the ordinary target LocatePpi. If absent, it allocates and initializes its own object, runs the flag-dependent helper path, then attempts to publish `CCBF2786-CD6C-4308-BDFA-625870CEBF81` through its dynamic InstallPpi callback.
 2. **Second invocation after shadowing:** `RegisterForShadow(FileHandle)` returns `EFI_ALREADY_STARTED` (`0x80000014`); `BL=1`. CmosPei looks up the target PPI. If its first invocation published the PPI, this lookup can return the same CmosPei object; the second invocation then reinitializes that storage with its own constructor and registers the EndOfPei notification. It does not allocate another object or repeat the ordinary target InstallPpi path.
 3. **If the first invocation did not publish:** the second invocation's LocatePpi can fail. The `BL=1` branch still registers the EndOfPei notification but does not allocate/publish a replacement target PPI.
 

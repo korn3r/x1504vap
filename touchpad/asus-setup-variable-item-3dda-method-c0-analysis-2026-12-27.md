@@ -304,3 +304,42 @@ On a GUID match, the code branches to the routine's common exit at RVA `0x3E9`. 
 
 1. Search the firmware archive for GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` in stored GUID databases, PE/FFS payloads, and extracted disassemblies. A raw byte hit alone does not prove a producer; inspect code for `BuildGuidHob`/equivalent HOB construction.
 2. Disassemble helper routines `0x2C0`, `0x2D0`, `0x2E0`, `0x2F0`, and `0x300` plus their callers to characterize the fallback path without executing hardware I/O.
+
+
+## HOB GUID archive scan and fallback-path disassembly
+
+The uploaded follow-up scan searched the extracted firmware tree for the little-endian bytes of GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+
+### GUID scan interpretation
+
+- The scan reports `TOTAL_FILES_WITH_HIT=535`, but this is a raw file-hit count, not 535 independent modules. It includes nested extraction layers, aggregate volume/body images, PE image sections, and repeated representations.
+- In the main firmware volume, notable named module hits include:
+  - FFS 474 `AsusSetupReserveVariableItem`, body offset `0x20C4` (PE image section offset `0x20A8`);
+  - FFS 475 `AsusSetupDxeVariableItem`, body offset `0x91C` (PE image section offset `0x900`);
+  - FFS 471 `AsusSetupVariableItem`, expected reference at PE image section offset `0x3F30`.
+- The current scan is a byte-presence scan only. It does not show whether any candidate constructs a GUID Extension HOB, merely compares/consumes the GUID, or contains an unrelated copy. No HOB producer is confirmed.
+
+### Fallback path at RVA 0x393
+
+If the target GUID Extension HOB is not found, the routine enters a fallback sequence:
+- RVA `0x300` reads RFLAGS using `pushfq; pop rax`.
+- RVA `0x2F0` executes `CLI`.
+- The code saves the original IF bit (RFLAGS bit 9) in `BL`.
+- It reads a 32-bit value from I/O port `0x1808`, masks it to 24 bits, then repeatedly reads the same port.
+- It computes `(initial_value + 0x16B - current_value)` and tests bit 23. While the tested bit is clear, it executes `PAUSE` and repeats the port read.
+- On exit it restores the interrupt-enable state conditionally: `STI` if IF was originally set, otherwise `CLI`.
+- The helper at `0x2C0` is `PAUSE`; `0x2D0` is `RDTSC`; `0x2E0` is `STI`; `0x2F0` is `CLI`; `0x300` captures RFLAGS.
+
+**Important:** this is a port-I/O polling/wait sequence with temporary interrupt masking. The current dump does not identify the hardware function of port `0x1808`, prove that the poll completes on this platform, or show any port write. Do not execute or reproduce it in a runtime experiment.
+
+### Updated evidence status
+
+- **Confirmed:** the target HOB GUID occurs in multiple extracted firmware representations, including two adjacent ASUS setup-variable modules (FFS 474 and FFS 475).
+- **Not confirmed:** any producer of the GUID HOB. A GUID byte hit is not a producer callsite.
+- **Confirmed:** the no-HOB fallback reads I/O port `0x1808`, performs a bounded-looking counter comparison using a 24-bit-masked sample and constant `0x16B`, spins with `PAUSE`, and restores the original IF state.
+- **Unknown:** port `0x1808` register semantics, timeout units/clock source, and why this fallback is needed.
+- **Correction:** the fallback is more specific than the earlier description "port-0x1808 polling": it explicitly saves/restores interrupt-enable state and loops on the register value. No write to port `0x1808` appears in this shown path.
+
+### Next static step
+
+Inspect FFS 474 `AsusSetupReserveVariableItem` and FFS 475 `AsusSetupDxeVariableItem` around their GUID references. Determine whether either contains a HOB constructor (or an equivalent GUID HOB build routine) and whether its GUID reference is used as a producer or consumer. Do not infer this from the GUID occurrence alone.

@@ -75,7 +75,7 @@ The SMST/MM service-table offsets used by this image are consistent with the alr
 
 The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` explicitly include GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, corroborating their dependency on this SMM protocol.
 
-`GNVSmm` also contains the same GUID and an SMM protocol installation path (its interface/global is at `0x2188`). Whether this is a second provider instance for the same 75-byte object or a distinct instance of the same protocol contract remains unresolved.
+`GNVSmm` is a second implementation of the same mechanism. Its PE entrypoint is RVA `0x1290`; it has an MM dependency section and includes both a DXE-side NVS initialization path and an SMM-side path. Its DXE-side path allocates another 75-byte NVS block, populates the same offsets `+0x0D/+0x13`, writes the same `AsusGnvsVariable` pointer variable, installs the same DXE protocol GUID, and registers its own EndOfDxe callback (`0x14B4`). Its SMM-side path reads the variable and publishes the custom protocol with interface/global `0x2188`. The two modules therefore contain duplicate publisher/callback logic. Which implementation's allocation is ultimately referenced by the active DSDT and which protocol instance consumers obtain depends on dispatch/installation order, which has not yet been established.
 
 ## 5. Evidence boundaries
 
@@ -148,3 +148,8 @@ The EXBU Field list includes `BTDP` immediately before `TPME`. Counting all prec
 The corrected absolute address of `TPME` in the active boot is `0x73EFEF98 + 0x1B = 0x73EFEFB3`. The previously documented `0x73EFEFB2` was the address of `BTDP`, not `TPME`.
 
 This maps the shared protocol's observed structure offsets directly to AML field names and confirms a touchpad-adjacent role for EXBU through `TPME). It still does not map EXBU to main GNVS fields `TPDT`/`TPDM`, and the `TPME` notification branch does not prove a hardware enable/disable operation.
+
+
+### Duplicate publisher note
+
+`GNVS` (PE entrypoint RVA `0x370`, FFS file 160) and `GNVSmm` (PE entrypoint RVA `0x1290`, FFS file 279) are both present in `FV_MAIN_WRAPPER`. `GNVSmm` has an MM dependency section. Both images implement the 75-byte EXBU allocation, volatile variable publication, custom protocol publication, and EndOfDxe DSDT patch. The active DSDT address `0x73EFEF98` is consistent with one of these callbacks having patched EXBU, but this analysis has not established which image's buffer is active or whether both DXE protocol instances are installed. Preserve this as an explicit dispatch-order unknown.

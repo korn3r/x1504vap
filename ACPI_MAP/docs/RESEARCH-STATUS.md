@@ -829,3 +829,12 @@ Read-only extraction of the current active DSDT Field blocks confirms:
 **Evidence classification:** Confirmed — Field declarations and widths as disassembled from the active DSDT; calculated GNVS offsets follow the declared AML Field layout. Unknown — runtime values, all consumers, and semantic ownership of fields based only on their names.
 
 **Detailed evidence:** [Active DSDT Field-layout extraction](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-systemmemory-field-layout-extraction-2026-12-27) and [raw command output](../../touchpad/cmd-output.txt).
+
+
+## 4.67 Active DSDT touchpad-field reference scan (2026-12-27)
+
+A lexical scan of the active DSDT found two `TPDT` references and three `TPDM` references in the touchpad/I²C device code around lines 102193–102412. `TPDT` selects a branch for value `0x05` and is also tested for nonzero; `TPDM` selects behavior for zero/one and is tested again for zero. `FPTT/FPTM` references belong to two fingerprint-reader device blocks, not established touchpad control. The only `TPME` occurrence is at line 143187, immediately before `^^^^ATKD.IANE (0x6B)` at line 143189, consistent with the documented ATKD notification path.
+
+**Evidence classification:** Confirmed — textual references and their immediate ASL context. Observed — `TPME` is adjacent to ATKD notification 0x6B. Unknown — fully qualified namespace resolution and enclosing method identification; the scan's method parser failed to identify enclosing methods, so its method labels are not evidence. Zero lexical hits do not prove a field is unused.
+
+**Detailed evidence:** [Active DSDT field-reference analysis](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-field-reference-scan-2026-12-27).

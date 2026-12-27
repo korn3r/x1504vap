@@ -202,12 +202,14 @@ A separate DSDT route now identifies an ACPI-side trigger for the AsusWmiAtkDxeS
 
 **SMM receiver:**
 - AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB with handler RVA 0x15BC.
-- That handler reads FSMI from EXBU offset +0x0E and the input DWORD ALPR from +0x0F; selector values dispatch to internal helpers. The selector-1 route enters RVA 0x10FC; selector-2 enters RVA 0x12B0.
-- This matches the DSDT's MWGF writes of FSMI=1/2 and the value passed through ALPR.
+- That handler reads FSMI from EXBU offset +0x0E and the input DWORD ALPR from +0x0F. Selector 1 performs an inline SMM SetVariable for AsusFirstBootOrder (GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E, attributes 7, data size 4) using ALPR. Selector 2 calls helper RVA 0x10FC; selector 3 calls 0x12B0; selector 4 calls 0x13BC.
+- For MWGF Device ID 0x00010016, FSMI=1 causes the handler to store the supplied Arg1 in UEFI variable AsusFirstBootOrder. For Device ID 0x0006001F, FSMI=2 calls helper 0x10FC, which reads AsusManufactureVersion and AsusManufactureData using vendor GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E.
 
 **Important namespace distinction:** the DSDT also has a different root-scope \ASMI method near source line 133950. It writes a different SMCM field with command 0xCE; it is not \_SB.ASMI and is not the SMI-0xAB path above. The DBGR call to root ASMI(0xCF) is likewise separate. The ANVI code after its unconditional Return (0xFFFFFFFE) is unreachable and is not counted as a live ASMI callsite.
 
 **Windows exposure:** the archived WMI method inventory `touchpad/wmi-output.txt` lists `MWGF` among the methods of class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`). Prior PowerShell/CIM inventory records its method parameters as `Control_Flag`, `Device_ID`, and `result` (Boolean return). The method-specific `WmiMethodId` and parameter `ID` qualifiers were not captured. DSDT dispatches WMNB selector `0x4647574D` (`MWGF`); its first input DWORD (`IIA0`) is compared with Device IDs `0x00010016` and `0x0006001F`, and its second input (`IIA1`) is passed to `OFBD` in the first branch. This strongly suggests `Device_ID` maps to IIA0 and `Control_Flag` to IIA1, but the parameter ID qualifiers have not confirmed that ordering. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly found no literal MWGF or the two Device IDs; this is bounded to those artifacts.
+
+**Cross-use with the SMI 0xAA dispatcher:** the same AsusWmiAtkDxeSmmCoreBin image registers AsusSmmService callback key (0x96FA,2) with callback stub RVA 0x12A8; that stub tail-jumps to helper 0x10FC. The SMI-0xAB selector-2 branch also calls 0x10FC. This is confirmed code reuse: the SMI-0xAA callback and SMI-0xAB selector-2 path share the manufacturer-variable helper. The active DSDT contains no literal 0x96FA, and no producer of that request key has been identified; this does not prove that SMI 0xAA triggers SMI 0xAB. Helper 0x10FC accesses AsusManufactureVersion and AsusManufactureData, not ECW2.
 
 **Evidence boundary:** the ACPI method-dispatch-to-SMI-0xAB path is confirmed statically and MWGF is present in the Windows WMI method inventory. Whether MyASUS/AsusOptimization actually invokes it, and the meanings of Device IDs 0x00010016 / 0x0006001F, remain Unknown. No direct ECW2 address or command 0xC1 appears in this path so far.
 

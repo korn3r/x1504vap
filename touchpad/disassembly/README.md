@@ -51,16 +51,17 @@ Related analysis:
 
 ### Current evidence snapshot
 
-- NvramPei calls PEI Services `LocatePpi` (+`0x20`) with the target
-  AMI CMOS Access PPI GUID. This confirms consumption, not publication.
-- NvramPei also calls PEI Services `InstallPpi` (+`0x18`), but the
-  descriptor pointer and its GUID have not yet been resolved. The nearby
-  GUID Extension HOB has a different GUID and must not be confused with the
-  PPI descriptor.
-- CmosPei has an InstallPpi-shaped call, but the descriptor GUID decoded so
-  far is `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, not the target PPI GUID.
-- The provider of `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains
-  unresolved.
+- NvramPei and CmosPei both call PEI Services `LocatePpi` (+`0x20`) with
+  the target AMI CMOS Access PPI GUID. Both are confirmed consumers.
+- NvramPei calls `InstallPpi` (+`0x18`) with a two-entry descriptor list;
+  the GUIDs are `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` and
+  `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`. Neither is the target PPI.
+- CmosPei has an `InstallPpi` call with GUID
+  `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, also not the target PPI.
+- An exact-byte scan of `.data` sections for all 44 unique current FV_BB
+  IA-32 PEI images found the target GUID only in NvramPei and CmosPei.
+- The provider of `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unresolved.
+- See [the provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
 ## Finding an image in the archive
 
@@ -97,4 +98,4 @@ verify the image SHA-256.
 
 ## Current NvramPei InstallPpi trace
 
-The InstallPpi argument is now traced to a separate PEI Services `AllocatePool` call (`+0x4C`) requesting `0xAC` bytes, rather than to the nearby GUID HOB. The allocated block is initialized from static templates at VAs `0xFFCD484C` and `0xFFCD4858` and contains descriptor-shaped records plus an embedded object. Exact descriptor GUIDs remain unresolved. See [the allocation trace](../setup-protocol-provider/nvrampei-installppi-allocation-trace-2026-12-27.md).
+The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call (`+0x4C`) requesting `0xAC` bytes. Its two descriptor records and GUIDs are decoded; neither is the target CMOS Access PPI. See [the NvramPei descriptor analysis](../setup-protocol-provider/nvrampei-ami-cmos-ppi-installppi-candidate-2026-12-27.md).

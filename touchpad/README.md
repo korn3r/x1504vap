@@ -667,3 +667,8 @@ The 0x80000 publication-gate mask is a literal: the entry's original second argu
 ### CmosPei capability callbacks decoded (2026-12-28)
 
 The callback arrays used for capability initialization show that 0x10, 0x10000, and 0x20000 each include a constant-true callback (0xFFCF3BB6); 0x40000 is set unconditionally. The 0x80000 array contains only 0xFFCF3B29, which reads CMOS index 0x8D through ports 0x70/0x71 and returns bit 7. Thus, for the local initialization path, the hardware-dependent capability gate is specifically CMOS register 0x8D bit 7; its semantic meaning and actual boot-time value remain unknown. [Full callback-table decode](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-capability-callback-arrays-decoded-2026-12-28).
+
+
+### CmosPei secondary CMOS-status flags resolved (2026-12-28)
+
+The object+0xD2 callback list contains a constant-true callback followed by the same CMOS 0x8D bit-7 reader that supplies flag 0x80000. Helper 0xFFCF3441 sets flags 0x80 and 0x1000 when that CMOS bit is zero, and clears 0x1000 when it is one (the fresh local object starts zeroed, so 0x80 remains clear too). Consequently, on the fresh local-object path, the 0x1080 test is false whenever the mandatory 0x80000 test succeeds; if it is true, the mandatory gate fails earlier. The later +0x88 branch is therefore skipped on this path. Flag 0x08 remains unresolved; 0x02 is set on successful target-PPI reuse. [Detailed control-flow analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-secondary-cmos-status-flag-pair-0x80--0x1000-2026-12-28).

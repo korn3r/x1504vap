@@ -382,12 +382,12 @@ The writes at `0x65A5–0x65C5` are direct firmware writes to the GNVS bytes tha
 - **Confirmed (static firmware disassembly):** `AdvancedAcpiDxe` allocates an `EfiACPIMemoryNVS` page, stores the returned pointer in `0xC4F8`, and uses that pointer to patch the DSDT `GNVS` OperationRegion address and length.
 - **Confirmed (static firmware disassembly + active DSDT layout):** the same pointer is used for byte/word writes to GNVS offsets `0x40C` and `0x40D`, corresponding to `TPDT` and `TPDM`.
 - **Observed:** the source operands are writable `.data` locations `0xCB38` and `0xCB39`; the raw PE bytes at both locations are zero. The static disassembly references each individual source address as a load; no direct store to those exact locations has been identified.
-- **Unknown:** whether these globals are populated at runtime through indirect or external initialization, what values they contain when copied, and the exact callback/call path that reaches the field-population block.
+- **Unknown:** whether these globals are populated at runtime through indirect or external initialization, what values they contain when copied, and whether the static initializer successfully executes on a given boot. The static path from the PE entrypoint to the containing initializer is now identified.
 - **Not established:** a runtime MyASUS touchpad toggle writing these GNVS fields. The confirmed MyASUS path remains ATKD `DEVS(0x00100013,2)` -> `SPTP(2)` -> ECW2 command `0xC1`; this firmware initialization path is a separate boot-time GNVS population mechanism unless further evidence links them.
 
 ### Next static checks
 
-The PE section and raw-byte inspection is complete. Remaining static work is to trace any runtime initialization or indirect writes to the writable source globals and to establish the call path/timing of the GNVS population block. No reboot or hardware write is required.
+The PE section/raw-byte inspection and static entrypoint-to-initializer path trace are complete. Remaining work is to trace runtime initialization or indirect writes to the writable source globals, and to establish whether another component later overwrites the GNVS fields. No reboot or hardware write is required.
 
 ### AdvancedAcpiDxe source-data inspection (2026-12-27)
 
@@ -417,7 +417,7 @@ This corrects the earlier tentative description of the `0xCBxx` operands as poss
 - **Unknown:** whether these globals are subsequently populated at runtime, whether indirect writes occur, and what values are present when the GNVS population block executes.
 - **Not established:** that runtime `TPDT`/`TPDM` are zero. The raw image's initial bytes alone do not prove the values at the time of the GNVS writes.
 
-The earlier “Next static check” request to dump the PE sections and source bytes is complete. The remaining work is to trace any initialization or writes to the writable source globals and establish the call path/timing of the GNVS population block. No reboot or hardware write is required for that static analysis.
+The PE section/source-byte inspection and static call-path trace are complete. The remaining work is to identify any initialization or indirect writes to the writable source globals, and to check for later GNVS writers in other modules. No reboot or hardware write is required for that static analysis.
 
 
 ### Cross-check against the observed runtime GNVS values (2026-12-27)
@@ -434,3 +434,10 @@ A second scan of the complete tracked `AdvancedAcpiDxe` disassembly found:
 - The adjacent field stores listed above likewise occur in this same population block.
 
 This narrows the source of the runtime `TPDT=0x05` / `TPDM=0x00` observation: the extracted `AdvancedAcpiDxe` image does not show a second direct writer to those GNVS offsets or a direct store into the referenced `0xCBxx` source globals. It does not exclude indirect writes, another firmware module, or a later runtime component.
+
+
+### Static entrypoint-to-initializer path and cross-module audit (2026-12-27)
+
+The PE entrypoint at `0x434` calls `0x448` and then the main initialization routine at `0x20C8`. That routine allocates a `0xAA8`-byte stack frame and has its epilogue at `0x9C08–0x9C1B`. Within it, `0x22A9` calls the GNVS allocator at `0xAF98`; later, the same routine contains the field-copy block at `0x65A5–0x6687`. Thus the static path from the PE entrypoint to the routine containing the GNVS field writes is now established. This is static control-flow evidence, not proof that the firmware completed the path at runtime on a particular boot.
+
+The existing disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTableDxe`, and `PlatformWrapperDxe` were also inspected. The current scans found no direct `TPDT`/`TPDM` or `GNVS+0x40C/0x40D` writer in those modules. `PlatformInitAdvancedDxe`, `PolicyInitAdvancedDxe`, `PcdPeim`, `PciDynamicSetup`, `PlatformSetup`, and `DxeDgOpregionInit` were added to the candidate set; no direct touchpad-field literal/reference was found in the initial scan of those images. Absence of a direct literal match does not exclude indirect protocol/PCD/shared-structure writes. Full evidence and hashes: [cross-module audit](AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).

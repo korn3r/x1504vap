@@ -388,3 +388,6 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - `setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md` — verified FSP-S/backup PE32 payload hashes and InstallPpi wrapper locations for PcatSingleSegmentPciCfg2Pei, CpuMpPei, CpuFeaturesPei, and SiInitFsp; provider remains unknown.
 
 - 2026-12-28: Verified nested FSP-S PE32 payload paths and hashes for CpuMpPei, CpuFeaturesPei, and PcatSingleSegmentPciCfg2Pei; descriptor decoding is the next step. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+
+- `fsp-s-peim-full-disassembly-2026-12-28.md` — index of the complete CpuMpPei, CpuFeaturesPei, PcatSingleSegmentPciCfg2Pei, and SiInitFsp disassemblies already stored in the canonical object archive; includes current PPI descriptor decode status.

@@ -3357,3 +3357,49 @@ The generated JSONL is named `touchpad/pei-image-candidates-20261228.jsonl`, but
 Next triage priority: inspect the active-BB `CpuIoPei`, `CrbPei`, `EnhancePeiVariable`, and `PlatformInfoPei` images first, then the remaining new candidates. These modules are candidates only; no new target-PPI provider is established by the inventory.
 
 Current target status: provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains Unknown.
+
+
+## First active-FV_BB candidate triage from corrected inventory — 2026-12-28
+
+The canonical object archive contains full disassemblies for four high-priority candidates from the corrected inventory. This is preliminary call-site triage; descriptor GUIDs have not yet been decoded for the publisher candidates.
+
+### CpuIoPei
+
+Image SHA-256: `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`.
+
+- At `0xFFCF71FD`, the image contains an SIDT-based PEI Services wrapper and dispatches through table slot `+0x18` at `0xFFCF721D`.
+- An earlier routine calls this wrapper at `0xFFCF6CCD`; the wrapper supplies descriptor address `0xFFCF724C` and the PEI Services pointer.
+- This is a strong InstallPpi-shaped publisher candidate. The descriptor at `0xFFCF724C` and its GUID/interface still need decoding. It is not yet identified as the target provider.
+
+### CrbPei
+
+Image SHA-256: `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4`.
+
+- Routine `0xFFCCB8C3` obtains the PEI Services pointer with SIDT and calls table slot `+0x18` at `0xFFCCB8DF`.
+- A caller at `0xFFCCB9BA` reaches that wrapper after constructing a descriptor-like object: allocation result in EAX, flags `0x80000010` written at `[EAX]`, interface NULL at `[EAX+4]`, and the value in ESI written at `[EAX+8]`.
+- This is a dynamic InstallPpi-shaped registration path. The provenance and exact value of ESI, plus the descriptor layout/argument convention, need tracing before the GUID can be identified.
+- Another call at `0xFFCCB40E` uses a service-table-looking pointer in ESI and is followed by slot `+0x24` calls at `0xFFCCB419` and `0xFFCCB424`. This is a separate registration/notification sequence whose arguments still need decoding.
+- Additional wrappers at `0xFFCCB8E8` and `0xFFCCB915` dispatch through slots `+0x20` and `+0x28`; they are not InstallPpi by slot number alone.
+
+### PlatformInfoPei
+
+Image SHA-256: `e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad`.
+
+- At `0xFFC924F0`, a pointer returned by helper `0xFFC9274E` is used for slot `+0x18`.
+- EBX is passed as the descriptor argument; its initialization/provenance is not yet resolved. This is an InstallPpi-shaped candidate, not yet a validated target publisher.
+
+### EnhancePeiVariable
+
+Image SHA-256: `99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58`.
+
+- The two inspected SIDT-based calls at `0xFFCF478C` and `0xFFCF48C0` dispatch through slot `+0x24`, not InstallPpi slot `+0x18`.
+- They are NotifyPpi-shaped calls and are not evidence of publishing the target PPI.
+
+### Status and next steps
+
+- Observed: CpuIoPei, CrbPei, and PlatformInfoPei contain InstallPpi-slot-shaped paths whose descriptors still need decoding.
+- Observed: EnhancePeiVariable's inspected calls are slot `+0x24` notification paths, not InstallPpi.
+- Unknown: none of these three publisher candidates has yet been shown to publish `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- The generated inventory JSONL was not found at `touchpad/pei-image-candidates-20261228.jsonl` in the GitHub default branch during this pass. The summary counts and module list were therefore taken from the user's pasted output; exact JSONL path/hash reconciliation remains pending.
+
+Next: decode CpuIoPei's descriptor at `0xFFCF724C`, trace CrbPei's dynamic GUID source around `0xFFCCB9A7–0xFFCCB9BA`, and resolve the EBX descriptor argument in PlatformInfoPei. The target provider remains Unknown.

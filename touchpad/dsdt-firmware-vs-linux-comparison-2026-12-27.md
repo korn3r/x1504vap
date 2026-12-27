@@ -192,3 +192,33 @@ The kernel log independently confirms:
 The active DSDT binary SHA-256 remains `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`.
 
 **Next:** correlate each region's Field declarations and AML read/write callsites to determine actual consumers. In particular, keep the CPNV/Reserved placement separate from the ACPI NVS-backed regions. No direct writes to these regions are warranted.
+
+
+## Active DSDT SystemMemory Field-layout extraction (2026-12-27)
+
+The read-only extraction of `/tmp/ACTIVE_DSDT.dsl` is archived as [`touchpad/cmd-output.txt`](cmd-output.txt). It confirms the Field declarations below; it does not by itself identify all AML methods that read or write individual Field members.
+
+### GNVS
+
+- Active declaration: `0x73E57000`, length `0x0D1A` (same as the prior current-boot capture).
+- The primary `Field (GNVS, AnyAcc, Lock, Preserve)` contains the large GNVS layout.
+- Two additional Field overlays are present:
+  - `B1SC` at GNVS offset `0x20`, `B1SS` at `0x23` (lines 9021–9026).
+  - `B2SC` at GNVS offset `0x21`, `B2SS` at `0x24` (lines 9032–9037).
+- Touchpad-related fields occur in the primary layout after `Offset (0x3FA)`: `TPDT`, `TPDM`, `TPDB`, `TPDH`, `TPDS`, followed by `FPTT/FPTM`, `WTVX/WITX`, `GPTD`, `GDBT`, `UTKX`, and `SPTD` (lines 2060–2090). Counting the declared field widths from that explicit offset places `TPDT` at GNVS offset `0x40C` and `TPDM` at `0x40D`; with the active GNVS base, their corresponding SystemMemory addresses are `0x73E5740C` and `0x73E5740D`. This is a layout-derived address, not a live value read.
+
+### Other regions
+
+| Region | Active base / length | Field-layout observation |
+|---|---|---|
+| SANV | `0x73EFE598 / 0x01BC` | Large structured block beginning with `ASLB`, `IMON`, `IGDS`, `IBTT`, `IPAT`; field declaration spans lines 1534–1726. |
+| TPNV | `0x73E5D000 / 0x003F` | 23 declared members; the widths total 63 bytes, matching the region length. Includes `MXD1–MXD8`, `EBAS`, `DGVS`, `DGVB`, `HYSS`, and additional control/status fields (lines 3685–3709). |
+| CPNV | `0x73CE8000 / 0x0020` | The captured Field declaration exposes only one 8-bit member, `NTPB`, despite the 32-byte OperationRegion (lines 3723–3725). Remaining bytes are not described by this Field block. |
+| SBNV | `0x73E5E000 / 0x0008` | Eight one-byte members, `PIRA` through `PIRH`, exactly covering the declared 8 bytes (lines 9083–9092). |
+| PNVA | `0x73EFE198 / 0x037A` | Large structured block with PCI/port-like and other fields; declaration spans lines 10007–10385. Names alone do not establish ownership or semantics. |
+| ABNV | `0x73E42000 / 0x0016` | Eight members; declared widths total 22 bytes, matching the region length (lines 132748–132757). |
+| EXBU | `0x73EFEF98 / 0x004B` | 31 members; declared widths total 75 bytes, matching the region length. Includes `FADR`, `FSIZ`, `FSTA`, `FSFN`, `AMLA`, `FSMI`, and a one-byte field named `TPME` (lines 141337–141369). The presence of `TPME` here does not, by itself, prove that it is the same namespace object or consumer used by the previously documented `_Q0F` path; resolve its fully qualified name and callsites before connecting them. |
+
+### Scope and next step
+
+The extraction script's “References” section counts occurrences of the OperationRegion names and their base/length symbols; it does **not** enumerate references to every Field member. Therefore it is not evidence that these fields are unused. Next, search the active ASL for fully qualified and unqualified member references, especially GNVS touchpad fields (`TPDT`, `TPDM`, `TPDB`, `TPDH`, `TPDS`, `FPTT`, `FPTM`, `GPTD`, `SPTD`) and `EXBU.TPME`, then classify actual read/write callsites. No writes or runtime experiments against these SystemMemory regions are recommended from this static extraction alone.

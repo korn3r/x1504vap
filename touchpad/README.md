@@ -569,3 +569,18 @@ The constructor's +0xA2/+0xA6 callbacks set/clear bits in object DWORD +0x9E; +0
 ### CMOS selector-to-port dispatcher reconstructed (2026-12-28)
 
 CmosPei's generic helper uses a runtime descriptor array at object +0xD6 with WORD count +0xDA. Each 12-byte record contains output/input port WORDs, inclusive selector lower/upper bounds, and an optional callback pointer. The helper routes matching selectors through either callback dispatch or direct OUT/IN using those runtime port values. Concrete records are not initialized by the audited CmosPei constructor, so their values and provider-side origin remain unknown. [Descriptor ABI and selector routing](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmos-selector-to-port-dispatcher-and-descriptor-abi-recovered-2026-12-28).
+
+
+### CMOS port-descriptor initializer scan (2026-12-28)
+
+Added `tools/scan-cmos-port-descriptor-writers.py` to locate PEI image writes to the runtime port-descriptor fields `[object+0xD6]` and `[object+0xDA]`. The scanner groups simple base-register writes and emits instruction context; it does not prove register/object identity across a function. Run:
+
+```sh
+cd /home/u/code/x1504vap
+python3 touchpad/tools/scan-cmos-port-descriptor-writers.py \
+    --archive FW_DUMP/objdump-archive \
+    --inventory touchpad/pei-image-candidates-20261228.jsonl \
+    --output touchpad/cmos-port-descriptor-writers-20261228.jsonl
+```
+
+Upload the JSONL output to `touchpad/cmos-port-descriptor-writers-20261228.jsonl`. Prioritize candidates where the same base-register group has writes to both +0xD6 and +0xDA; then trace the base register and inspect the source of the descriptor array. A one-sided match is only a lead.

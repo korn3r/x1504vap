@@ -351,3 +351,8 @@ Full `llvm-objdump` outputs for FFS 471 `AsusSetupVariableItem`, FFS 474 `AsusSe
 ### AMI CMOS Access PPI: CmosPei interface-context trace (2026-12-28)
 
 The first target-PPI lookup at CmosPei `0xFFCF25A7` uses the PEI Services pointer from `[EBP+8]` and GUID `0xFFCF3D70`. After LocatePpi succeeds, CmosPei writes that PEI Services pointer into the first DWORD of the returned interface, then invokes interface offsets `+0xB6` and `+0xA2` before passing the same interface/context object to the HOB builder at `0xFFCF23DD`. The provider, original interface layout, and method semantics remain unknown. Details: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-target-interface-receiver-and-pei-services-context-2026-12-28).
+
+
+### AMI CMOS Access PPI: CmosPei context-table copy-back (2026-12-28)
+
+CmosPei helper \`0xFFCF23DD\` allocates the \`D5367802-B873-4C0F-B544-31B7CCF5C555\` GUID HOB, copies four count-bounded WORD tables from the located PPI context into HOB offsets \`0x24\`, \`0x48\`, \`0x1B2\`, and \`0x312\`, then rewrites the context's pointer fields at \`+0x70\`, \`+0x76\`, \`+0x7C\`, and \`+0x82\` to point to those HOB copies. The count fields are at \`+0x74\`, \`+0x7A\`, \`+0x80\`, and \`+0x86\`. The same helper publishes a separate PPI GUID \`5A6A93F4-2907-4A34-BD11-6CA8A0959E09\` with a NULL interface; it is not the target PPI. Provider identity remains unknown. See [detailed context-table trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-hob-copy-back-and-context-table-layout-2026-12-28).

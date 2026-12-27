@@ -3274,3 +3274,36 @@ The corrected recursive scan of the extracted `FV_FSP_S.dump` tree returned **14
 The next untriaged candidates are `HeciInit`, `HeciInitDxeFsp`, `PchInitDxeFsp`, and `SaInitDxeFsp`. The PEI/DXE suffixes in module names are preserved from the extracted firmware; a PE32 section alone does not establish that a module publishes PEI PPIs.
 
 Current target status: no provider identified for AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+
+## Further FSP-S PE32 triage — HECI and DXE-labelled payloads (2026-12-28)
+
+### HeciInit
+
+Image SHA-256: `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436`.
+
+The full 4,932-line normalized disassembly was checked for indirect calls through the PEI Services-table offsets relevant to PPI registration and notification. The observed calls include:
+
+- `0x366` and `0x385`: service-table slot `+0x24` (NotifyPpi-shaped call pattern).
+- `0x3E8`: service-table slot `+0x28` (not InstallPpi; this is a different PEI service slot).
+- Additional `+0x24` use appears in the later callback/event-processing path.
+
+No call through slot `+0x18` (InstallPpi) was found in the complete disassembly. Therefore no InstallPpi publisher is established for this HeciInit image. The presence of NotifyPpi calls does not make HeciInit a publisher of the target PPI.
+
+### DXE-labelled FSP payloads
+
+The following PE32 payloads were also checked in the canonical object archive:
+
+| Module | SHA-256 | Image characteristics / result |
+|---|---|---|
+| HeciInitDxeFsp | `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0` | x64 PE32 image; no direct indirect-call pattern matching PEI Services slots `+0x18`, `+0x24`, or `+0x28`. Not evidence of a PEI PPI publisher. |
+| PchInitDxeFsp | `f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817` | x64 PE32 image; no direct indirect-call pattern matching those PEI Services slots. Module is DXE-labelled; no PEI publisher established. |
+| SaInitDxeFsp | `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7` | x64 PE32 image; no direct indirect-call pattern matching those PEI Services slots. Module is DXE-labelled; no PEI publisher established. |
+
+These are bounded static-triage negatives, not proof that the modules contain no protocol or service interactions. In particular, the DXE-labelled payloads should not be treated as PEI PPI publishers merely because their firmware section is named PE32.
+
+### Updated status
+
+- Confirmed: HeciInit contains NotifyPpi-shaped calls but no direct InstallPpi slot-`+0x18` call in its complete normalized disassembly.
+- Observed: the three DXE-labelled FSP payloads are x64 images and show no direct calls matching the inspected PEI Services slots.
+- Unknown: provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.

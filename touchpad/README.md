@@ -460,3 +460,19 @@ TcgPei has one confirmed InstallPpi descriptor, GUID `05687F4A-3CA7-4D19-9BC5-E1
 - Neither module has an unresolved InstallPpi GUID in the reviewed current-image call inventory. Target provider remains `Unknown`.
 
 [Detailed call-chain and raw-data evidence](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#platforminitpostmem-and-siinitprememfsp-dynamic-descriptor-closure-2026-12-28).
+
+### Next provider-search scan: partial GUID fields across all PE/TE bodies
+
+Added `touchpad/tools/scan-pe-te-guid-field-fragments.py` to extend the earlier 145-object raw-section fragment scan to every unique PE/TE image body referenced by the full extraction manifest. It verifies SHA-256, deduplicates current/backup copies by image hash, and searches Data1/Data2/Data3/Data4 fragments in EFI and canonical byte order, including 16-bit stores. Two-byte hits may be noisy and are leads only.
+
+Run on the Linux extraction tree:
+
+```sh
+cd /home/u/code/x1504vap
+python3 touchpad/tools/scan-pe-te-guid-field-fragments.py \
+    --source-root /home/u/code/x1504vap315-all-extract \
+    --manifest FW_DUMP/objdump-archive/manifest.jsonl \
+    --output touchpad/cmos-ppi-guid-field-fragments-20261228.jsonl
+```
+
+Expected coverage is the unique PE/TE image set represented in the manifest; the script reports missing paths and hash mismatches separately. Upload the JSONL and console summary for triage. Do not treat isolated 2-byte matches as evidence of a provider.

@@ -384,3 +384,14 @@ The standard WMxx ABI is documented by the Linux ACPI-WMI interface: Arg0 is the
 The WMI0 MF11 family and MF30 family are distinct **function handlers within WGLN**, not separate top-level WMI method interfaces. MF11's `Arg2 == 0x11` check is the WGLN handler's function-ID test; it is not the `WM05.Arg2` slot selector. These are different argument scopes and must not be conflated.
 
 **Evidence status:** static AML dispatch structure plus local Windows CIM metadata and the standard WMxx ABI. No WMI0 method was invoked. This clarification does not identify which Windows process calls `MyFn1`, nor prove that MyASUS uses this WMI0 path.
+
+
+
+## 9. Relationship to the ATKD touchpad ECW2 command (2026-12-27)
+
+The MF11 `B0_4` path and the ATKD touchpad `SPTP` path use the same AML helper, `EC0.ECXT`, and the same ECW2 SystemMemory mailbox / `MUEC` serialization mechanism. They do **not** issue the same ECW2 command:
+
+- MF11 `B0_4` → `SBTL` issues command `0xC4` with a one-byte selector (`0` or `1`).
+- ATKD `DEVS` for Device ID `0x00100013` → `SPTP(2)` stages eleven bytes at EC RAM `0x0470–0x047A` and issues command `0xC1` with length `0x0B`.
+
+The numeric command IDs are distinct, and the payload formats and callers differ. Sharing the `ECXT` transport helper establishes a common mailbox mechanism, not common command semantics or a shared downstream handler. The `0xC1` touchpad analysis is maintained separately in [EC mailbox command 0xC1 analysis](../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md).

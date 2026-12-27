@@ -3728,3 +3728,42 @@ A GitHub code search for the exact disassembly patterns `[esi+0xA2]` and `[esi+0
 - **Unknown:** method names/prototypes and the meaning of the observed arguments.
 - **Unknown:** whether CmosPei's locally constructed callback structure at `0xFFCF2B37` is related to the returned target-PPI interface.
 - **Unknown:** target PPI provider remains unidentified.
+
+
+## CmosPei returned-interface initialization cross-reference (2026-12-28)
+
+A closer trace resolves part of the previously open relationship between the target-PPI output pointer and CmosPei's callback structure.
+
+In the second target lookup routine:
+
+- `0xFFCF2C06` calls PEI Services `LocatePpi()` with the target GUID.
+- On the branch at `0xFFCF2C5F–0xFFCF2C65`, the code loads the returned interface pointer from the local output slot into `EDX`.
+- It loads the current context pointer into `ECX).
+- `0xFFCF2C65` calls the local initializer at `0xFFCF2B37`.
+
+The initializer at `0xFFCF2B37` stores `ECX` into `[EDX]` and writes multiple local CmosPei function addresses into the structure addressed by `EDX`, including:
+
+| Structure offset | Function pointer written |
+|---:|---:|
+| `+0x20` | `0xFFCF2AF6` |
+| `+0x88` | `0xFFCF2975` |
+| `+0x8E` | `0xFFCF35F2` |
+| `+0x92` | `0xFFCF33C9` |
+| `+0x96` | `0xFFCF33F3` |
+| `+0xA2` | `0xFFCF2953` |
+| `+0xA6` | `0xFFCF2964` |
+| `+0xB6` | `0xFFCF2A26` |
+| `+0xBA` | `0xFFCF2A92` |
+
+This establishes that, on this branch, CmosPei itself initializes callback fields in the memory returned through the target-PPI `LocatePpi()` output parameter. Therefore the calls through `[interface+0xA2]`, `[interface+0xA6]`, and `[interface+0xB6]` must not automatically be interpreted as calls to provider-supplied method implementations. At least on this path, these fields are populated with CmosPei-local code addresses.
+
+This does **not** yet explain the provider's role or the allocation/lifetime/initial state of the returned memory. It also does not prove that every target-PPI lookup path runs this initializer before using the same offsets. The first lookup path at `0xFFCF25A7` invokes offsets `+0xB6` and `+0xA2` directly after lookup; its relationship to the initializer and any prior initialization remains to be traced.
+
+### Revised interpretation
+
+- **Confirmed:** the second CmosPei target-PPI lookup returns a pointer that is passed to CmosPei initializer `0xFFCF2B37`.
+- **Confirmed:** that initializer writes CmosPei-local callback addresses into offsets including `+0xA2`, `+0xA6`, and `+0xB6) of the returned object.
+- **Retracted / narrowed:** offsets `+0xA2` and `+0xB6` are not, by themselves, evidence of provider-implemented PPI methods. On the traced branch they are callback slots populated by CmosPei.
+- **Unknown:** who allocates/owns the returned object, what its initial contents are, and how the provider uses it.
+- **Unknown:** whether the first CmosPei lookup path receives an already initialized object or follows another initialization path.
+- **Still confirmed:** NvramPei calls the target interface at offsets `+0x04` and `+0x08); these are the strongest current leads to the provider-facing service methods, but their prototypes and semantics remain unnamed.

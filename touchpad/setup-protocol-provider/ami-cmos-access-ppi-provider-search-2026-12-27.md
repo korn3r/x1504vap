@@ -1318,3 +1318,12 @@ This is a confirmed single-entry InstallPpi descriptor and is not the target GUI
 
 The module is now fully accounted for with respect to the three direct callers of its InstallPpi wrapper. Continue with other PEIMs rather than repeating literal GUID searches in this image.
 
+## SmbiosPeim name lookup in objdump archive
+
+The user queried `FW_DUMP/objdump-archive/manifest.jsonl` for the literal module name `SmbiosPeim` in both `source_example` and `module`. The query returned no records.
+
+Classification:
+- Observed: the current archive manifest contains no record whose `source_example` or `module` field includes the literal string `SmbiosPeim`.
+- Unknown: whether the corresponding functionality exists under another module name, is located in a different firmware volume, or was not exported into the archive.
+- Do not infer that SMBIOS PEI functionality is absent from firmware. Next enumerate all archived images sourced from `FV_BB_AFTER_MEMORY_WRAPPER` and inspect their actual module names / PEI image records, rather than continuing to search for the absent literal name.
+

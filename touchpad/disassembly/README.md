@@ -148,3 +148,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - DEPEX decoded for current and backup `CmosPei` and `NvramPei`: `CmosPei` requires PPIs `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`, `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`, and `01F34D25-4DE2-23AD-3FF3-36353FF323F1`; `NvramPei` requires the latter two. `NvramPei` publishes the first GUID, confirming the direct dependency. The target CMOS Access PPI GUID is not in either DEPEX. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- DEPEX GUID refinement: `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is `EFI_PEI_PCD_PPI_GUID`; `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` is `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID` and is published by NvramPei. The remaining shared DEPEX GUID `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` remains unknown. AsusModuleToIntPeiWrapper's known 2AB86... lookup is not evidence of target CMOS Access PPI publication. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

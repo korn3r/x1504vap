@@ -82,3 +82,22 @@ Seven slot-+0x18 calls were inspected. The visible call sites obtain the receive
 2. Check whether the provider is in an image outside the current FV_BB IA-32 PEI set or whether it constructs the GUID dynamically.
 3. For each remaining plausible InstallPpi candidate, trace the PEI Services table pointer and the descriptor list rather than treating a raw slot-+0x18 call as proof.
 4. Only after a matching descriptor is identified should the provider be marked confirmed.
+
+
+## Exact GUID scan across FV_BB_BACKUP PEI data sections
+
+The backup FV_BB set contains 44 unique IA-32 TE PEI images, each with a .data section in the normalized archive. The same exact 16-byte GUID sequence was searched in all 44 .data sections.
+
+Results:
+
+- NvramPei backup image SHA-256 4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588: target GUID at .data offset 0xE0, VA 0xFF986724.
+- CmosPei backup image SHA-256 70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d: target GUID at .data offset 0x20, VA 0xFF9A5D70.
+- No exact target-GUID byte sequence found in the .data sections of the other 42 FV_BB_BACKUP PEI images.
+
+The backup FV_BB therefore reproduces the same consumer pattern as current FV_BB: the GUID is embedded in NvramPei and CmosPei, while no additional PEI module in this 44-image set contains the exact GUID in .data. This still does not rule out runtime construction or a provider in another volume.
+
+## Updated next steps
+
+1. Inspect other PEI-capable volumes, starting with FV_BB_AFTER_MEMORY_BACKUP and FV_BB1, for exact GUID bytes and plausible InstallPpi descriptor construction.
+2. Check the FSP_M / FSP_S TE images if the preceding volumes do not reveal a provider.
+3. For each candidate, establish the PEI Services table base and descriptor-list contents; raw slot +0x18 matches remain insufficient.

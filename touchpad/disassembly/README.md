@@ -145,3 +145,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - CmosPei current/backup comparison completed: both variants contain the target GUID at .data offset 0x20 and call LocatePpi with it at two code sites. Both variants publish only a separate PPI (GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09) through the inspected InstallPpi call. The provider remains unidentified; see the detailed comparison in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- DEPEX decoded for current and backup `CmosPei` and `NvramPei`: `CmosPei` requires PPIs `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`, `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`, and `01F34D25-4DE2-23AD-3FF3-36353FF323F1`; `NvramPei` requires the latter two. `NvramPei` publishes the first GUID, confirming the direct dependency. The target CMOS Access PPI GUID is not in either DEPEX. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

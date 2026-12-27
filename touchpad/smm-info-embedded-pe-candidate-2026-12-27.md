@@ -213,3 +213,55 @@ The 40,960-byte SMM_INFO candidate remains a distinct image: exact size/SHA comp
 3. Continue to treat absence of ASCII literals as bounded negative evidence only. Do not write to ECW2 or EC RAM to test the theory.
 
 No Windows experiment, reboot, or firmware write is required for this result.
+
+
+## ASUS SMM service and WMI/ATK core follow-up (2026-12-27)
+
+Two already-archived ASUS PE images were reviewed at instruction level. This remains static firmware analysis; no firmware writes or runtime experiments were performed.
+
+### AsusSmmService — structured message dispatcher
+
+Archive object:
+- FFS directory: `280 AsusSmmService`
+- PE image size: 7,168 bytes
+- SHA-256: `c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9`
+- Entry point RVA: `0x1340`
+
+Confirmed code observations:
+1. Function at RVA `0x1658` receives/uses a buffer through global pointer `0x2310`. It calls the interface function at `[protocol+0]` with the buffer and length `0x4B` (RVA `0x168e–0x169a`).
+2. It checks byte `buffer[8]` for `0xAA` (RVA `0x1677–0x167c`).
+3. It reads a DWORD at `buffer+0x23`, masks it with `0x0000FF00`, and requires `0x00009600` (RVA `0x16a5–0x16bb`).
+4. It reads three further DWORDs at offsets `+0x27`, `+0x2B`, and `+0x2F`. It walks a linked list rooted at global `0x2150`; entries are matched on DWORDs at node offsets `+0x10` and `+0x14`. A match calls the function pointer at node offset `+0x08` with the four-DWORD argument block (RVA `0x16c1–0x1712`).
+5. On a match, it writes the possibly updated first DWORD back to message offset `+0x23`; it clears the three DWORD fields at `+0x27`, `+0x2B`, and `+0x2F`. On no match it clears all four DWORD fields (RVA `0x1714–0x1777`).
+6. The entry-point path calls initialization code that performs SMM protocol lookups and installs callback-related state. The exact protocol semantics for every indirect interface call have not yet been resolved.
+
+Interpretation:
+- **Confirmed:** this image contains a callback dispatcher for a structured message format with a `0x9600` high-byte tag and an `0xAA` marker.
+- **Strong candidate:** given its FFS identity and initialization path, this is an ASUS SMM service/dispatch component worth prioritizing.
+- **Unknown:** whether the `0x9600` message format is the transport used by Windows/MyASUS, whether any registered callback maps to ACPI `ECW2`, and whether a callback handles command `0xC1`. No direct `ECW2`/`FE0D0700` reference was identified in the inspected code.
+
+This `0x9600` message signature is not the same thing as the ACPI mailbox command `0xC1`; do not conflate them. The earlier `0x9600` comparison and the `0x9603` value found in `FlashSmiSmm/header.bin` are related-looking evidence, but the exact relationship remains unproven.
+
+### AsusWmiAtkDxeSmmCoreBin — GUID and CMOS path, not yet ECW2
+
+Archive object:
+- FFS directory: `277 AsusWmiAtkDxeSmmCoreBin`
+- PE image size: 8,704 bytes
+- SHA-256: `149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e`
+- Entry point RVA: `0x1000`
+
+Confirmed code observations:
+1. The isolated `0xC1` byte hit is part of a GUID assembled on the stack at RVA `0x16b8–0x16f9`: `18A3C6DC-48C8-5EEA-A1C1-B53389F98999`. It is not, by itself, evidence of a command-`0xC1` handler.
+2. A path at RVA `0x1495–0x14e2` performs indexed I/O through ports `0x70/0x71` (CMOS/RTC index/data ports), selecting indices `0x09` and `0x08` and reading values. This is a separate path from the ECW2 SystemMemory mailbox.
+3. The disassembly uses UEFI protocol interfaces and ASUS-named UTF-16 data (including `AsusManufacturerVersion`, `AsusManufacturerData`, `AsusFirstBootOrder`, and `AsusSetupBackup`). The selected marker scan did not identify `ECW2`, `ECXT`, `WRAM`, `MUEC`, `FE0D0700`, or the known ASUS WMI/SMM GUID strings in this image.
+
+Interpretation:
+- **Confirmed:** the `0xC1` occurrence is embedded in the GUID above; the image also contains CMOS/RTC port I/O and ASUS UEFI data/protocol handling.
+- **Unknown:** the exact semantic identity of the constructed GUID and how this core module relates to the Windows-facing ATK WMI interface.
+- **Not established:** an ECW2 or EC RAM touchpad-control path in this module.
+
+### Updated priority
+
+1. Trace the `AsusSmmService` `0x9600` dispatcher backwards to its registration/transport interface and identify which module registers callback nodes (especially nodes matching `0x96xx`).
+2. Search the callback registrations and associated protocol GUIDs for cross-references to `AsusWmiAtkDxeSmmCoreBin`, the known ASUS WMI GUID family, and the SMM/NVS GUIDs already recorded in this research.
+3. Only after a callback or protocol cross-reference is established, test whether it reaches `ECW2`/command `0xC1`. Continue to avoid direct writes to `0xFE0D0700` or EC RAM.

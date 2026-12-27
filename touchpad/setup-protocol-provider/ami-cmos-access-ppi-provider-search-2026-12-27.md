@@ -4677,7 +4677,7 @@ This section supersedes earlier provisional statements that CmosPei only constru
 
 - Target GUID constant: `0xFFCF3D70`, already decoded as `CCBF2786-CD6C-4308-BDFA-625870CEBF81` (`EFI_PEI_CMOS_ACCESS_GUID`). The same pointer is passed to target-GUID `LocatePpi` at `0xFFCF25A7` and `0xFFCF2C06`.
 - Setup routine: `0xFFCF25DC`, with `EBX = ECX = local CMOS-access object` and `EDX = 0xFFCF3D70`.
-- The routine writes an embedded PPI descriptor into the object:
+- The routine copies the 16-byte GUID at `0xFFCF3D70` into object bytes +0x2C..+0x3B, and writes an embedded PPI descriptor into the object:
   - object +0x48: flags `0x80000010`;
   - object +0x4C: GUID pointer `0xFFCF3D70`;
   - object +0x50: interface pointer = object base (`EBX`).
@@ -4694,8 +4694,9 @@ This section supersedes earlier provisional statements that CmosPei only constru
 ### Object acquisition and control flow
 
 - `0xFFCF2BEC` first calls PEI Services `LocatePpi` (+0x20) for the target GUID at `0xFFCF3D70`.
-- If a local object must be initialized, the routine allocates `0xDC` bytes through PEI Services `AllocatePool` (+0x4C) at `0xFFCF2C47`, calls initializer `0xFFCF3BE0`, then calls the AMI-prefix constructor `0xFFCF2B37` at `0xFFCF2C65` and descriptor/setup routine `0xFFCF25DC` at `0xFFCF2C6E`.
-- The caller at `0xFFCF26C7` obtains boot-mode state through PEI Services +0x74, calls `0xFFCF2BEC`, and on the non-notify path performs the object flag checks before invoking object +0x20 at `0xFFCF281A`.
+- If `LocatePpi` returns success and the caller's mode byte (`BL`) is clear, the routine reuses the located interface and returns it without running the local constructor.
+- If `LocatePpi` returns a nonzero status and `BL` is clear, it allocates `0xDC` bytes through PEI Services `AllocatePool` (+0x4C) at `0xFFCF2C47`, calls initializer `0xFFCF3BE0`, then calls the AMI-prefix constructor `0xFFCF2B37` at `0xFFCF2C65` and descriptor/setup routine `0xFFCF25DC` at `0xFFCF2C6E`. This is the confirmed local fallback construction path.
+- The caller at `0xFFCF26C7` obtains a status through PEI Services +0x74, derives the mode byte, and calls `0xFFCF2BEC`. When `BL` is clear, it performs the object flag/capability checks and can invoke object +0x20 at `0xFFCF281A`; when `BL` is set, this caller takes a separate NotifyPpi (+0x24) path for GUID pointer `0xFFCF3DD0` instead of reaching the +0x20 callback. The semantic meaning of `BL` and the object flag bits remains Unknown.
 - The same +0x20 callback can be present on a previously located compatible object; therefore the precise runtime branch depends on whether LocatePpi returned an existing interface or the local allocation path was taken. The local allocation path is independently confirmed to build the target descriptor and route it to InstallPpi.
 
 ### Evidence classification

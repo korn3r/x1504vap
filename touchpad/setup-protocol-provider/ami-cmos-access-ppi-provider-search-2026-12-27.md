@@ -967,3 +967,22 @@ The candidate records for `NvramPei` and `CmosPei` remain dynamic/unresolved in 
 These are not new evidence of the target provider. Prior function-level analysis already established that the inspected CmosPei InstallPpi call publishes a different GUID with a NULL interface, while NvramPei's dynamic descriptor list publishes other GUIDs. The target PPI provider remains Unknown.
 
 The next useful step is not another literal-GUID scan. It is to inspect the remaining dynamic/unresolved candidate call sites in the active FV_BB image, beginning with SetupVariablePei, then the CMOS/NVRAM-adjacent initialization paths. For each candidate, validate the PEI Services table provenance, follow the descriptor pointer back to its construction site, and decode the GUID after all writes/copies. Do not classify a slot-offset match as InstallPpi until the call base is proven to be the PEI Services table.
+
+
+
+### SetupVariablePei dynamic-wrapper candidate resolved (active FV_BB)
+
+Image: `SetupVariablePei`, SHA-256 `09c1554c2da6dfbc50fb53c644cf4b6045e81adc5d98ec0f7706a5e80056df52`.
+
+The candidate at `0xFFC91537` is a real call through the PEI Services table's `InstallPpi` slot:
+- The function obtains the PEI Services pointer using the IDTR-base idiom.
+- It loads the service table pointer, then calls `[PEI Services + 0x18]`.
+- The descriptor argument is selected by the caller at `0xFFC91503` / `0xFFC9150A` and passed through helper `0xFFC9151B`.
+
+The selected static descriptors are in `.data`:
+- Descriptor `0xFFC91574`: Flags `0x80000010`, GUID pointer `0xFFC91554`, interface `NULL`. GUID bytes resolve to `DA549F2B-B2ED-43A2-B24D-C36767A8CF27`.
+- Descriptor `0xFFC91580`: Flags `0x80000010`, GUID pointer `0xFFC91564`, interface `NULL`. GUID bytes resolve to `A09B1A0C-690C-4D48-A898-A12C9426D706`.
+
+Neither descriptor publishes AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The selection depends on the boot-mode value obtained in the preceding helper; the exact semantic names of these two PPIs are not assigned here.
+
+This closes the SetupVariablePei candidate as a confirmed non-target InstallPpi path. It does not resolve the target provider.

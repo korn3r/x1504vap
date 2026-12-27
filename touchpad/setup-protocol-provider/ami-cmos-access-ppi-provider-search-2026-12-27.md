@@ -1130,3 +1130,23 @@ This is a triage result, not a proof that the module cannot publish the target P
 The user's directory inventory found these relevant PEI modules in current FV_BB and backup FV_BB: `NvramPei`, `CmosPei`, `EnhancePeiVariable`, and `SetupVariablePei`. The corresponding FV_MAIN_WRAPPER tree contains later-phase modules including `CmosSmm`, `NvramSmm`, `NvramDxe`, `CmosDxe`, `SmiVariable`, `AsusGlobalVariable`, and several variable-item DXE modules. These DXE/SMM modules are not direct PEI InstallPpi candidates, but may be useful later for understanding the CMOS backend and handoff.
 
 The name-based inventory is only a prioritization aid; module names do not establish PPI publication or execution order.
+
+
+### EnhancePeiVariable: confirmed consumer of NvramPei's Variable2 PPI
+
+A focused disassembly check resolves the module's role more precisely.
+
+- Image SHA-256: `99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58`.
+- The helper at `0xFFCF5334` recovers the PEI Services pointer using SIDT / `[IDTR.Base - 4]`, then calls slot `+0x20` (LocatePpi) at `0xFFCF535B`.
+- The GUID argument is the data-section address `0xFFCF5E3C` (first 16 bytes of the .data payload).
+- Those bytes decode to `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`, EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID.
+- This is the same PPI GUID published by NvramPei's confirmed InstallPpi call at `0xFFCD301F`.
+- The whole-archive InstallPpi candidate output has no candidate record for EnhancePeiVariable, and the target AMI CMOS Access GUID scan has no hit in its image.
+
+Updated classification:
+- Confirmed: EnhancePeiVariable consumes EFI_PEI_READ_ONLY_VARIABLE2_PPI through LocatePpi.
+- Confirmed cross-module relationship: NvramPei publishes that PPI; EnhancePeiVariable locates it.
+- Observed: no InstallPpi candidate was emitted for EnhancePeiVariable by the whole-archive candidate scanner.
+- Not established: any publication of AMI CMOS Access PPI by EnhancePeiVariable.
+
+This finding makes EnhancePeiVariable a downstream variable-service consumer rather than a leading candidate for the missing CMOS Access PPI publisher. The earlier triage note above should be read with this refinement: its status is no longer merely an unclassified variable-related PEIM.

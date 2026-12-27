@@ -235,3 +235,8 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 - SmbiosPeim (SHA-256 89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83): confirmed LocatePpi (+0x20) and GetHobList (+0x30) service paths; no confirmed InstallPpi path identified.
 - PcdRecoveryPei (SHA-256 542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7): confirmed GetHobList (+0x30) path; no confirmed InstallPpi path identified.
 - FwKeyHobPei (SHA-256 ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f): confirmed InstallPpi at 0x4CC with descriptor 0x750, GUID 1173BB16-E2CE-42E9-957F-376B43639440 and NULL interface; not the CMOS Access PPI. See provider-search report.
+
+### Additional PEI publication / notification paths
+
+- AmiTcgPlatformPeiAfterMem (SHA-256 3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a): confirmed InstallPpi at 0x3CC with descriptor 0x7B90, GUID 890C2CEF-43C8-4209-A78D-AE14AA1798B4, non-NULL interface; not the CMOS Access PPI.
+- PlatformInitPostMem (SHA-256 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70): confirmed NotifyPpi wrapper at 0x680; calls at 0x392C and 0x3936 register separate descriptors for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6 with callbacks 0x29B1 and 0x2A14. See provider-search report.

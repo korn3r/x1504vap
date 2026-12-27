@@ -178,3 +178,38 @@ python3 touchpad/tools/disassemble-pissmmcpu.py \\
 ```
 
 Upload `/tmp/x1504-pissmmcpu-inspection.txt` to `touchpad/`. This is a read-only static-analysis step; no reboot or runtime interaction is needed.
+
+## Follow-up: independent PiSmmCpuDxeSmm PE inspection (2026-12-27)
+
+The actual FFS 274 PiSmmCpuDxeSmm PE32 image section was independently disassembled. This is a separate 82,432-byte image, not the previously carved 40,960-byte SMM_INFO candidate.
+
+- FFS directory: 274 PiSmmCpuDxeSmm
+- PE32 image section: 82,432 bytes
+- SHA-256: e276b7cdf8495bb904a23a56d6f1e0bbceddc7b6310a79b97f0ca9cab2fb09fe
+- Machine: AMD64
+- Sections: .text RVA 0x1000 (size 0xDBC3), .rodata RVA 0xF000, .data RVA 0x10000, plus data, .xdata, and .reloc sections.
+- Full disassembly and marker scan: touchpad/x1504-pissmmcpu-inspection.txt.
+
+### Confirmed static observations
+
+1. The image contains SMM entry/exit machinery. At RVA 0x10E9 and 0x152F the code executes RSM. The entry path around 0x1150 saves general-purpose and segment registers, IDTR/GDTR, control/debug registers, and FPU/SIMD state, calls an internal dispatcher, restores state, and returns with IRETQ.
+2. The image performs privileged CPU setup and management: reads/writes MSRs, manipulates CR0/CR3/CR4, loads descriptor/task registers, and contains page-table management routines. These are consistent with a CPU SMM infrastructure module.
+3. Other code accesses platform/CPU registers and chipset mechanisms, including 0xCF8/0xCFC PCI configuration I/O and an MMIO/firmware register path around 0xFE1000E8. These observations do not identify an ASUS EC mailbox transaction.
+4. The selected literal marker scan found no occurrences of SMM_INFO, SmmResourceConfigProtocol, ECW2, ECXT, WRAM, MUEC, FE0D0700, 0xC1, SwSmi, or SmiHandler in the PE image bytes.
+
+### Interpretation and limits
+
+- **Confirmed:** this FFS 274 PE image implements CPU/SMM entry/exit and CPU-state management routines.
+- **Strongly inferred:** it is the low-level CPU SMM infrastructure component expected from the PiSmmCpuDxeSmm FFS identity.
+- **Not established:** whether a particular internal routine is the dispatch target for any ASUS platform SMI, or whether the image is the component that services ECW2.
+- **Negative evidence (bounded):** the selected ASCII marker scan did not find ECW2/ECXT/WRAM/MUEC or command-0xC1 literals. This does not exclude computed addresses, indirect protocol calls, binary GUID references, or an ECW2 handler in another module.
+
+The 40,960-byte SMM_INFO candidate remains a distinct image: exact size/SHA comparison already ruled out identity with the FFS 274 PE32 image. Its SMM_INFO record parser should not be attributed to PiSmmCpuDxeSmm based on the current evidence. The new inspection therefore narrows the interpretation: FFS 274 is the CPU/SMM substrate; the 40,960-byte candidate is a separate ISRD-compatible SMM_INFO consumer/installer candidate; neither has been identified as the ECW2 command-0xC1 handler.
+
+### Updated next steps
+
+1. Stop treating the 40,960-byte candidate as a PiSmmCpuDxeSmm identity candidate; keep it separate and preserve its ISRD-compatible SMM_INFO classification.
+2. Search other platform-specific SMM modules and their protocol/SMI registration paths for indirect access to 0xFE0D0700 or a handler that consumes command 0xC1. Prioritize ASUS WMI/ATK SMM modules and any modules that consume the shared ASUS NVS protocol, rather than spending further time on generic CPU state-save code.
+3. Continue to treat absence of ASCII literals as bounded negative evidence only. Do not write to ECW2 or EC RAM to test the theory.
+
+No Windows experiment, reboot, or firmware write is required for this result.

@@ -158,25 +158,28 @@ Evidence classification:
 - Confirmed: neither GUID is target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
 
 
-## Additional TE-volume GUID scan
+## Expanded TE-image GUID scan across firmware volumes
 
-The exact target GUID was also searched in the raw .data section files available for the following TE-image groups:
+The exact 16-byte target GUID sequence was searched in the raw .data and .text section payloads for 144 unique TE image objects across these volume groups:
 
-- FV_BB1: 9 unique TE images.
-- FV_FSP_S: 3 unique TE images.
+| Volume group | Unique TE images | .data scanned | .text scanned | Target GUID hits |
+|---|---:|---:|---:|---|
+| Current FV_BB | 44 | 44 | 44 | CmosPei, NvramPei in .data only |
+| FV_BB_BACKUP | 44 | 44 | 44 | CmosPei, NvramPei in .data only |
+| FV_BB_AFTER_MEMORY_WRAPPER + BACKUP | 23 | 23 | 23 | None |
+| FV_FSP_M + BACKUP | 16 | 16 | 16 | None |
+| FV_BB1 + BACKUP, FV_FSP_S + BACKUP, FV_FSP_T + BACKUP | 17 | 17 | 17 | None |
+| Total | 144 | 144 | 144 | Only the four CmosPei/NvramPei current/backup copies |
 
-Eleven .data section payloads were available and scanned; no target GUID occurrence was found. The FV_BB1 Volume Top File TE image had metadata/disassembly but its raw .data section file was not present in the archive, so it was not included in the byte scan.
+Important section-index detail: raw section filenames use their position in the TE section list. Some images have a .rodata section before .data, so their data file is 02_.data.bin rather than 01_.data.bin. This was the reason the first attempt did not find the FSP_M C5BC image's data section. The corrected scan includes it.
 
-Raw .data section payloads for FV_BB_AFTER_MEMORY_BACKUP and FV_FSP_M objects were not available at the expected archive section paths during this pass. Those groups are not covered by this negative result and remain open.
+For the two FSP_M C5BC images:
+- Current image SHA-256 f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc: .data is section index 2, raw size 224 bytes; no target GUID hit.
+- Backup image SHA-256 33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412: .data is section index 2, raw size 224 bytes; no target GUID hit.
 
-## Updated bounded search status
+The exact target GUID sequence was not found in any scanned .text section. In .data, it was found only in CmosPei and NvramPei, in both current and backup FV_BB images.
 
-Exact target-GUID byte scans completed:
-- Current FV_BB: 44/44 .data sections; hits only in CmosPei and NvramPei.
-- FV_BB_BACKUP: 44/44 .data sections; hits only in CmosPei and NvramPei.
-- FV_BB1 + FV_FSP_S: 11 available .data sections scanned; no hits; one FV_BB1 image's raw .data payload unavailable.
-
-The target PPI provider is still unresolved. The strongest next data sources are the raw TE sections for FV_BB_AFTER_MEMORY_BACKUP and FV_FSP_M, followed by any PEI image in those volumes that constructs a descriptor list dynamically.
+This is a bounded literal-byte scan of the listed TE image sections. It does not cover PE32/PE32+ images outside these TE sets, relocation-generated values, dynamically assembled GUIDs, or data external to the image.
 
 
 ## Exact GUID scan of FV_BB and FV_BB_BACKUP .text sections
@@ -272,3 +275,10 @@ This GUID appears in three independently decoded roles:
 - SbPei registers a NotifyPpi descriptor for the same GUID at 0xFFCB04FD (descriptor 0xFFCB10C4).
 
 This cross-module producer/notification relationship independently validates that the SIDT / [IDTR.Base - 4] idiom recovers the PEI Services table pointer. It also confirms that the decoded descriptor addresses are being interpreted as real PPI/notification descriptors. The shared GUID is not the target AMI CMOS Access PPI.
+
+
+## Updated bounded search conclusion
+
+Across the 144 unique TE images scanned, the only literal target-GUID copies are the two known consumer copies in CmosPei and NvramPei, plus their backup-volume equivalents. No other scanned TE image contains the target bytes in .text or .data.
+
+This substantially narrows the provider search but does not prove that the provider is absent from the firmware. Remaining possibilities include a PE32/PE32+ PEIM outside the scanned TE set, a dynamically assembled or copied GUID, a descriptor sourced from a HOB/PCD or external data structure, or a provider hidden in a different image format/volume not represented by these TE objects.

@@ -101,3 +101,38 @@ At all three sites, the code loads the second argument register `RDX` from globa
 Added [inspect-asus-iosec-3dda-candidate.sh](tools/inspect-asus-iosec-3dda-candidate.sh). It verifies the FFS 476 PE32 body SHA-256, dumps raw bytes around `0x1900–0x1A80`, and extracts disassembly references to globals `0x1A28`, `0x19A0`, `0x1A60`, and the three candidate call sites. Run it on Gentoo and upload the output as `touchpad/x1504-asus-iosec-3dda-detail.txt`.
 
 No runtime protocol invocation, EC access, NVS write, or Windows reboot is involved.
+
+## Correction: AsusIoSecInterface call-slot identification (2026-12-27)
+
+The follow-up PE disassembly and EFI table layout resolve the earlier ambiguity. The previous classification of AsusIoSecInterface calls through [RAX+0xA8] as candidate protocol-installation calls was incorrect.
+
+### EFI table pointer identification
+
+- At RVA 0x3F4, the module obtains the pointer at SystemTable + 0x60 and saves it at global RVA 0x1A48.
+- In the EFI System Table layout, SystemTable + 0x60 is BootServices; therefore global 0x1A48 is the EFI_BOOT_SERVICES pointer, not an SMM protocol interface pointer.
+- EFI_BOOT_SERVICES + 0x50 is CreateEvent; +0xA8 is RegisterProtocolNotify; +0x140 is LocateProtocol.
+
+### Three calls are protocol-notification registrations
+
+The calls through [RAX+0xA8] are preceded by CreateEvent calls through [RAX+0x50]. Their argument patterns match the standard Boot Services APIs:
+
+- CreateEvent(Type=0x200, NotifyTpl=0x10, NotifyFunction=<callback>, NotifyContext=0, Event=&global_0x1A28).
+- RegisterProtocolNotify(ProtocolGuid, EventHandle=global_0x1A28, Registration=&global_0x1A60).
+
+The three RegisterProtocolNotify sites use direct GUID pointers: RVA 0x4B3 uses GUID at 0x1950; RVA 0x15B4 uses GUID at 0x1900; RVA 0x15FD uses GUID at 0x1930. The event handle is populated by the immediately preceding CreateEvent call; it is not a pointer to a GUID.
+
+### The 3DDA GUID is used by a separate LocateProtocol call
+
+The 3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823 bytes are at RVA 0x19A0 (not 0x1990; the earlier offset referred to the preceding GUID). A separate code path at RVA 0xCC1-0xCD6 sets RCX=&GUID_at_0x19A0, EDX=0, R8=&local_interface_output, then calls [BootServices+0x140]. This matches EFI_BOOT_SERVICES.LocateProtocol(ProtocolGuid, Registration=NULL, Interface=&output).
+
+Thus AsusIoSecInterface is confirmed as a consumer of the 3DDA protocol through Boot Services LocateProtocol. It is not shown to be the 3DDA provider by these three notification registrations.
+
+### Revised evidence classification
+
+Confirmed (static): global 0x1A48 is populated from EFI_SYSTEM_TABLE + 0x60; the +0x50 calls are CreateEvent; the +0xA8 calls are RegisterProtocolNotify; notifications are registered for GUIDs at 0x1950, 0x1900, and 0x1930; the GUID at 0x19A0 is passed to BootServices.LocateProtocol at 0xCD6.
+
+Not established: the provider of 3DDA; the behavior of the three notification callbacks beyond their registration addresses; any relationship between 3DDA and ECW2 (0xFE0D0700) or ECXT command 0xC1.
+
+The earlier highest-priority provider lead wording for AsusIoSecInterface is superseded. Do not count its +0xA8 calls as installation candidates.
+
+Raw follow-up outputs: [x1504-3dda-relocations.txt](x1504-3dda-relocations.txt) and [x1504-3dda-init-followup.txt](x1504-3dda-init-followup.txt).

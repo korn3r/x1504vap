@@ -3730,44 +3730,35 @@ A GitHub code search for the exact disassembly patterns `[esi+0xA2]` and `[esi+0
 - **Unknown:** target PPI provider remains unidentified.
 
 
-## CmosPei returned-interface initialization cross-reference (2026-12-28)
+## CmosPei target-PPI lookup versus local callback-object allocation (2026-12-28)
 
-A closer trace resolves part of the previously open relationship between the target-PPI output pointer and CmosPei's callback structure.
+A stack/data-flow recheck corrects the earlier interpretation of the initializer at `0xFFCF2B37`.
 
-In the second target lookup routine:
+In the second target-PPI lookup routine:
 
-- `0xFFCF2C06` calls PEI Services `LocatePpi()` with the target GUID.
-- On the branch at `0xFFCF2C5F–0xFFCF2C65`, the code loads the returned interface pointer from the local output slot into `EDX`.
-- It loads the current context pointer into `ECX).
-- `0xFFCF2C65` calls the local initializer at `0xFFCF2B37`.
+1. `0xFFCF2C06` calls PEI Services `LocatePpi()` for target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The output pointer argument is the local at `[ESP+0x10]).
+2. On the success branch at `0xFFCF2C39`, CmosPei calls PEI Services slot `+0x4C` (`AllocatePool`), requesting `0xDC` bytes and passing the **same local address** `&[ESP+0x10]` as the allocation-output pointer.
+3. After successful allocation, the code loads the newly allocated pointer from `[ESP+0x10]` into `EDX`, places the current context pointer in `ECX`, and calls local initializer `0xFFCF2B37` at `0xFFCF2C65`.
+4. The initializer stores `ECX` at `[EDX]` and populates the newly allocated `0xDC)-byte object with CmosPei-local callbacks.
 
-The initializer at `0xFFCF2B37` stores `ECX` into `[EDX]` and writes multiple local CmosPei function addresses into the structure addressed by `EDX`, including:
+Therefore the object initialized at `0xFFCF2B37` is **not proven to be the interface pointer returned by LocatePpi**. The output local is reused by AllocatePool, replacing the located interface pointer with the new allocation pointer before the initializer runs. The target PPI's returned interface pointer is not shown being passed to this initializer on this branch.
 
-| Structure offset | Function pointer written |
-|---:|---:|
-| `+0x20` | `0xFFCF2AF6` |
-| `+0x88` | `0xFFCF2975` |
-| `+0x8E` | `0xFFCF35F2` |
-| `+0x92` | `0xFFCF33C9` |
-| `+0x96` | `0xFFCF33F3` |
-| `+0xA2` | `0xFFCF2953` |
-| `+0xA6` | `0xFFCF2964` |
-| `+0xB6` | `0xFFCF2A26` |
-| `+0xBA` | `0xFFCF2A92` |
+### What remains established
 
-This establishes that, on this branch, CmosPei itself initializes callback fields in the memory returned through the target-PPI `LocatePpi()` output parameter. Therefore the calls through `[interface+0xA2]`, `[interface+0xA6]`, and `[interface+0xB6]` must not automatically be interpreted as calls to provider-supplied method implementations. At least on this path, these fields are populated with CmosPei-local code addresses.
+- **Confirmed:** CmosPei successfully looks up the target PPI on this path before allocating its local callback object.
+- **Confirmed:** CmosPei allocates a separate `0xDC)-byte object and populates it with local callbacks.
+- **Confirmed:** the allocated object's offsets `+0x04` and `+0x08` are set to `0xFFCF31E5` and `0xFFCF3671`, respectively.
+- **Confirmed:** those two local handlers perform byte I/O through common helper `0xFFCF2E10`: direction `1` performs `IN AL,DX` and stores to the output buffer; direction `0` reads from the input buffer and performs `OUT DX,AL`.
+- **Not established:** these local handlers are the methods at offsets `+0x04` and `+0x08` of the target PPI interface returned by LocatePpi.
+- **Not established:** the target PPI provider, the reason its presence gates this allocation path, or how the located interface is used on the other branch.
 
-This does **not** yet explain the provider's role or the allocation/lifetime/initial state of the returned memory. It also does not prove that every target-PPI lookup path runs this initializer before using the same offsets. The first lookup path at `0xFFCF25A7` invokes offsets `+0xB6` and `+0xA2` directly after lookup; its relationship to the initializer and any prior initialization remains to be traced.
+### Separate first-lookup path
 
-### Revised interpretation
+The first target-PPI lookup at `0xFFCF25A7` still obtains an interface pointer and calls offsets `+0xB6` and `+0xA2` after writing the caller-supplied value to `[interface]`. This is a distinct code path from the `AllocatePool`/initializer branch above. Its receiver provenance, object layout, and callback initialization history remain unresolved. Do not merge the two paths without additional data-flow evidence.
 
-- **Confirmed:** the second CmosPei target-PPI lookup returns a pointer that is passed to CmosPei initializer `0xFFCF2B37`.
-- **Confirmed:** that initializer writes CmosPei-local callback addresses into offsets including `+0xA2`, `+0xA6`, and `+0xB6) of the returned object.
-- **Retracted / narrowed:** offsets `+0xA2` and `+0xB6` are not, by themselves, evidence of provider-implemented PPI methods. On the traced branch they are callback slots populated by CmosPei.
-- **Unknown:** who allocates/owns the returned object, what its initial contents are, and how the provider uses it.
-- **Unknown:** whether the first CmosPei lookup path receives an already initialized object or follows another initialization path.
-- **Still confirmed:** NvramPei calls the target interface at offsets `+0x04` and `+0x08); these are the strongest current leads to the provider-facing service methods, but their prototypes and semantics remain unnamed.
+### Revised status
 
+The Read/Write behavior of CmosPei-local functions `0xFFCF31E5` and `0xFFCF3671` is confirmed for the separately allocated object. Their relationship to the target PPI interface is **Unknown**. NvramPei's target-PPI calls at offsets `+0x04` and `+0x08` remain confirmed interface calls, but their implementation and semantics are not yet established by this callback table.
 
 ## Correction: NvramPei extended calls are PEI FFS services, not target-PPI methods (2026-12-28)
 
@@ -3811,58 +3802,34 @@ The extended calls at `+0x38`, `+0x68`, and `+0x40` are now removed from the tar
 Reference: UEFI Platform Initialization Specification, PEI Services Table and FFS service definitions: https://uefi.org/specs/PI/1.8A/V1_Services_PEI.html
 
 
-## CmosPei populates the target-PPI object's Read/Write handlers (2026-12-28)
 
-The initializer at `0xFFCF2B37` writes the following function pointers into the object returned by the target-GUID `LocatePpi()` call. The pointer data flow is direct: the returned interface pointer is loaded into `EDX`, the context pointer into `ECX`, and the initializer stores `ECX` at `[EDX]` before populating callback slots.
 
-| Object offset | Function pointer | Role established from code |
-|---:|---:|---|
-| `+0x04` | `0xFFCF31E5` | CMOS read handler |
-| `+0x08` | `0xFFCF3671` | CMOS write handler |
-| `+0x0C` | `0xFFCF2DAF` | Helper callback; semantics not named |
-| `+0x10` | `0xFFCF325C` | Helper callback; semantics not named |
-| `+0x14` | `0xFFCF39FA` | Helper callback; semantics not named |
-| `+0x18` | `0xFFCF391C` | Helper callback; semantics not named |
-| `+0x20` | `0xFFCF2AF6` | Internal callback |
-| `+0x24` | `0xFFCF2848` | Internal callback |
-| `+0x88` | `0xFFCF2975` | Internal callback |
-| `+0x8E` | `0xFFCF35F2` | Internal callback |
-| `+0x92` | `0xFFCF33C9` | Internal callback |
-| `+0x96` | `0xFFCF33F3` | Internal callback |
-| `+0x9A` | `0xFFCF36F5` | Internal callback |
-| `+0xA2` | `0xFFCF2953` | Internal callback |
-| `+0xA6` | `0xFFCF2964` | Internal callback |
-| `+0xAA` | `0xFFCF286A` | Internal callback |
-| `+0xAE` | `0xFFCF2880` | Internal callback |
-| `+0xB6` | `0xFFCF2A26` | Internal callback |
-| `+0xBA` | `0xFFCF2A92` | Internal callback |
+## CmosPei target-PPI lookup versus local callback-object allocation (2026-12-28)
 
-### Read handler at +0x04
+A stack/data-flow recheck corrects the earlier interpretation of the initializer at `0xFFCF2B37`.
 
-Function `0xFFCF31E5` receives:
-- object/context pointer at `[EBP+0x08]`;
-- 16-bit location at `[EBP+0x0C]`;
-- output buffer pointer at `[EBP+0x10]`.
+In the second target-PPI lookup routine:
 
-It sets `EDX=1` and calls common helper `0xFFCF2E10` for the direct path. In that helper, direction value `1` selects an `IN AL, DX` operation and stores the byte to the caller's output buffer. For locations at or above `0x1000`, the handler uses mapping helper `0xFFCF2D79` and bit/field helper `0xFFCF311B`.
+1. `0xFFCF2C06` calls PEI Services `LocatePpi()` for target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The output pointer argument is the local at `[ESP+0x10]).
+2. On the success branch at `0xFFCF2C39`, CmosPei calls PEI Services slot `+0x4C` (`AllocatePool`), requesting `0xDC` bytes and passing the **same local address** `&[ESP+0x10]` as the allocation-output pointer.
+3. After successful allocation, the code loads the newly allocated pointer from `[ESP+0x10]` into `EDX`, places the current context pointer in `ECX`, and calls local initializer `0xFFCF2B37` at `0xFFCF2C65`.
+4. The initializer stores `ECX` at `[EDX]` and populates the newly allocated `0xDC)-byte object with CmosPei-local callbacks.
 
-### Write handler at +0x08
+Therefore the object initialized at `0xFFCF2B37` is **not proven to be the interface pointer returned by LocatePpi**. The output local is reused by AllocatePool, replacing the located interface pointer with the new allocation pointer before the initializer runs. The target PPI's returned interface pointer is not shown being passed to this initializer on this branch.
 
-Function `0xFFCF3671` has the same argument layout. It sets `EDX=0` before calling common helper `0xFFCF2E10). In that helper, direction value `0` selects a byte from the caller's input buffer and emits it with `OUT DX, AL). For locations at or above `0x1000`, the handler uses the same mapping and bit/field helpers.
+### What remains established
 
-### Meaning for NvramPei
+- **Confirmed:** CmosPei successfully looks up the target PPI on this path before allocating its local callback object.
+- **Confirmed:** CmosPei allocates a separate `0xDC)-byte object and populates it with local callbacks.
+- **Confirmed:** the allocated object's offsets `+0x04` and `+0x08` are set to `0xFFCF31E5` and `0xFFCF3671`, respectively.
+- **Confirmed:** those two local handlers perform byte I/O through common helper `0xFFCF2E10`: direction `1` performs `IN AL,DX` and stores to the output buffer; direction `0` reads from the input buffer and performs `OUT DX,AL`.
+- **Not established:** these local handlers are the methods at offsets `+0x04` and `+0x08` of the target PPI interface returned by LocatePpi.
+- **Not established:** the target PPI provider, the reason its presence gates this allocation path, or how the located interface is used on the other branch.
 
-The two target-PPI interface calls previously identified in NvramPei are therefore consistent with the Read and Write callbacks populated by CmosPei:
+### Separate first-lookup path
 
-- `0xFFCD23BD`: calls interface offset `+0x04), passing location `0x8238` and a one-byte output buffer.
-- `0xFFCD23C6`: calls interface offset `+0x08), passing location `0x8238` and a null input pointer.
+The first target-PPI lookup at `0xFFCF25A7` still obtains an interface pointer and calls offsets `+0xB6` and `+0xA2` after writing the caller-supplied value to `[interface]`. This is a distinct code path from the `AllocatePool`/initializer branch above. Its receiver provenance, object layout, and callback initialization history remain unresolved. Do not merge the two paths without additional data-flow evidence.
 
-The first call's output byte is subsequently tested; a value of `1` reaches the port-`0xCF9` reset-request path. The second call's null buffer and its exact effect require further path analysis; do not infer its semantics from the argument alone.
+### Revised status
 
-### Important boundary: object initializer versus PPI provider
-
-**Confirmed:** CmosPei populates the returned object with the Read/Write handlers and multiple additional local callbacks.
-
-**Not established:** the PEIM that originally installs the target PPI GUID, who allocates/owns the returned object, and whether the object is a shared workspace intentionally completed by CmosPei. The local handler implementation being in CmosPei does not identify the upstream PPI publisher.
-
-This substantially narrows the provider investigation: the target PPI appears to supply or expose the object/context slot that CmosPei fills with a callback interface. The actual Read/Write callback code is in CmosPei, while the upstream publisher remains **Unknown**.
+The Read/Write behavior of CmosPei-local functions `0xFFCF31E5` and `0xFFCF3671` is confirmed for the separately allocated object. Their relationship to the target PPI interface is **Unknown**. NvramPei's target-PPI calls at offsets `+0x04` and `+0x08` remain confirmed interface calls, but their implementation and semantics are not yet established by this callback table.

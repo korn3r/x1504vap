@@ -1877,3 +1877,13 @@ The exported WMI Operational EVTX was parsed into CSV/XML in `touchpad/ASUS-rese
 An event 5860 at 03:17:31.154 +03:00 records a temporary `ROOT\\WMI` subscription query `SELECT * FROM AsusAtkWmiEvent`, client PID 3776. The executable name is not present and must not be inferred from the PID. Four earlier event 5858 records (01:39:53–01:40:40 +03:00) show failed `IWbemServices::ExecMethod` attempts to `root\\WMI: AsusAtkWmi_WMNB::DEVS`, client PID 5388, result `0x8004102F`; these are unrelated in time to the 03:19 capture and are not the known successful DEVS touchpad toggle calls.
 
 No WMI Operational record in this export names WMI0 `MyWMIMethodClass` / `MyFn1` or the WMI0 GUID family during the experiment. Full event/timeline analysis: [touchpad/wmi-etw-capture-2026-12-27.md](../../touchpad/wmi-etw-capture-2026-12-27.md).
+
+
+
+### Interactive WMI Activity ETW action capture (2026-12-27 06:50 +03:00)
+
+A second direct `logman` capture was performed while the touchpad was toggled ON -> OFF -> ON and Platform Profile was changed Quiet -> Balanced -> Performance -> Quiet. The ETW session used `Microsoft-Windows-WMI-Activity` ({1418EF04-B0B4-4623-BF7E-D74AB47BBDAA}), level 5, `KeywordsAny=0xFFFFFFFF`. Session start/stop succeeded, the expected ETL was created, and `tracerpt` read it. However, the ETL contains only the two ETW session metadata records and zero WMI Activity provider events (zero lost events). The same result occurred in the earlier idle preflight; do not repeat the unchanged capture configuration.
+
+Process snapshots show `AsusOptimization.exe`, its `AsusOptimizationStartupTask.exe` child, `AsusAppService.exe`, `AsusMyASUS.exe`, `AsusSwitch.exe`, `AsusSwitchAgent.exe`, `AsusSwitchNet.exe`, `AsusOSD.exe`, two `WmiPrvSE.exe` instances, `WMIRegistrationService.exe`, `ipfsvc.exe`, and `ipf_uf.exe` present at the recorded action markers. The ASUS process set was already present before tracing. Snapshot presence is not API-call evidence and cannot attribute any action to a process.
+
+**Evidence status:** the action sequence and process inventories are recorded; no WMI Activity provider event was captured. **Unknown:** the process and API path behind either action class. This negative ETW result does not prove that WMI was not used. Full timeline, trace decode, and snapshot analysis: [touchpad/wmi-etw-capture-2026-12-27.md](../../touchpad/wmi-etw-capture-2026-12-27.md).

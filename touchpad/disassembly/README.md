@@ -178,3 +178,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Whole-archive descriptor decode: 239 InstallPpi slot-offset candidates produced 66 statically decoded descriptors, 87 unresolved dynamic/non-immediate arguments, and 86 descriptor addresses outside mapped image sections. No decoded descriptor publishes AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. NvramPei/CmosPei candidates remain dynamic and require call-site-specific validation. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- SetupVariablePei candidate 0xFFC91537 validated as a PEI Services InstallPpi call. It selects one of two static descriptors (GUIDs DA549F2B-B2ED-43A2-B24D-C36767A8CF27 and A09B1A0C-690C-4D48-A898-A12C9426D706); neither is AMI CMOS Access PPI. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

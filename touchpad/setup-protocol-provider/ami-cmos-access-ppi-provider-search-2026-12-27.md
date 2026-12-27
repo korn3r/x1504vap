@@ -4307,3 +4307,26 @@ This is deliberately a ranking scan, not a provider detector. A base-register gr
 A separate repository code-search check for direct 0x70/0x71 port instructions surfaced HpetTimerDxe, SbRun, and the already-known CmosDxe backend. The two newly inspected objects are x64 DXE images, not PEI provider evidence. This shows that direct CMOS-port access exists elsewhere in the firmware, but it does not establish that the PEI PPI provider uses direct I/O; it may delegate to a shared helper or another firmware service.
 
 Status remains: **Unknown** — no provider has been identified. The new scan is the next discriminating static pass; no Windows reboot or runtime capture is needed at this stage.
+
+
+## Review of AMI interface initializer scan output (2026-12-28)
+
+Input: touchpad/ami-cmos-interface-initializers-20261228.jsonl (122 result rows; source inventory contained 152 unique PEI-candidate images).
+
+### Interpretation and false-positive controls
+
+The first scan output is a triage list, not a set of interface candidates. Its method-slot writes are grouped by base register across an entire image, not within a proven function or object-initialization block. Consequently, seeing all offsets +0x04 through +0x1C for a register does not establish one EFI_CMOS_ACCESS_INTERFACE object: unrelated structures and different register lifetimes are aggregated. The scan output itself does not preserve register data-flow identity between writes.
+
+The initial cmos_port_instruction_leads field also overcounted unrelated I/O because it included generic IN/OUT instructions through DX. Review of representative hits shows:
+- SiInitPreMemFsp has generic port-I/O helpers and accesses involving dynamically derived ports (including offsets around 0x76/0x77); the observed instructions do not establish CMOS ports 0x70/0x71.
+- IntelGraphicsPeim accesses VGA ports such as 0x3C4 and PCI configuration space around 0xCFC; these are not CMOS evidence.
+- StatusCodePei and Volume Top File contain serial/other port activity, not a demonstrated CMOS backend.
+- Volume Top File also contains an explicit 0xCF9 reset-port operation, which is not the CMOS index/data pair.
+
+The scanner was corrected in commit 8181e99c: generic IN/OUT through DX is no longer counted as a CMOS lead. The renamed output field explicit_cmos_port_instruction_leads now records only instructions with an explicit immediate operand of 0x70 or 0x71. This stricter check can miss computed port values, so absence remains a bounded negative result, not proof that no CMOS access exists.
+
+### Candidate disposition
+
+No image in the reviewed top-ranked rows is confirmed as the AMI CMOS Access PPI provider. In particular, SiInitPreMemFsp and IntelGraphicsPeim are not promoted based on whole-image slot aggregates or unrelated I/O. The current scan has not yet established a single initialized object with callable methods at the documented offsets and an InstallPpi descriptor referencing CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+Evidence status: **Observed** broad slot-write and I/O instruction matches; **Rejected as CMOS evidence** the reviewed VGA, serial, reset-port, and dynamically derived unrelated I/O examples; **Unknown** provider. Next work should be function/object-level data-flow analysis around likely PEI interface initializers and their InstallPpi descriptors, not further ranking by whole-image counts.

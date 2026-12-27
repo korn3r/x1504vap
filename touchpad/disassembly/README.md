@@ -175,3 +175,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Added `tools/decode-pei-installppi-descriptors.py` to decode statically addressed PPI descriptors from whole-archive InstallPpi candidates. It resolves descriptor/GUID pointers against archived PE/TE sections; dynamically built descriptors remain explicitly unresolved.
+
+
+- Whole-archive descriptor decode: 239 InstallPpi slot-offset candidates produced 66 statically decoded descriptors, 87 unresolved dynamic/non-immediate arguments, and 86 descriptor addresses outside mapped image sections. No decoded descriptor publishes AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. NvramPei/CmosPei candidates remain dynamic and require call-site-specific validation. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

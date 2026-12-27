@@ -270,3 +270,52 @@ This establishes that `CmosPei` is not shown inventing the selector arrays itsel
 - **Not established:** whether the resulting HOB was present in the user's observed boot, or whether `CmosDxe` executed its fallback-provider branch on that boot.
 
 The PI specification's `CreateHob` signature and semantics are documented in the UEFI PI Specification 1.8A, Volume I, section 4.4.2.
+
+
+## Selector values decoded: 0x1230–0x1233 address CMOS index 0x46 bits 0–3
+
+The `CmosPei` data section contains the exact first HOB array at VA `0xFF9A5DF4` (data-section file offset `0xA4`). Its count is initialized to `0x11` (17) and the 17 little-endian WORD entries are:
+
+`0000, 8200, 8208, 8210, 8218, 8220, 8228, 8418, 8790, 83F0, 83F8, 83E8, 8238, 1230, 1231, 1232, 1233`
+
+Thus the four ReadyToBoot selectors are explicitly present at indices 13–16 of the HOB selector table.
+
+The `CmosDxe` dispatcher at RVA `0x1350` decodes each matched 16-bit entry as:
+- CMOS/field index: `(entry >> 3) & 0x1FF`;
+- bit position: `entry & 7`.
+
+For the four entries:
+| Selector | Decoded index | Bit |
+|---|---:|---:|
+| `0x1230` | `0x46` | 0 |
+| `0x1231` | `0x46` | 1 |
+| `0x1232` | `0x46` | 2 |
+| `0x1233` | `0x46` | 3 |
+
+The dispatcher passes index `0x46` and the selected bit value to helper `0x1268). The field-update path reaches helper `0x1150`, which accepts CMOS indices in the `0x40–0xB2` range and invokes the low-level descriptor helper `0xF6C`. The descriptor table maps index `0x46` to callback `0x20E8`, which uses CMOS index/data ports `0x70/0x71`.
+
+In the ReadyToBoot callback at RVA `0x718`, the calls for selectors `0x1230–0x1233` each pass `R8B=0`. The `+0x10` method enters the selector dispatcher in write mode. Therefore, when this callback's condition is satisfied, its static code path requests clearing bits 0–3 of CMOS register/index `0x46` (with the implementation's normal read/modify/write and policy checks).
+
+This is a substantially narrower and more concrete result than merely saying the protocol has CMOS access. It does **not** identify the semantic meaning of CMOS register `0x46`, nor prove the ReadyToBoot callback executed on the user's boot.
+
+## Upstream PEI PPI GUID used by CmosPei
+
+The `CmosPei` IA32 TE image's `.data` section contains a 16-byte GUID at data offset `0x20), corresponding to VA `0xFF9A5D70` in the `FV_BB_BACKUP` image:
+
+`CCBF2786-CD6C-4308-BDFA-625870CEBF81`
+
+The PEI code passes this GUID pointer to `LocatePpi` through PEI Services slot `+0x20` (including the call around VA `0xFF9A4C06`). On successful lookup, the module invokes methods on the returned PPI and uses its interface/context when constructing the private CMOS HOB.
+
+The PPI provider has not yet been identified. A GitHub text search did not return another textual GUID occurrence; this is not a negative result for binary section data. The next provider search must scan raw firmware bytes for little-endian GUID bytes:
+
+`86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81`
+
+### Evidence classification update
+
+- **Confirmed:** the HOB selector array contains `0x1230–0x1233` as its final four entries.
+- **Confirmed:** the CmosDxe selector decoder maps those entries to CMOS index `0x46`, bits 0, 1, 2, and 3.
+- **Confirmed:** the CmosDxe low-level path for index `0x46` uses the descriptor callback for CMOS ports `0x70/0x71`.
+- **Confirmed:** the ReadyToBoot path passes zero for all four bit operations and enters the write-mode dispatcher.
+- **Conditional / not runtime-proven:** if the ReadyToBoot callback executes and its status condition is met, it requests clearing those four CMOS bits.
+- **Unknown:** semantic meaning of CMOS index `0x46`, runtime callback execution, and the PEI PPI provider for GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- **Not established:** any relation to ECW2, EC RAM, SMM command `0xC1`, or MyASUS Platform Profile switching.

@@ -202,8 +202,8 @@ A separate DSDT route now identifies an ACPI-side trigger for the AsusWmiAtkDxeS
 
 **SMM receiver:**
 - AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB with handler RVA 0x15BC.
-- That handler reads FSMI from EXBU offset +0x0E and the input DWORD ALPR from +0x0F. Selector 1 performs an inline SMM SetVariable for AsusFirstBootOrder (GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E, attributes 7, data size 4) using ALPR. Selector 2 calls helper RVA 0x10FC; selector 3 calls 0x12B0; selector 4 calls 0x13BC.
-- For MWGF Device ID 0x00010016, FSMI=1 causes the handler to store the supplied Arg1 in UEFI variable AsusFirstBootOrder. For Device ID 0x0006001F, FSMI=2 calls helper 0x10FC, which reads AsusManufactureVersion and AsusManufactureData using vendor GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E.
+- That handler reads FSMI from EXBU offset +0x0E and the input DWORD ALPR from +0x0F. Selector 1 calls SMM SetVariable for AsusFirstBootOrder (GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E, attributes 7, data size 4) using ALPR as the four-byte data. The code then writes 1 to ALPR without checking the SetVariable status. Selector 2 calls helper RVA 0x10FC; selector 3 calls 0x12B0; selector 4 calls 0x13BC.
+- For MWGF Device ID 0x00010016, FSMI=1 causes the handler to attempt to write the supplied Arg1 to UEFI variable AsusFirstBootOrder; the returned ALPR value is set to 1 without checking the SetVariable status, so persistence is not confirmed by that return value. For Device ID 0x0006001F, FSMI=2 calls helper 0x10FC, which reads AsusManufactureVersion and AsusManufactureData using vendor GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E.
 
 **Important namespace distinction:** the DSDT also has a different root-scope \ASMI method near source line 133950. It writes a different SMCM field with command 0xCE; it is not \_SB.ASMI and is not the SMI-0xAB path above. The DBGR call to root ASMI(0xCF) is likewise separate. The ANVI code after its unconditional Return (0xFFFFFFFE) is unreachable and is not counted as a live ASMI callsite.
 

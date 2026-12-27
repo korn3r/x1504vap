@@ -3593,3 +3593,29 @@ The complete normalized disassembly contains 413 call instructions and no SIDT i
 The archive metadata for SHA-256 `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae` identifies a TE IA32 image with PEI subsystem 11, image base `0xFFC7FFD0`, entry-point RVA `0x644`, and `.text` base VA `0xFFC801F0`. The calculated entry-point VA is `0xFFC80614`. The normalized disassembly at that address is `EB FE` (`jmp 0xFFC80614`), an infinite self-loop. The following address `0xFFC80620` begins a separate code region containing substantial executable content.
 
 This entry-point/disassembly relationship is anomalous and remains unexplained. It may reflect a module-specific entry stub, image interpretation/relocation issue, or a code region not intended to be invoked as a normal PEIM entry point; no explanation is selected without further evidence. Consequently, the earlier absence of SIDT and direct slot-`+0x18` calls must not be used to exclude this image from the provider search. The module remains **Unknown / requires format and entry-point validation**.
+
+
+## Additional corrected-inventory module audit (2026-12-28)
+
+The 44-hash delta between the corrected inventory and the earlier InstallPpi-candidate JSONL was expanded by module/FV. Most rows are current/backup copies or modules already examined. The following previously under-documented module families were checked using their normalized archive disassemblies.
+
+| Module | SHA-256 | Observed PEI service / result | Assessment |
+|---|---|---|---|
+| `CpuPei` (FV_BB_AFTER_MEMORY_WRAPPER) | `37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0` | Calls service-table slot `+0x34` at image offset `0x382` (CreateHob) and slot `+0x30` at `0x493` (GetHobList). No InstallPpi slot `+0x18` path found. | Not a confirmed publisher. |
+| `BiosGuardPolicyOverride` | `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9` | Observed calls through service-table slots `+0x20` and `+0x24`, consistent with LocatePpi and NotifyPpi. No `+0x18` InstallPpi call found. | Consumer/notification path, not a confirmed publisher. |
+| `AsusTopSwapPeiFaultTolerance` (FV_BB1_BACKUP) | `a08ec62a2f0545e95643c544d5844d1cbdb96cf0335141bed8e092e84735b052` | SIDT-based service-table recovery; call through slot `+0x34` at `0xFFFDCD2B` (CreateHob). No InstallPpi slot `+0x18` path found. | HOB path, not a confirmed publisher. |
+| `FvBb1Pei` (FV_BB1_BACKUP) | `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d` | Observed service-table calls at `+0x20`, `+0x24`, and `+0x28`, consistent with LocatePpi, NotifyPpi, and GetBootMode. No InstallPpi slot `+0x18` call found. | Consumer/notification path, not a confirmed publisher. |
+| `E039988B-0F21-4D95-AE34-C469B10E13F8` (FV_FSP_S) | `b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4` | SIDT is used to save/restore a context field via global pointer `0xFED00148`; the helper does not recover the PEI Services table. Code validates FSP data structures and ADLU/PD_M / PD_S tags. No InstallPpi path identified. | FSP context/validation logic; no provider evidence. |
+| `AsusHeader` (FV_BB) | `c459818bf74389b6825b6f0ba116a86130fec17e619e2cd1f78ec5146988e686` | 12-line normalized stub, no calls. | No publisher evidence. |
+
+### FSP-T entry-point disassembly correction
+
+The FSP-T TE image (`5B94E419-C795-414D-A0D4-B80A877BE5FE`, SHA-256 `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`) has `ImageBase=0xFFC7FFD0`, `EntryPoint RVA=0x644`, and `.text RVA=0x220`. Therefore the entry-point VA is `0xFFC80614`, and its offset within `.text` is `0x424`. The full normalized disassembly shows `EB FE` (`jmp $`) at `0xFFC80614`, immediately after a `ret` at `0xFFC80613`.
+
+The pre-existing `primary-entry.asm` and `backup-entry.asm` files start at section-relative offset `0x644`, which corresponds to primary VA `0xFFC80834` / backup VA `0xFF932834`, not to the TE entry-point RVA `0x644`. Those files are useful disassemblies of a later code range but are mislabeled if interpreted as entry-point disassemblies. The earlier conclusion that the true TE entry-point VA contains a self-loop remains supported by the full-section disassembly; the section-relative entry files must not be used to reinterpret that address.
+
+The parent FFS file `7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D` contains the TE image and a sibling 224-byte raw section `70BCF6A5-FFB1-47D8-B1AE-EFE5508E23EA` carrying the `ADLUPD_T` payload documented separately. The relationship between this PEI-subsystem TE image and the raw payload is not fully traced. The self-loop does not by itself prove whether the image is intentionally disabled, reached only through another entry, or affected by a module-specific loading convention.
+
+### Delta reconciliation status
+
+The 44 SHA delta rows resolve into a small number of module families and current/backup variants. The new audits above did not identify an AMI CMOS Access PPI publisher. The FSP-T image remains unresolved as a module-role question, but its direct InstallPpi evidence is still negative. The provider for `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains **Unknown**.

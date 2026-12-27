@@ -500,3 +500,31 @@ Validated active-table object locations:
 The `SPTP` ASCII occurrences are not OperationRegion declarations. The method declaration is identified from the preceding AML `MethodOp` byte `0x14` and package-length encoding. The call-site occurrence is a separate NameString. The extractor reports raw four-character occurrences as candidates; object classification above uses the surrounding validated bytes and disassembly context.
 
 This establishes the active-table source offsets for the principal objects. The same full-coverage/zero-mismatch procedure is still required for the BIOS FFS DSDT before cross-table offset comparisons are accepted.
+
+
+## BIOS FFS DSDT iASL -vt byte map validated (2026-12-27)
+
+The BIOS FFS DSDT was processed with the same iASL 20241212 `-vt` procedure. The extractor reports:
+
+- Table size: `0xAC1D0` (704,976 bytes).
+- Dump rows: 44,061.
+- Extracted bytes: 704,976.
+- Dump range: `0x0–0xAC1CF`.
+- Uncovered ranges: 0.
+- Byte mismatches against the original FFS DSDT body: 0.
+- Result: `VALIDATION: PASS`.
+
+The BIOS FFS template and active DSDT therefore both have independently validated, complete byte maps of the same size. Their key AML object starts are at the same file offsets:
+
+| Object | BIOS FFS file offset | Active DSDT file offset |
+|---|---:|---:|
+| GNVS OperationRegion | `0x98E0` | `0x98E0` |
+| ECW2 OperationRegion | `0x957FF` | `0x957FF` |
+| EXBU OperationRegion | `0xA26EC` | `0xA26EC` |
+| SPTP MethodOp | `0xABD37` | `0xABD37` |
+| SPTP method NameString | `0xABD3A` | `0xABD3A` |
+| SPTP call-site NameString | `0xA3477` | `0xA3477` |
+
+This establishes that the listed OperationRegion and SPTP declaration/call-site locations are structurally aligned between these two table binaries. It does not by itself prove every AML method body is identical. However, the previously recorded complete binary comparison found only 68 differing bytes total (including the checksum byte); none of the recorded non-checksum difference ranges overlaps the ECW2 OperationRegion, SPTP call site, or SPTP method declaration. The ATKD touchpad dispatch and ECW2 C1 path therefore remain byte-identical at their known SPTP-related locations, subject to a targeted full-range byte comparison before making a broader claim about the entire dispatch region.
+
+The iASL unresolved external-method warning is present for both disassemblies. It concerns symbolic resolution of external method calls; it does not invalidate the byte-map validation, which compares every emitted hexadecimal byte directly with the source table.

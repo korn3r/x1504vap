@@ -2702,3 +2702,40 @@ Classification:
 - Observed: the inspected PEI Services accessors use slots +0x20, +0x28, +0x30, and +0x80; no InstallPpi slot +0x18 call was identified.
 - Not established: SbPei publishes the target AMI CMOS Access PPI.
 - Bounded negative: no InstallPpi publication path was identified in the inspected current/backup SbPei disassembly; this is not a proof about unrelated firmware images or runtime-generated paths elsewhere.
+
+
+## PlatformVTdInfoSamplePei (FV_BB current and backup): two InstallPpi registrations (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `96f4a46b5343e3dfb94cb9cb7cadcdea8f163d88e117d8ad951580f4e5235c3a` (TE, IA-32; module path names PlatformVTdInfoSamplePei).
+- FV_BB_BACKUP SHA-256: `fc9dd1809c85d49b6129be399b475198cc5eeaa00eef42e475b80d2fed6e0cdc`.
+
+### InstallPpi wrapper and direct callers
+- Wrapper at `0xFFCA7127` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18` at `0xFFCA7143`.
+- Two direct callers were identified:
+  - `0xFFCA6E74` passes descriptor `0xFFCA72C8`.
+  - `0xFFCA6EEB` passes descriptor `0xFFCA72F0`.
+
+| Caller | Descriptor | Flags | GUID | Interface |
+|---|---|---:|---|---|
+| `0xFFCA6E74` | `0xFFCA72C8` | `0x80000010` | `3DE0593F-6E3E-4542-A1CB-CBB2DBEBD8FF` | `0xFFCA7280` |
+| `0xFFCA6EEB` | `0xFFCA72F0` | `0x80000010` | `2355A0A7-4C52-4B5B-96AC-E58E5EEC79C8` | `0xFFCA6BFF` |
+
+Both are terminating descriptors with non-NULL interface pointers. Both GUIDs differ from target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Candidate separation
+- Scanner-reported calls at `0xFFCA6E39`, `0xFFCA6E81`, and `0xFFCA6EDE` are object/interface method calls after helper `0xFFCA710B`; they are not PEI Services table calls.
+- Helper `0xFFCA714C` uses PEI Services slot `+0x20` (LocatePpi).
+- Helper `0xFFCA7179` uses slot `+0x24` (NotifyPpi), distinct from the InstallPpi wrapper.
+
+### Backup cross-check
+- Descriptor `0xFF9592C8`: GUID `3DE0593F-6E3E-4542-A1CB-CBB2DBEBD8FF`, interface `0xFF959280`.
+- Descriptor `0xFF9592F0`: GUID `2355A0A7-4C52-4B5B-96AC-E58E5EEC79C8`, interface `0xFF958BFF`.
+- Both backup descriptors have flags `0x80000010`; GUIDs match the current image.
+
+Classification:
+- Confirmed: PlatformVTdInfoSamplePei publishes two PPIs through PEI Services InstallPpi.
+- Confirmed: both GUIDs are decoded and differ from target AMI CMOS Access PPI.
+- Confirmed: current and backup images agree on both GUIDs and descriptor layouts.
+- Confirmed: the other three scanner-reported slot-+0x18 candidates are object/interface method calls.
+- Not established: PlatformVTdInfoSamplePei publishes the target AMI CMOS Access PPI.

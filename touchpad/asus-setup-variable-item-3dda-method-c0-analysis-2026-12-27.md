@@ -658,3 +658,16 @@ The PE32 executable disassembly is complete. Direct disassembly of the enclosing
 ### Next static step
 
 Search other PE32 images for this GUID and inspect candidates for `InstallProtocolInterface` / `InstallMultipleProtocolInterfaces` or protocol-notify publication. Require an installation call with this exact GUID and a reconstructed interface pointer/table before identifying a provider.
+
+### Second lookup: existing-protocol and allocation fallback
+
+The control flow around RVA `0xD6A–0xDCC` clarifies the second lookup:
+- It calls `LocateProtocol` with the target GUID at RVA `0x2380`.
+- If the call returns EFI_SUCCESS (zero), it loads the located interface pointer and calls its method at byte offset `+0x122` with `EDX=2`, then exits this branch.
+- If `LocateProtocol` fails, the code allocates a `0x194`-byte pool object through Boot Services `AllocatePool` (+0x40), initializes the object through internal helpers (including RVA `0x56C`), and then processes function-pointer/data tables stored in that allocated object.
+
+The initializer at RVA `0x56C` writes several internal callback pointers at object offsets `+0x162`, `+0x16A`, `+0x172`, `+0x17A`, `+0x182`, and `+0x18A`; writes a 16-bit value 4 at `+0x192`; and copies the target GUID bytes into the object at `+0x58`. In this call path, the object is the locally allocated fallback object, not the interface returned by a successful `LocateProtocol`.
+
+This makes the second path more than a second passive lookup: it has an explicit local-allocation/initialization fallback when the target protocol is absent. However, the inspected sequence does not show `InstallProtocolInterface` or `InstallMultipleProtocolInterfaces` for the target GUID. The fallback object therefore must not be described as a published provider without further evidence.
+
+**Evidence update:** the target protocol is consumed when present; when absent, FFS 447 constructs and uses a local fallback object. Provider identity and any publication of that fallback remain unknown.

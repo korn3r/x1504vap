@@ -1,0 +1,12 @@
+   20c0 AsusSetupItemReserveVariable
+   2100 AsusSetupRtcReserveVariable
+   2138 AsusSetupVariable
+   2160 AsusSetupItemVariable
+   2190 Setup
+   21a0 UsbSupport
+   21b8 SecureBootSetup
+   21d8 SaSetup
+   21e8 CpuSetup
+   2200 MeSetup
+   2220 MonotonicCounter
+   2248 AMITSESetup

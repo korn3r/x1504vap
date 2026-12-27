@@ -1,0 +1,10 @@
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/474 AsusSetupReserveVariableItem/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Sections:
+Idx Name          Size     VMA              Type
+  0 .text         00001c60 00000000000002a0 TEXT
+  1 .data         00001d10 0000000000001f00 DATA
+  2               000000b4 0000000000003c20 DATA
+  3 .xdata        000000bc 0000000000003ce0 DATA
+  4 .reloc        0000002c 0000000000003da0 DATA

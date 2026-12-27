@@ -1,0 +1,5 @@
+    910 AsusSetupItemReserveVariable
+    950 AsusSetupItemVariable
+    980 gAsusSetupItemVariable.AsusSetupVarInDefaultMode
+    9f0 gAsusSetupItemVariable.AsusStyleMarket
+    a40 Setup

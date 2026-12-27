@@ -877,3 +877,42 @@ All are non-target GUIDs.
 The S3Pei descriptor interface fields are runtime pointers into dynamically allocated objects, not fixed code addresses. At the first caller (`0xFFCB420A`), the descriptor's interface field is set to the object substructure at `EDI+0x8`; the object contains callback pointers including `0xFFCB44E9` and `0xFFCB453A`. At the second caller (`0xFFCB44AF`), the interface field is likewise set to the object substructure at `EDI+0x8`. The previously listed `0xFFCB455A` / `0xFFCB44E9` values should not be read as the descriptor interface pointer itself.
 
 For CapsulePei, `0xFFCAAE44` is loaded into ECX at `0xFFCAA102`; the actual wrapper call is at `0xFFCAA107`.
+
+
+## PCI/UFS/PlatformInfo PEIM candidate triage (2026-12-28)
+
+### PeiPciEnumeration
+
+- Current image SHA: `cc2c398f3b0ba94b20d36e03b265ac733343171065d743327cb2cf6994c54e1f`.
+- Candidate wrapper at `0xFFCC859B` is confirmed PEI Services InstallPpi: it recovers the PEI Services pointer with `SIDT` and calls slot `+0x18`.
+- One direct caller at `0xFFCC8420` passes descriptor `0xFFCC87D4`.
+- Descriptor flags are `0x80000010`, GUID pointer `0xFFCC8780`, interface NULL; GUID is `FB232EDF-6164-483A-94F4-19B7ACF921D2`, non-target.
+
+### PlatformInfoPei
+
+- Candidate call at `0xFFC924F0` is not InstallPpi. The receiver is returned by helper `0xFFC9274E`; that helper calls `0xFFC92765`, which recovers PEI Services and invokes slot `+0x20` (LocatePpi), returning the located interface. The `+0x18` call is made on that interface.
+- Therefore this is another LocatePpi-then-interface-method false positive.
+
+### PeiPciePhyFwLoadingInit
+
+- Candidate `+0x18` at image offset `0x473` follows helper `0x4D0`, which calls helper `0x502`; `0x502` recovers PEI Services and invokes slot `+0x20` (LocatePpi) with GUID selector `0x2620`.
+- The returned interface is then invoked through `+0x18`; this is not InstallPpi.
+- The other candidate calls at offsets `0x679` and `0x8E7` use the same style of interface dispatch on an existing object (receiver ESI), not PEI Services.
+
+### UfsBlockIoPei
+
+- Candidate at `0xFFCC0E05` calls `[0xFFCC2E34+0x18]` on a global interface pointer; it is not a PEI Services call.
+- Candidate at `0xFFCC2B44` is an actual PEI Services `+0x18` wrapper body, but the inspected code has no direct callers to its wrapper entry at `0xFFCC2B28`. A separate helper at `0xFFCC2B4D` calls PEI Services slot `+0x20` (LocatePpi). No publication path is demonstrated by these rows.
+
+### UfsPciHcPei
+
+- Candidate wrapper at `0xFFCBFCCF` recovers PEI Services with `SIDT` and invokes slot `+0x18`.
+- It has one direct caller at `0xFFCBFC38` from the PEIM entrypoint routine. The caller loads ECX from `[ESP+0x44]` and passes it to the wrapper. This establishes a PEI Services InstallPpi-shaped call, but the descriptor pointer's provenance/content has not yet been resolved. Do not treat it as a decoded publication or target-GUID match.
+- This remains an open dynamic-descriptor lead, not evidence for the target provider.
+
+### Evidence classification
+
+- **Confirmed:** PeiPciEnumeration has one InstallPpi descriptor with GUID `FB232EDF-6164-483A-94F4-19B7ACF921D2`, non-target.
+- **Confirmed:** PlatformInfoPei, PeiPciePhyFwLoadingInit, and the reviewed UfsBlockIoPei `+0x18` sites are interface methods or unreferenced helper bodies, not demonstrated target publications.
+- **Observed:** UfsPciHcPei has one PEI Services InstallPpi wrapper call from its entrypoint, but descriptor provenance is unresolved.
+- **Unknown:** whether the UfsPciHcPei descriptor argument is statically or dynamically constructed; target CMOS Access PPI provider remains unidentified.

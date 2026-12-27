@@ -1796,3 +1796,60 @@ A metadata cross-check of the PE32 images requires correcting the module labels 
 - SHA 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571 remains the CryptoPPI image; the inspected paths documented above are GetHobList/LocatePpi, with no confirmed InstallPpi publication identified.
 
 This correction supersedes the earlier module-name assignments for these two PE32 payloads; the hashes and observed instruction/data addresses are unchanged.
+
+## Follow-up: AhciRecovery, FspWrapperPeim, and PeiPciePhyFwLoadingInit
+
+### AhciRecovery
+
+Image SHA-256: ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21 (PE32, IA-32; metadata source path confirms AhciRecovery).
+
+- InstallPpi wrapper at 0x2409 recovers PEI Services using SIDT / [IDTR.Base - 4] and calls service slot +0x18 at 0x2425.
+- Two direct callers build a two-entry descriptor list in static data:
+  - Caller 0x9FC passes list pointer 0x2660.
+  - Caller 0xA23 passes list pointer 0x266C.
+- Descriptor at 0x2660:
+  - flags 0x80000010; GUID pointer 0x2620; interface pointer NULL.
+  - GUID bytes at 0x2620: A1 8A 5D 69 EE 42 46 4C 80 5C 6E A6 BC E7 99 E3.
+  - GUID: 695D8AA1-42EE-4C46-805C-6EA6BCE799E3.
+- Descriptor at 0x266C:
+  - flags 0x80000010; GUID pointer 0x2610; interface pointer NULL.
+  - GUID bytes at 0x2610: AD 0F CC 26 B3 BE 8A 47 91 B2 0C 18 8F 72 61 98.
+  - GUID: 26CC0FAD-BEB3-478A-91B2-0C188F726198.
+- Both descriptors set PPI_DESCRIPTOR_TERMINATE_LIST, so each caller installs a single descriptor. The descriptor storage is static and the interface fields are explicitly zero.
+
+Classification:
+- Confirmed: two InstallPpi calls, each publishing a terminating descriptor.
+- Confirmed: both interface pointers are NULL and both GUIDs differ from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Not established: either descriptor is the AMI CMOS Access PPI.
+
+### FspWrapperPeim
+
+Image SHA-256: ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c (TE, IA-32).
+
+- InstallPpi wrapper at 0x618 recovers PEI Services using SIDT / [IDTR.Base - 4] and calls service slot +0x18 at 0x634.
+- Direct caller at 0x2EA8 passes a dynamically built descriptor at EDI:
+  - flags 0x80000010 (PPI_DESCRIPTOR_PPI | PPI_DESCRIPTOR_TERMINATE_LIST).
+  - GUID pointer 0x36C0.
+  - interface pointer EAX, computed as ESI+8 (non-NULL).
+- .data begins at RVA 0x36C0. First 16 bytes: A9 33 8F 26 CD CC BE 48 88 17 86 05 3A C3 2E D6.
+- GUID: 268F33A9-CCCD-48BE-8817-86053AC32ED6.
+- The GUID is not the target CMOS Access PPI GUID.
+
+Classification:
+- Confirmed: one dynamic InstallPpi publication with non-NULL interface.
+- Confirmed: published GUID differs from target.
+- Not established: FspWrapperPeim publishes the target PPI.
+
+### PeiPciePhyFwLoadingInit
+
+Image SHA-256: 4b3b568b52ecadcb2af68246fe5b073120845bb4af3f1ffc967949104e57fe0b (TE, IA-32).
+
+- PEI Services recovery paths were inspected. The service-table wrappers identified in the module use slot +0x24 (NotifyPpi) and slot +0x20 (LocatePpi), not slot +0x18 (InstallPpi).
+- Several calls to [object/interface +0x18] at 0x473, 0x679, and 0x8E7 are ordinary interface method calls; they do not use the recovered PEI Services table.
+- No confirmed PEI Services InstallPpi publication path was identified in this image.
+
+Classification:
+- Confirmed: inspected PEI Services calls correspond to NotifyPpi and LocatePpi.
+- Observed: +0x18 object-method calls are false positives for InstallPpi.
+- Not observed: confirmed InstallPpi call in this module.
+- This is not proof that no dynamically constructed or indirect publication path exists outside the inspected call graph.

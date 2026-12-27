@@ -154,3 +154,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - The whole-archive PE/TE GUID scanner now accepts an arbitrary target via `--guid` (default remains the AMI CMOS Access PPI GUID). Commit: `7cb6a51ae7f5a170514c685d77d4fc0e3a370de5`. This is used to trace the unresolved shared DEPEX PPI GUID `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`.
+
+
+- Whole-archive scan of unresolved DEPEX GUID 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8: 11 literal hits across five module names. PeiCore, ResetSystemPei, and AmiTpm20PlatformPei contain confirmed LocatePpi consumers; PlatformInitAdvancedPreMem searches for a GUID HOB with this identifier; FspInitPreMem has an unresolved data occurrence. No publisher identified. See the [AMI CMOS Access PPI provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

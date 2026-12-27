@@ -3809,3 +3809,60 @@ The extended calls at `+0x38`, `+0x68`, and `+0x40` are now removed from the tar
 - **Unknown:** method names/prototypes for target-PPI offsets `+0x04` and `+0x08), and the provider module.
 
 Reference: UEFI Platform Initialization Specification, PEI Services Table and FFS service definitions: https://uefi.org/specs/PI/1.8A/V1_Services_PEI.html
+
+
+## CmosPei populates the target-PPI object's Read/Write handlers (2026-12-28)
+
+The initializer at `0xFFCF2B37` writes the following function pointers into the object returned by the target-GUID `LocatePpi()` call. The pointer data flow is direct: the returned interface pointer is loaded into `EDX`, the context pointer into `ECX`, and the initializer stores `ECX` at `[EDX]` before populating callback slots.
+
+| Object offset | Function pointer | Role established from code |
+|---:|---:|---|
+| `+0x04` | `0xFFCF31E5` | CMOS read handler |
+| `+0x08` | `0xFFCF3671` | CMOS write handler |
+| `+0x0C` | `0xFFCF2DAF` | Helper callback; semantics not named |
+| `+0x10` | `0xFFCF325C` | Helper callback; semantics not named |
+| `+0x14` | `0xFFCF39FA` | Helper callback; semantics not named |
+| `+0x18` | `0xFFCF391C` | Helper callback; semantics not named |
+| `+0x20` | `0xFFCF2AF6` | Internal callback |
+| `+0x24` | `0xFFCF2848` | Internal callback |
+| `+0x88` | `0xFFCF2975` | Internal callback |
+| `+0x8E` | `0xFFCF35F2` | Internal callback |
+| `+0x92` | `0xFFCF33C9` | Internal callback |
+| `+0x96` | `0xFFCF33F3` | Internal callback |
+| `+0x9A` | `0xFFCF36F5` | Internal callback |
+| `+0xA2` | `0xFFCF2953` | Internal callback |
+| `+0xA6` | `0xFFCF2964` | Internal callback |
+| `+0xAA` | `0xFFCF286A` | Internal callback |
+| `+0xAE` | `0xFFCF2880` | Internal callback |
+| `+0xB6` | `0xFFCF2A26` | Internal callback |
+| `+0xBA` | `0xFFCF2A92` | Internal callback |
+
+### Read handler at +0x04
+
+Function `0xFFCF31E5` receives:
+- object/context pointer at `[EBP+0x08]`;
+- 16-bit location at `[EBP+0x0C]`;
+- output buffer pointer at `[EBP+0x10]`.
+
+It sets `EDX=1` and calls common helper `0xFFCF2E10` for the direct path. In that helper, direction value `1` selects an `IN AL, DX` operation and stores the byte to the caller's output buffer. For locations at or above `0x1000`, the handler uses mapping helper `0xFFCF2D79` and bit/field helper `0xFFCF311B`.
+
+### Write handler at +0x08
+
+Function `0xFFCF3671` has the same argument layout. It sets `EDX=0` before calling common helper `0xFFCF2E10). In that helper, direction value `0` selects a byte from the caller's input buffer and emits it with `OUT DX, AL). For locations at or above `0x1000`, the handler uses the same mapping and bit/field helpers.
+
+### Meaning for NvramPei
+
+The two target-PPI interface calls previously identified in NvramPei are therefore consistent with the Read and Write callbacks populated by CmosPei:
+
+- `0xFFCD23BD`: calls interface offset `+0x04), passing location `0x8238` and a one-byte output buffer.
+- `0xFFCD23C6`: calls interface offset `+0x08), passing location `0x8238` and a null input pointer.
+
+The first call's output byte is subsequently tested; a value of `1` reaches the port-`0xCF9` reset-request path. The second call's null buffer and its exact effect require further path analysis; do not infer its semantics from the argument alone.
+
+### Important boundary: object initializer versus PPI provider
+
+**Confirmed:** CmosPei populates the returned object with the Read/Write handlers and multiple additional local callbacks.
+
+**Not established:** the PEIM that originally installs the target PPI GUID, who allocates/owns the returned object, and whether the object is a shared workspace intentionally completed by CmosPei. The local handler implementation being in CmosPei does not identify the upstream PPI publisher.
+
+This substantially narrows the provider investigation: the target PPI appears to supply or expose the object/context slot that CmosPei fills with a callback interface. The actual Read/Write callback code is in CmosPei, while the upstream publisher remains **Unknown**.

@@ -1167,3 +1167,31 @@ Classification:
 - Confirmed negative for this descriptor: its GUID is not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 
 This candidate is retained as a non-target lead because it may describe a low-level I/O service used elsewhere, but no relationship to AMI CMOS Access PPI has been proven.
+
+
+## SiliconPolicyPeiPreMem: InstallPpi candidate triage
+
+Current FV_BB image SHA-256: `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d` (IA-32 TE image; .text at `0xFFCB4894`, .data at `0xFFCBDAB4`). The broad scanner emitted 17 slot-`+0x18` candidates. Most are not InstallPpi: they call methods on an interface returned by the module's `LocatePpi` helper at `0xFFCB6DF2` (which uses PEI Services slot `+0x20`).
+
+### Confirmed InstallPpi wrapper and descriptor sites
+
+The module has a generic PEI Services wrapper at `0xFFCB7061` -> `0xFFCB707D`. The latter recovers the PEI Services pointer using SIDT / `[IDTR.Base - 4]` and calls table slot `+0x18`, passing the descriptor-list pointer supplied in ECX. Callers construct descriptors before invoking this wrapper:
+
+1. `0xFFCB4BC4`: allocated descriptor at EAX; flags `0x80000010`; GUID pointer `0xFFCBDAC4`; interface field zero. GUID bytes decode to `85270BEF-6984-4375-A6EA-B5AA906EDD4A`.
+2. `0xFFCB9034`: allocated descriptor at EAX; flags `0x80000010`; GUID pointer `0xFFCBDB34`; interface pointer ESI. GUID bytes decode to `A4A5133F-29D8-F02A-CFD3-27C646549B72`.
+3. `0xFFCBC4C8`: allocated descriptor at EDI; flags `0x80000010`; GUID pointer EBX=`0xFFCBDD04`; interface pointer `EDI+0x18`. GUID bytes decode to `D8FC9348-922F-D562-4ECB-8DF37B69C5A5`.
+
+None of these three descriptor GUIDs is the target AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The module's target-GUID literal scan was also negative.
+
+### False-positive candidate classes
+
+- `0xFFCB764C`, `0xFFCB80E7`, `0xFFCB80FA`, `0xFFCB9344`, `0xFFCB9357`, `0xFFCB9520`, `0xFFCB9AD9`, `0xFFCB9B18`, `0xFFCB9B6C`, `0xFFCB9BAB`, `0xFFCB9BFF`, `0xFFCB9C3E`, `0xFFCB9C92`, `0xFFCB9CD1`, and `0xFFCBB1E2` are calls through a returned interface object (helper `0xFFCB6DF2`), not calls to PEI Services InstallPpi. Their slot-`+0x18` resemblance is a scanner false positive.
+
+Classification:
+- Confirmed: SiliconPolicyPeiPreMem contains a PEI Services InstallPpi wrapper and at least three call sites that construct descriptor-shaped records and invoke it.
+- Confirmed: the three decoded descriptor GUIDs above are not the target GUID.
+- Observed: the 17-candidate scanner over-counts this module because it does not distinguish PEI Services table calls from interface-method calls.
+- Unknown: whether additional dynamically constructed descriptor GUIDs exist beyond these three inspected publishers. The raw literal scan does not show the target GUID in this image.
+- Not established: SiliconPolicyPeiPreMem publishes AMI CMOS Access PPI.
+
+This module is therefore not the missing target publisher based on the three resolved InstallPpi descriptors. The unresolved dynamic path and possible runtime GUID construction remain bounded caveats, not evidence of target publication.

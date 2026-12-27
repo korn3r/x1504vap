@@ -123,12 +123,12 @@ SANV already has a separate consumer analysis. Its `ASLB` field is used as the b
 
 | Region | Field layout | DSDT consumers | Current interpretation |
 |---|---|---|---|
-| TPNV | 23 fields / 63 bytes | None found | Purpose and external owner unknown |
+| TPNV | 23 fields / 63 bytes | None in DSDT; external AML references found in firmware FFS candidates | Preliminary PEG1/PEGP graphics-path lead; exact semantics pending disassembly |
 | ABNV | 8 fields / 22 bytes | None found | Purpose and external owner unknown |
 | SBNV | 8 fields / 8 bytes | LNKA–LNKH methods | PCI interrupt-link state |
 | SANV | 444 bytes | DSDT + SSDT5 graphics path | Intel graphics/platform shared data |
 
-The next useful static step for TPNV and ABNV is to search the firmware PE/TE and Windows-driver corpus for their field-name strings, characteristic structure sizes, and any shared-memory/protocol initialization path. This should remain a static investigation until a specific, safe runtime interface is identified. Do not write to these regions experimentally.
+The first firmware byte scan has now found additional AML-like TPNV references in FFS entries 289, 290, and 439. Context from entry 439 includes the DSDT namespace path \\_SB.PC00.PEG1.PEGP and names such as NVID/ATID, providing a strong preliminary graphics/PEG lead. ABNV appears only as a string adjacent to UTF-16LE CpuSetup in the BiosGuardNvs PE32 image; no ABNV FieldUnit access is established. See [DSDT NVS Firmware-Scan Results](dsdt-nvs-firmware-scan-results-2026-12-27.md). The next step is to disassemble the candidate ACPI tables with the new read-only helper and resolve the complete AML methods. Do not write to these regions experimentally.
 
 
 ## Initial repository-wide search and next firmware scan
@@ -148,3 +148,10 @@ python3 touchpad/tools/scan-dsdt-nvs-firmware.py \
 ```
 
 The two outputs are `nvs-name-hits.jsonl` and `nvs-name-summary.json`. Keep the output directory outside the scanned tree. Upload them to `touchpad/DSDT-NVS-scan-20261227/` so PE/TE hits can be separated from the expected DSDT/SSDT declaration hits.
+
+
+## Firmware byte-scan follow-up (2026-12-27)
+
+The uploaded raw-byte scan changes the TPNV assessment. The absence of references in the DSDT remains correct, but additional AML-like raw sections in FFS entries 289 (GUID 6A061113-...), 290 (GUID 9B65FE7C-...), and 439 (GUID 7E374E25-...) contain TPNV FieldUnit NameSegs and candidate AML Store/reference sequences. Entry 439's context includes \\_SB.PC00.PEG1.PEGP, CEDR, NVID, and ATID; the DSDT defines PEG1 at _ADR 0x00010000 with child PEGP. This is a strong preliminary graphics/PEG path lead, not a touchpad-control finding. Full iASL disassembly is required before assigning exact consumers or semantics.
+
+ABNV appears as a string at offset 0xB20 in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS field access is established. RtkFmacDriver NCPT hits are false-positive substrings in _RAM_FUNCPTR_START_ debug strings. See [firmware scan results](dsdt-nvs-firmware-scan-results-2026-12-27.md) and [the candidate AML disassembly helper](tools/disassemble-nvs-aml-candidates.py).

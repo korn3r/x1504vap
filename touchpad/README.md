@@ -539,3 +539,8 @@ The 122-row scan output is triage only. Whole-image register aggregation does no
 
 
 Additional triage: the strongest contiguous slot-write cluster in SiInitPreMemFsp (`0xFFB52F67`) is a private function table whose +0 field is a code pointer, not the AMI-required PeiServices pointer. The `0xFFB50D4F` cluster is an already-known non-target PPI descriptor/object. Neither is the AMI CMOS Access provider. [Details](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#follow-up-on-the-strongest-contiguous-slot-write-cluster-siinitprememfsp-2026-12-28).
+
+
+### Corrected AMI CMOS initializer scan reviewed (2026-12-28)
+
+The regenerated 102-row output has zero explicit immediate 0x70/0x71 instruction leads. A prominent FspGlobalDataInitPei +0x04/+0x08 match is the flags/GUID/interface layout of a dynamic PPI descriptor, publishing the already-known non-target A9B114C4-C16E-4B4B-8D25-DC0A97B64491. Whole-image aggregates remain unproven object matches; CmosPei and NvramPei remain consumers. Provider still Unknown. [Detailed review](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#review-of-corrected-ami-interface-initializer-scan-2026-12-28).

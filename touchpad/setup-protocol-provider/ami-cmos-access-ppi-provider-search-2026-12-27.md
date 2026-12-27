@@ -585,3 +585,41 @@ Expected scope from the archive README is 544 unique PE/TE image objects. The ac
 - Confirmed: a SHA-256-verifying whole-image scanner is committed.
 - Unknown: whether any non-PEI PE/TE image contains the target GUID literal.
 - Unknown: the CMOS Access PPI provider remains unidentified.
+
+
+## Whole-firmware PE/TE GUID scan result
+
+Input: `touchpad/all-pe-te-guid-scan-20261227.jsonl`
+
+Command completed with:
+
+- Manifest records: 11,399
+- Unique PE/TE images: 544
+- SHA-256 verified images scanned: 544
+- Missing source/path: 0
+- SHA-256 mismatches: 0
+- Images with target GUID hits: 4
+- Total hits: 4
+
+The four hit records are exactly the current and backup copies of the two already-known PEI consumers:
+
+| Firmware volume | Module | Image SHA-256 | Hit offset in image body |
+|---|---|---|---:|
+| FV_BB | NvramPei | 6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198 | 0x2530 |
+| FV_BB_BACKUP | NvramPei | 4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588 | 0x2530 |
+| FV_BB | CmosPei | 7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d | 0x1B28 |
+| FV_BB_BACKUP | CmosPei | 70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d | 0x1B28 |
+
+All four hits are in EFI in-memory GUID byte order. No other scanned image contains the target in any of the four tested representations (EFI GUID bytes, canonical GUID bytes, ASCII, UTF-16LE).
+
+### Interpretation
+
+- Confirmed: all 544 unique PE/TE image bodies in the archive were scanned with source SHA-256 verification; no image was missing or mismatched.
+- Confirmed: the only literal target-GUID occurrences in this archive are in current/backup NvramPei and CmosPei images.
+- Confirmed from the earlier call-site analysis: these occurrences are used by LocatePpi consumers; they do not establish publication.
+- Bounded negative result: no other PE/TE image in this archive contains the target GUID literal in the tested encodings.
+- Unknown: the actual provider is still unidentified. This scan does not exclude runtime construction/copy, GUID data outside PE/TE image bodies (for example FV metadata, raw data blobs, variable/HOB contents), or a provider outside the archived firmware extraction.
+
+### Next investigation direction
+
+The literal search has reached the complete PE/TE image archive and found no provider. Stop repeating exact-GUID scans. The next useful path is semantic analysis of AMI/firmware PEIM initialization and CMOS service plumbing: inspect the callers and dependencies around NvramPei/CmosPei LocatePpi sites, identify which earlier PEIMs establish CMOS access, and trace any GUID/descriptor values passed through shared data, PCD, HOB, or initialization structures. Also inspect non-image/raw firmware data only where it is referenced by a candidate registration path.

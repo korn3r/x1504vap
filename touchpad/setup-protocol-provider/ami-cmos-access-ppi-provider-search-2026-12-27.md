@@ -654,3 +654,41 @@ Image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198
 - Unknown: the target PPI provider remains unidentified.
 
 Next, identify the interface layout expected by the call sites (method offsets and argument shapes), then inspect the firmware's PEI initialization order and candidate CMOS/NVRAM modules for a runtime-built descriptor or a PCD/HOB-fed GUID. The exact-GUID scan is complete; do not repeat it.
+
+
+## CmosPei current/backup comparison — target-PPI consumer sites
+
+Both CmosPei TE images were compared using their full disassemblies and raw `.data` section payloads:
+
+| Variant | Image SHA-256 | Target GUID in .data | Target LocatePpi call sites |
+|---|---|---:|---|
+| FV_BB current | 7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d | section offset 0x20 | 0xFFCF25A7, 0xFFCF2C06 |
+| FV_BB_BACKUP | 70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d | section offset 0x20 | same code-relative call sites; relocated image addresses |
+
+The first 48 bytes of each `.data` section contain the same three GUIDs in the same order:
+
+- offset 0x00: 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4;
+- offset 0x10: F894643D-C449-42D1-8EA8-85BDD8C65BDE;
+- offset 0x20: CCBF2786-CD6C-4308-BDFA-625870CEBF81 (target).
+
+The CmosPei InstallPpi descriptor's GUID is at `.data` offset 0x8C in both images and decodes to 5A6A93F4-2907-4A34-BD11-6CA8A0959E09. Its descriptor flags are 0x80000010 and its interface field is cleared to NULL before the InstallPpi call. Therefore the target GUID occurrence at offset 0x20 is not the GUID used by this InstallPpi descriptor.
+
+### Target-PPI consumer call paths in current FV_BB
+
+1. At 0xFFCF25A7, CmosPei calls PEI Services LocatePpi (+0x20), passing GUID pointer 0xFFCF3D70. On success, the returned interface pointer is used through indirect calls at interface offsets +0xB6 (0xFFCF25BB) and +0xA2 (0xFFCF25C4), followed by a local helper call at 0xFFCF25CF.
+2. At 0xFFCF2C06, a second function calls LocatePpi (+0x20) with the same target GUID pointer 0xFFCF3D70. Its success path invokes an indirect interface method at +0xA2 (0xFFCF2C1B); further branches continue to use the returned interface pointer.
+3. The separate LocatePpi at 0xFFCF26A4 passes 0xFFCF3D60, not the target GUID pointer, and remains a distinct dependency.
+
+The backup image has the same code shape and matching GUID/descriptor data after relocation. The current/backup comparison therefore does not reveal a different provider or a version-specific alternate GUID.
+
+### Evidence classification
+
+- Confirmed: both current and backup CmosPei images contain the target GUID at .data offset 0x20.
+- Confirmed: both images have two code paths that pass that GUID to PEI Services LocatePpi.
+- Confirmed: the CmosPei InstallPpi call publishes descriptor GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09, not the target; the interface field is NULL at the call site.
+- Observed: the located interface is called through offsets +0xA2 and +0xB6 in CmosPei. These offsets are recorded as raw structure offsets only; semantic method names/signatures are not inferred.
+- Unknown: the target PPI provider and the semantic definition of the interface methods remain unidentified.
+
+### Next step
+
+Do not repeat the literal GUID scan. Continue by tracing the PEIM entry/depex ordering and the two CmosPei call paths, then compare the expected interface operations with NvramPei's use of the same PPI. Search candidate initialization code for descriptor construction fed by PCD/HOB/shared state rather than a literal GUID. Keep provider status Unknown until an actual matching InstallPpi/ReInstallPpi publication path is demonstrated.

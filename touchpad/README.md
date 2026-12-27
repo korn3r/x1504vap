@@ -536,3 +536,6 @@ Added tools/scan-ami-cmos-interface-initializers.py to rank PEI images for write
 ### AMI interface initializer scan output reviewed (2026-12-28)
 
 The 122-row scan output is triage only. Whole-image register aggregation does not prove a single interface object, and the original generic DX port-I/O count included VGA, PCI, serial, reset-port, and unrelated dynamically selected I/O. Scanner corrected in commit 8181e99c to count only explicit immediate operands 0x70/0x71. No provider candidate confirmed. [Review and evidence limits](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#review-of-ami-interface-initializer-scan-output-2026-12-28).
+
+
+Additional triage: the strongest contiguous slot-write cluster in SiInitPreMemFsp (`0xFFB52F67`) is a private function table whose +0 field is a code pointer, not the AMI-required PeiServices pointer. The `0xFFB50D4F` cluster is an already-known non-target PPI descriptor/object. Neither is the AMI CMOS Access provider. [Details](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#follow-up-on-the-strongest-contiguous-slot-write-cluster-siinitprememfsp-2026-12-28).

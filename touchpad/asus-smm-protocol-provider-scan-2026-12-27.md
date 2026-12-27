@@ -92,7 +92,7 @@ At all three sites, the code loads the second argument register `RDX` from globa
 ### Other inspected candidates
 
 - `GNVS` FFS 160: its `+0xA8` call at RVA `0x67A` passes a direct pointer to image data at RVA `0xE30`; existing analysis associates this module with the separate EXBU protocol. It is a useful control, not a 3DDA provider.
-- `AsusSetupVariableItem` FFS 471: the `+0xA8` call at RVA `0x3D1F` is real, but the current 0x80-byte window does not resolve its GUID argument.
+- `AsusSetupVariableItem` FFS 471: the `+0xA8` call at RVA `0x3D1F` is `RegisterProtocolNotify`, preceded by `CreateEvent`; it is not an install call. The module has a separate reported `LocateProtocol` consumer at RVA `0x3AF2`.
 - `NvramDxe` FFS 402 and `NvramSmm` FFS 230: multiple scanner offsets are not actual install calls when checked against instruction boundaries. No 3DDA provider is established from these windows.
 - `GNVSmm` FFS 279, `AsusSampleSmmWrapperPkg` FFS 495, and `AsusSmmService` FFS 280: the reported offsets are not sufficient to classify a 3DDA registration; known separate protocol publications remain distinct.
 

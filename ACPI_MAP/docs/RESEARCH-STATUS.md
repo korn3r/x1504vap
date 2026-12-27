@@ -842,9 +842,9 @@ A lexical scan of the active DSDT found two `TPDT` references and three `TPDM` r
 
 ## 4.68 Active DSDT TPD0 control-flow and TPME notification (2026-12-27)
 
-The uploaded active-ASL context confirms that `TPDM` controls the TPD0 GPIO initialization branch and the interrupt resource returned by `_CRS`: zero selects `SHPO(GPDI,One)` and the `SBFG` GPIO interrupt template; one selects `SGRA/SGII/GRXE` calls and the `SBFI` interrupt template. `TPDT) gates `TPD0._STA`; when it equals `0x05`, `_INI` maps `TCTP` values to ASUS I²C HID IDs. In particular, `TCTP==0x08` selects `ASUP1301`, with I²C address `0x15` and speed `0x00061A80`.
+The uploaded active-ASL context confirms that `TPDM` controls the TPD0 GPIO initialization branch and the interrupt resource returned by `_CRS`: zero selects `SHPO(GPDI,One)` and the `SBFG` GPIO interrupt template; one selects `SGRA/SGII/GRXE` calls and the `SBFI` interrupt template. `TPDT` gates `TPD0._STA`; when it equals `0x05`, `_INI` maps `TCTP` values to ASUS I²C HID IDs. In particular, `TCTP==0x08` selects `ASUP1301`, with I²C address `0x15` and speed `0x00061A80`.
 
-Active Field layout confirms `TPDT) at GNVS+`0x40C` = `0x73E5740C` and `TPDM` at GNVS+`0x40D` = `0x73E5740D`. The `TPME` byte is in EXBU at offset `0x1A`, absolute address `0x73EFEFB2`. In the supplied `Case (0x2A)` branch, `ATKP) gates the notification; `TPME) selects `ATKD.IANE(0x6B)` when true and `IANE(0x6F)` when false. Combined with the previously mapped `_Q0F -> QLIB(0x2A)` path, this identifies the downstream notification choice, not a proven hardware enable/disable operation.
+Active Field layout confirms `TPDT` at GNVS+`0x40C` = `0x73E5740C` and `TPDM` at GNVS+`0x40D` = `0x73E5740D`. The `TPME` byte is in EXBU at offset `0x1A`, absolute address `0x73EFEFB2`. In the supplied `Case (0x2A)` branch, `ATKP` gates the notification; `TPME` selects `ATKD.IANE(0x6B)` when true and `IANE(0x6F)` when false. Combined with the previously mapped `_Q0F -> QLIB(0x2A)` path, this identifies the downstream notification choice, not a proven hardware enable/disable operation.
 
 Fingerprint `FPTT/FPTM` references are in separate `SPI1.FPNT` and `SPI2.FPNT` devices. Runtime field values and write sites remain unknown. No field writes are recommended.
 
@@ -855,7 +855,7 @@ Fingerprint `FPTT/FPTM` references are in separate `SPI1.FPNT` and `SPI2.FPNT` d
 
 Static analysis of the tracked `AdvancedAcpiDxe` PE image (SHA-256 `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`) found the GNVS allocator and the touchpad-field writer.
 
-At `0xAF98), the module calls the EFI Boot Services slot at offset `0x28` with arguments matching `AllocatePages(AllocateMaxAddress, EfiACPIMemoryNVS, 1, &address)`. It stores the returned pointer in global `0xC4F8` and zeroes `0xD1A` bytes. A separate AML-table fixup branch recognizes the `GNVS` OperationRegion name and writes that same pointer plus length `0x0D1A` into the DSDT OperationRegion descriptor (`0x1472–0x14D0`). This confirms the global pointer is the GNVS base and that the base is dynamically allocated rather than fixed.
+At `0xAF98`, the module calls the EFI Boot Services slot at offset `0x28` with arguments matching `AllocatePages(AllocateMaxAddress, EfiACPIMemoryNVS, 1, &address)`. It stores the returned pointer in global `0xC4F8` and zeroes `0xD1A` bytes. A separate AML-table fixup branch recognizes the `GNVS` OperationRegion name and writes that same pointer plus length `0x0D1A` into the DSDT OperationRegion descriptor (`0x1472–0x14D0`). This confirms the global pointer is the GNVS base and that the base is dynamically allocated rather than fixed.
 
 At `0x65A5–0x65C5`, the module reads bytes from static data addresses `0xCB38` and `0xCB39` and writes them to `GNVS+0x40C` and `GNVS+0x40D`, respectively. The active DSDT Field layout maps these offsets to `TPDT` and `TPDM`. The same code block populates adjacent touchpad fields `TPDB`, `TPDH`, `TPDS`, `TPLT`, `TPLM`, `TPLB`, `TPLH`, `TPLS`, and fingerprint fields `FPTT/FPTM`.
 

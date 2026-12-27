@@ -3586,3 +3586,10 @@ The complete normalized disassembly contains 413 call instructions and no SIDT i
 - Observed: FspPcdInit uses PEI Services LocatePpi (`+0x20`) and GetBootMode (`+0x28`); no InstallPpi path identified in its complete disassembly.
 - Observed: the C5BC and 5B94 images have no direct SIDT / slot-`+0x18` pattern in their normalized disassemblies; both remain bounded negatives only.
 - Unknown: the provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.
+
+
+### FSP-T 5B94 entry-point metadata cross-check
+
+The archive metadata for SHA-256 `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae` identifies a TE IA32 image with PEI subsystem 11, image base `0xFFC7FFD0`, entry-point RVA `0x644`, and `.text` base VA `0xFFC801F0`. The calculated entry-point VA is `0xFFC80614`. The normalized disassembly at that address is `EB FE` (`jmp 0xFFC80614`), an infinite self-loop. The following address `0xFFC80620` begins a separate code region containing substantial executable content.
+
+This entry-point/disassembly relationship is anomalous and remains unexplained. It may reflect a module-specific entry stub, image interpretation/relocation issue, or a code region not intended to be invoked as a normal PEIM entry point; no explanation is selected without further evidence. Consequently, the earlier absence of SIDT and direct slot-`+0x18` calls must not be used to exclude this image from the provider search. The module remains **Unknown / requires format and entry-point validation**.

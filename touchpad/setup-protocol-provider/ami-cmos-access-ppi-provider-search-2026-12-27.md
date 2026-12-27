@@ -5271,3 +5271,43 @@ Evidence classification:
 - **Confirmed:** the two exclusion lists cover 0x40–0x54, excluding all those selectors from the checksum loop.
 - **Observed:** the initial +0x76 static storage is zero-filled apart from its final WORD in the supplied raw dump.
 - **Unknown:** runtime initialization/population of the shadow array, the significance of its second byte per WORD, and the reason the helper's accepted selector-index bound and constructor count are not trivially identical.
+
+## +0x76 WORD high byte and selector/count boundary discrepancy (2026-12-28)
+
+A full disassembly-reference scan finds no instruction in this CmosPei image that reads or writes the high byte of an individual +0x76 WORD slot. All observed element accesses use the low byte at `[array + index*2]`; the other byte is preserved only as part of bulk copies:
+- static seed array is copied by `2 * object[0x7A]` bytes in the +0x88(4) clone path;
+- the same full byte count is copied into the EndOfPei GUID HOB;
+- the selector-indexed read/update path at `0xFFCF2FD0–0xFFCF302C` loads/stores only `BYTE PTR [array + index*2]`;
+- the later fallback read at `0xFFCF3804–0xFFCF380A` also reads only that low byte.
+Therefore the high byte's purpose is **Unknown**; it may be reserved or consumed outside this module/HOB consumer, but neither possibility is established.
+
+### Confirmed count and index arithmetic
+
+- Constructor sets the lower selector bound `object+0x6C = 0x0040` and upper bound `object+0x6E = 0x00F2` (`0xFFCF25E9–0xFFCF2617`).
+- Constructor computes `object+0x7A = 0x0040 + 0x006F = 0x00AF` (`0xFFCF2605–0xFFCF263D`).
+- The clone and HOB builder each copy exactly `2 * 0x00AF = 0x15E` bytes.
+- The indexed shadow helper at `0xFFCF2FAA` computes index `selector - 0x003F`, then permits selectors through `0x00F2` because it rejects only when `selector - 0x0040 > 0x00B2` (`0xFFCF2FB9–0xFFCF2FCA`).
+- Thus the largest accepted index is `0x00B3` (179), while the allocated/copied array has `0x00AF` WORD slots (indices 0 through 174). The helper's accepted range and the declared array length are inconsistent by five trailing selector positions (`0x00EE–0x00F2`); the valid indexed range implied by the allocation is at most `0x0040–0x00ED` (with index 0 unused by this formula).
+
+### Why this is a potential bounds issue, not yet a proven runtime overrun
+
+The checksum callback iterates selectors `0x0040–0x00F2` inclusive and calls the generic read helper `0xFFCF307E) for selectors not in the two exclusion lists. On the fresh-object `+0x88(4)` path, the selector read helper can dispatch to `0xFFCF2FAA`, which uses the index above. This makes the `0x00EE–0x00F2` mismatch a concrete static concern, not merely a hypothetical unrelated bound.
+
+However, the exact runtime behavior of the last selectors has not been validated. The current disassembly indicates that the checksum loop can request them, but no runtime trace establishes whether the affected helper path executes on this platform, whether another state/descriptor condition changes the path, or whether the adjacent memory layout is intentionally relied upon. Do not silently normalize the range or call this a confirmed crash/corruption.
+
+Evidence:
+- Constructor range/count: `0xFFCF25E9–0xFFCF263D`.
+- +0x76 clone size: `0xFFCF29C0–0xFFCF29E5`.
+- Indexed helper bound/index: `0xFFCF2FB9–0xFFCF2FD8`.
+- Read/write of low byte only: `0xFFCF2FD0–0xFFCF302C).
+- Generic read dispatch: `0xFFCF3085–0xFFCF3110`.
+- Checksum selector loop: `0xFFCF3608–0xFFCF363B`.
+- HOB copy size and pointer replacement: `0xFFCF24C7–0xFFCF2529`.
+- Later indexed fallback low-byte read: `0xFFCF3804–0xFFCF381B`.
+
+Evidence classification:
+- **Confirmed:** this CmosPei image has no observed per-element access to the high byte of the +0x76 WORD slots; bulk copies preserve it.
+- **Confirmed:** declared count is 0xAF WORDs; the helper's explicit accepted selector range reaches index 0xB3.
+- **Observed:** checksum iteration upper bound is 0xF2 and it calls the generic read helper for each non-excluded selector.
+- **Inferred:** selectors 0xEE–0xF2 may cause reads beyond the allocated/copied +0x76 array on the fresh-object checksum path.
+- **Unknown:** whether the path executes for those selectors at runtime, whether external consumers use the high byte, and whether the mismatch is a firmware defect or a design detail not yet recovered.

@@ -404,3 +404,37 @@ The HOB-check routine is called by the module's entry/init flow, but a successfu
 - **Confirmed:** the target GUID Extension HOB is tested for presence, and its payload is not read on the visible match path.
 - **Confirmed:** absence triggers the port-`0x1808` wait; presence bypasses that wait.
 - **Not confirmed:** any producer, payload layout, or semantic meaning for the target HOB.
+
+
+## Post-HOB initialization: FFS 474 vs FFS 475
+
+Source: `touchpad/x1504-setup-hob-post-match-init.txt`.
+
+### FFS 475 — AsusSetupDxeVariableItem
+
+- After the HOB check returns, the caller enters RVA `0x3F4`.
+- It establishes a 0xB1-byte data length in the caller's parameter/descriptor area.
+- It caches the EFI Runtime Services pointer from SystemTable+0x58 (global at RVA `0xA88`).
+- At RVA `0x474` and `0x4A6`, it calls function pointer `RuntimeServices+0x48`. In the UEFI Runtime Services layout, offset +0x48 is `GetVariable`.
+- The two calls use the same vendor-GUID pointer (RVA `0x8E0`) and distinct UTF-16 variable-name pointers (RVA `0x910` and `0x950`).
+- After the second successful read, it tests byte `[rsp+0x35]` for value 1; if set, it calls helper RVA `0x720` and then RVA `0x4D8`.
+- Helper RVA `0x4D8` constructs a further variable/GUID-related request and calls an internal helper at `0x66C` twice. It then iterates a three-entry descriptor list, copying one byte per entry to destination pointers.
+- Strings include `AsusSetupItemReserveVariable`, `AsusSetupItemVariable`, and `gAsusSetupItemVariable.AsusSetupVarInDefaultMode`.
+
+The exact two variable names, GUID value, and semantic meaning of byte `[rsp+0x35]` still need address-to-string/GUID resolution. Do not equate this branch condition with the HOB payload: no HOB payload read is visible.
+
+### FFS 474 — AsusSetupReserveVariableItem
+
+- After the HOB check, the caller enters RVA `0x434`.
+- It caches SystemTable, Boot Services, and Runtime Services pointers.
+- It checks a value at RVA `0x22A8`, then resolves the HOB list helper again and checks a DWORD at returned pointer +0x0C against `0x12`.
+- It calls internal setup helpers at RVAs `0x1590`, `0x1D58`, `0x19E8`, and `0x1C0C`; then invokes a function pointer at BootServices+0x170. The precise protocol/service identity and arguments require a wider caller/helper analysis.
+- Its UTF-16 strings include `AsusSetupItemReserveVariable`, `AsusSetupRtcReserveVariable`, `AsusSetupVariable`, `AsusSetupItemVariable`, `Setup`, `UsbSupport`, `SecureBootSetup`, `SaSetup`, `CpuSetup`, `MeSetup`, `MonotonicCounter`, and `AMITSESetup`.
+
+### Current comparison
+
+The HOB match is a shared prerequisite/presence gate, not evidence that the two modules consume the same payload. Their post-check flows differ: FFS 475 performs explicit Runtime Services variable reads; FFS 474 proceeds through additional setup/protocol helper logic and a Boot Services call.
+
+**Confirmed:** FFS 475 calls Runtime Services GetVariable twice after the HOB check, using one common GUID and two distinct variable-name pointers.
+
+**Unknown:** exact variable names/GUID at those addresses, meaning of the status byte, exact service called at FFS 474 BootServices+0x170, and any HOB producer.

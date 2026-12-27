@@ -1443,3 +1443,61 @@ Classification:
 ### Next required data
 
 Decode the descriptor GUIDs from the corresponding module data sections, and inspect the descriptor at AmiTpm20PlatformPei offset `0xD56C`. Do not infer the provider from the existence of InstallPpi alone. Target provider remains Unknown.
+
+## Descriptor GUID decoding: AmiTpm20PlatformPei and PlatformInitPostMem
+
+The section bytes were decoded using object metadata section virtual addresses and .data binary offsets. GUID byte arrays are rendered in EFI GUID field order.
+
+### AmiTpm20PlatformPei
+
+Image SHA-256: 95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79.
+
+- .data virtual address: 0xD3E0.
+- InstallPpi descriptor pointer passed by caller: 0xD56C.
+- Descriptor offset within .data: 0x18C.
+- Descriptor fields:
+  - Flags: 0x80000010 (PPI_DESCRIPTOR_PPI | PPI_DESCRIPTOR_TERMINATE_LIST).
+  - GUID pointer: 0xD490.
+  - Interface pointer: NULL.
+- GUID bytes at .data offset 0xB0: ED DA 93 28 8B 00 D6 42 A0 2D BA 2F B9 93 68 52.
+- Decoded GUID: 2893DAED-008B-42D6-A02D-BA2FB9936852.
+
+Classification:
+- Confirmed: this module calls PEI Services InstallPpi with a one-entry descriptor list for GUID 2893DAED-008B-42D6-A02D-BA2FB9936852.
+- Confirmed: interface pointer is NULL in the static descriptor. The call alone does not establish a usable non-NULL PPI interface.
+- Confirmed: GUID differs from target AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Not the target provider at this call site.
+
+### PlatformInitPostMem
+
+Image SHA-256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70.
+
+- .data virtual address: 0x12FE0.
+- GUID pointer 0x135D0 maps to .data offset 0x5F0:
+  - Bytes: 8C DE 70 D5 C4 B9 FA 4F AD EE A5 82 7C E3 17 79.
+  - GUID: D570DE8C-B9C4-4FFA-ADEE-A5827CE31779.
+- GUID pointer 0x13230 maps to .data offset 0x250:
+  - Bytes: 18 2C 25 5F 81 17 90 42 A7 B6 FD 99 63 4C 6A 8A.
+  - GUID: 5F252C18-1781-4290-A7B6-FD99634C6A8A.
+- Descriptor at 0x13688 maps to .data offset 0x6A8:
+  - Flags: 0x80000010.
+  - GUID pointer: 0x131B0 (.data offset 0x4D0).
+  - Interface pointer: 0x13670.
+  - GUID bytes: C8 A1 2F 56 EE 55 2F 4E 91 CA 8D 84 50 03 2F 0E.
+  - GUID: 562FA1C8-55EE-4E2F-91CA-8D8450032F0E.
+- Immediately following the 12-byte InstallPpi descriptor is a separate record beginning with flags 0x80000020, resembling a terminating NotifyPpi descriptor. It is not part of the InstallPpi descriptor because the first descriptor already has the terminate-list flag. Its registration call path is not asserted here.
+
+Classification:
+- Confirmed: all three InstallPpi GUIDs decoded above differ from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Confirmed: descriptor at 0x13688 is a one-entry terminating InstallPpi descriptor with a non-NULL interface pointer.
+- Observed: a NotifyPpi-shaped record follows it in data.
+- Not established: PlatformInitPostMem publishes the target AMI CMOS Access PPI.
+- Remaining work: determine whether the adjacent NotifyPpi record is registered and continue triage of other PEI images in FV_BB_AFTER_MEMORY_WRAPPER. Target provider remains Unknown.
+
+### Archive availability of full disassemblies
+
+Complete disassembly files for both modules are already present in the normalized object archive:
+- FW_DUMP/objdump-archive/objects/95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79/disassembly.asm
+- FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm
+
+Raw section binaries and metadata are also present beside each disassembly. No duplicate copy is needed for these two images.

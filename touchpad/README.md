@@ -445,4 +445,4 @@ NvmeUnlockPei has one confirmed dynamic InstallPpi descriptor, GUID `62F52AED-F2
 
 ### NvmeRecovery and TcgPlatformSetupPeiPolicy audited (2026-12-28)
 
-NvmeRecovery has one confirmed InstallPpi descriptor with GUID `695D8AA1-42EE-4C46-805C-6EA6BCE799E3` (non-target). TcgPlatformSetupPeiPolicy's `+0x18` call follows LocatePpi and is a method on the returned interface. DxeIpl's HOB-backed guided-section GUID list is already scoped in the earlier provider-search report, not a generic PPI registry. [Detailed follow-up](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#nv merecovery-and-tcgplatformsetuppeipolicy-follow-up-2026-12-28).
+NvmeRecovery has one confirmed InstallPpi descriptor with GUID `695D8AA1-42EE-4C46-805C-6EA6BCE799E3` (non-target). TcgPlatformSetupPeiPolicy's `+0x18` call follows LocatePpi and is a method on the returned interface. DxeIpl's HOB-backed guided-section GUID list is already scoped in the earlier provider-search report, not a generic PPI registry. [Detailed follow-up](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#nvmerecovery-and-tcgplatformsetuppeipolicy-follow-up-2026-12-28).

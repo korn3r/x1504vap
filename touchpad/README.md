@@ -544,3 +544,8 @@ Additional triage: the strongest contiguous slot-write cluster in SiInitPreMemFs
 ### Corrected AMI CMOS initializer scan reviewed (2026-12-28)
 
 The regenerated 102-row output has zero explicit immediate 0x70/0x71 instruction leads. A prominent FspGlobalDataInitPei +0x04/+0x08 match is the flags/GUID/interface layout of a dynamic PPI descriptor, publishing the already-known non-target A9B114C4-C16E-4B4B-8D25-DC0A97B64491. Whole-image aggregates remain unproven object matches; CmosPei and NvramPei remain consumers. Provider still Unknown. [Detailed review](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#review-of-corrected-ami-interface-initializer-scan-2026-12-28).
+
+
+### CmosPei internal service-object initializer identified (2026-12-28)
+
+CmosPei constructs a larger private service/context object at `0xFFCF2B37`, with PEI Services at +0 and callback pointers including +0xA2 and +0xB6. This is not an InstallPpi publication site; the known CmosPei InstallPpi descriptor remains non-target. The initializer provides a concrete lead for resolving the unusual +0xA2/+0xB6 calls, but receiver/object identity against the target LocatePpi result remains unproven. [Instruction-level reconstruction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-internal-service-object-initializer-identified-2026-12-28).

@@ -2825,3 +2825,27 @@ Classification:
 - Confirmed: current and backup images agree on both GUIDs and descriptor layout.
 - Confirmed: neither GUID is target AMI CMOS Access PPI.
 - Not established: UfsBlockIoPei publishes the target AMI CMOS Access PPI.
+
+
+## PeiPciEnumeration (FV_BB current and backup): one InstallPpi registration (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `cc2c398f3b0ba94b20d36e03b265ac733343171065d743327cb2cf6994c54e1f`.
+- FV_BB_BACKUP SHA-256: `ebeada9a989e4a62dfbc9f718fb222f0bbd74013974f320e34e2fc90fdf901a5`.
+
+### Confirmed registration
+- InstallPpi wrapper at `0xFFCC859B` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18` at `0xFFCC85B7`.
+- Direct caller at `0xFFCC8420` sets ECX to static descriptor pointer `0xFFCC87D4` and calls the wrapper.
+- Descriptor at `0xFFCC87D4`: flags `0x80000010`, GUID pointer `0xFFCC8780`, interface pointer NULL.
+- GUID bytes at `0xFFCC8780` decode to `FB232EDF-6164-483A-94F4-19B7ACF921D2`.
+- This GUID differs from target AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Backup cross-check
+- Corresponding backup descriptor at `0xFF97A7D4`: flags `0x80000010`, GUID pointer `0xFF97A780`, interface NULL.
+- GUID is identical: `FB232EDF-6164-483A-94F4-19B7ACF921D2`.
+
+Classification:
+- Confirmed: PeiPciEnumeration calls PEI Services InstallPpi with one terminating descriptor and NULL interface.
+- Confirmed: current and backup images agree on the descriptor GUID.
+- Confirmed: the GUID differs from target AMI CMOS Access PPI.
+- Not established: PeiPciEnumeration publishes the target AMI CMOS Access PPI.

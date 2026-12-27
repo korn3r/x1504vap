@@ -1,0 +1,106 @@
+# ASUS AsusGnvsVariable auxiliary NVS protocol (2026-12-27)
+
+## Scope and distinction
+
+This note documents a separate ASUS-specific NVS allocation and protocol discovered while tracing the `GNVS` module.
+
+**Do not conflate this object with the DSDT `GNVS` OperationRegion.**
+- DSDT GNVS: `AdvancedAcpiDxe` allocates one ACPI NVS page and patches the DSDT OperationRegion to length `0x0D1A`.
+- Auxiliary `AsusGnvsVariable` object: the `GNVS` module allocates a separate `0x4B`-byte (`75)-byte) ACPI NVS pool block and publishes a pointer to it through a custom protocol.
+
+No direct mapping from the auxiliary structure to DSDT GNVS offsets `TPDT=0x40C` or `TPDM=0x40D` has been established.
+
+## 1. Identifiers
+
+| Item | Value | Evidence |
+|---|---|---|
+| DXE/SMM protocol GUID | `61769861-AE63-4DCE-8D48-2DA831A4B53C` | Raw GUID bytes at `GNVS` RVA `0xE30`; same bytes in several ASUS modules |
+| UEFI variable name | `AsusGnvsVariable` | UTF-16 string at `GNVS` RVA `0xF18` |
+| Variable vendor GUID | `D763220A-8214-4F10-8658-DE40EF1769E1` | Raw GUID bytes at `GNVS` RVA `0xE60` |
+| Variable attributes | `0x06` | SetVariable call: boot-service access + runtime access; no non-volatile bit |
+| Variable data size | `8` bytes | SetVariable and SMM GetVariable call arguments |
+| Auxiliary NVS allocation | `0x4B` bytes | AllocatePool call |
+| Allocation memory type | `0x0A` (`EfiACPIMemoryNVS`) | AllocatePool call |
+
+The custom protocol interface is a pointer-to-pointer arrangement: the installed interface address is the address of a global pointer slot (`GNVS` global `0xF68`); consumers dereference the returned interface once to obtain the pointer to the 75-byte NVS object.
+
+## 2. DXE-side publisher in the `GNVS` module
+
+Image:
+- Module: `GNVS`
+- SHA-256: `5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c`
+- Disassembly: `FW_DUMP/objdump-archive/objects/5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c/disassembly.asm`
+
+Static sequence in the DXE-side routine around `0x6A1–0x869`:
+
+1. Saves the incoming EFI System Table's Boot Services pointer at global `0xF88` and Runtime Services pointer at `0xF90`.
+2. At `0x6CA–0x6DB`, calls Boot Services `AllocatePool` (table slot `+0x40`) with memory type `0x0A`, size `0x4B), output address `&0xF68`.
+3. At `0x6DF–0x6EB`, calls local routine `0x260`, a byte-fill routine, to clear the allocated 75-byte block.
+4. The code obtains data through two other protocols and writes:
+   - one returned byte to auxiliary NVS offset `+0x0D` at `0x7AF`;
+   - one returned byte to auxiliary NVS offset `+0x13` at `0x7F8`.
+5. At `0x829–0x830`, calls Runtime Services `SetVariable` (slot `+0x58`) for UTF-16 name `AsusGnvsVariable`, vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`, attributes `0x06`, data size `8), and data pointing to the 8-byte pointer value for the auxiliary NVS block.
+6. At `0x833–0x854`, calls Boot Services `InstallMultipleProtocolInterfaces` (slot `+0x148`) using custom GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` and interface address `&0xF68`.
+
+The variable is not marked non-volatile: attributes `0x06` are boot-service and runtime access only. This is consistent with storing a per-boot pointer to ACPI NVS memory rather than persisting a physical address across boots.
+
+### Source protocols used to populate the block
+
+The two bytes at auxiliary NVS offsets `+0x0D` and `+0x13` are not constants:
+- The first path locates a protocol with GUID `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF`, calls its interface method at offset `+0`, receives a pointer, and copies byte `[returned_pointer+0x19]` to NVS offset `+0x0D`.
+- The second path locates protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, checks a leading DWORD value `0x0C`, calls interface method at offset `+0x58`, and copies the returned byte to NVS offset `+0x13`.
+
+The semantic names of these two source protocols and their returned fields are not yet identified.
+
+## 3. SMM-side publisher in the same `GNVS` image
+
+A separate path around `0x464–0x680`:
+
+1. Uses Boot Services `LocateProtocol` to obtain `EFI_SMM_BASE2_PROTOCOL` (GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`).
+2. Calls `InSmm` and `GetSmstLocation` on that interface.
+3. Uses the cached MM/SMM service table to locate `EFI_SMM_VARIABLE_PROTOCOL` (GUID `ED32D533-99E6-4209-9CC0-2D72CDD998A7`).
+4. Calls the returned variable protocol's `GetVariable` method for `AsusGnvsVariable` / vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`, with an 8-byte data buffer.
+5. Publishes the same custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` into the MM/SMM protocol database, using the global pointer slot `0xF68` as its interface address.
+
+The SMST/MM service-table offsets used by this image are consistent with the already documented ASUS SMM service-table mapping in [smm-runtime-services-shadow-table.md](../ACPI_MAP/research/smm-runtime-services-shadow-table.md).
+
+## 4. Consumers of the custom protocol
+
+| Consumer | Protocol lookup | Observed use of the returned interface |
+|---|---|---|
+| `AsusWmiAtkDxeCore` | DXE Boot Services `LocateProtocol`, RVA `0x3F4) | Dereferences interface to get structure pointer; writes a DWORD at structure offset `+0x1F` |
+| `AsusWmiAtkDxeSmmCoreBin` | SMM `SmmLocateProtocol`, RVA `0x167B) | Dereferences interface; stores pointer at global `0x28A0`; reads byte `+0x0E), writes DWORD `+0x0F` |
+| `AsusSmmService` | SMM `SmmLocateProtocol`, RVA `0x194C) | Dereferences interface; stores pointer at global `0x2310`; reads/writes fields at `+0x23), `+0x27), `+0x2B), `+0x2F) |
+| `AsusWmiToProtocol` | DXE Boot Services `LocateProtocol`, RVA `0x1806) | Dereferences interface; stores pointer at global `0x2348); reads fields at `+0x37) and `+0x3B) |
+
+The MM dependency sections for `AsusWmiAtkDxeSmmCoreBin` and `AsusSmmService` explicitly include GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, corroborating their dependency on this SMM protocol.
+
+`GNVSmm` also contains the same GUID and an SMM protocol installation path (its interface/global is at `0x2188`). Whether this is a second provider instance for the same 75-byte object or a distinct instance of the same protocol contract remains unresolved.
+
+## 5. Evidence boundaries
+
+**Confirmed**
+- The `GNVS` module allocates a 75-byte `EfiACPIMemoryNVS` block.
+- It publishes a pointer to that block through the 8-byte runtime variable `AsusGnvsVariable` and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`.
+- It publishes the same protocol contract in both DXE and MM/SMM protocol databases.
+- Multiple ASUS WMI/SMM modules consume the protocol and access a shared structure through the first QWORD of the interface.
+
+**Observed, semantics unknown**
+- Structure fields at offsets `0x0D), `0x0E), `0x0F), `0x13), `0x1F), `0x23), `0x27), `0x2B), `0x2F), `0x37), and `0x3B) are read or written by the listed modules.
+
+**Unknown**
+- Semantic names and meanings of the 75-byte structure fields.
+- Whether any field is touchpad-related.
+- How the second `GNVSmm` provider instance relates to the `GNVS` module's buffer.
+- Whether any of these fields feed the DSDT GNVS OperationRegion.
+
+**Not established**
+- No mapping from this 75-byte auxiliary structure to DSDT `TPDT` or `TPDM` has been found.
+- This structure is not the `0x0D1A)-byte DSDT GNVS region allocated by `AdvancedAcpiDxe`.
+
+## 6. Next static work
+
+1. Reconcile the second SMM publisher in `GNVSmm` with the `GNVS` module's 75-byte allocation and pointer.
+2. Identify the two source protocols used to populate auxiliary NVS offsets `+0x0D) and `+0x13`.
+3. Trace the WMI/ATK paths that write/read structure offsets `+0x1F), `+0x0E/+0x0F), `+0x23–+0x2F), and `+0x37/+0x3B`.
+4. Only if those fields or their consumers lead to touchpad-specific methods should this auxiliary structure be connected to the MyASUS touchpad toggle path.

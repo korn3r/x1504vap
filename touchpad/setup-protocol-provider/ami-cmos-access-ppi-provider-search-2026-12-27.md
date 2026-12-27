@@ -1853,3 +1853,84 @@ Classification:
 - Observed: +0x18 object-method calls are false positives for InstallPpi.
 - Not observed: confirmed InstallPpi call in this module.
 - This is not proof that no dynamically constructed or indirect publication path exists outside the inspected call graph.
+
+## Follow-up: RstVmdPeim, NvmeRecovery, Recovery, MsegSmramPeim, and TcgPeiplatform
+
+### RstVmdPeim
+
+Image SHA-256: c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5 (PE32, IA-32).
+
+- PEI Services pointer recovery is present at 0x4533 (SIDT / [IDTR.Base - 4]).
+- The recovered PEI Services table is used at 0x458C for slot +0x20 (LocatePpi), at 0x4989 for slot +0x28, at 0x4A88 for slot +0x34, at 0x4AD6 for slot +0x30, and at 0x4C4E for slot +0x20.
+- The apparent +0x18 call at 0x4D62 is not a PEI Services call: EDX is loaded from module global 0x19540 and is used as an object/interface pointer. Its method at +0x18 receives page/range parameters.
+- Other +0x18 / +0x20 calls near 0x10F4 and 0x1112 likewise dispatch through an object returned by helper 0x10BD, not through the PEI Services table.
+
+Classification:
+- Confirmed: inspected PEI Services calls include LocatePpi and other service slots listed above.
+- Confirmed: the +0x18 candidates examined are object-method dispatches, not InstallPpi.
+- Not observed: a confirmed InstallPpi publication path in the inspected RstVmdPeim disassembly.
+- This is not a proof that no indirect or dynamically resolved publication exists elsewhere in the image.
+
+### NvmeRecovery
+
+Image SHA-256: 3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6 (TE, IA-32).
+
+- Confirmed InstallPpi wrapper at 0x228E: it recovers PEI Services using SIDT / [IDTR.Base - 4] and calls service slot +0x18 at 0x22AA, forwarding the descriptor pointer in ECX.
+- The direct caller at 0x347 passes descriptor address 0x2460.
+- Descriptor at 0x2460 (in .data, base 0x23E0):
+  - flags 0x80000010;
+  - GUID pointer 0x2400;
+  - interface pointer NULL.
+- GUID bytes at .data offset 0x20: 26 AF B0 70 47 F8 B6 4B AA B9 CD E8 4F C6 14 31.
+- GUID: 70B0AF26-F847-4BB6-AAB9-CDE84FC61431.
+- The GUID differs from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Other wrappers in this image use PEI Services slot +0x24 and +0x20; they are not InstallPpi.
+
+Classification:
+- Confirmed: one InstallPpi publication with a terminating descriptor.
+- Confirmed: interface pointer is NULL and published GUID is not the target.
+- Not established: NvmeRecovery publishes the AMI CMOS Access PPI.
+
+### Recovery (metadata source path: FsRecovery)
+
+Image SHA-256: 712ef6dc71901f58a82166ef86ed0a4514d5af19ea828182433e8c21b90d3121 (PE32, IA-32).
+
+- The helper at 0x1F6A recovers PEI Services using SIDT / [IDTR.Base - 4] and calls slot +0x20 at 0x1F8D (LocatePpi).
+- The call at 0x2B2 dispatches through an object pointer; it is not PEI Services InstallPpi.
+- Other inspected service-table calls include GetHobList (+0x30) at 0x1660 and LocatePpi (+0x20) at 0x16BB and 0x3779.
+- No confirmed PEI Services InstallPpi publication path was identified.
+
+Classification:
+- Confirmed: inspected service calls are LocatePpi/GetHobList.
+- Not observed: confirmed InstallPpi in inspected code.
+
+### MsegSmramPeim
+
+Image SHA-256: a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49 (TE, IA-32).
+
+- Helper at 0x463 recovers PEI Services and calls slot +0x30 at 0x482 (GetHobList).
+- Helper at 0x4E1 recovers PEI Services and calls slot +0x34 at 0x504 (CreateHob).
+- No InstallPpi path was identified in the inspected disassembly.
+
+Classification:
+- Confirmed: GetHobList and CreateHob service calls.
+- Not observed: confirmed InstallPpi publication path.
+
+### TcgPeiplatform
+
+Image SHA-256: 220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1 (TE, IA-32).
+
+- The inspected PEI Services calls at 0x325 and 0x394 use slot +0x20 (LocatePpi).
+- At 0x3B1 the module allocates a 16-byte notification descriptor; fields are populated with flags 0x80000020, GUID pointer 0x430, callback pointer 0x30A, and then registered through PEI Services slot +0x24 at 0x3E4 (NotifyPpi).
+- This is a NotifyPpi registration, not an InstallPpi publication.
+- GUID bytes at .data address 0x430 were not decoded in this pass.
+
+Classification:
+- Confirmed: the dynamic descriptor is passed to NotifyPpi, not InstallPpi.
+- Confirmed: flags 0x80000020 are consistent with a terminating NotifyPpi descriptor.
+- Unknown: notification GUID semantics.
+- Not established: TcgPeiplatform publishes any PPI.
+
+### Aggregate impact
+
+These five images add one confirmed non-target InstallPpi publication (NvmeRecovery). The other four contain service lookups, HOB operations, or notification registration; no target provider was identified.

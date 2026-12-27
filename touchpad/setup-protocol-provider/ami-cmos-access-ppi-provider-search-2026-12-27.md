@@ -1668,3 +1668,61 @@ Classification:
 - Confirmed: LocatePpi and GetBootMode service paths.
 - Not observed: a confirmed InstallPpi publication path.
 - No target provider established.
+
+## FV_BB_AFTER_MEMORY_WRAPPER follow-up: PiSmmCommunicationPei, S3Resume2Pei, CpuPei, and FirmwarePerformancePei
+
+### PiSmmCommunicationPei
+
+Image SHA-256: 278b22e3dfaa2de74da3ee3479d4841497afe46a74db468b8c13bbd1d377de49 (TE, IA-32). .data virtual base: 0x620.
+
+- The routine at 0x5AE recovers PEI Services using SIDT / [IDTR.Base - 4] and calls the InstallPpi slot (+0x18) at 0x5CE.
+- Its descriptor-list argument is 0x660.
+- Descriptor bytes at .data offset 0x40: 10 00 00 80 50 06 00 00 6C 06 00 00.
+  - Flags: 0x80000010 (PPI_DESCRIPTOR_PPI | PPI_DESCRIPTOR_TERMINATE_LIST).
+  - GUID pointer: 0x650.
+  - Interface pointer: 0x66C (non-NULL).
+- GUID bytes at .data offset 0x30: 67 FD 9F AF 10 EC 8A 48 9D FC 6C BF 5E E2 2C 2E.
+- GUID: AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E.
+
+Classification:
+- Confirmed: PiSmmCommunicationPei installs one PPI descriptor for GUID AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E with a non-NULL interface.
+- Confirmed: GUID differs from target CMOS Access PPI.
+
+### S3Resume2Pei
+
+Image SHA-256: cb1bb64372fa4c6f750fd3f4dfd0a9f012b9d79a14b5e305d3fa9f8802692d5f (TE, IA-32). .data virtual base: 0x13C0.
+
+- Helper at 0xC9D recovers PEI Services using SIDT / [IDTR.Base - 4] and calls InstallPpi slot +0x18 at 0xCB9. Direct callers are 0x55F, 0x591, and 0x89C.
+- Three one-entry terminating descriptors are passed:
+  - Call 0x55F, descriptor 0x1520 (.data offset 0x160): flags 0x80000010, GUID pointer 0x1400, interface NULL. GUID bytes at .data offset 0x40: 06 D3 C9 88 00 09 B5 4E 82 60 3E 2D BE DA 1F 89. GUID: 88C9D306-0900-4EB5-8260-3E2DBEDA1F89.
+  - Call 0x591, descriptor 0x14C0 (.data offset 0x100): flags 0x80000010, GUID pointer 0x1460, interface NULL. GUID bytes at .data offset 0xA0: 50 A6 5E 60 5C C6 E1 42 BA 80 91 A5 2A B6 18 C6. GUID: 605EA650-C65C-42E1-BA80-91A52AB618C6.
+  - Call 0x89C, descriptor 0x14B4 (.data offset 0xF4): flags 0x80000010, GUID pointer 0x1430, interface NULL. GUID bytes at .data offset 0x70: 25 48 9D 8F 7D 79 FC 48 84 71 84 50 25 79 2E F6. GUID: 8F9D4825-797D-48FC-8471-845025792EF6.
+
+Classification:
+- Confirmed: three InstallPpi calls with the descriptors above.
+- Confirmed: none publishes target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Observed: S3Resume2Pei also installs GUID 605EA650-C65C-42E1-BA80-91A52AB618C6, which is independently registered through NotifyPpi in PlatformInitPostMem and Usb4PlatformPei. This is a GUID-level relationship only; semantic role is not inferred.
+
+### CpuPei
+
+Image SHA-256: 37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0 (TE, IA-32).
+
+- Inspected service calls include CreateHob (+0x34) and GetHobList (+0x30).
+- No confirmed InstallPpi call was identified in the inspected image.
+
+Classification:
+- Confirmed: CreateHob and GetHobList service paths.
+- Not observed: confirmed InstallPpi publication path.
+- No target provider established.
+
+### FirmwarePerformancePei
+
+Image SHA-256: e4a15c3b9337132b9c4a33a1a26e1f1b5b7ff493c927a2a5c5235ea0cabf331f (TE, IA-32).
+
+- Inspected service calls include GetHobList (+0x30) and LocatePpi (+0x20).
+- No confirmed InstallPpi call was identified in the inspected image.
+
+Classification:
+- Confirmed: GetHobList and LocatePpi service paths.
+- Not observed: confirmed InstallPpi publication path.
+- No target provider established.

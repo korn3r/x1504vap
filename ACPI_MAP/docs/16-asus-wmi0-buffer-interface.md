@@ -363,4 +363,4 @@ Each class also exposes `Active` (Boolean, read-only) and `InstanceName` (String
 
 **Limitations:** the experiment queried class definitions only. It did not enumerate class instances, read or write WAG/WPD property values, or invoke `MyFn1`, `Init`, or `WDOG`. The `read=True` / `write=True` qualifiers describe the declared CIM interface; they do not establish that arbitrary reads or writes are operationally safe. No runtime WAG/WPD contents, active slot usage, caller identity, or relationship to MyASUS profile/touchpad actions has been established.
 
-Source: local PowerShell output, `touchpad/wmi0-wag-wpd-schema-2026-12-27.txt` (schema-only inventory).
+Source: [WMI0 WAG/WPD Windows CIM schema inventory](../../touchpad/wmi0-wag-wpd-schema-2026-12-27.md) (schema-only PowerShell output).

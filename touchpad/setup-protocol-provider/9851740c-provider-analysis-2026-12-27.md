@@ -816,3 +816,57 @@ Thus the scanner's two unresolved `+0x18` rows for Usb4PlatformPei are interface
 - **Confirmed:** `0x309` is a method call on a LocatePpi-returned interface; `0x519` is also an interface-method call.
 - **Observed:** the inspected module path uses PEI Services LocatePpi and another PEI service, but no InstallPpi publication at these sites.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## FspS3Notify, S3Pei, CapsulePei, and CrbPei unresolved-candidate audit (2026-12-28)
+
+The four modules named in the next-pass queue were reviewed against their actual call paths and descriptor contents. Current/backup copies were treated as variants, not independent providers.
+
+### FspS3Notify
+
+- Current image SHA: `5ae078354d8a89f5cf5f997e21eb2586b585eaf9786d6f8df6b2fe9f7b08c456`; backup image is a separate build variant.
+- The PEI Services InstallPpi wrapper at `0xFFAB769B` recovers the PEI Services pointer with `SIDT` and calls slot `+0x18`.
+- Its entry routine at `0xFFAB7652` makes seven direct calls, passing seven static descriptor addresses in ECX.
+- All seven descriptors have flags `0x80000010`, NULL interface pointers, and these GUIDs:
+
+| Descriptor VA | GUID |
+|---|---|
+| `0xFFAB7784` | `84E3F112-3C91-476C-A061-E33FA08CCAF8` |
+| `0xFFAB776C` | `30CFE3E7-3DE1-4586-BE20-DEABA1B3B793` |
+| `0xFFAB77C0` | `DB0F224F-0D43-4D77-8621-96BBD4AD5C91` |
+| `0xFFAB7778` | `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` |
+| `0xFFAB779C` | `D8D9A0E1-C34E-4FDB-8CCF-10515BE4765D` |
+| `0xFFAB7790` | `BD44F629-EAE7-4198-87F1-39FAB0FD717E` |
+| `0xFFAB77B4` | `4AF40FFA-60CB-4A9F-A0AA-0A66C013BAF0` |
+
+All are non-target GUIDs.
+
+### S3Pei
+
+- Current image SHA: `4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02`.
+- The wrapper at `0xFFCB4217` is a PEI Services InstallPpi wrapper; two direct callers were found.
+- Caller at `0xFFCB420A` builds an InstallPpi descriptor in allocated memory: flags `0x80000010`, GUID pointer `0xFFCB4664`, interface pointer `0xFFCB455A`. GUID at `0xFFCB4664` is `61C68702-4D7E-4F43-8DEF-A74305CE74C5`.
+- Caller at `0xFFCB44AF` builds a second descriptor in an allocated object: flags `0x80000010`, GUID pointer `0xFFCB4654`, interface pointer points to the object at `0xFFCB44E9`. GUID at `0xFFCB4654` is `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- Both descriptors are non-target. The backup image has relocated corresponding code.
+
+### CapsulePei
+
+- Current image SHA: `98049a1a3786eee1521a2acda83e9b5e820ff4fb0b95fbb7dcefdb8cfd74ec27`.
+- One direct caller at `0xFFCAA102` passes descriptor address `0xFFCAAE44` to the PEI Services InstallPpi wrapper at `0xFFCAA937`.
+- Descriptor flags are `0x80000010`, GUID pointer `0xFFCAAE50`, interface pointer NULL; GUID is `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`.
+- This descriptor is non-target.
+
+### CrbPei
+
+- Current image SHA: `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4`; the image entry point is at `0xFFCCB3E0`.
+- Entry-point code receives the PEI Services table through its second argument, performs a LocatePpi call through slot `+0x20`, then calls InstallPpi through slot `+0x18` at `0xFFCCB40E` with descriptor `0xFFCD0994`.
+- The descriptor has flags `0x80000010`, GUID pointer `0xFFCD0940`, interface pointer `0xFFCD097C`; GUID is `1B1924C3-6321-484F-83EF-8894B21DE258`.
+- The subsequent descriptors at `0xFFCD0970` and `0xFFCD09A8` have flags `0x80000020` (NotifyPpi), with GUIDs `F894643D-C449-42D1-8EA8-85BDD8C65BDE` and `12025686-3984-466C-980B-8B5E89DA0319`. They are not InstallPpi publications.
+- A separate raw `+0x18` candidate at `0xFFCCB8DF` is an unreferenced helper body in the inspected image; it is not an additional demonstrated publication path.
+
+### Evidence classification
+
+- **Confirmed:** seven FspS3Notify InstallPpi descriptors, two S3Pei InstallPpi descriptors, one CapsulePei InstallPpi descriptor, and one CrbPei InstallPpi descriptor were traced to actual PEI Services calls.
+- **Confirmed:** all eleven decoded InstallPpi GUIDs are different from AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- **Observed:** CrbPei's two additional descriptors are NotifyPpi descriptors, not InstallPpi.
+- **Unknown:** target CMOS Access PPI provider remains unidentified. These audits do not exclude an unexamined PEIM, a runtime-constructed descriptor, or a provider whose GUID is assembled indirectly.

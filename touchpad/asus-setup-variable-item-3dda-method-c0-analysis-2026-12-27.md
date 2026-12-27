@@ -343,3 +343,30 @@ If the target GUID Extension HOB is not found, the routine enters a fallback seq
 ### Next static step
 
 Inspect FFS 474 `AsusSetupReserveVariableItem` and FFS 475 `AsusSetupDxeVariableItem` around their GUID references. Determine whether either contains a HOB constructor (or an equivalent GUID HOB build routine) and whether its GUID reference is used as a producer or consumer. Do not infer this from the GUID occurrence alone.
+
+
+## Cross-check: FFS 474 and FFS 475 are HOB-GUID consumers
+
+The follow-up disassembly compared the same GUID reference in two neighboring ASUS setup-variable modules:
+
+| Module | PE32 SHA-256 | GUID constant address | HOB scan |
+|---|---|---:|---|
+| FFS 474 `AsusSetupReserveVariableItem` | `b74014a038d6a1de97886681c9125488760c02e4b8d82823c37f20261dbb8a61` | `0x20A8` | Present |
+| FFS 475 `AsusSetupDxeVariableItem` | `bfcf3213eb92d129d5c1d687e3a77ae1506445ef533a47aa8b5a4fc9f5bc8ac6` | `0x900` | Present |
+
+Both routines:
+- obtain the HOB list through the same general pattern;
+- iterate HOB records using the HOB header length at offset +2;
+- recognize HOB type `0x0004` (GUID Extension HOB);
+- compare both 64-bit halves of the GUID at HOB offset +8 against the module's GUID constant;
+- take a separate branch when a matching HOB is found, otherwise enter the port-`0x1808` fallback sequence.
+
+This establishes that FFS 474 and FFS 475 also **consume/search for** GUID Extension HOB `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`. It does not establish that either module creates that HOB. The GUID scan therefore identifies multiple consumers, not a producer.
+
+The matching control-flow shape in both modules suggests related or duplicated setup-variable initialization logic, but common source code or a shared library is not established by this excerpt alone.
+
+### Evidence status update
+
+- **Confirmed:** FFS 471, FFS 474, and FFS 475 each contain code that searches the HOB list for the same GUID Extension HOB.
+- **Not confirmed:** any producer or payload schema for this GUID HOB.
+- **Unknown:** what setup-variable state the HOB represents and why all three modules use the same fallback wait on port `0x1808`.

@@ -275,26 +275,30 @@ A further pass over FFS 278 (`AsusSampleSmmWrapperPkg`) confirms the earlier ECW
 
 This is **confirmed direct read access** to an adjacent SystemMemory window beginning at `0xFE0D0380`, not EmbeddedControl access and not the ECW2 region at `0xFE0D0700`. The inspected read routines do not establish writes to the ECW1 window, and they do not prove that the sample wrapper services ECW2 command `0xC1`. The closeness of the two bases is a useful structural clue only; do not infer that the windows share a handler or command format without a cross-reference.
 
-### Shared ASUS SMM context protocol — cross-module reference
+### Shared ASUS SMM/EXBU protocol — provider and consumers confirmed
 
-The custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` occurs in three independently archived PE images. In all three, code calls SMM `LocateProtocol` with that GUID, receives a protocol interface, dereferences its first pointer-sized field, and then uses the resulting pointer as a context/buffer object.
+The custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` is the publisher/consumer interface for the 75-byte auxiliary ACPI NVS object `AsusGnvsVariable`, which is patched into the DSDT `EXBU` OperationRegion. This is separate from the main DSDT `GNVS` OperationRegion (`0x0D1A` bytes) and its `TPDT/TPDM` fields. See the [dedicated EXBU protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md) for the allocation, variable, DSDT patch and full field map.
 
-| Module | GUID location | Code use |
-|---|---:|---|
-| `AsusWmiAtkDxeSmmCoreBin` | data RVA `0x2010` | Locate at RVA `0x18B1–0x18D4`; first interface field saved to global `0x28A0`, read by SMI-`0xAB` handler |
-| `AsusSampleSmmWrapperPkg` | data RVA `0x4010` | Locate at RVA `0x1D86–0x1DAE`; first interface field is used as a context pointer; writes byte `+0x17 = 0x80` and byte `+0x18 = 1` |
-| `AsusSmmService` | data RVA `0x2020` | Locate at RVA `0x193C–0x1968`; first interface field saved to global `0x2310`, used as the input buffer by the `0x9600` message parser |
+**Provider confirmed:**
+- `GNVS`, FFS file 160, PE SHA-256 `5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c`, contains the GUID at data RVA `0xE30`. Its DXE path calls Boot Services `InstallMultipleProtocolInterfaces` (table slot `+0x148`, RVA `0x833–0x854`) with that GUID and interface address `&0xF68`. The interface is a pointer-to-pointer: consumers dereference it once to obtain the 75-byte NVS buffer.
+- The same `GNVS` image has an SMM path that reads the 8-byte `AsusGnvsVariable` pointer through `EFI_SMM_VARIABLE_PROTOCOL` and installs the same GUID into the SMM protocol database.
+- `GNVSmm`, FFS file 279, is a second implementation with an MM dependency section. It duplicates the DXE and SMM publication paths and EndOfDxe DSDT patch callback. Which allocation/protocol instance is active remains a dispatch-order/runtime question.
 
-This is a strong cross-module relationship. It strongly suggests a shared ASUS SMM context/buffer protocol, although the exact provider/installer and whether all `LocateProtocol` calls resolve to the same instance have not yet been established.
+**Confirmed consumers and field accesses:**
 
-The `AsusSmmService` parser and the WMI/ATK SMI handler use different parts/formats of the shared object:
-- SMI `0xAB` handler: selector byte `+0x0E`, DWORD argument/result at `+0x0F`.
-- `AsusSmmService` message parser: byte marker `+0x08 == 0xAA`, DWORD tag at `+0x23` with high byte `0x96`, and three DWORD fields at `+0x27`, `+0x2B`, `+0x2F`.
-- Sample wrapper writes flags at `+0x17` and `+0x18`.
+| Module | FFS | Protocol access | Observed structure use |
+|---|---:|---|---|
+| `AsusWmiAtkDxeSmmCoreBin` | 277 | SMM `LocateProtocol` | Reads `+0x0E`; writes DWORD `+0x0F`; registers SW SMI `0xAB` |
+| `AsusSmmService` | 280 | SMM `LocateProtocol` | Uses `+0x08), `+0x23–+0x2F`; registers SW SMI `0xAA` |
+| `AsusWmiAtkDxeCore` | 465 | DXE Boot Services `LocateProtocol` | Writes DWORD `+0x1F` |
+| `AsusWmiToProtocol` | archive object | DXE/SMM paths in the image | Reads `+0x37) and `+0x3B` |
+| `AsusIoSecInterface` | 476 | SMM `LocateProtocol` | Writes bytes `+0x19) and `+0x1A` |
+| `AsusSampleDxeWrapperPkg` | 494 | DXE `LocateProtocol` | Writes `+0x17=0x80), `+0x18=1` |
+| `AsusSampleSmmWrapperPkg` | 495 | DXE `LocateProtocol` in the observed path | Writes `+0x17=0x80), `+0x18=1` |
 
-Do not conflate SMI input value `0xAB`, SMI input value `0xAA`, the `0x9600` message tag family, and ACPI mailbox command `0xC1`. The two SW SMIs and the shared context object are now confirmed cross-module links; whether any callback reaches ECW2 remains unknown.
+The GUID scan also found the same GUID in `EsaFull` (FFS 150) and `KeyboardBacklightBin` (FFS 157); a GUID occurrence alone does not establish a protocol lookup or install call in those images. The scanner reports 12 candidate images in total; this is candidate-level evidence and must not be interpreted as 12 independent runtime instances.
 
-
+The shared structure is directly mapped to EXBU AML fields in the dedicated note: `+0x0E=FSMI`, `+0x0F=ALPR`, `+0x17=KBLC`, `+0x18=KBLV`, `+0x19=WLDP`, `+0x1A=BTDP`, `+0x1B=TPME`, `+0x1F=EDID`, and `+0x23–+0x2F=WNVA–WNVD`. This is a shared platform-state block, not a touchpad-only structure. No direct mapping to main DSDT GNVS `TPDT/TPDM` is established.
 
 ### AsusSmmService — confirmed SW SMI 0xAA registration
 
@@ -308,6 +312,15 @@ The `AsusSmmService` image also registers a handler through the standard `EFI_SM
 
 This confirms that the `0x9600` callback dispatcher is reachable through a registered software SMI `0xAA`. It still does not establish that any of its callback entries access ECW2 or handle ACPI command `0xC1`.
 
-### Next scan: find the shared-protocol provider
+### Candidate scan result and remaining ECW2 question
 
-A read-only scanner has been added: `touchpad/tools/scan-asus-smm-protocol-guid-candidates.py`. It searches the 371 carved PE candidates in `/tmp/x1504-pe-triage/manifest.csv` for the shared GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, the adjacent ASUS protocol GUIDs, standard SMM protocol GUIDs, and little-endian ECW1/ECW2 address constants. The goal is to identify the module that installs the shared protocol or any additional consumer/provider. Nested/overlapping PE candidates can produce repeated hits; results must be deduplicated by SHA-256 and FFS identity.
+The uploaded scan covered 371 carved PE candidate rows. Summary:
+- Shared ASUS GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`: 12 candidate images / 12 literal hits. The known `GNVS` and `GNVSmm` publisher images are among them; several additional consumers are listed above.
+- `EFI_SMM_BASE2`: 121 candidate images / 167 hits; `EFI_SMM_SW_DISPATCH2`: 19 candidate images / 19 hits. These are broad standard-protocol markers, not proof of handler logic by themselves.
+- ASUS protocol GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B`: 26 candidate images / 141 hits. This is a separate protocol family and is not the shared EXBU protocol.
+- ECW2 base `0xFE0D0700`: **0 literal little-endian hits** in the 371 carved PE candidates.
+- ECW1 base `0xFE0D0380`: 3 candidate images; the already known sample-wrapper code contains direct ECW1 accesses.
+
+The ECW2 result is a bounded negative: it does not exclude computed addresses, pointers, indirect protocol methods, code outside the carved PE set, or non-PE firmware content. The shared-protocol provider is not an open question anymore: `GNVS` and its duplicate `GNVSmm` publisher are identified. The remaining task is to find the runtime/firmware route from a MyASUS request or either SW SMI to the separate `ECW2` mailbox and `ECXT(0xC1,...)` handler.
+
+The read-only scanner is `touchpad/tools/scan-asus-smm-protocol-guid-candidates.py`; raw output: `touchpad/x1504-asus-smm-protocol-guid-scan.txt`.

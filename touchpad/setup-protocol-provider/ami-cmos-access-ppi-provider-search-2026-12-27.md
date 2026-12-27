@@ -1501,3 +1501,56 @@ Complete disassembly files for both modules are already present in the normalize
 - FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm
 
 Raw section binaries and metadata are also present beside each disassembly. No duplicate copy is needed for these two images.
+
+## FV_BB_AFTER_MEMORY_WRAPPER follow-up: SmbiosPeim, PcdRecoveryPei, and FwKeyHobPei
+
+### SmbiosPeim
+
+Image SHA-256: 89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83 (TE, IA-32).
+
+- The helper at 0x674 recovers the PEI Services pointer using SIDT and calls table slot +0x20 at 0x697. This is a LocatePpi path.
+- The helper at 0x628 similarly recovers PEI Services and calls slot +0x30 at 0x647, consistent with GetHobList.
+- Another path at 0x407 uses slot 0x00 of the recovered services table while iterating; this is not InstallPpi.
+- No confirmed PEI Services InstallPpi call was identified in the inspected code.
+
+Classification:
+- Confirmed: SmbiosPeim contains LocatePpi and GetHobList service calls.
+- Not observed: a confirmed InstallPpi call in this image.
+- This is not evidence that the module cannot register a PPI through an unrecognized/dynamic path; no target publisher established.
+
+### PcdRecoveryPei
+
+Image SHA-256: 542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7 (TE, IA-32).
+
+- Helper at 0x3BC recovers PEI Services pointer using SIDT and calls slot +0x30 at 0x3DB, consistent with GetHobList.
+- The call at 0x3AF invokes that helper after preparing a local output buffer.
+- No confirmed InstallPpi call was identified in the inspected image.
+
+Classification:
+- Confirmed: a GetHobList service path exists.
+- Not observed: a confirmed InstallPpi call.
+- No target provider established.
+
+### FwKeyHobPei
+
+Image SHA-256: ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f (TE, IA-32).
+
+- In the routine spanning 0x3DD–0x4D8, EBP is the PEI Services pointer: the routine calls CreateHob through [EBP+0x34] at 0x438.
+- At 0x4C3 it reloads the PEI Services pointer from [EBP], pushes descriptor-list address 0x750, and calls [Services+0x18] at 0x4CC. This is a confirmed PEI Services InstallPpi call.
+- .data virtual address: 0x6A0. Descriptor address 0x750 maps to .data offset 0xB0.
+- Descriptor bytes at .data offset 0xB0: 10 00 00 80 C0 06 00 00 00 00 00 00.
+  - Flags: 0x80000010 (PPI_DESCRIPTOR_PPI | PPI_DESCRIPTOR_TERMINATE_LIST).
+  - GUID pointer: 0x6C0.
+  - Interface pointer: NULL.
+- GUID bytes at .data offset 0x20: 16 BB 73 11 CE E2 E9 42 95 7F 37 6B 43 63 94 40.
+- Decoded GUID: 1173BB16-E2CE-42E9-957F-376B43639440.
+
+Classification:
+- Confirmed: FwKeyHobPei calls PEI Services InstallPpi with a one-entry terminating descriptor for GUID 1173BB16-E2CE-42E9-957F-376B43639440.
+- Confirmed: descriptor interface pointer is NULL.
+- Confirmed: GUID differs from AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Not the target provider at this call site.
+
+### Full disassembly availability
+
+All three full disassemblies and their metadata/section binaries are already stored in FW_DUMP/objdump-archive/objects/<sha256>/. No duplicate copies were created.

@@ -294,3 +294,12 @@ See the provider-search report for exact descriptor and call-site evidence.
 - BiosGuardRecovery SHA 942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271: inspected service calls are GetBootMode (+0x28), CreateHob (+0x34), GetHobList (+0x30), LocatePpi (+0x20); no confirmed InstallPpi path identified.
 - BiosGuardVerifyRomImage SHA 94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b: inspected service calls are GetBootMode/GetHobList/LocatePpi; no confirmed InstallPpi path identified.
 See provider-search report for call-site addresses and evidence qualifications.
+
+### AmiTpm20PlatformPei
+
+- SHA-256 95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79: confirmed InstallPpi helper at 0x2D7B / service call 0x2D9B, descriptor 0xD56C.
+- Descriptor flags 0x80000010; GUID 2893DAED-008B-42D6-A02D-BA2FB9936852; interface NULL.
+- The same GUID is registered by TrEEPei via NotifyPpi. This is a confirmed cross-module GUID relationship, not a decoded semantic interface name.
+- AmiTpm20PlatformPei separately registers NotifyPpi descriptor 0xD560 via slot +0x24.
+- Published GUID is not the target AMI CMOS Access PPI.
+See provider-search report for exact data offsets and caller context.

@@ -102,14 +102,14 @@ def main() -> int:
 
     if args.map_path:
         with args.map_path.open("w", encoding="utf-8") as output:
-            output.write("file_offset\ttable_offset\tbytes\tascii\n")
+            output.write("file_offset\tml_offset\tbytes\tascii\n")
             for offset in sorted(rows):
                 data = rows[offset]
                 ascii_text = "".join(
                     chr(byte) if 0x20 <= byte <= 0x7E else "." for byte in data
                 )
                 output.write(
-                    f"0x{offset:X}\t0x{offset:X}\t{data.hex(' ').upper()}\t{ascii_text}\n"
+                    f"0x{offset:X}\t{(offset - 36) if offset >= 36 else '-'}\t{data.hex(' ').upper()}\t{ascii_text}\n"
                 )
         print(f"Byte map written:  {args.map_path}")
 

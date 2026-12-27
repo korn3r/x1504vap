@@ -48,29 +48,30 @@ This is not yet a byte-for-byte proof that the underlying AML opcodes are identi
 - **Not established:** Whether the CNVW.IFUN differences reflect changed AML bytecode or only different external-method resolution.
 - **Not established:** Byte-for-byte identity of the ECW2/SPTP/WMI AML regions.
 
-## Next verification
 
-Capture the currently exposed DSDT binary directly from Linux sysfs and compare it with the firmware FFS body. This avoids relying on the old DSL's provenance:
+## Active Linux DSDT binary comparison (2026-12-27)
 
-```bash
-ACTIVE=/sys/firmware/acpi/tables/DSDT
-FIRMWARE='/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/291 C118F50D-391D-45F4-B3D3-11BC931AA56D/0 Raw section/body.bin'
+The active table was read successfully as root from `/sys/firmware/acpi/tables/DSDT`. This is a direct binary comparison, not a comparison of decompiler output.
 
-echo '=== Active kernel DSDT ==='
-stat -c 'size=%s' "$ACTIVE"
-sha256sum "$ACTIVE"
-xxd -g1 -l 36 "$ACTIVE"
+- Active table size: 704,976 bytes.
+- Active SHA-256: `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`.
+- Firmware FFS DSDT SHA-256: `c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842`.
+- `cmp` reports different files.
+- `cmp -l` reports 68 differing byte positions. The first is byte position 10 (the ACPI checksum); 67 additional differences occur after the header checksum.
+- Both headers report signature `DSDT`, length `0x000AC1D0`, revision `0x02`, OEM ID `_ASUS_`, OEM Table ID `Notebook`, OEM Revision `0x01072009`, and Creator ID/version `INTL 20200717`. Header checksum is `0x3E` in the active table and `0x6B` in the firmware FFS body.
+- The 67 non-checksum differences are sparse and clustered at offsets reported by `cmp -l`, including groups near decimal offsets 38006–39151, 48850–49075, 62544–65767, 607486–608720, and 665333–665339.
 
-echo '=== Firmware DSDT ==='
-sha256sum "$FIRMWARE"
+**Interpretation:** The active DSDT is not byte-identical to the raw firmware DSDT, despite matching table identity fields and OEM revision. The sparse pattern is compatible with selective runtime/platform patching, but the byte values alone do not prove who patched them, when, or why. It is not yet established whether the differing bytes are AML operands, runtime addresses, or other fields. Do not call this merely a checksum difference, and do not yet attribute it to a particular override or bootloader mechanism.
 
-echo '=== Binary comparison ==='
-cmp -s "$ACTIVE" "$FIRMWARE"
-case $? in
-  0) echo 'IDENTICAL';;
-  1) echo 'DIFFERENT';;
-  *) echo 'cmp failed';;
-esac
-```
+### Evidence classification
 
-If the active sysfs table differs, preserve it and disassemble that exact binary separately. Do not compile or install either disassembly as an override as part of this verification.
+- **Confirmed:** The active kernel-exposed DSDT and firmware FFS DSDT have equal length and matching identity fields listed above.
+- **Confirmed:** Their SHA-256 hashes differ, and exactly 68 byte positions differ according to `cmp -l`.
+- **Confirmed:** One differing position is the ACPI checksum byte at offset 9 (1-based position 10); 67 differing positions are elsewhere in the table.
+- **Unknown:** Which AML objects/opcodes contain the 67 non-checksum differences.
+- **Unknown:** Whether differences were introduced by firmware initialization, the bootloader/table override path, or another stage.
+- **Not established:** Whether the previously saved Linux DSL was disassembled from this exact active binary.
+
+### Next verification
+
+Copy the active sysfs table to a regular file, disassemble that exact copy, and compare its ASL output with the already disassembled firmware DSDT. This will locate the changed AML objects while keeping the original binaries untouched. Because iASL disassembly can vary with external-method declarations, treat source-level differences cautiously and correlate them with the raw byte offsets.

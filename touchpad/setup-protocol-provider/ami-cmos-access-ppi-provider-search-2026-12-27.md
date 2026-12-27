@@ -2315,7 +2315,7 @@ The user decoded the GUID pointer used by the dynamic descriptor constructed at 
 - Decoded GUID: C133FE57-17C7-4B09-8B3C-97C189D0AB8D.
 - This is a confirmed dynamic InstallPpi descriptor with a non-NULL interface pointer (ESI); it is not target GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
 
-The user also decoded the corresponding static descriptor arguments in the current image. The 11 listed current descriptors all have flags 0x80000010 and GUIDs different from the target:
+The user also decoded the corresponding static descriptor arguments in the current image. The 12 listed current descriptors all have flags 0x80000010 and GUIDs different from the target:
 
 | Current descriptor | GUID |
 |---|---|
@@ -2338,8 +2338,11 @@ The backup image has 13 decoded static descriptor arguments, all non-target, as 
 
 Classification:
 - Confirmed: the dynamic InstallPpi path at current 0xFFB39CF3 / backup 0xFF7EBCF3 publishes GUID C133FE57-17C7-4B09-8B3C-97C189D0AB8D with interface ESI.
-- Confirmed: all 11 static descriptor arguments decoded in the current output and all 13 static descriptor arguments decoded in the backup output have non-target GUIDs.
+- Confirmed: all 12 static descriptor arguments decoded in the current output and all 13 static descriptor arguments decoded in the backup output have non-target GUIDs.
 - Unknown: four remaining direct wrapper callers per image still require descriptor-argument/runtime-state resolution; some may be duplicates or dynamic descriptors.
 - Not established: SiInitPreMemFsp publishes AMI CMOS Access PPI.
 
 Provider status remains Unknown. Continue by resolving the remaining dynamic caller contexts at current 0xFFB50F37, 0xFFB51880, and 0xFFB537B9 (and their backup counterparts), then reconcile the complete 18-call inventory before closing this module.
+
+
+Correction to the SiInitPreMemFsp follow-up count: the current-image output contains 12 decoded static descriptors, not 11. One additional direct caller at current VA 0xFFB4BB89 passes descriptor 0xFFBD0740; that descriptor was not included in the user's decode list and remains to be decoded. Thus, 12 current static descriptors are decoded, one current static descriptor remains unresolved, and three current dynamic descriptor paths remain to be traced. The backup has 13 decoded static descriptors and its corresponding unresolved caller inventory must be reconciled separately.

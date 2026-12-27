@@ -689,3 +689,6 @@ The first CmosPei target-PPI lookup at `0xFFCF25A7` is inside callback `0xFFCF25
 ### CmosPei interface-layout cross-image search (2026-12-28)
 
 A narrow search of archived disassemblies for CmosPei's distinctive `+0xA2` / `+0xB6` interface initialization patterns returned only current/backup CmosPei copies. This does not exclude alternate initialization forms, but no separate provider candidate was identified. [Current provider status and next static target](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#narrow-cross-image-search-for-the-cmospei-interface-initializer-pattern-2026-12-28).
+### CmosPei EFI_UNSUPPORTED interface takeover (2026-12-28)
+
+In the `GetBootMode == EFI_UNSUPPORTED` branch, a successful target-PPI LocatePpi passes the returned interface address to CmosPei's constructor (`0xFFCF2B37`), which overwrites its method table and private fields. CmosPei then registers an EndOfPei notification instead of following the ordinary target-PPI publication path. This implies a pre-existing PPI instance/storage provider, but its identity remains unknown. [Full branch, object provenance, and HOB contract](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#efi_unsupported-branch-adopts-and-reinitializes-the-located-interface-storage-2026-12-28).

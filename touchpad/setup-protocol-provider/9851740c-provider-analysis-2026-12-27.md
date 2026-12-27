@@ -439,3 +439,25 @@ Thus the two raw-FV occurrences are not new provider candidates. They are the al
 ### Search conclusion
 
 The two previously unmapped raw-FV hits are now accounted for and do not expand the provider candidate set. The earlier bounded scan still has no third named PEI module containing the literal GUID. Continue by auditing PEI publication paths and possible dynamic GUID construction, rather than treating these two consumer hits as provider evidence.
+
+## PEI InstallPpi slot correction and first publication candidate (2026-12-27)
+
+Correction to the preceding workflow note: in the IA32 EFI_PEI_SERVICES table, `InstallPpi` is at byte offset `+0x18`, not `+0x28`. `LocatePpi` is at `+0x20`; `CreateHob` is at `+0x34`. The `CmosPei` disassembly independently confirms the latter two offsets (`call [eax+0x34]` for CreateHob and `call [eax+0x20]` for LocatePpi).
+
+A separate `CmosPei` path at VA `0xFF9A4557` calls `[eax+0x18]`, after preparing a PEI PPI descriptor:
+- descriptor flags at `EBX+0x3C`: `0x80000010`;
+- descriptor GUID pointer at `EBX+0x40`: `0xFF9A5DDC`;
+- descriptor interface pointer at `EBX+0x44`: cleared to zero in the visible instructions;
+- call instruction: `FF 50 18` (`call DWORD PTR [eax+0x18]`).
+
+This is a strong `InstallPpi()` call candidate because `EAX` is reloaded from the PEI Services pointer at `[EBP]` immediately before the call. The descriptor's GUID is not `CCBF2786-...` based on the known data layout; it must be decoded separately. The visible descriptor construction and call establish that `CmosPei` publishes some PPI, not that it publishes the AMI CMOS Access PPI consumed by CmosPei/NvramPei.
+
+An inventory script has been added at `touchpad/tools/scan-pei-installppi-candidates.py`. It scans unique IA32 PEI TE/PE32 images listed under `14 -- FV_BB.dump/` in the normalized objdump archive and reports direct `[reg+0x18]` calls and slot-load-then-call candidates. Its output is triage only: every candidate still requires validation of the PEI Services base pointer, descriptor arguments, and GUID/interface pairing.
+
+### Evidence classification
+
+- **Confirmed:** IA32 PEI Services slot offsets used here are `InstallPpi=+0x18`, `LocatePpi=+0x20`, `CreateHob=+0x34`.
+- **Confirmed:** `CmosPei` has a call through `[eax+0x18]` at VA `0xFF9A4557` after constructing a PPI descriptor-like structure.
+- **Observed:** the descriptor GUID pointer is `0xFF9A5DDC`; its GUID value and semantic identity remain to be decoded.
+- **Not established:** this call publishes `CCBF2786-CD6C-4308-BDFA-625870CEBF81` or provides the AMI CMOS Access PPI.
+- **Next:** inventory all FV_BB IA32 PEI images for `+0x18` service-slot candidates and trace every plausible call.

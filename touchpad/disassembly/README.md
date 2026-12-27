@@ -117,3 +117,5 @@ The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call
 
 - PEI Core (FV_FSP_M) has three decoded InstallPpi descriptors; none is the target AMI CMOS Access PPI. PcdPeim in FV_MAIN_WRAPPER uses PEI Services ReInstallPpi (+0x1C) at its relevant helper, not InstallPpi (+0x18); its four decoded descriptor GUIDs also do not match the target.
 - Additional FV_BB_AFTER_MEMORY descriptors decoded in FwKeyHobPei, S3Resume2Pei, TcgPei, and TrEEPei do not match the target. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) for descriptor addresses and GUIDs.
+
+- Additional current FV_BB InstallPpi descriptor decodes in StallServicePei, IntelVTdDmarPei, IsSecRecoveryPEI, BootGuardPei, and TCMPEI also yielded non-target GUIDs; exact descriptor addresses and GUIDs are recorded in the provider report.

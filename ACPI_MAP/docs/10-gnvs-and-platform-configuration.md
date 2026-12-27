@@ -23,7 +23,7 @@ The DSDT declares the GNVS region as a `SystemMemory` OperationRegion:
 |---|---|
 | OperationRegion name | `GNVS` |
 | Address space | `SystemMemory` |
-| Base address | `0x73E67000` |
+| Base address | `0x73E57000` |
 | Length | `0x0D1A` bytes |
 
 The region contains numerous firmware configuration and status fields.
@@ -46,9 +46,9 @@ External declarations under device scopes in disassembled ASL should not automat
 
 ### 2.2 Touchpad-related GNVS initialization: unresolved
 
-The touchpad configuration fields include `TPDT` at offset `0x40C` and `TPDM` at `0x40D`. A controlled boot comparison observed `TPDT=5` with the firmware-provided DSDT and `TPDT=0` when a recompiled replacement DSDT was loaded. The GNVS declaration (`SystemMemory`, base `0x73E67000`, length `0x0D1A`) and the inspected field layout were identical in both DSDT source versions.
+The touchpad configuration fields include `TPDT` at offset `0x40C` and `TPDM` at `0x40D`. A controlled boot comparison observed `TPDT=5` with the firmware-provided DSDT and `TPDT=0` when a recompiled replacement DSDT was loaded. The GNVS declaration (`SystemMemory`, base `0x73E57000`, length `0x0D1A`) and the inspected field layout were identical in both DSDT source versions.
 
-No AML assignment to `TPDT` was found in the inspected DSDT or loaded SSDT sources. The component that initializes or writes this value is therefore still unknown. The boot-dependent difference does not establish whether the cause is firmware initialization, table-replacement timing, or another interaction.
+ No AML assignment to `TPDT` was found in the inspected DSDT or loaded SSDT sources. The firmware writer is now identified: `AdvancedAcpiDxe` copies module data bytes at `0xCB38` and `0xCB39` into GNVS offsets `0x40C` (`TPDT`) and `0x40D` (`TPDM`). The actual source-byte values and their upstream configuration source remain unknown. The earlier GNVS base `0x73E67000` belongs to a previous snapshot; the current active DSDT uses `0x73E57000`, consistent with the firmware's dynamic `AllocateMaxAddress` allocation.
 
 With `TPDT=5`, `TPFG=1`, and `TCTP=8`, `TPD0._STA` returned `0x0F` and Linux registered `i2c-ASUP1301:00`. With the replacement DSDT, `TPDT=0` and `TPD0._STA` returned zero; the I²C client was absent and the touchpad did not initialize. The replacement DSDT is no longer used.
 
@@ -110,14 +110,14 @@ These fields are located immediately after `EBTP`, following the `Offset (0x919)
 
 | Field | Size | Offset | Address |
 |---|---:|---:|---:|
-| UCMS | 1 byte | `0x944` | `0x73E67944` |
-| UCG1 | 4 bytes | `0x945` | `0x73E67945` |
-| UCG2 | 4 bytes | `0x949` | `0x73E67949` |
-| UCG3 | 4 bytes | `0x94D` | `0x73E6794D` |
-| UCG4 | 4 bytes | `0x951` | `0x73E67951` |
-| UTCE | 1 byte | `0x955` | `0x73E67955` |
+| UCMS | 1 byte | `0x944` | `0x73E57944` |
+| UCG1 | 4 bytes | `0x945` | `0x73E57945` |
+| UCG2 | 4 bytes | `0x949` | `0x73E57949` |
+| UCG3 | 4 bytes | `0x94D` | `0x73E5794D` |
+| UCG4 | 4 bytes | `0x951` | `0x73E57951` |
+| UTCE | 1 byte | `0x955` | `0x73E57955` |
 
-Addresses are calculated from the GNVS base address `0x73E67000` and the ASL field offsets. They are not independent physical-memory readouts.
+Addresses are calculated from the GNVS base address `0x73E57000` and the ASL field offsets. They are not independent physical-memory readouts.
 
 ### 3.2 Runtime values
 
@@ -337,18 +337,18 @@ The GNVS field sequence begins at offset `0x3FA` with `APPE`. The touchpad-relat
 
 | Field | Size | GNVS offset | Absolute address |
 |---|---:|---:|---:|
-| `TPLT` | 1 byte | `0x406` | `0x73E67406` |
-| `TPLM` | 1 byte | `0x407` | `0x73E67407` |
-| `TPLB` | 1 byte | `0x408` | `0x73E67408` |
-| `TPLH` | 2 bytes | `0x409` | `0x73E67409` |
-| `TPLS` | 1 byte | `0x40B` | `0x73E6740B` |
-| `TPDT` | 1 byte | `0x40C` | `0x73E6740C` |
-| `TPDM` | 1 byte | `0x40D` | `0x73E6740D` |
-| `TPDB` | 1 byte | `0x40E` | `0x73E6740E` |
-| `TPDH` | 2 bytes | `0x40F` | `0x73E6740F` |
-| `TPDS` | 1 byte | `0x411` | `0x73E67411` |
+| `TPLT` | 1 byte | `0x406` | `0x73E57406` |
+| `TPLM` | 1 byte | `0x407` | `0x73E57407` |
+| `TPLB` | 1 byte | `0x408` | `0x73E57408` |
+| `TPLH` | 2 bytes | `0x409` | `0x73E57409` |
+| `TPLS` | 1 byte | `0x40B` | `0x73E5740B` |
+| `TPDT` | 1 byte | `0x40C` | `0x73E5740C` |
+| `TPDM` | 1 byte | `0x40D` | `0x73E5740D` |
+| `TPDB` | 1 byte | `0x40E` | `0x73E5740E` |
+| `TPDH` | 2 bytes | `0x40F` | `0x73E5740F` |
+| `TPDS` | 1 byte | `0x411` | `0x73E57411` |
 
-Addresses are calculated from the GNVS base `0x73E67000` and the ASL field offsets.
+Addresses are calculated from the GNVS base `0x73E57000` and the ASL field offsets.
 
 The AML for `TPD0` uses two of these fields directly:
 
@@ -492,3 +492,10 @@ The following distinctions are important when interpreting this page:
 The GNVS base address, region length, relevant field offsets, SDS references, I²C conditional-device logic, the touchpad's separate indexed-I/O configuration, and the PEPD L0IX address/driver path have been documented.
 
 The semantic meaning of several OEM configuration fields remains unknown. Further interpretation should be based on additional AML call-site analysis or runtime evidence rather than field names alone.
+
+
+## 11. Dynamic GNVS allocation and firmware field initialization (2026-12-27)
+
+The current active DSDT declares GNVS at `0x73E57000`, length `0x0D1A`. Earlier runtime notes used `0x73E67000`; this is a historical snapshot, not a fixed platform constant. Static disassembly of `AdvancedAcpiDxe` shows the firmware allocating one page as `EfiACPIMemoryNVS` with `AllocateMaxAddress`, storing the returned address, and patching the DSDT GNVS OperationRegion with that pointer and length. The different bases are therefore consistent with boot-time dynamic placement.
+
+The same module writes `TPDT` and `TPDM` from module data bytes `0xCB38` and `0xCB39` to GNVS offsets `0x40C) and `0x40D`. The previous statement that the component initializing these fields was unknown is superseded by this firmware-disassembly result. The source-byte values and their upstream origin are still unresolved. See [detailed AdvancedAcpiDxe analysis](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).

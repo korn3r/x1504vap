@@ -367,3 +367,7 @@ No `DEVS`, `WFOV`, or other state-changing WMI method was invoked as part of thi
 - [Level 12 — Thermal and Fan Management](12-thermal-and-fan-management.md) — thermal and fan interfaces that are separate from the ATKD event queue.
 - [Level 16 — ASUS WMI0 Buffer Interface](16-asus-wmi0-buffer-interface.md) — a distinct ASUS WMI interface under `\\WMI0`.
 - [Research Status](RESEARCH-STATUS.md) — current research status and remaining investigation topics.
+
+### TPME storage and writer status (2026-12-27)
+
+`TPME` is a byte in the DSDT `EXBU` OperationRegion, at EXBU offset `0x1B` (active physical address `0x73EFEFB3`). The preceding byte at offset `0x1A` is `BTDP`; an earlier one-byte offset calculation that placed TPME at `0x1A` is corrected. The `GNVS`/`GNVSmm` modules allocate the 75-byte EXBU ACPI NVS block and patch the DSDT OperationRegion to that block at EndOfDxe. The AML reads `TPME` to select ATKD event `0x6B` versus `0x6F`; this is a notification-selection condition, not proof of touchpad hardware state. The currently identified ASUS protocol consumers do not show a direct write to EXBU+`0x1B`; the runtime writer/value remains unknown. See [the EXBU auxiliary NVS analysis](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

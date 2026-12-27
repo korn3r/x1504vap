@@ -202,3 +202,45 @@ This establishes a concrete data-flow relationship: the 3DDA method is applied t
 ### Next static step
 
 Trace all reads and writes of global `0x4C66` and inspect helper `0x3C68` (called twice by initialization routine `0x32C`). This should clarify whether the 0/4 selector is initialized from hardware state, a UEFI variable, or another setup/configuration source. Continue with static disassembly only.
+
+
+## Initialization helper and selector-global audit
+
+The follow-up dump of RVA `0x3C68` and all code references to globals `0x4C66` and `0x4C64` narrows the interpretation.
+
+### Helper 0x3C68: UEFI Configuration Table lookup
+
+The helper reads the EFI System Table pointer from global `0x4C20`. It uses:
+- `SystemTable + 0x68` as `NumberOfTableEntries`;
+- `SystemTable + 0x70` as the `ConfigurationTable` array pointer.
+
+It iterates entries with a 0x18-byte stride, compares each entry's 16-byte vendor GUID against the GUID constant at image RVA `0x3F10/0x3F18`, and on a match caches the entry's table pointer (entry offset `+0x10`) in global `0x4C30`.
+
+This is a UEFI Configuration Table GUID lookup, not a direct hardware/EC poll. The exact table GUID still needs to be decoded from the image bytes.
+
+### Global 0x4C66: no nonzero writer found in this image
+
+The complete code-reference scan shows:
+- RVA `0x3BA4`: reads `0x4C66` to choose `DL=0` or `DL=4` for the call to `0x3F4`;
+- RVA `0x3C01`: writes zero to `0x4C66`;
+- no other code reference to `0x4C66` was found in this PE image.
+
+Therefore the `DL=4` branch is **not explained by any writer in this image**. It could depend on an external write, a pre-existing initialized value, or a path not represented in this image's code; none is confirmed. Do not describe mode 4 as an observed runtime mode.
+
+### Global 0x4C64: separate one-shot/guard flag
+
+The code reads `0x4C64` after `GetVariable` at RVA `0x3B4E`. If nonzero, it branches directly to `0x3C24`, bypassing the buffer transformation and the `SetVariable` setup block. On the path through the transformation and write, it sets `0x4C64=1` at RVA `0x3BFA`.
+
+The exact purpose and initial value of this flag are unknown, but it is distinct from selector byte `0x4C66`.
+
+### Evidence classification update
+
+- **Confirmed:** helper `0x3C68` enumerates UEFI Configuration Table entries using the System Table's count and array pointer, compares a 16-byte GUID, and caches the matching table pointer.
+- **Confirmed:** within the inspected PE image, `0x4C66` is read once and explicitly written only with zero; no nonzero writer was found.
+- **Confirmed:** `0x4C64` gates whether the variable buffer is transformed and written back in this routine.
+- **Unknown:** the GUID of the Configuration Table entry searched by `0x3C68`, the source/initialization of `0x4C66`, and the semantic meaning of the 0/4 selector.
+- **Correction:** the earlier possibility that `0x3C68` might be a hardware poll is unsupported; its observed behavior is a UEFI Configuration Table lookup.
+
+### Next static step
+
+Decode the 16 bytes at RVA `0x3F10` and inspect the surrounding data constants. Then identify the configuration-table GUID and search the firmware archive for modules publishing or consuming that table. Separately, search other firmware images for the byte pattern/address-independent references to the selector's data structure; the global address `0x4C66` is image-local and should not be searched as a runtime address.

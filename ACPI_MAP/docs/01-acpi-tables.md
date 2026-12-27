@@ -62,7 +62,7 @@ The following entries were found directly under `/sys/firmware/acpi/tables/`.
 | SSDT8 | SSDT | `_ASUS_` | PtidDevc | `0x00001000` | 10883 |
 | SSDT9 | SSDT | `_ASUS_` | TbtTypeC | `0x00000000` | 37863 |
 | SSDT10 | SSDT | `_ASUS_` | UsbCTabl | `0x00001000` | 5911 |
-| SSDT11 | SSDT | INTEL | xh_adlLP | `0x00000001` | 2330 |
+| SSDT11 | SSDT | INTEL | xh_adlLP | `0x00000000` | 3573 |
 | SSDT12 | SSDT | SocGpe | SocGpe | `0x00003000` | 14810 |
 | SSDT13 | SSDT | SocCmn | SocCmn | `0x00003000` | 14810 |
 | TPM2 | TPM2 | `_ASUS_` | Notebook | `0x00000001` | 76 |
@@ -147,6 +147,18 @@ A boot test with the replacement DSDT showed `TPDT=0`, `TPD0._STA=0`, and no `i2
 The cause of the GNVS value difference is not established. Firmware-side changes or initialization before the kernel applies the replacement table are a hypothesis only.
 
 ### 4.2 SSDT11 modification
+
+The current runtime inventory captured on 2026-12-27 reports:
+
+- Length: 3,573 bytes
+- OEM ID / Table ID: `INTEL / xh_adlLP`
+- OEM Revision: `0x00000000`
+- SHA-256: `1957cfbae71033f85c76ef9fca4945123ce21557e34a504dd11598ca698c5b5f`
+
+The SHA-256 exactly matches FFS 439, raw section 29, in the firmware extraction under GUID `7E374E25-8E01-4FEE-87F2-390C23C606CD`. Its iASL output is the `INTEL/xh_adlLP` table. This establishes byte-for-byte identity between the currently exposed SSDT11 and that extracted firmware section. It does not by itself establish the table's load provenance (firmware installation versus an identical ACPI override payload); the boot configuration separately records an SSDT11 override.
+
+The matched table contains USB/XHCI and related connectivity namespace declarations. A token scan of its complete disassembly found no TPNV member names (`MXD1`–`MXD8`, `EBAS`, `DGVS`, `DGVB`, `HYSS`, `VEND`, `DEID`, `P0DL`, or `P1SN`). Therefore this active SSDT11 is not a TPNV consumer.
+
 
 ## 5. Integrity Validation
 

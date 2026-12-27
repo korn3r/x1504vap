@@ -82,7 +82,7 @@ def main():
     hit_counts = collections.Counter()
     inventory_path = out / "ecw2-file-inventory.tsv"
     inventory_file = inventory_path.open("w", encoding="utf-8")
-    inventory_file.write("path\\tsize\\tsha256\\n")
+    inventory_file.write("path\tsize\tsha256\n")
 
     with hits_path.open("w", encoding="utf-8") as hits_file:
         for path in sorted(root.rglob("*")):
@@ -99,7 +99,7 @@ def main():
             total_bytes += len(data)
             ext_counts[path.suffix.lower() or "<no-extension>"] += 1
             sha = hashlib.sha256(data).hexdigest()
-            inventory_file.write(f"{rel}\\t{len(data)}\\t{sha}\\n")
+            inventory_file.write(f"{rel}\t{len(data)}\t{sha}\n")
 
             all_patterns = list(PATTERNS.items()) + list(ASCII_PATTERNS.items())
             for name, needle in all_patterns:

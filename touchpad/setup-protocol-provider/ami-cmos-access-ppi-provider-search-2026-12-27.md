@@ -3240,3 +3240,11 @@ The inspected `.text` contains no PEI Services slot-`+0x18` call. Its three desc
 - Confirmed: FspNotifyPhasePeim publishes five non-target PPIs.
 - Observed: SaInitFsp has three NotifyPpi-shaped records and no confirmed InstallPpi call in the inspected disassembly.
 - Unknown: the provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.
+
+
+### PchInitFspTgl
+
+Image SHA-256: `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6`.
+
+The complete normalized disassembly (1,453 lines) was checked for PEI Services slot-`+0x18` call patterns. No direct `call [table+0x18]` occurrence was found. This is a bounded disassembly-pattern negative only: it does not exclude an indirect wrapper, a shared helper, or descriptor publication through another mechanism. No InstallPpi publication is confirmed from this pass.
+

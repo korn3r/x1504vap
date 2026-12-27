@@ -132,3 +132,33 @@ The same AML object also contains three ECW1 declarations at raw-section offsets
 ### Next step
 
 Inspect only the small FFS metadata file info.txt for GUID C118F50D-391D-45F4-B3D3-11BC931AA56D and the first 36 bytes of its body.bin (the ACPI table header). This will confirm whether the object is DSDT and avoid another broad scan. If confirmed, the firmware-image copy is corroborative AML evidence; the next consumer search must move to actual firmware code paths or an identified EC firmware image, not count duplicate AML copies as consumers.
+
+
+## 7. FFS identity confirmed by ACPI header (2026-12-27)
+
+The follow-up inspection of the FFS Raw section metadata and the first 36 bytes of body.bin confirms that the object identified in Section 6 is an ACPI DSDT, not merely an AML-containing payload.
+
+Observed FFS section metadata:
+
+- Section subtype: Raw (Type: 19h).
+- Section full size: 0xAC1D4 (704,980 bytes).
+- Section header size: 4.
+- Section body size: 0xAC1D0 (704,976 bytes).
+
+Observed ACPI table header:
+
+- Signature: DSDT (44 53 44 54).
+- Length: 0x000AC1D0 (704,976 bytes), exactly matching the Raw section body size.
+- Revision: 2.
+- OEM ID: _ASUS_.
+- OEM Table ID: Notebook.
+- OEM Revision: 0x01072009.
+- Creator ID: INTL.
+
+The body SHA-256 is c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842.
+
+**Evidence status correction:** the identification of this FFS body as a DSDT is now **Confirmed**, not Inferred. Its OEM identifiers and OEM revision also match the known original DSDT identity recorded in the project.
+
+**Hash distinction:** the known extracted/original DSDT previously recorded in the project has a SHA-256 prefix d7550dfc, whereas this firmware-image DSDT body begins c2b30116. Therefore, do not claim byte-for-byte identity based only on matching length and ACPI OEM identity. The two binaries require a direct comparison to determine whether the difference is limited to checksum/AML content or reflects a different table build.
+
+This confirms that the raw ECW2 hits in Section 6 are declarations in the firmware's embedded DSDT. It does **not** identify an ECW2 mailbox consumer or the implementation of command 0xC1; the firmware scan result remains negative for those targets.

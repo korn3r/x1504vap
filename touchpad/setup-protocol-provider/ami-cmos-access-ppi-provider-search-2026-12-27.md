@@ -4350,3 +4350,26 @@ The initializer is a helper at `0xFFB52F4F`, called from `0xFFB4EC87` with ECX=`
 Another high-density cluster at `0xFFB50D4F` is already explained by the previously audited dynamic PPI descriptor/object initializer: it writes descriptor flags `0x80000010`, GUID pointer `0xFFBCE1D0`, and interface pointer `ECX+0x10`, then initializes a separate object whose first field is a function pointer. Its GUID is `9CA93627-B65B-4324-A202-C0B461764543`, already decoded as non-target. Do not count this as AMI CMOS Access.
 
 These checks further narrow the interpretation of the scan: contiguous stores can identify real method tables, but the object header, interface pointer, and publication descriptor must all agree before assigning an interface identity.
+
+
+## Review of corrected AMI interface initializer scan (2026-12-28)
+
+Input: touchpad/ami-cmos-interface-initializers-20261228.jsonl, regenerated after narrowing the port test. The refreshed file contains 102 result rows. **Zero** rows contain an explicit immediate CMOS-port instruction lead for 0x70 or 0x71. This is only a negative result for explicit immediate operands; computed port values and helper-based I/O remain outside this scanner's coverage.
+
+### FspGlobalDataInitPei false positive resolved
+
+The refreshed scan highlights FspGlobalDataInitPei at SHA 1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a (backup SHA bfcf9a1a116eb3dcda325487821aab4021376b3a4c2f95d7e2564060ce39b3cd). The apparent +0x04/+0x08 pair at 0xFFB38B0D/0xFFB38B10 is not an AMI CMOS interface object. It is the first three fields of a dynamically allocated PEI PPI descriptor:
+- [EAX+0x00] = 0x80000010 (descriptor flags)
+- [EAX+0x04] = 0xFFB38C4C (GUID pointer)
+- [EAX+0x08] = ESI (interface pointer)
+- control then calls the local helper at 0xFFB38BD8, which invokes PEI Services InstallPpi via slot +0x18.
+
+The published PPI GUID was already decoded in the earlier FspGlobalDataInitPei audit as A9B114C4-C16E-4B4B-8D25-DC0A97B64491, not the target CCBF2786-CD6C-4308-BDFA-625870CEBF81. The backup image has the same structure with relocated addresses. This is a concrete demonstration that the scanner's slot offsets can match descriptor fields rather than an interface's method table.
+
+### Other interpretation notes
+
+The refreshed output still contains broad whole-image aggregates in modules such as AmiTpm20PlatformPei, CpuFeaturesPei, CpuMpPei, DxeIpl, PeiCore, SiInitPreMemFsp, IntelGraphicsPeim, and RstVmdPeim. Their slot lists span widely separated addresses and multiple functions; they are not single object initializers. Several rows are backup duplicates. They must not be ranked as provider candidates without a local initialization block, object-base provenance, method-target validation, and an InstallPpi descriptor tying the interface to the target GUID.
+
+CmosPei and NvramPei also appear in the refreshed scan, but their matches are consumer-side calls/other structures; their confirmed target-GUID use is via LocatePpi, not publication. The existing call-site and descriptor audits continue to classify both as consumers.
+
+Evidence status: **Observed** — 102 result rows, zero explicit immediate 0x70/0x71 leads; **Confirmed false positive** — FspGlobalDataInitPei +0x04/+0x08 are descriptor GUID/interface fields and its PPI GUID is non-target; **Unknown** — AMI CMOS Access PPI provider remains unidentified. Do not infer provider absence from this scan.

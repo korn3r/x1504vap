@@ -242,7 +242,7 @@ Interpretation:
 
 This `0x9600` message signature is not the same thing as the ACPI mailbox command `0xC1`; do not conflate them. The earlier `0x9600` comparison and the `0x9603` value found in `FlashSmiSmm/header.bin` are related-looking evidence, but the exact relationship remains unproven.
 
-### AsusWmiAtkDxeSmmCoreBin — GUID and CMOS path, not yet ECW2
+### AsusWmiAtkDxeSmmCoreBin — confirmed SW SMI 0xAB registration
 
 Archive object:
 - FFS directory: `277 AsusWmiAtkDxeSmmCoreBin`
@@ -251,21 +251,17 @@ Archive object:
 - Entry point RVA: `0x1000`
 
 Confirmed code observations:
-1. The isolated `0xC1` byte hit is part of a GUID assembled on the stack at RVA `0x16b8–0x16f9`: `18A3C6DC-5EEA-48C8-A1C1-B53389F98999` (the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID). This is a useful SMM software-dispatch lead, but in the currently recovered control flow the address of this stack-local GUID is not yet traced into a `LocateProtocol`/`Register` call. Therefore it is not yet proof that this image registers a software SMI handler, and it is not evidence of an ECW2 command-`0xC1` handler.
-2. A path at RVA `0x1495–0x14e2` performs indexed I/O through ports `0x70/0x71` (CMOS/RTC index/data ports), selecting indices `0x09` and `0x08` and reading values. This is a separate path from the ECW2 SystemMemory mailbox.
-3. The disassembly uses UEFI protocol interfaces and ASUS-named UTF-16 data (including `AsusManufacturerVersion`, `AsusManufacturerData`, `AsusFirstBootOrder`, and `AsusSetupBackup`). The selected marker scan did not identify `ECW2`, `ECXT`, `WRAM`, `MUEC`, `FE0D0700`, or the known ASUS WMI/SMM GUID strings in this image.
+1. At RVA `0x16B8–0x16F9`, the code constructs the GUID `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`, the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID.
+2. It locates `EFI_SMM_BASE2_PROTOCOL` using GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` (data RVA `0x2578`), checks/obtains the SMM System Table, and then passes the stack-local SW Dispatch2 GUID to the SMM System Table's `SmmLocateProtocol` method (RVA `0x1848–0x1855`).
+3. It calls the located SW Dispatch2 interface's first method, `Register`, with handler RVA `0x15BC`, a register context whose `SwSmiInputValue` is `0xAB`, and an output dispatch-handle pointer (RVA `0x1855–0x1877`).
+4. **Confirmed:** this module registers a software SMI handler for input value `0xAB`.
+5. Handler RVA `0x15BC` reads a byte at shared-context offset `+0x0E` and a DWORD at `+0x0F`. Selector values 1–4 dispatch to internal helper paths at RVAs `0x10FC`, `0x12B0`, and `0x13BC`; results are written back to the DWORD at `+0x0F`. The selector-1 path uses the UTF-16 variable name `AsusFirstBootOrder`; the `0x13BC` helper includes CMOS/RTC port I/O through `0x70/0x71`.
+6. The selected marker scan did not identify `ECW2`, `ECXT`, `WRAM`, `MUEC`, or `FE0D0700` in this image. The SMI-`0xAB` handler is therefore confirmed, but an ECW2 operation is not.
 
 Interpretation:
-- **Confirmed:** the `0xC1` occurrence is embedded in the GUID above; the image also contains CMOS/RTC port I/O and ASUS UEFI data/protocol handling.
-- **Unknown:** the exact semantic identity of the constructed GUID and how this core module relates to the Windows-facing ATK WMI interface.
-- **Not established:** an ECW2 or EC RAM touchpad-control path in this module.
-
-### Updated priority
-
-1. Trace the `AsusSmmService` `0x9600` dispatcher backwards to its registration/transport interface and identify which module registers callback nodes (especially nodes matching `0x96xx`).
-2. Search the callback registrations and associated protocol GUIDs for cross-references to `AsusWmiAtkDxeSmmCoreBin`, the known ASUS WMI GUID family, and the SMM/NVS GUIDs already recorded in this research.
-3. Only after a callback or protocol cross-reference is established, test whether it reaches `ECW2`/command `0xC1`. Continue to avoid direct writes to `0xFE0D0700` or EC RAM.
-
+- **Confirmed:** SW SMI `0xAB` is registered by this module.
+- **Observed:** the handler dispatches on shared-context byte `+0x0E`, uses a DWORD at `+0x0F`, and includes ASUS variable/CMOS-related paths.
+- **Not established:** whether Windows/MyASUS invokes SMI `0xAB`, whether any of its suboperations affect Platform Profiles, or whether one helper indirectly reaches ECW2.
 
 ### AsusSampleSmmWrapperPkg — adjacent ECW1 SystemMemory reads
 
@@ -279,12 +275,25 @@ A further pass over FFS 495 (`AsusSampleSmmWrapperPkg`) confirms the earlier ECW
 
 This is **confirmed direct read access** to an adjacent SystemMemory window beginning at `0xFE0D0380`, not EmbeddedControl access and not the ECW2 region at `0xFE0D0700`. The inspected read routines do not establish writes to the ECW1 window, and they do not prove that the sample wrapper services ECW2 command `0xC1`. The closeness of the two bases is a useful structural clue only; do not infer that the windows share a handler or command format without a cross-reference.
 
-### Updated combined interpretation
+### Shared ASUS SMM context protocol — cross-module reference
 
-- `AsusSmmService` is the strongest current lead for a tagged ASUS SMM callback-dispatch path (`0x9600` family).
-- `AsusWmiAtkDxeSmmCoreBin` contains the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID in a stack-local structure, but its use has not yet been traced to a protocol lookup/register call.
-- `AsusSampleSmmWrapperPkg` directly reads a separate SystemMemory window at `0xFE0D0380`.
-- None of these observations yet provides the missing cross-reference from a Windows/MyASUS request to `ECW2` at `0xFE0D0700` or to `ECXT(0xC1,...)`.
+The custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` occurs in three independently archived PE images. In all three, code calls SMM `LocateProtocol` with that GUID, receives a protocol interface, dereferences its first pointer-sized field, and then uses the resulting pointer as a context/buffer object.
+
+| Module | GUID location | Code use |
+|---|---:|---|
+| `AsusWmiAtkDxeSmmCoreBin` | data RVA `0x2010` | Locate at RVA `0x18B1–0x18D4`; first interface field saved to global `0x28A0`, read by SMI-`0xAB` handler |
+| `AsusSampleSmmWrapperPkg` | data RVA `0x4010` | Locate at RVA `0x1D86–0x1DAE`; first interface field is used as a context pointer; writes byte `+0x17 = 0x80` and byte `+0x18 = 1` |
+| `AsusSmmService` | data RVA `0x2020` | Locate at RVA `0x193C–0x1968`; first interface field saved to global `0x2310`, used as the input buffer by the `0x9600` message parser |
+
+This is a strong cross-module relationship. It strongly suggests a shared ASUS SMM context/buffer protocol, although the exact provider/installer and whether all `LocateProtocol` calls resolve to the same instance have not yet been established.
+
+The `AsusSmmService` parser and the WMI/ATK SMI handler use different parts/formats of the shared object:
+- SMI `0xAB` handler: selector byte `+0x0E`, DWORD argument/result at `+0x0F).
+- `AsusSmmService` message parser: byte marker `+0x08 == 0xAA`, DWORD tag at `+0x23` with high byte `0x96`, and three DWORD fields at `+0x27`, `+0x2B`, `+0x2F`.
+- Sample wrapper writes flags at `+0x17` and `+0x18`.
+
+Do not conflate SMI input value `0xAB`, the `0x9600` message tag family, and ACPI mailbox command `0xC1`. Their relationship remains unknown.
+
 
 
 ### Qualification of the AsusSmmService callback-registration path
@@ -292,3 +301,8 @@ This is **confirmed direct read access** to an adjacent SystemMemory window begi
 The protocol GUID used by the registration call at RVA `0x184F–0x1877` is the GUID stored at data RVA `0x2010`: `36232936-0E76-31C8-A13A-3AF2FC1C3932`. This is distinct from the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`. The call passes callback RVA `0x15BC`, a context structure containing `0xAB`, and an output-handle pointer to the located interface's first method. The evidence supports callback registration through a located SMM protocol; it does **not** by itself prove registration of a software SMI handler. The earlier description of this specific call as confirmed SMI registration is withdrawn.
 
 The separate `0x9600` message parser remains confirmed. Whether it is invoked by this registered callback, by a different SMM callback, or through another protocol path remains unknown.
+
+
+### Next scan: find the shared-protocol provider
+
+A read-only scanner has been added: `touchpad/tools/scan-asus-smm-protocol-guid-candidates.py`. It searches the 371 carved PE candidates in `/tmp/x1504-pe-triage/manifest.csv` for the shared GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, the adjacent ASUS protocol GUIDs, standard SMM protocol GUIDs, and little-endian ECW1/ECW2 address constants. The goal is to identify the module that installs the shared protocol or any additional consumer/provider. Nested/overlapping PE candidates can produce repeated hits; results must be deduplicated by SHA-256 and FFS identity.

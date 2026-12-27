@@ -559,3 +559,8 @@ The local CmosPei object at `0xFFCF2B37` has PEI Services at +0, code pointers a
 ### CmosPei LocatePpi receiver provenance refined (2026-12-28)
 
 The object initialized at `0xFFCF2B37` is based on the target LocatePpi output slot at `0xFFCF2C06`, or on a `0xDC)-byte AllocatePool fallback populated through `0xFFCF3BE0`. On the ordinary success branch, CmosPei invokes +0xA2 on the located object and later +0xAA through the returned pointer. The object therefore has an extended ABI beyond the public 0x20-byte AMI interface prefix; exact ABI/source correspondence remains unknown. [Control-flow and pointer provenance](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmospei-constructor-input-is-the-locateppi-output-object-2026-12-28).
+
+
+### CmosPei extended callback semantics recovered (2026-12-28)
+
+The constructor's +0xA2/+0xA6 callbacks set/clear bits in object DWORD +0x9E; +0xAA tests that all mask bits are set; +0xAE tests whether any are set. +0xB6 writes a 32-bit value as four selector-backed CMOS bytes (tokens 0x42..0x45), while +0xBA reads and assembles those four bytes. These are extended methods of the larger object, not the public interface's minimal +0x04/+0x08 methods. Flag and CMOS-field semantics remain partly unknown. [Function-level reconstruction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-extended-callback-semantics-recovered-from-constructor-targets-2026-12-28).

@@ -226,3 +226,7 @@ A bounded literal-offset scan of 112 relevant firmware PE/TE modules found no se
 ### BIOS-versus-active DSDT changed-object classification
 
 The validated binary diff is now classified across all 28 AML change groups. Importantly, the `TTPF/TTDP/TPMF/PPIV/DTP1` cluster is TPM configuration, not touchpad control; `TPNB/TPNL` remains semantically unclassified pending consumer tracing. The active DSDT populates multiple SystemMemory OperationRegion bases/lengths and also changes wake/I/O/TPM state values. See [the complete changed-object classification](dsdt-changed-aml-object-classification-2026-12-27.md).
+
+### DSDT NVS-region consumer audit (2026-12-27)
+
+A whole-file DSDT field-name scan now distinguishes the unresolved TPNV and ABNV structures from the active PCI interrupt-link state in SBNV. TPNV's 23 members and ABNV's eight members have no DSDT consumers in the checked-in disassembly; HYSS is only an unused External declaration in two indexed SSDT files. SBNV's PIRA–PIRH bytes are consumed by LNKA–LNKH (_HID PNP0C0F) methods. SANV remains separately mapped to the Intel graphics OpRegion/display-list path. The TP prefix alone does not establish that TPNV controls the touchpad. See [the full field/consumer audit](dsdt-nvs-region-consumer-audit-2026-12-27.md).

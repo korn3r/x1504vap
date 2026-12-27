@@ -401,3 +401,8 @@ The 115-row writer scan was reviewed at instruction level. The only complete fou
 ### InstallPpi heuristic false positive: PlatformVTdInfoSamplePei (2026-12-28)
 
 Four unresolved `+0x18` call candidates in PlatformVTdInfoSamplePei were traced. The code first calls PEI Services LocatePpi slot `+0x20` with GUID pointer `0xFFCA7260`, then calls `+0x18` on the returned PPI interface using selector/token `0x190`. These are interface methods, not InstallPpi. This confirms that a raw `call [reg+0x18]` search is insufficient without PEI Services receiver provenance. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#installppi-candidate-cross-check-platformvtdinfosamplepei-2026-12-28).
+
+
+### SiliconPolicyPeiPreMem: unresolved InstallPpi candidates reconciled (2026-12-28)
+
+The 34 unresolved scan rows collapse to one PEI Services InstallPpi wrapper with five current-image callers. Their five descriptor GUIDs were decoded: `85270BEF-6984-4375-A6EA-B5AA906EDD4A`, `633194BE-1697-11E1-B5F0-2CB24824019B`, `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`, and `DADE7CE3-6971-4B75-825E-0EE0EB17722D`. None is the AMI CMOS Access PPI GUID. This validates the need to trace service-table provenance and descriptor pointers instead of treating every `+0x18` call as a publication. [Detailed callsite and descriptor trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#siliconpolicypeipremem-unresolved-candidate-reconciliation-2026-12-28).

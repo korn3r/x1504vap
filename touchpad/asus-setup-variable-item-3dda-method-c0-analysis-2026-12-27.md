@@ -534,3 +534,28 @@ It passes the same GUID pointer (RVA `0x8C0`) to both calls and uses the handle 
 - **Confirmed:** three byte-copy descriptors are processed after the lookups.
 - **Unknown:** meaning of the Setup GUID, exact semantics of the three descriptors, and purpose of the transient protocol install/uninstall pair.
 - **Not established:** that this FFS 475 path creates the target GUID HOB, supplies the 3DDA interface, or directly accesses ECW2/ECXT.
+
+
+## FFS 474 complete-data cross-check: shared vendor GUID and variable-name inventory
+
+The full FFS 474 section-data and UTF-16 string outputs provide an independent cross-check against FFS 475:
+
+- FFS 474 .data RVA 0x1F20 contains bytes `0A 22 63 D7 14 82 10 4F 86 58 DE 40 EF 17 69 E1`, the same vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1` found at FFS 475 RVA 0x8E0.
+- FFS 474 RVA 0x1F50 contains the standard `EFI_HOB_LIST_GUID`.
+- FFS 474 RVA 0x20A8 contains target GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+- Its UTF-16 strings include:
+  - `AsusSetupItemReserveVariable` (RVA 0x20C0);
+  - `AsusSetupRtcReserveVariable` (0x2100);
+  - `AsusSetupVariable` (0x2138);
+  - `AsusSetupItemVariable` (0x2160);
+  - `Setup` (0x2190);
+  - additional standard setup-variable names `UsbSupport`, `SecureBootSetup`, `SaSetup`, `CpuSetup`, `MeSetup`, `MonotonicCounter`, and `AMITSESetup`.
+
+This confirms that FFS 474 and FFS 475 share the same vendor GUID for their ASUS setup-item variable family and both embed the same target HOB GUID. The string inventory alone does not prove that every listed variable is read or written by FFS 474; individual callsites must be traced before assigning behavior.
+
+### Updated evidence status
+
+- **Confirmed:** FFS 474 and FFS 475 both embed vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`.
+- **Confirmed:** both embed and search for GUID Extension HOB `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+- **Confirmed:** FFS 474 contains the listed UTF-16 variable-name strings.
+- **Unknown:** which of the additional setup variables are actually accessed on each path, and whether their values feed the same metadata-copy logic as FFS 475.

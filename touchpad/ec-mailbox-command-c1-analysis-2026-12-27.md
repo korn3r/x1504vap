@@ -209,3 +209,17 @@ The same object contains the expected ECW1 declarations (ECW1, PHM0, ECBD) at 0x
 The scan did not report the complete 11-byte SPTP payload. Five partial matches contain only the final three bytes and are not evidence of the payload being consumed by firmware code. Broad EC RAM byte-pair hits are non-discriminating.
 
 **Conclusion:** the scan confirms an additional firmware-image copy of the AML mailbox declarations; it does not identify an ECW2 consumer or command-0xC1 implementation. No direct mailbox or EC RAM experiment is warranted. See the full scan analysis in ecw2-consumer-firmware-search-2026-12-27.md, section 6.
+
+
+## 13. Firmware DSDT identity confirmed (2026-12-27)
+
+The FFS Raw section containing the scan's four ECW2 address hits has now been identified from its ACPI header as a DSDT:
+
+- Signature DSDT; length 0xAC1D0 (704,976 bytes).
+- Revision 2; OEM ID _ASUS_; OEM Table ID Notebook.
+- OEM Revision 0x01072009; Creator ID INTL.
+- Body SHA-256 c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842.
+
+This upgrades the FFS object's DSDT identity from Inferred to **Confirmed**. The DSDT contains the four ECW2 OperationRegion declarations listed in Section 6 of the firmware scan report. The SHA differs from the previously recorded original DSDT hash prefix d7550dfc, so byte-for-byte identity has not been established.
+
+This is corroborating AML evidence only. It does not reveal the ECW2 command consumer or command-0xC1 implementation.

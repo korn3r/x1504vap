@@ -50,7 +50,7 @@ The two bytes at auxiliary NVS offsets `+0x0D` and `+0x13` are not constants:
 - The first path locates a protocol with GUID `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF`, calls its interface method at offset `+0`, receives a pointer, and copies byte `[returned_pointer+0x19]` to NVS offset `+0x0D`.
 - The second path locates protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, checks a leading DWORD value `0x0C`, calls interface method at offset `+0x58`, and copies the returned byte to NVS offset `+0x13`.
 
-The semantic names of these two source protocols and their returned fields are not yet identified.
+The semantic names of these two source protocols and their returned fields are not yet identified. A further SMM consumer, `AsusWmiToProtocol` (FFS 283), also locates the `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` interface and calls methods `+0xD8` / `+0xE0` for generic DSTS/DEVS Device ID `0x00100032`. The provider and method semantics remain unknown; see [the SMI 0xAA callback analysis](../ACPI_MAP/research/asus-smm-fanoverboost.md).
 
 ## 3. SMM-side publisher in the same `GNVS` image
 

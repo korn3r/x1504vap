@@ -98,13 +98,13 @@ The namespace dump identifies the following notable regions.
 
 | Region | Address space | Base address | Length | Notes |
 |---|---|---:|---:|---|
-| `GNVS` | SystemMemory | `0x73E67000` | `0xD1A` | Large global firmware data area |
+| `GNVS` | SystemMemory | `0x73E57000` | `0xD1A` | Large global firmware data area |
 | `SANV` | SystemMemory | `0x73EFE598` | `0x1BC` | Graphics/platform-related fields |
-| `TPNV` | SystemMemory | `0x73E6D000` | `0x3F` | Touchpad-related named data fields |
+| `TPNV` | SystemMemory | `0x73E5D000` | `0x3F` | Touchpad-related named data fields |
 | `CPNV` | SystemMemory | `0x73CE8000` | `0x20` | Contains the `NTPB` field |
-| `SBNV` | SystemMemory | `0x73E6E000` | `0x08` | Contains fields `PIRA` through `PIRH` |
+| `SBNV` | SystemMemory | `0x73E5E000` | `0x08` | Contains fields `PIRA` through `PIRH` |
 | `PNVA` | SystemMemory | `0x73EFE198` | `0x37A` | Large platform configuration and device data area |
-| `ABNV` | SystemMemory | `0x73E52000` | `0x16` | Contains `AB*` fields |
+| `ABNV` | SystemMemory | `0x73E42000` | `0x16` | Contains `AB*` fields |
 | `WMIA` | SystemMemory | `0x73EF5000` | `0x9000` | WMI-related operation region |
 | `EXBU` | SystemMemory | `0x73EFEF98` | `0x4B` | Contains firmware and device-related fields |
 | `PWMR` | SystemMemory | `0xFE000000` | `0x1E30` | Contains numerous hardware-related fields |
@@ -319,3 +319,6 @@ Its major structural areas include:
 - WMI and other firmware communication interfaces.
 
 This page establishes the namespace-level map. Detailed hardware and firmware behavior is documented separately in the subsystem pages.
+
+
+**Current-boot note (2026-12-27):** The active DSDT uses GNVS `0x73E57000`, TPNV `0x73E5D000`, SBNV `0x73E5E000`, and ABNV `0x73E42000`. Earlier addresses in prior runtime snapshots should be treated as historical. Firmware `AdvancedAcpiDxe` dynamically allocates GNVS as `EfiACPIMemoryNVS` and patches the DSDT OperationRegion with the returned pointer; see [GNVS initialization analysis](../research/touchpad-gnvs-fields.md).

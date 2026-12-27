@@ -3858,3 +3858,47 @@ These observations reduce the number of untriaged corrected-inventory delta imag
 The most informative unresolved path remains CmosPei's first target-PPI lookup at `0xFFCF25A7`: it obtains the target interface, invokes offsets `+0xB6` and `+0xA2), and then copies interface metadata/tables into a GUIDed HOB. The second lookup path is separate and its `AllocatePool(0xDC)` object must not be conflated with the target PPI interface.
 
 Provider status remains **Unknown**.
+
+
+## SbPei stack-slot InstallPpi descriptor-list resolution (2026-12-28)
+
+The whole-archive descriptor decoder previously reported the second `SbPei` candidate at `0xFFCB04F2` as `NO_STATIC_IMMEDIATE_DESCRIPTOR`. Manual call-site analysis resolves it as a true PEI Services `InstallPpi()` call whose descriptor-list pointer is written to the stack rather than pushed as an immediate.
+
+Image SHA-256: `9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904`.
+
+### InstallPpi call 1
+
+- Call VA: `0xFFCB0475`.
+- Descriptor VA: `0xFFCB10B8`.
+- Flags: `0x80000010`.
+- GUID: `DB75358D-FEF0-4471-A80D-2EEB13082D2D`.
+- Interface pointer: `0xFFCB10B4`.
+- This descriptor was already decoded by the original static-immediate scanner.
+
+### InstallPpi call 2
+
+- Call VA: `0xFFCB04F2`.
+- Immediately before the call, code writes `0xFFCB10FC` to `[ESP]`, then pushes the PEI Services pointer in `EBX` and calls `[EAX+0x18]`.
+- Descriptor-list base: `0xFFCB10FC`.
+- The list contains three contiguous descriptors:
+
+| Index | Descriptor VA | Flags | GUID | Interface pointer |
+|---:|---:|---:|---|---:|
+| 0 | `0xFFCB10FC` | `0x10` | `06E81C58-4AD7-44BC-8390-F10265F72480` | `0xFFCB10F4` |
+| 1 | `0xFFCB1108` | `0x10` | `EF398D58-9DFD-4103-BF94-78C6F4FE712F` | `0xFFCB1124` |
+| 2 | `0xFFCB1114` | `0x80000010` | `95E8152B-1B98-4F11-8A77-DB26583EBC42` | `0xFFCB1120` |
+
+The final descriptor carries the PPI descriptor terminate-list flag. None of the three GUIDs is target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Decoder improvement
+
+The previous decoder recognized only an immediate `PUSH descriptor` pattern and decoded only one descriptor per candidate. This missed the `[ESP]` stack-slot pattern above and could miss later entries in a descriptor list.
+
+Updated `touchpad/tools/decode-pei-installppi-descriptors.py`:
+- recognizes both immediate PUSH and `mov [esp], immediate` followed by the PEI Services pointer PUSH;
+- walks consecutive 12-byte IA32 PPI descriptors until `EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST` (`0x80000000`);
+- emits one JSONL row per descriptor, with list index and descriptor source.
+
+Script commit: `58400fbe17351530433e46793e54969cd31e2025` (stack-slot support), followed by parser-priority correction `b89991c0deffac33a3ca838954de643d8a518cfd`.
+
+The complete updated decoder has not yet been run against the user's local archive. Its next output is needed to determine whether other unresolved candidates contain stack-built or multi-entry descriptor lists. Provider status remains **Unknown**.

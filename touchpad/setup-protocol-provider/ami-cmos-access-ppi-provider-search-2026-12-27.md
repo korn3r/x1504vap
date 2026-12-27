@@ -5382,3 +5382,30 @@ Evidence classification:
 - **Unknown:** semantic names for the descriptors, the exact encoding of their middle/high fields, and the platform meaning of the two dispatch lists.
 
 Evidence in `447-CmosDxe/pe32/disassembly.txt`: HOB imports +0x682–0x6DF; common dispatch +0x1268–0x134C; descriptor operation +0x1350–0x143A; checksum pair read/write +0x1698–0x1739; list membership +0x18A4–0x191B; accumulator adjustment +0x191C–0x1991; checksum loop +0x1994–0x1A4B; shadow fallback +0x1C51–0x1C78.
+
+
+## Correction: the two CmosPei WORD lists are full-size static tables, not short prefixes (2026-12-28)
+
+A re-read of the raw current CmosPei .data bytes corrects the earlier description of the arrays at object offsets +0x7C and +0x82. The earlier 17-WORD and 6-WORD descriptions treated initial bytes as if they were complete tables; that was incorrect.
+
+The current image has .data VA base 0xFFCF3D50:
+
+- File offset 0x230 / VA 0xFFCF3F80 begins the +0x7C WORD array. Its first WORD is 0x0000, followed by 0x0040, 0x0041, 0x0047, 0x0048, ...; it continues through selector 0x00F2. The static region occupies 0x15E bytes = 0xAF WORDs. The array contains a zero sentinel plus selector values from 0x40 through 0xF2, excluding 0x42–0x46.
+- File offset 0x390 / VA 0xFFCF40E0 begins the +0x82 WORD array. It contains exactly five WORDs: 0x0042, 0x0043, 0x0044, 0x0045, 0x0046. The UTF-16 string MonotonicCounter begins immediately after these five WORDs; it is adjacent data, not a sixth WORD list entry.
+
+Thus the two arrays together partition selector values 0x40–0xF2 (with the zero sentinel only in the first array). This is consistent with the CmosDxe parser treating the HOB-provided arrays as two distinct sorted key lists, but it does not by itself establish their semantic labels or prove that every caller uses them with the same polarity.
+
+### Consequences for earlier checksum interpretation
+
+The earlier claim that the two lists contain only 17 and 6 entries, and the derived claim that they merely exclude selectors 0x40–0x54, are withdrawn. The PEI membership helper and checksum loop must be re-evaluated against the complete arrays and the exact branch polarity. Do not infer that the checksum sums zero bytes, or that these lists are checksum-exclusion lists, from the partial-array interpretation. CmosDxe's separate dispatch use is confirmed by its own disassembly; the precise PEI checksum semantics remain unresolved pending a fresh instruction-level trace.
+
+Evidence:
+- Current CmosPei raw .data, object SHA-256 7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d, file offsets 0x230–0x38D and 0x390–0x399.
+- .data VA base 0xFFCF3D50; therefore array VAs 0xFFCF3F80 and 0xFFCF40E0.
+- CmosDxe list pointers/counts and membership use: 447-CmosDxe/pe32/disassembly.txt, .text+0x682–0x6DF, .text+0x1268–0x134C, .text+0x18A4–0x191B.
+
+Evidence classification:
+- Confirmed: first array is 0xAF WORDs including zero sentinel; second array is five WORDs; MonotonicCounter is adjacent UTF-16 data.
+- Confirmed: union of nonzero entries covers every selector from 0x40 through 0xF2 exactly once.
+- Withdrawn: prior short-list lengths and the derived checksum-exclusion conclusion.
+- Unknown: exact semantic role of the two sets in PEI checksum path and whether their use is identical to DXE dispatch semantics.

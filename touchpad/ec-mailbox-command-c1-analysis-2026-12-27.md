@@ -198,3 +198,14 @@ The tracked tree contains no separately named EC/KBC firmware image or extractio
 The archive's external source tree contains 10,801 files classified as non-PE/TE, and the complete source extraction is not checked into the repository. Consequently, an opaque EC-related payload is not excluded. The known SMM routine at offset `0x2B30` still establishes only a read accessor into ECW1 (`0xFE0D0380`).
 
 **Current conclusion:** the ECW2 consumer and command-`0xC1` implementation remain unidentified. No direct writes or experimental mailbox submissions are justified by this search.
+
+
+## 12. External firmware scan: AML table match, no command consumer (2026-12-27)
+
+The complete stored-byte scan of the external BIOS extraction found exact 0xFE0D0700 references, but all four distinct offsets are AML OperationRegion declarations (ECW2, PHM1, ECWB, ECBD) inside one 704,976-byte FFS body in FV_MAIN_WRAPPER. The 20 reported hits are four offsets repeated through five nested extraction representations, not 20 independent firmware references.
+
+The same object contains the expected ECW1 declarations (ECW1, PHM0, ECBD) at 0xFE0D0380. Its size matches the known DSDT size, so identification as the embedded DSDT is a strong inference pending FFS metadata/header verification.
+
+The scan did not report the complete 11-byte SPTP payload. Five partial matches contain only the final three bytes and are not evidence of the payload being consumed by firmware code. Broad EC RAM byte-pair hits are non-discriminating.
+
+**Conclusion:** the scan confirms an additional firmware-image copy of the AML mailbox declarations; it does not identify an ECW2 consumer or command-0xC1 implementation. No direct mailbox or EC RAM experiment is warranted. See the full scan analysis in ecw2-consumer-firmware-search-2026-12-27.md, section 6.

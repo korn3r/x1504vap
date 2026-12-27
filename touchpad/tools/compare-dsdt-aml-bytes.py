@@ -130,8 +130,9 @@ def main() -> int:
     for index, (start, end) in enumerate(runs[:args.max_groups], 1):
         left = max(0, start - args.context)
         right = min(common, end + 1 + args.context)
+        aml_range = (f"0x{start-36:X}..0x{end-36:X}" if start >= 36 else "N/A (ACPI header)")
         print(f"\n[{index}] file=0x{start:X}..0x{end:X} "
-              f"aml=0x{start-36:X}..0x{end-36:X} length={end-start+1}")
+              f"aml={aml_range} length={end-start+1}")
         print(f"  firmware[{left:X}:{right:X}]: {hex_bytes(fw[left:right])}")
         print(f"  active  [{left:X}:{right:X}]: {hex_bytes(active[left:right])}")
         for label, rows in (("FW", fw_rows), ("ACTIVE", active_rows)):

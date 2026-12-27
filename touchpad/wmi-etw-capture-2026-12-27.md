@@ -215,7 +215,7 @@ The CSV contains 1,178 process rows across seven snapshots: before trace, after 
 - `WMIRegistrationService.exe`
 - Intel DTT processes `ipfsvc.exe` and `ipf_uf.exe`
 
-The ASUS process set was already present in the pre-trace snapshot and remained present at the action markers. These snapshots are point-in-time process inventories, not API-call traces. They do not identify which process initiated an action or establish that a listed process participated in it. The two `WmiPrvSE.exe` instances likewise do not by themselves establish that WMI was used for the UI operations.
+The core ASUS processes (`AsusOptimization.exe`, `AsusOptimizationStartupTask.exe`, `AsusAppService.exe`, `AsusSwitch.exe`, `AsusSwitchAgent.exe`, and `AsusSwitchNet.exe`) were already present in the pre-trace snapshot and remained present at the action markers. `AsusOSD.exe` was absent from the pre-trace snapshot and first appeared in the snapshot immediately after the touchpad ON -> OFF action; it remained present through the remaining snapshots. Its parent process was not present in the sampled process list, so the launch source is unresolved. This timing is an observation only: it does not prove that the touchpad action launched it or that it performed the toggle. These snapshots are point-in-time process inventories, not API-call traces. They do not identify which process initiated an action or establish that a listed process participated in it. The two `WmiPrvSE.exe` instances likewise do not by themselves establish that WMI was used for the UI operations.
 
 ### Evidence assessment and next direction
 

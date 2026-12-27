@@ -552,3 +552,7 @@ The 29 contiguous groups comprise one ACPI-header checksum byte and 28 AML-body 
 A key correction for the touchpad investigation: the cluster at file offsets `0x9475–0x94DC` is the TPM configuration/resource/PPI block, not touchpad control. `TTDP` selects TPM identification, `TPMF` controls TPM `_STA`, `PPIV` selects TPM PPI version, and `DTP1` selects a TPM `_CRS` resource path. Do not infer touchpad semantics from `TP` substrings. The `TPNB/TPNL` names likewise remain unclassified by name alone; they parameterize `TPNV`, whose consumers need separate tracing.
 
 The other groups populate SystemMemory region bases/lengths (`SANV`, `TPNV`, `CPNV`, `SBNV`, `PNVA`, `ABNV`, `EXBU`) or alter wake/I/O/TPM state values. `TOPM` has no consumer in the checked-in DSDT disassembly. Active-table bytes, not older checked-in ASL address literals, are authoritative for current addresses.
+
+### DSDT NVS field-consumer cross-reference (2026-12-27)
+
+The follow-up lexical scan found no DSDT consumers for any TPNV or ABNV FieldUnit; the names occur only in their Field declarations. SBNV is different: PIRA–PIRH are consumed by the corresponding LNKA–LNKH PCI Interrupt Link Devices. The current active SBNV base is 0x73E5E000; the checked-in DSDT source snapshot contains a stale 0x73E6E000 initializer, so the active binary mapping remains authoritative. See [the full region consumer audit](dsdt-nvs-region-consumer-audit-2026-12-27.md).

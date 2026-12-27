@@ -783,3 +783,19 @@ The four confirmed PeiCore descriptors are all non-target. This closes the curre
 - **Confirmed:** four PeiCore InstallPpi callsites and their descriptor GUIDs; all non-target.
 - **Confirmed:** `0xFFB32004` is an object-method call, not InstallPpi.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## RomLayoutPei unresolved-candidate check (2026-12-28)
+
+The five unresolved v2-scan rows for `RomLayoutPei` are false positives from a PPI consumer path, not InstallPpi publishers.
+
+- The candidate `+0x18` calls at `0xFFFC E2D0`, `0xFFFC E457`, `0xFFFC E5E1`, and `0xFFFC E932` (actual addresses without the space: `0xFFFCE2D0`, `0xFFFCE457`, `0xFFFCE5E1`, `0xFFFCE932`) operate on an interface returned by helper `0xFFFCEAA0`.
+- `0xFFFCEAA0` calls helper `0xFFFCE989`, which recovers PEI Services and invokes slot `+0x20` (LocatePpi) with GUID pointer `0xFFFD341C`, returning the located interface.
+- The apparent `+0x18` calls then invoke a method on that returned interface. They do not invoke PEI Services InstallPpi.
+- Candidate `0xFFFCE980` is the actual PEI Services InstallPpi wrapper body, but the reviewed disassembly has no direct callers to that wrapper. The module's other confirmed static descriptors were separately inventoried; this candidate does not establish a target provider.
+
+### Evidence classification
+
+- **Confirmed:** four `+0x18` sites are post-LocatePpi interface-method calls, not InstallPpi.
+- **Observed:** the InstallPpi wrapper candidate at `0xFFFCE980` has no direct call xrefs in this image.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

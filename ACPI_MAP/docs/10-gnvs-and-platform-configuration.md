@@ -44,11 +44,11 @@ Evaluating `\_SB.GNVS` itself returned `AE_NOT_FOUND` in the tested environment.
 
 External declarations under device scopes in disassembled ASL should not automatically be interpreted as separate runtime objects at those paths.
 
-### 2.2 Touchpad-related GNVS initialization: unresolved
+### 2.2 Touchpad-related GNVS initialization
 
 The touchpad configuration fields include `TPDT` at offset `0x40C` and `TPDM` at `0x40D`. A controlled boot comparison observed `TPDT=5` with the firmware-provided DSDT and `TPDT=0` when a recompiled replacement DSDT was loaded. The GNVS declaration (`SystemMemory`, base `0x73E57000`, length `0x0D1A`) and the inspected field layout were identical in both DSDT source versions.
 
- No AML assignment to `TPDT` was found in the inspected DSDT or loaded SSDT sources. The firmware writer is now identified: `AdvancedAcpiDxe` copies module data bytes at `0xCB38` and `0xCB39` into GNVS offsets `0x40C` (`TPDT`) and `0x40D` (`TPDM`). The actual source-byte values and their upstream configuration source remain unknown. The earlier GNVS base `0x73E67000` belongs to a previous snapshot; the current active DSDT uses `0x73E57000`, consistent with the firmware's dynamic `AllocateMaxAddress` allocation.
+No AML assignment to `TPDT` was found in the inspected DSDT or loaded SSDT sources. The firmware writer is now identified: `AdvancedAcpiDxe` copies module data bytes at `0xCB38` and `0xCB39` into GNVS offsets `0x40C` (`TPDT`) and `0x40D` (`TPDM`). The actual source-byte values and their upstream configuration source remain unknown. The earlier GNVS base `0x73E67000` belongs to a previous snapshot; the current active DSDT uses `0x73E57000`, consistent with the firmware's dynamic `AllocateMaxAddress` allocation.
 
 With `TPDT=5`, `TPFG=1`, and `TCTP=8`, `TPD0._STA` returned `0x0F` and Linux registered `i2c-ASUP1301:00`. With the replacement DSDT, `TPDT=0` and `TPD0._STA` returned zero; the I²C client was absent and the touchpad did not initialize. The replacement DSDT is no longer used.
 
@@ -61,7 +61,7 @@ The GNVS field sequence declares `DSTS` as an 8-bit field at offset `0x30` from 
 | Field | `DSTS` |
 | Width | 8 bits |
 | GNVS offset | `0x30` |
-| Calculated address | `0x73E67030` |
+| Calculated address | `0x73E57030` |
 | AML read found | `RWAK` |
 | AML writes found | None in the inspected DSDT and SSDT1–SSDT21 sources |
 

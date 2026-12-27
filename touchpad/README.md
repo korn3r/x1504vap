@@ -501,3 +501,8 @@ The 21 unresolved `+0x18` scan rows were reconciled against disassembly. Most ar
 ### SiliconPolicyPeiPreMem unresolved-candidate reconciliation (2026-12-28)
 
 Seventeen unresolved scanner rows were reconciled: the genuine InstallPpi wrapper has five already-audited callers with non-target GUIDs; inspected remaining `+0x18` rows are methods on LocatePpi-returned interfaces. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#siliconpolicypeipremem-unresolved-candidate-reconciliation-2026-12-28).
+
+
+### PlatformInitPostMem final descriptor resolved (2026-12-28)
+
+The fourth direct InstallPpi descriptor at `0x13688` resolves to GUID `4EABCD09-43D3-4B4D-B73D-43C8D9899905`, non-target. All four InstallPpi callers in this PEIM are now decoded and non-target. Two adjacent descriptors are NotifyPpi (GUID `605EA650-C65C-42E1-BA80-91A52AB618C6`), not InstallPpi. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#resolution-of-the-remaining-platforminitpostmem-descriptor-2026-12-28).

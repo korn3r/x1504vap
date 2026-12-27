@@ -87,7 +87,17 @@ Source: [DSDT _Q14 implementation, lines 143442–143462](https://github.com/kor
 
 This establishes that `0xC1` is used as a length-parameterized operation over a staged byte buffer beginning at `0x0470`. It does **not** establish the semantic interpretation of the bytes or prove that the same downstream hardware function is used by all three call sites.
 
-## 6. Evidence assessment
+## 6. Firmware consumer search
+
+A repository-wide GitHub code search for the literal `FE0D0700` / `0xFE0D0700` returned the ACPI documentation references, but no direct literal occurrence in the indexed SMM disassembly text. This is a negative search result only; it does not exclude indirect address construction, constants stored in binary data, code outside the indexed text, or the EC's own firmware.
+
+A related SMM wrapper was found to reference the adjacent `ECW1` base `0xFE0D0380`. In `AsusSampleSmmWrapperPkg-objdump.txt` at code offset `0x2B30`, the routine adds an 8-bit input offset to `0xFE0D0380`, reads one byte from the resulting address, and copies it to a caller-provided output pointer. This is a direct read accessor for the ECW1 memory window; it is **not** evidence of an ECW2 mailbox consumer or of touchpad control.
+
+Source: [AsusSampleSmmWrapperPkg disassembly, offset 0x2B30](https://github.com/korn3r/x1504vap/blob/main/FW_DUMP/asus-smm-analysis-archive/disassembly/AsusSampleSmmWrapperPkg-objdump.txt#L1945-L1957).
+
+No SMM handler for ECW2 / command `0xC1` has been identified in this pass.
+
+## 7. Evidence assessment
 
 ### Confirmed
 - SPTP(2) writes the exact 11-byte sequence above and calls EC command `0xC1` with length `0x0B`.
@@ -106,8 +116,8 @@ This establishes that `0xC1` is used as a length-parameterized operation over a 
 - Which specific EC/firmware layer suppresses and restores touchpad input.
 - Whether the same payload has related meanings in other ASUS models or BIOS versions.
 
-## 7. Safety boundary
+## 8. Safety boundary
 
 Do not experiment by directly writing EC RAM addresses `0x0470–0x047A` or the `ECW2` SystemMemory mailbox. The Windows/AML path serializes transactions with `MUEC`, uses per-byte `WRAM` commands, and submits a final command. Reproducing only the raw writes would omit protocol sequencing and could leave partially staged data.
 
-The next safe research step is static tracing of the ECW2 mailbox consumer in firmware (SMM/EC-related firmware components), plus read-only correlation of the staged EC RAM values where a supported read interface is available.
+The next safe research step is to continue tracing firmware components for indirect references to the ECW2 mailbox and command dispatch, while keeping the EC firmware itself as a separate possible consumer. Runtime correlation should use read-only interfaces only.

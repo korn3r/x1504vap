@@ -942,3 +942,10 @@ The active DSDT encodes GNVS at `0x73E57000`, length `0x0D1A` (AML-relative offs
 Other populated active mappings include PPIM `0x73EFEC98/0x1C`, SANB `0x73EFE598/0x1BC`, TPNB `0x73E5D000/0x3F`, CNVB `0x73CE8000/0x20`, SBNV `0x73E5E000/0x08`, PNVA `0x73EFE198/0x37A`, ABNV `0x73E42000/0x16`, and EXBU `0x73EFEF98/0x4B`. EXBU's EndOfDxe patch mechanism is independently documented in the auxiliary NVS analysis.
 
 The raw byte offsets and detailed evidence are recorded in [the DSDT firmware comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md). Exact AML-object attribution for every remaining cluster is pending; the next step is an AML-offset-aware listing/disassembly. The raw comparison alone does not establish which firmware phase writes each value.
+
+
+## 4.79 iASL verbose AML dump discovered for source-offset mapping (2026-12-27)
+
+The iASL 20241212 `-vt` disassembly contains a hexadecimal dump with address labels, unlike the ordinary `.dsl` output and the unavailable disassembly-mode `.lst`. The active-table dump includes visible `GNVS` and `ECW2` OperationRegion byte sequences and extends to the end of the 0xAC1D0-byte table. This provides a direct route to source-byte offsets without recompiling the decompiled ASL.
+
+A read-only extractor, [extract-iasl-vt-offsets.py](../../touchpad/tools/extract-iasl-vt-offsets.py), has been added. Its required acceptance criterion is complete table coverage with zero byte mismatches against the original DSDT binary. Until that validation passes, offsets seen in the listing remain preliminary candidates rather than confirmed mappings.

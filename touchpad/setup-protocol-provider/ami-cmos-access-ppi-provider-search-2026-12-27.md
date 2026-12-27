@@ -5498,3 +5498,57 @@ The separate DXE protocol `9851740C-22E0-440D-9090-EF2D71C251C9` is consumed ext
 CmosDxe's own ReadyToBoot callback does call +0x10 with token selectors 0x1230–0x1233, and its status method internally calls +0x08 with those token selectors. These are HOB-backed CmosDxe API selectors, not physical CMOS byte indices. Whether the CmosPei-produced HOB descriptor table maps any of these tokens to physical CMOS offsets 0x45/0x46 remains Unknown. The exact caller trace is documented in `9851740c-provider-analysis-2026-12-27.md` under “Caller inventory for CmosDxe protocol methods”.
 
 Evidence: FFS 474 PE32 disassembly RVA 0x47A–0x488, 0x1D58–0x1DA9, 0x1990–0x19E2; FFS 447 CmosDxe PE32 disassembly RVA 0x718–0x7B9, 0x1504–0x1618, 0x1A4C–0x1B1A.
+
+## Decode of the +0x70 descriptor table and physical selector mapping (2026-12-28)
+
+### Static table and runtime count
+
+`CmosPei` constructor at VA `0xFFCF2617` sets object `+0x70 = 0xFFCF3DF4` and `+0x74 = 6`. In `.data` (VA base `0xFFCF3D50`), the pointer target is file offset `0xA4`. Its first six WORDs are:
+
+| Index | WORD |
+|---:|---:|
+| 0 | `0x0000` (sentinel) |
+| 1 | `0x8200` |
+| 2 | `0x8208` |
+| 3 | `0x8210` |
+| 4 | `0x8218` |
+| 5 | `0x8220` |
+
+`0xFFCF2D79` and `0xFFCF2DAF` use `object+0x74` as the exclusive upper bound and begin scanning at index 1. Thus the active lookup set has five entries, not the entire contiguous tail of static WORD data.
+
+### Descriptor encoding and mapping
+
+`0xFFCF311B` consumes the matched WORD descriptor. It extracts the physical selector as `(descriptor >> 3) & 0x1FF` and the bit position as `descriptor & 7`, then passes the physical selector to the generic CMOS read/write path (`0xFFCF307E`). The active mappings are therefore:
+
+| CmosPei/CmosDxe API selector | Physical CMOS selector | Bit position |
+|---:|---:|---:|
+| `0x8200` | `0x40` | 0 |
+| `0x8208` | `0x41` | 0 |
+| `0x8210` | `0x42` | 0 |
+| `0x8218` | `0x43` | 0 |
+| `0x8220` | `0x44` | 0 |
+
+This independently explains why the checksum helper's API reads of `0x8200` and `0x8208` reach physical CMOS selectors `0x40` and `0x41` respectively. The values `0x8200`/`0x8208` are API descriptors/selectors, not physical CMOS addresses.
+
+### Adjacent descriptors for physical selectors 0x45 and 0x46
+
+The static `.data` bytes immediately following the active six-WORD span contain further WORD values, including:
+- `0x8228`: descriptor for physical selector `0x45`, bit 0;
+- `0x1230`, `0x1231`, `0x1232`, `0x1233`: descriptors for physical selector `0x46`, bit positions 0, 1, 2, and 3 respectively.
+
+However, these values lie beyond the six WORDs copied to the EndOfPei HOB. HOB builder `0xFFCF24B4–0xFFCF24C7` copies exactly `2 * object[+0x74] = 12` bytes from `object+0x70` to HOB offset `+0x24`, and writes the count `6` to HOB offset `+0x22` at `0xFFCF244B`. CmosDxe HOB parser `RVA 0x682–0x68E` imports HOB `+0x24` as its `+0xCC` descriptor pointer and HOB `+0x22` as `+0xD4` count.
+
+Both CmosDxe API methods (read RVA `0x143C`, write RVA `0x1A4C`) search only this imported `+0xCC` array, starting at index 1 and stopping at `+0xD4`. If no exact API selector is found, they return `EFI_UNSUPPORTED` (`0x80000003`). Therefore, with the statically initialized CmosPei HOB contents, API selectors `0x8228` and `0x1230–0x1233` are not present in the CmosDxe lookup table.
+
+This creates a notable static inconsistency: CmosDxe's ReadyToBoot callback (`RVA 0x758–0x7A1`) calls its write method with `0x1230–0x1233`, but the HOB produced by the examined CmosPei initializer contains only `0x8200–0x8220`. Those four calls would return `EFI_UNSUPPORTED` if the HOB has the statically derived contents. The caller does not test the returned statuses. The CmosDxe status method also issues reads using `0x1230`, `0x1232`, `0x1233`, and `0x1231` (`RVA 0x15B3–0x1618`); those reads would likewise be unsupported under that same HOB snapshot.
+
+### Evidence classification and remaining uncertainty
+
+- Confirmed: the first five active descriptors map API selectors `0x8200–0x8220` to physical CMOS selectors `0x40–0x44`, all at bit position 0.
+- Confirmed: the adjacent static descriptors `0x8228` and `0x1230–0x1233`, if used by the same decoder, encode physical selectors `0x45` and `0x46` respectively; the latter encode bits 0–3.
+- Confirmed: the HOB builder copies only six WORDs from `+0x70`; the CmosDxe parser imports that count and array directly.
+- Observed: the CmosPei disassembly contains only one direct store to object `+0x74`, the constructor initialization to 6. No other direct store to this field was found in the complete CmosPei disassembly.
+- Inferred: under the examined CmosPei path and absent indirect mutation of `+0x74`, CmosDxe's `0x1230–0x1233` operations fail lookup and do not reach physical CMOS selector `0x46`.
+- Unknown: why the extra descriptors are present contiguously in `.data` but excluded by the count; whether a different HOB producer, indirect object mutation, or alternate firmware-volume build supplies a longer table at runtime; and whether CmosDxe's unchecked ReadyToBoot calls are intentionally stale/dead paths.
+
+Evidence: CmosPei `.data` offset `0xA4` / VA `0xFFCF3DF4`; CmosPei RVA/VA `0xFFCF2617`, `0xFFCF2D79–0xFFCF2DAE`, `0xFFCF311B–0xFFCF31E4`, `0xFFCF244B–0xFFCF24C7`; CmosDxe PE32 RVA `0x682–0x68E`, `0x143C–0x14F4`, `0x1A4C–0x1B1A`, `0x758–0x7A1`, `0x15B3–0x1618`.

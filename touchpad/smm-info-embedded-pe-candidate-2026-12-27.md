@@ -339,6 +339,22 @@ The DSDT sequence is two-stage:
 
 **Indirect protocol:** `AsusWmiToProtocol` obtains the `0x21A0` interface via the SMM System Table's `SmmLocateProtocol` method at RVA `0x175C–0x1763`, using GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`. This GUID is also queried by the `GNVS`/`GNVSmm` auxiliary NVS initializer (method `+0x58), and by `AsusIoSecInterface`, `AsusSetupVariableItem`, `NvramDxe`, and `NvramSmm`. Its provider is not yet identified. Methods `+0xD8/+0xE0` are the strongest current indirect lead to a downstream hardware implementation, but no ECW2 access is established.
 
+### DSDT ATKD.MWGF → ASMI → SMI 0xAB caller path
+
+The active DSDT contains a direct ACPI trigger for the SMI 0xAB handler registered by FFS 277 AsusWmiAtkDxeSmmCoreBin.
+
+- DSDT global EXSI is 0xAB (source line around 1528).
+- Under Scope (_SB), WSMI is SystemIO at 0xB2 and WSCP is its first byte.
+- \_SB.ASMI(Arg0) stores Arg0 in EXBU.ALPR (+0x0F), writes EXSI (0xAB) to WSCP, then returns ALPR (source around 143016–143023).
+- \_SB.ATKD.WMNB routes selector 0x4647574D (four-character code MWGF) to MWGF(IIA0, IIA1, Local0).
+- MWGF branch Device ID 0x00010016 calls OFBD(Arg1); if nonzero, sets FSMI=1 and calls \_SB.ASMI(Arg1).
+- MWGF branch Device ID 0x0006001F sets FSMI=2 and calls \_SB.ASMI(Zero).
+- The SMM handler at RVA 0x15BC reads EXBU.FSMI (+0x0E) and EXBU.ALPR (+0x0F); selector 1 dispatches to helper 0x10FC and selector 2 to helper 0x12B0.
+
+This is a confirmed static DSDT-to-SMI-0xAB request path. It is separate from the SMI-0xAA DSTS/DEVS fallback. The exact Windows/WMI client invoking MWGF and the meanings of Device IDs 0x00010016 / 0x0006001F remain unknown; the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly contain no literal MWGF or these values.
+
+Namespace caution: a separate root-scope \ASMI method writes SMCM=0xCE and is not \_SB.ASMI. The root-scope DBGR call to ASMI(0xCF) is a different path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable and is not counted as a live callsite. No direct ECW2 / ECXT C1 access has been identified in the MWGF/SMI-0xAB path.
+
 ### Candidate scan result and remaining ECW2 question
 
 The uploaded scan covered 371 carved PE candidate rows. Summary:

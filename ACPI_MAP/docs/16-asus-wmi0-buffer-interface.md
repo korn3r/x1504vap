@@ -347,3 +347,20 @@ The standard WMxx ABI is documented by the Linux ACPI-WMI interface: Arg0 is the
 The WMI0 MF11 family and MF30 family are distinct **function handlers within WGLN**, not separate top-level WMI method interfaces. MF11's `Arg2 == 0x11` check is the WGLN handler's function-ID test; it is not the `WM05.Arg2` slot selector. These are different argument scopes and must not be conflated.
 
 **Evidence status:** static AML dispatch structure plus local Windows CIM metadata and the standard WMxx ABI. No WMI0 method was invoked. This clarification does not identify which Windows process calls `MyFn1`, nor prove that MyASUS uses this WMI0 path.
+
+## 12. Windows root/WMI schema cross-check (2026-12-27)
+
+A read-only PowerShell `Get-CimClass -Namespace root/WMI` inventory identified all 16 local classes corresponding to the eight WAG and eight WPD slots. This is local Windows CIM metadata, not merely the external MOF schema previously used as corroboration.
+
+| Family | Local classes | Property | CIM type | MAX qualifier | WmiDataId | Access qualifiers |
+|---|---|---|---|---:|---:|---|
+| WAG | `MyWMIARGClass1..8` | `WAG1..WAG8` | `UInt8Array` | 256 | 1 | `read=True`, `write=True` |
+| WPD | `MyWMIPayloadClass1..8` | `WPD1..WPD8` | `UInt8Array` | 4096 | 1 | `read=True`, `write=True` |
+
+Each class also exposes `Active` (Boolean, read-only) and `InstanceName` (String, key, read-only). The WAG property descriptions say they are used for passing WMI arguments; the WPD descriptions say they are used for passing WMI payloads.
+
+**Evidence status — Confirmed (local Windows metadata):** all 16 expected classes are present under `root/WMI`, with the property names, UInt8-array types, MAX values, WmiDataId, and access qualifiers shown above.
+
+**Limitations:** the experiment queried class definitions only. It did not enumerate class instances, read or write WAG/WPD property values, or invoke `MyFn1`, `Init`, or `WDOG`. The `read=True` / `write=True` qualifiers describe the declared CIM interface; they do not establish that arbitrary reads or writes are operationally safe. No runtime WAG/WPD contents, active slot usage, caller identity, or relationship to MyASUS profile/touchpad actions has been established.
+
+Source: local PowerShell output, `touchpad/wmi0-wag-wpd-schema-2026-12-27.txt` (schema-only inventory).

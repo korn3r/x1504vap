@@ -4726,3 +4726,55 @@ This confirms the path is present in both current and backup CmosPei binaries, r
 ### Correction to the earlier 0xFFCF2B05 call classification
 
 The previous analysis incorrectly treated `0xFFCF2B05` as an ordinary interface-method call. The missed pointer indirection is decisive: `ESI` is the AMI-compatible object; `[ESI]` is the `PeiServices` pointer-to-pointer; `ECX = [ESI]`; `EDX = [ECX]` recovers the PEI Services table; and `call [EDX+0x18]` is `InstallPpi`. The first argument is the embedded descriptor at `ESI+0x48`. This is the same target-GUID publication path detailed above. The old false-positive disposition is superseded.
+
+
+
+## CmosPei publication gate: boot-mode branch and object-flag conditions (2026-12-28)
+
+Reviewed the caller at **0xFFCF26C7**, its wrapper at **0xFFCF23D0**, object acquisition at **0xFFCF2BEC**, and the callback at **0xFFCF2AF6**. Raw masks are preserved; semantic names for private flag bits are not established.
+
+### Entry parameters and boot-mode split
+
+- Wrapper **0xFFCF23D0** loads its first stack argument into ECX and second into EDX, then tail-jumps to **0xFFCF26C7**. The second argument is retained in EDI and later passed to an object flag-test callback; its semantic meaning is **Unknown**.
+- **0xFFCF26C7** obtains a PEI Services pointer via the IDT-based recovery pattern and calls service slot +0x74 (GetBootMode).
+- If GetBootMode returns a negative status other than **0x80000014**, the function returns that status immediately.
+- If GetBootMode returns exactly **0x80000014** (EFI_UNSUPPORTED), it sets BL=1. Otherwise the ordinary success path has BL=0.
+- It calls **0xFFCF2BEC** with the original first argument as ECX and this mode byte as DL.
+
+### Object acquisition behavior in 0xFFCF2BEC
+
+- It first calls target-GUID LocatePpi (+0x20), using GUID pointer **0xFFCF3D70**.
+- With BL=0 and LocatePpi success, it reuses the returned interface, sets object flag mask **0x02** through callback +0xA2, and returns the existing object. It does not construct or publish a new interface on this branch.
+- With BL=0 and LocatePpi failure, it allocates **0xDC** bytes through AllocatePool (+0x4C), initializes the object, runs constructor **0xFFCF2B37**, and builds the target-GUID descriptor via **0xFFCF25DC**. This is the local fallback path that can later reach InstallPpi.
+- With BL=1, a failed LocatePpi returns NULL. If LocatePpi succeeds, the routine runs the local constructor and descriptor/setup routine against the returned object, then returns it to the caller. The caller takes the NotifyPpi branch rather than the ordinary InstallPpi gate.
+
+### Ordinary BL=0 publication gate in 0xFFCF26C7
+
+After object acquisition, the caller applies these checks in order:
+
+1. If no object is returned, return **0x80000003** (EFI_UNSUPPORTED).
+2. Test object flag mask **0x08** using callback +0xAA. If absent, return EFI_UNSUPPORTED.
+3. Test object flag mask **0x02** using callback +0xAA. If present, return success (0) immediately; the InstallPpi callback is skipped.
+4. Test object flag mask **0x80000**. If absent, return EFI_UNSUPPORTED.
+5. Test object flag mask **0x20000**. If absent, return EFI_UNSUPPORTED.
+6. If object flag mask **0x10** is present, test mask **0x10000**; if that is also present, invoke callback +0x9A. Then invoke callback +0xB6 with argument zero. If mask 0x10 is absent, these operations are skipped.
+7. Test whether any bit in mask **0x1080** is set via callback +0xAE. If none is set, skip the additional +0x88 callback sequence and continue to InstallPpi.
+8. If any bit in 0x1080 is set, the code calls the all-bits test callback +0xAA with masks **0x80**, **0x1000**, and the caller-supplied EDI value. The first two return values are overwritten without an intervening conditional branch; only the final return value (the EDI mask test) is explicitly tested. Do not describe this as a proven logical AND of all three masks.
+9. If the final EDI mask test succeeds, mask **0x40000** selects between callback +0x9A followed by callback +0x88(argument 8), or callback +0x88(argument 4). If the EDI test fails, callback +0x88(argument 4) is invoked. These callback semantics are not assigned here.
+10. The caller invokes object callback +0x20 at **0xFFCF281A**, which performs the PEI Services InstallPpi call with descriptor object+0x48.
+11. After the callback returns, the caller tests object flag mask **0x01**. If set, it returns success; otherwise it returns **0x80000003** (EFI_UNSUPPORTED). The InstallPpi callback itself sets mask 0x01 on nonnegative InstallPpi status; on failure it sets mask 0x04 and clears mask 0x01.
+
+### NotifyPpi branch
+
+When BL=1 (GetBootMode returned EFI_UNSUPPORTED), the caller invokes PEI Services slot +0x24 (NotifyPpi) with GUID pointer **0xFFCF3DD0**, then returns success from this branch. This is separate from target-GUID InstallPpi publication. The semantic identity of GUID 0xFFCF3DD0 is not assigned here.
+
+### Evidence classification and limits
+
+- **Confirmed:** the target-GUID InstallPpi path is conditional; it is not unconditional on every CmosPei invocation.
+- **Confirmed:** the ordinary existing-PPI path (BL=0, LocatePpi success) sets mask 0x02 and skips local construction/publication; the caller then returns success when both masks 0x08 and 0x02 are present.
+- **Confirmed:** the local fallback path (BL=0, LocatePpi failure) constructs a target-GUID descriptor and can call InstallPpi, subject to the listed object-state checks.
+- **Confirmed:** the BL=1 path uses NotifyPpi (+0x24), not the ordinary InstallPpi gate.
+- **Observed:** masks 0x08, 0x02, 0x80000, 0x20000, 0x10, 0x10000, 0x1080, 0x80, 0x1000, 0x40000, 0x01, and 0x04 are tested or modified at the cited sites.
+- **Unknown:** semantic names for these masks, the meaning of the wrapper's second argument (EDI), and whether the local fallback/InstallPpi branch executed on the user's particular boot.
+
+The static disassembly proves that CmosPei contains a conditional publisher and specifies its gate. It does not prove which branch ran during a particular boot; runtime tracing or a PEI instrumentation experiment would be needed for that.

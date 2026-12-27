@@ -53,3 +53,38 @@ One 7,168-byte candidate at `FV_MAIN_WRAPPER+0x946210` has SHA-256 `1f8bbc0754b8
 ## Recommended next static-analysis step
 
 Do not disassemble all 371 candidates indiscriminately. First compare candidate hashes against the complete existing `objdump-archive` manifest and existing FFS module inventory; then inspect only genuinely new candidates and any known SMM modules whose current disassembly has not yet been searched for indirect mailbox access. For the known modules, use their existing disassembly and data dumps rather than generating duplicate work.
+
+
+## Archive hash cross-match — follow-up result
+
+The complete candidate-hash comparison against the 544 metadata files in the existing `objdump-archive` has now completed.
+
+- **Confirmed:** 371 unique candidate hashes were compared.
+- **Confirmed:** 364 candidate hashes have exact matches in the archive.
+- **Confirmed:** 7 candidate hashes have no exact match in the archive.
+- The 364 count refers to candidate hashes, not necessarily 364 distinct firmware modules; the extraction contains nested/overlapping representations.
+
+### The seven unmatched candidates
+
+| Input | Offset | Size | SHA-256 | Initial triage |
+|---|---:|---:|---|---|
+| `FV_MAIN_WRAPPER` | `0x0A1782C` | 18,752 | `7b69ef6a08f9011cf0852c1f43469d7ed426fcbd3ddfc982216ca03bea4dfc04` | No searched marker strings |
+| `FV_MAIN_WRAPPER` | `0x0A2877C` | 160,320 | `4a439278baa7b88adfcfe5ad6804bf9332c2759440d63142cb070100351a4d0c` | No searched marker strings |
+| `FV_MAIN_WRAPPER` | `0x0A51FA4` | 110,464 | `690c6c6db7bb62240f7d53119ef51514cf927bf922cf5cc7427ab8aa44d8fd29` | No searched marker strings |
+| `FV_MAIN_WRAPPER` | `0x0E92DCC` | 40,960 | `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa` | No searched marker strings |
+| `FV_MAIN_WRAPPER` | `0x10C0914` | 39,424 | `db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01` | Contains the literal `ASUS` at file offset `0x7AB4`; no searched ECW2 markers |
+| `FV_NETWORK_WRAPPER` | `0x42F504` | 160,096 | `c1a17e69ac9425fcd93c2fad39333ca4a65ff18c4bb404194a7588b1ca72d2f8` | No searched marker strings |
+| `FV_NETWORK_WRAPPER` | `0x458FDC` | 4,351,136 | `da6e1a09ba4964a914250edcf56b086df1b978d57c3b666ae95d7d2a5772d237` | No searched marker strings |
+
+### Contextual prioritization (not module identification)
+
+- The `0x0A51FA4` candidate is in the same local FV region as the identified `PiSmmCore`, `FlashDriverSmm`, and `NvramSmm` images. This makes it the highest-priority unmatched candidate for SMM triage, but proximity alone does not establish its FFS owner or role.
+- The `0x10C0914` candidate is close to the already identified `AsusWmiAtkDxeCore` and `AsusDxeSmmNvram` bodies. Its single `ASUS` string is weak contextual evidence only; it is not proof of ASUS WMI/EC handling.
+- The `0x0E92DCC` candidate lies in the same broader region as a raw-section image at FFS index 436. Its exact module ownership remains unresolved.
+- The two `FV_NETWORK_WRAPPER` candidates are in the network firmware volume. Their size/location alone does not link them to ECW2; they are lower priority for this mailbox investigation.
+
+The first-pass marker scan reports no `ECW2`, `ECXT`, `WRAM`, `MUEC`, or searched GUID-text hits in these seven files. That is not evidence that they lack indirect mailbox logic.
+
+### Next analysis
+
+Inspect the seven unmatched files' PE headers, imports, and printable ASCII/UTF-16 strings before disassembly. Prioritize `0x0A51FA4` and `0x10C0914`; avoid spending time on the four unrelated-looking candidates until their imports or strings suggest a relevant protocol or service. The helper script `tools/inspect-unmatched-pe-candidates.py` performs this bounded triage against the carved files under `/tmp/x1504-pe-triage`.

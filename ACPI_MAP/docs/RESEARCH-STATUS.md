@@ -698,3 +698,17 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 **Status:** Confirmed point-in-time handle ownership and current-PID negative query; creator and endpoint role remain Unknown. The new timestamped `AsMon-Diag/asmon-runtime.txt` capture reports `AsusOptimization.exe` PID 3800 (Session 0, parent `services.exe`) and `AsusOptimizationStartupTask.exe` PID 5972 (`0x1754`, Session 1, parent PID 3800). Handle.exe attributes to StartupTask a File handle to `AsMonStartupTask_NamedPipeCommand_0x1` and a Mutant handle to `AsMonStartupTask_NamedPipeMux_0x1`. The current-PID-derived `_0x1754` pipe and mutex queries return no matching handles. The post-scan pipe namespace contains `AsLdrSrv_NamedPipeCommand` and the AsMon `_0x1` pipe. This strengthens the repeated observation that StartupTask participates in the `_0x1` namespace despite the static PID-derived server setup path. It does not identify the creator, server/client role, peer, successful connection, or message exchange. The AsLdrSrv pipe was listed but its owning handles were not queried. Session 0 / Session 1 is recorded as an observation; the cross-session launch mechanism remains Unknown. See [AsMonStartupTask runtime handle correlation](../research/windows-driver-asmonstartuptask-runtime-handle-correlation-2026-12-16.md).
 
 **Next evidence:** Capture Process Monitor events for both executable images and paths containing `AsMonStartupTask`, retaining operation, result/status, and timestamp fields. Include an ownership query for the unsuffixed `AsLdrSrv_NamedPipeCommand` if its runtime peer is also being traced. Do not infer server/client role from a File handle alone.
+
+
+
+### 4.54 ATKD touchpad toggle and ECW2 command 0xC1
+
+**Status:** Confirmed runtime toggle behavior and statically decoded AML request sequence; individual EC mailbox completions and the downstream `0xC1` handler remain Unknown.
+
+- The Windows `AsusOptimizationStartupTask.exe` path issues ATKD WMI `DEVS` with Device ID `0x00100013` and control argument `2`; two identical calls were observed to switch the touchpad OFF and then ON.
+- DSDT `ATKD.WMNB` dispatches this Device ID to `SPTP(IIA1)`. For argument `2`, when `OSYS >= 0x07DC`, `SPTP` stages eleven bytes at EC RAM `0x0470–0x047A` through `WRAM`, then submits `ECXT(0xC1, 0x0B, 0, 0, 0, 0)` through the ECW2 SystemMemory mailbox.
+- `SPTP` discards every `WRAM` result and the `ECXT` result package; `DEVS` then returns `One` without propagating a transaction status. Thus WMI success is not proof that every mailbox operation completed.
+- The same `ECXT` helper is used by WMI0 MF11 `B0_4`/`SBTL`, but that path sends ECW2 command `0xC4`, not `0xC1`. Shared transport does not establish shared command semantics.
+- **Identifier collision warning:** the `0xC1` value listed in Section 4.51 is an application-level AsMon-to-AsLdr 0x20-byte IPC record type. It is unrelated to ECW2 mailbox command `0xC1`; the identical numeric value is coincidental across separate interfaces.
+
+**Detailed evidence:** [Touchpad EC mailbox / command 0xC1 analysis](../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md); [Windows driver analysis](../research/windows-driver-analysis.md); [WMI0 MF11 EC operations](../research/wmi0-mf11-operations.md).

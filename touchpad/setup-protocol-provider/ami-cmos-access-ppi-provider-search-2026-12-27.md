@@ -4435,3 +4435,27 @@ Important branch details:
 This corrects the earlier description of the constructed object as simply a local/context object: its base is the LocatePpi output pointer or an allocated replacement, depending on control flow. It still does not identify the provider. The reviewed CmosPei InstallPpi descriptor remains non-target, and no target-GUID InstallPpi caller has been demonstrated.
 
 Evidence status: **Confirmed** — LocatePpi output-slot data flow into the constructor and later extended-method calls; **Observed** — alternate AllocatePool +0x4C path allocating 0xDC bytes; **Unknown** — exact meaning of BL mode, exact ABI/source relationship to the public AMI header, and the PEIM that initially publishes the target PPI.
+
+
+## CmosPei extended callback semantics recovered from constructor targets (2026-12-28)
+
+The callback addresses installed by the constructor at `0xFFCF2B37` were followed into their function bodies. This resolves most of the previously opaque extended slots:
+
+| Object offset | Target | Observed behavior |
+|---|---:|---|
+| +0xA2 | `0xFFCF2953` | Wrapper around `0xFFCF2892` with operation argument 1; sets requested bits in the object's DWORD at +0x9E. |
+| +0xA6 | `0xFFCF2964` | Wrapper around `0xFFCF2892` with operation argument 0; clears requested bits in the DWORD at +0x9E. |
+| +0xAA | `0xFFCF286A` | Returns true only if all requested mask bits are set in [object+0x9E]. |
+| +0xAE | `0xFFCF2880` | Returns true if any requested mask bit is set in [object+0x9E]. |
+| +0xB6 | `0xFFCF2A26` | Writes a 32-bit value as four bytes through selector/token values `0x42`..`0x45`, using the generic field read-modify-write helper. Requires/uses the object's `0x80000` capability flag. |
+| +0xBA | `0xFFCF2A92` | Reads four bytes through selector/token values `0x42`..`0x45` and assembles them into a 32-bit output value. Requires/uses the same `0x80000` capability flag. |
+
+The +0xA2/+0xA6 wrappers call `0xFFCF2892`, which updates [object+0x9E]. When setting bits, it may also issue writes through the object's +0x08 method to selectors `0x1230`..`0x1233` depending on mask bits `0x1000`, `0x4000`, and `0x10`; it then invokes helper `0xFFCF34BF` for masks intersecting `0x1080`. Clearing bits only clears the in-memory flag DWORD in this routine. Do not infer semantic names for individual flag bits yet.
+
+The +0xAA and +0xAE helpers are pure tests of [object+0x9E]: +0xAA checks `(flags & mask) == mask`; +0xAE checks `(flags & mask) != 0`. This explains many apparently strange +0xA2/+0xA6/+0xAA/+0xAE calls in CmosPei: they are capability/state bit operations, not ordinary CMOS read/write entry points.
+
+The +0xB6/+0xBA pair is different: both use selectors `0x42` through `0x45`. The +0xB6 path performs a read-modify-write of each byte via helper `0xFFCF2EE8`; the +0xBA path reads each byte via `0xFFCF2E10` and combines them in big-endian byte order. The generic helper maps selectors through the CmosPei selector tables and performs port I/O through the per-token port descriptors at object +0xD6. Thus these are selector-backed CMOS field accessors, but they are extended methods of the larger object, not the public AMI interface's minimal +0x04/+0x08 methods.
+
+The ordinary target LocatePpi success path at `0xFFCF2C1B` calls +0xA2 with mask 2. In this recovered implementation, that is an in-memory flag-set operation on [object+0x9E], not a CMOS byte read. Other +0xA2 calls set flags such as 1, 4, 0x100, 0x400, and 0x1000; +0xA6 clears corresponding masks.
+
+Evidence status: **Confirmed** — callback target mapping and bitset semantics for +0xA2/+0xA6/+0xAA/+0xAE; **Confirmed** — +0xB6 writes and +0xBA reads four selector-backed bytes at tokens 0x42..0x45; **Unknown** — semantic names/meaning of the flag bits, meaning of the four CMOS bytes, and identity of the PEIM that initially installs the target GUID PPI.

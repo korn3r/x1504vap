@@ -1554,3 +1554,48 @@ Classification:
 ### Full disassembly availability
 
 All three full disassemblies and their metadata/section binaries are already stored in FW_DUMP/objdump-archive/objects/<sha256>/. No duplicate copies were created.
+
+## FV_BB_AFTER_MEMORY_WRAPPER follow-up: AmiTcgPlatformPeiAfterMem and PlatformInitPostMem NotifyPpi
+
+### AmiTcgPlatformPeiAfterMem
+
+Image SHA-256: 3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a (TE, IA-32).
+
+- Routine at 0x398 receives the PEI Services pointer as its second argument (ESI = [EBP+0x0C]).
+- At 0x3A7 it loads the PEI Services table pointer from [ESI], then calls slot +0x20 at 0x3AF (LocatePpi), passing GUID pointer 0x7B30.
+- It then calls slot +0x18 at 0x3CC (InstallPpi), passing descriptor-list pointer 0x7B90.
+- .data virtual base is 0x7A60; descriptor 0x7B90 is at .data offset 0x130.
+- Descriptor bytes at .data offset 0x130: 10 00 00 80 F0 7A 00 00 9C 7B 00 00.
+  - Flags: 0x80000010 (PPI_DESCRIPTOR_PPI | PPI_DESCRIPTOR_TERMINATE_LIST).
+  - GUID pointer: 0x7AF0.
+  - Interface pointer: 0x7B9C (non-NULL).
+- GUID bytes at .data offset 0x90: EF 2C 0C 89 C8 43 09 42 A7 8D AE 14 AA 17 98 B4.
+- Decoded GUID: 890C2CEF-43C8-4209-A78D-AE14AA1798B4.
+- This GUID differs from AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+Classification:
+- Confirmed: AmiTcgPlatformPeiAfterMem calls PEI Services InstallPpi with a one-entry terminating descriptor and non-NULL interface for GUID 890C2CEF-43C8-4209-A78D-AE14AA1798B4.
+- Confirmed: this publication is not the target CMOS Access PPI.
+- Other slot-0x18 calls in this image were not counted as InstallPpi solely by opcode; the confirmed path above is the one with the PEI Services table pointer and descriptor-list argument established.
+
+### PlatformInitPostMem: NotifyPpi registration paths
+
+Image SHA-256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70 (TE, IA-32).
+
+- Wrapper at 0x680 recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls table slot +0x24 at 0x69C. This is the PEI Services NotifyPpi service.
+- The routine at 0x391D registers the InstallPpi descriptor at 0x13688 through wrapper 0x62E (already documented above), then calls the NotifyPpi wrapper twice:
+  - 0x392C: ECX = 0x13664.
+  - 0x3936: ECX = 0x1367C.
+- .data virtual base is 0x12FE0. Both records have flags 0x80000020 (PPI_DESCRIPTOR_NOTIFY_CALLBACK | PPI_DESCRIPTOR_TERMINATE_LIST), GUID pointer 0x13460, and distinct callback pointers:
+  - Descriptor 0x13664 (.data offset 0x684): callback 0x29B1.
+  - Descriptor 0x1367C (.data offset 0x69C): callback 0x2A14.
+- GUID bytes at .data offset 0x480: 50 A6 5E 60 5C C6 E1 42 BA 80 91 A5 2A B6 18 C6.
+- Decoded GUID: 605EA650-C65C-42E1-BA80-91A52AB618C6.
+- Both NotifyPpi registrations are therefore confirmed for the same GUID with different callbacks.
+- The separate InstallPpi descriptor at 0x13688 remains a one-entry terminating list (flags 0x80000010); the adjacent NotifyPpi-shaped bytes are not part of that InstallPpi list.
+
+Classification:
+- Confirmed: NotifyPpi wrapper at 0x680 calls PEI Services slot +0x24.
+- Confirmed: calls at 0x392C and 0x3936 register two separate terminating NotifyPpi descriptors for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6, callbacks 0x29B1 and 0x2A14.
+- Confirmed: this NotifyPpi GUID differs from target CMOS Access PPI.
+- No target provider established by these paths.

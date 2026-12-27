@@ -3983,3 +3983,23 @@ Evidence:
 - **Confirmed:** selector `0x8238` occurs in CmosPei's HOB selector array at index 12.
 - **Confirmed (encoding):** selector `0x8238` maps to CMOS index `0x47`, bit 0 under the CmosDxe decoder.
 - **Inferred:** the target PPI methods likely implement selector-based CMOS field operations; exact method semantics remain unproven.
+
+
+## PEI selector 0x8238 scan (2026-12-28)
+
+The uploaded `touchpad/pei-selector-8238-scan-20261228.jsonl` contains exactly two matches across the corrected unique-image PEI inventory:
+
+| Module copy | Image SHA-256 | Instruction VA | Instruction |
+|---|---|---:|---|
+| Current `NvramPei` | `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198` | `0xFFCD23B2` | `mov edi, 0x8238` |
+| Backup `NvramPei` | `4b2e330ca197444fd46ae3d64f595f455ab081322e0f629617198953a5054d` | `0xFF9843B2` | `mov edi, 0x8238` |
+
+These are current/backup copies of the same consumer code, not independent implementations. No other scanned PEI image contains the immediate selector value in the searched `push imm` / `mov reg, imm` forms. This is a bounded negative for literal `0x8238` in the scanned disassemblies; it does not exclude equivalent selectors, computed values, table-driven use, or a provider whose implementation does not embed this particular selector.
+
+The selector remains correlated with the CmosPei HOB selector array at zero-based entry 12 and decodes to CMOS index `0x47`, bit 0 under the established CmosDxe selector encoding. The scan does not identify a provider.
+
+### Updated evidence status
+
+- **Confirmed:** the only literal `0x8238` matches in the scanned PEI disassemblies are the current and backup `NvramPei` consumer copies.
+- **Unknown:** target PPI provider and implementation of interface methods `+0x04` / `+0x08`.
+- **Next:** prioritize the unresolved first `CmosPei` target-PPI lookup at `0xFFCF25A7` and trace the returned interface's `+0xB6` / `+0xA2` dispatch and object provenance. Keep it separate from the second lookup followed by `AllocatePool(0xDC)`.

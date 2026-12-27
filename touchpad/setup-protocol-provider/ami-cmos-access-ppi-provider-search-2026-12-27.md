@@ -1726,3 +1726,55 @@ Classification:
 - Confirmed: GetHobList and LocatePpi service paths.
 - Not observed: confirmed InstallPpi publication path.
 - No target provider established.
+
+## FV_BB_AFTER_MEMORY_WRAPPER follow-up: FspsWrapperPeim, UsbPei, CryptoPPI
+
+### FspsWrapperPeim
+
+Image SHA-256: 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368 (TE, IA-32). .data virtual base: 0xA40.
+
+- Helper at 0x75B recovers PEI Services using SIDT / [IDTR.Base - 4] and calls PEI Services slot +0x18 at 0x777. It forwards the descriptor-list pointer in ECX.
+- Two direct callers were identified:
+  1. 0x448 passes static descriptor-list pointer 0xB04.
+     - Descriptor bytes at .data offset 0xC4: 10 00 00 80 C0 0A 00 00 00 0B 00 00.
+     - Flags 0x80000010; GUID pointer 0xAC0; interface pointer 0xB00.
+     - GUID bytes at .data offset 0x80: 9C E0 B6 4E 56 D2 1E 4E B5 0A 87 4B D2 84 B3 DE.
+     - GUID: 4EB6E09C-D256-4E1E-B50A-874BD284B3DE.
+  2. 0x4DF passes a dynamically built descriptor at the pointer returned by helper 0x5D0.
+     - Descriptor flags 0x80000010; GUID pointer 0xAE0; interface pointer ESI (non-NULL).
+     - GUID bytes at .data offset 0xA0: F9 6F 05 6E 95 C6 64 43 9E 2C 61 26 F5 CE EA AE.
+     - GUID: 6E056FF9-C695-4364-9E2C-6126F5CEEAAE.
+
+Classification:
+- Confirmed: two InstallPpi calls through the PEI Services table.
+- Confirmed: both published GUIDs differ from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Confirmed: the dynamically constructed descriptor has a non-NULL interface; the static descriptor at 0xB04 also has a non-NULL interface pointer.
+
+### UsbPei
+
+Image SHA-256: ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21 (PE32, IA-32).
+
+- Helper at 0x2409 recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot +0x18 at 0x2425, forwarding the descriptor-list pointer in ECX.
+- Direct callers at 0x9FC and 0xA23 pass descriptor-list addresses 0x2660 and 0x266C respectively.
+- The two call sites establish genuine InstallPpi invocations, but descriptor bytes/GUIDs at those addresses have not yet been decoded in this pass.
+
+Classification:
+- Confirmed: UsbPei has two PEI Services InstallPpi call sites (0x9FC and 0xA23) through the helper at 0x2409.
+- Unknown: the GUIDs and interface pointers in descriptors 0x2660 and 0x266C.
+- Not established: whether either descriptor is the target PPI. No target GUID literal was found in the prior whole-archive scan; runtime/dynamic descriptor construction still needs examination.
+
+### CryptoPPI image
+
+Image SHA-256: 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571 (PE32, IA-32).
+
+- Inspected service-table paths include GetHobList (+0x30) and LocatePpi (+0x20).
+- Calls through +0x18 observed in this image are not yet established as PEI Services InstallPpi calls; no valid descriptor-list argument was identified in the inspected contexts.
+
+Classification:
+- Confirmed: GetHobList and LocatePpi service paths.
+- Not observed: a confirmed InstallPpi publication path in this image.
+- No target provider established.
+
+### Naming correction
+
+The image SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306, previously listed in the unique-image inventory under a CryptoPPI label, has metadata identifying its source module as UsbPei (PE32 image). It is therefore treated as the second UsbPei image, not as a second CryptoPPI image.

@@ -838,3 +838,14 @@ A lexical scan of the active DSDT found two `TPDT` references and three `TPDM` r
 **Evidence classification:** Confirmed — textual references and their immediate ASL context. Observed — `TPME` is adjacent to ATKD notification 0x6B. Unknown — fully qualified namespace resolution and enclosing method identification; the scan's method parser failed to identify enclosing methods, so its method labels are not evidence. Zero lexical hits do not prove a field is unused.
 
 **Detailed evidence:** [Active DSDT field-reference analysis](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-field-reference-scan-2026-12-27).
+
+
+## 4.68 Active DSDT TPD0 control-flow and TPME notification (2026-12-27)
+
+The uploaded active-ASL context confirms that `TPDM` controls the TPD0 GPIO initialization branch and the interrupt resource returned by `_CRS`: zero selects `SHPO(GPDI,One)` and the `SBFG` GPIO interrupt template; one selects `SGRA/SGII/GRXE` calls and the `SBFI` interrupt template. `TPDT) gates `TPD0._STA`; when it equals `0x05`, `_INI` maps `TCTP` values to ASUS I²C HID IDs. In particular, `TCTP==0x08` selects `ASUP1301`, with I²C address `0x15` and speed `0x00061A80`.
+
+Active Field layout confirms `TPDT) at GNVS+`0x40C` = `0x73E5740C` and `TPDM` at GNVS+`0x40D` = `0x73E5740D`. The `TPME` byte is in EXBU at offset `0x1A`, absolute address `0x73EFEFB2`. In the supplied `Case (0x2A)` branch, `ATKP) gates the notification; `TPME) selects `ATKD.IANE(0x6B)` when true and `IANE(0x6F)` when false. Combined with the previously mapped `_Q0F -> QLIB(0x2A)` path, this identifies the downstream notification choice, not a proven hardware enable/disable operation.
+
+Fingerprint `FPTT/FPTM` references are in separate `SPI1.FPNT` and `SPI2.FPNT` devices. Runtime field values and write sites remain unknown. No field writes are recommended.
+
+**Evidence:** [Detailed active DSDT TPD0 and TPME analysis](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-device-and-tpme-context-2026-12-27).

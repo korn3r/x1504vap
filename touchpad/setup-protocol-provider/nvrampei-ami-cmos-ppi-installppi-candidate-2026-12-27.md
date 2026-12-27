@@ -77,3 +77,39 @@ The two 12-byte templates are not yet safely classifiable as EFI PPI descriptors
 ### Next static check
 
 Trace the helper routines and data references that initialize the 0xAC-byte allocation, particularly the code that populates allocation offsets 0x18 onward and the source templates at 0xFFCD484C / 0xFFCD4858. Resolve relocations and determine whether any descriptor GUID pointer resolves to .data VA 0xFFCD4724.
+## InstallPpi descriptor list decoded (2026-12-27)
+
+The `.data` templates at VAs `0xFFCD484C` and `0xFFCD4858` decode as two 12-byte `EFI_PEI_PPI_DESCRIPTOR` records (IA32 layout: Flags, Guid pointer, PPI interface pointer). This resolves the earlier uncertainty about the allocation layout.
+
+### Descriptor 1 — copied to allocation +0x00
+
+- Flags: `0x00000010` (`EFI_PEI_PPI_DESCRIPTOR_PPI`; list continues).
+- GUID pointer: `0xFFCD4684`.
+- GUID bytes: `F5 6E B8 2A B5 EC 34 41 B5 56 38 54 CA 1F E1 B4`.
+- Decoded GUID: `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`.
+- Initial interface pointer template: `0xFFCD4768`; overwritten at `0xFFCD2CBB–0xFFCD2CBE` with `allocation + 0x18`.
+
+### Descriptor 2 — copied to allocation +0x0C
+
+- Flags: `0x80000010` (`EFI_PEI_PPI_DESCRIPTOR_PPI | EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST`).
+- GUID pointer: `0xFFCD46D4`.
+- GUID bytes: `C6 90 DC 3C FB 13 75 4A 9E 79 59 E9 DD 78 B9 FA`.
+- Decoded GUID: `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`.
+- Interface pointer: `0xFFCD4760`.
+
+The two records form a terminated PPI descriptor list. The `InstallPpi()` call at `0xFFCD301F` receives the allocation base, which contains these two descriptors followed by the dynamically initialized interface/context data.
+
+### Target GUID comparison
+
+The AMI CMOS Access PPI GUID is present separately at `.data` VA `0xFFCD4724` (offset `0xE0`), bytes `86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81`. Neither descriptor's GUID pointer targets this address: descriptor 1 points to `0xFFCD4684`, descriptor 2 to `0xFFCD46D4`.
+
+**Conclusion:** `NvramPei`'s `InstallPpi()` call at `0xFFCD301F` publishes two different PPIs, not the target AMI CMOS Access PPI. The target GUID is consumed by `LocatePpi()` at `0xFFCD2398`. This is now directly established for the analyzed current `FV_BB` NvramPei image.
+
+### Evidence status
+
+- **Confirmed:** two PPI descriptor records are copied into the `0xAC`-byte allocation.
+- **Confirmed:** descriptor 1 GUID is `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`.
+- **Confirmed:** descriptor 2 GUID is `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA` and terminates the list.
+- **Confirmed:** neither descriptor references target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- **Confirmed:** this `InstallPpi()` call does not publish the target AMI CMOS Access PPI.
+- **Confirmed:** `NvramPei` calls `LocatePpi()` with the target GUID at `0xFFCD2398`.

@@ -134,3 +134,23 @@ The outer caller at RVA `0x321` invokes wrapper/routine `0x3A94` after preservin
 - **Unknown:** semantic meaning of the metadata/tag byte, the input structure fields, and the second argument's value at the `0x3F4` entry.
 - **Unknown:** exact setup performed by wrapper/routine `0x3A94` before it reaches `0x3F4`.
 
+
+
+## Function-boundary clarification from the complete disassembly
+
+The uploaded dump includes the full routine at RVA `0x32C`, but that is not the routine that constructs the 169-entry array. The relevant boundaries are:
+
+- RVA `0x310`: wrapper; saves the incoming `RDX` in `RBX`, calls `0x32C`, restores the original value to `RDX`, then calls `0x3A94`.
+- RVA `0x32C`: separate initialization routine. It stores the System Table / Boot Services pointers and performs port-`0x1808` I/O and polling. Its exact purpose is not established.
+- RVA `0x3F4`: routine that builds the stack-resident 169-entry table and invokes interface method `+0xC0`.
+
+At RVA `0x41D`, the `0x3F4` routine executes `movb %dl, %sil`. Under the x64 calling convention, this copies the low byte of its second argument into `SIL`. Therefore the `CL` argument at each method call is the low byte of the second argument passed to `0x3F4`, not merely an unexplained preserved register.
+
+The wrapper's call to `0x3A94` is the path that must be inspected next to determine how the `0x3F4` routine is reached and what second-argument value it receives. The uploaded dump stopped before disassembling the body at `0x3A94`; no value for that argument can yet be claimed.
+
+### Corrected evidence status
+
+- **Confirmed:** `0x32C` and `0x3F4` are distinct routines; `0x32C` is not the table-building routine.
+- **Confirmed:** `0x310` calls `0x32C`, then calls `0x3A94` with the original incoming `RDX` restored.
+- **Confirmed:** `0x3F4` copies its second argument's low byte from `DL` to `SIL`; the later method call passes that byte in `CL`.
+- **Unknown:** the body and call chain at `0x3A94`, the arguments ultimately supplied to `0x3F4`, and the meaning of the port-`0x1808` initialization.

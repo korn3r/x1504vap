@@ -4544,3 +4544,53 @@ The +0x7C and +0x82 tables are used as exact-value membership lists by helpers `
 This analysis describes CmosPei's own installed PPI/private state. It is not evidence that CmosPei publishes `EFI_PEI_CMOS_ACCESS_GUID`, nor does it identify the provider located under that GUID.
 
 Evidence status: **Confirmed** — constructor pointer/count assignments, static WORD arrays and contents listed above, lookup behavior, bitfield encoding, and use of the +0x76 per-selector store. **Unknown** — semantic labels for the selector membership sets and the meaning of the single nonzero +0x76 entry.
+
+
+## CmosPei contains a local AMI-interface-shaped implementation object (2026-12-28)
+
+A closer trace of the CmosPei initialization path reveals an important distinction between the located PPI and a locally initialized object.
+
+### Interface prefix matches the AMI contract
+
+Constructor at 0xFFCF2B37 writes the following fields to the object passed in EDX. ECX is the PEI Services pointer-to-pointer supplied by the caller:
+
+| Object offset | Initialized value | AMI EFI_CMOS_ACCESS_INTERFACE field |
+|---:|---:|---|
+| +0x00 | ECX (PEI Services pointer) | PeiServices |
+| +0x04 | 0xFFCF31E5 | Read |
+| +0x08 | 0xFFCF3671 | Write |
+| +0x0C | 0xFFCF2DAF | GetTokenFromRegister |
+| +0x10 | 0xFFCF325C | ReadCmosStatusBytes |
+| +0x14 | 0xFFCF39FA | GetTime |
+| +0x18 | 0xFFCF391C | SetTime |
+
+The exact offsets and order match the public AMI EFI_CMOS_ACCESS_INTERFACE layout in AmiCompatibilityPkg/Include/CmosAccess.h. This is substantially stronger than a generic function-table resemblance.
+
+The same constructor also installs CmosPei-specific extension callbacks at offsets +0x20, +0x24, +0x88, +0x8E, +0x92, +0x96, +0x9A, +0xA2, +0xA6, +0xAA, +0xAE, +0xB6, and +0xBA. These are outside the seven-field public AMI prefix.
+
+### What the local methods do
+
+- Read (0xFFCF31E5) and Write (0xFFCF3671) accept a 16-bit selector/token and dispatch either to direct per-token byte storage or to CmosPei's selector-to-CMOS-bitfield mapping. The field-based path uses 0xFFCF2D79 and 0xFFCF311B.
+- GetTokenFromRegister (0xFFCF2DAF) scans the +0x70 selector table and matches a requested CMOS byte index against (entry >> 3) & 0x1FF; it returns a selector-table entry only when the matching entry's high-nibble class is 0x8000.
+- ReadCmosStatusBytes (0xFFCF325C) reads the status-byte region through the local CMOS helpers and applies CmosPei-specific status-bit handling.
+- GetTime (0xFFCF39FA) reads the time/date fields through the local byte-read helper using selectors 0x32, 0x09, 0x08, 0x07, 0x04, 0x02, and 0x00.
+- SetTime (0xFFCF391C) writes the corresponding fields through the local byte-write helper and toggles the update-in-progress bit around the update.
+
+These routines use CmosPei's local port-routing table and its selector tables. They therefore provide a useful behavioral signature for a compatible implementation, but they are not by themselves evidence of the external PPI publisher.
+
+### LocatePpi/fallback control flow
+
+The routine beginning at 0xFFCF2BEC calls PEI Services LocatePpi (slot +0x20) with the target GUID at 0xFFCF3D70.
+
+- On a successful LocatePpi with its mode byte clear, it uses the returned object and sets an extension flag through [object+0xA2]; it does not run the local constructor.
+- On a path that requires local initialization, it calls constructor 0xFFCF2B37 and then initializes the CmosPei-specific tables with 0xFFCF25DC.
+- When the relevant LocatePpi attempt fails in the non-forced path, the code allocates a 0xDC-byte object through PEI Services slot +0x4C and initializes that allocation locally.
+- The constructor is therefore a local implementation/adapter path used by CmosPei; it is not a newly discovered InstallPpi publication under the target GUID.
+
+CmosPei's only previously decoded InstallPpi descriptor remains GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09, with its interface field cleared to NULL. No target-GUID InstallPpi publication has been found in CmosPei.
+
+### Consequence for provider search
+
+We now have a concrete implementation signature: a seven-entry interface prefix with PeiServices at +0 and method pointers at +4 through +0x18 in the exact AMI order. Future candidate analysis should identify function-local initialization of this prefix and then trace the owning object to an InstallPpi descriptor. Whole-image register aggregates are insufficient; generic structure copies and cryptographic/Tcg function tables are false positives.
+
+Evidence status: **Confirmed** — exact local field initialization, method target addresses, public-layout offset match, LocatePpi target call, and separate non-target InstallPpi descriptor. **Inferred** — the local object is an AMI-compatible implementation/adapter based on exact layout and matching method roles. **Unknown** — the PEIM that publishes the target GUID for other consumers.

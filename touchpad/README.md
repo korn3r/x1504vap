@@ -322,6 +322,12 @@ The broad scanner's call-slot hits include false positives when checked at instr
 
 Added [focused AsusIoSec inspection helper](tools/inspect-asus-iosec-3dda-candidate.sh), which dumps the relevant data bytes and all disassembly references to the candidate globals. Run it on Gentoo and upload `x1504-asus-iosec-3dda-detail.txt`. Details: [3DDA provider analysis](asus-smm-protocol-provider-scan-2026-12-27.md).
 
+## 2026-12-27 AsusIoSecInterface correction and next candidate
+
+The FFS 476 follow-up establishes that `AsusIoSecInterface` calls EFI Boot Services `LocateProtocol` for GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` at RVA `0xCD7`; it is a consumer, not a provider. Its `+0xA8` calls are `RegisterProtocolNotify`, following `CreateEvent` calls, and register notifications for three different GUIDs at RVAs `0x1950`, `0x1900`, and `0x1930`. The GUID at `0x19A0` is the 3DDA GUID used by the separate `LocateProtocol` path. Detailed argument reconstruction and evidence: [AsusIoSecInterface 3DDA consumer analysis](asus-iosec-3dda-locateprotocol-analysis-2026-12-27.md).
+
+The next candidate is `AsusSetupVariableItem` (FFS 471; PE32 SHA-256 `30bab831b889e0fe78c4dea90900e7ec5696d8dfaca2b9d434b013d5c21f999f`). Its earlier heuristic `+0xA8` hit at RVA `0x3D1F` is preceded by a `CreateEvent` call and has the argument pattern of `RegisterProtocolNotify`; it must not be treated as protocol installation. Existing cross-reference data identifies a separate `LocateProtocol` call at RVA `0x3AF2` with GUID data at RVA `0x3F20`. The next check is to verify the exact calling convention, trace the returned interface pointer, and determine whether any method calls reach hardware or shared NVS paths. Provider identity remains unknown.
+
 ## 2026-12-27 firmware protocol-provider investigation
 
 The FFS 476 AsusIoSecInterface follow-up corrected an earlier call-slot misclassification: its calls through BootServices +0xA8 are RegisterProtocolNotify, not InstallProtocolInterface. The module separately calls BootServices.LocateProtocol for GUID 3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823, confirming it as a consumer, not a provider candidate. The provider remains unidentified. See [AsusIoSecInterface protocol notification and 3DDA consumer analysis](asus-iosec-protocol-notify-analysis-2026-12-27.md) and the [corrected 3DDA provider scan](asus-smm-protocol-provider-scan-2026-12-27.md).

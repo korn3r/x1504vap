@@ -599,3 +599,20 @@ The CmosPei-owned object installed under GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959
 ### CmosPei local AMI CMOS interface-shaped adapter (2026-12-28)
 
 CmosPei initializes a local object with the exact seven-field AMI EFI_CMOS_ACCESS_INTERFACE prefix: PEI Services at +0; Read, Write, GetTokenFromRegister, ReadCmosStatusBytes, GetTime, and SetTime function pointers at +0x04 through +0x18. It uses this object on a local initialization/fallback path after attempting LocatePpi for the target GUID. This is not a target-GUID publication: CmosPei's decoded InstallPpi descriptor remains the unrelated GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-contains-a-local-ami-interface-shaped-implementation-object-2026-12-28).
+
+
+### AMI CMOS interface function-local cluster scanner (2026-12-28)
+
+Added touchpad/tools/scan-ami-cmos-interface-clusters.py to improve on the earlier whole-image register aggregate. It searches for nearby writes to the AMI public prefix (+0 through +0x18) and the CmosPei extension slots (+0x20, +0x24, +0x88..+0xBA). The sliding address window is a triage heuristic only: it does not prove a function boundary, persistent object identity, or target-GUID publication.
+
+Run:
+
+~~~sh
+cd /home/u/code/x1504vap
+python3 touchpad/tools/scan-ami-cmos-interface-clusters.py \
+    --archive FW_DUMP/objdump-archive \
+    --inventory touchpad/pei-image-candidates-20261228.jsonl \
+    --output touchpad/ami-cmos-interface-clusters-20261228.jsonl
+~~~
+
+Upload the JSONL result for candidate-by-candidate review. The highest-value hits are clusters with all seven public fields (+0..+0x18) and one or more CmosPei extension slots, followed by a trace from the initialized object to an InstallPpi descriptor.

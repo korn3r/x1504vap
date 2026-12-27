@@ -310,3 +310,10 @@ See provider-search report for exact data offsets and caller context.
 - The 29 unique PE/TE image payloads from FV_BB_AFTER_MEMORY_WRAPPER have been triaged in the provider-search workstream. No target AMI CMOS Access PPI publisher identified.
 - Exact target GUID literal scan across the wider 544-image archive remains a bounded negative, not proof of provider absence. Dynamic GUID construction/copy and PCD/HOB/configuration-mediated registration remain open.
 See provider-search report for module-by-module evidence and limits.
+
+### PcdPeim InstallPpi lists (FV_MAIN_WRAPPER)
+
+- PcdPeim SHA a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d: confirmed InstallPpi wrapper at 0x157B; direct callers 0x580 and 0x58A pass descriptor lists 0x1884 and 0x1860.
+- Each list contains two descriptors, terminated by the second entry. Four GUIDs: 06E81C58-4AD7-44BC-8390-F10265F72480; 01F34D25-4DE2-23AD-3FF3-36353FF323F1; 4D8B155B-C059-4C8F-8926-06FD4331DB8A; A60C6B59-E459-425D-9C69-0BCC9CB27D81. All interfaces are non-NULL; none is target.
+- Separate helper at 0x15A0 is ReInstallPpi (+0x1C), not InstallPpi.
+See provider-search report for descriptor fields and exact list boundaries.

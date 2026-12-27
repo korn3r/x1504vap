@@ -1851,3 +1851,8 @@ Selector `0x9D` maps to handler `0x140005D7F`, which calls `0x14001D1C0`. In the
 The Linux generic ASUS WMI keymap also maps event `0x9D` to `KEY_FN_F`. This is a numeric event-code cross-check, not proof of identical Windows/Linux product semantics. No Windows runtime delivery or fan-mode change was observed.
 
 Full crosswalk: [Event 0x9D: DSDT `_Q69`, ATKD WMI, and Windows DesktopFan reconciliation](windows-driver-9d-fn-f-desktopfan-crosswalk.md).
+
+
+### WMI0 relationship correction (2026-12-27)
+
+The local `root/WMI` inventory's `MyWMIMethodClass` GUID `69142400-C6A3-40FA-BADB-8A2652834100` is exactly the WMI0 Object ID 05 / `WM05` GUID. Its `MyFn1` method is the CIM-facing method name for this WMI0 method block (method ID 1), not an unrelated third-party GUID. The standard WMxx ABI and local metadata place its UInt32 `Indx` in the WM05 input buffer. This correction does not change the separate finding that `AsusWmiAcpi.sys` opens GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`, not the WMI0 WM05 GUID.

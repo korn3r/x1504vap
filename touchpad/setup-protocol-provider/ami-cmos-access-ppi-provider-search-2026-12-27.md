@@ -3833,3 +3833,28 @@ The first target-PPI lookup at `0xFFCF25A7` still obtains an interface pointer a
 ### Revised status
 
 The Read/Write behavior of CmosPei-local functions `0xFFCF31E5` and `0xFFCF3671` is confirmed for the separately allocated object. Their relationship to the target PPI interface is **Unknown**. NvramPei's target-PPI calls at offsets `+0x04` and `+0x08` remain confirmed interface calls, but their implementation and semantics are not yet established by this callback table.
+
+
+## Remaining corrected-inventory PEIM triage (2026-12-28)
+
+A further pass checked nine previously under-documented PEI images from the corrected 44-hash inventory delta. The normalized disassemblies were scanned for SIDT-based PEI Services recovery and direct calls through service-table slot `+0x18`.
+
+| Module | SHA-256 | Observed PEI Services activity | InstallPpi assessment |
+|---|---|---|---|
+| `BiosGuardRecovery` | `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271` | SIDT helpers; observed slots `+0x20`, `+0x24`, `+0x28`, `+0x34`, `+0x38`, `+0x40`, `+0x4C`; no direct `+0x18` call found. | Bounded negative; no publisher path identified. |
+| `BiosGuardVerifyRomImage` | `94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b` | SIDT helpers; observed slots `+0x20`, `+0x24`, `+0x28), `+0x38`, `+0x40`, `+0x4C`; no direct `+0x18` call found. | Bounded negative; no publisher path identified. |
+| `FirmwarePerformancePei` | `e4a15c3b9337132b9c4a33a1a26e1f1b5b7ff493c927a2a5c5235ea0cabf331f` | SIDT helpers and `LocatePpi` slot `+0x20); no direct `+0x18) call found. | Bounded negative. |
+| `MsegSmramPeim` | `a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49` | SIDT helpers and `CreateHob` slot `+0x34); no direct `+0x18` call found. | Bounded negative. |
+| `PcdRecoveryPei` | `542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7` | Slots `+0x24`, `+0x28`, `+0x34), `+0x38`, `+0x68); no direct `+0x18` call found. | Bounded negative. |
+| `SmbiosPeim` | `89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83` | SIDT helpers; slots `+0x20`, `+0x24`, `+0x28); no direct `+0x18` call found. | Bounded negative. |
+| `TcgPeiplatform` | `220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1` | Slots `+0x20`, `+0x24`, `+0x28), `+0x4C); no direct `+0x18` call found. | Bounded negative. |
+| `FirmwareBootMediaInfoPei` | `dd22616276081115a0df01be8732c32d1e48e7e2992eab0f4341d550694b0815` | SIDT-based PEI Services recovery and `CreateHob` slot `+0x34); no direct `+0x18` call found. | Bounded negative. |
+| `TpvPei` | `10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f` | Slots `+0x20` and `+0x24); no direct `+0x18` call found. | Bounded negative. |
+
+These observations reduce the number of untriaged corrected-inventory delta images but do not prove that any module is incapable of indirect publication through a helper or dynamically constructed descriptor. None of these nine images currently provides evidence for the target PPI publisher.
+
+### Current search focus
+
+The most informative unresolved path remains CmosPei's first target-PPI lookup at `0xFFCF25A7`: it obtains the target interface, invokes offsets `+0xB6` and `+0xA2), and then copies interface metadata/tables into a GUIDed HOB. The second lookup path is separate and its `AllocatePool(0xDC)` object must not be conflated with the target PPI interface.
+
+Provider status remains **Unknown**.

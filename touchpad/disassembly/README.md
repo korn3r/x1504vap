@@ -139,3 +139,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Whole-firmware scan completed: all 544 unique PE/TE images were SHA-256 verified and scanned. The only four target-GUID hits are current/backup copies of NvramPei (body offset 0x2530) and CmosPei (body offset 0x1B28); these are the already-confirmed LocatePpi consumers. No other image contains the target literal in EFI GUID, canonical, ASCII, or UTF-16LE form. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) and [full JSONL scan output](../all-pe-te-guid-scan-20261227.jsonl).
+
+
+- Consumer-side trace advanced: current FV_BB CmosPei calls LocatePpi for the target at 0xFFCF25A7 (GUID pointer 0xFFCF3D70), then calls interface function pointers at offsets +0xB6 and +0xA2. It also publishes a separate PPI at 0xFFCF2557 with GUID pointer 0xFFCF3DDC and NULL interface field. NvramPei calls LocatePpi for the target at 0xFFCD239E (GUID pointer 0xFFCD4724), then calls interface offsets +0x04 and +0x08; lookup failure reaches an observed CF9 reset-request path. Method names/signatures remain unknown. Details are in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

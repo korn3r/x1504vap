@@ -345,3 +345,6 @@ See provider-search report for exact descriptor writes and GUID bytes.
 
 
 - `SiInitPreMemFsp` current-image caller refinement: the conditional InstallPpi path at `0xFFB4BB89` installs non-target GUID `F38D1338-AF7A-4FB6-91DB-1A9C2183570D` only after a failed LocatePpi lookup. Two dynamic descriptor paths resolve their GUID-pointer addresses to `0xFFBCE4E0` (caller `0xFFB51880`) and `0xFFBCE580` (caller `0xFFB537B9`), but those GUID values still need decoding. A third path at `0xFFB50F37` passes `EDI+4`; its descriptor backing object remains unresolved. Provider status remains Unknown. See the [provider-search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- **AMI CMOS Access PPI provider search — SiInitPreMemFsp update (2026-12-27):** all four dynamic InstallPpi call paths in the current image now have resolved GUIDs; the final embedded descriptor at 0xFFB50F37 uses GUID `9CA93627-B65B-4324-A202-C0B461764543`, not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

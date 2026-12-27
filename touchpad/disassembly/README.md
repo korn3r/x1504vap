@@ -172,3 +172,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Descriptor-level validation of additional PEI InstallPpi candidates found non-target publications in `AsusModuleToIntPeiWrapper`, `AsusBiosPeiCrashFree`, `RomLayoutPei`, and `StatusCodePei`; none publishes AMI CMOS Access PPI. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- Added `tools/decode-pei-installppi-descriptors.py` to decode statically addressed PPI descriptors from whole-archive InstallPpi candidates. It resolves descriptor/GUID pointers against archived PE/TE sections; dynamically built descriptors remain explicitly unresolved.

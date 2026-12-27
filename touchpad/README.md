@@ -133,3 +133,12 @@ The scanner records SHA-256 and size for every scanned file, searches raw bytes 
 - `ecw2-file-inventory.tsv` — relative path, size, and SHA-256 for each scanned file.
 
 The scan is read-only. Keep the output directory outside the input tree. This first pass searches stored bytes only; it does not decompress nested archives. A hit is a lead, not proof of a handler. Upload the three output files to `touchpad/ECW2-scan-20261227/` for correlation with the original extraction.
+
+
+## External ECW2 raw-byte scan result (2026-12-27)
+
+The read-only scan of all 11,399 files in /home/u/code/x1504vap315-all-extract completed with no unreadable files. Exact 0xFE0D0700 hits resolve to four AML OperationRegion declarations (ECW2, PHM1, ECWB, ECBD) in one 704,976-byte FFS body under FV_MAIN_WRAPPER; the same body contains the three expected ECW1 declarations. This is a firmware-image copy of AML, not an identified ECW2 mailbox consumer. Its identification as the DSDT is strongly suggested by the matching size but awaits FFS metadata/header confirmation.
+
+No complete 11-byte SPTP payload match was found. Five suffix-only hits are not meaningful without further data-flow evidence. Full counts, offsets, hashes, and interpretation: ecw2-consumer-firmware-search-2026-12-27.md, section 6.
+
+**Next narrow check:** inspect the FFS info.txt and first 36 bytes of body.bin for GUID C118F50D-391D-45F4-B3D3-11BC931AA56D. No Windows-side experiment and no direct ECW2/EC RAM write are needed.

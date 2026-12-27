@@ -4218,3 +4218,15 @@ The candidate at `0xFFCC0E05` calls a method on a global interface pointer loade
 ### Triage conclusion
 
 These three modules add no new AMI CMOS Access PPI publisher candidate. In particular, scanner rows that are wrapper bodies or methods on already located interfaces must be excluded from caller counts. Provider remains **Unknown**.
+
+
+## PlatformInitPreMem unresolved-candidate reconciliation (2026-12-28)
+
+Current image SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+
+The v2 scanner's three unresolved current-image rows reconcile as follows:
+- `0xFFC94045` is the PEI Services slot-`+0x18` call inside the local InstallPpi wrapper beginning at `0xFFC94029`; it is not an independent descriptor caller. Direct calls into that wrapper are at `0xFFC93FD1`, `0xFFC93FDB`, `0xFFC93FEA`, and `0xFFC9401D`. The broader earlier audit of this PEIM identified five InstallPpi descriptors, all non-target.
+- `0xFFC94803` follows helper `0xFFC9994E`, which calls `0xFFC9404E`; that helper recovers PEI Services and invokes slot `+0x20` (LocatePpi). The candidate then calls method `+0x18` on the returned interface.
+- `0xFFC94E36` follows the same `0xFFC9994E` / `0xFFC9404E` LocatePpi path and invokes method `+0x18` on the returned interface.
+
+Thus the scanner rows do not reveal another publisher path or dynamic target descriptor. The corresponding backup rows are relocated duplicates. The previously audited InstallPpi GUIDs remain non-target.

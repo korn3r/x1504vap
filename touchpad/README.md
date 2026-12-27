@@ -672,3 +672,8 @@ The callback arrays used for capability initialization show that 0x10, 0x10000, 
 ### CmosPei secondary CMOS-status flags resolved (2026-12-28)
 
 The object+0xD2 callback list contains a constant-true callback followed by the same CMOS 0x8D bit-7 reader that supplies flag 0x80000. Helper 0xFFCF3441 sets flags 0x80 and 0x1000 when that CMOS bit is zero, and clears 0x1000 when it is one (the fresh local object starts zeroed, so 0x80 remains clear too). Consequently, on the fresh local-object path, the 0x1080 test is false whenever the mandatory 0x80000 test succeeds; if it is true, the mandatory gate fails earlier. The later +0x88 branch is therefore skipped on this path. Flag 0x08 remains unresolved; 0x02 is set on successful target-PPI reuse. [Detailed control-flow analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-secondary-cmos-status-flag-pair-0x80--0x1000-2026-12-28).
+
+
+### CmosPei flag 0x08 source resolved (2026-12-28)
+
+Constructor 0xFFCF2B37 explicitly sets object flag 0x08: it pushes mask 0x08 and calls +0xA2, the generic set-bit callback. The constructor does not set 0x02; that bit is set by the successful target-LocatePpi reuse path. Therefore a freshly constructed local object does not satisfy the early-return pair (0x08 | 0x02) merely by being constructed. The 0x80000 gate remains dependent on CMOS index 0x8D bit 7. [Full flag provenance](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-flag-0x08-provenance-resolved-2026-12-28).

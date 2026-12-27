@@ -261,7 +261,19 @@ Confirmed code observations:
 Interpretation:
 - **Confirmed:** SW SMI `0xAB` is registered by this module.
 - **Observed:** the handler dispatches on shared-context byte `+0x0E`, uses a DWORD at `+0x0F`, and includes ASUS variable/CMOS-related paths.
-- **Not established:** whether Windows/MyASUS invokes SMI `0xAB`, whether any of its suboperations affect Platform Profiles, or whether one helper indirectly reaches ECW2.
+- **Not established:** whether MyASUS/AsusOptimization invokes the exposed WMI method `MWGF`, whether any of these suboperations affect Platform Profiles, or whether one helper indirectly reaches ECW2.
+
+### AsusWmiAtkDxeSmmCoreBin — shared helper registered with AsusSmmService
+
+The same image also consumes the AsusSmmService registration interface GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76) and registers key `(0x96FA,2)) with callback stub RVA `0x12A8` (registration call around RVA `0x1839`). Stub `0x12A8` is a tail jump to helper `0x10FC).
+
+Helper `0x10FC` uses SMM variable services to read:
+- `AsusManufactureVersion`
+- `AsusManufactureData`
+
+Both names are referenced with vendor GUID `607005D5-3F75-4B2E-98F0-85BA66797A3E). This same helper is called by the SMI-`0xAB` handler when EXBU.FSMI is `2`. Therefore the SMI-`0xAA` registered callback `(0x96FA,2)` and the SMI-`0xAB` selector-`2` path share the same manufacturer-variable helper.
+
+The active DSDT contains no literal `0x96FA`, and the producer of this request key is unknown. This is confirmed code reuse, **not** proof that SMI `0xAA` triggers SMI `0xAB`. No ECW2 access is present in helper `0x10FC`.
 
 ### AsusSampleSmmWrapperPkg — adjacent ECW1 SystemMemory reads
 

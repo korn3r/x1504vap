@@ -737,3 +737,8 @@ The `447-CmosDxe` HOB parser imports HOB offset `+0x48) as its +0xD6 shadow-arra
 ### CmosDxe +0xCC token/bitfield descriptor table
 
 The HOB parser imports HOB +0x24/+0x22 as the +0xCC WORD descriptor table pointer/count (+0xD4), separate from the +0xD6/+0xDE shadow array. Routine +0x1350 indexes WORD descriptors: bits 0–2 select a bit position, bits 12–15 participate in a shift/mask calculation, and bits 3–11 are passed as a key to the common access helper (exact encoding remains Unknown). The helper selects between access routines +0x104C and +0x1150 using two HOB-provided sorted WORD key lists at +0xE0 and +0xEA. DXE also recomputes a 16-bit checksum over its configured selector range and compares it with the 0x8200/0x8208 pair. [Detailed descriptor and DXE consumer analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmosdxe-tokenbitfield-descriptor-table-0xcc-and-consumer-logic-2026-12-28).
+
+
+### Correction: CmosPei selector-list sizes and checksum interpretation (2026-12-28)
+
+The earlier short-list interpretation of CmosPei object +0x7C/+0x82 is withdrawn. Raw .data shows +0x7C is a 0xAF-WORD array (zero sentinel plus selectors 0x40–0xF2 excluding 0x42–0x46); +0x82 is a five-WORD array containing 0x42–0x46. The UTF-16 string MonotonicCounter follows the five-WORD array and is not a sixth entry. Together, the nonzero values partition 0x40–0xF2. Consequently, the earlier statement that these arrays only exclude 0x40–0x54 from the checksum is invalid; PEI checksum branch polarity and semantics must be re-traced. [Correction and raw offsets](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-the-two-cmospei-word-lists-are-full-size-static-tables-not-short-prefixes-2026-12-28).

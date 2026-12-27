@@ -1,0 +1,110 @@
+
+================================================================
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei
+================================================================
+
+FILE: 14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/0 PEI dependency section/body.bin
+SIZE: 36 bytes
+00000000: 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9  .eW.l...B.V.....
+00000010: a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3  ..%M...M.#?.65?.
+00000020: 23 f1 03 08                                      #...
+
+FILE: 14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/0 PEI dependency section/info.txt
+SIZE: 244 bytes
+Type: Section
+Subtype: PEI dependency
+Base: 421C8h
+Offset: 18h
+Full size: 28h (40)
+Header size: 4h (4)
+Body size: 24h (36)
+Type: 1Bh
+Parsed expression:
+PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+END
+
+================================================================
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei
+================================================================
+
+FILE: 14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/0 PEI dependency section/body.bin
+SIZE: 54 bytes
+00000000: 02 f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1  ..n.*..4A.V8T...
+00000010: b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6  ..eW.l...B.V....
+00000020: c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f  ...%M...M.#?.65?
+00000030: f3 23 f1 03 03 08                                .#....
+
+FILE: 14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/0 PEI dependency section/info.txt
+SIZE: 290 bytes
+Type: Section
+Subtype: PEI dependency
+Base: 62208h
+Offset: 18h
+Full size: 3Ah (58)
+Header size: 4h (4)
+Body size: 36h (54)
+Type: 1Bh
+Parsed expression:
+PUSH 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4
+PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+AND
+END
+
+================================================================
+/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei
+================================================================
+
+FILE: 23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/0 PEI dependency section/body.bin
+SIZE: 36 bytes
+00000000: 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9  .eW.l...B.V.....
+00000010: a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3  ..%M...M.#?.65?.
+00000020: 23 f1 03 08                                      #...
+
+FILE: 23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/37 NvramPei/0 PEI dependency section/info.txt
+SIZE: 244 bytes
+Type: Section
+Subtype: PEI dependency
+Base: 421C8h
+Offset: 18h
+Full size: 28h (40)
+Header size: 4h (4)
+Body size: 24h (36)
+Type: 1Bh
+Parsed expression:
+PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+END
+
+================================================================
+/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei
+================================================================
+
+FILE: 23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/0 PEI dependency section/body.bin
+SIZE: 54 bytes
+00000000: 02 f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1  ..n.*..4A.V8T...
+00000010: b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6  ..eW.l...B.V....
+00000020: c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f  ...%M...M.#?.65?
+00000030: f3 23 f1 03 03 08                                .#....
+
+FILE: 23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/0 PEI dependency section/info.txt
+SIZE: 290 bytes
+Type: Section
+Subtype: PEI dependency
+Base: 62208h
+Offset: 18h
+Full size: 3Ah (58)
+Header size: 4h (4)
+Body size: 36h (54)
+Type: 1Bh
+Parsed expression:
+PUSH 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4
+PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+AND
+END

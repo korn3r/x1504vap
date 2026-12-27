@@ -172,3 +172,8 @@ The active DSDT lexical scan found `TPDT` and `TPDM` references in the touchpad/
 ### Active TPD0 AML control flow (2026-12-27)
 
 The active DSDT context confirms that `TPDT` gates TPD0 presence and selects the ASUS I²C HID identity (with `TCTP==0x08` mapping to `ASUP1301`), while `TPDM` selects GPIO initialization and interrupt-resource handling. The active offsets are `TPDT=0x73E5740C` and `TPDM=0x73E5740D`. `TPME=0x73EFEFB2` selects ATKD notification `0x6B` vs `0x6F` in Case `0x2A`; this remains a notification path, not proof of device power control. See [detailed AML analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-device-and-tpme-context-2026-12-27).
+
+
+### AdvancedAcpiDxe GNVS initializer (2026-12-27)
+
+The BIOS `AdvancedAcpiDxe` module allocates one page as `EfiACPIMemoryNVS`, stores the pointer, and patches the DSDT `GNVS` OperationRegion address/length. The same pointer is used to write the `TPDT` and `TPDM` bytes at offsets `0x40C/0x40D) from module data addresses `0xCB38/0xCB39`. The current active GNVS base is `0x73E57000); earlier snapshots used `0x73E67000`, consistent with dynamic allocation. Source-byte values remain to be extracted. See [detailed firmware analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).

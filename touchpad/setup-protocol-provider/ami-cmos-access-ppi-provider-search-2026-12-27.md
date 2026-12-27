@@ -3769,43 +3769,43 @@ This does **not** yet explain the provider's role or the allocation/lifetime/ini
 - **Still confirmed:** NvramPei calls the target interface at offsets `+0x04` and `+0x08); these are the strongest current leads to the provider-facing service methods, but their prototypes and semantics remain unnamed.
 
 
-## NvramPei extended AMI CMOS Access interface usage (current/backup cross-check, 2026-12-28)
+## Correction: NvramPei extended calls are PEI FFS services, not target-PPI methods (2026-12-28)
 
-The earlier consumer trace covered the initial target-PPI calls at offsets `+0x04` and `+0x08`. A further pass over the current and backup NvramPei disassemblies confirms a larger method set.
+The preceding subsection incorrectly attributed calls at offsets `+0x38`, `+0x68`, and `+0x40` to the AMI CMOS Access PPI interface. That interpretation is retracted.
 
-Current image:
-- SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
-- Main routine at `0xFFCD2A1B).
+The disassembly data flow shows that the receiver for these calls is the PEI Services table:
+- Helper `0xFFCD2ACC` executes `SIDT`, loads the PEI Services pointer from `[IDTR.Base - 4]`, and passes it to routine `0xFFCD2A1B`.
+- At `0xFFCD2A1B`, `ESI` is the PEI Services pointer-to-pointer; `EAX = [ESI]` is the actual PEI Services table.
+- Calls through `[EAX+0x38]`, `[EAX+0x68]`, and `[EAX+0x40]` are therefore PEI Services calls, not methods on the AMI CMOS Access PPI interface.
 
-Backup image:
-- SHA-256: `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`.
-- Corresponding routine at `0xFF984A1B).
+The call arguments and PI Services table ordering identify them as:
 
-The current and backup copies show the same call sequence, with relocation-adjusted addresses:
+| Current call VA | Slot | PEI Services method | Observed operation |
+|---:|---:|---|---|
+| `0xFFCD2A36` | `+0x38` | `FfsFindNextVolume()` | Enumerates firmware volumes using index `EBX`; returns a volume handle to `[EBP-4]`. |
+| `0xFFCD2A57` | `+0x68` | `FfsFindFileByName()` | Uses GUID `AF516361-B4C5-436E-A7E3-A149A31B1461` as the file name, volume handle `[EBP-4]), and output file-handle pointer `[EBP-8]`. |
+| `0xFFCD2A6D` | `+0x40` | `FfsFindSectionData()` | Uses section type `0x19`, the file handle `[EBP-8]), and output pointer `[EBP-0xC]`. |
 
-| Operation | Current call VA | Backup call VA | Interface offset | Observed arguments / result |
-|---|---:|---:|---:|---|
-| Enumerate/query | `0xFFCD2A36` | `0xFF984A36` | `+0x38` | `This=ESI`, index `EBX` (starts at 0 and increments), output pointer `[EBP-4]` |
-| Lookup by file GUID | `0xFFCD2A57` | `0xFF984A57` | `+0x68` | Previous result `[EBP-4]`, GUID pointer `0xFFCD4750` / `0xFF986750`, output pointer `[EBP-8]` |
-| Follow-up operation | `0xFFCD2A6D` | `0xFF984A6D` | `+0x40` | `This=ESI`, selector `0x19`, previous result `[EBP-8]`, output pointer `[EBP-0xC]` |
+The GUID `AF516361-B4C5-436E-A7E3-A149A31B1461` is `NVRAM_NVAR_BB_DEFAULTS_FILE_GUID`; in this call it is an FFS file name passed to `FfsFindFileByName()`. It is not being passed to an AMI CMOS Access PPI method.
 
-The GUID at current VA `0xFFCD4750` / backup VA `0xFF986750` is the previously identified `NVRAM_NVAR_BB_DEFAULTS_FILE_GUID` (`AF516361-...`; retain the full GUID from the associated raw data/report rather than reconstructing it from this abbreviated label).
+The backup image has the relocation-equivalent sequence at `0xFF984A36`, `0xFF984A57`, and `0xFF984A6D`.
 
-After the `+0x40` call succeeds, the code reads bytes immediately preceding the returned pointer, constructs a length/value from those bytes, and passes the result into local parsing/validation helpers at `0xFFCD389E` and `0xFFCD38F6` (backup counterparts `0xFF98589E` and `0xFF9858F6`). A successful final validation sets bit `0x08` in the flags byte at `[EDI+0x1C]`. The exact record format and method semantics remain unassigned.
+### Corrected target-PPI interface surface
 
-### What this adds
+The confirmed direct calls on the interface returned by the target-GUID `LocatePpi()` remain:
 
-- **Confirmed:** current and backup NvramPei both use target-PPI interface offsets `+0x04`, `+0x08`, `+0x38`, `+0x68`, and `+0x40).
-- **Confirmed:** the `+0x68` call receives the NVAR defaults-file GUID as an argument; this is a data argument to the already-located interface, not evidence that NvramPei publishes the target PPI.
-- **Observed:** the `+0x38` / `+0x68` / `+0x40` sequence performs indexed retrieval followed by GUID-based lookup and a selector-`0x19` operation, then validates returned data.
-- **Unknown:** exact prototypes, method names, record structure, and the relationship between this NVAR workflow and physical CMOS access.
+- `0xFFCD23BD`: interface function pointer at offset `+0x04`.
+- `0xFFCD23C6`: interface function pointer at offset `+0x08).
 
-### Revised search direction
+The extended calls at `+0x38`, `+0x68`, and `+0x40` are now removed from the target-PPI method inventory. The target PPI provider-facing method surface established in NvramPei is therefore only `+0x04` and `+0x08` so far; their names and exact semantics remain unknown.
 
-The most useful provider-side signature is now the full interface surface, not only the target GUID:
+### Evidence classification
 
-1. Look for code that initializes or publishes an interface with callable entries corresponding to offsets `+0x04`, `+0x08`, `+0x38`, `+0x40`, and `+0x68), or a containing object that exposes these services.
-2. Prioritize PEIMs that manipulate NVAR/defaults-file GUID `AF516361-...` or perform similar indexed enumeration / GUID-keyed retrieval.
-3. Treat isolated `call [reg+0x68]` hits as weak matches until the receiver is proven to be the AMI CMOS Access interface or a wrapper around it.
+- **Confirmed:** the receiver for NvramPei calls at `+0x38`, `+0x68`, and `+0x40` is the PEI Services table recovered by the SIDT helper.
+- **Confirmed:** these slots are FFS services `FfsFindNextVolume`, `FfsFindFileByName`, and `FfsFindSectionData`, respectively, matching both the recovered receiver and call arguments.
+- **Confirmed:** the NVAR defaults-file GUID is used as the file-name argument to `FfsFindFileByName()`.
+- **Retracted:** the preceding classification of these three calls as AMI CMOS Access PPI methods.
+- **Confirmed:** the target PPI interface calls currently established in NvramPei are at offsets `+0x04` and `+0x08`.
+- **Unknown:** method names/prototypes for target-PPI offsets `+0x04` and `+0x08), and the provider module.
 
-No provider is identified by this additional consumer trace. Provider status remains **Unknown**.
+Reference: UEFI Platform Initialization Specification, PEI Services Table and FFS service definitions: https://uefi.org/specs/PI/1.8A/V1_Services_PEI.html

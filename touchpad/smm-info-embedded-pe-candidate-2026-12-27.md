@@ -138,3 +138,13 @@ The scan outputs are preserved in `touchpad/x1504-isrd-guid-scan/summary.json` a
 ### Next verification
 
 Compare the candidate's SHA-256 and size against the extracted FFS 274 files, especially `PiSmmCpuDxeSmm/body.bin` and `PiSmmCpuDxeSmm/1 PE32 image section/body.bin`. Also record the sizes/hashes of FFS 248, 436, and 437. This is a local read-only comparison; no firmware/runtime experiment is required.
+
+The comparison helper is available at `touchpad/tools/compare-isrd-ffs-pe-candidates.py`. Run:
+
+```bash
+python3 touchpad/tools/compare-isrd-ffs-pe-candidates.py \\
+    /home/u/code/x1504vap315-all-extract \\
+    | tee /tmp/x1504-isrd-ffs-pe-compare.txt
+```
+
+Upload `/tmp/x1504-isrd-ffs-pe-compare.txt` to `touchpad/`.

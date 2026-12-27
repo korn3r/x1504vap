@@ -4274,3 +4274,15 @@ The `CmosPei` target-GUID lookup path has previously been observed to call offse
 4. For every candidate object, trace its address into an actual PPI descriptor and verify the descriptor GUID field resolves to the target GUID or an equivalent shared GUID object. A matching method table without the publication path is not provider proof.
 
 Evidence status: **Confirmed** AMI header layout; **Observed** NvramPei calls at interface offsets +0x04/+0x08 with selector 0x8238; **Strongly supported** correspondence to AMI Read/Write slots; **Unknown** provider and the CmosPei +0xB6/+0xA2 receiver discrepancy.
+
+
+### NvramPei call-site argument mapping (2026-12-28 recheck)
+
+The archived disassembly at `0xFFCD2398` resolves the argument shape directly:
+
+- `0xFFCD2398`: pushes GUID pointer `0xFFCD4724`; `0xFFCD23A4` calls PEI Services `LocatePpi` through slot +0x20.
+- `0xFFCD23AF–0xFFCD23BD`: pushes the address of local byte `[EBP-0x1]`, selector `0x8238`, and the located interface pointer; `0xFFCD23BD` calls `[interface+0x04]`.
+- `0xFFCD23C0–0xFFCD23C6`: pushes value `EBX` (initialized earlier in the function), selector `0x8238`, and the same interface pointer; `0xFFCD23C6` calls `[interface+0x08]`.
+- The local byte is then tested at `0xFFCD23C9–0xFFCD23D4`. If it equals 1, the code writes `0x0E` to I/O port `0xCF9` at `0xFFCD23D6–0xFFCD23DD`.
+
+This call sequence matches the documented AMI prototypes in order and argument shape: `Read(Cmos, CmosToken, &CmosValue)` at interface +0x04, followed by `Write(Cmos, CmosToken, CmosValue)` at +0x08. The code uses the same token `0x8238` for both. This is now a **strong structural confirmation** that NvramPei's located interface follows the AMI CMOS Access PPI contract. It does not identify the implementation/provider, and the later conditional port-0xCF9 write is not itself a CMOS Access PPI operation.

@@ -438,3 +438,34 @@ The HOB match is a shared prerequisite/presence gate, not evidence that the two 
 **Confirmed:** FFS 475 calls Runtime Services GetVariable twice after the HOB check, using one common GUID and two distinct variable-name pointers.
 
 **Unknown:** exact variable names/GUID at those addresses, meaning of the status byte, exact service called at FFS 474 BootServices+0x170, and any HOB producer.
+
+
+## Complete PE32 disassembly artifacts and FFS 474 service identification (2026-12-27)
+
+Full executable-section disassemblies for FFS 471, 474, and 475 are now checked in under [`setup-modules-full-disassembly/`](setup-modules-full-disassembly/README.md). The artifact manifest records each extracted PE32 image-body size and SHA-256. These are `llvm-objdump -d` outputs for the complete executable sections; non-executable data is not decoded as instructions.
+
+### FFS 474: Boot Services call at RVA 0x4E2
+
+The complete caller sequence resolves the previously unidentified call through `BootServices+0x170`:
+
+- FFS 474 stores the EFI Boot Services table pointer from SystemTable+0x60 at image global `0x2298`.
+- At RVA `0x4C5–0x4D2`, it sets `RCX=0x200`, `RDX=8`, `R8=&image[0x18F8]`, `R9=0`, and supplies an output buffer pointer at `[RSP+0x28]`.
+- At RVA `0x4E2`, it calls the function pointer at BootServices+0x170.
+- In the UEFI Boot Services table, offset `+0x170` is `CalculateCrc32`.
+
+Thus this is a CRC-32 calculation request over an 8-byte region beginning at image RVA `0x18F8), with seed/initial value zero, output stored in the local buffer. It is not a protocol installation or protocol lookup. The subsequent status check branches on the returned EFI_STATUS.
+
+### FFS 475: exact variable-name mapping
+
+The full disassembly's UTF-16 string table resolves the two Runtime Services `GetVariable` calls:
+- RVA `0x474` uses name pointer `0x910`: `AsusSetupItemReserveVariable`.
+- RVA `0x4A6` uses name pointer `0x950`: `AsusSetupItemVariable`.
+- Both use the same vendor-GUID pointer at RVA `0x8E0).
+
+The second read is followed by a test of byte `[RSP+0x35]` against 1. If equal, the code calls helper `0x720` and then `0x4D8`. The branch condition is a byte in the local result/buffer area; its semantic field meaning is not established by the current evidence.
+
+### Evidence status
+
+- **Confirmed:** the FFS 474 call at BootServices+0x170 is `CalculateCrc32`, with the arguments described above.
+- **Confirmed:** FFS 475 reads the two named variables `AsusSetupItemReserveVariable` and `AsusSetupItemVariable` through Runtime Services `GetVariable`, using one shared vendor GUID.
+- **Unknown:** semantic layout of the 8-byte CRC input, exact GUID value in FFS 475, and meaning of the tested status byte and subsequent helper logic.

@@ -461,3 +461,12 @@ This current active-table result supersedes the older runtime note that placed G
 Other active SystemMemory mappings include PPIM/PPIL `0x73EFEC98/0x1C`, SANB/SANL `0x73EFE598/0x1BC`, TPNB/TPNL `0x73E5D000/0x3F`, CNVB/CNVL `0x73CE8000/0x20`, SBNV `0x73E5E000/0x08`, PNVA `0x73EFE198/0x37A`, ABNV `0x73E42000/0x16`, and EXBU `0x73EFEF98/0x4B`. EXBU's EndOfDxe patch mechanism is independently established in [the auxiliary NVS analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
 
 The raw comparison confirms the active values but does not by itself identify the writer or exact firmware phase. The next static step is an AML-offset-aware listing/disassembly for both binaries to correlate the remaining groups (especially `0x9451–0x94D7`, `0xBF48–0xBF8E`, and `0x949A8–0x949AB`) with their containing AML objects. The checksum byte at table offset `0x09` is not an AML change.
+
+
+## iASL verbose AML dump and offset extraction (2026-12-27)
+
+The iASL 20241212 disassembler option `-vt` produces an expanded `.dsl` containing a hexadecimal dump of the original table, with address labels on each 16-byte row. This is distinct from `-l`, which did not produce a listing when used in disassembly mode. In the active-table output, the dump includes rows such as `98E0:` containing the `GNVS` OperationRegion encoding and `95800:` containing the `ECW2` encoding. The tail reaches row `AC1C0:`, consistent with the 0xAC1D0-byte table.
+
+These are promising source-byte offsets, but they are not yet treated as validated until the dump is extracted and compared byte-for-byte against `ACTIVE_DSDT.aml`. A dedicated read-only extractor has been added at [extract-iasl-vt-offsets.py](tools/extract-iasl-vt-offsets.py). It parses the dump rows, checks coverage and every extracted byte against the supplied original table, and reports candidate occurrences of the requested four-character AML names. It does not parse or execute AML.
+
+The first validation target is the complete active DSDT. Only after the script reports full-table coverage and zero byte mismatches should the offsets be used as an authoritative map. The same procedure can then be applied to the BIOS FFS DSDT.

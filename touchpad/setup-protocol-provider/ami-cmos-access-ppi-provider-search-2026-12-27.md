@@ -5038,3 +5038,35 @@ A deeper trace of the `BL=1` path corrects the interpretation of the successful 
 The HOB builder at `0xFFCF23DD` allocates a `0x334`-byte GUID HOB with GUID `D5367802-B873-4C0F-B544-31B7CCF5C555`. It copies four table regions described by the object's pointer/count pairs at `+0x70/+0x74`, `+0x76/+0x7A`, `+0x7C/+0x80`, and `+0x82/+0x86`, then records selected scalar fields including `+0x6C`, `+0x6E`, `+0x74`, `+0x7A`, `+0x80`, `+0x86`, `+0x8C`, and the state DWORD at `+0x9E`. This confirms that these fields are a private CmosPei context/HOB contract, not part of the public seven-function AMI PPI prefix.
 
 Evidence: HOB allocation/copy and field reads at `0xFFCF23DD–0xFFCF255D`; BL branch and object pointer flow at `0xFFCF2C06–0xFFCF2C79`; constructor writes at `0xFFCF2B37–0xFFCF2BE9`; private layout setup at `0xFFCF25DC–0xFFCF26C6`; EndOfPei callback at `0xFFCF2565–0xFFCF25D7`.
+## PEIM inventory cross-check and CmosPei DEPEX constraints (2026-12-28)
+
+The latest uploaded inventories were rechecked after identifying the `EFI_UNSUPPORTED` interface-storage takeover.
+
+### CmosPei DEPEX
+
+The current and backup CmosPei PEI dependency sections are identical. The parsed expression is:
+
+```text
+PUSH 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4
+PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+AND
+END
+```
+
+The target AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is not present in this DEPEX expression. Therefore CmosPei's dispatch dependency does not explicitly require the target PPI to exist before its entrypoint runs. Its target LocatePpi is an opportunistic runtime check, not a declared DEPEX prerequisite.
+
+### Inventory and initializer-scan cross-check
+
+- The PEI image inventory contains 191 rows, including current/backup copies of CmosPei, NvramPei, EnhancePeiVariable, SetupVariablePei, and AMI TPM/TCG PEIMs. The current target-GUID literal scan still identifies only CmosPei and NvramPei as named PEI consumers; current/backup images are duplicate variants, not independent providers.
+- The corrected AMI interface initializer scan contains 102 PEI image rows and zero explicit immediate I/O instruction leads for ports `0x70`/`0x71`. Its public-slot write aggregates are not object-proven; several matches are cryptographic state, descriptors, and unrelated structures.
+- The 55-row CmosPei-context layout scan and 115-row strict writer scan remain negative for a validated non-CmosPei implementation of the private four-table context plus `+0xA2`/`+0xB6` method pattern. Previously inspected high-ranking false positives (SiInitPreMemFsp, IntelGraphicsPeim, RstVmdPeim) remain rejected.
+- The 298-row InstallPpi candidate v2 inventory spans 65 module names. Previously reconciled real InstallPpi paths in NvramPei, CmosPei, PlatformInitPostMem, SiInitPreMemFsp, SiliconPolicyPeiPreMem, PeiCore, TcgPei, NvmeRecovery, and other examined modules do not publish the target GUID. Raw `+0x18` matches must continue to be treated as candidates until PEI Services table provenance and descriptor contents are established.
+
+### Updated conclusion
+
+- **Confirmed:** CmosPei's DEPEX does not require the target AMI CMOS Access PPI.
+- **Observed:** no alternate provider has emerged from the corrected initializer scan, private-context scan, or reviewed InstallPpi candidates.
+- **Unknown:** the original allocator/publisher of the interface storage adopted by CmosPei on the `EFI_UNSUPPORTED` path. It may be in an image outside the current PEI inventory, a dynamically constructed descriptor path not yet reconciled, or a component not represented as a separately indexed PEIM.
+- **Next target:** trace the three CmosPei DEPEX GUIDs to their publishers and establish dispatch ordering around CmosPei; separately review remaining unresolved `InstallPpi` candidates only where the service-table base is proven. Do not repeat the target-GUID literal scan or broad numeric-offset aggregation.

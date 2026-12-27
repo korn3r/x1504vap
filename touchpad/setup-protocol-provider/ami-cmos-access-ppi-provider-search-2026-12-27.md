@@ -4521,3 +4521,26 @@ The callback at `0xFFCF3A7B` subtracts 0x80 from the selector, rejects values ab
 This directly establishes the CmosPei backend's selector-range routing and its two index/data port pairs. It does **not** identify the publisher of `EFI_PEI_CMOS_ACCESS_GUID`: the static port table belongs to CmosPei's own extended object. The PPI provider remains **Unknown**. The descriptor-writer scan was useful for locating the table initializer, but it does not show the target PPI publisher.
 
 Evidence status: **Confirmed** — table count, pointer, static records, selector ranges, callbacks, and callback I/O behavior in current CmosPei; backup has matching field-write pattern. **Unknown** — semantic identity of the selector ranges/CMOS bytes and identity of the target PPI provider.
+
+
+## CmosPei private object: selector lookup tables decoded (2026-12-28)
+
+The constructor block at `0xFFCF25DC` initializes a CmosPei-owned object (the same object whose descriptor at +0x48 is installed under GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`). Its table pointers/counts are distinct from the separate incoming object returned by the `EFI_PEI_CMOS_ACCESS_GUID` LocatePpi calls. Keep these object identities separate.
+
+Static tables in current CmosPei `.data`:
+
+- Object +0x70 / count +0x74 = 6 WORDs at `0xFFCF3DF4`:
+  `0000, 8200, 8208, 8210, 8218, 8220`.
+- Object +0x7C / count +0x80 = 0xAF WORDs at `0xFFCF3F80`. The first 17 words are:
+  `0000, 0040, 0041, 0047, 0048, 0049, 004A, 004B, 004C, 004D, 004E, 004F, 0050, 0051, 0052, 0053, 0054`.
+- Object +0x82 / count +0x86 = 4 WORDs at `0xFFCF40E0`:
+  `0000, 0042, 0043, 0044`.
+- Object +0x76 points to `0xFFCF3E18`, a 0xAF-entry WORD array used as per-selector byte storage by helper `0xFFCF2FAA`. In the archived current image, only entry index 0xAE (selector 0xF2 under the helper's selector-minus-0x40 indexing) is nonzero, with value 1; all other 0xAE entries are zero. This is a raw initializer observation; its semantic meaning is not established.
+
+The selector lookup helper `0xFFCF2D79` searches the +0x70 WORD table for an exact selector and returns its one-based table index, or zero when absent. The bitfield helper `0xFFCF311B` uses that index to extract/insert bitfields: the WORD entry encodes CMOS byte index as `(entry >> 3) & 0x1FF` and bit offset as `entry & 7`. It then dispatches the byte access through `0xFFCF307E`, which chooses the direct per-selector byte store (`0xFFCF2FAA`) or the field-based CMOS read/modify/write path (`0xFFCF2EE8`) according to capability flags and membership in the +0x7C/+0x82 tables.
+
+The +0x7C and +0x82 tables are used as exact-value membership lists by helpers `0xFFCF307E` and `0xFFCF354B`; do not assign semantic names to these entries yet. Notably, this CmosPei-owned table does not contain selector `0x8238`; the earlier `0x8238` selector list embedded in the separate GUID HOB is a different data structure and must not be conflated with this table.
+
+This analysis describes CmosPei's own installed PPI/private state. It is not evidence that CmosPei publishes `EFI_PEI_CMOS_ACCESS_GUID`, nor does it identify the provider located under that GUID.
+
+Evidence status: **Confirmed** — constructor pointer/count assignments, static WORD arrays and contents listed above, lookup behavior, bitfield encoding, and use of the +0x76 per-selector store. **Unknown** — semantic labels for the selector membership sets and the meaning of the single nonzero +0x76 entry.

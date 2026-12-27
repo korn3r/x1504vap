@@ -291,7 +291,7 @@ The custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` is the publisher
 | `AsusWmiAtkDxeSmmCoreBin` | 277 | SMM `LocateProtocol` | Reads `+0x0E`; writes DWORD `+0x0F`; registers SW SMI `0xAB` |
 | `AsusSmmService` | 280 | SMM `LocateProtocol` | Uses `+0x08), `+0x23–+0x2F`; registers SW SMI `0xAA` |
 | `AsusWmiAtkDxeCore` | 465 | DXE Boot Services `LocateProtocol` | Writes DWORD `+0x1F` |
-| `AsusWmiToProtocol` | archive object | DXE/SMM paths in the image | Reads `+0x37) and `+0x3B` |
+| `AsusWmiToProtocol` | 283 | DXE/SMM paths in the image | Reads `+0x37) and `+0x3B` |
 | `AsusIoSecInterface` | 476 | SMM `LocateProtocol` | Writes bytes `+0x19) and `+0x1A` |
 | `AsusSampleDxeWrapperPkg` | 494 | DXE `LocateProtocol` | Writes `+0x17=0x80), `+0x18=1` |
 | `AsusSampleSmmWrapperPkg` | 495 | DXE `LocateProtocol` in the observed path | Writes `+0x17=0x80), `+0x18=1` |

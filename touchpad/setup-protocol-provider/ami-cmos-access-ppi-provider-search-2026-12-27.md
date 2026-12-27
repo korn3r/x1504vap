@@ -887,3 +887,26 @@ A follow-up descriptor decode shows that the three validated InstallPpi call pat
 - 49EDB1C1-BF21-4761-BB12-EB0031AABB39
 
 The Reset2 GUID at .data offset 0x220 is not one of those descriptor GUIDs, and no direct code reference to its address was found. Therefore, the observed FspInitPreMem occurrence is not evidence that FspInitPreMem publishes Reset2. The confirmed Reset2 publisher is ResetSystemPei as documented above.
+
+
+## Whole-archive InstallPpi candidate triage (2026-12-27)
+
+Input: touchpad/all-pei-installppi-candidates-20261227.jsonl
+
+Scanner output:
+- Manifest rows: 11,399
+- PEI PE/TE source records: 179
+- Unique PEI images: 146
+- Images scanned: 146
+- Candidate records: 239
+- Missing disassemblies: 0
+- Candidate records group into 62 module/image-name groups.
+- All emitted candidates in this run are IA32 (+0x18). No X64 (+0x30) candidate was emitted.
+
+Important qualification: this is a static slot-offset triage, not a list of 239 proven EFI_PEI_SERVICES.InstallPpi calls. The scanner finds indirect calls through an operand at the architecture-specific offset. Each candidate still requires validation of the base pointer as the PEI Services table and decoding of the descriptor argument. Some candidates are calls through unrelated protocol/PPI interfaces or helper functions.
+
+The report includes duplicate firmware variants (for example current and backup FV copies), so candidate-record count is not the number of unique call sites in the active firmware.
+
+Initial module grouping identifies candidates in both previously decoded publishers/consumers and additional modules. Relevant candidate-bearing modules include SetupVariablePei, PlatformInitPreMem, PlatformInitAdvancedPreMem, PlatformInitPostMem, NvramPei, CmosPei, AsusModuleToIntPeiWrapper, AsusBiosPeiCrashFree, RomLayoutPei, and others. Presence in this list alone does not establish publication of the AMI CMOS Access PPI.
+
+Next step: validate call-site provenance and descriptor arguments, prioritizing modules with plausible CMOS/NVRAM/AMI service responsibilities and excluding known non-target descriptors. Continue to treat the AMI CMOS Access PPI provider as Unknown until an InstallPpi descriptor resolving to CCBF2786-CD6C-4308-BDFA-625870CEBF81 is demonstrated.

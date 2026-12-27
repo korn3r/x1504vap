@@ -4708,3 +4708,15 @@ This section supersedes earlier provisional statements that CmosPei only constru
 ### Corrected conclusion
 
 CmosPei is now a **confirmed conditional publisher** of `EFI_PEI_CMOS_ACCESS_GUID` through its local implementation path. The earlier conclusion that the provider remained Unknown is superseded. The separate static PPI GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09` remains unrelated and must not be conflated with the dynamically installed target GUID.
+
+
+### Backup-image corroboration (2026-12-28)
+
+The same dynamic publication path is present in the backup CmosPei image (SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`), with the expected relocation delta:
+
+- Target GUID pointer is `0xFF9A5D70`; the setup routine stores it at object +0x4C.
+- Descriptor flags `0x80000010` at object +0x48 and interface pointer = object base at +0x50 are written at `0xFF9A4648` and `0xFF9A464F`.
+- The object +0x20 callback call is at `0xFF9A481A`.
+- The callback's PEI Services InstallPpi call is at `0xFF9A4B05`, passing object+0x48.
+
+This confirms the path is present in both current and backup CmosPei binaries, rather than being an artifact of one extracted image. It still does not establish that the conditional path was exercised during a particular boot.

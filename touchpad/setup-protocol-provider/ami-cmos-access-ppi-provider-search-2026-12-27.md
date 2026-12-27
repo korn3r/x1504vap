@@ -5311,3 +5311,41 @@ Evidence classification:
 - **Observed:** checksum iteration upper bound is 0xF2 and it calls the generic read helper for each non-excluded selector.
 - **Inferred:** selectors 0xEE–0xF2 may cause reads beyond the allocated/copied +0x76 array on the fresh-object checksum path.
 - **Unknown:** whether the path executes for those selectors at runtime, whether external consumers use the high byte, and whether the mismatch is a firmware defect or a design detail not yet recovered.
+
+## DXE consumer cross-check: CmosDxe uses only the low byte and repeats the same index bound (2026-12-28)
+
+The GUID HOB consumer was located in `touchpad/setup-protocol-provider/447-CmosDxe/pe32/disassembly.txt`. Its HOB parser at `.text+0x583–0x6F6` finds GUID `D5367802-B873-4C0F-B544-31B7CCF5C555` and imports the copied context:
+- HOB offset `+0x48) becomes the DXE context's +0xD6 pointer to the +0x76 shadow array.
+- HOB offset `+0x46) becomes the DXE context's +0xDE WORD count.
+- HOB offset `+0x24) becomes the separate +0xCC token/bitfield descriptor table.
+
+CmosDxe routine `.text+0x1160–0x123F` independently reproduces the PEI indexed shadow access:
+- computes `index = selector - 0x3F`;
+- accepts selectors through `0xF2` by checking `selector - 0x40 <= 0xB2`;
+- reads and writes only the low byte at `[shadow + index*2]`;
+- does not consult the imported +0xDE array count in this accessor.
+The later CmosDxe range-processing loop at `.text+0x1B8F–0x1C67` does consult the count and again reads only the low byte from the +0xD6 array. No instruction in the CmosDxe disassembly was found that reads or writes an individual WORD slot's high byte.
+
+This provides independent DXE-side corroboration that the +0x76/+0xD6 object is a WORD-stride shadow-byte array, with its low byte holding the cached CMOS byte. It does not reveal the high-byte semantics.
+
+### Backup-image corroboration
+
+The backup CmosPei image (`70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`) contains the same constructor values and indexed-helper arithmetic:
+- selector range `0x40–0xF2), count `0xAF) at `0xFF9A45E9–0xFF9A463D);
+- helper index `selector - 0x3F), accepted maximum `0xB2), and low-byte access at `0xFF9A4FB9–0xFF9A4FD8);
+- checksum loop at `0xFF9A5608–0xFF9A563B).
+Thus the count/range discrepancy is present in both current and backup CmosPei images, not a single-image disassembly anomaly.
+
+### Updated assessment
+
+- **Confirmed:** current and backup CmosPei both declare 0xAF WORD slots but allow the indexed helper to compute indices through 0xB3.
+- **Confirmed:** CmosDxe imports the same array pointer/count from the HOB and independently uses the same selector-to-index formula and upper selector bound.
+- **Confirmed:** both PEI and DXE code access only the low byte of each WORD slot; the high byte is not used by the inspected CmosPei or CmosDxe code.
+- **Inferred:** the +0x76 array's intended payload is a cached CMOS byte per selector, with a two-byte stride for an as-yet-unexplained second byte.
+- **Inferred:** selectors 0xEE–0xF2 are potential out-of-bounds positions relative to the declared 0xAF-WORD allocation/copy length, because both PEI and DXE indexed accessors omit a count check while accepting those selectors.
+- **Unknown:** whether allocation granularity, adjacent padding, another invariant, or a latent firmware bug explains the five-slot discrepancy; no runtime memory trace has established an actual overrun.
+
+Additional evidence:
+- CmosDxe HOB parser and field assignments: `447-CmosDxe/pe32/disassembly.txt`, `.text+0x583–0x6F6`.
+- CmosDxe indexed accessor: `.text+0x1160–0x123F`.
+- CmosDxe count-bounded range loop and shadow low-byte read: `.text+0x1B8F–0x1C67`.

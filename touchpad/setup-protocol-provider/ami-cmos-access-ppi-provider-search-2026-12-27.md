@@ -986,3 +986,23 @@ The selected static descriptors are in `.data`:
 Neither descriptor publishes AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The selection depends on the boot-mode value obtained in the preceding helper; the exact semantic names of these two PPIs are not assigned here.
 
 This closes the SetupVariablePei candidate as a confirmed non-target InstallPpi path. It does not resolve the target provider.
+
+
+
+### NvramPei dynamic InstallPpi list: first two entries decoded (active FV_BB)
+
+Image: `NvramPei`, SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+
+The call at `0xFFCD301F` is confirmed as a PEI Services `InstallPpi` call:
+- `EBP` is the PEI Services table pointer in this routine; the call loads `[EBP]` and invokes `[table + 0x18]`.
+- The first argument is the dynamically allocated descriptor-list pointer at stack local `[ESP+0x2C]`.
+- The routine allocates `0xAC` bytes via PEI Services `AllocatePool` (`+0x4C`) at `0xFFCD2C8E`, then copies a static two-entry descriptor template into the allocation at `0xFFCD2CA5`–`0xFFCD2CB6`.
+- Descriptor entries are 12 bytes each (Flags, GUID pointer, Interface pointer).
+
+The two template entries copied into the list are:
+1. Flags `0x00000010`; GUID pointer `0xFFCD4684`; interface pointer `0xFFCD4768`. GUID bytes decode to `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` (`EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID`).
+2. Flags `0x80000010`; GUID pointer `0xFFCD46D4`; interface pointer `0xFFCD4760`. GUID bytes decode to `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`.
+
+The routine then builds additional state and calls `InstallPpi` with the allocated list. The static template itself does not contain AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The two entries' interface pointers are non-NULL and refer to module data; their full backing structures and any later modifications to the list still need tracing before the complete publication set can be stated.
+
+Current conclusion: this call site is a confirmed publisher of at least the two GUIDs above, neither of which is the target CMOS Access PPI. Continue tracing the allocation writes and the complete list count before excluding any dynamically appended entry or alternate path.

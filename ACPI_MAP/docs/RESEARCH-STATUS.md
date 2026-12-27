@@ -884,3 +884,13 @@ The static path to the GNVS touchpad-field copy block is now established: PE ent
 The committed disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTableDxe`, and `PlatformWrapperDxe` were inspected; no direct `TPDT`/`TPDM` or `GNVS+0x40C/0x40D` writer was identified in the current scans. Initial scans of `PlatformInitAdvancedDxe`, `PolicyInitAdvancedDxe`, `PcdPeim`, `PciDynamicSetup`, `PlatformSetup`, and `DxeDgOpregionInit` likewise found no direct touchpad-field references. These negative results do not exclude indirect PCD, protocol, shared-structure, or callback-mediated writes. `0xCB38/0xCB39` remain zero in the extracted PE image while prior runtime GNVS observation is `TPDT=0x05`, `TPDM=0x00`; the runtime source and any later writer remain unknown.
 
 **Detailed module hashes, scope, and evidence boundaries:** [AdvancedAcpiDxe cross-module audit](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).
+
+## 4.73 Native PCD protocol cross-reference (2026-12-27)
+
+AdvancedAcpiDxe helper 0xABD8 locates protocol GUID 11B34006-D85B-4D0A-A290-D5A571310EF7 and caches its interface at 0xC4C8. This is the native EDK II PCD_PROTOCOL_GUID (PCD_PROTOCOL), not the separate PI EFI_PCD_PROTOCOL_GUID. PlatformInitAdvancedDxe also locates the same GUID at RVA 0x11F4 using the data GUID at 0xAAC0.
+
+At AdvancedAcpiDxe RVA 0x67E0–0x6804, the code calls the cached PCD interface method at slot +0x18 with token 0x207. In the native PCD protocol this is Get32; the returned DWORD is written to GNVS offset 0x945. The token's semantic name remains unknown.
+
+This confirms PCD is used for other GNVS/configuration fields, but does not connect PCD token 0x207 to TPDT or TPDM: those bytes are still copied from direct .data loads at 0xCB38/0xCB39. The PcdDxe provider image is present in the same FV; PcdPeim variants are also present in multiple firmware volumes. Their database content and any indirect relation to the touchpad source globals remain unexamined.
+
+**Detailed evidence:** [AdvancedAcpiDxe cross-module audit](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md). Protocol GUID and method layout corroboration: [TianoCore EDK II PCD protocol header](https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Protocol/Pcd.h).

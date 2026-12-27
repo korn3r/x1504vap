@@ -43,8 +43,13 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     records = []
     candidates = []
-    for path in sorted(root.rglob("Raw section/body.bin")):
-        target = next((name for name, guid in TARGETS.items() if guid in str(path)), None)
+    # Search by basename, then validate the parent directory. Path.rglob()
+    # does not reliably match a slash-containing pattern across components.
+    for path in sorted(root.rglob("body.bin")):
+        if path.parent.name != "Raw section":
+            continue
+        target = next((name for name, guid in TARGETS.items()
+                       if guid.lower() in str(path).lower()), None)
         if target is None or path.is_symlink() or not path.is_file():
             continue
         data = path.read_bytes()
@@ -59,7 +64,8 @@ def main() -> None:
 
         rel = str(path.relative_to(root))
         digest = hashlib.sha256(data).hexdigest()
-        stem = path.parent.parent.name.replace(" ", "_") + "_" + path.parent.name.replace(" ", "_")
+        ffs_dir = path.parent.parent.parent
+        stem = ffs_dir.name.replace(" ", "_") + "_" + path.parent.parent.name.replace(" ", "_")
         suffix = hashlib.sha256(rel.encode("utf-8")).hexdigest()[:10]
         prefix = out / f"{target}_{stem}_{suffix}"
         proc = subprocess.run(
@@ -95,7 +101,7 @@ def main() -> None:
         "records": records,
         "notes": [
             "Input files are never modified.",
-            "Only Raw section/body.bin files under the three selected FFS GUID directories are considered.",
+            "Only body.bin files directly inside Raw section directories under the three selected FFS GUID paths are considered.",
             "Only DSDT/SSDT/PSDT/OSDT ACPI signatures are passed to iasl.",
             "Nested container copies may represent duplicate firmware content; compare SHA-256 values before treating them as independent tables.",
             "This is static analysis only; no AML method or NVS field is executed or written.",

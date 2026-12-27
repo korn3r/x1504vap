@@ -2133,3 +2133,74 @@ Classification:
 - Confirmed: the module separately locates GUID FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9.
 - Confirmed: neither GUID equals target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
 - Unknown: semantic interface name/layout for A9B114C4-C16E-4B4B-8D25-DC0A97B64491 within this module.
+
+## FspInitPreMem: six InstallPpi-wrapper paths and resolved descriptor GUIDs (FV_FSP_M)
+
+Image SHA-256: ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830 (TE, IA-32; metadata source path identifies FspInitPreMem). .data base: 0xFFBDC318.
+
+### Wrapper
+
+- Helper at 0xFFBD742E recovers PEI Services through SIDT / [IDTR.Base - 4] and calls service slot +0x18 at 0xFFBD744A.
+- All six direct callers below pass a descriptor pointer in ECX to this helper. The calls are therefore InstallPpi wrapper invocations, subject to the conditional ReInstallPpi branch noted for the first caller.
+
+### Call sites and descriptors
+
+1. **0xFFBD6DD2 — conditional InstallPpi / ReInstallPpi**
+   - Descriptor address: 0xFFBDC6A0 (.data offset 0x388).
+   - Flags: 0x80000010.
+   - GUID pointer: 0xFFBDC3B8 (.data offset 0x90).
+   - GUID bytes: 2B 1E 8F D3 B3 21 D1 43 9F A8 A5 E1 78 73 1E 88.
+   - GUID: D38F1E2B-21B3-43D1-9FA8-A5E178731E88.
+   - Interface pointer: 0xFFBDC6AC.
+   - Before this call, the code performs LocatePpi using the same GUID. If lookup fails, it calls InstallPpi with this descriptor; if lookup succeeds, it calls PEI Services ReInstallPpi (+0x1C) with the located interface and descriptor. Thus the InstallPpi path is conditional, not unconditional.
+
+2. **0xFFBD70E0 — static descriptor**
+   - Descriptor: 0xFFBDC6BC (.data offset 0x3A4).
+   - Flags: 0x80000010.
+   - GUID pointer: 0xFFBDC458 (.data offset 0x140).
+   - GUID: 1F4C6F90-B06B-48D8-A201-BAE5F1CD7D56.
+   - Interface pointer: 0xFFBDC6C8.
+
+3. **0xFFBD7113 — static descriptor**
+   - Descriptor: 0xFFBDC6B0 (.data offset 0x398).
+   - Flags: 0x80000010.
+   - GUID pointer: 0xFFBDC498 (.data offset 0x180).
+   - GUID: 7408D748-FC8C-4EE6-9288-C4BEC092A410.
+   - Interface pointer: NULL.
+
+4. **0xFFBD715D — dynamically allocated descriptor**
+   - Allocates 0x0C bytes at 0xFFBD7142.
+   - Flags written at 0xFFBD714D: 0x80000010.
+   - GUID pointer written at 0xFFBD7153: 0xFFBDC388 (.data offset 0x70).
+   - GUID bytes: 3A 5A 4D 82 92 AF 0C 4C 9F 19 19 52 6D CA 4A BB.
+   - GUID: 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB.
+   - Interface pointer: ESI.
+
+5. **0xFFBD71F3 — dynamically allocated descriptor**
+   - Allocates 0x0C bytes at 0xFFBD71D8.
+   - Flags written at 0xFFBD71E3: 0x80000010.
+   - GUID pointer written at 0xFFBD71E9: 0xFFBDC328 (.data offset 0x10).
+   - GUID bytes: EF 0B 27 85 84 69 75 43 A6 EA B5 AA 90 6E DD 4A.
+   - GUID: 85270BEF-6984-4375-A6EA-B5AA906EDD4A.
+   - Interface pointer: EBX.
+
+6. **0xFFBD7503 — dynamically allocated descriptor**
+   - Helper at 0xFFBD74AC allocates a 0x20-byte object and fills fields from module globals; it then allocates a 0x0C-byte descriptor.
+   - Descriptor flags: 0x80000010.
+   - GUID pointer: 0xFFBDC608 (.data offset 0x2F0).
+   - GUID bytes: C1 B1 ED 49 21 BF 61 47 BB 12 EB 00 31 AA BB 39.
+   - GUID: 49EDB1C1-BF21-4761-BB12-EB0031AABB39.
+   - Interface pointer: ESI.
+
+### Cross-module observations
+
+- GUID 1F4C6F90-B06B-48D8-A201-BAE5F1CD7D56 is also published by StallServicePei; FspInitPreMem publishes a descriptor with this same GUID.
+- GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410 was independently observed in PlatformInitPreMem's InstallPpi and in SetupVariablePei/SbPei NotifyPpi registrations.
+- These are GUID-level relationships only; no additional semantic interface names are inferred here.
+
+Classification:
+- Confirmed: six callers use the FspInitPreMem InstallPpi wrapper; the first has a conditional InstallPpi-versus-ReInstallPpi branch.
+- Confirmed: all six resolved descriptor GUIDs differ from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Confirmed: three descriptors are dynamically allocated at runtime; their GUID pointers resolve to static .data GUIDs.
+- Unknown: semantic interface names/layouts for the non-standard GUIDs beyond independently observed GUID matches.
+- Not established: FspInitPreMem publishes the AMI CMOS Access PPI.

@@ -31,7 +31,7 @@ PATTERNS = {
     # Four-byte windows help find partial copies/embedded descriptors.
     "SPTP_payload_first4": bytes.fromhex("14 E0 1F 5F"),
     "SPTP_payload_middle4": bytes.fromhex("F0 5F E0 F0"),
-    "SPTP_payload_last4": bytes.fromhex("1F F0 14"),
+    "SPTP_payload_last3": bytes.fromhex("1F F0 14"),
 }
 ASCII_PATTERNS = {
     "ECW2_ascii_upper": b"FE0D0700",
@@ -80,7 +80,9 @@ def main():
     total_bytes = 0
     ext_counts = collections.Counter()
     hit_counts = collections.Counter()
-    file_records = []
+    inventory_path = out / "ecw2-file-inventory.tsv"
+    inventory_file = inventory_path.open("w", encoding="utf-8")
+    inventory_file.write("path\\tsize\\tsha256\\n")
 
     with hits_path.open("w", encoding="utf-8") as hits_file:
         for path in sorted(root.rglob("*")):
@@ -97,7 +99,7 @@ def main():
             total_bytes += len(data)
             ext_counts[path.suffix.lower() or "<no-extension>"] += 1
             sha = hashlib.sha256(data).hexdigest()
-            file_records.append({"path": rel, "size": len(data), "sha256": sha})
+            inventory_file.write(f"{rel}\\t{len(data)}\\t{sha}\\n")
 
             all_patterns = list(PATTERNS.items()) + list(ASCII_PATTERNS.items())
             for name, needle in all_patterns:
@@ -118,6 +120,7 @@ def main():
                     hits_file.write(json.dumps(rec, sort_keys=True) + "\n")
                     hit_counts[name] += 1
 
+    inventory_file.close()
     summary = {
         "input_root": str(root),
         "scanned_files": scanned,
@@ -126,7 +129,7 @@ def main():
         "hit_counts": dict(sorted(hit_counts.items())),
         "unreadable_count": len(unreadable),
         "unreadable": unreadable,
-        "files": file_records,
+        "inventory": str(inventory_path),
         "hit_report": str(hits_path),
         "notes": [
             "Read-only scan; input files were not modified.",

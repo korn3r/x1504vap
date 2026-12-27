@@ -338,3 +338,6 @@ The extended FFS 471 disassembly confirms that `AsusSetupVariableItem` calls a m
 
 
 The extended `AsusSetupVariableItem` disassembly further resolves the `+0xC0` call: a stack-resident array of `0xA9` (169) records is traversed with a `0x38`-byte stride. Each invocation passes byte values in `CL`, `DL`, and `R8B`; `DL` comes from record offset `+0`, and `R8B` is dereferenced from the pointer stored at record offset `+8`. `CL` comes from the caller-preserved `SIL` value. The record meanings and method contract remain unknown. See the [extended +0xC0 call-site reconstruction](asus-setup-variable-item-3dda-method-c0-analysis-2026-12-27.md#extended-call-site-reconstruction-from-the-0x3600-0x38d0-disassembly).
+
+
+A fuller function dump maps the 169 `+0xC0` calls to input-buffer bytes `+4..+0xAC` (inclusive). Each call passes the record's metadata byte in `DL`, the corresponding input byte in `R8B`, and the low byte of the routine's second argument in `CL` (`SIL` is initialized from `DL` at routine entry). The outer wrapper at RVA `0x3A94` still needs inspection to resolve that second argument and the input structure's meaning. See the [detailed call-site analysis](asus-setup-variable-item-3dda-method-c0-analysis-2026-12-27.md#caller-dataflow-correction-and-input-buffer-mapping).

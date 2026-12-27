@@ -346,3 +346,8 @@ A fuller function dump maps the 169 `+0xC0` calls to input-buffer bytes `+4..+0x
 ## Complete ASUS Setup Variable module disassemblies
 
 Full `llvm-objdump` outputs for FFS 471 `AsusSetupVariableItem`, FFS 474 `AsusSetupReserveVariableItem`, and FFS 475 `AsusSetupDxeVariableItem` are now checked in under [setup-modules-full-disassembly/](setup-modules-full-disassembly/). The directory README documents source-image sizes, SHA-256 hashes, artifact scope, and reproduction commands. These are complete executable-section disassemblies of the extracted PE32 image bodies; non-executable data is not decoded as instructions. See the [disassembly index](setup-modules-full-disassembly/README.md).
+
+
+### AMI CMOS Access PPI: CmosPei interface-context trace (2026-12-28)
+
+The first target-PPI lookup at CmosPei `0xFFCF25A7` uses the PEI Services pointer from `[EBP+8]` and GUID `0xFFCF3D70`. After LocatePpi succeeds, CmosPei writes that PEI Services pointer into the first DWORD of the returned interface, then invokes interface offsets `+0xB6` and `+0xA2` before passing the same interface/context object to the HOB builder at `0xFFCF23DD`. The provider, original interface layout, and method semantics remain unknown. Details: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-target-interface-receiver-and-pei-services-context-2026-12-28).

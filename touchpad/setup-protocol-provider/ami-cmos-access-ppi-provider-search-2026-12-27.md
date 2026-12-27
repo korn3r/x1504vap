@@ -3403,3 +3403,47 @@ Image SHA-256: `99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58
 - The generated inventory JSONL was not found at `touchpad/pei-image-candidates-20261228.jsonl` in the GitHub default branch during this pass. The summary counts and module list were therefore taken from the user's pasted output; exact JSONL path/hash reconciliation remains pending.
 
 Next: decode CpuIoPei's descriptor at `0xFFCF724C`, trace CrbPei's dynamic GUID source around `0xFFCCB9A7–0xFFCCB9BA`, and resolve the EBX descriptor argument in PlatformInfoPei. The target provider remains Unknown.
+
+
+
+## Active FV_BB CpuIoPei descriptor decode and PlatformInfoPei false-positive resolution — 2026-12-28
+
+### CpuIoPei
+
+TE image SHA-256: `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`.
+
+The descriptor passed to the PEI Services slot-`+0x18` call is at VA `0xFFCF724C`. The caller at `0xFFCF6CCD` reaches the SIDT-based wrapper at `0xFFCF71FD`; the wrapper pushes descriptor pointer `0xFFCF724C` and invokes `[PEI_Services+0x18]` at `0xFFCF721D`.
+
+The canonical archive's `.data` section has disassembly VA base `0xFFCF723C`. Decoding the 12-byte descriptor at offset `0x10` gives:
+
+| Field | Value |
+|---|---|
+| Flags | `0x80000010` |
+| GUID pointer | `0xFFCF723C` |
+| Interface pointer | `NULL` |
+| GUID | `E6AF1F7B-FC3F-46DA-A828-A3B457A44282` |
+
+The GUID bytes at `.data+0x00` are `7B 1F AF E6 3F FC DA 46 A8 28 A3 B4 57 A4 42 82`. This is a confirmed PEI Services InstallPpi call with a terminating descriptor, but the published GUID is not AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The NULL interface is recorded as observed; no semantic interpretation is assumed.
+
+### PlatformInfoPei
+
+TE image SHA-256: `e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad`.
+
+The apparent slot-`+0x18` call at `0xFFC924F0` is not an InstallPpi publication. Its preceding helper chain is:
+
+- `0xFFC9274E` returns the value produced by `0xFFC92765`.
+- `0xFFC92765` obtains the PEI Services pointer via SIDT and calls service-table slot `+0x20` at `0xFFC9278C` (LocatePpi).
+- The returned value is therefore a located PPI interface pointer; the subsequent `call [EAX+0x18]` at `0xFFC924F0` dispatches through that interface's method table.
+
+Accordingly, the earlier InstallPpi-shaped classification for this callsite is withdrawn. No InstallPpi publication is established by this call path.
+
+### CrbPei cross-check
+
+The current active-FV_BB TE image SHA-256 is `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4`. Its current/backup publication audit is already recorded above: two dynamic and three static PPI registrations were resolved, all five GUIDs non-target. The raw outer `CpuIoPei/body.bin` and `CrbPei/body.bin` files are not directly suitable for GNU objdump; use the canonical TE-image object SHA and its archived `disassembly.asm` / `sections/*.bin` instead.
+
+### Updated status
+
+- Confirmed: CpuIoPei installs GUID `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`, not the target.
+- Confirmed: CrbPei's two dynamic and three static registrations are non-target (previous audit).
+- Confirmed: the examined PlatformInfoPei slot-`+0x18` call is a method on a LocatePpi-returned interface, not InstallPpi.
+- Unknown: provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.

@@ -372,3 +372,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI provider search — PeiPciEnumeration audit (2026-12-27):** current and backup PeiPciEnumeration images publish one terminating descriptor with GUID `FB232EDF-6164-483A-94F4-19B7ACF921D2` and NULL interface. It is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - **AMI CMOS Access PPI provider search — BiosGuardPeiApRecoveryCapsule audit (2026-12-27):** current and backup images publish one NULL-interface PPI descriptor with GUID `2A6E902B-F1F3-4275-BC7B-40FD4B5481E7`; CapsulePei publishes the same GUID. It is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+- **AMI CMOS Access PPI provider search — AmtStatusCodePei audit (2026-12-27):** current and backup images publish one terminating NULL-interface descriptor with GUID `380B6A31-8A87-4625-AA5F-8C80A642CBE2`; it is not the target CMOS Access PPI. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

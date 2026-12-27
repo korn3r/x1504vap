@@ -213,3 +213,5 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 - SmbiosPeim literal manifest lookup returned no records in either `source_example` or `module`. This is only a name-lookup negative; it does not establish that SMBIOS PEI functionality is absent. Next enumerate actual archived images in `FV_BB_AFTER_MEMORY_WRAPPER`. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
 - Exact `FV_BB_AFTER_MEMORY_WRAPPER` lookup in manifest `source_example` returned zero records; this is a label mismatch/lookup negative, not evidence that the volume is absent. Next inspect manifest schema and all FV_BB string fields.
+
+- Manifest schema correction: records use `path`/`relative_path`, not `source_example`/`module`. Earlier zero-result lookups using the latter fields were invalid. The uploaded all-string scan confirms the volume prefix `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/`; see provider-search report for next extraction step.

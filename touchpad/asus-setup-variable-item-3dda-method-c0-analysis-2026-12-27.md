@@ -458,7 +458,7 @@ The complete caller sequence at RVA `0x4B2–0x4E8` matches the six-argument `Cr
 - `[RSP+0x28] = &local_event_handle`: output event handle.
 - At RVA `0x4E2`, it calls `BootServices+0x170`.
 
-The GUID bytes at RVA `0x1F60` are `7A 96 CE 02 7E DD FC 4F 9E E7 81 0C F0 47 08 80`, decoded as `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+The GUID bytes at RVA `0x1F60` are `7A 96 CE 02 7E DD FC 4F 9E E7 81 0C F0 47 08 80`, decoded as `02CE967A-DD7E-4FFC-9EE7-810CF0470880`. Cross-checking the existing GNVS analysis identifies this as `gEfiEndOfDxeEventGroupGuid`; `GNVS` and `GNVSmm` also register callbacks for this event group. See [the EXBU/EndOfDxe analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md#7-direct-mapping-to-dsdt-exbu-and-field-level-consumers).
 
 This is event creation with a signal callback and a specified event-group GUID, not CRC calculation. The subsequent status check branches on the returned EFI_STATUS.
 
@@ -581,7 +581,7 @@ The callback:
 - when that flag is not 0xFF, calls Runtime Services GetVariable for MonotonicCounter (UTF-16 name at RVA 0x2220) with vendor GUID at RVA 0x1F80;
 - if the variable is present and the returned DWORD is not 1, it calls Runtime Services ResetSystem (table offset +0x68) with zero arguments and then enters a tight loop.
 
-The code shows that the callback has a reset path gated by the MonotonicCounter variable comparison. It does not by itself establish the event group's lifecycle moment or prove that this callback executes on the target machine. The exact policy meaning of MonotonicCounter and the flag at 0x20A0 remains unknown.
+The code shows that the callback has a reset path gated by the MonotonicCounter variable comparison. The event group identifies the callback as an EndOfDxe notification. Static registration does not by itself prove that this particular callback executed on the target machine during a specific boot. The exact policy meaning of MonotonicCounter and the flag at 0x20A0 remains unknown.
 
 ### Additional event/protocol path
 
@@ -589,8 +589,15 @@ Helper RVA 0x1990 uses Boot Services LocateProtocol (+0x140) with GUID at RVA 0x
 
 ### Evidence status
 
-- **Confirmed:** FFS 474 creates an event using CreateEventEx with notification callback RVA 0x18F8 and event-group GUID 02CE967A-DD7E-4FFC-9EE7-810CF0470880.
+- **Confirmed:** FFS 474 registers callback RVA 0x18F8 with CreateEventEx for `gEfiEndOfDxeEventGroupGuid` (02CE967A-DD7E-4FFC-9EE7-810CF0470880).
 - **Confirmed:** the callback's static code includes a Runtime Services GetVariable lookup for MonotonicCounter and a conditional ResetSystem call.
 - **Confirmed:** helper 0x1990 locates a protocol using GUID at RVA 0x1F70 and calls its interface method at +0x20.
-- **Unknown:** event-group semantic/timing, runtime callback execution, MonotonicCounter policy, protocol provider, and method +0x20 contract.
+- **Unknown:** whether this callback executed in the observed boot, MonotonicCounter policy, protocol provider, and method +0x20 contract.
 - **Correction:** the former CalculateCrc32 interpretation for the +0x170 call is withdrawn.
+
+
+### EndOfDxe event-group identity cross-check
+
+The event-group GUID at FFS 474 RVA 0x1F60 is not an unidentified ASUS GUID. It is the standard UEFI `gEfiEndOfDxeEventGroupGuid` (02CE967A-DD7E-4FFC-9EE7-810CF0470880). The existing GNVS/EXBU analysis independently identifies the same GUID and shows that both `GNVS` and `GNVSmm` register their own EndOfDxe callbacks to patch the DSDT EXBU OperationRegion.
+
+Therefore FFS 474's callback at RVA 0x18F8 is statically registered for EndOfDxe, alongside those GNVS callbacks. This establishes the intended event phase, but not actual callback execution order or which callback runs first. The FFS 474 callback's conditional ResetSystem path makes the ordering and policy worth understanding, but no runtime reset or boot experiment is requested.

@@ -80,3 +80,9 @@ This confirms that both modules consume the native PCD protocol. The `AdvancedAc
 - **Confirmed:** the PCD protocol GUID is present in both modules and is passed to `LocateProtocol`.
 - **Confirmed:** `AdvancedAcpiDxe` uses the cached PCD interface for at least one other GNVS field.
 - **Unknown:** whether any PCD token or external configuration path indirectly influences the writable source globals `0xCB38/0xCB39`.
+
+### PcdDxe provider confirmation
+
+The `PcdDxe` image (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`, entrypoint RVA `0x2E0`) was checked beyond its module name. Its entrypoint reaches routine `0x348`, which calls Boot Services `InstallMultipleProtocolInterfaces` at slot `+0x148`. The GUID data passed to that installation call includes both `11B34006-D85B-4D0A-A290-D5A571310EF7` (native `PCD_PROTOCOL`) and `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (`EFI_PCD_PROTOCOL`). The image also contains typed-size access wrappers that call an internal PCD lookup routine. This confirms `PcdDxe` is the provider of the two PCD interfaces used by later DXE consumers.
+
+This confirms the PCD service infrastructure exists in the same FV as `AdvancedAcpiDxe`; it still does not map `TPDT`/`TPDM` to a PCD token or explain the zero-filled `0xCB38/0xCB39` source globals.

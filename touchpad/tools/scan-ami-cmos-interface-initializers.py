@@ -23,9 +23,12 @@ MEM = re.compile(
     rf"\[(?P<reg>{REG})\s*\+\s*(?P<disp>0x[0-9a-fA-F]+|[0-9]+)\]",
     re.I,
 )
+# Only explicit immediate references to ports 0x70/0x71 are reported.
+# Generic IN/OUT through DX is intentionally excluded because the port
+# value may be unrelated or data-flow dependent.
 PORT = re.compile(
-    r"\b(?:in|out)\s+(?:al|ax|eax|dx|0x[0-9a-f]+)\b|"
-    r"\bmov\s+(?:e?dx|e?cx),\s*0x0*7[01]\b",
+    r"\b(?:mov\s+(?:e?dx|e?cx),\s*0x0*7[01]\b|"
+    r"(?:in|out)\s+(?:al|ax|eax),\s*0x0*7[01]\b)",
     re.I,
 )
 
@@ -95,14 +98,15 @@ def main() -> int:
                 "sha256": sha, "module": row.get("module"), "fv": row.get("fv"),
                 "format": row.get("format"), "path": row.get("path"),
                 "interface_slot_write_candidates": candidates,
-                "cmos_port_instruction_leads": port_hits,
+                "explicit_cmos_port_instruction_leads": port_hits,
+                "slot_grouping_scope": "whole_image_register_aggregate; not function-local",
             })
             if port_hits:
                 port_images += 1
 
     results.sort(key=lambda x: (
         -max((len(c["written_slots"]) for c in x["interface_slot_write_candidates"]), default=0),
-        -len(x["cmos_port_instruction_leads"]),
+        -len(x["explicit_cmos_port_instruction_leads"]),
         x.get("module") or "", x["sha256"]))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as f:
@@ -116,7 +120,7 @@ def main() -> int:
     print(f"RESULT_ROWS: {len(results)}")
     for item in results[:40]:
         best = max((len(c["written_slots"]) for c in item["interface_slot_write_candidates"]), default=0)
-        print(f"{item.get('module')}\t{item['sha256']}\tslots={best}\tport_leads={len(item['cmos_port_instruction_leads'])}")
+        print(f"{item.get('module')}\t{item['sha256']}\tslots={best}\tport_leads={len(item['explicit_cmos_port_instruction_leads'])}")
     print(f"OUTPUT: {args.output}")
     return 0
 

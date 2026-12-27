@@ -436,3 +436,8 @@ PeiPciEnumeration has one confirmed InstallPpi descriptor (`FB232EDF-6164-483A-9
 ### UfsPciHcPei dynamic descriptor resolved (2026-12-28)
 
 The PEIM entrypoint allocates a UFSP-signature object, copies a three-DWORD InstallPpi descriptor template from `0xFFCBFD34` into `EBX+8`, then calls the PEI Services InstallPpi wrapper. The template GUID is `DC54B283-1A77-4CD6-83BB-FDDA469A2EC6`, not the target. [Detailed descriptor reconstruction](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#ufspcihcpei-descriptor-provenance-resolved-2026-12-28).
+
+
+### NvmeUnlockPei and AsusBiosPeiCrashFree audited (2026-12-28)
+
+NvmeUnlockPei has one confirmed dynamic InstallPpi descriptor, GUID `62F52AED-F299-4167-8E94-EA619F0512AD` (non-target). AsusBiosPeiCrashFree's `+0x18` candidate follows LocatePpi and is a method call on the returned interface. [Detailed call-chain and descriptor evidence](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#nvmeunlockpei-and-asusbiospeicrashfree-candidate-audit-2026-12-28).

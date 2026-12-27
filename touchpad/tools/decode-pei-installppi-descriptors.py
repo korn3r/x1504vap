@@ -2,9 +2,10 @@
 """Decode statically addressed PEI PPI descriptors from InstallPpi candidates.
 
 Input is the JSONL emitted by scan-all-pei-installppi-candidates.py.
-This is a triage tool: it only decodes candidates where a descriptor address
-appears as an immediate PUSH immediately before the indirect call. Dynamic
-descriptors and non-InstallPpi slot-offset matches remain unresolved.
+This is a triage tool: it decodes candidates where a descriptor address
+appears either as an immediate PUSH or as an immediate store to [ESP] followed
+by the PEI Services pointer PUSH. Dynamic descriptors and non-InstallPpi
+slot-offset matches remain unresolved.
 """
 import argparse
 import json

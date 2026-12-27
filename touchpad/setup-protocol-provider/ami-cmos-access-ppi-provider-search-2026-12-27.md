@@ -3011,3 +3011,35 @@ Classification:
 
 ### Next direction
 Do not repeat literal GUID scans over these same section files. Continue with the PEI module inventory for images not represented by section payloads, and trace the CMOS access service's interface construction/call chain from the two known LocatePpi consumers. Any new candidate must be supported by a concrete InstallPpi descriptor or a demonstrated runtime GUID-construction path.
+
+
+## Archive section-directory coverage audit and follow-up PEI images (2026-12-27)
+
+User-provided output from the manifest audit:
+- Unique TE/PE32 image hashes: 530.
+- Images without an `objects/<sha>/sections/` directory: 385.
+- Therefore 145 of the 530 unique images have a section directory, consistent with the earlier partial-GUID scan's 145-object scope.
+- The 385 missing-section-directory records are not all PEI images; most are DXE/SMM/application payloads. A path-based filter identified 21 PEI/FSP-related records or nested PE32 payloads requiring classification.
+
+### Additional PEI/FSP-related objects inspected
+
+| Image/module from manifest path | SHA-256 | Observation |
+|---|---|---|
+| TcgStorageSecurityPei | `8c84e1a853cb532c2f1f38921413f34571b469ad261b5914eb4f08f4d0571db4` | Disassembly exists; no slot-+0x18 InstallPpi-shaped call found in inspected disassembly. |
+| IntelGraphicsPeim (nested PE32 in compressed section) | `13a2bab9ba4dad353b6ddc20015f67168bcb3044e5946e32293ecfa38f02326d` | Two +0x18 calls use an object pointer loaded from [ESI]; not PEI Services InstallPpi. |
+| CpuMpPei (nested PE32 in compressed section) | `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c` | Contains a SIDT-based PEI Services slot-+0x18 wrapper at `0x21F0`; direct callers at `0x1B97` and `0x1FE1` pass static descriptor addresses `0x67D4` and `0x67BC`. Descriptor GUIDs not yet decoded because the object has no section payload directory. |
+| CpuFeaturesPei (nested PE32 in compressed section) | `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | Contains a SIDT-based InstallPpi wrapper at `0x4D4`; one direct caller at `0x3E4` passes descriptor address `0x3C20`. GUID not yet decoded. Other +0x18 sites inspected are interface methods or not InstallPpi. |
+| PcatSingleSegmentPciCfg2Pei (nested PE32 in compressed section) | `f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881` | Contains a SIDT-based InstallPpi-shaped wrapper at `0x8F7`; direct caller and descriptor argument not yet resolved. |
+| SiInitFsp (nested PE32 in compressed section) | `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d` | Contains SIDT-based InstallPpi wrapper at `0x1B071`, called from multiple sites. Several callers construct descriptors dynamically (e.g. `0x4DB–0x4ED`, `0x1A522–0x1A540`, `0x2FBCB–0x2FBF1`); others pass static descriptor addresses (e.g. `0x37A3C`, `0x37A48`, `0x37A00`, `0x37A0C`, `0x37A30`, `0x37A5C`, `0x37A68`, `0x37AE0`, `0x3AB40`, `0x3AB8C`). GUIDs not yet decoded because the object has no section payload directory. |
+
+The scanner candidate JSONL for the earlier 146-image PEI subset contains no records for these six SHA values. This means those nested PE32 payloads were outside that scanner's input set; it does not mean they lack InstallPpi wrappers. The disassembly evidence above was inspected separately.
+
+Classification:
+- Confirmed: the manifest audit's 385 records without a section directory explain why the prior raw-section scan did not cover the full 530-image inventory.
+- Confirmed: CpuMpPei, CpuFeaturesPei, PcatSingleSegmentPciCfg2Pei, and SiInitFsp contain InstallPpi-wrapper-shaped code; the CpuMpPei and CpuFeaturesPei direct caller sites are resolved as stated above.
+- Confirmed: the IntelGraphicsPeim +0x18 sites are object methods; TcgStorageSecurityPei has no matching slot-+0x18 site in the inspected disassembly.
+- Unknown: GUIDs and target/non-target status of the newly identified InstallPpi descriptors until the original PE32 payload bytes or .data section extracts are available.
+- Provider status remains **Unknown**. No target GUID publication is established by this audit.
+
+### Required next artifact
+To finish these nested PE32 cases, recover their original raw PE32 `body.bin` payloads (or at least their .data bytes) from the FV_FSP_S extraction tree. The object archive's disassembly alone is insufficient to decode the descriptor GUIDs stored in data sections.

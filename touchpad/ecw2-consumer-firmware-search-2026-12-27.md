@@ -84,3 +84,51 @@ No indexed SMM disassembly match for the exact ECW2 base `0xFE0D0700` was found 
 4. Do not write to EC RAM `0x0470–0x047A` or to the ECW2 mailbox as an experiment.
 
 No Windows-side experiment is required for this inventory pass.
+
+
+## 6. Raw-byte scan of the external extraction tree (2026-12-27)
+
+The read-only scanner was run against /home/u/code/x1504vap315-all-extract and its three output files were uploaded to touchpad/ECW2-scan-20261227/.
+
+### Scan coverage
+
+- **11,399 files** scanned; **298,619,410 bytes** total.
+- **0 unreadable files**.
+- Stored bytes only; nested archive members were not decompressed by this pass.
+
+### ECW2 result — exact address references
+
+The scanner recorded 20 ECW2_LE32 hits, but these reduce to **four distinct AML OperationRegion declarations**, each repeated across five nested extraction/container representations of the same firmware object. All four occur in the same FFS file:
+
+- FFS file GUID: C118F50D-391D-45F4-B3D3-11BC931AA56D.
+- Raw-section body size: 704,976 bytes; SHA-256: c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842.
+- Offsets in the raw-section body:
+  - 0x95807: AML name ECW2, base 0xFE0D0700.
+  - 0x95AC3: AML name PHM1, base 0xFE0D0700.
+  - 0x95B21: AML name ECWB, base 0xFE0D0700.
+  - 0x966D8: AML name ECBD, base 0xFE0D0700.
+
+The surrounding bytes contain the AML OperationRegion encoding (5B 80), the ASCII region names, the little-endian address, and subsequent field declarations. This identifies an embedded ACPI/AML table containing the same ECW2 declarations—not executable EC firmware or a command-0xC1 consumer.
+
+The body size is exactly the same as the known 704,976-byte DSDT reported in the project inventory. The match to the DSDT is therefore a strong inference; the FFS info.txt metadata was not part of the uploaded scan output, so the file identity should remain labelled as an inference until that metadata or the extracted table header is checked.
+
+The same AML object also contains three ECW1 declarations at raw-section offsets 0x956D6, 0x95A0A, and 0x96861, naming ECW1, PHM0, and ECBD respectively, each based at 0xFE0D0380. This is consistent with the already documented DSDT map.
+
+### Other scan patterns
+
+- No complete 11-byte SPTP payload hit was reported.
+- Five SPTP_payload_last3 hits all refer to the same short suffix (1F F0 14) at nested offsets in FV_MAIN_WRAPPER; they are not a full-payload match and have no demonstrated code/data-flow relationship to SPTP.
+- The generic EC RAM byte-pair patterns produced thousands of matches across hundreds of files and are not discriminating evidence.
+- The high-word fragment 0D FE likewise produces many incidental matches and must not be interpreted as an EC address without the full address or code/data-flow context.
+
+### Evidence assessment update
+
+**Confirmed:** the external BIOS extraction contains an embedded AML object with four declarations based at 0xFE0D0700 (ECW2/PHM1/ECWB/ECBD) and three based at 0xFE0D0380 (ECW1/PHM0/ECBD). The exact ECW2 matches are in a 704,976-byte FFS body inside FV_MAIN_WRAPPER.
+
+**Inferred:** that FFS object is the firmware's embedded DSDT, because its size matches the known DSDT and its bytes contain the same named AML OperationRegions. Verify with the FFS metadata or ACPI table header before treating the FFS identity as confirmed.
+
+**Unknown:** the ECW2 mailbox consumer, implementation of command 0xC1, and meaning of the 11-byte SPTP payload. This raw-byte scan does not identify any of them.
+
+### Next step
+
+Inspect only the small FFS metadata file info.txt for GUID C118F50D-391D-45F4-B3D3-11BC931AA56D and the first 36 bytes of its body.bin (the ACPI table header). This will confirm whether the object is DSDT and avoid another broad scan. If confirmed, the firmware-image copy is corroborative AML evidence; the next consumer search must move to actual firmware code paths or an identified EC firmware image, not count duplicate AML copies as consumers.

@@ -1040,3 +1040,6 @@ Therefore, `0xFFCF2B05` is an indirect method call, not a PEI Services `InstallP
 The nearby call at `0xFFCF2C06` is a different operation: it calls `[PEI Services + 0x20]` with GUID pointer `0xFFCF3D70`, which is the target AMI CMOS Access PPI GUID lookup already identified in the CmosPei analysis. Its success path invokes an interface method at offset `+0xA2`; the lookup itself is a consumer operation, not publication.
 
 **Disposition:** the scanner's `0xFFCF2B05` record is a false positive. This does not change the provider status; the AMI CMOS Access PPI provider remains Unknown.
+
+
+The backup `CmosPei` image (SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`) contains the same object-method call pattern at `0xFF9A4B05` (`call [EDX + 0x18]` after loading the table through `[ESI] -> [ECX]`). It is the corresponding false positive in `FV_BB_BACKUP), not an InstallPpi publication.

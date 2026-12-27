@@ -784,3 +784,21 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 **Detailed evidence:** [Firmware DSDT vs Linux comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), section “Active DSDT disassembly comparison”.
 
 **Next:** correlate the changed raw AML byte ranges with the listed objects and identify the fixup stage. No additional Windows experiment or direct EC write is warranted by this result.
+
+
+## 4.64 Current boot uses no DSDT override archive (2026-12-27)
+
+The current boot inventory identifies kernel `7.3.11-gentoo-dist-k`. Its active GRUB entry loads only `/boot/initramfs-7.3.11-gentoo-dist-k.img`; it does not load `/boot/acpi-override.cpio`. The archive is attached only to the separate custom kernel 7.3.8 entry and contains only `kernel/firmware/acpi/SSDT11.aml`, not a DSDT.
+
+The active DSDT remains a 704,976-byte table at physical address `0x73D5C000`, OEM revision `0x01072009`, SHA-256 `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`. Therefore the previously recorded 68-byte difference between this active table and the BIOS FFS DSDT is not caused by the known custom ACPI override archive in this boot.
+
+**Evidence classification:**
+- **Confirmed:** Running kernel 7.3.11 command line and active GRUB entry do not load the override archive.
+- **Confirmed:** The archive contains SSDT11 only, no DSDT.
+- **Inferred:** Active DSDT initializer/OperationRegion fixups were made before Linux acquired the table.
+- **Unknown:** Exact firmware or other pre-kernel stage responsible.
+
+The active DSDT GNVS initializer is `0x73E57000` / `0x0D1A`; preserve this current-boot value separately from older GNVS runtime notes (`0x73E67000`) until reconciled.
+
+**Detailed evidence:** [DSDT firmware comparison and current boot-path check](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).
+

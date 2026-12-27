@@ -849,3 +849,16 @@ Active Field layout confirms `TPDT) at GNVS+`0x40C` = `0x73E5740C` and `TPDM` at
 Fingerprint `FPTT/FPTM` references are in separate `SPI1.FPNT` and `SPI2.FPNT` devices. Runtime field values and write sites remain unknown. No field writes are recommended.
 
 **Evidence:** [Detailed active DSDT TPD0 and TPME analysis](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-device-and-tpme-context-2026-12-27).
+
+
+## 4.69 AdvancedAcpiDxe GNVS allocation and TPDT/TPDM firmware writes (2026-12-27)
+
+Static analysis of the tracked `AdvancedAcpiDxe` PE image (SHA-256 `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`) found the GNVS allocator and the touchpad-field writer.
+
+At `0xAF98), the module calls the EFI Boot Services slot at offset `0x28` with arguments matching `AllocatePages(AllocateMaxAddress, EfiACPIMemoryNVS, 1, &address)`. It stores the returned pointer in global `0xC4F8` and zeroes `0xD1A` bytes. A separate AML-table fixup branch recognizes the `GNVS` OperationRegion name and writes that same pointer plus length `0x0D1A` into the DSDT OperationRegion descriptor (`0x1472–0x14D0`). This confirms the global pointer is the GNVS base and that the base is dynamically allocated rather than fixed.
+
+At `0x65A5–0x65C5`, the module reads bytes from static data addresses `0xCB38` and `0xCB39` and writes them to `GNVS+0x40C` and `GNVS+0x40D`, respectively. The active DSDT Field layout maps these offsets to `TPDT` and `TPDM`. The same code block populates adjacent touchpad fields `TPDB`, `TPDH`, `TPDS`, `TPLT`, `TPLM`, `TPLB`, `TPLH`, `TPLS`, and fingerprint fields `FPTT/FPTM`.
+
+The current active DSDT snapshot uses GNVS base `0x73E57000`; older notes used `0x73E67000`. Dynamic `AllocateMaxAddress` allocation and AML fixup explain the differing bases across snapshots. The actual source values at `0xCB38/0xCB39` and the call path into the population block remain to be established. This boot-time initializer is not evidence that MyASUS toggling writes TPDT/TPDM.
+
+**Detailed evidence:** [AdvancedAcpiDxe GNVS allocation and touchpad-field writer](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).

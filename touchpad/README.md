@@ -638,3 +638,8 @@ python3 touchpad/tools/scan-pei-installppi-candidates-v2.py \
 ~~~
 
 Upload the JSONL result for reconciliation against previously audited callers and dynamic descriptor paths.
+
+
+### Corrected PEI InstallPpi/ReInstallPpi scan results (2026-12-28)
+
+Reviewed `touchpad/pei-installppi-candidates-v2-20261228.jsonl`: 298 syntactic candidates across 65 module labels / 114 unique images (248 +0x18 InstallPpi-shaped, 50 +0x1C ReInstallPpi-shaped). Six additional image hashes beyond the previous broad scan are in CpuFeaturesPei, CpuMpPei, FspEndOfPei2Peim, FspNotifyPhasePeim, IntelGraphicsPeim, and PcatSingleSegmentPciCfg2Pei; no new CMOS provider was established. 38 inventory images produced no direct candidate rows. The Volume Top File rows were manually classified: four are genuine ReInstallPpi service calls in PEI infrastructure; one +0x18 loaded callback is a false positive. Full detail and limitations are in `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

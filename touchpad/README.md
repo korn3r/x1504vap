@@ -416,3 +416,8 @@ The current FV_FSP_M PeiCore image has four confirmed InstallPpi callers through
 ### RomLayoutPei candidate calls resolved (2026-12-28)
 
 Four unresolved `+0x18` sites in RomLayoutPei call methods on an interface obtained through PEI Services LocatePpi (`+0x20`), not InstallPpi. A separate InstallPpi wrapper candidate at `0xFFFCE980` has no direct call xrefs in the reviewed image. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#romlayoutpei-unresolved-candidate-check-2026-12-28).
+
+
+### Usb4PlatformPei candidates resolved (2026-12-28)
+
+Both unresolved `+0x18` sites in Usb4PlatformPei are interface-method calls: one follows LocatePpi (`+0x20`) and the other operates on an existing interface object. They are not InstallPpi publishers. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#usb4platformpei-unresolved-candidate-check-2026-12-28).

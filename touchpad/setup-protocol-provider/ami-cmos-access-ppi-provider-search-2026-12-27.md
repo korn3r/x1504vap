@@ -4416,3 +4416,22 @@ This is a genuine CmosPei-owned service object whose first three DWORDs structur
 The target-GUID LocatePpi path still invokes +0xA2/+0xB6 through its located pointer. The private object initializer shows that CmosPei uses a larger internal callback structure with those offsets, but does not establish that the located target interface and this locally constructed object are identical or share the same base. The next static step is to trace the exact pointer returned through the LocatePpi output slot into the +0xA2/+0xB6 callsites and compare it with the local object pointer passed to `0xFFCF25DC`.
 
 Evidence status: **Confirmed** — private CmosPei object prefix and callback targets; **Observed** — +0x04/+0x08 routines dispatch through extended object callbacks; **Unknown** — whether these routines implement the exact public AMI Read/Write semantics; **Rejected as provider evidence** — this object is not published under the target GUID by the audited InstallPpi path.
+
+
+## Correction: CmosPei constructor input is the LocatePpi output object (2026-12-28)
+
+A caller/callee trace refines the provenance of the object passed to `0xFFCF2B37`. Its EDX argument at `0xFFCF2C5F` is loaded from the local output slot `[ESP+0x10]` used by the target-GUID LocatePpi call at `0xFFCF2C06`. In the fallback branch, the same slot is first populated by PEI Services slot +0x4C (AllocatePool) and initialized by helper `0xFFCF3BE0`. Thus the object is the LocatePpi output object or an allocated replacement/fallback object, depending on control flow.
+
+On the ordinary successful LocatePpi path with BL=0, `0xFFCF2C1B` invokes [located_object+0xA2] with argument 2 and returns that located pointer. The caller at `0xFFCF270F` receives the pointer in ESI and then invokes extended methods including [ESI+0xAA]. In the alternate construction path, `0xFFCF2C65` initializes the object at the output pointer with the CmosPei callback table described above, then passes it to `0xFFCF25DC`.
+
+This establishes that the +0xA2/+0xAA calls in this CmosPei flow operate on the object returned by LocatePpi (or a replacement object in the alternate path), rather than proving that those offsets belong to an unrelated receiver. The object used by this consumer is larger than the minimal 0x20-byte public AMI interface prefix. The public header may describe only a common prefix or a different source revision; the exact binary ABI remains to be established.
+
+Important branch details:
+- `0xFFCF2BEC` calls PEI Services LocatePpi through slot +0x20 using target GUID pointer `0xFFCF3D70` and an output slot at `[ESP+0x10]`.
+- If LocatePpi returns success and BL=0, the code calls [located+0xA2] with argument 2 and returns the located pointer.
+- In the alternate path, PEI Services slot +0x4C is called with size `0xDC`; after successful allocation and helper `0xFFCF3BE0`, the constructor at `0xFFCF2B37` initializes the resulting object. A separate mode branch can also route the returned object through that constructor.
+- The caller at `0xFFCF270A` passes the mode byte in DL; its value is conditionally set at `0xFFCF2703` after comparing a preceding service status with `0x80000014`. Do not assign a semantic name to this mode byte yet.
+
+This corrects the earlier description of the constructed object as simply a local/context object: its base is the LocatePpi output pointer or an allocated replacement, depending on control flow. It still does not identify the provider. The reviewed CmosPei InstallPpi descriptor remains non-target, and no target-GUID InstallPpi caller has been demonstrated.
+
+Evidence status: **Confirmed** — LocatePpi output-slot data flow into the constructor and later extended-method calls; **Observed** — alternate AllocatePool +0x4C path allocating 0xDC bytes; **Unknown** — exact meaning of BL mode, exact ABI/source relationship to the public AMI header, and the PEIM that initially publishes the target PPI.

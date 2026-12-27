@@ -251,7 +251,7 @@ Archive object:
 - Entry point RVA: `0x1000`
 
 Confirmed code observations:
-1. The isolated `0xC1` byte hit is part of a GUID assembled on the stack at RVA `0x16b8–0x16f9`: `18A3C6DC-48C8-5EEA-A1C1-B53389F98999`. It is not, by itself, evidence of a command-`0xC1` handler.
+1. The isolated `0xC1` byte hit is part of a GUID assembled on the stack at RVA `0x16b8–0x16f9`: `18A3C6DC-5EEA-48C8-A1C1-B53389F98999` (the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID). This is a useful SMM software-dispatch lead, but in the currently recovered control flow the address of this stack-local GUID is not yet traced into a `LocateProtocol`/`Register` call. Therefore it is not yet proof that this image registers a software SMI handler, and it is not evidence of an ECW2 command-`0xC1` handler.
 2. A path at RVA `0x1495–0x14e2` performs indexed I/O through ports `0x70/0x71` (CMOS/RTC index/data ports), selecting indices `0x09` and `0x08` and reading values. This is a separate path from the ECW2 SystemMemory mailbox.
 3. The disassembly uses UEFI protocol interfaces and ASUS-named UTF-16 data (including `AsusManufacturerVersion`, `AsusManufacturerData`, `AsusFirstBootOrder`, and `AsusSetupBackup`). The selected marker scan did not identify `ECW2`, `ECXT`, `WRAM`, `MUEC`, `FE0D0700`, or the known ASUS WMI/SMM GUID strings in this image.
 

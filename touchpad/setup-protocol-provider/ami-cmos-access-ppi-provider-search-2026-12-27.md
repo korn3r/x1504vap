@@ -2373,3 +2373,22 @@ Classification:
 - Unknown: whether any unresolved runtime descriptor in this module uses target GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
 
 Provider remains Unknown. Continue by tracing EBX at 0xFFB51880, EDI at 0xFFB537B9, and the backing object passed as EDI+4 at 0xFFB50F37; compare the corresponding backup paths.
+
+
+### SiInitPreMemFsp: current-image runtime descriptor context refinement (2026-12-27)
+
+Additional current-image caller context confirms the following:
+
+- At 0xFFB4BB89, the code first calls the LocatePpi wrapper at 0xFFB48792 with GUID pointer 0xFFBCE240. If the lookup returns a negative status, it passes descriptor 0xFFBD0740 to the InstallPpi wrapper at 0xFFB4876B. The descriptor carries the same GUID F38D1338-AF7A-4FB6-91DB-1A9C2183570D and interface pointer 0xFFBD0728. This is a confirmed conditional InstallPpi path for that non-target GUID (install only when LocatePpi does not find it).
+- At 0xFFB50F37, the caller passes EDI+4 to the InstallPpi wrapper. The surrounding code shows EDI is a runtime object/structure; the descriptor at EDI+4 has not yet been decoded. The call is a confirmed wrapper invocation, but its descriptor identity and GUID remain unresolved.
+- At 0xFFB51880, the caller allocates 0x70 bytes, initializes an object at EDI+0x10 through helper 0xFFB53898, and constructs a descriptor at EDI: flags 0x80000010, GUID pointer EBX, interface pointer EDI+0x18. The caller function at 0xFFB51813 sets EBX to 0xFFBCE4E0 before this construction. Thus the next static-data decode should read the GUID at 0xFFBCE4E0; the GUID is not yet decoded in the supplied evidence.
+- At 0xFFB537B9, the caller constructs a 0x0C-byte descriptor with flags 0x80000010, GUID pointer EDI, and interface pointer to a separately allocated 0xD58-byte object. The caller function at 0xFFB53748 sets EDI to 0xFFBCE580 before the allocation and descriptor construction. Thus the GUID pointer is statically 0xFFBCE580; its GUID bytes remain to be decoded.
+
+Classification:
+- Confirmed: the conditional path at 0xFFB4BB89 installs the non-target F38D1338-AF7A-4FB6-91DB-1A9C2183570D PPI only after a failed LocatePpi lookup.
+- Confirmed: the runtime descriptor at 0xFFB51880 uses GUID pointer 0xFFBCE4E0 and interface EDI+0x18; GUID value not yet decoded.
+- Confirmed: the runtime descriptor at 0xFFB537B9 uses GUID pointer 0xFFBCE580 and a separately allocated interface; GUID value not yet decoded.
+- Observed: 0xFFB50F37 passes EDI+4 to InstallPpi, but the descriptor contents have not been traced.
+- Unknown: whether either unresolved GUID or the descriptor embedded at EDI+4 is the target AMI CMOS Access PPI.
+
+Next data-only step: decode 16 bytes at current VAs 0xFFBCE4E0 and 0xFFBCE580 using the existing mapped-section reader, then inspect the caller setup leading into 0xFFB50F37 to determine the source and layout of EDI. No Windows reboot or runtime experiment is needed for these static checks.

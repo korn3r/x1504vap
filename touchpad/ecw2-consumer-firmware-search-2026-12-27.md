@@ -162,3 +162,12 @@ The body SHA-256 is c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836
 **Hash distinction:** the known extracted/original DSDT previously recorded in the project has a SHA-256 prefix d7550dfc, whereas this firmware-image DSDT body begins c2b30116. Therefore, do not claim byte-for-byte identity based only on matching length and ACPI OEM identity. The two binaries require a direct comparison to determine whether the difference is limited to checksum/AML content or reflects a different table build.
 
 This confirms that the raw ECW2 hits in Section 6 are declarations in the firmware's embedded DSDT. It does **not** identify an ECW2 mailbox consumer or the implementation of command 0xC1; the firmware scan result remains negative for those targets.
+
+
+## 5. Embedded PE triage follow-up (2026-12-27)
+
+A follow-up pass validated PE structures inside four of the previously identified `unc_data.bin` inputs. It produced 371 PE candidates, including six exact SHA-256 matches to already archived modules in `FV_MAIN_WRAPPER`: `PchInitSmm`, `AsusAppDxeSmm`, `AsusDxeSmmNvram`, `AsusModuleToIntSmmWrapper`, `AsusSampleSmmWrapperPkg`, and `AsusWmiAtkDxeSmmCoreBin`.
+
+The carved candidates were also scanned for literal `ECW2`, `ECXT`, `WRAM`, `MUEC`, `FE0D0700`, and selected GUID text markers. No such ECW2/mailbox marker was reported. This does not improve the handler identification: the negative result is limited to the searched literal encodings and does not exclude binary GUIDs, indirect address construction, or dispatch through another component.
+
+Full offsets, hashes, candidate-count caveats, and the next static-analysis step are documented in [embedded PE triage results](embedded-pe-triage-results-2026-12-27.md).

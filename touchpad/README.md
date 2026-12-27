@@ -549,3 +549,8 @@ The regenerated 102-row output has zero explicit immediate 0x70/0x71 instruction
 ### CmosPei internal service-object initializer identified (2026-12-28)
 
 CmosPei constructs a larger private service/context object at `0xFFCF2B37`, with PEI Services at +0 and callback pointers including +0xA2 and +0xB6. This is not an InstallPpi publication site; the known CmosPei InstallPpi descriptor remains non-target. The initializer provides a concrete lead for resolving the unusual +0xA2/+0xB6 calls, but receiver/object identity against the target LocatePpi result remains unproven. [Instruction-level reconstruction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-internal-service-object-initializer-identified-2026-12-28).
+
+
+### CmosPei private service-object callback layout clarified (2026-12-28)
+
+The local CmosPei object at `0xFFCF2B37` has PEI Services at +0, code pointers at +0x04/+0x08 and further callbacks through +0xBA. Its first fields resemble the public AMI CMOS Access interface prefix, but it is a private/context object passed to the HOB helper, not the target-GUID InstallPpi publication. The +0xA2/+0xB6 LocatePpi receiver identity remains unresolved. [Detailed disassembly analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-private-object-first-three-fields-and-extended-callback-table-2026-12-28).

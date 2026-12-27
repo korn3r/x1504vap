@@ -589,3 +589,8 @@ Upload the JSONL output to `touchpad/cmos-port-descriptor-writers-20261228.jsonl
 ### CmosPei static port-routing table decoded (2026-12-28)
 
 The +0xD6/+0xDA writer scan identified CmosPei itself as the table initializer: count=4, pointer to static `.data` table. The dispatcher skips index 0 (sentinel) and uses three active records: selectors 0x00–0x7F through callback 0xFFCF3ACA (ports 0x70/0x71); 0x80–0xCF and 0xF0–0xFF through callback 0xFFCF3A7B (ports 0x72/0x73). The range 0xD0–0xEF is not covered by these records. This corrects the earlier assumption that the table must be supplied by the target PPI provider. Full decoding and limitations: [CmosPei port-routing table](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmospei-itself-initializes-the-port-routing-descriptor-table-2026-12-28).
+
+
+### CmosPei private selector tables decoded (2026-12-28)
+
+The CmosPei-owned object installed under GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09` has distinct tables at +0x70/+0x74, +0x7C/+0x80, +0x82/+0x86, and per-selector storage at +0x76. The +0x70 list is `0000, 8200, 8208, 8210, 8218, 8220`; +0x82 list is `0000, 0042, 0043, 0044`; the first 17 of 0xAF +0x7C entries are `0000, 0040, 0041, 0047..0054`. The +0x70 lookup feeds a bitfield encoding `(entry >> 3) & 0x1FF` (CMOS byte index) and `entry & 7` (bit offset). These are CmosPei's own object tables, not the incoming `EFI_PEI_CMOS_ACCESS_GUID` provider interface. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-private-object-selector-lookup-tables-decoded-2026-12-28).

@@ -1077,7 +1077,7 @@ MATCHING_PATHS: 14
 
 The uploaded result is `touchpad/raw-firmware-cmos-guid-hits-2026-12-27.jsonl` (SHA-256 of the JSONL file as stored in GitHub is not asserted here; the file content SHA reported by the GitHub API is `e48ca56242bfe796c863ccff5496033f25474687`). All 12 unique matching blobs resolve to:
 
-- The active `FV_BB` and backup `FV_BB_BACKUP` full-volume files and their extracted `body.bin` copies. Each full-volume image contains two EFI-byte-order occurrences at offsets `0x446C4` and `0x63D70`.
+- The active `FV_BB` and backup `FV_BB_BACKUP` full-volume files and their extracted `body.bin` copies. Rechecking the actual full-volume bytes established the two offsets as `0x44724` and `0x63D70`; the earlier `0x446C4` value was an offset/reporting error.
 - `NvramPei` active and backup image bodies/TE section bodies, matching the already-known consumer-side GUID literal.
 - `CmosPei` active and backup image bodies/TE section bodies, matching the already-known consumer-side GUID literal.
 
@@ -1085,6 +1085,23 @@ No additional standalone binary payload or PEIM was found containing the target 
 
 **Interpretation:** Observed: the target GUID occurs in the two known consumer modules and twice in each full FV image. The full-volume offsets have not yet been mapped to their enclosing FFS files/sections, so they must not be counted as independent provider evidence. The raw-tree scan substantially extends the earlier PE/TE scan, but does not rule out runtime GUID construction, split/encoded GUID data, or a provider outside the extracted tree.
 
-### Required follow-up before closing the raw-FV search
+### FFS mapping of both full-FV occurrences (2026-12-27)
 
-Map full-FV offsets `0x446C4` and `0x63D70` to their enclosing FFS files and sections. Dump a small hex window around both offsets from active and backup FV images, and compare the bytes with the extracted `NvramPei`/`CmosPei` payloads. Determine whether these are simply the embedded copies of the already-known PEIM GUID literals or occur in another firmware object.
+The full FV_BB and FV_BB_BACKUP images were rescanned directly. Both contain the target GUID at exactly `0x44724` and `0x63D70`; the earlier reported `0x446C4` is not a GUID match. The active and backup images have identical FFS layout at both locations.
+
+| Full-FV offset | Enclosing FFS range | FFS file name GUID | Section | Offset within section | Module |
+|---|---|---|---|---:|---|
+| `0x44724` | `0x421B0..0x44B2A` | `34CF8D83-7B90-554D-9A4B-A0EF7167B5F4` | `0x12` (TE image), section starts at FFS offset `0x40` | `0x2534` | `NvramPei` |
+| `0x63D70` | `0x621F0..0x64232` | `1AE64F65-DA2E-4947-A76A-56ED7ADE1CBE` | `0x12` (TE image), section starts at FFS offset `0x54` | `0x1B2C` | `CmosPei` |
+
+The TE section body begins four bytes after its section header. Therefore the GUID offsets relative to the TE image bodies are respectively `0x2530` and `0x1B28`, matching the independently scanned extracted TE image section bodies:
+- `NvramPei`: target GUID at TE body offset `0x2530` (active and backup copies).
+- `CmosPei`: target GUID at TE body offset `0x1B28` (active and backup copies).
+
+The FFS file ranges, file-name GUIDs, section types, and offsets are the same in active and backup FV_BB. The FFS file-name GUIDs are recorded as file identifiers; the module association is independently cross-checked against the extracted PEIM directory names and matching TE-body offsets.
+
+**Conclusion:** Confirmed: both raw full-FV occurrences are the embedded consumer-side GUID literals in `NvramPei` and `CmosPei`. They are not additional provider records or standalone firmware data. The raw-FV GUID search is now closed for these two occurrences. This does not exclude runtime GUID construction or a provider whose GUID is not stored as a contiguous literal.
+
+### Corrected raw-scan interpretation
+
+The raw scan JSONL had previously been summarized as reporting full-FV offsets `0x446C4` and `0x63D70`. Direct byte verification shows that the correct offsets are `0x44724` and `0x63D70`. The `0x446C4` location contains unrelated bytes. The JSONL records the scan output as originally uploaded; this report supersedes the earlier offset interpretation.

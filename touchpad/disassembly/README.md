@@ -217,3 +217,5 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 - Manifest schema correction: records use `path`/`relative_path`, not `source_example`/`module`. Earlier zero-result lookups using the latter fields were invalid. The uploaded all-string scan confirms the volume prefix `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/`; see provider-search report for next extraction step.
 
 - FV_BB_AFTER_MEMORY_WRAPPER path structure is `<index> TE image section/body.bin`; the previous suffix matcher omitted the numeric section index. A confirmed example is FwKeyHobPei, SHA-256 `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f`. See provider-search report.
+
+- FV_BB_AFTER_MEMORY_WRAPPER: 29 PE/TE image disassemblies verified present; curated inventory at [provider-search disassembly index](../setup-protocol-provider/fv-bb-after-memory-wrapper-disassembly-index-2026-12-27.md).

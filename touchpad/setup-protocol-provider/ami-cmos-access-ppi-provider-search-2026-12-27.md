@@ -5070,3 +5070,25 @@ The target AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is no
 - **Observed:** no alternate provider has emerged from the corrected initializer scan, private-context scan, or reviewed InstallPpi candidates.
 - **Unknown:** the original allocator/publisher of the interface storage adopted by CmosPei on the `EFI_UNSUPPORTED` path. It may be in an image outside the current PEI inventory, a dynamically constructed descriptor path not yet reconciled, or a component not represented as a separately indexed PEIM.
 - **Next target:** trace the three CmosPei DEPEX GUIDs to their publishers and establish dispatch ordering around CmosPei; separately review remaining unresolved `InstallPpi` candidates only where the service-table base is proven. Do not repeat the target-GUID literal scan or broad numeric-offset aggregation.
+## CmosPei DEPEX publishers resolved; LocatePpi call order corrected (2026-12-28)
+
+The three PPI GUIDs in CmosPei's DEPEX have now been mapped to publishers using the existing PEI InstallPpi inventory and call-site evidence:
+
+| DEPEX GUID | Identity / publisher | Evidence |
+|---|---|---|
+| `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` | `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID`; published by `NvramPei` | NvramPei's two-entry InstallPpi list; descriptor 1 |
+| `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` | PPI published by `ResetSystemPei` | FSP_M `ResetSystemPei` InstallPpi descriptor at `0xFFB38750`, call at `0xFFB38626` |
+| `01F34D25-4DE2-23AD-3FF3-36353FF323F1` | `EFI_PEI_PCD_PPI_GUID`; published by `PcdPeim` | PcdPeim's PEI Services InstallPpi path; confirmed in the existing DEPEX GUID refinement |
+
+Thus CmosPei's declared dispatch dependencies are accounted for. None is the AMI CMOS Access PPI.
+
+### Correction: the entrypoint lookup precedes the EndOfPei callback lookup
+
+The target-GUID lookup at `0xFFCF2C06` is the CmosPei entrypoint's initial `LocatePpi`, called from `0xFFCF2BEC`. The lookup at `0xFFCF25A7` is a later, independent lookup inside EndOfPei callback `0xFFCF2565`, registered only on the `EFI_UNSUPPORTED` boot-mode branch. Earlier report wording that called `0xFFCF25A7` the first target-PPI lookup was inaccurate; use `0xFFCF2C06` for the entrypoint lookup and `0xFFCF25A7` for the EndOfPei callback lookup.
+
+### What this resolves—and what it does not
+
+- **Confirmed:** CmosPei's DEPEX PPI requirements are provided by NvramPei, ResetSystemPei, and PcdPeim.
+- **Confirmed:** target `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is not a DEPEX prerequisite.
+- **Confirmed:** the `BL=1` entrypoint branch performs its target lookup before registering the EndOfPei notification; the callback's own target lookup happens later if that notification is signaled.
+- **Unknown:** the provider/allocator of the pre-existing AMI CMOS Access interface storage that CmosPei adopts when the `BL=1` entrypoint lookup succeeds. The three DEPEX providers are not thereby implicated as the target-PPI provider.

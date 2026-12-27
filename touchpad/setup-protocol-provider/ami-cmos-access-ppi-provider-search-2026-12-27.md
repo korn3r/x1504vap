@@ -528,3 +528,28 @@ The FV_FSP_T and backup volumes contain one unique IA32 TE image body in this ar
 - Confirmed: DxeIpl has an InstallPpi loop that consumes GUID values from a runtime-provided array.
 - Unknown: the complete source and contents of that DxeIpl array are not yet established; the target may only be excluded after tracing its producer and data source.
 - Unknown: target CMOS Access PPI provider remains unidentified.
+
+
+### DxeIpl dynamic GUID path: source-code identification and corrected interpretation
+
+The runtime GUID array path above has now been identified by matching the firmware disassembly to the EDK II implementation:
+
+- MdeModulePkg/Core/DxeIplPeim/DxeLoad.c, function InstallIplPermanentMemoryPpis(), calls ExtractGuidedSectionGetGuidList(), then creates one PPI descriptor per returned GUID. Each descriptor points to the shared mCustomGuidedSectionExtractionPpi interface.
+- MdePkg/Library/PeiExtractGuidedSectionLib/PeiExtractGuidedSectionLib.c defines PEI_EXTRACT_HANDLER_INFO_SIGNATURE as PEHI and the PEI_EXTRACT_GUIDED_SECTION_HANDLER_INFO structure. Its PeiGetExtractGuidedSectionHandlerInfo() locates or creates a GUID HOB keyed by gEfiCallerIdGuid, then exposes the GUID table. ExtractGuidedSectionRegisterHandlers() populates that table with GUIDs for guided-section extraction handlers.
+
+This matches the firmware's observed PEHI signature, HOB lookup, 16-byte GUID table entries, dynamically allocated 12-byte InstallPpi descriptors, and shared interface pointer at 0xFFA83AD0.
+
+The HOB name GUID in this DxeIpl image is 86D70125-BAA3-4296-A62F-602BEBBB9081, which is the DxeIpl FFS file GUID (also the module's caller ID in this build), not a separate provider GUID. The array entries are guided-section format GUIDs registered for the extraction PPI; this path is not a generic mechanism for publishing arbitrary platform PPIs and is not evidence for the CMOS Access PPI provider.
+
+The four occurrences of this DxeIpl code path in the archive are the current and backup FV_BB DxeIpl and FV_FSP_S DxeIpl images. A scan of the .data sections of all 144 unique IA32 TE PEI images found the DxeIpl caller-ID GUID bytes only in those DxeIpl image copies. This is a bounded literal-data result, not a proof about runtime-generated values.
+
+External source cross-checks:
+- EDK II DxeLoad.c: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/DxeIplPeim/DxeLoad.c
+- EDK II PeiExtractGuidedSectionLib.c: https://raw.githubusercontent.com/tianocore/edk2/master/MdePkg/Library/PeiExtractGuidedSectionLib/PeiExtractGuidedSectionLib.c
+
+### Corrected evidence status
+
+- Confirmed: DxeIpl's dynamic InstallPpi loop installs GUID-specific guided-section extraction PPIs using mCustomGuidedSectionExtractionPpi.
+- Confirmed: its PEHI HOB stores the registered guided-section handler GUID table; the HOB is keyed by the DxeIpl caller ID in this image.
+- Not a target-provider candidate: this dynamic loop is the standard DxeIpl guided-section extraction mechanism, not the CMOS Access PPI publication path.
+- Unknown: the target CMOS Access PPI provider remains unidentified.

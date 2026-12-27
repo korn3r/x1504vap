@@ -192,7 +192,7 @@ The presence of these fields does not establish that every corresponding device 
 
 `TPNV` contains 23 fields across 63 bytes, while `ABNV` contains eight fields across 22 bytes. A full word-boundary scan of the checked-in DSDT found each of their FieldUnit names only at its declaration; no DSDT method consumer was found. `HYSS` is also declared as an External in two indexed SSDT disassemblies, but neither file contains an actual field access. Their purpose and external firmware/driver consumers remain unknown. In particular, the `TP` prefix does not establish a touchpad-control role; do not conflate TPNV with the separate GNVS `TPDT/TPDM` configuration or the ATKD touchpad-toggle path.
 
-The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).
+The field-level consumer audit is documented in [DSDT SystemMemory Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md). The firmware byte-scan results and next disassembly step are in [DSDT NVS Firmware-Scan Results](../../touchpad/dsdt-nvs-firmware-scan-results-2026-12-27.md).
 ## 5. Processor and Power-Management Namespace
 
 The processor-related namespace includes the `\_PR_` branch and processor objects such as:

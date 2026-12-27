@@ -4023,3 +4023,28 @@ Classification:
 - **Confirmed:** PlatformInitPostMem publishes the three non-target InstallPpi GUIDs listed above.
 - **Correction:** replace the earlier `5432122D-D034-49D2-A6DE-65A829EB4C74` claim with `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` for pointer `0x135D0`.
 - **Unknown:** target AMI CMOS Access PPI provider remains unidentified.
+
+
+## Full-image partial GUID-field scan prepared (2026-12-28)
+
+The earlier partial-field scan covered only 145 objects with archived `sections/` directories (439 raw section files). Its 16 hits collapsed to the four complete target-GUID copies in current/backup `CmosPei` and `NvramPei`; it did not cover the remaining PE/TE images without section payload directories.
+
+Added `touchpad/tools/scan-pe-te-guid-field-fragments.py` to close that coverage gap by scanning each unique PE/TE `body.bin` referenced by the full extraction manifest. The script:
+
+- groups duplicate/current/backup image records by SHA-256;
+- verifies the on-disk `body.bin` against the manifest hash before scanning;
+- searches the full GUID plus Data1/Data2/Data3/Data4 fragments in EFI little-endian and canonical/network byte order;
+- includes 16-bit subfield fragments to catch separately initialized GUID fields;
+- reports missing sources and hash mismatches separately from verified scan results.
+
+Run command:
+
+```sh
+cd /home/u/code/x1504vap
+python3 touchpad/tools/scan-pe-te-guid-field-fragments.py \
+    --source-root /home/u/code/x1504vap315-all-extract \
+    --manifest FW_DUMP/objdump-archive/manifest.jsonl \
+    --output touchpad/cmos-ppi-guid-field-fragments-20261228.jsonl
+```
+
+This is a candidate-discovery scan, not a provider verdict. Isolated 2-byte matches are expected to be noisy. A hit becomes meaningful only after tracing its use into a GUID structure or a demonstrated InstallPpi descriptor and confirming the interface pointer and registration path. Do not rerun the previous 145-object section scan; the new scan targets the full unique PE/TE body set.

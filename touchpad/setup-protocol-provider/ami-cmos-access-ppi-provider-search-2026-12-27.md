@@ -844,3 +844,36 @@ Evidence classification:
 - Confirmed by DEPEX: NvramPei and CmosPei both require Reset2 PPI.
 - Unknown: the PEIM that publishes Reset2 PPI in this firmware.
 - Unknown: the provider of AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+
+## Reset2 PPI provider identified: ResetSystemPei
+
+The earlier status "Reset2 provider unknown" is superseded by this finding. The provider is the PEIM ResetSystemPei in the FV_FSP_M image family.
+
+Image SHA-256:
+86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf
+
+### InstallPpi evidence
+
+At image address 0xFFB38626, the code calls the PEI Services table entry at offset +0x18 (InstallPpi). Immediately before the call it pushes descriptor address 0xFFB38750.
+
+The descriptor is in the image's .data section:
+- Descriptor address: 0xFFB38750 (data offset 0x6C).
+- Flags: 0x00000010 (EFI_PEI_PPI_DESCRIPTOR_PPI; no terminate-list flag).
+- GUID pointer: 0xFFB386E4.
+- PPI interface pointer: 0xFFB3878C.
+- GUID bytes at 0xFFB386E4: 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 (EFI_PEI_RESET2_PPI_GUID).
+
+This directly establishes that ResetSystemPei publishes the Reset2 PPI. The same image also has a separate code path at 0xFFB38656 that calls PEI Services slot +0x20 (LocatePpi) with the same GUID pointer; this is a consumer/helper path within the same module and does not change the InstallPpi evidence.
+
+### Evidence classification
+
+- Confirmed: ResetSystemPei calls InstallPpi at 0xFFB38626 with descriptor 0xFFB38750.
+- Confirmed: the descriptor's GUID pointer resolves to EFI_PEI_RESET2_PPI_GUID.
+- Confirmed: the descriptor's interface pointer is 0xFFB3878C.
+- Confirmed: this resolves the provider required by the DEPEX expressions in NvramPei and CmosPei.
+- Unknown: the semantic name and exact behavior of the function stored in the published interface have not yet been fully decoded.
+
+### Implication for the original AMI CMOS Access PPI search
+
+Resolving Reset2 only closes the shared architectural dependency in the two DEPEX expressions. It does not identify the provider of AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81, which remains Unknown.

@@ -258,3 +258,60 @@ Inspect the surrounding source ranges directly to recover the containing Device/
 - lines 102750–103160 (two fingerprint-related blocks),
 - lines 143150–143210 (ATKD notification and `TPME`).
 Then resolve the fully qualified namespace path of `TPME` and identify whether its condition is the `_Q0F` method already studied. No runtime writes or hardware experiments are required.
+
+
+## Active DSDT touchpad-device and TPME context (2026-12-27)
+
+Source: `touchpad/ACTIVE_DSDT-context.txt`, extracted from active disassembly `/tmp/ACTIVE_DSDT.dsl`.
+
+### TPD0 initialization and resource selection
+
+The excerpt is inside `Scope (\_SB.PC00.I2C1)`, `Device (TPD0)`, with the full device path also used by its Field/resource references.
+
+**`_INI` behavior:**
+1. For `OSYS < 0x07DC`, call `SRXO(GPDI, One)`.
+2. Populate `INT1 = GNUM(GPDI)` and `INT2 = INUM(GPDI)`.
+3. If `TPDM == Zero`, call `SHPO(GPDI, One)`.
+4. If `TPDM == One`, call `SGRA(GPDI, One)`, `SGII(GPDI, Zero)`, and `GRXE(GPDI, Zero)`.
+5. Only when `TPDT == 0x05`, switch on `TCTP` to choose the touchpad `_HID`. For `TCTP == 0x08`, the selected ID is `ASUP1301`; the branch sets `HID2=One`, I²C address `0x15`, speed `0x00061A80`, and returns Zero. Other listed TCTP values map to other ASUS touchpad IDs.
+
+**`_STA` behavior:**
+- Returns Zero if `TPFG == Zero`.
+- Returns Zero if `TCTP == Zero`.
+- Returns `0x0F` if `TPDT != Zero`.
+- Otherwise returns Zero.
+
+**`_CRS` behavior (for `OSYS >= 0x07DC`):**
+- If `TPDM == Zero`, returns the I²C resource combined with `SBFG` (GPIO interrupt resource).
+- Otherwise, returns the I²C resource combined with `SBFI` (interrupt resource).
+- For `OSYS < 0x07DC`, returns `SBFI` directly.
+
+### Field offsets
+
+The active GNVS Field declaration begins at offset zero. Its explicit `Offset (0x3FA)` is followed by 12 one-byte fields before `TPDT`:
+`APPE`, `SDS0`–`SDSA), `TPLT`, `TPLM`, `TPLB`, `TPLH` (16 bits), and `TPLS` (one byte). Therefore:
+- `TPDT`: GNVS offset `0x40C`, absolute address `0x73E5740C`.
+- `TPDM`: GNVS offset `0x40D`, absolute address `0x73E5740D`.
+
+This arithmetic confirms the previously recorded offsets.
+
+### TPME and the ATKD notification
+
+The active DSDT declares `TPME` as an 8-bit Field member in `Field (EXBU,...)`. `EXBU` is based at `0x73EFEF98). The preceding Field members occupy `0x1A` bytes, so `TPME` is at EXBU offset `0x1A`, absolute address `0x73EFEFB2`.
+
+The supplied context shows the `Case (0x2A)` branch:
+- If `ATKP` is true and `TPME` is true, call `ATKD.IANE(0x6B)`.
+- If `ATKP` is true and `TPME` is false, call `ATKD.IANE(0x6F)`.
+
+The earlier DSDT call-path analysis maps `_Q0F` to `QLIB(0x2A)`; this excerpt supplies the downstream branch behavior for that event. This is a firmware notification selection path. It does not establish that `TPME` itself enables/disables the I²C touchpad or that the notification performs the hardware state change.
+
+### Evidence classification
+
+- **Confirmed (static AML):** `TPDM` selects distinct GPIO setup calls in `TPD0._INI` and distinct interrupt resource templates in `TPD0._CRS`.
+- **Confirmed (static AML):** `TPDT` gates TPD0 presence in `_STA`; when `TPDT==0x05`, `_INI` maps `TCTP` to the I²C HID identity. `TCTP==0x08` maps to `ASUP1301`.
+- **Confirmed (layout):** `TPDT=0x73E5740C`, `TPDM=0x73E5740D), `TPME=0x73EFEFB2` from the active DSDT Field layouts and region bases.
+- **Confirmed (static AML):** `TPME) selects between ATKD notification codes `0x6B` and `0x6F` in Case `0x2A`.
+- **Unknown:** runtime values of `TPDM` and `TPME` during boot or a MyASUS toggle; whether any of these fields are modified at runtime; and whether `0x6B/0x6F` has any effect beyond the notification path.
+- **Not established:** that changing `TPDM` or `TPDT` at runtime is a safe or supported control method. Do not write these fields experimentally.
+
+The fingerprint-reader excerpts are separate devices under `\_SB.PC00.SPI1.FPNT` and `\_SB.PC00.SPI2.FPNT`. Their `FPTT/FPTM` checks choose fingerprint-reader IDs and SPI/GPIO/interrupt resources; they are not touchpad fields.

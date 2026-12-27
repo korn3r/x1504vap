@@ -276,7 +276,7 @@ Detailed evidence and RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embe
 
 ## Adjacent ECW1 window found in AsusSampleSmmWrapperPkg
 
-FFS 495 AsusSampleSmmWrapperPkg reads bytes from SystemMemory base 0xFE0D0380 + index and reads 16-bit values at 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396. These are direct reads from a separate adjacent window, not accesses to ECW2 at 0xFE0D0700. No write to this window or command-0xC1 handling is established. Detailed RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).
+FFS 278 AsusSampleSmmWrapperPkg reads bytes from SystemMemory base 0xFE0D0380 + index and reads 16-bit values at 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396. These are direct reads from a separate adjacent window, not accesses to ECW2 at 0xFE0D0700. No write to this window or command-0xC1 handling is established. Detailed RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).
 
 
 ## Shared ASUS SMM context and two SW SMI handlers

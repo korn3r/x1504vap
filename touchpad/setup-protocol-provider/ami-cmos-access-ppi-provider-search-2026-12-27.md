@@ -439,3 +439,32 @@ This is a confirmed runtime-built InstallPpi descriptor with a static, non-targe
 - Confirmed: AmiTcgPlatformPeiAfterMem publishes GUID 890C2CEF-43C8-4209-A78D-AE14AA1798B4.
 - Confirmed: PlatformInitPostMem dynamically builds and publishes a descriptor for GUID 5432122D-D034-49D2-A6DE-65A829EB4C74.
 - Neither publication matches CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+
+### NvmeRecovery: runtime-built InstallPpi descriptor
+
+Image SHA-256: 3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6.
+
+The module's entry path builds an NVMe recovery interface and a PPI descriptor dynamically:
+
+- At RVA 0x317 it initializes the recovery interface object and sets the interface signature fields to the ASCII marker NVME_REC.
+- At RVA 0x21BD it obtains a 12-byte descriptor buffer, writes flags 0x80000010, GUID pointer RVA 0x23E0, and interface pointer ESI.
+- It passes the descriptor pointer in ECX to the InstallPpi wrapper at RVA 0x228E.
+- The wrapper recovers PEI Services via SIDT / [IDTR.Base - 4] and calls slot +0x18 at RVA 0x22AA.
+- The GUID at RVA 0x23E0 (start of .data) is 6AF31B2C-03BE-46C1-B12D-EA4A36DFA74C.
+
+This is a confirmed dynamically built InstallPpi descriptor, but the GUID itself is static and is not the target CMOS Access PPI.
+
+### Other inspected call patterns in this batch
+
+- FirmwarePerformancePei: the observed PEI Services slot +0x20 call is LocatePpi, not InstallPpi.
+- BiosGuardPolicyOverride and BiosGuardVerifyRomImage: the observed slot +0x20 calls are LocatePpi; slot +0x24 calls are NotifyPpi. No InstallPpi publication was established from the inspected call sites.
+- PcdRecoveryPei and TcgPeiplatform: observed slot +0x24 calls are NotifyPpi registrations. TcgPeiplatform dynamically allocates a 16-byte NotifyPpi descriptor (flags 0x80000020, GUID pointer RVA 0x430, callback RVA 0x30A); this is not InstallPpi.
+- PeiPciePhyFwLoadingInit and Usb4PlatformPei contain calls through unrelated protocol/interface tables at +0x18; the inspected sequences do not establish PEI Services InstallPpi.
+- NvmeRecovery is the confirmed InstallPpi case in this batch and has been decoded above.
+
+### Evidence status
+
+- Confirmed: NvmeRecovery publishes 6AF31B2C-03BE-46C1-B12D-EA4A36DFA74C through InstallPpi; not the target.
+- Confirmed: the listed other slot calls are LocatePpi/NotifyPpi or unrelated interface methods, not proven target publication sites.
+- Unknown: target PPI provider remains unidentified.

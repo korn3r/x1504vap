@@ -1064,3 +1064,27 @@ python3 touchpad/tools/scan-raw-firmware-guid.py \
 ```
 
 A match in a non-PE/TE payload may identify a GUID database or descriptor source that the image-only scan could not see. A hit is not automatically a provider: each result must be mapped back to its containing firmware volume/file and checked for a reference from a PEIM registration path. No hit would strengthen the bounded negative result, but would still not rule out runtime GUID construction.
+## Raw extracted firmware scan results (2026-12-27)
+
+Ran `touchpad/tools/scan-raw-firmware-guid.py` over `/home/u/code/x1504vap315-all-extract`.
+
+```text
+FILES_SCANNED: 7568
+BYTES_SCANNED: 297274646
+UNIQUE_MATCHING_BLOBS: 12
+MATCHING_PATHS: 14
+```
+
+The uploaded result is `touchpad/raw-firmware-cmos-guid-hits-2026-12-27.jsonl` (SHA-256 of the JSONL file as stored in GitHub is not asserted here; the file content SHA reported by the GitHub API is `e48ca56242bfe796c863ccff5496033f25474687`). All 12 unique matching blobs resolve to:
+
+- The active `FV_BB` and backup `FV_BB_BACKUP` full-volume files and their extracted `body.bin` copies. Each full-volume image contains two EFI-byte-order occurrences at offsets `0x446C4` and `0x63D70`.
+- `NvramPei` active and backup image bodies/TE section bodies, matching the already-known consumer-side GUID literal.
+- `CmosPei` active and backup image bodies/TE section bodies, matching the already-known consumer-side GUID literal.
+
+No additional standalone binary payload or PEIM was found containing the target GUID. In particular, this raw-tree scan did not reveal a new candidate publisher.
+
+**Interpretation:** Observed: the target GUID occurs in the two known consumer modules and twice in each full FV image. The full-volume offsets have not yet been mapped to their enclosing FFS files/sections, so they must not be counted as independent provider evidence. The raw-tree scan substantially extends the earlier PE/TE scan, but does not rule out runtime GUID construction, split/encoded GUID data, or a provider outside the extracted tree.
+
+### Required follow-up before closing the raw-FV search
+
+Map full-FV offsets `0x446C4` and `0x63D70` to their enclosing FFS files and sections. Dump a small hex window around both offsets from active and backup FV images, and compare the bytes with the extracted `NvramPei`/`CmosPei` payloads. Determine whether these are simply the embedded copies of the already-known PEIM GUID literals or occur in another firmware object.

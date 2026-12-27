@@ -269,6 +269,6 @@ Detailed disassembly and interpretation: [SMM_INFO candidate and PiSmmCpuDxeSmm 
 
 Instruction-level review of the archived AsusSmmService PE found a structured-message callback dispatcher: it requests a 0x4B-byte buffer, checks buffer[8] == 0xAA and (DWORD at +0x23 & 0xFF00) == 0x9600, then dispatches by two DWORD keys to registered callbacks. It clears the argument fields after dispatch. This is a strong ASUS SMM service lead, but no ECW2/FE0D0700/command-0xC1 connection is established yet.
 
-The AsusWmiAtkDxeSmmCoreBin 0xC1 byte hit is part of GUID 18A3C6DC-48C8-5EEA-A1C1-B53389F98999, not proof of a command handler. The same image has a CMOS/RTC port 0x70/0x71 path, distinct from the ECW2 SystemMemory mailbox.
+The AsusWmiAtkDxeSmmCoreBin 0xC1 byte hit is part of the standard EFI_SMM_SW_DISPATCH2_PROTOCOL GUID 18A3C6DC-5EEA-48C8-A1C1-B53389F98999. This is a useful SMM software-dispatch lead, but the stack-local GUID has not yet been traced into a LocateProtocol/Register call, so handler registration is not yet confirmed. The same image has a CMOS/RTC port 0x70/0x71 path, distinct from the ECW2 SystemMemory mailbox.
 
 Detailed evidence and RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).

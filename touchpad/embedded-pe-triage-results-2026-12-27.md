@@ -88,3 +88,24 @@ The first-pass marker scan reports no `ECW2`, `ECXT`, `WRAM`, `MUEC`, or searche
 ### Next analysis
 
 Inspect the seven unmatched files' PE headers, imports, and printable ASCII/UTF-16 strings before disassembly. Prioritize `0x0A51FA4` and `0x10C0914`; avoid spending time on the four unrelated-looking candidates until their imports or strings suggest a relevant protocol or service. The helper script `tools/inspect-unmatched-pe-candidates.py` performs this bounded triage against the carved files under `/tmp/x1504-pe-triage`.
+
+
+## Follow-up inspection of the seven unmatched candidates
+
+User-provided static inspection output: `x1504-unmatched-pe-inspection.txt`. All seven carved images pass the PE parser and are reported as AMD64 `EFI_BOOT_SERVICE_DRIVER` images. `llvm-readobj` reports no import or export directory entries for these images. Therefore the absence of imports is not a useful basis for identifying their functionality; these firmware images may be statically linked.
+
+Findings from the extracted strings:
+
+- `FV_MAIN_WRAPPER+0x10C0914` (39,424 bytes; SHA-256 `db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01`) contains `EzflashInterface_250509S1` and UTF-16LE `AsusEzflashStatus`. **Observed:** strong evidence of an ASUS EZ Flash-related component; not evidence of ECW2 handling.
+- `FV_NETWORK_WRAPPER+0x458FDC` (4,351,136 bytes; SHA-256 `da6e1a09ba4964a914250edcf56b086df1b978d57c3b666ae95d7d2a5772d237`) contains extensive Realtek WLAN/UEFI source and function strings, including `RtkUndiDxe`, `WifiProtocol_*`, `LoadBiosSarTablefromACPI`, `ACPIProfile`, `PowerSaveMode`, WLAN GPIO/power control, and Bluetooth mailbox strings. **Inferred:** Realtek WLAN UEFI/Option ROM component; unrelated to the target ECW2 mailbox absent contrary code evidence.
+- `FV_NETWORK_WRAPPER+0x42F504` (160,096 bytes; SHA-256 `c1a17e69ac9425fcd93c2fad39333ca4a65ff18c4bb404194a7588b1ca72d2f8`) contains `RtkSupDriverEntryPoint` and `supplicant-driver/SupProtocol.c`. **Inferred:** Realtek supplicant protocol driver.
+- `FV_MAIN_WRAPPER+0x0A2877C` (160,320 bytes; SHA-256 `4a439278baa7b88adfcfe5ad6804bf9332c2759440d63142cb070100351a4d0c`) contains UTF-16LE `Save RealManage Configuration to NvRam` and device-information strings. **Unknown:** exact product/module identity and protocol role; likely management/configuration-related, but this is not confirmed.
+- `FV_MAIN_WRAPPER+0x0A51FA4` (110,464 bytes; SHA-256 `690c6c6db7bb62240f7d53119ef51514cf927bf922cf5cc7427ab8aa44d8fd29`) contains only generic EDK2 `UefiDevicePathLib` source-path and device/protocol error strings among the selected strings. The earlier priority based on proximity to SMM modules is not supported by this content.
+- `FV_MAIN_WRAPPER+0x0A1782C` (18,752 bytes; SHA-256 `7b69ef6a08f9011cf0852c1f43469d7ed426fcbd3ddfc982216ca03bea4dfc04`) contains only generic `Device Error` and `Protocol Error` strings in this scan.
+- `FV_MAIN_WRAPPER+0x0E92DCC` (40,960 bytes; SHA-256 `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa`) contains the string `SMM_INFOH9` at file offset `0x4DF4`. **Observed:** one SMM-related marker. **Unknown:** whether it is a module name, debug label, data tag, or functional SMM association. The PE subsystem is still `EFI_BOOT_SERVICE_DRIVER`; the marker alone does not establish an SMM driver or SMI handler.
+
+### Updated priority
+
+The earlier SMM-core-neighborhood candidate at `0x0A51FA4` is no longer the leading candidate based on available content. The only unmatched image warranting focused reverse engineering for an SMM lead is `0x0E92DCC`, because of `SMM_INFOH9`. Added `tools/disassemble-smm-infoh9-candidate.py` to verify its SHA-256 and produce a full static disassembly to `/tmp/x1504-smm-infoh9-disassembly.txt`. This is a read-only offline step; no reboot or firmware execution is required.
+
+The `0x10C0914` ASUS EZ Flash image can be deprioritized for the ECW2 investigation. The Realtek network images should also be excluded from this investigation unless future evidence directly links them to the target SystemMemory mailbox.

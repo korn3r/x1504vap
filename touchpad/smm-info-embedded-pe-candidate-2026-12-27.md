@@ -107,3 +107,34 @@ python3 touchpad/tools/scan-intel-isrd-guid-candidates.py \\
 ```
 
 Upload `summary.json` and `hits.jsonl` to `touchpad/ISRD-GUID-scan-20261227/`. The scan is read-only and searches stored bytes and path names; it does not decompress nested archives.
+
+
+## Follow-up: firmware GUID inventory (2026-12-27)
+
+A read-only stored-byte/path scan of the extraction tree completed:
+
+- Files scanned: 11,399
+- Bytes scanned: 298,619,410
+- Unreadable files: 0
+- Hits: 63
+- Nested archives were not decompressed by this scan.
+
+The scan found the following exact firmware file/protocol identifiers in the same FV_MAIN_WRAPPER extraction hierarchy:
+
+| Identifier | GUID | Evidence |
+|---|---|---|
+| PiSmmCpuDxeSmm | `A3FF0EF5-0C28-42F5-B544-8C7DE1E80014` | FFS extraction directory `274 PiSmmCpuDxeSmm`, GUID in its header and PE32 image section |
+| PpamPlatformSmm | `91D211BF-37C2-495A-8DF7-9546BD2555C0` | FFS extraction directory `248 PpamPlatformSmm`, GUID in its header and path metadata |
+| DgrReleaseSps | `7134E3EE-7FA6-4489-87A7-AE38984EAED8` | FFS extraction directory `436` |
+| DgrReleaseSpsSmmEntryPoint | `7C7D635B-8B9C-463C-9F7F-91F60906848F` | FFS extraction directory `437`; also referenced from PiSmmCpuDxeSmm image data |
+| SmmResourceConfigProtocol | `A37FC2D2-822D-4A63-9C42-BEB1D6EE8539` | GUID appears in both PpamPlatformSmm and PiSmmCpuDxeSmm image data |
+
+This confirms the firmware contains the Intel ISRD/SMM-related components and identifiers anticipated by the SMM_INFO record analysis. The strongest direct relationship is that the PiSmmCpuDxeSmm PE image data contains references to the SPS entry-point GUID, SPS payload GUID, and SmmResourceConfigProtocol GUID.
+
+**Identity caveat:** the scan does not yet prove that the separately carved 40,960-byte PE at FV_MAIN_WRAPPER offset `0x0E92DCC` is the PE image in FFS `274 PiSmmCpuDxeSmm`. The two must be compared by exact SHA-256 and/or PE section/image metadata. Until then, classify the candidate as an ISRD-compatible SMM_INFO consumer strongly associated with the PiSmmCpuDxeSmm/SPS subsystem, not as conclusively identified PiSmmCpuDxeSmm.
+
+The scan outputs are preserved in `touchpad/x1504-isrd-guid-scan/summary.json` and `touchpad/x1504-isrd-guid-scan/hits.jsonl`.
+
+### Next verification
+
+Compare the candidate's SHA-256 and size against the extracted FFS 274 files, especially `PiSmmCpuDxeSmm/body.bin` and `PiSmmCpuDxeSmm/1 PE32 image section/body.bin`. Also record the sizes/hashes of FFS 248, 436, and 437. This is a local read-only comparison; no firmware/runtime experiment is required.

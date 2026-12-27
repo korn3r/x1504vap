@@ -5131,3 +5131,35 @@ The previous correction identified the service as `RegisterForShadow` but retain
 - **Unknown:** whether the first invocation actually passed the CMOS capability gates and installed the target PPI on the user's boot; whether a separate provider exists for other boot paths.
 
 References: [PI Specification 1.9 RegisterForShadow()](https://uefi.org/specs/PI/1.9/V1_Services_PEI.html#registerforshadow); [UEFI Specification status-code table](https://uefi.org/specs/UEFI/2.10/Apx_D_Status_Codes.html).
+## Correction: CMOS 0x8D bit 7 is not an InstallPpi publication gate (2026-12-28)
+
+A control-flow re-read of `0xFFCF26C7` corrects the earlier claim that missing flag `0x80000` or `0x20000` returns `EFI_UNSUPPORTED` before publication. The conditional branches at `0xFFCF2764` and `0xFFCF2776` both target `0xFFCF27AE`, not the function's failure return block.
+
+### Actual control flow
+
+- `+0xAA(0x08)` false at `0xFFCF2737` branches to `0xFFCF283C`, which returns `EFI_UNSUPPORTED` (`0x80000003`).
+- `+0xAA(0x02)` true at `0xFFCF274A` takes the early success return at `0xFFCF274E`; this is the existing-interface/reuse fast path.
+- If `0x02` is false, `+0xAA(0x80000)` is tested. A false result branches to `0xFFCF27AE`; it does not return.
+- `+0xAA(0x20000)` is then tested only if the previous test was true. A false result also branches to `0xFFCF27AE`; it does not return.
+- If both are true, the code may call `+0x9A` when `0x10` and `0x10000` are both true, then calls `+0xB6(0)`.
+- Both paths converge at `0xFFCF27AE`, where `+0xAE(0x1080)` selects whether to run the additional `+0x88` helper path. If that path is skipped, execution goes directly to `0xFFCF2819`.
+- If the `0x1080` test is true, the code calls `+0xAA(0x80)`, `+0xAA(0x1000)`, and `+0xAA(0x80000)`. Only the last result is tested at `0xFFCF27E3`; the earlier results are overwritten. Depending on that final result and `0x40000`, the code calls `+0x88(8)` or `+0x88(4)`. If the final `0x80000` test is false, it calls `+0x88(4)`.
+- All these paths converge at `0xFFCF2819`, then call the `+0x20` publication callback at `0xFFCF281A`. The callback submits the target descriptor to PEI Services `InstallPpi`.
+- Only after the callback returns does the caller test flag `0x01` at `0xFFCF281D–0xFFCF283A`. The callback sets `0x01` on nonnegative InstallPpi status; otherwise it sets `0x04` and clears `0x01`. The final status is success if `0x01` is set, otherwise `EFI_UNSUPPORTED`.
+
+### Consequence for a fresh local CmosPei object
+
+The local allocation is zero-filled, then initialized by constructor and callback arrays:
+
+| CMOS index 0x8D bit 7 | Fresh-object flags relevant here | Pre-InstallPpi path |
+|---|---|---|
+| 1 | `0x80000=1`, `0x80=0`, `0x1000=0`; `0x10`, `0x10000`, `0x20000`, `0x40000`, `0x08` are set | `+0xAE(0x1080)` is false; skips `+0x88`; proceeds to InstallPpi |
+| 0 | `0x80000=0`, `0x80=1`, `0x1000=1`; `0x10`, `0x10000`, `0x20000`, `0x40000`, `0x08` are set | `+0xAE(0x1080)` is true; final `+0xAA(0x80000)` is false; calls `+0x88(4)`; then proceeds to InstallPpi |
+
+Thus, for the freshly initialized fallback object, both CMOS bit-7 states reach the `InstallPpi` callback. The bit selects a different pre-publication helper path; it does not decide whether InstallPpi is attempted. Actual publication success still depends on the InstallPpi service result and the callback's flag update.
+
+### Superseded statements
+
+The earlier sections titled `CmosPei publication gate: boot-mode branch and object-flag conditions`, `CmosPei publication-gate flag provenance re-audit`, `CmosPei capability callback arrays decoded`, and `CmosPei secondary CMOS-status flag pair (0x80 / 0x1000)` contain provisional descriptions that called `0x80000` and `0x20000` mandatory publication gates or said the `+0x88` path is unreachable on a fresh object. Those specific claims are superseded by this control-flow correction. The callback-array provenance and CMOS bit-7 mapping remain valid.
+
+Evidence: branch targets `0xFFCF2764–0xFFCF2778`; `0x1080` branch and +0x88 calls `0xFFCF27AE–0xFFCF2818`; publication callback and final flag test `0xFFCF2819–0xFFCF283A`; InstallPpi callback `0xFFCF2AF6–0xFFCF2B32`.

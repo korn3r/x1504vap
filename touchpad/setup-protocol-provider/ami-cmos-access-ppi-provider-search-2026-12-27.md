@@ -4377,7 +4377,7 @@ Evidence status: **Observed** — 102 result rows, zero explicit immediate 0x70/
 
 ## CmosPei internal service-object initializer identified (2026-12-28)
 
-The corrected initializer inventory surfaced a function-local, contiguous structure initializer in the current CmosPei image. This is materially stronger than whole-image slot aggregation, but it is an internal CmosPei object, not evidence that CmosPei publishes the target AMI CMOS Access PPI.
+The corrected initializer inventory surfaced a function-local, contiguous structure initializer in the current CmosPei image. At that stage, the initializer alone did not prove target-GUID publication. A later descriptor/data-flow trace (section `CmosPei dynamically publishes EFI_PEI_CMOS_ACCESS_GUID through its local implementation path`) establishes that the same object contains and installs a target-GUID descriptor.
 
 Current image SHA: `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`; corresponding backup image SHA: `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`.
 
@@ -4541,7 +4541,7 @@ The selector lookup helper `0xFFCF2D79` searches the +0x70 WORD table for an exa
 
 The +0x7C and +0x82 tables are used as exact-value membership lists by helpers `0xFFCF307E` and `0xFFCF354B`; do not assign semantic names to these entries yet. Notably, this CmosPei-owned table does not contain selector `0x8238`; the earlier `0x8238` selector list embedded in the separate GUID HOB is a different data structure and must not be conflated with this table.
 
-This analysis describes CmosPei's own installed PPI/private state. It is not evidence that CmosPei publishes `EFI_PEI_CMOS_ACCESS_GUID`, nor does it identify the provider located under that GUID.
+This selector-table analysis describes CmosPei-owned private state and, by itself, does not prove publication. The separate target-GUID descriptor and InstallPpi callback are established in the later dynamic-publication trace below.
 
 Evidence status: **Confirmed** — constructor pointer/count assignments, static WORD arrays and contents listed above, lookup behavior, bitfield encoding, and use of the +0x76 per-selector store. **Unknown** — semantic labels for the selector membership sets and the meaning of the single nonzero +0x76 entry.
 
@@ -4585,9 +4585,9 @@ The routine beginning at 0xFFCF2BEC calls PEI Services LocatePpi (slot +0x20) wi
 - On a successful LocatePpi with its mode byte clear, it uses the returned object and sets an extension flag through [object+0xA2]; it does not run the local constructor.
 - On a path that requires local initialization, it calls constructor 0xFFCF2B37 and then initializes the CmosPei-specific tables with 0xFFCF25DC.
 - When the relevant LocatePpi attempt fails in the non-forced path, the code allocates a 0xDC-byte object through PEI Services slot +0x4C and initializes that allocation locally.
-- The constructor is therefore a local implementation/adapter path used by CmosPei; it is not a newly discovered InstallPpi publication under the target GUID.
+- The constructor is a local implementation/adapter path used by CmosPei. The subsequent setup routine `0xFFCF25DC` also initializes a second, dynamic PPI descriptor at object +0x48 for the target GUID; its publication callback is documented below.
 
-CmosPei's only previously decoded InstallPpi descriptor remains GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09, with its interface field cleared to NULL. No target-GUID InstallPpi publication has been found in CmosPei.
+CmosPei's previously decoded static InstallPpi descriptor remains GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09, with its interface field cleared to NULL. This static descriptor is separate from the dynamic target-GUID descriptor.
 
 ### Consequence for provider search
 
@@ -4614,9 +4614,7 @@ The uploaded `touchpad/ami-cmos-interface-clusters-20261228.jsonl` contains 47 i
 
 **Observed:** Across the 47 emitted image records, the only strong seven-field AMI-prefix initialization is the known CmosPei local constructor (current and backup copies). The one additional register-at-+0 / immediate-method-address pattern is a cryptographic false positive.
 
-**Not found in this scan:** A second AMI-compatible constructor that can be traced to an `InstallPpi` descriptor for `EFI_PEI_CMOS_ACCESS_GUID`. No new provider candidate is established. This remains a bounded negative result: the scanner only recognizes direct MOV writes in a 0x200-byte sliding address window and can miss copied templates, split initialization, helper-based writes, or descriptors assembled through other mechanisms.
-
-The target PPI publisher therefore remains **Unknown**. The CmosPei constructor is confirmed as a local adapter/fallback path, not evidence that CmosPei publishes the target PPI. The next useful path is to inspect PEIMs that may initialize or copy a descriptor/interface through helper routines and trace those objects into genuine PEI Services `InstallPpi` calls; do not repeat broad exact-GUID or generic offset scans.
+**Scope of this scan:** The cluster scan did not itself connect the CmosPei object to its embedded target-GUID descriptor because the descriptor fields are initialized in a separate routine. The later call-chain trace below closes that gap. The scanner's bounded limitations remain: it recognizes direct MOV writes in a 0x200-byte sliding address window and can miss copied templates, split initialization, helper-based writes, or descriptors assembled through other mechanisms.
 
 
 ## Corrected PEI inventory coverage gap and rescan preparation (2026-12-28)
@@ -4669,3 +4667,44 @@ No newly reviewed row establishes an `InstallPpi` or `ReInstallPpi` publication 
 ### Next inspection priority
 
 The remaining no-hit images include vendor/platform modules such as `EnhancePeiVariable`, `TpvPei`, `RomDataMigration`, `PlatformConfigTool`, and `AsusTopSwapPeiFaultTolerance`, plus numerous small stubs and BIOS Guard components. Prioritize the larger vendor modules for helper-mediated PEI service wrappers, interface copies, and dynamically assembled descriptors. Do not treat raw +0x18/+0x1C structure accesses as PEI Services without receiver provenance.
+
+
+## CmosPei dynamically publishes EFI_PEI_CMOS_ACCESS_GUID through its local implementation path (2026-12-28)
+
+This section supersedes earlier provisional statements that CmosPei only constructs a local adapter and does not publish the target GUID. A second, dynamically built descriptor and its actual PEI Services `InstallPpi` call are now traced end-to-end.
+
+### Descriptor construction
+
+- Target GUID constant: `0xFFCF3D70`, already decoded as `CCBF2786-CD6C-4308-BDFA-625870CEBF81` (`EFI_PEI_CMOS_ACCESS_GUID`). The same pointer is passed to target-GUID `LocatePpi` at `0xFFCF25A7` and `0xFFCF2C06`.
+- Setup routine: `0xFFCF25DC`, with `EBX = ECX = local CMOS-access object` and `EDX = 0xFFCF3D70`.
+- The routine writes an embedded PPI descriptor into the object:
+  - object +0x48: flags `0x80000010`;
+  - object +0x4C: GUID pointer `0xFFCF3D70`;
+  - object +0x50: interface pointer = object base (`EBX`).
+- Flags `0x80000010` match a PPI descriptor with PPI and terminate-list bits set.
+- This descriptor is distinct from the separate static descriptor at `0xFFCF3DDC` for GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, whose interface field is NULL.
+
+### Publication callback and actual call site
+
+- The AMI-compatible object constructor at `0xFFCF2B37` stores `0xFFCF2AF6` at object +0x20.
+- Callback `0xFFCF2AF6` obtains the PEI Services pointer from object +0, forms descriptor pointer `object + 0x48`, and calls `[Services + 0x18]` at `0xFFCF2B05` (InstallPpi). It returns the InstallPpi status and updates object flags based on success/failure.
+- Caller `0xFFCF281A` invokes this callback through `[ESI + 0x20]`, with `ESI` holding the CMOS-access object returned by `0xFFCF2BEC`.
+- The callback is reached after the caller's flag/capability checks. Do not assign semantic names to those flag bits yet; the exact gate conditions are preserved in disassembly around `0xFFCF2724–0xFFCF281A`.
+
+### Object acquisition and control flow
+
+- `0xFFCF2BEC` first calls PEI Services `LocatePpi` (+0x20) for the target GUID at `0xFFCF3D70`.
+- If a local object must be initialized, the routine allocates `0xDC` bytes through PEI Services `AllocatePool` (+0x4C) at `0xFFCF2C47`, calls initializer `0xFFCF3BE0`, then calls the AMI-prefix constructor `0xFFCF2B37` at `0xFFCF2C65` and descriptor/setup routine `0xFFCF25DC` at `0xFFCF2C6E`.
+- The caller at `0xFFCF26C7` obtains boot-mode state through PEI Services +0x74, calls `0xFFCF2BEC`, and on the non-notify path performs the object flag checks before invoking object +0x20 at `0xFFCF281A`.
+- The same +0x20 callback can be present on a previously located compatible object; therefore the precise runtime branch depends on whether LocatePpi returned an existing interface or the local allocation path was taken. The local allocation path is independently confirmed to build the target descriptor and route it to InstallPpi.
+
+### Evidence classification
+
+- **Confirmed:** target GUID pointer is used in LocatePpi; the same pointer is stored in the embedded descriptor; descriptor flags and interface pointer are initialized; object +0x20 points to the InstallPpi callback; callback passes object+0x48 to PEI Services InstallPpi; caller invokes that callback.
+- **Confirmed:** CmosPei contains a local implementation path that can publish `EFI_PEI_CMOS_ACCESS_GUID` dynamically. This is not merely an AMI-shaped private object.
+- **Observed:** publication is gated by surrounding object flags/capability checks and boot-mode path. The exact semantic meaning of each flag remains unknown.
+- **Unknown:** whether the runtime path on a particular boot takes the local allocation branch or uses a pre-existing compatible PPI. Static disassembly proves the conditional publication path, not that it was exercised on the user's particular boot.
+
+### Corrected conclusion
+
+CmosPei is now a **confirmed conditional publisher** of `EFI_PEI_CMOS_ACCESS_GUID` through its local implementation path. The earlier conclusion that the provider remained Unknown is superseded. The separate static PPI GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09` remains unrelated and must not be conflated with the dynamically installed target GUID.

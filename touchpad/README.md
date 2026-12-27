@@ -66,11 +66,15 @@ Before and after the MyASUS OFF action, these PnP/HID entries remained present w
 
 This shows that the observed OFF state was not accompanied by removal of these PnP entries. It does not identify the layer that suppresses touchpad input.
 
+## Additional WMI0 EC mailbox bridge
+
+A separate static AML path was identified: WMI0 `WM05 → WMIG → WGLN → MF30 → EC01 → ECXT`. The `MF30` selector `0x30/1` forwards a caller-supplied EC command plus five arguments to `ECXT` and copies the response bytes back. This is a generic mailbox bridge, distinct from the confirmed ATKD `DEVS → SPTP(2)` touchpad path. No Windows caller or runtime invocation of WM05 has been established. See [WMI0 MF30 / EC01 bridge analysis](wmi0-mf30-ecxt-bridge-2026-12-27.md).
+
 ## Next investigation
 
-1. Trace the successful `DEVS` call through the driver/WMI provider into the AML `WMNB` handler and `SPTP(2)`.
-2. Decode the 11-byte payload written at `0x0470–0x047A`; compare it with the other `0xC1` call sites (`C1MD` and EC Query `_Q14`).
-3. Determine whether the toggle state is stored in the EC, applied to the I2C-HID device, or enforced at another firmware/input layer.
+1. Perform a read-only Windows `root/WMI` inventory for a class exposing `WM05`, and inspect its method parameter metadata.
+2. Determine whether any Windows service or driver invokes the WMI0 GUID `69142400-C6A3-40FA-BADB-8A2652834100`; do not assume it is MyASUS.
+3. Decode the 11-byte payload written at `0x0470–0x047A`; compare it with the other `0xC1` call sites (`C1MD` and EC Query `_Q14`).
 4. Develop a Linux-side implementation only after identifying a safe, supported interface; do not write EC addresses directly based only on the current AML observation.
 
 ## Evidence labels

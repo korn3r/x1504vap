@@ -30,14 +30,10 @@ def parse_descriptor_immediate(context, call_address):
 
     prior = lines[max(0, call_index - 6):call_index]
 
-    # Common form: push descriptor; push PEI_SERVICES; call [services+0x18].
-    for line in reversed(prior):
-        m = re.search(r"\bpush\s+(?:0x)?([0-9a-f]+)\s*$", line, re.I)
-        if m:
-            return int(m.group(1), 16), "push_immediate"
-
     # AMI form: write descriptor argument to [ESP], then push PEI_SERVICES.
     # At call time the descriptor is the second stack argument, at [ESP+4].
+    # Check this before PUSH immediates so unrelated earlier scalar arguments
+    # cannot be mistaken for the descriptor.
     for i in range(len(prior) - 2, -1, -1):
         store = prior[i]
         push = prior[i + 1]
@@ -47,6 +43,12 @@ def parse_descriptor_immediate(context, call_address):
         )
         if m and re.search(r"\bpush\s+(?:e[a-z]{2}|r[a-z0-9]+)\s*$", push, re.I):
             return int(m.group(1), 16), "stack_slot_store"
+
+    # Common form: push descriptor; push PEI_SERVICES; call [services+0x18].
+    for line in reversed(prior):
+        m = re.search(r"\bpush\s+(?:0x)?([0-9a-f]+)\s*$", line, re.I)
+        if m:
+            return int(m.group(1), 16), "push_immediate"
 
     return None, None
 

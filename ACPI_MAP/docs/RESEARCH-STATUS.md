@@ -1055,3 +1055,21 @@ Two distinct software-SMI registrations are now confirmed:
 - AsusSmmService registers SW SMI 0xAA with handler RVA 0x1658 via EFI_SMM_SW_DISPATCH2. The handler parses the 0x4B-byte shared buffer, checks byte +0x08 == 0xAA and a 0x96xx tag at +0x23, then dispatches registered callbacks.
 
 This confirms the shared ASUS EXBU protocol provider and duplicate publisher, as well as two distinct software-SMI registrations. The uploaded scan found 12 candidate images with the shared GUID and no literal ECW2 base `0xFE0D0700`; computed or indirect access remains possible. It does not yet prove that Windows/MyASUS invokes either SMI or that any callback reaches ECW2 / ECXT command 0xC1. Full evidence: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md) and [EXBU protocol/field map](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+## 4.86 DSDT ATKD.MWGF → ASMI → SMI 0xAB path (2026-12-27)
+
+**Status:** Confirmed static DSDT-to-SMM request path. The exact Windows/WMI caller remains unknown.
+
+- DSDT global EXSI is initialized to 0xAB.
+- Under Scope (_SB), WSMI is a SystemIO OperationRegion at 0xB2; WSCP is its first byte.
+- \_SB.ASMI(Arg0) writes ALPR=Arg0 to the auxiliary EXBU NVS block, writes EXSI (0xAB) to WSCP, then returns ALPR.
+- \_SB.ATKD.WMNB dispatches selector 0x4647574D (MWGF) to MWGF(IIA0, IIA1, Local0).
+- MWGF Device ID 0x00010016 calls OFBD(Arg1); if nonzero, sets FSMI=1 and calls \_SB.ASMI(Arg1).
+- MWGF Device ID 0x0006001F sets FSMI=2 and calls \_SB.ASMI(Zero).
+- FFS 277 AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB. Its handler reads FSMI at EXBU +0x0E and ALPR at +0x0F; selector 1 enters helper RVA 0x10FC, selector 2 enters 0x12B0.
+
+This is a distinct DSDT WMI-to-SMI route from the SMI-0xAA generic DSTS/DEVS fallback. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly found no literal MWGF, 0x00010016, or 0x0006001F; this is bounded to those artifacts. The exact Windows/WMI client and semantic names of these two Device IDs remain Unknown.
+
+A separate root-scope \\ASMI writes SMCM=0xCE; it is not \\_SB.ASMI. The root DBGR call to ASMI(0xCF) is a separate path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable. No ECW2 0xFE0D0700 or ECXT command 0xC1 access has been identified in this MWGF/SMI-0xAB path.
+
+**Detailed evidence:** [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md) and [ASUS SMI 0xAA/0xAB callback research](../research/asus-smm-fanoverboost.md).

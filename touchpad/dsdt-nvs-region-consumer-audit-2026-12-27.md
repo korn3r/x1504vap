@@ -169,3 +169,12 @@ The 55 generated iASL outputs (7 SSDTs from FFS 289, 7 from FFS 290, and 41 from
 The scanner's historical pattern labels such as `TPNV_field_MXD2` mean only that the four ASCII bytes for a TPNV-declared member were found. They do not encode AML namespace ownership. The iASL output is the evidence for the actual consumer path.
 
 **Updated interpretation:** TPNV is used as a graphics/PEG configuration block by at least some firmware SSDT variants. No evidence connects it to the I2C touchpad or the ATKD touchpad-toggle path. Which variant is loaded and who writes its values remain unknown.
+
+
+### Complete active-table scan (2026-12-27; boot without ACPI overrides)
+
+The user scanned all 13 live SSDTs from `/sys/firmware/acpi/tables` after confirming that the kernel booted without ACPI overrides. The scan tested all 23 TPNV member names against the complete iASL DSL outputs.
+
+**Result:** zero executable AML matches across SSDT1–SSDT13. SSDT6 contains five `External` declarations (`DEID`, `HYSS`, `P0DL`, `P1SN`, `VEND`) and no actual AML access. The active DSDT scan also found no consumers.
+
+Therefore, no active DSDT/SSDT AML consumer of TPNV has been identified in this boot. The graphics/PEG consumers previously found in FFS 289/290/439 are in alternative firmware SSDT variants that are not present in the current live SSDT set. Non-AML consumers (SMM or native drivers) and the TPNV writer remain unknown.

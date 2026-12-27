@@ -176,8 +176,10 @@ The active DSDT context confirms that `TPDT` gates TPD0 presence and selects the
 
 ### AdvancedAcpiDxe GNVS initializer (2026-12-27)
 
-The BIOS `AdvancedAcpiDxe` module allocates one page as `EfiACPIMemoryNVS`, stores the pointer, and patches the DSDT `GNVS` OperationRegion address/length. The same pointer is used to write the `TPDT` and `TPDM` bytes at offsets `0x40C/0x40D) from module data addresses `0xCB38/0xCB39`. The current active GNVS base is `0x73E57000); earlier snapshots used `0x73E67000`, consistent with dynamic allocation. Source-byte values remain to be extracted. See [detailed firmware analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).
+The BIOS `AdvancedAcpiDxe` module allocates one page as `EfiACPIMemoryNVS`, stores the pointer, and patches the DSDT `GNVS` OperationRegion address/length. The same pointer is used to write the `TPDT` and `TPDM` bytes at offsets `0x40C/0x40D` from module data addresses `0xCB38/0xCB39`. The current active GNVS base is `0x73E57000`; earlier snapshots used `0x73E67000`, consistent with dynamic allocation. The source globals are in writable `.data` and their raw bytes are zero; this does not establish their runtime values. See [detailed firmware analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).
 
 ### AdvancedAcpiDxe source globals inspected (2026-12-27)
 
 The source operands used by the GNVS population block are in writable `.data`, not `.rdata`. The raw PE bytes at `0xCB38` (`TPDT` source), `0xCB39` (`TPDM` source), the inspected adjacent `0xCB30–0xCB60` range, and global pointer slot `0xC4F8` are zero in the extracted image. This does **not** prove that runtime GNVS `TPDT/TPDM` are zero: the writable globals may be initialized before the copy block executes. Their runtime initialization and the block's call path remain unknown. See [detailed source-data inspection](dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-source-data-inspection-2026-12-27).
+
+A prior runtime GNVS capture reports `TPDT=0x05` and `TPDM=0x00`, so the zero raw-image source bytes are not the final runtime values. Runtime initialization or a later GNVS writer remains to be identified.

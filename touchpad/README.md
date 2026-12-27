@@ -686,3 +686,6 @@ A full scan of immediate mask-0x02 operations shows that CmosPei sets this flag 
 ### CmosPei EndOfPei callback and upstream PPI lookup (2026-12-28)
 
 The first CmosPei target-PPI lookup at `0xFFCF25A7` is inside callback `0xFFCF2565` registered through a `NotifyPpi` descriptor for `EFI_END_OF_PEI_PHASE_PPI_GUID` (`F894643D-C449-42D1-8EA8-85BDD8C65BDE`). The callback looks up the AMI CMOS Access PPI and, on success, passes the returned context to the private GUID-HOB builder. This separates the EndOfPei consumer path from the PEIM entrypoint's initial lookup at `0xFFCF2C06`. [Full descriptor, callback, and evidence analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-endofpei-notification-callback-resolves-the-first-locateppi-path-2026-12-28).
+### CmosPei interface-layout cross-image search (2026-12-28)
+
+A narrow search of archived disassemblies for CmosPei's distinctive `+0xA2` / `+0xB6` interface initialization patterns returned only current/backup CmosPei copies. This does not exclude alternate initialization forms, but no separate provider candidate was identified. [Current provider status and next static target](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#narrow-cross-image-search-for-the-cmospei-interface-initializer-pattern-2026-12-28).

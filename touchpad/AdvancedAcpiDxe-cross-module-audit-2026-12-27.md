@@ -1,0 +1,65 @@
+# AdvancedAcpiDxe GNVS initialization: cross-module audit (2026-12-27)
+
+## Scope
+
+This audit uses the already committed firmware disassemblies under `FW_DUMP/objdump-archive/objects/`. No local firmware re-extraction, Windows experiment, reboot, or hardware write was needed.
+
+Primary target:
+- `AdvancedAcpiDxe`
+- PE image SHA-256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`
+- Disassembly: `FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm`
+
+## 1. Static entrypoint-to-GNVS-writer path
+
+The previously unresolved static call path is now narrowed to the module entrypoint and its main initialization routine:
+
+1. PE entrypoint RVA `0x434` calls `0x448`, then calls `0x20C8`.
+2. `0x20C8` begins a large routine with a `0xAA8)-byte stack allocation. Its epilogue is at `0x9C08–0x9C1B`.
+3. Inside that routine, instruction `0x22A9` calls `0xAF98`.
+4. `0xAF98` uses the Boot Services pointer saved at `0xC4B0`, calling its slot `+0x28` with:
+   - `RCX=1` — `AllocateMaxAddress`
+   - `RDX=0x0A` — `EfiACPIMemoryNVS`
+   - `R8=1` — one page
+   - `R9=&UINT64_MAX` — maximum address / returned-address buffer
+5. On success, the returned pointer is stored at global `0xC4F8`; the routine zeroes `0xD1A` bytes and writes initial constants into the new page.
+6. The same main routine contains the GNVS field-population block at `0x65A5–0x6687), including:
+   - `0x65A5–0x65B2`: load `BYTE PTR [0xCB38]`, store to `[GNVS+0x40C]` (`TPDT`).
+   - `0x65B8–0x65C5`: load `BYTE PTR [0xCB39]`, store to `[GNVS+0x40D]` (`TPDM`).
+7. The routine later returns through its epilogue at `0x9C08–0x9C1B`.
+
+**Evidence level:** the static PE entrypoint-to-initializer relationship and the presence of the allocation and field-copy code in the same main routine are confirmed by disassembly. This does not independently prove successful runtime execution on a particular boot.
+
+## 2. Source-global discrepancy remains unresolved
+
+The source locations `0xCB38` and `0xCB39` are in writable `.data` and are zero in the extracted PE image. A full scan of this module found no direct stores to those source-global addresses and no second explicit write to GNVS offsets `0x40C/0x40D`.
+
+A separate prior runtime GNVS observation reports `TPDT=0x05`, `TPDM=0x00`. Therefore the raw image bytes are not sufficient to determine the values copied at runtime. Possible explanations still include indirect/external initialization of the source globals, or a later writer in another module. None is established yet.
+
+## 3. Other committed modules inspected
+
+| Module | Image SHA-256 | Result relevant to `TPDT/TPDM` |
+|---|---|---|
+| `GNVS` | `5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c` | Contains UEFI variable/protocol access code; no direct `TPDT`/`TPDM` field write or matching GNVS offsets identified in the inspected disassembly. Keep as a secondary candidate because of its role/name, but do not assume it populates these fields. |
+| `GNVSmm` | `7855635feb4d9f2facb4dbd61293590e77f6044cc78b07b2b21c78d49b132755` | Inspected disassembly begins with SMM/CPU context and memory utility routines; no direct `TPDT`/`TPDM` or GNVS-field references identified by the current scan. |
+| `AsusGlobalVariable` | `42f2924f16d8632e0dee3ad44966dcc053bf12163633a3b978ca5c92ab645d48` | Utility/variable-related code; no direct `TPDT`/`TPDM` or GNVS-field writes identified. |
+| `AcpiTableDxe` | `fa4b912392bc400578551c871b87ebcf5383c450dd5ee660aa75917d83695b3e` | ACPI table protocol and table-management code; no direct writes to the GNVS touchpad offsets identified. |
+| `PlatformWrapperDxe` | `17f1688546212206aa913ce26aacff72c143b766862d5a16636c2e3ec534fc78` | CPU/memory utility routines; no direct GNVS touchpad-field references identified. |
+| `PlatformInitAdvancedDxe` | `5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48` | Large platform initialization image; current literal/reference scan did not identify `TPDT`/`TPDM` or GNVS offsets. Needs deeper protocol/PCD cross-reference analysis. |
+| `PolicyInitAdvancedDxe` | `63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6` | No touchpad/GNVS field references identified in the current scan. |
+| `PciDynamicSetup` | `e1b33efbd45bc1fb27ea98ecdae57762de2d2e5b8dbf39dc7d5470a79349c502` | No touchpad/GNVS field references identified in the current scan. |
+| `PlatformSetup` | `3bd00970bb9d6ac1045e3355ebd11cdc55a21fa940e9db8d6299b5846307ce1b` | No touchpad/GNVS field references identified in the current scan. |
+| `DxeDgOpregionInit` | `2f8c62e7d8bbed624786ec86be4f871df522bbd5f7ac822b9be2dc76fabb2879` | No touchpad/GNVS field references identified in the current scan. |
+| `PcdPeim` | `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d` | PEI PCD module; no direct touchpad/GNVS strings or offsets identified. Its database relationship to `AdvancedAcpiDxe` remains a worthwhile next check. |
+| `AmiSyncSetupData` | `48abbcf1b21a277488f3b01f1607e4cace19362244bef1ba39c52b6efc785a04` | No touchpad/GNVS field references identified in the current scan. |
+
+A missing literal/reference match is not proof that a module cannot affect GNVS indirectly through a protocol, shared structure, PCD database, or callback.
+
+## 4. Next static targets
+
+Prioritize:
+1. `PlatformInitAdvancedDxe` and `PolicyInitAdvancedDxe`: identify installed/consumed protocols and PCD token activity, then compare GUIDs/interfaces with `AdvancedAcpiDxe`.
+2. `PcdPeim`: identify the PCD database source and whether any relevant token values could account for the zero-initialized `0xCB38/0xCB39) globals.
+3. `GNVS` and `GNVSmm`: identify the variable/protocol data structures and whether either exposes a shared GNVS/configuration payload.
+4. `Setup`, `PciDynamicSetup`, and `PlatformSetup`: inspect only if the previous cross-references point to setup variables or board-policy structures.
+
+Do not infer runtime values from zero-filled PE data, and do not write to GNVS or EC memory experimentally.

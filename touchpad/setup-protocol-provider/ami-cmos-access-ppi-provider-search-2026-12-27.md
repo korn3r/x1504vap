@@ -718,3 +718,31 @@ The extracted FFS directory inventory confirms that both current FV_BB and FV_BB
 The inventory also shows UI and Version sections for each image. Current and backup section sizes match for both PEIMs. The uploaded inventory lists sizes and paths only; it does not contain the DEPEX section bytes, so no dependency GUIDs or boolean expressions have yet been decoded. The FFS directory layout alone does not establish which PEIM provides the AMI CMOS Access PPI.
 
 Next evidence required: raw hex (or binary bytes) of each of the four DEPEX `body.bin` files, plus their corresponding `info.txt` metadata. Decode the PEI DEPEX opcode stream and resolve every GUID against the firmware's PEIM/protocol inventory. Keep provider identification Unknown until a publisher path is independently confirmed.
+
+
+## DEPEX decode: NvramPei and CmosPei (current and backup)
+
+The uploaded raw DEPEX dumps and UEFIExtract parser output agree. Both current FV_BB and FV_BB_BACKUP copies have byte-identical DEPEX bodies.
+
+| PEIM | DEPEX expression | Required GUIDs |
+|---|---|---|
+| NvramPei | PUSH A; PUSH B; AND; END | 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 AND 01F34D25-4DE2-23AD-3FF3-36353FF323F1 |
+| CmosPei | PUSH C; PUSH A; PUSH B; AND; AND; END | 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 AND 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 AND 01F34D25-4DE2-23AD-3FF3-36353FF323F1 |
+
+The GUID 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 is independently confirmed as a PPI published by NvramPei: its InstallPpi descriptor at the previously analyzed call site uses this GUID. This matches the additional dependency in CmosPei's DEPEX and establishes a direct PEI dependency relationship from CmosPei to the PPI published by NvramPei.
+
+The two shared DEPEX GUIDs are not yet mapped to their publishing PEIMs in this investigation. Their presence in both expressions establishes required PPI availability according to the DEPEX expression; it does not identify the CMOS Access PPI provider.
+
+Notably, the target AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81 is absent from both DEPEX expressions. CmosPei's runtime LocatePpi calls for that GUID are therefore not represented as a formal DEPEX prerequisite in the extracted section. This is consistent with the distinction between PEIM dispatch dependencies and a runtime lookup performed by the module; it does not prove that the target PPI is optional in all execution paths.
+
+### Evidence classification
+
+- Confirmed: current and backup NvramPei DEPEX are byte-identical and require both 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 and 01F34D25-4DE2-23AD-3FF3-36353FF323F1.
+- Confirmed: current and backup CmosPei DEPEX are byte-identical and require those same two PPIs plus 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4.
+- Confirmed: NvramPei publishes PPI 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4, satisfying the additional explicit CmosPei dependency at the GUID level.
+- Confirmed: the target AMI CMOS Access PPI GUID is not listed in either DEPEX expression.
+- Unknown: publishers of the two shared DEPEX GUIDs and publisher of the target AMI CMOS Access PPI remain unidentified.
+
+### Next step
+
+Resolve the two shared DEPEX GUIDs against all PEIM InstallPpi/ReInstallPpi descriptors, not just literal GUID hits in image bodies. In parallel, analyze NvramPei's two InstallPpi interfaces (including the interface at GUID 2AB86EF5...) to determine whether it initializes or proxies CMOS access data. Do not equate its confirmed publication of GUID 2AB86EF5 with publication of the separate target GUID CCBF2786.

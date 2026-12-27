@@ -40,7 +40,7 @@ A separate prior runtime GNVS observation reports `TPDT=0x05`, `TPDM=0x00`. Ther
 | Module | Image SHA-256 | Result relevant to `TPDT/TPDM` |
 |---|---|---|
 | `GNVS` | `5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c` | Allocates a separate 75-byte ACPI NVS block and publishes its pointer through `AsusGnvsVariable` and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` in DXE and SMM. This is not the DSDT `GNVS` OperationRegion; no direct `TPDT`/`TPDM` mapping has been found. See [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md). |
-| `GNVSmm` | `7855635feb4d9f2facb4dbd61293590e77f6044cc78b07b2b21c78d49b132755` | Inspected disassembly begins with SMM/CPU context and memory utility routines; no direct `TPDT`/`TPDM` or GNVS-field references identified by the current scan. |
+| `GNVSmm` | `7855635feb4d9f2facb4dbd61293590e77f6044cc78b07b2b21c78d49b132755` | Second implementation of the 75-byte EXBU NVS publisher; allocates/publishes `AsusGnvsVariable`, installs the same custom protocol, and registers an EndOfDxe callback to patch DSDT EXBU. It has an MM dependency section. See [auxiliary NVS analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md). |
 | `AsusGlobalVariable` | `42f2924f16d8632e0dee3ad44966dcc053bf12163633a3b978ca5c92ab645d48` | Utility/variable-related code; no direct `TPDT`/`TPDM` or GNVS-field writes identified. |
 | `AcpiTableDxe` | `fa4b912392bc400578551c871b87ebcf5383c450dd5ee660aa75917d83695b3e` | ACPI table protocol and table-management code; no direct writes to the GNVS touchpad offsets identified. |
 | `PlatformWrapperDxe` | `17f1688546212206aa913ce26aacff72c143b766862d5a16636c2e3ec534fc78` | CPU/memory utility routines; no direct GNVS touchpad-field references identified. |
@@ -89,3 +89,5 @@ This confirms the PCD service infrastructure exists in the same FV as `AdvancedA
 
 
 The `GNVS` module is no longer treated as merely a generic variable-access candidate: it is confirmed to publish a separate 75-byte ASUS ACPI NVS object via the volatile `AsusGnvsVariable` pointer and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. This object is distinct from the DSDT `GNVS` region; see [detailed protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+The `GNVSmm` image is now confirmed to contain a second implementation of the auxiliary EXBU NVS publisher. Both `GNVS` (FFS file 160, entrypoint RVA `0x370`) and `GNVSmm` (FFS file 279, entrypoint RVA `0x1290`, with MM dependency section) implement the same allocation/variable/protocol/EndOfDxe-patching pattern. Dispatch order and the active buffer/provider instance remain unknown.

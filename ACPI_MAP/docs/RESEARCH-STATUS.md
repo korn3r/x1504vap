@@ -875,3 +875,12 @@ This is not proof that the runtime values copied into GNVS are zero. The module 
 A full scan of the tracked `AdvancedAcpiDxe` disassembly found no direct stores to the `0xCB00–0xCBFF` source-global addresses and no second explicit store to GNVS offsets `0x40C/0x40D` beyond the known population block at `0x65B2/0x65C5`. This does not exclude indirect writes, another firmware module, or later runtime writes. The prior runtime observation `TPDT=0x05`, `TPDM=0x00` therefore remains unexplained by the raw PE source bytes alone.
 
 **Detailed evidence:** [AdvancedAcpiDxe full-module reference cross-check](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#full-module-reference-cross-check-2026-12-27).
+
+
+## 4.72 AdvancedAcpiDxe entrypoint path and cross-module audit (2026-12-27)
+
+The static path to the GNVS touchpad-field copy block is now established: PE entrypoint `0x434` calls `0x448` and then main initializer `0x20C8`; that routine calls GNVS allocator `0xAF98` at `0x22A9` and later contains the field-copy block at `0x65A5–0x6687`. Its epilogue is at `0x9C08–0x9C1B`. This is static control-flow evidence only, not proof of successful runtime execution on a particular boot.
+
+The committed disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTableDxe`, and `PlatformWrapperDxe` were inspected; no direct `TPDT`/`TPDM` or `GNVS+0x40C/0x40D` writer was identified in the current scans. Initial scans of `PlatformInitAdvancedDxe`, `PolicyInitAdvancedDxe`, `PcdPeim`, `PciDynamicSetup`, `PlatformSetup`, and `DxeDgOpregionInit` likewise found no direct touchpad-field references. These negative results do not exclude indirect PCD, protocol, shared-structure, or callback-mediated writes. `0xCB38/0xCB39` remain zero in the extracted PE image while prior runtime GNVS observation is `TPDT=0x05`, `TPDM=0x00`; the runtime source and any later writer remain unknown.
+
+**Detailed module hashes, scope, and evidence boundaries:** [AdvancedAcpiDxe cross-module audit](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).

@@ -877,3 +877,13 @@ This directly establishes that ResetSystemPei publishes the Reset2 PPI. The same
 ### Implication for the original AMI CMOS Access PPI search
 
 Resolving Reset2 only closes the shared architectural dependency in the two DEPEX expressions. It does not identify the provider of AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81, which remains Unknown.
+
+
+### FspInitPreMem candidate disposition
+
+A follow-up descriptor decode shows that the three validated InstallPpi call paths in FspInitPreMem publish GUIDs at .data offsets 0x10, 0x70, and 0x2F0:
+- 85270BEF-6984-4375-A6EA-B5AA906EDD4A
+- 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB
+- 49EDB1C1-BF21-4761-BB12-EB0031AABB39
+
+The Reset2 GUID at .data offset 0x220 is not one of those descriptor GUIDs, and no direct code reference to its address was found. Therefore, the observed FspInitPreMem occurrence is not evidence that FspInitPreMem publishes Reset2. The confirmed Reset2 publisher is ResetSystemPei as documented above.

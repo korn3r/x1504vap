@@ -256,3 +256,11 @@ See the provider-search report for descriptor bytes, addresses, and classificati
 - CpuPei (SHA-256 37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0): CreateHob and GetHobList paths; no confirmed InstallPpi path identified.
 - FirmwarePerformancePei (SHA-256 e4a15c3b9337132b9c4a33a1a26e1f1b5b7ff493c927a2a5c5235ea0cabf331f): GetHobList and LocatePpi paths; no confirmed InstallPpi path identified.
 See provider-search report for exact descriptor offsets and evidence.
+
+### FSP wrapper / USB PEI follow-up
+
+- FspsWrapperPeim (SHA-256 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368): confirmed InstallPpi wrapper at 0x75B and two callers (0x448, 0x4DF). Publishes GUIDs 4EB6E09C-D256-4E1E-B50A-874BD284B3DE and 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; neither is target.
+- UsbPei (SHA-256 ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21): confirmed InstallPpi helper at 0x2409 and callers 0x9FC/0xA23 passing descriptor addresses 0x2660/0x266C; descriptor GUIDs still require decoding.
+- CryptoPPI (SHA-256 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571): inspected GetHobList/LocatePpi paths; no confirmed InstallPpi publication path in inspected contexts.
+- Inventory correction: SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306 belongs to UsbPei according to its metadata, not CryptoPPI.
+See provider-search report for exact evidence and unresolved descriptor details.

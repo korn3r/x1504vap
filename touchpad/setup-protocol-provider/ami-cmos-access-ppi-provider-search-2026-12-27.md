@@ -3656,4 +3656,4 @@ The `LocatePpi` call at `0xFFCD2398` passes `0xFFCD4724` as its GUID argument. T
 
 The adjacent bytes at `0xF0` begin another GUID-like value and must be treated as a separate data object unless further references establish a relationship.
 
-Evidence: user-provided output saved as `touchpad/nvrampei-data-xref-20261228.txt`.
+Evidence: user-provided `xxd` output in the conversation (dump range `.data` offset `0xD0`, length `0x40`).

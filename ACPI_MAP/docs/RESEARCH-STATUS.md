@@ -1035,9 +1035,20 @@ The FFS 274 PiSmmCpuDxeSmm PE32 image (82,432 bytes; SHA-256 e276b7cdf8495bb904a
 
 ### ASUS SMM dispatcher follow-up — 2026-12-27
 
-Static review of FFS 280 AsusSmmService identified a structured-message callback dispatcher. It obtains a 0x4B-byte buffer, checks byte +0x08 == 0xAA and the high byte of the DWORD at +0x23 == 0x96, then matches two DWORD keys against a callback list and invokes the registered function. This is a strong lead for the ASUS SMM transport, but its relationship to Windows/MyASUS and the ACPI ECW2 command-0xC1 path is not yet established. In FFS 277 AsusWmiAtkDxeSmmCoreBin, the isolated 0xC1 hit is part of the standard EFI_SMM_SW_DISPATCH2_PROTOCOL GUID 18A3C6DC-5EEA-48C8-A1C1-B53389F98999. This is a useful SMM software-dispatch lead, but the stack-local GUID has not yet been traced into a LocateProtocol/Register call, so handler registration is not yet confirmed; a separate path accesses CMOS ports 0x70/0x71. Do not interpret either as proof of ECW2 access. Detailed RVAs and limitations: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md).
+Static review confirms FFS 280 AsusSmmService registers SW SMI input 0xAA with handler RVA 0x1658 through EFI_SMM_SW_DISPATCH2. That handler uses a 0x4B-byte buffer from the shared ASUS SMM context protocol, checks byte +0x08 == 0xAA and the high byte of the DWORD at +0x23 == 0x96, then dispatches by two DWORD keys against a callback list. FFS 277 AsusWmiAtkDxeSmmCoreBin independently registers SW SMI input 0xAB with handler RVA 0x15BC through the same standard SW Dispatch2 protocol. Its handler reads selector byte +0x0E and DWORD +0x0F from the shared context object; internal paths include ASUS variable and CMOS/RTC handling. Both modules locate custom protocol GUID 61769861-AE63-4DCE-8D48-2DA831A4B53C, also located by FFS 495 AsusSampleSmmWrapperPkg. This establishes a shared ASUS SMM context protocol and two distinct software-SMI handlers, but not a connection to ECW2 or ACPI command 0xC1. Detailed RVAs and limitations: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md).
 
 
 ### AsusSampleSmmWrapperPkg adjacent SystemMemory window — 2026-12-27
 
 FFS 495 AsusSampleSmmWrapperPkg contains direct reads from SystemMemory base 0xFE0D0380 + index (byte read helper at RVA 0x2B30) and 16-bit reads from 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396 (RVA 0x23CF–0x23F5). This is a distinct window from ECW2 at 0xFE0D0700. The image also has port 0x1830 read/write helpers, purpose unknown. No ECW2 command-0xC1 connection or write to the adjacent window is established. Details: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md).
+
+
+### Shared ASUS SMM context protocol and SW SMI handlers — 2026-12-27
+
+The custom protocol GUID 61769861-AE63-4DCE-8D48-2DA831A4B53C is located in three images: AsusWmiAtkDxeSmmCoreBin (data RVA 0x2010), AsusSampleSmmWrapperPkg (0x4010), and AsusSmmService (0x2020). Each locates the protocol and dereferences its first interface field as a context/buffer pointer. The sample wrapper writes context flags +0x17=0x80 and +0x18=1.
+
+Two distinct software-SMI registrations are now confirmed:
+- AsusWmiAtkDxeSmmCoreBin registers SW SMI 0xAB with handler RVA 0x15BC via EFI_SMM_SW_DISPATCH2. The handler reads selector byte +0x0E and DWORD +0x0F from the shared context.
+- AsusSmmService registers SW SMI 0xAA with handler RVA 0x1658 via EFI_SMM_SW_DISPATCH2. The handler parses the 0x4B-byte shared buffer, checks byte +0x08 == 0xAA and a 0x96xx tag at +0x23, then dispatches registered callbacks.
+
+This is a confirmed shared ASUS SMM context and dispatch architecture. It does not yet prove which module installs the shared protocol, whether Windows/MyASUS invokes either SMI, or whether any callback accesses ECW2 at 0xFE0D0700 / ECXT command 0xC1. Full evidence: [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md). The read-only [GUID candidate scanner](../../touchpad/tools/scan-asus-smm-protocol-guid-candidates.py) is the next step for finding the provider and additional consumers.

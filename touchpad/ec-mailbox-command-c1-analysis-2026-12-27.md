@@ -121,3 +121,40 @@ No SMM handler for ECW2 / command `0xC1` has been identified in this pass.
 Do not experiment by directly writing EC RAM addresses `0x0470–0x047A` or the `ECW2` SystemMemory mailbox. The Windows/AML path serializes transactions with `MUEC`, uses per-byte `WRAM` commands, and submits a final command. Reproducing only the raw writes would omit protocol sequencing and could leave partially staged data.
 
 The next safe research step is to continue tracing firmware components for indirect references to the ECW2 mailbox and command dispatch, while keeping the EC firmware itself as a separate possible consumer. Runtime correlation should use read-only interfaces only.
+
+
+## 9. SPTP control-flow and error propagation audit (2026-12-27)
+
+A second pass over the complete SPTP body and its WRAM / ECXT callees establishes several important control-flow details.
+
+### 9.1. SPTP argument handling
+
+The complete method body is:
+
+- Arg0 == 0: empty branch; no EC operation.
+- Arg0 == 1: empty branch; no EC operation.
+- Arg0 == 2: enters the EC initialization sequence only when OSYS >= 0x07DC.
+- Other argument values: no matching branch and no EC operation.
+- When OSYS < 0x07DC, even Arg0 == 2 performs no writes and submits no 0xC1 command.
+
+The method has no explicit Return statement. Thus the AML method itself does not return a decoded touchpad state or an EC transaction status.
+
+### 9.2. Error/status propagation
+
+The SPTP(2) body invokes all eleven WRAM(address, value) methods as standalone statements. It does not test or store their return values. WRAM returns One when its 0x81 mailbox command clears and Ones on timeout or mutex-acquisition failure, but those statuses are discarded by SPTP.
+
+Likewise, SPTP invokes ECXT(0xC1, 0x0B, 0, 0, 0, 0) as a standalone statement and discards its returned package. ECXT returns package status zero when CMD1 clears and 0x10 when it times out; SPTP does not inspect that status.
+
+Consequently, the AML source contains no explicit error propagation from the eleven staging writes or the final C1 mailbox command to the caller of SPTP. This does not prove that the hardware transactions fail or that the caller reports success; it only describes the visible AML data flow.
+
+### 9.3. Serialization boundary
+
+WRAM is declared Serialized and acquires MUEC for each individual byte-write transaction. ECXT is declared NotSerialized but also acquires MUEC around its own mailbox transaction. SPTP itself is NotSerialized.
+
+The source therefore shows per-transaction mutual exclusion, but it does not hold one outer MUEC lock across the entire eleven-write-plus-C1 sequence. Between individual calls, another AML caller using the same mutex could theoretically interleave a mailbox transaction. Whether any such interleaving occurs at runtime is unknown.
+
+### 9.4. Evidence consequence
+
+The confirmed Windows behavior remains: two identical successful DEVS(0x00100013, 2) calls toggled touchpad input OFF and then ON. The static AML path explains that each call enters SPTP(2) and, on supported OSYS, stages the same eleven-byte block before issuing C1. It is not yet independently proven that all twelve mailbox transactions completed successfully during either runtime toggle.
+
+**Next static target:** inspect the exact WMNB.DEVS return path and all AML call sites of SPTP; then continue the firmware search for the ECW2 mailbox consumer. No additional Windows experiment is required for this control-flow finding.

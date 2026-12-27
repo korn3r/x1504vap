@@ -4168,3 +4168,19 @@ The other scan rows inspected here are interface methods, not InstallPpi calls. 
 - `0xFFCB6DF2` calls `0xFFCB7086` with GUID pointer `0xFFCBDEC4`; the latter is the PEI Services LocatePpi path, not InstallPpi.
 
 Thus the 17-row scanner count is not evidence of 17 registrations. The five actual InstallPpi callers remain the relevant publisher inventory for this module, and their descriptors are non-target. No evidence that SiliconPolicyPeiPreMem publishes the AMI CMOS Access PPI was found.
+
+
+### Resolution of the remaining PlatformInitPostMem descriptor (2026-12-28)
+
+The previously unresolved argument at `0x13688` was resolved using the TE `.data` section mapping (raw pointer `0x12FE0`; RVA equals the section virtual address for this data). The 12-byte descriptor at `0x13688` is:
+
+- flags: `0x80000010` (InstallPpi descriptor);
+- GUID pointer: `0x131B0`;
+- interface pointer: `0x13670`;
+- GUID bytes decode to `4EABCD09-43D3-4B4D-B73D-43C8D9899905`.
+
+This is non-target. The earlier four-caller reconciliation is now complete: the descriptors passed at callers `0x620`, `0x3922`, `0xEB3E`, and `0x11A6C` resolve respectively to `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, `4EABCD09-43D3-4B4D-B73D-43C8D9899905`, `9749A5FB-9130-44F0-8F61-DBFF8EF2CAC7`, and `D38F1E2B-21B3-43D1-9FA8-A5E178731E88`. All four are non-target.
+
+The two adjacent calls in the same routine are NotifyPpi, not InstallPpi: helper `0x680` invokes PEI Services slot `+0x24`. Their descriptors at `0x13664` and `0x1367C` use flags `0x80000020`, GUID pointer `0x13460` (GUID `605EA650-C65C-42E1-BA80-91A52AB618C6`), and distinct callback pointers. This is consistent with the previously observed NotifyPpi GUID and must not be counted as additional InstallPpi publication.
+
+**Updated conclusion:** all four direct InstallPpi callers in PlatformInitPostMem are now decoded; none publishes the AMI CMOS Access PPI. The provider remains Unknown.

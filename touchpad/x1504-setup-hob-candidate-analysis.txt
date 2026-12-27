@@ -1,0 +1,111 @@
+===== FFS 474: AsusSetupReserveVariableItem =====
+b74014a038d6a1de97886681c9125488760c02e4b8d82823c37f20261dbb8a61  /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/474 AsusSetupReserveVariableItem/1 PE32 image section/body.bin
+     34f: cc                           	int3
+     350: 40 53                        	pushq	%rbx
+     352: 48 83 ec 20                  	subq	$0x20, %rsp
+     356: 48 8b da                     	movq	%rdx, %rbx
+     359: e8 0e 00 00 00               	callq	0x36c <.text+0xcc>
+     35e: 48 8b d3                     	movq	%rbx, %rdx
+     361: e8 ce 00 00 00               	callq	0x434 <.text+0x194>
+     366: 48 83 c4 20                  	addq	$0x20, %rsp
+     36a: 5b                           	popq	%rbx
+     36b: c3                           	retq
+     36c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+     371: 57                           	pushq	%rdi
+     372: 48 83 ec 20                  	subq	$0x20, %rsp
+     376: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     37a: 48 89 05 07 1f 00 00         	movq	%rax, 0x1f07(%rip)      # 0x2288
+     381: 48 89 15 f8 1e 00 00         	movq	%rdx, 0x1ef8(%rip)      # 0x2280
+     388: e8 5f 19 00 00               	callq	0x1cec <.text+0x1a4c>
+     38d: e8 5a 19 00 00               	callq	0x1cec <.text+0x1a4c>
+     392: 48 8b 15 17 1d 00 00         	movq	0x1d17(%rip), %rdx      # 0x20b0
+     399: 41 b9 ff ff 00 00            	movl	$0xffff, %r9d           # imm = 0xFFFF
+     39f: 4c 8b 05 02 1d 00 00         	movq	0x1d02(%rip), %r8       # 0x20a8
+     3a6: eb 0d                        	jmp	0x3b5 <.text+0x115>
+     3a8: 66 83 f9 04                  	cmpw	$0x4, %cx
+     3ac: 74 12                        	je	0x3c0 <.text+0x120>
+     3ae: 0f b7 48 02                  	movzwl	0x2(%rax), %ecx
+     3b2: 48 03 c1                     	addq	%rcx, %rax
+     3b5: 0f b7 08                     	movzwl	(%rax), %ecx
+     3b8: 66 41 3b c9                  	cmpw	%r9w, %cx
+     3bc: 75 ea                        	jne	0x3a8 <.text+0x108>
+     3be: 33 c0                        	xorl	%eax, %eax
+     3c0: 48 85 c0                     	testq	%rax, %rax
+     3c3: 74 0e                        	je	0x3d3 <.text+0x133>
+     3c5: 4c 3b 40 08                  	cmpq	0x8(%rax), %r8
+     3c9: 75 e3                        	jne	0x3ae <.text+0x10e>
+     3cb: 48 3b 50 10                  	cmpq	0x10(%rax), %rdx
+     3cf: 74 58                        	je	0x429 <.text+0x189>
+     3d1: eb db                        	jmp	0x3ae <.text+0x10e>
+     3d3: e8 68 ff ff ff               	callq	0x340 <.text+0xa0>
+     3d8: 48 8b d8                     	movq	%rax, %rbx
+     3db: e8 50 ff ff ff               	callq	0x330 <.text+0x90>
+     3e0: c1 eb 09                     	shrl	$0x9, %ebx
+     3e3: 80 e3 01                     	andb	$0x1, %bl
+     3e6: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3eb: ed                           	inl	%dx, %eax
+     3ec: 8b f8                        	movl	%eax, %edi
+     3ee: 81 e7 ff ff ff 00            	andl	$0xffffff, %edi         # imm = 0xFFFFFF
+     3f4: e8 17 ff ff ff               	callq	0x310 <.text+0x70>
+     3f9: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3fe: ed                           	inl	%dx, %eax
+     3ff: 8d 8f 6b 01 00 00            	leal	0x16b(%rdi), %ecx
+     405: 2b c8                        	subl	%eax, %ecx
+
+===== FFS 475: AsusSetupDxeVariableItem =====
+bfcf3213eb92d129d5c1d687e3a77ae1506445ef533a47aa8b5a4fc9f5bc8ac6  /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin
+     30f: cc                           	int3
+     310: 40 53                        	pushq	%rbx
+     312: 48 83 ec 20                  	subq	$0x20, %rsp
+     316: 48 8b da                     	movq	%rdx, %rbx
+     319: e8 0e 00 00 00               	callq	0x32c <.text+0xcc>
+     31e: 48 8b d3                     	movq	%rbx, %rdx
+     321: e8 ce 00 00 00               	callq	0x3f4 <.text+0x194>
+     326: 48 83 c4 20                  	addq	$0x20, %rsp
+     32a: 5b                           	popq	%rbx
+     32b: c3                           	retq
+     32c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+     331: 57                           	pushq	%rdi
+     332: 48 83 ec 20                  	subq	$0x20, %rsp
+     336: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     33a: 48 89 05 37 07 00 00         	movq	%rax, 0x737(%rip)       # 0xa78
+     341: 48 89 15 28 07 00 00         	movq	%rdx, 0x728(%rip)       # 0xa70
+     348: e8 87 02 00 00               	callq	0x5d4 <.text+0x374>
+     34d: e8 82 02 00 00               	callq	0x5d4 <.text+0x374>
+     352: 48 8b 15 af 05 00 00         	movq	0x5af(%rip), %rdx       # 0x908
+     359: 41 b9 ff ff 00 00            	movl	$0xffff, %r9d           # imm = 0xFFFF
+     35f: 4c 8b 05 9a 05 00 00         	movq	0x59a(%rip), %r8        # 0x900
+     366: eb 0d                        	jmp	0x375 <.text+0x115>
+     368: 66 83 f9 04                  	cmpw	$0x4, %cx
+     36c: 74 12                        	je	0x380 <.text+0x120>
+     36e: 0f b7 48 02                  	movzwl	0x2(%rax), %ecx
+     372: 48 03 c1                     	addq	%rcx, %rax
+     375: 0f b7 08                     	movzwl	(%rax), %ecx
+     378: 66 41 3b c9                  	cmpw	%r9w, %cx
+     37c: 75 ea                        	jne	0x368 <.text+0x108>
+     37e: 33 c0                        	xorl	%eax, %eax
+     380: 48 85 c0                     	testq	%rax, %rax
+     383: 74 0e                        	je	0x393 <.text+0x133>
+     385: 4c 3b 40 08                  	cmpq	0x8(%rax), %r8
+     389: 75 e3                        	jne	0x36e <.text+0x10e>
+     38b: 48 3b 50 10                  	cmpq	0x10(%rax), %rdx
+     38f: 74 58                        	je	0x3e9 <.text+0x189>
+     391: eb db                        	jmp	0x36e <.text+0x10e>
+     393: e8 68 ff ff ff               	callq	0x300 <.text+0xa0>
+     398: 48 8b d8                     	movq	%rax, %rbx
+     39b: e8 50 ff ff ff               	callq	0x2f0 <.text+0x90>
+     3a0: c1 eb 09                     	shrl	$0x9, %ebx
+     3a3: 80 e3 01                     	andb	$0x1, %bl
+     3a6: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3ab: ed                           	inl	%dx, %eax
+     3ac: 8b f8                        	movl	%eax, %edi
+     3ae: 81 e7 ff ff ff 00            	andl	$0xffffff, %edi         # imm = 0xFFFFFF
+     3b4: e8 17 ff ff ff               	callq	0x2d0 <.text+0x70>
+     3b9: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3be: ed                           	inl	%dx, %eax
+     3bf: 8d 8f 6b 01 00 00            	leal	0x16b(%rdi), %ecx
+     3c5: 2b c8                        	subl	%eax, %ecx
+
+===== POSSIBLE HOB / PEI / DXE API REFERENCES =====
+--- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/474 AsusSetupReserveVariableItem/1 PE32 image section/body.bin ---
+--- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin ---

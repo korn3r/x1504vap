@@ -769,3 +769,48 @@ A repository search excerpt also showed that AsusModuleToIntPeiWrapper locates N
 - Confirmed by GUID cross-reference and NvramPei descriptor analysis: `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` is the ReadOnlyVariable2 PPI GUID and is published by NvramPei.
 - Unknown: `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` publisher and semantic name.
 - Unknown: AMI CMOS Access PPI provider remains unidentified.
+
+
+## Whole-archive scan of unresolved DEPEX GUID 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+
+The parameterized PE/TE scanner was run against the full 544-image archive. All 544 images passed SHA-256 verification; no source files were missing and no hash mismatches occurred. The scan found 11 literal GUID hits, all in EFI in-memory byte order.
+
+### Hit inventory
+
+| Firmware image / module | Archive variants | Raw TE image offset |
+|---|---|---:|
+| PlatformInitAdvancedPreMem | FV_BB current and FV_BB_BACKUP | 0x66D0 |
+| PeiCore | FV_FSP_M current, FV_FSP_M_BACKUP, FV_BB1_BACKUP | 0x5490 |
+| ResetSystemPei | FV_FSP_M current, FV_FSP_M_BACKUP, FV_BB1_BACKUP | 0x0600 |
+| FspInitPreMem | FV_FSP_M current and FV_FSP_M_BACKUP | 0x5C00 |
+| AmiTpm20PlatformPei | FV_BB_AFTER_MEMORY_WRAPPER | 0xD2A8 |
+
+The 11 hits represent five module names across current/backup firmware variants, not 11 independent providers.
+
+### Code-reference classification
+
+- PlatformInitAdvancedPreMem (current and backup): the GUID resides in .data at offset 0xF0 (TE raw-file offset 0x66D0). Code references its address at 0xFFC9EC25 and 0xFFCA1782. The helper chain at 0xFFCA0E16 obtains the HOB list through PEI Services slot +0x30; the subsequent traversal compares GUID HOB identifiers. This is a GUID-HOB lookup path, not evidence of InstallPpi publication.
+- PeiCore: the GUID is at .data offset 0xD0; code passes its address (0xFFB3618C) to helper 0xFFB34D75. That helper calls PEI Services slot +0x20, i.e. LocatePpi. This is a confirmed consumer path, not a publisher.
+- ResetSystemPei: the GUID is at .data offset 0x00 (0xFFB386E4) and is passed directly to PEI Services slot +0x20 at 0xFFB38656. This is a confirmed LocatePpi consumer path.
+- AmiTpm20PlatformPei: the GUID is at .data offset 0x60 (0xD440). Code passes it to helper 0x2DA4 at 0x14E1/0x14FB; that helper calls PEI Services slot +0x20. This is a confirmed LocatePpi consumer path. The module's previously identified InstallPpi descriptor at 0xD56C publishes a different GUID, 2893DAED-008B-42D6-A02D-BA2FB9936852.
+- FspInitPreMem: the GUID is present at raw image offset 0x5C00 / .data offset 0x220. No direct absolute code reference to the resulting address was found in the archived disassembly during this pass. Its use remains unknown; do not classify it as a publisher.
+
+### Interpretation
+
+The unresolved DEPEX GUID is demonstrably used as a PPI lookup key by PeiCore, ResetSystemPei, and AmiTpm20PlatformPei. It is also used as a GUID-HOB identifier by PlatformInitAdvancedPreMem. These are separate observed uses of the same 128-bit value; the GUID-HOB lookup does not itself establish a PPI relationship.
+
+No InstallPpi/ReInstallPpi publication of 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 has been established. The provider remains Unknown. The FspInitPreMem data occurrence is the remaining literal-hit candidate requiring data-table and indirect-reference analysis, but the absence of a direct xref is not evidence that it publishes the PPI.
+
+### Evidence classification
+
+- Confirmed: 544/544 unique PE/TE images were hash-verified; 11 literal hits were found in five module names / firmware-image families.
+- Confirmed: PeiCore, ResetSystemPei, and AmiTpm20PlatformPei pass the GUID to PEI Services LocatePpi.
+- Confirmed: PlatformInitAdvancedPreMem searches the HOB list for a GUID HOB with this identifier.
+- Observed: FspInitPreMem contains the GUID in .data at offset 0x220; its use is not resolved.
+- Unknown: the PPI publisher and semantic interface definition remain unidentified.
+
+### Next analysis
+
+1. Inspect FspInitPreMem's .data region around offset 0x220 and trace references to the containing table, including indexed and copied pointers rather than only direct absolute xrefs.
+2. Enumerate and validate InstallPpi/ReInstallPpi descriptors in PEIMs that execute before the confirmed LocatePpi consumers. Treat descriptor construction through copied GUIDs or runtime buffers as possible, but require a validated PEI Services slot +0x18 / +0x1C call and descriptor contents before claiming publication.
+3. Keep the separate target AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81 provider search open; resolving this shared dependency GUID is supporting context, not a substitute for locating the target PPI provider.

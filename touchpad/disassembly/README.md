@@ -197,3 +197,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - `EnhancePeiVariable` is now confirmed as a consumer of `EFI_PEI_READ_ONLY_VARIABLE2_PPI` (GUID `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`) through `LocatePpi` at `0xFFCF535B`. This is the same PPI published by `NvramPei`; no target AMI CMOS Access PPI publication has been established in EnhancePeiVariable. See the [provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- CpuIoPei (current FV_BB, SHA-256 `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`) has an InstallPpi-slot candidate at `0xFFCF721D`; its descriptor GUID decodes to `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`, not the target. The descriptor's interface field is zero, so publication semantics remain unresolved. See the [provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

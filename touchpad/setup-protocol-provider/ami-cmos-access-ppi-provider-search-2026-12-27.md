@@ -2739,3 +2739,35 @@ Classification:
 - Confirmed: current and backup images agree on both GUIDs and descriptor layouts.
 - Confirmed: the other three scanner-reported slot-+0x18 candidates are object/interface method calls.
 - Not established: PlatformVTdInfoSamplePei publishes the target AMI CMOS Access PPI.
+
+
+## S3Pei (FV_BB current and backup): two InstallPpi registrations (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02` (TE, IA-32; module path names S3Pei).
+- FV_BB_BACKUP SHA-256: `e2b11b534e34d76056e4f93c3834cc30b373a3d24268b3f24b34bbc9d91a8e5f`.
+
+### InstallPpi wrapper and direct callers
+- Wrapper at `0xFFCB4217` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls slot `+0x18` at `0xFFCB4233`.
+- Two direct callers construct terminating descriptors and call the wrapper:
+  1. Caller `0xFFCB420A`: descriptor pointer in EAX; flags `0x80000010`, GUID pointer `0xFFCB4664`, interface pointer ECX.
+  2. Caller `0xFFCB44AF`: descriptor pointer in EBX; flags `0x80000010`, GUID pointer `0xFFCB4654`, interface pointer EAX.
+
+Decoded GUIDs:
+- `0xFFCB4664`: bytes `02 87 C6 61 7E 4D 43 4F 8D EF A7 43 05 CE 74 C5`; GUID `61C68702-4D7E-4F43-8DEF-A74305CE74C5`.
+- `0xFFCB4654`: bytes `A9 33 8F 26 CD CC BE 48 88 17 86 05 3A C3 2E D6`; GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+
+Both GUIDs differ from target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The second GUID also appears in FspWrapperPeim; this is a GUID match, not evidence that the modules share the same interface instance.
+
+### Backup cross-check
+- Backup .data base VA: `0xFF966654`.
+- GUID at offset 0: `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- GUID at offset 0x10: `61C68702-4D7E-4F43-8DEF-A74305CE74C5`.
+- The backup image contains the same two GUIDs at corresponding data offsets.
+
+Classification:
+- Confirmed: S3Pei publishes two PPIs through PEI Services InstallPpi.
+- Confirmed: both descriptors use flags `0x80000010` and non-NULL interface pointers.
+- Confirmed: both GUIDs are decoded and differ from target AMI CMOS Access PPI.
+- Confirmed: current and backup images agree on both GUID values.
+- Not established: S3Pei publishes the target AMI CMOS Access PPI.

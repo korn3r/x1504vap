@@ -79,7 +79,7 @@ No indexed SMM disassembly match for the exact ECW2 base `0xFE0D0700` was found 
 ## 5. Next static steps
 
 1. Inspect the complete PEI/DXE firmware object inventory for modules that access the EC-related address range through indirect constants or generic MMIO helpers; do not treat the PegaPeim hit as a match without a call/data-flow connection.
-2. If the external `x1504vап315-all-extract` tree is available locally, enumerate non-PE/TE objects and search raw bytes for ECW2 address encodings, related base/offset pairs, and the 11-byte SPTP payload.
+2. If the external `x1504vap315-all-extract` tree is available locally, enumerate non-PE/TE objects and search raw bytes for ECW2 address encodings, related base/offset pairs, and the 11-byte SPTP payload.
 3. Keep the EC firmware as a separate possible consumer until an actual binary or runtime implementation is identified.
 4. Do not write to EC RAM `0x0470–0x047A` or to the ECW2 mailbox as an experiment.
 

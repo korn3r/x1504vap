@@ -662,3 +662,8 @@ The conditional InstallPpi path is gated by GetBootMode and private object flags
 ### CmosPei publication-gate flag provenance re-audit (2026-12-28)
 
 The 0x80000 publication-gate mask is a literal: the entry's original second argument is passed to the setup helper as the PEI Services pointer-to-pointer, then EDI is overwritten with 0x80000 before the +0xAA test. The capability bits 0x80000, 0x10, 0x10000, and 0x20000 are populated from callback-array results; 0x40000 is set unconditionally after those loops. A sequence that tests 0x80, 0x1000, then 0x80000 only branches on the final result because AL is overwritten by each callback. Exact gate and callback-array details are in the [provider-search report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-publication-gate-flag-provenance-re-audit-2026-12-28).
+
+
+### CmosPei capability callbacks decoded (2026-12-28)
+
+The callback arrays used for capability initialization show that 0x10, 0x10000, and 0x20000 each include a constant-true callback (0xFFCF3BB6); 0x40000 is set unconditionally. The 0x80000 array contains only 0xFFCF3B29, which reads CMOS index 0x8D through ports 0x70/0x71 and returns bit 7. Thus, for the local initialization path, the hardware-dependent capability gate is specifically CMOS register 0x8D bit 7; its semantic meaning and actual boot-time value remain unknown. [Full callback-table decode](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-capability-callback-arrays-decoded-2026-12-28).

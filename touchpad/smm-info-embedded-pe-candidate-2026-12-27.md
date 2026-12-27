@@ -233,7 +233,7 @@ Confirmed code observations:
 3. It reads a DWORD at `buffer+0x23`, masks it with `0x0000FF00`, and requires `0x00009600` (RVA `0x16a5–0x16bb`).
 4. It reads three further DWORDs at offsets `+0x27`, `+0x2B`, and `+0x2F`. It walks a linked list rooted at global `0x2150`; entries are matched on DWORDs at node offsets `+0x10` and `+0x14`. A match calls the function pointer at node offset `+0x08` with the four-DWORD argument block (RVA `0x16c1–0x1712`).
 5. On a match, it writes the possibly updated first DWORD back to message offset `+0x23`; it clears the three DWORD fields at `+0x27`, `+0x2B`, and `+0x2F`. On no match it clears all four DWORD fields (RVA `0x1714–0x1777`).
-6. The entry-point path calls initialization code that performs SMM protocol lookups and installs callback-related state. The exact protocol semantics for every indirect interface call have not yet been resolved.
+6. The entry-point path calls initialization code that performs SMM protocol lookups and installs callback-related state. In particular, it locates a protocol using the GUID at data RVA `0x2010` (`36232936-0E76-31C8-A13A-3AF2FC1C3932`) and invokes that interface's first method with callback RVA `0x15BC`, a context structure containing `0xAB`, and an output-handle pointer (RVA `0x184F–0x1877`). This is confirmed callback registration through that protocol interface. The protocol GUID is not the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID, so this callsite alone does not establish SW SMI registration. The exact protocol semantics remain unresolved.
 
 Interpretation:
 - **Confirmed:** this image contains a callback dispatcher for a structured message format with a `0x9600` high-byte tag and an `0xAA` marker.
@@ -285,3 +285,10 @@ This is **confirmed direct read access** to an adjacent SystemMemory window begi
 - `AsusWmiAtkDxeSmmCoreBin` contains the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID in a stack-local structure, but its use has not yet been traced to a protocol lookup/register call.
 - `AsusSampleSmmWrapperPkg` directly reads a separate SystemMemory window at `0xFE0D0380`.
 - None of these observations yet provides the missing cross-reference from a Windows/MyASUS request to `ECW2` at `0xFE0D0700` or to `ECXT(0xC1,...)`.
+
+
+### Qualification of the AsusSmmService callback-registration path
+
+The protocol GUID used by the registration call at RVA `0x184F–0x1877` is the GUID stored at data RVA `0x2010`: `36232936-0E76-31C8-A13A-3AF2FC1C3932`. This is distinct from the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`. The call passes callback RVA `0x15BC`, a context structure containing `0xAB`, and an output-handle pointer to the located interface's first method. The evidence supports callback registration through a located SMM protocol; it does **not** by itself prove registration of a software SMI handler. The earlier description of this specific call as confirmed SMI registration is withdrawn.
+
+The separate `0x9600` message parser remains confirmed. Whether it is invoked by this registered callback, by a different SMM callback, or through another protocol path remains unknown.

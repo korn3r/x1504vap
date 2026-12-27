@@ -997,3 +997,13 @@ A critical subsystem distinction: the `TTPF`, `TTDP`, `TPMF`, `PPIV`, and `DTP1`
 Other changes populate SystemMemory OperationRegion bases/lengths for `SANV`, `TPNV`, `CPNV`, `SBNV`, `PNVA`, `ABNV`, and `EXBU`, and alter `SS1` (used in the `GPRW` wake mask), `IOST` (tested by PS/2 mouse `_CRS`), `TOPM` (no consumer found in the checked-in DSDT), and TPM interrupt state `TMRQ`. The raw active binary values are authoritative; stale address literals in a checked-in disassembly must not be substituted for the current table values.
 
 This classification does not identify which firmware module or initialization phase writes each value, and static AML references do not prove runtime method execution.
+
+## 4.84 DSDT NVS field-consumer audit (2026-12-27)
+
+A whole-file word-boundary scan of the checked-in DSDT disassembly established that the 23 TPNV FieldUnits and eight ABNV FieldUnits occur only at their declarations; no DSDT method consumer was found. HYSS is declared External in two indexed SSDT disassemblies, but neither contains an actual field access. TPNV's name prefix is not evidence that it controls the touchpad, and it must remain distinct from GNVS TPDT/TPDM and the confirmed ATKD DEVS/SPTP toggle path.
+
+SBNV is positively mapped: its eight one-byte fields PIRA–PIRH are consumed by LNKA–LNKH PCI Interrupt Link Devices (HID PNP0C0F) in _STA, _CRS, _DIS, and _SRS. The active current-boot SBNV base is 0x73E5E000; the checked-in DSDT source snapshot has an older 0x73E6E000 initializer. SANV's graphics OpRegion consumer path is documented separately.
+
+**Evidence boundary:** field declarations and DSDT lexical references are confirmed; TPNV/ABNV external owners and runtime contents remain unknown. No runtime memory access or write was performed.
+
+**Detailed evidence:** [DSDT NVS Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).

@@ -94,3 +94,7 @@ verify the image SHA-256.
   the meaning of its arguments; trace descriptor construction and GUID data.
 - A literal GUID occurrence is not proof of protocol/PPI publication.
 - Static disassembly does not establish runtime reachability or execution.
+
+## Current NvramPei InstallPpi trace
+
+The InstallPpi argument is now traced to a separate PEI Services `AllocatePool` call (`+0x4C`) requesting `0xAC` bytes, rather than to the nearby GUID HOB. The allocated block is initialized from static templates at VAs `0xFFCD484C` and `0xFFCD4858` and contains descriptor-shaped records plus an embedded object. Exact descriptor GUIDs remain unresolved. See [the allocation trace](../setup-protocol-provider/nvrampei-installppi-allocation-trace-2026-12-27.md).

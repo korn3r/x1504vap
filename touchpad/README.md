@@ -276,7 +276,7 @@ Detailed evidence and RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embe
 
 ## Adjacent ECW1 window found in AsusSampleSmmWrapperPkg
 
-FFS 278 AsusSampleSmmWrapperPkg reads bytes from SystemMemory base 0xFE0D0380 + index and reads 16-bit values at 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396. These are direct reads from a separate adjacent window, not accesses to ECW2 at 0xFE0D0700. No write to this window or command-0xC1 handling is established. Detailed RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).
+FFS 495 AsusSampleSmmWrapperPkg reads bytes from SystemMemory base 0xFE0D0380 + index and reads 16-bit values at 0xFE0D0390, 0xFE0D0394, and 0xFE0D0396. These are direct reads from a separate adjacent window, not accesses to ECW2 at 0xFE0D0700. No write to this window or command-0xC1 handling is established. Detailed RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).
 
 
 ## Shared ASUS SMM context and two SW SMI handlers
@@ -284,3 +284,24 @@ FFS 278 AsusSampleSmmWrapperPkg reads bytes from SystemMemory base 0xFE0D0380 + 
 The custom protocol GUID 61769861-AE63-4DCE-8D48-2DA831A4B53C is published by GNVS (FFS 160) and a duplicate GNVSmm implementation (FFS 279); it is the interface for the 75-byte AsusGnvsVariable/EXBU NVS object, not the main DSDT GNVS region. Consumers include AsusWmiAtkDxeSmmCoreBin (FFS 277, SW SMI 0xAB), AsusSmmService (FFS 280, SW SMI 0xAA), AsusWmiAtkDxeCore (FFS 465), AsusIoSecInterface (FFS 476), AsusSampleDxeWrapperPkg (FFS 494), and AsusSampleSmmWrapperPkg (FFS 495). The uploaded 371-candidate scan found 12 candidate images containing the GUID, but no literal ECW2 base 0xFE0D0700; this is a bounded negative, not proof of no indirect path.
 
 A read-only [shared ASUS SMM GUID scanner](tools/scan-asus-smm-protocol-guid-candidates.py) searches the 371 carved PE candidates for the shared GUID, related ASUS protocol GUIDs, standard SMM protocol GUIDs, and ECW1/ECW2 address constants. The scan result and evidence boundaries are documented in the full analysis.
+
+## DSDT generic DSTS/DEVS → SMI 0xAA callbacks
+
+The DSDT generic fallback is two-stage. DSTS first sends support key `(0x9603,1)` with WNVD=0; if accepted, it sends actual key `(0x9603,2)` with AII0..AII4. DEVS probes the same key with WNVD=1, then sends actual key `(0x9603,3)` if accepted. All calls use W15H and SMI command 0xAA.
+
+FFS 283 AsusWmiToProtocol registers:
+- `(0x9603,1)` → callback RVA `0x1600` (support probe);
+- `(0x9603,2)` → callback RVA `0x1474` (DSTS);
+- `(0x9603,3)` → callback RVA `0x152C` (DEVS).
+
+The support callback accepts Device ID `0x00130012` only for DSTS and Device ID `0x00100032` for either method. For `0x00130012`, DSTS reads UEFI variable `MFG0`. For `0x00100032`, DSTS/DEVS delegate to methods `+0xD8/+0xE0` of SMM protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`. Its provider and method semantics are the next target. The examined FanOverboost ID `0x00110018` fails the support probe, so this generic fallback does not establish a successful profile change for it.
+
+## DSDT MWGF → SMI 0xAB path
+
+The DSDT ATKD.WMNB dispatcher exposes selector `MWGF` (`0x4647574D`). The Windows WMI inventory lists `MWGF` in class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`); its recorded parameters are `Control_Flag`, `Device_ID`, and `result`, with Boolean return. The method-specific WmiMethodId and parameter ID qualifiers have not been captured.
+
+MWGF Device ID `0x00010016` calls `OFBD(Arg1)` and, if accepted, sets FSMI=1 and invokes `\_SB.ASMI(Arg1)`. Device ID `0x0006001F` sets FSMI=2 and invokes `\_SB.ASMI(Zero)`. `\_SB.ASMI` writes ALPR at EXBU+0x0F and sends EXSI=0xAB to port 0xB2. FFS 277 AsusWmiAtkDxeSmmCoreBin registers SMI 0xAB and dispatches FSMI selectors 1/2 to internal helpers 0x10FC/0x12B0. The WMI method is exposed, but the client process and Device ID meanings remain unknown; no ECW2/C1 access is established.
+
+## Next static target: 3DDA protocol provider
+
+A read-only [3DDA protocol-provider scanner](tools/scan-asus-smm-protocol-provider.py) searches the full UEFIExtract tree for GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` and candidate SMM/DXE protocol-install callsites. Run it against the full extraction and upload the output as `touchpad/x1504-asus-smm-protocol-provider-scan.txt`. A method-table slot hit alone is not proof of provider identity; the GUID arguments and call flow must be checked.

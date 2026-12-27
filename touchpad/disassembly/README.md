@@ -415,3 +415,6 @@ See provider-search report for exact descriptor writes and GUID bytes.
 
 
 - **AMI CMOS Access PPI provider search — NvramPei target-GUID xref correction (2026-12-28):** user-provided raw `.data` dump confirms target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81` begins at offset `0xE0`, VA `0xFFCD4724`, exactly matching the GUID pointer passed by NvramPei's `LocatePpi` call at `0xFFCD2398`. NvramPei is therefore a confirmed consumer, not a confirmed provider; its inspected InstallPpi descriptors remain non-target. This supersedes the earlier eight-byte-offset caveat. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+
+- **AMI CMOS Access PPI consumer interface trace (2026-12-28):** NvramPei calls target interface offsets +0x04 and +0x08 after LocatePpi (GUID argument setup 0xFFCD2398; actual LocatePpi call 0xFFCD23A4). CmosPei calls returned-interface offsets +0xB6 and +0xA2 after LocatePpi at 0xFFCF25A7, and +0xA2 again after the second lookup at 0xFFCF2C06. Method semantics remain unknown. CmosPei also builds a separate callback structure at 0xFFCF2B37 with fields at +0xA2/+0xA6/+0xB6; its relationship to the target PPI interface is not established. Provider remains Unknown. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

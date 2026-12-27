@@ -1021,3 +1021,8 @@ Added [firmware scan results](../../touchpad/dsdt-nvs-firmware-scan-results-2026
 
 
 **Embedded PE triage follow-up (2026-12-27):** a structural scan of selected firmware `unc_data.bin` payloads found 371 PE candidates, including six exact hash matches to existing archived modules (`PchInitSmm`, `AsusAppDxeSmm`, `AsusDxeSmmNvram`, `AsusModuleToIntSmmWrapper`, `AsusSampleSmmWrapperPkg`, and `AsusWmiAtkDxeSmmCoreBin`). No searched ECW2 mailbox marker was found as a literal in the carved candidates. This bounded negative result does not identify or exclude an indirect ECW2 command-`0xC1` handler. See [embedded PE triage results](../../touchpad/embedded-pe-triage-results-2026-12-27.md).
+
+
+### Embedded firmware PE follow-up — SMM_INFO candidate (2026-12-27)
+
+Static disassembly of the unmatched PE at `FV_MAIN_WRAPPER+0x0E92DCC` identified a routine that validates an `SMM_INFO` signature and version `0x20000`, then traverses a descriptor area. The earlier `SMM_INFOH9` printable hit was a false positive across an instruction boundary; `H9` are opcode bytes. The image is marked `EFI_BOOT_SERVICE_DRIVER` and contains MSR 0x9B, VMX, and PCI configuration access code. This is evidence of SMM-related/monitor-adjacent processing, but does not yet identify the image's exact role or an ECW2 command-0xC1 handler. Details and offsets: [SMM_INFO embedded PE candidate analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md).

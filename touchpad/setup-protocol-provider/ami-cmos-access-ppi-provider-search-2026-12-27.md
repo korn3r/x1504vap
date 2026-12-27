@@ -4110,3 +4110,29 @@ The only reported fragment class is `data3_canonical`, at body offsets `0x4AD`, 
 Neither module is promoted to a provider candidate. These hits are isolated two-byte fragments from the target GUID's Data3 field, without corroborating fields or a demonstrated descriptor use. This is not proof that either module cannot construct a GUID at runtime; it means the present scan output gives no affirmative evidence for that hypothesis.
 
 The next useful triage should prioritize images with multiple *different* GUID-field fragment classes, especially longer Data1/Data4 fragments, then map each occurrence to section/RVA and inspect the containing instruction/basic block. Single 16-bit Data3 hits should be deprioritized. Provider status remains **Unknown**.
+
+
+## PlatformInitAdvancedPreMem and SiInitPreMemFsp fragment triage (2026-12-28)
+
+### PlatformInitAdvancedPreMem
+
+Current image SHA-256 `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930`; backup image SHA-256 `0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca`.
+
+The scan reports the same small fragment set in both copies:
+- `data3_canonical`: `0x11B2`, `0x11D6`, `0x48A4`;
+- `data3_efi`: `0x3936` (backup only);
+- `data4_word0`: `0x4F1`.
+
+These are not a complete target GUID and are not a contiguous 16-byte structure. The previously audited InstallPpi call sites in this PEIM resolve to four non-target GUIDs (`BEC8B921-B70B-4041-92C1-3724DBAD7264`, `6A8BF33A-3CFD-4BA2-81D3-DAD8836CBBC8`, `EF398D58-9DFD-4103-BF94-78C6F4FE712F`, `D14319E2-407A-9580-8DE5-51A8FFC6D7D7`). The fragment hits therefore do not identify a target InstallPpi descriptor. The disassembly export does not provide a reliable one-to-one mapping for all raw-body fragment offsets in this image, so no instruction-level semantic claim is made from those offsets alone.
+
+### SiInitPreMemFsp
+
+Current image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; backup image SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+
+The scanner reports numerous fragment hits in both large images: `data1_efi_word0`, `data1_efi_word1`, `data2_canonical`, `data3_canonical`, `data3_efi`, `data4_word0`, and `data4_word3`. The current and backup copies have matching fragment-offset patterns. This broad distribution is not itself evidence of a constructed target GUID: the fragments are short, are not shown to form one aligned 16-byte object, and the previous complete InstallPpi call-site audit decoded all 13 unique static descriptor GUIDs and the reviewed dynamic descriptor GUIDs as non-target. In particular, the dynamic descriptor initialized through helper `0xFFB50D4F` uses GUID `9CA93627-B65B-4324-A202-C0B461764543`, not the target.
+
+A valid next step would require disassembling the exact containing instructions from the raw section bytes with correct TE file-offset/RVA mapping, then proving that stores/copies assemble the target's 16 bytes into one GUID object and that its address reaches an InstallPpi descriptor. The present archive disassembly export does not expose a sufficiently reliable mapping for every fragment hit, so this step is **not yet confirmed**.
+
+### Conclusion
+
+Neither PEIM is promoted to a provider candidate. Their already-audited InstallPpi descriptor sets remain non-target; the fragment scan supplies leads only, not a new registration path. Provider remains **Unknown**.

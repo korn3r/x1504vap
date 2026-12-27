@@ -319,3 +319,31 @@ The PPI provider has not yet been identified. A GitHub text search did not retur
 - **Conditional / not runtime-proven:** if the ReadyToBoot callback executes and its status condition is met, it requests clearing those four CMOS bits.
 - **Unknown:** semantic meaning of CMOS index `0x46`, runtime callback execution, and the PEI PPI provider for GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 - **Not established:** any relation to ECW2, EC RAM, SMM command `0xC1`, or MyASUS Platform Profile switching.
+
+
+## Raw-image search for the upstream CmosPei PPI GUID (2026-12-27)
+
+The uploaded raw-byte scan searched for the EFI in-memory byte sequence of PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`:
+
+`86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81`
+
+Scan scope and result:
+- 22,781 files and 577,627,172 bytes scanned; 0 unreadable files.
+- 36 occurrences across 12 unique file hashes.
+- After collapsing enclosing FV images and duplicate FV_BB/FV_BB_BACKUP representations, the hits resolve to the `CmosPei` and `NvramPei` FFS modules plus their enclosing firmware-volume copies. No third named PEI module was identified by this literal-byte scan.
+- The active and backup FV copies are not independent provider evidence.
+
+### NvramPei hit: use is observed, provider is not
+
+The GUID occurs in the `NvramPei` TE image data at image VA `0xFF986750` (backup-copy disassembly; TE image SHA-256 `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`). At VA `0xFF984A52`, the code pushes this address as an argument and then calls a method through the already-held interface pointer at `[eax+0x68]` (call instruction at `0xFF984A57`).
+
+This is a real code reference to the GUID, but it is **not** a direct PEI Services `InstallPpi()` call in the inspected sequence. The interface type and the semantics of method offset `+0x68` have not been established. Consequently, this hit does not yet prove that `NvramPei` publishes PPI `CCBF2786-...`; it may be passing the GUID as data to an existing NVRAM-related interface method.
+
+### Negative and unresolved scope
+
+- **Confirmed:** `CmosPei` passes GUID `CCBF2786-...` to PEI Services `LocatePpi()` in its upstream-context acquisition path.
+- **Observed:** `NvramPei` contains the same GUID and passes its address to an opaque interface method at offset `+0x68`.
+- **Not established:** `NvramPei` calls PEI Services `InstallPpi()` with this GUID, or otherwise publishes the interface requested by `CmosPei`.
+- **Unknown:** actual PPI provider and whether its GUID is constructed or supplied indirectly, or resides in a module representation not covered by this stored-byte scan.
+
+The scan is a bounded negative result over the uploaded extraction tree; it does not cover runtime-generated GUIDs, data constructed from fragments, or firmware components that were not present in the scanned tree. No connection to ECW2, EC RAM, SMM command `0xC1`, or MyASUS Platform Profile switching is established by this search.

@@ -152,3 +152,8 @@ The FFS Raw section C118F50D-391D-45F4-B3D3-11BC931AA56D is now confirmed as a D
 ## Active Linux DSDT comparison (2026-12-27)
 
 The active kernel-exposed DSDT was copied and disassembled directly. It is not byte-identical to the BIOS FFS DSDT (68 differing byte positions, including checksum), but both retain the same OEM Revision 0x01072009. The active ASL diff localizes changes to selected initializers and SystemMemory/NVS OperationRegions; active values include concrete GNVS/NVS addresses and lengths where the raw firmware table contains sentinel-like placeholders. No symbolic diff hunk appears in ECW2/ECXT/WRAM/SPTP, ATKD DEVS, or WMI0 WM05/WM06/WM07. This is consistent with selective platform fixups, but the stage responsible is unknown. Detailed table and evidence classification: [firmware DSDT vs active Linux DSDT comparison](dsdt-firmware-vs-linux-comparison-2026-12-27.md).
+
+
+### Current-boot GNVS address and memory-region mapping (2026-12-27)
+
+The active DSDT has GNVS at `0x73E57000`, length `0x0D1A`; no `0x73E67000` reference occurs in the active ASL. Kernel logs register ACPI NVS at `0x73E11000–0x73EFEFFF`, containing GNVS. Other resolved SystemMemory regions include SANV, TPNV, CPNV, SBNV, PNVA, ABNV, and EXBU. CPNV (`0x73CE8000/0x20`) is in the preceding Reserved range, not ACPI NVS. Names and address/length mappings are confirmed; semantic purpose requires field/callsite analysis. See [detailed active DSDT region mapping](dsdt-firmware-vs-linux-comparison-2026-12-27.md).

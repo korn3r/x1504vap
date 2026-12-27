@@ -5240,3 +5240,34 @@ With CMOS index `0x8D) bit 7 set, this +0x88(4) validation/writeback sequence is
 - **Unknown:** the stored checksum's compatibility/versioning rules and whether the two-byte selectors are physically backed by the same CMOS bank on every platform revision.
 
 Evidence: +0x8E at `0xFFCF35F2–0xFFCF3670`; skip-list helper at `0xFFCF354B–0xFFCF35A5`; read helper at `0xFFCF307E–0xFFCF311A`; stored-value reader at `0xFFCF33C9–0xFFCF33F2`; writeback at `0xFFCF33F3–0xFFCF3440`; +0x88 caller at `0xFFCF2975–0xFFCF2A25`; constructor table layout at `0xFFCF25DC–0xFFCF26C6`.
+
+## Correction: +0x76 is a CMOS shadow-byte array, not the token map (2026-12-28)
+
+The raw `.data` dump at file offset `0xC8` (VA `0xFFCF3E18`, the constructor's initial `object+0x76` pointer) shows an almost entirely zero-initialized array: the displayed `0x15E) bytes are zero except for the final WORD `0x0001`. This is initial static storage, not evidence that the array is a token map.
+
+Cross-referencing its users corrects the earlier tentative description:
+
+- The constructor sets `object+0x76 = 0xFFCF3E18` and `object+0x7A = 0x00AF`.
+- The +0x88(4) helper allocates `2 * object[0x7A]` bytes and copies the original array before replacing the pointer at `object+0x76`.
+- Routine `0xFFCF2FAA` indexes this array using a selector-derived index and accesses the low byte of a WORD-stride entry. Its read path returns the stored byte; its update path modifies the low byte at `[array + index*2]`. This establishes a per-selector shadow/cache role, not token-to-CMOS mapping.
+- The separate token/bitfield helper `0xFFCF311B` obtains its table pointer from `object+0x70`, initialized to `0xFFCF3DF4`. Do not conflate `+0x70` and `+0x76`.
+- The current static initializer for the +0x76 array is mostly zero; runtime contents after the copy and subsequent reads/writes have not been captured.
+
+The constructor's two checksum exclusion lists are now confirmed from the uploaded raw bytes:
+- `object+0x7C`, count 17 WORDs: `0000, 0040, 0041, 0047, 0048, 0049, 004A, 004B, 004C, 004D, 004E, 004F, 0050, 0051, 0052, 0053, 0054`.
+- `object+0x82`, count 6 WORDs: `0000, 0042, 0043, 0044, 0045, 0046`.
+Together, apart from the zero sentinel, these lists cover every selector from `0x40` through `0x54`. The +0x8E checksum loop's membership helper returns false for a listed selector, causing that selector to be skipped; selectors outside the lists are read and accumulated.
+
+Evidence:
+- Raw data: current CmosPei `.data`, file offsets `0xC8–0x225` (+0x76 seed array), `0x230–0x251` (+0x7C list), and `0x390–0x39B` (+0x82 list), as supplied by user.
+- Constructor fields: `0xFFCF2617–0xFFCF263D`.
+- +0x76 clone: `0xFFCF29BA–0xFFCF29E5`.
+- +0x76 indexed read/update: `0xFFCF2FC1–0xFFCF302C`.
+- Separate +0x70 token/bitfield table use: `0xFFCF311B–0xFFCF31AA`.
+- Checksum selector exclusion: `0xFFCF354B–0xFFCF35A5`; checksum loop: `0xFFCF3608–0xFFCF363B`.
+
+Evidence classification:
+- **Confirmed:** +0x76 is read and updated as a selector-indexed shadow-byte array with WORD stride; +0x70 is a distinct table used by the token/bitfield helper.
+- **Confirmed:** the two exclusion lists cover 0x40–0x54, excluding all those selectors from the checksum loop.
+- **Observed:** the initial +0x76 static storage is zero-filled apart from its final WORD in the supplied raw dump.
+- **Unknown:** runtime initialization/population of the shadow array, the significance of its second byte per WORD, and the reason the helper's accepted selector-index bound and constructor count are not trivially identical.

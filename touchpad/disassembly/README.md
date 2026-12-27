@@ -271,3 +271,10 @@ See provider-search report for exact evidence and unresolved descriptor details.
 - SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306 is UsbPei. It constructs a runtime descriptor at 0x1848 / EDI+0x1192B3 and calls InstallPpi; GUID 53BFA8E3-53D6-A346-284D-7E94096AE108, non-NULL interface, not target.
 - SHA 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571 is CryptoPPI; no confirmed InstallPpi publication in inspected paths.
 The provider-search report contains the correction details.
+
+### AhciRecovery / FspWrapperPeim / PCIe PHY PEIM
+
+- AhciRecovery SHA ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21: confirmed InstallPpi callers 0x9FC and 0xA23. Single-entry terminating descriptors publish 695D8AA1-42EE-4C46-805C-6EA6BCE799E3 and 26CC0FAD-BEB3-478A-91B2-0C188F726198; both interfaces NULL.
+- FspWrapperPeim SHA ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c: confirmed dynamic InstallPpi at 0x2EA8; GUID 268F33A9-CCCD-48BE-8817-86053AC32ED6, non-NULL interface.
+- PeiPciePhyFwLoadingInit SHA 4b3b568b52ecadcb2af68246fe5b073120845bb4af3f1ffc967949104e57fe0b: inspected PEI Services calls are NotifyPpi/LocatePpi; +0x18 calls are object methods, not InstallPpi.
+All listed GUIDs differ from the target AMI CMOS Access PPI. See provider-search report for exact disassembly and descriptor evidence.

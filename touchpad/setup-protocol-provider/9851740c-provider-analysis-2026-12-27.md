@@ -1134,3 +1134,11 @@ Within CmosDxe's status-building method RVA `0x1504`, internal calls through int
 - Bounded negative: the prior target-GUID scan found only FFS 447 CmosDxe and FFS 474 AsusSetupReserveVariableItem among the scanned 380 PE32+ images. This does not rule out indirect use through a copied interface pointer, another firmware volume, or runtime-generated data.
 
 Evidence: FFS 474 `disassembly.txt` RVA `0x47A–0x488`, `0x1D58–0x1DA9`, `0x1990–0x19E2`; FFS 447 CmosDxe `pe32/disassembly.txt` RVA `0x4F0–0x522`, `0x718–0x7B9`, `0x1504–0x1618`, `0x1A4C–0x1B1A`.
+
+## Correction: the 0x1230–0x1233 calls are outside the statically copied HOB table (2026-12-28)
+
+The CmosPei descriptor array at `0xFFCF3DF4` has a runtime count of 6 WORDs, including its zero sentinel. The HOB builder copies exactly 12 bytes (`2 * count`) to HOB `+0x24` and writes count 6 to HOB `+0x22`; CmosDxe imports that pointer/count as `+0xCC/+0xD4`. Its read (`RVA 0x143C`) and write (`RVA 0x1A4C`) methods perform exact-selector lookup in that bounded array and return `EFI_UNSUPPORTED` when no match is found.
+
+Thus the ReadyToBoot calls using `0x1230–0x1233` are not backed by the examined HOB snapshot: the active array contains only `0x0000, 0x8200, 0x8208, 0x8210, 0x8218, 0x8220`. The adjacent static `.data` tail does contain `0x1230–0x1233`, but those words are beyond the copied 12-byte span. If interpreted by the CmosPei descriptor decoder, they encode physical CMOS selector `0x46`, bit positions 0–3. Similarly, adjacent descriptor `0x8228` encodes physical selector `0x45`, bit 0, but is also outside the copied span.
+
+Consequently, do not claim that the ReadyToBoot `0x1230–0x1233` calls actually access CMOS selector `0x46`: under the examined CmosPei-produced HOB, they return `EFI_UNSUPPORTED` before physical CMOS access. This is a static inference; runtime HOB contents and any indirect mutation/alternate producer remain unverified. Full decode is in `ami-cmos-access-ppi-provider-search-2026-12-27.md`, section “Decode of the +0x70 descriptor table and physical selector mapping”.

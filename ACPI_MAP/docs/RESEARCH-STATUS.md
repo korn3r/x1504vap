@@ -900,3 +900,12 @@ This confirms PCD is used for other GNVS/configuration fields, but does not conn
 The `PcdDxe` PE image was checked directly (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`, entrypoint RVA `0x2E0`). Its initialization path reaches Boot Services `InstallMultipleProtocolInterfaces` at slot `+0x148` and installs both native `PCD_PROTOCOL` GUID `11B34006-D85B-4D0A-A290-D5A571310EF7` and PI `EFI_PCD_PROTOCOL` GUID `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`. Thus the PCD provider is present and publishes both interfaces in the same FV as `AdvancedAcpiDxe`. This establishes service availability, not that `TPDT`/`TPDM` are PCD values. Their source globals and runtime writer remain unresolved.
 
 **Detailed evidence:** [AdvancedAcpiDxe cross-module audit](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).
+
+
+## 4.75 ASUS auxiliary NVS pointer protocol (2026-12-27)
+
+The `GNVS` module publishes a second, separate NVS object: it allocates 0x4B (75) bytes with memory type `EfiACPIMemoryNVS`, clears the block, populates at least offsets +0x0D and +0x13 from two other protocols, and stores the block pointer in the volatile UEFI variable `AsusGnvsVariable` (vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`, attributes 0x06, data size 8). It then installs custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` in the DXE protocol database; its SMM path reads the same 8-byte variable through `EFI_SMM_VARIABLE_PROTOCOL` and publishes the protocol in the MM/SMM protocol database.
+
+Consumers include `AsusWmiAtkDxeCore`, `AsusWmiAtkDxeSmmCoreBin`, `AsusSmmService`, and `AsusWmiToProtocol`; they dereference the interface to access a shared structure with fields at offsets including +0x0E/+0x0F, +0x1F, +0x23–+0x2F, and +0x37/+0x3B. The field semantics and any touchpad relationship remain unknown. This 75-byte object is not the DSDT GNVS OperationRegion allocated by `AdvancedAcpiDxe`, and no mapping to DSDT `TPDT`/`TPDM` has been established.
+
+**Detailed evidence:** [ASUS auxiliary NVS protocol analysis](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

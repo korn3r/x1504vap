@@ -63,3 +63,19 @@ Prioritize:
 4. `Setup`, `PciDynamicSetup`, and `PlatformSetup`: inspect only if the previous cross-references point to setup variables or board-policy structures.
 
 Do not infer runtime values from zero-filled PE data, and do not write to GNVS or EC memory experimentally.
+
+## 5. PCD protocol relationship
+
+The cross-module scan found a concrete shared service relationship:
+
+- In `AdvancedAcpiDxe`, helper `0xABD8` calls Boot Services `LocateProtocol` (the system-table Boot Services pointer is cached at `0xC4B0`; `LocateProtocol` is at offset `+0x140`) using the GUID at `0xBC00`, then caches the returned interface at `0xC4C8`.
+- The GUID bytes at `0xBC00` decode to `11B34006-D85B-4D0A-A290-D5A571310EF7`, the standard PCD protocol GUID (`PCD_PROTOCOL_GUID`).
+- The main initializer uses the cached PCD interface for other GNVS/configuration fields. For example, at `0x67E0–0x67EF` it obtains the interface via `0xABD8`, passes token `0x207`, and calls interface method slot `+0x18`; the returned DWORD is subsequently copied into GNVS offset `0x944). The exact token's semantic name is not recovered here.
+- `PlatformInitAdvancedDxe` independently contains the same PCD protocol GUID at data address `0xAAC0`; helper `0x11D4` locates it with Boot Services `LocateProtocol` and caches the interface pointer at `0xCFA8`.
+
+This confirms that both modules consume the PCD protocol. It does **not** show that `TPDT` or `TPDM` are PCD values: the touchpad writer at `0x65A5–0x65C5` still performs direct loads from `AdvancedAcpiDxe` writable data addresses `0xCB38/0xCB39`, with no PCD call in those two copy sequences. The PCD database remains a candidate for investigating other configuration fields and module setup, but no PCD token has yet been mapped to `TPDT` or `TPDM`.
+
+**Evidence classification**
+- **Confirmed:** the PCD protocol GUID is present in both modules and is passed to `LocateProtocol`.
+- **Confirmed:** `AdvancedAcpiDxe` uses the cached PCD interface for at least one other GNVS field.
+- **Unknown:** whether any PCD token or external configuration path indirectly influences the writable source globals `0xCB38/0xCB39`.

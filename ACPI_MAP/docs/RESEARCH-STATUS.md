@@ -272,13 +272,13 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 **Status:** Documented in [09-hardware-mapping.md](09-hardware-mapping.md). The THC descriptions remain in the map even though the two functions were absent in the inspected runtime boot.
 
 **ASL findings:**
-- DSDT declares conditional devices `\\_SB.PC00.THC0` and `THC1`.
+- DSDT declares conditional devices `\_SB.PC00.THC0` and `THC1`.
 - Their `_ADR` values are `0x00100006` and `0x00100007`, which decode to PCI functions `00:10.6` and `00:10.7` (device 0x10, functions 6 and 7). The earlier check of `00:10.0` and `00:10.1` did not test these functions.
 - Each device reads `VDID` from PCI configuration space and declares its child objects only if the value is not `0xFFFFFFFF`.
 - `_S0W` and `_CRS` additionally require nonzero `TIN0/TIN1`; `_INI` and `_RST` require `TMD0/TMD1 == 1`.
 - `_CRS` calls `TINT(TINx)`. THC-specific `_DSM` handling is guarded by `TMDx`; separate LTR-related UUID handling is outside that guard.
 - THC configuration fields reside in `PNVA`, base `0x73EFE198`, length `0x37A`. No AML assignments to the examined THC fields and no other references to `PNVA/PNVB/PNVL` were found in the checked DSDT and `acpi-real/*.dsl` sources. The external initializer/writer is unknown.
-- Runtime `SBRG=0xFD000000`; identifiers `T010=0x090E0006` and `T011=0x090C0011` resolve through `GGRP/GNMB/GADR` and the separate `\\_SB.GPCL` package to configuration DWORD addresses `0xFD6A0AD0` and `0xFD6A0990`. Their bitmap DWORD is `0xFD6A00BC`, bits 6 and 17 respectively.
+- Runtime `SBRG=0xFD000000`; identifiers `T010=0x090E0006` and `T011=0x090C0011` resolve through `GGRP/GNMB/GADR` and the separate `\_SB.GPCL` package to configuration DWORD addresses `0xFD6A0AD0` and `0xFD6A0990`. Their bitmap DWORD is `0xFD6A00BC`, bits 6 and 17 respectively.
 - Each `_INI` sets its bitmap bit with `SHPO`, clears bits 10–12 with `SPMV`, writes a complete DWORD with `SPC0`, and conditionally calls parent-scope `CINI`. No `CINI` declaration was found in the checked sources.
 - Each serialized `_RST` uses its own `RSTL` flag and toggles configuration bit 0 through `SGOV`, with a delay from `T0E0/T0E1`. The physical meaning of this bit is unresolved; do not label it a confirmed electrical reset signal.
 
@@ -323,7 +323,7 @@ Do not treat an ACPI object, PCI function, Linux device, and physical peripheral
 
 **Confirmed:**
 - Linux 7.3.8 defines `ASUS_WMI_METHODID_AGFN = 0x4E464741` and invokes it through `ASUS_WMI_MGMT_GUID = 97845ED0-4E6D-11DE-8A39-0800200C9A66`.
-- The matching ACPI WMI method block is declared under `\\_SB.ATKD` with Object ID `NB`; Linux WMI core constructs the ACPI method name `WMNB` from the method-block Object ID.
+- The matching ACPI WMI method block is declared under `\_SB.ATKD` with Object ID `NB`; Linux WMI core constructs the ACPI method name `WMNB` from the method-block Object ID.
 - DSDT declares `Scope (_SB.ATKD) / Method (WMNB, 3, Serialized)` at approximately line 141602. The dispatcher reads the Method ID from `Arg1` and contains branches for commands including `INIT`, `BSTS`, `SFUN`, `SCDG`, `VERS`, `MWGF`, `GLCD`, `FANL`, `WDOG`, `OSVR`, `ANVI`, `DSTS`, and `DEVS`.
 - No branch handles `AGFN` (`0x4E464741`). Searches of `dsdt.dsl` and `acpi-real/*.dsl` for `AGFN` and `0x4E464741` returned no matches.
 - The final fallback in `WMNB`, outside the `DSTS` and `DEVS` branches, is `Return (0xFFFFFFFE)`. Thus an unrecognized Method ID such as `AGFN` reaches this fallback in the inspected AML implementation.
@@ -397,7 +397,7 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 - The IndexField begins at index 0xD0 and defines fields through 0xEF.
 - AML consumers were found for RAMB, TCTP, TPFG, LEDF, KBBL, and CTKB. Their call paths and behavior are recorded in the research file.
 - RAMB supplies the base of the RAMW SystemMemory region; no AML consumer of RAMW was found.
-- GU04 calls externally declared methods \\_SB.PC00.SBUS.SRDB and SWRB; definitions were not found in the inspected DSDT or SSDT1–SSDT21.
+- GU04 calls externally declared methods \_SB.PC00.SBUS.SRDB and SWRB; definitions were not found in the inspected DSDT or SSDT1–SSDT21.
 
 **Runtime observations:** Values for the indexed fields were read with acpidbg; the point-in-time values and limitations are recorded in the research file.
 
@@ -554,7 +554,7 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 
 **Status:** Confirmed static PE/disassembly path. `0x14001D1C0` walks the global pointer array at `0x14009AA70`, bounded by count `0x14009AAF0`. For matching records with a non-null handle at `record+0x10`, it stores the selected DesktopFan DWORD at `record+0x64` and calls imported `SetEvent` (IAT `0x140073628`) on that handle. Both explicit setter and normalization/reconciliation branches contain this pattern. The entries are therefore event-handle subscriber records, not function-pointer callbacks.
 
-**AML source cross-check:** `_Q69` belongs to `\\_SB.PC00.LPCB.EC0` and submits event `0x9D` through `QLIB(0x34)` under the `ATKP` gate. Sibling handlers `_Q6A`, `_Q6B`, and `_Q6C` submit `0x7C`, `0xCA`, and `0xCB`, respectively.
+**AML source cross-check:** `_Q69` belongs to `\_SB.PC00.LPCB.EC0` and submits event `0x9D` through `QLIB(0x34)` under the `ATKP` gate. Sibling handlers `_Q6A`, `_Q6B`, and `_Q6C` submit `0x7C`, `0xCA`, and `0xCB`, respectively.
 
 **Pending:** Meaning of the shared-data DWORD read at `0x7FFE02D8`; subscriber record allocation/insertion/removal; the consumers that wait on these handles; and the physical EC condition that triggers query `0x69`. See [DesktopFan subscriber notification follow-up](../research/windows-driver-desktopfan-notification-subscribers-followup.md).
 
@@ -1013,7 +1013,7 @@ Added the read-only [NVS firmware-name scanner](../../touchpad/tools/scan-dsdt-n
 
 ## 4.85 TPNV firmware AML references: preliminary PEG1/PEGP lead (2026-12-27)
 
-The uploaded raw-byte scan covered 11,399 files / 298,619,410 bytes with no unreadable files. It found AML-like references to TPNV FieldUnits in FFS entries 289 (GUID 6A061113-...), 290 (GUID 9B65FE7C-...), and 439 (GUID 7E374E25-...). FFS 289/290 contain candidate AML StoreOp sequences referencing MXD2 and ADPM; FFS 290 also has candidate HYSS references. FFS 439 contains TPNV-related NameSegs in contexts including \\_SB.PC00.PEG1.PEGP, CEDR, NVID, ATID, VEND, DEID, P0DL, and P1SN. The checked-in DSDT defines PEG1 at _ADR 0x00010000 and child PEGP. This strongly suggests at least part of TPNV's use is associated with graphics/PEG ACPI support, not touchpad control. Exact table identity, full AML call flow, and field semantics remain pending iASL disassembly.
+The uploaded raw-byte scan covered 11,399 files / 298,619,410 bytes with no unreadable files. It found AML-like references to TPNV FieldUnits in FFS entries 289 (GUID 6A061113-...), 290 (GUID 9B65FE7C-...), and 439 (GUID 7E374E25-...). FFS 289/290 contain candidate AML StoreOp sequences referencing MXD2 and ADPM; FFS 290 also has candidate HYSS references. FFS 439 contains TPNV-related NameSegs in contexts including \_SB.PC00.PEG1.PEGP, CEDR, NVID, ATID, VEND, DEID, P0DL, and P1SN. The checked-in DSDT defines PEG1 at _ADR 0x00010000 and child PEGP. This strongly suggests at least part of TPNV's use is associated with graphics/PEG ACPI support, not touchpad control. Exact table identity, full AML call flow, and field semantics remain pending iASL disassembly.
 
 ABNV appears only as an ABNV string in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS FieldUnit access is established. The RtkFmacDriver NCPT hit is a false-positive substring inside _RAM_FUNCPTR_START_. No runtime NVS access or write was performed.
 

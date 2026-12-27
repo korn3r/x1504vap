@@ -43,6 +43,7 @@ current provider investigation:
 |---|---|---|
 | NvramPei | `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198/disassembly.asm) |
 | CmosPei | `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d/disassembly.asm) |
+| AsusModuleToIntPeiWrapper | `430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1/disassembly.asm) |
 
 Related analysis:
 
@@ -58,6 +59,9 @@ Related analysis:
   `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`. Neither is the target PPI.
 - CmosPei has an `InstallPpi` call with GUID
   `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, also not the target PPI.
+- AsusModuleToIntPeiWrapper locates NvramPei's first installed PPI
+  (`2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`) and publishes a different PPI
+  (`6865994F-0901-48E3-8E40-E5AA238BF3E6`).
 - An exact-byte scan of `.data` sections for all 44 unique current FV_BB
   IA-32 PEI images found the target GUID only in NvramPei and CmosPei.
 - The provider of `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unresolved.

@@ -311,3 +311,55 @@ This is a strong bounded negative result for literal GUID storage in the scanned
 - a provider whose PPI descriptor is built indirectly or whose GUID is transformed before use.
 
 The target PPI provider remains unidentified. The next step should focus on code paths that install PPI descriptors without a literal copy of the target GUID, and on PEIMs outside this 153-image set.
+
+
+## Additional PPI publication and replacement checks — FV_FSP_M and FV_BB_AFTER_MEMORY
+
+### PEI Core in FV_FSP_M
+
+Image SHA-256: 2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db
+
+The PEI Core has an internal InstallPpi wrapper at 0xFFB34D4C; the wrapper recovers the PEI Services table through SIDT / [IDTR.Base - 4] and calls slot +0x18. Three call sites pass static descriptor addresses. The decoded descriptors are:
+
+| Call site | Descriptor | Flags | PPI GUID |
+|---|---:|---:|---|
+| 0xFFB313EF | 0xFFB36394 | 0x80000010 | B9E0ABFE-5979-4914-977F-6DEE78C278A6 |
+| 0xFFB327F2 | 0xFFB36318 | 0x80000010 | 8C8CE578-8A3D-4F1C-9935-896185C32DD3 |
+| 0xFFB3283F | 0xFFB36294 | 0x80000010 | 5473C07A-3DCB-4DCA-BD6F-1E9689E7349A |
+
+None is the target AMI CMOS Access PPI. This excludes these three decoded PEI Core publication descriptors, not every possible dynamically generated descriptor in PEI Core.
+
+### PcdPeim in FV_MAIN_WRAPPER
+
+Image SHA-256: a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d
+
+The helper at RVA 0x15A0 calls PEI Services slot +0x1C, which is ReInstallPpi, not InstallPpi. It is therefore not a new PPI publisher at that call site. Four descriptor records used by the helper were decoded:
+
+- 0x1884: GUID 06E81C58-4AD7-44BC-8390-F10265F72480, flags 0x10.
+- 0x1860: GUID 4D8B155B-C059-4C8F-8926-06FD4331DB8A, flags 0x10.
+- 0x1890: GUID 01F34D25-4DE2-23AD-3FF3-36353FF323F1, flags 0x80000010.
+- 0x186C: GUID A60C6B59-E459-425D-9C69-0BCC9CB27D81, flags 0x80000010.
+
+None matches the target GUID. This corrects the earlier broad +0x18 scan interpretation: the relevant PcdPeim operation is ReInstallPpi (+0x1C).
+
+### FV_BB_AFTER_MEMORY PEI descriptor checks
+
+Additional statically decoded InstallPpi descriptors from this later PEI volume include:
+
+| Module | Descriptor VA/RVA | GUID |
+|---|---:|---|
+| FwKeyHobPei | 0x750 | 1173BB16-E2CE-42E9-957F-376B43639440 |
+| S3Resume2Pei | 0x14CC | 6D582DBC-DB85-4514-8FCC-5ADF6227B147 |
+| TcgPei | 0x23F8, 0x23E0 | 177D39D2-43B8-40C8-9AE1-3C5198D6941E |
+| TrEEPei | 0xA8DC, 0xA8E8 | 86F5680A-155C-4BC8-AC77-573848E2AD3D |
+| TrEEPei | 0xA908 | D52D8AD2-EA9A-470C-9E33-828FA591AB8D |
+| TrEEPei | 0xA8F4 | DF66196C-958F-472F-9393-717D82110AF6 |
+
+All listed descriptors have PPI flags (0x80000010); none has the target GUID. FwKeyHobPei's descriptor has a NULL interface pointer. These checks cover only the listed statically decoded descriptors; they do not prove that every +0x18 call in the volume is InstallPpi. Several other apparent +0x18 calls in these images pass small numeric selectors and are not treated as PPI publication without an independently established PEI Services table and descriptor argument.
+
+### Evidence status
+
+- Confirmed: the three decoded PEI Core descriptors are published through PEI Services InstallPpi and are not the target.
+- Confirmed: PcdPeim RVA 0x15A0 calls PEI Services ReInstallPpi (+0x1C), not InstallPpi (+0x18); its four decoded descriptor GUIDs are not the target.
+- Confirmed: the listed FwKeyHobPei, S3Resume2Pei, TcgPei, and TrEEPei descriptors carry GUIDs other than the target.
+- Unknown: whether any remaining PEIM uses a runtime-generated descriptor or obtains its GUID from a HOB/PCD/external structure.

@@ -482,3 +482,49 @@ At RVA 0x2FD the module calls PEI Services slot +0x18 with descriptor RVA 0x440.
 - GUID at RVA 0x410: C1E6791D-F35B-43EF-920A-BE06BA7F86A1
 
 This is a confirmed InstallPpi publication and is not the target CMOS Access PPI.
+
+
+### FV_FSP_S: FspS3Notify
+
+Image SHA-256: 5ae078354d8a89f5cf5f997e21eb2586b585eaf9786d6f8df6b2fe9f7b08c456.
+
+The module contains a helper at VA 0xFFAB769B that obtains the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls InstallPpi at PEI Services slot +0x18 (VA 0xFFAB76B7). Its caller invokes the helper for seven static descriptors. All seven descriptors are 12-byte PPI descriptors with flags 0x80000010 and NULL interface pointers:
+
+| Descriptor VA | GUID |
+|---|---|
+| 0xFFAB7784 | 84E3F112-3C91-476C-A061-E33FA08CCAF8 |
+| 0xFFAB776C | 30CFE3E7-3DE1-4586-BE20-DEABA1B3B793 |
+| 0xFFAB77C0 | DB0F224F-0D43-4D77-8621-96BBD4AD5C91 |
+| 0xFFAB7778 | 7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B |
+| 0xFFAB779C | D8D9A0E1-C34E-4FDB-8CCF-10515BE4765D |
+| 0xFFAB7790 | BD44F629-EAE7-4198-87F1-39FAB0FD717E |
+| 0xFFAB77B4 | 4AF40FFA-60CB-4A9F-A0AA-0A66C013BAF0 |
+
+None matches the CMOS Access PPI GUID.
+
+### FV_FSP_S: DxeIpl
+
+Image SHA-256: 88899ff795983a6efcd5781345ffb1c424ba3fca28cde5ccda7eb5daed9ee4cd.
+
+The image contains a validated InstallPpi wrapper at VA 0xFFA82BA9. It recovers PEI Services through SIDT / [IDTR.Base - 4] and calls slot +0x18 at VA 0xFFA82BC5.
+
+Confirmed static descriptor publications include:
+
+- Descriptor VA 0xFFA83AF4: flags 0x80000010, GUID pointer 0xFFA839B0, interface pointer 0xFFA83AE4; GUID 0AE8CE5D-E448-4437-A8D7-EBF5F194F731.
+- Descriptor VA 0xFFA83AD8: flags 0x80000010, GUID pointer 0xFFA83990, interface pointer 0xFFA83AD4; GUID 1A36E4E7-FAB6-476A-8E75-695A0576FDD7.
+- Descriptor VA 0xFFA83AE8: flags 0x80000010, GUID pointer 0xFFA839F0, NULL interface; GUID 605EA650-C65C-42E1-BA80-91A52AB618C6.
+- Descriptor VA 0xFFA83B3C: flags 0x80000010, GUID pointer 0xFFA83A30, NULL interface; GUID 12025686-3984-466C-980B-8B5E89DA0319.
+
+The image also contains a loop that allocates 12-byte descriptors and publishes GUIDs from a runtime-provided array: it sets flags 0x80000010, points the descriptor GUID field at each 16-byte array element, and sets the interface pointer to 0xFFA83AD0. The array pointer and count are obtained through a separate helper path. This is a genuine runtime-sourced GUID publication path, unlike the previously examined dynamic descriptors whose GUIDs were static. The currently decoded static GUIDs do not match the target. The runtime array's complete provenance/content has not yet been established; do not infer that it contains the target.
+
+### FV_FSP_T
+
+The FV_FSP_T and backup volumes contain one unique IA32 TE image body in this archive. Its disassembly has no direct calls matching the PEI Services slot patterns +0x18/+0x1C/+0x20/+0x24. This is a bounded disassembly-pattern observation, not proof that the image cannot publish a PPI through an indirect wrapper.
+
+### Evidence status
+
+- Confirmed: FspS3Notify publishes seven non-target PPIs.
+- Confirmed: DxeIpl publishes the four decoded static non-target PPIs listed above.
+- Confirmed: DxeIpl has an InstallPpi loop that consumes GUID values from a runtime-provided array.
+- Unknown: the complete source and contents of that DxeIpl array are not yet established; the target may only be excluded after tracing its producer and data source.
+- Unknown: target CMOS Access PPI provider remains unidentified.

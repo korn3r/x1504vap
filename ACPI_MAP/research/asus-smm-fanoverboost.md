@@ -96,7 +96,7 @@ The analogous `AsusSampleSmmWrapperPkg` contains a closely matching initializati
 
 ## 5. Separate branch: AsusWmiAtkDxeSmmCoreBin / SMI 0xAB
 
-This module registers an SMI callback for command `0xAB`. It also consumes the AsusSmmService registration interface for a different internal key, `(0x96FA, 2)`, as documented in Section 5.1. No direct connection between that key/callback and FanOverboost key `(0x9603, 1)` or SMI `0xAA` has been established. Keep the SMI `0xAB` and FanOverboost `0xAA` paths separate.
+This module registers an SMI callback for command `0xAB`. It also consumes the AsusSmmService registration interface and registers a separate callback under key `(0x96FA, 2)`. That key is part of the AsusSmmService SMI-`0xAA` callback table, but it is not the FanOverboost/support-probe key `(0x9603, 1)`. The `(0x96FA, 2)` callback shares helper `0x10FC` with SMI-`0xAB` selector 2; this is code reuse, not proof that one SMI triggers the other. Keep the SMI `0xAB` and generic DSTS/DEVS `0xAA` paths distinct.
 
 ### 5.1 Confirmed consumer of the AsusSmmService registration interface — different key
 
@@ -111,7 +111,7 @@ The custom interface published by AsusSmmService can now be identified and one c
 - Its MM dependency expression includes GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`.
 - At RVA `0x17F8`, it calls `EFI_SMM_SYSTEM_TABLE2.SmmLocateProtocol` (SMST slot `+0xD0`) with that GUID.
 - At RVA `0x1839`, it calls the returned interface's method at offset `+0x10`, matching AsusSmmService's registration helper.
-- The registration arguments resolve to key DWORDs `0x000096FA` and `0x00000002`, callback pointer `0x12A8`, and an output pointer for the allocated registration record. RVA `0x12A8` is a tail jump to `0x10FC`; the callback's full semantics are not established here.
+- The registration arguments resolve to key DWORDs `0x000096FA` and `0x00000002`, callback pointer `0x12A8`, and an output pointer for the allocated registration record. RVA `0x12A8` is a tail jump to helper `0x10FC`. That helper reads UEFI variables `AsusManufactureVersion` and `AsusManufactureData` under vendor GUID `607005D5-3F75-4B2E-98F0-85BA66797A3E`; the same helper is called by the SMI-`0xAB` handler for FSMI selector 2.
 
 **Conclusion:** This confirms that AsusWmiAtkDxeSmmCoreBin consumes the AsusSmmService interface and registers a callback under key `(0x96FA, 2)`. This is **not** the FanOverboost key `(0x9603, 1)`. The module's separate SMI `0xAB` callback path must not be conflated with the SMI `0xAA` FanOverboost path. The existence of this one consumer proves the interface is used, but does not establish that no other consumer registers `(0x9603, 1)`.
 

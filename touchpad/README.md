@@ -157,3 +157,8 @@ The active kernel-exposed DSDT was copied and disassembled directly. It is not b
 ### Current-boot GNVS address and memory-region mapping (2026-12-27)
 
 The active DSDT has GNVS at `0x73E57000`, length `0x0D1A`; no `0x73E67000` reference occurs in the active ASL. Kernel logs register ACPI NVS at `0x73E11000–0x73EFEFFF`, containing GNVS. Other resolved SystemMemory regions include SANV, TPNV, CPNV, SBNV, PNVA, ABNV, and EXBU. CPNV (`0x73CE8000/0x20`) is in the preceding Reserved range, not ACPI NVS. Names and address/length mappings are confirmed; semantic purpose requires field/callsite analysis. See [detailed active DSDT region mapping](dsdt-firmware-vs-linux-comparison-2026-12-27.md).
+
+
+### Active DSDT Field-layout extraction (2026-12-27)
+
+The current active DSDT Field blocks are now extracted. GNVS touchpad fields are laid out after offset `0x3FA`; `TPDT` is at offset `0x40C` (active address `0x73E5740C`), and `TPDM` at `0x40D`. TPNV/SBNV/ABNV layouts match their declared region lengths; CPNV exposes only one byte (`NTPB`) in a 32-byte region. EXBU contains a field named `TPME`, but its relationship to the touchpad event path is not established. The extraction does not include per-field consumer searches. See [detailed findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-systemmemory-field-layout-extraction-2026-12-27) and [raw output](cmd-output.txt).

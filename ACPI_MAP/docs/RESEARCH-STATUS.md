@@ -740,3 +740,16 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 **Detailed evidence:** ECW2 consumer firmware search (../../touchpad/ecw2-consumer-firmware-search-2026-12-27.md, section 6); EC mailbox command 0xC1 (../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md, section 12).
 
 **Next:** verify the FFS metadata and ACPI header for GUID C118F50D-391D-45F4-B3D3-11BC931AA56D; then continue searching for the actual ECW2 consumer rather than duplicate AML declarations. No direct mailbox write is justified.
+
+
+### 4.61 FFS object confirmed as embedded DSDT (2026-12-27)
+
+**Status:** DSDT identity Confirmed; ECW2 consumer remains Unknown.
+
+- FFS Raw section C118F50D-391D-45F4-B3D3-11BC931AA56D begins with ACPI signature DSDT.
+- Header length 0xAC1D0 exactly matches the 704,976-byte body.
+- Header identifies revision 2, OEM ID _ASUS_, OEM Table ID Notebook, OEM Revision 0x01072009, Creator INTL.
+- Body SHA-256 is c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842; this differs from the previously recorded original DSDT hash prefix d7550dfc, so binary identity is not established.
+- The ECW2 references found in this body are AML OperationRegion declarations, not evidence of a mailbox consumer.
+
+**Detailed evidence:** ECW2 consumer firmware search; EC mailbox command 0xC1.

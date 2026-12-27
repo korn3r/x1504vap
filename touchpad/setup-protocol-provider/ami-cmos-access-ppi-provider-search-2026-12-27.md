@@ -1599,3 +1599,72 @@ Classification:
 - Confirmed: calls at 0x392C and 0x3936 register two separate terminating NotifyPpi descriptors for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6, callbacks 0x29B1 and 0x2A14.
 - Confirmed: this NotifyPpi GUID differs from target CMOS Access PPI.
 - No target provider established by these paths.
+
+## FV_BB_AFTER_MEMORY_WRAPPER follow-up: TcgPei, TrEEPei, Usb4PlatformPei, and AmiTcgPlatformPeiBeforeMem
+
+### TcgPei
+
+Image SHA-256: bdec125458bcb28952bf5e9a9e3446d2cda10e538bed9f6e93acdb2707a7090a (TE, IA-32). .data virtual base: 0x2340.
+
+Four calls use the PEI Services table's InstallPpi slot (+0x18), with descriptor-list pointers passed as the second argument:
+- 0x3C6: descriptor 0x23D4. Flags 0x80000010; GUID pointer 0x23C0; interface 0x23D0. GUID bytes at .data offset 0x80: 4A 7F 68 05 A7 3C 19 4D 9B C5 E1 80 CE A3 56 9F. GUID: 05687F4A-3CA7-4D19-9BC5-E180CEA3569F.
+- 0x518: descriptor 0x23F8. Flags 0x80000010; GUID pointer 0x2340; interface 0x2404. GUID bytes at .data offset 0x00: D2 39 7D 17 B8 43 C8 40 9A E1 3C 51 98 D6 94 1E. GUID: 177D39D2-43B8-40C8-9AE1-3C5198D6941E.
+- 0x537: descriptor 0x23E0. Flags 0x80000010; GUID pointer 0x2340; interface 0x23EC. Same GUID: 177D39D2-43B8-40C8-9AE1-3C5198D6941E.
+- 0x9CD: descriptor 0x2438. Flags 0x80000010; GUID pointer 0x2380; interface 0x2420. GUID bytes at .data offset 0x40: F4 53 48 CA 4B E9 B4 42 86 42 CD E2 8A 7F AC 2D. GUID: CA4853F4-E94B-42B4-8642-CDE28A7FAC2D.
+
+Each descriptor has PPI_DESCRIPTOR_TERMINATE_LIST set. None of the four GUIDs equals target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+Classification:
+- Confirmed: four InstallPpi calls and the descriptor contents listed above.
+- Confirmed: TcgPei does not publish the target GUID at these call sites.
+
+### TrEEPei
+
+Image SHA-256: ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b (TE, IA-32). .data virtual base: 0xA820.
+
+Four InstallPpi calls use the PEI Services table:
+- 0x1F0B: descriptor 0xA8DC, flags 0x80000010, GUID pointer 0xA870, interface 0xA914. GUID bytes at .data offset 0x50: 0A 68 F5 86 5C 15 C8 4B AC 77 57 38 48 E2 AD 3D. GUID: 86F5680A-155C-4BC8-AC77-573848E2AD3D.
+- 0x1F5A: descriptor 0xA8E8, flags 0x80000010, GUID pointer 0xA870, interface 0xA930. Same GUID: 86F5680A-155C-4BC8-AC77-573848E2AD3D.
+- 0x2051: descriptor 0xA8F4, flags 0x80000010, GUID pointer 0xA890, interface 0xA900. GUID bytes at .data offset 0x70: 6C 19 66 DF 8F 95 2F 47 93 93 71 7D 82 11 0A F6. GUID: DF66196C-958F-472F-9393-717D82110AF6.
+- 0x1F94: descriptor 0xA908, flags 0x80000010, GUID pointer 0xA840, interface 0xA940. GUID bytes at .data offset 0x20: D2 8A 2D D5 9A EA 0C 47 9E 33 82 8F A5 91 AB 8D. GUID: D52D8AD2-EA9A-470C-9E33-828FA591AB8D.
+
+A separate NotifyPpi call at 0x1FA5 passes descriptor 0xA8D0:
+- Flags 0x80000020, GUID pointer 0xA880, callback 0x1134.
+- GUID bytes at .data offset 0x60: ED DA 93 28 8B 00 D6 42 A0 2D BA 2F B9 93 68 52.
+- GUID: 2893DAED-008B-42D6-A02D-BA2FB9936852.
+- This is the same GUID previously observed in AmiTpm20PlatformPei's InstallPpi descriptor, where the interface pointer was NULL. The relationship is a confirmed GUID match; its semantic role is not inferred here.
+
+Classification:
+- Confirmed: four InstallPpi calls and one NotifyPpi call with the descriptor data above.
+- Confirmed: none of the four published PPI GUIDs or the NotifyPpi GUID equals target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+### Usb4PlatformPei
+
+Image SHA-256: c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a (TE, IA-32). .data virtual base: 0xDA0.
+
+- Routine at 0x2F9 recovers the PEI Services pointer using SIDT / [IDTR.Base - 4].
+- It calls PEI Services slot +0x24 at 0x32F (NotifyPpi), passing descriptor-list pointer 0xE30.
+- Descriptor 0xE30 is at .data offset 0x90. Bytes: 20 00 00 80 10 0E 00 00 38 03 00 00.
+  - Flags: 0x80000020 (PPI_DESCRIPTOR_NOTIFY_CALLBACK | PPI_DESCRIPTOR_TERMINATE_LIST).
+  - GUID pointer: 0xE10.
+  - Callback: 0x338.
+- GUID bytes at .data offset 0x70: 50 A6 5E 60 5C C6 E1 42 BA 80 91 A5 2A B6 18 C6.
+- GUID: 605EA650-C65C-42E1-BA80-91A52AB618C6, matching the GUID registered by PlatformInitPostMem through its two NotifyPpi descriptors (callbacks 0x29B1 and 0x2A14).
+
+Classification:
+- Confirmed: Usb4PlatformPei registers NotifyPpi for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6 with callback 0x338.
+- Confirmed: this is not the target CMOS Access PPI GUID.
+
+### AmiTcgPlatformPeiBeforeMem
+
+Image SHA-256: 876c0ed4881e1911fc6a67bd7f3fbd916225034def665dc5dde12c85b1d9ca30 (TE, IA-32).
+
+- The calls at 0x328 and 0x354 use PEI Services slot +0x20 (LocatePpi).
+- The call at 0x36E uses slot +0x28 (GetBootMode).
+- The slot +0x18 call at 0x309 is through an object pointer loaded from the caller-supplied argument ([argument]->vtable); it is not established as a PEI Services InstallPpi call.
+- No confirmed InstallPpi call was identified in the inspected image.
+
+Classification:
+- Confirmed: LocatePpi and GetBootMode service paths.
+- Not observed: a confirmed InstallPpi publication path.
+- No target provider established.

@@ -170,3 +170,27 @@ The checked-in disassemblies of active `SSDT6/AdlP_Rvp` and `SSDT7/Ther_Rvp` lik
 - **Unknown:** which firmware table-selection condition excludes or selects the Rtd3/Rpl variants, and who initializes/writes the TPNV block.
 
 The next static step is to scan all 13 live SSDT binaries (or their corresponding complete disassemblies) against the full 23-member TPNV NameSeg list, then compare any matches against the FFS variants. No runtime NVS writes are warranted.
+
+
+## Complete live SSDT scan without ACPI overrides (2026-12-27)
+
+The user confirmed that this boot uses a kernel configuration **without ACPI table overrides**. The user extracted all 13 live SSDT binaries from `/sys/firmware/acpi/tables`, disassembled them with iASL, and scanned the complete DSL output against all 23 TPNV member NameSegs.
+
+Results:
+- SSDT1–SSDT5 and SSDT7–SSDT13: zero matches.
+- SSDT6 (`_ASUS_/AdlP_Rvp`): zero executable AML matches; five `External` declarations only: `DEID`, `HYSS`, `P0DL`, `P1SN`, and `VEND`.
+- Total: **zero executable AML references to any TPNV member across all 13 active SSDTs**.
+- The SHA-256 values supplied for all 13 live AML files match the earlier runtime inventory. SSDT11 remains byte-identical to FFS 439 section 29 (`INTEL/xh_adlLP`).
+
+Because the kernel booted without ACPI overrides, the live SSDT inventory is firmware-provided for this boot (subject to any firmware/bootloader mechanism not represented as a kernel ACPI override). The exact SSDT11 match is therefore now consistent with the firmware-loaded table, not an intentionally supplied custom override.
+
+### Revised TPNV conclusion
+
+- **Confirmed:** the active DSDT has no TPNV field consumers.
+- **Confirmed:** none of the 13 active SSDTs contains an executable AML access to a TPNV member.
+- **Confirmed:** SSDT6 has five unresolved External declarations referring to TPNV member names, but no corresponding field operations in that table. These declarations alone do not constitute consumers.
+- **Confirmed:** the firmware image contains other, non-active SSDT variants in FFS 289/290/439 that consume TPNV members in graphics/PEG paths.
+- **Conclusion for this boot:** no active DSDT/SSDT AML consumer of TPNV has been identified. The graphics/PEG consumers found in the firmware archive belong to alternative table variants, not the current loaded SSDT set.
+- **Still unknown:** whether firmware SMM, a native driver, or another non-AML component reads/writes the TPNV SystemMemory block; who initializes it; and whether the region is dormant/reserved on this platform configuration.
+
+This substantially weakens any hypothesis that TPNV participates in the active touchpad path. It should not be pursued as a touchpad-control interface without new evidence from a different component.

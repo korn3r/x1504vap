@@ -918,3 +918,10 @@ The 75-byte `AsusGnvsVariable` auxiliary NVS block is the active DSDT `EXBU` Ope
 The EXBU Field layout includes `BTDP` at offset `0x1A`, followed by `TPME` at offset `0x1B`; therefore the correct active absolute address is `0x73EFEFB3`, not the previously recorded `0x73EFEFB2` (which is `BTDP`). `TPME` is read by `_Q0F`/`Case (0x2A)` to select `ATKD.IANE(0x6B)` versus `ATKD.IANE(0x6F)`. This is a touchpad-related notification branch, not proof of hardware enable/disable. Other EXBU fields are mapped to ASUS WMI/SMM consumers in the detailed protocol note.
 
 **Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+## 4.77 Duplicate GNVS / GNVSmm EXBU publishers (2026-12-27)
+
+The `GNVS` image (FFS file 160, PE entrypoint RVA 0x370) and `GNVSmm` image (FFS file 279, PE entrypoint RVA 0x1290, with an MM dependency section) both implement the 75-byte EXBU NVS publisher: allocate/initialize the block, write the volatile `AsusGnvsVariable` pointer, install custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, and register an EndOfDxe callback to patch the DSDT EXBU OperationRegion and checksum. The `GNVSmm` SMM-side path also reads the variable and installs the SMM protocol instance. Dispatch order, whether both DXE protocol instances become installed, and which buffer is reflected by the final active DSDT EXBU address remain unknown.
+
+**Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

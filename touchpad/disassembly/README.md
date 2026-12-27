@@ -157,3 +157,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Whole-archive scan of unresolved DEPEX GUID 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8: 11 literal hits across five module names. PeiCore, ResetSystemPei, and AmiTpm20PlatformPei contain confirmed LocatePpi consumers; PlatformInitAdvancedPreMem searches for a GUID HOB with this identifier; FspInitPreMem has an unresolved data occurrence. No publisher identified. See the [AMI CMOS Access PPI provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- Resolved shared DEPEX dependency GUID 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8 as EFI_PEI_RESET2_PPI_GUID (EfiPeiReset2Ppi). NvramPei and CmosPei both require it; PeiCore, ResetSystemPei, and AmiTpm20PlatformPei locate it. Its provider remains unidentified. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

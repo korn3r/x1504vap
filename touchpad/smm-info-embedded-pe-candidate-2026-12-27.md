@@ -255,7 +255,7 @@ Confirmed code observations:
 2. It locates `EFI_SMM_BASE2_PROTOCOL` using GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` (data RVA `0x2578`), checks/obtains the SMM System Table, and then passes the stack-local SW Dispatch2 GUID to the SMM System Table's `SmmLocateProtocol` method (RVA `0x1848–0x1855`).
 3. It calls the located SW Dispatch2 interface's first method, `Register`, with handler RVA `0x15BC`, a register context whose `SwSmiInputValue` is `0xAB`, and an output dispatch-handle pointer (RVA `0x1855–0x1877`).
 4. **Confirmed:** this module registers a software SMI handler for input value `0xAB`.
-5. Handler RVA `0x15BC` reads a byte at shared-context offset `+0x0E` and a DWORD at `+0x0F`. Selector values 1–4 dispatch to internal helper paths at RVAs `0x10FC`, `0x12B0`, and `0x13BC`; results are written back to the DWORD at `+0x0F`. The selector-1 path uses the UTF-16 variable name `AsusFirstBootOrder`; the `0x13BC` helper includes CMOS/RTC port I/O through `0x70/0x71`.
+5. Handler RVA `0x15BC` reads a byte at shared-context offset `+0x0E` and a DWORD at `+0x0F`. Selector 1 performs an inline SMM SetVariable for `AsusFirstBootOrder`; selector 2 calls helper RVA `0x10FC`; selector 3 calls `0x12B0`; selector 4 calls `0x13BC`. Results are written back to the DWORD at `+0x0F`. Helper `0x10FC` reads `AsusManufactureVersion` and `AsusManufactureData`; helper `0x13BC` includes CMOS/RTC port I/O through `0x70/0x71`.
 6. The selected marker scan did not identify `ECW2`, `ECXT`, `WRAM`, `MUEC`, or `FE0D0700` in this image. The SMI-`0xAB` handler is therefore confirmed, but an ECW2 operation is not.
 
 Interpretation:
@@ -349,9 +349,11 @@ The active DSDT contains a direct ACPI trigger for the SMI 0xAB handler register
 - \_SB.ATKD.WMNB routes selector 0x4647574D (four-character code MWGF) to MWGF(IIA0, IIA1, Local0).
 - MWGF branch Device ID 0x00010016 calls OFBD(Arg1); if nonzero, sets FSMI=1 and calls \_SB.ASMI(Arg1).
 - MWGF branch Device ID 0x0006001F sets FSMI=2 and calls \_SB.ASMI(Zero).
-- The SMM handler at RVA 0x15BC reads EXBU.FSMI (+0x0E) and EXBU.ALPR (+0x0F); selector 1 dispatches to helper 0x10FC and selector 2 to helper 0x12B0.
+- The SMM handler at RVA 0x15BC reads EXBU.FSMI (+0x0E) and EXBU.ALPR (+0x0F). Selector 1 performs an inline SetVariable for AsusFirstBootOrder (GUID 607005D5-3F75-4B2E-98F0-85BA66797A3E, attributes 7, data size 4). Selector 2 calls helper 0x10FC, which reads AsusManufactureVersion and AsusManufactureData under the same GUID. Selector 3 calls helper 0x12B0 for variable CNFG (GUID 91B89306-5BAC-4AE0-AAB3-207EC12E989B); selector 4 calls helper 0x13BC, which includes CMOS/RTC port I/O at 0x70/0x71 and an AsusSetupBackup variable path.
 
 This is a confirmed static DSDT-to-SMI-0xAB request path. The archived WMI method inventory lists `MWGF` in class `AsusAtkWmi_WMNB` (GUID `97845ED0-4E6D-11DE-8A39-0800200C9A66`). Prior PowerShell/CIM inventory records parameters `Control_Flag`, `Device_ID`, and `result` (Boolean return), but the method-specific WmiMethodId and parameter ID qualifiers were not captured. The DSDT compares its first input DWORD with Device IDs `0x00010016` / `0x0006001F` and passes the second input to `OFBD` in the first branch; this suggests Device_ID→IIA0 and Control_Flag→IIA1, pending qualifier confirmation. The exact Windows/WMI client invoking it remains unknown; the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly contain no literal MWGF or these values.
+
+The same image also registers AsusSmmService callback key `(0x96FA,2)` with callback stub RVA `0x12A8`, which tail-jumps to helper `0x10FC`. Thus the SMI-0xAA dispatcher callback and SMI-0xAB selector-2 path share the manufacturer-variable helper. The active DSDT contains no literal `0x96FA`, and the producer of that request key is unknown; this code reuse does not prove that SMI 0xAA triggers SMI 0xAB. Helper `0x10FC` accesses UEFI variables, not ECW2.
 
 Namespace caution: a separate root-scope \ASMI method writes SMCM=0xCE and is not \_SB.ASMI. The root-scope DBGR call to ASMI(0xCF) is a different path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable and is not counted as a live callsite. No direct ECW2 / ECXT C1 access has been identified in the MWGF/SMI-0xAB path.
 

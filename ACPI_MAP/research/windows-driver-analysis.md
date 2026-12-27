@@ -1868,3 +1868,12 @@ A read-only `Get-CimClass -Namespace root/WMI` query confirmed that the local Wi
 This independently confirms the local Windows CIM schema corresponding to the WAG/WPD arrays declared in the DSDT. The query inspected class metadata only: it did not enumerate instances, access buffer values, or invoke WMI methods. Access qualifiers do not establish operational safety.
 
 **Evidence status:** Confirmed local Windows class metadata. **Unknown:** runtime buffer contents, active slot selection, the Windows process/module that writes these properties and invokes `MyFn1`, and whether MyASUS uses this interface for profile or touchpad control.
+
+
+### WMI Activity Operational log cross-check (2026-12-27)
+
+The exported WMI Operational EVTX was parsed into CSV/XML in `touchpad/ASUS-research-20261227-031858/`. It contains 569 records (5857: 237; 5858: 247; 5859: 30; 5860: 25; 5861: 30). There are no Operational records in the 03:18:50–03:20:10 +03:00 experiment interval, so this channel does not independently attribute the recorded touchpad/profile actions to a WMI client. The ETL file from the parallel trace is missing, so absence of Operational records is not proof that no WMI calls occurred.
+
+An event 5860 at 03:17:31.154 +03:00 records a temporary `ROOT\\WMI` subscription query `SELECT * FROM AsusAtkWmiEvent`, client PID 3776. The executable name is not present and must not be inferred from the PID. Four earlier event 5858 records (01:39:53–01:40:40 +03:00) show failed `IWbemServices::ExecMethod` attempts to `root\\WMI: AsusAtkWmi_WMNB::DEVS`, client PID 5388, result `0x8004102F`; these are unrelated in time to the 03:19 capture and are not the known successful DEVS touchpad toggle calls.
+
+No WMI Operational record in this export names WMI0 `MyWMIMethodClass` / `MyFn1` or the WMI0 GUID family during the experiment. Full event/timeline analysis: [touchpad/wmi-etw-capture-2026-12-27.md](../../touchpad/wmi-etw-capture-2026-12-27.md).

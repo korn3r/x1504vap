@@ -363,3 +363,19 @@ All listed descriptors have PPI flags (0x80000010); none has the target GUID. Fw
 - Confirmed: PcdPeim RVA 0x15A0 calls PEI Services ReInstallPpi (+0x1C), not InstallPpi (+0x18); its four decoded descriptor GUIDs are not the target.
 - Confirmed: the listed FwKeyHobPei, S3Resume2Pei, TcgPei, and TrEEPei descriptors carry GUIDs other than the target.
 - Unknown: whether any remaining PEIM uses a runtime-generated descriptor or obtains its GUID from a HOB/PCD/external structure.
+
+
+### Additional current FV_BB descriptor decodes
+
+The following apparent PEI Services InstallPpi wrappers were also checked by tracing their descriptor arguments and decoding the pointed-to GUIDs:
+
+| Module | Descriptor | Flags | PPI GUID |
+|---|---:|---:|---|
+| StallServicePei | 0xFFC9070C | 0x80000010 | 1F4C6F90-B06B-48D8-A201-BAE5F1CD7D56 |
+| IntelVTdDmarPei | 0xFFCA9130 | 0x80000010 | 70B0AF26-F847-4BB6-AAB9-CDE84FC61431 |
+| IsSecRecoveryPEI | 0xFFCC8B6C | 0x80000010 | 17EE496A-D8E4-4B9A-94D1-CE8272300850 |
+| BootGuardPei | 0xFFCC5028 | 0x80000010 | 4C860CB3-D932-4061-9BBA-CD4DA6900A71 |
+| BootGuardPei | 0xFFCC501C | 0x80000010 | 6EE1B483-A9B8-4EAF-9AE1-3B28C5CFF36B |
+| TCMPEI | 0xFFCC9F10 | 0x80000010 | A062CF1F-8473-4BF3-8793-600BC4FFAAAA |
+
+None matches target CCBF2786-CD6C-4308-BDFA-625870CEBF81. These are confirmed descriptor/GUID decodes; the table does not imply that every candidate call in each module is InstallPpi.

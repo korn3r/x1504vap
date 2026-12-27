@@ -1,0 +1,30 @@
+{
+  "input_root": "/home/u/code/x1504vap315-all-extract",
+  "scanned_files": 11399,
+  "total_bytes_scanned": 298619410,
+  "extension_counts": {
+    ".bin": 7551,
+    ".csv": 13,
+    ".log": 17,
+    ".txt": 3801,
+    "<no-extension>": 17
+  },
+  "hit_counts": {
+    "ECW1_LE32": 30,
+    "ECW2_LE32": 20,
+    "EC_RAM_0470_LE16": 3746,
+    "EC_RAM_047A_LE16": 2736,
+    "FE0D_high_word_LE": 2907,
+    "SPTP_payload_last3": 5
+  },
+  "unreadable_count": 0,
+  "unreadable": [],
+  "inventory": "/tmp/ecw2-scan-output/ecw2-file-inventory.tsv",
+  "hit_report": "/tmp/ecw2-scan-output/ecw2-byte-hits.jsonl",
+  "notes": [
+    "Read-only scan; input files were not modified.",
+    "A hit on FE0D0001/FE0D0000 or the FE0D high-word fragment is not by itself proof of ECW2 access.",
+    "Exact SPTP payload hits are leads only; validate call/data flow before assigning semantics.",
+    "This pass scans stored file bytes, not decompressed members of nested archives."
+  ]
+}

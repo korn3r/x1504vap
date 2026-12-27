@@ -1394,3 +1394,52 @@ Classification:
 - Provider of `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains Unknown.
 
 Next candidates from this volume should be prioritized by evidence of CMOS/variable services, not by module name alone. `AmiTpm20PlatformPei` and `PlatformInitPostMem` are substantially larger and are reasonable next triage targets, but their relevance is not yet established.
+
+
+## FV_BB_AFTER_MEMORY_WRAPPER: AmiTpm20PlatformPei and PlatformInitPostMem triage
+
+### AmiTpm20PlatformPei
+
+Image:
+- SHA-256: `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79`
+- Image type: TE
+- Body size: 59,016 bytes
+- Full disassembly: `FW_DUMP/objdump-archive/objects/95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79/disassembly.asm`
+
+Observed InstallPpi wrapper:
+- Helper at image offset `0x2D7B` executes `SIDT`, recovers the PEI Services pointer from `[IDTR.Base - 4]`, and calls table slot `+0x18` at `0x2D9B`.
+- The wrapper pushes descriptor-list pointer `0xD56C` before calling the PEI Services slot. This is a genuine PEI Services InstallPpi path, not an interface-method false positive.
+- Direct caller at `0x1EBB` invokes helper `0x2D7B`.
+- The nearby helper at `0x2DA4` uses slot `+0x20`, consistent with LocatePpi; it is a separate consumer-side helper.
+
+Classification:
+- Confirmed: an InstallPpi wrapper exists and is called at `0x1EBB` with descriptor-list pointer `0xD56C`.
+- Unknown: descriptor bytes/GUID at `0xD56C` have not yet been decoded.
+- Not established: this module publishes AMI CMOS Access PPI.
+
+### PlatformInitPostMem
+
+Image:
+- SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`
+- Image type: TE
+- Body size: 92,608 bytes
+- Full disassembly: `FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm`
+
+Confirmed InstallPpi wrapper:
+- Helper at `0x62E` executes `SIDT`, recovers PEI Services pointer from `[IDTR.Base - 4]`, and calls slot `+0x18` at `0x64A`.
+- The wrapper forwards the caller's ECX value as the descriptor-list pointer.
+- Direct call at `0x620`: caller allocates `0x0C` bytes via helper `0x80A`, writes flags `0x80000010`, GUID pointer `0x135D0`, and interface pointer from EBX, then calls the wrapper.
+- Direct call at `0xEB3E`: a descriptor is allocated by `0x80A`; flags `0x80000010`, GUID pointer `0x13230`, and interface pointer from `[ESP+0x30]` are written before calling the wrapper.
+- Direct call at `0x3922`: passes `0x13688` in ECX to the same wrapper. Its descriptor contents remain to be decoded.
+- Other `+0x18` calls that pass small numeric selectors after helper `0xB1B1` are object/interface method calls, not InstallPpi. They are not counted as PPI publication sites.
+
+Classification:
+- Confirmed: the `0x62E` wrapper is PEI Services InstallPpi.
+- Confirmed: three direct callers have been identified at `0x620`, `0x3922`, and `0xEB3E`.
+- Observed: two callers dynamically construct descriptor records; the third passes a fixed address.
+- Unknown: GUIDs at `0x135D0`, `0x13230`, and descriptor at `0x13688` are not yet decoded.
+- Not established: PlatformInitPostMem publishes AMI CMOS Access PPI.
+
+### Next required data
+
+Decode the descriptor GUIDs from the corresponding module data sections, and inspect the descriptor at AmiTpm20PlatformPei offset `0xD56C`. Do not infer the provider from the existence of InstallPpi alone. Target provider remains Unknown.

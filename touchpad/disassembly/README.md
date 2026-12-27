@@ -136,3 +136,6 @@ The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call
 ### Whole-firmware GUID scan (next stage)
 
 The PEI-only scan is now being expanded to all unique PE/TE images in the firmware archive (544 unique image objects, including non-PEI and x86-64 candidates). The SHA-256-verifying scanner is [scan-all-pe-te-guid.py](../tools/scan-all-pe-te-guid.py). It checks complete source-image bytes in EFI GUID byte order, canonical byte order, ASCII, and UTF-16LE. Run instructions and output format are recorded in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md). No result from this expanded scan is claimed until the local script output is reviewed.
+
+
+- Whole-firmware scan completed: all 544 unique PE/TE images were SHA-256 verified and scanned. The only four target-GUID hits are current/backup copies of NvramPei (body offset 0x2530) and CmosPei (body offset 0x1B28); these are the already-confirmed LocatePpi consumers. No other image contains the target literal in EFI GUID, canonical, ASCII, or UTF-16LE form. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) and [full JSONL scan output](../all-pe-te-guid-scan-20261227.jsonl).

@@ -3068,3 +3068,18 @@ The same four PE32 payload hashes are present in `FV_FSP_S_BACKUP.dump`. This es
 These observations confirm real PEI Services InstallPpi-shaped wrappers in the matched images; they do not establish that any descriptor contains AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 
 **Provider status: Unknown — provider not identified.** Next work: decode the descriptor bytes in the four verified PE32 images, starting with the three fixed descriptor locations (`CpuMpPei` `0x67D4/0x67BC`, `CpuFeaturesPei` `0x3C20`) and resolve the caller/argument for `PcatSingleSegmentPciCfg2Pei`; then enumerate the `SiInitFsp` dynamic descriptors.
+
+
+## 2026-12-28: FSP-S nested PE32 payload path verification
+
+**Observed:** The user located the previously triaged nested PE32 payloads in both `11 -- FV_FSP_S.dump` and `20 -- FV_FSP_S_BACKUP.dump`. SHA-256 values match the existing archive objects exactly:
+
+| PEIM | PE32 payload SHA-256 | Verified extracted path suffix |
+|---|---|---|
+| CpuMpPei | `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c` | `/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin` |
+| CpuFeaturesPei | `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | `/7 CpuFeaturesPei/1 Compressed section/0 PE32 image section/body.bin` |
+| PcatSingleSegmentPciCfg2Pei | `f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881` | `/13 PcatSingleSegmentPciCfg2Pei/1 Compressed section/0 PE32 image section/body.bin` |
+
+The CpuMpPei and CpuFeaturesPei nested PE32 payloads have identical hashes in current and backup FSP-S volumes. The Pcat nested PE32 payload likewise matches in current and backup FSP-S volumes. The top-level PEIM `body.bin` files are different objects (CpuMpPei `e21bc5...`, CpuFeaturesPei `6532c4...`, Pcat `2e32f5...`) and must not be used as substitutes for the nested PE32 payloads. Pcat also exists as a separate FV_BB TE image; that is a different image/build and should not be conflated with the FSP-S nested PE32 copy.
+
+**Next evidence required:** Decode the static descriptor bytes from the PE32 images at CpuMpPei offsets `0x67BC` and `0x67D4`, and CpuFeaturesPei offset `0x3C20`. For Pcat, resolve the direct caller(s) of its InstallPpi wrapper at `0x8F7` and identify the descriptor argument(s). No descriptor GUID has been decoded from these three images in this update; none is identified as the AMI CMOS Access PPI publisher. Provider status remains **Unknown**.

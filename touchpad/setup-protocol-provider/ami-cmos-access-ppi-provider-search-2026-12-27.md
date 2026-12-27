@@ -3966,3 +3966,20 @@ A separate lookup at `0xFFCF2C06` calls method `+0xA2` at `0xFFCF2C1B` with expl
 - **Unknown:** method prototypes, method semantics, selector `0x8238`, and provider identity.
 
 The next static search should look for interface objects whose initializer places callable pointers at offsets `+0x04`, `+0x08`, `+0xA2`, and `+0xB6`, including dynamically allocated or packed structures. A literal target-GUID search alone will not find a provider that receives the GUID indirectly or builds the descriptor at runtime.
+
+
+## Cross-link: NvramPei selector 0x8238 is present in the CmosPei HOB selector table (2026-12-28)
+
+The selector passed by NvramPei to target-interface methods `+0x04` and `+0x08` is `0x8238`. The first selector array embedded by CmosPei into GUID HOB `D5367802-B873-4C0F-B544-31B7CCF5C555` contains the same value at entry index 12 (zero-based):
+
+`0000, 8200, 8208, 8210, 8218, 8220, 8228, 8418, 8790, 83F0, 83F8, 83E8, 8238, 1230, 1231, 1232, 1233`
+
+Using the already-established CmosDxe selector encoding, `(entry >> 3) & 0x1FF` yields CMOS index `0x47`, and `entry & 7` yields bit `0`. Thus `0x8238` encodes CMOS index `0x47`, bit 0.
+
+This is a concrete cross-module correlation between the selector used by NvramPei and the selector metadata passed from CmosPei to CmosDxe. It supports the interpretation that the target PPI exposes selector-based CMOS field access, but does not by itself prove the semantics of interface methods `+0x04` and `+0x08`, nor that the call pair performs a read followed by a write. NvramPei's subsequent test of the local byte and conditional write of `0x0E` to port `0xCF9` remains a separate observed control-flow fact.
+
+Evidence:
+- **Confirmed:** selector `0x8238` is passed to both target-interface methods in NvramPei.
+- **Confirmed:** selector `0x8238` occurs in CmosPei's HOB selector array at index 12.
+- **Confirmed (encoding):** selector `0x8238` maps to CMOS index `0x47`, bit 0 under the CmosDxe decoder.
+- **Inferred:** the target PPI methods likely implement selector-based CMOS field operations; exact method semantics remain unproven.

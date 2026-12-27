@@ -1048,7 +1048,7 @@ Raw `.data` section bytes independently confirm the GUID values:
 - `0x13230` -> `5F252C18-1781-4290-A7B6-FD99634C6A8A` (raw section offset `0x250`).
 - `0x131B0` -> `562FA1C8-55EE-4E2F-91CA-8D8450032F0E` (raw section offset `0x4D0`).
 
-The calls at `0x392C` and `0x3936` target the separate wrapper at `0x680`, which invokes PEI Services slot `+0x20`/`+0x24` as decoded in the existing call-path analysis; the adjacent records at `0x13664` and `0x1367C` are not additional InstallPpi descriptors. The terminating flag on descriptor `0x13688` also means the following NotifyPpi-shaped record is a separate object, not a continuation of its InstallPpi list.
+The calls at `0x392C` and `0x3936` target the separate wrapper at `0x680`, which invokes PEI Services slot `+0x24` (NotifyPpi). They register the separate NotifyPpi records at `0x13664` and `0x1367C`; these are not additional InstallPpi descriptors. The terminating flag on descriptor `0x13688` also means the following NotifyPpi-shaped record is a separate object, not a continuation of its InstallPpi list.
 
 **Correction to the earlier provider-search report:** its PlatformInitPostMem paragraph identified the GUID at `0x135D0` as `5432122D-D034-49D2-A6DE-65A829EB4C74`. That value is not present at the referenced address in the archived `.data` bytes. The correct GUID is `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`. The three GUIDs in the table above agree with the independent descriptor decode and the existing disassembly index.
 

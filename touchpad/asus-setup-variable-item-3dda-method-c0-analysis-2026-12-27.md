@@ -272,3 +272,35 @@ This makes the following code in initialization routine `0x32C` a HOB-list consu
 - **Inferred:** routine `0x32C` likely inspects HOB data after locating the list; its exact parsing semantics are not yet established.
 - **Unknown:** which HOB records or payloads are used, and whether they influence the 3DDA method `+0xC0` conversion.
 
+
+
+## Correction: initialization scans for a GUID Extension HOB
+
+The uploaded full disassembly of RVA `0x32C` corrects the earlier broad description of the HOB-list use.
+
+After obtaining the HOB-list pointer through `EFI_HOB_LIST_GUID`, the routine scans HOB records:
+- At RVA `0x368`, it compares the HOB type with `0x0004`, which is `EFI_HOB_TYPE_GUID_EXTENSION`.
+- For non-matching HOB types, it reads the 16-bit HOB length at header offset `+2` and advances to the next record.
+- At RVA `0x375`, it checks for HOB type `0xFFFF` (end of HOB list).
+- For a GUID Extension HOB, it compares the 16-byte GUID at HOB offset `+8` against the constant at image RVA `0x3F30`.
+
+The GUID bytes at RVA `0x3F30` are:
+`F6 54 CA 3F A2 E1 20 4B BE 76 92 6B 4B 48 BF AA`
+
+Decoded GUID: `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+
+On a GUID match, the code branches to the routine's common exit at RVA `0x3E9`. The HOB payload is not dereferenced in the shown match path. If the matching HOB is not found, the routine enters an alternate initialization path beginning at RVA `0x393`, which includes I/O at port `0x1808` and calls internal helpers. The purpose of that fallback is not yet established.
+
+### Evidence classification
+
+- **Confirmed:** the HOB traversal looks for `EFI_HOB_TYPE_GUID_EXTENSION` records.
+- **Confirmed:** it compares the HOB GUID against `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+- **Confirmed:** a matching HOB causes this routine to skip the alternate path beginning at `0x393`.
+- **Confirmed:** the matching HOB payload is not read in the visible match path.
+- **Unknown:** which firmware module creates this GUID HOB, what its payload represents, and what the fallback port-I/O sequence initializes.
+- **Correction:** the earlier tentative suggestion that the code might be scanning for a Firmware Volume HOB was incorrect. HOB type `0x0004` is the GUID Extension HOB type.
+
+### Next static steps
+
+1. Search the firmware archive for GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` in stored GUID databases, PE/FFS payloads, and extracted disassemblies. A raw byte hit alone does not prove a producer; inspect code for `BuildGuidHob`/equivalent HOB construction.
+2. Disassemble helper routines `0x2C0`, `0x2D0`, `0x2E0`, `0x2F0`, and `0x300` plus their callers to characterize the fallback path without executing hardware I/O.

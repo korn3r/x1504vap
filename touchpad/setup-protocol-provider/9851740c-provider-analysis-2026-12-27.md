@@ -696,3 +696,24 @@ The current scanner is a deliberately broad lead generator. Its offset matcher r
 - **Unknown:** target PPI provider, original context initializer, and any implementation whose interface methods are invoked through a different wrapper or computed dispatch.
 
 The scan does not identify a provider. The next useful static pass is to improve the matcher so it reports only object-relative memory operands (excluding ESP/EBP stack slots and indexed arrays), then prioritize writes to the pointer/count pairs and trace them into a PEI Services InstallPpi descriptor. Do not repeat the literal target-GUID scan.
+
+
+## Strict context-writer scan triage (2026-12-28)
+
+The uploaded `touchpad/cmos-context-writers-scan-20261228.jsonl` contains 115 candidate rows. The stricter matcher reduces obvious stack/index false positives, but it groups writes by register across an entire image; register reuse between functions still produces false structural matches. Instruction-level review of the highest-ranked non-CmosPei rows:
+
+- **SiInitPreMemFsp** (current SHA `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; backup is the same code at another load address): the apparent `+0x70/+0x74` and `+0x7C/+0x80` pairs include a callback/function table initialized at `0xFFB42221` onward. Values written include code addresses `0xFFB428D6`, `0xFFB459F5`, `0xFFB429FE`, and `0xFFB42A28`. These are function pointers, not the CmosPei pointer/count table pairs. Other matches occur in unrelated routines and objects. This candidate is rejected.
+- **IntelGraphicsPeim** (SHA `13a2bab9ba4dad353b6ddc20015f67168bcb3044e5946e32293ecfa38f02326d`): writes at `+0x70/+0x74` occur in graphics-related structures populated from other data fields; other offsets `+0x80/+0x82/+0x86` are byte/word fields. No four-pair context structure or target method-call slots are established. Candidate rejected as an unrelated structure-offset overlap.
+- **RstVmdPeim** (SHA `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`): writes at `+0x78/+0x7C` form state/selector values in VMD-related routines; a `+0x7C/+0x80` pair occurs in a separate resource/descriptor-like structure. No matching four-pair layout or `+0xA2/+0xB6` calls. Candidate rejected on current evidence.
+- **SiliconPolicyPeiPreMem** has 17 calls matching the raw `[reg+0x18]` pattern. These are not automatically PEI Services InstallPpi calls: the surrounding code uses a helper at `0xFFCB6DF2`, pushes small numeric identifiers, and reads/writes policy fields. The slot is consistent with a protocol/PCD-style interface in this context, not proof of PEI Services provenance. This demonstrates that the scanner's `+0x18` call count is only a lead and has substantial false positives.
+
+The current and backup CmosPei rows remain the only ones with all four pointer/count pairs grouped on one base register, as expected from the known HOB-copy helper. No non-CmosPei row has been validated as using the same context object.
+
+### Evidence classification
+
+- **Confirmed:** the stricter scan identifies the known CmosPei context writes; the SiInitPreMemFsp callback table contains code-address values at several numerically matching offsets.
+- **Observed:** top-ranked non-CmosPei candidates examined above do not implement the CmosPei four-table context layout.
+- **Observed:** raw calls through `+0x18` include non-PEI-Services object methods; the slot alone cannot identify InstallPpi.
+- **Unknown:** target PPI provider and any runtime-built descriptor/interface initialization path.
+
+The next pass should not rank modules by displacement counts. It should trace the known consumer's distinctive HOB table semantics backward through actual descriptor publication or data provenance, and separately audit unresolved dynamic InstallPpi candidates. Provider remains **Unknown**.

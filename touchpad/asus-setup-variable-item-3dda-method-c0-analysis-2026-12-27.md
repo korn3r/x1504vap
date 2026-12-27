@@ -444,16 +444,23 @@ The HOB match is a shared prerequisite/presence gate, not evidence that the two 
 
 Full executable-section disassemblies for FFS 471, 474, and 475 are now checked in under [`setup-modules-full-disassembly/`](setup-modules-full-disassembly/README.md). The artifact manifest records each extracted PE32 image-body size and SHA-256. These are `llvm-objdump -d` outputs for the complete executable sections; non-executable data is not decoded as instructions.
 
-### FFS 474: Boot Services call at RVA 0x4E2
+### FFS 474: Boot Services call at RVA 0x4E2 — corrected identification
 
-The complete caller sequence resolves the previously unidentified call through `BootServices+0x170`:
+**Correction:** the earlier identification of Boot Services offset `+0x170` as `CalculateCrc32` was wrong. In the UEFI Boot Services table, `+0x170` is `CreateEventEx`; `CalculateCrc32` is at `+0x158`.
 
-- FFS 474 stores the EFI Boot Services table pointer from SystemTable+0x60 at image global `0x2298`.
-- At RVA `0x4C5–0x4D2`, it sets `RCX=0x200`, `RDX=8`, `R8=&image[0x18F8]`, `R9=0`, and supplies an output buffer pointer at `[RSP+0x28]`.
-- At RVA `0x4E2`, it calls the function pointer at BootServices+0x170.
-- In the UEFI Boot Services table, offset `+0x170` is `CalculateCrc32`.
+The complete caller sequence at RVA `0x4B2–0x4E8` matches the six-argument `CreateEventEx` signature:
 
-Thus this is a CRC-32 calculation request over an 8-byte region beginning at image RVA `0x18F8), with seed/initial value zero, output stored in the local buffer. It is not a protocol installation or protocol lookup. The subsequent status check branches on the returned EFI_STATUS.
+- `RCX = 0x200`: `EVT_NOTIFY_SIGNAL` event type.
+- `RDX = 8`: notification TPL value.
+- `R8 = image RVA 0x18F8`: notification callback.
+- `R9 = NULL`: callback context.
+- `[RSP+0x20] = image RVA 0x1F60`: event-group GUID pointer.
+- `[RSP+0x28] = &local_event_handle`: output event handle.
+- At RVA `0x4E2`, it calls `BootServices+0x170`.
+
+The GUID bytes at RVA `0x1F60` are `7A 96 CE 02 7E DD FC 4F 9E E7 81 0C F0 47 08 80`, decoded as `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+
+This is event creation with a signal callback and a specified event-group GUID, not CRC calculation. The subsequent status check branches on the returned EFI_STATUS.
 
 ### FFS 475: exact variable-name mapping
 
@@ -466,7 +473,7 @@ The second read is followed by a test of byte `[RSP+0x35]` against 1. If equal, 
 
 ### Evidence status
 
-- **Confirmed:** the FFS 474 call at BootServices+0x170 is `CalculateCrc32`, with the arguments described above.
+- **Confirmed:** the FFS 474 call at BootServices+0x170 is `CreateEventEx`, with event type `EVT_NOTIFY_SIGNAL`, callback RVA `0x18F8`, and event-group GUID `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
 - **Confirmed:** FFS 475 reads the two named variables `AsusSetupItemReserveVariable` and `AsusSetupItemVariable` through Runtime Services `GetVariable`, using one shared vendor GUID.
 - **Unknown:** semantic layout of the 8-byte CRC input, exact GUID value in FFS 475, and meaning of the tested status byte and subsequent helper logic.
 
@@ -559,3 +566,31 @@ This confirms that FFS 474 and FFS 475 share the same vendor GUID for their ASUS
 - **Confirmed:** both embed and search for GUID Extension HOB `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
 - **Confirmed:** FFS 474 contains the listed UTF-16 variable-name strings.
 - **Unknown:** which of the additional setup variables are actually accessed on each path, and whether their values feed the same metadata-copy logic as FFS 475.
+
+
+## FFS 474 correction and event callback reconstruction
+
+Review of the complete FFS 474 disassembly exposed and corrected an earlier UEFI table-offset mistake: Boot Services offset +0x170 is CreateEventEx, not CalculateCrc32. The corrected call arguments are documented above. The callback at RVA 0x18F8 is a code path registered by this event creation.
+
+### Callback RVA 0x18F8
+
+The callback:
+- calls internal helper 0x1590 with mode argument 0;
+- calls helper 0x19E8, which constructs and processes a table of setup-variable descriptors, including CpuSetup, MeSetup, SaSetup, SecureBootSetup, UsbSupport, Setup, and related setup variables;
+- reads a byte flag at image RVA 0x20A0;
+- when that flag is not 0xFF, calls Runtime Services GetVariable for MonotonicCounter (UTF-16 name at RVA 0x2220) with vendor GUID at RVA 0x1F80;
+- if the variable is present and the returned DWORD is not 1, it calls Runtime Services ResetSystem (table offset +0x68) with zero arguments and then enters a tight loop.
+
+The code shows that the callback has a reset path gated by the MonotonicCounter variable comparison. It does not by itself establish the event group's lifecycle moment or prove that this callback executes on the target machine. The exact policy meaning of MonotonicCounter and the flag at 0x20A0 remains unknown.
+
+### Additional event/protocol path
+
+Helper RVA 0x1990 uses Boot Services LocateProtocol (+0x140) with GUID at RVA 0x1F70. On successful lookup it calls the protocol interface method at offset +0x20 and tests bits 0x04 and 0x20 in the returned byte. Under the shown condition it calls helper 0x1590 with mode 2. The protocol GUID's provider and method semantics have not yet been identified.
+
+### Evidence status
+
+- **Confirmed:** FFS 474 creates an event using CreateEventEx with notification callback RVA 0x18F8 and event-group GUID 02CE967A-DD7E-4FFC-9EE7-810CF0470880.
+- **Confirmed:** the callback's static code includes a Runtime Services GetVariable lookup for MonotonicCounter and a conditional ResetSystem call.
+- **Confirmed:** helper 0x1990 locates a protocol using GUID at RVA 0x1F70 and calls its interface method at +0x20.
+- **Unknown:** event-group semantic/timing, runtime callback execution, MonotonicCounter policy, protocol provider, and method +0x20 contract.
+- **Correction:** the former CalculateCrc32 interpretation for the +0x170 call is withdrawn.

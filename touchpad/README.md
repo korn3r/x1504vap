@@ -411,3 +411,8 @@ The 34 unresolved scan rows collapse to one PEI Services InstallPpi wrapper with
 ### PeiCore InstallPpi candidates reconciled (2026-12-28)
 
 The current FV_FSP_M PeiCore image has four confirmed InstallPpi callers through its PEI Services wrapper. Their descriptor GUIDs are `B9E0ABFE-5979-4914-977F-6DEE78C278A6`, `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, `8C8CE578-8A3D-4F1C-9935-896185C32DD3`, and `5473C07A-3DCB-4DCA-BD6F-1E9689E7349A`; none is the target CMOS Access PPI. A separate `+0x18` call at `0xFFB32004` is an object-method call on a PFVP-signature object, not PEI Services. [Detailed PeiCore trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#peicore-unresolved-installppi-candidate-reconciliation-2026-12-28).
+
+
+### RomLayoutPei candidate calls resolved (2026-12-28)
+
+Four unresolved `+0x18` sites in RomLayoutPei call methods on an interface obtained through PEI Services LocatePpi (`+0x20`), not InstallPpi. A separate InstallPpi wrapper candidate at `0xFFFCE980` has no direct call xrefs in the reviewed image. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#romlayoutpei-unresolved-candidate-check-2026-12-28).

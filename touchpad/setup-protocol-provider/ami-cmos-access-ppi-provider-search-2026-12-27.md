@@ -4184,3 +4184,37 @@ This is non-target. The earlier four-caller reconciliation is now complete: the 
 The two adjacent calls in the same routine are NotifyPpi, not InstallPpi: helper `0x680` invokes PEI Services slot `+0x24`. Their descriptors at `0x13664` and `0x1367C` use flags `0x80000020`, GUID pointer `0x13460` (GUID `605EA650-C65C-42E1-BA80-91A52AB618C6`), and distinct callback pointers. This is consistent with the previously observed NotifyPpi GUID and must not be counted as additional InstallPpi publication.
 
 **Updated conclusion:** all four direct InstallPpi callers in PlatformInitPostMem are now decoded; none publishes the AMI CMOS Access PPI. The provider remains Unknown.
+
+
+## Additional unresolved InstallPpi-candidate triage (2026-12-28)
+
+### SiInitPreMemFsp
+
+Current image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+The v2 scanner's three current-image unresolved rows are not three new registrations:
+- `0xFFB48789` is the PEI Services slot-`+0x18` call inside the already identified InstallPpi wrapper beginning at `0xFFB4876B`; it is the wrapper body, not a caller that supplies a new descriptor.
+- `0xFFB4D63C` calls through an interface object held in EAX after a preceding indirect operation on that object; it is not the SIDT-based PEI Services wrapper.
+- `0xFFB5A6CD` calls through an interface pointer loaded from `[EAX+0x14784]` into ESI, then uses another method at `[ESI+0x28]`; this is an object-method pair, not PEI Services.
+
+The corresponding backup-image rows repeat the same code after relocation. This reconciliation does not change the earlier complete audit of 18 direct InstallPpi callers and their non-target descriptor GUIDs.
+
+### RstVmdPeim
+
+Current image SHA-256: `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+
+The two current-image unresolved rows are interface-method calls:
+- `0x10F4` follows helper `0x10BD`, obtains an interface pointer in EAX, and invokes its method at `[ECX+0x18]`.
+- `0x4D62` invokes `[EDX+0x18]` on an existing object after computing arguments from the current operation; it does not recover PEI Services through SIDT.
+
+Partial target-GUID fragment hits (`data3_canonical` at `0xFBF5`, `0x11DF0`, `0x12D91`, `0x1506F`, `0x15394`, `0x15942`, `0x15B57`; `data4_word3` at `0x1129B`) are therefore not tied to an InstallPpi descriptor or registration path. They remain fragment coincidences / unclassified data, not provider evidence.
+
+### UfsBlockIoPei
+
+Current image SHA-256: `6fd97f7256d27da0a837a10d8790e2665f2d877885b5202b1a93e976ad8364b6`.
+
+The candidate at `0xFFCC0E05` calls a method on a global interface pointer loaded from `0xFFCC2E34`. The candidate at `0xFFCC2B44` is a SIDT-based PEI Services slot-`+0x18` wrapper body, but no direct call or jump reference to its entry was found in the exported disassembly. Its presence alone does not establish a publication call. The backup-image rows are the relocated duplicates. No target GUID or target descriptor is established by these candidates.
+
+### Triage conclusion
+
+These three modules add no new AMI CMOS Access PPI publisher candidate. In particular, scanner rows that are wrapper bodies or methods on already located interfaces must be excluded from caller counts. Provider remains **Unknown**.

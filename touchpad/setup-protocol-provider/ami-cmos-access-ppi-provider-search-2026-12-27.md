@@ -553,3 +553,35 @@ External source cross-checks:
 - Confirmed: its PEHI HOB stores the registered guided-section handler GUID table; the HOB is keyed by the DxeIpl caller ID in this image.
 - Not a target-provider candidate: this dynamic loop is the standard DxeIpl guided-section extraction mechanism, not the CMOS Access PPI publication path.
 - Unknown: the target CMOS Access PPI provider remains unidentified.
+
+
+## Next phase: whole-firmware PE/TE image coverage
+
+The PEI-only provider search is complete as a bounded stage. The archive inventory contains 544 unique PE/TE image objects (421 PE and 177 TE source records before deduplication), including images outside the IA-32 PEI scope. The next stage is therefore a full-image literal GUID scan before selecting non-PEI provider candidates for semantic disassembly.
+
+A reproducible scanner has been added at `touchpad/tools/scan-all-pe-te-guid.py`. It:
+
+- reads every unique PE/TE source image referenced by `FW_DUMP/objdump-archive/manifest.jsonl`;
+- deduplicates by manifest SHA-256 and verifies the complete source image hash before scanning;
+- scans the complete PE/TE image bytes, not just PEI modules or TE `.data` sections;
+- checks EFI in-memory GUID byte order, canonical GUID byte order, ASCII GUID text, and UTF-16LE GUID text;
+- emits one JSONL record per unique image, including source path, image classification, machine field, verification status, and all hit offsets.
+
+Run from the repository root on the machine containing the extracted firmware tree:
+
+```bash
+python3 touchpad/tools/scan-all-pe-te-guid.py \
+  --source-root /home/u/code/x1504vap315-all-extract \
+  --manifest FW_DUMP/objdump-archive/manifest.jsonl \
+  --output touchpad/all-pe-te-guid-scan-20261227.jsonl
+```
+
+Expected scope from the archive README is 544 unique PE/TE image objects. The actual verified count and hit list must come from the script output; no whole-firmware scan result is claimed yet.
+
+### Evidence status
+
+- Confirmed: the previous exact-byte scan covered 153 unique IA-32 PEI images only.
+- Confirmed: the archive contains a broader set of 544 unique PE/TE image objects.
+- Confirmed: a SHA-256-verifying whole-image scanner is committed.
+- Unknown: whether any non-PEI PE/TE image contains the target GUID literal.
+- Unknown: the CMOS Access PPI provider remains unidentified.

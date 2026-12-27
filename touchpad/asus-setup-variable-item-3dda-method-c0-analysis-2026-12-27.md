@@ -483,3 +483,54 @@ Further inspection of the full FFS 475 disassembly resolves the branch after the
 - Helper `0x720` calls Boot Services table entries at offsets `+0x80` and `+0x90`. These correspond to InstallProtocolInterface and UninstallProtocolInterface in the UEFI Boot Services table; the exact protocol GUID/interface and intended lifecycle need confirmation from the full argument/data reconstruction.
 
 **Evidence status:** the string `AsusSetupVarInDefaultMode` is referenced by the FFS 475 code path reached only when the tested byte at buffer offset `0x35` equals 1. This establishes a code/data association, not the user-visible meaning of that variable or that it controls the HOB condition.
+
+
+## Complete-module archive review: FFS 475 data and protocol lifecycle (2026-12-27)
+
+The complete module outputs are now present under [`setup-modules-complete/`](setup-modules-complete/), with separate directories for FFS 471, 474, and 475. Each directory includes the complete `llvm-objdump -d` output, PE headers, section listing, section bytes, symbols, relocations, SHA-256, file type, and ASCII/UTF-16 string extraction. The disassembly is complete for executable code; `section-data.txt` preserves bytes from all sections so data is not mistaken for instructions.
+
+### FFS 475: exact variable identity and nearby GUID constants
+
+The complete `.data` dump resolves the constants used by the post-HOB path:
+
+| RVA | Bytes / decoded value | Use established by code |
+|---|---|---|
+| `0x8E0` | `0A 22 63 D7 14 82 10 4F 86 58 DE 40 EF 17 69 E1` = `D763220A-8214-4F10-8658-DE40EF1769E1` | Vendor GUID for both initial Runtime Services variable reads |
+| `0x8F0` | `7739F24C-93D7-11D4-9A3A-0090273FC14D` | `EFI_HOB_LIST_GUID` |
+| `0x900` | `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` | GUID Extension HOB searched by this module |
+| `0x910` | UTF-16 `AsusSetupItemReserveVariable` | First `GetVariable` name |
+| `0x950` | UTF-16 `AsusSetupItemVariable` | Second `GetVariable` name |
+| `0x980` | UTF-16 `gAsusSetupItemVariable.AsusSetupVarInDefaultMode` | Metadata/string reference in the conditional post-read path |
+| `0x9F0` | UTF-16 `gAsusSetupItemVariable.AsusStyleMarket` | Second metadata/string reference in that path |
+| `0xA40` | UTF-16 `Setup` | Name passed to the later variable helper |
+
+This independently confirms the exact vendor GUID and the two variable names, rather than relying only on disassembly pointer arithmetic.
+
+### FFS 475: second variable helper and Setup lookup
+
+In routine RVA `0x4D8`:
+
+1. The first call to helper `0x66C` uses name `AsusSetupItemVariable` at RVA `0x950` and vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1` at RVA `0x8E0`.
+2. The routine constructs a separate 16-byte GUID on its stack: `EC87D643-4BB5-4BA4-A1E5-3E36A90DB236`.
+3. The second call to `0x66C` uses name `Setup` at RVA `0xA40) and that stack GUID.
+4. It then builds three 0x20-byte descriptors and iterates them. Each descriptor contains a source-byte location and a destination pointer; the loop copies one byte to each destination. The source/destination fields are assembled from the returned variable buffers and image data.
+
+The exact semantic names and intended effects of all three descriptor entries remain unproven. In particular, the string `AsusSetupVarInDefaultMode` is a data reference in this path; the code does not establish that the HOB payload contains this flag or that the flag itself caused the HOB to exist.
+
+### FFS 475: helper 0x720 protocol install/uninstall pair
+
+The helper called at RVA `0x4BC` is now mapped to the UEFI Boot Services table layout:
+
+- `BootServices+0x80`: `InstallProtocolInterface`
+- `BootServices+0x90`: `UninstallProtocolInterface`
+
+It passes the same GUID pointer (RVA `0x8C0`) to both calls and uses the handle returned by the first call for the second. This is an install-then-uninstall pair in one helper invocation, not a persistent protocol publication. The precise reason for this transient lifecycle (for example, whether it is intended to generate protocol notifications) is **unknown** from this image alone. Do not label it as a 3DDA provider or as a lasting interface installation.
+
+### Evidence status update
+
+- **Confirmed:** FFS 475's two initial variable reads use vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`, for `AsusSetupItemReserveVariable` and `AsusSetupItemVariable`.
+- **Confirmed:** the conditional follow-up also looks up `Setup` under stack GUID `EC87D643-4BB5-4BA4-A1E5-3E36A90DB236`.
+- **Confirmed:** helper `0x720` invokes `InstallProtocolInterface` followed by `UninstallProtocolInterface` for the same GUID/handle.
+- **Confirmed:** three byte-copy descriptors are processed after the lookups.
+- **Unknown:** meaning of the Setup GUID, exact semantics of the three descriptors, and purpose of the transient protocol install/uninstall pair.
+- **Not established:** that this FFS 475 path creates the target GUID HOB, supplies the 3DDA interface, or directly accesses ECW2/ECXT.

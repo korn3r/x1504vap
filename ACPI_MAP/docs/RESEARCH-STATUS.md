@@ -768,3 +768,19 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 **Detailed evidence:** [Firmware DSDT vs Linux comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), section “Active Linux DSDT binary comparison”.
 
 **Next:** disassemble a byte-for-byte copy of the active sysfs DSDT, then map the 67 non-checksum offsets to AML objects. Do not infer semantic changes from raw byte values alone.
+
+
+### 4.63 Active DSDT disassembly localizes the differences (2026-12-27)
+
+**Status:** Active-table symbolic differences Observed; origin of fixups Unknown.
+
+- The exact active sysfs DSDT binary (SHA-256 `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`) was disassembled independently with iASL 20241212. The output is 4,972,405 bytes. iASL again reports unresolved external control methods because additional SSDTs/declarations were not supplied.
+- The active-vs-firmware ASL diff is 144 lines. Beyond path/checksum metadata, changed items are a compact set of initializers and SystemMemory OperationRegions: TTPF/TTDP, FTPM, PPIM/PPIL, TPMF/PPIV/DTP1, SANB/SANL, GNVS, TPNB/TPNL, SS1, IOST/TOPM, CNVB/CNVL, SNVB/SNVL, PNVB/PNVL, ABNV, TMRQ, and EXBU.
+- Several firmware sentinel-like region values (for example 0xFFFF0000 / 0xAA55) are concrete addresses and lengths in the active table. The active GNVS region is 0x73E57000 length 0x0D1A.
+- The ASL diff contains no hunk for ECW2, ECXT, WRAM, SPTP, ATKD DEVS dispatch, or WMI0 WM05/WM06/WM07. At symbolic-disassembly level, these investigated paths appear unchanged; exact AML opcode identity is not yet proven.
+- This pattern is consistent with selective platform/runtime table fixups, but does not identify whether firmware initialization, bootloader override, or another stage supplied them.
+- The active table has OEM Revision 0x01072009 and is distinct from the earlier Linux DSL with OEM Revision 0x0107200A; that old DSL is not a valid proxy for the current active table.
+
+**Detailed evidence:** [Firmware DSDT vs Linux comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), section “Active DSDT disassembly comparison”.
+
+**Next:** correlate the changed raw AML byte ranges with the listed objects and identify the fixup stage. No additional Windows experiment or direct EC write is warranted by this result.

@@ -468,3 +468,17 @@ This is a confirmed dynamically built InstallPpi descriptor, but the GUID itself
 - Confirmed: NvmeRecovery publishes 6AF31B2C-03BE-46C1-B12D-EA4A36DFA74C through InstallPpi; not the target.
 - Confirmed: the listed other slot calls are LocatePpi/NotifyPpi or unrelated interface methods, not proven target publication sites.
 - Unknown: target PPI provider remains unidentified.
+
+
+### AmiTcgPlatformPeiBeforeMem
+
+Image SHA-256: 876c0ed4881e1911fc6a67bd7f3fbd916225034def665dc5dde12c85b1d9ca30.
+
+At RVA 0x2FD the module calls PEI Services slot +0x18 with descriptor RVA 0x440. The data section begins at RVA 0x400. Decoded descriptor:
+
+- Flags: 0x80000010 (PPI | TERMINATE_LIST)
+- GUID pointer: RVA 0x410
+- PPI interface pointer: RVA 0x44C
+- GUID at RVA 0x410: C1E6791D-F35B-43EF-920A-BE06BA7F86A1
+
+This is a confirmed InstallPpi publication and is not the target CMOS Access PPI.

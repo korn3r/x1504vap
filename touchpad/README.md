@@ -651,3 +651,9 @@ The earlier provisional statement that CmosPei only builds a local adapter and d
 
 
 Backup CmosPei image corroborates the same dynamic target-GUID descriptor and callback path: target GUID pointer `0xFF9A5D70`, descriptor fields at `0xFF9A4648/0xFF9A464F`, object callback call at `0xFF9A481A`, and PEI Services InstallPpi call at `0xFF9A4B05`. Static code confirms conditional publication in both CmosPei copies; runtime branch selection remains unverified.
+
+
+
+### CmosPei target-PPI publication gate (2026-12-28)
+
+The conditional InstallPpi path is gated by GetBootMode and private object flags. With GetBootMode status EFI_UNSUPPORTED, CmosPei takes a separate NotifyPpi (+0x24) branch. On the ordinary branch, a successful target-GUID LocatePpi reuses the existing interface and sets flag 0x02; if flags 0x08 and 0x02 are then both present, the function returns success without InstallPpi. A failed LocatePpi leads to local object construction and target descriptor setup; InstallPpi is reached only after further flag checks, including 0x80000 and 0x20000. Private flag semantics and runtime branch selection remain unknown. Full instruction-level details: touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md.

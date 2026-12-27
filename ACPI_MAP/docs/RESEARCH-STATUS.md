@@ -724,3 +724,19 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 - Limitation: the external source extraction tree is not checked in, and the PE/TE archive reports 10,801 non-PE/TE files. Opaque EC-related data in that external tree is not excluded.
 
 **Detailed evidence:** [ECW2 consumer firmware search](../../touchpad/ecw2-consumer-firmware-search-2026-12-27.md). The ECW2 consumer and command-`0xC1` implementation remain unidentified; do not write directly to the EC RAM staging area or mailbox.
+
+
+### 4.60 External firmware raw-byte scan: ECW2 declarations found in AML (2026-12-27)
+
+**Status:** Full stored-byte scan complete; ECW2 consumer remains Unknown.
+
+- Scanner covered 11,399 files / 298,619,410 bytes; zero unreadable files.
+- Exact ECW2 address matches reduce to four distinct AML OperationRegion declarations (ECW2, PHM1, ECWB, ECBD) in one 704,976-byte FFS body under FV_MAIN_WRAPPER; repeated hits are nested extraction copies, not independent consumers.
+- The same FFS body contains three ECW1 declarations (ECW1, PHM0, ECBD) at 0xFE0D0380.
+- The body size matches the known DSDT size, so embedded-DSDT identity is Inferred pending FFS metadata/header confirmation.
+- No complete 11-byte SPTP payload match; partial suffix hits are not evidence of code use.
+- No ECW2 mailbox consumer or command-0xC1 implementation was identified.
+
+**Detailed evidence:** ECW2 consumer firmware search (../../touchpad/ecw2-consumer-firmware-search-2026-12-27.md, section 6); EC mailbox command 0xC1 (../../touchpad/ec-mailbox-command-c1-analysis-2026-12-27.md, section 12).
+
+**Next:** verify the FFS metadata and ACPI header for GUID C118F50D-391D-45F4-B3D3-11BC931AA56D; then continue searching for the actual ECW2 consumer rather than duplicate AML declarations. No direct mailbox write is justified.

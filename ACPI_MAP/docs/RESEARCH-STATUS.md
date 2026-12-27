@@ -949,3 +949,12 @@ The raw byte offsets and detailed evidence are recorded in [the DSDT firmware co
 The iASL 20241212 `-vt` disassembly contains a hexadecimal dump with address labels, unlike the ordinary `.dsl` output and the unavailable disassembly-mode `.lst`. The active-table dump includes visible `GNVS` and `ECW2` OperationRegion byte sequences and extends to the end of the 0xAC1D0-byte table. This provides a direct route to source-byte offsets without recompiling the decompiled ASL.
 
 A read-only extractor, [extract-iasl-vt-offsets.py](../../touchpad/tools/extract-iasl-vt-offsets.py), has been added. Its required acceptance criterion is complete table coverage with zero byte mismatches against the original DSDT binary. Until that validation passes, offsets seen in the listing remain preliminary candidates rather than confirmed mappings.
+
+
+## 4.80 Active DSDT iASL byte map fully validated (2026-12-27)
+
+The iASL 20241212 `-vt` hexadecimal dump was extracted and compared against the complete active DSDT binary. All 704,976 bytes were covered (44,061 rows), with zero uncovered ranges and zero byte mismatches. The dump therefore reproduces the original active table byte-for-byte; its row addresses are valid file offsets. AML-relative offsets are obtained by subtracting the 36-byte ACPI header.
+
+Validated object starts: GNVS OperationRegion at file offset `0x98E0` / AML-relative `0x98BC`; ECW2 OperationRegion at `0x957FF` / `0x957DB`; EXBU OperationRegion at `0xA26EC` / `0xA26C8`; SPTP MethodOp at `0xABD37` / `0xABD13`. The SPTP call-site NameString is at file offset `0xA3477` / AML-relative `0xA3453`. The BIOS FFS DSDT must undergo the same full validation before comparing corresponding object offsets across tables.
+
+**Detailed evidence:** [DSDT firmware comparison and validated byte map](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md); [extractor](../../touchpad/tools/extract-iasl-vt-offsets.py).

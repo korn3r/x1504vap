@@ -184,3 +184,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - NvramPei active FV_BB InstallPpi call 0xFFCD301F fully bounded: exactly two descriptors are passed. The second descriptor has PPI_DESCRIPTOR_TERMINATE_LIST; the first publishes EFI_PEI_READ_ONLY_VARIABLE2_PPI (2AB86EF5-ECB5-4134-B556-3854CA1FE1B4) with its interface at allocation +0x18. The second GUID is 3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA. Neither is AMI CMOS Access PPI. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- CmosPei candidate 0xFFCF2B05 reclassified as a false positive: it calls an object method through a function table, not PEI Services InstallPpi. The nearby 0xFFCF2C06 call is the target AMI CMOS Access PPI LocatePpi consumer path. Provider remains Unknown. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

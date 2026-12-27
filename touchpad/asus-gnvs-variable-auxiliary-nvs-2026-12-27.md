@@ -166,3 +166,5 @@ Additional exact-GUID scans found three more consumers:
 These consumers show that EXBU is a shared ASUS platform-state block, not a touchpad-only structure: it also carries keyboard-backlight, wireless/Bluetooth, display/EDID, and WMI/SMM state.
 
 A scan of the currently identified ASUS protocol consumers found no direct access to EXBU offset `+0x1B) (`TPME`). The AML reads `TPME` to choose ATKD notification code `0x6B) or `0x6F`, but its writer remains unknown. This is a bounded negative result over the modules scanned, not proof that no other firmware component writes it.
+
+The `AsusSampleSmmWrapperPkg` lookup at RVA `0x1D8F` uses the Boot Services table pointer cached at global `0x42F0` and calls slot `+0x140` (`LocateProtocol`); despite the module name, this particular consumer path is a DXE protocol lookup.

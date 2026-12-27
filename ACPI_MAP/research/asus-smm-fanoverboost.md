@@ -183,6 +183,32 @@ PE32 SHA-256: `57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591`
 
 **Evidence:** normalized object disassembly `FW_DUMP/objdump-archive/objects/57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591/disassembly.asm` around `0x12A8–0x1308`, `0x15F9–0x166D`, and `.data` VMA `0x2000–0x20C8`.
 
+### 5.7 DSDT ATKD.MWGF → ASMI → SMI 0xAB
+
+A separate DSDT route now identifies an ACPI-side trigger for the AsusWmiAtkDxeSmmCoreBin SMI 0xAB handler.
+
+**ACPI definitions:**
+- DSDT global EXSI is initialized to 0xAB (source line around 1528).
+- Under Scope (_SB), WSMI is a SystemIO OperationRegion at 0xB2; WSCP is its first byte.
+- \_SB.ASMI(Arg0) writes ALPR=Arg0, then writes WSCP=EXSI, and returns ALPR (source lines around 143016–143023). This sends SMI command 0xAB and passes the DWORD through EXBU ALPR at offset +0x0F.
+
+**ATKD WMNB dispatch:**
+- \_SB.ATKD.WMNB compares its method selector (Arg1) against 0x4647574D, the little-endian four-character code MWGF.
+- On a match it calls MWGF(IIA0, IIA1, Local0) (source around 141639).
+- MWGF has two branches:
+  - If Arg0 == 0x00010016, it evaluates OFBD(Arg1). If nonzero, it sets FSMI=1 and calls \_SB.ASMI(Arg1).
+  - If Arg0 == 0x0006001F, it sets FSMI=2 and calls \_SB.ASMI(Zero).
+- The returned ALPR value is propagated back through MWGF and WMNB.
+
+**SMM receiver:**
+- AsusWmiAtkDxeSmmCoreBin registers SW SMI input 0xAB with handler RVA 0x15BC.
+- That handler reads FSMI from EXBU offset +0x0E and the input DWORD ALPR from +0x0F; selector values dispatch to internal helpers. The selector-1 route enters RVA 0x10FC; selector-2 enters RVA 0x12B0.
+- This matches the DSDT's MWGF writes of FSMI=1/2 and the value passed through ALPR.
+
+**Important namespace distinction:** the DSDT also has a different root-scope \ASMI method near source line 133950. It writes a different SMCM field with command 0xCE; it is not \_SB.ASMI and is not the SMI-0xAB path above. The DBGR call to root ASMI(0xCF) is likewise separate. The ANVI code after its unconditional Return (0xFFFFFFFE) is unreachable and is not counted as a live ASMI callsite.
+
+**Evidence boundary:** the ACPI method-dispatch-to-SMI-0xAB path is confirmed statically. The exact Windows/WMI client that invokes selector MWGF, and the meaning of Device IDs 0x00010016 / 0x0006001F, remain Unknown. Searches of the examined AsusOptimization function listings and AsusWmiAcpi.sys disassembly did not find literal MWGF or these two values; this is bounded to those artifacts. No direct ECW2 address or command 0xC1 appears in this path so far.
+
 ### 5.6 DSDT support probe, actual DSTS/DEVS callbacks, and the 3DDA protocol
 
 The DSDT source `ACPI_DUMP/dsdt.dsl` resolves the meaning of the three registration keys. The exact call sequence is:

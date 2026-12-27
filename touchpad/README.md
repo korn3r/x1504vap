@@ -240,3 +240,8 @@ The first repository-index search found no additional PE/TE or Windows-driver so
 ### TPNV firmware-scan follow-up (2026-12-27)
 
 The uploaded 11,399-file raw-byte scan found AML-like TPNV FieldUnit references in FFS entries 289, 290, and 439. Entry 439's hit context includes the DSDT namespace path \_SB.PC00.PEG1.PEGP and names NVID/ATID, a strong preliminary graphics/PEG lead rather than a touchpad-control path. ABNV appears only as a string in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS access is proven. Added [scan results](dsdt-nvs-firmware-scan-results-2026-12-27.md) and a [targeted iASL disassembly helper](tools/disassemble-nvs-aml-candidates.py). Run it against the original extraction tree; no Windows reboot or runtime NVS access is needed.
+
+
+## Embedded PE triage (2026-12-27)
+
+The seven Binwalk-selected firmware payloads were scanned for structurally valid embedded PE candidates. The pass found 371 candidates; this is not a count of independent modules because nested/overlapping PE-like images may be present. Six candidates in `FV_MAIN_WRAPPER` match existing archived SMM/firmware PE32 bodies byte-for-byte by SHA-256: `PchInitSmm`, `AsusAppDxeSmm`, `AsusDxeSmmNvram`, `AsusModuleToIntSmmWrapper`, `AsusSampleSmmWrapperPkg`, and `AsusWmiAtkDxeSmmCoreBin`. No searched ECW2/ECXT/WRAM/MUEC literal markers were found in the carved candidates. This remains a bounded literal-string negative result and does not exclude indirect access or binary GUID dispatch. Details and offsets: [embedded PE triage results](embedded-pe-triage-results-2026-12-27.md).

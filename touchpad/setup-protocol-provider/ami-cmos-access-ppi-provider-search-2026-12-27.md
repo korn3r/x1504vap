@@ -1043,3 +1043,24 @@ The nearby call at `0xFFCF2C06` is a different operation: it calls `[PEI Service
 
 
 The backup `CmosPei` image (SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`) contains the same object-method call pattern at `0xFF9A4B05` (`call [EDX + 0x18]` after loading the table through `[ESI] -> [ECX]`). It is the corresponding false positive in `FV_BB_BACKUP), not an InstallPpi publication.
+
+## Next search boundary: raw extracted firmware files
+
+The PE/TE-image search is bounded to executable image bodies/sections. It does not cover every byte in the extracted firmware-volume tree, including standalone PCD database payloads, raw GUID tables, or other non-PE/TE files.
+
+Added `touchpad/tools/scan-raw-firmware-guid.py` to search the full extracted firmware tree for:
+- EFI GUID byte order: `86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81`.
+- Canonical GUID byte order.
+- ASCII and UTF-16LE textual GUID forms.
+
+The script groups identical file blobs by SHA-256 and records every matching source path and offset. It skips common text/source extensions to keep the scan focused on binary firmware data.
+
+Run from the repository root:
+
+```sh
+python3 touchpad/tools/scan-raw-firmware-guid.py \
+  --root /home/u/code/x1504vap315-all-extract \
+  --output touchpad/raw-firmware-cmos-guid-hits-2026-12-27.jsonl
+```
+
+A match in a non-PE/TE payload may identify a GUID database or descriptor source that the image-only scan could not see. A hit is not automatically a provider: each result must be mapped back to its containing firmware volume/file and checked for a reference from a PEIM registration path. No hit would strengthen the bounded negative result, but would still not rule out runtime GUID construction.

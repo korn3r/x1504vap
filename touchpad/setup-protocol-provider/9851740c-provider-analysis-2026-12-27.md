@@ -916,3 +916,27 @@ For CapsulePei, `0xFFCAAE44` is loaded into ECX at `0xFFCAA102`; the actual wrap
 - **Confirmed:** PlatformInfoPei, PeiPciePhyFwLoadingInit, and the reviewed UfsBlockIoPei `+0x18` sites are interface methods or unreferenced helper bodies, not demonstrated target publications.
 - **Observed:** UfsPciHcPei has one PEI Services InstallPpi wrapper call from its entrypoint, but descriptor provenance is unresolved.
 - **Unknown:** whether the UfsPciHcPei descriptor argument is statically or dynamically constructed; target CMOS Access PPI provider remains unidentified.
+
+
+### UfsPciHcPei descriptor provenance resolved (2026-12-28)
+
+The previously unresolved descriptor argument at `[ESP+0x44]` is not an opaque caller-supplied value. The PEIM entrypoint builds it:
+
+1. Calls allocator/helper `0xFFCBFCBB`; returned object pointer is EBX.
+2. Writes signature `0x50534655` ("UFSP") at `[EBX]`.
+3. Sets the descriptor address to `EBX+0x8` and copies three DWORDs from static template `0xFFCBFD34`.
+4. Stores the descriptor address in `[ESP+0x44]`.
+5. Calls PEI Services InstallPpi wrapper `0xFFCBFCCF` at `0xFFCBFC38`.
+
+Decoded template at `0xFFCBFD34`:
+- Flags: `0x80000010`
+- GUID pointer: `0xFFCBFD14`
+- Interface pointer: `0xFFCBFD24`
+- GUID at `0xFFCBFD14`: `DC54B283-1A77-4CD6-83BB-FDDA469A2EC6`
+
+This is a confirmed dynamic descriptor publication, but its GUID is not the target AMI CMOS Access PPI GUID.
+
+### Evidence classification update
+
+- **Confirmed:** UfsPciHcPei dynamically builds and passes one InstallPpi descriptor; decoded GUID `DC54B283-1A77-4CD6-83BB-FDDA469A2EC6`, non-target.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

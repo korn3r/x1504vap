@@ -45,3 +45,35 @@ The `+0x18` call is a strong `InstallPpi()`-slot candidate because the table bas
 ## Next static check
 
 Search the disassembly for references to `0xFFCD4724`, inspect the complete containing function prologue and callers, and trace the origin of the local first argument passed at `0xFFCD301F`. Decode the GUID pointer in the PPI descriptor itself before assigning provider status.
+
+## AllocatePool buffer passed to InstallPpi (2026-12-27 follow-up)
+
+The earlier stack-slot trace is now resolved.
+
+- At 0xFFCD2C7E, the function takes the address of local [esp+0x2C] as the output-pointer argument.
+- At 0xFFCD2C86, it prepares size 0xAC.
+- At 0xFFCD2C8E, it calls PEI Services table slot +0x4C with (PEI Services, 0xAC, &local). This is the AllocatePool() slot in the IA32 PEI Services table.
+- The returned allocation pointer is loaded from [esp+0x2C] at 0xFFCD2C9C, and the same local is passed as the first argument to the +0x18 call at 0xFFCD301F.
+- Therefore, the InstallPpi() candidate receives the allocated 0xAC-byte buffer, not the GUID Extension HOB created immediately beforehand.
+
+The function initializes the allocation as follows:
+
+- 0xFFCD2CA5–0xFFCD2CA8: copies 12 bytes from image VA 0xFFCD484C to allocation offset 0x00.
+- 0xFFCD2CB4–0xFFCD2CB6: copies 12 bytes from image VA 0xFFCD4858 to allocation offset 0x0C.
+- 0xFFCD2CBB–0xFFCD2CBE: stores allocation + 0x18 at allocation offset 0x08.
+- 0xFFCD2CC1–0xFFCD2CD5: initializes fields in the object at allocation offset 0x18.
+- Later code populates the remainder of the allocated object and calls InstallPpi() with the allocation base.
+
+The two 12-byte templates are not yet safely classifiable as EFI PPI descriptors: their raw DWORD values do not resemble a simple {Flags, Guid*, Ppi*} descriptor without accounting for runtime relocations, pointer indirection, or a different enclosing structure. The allocation may contain a descriptor list plus associated interface/context data, but this remains to be established.
+
+### Updated evidence classification
+
+- **Confirmed:** a 0xAC-byte pool allocation is created through PEI Services slot +0x4C.
+- **Confirmed:** the allocation base is passed as the first argument to the PEI Services +0x18 call at 0xFFCD301F.
+- **Strongly identified:** the +0x18 call is InstallPpi(); the IA32 PEI Services slot mapping is consistent.
+- **Unknown:** the exact layout and GUIDs represented by the allocation; whether it includes the target AMI CMOS Access PPI GUID.
+- **Not established:** NvramPei publishes CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+### Next static check
+
+Trace the helper routines and data references that initialize the 0xAC-byte allocation, particularly the code that populates allocation offsets 0x18 onward and the source templates at 0xFFCD484C / 0xFFCD4858. Resolve relocations and determine whether any descriptor GUID pointer resolves to .data VA 0xFFCD4724.

@@ -167,3 +167,8 @@ The current active DSDT Field blocks are now extracted. GNVS touchpad fields are
 ### Active DSDT touchpad-field references (2026-12-27)
 
 The active DSDT lexical scan found `TPDT` and `TPDM` references in the touchpad/I²C device logic, and one `TPME` occurrence immediately before `ATKD.IANE(0x6B)`. `FPTT/FPTM` belong to fingerprint-reader device logic. Enclosing AML methods and the fully qualified `TPME` path still need resolution; see [detailed scan findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-field-reference-scan-2026-12-27).
+
+
+### Active TPD0 AML control flow (2026-12-27)
+
+The active DSDT context confirms that `TPDT` gates TPD0 presence and selects the ASUS I²C HID identity (with `TCTP==0x08` mapping to `ASUP1301`), while `TPDM` selects GPIO initialization and interrupt-resource handling. The active offsets are `TPDT=0x73E5740C` and `TPDM=0x73E5740D`. `TPME=0x73EFEFB2` selects ATKD notification `0x6B` vs `0x6F` in Case `0x2A`; this remains a notification path, not proof of device power control. See [detailed AML analysis](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-device-and-tpme-context-2026-12-27).

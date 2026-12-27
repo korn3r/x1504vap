@@ -486,3 +486,8 @@ The full PE/TE-body scan covered 544 unique image hashes; all records completed 
 ### CrbPei / CapsulePei GUID-fragment candidates triaged (2026-12-28)
 
 Their full-image scan hits are isolated two-byte fragments from target GUID Data3: CrbPei has three such hits across current/backup copies; CapsulePei has three. Neither has corroborating Data1/Data2/Data4 fragments, and their prior InstallPpi audits did not identify a target descriptor. Neither is promoted to a provider candidate. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#target-guid-partial-fragment-candidate-triage-crbpei-and-capsulepei-2026-12-28).
+
+
+### PlatformInitAdvancedPreMem / SiInitPreMemFsp fragment triage (2026-12-28)
+
+Partial GUID-field matches in both PEIMs were compared with their prior InstallPpi audits. PlatformInitAdvancedPreMem's reviewed descriptors and SiInitPreMemFsp's 13 static plus reviewed dynamic descriptor GUIDs remain non-target. Fragment hits do not form a demonstrated 16-byte GUID object or target InstallPpi call path; raw-body to instruction mapping remains incomplete for these hits. Neither module is promoted as a provider. [Detailed triage](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#platforminitadvancedpremem-and-siinitprememfsp-fragment-triage-2026-12-28).

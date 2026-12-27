@@ -288,20 +288,25 @@ The custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C` occurs in three 
 This is a strong cross-module relationship. It strongly suggests a shared ASUS SMM context/buffer protocol, although the exact provider/installer and whether all `LocateProtocol` calls resolve to the same instance have not yet been established.
 
 The `AsusSmmService` parser and the WMI/ATK SMI handler use different parts/formats of the shared object:
-- SMI `0xAB` handler: selector byte `+0x0E`, DWORD argument/result at `+0x0F).
+- SMI `0xAB` handler: selector byte `+0x0E`, DWORD argument/result at `+0x0F`.
 - `AsusSmmService` message parser: byte marker `+0x08 == 0xAA`, DWORD tag at `+0x23` with high byte `0x96`, and three DWORD fields at `+0x27`, `+0x2B`, `+0x2F`.
 - Sample wrapper writes flags at `+0x17` and `+0x18`.
 
-Do not conflate SMI input value `0xAB`, the `0x9600` message tag family, and ACPI mailbox command `0xC1`. Their relationship remains unknown.
+Do not conflate SMI input value `0xAB`, SMI input value `0xAA`, the `0x9600` message tag family, and ACPI mailbox command `0xC1`. The two SW SMIs and the shared context object are now confirmed cross-module links; whether any callback reaches ECW2 remains unknown.
 
 
 
-### Qualification of the AsusSmmService callback-registration path
+### AsusSmmService — confirmed SW SMI 0xAA registration
 
-The protocol GUID used by the registration call at RVA `0x184F–0x1877` is the GUID stored at data RVA `0x2010`: `36232936-0E76-31C8-A13A-3AF2FC1C3932`. This is distinct from the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`. The call passes callback RVA `0x15BC`, a context structure containing `0xAB`, and an output-handle pointer to the located interface's first method. The evidence supports callback registration through a located SMM protocol; it does **not** by itself prove registration of a software SMI handler. The earlier description of this specific call as confirmed SMI registration is withdrawn.
+The `AsusSmmService` image also registers a handler through the standard `EFI_SMM_SW_DISPATCH2_PROTOCOL`:
 
-The separate `0x9600` message parser remains confirmed. Whether it is invoked by this registered callback, by a different SMM callback, or through another protocol path remains unknown.
+- It locates `EFI_SMM_BASE2_PROTOCOL` using GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` (data RVA `0x20E8`), calls `InSmm` and `GetSmstLocation`, and obtains the SMM System Table (RVA `0x1813–0x1850`).
+- It locates `EFI_SMM_SW_DISPATCH2_PROTOCOL` using GUID `18A3C6DC-5EEA-48C8-A1C1-B53389F98999` (data RVA `0x20A0`) through `SmmLocateProtocol` (RVA `0x18A4–0x18BE`).
+- It initializes the SW register context at `[RBP-0x08]` to `0xAA` (RVA `0x17CE`), passes callback RVA `0x1658` and the context/output-handle pointers to the protocol's `Register` method (RVA `0x18C3–0x18D9`).
 
+**Confirmed:** `AsusSmmService` registers software SMI input value `0xAA`, with handler RVA `0x1658`. This is the handler that validates the shared buffer marker at offset `+0x08` (`0xAA`) and dispatches messages whose DWORD at offset `+0x23` has high byte `0x96`. The SMI input value `0xAA` and the buffer marker `0xAA` are distinct fields that happen to have the same value.
+
+This confirms that the `0x9600` callback dispatcher is reachable through a registered software SMI `0xAA`. It still does not establish that any of its callback entries access ECW2 or handle ACPI command `0xC1`.
 
 ### Next scan: find the shared-protocol provider
 

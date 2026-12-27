@@ -870,3 +870,10 @@ All are non-target GUIDs.
 - **Confirmed:** all eleven decoded InstallPpi GUIDs are different from AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 - **Observed:** CrbPei's two additional descriptors are NotifyPpi descriptors, not InstallPpi.
 - **Unknown:** target CMOS Access PPI provider remains unidentified. These audits do not exclude an unexamined PEIM, a runtime-constructed descriptor, or a provider whose GUID is assembled indirectly.
+
+
+### Address/provenance clarification for this audit
+
+The S3Pei descriptor interface fields are runtime pointers into dynamically allocated objects, not fixed code addresses. At the first caller (`0xFFCB420A`), the descriptor's interface field is set to the object substructure at `EDI+0x8`; the object contains callback pointers including `0xFFCB44E9` and `0xFFCB453A`. At the second caller (`0xFFCB44AF`), the interface field is likewise set to the object substructure at `EDI+0x8`. The previously listed `0xFFCB455A` / `0xFFCB44E9` values should not be read as the descriptor interface pointer itself.
+
+For CapsulePei, `0xFFCAAE44` is loaded into ECX at `0xFFCAA102`; the actual wrapper call is at `0xFFCAA107`.

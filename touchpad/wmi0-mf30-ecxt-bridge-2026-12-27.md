@@ -144,3 +144,41 @@ The inventory also lists the separate ATKD class `AsusAtkWmi_WMNB` with its `DEV
 - Whether any Windows ASUS component calls this interface.
 
 Next step: inspect the `MyWMIMethodClass` class qualifiers, `MyFn1` method qualifiers and parameter metadata, and any instances. This must remain read-only; do not invoke `MyFn1` until its buffer contract is understood.
+
+
+## 9. Windows WMI method signatures (2026-12-27)
+
+A second read-only PowerShell inspection enumerated `CimClassMethods`, each method's qualifiers, and its parameter declarations for the three WMI0 classes.
+
+| WMI0 object | Windows CIM class | CIM method | Return type | Parameter | CIM type | Direction |
+|---|---|---|---|---|---|---|
+| `05` | `MyWMIMethodClass` | `MyFn1` | Boolean | `Indx` | UInt32 | input (`ID=0`) |
+| `06` | `MyWMIInitClass` | `Init` | Boolean | `Arg0` | UInt32 | input (`ID=0`) |
+| `07` | `MyWMIWatchDogClass` | `WDOG` | Boolean | `Arg0` | UInt32 | input (`ID=0`) |
+| `07` | `MyWMIWatchDogClass` | `WDOG` | Boolean | `REST` | UInt32 | output (`ID=1`) |
+
+Method qualifiers observed:
+
+| CIM class / method | Description | Implemented | read | write | WmiMethodId |
+|---|---|---:|---:|---:|---:|
+| `MyWMIMethodClass.MyFn1` | Execute the WMI Generic Functions | True | True | True | 1 |
+| `MyWMIInitClass.Init` | Execute the Init Method | True | True | True | 1 |
+| `MyWMIWatchDogClass.WDOG` | Execute the WDOG | True | True | True | 1 |
+
+### Evidence status update
+
+**Confirmed (Windows runtime metadata):**
+- All three WMI0 GUIDs are exposed as `root/WMI` CIM classes: Object IDs 05, 06, and 07 map to `MyWMIMethodClass`, `MyWMIInitClass`, and `MyWMIWatchDogClass`, respectively.
+- Their exposed methods are `MyFn1(UInt32 Indx)`, `Init(UInt32 Arg0)`, and `WDOG(UInt32 Arg0, [out] UInt32 REST)`.
+- Each method has CIM return type Boolean and method qualifier `WmiMethodId=1`.
+- All listed parameters have `in=True` or `out=True` as shown; the parameter `ID` qualifiers are 0 and 1.
+
+**Not yet established:**
+- The exact semantic mapping of `Indx` to the three AML arguments of `WM05(Arg0, Arg1, Arg2)`. The single UInt32 CIM parameter does not, by itself, reveal the underlying WMI buffer contract.
+- Whether `Init` and `WDOG` are invoked by any ASUS user-mode service or driver in the current workflow.
+- Whether `MyFn1` is used by MyASUS or by the touchpad toggle path.
+- The contents and lifecycle of the WAG/WPD buffers selected by `WM05`.
+
+**Safety:** these results were obtained by metadata enumeration only. No `MyFn1`, `Init`, or `WDOG` method was invoked, and no EC command was submitted.
+
+Next step: inspect the AML implementation and the Windows provider/driver path that supplies the WMI generic-function buffer. Do not invoke these methods experimentally until the input-buffer contract and side effects are understood.

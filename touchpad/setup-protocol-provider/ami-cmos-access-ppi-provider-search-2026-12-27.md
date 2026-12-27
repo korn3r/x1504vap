@@ -2979,3 +2979,35 @@ Provider status remains **Unknown**. No confirmed InstallPpi descriptor for targ
 ### Next step
 
 Run a partial-field scan for the target GUID's Data1/Data2/Data3/Data4 byte fragments across every raw section payload in all 544 archived PE/TE image objects, not just exact full-GUID matches in .text/.data. Search both EFI little-endian GUID field encoding and the corresponding big-endian field spellings. This is intended to catch a provider that assembles the GUID from constants or stores its fields in a different representation. Treat fragment matches as leads only; validate each hit against code/data flow before classifying it.
+
+
+## Partial GUID-field scan across archived section payloads (2026-12-27)
+
+User-run scan results:
+- Manifest unique SHA-256 values: 7,006.
+- Objects with an available `sections/` directory scanned: 145.
+- Raw section files scanned: 439.
+- Partial-field matches: 16 records.
+
+The 16 records collapse to four unique image hashes and two PEIM module names; each image contains the complete 16-byte target GUID contiguously in `.data`:
+
+| Module / firmware copy | Image SHA-256 | .data offset |
+|---|---|---:|
+| NvramPei, FV_BB_BACKUP | `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588` | `0xE8` |
+| NvramPei, FV_BB | `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198` | `0xE8` |
+| CmosPei, FV_BB_BACKUP | `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d` | `0x28` |
+| CmosPei, FV_BB | `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d` | `0x28` |
+
+All four copies contain bytes `86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81`, the complete EFI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The remaining reported Data1/Data2/Data3/Data4 matches overlap within those same 16-byte sequences; they are not independent fragments or additional candidate modules.
+
+The module identities and current/backup hashes match the previously inspected CmosPei and NvramPei images. In those modules, target-GUID references were traced to LocatePpi consumer paths, not InstallPpi publication.
+
+Classification:
+- Confirmed: no additional image hash beyond CmosPei and NvramPei current/backup copies appears among the 16 hits.
+- Confirmed: all hits are explained by four copies of the complete target GUID stored contiguously in .data.
+- Confirmed: this scan provides no evidence of an InstallPpi publisher.
+- Scope limitation: the scan covered 145 objects with available section directories (439 section files), not all 7,006 manifest hashes. It is therefore bounded to the section payloads actually present in the object archive.
+- Provider status remains **Unknown**.
+
+### Next direction
+Do not repeat literal GUID scans over these same section files. Continue with the PEI module inventory for images not represented by section payloads, and trace the CMOS access service's interface construction/call chain from the two known LocatePpi consumers. Any new candidate must be supported by a concrete InstallPpi descriptor or a demonstrated runtime GUID-construction path.

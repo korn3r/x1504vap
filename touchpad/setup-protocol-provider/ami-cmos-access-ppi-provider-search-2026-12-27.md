@@ -2410,3 +2410,21 @@ Classification:
 - Not established: this dynamic descriptor is the AMI CMOS Access PPI.
 
 Next static step: inspect the full helper at 0xFFB50D7F and decode current .data GUID candidates at 0xFFBCE4E0 and 0xFFBCE580. No runtime experiment is required.
+### SiInitPreMemFsp: dynamic PPI GUIDs and embedded descriptor initialization (2026-12-27)
+
+Current-image disassembly resolves the two previously pending static GUID pointers and clarifies the allocated-object descriptor passed at 0xFFB50F37:
+
+- GUID pointer 0xFFBCE4E0 decodes to DADE7CE3-6971-4B75-825E-0EE0EB17722D. This is the descriptor GUID used by the runtime descriptor constructed at 0xFFB51880 (flags 0x80000010; interface EDI+0x18). It is not the target AMI CMOS Access PPI GUID.
+- GUID pointer 0xFFBCE580 decodes to 97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE. This is the GUID pointer used by the runtime descriptor constructed at 0xFFB537B9 (flags 0x80000010; interface points to a separately allocated object). It is not the target GUID.
+- The routine beginning at 0xFFB50E6A allocates a 0x1B8-byte object and stores its base in EDI. It calls helper 0xFFB50D7F with ECX=EDI and EDX=[ESI+8], then passes EDI+4 to the InstallPpi wrapper at 0xFFB50F37.
+- Helper 0xFFB50D7F writes a signature value 0x626D7370 at [ESI], copies selected fields from the input object, and calls 0xFFB50D4F.
+- Helper 0xFFB50D4F initializes the embedded descriptor at object offset +4: flags 0x80000010 at +4, GUID pointer 0xFFBCE1D0 at +8, and interface pointer object_base+0x10 at +0xC. It also initializes interface fields/function pointers beginning at object_base+0x10.
+- Therefore the remaining unresolved GUID for the 0xFFB50F37 InstallPpi call is at 0xFFBCE1D0, not at either 0xFFBCE4E0 or 0xFFBCE580.
+
+Classification:
+- Confirmed: both GUIDs at 0xFFBCE4E0 and 0xFFBCE580 are non-target.
+- Confirmed: the descriptor passed at 0xFFB50F37 is embedded at object_base+4 and has flags 0x80000010, GUID pointer 0xFFBCE1D0, and interface pointer object_base+0x10.
+- Unknown: the GUID value at 0xFFBCE1D0 until its 16 bytes are decoded.
+- Not established: SiInitPreMemFsp publishes the target AMI CMOS Access PPI.
+
+Next step: decode 16 bytes at current VA 0xFFBCE1D0. This is a read-only static-data check.

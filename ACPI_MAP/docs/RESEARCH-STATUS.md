@@ -958,3 +958,9 @@ The iASL 20241212 `-vt` hexadecimal dump was extracted and compared against the 
 Validated object starts: GNVS OperationRegion at file offset `0x98E0` / AML-relative `0x98BC`; ECW2 OperationRegion at `0x957FF` / `0x957DB`; EXBU OperationRegion at `0xA26EC` / `0xA26C8`; SPTP MethodOp at `0xABD37` / `0xABD13`. The SPTP call-site NameString is at file offset `0xA3477` / AML-relative `0xA3453`. The BIOS FFS DSDT must undergo the same full validation before comparing corresponding object offsets across tables.
 
 **Detailed evidence:** [DSDT firmware comparison and validated byte map](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md); [extractor](../../touchpad/tools/extract-iasl-vt-offsets.py).
+
+## 4.79 EXBU initializer source-protocol cross-reference (2026-12-27)
+
+The `GNVS`/`GNVSmm` EXBU initializer's source protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` is also queried by `AsusIoSecInterface`, `AsusSetupVariableItem`, `AsusWmiToProtocol`, `NvramDxe`, and `NvramSmm`. DXE consumers use Boot Services `LocateProtocol`; SMM consumers use `SmmLocateProtocol`. No provider has yet been identified. The second source GUID `F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF` is built on the stack by the initializer and appears in Setup image data, but no direct code reference to that data location was found. The two fields populated from these protocols are `CCNM` (+0x0D) and `ACPF` (+0x13), respectively; their semantic meanings remain unknown.
+
+**Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

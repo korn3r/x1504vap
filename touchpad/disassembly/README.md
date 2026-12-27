@@ -210,3 +210,5 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 - PlatformInitAdvancedPreMem: resolved all three direct callers of its PEI Services InstallPpi wrapper at `0xFFC9FABC`. They publish four descriptors total: `BEC8B921-B70B-4041-92C1-3724DBAD7264` (dynamic), `6A8BF33A-3CFD-4BA2-81D3-DAD8836CBBC8` and `EF398D58-9DFD-4103-BF94-78C6F4FE712F` (two-entry list), and `D14319E2-407A-9580-8DE5-51A8FFC6D7D7` (static). None is AMI CMOS Access PPI. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
+- SmbiosPeim literal manifest lookup returned no records in either `source_example` or `module`. This is only a name-lookup negative; it does not establish that SMBIOS PEI functionality is absent. Next enumerate actual archived images in `FV_BB_AFTER_MEMORY_WRAPPER`. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+

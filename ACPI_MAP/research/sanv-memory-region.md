@@ -44,7 +44,7 @@ Field (SANV, AnyAcc, Lock, Preserve)
 The next declaration after the `SANV` field list is a separate region:
 
 ```asl
-OperationRegion (GNVS, SystemMemory, 0x73E67000, 0x0D1A)
+OperationRegion (GNVS, SystemMemory, 0x73E57000, 0x0D1A)
 ```
 
 `GNVS` is not part of `SANV`.
@@ -305,3 +305,6 @@ No runtime memory reads or writes are prescribed by this note. Do not write to `
 Research archive only. Potential future references:
 - Level page for Intel graphics / display ACPI integration.
 - Level page for ACPI shared-memory regions, if the project later documents GNVS/SANV structures separately.
+
+
+**Current active DSDT note (2026-12-27):** GNVS is declared at `0x73E57000` in the current active table. The earlier `0x73E67000` value was from a previous snapshot; `AdvancedAcpiDxe` dynamically allocates the GNVS NVS page and patches the DSDT OperationRegion with the selected address.

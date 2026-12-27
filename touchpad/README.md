@@ -350,7 +350,7 @@ Full `llvm-objdump` outputs for FFS 471 `AsusSetupVariableItem`, FFS 474 `AsusSe
 
 ### AMI CMOS Access PPI: CmosPei interface-context trace (2026-12-28)
 
-The first target-PPI lookup at CmosPei `0xFFCF25A7` uses the PEI Services pointer from `[EBP+8]` and GUID `0xFFCF3D70`. After LocatePpi succeeds, CmosPei writes that PEI Services pointer into the first DWORD of the returned interface, then invokes interface offsets `+0xB6` and `+0xA2` before passing the same interface/context object to the HOB builder at `0xFFCF23DD`. The provider, original interface layout, and method semantics remain unknown. Details: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-target-interface-receiver-and-pei-services-context-2026-12-28).
+The EndOfPei callback's target-PPI lookup at CmosPei `0xFFCF25A7` uses the PEI Services pointer from `[EBP+8]` and GUID `0xFFCF3D70`. The entrypoint's earlier target-PPI lookup is at `0xFFCF2C06`. After the EndOfPei callback's LocatePpi succeeds, CmosPei writes the PEI Services pointer into the first DWORD of the returned interface, then invokes interface offsets `+0xB6` and `+0xA2` before passing the same interface/context object to the HOB builder at `0xFFCF23DD`. The provider and original allocator remain unknown. Details: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-target-interface-receiver-and-pei-services-context-2026-12-28).
 
 
 ### AMI CMOS Access PPI: CmosPei context-table copy-back (2026-12-28)
@@ -695,3 +695,6 @@ In the `GetBootMode == EFI_UNSUPPORTED` branch, a successful target-PPI LocatePp
 ### CmosPei DEPEX and provider inventory cross-check (2026-12-28)
 
 CmosPei's current/backup DEPEX requires three other PPIs but does not include target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`; target LocatePpi is therefore an opportunistic runtime check, not a dispatch prerequisite. The corrected 102-image initializer scan has zero explicit immediate `0x70/0x71` I/O leads, and the context-layout scans still have no validated non-CmosPei match. Provider/original storage allocator remains Unknown. [Evidence and next direction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#peim-inventory-cross-check-and-cmospei-depex-constraints-2026-12-28).
+### CmosPei DEPEX publishers resolved (2026-12-28)
+
+The three CmosPei DEPEX PPIs are accounted for: `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` is published by NvramPei, `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` by ResetSystemPei, and `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is the PCD PPI published by PcdPeim. None is the target AMI CMOS Access PPI. Correction: CmosPei entrypoint LocatePpi is at `0xFFCF2C06`; `0xFFCF25A7` is the later EndOfPei callback lookup. [Full evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-depex-publishers-resolved-locateppi-call-order-corrected-2026-12-28).

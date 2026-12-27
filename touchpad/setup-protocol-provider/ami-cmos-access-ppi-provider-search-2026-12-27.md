@@ -1267,3 +1267,54 @@ Classification:
 
 Next step: enumerate code references to `0xFFC9FABC` and `0xFFC9FAE1`, then inspect every InstallPpi caller's argument construction. Do not treat the mere presence of the wrapper as a publisher.
 
+## PlatformInitAdvancedPreMem: resolved InstallPpi call sites
+
+Image SHA-256: `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930`.
+
+The call-reference check found three direct callers of the PEI Services InstallPpi wrapper at `0xFFC9FABC`. All three were inspected and their descriptor arguments decoded from the image's `.data` section (disassembly base `0xFFCA4FF8`).
+
+### 1. Dynamic single descriptor — call at `0xFFC9F8E0`
+
+- `0xFFC9F8B7` calls allocator/helper `0xFFCA1FD7` with size `0x0C`; returned pointer is retained in ESI as the descriptor.
+- `0xFFC9F8C5` calls the same helper with size `0x48`; returned pointer is stored as the interface pointer.
+- Descriptor fields are explicitly written:
+  - flags `0x80000010` at `[ESI]` (PPI descriptor, terminate-list);
+  - GUID pointer `0xFFCA5088` at `[ESI+4]`;
+  - interface pointer returned by the second allocation at `[ESI+8]`.
+- GUID bytes at `0xFFCA5088` decode to `BEC8B921-B70B-4041-92C1-3724DBAD7264`.
+
+This is a confirmed dynamically constructed single-entry InstallPpi descriptor. It is not the target GUID.
+
+### 2. Static two-entry descriptor list — call at `0xFFC9FA1A`
+
+The caller loads ECX with `0xFFCA5244` before calling the wrapper. The two 12-byte descriptors are:
+
+| Descriptor | Flags | GUID pointer | Interface pointer | Decoded GUID |
+|---|---:|---:|---:|---|
+| `0xFFCA5244` | `0x00000010` | `0xFFCA5188` | `NULL` | `6A8BF33A-3CFD-4BA2-81D3-DAD8836CBBC8` |
+| `0xFFCA5250` | `0x80000010` | `0xFFCA5058` | `0xFFCA525C` | `EF398D58-9DFD-4103-BF94-78C6F4FE712F` |
+
+The second descriptor has `PPI_DESCRIPTOR_TERMINATE_LIST`; the list therefore contains exactly two entries. Neither GUID is the target.
+
+### 3. Static single descriptor — call at `0xFFCA1473`
+
+The caller loads ECX with `0xFFCA527C` and calls the InstallPpi wrapper. The descriptor at that address is:
+
+- flags `0x80000010`;
+- GUID pointer `0xFFCA51A8`;
+- interface pointer `0xFFCA5288`;
+- GUID bytes decode to `D14319E2-407A-9580-8DE5-51A8FFC6D7D7`.
+
+This is a confirmed single-entry InstallPpi descriptor and is not the target GUID.
+
+### Result and classification
+
+- Confirmed: all three direct calls to `0xFFC9FABC` are genuine PEI Services InstallPpi operations.
+- Confirmed: the calls publish four PPI descriptors in total (one dynamic descriptor, a two-entry static list, and one static descriptor).
+- Confirmed: none of the four GUIDs equals AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- Observed: the module's other wrapper at `0xFFC9FAE1` is used at numerous call sites as a LocatePpi helper; its arguments include GUID pointers such as `0xFFCA5048`, `0xFFCA5038`, and `0xFFCA51A8`. These lookups are a separate consumer-side path and do not identify the target provider.
+- Unknown: semantic names of the four non-target PPI GUIDs and whether any other dynamic registration path exists beyond the three resolved callers.
+- Not established: PlatformInitAdvancedPreMem publishes the AMI CMOS Access PPI.
+
+The module is now fully accounted for with respect to the three direct callers of its InstallPpi wrapper. Continue with other PEIMs rather than repeating literal GUID searches in this image.
+

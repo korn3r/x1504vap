@@ -753,3 +753,18 @@ The `.rdata` strings `GetDesktopFanMode` / `SetDesktopFanMode` have no direct ab
 - The ECW2 references found in this body are AML OperationRegion declarations, not evidence of a mailbox consumer.
 
 **Detailed evidence:** ECW2 consumer firmware search; EC mailbox command 0xC1.
+
+
+### 4.62 Active Linux DSDT differs sparsely from firmware DSDT (2026-12-27)
+
+**Status:** Active-vs-firmware binary difference Confirmed; source and meaning of the changed AML bytes Unknown.
+
+- Root-readable `/sys/firmware/acpi/tables/DSDT` is 704,976 bytes, SHA-256 `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`.
+- The firmware FFS DSDT body is also 704,976 bytes, SHA-256 `c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842`.
+- Both headers match on signature, length, ACPI revision, OEM ID, Table ID, OEM Revision `0x01072009`, and Creator ID/version. Checksum differs (`0x3E` active, `0x6B` firmware).
+- `cmp -l` reports 68 differing byte positions: checksum byte position 10 plus 67 additional positions grouped in several sparse ranges. Thus the active table is not byte-identical; this is not just a checksum difference.
+- Sparse changes are compatible with selective patching, but their origin and semantic meaning are not established. Do not attribute them to the bootloader, firmware runtime, or a specific override without further evidence.
+
+**Detailed evidence:** [Firmware DSDT vs Linux comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), section “Active Linux DSDT binary comparison”.
+
+**Next:** disassemble a byte-for-byte copy of the active sysfs DSDT, then map the 67 non-checksum offsets to AML objects. Do not infer semantic changes from raw byte values alone.

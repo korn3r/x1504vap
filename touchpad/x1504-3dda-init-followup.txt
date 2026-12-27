@@ -1,0 +1,610 @@
+===== ENTRY / INITIALIZATION =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+     310: 40 53                        	pushq	%rbx
+     312: 48 83 ec 20                  	subq	$0x20, %rsp
+     316: 48 8b da                     	movq	%rdx, %rbx
+     319: e8 0e 00 00 00               	callq	0x32c <.text+0xcc>
+     31e: 48 8b d3                     	movq	%rbx, %rdx
+     321: e8 ce 00 00 00               	callq	0x3f4 <.text+0x194>
+     326: 48 83 c4 20                  	addq	$0x20, %rsp
+     32a: 5b                           	popq	%rbx
+     32b: c3                           	retq
+     32c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+     331: 57                           	pushq	%rdi
+     332: 48 83 ec 20                  	subq	$0x20, %rsp
+     336: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     33a: 48 89 05 f7 16 00 00         	movq	%rax, 0x16f7(%rip)      # 0x1a38
+     341: 48 89 15 e8 16 00 00         	movq	%rdx, 0x16e8(%rip)      # 0x1a30
+     348: e8 e7 13 00 00               	callq	0x1734 <.text+0x14d4>
+     34d: e8 e2 13 00 00               	callq	0x1734 <.text+0x14d4>
+     352: 48 8b 15 5f 16 00 00         	movq	0x165f(%rip), %rdx      # 0x19b8
+     359: 41 b9 ff ff 00 00            	movl	$0xffff, %r9d           # imm = 0xFFFF
+     35f: 4c 8b 05 4a 16 00 00         	movq	0x164a(%rip), %r8       # 0x19b0
+     366: eb 0d                        	jmp	0x375 <.text+0x115>
+     368: 66 83 f9 04                  	cmpw	$0x4, %cx
+     36c: 74 12                        	je	0x380 <.text+0x120>
+     36e: 0f b7 48 02                  	movzwl	0x2(%rax), %ecx
+     372: 48 03 c1                     	addq	%rcx, %rax
+     375: 0f b7 08                     	movzwl	(%rax), %ecx
+     378: 66 41 3b c9                  	cmpw	%r9w, %cx
+     37c: 75 ea                        	jne	0x368 <.text+0x108>
+     37e: 33 c0                        	xorl	%eax, %eax
+     380: 48 85 c0                     	testq	%rax, %rax
+     383: 74 0e                        	je	0x393 <.text+0x133>
+     385: 4c 3b 40 08                  	cmpq	0x8(%rax), %r8
+     389: 75 e3                        	jne	0x36e <.text+0x10e>
+     38b: 48 3b 50 10                  	cmpq	0x10(%rax), %rdx
+     38f: 74 58                        	je	0x3e9 <.text+0x189>
+     391: eb db                        	jmp	0x36e <.text+0x10e>
+     393: e8 68 ff ff ff               	callq	0x300 <.text+0xa0>
+     398: 48 8b d8                     	movq	%rax, %rbx
+     39b: e8 50 ff ff ff               	callq	0x2f0 <.text+0x90>
+     3a0: c1 eb 09                     	shrl	$0x9, %ebx
+     3a3: 80 e3 01                     	andb	$0x1, %bl
+     3a6: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3ab: ed                           	inl	%dx, %eax
+     3ac: 8b f8                        	movl	%eax, %edi
+     3ae: 81 e7 ff ff ff 00            	andl	$0xffffff, %edi         # imm = 0xFFFFFF
+     3b4: e8 17 ff ff ff               	callq	0x2d0 <.text+0x70>
+     3b9: ba 08 18 00 00               	movl	$0x1808, %edx           # imm = 0x1808
+     3be: ed                           	inl	%dx, %eax
+     3bf: 8d 8f 6b 01 00 00            	leal	0x16b(%rdi), %ecx
+     3c5: 2b c8                        	subl	%eax, %ecx
+     3c7: 0f ba e1 17                  	btl	$0x17, %ecx
+     3cb: 72 07                        	jb	0x3d4 <.text+0x174>
+     3cd: e8 ee fe ff ff               	callq	0x2c0 <.text+0x60>
+     3d2: eb e5                        	jmp	0x3b9 <.text+0x159>
+     3d4: e8 f7 fe ff ff               	callq	0x2d0 <.text+0x70>
+     3d9: 84 db                        	testb	%bl, %bl
+     3db: 74 07                        	je	0x3e4 <.text+0x184>
+     3dd: e8 fe fe ff ff               	callq	0x2e0 <.text+0x80>
+     3e2: eb 05                        	jmp	0x3e9 <.text+0x189>
+     3e4: e8 07 ff ff ff               	callq	0x2f0 <.text+0x90>
+     3e9: 48 8b 5c 24 30               	movq	0x30(%rsp), %rbx
+     3ee: 48 83 c4 20                  	addq	$0x20, %rsp
+     3f2: 5f                           	popq	%rdi
+     3f3: c3                           	retq
+     3f4: 48 89 4c 24 08               	movq	%rcx, 0x8(%rsp)
+     3f9: 57                           	pushq	%rdi
+     3fa: 48 83 ec 30                  	subq	$0x30, %rsp
+     3fe: 48 83 3d 52 16 00 00 00      	cmpq	$0x0, 0x1652(%rip)      # 0x1a58
+     406: 48 c7 44 24 40 b1 00 00 00   	movq	$0xb1, 0x40(%rsp)
+     40f: 75 1f                        	jne	0x430 <.text+0x1d0>
+     411: 48 89 15 40 16 00 00         	movq	%rdx, 0x1640(%rip)      # 0x1a58
+     418: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     41c: 48 89 05 25 16 00 00         	movq	%rax, 0x1625(%rip)      # 0x1a48
+     423: 48 8b 42 58                  	movq	0x58(%rdx), %rax
+     427: 48 89 05 22 16 00 00         	movq	%rax, 0x1622(%rip)      # 0x1a50
+     42e: eb 07                        	jmp	0x437 <.text+0x1d7>
+     430: 48 8b 05 19 16 00 00         	movq	0x1619(%rip), %rax      # 0x1a50
+     437: 48 8d 0d 42 16 00 00         	leaq	0x1642(%rip), %rcx      # 0x1a80
+     43e: 48 89 4c 24 20               	movq	%rcx, 0x20(%rsp)
+     443: 4c 8d 4c 24 40               	leaq	0x40(%rsp), %r9
+     448: 48 8d 0d 81 15 00 00         	leaq	0x1581(%rip), %rcx      # 0x19d0
+     44f: 4c 8d 05 ca 15 00 00         	leaq	0x15ca(%rip), %r8       # 0x1a20
+     456: 48 8d 15 13 15 00 00         	leaq	0x1513(%rip), %rdx      # 0x1970
+     45d: ff 50 48                     	callq	*0x48(%rax)
+     460: 48 85 c0                     	testq	%rax, %rax
+     463: 0f 88 90 00 00 00            	js	0x4f9 <.text+0x299>
+     469: 48 8b 05 d8 15 00 00         	movq	0x15d8(%rip), %rax      # 0x1a48
+     470: 48 8d 3d b1 15 00 00         	leaq	0x15b1(%rip), %rdi      # 0x1a28
+     477: 45 33 c9                     	xorl	%r9d, %r9d
+     47a: 48 89 7c 24 20               	movq	%rdi, 0x20(%rsp)
+     47f: 4c 8d 05 82 0d 00 00         	leaq	0xd82(%rip), %r8        # 0x1208 <.text+0xfa8>
+     486: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     48b: 41 8d 51 10                  	leal	0x10(%r9), %edx
+     48f: ff 50 50                     	callq	*0x50(%rax)
+     492: 48 85 c0                     	testq	%rax, %rax
+     495: 78 62                        	js	0x4f9 <.text+0x299>
+     497: 48 8b 05 aa 15 00 00         	movq	0x15aa(%rip), %rax      # 0x1a48
+     49e: 4c 8d 05 bb 15 00 00         	leaq	0x15bb(%rip), %r8       # 0x1a60
+     4a5: 48 8b 15 7c 15 00 00         	movq	0x157c(%rip), %rdx      # 0x1a28
+     4ac: 48 8d 0d 9d 14 00 00         	leaq	0x149d(%rip), %rcx      # 0x1950
+     4b3: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+     4b9: 48 85 c0                     	testq	%rax, %rax
+     4bc: 78 3b                        	js	0x4f9 <.text+0x299>
+     4be: e8 a1 10 00 00               	callq	0x1564 <.text+0x1304>
+     4c3: 48 85 c0                     	testq	%rax, %rax
+     4c6: 78 31                        	js	0x4f9 <.text+0x299>
+     4c8: 48 8d 05 f1 14 00 00         	leaq	0x14f1(%rip), %rax      # 0x19c0
+     4cf: 48 89 7c 24 28               	movq	%rdi, 0x28(%rsp)
+     4d4: 45 33 c9                     	xorl	%r9d, %r9d
+     4d7: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     4dc: 48 8b 05 65 15 00 00         	movq	0x1565(%rip), %rax      # 0x1a48
+     4e3: 4c 8d 05 02 0e 00 00         	leaq	0xe02(%rip), %r8        # 0x12ec <.text+0x108c>
+     4ea: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     4ef: 41 8d 51 08                  	leal	0x8(%r9), %edx
+     4f3: ff 90 70 01 00 00            	callq	*0x170(%rax)
+     4f9: 48 83 c4 30                  	addq	$0x30, %rsp
+     4fd: 5f                           	popq	%rdi
+     4fe: c3                           	retq
+     4ff: cc                           	int3
+
+===== FUNCTION 0x1540 =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+    1540: 40 53                        	pushq	%rbx
+    1542: 48 83 ec 20                  	subq	$0x20, %rsp
+    1546: 48 8b d9                     	movq	%rcx, %rbx
+    1549: e8 66 fb ff ff               	callq	0x10b4 <.text+0xe54>
+    154e: 48 8b 05 f3 04 00 00         	movq	0x4f3(%rip), %rax       # 0x1a48
+    1555: 48 8b cb                     	movq	%rbx, %rcx
+    1558: 48 83 c4 20                  	addq	$0x20, %rsp
+    155c: 5b                           	popq	%rbx
+    155d: 48 ff 60 70                  	jmpq	*0x70(%rax)
+    1561: cc                           	int3
+    1562: cc                           	int3
+    1563: cc                           	int3
+    1564: 40 56                        	pushq	%rsi
+    1566: 48 83 ec 30                  	subq	$0x30, %rsp
+    156a: 48 8b 05 d7 04 00 00         	movq	0x4d7(%rip), %rax       # 0x1a48
+    1571: 48 8d 35 b0 04 00 00         	leaq	0x4b0(%rip), %rsi       # 0x1a28
+    1578: 45 33 c9                     	xorl	%r9d, %r9d
+    157b: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    1580: 4c 8d 05 b1 ff ff ff         	leaq	-0x4f(%rip), %r8        # 0x1538 <.text+0x12d8>
+    1587: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+    158c: 41 8d 51 10                  	leal	0x10(%r9), %edx
+    1590: ff 50 50                     	callq	*0x50(%rax)
+    1593: 48 85 c0                     	testq	%rax, %rax
+    1596: 78 6b                        	js	0x1603 <.text+0x13a3>
+    1598: 48 8b 05 a9 04 00 00         	movq	0x4a9(%rip), %rax       # 0x1a48
+    159f: 4c 8d 05 ba 04 00 00         	leaq	0x4ba(%rip), %r8        # 0x1a60
+    15a6: 48 8b 15 7b 04 00 00         	movq	0x47b(%rip), %rdx       # 0x1a28
+    15ad: 48 8d 0d 4c 03 00 00         	leaq	0x34c(%rip), %rcx       # 0x1900
+    15b4: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    15ba: 48 8b 05 87 04 00 00         	movq	0x487(%rip), %rax       # 0x1a48
+    15c1: 4c 8d 05 78 ff ff ff         	leaq	-0x88(%rip), %r8        # 0x1540 <.text+0x12e0>
+    15c8: 45 33 c9                     	xorl	%r9d, %r9d
+    15cb: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    15d0: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+    15d5: 41 8d 51 10                  	leal	0x10(%r9), %edx
+    15d9: ff 50 50                     	callq	*0x50(%rax)
+    15dc: 48 85 c0                     	testq	%rax, %rax
+    15df: 78 22                        	js	0x1603 <.text+0x13a3>
+    15e1: 48 8b 05 60 04 00 00         	movq	0x460(%rip), %rax       # 0x1a48
+    15e8: 4c 8d 05 71 04 00 00         	leaq	0x471(%rip), %r8        # 0x1a60
+    15ef: 48 8b 15 32 04 00 00         	movq	0x432(%rip), %rdx       # 0x1a28
+    15f6: 48 8d 0d 33 03 00 00         	leaq	0x333(%rip), %rcx       # 0x1930
+    15fd: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    1603: 48 83 c4 30                  	addq	$0x30, %rsp
+    1607: 5e                           	popq	%rsi
+    1608: c3                           	retq
+    1609: cc                           	int3
+    160a: cc                           	int3
+    160b: cc                           	int3
+    160c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+
+===== FUNCTION 0x1564 =====
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000260 <.text>:
+    1564: 40 56                        	pushq	%rsi
+    1566: 48 83 ec 30                  	subq	$0x30, %rsp
+    156a: 48 8b 05 d7 04 00 00         	movq	0x4d7(%rip), %rax       # 0x1a48
+    1571: 48 8d 35 b0 04 00 00         	leaq	0x4b0(%rip), %rsi       # 0x1a28
+    1578: 45 33 c9                     	xorl	%r9d, %r9d
+    157b: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    1580: 4c 8d 05 b1 ff ff ff         	leaq	-0x4f(%rip), %r8        # 0x1538 <.text+0x12d8>
+    1587: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+    158c: 41 8d 51 10                  	leal	0x10(%r9), %edx
+    1590: ff 50 50                     	callq	*0x50(%rax)
+    1593: 48 85 c0                     	testq	%rax, %rax
+    1596: 78 6b                        	js	0x1603 <.text+0x13a3>
+    1598: 48 8b 05 a9 04 00 00         	movq	0x4a9(%rip), %rax       # 0x1a48
+    159f: 4c 8d 05 ba 04 00 00         	leaq	0x4ba(%rip), %r8        # 0x1a60
+    15a6: 48 8b 15 7b 04 00 00         	movq	0x47b(%rip), %rdx       # 0x1a28
+    15ad: 48 8d 0d 4c 03 00 00         	leaq	0x34c(%rip), %rcx       # 0x1900
+    15b4: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    15ba: 48 8b 05 87 04 00 00         	movq	0x487(%rip), %rax       # 0x1a48
+    15c1: 4c 8d 05 78 ff ff ff         	leaq	-0x88(%rip), %r8        # 0x1540 <.text+0x12e0>
+    15c8: 45 33 c9                     	xorl	%r9d, %r9d
+    15cb: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    15d0: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+    15d5: 41 8d 51 10                  	leal	0x10(%r9), %edx
+    15d9: ff 50 50                     	callq	*0x50(%rax)
+    15dc: 48 85 c0                     	testq	%rax, %rax
+    15df: 78 22                        	js	0x1603 <.text+0x13a3>
+    15e1: 48 8b 05 60 04 00 00         	movq	0x460(%rip), %rax       # 0x1a48
+    15e8: 4c 8d 05 71 04 00 00         	leaq	0x471(%rip), %r8        # 0x1a60
+    15ef: 48 8b 15 32 04 00 00         	movq	0x432(%rip), %rdx       # 0x1a28
+    15f6: 48 8d 0d 33 03 00 00         	leaq	0x333(%rip), %rcx       # 0x1930
+    15fd: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    1603: 48 83 c4 30                  	addq	$0x30, %rsp
+    1607: 5e                           	popq	%rsi
+    1608: c3                           	retq
+    1609: cc                           	int3
+    160a: cc                           	int3
+    160b: cc                           	int3
+    160c: 48 89 5c 24 08               	movq	%rbx, 0x8(%rsp)
+    1611: 55                           	pushq	%rbp
+    1612: 56                           	pushq	%rsi
+    1613: 57                           	pushq	%rdi
+    1614: 48 8b ec                     	movq	%rsp, %rbp
+    1617: 48 83 ec 50                  	subq	$0x50, %rsp
+    161b: 33 f6                        	xorl	%esi, %esi
+    161d: 48 8d 45 f8                  	leaq	-0x8(%rbp), %rax
+    1621: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    1626: 4c 8d 4d f0                  	leaq	-0x10(%rbp), %r9
+    162a: 48 8b 05 17 04 00 00         	movq	0x417(%rip), %rax       # 0x1a48
+    1631: 48 8d 15 d8 02 00 00         	leaq	0x2d8(%rip), %rdx       # 0x1910
+    1638: 40 8a f9                     	movb	%cl, %dil
+    163b: 48 89 75 e0                  	movq	%rsi, -0x20(%rbp)
+    163f: 45 33 c0                     	xorl	%r8d, %r8d
+    1642: 89 75 28                     	movl	%esi, 0x28(%rbp)
+    1645: 8d 4e 02                     	leal	0x2(%rsi), %ecx
+    1648: 48 89 75 e8                  	movq	%rsi, -0x18(%rbp)
+    164c: 89 75 30                     	movl	%esi, 0x30(%rbp)
+    164f: 89 75 38                     	movl	%esi, 0x38(%rbp)
+    1652: ff 90 38 01 00 00            	callq	*0x138(%rax)
+    1658: 48 85 c0                     	testq	%rax, %rax
+    165b: 0f 88 bd 00 00 00            	js	0x171e <.text+0x14be>
+    1661: 40 8a de                     	movb	%sil, %bl
+    1664: 48 39 75 f0                  	cmpq	%rsi, -0x10(%rbp)
+    1668: 0f 86 b0 00 00 00            	jbe	0x171e <.text+0x14be>
+    166e: 8b c6                        	movl	%esi, %eax
+    1670: 48 8b 4d f8                  	movq	-0x8(%rbp), %rcx
+    1674: 4c 8d 45 e8                  	leaq	-0x18(%rbp), %r8
+    1678: 48 8d 15 91 02 00 00         	leaq	0x291(%rip), %rdx       # 0x1910
+    167f: 48 8b 0c c1                  	movq	(%rcx,%rax,8), %rcx
+    1683: 48 8b 05 be 03 00 00         	movq	0x3be(%rip), %rax       # 0x1a48
+    168a: ff 90 98 00 00 00            	callq	*0x98(%rax)
+    1690: 48 85 c0                     	testq	%rax, %rax
+    1693: 78 7a                        	js	0x170f <.text+0x14af>
+    1695: 48 8b 45 e8                  	movq	-0x18(%rbp), %rax
+    1699: 4c 8d 45 30                  	leaq	0x30(%rbp), %r8
+    169d: 48 8d 55 38                  	leaq	0x38(%rbp), %rdx
+    16a1: 48 8b c8                     	movq	%rax, %rcx
+    16a4: ff 50 28                     	callq	*0x28(%rax)
+    16a7: 48 85 c0                     	testq	%rax, %rax
+    16aa: 78 63                        	js	0x170f <.text+0x14af>
+    16ac: 48 8b 05 95 03 00 00         	movq	0x395(%rip), %rax       # 0x1a48
+    16b3: 4c 8d 45 e0                  	leaq	-0x20(%rbp), %r8
+    16b7: ba 00 02 00 00               	movl	$0x200, %edx            # imm = 0x200
+    16bc: b9 04 00 00 00               	movl	$0x4, %ecx
+    16c1: ff 50 40                     	callq	*0x40(%rax)
+    16c4: 48 85 c0                     	testq	%rax, %rax
+    16c7: 78 46                        	js	0x170f <.text+0x14af>
+    16c9: 48 8b 05 78 03 00 00         	movq	0x378(%rip), %rax       # 0x1a48
+    16d0: 45 33 c0                     	xorl	%r8d, %r8d
+    16d3: 48 8b 4d e0                  	movq	-0x20(%rbp), %rcx
+    16d7: ba 00 02 00 00               	movl	$0x200, %edx            # imm = 0x200
+    16dc: ff 90 68 01 00 00            	callq	*0x168(%rax)
+    16e2: 48 8b 45 e8                  	movq	-0x18(%rbp), %rax
+    16e6: 4c 8d 45 28                  	leaq	0x28(%rbp), %r8
+    16ea: 48 8b 55 e0                  	movq	-0x20(%rbp), %rdx
+    16ee: 48 8b c8                     	movq	%rax, %rcx
+    16f1: c7 45 28 00 02 00 00         	movl	$0x200, 0x28(%rbp)      # imm = 0x200
+    16f8: ff 50 18                     	callq	*0x18(%rax)
+    16fb: 48 85 c0                     	testq	%rax, %rax
+    16fe: 78 0f                        	js	0x170f <.text+0x14af>
+    1700: 48 8b 45 e0                  	movq	-0x20(%rbp), %rax
+    1704: 66 39 30                     	cmpw	%si, (%rax)
+    1707: 7d 06                        	jge	0x170f <.text+0x14af>
+    1709: 40 80 ff 0f                  	cmpb	$0xf, %dil
+    170d: 74 1e                        	je	0x172d <.text+0x14cd>
+    170f: fe c3                        	incb	%bl
+    1711: 0f b6 c3                     	movzbl	%bl, %eax
+    1714: 48 3b 45 f0                  	cmpq	-0x10(%rbp), %rax
+    1718: 0f 82 52 ff ff ff            	jb	0x1670 <.text+0x1410>
+    171e: 32 c0                        	xorb	%al, %al
+    1720: 48 8b 5c 24 70               	movq	0x70(%rsp), %rbx
+    1725: 48 83 c4 50                  	addq	$0x50, %rsp
+    1729: 5f                           	popq	%rdi
+    172a: 5e                           	popq	%rsi
+    172b: 5d                           	popq	%rbp
+    172c: c3                           	retq
+    172d: b0 01                        	movb	$0x1, %al
+    172f: eb ef                        	jmp	0x1720 <.text+0x14c0>
+    1731: cc                           	int3
+    1732: cc                           	int3
+    1733: cc                           	int3
+
+===== ALL REFERENCES TO GLOBALS =====
+     331: 57                           	pushq	%rdi
+     332: 48 83 ec 20                  	subq	$0x20, %rsp
+     336: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     33a: 48 89 05 f7 16 00 00         	movq	%rax, 0x16f7(%rip)      # 0x1a38
+     341: 48 89 15 e8 16 00 00         	movq	%rdx, 0x16e8(%rip)      # 0x1a30
+     348: e8 e7 13 00 00               	callq	0x1734 <.text+0x14d4>
+     34d: e8 e2 13 00 00               	callq	0x1734 <.text+0x14d4>
+     352: 48 8b 15 5f 16 00 00         	movq	0x165f(%rip), %rdx      # 0x19b8
+--
+     3f4: 48 89 4c 24 08               	movq	%rcx, 0x8(%rsp)
+     3f9: 57                           	pushq	%rdi
+     3fa: 48 83 ec 30                  	subq	$0x30, %rsp
+     3fe: 48 83 3d 52 16 00 00 00      	cmpq	$0x0, 0x1652(%rip)      # 0x1a58
+     406: 48 c7 44 24 40 b1 00 00 00   	movq	$0xb1, 0x40(%rsp)
+     40f: 75 1f                        	jne	0x430 <.text+0x1d0>
+     411: 48 89 15 40 16 00 00         	movq	%rdx, 0x1640(%rip)      # 0x1a58
+     418: 48 8b 42 60                  	movq	0x60(%rdx), %rax
+     41c: 48 89 05 25 16 00 00         	movq	%rax, 0x1625(%rip)      # 0x1a48
+     423: 48 8b 42 58                  	movq	0x58(%rdx), %rax
+     427: 48 89 05 22 16 00 00         	movq	%rax, 0x1622(%rip)      # 0x1a50
+     42e: eb 07                        	jmp	0x437 <.text+0x1d7>
+     430: 48 8b 05 19 16 00 00         	movq	0x1619(%rip), %rax      # 0x1a50
+     437: 48 8d 0d 42 16 00 00         	leaq	0x1642(%rip), %rcx      # 0x1a80
+     43e: 48 89 4c 24 20               	movq	%rcx, 0x20(%rsp)
+     443: 4c 8d 4c 24 40               	leaq	0x40(%rsp), %r9
+--
+     45d: ff 50 48                     	callq	*0x48(%rax)
+     460: 48 85 c0                     	testq	%rax, %rax
+     463: 0f 88 90 00 00 00            	js	0x4f9 <.text+0x299>
+     469: 48 8b 05 d8 15 00 00         	movq	0x15d8(%rip), %rax      # 0x1a48
+     470: 48 8d 3d b1 15 00 00         	leaq	0x15b1(%rip), %rdi      # 0x1a28
+     477: 45 33 c9                     	xorl	%r9d, %r9d
+     47a: 48 89 7c 24 20               	movq	%rdi, 0x20(%rsp)
+     47f: 4c 8d 05 82 0d 00 00         	leaq	0xd82(%rip), %r8        # 0x1208 <.text+0xfa8>
+--
+     48f: ff 50 50                     	callq	*0x50(%rax)
+     492: 48 85 c0                     	testq	%rax, %rax
+     495: 78 62                        	js	0x4f9 <.text+0x299>
+     497: 48 8b 05 aa 15 00 00         	movq	0x15aa(%rip), %rax      # 0x1a48
+     49e: 4c 8d 05 bb 15 00 00         	leaq	0x15bb(%rip), %r8       # 0x1a60
+     4a5: 48 8b 15 7c 15 00 00         	movq	0x157c(%rip), %rdx      # 0x1a28
+     4ac: 48 8d 0d 9d 14 00 00         	leaq	0x149d(%rip), %rcx      # 0x1950
+     4b3: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+     4b9: 48 85 c0                     	testq	%rax, %rax
+--
+     4cf: 48 89 7c 24 28               	movq	%rdi, 0x28(%rsp)
+     4d4: 45 33 c9                     	xorl	%r9d, %r9d
+     4d7: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     4dc: 48 8b 05 65 15 00 00         	movq	0x1565(%rip), %rax      # 0x1a48
+     4e3: 4c 8d 05 02 0e 00 00         	leaq	0xe02(%rip), %r8        # 0x12ec <.text+0x108c>
+     4ea: b9 00 02 00 00               	movl	$0x200, %ecx            # imm = 0x200
+     4ef: 41 8d 51 08                  	leal	0x8(%r9), %edx
+--
+     513: 45 33 c0                     	xorl	%r8d, %r8d
+     516: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     51b: 4c 8d 4d 28                  	leaq	0x28(%rbp), %r9
+     51f: 48 8b 05 22 15 00 00         	movq	0x1522(%rip), %rax      # 0x1a48
+     526: 48 8d 15 33 14 00 00         	leaq	0x1433(%rip), %rdx      # 0x1960
+     52d: 40 8a f9                     	movb	%cl, %dil
+     530: 41 8d 48 02                  	leal	0x2(%r8), %ecx
+--
+     549: 0f 86 9d 00 00 00            	jbe	0x5ec <.text+0x38c>
+     54f: 48 8b 4d 30                  	movq	0x30(%rbp), %rcx
+     553: 4c 8d 45 38                  	leaq	0x38(%rbp), %r8
+     557: 48 8b 05 ea 14 00 00         	movq	0x14ea(%rip), %rax      # 0x1a48
+     55e: 48 8d 15 fb 13 00 00         	leaq	0x13fb(%rip), %rdx      # 0x1960
+     565: 48 8b 0c d9                  	movq	(%rcx,%rbx,8), %rcx
+     569: ff 90 98 00 00 00            	callq	*0x98(%rax)
+--
+     5ec: 48 8b 4d 30                  	movq	0x30(%rbp), %rcx
+     5f0: 48 85 c9                     	testq	%rcx, %rcx
+     5f3: 74 0a                        	je	0x5ff <.text+0x39f>
+     5f5: 48 8b 05 4c 14 00 00         	movq	0x144c(%rip), %rax      # 0x1a48
+     5fc: ff 50 48                     	callq	*0x48(%rax)
+     5ff: 32 c0                        	xorb	%al, %al
+     601: 48 83 c4 40                  	addq	$0x40, %rsp
+--
+     63d: 45 33 c0                     	xorl	%r8d, %r8d
+     640: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     645: 4c 8d 4d 38                  	leaq	0x38(%rbp), %r9
+     649: 48 8b 05 f8 13 00 00         	movq	0x13f8(%rip), %rax      # 0x1a48
+     650: 48 8d 15 29 13 00 00         	leaq	0x1329(%rip), %rdx      # 0x1980
+     657: 41 8d 48 02                  	leal	0x2(%r8), %ecx
+     65b: ff 90 38 01 00 00            	callq	*0x138(%rax)
+--
+     670: 76 67                        	jbe	0x6d9 <.text+0x479>
+     672: 48 8b 4d 28                  	movq	0x28(%rbp), %rcx
+     676: 4c 8d 45 30                  	leaq	0x30(%rbp), %r8
+     67a: 48 8b 05 c7 13 00 00         	movq	0x13c7(%rip), %rax      # 0x1a48
+     681: 48 8d 15 b8 12 00 00         	leaq	0x12b8(%rip), %rdx      # 0x1940
+     688: 48 8b 0c d9                  	movq	(%rcx,%rbx,8), %rcx
+     68c: ff 90 98 00 00 00            	callq	*0x98(%rax)
+--
+     6d9: 48 8b 4d 28                  	movq	0x28(%rbp), %rcx
+     6dd: 48 85 c9                     	testq	%rcx, %rcx
+     6e0: 74 0a                        	je	0x6ec <.text+0x48c>
+     6e2: 48 8b 05 5f 13 00 00         	movq	0x135f(%rip), %rax      # 0x1a48
+     6e9: ff 50 48                     	callq	*0x48(%rax)
+     6ec: 32 c0                        	xorb	%al, %al
+     6ee: 48 83 c4 30                  	addq	$0x30, %rsp
+--
+     6f6: 48 8b 4d 28                  	movq	0x28(%rbp), %rcx
+     6fa: 48 85 c9                     	testq	%rcx, %rcx
+     6fd: 0f 84 2f ff ff ff            	je	0x632 <.text+0x3d2>
+     703: 48 8b 05 3e 13 00 00         	movq	0x133e(%rip), %rax      # 0x1a48
+     70a: ff 50 48                     	callq	*0x48(%rax)
+     70d: e9 20 ff ff ff               	jmp	0x632 <.text+0x3d2>
+     712: cc                           	int3
+--
+     b0e: 48 89 85 f0 02 00 00         	movq	%rax, 0x2f0(%rbp)
+     b15: 48 8d 44 24 68               	leaq	0x68(%rsp), %rax
+     b1a: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+     b1f: 48 8b 05 22 0f 00 00         	movq	0xf22(%rip), %rax       # 0x1a48
+     b26: 88 9d f8 02 00 00            	movb	%bl, 0x2f8(%rbp)
+     b2c: 48 89 5c 24 60               	movq	%rbx, 0x60(%rsp)
+     b31: 48 89 5c 24 68               	movq	%rbx, 0x68(%rsp)
+--
+     b53: 44 8d 63 01                  	leal	0x1(%rbx), %r12d
+     b57: 48 8b 4c 24 68               	movq	0x68(%rsp), %rcx
+     b5c: 4c 8d 44 24 58               	leaq	0x58(%rsp), %r8
+     b61: 48 8b 05 e0 0e 00 00         	movq	0xee0(%rip), %rax       # 0x1a48
+     b68: 48 8d 15 d1 0d 00 00         	leaq	0xdd1(%rip), %rdx       # 0x1940
+     b6f: 48 8b 0c f9                  	movq	(%rcx,%rdi,8), %rcx
+     b73: ff 90 98 00 00 00            	callq	*0x98(%rax)
+--
+     bbf: 48 8b 4c 24 68               	movq	0x68(%rsp), %rcx
+     bc4: 48 85 c9                     	testq	%rcx, %rcx
+     bc7: 74 0a                        	je	0xbd3 <.text+0x973>
+     bc9: 48 8b 05 78 0e 00 00         	movq	0xe78(%rip), %rax       # 0x1a48
+     bd0: ff 50 48                     	callq	*0x48(%rax)
+     bd3: bf 1c 00 00 00               	movl	$0x1c, %edi
+     bd8: 80 bd 58 03 00 00 02         	cmpb	$0x2, 0x358(%rbp)
+     bdf: 75 7d                        	jne	0xc5e <.text+0x9fe>
+     be1: 48 8b 05 60 0e 00 00         	movq	0xe60(%rip), %rax       # 0x1a48
+     be8: 4c 8d 44 24 48               	leaq	0x48(%rsp), %r8
+     bed: 33 d2                        	xorl	%edx, %edx
+     bef: 48 8d 0d 2a 0d 00 00         	leaq	0xd2a(%rip), %rcx       # 0x1920
+--
+     cb8: 75 bc                        	jne	0xc76 <.text+0xa16>
+     cba: eb 05                        	jmp	0xcc1 <.text+0xa61>
+     cbc: bf 01 00 00 00               	movl	$0x1, %edi
+     cc1: 48 8b 05 80 0d 00 00         	movq	0xd80(%rip), %rax       # 0x1a48
+     cc8: 4c 8d 44 24 30               	leaq	0x30(%rsp), %r8
+     ccd: 33 d2                        	xorl	%edx, %edx
+     ccf: 48 8d 0d ca 0c 00 00         	leaq	0xcca(%rip), %rcx       # 0x19a0
+--
+    106a: 41 38 5d 4d                  	cmpb	%bl, 0x4d(%r13)
+    106e: 75 04                        	jne	0x1074 <.text+0xe14>
+    1070: 41 88 55 36                  	movb	%dl, 0x36(%r13)
+    1074: 48 8b 05 d5 09 00 00         	movq	0x9d5(%rip), %rax       # 0x1a50
+    107b: 48 8d 15 ee 08 00 00         	leaq	0x8ee(%rip), %rdx       # 0x1970
+    1082: 44 8b 05 97 09 00 00         	movl	0x997(%rip), %r8d       # 0x1a20
+    1089: 48 8d 0d 40 09 00 00         	leaq	0x940(%rip), %rcx       # 0x19d0
+--
+    10f4: 48 8d 0d d5 08 00 00         	leaq	0x8d5(%rip), %rcx       # 0x19d0
+    10fb: 48 8d 44 24 30               	leaq	0x30(%rsp), %rax
+    1100: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    1105: 48 8b 05 44 09 00 00         	movq	0x944(%rip), %rax       # 0x1a50
+    110c: ff 50 48                     	callq	*0x48(%rax)
+    110f: 48 85 c0                     	testq	%rax, %rax
+    1112: 78 79                        	js	0x118d <.text+0xf2d>
+--
+    118d: 48 8d 44 24 30               	leaq	0x30(%rsp), %rax
+    1192: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    1197: 4c 8d 8d c8 00 00 00         	leaq	0xc8(%rbp), %r9
+    119e: 48 8b 05 ab 08 00 00         	movq	0x8ab(%rip), %rax       # 0x1a50
+    11a5: 4c 8d 85 c0 00 00 00         	leaq	0xc0(%rbp), %r8
+    11ac: 48 8d 15 bd 07 00 00         	leaq	0x7bd(%rip), %rdx       # 0x1970
+    11b3: 48 8d 0d 16 08 00 00         	leaq	0x816(%rip), %rcx       # 0x19d0
+--
+    11dc: 48 8d 15 8d 07 00 00         	leaq	0x78d(%rip), %rdx       # 0x1970
+    11e3: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    11e8: 48 8d 0d e1 07 00 00         	leaq	0x7e1(%rip), %rcx       # 0x19d0
+    11ef: 48 8b 05 5a 08 00 00         	movq	0x85a(%rip), %rax       # 0x1a50
+    11f6: c6 44 24 63 01               	movb	$0x1, 0x63(%rsp)
+    11fb: ff 50 58                     	callq	*0x58(%rax)
+    11fe: 48 81 c4 b0 01 00 00         	addq	$0x1b0, %rsp            # imm = 0x1B0
+--
+    1210: 48 81 ec f0 00 00 00         	subq	$0xf0, %rsp
+    1217: 48 c7 40 18 b1 00 00 00      	movq	$0xb1, 0x18(%rax)
+    121f: 4c 8d 48 18                  	leaq	0x18(%rax), %r9
+    1223: 48 8b 05 26 08 00 00         	movq	0x826(%rip), %rax       # 0x1a50
+    122a: 48 8d 1d 4f 08 00 00         	leaq	0x84f(%rip), %rbx       # 0x1a80
+    1231: 48 8b f9                     	movq	%rcx, %rdi
+    1234: 48 89 5c 24 20               	movq	%rbx, 0x20(%rsp)
+--
+    12bf: 88 41 30                     	movb	%al, 0x30(%rcx)
+    12c2: 48 8d 4c 24 30               	leaq	0x30(%rsp), %rcx
+    12c7: e8 48 f4 ff ff               	callq	0x714 <.text+0x4b4>
+    12cc: 48 8b 05 75 07 00 00         	movq	0x775(%rip), %rax       # 0x1a48
+    12d3: 48 8b cf                     	movq	%rdi, %rcx
+    12d6: ff 50 70                     	callq	*0x70(%rax)
+    12d9: 48 8b 9c 24 00 01 00 00      	movq	0x100(%rsp), %rbx
+--
+    130d: 48 8d 44 24 30               	leaq	0x30(%rsp), %rax
+    1312: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    1317: 4c 8d 8d d8 00 00 00         	leaq	0xd8(%rbp), %r9
+    131e: 48 8b 05 2b 07 00 00         	movq	0x72b(%rip), %rax       # 0x1a50
+    1325: 4c 8d 85 d0 00 00 00         	leaq	0xd0(%rbp), %r8
+    132c: 48 8b d9                     	movq	%rcx, %rbx
+    132f: 48 c7 85 d8 00 00 00 b1 00 00 00     	movq	$0xb1, 0xd8(%rbp)
+--
+    1482: 48 8d 15 e7 04 00 00         	leaq	0x4e7(%rip), %rdx       # 0x1970
+    1489: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    148e: 48 8d 0d 3b 05 00 00         	leaq	0x53b(%rip), %rcx       # 0x19d0
+    1495: 48 8b 05 b4 05 00 00         	movq	0x5b4(%rip), %rax       # 0x1a50
+    149c: ff 50 58                     	callq	*0x58(%rax)
+    149f: 48 8d 44 24 30               	leaq	0x30(%rsp), %rax
+    14a4: b2 02                        	movb	$0x2, %dl
+--
+    1507: 88 41 30                     	movb	%al, 0x30(%rcx)
+    150a: 48 8d 4d f0                  	leaq	-0x10(%rbp), %rcx
+    150e: e8 01 f2 ff ff               	callq	0x714 <.text+0x4b4>
+    1513: 48 8b 05 2e 05 00 00         	movq	0x52e(%rip), %rax       # 0x1a48
+    151a: 48 8b cb                     	movq	%rbx, %rcx
+    151d: ff 50 70                     	callq	*0x70(%rax)
+    1520: 4c 8d 9c 24 b0 01 00 00      	leaq	0x1b0(%rsp), %r11
+--
+    1542: 48 83 ec 20                  	subq	$0x20, %rsp
+    1546: 48 8b d9                     	movq	%rcx, %rbx
+    1549: e8 66 fb ff ff               	callq	0x10b4 <.text+0xe54>
+    154e: 48 8b 05 f3 04 00 00         	movq	0x4f3(%rip), %rax       # 0x1a48
+    1555: 48 8b cb                     	movq	%rbx, %rcx
+    1558: 48 83 c4 20                  	addq	$0x20, %rsp
+    155c: 5b                           	popq	%rbx
+--
+    1563: cc                           	int3
+    1564: 40 56                        	pushq	%rsi
+    1566: 48 83 ec 30                  	subq	$0x30, %rsp
+    156a: 48 8b 05 d7 04 00 00         	movq	0x4d7(%rip), %rax       # 0x1a48
+    1571: 48 8d 35 b0 04 00 00         	leaq	0x4b0(%rip), %rsi       # 0x1a28
+    1578: 45 33 c9                     	xorl	%r9d, %r9d
+    157b: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+    1580: 4c 8d 05 b1 ff ff ff         	leaq	-0x4f(%rip), %r8        # 0x1538 <.text+0x12d8>
+--
+    1590: ff 50 50                     	callq	*0x50(%rax)
+    1593: 48 85 c0                     	testq	%rax, %rax
+    1596: 78 6b                        	js	0x1603 <.text+0x13a3>
+    1598: 48 8b 05 a9 04 00 00         	movq	0x4a9(%rip), %rax       # 0x1a48
+    159f: 4c 8d 05 ba 04 00 00         	leaq	0x4ba(%rip), %r8        # 0x1a60
+    15a6: 48 8b 15 7b 04 00 00         	movq	0x47b(%rip), %rdx       # 0x1a28
+    15ad: 48 8d 0d 4c 03 00 00         	leaq	0x34c(%rip), %rcx       # 0x1900
+    15b4: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    15ba: 48 8b 05 87 04 00 00         	movq	0x487(%rip), %rax       # 0x1a48
+    15c1: 4c 8d 05 78 ff ff ff         	leaq	-0x88(%rip), %r8        # 0x1540 <.text+0x12e0>
+    15c8: 45 33 c9                     	xorl	%r9d, %r9d
+    15cb: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+--
+    15d9: ff 50 50                     	callq	*0x50(%rax)
+    15dc: 48 85 c0                     	testq	%rax, %rax
+    15df: 78 22                        	js	0x1603 <.text+0x13a3>
+    15e1: 48 8b 05 60 04 00 00         	movq	0x460(%rip), %rax       # 0x1a48
+    15e8: 4c 8d 05 71 04 00 00         	leaq	0x471(%rip), %r8        # 0x1a60
+    15ef: 48 8b 15 32 04 00 00         	movq	0x432(%rip), %rdx       # 0x1a28
+    15f6: 48 8d 0d 33 03 00 00         	leaq	0x333(%rip), %rcx       # 0x1930
+    15fd: ff 90 a8 00 00 00            	callq	*0xa8(%rax)
+    1603: 48 83 c4 30                  	addq	$0x30, %rsp
+--
+    161d: 48 8d 45 f8                  	leaq	-0x8(%rbp), %rax
+    1621: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+    1626: 4c 8d 4d f0                  	leaq	-0x10(%rbp), %r9
+    162a: 48 8b 05 17 04 00 00         	movq	0x417(%rip), %rax       # 0x1a48
+    1631: 48 8d 15 d8 02 00 00         	leaq	0x2d8(%rip), %rdx       # 0x1910
+    1638: 40 8a f9                     	movb	%cl, %dil
+    163b: 48 89 75 e0                  	movq	%rsi, -0x20(%rbp)
+--
+    1674: 4c 8d 45 e8                  	leaq	-0x18(%rbp), %r8
+    1678: 48 8d 15 91 02 00 00         	leaq	0x291(%rip), %rdx       # 0x1910
+    167f: 48 8b 0c c1                  	movq	(%rcx,%rax,8), %rcx
+    1683: 48 8b 05 be 03 00 00         	movq	0x3be(%rip), %rax       # 0x1a48
+    168a: ff 90 98 00 00 00            	callq	*0x98(%rax)
+    1690: 48 85 c0                     	testq	%rax, %rax
+    1693: 78 7a                        	js	0x170f <.text+0x14af>
+--
+    16a4: ff 50 28                     	callq	*0x28(%rax)
+    16a7: 48 85 c0                     	testq	%rax, %rax
+    16aa: 78 63                        	js	0x170f <.text+0x14af>
+    16ac: 48 8b 05 95 03 00 00         	movq	0x395(%rip), %rax       # 0x1a48
+    16b3: 4c 8d 45 e0                  	leaq	-0x20(%rbp), %r8
+    16b7: ba 00 02 00 00               	movl	$0x200, %edx            # imm = 0x200
+    16bc: b9 04 00 00 00               	movl	$0x4, %ecx
+    16c1: ff 50 40                     	callq	*0x40(%rax)
+    16c4: 48 85 c0                     	testq	%rax, %rax
+    16c7: 78 46                        	js	0x170f <.text+0x14af>
+    16c9: 48 8b 05 78 03 00 00         	movq	0x378(%rip), %rax       # 0x1a48
+    16d0: 45 33 c0                     	xorl	%r8d, %r8d
+    16d3: 48 8b 4d e0                  	movq	-0x20(%rbp), %rcx
+    16d7: ba 00 02 00 00               	movl	$0x200, %edx            # imm = 0x200
+--
+    173b: 33 c0                        	xorl	%eax, %eax
+    173d: 48 85 c9                     	testq	%rcx, %rcx
+    1740: 75 57                        	jne	0x1799 <.text+0x1539>
+    1742: 48 8b 15 e7 02 00 00         	movq	0x2e7(%rip), %rdx       # 0x1a30
+    1749: 8b c8                        	movl	%eax, %ecx
+    174b: 48 89 05 ee 02 00 00         	movq	%rax, 0x2ee(%rip)       # 0x1a40
+    1752: 4c 8b 42 68                  	movq	0x68(%rdx), %r8

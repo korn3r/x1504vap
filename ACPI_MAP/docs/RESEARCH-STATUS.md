@@ -1004,6 +1004,8 @@ A whole-file word-boundary scan of the checked-in DSDT disassembly established t
 
 SBNV is positively mapped: its eight one-byte fields PIRA–PIRH are consumed by LNKA–LNKH PCI Interrupt Link Devices (HID PNP0C0F) in _STA, _CRS, _DIS, and _SRS. The active current-boot SBNV base is 0x73E5E000; the checked-in DSDT source snapshot has an older 0x73E6E000 initializer. SANV's graphics OpRegion consumer path is documented separately.
 
-**Evidence boundary:** field declarations and DSDT lexical references are confirmed; TPNV/ABNV external owners and runtime contents remain unknown. No runtime memory access or write was performed.
+**Evidence boundary:** field declarations and DSDT lexical references are confirmed; TPNV/ABNV external owners and runtime contents remain unknown. No runtime memory access or write was performed. An initial repository-index search found no additional PE/TE or Windows-driver source references to the TPNV/ABNV field names; this is not a raw-byte scan of the external extraction tree.
+
+Added the read-only [NVS firmware-name scanner](../../touchpad/tools/scan-dsdt-nvs-firmware.py) to search the original extracted tree for NameSegs, AML OperationRegion/Field prefixes, and known address encodings. The run command and output-upload path are in the detailed note.
 
 **Detailed evidence:** [DSDT NVS Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).

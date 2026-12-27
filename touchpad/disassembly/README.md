@@ -200,3 +200,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - CpuIoPei (current FV_BB, SHA-256 `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`) has an InstallPpi-slot candidate at `0xFFCF721D`; its descriptor GUID decodes to `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`, not the target. The descriptor's interface field is zero, so publication semantics remain unresolved. See the [provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- `SiliconPolicyPeiPreMem` (current FV_BB SHA-256 `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`) has a generic PEI Services InstallPpi wrapper and three resolved descriptor publications at `0xFFCB4BC4`, `0xFFCB9034`, and `0xFFCBC4C8`. Their GUIDs are `85270BEF-6984-4375-A6EA-B5AA906EDD4A`, `A4A5133F-29D8-F02A-CFD3-27C646549B72`, and `D8FC9348-922F-D562-4ECB-8DF37B69C5A5`; none is AMI CMOS Access PPI. Most of the scanner's other 17 candidates are interface-method calls, not InstallPpi. See the [provider report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

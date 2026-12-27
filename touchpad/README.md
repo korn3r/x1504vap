@@ -391,3 +391,8 @@ python3 touchpad/tools/scan-cmos-context-writers.py \
 ```
 
 Upload `touchpad/cmos-context-writers-scan-20261228.jsonl` for triage. A matching base register within one instruction is not proof of a stable object across a function; the next review must trace register data flow and the descriptor passed to InstallPpi. Provider status remains **Unknown**.
+
+
+### AMI CMOS Access PPI: strict context-writer scan triage (2026-12-28)
+
+The 115-row writer scan was reviewed at instruction level. The only complete four-pair match is the already-known CmosPei code in current/backup firmware. Apparent matches in SiInitPreMemFsp resolve partly to a callback table containing code addresses; IntelGraphicsPeim and RstVmdPeim use unrelated graphics/VMD structures. SiliconPolicyPeiPreMem's `[reg+0x18]` calls are not proven PEI Services calls, illustrating that the slot heuristic is insufficient. No provider found; status remains **Unknown**. See [detailed scan triage](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#strict-context-writer-scan-triage-2026-12-28).

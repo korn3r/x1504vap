@@ -2529,3 +2529,27 @@ Classification:
 - Confirmed: current and backup images agree on the descriptor and GUID.
 - Confirmed: this GUID differs from the target AMI CMOS Access PPI.
 - Not established: CapsulePei publishes the target AMI CMOS Access PPI.
+
+
+## NvmeUnlockPei (FV_BB current and backup): dynamic InstallPpi descriptor audit (2026-12-27)
+
+Images:
+- Current FV_BB SHA-256: `88f41e297ee5a61ca82f67fdf7bdea076d950d1e2db34e8bae3bd207f76e7b63` (TE, IA-32; metadata source path names NvmeUnlockPei).
+- FV_BB_BACKUP SHA-256: `b1b2d97fe191808ffe86c6d367c01c6d6e53308e2bf8d43e9bcb05dbf069a40b` (TE, IA-32; corresponding backup image).
+
+### InstallPpi path
+- The helper at current VA `0xFFCB390D` recovers the PEI Services pointer using SIDT / [IDTR.Base - 4] and calls service slot `+0x18` at `0xFFCB3929`.
+- One direct caller was identified at `0xFFCB37EE`.
+- Before the wrapper call, the caller prepares a runtime descriptor with flags `0x80000010`, GUID pointer `0xFFCB3D78`, and interface pointer ESI (non-NULL).
+- GUID bytes at `0xFFCB3D78`: `ED 2A F5 62 99 F2 67 41 8E 94 EA 61 9F 05 12 AD`.
+- Decoded GUID: `62F52AED-F299-4167-8E94-EA619F0512AD`, not target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Backup cross-check
+- Corresponding GUID at backup .data offset 0xAC, VA `0xFF965D78`, has identical bytes and GUID.
+
+Classification:
+- Confirmed: NvmeUnlockPei has one dynamic InstallPpi publication path in the inspected current image.
+- Confirmed: descriptor flags are `0x80000010`, interface pointer is non-NULL, and GUID is `62F52AED-F299-4167-8E94-EA619F0512AD`.
+- Confirmed: current and backup images agree on the GUID bytes at the corresponding .data offset.
+- Confirmed: the GUID differs from the target AMI CMOS Access PPI.
+- Not established: NvmeUnlockPei publishes the target AMI CMOS Access PPI.

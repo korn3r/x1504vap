@@ -1347,3 +1347,18 @@ There are no `source_example` or `module` fields. Therefore the earlier zero-res
 The all-string-field scan returned 6,432 matches because it counted both `path` and `relative_path` and included every artifact below FV_BB-named volumes. It visibly confirms that the archive path prefix is `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/`. Example PEI image path present in the output: `FwKeyHobPei`. This is not yet a complete inventory of PEI images in that volume.
 
 Next enumerate records by the `path` field only, restricted to the exact prefix, and select image-body entries under `TE image section/body.bin` or `PE32 image section/body.bin`. Recover the module name from the path component immediately preceding the image-section directory; deduplicate by SHA-256. Then prioritize candidates by module identity and inspect actual InstallPpi/LocatePpi call paths.
+
+## FV_BB_AFTER_MEMORY_WRAPPER path structure established
+
+The user's diagnostic scan reports 515 paths containing the volume label, 482 paths containing `image section`, and 167 paths ending in `body.bin`. The examples establish the actual image-body path component format:
+`<n> TE image section/body.bin` (and presumably the analogous PE32 form), not `TE image section/body.bin` as a standalone path component.
+
+Example confirmed PEI image:
+- Module directory: `0 FwKeyHobPei`
+- Image section: `1 TE image section/body.bin`
+- SHA-256: `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f`
+- Body size: 1,672 bytes
+
+The prior `UNIQUE_PE_IMAGES: 0` was caused by the incorrect suffix match (the numeric section index precedes `TE`/`PE32`). It is not evidence that the volume has no PE images.
+
+Next enumerate records where a path component matches `^\\d+ (TE|PE32) image section$`, with the immediately preceding component as the module directory, and deduplicate by SHA-256.

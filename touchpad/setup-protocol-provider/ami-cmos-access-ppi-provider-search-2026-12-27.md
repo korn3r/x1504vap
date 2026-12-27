@@ -1372,3 +1372,25 @@ This establishes that `SmbiosPeim` is present in this volume and that its full d
 - Object path: `FW_DUMP/objdump-archive/objects/89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83/disassembly.asm`
 
 The inventory is a navigation aid, not evidence that any listed module publishes the target AMI CMOS Access PPI.
+
+## SmbiosPeim triage (FV_BB_AFTER_MEMORY_WRAPPER)
+
+Image:
+- Module: `SmbiosPeim`
+- Image type: TE
+- Image-body SHA-256: `89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83`
+- Full disassembly: `FW_DUMP/objdump-archive/objects/89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83/disassembly.asm`
+
+Observed code paths in the complete 1,728-byte image disassembly:
+- Helper at `0x674` invokes PEI Services table slot `+0x20`, consistent with `LocatePpi`.
+- Helper at `0x628` invokes PEI Services table slot `+0x30`, consistent with `GetHobList`.
+- Routine at `0x3E3` obtains the HOB list and traverses HOB records, comparing GUIDs and selecting matching records.
+- The complete disassembly contains no visible call to PEI Services `InstallPpi` slot `+0x18`, and no descriptor-list construction associated with such a call.
+
+Classification:
+- Confirmed: the image has PEI Services LocatePpi/GetHobList call patterns and HOB-list traversal.
+- Observed: no InstallPpi call site is present in the complete disassembly.
+- Not established: SmbiosPeim publishes any PPI; current evidence does not support treating it as the AMI CMOS Access PPI provider.
+- Provider of `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains Unknown.
+
+Next candidates from this volume should be prioritized by evidence of CMOS/variable services, not by module name alone. `AmiTpm20PlatformPei` and `PlatformInitPostMem` are substantially larger and are reasonable next triage targets, but their relevance is not yet established.

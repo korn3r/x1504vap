@@ -461,3 +461,43 @@ An inventory script has been added at `touchpad/tools/scan-pei-installppi-candid
 - **Observed:** the descriptor GUID pointer is `0xFF9A5DDC`; its GUID value and semantic identity remain to be decoded.
 - **Not established:** this call publishes `CCBF2786-CD6C-4308-BDFA-625870CEBF81` or provides the AMI CMOS Access PPI.
 - **Next:** inventory all FV_BB IA32 PEI images for `+0x18` service-slot candidates and trace every plausible call.
+
+## Expanded IA32 PEI InstallPpi-slot inventory (2026-12-27)
+
+The corrected scanner path filter now recognizes UEFIExtract section paths that include a numeric section index (for example, `/1 TE image section/body.bin`). The uploaded inventory `touchpad/pei-installppi-candidates.txt` reports:
+
+- 44 IA32 PEI image records under `14 -- FV_BB.dump/`;
+- 44 unique image hashes;
+- all 44 have archived `disassembly.asm` files (`MISSING_DISASSEMBLIES=0`);
+- 41 images contain at least one textual `[register+0x18]` reference;
+- 932 total slot-shaped memory references;
+- 76 direct-call-shaped matches;
+- no slot-load-then-register-call candidates detected by the current heuristic.
+
+This completes the disassembly-coverage check for the selected FV_BB IA32 PEI image set. It does **not** mean that 76 InstallPpi calls exist. The scanner is deliberately broad and also matches arithmetic/data references to offset `+0x18`, other interface vtables, and PEI Services methods reached through wrappers. Each candidate requires base-pointer and argument validation.
+
+### CmosPei candidate in the FV_BB image
+
+The FV_BB `CmosPei` TE image (SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`, 8,136 bytes) contains a particularly clear publication-shaped sequence at VA `0xFFCF2541–0xFFCF2557`:
+
+- `lea ecx,[ebx+0x3c]` selects a descriptor at `EBX+0x3C`;
+- `and DWORD PTR [ebx+0x44],0` clears the descriptor's interface field;
+- `mov DWORD PTR [ecx],0x80000010` sets descriptor flags;
+- `mov DWORD PTR [ebx+0x40],0xFFCF3DDC` sets its GUID pointer;
+- `mov eax,DWORD PTR [ebp]` reloads the PEI Services pointer;
+- `call DWORD PTR [eax+0x18]` invokes the IA32 PEI Services slot at `+0x18`.
+
+This is strong static evidence of an `InstallPpi()`-shaped call, with descriptor flags `0x80000010`, a GUID pointer at `0xFFCF3DDC`, and a NULL interface field. The GUID bytes at `0xFFCF3DDC` have not yet been decoded, so this call is **not** evidence that CmosPei publishes AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+The same CmosPei image also has a different `call [edx+0x18]` at `0xFFCF2B05`; its receiver is an interface pointer loaded from `[esi]`, so it must not be conflated with the PEI Services publication candidate.
+
+### Current evidence status
+
+- **Confirmed:** the selected 44-image FV_BB IA32 PEI set is fully covered by archived disassemblies.
+- **Observed / strong candidate:** CmosPei calls PEI Services slot `+0x18` with a descriptor-like object at `EBX+0x3C`.
+- **Unknown:** GUID value at VA `0xFFCF3DDC`, whether this descriptor is the only PPI publication in CmosPei, and whether any other module publishes `CCBF2786-...`.
+- **Not established:** any provider publication of AMI CMOS Access PPI `CCBF2786-...`.
+
+### Next static step
+
+Decode the bytes at CmosPei image VA `0xFFCF3DDC` using the archived object bytes and the PE/TE section mapping. Then audit the 76 call-shaped matches by checking the table base and descriptor argument sequence, prioritizing modules with direct `call [reg+0x18]` patterns whose base is loaded from the PEI Services pointer. Search for descriptor GUID pointers equal to `CCBF2786-...` or dynamically constructed/copied equivalents. Do not treat raw `+0x18` counts as publication counts.

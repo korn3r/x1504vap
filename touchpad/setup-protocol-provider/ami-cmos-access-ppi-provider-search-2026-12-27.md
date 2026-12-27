@@ -5490,3 +5490,11 @@ A search of the complete FFS 447 CmosDxe PE32 disassembly for literal 0x45/0x46 
 - This negative result is bounded to the two disassembled modules. It is not a firmware-wide proof that no other PEIM/DXE/driver accesses these CMOS offsets.
 
 Evidence: CmosPei disassembly 0xFFCF2E10–0xFFCF2EE7, 0xFFCF2FAA–0xFFCF3030, 0xFFCF307E and 0xFFCF3608–0xFFCF363B; CmosDxe PE32 disassembly RVA 0x104C–0x1265, 0x1268–0x143A, 0x1698–0x1739, 0x18A4–0x1A4B and 0x1B8F–0x1C78. CmosDxe PE32 SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`.
+
+## Cross-check: CmosDxe protocol callers do not directly identify CMOS offsets 0x45/0x46 (2026-12-28)
+
+The separate DXE protocol `9851740C-22E0-440D-9090-EF2D71C251C9` is consumed externally by FFS 474 `AsusSetupReserveVariableItem`, but its notification callback calls only CmosDxe interface method +0x20, a status-query method. It does not pass CMOS selectors 0x45/0x46 or call the protocol's selector-write method +0x10.
+
+CmosDxe's own ReadyToBoot callback does call +0x10 with token selectors 0x1230–0x1233, and its status method internally calls +0x08 with those token selectors. These are HOB-backed CmosDxe API selectors, not physical CMOS byte indices. Whether the CmosPei-produced HOB descriptor table maps any of these tokens to physical CMOS offsets 0x45/0x46 remains Unknown. The exact caller trace is documented in `9851740c-provider-analysis-2026-12-27.md` under “Caller inventory for CmosDxe protocol methods”.
+
+Evidence: FFS 474 PE32 disassembly RVA 0x47A–0x488, 0x1D58–0x1DA9, 0x1990–0x19E2; FFS 447 CmosDxe PE32 disassembly RVA 0x718–0x7B9, 0x1504–0x1618, 0x1A4C–0x1B1A.

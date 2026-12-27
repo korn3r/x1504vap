@@ -32,7 +32,7 @@ The pass covered these ten selected firmware modules:
 | `AsusAppDxeSmm` | `collected-bios315/AsusAppDxeSmm/disassembly.asm` |
 | `AsusModuleToIntSmmWrapper` | `collected-bios315/AsusModuleToIntSmmWrapper/disassembly.asm` |
 
-The table contains eleven entries; the initial search batch included the first six and the follow-up batch included the remaining five. The ten-module wording above is superseded by this explicit inventory: **eleven modules** were examined.
+The initial search batch included six modules and the follow-up batch included five, for **eleven modules total**.
 
 ## Findings
 

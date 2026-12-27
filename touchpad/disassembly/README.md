@@ -131,3 +131,8 @@ The NvramPei InstallPpi argument is traced to a PEI Services `AllocatePool` call
 - FV_FSP_S checks confirmed seven non-target InstallPpi publications in FspS3Notify and four decoded static publications in DxeIpl. DxeIpl also contains an InstallPpi loop that consumes GUIDs from a runtime-provided array; its producer/source is the next unresolved path. FV_FSP_T's unique IA32 TE image has no direct PEI Services slot-pattern calls in its disassembly. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
 - DxeIpl's dynamic InstallPpi array is now identified as the standard EDK II guided-section extraction registration path: the PEHI GUID HOB stores registered guided-section GUIDs, and DxeIpl publishes the matching extraction PPI interface for each. This is not a general PPI-provider path. A `.data` scan across all 144 unique IA32 TE PEI images found the DxeIpl caller-ID GUID only in DxeIpl copies. See the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+### Whole-firmware GUID scan (next stage)
+
+The PEI-only scan is now being expanded to all unique PE/TE images in the firmware archive (544 unique image objects, including non-PEI and x86-64 candidates). The SHA-256-verifying scanner is [scan-all-pe-te-guid.py](../tools/scan-all-pe-te-guid.py). It checks complete source-image bytes in EFI GUID byte order, canonical byte order, ASCII, and UTF-16LE. Run instructions and output format are recorded in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md). No result from this expanded scan is claimed until the local script output is reviewed.

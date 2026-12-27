@@ -109,3 +109,8 @@ Findings from the extracted strings:
 The earlier SMM-core-neighborhood candidate at `0x0A51FA4` is no longer the leading candidate based on available content. The only unmatched image warranting focused reverse engineering for an SMM lead is `0x0E92DCC`, because of `SMM_INFOH9`. Added `tools/disassemble-smm-infoh9-candidate.py` to verify its SHA-256 and produce a full static disassembly to `/tmp/x1504-smm-infoh9-disassembly.txt`. This is a read-only offline step; no reboot or firmware execution is required.
 
 The `0x10C0914` ASUS EZ Flash image can be deprioritized for the ECW2 investigation. The Realtek network images should also be excluded from this investigation unless future evidence directly links them to the target SystemMemory mailbox.
+
+
+## SMM_INFO candidate disassembly update (2026-12-27)
+
+The PE at `FV_MAIN_WRAPPER+0x0E92DCC` is a consumer of a four-byte `SMM_INFO` patch-record table, not a callback table. Entries are `Type`, `Size`, and 16-bit `Offset`, begin at `SMM_INFO+0xD4`, and terminate with Type `0xFF`. The code validates sizes/ranges, retrieves typed values, copies patch bytes into a destination image, and SHA-256 checks the metadata. This closely matches the Intel SMM_INFO patch-record mechanism described in the linked external research. Exact module identity/activation are still unknown; no ECW2/C1 handler is identified. See [detailed analysis](smm-info-embedded-pe-candidate-2026-12-27.md).

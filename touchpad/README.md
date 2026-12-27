@@ -506,3 +506,8 @@ Seventeen unresolved scanner rows were reconciled: the genuine InstallPpi wrappe
 ### PlatformInitPostMem final descriptor resolved (2026-12-28)
 
 The fourth direct InstallPpi descriptor at `0x13688` resolves to GUID `4EABCD09-43D3-4B4D-B73D-43C8D9899905`, non-target. All four InstallPpi callers in this PEIM are now decoded and non-target. Two adjacent descriptors are NotifyPpi (GUID `605EA650-C65C-42E1-BA80-91A52AB618C6`), not InstallPpi. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#resolution-of-the-remaining-platforminitpostmem-descriptor-2026-12-28).
+
+
+### Additional candidate triage: SiInitPreMemFsp, RstVmdPeim, UfsBlockIoPei (2026-12-28)
+
+The remaining scanner rows in these modules were reconciled: SiInitPreMemFsp's row includes the known InstallPpi wrapper body plus interface-method calls; RstVmdPeim's two rows are interface methods; UfsBlockIoPei has one interface method and one wrapper body with no direct call/jump reference found. No new target-PPI publication path was established. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#additional-unresolved-installppi-candidate-triage-2026-12-28).

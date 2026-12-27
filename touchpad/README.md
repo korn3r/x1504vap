@@ -79,5 +79,6 @@ This shows that the observed OFF state was not accompanied by removal of these P
 - **Observed (Windows):** WMI class/instance and method metadata; driver IRP request; stable PnP entries across MyASUS OFF state.
 - **Confirmed (runtime):** two accepted, identical `DEVS(0x00100013, 2)` calls changed the touchpad to OFF and then ON, confirming toggle behavior.
 - **Confirmed (static protocol):** EC command `0xC1` is invoked with a byte count and operates on a buffer staged at `0x0470`; AML examples use counts `0x04`, `0x07`, and `0x0B`.
+- **Observed (firmware search):** no direct `0xFE0D0700` literal was found in the indexed SMM disassembly; one SMM wrapper reads bytes from the adjacent `0xFE0D0380` ECW1 window. This does not identify an ECW2 consumer.
 - **Unknown:** semantic meaning of the touchpad's 11-byte payload and the lower-level mechanism that suppresses/restores touchpad input.
 - **Historical failed test:** the earlier class-target invocation returned “Invalid method parameters”; the corrected explicit-instance invocation succeeded.

@@ -2102,3 +2102,34 @@ Classification:
 - Confirmed: all four descriptors have non-NULL interface pointers.
 - Confirmed: all four GUIDs differ from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
 - Not established: any relationship between these PCD-related PPIs and the AMI CMOS Access PPI.
+
+## FspGlobalDataInitPei: dynamic non-target PPI publication (FV_FSP_M)
+
+Image SHA-256: 1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a (TE, IA-32; metadata source path identifies FspGlobalDataInitPei).
+
+### Dynamic descriptor construction
+
+- The module allocates a 0x0C-byte descriptor at the path around 0xFFB38AFC using its PEI AllocatePool wrapper at 0xFFB38BBD.
+- At 0xFFB38B05–0xFFB38B10 it writes:
+  - Flags: 0x80000010.
+  - GUID pointer: 0xFFB38C4C.
+  - Interface pointer: ESI (the FSP global-data context pointer).
+- The descriptor is passed at 0xFFB38B17 to helper 0xFFB38BD8.
+- Helper 0xFFB38BD8 recovers PEI Services using SIDT / [IDTR.Base - 4] and calls slot +0x18 at 0xFFB38BF4. This confirms InstallPpi publication.
+- Data section base is 0xFFB38C2C; GUID pointer 0xFFB38C4C is .data offset 0x20.
+- GUID bytes at .data offset 0x20: C4 14 B1 A9 6E C1 4B 4B 8D 25 DC 0A 97 B6 44 91.
+- Decoded GUID: A9B114C4-C16E-4B4B-8D25-DC0A97B64491.
+
+### Related LocatePpi input
+
+- The module also calls PEI Services slot +0x20 at 0xFFB38ADB with GUID pointer 0xFFB38C3C.
+- The GUID bytes at .data offset 0x10 are F2 D4 4D FC 9E 17 F8 41 9D 6D FA D6 F9 D7 B8 B9.
+- Decoded GUID: FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9.
+- This is a separate LocatePpi lookup; it is not the GUID published by the dynamic InstallPpi descriptor.
+
+Classification:
+- Confirmed: FspGlobalDataInitPei dynamically allocates and installs one terminating PPI descriptor.
+- Confirmed: published GUID is A9B114C4-C16E-4B4B-8D25-DC0A97B64491 and interface pointer is ESI.
+- Confirmed: the module separately locates GUID FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9.
+- Confirmed: neither GUID equals target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Unknown: semantic interface name/layout for A9B114C4-C16E-4B4B-8D25-DC0A97B64491 within this module.

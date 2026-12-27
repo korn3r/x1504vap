@@ -536,3 +536,39 @@ The disassembly confirms that this is the GUID pointer supplied in the descripto
 ### Next static target
 
 Continue with the FV_BB PEI publication-shaped candidates, prioritizing `NvramPei` at VA `0xFFCD301F` and the candidates in `PlatformInitPreMem` / `PlatformInitAdvancedPreMem`. Validate that each candidate's service-table base is the PEI Services pointer and decode the descriptor GUID argument before assigning provider status.
+
+
+## FV_BB NvramPei InstallPpi candidate traced to a different GUID HOB (2026-12-27)
+
+The FV_BB NvramPei TE image (SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`, 10,512 bytes) was inspected using its archived disassembly and raw `.data` section.
+
+### Target PPI use is a LocatePpi call
+
+At VA `0xFFCD2398`, NvramPei pushes GUID pointer `0xFFCD4724` and calls PEI Services slot `+0x20`. The 16 bytes at that data address decode to:
+
+`CCBF2786-CD6C-4308-BDFA-625870CEBF81`
+
+This confirms that the FV_BB NvramPei image consumes/locates the AMI CMOS Access PPI. It does not by itself establish publication.
+
+### Separate InstallPpi-shaped call
+
+At VA `0xFFCD2FAA`, the routine calls PEI Services slot `+0x34` with HOB type `4`, length `0x38`, and an output pointer. It then initializes the returned HOB:
+- HOB GUID bytes are copied from image data VAs `0xFFCD487C`, `0xFFCD4880`, `0xFFCD4884`, and `0xFFCD4888`;
+- the resulting GUID is `C0EC00FD-C2F8-4E47-90EF-9C8155285BEC`;
+- additional fields are populated from local stack/context values.
+
+At VA `0xFFCD301F`, the routine separately calls PEI Services slot `+0x18`, after pushing a stack value at `[esp+0x2C]` and the PEI Services pointer. This is consistent with an InstallPpi call, but the supplied descriptor pointer and its GUID/interface fields have not yet been traced back to their construction. The GUID HOB created immediately beforehand is not the PPI descriptor: it is a separate HOB allocation, with its own GUID and payload.
+
+Therefore, the proximity of CreateHob and InstallPpi calls must not be used to infer that the HOB GUID is the PPI descriptor GUID, or that either GUID is the AMI CMOS Access PPI GUID.
+
+### Evidence classification
+
+- **Confirmed:** NvramPei calls LocatePpi at `0xFFCD2398` with GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- **Confirmed:** NvramPei calls CreateHob at `0xFFCD2FAA` for a type-`4`, length-`0x38` GUID Extension HOB whose GUID is `C0EC00FD-C2F8-4E47-90EF-9C8155285BEC`.
+- **Observed / strong candidate:** NvramPei calls PEI Services slot `+0x18` at `0xFFCD301F`.
+- **Unknown:** the exact descriptor pointer passed to InstallPpi, its GUID and interface fields, and whether that call publishes any PPI relevant to CCBF2786.
+- **Not established:** NvramPei publishes AMI CMOS Access PPI `CCBF2786-...`.
+
+### Next static step
+
+Trace the value pushed from `[esp+0x2C]` at `0xFFCD3017` back through the routine's entry stack layout and any descriptor initialization. Decode the descriptor's GUID and interface pointer only after establishing the pointer identity. Continue treating the AMI CMOS Access PPI provider as unresolved.

@@ -263,3 +263,12 @@ The selected ASCII marker scan found no ECW2, ECXT, WRAM, MUEC, FE0D0700, or 0xC
 Detailed disassembly and interpretation: [SMM_INFO candidate and PiSmmCpuDxeSmm analysis](smm-info-embedded-pe-candidate-2026-12-27.md). Raw output: [x1504-pissmmcpu-inspection.txt](x1504-pissmmcpu-inspection.txt).
 
 **Next:** prioritize platform-specific ASUS SMM modules and shared ASUS NVS protocol consumers for indirect ECW2/command-0xC1 dispatch; do not spend further effort on generic CPU save-state code unless a concrete cross-reference appears.
+
+
+## ASUS SMM dispatcher follow-up (2026-12-27)
+
+Instruction-level review of the archived AsusSmmService PE found a structured-message callback dispatcher: it requests a 0x4B-byte buffer, checks buffer[8] == 0xAA and (DWORD at +0x23 & 0xFF00) == 0x9600, then dispatches by two DWORD keys to registered callbacks. It clears the argument fields after dispatch. This is a strong ASUS SMM service lead, but no ECW2/FE0D0700/command-0xC1 connection is established yet.
+
+The AsusWmiAtkDxeSmmCoreBin 0xC1 byte hit is part of GUID 18A3C6DC-48C8-5EEA-A1C1-B53389F98999, not proof of a command handler. The same image has a CMOS/RTC port 0x70/0x71 path, distinct from the ECW2 SystemMemory mailbox.
+
+Detailed evidence and RVAs: [SMM dispatcher and WMI/ATK follow-up](smm-info-embedded-pe-candidate-2026-12-27.md).

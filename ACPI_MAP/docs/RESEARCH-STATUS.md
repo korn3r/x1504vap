@@ -844,7 +844,7 @@ A lexical scan of the active DSDT found two `TPDT` references and three `TPDM` r
 
 The uploaded active-ASL context confirms that `TPDM` controls the TPD0 GPIO initialization branch and the interrupt resource returned by `_CRS`: zero selects `SHPO(GPDI,One)` and the `SBFG` GPIO interrupt template; one selects `SGRA/SGII/GRXE` calls and the `SBFI` interrupt template. `TPDT` gates `TPD0._STA`; when it equals `0x05`, `_INI` maps `TCTP` values to ASUS I²C HID IDs. In particular, `TCTP==0x08` selects `ASUP1301`, with I²C address `0x15` and speed `0x00061A80`.
 
-Active Field layout confirms `TPDT` at GNVS+`0x40C` = `0x73E5740C` and `TPDM` at GNVS+`0x40D` = `0x73E5740D`. The `TPME` byte is in EXBU at offset `0x1A`, absolute address `0x73EFEFB2`. In the supplied `Case (0x2A)` branch, `ATKP` gates the notification; `TPME` selects `ATKD.IANE(0x6B)` when true and `IANE(0x6F)` when false. Combined with the previously mapped `_Q0F -> QLIB(0x2A)` path, this identifies the downstream notification choice, not a proven hardware enable/disable operation.
+Active Field layout confirms `TPDT` at GNVS+`0x40C` = `0x73E5740C` and `TPDM` at GNVS+`0x40D` = `0x73E5740D`. The `TPME` byte is in EXBU at offset `0x1B`, absolute address `0x73EFEFB3` (`BTDP` occupies offset `0x1A`). In the supplied `Case (0x2A)` branch, `ATKP` gates the notification; `TPME` selects `ATKD.IANE(0x6B)` when true and `IANE(0x6F)` when false. Combined with the previously mapped `_Q0F -> QLIB(0x2A)` path, this identifies the downstream notification choice, not a proven hardware enable/disable operation.
 
 Fingerprint `FPTT/FPTM` references are in separate `SPI1.FPNT` and `SPI2.FPNT` devices. Runtime field values and write sites remain unknown. No field writes are recommended.
 
@@ -909,3 +909,12 @@ The `GNVS` module publishes a second, separate NVS object: it allocates 0x4B (75
 Consumers include `AsusWmiAtkDxeCore`, `AsusWmiAtkDxeSmmCoreBin`, `AsusSmmService`, and `AsusWmiToProtocol`; they dereference the interface to access a shared structure with fields at offsets including +0x0E/+0x0F, +0x1F, +0x23–+0x2F, and +0x37/+0x3B. The field semantics and any touchpad relationship remain unknown. This 75-byte object is not the DSDT GNVS OperationRegion allocated by `AdvancedAcpiDxe`, and no mapping to DSDT `TPDT`/`TPDM` has been established.
 
 **Detailed evidence:** [ASUS auxiliary NVS protocol analysis](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+## 4.76 EXBU mapped to AsusGnvsVariable NVS; TPME offset corrected (2026-12-27)
+
+The 75-byte `AsusGnvsVariable` auxiliary NVS block is the active DSDT `EXBU` OperationRegion (`0x73EFEF98 / 0x004B`). `GNVS` and `GNVSmm` allocate the 0x4B-byte ACPI NVS buffer, publish its pointer through the volatile `AsusGnvsVariable` variable and protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, then register EndOfDxe callbacks. Those callbacks locate the DSDT through `EFI_ACPI_SDT_PROTOCOL`, find the `5B 80` AML OperationRegion opcode followed by NameSeg `EXBU`, patch the region address and length (`0x4B`), and recompute the DSDT checksum.
+
+The EXBU Field layout includes `BTDP` at offset `0x1A`, followed by `TPME` at offset `0x1B`; therefore the correct active absolute address is `0x73EFEFB3`, not the previously recorded `0x73EFEFB2` (which is `BTDP`). `TPME` is read by `_Q0F`/`Case (0x2A)` to select `ATKD.IANE(0x6B)` versus `ATKD.IANE(0x6F)`. This is a touchpad-related notification branch, not proof of hardware enable/disable. Other EXBU fields are mapped to ASUS WMI/SMM consumers in the detailed protocol note.
+
+**Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

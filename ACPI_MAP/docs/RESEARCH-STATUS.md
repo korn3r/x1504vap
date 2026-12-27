@@ -816,3 +816,16 @@ The kernel log also confirms DSDT at `0x73D5C000` (length `0x0AC1D0`) and FACS a
 **Evidence classification:** Confirmed — active GNVS declaration, absence of the old candidate in the active ASL, NVS interval and DSDT/FACS placement. Confirmed — CPNV falls in Reserved rather than ACPI NVS according to the captured `/proc/iomem` ranges. Unknown — semantic purpose of each region beyond its AML name and field/callsite definitions.
 
 **Detailed evidence:** [Active DSDT firmware comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), section “Current-boot GNVS and SystemMemory region cross-reference”.
+
+
+## 4.66 Active DSDT SystemMemory Field-layout extraction (2026-12-27)
+
+Read-only extraction of the current active DSDT Field blocks confirms:
+- GNVS base/length `0x73E57000/0x0D1A`; additional battery-related overlays expose `B1SC/B1SS` and `B2SC/B2SS` at offsets `0x20/0x23` and `0x21/0x24` respectively.
+- GNVS touchpad fields follow `Offset (0x3FA)`. Width-based layout places `TPDT` at GNVS offset `0x40C` (active physical address `0x73E5740C`) and `TPDM` at `0x40D` (`0x73E5740D`). These are calculated field addresses, not live values.
+- TPNV's 23 declared members total 63 bytes, matching its region length. SBNV's eight one-byte members and ABNV's eight members exactly cover their region lengths. CPNV declares only one byte (`NTPB`) within a 32-byte OperationRegion. SANV and PNVA have large structured Field layouts. EXBU's fields total 75 bytes and include a member named `TPME`.
+- The extraction's reference counts cover OperationRegion/base/length symbols, not every Field member reference. It therefore cannot establish field non-use or callsites. `EXBU.TPME` is not yet linked to the previously documented `_Q0F` path; fully qualified namespace and consumers remain to be checked.
+
+**Evidence classification:** Confirmed — Field declarations and widths as disassembled from the active DSDT; calculated GNVS offsets follow the declared AML Field layout. Unknown — runtime values, all consumers, and semantic ownership of fields based only on their names.
+
+**Detailed evidence:** [Active DSDT Field-layout extraction](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-systemmemory-field-layout-extraction-2026-12-27) and [raw command output](../../touchpad/cmd-output.txt).

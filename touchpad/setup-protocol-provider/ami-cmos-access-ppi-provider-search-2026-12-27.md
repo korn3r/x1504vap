@@ -3491,3 +3491,25 @@ The current active-FV_BB TE image SHA-256 is `10c544e0200c249a51b5b04b42d5c2a412
 - Confirmed: CrbPei's two dynamic and three static registrations are non-target (previous audit).
 - Confirmed: the examined PlatformInfoPei slot-`+0x18` call is a method on a LocatePpi-returned interface, not InstallPpi.
 - Unknown: provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.
+
+
+
+## Additional active FV_BB PEIM triage — FirmwareBootMediaInfoPei and TpvPei (2026-12-28)
+
+### FirmwareBootMediaInfoPei
+
+TE image SHA-256: `dd22616276081115a0df01be8732c32d1e48e7e2992eab0f4341d550694b0815`.
+
+The complete normalized disassembly (119 lines) contains one SIDT-based PEI Services wrapper at `0xFFC902F7`. Its indirect service call is through slot `+0x34` at `0xFFC9031A`, not InstallPpi slot `+0x18`. No InstallPpi slot call was identified in this image. This is a bounded static-pattern result; no claim is made about indirect calls through an external helper not represented in this image.
+
+### TpvPei
+
+TE image SHA-256: `10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f`.
+
+The complete normalized disassembly (1,099 lines) contains one SIDT-based PEI Services wrapper at `0xFFC9E36C`. It calls service-table slot `+0x30` at `0xFFC9E38B`, not InstallPpi slot `+0x18`. No InstallPpi slot call was identified in this image. This is a bounded static-pattern result.
+
+### Updated status
+
+- Observed: FirmwareBootMediaInfoPei's inspected SIDT wrapper uses slot `+0x34`, not InstallPpi.
+- Observed: TpvPei's inspected SIDT wrapper uses slot `+0x30`, not InstallPpi.
+- Unknown: neither result identifies the AMI CMOS Access PPI provider; target provider remains unresolved.

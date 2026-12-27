@@ -18,7 +18,7 @@ AsusAtkWmi_WMNB.DEVS → checks device ID 0x00100013 → calls SPTP(Control_stat
 
 For SPTP(2), when OSYS >= 0x07DC, AML writes fixed values to EC addresses 0x0470–0x047A and calls ECXT(0xC1, 0x0B, Zero, Zero, Zero, Zero).
 
-The physical meaning of these EC writes and the EC command is not yet established. However, the successful runtime experiment below independently confirms that the complete `DEVS(0x00100013, 2)` path toggles touchpad input on this machine.
+The physical meaning of the 11-byte payload is not yet established. Static cross-reference now shows that EC command `0xC1` is also used as a length-parameterized operation over the same `0x0470` buffer: a helper `C1MD(count, buffer)` writes `count` bytes beginning at `0x0470` and then calls `ECXT(0xC1, count, 0, 0, 0, 0)`. An EC Query handler also submits 4-byte and 7-byte buffers through command `0xC1`. This supports describing `0xC1` as a generic buffer/command operation, but does not reveal the meaning of the touchpad payload. The successful runtime experiment independently confirms that the complete `DEVS(0x00100013, 2)` path toggles touchpad input on this machine.
 
 ## WMI metadata observed
 
@@ -69,7 +69,7 @@ This shows that the observed OFF state was not accompanied by removal of these P
 ## Next investigation
 
 1. Trace the successful `DEVS` call through the driver/WMI provider into the AML `WMNB` handler and `SPTP(2)`.
-2. Investigate the EC mailbox transaction `ECXT(0xC1, 0x0B, ...)` and the fixed writes to EC addresses `0x0470–0x047A` to determine the physical control mechanism.
+2. Decode the 11-byte payload written at `0x0470–0x047A`; compare it with the other `0xC1` call sites (`C1MD` and EC Query `_Q14`).
 3. Determine whether the toggle state is stored in the EC, applied to the I2C-HID device, or enforced at another firmware/input layer.
 4. Develop a Linux-side implementation only after identifying a safe, supported interface; do not write EC addresses directly based only on the current AML observation.
 
@@ -78,5 +78,6 @@ This shows that the observed OFF state was not accompanied by removal of these P
 - **Confirmed (static):** DSDT DEVS dispatch and SPTP(2) EC operations.
 - **Observed (Windows):** WMI class/instance and method metadata; driver IRP request; stable PnP entries across MyASUS OFF state.
 - **Confirmed (runtime):** two accepted, identical `DEVS(0x00100013, 2)` calls changed the touchpad to OFF and then ON, confirming toggle behavior.
-- **Unknown:** exact physical meaning of EC writes/command and the lower-level mechanism that suppresses/restores touchpad input.
+- **Confirmed (static protocol):** EC command `0xC1` is invoked with a byte count and operates on a buffer staged at `0x0470`; AML examples use counts `0x04`, `0x07`, and `0x0B`.
+- **Unknown:** semantic meaning of the touchpad's 11-byte payload and the lower-level mechanism that suppresses/restores touchpad input.
 - **Historical failed test:** the earlier class-target invocation returned “Invalid method parameters”; the corrected explicit-instance invocation succeeded.

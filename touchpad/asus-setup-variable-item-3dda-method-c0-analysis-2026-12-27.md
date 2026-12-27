@@ -671,3 +671,44 @@ The initializer at RVA `0x56C` writes several internal callback pointers at obje
 This makes the second path more than a second passive lookup: it has an explicit local-allocation/initialization fallback when the target protocol is absent. However, the inspected sequence does not show `InstallProtocolInterface` or `InstallMultipleProtocolInterfaces` for the target GUID. The fallback object therefore must not be described as a published provider without further evidence.
 
 **Evidence update:** the target protocol is consumed when present; when absent, FFS 447 constructs and uses a local fallback object. Provider identity and any publication of that fallback remain unknown.
+
+
+## Correction: FFS 447 CmosDxe publishes the target protocol on its fallback path (2026-12-27)
+
+The broad PE32+ install-call scan found two candidate images containing fragments of target GUID `9851740C-22E0-440D-9090-EF2D71C251C9`: FFS 474 `AsusSetupReserveVariableItem` and FFS 447 `CmosDxe`. The previous conclusion that FFS 447 only constructs an unpublished local fallback object is superseded by the call-chain reconstruction below.
+
+### Confirmed FFS 447 publication path
+
+Image identity remains PE32 size 10,464 bytes, SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`.
+
+1. The routine at RVA `0xD3C` calls Boot Services `LocateProtocol` (+`0x140`) with the target GUID at RVA `0x2380` (call at `0xD6A`).
+2. If the protocol is already present (LocateProtocol returns EFI_SUCCESS), the routine calls the existing interface method at byte offset `+0x122` with `EDX=2` and returns through its existing-protocol path.
+3. If LocateProtocol fails, the routine allocates a `0x194`-byte pool object at `0xD8A–0xDA1`, initializes its internal tables, and calls helper `0x56C`.
+4. Helper `0x56C` loads 16 bytes from image RVA `0x2380` into `XMM0` at `0x587`, then stores those exact 16 bytes into the object at offset `+0x58` at `0x601`. This is the target protocol GUID embedded in the fallback object.
+5. The object initializer at RVA `0xC28` assigns function RVA `0xBB8` to the object's method slot `+0x40` (`0xC80–0xC87`).
+6. The caller at RVA `0x434` receives the fallback object from `0xD3C`. On the non-null fallback path it creates the ReadyToBoot event and calls the object's method `+0x40` at RVA `0x52B`, thereby invoking `0xBB8`.
+7. Function `0xBB8` calls Boot Services `InstallMultipleProtocolInterfaces` through table slot `+0x148` at RVA `0xBE1`. Its x64 arguments are:
+   - `RCX = &local_handle` (handle output pointer);
+   - `RDX = object + 0x58` (the copied target GUID);
+   - `R8 = object` (the interface pointer);
+   - `R9 = NULL` (variadic-list terminator).
+8. The return status is tested at `0xBED–0xBF0`. On success, the code calls the interface method at `+0x122` with `EDX=1`. On error it calls that method with `EDX=4`, then calls method `+0x12A` with `EDX=1`.
+
+This reconstructs an actual target-GUID publication call, not merely a generic install-slot hit or a GUID reference elsewhere in the image.
+
+### Relationship to the consumer paths
+
+- The ReadyToBoot callback at RVA `0x718` later locates the same GUID and uses interface methods `+0x20` and `+0x10` with commands `0x1230–0x1233`.
+- The second lookup routine at `0xD3C` prefers an already-published interface; it creates and publishes the local fallback only when lookup fails.
+- FFS 474 independently locates the same GUID and calls method `+0x20`. Its separate Boot Services `InstallProtocolInterface` candidate at RVA `0x18B9` uses a different GUID pointer (RVA `0x1F40`), not the target GUID pointer at `0x1F70`; do not treat that call as publication of this target protocol.
+
+### Evidence classification
+
+- **Confirmed:** FFS 447 contains the exact target GUID at RVA `0x2380), copies it to fallback-object offset `+0x58`, and passes that address as the GUID argument to Boot Services `InstallMultipleProtocolInterfaces`.
+- **Confirmed:** the same call passes the fallback object as the protocol interface pointer and a NULL variadic terminator.
+- **Confirmed:** the publication method is invoked by the main initialization path after `LocateProtocol` fails and the fallback object has been allocated/initialized.
+- **Confirmed:** FFS 447 is both a consumer (when an existing protocol is found) and a conditional provider (when it is absent).
+- **Unknown:** whether the fallback publication path was taken in the observed firmware boot; the static image alone does not establish runtime branch execution.
+- **Unknown:** semantics of interface methods `+0x10`, `+0x20`, `+0x122), and `+0x12A`, or whether they lead to SMM, ECW2, EC firmware, or another service.
+
+This section supersedes the earlier statement that the FFS 447 fallback object was not shown as published. No Windows reboot, runtime protocol invocation, or hardware write is needed for this static conclusion.

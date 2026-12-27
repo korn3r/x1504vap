@@ -3324,3 +3324,36 @@ A corrected inclusive inventory tool was added:
 - Selection is intentionally inclusive; candidates still require module-role validation.
 
 Next step: run the script against the local archive and inspect the new unique candidates against the already audited SHA-256 set before scanning their disassemblies. The AMI CMOS Access PPI provider remains Unknown.
+
+
+## Corrected PEI image inventory results — 2026-12-28
+
+The corrected inventory script was run against the local normalized archive. User-reported output:
+
+- Manifest image records: 583
+- PEI candidate source records: 191
+- Unique PEI candidate images: 152
+- Malformed manifest rows: 0
+- FVs represented: FV_MAIN_WRAPPER, FV_BB_AFTER_MEMORY_WRAPPER, FV_FSP_S, FV_FSP_M, FV_FSP_T, FV_BB, FV_BB1_BACKUP, and the corresponding FSP/BB backup volumes.
+
+This expands the candidate set beyond the previous 146-image scan and exposes PEI-named payloads in the main BB and other FVs. The inventory is intentionally inclusive: module name or PEI subsystem is a candidate-selection heuristic, not proof of PEI execution or PPI publication. Backup variants are separate hashes and must be compared semantically rather than assumed byte-identical.
+
+From the module/hash listing, high-priority previously untriaged candidates in the active `FV_BB` include:
+
+- `CpuIoPei` — `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`
+- `CrbPei` — `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4`
+- `EnhancePeiVariable` — `99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58`
+- `FirmwareBootMediaInfoPei` — `dd22616276081115a0df01be8732c32d1e48e7e2992eab0f4341d550694b0815`
+- `PlatformInfoPei` — `e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad`
+- `SbPei` — `9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904`
+- `StallServicePei` — `0aa0e46c147c20dd750e6d2dd6b6cbcdec0987ad45f2006aaf6ce008f7dde0d`
+- `TpvPei` — `10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f`
+- `PeiPciEnumeration` — `cc2c398f3b0ba94b20d36e03b265ac733343171065d743327cb2cf6994c54e1f`
+
+Additional non-BB candidates include `FspPcdInit`, `FspS3Notify`, `E039988B-0F21-4D95-AE34-C469B10E13F8`, `C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C`, and `5B94E419-C795-414D-A0D4-B80A877BE5FE`; their roles need validation before prioritization.
+
+The generated JSONL is named `touchpad/pei-image-candidates-20261228.jsonl`, but it was not present at that path in the GitHub default branch when checked. Therefore this update records only the summary visible in the conversation; full path-to-hash deduplication and exact fresh-object reconciliation remain pending until the JSONL is uploaded.
+
+Next triage priority: inspect the active-BB `CpuIoPei`, `CrbPei`, `EnhancePeiVariable`, and `PlatformInfoPei` images first, then the remaining new candidates. These modules are candidates only; no new target-PPI provider is established by the inventory.
+
+Current target status: provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains Unknown.

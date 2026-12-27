@@ -78,10 +78,10 @@ The standard ACPI-WMI `WMxx` ABI resolves the apparent signature mismatch: `WM05
 
 ## Next investigation
 
-1. Perform a read-only Windows `root/WMI` inventory for a class exposing `WM05`, and inspect its method parameter metadata.
-2. Determine whether any Windows service or driver invokes the WMI0 GUID `69142400-C6A3-40FA-BADB-8A2652834100`; do not assume it is MyASUS.
-3. Decode the 11-byte payload written at `0x0470–0x047A`; compare it with the other `0xC1` call sites (`C1MD` and EC Query `_Q14`).
-4. Develop a Linux-side implementation only after identifying a safe, supported interface; do not write EC addresses directly based only on the current AML observation.
+1. Continue static review of firmware objects for indirect access to ECW2 and for a command-`0xC1` consumer. Do not treat the nearby PegaPeim address hit as an ECW2 match.
+2. If the external `x1504vap315-all-extract` tree is available locally, enumerate the 10,801 non-PE/TE files and search raw bytes for ECW2 address encodings, related base/offset pairs, and the 11-byte SPTP payload.
+3. Keep the EC firmware as a separate possible consumer until an actual binary or runtime implementation is identified.
+4. No additional Windows experiment is currently required; do not repeat the empty WMI Activity ETW capture or write directly to EC RAM/mailbox addresses.
 
 ## Evidence labels
 

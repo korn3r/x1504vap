@@ -516,3 +516,8 @@ The remaining scanner rows in these modules were reconciled: SiInitPreMemFsp's r
 ### PlatformInitPreMem unresolved-candidate reconciliation (2026-12-28)
 
 Three unresolved rows reduce to one InstallPpi wrapper body and two methods on LocatePpi-returned interfaces. The PEIM's previously audited InstallPpi descriptors remain non-target; no new target publisher path was found. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#platforminitpremem-unresolved-candidate-reconciliation-2026-12-28).
+
+
+### AMI CMOS Access PPI interface contract (2026-12-28)
+
+Public AMI compatibility header confirms `CCBF2786-CD6C-4308-BDFA-625870CEBF81` is `EFI_PEI_CMOS_ACCESS_GUID` / `gAmiCmosAccessPpiGuid`, documents the PPI as the CMOS Manager client interface, and specifies the packed interface method layout. The GUID is a static identity constant; the provider publishes an interface instance under it, usually via InstallPpi. This header is a third-party mirror and has not yet been matched to the exact BIOS source revision. [Detailed contract and caveats](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#ami-cmos-access-ppi-identity-and-interface-contract-2026-12-28).

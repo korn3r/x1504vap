@@ -717,3 +717,22 @@ The current and backup CmosPei rows remain the only ones with all four pointer/c
 - **Unknown:** target PPI provider and any runtime-built descriptor/interface initialization path.
 
 The next pass should not rank modules by displacement counts. It should trace the known consumer's distinctive HOB table semantics backward through actual descriptor publication or data provenance, and separately audit unresolved dynamic InstallPpi candidates. Provider remains **Unknown**.
+
+
+## InstallPpi candidate cross-check: PlatformVTdInfoSamplePei (2026-12-28)
+
+The v2 descriptor-candidate inventory lists four unresolved `+0x18` call candidates in current `PlatformVTdInfoSamplePei` (and four relocated backup copies). Direct call-chain inspection shows these are not InstallPpi publishers:
+
+- At `0xFFCA6E2E`, helper `0xFFCA710B` is called; the caller then pushes selector/token `0x190` and calls `[EAX+0x18]` at `0xFFCA6E39`.
+- `0xFFCA710B` calls `0xFFCA714C` with GUID pointer `0xFFCA7260`.
+- `0xFFCA714C` recovers the PEI Services pointer and calls slot `+0x20` at `0xFFCA716F`, i.e. the LocatePpi-shaped slot, returning the located interface through an output parameter.
+- The other `+0x18` calls at `0xFFCA6E81` and `0xFFCA6EDE` repeat the same lookup/interface-method pattern. The `+0x18` invocation is on the returned interface, not the PEI Services table.
+- The helper at `0xFFCA7179` calls PEI Services slot `+0x24`, a separate PEI service path.
+
+This is a concrete false positive for the raw `call [reg+0x18]` heuristic: PEI Services table provenance must be traced, and the receiver register must be proven to be the PEI Services pointer rather than a located PPI interface.
+
+### Evidence classification
+
+- **Confirmed:** PlatformVTdInfoSamplePei's inspected `+0x18` calls follow a LocatePpi-then-interface-method path; they are not InstallPpi calls.
+- **Observed:** the descriptor scanner's unresolved `+0x18` rows include ordinary PPI method calls.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

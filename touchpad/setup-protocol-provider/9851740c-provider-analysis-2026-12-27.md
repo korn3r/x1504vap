@@ -83,7 +83,7 @@ This confirms the target GUID and interface pointer are paired in the actual pro
 
 ## Next static target
 
-Inspect the complete FFS 447 interface methods at `+0x10), `+0x20), `+0x122), and `+0x12A), especially the bodies assigned by the object initializer at RVA `0xC28). Trace their callees and data sources before assigning hardware/SMM semantics. No runtime invocation or direct EC/NVS write is justified.
+Inspect the complete FFS 447 interface methods at `+0x10`, `+0x20`, `+0x122`, and `+0x12A`, especially the bodies assigned by the object initializer at RVA `0xC28`. Trace their callees and data sources before assigning hardware/SMM semantics. No runtime invocation or direct EC/NVS write is justified.
 
 
 ## Initial interface-method classification
@@ -173,10 +173,10 @@ The initializer at RVA `0x587–0x6F6` obtains a HOB list and searches for a GUI
 The code first locates the HOB list through the System Table ConfigurationTable entry for standard `EFI_HOB_LIST_GUID` `7739F24C-93D7-11D4-9A3A-0090273FC14D` (image data RVA `0x2370`). It then walks the HOB list by each HOB's 16-bit length until the end-of-list marker `0xFFFF`, looking for type `0x0004` and the vendor GUID above.
 
 On a matching HOB, the driver copies HOB fields into its runtime interface object:
-- object `+0xC8`, `+0xCA`: 16-bit values from HOB offsets `+0x1E), `+0x20);
-- object `+0xCC`: pointer to HOB offset `+0x24), a 16-bit selector/descriptor array;
+- object `+0xC8`, `+0xCA`: 16-bit values from HOB offsets `+0x1E`, `+0x20`);
+- object `+0xCC`: pointer to HOB offset `+0x24`, a 16-bit selector/descriptor array;
 - object `+0xD4`: 16-bit count from HOB offset `+0x22);
-- object `+0xD6` / `+0xDE`: pointer/count pair from HOB offsets `+0x48` / `+0x46);
+- object `+0xD6` / `+0xDE`: pointer/count pair from HOB offsets `+0x48` / `+0x46`);
 - object `+0xE0` / `+0xE8`: pointer/count pair from HOB offsets `+0x1B2` / `+0x1B0`;
 - object `+0xEA` / `+0xF2`: pointer/count pair from HOB offsets `+0x312` / `+0x310`;
 - object `+0xFC`: 32-bit value from HOB offset `+0x18).
@@ -256,7 +256,7 @@ This closes the producer-to-consumer structure mapping for all four HOB arrays. 
 
 ### Upstream data source remains unresolved
 
-The caller around VA `0xFF9A4565` performs a PEI Services `LocatePpi` call through slot `+0x20), passing GUID pointer `0xFF9A5D70`. On successful lookup it obtains a PPI interface and invokes methods at interface offsets `+0xB6` and `+0xA2`, then calls the HOB-building routine with the returned/context object.
+The caller around VA `0xFF9A4565` performs a PEI Services `LocatePpi` call through slot `+0x20`, passing GUID pointer `0xFF9A5D70`. On successful lookup it obtains a PPI interface and invokes methods at interface offsets `+0xB6` and `+0xA2`, then calls the HOB-building routine with the returned/context object.
 
 This establishes that `CmosPei` is not shown inventing the selector arrays itself: it obtains an upstream PPI/context and copies its table pointers/counts into the HOB. The PPI GUID bytes at `0xFF9A5D70`, the provider module, and the actual source array contents still need to be identified. The static data backing this PPI GUID is outside the currently available disassembly text.
 
@@ -292,7 +292,7 @@ For the four entries:
 | `0x1232` | `0x46` | 2 |
 | `0x1233` | `0x46` | 3 |
 
-The dispatcher passes index `0x46` and the selected bit value to helper `0x1268). The field-update path reaches helper `0x1150`, which accepts CMOS indices in the `0x40–0xB2` range and invokes the low-level descriptor helper `0xF6C`. The descriptor table maps index `0x46` to callback `0x20E8`, which uses CMOS index/data ports `0x70/0x71`.
+The dispatcher passes index `0x46` and the selected bit value to helper `0x1268`. The field-update path reaches helper `0x1150`, which accepts CMOS indices in the `0x40–0xB2` range and invokes the low-level descriptor helper `0xF6C`. The descriptor table maps index `0x46` to callback `0x20E8`, which uses CMOS index/data ports `0x70/0x71`.
 
 In the ReadyToBoot callback at RVA `0x718`, the calls for selectors `0x1230–0x1233` each pass `R8B=0`. The `+0x10` method enters the selector dispatcher in write mode. Therefore, when this callback's condition is satisfied, its static code path requests clearing bits 0–3 of CMOS register/index `0x46` (with the implementation's normal read/modify/write and policy checks).
 
@@ -300,7 +300,7 @@ This is a substantially narrower and more concrete result than merely saying the
 
 ## Upstream PEI PPI GUID used by CmosPei
 
-The `CmosPei` IA32 TE image's `.data` section contains a 16-byte GUID at data offset `0x20), corresponding to VA `0xFF9A5D70` in the `FV_BB_BACKUP` image:
+The `CmosPei` IA32 TE image's `.data` section contains a 16-byte GUID at data offset `0x20`, corresponding to VA `0xFF9A5D70` in the `FV_BB_BACKUP` image:
 
 `CCBF2786-CD6C-4308-BDFA-625870CEBF81`
 

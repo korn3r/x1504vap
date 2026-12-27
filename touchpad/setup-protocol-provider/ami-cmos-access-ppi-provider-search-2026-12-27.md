@@ -5461,3 +5461,32 @@ Static tracing confirms the operational behavior, but does not yet reveal a sema
 - Unknown: whether 0x45/0x46 encode a checksum-related state, a separate persistent setting, or merely data intentionally covered by the checksum. The current static evidence does not justify choosing among these interpretations.
 
 Evidence: 0xFFCF2E10–0xFFCF2EE7 (descriptor range lookup and port I/O); 0xFFCF2EE8–0xFFCF2FA9 (read/modify/write wrapper); 0xFFCF307E–0xFFCF307D (selector read/write and shadow-array handling); 0xFFCF3608–0xFFCF363B (checksum loop); constructor descriptor setup at 0xFFCF25F8–0xFFCF264F. The descriptor range 0x40–0x7F and port pair 0x70/0x71 were recovered in the earlier port-routing analysis.
+
+## Follow-up: static xrefs for CMOS selectors 0x45 and 0x46 outside checksum (2026-12-28)
+
+A bounded static cross-reference check was performed against the archived CmosPei disassembly and FFS 447 CmosDxe PE32 disassembly.
+
+### CmosPei
+
+No instruction was found that loads literal selector 0x45 or 0x46 as an explicit CMOS selector argument. The only apparent 0x46 occurrence in the relevant code is a structure-field displacement (`mov WORD PTR [eax+0x46],cx` at 0xFFCF245B), not a CMOS index. The access path is generic and receives the selector at runtime:
+- 0xFFCF307E is the selector read/write front end.
+- 0xFFCF2E10 resolves the supplied selector against the +0xD6 port-range descriptors and performs port I/O or calls the descriptor callback.
+- 0xFFCF2FAA reads/updates the per-selector shadow byte in the +0x76 array using selector-derived indexing.
+- The checksum loop is one caller of this generic path; the disassembly does not establish that it is the only caller at runtime.
+
+### CmosDxe
+
+A search of the complete FFS 447 CmosDxe PE32 disassembly for literal 0x45/0x46 selector constants found no such selector argument. The only `0x46` textual match is a structure offset at RVA 0x6A0 (`movzwl 0x46(%r11), %eax`), not a CMOS selector. CmosDxe nevertheless contains generic caller-supplied selector paths:
+- RVA 0x1150 uses selector-0x40 to index the HOB-provided shadow array and writes the low byte of the corresponding WORD slot.
+- RVA 0x104C handles the alternate access path and calls the common descriptor/token access helper at RVA 0x0F6C.
+- RVA 0x1268 dispatches based on the HOB-provided sorted key lists; RVA 0x1350 maps an incoming token/index through the +0xCC descriptor table before reaching the common helper.
+- RVA 0x1698 and 0x16D4 are dedicated checksum-value read/write helpers for selectors 0x8200 and 0x8208, not 0x45/0x46.
+
+### Conclusion
+
+- Confirmed: both CmosPei and CmosDxe contain generic APIs capable of processing runtime-supplied CMOS selectors in the relevant selector range; the CmosPei range descriptor routes 0x45/0x46 through ports 0x70/0x71.
+- Confirmed: no explicit static selector-constant xref to 0x45 or 0x46 was found in the complete disassemblies of these two modules; the literal-looking hits are structure offsets or instruction operands.
+- Unknown: which external caller, if any, actually supplies selector 0x45 or 0x46 outside the checksum loop, and whether either selector is written during normal firmware execution.
+- This negative result is bounded to the two disassembled modules. It is not a firmware-wide proof that no other PEIM/DXE/driver accesses these CMOS offsets.
+
+Evidence: CmosPei disassembly 0xFFCF2E10–0xFFCF2EE7, 0xFFCF2FAA–0xFFCF3030, 0xFFCF307E and 0xFFCF3608–0xFFCF363B; CmosDxe PE32 disassembly RVA 0x104C–0x1265, 0x1268–0x143A, 0x1698–0x1739, 0x18A4–0x1A4B and 0x1B8F–0x1C78. CmosDxe PE32 SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`.

@@ -4083,3 +4083,30 @@ The scanner's partial-field output is therefore a lead inventory, not evidence t
 - **Observed:** partial GUID-field fragments are widespread; the scan adds no new provider candidate that is supported by a complete GUID structure and InstallPpi call chain.
 - **Unknown:** the AMI CMOS Access PPI provider remains unidentified. The absence of a full literal GUID does not exclude runtime construction, copied/encoded GUID data, or a provider outside the scanned image set.
 
+
+
+## Target GUID partial-fragment candidate triage: CrbPei and CapsulePei (2026-12-28)
+
+The full-image scan's IA-32 hits for these two modules were checked against their archived image identities and prior InstallPpi call-site audits.
+
+### CrbPei
+
+Current image SHA-256: `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4`; backup SHA-256: `a1a92b0d4ba3ed685cbcededd47580804b8b45058042cb38aa722802915ad145`.
+
+The only fragment classes are:
+- `data3_canonical`: body offsets `0x9FD`, `0x3957`;
+- `data3_efi`: body offset `0x31CF`.
+
+No Data1, Data2, or Data4 fragment was reported for either copy. The prior InstallPpi audit reconstructed the descriptor GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, which is not the target. The current fragment set does not supply the missing GUID fields or identify a second descriptor. **Classification: Observed fragment coincidences; no target-PPI publication evidence.**
+
+### CapsulePei
+
+Current image SHA-256: `98049a1a3786eee1521a2acda83e9b5e820ff4fb0b95fbb7dcefdb8cfd74ec27`; backup SHA-256: `0109fa29f62cb1577b1aef8470271d55c0b23a3a40aa50aa45bc175d823e0d18`.
+
+The only reported fragment class is `data3_canonical`, at body offsets `0x4AD`, `0x4F7`, and `0xFE1`. No Data1, Data2, or Data4 fragment was reported. The previous call-site review found no target InstallPpi descriptor; these three 2-byte matches do not reconstruct a GUID or establish a registration path. **Classification: Observed fragment coincidences; no target-PPI publication evidence.**
+
+### Conclusion and next filter
+
+Neither module is promoted to a provider candidate. These hits are isolated two-byte fragments from the target GUID's Data3 field, without corroborating fields or a demonstrated descriptor use. This is not proof that either module cannot construct a GUID at runtime; it means the present scan output gives no affirmative evidence for that hypothesis.
+
+The next useful triage should prioritize images with multiple *different* GUID-field fragment classes, especially longer Data1/Data4 fragments, then map each occurrence to section/RVA and inspect the containing instruction/basic block. Single 16-bit Data3 hits should be deprioritized. Provider status remains **Unknown**.

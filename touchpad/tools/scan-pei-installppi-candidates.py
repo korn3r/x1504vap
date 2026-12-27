@@ -58,9 +58,11 @@ def main():
             fmt = img.get("format")
             if not p.startswith("14 -- FV_BB.dump/"):
                 continue
-            if not p.endswith(("/TE image section/body.bin",
-                               "/PE32 image section/body.bin",
-                               "/PE32+ image section/body.bin")):
+            # UEFIExtract path components include a numeric section index:
+            # ".../1 TE image section/body.bin", not ".../TE image section/body.bin".
+            if not p.endswith(("TE image section/body.bin",
+                               "PE32 image section/body.bin",
+                               "PE32+ image section/body.bin")):
                 continue
             if fmt not in ("TE", "PE", "PE32", "PE32+"):
                 continue

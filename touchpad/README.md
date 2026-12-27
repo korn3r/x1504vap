@@ -70,6 +70,12 @@ This shows that the observed OFF state was not accompanied by removal of these P
 
 A separate static AML path was identified: WMI0 `WM05 → WMIG → WGLN → MF30 → EC01 → ECXT`. The `MF30` selector `0x30/1` forwards a caller-supplied EC command plus five arguments to `ECXT` and copies the response bytes back. This is a generic mailbox bridge, distinct from the confirmed ATKD `DEVS → SPTP(2)` touchpad path. No Windows caller or runtime invocation of WM05 has been established. See [WMI0 MF30 / EC01 bridge analysis](wmi0-mf30-ecxt-bridge-2026-12-27.md).
 
+## WMI0 Windows schema correlation
+
+The local Windows `root/WMI` inventory contains the complete eight-slot WMI0 data-class GUID family: eight `MyWMIARGClassN` classes and eight `MyWMIPayloadClassN` classes. A matching public third-party MOF declares their properties as 256-byte WAG arrays and 4096-byte WPD arrays, and declares `MyWMIMethodClass.MyFn1([in] uint32 Indx)`.
+
+The standard ACPI-WMI `WMxx` ABI resolves the apparent signature mismatch: `WM05` receives (instance number, method ID, input buffer); the CIM `Indx` value is the first DWORD in the input buffer (`Arg2`), which the DSDT uses to select slot 1–8. This is a static schema/ABI correlation only; no WAG/WPD property or WMI0 method has been invoked. Full evidence: [WMI0 MF30 / EC01 bridge analysis](wmi0-mf30-ecxt-bridge-2026-12-27.md), Section 10.
+
 ## Next investigation
 
 1. Perform a read-only Windows `root/WMI` inventory for a class exposing `WM05`, and inspect its method parameter metadata.

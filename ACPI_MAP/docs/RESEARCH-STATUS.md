@@ -1009,3 +1009,12 @@ SBNV is positively mapped: its eight one-byte fields PIRA–PIRH are consumed by
 Added the read-only [NVS firmware-name scanner](../../touchpad/tools/scan-dsdt-nvs-firmware.py) to search the original extracted tree for NameSegs, AML OperationRegion/Field prefixes, and known address encodings. The run command and output-upload path are in the detailed note.
 
 **Detailed evidence:** [DSDT NVS Region Consumer Audit](../../touchpad/dsdt-nvs-region-consumer-audit-2026-12-27.md).
+
+
+## 4.85 TPNV firmware AML references: preliminary PEG1/PEGP lead (2026-12-27)
+
+The uploaded raw-byte scan covered 11,399 files / 298,619,410 bytes with no unreadable files. It found AML-like references to TPNV FieldUnits in FFS entries 289 (GUID 6A061113-...), 290 (GUID 9B65FE7C-...), and 439 (GUID 7E374E25-...). FFS 289/290 contain candidate AML StoreOp sequences referencing MXD2 and ADPM; FFS 290 also has candidate HYSS references. FFS 439 contains TPNV-related NameSegs in contexts including \\_SB.PC00.PEG1.PEGP, CEDR, NVID, ATID, VEND, DEID, P0DL, and P1SN. The checked-in DSDT defines PEG1 at _ADR 0x00010000 and child PEGP. This strongly suggests at least part of TPNV's use is associated with graphics/PEG ACPI support, not touchpad control. Exact table identity, full AML call flow, and field semantics remain pending iASL disassembly.
+
+ABNV appears only as an ABNV string in the BiosGuardNvs PE32 image adjacent to UTF-16LE CpuSetup; no ABMA–ABTS FieldUnit access is established. The RtkFmacDriver NCPT hit is a false-positive substring inside _RAM_FUNCPTR_START_. No runtime NVS access or write was performed.
+
+Added [firmware scan results](../../touchpad/dsdt-nvs-firmware-scan-results-2026-12-27.md) and [targeted candidate-table disassembler](../../touchpad/tools/disassemble-nvs-aml-candidates.py). Next step is a read-only iASL disassembly of ACPI-signature raw sections under the three FFS GUID directories.

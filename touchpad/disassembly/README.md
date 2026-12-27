@@ -240,3 +240,11 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 - AmiTcgPlatformPeiAfterMem (SHA-256 3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a): confirmed InstallPpi at 0x3CC with descriptor 0x7B90, GUID 890C2CEF-43C8-4209-A78D-AE14AA1798B4, non-NULL interface; not the CMOS Access PPI.
 - PlatformInitPostMem (SHA-256 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70): confirmed NotifyPpi wrapper at 0x680; calls at 0x392C and 0x3936 register separate descriptors for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6 with callbacks 0x29B1 and 0x2A14. See provider-search report.
+
+### TCG / TrEE / USB4 PEI follow-up
+
+- TcgPei (SHA-256 bdec125458bcb28952bf5e9a9e3446d2cda10e538bed9f6e93acdb2707a7090a): four confirmed InstallPpi registrations at 0x3C6, 0x518, 0x537, and 0x9CD; GUIDs 05687F4A-3CA7-4D19-9BC5-E180CEA3569F, 177D39D2-43B8-40C8-9AE1-3C5198D6941E (two descriptors), and CA4853F4-E94B-42B4-8642-CDE28A7FAC2D. None is the target.
+- TrEEPei (SHA-256 ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b): four confirmed InstallPpi registrations and one NotifyPpi registration. The NotifyPpi GUID 2893DAED-008B-42D6-A02D-BA2FB9936852 matches AmiTpm20PlatformPei's InstallPpi GUID. None is the target.
+- Usb4PlatformPei (SHA-256 c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a): confirmed NotifyPpi for GUID 605EA650-C65C-42E1-BA80-91A52AB618C6, also registered by PlatformInitPostMem; not the target.
+- AmiTcgPlatformPeiBeforeMem (SHA-256 876c0ed4881e1911fc6a67bd7f3fbd916225034def665dc5dde12c85b1d9ca30): LocatePpi and GetBootMode paths; its slot +0x18 call is an object-method call, not confirmed InstallPpi.
+See the provider-search report for descriptor bytes, addresses, and classifications.

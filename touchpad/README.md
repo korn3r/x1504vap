@@ -199,3 +199,8 @@ The `EXBU` OperationRegion is now directly mapped to the 75-byte `AsusGnvsVariab
 
 Both `GNVS` (FFS file 160) and `GNVSmm` (FFS file 279, MM dependency section) contain this EXBU publisher logic. Which instance supplies the final active EXBU pointer remains a dispatch-order question.
 Additional EXBU consumers mapped: `AsusIoSecInterface` writes `WLDP`/`BTDP` (+0x19/+0x1A); `AsusSampleDxeWrapperPkg` and `AsusSampleSmmWrapperPkg` set `KBLC`/`KBLV` (+0x17/+0x18). No direct writer to `TPME` (+0x1B) has yet been found in the scanned protocol consumers. See [field-level EXBU mapping](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+### AML byte-offset mapping
+
+The iASL `-vt` disassembly embeds a hexadecimal dump with address labels. Use [the validated extractor](tools/extract-iasl-vt-offsets.py) to recover and byte-compare those rows against the original DSDT before relying on any offsets. Initial active-table candidates include the `GNVS` and `ECW2` OperationRegion encodings; exact offset use remains gated on a complete zero-mismatch validation.

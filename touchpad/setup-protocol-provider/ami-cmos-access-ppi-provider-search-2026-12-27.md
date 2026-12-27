@@ -1,0 +1,84 @@
+# AMI CMOS Access PPI provider search
+
+Date: 2026-12-27
+
+## Target
+
+- PPI GUID: CCBF2786-CD6C-4308-BDFA-625870CEBF81
+- Public AMI naming seen in GUID databases: gAmiCmosAccessPpiGuid / EFI_PEI_CMOS_ACCESS_GUID.
+- Goal: identify the PEIM that publishes this PPI through PEI Services InstallPpi (+0x18).
+
+## Confirmed consumers in current FV_BB
+
+### NvramPei
+
+Image SHA-256: 6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198
+
+- LocatePpi call at VA 0xFFCD2398 passes the target GUID at VA 0xFFCD4724.
+- The same image has an InstallPpi call at 0xFFCD301F, but its descriptor list is unrelated to the target GUID.
+- See nvrampei-ami-cmos-ppi-installppi-candidate-2026-12-27.md.
+
+### CmosPei
+
+Image SHA-256: 7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d
+
+- Target GUID is stored in .data at VA 0xFFCF3D70 (data-section offset 0x20).
+- Two LocatePpi calls pass this GUID:
+  - 0xFFCF25A7
+  - 0xFFCF2C06
+- The LocatePpi interface is subsequently used through methods including an indirect call at [esi+0xB6]; exact method semantics are not assigned here.
+- CmosPei also has an InstallPpi-shaped call at 0xFFCF2557. Its descriptor has flags 0x80000010, a NULL interface field, and GUID pointer 0xFFCF3DDC.
+- The GUID at 0xFFCF3DDC is 5A6A93F4-2907-4A34-BD11-6CA8A0959E09, not the target AMI CMOS Access PPI.
+
+## Exact GUID scan across current FV_BB PEI data sections
+
+The manifest identifies 44 unique IA-32 PEI image objects in the current 14 -- FV_BB.dump set. All 44 have a .data section in the normalized archive.
+
+The exact 16-byte target GUID sequence was searched in each of those 44 raw .data section files.
+
+Results:
+
+- Target GUID found in NvramPei .data at offset 0xE0, VA 0xFFCD4724.
+- Target GUID found in CmosPei .data at offset 0x20, VA 0xFFCF3D70.
+- No exact target-GUID byte sequence found in the .data sections of the other 42 current FV_BB PEI images.
+
+This is a bounded byte-scan result. It does not rule out a GUID assembled/copied at runtime, stored outside .data, supplied by another firmware volume, or referenced indirectly through a shared library/object.
+
+## Candidate triage: apparent slot +0x18 calls
+
+### PlatformInitPreMem
+
+Image SHA-256: f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4
+
+The seven apparent call [reg+0x18] sites are not evidence of PEI Services InstallPpi:
+
+- At 0xFFC94045, the receiver is derived from the IDTR using SIDT and an interrupt-vector lookup. This is an IDT/vector call path.
+- At 0xFFC94803, 0xFFC94E36, 0xFFC9666F, 0xFFC96F3A, 0xFFC97A72, and 0xFFC99D55, the calls use helper-returned interface objects and small status/selector arguments. No PEI Services table base or PPI descriptor construction was established.
+- The 0xFFC99D55 call passes 0x50000015 and a data pointer; it is an interface method call, not a proven InstallPpi.
+
+### SetupVariablePei
+
+Image SHA-256: 09c1554c2da6dfbc50fb53c644cf4b6045e81adc5d98ec0f7706a5e80056df52
+
+Its single call [edx+0x18] at 0xFFC91537 is reached after a SIDT-based interrupt-vector lookup, not through a recovered PEI Services table. It is not evidence of InstallPpi.
+
+### PlatformInitAdvancedPreMem
+
+Image SHA-256: 2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930
+
+Seven slot-+0x18 calls were inspected. The visible call sites obtain the receiver through helper 0xFFCA0DB4 and pass small numeric status/selector values (for example 0x53, 0x16E, 0x16D, 0x18D). No descriptor construction or PEI Services table base was established. Treat these as unrelated interface calls unless further evidence shows otherwise.
+
+## Current conclusion
+
+- Confirmed: NvramPei and CmosPei both consume the target AMI CMOS Access PPI via LocatePpi.
+- Confirmed: the inspected NvramPei InstallPpi publishes two different PPIs.
+- Confirmed: the inspected CmosPei InstallPpi publishes a different PPI, GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09.
+- Confirmed, bounded scan: the target GUID's exact bytes occur in the .data sections of only those two modules among the 44 current FV_BB IA-32 PEI images.
+- Not established: the provider of CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+## Next steps
+
+1. Inspect other PEI-capable firmware volumes, especially backup FV_BB, FV_BB_AFTER_MEMORY, and relevant FSP volumes, for the exact GUID and descriptor construction.
+2. Check whether the provider is in an image outside the current FV_BB IA-32 PEI set or whether it constructs the GUID dynamically.
+3. For each remaining plausible InstallPpi candidate, trace the PEI Services table pointer and the descriptor list rather than treating a raw slot-+0x18 call as proof.
+4. Only after a matching descriptor is identified should the provider be marked confirmed.

@@ -975,3 +975,8 @@ Key AML locations match exactly in both binaries: GNVS OperationRegion `0x98E0`;
 The unresolved external-method warning in iASL is a symbolic-disassembly limitation and does not affect the byte-for-byte validation of the emitted hexadecimal dump.
 
 **Detailed evidence:** [DSDT firmware comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).
+
+
+## 4.82 Reproducible DSDT changed-byte grouping tool (2026-12-27)
+
+Added `touchpad/tools/compare-dsdt-aml-bytes.py` (commit `b618c38`). It independently validates both iASL `-vt` listings against the BIOS and active DSDT binaries, then groups differing bytes and reports file offsets, AML-relative offsets, surrounding bytes, and the corresponding `-vt` row. The tool supports exact byte-to-disassembly correlation but is not an AML semantic parser. See the run command in the [DSDT comparison record](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).

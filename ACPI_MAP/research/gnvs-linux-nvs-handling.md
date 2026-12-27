@@ -240,3 +240,19 @@ The inspected DSDT/SSDT set contains one GNVS SystemMemory OperationRegion, thre
 This closes the current AML-side GNVS initialization search. The initial writer and initialization stage remain unknown; pre-OS firmware initialization is plausible but not proven. Do not continue broad GNVS/AML searches without new evidence such as a firmware image, an early-boot memory snapshot, or a newly identified writer.
 
 **Next investigation:** continue with the separate EC indexed SystemIO interface `PECM` at ports `0x72` / `0x73`. Keep its `IndexField` register map distinct from GNVS and from `RAMW`, whose SystemMemory base is read through the EC field `RAMB`.
+
+
+## 8. Later active DSDT and firmware-side GNVS allocation (2026-12-27)
+
+The address `0x73E67000` documented in this file belongs to the earlier runtime/DSDT snapshot inspected in the original Linux 7.3.8 investigation. A later active DSDT capture declares GNVS at `0x73E57000`, still with length `0x0D1A). Do not combine absolute addresses from these two snapshots as if the base were fixed.
+
+The firmware explanation is now available from the tracked `AdvancedAcpiDxe` image:
+- it calls the EFI Boot Services function at offset `0x28) with arguments matching `AllocatePages(AllocateMaxAddress, EfiACPIMemoryNVS, 1, &address)`;
+- stores the returned pointer in global `0xC4F8`;
+- zeroes `0xD1A` bytes;
+- recognizes the DSDT `GNVS` OperationRegion name and patches its address and length using the same pointer;
+- writes module data bytes `0xCB38` and `0xCB39` to GNVS offsets `0x40C` (`TPDT`) and `0x40D` (`TPDM`).
+
+This is direct firmware-side initialization evidence. The source values at `0xCB38/0xCB39` and their upstream origin remain unknown. The inspected Linux E820/EFI paths explain reservation and classification of ACPI NVS; they are not the writer of these GNVS touchpad bytes.
+
+See [AdvancedAcpiDxe GNVS allocation and touchpad-field writer](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md#advancedacpidxe-gnvs-allocation-and-touchpad-field-writer-2026-12-27).

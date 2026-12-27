@@ -4617,3 +4617,18 @@ The uploaded `touchpad/ami-cmos-interface-clusters-20261228.jsonl` contains 47 i
 **Not found in this scan:** A second AMI-compatible constructor that can be traced to an `InstallPpi` descriptor for `EFI_PEI_CMOS_ACCESS_GUID`. No new provider candidate is established. This remains a bounded negative result: the scanner only recognizes direct MOV writes in a 0x200-byte sliding address window and can miss copied templates, split initialization, helper-based writes, or descriptors assembled through other mechanisms.
 
 The target PPI publisher therefore remains **Unknown**. The CmosPei constructor is confirmed as a local adapter/fallback path, not evidence that CmosPei publishes the target PPI. The next useful path is to inspect PEIMs that may initialize or copy a descriptor/interface through helper routines and trace those objects into genuine PEI Services `InstallPpi` calls; do not repeat broad exact-GUID or generic offset scans.
+
+
+## Corrected PEI inventory coverage gap and rescan preparation (2026-12-28)
+
+A reconciliation of the corrected inventory `touchpad/pei-image-candidates-20261228.jsonl` against the earlier `all-pei-installppi-descriptors-v2-20261228.jsonl` found:
+
+- Corrected inventory: 191 source records, 152 unique image SHA-256 values.
+- Earlier descriptor candidate output: 261 rows, but only 108 unique image SHA-256 values.
+- Delta: 44 unique images (62 source records, including repeated current/backup FV copies) were not represented in the earlier candidate output.
+
+This is a scanner-coverage gap, not evidence that the 44 images contain InstallPpi publishers. Several are small stubs or FSP/TPM/crypto modules; others include ASUS/platform PEIMs and were not assumed irrelevant solely by name.
+
+Added `touchpad/tools/scan-pei-installppi-candidates-v2.py` to scan all unique images in the corrected inventory for IA32 PEI Services `InstallPpi` slot +0x18 and `ReInstallPpi` slot +0x1C. It recognizes direct indirect-call operands and a loaded-service-pointer-then-register-call form. The output remains a candidate list: service-table provenance, call target, and descriptor/object data flow must be validated. It does not claim coverage of arbitrary helper-mediated service wrappers or descriptor copies.
+
+**Next action:** run the scanner against the corrected inventory and upload `touchpad/pei-installppi-candidates-v2-20261228.jsonl`; reconcile new rows with the previously audited callers and inspect any genuinely new +0x18/+0x1C paths. Until that result is reviewed, the provider remains **Unknown**.

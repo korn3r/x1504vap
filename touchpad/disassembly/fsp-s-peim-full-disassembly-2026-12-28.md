@@ -38,3 +38,8 @@ The full caller offsets, descriptor flags, GUID pointers, and decoded GUIDs are 
 The target provider remains Unknown.
 
 | PchInitFspTgl | `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6` | Complete 1,453-line disassembly checked; no direct PEI Services slot-`+0x18` call pattern found. This is triage, not proof that the module cannot publish a PPI indirectly. |
+
+
+## Complete extracted FV_FSP_S PE32 inventory
+
+A corrected recursive scan of the extracted `FV_FSP_S.dump` tree returned 14 PE32 image bodies. The scan output, SHA-256 values, and paths were reconciled with the provider-search report. The next untriaged modules are HeciInit, HeciInitDxeFsp, PchInitDxeFsp, and SaInitDxeFsp. See the [provider-search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) for the complete inventory and evidence status.

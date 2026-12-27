@@ -421,3 +421,8 @@ Four unresolved `+0x18` sites in RomLayoutPei call methods on an interface obtai
 ### Usb4PlatformPei candidates resolved (2026-12-28)
 
 Both unresolved `+0x18` sites in Usb4PlatformPei are interface-method calls: one follows LocatePpi (`+0x20`) and the other operates on an existing interface object. They are not InstallPpi publishers. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#usb4platformpei-unresolved-candidate-check-2026-12-28).
+
+
+### FspS3Notify, S3Pei, CapsulePei, and CrbPei audited (2026-12-28)
+
+Eleven actual InstallPpi descriptors were traced across these four modules: seven in FspS3Notify, two in S3Pei, one in CapsulePei, and one in CrbPei. All decoded GUIDs are non-target. CrbPei's two other descriptors are NotifyPpi. S3Pei's interfaces are backed by runtime-allocated objects; see the detailed pointer clarification in the [provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#addressprovenance-clarification-for-this-audit).

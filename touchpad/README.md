@@ -491,3 +491,8 @@ Their full-image scan hits are isolated two-byte fragments from target GUID Data
 ### PlatformInitAdvancedPreMem / SiInitPreMemFsp fragment triage (2026-12-28)
 
 Partial GUID-field matches in both PEIMs were compared with their prior InstallPpi audits. PlatformInitAdvancedPreMem's reviewed descriptors and SiInitPreMemFsp's 13 static plus reviewed dynamic descriptor GUIDs remain non-target. Fragment hits do not form a demonstrated 16-byte GUID object or target InstallPpi call path; raw-body to instruction mapping remains incomplete for these hits. Neither module is promoted as a provider. [Detailed triage](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#platforminitadvancedpremem-and-siinitprememfsp-fragment-triage-2026-12-28).
+
+
+### PlatformInitPostMem InstallPpi-candidate reconciliation (2026-12-28)
+
+The 21 unresolved `+0x18` scan rows were reconciled against disassembly. Most are methods on interfaces returned by LocatePpi, not InstallPpi. One real PEI Services InstallPpi wrapper has four callers; three descriptor GUIDs decode as non-target, and one argument at `0x13688` remains unresolved. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#platforminitpostmem-unresolved-installppi-candidate-reconciliation-2026-12-28).

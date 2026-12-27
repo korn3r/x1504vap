@@ -1006,3 +1006,21 @@ The two template entries copied into the list are:
 The routine then builds additional state and calls `InstallPpi` with the allocated list. The static template itself does not contain AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The two entries' interface pointers are non-NULL and refer to module data; their full backing structures and any later modifications to the list still need tracing before the complete publication set can be stated.
 
 Current conclusion: this call site is a confirmed publisher of at least the two GUIDs above, neither of which is the target CMOS Access PPI. Continue tracing the allocation writes and the complete list count before excluding any dynamically appended entry or alternate path.
+
+
+### NvramPei InstallPpi list fully bounded (active FV_BB)
+
+Follow-up tracing of the descriptor allocation at `0xFFCD2C8E` corrects and completes the preceding partial interpretation.
+
+At `0xFFCD2CA5`–`0xFFCD2CB6`, the routine copies exactly two 12-byte descriptors to allocation offsets `0x00` and `0x0C`. It then sets the first descriptor's Interface field at allocation offset `0x08` to `allocation + 0x18` (`0xFFCD2CBE`). Thus, `allocation + 0x18` is the dynamically constructed interface for the first PPI; it is not a third descriptor and the subsequent 0x28-byte record traversal does not extend the PPI descriptor list.
+
+The two descriptors passed to InstallPpi at `0xFFCD301F` are therefore:
+
+1. Flags `0x00000010`; GUID `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` (`EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID`); interface pointer replaced with `allocation + 0x18`.
+2. Flags `0x80000010`; GUID `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`; interface pointer `0xFFCD4760`.
+
+The second descriptor has the PI `PPI_DESCRIPTOR_TERMINATE_LIST` bit set (`0x80000000`). It terminates the list after the second entry. The allocation's remaining bytes are backing storage for the first PPI's interface/context and related records, not additional PPI descriptors.
+
+The internal interface/context is initialized from `0xFFCD2CC1) onward. Its count and record fields are accessed through offsets such as `+0x08`, `+0x10`, `+0x88), `+0x8C), `+0x90), and `+0x94); the `0x28)-byte stride is for those internal records. The routine also creates a GUID HOB using GUID `C0EC00FD-C2F8-4E47-90EF-9C8155285BEC` at `0xFFCD2FB8). Neither this HOB GUID nor either installed PPI GUID is the target AMI CMOS Access PPI GUID.
+
+**Conclusion for this call site:** Confirmed publication is limited to the two descriptors above. Neither is `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The previous statement that a dynamically appended PPI descriptor might remain was too broad; the terminating second descriptor and the actual interface pointer assignment bound the list to two entries. This closes the active `FV_BB` NvramPei call at `0xFFCD301F) as a non-target publisher. It does not exclude a different provider elsewhere in firmware.

@@ -2060,3 +2060,45 @@ Classification:
 The 29 unique PE/TE image payloads enumerated from FV_BB_AFTER_MEMORY_WRAPPER have now been individually triaged in the provider-search workstream. Confirmed InstallPpi publications found among the reviewed images are recorded in the preceding module-specific sections. The exact target GUID literal scan across the wider 544-image archive remains a bounded negative: only the known CmosPei/NvramPei consumer copies were found. No provider has been identified.
 
 This is an inventory checkpoint, not proof that the target provider is absent. Remaining blind spots include runtime GUID construction/copy, GUIDs stored in PCD/HOB/configuration data, provider code outside the selected FV/image set, and indirect registration paths not resolved by static disassembly.
+
+## PcdPeim (FV_MAIN_WRAPPER): two confirmed InstallPpi lists
+
+Image SHA-256: a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d (TE, IA-32; metadata source path identifies PcdPeim). .data base: RVA 0x1700.
+
+### InstallPpi wrapper and callers
+
+- Helper at 0x157B recovers PEI Services using SIDT / [IDTR.Base - 4] and calls service slot +0x18 at 0x1597, forwarding the descriptor-list pointer supplied in ECX.
+- Two direct callers were identified:
+  - 0x580 passes descriptor-list pointer 0x1884.
+  - 0x58A passes descriptor-list pointer 0x1860.
+- Both calls are through the confirmed PEI Services InstallPpi wrapper, not ReInstallPpi.
+
+### First two-entry list at 0x1884
+
+| Descriptor | Flags | GUID pointer | Interface pointer | GUID |
+|---|---:|---:|---:|---|
+| 0x1884 | 0x00000010 | 0x1780 | 0x1790 | 06E81C58-4AD7-44BC-8390-F10265F72480 |
+| 0x1890 | 0x80000010 | 0x1700 | 0x1818 | 01F34D25-4DE2-23AD-3FF3-36353FF323F1 |
+
+The second descriptor carries PPI_DESCRIPTOR_TERMINATE_LIST, so the list ends after two entries.
+
+### Second two-entry list at 0x1860
+
+| Descriptor | Flags | GUID pointer | Interface pointer | GUID |
+|---|---:|---:|---:|---|
+| 0x1860 | 0x00000010 | 0x1730 | 0x189C | 4D8B155B-C059-4C8F-8926-06FD4331DB8A |
+| 0x186C | 0x80000010 | 0x1720 | 0x180C | A60C6B59-E459-425D-9C69-0BCC9CB27D81 |
+
+The second descriptor carries PPI_DESCRIPTOR_TERMINATE_LIST, so the list ends after two entries.
+
+### Distinction from ReInstallPpi
+
+- Separate helper at 0x15A0 calls PEI Services slot +0x1C (ReInstallPpi), not InstallPpi.
+- The PcdPeim image also contains other PPI service wrappers, including LocatePpi at 0x15C9.
+- The four decoded descriptors above are two confirmed InstallPpi lists passed at 0x580 and 0x58A. Do not conflate the InstallPpi wrapper at 0x157B with the ReInstallPpi wrapper at 0x15A0.
+
+Classification:
+- Confirmed: two InstallPpi calls, each passing a two-entry terminating descriptor list.
+- Confirmed: all four descriptors have non-NULL interface pointers.
+- Confirmed: all four GUIDs differ from target CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+- Not established: any relationship between these PCD-related PPIs and the AMI CMOS Access PPI.

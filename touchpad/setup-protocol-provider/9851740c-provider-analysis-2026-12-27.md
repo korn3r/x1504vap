@@ -799,3 +799,20 @@ The five unresolved v2-scan rows for `RomLayoutPei` are false positives from a P
 - **Confirmed:** four `+0x18` sites are post-LocatePpi interface-method calls, not InstallPpi.
 - **Observed:** the InstallPpi wrapper candidate at `0xFFFCE980` has no direct call xrefs in this image.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## Usb4PlatformPei unresolved-candidate check (2026-12-28)
+
+Both current-image unresolved rows are PPI consumer methods, not InstallPpi publishers:
+
+- At `0x309`, helper `0x77B` calls `0x797`, which recovers PEI Services and invokes slot `+0x20` (LocatePpi) with GUID pointer `0xE20`. The returned interface is then called through slot `+0x18` at `0x309`, with selector/token `0x18C`.
+- At `0x519`, the code calls `[ESI+0x18]` on an existing interface object after checking its state and invoking another interface method at `+0x10`.
+- The later fallback path at `0x32F` invokes PEI Services slot `+0x24`, not InstallPpi.
+
+Thus the scanner's two unresolved `+0x18` rows for Usb4PlatformPei are interface-method false positives. No target provider evidence was found.
+
+### Evidence classification
+
+- **Confirmed:** `0x309` is a method call on a LocatePpi-returned interface; `0x519` is also an interface-method call.
+- **Observed:** the inspected module path uses PEI Services LocatePpi and another PEI service, but no InstallPpi publication at these sites.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

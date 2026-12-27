@@ -364,3 +364,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI provider search — SbPei candidate validation (2026-12-27):** both apparent slot-`+0x18` calls in current and backup SbPei are object-vtable methods, not PEI Services InstallPpi. No InstallPpi slot call was identified in the inspected image. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - **AMI CMOS Access PPI provider search — PlatformVTdInfoSamplePei audit (2026-12-27):** current and backup images publish two PPIs with GUIDs `3DE0593F-6E3E-4542-A1CB-CBB2DBEBD8FF` and `2355A0A7-4C52-4B5B-96AC-E58E5EEC79C8`; both are non-target. Three other slot-`+0x18` candidates are object methods. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+- **AMI CMOS Access PPI provider search — S3Pei audit (2026-12-27):** current and backup S3Pei images publish two PPIs, GUIDs `61C68702-4D7E-4F43-8DEF-A74305CE74C5` and `268F33A9-CCCD-48BE-8817-86053AC32ED6`; both are non-target. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

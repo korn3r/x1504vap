@@ -4330,3 +4330,23 @@ The scanner was corrected in commit 8181e99c: generic IN/OUT through DX is no lo
 No image in the reviewed top-ranked rows is confirmed as the AMI CMOS Access PPI provider. In particular, SiInitPreMemFsp and IntelGraphicsPeim are not promoted based on whole-image slot aggregates or unrelated I/O. The current scan has not yet established a single initialized object with callable methods at the documented offsets and an InstallPpi descriptor referencing CCBF2786-CD6C-4308-BDFA-625870CEBF81.
 
 Evidence status: **Observed** broad slot-write and I/O instruction matches; **Rejected as CMOS evidence** the reviewed VGA, serial, reset-port, and dynamically derived unrelated I/O examples; **Unknown** provider. Next work should be function/object-level data-flow analysis around likely PEI interface initializers and their InstallPpi descriptors, not further ranking by whole-image counts.
+
+
+### Follow-up on the strongest contiguous slot-write cluster: SiInitPreMemFsp (2026-12-28)
+
+The whole-image scan's most convincing-looking local cluster is at `0xFFB52F67` in current SiInitPreMemFsp. It initializes a structure through ECX with a sequence of code pointers:
+- `[ECX+0x00] = 0xFFB52D60`
+- `[ECX+0x04] = 0xFFB52D7A`
+- `[ECX+0x08] = 0xFFB52D98`
+- `[ECX+0x0C] = 0xFFB52DB6`
+- `[ECX+0x10] = 0xFFB52DDA`
+- `[ECX+0x14] = 0xFFB52E01`
+- `[ECX+0x18] = 0xFFB52E1B`
+- `[ECX+0x1C] = 0xFFB52E39`
+- further entries continue through +0x38.
+
+The initializer is a helper at `0xFFB52F4F`, called from `0xFFB4EC87` with ECX=`EBX+0x4A8`; the caller subsequently stores that object address at `[EBX+0x498]`. This is a genuine contiguous private function table, unlike the aggregate hits from unrelated fields. However, it does **not** match the AMI `EFI_CMOS_ACCESS_INTERFACE` layout: the first DWORD at object offset +0 is itself a code pointer (`0xFFB52D60`), whereas the AMI contract requires the PEI Services pointer at +0 and Read/Write function pointers at +4/+8. No target GUID or InstallPpi descriptor is tied to this object in this call chain. It is therefore a useful negative control demonstrating why offset-only matching is insufficient, not a provider candidate.
+
+Another high-density cluster at `0xFFB50D4F` is already explained by the previously audited dynamic PPI descriptor/object initializer: it writes descriptor flags `0x80000010`, GUID pointer `0xFFBCE1D0`, and interface pointer `ECX+0x10`, then initializes a separate object whose first field is a function pointer. Its GUID is `9CA93627-B65B-4324-A202-C0B461764543`, already decoded as non-target. Do not count this as AMI CMOS Access.
+
+These checks further narrow the interpretation of the scan: contiguous stores can identify real method tables, but the object header, interface pointer, and publication descriptor must all agree before assigning an interface identity.

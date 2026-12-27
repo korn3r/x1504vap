@@ -74,3 +74,30 @@ Do not classify a module as provider based only on:
 - having an ASUS/SMM-related module name.
 
 No runtime protocol invocation, EC access, NVS write, or Windows experiment was performed.
+
+
+## First instruction-window review (2026-12-27)
+
+The uploaded disassembly output confirms that the heuristic call-site list contains false positives: several reported offsets are ordinary instructions or unrelated code, not calls through the candidate protocol-install slot. Examples include `AsusSampleSmmWrapperPkg+0x1629` (`mov ebx,0x1c`) and `NvramSmm+0x761E` (inside a PE/section parsing helper). Therefore, the scanner's candidate count and offsets must not be treated as verified call counts.
+
+### AsusIoSecInterface (FFS 476): highest-priority lead, not yet confirmed
+
+The following three instructions are genuine indirect calls through `[RAX+0xA8]` in the disassembly:
+- RVA `0x4B3`
+- RVA `0x15B4`
+- RVA `0x15FD`
+
+At all three sites, the code loads the second argument register `RDX` from global slot `[RIP+...] = 0x1A28`. The module's 3DDA GUID byte hit is at image offset `0x19A0`. The current output does not prove that the pointer stored at `0x1A28` resolves to `0x19A0`, nor that the indirect function at slot `+0xA8` is the standard `SmmInstallProtocolInterface` with the assumed argument layout. In particular, the visible values in `R8/R9` do not yet permit a safe ABI-level classification. The three calls therefore remain **candidate protocol registrations**, not confirmed installation of 3DDA.
+
+### Other inspected candidates
+
+- `GNVS` FFS 160: its `+0xA8` call at RVA `0x67A` passes a direct pointer to image data at RVA `0xE30`; existing analysis associates this module with the separate EXBU protocol. It is a useful control, not a 3DDA provider.
+- `AsusSetupVariableItem` FFS 471: the `+0xA8` call at RVA `0x3D1F` is real, but the current 0x80-byte window does not resolve its GUID argument.
+- `NvramDxe` FFS 402 and `NvramSmm` FFS 230: multiple scanner offsets are not actual install calls when checked against instruction boundaries. No 3DDA provider is established from these windows.
+- `GNVSmm` FFS 279, `AsusSampleSmmWrapperPkg` FFS 495, and `AsusSmmService` FFS 280: the reported offsets are not sufficient to classify a 3DDA registration; known separate protocol publications remain distinct.
+
+### Next narrow check
+
+Added [inspect-asus-iosec-3dda-candidate.sh](tools/inspect-asus-iosec-3dda-candidate.sh). It verifies the FFS 476 PE32 body SHA-256, dumps raw bytes around `0x1900–0x1A80`, and extracts disassembly references to globals `0x1A28`, `0x19A0`, `0x1A60`, and the three candidate call sites. Run it on Gentoo and upload the output as `touchpad/x1504-asus-iosec-3dda-detail.txt`.
+
+No runtime protocol invocation, EC access, NVS write, or Windows reboot is involved.

@@ -335,7 +335,7 @@ Scan scope and result:
 
 ### NvramPei hit: use is observed, provider is not
 
-The GUID occurs in the `NvramPei` TE image data at image VA `0xFF986750` (backup-copy disassembly; TE image SHA-256 `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`). At VA `0xFF984A52`, the code pushes this address as an argument and then calls a method through the already-held interface pointer at `[eax+0x68]` (call instruction at `0xFF984A57`).
+The GUID occurs in the `NvramPei` TE image data at image VA `0xFF986750` (backup-copy disassembly; TE image SHA-256 `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`). At VA `0xFF984A52`, the code pushes this address as the FileName argument to PEI Services `FfsFindFileByName()` at slot `+0x68` (call instruction at `0xFF984A57`). This is not a call through the AMI CMOS Access PPI interface.
 
 This is a real code reference to the GUID, but it is **not** a direct PEI Services `InstallPpi()` call in the inspected sequence. The interface type and the semantics of method offset `+0x68` have not been established. Consequently, this hit does not yet prove that `NvramPei` publishes PPI `CCBF2786-...`; it may be passing the GUID as data to an existing NVRAM-related interface method.
 
@@ -365,7 +365,7 @@ The raw .data section confirms:
 1. At 0xFF9843A4, NvramPei calls PEI Services slot +0x20 (LocatePpi) with GUID pointer 0xFF986724, i.e. AMI CMOS Access PPI. The returned interface is stored in the local at [ebp-0x8].
 2. On success, it invokes methods at interface offsets +0x04 and +0x08, passing the returned interface, a constant pointer 0x8238, and output/status locals. The exact method names are not yet established.
 3. A separate LocatePpi call at 0xFF98443B uses GUID pointer 0xFF986788, i.e. EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. On success, the returned interface is used through its method at offset +0x00 (consistent with the standard first method slot for GetVariable, although this firmware call's exact argument interpretation still needs full ABI reconstruction).
-4. In routine 0xFF984A1B, the AMI CMOS Access interface method at offset +0x38 is called first. Then method +0x68 is called with GUID pointer 0xFF986750 (NVRAM_NVAR_BB_DEFAULTS_FILE_GUID) and local input/output arguments. A further method at offset +0x40 is called with selector/operation value 0x19 and the preceding result. These are AMI-specific interface methods; their semantic names are not yet known.
+4. In routine 0xFF984A1B, the code recovers the PEI Services table pointer using SIDT and calls PEI Services slots +0x38, +0x68, and +0x40. These are FfsFindNextVolume(), FfsFindFileByName(), and FfsFindSectionData(), respectively. The GUID pointer 0xFF986750 (NVRAM_NVAR_BB_DEFAULTS_FILE_GUID) is passed as the FileName argument to FfsFindFileByName(); selector/section type 0x19 is passed to FfsFindSectionData(). These are PEI FFS services, not AMI CMOS Access PPI methods.
 
 ### Provider status
 
@@ -572,3 +572,15 @@ Therefore, the proximity of CreateHob and InstallPpi calls must not be used to i
 ### Next static step
 
 Trace the value pushed from `[esp+0x2C]` at `0xFFCD3017` back through the routine's entry stack layout and any descriptor initialization. Decode the descriptor's GUID and interface pointer only after establishing the pointer identity. Continue treating the AMI CMOS Access PPI provider as unresolved.
+
+
+## NvramPei PEI Services call attribution correction (2026-12-28)
+
+Correction to the earlier call attribution in this report: the calls at `0xFF984A36`, `0xFF984A57`, and `0xFF984A6D` use the PEI Services table recovered by the SIDT helper, not the AMI CMOS Access PPI interface.
+
+They map to:
+- slot `+0x38`: `FfsFindNextVolume()`;
+- slot `+0x68`: `FfsFindFileByName()`, with GUID `AF516361-B4C5-436E-A7E3-A149A31B1461` as the file-name argument;
+- slot `+0x40`: `FfsFindSectionData()`, with section type `0x19`.
+
+The confirmed target-PPI calls in NvramPei remain the interface methods at offsets `+0x04` and `+0x08` after the target `LocatePpi()` at `0xFF9843A4`. The previous classification of `+0x38`, `+0x68`, and `+0x40` as AMI CMOS Access PPI methods is retracted.

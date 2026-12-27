@@ -142,3 +142,6 @@ The PEI-only scan is now being expanded to all unique PE/TE images in the firmwa
 
 
 - Consumer-side trace advanced: current FV_BB CmosPei calls LocatePpi for the target at 0xFFCF25A7 (GUID pointer 0xFFCF3D70), then calls interface function pointers at offsets +0xB6 and +0xA2. It also publishes a separate PPI at 0xFFCF2557 with GUID pointer 0xFFCF3DDC and NULL interface field. NvramPei calls LocatePpi for the target at 0xFFCD239E (GUID pointer 0xFFCD4724), then calls interface offsets +0x04 and +0x08; lookup failure reaches an observed CF9 reset-request path. Method names/signatures remain unknown. Details are in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- CmosPei current/backup comparison completed: both variants contain the target GUID at .data offset 0x20 and call LocatePpi with it at two code sites. Both variants publish only a separate PPI (GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09) through the inspected InstallPpi call. The provider remains unidentified; see the detailed comparison in the [provider search report](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

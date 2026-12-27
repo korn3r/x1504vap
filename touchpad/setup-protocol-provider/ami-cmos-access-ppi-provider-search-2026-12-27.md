@@ -910,3 +910,37 @@ The report includes duplicate firmware variants (for example current and backup 
 Initial module grouping identifies candidates in both previously decoded publishers/consumers and additional modules. Relevant candidate-bearing modules include SetupVariablePei, PlatformInitPreMem, PlatformInitAdvancedPreMem, PlatformInitPostMem, NvramPei, CmosPei, AsusModuleToIntPeiWrapper, AsusBiosPeiCrashFree, RomLayoutPei, and others. Presence in this list alone does not establish publication of the AMI CMOS Access PPI.
 
 Next step: validate call-site provenance and descriptor arguments, prioritizing modules with plausible CMOS/NVRAM/AMI service responsibilities and excluding known non-target descriptors. Continue to treat the AMI CMOS Access PPI provider as Unknown until an InstallPpi descriptor resolving to CCBF2786-CD6C-4308-BDFA-625870CEBF81 is demonstrated.
+
+
+### First descriptor-level validation of additional candidate modules
+
+The candidate JSONL was inspected against image sections and descriptor contents. These are validated non-target InstallPpi publications:
+
+1. AsusModuleToIntPeiWrapper (SHA-256 430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1)
+   - Call site: 0xFFCFCFE1; PEI Services pointer is passed as the second argument and descriptor address 0xFFCFD3E8 as the first argument.
+   - Descriptor at .data offset 0x54; flags 0x80000010.
+   - GUID pointer 0xFFCFD3A4 resolves to .data offset 0x10 and GUID 6865994F-0901-48E3-8E40-E5AA238BF3E6.
+   - Interface pointer 0xFFCFD3D4.
+   - Not the target AMI CMOS Access PPI.
+
+2. AsusBiosPeiCrashFree (SHA-256 e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615)
+   - Call site: 0xFFD03C79; the code pushes descriptor 0xFFD04664 and PEI Services pointer before calling [PEI Services +0x18].
+   - Descriptor at .data offset 0x7C; flags 0x80000010.
+   - GUID pointer 0xFFD04638 resolves to .data offset 0x50 and GUID E65A5D44-C187-4D97-85D7-19A79C427F10.
+   - Interface pointer 0xFFD0469C.
+   - Not the target AMI CMOS Access PPI.
+   - A separate candidate at 0xFFD03E77 is not classified as InstallPpi: it has a different argument pattern and must not be conflated with the confirmed call above.
+
+3. RomLayoutPei (SHA-256 1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09)
+   - Call site: 0xFFFCD673; descriptor address 0xFFFD342C.
+   - Descriptor at .data offset 0x110; flags 0x80000010.
+   - GUID pointer 0xFFFD33DC resolves to .data offset 0xC0 and GUID 17EE496A-D8E4-4B9A-94D1-CE8272300850.
+   - Interface pointer is NULL.
+   - This is the already observed IsSecRecoveryPEI GUID, not the target.
+
+4. StatusCodePei (SHA-256 82fcefe6c89f5e401745acc19bf66d8a279c52d19e327515e3fef1d1b3a74dbb)
+   - Three calls at 0xFFFD9B2B, 0xFFFD9B3B, and 0xFFFD9B46 pass descriptors 0xFFFDBDF4, 0xFFFDBE00, and 0xFFFDBEE4 to the PEI Services table.
+   - Decoded descriptor GUIDs: 36232936-0E76-31C8-A13A-3AF2FC1C3932; 0065D394-9951-4144-82A3-0AFC8579C251; 229832D3-7A30-4B36-B827-F40CB7D45436.
+   - None matches the target AMI CMOS Access PPI.
+
+These results demonstrate why slot-offset matches need descriptor-level validation. None of the four inspected publishers establishes the target PPI provider. Current provider status remains Unknown.

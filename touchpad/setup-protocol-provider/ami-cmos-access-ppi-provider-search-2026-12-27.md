@@ -3178,3 +3178,65 @@ Two nearby descriptors at 0x37A18 and 0x37A24 are passed to wrapper 0x1B0C5, not
 - Confirmed: all nine static and four dynamic InstallPpi descriptor paths observed in SiInitFsp resolve to GUIDs other than the target.
 - Confirmed: decoded CpuMpPei and CpuFeaturesPei descriptors are also non-target.
 - Unknown: provider of AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81 remains unidentified. These negative results apply to the audited callsites and do not prove the provider is absent from firmware.
+
+
+## Additional FV_FSP_S PEIM audits — 2026-12-28
+
+### FspInit
+
+Image SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+
+The PEIM contains an InstallPpi wrapper at offset `0xD87`; it recovers the PEI Services pointer using SIDT / `[IDTR.Base - 4]` and dispatches through slot `+0x18`. Five descriptor registrations were resolved from the callers and the `.data` image:
+
+| Caller offset | Descriptor | Construction | GUID pointer | Decoded GUID |
+|---:|---:|---|---:|---|
+| `0x6F6` | `0x4B74` | Static | `0x48D0` | `8F9D4825-797D-48FC-8471-845025792EF6` |
+| `0x7BE` | Dynamic allocation | Flags and GUID pointer written at `0x7AB-0x7B7` | `0x4B00` | `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` |
+| `0x875` | `0x4B8C` | Static | `0x4800` | `4EABCD09-43D3-4B4D-B73D-43C8D9899905` |
+| `0x888` | `0x4B68` | Static | `0x4780` | `9E9F374B-8F16-4230-9824-5846EE766A97` |
+| `0x8D0` / fallback `0x918` | `0x4B80` | Static | `0x4AA0` | `1A266768-FD43-4E18-A88A-35C794C3910E` |
+
+The dynamic descriptor at `0x7AB` is initialized with flags `0x80000010`; the static descriptors above also carry the PPI descriptor flag `0x80000010`. The two additional calls at `0x8E8` and `0x8F7` use the helper that dispatches through PEI Services slot `+0x24` (NotifyPpi), not InstallPpi; they are excluded from the publication table.
+
+All five InstallPpi GUIDs differ from target `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### FspEndOfPei2Peim
+
+Image SHA-256: `60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313`.
+
+- The wrapper at offset `0x285` calls PEI Services slot `+0x18` at `0x2A5`.
+- Descriptor address: `0x2D0`; flags: `0x80000010`; GUID pointer: `0x2C0`; interface: NULL.
+- GUID bytes at `0x2C0`: `81 83 91 22 18 D0 7C 4D 9D 62 F5 A5 70 1C 66 80`.
+- Decoded GUID: `22839181-D018-4D7C-9D62-F5A5701C6680`.
+
+This is a confirmed InstallPpi publication, but not the target PPI.
+
+### FspNotifyPhasePeim
+
+Image SHA-256: `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb`.
+
+The helper at offset `0x400` recovers the PEI Services pointer and calls slot `+0x18) at `0x41C`. Five call paths pass the following static descriptors:
+
+| Caller offset | Descriptor | GUID pointer | Decoded GUID |
+|---:|---:|---:|---|
+| `0x3AF` | `0x704` | `0x6A0` | `CD167C1E-6E0B-42B3-82F6-E3E906199810` |
+| `0x3C7` | `0x710` | `0x6B0` | `605EA650-C65C-42E1-BA80-91A52AB618C6` |
+| `0x577` | `0x6E8` | `0x670` | `BD44F629-EAE7-4198-87F1-39FAB0FD717E` |
+| `0x577` (alternate branch) | `0x6DC` | `0x660` | `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` |
+| `0x58A` | `0x6D0` | `0x690` | `30CFE3E7-3DE1-4586-BE20-DEABA1B3B793` |
+
+Each descriptor has flags `0x80000010` and a NULL interface field. All five GUIDs are non-target. The module also contains separate PEI service paths; they must not be conflated with these InstallPpi registrations.
+
+### SaInitFsp
+
+Image SHA-256: `65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5`.
+
+The inspected `.text` contains no PEI Services slot-`+0x18` call. Its three descriptor-shaped records at `0x660`, `0x670`, and `0x680` use flags `0x80000020`, consistent with NotifyPpi descriptors rather than PPI publication. No InstallPpi publisher is established from this image.
+
+### Updated status
+
+- Confirmed: FspInit publishes five non-target PPIs.
+- Confirmed: FspEndOfPei2Peim publishes GUID `22839181-D018-4D7C-9D62-F5A5701C6680`, not target.
+- Confirmed: FspNotifyPhasePeim publishes five non-target PPIs.
+- Observed: SaInitFsp has three NotifyPpi-shaped records and no confirmed InstallPpi call in the inspected disassembly.
+- Unknown: the provider of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81` remains unidentified.

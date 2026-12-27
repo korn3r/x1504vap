@@ -501,3 +501,38 @@ The same CmosPei image also has a different `call [edx+0x18]` at `0xFFCF2B05`; i
 ### Next static step
 
 Decode the bytes at CmosPei image VA `0xFFCF3DDC` using the archived object bytes and the PE/TE section mapping. Then audit the 76 call-shaped matches by checking the table base and descriptor argument sequence, prioritizing modules with direct `call [reg+0x18]` patterns whose base is loaded from the PEI Services pointer. Search for descriptor GUID pointers equal to `CCBF2786-...` or dynamically constructed/copied equivalents. Do not treat raw `+0x18` counts as publication counts.
+
+
+## FV_BB CmosPei publication candidate GUID decoded (2026-12-27)
+
+The raw `.data` section for the FV_BB `CmosPei` TE image (SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`) was inspected at the descriptor's GUID pointer.
+
+Section mapping:
+- `.data` virtual address: `0x1CA0`;
+- image base: `0xFFCF20B0`;
+- runtime image VA of `.data` start: `0xFFCF3D50`;
+- descriptor GUID pointer: `0xFFCF3DDC`;
+- offset within raw `.data` section: `0x8C`;
+- raw section file: `sections/01_.data.bin`.
+
+The 16 bytes at `.data+0x8C` are:
+
+`F4 93 6A 5A 07 29 34 4A BD 11 6C A8 A0 95 9E 09`
+
+Decoded as an EFI GUID (little-endian first three fields):
+
+`5A6A93F4-2907-4A34-BD11-6CA8A0959E09`
+
+The disassembly confirms that this is the GUID pointer supplied in the descriptor passed to PEI Services slot `+0x18` at VA `0xFFCF2557`. It is **not** the requested AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+### Evidence update
+
+- **Confirmed:** the inspected CmosPei call is an InstallPpi-shaped PEI Services call with descriptor flags `0x80000010`.
+- **Confirmed:** its descriptor GUID is `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`.
+- **Confirmed:** this descriptor does not publish the target AMI CMOS Access PPI GUID.
+- **Unknown:** semantic name of GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09`, and whether another CmosPei path or another FV_BB PEI module publishes `CCBF2786-...`.
+- **Not established:** the AMI CMOS Access PPI provider.
+
+### Next static target
+
+Continue with the FV_BB PEI publication-shaped candidates, prioritizing `NvramPei` at VA `0xFFCD301F` and the candidates in `PlatformInitPreMem` / `PlatformInitAdvancedPreMem`. Validate that each candidate's service-table base is the PEI Services pointer and decode the descriptor GUID argument before assigning provider status.

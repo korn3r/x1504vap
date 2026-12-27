@@ -1075,3 +1075,12 @@ The same AsusWmiAtkDxeSmmCoreBin image registers AsusSmmService callback key (0x
 A separate root-scope \ASMI writes SMCM=0xCE; it is not \_SB.ASMI. The root DBGR call to ASMI(0xCF) is a separate path. The code after ANVI's unconditional Return(0xFFFFFFFE) is unreachable. No ECW2 0xFE0D0700 or ECXT command 0xC1 access has been identified in this MWGF/SMI-0xAB path.
 
 **Detailed evidence:** [ASUS SMM dispatcher and WMI/ATK analysis](../../touchpad/smm-info-embedded-pe-candidate-2026-12-27.md) and [ASUS SMI 0xAA/0xAB callback research](../research/asus-smm-fanoverboost.md).
+
+
+## 4.87 ASUS 3DDA SMM protocol provider scan (2026-12-27)
+
+The full extracted-tree scan found GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` in 45 file representations (including nested/duplicate representations), scanned 310 unique PE32 images, and identified 216 heuristic protocol-install call candidates. No provider is confirmed: call-slot matches must be resolved to their actual GUID arguments. Relevant GUID-bearing candidates include AsusIoSecInterface (FFS 476), AsusSetupVariableItem (FFS 471), NvramDxe (FFS 402), NvramSmm (FFS 230), and AsusSampleSmmWrapperPkg (FFS 495). Control cases show GNVSmm's SMM install call publishes the separate EXBU protocol GUID 61769861-... and AsusSmmService publishes 857C1E41-..., not 3DDA.
+
+Added a targeted read-only disassembler that verifies candidate module SHA-256 values and extracts wider instruction windows around install calls: [disassemble-3dda-install-candidates.sh](../../touchpad/tools/disassemble-3dda-install-candidates.sh). Raw scan output: [x1504-asus-smm-protocol-provider-scan.txt](../../touchpad/x1504-asus-smm-protocol-provider-scan.txt). Detailed interpretation: [3DDA protocol provider scan](../../touchpad/asus-smm-protocol-provider-scan-2026-12-27.md).
+
+**Next:** reconstruct EFI install-call arguments and compare each referenced GUID to 3DDA. This is static Linux-side work only; no Windows reboot, runtime protocol invocation, or EC/NVS write is needed.

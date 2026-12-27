@@ -2918,3 +2918,33 @@ Classification:
 - Unknown: whether an indirect or external mechanism invokes this helper.
 - Not established: any PPI descriptor published by UfsPciHcPei; no GUID can be attributed to this wrapper without evidence of an invocation and its descriptor argument.
 - Not established: UfsPciHcPei publishes the target AMI CMOS Access PPI.
+
+
+## Remaining scanner candidates: PlatformInfoPei, TcgPlatformSetupPeiPolicy, CapsuleX64, and Volume Top File (2026-12-27)
+
+### PlatformInfoPei
+- Current FV_BB image SHA-256: `e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad`.
+- Candidate at `0xFFC924F0` calls [EAX+0x18] after helper `0xFFC9274E`.
+- Helper `0xFFC92765` recovers the PEI Services pointer and calls slot `+0x20` at `0xFFC9278C` (LocatePpi), returning an interface pointer.
+- Therefore `0xFFC924F0` is a method call on the located interface, not InstallPpi.
+
+### TcgPlatformSetupPeiPolicy
+- Current FV_BB image SHA-256: `98c64dc90ca55f36d46800ab7c52c1160d640d169cc79f83b7ce183950bf3ee1`.
+- Candidate at `0xFFCC905A` follows helper `0xFFCC90CB`; helper `0xFFCC90E2` calls PEI Services slot `+0x20` at `0xFFCC9109` (LocatePpi). The subsequent [EAX+0x18] is a method call on the returned interface.
+- Candidate at `0xFFCC90C1` loads EAX from [EBX] and calls [EAX+0x18], another object-vtable method call.
+- Backup image SHA-256 `c748eb578d5625426990554de3d02b52a3da2bd0a357adede1f0a88f26d6f1c7` shows the same relocated patterns.
+
+### CapsuleX64
+- Current FV_BB image SHA-256: `5ae64eeb2dee3ab9dfd2888e1b803ed7a8fc0f0976288dc89169d8ba7a8c424a`.
+- Candidate calls at `0xFFCD7B04` and `0xFFCD7B55` use [RAX+0x30] with RCX=RDI (This) and data in RDX. Nearby calls use vtable offsets +0x38, +0x40, and +0x48 with the same object receiver.
+- These are object-interface calls, not PEI Services InstallPpi calls. The backup image SHA `d31973a1d00650dba1bee005743710a8e56d9bc09894736e9ac0b001be41e06d` preserves the same call pattern.
+
+### Volume Top File
+- Backup FV_BB1 image SHA-256: `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`.
+- Candidate at `0xFFFFBD5C` is a load from structure field [EBX+0x18]; the later indirect call at `0xFFFFBD78` uses a callback value loaded from the stack. This is not a PEI Services table call.
+
+Classification:
+- Confirmed: PlatformInfoPei and TcgPlatformSetupPeiPolicy candidates are object methods on interfaces obtained through LocatePpi or an object vtable.
+- Confirmed: CapsuleX64 candidates are object-vtable methods with RCX=This, not PEI Services calls.
+- Confirmed: Volume Top File candidate is a structure-field read followed by a callback call, not a PEI Services table operation.
+- Not established: any of these four modules publishes target AMI CMOS Access PPI.

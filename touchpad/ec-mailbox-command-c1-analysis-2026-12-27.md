@@ -223,3 +223,16 @@ The FFS Raw section containing the scan's four ECW2 address hits has now been id
 This upgrades the FFS object's DSDT identity from Inferred to **Confirmed**. The DSDT contains the four ECW2 OperationRegion declarations listed in Section 6 of the firmware scan report. The SHA differs from the previously recorded original DSDT hash prefix d7550dfc, so byte-for-byte identity has not been established.
 
 This is corroborating AML evidence only. It does not reveal the ECW2 command consumer or command-0xC1 implementation.
+
+
+## 14. Selected SMM disassembly follow-up (2026-12-27)
+
+A focused search of eleven selected BIOS 315 SMM/firmware modules found no literal `0xFE0D0700` reference and no `ECW2` / `ECXT` identifiers in their disassembly text.
+
+The apparent `0xC1` hit in `AsusWmiAtkDxeSmmCoreBin` is a byte inside a 16-byte GUID-shaped object assembled on the stack: `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`. It is not evidence of an EC command dispatch. Likewise, the `0x9600` comparison in `AsusSmmService` is a masked structure-field test at offset `+0x23`, with no established ECW2/C1 relationship.
+
+The existing ECW1 accessor in `AsusSampleSmmWrapperPkg` remains unrelated to the ECW2 mailbox consumer. The selected-module search is not exhaustive and does not exclude undisassembled firmware, indirect address construction, or the EC's own firmware.
+
+Detailed module inventory, instruction offsets, and evidence boundaries: [ECW2 / command 0xC1 SMM handler search](ecw2-c1-smm-handler-search-2026-12-27.md).
+
+**Current conclusion unchanged:** the ECW2 consumer and command-`0xC1` implementation remain unidentified. Continue with static search across the broader extracted firmware; do not write directly to EC RAM or the ECW2 mailbox.

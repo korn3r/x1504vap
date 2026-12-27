@@ -303,3 +303,10 @@ See provider-search report for call-site addresses and evidence qualifications.
 - AmiTpm20PlatformPei separately registers NotifyPpi descriptor 0xD560 via slot +0x24.
 - Published GUID is not the target AMI CMOS Access PPI.
 See provider-search report for exact data offsets and caller context.
+
+### CryptoPPI and PEIM inventory checkpoint
+
+- CryptoPPI SHA 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571: confirmed GetHobList (+0x30) and LocatePpi (+0x20); apparent +0x18 call is an interface method, not InstallPpi. No confirmed InstallPpi publication identified.
+- The 29 unique PE/TE image payloads from FV_BB_AFTER_MEMORY_WRAPPER have been triaged in the provider-search workstream. No target AMI CMOS Access PPI publisher identified.
+- Exact target GUID literal scan across the wider 544-image archive remains a bounded negative, not proof of provider absence. Dynamic GUID construction/copy and PCD/HOB/configuration-mediated registration remain open.
+See provider-search report for module-by-module evidence and limits.

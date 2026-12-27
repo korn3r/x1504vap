@@ -4017,7 +4017,7 @@ The full InstallPpi wrapper call inventory has been reconciled. The wrapper at R
 | `0xEB3E` | dynamically allocated 12-byte descriptor | `0x13230` | `[ESP+0x30]` value | `5F252C18-1781-4290-A7B6-FD99634C6A8A` |
 | `0x3922` | static descriptor `0x13688` | `0x131B0` | `0x13670` | `562FA1C8-55EE-4E2F-91CA-8D8450032F0E` |
 
-Raw `.data` bytes confirm the three GUID values. The `0x392C` and `0x3936` calls are separate calls to the wrapper at `0x680`, not further InstallPpi registrations. The adjacent records at `0x13664` and `0x1367C` are NotifyPpi-shaped records, not additional InstallPpi descriptors.
+Raw `.data` bytes confirm the three GUID values. The `0x392C` and `0x3936` calls target the separate wrapper at `0x680`, which invokes PEI Services slot `+0x24` (NotifyPpi). They register the separate NotifyPpi records at `0x13664` and `0x1367C`, not additional InstallPpi descriptors.
 
 Classification:
 - **Confirmed:** PlatformInitPostMem publishes the three non-target InstallPpi GUIDs listed above.

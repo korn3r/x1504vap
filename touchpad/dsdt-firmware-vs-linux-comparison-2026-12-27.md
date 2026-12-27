@@ -446,3 +446,18 @@ The existing disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `AcpiTabl
 ### EXBU allocation and EndOfDxe patch (2026-12-27)
 
 The 75-byte EXBU OperationRegion is now directly tied to the `AsusGnvsVariable` auxiliary NVS protocol. The `GNVS` and `GNVSmm` modules allocate a 0x4B-byte `EfiACPIMemoryNVS` block, populate fields including `CCNM` (+0x0D) and `ACPF` (+0x13), store its pointer in the volatile `AsusGnvsVariable` variable, and publish it via protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. Their EndOfDxe callbacks locate the DSDT through `EFI_ACPI_SDT_PROTOCOL`, find the AML `OperationRegion (EXBU,...)` opcode/name, patch its address and length to the allocated buffer/0x4B, and recompute the DSDT checksum. The active DSDT EXBU base `0x73EFEF98` and length `0x4B` match this mechanism. Detailed field-level mapping and consumers: [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+### Raw AML byte-difference map and current GNVS address (2026-12-27)
+
+A privileged raw-binary comparison was repeated using the active DSDT captured from `/sys/firmware/acpi/tables/DSDT` and the firmware FFS DSDT body. Both are 704,976 bytes. The active SHA-256 is `53a78107051f6fa66e047824e76cc4589afca787b37cf531df10bc14087c48bb`; the firmware SHA-256 is `c2b301164a758b04ca5567730e0a6557d832430253d9c3502ce9655b0836e842`. There are 68 differing byte positions in total: one DSDT checksum byte and 67 AML-body bytes. AML-relative offsets are table offsets minus the 36-byte ACPI header.
+
+The AML differences are clustered at AML-relative offsets: `0x9451`, `0x9457`, `0x948C–0x948F`, `0x9496–0x9499`, `0x94A0`, `0x94AC`, `0x94B2`, `0x94B8`, `0x94CC–0x94CF`, `0x94D6–0x94D7`, `0x98C5–0x98C7`, `0x98C9–0x98CA`, `0xBEAD–0xBEAF`, `0xBEB6–0xBEB7`, `0xBF48`, `0xBF61–0xBF62`, `0xBF69–0xBF6B`, `0xBF84–0xBF86`, `0xBF8D–0xBF8E`, `0xF42B–0xF42D`, `0xF434–0xF435`, `0x100B7–0x100BA`, `0x100C1–0x100C2`, `0x944D9–0x944DE`, `0x949A8–0x949AB`, and `0xA26D0–0xA26D6`. The complete byte values are preserved in the user's raw comparison output; exact AML-object attribution for every remaining cluster is pending.
+
+The active DSDT encodes GNVS SystemMemory base `0x73E57000` and length `0x0D1A` at AML-relative offsets `0x98C5–0x98CA`. The firmware template has placeholder values at those positions (`0xFFFF0000` and `0xAA55`). The active base lies inside the kernel-reported ACPI NVS reservation `0x73E11000–0x73EFEFFF`. The DSDT itself is reported by the kernel at `0x73D5C000`, length `0x0AC1D0`.
+
+This current active-table result supersedes the older runtime note that placed GNVS at `0x73E67000` for purposes of describing this boot. The older address is also within the broad ACPI NVS reservation, but neither `/proc/iomem` nor the DSDT reservation log identifies it as GNVS. Its provenance remains unresolved; do not silently reuse it as the current GNVS base.
+
+Other active SystemMemory mappings include PPIM/PPIL `0x73EFEC98/0x1C`, SANB/SANL `0x73EFE598/0x1BC`, TPNB/TPNL `0x73E5D000/0x3F`, CNVB/CNVL `0x73CE8000/0x20`, SBNV `0x73E5E000/0x08`, PNVA `0x73EFE198/0x37A`, ABNV `0x73E42000/0x16`, and EXBU `0x73EFEF98/0x4B`. EXBU's EndOfDxe patch mechanism is independently established in [the auxiliary NVS analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+The raw comparison confirms the active values but does not by itself identify the writer or exact firmware phase. The next static step is an AML-offset-aware listing/disassembly for both binaries to correlate the remaining groups (especially `0x9451–0x94D7`, `0xBF48–0xBF8E`, and `0x949A8–0x949AB`) with their containing AML objects. The checksum byte at table offset `0x09` is not an AML change.

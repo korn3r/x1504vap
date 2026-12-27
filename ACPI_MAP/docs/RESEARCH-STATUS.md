@@ -925,3 +925,9 @@ The EXBU Field layout includes `BTDP` at offset `0x1A`, followed by `TPME` at of
 The `GNVS` image (FFS file 160, PE entrypoint RVA 0x370) and `GNVSmm` image (FFS file 279, PE entrypoint RVA 0x1290, with an MM dependency section) both implement the 75-byte EXBU NVS publisher: allocate/initialize the block, write the volatile `AsusGnvsVariable` pointer, install custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`, and register an EndOfDxe callback to patch the DSDT EXBU OperationRegion and checksum. The `GNVSmm` SMM-side path also reads the variable and installs the SMM protocol instance. Dispatch order, whether both DXE protocol instances become installed, and which buffer is reflected by the final active DSDT EXBU address remain unknown.
 
 **Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+## 4.78 Additional EXBU consumers and field map (2026-12-27)
+
+Further exact-GUID scans found `AsusIoSecInterface`, `AsusSampleDxeWrapperPkg`, and `AsusSampleSmmWrapperPkg` consuming the shared EXBU protocol. `AsusIoSecInterface` writes `WLDP` (+0x19) and `BTDP` (+0x1A); the two sample wrapper modules set `KBLC` (+0x17) to 0x80 and `KBLV` (+0x18) to 1. This supplements the earlier mappings: `FSMI` (+0x0E)/`ALPR` (+0x0F), `EDID` (+0x1F), `WNVA–WNVD` (+0x23–+0x2F), and `AII0/AII1` (+0x37/+0x3B). The field `TPME` is at +0x1B and is read by AML, but no direct writer to +0x1B was found in the currently scanned protocol consumers. The negative result is bounded to those scanned modules.
+
+**Detailed evidence:** [ASUS auxiliary NVS protocol and EXBU mapping](../../touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).

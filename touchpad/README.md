@@ -196,3 +196,5 @@ The existing GitHub disassemblies for `GNVS`, `GNVSmm`, `AsusGlobalVariable`, `A
 The `GNVS` firmware module allocates a separate 75-byte `EfiACPIMemoryNVS` block and publishes its pointer through the volatile `AsusGnvsVariable` UEFI variable and custom protocol GUID `61769861-AE63-4DCE-8D48-2DA831A4B53C`. Multiple ASUS WMI/SMM modules consume this pointer and access fields in the block. This is distinct from the 0xD1A-byte DSDT GNVS region; no direct TPDT/TPDM mapping is established. See [auxiliary NVS protocol analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
 
 The `EXBU` OperationRegion is now directly mapped to the 75-byte `AsusGnvsVariable` auxiliary NVS buffer and its shared DXE/SMM protocol. See [auxiliary NVS protocol and EXBU mapping](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+Both `GNVS` (FFS file 160) and `GNVSmm` (FFS file 279, MM dependency section) contain this EXBU publisher logic. Which instance supplies the final active EXBU pointer remains a dispatch-order question.

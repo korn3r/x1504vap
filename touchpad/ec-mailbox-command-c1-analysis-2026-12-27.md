@@ -158,3 +158,33 @@ The source therefore shows per-transaction mutual exclusion, but it does not hol
 The confirmed Windows behavior remains: two identical successful DEVS(0x00100013, 2) calls toggled touchpad input OFF and then ON. The static AML path explains that each call enters SPTP(2) and, on supported OSYS, stages the same eleven-byte block before issuing C1. It is not yet independently proven that all twelve mailbox transactions completed successfully during either runtime toggle.
 
 **Next static target:** inspect the exact WMNB.DEVS return path and all AML call sites of SPTP; then continue the firmware search for the ECW2 mailbox consumer. No additional Windows experiment is required for this control-flow finding.
+
+
+## 10. Full DSDT cross-reference audit (2026-12-27)
+
+The complete checked-in DSDT (4,972,944 characters) was searched for SPTP calls, direct WRAM writes beginning at 0x0470, and ECXT calls whose command argument is the literal 0xC1.
+
+### 10.1. SPTP call-site count and caller return path
+
+Exactly one SPTP call site was found in the DSDT: ATKD WMNB dispatch at line 142272. For Device_ID 0x00100013, the dispatcher calls SPTP(IIA1) and then unconditionally returns One (lines 142270–142273). The SPTP body itself has no explicit Return statement (lines 145499–145521).
+
+This means the AML caller does not receive a status derived from SPTP, WRAM, or ECXT. The DEVS dispatch returns One after the SPTP call even though SPTP discards all lower-level transaction results. This is a static control-flow fact; it does not mean every EC transaction succeeded.
+
+### 10.2. Complete literal ECXT(0xC1) call-site inventory
+
+Four literal call sites were found:
+
+| DSDT line | Caller | Length argument | Buffer staging |
+|---:|---|---:|---|
+| 135844 | C1MD(count, buffer) | Arg0 | Writes Arg0 bytes sequentially from 0x0470 |
+| 143450 | EC Query _Q14 | 0x04 | Four bytes at 0x0470–0x0473 |
+| 143458 | EC Query _Q14 | 0x07 | Seven bytes at 0x0470–0x0476 |
+| 145518 | ATKD SPTP(2) | 0x0B | Eleven bytes at 0x0470–0x047A |
+
+A literal WRAM(0x0470, ...) search found only the two _Q14 payloads and the SPTP payload. C1MD uses a variable address initialized to 0x0470, so its writes are not captured by that literal-address search. The complete DSDT contains the C1MD method definition, but no invocation of C1MD was found.
+
+### 10.3. Interpretation boundary
+
+The checked-in DSDT therefore exposes three active-looking AML call paths to command C1: two sequential payload submissions in _Q14 and one in SPTP(2), plus an unreferenced generic C1MD helper. All three use a length argument matching the number of staged bytes. This strengthens the buffer-plus-length interpretation of C1, but still does not identify the ECW2 command consumer or the meaning of any payload.
+
+The full cross-reference also means there is no second direct SPTP caller in this DSDT to investigate. The next firmware-side work should focus on the C1 mailbox consumer and the EC implementation, rather than looking for another AML touchpad path.

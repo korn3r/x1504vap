@@ -358,3 +358,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI provider search — FspS3Notify audit (2026-12-27):** current and backup FspS3Notify images register the same seven terminating PPI descriptors; all seven GUIDs are decoded and non-target, with NULL interfaces. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - **AMI CMOS Access PPI provider search — NbPei audit (2026-12-27):** current and backup NbPei images publish one terminating descriptor with GUID `71A8917B-0891-4E27-8A73-A9B334840393` and NULL interface. The other apparent slot-`+0x18` candidate examined is an object method, not InstallPpi. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+- **AMI CMOS Access PPI provider search — PeiCore audit (2026-12-27):** current and backup FV_FSP_M PeiCore images contain four InstallPpi publications; all four GUIDs are decoded and non-target. ReInstallPpi/LocatePpi/NotifyPpi wrappers and an object-method false positive were separated. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

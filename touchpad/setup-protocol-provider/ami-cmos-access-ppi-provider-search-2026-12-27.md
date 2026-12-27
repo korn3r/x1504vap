@@ -3902,3 +3902,34 @@ Updated `touchpad/tools/decode-pei-installppi-descriptors.py`:
 Script commits: `b0d9b37508b785cf18b7533687d11bd5a064dc54` (stack-slot support), `58400fbe17351530433e46793e54969cd31e2025` (complete descriptor-list walking), and `b89991c0deffac33a3ca838954de643d8a518cfd` (prioritize stack-slot detection over unrelated immediate PUSH arguments).
 
 The complete updated decoder has not yet been run against the user's local archive. Its next output is needed to determine whether other unresolved candidates contain stack-built or multi-entry descriptor lists. Provider status remains **Unknown**.
+
+
+## 2026-12-28: descriptor-decoder v2 results and NvramPei consumer confirmation
+
+The updated whole-archive descriptor decoder output was uploaded as `touchpad/all-pei-installppi-descriptors-v2-20261228.jsonl`. It contains 261 candidate rows:
+
+- 90 rows with a statically decoded descriptor;
+- 87 rows whose descriptor address could not be resolved into an image section;
+- 84 candidates without a static descriptor argument;
+- no decoded descriptor row contains target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+The v2 output includes the previously resolved stack-slot / descriptor-list cases, but its output remains a candidate inventory: unresolved descriptor pointers and runtime-built descriptors are not covered by the negative result. The target GUID absence among decoded static descriptors does not establish that no provider exists.
+
+### NvramPei data xref correction
+
+The uploaded dump `touchpad/nvrampei-data-xref-20261228.txt` shows bytes at `.data` offset `0xE0`:
+
+```text
+86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81
+```
+
+This is the EFI byte representation of target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The GUID begins at image VA `0xFFCD4724`, exactly the pointer passed by NvramPei's target `LocatePpi()` call at `0xFFCD23A4` (argument setup begins at `0xFFCD2398`). This confirms NvramPei as a second consumer alongside CmosPei.
+
+The decoded v2 inventory lists NvramPei's InstallPpi-shaped candidate at `0xFFCD301F` as `NO_STATIC_DESCRIPTOR_ARGUMENT`; independent manual analysis of that call had already identified two published GUIDs, neither the target. Therefore this new evidence confirms consumption, not publication.
+
+### Current evidence status
+
+- **Confirmed:** CmosPei and NvramPei both issue `LocatePpi()` lookups for the target AMI CMOS Access PPI GUID.
+- **Confirmed:** the uploaded v2 descriptor output contains no statically decoded target-GUID descriptor.
+- **Unknown:** target PPI provider; dynamic or indirect publication remains possible.
+- **Next analysis:** continue from the consumer interface contract: trace NvramPei's interface calls at offsets `+0x04` and `+0x08`, and CmosPei's first lookup path at offsets `+0xB6` and `+0xA2`. Correlate any discovered method table or initializer with the remaining PEIMs and FFS modules; do not infer method names from offsets alone.

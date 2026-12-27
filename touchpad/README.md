@@ -107,3 +107,9 @@ A full DSDT search found four literal ECXT(0xC1, ...) sites: the unreferenced ge
 1. Continue static firmware analysis for the ECW2 mailbox consumer and the implementation of command 0xC1. The existing SMM search did not identify one; the EC firmware remains a possible separate consumer.
 2. Inspect the ECW1/ECW2-related firmware accessors and any indirect address construction in the SMM archive. Do not treat the nearby ECW1 read accessor as evidence for ECW2.
 3. Keep runtime work paused unless a read-only trace can expose the mailbox transactions without changing EC state. Do not repeat the empty WMI Activity ETW capture and do not write EC addresses directly.
+
+## ECW2 consumer firmware inventory pass (2026-12-27)
+
+The tracked firmware inventory contains no separately named EC/KBC firmware image or extraction directory. The PE/TE archive search found no direct `0xFE0D0700` reference. Two PegaPeim TE copies contain a nearby but different `0xFE0D0001` / `0xFE0D0000` reference; this is not evidence of an ECW2 or command-`0xC1` handler. The existing SMM routine at `0x2B30` remains an ECW1 read accessor only.
+
+**Limitation:** the complete external BIOS extraction tree is not checked in, and the PE/TE archive does not semantically decode all 10,801 non-PE/TE files. An opaque EC-related payload in that external tree is not excluded. Full inventory and evidence: [ECW2 consumer firmware search](ecw2-consumer-firmware-search-2026-12-27.md).

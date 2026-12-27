@@ -315,3 +315,76 @@ The earlier DSDT call-path analysis maps `_Q0F` to `QLIB(0x2A)`; this excerpt su
 - **Not established:** that changing `TPDM` or `TPDT` at runtime is a safe or supported control method. Do not write these fields experimentally.
 
 The fingerprint-reader excerpts are separate devices under `\_SB.PC00.SPI1.FPNT` and `\_SB.PC00.SPI2.FPNT`. Their `FPTT/FPTM` checks choose fingerprint-reader IDs and SPI/GPIO/interrupt resources; they are not touchpad fields.
+
+
+## AdvancedAcpiDxe GNVS allocation and touchpad-field writer (2026-12-27)
+
+### Firmware image identity
+
+- Module: `AdvancedAcpiDxe`
+- Firmware volume path: `08 -- FV_MAIN_WRAPPER.dump/.../423 AdvancedAcpiDxe/1 PE32 image section/body.bin`
+- PE image SHA-256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`
+- Tracked disassembly: `FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm`
+- PE metadata: x86-64 PE32+, entry-point RVA `0x434`.
+
+### GNVS allocation
+
+At disassembly address `0xAF98`, the routine:
+1. Initializes the output address to `UINT64_MAX`.
+2. Calls the function pointer at `[BootServices + 0x28]` with:
+   - `RCX = 1` (EFI AllocateType `AllocateMaxAddress`)
+   - `RDX = 0x0A` (EFI memory type 10, `EfiACPIMemoryNVS`)
+   - `R8 = 1` (one 4-KiB page)
+   - `R9 = &output_address`
+3. On success, stores the returned address in module global `0xC4F8`.
+4. Calls the module's byte-fill routine at `0x320` to zero `0xD1A` bytes at that address.
+
+This is strong ABI-level evidence that the module allocates a one-page ACPI NVS buffer for the `0xD1A)-byte GNVS structure. The allocation uses `AllocateMaxAddress`, so the physical base is selected at boot rather than hard-coded in this routine.
+
+### DSDT OperationRegion fixup confirms the pointer identity
+
+At `0x1472`, the module compares an AML name segment with `0x53564E47` (little-endian bytes `GNVS`). In the matching branch (`0x14B8–0x14D0)), it:
+- loads the address stored in global `0xC4F8`;
+- writes it into the AML OperationRegion address field at `[RDX+0x06]`;
+- writes `0x0D1A` into the OperationRegion length at `[RDX+0x0B]).
+
+This directly ties global `0xC4F8` to the DSDT `GNVS` OperationRegion, rather than merely inferring the identity from a similarly sized buffer.
+
+### Touchpad-field writes
+
+At disassembly addresses `0x65A5–0x6687), the module reads bytes/words from its own static data addresses and stores them through the same GNVS pointer `0xC4F8`:
+
+| GNVS offset | Active DSDT field | Source data address | Firmware instruction |
+|---:|---|---:|---:|
+| `0x40C` | `TPDT` | `0xCB38` | `0x65A5–0x65B2` |
+| `0x40D` | `TPDM` | `0xCB39` | `0x65B8–0x65C5` |
+| `0x40E` | `TPDB` | `0xCB3A` | `0x65CB–0x65D8` |
+| `0x40F–0x410` | `TPDH` | `0xCB3B` (word) | `0x65DE–0x65EC` |
+| `0x411` | `TPDS` | `0xCB3D` | `0x65F3–0x6600` |
+| `0x406` | `TPLT` | `0xCB3E` | `0x6606–0x6613` |
+| `0x407` | `TPLM` | `0xCB3F` | `0x6619–0x6626` |
+| `0x408` | `TPLB` | `0xCB40` | `0x662C–0x6639` |
+| `0x409–0x40A` | `TPLH` | `0xCB41` (word) | `0x663F–0x664D` |
+| `0x40B` | `TPLS` | `0xCB43` | `0x6654–0x6661` |
+| `0x412` | `FPTT` | `0xCB4B` | `0x6667–0x6674` |
+| `0x413` | `FPTM` | `0xCB4C` | `0x667A–0x6687` |
+
+The writes at `0x65A5–0x65C5` are direct firmware writes to the GNVS bytes that the active DSDT declares as `TPDT` and `TPDM`. The source operands are module data addresses, not AML assignments.
+
+### Current and historical GNVS bases
+
+- Current active DSDT snapshot: `GNVS = 0x73E57000`, length `0x0D1A`; therefore `TPDT = 0x73E5740C` and `TPDM = 0x73E5740D`.
+- Earlier runtime/DSDT notes used `0x73E67000`; that address is retained as a historical snapshot, not as the current active-table base.
+- The firmware's `AllocateMaxAddress` allocation and subsequent DSDT fixup explain why the GNVS base is not a fixed firmware constant and may differ between boots.
+
+### Evidence classification and remaining unknowns
+
+- **Confirmed (static firmware disassembly):** `AdvancedAcpiDxe` allocates an `EfiACPIMemoryNVS` page, stores the returned pointer in `0xC4F8`, and uses that pointer to patch the DSDT `GNVS` OperationRegion address and length.
+- **Confirmed (static firmware disassembly + active DSDT layout):** the same pointer is used for byte/word writes to GNVS offsets `0x40C` and `0x40D`, corresponding to `TPDT` and `TPDM`.
+- **Observed:** the source operands are static data locations `0xCB38` and `0xCB39`; disassembly references them as reads. The raw section bytes and section classification have not yet been extracted in this investigation.
+- **Unknown:** the actual values stored at `0xCB38` and `0xCB39`; whether these bytes are immutable defaults or are populated by another mechanism outside the disassembled module; and the exact callback/call path that reaches the field-population block.
+- **Not established:** a runtime MyASUS touchpad toggle writing these GNVS fields. The confirmed MyASUS path remains ATKD `DEVS(0x00100013,2)` -> `SPTP(2)` -> ECW2 command `0xC1`; this firmware initialization path is a separate boot-time GNVS population mechanism unless further evidence links them.
+
+### Next static check
+
+Dump the PE section headers and bytes around `0xCB30–0xCB60` from the exact `AdvancedAcpiDxe/body.bin` in the original extraction tree. This will identify the source bytes and whether they reside in `.rdata` or writable data. No reboot or hardware write is required.

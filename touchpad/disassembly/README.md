@@ -386,3 +386,5 @@ See provider-search report for exact descriptor writes and GUID bytes.
 - **AMI CMOS Access PPI search — missing section coverage and nested FSP PEIMs (2026-12-27):** manifest audit finds 530 unique TE/PE32 images, 385 without `sections/` directories; prior 145-object section scan therefore was partial. Separate disassembly triage found InstallPpi wrappers in CpuMpPei, CpuFeaturesPei, PcatSingleSegmentPciCfg2Pei, and SiInitFsp; their descriptor GUIDs still need raw PE32/.data bytes. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
 
 - `setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md` — verified FSP-S/backup PE32 payload hashes and InstallPpi wrapper locations for PcatSingleSegmentPciCfg2Pei, CpuMpPei, CpuFeaturesPei, and SiInitFsp; provider remains unknown.
+
+- 2026-12-28: Verified nested FSP-S PE32 payload paths and hashes for CpuMpPei, CpuFeaturesPei, and PcatSingleSegmentPciCfg2Pei; descriptor decoding is the next step. See `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

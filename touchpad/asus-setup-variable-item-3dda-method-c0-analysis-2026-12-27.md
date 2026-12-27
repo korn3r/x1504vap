@@ -428,7 +428,7 @@ The exact two variable names, GUID value, and semantic meaning of byte `[rsp+0x3
 - After the HOB check, the caller enters RVA `0x434`.
 - It caches SystemTable, Boot Services, and Runtime Services pointers.
 - It checks a value at RVA `0x22A8`, then resolves the HOB list helper again and checks a DWORD at returned pointer +0x0C against `0x12`.
-- It calls internal setup helpers at RVAs `0x1590`, `0x1D58`, `0x19E8`, and `0x1C0C`; then invokes a function pointer at BootServices+0x170. The precise protocol/service identity and arguments require a wider caller/helper analysis.
+- It calls internal setup helpers at RVAs `0x1590`, `0x1D58`, `0x19E8`, and `0x1C0C`; then creates a notification event through BootServices+0x170 (`CreateEventEx`); its callback and event-group GUID are analyzed in the correction section below.
 - Its UTF-16 strings include `AsusSetupItemReserveVariable`, `AsusSetupRtcReserveVariable`, `AsusSetupVariable`, `AsusSetupItemVariable`, `Setup`, `UsbSupport`, `SecureBootSetup`, `SaSetup`, `CpuSetup`, `MeSetup`, `MonotonicCounter`, and `AMITSESetup`.
 
 ### Current comparison
@@ -475,7 +475,7 @@ The second read is followed by a test of byte `[RSP+0x35]` against 1. If equal, 
 
 - **Confirmed:** the FFS 474 call at BootServices+0x170 is `CreateEventEx`, with event type `EVT_NOTIFY_SIGNAL`, callback RVA `0x18F8`, and event-group GUID `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
 - **Confirmed:** FFS 475 reads the two named variables `AsusSetupItemReserveVariable` and `AsusSetupItemVariable` through Runtime Services `GetVariable`, using one shared vendor GUID.
-- **Unknown:** semantic layout of the 8-byte CRC input, exact GUID value in FFS 475, and meaning of the tested status byte and subsequent helper logic.
+- **Unknown:** semantic meaning of the event-group GUID, the tested status byte in FFS 475, and the subsequent helper logic.
 
 
 ## FFS 475 follow-up: Setup variable path and mode-related metadata (2026-12-27)

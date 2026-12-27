@@ -93,3 +93,29 @@ No record in the exported CSV/XML identifies `MyWMIMethodClass`, `MyFn1`, or any
 ## Next step
 
 Do not repeat the experiment or clear/enable the Operational channel just to compensate for the missing ETL. For the next Windows session, first identify why the ETL output path was not populated and verify the ETL file exists immediately after stopping the trace, before any new action sequence. Keep any new test separate from the already completed experiment.
+
+
+## ETL writer preflight — 2026-12-27 03:35 (+03:00)
+
+Source directory: `touchpad/WMI-ETW-Probe-20261227-033529/`.
+
+Uploaded files:
+- `commands.log`
+- `transcript.txt`
+- `wmi-activity-probe.etl` (8,192 bytes)
+
+Observed from the PowerShell transcript and log:
+- Windows 10 build 19045.4412; launched from Windows PowerShell ISE.
+- `logman query providers` listed `Microsoft-Windows-WMI-Activity` with GUID `{1418EF04-B0B4-4623-BF7E-D74AB47BBDAA}`.
+- `logman start -ets WMIProbe_033529 -o <path> -p <provider> 0xFFFFFFFF 5` returned exit code 0.
+- `logman query -ets WMIProbe_033529` showed the session running and the intended ETL output path.
+- The session ran for approximately 15 seconds.
+- `logman stop -ets WMIProbe_033529` returned exit code 0.
+- The ETL file existed after stop and had a size of 8,192 bytes.
+
+Evidence assessment:
+- **Confirmed:** the direct `logman start -ets` workflow successfully created, ran, stopped, and wrote an ETL file at the requested path. This resolves the previous missing-file problem at the ETL-creation level.
+- **Unknown:** whether the 8,192-byte ETL contains WMI-Activity event records or only ETW session/header metadata. File existence and non-zero size alone do not prove that provider events were recorded.
+- **Not tested:** no touchpad or Platform Profile action was performed during this 15-second preflight; this was intentionally a writer-only test.
+
+Next step: decode/inspect this existing ETL before starting a full capture. Do not repeat the preflight or the user-action experiment yet. If ETL inspection cannot be performed from the uploaded artifact, use `tracerpt` on this exact file during the next Windows session and upload its XML/summary output; avoid another reboot solely to repeat the capture.

@@ -210,3 +210,8 @@ The iASL `-vt` disassembly embeds a hexadecimal dump with address labels. Use [t
 
 The iASL `-vt` dump has now been extracted and compared against the complete active DSDT: 704,976/704,976 bytes covered, zero gaps, zero mismatches. Active-table AML object starts are GNVS OperationRegion file offset `0x98E0` (AML-relative `0x98BC`), ECW2 `0x957FF` (`0x957DB`), EXBU `0xA26EC` (`0xA26C8`), and SPTP MethodOp `0xABD37` (`0xABD13`). The BIOS template still needs the same validation before comparing object offsets across the two binaries.
 The EXBU initializer's two source protocols remain unidentified. GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` is queried by `AsusIoSecInterface`, `AsusSetupVariableItem`, `AsusWmiToProtocol`, `NvramDxe`, and `NvramSmm`; no provider has yet been confirmed. The other GUID (`F109F361-370C-4D9C-B1AB-7CA2D4C8B3FF`) is also present in Setup image data but has no direct code xref there. Details are in the [auxiliary NVS analysis](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+
+
+### BIOS FFS DSDT byte map validated
+
+The BIOS FFS DSDT `FIRMWARE-VT.dsl` also passed complete byte-map validation: 704,976 bytes covered, zero gaps, zero mismatches. GNVS, ECW2, EXBU, and SPTP declaration/call-site offsets match the active DSDT exactly (`0x98E0`, `0x957FF`, `0xA26EC`, `0xABD37`, `0xABD3A`, and `0xA3477`, respectively). See the detailed comparison document for the scope and limitations of this structural result.

@@ -3899,6 +3899,6 @@ Updated `touchpad/tools/decode-pei-installppi-descriptors.py`:
 - walks consecutive 12-byte IA32 PPI descriptors until `EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST` (`0x80000000`);
 - emits one JSONL row per descriptor, with list index and descriptor source.
 
-Script commit: `58400fbe17351530433e46793e54969cd31e2025` (stack-slot support), followed by parser-priority correction `b89991c0deffac33a3ca838954de643d8a518cfd`.
+Script commits: `b0d9b37508b785cf18b7533687d11bd5a064dc54` (stack-slot support), `58400fbe17351530433e46793e54969cd31e2025` (complete descriptor-list walking), and `b89991c0deffac33a3ca838954de643d8a518cfd` (prioritize stack-slot detection over unrelated immediate PUSH arguments).
 
 The complete updated decoder has not yet been run against the user's local archive. Its next output is needed to determine whether other unresolved candidates contain stack-built or multi-entry descriptor lists. Provider status remains **Unknown**.

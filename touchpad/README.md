@@ -375,3 +375,19 @@ Upload the JSONL output for instruction-level triage. The current provider statu
 ### AMI CMOS Access PPI: context-layout scan triage (2026-12-28)
 
 The uploaded 55-row scan confirms the full 13-offset pattern and indirect calls through `+0xA2` / `+0xB6` only in the current and backup `CmosPei` copies. Non-CmosPei high-offset matches (notably `RstVmdPeim` and `SiInitPreMemFsp`) include stack-relative, indexed, or unrelated fields and do not show either method-call slot. The scanner is broad and does not prove common object identity from displacement matches alone. Provider remains **Unknown**. Detailed triage and limitations: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#pei-context-layout-scan-results-2026-12-28).
+
+
+### Stricter AMI CMOS context initializer scan (2026-12-28)
+
+Added [scan-cmos-context-writers.py](tools/scan-cmos-context-writers.py). It narrows the previous broad scan to simple base-register-plus-displacement operands, excludes ESP/EBP and indexed operands, and distinguishes ordinary MOV writes from reads. It groups writes by base register and reports complete pointer/count pairs for the four context tables. It also records calls through a PEI-Services-shaped `+0x18` slot as leads only; those calls still require call-table provenance and argument validation.
+
+Run on Gentoo:
+
+```bash
+python3 touchpad/tools/scan-cmos-context-writers.py \
+    --archive FW_DUMP/objdump-archive \
+    --inventory touchpad/pei-image-candidates-20261228.jsonl \
+    --output touchpad/cmos-context-writers-scan-20261228.jsonl
+```
+
+Upload `touchpad/cmos-context-writers-scan-20261228.jsonl` for triage. A matching base register within one instruction is not proof of a stable object across a function; the next review must trace register data flow and the descriptor passed to InstallPpi. Provider status remains **Unknown**.

@@ -305,3 +305,12 @@ MWGF Device ID `0x00010016` calls `OFBD(Arg1)` and, if accepted, sets FSMI=1 and
 ## Next static target: 3DDA protocol provider
 
 A read-only [3DDA protocol-provider scanner](tools/scan-asus-smm-protocol-provider.py) searches the full UEFIExtract tree for GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` and candidate SMM/DXE protocol-install callsites. Run it against the full extraction and upload the output as `touchpad/x1504-asus-smm-protocol-provider-scan.txt`. A method-table slot hit alone is not proof of provider identity; the GUID arguments and call flow must be checked.
+
+
+## 3DDA protocol provider scan (2026-12-27)
+
+The uploaded full-tree scan found 45 file representations containing GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, 310 unique PE32 images, and 216 heuristic protocol-install call candidates. The hit count includes nested/duplicate representations; an install-slot match is not proof that the call installs the 3DDA GUID. No provider is confirmed. The relevant GUID-bearing candidates include `AsusIoSecInterface` (FFS 476), `NvramDxe` (FFS 402), `NvramSmm` (FFS 230), `AsusSetupVariableItem` (FFS 471), and the sample SMM wrapper (FFS 495). Known controls: `GNVSmm` installs the separate EXBU protocol GUID 6176..., and `AsusSmmService` installs 857C..., not 3DDA.
+
+Detailed result: [3DDA protocol provider scan](asus-smm-protocol-provider-scan-2026-12-27.md); [raw scan output](x1504-asus-smm-protocol-provider-scan.txt).
+
+A read-only [targeted install-call disassembler](tools/disassemble-3dda-install-candidates.sh) now extracts wider instruction windows around the candidate callsites and verifies module SHA-256 values before disassembly. Run it on Gentoo and upload its output for argument-level GUID validation; no Windows reboot or hardware access is required.

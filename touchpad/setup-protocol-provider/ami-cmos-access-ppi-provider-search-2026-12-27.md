@@ -692,3 +692,15 @@ The backup image has the same code shape and matching GUID/descriptor data after
 ### Next step
 
 Do not repeat the literal GUID scan. Continue by tracing the PEIM entry/depex ordering and the two CmosPei call paths, then compare the expected interface operations with NvramPei's use of the same PPI. Search candidate initialization code for descriptor construction fed by PCD/HOB/shared state rather than a literal GUID. Keep provider status Unknown until an actual matching InstallPpi/ReInstallPpi publication path is demonstrated.
+
+
+## Link to the CmosPei HOB producer path
+
+The target PPI lookup is not an isolated probe. In the current FV_BB CmosPei image, the successful lookup path at 0xFFCF25A7 invokes interface offsets +0xB6 and +0xA2, then passes the returned/context object into local helper 0xFFCF23DD. That helper calls PEI Services CreateHob (+0x34) with HOB type 0x0004 and length 0x334, writes GUID D5367802-B873-4C0F-B544-31B7CCF5C555, and copies count-bounded tables/metadata from the context object into the HOB.
+
+This relationship is analyzed in detail in [Provider identification for protocol 9851740C-22E0-440D-9090-EF2D71C251C9](9851740c-provider-analysis-2026-12-27.md), including the matching CmosDxe HOB consumer. For the present search, the relevant implication is limited: the AMI CMOS Access PPI supplies a context consumed by CmosPei when constructing the HOB; the PPI provider itself remains unidentified. Do not confuse the HOB GUID D5367802-B873-4C0F-B544-31B7CCF5C555 or the separate DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9 with the PEI PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+
+Evidence classification:
+- Confirmed: the CmosPei target-PPI lookup's success path feeds the context used by its CreateHob routine.
+- Confirmed: that routine creates the HOB identified by D5367802-B873-4C0F-B544-31B7CCF5C555 and copies tables from the supplied context.
+- Unknown: the PEIM that publishes the AMI CMOS Access PPI and the origin of the context object.

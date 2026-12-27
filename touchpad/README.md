@@ -162,3 +162,8 @@ The active DSDT has GNVS at `0x73E57000`, length `0x0D1A`; no `0x73E67000` refer
 ### Active DSDT Field-layout extraction (2026-12-27)
 
 The current active DSDT Field blocks are now extracted. GNVS touchpad fields are laid out after offset `0x3FA`; `TPDT` is at offset `0x40C` (active address `0x73E5740C`), and `TPDM` at `0x40D`. TPNV/SBNV/ABNV layouts match their declared region lengths; CPNV exposes only one byte (`NTPB`) in a 32-byte region. EXBU contains a field named `TPME`, but its relationship to the touchpad event path is not established. The extraction does not include per-field consumer searches. See [detailed findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-systemmemory-field-layout-extraction-2026-12-27) and [raw output](cmd-output.txt).
+
+
+### Active DSDT touchpad-field references (2026-12-27)
+
+The active DSDT lexical scan found `TPDT` and `TPDM` references in the touchpad/I²C device logic, and one `TPME` occurrence immediately before `ATKD.IANE(0x6B)`. `FPTT/FPTM` belong to fingerprint-reader device logic. Enclosing AML methods and the fully qualified `TPME` path still need resolution; see [detailed scan findings](dsdt-firmware-vs-linux-comparison-2026-12-27.md#active-dsdt-touchpad-field-reference-scan-2026-12-27).

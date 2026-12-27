@@ -940,3 +940,30 @@ This is a confirmed dynamic descriptor publication, but its GUID is not the targ
 
 - **Confirmed:** UfsPciHcPei dynamically builds and passes one InstallPpi descriptor; decoded GUID `DC54B283-1A77-4CD6-83BB-FDDA469A2EC6`, non-target.
 - **Unknown:** target CMOS Access PPI provider remains unidentified.
+
+
+## NvmeUnlockPei and AsusBiosPeiCrashFree candidate audit (2026-12-28)
+
+### NvmeUnlockPei
+
+- Current image SHA: `88f41e297ee5a61ca82f67fdf7bdea076d950d1e2db34e8bae3bd207f76e7b63`.
+- Wrapper at `0xFFCB390D` recovers PEI Services with `SIDT` and calls slot `+0x18`.
+- One direct caller at `0xFFCB37EE` constructs a dynamic descriptor:
+  - flags `0x80000010`
+  - GUID pointer `0xFFCB3D78`
+  - interface pointer is the allocated object in ESI
+- GUID at `0xFFCB3D78` is `62F52AED-F299-4167-8E94-EA619F0512AD`, non-target.
+- This is a confirmed dynamic InstallPpi publication, but not the CMOS Access PPI.
+
+### AsusBiosPeiCrashFree
+
+- Current image SHA: `e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615`.
+- Candidate call at `0xFFD03E77` is not InstallPpi. It follows helper `0xFFD0406D`, which calls `0xFFD04018`; that helper recovers PEI Services and invokes slot `+0x20` (LocatePpi) with GUID pointer `0xFFD04628`.
+- The `+0x18` call is made on the returned interface and passes selector `0x13`. The later `+0x50` call is also an interface method.
+- This candidate is a LocatePpi-then-interface-method false positive.
+
+### Evidence classification
+
+- **Confirmed:** NvmeUnlockPei publishes one dynamic InstallPpi descriptor with GUID `62F52AED-F299-4167-8E94-EA619F0512AD`, non-target.
+- **Confirmed:** AsusBiosPeiCrashFree candidate `0xFFD03E77` is a method call on a LocatePpi-returned interface, not InstallPpi.
+- **Unknown:** target CMOS Access PPI provider remains unidentified.

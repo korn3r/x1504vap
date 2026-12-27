@@ -463,26 +463,29 @@ The current investigation branch is closed at the firmware-mapping level. Furthe
 
 **Finding / limitation:** SS03's `GroupPosition=2` is an apparent OEM firmware inconsistency. A value of `3` would align SS03 with HS03 and the other observed peer pairs, but physical routing has not been independently verified and the corrected ACPI value has not been tested. This remains a documented finding, not a pending change to the active firmware configuration.
 
-### 4.25 ASUS SMM FanOverboost / SMI 0xAA — Research Only
+### 4.25 ASUS SMM SMI 0xAA — generic DSTS/DEVS fallback and FanOverboost probe
 
-**Status:** The exact static registration for key `(0x9603, 1)` has been located in `AsusWmiToProtocol`; callback semantics and possible duplicate registrations remain open. No dedicated subsystem page has been created. See [ASUS SMM FanOverboost research](../research/asus-smm-fanoverboost.md).
+**Status:** The DSDT's generic fallback is now resolved as a two-stage protocol: key `(0x9603,1)` is a support probe; if accepted, DSTS sends `(0x9603,2)` and DEVS sends `(0x9603,3)`. The callback registrations and static dispatch paths are confirmed in `AsusWmiToProtocol`. The unresolved downstream interface is GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, whose methods `+0xD8/+0xE0` are called for Device ID `0x00100032`. See [ASUS SMM FanOverboost / SMI 0xAA research](../research/asus-smm-fanoverboost.md).
 
-**Confirmed from the examined AML and PE32 disassembly:**
-- The Windows FanOverboost fallback reaches ACPI SMI command `0xAA` with request key `(0x9603, 1)` and payload DWORDs `0x00110018` and `1` for the examined call.
-- AsusSmmService handles SMI `0xAA` and dispatches internal callback records by the first two DWORDs.
-- AsusSmmService publishes a custom registration interface under GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`; method `+0x10` is the callback-registration helper.
-- `AsusWmiToProtocol` obtains an interface using Boot Services `LocateProtocol` with GUID `3FCA54F6-A2E1-4B20-BE76-926B4B48BFAA`, then calls its method `+0xD0` with the custom registration-interface GUID. The returned interface's method `+0x10` is called at RVA `0x17E2`. Its `.data` table at VMA `0x2130` contains `(0x9603, 1) → callback 0x1600`, followed by `(0x9603, 2) → 0x1474` and `(0x9603, 3) → 0x152C`. The formal type of the `3FCA54F6-...` interface remains unknown; this lookup must not be mislabeled as a direct SMST call.
-- The callback at `0x1600` tests the two payload DWORDs against `(0x00130012, 0)` and `(0x00100032, 2)` and writes a Boolean-like result to its first argument DWORD. It does not directly access hardware in the inspected function.
-- `AsusWmiAtkDxeSmmCoreBin`, `AsusWMIMethod`, and `AsusFnLockOption` also consume the same interface, but register different keys.
-- A byte-level scan of all 62 PE32 images with an MM dependency section found the interface GUID only in the provider and these four consumers. The literal key prefix `03 96 00 00` appears only in `AsusWmiToProtocol`'s three-entry table; no second literal `(0x9603, 1)` registration was found in that subset.
+**Confirmed from DSDT and PE32 disassembly:**
+- DSDT `WCHK(Zero, DeviceID)` and `WCHK(One, DeviceID)` both send support probe `WNVA=0x9603, WNVB=1`; `WNVD=0` for DSTS and `WNVD=1` for DEVS. Both trigger SMI `0xAA` through `W15H()` / port `0xB2`.
+- If support is accepted, DSDT sends a second request: `(0x9603,2)` for DSTS or `(0x9603,3)` for DEVS, copying `IIA0..IIA4` into `AII0..AII4`.
+- `AsusSmmService` handles SMI `0xAA`, dispatching by the first two request DWORDs.
+- `AsusSmmService` publishes registration helper method `+0x10` under GUID `857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`.
+- `AsusWmiToProtocol` registers `(0x9603,1) → 0x1600`, `(0x9603,2) → 0x1474`, and `(0x9603,3) → 0x152C`.
+- Support callback `0x1600` accepts Device ID `0x00130012` only for DSTS probe (`WNVD=0)); Device ID `0x00100032` follows a special flag-2 path accepted for either DSTS/DEVS. Other IDs, including `0x00110018`, are rejected by this table.
+- For Device ID `0x00130012`, DSTS callback `0x1474` queries UEFI variable `MFG0` (vendor GUID `91B89306-5BAC-4AE0-AAB3-207EC12E989B)); no ECW2 access is present in that helper.
+- For Device ID `0x00100032`, DSTS callback `0x1474` calls protocol method `+0xD8`; DEVS callback `0x152C` calls method `+0xE0` on interface GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`, requiring interface revision DWORD `0x0C`. Both callbacks copy and clear `AII0..AII4` at EXBU offsets `+0x37..+0x47`.
+
+**FanOverboost boundary:** for the examined Device ID `0x00110018`, callback `0x1600` returns zero during the support probe. Therefore the DSDT does not proceed to the actual DEVS key `(0x9603,3)` for this ID through the generic fallback. The Windows helper's return value of 1 is independent of the actual firmware result; it is not evidence that the SMM profile operation succeeded. This generic fallback does not establish a working FanOverboost operation for `0x00110018`.
 
 **Unknown / not established:**
-- Whether a PE32 image outside the 62 MM-dependency candidates, or code that constructs the key dynamically, also registers `(0x9603, 1)`. The bounded scan found no second literal registration.
-- Whether callback `0x1600` is the only callback for this key. For the examined payload `(0x00110018, 1)`, its static logic writes `0`; the SMI dispatcher continues walking matching records, so an additional callback may still exist.
-- Which callback, if any, performs the actual FanOverboost profile operation and changes hardware state.
+- The provider of protocol GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`.
+- The semantics of its methods `+0xD8/+0xE0`, and whether they eventually access ECW2 or other hardware.
+- Whether any other module registers duplicate callbacks for these keys.
+- Whether a separate, non-generic path implements the Windows FanOverboost request.
 
-**Evidence boundary:** These are static call-path and data-table findings. The exact registration is confirmed, but the callback's profile semantics and runtime execution have not been demonstrated. Do not equate the `(0x96FA, 2)` registration or SMI `0xAB` path with FanOverboost.
-
+**Next static step:** run [the read-only 3DDA protocol-provider candidate scanner](../../touchpad/tools/scan-asus-smm-protocol-provider.py) against the full BIOS extraction. It records exact GUID occurrences and candidate SMM/DXE protocol-install callsites (`+0xA8`, `+0x68`, `+0x148)); a call-slot hit alone is not provider proof.
 
 ### 4.26 Windows ATKD Device IDs 0x0011001A / 0x0011001C cross-check
 

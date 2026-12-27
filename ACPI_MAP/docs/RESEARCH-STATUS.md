@@ -894,3 +894,9 @@ At AdvancedAcpiDxe RVA 0x67E0–0x6804, the code calls the cached PCD interface 
 This confirms PCD is used for other GNVS/configuration fields, but does not connect PCD token 0x207 to TPDT or TPDM: those bytes are still copied from direct .data loads at 0xCB38/0xCB39. The PcdDxe provider image is present in the same FV; PcdPeim variants are also present in multiple firmware volumes. Their database content and any indirect relation to the touchpad source globals remain unexamined.
 
 **Detailed evidence:** [AdvancedAcpiDxe cross-module audit](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md). Protocol GUID and method layout corroboration: [TianoCore EDK II PCD protocol header](https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Protocol/Pcd.h).
+
+## 4.74 PcdDxe protocol installation confirmed (2026-12-27)
+
+The `PcdDxe` PE image was checked directly (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`, entrypoint RVA `0x2E0`). Its initialization path reaches Boot Services `InstallMultipleProtocolInterfaces` at slot `+0x148` and installs both native `PCD_PROTOCOL` GUID `11B34006-D85B-4D0A-A290-D5A571310EF7` and PI `EFI_PCD_PROTOCOL` GUID `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`. Thus the PCD provider is present and publishes both interfaces in the same FV as `AdvancedAcpiDxe`. This establishes service availability, not that `TPDT`/`TPDM` are PCD values. Their source globals and runtime writer remain unresolved.
+
+**Detailed evidence:** [AdvancedAcpiDxe cross-module audit](../../touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md).

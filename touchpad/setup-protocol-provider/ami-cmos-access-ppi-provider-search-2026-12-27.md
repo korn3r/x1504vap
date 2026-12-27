@@ -5442,3 +5442,22 @@ Helper 0xFFCF35A6 uses the same membership result with the same polarity: a list
 - Unknown: semantic/platform meaning of these excluded CMOS selector ranges; no label is inferred from the MonotonicCounter string adjacent to the second list.
 
 Evidence: current CmosPei disassembly at 0xFFCF25F8–0xFFCF263D (field/count initialization), 0xFFCF354B–0xFFCF35A5 (membership helper), 0xFFCF35A6–0xFFCF35F1 (accumulator adjustment), and 0xFFCF3608–0xFFCF363B (checksum iteration/read gate); raw .data at file offsets 0x230–0x251 and 0x390–0x397.
+
+## Follow-up: why selectors 0x45 and 0x46 participate in the checksum (2026-12-28)
+
+Static tracing confirms the operational behavior, but does not yet reveal a semantic label for selectors 0x45 and 0x46.
+
+1. The checksum loop at 0xFFCF3608–0xFFCF363B iterates selectors 0x40–0xF2. The membership helper excludes 0x40–0x44 and 0x47–0x54; therefore 0x45 and 0x46 are included.
+2. For each included selector, the checksum calls 0xFFCF307E with read mode (EDX=1). That routine calls 0xFFCF2E10, which searches the port-range descriptor array at object +0xD6 (count +0xDA).
+3. The matching descriptor supplies the selector's lower/upper bounds, index/data port pair, and optional callback. For the standard range 0x40–0x7F, the previously recovered descriptor routes through CMOS ports 0x70/0x71. Thus 0x45 and 0x46 are read as ordinary bytes from this CMOS range; they are not routed through the token/bitfield descriptor table at object +0x70.
+4. The +0x70 table is a distinct interface/token mapping structure. Its pointer and count are initialized independently (+0x70 pointer, +0x74 count); do not conflate it with the checksum exclusion lists (+0x7C/+0x82), the port-range descriptors (+0xD6), or the shadow array (+0x76).
+
+### What is and is not established
+
+- Confirmed: 0x45 and 0x46 are deliberately absent from the two checksum-exclusion lists and are therefore included in the 16-bit sum.
+- Confirmed: included selectors are read through the ordinary selector read path; 0x45 and 0x46 fall in the 0x40–0x7F descriptor range, which uses ports 0x70/0x71.
+- Confirmed: the checksum's exclusion list and the token/bitfield descriptor table are separate data structures.
+- Unknown: why firmware excludes 0x40–0x44 and 0x47–0x54 but includes 0x45–0x46; no reliable symbolic names or platform-level meanings for these two CMOS offsets have been recovered.
+- Unknown: whether 0x45/0x46 encode a checksum-related state, a separate persistent setting, or merely data intentionally covered by the checksum. The current static evidence does not justify choosing among these interpretations.
+
+Evidence: 0xFFCF2E10–0xFFCF2EE7 (descriptor range lookup and port I/O); 0xFFCF2EE8–0xFFCF2FA9 (read/modify/write wrapper); 0xFFCF307E–0xFFCF307D (selector read/write and shadow-array handling); 0xFFCF3608–0xFFCF363B (checksum loop); constructor descriptor setup at 0xFFCF25F8–0xFFCF264F. The descriptor range 0x40–0x7F and port pair 0x70/0x71 were recovered in the earlier port-routing analysis.

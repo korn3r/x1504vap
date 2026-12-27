@@ -543,3 +543,12 @@ python3 touchpad/tools/compare-dsdt-aml-bytes.py \
   /tmp/dsdt-aml-offsets/FIRMWARE-VT.dsl \
   /tmp/dsdt-aml-offsets/ACTIVE-VT.dsl
 ```
+
+
+## Changed AML objects classified from the validated binary diff (2026-12-27)
+
+The 29 contiguous groups comprise one ACPI-header checksum byte and 28 AML-body groups (67 AML bytes). A detailed object-by-object table maps all 28 AML groups to their Name objects or OperationRegion operands, including BIOS and active values, AML-relative offsets, and confidence/semantic limits: [changed AML object classification](dsdt-changed-aml-object-classification-2026-12-27.md).
+
+A key correction for the touchpad investigation: the cluster at file offsets `0x9475–0x94DC` is the TPM configuration/resource/PPI block, not touchpad control. `TTDP` selects TPM identification, `TPMF` controls TPM `_STA`, `PPIV` selects TPM PPI version, and `DTP1` selects a TPM `_CRS` resource path. Do not infer touchpad semantics from `TP` substrings. The `TPNB/TPNL` names likewise remain unclassified by name alone; they parameterize `TPNV`, whose consumers need separate tracing.
+
+The other groups populate SystemMemory region bases/lengths (`SANV`, `TPNV`, `CPNV`, `SBNV`, `PNVA`, `ABNV`, `EXBU`) or alter wake/I/O/TPM state values. `TOPM` has no consumer in the checked-in DSDT disassembly. Active-table bytes, not older checked-in ASL address literals, are authoritative for current addresses.

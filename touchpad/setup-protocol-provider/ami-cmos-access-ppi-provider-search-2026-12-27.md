@@ -4230,3 +4230,26 @@ The v2 scanner's three unresolved current-image rows reconcile as follows:
 - `0xFFC94E36` follows the same `0xFFC9994E` / `0xFFC9404E` LocatePpi path and invokes method `+0x18` on the returned interface.
 
 Thus the scanner rows do not reveal another publisher path or dynamic target descriptor. The corresponding backup rows are relocated duplicates. The previously audited InstallPpi GUIDs remain non-target.
+
+
+## AMI CMOS Access PPI identity and interface contract (2026-12-28)
+
+A public AMI compatibility-package header, `AmiCompatibilityPkg/Include/CmosAccess.h`, defines the exact GUID as `EFI_PEI_CMOS_ACCESS_GUID` and declares the symbol `gAmiCmosAccessPpiGuid`. It also defines the separate DXE protocol GUID `9851740C-22E0-440D-9090-EF2D71C251C9` and SMM protocol GUID `E5D3026A-1CA5-40F0-8FB6-4B1AFA3C6EAA`. The header describes the PEI PPI as the client interface installed by the CMOS Manager and provides `LOCATE_CMOS_ACCESS_PPI`, which calls PEI Services `LocatePpi` with `gAmiCmosAccessPpiGuid`.
+
+The header declares `EFI_CMOS_ACCESS_INTERFACE` with the following packed IA32 layout:
+- `PeiServices` at +0x00;
+- `Read` at +0x04;
+- `Write` at +0x08;
+- `GetTokenFromRegister` at +0x0C;
+- `ReadCmosStatusBytes` at +0x10;
+- `GetTime` at +0x14;
+- `SetTime` at +0x18;
+- `Oem` at +0x1C.
+
+This clarifies an important distinction: the GUID is expected to be a statically defined identity constant. A provider does not need to generate it dynamically. The runtime provider must make an `EFI_CMOS_ACCESS_INTERFACE` instance available under that GUID, normally by publishing a PEI PPI descriptor through `InstallPpi`. The descriptor and GUID storage may themselves be static data; the service implementation is represented by the interface pointer and its function pointers. Therefore, a static GUID occurrence alone is not a provider, and absence of a GUID literal in a candidate PEIM does not exclude it if the descriptor references shared GUID data or is assembled through another mechanism.
+
+The header is from a public third-party mirror of AMI compatibility sources, not verified as the exact source revision used to build BIOS X1504VAP.315. Treat its GUID identity and interface contract as a strong AMI reference, but confirm exact binary correspondence against the firmware.
+
+The existing firmware evidence remains: CmosPei and NvramPei locate this PPI; the reviewed CmosPei InstallPpi descriptor publishes a different GUID. Thus those observations support their consumer role, not provider identification. The provider remains Unknown.
+
+Reference: `https://github.com/chunbee/RAIDOOBMODULE/blob/abf3a08719182c16769d5549db1235e05ec97fc0/AmiCompatibilityPkg/Include/CmosAccess.h`.

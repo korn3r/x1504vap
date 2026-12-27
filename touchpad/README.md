@@ -594,3 +594,8 @@ The +0xD6/+0xDA writer scan identified CmosPei itself as the table initializer: 
 ### CmosPei private selector tables decoded (2026-12-28)
 
 The CmosPei-owned object installed under GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959E09` has distinct tables at +0x70/+0x74, +0x7C/+0x80, +0x82/+0x86, and per-selector storage at +0x76. The +0x70 list is `0000, 8200, 8208, 8210, 8218, 8220`; +0x82 list is `0000, 0042, 0043, 0044`; the first 17 of 0xAF +0x7C entries are `0000, 0040, 0041, 0047..0054`. The +0x70 lookup feeds a bitfield encoding `(entry >> 3) & 0x1FF` (CMOS byte index) and `entry & 7` (bit offset). These are CmosPei's own object tables, not the incoming `EFI_PEI_CMOS_ACCESS_GUID` provider interface. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-private-object-selector-lookup-tables-decoded-2026-12-28).
+
+
+### CmosPei local AMI CMOS interface-shaped adapter (2026-12-28)
+
+CmosPei initializes a local object with the exact seven-field AMI EFI_CMOS_ACCESS_INTERFACE prefix: PEI Services at +0; Read, Write, GetTokenFromRegister, ReadCmosStatusBytes, GetTime, and SetTime function pointers at +0x04 through +0x18. It uses this object on a local initialization/fallback path after attempting LocatePpi for the target GUID. This is not a target-GUID publication: CmosPei's decoded InstallPpi descriptor remains the unrelated GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-contains-a-local-ami-interface-shaped-implementation-object-2026-12-28).

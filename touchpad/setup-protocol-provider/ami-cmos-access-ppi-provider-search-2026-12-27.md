@@ -3043,3 +3043,28 @@ Classification:
 
 ### Required next artifact
 To finish these nested PE32 cases, recover their original raw PE32 `body.bin` payloads (or at least their .data bytes) from the FV_FSP_S extraction tree. The object archive's disassembly alone is insufficient to decode the descriptor GUIDs stored in data sections.
+
+
+## 2026-12-27: Verified PE32 payloads in FV_FSP_S and backup
+
+The local path/SHA-256 audit supplied on 2026-12-27 resolves the previously missing executable payloads. The PE32 image hashes match the objects already present in `FW_DUMP/objdump-archive`:
+
+| PEIM | PE32 SHA-256 | Verified location |
+|---|---|---|
+| PcatSingleSegmentPciCfg2Pei | `f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881` | `FV_FSP_S.dump/.../PcatSingleSegmentPciCfg2Pei/1 Compressed section/0 PE32 image section/body.bin` |
+| SiInitFsp | `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d` | `FV_FSP_S.dump/.../SiInitFsp/1 Compressed section/0 PE32 image section/body.bin` |
+| CpuMpPei | `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c` | `FV_FSP_S.dump/.../CpuMpPei/1 Compressed section/0 PE32 image section/body.bin` |
+| CpuFeaturesPei | `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | `FV_FSP_S.dump/.../CpuFeaturesPei/1 Compressed section/0 PE32 image section/body.bin` |
+
+The same four PE32 payload hashes are present in `FV_FSP_S_BACKUP.dump`. This establishes byte-identical executable payloads across the main and backup FSP-S volumes for these modules. The corresponding PEI dependency sections have different hashes and are not the executable images.
+
+### InstallPpi wrapper validation from the matched disassemblies
+
+- `PcatSingleSegmentPciCfg2Pei`: routine at image offset `0x8F7` obtains the PEI Services pointer using `SIDT` and dispatches through service-table offset `+0x18` at `0x917`. This is a confirmed InstallPpi-shaped PEI Services call path. The descriptor argument and GUID are not yet resolved; do not classify this PEIM as the target provider.
+- `CpuMpPei`: routine at `0x21F0` obtains the PEI Services pointer and calls service-table offset `+0x18` at `0x220C`. Previously identified direct callers pass static descriptor addresses `0x67D4` and `0x67BC`; their GUIDs remain undecoded.
+- `CpuFeaturesPei`: routine at `0x4D4` obtains the PEI Services pointer and calls service-table offset `+0x18` at `0x4F4`, with descriptor address `0x3C20`. Its GUID remains undecoded.
+- `SiInitFsp`: routine at `0x1B071` is the PEI Services `+0x18` wrapper. The previously inventoried static and dynamically constructed descriptor callers remain to be decoded.
+
+These observations confirm real PEI Services InstallPpi-shaped wrappers in the matched images; they do not establish that any descriptor contains AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+**Provider status: Unknown — provider not identified.** Next work: decode the descriptor bytes in the four verified PE32 images, starting with the three fixed descriptor locations (`CpuMpPei` `0x67D4/0x67BC`, `CpuFeaturesPei` `0x3C20`) and resolve the caller/argument for `PcatSingleSegmentPciCfg2Pei`; then enumerate the `SiInitFsp` dynamic descriptors.

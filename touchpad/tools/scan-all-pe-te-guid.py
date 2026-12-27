@@ -12,18 +12,19 @@ import hashlib
 import json
 from pathlib import Path
 
-GUID = "CCBF2786-CD6C-4308-BDFA-625870CEBF81"
-# EFI in-memory GUID layout: Data1, Data2 and Data3 are little-endian.
-EFI_BYTES = bytes.fromhex("86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81")
-CANONICAL_BYTES = bytes.fromhex("CC BF 27 86 CD 6C 43 08 BD FA 62 58 70 CE BF 81")
-ASCII = GUID.encode("ascii")
-UTF16LE = GUID.encode("utf-16le")
-NEEDLES = {
-    "efi_guid_bytes": EFI_BYTES,
-    "canonical_guid_bytes": CANONICAL_BYTES,
-    "ascii_guid": ASCII,
-    "utf16le_guid": UTF16LE,
-}
+DEFAULT_GUID = "CCBF2786-CD6C-4308-BDFA-625870CEBF81"
+def guid_needles(guid: str) -> dict[str, bytes]:
+    """Return common textual and binary encodings of an EFI GUID."""
+    import uuid
+
+    parsed = uuid.UUID(guid)
+    canonical = str(parsed).upper()
+    return {
+        "efi_guid_bytes": parsed.bytes_le,
+        "canonical_guid_bytes": parsed.bytes,
+        "ascii_guid": canonical.encode("ascii"),
+        "utf16le_guid": canonical.encode("utf-16le"),
+    }
 
 
 def all_offsets(data: bytes, needle: bytes) -> list[int]:
@@ -39,10 +40,18 @@ def all_offsets(data: bytes, needle: bytes) -> list[int]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--guid", default=DEFAULT_GUID, help=f"GUID to scan (default: {DEFAULT_GUID})")
     ap.add_argument("--source-root", required=True, type=Path)
     ap.add_argument("--manifest", required=True, type=Path)
     ap.add_argument("--output", required=True, type=Path)
     args = ap.parse_args()
+
+    import uuid
+    try:
+        guid = str(uuid.UUID(args.guid)).upper()
+    except ValueError as exc:
+        ap.error(f"invalid GUID {args.guid!r}: {exc}")
+    needles = guid_needles(guid)
 
     root = args.source_root.resolve()
     records: dict[str, dict] = {}
@@ -65,7 +74,7 @@ def main() -> int:
         for digest, row in sorted(records.items()):
             rel = row.get("path") or row.get("relative_path")
             result = {
-                "guid": GUID,
+                "guid": guid,
                 "sha256": digest,
                 "classification": row.get("classification"),
                 "path": rel,
@@ -93,7 +102,7 @@ def main() -> int:
                         mismatched += 1
                     else:
                         scanned += 1
-                        for kind, needle in NEEDLES.items():
+                        for kind, needle in needles.items():
                             found = all_offsets(data, needle)
                             if found:
                                 result["hits"][kind] = [hex(x) for x in found]
@@ -101,6 +110,7 @@ def main() -> int:
                             hits_total += sum(len(v) for v in result["hits"].values())
             out.write(json.dumps(result, sort_keys=True) + "\n")
 
+    print(f"GUID: {guid}")
     print(f"MANIFEST_ROWS: {manifest_rows}")
     print(f"UNIQUE_PE_TE_IMAGES: {len(records)}")
     print(f"SCANNED_SHA256_VERIFIED: {scanned}")

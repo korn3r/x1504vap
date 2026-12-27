@@ -528,3 +528,18 @@ The BIOS FFS template and active DSDT therefore both have independently validate
 This establishes that the listed OperationRegion and SPTP declaration/call-site locations are structurally aligned between these two table binaries. It does not by itself prove every AML method body is identical. However, the previously recorded complete binary comparison found only 68 differing bytes total (including the checksum byte); none of the recorded non-checksum difference ranges overlaps the ECW2 OperationRegion, SPTP call site, or SPTP method declaration. The ATKD touchpad dispatch and ECW2 C1 path therefore remain byte-identical at their known SPTP-related locations, subject to a targeted full-range byte comparison before making a broader claim about the entire dispatch region.
 
 The iASL unresolved external-method warning is present for both disassemblies. It concerns symbolic resolution of external method calls; it does not invalidate the byte-map validation, which compares every emitted hexadecimal byte directly with the source table.
+
+
+## Automated changed-byte grouping
+
+The new `touchpad/tools/compare-dsdt-aml-bytes.py` compares the BIOS FFS DSDT and active DSDT after independently validating both `-vt` listings against their source binaries. It reports contiguous changed ranges, file and AML-relative offsets, nearby bytes from both binaries, and the corresponding raw `-vt` dump row. This is intended to provide reproducible byte-level context for manual AML object classification; it does not claim to parse AML semantics.
+
+Run from the repository root:
+
+```bash
+python3 touchpad/tools/compare-dsdt-aml-bytes.py \
+  '/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/291 C118F50D-391D-45F4-B3D3-11BC931AA56D/0 Raw section/body.bin' \
+  /tmp/ACTIVE_DSDT.aml \
+  /tmp/dsdt-aml-offsets/FIRMWARE-VT.dsl \
+  /tmp/dsdt-aml-offsets/ACTIVE-VT.dsl
+```

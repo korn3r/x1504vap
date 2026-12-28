@@ -1154,3 +1154,8 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 **PiSmmCore private buffer accessor (2026-12-29):** Private protocol method `0x7B58` returns the PiSmmCore-owned allocation base (`0xA858`) and size (`0xA870 = 0x20000`) to its caller. The `SmiManage` path interprets this allocation as a GUID at `+0x00`, size at `+0x10`, and CommBuffer at `+0x18`. No in-image writer for the envelope payload was found; an external consumer using `0x7B58` is plausible but not confirmed. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
 
 **Private SMM protocol GUID cross-image scan (2026-12-29):** Exact bytes for `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` were found in PE32 image-section bodies for FFS 228 PiSmmCore (provider), 257 OA3_SMM, 258 SmiVariable, 267 Ofbd, 269 SmbiosDmiEdit, 270 SmiFlash, and 280 AsusSmmService. These are candidate references only; code-level protocol lookup/call evidence is still required. Repeated matches in enclosing `unc_data.bin`/volume layers are not independent consumers. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+### Private SMM protocol consumers
+
+The private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` is located through `SmmLocateProtocol` by six additional SMM modules: `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, `SmiFlash`, and `AsusSmmService`. These are confirmed static lookup call sites; successful runtime lookup and subsequent interface-method use remain unverified. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cross-module-consumers-of-the-private-protocol-guid).

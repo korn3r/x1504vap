@@ -8658,3 +8658,53 @@ Source: PE32 disassembly SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823b5e940f
 - Confirmed (static): successful selector writes selected interface pointer 0x61A0 to its output location and stores per-part configuration at 0x6A40; selector order is 0x5A08, 0x50BC, 0x4E70.
 - Unknown: actual identification value on X1504VAP, selected flash part/model, and which of the alternate backend paths is active at runtime.
 - This correction supersedes the earlier tentative description of 0x5A08/0x50BC/0x4E70 as chipset/configuration-specific selectors.
+
+
+## FlashDriverSmm concrete SPI write-cycle path (2026-12-29)
+
+Source: PE32 disassembly SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e.
+
+### Profile-selected controller interface at 0x61A0
+
+The selector callbacks 0x5A08, 0x50BC, and 0x4E70 each return the same static interface pointer 0x61A0 after selecting/copying flash-part metadata. The table is in the PE .data section and contains at least these QWORD function pointers:
+
+| Offset | Target | Static behavior |
+|---|---:|---|
+| +0x00 | 0x4280 | SPI controller read path; FDATA0 copied to caller |
+| +0x08 | 0x3FF0 | Wrapper sets length 0x1000 and R8B=1, then calls 0x3D14 |
+| +0x10 | 0x3D14 | Controller/range operation; full semantics not assigned |
+| +0x18 | 0x400C | Buffer-to-FDATA0 transfer followed by HSFC cycle and verification |
+| +0x20 | 0x45D0 | Dispatches status/part-specific checks using helper 0x33C8 and selected ID |
+| +0x28 | 0x4610 | Reads PCI config DWORD at 0xC00FD010 |
+| +0x30 | 0x4618 | Sets global state byte 0x6880 to 1 if it was zero |
+| +0x38 | 0x4634 | Clears global state byte 0x6880 |
+| +0x40 | 0x463C | Returns a pointer to a small geometry/range list at 0x6A08 and count; includes 0x10000-byte entry conditionally |
+| +0x48 | 0x4694 | Sets mode flag 0x6870 and forwards to method +0x40 of the supplied interface |
+
+The pointer at 0x61A0 is common across supported flash-part selectors; per-part parameters are stored separately (including configuration block at 0x6A40 and geometry-related globals). Do not describe 0x61A0 itself as a different function table per flash vendor.
+
+### Confirmed controller write cycle in 0x400C
+
+- 0x400C receives target flash address in RCX, source data buffer in RDX, in/out length pointer in R8, and mode/flag in R9B.
+- It validates the SPI BAR by rereading PCI config at 0xC00FD010 and comparing the page-aligned value with global 0x6200.
+- It chooses bounded chunks (up to 0x40 bytes in the visible path), accounting for flash-address alignment and remaining length.
+- Before issuing the cycle it copies source bytes from the caller buffer into the SPI controller FDATA0 window at SPIBAR+0x10.
+- It writes the target address to FADDR at SPIBAR+0x08.
+- It computes the HSFC word as 0x100 * chunk_length - 0xFB, algebraically ((chunk_length - 1) << 8) | 0x05, and writes it to SPIBAR+0x06.
+- It polls HSFS at SPIBAR+0x04 for completion, acknowledges status with 0x07, then performs read/compare verification through helper 0x350C and retry logic.
+- The low control bits 0x05 are consistent with FGO plus the Intel PCH HSFC write-cycle encoding (FCYCLE=write); the upper field carries byte count minus one. This is a direct static SPI controller write-cycle path.
+- Evidence supports: source buffer -> FDATA0 -> FADDR/HSFC write cycle -> completion polling -> verification. It proves FlashDriverSmm contains a hardware SPI write-cycle implementation, not that it ran at runtime or changed this machine's flash.
+
+### Remaining ambiguity around 0x3D14 / 0x3FF0
+
+- 0x3FF0 is a wrapper that calls 0x3D14 with length 0x1000 and flag 1.
+- 0x3D14 sets HSFC words conditionally to 0x07 or 0x09 depending on chunk size/profile parameters, polls controller status, invokes helper 0x33C8, and checks/updates mapped-window bookkeeping.
+- Its complete operation semantics are not yet established. Do not label it erase or program solely from those constants.
+- The separate 0x33C8/0x3430 routines manipulate SPI controller status/data and remain part of status polling/command handling; exact opcode meaning is not assigned here.
+
+### Evidence boundary
+
+- Confirmed (static): 0x61A0+0x18 -> 0x400C transfers caller data into FDATA0 and starts a controller write cycle using HSFC control low bits 0x05, then verifies by reading.
+- Confirmed (static): 0x61A0+0x00 -> 0x4280 is the controller read path.
+- Unknown: runtime invocation, actual flash contents changed, and whether SmiFlash/NvramSmm command 0x24 reaches this write path on the tested system.
+- Unknown: exact role of 0x3D14 and whether it is an erase operation; no erase claim is made.

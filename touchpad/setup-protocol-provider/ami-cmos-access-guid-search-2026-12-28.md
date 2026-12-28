@@ -47,3 +47,15 @@ Detailed evidence: [AsusSetupReserveVariableItem AMI CMOS consumer analysis](asu
 ## Follow-up: installation-slot textual scan (2026-12-28)
 
 A recursive scan of extracted files matching `*disassembly*.txt` searched for Boot Services candidate slots `+0x80` and `+0x148`, plus the strings `InstallProtocol`, `InstallMultipleProtocol`, `RegisterProtocolNotify`, and `LocateProtocol`. All three searches returned no matches. This is a negative result for those exact text patterns only; it does not establish that no provider exists. See [installation-slot search note](ami-cmos-installation-slot-search-2026-12-28.md).
+
+
+## Follow-up: AsusSetupDxeVariableItem private GUID scan (2026-12-28)
+
+The user scanned all 530 unique executable PE32/TE bodies from both extracted firmware roots for the two GUIDs found in AsusSetupDxeVariableItem:
+
+- `642F2583-64DA-45A7-9B04-09BA5B9A6900`: zero occurrences.
+- `5481B4A0-A44A-42B2-AED3-07EA4852B960`: two occurrences:
+  - AsusSetupDxeVariableItem itself, RVA `0x8D0` (expected constant).
+  - ManufactureDxeToolBin, PE32 body offset/RVA `0x21D0`, SHA-256 `ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e`.
+
+The first GUID has no other executable-body occurrence. The second GUID has exactly one additional module-level occurrence, in ManufactureDxeToolBin. This makes ManufactureDxeToolBin a candidate for further inspection, but the GUID occurrence alone does not establish a protocol notification subscription or any other semantic role. Next inspect code references to RVA `0x21D0` and nearby protocol-notification/installation calls.

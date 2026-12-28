@@ -1120,3 +1120,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **Additional PiSmmCore finding:** method `+0x00` ends with helper `0x7AA8`, which checks caller-buffer intersection with a PiSmmCore-owned allocation. Initialization requests 32 pages (`0x20000` bytes) of `EfiRuntimeServicesData` at `0xA858`, plus a `0x50`-byte runtime-services-data state object at `0xA868`. The state gate is not fully understood. Details are in the [provider report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**State-machine update:** helper `0x7AA8` enters its state/cookie path only when the caller buffer is wholly contained in the PiSmmCore-owned 128-KiB allocation; it does not reject arbitrary partial overlap. The `0xA868` object tracks state type, allocation base, status, generation counter, size, and flags. Callback `0x7CA8` handles state codes `0xC0000001..3`; the third path invokes an SMST function at `+0xD8`. High-level semantics remain unresolved. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

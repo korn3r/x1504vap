@@ -6436,3 +6436,26 @@ Therefore, the record must not be described as a persistent pointer to the CmosP
 The writer's checksum side effects remain valid: writes through 0xFFCF2EE8 can update the checksum accumulator/reference for selectors accepted by the checksum-list helper. This does not establish what the stored DWORD means to any later consumer.
 
 Evidence: CmosPei full disassembly, FV_BB TE image, call sites 0xFFCF25A7-0xFFCF25C4, 0xFFCF27A3-0xFFCF27A6, writer 0xFFCF2A26, reader 0xFFCF2A92.
+
+
+## Superseding correction: EndOfPei +0xB6 argument is the interface pointer, not the stack-slot address
+
+The immediately preceding correction misread the x86 instruction `push dword ptr [EBP-0x4]`. This instruction pushes the DWORD stored in the local variable; it does not push the address of that variable. The address is obtained earlier with `LEA ECX,[EBP-0x4]` solely to provide LocatePpi's output buffer.
+
+Exact sequence at 0xFFCF25A7-0xFFCF25C4:
+- LocatePpi receives the address of local output slot [EBP-0x4].
+- On success, `MOV ESI,[EBP-0x4]` loads the returned interface pointer.
+- `MOV [ESI],EDI` stores the PEI Services pointer in the first DWORD of that interface/object.
+- `PUSH [EBP-0x4]` pushes the contents of the local slot: the returned interface pointer.
+- `PUSH ESI` supplies the same interface pointer as This for method +0xB6.
+
+The constructor initializes the PPI descriptor's Interface field at object +0x50 from the object base register. Therefore, the successful LocatePpi result is the CmosPei object/interface pointer in this statically traced publication/notification flow.
+
+Corrected final interpretation:
+- Ordinary initialization calls +0xB6 with a NULL value argument; writer 0xFFCF2A26 falls back through +0x24 and obtains the CmosPei object pointer when flag 0x08 is set.
+- EndOfPei calls +0xB6 with the returned CCBF PPI interface pointer (which is the same CmosPei object address); before that call it initializes the object's first DWORD with the PEI Services pointer.
+- Both paths therefore write the CmosPei object/interface address to logical selectors 0x42-0x45 (physical CMOS indexes 0xC2-0xC5), subject to their respective success/flag conditions.
+
+The earlier section titled "Correction: the DWORD written ... is call-path dependent" is superseded and must not be used. The stack-local address is only the LocatePpi output-buffer address; it is not the DWORD serialized by +0xB6.
+
+Evidence: bytes/disassembly at 0xFFCF2597-0xFFCF25C4, writer 0xFFCF2A26, constructor descriptor initialization 0xFFCF25DC onward.

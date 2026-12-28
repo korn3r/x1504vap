@@ -8518,3 +8518,45 @@ The MMIO register layout can now be matched to the Intel PCH SPI host-controller
 - Confirmed (static): `SPIBAR+0x04/+0x06/+0x08/+0x10` are accessed in the pattern corresponding to HSFS/HSFC/FADDR/FDATA0.
 - Inferred: the common interface at `0x61A0` is a PCH SPI flash access implementation with controller/profile-specific parameters.
 - Unknown: exact flash opcode/cycle semantics for each control word, exact SPI controller generation, actual runtime flash ID/profile on this machine, and whether the NvramSmm path commits a persistent firmware-volume update.
+
+## FlashDriverSmm PCH SPI operation helpers: first pass (2026-12-29)
+
+Source: normalized disassembly for PE32 SHA-256 `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`, functions at RVAs `0x4280`, `0x3D14`, `0x400C`, `0x33C8`, and `0x3430`.
+
+### Helper 0x4280 — SPI data-window read path
+
+- Re-reads PCI configuration DWORD at `0xC00FD010`, page-aligns it, and requires it to match the initialized SPI register base at global `0x6200`.
+- Uses an in/out length pointer in `R8`; the source/destination data pointer is in `RDX`; `R9B` selects an alternate input-length path through helper `0x36B0`.
+- Chunks the transfer according to the low byte of the SPI flash address and a maximum window of `0x40` bytes, with additional alignment/rounding logic.
+- Programs the SPI address register at `SPIBAR+0x08`, programs the control word at `SPIBAR+0x06`, waits for the status byte at `SPIBAR+0x04` to leave the tested busy state, and then reads bytes/dwords from `SPIBAR+0x10` into the caller's buffer.
+- The final data movement is unambiguous: loads from `[SPIBAR+0x10+index]` and stores to `[caller_buffer+index]` at `0x441F–0x444A`. This helper therefore implements a controller data-read path. The exact HSFC cycle encoding and the precise effect of the control word still require matching the correct PCH-generation definition.
+- When the requested range lies within the configured flash-window bounds at globals `0x6868` and `0x6878`, a fast path copies from the mapped window instead of issuing an SPI cycle. This is a separate memory-mapped-read path, not proof that the underlying flash is writable through that mapping.
+
+### Helper 0x33C8 — one-byte/status-cycle primitive (semantic name unknown)
+
+- Checks HSFS bit 7 at `SPIBAR+0x04`; if set, returns zero immediately.
+- If the input address in `ECX` is nonzero, writes it to FADDR at `SPIBAR+0x08`.
+- Writes `0x0011` to HSFC at `SPIBAR+0x06`, polls HSFS bits `0x21` with a bounded loop, writes `0x07` to HSFS, then returns the byte at `SPIBAR+0x10`.
+- This is evidence of a short controller cycle and status/data readback, but the operation opcode/cycle meaning is not assigned here.
+
+### Helper 0x3430 — repeated one-byte controller operation
+
+- Refuses to proceed when HSFS bit 7 is set.
+- Waits for HSFS bits `0x21` to clear, writes the caller-supplied byte to `SPIBAR+0x10`, writes the supplied address to FADDR, and writes `0x000F` to HSFC.
+- Polls completion, writes `0x07` to HSFS, then repeatedly calls `0x33C8` while advancing an index up to the 16-bit bound. It tests a bit in the returned byte against the current mask.
+- The observed sequence suggests a controller status/polling helper, but the exact SPI command or status register being polled is not yet identified.
+
+### Higher-level helpers 0x3D14 and 0x400C
+
+- Both validate that the current PCI BAR page still matches `0x6200` and use the selected backend table at `0x6898` for alignment/geometry information.
+- `0x3D14` requires the request length to be divisible by the backend granularity at interface offset `+0x54`; it then divides the request into controller-sized chunks, invokes `0x350C`, and coordinates data transfer through the SPI window. It also checks/updates range bookkeeping against globals `0x6868` and `0x6878`.
+- `0x400C` stages data in a local buffer, invokes `0x350C`, compares returned bytes against the requested/reference bytes, and retries/advances in bounded chunks. It is a compare/verification-oriented path; the exact relationship to flash programming is not established by this function alone.
+- Helper `0x350C` performs a range check against globals `0x6868`, `0x6878`, and `0x6870`; when a transfer is allowed, it uses `0x4280` to read controller data into a temporary buffer and compares the bytes against a supplied buffer or erased-value fill (`0xFF`). This confirms that these helpers include read/compare operations.
+
+### Evidence boundary
+
+- Confirmed (static): `0x4280` reads from the SPI data register window at `SPIBAR+0x10` into caller memory after programming FADDR/HSFC and waiting on HSFS.
+- Confirmed (static): `0x33C8` and `0x3430` manipulate HSFS/HSFC/FADDR/FDATA0 and poll controller state.
+- Observed (static): `0x350C` and callers `0x3D14`/`0x400C` use the read helper for byte comparison and range validation.
+- Unknown: which helper performs actual flash programming or erase, exact HSFC cycle encoding for this firmware's PCH generation, command opcodes, protection policy, and whether the NvramSmm update path reaches a persistent flash write on this system.
+- Do not infer a write or erase capability merely from HSFC writes. The direct data direction recovered for `0x4280` is from FDATA0 to caller memory.

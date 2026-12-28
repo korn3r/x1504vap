@@ -6692,3 +6692,18 @@ CmosSmm routine RVA 0x33DC uses this name:
 This is a **Confirmed static CmosSmm read attempt** for the same variable name and vendor GUID already found in CmosPei/CmosDxe. It strengthens the conclusion that the firmware components share a common MonotonicCounter variable identity. It does not establish that the value is the CMOS C2-C5 record: this routine reads the UEFI variable into a local four-byte buffer, while CmosSmm routine 0x1AB0 separately reads CMOS C2-C5 into its caller's buffer. A data-flow link between those two paths is not yet demonstrated.
 
 Next data needed to identify the variable-access interface: raw bytes for RVA 0x4010-0x4030 and cross-references to the GUID at 0x4010. Do not infer its GUID from the call pattern alone.
+
+
+## CmosSmm variable-access lookup GUID decoded (2026-12-29)
+
+The user-provided raw .data dump at RVA 0x4000-0x403F resolves three consecutive 16-byte GUIDs:
+
+- RVA 0x4010 bytes F5 6E B8 2A B5 EC 34 41 B5 56 38 54 CA 1F E1 B4 decode to 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 = EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID.
+- RVA 0x4020 bytes decode to 441FFA18-8714-421E-8C95-587080796FEE.
+- RVA 0x4030 bytes decode to E5D3026A-1CA5-40F0-8FB6-4B1AFA3C6EAA.
+
+In CmosSmm routine 0x33DC, the GUID at 0x4010 is passed as the GUID argument to an indirect method call at vtable offset +0x28; the call's output-interface argument is a stack local. On success, the returned interface's first method is called as a GetVariable-like operation with UTF-16 variable name MonotonicCounter, vendor GUID 01368881-C4AD-4B1D-B631-D57A8EC8DB6B, and a 4-byte buffer.
+
+This establishes that CmosSmm requests an interface identified by the same GUID that the inspected PEI modules identify as EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. It does not establish that a standard PEI PPI is directly available in SMM: acquisition occurs through an object/vtable method at +0x28, and the identity/semantics of that wrapper object and the other adjacent GUIDs are not yet resolved. Avoid describing this as a direct PEI Services LocatePpi call until the caller and wrapper interface are identified.
+
+The other GUIDs at 0x4020 and 0x4030 are decoded byte-for-byte but their roles remain Unknown. They are adjacent static data, not yet proven to be passed to any lookup.

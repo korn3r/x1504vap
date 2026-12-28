@@ -99,8 +99,11 @@ PE images are passed to GNU objdump using the PE backend. `objdump -D`
 disassembles all sections, not only `.text`. Consequently, data sections
 may also appear as instruction-like output.
 
-TE images are parsed separately. Their section payloads are extracted using
-the TE header's stripped-size adjustment. Only `.text` is disassembled.
+TE images are parsed separately. Every valid raw section is extracted using
+the TE header's stripped-size adjustment and passed to `objdump -D`. This
+includes `.text`, `.data`, `.reloc`, and any other sections present in the TE
+image. The section labels in `disassembly.asm` preserve each section's file
+offset, RVA, and VA. Non-code sections can decode as instruction-like output.
 
 ## Interpretation limitations
 

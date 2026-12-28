@@ -1,0 +1,9 @@
+Source: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/1 TE image section/body.bin
+SHA256: 70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d
+Machine: 0x014c
+Subsystem: 0x0b
+ImageBase: 0xff9a40b0
+EntryPoint RVA: 0x320
+BaseOfCode RVA: 0x240
+StrippedSize: 0x1c0
+TE file offset correction: 0x198

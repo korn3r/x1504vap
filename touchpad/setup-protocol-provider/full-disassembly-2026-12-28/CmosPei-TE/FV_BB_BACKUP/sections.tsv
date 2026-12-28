@@ -1,0 +1,4 @@
+name	rva	virtual_size	raw_size	file_offset	sha256	file
+.text	0x240	0x1a4e	0x1a60	0xa8	ab1368e9ed7c09d15ec022cdfe59e9c7035fd3b8b5bd1cdf4bb01f2394bdb04a	.text.bin
+.data	0x1ca0	0x43c	0x440	0x1b08	cdc252bf1cb27440c0b0d861ec709db3392c37b4e62df769a427e7a4841e9bd4	.data.bin
+.reloc	0x20e0	0x74	0x80	0x1f48	7989018579279a992a18796fee46f9c1327b6dd59966febd041d391a2b6decb8	.reloc.bin

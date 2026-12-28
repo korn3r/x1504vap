@@ -152,3 +152,25 @@ Cross-module relevance:
 2. Decode every descriptor into bit position, logical selector, and shift/mask fields.
 3. Trace helper `0x191C` and `0x16D4` to determine side effects/notifications without assuming they are CMOS writes.
 4. Correlate the logical selectors with CmosPei and firmware tables; do not infer physical EC/CMOS offsets from selector names.
+
+
+## PEI HOB static table contents recovered from CmosPei TE
+
+The committed `FV_BB_BACKUP/.data.bin` and CmosPei initializer disassembly establish the following table pointers/counts (all pointers are 32-bit image VAs in the TE image; counts are WORDs):
+
+| HOB destination | CmosPei context pointer | Image VA | `.data` file offset | Count | Observed contents |
+|---:|---:|---:|---:|---:|---|
+| `+0x24` | `+0x70` | `0xFF9A5DF4` | `0xA4` | `0xF2` (242) | packed WORD descriptor table |
+| `+0x48` | `+0x76` | `0xFF9A5E18` | `0xC8` | `0x11` (17) | all 17 WORDs zero in this image |
+| `+0x1B2` | `+0x7C` | `0xFF9A5F80` | `0x230` | `6` | `0040, 0041, 0047, 0048, 0049, 004A` |
+| `+0x312` | `+0x82` | `0xFF9A60E0` | `0x390` | `4` | `0042, 0043, 0044, 0045` |
+
+The first descriptor table begins at `.data` offset `0xA4`. Its first 16 WORDs are:
+
+`8200, 8208, 8210, 8218, 8220, 8228, 8418, 8790, 83F0, 83F8, 83E8, 8238, 1230, 1231, 1232, 1233`.
+
+These are consistent with the packed descriptor decoder in CmosDxe RVA `0x1350`: low three bits select a bit position and bits [11:3] encode a 9-bit logical selector. Thus, for example, `0x8200` decodes to logical selector `0x40`, bit 0; `0x1231` decodes to logical selector `0x46`, bit 1. This is a static encoding interpretation, not a proof of the hardware meaning of those logical selectors. The first table has 242 entries; other than the first 16 entries, the six values at indices 198–203 are `0040,0041,0047,0048,0049,004A`; remaining observed entries are zero.
+
+The second 17-WORD table is zero-filled in the examined FV_BB_BACKUP image. This is an image observation; it does not establish that the corresponding runtime HOB table is always zero on every boot or SKU. The third and fourth tables contain the six and four WORD values shown above.
+
+The CmosPei initializer copies four DWORDs from image VA `0xFF9A5D70` into its context at `+0x2C`; the corresponding 16-byte data at `.data` offset `0x20` is a separate GUID-like constant and is not the first descriptor array. The actual first descriptor-array pointer is assigned later at context `+0x70 = 0xFF9A5DF4`.

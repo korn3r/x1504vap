@@ -9339,3 +9339,33 @@ Evidence classification:
 - **Unknown:** runtime protocol installation/lookup success, external consumers, semantic names of both GUIDs, and the precise contract of all six methods.
 
 Next: scan the full firmware image set for the exact GUID bytes of `736B3F63-4CF7-4946-8A4A-04BE414702D0` and `368B3153-563D-4610-8D94-47A9FA8C4C16`; inspect the initializer around `0x2C40–0x2CD0` and the call sites of each table method to recover the public ABI.
+
+
+
+## Ofbd contains the BiosGuardSecSMIFlash protocol GUID (2026-12-29)
+
+The cross-image byte scan found the exact GUID bytes for `736B3F63-4CF7-4946-8A4A-04BE414702D0` in two PE images:
+
+- `BiosGuardSecSMIFlash`, raw file offset `0x8758`. Its `.data` section maps raw offset `0x8758` to RVA `0xA158`, the GUID passed to `SMST.SmmInstallProtocolInterface` at RVA `0x2CA7`.
+- `Ofbd`, raw file offset `0x6B50`. The section mapping and code references have not yet been inspected.
+
+This establishes that the GUID bytes are present in Ofbd, but **does not yet prove** that Ofbd locates or calls the protocol. It may be a protocol lookup, data copy, embedded metadata, or another use. The Ofbd PE section table and references to the GUID must be inspected before classifying it as a consumer.
+
+### Expanded BiosGuardSecSMIFlash initialization sequence
+
+The newly supplied disassembly around RVA `0x2C40–0x2CF9` shows:
+
+- At `0x2C5B–0x2C7A`, code calls an interface method at global `0xAB70`, slot `+0x28`, with `ECX=ESI`, `EDX=0`, `R8D=0x2001`, and `R9=&0xA938`. The returned status is checked at `0x2C7D–0x2C80`.
+- At `0x2C86–0x2CA7`, it calls `SMST.SmmInstallProtocolInterface` with `RCX=&stack_handle`, `RDX=&GUID 736B3F63-4CF7-4946-8A4A-04BE414702D0`, `R8D=0`, and `R9=&interface table 0xA1B8`.
+- At `0x2CAD–0x2CC7`, code calls another interface method at global `0xAB70`, slot `+0x40`, with `ECX=R14D`, `EDX=0x5C`, and `R8=&stack_buffer`; the size/global output at `0xAB60` is set to `0x5C` before the call.
+- The returned buffer pointer is stored in global `0xA8F0`; if the returned size is nonzero, helper `0x1060` is called to release/clean up a prior resource.
+
+The identity of the interface at `0xAB70` and the precise semantics of slots `+0x28` and `+0x40` are not established from this excerpt. Do not assign EFI Boot Services names based only on slot offsets.
+
+Evidence:
+- **Confirmed (static):** exact GUID bytes occur in Ofbd at raw offset `0x6B50`.
+- **Confirmed (static):** BiosGuardSecSMIFlash registers the GUID at RVA `0x2CA7`.
+- **Observed:** the initialization sequence performs two calls through the separate interface at global `0xAB70` around protocol registration.
+- **Unknown:** whether Ofbd uses the GUID for `SmmLocateProtocol`, the Ofbd section/RVA corresponding to raw offset `0x6B50`, and runtime installation/lookup success.
+
+Next: inspect Ofbd with `objdump -h`, map raw offset `0x6B50` to its section RVA, and disassemble the code references to the GUID bytes.

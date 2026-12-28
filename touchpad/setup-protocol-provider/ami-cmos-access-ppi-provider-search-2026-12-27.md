@@ -8560,3 +8560,48 @@ Source: normalized disassembly for PE32 SHA-256 `f55ec301c84b710b4a5731129ec84de
 - Observed (static): `0x350C` and callers `0x3D14`/`0x400C` use the read helper for byte comparison and range validation.
 - Unknown: which helper performs actual flash programming or erase, exact HSFC cycle encoding for this firmware's PCH generation, command opcodes, protection policy, and whether the NvramSmm update path reaches a persistent flash write on this system.
 - Do not infer a write or erase capability merely from HSFC writes. The direct data direction recovered for `0x4280` is from FDATA0 to caller memory.
+
+
+## FlashDriverSmm service-table follow-up: FV tracking and data-transfer wrappers (2026-12-29)
+
+Source: PE32 disassembly object SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e.
+
+### Internal FV range registry
+
+- Global 0x67D0 is the current number of entries in a bounded table rooted at 0x6AA0; maximum count is 10.
+- Each 16-byte entry stores an object pointer at +0x00, a 32-bit size/length at +0x08, and a state byte at +0x0C.
+- The pointed-to object has an address at +0x10, a 32-bit size at +0x1C, a state/status field at +0x20, and an FV-header-like buffer at/around +0x28.
+- 0x1FA0 searches/creates an entry for an object whose +0x10 address matches the supplied address. It only records the object when its state field at +0x20 is zero and the entry capacity is not exhausted. It stores the object's size and calls 0x1C0C on the four-byte field at object +0x28, supplying bitwise-NOT of global DWORD 0x60F0.
+- 0x2044 finds an entry by object address. If the caller provides at least 0x40 bytes and the supplied structure has _FVH at +0x28, it replaces that signature with global DWORD 0x60F0, records a 32-bit field from caller structure +0x20, and marks the entry state byte +0x0C=1. Otherwise it removes the matching entry by compacting the array.
+- 0x20CC iterates the registry. For entries whose object address plus stored length equals the caller's range end, it writes _FVH into the caller buffer at +0x28, calls 0x1C0C to restore _FVH to the corresponding object at object+0x28, and removes the entry. This is bookkeeping / FV-signature restoration, not proof of SPI flash programming.
+- 0x2188 uses 0x2044-like registry matching and marks an FV header in the supplied buffer with _FVH when a matching tracked object is found and the caller buffer is at least 0x40 bytes.
+
+### Helper 0x1A0C — page-oriented backend operation sequence
+
+- Increments global reference count 0x60E8; on transition 0→1 calls 0x4780, and on final release calls 0x47D8.
+- Processes the caller's address range in 0x1000-byte chunks. Requires address alignment to 8 bytes and rejects when global guard byte 0x67CC is set or controller status indicates busy.
+- For each page, it invokes backend interface methods through the 0x6898 table: +0x20 (0x4AC0) with address and a Boolean-like range flag; +0x10 (internal helper 0x4830) with address; and +0x28 (0x4B1C) with address, page size, and range flag.
+- On a path where an expected address/signature check fails, it calls helper 0x197C to read eight bytes and compares them with global DWORD 0x60F0; a mismatch enters the retry/error path.
+- Exact hardware operation represented by the backend slots remains unknown at this layer. Do not label 0x4AC0 or 0x4B1C as erase/program without tracing the selected implementation.
+
+### Helper 0x1C0C — page-range transfer wrapper
+
+- Computes the containing 4-KiB page boundary from the caller address relative to global base 0x6208.
+- Holds the same 0x60E8 reference-counted initialization around the operation.
+- Splits the range at 4-KiB boundaries, calls backend method +0x20 (0x4AC0) on each page, then calls backend method +0x18 (0x4B78) with the caller buffer and the page-limited transfer length, followed by backend method +0x28 (0x4B1C).
+- Retries once after calling 0x4780 if the transfer helper reports failure; finally releases the reference count and calls 0x47D8 when it reaches zero.
+- This wrapper establishes a page-granular transfer protocol over the selected backend, but the operation direction is determined by the selected backend method implementation and has not yet been proven from this wrapper alone.
+
+### Helper 0x2044 — registry update, not flash I/O
+
+- Iterates the 16-byte tracking array at 0x6AA0 and matches object address [entry.object+0x10] against the input address.
+- The key effects are in-memory signature substitution (_FVH ↔ global marker 0x60F0), state-byte updates, and entry compaction/removal.
+- It does not itself call the SPI backend table or issue an HSFC command.
+
+### Evidence boundary
+
+- Confirmed (static): 0x1FA0, 0x2044, and 0x20CC maintain a 10-entry FV/object tracking registry and modify four-byte signature fields in caller/object memory.
+- Confirmed (static): 0x1C0C performs 4-KiB-page chunking and invokes backend slots +0x20, +0x18, and +0x28 for each page.
+- Observed (static): 0x1A0C uses backend slots +0x20 and +0x28 around a page-sized operation and validates a marker readback.
+- Unknown: exact method contracts of the selected backend, which underlying implementation is active on X1504VAP, and whether the operations issue SPI program/erase cycles.
+- The fact that 0x1C0C calls a transfer slot with a caller buffer is not sufficient to determine whether bytes flow to flash or from flash; inspect the selected backend implementation and its FDATA0 data direction.

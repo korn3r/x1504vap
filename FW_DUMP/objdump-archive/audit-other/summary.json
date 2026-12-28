@@ -1,0 +1,30 @@
+{
+  "root": "x1504vap315-all-extract",
+  "manifest": "FW_DUMP/objdump-archive/manifest.jsonl",
+  "statistics": {
+    "other_records": 10801,
+    "other_files_over_min_size": 4737,
+    "signature_candidate_files": 661,
+    "raw_section_payloads_over_min_size": 109
+  },
+  "path_categories": {
+    "other": 26,
+    "body": 697,
+    "header": 657,
+    "text-or-metadata": 753,
+    "raw-section": 315,
+    "volume-image-section-body": 8099,
+    "pe32-section-container": 6,
+    "te-section-container": 248
+  },
+  "signature_candidate_files": 661,
+  "raw_section_payloads": 109,
+  "errors": [],
+  "limitations": [
+    "Only files classified as other are scanned.",
+    "PE and TE candidates are reported only after structural validation.",
+    "Raw code without a PE/TE header cannot be identified reliably by signatures.",
+    "A signature candidate is not proof that the bytes are an independent executable image.",
+    "No arbitrary raw payload is disassembled by this audit."
+  ]
+}

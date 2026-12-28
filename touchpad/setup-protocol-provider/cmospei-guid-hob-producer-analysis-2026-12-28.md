@@ -71,3 +71,24 @@ The first array is 34 bytes, matching the 17-entry descriptor-table count consum
 2. Correlate the 17-entry first WORD array with CmosDxe descriptor decoder 0x1350 and selector dispatch helper 0x1268.
 3. Inspect remaining CmosPei initialization and helper routines to identify how tables/context fields are populated and whether CMOS I/O ports 0x70/0x71 and 0x72/0x73 are used.
 4. Perform relocation-normalized comparison of both TE variants before declaring code identity.
+
+## Relocation-normalized comparison
+
+A complete relocation-table pass identifies 49 IMAGE_REL_BASED_HIGHLOW entries: 39 targets in .text and 10 in .data. Every differing byte between the two corresponding sections is covered by one of those four-byte relocation targets. Each relocated 32-bit pointer in FV_BB differs from its FV_BB_BACKUP counterpart by exactly 0x0034E000, the ImageBase delta. There are no uncovered differing bytes.
+
+**Confirmed (static):** the two TE variants have identical non-relocation code/data. Their differences are exactly the expected HIGHLOW base-relocation adjustments; they are the same build payload at different image bases.
+
+## Decoded source-array contents
+
+The static source arrays referenced by the initializer have been decoded from FV_BB_BACKUP .data:
+
+- HOB +0x24, 17 WORDs: 0x0000 sentinel; descriptors 0x8200, 0x8208, 0x8210, 0x8218, 0x8220, 0x8228, 0x8418, 0x8790, 0x83F0, 0x83F8, 0x83E8, 0x8238, 0x1230, 0x1231, 0x1232, 0x1233.
+- HOB +0x48, 175 WORDs: static template is zero-filled; CmosPei allocates a pool copy and populates/uses it through later initialization paths.
+- HOB +0x1B2, 175 WORDs: 0x0000 sentinel, then 0x0040, 0x0041, and every WORD from 0x0047 through 0x00F2.
+- HOB +0x312, 6 WORDs: 0x0000 sentinel, then 0x0042 through 0x0046.
+
+Decoding the first descriptor array using CmosDxe helper 0x1350 gives logical selectors in bits [11:3] and bit positions in bits [2:0]. The 0x1230–0x1233 entries all target logical selector 0x046 at bit positions 0–3. The other packed descriptors include selectors 0x040–0x045, 0x083, 0x0F2, 0x07E, 0x07F, 0x07D, and 0x047, all at bit position 0.
+
+The 175-WORD selector list at HOB +0x1B2 is partitioned from the special list at HOB +0x312: normal list contains 0x40, 0x41, and 0x47–0xF2; special list contains 0x42–0x46. CmosDxe helper 0x1268 uses the normal list to select the port-backed helper 0x104C; selectors not in that list use the context-buffer-backed helper 0x1150, subject to its flag gates.
+
+These are static table contents and dispatch relationships. They do not by themselves identify the physical hardware meaning of each selector.

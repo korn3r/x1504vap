@@ -855,3 +855,6 @@ The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE00
 
 
 **Expanded FE001024 consumer inventory (2026-12-28):** the uploaded address-context output identifies `SiInitPreMem` (FV_FSP_M) as another bit-2 consumer: when bit 2 at 0xFE001024 is set, it executes an I/O sequence through ports 0x74/0x75; when clear, it skips that sequence. `TxtDxe` (FV_MAIN_WRAPPER) also loads the byte, but the following `RDMSR` overwrites EAX, so no downstream dependency is established. `PchSmiDispatcher` reads bit 9 of DWORD 0xFE001024, which is bit 1 of byte +0x25, not bit 2 of byte +0x24. The bit-2 writer remains unknown; `PchInitDxeTgl` only sets bit 4. [Updated report](setup-protocol-provider/fe001024-write-search-2026-12-28.md).
+
+
+**SiInitPreMem call-chain follow-up (2026-12-28):** the bit-2 gate is reached directly from the `SiInitPreMemFsp` image entrypoint (`0xFFB39791` → `0xFFB4BA89` → test at `0xFFB4BCAC`). If `0xFE001024` bit 2 is set, the routine performs a sequence through I/O ports `0x74/0x75`, selecting indices `0x0A` and `0x0B`. The complete image disassembly contains no write to byte +0x24; SiInitPreMem is a consumer in this path. [Updated report](setup-protocol-provider/fe001024-write-search-2026-12-28.md).

@@ -1,1093 +1,1582 @@
-cd /home/u/code/x1504vap
+ROOT="/home/u/code/x1504vap315-all-extract"
 
-DIS="touchpad/setup-protocol-provider/447-CmosDxe/pe32/disassembly.txt"
-
-echo "========== RVA 0x202C and surrounding function =========="
-rg -n -C 45 '^ *202C:' "$DIS"
+echo "========== DXE modules with CMOS/AMI-related names =========="
+find "$ROOT" -type f -name info.txt -print0 |
+while IFS= read -r -d '' f; do
+    if grep -Eqi 'Cmos|AMI.*Access|ReserveVariable|Setup' "$f"; then
+        echo "----- $f"
+        cat "$f"
+    fi
+done
 
 echo
-echo "========== References to 0x202C =========="
-rg -n -C 5 '202C' "$DIS"
+echo "========== InstallProtocolInterface candidates (+0x80) =========="
+rg -n -i -C 2 \
+  'call.*\[(r[a-z0-9]+)\+0x80\]' "$ROOT" \
+  -g '*disassembly*.txt' -g '*.txt'
 
 echo
-echo "========== References to both GUIDs =========="
-rg -n -i -C 4 \
-  '7739f24c|9851740c|4c f2 39 77|0c 74 51 98' \
-  touchpad FW_DUMP/objdump-archive
-========== RVA 0x202C and surrounding function ==========
+echo "========== InstallMultipleProtocolInterfaces candidates (+0x148) =========="
+rg -n -i -C 2 \
+  'call.*\[(r[a-z0-9]+)\+0x148\]' "$ROOT" \
+  -g '*disassembly*.txt' -g '*.txt'
+========== DXE modules with CMOS/AMI-related names ==========
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/17 MebxSetup/info.txt
+Type: File
+Subtype: DXE driver
+Text: MebxSetup
+Offset: 734A0h
+Full size: 108B2h (67762)
+Header size: 18h (24)
+Body size: 1089Ah (67738)
+File GUID: 1CE34CFF-DFE9-4D9D-B264-166FFCB8315A
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 68h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/17 MebxSetup/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 1088Ch
+Full size: 18h (24)
+Header size: 4h (4)
+Body size: 14h (20)
+Type: 15h
+Text: MebxSetup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/19 PsrSetup/info.txt
+Type: File
+Subtype: DXE driver
+Text: PsrSetup
+Offset: 89820h
+Full size: 8F76h (36726)
+Header size: 18h (24)
+Body size: 8F5Eh (36702)
+File GUID: FE1F75AF-3647-4422-A7E1-ABD64520D904
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 85h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/19 PsrSetup/3 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 8F50h
+Full size: 16h (22)
+Header size: 4h (4)
+Body size: 12h (18)
+Type: 15h
+Text: PsrSetup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/86 TrustedDeviceSetup/info.txt
+Type: File
+Subtype: DXE driver
+Text: TrustedDeviceSetup
+Offset: 4BE610h
+Full size: 459Ah (17818)
+Header size: 18h (24)
+Body size: 4582h (17794)
+File GUID: D4FF05AA-3C7D-4B8A-A1EE-AA5EFA0B1742
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 15h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/86 TrustedDeviceSetup/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 4560h
+Full size: 2Ah (42)
+Header size: 4h (4)
+Body size: 26h (38)
+Type: 15h
+Text: TrustedDeviceSetup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/info.txt
+Type: File
+Subtype: DXE driver
+Text: PlatformSetup
+Offset: 4CE720h
+Full size: 290Ah (10506)
+Header size: 18h (24)
+Body size: 28F2h (10482)
+File GUID: A4F2909C-5E2A-438A-91BA-272B0923049A
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 48h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 28DCh
+Full size: 20h (32)
+Header size: 4h (4)
+Body size: 1Ch (28)
+Type: 15h
+Text: PlatformSetup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/93 Setup/info.txt
+Type: File
+Subtype: DXE driver
+Text: Setup
+Offset: 4E3440h
+Full size: 3652h (13906)
+Header size: 18h (24)
+Body size: 363Ah (13882)
+File GUID: E6A7A1CE-5881-4B49-80BE-69C91811685C
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: ABh, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/93 Setup/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 3634h
+Full size: 10h (16)
+Header size: 4h (4)
+Body size: Ch (12)
+Type: 15h
+Text: Setup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/105 AmiSyncSetupData/info.txt
+Type: File
+Subtype: DXE driver
+Text: AmiSyncSetupData
+Offset: 4F0128h
+Full size: 15AAh (5546)
+Header size: 18h (24)
+Body size: 1592h (5522)
+File GUID: 3DFE2E72-9F6D-4350-BA4F-20333B52B876
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: A9h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/105 AmiSyncSetupData/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 1574h
+Full size: 26h (38)
+Header size: 4h (4)
+Body size: 22h (34)
+Type: 15h
+Text: AmiSyncSetupData
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/info.txt
+Type: File
+Subtype: DXE driver
+Text: Setup
+Offset: 4F1D80h
+Full size: 15AC8Ah (1420426)
+Header size: 18h (24)
+Body size: 15AC72h (1420402)
+File GUID: 899407D7-99FE-43D8-9A21-79EC328CAC21
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 56h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 15AC6Ch
+Full size: 10h (16)
+Header size: 4h (4)
+Body size: Ch (12)
+Type: 15h
+Text: Setup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/118 PciDynamicSetup/info.txt
+Type: File
+Subtype: DXE driver
+Text: PciDynamicSetup
+Offset: 66E5C0h
+Full size: D3DEh (54238)
+Header size: 18h (24)
+Body size: D3C6h (54214)
+File GUID: 2CE5604F-A982-4D2E-8FD0-D1600C2E1515
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: EEh, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/118 PciDynamicSetup/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: D3ACh
+Full size: 24h (36)
+Header size: 4h (4)
+Body size: 20h (32)
+Type: 15h
+Text: PciDynamicSetup
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/120 PciOutOfResourceSetupPage/info.txt
+Type: File
+Subtype: DXE driver
+Text: PciOutOfResourceSetupPage
+Offset: 67D480h
+Full size: 44EAh (17642)
+Header size: 18h (24)
+Body size: 44D2h (17618)
+File GUID: CDC1C80D-E6D3-4A42-9229-75F3BEFCF109
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 4Ch, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/120 PciOutOfResourceSetupPage/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 44A4h
+Full size: 38h (56)
+Header size: 4h (4)
+Body size: 34h (52)
+Type: 15h
+Text: PciOutOfResourceSetupPage
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/124 NetworkStackSetupScreen/info.txt
+Type: File
+Subtype: DXE driver
+Text: NetworkStackSetupScreen
+Offset: 6B0408h
+Full size: 506h (1286)
+Header size: 18h (24)
+Body size: 4EEh (1262)
+File GUID: 21891A9E-763E-4377-8841-8D5C90D88C51
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 27h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/124 NetworkStackSetupScreen/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 4C4h
+Full size: 34h (52)
+Header size: 4h (4)
+Body size: 30h (48)
+Type: 15h
+Text: NetworkStackSetupScreen
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/164 AsusTCG2DxeSetupItem/info.txt
+Type: File
+Subtype: DXE driver
+Text: AsusTCG2DxeSetupItem
+Offset: 94D000h
+Full size: 952h (2386)
+Header size: 18h (24)
+Body size: 93Ah (2362)
+File GUID: F50B86B3-132F-4998-B386-2D49DCB79250
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 1Eh, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/164 AsusTCG2DxeSetupItem/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 914h
+Full size: 2Eh (46)
+Header size: 4h (4)
+Body size: 2Ah (42)
+Type: 15h
+Text: AsusTCG2DxeSetupItem
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/165 AsusTCG2InfoSetupItem/info.txt
+Type: File
+Subtype: DXE driver
+Text: AsusTCG2InfoSetupItem
+Offset: 94D958h
+Full size: 9E2h (2530)
+Header size: 18h (24)
+Body size: 9CAh (2506)
+File GUID: 9E278343-9BA3-4E8C-8D54-5DF04A99AFF8
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: B3h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/165 AsusTCG2InfoSetupItem/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 9A4h
+Full size: 30h (48)
+Header size: 4h (4)
+Body size: 2Ch (44)
+Type: 15h
+Text: AsusTCG2InfoSetupItem
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/262 CmosSmm/info.txt
+Type: File
+Subtype: SMM module
+Text: CmosSmm
+Offset: BE5578h
+Full size: 389Eh (14494)
+Header size: 18h (24)
+Body size: 3886h (14470)
+File GUID: F44875AB-B9FC-4578-A280-AA335B49967C
+Type: 0Ah
+Attributes: 00h
+State: F8h
+Header checksum: 9Dh, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/262 CmosSmm/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 387Ch
+Full size: 14h (20)
+Header size: 4h (4)
+Body size: 10h (16)
+Type: 15h
+Text: CmosSmm
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/0 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Offset: 17h
+Full size: CD4h (3284)
+Header size: 11h (17)
+Body size: CC3h (3267)
+Variable GUID: EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9
+GUID index: 0
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/3 AMITSESetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AMITSESetup
+Offset: D1Eh
+Full size: 68h (104)
+Header size: 17h (23)
+Body size: 51h (81)
+Variable GUID: C811FA38-42C8-4579-A9BB-60E94EDDFB34
+GUID index: 2
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/4 MeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetup
+Offset: D86h
+Full size: 49h (73)
+Header size: 13h (19)
+Body size: 36h (54)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/5 CpuSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: CpuSetup
+Offset: DCFh
+Full size: 3D5h (981)
+Header size: 14h (20)
+Body size: 3C1h (961)
+Variable GUID: B08F97FF-E6E8-4193-A997-5E9E9B0ADB32
+GUID index: 4
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/6 SaSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SaSetup
+Offset: 11A4h
+Full size: 58Bh (1419)
+Header size: 13h (19)
+Body size: 578h (1400)
+Variable GUID: 72C5E28C-7783-43A1-8767-FAD73FCCAFA4
+GUID index: 5
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/7 PchSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: PchSetup
+Offset: 172Fh
+Full size: 823h (2083)
+Header size: 14h (20)
+Body size: 80Fh (2063)
+Variable GUID: 4570B7F1-ADE8-4943-8DC3-406472842384
+GUID index: 6
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/9 MeSetupStorage/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetupStorage
+Offset: 1F96h
+Full size: 2Ch (44)
+Header size: 1Ah (26)
+Body size: 12h (18)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/10 SiSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SiSetup
+Offset: 1FC2h
+Full size: 1Ah (26)
+Header size: 13h (19)
+Body size: 7h (7)
+Variable GUID: AAF8E719-48F8-4099-A6F7-645FBD694C3D
+GUID index: 8
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/11 LpeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: LpeSetup
+Offset: 1FDCh
+Full size: 20h (32)
+Header size: 14h (20)
+Body size: Ch (12)
+Variable GUID: B5FBE0C8-A72A-408D-859C-0FD7537AAA5F
+GUID index: 9
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/13 AmiWrapperSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AmiWrapperSetup
+Offset: 2028h
+Full size: 20h (32)
+Header size: 1Bh (27)
+Body size: 5h (5)
+Variable GUID: C61C31A3-CB5D-46DD-9FE5-8A82BBC72483
+GUID index: 11
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/14 SioSetupData/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SioSetupData
+Offset: 2048h
+Full size: 19h (25)
+Header size: 18h (24)
+Body size: 1h (1)
+Variable GUID: 6B0CC1BC-910F-411E-B6CB-0E314D0BB8C1
+GUID index: 12
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/17 SecureBootSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SecureBootSetup
+Offset: 20CBh
+Full size: 22h (34)
+Header size: 1Bh (27)
+Body size: 7h (7)
+Variable GUID: 7B59104A-C00D-4158-87FF-F04D6396A915
+GUID index: 14
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/18 AsusSetupVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupVariable
+Offset: 20EDh
+Full size: 21h (33)
+Header size: 1Dh (29)
+Body size: 4h (4)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/19 AsusSetupItemVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupItemVariable
+Offset: 210Eh
+Full size: D2h (210)
+Header size: 21h (33)
+Body size: B1h (177)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/405 NVRAM external defaults/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/0 StdDefaults/21 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Offset: 21FCh
+Full size: 18h (24)
+Header size: 11h (17)
+Body size: 7h (7)
+Variable GUID: 80E1202E-2697-4264-9CC9-80762C3E5863
+GUID index: 17
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/433 TrustedDeviceSetupApp/info.txt
+Type: File
+Subtype: Application
+Text: TrustedDeviceSetupApp
+Offset: E85A90h
+Full size: B30Ch (45836)
+Header size: 18h (24)
+Body size: B2F4h (45812)
+File GUID: 658D56F0-4364-4721-B70E-732DDC8A2771
+Type: 09h
+Attributes: 00h
+State: F8h
+Header checksum: 8Eh, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/433 TrustedDeviceSetupApp/1 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: B2DCh
+Full size: 30h (48)
+Header size: 4h (4)
+Body size: 2Ch (44)
+Type: 15h
+Text: TrustedDeviceSetupApp
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/442 AMITSESetupData/info.txt
+Type: File
+Subtype: Freeform
+Text: AMITSESetupData
+Offset: FE5218h
+Full size: 16689h (91785)
+Header size: 18h (24)
+Body size: 16671h (91761)
+File GUID: FE612B72-203C-47B1-8560-A66D946EB371
+Type: 02h
+Attributes: 00h
+State: F8h
+Header checksum: A0h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/442 AMITSESetupData/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: D26F0h
+Full size: 24h (36)
+Header size: 4h (4)
+Body size: 20h (32)
+Type: 15h
+Text: AMITSESetupData
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/447 CmosDxe/info.txt
+Type: File
+Subtype: DXE driver
+Text: CmosDxe
+Offset: 1071408h
+Full size: 295Ah (10586)
+Header size: 18h (24)
+Body size: 2942h (10562)
+File GUID: 3237418A-478C-4700-B59F-768E2CCBC726
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: ECh, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/447 CmosDxe/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 2938h
+Full size: 14h (20)
+Header size: 4h (4)
+Body size: 10h (16)
+Type: 15h
+Text: CmosDxe
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/458 TcgPlatformSetupPolicy/info.txt
+Type: File
+Subtype: DXE driver
+Text: TcgPlatformSetupPolicy
+Offset: 1097848h
+Full size: EBAh (3770)
+Header size: 18h (24)
+Body size: EA2h (3746)
+File GUID: 196CA3D8-9A5A-4735-B328-8FFC1D93D188
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 52h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/458 TcgPlatformSetupPolicy/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: E78h
+Full size: 32h (50)
+Header size: 4h (4)
+Body size: 2Eh (46)
+Type: 15h
+Text: TcgPlatformSetupPolicy
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/471 AsusSetupVariableItem/info.txt
+Type: File
+Subtype: DXE driver
+Text: AsusSetupVariableItem
+Offset: 10D85E0h
+Full size: 4F02h (20226)
+Header size: 18h (24)
+Body size: 4EEAh (20202)
+File GUID: 456F1C50-750A-4671-89ED-F536A68C6D9D
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 75h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/471 AsusSetupVariableItem/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 4EC4h
+Full size: 30h (48)
+Header size: 4h (4)
+Body size: 2Ch (44)
+Type: 15h
+Text: AsusSetupVariableItem
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/474 AsusSetupReserveVariableItem/info.txt
+Type: File
+Subtype: DXE driver
+Text: AsusSetupReserveVariableItem
+Offset: 10DEFF0h
+Full size: 3E62h (15970)
+Header size: 18h (24)
+Body size: 3E4Ah (15946)
+File GUID: 0086AF89-AE1A-4435-A698-0815E850A004
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 23h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/474 AsusSetupReserveVariableItem/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: 3E14h
+Full size: 3Eh (62)
+Header size: 4h (4)
+Body size: 3Ah (58)
+Type: 15h
+Text: AsusSetupReserveVariableItem
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/info.txt
+Type: File
+Subtype: DXE driver
+Text: AsusSetupDxeVariableItem
+Offset: 10E2E58h
+Full size: C7Ah (3194)
+Header size: 18h (24)
+Body size: C62h (3170)
+File GUID: 15380DE9-1D51-407F-BE3E-CA71EC05C60D
+Type: 07h
+Attributes: 00h
+State: F8h
+Header checksum: 08h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Offset: C34h
+Full size: 36h (54)
+Header size: 4h (4)
+Body size: 32h (50)
+Type: 15h
+Text: AsusSetupDxeVariableItem
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/6 SetupVariablePei/info.txt
+Type: File
+Subtype: PEI module
+Text: SetupVariablePei
+Base: 1360h
+Offset: 1360h
+Full size: 31Ah (794)
+Header size: 18h (24)
+Body size: 302h (770)
+File GUID: 3E7DD42F-A67E-4D4F-BC02-2B5A6EC8DAE9
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: 23h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/6 SetupVariablePei/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Base: 1644h
+Offset: 2E4h
+Full size: 26h (38)
+Header size: 4h (4)
+Body size: 22h (34)
+Type: 15h
+Text: SetupVariablePei
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/info.txt
+Type: File
+Subtype: PEI module
+Text: TcgPlatformSetupPeiPolicy
+Base: 38C98h
+Offset: 38C98h
+Full size: 5EAh (1514)
+Header size: 18h (24)
+Body size: 5D2h (1490)
+File GUID: 0FE9DA53-043D-4265-A94D-FD77FEDE2EB4
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: D6h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Base: 3923Ch
+Offset: 5A4h
+Full size: 38h (56)
+Header size: 4h (4)
+Body size: 34h (52)
+Type: 15h
+Text: TcgPlatformSetupPeiPolicy
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/info.txt
+Type: File
+Subtype: PEI module
+Text: CmosPei
+Base: 621F0h
+Offset: 621F0h
+Full size: 2042h (8258)
+Header size: 18h (24)
+Body size: 202Ah (8234)
+File GUID: 654FE61A-2EDA-4749-A76A-56ED7ADE1CBE
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: C6h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Base: 64210h
+Offset: 2020h
+Full size: 14h (20)
+Header size: 4h (4)
+Body size: 10h (16)
+Type: 15h
+Text: CmosPei
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/0 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 6741Bh
+Offset: 17h
+Full size: CD4h (3284)
+Header size: 11h (17)
+Body size: CC3h (3267)
+Variable GUID: EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9
+GUID index: 0
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/3 AMITSESetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AMITSESetup
+Base: 68122h
+Offset: D1Eh
+Full size: 68h (104)
+Header size: 17h (23)
+Body size: 51h (81)
+Variable GUID: C811FA38-42C8-4579-A9BB-60E94EDDFB34
+GUID index: 2
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/4 MeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetup
+Base: 6818Ah
+Offset: D86h
+Full size: 49h (73)
+Header size: 13h (19)
+Body size: 36h (54)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/5 CpuSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: CpuSetup
+Base: 681D3h
+Offset: DCFh
+Full size: 3D5h (981)
+Header size: 14h (20)
+Body size: 3C1h (961)
+Variable GUID: B08F97FF-E6E8-4193-A997-5E9E9B0ADB32
+GUID index: 4
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/6 SaSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SaSetup
+Base: 685A8h
+Offset: 11A4h
+Full size: 58Bh (1419)
+Header size: 13h (19)
+Body size: 578h (1400)
+Variable GUID: 72C5E28C-7783-43A1-8767-FAD73FCCAFA4
+GUID index: 5
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/7 PchSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: PchSetup
+Base: 68B33h
+Offset: 172Fh
+Full size: 823h (2083)
+Header size: 14h (20)
+Body size: 80Fh (2063)
+Variable GUID: 4570B7F1-ADE8-4943-8DC3-406472842384
+GUID index: 6
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/9 MeSetupStorage/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetupStorage
+Base: 6939Ah
+Offset: 1F96h
+Full size: 2Ch (44)
+Header size: 1Ah (26)
+Body size: 12h (18)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/10 SiSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SiSetup
+Base: 693C6h
+Offset: 1FC2h
+Full size: 1Ah (26)
+Header size: 13h (19)
+Body size: 7h (7)
+Variable GUID: AAF8E719-48F8-4099-A6F7-645FBD694C3D
+GUID index: 8
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/11 LpeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: LpeSetup
+Base: 693E0h
+Offset: 1FDCh
+Full size: 20h (32)
+Header size: 14h (20)
+Body size: Ch (12)
+Variable GUID: B5FBE0C8-A72A-408D-859C-0FD7537AAA5F
+GUID index: 9
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/13 AmiWrapperSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AmiWrapperSetup
+Base: 6942Ch
+Offset: 2028h
+Full size: 20h (32)
+Header size: 1Bh (27)
+Body size: 5h (5)
+Variable GUID: C61C31A3-CB5D-46DD-9FE5-8A82BBC72483
+GUID index: 11
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/14 SioSetupData/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SioSetupData
+Base: 6944Ch
+Offset: 2048h
+Full size: 19h (25)
+Header size: 18h (24)
+Body size: 1h (1)
+Variable GUID: 6B0CC1BC-910F-411E-B6CB-0E314D0BB8C1
+GUID index: 12
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/17 SecureBootSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SecureBootSetup
+Base: 694CFh
+Offset: 20CBh
+Full size: 22h (34)
+Header size: 1Bh (27)
+Body size: 7h (7)
+Variable GUID: 7B59104A-C00D-4158-87FF-F04D6396A915
+GUID index: 14
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/18 AsusSetupVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupVariable
+Base: 694F1h
+Offset: 20EDh
+Full size: 21h (33)
+Header size: 1Dh (29)
+Body size: 4h (4)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/19 AsusSetupItemVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupItemVariable
+Base: 69512h
+Offset: 210Eh
+Full size: D2h (210)
+Header size: 21h (33)
+Body size: B1h (177)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/21 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 69600h
+Offset: 21FCh
+Full size: 18h (24)
+Header size: 11h (17)
+Body size: 7h (7)
+Variable GUID: 80E1202E-2697-4264-9CC9-80762C3E5863
+GUID index: 17
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/0 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 1445Fh
+Header address: FFFD445Fh
+Data address: FFFD4470h
+Offset: 17h
+Full size: CD4h (3284)
+Header size: 11h (17)
+Body size: CC3h (3267)
+Variable GUID: EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9
+GUID index: 0
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/3 AMITSESetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AMITSESetup
+Base: 15166h
+Header address: FFFD5166h
+Data address: FFFD517Dh
+Offset: D1Eh
+Full size: 68h (104)
+Header size: 17h (23)
+Body size: 51h (81)
+Variable GUID: C811FA38-42C8-4579-A9BB-60E94EDDFB34
+GUID index: 2
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/4 MeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetup
+Base: 151CEh
+Header address: FFFD51CEh
+Data address: FFFD51E1h
+Offset: D86h
+Full size: 49h (73)
+Header size: 13h (19)
+Body size: 36h (54)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/5 CpuSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: CpuSetup
+Base: 15217h
+Header address: FFFD5217h
+Data address: FFFD522Bh
+Offset: DCFh
+Full size: 3D5h (981)
+Header size: 14h (20)
+Body size: 3C1h (961)
+Variable GUID: B08F97FF-E6E8-4193-A997-5E9E9B0ADB32
+GUID index: 4
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/6 SaSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SaSetup
+Base: 155ECh
+Header address: FFFD55ECh
+Data address: FFFD55FFh
+Offset: 11A4h
+Full size: 58Bh (1419)
+Header size: 13h (19)
+Body size: 578h (1400)
+Variable GUID: 72C5E28C-7783-43A1-8767-FAD73FCCAFA4
+GUID index: 5
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/7 PchSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: PchSetup
+Base: 15B77h
+Header address: FFFD5B77h
+Data address: FFFD5B8Bh
+Offset: 172Fh
+Full size: 823h (2083)
+Header size: 14h (20)
+Body size: 80Fh (2063)
+Variable GUID: 4570B7F1-ADE8-4943-8DC3-406472842384
+GUID index: 6
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/9 MeSetupStorage/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetupStorage
+Base: 163DEh
+Header address: FFFD63DEh
+Data address: FFFD63F8h
+Offset: 1F96h
+Full size: 2Ch (44)
+Header size: 1Ah (26)
+Body size: 12h (18)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/10 SiSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SiSetup
+Base: 1640Ah
+Header address: FFFD640Ah
+Data address: FFFD641Dh
+Offset: 1FC2h
+Full size: 1Ah (26)
+Header size: 13h (19)
+Body size: 7h (7)
+Variable GUID: AAF8E719-48F8-4099-A6F7-645FBD694C3D
+GUID index: 8
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/11 LpeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: LpeSetup
+Base: 16424h
+Header address: FFFD6424h
+Data address: FFFD6438h
+Offset: 1FDCh
+Full size: 20h (32)
+Header size: 14h (20)
+Body size: Ch (12)
+Variable GUID: B5FBE0C8-A72A-408D-859C-0FD7537AAA5F
+GUID index: 9
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/13 AmiWrapperSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AmiWrapperSetup
+Base: 16470h
+Header address: FFFD6470h
+Data address: FFFD648Bh
+Offset: 2028h
+Full size: 20h (32)
+Header size: 1Bh (27)
+Body size: 5h (5)
+Variable GUID: C61C31A3-CB5D-46DD-9FE5-8A82BBC72483
+GUID index: 11
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/14 SioSetupData/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SioSetupData
+Base: 16490h
+Header address: FFFD6490h
+Data address: FFFD64A8h
+Offset: 2048h
+Full size: 19h (25)
+Header size: 18h (24)
+Body size: 1h (1)
+Variable GUID: 6B0CC1BC-910F-411E-B6CB-0E314D0BB8C1
+GUID index: 12
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/17 SecureBootSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SecureBootSetup
+Base: 16513h
+Header address: FFFD6513h
+Data address: FFFD652Eh
+Offset: 20CBh
+Full size: 22h (34)
+Header size: 1Bh (27)
+Body size: 7h (7)
+Variable GUID: 7B59104A-C00D-4158-87FF-F04D6396A915
+GUID index: 14
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/18 AsusSetupVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupVariable
+Base: 16535h
+Header address: FFFD6535h
+Data address: FFFD6552h
+Offset: 20EDh
+Full size: 21h (33)
+Header size: 1Dh (29)
+Body size: 4h (4)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/19 AsusSetupItemVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupItemVariable
+Base: 16556h
+Header address: FFFD6556h
+Data address: FFFD6577h
+Offset: 210Eh
+Full size: D2h (210)
+Header size: 21h (33)
+Body size: B1h (177)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/10 NVRAM external defaults/0 StdDefaults/21 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 16644h
+Header address: FFFD6644h
+Data address: FFFD6655h
+Offset: 21FCh
+Full size: 18h (24)
+Header size: 11h (17)
+Body size: 7h (7)
+Variable GUID: 80E1202E-2697-4264-9CC9-80762C3E5863
+GUID index: 17
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/0 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 1445Fh
+Header address: FFFD445Fh
+Data address: FFFD4470h
+Offset: 17h
+Full size: CD4h (3284)
+Header size: 11h (17)
+Body size: CC3h (3267)
+Variable GUID: EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9
+GUID index: 0
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/3 AMITSESetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AMITSESetup
+Base: 15166h
+Header address: FFFD5166h
+Data address: FFFD517Dh
+Offset: D1Eh
+Full size: 68h (104)
+Header size: 17h (23)
+Body size: 51h (81)
+Variable GUID: C811FA38-42C8-4579-A9BB-60E94EDDFB34
+GUID index: 2
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/4 MeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetup
+Base: 151CEh
+Header address: FFFD51CEh
+Data address: FFFD51E1h
+Offset: D86h
+Full size: 49h (73)
+Header size: 13h (19)
+Body size: 36h (54)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/5 CpuSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: CpuSetup
+Base: 15217h
+Header address: FFFD5217h
+Data address: FFFD522Bh
+Offset: DCFh
+Full size: 3D5h (981)
+Header size: 14h (20)
+Body size: 3C1h (961)
+Variable GUID: B08F97FF-E6E8-4193-A997-5E9E9B0ADB32
+GUID index: 4
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/6 SaSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SaSetup
+Base: 155ECh
+Header address: FFFD55ECh
+Data address: FFFD55FFh
+Offset: 11A4h
+Full size: 58Bh (1419)
+Header size: 13h (19)
+Body size: 578h (1400)
+Variable GUID: 72C5E28C-7783-43A1-8767-FAD73FCCAFA4
+GUID index: 5
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/7 PchSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: PchSetup
+Base: 15B77h
+Header address: FFFD5B77h
+Data address: FFFD5B8Bh
+Offset: 172Fh
+Full size: 823h (2083)
+Header size: 14h (20)
+Body size: 80Fh (2063)
+Variable GUID: 4570B7F1-ADE8-4943-8DC3-406472842384
+GUID index: 6
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/9 MeSetupStorage/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetupStorage
+Base: 163DEh
+Header address: FFFD63DEh
+Data address: FFFD63F8h
+Offset: 1F96h
+Full size: 2Ch (44)
+Header size: 1Ah (26)
+Body size: 12h (18)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/10 SiSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SiSetup
+Base: 1640Ah
+Header address: FFFD640Ah
+Data address: FFFD641Dh
+Offset: 1FC2h
+Full size: 1Ah (26)
+Header size: 13h (19)
+Body size: 7h (7)
+Variable GUID: AAF8E719-48F8-4099-A6F7-645FBD694C3D
+GUID index: 8
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/11 LpeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: LpeSetup
+Base: 16424h
+Header address: FFFD6424h
+Data address: FFFD6438h
+Offset: 1FDCh
+Full size: 20h (32)
+Header size: 14h (20)
+Body size: Ch (12)
+Variable GUID: B5FBE0C8-A72A-408D-859C-0FD7537AAA5F
+GUID index: 9
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/13 AmiWrapperSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AmiWrapperSetup
+Base: 16470h
+Header address: FFFD6470h
+Data address: FFFD648Bh
+Offset: 2028h
+Full size: 20h (32)
+Header size: 1Bh (27)
+Body size: 5h (5)
+Variable GUID: C61C31A3-CB5D-46DD-9FE5-8A82BBC72483
+GUID index: 11
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/14 SioSetupData/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SioSetupData
+Base: 16490h
+Header address: FFFD6490h
+Data address: FFFD64A8h
+Offset: 2048h
+Full size: 19h (25)
+Header size: 18h (24)
+Body size: 1h (1)
+Variable GUID: 6B0CC1BC-910F-411E-B6CB-0E314D0BB8C1
+GUID index: 12
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/17 SecureBootSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SecureBootSetup
+Base: 16513h
+Header address: FFFD6513h
+Data address: FFFD652Eh
+Offset: 20CBh
+Full size: 22h (34)
+Header size: 1Bh (27)
+Body size: 7h (7)
+Variable GUID: 7B59104A-C00D-4158-87FF-F04D6396A915
+GUID index: 14
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/18 AsusSetupVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupVariable
+Base: 16535h
+Header address: FFFD6535h
+Data address: FFFD6552h
+Offset: 20EDh
+Full size: 21h (33)
+Header size: 1Dh (29)
+Body size: 4h (4)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/19 AsusSetupItemVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupItemVariable
+Base: 16556h
+Header address: FFFD6556h
+Data address: FFFD6577h
+Offset: 210Eh
+Full size: D2h (210)
+Header size: 21h (33)
+Body size: B1h (177)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/10 NVRAM external defaults/0 StdDefaults/21 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 16644h
+Header address: FFFD6644h
+Data address: FFFD6655h
+Offset: 21FCh
+Full size: 18h (24)
+Header size: 11h (17)
+Body size: 7h (7)
+Variable GUID: 80E1202E-2697-4264-9CC9-80762C3E5863
+GUID index: 17
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/6 SetupVariablePei/info.txt
+Type: File
+Subtype: PEI module
+Text: SetupVariablePei
+Base: 1360h
+Offset: 1360h
+Full size: 31Ah (794)
+Header size: 18h (24)
+Body size: 302h (770)
+File GUID: 3E7DD42F-A67E-4D4F-BC02-2B5A6EC8DAE9
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: 23h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/6 SetupVariablePei/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Base: 1644h
+Offset: 2E4h
+Full size: 26h (38)
+Header size: 4h (4)
+Body size: 22h (34)
+Type: 15h
+Text: SetupVariablePei
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/info.txt
+Type: File
+Subtype: PEI module
+Text: TcgPlatformSetupPeiPolicy
+Base: 38C98h
+Offset: 38C98h
+Full size: 5EAh (1514)
+Header size: 18h (24)
+Body size: 5D2h (1490)
+File GUID: 0FE9DA53-043D-4265-A94D-FD77FEDE2EB4
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: D6h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/31 TcgPlatformSetupPeiPolicy/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Base: 3923Ch
+Offset: 5A4h
+Full size: 38h (56)
+Header size: 4h (4)
+Body size: 34h (52)
+Type: 15h
+Text: TcgPlatformSetupPeiPolicy
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/info.txt
+Type: File
+Subtype: PEI module
+Text: CmosPei
+Base: 621F0h
+Offset: 621F0h
+Full size: 2042h (8258)
+Header size: 18h (24)
+Body size: 202Ah (8234)
+File GUID: 654FE61A-2EDA-4749-A76A-56ED7ADE1CBE
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: C6h, valid
+Data checksum: AAh, valid
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/2 UI section/info.txt
+Type: Section
+Subtype: UI
+Base: 64210h
+Offset: 2020h
+Full size: 14h (20)
+Header size: 4h (4)
+Body size: 10h (16)
+Type: 15h
+Text: CmosPei
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/0 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 6741Bh
+Offset: 17h
+Full size: CD4h (3284)
+Header size: 11h (17)
+Body size: CC3h (3267)
+Variable GUID: EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9
+GUID index: 0
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/3 AMITSESetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AMITSESetup
+Base: 68122h
+Offset: D1Eh
+Full size: 68h (104)
+Header size: 17h (23)
+Body size: 51h (81)
+Variable GUID: C811FA38-42C8-4579-A9BB-60E94EDDFB34
+GUID index: 2
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/4 MeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetup
+Base: 6818Ah
+Offset: D86h
+Full size: 49h (73)
+Header size: 13h (19)
+Body size: 36h (54)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/5 CpuSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: CpuSetup
+Base: 681D3h
+Offset: DCFh
+Full size: 3D5h (981)
+Header size: 14h (20)
+Body size: 3C1h (961)
+Variable GUID: B08F97FF-E6E8-4193-A997-5E9E9B0ADB32
+GUID index: 4
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/6 SaSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SaSetup
+Base: 685A8h
+Offset: 11A4h
+Full size: 58Bh (1419)
+Header size: 13h (19)
+Body size: 578h (1400)
+Variable GUID: 72C5E28C-7783-43A1-8767-FAD73FCCAFA4
+GUID index: 5
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/7 PchSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: PchSetup
+Base: 68B33h
+Offset: 172Fh
+Full size: 823h (2083)
+Header size: 14h (20)
+Body size: 80Fh (2063)
+Variable GUID: 4570B7F1-ADE8-4943-8DC3-406472842384
+GUID index: 6
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/9 MeSetupStorage/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: MeSetupStorage
+Base: 6939Ah
+Offset: 1F96h
+Full size: 2Ch (44)
+Header size: 1Ah (26)
+Body size: 12h (18)
+Variable GUID: 5432122D-D034-49D2-A6DE-65A829EB4C74
+GUID index: 3
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/10 SiSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SiSetup
+Base: 693C6h
+Offset: 1FC2h
+Full size: 1Ah (26)
+Header size: 13h (19)
+Body size: 7h (7)
+Variable GUID: AAF8E719-48F8-4099-A6F7-645FBD694C3D
+GUID index: 8
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/11 LpeSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: LpeSetup
+Base: 693E0h
+Offset: 1FDCh
+Full size: 20h (32)
+Header size: 14h (20)
+Body size: Ch (12)
+Variable GUID: B5FBE0C8-A72A-408D-859C-0FD7537AAA5F
+GUID index: 9
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/13 AmiWrapperSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AmiWrapperSetup
+Base: 6942Ch
+Offset: 2028h
+Full size: 20h (32)
+Header size: 1Bh (27)
+Body size: 5h (5)
+Variable GUID: C61C31A3-CB5D-46DD-9FE5-8A82BBC72483
+GUID index: 11
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/14 SioSetupData/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SioSetupData
+Base: 6944Ch
+Offset: 2048h
+Full size: 19h (25)
+Header size: 18h (24)
+Body size: 1h (1)
+Variable GUID: 6B0CC1BC-910F-411E-B6CB-0E314D0BB8C1
+GUID index: 12
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/17 SecureBootSetup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: SecureBootSetup
+Base: 694CFh
+Offset: 20CBh
+Full size: 22h (34)
+Header size: 1Bh (27)
+Body size: 7h (7)
+Variable GUID: 7B59104A-C00D-4158-87FF-F04D6396A915
+GUID index: 14
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/18 AsusSetupVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupVariable
+Base: 694F1h
+Offset: 20EDh
+Full size: 21h (33)
+Header size: 1Dh (29)
+Body size: 4h (4)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/19 AsusSetupItemVariable/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: AsusSetupItemVariable
+Base: 69512h
+Offset: 210Eh
+Full size: D2h (210)
+Header size: 21h (33)
+Body size: B1h (177)
+Variable GUID: D763220A-8214-4F10-8658-DE40EF1769E1
+GUID index: 15
+Attributes: 83h (Runtime, AsciiName, Valid)
+----- /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/50 AF516361-B4C5-436E-A7E3-A149A31B1461/0 Raw section with NVAR store/0 StdDefaults/21 Setup/info.txt
+Type: NVAR entry
+Subtype: Full
+Text: Setup
+Base: 69600h
+Offset: 21FCh
+Full size: 18h (24)
+Header size: 11h (17)
+Body size: 7h (7)
+Variable GUID: 80E1202E-2697-4264-9CC9-80762C3E5863
+GUID index: 17
+Attributes: 83h (Runtime, AsciiName, Valid)
 
-========== References to 0x202C ==========
+========== InstallProtocolInterface candidates (+0x80) ==========
 
-========== References to both GUIDs ==========
-touchpad/README.md
-348-
-349-
-350-### AMI CMOS Access PPI: CmosPei interface-context trace (2026-12-28)
-351-
-352:The EndOfPei callback's target-PPI lookup at CmosPei `0xFFCF25A7` uses the PEI Services pointer from `[EBP+8]` and GUID `0xFFCF3D70`. The entrypoint's earlier target-PPI lookup is at `0xFFCF2C06`. After the EndOfPei callback's LocatePpi succeeds, CmosPei writes the PEI Services pointer into the first DWORD of the returned interface, then invokes interface offsets `+0xB6` and `+0xA2` before passing the same interface/context object to the HOB builder at `0xFFCF23DD`. The provider and original allocator remain unknown. Details: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-target-interface-receiver-and-pei-services-context-2026-12-28).
-353-
-354-
-355-### AMI CMOS Access PPI: CmosPei context-table copy-back (2026-12-28)
-356-
-357:CmosPei helper \`0xFFCF23DD\` allocates the \`D5367802-B873-4C0F-B544-31B7CCF5C555\` GUID HOB, copies four count-bounded WORD tables from the located PPI context into HOB offsets \`0x24\`, \`0x48\`, \`0x1B2\`, and \`0x312\`, then rewrites the context's pointer fields at \`+0x70\`, \`+0x76\`, \`+0x7C\`, and \`+0x82\` to point to those HOB copies. The count fields are at \`+0x74\`, \`+0x7A\`, \`+0x80\`, and \`+0x86\`. The same helper publishes a separate PPI GUID \`5A6A93F4-2907-4A34-BD11-6CA8A0959E09\` with a NULL interface; it is not the target PPI. CmosPei is now confirmed as a conditional publisher of the target GUID through a separate dynamic descriptor at object +0x48; the static NULL-interface PPI described here is unrelated. See [detailed context-table trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#cmospei-hob-copy-back-and-context-table-layout-2026-12-28).
-358-
-359-
-360-### Structural scan for the AMI CMOS Access PPI context (2026-12-28)
-361-
---
-372-
-373-
-374-### AMI CMOS Access PPI: context-layout scan triage (2026-12-28)
-375-
-376:The uploaded 55-row scan confirms the full 13-offset pattern and indirect calls through `+0xA2` / `+0xB6` only in the current and backup `CmosPei` copies. Non-CmosPei high-offset matches (notably `RstVmdPeim` and `SiInitPreMemFsp`) include stack-relative, indexed, or unrelated fields and do not show either method-call slot. The scanner is broad and does not prove common object identity from displacement matches alone. Provider remains **Unknown**. Detailed triage and limitations: [AMI CMOS Access PPI provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#pei-context-layout-scan-results-2026-12-28).
-377-
-378-
-379-### Stricter AMI CMOS context initializer scan (2026-12-28)
-380-
---
-393-
-394-
-395-### AMI CMOS Access PPI: strict context-writer scan triage (2026-12-28)
-396-
-397:The 115-row writer scan was reviewed at instruction level. The only complete four-pair match is the already-known CmosPei code in current/backup firmware. Apparent matches in SiInitPreMemFsp resolve partly to a callback table containing code addresses; IntelGraphicsPeim and RstVmdPeim use unrelated graphics/VMD structures. SiliconPolicyPeiPreMem's `[reg+0x18]` calls are not proven PEI Services calls, illustrating that the slot heuristic is insufficient. No provider found; status remains **Unknown**. See [detailed scan triage](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#strict-context-writer-scan-triage-2026-12-28).
-398-
-399-### InstallPpi heuristic false positive: PlatformVTdInfoSamplePei (2026-12-28)
-400-
-401:Four unresolved `+0x18` call candidates in PlatformVTdInfoSamplePei were traced. The code first calls PEI Services LocatePpi slot `+0x20` with GUID pointer `0xFFCA7260`, then calls `+0x18` on the returned PPI interface using selector/token `0x190`. These are interface methods, not InstallPpi. This confirms that a raw `call [reg+0x18]` search is insufficient without PEI Services receiver provenance. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#installppi-candidate-cross-check-platformvtdinfosamplepei-2026-12-28).
-402-
-403-
-404-### SiliconPolicyPeiPreMem: unresolved InstallPpi candidates reconciled (2026-12-28)
-405-
-406:The 34 unresolved scan rows collapse to one PEI Services InstallPpi wrapper with five current-image callers. Their five descriptor GUIDs were decoded: `85270BEF-6984-4375-A6EA-B5AA906EDD4A`, `633194BE-1697-11E1-B5F0-2CB24824019B`, `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`, and `DADE7CE3-6971-4B75-825E-0EE0EB17722D`. None is the AMI CMOS Access PPI GUID. This validates the need to trace service-table provenance and descriptor pointers instead of treating every `+0x18` call as a publication. [Detailed callsite and descriptor trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#siliconpolicypeipremem-unresolved-candidate-reconciliation-2026-12-28).
-407-
-408-
-409-### PeiCore InstallPpi candidates reconciled (2026-12-28)
-410-
-411:The current FV_FSP_M PeiCore image has four confirmed InstallPpi callers through its PEI Services wrapper. Their descriptor GUIDs are `B9E0ABFE-5979-4914-977F-6DEE78C278A6`, `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, `8C8CE578-8A3D-4F1C-9935-896185C32DD3`, and `5473C07A-3DCB-4DCA-BD6F-1E9689E7349A`; none is the target CMOS Access PPI. A separate `+0x18` call at `0xFFB32004` is an object-method call on a PFVP-signature object, not PEI Services. [Detailed PeiCore trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#peicore-unresolved-installppi-candidate-reconciliation-2026-12-28).
-412-
-413-
-414-### RomLayoutPei candidate calls resolved (2026-12-28)
-415-
-416:Four unresolved `+0x18` sites in RomLayoutPei call methods on an interface obtained through PEI Services LocatePpi (`+0x20`), not InstallPpi. A separate InstallPpi wrapper candidate at `0xFFFCE980` has no direct call xrefs in the reviewed image. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#romlayoutpei-unresolved-candidate-check-2026-12-28).
-417-
-418-
-419-### Usb4PlatformPei candidates resolved (2026-12-28)
-420-
-421:Both unresolved `+0x18` sites in Usb4PlatformPei are interface-method calls: one follows LocatePpi (`+0x20`) and the other operates on an existing interface object. They are not InstallPpi publishers. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#usb4platformpei-unresolved-candidate-check-2026-12-28).
-422-
-423-
-424-### FspS3Notify, S3Pei, CapsulePei, and CrbPei audited (2026-12-28)
-425-
-426:Eleven actual InstallPpi descriptors were traced across these four modules: seven in FspS3Notify, two in S3Pei, one in CapsulePei, and one in CrbPei. All decoded GUIDs are non-target. CrbPei's two other descriptors are NotifyPpi. S3Pei's interfaces are backed by runtime-allocated objects; see the detailed pointer clarification in the [provider analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#addressprovenance-clarification-for-this-audit).
-427-
-428-
-429-### PCI/UFS PEI candidate triage (2026-12-28)
-430-
-431:PeiPciEnumeration has one confirmed InstallPpi descriptor (`FB232EDF-6164-483A-94F4-19B7ACF921D2`, non-target). PlatformInfoPei, PeiPciePhyFwLoadingInit, and UfsBlockIoPei candidates were traced to PPI interface methods or unreferenced helper bodies. UfsPciHcPei retains one PEI Services InstallPpi call whose descriptor pointer is passed from a stack slot and still needs provenance analysis. [Detailed call-chain findings](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#pciufsplatforminfo-peim-candidate-triage-2026-12-28).
-432-
-433-
-434-### UfsPciHcPei dynamic descriptor resolved (2026-12-28)
-435-
-436:The PEIM entrypoint allocates a UFSP-signature object, copies a three-DWORD InstallPpi descriptor template from `0xFFCBFD34` into `EBX+8`, then calls the PEI Services InstallPpi wrapper. The template GUID is `DC54B283-1A77-4CD6-83BB-FDDA469A2EC6`, not the target. [Detailed descriptor reconstruction](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#ufspcihcpei-descriptor-provenance-resolved-2026-12-28).
-437-
-438-
-439-### NvmeUnlockPei and AsusBiosPeiCrashFree audited (2026-12-28)
-440-
-441:NvmeUnlockPei has one confirmed dynamic InstallPpi descriptor, GUID `62F52AED-F299-4167-8E94-EA619F0512AD` (non-target). AsusBiosPeiCrashFree's `+0x18` candidate follows LocatePpi and is a method call on the returned interface. [Detailed call-chain and descriptor evidence](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#nvmeunlockpei-and-asusbiospeicrashfree-candidate-audit-2026-12-28).
-442-
-443-
-444-### NvmeRecovery and TcgPlatformSetupPeiPolicy audited (2026-12-28)
-445-
-446:NvmeRecovery has one confirmed InstallPpi descriptor with GUID `695D8AA1-42EE-4C46-805C-6EA6BCE799E3` (non-target). TcgPlatformSetupPeiPolicy's `+0x18` call follows LocatePpi and is a method on the returned interface. DxeIpl's HOB-backed guided-section GUID list is already scoped in the earlier provider-search report, not a generic PPI registry. [Detailed follow-up](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#nvmerecovery-and-tcgplatformsetuppeipolicy-follow-up-2026-12-28).
-447-
-448-
-449-### TcgPei and CapsuleX64 candidates resolved (2026-12-28)
-450-
-451:TcgPei has one confirmed InstallPpi descriptor, GUID `05687F4A-3CA7-4D19-9BC5-E180CEA3569F` (non-target); its other `+0x18` candidate is a method on a LocatePpi-returned interface. CapsuleX64's two candidates are object-interface methods, not InstallPpi. [Detailed call-chain trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#tcgpei-and-capsulex64-candidate-follow-up-2026-12-28).
-452-
-453-
-454-### PlatformInitPostMem / SiInitPreMemFsp dynamic paths closed (2026-12-28)
-455-
-456-- PlatformInitPostMem's three InstallPpi call sites are reconciled. GUIDs: `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, `5F252C18-1781-4290-A7B6-FD99634C6A8A`, and `562FA1C8-55EE-4E2F-91CA-8D8450032F0E`. The earlier `5432122D...` value for pointer `0x135D0` was an incorrect decode and has been explicitly corrected in the original provider-search report.
-457-- SiInitPreMemFsp's 18 current-image InstallPpi wrapper calls are reconciled: 13 static descriptor arguments, four runtime-built descriptors, and one repeated static descriptor call. Four dynamic GUIDs: `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, `9CA93627-B65B-4324-A202-C0B461764543`, `DADE7CE3-6971-4B75-825E-0EE0EB17722D`, and `97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE`. They are fixed image-data references, not HOB/PCD/runtime-array-sourced GUIDs.
-458-- Neither module has an unresolved InstallPpi GUID in the reviewed current-image call inventory. Target provider remains `Unknown`.
-459-
-460:[Detailed call-chain and raw-data evidence](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#platforminitpostmem-and-siinitprememfsp-dynamic-descriptor-closure-2026-12-28).
-461-
-462-### Next provider-search scan: partial GUID fields across all PE/TE bodies
-463-
-464-Added `touchpad/tools/scan-pe-te-guid-field-fragments.py` to extend the earlier 145-object raw-section fragment scan to every unique PE/TE image body referenced by the full extraction manifest. It verifies SHA-256, deduplicates current/backup copies by image hash, and searches Data1/Data2/Data3/Data4 fragments in EFI and canonical byte order, including 16-bit stores. Two-byte hits may be noisy and are leads only.
---
-755-No explicit literal selector references to 0x45 or 0x46 were found in the complete archived CmosPei or FFS 447 CmosDxe disassemblies. Both modules have generic runtime-selector access paths: CmosPei uses 0xFFCF307E → 0xFFCF2E10 and its +0x76 shadow array; CmosDxe uses RVA 0x104C/0x1150 and its HOB-imported shadow array. This establishes capability, not actual external calls or writes to these two offsets. Which caller supplies 0x45/0x46, if any, remains Unknown; the negative scan is limited to these two modules. [Detailed xref notes](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#follow-up-static-xrefs-for-cmos-selectors-0x45-and-0x46-outside-checksum-2026-12-28).
-756-
-757-### CmosDxe protocol caller inventory (2026-12-28)
-758-
-759:FFS 474 `AsusSetupReserveVariableItem` registers a `RegisterProtocolNotify` event for GUID `9851740C-22E0-440D-9090-EF2D71C251C9`; its callback locates the protocol and calls only interface method `+0x20` (status query). CmosDxe's own ReadyToBoot callback locates its interface, checks status through `+0x20`, and conditionally writes token selectors `0x1230–0x1233` through `+0x10`. Those are HOB-backed API selectors, not physical CMOS offsets. No direct `0x45`/`0x46` selector is passed in these traced paths. Whether the HOB token descriptors map any of `0x1230–0x1233` to physical CMOS offsets `0x45`/`0x46` remains Unknown. [Full caller trace](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#caller-inventory-for-cmosdxe-protocol-methods-2026-12-28).
-760-
-761-### CmosPei descriptor table decode (2026-12-28)
-762-
-763-`CmosPei`'s `+0x70` descriptor table has count 6 (including a zero sentinel), so the HOB builder copies only `0x8200, 0x8208, 0x8210, 0x8218, 0x8220` as active descriptors. The decoder maps these to physical CMOS selectors `0x40–0x44` (bit 0). Adjacent static words `0x8228` and `0x1230–0x1233` would encode physical selectors `0x45` and `0x46` (bits 0–3), but they lie outside the copied HOB span. CmosDxe's ReadyToBoot reads/writes of `0x1230–0x1233` therefore return `EFI_UNSUPPORTED` under the statically derived HOB contents; runtime HOB mutation/alternate producer remains Unknown. [Detailed mapping and evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#decode-of-the-0x70-descriptor-table-and-physical-selector-mapping-2026-12-28).
---
-768-
-769-
-770-### Correction: CmosPei +0x70 descriptor table has 17 entries (2026-12-28)
-771-
-772:The constructor's stack dataflow was re-read: the pushed value 0x11 is stored at object +0x74, while the later value 0x06 is stored at +0x86. Thus the +0x70 descriptor table has 17 entries, including 0x8228 and 0x1230–0x1233; the six-entry count belongs to the separate +0x82 table. The HOB copies all 17 descriptors, and CmosDxe imports them. The earlier six-entry interpretation and resulting claim that the 0x1230–0x1233 calls were unsupported are withdrawn. See the correction sections in the [CmosPei provider report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) and [CmosDxe analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md).
-773-
-774-
-775-### AMI CMOS Access PPI provider-candidate census (2026-12-28)
-776-
---
-898-
-899-**CmosDxe selector-list record source (2026-12-28):** setup routine RVA `0x56C` scans a record collection returned by helper RVA `0x202C` for GUID `D5367802-B873-4C0F-B544-31B7CCF5C555`. On match it installs the selector-list pointer from record offset `+0x24` into context `+0xCC`, and the WORD count from `+0x22` into context `+0xD4`. The selector dispatcher at RVA `0x143C` searches this list for `0x8200`/ `0x8208`. The record provider, runtime contents, and per-selector descriptor values remain Unknown. [Detailed trace](setup-protocol-provider/fe001024-write-search-2026-12-28.md#cmosdxe-selector-list-source-record-identified-2026-12-28).
-900-
-901-
-902:**CmosDxe record-lookup GUIDs decoded (2026-12-28):** the data bytes at RVA 0x2370 and 0x2380 decode to `gEfiHobListGuid` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`) and `gAmiCmosAccessDxeProtocolGuid` (`9851740C-22E0-440D-9090-EF2D71C251C9`). This points the selector-record investigation toward HOB data and the AMI CMOS Access DXE protocol. The exact lookup semantics, HOB type, producer, and runtime record contents remain Unknown. The exact-byte scan for the previously suspected `D5367802-...` GUID found no match in the scanned `FV_MAIN_WRAPPER` tree only; this is not a whole-firmware absence claim. [Detailed GUID decode and evidence limits](setup-protocol-provider/fe001024-write-search-2026-12-28.md#cmosdxe-selector-record-guids-decoded-2026-12-28).
-
-touchpad/asus-iosec-protocol-notify-analysis-2026-12-27.md
-36-At each RegisterProtocolNotify call, RDX is the event handle loaded from global 0x1A28; it is not a GUID pointer. R8 points to the registration-key output at 0x1A60.
-37-
-38-## Separate 3DDA LocateProtocol use
-39-
-40:The 16 bytes at RVA 0x1990 are a different GUID: 7739F24C-93D7-11D4-9A3A-0090273FC14D.
-41-
-42-The 3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823 bytes begin at RVA 0x19A0. The earlier reference to 0x1990 as the 3DDA offset was incorrect.
-43-
-44-At RVA 0xCC1-0xCD6, the code sets RCX to the address of the GUID at 0x19A0, EDX to zero (NULL registration key), and R8 to a local interface-output pointer, then calls [BootServices+0x140]. This matches EFI_BOOT_SERVICES.LocateProtocol(ProtocolGuid, Registration=NULL, Interface=&output).
-
-touchpad/setup-protocol-provider/fe001024-write-search-2026-12-28.md
-675-
-676-User-provided dump of CmosDxe PE32 data at RVA 0x2370:
-677-
-678-```text
-679:00002370: 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d
-680:00002380: 0c 74 51 98 e0 22 0d 44 90 90 ef 2d 71 c2 51 c9
-681-```
-682-
-683-Decoded using UEFI GUID byte order:
-684-
-685:- RVA 0x2370: `7739F24C-93D7-11D4-9A3A-0090273FC14D` = `gEfiHobListGuid`.
-686:- RVA 0x2380: `9851740C-22E0-440D-9090-EF2D71C251C9` = `gAmiCmosAccessDxeProtocolGuid`.
-687-
-688-This identifies the two GUID constants present in the CmosDxe data region. In particular, the second is the AMI CMOS Access DXE Protocol GUID. The first is the EFI HOB List GUID. This is consistent with investigating a HOB-backed record collection associated with the AMI CMOS Access DXE protocol, but the exact API call semantics and returned HOB/record layout must still be confirmed from the caller at RVA 0x202C and its call sites.
-689-
-690-The user's exact-byte scan for the previously suspected GUID `D5367802-B873-4C0F-B544-31B7CCF5C555` returned no matches in the scanned `FV_MAIN_WRAPPER` extracted tree. This is a bounded negative result only; it does not establish absence from other firmware volumes, compressed/unindexed sections, or runtime-provided data.
-
-touchpad/disassembly/README.md
-46-| AsusModuleToIntPeiWrapper | `430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1` | [disassembly.asm](../../FW_DUMP/objdump-archive/objects/430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1/disassembly.asm) |
-47-
-48-Related analysis:
-49-
-50:- [AMI CMOS PPI provider investigation](../setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md)
-51-- [NvramPei InstallPpi candidate analysis](../setup-protocol-provider/nvrampei-ami-cmos-ppi-installppi-candidate-2026-12-27.md)
-52-
-53-### Current evidence snapshot
-54-
---
-338-- GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; interface ESI, non-NULL. Same GUID appears in FspsWrapperPeim; not target.
-339-See provider-search report for exact descriptor writes and GUID bytes.
-340-
-341-
-342:- `SiInitPreMemFsp` (FV_FSP_M; current SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`, backup SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`): all 18 current-image InstallPpi wrapper calls are reconciled as 13 static descriptor arguments, four runtime-built descriptors, and one repeated static descriptor call. All four dynamic GUIDs and all 13 static descriptor arguments are non-target; no GUID source remains unresolved in the reviewed current-image inventory. Provider remains Unknown. See the [provider-search report](../setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md).
-343-
-344-- `SiInitPreMemFsp` dynamic descriptor closure: the four dynamic paths publish `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, `9CA93627-B65B-4324-A202-C0B461764543`, `DADE7CE3-6971-4B75-825E-0EE0EB17722D`, and `97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE`; all GUIDs are fixed image-data references, not HOB/PCD/runtime-array values.
-345-
-346-
---
-434-
-435-- **AMI CMOS Access PPI selector scan (2026-12-28):** `pei-selector-8238-scan-20261228.jsonl` has exactly two matches, both the current and backup `NvramPei` copies (`mov edi,0x8238` at 0xFFCD23B2 and 0xFF9843B2). No other scanned PEI image contains literal 0x8238 in the searched immediate forms. This does not identify the provider; next focus is the first CmosPei target-PPI lookup at 0xFFCF25A7 and its +0xB6/+0xA2 dispatch. See provider-search report.
-436-
-437-
-438:- **PlatformInitPostMem descriptor correction (2026-12-28):** the three InstallPpi GUIDs are `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, `5F252C18-1781-4290-A7B6-FD99634C6A8A`, and `562FA1C8-55EE-4E2F-91CA-8D8450032F0E`. An earlier report line misidentified the first GUID as `5432122D-D034-49D2-A6DE-65A829EB4C74`; the corrected value is confirmed by the archived `.data` bytes. See the [provider-analysis closure](../setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md).
-439-
-440-### AMI CMOS Access PPI provider-candidate census (2026-12-28)
-441-
-442-The full target-GUID scan of archived PEI image bodies identifies only CmosPei and NvramPei. Both consume the GUID through LocatePpi. NvramPei's inspected InstallPpi list publishes two unrelated PPIs; CmosPei conditionally publishes the target GUID through its dynamic fallback descriptor. The new interface initializer scan covers 102 IA32 images and the cluster scan covers 47; only the two CmosPei copies reproduce the distinctive extended callback-slot pattern. Slot-offset matches elsewhere remain heuristic, including confirmed false positives such as AmiTpm20PlatformPei SHA-256 state initialization. No external provider has been validated. See [the detailed provider census](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#provider-candidate-census-initializer-and-installppi-cross-check-2026-12-28).
-
-touchpad/asus-setup-variable-item-3dda-method-c0-analysis-2026-12-27.md
-249-## Configuration Table GUID decoded: EFI_HOB_LIST_GUID
-250-
-251-The newly uploaded data dump at RVA `0x3EF0–0x3F50` contains the 16-byte GUID at RVA `0x3F10`:
-252-
-253:`4C F2 39 77 D7 93 D4 11 9A 3A 00 90 27 3F C1 4D`
-254-
-255:Decoded GUID: `7739F24C-93D7-11D4-9A3A-0090273FC14D`, the standard `EFI_HOB_LIST_GUID`.
-256-
-257-The GUID is identified as `EFI_HOB_LIST_GUID` in EDK II/UEFI-related references. It identifies the HOB list in the UEFI System Table ConfigurationTable. See:
-258-- U-Boot EFI table documentation, which labels this GUID `EFI_HOB_LIST`: https://docs.u-boot.org/en/next/usage/cmd/efi.html
-259-- EDK II GUID references identifying it as `gEfiHobListGuid`: https://github.com/mfleming/bits/blob/master/python/efi.py
---
-379-### HOB-list helper
-380-
-381-- FFS 474 helper RVA `0x1CEC` and FFS 475 helper RVA `0x5D4` use the cached EFI System Table pointer.
-382-- They read `NumberOfTableEntries` at SystemTable+0x68 and `ConfigurationTable` at +0x70.
-383:- They iterate 0x18-byte EFI Configuration Table entries and compare the two 64-bit halves of `EFI_HOB_LIST_GUID` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`).
-384-- On match, they return/cache the table entry's pointer at +0x10. This is the HOB-list pointer. No HOB is created by these helpers.
-385-
-386-### HOB scan result
-387-
---
-502-
-503-| RVA | Bytes / decoded value | Use established by code |
-504-|---|---|---|
-505-| `0x8E0` | `0A 22 63 D7 14 82 10 4F 86 58 DE 40 EF 17 69 E1` = `D763220A-8214-4F10-8658-DE40EF1769E1` | Vendor GUID for both initial Runtime Services variable reads |
-506:| `0x8F0` | `7739F24C-93D7-11D4-9A3A-0090273FC14D` | `EFI_HOB_LIST_GUID` |
-507-| `0x900` | `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` | GUID Extension HOB searched by this module |
-508-| `0x910` | UTF-16 `AsusSetupItemReserveVariable` | First `GetVariable` name |
-509-| `0x950` | UTF-16 `AsusSetupItemVariable` | Second `GetVariable` name |
-510-| `0x980` | UTF-16 `gAsusSetupItemVariable.AsusSetupVarInDefaultMode` | Metadata/string reference in the conditional post-read path |
---
-602-
-603-Therefore FFS 474's callback at RVA 0x18F8 is statically registered for EndOfDxe, alongside those GNVS callbacks. This establishes the intended event phase, but not actual callback execution order or which callback runs first. The FFS 474 callback's conditional ResetSystem path makes the ordering and policy worth understanding, but no runtime reset or boot experiment is requested.
-604-
-605-
-606:## Protocol GUID 9851740C scan: candidate inventory (2026-12-27)
-607-
-608:The uploaded raw-byte scan for GUID `9851740C-22E0-440D-9090-EF2D71C251C9` found the following hits in the extracted FV_MAIN_WRAPPER tree:
-609-
-610-- FFS 474 `AsusSetupReserveVariableItem` PE32 image: offset `0x1F70` (the GUID constant used by its `LocateProtocol` path).
-611-- FFS 447 `CmosDxe` PE32 image: offset `0x2380` in its PE32 image (the GUID bytes also occur at offset `0x23C0` in the parent module body, which is the same nested image representation).
-612-- Several hits in `unc_data.bin`, the parent volume-image body, and nested volume-section bodies. These are overlapping/duplicate representations of the same firmware volume bytes, not separate provider modules.
---
-629-3. Reads the byte at local buffer offset `+4`; the branch condition is equivalent to testing whether bit 1 is clear.
-630-4. If that condition is met, calls the same interface method at byte offset `+0x10` four times with command values `0x1230`, `0x1231`, `0x1232`, and `0x1233`, with `R8=0`.
-631-5. Closes the event through Boot Services +0x70 using the saved event handle.
-632-
-633:This proves that FFS 447 is a **consumer** of GUID `9851740C-22E0-440D-9090-EF2D71C251C9` in this path: it locates the protocol rather than publishing it.
-634-
-635-### Independent second LocateProtocol reference
-636-
-637-A second routine beginning at RVA `0xD3C` also calls Boot Services `LocateProtocol` with the same GUID pointer RVA `0x2380` (call at RVA `0xD6A`). The subsequent path is distinct from the ReadyToBoot callback and includes an indirect call through the located interface at offset `+0x122` on one branch. The full semantics of this second path are not assigned here.
---
-674-
-675-
-676-## Correction: FFS 447 CmosDxe publishes the target protocol on its fallback path (2026-12-27)
-677-
-678:The broad PE32+ install-call scan found two candidate images containing fragments of target GUID `9851740C-22E0-440D-9090-EF2D71C251C9`: FFS 474 `AsusSetupReserveVariableItem` and FFS 447 `CmosDxe`. The previous conclusion that FFS 447 only constructs an unpublished local fallback object is superseded by the call-chain reconstruction below.
-679-
-680-### Confirmed FFS 447 publication path
-681-
-682-Image identity remains PE32 size 10,464 bytes, SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`.
-
-touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md
-697-## Link to the CmosPei HOB producer path
-698-
-699-The target PPI lookup is not an isolated probe. In the current FV_BB CmosPei image, the successful lookup path at 0xFFCF25A7 invokes interface offsets +0xB6 and +0xA2, then passes the returned/context object into local helper 0xFFCF23DD. That helper calls PEI Services CreateHob (+0x34) with HOB type 0x0004 and length 0x334, writes GUID D5367802-B873-4C0F-B544-31B7CCF5C555, and copies count-bounded tables/metadata from the context object into the HOB.
-700-
-701:This relationship is analyzed in detail in [Provider identification for protocol 9851740C-22E0-440D-9090-EF2D71C251C9](9851740c-provider-analysis-2026-12-27.md), including the matching CmosDxe HOB consumer. For the present search, the relevant implication is limited: the AMI CMOS Access PPI supplies a context consumed by CmosPei when constructing the HOB; the PPI provider itself remains unidentified. Do not confuse the HOB GUID D5367802-B873-4C0F-B544-31B7CCF5C555 or the separate DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9 with the PEI PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
-702-
-703-Evidence classification:
-704-- Confirmed: the CmosPei target-PPI lookup's success path feeds the context used by its CreateHob routine.
-705-- Confirmed: that routine creates the HOB identified by D5367802-B873-4C0F-B544-31B7CCF5C555 and copies tables from the supplied context.
---
-4233-
-4234-
-4235-## AMI CMOS Access PPI identity and interface contract (2026-12-28)
-4236-
-4237:A public AMI compatibility-package header, `AmiCompatibilityPkg/Include/CmosAccess.h`, defines the exact GUID as `EFI_PEI_CMOS_ACCESS_GUID` and declares the symbol `gAmiCmosAccessPpiGuid`. It also defines the separate DXE protocol GUID `9851740C-22E0-440D-9090-EF2D71C251C9` and SMM protocol GUID `E5D3026A-1CA5-40F0-8FB6-4B1AFA3C6EAA`. The header describes the PEI PPI as the client interface installed by the CMOS Manager and provides `LOCATE_CMOS_ACCESS_PPI`, which calls PEI Services `LocatePpi` with `gAmiCmosAccessPpiGuid`.
-4238-
-4239-The header declares `EFI_CMOS_ACCESS_INTERFACE` with the following packed IA32 layout:
-4240-- `PeiServices` at +0x00;
-4241-- `Read` at +0x04;
---
-5492-Evidence: CmosPei disassembly 0xFFCF2E10–0xFFCF2EE7, 0xFFCF2FAA–0xFFCF3030, 0xFFCF307E and 0xFFCF3608–0xFFCF363B; CmosDxe PE32 disassembly RVA 0x104C–0x1265, 0x1268–0x143A, 0x1698–0x1739, 0x18A4–0x1A4B and 0x1B8F–0x1C78. CmosDxe PE32 SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`.
-5493-
-5494-## Cross-check: CmosDxe protocol callers do not directly identify CMOS offsets 0x45/0x46 (2026-12-28)
-5495-
-5496:The separate DXE protocol `9851740C-22E0-440D-9090-EF2D71C251C9` is consumed externally by FFS 474 `AsusSetupReserveVariableItem`, but its notification callback calls only CmosDxe interface method +0x20, a status-query method. It does not pass CMOS selectors 0x45/0x46 or call the protocol's selector-write method +0x10.
-5497-
-5498:CmosDxe's own ReadyToBoot callback does call +0x10 with token selectors 0x1230–0x1233, and its status method internally calls +0x08 with those token selectors. These are HOB-backed CmosDxe API selectors, not physical CMOS byte indices. Whether the CmosPei-produced HOB descriptor table maps any of these tokens to physical CMOS offsets 0x45/0x46 remains Unknown. The exact caller trace is documented in `9851740c-provider-analysis-2026-12-27.md` under “Caller inventory for CmosDxe protocol methods”.
-5499-
-5500-Evidence: FFS 474 PE32 disassembly RVA 0x47A–0x488, 0x1D58–0x1DA9, 0x1990–0x19E2; FFS 447 CmosDxe PE32 disassembly RVA 0x718–0x7B9, 0x1504–0x1618, 0x1A4C–0x1B1A.
-5501-
-5502-## Decode of the +0x70 descriptor table and physical selector mapping (2026-12-28)
-
-touchpad/setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md
-1:# Provider identification for protocol 9851740C-22E0-440D-9090-EF2D71C251C9
-2-
-3-Date: 2026-12-27
-4-
-5-## Result
-6-
-7:**FFS 447 `CmosDxe` is a confirmed conditional provider** of protocol GUID `9851740C-22E0-440D-9090-EF2D71C251C9`. It first attempts `LocateProtocol`; if an instance already exists, it uses that instance. If lookup fails, it allocates and initializes a local interface object and publishes it using Boot Services `InstallMultipleProtocolInterfaces`.
-8-
-9-This is a static code-path finding. It does not prove that the fallback branch executed on a particular boot.
-10-
-11-## Scan inventory
---
-169-The initializer at RVA `0x587–0x6F6` obtains a HOB list and searches for a GUID Extension HOB (HOB type `0x0004`) with GUID:
-170-
-171-`D5367802-B873-4C0F-B544-31B7CCF5C555`
-172-
-173:The code first locates the HOB list through the System Table ConfigurationTable entry for standard `EFI_HOB_LIST_GUID` `7739F24C-93D7-11D4-9A3A-0090273FC14D` (image data RVA `0x2370`). It then walks the HOB list by each HOB's 16-bit length until the end-of-list marker `0xFFFF`, looking for type `0x0004` and the vendor GUID above.
-174-
-175-On a matching HOB, the driver copies HOB fields into its runtime interface object:
-176-- object `+0xC8`, `+0xCA`: 16-bit values from HOB offsets `+0x1E`, `+0x20`);
-177-- object `+0xCC`: pointer to HOB offset `+0x24`, a 16-bit selector/descriptor array;
---
-1099-
-1100-
-1101-## Caller inventory for CmosDxe protocol methods (2026-12-28)
-1102-
-1103:Target protocol: `9851740C-22E0-440D-9090-EF2D71C251C9`. The inventory below separates the external consumer from CmosDxe's own ReadyToBoot self-use. It is based on the archived FFS 447 and FFS 474 PE32 disassemblies and the earlier firmware-wide target-GUID scan (380 PE32+ images).
-1104-
-1105-### External consumer: FFS 474 AsusSetupReserveVariableItem
-1106-
-1107-FFS 474 PE32 SHA-256: `b74014a038d6a1de97886681c9125488760c02e4b8d82823c37f20261dbb8a61`.
---
-1126-Within CmosDxe's status-building method RVA `0x1504`, internal calls through interface method `+0x08` read selectors `0x1230`, `0x1232`, `0x1233`, and `0x1231` (RVA `0x15B8–0x1618`). This is internal self-use of the locally initialized interface, not a second external consumer.
-1127-
-1128-### Bounded caller conclusion
-1129-
-1130:- Confirmed: FFS 474 registers for notification of protocol `9851740C-22E0-440D-9090-EF2D71C251C9`, then locates it and calls only method `+0x20` in the callback path.
-1131-- Confirmed: FFS 447 CmosDxe's own ReadyToBoot callback calls `+0x20`, then conditionally writes token selectors `0x1230–0x1233` through `+0x10`.
-1132-- Confirmed: no explicit `0x45` or `0x46` selector is passed by either caller in these traced paths.
-1133-- Unknown: whether HOB-provided descriptors behind token selectors `0x1230–0x1233` ultimately reference physical CMOS offsets `0x45` or `0x46`; this requires decoding the CmosPei-produced HOB descriptor payload and its token-to-selector mapping.
-1134-- Bounded negative: the prior target-GUID scan found only FFS 447 CmosDxe and FFS 474 AsusSetupReserveVariableItem among the scanned 380 PE32+ images. This does not rule out indirect use through a copied interface pointer, another firmware volume, or runtime-generated data.
-
-touchpad/x1504-asus-smm-protocol-guid-scan.txt
-1-MANIFEST	/tmp/x1504-pe-triage/manifest.csv
-2-CANDIDATE_ROWS	371
-3-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_96734D4B-1DDE-4627-867C-533EFCEACEE3_0000c254.efi	sha256=7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1	size=414720	offsets=0x3ec60
-4:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x3ec60	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-5-HIT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	file=/tmp/x1504-pe-triage/0_96734D4B-1DDE-4627-867C-533EFCEACEE3_0000c254.efi	sha256=7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1	size=414720	offsets=0x3ec80
-6-CONTEXT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	0x3ec80	74 2b 70 c2 0c 80 31 41 87 46 8f b5 b8 9c e4 ac dc c6 a3 18 ea 5e c8 48 a1 c1 b5 33 89 f9 89 99 f6 54 ca 3f
-7-CANDIDATE_END	/tmp/x1504-pe-triage/0_96734D4B-1DDE-4627-867C-533EFCEACEE3_0000c254.efi
-8-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_96734D4B-1DDE-4627-867C-533EFCEACEE3_000737ec.efi	sha256=1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823	size=252032	offsets=0xd4d0,0x17ac8
---
-48-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00095698.efi	sha256=38db80650d889b9c36382fcc4ea6372cffd1f847f9e37423845682000919ee2f	size=3168	offsets=0xa60
-49-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xa60	7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 f6 54 ca 3f
-50-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00095698.efi
-51-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_000963a4.efi	sha256=19edca635360f4bcf5daa45ef35ca14f024a4a646c5a91cf460a4d599da7d785	size=729120	offsets=0x6b380
-52:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6b380	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 92 5d 58 69
-53-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_000963a4.efi
-54-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00149000.efi	sha256=d2399e00dbb832ffb4ea441a4742ca5db518ef31c540f450796ea8c2b1aa6614	size=6528	offsets=0x1580
-55-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1580	8c e2 c5 72 83 77 a1 43 87 67 fa d7 3f cc af a4 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 29 28 31 40
-56-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00149000.efi
---
-90-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_001c1bcc.efi	sha256=0a3b00e27b456747c5251521db578291b0fefa13f84213da3275286cacb83fc1	size=7584	offsets=0x1a20
-91-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1a20	55 f0 ab 27 b8 b1 26 4c 80 48 74 8f 37 ba a2 df b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 01 00 00 00
-92-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_001c1bcc.efi
-93-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_001c3a1c.efi	sha256=60e41c3cc823149d6f7bfa132b0235907645a84c740bffaea838d0e616abe594	size=731072	offsets=0x6b6f0
-94:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6b6f0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 8b 06 88 4e
-95-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_001c3a1c.efi
-96-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0027628c.efi	sha256=9e2a885773129f2be4148f57042c74ef6c558feb1f42e428a1bdf262fa583139	size=740128	offsets=0x6dc60
-97-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6dc60	ed d1 9b 26 c6 2b 79 49 b6 82 d9 c8 f5 53 3d df b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 23 fe 7e 34
-98-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0027628c.efi
---
-105-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00342d40.efi	sha256=5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e	size=60416	offsets=0xc170
-106-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xc170	21 5b 4e 96 59 64 d2 11 8e 39 00 a0 c9 69 72 3b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 0b ba f6 2d
-107-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00342d40.efi
-108-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00355910.efi	sha256=55e87b2dbf7b059cddbfaefb9341747026aa18fdf3329f2cf67288af6a27bd69	size=737536	offsets=0x6ce50
-109:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6ce50	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fc cb e2 2f
-110-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00355910.efi
-111-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00409a90.efi	sha256=bd7c8dd821030258d52398d79259e814edaa151c6f77fee831cfc1fc3f95c03c	size=734272	offsets=0x6c2f0
-112:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6c2f0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ee 85 a8 86
-113-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00409a90.efi
-114-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_004be6c0.efi	sha256=d6574513976ee9afe90c453b631cccbd2494ba2483a60ec7267bb694db4649f5	size=17600	offsets=0x3888
-115-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x3888	ea 40 73 8c 8b de 06 4e a4 78 ec 8b 62 d7 0a 8b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ba 34 ad 05
-116-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_004be6c0.efi
---
-137-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00659e1c.efi	sha256=fe96c7bd80b507a0aac1a3193370f02fdbfe238f9914f93a4b689b8bc8d51968	size=14144	offsets=0x30f0
-138-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x30f0	7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 c4 16 00 00
-139-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00659e1c.efi
-140-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0065d5d4.efi	sha256=714e8f5a5b7592360aca4bb495308745994fec99145575bcb2ac9a1681a1ba59	size=36608	offsets=0x6c40
-141:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6c40	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ba 34 ad 05
-142-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0065d5d4.efi
-143-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00667a14.efi	sha256=d259d69d2da70b147c581cce68eb2906efdc32b490a5e99ca9b512b3fc89d9e9	size=18240	offsets=0x3a90
-144-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x3a90	21 5b 4e 96 59 64 d2 11 8e 39 00 a0 c9 69 72 3b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 81 88 36 01
-145-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00667a14.efi
---
-165-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00945034.efi
-166-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00946210.efi	sha256=1f8bbc0754b821d12daba9b16c17623c6e94fc8fa46cb1e5acfe2d900f2ea5ad	size=7168	offsets=0x830
-167-CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x830	04 ef da 3d c3 53 37 4f bc 84 a7 cc e3 b2 c8 23 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c b7 bf cc f4
-168-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00946210.efi	sha256=1f8bbc0754b821d12daba9b16c17623c6e94fc8fa46cb1e5acfe2d900f2ea5ad	size=7168	offsets=0x800
-169:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x800	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 4c f2 39 77
-170-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00946210.efi	sha256=1f8bbc0754b821d12daba9b16c17623c6e94fc8fa46cb1e5acfe2d900f2ea5ad	size=7168	offsets=0x840,0xed8
-171-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x840	61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 88 19 00 00
-172-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xed8	ff 5c 7a 6a d9 e8 70 4f ba da 75 ab 30 25 ce 14 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 2c 77 7a 10
-173-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00946210.efi
---
-191-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094c504.efi	sha256=f98f5287e3ea88a19a0be5dc0d3cfe98b582801c04493891a0c5ddae217bb7b5	size=2752	offsets=0x8e0
-192-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x8e0	32 a3 83 c2 30 a9 09 48 a4 d9 36 0c 5f 92 d5 8c b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 f6 54 ca 3f
-193-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094c504.efi
-194-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094d044.efi	sha256=b437a8f289dd50bab58c978d13108c91f41dfa302ddf616c734f276071b86edf	size=2272	offsets=0x710
-195:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x710	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 81 88 36 01
-196-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094d044.efi
-197-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094e384.efi	sha256=1c488568dc0458e2b4daf8f69f86532e37d77121e6c70204292f1de5b3c7de9c	size=2400	offsets=0x7a0
-198:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x7a0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b f6 54 ca 3f
-199-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094e384.efi
-200-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094f6bc.efi	sha256=5e89409c9bec8f38a7c94961ade31ffa8c08245d3bf172488a8cc2c379557bf4	size=3136	offsets=0xa10
-201:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0xa10	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 81 88 36 01
-202-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0094f6bc.efi
-203-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00950374.efi	sha256=0798bdf9f7e6afa424f3fd46b178b1db01c7df9751bcdc1410629c30a3dc29e0	size=5408	offsets=0xec0
-204:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0xec0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b b7 bf cc f4
-205-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00950374.efi	sha256=0798bdf9f7e6afa424f3fd46b178b1db01c7df9751bcdc1410629c30a3dc29e0	size=5408	offsets=0xed0
-206-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xed0	06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 c0 13 0e 17
-207-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00950374.efi
-208-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00951948.efi	sha256=4c91b20962e21d7addc343dfae6f2fc18f4b2305ac826071e00a0254f82e18d0	size=10464	offsets=0x2160
-209:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x2160	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 05 00 00 00
-210-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00951948.efi
-211-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0095429c.efi	sha256=cf94929adc0d10c43fdd0a6eac854e7707e621c0252610a666fda77e339512b5	size=2496	offsets=0x7d0
-212:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x7d0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 0d a5 90 5e
-213-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0095429c.efi
-214-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00955f24.efi	sha256=c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903	size=9504	offsets=0x1c60
-215:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x1c60	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b d5 05 70 60
-216-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00955f24.efi
-217-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00961660.efi	sha256=950f2acfe2529b3b70c6745f2c9be23aeb80bfef6624a331e1e6099fc7a9fdae	size=14336	offsets=0x2cc0
-218-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2cc0	7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 98 76 fa 13
-219-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00961660.efi
---
-266-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b4e708.efi	sha256=e184098dfb01a48290ea47da9b6103eab83a7fc3238650d738d26ae7b0f56938	size=6656	offsets=0x1200
-267-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1200	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 97 6b 34 eb
-268-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b4e708.efi
-269-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b501a4.efi	sha256=83d4c43ab01013e82a803ba917069a18aa32dffe88114206b7223e64d7094841	size=6144	offsets=0x1050,0x10a0
-270:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1050	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-271-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x10a0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-272-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b501a4.efi	sha256=83d4c43ab01013e82a803ba917069a18aa32dffe88114206b7223e64d7094841	size=6144	offsets=0x1000
-273-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1000	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-274-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b501a4.efi
---
-280-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b51a94.efi	sha256=87f8c66eee1e78774e11ceb91d8dee924c8ee4eeba873990d66d195c7333d7f9	size=11264	offsets=0x2220
-281-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x2220	ce 69 73 7e 88 01 83 41 8c 2d da f7 b7 30 e4 2b 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 06 40 b3 11
-282-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b51a94.efi
-283-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5473c.efi	sha256=4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f	size=6656	offsets=0x1270,0x12e0
-284:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1270	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 59 28 6d 45
-285-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x12e0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-286-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5473c.efi	sha256=4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f	size=6656	offsets=0x1210
-287-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1210	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-288-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5473c.efi
-289-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b561e4.efi	sha256=b51df29d81ebd1d642ef4e7fb21416f501355776557b45209093fbefb120a2f3	size=6656	offsets=0x1040,0x10a8
-290:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1040	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-291-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x10a8	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 00 00 00 00
-292-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b561e4.efi	sha256=b51df29d81ebd1d642ef4e7fb21416f501355776557b45209093fbefb120a2f3	size=6656	offsets=0x1000
-293-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1000	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-294-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b561e4.efi
-295-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b57c9c.efi	sha256=c64af61018b3ddcc0b0cd6dccd7e0072f2075c472f0477caa7e604d81f72ddfe	size=6144	offsets=0x1040,0x10a0
-296:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1040	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-297-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x10a0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-298-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b57c9c.efi	sha256=c64af61018b3ddcc0b0cd6dccd7e0072f2075c472f0477caa7e604d81f72ddfe	size=6144	offsets=0x1000
-299-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1000	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-300-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b57c9c.efi
-301-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5953c.efi	sha256=81ea5eb60592e8b221c10b1c8b977fb298a27811372a9c27d711c3d9786cecc2	size=12800	offsets=0x2250,0x2830
-302:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2250	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-303-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2830	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-304-HIT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5953c.efi	sha256=81ea5eb60592e8b221c10b1c8b977fb298a27811372a9c27d711c3d9786cecc2	size=12800	offsets=0x2270
-305-CONTEXT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	0x2270	74 2b 70 c2 0c 80 31 41 87 46 8f b5 b8 9c e4 ac dc c6 a3 18 ea 5e c8 48 a1 c1 b5 33 89 f9 89 99 a6 9b 93 9c
-306-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5953c.efi	sha256=81ea5eb60592e8b221c10b1c8b977fb298a27811372a9c27d711c3d9786cecc2	size=12800	offsets=0x2210
---
-309-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5c7ec.efi	sha256=ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56	size=97280	offsets=0x2e60
-310-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2e60	2f d6 10 62 8d 41 99 49 a2 45 22 10 0a 5d ea 44 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 73 6d 6b d5
-311-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b5c7ec.efi
-312-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b74490.efi	sha256=f83c4aa19db250d0da81f5b5096c7e44f6c2f8050dd01d2de991498e133385b5	size=6656	offsets=0x1230
-313:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1230	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-314-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b74490.efi
-315-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b75f34.efi	sha256=c814338f1997acd688545225792089c9bd6b6233ef5190f5e56699ad35c37c14	size=9216	offsets=0x1c50
-316:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1c50	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-317-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b75f34.efi
-318-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b783b0.efi	sha256=5cf70ee3c25c12d5cb921461a6282a0c79099ae498bcd9003ea299aa8c855e70	size=5632	offsets=0xe30
-319-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xe30	42 00 e7 24 c5 d5 60 42 8c 39 0a d3 aa 32 e9 3d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 00 00 00 00
-320-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b783b0.efi
---
-326-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b833d8.efi	sha256=e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228	size=50176	offsets=0x4ea0
-327-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x4ea0	89 e0 61 18 a3 ca 3e 47 84 32 dc 1f 94 c6 c1 a6 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ba 34 ad 05
-328-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b833d8.efi
-329-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b8f8cc.efi	sha256=d872eea701ccb6e9cf38225c90a06a84375601829a1c085dcc9621d71ef16988	size=5120	offsets=0xc40
-330:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xc40	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-331-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b8f8cc.efi
-332-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b90d84.efi	sha256=98808d3fe3ff535bcfd86b2335e61efcdac06b620192a7f482c5b1238435341a	size=9216	offsets=0x1870
-333-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1870	a2 21 b2 8c c7 67 d6 4f 90 a0 76 19 b0 f1 fe 2d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-334-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b90d84.efi
---
-341-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b99994.efi	sha256=7a4e180fd914512c9a39419963754fae5d1d0436530128c7e441f3319c952de5	size=6144	offsets=0x1000
-342-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1000	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 01 12 57 2a
-343-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b99994.efi
-344-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b9b800.efi	sha256=16521884f23fbe722476ce9e3a6a087a73bf12340aa29cbc4817db561856729e	size=12288	offsets=0x2850,0x28a0
-345:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2850	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-346-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x28a0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-347-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b9b800.efi	sha256=16521884f23fbe722476ce9e3a6a087a73bf12340aa29cbc4817db561856729e	size=12288	offsets=0x2800
-348-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x2800	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-349-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b9b800.efi
-350-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b9e8b4.efi	sha256=7cc8737ae73749d2274caea682e90eb0cba98442f9404cf93f931b9164637dfb	size=6144	offsets=0x1040,0x1090
-351:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1040	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-352-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1090	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-353-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b9e8b4.efi	sha256=7cc8737ae73749d2274caea682e90eb0cba98442f9404cf93f931b9164637dfb	size=6144	offsets=0x1000
-354-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1000	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-355-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00b9e8b4.efi
---
-386-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be2ad0.efi	sha256=56fbaf6ab1b7ffe91dbf98eb2ba73155fcb8ac43256438c5c5405ba164f568ac	size=5632	offsets=0xe50
-387-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xe50	cf 7e 05 6e 99 fa 39 4f 95 bc 59 f9 92 1d 17 e4 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-388-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be2ad0.efi
-389-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be4158.efi	sha256=a4f8580484397016cf928fda558782eb3400f29c96a6a12efc1ef984369ae6d6	size=5120	offsets=0xc10
-390:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xc10	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-391-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be4158.efi
-392-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be5604.efi	sha256=78a51f62c6bbfee850edc734a6dcade5110faac4099eb29ce6d30d6cf5bd3f67	size=14336	offsets=0x2a70,0x2cf0
-393:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2a70	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-394-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2cf0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-395-HIT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be5604.efi	sha256=78a51f62c6bbfee850edc734a6dcade5110faac4099eb29ce6d30d6cf5bd3f67	size=14336	offsets=0x2a90
-396-CONTEXT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	0x2a90	74 2b 70 c2 0c 80 31 41 87 46 8f b5 b8 9c e4 ac dc c6 a3 18 ea 5e c8 48 a1 c1 b5 33 89 f9 89 99 00 00 00 00
-397-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be5604.efi	sha256=78a51f62c6bbfee850edc734a6dcade5110faac4099eb29ce6d30d6cf5bd3f67	size=14336	offsets=0x2a00
-398-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x2a00	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 f5 6e b8 2a
-399-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be5604.efi
-400-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be8ea4.efi	sha256=2833e3eedb8453b3ee592de6bc5117965674c3779d13a901b0e6e719db4dea0f	size=7168	offsets=0x1480,0x14d0
-401:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1480	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-402-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x14d0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-403-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be8ea4.efi	sha256=2833e3eedb8453b3ee592de6bc5117965674c3779d13a901b0e6e719db4dea0f	size=7168	offsets=0x1400
-404-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1400	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-405-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00be8ea4.efi
-406-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00beab48.efi	sha256=d01ef2953929cd4a5f42cdc2c5bdd861fabf0f609979488dc6af4328ceb4fa21	size=5120	offsets=0xc30
-407:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xc30	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-408-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00beab48.efi
-409-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00bec018.efi	sha256=d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a	size=41984	offsets=0x86e0
-410-CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x86e0	32 64 a9 ef 33 de d2 4d ae e6 32 8c 33 df 77 7a 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 1e 38 a4 ca
-411-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00bec018.efi	sha256=d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a	size=41984	offsets=0x8700
---
-455-HIT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c168f4.efi	sha256=44042cf609a267077b19ce1a35ba1d512d22773fae541b0538d50933b94ee89a	size=6144	offsets=0x1090
-456-CONTEXT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	0x1090	74 2b 70 c2 0c 80 31 41 87 46 8f b5 b8 9c e4 ac dc c6 a3 18 ea 5e c8 48 a1 c1 b5 33 89 f9 89 99 f5 19 01 00
-457-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c168f4.efi
-458-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c18194.efi	sha256=331b426a220bfc4a353b38ec893c3b6be14b925246baca6d2f5da981b825262d	size=7680	offsets=0x1640
-459:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1640	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-460-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c18194.efi
-461-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c1a054.efi	sha256=074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0	size=23040	offsets=0x4a20,0x4ac0
-462-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x4a20	97 15 dd a9 c5 f2 b6 4c aa 7b ee 01 ae 80 61 85 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 8c fa b7 47
-463-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x4ac0	e9 9d 93 4e 48 d9 0f 4b 88 ed e6 e1 ce 51 7c 1e b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 42 00 e7 24
---
-467-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c1fb30.efi	sha256=e276b7cdf8495bb904a23a56d6f1e0bbceddc7b6310a79b97f0ca9cab2fb09fe	size=82432	offsets=0x105a0
-468-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x105a0	42 00 e7 24 c5 d5 60 42 8c 39 0a d3 aa 32 e9 3d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ba 34 ad 05
-469-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c1fb30.efi
-470-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c33e08.efi	sha256=92a2c15da23dd97fe2a595b96991ae0b5a3e402df6ec5be6f6d19a3f1266d9cc	size=6144	offsets=0x1050,0x10c0
-471:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1050	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 59 28 6d 45
-472-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x10c0	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-473-HIT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c33e08.efi	sha256=92a2c15da23dd97fe2a595b96991ae0b5a3e402df6ec5be6f6d19a3f1266d9cc	size=6144	offsets=0x1080
-474-CONTEXT	EFI_SMM_SW_DISPATCH2_18A3C6DC-5EEA-48C8-A1C1-B53389F98999	0x1080	74 2b 70 c2 0c 80 31 41 87 46 8f b5 b8 9c e4 ac dc c6 a3 18 ea 5e c8 48 a1 c1 b5 33 89 f9 89 99 f6 54 ca 3f
-475-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c33e08.efi	sha256=92a2c15da23dd97fe2a595b96991ae0b5a3e402df6ec5be6f6d19a3f1266d9cc	size=6144	offsets=0x1000
---
-520-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3c164.efi
-521-HIT	ASUS_PROTOCOL_857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3de24.efi	sha256=57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591	size=7680	offsets=0x1400
-522-CONTEXT	ASUS_PROTOCOL_857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76	0x1400	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 1e 7c 85 1c 7e db 47 9f e7 aa a9 cc 2b 6a 76 36 29 23 36
-523-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3de24.efi	sha256=57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591	size=7680	offsets=0x1480,0x1500
-524:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1480	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-525-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1500	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 fe 33 5c 39
-526-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3de24.efi	sha256=57fe9e92d0772f395b58c3f4034024c23ead0291234b2a0fe3afbdbbc70f3591	size=7680	offsets=0x1410
-527-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1410	41 1e 7c 85 1c 7e db 47 9f e7 aa a9 cc 2b 6a 76 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-528-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3de24.efi
-529-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3fcec.efi	sha256=918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8	size=7680	offsets=0x1220
-530-CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x1220	36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c 18 fa 1f 44
-531-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3fcec.efi	sha256=918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8	size=7680	offsets=0x1280
-532:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x1280	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b b7 bf cc f4
-533-HIT	ASUS_PROTOCOL_857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3fcec.efi	sha256=918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8	size=7680	offsets=0x1200
-534-CONTEXT	ASUS_PROTOCOL_857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76	0x1200	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 1e 7c 85 1c 7e db 47 9f e7 aa a9 cc 2b 6a 76 36 29 23 36
-535-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3fcec.efi	sha256=918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8	size=7680	offsets=0x1290,0x1310
-536-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1290	06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
---
-540-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c3fcec.efi
-541-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c41b9c.efi	sha256=2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3	size=7168	offsets=0x1220
-542-CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x1220	36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c 18 fa 1f 44
-543-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c41b9c.efi	sha256=2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3	size=7168	offsets=0x1270
-544:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0x1270	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b b7 bf cc f4
-545-HIT	ASUS_PROTOCOL_857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c41b9c.efi	sha256=2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3	size=7168	offsets=0x1200
-546-CONTEXT	ASUS_PROTOCOL_857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76	0x1200	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 1e 7c 85 1c 7e db 47 9f e7 aa a9 cc 2b 6a 76 36 29 23 36
-547-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00c41b9c.efi	sha256=2dc803cb01e4edb83a806e8f2dfc51ee3dd47b19434209223aa77b6843cfa8f3	size=7168	offsets=0x1280,0x12e0
-548-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1280	06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
---
-553-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dc016c.efi	sha256=7753f8ed24503cb2b9a6e62e92a040929e60315467ca2ca9cbb340bbf793407b	size=23040	offsets=0x3e10
-554-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x3e10	bd 84 59 33 05 e8 9a 40 b8 f8 d2 7e ce 5f f7 a6 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 28 b8 b2 d2
-555-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dc016c.efi
-556-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dc5c08.efi	sha256=3c6b0c169ffc7339dacd920da24867e6706b2c1de424c5d34c6e9ad10979ea3b	size=17920	offsets=0x3080
-557:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x3080	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ca f6 08 db
-558-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dc5c08.efi
-559-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dca26c.efi	sha256=b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1	size=26624	offsets=0x5250
-560-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x5250	55 f0 ab 27 b8 b1 26 4c 80 48 74 8f 37 ba a2 df b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 98 76 fa 13
-561-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dca26c.efi
---
-580-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00de6114.efi	sha256=ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e	size=13536	offsets=0x2778
-581-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2778	ff 5c 7a 6a d9 e8 70 4f ba da 75 ab 30 25 ce 14 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 2c 77 7a 10
-582-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00de6114.efi
-583-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dfc644.efi	sha256=9f2ad06a835b3ee588e716253cdc34b288d7bfb36d817a23e85b7aa0cb2c92bc	size=51776	offsets=0xada0
-584:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xada0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ba 34 ad 05
-585-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00dfc644.efi
-586-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00e17734.efi	sha256=6a573347a3413112133d87b52d32f510656c4a5f40cffb8e535a3c0d26c9ba24	size=63808	offsets=0xb5c0
-587-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xb5c0	21 5b 4e 96 59 64 d2 11 8e 39 00 a0 c9 69 72 3b b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 ba 34 ad 05
-588-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00e17734.efi
---
-594-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00e85abc.efi	sha256=f00825800d4cc7a1ada48db6dbe75467018f89d6a844aa2ad14942112cbbc0d0	size=45760	offsets=0x8568
-595-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x8568	72 c1 9f ef b2 a1 93 46 b3 27 6d 32 fc 41 60 42 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 f6 3f 58 03
-596-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_00e85abc.efi
-597-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010bfa7c.efi	sha256=4ea69c2facfc5eea47369c61b1b53a42029e1f42df52d1336f512d3022545974	size=3392	offsets=0x6b0
-598:CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x6b0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c 56 10 8c bd
-599-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010bfa7c.efi	sha256=4ea69c2facfc5eea47369c61b1b53a42029e1f42df52d1336f512d3022545974	size=3392	offsets=0x6d0,0xbb8
-600-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x6d0	56 10 8c bd 36 9f ec 44 92 a8 a6 33 7f 81 79 86 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 45 46 49 5f
-601-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0xbb8	ff 5c 7a 6a d9 e8 70 4f ba da 75 ab 30 25 ce 14 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 2c 77 7a 10
-602-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010bfa7c.efi
---
-624-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010d1ff4.efi	sha256=96f9d3e4e8bf867dcd9200418e6c78419e3d2422fc4ae74c4e84b9514f0b4962	size=11520	offsets=0x1740
-625-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1740	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 fa 1f 44
-626-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010d1ff4.efi
-627-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010d4da8.efi	sha256=bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a	size=14336	offsets=0x1ca0,0x1d98
-628:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1ca0	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-629-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x1d98	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 00 00 00 00
-630-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010d4da8.efi	sha256=bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a	size=14336	offsets=0x1c00
-631-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x1c00	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 18 b4 6e 29
-632-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010d4da8.efi
-633-HIT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010dd52c.efi	sha256=7522762bbf1249c17a126181b0be314b6fd841634f1545f4b3b164f0bad78767	size=4512	offsets=0xe90
-634:CONTEXT	ASUS_PROTOCOL_91B89306-5BAC-4AE0-AAB3-207EC12E989B	0xe90	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 06 93 b8 91 ac 5b e0 4a aa b3 20 7e c1 2e 98 9b 82 77 2f f4
-635-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010dd52c.efi
-636-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010e3b1c.efi	sha256=7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1	size=7456	offsets=0x1920
-637-CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x1920	7f a6 32 d4 dc 14 4b 48 b3 bb 3f 02 91 84 93 27 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c 83 25 2f ca
-638-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_010e3b1c.efi
---
-641-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0111d02c.efi	sha256=d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4	size=1168352	offsets=0x35620
-642-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x35620	61 df e4 8b ca 93 d2 11 aa 0d 00 e0 98 03 2b 8c 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 30 bd 5a 3d
-643-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_0111d02c.efi
-644-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e7af4.efi	sha256=bc8abaf5c1ec778c9ee8d1bb3c595385a9bc35569b61a2d16bf0d9fbc5039138	size=9088	offsets=0x1ce0
-645:CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x1ce0	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c 4c f2 39 77
-646-HIT	ECW1_BASE_0xFE0D0380_LE32	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e7af4.efi	sha256=bc8abaf5c1ec778c9ee8d1bb3c595385a9bc35569b61a2d16bf0d9fbc5039138	size=9088	offsets=0x176f
-647-CONTEXT	ECW1_BASE_0xFE0D0380_LE32	0x176f	cc 48 89 54 24 10 88 4c 24 08 0f b6 44 24 08 05 80 03 0d fe 8b c0 48 8b 4c 24 10 0f b6 00 88 01 33 c0 c3 cc
-648-HIT	ECW1_WORD_0xFE0D0390_LE32	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e7af4.efi	sha256=bc8abaf5c1ec778c9ee8d1bb3c595385a9bc35569b61a2d16bf0d9fbc5039138	size=9088	offsets=0x12c2
-649-CONTEXT	ECW1_WORD_0xFE0D0390_LE32	0x12c2	00 ba 94 03 0d fe eb 0c ba 96 03 0d fe eb 05 ba 90 03 0d fe 41 b8 02 00 00 00 48 8d 4d f0 e8 8b ef ff ff 0f
---
-654-CANDIDATE_END	/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e7af4.efi
-655-HIT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e9f44.efi	sha256=b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01	size=12288	offsets=0x2610
-656-CONTEXT	ASUS_SHARED_61769861-AE63-4DCE-8D48-2DA831A4B53C	0x2610	36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 61 98 76 61 63 ae ce 4d 8d 48 2d a8 31 a4 b5 3c 18 fa 1f 44
-657-HIT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e9f44.efi	sha256=b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01	size=12288	offsets=0x2650,0x26b8
-658:CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x2650	4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 74 2b 70 c2
-659-CONTEXT	EFI_SMM_BASE2_F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191	0x26b8	77 2b fd 6a c1 98 cd 4a a6 f9 8a 94 39 de 0f b1 b7 bf cc f4 e0 f6 fd 47 9d d4 10 a8 f1 50 c1 91 00 00 00 00
-660-HIT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e9f44.efi	sha256=b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01	size=12288	offsets=0x2600
-661-CONTEXT	UBA_DEBUG_36232936-0E76-31C8-A13A-3AF2FC1C3932	0x2600	00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 36 29 23 36 76 0e c8 31 a1 3a 3a f2 fc 1c 39 32 61 98 76 61
-662-HIT	ECW1_BASE_0xFE0D0380_LE32	file=/tmp/x1504-pe-triage/0_4F1C52D3-D824-4D2A-A2F0-EC40C23C5916_012e9f44.efi	sha256=b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01	size=12288	offsets=0x1f3f
-
-touchpad/x1504-asus-iosec-3dda-detail.txt
-12-00001950: 3f b4 b6 d0 c3 ab 67 43 81 9c f7 83 6a df 49 70  ?.....gC....j.Ip
-13-00001960: 00 b2 f5 4c b8 68 a5 4c 9e ec b2 3e 3f 50 02 9a  ...L.h.L...>?P..
-14-00001970: 0a 22 63 d7 14 82 10 4f 86 58 de 40 ef 17 69 e1  ."c....O.X.@..i.
-15-00001980: d6 68 2f 2b d2 0c cf 44 8e 8b bb a2 0b 1b 5b 75  .h/+...D......[u
-16:00001990: 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d  L.9w.....:..'?.M
-17-000019a0: 04 ef da 3d c3 53 37 4f bc 84 a7 cc e3 b2 c8 23  ...=.S7O.......#
-18-000019b0: f6 54 ca 3f a2 e1 20 4b be 76 92 6b 4b 48 bf aa  .T.?.. K.v.kKH..
-19-000019c0: b3 8f e8 7c d7 4b 79 46 87 a8 a8 d8 de e5 0d 2b  ...|.KyF.......+
-20-000019d0: 41 00 73 00 75 00 73 00 53 00 65 00 74 00 75 00  A.s.u.s.S.e.t.u.
-
-FW_DUMP/objdump-archive/objects/10e404f5e3de97f0fd349a82d5d74e614b0fc0ad9ff4beb4a69a6b1d7757ff68/disassembly.asm
-1774-    1a65:	93                   	xchg   ebx,eax
-1775-    1a66:	d2 11                	rcl    BYTE PTR [rcx],cl
-1776-    1a68:	aa                   	stos   BYTE PTR [rdi],al
-1777-    1a69:	0d 00 e0 98 03       	or     eax,0x398e000
-1778:    1a6e:	2b 8c 4c f2 39 77 d7 	sub    ecx,DWORD PTR [rsp+rcx*2-0x2888c60e]
-1779-    1a75:	93                   	xchg   ebx,eax
-1780-    1a76:	d4                   	(bad)
-1781-    1a77:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-1782-    1a7d:	3f                   	(bad)
-
-FW_DUMP/objdump-archive/objects/0a3b00e27b456747c5251521db578291b0fefa13f84213da3275286cacb83fc1/disassembly.asm
-1753-    19e1:	af                   	scas   eax,DWORD PTR [rdi]
-1754-    19e2:	da 92 2b c0 5b 45    	ficom  DWORD PTR [rdx+0x455bc02b]
-1755-    19e8:	b2 ec                	mov    dl,0xec
-1756-    19ea:	f5                   	cmc
-1757:    19eb:	a3 59 4f 4a ea 4c f2 	movabs ds:0x7739f24cea4a4f59,eax
-1758-    19f2:	39 77 
-1759-    19f4:	d7                   	xlat   BYTE PTR [rbx]
-1760-    19f5:	93                   	xchg   ebx,eax
-1761-    19f6:	d4                   	(bad)
-
-FW_DUMP/objdump-archive/objects/156e9b60294b020792ee29dcdad8869dad965316f3be5b88b5dd8c219da84e25/disassembly.asm
-819- d29:	ec                   	in     al,dx
-820- d2a:	b2 3e                	mov    dl,0x3e
-821- d2c:	3f                   	(bad)
-822- d2d:	50                   	push   rax
-823: d2e:	02 9a 4c f2 39 77    	add    bl,BYTE PTR [rdx+0x7739f24c]
-824- d34:	d7                   	xlat   BYTE PTR [rbx]
-825- d35:	93                   	xchg   ebx,eax
-826- d36:	d4                   	(bad)
-827- d37:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm
-6641-    650a:	1f                   	(bad)
-6642-    650b:	cf                   	iret
-6643-    650c:	06                   	(bad)
-6644-    650d:	ae                   	scas   al,BYTE PTR [rdi]
-6645:    650e:	4a 3d 4c f2 39 77    	rex.WX cmp rax,0x7739f24c
-6646-    6514:	d7                   	xlat   BYTE PTR [rbx]
-6647-    6515:	93                   	xchg   ebx,eax
-6648-    6516:	d4                   	(bad)
-6649-    6517:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/1c488568dc0458e2b4daf8f69f86532e37d77121e6c70204292f1de5b3c7de9c/disassembly.asm
-486- 786:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-487- 789:	58                   	pop    rax
-488- 78a:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-489- 78d:	17                   	(bad)
-490: 78e:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-491- 794:	d7                   	xlat   BYTE PTR [rbx]
-492- 795:	93                   	xchg   ebx,eax
-493- 796:	d4                   	(bad)
-494- 797:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-touchpad/setup-protocol-provider/447-CmosDxe/README.txt
-8-210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f  /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/447 CmosDxe/1 PE32 image section/body.bin
-9-Size: 10464 bytes
-10-
-11-Target GUID:
-12:9851740C-22E0-440D-9090-EF2D71C251C9
-13-
-14-Expected PE32 file offset: 0x2380
-
-FW_DUMP/objdump-archive/objects/20238d0e8fbf4e1f873ff220952d0da85b424622cad474eafebf0831c7157717/disassembly.asm
-2436-    308f:	ee                   	out    dx,al
-2437-    3090:	b2 cc                	mov    dl,0xcc
-2438-    3092:	ba 26 42 6f d4       	mov    edx,0xd46f4226
-2439-    3097:	11 bc e7 00 80 c7 3c 	adc    DWORD PTR [rdi+riz*8+0x3cc78000],edi
-2440:    309e:	88 81 4c f2 39 77    	mov    BYTE PTR [rcx+0x7739f24c],al
-2441-    30a4:	d7                   	xlat   BYTE PTR [rbx]
-2442-    30a5:	93                   	xchg   ebx,eax
-2443-    30a6:	d4                   	(bad)
-2444-    30a7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/1f873df4f8d07dc60b76fc3b2b31337c0e39738dddef14a64ef45ff641983da4/disassembly.asm
-1880-    1937:	49 94                	xchg   r12,rax
-1881-    1939:	7e b9                	jle    0x18f4
-1882-    193b:	b3 9f                	mov    bl,0x9f
-1883-    193d:	4a fa                	rex.WX cli
-1884:    193f:	f7 4c f2 39 77 d7 93 	test   DWORD PTR [rdx+rsi*8+0x39],0xd493d777
-1885-    1946:	d4 
-1886-    1947:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-1887-    194d:	3f                   	(bad)
-1888-    194e:	c1 4d f6 54          	ror    DWORD PTR [rbp-0xa],0x54
-
-FW_DUMP/objdump-archive/objects/42f149ed74dbb5474dfd29d44a591114585a7080a75ee4ec7730da1702118dde/disassembly.asm
-2477-    2639:	ec                   	in     al,dx
-2478-    263a:	b2 3e                	mov    dl,0x3e
-2479-    263c:	3f                   	(bad)
-2480-    263d:	50                   	push   rax
-2481:    263e:	02 9a 4c f2 39 77    	add    bl,BYTE PTR [rdx+0x7739f24c]
-2482-    2644:	d7                   	xlat   BYTE PTR [rbx]
-2483-    2645:	93                   	xchg   ebx,eax
-2484-    2646:	d4                   	(bad)
-2485-    2647:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm
-1139-    12b3:	48 83 ec 40          	sub    rsp,0x40
-1140-    12b7:	48 8b 05 2a 75 01 00 	mov    rax,QWORD PTR [rip+0x1752a]        # 0x187e8
-1141-    12be:	4c 8d 45 38          	lea    r8,[rbp+0x38]
-1142-    12c2:	48 8b fa             	mov    rdi,rdx
-1143:    12c5:	c7 45 f0 4c f2 39 77 	mov    DWORD PTR [rbp-0x10],0x7739f24c
-1144-    12cc:	48 8b f1             	mov    rsi,rcx
-1145-    12cf:	c7 45 f4 d7 93 d4 11 	mov    DWORD PTR [rbp-0xc],0x11d493d7
-1146-    12d6:	33 d2                	xor    edx,edx
-1147-    12d8:	c7 45 f8 9a 3a 00 90 	mov    DWORD PTR [rbp-0x8],0x90003a9a
---
-2439-    26ed:	4c 89 65 7f          	mov    QWORD PTR [rbp+0x7f],r12
-2440-    26f1:	4c 89 65 97          	mov    QWORD PTR [rbp-0x69],r12
-2441-    26f5:	75 70                	jne    0x2767
-2442-    26f7:	48 8d 55 9f          	lea    rdx,[rbp-0x61]
-2443:    26fb:	c7 45 9f 4c f2 39 77 	mov    DWORD PTR [rbp-0x61],0x7739f24c
-2444-    2702:	c7 45 a3 d7 93 d4 11 	mov    DWORD PTR [rbp-0x5d],0x11d493d7
-2445-    2709:	c7 45 a7 9a 3a 00 90 	mov    DWORD PTR [rbp-0x59],0x90003a9a
-2446-    2710:	c7 45 ab 27 3f c1 4d 	mov    DWORD PTR [rbp-0x55],0x4dc13f27
-2447-    2717:	c7 45 af 50 f5 78 38 	mov    DWORD PTR [rbp-0x51],0x3878f550
---
-24455-   17462:	00 a0 c9 69 72 3b    	add    BYTE PTR [rax+0x3b7269c9],ah
-24456-   17468:	f6 54 ca 3f          	not    BYTE PTR [rdx+rcx*8+0x3f]
-24457-   1746c:	a2 e1 20 4b be 76 92 	movabs ds:0x4b6b9276be4b20e1,al
-24458-   17473:	6b 4b 
-24459:   17475:	48 bf aa 4c f2 39 77 	movabs rdi,0xd493d77739f24caa
-24460-   1747c:	d7 93 d4 
-24461-   1747f:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-24462-   17485:	3f                   	(bad)
-24463-   17486:	c1 4d 61 df          	ror    DWORD PTR [rbp+0x61],0xdf
-
-FW_DUMP/objdump-archive/objects/43ce4db210addf6fb6428008f937214cb856442d2763b595f05ca72a1298fe67/disassembly.asm
-5192-    481d:	de 87 e7 39 dc 0b    	fiadd  WORD PTR [rdi+0xbdc39e7]
-5193-    4823:	32 a0 3f a9 4b bf    	xor    ah,BYTE PTR [rax-0x40b456c1]
-5194-    4829:	2d b3 3f 72 ba       	sub    eax,0xba723fb3
-5195-    482e:	9c                   	pushf
-5196:    482f:	a1 4c f2 39 77 d7 93 	movabs eax,ds:0x11d493d77739f24c
-5197-    4836:	d4 11 
-5198-    4838:	9a                   	(bad)
-5199-    4839:	3a 00                	cmp    al,BYTE PTR [rax]
-5200-    483b:	90                   	nop
-
-FW_DUMP/objdump-archive/objects/3c6b0c169ffc7339dacd920da24867e6706b2c1de424c5d34c6e9ad10979ea3b/disassembly.asm
-3317-    4064:	53                   	push   rbx
-3318-    4065:	d5 d5 11 87 e2 00 06 	movups XMMWORD PTR [r31+0x290600e2],xmm8
-3319-    406c:	29 
-3320-    406d:	45 c3                	rex.RB ret
-3321:    406f:	b9 4c f2 39 77       	mov    ecx,0x7739f24c
-3322-    4074:	d7                   	xlat   BYTE PTR [rbx]
-3323-    4075:	93                   	xchg   ebx,eax
-3324-    4076:	d4                   	(bad)
-3325-    4077:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f/disassembly.asm
-1215-    2051:	f0 af                	lock scas eax,DWORD PTR [rdi]
-1216-    2053:	a1 eb fd 2a 44 b3 20 	movabs eax,ds:0xab1320b3442afdeb
-1217-    205a:	13 ab 
-1218-    205c:	4c b7 2b             	rex.WR mov dil,0x2b
-1219:    205f:	bc 4c f2 39 77       	mov    esp,0x7739f24c
-1220-    2064:	d7                   	xlat   BYTE PTR [rbx]
-1221-    2065:	93                   	xchg   ebx,eax
-1222-    2066:	d4                   	(bad)
-1223-    2067:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm
-64696-   372ed:	93                   	xchg   ebx,eax
-64697-   372ee:	d2 11                	rcl    BYTE PTR [rcx],cl
-64698-   372f0:	aa                   	stos   BYTE PTR [rdi],al
-64699-   372f1:	0d 00 e0 98 03       	or     eax,0x398e000
-64700:   372f6:	2b 8c 4c f2 39 77 d7 	sub    ecx,DWORD PTR [rsp+rcx*2-0x2888c60e]
-64701-   372fd:	93                   	xchg   ebx,eax
-64702-   372fe:	d4                   	(bad)
-64703-   372ff:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-64704-   37305:	3f                   	(bad)
-
-FW_DUMP/objdump-archive/objects/30bab831b889e0fe78c4dea90900e7ec5696d8dfaca2b9d434b013d5c21f999f/disassembly.asm
-3094-    3f06:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-3095-    3f09:	58                   	pop    rax
-3096-    3f0a:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-3097-    3f0d:	17                   	(bad)
-3098:    3f0e:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-3099-    3f14:	d7                   	xlat   BYTE PTR [rbx]
-3100-    3f15:	93                   	xchg   ebx,eax
-3101-    3f16:	d4                   	(bad)
-3102-    3f17:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm
-2610-    25f1:	f0 af                	lock scas eax,DWORD PTR [rdi]
-2611-    25f3:	a1 eb fd 2a 44 b3 20 	movabs eax,ds:0xab1320b3442afdeb
-2612-    25fa:	13 ab 
-2613-    25fc:	4c b7 2b             	rex.WR mov dil,0x2b
-2614:    25ff:	bc 4c f2 39 77       	mov    esp,0x7739f24c
-2615-    2604:	d7                   	xlat   BYTE PTR [rbx]
-2616-    2605:	93                   	xchg   ebx,eax
-2617-    2606:	d4                   	(bad)
-2618-    2607:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/588048a25cc0f81fd723f072c953cfca031b243e210013da833d6146eb3d0df9/disassembly.asm
-5881-    56aa:	1f                   	(bad)
-5882-    56ab:	cf                   	iret
-5883-    56ac:	06                   	(bad)
-5884-    56ad:	ae                   	scas   al,BYTE PTR [rdi]
-5885:    56ae:	4a 3d 4c f2 39 77    	rex.WX cmp rax,0x7739f24c
-5886-    56b4:	d7                   	xlat   BYTE PTR [rbx]
-5887-    56b5:	93                   	xchg   ebx,eax
-5888-    56b6:	d4                   	(bad)
-5889-    56b7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/63b8fc75cb103f2539d751e3f7143a242ed240b0790af87a31ced78d0304c4d1/disassembly.asm
-127- 3cb:	57                   	push   rdi
-128- 3cc:	16                   	(bad)
-129- 3cd:	0e                   	(bad)
-130- 3ce:	9e                   	sahf
-131: 3cf:	f7 4c f2 39 77 d7 93 	test   DWORD PTR [rdx+rsi*8+0x39],0xd493d777
-132- 3d6:	d4 
-133- 3d7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-134- 3dd:	3f                   	(bad)
-135- 3de:	c1 4d 2d dd          	ror    DWORD PTR [rbp+0x2d],0xdd
-
-FW_DUMP/objdump-archive/objects/5e89409c9bec8f38a7c94961ade31ffa8c08245d3bf172488a8cc2c379557bf4/disassembly.asm
-608- 9f6:	10 4f 
-609- 9f8:	86 58 de             	xchg   BYTE PTR [rax-0x22],bl
-610- 9fb:	40 ef                	rex out dx,eax
-611- 9fd:	17                   	(bad)
-612: 9fe:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-613- a04:	d7                   	xlat   BYTE PTR [rbx]
-614- a05:	93                   	xchg   ebx,eax
-615- a06:	d4                   	(bad)
-616- a07:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/89b94019b4affc2c11e91e5c934ac1174ebc41d2aa8716c2c39575b4b3ef89c5/disassembly.asm
-579-    ff6435bf:	2c 7b                	sub    al,0x7b
-580-    ff6435c1:	3a 6f 42             	cmp    ch,BYTE PTR [rdi+0x42]
-581-    ff6435c4:	be 54 2d 22 bd       	mov    esi,0xbd222d54
-582-    ff6435c9:	9d                   	popf
-583:    ff6435ca:	10 92 4c f2 39 77    	adc    BYTE PTR [rdx+0x7739f24c],dl
-584-    ff6435d0:	d7                   	xlat   BYTE PTR [rbx]
-585-    ff6435d1:	93                   	xchg   ebx,eax
-586-    ff6435d2:	d4                   	(bad)
-587-    ff6435d3:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/7522762bbf1249c17a126181b0be314b6fd841634f1545f4b3b164f0bad78767/disassembly.asm
-901-     e76:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-902-     e79:	58                   	pop    rax
-903-     e7a:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-904-     e7d:	17                   	(bad)
-905:     e7e:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-906-     e84:	d7                   	xlat   BYTE PTR [rbx]
-907-     e85:	93                   	xchg   ebx,eax
-908-     e86:	d4                   	(bad)
-909-     e87:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm
-5639-    6071:	b2 0a                	mov    dl,0xa
-5640-    6073:	44 ea                	rex.R (bad)
-5641-    6075:	a3 6f 46 84 96 df b1 	movabs ds:0x753bb1df9684466f,eax
-5642-    607c:	3b 75 
-5643:    607e:	29 95 4c f2 39 77    	sub    DWORD PTR [rbp+0x7739f24c],edx
-5644-    6084:	d7                   	xlat   BYTE PTR [rbx]
-5645-    6085:	93                   	xchg   ebx,eax
-5646-    6086:	d4                   	(bad)
-5647-    6087:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/e184098dfb01a48290ea47da9b6103eab83a7fc3238650d738d26ae7b0f56938/disassembly.asm
-1026-    2051:	f0 af                	lock scas eax,DWORD PTR [rdi]
-1027-    2053:	a1 eb fd 2a 44 b3 20 	movabs eax,ds:0xab1320b3442afdeb
-1028-    205a:	13 ab 
-1029-    205c:	4c b7 2b             	rex.WR mov dil,0x2b
-1030:    205f:	bc 4c f2 39 77       	mov    esp,0x7739f24c
-1031-    2064:	d7                   	xlat   BYTE PTR [rbx]
-1032-    2065:	93                   	xchg   ebx,eax
-1033-    2066:	d4                   	(bad)
-1034-    2067:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/e15d933eab15aa9385015053c4d33980d1b9aef3421a59ff0798bac7918ce5aa/disassembly.asm
-588- ace:	0d a9 f0 
-589- ad1:	ef                   	out    dx,eax
-590- ad2:	4b d8 9a 15 60 4b 9a 	rex.WXB fcomp DWORD PTR [r10-0x65b49feb]
-591- ad9:	b9 ac 5c 47 4b       	mov    ecx,0x4b475cac
-592: ade:	d3 b1 4c f2 39 77    	shl    DWORD PTR [rcx+0x7739f24c],cl
-593- ae4:	d7                   	xlat   BYTE PTR [rbx]
-594- ae5:	93                   	xchg   ebx,eax
-595- ae6:	d4                   	(bad)
-596- ae7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/b74014a038d6a1de97886681c9125488760c02e4b8d82823c37f20261dbb8a61/disassembly.asm
-1720-    1f66:	fc                   	cld
-1721-    1f67:	4f 9e                	rex.WRXB sahf
-1722-    1f69:	e7 81                	out    0x81,eax
-1723-    1f6b:	0c f0                	or     al,0xf0
-1724:    1f6d:	47 08 80 0c 74 51 98 	rex.RXB or BYTE PTR [r8-0x67ae8bf4],r8b
-1725-    1f74:	e0 22                	loopne 0x1f98
-1726-    1f76:	0d 44 90 90 ef       	or     eax,0xef909044
-1727-    1f7b:	2d 71 c2 51 c9       	sub    eax,0xc951c271
-1728-    1f80:	81 88 36 01 ad c4 1d 	or     DWORD PTR [rax-0x3b52feca],0x31b64b1d
-
-FW_DUMP/objdump-archive/objects/df517d51c0e6c1372f9f67d9e9b0a3f1bc7c88c5ec98c9b2838da736c6e70431/disassembly.asm
-470- 766:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-471- 769:	58                   	pop    rax
-472- 76a:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-473- 76d:	17                   	(bad)
-474: 76e:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-475- 774:	d7                   	xlat   BYTE PTR [rbx]
-476- 775:	93                   	xchg   ebx,eax
-477- 776:	d4                   	(bad)
-478- 777:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/de41beafaad491242cf665709ceafe777c60678bcd69dc2bf53e1ed288a63c2f/disassembly.asm
-9797-    9339:	ec                   	in     al,dx
-9798-    933a:	b2 3e                	mov    dl,0x3e
-9799-    933c:	3f                   	(bad)
-9800-    933d:	50                   	push   rax
-9801:    933e:	02 9a 4c f2 39 77    	add    bl,BYTE PTR [rdx+0x7739f24c]
-9802-    9344:	d7                   	xlat   BYTE PTR [rbx]
-9803-    9345:	93                   	xchg   ebx,eax
-9804-    9346:	d4                   	(bad)
-9805-    9347:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/8a4aef476db2f67a22a2196e5d3d3f8b650bb29c584e3f84b09a15d2a45bdd32/disassembly.asm
-1491-    238c:	33 db                	xor    ebx,ebx
-1492-    238e:	48 c7 45 b0 05 00 00 	mov    QWORD PTR [rbp-0x50],0x5
-1493-    2395:	00 
-1494-    2396:	48 39 1d 53 34 00 00 	cmp    QWORD PTR [rip+0x3453],rbx        # 0x57f0
-1495:    239d:	c7 45 d8 4c f2 39 77 	mov    DWORD PTR [rbp-0x28],0x7739f24c
-1496-    23a4:	c7 45 dc d7 93 d4 11 	mov    DWORD PTR [rbp-0x24],0x11d493d7
-1497-    23ab:	c7 45 e0 9a 3a 00 90 	mov    DWORD PTR [rbp-0x20],0x90003a9a
-1498-    23b2:	c7 45 e4 27 3f c1 4d 	mov    DWORD PTR [rbp-0x1c],0x4dc13f27
-1499-    23b9:	48 89 5d c0          	mov    QWORD PTR [rbp-0x40],rbx
-
-FW_DUMP/objdump-archive/objects/da4b672c68eb4fd22df7ff98b967484340bc9556f5e905e0a0810ae5ac48494d/disassembly.asm
-2656-    246e:	e8 e5 49 f0 af       	call   0xffffffffaff06e58
-2657-    2473:	a1 eb fd 2a 44 b3 20 	movabs eax,ds:0xab1320b3442afdeb
-2658-    247a:	13 ab 
-2659-    247c:	4c b7 2b             	rex.WR mov dil,0x2b
-2660:    247f:	bc 4c f2 39 77       	mov    esp,0x7739f24c
-2661-    2484:	d7                   	xlat   BYTE PTR [rbx]
-2662-    2485:	93                   	xchg   ebx,eax
-2663-    2486:	d4                   	(bad)
-2664-    2487:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/a1367e69434c21147f51d2a5c88414b4615f7dd3aa52ddc4f2f4ba0b99f9a8be/disassembly.asm
-479- 796:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-480- 799:	58                   	pop    rax
-481- 79a:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-482- 79d:	17                   	(bad)
-483: 79e:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-484- 7a4:	d7                   	xlat   BYTE PTR [rbx]
-485- 7a5:	93                   	xchg   ebx,eax
-486- 7a6:	d4                   	(bad)
-487- 7a7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/ab047ade5c73703fc6b84d606bbaaf3ebd1d8f8465e8c58a6925488693ff9dfb/disassembly.asm
-4410-    4314:	74 ff                	je     0x4315
-4411-    4316:	4c                   	rex.WR
-4412-    4317:	48 89 44 f8 5c       	mov    QWORD PTR [rax+rdi*8+0x5c],rax
-4413-    431c:	4b ea                	rex.WXB (bad)
-4414:    431e:	87 a8 4c f2 39 77    	xchg   DWORD PTR [rax+0x7739f24c],ebp
-4415-    4324:	d7                   	xlat   BYTE PTR [rbx]
-4416-    4325:	93                   	xchg   ebx,eax
-4417-    4326:	d4                   	(bad)
-4418-    4327:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/bfcf3213eb92d129d5c1d687e3a77ae1506445ef533a47aa8b5a4fc9f5bc8ac6/disassembly.asm
-583- 8e6:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-584- 8e9:	58                   	pop    rax
-585- 8ea:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-586- 8ed:	17                   	(bad)
-587: 8ee:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-588- 8f4:	d7                   	xlat   BYTE PTR [rbx]
-589- 8f5:	93                   	xchg   ebx,eax
-590- 8f6:	d4                   	(bad)
-591- 8f7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/c03eb90c250bad25ac1875b65a9b6cac7d538e967f3d3acc6d65ff95f31dfff1/disassembly.asm
-28- 2d7:	b8 d4 11 00 00       	mov    eax,0x11d4
-29- 2dc:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
-30- 2e1:	66 89 44 24 36       	mov    WORD PTR [rsp+0x36],ax
-31- 2e6:	b8 aa 91 00 00       	mov    eax,0x91aa
-32: 2eb:	c7 44 24 30 4c f2 39 	mov    DWORD PTR [rsp+0x30],0x7739f24c
-33- 2f2:	77 
-34- 2f3:	66 89 44 24 44       	mov    WORD PTR [rsp+0x44],ax
-35- 2f8:	b8 ff 41 00 00       	mov    eax,0x41ff
-36- 2fd:	c6 44 24 38 9a       	mov    BYTE PTR [rsp+0x38],0x9a
-
-FW_DUMP/objdump-archive/objects/c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a/disassembly.asm
-15641-    eb51:	b6 df                	mov    dh,0xdf
-15642-    eb53:	0a 74 ff 4c          	or     dh,BYTE PTR [rdi+rdi*8+0x4c]
-15643-    eb57:	48 89 44 f8 5c       	mov    QWORD PTR [rax+rdi*8+0x5c],rax
-15644-    eb5c:	4b ea                	rex.WXB (bad)
-15645:    eb5e:	87 a8 4c f2 39 77    	xchg   DWORD PTR [rax+0x7739f24c],ebp
-15646-    eb64:	d7                   	xlat   BYTE PTR [rbx]
-15647-    eb65:	93                   	xchg   ebx,eax
-15648-    eb66:	d4                   	(bad)
-15649-    eb67:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/cf07bfe5107b318ebd9ce7cd28711923967984d83165b9e88d633c8f7be8ed62/disassembly.asm
-1149-    124e:	88 81 b3 cc ba 26    	mov    BYTE PTR [rcx+0x26baccb3],al
-1150-    1254:	42 6f                	rex.X outs dx,DWORD PTR [rsi]
-1151-    1256:	d4                   	(bad)
-1152-    1257:	11 bc e7 00 80 c7 3c 	adc    DWORD PTR [rdi+riz*8+0x3cc78000],edi
-1153:    125e:	88 81 4c f2 39 77    	mov    BYTE PTR [rcx+0x7739f24c],al
-1154-    1264:	d7                   	xlat   BYTE PTR [rbx]
-1155-    1265:	93                   	xchg   ebx,eax
-1156-    1266:	d4                   	(bad)
-1157-    1267:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/cdfc2622694ad74801718948ffa4e6a811d404994e6de68eeba4b7fab4306215/disassembly.asm
-442- 6e6:	10 4f 86             	adc    BYTE PTR [rdi-0x7a],cl
-443- 6e9:	58                   	pop    rax
-444- 6ea:	de 40 ef             	fiadd  WORD PTR [rax-0x11]
-445- 6ed:	17                   	(bad)
-446: 6ee:	69 e1 4c f2 39 77    	imul   esp,ecx,0x7739f24c
-447- 6f4:	d7                   	xlat   BYTE PTR [rbx]
-448- 6f5:	93                   	xchg   ebx,eax
-449- 6f6:	d4                   	(bad)
-450- 6f7:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
-
-FW_DUMP/objdump-archive/objects/d2399e00dbb832ffb4ea441a4742ca5db518ef31c540f450796ea8c2b1aa6614/disassembly.asm
-1529-    1551:	f0 af                	lock scas eax,DWORD PTR [rdi]
-1530-    1553:	a1 eb fd 2a 44 b3 20 	movabs eax,ds:0xab1320b3442afdeb
-1531-    155a:	13 ab 
-1532-    155c:	4c b7 2b             	rex.WR mov dil,0x2b
-1533:    155f:	bc 4c f2 39 77       	mov    esp,0x7739f24c
-1534-    1564:	d7                   	xlat   BYTE PTR [rbx]
-1535-    1565:	93                   	xchg   ebx,eax
-1536-    1566:	d4                   	(bad)
-1537-    1567:	11 9a 3a 00 90 27    	adc    DWORD PTR [rdx+0x2790003a],ebx
+========== InstallMultipleProtocolInterfaces candidates (+0x148) ==========

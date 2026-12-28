@@ -351,3 +351,23 @@ The uploaded `touchpad/cmd-output.txt` begins with a Git summary reporting `2597
 | `db51a3...` | Strongly supported ASUS EZ Flash interface component; OFBD marker present | Exact protocol/service registrations and runtime path |
 
 All conclusions are static. Presence, protocol installation code, and firmware-container placement do not prove that the relevant module is loaded or its code path exercised on this machine.
+
+
+
+## GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`: image attribution refinement — 2026-12-29
+
+A focused re-check of the two relevant disassemblies found the same entry-point instruction sequence in **both** of these distinct PE hashes:
+
+- `cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d` — 2,880 bytes; carved from `FV_MAIN_WRAPPER` at source offset `4,951,556`.
+- `5812718eae858d783c906804e867d2ee360648868bec8961491e3e5fcca32601` — 4,352 bytes; source path explicitly labels it `EzFlash On File Ext Sample Code/Raw section with PE32 image`.
+
+In each disassembly, the entry-point code constructs the GUID in four 32-bit immediates at offsets `0x379–0x38E` and passes its address to a call through the Boot Services pointer at offset `+0x80` at instruction offset `0x3F2`. Under the UEFI Boot Services table layout, `+0x80` is `InstallProtocolInterface`.
+
+GUID:
+`5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`
+
+**Correction/precision:** the protocol-installation sequence is present in both PE images, not exclusively in either one. The `5812718e...` source path gives stronger EzFlash-container context; the `cafa5b...` metadata records only the enclosing `FV_MAIN_WRAPPER` and source offset. Different hashes/sizes do not establish that the images are identical; only the examined entry-point sequence is currently shown to match.
+
+The earlier search across the repository's indexed disassembly found the `5812718e...` occurrence. A direct raw-GUID text search did not find the GUID because the code constructs it from instruction immediates rather than storing the canonical GUID string. The repository search result therefore must not be interpreted as proof that the other image lacks the sequence.
+
+**Next unresolved question:** identify any other firmware modules that reference or consume this protocol GUID. A firmware-wide scan should search both the canonical 16-byte GUID encoding and its four little-endian 32-bit component byte sequences, because code may construct the GUID from immediates as these two images do. Record hits by file path and byte offset; a fragment hit alone is not proof of a protocol consumer.

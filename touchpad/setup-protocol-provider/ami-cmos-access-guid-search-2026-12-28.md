@@ -234,3 +234,21 @@ The additional output from `0x8F0–0xB80` shows that helper `0x3F4` continues c
 **Confirmed (static):** the helper builds additional structured records from the serialized input and module-resident constants. **Unknown:** record schema, field semantics, whether these records are HII/setup descriptors, their final consumer, and any relation to physical CMOS operations.
 
 The callback/record-construction chain remains a separate setup-variable notification path associated with GUID `992936FB-8409-4D5F-8B38-417975441EA0`. It must not be conflated with the AMI CMOS Access protocol provider search target `9851740C-22E0-440D-9090-EF2D71C251C9`.
+
+
+## AsusSetupVariableItem helper 0x3F4: continuation through RVA 0x1300 (2026-12-28)
+
+The user supplied disassembly for RVA `0xB70–0x1300` of helper `0x3F4`.
+
+Static observations:
+- The excerpt continues the same stack-resident record construction. It stores pointers to successive input bytes, with visible references extending from `RBX+0x1F` through `RBX+0x37`.
+- Record fields continue to be populated from image-resident constants in the data region (visible references around RVA `0x4138–0x4316)), interspersed with explicit zero initialization.
+- The records carry further ordinal-like byte values `0x1B–0x2D`, continuing the sequence observed in the preceding range.
+- No `call`, `jmp`, or conditional branch instruction appears in the supplied `0xB70–0x1300` output. This range therefore shows record initialization, not the later dispatch/consumer path.
+- The first displayed bytes at RVA `0xB70` begin with a partial-looking instruction sequence; conclusions above rely on the clearly decoded instructions following it.
+
+**Confirmed (static):** helper `0x3F4` continues building a sequential collection of records, now with input-byte references through at least `RBX+0x37` and ordinal-like values through `0x2D`. The construction uses module-resident templates/constants and zeroed fields.
+
+**Unknown:** record schema and field meanings; whether the structures are setup/HII descriptors or another format; what consumes them; and whether this path performs any CMOS operation. The supplied range does not establish a relationship to the AMI CMOS Access protocol implementation.
+
+Next useful slice: continue disassembly after RVA `0x1300` in bounded chunks until the first calls/branches and the routine's return path appear. Preserve the earlier requirement to inspect helper `0x3E80` if its complete output has not yet been reviewed.

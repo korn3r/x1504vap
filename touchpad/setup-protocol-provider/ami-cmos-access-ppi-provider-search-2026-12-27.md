@@ -8775,3 +8775,20 @@ Further inspection of `FlashDriverSmm` clarifies how the interface at global `0x
 - Confirmed (static): call shapes and fallback behavior above are visible in FlashDriverSmm code.
 - Inferred: the optional protocol supplies an alternate hardware/backend implementation for selected FlashDriver operations. This is supported by its use in place of selected-controller slots and by readback verification, but the protocol's formal purpose remains unknown.
 - Unknown: protocol producer, formal method names/contracts, and runtime availability on X1504VAP.
+
+
+## Cross-check against the second FlashDriver image (2026-12-29)
+
+The second archived FlashDriver PE32+ image (SHA-256 `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1`, firmware path under `FV_MAIN_WRAPPER/.../401 FlashDriver/.../body.bin`) independently confirms the same optional protocol GUID and broadly the same interface call pattern.
+
+- Its locator is at RVA `0x266C`. It constructs the same GUID `17565311-4B71-4340-88AA-DC9F4422E53A`, invokes SMST.SmmLocateProtocol through slot `+0xD0`, and stores the result at global `0x67E8` (rather than `0x6808` in the other build). As in the first image, it retries while the output remains NULL and returns true when a non-NULL interface is present.
+- Its data-transfer wrapper at RVA `0x28D4` uses optional interface slot `+0x00` with `(This, address, length, buffer)`, then slot `+0x10` with `(This, 0)`. On a negative completion status it retries the pair, up to three attempts. It subsequently calls `0x2D24` to verify the result by reading through the selected controller backend and comparing bytes against the caller's reference (or `0xFF` when the reference is NULL). If the optional interface is absent, it falls back to selected-backend slot `+0x18`.
+- A second operation path at RVA `0x26DC` calls optional interface slot `+0x08` with an address, then slot `+0x10` with zero; it performs a readback comparison through `0x2D24`. If the optional interface is absent, it falls back to selected-backend slot `+0x18` (the wrapper's fallback branch at `0x2874–0x2897`). The public entry wrapper at `0x28B4` invokes `0x26DC` using the value at global `0x6134` and flag `1`.
+- Additional adapter wrappers conditionally forward to optional slots `+0x20`, `+0x28`, `+0x30`, `+0x38`, and `+0x40`, or to the selected backend table at matching offsets. The wrapper at `0x2A84` forwards slot `+0x20`; `0x2ACC` forwards `+0x28`; `0x2B14` forwards `+0x30`; `0x2B38` forwards `+0x38`; `0x2B5C` forwards `+0x40`.
+- This second build therefore corroborates the consumer-side interface layout and the pattern of optional operation followed by verification using the selected controller. It does not expose a provider or establish the formal semantics of the methods.
+
+### Cross-build conclusion
+
+- Confirmed (static): both archived FlashDriver builds locate the same GUID and use an interface with the same observed slots (`+0x00`, `+0x08`, `+0x10`, `+0x20`, `+0x28`, `+0x30`, `+0x38`, `+0x40`). Both contain fallback paths to a selected controller backend and readback verification.
+- Inferred: the optional protocol is a hardware-operation backend/adapter shared across FlashDriver builds, not a one-off private interface unique to a single image.
+- Unknown: provider module, formal protocol name, precise method contracts, and whether either firmware build's optional lookup succeeds on the target machine.

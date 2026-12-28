@@ -1011,3 +1011,8 @@ No consumer of the four-byte pointer record at CMOS indexes `0xC2–0xC5` has be
 ### CmosPei CMOS 0xC2-0xC5 value provenance correction (2026-12-28)
 
 The four-byte record written through CmosPei method +0xB6 is call-path dependent. Ordinary initialization passes NULL, causing writer 0xFFCF2A26 to obtain the CmosPei object address through +0x24 (when flag 0x08 is set). The EndOfPei callback instead passes the address of its stack-local LocatePpi output variable ([EBP-0x4]), not the variable's contents or the CmosPei object address. The EndOfPei value is therefore transient; its purpose and any consumer remain Unknown. See the correction section in `setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+
+### Superseding correction: CMOS 0xC2-0xC5 stores the CmosPei object/interface pointer
+
+The EndOfPei caller passes `[EBP-0x4]` to +0xB6 using `PUSH [EBP-0x4]`, which pushes the contents (the LocatePpi-returned interface pointer), not the address of the stack slot. The stack-slot address is supplied only as LocatePpi's output buffer via LEA. The constructor sets the PPI Interface field to the CmosPei object base. Thus both ordinary initialization (+0x24 fallback) and EndOfPei write the CmosPei object/interface pointer to CMOS selectors 0x42-0x45. The immediately preceding contrary correction is superseded. See the superseding correction in `setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

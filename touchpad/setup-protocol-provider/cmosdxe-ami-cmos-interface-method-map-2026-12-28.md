@@ -174,3 +174,10 @@ These are consistent with the packed descriptor decoder in CmosDxe RVA `0x1350`:
 The second 17-WORD table is zero-filled in the examined FV_BB_BACKUP image. This is an image observation; it does not establish that the corresponding runtime HOB table is always zero on every boot or SKU. The third and fourth tables contain the six and four WORD values shown above.
 
 The CmosPei initializer copies four DWORDs from image VA `0xFF9A5D70` into its context at `+0x2C`; the corresponding 16-byte data at `.data` offset `0x20` is a separate GUID-like constant and is not the first descriptor array. The actual first descriptor-array pointer is assigned later at context `+0x70 = 0xFF9A5DF4`.
+
+
+### Clarification: second table allocation is a copy, not a population source
+
+CmosPei routine RVA `0x8C5` uses the PEI Services table at `[PeiServices]`, calls slot `+0x4C` with `count(+0x7A) * 2` and an output pointer. This matches the PEI Services `AllocatePool` signature (services pointer, size, output buffer). On success it copies exactly that many bytes from the current buffer at context `+0x76` into the allocated pool and replaces context `+0x76` with the allocated pointer. It does not itself synthesize or populate the table entries; it preserves/copies the current contents. The initialized source buffer in the examined FV_BB_BACKUP `.data` image is 17 zero WORDs. No runtime HOB capture exists, so the final runtime values are not experimentally confirmed.
+
+This supersedes any interpretation that the second table is fetched from an external protocol: the observed call is consistent with PEI `AllocatePool`, followed by a memory copy.

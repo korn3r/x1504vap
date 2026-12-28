@@ -5878,3 +5878,35 @@ The current FV_BB_AFTER_MEMORY_WRAPPER images `FspWrapperPeim` and `FspsWrapperP
 - **Unknown:** whether another PEIM consumes CpuIo; the current text-search/indexed-disassembly pass is not a byte-complete proof over every firmware image and control-flow path.
 
 Next useful static criterion: prove provenance of the PEI Services table pointer, load its +0x60 CpuIo member, dereference the returned interface's nested Io table, and identify the final Read/Write call plus port argument. A +0x60 match or a call to a nearby service slot alone is insufficient.
+## PEI Services provenance pass: FspInit and +0x60 cross-architecture matches (2026-12-28)
+
+A follow-up search was widened to include service-table pointer provenance and the surrounding indirect-call sequence. This pass identified additional +0x60/+0x64 matches, but the inspected candidates do not establish a CpuIo consumer.
+
+### FspInit (FV_FSP_S): shared-context fields, not PEI Services CpuIo
+
+- PE32 IA-32 image SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- Helper at RVA `0xFD4` returns the pointer stored at physical address `0xFED00148` (`mov eax,ds:0xfed00148; ret`). This is the FSP shared-context pointer already identified in the ADLU context analysis; it is not recovered from the PEI Services table.
+- At RVA `0x23B`, code loads `[shared_context+0x64]` and calls the function pointer at `[object+0x04]`, passing values from object offsets `+0x00`, `+0x08`, and `+0x0C`. Similar call sequences occur at `0x27A`, `0x2B9`, `0x2FE`, `0x343`, `0x382`, `0x3C4`, and `0x400`.
+- The same image's shared-context `+0x60` field is used separately at RVA `0x68B` and `0x70E`; in the latter path the pointer is passed to internal helper `0xDAC`. At RVA `0x802`, code writes a computed pointer back to `[shared_context+0x60]`.
+- The `+0x64` object is also explicitly initialized by this module: at RVA `0x977`, code writes `0x4C20` into `[shared_context+0x64]`; related initialization paths repeat this at `0x9E8`, `0xA6E`, `0xAF5`, `0xB67`, `0xBE2`, `0xC46`, and `0xCC1`. This establishes a module-owned shared-context callback object, not a loaded PEI Services CpuIo pointer.
+- **Confirmed:** the `FspInit` `+0x60/+0x64` references in these paths are accesses to the FSP shared context at `0xFED00148`, not PEI Services table members. The `+0x64` callback object is populated by FspInit itself.
+- **Unknown:** the higher-level semantic name of the FSP shared-context `+0x64` callback object. Its call signature and consumers should be analyzed separately if relevant; no CMOS port argument is established by these call sites.
+
+### x64 +0x60 matches in FV_MAIN_WRAPPER
+
+Several indexed matches have the form `mov rax,[rdx+0x60]` followed by a store to a module-global. Metadata identifies the inspected images as DXE components, not PEIMs:
+
+- `AsusIoSecInterface` — SHA-256 `7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1`.
+- `CpuInitDxe` — SHA-256 `1d0c7a6d73154f585a7ad1f80ad06b5296dde765d9b4e4194c44a08810fdd1fe`.
+- `SecFlashUpdDXE` — SHA-256 `680d12ba2121adb95ca1d54b3bbac5676e6641ff540eb6fdbd8c8dd3383aed57`.
+- `RomLayoutDxe` — SHA-256 `34e5e25da0c8b787f900884282bc4c6c7f3e4743415d03aae9feeef9bd89ff4a`.
+- `CnvUefiVariables` — SHA-256 `3bdb75f589fc76c240d78c8780ba0d8aad9915496f31ce1800a929475e0e36d9`.
+
+These are not PEI Services CpuIo consumers on the evidence inspected: they are DXE-phase images and the matches are field loads from an incoming context pointer. The `AsusIoSecInterface` code, for example, subsequently calls UEFI service-table methods through a separately retained pointer; that does not make its initial +0x60 load a PEI CpuIo access.
+
+### Current result
+
+- **Confirmed:** the previously found `CpuIoPei` store at `0xFFCF6CBF` is still the only positively identified PEI Services `CpuIo` installation in this pass.
+- **Confirmed:** the inspected `FspInit` and FV_MAIN_WRAPPER +0x60 matches are not demonstrated PEI Services CpuIo consumers.
+- **Unknown:** a PEIM that loads PEI Services `CpuIo` and calls its nested `Io.Read`/`Io.Write` methods. No such complete provenance-to-call chain has yet been confirmed.
+- **Scope limitation:** GitHub code-search excerpts and the current indexed disassembly inventory are useful for triage but do not constitute a byte-complete, control-flow-complete negative proof over every firmware image.

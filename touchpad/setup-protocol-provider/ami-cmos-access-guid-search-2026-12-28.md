@@ -266,3 +266,15 @@ Full disassembly of `CmosDxe` (SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d7
 **Confirmed (static): CmosDxe is the AMI CMOS Access DXE protocol provider.** This supersedes the earlier checkpoint sentence saying its GUID occurrence was only expected consumer data. CmosDxe also has a separate LocateProtocol path at RVA `0x718`; publication and consumption are distinct code paths.
 
 Runtime success, installed handle, runtime method invocation, and exact execution ordering remain unverified. Detailed call-chain evidence: [CmosDxe AMI CMOS Access provider analysis](cmosdxe-ami-cmos-access-provider-confirmed-2026-12-28.md).
+
+
+## Initial CmosDxe AMI CMOS Access interface method map (2026-12-28)
+
+Full CmosDxe disassembly maps several context entries:
+
+- `+0x08 -> 0x143C`: selector read path. It calls helper `0xF6C` or `0x1350` with direction `1`; `0xF6C` confirms direction 1 performs `IN AL,DX` and stores the byte through the supplied pointer.
+- `+0x10 -> 0x1A4C`: selector write path. It calls the same helpers with direction `0`; `0xF6C` confirms direction 0 loads the supplied byte and performs `OUT DX,AL`.
+- `+0x20 -> 0x1504`: builds a five-byte status structure. Bytes 0 and 2 are selector tags `0x0E` and `0x0D`; bytes 1 and 3 receive reads of those selectors; byte 4 contains status flags assembled from context state and, on one path, logical selectors `0x1230`, `0x1232`, `0x1233`, and `0x1231`.
+- AsusSetupReserveVariableItem calls interface method `+0x20` and tests bits `0x04` and `0x20` in output byte `+4). Exact semantic names for these bits remain unknown.
+
+The full method map and evidence boundaries are documented in [CmosDxe AMI CMOS Access interface method map](cmosdxe-ami-cmos-access-interface-method-map-2026-12-28.md).

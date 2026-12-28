@@ -1055,3 +1055,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **CmosSmm helper address correction (2026-12-29):** 0x2794 does not call 0x2FCC. It processes callback 0x3128 (MMIO 0xFE001024 bit 2): when bit 2 is clear it clears flag 0x1000; when set it sets flags 0x1000 and 0x80. The initial callback/cleanup target 0x2FC8 is only a `ret 0` no-op stub. Adjacent 0x2FCC is a separate address-in-range predicate over a global 0x20-byte-stride table; its caller is 0x3040, which selects an indirect method based on the predicate. Runtime MMIO and table values remain unknown. See the detailed report for instruction-level evidence.
+
+
+**CmosSmm range-dispatch follow-up (2026-12-29):** 0x3040 is called by 0x1230 only when global EFI_STATUS 0x4670 is negative; its result is not propagated. It tests the pointer at global 0x4680 against a table of half-open address ranges (count at 0x4678, 0x20-byte entries, start +0x08, length +0x10). A match tail-calls interface +0x58 from global 0x4500; a miss tail-calls interface +0x48 from global 0x44F8. Initializer 0x12A8 obtains these interfaces through two GUID-based SMM protocol lookups at data RVAs 0x4070 and 0x4080. GUID identities and interface semantics remain unresolved; do not infer a named SMRAM protocol or map from the range check alone. See detailed report.

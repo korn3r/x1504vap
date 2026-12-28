@@ -200,3 +200,18 @@ All descriptor port fields are zero because these entries use callbacks rather t
 **Confirmed (static):** the CmosPei descriptor table connects the generic selector dispatcher `0x0D60` to the two CMOS bank helpers. The RTC/date-time selectors `0x00, 0x02, 0x04, 0x07, 0x08, 0x09, 0x0B, 0x32) used by routines `0x186C` and `0x194A` therefore map to physical CMOS indexes `0x80, 0x82, 0x84, 0x87, 0x88, 0x89, 0x8B, 0xB2` respectively, through the `0x70/0x71` pair (selector + `0x80)). This is a static mapping derived from the initialized callback table and helper code, not a live I/O trace.
 
 **Correction to prior interpretation:** the selector range `0x00–0x7F` does not access the lower CMOS bank indexes `0x00–0x7F`; helper `0x1A1A` sets bit 7 before selecting the CMOS index. The earlier wording that described this helper as direct access to indexes `0x00–0x7F` was incomplete and is superseded by this descriptor/callback correlation. Also, the `0x0D60` table at context+`0xD6) is a four-entry CmosPei-specific descriptor table, distinct from the separate 175-WORD arrays copied into the CmosDxe HOB.
+
+
+## Early PEI configuration orchestrator at RVA 0x0B3C
+
+The complete body of `0x0B3C` and its sole direct caller at `0x065A` were inspected from the repository disassembly.
+
+- Caller `0x065A` passes the PEI context in ECX and a mode/status byte in DL. The byte is derived from the preceding call to a context method at offset `+0x74): it is set when that method returns `EFI_NOT_FOUND` (`0x80000014`) and otherwise remains clear.
+- `0x0B3C` calls the incoming PEI interface's method at `+0x20) with GUID address `0xFFCF3D70` and an output interface pointer. The GUID's semantic identity is not yet established.
+- On the applicable path it may call the acquired interface's method at `+0x4C) with selector `0x00DC), then calls helper `0x1B30).
+- It calls `0x0A87), which populates a large method table in the PEI context object (function pointers at offsets including `+0x88) through `+0xBA`), then calls `0x052C), which initializes the context's static table pointers/counts and obtains another PEI interface using GUID address `0xFFCF3D60`.
+- On the non-mode path it iterates four callback arrays rooted at context offsets `+0xC2), `+0xC6), `+0xCA), and `+0xCE). Each callback receives the PEI context; its Boolean-like return controls setting/clearing context flags `0x80000), `0x10000), and `0x20000). The routine then updates another context field through method `+0x8E) and calls helper `0x1391).
+
+**Confirmed (static):** `0x0B3C` is a PEI context setup/orchestration routine that wires the context method table, invokes the static context/table initializer `0x052C), and evaluates callback lists. It is the only direct caller of `0x0A87) and `0x052C` in the examined disassembly.
+
+**Unknown:** the GUID identities at `0xFFCF3D70) and `0xFFCF3D60), callback-array element semantics, exact policy behind the mode byte, and whether every callback path executes on a normal boot. Do not equate this orchestration path with the HOB producer itself: `0x32D` creates the HOB later from the initialized context.

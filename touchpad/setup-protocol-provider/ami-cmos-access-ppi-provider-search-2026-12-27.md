@@ -7009,3 +7009,19 @@ The six GUID pointers read from the records and their decoded values are:
 None of these six GUIDs equals `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. The table-driven path is therefore also cleared for this target.
 
 **Updated PchSmiDispatcher result:** all 15 observed installation GUID arguments (nine direct calls and six table-driven records) differ from the AMI buffer-validation protocol GUID. PchSmiDispatcher is not the provider in these installation paths. This conclusion is limited to the inspected callsites in this module.
+
+
+## Correction: AsusAppDxeSmm call at 0x51A is RegisterProtocolNotify, not an SMM install (2026-12-29)
+
+The earlier candidate-triage subsection incorrectly listed `AsusAppDxeSmm` call `0x51A` among possible SMST `SmmInstallProtocolInterface` calls. This is superseded.
+
+The pointer used at this call is the **Boot Services** table, not the SMM System Table:
+
+- At `0x416`, the module loads `QWORD PTR [RDX+0x60]` from the EFI System Table and caches it at global `0x2300`. EFI System Table offset `+0x60` is the Boot Services pointer.
+- At `0x4E5`, it reloads that global pointer.
+- At `0x4FC`, it calls Boot Services slot `+0x50` (CreateEvent) with event type `0x200`, notify TPL `0x10`, and notify function `0x528`.
+- At `0x504–0x51A`, it calls Boot Services slot `+0xA8`, which is RegisterProtocolNotify. Arguments are `RCX = &GUID(0x1C40)`, `RDX = event handle [RBP+0x20]`, and `R8 = &registration-key [RBP-8]`.
+
+Thus `0x51A` registers for notification of a protocol; it does not install one. The GUID at `0x1C40` is the notification target, not a provider GUID. Remove this call from the list of SmmInstallProtocolInterface candidates. The previous classification was incorrect because the table base was not distinguished from SMST.
+
+This correction does not change the PchSmiDispatcher result: its calls use the separately established SMST pointer and the nine direct plus six table-driven install GUIDs are all different from the target.

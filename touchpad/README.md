@@ -1138,3 +1138,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **Second protocol discovered:** after `EFI_SMM_SW_DISPATCH2_PROTOCOL` arrives, callback `0x7EA8` also installs a separate custom protocol, GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`, interface `0xA690`. Its interface table exposes revision `1` and methods `0x7B58`, `0x7B94`, `0x7C2C`, `0x926C`, `0x93E0`. The GUID has no public identification yet; first three methods are partly understood, last two remain unanalysed. This is distinct from `AMI_SMM_BUFFER_VALIDATION_PROTOCOL`. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**Private protocol methods `0x926C`/`0x93E0`:** `0x926C` creates a private `APPE`-signature record of size `0x44`, keyed by a 32-byte descriptor and owner/context; it rejects duplicates and maintains a dynamically growing record array. `0x93E0` validates such a record and stores an associated value at `+0x3C` (or a helper-provided fallback). Internal helper `0x941C` updates per-record accumulated state. The descriptor and value semantics remain unknown. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

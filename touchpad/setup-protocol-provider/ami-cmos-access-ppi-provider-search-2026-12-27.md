@@ -7647,27 +7647,25 @@ Evidence classification:
 
 ## Cross-image GUID hit inventory for the private protocol
 
-A firmware-wide exact-byte scan supplied on 2026-12-29 found the byte sequence for private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` in multiple extracted objects. The repository's GUID-offset inventory independently identifies these PE32 image occurrences (offsets below are file offsets in the PE32 `body.bin`, not RVAs):
+A firmware-wide exact-byte scan supplied on 2026-12-29 found the byte sequence for private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` in the following extracted objects. Offsets below are the scan's reported offsets in each named file; they are not RVAs unless explicitly established by PE section mapping.
 
-| FFS index / module | PE32 body offset | Assessment |
-|---|---:|---|
-| 228 PiSmmCore | `0x9648` | Provider image; expected self-reference |
-| 257 OA3_SMM | `0x0A20` | Candidate image occurrence from the supplied scan; code use not established |
-| 258 SmiVariable | `0x1880` | Candidate image occurrence; code use not established |
-| 267 Ofbd | `0x6BA8` | Candidate image occurrence; code use not established |
-| 268 SecSMIFlash | `0x3E10` | Candidate image occurrence; code use not established |
-| 269 SmbiosDmiEdit | `0x4B40` | Candidate image occurrence; code use not established |
-| 270 SmiFlash | `0x7868` | Candidate image occurrence; code use not established |
-| 280 AsusSmmService | `0x14B8` | Candidate image occurrence; code use not established |
-| 265 BiosGuardSecSMIFlash | `0x8850` | Candidate image occurrence; code use not established |
-| FFS 07 / SmmWifiToolDriver | `0x3EC90` | Candidate image occurrence in FV_APP_REGION; code use not established |
-| FFS 08 / PegaSmiDxe | `0x69C8` | Candidate image occurrence; code use not established |
+| FFS index / module | File representation | Reported offset |
+|---|---|---:|
+| 228 PiSmmCore | PE32 image section/body.bin | `0x91F0` |
+| 257 OA3_SMM | PE32 image section/body.bin | `0x0A20` |
+| 258 SmiVariable | PE32 image section/body.bin | `0x1850` |
+| 267 Ofbd | PE32 image section/body.bin | `0x6AC0` |
+| 269 SmbiosDmiEdit | PE32 image section/body.bin | `0x4A60` |
+| 270 SmiFlash | PE32 image section/body.bin | `0x7780` |
+| 280 AsusSmmService | PE32 image section/body.bin | `0x1470` |
 
-The source scan also reported repeated matches in enclosing `unc_data.bin`, volume-body, and nested-section files. These are overlapping representations of the same firmware content and must not be counted as independent consumers. In particular, a GUID byte match inside a PE32 image proves only that the byte sequence is present in that image; it does not prove a call to `SmmLocateProtocol`, `SmmHandleProtocol`, or any other interface acquisition.
+The scan also reported matches in enclosing `unc_data.bin`, volume-body, and nested-section files, including repeated representations of the same firmware content. Those must not be counted as independent consumers. The table is limited to the PE32 image-section hits explicitly present in the supplied scan output.
 
-**Next static-analysis target:** inspect the listed PE32 occurrences in context, map each file offset to its section/RVA, and identify code references to the GUID data. Prioritize `SmiVariable`, `Ofbd`, `SecSMIFlash`, `SmiFlash`, `AsusSmmService`, and `SmmWifiToolDriver`. A candidate becomes a confirmed consumer only when the code passes the GUID to a protocol lookup/open operation or otherwise demonstrably obtains and calls the interface.
+A separate previously indexed GUID-offset inventory file contains offsets for a different GUID-search task; its offsets must not be mixed with this scan. No code-level protocol lookup has yet been established from the present hit list.
+
+**Next static-analysis target:** inspect the listed PE32 occurrences in context, map each file offset to its section/RVA, and identify code references to the GUID data. A candidate becomes a confirmed consumer only when code passes the GUID to a protocol lookup/open operation or otherwise demonstrably obtains and calls the interface.
 
 Evidence classification:
-- **Confirmed:** exact 16-byte GUID occurrences are reported in the listed PE32 image bodies by the extracted-firmware GUID inventory.
-- **Observed:** several further matches occur in enclosing compressed/volume representations; those are not independent module hits.
+- **Confirmed:** exact 16-byte GUID occurrences are reported in the listed PE32 image-section bodies by the user's firmware scan.
+- **Observed:** further matches occur in enclosing compressed/volume representations; these are not independent module hits.
 - **Unknown:** whether any candidate module locates or calls the private protocol, and whether the GUID bytes are active protocol references rather than inert data.

@@ -829,3 +829,7 @@ PegaPeim's `0xD0–0xEF` zeroing routine is reached through its callback sequenc
 
 
 **PegaPeim timing correction:** the descriptor at `0xFFCFCD3C` registers `EFI_END_OF_PEI_PHASE_PPI_GUID` with callback `0xFFCFC498`. The bulk-clear routine `0xFFCFC596` is a separate callback invoked synchronously by the registering routine immediately after `NotifyPpi` returns; it is not the EndOfPei notification callback. Its actual boot execution and ordering relative to NvramPei remain unknown.
+
+### NvramPei / PegaPeim execution-order checkpoint (2026-12-28)
+
+The TE entrypoints are resolved: NvramPei at 0xFFCD2384 and PegaPeim at 0xFFCFC445. NvramPei's entrypoint performs the AMI CMOS Access PPI LocatePpi before its later 0xDE probe callback. PegaPeim's entrypoint registers EndOfPei NotifyPpi and then synchronously executes a separate callback list whose first callback conditionally clears selectors 0xD0–0xEF. The registered EndOfPei callback is separate. Relative dispatch order remains **Unknown** because PegaPeim's DEPEX has not yet been recovered; FV file indices alone are not treated as proof. [Detailed entrypoint and dispatch analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvrampei-and-pegapeim-entrypoint--dispatch-order-comparison-2026-12-28).

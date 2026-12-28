@@ -155,6 +155,26 @@ A validated embedded signature is a candidate for further extraction, not
 proof that the candidate is an independent executable image. The report must
 be reviewed before adding carved objects to the disassembly archive.
 
+## Carving embedded PE/TE candidates
+
+The `audit_unclassified.py` scan may find PE/TE images embedded at non-zero
+offsets in files classified as `other`. These are candidates, not yet
+confirmed unique modules. To re-parse and carve them, then disassemble into a
+separate SHA-256-deduplicated object store, run:
+
+```bash
+python3 FW_DUMP/tools/export_embedded_images.py \
+    --root /path/to/x1504vap315-all-extract \
+    --candidates FW_DUMP/objdump-archive/audit-other/other-signature-candidates.jsonl \
+    --out FW_DUMP/objdump-archive/embedded-images
+```
+
+This does not modify the primary manifest or object store. Review
+`embedded-images/summary.json`, `embedded-images/errors.jsonl`, and
+`embedded-images/embedded-manifest.jsonl` before treating carved candidates
+as independent firmware modules. See
+`audit-other/ANALYSIS.md` for the first-pass audit results and limitations.
+
 ## Reproducibility
 
 Exporter:

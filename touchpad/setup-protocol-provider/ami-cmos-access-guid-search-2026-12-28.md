@@ -177,3 +177,23 @@ Further disassembly/data supplied for callback `0x398C` and helper `0x3F4` estab
 - On successful second read, its byte is passed as DL to helper `0x3F4`; on failure, DL is set to zero. The helper receives RCX pointing to a local buffer assembled from the first variable data and a fixed/default template.
 - The supplied helper disassembly ends at RVA `0x4FF`, in the middle of the routine. Its complete behavior and the meaning of the serialized `AsusSetupItemVariable` payload remain **Unknown**.
 - This identifies the variable inputs to the callback, but does not by itself establish any relationship between these variables and the AMI CMOS Access protocol's implementation or a physical CMOS write.
+
+
+## AsusSetupVariableItem helper 0x3F4: serialized-entry construction (2026-12-28)
+
+The user supplied disassembly for helper RVA `0x3F4–0x8FE`. This is a partial view; the routine continues beyond the excerpt.
+
+Static observations:
+- The helper reserves a large stack frame (`0x2520` bytes) and retains the incoming RCX pointer in RBX; DL is copied to SIL.
+- It constructs a sequence of stack-resident records. Many record fields point to successive byte positions in the input buffer (`RBX+4` through at least `RBX+0x16`).
+- Other fields are populated from constants/templates in the image data region (addresses around `0x3F40–0x40C0`), with additional fields explicitly initialized to zero or small numeric values.
+- The records include small ordinal/type-like byte values (observed values include `0x07`, `0x08`, `0x09`) and DWORD constants with high-byte values `0x02` through `0x0D`; their field semantics are not yet identified.
+- Helper `0x3E80` is called at least twice while constructing these records (at callsites `0x5B2` and `0x864`). At the first call, RCX points to a stack object near `RBP+0x88`, RDX=0, and R8=0x20. At the second call, RCX points to another stack object near `RBP+0x27F`, RDX=0, and R8=0x20.
+- The shown excerpt ends at `0x8FE`, mid-instruction / before the helper's final processing and return path.
+
+Conservative interpretation:
+- **Confirmed (static):** helper 0x3F4 builds a sizeable set of stack-resident records using the input buffer and image-resident templates, and invokes helper 0x3E80 at least twice.
+- **Inferred, not confirmed:** the records may be descriptors for setup items or another structured configuration representation. The current excerpt does not establish that they are HII IFR opcodes, CMOS descriptors, or physical CMOS writes.
+- **Unknown:** record layout/field meanings, helper 0x3E80 semantics, final consumer of the constructed records, and any runtime execution.
+
+Next analysis should inspect helper 0x3E80, the remainder of 0x3F4 after RVA 0x8FE, and the constants/templates in the `.data` region. Do not equate this path with the AMI CMOS Access provider merely because it participates in a related setup-variable notification chain.

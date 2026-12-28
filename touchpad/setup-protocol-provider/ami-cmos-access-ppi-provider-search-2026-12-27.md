@@ -7569,3 +7569,43 @@ A separate search for `DA473D7F-4B31-4D63-92B7-3D905EF84B84` returned three othe
 - **Confirmed:** `0x941C` uses TSC as a default and updates record fields `+0x2C`, `+0x34`, and `+0x3C`.
 - **Observed negative:** no direct in-image call/jump references to `0x941C`; it is not present in the five-entry interface table.
 - **Unknown:** whether `0x941C` is reachable indirectly; the record descriptor schema; what the TSC delta measures; and whether another module consumes the private protocol.
+
+
+
+## Correction and refinement: private registry key is a bounded string (2026-12-29)
+
+A closer trace of the `0x926C` call into helper `0x6D84` refines the earlier description of the input descriptor:
+
+- `0x926C` passes destination `record + 0x0C`, destination capacity `0x20`, source pointer from `RDX`, and the caller-supplied fourth argument `R9` to `0x6D84`.
+- `0x6D84` is a bounded string-copy/validation helper, not an unconditional 32-byte binary copy. It validates non-NULL source/destination, bounds the supplied source length, checks for a terminator within the destination capacity, copies the text, and writes a terminating NUL.
+- After the helper succeeds, `0x926C` explicitly clears byte `record + 0x2B`, the final byte of the 32-byte field. The stored key is therefore a NUL-terminated text field with at most 31 non-NUL bytes, not an opaque 32-byte binary descriptor.
+- Duplicate lookup in `0x94B8` compares this field as text when the owner argument is zero; for the normal non-NULL first argument, it first requires the stored owner pointer at `record + 0x04` to match and then compares the 32-byte field. Since the final byte is forced to NUL, this is effectively a bounded string key comparison.
+- `0x926C` stores its first argument (`RCX`) at `record + 0x04`. Under the standard UEFI protocol-method ABI, this first argument is the protocol interface (`This`), so the stored owner value is expected to be the shared interface pointer `0xA690`, rather than a unique external caller identity. No external consumer call site has yet been recovered to verify how callers invoke this private interface.
+
+### Record layout (revised)
+
+| Offset | Size | Observed use |
+|---|---:|---|
+| `+0x00` | 4 | `APPE` signature |
+| `+0x04` | 8 | First argument / owner-interface pointer |
+| `+0x0C` | 0x20 | NUL-terminated text key; max 31 non-NUL bytes |
+| `+0x2C` | 8 | Accumulated absolute delta updated by `0x941C` |
+| `+0x34` | 8 | Counter incremented by `0x941C` |
+| `+0x3C` | 8 | Associated value set by `0x93E0`; zero input falls back to TSC |
+
+The record remains `0x44` bytes. The field labels are descriptive, not recovered source names.
+
+### Registry allocation and reachability
+
+Initializer code at RVA `0x1403–0x1444` allocates an initial `0x550`-byte array (20 × `0x44`), stores its base at global `0xA890`, initializes current count `0xA888` to zero, and sets capacity `0xA898` to `0x14` (20). The private protocol is installed immediately afterward. Later growth adds another `0x14` records per expansion.
+
+A complete direct-reference scan of this PiSmmCore disassembly found no `CALL` or `JMP` target to `0x926C`, `0x93E0`, or `0x941C`. The first two are exposed only as function pointers in the five-entry interface table at `0xA690`; `0x941C` is not in that table. Their use therefore requires an indirect/external caller or an unobserved mechanism. No such consumer has yet been identified.
+
+### Evidence status / corrections
+
+- **Confirmed:** the `0x926C` input is copied through a bounded string helper into a 32-byte field and is forcibly NUL-terminated; it is not an opaque 32-byte binary key.
+- **Confirmed:** the stored first argument is at record `+0x04`. The earlier phrase “record `-0x08`” was an imprecise way to describe the preceding QWORD and should be read as record `+0x04`; this offset is the authoritative layout.
+- **Confirmed:** initial registry capacity is 20 records (`0x550` bytes), with count zero.
+- **Observed negative:** there are no direct in-image `CALL`/`JMP` references to the three analyzed method/helper entry points.
+- **Inferred from standard UEFI ABI:** `RCX` is the interface `This` pointer when `0x926C` is invoked as a protocol method; external call-site evidence is still missing.
+- **Unknown:** the text key's semantic vocabulary, the meaning/units of the associated TSC-derived values, and the identity of any external consumer of GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`.

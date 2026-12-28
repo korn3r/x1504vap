@@ -194,13 +194,12 @@ def disassemble_te(data, info, out):
         result = run(cmd)
         rel_section = str(section_file.relative_to(out))
         results.append(
-            f"\\n; ===== TE section {index}: {sec['name']} "
+            f"\n; ===== TE section {index}: {sec['name']} "
             f"(file offset 0x{start:x}, RVA 0x{sec['virtual_address']:x}, "
-            f"VA 0x{sec['disassembly_address']:x}) =====\\n"
+            f"VA 0x{sec['disassembly_address']:x}) =====\n"
             + result.stdout.replace(str(section_file), rel_section)
         )
         if result.stderr:
-            errors.append(result.stderr.replace(str(section_file), rel_section))
             errors.append(result.stderr.replace(str(section_file), rel_section))
 
     (out / "disassembly.asm").write_text(
@@ -266,7 +265,7 @@ def main():
                         )
                     )
                     if complete:
-                        manifest.write(json.dumps(previous, ensure_ascii=False) + "\\n")
+                        manifest.write(json.dumps(previous, ensure_ascii=False) + "\n")
                         stats["resumed_skipped"] += 1
                         continue
                 size = len(data)

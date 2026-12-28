@@ -6792,3 +6792,16 @@ Therefore, on this path, MMIO bit 2 clear => clear 0x1000 (the code does not cle
 Address 0x2FCC is a distinct function immediately after the 0x2FC8 stub. It scans a global range table: count from global 0x4678, table pointer from 0x4680, entries at 0x20-byte stride, start address at entry +0x08, length at +0x10. It returns AL=1 if the input address lies in any half-open interval [start, start+length), otherwise 0. Its direct caller is 0x3040 (call at 0x304B), not 0x2794. The caller uses the predicate to select between indirect methods at offsets +0x58 and +0x48 in separate global objects. The table's semantic ownership and runtime contents remain Unknown.
 
 Static analysis only; MMIO bit 2 and the range-table contents were not measured at runtime.
+
+
+## CmosSmm range predicate caller and protocol-object selection (2026-12-29)
+
+Further tracing of 0x3040 establishes its caller and data flow:
+
+- The direct caller is routine 0x1230, at call site 0x129A. It invokes 0x3040 only when global status at 0x4670 is negative (EFI error status). The routine then returns the original saved status in RBX; 0x3040's return value is not propagated as the status.
+- Initializer 0x12A8 stores its incoming SMM-system-table-like pointer at global 0x44F0 and reads its +0x60 member into global 0x44F8. It calls a method at +0x140 using GUID at RVA 0x4070 and stores the resulting interface at global 0x4500. It then uses a second GUID at RVA 0x4080 with another +0x140 lookup, followed by a method at +0x18, and passes the resulting descriptor/count pair through helper 0x3010. The resulting range-table pointer is stored at 0x4680 and count (DWORD-like quantity shifted right by 5) at 0x4678.
+- Helper 0x2FCC checks whether its RCX input address lies in any half-open interval [entry.start, entry.start + entry.length) in the table at global 0x4680. Count is global 0x4678; entries are 0x20 bytes apart; start is at entry +0x08 and length at +0x10. It returns AL=1 for a match, otherwise 0.
+- 0x3040 passes the pointer stored at global 0x4680 to 0x2FCC. If the predicate is true, it tail-calls the method at offset +0x58 of the interface stored at 0x4500. If false, it tail-calls the method at offset +0x48 of the interface stored at 0x44F8.
+- A separate helper 0x3010 calls method +0x50 on the 0x4500 interface with argument 6 and returns the output pointer only when the status is nonnegative. It does not by itself identify the protocol semantics.
+
+The GUID bytes at RVAs 0x4070 and 0x4080 and the semantic identities of the two returned interfaces are not yet decoded. The evidence supports describing them only as two SMM-protocol/interface lookups and a range-based method-selection mechanism. Do not assign specific protocol names or claim that the range table is a particular SMRAM map without decoding the GUIDs and interface contracts. Runtime table contents and branch choice remain unobserved.

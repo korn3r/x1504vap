@@ -330,3 +330,18 @@ Parsed TE header fields (same in both): signature `VZ`; Machine `0x014C` (IMAGE_
 The ImageBase field differs: `FV_BB` bytes at TE offset `0x10` decode to `0xFFCF20B0`; `FV_BB_BACKUP` decode to `0xFF9A40B0`. The section headers shown in the supplied 0x100-byte dumps are otherwise identical. This suggests same or closely related IA-32 code linked for different image bases, but section-byte identity has not yet been checked.
 
 The earlier full-disassembly generator did not handle TE inputs: the two CmosPei `.disasm.txt` files are objdump error stubs, not disassemblies. The TE files should be parsed using the 0x198 file-offset correction, their sections extracted, and `.text` disassembled as raw IA-32 with the section RVA as VMA. Do not treat the earlier stubs as code evidence.
+
+
+### CmosPei TE extraction and initial comparison
+
+The user successfully parsed and extracted all three sections from both IA-32 TE images using the TE file-offset correction `0x198`. Both `.text` disassemblies completed with GNU objdump exit code 0.
+
+| Section | RVA | Raw size | FV_BB SHA-256 | FV_BB_BACKUP SHA-256 |
+|---|---:|---:|---|---|
+| `.text` | `0x240` | `0x1A60` | `0256d8fa407687dc1c1843c73e8f4c478c05d44746c192478a54ab571bfec8e9` | `ab1368e9ed7c09d15ec022cdfe59e9c7035fd3b8b5bd1cdf4bb01f2394bdb04a` |
+| `.data` | `0x1CA0` | `0x440` | `26a3b7355d051884e20d61b2394ee50cb2b090537b5b6c56891ba3abb3ba908a` | `cdc252bf1cb27440c0b0d861ec709db3392c37b4e62df769a427e7a4841e9bd4` |
+| `.reloc` | `0x20E0` | `0x80` | `7989018579279a992a18796fee46f9c1327b6dd59966febd041d391a2b6decb8` | same |
+
+Both have EntryPoint RVA `0x320`, ImageBase differs (`0xFFCF20B0` vs `0xFF9A40B0`). The first 100 branch/call lines printed from each disassembly appear identical, but this is only a partial visual comparison. The differing `.text` and `.data` hashes mean the two images are not byte-identical; exact changed ranges and semantic significance remain unknown. Identical relocation-section hashes do not establish that the relocation targets or all absolute references are equivalent.
+
+The extraction output and disassembly are user-generated locally; repository upload of the corrected TE outputs is still pending.

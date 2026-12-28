@@ -7452,3 +7452,34 @@ The first method of `EFI_SMM_SW_DISPATCH2_PROTOCOL` is `Register`; its documente
 ### Evidence boundary
 
 The protocol GUID, notification registration, callback address, `Register` method, and `SwSmiInputValue=0xD9` are statically confirmed. Runtime delivery of SMI `0xD9` has not been observed. The handler-type GUID supplied to `SmiManage` is not a fixed GUID constant in the image; it is read from the dynamically allocated buffer at `0xA858`, so its runtime value and producer remain unknown.
+
+
+## Software SMI `0xD9` callback ABI and input-buffer handling (2026-12-29)
+
+### Correct callback argument interpretation
+
+With `EFI_SMM_SW_DISPATCH2_PROTOCOL` now identified, `0x7CA8` can be read using the standard `EFI_SMM_HANDLER_ENTRY_POINT2` ABI:
+
+- `RCX`: dispatch handle
+- `RDX`: registration context (the address of the 64-bit `SwSmiInputValue`, initialized to `0xD9`)
+- `R8`: communication-buffer pointer
+- `R9`: pointer to communication-buffer size
+
+The callback does not dereference or parse the registration context. It checks that the global state object at `0xA868`, `R8`, and `R9` are non-NULL, and that `*(UINTN *)R9 == 0x10`. The incoming communication-buffer bytes are not read by the visible callback body; `R8` is only checked for non-NULL. This corrects the earlier loose description of `R9` as an event descriptor: it is the standard `CommBufferSize` pointer.
+
+### What the callback actually processes
+
+The state transitions at `0x7CA8–0x7EA4` are driven by the status field at `state+0x10` in the global object `0xA868`, not by a command field read from the incoming 16-byte communication buffer. Observed status values are `0xC0000001`, `0xC0000002`, and `0xC0000003`.
+
+For the `0xC0000003` path, after validating state type/base/generation and checking the size field, the callback invokes `SMST.SmiManage` with:
+
+- `HandlerType = (EFI_GUID *)0xA858`
+- `Context = NULL`
+- `CommBuffer = (VOID *)(0xA858 + 0x18)`
+- `CommBufferSize = (UINTN *)(0xA858 + 0x10)`
+
+Thus the callback's external 16-byte communication buffer is only a gate/required argument in the observed code. The actual GUID-dispatch request is assembled in the separate PiSmmCore-owned allocation. The source of the state status values and the writer of the GUID/message envelope are not yet established.
+
+### Evidence boundary
+
+Static code establishes the callback ABI, the 16-byte `CommBufferSize` requirement, lack of reads from the external CommBuffer in this function, and the separate `SmiManage` call. It does not establish which external component writes the state object or fills the GUID/message envelope, nor whether the handler runs at runtime.

@@ -197,3 +197,40 @@ Conservative interpretation:
 - **Unknown:** record layout/field meanings, helper 0x3E80 semantics, final consumer of the constructed records, and any runtime execution.
 
 Next analysis should inspect helper 0x3E80, the remainder of 0x3F4 after RVA 0x8FE, and the constants/templates in the `.data` region. Do not equate this path with the AMI CMOS Access provider merely because it participates in a related setup-variable notification chain.
+
+
+
+## AsusSetupVariableItem callback and helper 0x3E80 (2026-12-28)
+
+The user supplied further disassembly for callback RVA `0x398C`, helper `0x3E80`, and the beginning of the remaining `0x3F4` body.
+
+### Callback RVA 0x398C
+
+- The callback calls Runtime Services `GetVariable` (slot `+0x48`) for `AsusSetupItemVariable` and `AsusSetupOverrideTiming`, both under vendor GUID `D763220A-8214-4F10-8658-DE40EF1769E1`.
+- The first variable uses a requested data size of `0xB1` and global data buffer RVA `0x4C60`; the second uses a one-byte local buffer.
+- The second call's status is tested. On success its returned byte is passed in DL to helper `0x3F4`; on error DL is zeroed.
+- The callback copies the first `0x80` bytes of the global buffer and then the remaining `0x31` bytes into a local buffer before calling `0x3F4`.
+- **Confirmed (static):** the callback hands a 0xB1-byte variable payload plus the override-timing byte (or zero on read failure) to helper `0x3F4`. Runtime callback invocation remains unverified.
+
+### Helper RVA 0x3E80
+
+The disassembly at `0x3E80–0x3ECE` is a byte-fill routine equivalent to `memset`:
+
+- RCX = destination pointer.
+- DL = fill byte (the implementation replicates AL/DL across the 32-bit fill value).
+- R8 = byte count.
+- It aligns the destination, fills DWORDs with `rep stosd`, then fills any trailing bytes with `rep stosb`.
+
+**Confirmed (static):** helper `0x3E80` writes a repeated byte value to a caller-supplied memory range. It is not a CMOS access routine. The two observed calls from helper `0x3F4` pass a zero fill byte and length `0x20`, so those calls clear 32-byte regions.
+
+### Remaining helper 0x3F4: current evidence boundary
+
+The additional output from `0x8F0–0xB80` shows that helper `0x3F4` continues constructing stack-resident records beyond the earlier excerpt:
+
+- It repeatedly stores pointers to successive input bytes, including `RBX+0x17` through at least `RBX+0x1E`, into record fields.
+- It populates other fields from image-resident constants around RVA `0x40A0–0x4140`, initializes many fields to zero, and writes ordinal-like byte values `0x10–0x1A`.
+- The excerpt ends at RVA `0xB80`, still within the routine; it does not show the final processing/return path or establish the consumer of these records.
+
+**Confirmed (static):** the helper builds additional structured records from the serialized input and module-resident constants. **Unknown:** record schema, field semantics, whether these records are HII/setup descriptors, their final consumer, and any relation to physical CMOS operations.
+
+The callback/record-construction chain remains a separate setup-variable notification path associated with GUID `992936FB-8409-4D5F-8B38-417975441EA0`. It must not be conflated with the AMI CMOS Access protocol provider search target `9851740C-22E0-440D-9090-EF2D71C251C9`.

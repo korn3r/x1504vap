@@ -1103,3 +1103,8 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 - A bounded disassembly scan found no direct indirect-call operand at table offset `+0xA8` in `PchInitSmm`, `AsusWmiToProtocol`, `AsusWMIMethod`, or `AsusWmiAtkDxeSmmCoreBin`; this does not exclude wrapper/register-indirect installation paths. [Audit details](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+## AMI SMM buffer-validation protocol provider identified
+
+**Confirmed static provider:** `PiSmmCore` (FFS 228; PE32 SHA-256 `bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b`) calls SMST `SmmInstallProtocolInterface` at RVA `0x7A08`, passing GUID `DA473D7F-4B31-4D63-92B7-3D905EF84B84` at RVA `0xA1A0` and interface pointer `0xA678`. SMST provenance is supported by signature `SMST` at `0xA400` and initialization of global `0xA7A8`. Runtime call success remains unobserved. [Detailed provider analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

@@ -126,6 +126,7 @@ def main():
                 status = "deduplicated"
                 if digest not in seen and not (meta.exists() and asm.exists() and asm.stat().st_size):
                     obj.mkdir(parents=True, exist_ok=True)
+                    (obj / "image.bin").write_bytes(carved)
                     meta.write_text(json.dumps({
                         "sha256": digest,
                         "size": len(carved),

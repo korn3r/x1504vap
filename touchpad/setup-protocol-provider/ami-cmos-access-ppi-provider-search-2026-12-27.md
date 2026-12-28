@@ -7207,3 +7207,29 @@ EFI GUID decoding: `DA473D7F-4B31-4D63-92B7-3D905EF84B84`, exactly `AMI_SMM_BUFF
 **Conclusion:** `PiSmmCore` is the statically confirmed provider of the AMI SMM buffer-validation protocol in the inspected BIOS 315 image. It passes a non-NULL interface pointer at `0xA678` and a handle-storage pointer at `0xA828` to the SMST installation service.
 
 **Evidence boundary:** this proves the module contains and reaches the static installation call in its control flow; it does not prove that the call returns success or that the protocol is present in a particular runtime boot. The interface method semantics and the exact implementation behind pointer `0xA678` remain to be mapped. Existing consumers' calls through interface offsets `+0x00` and `+0x10` provide starting points for that next step.
+
+
+## PiSmmCore protocol interface: first method mapping (2026-12-29)
+
+The installed interface pointer is `0xA678`. Its first three QWORDs in the data section resolve to code addresses:
+
+- interface `+0x00` -> `0x72DC`;
+- interface `+0x08` -> `0x7374`;
+- interface `+0x10` -> `0x73BC`.
+
+### Interface method +0x10: range-overlap validation
+
+The third entry at `0x73BC` loads `R9=[0xA838]` and `R8=[0xA820]`, then tail-jumps to helper `0x726C`. The helper receives:
+
+- `RCX`: caller buffer address;
+- `RDX`: buffer length;
+- `R8`: pointer to an array of range descriptors;
+- `R9`: descriptor count.
+
+The helper rejects a NULL buffer with `EFI_INVALID_PARAMETER (0x8000000000000002)`, checks pointer-plus-length overflow, and iterates descriptors at 16-byte stride. Each descriptor is interpreted as a base address at `+0x00` and a length at `+0x08`. If the caller buffer interval overlaps any listed range, it returns `EFI_ACCESS_DENIED (0x800000000000000F)`; if no overlap is found, it returns success. This is direct static evidence that the interface method at `+0x10` performs a memory-range exclusion check.
+
+This matches the role expected of the AMI SMM buffer-validation protocol and the observed consumer call shape in CmosSmm (interface `+0x10`, caller buffer pointer, length `0x10`). The range-array globals `0xA820` and `0xA838` have not yet been traced to their initialization source, so do not yet label every range as SMRAM without that follow-up.
+
+### Other interface entries
+
+The `+0x00` entry points to `0x72DC`; the `+0x08` entry points to `0x7374`. Their complete semantics are not yet established. The `+0x00` entry has a more involved path through helpers `0x71F8` and `0x726C`; retain the method mapping as observed and do not assign a public method name yet.

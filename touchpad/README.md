@@ -823,3 +823,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **PegaPeim / NvramPei selector overlap (2026-12-28):** PegaPeim uses the same `0x72/0xED/0x73` sequence and, when bit `0x04` at `0xFE001024` is set, writes zero to every extended selector `0xD0–0xEF`, including `0xDE`. NvramPei separately probes `0xDE` for `0x55` and conditionally writes `0x99`. This supports a shared extended index/data bank, but PEIM execution order and the meaning of the register remain unknown. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#pegapeim-overlap-with-nvrampei-selector-0xde-2026-12-28).
+
+
+PegaPeim's `0xD0–0xEF` zeroing routine is reached through its callback sequence after a PEI Services `NotifyPpi` call (`0xFFCFC477`); it is not merely an unreferenced helper. The notification GUID and actual runtime execution remain unknown.

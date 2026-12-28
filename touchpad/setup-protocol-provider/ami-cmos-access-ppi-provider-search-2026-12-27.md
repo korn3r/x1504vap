@@ -8218,3 +8218,23 @@ The visible path calls `0x7C18` with GUID/data at `0x12D58`, then calls `0x7784`
 - **Confirmed:** helper `0x103F0` is an overlap-safe memory-copy/move primitive.
 - **Observed:** helpers `0x22F4`, `0x81A0`, and `0x8210` implement multi-method interface orchestration and range/context construction.
 - **Unknown:** provider module, protocol name, public method contracts, and whether the path commits persistent NVRAM.
+
+
+## Firmware-wide raw search for NvramSmm external protocol GUID (2026-12-29)
+
+The user's byte-exact recursive search for `00FED7C6-AD32-4793-8194-D2D241A33F10` returned ten matches. After accounting for nested copies, the relevant PE32 image hits are:
+
+- `229 FlashDriverSmm/1 PE32 image section/body.bin`, file offset `0x50A8`.
+- `230 NvramSmm/1 PE32 image section/body.bin`, file offset `0xFD40` (the GUID constant used by NvramSmm's `SmmLocateProtocol` path at RVA `0x11340`).
+
+Other matches are in the enclosing volume image/container and `unc_data.bin` copies at offsets around `0xA7Fxxx` and `0xA903xx`; these are nested representations, not independent module/provider hits.
+
+### Evidence status
+
+- **Confirmed:** the target GUID is embedded in the NvramSmm PE32 image and is passed to `SmmLocateProtocol` by method `0x645C`.
+- **Observed:** the same 16-byte GUID is also embedded in the FlashDriverSmm PE32 image at file offset `0x50A8`.
+- **Unknown:** whether FlashDriverSmm installs, locates, or merely stores the GUID. A raw PE32 data hit does not establish protocol role or provider status.
+
+### Next static check
+
+Map FlashDriverSmm PE32 file offset `0x50A8` through its PE section table to an RVA, then inspect references to that RVA and all nearby SMST calls. Only an `SmmInstallProtocolInterface` call passing this GUID as its protocol argument can establish FlashDriverSmm as a provider; a `SmmLocateProtocol` call would establish it as a consumer.

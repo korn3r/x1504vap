@@ -8854,3 +8854,39 @@ Therefore the GUID match and install call are not connected. Do not list AsusDxe
 - Unknown: the provider of `17565311-4B71-4340-88AA-DC9F4422E53A`, its formal name, and whether the lookup succeeds at runtime.
 
 The next static step is to examine all GUID-bearing modules' lookup/install references and all other installation sites in the firmware, matching the exact GUID argument and interface pointer rather than relying on co-occurrence.
+
+
+## Provider found: BiosGuardServices installs the optional FlashDriver backend protocol (2026-12-29)
+
+Target GUID: `17565311-4B71-4340-88AA-DC9F4422E53A`.
+
+### Confirmed static installation
+
+Image: `BiosGuardServices`, PE32+ SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`; disassembly: `FW_DUMP/objdump-archive/objects/ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56/disassembly.asm`.
+
+At RVA `0x1772–0x1787`, the code loads the SMST pointer from global `0x45B8` and sets:
+- `RCX = object + 0x08` (handle output pointer)
+- `RDX = 0x4030` (exact target protocol GUID)
+- `R8D = 0` (interface type argument)
+- `R9 = object + 0x10` (non-NULL interface pointer)
+
+It then calls `QWORD PTR [RAX+0xA8]`, the SMST `SmmInstallProtocolInterface` slot. The result is checked at `0x178D`; a negative EFI status branches to error handling at `0x1795`. The GUID bytes are stored at RVA `0x4030`, corresponding to raw file offset `0x2E30` in the PE .data section. This is direct static evidence that BiosGuardServices installs the exact GUID. Runtime installation success has not been observed.
+
+The sequence follows `0x1746: call 0x17E8`, which prepares the object used by the installation. On install failure, `0x1795–0x17A1` calls an SMST method at `+0x58` with the handle/object context; cleanup interpretation is plausible but exact semantics are not assigned. The same module's function `0x1568` separately locates GUIDs at `0x4000` and `0x4030` through SMST slot `+0xD0`; these lookups must not be conflated with the install call.
+
+### Independent consumer cross-check
+
+`FlashUcAcmSmm`, PE32+ SHA-256 `4367e06ff1978aa2dfd4e69790060416e95c3df1e5783b262dc68e000943d95d`, constructs the same GUID in function `0x32F0`:
+- `0x3300`: `0x17565311`
+- `0x3307`: `0x43404B71`
+- `0x330E`: `0x9FDCAA88`
+- `0x3315`: `0x3AE52244`
+
+It passes the stack GUID to SMST `SmmLocateProtocol` through slot `+0xD0` at `0x333C), with output interface global `0xAA348`. This independently confirms FlashUcAcmSmm as a consumer. The two FlashDriver images are additional consumers.
+
+### Evidence classification
+
+- **Confirmed (static):** BiosGuardServices invokes `SMST.SmmInstallProtocolInterface` with the exact target GUID at `RDX=0x4030` and interface pointer `R9=object+0x10`.
+- **Confirmed (static):** FlashUcAcmSmm invokes `SMST.SmmLocateProtocol` for the same GUID and stores the result at `0xAA348`.
+- **Unknown:** runtime install/lookup success, formal public protocol name, method signatures/semantics, and runtime availability on X1504VAP.
+- **Next:** decode the object constructor at `0x17E8` and map the interface methods embedded at `object+0x10` against FlashDriver's observed slots `+0x00`, `+0x08`, `+0x10`, `+0x20`, `+0x28`, `+0x30`, `+0x38`, and `+0x40`.

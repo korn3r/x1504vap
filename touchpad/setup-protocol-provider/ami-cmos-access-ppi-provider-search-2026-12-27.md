@@ -6821,3 +6821,18 @@ The GUID bytes at RVAs 0x4070 and 0x4080 and the semantic identities of the two 
 - Routine 0x1230 invokes this cleanup helper on its negative-status exit path and preserves the original EFI_STATUS from 0x4670.
 
 Protocol identities and allocation/free flow are statically confirmed by GUID bytes, method offsets, arguments, and pointer flow. Runtime lookup success, descriptor contents, and selected free branch were not observed.
+
+
+## Exhaustive CmosSmm SMRAM-map reference audit (2026-12-29)
+
+An exhaustive textual reference scan of the complete CmosSmm disassembly found:
+
+- Global 0x4680 (SMRAM descriptor-buffer pointer) is written by initializer 0x12A8 after the SmmAllocatePool/GetCapabilities sequence, read by 0x2FCC and 0x3040, and not referenced by any other instruction in this image.
+- Global 0x4678 (descriptor count) is written by 0x12A8 as returned map byte size >> 5, and read only by 0x2FCC.
+- 0x2FCC has exactly one direct caller: 0x3040 at 0x304B.
+- 0x3040 has exactly one direct caller: 0x1230 at 0x129A, on the negative EFI_STATUS cleanup path.
+- Therefore, within this CmosSmm image, the SMRAM descriptor map is not used by the CMOS selector dispatcher, CMOS read/write helpers, or the 0x8D flag probe. Its only observed purpose is determining which pool-free service must release the temporary descriptor buffer.
+
+Separate initialization activity must not be conflated with the SMRAM map: calls to 0x307C at 0x135A and 0x135F locate entries in the EFI System Table ConfigurationTable using GUIDs at data RVAs 0x4060 and 0x4068, and cache a VendorTable-like pointer at global 0x4508. Those are configuration-table lookups, not additional consumers of the SMRAM descriptor array at 0x4680. The semantic identity of those two GUIDs and the returned table remain outside this finding.
+
+Scope: this is a static reference audit of the complete archived CmosSmm disassembly. It does not prove that no other firmware module independently obtains or uses an SMRAM map.

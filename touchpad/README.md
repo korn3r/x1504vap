@@ -1094,3 +1094,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **Additional ASUS SMM install candidates decoded (2026-12-29):** AsusSampleSmmWrapperPkg call `0x1629` uses SMST and installs GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` from RVA `0x4070`; AsusModuleToIntSmmWrapper call `0x1671` uses SMST and installs GUID `F09D3C47-D84F-46A2-BD34-7199D8D1734C` from RVA `0x3080`. Neither is `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. Detailed report updated.
+
+
+**Provider found — PiSmmCore (2026-12-29):** PiSmmCore (FFS 228; PE32 SHA-256 `bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b`) passes exact GUID `DA473D7F-4B31-4D63-92B7-3D905EF84B84` from RVA `0xA1A0` in `RDX` to its SMM System Table `+0xA8` install slot at RVA `0x7A08`, with handle pointer `0xA828`, interface type 0, and interface pointer `0xA678`. The table begins with `SMST`; slot `+0xA8` points to a thunk whose implementation allocates and links a protocol database entry. The interface contains three methods at `+0x00`, `+0x08`, and `+0x10`; the latter validates that the complete buffer range is inside an SMRAM descriptor. A matching uninstall path exists at `0x1509`. Static provider identity is confirmed; runtime install success remains unobserved because the caller ignores the returned status. See the detailed provider section in the AMI CMOS Access report.

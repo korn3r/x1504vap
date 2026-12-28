@@ -233,3 +233,30 @@ The CmosDxe HOB parser at RVA `0x666–0x6E6` maps the HOB arrays as follows (th
 The four-WORD list at context+`0xEA` contains `0x42, 0x43, 0x44, 0x45`. These selectors are not in the six-WORD backend-selection list, so they take the `0x1150` path when routed through `0x1268`; the additional special handling performed by routines `0x18B2` and `0x1BB0` is not yet fully characterized.
 
 This produces a useful static correlation for the first six descriptor entries: primary descriptors `0x8200`–`0x8228` map logical selectors `0x40`–`0x45`; selectors `0x40` and `0x41` are in the port-backed list, while `0x42`–`0x45` are in the special list and route to the buffer-backed helper. This is a firmware-internal routing distinction; the physical hardware meaning of the logical selectors remains unproven.
+
+
+### Authoritative array-count and sentinel correction from the complete .data dump
+
+A complete WORD decode of the committed FV_BB_BACKUP `.data.bin` corrects the earlier partial table enumeration. The arrays are not 17/17/6/6 entries as previously summarized; the exact copy counts in the PEI HOB builder are:
+
+| HOB destination | Context count field | Copy count | Static source contents |
+|---:|---:|---:|---|
+| `+0x24` | `+0x74` | 17 (`0x11`) | leading `0x0000` sentinel followed by 16 packed descriptors |
+| `+0x48` | `+0x7A` | 175 (`0xAF`, inferred from the initialized range value and array extent) | 175 zero WORDs in the static template |
+| `+0x1B2` | `+0x80` | 175 (`0xAF`, same inferred count) | `0x0000` sentinel, then `0x0040, 0x0041`, then `0x0047` through `0x00F2` inclusive |
+| `+0x312` | `+0x86` | 6 (`0x06`) | `0x0000, 0x0042, 0x0043, 0x0044, 0x0045, 0x0046` |
+
+The PEI initializer sets context+`0x6C` from its preserved ESI input and sets both context+`0x7A` and context+`0x80` to `ESI + 0x6F`. The table source at context+`0x7C` contains 175 WORDs, exactly matching `0xAF`; the corresponding start/end range copied to CmosDxe is HOB+`0x1E` and HOB+`0x20`. The evidence strongly indicates ESI/context+`0x6C = 0x40`, yielding a selector range `0x40–0xF2` and count `0xAF`; the register input itself has not yet been traced to its caller, so retain this as **Inferred**, not independently runtime-confirmed.
+
+The primary descriptor array at `.data` offset `0xA4` is exactly:
+
+- index 0: `0x0000` sentinel
+- indices 1–16: `0x8200, 0x8208, 0x8210, 0x8218, 0x8220, 0x8228, 0x8418, 0x8790, 0x83F0, 0x83F8, 0x83E8, 0x8238, 0x1230, 0x1231, 0x1232, 0x1233`.
+
+Accordingly the earlier descriptor-index table is shifted by one: `0x8200` is index 1 (not 0), and `0x1230–0x1233` are indices 13–16. Their decoded logical selectors/bit positions remain the same as previously listed.
+
+The 175-WORD selector list at `.data` offset `0x230` is sorted and has one leading zero sentinel followed by 174 active selector values: `0x40, 0x41, 0x47, 0x48, ... 0xF2`. It therefore contains every value in `0x40–0xF2` except `0x42–0x46`. The six-WORD special list at `.data` offset `0x390` is `0x0000, 0x42, 0x43, 0x44, 0x45, 0x46`, precisely the omitted five values plus a sentinel. These two lists partition the inferred selector range.
+
+The 175-WORD buffer table at `.data` offset `0xC8` is zero-filled in the static image. CmosPei routine `0x8C5` allocates a pool buffer of `count(+0x7A) * 2` bytes via PEI Services `AllocatePool` slot+`0x4C`, copies the current table contents, and updates the pointer. The static template is zero; final runtime contents remain unobserved.
+
+This section supersedes the earlier claims that the 17-WORD table was the second selector list, that the six-WORD list contained only `0x40–0x4A`, and that the descriptor table began with `0x8200` at index 0.

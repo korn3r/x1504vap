@@ -6009,3 +6009,19 @@ A repository-wide text-index pass over disassembly artifacts searched for `in`/`
 - The direct call graph has no ordinary direct `call 0xFFCD4105`; its entry is through the callback pointer at `0xFFCD4744`.
 - This analysis establishes one concrete NvramPei caller context and its branch condition. It does not establish that the callback runs on every boot; invocation depends on the surrounding PEIM record-processing path and runtime callback table state.
 - Current and backup images should be treated as variants of the same PEIM implementation, not separate independent providers.
+
+
+### Correction: CmosPei's physical selector ranges and selector 0xDE
+
+A direct decode of the four 12-byte port-range descriptors at `.data` VA `0xFFCF3D80` refines the relationship above:
+
+- Constructor sets the descriptor pointer `object+0xD6 = 0xFFCF3D80` and descriptor count `object+0xDA = 4` (`0xFFCF2617–0xFFCF2697`). The dispatcher at `0xFFCF2E10–0xFFCF2EE7` starts with descriptor index 1, so entry 0 is a zero/sentinel record.
+- Active descriptor at `0xFFCF3D8C`: selector range `0x0000–0x007F`, callback `0xFFCF3ACA` (ordinary `0x70/0x71` access).
+- Active descriptor at `0xFFCF3D98`: selector range `0x0080–0x00CF`, callback `0xFFCF3A7B` (extended `0x72/0x73` access).
+- Active descriptor at `0xFFCF3DA4`: selector range `0x00F0–0x00FF`, callback `0xFFCF3A7B` (extended `0x72/0x73` access).
+- Therefore the physical-dispatch table has a gap from `0x00D0` through `0x00EF`; selector `0x00DE` is not covered by any physical port descriptor. If it reaches the physical dispatcher, the no-match path retains status `0x8000000E` (EFI_NOT_FOUND).
+- However, selector `0x00DE` is present in CmosPei's first private selector list at `object+0x7C`: it is entry index 154 (zero-based) in the 175-WORD list. The second list at `object+0x82` contains `0x0000, 0x0042, 0x0043, 0x0044, 0x0045, 0x0046` and does not contain `0x00DE`.
+- The generic read/write front end at `0xFFCF307E` can route entries in the first list through the per-selector shadow-array helper `0xFFCF2FAA` when its flag conditions are satisfied; otherwise it falls through to physical dispatcher `0xFFCF2EE8`. Thus CmosPei may represent selector `0xDE` in its shadow/cache path, but it does not define a physical `0x72/0x73` descriptor for that selector.
+- The checksum exclusion helper `0xFFCF354B` scans both private lists. Since `0xDE` is in the first list, the checksum loop at `0xFFCF3608–0xFFCF363B` skips selector `0xDE` entirely. It is not included in the computed checksum sum.
+
+**Updated relationship conclusion:** NvramPei's direct `0x72/0x73` handshake explicitly selects `0xDE`; CmosPei's physical port-dispatch table leaves `0xDE` in the `0xD0–0xEF` gap, while its private shadow/cache metadata separately lists `0xDE` and excludes it from checksum calculation. This is stronger evidence that the two code paths have different roles than a mere numeric selector overlap, but it still does not identify the hardware meaning of the NvramPei register or prove runtime execution.

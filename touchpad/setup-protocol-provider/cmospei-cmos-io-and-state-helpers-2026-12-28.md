@@ -375,3 +375,22 @@ The call at [ECX+0x28] is therefore PEI Services GetBootMode(), not an unidentif
 **Unknown:** whether the BL=1 branch is taken on the user's actual boot, whether the EndOfPei notification is signaled, the actual GetBootMode result, whether LocatePpi succeeds in that callback, and the runtime CMOS bytes.
 
 This also corrects the interpretation of the four-byte CMOS record: callback 0x04B5 passes the address of its local variable holding the returned interface pointer as a raw DWORD payload to +0xB6. The value is not the PPI interface pointer itself. The writer serializes that stack address to physical CMOS indexes 0xC2–0xC5.
+
+
+## PEIM shadowing: why the EndOfPei callback is registered only on the second invocation (2026-12-28)
+
+The CmosPei entrypoint at RVA 0x0617 calls PEI Services slot +0x74 before its main work. The returned status is tested as follows:
+
+- Non-error status: BL remains 0; execution continues through the normal CmosPei initialization path (0x0B3C), the context setup, CMOS state work, and the normal HOB creation path.
+- EFI_ALREADY_STARTED (0x80000014): BL is set to 1; CmosPei still invokes 0x0B3C, then registers the descriptor at 0xFFCF3DD0 through PEI Services slot +0x24 (NotifyPpi) and returns success immediately at 0x069E–0x0797.
+- Any other error: the entrypoint exits through the error path at 0x0792.
+
+This is the standard PEIM shadowing pattern: the initial invocation requests that the PEIM be shadowed; when PEI Core dispatches the shadow copy, RegisterForShadow reports EFI_ALREADY_STARTED. The second invocation performs the deferred notification registration and does not repeat the normal first-pass initialization.
+
+**Confirmed (static):** the status gate, BL branch, NotifyPpi registration, and immediate return from the BL=1 path are explicit in the disassembly. **Strong inference:** PEI Services slot +0x74 is RegisterForShadow; this interpretation matches the documented PEIM shadowing protocol and the EFI_ALREADY_STARTED branch behavior.
+
+### Important GUID distinction
+
+The EndOfPei callback calls LocatePpi for GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. This GUID is NOT the AMI CMOS Access DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9. The CCBF... PPI's identity is not established by the current evidence. Earlier shorthand that called CCBF... the "AMI CMOS Access PPI" was too strong and is corrected here. The callback's returned interface exposes method slots +0xB6 and +0xA2, but its producer and semantic identity remain unknown.
+
+The first-pass CmosPei initialization/HOB flow and the second-pass shadow invocation/EndOfPei notification flow must be treated as separate phases. The callback's later CMOS writes are statically visible, but runtime invocation remains unverified.

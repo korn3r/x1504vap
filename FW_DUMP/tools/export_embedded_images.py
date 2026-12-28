@@ -124,7 +124,8 @@ def main():
                 meta = obj / "metadata.json"
                 asm = obj / "disassembly.asm"
                 status = "deduplicated"
-                if digest not in seen and not (meta.exists() and asm.exists() and asm.stat().st_size):
+                image_bin = obj / "image.bin"
+                if digest not in seen and not (image_bin.exists() and meta.exists() and asm.exists() and asm.stat().st_size):
                     obj.mkdir(parents=True, exist_ok=True)
                     (obj / "image.bin").write_bytes(carved)
                     meta.write_text(json.dumps({

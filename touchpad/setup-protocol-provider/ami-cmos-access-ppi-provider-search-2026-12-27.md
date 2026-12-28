@@ -9369,3 +9369,18 @@ Evidence:
 - **Unknown:** whether Ofbd uses the GUID for `SmmLocateProtocol`, the Ofbd section/RVA corresponding to raw offset `0x6B50`, and runtime installation/lookup success.
 
 Next: inspect Ofbd with `objdump -h`, map raw offset `0x6B50` to its section RVA, and disassemble the code references to the GUID bytes.
+
+## Ofbd GUID hit mapped to .data RVA (2026-12-29)
+
+The Ofbd PE section table maps `.data` raw offset `0x6A00` to RVA `0x8000`. The exact GUID bytes for `736B3F63-4CF7-4946-8A4A-04BE414702D0` occur at raw offset `0x6B50`, therefore at **RVA `0x8150`**.
+
+The surrounding bytes at raw offset `0x6B60` contain short ASCII-like identifiers including `FDR`, `BIOS`, `GBER`, `PDR`, `ECR`, `DER2`, and `MER`. This places the GUID in a data region adjacent to what appears to be a structured identifier table or record area. This is only a layout observation; the table's format and semantics are not established.
+
+The initial disassembly grep searched for raw offset `0x6B50` and textual GUID fragments. It returned no code hits. That is not a complete xref test: code would normally reference the mapped RVA `0x8150` through a RIP-relative displacement or indirectly through a pointer/table.
+
+Evidence:
+- **Confirmed (static):** Ofbd `.data` raw offset `0x6A00` maps to RVA `0x8000`; GUID at raw `0x6B50` maps to RVA `0x8150`.
+- **Observed:** following bytes contain short identifiers `FDR`, `BIOS`, `GBER`, `PDR`, `ECR`, `DER2`, `MER`.
+- **Unknown:** whether Ofbd references this GUID as a protocol identifier, the structure/table format, and whether it calls `SmmLocateProtocol`.
+
+Next validation: inspect the `.data` block around RVA `0x8100–0x81B0` and search `.text` for RIP-relative references resolving to RVA `0x8150`; inspect pointer tables/initialization code if there is no direct reference.

@@ -870,3 +870,6 @@ The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE00
 
 
 **CmosDxe setup-gate flags (2026-12-28):** context flag `0x2000` is set by helper RVA `0x9B0` after the shadow-array preparation/copy path; operation bit `0x08` clears it. Flag `0x80000` is set/cleared from callback return values in initialization routine RVA `0xD3C`, using the callback array at context `+0x17A`; its callback semantics remain Unknown. Setup RVA `0x434` requires both flags before invoking checksum callback RVA `0x1B1C`. Thus the checksum/`0xFE001024` path is conditional on both shadow-array preparation and a separate callback-derived state. [Detailed evidence](setup-protocol-provider/fe001024-write-search-2026-12-28.md).
+
+
+**CmosDxe flag `0x80000` source decoded (2026-12-28):** the static callback array at context `+0x17A` (RVA `0x2400`) contains exactly one function, RVA `0x2140`, then NULL. That function selects CMOS index `0x8D` via port `0x70`, reads port `0x71`, and returns bit 7. The initialization loop sets or clears `0x80000` from this result. This independently matches CmosPei's CMOS `0x8D` bit-7 test; it is not an unspecified multi-callback capability test. Runtime execution/value remains unverified. [Detailed analysis](setup-protocol-provider/fe001024-write-search-2026-12-28.md).

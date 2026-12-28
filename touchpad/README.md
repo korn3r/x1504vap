@@ -852,3 +852,6 @@ The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE00
 
 
 **Correction and module attribution (2026-12-28):** the two previously anonymous neighboring-byte writers are `PlatformInitAdvancedPreMem` (updates bit 0 at 0xFE001020) and `SiliconPolicyPeiPreMem` (updates bytes 0xFE001021 and 0xFE001022). A direct writer to 0xFE001024 was also found in `PchInitDxeTgl`: its worker at RVA 0x5C8 reads the byte and ORs bit 4 (0x10), preserving bit 2 (0x04). This corrects the earlier statement that no direct absolute store to +0x24 was found; the source of bit 2 remains Unknown. [Updated report](setup-protocol-provider/fe001024-write-search-2026-12-28.md).
+
+
+**Expanded FE001024 consumer inventory (2026-12-28):** the uploaded address-context output identifies `SiInitPreMem` (FV_FSP_M) as another bit-2 consumer: when bit 2 at 0xFE001024 is set, it executes an I/O sequence through ports 0x74/0x75; when clear, it skips that sequence. `TxtDxe` (FV_MAIN_WRAPPER) also loads the byte, but the following `RDMSR` overwrites EAX, so no downstream dependency is established. `PchSmiDispatcher` reads bit 9 of DWORD 0xFE001024, which is bit 1 of byte +0x25, not bit 2 of byte +0x24. The bit-2 writer remains unknown; `PchInitDxeTgl` only sets bit 4. [Updated report](setup-protocol-provider/fe001024-write-search-2026-12-28.md).

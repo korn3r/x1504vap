@@ -345,3 +345,34 @@ The user successfully parsed and extracted all three sections from both IA-32 TE
 Both have EntryPoint RVA `0x320`, ImageBase differs (`0xFFCF20B0` vs `0xFF9A40B0`). The first 100 branch/call lines printed from each disassembly appear identical, but this is only a partial visual comparison. The differing `.text` and `.data` hashes mean the two images are not byte-identical; exact changed ranges and semantic significance remain unknown. Identical relocation-section hashes do not establish that the relocation targets or all absolute references are equivalent.
 
 The extraction output and disassembly are user-generated locally; repository upload of the corrected TE outputs is still pending.
+
+
+## CmosPei is the producer of the CmosDxe-consumed GUID HOB
+
+**Confirmed static producer/consumer linkage.** In the IA-32 CmosPei TE disassembly, function RVA `0x32D` constructs GUID `D5367802-B873-4C0F-B544-31B7CCF5C555` from four DWORD immediates (the GUID is therefore not present as one contiguous byte sequence in the executable section). It calls PEI Services table slot `+0x34` with HOB type `4` and requested length `0x334`; this is the PEI `CreateHob` service slot. On success it copies the 16-byte GUID into the GUID-extension HOB header at HOB+8.
+
+The routine copies PEI context fields into the HOB, including:
+
+| HOB offset | Source context offset | Width | Meaning / evidence |
+|---:|---:|---:|---|
+| `+0x1E` | `+0x6C` | WORD | copied scalar |
+| `+0x20` | `+0x6E` | WORD | copied scalar |
+| `+0x22` | `+0x74` | WORD | count for first table |
+| `+0x46` | `+0x7A` | WORD | count for second table |
+| `+0x1B0` | `+0x80` | WORD | count for third table |
+| `+0x310` | `+0x86` | WORD | count for fourth table |
+| `+0x1C` | `+0x8C` | WORD | copied scalar |
+| `+0x18` | `+0x9E` | DWORD | copied flags/state field |
+
+It then copies four arrays into the HOB:
+
+| HOB destination | PEI context pointer field | PEI context count field | Copy length |
+|---:|---:|---:|---:|
+| `+0x24` | `+0x70` | `+0x74` | count × 2 |
+| `+0x48` | `+0x76` | `+0x7A` | count × 2 |
+| `+0x1B2` | `+0x7C` | `+0x80` | count × 2 |
+| `+0x312` | `+0x82` | `+0x86` | count × 2 |
+
+This directly matches the CmosDxe HOB consumer: CmosDxe reads the first table pointer at HOB+0x24 and its WORD count at HOB+0x22, then installs these as its selector descriptor array/context fields. The producer/consumer linkage is **Confirmed static**; runtime HOB creation and actual contents in a live boot have not been experimentally captured.
+
+The initial section-difference output also shows that all printed differing byte pairs in `.text` and `.data` are high halves of absolute addresses adjusted by the ImageBase delta (`0x34E0000`); the relocation section hashes are identical. This strongly indicates the two CmosPei variants are the same code/data relocated to different image bases, rather than distinct algorithms. A complete relocation-entry-to-difference coverage check is still desirable before marking byte-level equivalence as fully confirmed.

@@ -5790,3 +5790,28 @@ No call to the CpuIoPei function table is visible in these CmosPei paths; they e
 - **Not established:** any relationship between CpuIoPei and publication of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 
 The earlier initializer scan's zero explicit immediate `0x70/0x71` leads does not contradict this result: CpuIoPei uses caller-supplied port numbers in generic I/O routines, while CmosPei contains direct immediate-port setup elsewhere. The scan was not a complete call-graph analysis of all indirect CpuIo PPI users.
+
+
+## Reclassification of FSP-S references to 0xFED00148 + 0x60 (2026-12-28)
+
+The earlier follow-up treated disassembly matches that load `[0xFED00148+0x60]` as possible CpuIo consumers. That interpretation is withdrawn.
+
+The two matching TE objects are FSP-S FFS file `E039988B-0F21-4D95-AE34-C469B10E13F8`:
+
+- Primary FV_FSP_S object SHA-256: `b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4`.
+- Backup FV_FSP_S object SHA-256: `8475fbdf2de70332f751f69b8a3bbc187eb21937c988dc21a24e0eedbe952328`.
+
+The existing ADLU analysis of this same object establishes that `0xFED00148` is a shared context pointer and that its field `+0x60` is consulted by the ADLU/PD_S validator. In the primary copy, the relevant code is relocated from the backup addresses by the image-base delta.
+
+At backup VA `0xFF732520`, helper input `ECX=5` selects PD_S validation. It loads the shared context from `0xFED00148`, reads `[context+0x60]`, falls back to the supplied EDX pointer if the field is NULL, then validates the selected pointer for the `ADLU/PD_S` tag. The caller at `0xFF7324CF–0xFF7324F1` uses this validation path. This is not a PEI Services CpuIo lookup.
+
+The separate helper at `0xFF73263D` also loads shared-context fields `+0x5C` and `+0x60`, then validates ADLU-tagged data and reads fields within the selected object. Its semantics belong to the same FSP shared-context/ADLU machinery, not a demonstrated port-I/O call.
+
+The primary and backup copies have corresponding code and different image bases. This reclassification is supported by the already documented FSP ADLU object analysis at `ACPI_MAP/research/firmware/fsp-adlu-tagged-object-consumers.md`.
+
+### Corrected evidence assessment
+
+- **Confirmed:** the `[0xFED00148+0x60]` references in these two FSP-S TE copies are part of ADLU/PD_S shared-context handling.
+- **Confirmed:** these references do not establish use of the CpuIo pointer installed by CpuIoPei.
+- **Unknown:** whether any PEIM in the indexed corpus obtains `EFI_PEI_SERVICES.CpuIo` and calls its I/O methods with ports `0x70/0x71`.
+- **Unchanged:** CpuIoPei itself statically writes its interface pointer `0xFFCF725C` to PEI Services `+0x60`; CmosPei's inspected CMOS paths still use direct x86 `in`/`out` instructions.

@@ -135,3 +135,21 @@ The user supplied disassembly for the two newly identified modules. The GUID byt
 ### Updated interpretation
 
 The second GUID is now confirmed to be used by at least two modules as a transient protocol signal: ManufactureDxeToolBin and SATADxeConfiguration. AsusSetupVariableItem is a third candidate participant, but its helper call remains unresolved. This GUID is distinct from the AMI CMOS Access protocol GUID `9851740C-22E0-440D-9090-EF2D71C251C9`; it should not be conflated with the provider search target.
+
+
+## AsusSetupVariableItem is a confirmed subscriber to the second pulse GUID (2026-12-28)
+
+The user supplied the full relevant disassembly around `0x3C29–0x3D29`.
+
+- At `0x3C41–0x3C4F`, the caller passes:
+  - RCX = callback address `0x398C`
+  - RDX = GUID address `0x3EE0` = `992936FB-8409-4D5F-8B38-417975441EA0`
+  - then calls helper `0x3CD4`.
+- Helper `0x3CD4`:
+  - saves RDX as RBX (protocol GUID);
+  - saves RCX as R8 (notification function);
+  - calls Boot Services slot `+0x50` = `CreateEvent` with Type `0x200` (EVT_NOTIFY_SIGNAL), TPL `8` (TPL_CALLBACK), NotifyFunction=callback `0x398C`, NotifyContext=NULL, and event output pointer on stack;
+  - on success calls Boot Services slot `+0xA8` = `RegisterProtocolNotify` with Protocol=RBX (the target GUID), Event=created event, Registration output pointer on stack.
+- Therefore **Confirmed static:** AsusSetupVariableItem registers a protocol-notification callback for `992936FB-8409-4D5F-8B38-417975441EA0`. The callback is at RVA `0x398C`; its behavior has not yet been analyzed.
+- A preceding call at `0x3C29` uses callback `0x38CC` and GUID at `0x3EF0`, a separate registration. Do not conflate it with the target GUID.
+- This completes the cross-module relationship: ManufactureDxeToolBin emits the GUID pulse; SATADxeConfiguration also emits the same pulse; AsusSetupVariableItem subscribes to it. Whether the callback is actually invoked at runtime is not established by static disassembly.

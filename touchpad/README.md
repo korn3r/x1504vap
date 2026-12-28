@@ -820,3 +820,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **Selector `0xDE` cross-check:** CmosPei's four active physical port-range descriptors cover `0x00–0x7F`, `0x80–0xCF`, and `0xF0–0xFF`; `0xD0–0xEF` is a physical-dispatch gap. `0xDE` is nevertheless entry 154 in CmosPei's first private selector list, is eligible for the shadow/cache path under its flags, and is excluded from the checksum loop. NvramPei's explicit `0x72/0x73` probe of `0xDE` therefore is not the same physical access route as CmosPei's descriptor-driven path. [Descriptor and selector-list evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmospeis-physical-selector-ranges-and-selector-0xde).
+
+
+**PegaPeim / NvramPei selector overlap (2026-12-28):** PegaPeim uses the same `0x72/0xED/0x73` sequence and, when bit `0x04` at `0xFE001024` is set, writes zero to every extended selector `0xD0–0xEF`, including `0xDE`. NvramPei separately probes `0xDE` for `0x55` and conditionally writes `0x99`. This supports a shared extended index/data bank, but PEIM execution order and the meaning of the register remain unknown. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#pegapeim-overlap-with-nvrampei-selector-0xde-2026-12-28).

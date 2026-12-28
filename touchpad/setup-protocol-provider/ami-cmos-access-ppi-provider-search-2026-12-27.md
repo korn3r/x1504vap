@@ -7169,3 +7169,41 @@ A literal disassembly scan for indirect calls through an operand at table offset
 - `AsusWmiAtkDxeSmmCoreBin` — `FW_DUMP/asus-smm-analysis-archive/collected-bios315/AsusWmiAtkDxeSmmCoreBin/disassembly.asm`.
 
 This is a bounded negative result for the audited disassembly representation, not proof that the modules never install protocols: a wrapper, register-indirect call, or another table offset could evade this specific scan. In particular, do not classify a call at `+0xA8` without establishing whether its base pointer is SMST or EFI Boot Services. The separate `AsusDxeSmmNvram` positive site is documented above.
+
+
+## Provider found: PiSmmCore installs AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID (2026-12-29)
+
+**Status: Confirmed static provider callsite. Runtime installation success has not been observed.**
+
+### Image identity
+
+- Module: `PiSmmCore`, FFS index 228.
+- PE32 SHA-256: `bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b/disassembly.asm`.
+
+### SMST pointer provenance
+
+At RVA `0x11D7`, the code forms a pointer to image data at `0xA400`; at `0x11E5`, it stores that pointer in global `0xA7A8`. The first four bytes at `0xA400` are `53 4D 53 54` (ASCII `SMST`), the EFI SMM System Table signature. The later call sites use the same global table pointer for SMM service slots, including `+0xC0` at `0x14EE` and `0x7A2A`, `+0xD0` at `0x6C56`, and `+0xD8` at `0x7E3B`. This establishes the table identity independently of the target call.
+
+### Target protocol installation
+
+At RVA `0x79F0–0x7A08`, the code prepares the standard x64 SMM installation arguments:
+
+- `RAX = [global 0xA7A8]` — pointer to the SMST structure at `0xA400`;
+- `RCX = &0xA828` — `EFI_HANDLE *` output/handle storage;
+- `RDX = &0xA1A0` — protocol GUID pointer;
+- `R8D = 0` — `EFI_INTERFACE_TYPE` value;
+- `R9 = &0xA678` — protocol interface pointer;
+- `0x7A08: call QWORD PTR [RAX+0xA8]` — SMST `SmmInstallProtocolInterface` slot.
+
+The 16 GUID bytes beginning at RVA `0xA1A0` are:
+
+```
+7f 3d 47 da 31 4b 63 4d 92 b7 3d 90 5e f8 4b 84
+```
+
+EFI GUID decoding: `DA473D7F-4B31-4D63-92B7-3D905EF84B84`, exactly `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`.
+
+**Conclusion:** `PiSmmCore` is the statically confirmed provider of the AMI SMM buffer-validation protocol in the inspected BIOS 315 image. It passes a non-NULL interface pointer at `0xA678` and a handle-storage pointer at `0xA828` to the SMST installation service.
+
+**Evidence boundary:** this proves the module contains and reaches the static installation call in its control flow; it does not prove that the call returns success or that the protocol is present in a particular runtime boot. The interface method semantics and the exact implementation behind pointer `0xA678` remain to be mapped. Existing consumers' calls through interface offsets `+0x00` and `+0x10` provide starting points for that next step.

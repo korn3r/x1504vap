@@ -395,3 +395,17 @@ The CmosDxe HOB parser at RVA `0x666–0x6E6` maps the four HOB arrays to contex
 - HOB+`0x312` / count+`0x310` -> context pointer+`0xEA` / count+`0xF2` (four-WORD special list: `0x42,0x43,0x44,0x45`).
 
 CmosDxe helper `0x1268` searches the six-WORD list at context+`0xE0`: a match calls `0x104C` (port-backed path); no match calls `0x1150` (context-buffer-backed path). The four-WORD list at context+`0xEA` is separately consulted by CmosDxe routines `0x18B2` and `0x1BB0`; exact higher-level purpose remains unknown. The first six primary descriptors map logical selectors `0x40–0x45`, splitting `0x40–0x41` into the port-backed list and `0x42–0x45` into the special list/buffer-backed route. Physical hardware semantics remain unknown.
+
+
+### Correction: full HOB array lengths, sentinel entries, and selector partition
+
+A complete WORD decode of FV_BB_BACKUP `.data.bin` corrects the earlier partial count/value listing:
+
+- HOB+`0x24`: 17 WORDs — `0x0000` sentinel + 16 packed descriptors (`0x8200, 0x8208, 0x8210, 0x8218, 0x8220, 0x8228, 0x8418, 0x8790, 0x83F0, 0x83F8, 0x83E8, 0x8238, 0x1230, 0x1231, 0x1232, 0x1233`). Descriptor indices are 1–16, not 0–15.
+- HOB+`0x48`: 175 WORDs (`0xAF`) from a zero-filled static template at `.data` offset `0xC8`; CmosPei routine `0x8C5` allocates a pool copy via PEI Services `AllocatePool` and copies the current contents.
+- HOB+`0x1B2`: 175 WORDs (`0xAF`): zero sentinel, then `0x40, 0x41, 0x47–0xF2` inclusive (174 active selectors).
+- HOB+`0x312`: 6 WORDs: zero sentinel, then `0x42–0x46`.
+
+The PEI initializer sets both context counts `+0x7A` and `+0x80` to `ESI + 0x6F`. The two corresponding static source arrays are exactly 175 WORDs, strongly indicating ESI/context+`0x6C = 0x40` and selector range `0x40–0xF2`; this input-register value is inferred from array extent, not yet traced to its caller. The two selector lists partition that range: port-backend list `0x40,0x41,0x47–0xF2`, special list `0x42–0x46` (each with a leading zero sentinel).
+
+CmosDxe helper `0x1268` searches the first list (context+`0xE0`, 175 WORDs): a match calls `0x104C` (port-backed), no match calls `0x1150` (buffer-backed). The four-HOB-array context mapping is recorded in the method-map report. This correction supersedes the earlier incomplete enumeration that treated the six-WORD selector list as only `0x40–0x4A` and omitted its full range.

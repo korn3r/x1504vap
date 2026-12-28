@@ -6406,3 +6406,33 @@ CmosDxe's HOB-imported special-selector list contains `0x42–0x46`. Its logical
 The committed whole-image PE/TE GUID scan records only current/backup CmosPei and current/backup NvramPei hits for the `CCBF...` PPI GUID. The NvramPei hits are LocatePpi consumers; CmosPei contains both its own conditional object publication path and its LocatePpi call. No additional module with a literal reference to this PPI GUID was found in the 544-image scan. This cannot exclude consumers that receive an interface pointer indirectly or use a GUID copied/constructed at runtime.
 
 **Current conclusion:** the only confirmed writer of the four-byte physical CMOS record is CmosPei itself. Its paired reader is present but has no in-image call site. NvramPei and CmosDxe do not appear to consume that physical record in the reviewed paths. The later consumer/purpose of the stored self/interface pointer remains **Unknown**. Do not claim that the pointer is read back during DXE or by NvramPei without new evidence.
+
+
+## Correction: the DWORD written to CMOS selectors 0x42-0x45 is call-path dependent
+
+A re-audit of the exact call-site stack arguments corrects the earlier statement that both call paths store the CmosPei object address.
+
+### Ordinary initialization call
+
+At VA 0xFFCF27A3-0xFFCF27A6, the caller pushes zero and then the object pointer before calling the object's +0xB6 method. In writer 0xFFCF2A26, the zero value argument causes a call through object method +0x24; its return value is then used as the DWORD serialized to selectors 0x42-0x45. The +0x24 method returns the object pointer when flag 0x08 is set. Therefore, this path writes the CmosPei object address (subject to the method's flag condition).
+
+### EndOfPei notification callback
+
+At VA 0xFFCF25A7, LocatePpi is called with the target CCBF... GUID and an output pointer to local variable [EBP-0x4]. On success:
+- ESI receives the PPI interface pointer from [EBP-0x4].
+- [ESI] is assigned the PEI Services pointer held in EDI.
+- The caller pushes [EBP-0x4] as the +0xB6 value argument, then ESI as the interface object.
+- Thus the DWORD passed to +0xB6 is the ADDRESS of the local output variable, not its contents and not the CmosPei object address.
+- Writer 0xFFCF2A26 serializes that stack address into logical selectors 0x42-0x45 (physical CMOS indexes 0xC2-0xC5).
+
+### Corrected interpretation
+
+The same four CMOS bytes are written by two different call paths with different values:
+- Ordinary initialization: the CmosPei object address, obtained through +0x24 when flag 0x08 is set.
+- EndOfPei callback: the address of the callback's stack-local LocatePpi output variable.
+
+Therefore, the record must not be described as a persistent pointer to the CmosPei object. The EndOfPei value is a transient stack address; its purpose and any subsequent consumer remain Unknown. A later consumer would need to use it while the callback stack frame remains valid, or the value may serve as a transient marker/handshake rather than a durable pointer. Neither interpretation is proven.
+
+The writer's checksum side effects remain valid: writes through 0xFFCF2EE8 can update the checksum accumulator/reference for selectors accepted by the checksum-list helper. This does not establish what the stored DWORD means to any later consumer.
+
+Evidence: CmosPei full disassembly, FV_BB TE image, call sites 0xFFCF25A7-0xFFCF25C4, 0xFFCF27A3-0xFFCF27A6, writer 0xFFCF2A26, reader 0xFFCF2A92.

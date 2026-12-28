@@ -6337,7 +6337,7 @@ Arguments: ECX=object/context, EDX=direction (1=read, otherwise write), stack ar
 4. Writes the merged byte through 0xFFCF2E10.
 5. If flag 0x400 is clear and flag 0x100 is set, brackets helper 0xFFCF33F3 with flag 0x400 so the adjusted checksum is written to logical selectors 0x8208 and 0x8200 without recursively triggering another incremental adjustment.
 
-The backend helper 0xFFCF2E10 searches the compact selector/port table at object +0xD6. In this firmware, selectors 0x42–0x45 are in the 0x00–0x7F range and are handled by callback 0xFFCF2E? / the lower-bank CMOS helper path; that callback ORs bit 7 before selecting CMOS through ports 0x70/0x71. Therefore these logical selectors map to physical CMOS indexes 0xC2–0xC5. (The callback target is RVA 0x1A1A / VA 0xFFCF3ACA.)
+The backend helper 0xFFCF2E10 searches the compact selector/port table at object +0xD6. In this firmware, selectors 0x42–0x45 are in the 0x00–0x7F range and are handled by callback at VA 0xFFCF3ACA (RVA 0x1A1A), which ORs bit 7 before selecting CMOS through ports 0x70/0x71; that callback ORs bit 7 before selecting CMOS through ports 0x70/0x71. Therefore these logical selectors map to physical CMOS indexes 0xC2–0xC5. (The callback target is RVA 0x1A1A / VA 0xFFCF3ACA.)
 
 ### Incremental checksum helper 0xFFCF35A6
 

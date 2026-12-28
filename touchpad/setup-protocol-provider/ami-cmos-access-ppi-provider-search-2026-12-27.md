@@ -7483,3 +7483,26 @@ Thus the callback's external 16-byte communication buffer is only a gate/require
 ### Evidence boundary
 
 Static code establishes the callback ABI, the 16-byte `CommBufferSize` requirement, lack of reads from the external CommBuffer in this function, and the separate `SmiManage` call. It does not establish which external component writes the state object or fills the GUID/message envelope, nor whether the handler runs at runtime.
+
+
+## Additional custom protocol installed by the notification callback (2026-12-29)
+
+The `0x7EA8` protocol-notify callback also installs a second protocol after the 128-KiB and state allocations succeed. At RVA `0x7F39–0x7F58`, it calls `SMST.SmmInstallProtocolInterface` with:
+
+- handle storage: `0xA878`
+- protocol GUID pointer: `0xA1F0`
+- interface pointer: `0xA690`
+
+The GUID bytes at `0xA1F0` are `B9 48 41 CA F9 47 50 4F 93 C0 DB 13 6B FD 9D 09`, decoding to `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`. An exact public-source search did not identify this GUID; its semantic protocol name remains unknown.
+
+The interface data at `0xA690` begins with revision/value `1`, followed by function pointers:
+
+- `+0x08` -> `0x7B58`
+- `+0x10` -> `0x7B94`
+- `+0x18` -> `0x7C2C`
+- `+0x20` -> `0x926C`
+- `+0x28` -> `0x93E0`
+
+`0x7B58` returns the allocation base (`0xA858`) and size (`0xA870`) through output pointers. The next two methods relate to state validation/reset as documented above. The final two methods have not yet been analyzed. This is a separate installed protocol from `AMI_SMM_BUFFER_VALIDATION_PROTOCOL` at `0xA1A0` / interface `0xA678`.
+
+The callback unregister/cleanup path at `0x8094` removes the notification registration, frees the 128-KiB allocation and state pool, and uninstalls this second protocol using GUID `0xA1F0` and handle `0xA878`.

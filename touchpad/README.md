@@ -1148,3 +1148,7 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **PiSmmCore private protocol key refinement (2026-12-29):** The `0x926C` method copies its input through a bounded string helper into a 32-byte record field and forcibly NUL-terminates the last byte; the key is therefore text of at most 31 non-NUL bytes, not an opaque binary descriptor. Record owner/interface pointer is at `+0x04` (correcting earlier imprecise `-0x08` wording). The registry starts with 20 records (`0x550` bytes), count zero. No direct in-image CALL/JMP references to `0x926C`, `0x93E0`, or `0x941C` were found; external consumer remains unidentified. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+
+**PiSmmCore private buffer accessor (2026-12-29):** Private protocol method `0x7B58` returns the PiSmmCore-owned allocation base (`0xA858`) and size (`0xA870 = 0x20000`) to its caller. The `SmiManage` path interprets this allocation as a GUID at `+0x00`, size at `+0x10`, and CommBuffer at `+0x18`. No in-image writer for the envelope payload was found; an external consumer using `0x7B58` is plausible but not confirmed. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

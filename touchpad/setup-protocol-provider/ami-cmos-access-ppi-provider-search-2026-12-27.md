@@ -6459,3 +6459,18 @@ Corrected final interpretation:
 The earlier section titled "Correction: the DWORD written ... is call-path dependent" is superseded and must not be used. The stack-local address is only the LocatePpi output-buffer address; it is not the DWORD serialized by +0xB6.
 
 Evidence: bytes/disassembly at 0xFFCF2597-0xFFCF25C4, writer 0xFFCF2A26, constructor descriptor initialization 0xFFCF25DC onward.
+
+
+## SMM CMOS-port cross-check for the CmosPei pointer record (2026-12-28)
+
+The repository's AsusWmiAtkDxeSmmCoreBin analysis identifies one explicit CMOS/RTC port-I/O helper relevant to a possible external consumer: RVA 0x13BC, called by the SW-SMI 0xAB handler's selector-4 branch.
+
+Instruction-level review of `FW_DUMP/asus-smm-analysis-archive/disassembly/AsusWmiAtkDxeSmmCoreBin-objdump.txt` shows:
+- Branch at RVA 0x1495 writes index 0x09 to port 0x70 and reads port 0x71, then writes index 0x08 and reads port 0x71.
+- Branch at RVA 0x14BD performs the same pair of reads (indexes 0x09 and 0x08).
+- The returned nibbles are combined into a converted value; other selector branches use variable-service calls or return fixed/error values.
+- No access to CMOS indexes 0xC2-0xC5 is visible in this helper.
+
+Therefore this known ASUS SMM CMOS/RTC path is not evidence that AsusWmiAtkDxeSmmCoreBin consumes the CmosPei pointer stored at CMOS C2-C5. It reads RTC date/time-related indexes 0x08 and 0x09 in the reviewed branches. The producer's intended external consumer remains Unknown.
+
+This is a narrow negative result for helper 0x13BC, not a census of every SMM module or every dynamically computed CMOS access.

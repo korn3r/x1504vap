@@ -316,3 +316,17 @@ A subsequent audit of the committed full-disassembly files found an important co
 The generator saved their source paths and section dump attempts, but the CmosPei disassemblies are not valid/complete. Do not use the 10-line error stubs as disassembly evidence. A TE-aware conversion/disassembly step is required before comparing CmosPei with CmosDxe.
 
 The current CmosDxe analysis is based on a valid PE32+ disassembly and is unaffected by this TE limitation.
+
+
+## CmosPei TE header inspection (2026-12-28)
+
+The user supplied the first 0x100 bytes of both CmosPei TE images. Both have a valid TE signature and IA-32 machine type:
+
+- `FV_BB`: SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`
+- `FV_BB_BACKUP`: SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`
+
+Parsed TE header fields (same in both): signature `VZ`; Machine `0x014C` (IMAGE_FILE_MACHINE_I386); NumberOfSections `3`; Subsystem `0x0B`; StrippedSize `0x01C0`; AddressOfEntryPoint `0x320`; BaseOfCode `0x240`. The TE file-offset correction is `StrippedSize - sizeof(EFI_TE_IMAGE_HEADER) = 0x1C0 - 0x28 = 0x198`.
+
+The ImageBase field differs: `FV_BB` bytes at TE offset `0x10` decode to `0xFFCF20B0`; `FV_BB_BACKUP` decode to `0xFF9A40B0`. The section headers shown in the supplied 0x100-byte dumps are otherwise identical. This suggests same or closely related IA-32 code linked for different image bases, but section-byte identity has not yet been checked.
+
+The earlier full-disassembly generator did not handle TE inputs: the two CmosPei `.disasm.txt` files are objdump error stubs, not disassemblies. The TE files should be parsed using the 0x198 file-offset correction, their sections extracted, and `.text` disassembled as raw IA-32 with the section RVA as VMA. Do not treat the earlier stubs as code evidence.

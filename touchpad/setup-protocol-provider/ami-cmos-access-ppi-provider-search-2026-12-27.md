@@ -7747,3 +7747,31 @@ A literal-immediate search across the PiSmmCore disassembly and all six newly ad
 - No literal `0xC0000004` occurrence in `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, `SmiFlash`, or `AsusSmmService`.
 
 **Negative evidence, bounded to these disassemblies:** no direct immediate assignment of `0xC0000004` was found in the provider or reviewed consumers. The producer of the ready status is therefore still unknown. Possibilities include a write through a pointer using a value assembled at runtime, an external SMM handler reached through the internal `SmiManage` dispatch, or another unreviewed module. Do not claim that `0x7CA8` or any of the six consumers sets this status without a data-flow proof.
+
+
+## Cross-module consumers of the CA4148B9 protocol
+
+The six reviewed SMM modules contain static references to the private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`. The following call sites have been resolved by tracing the output pointer of each `SMST.SmmLocateProtocol` call rather than matching indirect-call offsets in isolation:
+
+| Module | GUID lookup / interface output | Method call | Observed arguments / effect |
+|---|---|---|---|
+| `OA3_SMM` | `0x1549`, output is the stack-local interface pointer later loaded at `0x156B` | `0x157F: [interface+0x10]` | Length from input byte `[RBX+8]`; output buffer at `RSP+0x28`. |
+| `SmiVariable` | `0x1692`, output at local `[RBP-0x19]` | `0x16ED: [interface+0x10]` | Length from `[RBX+8]`; output buffer at `RBP-0x9`. |
+| `Ofbd` | `0x194C`, output stored at global `0x91D8` | `0x16D7: [interface+0x10]` | Output buffer at `RBP-0x38`; method's length argument is prepared in the caller's surrounding code. |
+| `SmbiosDmiEdit` | `0x1946`, output at local `[RBP-0x40]` | `0x1C87: [interface+0x18]` | Calls the second consume/reset wrapper `0x7C2C`; length is `R15B`. |
+| `SmiFlash` | `0x2C05`, output stored at global `0x9E98` | `0x2162: [interface+0x10]` | Length in `EBX`; output buffer at `RSP+0x30`. |
+| `AsusSmmService` | `0x1990`, output stored at global `0x22F8` | No subsequent call through this interface pointer found in the reviewed disassembly. |
+
+**Confirmed:** five modules invoke the private protocol's payload-consumption methods: four call vtable slot `+0x10` (`0x7B94`) and `SmbiosDmiEdit` calls slot `+0x18` (`0x7C2C`). These are real call sites through pointers returned by `SmmLocateProtocol` for the CA4148B9 GUID.
+
+**Not found in these six modules:** no use of slot `+0x08` (`0x7B58`, which returns the internal allocation base and size), nor confirmed calls through slots `+0x20` / `+0x28` (`0x926C` / `0x93E0`) on the CA4148B9 interface. The producer of the SMI envelope and the consumer/producer of the APPE record registry are therefore still not identified by this six-module subset.
+
+## Re-check of status 0xC0000004 and SMI dispatch result
+
+The `0x7CA8` Software-SMI callback's `0xC0000003` branch calls `SMST.SmiManage` with the internal envelope. After the call it stores **zero when SmiManage returns success**, or `EFI_NOT_READY` (`0x800000000000000E`, narrowed to the state field) when SmiManage returns an error. It does not assign `0xC0000004` in this branch.
+
+A repository-wide literal search for `0xC0000004` found two additional disassemblies, but both occurrences are unrelated to the PiSmmCore state status:
+- SHA `abc68167f824f009ecac3ca0bb4cf268697f7aff11ba9c437d3b32ad9470a6b6`, RVA `0x653`: the immediate is used as an index/displacement in `[RDI+RAX]`, not stored as a state status.
+- SHA `986fdde5df0320001dc3c573cb916f1d68334c5fdd9ab4c3b819c85e4780681d`, RVA `0x17A0`: the immediate is added to `RBX` to form an address in `R9`, not written as a status value.
+
+Thus the producer of state `+0x10 = 0xC0000004` remains **Unknown**. A plausible route remains an external SMM handler reached by the internal `SmiManage` dispatch or another module that can reach the state pointer exposed in the vendor UEFI ACPI table; neither route is proven.

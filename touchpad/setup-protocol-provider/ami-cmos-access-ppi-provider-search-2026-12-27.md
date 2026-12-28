@@ -7952,3 +7952,48 @@ Target PE32: `230 NvramSmm/1 PE32 image section/body.bin`.
 - An attempted grep over `objdump -D` output produced no GUID/call-name matches; this is expected because objdump prints instruction operands rather than formatted GUIDs and SMM table calls are indirect. This is not a negative result for protocol installation or lookup.
 
 Next: find the disassembly archive object by this exact SHA-256; inspect xrefs to RVA `0x110C0`, and identify all SMM system-table indirect calls in the module initialization path. In particular distinguish `SmmInstallProtocolInterface` from `SmmLocateProtocol` by SMST slot offsets and the GUID pointer passed in the corresponding argument register.
+
+
+## Confirmed NvramSmm provider for AMI SMM NVRAM update protocol (2026-12-29)
+
+Target protocol GUID: `F3224A5E-17A3-47C2-A38B-481456863C74` (public GUID-database symbol: `gAmiSmmNvramUpdateProtocolGuid`).
+
+Image:
+- Module: `NvramSmm`, FFS 230, PE32 image section.
+- SHA-256: `8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369`.
+- PE32 `.data`: RVA `0x11000`, raw file offset `0xFA00`.
+- Target GUID: raw file offset `0xFAC0`, RVA `0x110C0`.
+
+### Install call evidence
+
+The normalized disassembly is:
+`FW_DUMP/objdump-archive/objects/8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369/disassembly.asm`.
+
+At RVA `0x7624–0x7641`:
+```asm
+7624: mov rax,QWORD PTR [rip+0xc2c5]  # 0x138f0
+762b: lea r9,[rip+0xa2a6]            # 0x118d8
+7632: xor r8d,r8d
+7635: lea rdx,[rip+0x9a84]            # 0x110c0
+763c: lea rcx,[rsp+0x48]
+7641: call QWORD PTR [rax+0xa8]
+```
+
+Argument mapping for the x64 `EFI_SMM_SYSTEM_TABLE2.SmmInstallProtocolInterface` call:
+- `RAX`: SMM System Table pointer loaded from global `0x138F0`.
+- `RCX = &handle`: stack-local handle output at `RSP+0x48`.
+- `RDX = 0x110C0`: exact target GUID `F3224A5E-17A3-47C2-A38B-481456863C74`.
+- `R8D = 0`: `EFI_NATIVE_INTERFACE`.
+- `R9 = 0x118D8`: non-NULL interface pointer.
+- `[RAX+0xA8]`: SMST `SmmInstallProtocolInterface` slot.
+
+This is direct static install-call evidence, not merely a raw GUID hit or a `SmmLocateProtocol` call.
+
+### Conclusion and limits
+
+- **Confirmed (static):** `NvramSmm` contains an `SmmInstallProtocolInterface` call that publishes GUID `F3224A5E-17A3-47C2-A38B-481456863C74` with interface pointer `0x118D8`.
+- **Not established:** successful runtime installation; the analyzed evidence is static and does not show the call's runtime return status.
+- **Not yet established:** interface method semantics at `0x118D8`, and which exact methods/call paths in `ReFlashSmm` and `SmiFlash` consume this interface.
+- The raw GUID occurrences in enclosing firmware-volume/container files are not independent provider evidence. The PE32 callsite above is the decisive provider evidence.
+
+The protocol-provider search can now treat `NvramSmm` as the confirmed static provider. Next work should recover the interface table at `0x118D8`, map its methods, and compare the callers in `ReFlashSmm` and `SmiFlash` against those methods.

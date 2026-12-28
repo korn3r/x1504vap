@@ -72,9 +72,11 @@ necessarily indicate a disassembly failure.
 
 ### TE section files
 
-For TE images, valid raw sections are extracted under `sections/`.
-The `.text` section is disassembled. Other sections are retained as raw
-binary payloads and are not interpreted as instructions.
+For TE images, every valid raw section is extracted under `sections/` and
+disassembled independently. Each disassembly block is labeled with the section
+name, adjusted file offset, RVA, and VA. This is intentionally a complete
+static decode: non-code sections may produce instruction-like output and must
+not be treated as executable code without corroborating evidence.
 
 The TE file offset is calculated using:
 

@@ -29,3 +29,16 @@ No matches were printed under the normalized `FW_DUMP/objdump-archive` root by t
 ## Next step
 
 Inspect the PE32 disassembly and bytes around RVA/file offset `0x1F70` in AsusSetupReserveVariableItem. Determine whether the GUID is passed to `InstallProtocolInterface`, `InstallMultipleProtocolInterfaces`, `LocateProtocol`, or used as data. Also inspect the full module metadata and call sites before assigning a provider role.
+
+
+## Follow-up: AsusSetupReserveVariableItem is a consumer
+
+The module disassembly is now available at `touchpad/AsusSetupReserveVariableItem.disasm.txt`. Inspection establishes that the module is not a provider in the examined path:
+
+- RVA `0x47A–0x488` passes the AMI CMOS Access GUID at `0x1F70` and callback `0x1990` to helper `0x1D58`.
+- Helper `0x1D58` creates an event and registers it with Boot Services `RegisterProtocolNotify` (`+0xA8`) for the supplied GUID.
+- Callback `0x1990` calls Boot Services `LocateProtocol` (`+0x140`) for the same GUID, then invokes interface method `+0x20` and tests bits `0x04` and `0x20` in the returned byte.
+
+Therefore **Confirmed (static): AsusSetupReserveVariableItem consumes the AMI CMOS Access protocol**. The semantics of interface method `+0x20` remain unknown. No protocol installation for this GUID has been established in this module.
+
+Detailed evidence: [AsusSetupReserveVariableItem AMI CMOS consumer analysis](asus-setup-reserve-variable-item-ami-cmos-consumer-2026-12-28.md).

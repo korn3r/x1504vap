@@ -1186,3 +1186,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **SmiFlash command dispatch analyzed:** command `0x20` runs registered callback hooks and then performs direct MMIO/I/O operations at `0xC00FD0DC`, `0xC00FD0DD`, and port `0x1834` (exact hardware function unknown). Command `0x24` instead locates another SMM protocol (GUID at RVA `0x9070`), runs a separate callback list, and calls method `+0x28` on another interface. Both paths share response validation/copy-out logic. [Instruction-level analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#smiflash-command-dispatch-commands-0x20-and-0x24).
+
+
+**SmiFlash protocol provenance:** initialization locates interfaces using GUID constants at RVAs `0x9150` (output `0x9C80`), `0x9030` (output `0x9E80`), and, in helper `0x1BBC`, `0x9070`. These identities remain unresolved; the exact GUID bytes are the next decoding targets. [Callsite details](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#initialization-provenance-for-the-two-unresolved-smiflash-protocol-pointers).

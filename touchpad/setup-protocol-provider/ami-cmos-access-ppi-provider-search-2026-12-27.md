@@ -7537,3 +7537,35 @@ The interface method at `0xA690 + 0x28` points to `0x93E0`. It takes a record po
 ### Evidence boundary
 
 These routines establish a private record registry keyed by 32-byte descriptors, with owner/context matching and an associated value field. They do not yet establish what the descriptor represents (GUID, ACPI name, event key, or other identifier), what the associated value means, or which external driver/component consumes this custom protocol. Do not assign semantic names to these fields without caller/consumer evidence.
+
+
+## TSC-backed record fields and caller cross-check (2026-12-29)
+
+### Helper `0x10F0` is `RDTSC`
+
+The helper at RVA `0x10F0` consists of `RDTSC` (`0F 31`), followed by `SHL RDX, 32` and `OR RAX, RDX`. It returns the processor timestamp-counter value as a 64-bit integer. It is not a firmware timer service and does not call `GetTime` or an architectural timer protocol.
+
+This clarifies the private-record methods:
+
+- `0x93E0` stores its supplied 64-bit value at record `+0x3C`; when the supplied value is zero, it substitutes an `RDTSC` reading.
+- `0x941C` also substitutes an `RDTSC` reading when its second argument is zero. It compares that value with record `+0x3C`, adds the absolute difference to record `+0x2C`, clears `+0x3C`, and increments record `+0x34`.
+
+**Inference (not confirmed):** the record fields are consistent with a timestamp/delta accumulator or interval-accounting mechanism. No unit conversion, frequency calibration, or higher-level purpose is visible in these routines. TSC values should not be described as elapsed time in seconds without additional calibration/context.
+
+### Direct-call cross-reference for `0x941C`
+
+A full textual cross-reference of the PiSmmCore disassembly found no direct `CALL` or `JMP` targeting `0x941C`. The method is not one of the five function pointers in the private interface table at `0xA690` (those are `0x7B58`, `0x7B94`, `0x7C2C`, `0x926C`, and `0x93E0`). Its runtime reachability is therefore **Unknown**: it may be dead/unreferenced code, reached indirectly through an unobserved pointer, or invoked through another mechanism. Do not treat it as an exposed protocol method.
+
+### Consumer search boundary
+
+A repository-wide GitHub code search for private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` returned no matching files. This is a negative search result only, not proof that no consumer exists: the code-search index may not cover all firmware blobs, and the GUID may be constructed or copied in a form not indexed as text. The current evidence still establishes installation by PiSmmCore, but not discovery or use by another firmware module.
+
+A separate search for `DA473D7F-4B31-4D63-92B7-3D905EF84B84` returned three other disassembly files with apparent byte-sequence hits; inspection showed only a disassembler-rendered immediate containing a partial byte sequence, not a confirmed GUID reference or protocol consumer. These are not counted as consumers.
+
+### Updated evidence status
+
+- **Confirmed:** `0x10F0` returns the x86 TSC value using `RDTSC`.
+- **Confirmed:** `0x93E0` uses TSC as the default stored value when its input is zero.
+- **Confirmed:** `0x941C` uses TSC as a default and updates record fields `+0x2C`, `+0x34`, and `+0x3C`.
+- **Observed negative:** no direct in-image call/jump references to `0x941C`; it is not present in the five-entry interface table.
+- **Unknown:** whether `0x941C` is reachable indirectly; the record descriptor schema; what the TSC delta measures; and whether another module consumes the private protocol.

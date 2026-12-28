@@ -1195,3 +1195,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **Firmware-wide GUID search (2026-12-29):** `F3224A5E-17A3-47C2-A38B-481456863C74` occurs in `NvramSmm`, `ReFlashSmm`, and `SmiFlash`; `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` occurs in `FlashDriverSmm`, `NvramSmm`, `ReFlashSmm`, `FlashSmiSmm`, `SecSMIFlash`, and `SmiFlash`. These hits narrow the module set but do not yet establish providers; install-vs-locate callsites must be checked. [Detailed hit inventory](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#firmware-wide-raw-guid-search-ami-nvram-update-protocol-and-smiflash-private-protocol-2026-12-29).
+
+
+**NvramSmm PE32 check (2026-12-29):** `F3224A5E-17A3-47C2-A38B-481456863C74` is embedded at RVA `0x110C0` in the `.data` section of `NvramSmm` PE32 (SHA-256 `8c7a50a7…54737369`). This confirms presence, not provider status. `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` was not found in that PE32 body. See detailed report for section mapping and next xref task.

@@ -375,4 +375,11 @@ It then copies four arrays into the HOB:
 
 This directly matches the CmosDxe HOB consumer: CmosDxe reads the first table pointer at HOB+0x24 and its WORD count at HOB+0x22, then installs these as its selector descriptor array/context fields. The producer/consumer linkage is **Confirmed static**; runtime HOB creation and actual contents in a live boot have not been experimentally captured.
 
-The initial section-difference output also shows that all printed differing byte pairs in `.text` and `.data` are high halves of absolute addresses adjusted by the ImageBase delta (`0x34E0000`); the relocation section hashes are identical. This strongly indicates the two CmosPei variants are the same code/data relocated to different image bases, rather than distinct algorithms. A complete relocation-entry-to-difference coverage check is still desirable before marking byte-level equivalence as fully confirmed.
+The initial section-difference output also shows that all printed differing byte pairs in `.text` and `.data` are high halves of absolute addresses adjusted by the ImageBase delta (`0x34E000`); the relocation section hashes are identical. This strongly indicates the two CmosPei variants are the same code/data relocated to different image bases, rather than distinct algorithms. A complete relocation-entry-to-difference coverage check is still desirable before marking byte-level equivalence as fully confirmed.
+
+
+### CmosPei relocation-normalized equivalence check
+
+A complete parser pass over the shared `.reloc` section found 49 `IMAGE_REL_BASED_HIGHLOW` entries: 39 targets inside `.text` and 10 inside `.data`. Every differing byte between the two corresponding sections is covered by one of those 49 four-byte relocation targets; there are no uncovered differing bytes. For every target, the 32-bit pointer value in FV_BB minus the corresponding FV_BB_BACKUP value equals the ImageBase delta `0x0034E000`. The relocation sections themselves are byte-identical.
+
+**Conclusion — Confirmed static:** the two CmosPei TE variants have identical non-relocation code/data; their observed section differences are entirely the expected HIGHLOW base-relocation adjustments for ImageBase delta `0x0034E000`. Treat them as the same build payload relocated to different image bases, not as different algorithm variants.

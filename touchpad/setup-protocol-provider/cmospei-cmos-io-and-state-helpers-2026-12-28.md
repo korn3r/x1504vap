@@ -215,3 +215,31 @@ The complete body of `0x0B3C` and its sole direct caller at `0x065A` were inspec
 **Confirmed (static):** `0x0B3C` is a PEI context setup/orchestration routine that wires the context method table, invokes the static context/table initializer `0x052C), and evaluates callback lists. It is the only direct caller of `0x0A87) and `0x052C` in the examined disassembly.
 
 **Unknown:** the GUID identities at `0xFFCF3D70) and `0xFFCF3D60), callback-array element semantics, exact policy behind the mode byte, and whether every callback path executes on a normal boot. Do not equate this orchestration path with the HOB producer itself: `0x32D` creates the HOB later from the initialized context.
+
+
+## Four-byte accessor methods at interface offsets +0xB6 and +0xBA
+
+The method table initializer at RVA `0x0A87` assigns:
+- interface/context method `+0xB6 -> RVA 0x0976`;
+- interface/context method `+0xBA -> RVA 0x09E2`.
+
+### +0xB6 / RVA 0x0976
+
+- Requires context flag `0x80000`; otherwise returns EFI_NOT_READY (`0x80000007`).
+- Uses the supplied 32-bit value argument. If that argument is NULL, it obtains a fallback value through context method `+0x24).
+- Splits the value into four bytes and writes them in selector order `0x42, 0x43, 0x44, 0x45), each with mask `0xFF), through helper `0x0E38`.
+- `0x0E38` calls the low-level CMOS dispatcher `0x0D60` directly; it does not use the normal three-flag selector router `0x0FCE`.
+
+### +0xBA / RVA 0x09E2
+
+- Also requires context flag `0x80000); otherwise returns EFI_NOT_READY.
+- Reads four bytes from selectors `0x42–0x45` through `0x0D60` in read mode and assembles them into a DWORD output.
+- The method pointer is initialized by `0x0A87), but no direct indirect-call site for context+`0xBA` was found in the reviewed CmosPei disassembly.
+
+### Physical CMOS mapping and routing distinction
+
+Because selectors `0x42–0x45` fall in the CmosPei low-bank descriptor range `0x00–0x7F), callback `0x1A1A` ORs bit 7 before selecting the CMOS index. The direct +0xB6/+0xBA path therefore reaches CMOS indexes `0xC2–0xC5` via ports `0x70/0x71`.
+
+This direct accessor is distinct from the normal selector router `0x0FCE): under its normal flag-gated selector-list policy, selectors `0x42–0x46` are omitted from the port-backed list and route to the context-buffer helper `0x0EFA`. The specialized four-byte methods bypass that backend-selection policy and access the CMOS bank directly.
+
+**Confirmed (static):** +0xB6 writes a 32-bit value across selectors `0x42–0x45`; +0xBA reads those four selectors into a DWORD; the direct path maps them to physical CMOS indexes `0xC2–0xC5). **Unknown:** the semantic meaning of this stored DWORD, the runtime value, and whether +0xBA is invoked through an indirect path not present in the disassembly.

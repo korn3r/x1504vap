@@ -6383,3 +6383,26 @@ The paired reader exists and reads the same four selectors, but a direct-call sc
 ### Identity of the two values written to the record
 
 The PPI descriptor constructed by CmosPei uses the object base itself as its interface pointer: the descriptor's Interface field at object `+0x50` is initialized from the object base register (EBX). Therefore, on the EndOfPei path, `LocatePpi(CCBF...)` returns that same CmosPei object address. The ordinary path's `+0x24` fallback also returns the object base when flag `0x08` is set. Consequently, both writer call sites are designed to place the same object/interface address into selectors `0x42–0x45`, assuming the successful LocatePpi result refers to this CmosPei instance as the local static flow indicates. The EndOfPei callback's `[ESI] = EDI` assignment initializes the first DWORD of that object with the PEI Services pointer before storing its address. This strongly supports interpreting the four-byte record as a self/interface pointer to the CmosPei object, rather than a pointer to a stack variable. Runtime identity and whether the record is subsequently consumed remain unverified.
+
+
+## Cross-module consumer search for the four-byte CMOS pointer record (2026-12-28)
+
+### CmosPei private reader `+0xBA` has no call site in the analyzed image
+
+The object initializer stores `0xFFCF2A92` at object `+0xBA`. The function at `0xFFCF2A92` checks flag `0x80000`, reads logical selectors `0x42–0x45` through `0xFFCF2E10`, and assembles a big-endian DWORD for the caller. A full textual xref scan of the current FV_BB CmosPei disassembly finds exactly one `+0xBA` reference: the initializer's function-pointer store. There are no indirect calls through `[object+0xBA]` and no direct calls to `0xFFCF2A92` in this image. By contrast, the writer `+0xB6` has two call sites: EndOfPei and ordinary initialization.
+
+**Confirmed (static):** the reader is initialized but unused by any call site visible in this CmosPei image. This does not exclude external code obtaining the object and calling the extended method by a dynamically derived offset, but no such caller has been identified.
+
+### NvramPei uses the public PPI interface, but not this record
+
+The current FV_BB NvramPei disassembly at `0xFFCD2384–0xFFCD23E3` locates `CCBF2786-CD6C-4308-BDFA-625870CEBF81` through PEI Services `LocatePpi` (`+0x20`). On success it calls interface methods `+0x04` and `+0x08`, both with logical selector `0x8238`; the first reads one byte and the second writes a byte. This confirms a normal public-interface use, but no selector `0x42–0x45` access occurs in that call sequence. A separate worker path accesses selector `0xDE`; that is also distinct from the four-byte record.
+
+### CmosDxe special-selector handling is buffer-backed, not a read of physical CMOS C2–C5
+
+CmosDxe's HOB-imported special-selector list contains `0x42–0x46`. Its logical dispatcher `0x1268` routes selectors absent from the normal port-backed list to helper `0x1150`, which reads/writes the HOB-derived context buffer. The list-membership helpers at RVA `0x18B2` and `0x1BB0` only compare selector values against the normal/special lists; they do not read the four-byte CMOS record. No direct reference to the CmosPei private method `+0xBA` or to physical CMOS indexes `0xC2–0xC5` is established in the CmosDxe path reviewed here.
+
+### Whole-image GUID and selector-search boundary
+
+The committed whole-image PE/TE GUID scan records only current/backup CmosPei and current/backup NvramPei hits for the `CCBF...` PPI GUID. The NvramPei hits are LocatePpi consumers; CmosPei contains both its own conditional object publication path and its LocatePpi call. No additional module with a literal reference to this PPI GUID was found in the 544-image scan. This cannot exclude consumers that receive an interface pointer indirectly or use a GUID copied/constructed at runtime.
+
+**Current conclusion:** the only confirmed writer of the four-byte physical CMOS record is CmosPei itself. Its paired reader is present but has no in-image call site. NvramPei and CmosDxe do not appear to consume that physical record in the reviewed paths. The later consumer/purpose of the stored self/interface pointer remains **Unknown**. Do not claim that the pointer is read back during DXE or by NvramPei without new evidence.

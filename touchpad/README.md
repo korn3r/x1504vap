@@ -796,3 +796,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **CpuIoPei follow-up correction (2026-12-28):** the implementation does write its interface pointer `0xFFCF725C` into `EFI_PEI_SERVICES.CpuIo` at `+0x60` (`0xFFCF6CBD–0xFFCF6CBF`). This confirms static installation of the generic backend; runtime invocation remains unproven. The focused caller search has not yet identified a PEIM passing CMOS ports `0x70/0x71` through this table. [Detailed trace](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cpuiopei-and-the-cpu-i-o-indicator-ppi-2026-12-28).
+
+
+**FSP +0x60 false-positive correction (2026-12-28):** the two FSP-S TE matches loading `[0xFED00148+0x60]` are not CpuIo consumers. The global points to the shared FSP context, and +0x60 is used by ADLU/PD_S validation in FFS `E039988B-0F21-4D95-AE34-C469B10E13F8`. No call to CpuIo methods with CMOS ports `0x70/0x71` is established by these matches. [Detailed correction and addresses](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#reclassification-of-fsp-s-references-to-0xfed00148--0x60-2026-12-28).

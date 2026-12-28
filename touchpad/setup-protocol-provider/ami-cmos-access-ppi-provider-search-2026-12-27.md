@@ -8757,3 +8757,21 @@ Sources:
 - Confirmed (static): both archived FlashDriver variants attempt `SmmLocateProtocol` for this GUID and use the returned interface when present.
 - Confirmed (static): in the current FlashDriverSmm build, the transfer adapter falls back to selected controller interface `[0x6818+0x18]` when the optional protocol lookup fails; when the lookup succeeds, it uses the optional interface methods and comparison helper.
 - Unknown: provider identity and whether it is installed in this firmware configuration. Do not equate this optional protocol with the `DA473D7F...` buffer-validation protocol or the `AB67B8EC...` FlashDriver service protocol; they are distinct GUIDs.
+
+
+## Optional backend interface call shapes (2026-12-29)
+
+Further inspection of `FlashDriverSmm` clarifies how the interface at global `0x6808` is used. This is a call-shape description only; the protocol's semantic method names are still unknown.
+
+- Locator helper `0x27B0` builds GUID `17565311-4B71-4340-88AA-DC9F4422E53A`, calls `SMST.SmmLocateProtocol` through SMST slot `+0xD0`, and stores the returned interface at `0x6808`. If the pointer is still NULL, it clears the output and retries. It returns true when the interface pointer is non-NULL.
+- Adapter method `0x2A18` (adapter table slot `+0x18`) first validates the address/length against the driver's range table. If the optional interface exists, it calls optional slot `+0x00` with `(This, address, length, buffer)`, then optional slot `+0x10` with `(This, 0)`. On a negative status from the first completion call it retries the pair, up to three attempts. It then verifies the resulting data through helper `0x2E68`, which reads using the selected controller backend slot `+0x00` into a 0x40-byte scratch buffer and compares against the caller's buffer (or 0xFF for a NULL reference). If the optional interface is absent, `0x2A18` falls back to selected backend slot `+0x18` with `(address, buffer, &length, flag)`.
+- Adapter method `0x2820` (adapter table slot `+0x10`) similarly calls optional slot `+0x08` with `(This, address)`, then optional slot `+0x10` with `(This, 0)`, and subsequently verifies through `0x2E68`. If the optional interface is absent, it falls back to selected backend slot `+0x10` with `(address, 0x1000, flag)`.
+- Adapter methods `0x2BC8` and `0x2C10` (slots `+0x20` and `+0x28`) call optional protocol slots `+0x20` and `+0x28` respectively when the optional interface exists; otherwise they forward to selected backend slots at the same offsets. Methods `0x2C58`, `0x2C7C`, and `0x2CA0` similarly forward to optional slots `+0x30`, `+0x38`, and `+0x40` when available, otherwise to selected backend slots. The exact contracts of these methods are not inferred from forwarding alone.
+- The optional interface therefore has at least slots `+0x00`, `+0x08`, `+0x10`, `+0x20`, `+0x28`, `+0x30`, `+0x38`, and `+0x40` referenced by this consumer. No reliable evidence in the current analysis establishes a `+0x18` method on the optional interface.
+- Repository-wide archived-disassembly searches for the GUID's immediate DWORD constants (`17565311`, `43404b71`, `9fdcaa88`, `3ae52244`) return only the two FlashDriver consumers already identified. This search does not prove a provider is absent from every firmware volume or from code not represented in the disassembly archive; it means no provider reference has yet been located in the searchable archive.
+
+### Evidence boundary
+
+- Confirmed (static): call shapes and fallback behavior above are visible in FlashDriverSmm code.
+- Inferred: the optional protocol supplies an alternate hardware/backend implementation for selected FlashDriver operations. This is supported by its use in place of selected-controller slots and by readback verification, but the protocol's formal purpose remains unknown.
+- Unknown: protocol producer, formal method names/contracts, and runtime availability on X1504VAP.

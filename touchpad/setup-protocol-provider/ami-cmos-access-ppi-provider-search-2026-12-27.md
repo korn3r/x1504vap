@@ -6775,3 +6775,20 @@ On the reviewed initializer path:
 - Other flag mutations from helper 0xFE and later methods remain separate and may alter this snapshot.
 
 This is static control-flow analysis only; runtime values of CMOS 0x8D and MMIO 0xFE001024 have not been measured.
+
+
+## CmosSmm helper 0x2794 and adjacent 0x2FC8/0x2FCC correction (2026-12-29)
+
+The full disassembly resolves an important address-boundary ambiguity:
+
+- Helper 0x2794 processes the NULL-terminated callback array at context +0x182 (RVA 0x40F0). It calls each non-NULL callback with RCX = [context]. The array contains callback 0x3128 followed by NULL.
+- Callback 0x3128 reads a byte from absolute address 0xFE001024 and returns 1 when bit 2 is clear, or 0 when bit 2 is set.
+- On a nonzero callback result, 0x2794 calls context method +0x12A with mask 0x1000. Initializer 0x1BB0 binds +0x12A to 0x1878, which clears the supplied mask from the DWORD at context +0x11E. Thus this branch clears flag 0x1000.
+- On a zero result (including an empty callback array), 0x2794 calls context method +0x122 with masks 0x1000 and 0x80. Initializer binds +0x122 to 0x186C, a wrapper for the flag-set helper at 0x178C. Thus this branch sets both flags.
+- It then executes a stack-resident callback/cleanup sequence. The initial function pointer is 0x2FC8; at that address the instruction is only `ret 0`. It is a no-op stub, not a CMOS operation.
+
+Therefore, on this path, MMIO bit 2 clear => clear 0x1000 (the code does not clear 0x80 in this branch); MMIO bit 2 set => set 0x1000 and 0x80. This corrects the earlier simplified statement that both flags were cleared when bit 2 was clear.
+
+Address 0x2FCC is a distinct function immediately after the 0x2FC8 stub. It scans a global range table: count from global 0x4678, table pointer from 0x4680, entries at 0x20-byte stride, start address at entry +0x08, length at +0x10. It returns AL=1 if the input address lies in any half-open interval [start, start+length), otherwise 0. Its direct caller is 0x3040 (call at 0x304B), not 0x2794. The caller uses the predicate to select between indirect methods at offsets +0x58 and +0x48 in separate global objects. The table's semantic ownership and runtime contents remain Unknown.
+
+Static analysis only; MMIO bit 2 and the range-table contents were not measured at runtime.

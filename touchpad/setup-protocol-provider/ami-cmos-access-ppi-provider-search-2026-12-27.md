@@ -8049,3 +8049,14 @@ The data at 0x118F0 is not part of the two-method interface table at 0x118D8. Fu
 - Unknown: runtime protocol installation success and runtime method invocation.
 
 Next: finish method 0x645C through 0x6830, then trace the helper chain of method 0x6340 and the callsites in ReFlashSmm / SmiFlash.
+
+
+## Correction: EFI status names in NvramSmm method 0 (2026-12-29)
+
+The numeric EFI_STATUS values in the initial method-0 summary must be decoded according to the UEFI error-code assignments:
+
+- 0x8000000000000002 = EFI_INVALID_PARAMETER.
+- 0x8000000000000004 = EFI_BAD_BUFFER_SIZE, not EFI_UNSUPPORTED.
+- 0x800000000000000A = EFI_VOLUME_CORRUPTED, not EFI_NOT_FOUND.
+
+Accordingly, method 0 at RVA 0x6340 returns EFI_BAD_BUFFER_SIZE on the conditional R8/global-field mismatch, and EFI_VOLUME_CORRUPTED on the helper/derived-size failure path. The earlier labels EFI_UNSUPPORTED and EFI_NOT_FOUND in the method-0 subsection are retracted. Method 1's 0x8000000000000003 remains EFI_UNSUPPORTED.

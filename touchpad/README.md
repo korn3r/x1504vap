@@ -959,3 +959,10 @@ The CmosPei descriptor at 0xFFCF3DD0 is registered by the entrypoint through PEI
 The callback recovers PEI Services through SIDT / [IDTR.Base - 4] and calls GetBootMode() at table slot +0x28. It skips further work on service failure or boot mode 0x11. Otherwise it calls LocatePpi() at slot +0x20 for AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. On success it stores the PEI Services pointer in the returned interface's first DWORD, calls interface +0xB6 with the local PPI-output variable's stack address as a raw DWORD, sets flag 0x40 through +0xA2, and invokes the private HOB builder at RVA 0x032D.
 
 This supersedes the earlier note that the descriptor registration was unknown and that the SIDT-derived pointer was an unidentified interface. The actual notification registration and callback sequence are statically confirmed; whether this branch and notification execute on the user's boot remains unknown. See [the detailed callback correction](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md).
+
+
+### CmosPei shadow invocation and EndOfPei notification (2026-12-28)
+
+CmosPei calls PEI Services slot +0x74 at entry. The EFI_ALREADY_STARTED status (0x80000014) sets BL=1; this branch registers the descriptor at 0xFFCF3DD0 through slot +0x24 (NotifyPpi) and returns immediately. A normal successful status leaves BL=0 and continues through first-pass initialization. This matches the standard PEIM shadowing pattern: initial invocation requests shadowing; the shadow-copy invocation receives EFI_ALREADY_STARTED and registers the deferred EndOfPei notification. The slot +0x74 interpretation as RegisterForShadow is a strong inference from the standard PEI service layout and branch behavior.
+
+Important GUID correction: EndOfPei callback 0x04B5 locates PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. This is not the AMI CMOS Access DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9. The CCBF... PPI identity/producer remains unknown; earlier shorthand identifying it as AMI CMOS Access was incorrect. See [the detailed CmosPei analysis](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md).

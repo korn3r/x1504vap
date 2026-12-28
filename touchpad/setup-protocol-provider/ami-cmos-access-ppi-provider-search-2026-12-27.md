@@ -6056,3 +6056,54 @@ The `0xD0–0xEF` range is a distinct extended CMOS-style region in this firmwar
 - **Important control-flow distinction:** the bulk-clear callback `0xFFCFC596` is not the registered EndOfPei callback. The routine that registers the EndOfPei descriptor continues immediately after NotifyPpi returns and synchronously iterates a separate callback list at `0xFFCFC47C–0xFFCFC493`, whose first callback is `0xFFCFC596`. The registered EndOfPei callback at `0xFFCFC498` instead iterates a different callback list beginning at `0xFFCFC554`.
 - **Confirmed:** the `0xD0–0xEF` bulk clear is invoked in the same routine immediately after EndOfPei notification registration, not deferred by the EndOfPei event itself.
 - **Unknown:** whether the enclosing routine is reached during the user's boot, and its dispatch order relative to NvramPei. Do not infer that the bulk clear occurs at EndOfPei or after NvramPei's probe.
+
+## NvramPei and PegaPeim entrypoint / dispatch-order comparison (2026-12-28)
+
+### Image entrypoints
+
+The archived TE metadata gives these entrypoint RVAs and section layouts:
+
+- **NvramPei** current image SHA-256: 6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198. TE entrypoint RVA 0x320, .text RVA 0x240; disassembly VA for entrypoint is 0xFFCD2384.
+- **PegaPeim** current image SHA-256: c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc. TE entrypoint RVA 0x2F9, .text RVA 0x220; disassembly VA for entrypoint is 0xFFCFC445.
+- PegaPeim backup SHA-256 3da6cb888adcd105dc30227b650e1d070c2484fb368ed7e40570800fc0af25e7 is the corresponding backup image. Treat current and backup as volume variants, not independent dispatch participants.
+
+### NvramPei entrypoint ordering
+
+At 0xFFCD2384, NvramPei's entrypoint:
+
+1. obtains the PEI Services pointer from its second entrypoint argument;
+2. calls LocatePpi (+0x20) at 0xFFCD23A4 with the target AMI CMOS Access PPI GUID at 0xFFCD4724;
+3. if LocatePpi succeeds, uses the returned interface Read/Write methods at 0xFFCD23BD–0xFFCD23C6 for selector 0x8238; if the read result meets the tested condition, performs a direct port-0xCF9 write at 0xFFCD23D6–0xFFCD23DD;
+4. calls the larger NvramPei worker at 0xFFCD2B65.
+
+Inside that worker, RegisterForShadow is called at 0xFFCD2B9C. The callback-table processing path occurs later in the same worker: it reaches 0xFFCD2D48, iterates callback pointers from 0xFFCD4744 at 0xFFCD2D7C–0xFFCD2D96, and invokes the first callback 0xFFCD4105 (which probes extended selector 0xDE) through 0xFFCD2D86. Thus the target-PPI LocatePpi at the entrypoint precedes NvramPei's 0xDE probe in this invocation's control flow.
+
+### PegaPeim entrypoint ordering
+
+PegaPeim's entrypoint begins at 0xFFCFC445. It:
+
+1. initializes a local context through helper 0xFFCFC98B and helper 0xFFCFC4B2;
+2. recovers the PEI Services pointer using SIDT / [IDTR.Base - 4];
+3. registers the EndOfPei NotifyPpi descriptor at 0xFFCFC477;
+4. immediately after NotifyPpi returns, synchronously walks a separate callback list at 0xFFCFC47C–0xFFCFC493; its first callback is 0xFFCFC596;
+5. that callback tests bit 0x04 at 0xFE001024; if set, it writes zero to each extended-bank selector 0xD0–0xEF through the 0x72/0xED/0x73 access helper.
+
+The registered EndOfPei callback is a different routine, 0xFFCFC498, which walks a different callback list beginning at 0xFFCFC554. Thus the bulk clear is synchronous entrypoint work after notification registration, not deferred EndOfPei work.
+
+### DEPEX and dispatch-order limits
+
+- NvramPei's current and backup PEI dependency sections decode as PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; END. The dependencies are EFI_PEI_RESET2_PPI and EFI_PEI_PCD_PPI.
+- The current/backup CmosPei DEPEX is recorded in touchpad/cmos-pei-depex-20261227.txt; that file does not include PegaPeim's DEPEX.
+- PegaPeim's DEPEX section has not yet been recovered in the tracked evidence. The PEI file-order indices in the current FV_BB extraction are NvramPei 37 and PegaPeim 51, but file position alone is not treated as proof of execution order.
+- DEPEX determines whether a PEIM is eligible to dispatch; it does not, by itself, prove which of two eligible modules executes first. A reliable relative-order conclusion requires PegaPeim's actual DEPEX plus the relevant dispatcher/FV-order behavior and evidence that both dependencies are satisfied at the relevant point.
+
+### Current conclusion
+
+- **Confirmed:** NvramPei's entrypoint performs the target-PPI LocatePpi before its internal 0xDE callback probe.
+- **Confirmed:** PegaPeim's entrypoint performs the conditional 0xD0–0xEF zeroing synchronously after registering an EndOfPei notification.
+- **Confirmed:** these are entrypoint-time operations in separate PEIMs; PegaPeim's registered EndOfPei callback is not the bulk-clear routine.
+- **Unknown:** whether PegaPeim's synchronous clear runs before or after NvramPei's 0xDE probe on the user's boot. PegaPeim's DEPEX is still missing, and static entrypoint analysis alone does not establish dispatch order or whether the 0xFE001024 bit-2 condition is true.
+
+### Next evidence required
+
+Recover the PegaPeim PEI dependency section from the external extraction tree and decode it. Also retain the current and backup FV file indices and, if needed, verify the PI dispatcher ordering rule for multiple eligible PEIMs in one FV. No Windows-side or write-based hardware experiment is required for this step.

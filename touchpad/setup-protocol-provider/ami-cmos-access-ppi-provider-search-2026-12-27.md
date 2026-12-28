@@ -8947,3 +8947,40 @@ Therefore the observed consumer/provider layouts do not yet reconcile. Possible 
 - **Observed:** `0x2110` and `0x21DC` append encoded records to a shared global table; `0x2110` also copies caller data into a bounded internal buffer.
 - **Unknown:** exact semantics of all three methods, full object layout, and why FlashDriver consumers access higher interface offsets.
 - **Next:** inspect exact disassembly around each FlashDriver call site and trace the returned pointer provenance; then compare against the object allocation and initialization in BiosGuardServices. Avoid assuming that a shared GUID alone means the same interface revision/layout across every image.
+
+
+## ABI discrepancy resolved: FlashDriver uses distinct optional-protocol and controller-backend pointers (2026-12-29)
+
+This corrects the earlier "three-slot interface vs. higher-offset consumer calls" concern. The apparent mismatch came from conflating two different globals in `FlashDriverSmm`.
+
+In `FlashDriverSmm` (PE32+ SHA-256 `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`):
+- Global `0x6808` is the output slot passed to `SMST.SmmLocateProtocol` at `0x27FC`, requesting GUID `17565311-4B71-4340-88AA-DC9F4422E53A`. It is the **BiosGuardServices optional protocol interface**.
+- Global `0x6818` is a distinct selected controller/backend interface populated by the selector flow rooted at `0x4740` / callbacks at `0x62C0`.
+
+### Calls through the optional interface (0x6808)
+
+The consumer uses exactly the three slots initialized by the BiosGuardServices constructor:
+- `+0x00`: called at `0x2AD1` and retry `0x2AFF` from wrapper `0x2A18`.
+- `+0x08`: called at `0x2901` and retry `0x2928` from wrapper `0x2820`.
+- `+0x10`: called at `0x2AE4` / `0x2B16` from `0x2A18`, and `0x2910` / `0x2937` from `0x2820`.
+
+Wrapper `0x2A18` uses optional methods `+0x00` and `+0x10`, then calls verifier/helper `0x2E68`; on failure it retries, up to three attempts. If the optional protocol lookup fails, it falls back to selected backend `[0x6818+0x18]`.
+
+Wrapper `0x2820` uses optional methods `+0x08` and `+0x10`, then calls `0x2E68) for verification and retries. If the optional protocol is unavailable, it falls back to selected backend `[0x6818+0x10]`.
+
+### Higher slots belong to selected backend (0x6818)
+
+Wrappers `0x2BC8`, `0x2C10`, `0x2C58`, `0x2C7C`, and `0x2CA0` check/locate the optional protocol through `0x27B0`. When it is available, they do not call the higher-offset fallback. When it is unavailable, they dispatch through `0x6818) at offsets `+0x20`, `+0x28`, `+0x30`, `+0x38`, and `+0x40`.
+
+Thus the higher offsets are part of the selected controller-backend ABI and do not contradict BiosGuardServices' three-slot interface. The prior discrepancy was an analysis error caused by treating the two globals as one interface.
+
+| Object | Global pointer | Origin | Observed method offsets |
+|---|---:|---|---|
+| BiosGuardServices optional protocol | `0x6808` | `SmmLocateProtocol(17565311-...)` | `0x00, 0x08, 0x10` |
+| Selected controller backend | `0x6818` | selector callback chain | at least `0x00, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x40` |
+
+Evidence:
+- **Confirmed (static):** `0x6808` is populated by the target GUID lookup and receives calls at offsets `+0x00`, `+0x08`, and `+0x10`.
+- **Confirmed (static):** `0x6818` is a distinct selected backend pointer; higher-offset fallback calls use it.
+- **Confirmed (static):** BiosGuardServices' three-slot constructor layout matches the optional-protocol consumer calls in FlashDriverSmm.
+- **Unknown:** runtime lookup success and exact semantic names/contracts for methods `0x2110`, `0x21DC`, and `0x1D34`.

@@ -1108,3 +1108,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 ## AMI SMM buffer-validation protocol provider identified
 
 **Confirmed static provider:** `PiSmmCore` (FFS 228; PE32 SHA-256 `bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b`) calls SMST `SmmInstallProtocolInterface` at RVA `0x7A08`, passing GUID `DA473D7F-4B31-4D63-92B7-3D905EF84B84` at RVA `0xA1A0` and interface pointer `0xA678`. SMST provenance is supported by signature `SMST` at `0xA400` and initialization of global `0xA7A8`. Runtime call success remains unobserved. [Detailed provider analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+The installed PiSmmCore interface at `0xA678` has method `+0x10` pointing to `0x73BC`, which forwards to a range-overlap validator. The validator checks a caller buffer against 16-byte range descriptors and returns `EFI_ACCESS_DENIED` on overlap. Range-list initialization remains under investigation; see the [detailed provider report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

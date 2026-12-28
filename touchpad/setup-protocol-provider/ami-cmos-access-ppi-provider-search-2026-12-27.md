@@ -8272,3 +8272,25 @@ A separate earlier call at RVA `0x189B` uses SMST slot `+0xB0` with the same GUI
 - **Unknown:** interface method contract, the purpose of the possible uninstall call at `0x189B`, and the precise role of the protocol in the NVRAM update workflow.
 
 The previous section's `Unknown` provider status and proposed install-vs-locate check are superseded by this instruction-level result.
+## FlashDriverSmm protocol method is a one-shot interface handoff (2026-12-29)
+
+The uploaded disassembly around `0x1844` and data at `0x60A0` clarify the provider interface:
+
+- QWORD at `0x60A0` is `0x1844`; the installed interface has one method at offset `+0x00`.
+- GUID at `0x60A8` is adjacent data, not a second vtable entry.
+- Method `0x1844` takes an output pointer in `RCX`. It returns `EFI_ACCESS_DENIED` if global byte `0x67C8` is already nonzero and `EFI_INVALID_PARAMETER` for a NULL output pointer.
+- On the accepted path it obtains address `0x6B40`, sets `0x67C8=1`, and writes `0x6B40` to `*RCX`.
+- It calls SMST slot `+0xB0` with handle storage/global handle `0x67C0`, GUID pointer `0x60A8`, and interface pointer `0x60A0`. In `EFI_SMM_SYSTEM_TABLE2`, this is `SmmUninstallProtocolInterface`.
+- It returns `EFI_SUCCESS` without checking the uninstall call's returned status.
+
+This establishes a **one-shot handoff pattern** statically: the method returns a second object/interface pointer (`0x6B40`) and then attempts to uninstall the protocol through which the caller obtained it. The global flag prevents a second accepted handoff. Runtime execution has not been observed.
+
+The data at `0x60B8` begins a separate QWORD pointer table: `0x2188`, `0x2220`, `0x2294`, `0x230C`, and `0x23B0`. It is not the installed protocol's vtable; that vtable is at `0x60A0` and contains only `0x1844`. The role of the table and the object at `0x6B40` remains to be established.
+
+### Evidence status
+
+- **Confirmed (static):** installed interface at `0x60A0` has one method, `0x1844`.
+- **Confirmed (static):** method `0x1844` returns `0x6B40`, sets a one-shot flag, and calls `SmmUninstallProtocolInterface` using the same handle/GUID/interface tuple.
+- **Observed:** uninstall status is ignored; the accepted path returns `EFI_SUCCESS`.
+- **Strong inference:** this is a one-shot bootstrap/handoff protocol.
+- **Unknown:** structure/methods behind `0x6B40`, role of pointer table `0x60B8`, and runtime handoff execution.

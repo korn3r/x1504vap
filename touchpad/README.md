@@ -1135,3 +1135,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **Callback ABI detail:** `0x7CA8` receives the standard SMM dispatch arguments. It requires a non-NULL communication buffer and `CommBufferSize == 0x10`, but the visible handler does not read the 16 incoming bytes. Its state transitions use the global object at `0xA868`; the `0xC0000003` path separately calls `SmiManage` using the PiSmmCore allocation at `0xA858` as a GUID/communication envelope. The producer of that envelope and state values remains unknown. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**Second protocol discovered:** after `EFI_SMM_SW_DISPATCH2_PROTOCOL` arrives, callback `0x7EA8` also installs a separate custom protocol, GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`, interface `0xA690`. Its interface table exposes revision `1` and methods `0x7B58`, `0x7B94`, `0x7C2C`, `0x926C`, `0x93E0`. The GUID has no public identification yet; first three methods are partly understood, last two remain unanalysed. This is distinct from `AMI_SMM_BUFFER_VALIDATION_PROTOCOL`. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

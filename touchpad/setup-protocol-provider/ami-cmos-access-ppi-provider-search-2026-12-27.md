@@ -9149,3 +9149,17 @@ This strengthens the interpretation that `0x21DC` and `0x2110` are distinct requ
 - **Confirmed (static):** data-bearing path includes a subsequent chunked read/compare helper.
 - **Inferred:** the address-only and data-bearing paths represent different BiosGuard request classes.
 - **Unknown:** semantic names for record tags `0x55`, `0x14), `0x53), `0x11), and the hardware action performed by each request class.
+
+
+## Second FlashDriver image independently corroborates BiosGuard call ABI (2026-12-29)
+
+Consumer image: PE32+ SHA-256 `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1`.
+
+- Function `0x266C` constructs GUID `17565311-4B71-4340-88AA-DC9F4422E53A` and locates it with `SMST.SmmLocateProtocol` through SMST slot `+0xD0`, storing the result at global `0x67E8).
+- Function `0x26DC` follows the same address-only sequence as FlashUcAcmSmm: calls optional interface slot `+0x08` with the normalized address at `0x27BD`, then calls slot `+0x10` at `0x27CC) to finalize. A failed finalization retries the pair.
+- Function `0x28D4` follows the data-bearing sequence: calls slot `+0x00` at `0x298D` with `RCX=interface`, `RDX=target address`, `R8D=*length`, and `R9=source pointer`; then calls slot `+0x10` at `0x29A0). A failed finalization retries the data-bearing call and finalization.
+- Both wrappers check the optional interface first and use a separate selected-backend interface at global `0x6818` as fallback when the optional protocol is unavailable. The optional protocol pointer is at `0x67E8`; the selected backend pointer is distinct.
+
+This second FlashDriver binary independently confirms that the BiosGuard interface has two distinct request entry points (`+0` data-bearing and `+8` address-only), both followed by `+0x10) finalization. It does not resolve the semantic meaning of the encoded record tags.
+
+**Evidence:** static disassembly only; provider installation, protocol lookup success, and hardware operation execution have not been observed at runtime.

@@ -298,3 +298,38 @@ In the complete disassembly range `0x1645–0x180C`, it contains no immediate ma
 **Unknown:** whether the non-NULL call site at `0x050B` is reached in a given boot, what address is present in that stack frame at runtime, whether the NULL fallback call sees flag `0x08` set, and the final bytes stored at runtime. The data value is therefore not a stable firmware constant; it depends on call path and runtime addresses/state.
 
 **Important correction to the preceding section:** do not describe the +0xB6 operation solely as a context-pointer write. The non-NULL call path writes a stack address; the NULL path may write the context pointer or zero according to flag `0x08`.
+
+
+
+## PEI notification callback and second four-byte writer call site (2026-12-28)
+
+A scan of the committed CmosPei `.data.bin` found a relocated code pointer to RVA `0x04B5`:
+
+- `.data.bin` offset `0x88` (data RVA `0x1D28`) contains `0xFFCF2565`, which resolves to TE image RVA `0x04B5` using ImageBase `0xFFCF20B0`.
+- The preceding two DWORDs at data RVA `0x1D20` and `0x1D24` are `0x80000020` and `0xFFCF3D60`.
+- `0xFFCF3D60` resolves to the GUID bytes at `.data.bin` offset `0x10`: `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- The record has the three-field shape `Flags, Guid pointer, Callback pointer`, consistent with a PEI notification descriptor. The exact interpretation of flag value `0x80000020` has not been independently validated.
+
+### Callback behavior at RVA 0x04B5
+
+The first stack argument at `[EBP+8]` is used as a PEI Services table:
+
+- It loads the first DWORD as the service-table pointer and calls the function at offset `+0x20`, passing GUID `0xFFCF3D70`, instance 0, NULL descriptor output, and a pointer to a local interface variable.
+- The GUID at `0xFFCF3D70` resolves to `CCBF2786-CD6C-4308-BDFA-625870CEBF81` (`.data.bin` offset `0x20`).
+- The call shape matches `EFI_PEI_SERVICES.LocatePpi` (PEI Services table offset `+0x20`).
+- If lookup succeeds and the preceding gate check passes, the callback stores its incoming `EDI` value through the returned interface's first DWORD, then calls interface method `+0xB6` with the address of the local variable that holds the returned interface pointer.
+- Method `+0xB6 -> 0x0976` treats this argument as a DWORD value and does not dereference it. The value serialized to logical selectors `0x42–0x45` is therefore the stack address of that local variable.
+
+Before the LocatePpi call, `0x04B5` executes `SIDT`, reads the IDT base, then loads a DWORD from `IDT_base - 4` and calls the method at offset `+0x28` of the interface found there. It passes a local output pointer and checks the returned status/value against `0x11`. The identity and purpose of this precondition interface remain unknown; do not conflate it with the PEI Services table passed as the callback's first argument.
+
+**Confirmed (static):** the data record at RVA `0x1D20` points to function `0x04B5` and GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, in a layout consistent with a PEI notification descriptor. The callback uses its first argument as PEI Services and performs `LocatePpi` for `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. On the successful path it invokes the returned interface's `+0xB6` method with a local stack address as the DWORD payload.
+
+**Unknown:** where/how the notification descriptor is registered, the exact semantics of its flag value, whether the callback fires on this machine, the meaning of the PPI GUIDs, and the identity of the interface pointer recovered from `IDT_base - 4`.
+
+### Consequence for CMOS record interpretation
+
+The +0xB6 writer has two distinct callers:
+- Main PEI routine `0x0617`: passes NULL, causing fallback to the context-dependent value returned by `+0x24`.
+- Callback `0x04B5`: after its precondition and LocatePpi succeed, passes the address of a local PPI-output variable as a DWORD value.
+
+Both paths write selectors `0x42–0x45` directly through the CmosPei CMOS dispatcher, mapping to physical CMOS indexes `0xC2–0xC5`. This is a path-dependent record, not a single constant or necessarily a persistent pointer to the returned PPI.

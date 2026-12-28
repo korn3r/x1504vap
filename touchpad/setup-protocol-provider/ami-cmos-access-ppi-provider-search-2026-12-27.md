@@ -7131,3 +7131,29 @@ This matches the role of an SMM buffer-validation protocol. Method names are not
 - Exact public method names and the policy meaning of method `+0x08`.
 
 **Conclusion:** PiSmmCore is the provider/installer of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID` in the inspected X1504VAP.315 image. This resolves the provider identity statically; it does not by itself prove runtime installation success.
+
+
+## Additional SMM install-call audit: AsusDxeSmmNvram (2026-12-29)
+
+**Result: observed genuine SMST protocol installation; installed GUID is not the AMI buffer-validation protocol.**
+
+Source: `FW_DUMP/asus-smm-analysis-archive/collected-bios315/AsusDxeSmmNvram/disassembly.asm` (source blob SHA-256 recorded in the archive manifest; Git blob SHA at audit time: `baa7e141239e30a0ed5b7dcd77bd693e03da1a4d`).
+
+At RVA `0x179A`, the module calls `QWORD PTR [RAX+0xA8]` with the following arguments prepared immediately beforehand:
+
+- `RCX = &stack_handle` at `[RSP+0x30]`;
+- `RDX = 0x7050`, a pointer to a 16-byte GUID object;
+- `R8 = 0` (interface type);
+- `R9 = 0x70F0`, the interface pointer.
+
+The table pointer loaded from global `0x8040` is the module's SMM System Table pointer, not EFI Boot Services: the same global is used at RVAs `0x1602`, `0x163E`, `0x1690` and other sites for `SMST.SmmLocateProtocol` at slot `+0xD0), and for additional SMM services at slots `+0xC0`, `+0x50`, and `+0x58`. Therefore the call at `0x179A` is classified as `SMST.SmmInstallProtocolInterface`.
+
+The 16 bytes at RVA `0x7050` are:
+
+```
+41 0f a1 40 f6 85 4a 86 1c e1 d9 1c f4 ad bb 0a
+```
+
+EFI GUID decoding: `40A10F41-F685-864A-1CE1-D91CF4ADBB0A`. This differs from target `DA473D7F-4B31-4D63-92B7-3D905EF84B84`.
+
+**Evidence boundary:** this confirms a static installation call and its GUID argument. It does not establish runtime success. This module's audited install site is not the provider of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`.

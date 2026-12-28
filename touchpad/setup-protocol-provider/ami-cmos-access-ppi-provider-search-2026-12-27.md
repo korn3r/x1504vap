@@ -7609,3 +7609,37 @@ A complete direct-reference scan of this PiSmmCore disassembly found no `CALL` o
 - **Observed negative:** there are no direct in-image `CALL`/`JMP` references to the three analyzed method/helper entry points.
 - **Inferred from standard UEFI ABI:** `RCX` is the interface `This` pointer when `0x926C` is invoked as a protocol method; external call-site evidence is still missing.
 - **Unknown:** the text key's semantic vocabulary, the meaning/units of the associated TSC-derived values, and the identity of any external consumer of GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`.
+
+
+
+## Buffer accessor and write-provenance audit (2026-12-29)
+
+### Private protocol method `0x7B58` exposes the internal SMI envelope allocation
+
+The first function pointer in the private interface at `0xA690 + 0x08` targets `0x7B58`. It requires non-NULL output pointers in `RDX` and `R8`, reads global `0xA858`, and returns:
+
+- `*(UINT64 *)RDX = 0xA858` (the allocation base);
+- `*(UINT32 *)R8 = 0xA870` (the allocation size, `0x20000` bytes).
+
+This makes the PiSmmCore-owned 128-KiB allocation explicitly discoverable by a caller that can locate and invoke private protocol `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`. The method's public semantic name is unknown, but its pointer/size output behavior is directly visible.
+
+### No in-image payload writer found
+
+A complete reference audit of global `0xA858` in the PiSmmCore disassembly found reads in the range/state validation and SMI callback paths, initialization by the page-allocation call, and a global-pointer clear during cleanup. No instruction in this image writes a GUID or payload into the memory pointed to by `0xA858`. The `SmiManage` call uses this allocation as a dispatch envelope:
+
+- bytes `+0x00..+0x0F`: `HandlerType` GUID pointer;
+- `+0x10..+0x17`: `CommBufferSize` (64-bit value);
+- `+0x18...`: communication-buffer contents.
+
+The method `0x7B58` returns the allocation base and size, so an external holder of the private protocol interface is a plausible producer of the envelope. This is an **inference**, not a confirmed consumer or write path: no external caller has yet been identified, and another pointer-sharing mechanism remains possible.
+
+### Reference-scope result
+
+In this PiSmmCore image, globals `0xA888`, `0xA890`, and `0xA898` are accessed by the private record-registry initialization and its methods. The allocation base `0xA858` is not used as a source of initialized payload bytes by any in-image store found in the complete disassembly. Runtime content and external writer remain **Unknown**.
+
+Evidence classification:
+- **Confirmed:** private method `0x7B58` returns allocation base `0xA858` and 32-bit size `0xA870` through caller output pointers.
+- **Confirmed:** PiSmmCore's `SmiManage` call interprets that allocation as a GUID / size / CommBuffer envelope at offsets `0x00`, `0x10`, and `0x18`.
+- **Observed negative:** no in-image store populating the pointed-to GUID or payload was found in the complete PiSmmCore disassembly.
+- **Inferred:** a consumer of the private protocol may obtain the allocation through `0x7B58` and populate the envelope before the `0xC0000003` SMI path calls `SmiManage`.
+- **Unknown:** which module locates the private protocol, who writes the envelope, and what handler GUID / communication payload are used at runtime.

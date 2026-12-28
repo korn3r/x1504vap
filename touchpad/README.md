@@ -1021,3 +1021,8 @@ The EndOfPei caller passes `[EBP-0x4]` to +0xB6 using `PUSH [EBP-0x4]`, which pu
 ### ASUS SMM CMOS cross-check for the CmosPei pointer record (2026-12-28)
 
 The reviewed AsusWmiAtkDxeSmmCoreBin helper at RVA 0x13BC accesses RTC CMOS indexes 0x09 and 0x08 through ports 0x70/0x71 in its relevant branches. It does not show access to indexes 0xC2-0xC5 and is not evidence of a consumer for the CmosPei object pointer stored there. The external consumer remains Unknown; this negative result is limited to helper 0x13BC. See the SMM cross-check section in `setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.
+
+
+### ASUS SMM consumer search update (2026-12-29)
+
+Reviewed `AsusSmmService.asm` and `PchSmiDispatcher.asm` in the SMM archive. AsusSmmService's identified port-input sites use DX=0x1808, not CMOS ports 0x70/0x71. PchSmiDispatcher uses a base from global 0x8EBC plus PCH register offsets (including 0x04, 0x34, 0x6C, 0x7C); the reviewed paths do not implement the CmosPei RTC selector protocol or access CMOS C2-C5. The previously checked AsusWmiAtkDxeSmmCoreBin helper 0x13BC reads RTC indexes 0x09/0x08 only. No SMM consumer for the CmosPei pointer record has been identified; this is a bounded static negative result, not proof that no other SMM module or indirect path consumes it. Details in `setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`.

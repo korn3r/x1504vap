@@ -1,0 +1,50 @@
+{
+  "sha256": "da6e1a09ba4964a914250edcf56b086df1b978d57c3b666ae95d7d2a5772d237",
+  "size": 4351136,
+  "format": "PE",
+  "source_path": "09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/4 88F510A1-07BD-4700-A497-965210ABE89F/1 Volume image section/0 33C702B0-459E-4AB8-9014-493B9A99BF26/4 RtkFmacDriver/body.bin",
+  "source_offset": 4,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 200,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 728,
+    "image_base": 0,
+    "entry_point_va": 728
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 672,
+      "raw_size": 1671680
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 1672352,
+      "raw_size": 2608896
+    },
+    {
+      "name": "",
+      "raw_pointer": 4281248,
+      "raw_size": 47392
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 4328640,
+      "raw_size": 16160
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 4344800,
+      "raw_size": 6336
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

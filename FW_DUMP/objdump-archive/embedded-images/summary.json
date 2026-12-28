@@ -1,0 +1,24 @@
+{
+  "source_root": "x1504vap315-all-extract",
+  "candidate_report": "FW_DUMP/objdump-archive/audit-other/other-signature-candidates.jsonl",
+  "exporter_version": "1.2",
+  "statistics": {
+    "candidate_files": 661,
+    "candidate_images": 1747,
+    "carved": 280,
+    "deduplicated": 1467,
+    "invalid": 0,
+    "disassembly_ok": 280,
+    "disassembly_partial": 0,
+    "disassembly_failed": 0
+  },
+  "unique_embedded_image_objects": 545,
+  "errors": 0,
+  "limitations": [
+    "Candidate offsets come from a signature and structural scan, then are parsed again.",
+    "PE extent is estimated from headers and section raw ranges; overlay data is not included.",
+    "TE extent is estimated from the TE header and valid section raw ranges.",
+    "Embedded candidates may overlap or be nested; review source offsets and hashes.",
+    "Disassembly of non-code sections may look like instructions and is not proof of executable content."
+  ]
+}

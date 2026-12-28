@@ -1141,3 +1141,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **Private protocol methods `0x926C`/`0x93E0`:** `0x926C` creates a private `APPE`-signature record of size `0x44`, keyed by a 32-byte descriptor and owner/context; it rejects duplicates and maintains a dynamically growing record array. `0x93E0` validates such a record and stores an associated value at `+0x3C` (or a helper-provided fallback). Internal helper `0x941C` updates per-record accumulated state. The descriptor and value semantics remain unknown. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**TSC analysis:** PiSmmCore helper `0x10F0` is `RDTSC`, not a UEFI timer. Private-record method `0x93E0` stores a TSC reading when its value argument is zero. Helper `0x941C` uses the same fallback and accumulates the absolute difference into record `+0x2C`, incrementing `+0x34`; its direct in-image call sites were not found, and it is not in the five-entry protocol vtable. A repository code search did not locate a consumer of private GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`; consumer remains unconfirmed. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

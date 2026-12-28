@@ -9065,3 +9065,33 @@ It advances the same record counter `0x4848). It does not copy a data payload or
 - **Confirmed (static):** FlashDriver passes an address to `0x21DC`; the method records the address followed by constants `0x14` and `0xF00B0`.
 - **Inferred:** these methods construct a command/operation description plus associated data for later processing by BiosGuardServices' AP rendezvous/finalization method `0x1D34`.
 - **Unknown:** exact record grammar, meaning of each tag, and the downstream hardware action triggered by the resulting sequence.
+
+
+## BiosGuardServices finalization consumes the staged record stream (2026-12-29)
+
+Further disassembly of method `0x1D34` clarifies how methods `0x2110` and `0x21DC` feed the AP rendezvous.
+
+### Final record-stream assembly
+
+For the normal FlashDriver path (`DL=0`):
+1. Method `0x1D34` appends a QWORD terminator `0xFF` to the record array at `object 0x18920 + 0x30 + index*8`, then increments the 16-bit record index `0x4848`.
+2. It computes the serialized record-list byte length as `(record_index_after_terminator * 8)` and stores that value at `[record_object+0x1C]`.
+3. It reads staged data length from `[record_object+0x20]`. If nonzero, it appends the staged payload from fixed buffer `0x4860` to the end of the record-list area, at `record_object + 0x30 + (record_index_after_terminator + 6)*8`. The combined layout is therefore a record header/list followed by the staged data bytes.
+4. It places two tagged pointers into the provider interface object:
+   - `[interface+0x30] = pointer_to_staged_payload_area | 0x0300000000000000`
+   - `[interface+0x38] = pointer_to_record_list_end_or_payload_start | 0x0400000000000000`
+   The actual low pointer bits derive from globals `0x188E8` and the computed append location; the high-byte tags are literal constants.
+5. It invokes `SmmStartupThisAp` for each non-current CPU, passing the containing object base (`interface-0x10)) as the AP procedure argument. It then invokes the same callback `0x1BBC` locally on the BSP.
+6. The AP callback writes `object+0x28` to MSR `0x115`, clears MSR `0x116`, and in one branch reads MSR `0x115` back into `object+0x58`. The method then waits for the shared rendezvous state and reads result/status from `[interface+0x48]`.
+
+### Important distinction between object fields and serialized stream
+
+The AP callback's MSR write uses `object+0x28`, which is a constructor-populated resource/context pointer. It does **not** directly pass the record-array pointer `0x18920` or the staging buffer `0x4860) as the MSR operand. The serialized stream is instead referenced through tagged pointers at interface/object fields `+0x30) and `+0x38). The exact hardware interpretation of these tagged fields is not yet known.
+
+### Evidence classification
+
+- **Confirmed (static):** method `0x1D34` appends terminator `0xFF`, records serialized list length, and appends staged bytes after the record list.
+- **Confirmed (static):** method stores tagged pointers with high-byte constants `0x03` and `0x04` in interface fields `+0x30) and `+0x38`.
+- **Confirmed (static):** AP callback writes the constructor-populated pointer at object `+0x28` to MSR `0x115`; this is distinct from the record-list and staged-payload pointers.
+- **Inferred:** the combined record list plus payload is a BiosGuard command/request structure prepared for a hardware-facing SMM rendezvous.
+- **Unknown:** exact interpretation of tags `0x03/0x04`, the hardware meaning of MSRs `0x115/0x116`, and the operation ultimately performed by the processor/platform.

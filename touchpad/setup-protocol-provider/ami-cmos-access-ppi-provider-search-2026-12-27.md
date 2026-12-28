@@ -7997,3 +7997,55 @@ This is direct static install-call evidence, not merely a raw GUID hit or a `Smm
 - The raw GUID occurrences in enclosing firmware-volume/container files are not independent provider evidence. The PE32 callsite above is the decisive provider evidence.
 
 The protocol-provider search can now treat `NvramSmm` as the confirmed static provider. Next work should recover the interface table at `0x118D8`, map its methods, and compare the callers in `ReFlashSmm` and `SmiFlash` against those methods.
+
+
+## NvramSmm NVRAM-update protocol interface table and initial method trace (2026-12-29)
+
+The provider interface passed to SmmInstallProtocolInterface at RVA 0x7641 is the table at RVA 0x118D8.
+
+### Interface table
+
+Raw QWORDs from .data at RVA 0x118D8:
+
+| Interface offset | QWORD | Interpretation |
+|---|---:|---|
+| +0x00 | 0x6340 | Method 0 |
+| +0x08 | 0x645C | Method 1 |
+| +0x10 | 0x0 | NULL |
+
+The table therefore exposes two non-NULL methods followed by a NULL entry. This is the table passed as the interface pointer in the confirmed install call; the method addresses are image RVAs.
+
+### Method 0 — RVA 0x6340 (partial trace)
+
+Observed x64 entry-register use:
+- RDX is saved in R10 and must be non-NULL.
+- R8 is saved in R11 and must be non-NULL.
+- R9B is saved in BL and acts as a conditional flag.
+- A global object pointer is loaded from 0x18220.
+
+If R9B != 0 and R8 != QWORD PTR [global_0x18220 + 8], the method returns EFI_UNSUPPORTED (0x8000000000000004). Otherwise it calls helper 0x8508 with the original RDX pointer. The helper is called twice on the successful path; its returned value is used in a size/offset calculation. The method then builds a local context containing the original RDX, original R8, a byte from [global_0x18220 + 0x38], and the calculated value; it passes that context through helpers 0x81A0, 0x5EDC, and 0x4148. If the final result is nonnegative and R9B is nonzero, it also calls 0x479C.
+
+Visible error exits include EFI_INVALID_PARAMETER for NULL RDX or R8; EFI_UNSUPPORTED for the conditional R8 mismatch; and EFI_NOT_FOUND (0x800000000000000E) when helper 0x8508 reports failure or the derived size check fails.
+
+The method's high-level operation and exact argument contract are not yet established. Do not label it as a specific NVRAM read/write operation until helpers 0x8508, 0x81A0, 0x5EDC, 0x4148, and 0x479C are traced.
+
+### Method 1 — RVA 0x645C (initial observation only)
+
+The inspected entry begins by checking that the global object at 0x18220 has a field at +0x40 equal to pointer 0x17EC0; otherwise it returns EFI_UNSUPPORTED (0x8000000000000003). It saves the original RDX, R8, and R9 arguments, requires non-NULL R9, and validates arithmetic/range relationships among the three values and globals at 0x11350 and 0x11358. It then uses helper 0x70D8 and a dynamically managed data structure.
+
+This is only a partial trace: the disassembly examined so far ends at RVA 0x656E, while the method continues to RVA 0x6830. No public method name or high-level semantic label is assigned.
+
+### Separate table at RVA 0x118F0
+
+The data at 0x118F0 is not part of the two-method interface table at 0x118D8. Function 0x3918 passes 0x118F0 to helper 0x38A8, which iterates 16-byte entries and tests their first QWORD for a NULL slot. Treat this as a separate registry/table until its entry schema is recovered.
+
+### Current evidence status
+
+- Confirmed: NvramSmm statically installs GUID F3224A5E-17A3-47C2-A38B-481456863C74 with interface pointer 0x118D8.
+- Confirmed: the interface table contains method pointers 0x6340, 0x645C, then NULL.
+- Observed: method 0x6340 validates pointer arguments and a conditional global-pointer match, then delegates through several internal helpers.
+- Observed: method 0x645C validates global state and input ranges before entering a longer data-management path.
+- Unknown: exact public method signatures, method names, data structure schemas, and NVRAM operation semantics.
+- Unknown: runtime protocol installation success and runtime method invocation.
+
+Next: finish method 0x645C through 0x6830, then trace the helper chain of method 0x6340 and the callsites in ReFlashSmm / SmiFlash.

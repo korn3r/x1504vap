@@ -9442,3 +9442,21 @@ All six slots in the provider's table at RVA `0xA1B8` are therefore referenced b
 - **Unknown:** runtime protocol availability, notification delivery, which request selectors are issued on this platform, and the semantic meaning of each method/request structure.
 - **Unknown:** identity and method contract of the separate interface at global `0x8FF8`.
 
+
+
+## Ofbd callback-chain placement (2026-12-29)
+
+The handler at RVA `0x243C` is invoked from a callback-dispatch loop in the function around RVA `0x17A2`:
+
+- The caller checks global interface pointer `0x8FF8`; if NULL, it skips the dispatch path.
+- It calls the first method of that interface with `RCX=RBX`; a negative status skips the callback loop.
+- It then loads the handler address `0x243C` into `RAX`.
+- The loop loads callback pointers from a table rooted at RVA `0x8380), indexed by `RSI*8`. A non-NULL entry is called indirectly with `RCX=RBX` and `RDX=&[RBP+0x30]`.
+- After each callback, `RSI) advances by `R15`; the loop continues until a NULL callback pointer is encountered.
+- The shown code therefore places the BiosGuard dispatcher in an OFBD callback sequence rather than invoking it as a standalone entry point.
+
+Evidence classification:
+- **Confirmed:** RVA `0x243C` is loaded as a callback function pointer in the loop.
+- **Observed:** callback entries are read from the table at RVA `0x8380`; the call arguments are `RBX` and the address `[RBP+0x30]`.
+- **Unknown:** the complete table contents, which callbacks precede/follow `0x243C`, the identity/semantics of the interface at `0x8FF8), and the upstream producer of the request structures.
+- **Not established:** runtime execution of this callback loop or any particular selector value on the target machine.

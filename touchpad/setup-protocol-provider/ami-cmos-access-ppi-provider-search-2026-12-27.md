@@ -7669,3 +7669,23 @@ Evidence classification:
 - **Confirmed:** exact 16-byte GUID occurrences are reported in the listed PE32 image-section bodies by the user's firmware scan.
 - **Observed:** further matches occur in enclosing compressed/volume representations; these are not independent module hits.
 - **Unknown:** whether any candidate module locates or calls the private protocol, and whether the GUID bytes are active protocol references rather than inert data.
+
+
+## Cross-module consumers of the private protocol GUID
+
+**Confirmed static references:** the private GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` is not limited to PiSmmCore. Six additional SMM PE images contain a direct RIP-relative address reference to the GUID and pass its address as the first argument to a call through the SMM System Table slot `+0xD0` (identified here as `SmmLocateProtocol`). In each case `EDX=0` (NULL registration argument) and `R8` points to storage for the returned interface pointer.
+
+| Module | GUID address (image VA) | Locate call RVA | Evidence |
+|---|---:|---:|---|
+| OA3_SMM | `0x2020` | `0x1550` | `lea rcx,[rip+0xad0] # 0x2020`; `xor edx,edx`; `lea r8,[rax+0x18]`; `call [rax+0xd0]` |
+| SmiVariable | `0x3050` | `0x16CF` | `lea rcx,[rip+0x19b7] # 0x3050`; `xor edx,edx`; `call [rax+0xd0]` |
+| Ofbd | `0x80C0` | `0x1953` | `lea rcx,[rip+0x676d] # 0x80c0`; `xor edx,edx`; `call [rax+0xd0]` |
+| SmbiosDmiEdit | `0x6060` | `0x194D` | `lea rcx,[rip+0x4713] # 0x6060`; `xor edx,edx`; `call [rax+0xd0]` |
+| SmiFlash | `0x9180` | `0x2C0C` | `lea rcx,[rip+0x6574] # 0x9180`; `xor edx,edx`; `call [rax+0xd0]` |
+| AsusSmmService | `0x2070` | `0x1997` | `lea rcx,[rip+0x6d9] # 0x2070`; `xor edx,edx`; `call [rax+0xd0]` |
+
+**Interpretation:** these are confirmed `SmmLocateProtocol` call sites for the private GUID, not merely inert copies of its 16 bytes. Therefore the protocol has multiple firmware-side consumers/callers in this image set. This materially changes the earlier negative result from repository-wide text search: that search did not cover or recognize these binary references.
+
+**Not yet established:** successful runtime lookup, which modules receive a non-NULL interface, which vtable methods they call, and the semantic meaning of the interface. A locate call can fail; inspect each caller's status test and subsequent use of its output storage before assigning method-level behavior.
+
+Source files added under `touchpad/ca4148b9-guid-context/`: `OA3_SMM.asm`, `SmiVariable.asm`, `Ofbd.asm`, `SmbiosDmiEdit.asm`, `SmiFlash.asm`, and `AsusSmmService.asm`, together with their section maps. The GUID addresses above are image virtual addresses reported by the PE disassembly, not file offsets.

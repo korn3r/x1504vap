@@ -1076,3 +1076,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **Additional AMI buffer-validation consumers (2026-12-29):** Static callsite review confirms `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID` (`DA473D7F-4B31-4D63-92B7-3D905EF84B84`) is located by five SMM modules: CmosSmm (`0x144E`, GUID RVA `0x4050`), AsusSmmService (`0x1562`, RVA `0x2050`), AsusWmiToProtocol (`0x144E`, RVA `0x2050`), AsusWMIMethod (`0x1457`, RVA `0x2060`), and AsusWmiAtkDxeSmmCoreBin (`0x167B`, RVA `0x2010`). These are consumers; provider not yet identified. See detailed report for output-pointer globals and local evidence.
+
+
+**Further AMI buffer-validation consumers (2026-12-29):** Exact-GUID search found three additional SMM consumers: FirmwarePerformanceSmm (GUID RVA `0x2010`, `SmmLocateProtocol` at `0x1268`), SmmLockBox (RVA `0x2050`, call `0x1336`), and SmmTcgStorageSec (RVA `0x6080`, call `0x1366`). Each uses SMST `+0xD0` (`SmmLocateProtocol`), not `+0xA8` (`SmmInstallProtocolInterface`). Current consumer inventory is eight modules; provider remains unidentified. This is a bounded negative search result, not proof of absence. See detailed report.

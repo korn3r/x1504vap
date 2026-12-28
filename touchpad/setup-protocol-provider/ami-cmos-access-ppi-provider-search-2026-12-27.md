@@ -8431,3 +8431,17 @@ Further decoding of `.data` and the callback code refined the `0x4740` result:
 - Unknown: which selector wins on this laptop at runtime; whether alternate callbacks publish other backend tables; exact chip identity and whether the backend performs SPI read/program/erase operations.
 
 Next: inspect methods in table `0x6110` (starting `0x2BBC`, `0x29F8`, `0x2820`, `0x2A18`) and finish selector bodies `0x5A08`, `0x50BC`, `0x4E70` to identify supported controllers and backend operation semantics.
+
+### 0x6110 is an adapter over a second backend pointer (2026-12-29 correction)
+
+Inspection of the methods referenced by the table at `0x6110` shows that this table is not necessarily the hardware backend itself:
+
+- The first method `0x2BBC` tail-jumps through `[0x6818]` at offset `+0x00`.
+- Methods `0x2BC8`, `0x2C10`, `0x2C58`, `0x2C7C`, and `0x2CA0` forward to offsets `+0x20`, `+0x28`, `+0x30`, `+0x38`, and `+0x40` of the interface at `0x6818`, after calling helper `0x27B0` where applicable.
+- `0x29F8` and `0x2820` implement a more involved address/range and page-operation path using global interfaces at `0x6808` and `0x6818`, plus helper routines `0x36B0`, `0x2F38`, and `0x2E68`.
+- The method table at `0x6110` therefore acts as an adapter/validation layer that forwards into a second interface at `0x6818`; it should not be described as the final chipset backend.
+- The selector `0x2720` attempts to populate `0x6818` by iterating the secondary selector list at `0x62C8` (callbacks `0x5A08`, `0x50BC`, `0x4E70`). If an underlying interface becomes available and the MSR capability checks pass, it publishes the adapter table `0x6110` into the outer output pointer `0x6898`.
+- Because `0x4740` also iterates the same selector callbacks at top level with `RDX=&0x6898`, the three hardware/configuration selectors may also publish a direct implementation into `0x6898` when the adapter path is not selected. Exact fallback precedence and runtime selection are not known.
+- The table at `0x6110` has at least nine forwarding slots through offset `+0x40`; the QWORD at `0x6158` points to `0x2490`, a tiny `ret 0` stub. Do not assign a public interface size or name until all callers and registration paths are checked.
+
+Updated interpretation: there are two levels of selection/state (`0x6818` underlying interface and `0x6898` outer service interface), with `0x6110` as a statically visible adapter candidate. The actual provider and semantics of the low-level interface remain unknown.

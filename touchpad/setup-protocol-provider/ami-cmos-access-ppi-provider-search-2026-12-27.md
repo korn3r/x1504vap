@@ -7789,3 +7789,48 @@ The `SmiFlash` image contains a separate `SMST.SmiHandlerRegister` call:
 This is a relevant lead because PiSmmCore's `0x7CA8` callback calls `SMST.SmiManage` with the GUID pointer at the start of its internal 128-KiB envelope. If the GUID at SmiFlash VA `0x9220` matches the GUID written into that envelope by a caller, `SmiManage` could dispatch to SmiFlash callback `0x23C8`.
 
 **Not yet confirmed:** the 16 bytes at SmiFlash VA `0x9220` have not yet been decoded in the current evidence set, and have not been compared with any runtime or caller-populated envelope. Do not identify callback `0x23C8` as the PiSmmCore `SmiManage` target until the GUID bytes match. This is a static candidate only.
+
+
+## Confirmed DXE-side EFI_SMM_COMMUNICATION_PROTOCOL client for SmiFlash
+
+The earlier SmiFlash HandlerType candidate is now tied to a concrete DXE-side communication client.
+
+### GUID match
+
+The 16 bytes at SmiFlash VA `0x9220` are:
+
+`A5 27 EE 50 CD 98 2E 4F 91 4D AA 39 9B 1D 3D 71`
+
+EFI_GUID decoding gives:
+
+`50EE27A5-CD98-4F2E-914D-AA399B1D3D71`
+
+A separate image, `AsusFmpWrapper`, contains the same GUID as four immediate DWORDs in its code at RVA `0x4DD–0x4FA`. It builds a buffer with:
+- offset `+0x00`: the 16-byte GUID above;
+- offset `+0x10`: 64-bit message length `0x19`;
+- offset `+0x18`: one byte copied from the caller's `CL` argument.
+
+The buffer is allocated as `EfiRuntimeServicesData` (MemoryType 6), zeroed for `0x19` bytes, populated with the GUID, length, and one-byte payload, then passed to the first method of a located protocol interface.
+
+### Communication protocol identity
+
+At RVA `0x530`, `AsusFmpWrapper` calls the boot-services table method at offset `+0x140` with:
+- `RCX = &GUID[0xDA0]`
+- `RDX = NULL`
+- `R8 = &interface_output`
+
+The 16 bytes at `0xDA0` are:
+
+`E2 D8 8E C6 C6 9D BD 4C 9D 94 DB 65 AC C5 C3 32`
+
+They decode to `C68ED8E2-9DC6-4CBD-9D94-DB65ACC5C332`, the `EFI_SMM_COMMUNICATION_PROTOCOL_GUID`. The first method of the returned interface is then called at RVA `0x58E`, with the constructed GUID/length/payload buffer and a pointer to its size. This is the `Communicate()` call pattern.
+
+### Conclusion and limits
+
+**Confirmed statically:** `AsusFmpWrapper` is a client of `EFI_SMM_COMMUNICATION_PROTOCOL` and constructs a communication message addressed to SmiFlash's registered HandlerType GUID `50EE27A5-CD98-4F2E-914D-AA399B1D3D71`. The message length is `0x19`, with a one-byte payload following the 24-byte communication header.
+
+This makes `AsusFmpWrapper -> EFI_SMM_COMMUNICATION_PROTOCOL -> SmiFlash HandlerType` a confirmed static communication path at the client side and registration side. Runtime delivery is not observed.
+
+The PiSmmCore `0x7CA8` callback's internal `SmiManage` envelope uses the same structural layout (HandlerType GUID at base, size at `+0x10`, payload at `+0x18`), but the current static evidence does **not** prove that this particular `AsusFmpWrapper` buffer is copied into PiSmmCore's allocation at `0xA858`, nor that the `0x7CA8` callback is the transport path used by `EFI_SMM_COMMUNICATION_PROTOCOL`. Keep those as separate mechanisms until call/data-flow evidence connects them.
+
+Source object: `FW_DUMP/objdump-archive/objects/4b00edd8a31535426a387549963c3ec9e30459e48723b04cdf6e02abb50d3348/disassembly.asm`; source image path in metadata identifies `08 -- FV_MAIN_WRAPPER.dump/.../172 AsusFmpWrapper/1 PE32 image section/body.bin`.

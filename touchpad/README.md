@@ -1204,3 +1204,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **NvramSmm protocol interface recovered (2026-12-29):** The confirmed F3224A5E-17A3-47C2-A38B-481456863C74 provider passes interface table 0x118D8, containing methods at RVAs 0x6340 and 0x645C, followed by NULL. Method 0x6340 has a partial argument-validation/helper trace; method 0x645C has an initial global-state/range-validation trace. Their public names and high-level NVRAM semantics remain unknown. The separate table at 0x118F0 is not part of the interface vtable. [Detailed method evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvramsmm-nvram-update-protocol-interface-table-and-initial-method-trace-2026-12-29).
+
+
+**EFI_STATUS correction (2026-12-29):** In NvramSmm method 0, status 0x8000000000000004 is EFI_BAD_BUFFER_SIZE and 0x800000000000000A is EFI_VOLUME_CORRUPTED. Earlier method-0 labels EFI_UNSUPPORTED / EFI_NOT_FOUND are retracted. Method 1's 0x8000000000000003 is EFI_UNSUPPORTED. [Correction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-efi-status-names-in-nvramsmm-method-0-2026-12-29).

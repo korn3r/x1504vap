@@ -1052,3 +1052,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **CmosSmm callback flags (2026-12-29):** initializer 0x1CC4 runs callbacks at arrays 0x4110 (0x33C4: CMOS 0x8D bit 7 -> flag 0x80000), 0x40E0 (0x33DC: NULL-guarded MonotonicCounter probe -> flag 0x10 cleared on this path), 0x4100 and 0x4120 (both 0x3478: unconditional true -> flags 0x10000 and 0x20000). It then sets 0x40000 and calls 0x2794, which processes array 0x40F0 / callback 0x3128. That callback reads byte at MMIO 0xFE001024 and returns 1 if bit 2 is clear; 0x2794 clears flag 0x1000 on true, or sets flags 0x1000 and 0x80 on false. The register/bit semantics and runtime value remain Unknown. These are statically derived paths, not runtime observations.
+
+
+**CmosSmm helper address correction (2026-12-29):** 0x2794 does not call 0x2FCC. It processes callback 0x3128 (MMIO 0xFE001024 bit 2): when bit 2 is clear it clears flag 0x1000; when set it sets flags 0x1000 and 0x80. The initial callback/cleanup target 0x2FC8 is only a `ret 0` no-op stub. Adjacent 0x2FCC is a separate address-in-range predicate over a global 0x20-byte-stride table; its caller is 0x3040, which selects an indirect method based on the predicate. Runtime MMIO and table values remain unknown. See the detailed report for instruction-level evidence.

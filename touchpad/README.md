@@ -1168,3 +1168,6 @@ The five callers `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, and `SmiFlas
 
 
 **State readiness clarification:** `0x7A3C` returns success only when the validated state status is `0xC0000004`; otherwise it returns `EFI_NOT_READY`. Thus the five `+0x10` callers enter `0x7B94`'s payload-copy path only for this ready status, then consume a 0x38-byte payload and clear selected state-header fields. [Instruction-level correction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-0xc0000004-is-the-ready-state-for-0x7b94).
+
+
+The producer of ready status `0xC0000004` remains unknown: a literal search found only the two PiSmmCore comparisons in `0x7A3C` and `0x7B94`, with no literal occurrence in the six reviewed consumers. [Bounded negative evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#search-for-the-producer-of-ready-status-0xc0000004).

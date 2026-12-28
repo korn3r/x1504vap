@@ -5686,3 +5686,23 @@ AmiTpm20PlatformPei has several seven-offset clusters that initially resemble th
 Inspect the remaining PPI-producing candidates that have partial interface-slot clusters, prioritizing those whose descriptor/interface pointers are dynamically assembled and whose functions call CMOS I/O or the target PPI's method pattern. Do not promote any candidate solely because it writes offsets `+0x04` through `+0x18`.
 
 Evidence artifacts: `touchpad/cmos-ppi-guid-field-fragments-20261228.jsonl`, `touchpad/ami-cmos-interface-initializers-20261228.jsonl`, `touchpad/ami-cmos-interface-clusters-20261228.jsonl`, `touchpad/pei-installppi-candidates-v2-20261228.jsonl`, and `touchpad/all-pei-installppi-descriptors-20261227.jsonl`; NvramPei current image SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`; CmosPei current image SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`.
+
+
+### Static InstallPpi descriptor census cross-check (2026-12-28)
+
+The earlier `all-pei-installppi-descriptors-20261227.jsonl` artifact contains 239 candidate InstallPpi call sites. Of these, 66 have a statically decoded descriptor/GUID/interface tuple. None of the 66 decoded descriptors names `CCBF2786-CD6C-4308-BDFA-625870CEBF81`. The two CmosPei target-publication calls are not decoded by that simple immediate-descriptor scanner because the target descriptor is assembled in the runtime object at `object+0x48`; its fields were decoded separately from the constructor and publication callback.
+
+This negative result is bounded to the 66 statically decoded descriptors. It does not cover descriptor lists constructed through arbitrary runtime code or pointer indirection. Combined with the exact-byte GUID scan and the manually traced CmosPei/NvramPei paths, however, it provides no static evidence for a separate third PEIM publishing the target GUID.
+
+For clarity, CmosPei's target descriptor is:
+
+- `object+0x48`: flags `0x80000010` (PPI | terminate list);
+- `object+0x4C`: pointer to target GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`;
+- `object+0x50`: pointer to the same constructed interface object.
+
+The dynamic descriptor is passed to PEI Services InstallPpi through callback `0xFFCF2AF6` / call site `0xFFCF2B05` (backup relocated equivalents `0xFF9A2AF6` / `0xFF9A4B05`).
+
+- **Confirmed:** the target descriptor's flags, GUID pointer, and interface pointer are constructed in CmosPei's runtime object and passed to InstallPpi.
+- **Observed:** no target GUID appears in the 66 statically decoded InstallPpi descriptors from the broader PEI scan.
+- **Inferred:** absent an unobserved dynamic publisher, CmosPei's conditional fallback is the target PPI provider in this firmware.
+- **Unknown:** whether an earlier external provider is installed on the user's actual boot before CmosPei performs LocatePpi.

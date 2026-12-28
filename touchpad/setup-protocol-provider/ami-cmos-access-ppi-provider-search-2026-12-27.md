@@ -8792,3 +8792,26 @@ The second archived FlashDriver PE32+ image (SHA-256 `b1c404119f75a89603d6f1b306
 - Confirmed (static): both archived FlashDriver builds locate the same GUID and use an interface with the same observed slots (`+0x00`, `+0x08`, `+0x10`, `+0x20`, `+0x28`, `+0x30`, `+0x38`, `+0x40`). Both contain fallback paths to a selected controller backend and readback verification.
 - Inferred: the optional protocol is a hardware-operation backend/adapter shared across FlashDriver builds, not a one-off private interface unique to a single image.
 - Unknown: provider module, formal protocol name, precise method contracts, and whether either firmware build's optional lookup succeeds on the target machine.
+
+
+## PE32 and PE32+ provider scan prepared (2026-12-29)
+
+The earlier repository scanner `touchpad/tools/scan-asus-smm-protocol-provider.py` only accepts `MZ` PE bodies but its actual scan path was designed around PE32 images. Since the known FlashDriver consumers are PE32+ SMM images, relying on that scanner unchanged would leave a format-coverage gap.
+
+Added `touchpad/tools/scan-flashdriver-optional-provider.py` (commit `d5d0316a185fbb0bfbf10379904fc2e02e6e9558`). It scans unique `body.bin` PE images, identifies PE32 vs PE32+ from the PE optional-header magic, and looks for either the raw GUID byte sequence or all four little-endian DWORD chunks of `17565311-4B71-4340-88AA-DC9F4422E53A`. For matching images it disassembles and reports calls through an indirect `[register+0xA8]` slot with surrounding instructions.
+
+Run on Gentoo:
+
+```bash
+python3 touchpad/tools/scan-flashdriver-optional-provider.py \\
+  /home/u/code/x1504vap315-all-extract \\
+  --out touchpad/flashdriver-optional-provider-scan-2026-12-29.txt
+```
+
+Then upload `touchpad/flashdriver-optional-provider-scan-2026-12-29.txt` to the repository. The output must be treated as candidate generation only: a provider requires confirming SMST pointer provenance, `RDX` as the target GUID argument, `R9` as interface pointer, the handle argument, and successful installation path. The scanner can miss a GUID constructed in a different representation or outside `body.bin` PE images.
+
+### Current evidence boundary
+
+- Confirmed: existing code-search results show only the two known FlashDriver consumer images for the target DWORD constants; the repository's existing PE32-focused scanner does not provide complete PE32+ coverage for this target.
+- Prepared: a dedicated scanner now covers both PE32 and PE32+ extracted PE bodies and narrows disassembly to GUID-bearing images.
+- Unknown: whether the full local firmware scan finds additional GUID-bearing modules or a provider. No scan output has yet been generated or reviewed.

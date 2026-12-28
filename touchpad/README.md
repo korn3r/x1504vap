@@ -1288,3 +1288,6 @@ Correction from method-body analysis: table `0x6110` is an adapter layer, not ne
 
 
 **FlashUcAcmSmm independently confirms two BiosGuard request paths (2026-12-29):** function `0x3360` calls protocol slot `+8` with an address/value, then slot `+0x10` to finalize. Function `0x3558` calls slot `+0` with target address, length, and source pointer, then finalizes through `+0x10`; it subsequently performs chunked read/compare. This confirms separate address-only and data-bearing request classes, but does not identify their hardware semantics. [Call ABI and control flow](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#flashucacmsmm-confirms-two-distinct-biosguard-request-paths-2026-12-29).
+
+
+**Second FlashDriver image cross-check (2026-12-29):** PE32+ image SHA `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1` independently uses BiosGuard slot `+8` (address-only) followed by `+0x10) finalization, and slot `+0` (address, length, source buffer) followed by finalization. It falls back to a separate selected-backend interface when BiosGuard is absent. [Disassembly evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#second-flashdriver-image-independently-corroborates-biosguard-call-abi-2026-12-29).

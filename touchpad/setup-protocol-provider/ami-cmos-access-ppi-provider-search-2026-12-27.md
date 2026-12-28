@@ -7342,7 +7342,7 @@ Do not infer public structure field names from these offsets; names above are de
 
 ### Helper `0x7A3C`
 
-This helper checks global enable flag `0xA880`. If clear, it writes `EFI_ACCESS_DENIED` (`0x8000000F`) to state `+0x10` and returns `EFI_ACCESS_DENIED`. If set, it requires state `+0x00 == 2`, state `+0x08 == 0xA858`, and state `+0x14 == 0xA874`. On a mismatch it writes `EFI_INVALID_PARAMETER` (`0x80000002`) to state `+0x10` and returns `EFI_NOT_READY` (`0x800000000000000E`). If these checks pass, it returns `EFI_NOT_READY` only when state `+0x10` equals `0xC0000004`; otherwise it returns success. The mixed NTSTATUS-shaped state values and EFI_STATUS return values should be kept distinct.
+This helper checks global enable flag `0xA880`. If clear, it writes `EFI_ACCESS_DENIED` (`0x8000000F`) to state `+0x10` and returns `EFI_ACCESS_DENIED`. If set, it requires state `+0x00 == 2`, state `+0x08 == 0xA858`, and state `+0x14 == 0xA874`. On a mismatch it writes `EFI_INVALID_PARAMETER` (`0x80000002`) to state `+0x10` and returns `EFI_NOT_READY` (`0x800000000000000E`). If these checks pass, it returns success when state `+0x10` equals `0xC0000004`; for any other value it returns `EFI_NOT_READY` (`0x800000000000000E`). This is confirmed by the compare/subtract/negate/`SBB` sequence at `0x7A7A–0x7A94`. The mixed NTSTATUS-shaped state values and EFI_STATUS return values should be kept distinct.
 
 ### Helper `0x7B94`
 
@@ -7722,3 +7722,17 @@ Evidence:
 - The five consumer modules pass stack/global output buffers as `R8` to interface slot `+0x10`; this is consistent with receiving a 0x38-byte state payload.
 
 The state header fields `+0x14`, `+0x10`, `+0x00`, and `+0x08` are cleared after the validation/copy path. Do not describe the operation as a caller-to-provider write. The returned payload schema, caller-specific interpretation, and runtime success remain unknown.
+
+
+## Correction: 0xC0000004 is the ready state for 0x7B94
+
+A second instruction-level check corrects the earlier polarity description of helper `0x7A3C`. Once the enable flag and state tuple are valid, `0x7A3C` returns **success when state `+0x10 == 0xC0000004`**, and returns `EFI_NOT_READY` for other status values. The compare/subtract/negate/conditional-`SBB` sequence at `0x7A7A–0x7A94` implements this equality test.
+
+Consequently, `0x7B94` is specifically a **ready-state payload retrieval/consume path**:
+1. Validate enable flag, type, base, and generation through `0x7A3C`.
+2. Continue only when state status is `0xC0000004`.
+3. Require the caller's `EDX` length value to match the state field at `+0x18`.
+4. Copy 0x38 bytes from state `+0x18` to the caller's `R8` buffer (if non-NULL and not aliased).
+5. Clear the state header fields `+0x14`, `+0x10`, `+0x00`, and `+0x08`.
+
+This is consistent with the five consumers calling slot `+0x10` and then reading fields from their output buffers. It supports a one-shot or consume-on-read interpretation, but does not prove whether the state is repopulated by SMI `0xD9`, another SMM handler, or another producer. Runtime behavior remains unobserved.

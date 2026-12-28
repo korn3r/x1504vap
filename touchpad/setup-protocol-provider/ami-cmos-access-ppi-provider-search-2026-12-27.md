@@ -9258,3 +9258,42 @@ Scanner: `touchpad/tools/scan-biosguard-guid-references.py`; run against `/home/
 - **Unknown:** identity of the protocol GUID at `0xA158), semantic name of `368B3153...`, and relation between them.
 
 **Correction to earlier wording:** the C4F... value must not be described as a protocol GUID. It is currently supported only as a GUID-keyed configuration-record identifier.
+
+
+## BiosGuardSecSMIFlash publishes a second SMM protocol (2026-12-29)
+
+Image: `BiosGuardSecSMIFlash`, PE32+ SHA-256 `d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a`.
+
+At RVA `0x2CA7`, the image calls `SMST.SmmInstallProtocolInterface` through SMST slot `+0xA8`. The immediately preceding instructions establish the arguments:
+
+- `0x2C86`: load SMST pointer from global `0xAB88`.
+- `0x2C8D`: `R9 = &0xA1B8` (non-NULL interface table).
+- `0x2C99`: `RDX = &0xA158` (protocol GUID).
+- `0x2CA0`: `R8D = 0`.
+- `0x2CA3`: `RCX = &stack_handle`.
+- `0x2CA7`: indirect call through `[SMST+0xA8]`.
+
+The 16 bytes at RVA `0xA158` are `63 3f 6b 73 f7 4c 46 49 8a 4a 04 be 41 47 02 d0`, decoding to GUID `736B3F63-4CF7-4946-8A4A-04BE414702D0`.
+
+The six QWORDs at RVA `0xA1B8` form this interface table:
+
+| Slot | Function RVA |
+|---:|---:|
+| `+0x00` | `0x1C8C` |
+| `+0x08` | `0x1F18` |
+| `+0x10` | `0x87B0` |
+| `+0x18` | `0x2534` |
+| `+0x20` | `0x23B4` |
+| `+0x28` | `0x2650` |
+
+The separate raw file-offset match at `0x8788` decodes to `368B3153-563D-4610-8D94-47A9FA8C4C16`; it is not the GUID passed at the install call.
+
+Evidence classification:
+- **Confirmed (static):** the module passes GUID `736B3F63-4CF7-4946-8A4A-04BE414702D0` and interface table `0xA1B8` to SMST.SmmInstallProtocolInterface.
+- **Confirmed (static):** six interface entries point to the function RVAs listed above.
+- **Observed:** GUID `368B3153-563D-4610-8D94-47A9FA8C4C16` occurs at raw file offset `0x8788`; no relation to the installed protocol is established.
+- **Unknown:** method semantics, runtime install success, consumers, and the semantic identity of either custom GUID.
+
+Next: disassemble the six methods and scan all firmware images for exact bytes `63 3f 6b 73 f7 4c 46 49 8a 4a 04 be 41 47 02 d0` to identify consumers.
+
+**Evidence:** static PE disassembly and user-provided raw section bytes; runtime installation/use not observed.

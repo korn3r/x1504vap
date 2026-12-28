@@ -42,3 +42,8 @@ The module disassembly is now available at `touchpad/AsusSetupReserveVariableIte
 Therefore **Confirmed (static): AsusSetupReserveVariableItem consumes the AMI CMOS Access protocol**. The semantics of interface method `+0x20` remain unknown. No protocol installation for this GUID has been established in this module.
 
 Detailed evidence: [AsusSetupReserveVariableItem AMI CMOS consumer analysis](asus-setup-reserve-variable-item-ami-cmos-consumer-2026-12-28.md).
+
+
+## Follow-up: installation-slot textual scan (2026-12-28)
+
+A recursive scan of extracted files matching `*disassembly*.txt` searched for Boot Services candidate slots `+0x80` and `+0x148`, plus the strings `InstallProtocol`, `InstallMultipleProtocol`, `RegisterProtocolNotify`, and `LocateProtocol`. All three searches returned no matches. This is a negative result for those exact text patterns only; it does not establish that no provider exists. See [installation-slot search note](ami-cmos-installation-slot-search-2026-12-28.md).

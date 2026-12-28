@@ -1100,3 +1100,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 - **AMI SMM buffer-validation protocol provider search:** the additional `AsusDxeSmmNvram` install site at RVA `0x179A` is confirmed to call `SMST.SmmInstallProtocolInterface`, but installs `40A10F41-F685-864A-1CE1-D91CF4ADBB0A`, not target `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. Static install-call evidence only; runtime success is unobserved. [Detailed audit](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+- A bounded disassembly scan found no direct indirect-call operand at table offset `+0xA8` in `PchInitSmm`, `AsusWmiToProtocol`, `AsusWMIMethod`, or `AsusWmiAtkDxeSmmCoreBin`; this does not exclude wrapper/register-indirect installation paths. [Audit details](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

@@ -443,3 +443,17 @@ The corrected TE-aware CmosPei disassembly at RVA `0x1A90–0x1B05` and UTF-16 `
 This matches the variable name and vendor GUID in the independent CmosDxe variable probe. **Confirmed (static):** both CmosPei and CmosDxe contain matching `MonotonicCounter` availability/readability probes. Runtime success, actual value, and PEI/DXE state continuity are not established.
 
 Evidence and argument reconstruction: [CmosPei CMOS I/O and state helpers](cmospei-cmos-io-and-state-helpers-2026-12-28.md).
+
+
+## CmosPei descriptor I/O and RTC path (2026-12-28)
+
+The latest TE-aware disassembly review resolves the frequently called helper at RVA `0x0D60): it dispatches logical selectors through a 12-byte descriptor table at context+`0xD6), with a selector range, paired I/O ports, and an optional callback pointer. It is not itself a flat CMOS index accessor.
+
+CmosPei also contains packed-BCD conversion helpers and paired calendar read/write routines:
+- `0x180D`: descriptor-backed read and packed-BCD-to-decimal conversion.
+- `0x183E`: decimal-to-packed-BCD conversion and descriptor-backed write.
+- `0x186C`: writes year/century, month, day, hour, minute, and second using selectors `0x32, 0x09, 0x08, 0x07, 0x04, 0x02, 0x00`.
+- `0x194A`: reads the corresponding fields.
+- Both routines manipulate bit 7 of selector `0x0B) around the multi-field operation; its use as the RTC SET/update-inhibit bit is a strong inference from the register/field pattern, not a runtime observation.
+
+Detailed disassembly, table layout, call-site evidence, and confidence labels: [CmosPei CMOS I/O and state helpers](cmospei-cmos-io-and-state-helpers-2026-12-28.md). Runtime descriptor contents and physical port mappings remain unknown.

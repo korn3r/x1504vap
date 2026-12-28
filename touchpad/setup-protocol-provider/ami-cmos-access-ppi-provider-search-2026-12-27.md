@@ -5736,3 +5736,57 @@ This establishes a significant ordering constraint:
 - **Unknown:** whether an unrecognized earlier provider exists and whether NvramPei's target lookup succeeded on the user's actual boot.
 
 Evidence: NvramPei metadata entry point offset `0x320`, ImageBase `0xFFCD2064`; disassembly `0xFFCD2384–0xFFCD23ED` and `0xFFCD2C7E–0xFFCD302B`; CmosPei DEPEX GUID list and provider chain documented above.
+
+
+## CpuIoPei and the CPU I/O indicator PPI (2026-12-28)
+
+### Image identity and publication candidate
+
+- Module: `CpuIoPei`, current `14 -- FV_BB.dump`.
+- TE image SHA-256: `0c60430a963f22b97445b5fb45d6590e23bc895872cc4659455adb952ca1979e`.
+- PEI Services `InstallPpi` call: VA `0xFFCF721D`.
+- Descriptor address: `0xFFCF724C`.
+- Descriptor flags: `0x80000010`.
+- GUID pointer: `0xFFCF723C`.
+- GUID: `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`.
+- Interface field: NULL.
+
+The GUID is the PI specification's `EFI_PEI_CPU_IO_PPI_INSTALLED_GUID` indicator, not the AMI CMOS Access PPI and not the CPU-I/O interface GUID itself. The PI specification describes this indicator as representing that a PEIM has written the `EFI_PEI_CPU_IO_PPI` address into the PEI Services table. A NULL interface in this descriptor is therefore consistent with the indicator-PPI role; it must not be interpreted as a NULL CPU-I/O implementation.
+
+### CpuIoPei implementation routines
+
+The same image contains generic processor I/O methods:
+
+- `0xFFCF7163`: byte I/O read (`in al,dx`).
+- `0xFFCF716A`: word I/O read (`in ax,dx`).
+- `0xFFCF7175`: dword I/O read (`in eax,dx`).
+- `0xFFCF7181`: byte I/O write (`out dx,al`).
+- `0xFFCF718C`: word I/O write (`out dx,ax`).
+- `0xFFCF7199`: dword I/O write (`out dx,eax`).
+- `0xFFCF6CD8` and callers around `0xFFCF6E6B–0xFFCF715C` implement wider/iterative I/O and memory-access operations.
+
+These routines accept the I/O port as an argument in DX; the inspected method bodies do not hardcode CMOS ports `0x70/0x71`. Thus CpuIoPei is a generic I/O backend, not evidence that it specifically reads or writes CMOS selectors.
+
+### Relationship to CmosPei
+
+CmosPei's own low-level path is independently visible:
+
+- `0xFFCF2E90`: `out dx,al`.
+- `0xFFCF2EA3`: `in al,dx`.
+- `0xFFCF2EC1`: `out dx,al`.
+- `0xFFCF3A8E–0xFFCF3AB1`: direct I/O to ports `0x72/0x73`.
+- `0xFFCF3AF7–0xFFCF3B22`: direct I/O to ports `0x70/0x71`.
+- `0xFFCF3B29–0xFFCF3B38`: writes CMOS index `0x8D` to port `0x70` and reads data from `0x71`.
+
+No call to the CpuIoPei function table is visible in these CmosPei paths; they execute x86 `in`/`out` instructions directly. This means the existence of CpuIoPei does not establish that CmosPei routes CMOS access through it.
+
+### Evidence classification
+
+- **Confirmed:** CpuIoPei contains generic byte/word/dword port-I/O read/write routines.
+- **Confirmed:** CpuIoPei submits an InstallPpi descriptor for `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`, with NULL interface; this is the CPU-I/O-installed indicator GUID.
+- **Confirmed:** CmosPei has direct x86 port-I/O instructions for its CMOS access paths, including explicit `0x70/0x71` accesses.
+- **Not established:** whether the PEI Services table's CpuIo member is populated by this CpuIoPei instance at runtime; the indicator descriptor and generic routines strongly fit the standard CPU-I/O PEIM role, but the table-field write has not yet been traced in this pass.
+- **Not established:** whether any other PEIM calls CpuIoPei's generic I/O methods with port arguments `0x70` or `0x71`.
+- **Not established:** any relationship between CpuIoPei and publication of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+
+The earlier initializer scan's zero explicit immediate `0x70/0x71` leads does not contradict this result: CpuIoPei uses caller-supplied port numbers in generic I/O routines, while CmosPei contains direct immediate-port setup elsewhere. The scan was not a complete call-graph analysis of all indirect CpuIo PPI users.

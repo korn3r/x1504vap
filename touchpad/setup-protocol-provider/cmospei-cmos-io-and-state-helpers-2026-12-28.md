@@ -179,3 +179,24 @@ This is an early context/configuration orchestration path, but the supplied outp
 - **Confirmed (static):** `0x186C` writes seven date/time fields using selectors `0x32, 0x09, 0x08, 0x07, 0x04, 0x02, 0x00`; `0x194A` reads the corresponding fields.
 - **Inferred (strong):** selector `0x0B` bit 7 is used as the RTC SET/update-inhibit control around multi-field access.
 - **Unknown:** live execution, descriptor table runtime contents, physical port mappings, and the complete semantic role of early initializer `0x0B3C`.
+
+
+## Decode of the CmosPei descriptor table used by 0x0D60 (2026-12-28)
+
+The committed FV_BB `.data.bin` was fetched and decoded directly. CmosPei initializer RVA `0x52C` sets context+`0xD6` to image address `0xFFCF3D80` and context+`0xDA` to `4). With ImageBase `0xFFCF20B0), this table begins at `.data.bin` offset `0x30). The count includes a zero/sentinel entry; helper `0x0D60` iterates active entries starting at index 1 and stops before index 4.
+
+| Entry | Selector first | Selector last | Callback pointer | Callback RVA | Resulting path |
+|---:|---:|---:|---:|---:|---|
+| 0 | — | — | `0x00000000` | — | sentinel |
+| 1 | `0x00` | `0x7F` | `0xFFCF3ACA` | `0x1A1A` | lower-bank helper |
+| 2 | `0x80` | `0xCF` | `0xFFCF3A7B` | `0x19CB` | upper-bank helper |
+| 3 | `0xF0` | `0xFF` | `0xFFCF3A7B` | `0x19CB` | upper-bank helper |
+
+All descriptor port fields are zero because these entries use callbacks rather than the direct port-I/O branch in `0x0D60). The callback pointers resolve exactly to the previously analyzed CMOS helpers:
+- `0x1A1A` handles logical selectors `0x00–0x7F), validates the selector, ORs bit 7, and accesses the resulting CMOS index through ports `0x70/0x71). Thus selector `n` in this range is routed to CMOS index `0x80+n`.
+- `0x19CB` handles selectors `0x80–0xCF) and `0xF0–0xFF), selecting the supplied index through `0x72` and transferring data through `0x73`.
+- No descriptor covers selectors `0xD0–0xEF`; the static table therefore leaves that range unmatched by this dispatcher and it returns `EFI_NOT_FOUND` for those selectors, absent any other path.
+
+**Confirmed (static):** the CmosPei descriptor table connects the generic selector dispatcher `0x0D60` to the two CMOS bank helpers. The RTC/date-time selectors `0x00, 0x02, 0x04, 0x07, 0x08, 0x09, 0x0B, 0x32) used by routines `0x186C` and `0x194A` therefore map to physical CMOS indexes `0x80, 0x82, 0x84, 0x87, 0x88, 0x89, 0x8B, 0xB2` respectively, through the `0x70/0x71` pair (selector + `0x80)). This is a static mapping derived from the initialized callback table and helper code, not a live I/O trace.
+
+**Correction to prior interpretation:** the selector range `0x00–0x7F` does not access the lower CMOS bank indexes `0x00–0x7F`; helper `0x1A1A` sets bit 7 before selecting the CMOS index. The earlier wording that described this helper as direct access to indexes `0x00–0x7F` was incomplete and is superseded by this descriptor/callback correlation. Also, the `0x0D60` table at context+`0xD6) is a four-entry CmosPei-specific descriptor table, distinct from the separate 175-WORD arrays copied into the CmosDxe HOB.

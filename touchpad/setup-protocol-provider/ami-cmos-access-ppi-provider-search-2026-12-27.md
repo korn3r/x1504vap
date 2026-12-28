@@ -8815,3 +8815,42 @@ Then upload `touchpad/flashdriver-optional-provider-scan-2026-12-29.txt` to the 
 - Confirmed: existing code-search results show only the two known FlashDriver consumer images for the target DWORD constants; the repository's existing PE32-focused scanner does not provide complete PE32+ coverage for this target.
 - Prepared: a dedicated scanner now covers both PE32 and PE32+ extracted PE bodies and narrows disassembly to GUID-bearing images.
 - Unknown: whether the full local firmware scan finds additional GUID-bearing modules or a provider. No scan output has yet been generated or reviewed.
+
+
+## Full PE32/PE32+ GUID scan results and AsusDxeSmmNvram false lead (2026-12-29)
+
+The local scan covered 399 unique MZ images and found eight images containing either the raw GUID bytes or all four little-endian DWORD chunks for `17565311-4B71-4340-88AA-DC9F4422E53A`. No unreadable files were reported.
+
+The eight matches were:
+- `AsusDxeSmmNvram`, PE32+, SHA-256 `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76`.
+- The two known FlashDriver consumers: `FlashDriver` SHA-256 `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1` and `FlashDriverSmm` SHA-256 `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`.
+- `SmiFlash`, `Ofbd`, `BiosGuardServices`, `FlashUcAcmSmm`, and `PegaSmiDxe`.
+
+### AsusDxeSmmNvram: target GUID is used for lookup, not the nearby install
+
+In `AsusDxeSmmNvram`, function `0x3264` constructs the target GUID on its stack:
+- `0x3274`: DWORD `0x17565311`
+- `0x327B`: DWORD `0x43404B71`
+- `0x3282`: DWORD `0x9FDCAA88`
+- `0x3289`: DWORD `0x3AE52244`
+
+The function passes `RCX = &stack_GUID`, `RDX = NULL`, and `R8 = &global_0x7FA0` to `call [RAX+0xD0]` at `0x32B0`. This is an `SmmLocateProtocol`-style lookup (SMST slot +0xD0), and the returned interface pointer is stored at global `0x7FA0`. The helper returns success-like Boolean only when the global pointer is non-NULL. This establishes AsusDxeSmmNvram as a **consumer** of the optional protocol, not its provider.
+
+The image also contains an unrelated `SmmInstallProtocolInterface` call at `0x179A`. Its arguments are:
+- `RCX = &stack_handle` (`rsp+0x30`)
+- `RDX = 0x7050` (a different GUID address)
+- `R8D = 0`
+- `R9 = 0x70F0` (installed interface pointer)
+- SMST pointer loaded from global `0x8040`, call through slot +0xA8.
+
+Therefore the GUID match and install call are not connected. Do not list AsusDxeSmmNvram as a provider on this evidence.
+
+### Scan interpretation
+
+- Confirmed (static): 399 unique PE images scanned; 8 contain the target GUID representation; zero unreadable files.
+- Confirmed (static): AsusDxeSmmNvram constructs the target GUID and calls SMST.SmmLocateProtocol with it, storing the returned interface at `0x7FA0`.
+- Confirmed (static): the same image separately installs a different protocol at `0x179A`; the install call's GUID argument is `0x7050`, not the target GUID.
+- Observed: among the eight GUID-bearing images, the scanner reported `SMST +0xA8` call sites in AsusDxeSmmNvram, SmiFlash, BiosGuardServices, FlashUcAcmSmm, and FlashDriverSmm. Those calls must be evaluated individually; their presence does not make those images providers.
+- Unknown: the provider of `17565311-4B71-4340-88AA-DC9F4422E53A`, its formal name, and whether the lookup succeeds at runtime.
+
+The next static step is to examine all GUID-bearing modules' lookup/install references and all other installation sites in the firmware, matching the exact GUID argument and interface pointer rather than relying on co-occurrence.

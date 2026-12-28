@@ -5978,3 +5978,34 @@ A repository-wide text-index pass over disassembly artifacts searched for `in`/`
 
 - The current/backup `PegaPeim` routines at `0xFFCFC61D–0xFFCFC64B` / `0xFF9AE61D–0xFF9AE64B` also write to `0x72`, `0xED` (`0x72+0x7B`), and `0x73`; the read routine at `0xFFCFC4B2–0xFFCFC502` / `0xFF9AE4B2–0xFF9AE502` uses ports `0x25E/0x25F` and then writes/reads `0x25E/0x25F`-range values.
 - Therefore PegaPeim should be included as a **direct extended CMOS-style port-I/O candidate**, not rejected as unrelated. The exact role of its `0x72/0xED/0x73` sequence and whether it addresses the same logical CMOS namespace as CmosPei remain Unknown.
+
+## NvramPei extended-CMOS probe: callback path and condition (2026-12-28)
+
+### Image identity and callback-table ownership
+
+- Current `NvramPei` TE image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`; backup SHA-256: `4b2e330ca197444fd46ae3d64f595f455ab0813223e0f629617198953a5054d`.
+- `.data` section disassembly base is `0xFFCD4644`. At `.data` offset `0x100` / VA `0xFFCD4744`, a callback-pointer list begins with `0xFFCD4105`, then `0xFFCD41FE`, followed by a zero terminator.
+- The list is consumed at `0xFFCD2D5C–0xFFCD2D98`: code checks whether the first entry is non-NULL, iterates 32-bit callback pointers, and invokes each indirectly through `[ESI]` at `0xFFCD2D86`. It passes the same two arguments (`EBP` and a pointer to a local 0x25-DWORD work area) to each callback. The callback return in AL controls whether iteration stops and the subsequent processing path is selected.
+- Thus `0xFFCD4105` is not an orphan routine: it is the first callback in a PEIM-owned callback list used by the internal record-processing path.
+
+### Probe and conditional write
+
+- Callback `0xFFCD4105` calls `0xFFCD449B`, compares the returned AL with `0x55`, and only on equality calls `0xFFCD4473`; it then returns AL=1. If the read value differs, it returns AL=0.
+- Read helper `0xFFCD449B` performs: `out 0xDE` to port `0x72`; `out 0x00` to port `0xED` (`0x72 + 0x7B`); `in AL` from port `0x73`; then writes zero to `0xED` and `0x72` before returning the byte.
+- Write helper `0xFFCD4473` performs the same setup/cleanup sequence, but writes `0x99` to port `0x73` instead of reading it.
+- **Confirmed:** the `0x99` write is gated by a readback value of exactly `0x55` from the data port after selecting index `0xDE` through port `0x72`. This is a read/compare/conditional-write handshake, not an unconditional initialization write.
+- **Confirmed:** the callback table is reached from the record-processing path at `0xFFCD2D48–0xFFCD2E60`; callback return affects the subsequent record processing and metadata/state handling. The code at `0xFFCD2D77–0xFFCD2D98` invokes the callback list until one returns nonzero or the list terminates.
+- **Unknown:** the hardware meaning of index `0xDE`, the significance of response `0x55` and write value `0x99`, and the purpose of the `0xED` clear writes. Do not assign a feature, lock, signature, or CMOS-variable name without corroboration.
+
+### Relationship to CmosPei
+
+- CmosPei's generic access dispatcher at `0xFFCF2E10` uses its runtime descriptor table and can dispatch to port-I/O implementations; its direct extended-index helper at `0xFFCF3A7B–0xFFCF3AB2` uses `0x72/0x73`, while its ordinary CMOS path at `0xFFCF3ACA–0xFFCF3B28` uses `0x70/0x71`.
+- CmosPei's checksum loop scans physical selector values `0x40–0xF2`, subject to two exclusion lists. Selector `0xDE` is within that numeric interval; whether the corresponding CmosPei descriptor maps to the same hardware bank as NvramPei's explicit port-`0x72` index is not established by the numeric coincidence.
+- **Confirmed:** NvramPei accesses the extended index/data port pair directly and independently of calling the AMI CMOS Access PPI in the inspected probe routines.
+- **Unknown:** whether the CmosPei path and NvramPei handshake address the same logical register space, and whether either path executes on the user's boot.
+
+### Scope and negative findings
+
+- The direct call graph has no ordinary direct `call 0xFFCD4105`; its entry is through the callback pointer at `0xFFCD4744`.
+- This analysis establishes one concrete NvramPei caller context and its branch condition. It does not establish that the callback runs on every boot; invocation depends on the surrounding PEIM record-processing path and runtime callback table state.
+- Current and backup images should be treated as variants of the same PEIM implementation, not separate independent providers.

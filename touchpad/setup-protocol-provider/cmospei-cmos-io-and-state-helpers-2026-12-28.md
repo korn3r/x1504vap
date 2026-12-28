@@ -262,3 +262,39 @@ The call at `0x0617` occurs after the entrypoint has tested flags `0x08` and `0x
 **Not yet established:** whether flag `0x08` is set by the conditional RVA `0x1645` path before the write, and hence whether the concrete write on a given boot is four zero bytes or the context pointer. Do not state that the stored value is always zero or always a pointer without resolving this flag transition or observing the runtime CMOS bytes.
 
 The reader at RVA `0x09E2` reads selectors `0x42–0x45` in ascending order and folds each byte as `value = (value << 8) | byte`, reconstructing the same big-endian DWORD. It writes the DWORD to the caller's output pointer. No indirect call to `+0xBA` was found in the reviewed CmosPei disassembly; its runtime use remains unknown.
+
+
+## Correction: the +0xB6 writer has two distinct static call sites
+
+A wider xref search found a second call site that was missed in the earlier focused analysis. The earlier conclusion that the main entrypoint at `0x0617` is the only caller was incorrect.
+
+### Call site A: RVA 0x050B (non-NULL argument)
+
+- Function `0x04B5` obtains a PPI using the GUID at image address `0xFFCF3D70` (data RVA `0x1CC0), after checking a separate PPI method at `+0x28` and a returned status/value at local `[EBP-0x0C]`.
+- On success, it loads the returned interface pointer into ESI, stores the incoming `edi` value at `[ESI]`, then calls interface method `[ESI+0xB6]`.
+- The call pushes `[EBP-0x4]` (the address of the local variable that holds the returned interface pointer) as the method argument, followed by ESI as the interface/context pointer.
+- Method RVA `0x0976` copies that argument value directly into EDI and shifts it; it does **not** dereference the argument. Therefore this call serializes the 32-bit stack address of the local output variable, not the PPI interface pointer stored in that variable.
+- The four bytes are written big-endian to logical selectors `0x42–0x45), mapping to physical CMOS indexes `0xC2–0xC5).
+
+### Call site B: RVA 0x06F6 (NULL argument)
+
+- The main PEI entrypoint calls the same method `[context+0xB6]` with a NULL value argument.
+- In this case, `0x0976` invokes context method `+0x24`, initialized to RVA `0x0798`.
+- `0x0798` returns the context pointer if flag `0x08` is set, otherwise NULL.
+- The resulting value is serialized to the same four CMOS indexes.
+
+### What callback 0x1645 does and does not establish
+
+The conditional callback at RVA `0x1645`:
+- snapshots context flag `0x2000);
+- clears/sets several other masks through generic context flag methods;
+- examines selector arrays and may update context-buffer contents;
+- sets/clears masks including `0x400), `0x200), and `0x4000).
+
+In the complete disassembly range `0x1645–0x180C`, it contains no immediate mask operation for bit `0x08` and no direct write to the context flag DWORD at offset `+0x9E) except the final OR of a locally computed mask. The helper masks used in this callback are not sufficient evidence that it changes bit `0x08). Thus the earlier concern that this callback may set bit `0x08` is not supported by its visible constants/control flow, but indirect effects through called callbacks cannot be ruled out without decoding those callback bodies.
+
+**Confirmed (static):** two call sites use the same +0xB6 writer. One supplies a non-NULL pointer value equal to the stack address of a local PPI-output variable; the other supplies NULL and uses the context +0x24 fallback. Both serialize the resulting 32-bit value big-endian into CMOS indexes `0xC2–0xC5).
+
+**Unknown:** whether the non-NULL call site at `0x050B` is reached in a given boot, what address is present in that stack frame at runtime, whether the NULL fallback call sees flag `0x08` set, and the final bytes stored at runtime. The data value is therefore not a stable firmware constant; it depends on call path and runtime addresses/state.
+
+**Important correction to the preceding section:** do not describe the +0xB6 operation solely as a context-pointer write. The non-NULL call path writes a stack address; the NULL path may write the context pointer or zero according to flag `0x08`.

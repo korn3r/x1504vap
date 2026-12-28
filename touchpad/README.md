@@ -805,3 +805,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **FSP wrapper CpuIo candidate review (2026-12-28):** `FspWrapperPeim`'s `lea [eax+0x60]` is pointer arithmetic for an input structure / MSR-state snapshot, not a PEI Services CpuIo load. `FspsWrapperPeim`'s indirect call through service-table +0x68 is the PEI Stall service, not CpuIo (+0x60). Neither inspected wrapper path establishes CpuIo-based CMOS access. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#fsp-wrapper-cpuio-candidate-review-2026-12-28).
+
+
+**PEI Services provenance pass (2026-12-28):** FspInit's +0x60/+0x64 accesses resolve through the FSP shared-context pointer at `0xFED00148`; its +0x64 callback object is populated by FspInit itself. The other inspected +0x60 loads (`AsusIoSecInterface`, `CpuInitDxe`, `SecFlashUpdDXE`, `RomLayoutDxe`, `CnvUefiVariables`) belong to DXE images and do not establish PEI CpuIo use. No complete PEI Services CpuIo-to-Io.Read/Write consumer chain has been confirmed. [Detailed provenance and limits](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#pei-services-provenance-pass-fspinit-and-0x60-cross-architecture-matches-2026-12-28).

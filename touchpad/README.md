@@ -858,3 +858,6 @@ The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE00
 
 
 **SiInitPreMem call-chain follow-up (2026-12-28):** the bit-2 gate is reached directly from the `SiInitPreMemFsp` image entrypoint (`0xFFB39791` → `0xFFB4BA89` → test at `0xFFB4BCAC`). If `0xFE001024` bit 2 is set, the routine performs a sequence through I/O ports `0x74/0x75`, selecting indices `0x0A` and `0x0B`. The complete image disassembly contains no write to byte +0x24; SiInitPreMem is a consumer in this path. [Updated report](setup-protocol-provider/fe001024-write-search-2026-12-28.md).
+
+
+**SiInitPreMem/SbPei cross-check (2026-12-28):** corrected the proposed `0xFFB46B27` lead: it maps a cached chipset classification (from device-ID classes 3/4/5) to a loop count and does not access `0xFE001024`. In SiInitPreMem, other state references are to +0x20 or +0x22, not +0x24; its only +0x24 access is the bit-2 read gating port `0x74/0x75`. SbPei helper `0xFFCB069F` independently uses the same bit: if bit 2 is set (and an earlier port-status path did not take precedence), it writes `0x8000` to port `0x1800` and updates port `0x1804` with mask `0xE3FF`. CmosDxe's helper returns `!bit2`, but its caller remains unresolved. [Detailed analysis](setup-protocol-provider/fe001024-write-search-2026-12-28.md).

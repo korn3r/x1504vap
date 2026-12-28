@@ -186,3 +186,46 @@ prioritizing the Realtek/ASIX network-related images and the two EzFlash
 images. Correlate GUIDs, protocol names, imports, and code references before
 assigning functional descriptions. Keep the 40,960-byte raw-section image
 unclassified until its contents provide evidence.
+
+
+
+## Printable-string identification of the 8 new PE images — 2026-12-29
+
+Printable ASCII strings were extracted from the eight byte-distinct PE32+
+images absent from the primary archive. The following identifications are
+supported by embedded module names, source/build paths, and adapter strings:
+
+| SHA-256 | Observed strings | Conservative identification |
+|---|---|---|
+| `4a439278baa7b88adfcfe5ad6804bf9332c2759440d63142cb070100351a4d0c` | `RtkUndiDxe`, `undiH`, `UefiDriverModel.c` | Realtek UEFI UNDI driver |
+| `690c6c6db7bb62240f7d53119ef51514cf927bf922cf5cc7427ab8aa44d8fd29` | `RtkUsbUndiDxe`, `undiH`, `UefiDriverModel.c` | Realtek USB UNDI driver |
+| `7b69ef6a08f9011cf0852c1f43469d7ed426fcbd3ddfc982216ca03bea4dfc04` | Build path contains `Ax88179.dll` and `Ax88179` | ASIX AX88179 USB Ethernet-related UEFI image |
+| `c1a17e69ac9425fcd93c2fad39333ca4a65ff18c4bb404194a7588b1ca72d2f8` | `RtkSupplicant`, `rtkSupDxe`, `uefi_sup.c`, `SupProtocol.c` | Realtek UEFI supplicant driver |
+| `da6e1a09ba4964a914250edcf56b086df1b978d57c3b666ae95d7d2a5772d237` | `RtlWlanUndi8851be`, `Realtek 8851BE Wireless LAN WiFi 6 PCI-E NIC`, `RTL8852CE` | Realtek WLAN UEFI UNDI driver; strings identify RTL8851BE and also mention RTL8852CE |
+
+These are string-based static identifications. They do not prove that the
+firmware dispatches, connects, or executes each driver on this particular
+system. The ASIX build path is strong evidence for AX88179 association, but
+does not by itself establish the exact UEFI protocol installation or runtime
+device binding.
+
+The remaining three images are not identified by the current filtered
+string output:
+
+- `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa`
+  (40,960 bytes): no matching printable strings; retain as unclassified.
+- `cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d`
+  (2,880 bytes): no matching printable strings in the selected filter. Its
+  source/container label remains `EzFlash On File Ext Sample Code`; that
+  label is not independently confirmed by the string scan.
+- `db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01`
+  (39,424 bytes): strings include `$EZFLASH$` and
+  `EzflashInterface_250509S1`, strongly supporting an ASUS EzFlash interface
+  component. The earlier source/container label is
+  `EzFlash Interface (ASUS) Binary`.
+
+The filtered string scan is not exhaustive: absence of a match does not imply
+absence of meaningful identifiers. Further work should inspect the complete
+ASCII and UTF-16 string sets, PE imports/sections, GUID references, and
+protocol installation/binding code. Keep runtime-use claims separate from
+static module identification.

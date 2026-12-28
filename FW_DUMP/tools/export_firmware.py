@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 from collections import Counter
 
-VERSION = "1.1"
+VERSION = "1.2"
 TE_HEADER_SIZE = 40
 
 def sha256(data):
@@ -182,9 +182,9 @@ def disassemble_te(data, info, out):
         section_file = section_dir / f"{index:02d}_{name}.bin"
         section_file.write_bytes(payload)
 
-        if sec["name"] != ".text":
-            continue
-
+        # Decode every TE section, not only .text. Non-code sections may
+        # produce instruction-like output; section boundaries and raw bytes
+        # remain available for conservative interpretation.
         cmd = [
             "objdump", "-D", "-b", "binary", "-m", mode,
             "-Mintel", "--show-raw-insn",
@@ -193,8 +193,14 @@ def disassemble_te(data, info, out):
         ]
         result = run(cmd)
         rel_section = str(section_file.relative_to(out))
-        results.append(result.stdout.replace(str(section_file), rel_section))
+        results.append(
+            f"\\n; ===== TE section {index}: {sec['name']} "
+            f"(file offset 0x{start:x}, RVA 0x{sec['virtual_address']:x}, "
+            f"VA 0x{sec['disassembly_address']:x}) =====\\n"
+            + result.stdout.replace(str(section_file), rel_section)
+        )
         if result.stderr:
+            errors.append(result.stderr.replace(str(section_file), rel_section))
             errors.append(result.stderr.replace(str(section_file), rel_section))
 
     (out / "disassembly.asm").write_text(
@@ -238,7 +244,7 @@ def main():
                 except (ValueError, KeyError):
                     pass
 
-    with manifest_path.open("a") as manifest, errors_path.open("a") as errors:
+    with manifest_path.open("w") as manifest, errors_path.open("w") as errors:
         for index, path in enumerate(files, 1):
             try:
                 data = path.read_bytes()
@@ -249,9 +255,18 @@ def main():
                     status = previous.get("object_status")
                     complete = (
                         previous.get("classification") == "other"
-                        or status in ("ok", "partial", "deduplicated_or_cached")
+                        or (
+                            previous.get("classification") == "PE"
+                            and status in ("ok", "partial", "deduplicated_or_cached")
+                        )
+                        or (
+                            previous.get("classification") == "TE"
+                            and previous.get("exporter_version") == VERSION
+                            and status in ("ok", "partial", "deduplicated_or_cached")
+                        )
                     )
                     if complete:
+                        manifest.write(json.dumps(previous, ensure_ascii=False) + "\\n")
                         stats["resumed_skipped"] += 1
                         continue
                 size = len(data)
@@ -278,6 +293,7 @@ def main():
                     kind = "other"
 
                 rec["classification"] = kind
+                rec["exporter_version"] = VERSION
                 if info:
                     rec["image"] = info
 
@@ -292,9 +308,14 @@ def main():
                     if obj.exists() and meta.exists() and asm.exists() and not args.force:
                         try:
                             cached = json.loads(meta.read_text())
+                            version_ok = (
+                                cached.get("exporter_version") == VERSION
+                                if kind == "TE"
+                                else cached.get("exporter_version") in ("1.1", VERSION)
+                            )
                             cache_valid = (
                                 cached.get("sha256") == digest
-                                and cached.get("exporter_version") == VERSION
+                                and version_ok
                                 and cached.get("export_status") in ("ok", "partial")
                                 and asm.stat().st_size > 0
                             )

@@ -1111,3 +1111,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 The installed PiSmmCore interface at `0xA678` has method `+0x10` pointing to `0x73BC`, which forwards to a range-overlap validator. The validator checks a caller buffer against 16-byte range descriptors and returns `EFI_ACCESS_DENIED` on overlap. Range-list initialization remains under investigation; see the [detailed provider report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+Follow-up tracing shows the validator's range list is allocated and populated by PiSmmCore from parsed configuration-table records (source GUID bytes decode to `DCFA911D-26EB-469F-A220-F6F0A3134A26`); the exact semantic name of that table and selected memory types remain unknown. [Detailed analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

@@ -5706,3 +5706,33 @@ The dynamic descriptor is passed to PEI Services InstallPpi through callback `0x
 - **Observed:** no target GUID appears in the 66 statically decoded InstallPpi descriptors from the broader PEI scan.
 - **Inferred:** absent an unobserved dynamic publisher, CmosPei's conditional fallback is the target PPI provider in this firmware.
 - **Unknown:** whether an earlier external provider is installed on the user's actual boot before CmosPei performs LocatePpi.
+
+
+## Dispatch-order constraint: NvramPei probes CMOS PPI before CmosPei fallback (2026-12-28)
+
+The current NvramPei image metadata gives entry-point offset `0x320` and ImageBase `0xFFCD2064`, so its entry point is VA `0xFFCD2384`. The function beginning at that address is the routine containing the target-PPI lookup:
+
+- `0xFFCD2398`: passes target GUID pointer `0xFFCD4724` to PEI Services LocatePpi (slot +0x20).
+- `0xFFCD23A4`: on successful lookup, calls returned interface method +0x20.
+- `0xFFCD23B2–0xFFCD23C6`: on successful status, reads then writes selector `0x8238` through interface methods +0x04 and +0x08.
+- `0xFFCD23AC`: a negative LocatePpi status branches to `0xFFCD23DE`, bypassing those CMOS-interface operations; execution continues into helper `0xFFCD2B65` rather than failing the PEIM entrypoint.
+
+Later in the same NvramPei initialization path, the module installs its two-entry PPI descriptor list at `0xFFCD301F`. The first descriptor is `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID` (`2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`), which is the PPI required by CmosPei's DEPEX. CmosPei therefore cannot be dispatched until NvramPei has published this prerequisite PPI.
+
+This establishes a significant ordering constraint:
+
+1. NvramPei entrypoint runs and probes `CCBF2786-...` before it publishes the ReadOnlyVariable2 PPI.
+2. CmosPei's DEPEX depends on that ReadOnlyVariable2 PPI, so CmosPei's own fallback publication occurs only after NvramPei has reached its publication path.
+3. Consequently, CmosPei's fallback instance cannot satisfy NvramPei's earlier LocatePpi call on this first dispatch sequence. NvramPei can use the CMOS PPI there only if some other provider installed it earlier.
+4. If no such earlier provider exists, NvramPei's code explicitly tolerates the missing PPI and skips its optional `0x8238` read/write branch; CmosPei can subsequently publish the fallback for later PEIM/DXE consumers.
+
+### Evidence classification
+
+- **Confirmed:** NvramPei's PEIM entrypoint is `0xFFCD2384`; its target LocatePpi call is inside that entrypoint.
+- **Confirmed:** NvramPei probes the target PPI before its own InstallPpi call that publishes ReadOnlyVariable2.
+- **Confirmed:** CmosPei DEPEX requires ReadOnlyVariable2, so CmosPei dispatch follows NvramPei's publication of that prerequisite.
+- **Confirmed:** missing target PPI in NvramPei takes a nonfatal branch that skips only the `0x8238` interface operations.
+- **Inferred:** if no earlier external provider exists, the expected path is NvramPei skips the optional CMOS operation, then CmosPei later publishes its own fallback PPI.
+- **Unknown:** whether an unrecognized earlier provider exists and whether NvramPei's target lookup succeeded on the user's actual boot.
+
+Evidence: NvramPei metadata entry point offset `0x320`, ImageBase `0xFFCD2064`; disassembly `0xFFCD2384–0xFFCD23ED` and `0xFFCD2C7E–0xFFCD302B`; CmosPei DEPEX GUID list and provider chain documented above.

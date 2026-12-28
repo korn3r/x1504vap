@@ -5940,3 +5940,37 @@ A targeted search for the firmware's common IA-32 PEI Services recovery idiom (`
 - **Confirmed:** direct `in`/`out` instructions in `SaInitFsp`, `HeciInit`, and `RomDataMigration` do not establish use of the PEI `CpuIo` PPI.
 - **Unknown:** whether an uninspected PEIM uses `CpuIo`, or whether a firmware component accesses CMOS through direct port I/O outside CmosPei.
 - **Scope limitation:** this is a triage of indexed SIDT matches and selected full disassemblies, not a byte-complete proof over every PEIM or every control-flow path.
+## Direct x86 port-I/O sweep: CMOS-port candidates (2026-12-28)
+
+A repository-wide text-index pass over disassembly artifacts searched for `in`/`out` instructions and nearby port constants `0x70`–`0x73`. This is a candidate-discovery pass; individual instruction bytes were checked against their surrounding code and image metadata before classification.
+
+### Confirmed PEI-phase direct CMOS access: NvramPei
+
+- Current `NvramPei` TE image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`; backup SHA-256: `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`.
+- Current code at `0xFFCD4473–0xFFCD449A` performs direct writes to ports `0x72`, `0xED`, and `0x73`: writes `0xDE` to `0x72`, clears `0xED` (which is `0x72+0x7B`), writes `0x99` to `0x73`, then clears `0xED` and `0x72`.
+- Current code at `0xFFCD449B` onward repeats the `0x72` / `0xED` setup, reads from port `0x73` at `0xFFCD44B5`, then clears the auxiliary/index ports. The backup has the same routine at relocated addresses.
+- **Confirmed:** `NvramPei` contains executable direct port-I/O sequences using the extended CMOS-style index/data pair `0x72/0x73`. This is independent of the CmosPei AMI CMOS Access PPI interface and does not demonstrate a `CpuIo` PPI call.
+- **Unknown:** semantic names and intended use of indices `0xDE` and `0x99`, and whether these routines execute on the user's boot.
+
+### Confirmed DXE direct access: AsfDxe
+
+- `AsfDxe` PE32 image SHA-256: `14babd606cb9aafdc3a8f0990c8d138dbf35b06a0afdebb26d3b3508cb398121`.
+- At RVA `0x7A9–0x7B7`, it writes selector `0x03` to port `0x72`, then reads one byte from port `0x73` into a local buffer.
+- The following logic tests the returned byte against `1`; if equal, it scans the preceding buffer for a terminating zero and then consults memory-mapped state at `0xFE1000E8`.
+- **Confirmed:** `AsfDxe` directly reads the `0x72/0x73` port pair using selector `0x03`. This is not a PEI `CpuIo` call.
+- **Unknown:** the platform-level meaning of selector `0x03` and the read byte.
+
+### Other candidates rejected or separated
+
+- `PegaPeim` current/backup images (`c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc` / `3da6cb888adcd105dc30227b650e1d070c2484fb368ed7e40570800fc0af25e7`) contain direct I/O to ports `0x25E/0x25F` and `0x72/0xED` in distinct routines. The `0x72/0xED` sequence is a PEI-phase CMOS-style extended-index operation; it is not evidence of access to the primary `0x70/0x71` pair. Its selector values and function-level purpose require separate tracing.
+- `PegaBsDxe` uses direct port `0x73` in an unrelated code path; the inspected sequence does not establish a paired `0x72` index write and is not classified as CMOS access.
+- `CmosSmm` contains direct port `0x70/0x71` operations including selector `0x8D`; this is SMM-phase code and must not be conflated with PEI `CpuIo` usage. It is a separate implementation context from CmosPei.
+- `HpetTimerDxe` has an apparent `mov edx,0x70; in al,dx` match, but its immediate context and surrounding function need further validation before assigning a CMOS role; it is not counted as a confirmed CMOS access here.
+- `PegaPeim` and `NvramPei` current/backup pairs are duplicate firmware variants; they are not independent implementations.
+
+### Result and limits
+
+- **Confirmed:** direct CMOS-style port I/O is present in `CmosPei`, `NvramPei`, `AsfDxe`, and `CmosSmm`, across PEI, DXE, and SMM phases. `NvramPei` and `AsfDxe` specifically access `0x72/0x73`; `CmosPei` and `CmosSmm` include `0x70/0x71` and/or `0x72/0x73` operations.
+- **Confirmed:** these direct-I/O sequences do not use the PEI `CpuIo` interface by virtue of their `in`/`out` instructions; the instructions execute directly in the module.
+- **Unknown:** whether `NvramPei`, `AsfDxe`, or `CmosSmm` touches the same logical CMOS fields represented by CmosPei's private selector table, beyond the shared port mechanism.
+- **Scope limitation:** repository text search can miss dynamically formed port numbers, alternate instruction encodings, stripped/unindexed modules, or data misidentified as code. It is not a byte-complete proof that no additional direct CMOS users exist.

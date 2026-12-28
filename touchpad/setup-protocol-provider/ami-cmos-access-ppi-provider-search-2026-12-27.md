@@ -9384,3 +9384,18 @@ Evidence:
 - **Unknown:** whether Ofbd references this GUID as a protocol identifier, the structure/table format, and whether it calls `SmmLocateProtocol`.
 
 Next validation: inspect the `.data` block around RVA `0x8100–0x81B0` and search `.text` for RIP-relative references resolving to RVA `0x8150`; inspect pointer tables/initialization code if there is no direct reference.
+## Ofbd confirmed as a BiosGuardSecSMIFlash protocol consumer (2026-12-29)
+
+The Ofbd `.data` GUID at RVA `0x8150` is referenced by executable code as a protocol identifier, not merely present as unused data.
+
+Static call evidence:
+- At RVA `0x23D0`, code loads the SMST pointer from global `0x8EF8`, sets `RCX=&0x8150` (GUID `736B3F63-4CF7-4946-8A4A-04BE414702D0`), `RDX=NULL`, `R8=&0x8EB0`, and tail-jumps through `[SMST+0xD0]`, the `SmmLocateProtocol` slot.
+- At RVA `0x2404`, a second path makes the same `SmmLocateProtocol` call with the same GUID and output global `0x8EB0`.
+- If that lookup fails, code at RVA `0x2416–0x2430` prepares `R8=&stack_registration`, `RDX=&0x23D0` (notify callback), `RCX=&0x8150`, then calls `[SMST+0xC0]`, the `SmmRegisterProtocolNotify` slot.
+
+Interpretation:
+- **Confirmed (static):** Ofbd is a consumer of the protocol published by BiosGuardSecSMIFlash.
+- **Confirmed (static):** Ofbd has both an immediate lookup path and a protocol-notification registration fallback.
+- **Not established:** whether the provider is installed before Ofbd runs, whether notification fires, whether either lookup succeeds at runtime, and which published interface methods Ofbd subsequently invokes.
+
+This upgrades the earlier raw-byte-only candidate to a confirmed static provider-consumer relationship. The raw GUID location remains Ofbd raw offset `0x6B50` / RVA `0x8150`.

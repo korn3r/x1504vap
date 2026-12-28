@@ -6107,3 +6107,46 @@ The registered EndOfPei callback is a different routine, 0xFFCFC498, which walks
 ### Next evidence required
 
 Recover the PegaPeim PEI dependency section from the external extraction tree and decode it. Also retain the current and backup FV file indices and, if needed, verify the PI dispatcher ordering rule for multiple eligible PEIMs in one FV. No Windows-side or write-based hardware experiment is required for this step.
+
+
+### PegaPeim DEPEX recovered; dispatch order still not guaranteed (2026-12-28)
+
+The user supplied the extracted PegaPeim dependency section from:
+`14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/51 PegaPeim/0 PEI dependency section/body.bin`
+
+Raw 36-byte body:
+```
+02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9
+a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3
+23 f1 03 08
+```
+
+Decoded expression:
+```
+PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+END
+```
+
+This is byte-for-byte the same DEPEX expression previously decoded for NvramPei. Both PEIMs therefore have the same two PPI prerequisites: `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` and `01F34D25-4DE2-23AD-3FF3-36353FF323F1` (identified in the existing analysis as EFI_PEI_RESET2_PPI and EFI_PEI_PCD_PPI, respectively).
+
+#### Consequence for dispatch order
+
+The PI Specification explicitly describes dependency-only PEIM ordering as weak ordering: apart from order imposed by a PEI a priori file, it is not reasonable to expect PEIMs to execute in any particular order. PEIMs that become eligible under the same dependency requirements may be initialized in any order. The firmware-volume file indices (NvramPei 37, PegaPeim 51) must therefore **not** be used as evidence that NvramPei runs first.
+
+Authoritative reference: PI Specification 1.8A, Volume I, section 5.6.1–5.6.3:
+https://uefi.org/specs/PI/1.8/V1_PEI_Foundation.html#ordering
+https://uefi.org/specs/PI/1.8/V1_PEI_Foundation.html#pei-a-priori-file-overview
+
+A PEI a priori file can impose an explicit order for PEIMs in its own firmware volume. Its known file-name GUID is `1B45CC0A-156A-428A-AF62-49864DA0E6E6`. The current evidence does not yet establish whether FV_BB contains such a file or whether it lists either of these PEIMs.
+
+#### Updated conclusion
+
+- **Confirmed:** PegaPeim DEPEX is recovered and exactly matches NvramPei DEPEX.
+- **Confirmed:** both require the same two PPIs; neither has a DEPEX dependency that orders it relative to the other.
+- **Confirmed (specification):** dependency-only ordering is weak; file position 37 versus 51 is not sufficient to conclude dispatch order.
+- **Unknown:** whether the FV_BB PEI a priori file exists and, if so, whether it lists NvramPei and/or PegaPeim in a prescribed sequence.
+- **Unknown:** actual dispatch order and whether PegaPeim's bit-2 condition at `0xFE001024` is true on the user's boot.
+
+Next, inspect the FV_BB PEI a priori file (if present). Until that is decoded, neither ordering hypothesis is supported.

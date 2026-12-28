@@ -6927,3 +6927,22 @@ These are five independently observed SMM LocateProtocol consumers in the curren
 ### Provider status after expanded consumer review
 
 No confirmed `SmmInstallProtocolInterface` / `SmmInstallMultipleProtocolInterfaces` call was found in the reviewed call paths that installs `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. In particular, `AsusSmmService`'s install at `0x1924` uses its separate registration GUID at `0x2000`. The protocol provider is therefore still **Unknown**. Next search should target SMM core/AMI library modules and verify the actual GUID argument at each installation call, rather than counting raw GUID hits or generic install-slot calls.
+
+
+## Expanded firmware archive search for the buffer-validation provider (2026-12-29)
+
+An exact-GUID search across the indexed repository returned three additional object disassemblies containing `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. In each case, the GUID is passed to the SMST `SmmLocateProtocol` slot at `+0xD0`; these are additional consumers, not providers:
+
+| Module | Object SHA-256 | GUID address | Locate call | Returned interface |
+|---|---|---:|---:|---|
+| `FirmwarePerformanceSmm` | `f9a2e091df0e52712bef26e14cb5d183ea2ba9eedd86ec18e783de9cdde96a8d` | `0x2010` | `0x1268` | output global `0x2120`, then method `+0x00` at `0x127C` |
+| `SmmLockBox` | `57cca7142061a1638bf1e28ff33aca0a407c3359568c3a0469f6fda95927aa85` | `0x2050` | `0x1336` | output global `0x2108`; status checked at `0x134A` |
+| `SmmTcgStorageSec` | `074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0` | `0x6080` | `0x1366` | output global `0x6288`; status checked at `0x137A` |
+
+Additional SmmLocateProtocol calls in the same modules are for other GUIDs and should not be conflated with the buffer-validation protocol. The `SmmTcgStorageSec` object also has multiple other LocateProtocol calls (e.g. `0x1398`, `0x1C55`, `0x2FB0`, `0x503D`) with distinct GUID addresses.
+
+### Provider conclusion — still unresolved
+
+The exact-GUID hits inspected in this pass are consumer-side references. The three newly identified modules do not show `SmmInstallProtocolInterface` (`SMST +0xA8`) at the relevant lookup paths; the relevant calls are `SMST +0xD0` (`SmmLocateProtocol`). The broader indexed search did not surface a provider installation using this exact GUID. This is a bounded negative result, not proof that no provider exists: the provider may construct/copy the GUID, use a library wrapper, reside in an unindexed image, or be installed by firmware outside the extracted module set.
+
+Current consumer inventory: CmosSmm, AsusSmmService, AsusWmiToProtocol, AsusWMIMethod, AsusWmiAtkDxeSmmCoreBin, FirmwarePerformanceSmm, SmmLockBox, and SmmTcgStorageSec. Provider identity and runtime lookup success remain Unknown.

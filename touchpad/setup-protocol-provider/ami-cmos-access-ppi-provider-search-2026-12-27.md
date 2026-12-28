@@ -6878,3 +6878,33 @@ Initializer 0x12A8 calls the returned interface as follows:
 The SmmRsTableGuid at 0x4040 is the same GUID that RuntimeSmm publishes as a shadow EFI_RUNTIME_SERVICES-shaped table (see `ACPI_MAP/research/smm-runtime-services-shadow-table.md`). However, CmosSmm's scan only compares GUIDs; it does not fetch the matching record's VendorTable pointer. The independent GUID 0x4050 protocol lookup is the one whose returned interface is actually cached and called in this initializer.
 
 Confidence: GUID byte decoding and call/argument flow are statically confirmed. The third-party SMM debug-protocol association for 0x4020 is a symbol-database match, not a local provider proof. GUIDs 0x4030 and 0x4050 remain unidentified; runtime lookup success and interface calls are unobserved.
+
+
+## GUID identity correction and cross-module protocol check (2026-12-29)
+
+**Correction:** the previous subsection's GUID at CmosSmm data RVA `0x4050` was decoded with an incorrect byte order. The exact bytes are `7F 3D 47 DA 31 4B 63 4D 92 B7 3D 90 5E F8 4B 84`, which decode in EFI GUID byte order to `DA473D7F-4B31-4D63-92B7-3D905EF84B84`, not `31DA473D-634B-924D-B73D-905EF84B844C`.
+
+### 0x4020 — AMI SMM debug service
+
+Bytes at `0x4020` decode to `441FFA18-8714-421E-8C95-587080796FEE`, identified in independent AMI firmware reverse-engineering material as `gAmiSmmDebugServiceProtocolGuid` / SMM debug-print protocol. CmosSmm passes this GUID to `SMST.SmmLocateProtocol` at `0x3209` and stores the returned interface at global `0x4538`. This is a local consumer path, not merely an unused GUID constant.
+
+### 0x4050 — AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID
+
+`DA473D7F-4B31-4D63-92B7-3D905EF84B84` is identified by independent AMI firmware research as `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`. CmosSmm locates it with `SMST.SmmLocateProtocol` at `0x144E` and caches the interface pointer at global `0x4568` on success.
+
+Function `0x1474` calls two methods through this interface:
+- Interface offset `+0x10` at `0x14BB`, with `RCX = R8` (caller-supplied buffer pointer) and `RDX = 0x10`; a nonzero return rejects the operation.
+- Interface offset `+0x00` at `0x14F2`, with `RCX = *(global 0x44E0)` and `RDX = 5`; a negative EFI_STATUS rejects the operation.
+The two callsites have buffer/length-shaped arguments and are consistent with AMI's documented buffer-validation service. The exact distinction between methods `+0x00` and `+0x10` is not resolved from this image alone; do not rename them to a specific `ValidateMemoryBuffer` variant without the protocol header or provider implementation.
+
+Cross-module confirmation: `AsusSmmService` also calls `SMST.SmmLocateProtocol` with the same GUID at RVA `0x1562`, storing the interface pointer at global `0x21E0`. Its later code invokes interface method `+0x00` with `RCX = global 0x2310` and `RDX = 0x4B` at `0x169A`. This independently confirms that the GUID is actively consumed by another SMM module. `AsusSmmService`'s own protocol-install call at `0x1924` uses the different GUID at RVA `0x2000` (`857C1E41-7E1C-47DB-9FE7-AAA9CC2B6A76`), so that call is not a provider for the buffer-validation protocol.
+
+### 0x4030 — unresolved protocol with fallback object
+
+`E5D3026A-1CA5-40F0-8FB6-4B1AFA3C6EAA` is passed to `SMST.SmmLocateProtocol` at `0x1CEB`. On success, CmosSmm calls the returned interface method at offset `+0x122` with argument `2` (`0x1CFD–0x1D07`). On failure, it allocates a `0x194`-byte object from SMST pool type `6`, initializes it, and copies the 16-byte GUID value from `0x4030` into the fallback object's initialized state (`0x1D5D` onward). The precise destination field and protocol identity are not assigned here; the provider remains unknown.
+
+### Provider search status
+
+The inspected CmosSmm and AsusSmmService paths establish consumers of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`; the AsusSmmService install call is for a different GUID. The currently inspected modules do **not** identify the provider. The 0x4030 protocol also remains unresolved. No runtime protocol lookup result or installation success was observed.
+
+External symbol associations are used only to label GUIDs; local disassembly independently confirms the GUID bytes and the LocateProtocol callsites. See the CmosSmm and AsusSmmService archived disassemblies for local evidence.

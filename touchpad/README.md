@@ -1165,3 +1165,6 @@ The five callers `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, and `SmiFlas
 
 
 **Correction:** PiSmmCore function `0x7B94` copies the 0x38-byte payload from its internal state (`state+0x18`) **to** the caller-provided `R8` buffer. The direction is confirmed by the argument setup and implementation of internal copy helper `0x1000`; it is not a caller-to-state write. [Detailed correction and instruction evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-direction-of-the-0x7b94-payload-copy).
+
+
+**State readiness clarification:** `0x7A3C` returns success only when the validated state status is `0xC0000004`; otherwise it returns `EFI_NOT_READY`. Thus the five `+0x10` callers enter `0x7B94`'s payload-copy path only for this ready status, then consume a 0x38-byte payload and clear selected state-header fields. [Instruction-level correction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-0xc0000004-is-the-ready-state-for-0x7b94).

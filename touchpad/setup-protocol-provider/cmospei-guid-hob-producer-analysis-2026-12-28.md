@@ -1,0 +1,73 @@
+# CmosPei GUID HOB producer analysis
+
+Date: 2026-12-28
+
+## Scope and image identity
+
+Two CmosPei TE images:
+- FV_BB SHA-256: 7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d
+- FV_BB_BACKUP SHA-256: 70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d
+
+Both are IA-32 TE images (Machine 0x014C), with 3 sections, EntryPoint RVA 0x320, StrippedSize 0x1C0, and TE file-offset correction 0x198. Extracted section lengths: .text 0x1A60, .data 0x440, .reloc 0x80.
+
+The .reloc sections are identical (SHA-256 7989018579279a992a18796fee46f9c1327b6dd59966febd041d391a2b6decb8). The supplied diff reports 78 differing .text bytes and 20 differing .data bytes. The shown differences are predominantly embedded absolute addresses adjusted for ImageBase 0xFFCF20B0 vs 0xFF9A40B0. This strongly suggests relocated copies of one implementation, but full relocation-normalized equality remains unverified.
+
+## Confirmed GUID HOB construction
+
+In both disassemblies, routine RVA 0x32D constructs GUID D5367802-B873-4C0F-B544-31B7CCF5C555. It writes the GUID fields as DWORDs 0xD5367802, 0x4C0FB873, 0xB73144B5, and 0x55C5F5CC.
+
+The routine calls PEI Services table entry +0x34 with HOB type 4 (EFI_HOB_TYPE_GUID_EXTENSION), HOB length 0x334, and an output pointer. This is the PEI Services CreateHob entry.
+
+**Confirmed (static):** CmosPei creates a GUID-extension HOB with GUID D5367802-B873-4C0F-B544-31B7CCF5C555 and total length 0x334. This is the exact GUID CmosDxe searches for during initialization. Runtime HOB creation and successful DXE consumption have not been independently observed.
+
+## HOB field population
+
+After CreateHob returns, routine 0x32D copies the GUID to HOB +0x08 and populates these fields:
+
+| HOB offset | Source context offset | Width | Operation |
+|---:|---:|---:|---|
+| +0x18 | +0x9E | 4 bytes | Copy DWORD |
+| +0x1C | +0x8C | 2 bytes | Copy WORD |
+| +0x1E | +0x6C | 2 bytes | Copy WORD |
+| +0x20 | +0x6E | 2 bytes | Copy WORD |
+| +0x22 | +0x74 | 2 bytes | Copy WORD |
+| +0x24 | +0x70 | variable | Copy count(+0x74) * 2 bytes |
+| +0x46 | +0x7A | 2 bytes | Copy WORD |
+| +0x48 | +0x76 | variable | Copy count(+0x7A) * 2 bytes |
+| +0x1B0 | +0x80 | 2 bytes | Copy WORD |
+| +0x1B2 | +0x7C | variable | Copy count(+0x80) * 2 bytes |
+| +0x310 | +0x86 | 2 bytes | Copy WORD |
+| +0x312 | +0x82 | variable | Copy count(+0x86) * 2 bytes |
+
+The HOB pointer is also stored in CmosPei context +0xB2.
+
+CmosDxe takes the WORD descriptor-array pointer from HOB +0x24 and count from HOB +0x22, storing them in its context at +0xCC and +0xD4. Thus the first HOB array is the descriptor array used by the AMI CMOS Access protocol's selector read/write dispatch.
+
+## Static source arrays initialized by CmosPei
+
+Routine RVA 0x52C initializes the context fields that feed the four HOB arrays:
+
+| Context field | Initialized value | Destination in HOB | Count |
+|---|---:|---:|---:|
+| +0x70 | ImageBase + 0x3DF4 | +0x24 | 0x11 (17 WORDs) |
+| +0x76 | ImageBase + 0x3E18 | +0x48 | 0x06 (6 WORDs) |
+| +0x7C | ImageBase + 0x3F80 | +0x1B2 | 0x04 (4 WORDs) |
+| +0x82 | ImageBase + 0x40E0 | +0x312 | 0x04 (4 WORDs) |
+
+The first array is 34 bytes, matching the 17-entry descriptor-table count consumed by CmosDxe. The other arrays are 12, 8, and 8 bytes. Their semantic names and element encodings are not yet established.
+
+## Evidence classification
+
+- **Confirmed (static):** CmosPei requests creation of the exact GUID-extension HOB searched for by CmosDxe.
+- **Confirmed (static):** requested HOB length is 0x334.
+- **Confirmed (static):** HOB contains four WORD arrays with counts 17, 6, 4, and 4; the first array begins at HOB +0x24.
+- **Confirmed (static cross-module):** CmosDxe's descriptor-table pointer/count correspond to HOB +0x24 and +0x22.
+- **Inferred:** FV_BB and FV_BB_BACKUP are address-relocated variants of one implementation. Full relocation-normalized equality is pending.
+- **Unknown:** runtime CreateHob success, runtime HOB contents, selector semantics, and exact hardware resource represented by each table.
+
+## Next analysis
+
+1. Decode .data contents at RVAs 0x3DF4, 0x3E18, 0x3F80, and 0x40E0 (34, 12, 8, and 8 bytes).
+2. Correlate the 17-entry first WORD array with CmosDxe descriptor decoder 0x1350 and selector dispatch helper 0x1268.
+3. Inspect remaining CmosPei initialization and helper routines to identify how tables/context fields are populated and whether CMOS I/O ports 0x70/0x71 and 0x72/0x73 are used.
+4. Perform relocation-normalized comparison of both TE variants before declaring code identity.

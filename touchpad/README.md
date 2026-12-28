@@ -768,3 +768,8 @@ FFS 474 `AsusSetupReserveVariableItem` registers a `RegisterProtocolNotify` even
 ### CmosPei descriptor-count audit (2026-12-28)
 
 The +0x70 descriptor table count is initialized to 6 in both archived CmosPei builds. A complete current-image access audit found no other direct write to object +0x74; the known EndOfPei +0xB6 callback writes CMOS selectors 0x42–0x45 but does not directly alter the count. The HOB builder copies only the six-entry prefix, so adjacent static words 0x8228 and 0x1230–0x1233 are not exported by the examined current/backup CmosPei path. See [AMI CMOS Access PPI provider analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#follow-up-audit-of-the-0x74-descriptor-count-field-and-endofpei-callback-2026-12-28).
+
+
+### Correction: CmosPei +0x70 descriptor table has 17 entries (2026-12-28)
+
+The constructor's stack dataflow was re-read: the pushed value 0x11 is stored at object +0x74, while the later value 0x06 is stored at +0x86. Thus the +0x70 descriptor table has 17 entries, including 0x8228 and 0x1230–0x1233; the six-entry count belongs to the separate +0x82 table. The HOB copies all 17 descriptors, and CmosDxe imports them. The earlier six-entry interpretation and resulting claim that the 0x1230–0x1233 calls were unsupported are withdrawn. See the correction sections in the [CmosPei provider report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md) and [CmosDxe analysis](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md).

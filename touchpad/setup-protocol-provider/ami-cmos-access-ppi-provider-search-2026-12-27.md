@@ -8890,3 +8890,60 @@ It passes the stack GUID to SMST `SmmLocateProtocol` through slot `+0xD0` at `0x
 - **Confirmed (static):** FlashUcAcmSmm invokes `SMST.SmmLocateProtocol` for the same GUID and stores the result at `0xAA348`.
 - **Unknown:** runtime install/lookup success, formal public protocol name, method signatures/semantics, and runtime availability on X1504VAP.
 - **Next:** decode the object constructor at `0x17E8` and map the interface methods embedded at `object+0x10` against FlashDriver's observed slots `+0x00`, `+0x08`, `+0x10`, `+0x20`, `+0x28`, `+0x30`, `+0x38`, and `+0x40`.
+
+
+## BiosGuardServices provider object: three initialized interface slots and consumer-layout discrepancy (2026-12-29)
+
+Target module: `BiosGuardServices`, PE32+ SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`.
+
+### Object construction
+
+The install caller at `0x1746` passes the allocated object pointer to constructor `0x17E8`. Constructor stores the object pointer in `RDI` at `0x1800`. After resource setup, it writes:
+- `[RDI+0x00] = 0x44524742` (little-endian bytes `42 47 52 44`, ASCII `BGRD`).
+- `[RDI+0x10] = 0x2110`
+- `[RDI+0x18] = 0x21DC`
+- `[RDI+0x20] = 0x1D34`
+- `[RDI+0x28] = RBX` (context/resource pointer)
+- `[RDI+0x30] = encoded allocation/resource value`
+- `[RDI+0x38] = encoded pointer to internal state`
+- `[RDI+0x40] = 0xFE00000000000000`
+- `[RDI+0x48] = 0xFE00000000000000`
+- `[RDI+0x50] = 0xFF00000000000000`
+
+At installation, the provider passes `R9 = object+0x10`. Thus the interface pointer has exactly three explicitly initialized function slots in this constructor:
+- interface `+0x00` -> `0x2110`
+- interface `+0x08` -> `0x21DC`
+- interface `+0x10` -> `0x1D34`
+
+This does not establish initialized function pointers at interface offsets `+0x20` through `+0x40`. Those locations correspond to object fields `+0x30` through `+0x50`, which are data/encoded values, not code addresses.
+
+### First two method bodies
+
+Method `0x2110`:
+- Uses `R8D` as a length/count-like value and `R9` as a source pointer when the value is nonzero.
+- Appends encoded 64-bit records into a table rooted at global `0x18920`, with entries beginning at `+0x30` and index held at `0x4848`.
+- Enforces a bound: `RBX + RDI` must remain below `0x14000`.
+- Copies caller data into a buffer rooted at `0x4860 + RBX`, then updates state field `[global_0x18920+0x20]`.
+- Returns zero on success or `EFI_BAD_BUFFER_SIZE`-like status `0x8000000000000004` on bound failure.
+- Exact public contract of the appended record format is unknown.
+
+Method `0x21DC`:
+- Appends an encoded value derived from `RDX` to the same table at `0x18920 + index*8 + 0x30`.
+- Also appends constants `0x14` and `0xF00B0`, then advances index `0x4848`.
+- No direct caller contract has yet been established.
+
+Method `0x1D34` is a larger operation that manipulates the same global table/state, performs I/O port accesses (including `0x1854`), and handles several state/flag branches. Its complete semantic contract remains undecoded.
+
+### Critical discrepancy with FlashDriver consumers
+
+The two FlashDriver images use the interface returned by `SmmLocateProtocol(17565311-4B71-4340-88AA-DC9F4422E53A)` with call sites that appear to access offsets beyond `+0x10` (including `+0x18), and the second image has wrappers for offsets through `+0x40`. The BiosGuardServices constructor, however, initializes only the three function pointers at `object+0x10`, `+0x18`, and `+0x20`; subsequent fields are non-code data values.
+
+Therefore the observed consumer/provider layouts do not yet reconcile. Possible explanations include a consumer-side interface reinterpretation, a version/build mismatch, a distinct object returned in a separate path, or a disassembly/call-site interpretation issue. None is established. Do not assign FlashDriver's higher-offset calls to BiosGuardServices methods until this is resolved.
+
+### Evidence classification
+
+- **Confirmed (static):** provider object magic is `BGRD`; constructor initializes three interface function slots at offsets `0x00/0x08/0x10` relative to the installed interface pointer.
+- **Confirmed (static):** methods at those slots are `0x2110`, `0x21DC`, and `0x1D34`.
+- **Observed:** `0x2110` and `0x21DC` append encoded records to a shared global table; `0x2110` also copies caller data into a bounded internal buffer.
+- **Unknown:** exact semantics of all three methods, full object layout, and why FlashDriver consumers access higher interface offsets.
+- **Next:** inspect exact disassembly around each FlashDriver call site and trace the returned pointer provenance; then compare against the object allocation and initialization in BiosGuardServices. Avoid assuming that a shared GUID alone means the same interface revision/layout across every image.

@@ -8341,3 +8341,59 @@ Static inspection of the six targets shows:
 - Unknown: exact method names/contracts, helper semantics for the flash/range operations, whether any method performs erase/program/read or commits NVRAM, and runtime protocol execution.
 
 This section supersedes the earlier statement that the object at 0x6B40 and the role of the table at 0x60B8 were unknown.
+
+## FlashDriverSmm backend operations and critical-section gate (2026-12-29)
+
+Analysis was performed directly from the repository disassembly object:
+
+`FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm`
+
+### Shared operation gate: 0x4CC4 / 0x4DA8
+
+- `0x4CC4` requires a global object at `0x6A80` with signature `_CS_` (DWORD `0x5F53435F`) and an inactive byte at object `+0x04`; otherwise it returns `EFI_ACCESS_DENIED` or `EFI_INVALID_PARAMETER` as applicable.
+- It reads I/O port `0x1830`, samples bit 0, and coordinates global state bytes `0x68F0` and `0x68F1`. It then clears bits 0-1 at port `0x1830`, checks global state at `0x68C8`, and may update a bit in a separate object rooted at `0x6240`.
+- On success it marks the `_CS_` object active (`+0x04=1`) and stores a sampled state byte at `+0x05`.
+- `0x4DA8` is the matching release path: validates the same `_CS_` object, clears its active byte, conditionally restores/updates bit 0 in the object at `0x6240`, and writes bits 1 and 0 to I/O port `0x1830` when the saved state requires it. It returns success on the normal path.
+- This establishes a serialized hardware-access/critical-section gate associated with I/O port `0x1830`; the exact chipset register meaning and lock owner remain unknown. Do not equate this by itself with a named SPI protection register.
+
+### External backend interface at global 0x6898
+
+Several internal helpers lazily initialize or use an interface pointer at global `0x6898` (initialization helper `0x4740`). The observed calls use these method slots:
+
+- `0x4B78` calls `[interface+0x18]` with address, source/destination buffer, and an in/out 32-bit chunk length. It advances address and buffer by the amount reported as processed and repeats until complete or failure. This is a chunked transfer primitive; exact direction/semantics depend on the undocumented interface method.
+- `0x4AC0` calls `[interface+0x20]` with address and a fixed length `0x1000`, plus a Boolean-like flag. It returns a Boolean success indicator.
+- `0x4B1C` similarly calls `[interface+0x28]` with address and length `0x1000`, plus a Boolean-like flag.
+- `0x4C04` calls `[interface+0x00]` with address, buffer, and in/out length; it advances both address and buffer according to the updated length and repeats. It is another chunked transfer primitive.
+- `0x4740` and the provider behind `0x6898` have not yet been identified. Therefore these slots are described by call shape only; do not label them read, write, erase, or verify yet.
+
+### FlashDriverSmm service methods and what their callers establish
+
+- `0x2220` requires nonzero length and 4-KiB alignment of both `(address - global_base_0x6208)` and length. Under the critical-section gate it calls `0x1FA0` and then `0x1A0C`, and releases the gate. The observed status on invalid alignment is `EFI_UNSUPPORTED`.
+- `0x230C` applies the same page-alignment rule and calls `0x1FA0`, `0x2044`, `0x1EAC`, and `0x20CC` under the same gate.
+- `0x2294` calls `0x2044`, `0x1C0C`, and `0x20CC` under the gate.
+- `0x2188` calls `0x197C` and `0x4DA8`; when an active record matches, it may write `_FVH` at buffer offset `+0x28`.
+- `0x23B0` / `0x23E4` are paired counter operations on `0x60E8`. Transition `0 -> 1` invokes `0x4780`; transition `1 -> 0` invokes `0x47D8`. These routines invoke callback arrays at `0x6230` and `0x6220` respectively, and call method `+0x30` or `+0x38` on a separate interface at `0x6898` when present. This supports a reference-counted hardware-access lifecycle, but exact callback semantics remain unknown.
+
+### Record tracking and FV marker handling
+
+- Global `0x67D0` counts 16-byte tracking entries rooted at `0x6AA0`. Each entry contains an object pointer at `+0x00`, a 32-bit value at `+0x08`, and a flag at `+0x0C`.
+- `0x1FA0` searches a record chain rooted at `0x68B8` for a record whose `+0x10` equals the input address. It requires a record state field at `+0x20` to be zero, adds a tracking entry, and calls `0x1C0C` to write a four-byte value derived from `~0x60F0` at address `input+0x28`.
+- `0x2044` searches the tracking list for an object whose `[object+0x10]` matches its first argument. If the third argument points to a buffer of at least `0x40` bytes with `_FVH` at `+0x28`, it replaces that signature with the DWORD at `0x60F0`, updates the tracking entry's value from buffer `+0x20`, and sets its flag. If the condition fails, it removes the matching tracking entry.
+- `0x20CC` walks tracking entries and matches their object address against a supplied address. For entries whose stored interval end equals the requested end, it writes `_FVH` at the associated object's `+0x28`, calls `0x1C0C` to write `_FVH` to the corresponding address, then removes the tracking entry.
+- These operations show explicit tracking and temporary modification/restoration of the `_FVH` marker in firmware-volume-related buffers or objects. The marker appears to be used as a state sentinel around operations; exact intended FV lifecycle is not yet proven.
+
+### Transfer and comparison loops
+
+- `0x1A0C` processes a range in 4-KiB increments. It checks address alignment to 8 bytes, checks global state bit `0x67CC`, reads bytes from MMIO addresses `0xC00F80DC` and `0xC00FD0DC` and tests bit `0x10`, then invokes helpers `0x4AC0`, `0x4830`, and `0x4B1C` for each chunk. If the first comparison path fails, it calls `0x4780` once and retries. The exact data direction and hardware meaning depend on the unresolved backend methods.
+- `0x1C0C` computes the containing 4-KiB page relative to global base `0x6208`, then processes page-bounded chunks through `0x4AC0`, `0x4B78`, and `0x4B1C`, with one retry after `0x4780` on a failed transfer. It is a page-aware transfer/update routine; do not yet label it a flash write.
+- `0x1EAC` compares two ranges in 4-KiB chunks using helper `0x4894`, with an optional retry after `0x4780`. It increments/decrements the same `0x60E8` gate counter and invokes `0x47D8` when the count returns to zero. This is consistent with a compare/verification routine, but the precise memory domains and comparison policy require resolving `0x4894` and its backend.
+- `0x197C` selects between a direct memory-copy path using `0x1180` and a backend path through `0x4C04`, depending on global gate state and the MMIO status bits. It returns an EFI-style error (`EFI_NOT_READY`) when the backend path reports failure.
+
+### Current evidence boundary
+
+- Confirmed (static): FlashDriverSmm has a shared `_CS_` critical-section object, manipulates I/O port `0x1830`, and uses an external backend interface at `0x6898` with methods at offsets `+0x00`, `+0x18`, `+0x20`, `+0x28`, `+0x30`, and `+0x38`.
+- Confirmed (static): service methods use page-sized chunks, 4-KiB alignment checks, a tracking list, and temporary `_FVH` marker changes.
+- Inferred: the returned six-entry service table is a controlled Flash/FV access API, with an acquire/release-style lifecycle and operations that compare or transfer page-sized ranges.
+- Unknown: provider and protocol GUID behind interface `0x6898`; semantic names and directions of its methods; whether the routines ultimately perform SPI erase/program/read, verify, or NVRAM commit; runtime execution.
+
+Do not infer a persistent NVRAM commit from the `_FVH` marker or the page-transfer loops alone. The next static target is the initializer/provider path for global interface `0x6898` (helper `0x4740`), followed by helper `0x4894` and the MMIO/backend method implementations.

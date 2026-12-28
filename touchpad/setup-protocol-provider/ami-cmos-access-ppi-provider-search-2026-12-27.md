@@ -7054,3 +7054,80 @@ The call at `0x1671` uses the SMST pointer cached at global `0x3568`. Its argume
 The 16 bytes at `0x3080` decode to `F09D3C47-D84F-46A2-BD34-7199D8D1734C`. This is also a genuine SMST protocol installation, but not the target GUID.
 
 **Result:** these two additional real install calls are not providers of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`. The provider search remains open.
+
+
+## Provider identified: PiSmmCore installs AMI_SMM_BUFFER_VALIDATION_PROTOCOL (2026-12-29)
+
+### Image identity
+
+- Module: `PiSmmCore` (FFS index 228 in the X1504VAP.315 extraction).
+- PE32 object SHA-256: `bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b/disassembly.asm`.
+
+### Exact installation call
+
+At RVA `0x7A08`, PiSmmCore calls the function pointer at offset `+0xA8` of its SMM System Table-shaped object:
+
+| Register | Value at call | Meaning |
+|---|---|---|
+| `RAX` | `[global 0xA7A8] = 0xA400` | PiSmmCore's `SMST` object |
+| `RCX` | `&0xA828` | `EFI_HANDLE *` |
+| `RDX` | `&0xA1A0` | protocol GUID |
+| `R8` | `0` | `EFI_NATIVE_INTERFACE` |
+| `R9` | `&0xA678` | protocol interface |
+
+The 16 bytes at RVA `0xA1A0` are:
+
+```
+7F 3D 47 DA 31 4B 63 4D 92 B7 3D 90 5E F8 4B 84
+```
+
+Decoded in EFI GUID byte order, this is exactly `DA473D7F-4B31-4D63-92B7-3D905EF84B84`, i.e. `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`.
+
+### Why the +0xA8 call is an actual SMM protocol installation
+
+This is not a Boot Services table or a guessed function-slot match:
+
+- At `0x11D7–0x11E5`, PiSmmCore stores `&0xA400` in global `0xA7A8`.
+- The object at `0xA400` begins with the ASCII signature `SMST`.
+- Its qword at `0xA4A8` (table offset `+0xA8`) is `0x4974`.
+- `0x4974` is a short thunk to `0x4984`.
+- The routine at `0x4984` accepts the four standard installation arguments in `RCX/RDX/R8/R9`: handle pointer, GUID pointer, interface type, and interface pointer. It rejects null handle/GUID and nonzero interface type, allocates a protocol database entry, stores the GUID at entry `+0x30` and interface at `+0x38`, links the entry into PiSmmCore's protocol lists, and writes the resulting handle through the caller's handle pointer. This is the implementation behind the table's install slot.
+
+Thus the GUID is not merely present in PiSmmCore's data: it is passed as the GUID argument to PiSmmCore's actual SMM protocol installation implementation.
+
+### Interface implementation
+
+The interface object at `0xA678` contains three function pointers:
+
+| Interface offset | Function | Static behavior |
+|---:|---:|---|
+| `+0x00` | `0x72DC` | Uses the SMRAM descriptor list and additional policy ranges to validate a supplied buffer range. It first calls range checker `0x71F8`, which rejects overlap with SMRAM descriptors. |
+| `+0x08` | `0x7374` | Performs a second range-validation path using the same descriptor checker and another range list. Exact policy distinction remains unresolved. |
+| `+0x10` | `0x73BC` | Tail-calls `0x726C`, which accepts a range only when the complete buffer interval is contained within an SMRAM descriptor; otherwise returns `EFI_ACCESS_DENIED`. |
+
+Helper `0x71F8` checks pointer-plus-length overflow and scans the descriptor array (base at entry `+0x00`, size at `+0x08`, 0x10-byte stride). It returns `EFI_ACCESS_DENIED` when the requested interval overlaps a descriptor and success when it does not. Helper `0x726C` performs the complementary containment check: it returns success if the full requested interval lies within one descriptor and `EFI_ACCESS_DENIED` if no descriptor contains it.
+
+This matches the role of an SMM buffer-validation protocol. Method names are not assigned because no provider header was found.
+
+### Lifecycle / cleanup evidence
+
+- The installation path is in helper `0x77F8`, called from the PiSmmCore initialization sequence at `0x13F3`.
+- The install call at `0x7A08` returns an EFI_STATUS, but this caller does not test that return value before proceeding. Therefore the static install attempt is confirmed; runtime installation success is not observed.
+- Cleanup helper `0x14A0` calls the table's `+0xB0` slot at `0x1509` with the same handle, GUID, and interface. The slot is PiSmmCore's uninstall implementation. The outer initialization path invokes cleanup on a negative initialization status, consistent with removing the interface during teardown/rollback.
+
+### Evidence classification
+
+**Confirmed (static):**
+- `PiSmmCore` contains the exact target GUID at RVA `0xA1A0`.
+- The GUID is passed in `RDX` to PiSmmCore's SMM protocol install slot at RVA `0x7A08`.
+- The slot is part of an object with `SMST` signature; its implementation at `0x4984` creates and links protocol database entries.
+- Interface pointer `0xA678` contains three methods; the method at `+0x10` checks that the full buffer range is inside an SMRAM descriptor.
+- A matching uninstall path exists at RVA `0x1509`.
+
+**Unknown / not observed:**
+- Whether the install call succeeds on the target firmware at runtime (the caller ignores its returned status).
+- Whether all three interface methods are reachable and used at runtime.
+- Exact public method names and the policy meaning of method `+0x08`.
+
+**Conclusion:** PiSmmCore is the provider/installer of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID` in the inspected X1504VAP.315 image. This resolves the provider identity statically; it does not by itself prove runtime installation success.

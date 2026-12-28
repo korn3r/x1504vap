@@ -8184,3 +8184,37 @@ The routine beginning at `0x5FB8` iterates a table rooted at `0x17F50` using a 0
 - **Observed:** method `0x645C` later calls the first method of the object stored in `0x17F20`; helper `0x1730` validates two record-like objects and invokes `0x103F0` on optional update paths.
 - **Strong structural match:** the FV payload's first record has the field offsets and Type value expected for an `EFI_FFS_FILE_HEADER` of type RAW; its Name GUID is `CEF5B9A3-476D-497F-9FDC-E98143E0422C`.
 - **Unknown:** the protocol GUID at `0x11340`, semantics of the returned interface and helper `0x22F4`, the two record schemas, and whether the operation performs a persistent NVRAM commit.
+
+
+## NvramSmm external SMM protocol GUID and helper clarification (2026-12-29)
+
+The newly uploaded `touchpad/cmd-output.txt` provides the data and code at RVA `0x11340` and helper `0x22F4`:
+
+- GUID bytes at `0x11340`: `C6 D7 FE 00 32 AD 93 47 81 94 D2 D2 41 A3 3F 10`.
+- Decoded EFI GUID: `00FED7C6-AD32-4793-8194-D2D241A33F10`.
+- In method `0x645C`, NvramSmm calls `SMST.SmmLocateProtocol` with this GUID, invokes the first method of the returned interface with an output-slot pointer, checks the returned object for NULL, and stores that object pointer in global `0x17F20`. Later code calls the first method of the object at `0x17F20`.
+- Repository searches for the formatted GUID, its component sequence, and references to `0x00fed7c6` returned no matches in the current repository. This is a bounded negative search only; it does not establish that the provider is absent from the firmware image.
+- The first method's contract and the returned object's interface remain unknown. Runtime protocol lookup and execution have not been observed.
+
+### Helper `0x103F0` is a memory-move primitive
+
+Instruction analysis of `0x103F0` shows pointer-order and overlap checks, optional direction-flag setting, and `REP MOVS` byte/qword copies. It implements overlap-safe memory movement (memmove semantics), not a record-specific synchronization routine. Therefore calls from helper `0x1730` to `0x103F0` establish only that selected byte ranges are copied; they do not independently establish a higher-level record synchronization protocol.
+
+### Helper `0x22F4`: observed interface orchestration, semantic contract unknown
+
+The routine receives a state/object pointer in `RCX`, a data pointer in `RDX`, a length in `R8`, and a byte flag in `R9B`. It rejects lengths below `0x100` with `EFI_OUT_OF_RESOURCES`-shaped status `0x8000000000000009`, uses methods in the object at offsets `+0x20` and `+0x28`, swaps two state pointers at offsets `+0x48` and `+0x58` under a condition, and invokes methods at offsets `+0x00`, `+0x08`, and `+0x18` during a later path. It also examines byte values through helpers `0x8564` and `0x859C`, and may invoke helper `0x4334` followed by interface methods. These observations indicate a multi-method stateful interface workflow; no public protocol name or method semantics are established by this routine alone.
+
+### Helper `0x81A0`: range/context bookkeeping
+
+The helper initializes a context from a base and length stored in its input object: it computes the end address, an end-minus-`0x10` boundary, and a cursor derived from the object's offset field, clears counters, then calls `0x7950`. Depending on that result, it updates the context boundary or calls `0x7804` for a fallback check. This supports describing it as range/context initialization and bookkeeping; the exact object schema remains unknown.
+
+### Helper `0x8210`: record/context construction
+
+The visible path calls `0x7C18` with GUID/data at `0x12D58`, then calls `0x7784` to obtain a value and writes the result into the caller's context. On success it clears fields at offsets `+0x3C` and `+0x40`, sets byte `+0x38` to `7`, and calls `0x81A0`. This is consistent with creating and initializing a typed context/record, but the GUID at `0x12D58`, record schema, and semantics of type value `7` remain unidentified.
+
+### Updated evidence status
+
+- **Confirmed (static):** NvramSmm locates an external SMM protocol identified by `00FED7C6-AD32-4793-8194-D2D241A33F10` and stores the object returned by its first method in `0x17F20`.
+- **Confirmed:** helper `0x103F0` is an overlap-safe memory-copy/move primitive.
+- **Observed:** helpers `0x22F4`, `0x81A0`, and `0x8210` implement multi-method interface orchestration and range/context construction.
+- **Unknown:** provider module, protocol name, public method contracts, and whether the path commits persistent NVRAM.

@@ -6201,3 +6201,55 @@ The gate sequence includes tests involving masks 0x80000, 0x20000, 0x10, 0x10000
 - NvramPei is a confirmed consumer of the target PPI; its analyzed InstallPpi list publishes different GUIDs.
 
 The provider question for this image is therefore resolved: CmosPei is the conditional publisher of the AMI CMOS Access PPI. Runtime publication remains unobserved.
+
+
+## Object flag sources and exact InstallPpi gates (2026-12-28)
+
+The object flag DWORD is at `[object+0x9E]`. Constructor callback table initialization at VA 0xFFCF2B37 binds:
+
+- `+0xA2` -> 0xFFCF2953: set the supplied mask in `[object+0x9E]`.
+- `+0xA6` -> 0xFFCF2964: clear the supplied mask.
+- `+0xAA` -> 0xFFCF286A: return true only if all supplied mask bits are set.
+- `+0xAE` -> 0xFFCF2880: return true if any supplied mask bit is set.
+
+Constructor 0xFFCF2B37 calls `+0xA2(0x8)`, so bit 0x8 is initially set.
+
+### Initialization callback lists
+
+The main initializer at 0xFFCF2BEC reads four NULL-terminated callback arrays from object offsets +0xC2, +0xC6, +0xCA, +0xCE. A nonzero callback AL sets the corresponding flag mask:
+
+| Object field | Array VA | Callback(s) | Resulting flag | Evidence |
+|---|---:|---|---:|---|
+| +0xC2 | 0xFFCF3DB0 | 0xFFCF3B40 | 0x10 | 0x3B40 probes `MonotonicCounter`; returns 1 on LocatePpi/GetVariable failure, so this bit records the failed/unavailable probe. |
+| +0xC6 | 0xFFCF3DC0 | 0xFFCF3BB6 | 0x10000 | 0x3BB6 is `mov al,1; ret`; unconditional true. |
+| +0xCA | 0xFFCF3DEC | 0xFFCF3BB6 | 0x20000 | Same unconditional-true stub. |
+| +0xCE | 0xFFCF3DC8 | 0xFFCF3B29 | 0x80000 | 0x3B29 reads CMOS index 0x8D bit 7 and returns that bit. |
+
+After these lists, the initializer sets 0x40000. It then calls helper 0xFFCF3441 using the callback-list pointer at object +0xD2. In this firmware image that list is empty (first DWORD zero); the empty-list path sets flags 0x1000 and 0x80. The later `+0x9A` routine can modify 0x80, so this is an initial state, not a guarantee that bit 0x80 survives until publication.
+
+### Exact publication gate sequence
+
+At 0xFFCF2755–0xFFCF281A, the ordinary first-pass path requires all of the following:
+
+1. `+0xAA(0x80000)` true.
+2. `+0xAA(0x20000)` true.
+3. `+0xAA(0x10)` true.
+4. `+0xAA(0x10000)` true.
+5. Calls `+0x9A` (VA 0xFFCF36F5) for further state processing.
+6. `+0xAE(0x1080)` true (at least one of bits 0x1000 or 0x80).
+7. `+0xAA(0x80)` true.
+8. `+0xAA(0x1000)` true.
+9. `+0xAA(0x80000)` true again.
+10. `+0xAA(0x40000)` true.
+11. Calls `+0x9A` again, then `+0x88(8)`, and finally invokes `+0x20` (InstallPpi callback).
+
+If the 0x40000 check fails, the code calls `+0x88(4)` and skips InstallPpi. Earlier failed checks also skip publication. The 0x1080 any-bit test is followed by separate all-bit checks for 0x80 and 0x1000, so both bits are in fact required at the later stage.
+
+### Interpretation limits
+
+- **Confirmed (static):** the bit masks, array addresses, callback targets, boolean return values, and InstallPpi gate sequence above.
+- **Confirmed (static):** flag 0x10 is set when the `MonotonicCounter` probe helper returns failure; flags 0x10000 and 0x20000 are set by unconditional-true stubs; 0x80000 reflects CMOS 0x8D bit 7.
+- **Confirmed (static):** flags 0x80 and 0x1000 are initially set by the empty +0xD2 callback-list path; 0x80 is subsequently subject to +0x9A processing.
+- **Unknown:** the higher-level policy meaning of masks 0x10, 0x10000, 0x20000, 0x40000, 0x80, and 0x1000; whether the required flags have their required values on the user's actual boot; whether InstallPpi succeeds at runtime.
+
+Do not infer that a set flag means a feature is enabled. In particular, 0x10 is a negative-result flag for the variable probe, yet the publication path requires it to be set.

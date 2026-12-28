@@ -115,3 +115,67 @@ A case-insensitive search of the FV_BB TE-aware disassembly for the helper addre
 No direct-call instructions to `0x19CB`, `0x1A1A`, `0x1A79`, `0x1A0B`, or `0x1A90` were found by the same search. This is a negative result for direct relative-call references in this disassembly, not proof that the helpers are unused: indirect calls, function-pointer tables, or references encoded as data remain possible.
 
 The first extraction command for function bodies returned empty sections because it searched for labels with a `0000` prefix, whereas this disassembly prints short hexadecimal labels (for example `    b3c:`). Use label patterns without the prefix when extracting function ranges. The call inventory itself is directly supported by the grep output; helper semantics and call arguments remain to be established from the bodies and call-site context.
+
+
+## Descriptor-backed port dispatcher and RTC helpers (2026-12-28)
+
+The newly uploaded command output includes complete bodies and call sites for RVAs `0x0B3C`, `0x0D60`, `0x180D`, `0x183E`, `0x186C`, and `0x194A`.
+
+### Port dispatcher at RVA 0x0D60
+
+The routine receives the CmosPei context in ECX, direction in EDX, a logical selector as its first stack argument, and a byte pointer as its second stack argument.
+
+- Direction `1`: read. Direction `0`: write.
+- It walks the descriptor array referenced by context+`0xD6`, bounded by the WORD count at context+`0xDA`. Iteration starts at descriptor index 1.
+- Each descriptor occupies 12 bytes:
+  - `+0x00`: first I/O port (WORD)
+  - `+0x02`: second I/O port (WORD)
+  - `+0x04`: first selector in the accepted range (WORD)
+  - `+0x06`: last selector in the accepted range (WORD)
+  - `+0x08`: optional callback pointer (DWORD)
+- A selector matching the descriptor's inclusive range selects that descriptor.
+- If the callback pointer is zero, the helper writes the supplied byte to the first port. For direction 1 it reads from the second port and stores the result through the byte pointer; for direction 0 it writes the supplied byte to the second port.
+- If the callback pointer is nonzero, it dispatches through that callback with the context and selector/value arguments.
+- The routine initializes its result to `0x8000000E` (EFI_NOT_FOUND) and returns that if no descriptor matches; a matched direct-I/O or callback path returns its result.
+
+**Confirmed (static):** `0x0D60` is a descriptor-driven I/O dispatcher, not a hard-coded CMOS index accessor. Its table supports selector ranges, paired I/O ports, and optional per-descriptor callbacks. The runtime contents of this table and the actual hardware ports selected have not been captured.
+
+### BCD conversion helpers and RTC field access
+
+RVA `0x180D` calls `0x0D60` in read mode for the selector passed in DL. It converts the returned packed-BCD byte to an ordinary decimal integer using `10 × high_nibble + low_nibble`.
+
+RVA `0x183E` converts an ordinary decimal value supplied on the stack into packed BCD (divide by 10, combine tens and units nibbles), then calls `0x0D60` in write mode for the selector in DL.
+
+RVA `0x186C` accepts a date/time-like input structure and writes these fields through `0x183E`:
+
+| Selector | Source |
+|---:|---|
+| `0x32` | year / 100 (century component) |
+| `0x09` | year modulo 100 |
+| `0x08` | month |
+| `0x07` | day |
+| `0x04` | hour |
+| `0x02` | minute |
+| `0x00` | second |
+
+Before the field writes, it reads selector `0x0B`, sets bit 7, and writes it back; after the field writes it clears bit 7 and writes the value back. This is consistent with using the RTC register-B SET bit to inhibit updates during a multi-field write.
+
+RVA `0x194A` performs the corresponding read operation: it obtains selectors `0x32`, `0x09`, `0x08`, `0x07`, `0x04`, `0x02`, and `0x00` through `0x180D`, combines century and year into a WORD year field, and stores the remaining date/time fields in the output structure. It clears a status bit around the read sequence as shown by its writes to selector `0x0B`.
+
+**Confirmed (static):** CmosPei contains paired date/time read and write routines using packed-BCD conversion and the listed selectors. **Inferred (strong):** this path accesses RTC calendar fields, with selector `0x0B` bit 7 used as the update-inhibit/SET control. Runtime execution and actual descriptor-to-port mappings remain unverified.
+
+### Early initializer at RVA 0x0B3C
+
+The only direct call to `0x0B3C` is at RVA `0x065A`. The routine obtains an interface using the GUID at image address `0xFFCF3D70` through the incoming PEI interface's method at offset `+0x20). Depending on the caller-supplied DL mode and lookup status, it queries a context method at `+0x4C` with selector `0x00DC`, invokes helper `0x1B30`, calls helper `0x0A87` and `0x052C`, and walks callback arrays rooted at context offsets `+0xC2`, `+0xC6`, `+0xCA`, and `+0xCE`, setting context flags through methods at `+0xA2), `+0xA6), and `+0x8E).
+
+This is an early context/configuration orchestration path, but the supplied output does not fully resolve the GUID at `0xFFCF3D70), the callback table schemas, or the higher-level meaning of the flags. Do not equate this routine with the HOB producer at `0x032D); its exact relationship to HOB construction still needs caller/data-flow tracing.
+
+**Observed (static):** `0x0B3C` is called once from the early initializer at `0x065A`; `0x0D60` is called from several independent routines, including the RTC read/write helpers. **Unknown:** whether `0x0B3C` executes on every boot path and how its callback arrays relate to the four HOB arrays.
+
+## Updated evidence classification
+
+- **Confirmed (static):** `0x0D60` dispatches selector accesses through a 12-byte descriptor table at context+`0xD6), with inclusive selector ranges, two I/O port fields, and an optional callback.
+- **Confirmed (static):** `0x180D` reads and decodes packed BCD through `0x0D60`; `0x183E` encodes decimal values as packed BCD and writes through `0x0D60).
+- **Confirmed (static):** `0x186C` writes seven date/time fields using selectors `0x32, 0x09, 0x08, 0x07, 0x04, 0x02, 0x00`; `0x194A` reads the corresponding fields.
+- **Inferred (strong):** selector `0x0B` bit 7 is used as the RTC SET/update-inhibit control around multi-field access.
+- **Unknown:** live execution, descriptor table runtime contents, physical port mappings, and the complete semantic role of early initializer `0x0B3C`.

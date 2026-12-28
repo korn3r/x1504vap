@@ -5785,7 +5785,7 @@ No call to the CpuIoPei function table is visible in these CmosPei paths; they e
 - **Confirmed:** CpuIoPei contains generic byte/word/dword port-I/O read/write routines.
 - **Confirmed:** CpuIoPei submits an InstallPpi descriptor for `E6AF1F7B-FC3F-46DA-A828-A3B457A44282`, with NULL interface; this is the CPU-I/O-installed indicator GUID.
 - **Confirmed:** CmosPei has direct x86 port-I/O instructions for its CMOS access paths, including explicit `0x70/0x71` accesses.
-- **Not established:** whether the PEI Services table's CpuIo member is populated by this CpuIoPei instance at runtime; the indicator descriptor and generic routines strongly fit the standard CPU-I/O PEIM role, but the table-field write has not yet been traced in this pass.
+- **Confirmed statically:** CpuIoPei writes its interface pointer `0xFFCF725C` into the PEI Services table's `CpuIo` member at offset `+0x60` (`0xFFCF6CBD–0xFFCF6CBF`). Runtime dispatch/execution is not proven.
 - **Not established:** whether any other PEIM calls CpuIoPei's generic I/O methods with port arguments `0x70` or `0x71`.
 - **Not established:** any relationship between CpuIoPei and publication of AMI CMOS Access PPI `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
 

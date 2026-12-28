@@ -8740,3 +8740,20 @@ Sources:
 - Confirmed (static): the transfer path can reach FlashDriverSmm 0x400C through `0x4B78 -> 0x2A18 -> [0x6818+0x18]` when the optional protocol at 0x6808 is unavailable.
 - Strongly supported (static): command 0x24 is an NVRAM/FV update orchestration path and the FlashDriverSmm release call brackets the callback sequence. Exact payload-to-flash transfer and method contracts remain partially unresolved.
 - Unknown: whether the optional 0x6808 protocol is installed on X1504VAP, whether the direct SPI fallback is selected, and whether the callback's 0x645C processing actually reaches the 0x400C write method in the tested firmware runtime.
+
+
+## Identify the optional FlashDriverSmm backend protocol GUID (2026-12-29)
+
+- In FlashDriverSmm function `0x27B0`, the 16-byte GUID is assembled on the stack before calling `SMST.SmmLocateProtocol` through SMST slot `+0xD0`.
+- The four immediate DWORDs are stored little-endian as bytes `11 53 56 17 71 4B 40 43 88 AA DC 9F 44 22 E5 3A`, yielding GUID `17565311-4B71-4340-88AA-DC9F4422E53A`.
+- The output interface pointer is global `0x6808`. The helper returns true only when the GUID is nonzero and the located interface pointer is non-NULL. If lookup returns NULL, it clears the output and retries the lookup; no provider is identified by this code alone.
+- Repository-wide searches of the archived disassembly for each of the four DWORD constants found only two copies: the current FlashDriverSmm PE32+ object SHA-256 `f55ec301...d04c44e` and a second FlashDriver PE32+ object SHA-256 `b1c40411...6bda0d1`, whose firmware path is `.../401 FlashDriver/1 PE32 image section/body.bin` under `FV_MAIN_WRAPPER`.
+- The second copy contains the same GUID construction and analogous lookup helper (at RVA `0x266C`), with output interface global `0x67E8`. This is evidence of a second FlashDriver build/placement consuming the same optional protocol, not evidence that either FlashDriver image provides it.
+- No provider has yet been located in the archived disassembly. Exact protocol semantic name, interface layout, provider module, and runtime availability remain Unknown.
+
+### Updated evidence boundary
+
+- Confirmed (static): optional backend protocol GUID is `17565311-4B71-4340-88AA-DC9F4422E53A`.
+- Confirmed (static): both archived FlashDriver variants attempt `SmmLocateProtocol` for this GUID and use the returned interface when present.
+- Confirmed (static): in the current FlashDriverSmm build, the transfer adapter falls back to selected controller interface `[0x6818+0x18]` when the optional protocol lookup fails; when the lookup succeeds, it uses the optional interface methods and comparison helper.
+- Unknown: provider identity and whether it is installed in this firmware configuration. Do not equate this optional protocol with the `DA473D7F...` buffer-validation protocol or the `AB67B8EC...` FlashDriver service protocol; they are distinct GUIDs.

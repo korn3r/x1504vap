@@ -5815,3 +5815,41 @@ The primary and backup copies have corresponding code and different image bases.
 - **Confirmed:** these references do not establish use of the CpuIo pointer installed by CpuIoPei.
 - **Unknown:** whether any PEIM in the indexed corpus obtains `EFI_PEI_SERVICES.CpuIo` and calls its I/O methods with ports `0x70/0x71`.
 - **Unchanged:** CpuIoPei itself statically writes its interface pointer `0xFFCF725C` to PEI Services `+0x60`; CmosPei's inspected CMOS paths still use direct x86 `in`/`out` instructions.
+
+## CpuIo consumer-candidate triage: UfsBlockIoPei and FsRecovery (2026-12-28)
+
+A focused pass over indexed IA32 disassembly searched for indirect calls and +0x60 field references that might be consumers of the PEI Services CpuIo pointer. Two conspicuous matches were decoded and rejected as false positives.
+
+### UfsBlockIoPei
+
+- Current FV_BB TE image SHA-256: `6fd97f7256d27da0a837a10d8790e2665f2d877885b5202b1a93e976ad8364b6`.
+- Backup FV_BB TE image SHA-256: `7d487cc437ecbcd3069b699ed61d681dc458d2ea5c6f18919e17c53e868ecb20`.
+- Current image source path identifies module `UfsBlockIoPei`; backup is the corresponding FV_BB_BACKUP copy.
+
+The module stores a pointer in a module-global at `0xFFCC2E34` (backup relocation `0xFF972E34`) and calls methods through that object at offsets +0x08, +0x0C, +0x10, +0x14, and +0x18. Examples:
+
+- `0xFFCC0CC1`: call `[eax+0x0C]`.
+- `0xFFCC0D0E`: call `[eax+0x08]`.
+- `0xFFCC0D54`: call `[eax+0x14]`.
+- `0xFFCC0D81`: call `[eax+0x0C]`.
+- `0xFFCC0D96`: call `[eax+0x08]`.
+- `0xFFCC0DFA`: call `[eax+0x10]`.
+- `0xFFCC0E05`: call `[eax+0x18]`.
+
+These calls are through the UFS module's own global interface pointer, not through a value loaded from the PEI Services CpuIo field. The module also has an unrelated structure write at `[eax+0x60]` in its initialization path (`0xFFCC0AD0–0xFFCC0AD3`). Neither pattern is evidence of CpuIo consumption.
+
+### FsRecovery
+
+- PE32 image SHA-256: `712ef6dc71901f58a82166ef86ed0a4514d5af19ea828182433e8c21b90d3121`.
+- Source path identifies the image under the `FsRecovery` module in `FV_BB_AFTER_MEMORY_WRAPPER`.
+
+The conspicuous `mov eax,[eax+0x60]` at RVA `0x31F1` is followed by `sub eax,2`, multiplication by a local stride, and a call to an internal helper. It is an object/record field used in local arithmetic, not a PEI Services CpuIo pointer followed by an I/O method call. The same image's other +0x60 accesses are ordinary structure-field operations.
+
+### Evidence assessment
+
+- **Confirmed:** the UfsBlockIoPei indirect calls listed above use a module-global interface pointer, not the PEI Services CpuIo field.
+- **Confirmed:** UfsBlockIoPei's write to an object field at +0x60 is not the CpuIo service-table write.
+- **Confirmed:** FsRecovery's +0x60 read at RVA 0x31F1 is part of local record arithmetic, not a demonstrated CpuIo call chain.
+- **Unknown:** a PEIM consumer that loads the CpuIo pointer from PEI Services and invokes its I/O methods with port 0x70 or 0x71. These two candidates do not provide such evidence.
+
+This is a candidate-triage result, not a firmware-wide proof that no CpuIo consumers exist. A complete consumer search must identify the PEI Services pointer provenance, the load from its CpuIo member, and the subsequent nested Io.Read/Io.Write function-pointer call; matching only +0x60 or an indirect-call slot is insufficient.

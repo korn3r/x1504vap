@@ -99,3 +99,19 @@ The complete supplied disassembly slice for RVA `0x1A90–0x1B05`, together with
 **Unknown:** the actual variable value, whether the calls succeed on a live boot, whether PEI and DXE see the same value, and the higher-level policy controlled by the probe. Do not infer the contents or meaning of the counter from the probe alone.
 
 The command's exact direct-call grep returned no matches for helpers `0x19CB`, `0x1A1A`, `0x1A79`, `0x1A0B`, and `0x1A90`. This is only a negative result for that textual `call.*0x...` pattern; it does not rule out indirect references, alternate call encodings, or function-pointer dispatch. Caller mapping remains open.
+
+
+## Direct-call inventory from CmosPei disassembly (2026-12-28)
+
+A case-insensitive search of the FV_BB TE-aware disassembly for the helper addresses produced these direct-call sites:
+
+| Target RVA | Call site(s) | Initial observation |
+|---|---|---|
+| `0x0B3C` | `0x065A` | Single call from the early initialization region. |
+| `0x0D60` | `0x0A21`, `0x0E52`, `0x0EB0`, `0x1177`, `0x1426`, `0x144C`, `0x1466`, `0x148C`, `0x1610`, `0x1820`, `0x1862`, `0x1893`, `0x18A6`, `0x1921`, `0x1934` | Frequently used helper; exact semantics require body and argument analysis. |
+| `0x183E` | `0x18BA`, `0x18CB`, `0x18D9`, `0x18E7`, `0x18F5`, `0x1903`, `0x1911` | Repeated calls clustered in one routine. |
+| `0x180D` | `0x1961`, `0x1970`, `0x1982`, `0x198E`, `0x199A`, `0x19A6`, `0x19B2` | Repeated calls clustered in a later routine. |
+
+No direct-call instructions to `0x19CB`, `0x1A1A`, `0x1A79`, `0x1A0B`, or `0x1A90` were found by the same search. This is a negative result for direct relative-call references in this disassembly, not proof that the helpers are unused: indirect calls, function-pointer tables, or references encoded as data remain possible.
+
+The first extraction command for function bodies returned empty sections because it searched for labels with a `0000` prefix, whereas this disassembly prints short hexadecimal labels (for example `    b3c:`). Use label patterns without the prefix when extracting function ranges. The call inventory itself is directly supported by the grep output; helper semantics and call arguments remain to be established from the bodies and call-site context.

@@ -939,3 +939,14 @@ Evidence: [CmosPei CMOS I/O and state helpers](setup-protocol-provider/cmospei-c
 ### Correction: CmosPei +0xB6 has two call sites
 
 A complete xref found two static callers of the four-byte CMOS writer (+0xB6 / RVA 0x0976). The main PEI entrypoint at RVA 0x0617 passes NULL, causing the writer to use context method +0x24 (RVA 0x0798), which returns the context pointer if flag 0x08 is set and NULL otherwise. A separate function at RVA 0x04B5 calls the same method with the address of its local variable holding a returned PPI interface pointer; the writer uses that argument as a raw DWORD and does not dereference it, so this path serializes a stack address. Both paths write big-endian bytes to CMOS indexes 0xC2–0xC5. Therefore the stored value is path- and runtime-dependent; it is not established as always zero or always a context pointer. See the “Correction: the +0xB6 writer has two distinct static call sites” section in the detailed CmosPei helper report.
+
+
+
+### CmosPei notification callback and CMOS record update (2026-12-28)
+
+- CmosPei `.data.bin` contains a three-DWORD record at data RVA `0x1D20`: flags `0x80000020`, GUID pointer to `F894643D-C449-42D1-8EA8-85BDD8C65BDE`, and callback pointer to RVA `0x04B5). Its layout is consistent with a PEI notification descriptor; exact flag semantics and registration path remain unknown.
+- Callback `0x04B5` uses its first argument as the PEI Services table and calls `LocatePpi` (table offset `+0x20)) for GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`.
+- On the successful path it calls the returned interface's `+0xB6` method with the address of a local PPI-output variable as a DWORD value. The method serializes that stack address big-endian to logical selectors `0x42–0x45`, physical CMOS indexes `0xC2–0xC5`.
+- Before LocatePpi, callback `0x04B5` uses `SIDT` and an interface pointer read from `IDT_base - 4` for a precondition call at method offset `+0x28`. That interface remains unidentified.
+- This is static firmware evidence only. Whether the notification is registered/fired and the actual runtime CMOS bytes remain unknown.
+- Detailed analysis: [CmosPei CMOS I/O and state helpers](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md).

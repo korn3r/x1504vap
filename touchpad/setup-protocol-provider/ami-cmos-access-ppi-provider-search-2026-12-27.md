@@ -5974,3 +5974,7 @@ A repository-wide text-index pass over disassembly artifacts searched for `in`/`
 - **Confirmed:** these direct-I/O sequences do not use the PEI `CpuIo` interface by virtue of their `in`/`out` instructions; the instructions execute directly in the module.
 - **Unknown:** whether `NvramPei`, `AsfDxe`, or `CmosSmm` touches the same logical CMOS fields represented by CmosPei's private selector table, beyond the shared port mechanism.
 - **Scope limitation:** repository text search can miss dynamically formed port numbers, alternate instruction encodings, stripped/unindexed modules, or data misidentified as code. It is not a byte-complete proof that no additional direct CMOS users exist.
+### PegaPeim clarification
+
+- The current/backup `PegaPeim` routines at `0xFFCFC61D–0xFFCFC64B` / `0xFF9AE61D–0xFF9AE64B` also write to `0x72`, `0xED` (`0x72+0x7B`), and `0x73`; the read routine at `0xFFCFC4B2–0xFFCFC502` / `0xFF9AE4B2–0xFF9AE502` uses ports `0x25E/0x25F` and then writes/reads `0x25E/0x25F`-range values.
+- Therefore PegaPeim should be included as a **direct extended CMOS-style port-I/O candidate**, not rejected as unrelated. The exact role of its `0x72/0xED/0x73` sequence and whether it addresses the same logical CMOS namespace as CmosPei remain Unknown.

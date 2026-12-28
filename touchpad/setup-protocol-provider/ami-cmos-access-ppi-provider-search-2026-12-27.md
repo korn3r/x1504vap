@@ -9297,3 +9297,45 @@ Evidence classification:
 Next: disassemble the six methods and scan all firmware images for exact bytes `63 3f 6b 73 f7 4c 46 49 8a 4a 04 be 41 47 02 d0` to identify consumers.
 
 **Evidence:** static PE disassembly and user-provided raw section bytes; runtime installation/use not observed.
+
+
+
+## BiosGuardSecSMIFlash self-locates its published protocol; method review (2026-12-29)
+
+Source: user-provided disassembly output committed as `touchpad/cmd-output.txt`. Image: `BiosGuardSecSMIFlash`, PE32+ SHA-256 `d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a`.
+
+### Protocol lookup
+
+At RVA `0x2824`, function checks global byte `0xA150`. If set, it calls SMST slot `+0xD0` at RVA `0x286A`:
+
+- `RCX = &0xA158` (GUID `736B3F63-4CF7-4946-8A4A-04BE414702D0`);
+- `RDX = NULL`;
+- `R8 = &0xA948` (interface output);
+- `RAX = [global 0xAB88]` (SMST pointer);
+- `call [RAX+0xD0]` = `SMST.SmmLocateProtocol`.
+
+On error it clears the cached interface pointer; on success it stores the returned interface at global `0xA948`. If the flag is clear, it reuses the cached pointer. This proves a static lookup/use path inside the same image that installs the GUID at RVA `0x2CA7`; it does **not** establish an external consumer or prove the lookup succeeds at runtime.
+
+### Correct raw-file-offset to RVA mapping
+
+The PE section table reports `.data` with RVA `0xA000` and raw file offset `0x8600`. Therefore raw file offset `0x8788` maps to RVA `0xA188` (`0xA000 + (0x8788 - 0x8600)`). Bytes there are `53 31 8B 36 3D 56 10 46 8D 94 47 A9 FA 8C 4C 16`, decoding to `368B3153-563D-4610-8D94-47A9FA8C4C16`. This is a separate GUID-shaped value in `.data`, not the installed protocol GUID at `0xA158). Its semantic role remains unknown.
+
+### Interface-method observations
+
+The six entries at `0xA1B8` are confirmed as function pointers. The available method disassembly supports only the following conservative observations:
+
+- `+0x00 -> 0x1C8C`: consumes a caller-supplied 0x18-byte descriptor, invokes an interface method at global `0xAB98` slot `+0` twice, validates offset-plus-length against global bound `0xA930`, and copies data between the descriptor-selected region and a global buffer rooted at `0xA910). It updates a byte in the caller structure and accumulated length at `0xA8E8). Exact buffer contract and direction semantics are not yet established.
+- `+0x08 -> 0x1F18`: consumes a 0x24-byte descriptor. Its first byte selects branches; some branches allocate/free a resource through an interface at global `0xAB88` slots `+0x50/+0x58`, call helpers `0x1864` and `0x1738`, and manipulate globals `0xA8E0`, `0xA8E8`, `0xA910). Exact operation semantics remain unknown.
+- `+0x10 -> 0x87B0`: checks MMIO-like addresses `0xC00B0040`, `0xC00B0000`, and `0xC00B0002`; reads/updates bit 8 at `0xFDBA019C`; computes a status from a field in `0xC00B0040). The hardware block identity and field meanings are unknown.
+- `+0x18 -> 0x2534`: consumes a 0x24-byte descriptor; validates two offset/length pairs against `0xA930); in one branch updates a global descriptor and calls helper `0x1190`; otherwise copies selected ranges involving globals `0xA910` and `0xA918), then issues an `out dx, al` using the port value at `0xA924). Port purpose and overall operation remain unknown.
+- `+0x20 -> 0x23B4`: consumes a 0x40E-byte structure, reads MSRs `0xCE` and `0x110`, tests bit 3 of the high dword of MSR `0xCE` and bit 1 of MSR `0x110`, and stores the combined capability result in the structure. If a local capability predicate and global interface pointer are present, it builds a further 0x320-byte structure and calls helpers `0x219C`, `0x4CBC`, and conditionally `0x8DA4`; it then releases the global object through interface slot `+0x58`. The higher-level meaning is unknown.
+- `+0x28 -> 0x2650`: consumes a 0x203-byte input, creates a 0x203-byte output, writes a 16-bit value `5` at the start, copies 0x200 bytes from constant data at `0xA960`, and writes a global byte at output offset `0x202`. This resembles a fixed-format structure transformation, but its semantic type is unknown.
+
+Evidence classification:
+- **Confirmed (static):** the module attempts to install GUID `736B3F63-4CF7-4946-8A4A-04BE414702D0` with the six-entry table at `0xA1B8` (previous section).
+- **Confirmed (static):** the same module contains a `SMST.SmmLocateProtocol` call for that GUID and caches the returned interface pointer at `0xA948`.
+- **Confirmed (static):** raw file offset `0x8788` maps to RVA `0xA188`; it contains GUID `368B3153-563D-4610-8D94-47A9FA8C4C16`, distinct from the installed GUID.
+- **Observed:** method entry points perform the descriptor, range, MSR, MMIO, and port operations summarized above.
+- **Unknown:** runtime protocol installation/lookup success, external consumers, semantic names of both GUIDs, and the precise contract of all six methods.
+
+Next: scan the full firmware image set for the exact GUID bytes of `736B3F63-4CF7-4946-8A4A-04BE414702D0` and `368B3153-563D-4610-8D94-47A9FA8C4C16`; inspect the initializer around `0x2C40–0x2CD0` and the call sites of each table method to recover the public ABI.

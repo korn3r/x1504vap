@@ -1043,3 +1043,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **CmosSmm MonotonicCounter probe (2026-12-29):** routine 0x33DC attempts to read UTF-16 variable name `MonotonicCounter` (RVA 0x4490), vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B`, with a 4-byte data buffer. It first acquires an interface through a call using GUID pointer RVA 0x4010; the interface/protocol identity is not yet resolved. This confirms CmosSmm also probes the same named/vendor-guid variable seen in CmosPei/CmosDxe. It does not yet link that variable's value to the separate CMOS C2-C5 reader at 0x1AB0.
+
+
+**CmosSmm variable-interface GUID decoded (2026-12-29):** RVA 0x4010 is 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 (EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID). CmosSmm routine 0x33DC passes it to a wrapper object's vtable method +0x28, then calls the returned interface's first method to read UTF-16 MonotonicCounter under vendor GUID 01368881-C4AD-4B1D-B631-D57A8EC8DB6B. This is a confirmed GUID match, but not proof that the standard PEI PPI is directly exposed in SMM; wrapper identity remains Unknown. Adjacent GUIDs at RVA 0x4020 and 0x4030 decode to 441FFA18-8714-421E-8C95-587080796FEE and E5D3026A-1CA5-40F0-8FB6-4B1AFA3C6EAA, roles unresolved.

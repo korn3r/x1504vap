@@ -1114,3 +1114,6 @@ The installed PiSmmCore interface at `0xA678` has method `+0x10` pointing to `0x
 
 
 Follow-up tracing shows the validator's range list is allocated and populated by PiSmmCore from parsed configuration-table records (source GUID bytes decode to `DCFA911D-26EB-469F-A220-F6F0A3134A26`); the exact semantic name of that table and selected memory types remain unknown. [Detailed analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**Method-map correction:** PiSmmCore interface `+0x10` is a whole-containment rejection check (helper `0x726C`), not a general overlap check. Helper `0x71F8`, used by `+0x00` and `+0x08`, rejects any overlap. The `+0x00` and `+0x08` entries combine several distinct range arrays and conditional checks. See the [corrected detailed method map](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

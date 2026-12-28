@@ -1085,3 +1085,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **PchSmiDispatcher GUID decode (2026-12-29):** Decoded nine direct SMST `+0xA8` GUID arguments from archived `.data` bytes (calls `0x170B`, `0x172D`, `0x174F`, `0x1771`, `0x1883`, `0x18A4`, `0x18C5`, `0x1908`, `0x1957`). None equals `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. A separate table-driven install loop at `0x16D7` obtains its GUID from `[rbx+r14+0x30]` and remains unresolved. See detailed report.
+
+
+**PchSmiDispatcher table-driven install loop resolved (2026-12-29):** The loop at `0x16D7` processes six records (stride `0x38`, total `0x150` bytes) based at `0x71D0`. Its GUID pointers are `0x7030`, `0x7170`, `0x71A0`, `0x7070`, `0x70D0`, and `0x7120`; all six decode to GUIDs other than `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. Combined with the nine direct calls, all 15 observed install GUIDs in PchSmiDispatcher are cleared as candidates. Detailed report updated.

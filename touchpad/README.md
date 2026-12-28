@@ -1159,3 +1159,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 ### Private SMM protocol consumers
 
 The private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` is located through `SmmLocateProtocol` by six additional SMM modules: `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, `SmiFlash`, and `AsusSmmService`. These are confirmed static lookup call sites; successful runtime lookup and subsequent interface-method use remain unverified. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cross-module-consumers-of-the-private-protocol-guid).
+
+
+The five callers `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, and `SmiFlash` also invoke interface slot `+0x10`, which maps to PiSmmCore function `0x7B94`. `AsusSmmService` stores the located interface but has no further static use of that pointer in the analyzed image. [Caller evidence and caveats](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cross-module-use-of-the-private-protocol-interface).

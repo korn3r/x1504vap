@@ -6676,3 +6676,19 @@ Still Unknown:
 ### Global-data dump note
 
 The supplied objdump range 0x44E0-0x457F contains only zero bytes. It does not expose the protocol GUID/global-pointer values previously suspected to be in this range. Do not use this dump to identify a protocol GUID. The relevant descriptor-table decode above is independent of that unresolved global-data question.
+
+
+## CmosSmm MonotonicCounter variable probe (2026-12-29)
+
+The raw dump supplied for RVA 0x4490-0x44DF resolves RVA 0x4490 as the UTF-16 variable name `MonotonicCounter`, followed by zero-filled bytes. It is not a protocol GUID.
+
+CmosSmm routine RVA 0x33DC uses this name:
+- Initializes a 4-byte DataSize local to 4.
+- Constructs vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B` in local bytes at [RBP-0x10].
+- Calls an interface method at vtable offset +0x28 with GUID pointer RVA 0x4010 and an output-interface pointer. This appears to acquire the variable-access interface, but the exact protocol/interface and GUID identity at RVA 0x4010 are not yet established.
+- On success, calls method slot +0x00 on the returned interface with VariableName = RVA 0x4490 (UTF-16 `MonotonicCounter`), VendorGuid = `01368881-C4AD-4B1D-B631-D57A8EC8DB6B`, Attributes = NULL, DataSize = 4, and Data = local buffer.
+- Returns a Boolean-like failure indication (1 when acquisition or GetVariable fails; otherwise 0).
+
+This is a **Confirmed static CmosSmm read attempt** for the same variable name and vendor GUID already found in CmosPei/CmosDxe. It strengthens the conclusion that the firmware components share a common MonotonicCounter variable identity. It does not establish that the value is the CMOS C2-C5 record: this routine reads the UEFI variable into a local four-byte buffer, while CmosSmm routine 0x1AB0 separately reads CMOS C2-C5 into its caller's buffer. A data-flow link between those two paths is not yet demonstrated.
+
+Next data needed to identify the variable-access interface: raw bytes for RVA 0x4010-0x4030 and cross-references to the GUID at 0x4010. Do not infer its GUID from the call pattern alone.

@@ -81,3 +81,21 @@ The visible prologue initializes a four-byte data-size field and constructs vend
 2. Trace callers of helpers `0x19CB), `0x1A1A), `0x1A79), and `0x1A0B) to map which initialization fields consume each result.
 3. Correlate CmosPei's two CMOS port pairs with CmosDxe's HOB descriptor/port tables. Do not assume the DXE logical selectors are direct CMOS indexes.
 4. Identify `0xFE001024` through firmware cross-references or chipset register documentation before assigning a semantic label.
+
+
+## MonotonicCounter availability probe at RVA 0x1A90 (2026-12-28)
+
+The complete supplied disassembly slice for RVA `0x1A90–0x1B05`, together with the `.data.bin` UTF-16 string scan, resolves the variable identity:
+
+- The routine constructs vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B` in its stack frame.
+- It initializes a four-byte data-size field to `4`.
+- It obtains a PEI variable-service interface through the incoming interface pointer's method at offset `+0x20`, passing the PEI read-only variable PPI GUID stored at image address `0xFFCF3D50` and an output interface pointer.
+- On successful interface lookup, it calls the returned interface's first method with arguments corresponding to `GetVariable(This, VariableName, VendorGuid, Attributes, DataSize, Data)`: the UTF-16 name pointer is `0xFFCF40EC`, the vendor GUID is the stack GUID, Attributes is NULL, DataSize points to the four-byte size field, and Data points to the helper's incoming buffer argument.
+- `.data.bin` UTF-16 strings show `MonotonicCounter` beginning at file offset `0x39C`; the pointer `0xFFCF40EC` resolves to that string using ImageBase `0xFFCF20B0` and `.data` RVA `0x1CA0`.
+- The helper returns zero if both interface lookup and `GetVariable` succeed; it returns one if the input interface is NULL or either service call fails.
+
+**Confirmed (static):** CmosPei checks availability/readability of the four-byte UEFI variable `MonotonicCounter` under vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B`. This is the same variable name and vendor GUID used by the CmosDxe probe documented in the CmosDxe analysis. The two firmware phases therefore contain matching static probes.
+
+**Unknown:** the actual variable value, whether the calls succeed on a live boot, whether PEI and DXE see the same value, and the higher-level policy controlled by the probe. Do not infer the contents or meaning of the counter from the probe alone.
+
+The command's exact direct-call grep returned no matches for helpers `0x19CB`, `0x1A1A`, `0x1A79`, `0x1A0B`, and `0x1A90`. This is only a negative result for that textual `call.*0x...` pattern; it does not rule out indirect references, alternate call encodings, or function-pointer dispatch. Caller mapping remains open.

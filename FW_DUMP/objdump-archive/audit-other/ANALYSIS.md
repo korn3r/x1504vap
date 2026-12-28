@@ -144,3 +144,45 @@ does not establish loadability or runtime use.
 The comparison output should be retained with the archive:
 `embedded-images/comparison/comparison.json`,
 `new-embedded-manifest.jsonl`, and `overlap.jsonl`.
+
+
+## Metadata review of the 8 new hashes — 2026-12-29
+
+The 28 new-manifest occurrence records reduce to 8 byte-distinct PE32+
+images. All eight report AMD64 machine `0x8664`, 64-bit architecture,
+and optional-header magic `0x020B`. The exporter reports successful
+carving/disassembly for all eight.
+
+| SHA-256 | Size | Source-path label / context | Sections | Entry-point RVA |
+|---|---:|---|---:|---:|
+| `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa` | 40,960 | `943D4107-5D78-4233-A382-6260062C554C/0 Raw section` | 3 | `0x1000` |
+| `4a439278baa7b88adfcfe5ad6804bf9332c2759440d63142cb070100351a4d0c` | 160,320 | `RTKUndiDxe/body.bin` | 5 | `0x28C` |
+| `690c6c6db7bb62240f7d53119ef51514cf927bf922cf5cc7427ab8aa44d8fd29` | 110,464 | `RtkUsbUndiDxe/body.bin` | 5 | `0x2BC` |
+| `7b69ef6a08f9011cf0852c1f43469d7ed426fcbd3ddfc982216ca03bea4dfc04` | 18,752 | `AX88179/body.bin` | 3 | `0x3FF2` |
+| `c1a17e69ac9425fcd93c2fad39333ca4a65ff18c4bb404194a7588b1ca72d2f8` | 160,096 | `RtkSupplicantDriver/body.bin` | 5 | `0x2B8` |
+| `cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d` | 2,880 | `FV_MAIN_WRAPPER` / `EzFlash On File Ext Sample Code` | 4 | `0x350` |
+| `da6e1a09ba4964a914250edcf56b086df1b978d57c3b666ae95d7d2a5772d237` | 4,351,136 | `RtkFmacDriver/body.bin` | 5 | `0x2D8` |
+| `db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01` | 39,424 | `FV_MAIN_WRAPPER` / `EzFlash Interface (ASUS) Binary` | 5 | `0x2A0` |
+
+Occurrence multiplicities in the new manifest are respectively 2, 1, 1, 1,
+7, 4, 7, and 5 records (28 total). Repeated records for the same hash are
+multiple source occurrences, not additional unique binaries. The two
+EzFlash-labelled images each occur in wrapper/container representations.
+The 40,960-byte raw-section image currently has no semantic identification
+beyond its source path and PE metadata.
+
+**Observed:** all eight objects are structurally identified by the exporter
+as PE32+ AMD64 images, and all have a nonzero entry-point RVA.
+
+**Not established:** whether the source-path labels correspond to embedded
+module names, whether every object is independently loadable, or whether any
+is executed by firmware. The `image_base: 0` field in exporter metadata is
+not treated here as a validated preferred image base.
+
+## Next analysis
+
+Inspect the disassembly and printable strings of these eight objects,
+prioritizing the Realtek/ASIX network-related images and the two EzFlash
+images. Correlate GUIDs, protocol names, imports, and code references before
+assigning functional descriptions. Keep the 40,960-byte raw-section image
+unclassified until its contents provide evidence.

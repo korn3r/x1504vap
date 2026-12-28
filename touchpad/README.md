@@ -197,8 +197,7 @@ The `GNVS` firmware module allocates a separate 75-byte `EfiACPIMemoryNVS` block
 
 The `EXBU` OperationRegion is now directly mapped to the 75-byte `AsusGnvsVariable` auxiliary NVS buffer and its shared DXE/SMM protocol. See [auxiliary NVS protocol and EXBU mapping](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
 
-Both `GNVS` (FFS file 160) and `GNVSmm` (FFS file 279, MM dependency section) contain this EXBU publisher logic. Which instance supplies the final active EXBU pointer remains a dispatch-order question.
-Additional EXBU consumers mapped: `AsusIoSecInterface` writes `WLDP`/`BTDP` (+0x19/+0x1A); `AsusSampleDxeWrapperPkg` and `AsusSampleSmmWrapperPkg` set `KBLC`/`KBLV` (+0x17/+0x18). No direct writer to `TPME` (+0x1B) has yet been found in the scanned protocol consumers. See [field-level EXBU mapping](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
+Both `GNVS` (FFS file 160) and `GNVSmm` (FFS file 279, MM dependency section) contain this EXBU publisher logic. Which instance supplies the final active EXBU pointer remains a dispatch-order question.Additional EXBU consumers mapped: `AsusIoSecInterface` writes `WLDP`/`BTDP` (+0x19/+0x1A); `AsusSampleDxeWrapperPkg` and `AsusSampleSmmWrapperPkg` set `KBLC`/`KBLV` (+0x17/+0x18). No direct writer to `TPME` (+0x1B) has yet been found in the scanned protocol consumers. See [field-level EXBU mapping](asus-gnvs-variable-auxiliary-nvs-2026-12-27.md).
 
 
 ### AML byte-offset mapping
@@ -396,7 +395,6 @@ Upload `touchpad/cmos-context-writers-scan-20261228.jsonl` for triage. A matchin
 ### AMI CMOS Access PPI: strict context-writer scan triage (2026-12-28)
 
 The 115-row writer scan was reviewed at instruction level. The only complete four-pair match is the already-known CmosPei code in current/backup firmware. Apparent matches in SiInitPreMemFsp resolve partly to a callback table containing code addresses; IntelGraphicsPeim and RstVmdPeim use unrelated graphics/VMD structures. SiliconPolicyPeiPreMem's `[reg+0x18]` calls are not proven PEI Services calls, illustrating that the slot heuristic is insufficient. No provider found; status remains **Unknown**. See [detailed scan triage](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md#strict-context-writer-scan-triage-2026-12-28).
-
 
 ### InstallPpi heuristic false positive: PlatformVTdInfoSamplePei (2026-12-28)
 
@@ -597,7 +595,6 @@ The CmosPei-owned object installed under GUID `5A6A93F4-2907-4A34-BD11-6CA8A0959
 
 
 ### CmosPei local AMI CMOS interface and conditional target-GUID publication (2026-12-28)
-
 CmosPei initializes a local object with the exact seven-field AMI EFI_CMOS_ACCESS_INTERFACE prefix. Setup routine 0xFFCF25DC embeds a descriptor at object +0x48 with flags 0x80000010, GUID pointer 0xFFCF3D70 (CCBF2786-CD6C-4308-BDFA-625870CEBF81), and interface pointer = object base. Constructor callback +0x20 points to 0xFFCF2AF6, which calls PEI Services InstallPpi (+0x18) with that descriptor. Caller 0xFFCF281A invokes the callback after flag/capability checks. Thus CmosPei is a confirmed conditional publisher through its local implementation path. Its separate static descriptor GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09 is unrelated. [Full analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cmospei-contains-a-local-ami-interface-shaped-implementation-object-2026-12-28).
 
 
@@ -838,3 +835,7 @@ The TE entrypoints are resolved: NvramPei at 0xFFCD2384 and PegaPeim at 0xFFCFC4
 ### PegaPeim DEPEX recovered (2026-12-28)
 
 PegaPeim's DEPEX is byte-for-byte identical to NvramPei's: `PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; END`. Both require EFI_PEI_RESET2_PPI and EFI_PEI_PCD_PPI. PI specifies weak ordering for dependency-only PEIMs; FV file indices 37 and 51 do not prove execution order. The remaining ordering check is whether FV_BB has a PEI a priori file (GUID `1B45CC0A-156A-428A-AF62-49864DA0E6E6`) that explicitly lists either module. [Detailed dispatch-order analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#pegapeim-depex-recovered-dispatch-order-still-not-guaranteed-2026-12-28).
+
+### FV_BB APRIORI dispatch order: NvramPei before PegaPeim (2026-12-28)
+
+The PEI a priori file `1B45CC0A-156A-428A-AF62-49864DA0E6E6` contains an ordered GUID sequence beginning at body offset `+0x04`. Exact matches identify `NvramPei` at list position 3 (body offset `0x34`) and `PegaPeim` at position 6 (body offset `0x64`). PI specifies that the PEI Foundation invokes listed PEIMs in APRIORI order. Therefore, for the current FV_BB sequence, NvramPei precedes PegaPeim. Combined with their entrypoint control flow, the NvramPei selector-`0xDE` probe precedes PegaPeim's conditional `0xD0–0xEF` zeroing, if both respective paths are reached. Runtime execution and the PegaPeim bit-2 gate remain unverified. The four-byte prefix `B4 00 00 19` is observed but unexplained. [Full APRIORI decode and evidence limits](setup-protocol-provider/nvrampei-pegapeim-apriori-order-2026-12-28.md).

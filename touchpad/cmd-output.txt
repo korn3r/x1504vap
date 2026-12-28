@@ -1,556 +1,111 @@
-========== NvramSmm external protocol GUID at RVA 0x11340 ==========
+ FDRV="/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin"
 
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
+echo "========== Image identity =========="
+sha256sum "$FDRV"
+objdump -h "$FDRV"
 
-Содержимое раздела .data:
- 11340 c6d7fe00 32ad9347 8194d2d2 41a33f10  ....2..G....A.?.
- 11350 ffffffff ffffffff 00000000 00000000  ................
-========== Protocol initialization helper 0x22F4 ==========
+echo "========== GUID bytes =========="
+objdump -s "$FDRV" | grep -i -B2 -A3 'c6d7fe00'
 
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
+echo "========== Disassembly archive object =========="
+find /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects \
+  -name disassembly.asm -print0 |
+while IFS= read -r -d '' f; do
+    if grep -qi '50a8' "$f"; then
+        echo "$f"
+    fi
+done
+========== Image identity ==========
+f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e  /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
 
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
 
-Дизассемблирование раздела .text:
-
-00000000000022f4 <.text+0x12f4>:
-    22f4:	48 89 5c 24 10       	mov    QWORD PTR [rsp+0x10],rbx
-    22f9:	48 89 6c 24 20       	mov    QWORD PTR [rsp+0x20],rbp
-    22fe:	56                   	push   rsi
-    22ff:	57                   	push   rdi
-    2300:	41 54                	push   r12
-    2302:	41 56                	push   r14
-    2304:	41 57                	push   r15
-    2306:	48 83 ec 30          	sub    rsp,0x30
-    230a:	41 bf 00 01 00 00    	mov    r15d,0x100
-    2310:	45 8a f1             	mov    r14b,r9b
-    2313:	49 8b e8             	mov    rbp,r8
-    2316:	48 8b f2             	mov    rsi,rdx
-    2319:	48 8b f9             	mov    rdi,rcx
-    231c:	4d 3b c7             	cmp    r8,r15
-    231f:	73 0f                	jae    0x2330
-    2321:	48 b8 09 00 00 00 00 	movabs rax,0x8000000000000009
-    2328:	00 00 80 
-    232b:	e9 c3 01 00 00       	jmp    0x24f3
-    2330:	48 8b 41 60          	mov    rax,QWORD PTR [rcx+0x60]
-    2334:	4c 8b c6             	mov    r8,rsi
-    2337:	48 8b 49 58          	mov    rcx,QWORD PTR [rcx+0x58]
-    233b:	49 8b d7             	mov    rdx,r15
-    233e:	ff 10                	call   QWORD PTR [rax]
-    2340:	48 85 c0             	test   rax,rax
-    2343:	0f 88 aa 01 00 00    	js     0x24f3
-    2349:	48 8b 4f 48          	mov    rcx,QWORD PTR [rdi+0x48]
-    234d:	48 85 c9             	test   rcx,rcx
-    2350:	74 48                	je     0x239a
-    2352:	48 81 fd 00 02 00 00 	cmp    rbp,0x200
-    2359:	72 c6                	jb     0x2321
-    235b:	48 8b 47 60          	mov    rax,QWORD PTR [rdi+0x60]
-    235f:	48 8d 9e 00 01 00 00 	lea    rbx,[rsi+0x100]
-    2366:	4c 8b c3             	mov    r8,rbx
-    2369:	49 8b d7             	mov    rdx,r15
-    236c:	ff 10                	call   QWORD PTR [rax]
-    236e:	48 85 c0             	test   rax,rax
-    2371:	0f 88 7c 01 00 00    	js     0x24f3
-    2377:	48 8b ce             	mov    rcx,rsi
-    237a:	e8 e5 61 00 00       	call   0x8564
-    237f:	44 8a d8             	mov    r11b,al
-    2382:	48 85 db             	test   rbx,rbx
-    2385:	74 0a                	je     0x2391
-    2387:	48 8b cb             	mov    rcx,rbx
-    238a:	e8 d5 61 00 00       	call   0x8564
-    238f:	eb 02                	jmp    0x2393
-    2391:	b0 20                	mov    al,0x20
-    2393:	8a d0                	mov    dl,al
-    2395:	41 8a cb             	mov    cl,r11b
-    2398:	eb 0c                	jmp    0x23a6
-    239a:	48 8b ce             	mov    rcx,rsi
-    239d:	e8 c2 61 00 00       	call   0x8564
-    23a2:	8a c8                	mov    cl,al
-    23a4:	b2 20                	mov    dl,0x20
-    23a6:	4c 8d 44 24 60       	lea    r8,[rsp+0x60]
-    23ab:	e8 ec 61 00 00       	call   0x859c
-    23b0:	8a d8                	mov    bl,al
-    23b2:	41 bc 01 00 00 00    	mov    r12d,0x1
-    23b8:	84 c0                	test   al,al
-    23ba:	75 19                	jne    0x23d5
-    23bc:	38 44 24 60          	cmp    BYTE PTR [rsp+0x60],al
-    23c0:	74 13                	je     0x23d5
-    23c2:	48 8b 4f 58          	mov    rcx,QWORD PTR [rdi+0x58]
-    23c6:	41 8a dc             	mov    bl,r12b
-    23c9:	48 8b 47 48          	mov    rax,QWORD PTR [rdi+0x48]
-    23cd:	48 89 47 58          	mov    QWORD PTR [rdi+0x58],rax
-    23d1:	48 89 4f 48          	mov    QWORD PTR [rdi+0x48],rcx
-    23d5:	48 8b 4f 58          	mov    rcx,QWORD PTR [rdi+0x58]
-    23d9:	4c 8b c6             	mov    r8,rsi
-    23dc:	48 8b c1             	mov    rax,rcx
-    23df:	48 8b d5             	mov    rdx,rbp
-    23e2:	48 2b c6             	sub    rax,rsi
-    23e5:	48 89 47 50          	mov    QWORD PTR [rdi+0x50],rax
-    23e9:	48 8b 47 60          	mov    rax,QWORD PTR [rdi+0x60]
-    23ed:	ff 10                	call   QWORD PTR [rax]
-    23ef:	4c 8b d8             	mov    r11,rax
-    23f2:	48 85 c0             	test   rax,rax
-    23f5:	0f 88 f8 00 00 00    	js     0x24f3
-    23fb:	49 bf 07 00 00 00 00 	movabs r15,0x8000000000000007
-    2402:	00 00 80 
-    2405:	84 db                	test   bl,bl
-    2407:	74 06                	je     0x240f
-    2409:	48 39 6e 20          	cmp    QWORD PTR [rsi+0x20],rbp
-    240d:	74 4c                	je     0x245b
-    240f:	45 84 f6             	test   r14b,r14b
-    2412:	74 0c                	je     0x2420
-    2414:	49 bb 0a 00 00 00 00 	movabs r11,0x800000000000000a
-    241b:	00 00 80 
-    241e:	eb 3b                	jmp    0x245b
-    2420:	4c 8b c5             	mov    r8,rbp
-    2423:	48 8b d6             	mov    rdx,rsi
-    2426:	48 8b cf             	mov    rcx,rdi
-    2429:	ff 57 20             	call   QWORD PTR [rdi+0x20]
-    242c:	4c 8b cd             	mov    r9,rbp
-    242f:	c6 44 24 20 00       	mov    BYTE PTR [rsp+0x20],0x0
-    2434:	48 85 c0             	test   rax,rax
-    2437:	4c 8b c6             	mov    r8,rsi
-    243a:	48 8b cf             	mov    rcx,rdi
-    243d:	48 8b d8             	mov    rbx,rax
-    2440:	0f 98 c2             	sets   dl
-    2443:	ff 57 28             	call   QWORD PTR [rdi+0x28]
-    2446:	48 85 db             	test   rbx,rbx
-    2449:	78 0d                	js     0x2458
-    244b:	48 85 c0             	test   rax,rax
-    244e:	78 08                	js     0x2458
-    2450:	41 bb 03 00 00 00    	mov    r11d,0x3
-    2456:	eb 0d                	jmp    0x2465
-    2458:	4d 8b df             	mov    r11,r15
-    245b:	45 84 f6             	test   r14b,r14b
-    245e:	75 71                	jne    0x24d1
-    2460:	4d 85 db             	test   r11,r11
-    2463:	78 6c                	js     0x24d1
-    2465:	48 8b ce             	mov    rcx,rsi
-    2468:	e8 f7 60 00 00       	call   0x8564
-    246d:	3c 07                	cmp    al,0x7
-    246f:	75 60                	jne    0x24d1
-    2471:	48 8d 54 24 60       	lea    rdx,[rsp+0x60]
-    2476:	48 89 74 24 70       	mov    QWORD PTR [rsp+0x70],rsi
-    247b:	48 8d 4c 24 70       	lea    rcx,[rsp+0x70]
-    2480:	c6 44 24 60 08       	mov    BYTE PTR [rsp+0x60],0x8
-    2485:	e8 aa 1e 00 00       	call   0x4334
-    248a:	48 85 c0             	test   rax,rax
-    248d:	78 64                	js     0x24f3
-    248f:	48 8b 6c 24 70       	mov    rbp,QWORD PTR [rsp+0x70]
-    2494:	4d 8b c4             	mov    r8,r12
-    2497:	48 8b d5             	mov    rdx,rbp
-    249a:	48 8b cf             	mov    rcx,rdi
-    249d:	ff 17                	call   QWORD PTR [rdi]
-    249f:	84 c0                	test   al,al
-    24a1:	75 05                	jne    0x24a8
-    24a3:	49 8b c7             	mov    rax,r15
-    24a6:	eb 4b                	jmp    0x24f3
-    24a8:	4c 8d 4c 24 60       	lea    r9,[rsp+0x60]
-    24ad:	4d 8b c4             	mov    r8,r12
-    24b0:	48 8b d5             	mov    rdx,rbp
-    24b3:	48 8b cf             	mov    rcx,rdi
-    24b6:	ff 57 18             	call   QWORD PTR [rdi+0x18]
-    24b9:	4d 8b c4             	mov    r8,r12
-    24bc:	48 8b d5             	mov    rdx,rbp
-    24bf:	48 8b cf             	mov    rcx,rdi
-    24c2:	8a d8                	mov    bl,al
-    24c4:	ff 57 08             	call   QWORD PTR [rdi+0x8]
-    24c7:	84 db                	test   bl,bl
-    24c9:	74 d8                	je     0x24a3
-    24cb:	41 bb 05 00 00 00    	mov    r11d,0x5
-    24d1:	4c 8b 94 24 80 00 00 	mov    r10,QWORD PTR [rsp+0x80]
-    24d8:	00 
-    24d9:	4d 85 d2             	test   r10,r10
-    24dc:	74 12                	je     0x24f0
-    24de:	48 8b ce             	mov    rcx,rsi
-    24e1:	e8 22 60 00 00       	call   0x8508
-    24e6:	85 c0                	test   eax,eax
-    24e8:	74 03                	je     0x24ed
-    24ea:	83 c0 18             	add    eax,0x18
-    24ed:	41 89 02             	mov    DWORD PTR [r10],eax
-    24f0:	49 8b c3             	mov    rax,r11
-    24f3:	48 8b 5c 24 68       	mov    rbx,QWORD PTR [rsp+0x68]
-    24f8:	48 8b 6c 24 78       	mov    rbp,QWORD PTR [rsp+0x78]
-    24fd:	48 83 c4           	add    rsp,0x30
-========== Record helper 0x103F0 ==========
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-
-Дизассемблирование раздела .text:
-
-00000000000103f0 <.text+0xf3f0>:
-   103f0:	57                   	push   rdi
-   103f1:	56                   	push   rsi
-   103f2:	53                   	push   rbx
-   103f3:	66 9c                	pushfw
-   103f5:	51                   	push   rcx
-   103f6:	48 8b f2             	mov    rsi,rdx
-   103f9:	48 8b f9             	mov    rdi,rcx
-   103fc:	49 8b c8             	mov    rcx,r8
-   103ff:	b2 00                	mov    dl,0x0
-   10401:	48 8b c6             	mov    rax,rsi
-   10404:	48 2b c7             	sub    rax,rdi
-   10407:	73 16                	jae    0x1041f
-   10409:	48 8d 1c 31          	lea    rbx,[rcx+rsi*1]
-   1040d:	48 f7 d8             	neg    rax
-   10410:	48 3b df             	cmp    rbx,rdi
-   10413:	72 0a                	jb     0x1041f
-   10415:	48 8b f3             	mov    rsi,rbx
-   10418:	48 8d 3c 39          	lea    rdi,[rcx+rdi*1]
-   1041c:	b2 01                	mov    dl,0x1
-   1041e:	fd                   	std
-   1041f:	48 83 f9 08          	cmp    rcx,0x8
-   10423:	72 68                	jb     0x1048d
-   10425:	48 83 f8 08          	cmp    rax,0x8
-   10429:	72 62                	jb     0x1048d
-   1042b:	48 8b c6             	mov    rax,rsi
-   1042e:	48 8b df             	mov    rbx,rdi
-   10431:	48 83 e0 07          	and    rax,0x7
-   10435:	48 83 e3 07          	and    rbx,0x7
-   10439:	84 d2                	test   dl,dl
-   1043b:	74 06                	je     0x10443
-   1043d:	48 ff ce             	dec    rsi
-   10440:	48 ff cf             	dec    rdi
-   10443:	48 3b c3             	cmp    rax,rbx
-   10446:	75 1a                	jne    0x10462
-   10448:	48 85 c0             	test   rax,rax
-   1044b:	74 15                	je     0x10462
-   1044d:	84 d2                	test   dl,dl
-   1044f:	75 07                	jne    0x10458
-   10451:	48 f7 d8             	neg    rax
-   10454:	48 83 c0 08          	add    rax,0x8
-   10458:	48 91                	xchg   rcx,rax
-   1045a:	48 2b c1             	sub    rax,rcx
-   1045d:	f3 a4                	rep movs BYTE PTR [rdi],BYTE PTR [rsi]
-   1045f:	48 8b c8             	mov    rcx,rax
-   10462:	84 d2                	test   dl,dl
-   10464:	74 08                	je     0x1046e
-   10466:	48 83 ee 07          	sub    rsi,0x7
-   1046a:	48 83 ef 07          	sub    rdi,0x7
-   1046e:	48 8b c1             	mov    rax,rcx
-   10471:	48 c1 e9 03          	shr    rcx,0x3
-   10475:	f3 48 a5             	rep movs QWORD PTR [rdi],QWORD PTR [rsi]
-   10478:	48 83 e0 07          	and    rax,0x7
-   1047c:	74 1b                	je     0x10499
-   1047e:	84 d2                	test   dl,dl
-   10480:	74 08                	je     0x1048a
-   10482:	48 83 c6 08          	add    rsi,0x8
-   10486:	48 83 c7 08          	add    rdi,0x8
-   1048a:	48 8b c8             	mov    rcx,rax
-   1048d:	84 d2                	test   dl,dl
-   1048f:	74 06                	je     0x10497
-   10491:	48 ff ce             	dec    rsi
-   10494:	48 ff cf             	dec    rdi
-   10497:	f3 a4                	rep movs BYTE PTR [rdi],BYTE PTR [rsi]
-   10499:	58                   	pop    rax
-   1049a:	66 9d                	popfw
-   1049c:	5b                   	pop    rbx
-   1049d:	5e                   	pop    rsi
-   1049e:	5f                   	pop    rdi
-   1049f:	c3                   	ret
-   104a0:	57                   	push   rdi
-   104a1:	53                   	push   rbx
-   104a2:	51                   	push   rcx
-   104a3:	48 8b f9             	mov    rdi,rcx
-   104a6:	48 8b c2             	mov    rax,rdx
-   104a9:	49 8b c8             	mov    rcx,r8
-   104ac:	8a e0                	mov    ah,al
-   104ae:	66 8b d8             	mov    bx,ax
-   104b1:	48 c1 e0 10          	shl    rax,0x10
-   104b5:	66 8b c3             	mov    ax,bx
-   104b8:	48 83 f9 04          	cmp    rcx,0x4
-   104bc:	72 2b                	jb     0x104e9
-   104be:	48 8b d7             	mov    rdx,rdi
-   104c1:	48 83 e2 03          	and    rdx,0x3
-   104c5:	74 12                	je     0x104d9
-   104c7:	48 f7 da             	neg    rdx
-   104ca:	48 83 c2 04          	add    rdx,0x4
-   104ce:	48 87 ca             	xchg   rdx,rcx
-   104d1:	48 2b d1             	sub    rdx,rcx
-   104d4:	f3 aa                	rep stos BYTE PTR [rdi],al
-   104d6:	48 8b ca             	mov    rcx,rdx
-   104d9:	48 8b d1             	mov    rdx,rcx
-   104dc:	48 c1 e9 02          	shr    rcx,0x2
-   104e0:	f3 ab                	rep stos DWORD PTR [rdi],eax
-   104e2:	48 83 e2 03          	and    rdx,0x3
-   104e6:	48 8b ca             	mov    rcx,rdx
-   104e9:	f3 aa                	rep stos BYTE PTR [rdi],al
-   104eb:	58                   	pop    rax
-   104ec:	5b                   	pop    rbx
-   104ed:	5f                   	pop    rdi
-   104ee:	c3                   	ret
-========== Helper 0x479C ==========
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-
-Дизассемблирование раздела .text:
-
-000000000000479c <.text+0x379c>:
-    479c:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-    47a1:	48 89 6c 24 10       	mov    QWORD PTR [rsp+0x10],rbp
-    47a6:	48 89 74 24 18       	mov    QWORD PTR [rsp+0x18],rsi
-    47ab:	57                   	push   rdi
-    47ac:	41 56                	push   r14
-    47ae:	41 57                	push   r15
-    47b0:	48 83 ec 30          	sub    rsp,0x30
-    47b4:	48 8b 79 40          	mov    rdi,QWORD PTR [rcx+0x40]
-    47b8:	45 8a f8             	mov    r15b,r8b
-    47bb:	48 8b ea             	mov    rbp,rdx
-    47be:	48 8b d9             	mov    rbx,rcx
-    47c1:	48 85 ff             	test   rdi,rdi
-    47c4:	75 0f                	jne    0x47d5
-    47c6:	48 b8 03 00 00 00 00 	movabs rax,0x8000000000000003
-    47cd:	00 00 80 
-    47d0:	e9 50 01 00 00       	jmp    0x4925
-    47d5:	48 8b 47 20          	mov    rax,QWORD PTR [rdi+0x20]
-    47d9:	48 85 c0             	test   rax,rax
-    47dc:	0f 84 c5 00 00 00    	je     0x48a7
-    47e2:	4c 8b 41 08          	mov    r8,QWORD PTR [rcx+0x8]
-    47e6:	48 8b 11             	mov    rdx,QWORD PTR [rcx]
-    47e9:	48 8b cf             	mov    rcx,rdi
-    47ec:	ff d0                	call   rax
-    47ee:	48 8b f0             	mov    rsi,rax
-    47f1:	48 85 c0             	test   rax,rax
-    47f4:	0f 88 2b 01 00 00    	js     0x4925
-    47fa:	48 8b cb             	mov    rcx,rbx
-    47fd:	e8 9e 39 00 00       	call   0x81a0
-    4802:	48 b8 01 00 00 00 00 	movabs rax,0x4000000000000001
-    4809:	00 00 40 
-    480c:	48 3b f0             	cmp    rsi,rax
-    480f:	0f 84 92 00 00 00    	je     0x48a7
-    4815:	4c 8b 43 08          	mov    r8,QWORD PTR [rbx+0x8]
-    4819:	48 8b cf             	mov    rcx,rdi
-    481c:	48 8b 13             	mov    rdx,QWORD PTR [rbx]
-    481f:	ff 17                	call   QWORD PTR [rdi]
-    4821:	40 8a f0             	mov    sil,al
-    4824:	84 c0                	test   al,al
-    4826:	74 5a                	je     0x4882
-    4828:	4c 8b 4d 20          	mov    r9,QWORD PTR [rbp+0x20]
-    482c:	48 8b cf             	mov    rcx,rdi
-    482f:	4c 8b 75 18          	mov    r14,QWORD PTR [rbp+0x18]
-    4833:	48 8b 53 20          	mov    rdx,QWORD PTR [rbx+0x20]
-    4837:	4d 2b f1             	sub    r14,r9
-    483a:	4d 8b c6             	mov    r8,r14
-    483d:	ff 57 18             	call   QWORD PTR [rdi+0x18]
-    4840:	40 8a f0             	mov    sil,al
-    4843:	84 c0                	test   al,al
-    4845:	74 3b                	je     0x4882
-    4847:	48 8b 4b 20          	mov    rcx,QWORD PTR [rbx+0x20]
-    484b:	48 8b 53 10          	mov    rdx,QWORD PTR [rbx+0x10]
-    484f:	49 03 ce             	add    rcx,r14
-    4852:	48 89 4b 18          	mov    QWORD PTR [rbx+0x18],rcx
-    4856:	48 8b cf             	mov    rcx,rdi
-    4859:	0f b7 45 28          	movzx  eax,WORD PTR [rbp+0x28]
-    485d:	66 89 43 28          	mov    WORD PTR [rbx+0x28],ax
-    4861:	4c 0f bf 45 28       	movsx  r8,WORD PTR [rbp+0x28]
-    4866:	4c 8b 4d 10          	mov    r9,QWORD PTR [rbp+0x10]
-    486a:	49 c1 e0 04          	shl    r8,0x4
-    486e:	4d 2b c8             	sub    r9,r8
-    4871:	49 2b d0             	sub    rdx,r8
-    4874:	49 83 c1 10          	add    r9,0x10
-    4878:	48 83 c2 10          	add    rdx,0x10
-    487c:	ff 57 18             	call   QWORD PTR [rdi+0x18]
-    487f:	40 8a f0             	mov    sil,al
-    4882:	4c 8b 43 08          	mov    r8,QWORD PTR [rbx+0x8]
-    4886:	48 8b cf             	mov    rcx,rdi
-    4889:	48 8b 13             	mov    rdx,QWORD PTR [rbx]
-    488c:	ff 57 08             	call   QWORD PTR [rdi+0x8]
-    488f:	40 f6 de             	neg    sil
-    4892:	48 b8 07 00 00 00 00 	movabs rax,0x8000000000000007
-    4899:	00 00 80 
-    489c:	48 1b f6             	sbb    rsi,rsi
-    489f:	48 f7 d6             	not    rsi
-    48a2:	48 23 f0             	and    rsi,rax
-    48a5:	eb 1a                	jmp    0x48c1
-    48a7:	48 83 64 24 20 00    	and    QWORD PTR [rsp+0x20],0x0
-    48ad:	45 33 c9             	xor    r9d,r9d
-    48b0:	45 33 c0             	xor    r8d,r8d
-    48b3:	48 8b d3             	mov    rdx,rbx
-    48b6:	48 8b cd             	mov    rcx,rbp
-    48b9:	e8 8a f8 ff ff       	call   0x4148
-    48be:	48 8b f0             	mov    rsi,rax
-    48c1:	48 8b 47 28          	mov    rax,QWORD PTR [rdi+0x28]
-    48c5:	48 85 c0             	test   rax,rax
-    48c8:	74 39                	je     0x4903
-    48ca:	4c 8b 4b 08          	mov    r9,QWORD PTR [rbx+0x8]
-    48ce:	48 8b d6             	mov    rdx,rsi
-    48d1:	4c 8b 03             	mov    r8,QWORD PTR [rbx]
-    48d4:	48 8b cf             	mov    rcx,rdi
-    48d7:	48 c1 ea 3f          	shr    rdx,0x3f
-    48db:	44 88 7c 24 20       	mov    BYTE PTR [rsp+0x20],r15b
-    48e0:	ff d0                	call   rax
-    48e2:	48 85 f6             	test   rsi,rsi
-    48e5:	78 3b                	js     0x4922
-    48e7:	48 8b f0             	mov    rsi,rax
-    48ea:	48 85 c0             	test   rax,rax
-    48ed:	79 19                	jns    0x4908
-    48ef:	4c 8b 4b 08          	mov    r9,QWORD PTR [rbx+0x8]
-    48f3:	b2 01                	mov    dl,0x1
-    48f5:	4c 8b 03             	mov    r8,QWORD PTR [rbx]
-    48f8:	48 8b cf             	mov    rcx,rdi
-    48fb:	44 88 7c 24 20       	mov    BYTE PTR [rsp+0x20],r15b
-    4900:	ff 57 28             	call   QWORD PTR [rdi+0x28]
-    4903:	48 85 f6             	test   rsi,rsi
-    4906:	78 1a                	js     0x4922
-    4908:	83 25 39 36 01 00 00 	and    DWORD PTR [rip+0x13639],0x0        # 0x17f48
-    490f:	48 3b 1d 0a 39 01 00 	cmp    rbx,QWORD PTR [rip+0x1390a]        # 0x18220
-    4916:	75 05                	jne    0x491d
-    4918:	e8 9b 16 00 00       	call   0x5fb8
-    491d:	e8 8a e1 ff ff       	call   0x2aac
-    4922:	48 8b c6             	mov    rax,rsi
-    4925:	48 8b 5c 24 50       	mov    rbx,QWORD PTR [rsp+0x50]
-    492a:	48 8b 6c 24 58       	mov    rbp,QWORD PTR [rsp+0x58]
-    492f:	48 8b 74 24 60       	mov    rsi,QWORD PTR [rsp+0x60]
-    4934:	48 83 c4 30          	add    rsp,0x30
-    4938:	41 5f                	pop    r15
-    493a:	41 5e                	pop    r14
-    493c:	5f                   	pop    rdi
-    493d:	c3                   	ret
-    493e:	cc                   	int3
-    493f:	cc                   	int3
-    4940:	48 8b c4             	mov    rax,rsp
-    4943:	48 89 58 08          	mov    QWORD PTR [rax+0x8],rbx
-    4947:	48 89 70 10          	mov    QWORD PTR [rax+0x10],rsi
-    494b:	48 89 78 18          	mov    QWORD PTR [rax+0x18],rdi
-    494f:	55                   	push   rbp
-========== Helper 0x8210 ==========
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-
-Дизассемблирование раздела .text:
-
-0000000000008210 <.text+0x7210>:
-    8210:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-    8215:	57                   	push   rdi
-    8216:	48 83 ec 20          	sub    rsp,0x20
-    821a:	49 8b d8             	mov    rbx,r8
-    821d:	48 8b fa             	mov    rdi,rdx
-    8220:	4c 8b ca             	mov    r9,rdx
-    8223:	4c 8d 44 24 48       	lea    r8,[rsp+0x48]
-    8228:	48 8d 15 29 ab 00 00 	lea    rdx,[rip+0xab29]        # 0x12d58
-    822f:	e8 e4 f9 ff ff       	call   0x7c18
-    8234:	48 85 c0             	test   rax,rax
-    8237:	75 04                	jne    0x823d
-    8239:	33 c0                	xor    eax,eax
-    823b:	eb 34                	jmp    0x8271
-    823d:	48 8b 54 24 48       	mov    rdx,QWORD PTR [rsp+0x48]
-    8242:	4c 8d 43 08          	lea    r8,[rbx+0x8]
-    8246:	4c 8b cf             	mov    r9,rdi
-    8249:	48 8b c8             	mov    rcx,rax
-    824c:	e8 33 f5 ff ff       	call   0x7784
-    8251:	48 89 03             	mov    QWORD PTR [rbx],rax
-    8254:	48 85 c0             	test   rax,rax
-    8257:	74 e0                	je     0x8239
-    8259:	83 63 3c 00          	and    DWORD PTR [rbx+0x3c],0x0
-    825d:	48 8b cb             	mov    rcx,rbx
-    8260:	48 83 63 40 00       	and    QWORD PTR [rbx+0x40],0x0
-    8265:	c6 43 38 07          	mov    BYTE PTR [rbx+0x38],0x7
-    8269:	e8 32 ff ff ff       	call   0x81a0
-    826e:	48 8b c3             	mov    rax,rbx
-    8271:	48 8b 5c 24 30       	mov    rbx,QWORD PTR [rsp+0x30]
-    8276:	48 83 c4 20          	add    rsp,0x20
-    827a:	5f                   	pop    rdi
-    827b:	c3                   	ret
-    827c:	48 8b c4             	mov    rax,rsp
-    827f:	48 89 58 10          	mov    QWORD PTR [rax+0x10],rbx
-    8283:	44 89 48 20          	mov    DWORD PTR [rax+0x20],r9d
-    8287:	4c 89 40 18          	mov    QWORD PTR [rax+0x18],r8
-    828b:	48 89 48 08          	mov    QWORD PTR [rax+0x8],rcx
-    828f:	55                   	push   rbp
-    8290:	56                   	push   rsi
-    8291:	57                   	push   rdi
-    8292:	41 54                	push   r12
-    8294:	41 55                	push   r13
-    8296:	41 56                	push   r14
-    8298:	41 57                	push   r15
-    829a:	48 83 ec 50          	sub    rsp,0x50
-    829e:	48 8b c1             	mov    rax,rcx
-    82a1:	41 8b e9             	mov    ebp,r9d
-    82a4:	33 c9                	xor    ecx,ecx
-    82a6:	4d 8b d0             	mov    r10,r8
-    82a9:	4c 8b e2             	mov    r12,rdx
-    82ac:	48 85 c0             	test   rax,rax
-    82af:	0f 84 2f 02 00 00    	je     0x84e4
-    82b5:	48 85 d2             	test   rdx,rdx
-    82b8:	0f 84 26 02 00 00    	je     0x84e4
-    82be:	4d 85 c0             	test   r8,r8
-    82c1:	0f 84 1d 02 00 00    	je     0x84e4
-    82c7:	48 8b b4 24 b8 00 00 	mov    rsi,QWORD PTR [rsp+0xb8]
-    82ce:	00 
-    82cf:	0f b7 02             	movzx  eax,WORD PTR [rdx]
-    82d2:	66 89 44 24 30       	mov    WORD PTR [rsp+0x30],ax
-    82d7:	48 85 f6             	test   rsi,rsi
-    82da:	74 15                	je     0x82f1
-    82dc:	66 85 c0             	test   ax,ax
-    82df:	75 02                	jne    0x82e3
-    82e1:	89 0e                	mov    DWORD PTR [rsi],ecx
-    82e3:	8b 3e                	mov    edi,DWORD PTR [rsi]
-    82e5:	48 bb 02 00 00 00 00 	movabs rbx,0x8000000000000002
-    82ec:	00 00 80 
-    82ef:	eb 0a                	jmp    0x82fb
-    82f1:	48 8b 9c 24 90 00 00 	mov    rbx,QWORD PTR [rsp+0x90]
-    82f8:	00 
-    82f9:	8b f9                	mov    edi,ecx
-    82fb:	41 3b f9             	cmp    edi,r9d
-    82fe:	0f 83 d7 01 00 00    	jae    0x84db
-    8304:	44 8a b4 24 c0 00 00 	mov    r14b,BYTE PTR [rsp+0xc0]
-    830b:	00 
-    830c:	4c 8b bc 24 b0 00 00 	mov    r15,QWORD PTR [rsp+0xb0]
-    8313:	00 
-    8314:	8b c7                	mov    eax,edi
-    8316:	45 8a ce             	mov    r9b,r14b
-    8319:	49 8b d2             	mov    rdx,r10
-    831c:	48 8d 0c c0          	lea    rcx,[rax+rax*8]
-    8320:	4d 8d 2c cf          	lea    r13,[r15+rcx*8]
-    8324:	49 8b cc             	mov    rcx,r12
-    8327:	48 8d 44 24 38       	lea    rax,[rsp+0x38]
-    832c:	4d 8b c5             	mov    r8,r13
-    832f:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
-    8334:	e8 df fc ff ff       	call   0x8018
-    8339:	33 c9                	xor    ecx,ecx
-    833b:	48 8b d8             	mov    rbx,rax
-    833e:	48 85              	test   rax,rax
-========== Helper 0x81A0 ==========
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-
-Дизассемблирование раздела .text:
-
-00000000000081a0 <.text+0x71a0>:
-    81a0:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-    81a5:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
-    81aa:	57                   	push   rdi
-    81ab:	48 83 ec 20          	sub    rsp,0x20
-    81af:	4c 8b 41 08          	mov    r8,QWORD PTR [rcx+0x8]
-    81b3:	33 f6                	xor    esi,esi
-    81b5:	4c 03 01             	add    r8,QWORD PTR [rcx]
-    81b8:	48 8b d9             	mov    rbx,rcx
-    81bb:	8b 79 3c             	mov    edi,DWORD PTR [rcx+0x3c]
-    81be:	48 03 39             	add    rdi,QWORD PTR [rcx]
-    81c1:	48 89 79 20          	mov    QWORD PTR [rcx+0x20],rdi
-    81c5:	49 8d 40 f0          	lea    rax,[r8-0x10]
-    81c9:	89 71 28             	mov    DWORD PTR [rcx+0x28],esi
-    81cc:	48 89 41 10          	mov    QWORD PTR [rcx+0x10],rax
-    81d0:	48 89 71 30          	mov    QWORD PTR [rcx+0x30],rsi
-    81d4:	4c 89 41 18          	mov    QWORD PTR [rcx+0x18],r8
-    81d8:	e8 73 f7 ff ff       	call   0x7950
-    81dd:	48 3b f8             	cmp    rdi,rax
-    81e0:	74 1e                	je     0x8200
-    81e2:	48 85 c0             	test   rax,rax
-    81e5:	74 06                	je     0x81ed
-    81e7:	48 89 43 20          	mov    QWORD PTR [rbx+0x20],rax
-    81eb:	eb 13                	jmp    0x8200
-    81ed:	48 8b d3             	mov    rdx,rbx
-    81f0:	48 8b cf             	mov    rcx,rdi
-    81f3:	e8 0c f6 ff ff       	call   0x7804
-    81f8:	84 c0                	test   al,al
-    81fa:	75 04                	jne    0x8200
-    81fc:	48 89 7b 18          	mov    QWORD PTR [rbx+0x18],rdi
-    8200:	48 8b 5c 24 30       	mov    rbx,QWORD PTR [rsp+0x30]
-    8205:	48 8b 74 24 38       	mov    rsi,QWORD PTR [rsp+0x38]
-    820a:	48 83 c4 20          	add    rsp,0x20
-    820e:	5f                   	pop    rdi
-    820f:	c3                   	ret
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         00004b33  0000000000001000  0000000000001000  00000400  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000c00  0000000000006000  0000000000006000  00005000  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  2               00000318  0000000000007000  0000000000007000  00005c00  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  3 .xdata        0000020c  0000000000008000  0000000000008000  00006000  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  4 .reloc        0000004c  0000000000009000  0000000000009000  00006400  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+========== GUID bytes ==========
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+ 6080 ba34ad05 026f1442 952e4da0 398e2bb9  .4...o.B..M.9.+.
+ 6090 742b70c2 0c803141 87468fb5 b89ce4ac  t+p...1A.F......
+ 60a0 44180000 00000000 c6d7fe00 32ad9347  D...........2..G
+ 60b0 8194d2d2 41a33f10 88210000 00000000  ....A.?..!......
+ 60c0 20220000 00000000 94220000 00000000   "......."......
+ 60d0 0c230000 00000000 b0230000 00000000  .#.......#......
+========== Disassembly archive object ==========
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0149e80bd7b79e8f220b058debc6db7f5f5fd4450eca65c2f2ba9e963ccfc843/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/143ced2771f4930cac05fe21f7766efe45cd10ee35fac685c7f6495dba1503cc/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/19edca635360f4bcf5daa45ef35ca14f024a4a646c5a91cf460a4d599da7d785/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4014fa488c1eb0130941bc7f6eede7a0792169ce0b8957aec7fc809036f22d96/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/420a39411191d3b8b072600c5d7a05482b9cb029c87875be6952664e62e9a517/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4367e06ff1978aa2dfd4e69790060416e95c3df1e5783b262dc68e000943d95d/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4ba799afce0a767f275e5e6ac3182dbd056cd80de45edb291d6c0215c9379e9b/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/55e87b2dbf7b059cddbfaefb9341747026aa18fdf3329f2cf67288af6a27bd69/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/58ee7515d74564039dff5dd36d2330e8a8fa8719b22f1523a23d20eb5f3e0578/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5ae64eeb2dee3ab9dfd2888e1b803ed7a8fc0f0976288dc89169d8ba7a8c424a/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5fe4216e96bca6bc72a5bf170bf94ff46c84a4c952021a417ae233dd9ee92221/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/60e41c3cc823149d6f7bfa132b0235907645a84c740bffaea838d0e616abe594/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6a573347a3413112133d87b52d32f510656c4a5f40cffb8e535a3c0d26c9ba24/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6d5ea09319f664e137bab68165970b1afecce3ff6e835e18dcfd8c86c07f883c/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e1f23c6d3f060f26a906b4d1c747c85e5f094b8e823a7b0f0e589790150f4c5/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/7605177dd0df75f4c424818abd7bdbef9a93bc6cb96dc8779f00ca3456d48043/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/76d05d37f8aea0c9347f9e24fdef82f70e1d092e10e3e7d556a18f99fd135f86/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/87750235b4a83114b35752bb8cfcc553ca59458cde97ada131129da71ebc947f/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8ed7384baa07772525d007d62cdaba18254e5e6d9e081323c808f0f061e7eb8f/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/924436cb46a025d2de216b9efee0d90d36f59bd6112770ba6f20fc18a000a793/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9483c1f54fc8f36cd4853df1ae430af667f45a6a2a551b6d8e0c7f92a2a22bf6/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9779137aeb3e06239f40de26f874cc83531971835f6c82f860e37bf60e838948/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9a38884d5d6b7890fa24afc5cfba420b2791d0ea25aa22befe84c6bebbb7094e/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9e2a885773129f2be4148f57042c74ef6c558feb1f42e428a1bdf262fa583139/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a34d30a75f287745816989aed72a63b9ee74d510a430cec68634b0f9e6481d74/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a56c9398a00aef78fddd438c297576ef2c57f19f3f2c3f5c91b83b2e2b11a55c/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/aa502374a86fbd8e65417241b9c8c88f93f6982f2feb3175a28e2fbc2e13da83/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/b194315f0b1f5c462e6d645ad2b9cb21d0497d07b0e13b5af06490c7d5fc2cf7/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/b1b2d97fe191808ffe86c6d367c01c6d6e53308e2bf8d43e9bcb05dbf069a40b/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/bc665ade1837ae75c08a51e320233afbcb32fd05daf69fa805e2e185f15d24e6/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/bd7c8dd821030258d52398d79259e814edaa151c6f77fee831cfc1fc3f95c03c/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/bf1ad26d2be40db947e15b43672b0f4f7ee0229fe797d7f0a645bfee7420a84b/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c3276623d73201f6a0341d082113c7eabcff9754c60ad76d6e9358847badd1bf/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c564ef15e3502bfbfb6a966c49cbbdafbf86eaa75b8ef04d6d1b4f5d5b21feec/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c68acb9ea2b681cb632e140a156fb67a7b9d70f5d5196234fdf3f56e9ab694f4/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/db05f485cbfca8d27a95a5c24d4b26c91dcc6110cdbf3ced8f5e50385772f0a4/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/df6f059bb1ce0d23c8167ad99291486c43aff35a905afe4a1469fce57869c01f/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eceba1ae180749c7eec6e47a267fc1cd4e769fb9bd0e19597c0cd6407e109fe6/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4/disassembly.asm
+/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ffd89159d4fd2a11c6f694bbdb9d9ea0f409adaa14a163675c1bc9ae9bfc0619/disassembly.asm

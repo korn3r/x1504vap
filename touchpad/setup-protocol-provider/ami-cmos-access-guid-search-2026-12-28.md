@@ -409,3 +409,13 @@ A complete WORD decode of FV_BB_BACKUP `.data.bin` corrects the earlier partial 
 The PEI initializer sets both context counts `+0x7A` and `+0x80` to `ESI + 0x6F`. The two corresponding static source arrays are exactly 175 WORDs, strongly indicating ESI/context+`0x6C = 0x40` and selector range `0x40–0xF2`; this input-register value is inferred from array extent, not yet traced to its caller. The two selector lists partition that range: port-backend list `0x40,0x41,0x47–0xF2`, special list `0x42–0x46` (each with a leading zero sentinel).
 
 CmosDxe helper `0x1268` searches the first list (context+`0xE0`, 175 WORDs): a match calls `0x104C` (port-backed), no match calls `0x1150` (buffer-backed). The four-HOB-array context mapping is recorded in the method-map report. This correction supersedes the earlier incomplete enumeration that treated the six-WORD selector list as only `0x40–0x4A` and omitted its full range.
+
+### TE-aware CmosPei disassembly and HOB producer evidence (2026-12-28)
+
+The user generated and uploaded TE-aware outputs for both CmosPei images under `full-disassembly-2026-12-28/CmosPei-TE/`, including extracted `.text`, `.data`, `.reloc`, section metadata, and IA-32 disassembly. This replaces the earlier GNU objdump-on-TE failure artifacts for analysis purposes.
+
+Independent inspection of the newly uploaded command output confirms the HOB producer path summarized above: function RVA `0x32D` constructs the HOB GUID from immediates, calls PEI Services `CreateHob` at table slot `+0x34` with HOB type `4` and length `0x334`, then copies the GUID and context fields/arrays into the returned HOB. Function RVA `0x52C` initializes the source array pointers and counts. See [CmosPei GUID HOB producer analysis](cmospei-guid-hob-producer-analysis-2026-12-28.md).
+
+The command output shows 78 changed bytes in `.text` and 20 in `.data`; the shown changes are address bytes. The previously documented complete HIGHLOW relocation coverage check establishes that every changed byte is covered by one of the 49 relocation targets, and each relocated pointer differs by the ImageBase delta `0x0034E000`. Therefore the two TE images are the same build payload with different base relocations, not different algorithm variants.
+
+**Evidence status:** corrected TE extraction/disassembly is now available in the repository; the HOB producer relationship is Confirmed static. Runtime HOB creation/contents remain unobserved.

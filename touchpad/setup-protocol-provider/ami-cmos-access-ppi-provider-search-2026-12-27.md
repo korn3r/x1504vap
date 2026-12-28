@@ -7689,3 +7689,22 @@ Evidence classification:
 **Not yet established:** successful runtime lookup, which modules receive a non-NULL interface, which vtable methods they call, and the semantic meaning of the interface. A locate call can fail; inspect each caller's status test and subsequent use of its output storage before assigning method-level behavior.
 
 Source files added under `touchpad/ca4148b9-guid-context/`: `OA3_SMM.asm`, `SmiVariable.asm`, `Ofbd.asm`, `SmbiosDmiEdit.asm`, `SmiFlash.asm`, and `AsusSmmService.asm`, together with their section maps. The GUID addresses above are image virtual addresses reported by the PE disassembly, not file offsets.
+
+
+## Cross-module use of the private protocol interface
+
+Further caller tracing establishes that five of the six modules that locate `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` call the returned interface's method at offset `+0x10`. In the PiSmmCore provider, interface slot `+0x10` points to RVA `0x7B94`.
+
+| Module | Interface output storage | Method call RVA | Call pattern |
+|---|---|---:|---|
+| OA3_SMM | stack local (passed as `R8=&[original RSP+0x18]`) | `0x157F` | `RCX=interface`; `EDX=BYTE PTR [RBX+8]`; `R8=&[RSP+0x28]`; `call [RAX+0x10]` |
+| SmiVariable | stack local `[RBP-0x19]` | `0x16ED` | `RCX=interface`; `EDX=BYTE PTR [RBX+8]`; `R8=&[RBP-0x09]`; `call [RAX+0x10]` |
+| Ofbd | global `0x91D8` | `0x16D7` | `RCX=interface`; `EDX=0x26`; `R8=&[RBP-0x38]`; `call [RAX+0x10]` |
+| SmbiosDmiEdit | stack local `[RBP-0x40]` | `0x1A53` | `RCX=interface`; `EDX=zero-extended R15B`; `R8=&[RBP-0x38]`; `call [RAX+0x10]` |
+| SmiFlash | global `0x9E98` | `0x2162` | `RCX=interface`; `EDX=EBX`; `R8=&[RSP+0x30]`; `call [RAX+0x10]` |
+
+**Confirmed static linkage:** these five call sites target the same interface slot as PiSmmCore's `0x7B94` implementation. The provider-side analysis identifies `0x7B94` as a state-validation/cleanup helper: it calls `0x7A3C`, checks the state's 32-bit length field against the caller's `EDX`, may copy 0x38 bytes from the caller's `R8` buffer into the state object, and clears selected state fields. This gives the private protocol a concrete firmware-side use beyond simple discovery.
+
+**AsusSmmService:** it performs the `SmmLocateProtocol` call and stores the returned interface pointer at global `0x22F8`. The current disassembly contains no further reference to `0x22F8`; no method call through this pointer is established in this image.
+
+**Caution:** the call sites prove static invocation paths, not successful runtime protocol lookup or successful method completion. The caller-specific meaning and layout of the 0x38-byte payload, and the semantics of each caller's `EDX` value, remain unknown.

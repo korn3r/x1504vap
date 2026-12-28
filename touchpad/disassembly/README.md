@@ -436,3 +436,7 @@ See provider-search report for exact descriptor writes and GUID bytes.
 
 
 - **PlatformInitPostMem descriptor correction (2026-12-28):** the three InstallPpi GUIDs are `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`, `5F252C18-1781-4290-A7B6-FD99634C6A8A`, and `562FA1C8-55EE-4E2F-91CA-8D8450032F0E`. An earlier report line misidentified the first GUID as `5432122D-D034-49D2-A6DE-65A829EB4C74`; the corrected value is confirmed by the archived `.data` bytes. See the [provider-analysis closure](../setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md).
+
+### AMI CMOS Access PPI provider-candidate census (2026-12-28)
+
+The full target-GUID scan of archived PEI image bodies identifies only CmosPei and NvramPei. Both consume the GUID through LocatePpi. NvramPei's inspected InstallPpi list publishes two unrelated PPIs; CmosPei conditionally publishes the target GUID through its dynamic fallback descriptor. The new interface initializer scan covers 102 IA32 images and the cluster scan covers 47; only the two CmosPei copies reproduce the distinctive extended callback-slot pattern. Slot-offset matches elsewhere remain heuristic, including confirmed false positives such as AmiTpm20PlatformPei SHA-256 state initialization. No external provider has been validated. See [the detailed provider census](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#provider-candidate-census-initializer-and-installppi-cross-check-2026-12-28).

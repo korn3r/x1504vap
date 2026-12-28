@@ -8708,3 +8708,35 @@ The pointer at 0x61A0 is common across supported flash-part selectors; per-part 
 - Confirmed (static): 0x61A0+0x00 -> 0x4280 is the controller read path.
 - Unknown: runtime invocation, actual flash contents changed, and whether SmiFlash/NvramSmm command 0x24 reaches this write path on the tested system.
 - Unknown: exact role of 0x3D14 and whether it is an erase operation; no erase claim is made.
+
+
+## SmiFlash command 0x24 to NvramSmm and conditional SPI backend fallback (2026-12-29)
+
+Sources:
+- SmiFlash PE32+ disassembly SHA-256 `1263adb15e794332c0279f2110033a0d189624293b2e9eb3cc4a9f2884cb18bd`.
+- FlashDriverSmm PE32+ disassembly SHA-256 `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`.
+
+### SmiFlash command 0x24 reaches the NvramSmm update interface
+
+- SmiFlash command dispatch case 0x24 at RVA 0x25EA calls helper 0x1BBC, then iterates callback list rooted at 0x9490, invoking callback 0x5D90 for each non-NULL entry.
+- Callback 0x5D90 independently locates GUID `F3224A5E-17A3-47C2-A38B-481456863C74` using SMST.SmmLocateProtocol at RVA 0x5E25, then calls method +0x08 of the returned interface at RVA 0x5E59.
+- That GUID is installed by NvramSmm at RVA 0x7624, interface pointer 0x118D8; its +0x08 method is RVA 0x645C. Therefore command 0x24's callback path statically reaches NvramSmm method 0x645C, subject to runtime protocol lookup and callback execution.
+- The arguments passed by 0x5D90 are global values at SmiFlash 0x9E08, 0x9E00, and 0x9E10. Their semantic names are not established here.
+- After callback iteration, command 0x24 calls method +0x28 on the separate FlashDriverSmm interface at global 0x9E80. In its six-entry service table this corresponds to release/refcount method 0x23E4. This is consistent with a bracketed acquire/use/release pattern, but does not prove which callback acquired the reference or whether all callbacks succeeded.
+
+### Conditional fallback from the adapter to direct SPI write
+
+- FlashDriverSmm outer transfer wrapper 0x4B78 invokes `[0x6898+0x18]` with `(address, buffer, &length, flag)` and repeats according to the processed length.
+- When the outer interface is adapter 0x6110, its +0x18 method is 0x2A18.
+- 0x2A18 first calls helper 0x27B0. That helper uses SMST.SmmLocateProtocol with GUID stored at 0x6828 and stores the located interface at global 0x6808. The GUID identity/provider is not yet decoded.
+- If helper 0x27B0 reports that this separate protocol interface is unavailable, 0x2A18 checks that selected backend pointer 0x6818 is non-NULL and calls `[0x6818+0x18]` with the original address, buffer, in/out length pointer, and flag.
+- For the profile-selected controller table 0x61A0, slot +0x18 is function 0x400C. That function stages caller bytes in FDATA0, writes FADDR, launches the HSFC write cycle, polls completion, and verifies via readback.
+- If the separate interface at 0x6808 is available, 0x2A18 instead uses its methods +0x00 and +0x10, then invokes helper 0x2E68 to compare returned data with the reference buffer (or 0xFF). It does not take the direct `[0x6818+0x18]` fallback in that successful branch.
+- Thus the direct SPI write route is a statically confirmed fallback when the optional 0x6808 protocol is unavailable. Runtime availability of that protocol on X1504VAP is unknown.
+
+### Evidence boundary
+
+- Confirmed (static): SmiFlash command 0x24 invokes callback 0x5D90, which locates the NvramSmm update protocol and calls its method +0x08 (NvramSmm RVA 0x645C).
+- Confirmed (static): the transfer path can reach FlashDriverSmm 0x400C through `0x4B78 -> 0x2A18 -> [0x6818+0x18]` when the optional protocol at 0x6808 is unavailable.
+- Strongly supported (static): command 0x24 is an NVRAM/FV update orchestration path and the FlashDriverSmm release call brackets the callback sequence. Exact payload-to-flash transfer and method contracts remain partially unresolved.
+- Unknown: whether the optional 0x6808 protocol is installed on X1504VAP, whether the direct SPI fallback is selected, and whether the callback's 0x645C processing actually reaches the 0x400C write method in the tested firmware runtime.

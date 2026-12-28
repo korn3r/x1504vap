@@ -40,7 +40,20 @@ The function at RVA `0x720` is called twice by the module entry/initialization p
 
 The function itself calls `InstallProtocolInterface` and then `UninstallProtocolInterface`, using its RCX input as the protocol GUID pointer. This is consistent with temporary installation/uninstallation used to signal protocol-notification events, but the purpose is not proven.
 
-**Unknown:** GUID values stored at RVAs `0x8C0` and `0x8D0`; they have not yet been decoded. These are the next constants to inspect.
+Decoded GUID values:
+
+- RVA `0x8C0`: `642F2583-64DA-45A7-9B04-09BA5B9A6900`.
+- RVA `0x8D0`: `5481B4A0-A44A-42B2-AED3-07EA4852B960`.
+
+Exact-string web searches did not identify either GUID in public indexed results. Treat both as unidentified vendor/private GUIDs for now.
+
+The routine at RVA `0x720` passes the supplied GUID as RDX to `InstallProtocolInterface`, with a local handle output pointer in RCX, InterfaceType 0 in R8, and a NULL interface pointer in R9. It then immediately calls `UninstallProtocolInterface` with that handle and GUID. This is a transient install/uninstall pulse. Such a pulse can cause registered protocol-notify events to be signaled, but no matching registration or consumer has yet been established.
+
+Caller conditions:
+- The `0x8D0` pulse at RVA `0x442` is on the initialization path.
+- The `0x8C0` pulse at RVA `0x4BC` occurs only after the preceding `GetVariable` call succeeds and the byte at stack offset `[rsp+0x35]` equals 1.
+
+Neither GUID equals `gAmiCmosAccessDxeProtocolGuid` (`9851740C-22E0-440D-9090-EF2D71C251C9`).
 
 ## Conclusion
 
@@ -48,4 +61,4 @@ The decoded Setup/PsrSetup installation GUIDs identify standard Device Path and 
 
 ## Next step
 
-Inspect `AsusSetupDxeVariableItem` PE32 image bytes at RVAs `0x8C0` and `0x8D0` (16 bytes each), and inspect the complete routine at RVA `0x720` plus its caller context. Continue to search for the target protocol GUID installation or an indirect/shared GUID reference.
+Search for the two newly decoded GUIDs across unique executable bodies to identify modules registering notifications for these transient protocol pulses. In parallel, continue to search for the target AMI CMOS GUID installation or an indirect/shared GUID reference.

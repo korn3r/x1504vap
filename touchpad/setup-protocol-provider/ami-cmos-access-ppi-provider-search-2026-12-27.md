@@ -7393,3 +7393,22 @@ This strongly indicates registration of `0x7CA8` as an SMM child-dispatch handle
 ### Semantic implication and limits
 
 The `0x7E3B` call is an explicit dispatch of SMM handlers for the GUID at the beginning of the allocated buffer, with a 16-byte communication buffer. It is not a direct page-free or memory-attribute operation. The handler type GUID, message contents, and relationship between this explicit `SmiManage` call and the `0x7CA8` child-dispatch registration remain unknown. The callback's three state codes (`0xC0000001..3`) are still treated as observed state values, not named events.
+
+
+## Follow-up: identify the ACPI table protocol and separate it from the dispatch interface (2026-12-29)
+
+### Confirmed `EFI_ACPI_TABLE_PROTOCOL` lookup
+
+At RVA `0x7F7D`, the image calls `SMST.SmmLocateProtocol` (`SMST + 0x140`) with GUID bytes at `0xA190` and receives an interface pointer at stack slot `[RBP+0x18]`. The GUID bytes are:
+
+`DD 6B E0 FF 07 61 A6 46 7B B2 5A 9C 7E C5 27 5C`
+
+This decodes to `FFE06BDD-6107-46A6-7BB2-5A9C7EC5275C`, the standard `EFI_ACPI_TABLE_PROTOCOL` GUID. The call at `0x8052` invokes the first protocol method with `This` equal to that located interface, the local table pointer (`RBP-0x50`), table length `0x48`, and an output table-key pointer. This is consistent with `EFI_ACPI_TABLE_PROTOCOL.InstallAcpiTable`, not a dispatch registration.
+
+The local table begins with signature `0x49464555` (`UEFI` in little-endian ASCII) and length `0x48`; it is therefore a vendor/platform ACPI table with signature `UEFI`. The remaining table fields are populated from firmware variables/constants and include a pointer to the `0xA868` state object. Exact table schema and consumer remain unknown.
+
+### Dispatch registration is a separate interface
+
+The function at `0x7EB8` receives a protocol interface in its incoming `RDX` argument, saved in `RBX`. After successful `InstallAcpiTable`, the code calls the first method of that separate interface at `0x8073`, passing callback `0x7CA8`, a registration-context pointer containing `0xD9`, and an output dispatch-handle pointer. This is consistent with a child-dispatch protocol `Register` method, but the protocol GUID is not yet recovered from this function alone.
+
+Therefore, do not conflate the ACPI table protocol with the dispatch protocol: `EFI_ACPI_TABLE_PROTOCOL` is positively identified at GUID `FFE06BDD-6107-46A6-7BB2-5A9C7EC5275C`; the interface used to register callback `0x7CA8` is a distinct, caller-supplied interface. The value `0xD9` is a registration-context value; its interpretation (e.g. software SMI input) remains conditional on identifying that interface.

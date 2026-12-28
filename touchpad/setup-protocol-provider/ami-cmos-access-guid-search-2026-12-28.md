@@ -389,12 +389,12 @@ A complete parser pass over the shared `.reloc` section found 49 `IMAGE_REL_BASE
 
 The CmosDxe HOB parser at RVA `0x666–0x6E6` maps the four HOB arrays to context fields:
 
-- HOB+`0x24` / count+`0x22` -> context pointer+`0xCC` / count+`0xD4` (242 packed descriptors).
-- HOB+`0x48` / count+`0x46` -> context pointer+`0xD6` / count+`0xDE` (17-WORD buffer-backed table; static PEI template zero-filled; CmosPei routine `0x8C5` allocates a pool copy via PEI Services `AllocatePool` slot+`0x4C`).
-- HOB+`0x1B2` / count+`0x1B0` -> context pointer+`0xE0` / count+`0xE8` (six-WORD selector list: `0x40,0x41,0x47,0x48,0x49,0x4A`).
-- HOB+`0x312` / count+`0x310` -> context pointer+`0xEA` / count+`0xF2` (four-WORD special list: `0x42,0x43,0x44,0x45`).
+- HOB+`0x24` / count+`0x22` -> context pointer+`0xCC` / count+`0xD4` (17 packed descriptor WORDs: zero sentinel + 16 descriptors).
+- HOB+`0x48` / count+`0x46` -> context pointer+`0xD6` / count+`0xDE` (175-WORD buffer-backed table; static PEI template zero-filled; CmosPei routine `0x8C5` allocates a pool copy via PEI Services `AllocatePool` slot+`0x4C`).
+- HOB+`0x1B2` / count+`0x1B0` -> context pointer+`0xE0` / count+`0xE8` (175-WORD selector list: zero sentinel + `0x40,0x41,0x47–0xF2`).
+- HOB+`0x312` / count+`0x310` -> context pointer+`0xEA` / count+`0xF2` (six-WORD special list: zero sentinel + `0x42–0x46`).
 
-CmosDxe helper `0x1268` searches the six-WORD list at context+`0xE0`: a match calls `0x104C` (port-backed path); no match calls `0x1150` (context-buffer-backed path). The four-WORD list at context+`0xEA` is separately consulted by CmosDxe routines `0x18B2` and `0x1BB0`; exact higher-level purpose remains unknown. The first six primary descriptors map logical selectors `0x40–0x45`, splitting `0x40–0x41` into the port-backed list and `0x42–0x45` into the special list/buffer-backed route. Physical hardware semantics remain unknown.
+CmosDxe helper `0x1268` searches the 175-WORD list at context+`0xE0`: a match calls `0x104C` (port-backed path); no match calls `0x1150` (context-buffer-backed path). The six-WORD list at context+`0xEA` is separately consulted by CmosDxe routines `0x18B2` and `0x1BB0`; it contains a zero sentinel plus `0x42–0x46`. The first six primary descriptors map logical selectors `0x40–0x45`, splitting `0x40–0x41` into the port-backed list and `0x42–0x45` into the special list/buffer-backed route. Physical hardware semantics remain unknown.
 
 
 ### Correction: full HOB array lengths, sentinel entries, and selector partition

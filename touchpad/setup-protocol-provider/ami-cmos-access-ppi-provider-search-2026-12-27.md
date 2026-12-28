@@ -6633,3 +6633,46 @@ Routine 0x1AB0 calls dispatcher 0x1FC4, not the low-level I/O helper directly. T
 ### Consumer status
 
 CmosSmm is now a **Confirmed static reader of the four-byte logical CMOS record**, but the code reviewed so far only writes the assembled value to its caller's output buffer. The identity of the external caller and whether it treats the value as a CmosPei object/interface pointer remain Unknown. Do not claim that CmosSmm dereferences or otherwise uses the returned pointer until its callers are traced.
+
+
+## CmosSmm descriptor table decoded: selectors 0x42-0x45 map to CMOS C2-C5 (2026-12-29)
+
+The raw PE image dump at RVA 0x40A0-0x40DF resolves the four 16-byte descriptors. The .data section begins at RVA 0x4000; objdump reports these RVAs directly.
+
+| Entry | First port | Second port | First selector | Last selector | Callback |
+|---|---:|---:|---:|---:|---:|
+| 0 | 0x0000 | 0x0000 | 0x0000 | 0x0000 | NULL (sentinel) |
+| 1 | 0x0000 | 0x0000 | 0x0000 | 0x007F | 0x336C |
+| 2 | 0x0000 | 0x0000 | 0x0080 | 0x00CF | 0x30E8 |
+| 3 | 0x0000 | 0x0000 | 0x00F0 | 0x00FF | 0x30E8 |
+
+All three active descriptors use callbacks; none uses the dispatcher's direct two-port path.
+
+### Lower-bank callback and physical mapping
+
+Entry 1 calls RVA 0x336C. This is a range-check wrapper:
+- rejects selectors above 0x7F;
+- forwards accepted selectors to RVA 0x3381.
+
+RVA 0x3381 uses port 0x70 as the CMOS index port and port 0x71 as the data port:
+- for a read of logical selectors 0x00-0x09, it first polls register 0x0A (writes index 0x8A to port 0x70 and reads port 0x71) until the UIP bit clears;
+- ORs bit 7 into the logical selector;
+- writes the resulting index to port 0x70;
+- reads from port 0x71 for direction 1, or writes the supplied byte to port 0x71 for the write direction.
+
+Therefore logical selectors 0x42, 0x43, 0x44 and 0x45 are mapped by CmosSmm to physical CMOS indexes 0xC2, 0xC3, 0xC4 and 0xC5, respectively, through ports 0x70/0x71. This mapping is now **Confirmed from CmosSmm's own descriptor table and callback implementation**, not merely inferred from CmosPei.
+
+The upper-bank descriptors route 0x80-0xCF and 0xF0-0xFF to callback 0x30E8, which uses ports 0x72/0x73. The gap 0xD0-0xEF is not covered by the table.
+
+### Consequence for the four-byte record
+
+Combined with routine 0x1AB0 (gated read of logical selectors 0x42-0x45, big-endian assembly, output via caller pointer), CmosSmm is now a **Confirmed static reader of the exact physical CMOS bytes C2-C5**. CmosPei writes its four-byte record through the same logical selectors, and both modules independently route those selectors to physical CMOS C2-C5.
+
+Still Unknown:
+- the external caller of CmosSmm method slot +0x152;
+- whether the returned DWORD is dereferenced or treated as a CmosPei interface/object pointer;
+- whether this method is reached at runtime on this machine.
+
+### Global-data dump note
+
+The supplied objdump range 0x44E0-0x457F contains only zero bytes. It does not expose the protocol GUID/global-pointer values previously suspected to be in this range. Do not use this dump to identify a protocol GUID. The relevant descriptor-table decode above is independent of that unresolved global-data question.

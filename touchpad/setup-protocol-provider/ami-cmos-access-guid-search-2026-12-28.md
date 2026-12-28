@@ -302,3 +302,17 @@ The complete CmosDxe disassembly clarifies the high-selector path:
 **Confirmed (static):** the AMI CMOS Access implementation is not simply a flat CMOS-index API. It contains descriptor-indexed logical selectors and at least two backends (port-backed and context-buffer-backed). Exact selector-to-hardware meanings remain unknown.
 
 Detailed method/selector analysis: [CmosDxe AMI CMOS Access interface method map](cmosdxe-ami-cmos-interface-method-map-2026-12-28.md).
+
+
+## Full-disassembly coverage audit (2026-12-28)
+
+The user searched both extraction roots for `*/PsrSetup/*/body.bin`; both searches returned no files. PsrSetup therefore remains unavailable in these two roots.
+
+A subsequent audit of the committed full-disassembly files found an important coverage issue: both CmosPei entries are TE images, and the generated `.disasm.txt` files contain `OBJDUMP EXIT CODE: 1` with GNU objdump reporting “file format not recognized”:
+
+- `CmosPei--70c7b73486592c32` (FV_BB_BACKUP, SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`)
+- `CmosPei--7a091108920619b4` (FV_BB, SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`)
+
+The generator saved their source paths and section dump attempts, but the CmosPei disassemblies are not valid/complete. Do not use the 10-line error stubs as disassembly evidence. A TE-aware conversion/disassembly step is required before comparing CmosPei with CmosDxe.
+
+The current CmosDxe analysis is based on a valid PE32+ disassembly and is unaffected by this TE limitation.

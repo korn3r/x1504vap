@@ -8397,3 +8397,12 @@ Several internal helpers lazily initialize or use an interface pointer at global
 - Unknown: provider and protocol GUID behind interface `0x6898`; semantic names and directions of its methods; whether the routines ultimately perform SPI erase/program/read, verify, or NVRAM commit; runtime execution.
 
 Do not infer a persistent NVRAM commit from the `_FVH` marker or the page-transfer loops alone. The next static target is the initializer/provider path for global interface `0x6898` (helper `0x4740`), followed by helper `0x4894` and the MMIO/backend method implementations.
+
+### Backend discovery callback and verification helper (additional pass, 2026-12-29)
+
+- `0x4740` iterates a NULL-terminated callback array rooted at `0x62C0`. For each non-NULL callback it calls the function with `RCX` equal to the current address/range argument and `RDX=&0x6898`; iteration stops when a callback returns nonzero. The callback array's actual entries are data at `0x62C0` and are not decoded by the normalized disassembly text view. This is the mechanism that populates or discovers the backend interface pointer at `0x6898`.
+- The main initialization path calls `0x4740` with `RCX=global base 0x6208` at `0x162C–0x1633`, before later operations use the backend. Several transfer helpers also call it lazily when `0x6898` is still NULL.
+- `0x4894` is a comparison/verification helper used by `0x1EAC`. It reads backend data through `0x4C04` into a 0x100-byte stack scratch buffer, then compares it against a reference range (the common path compares against bytes at the second range plus `0x1000`). It supports both byte and QWORD comparison loops and returns a Boolean-like result. This is stronger evidence for a backend read-and-compare path, but the backend method at interface `+0x00` remains unnamed and the exact reference-buffer contract is not established.
+- Initialization also locates an earlier protocol using GUID at `0x6070` through Boot Services `LocateProtocol` at `0x15FB`; its returned interface at `0x6850` is used at `0x1617`. A subsequent helper call at `0x1627` uses GUID `0x6080` and output `0x6890`. These may participate in backend setup, but their identities and relation to `0x6898` are not yet proven.
+
+Next investigation should decode the callback pointer array at `0x62C0` and inspect the call graph around `0x2640`, `0x25B0`, and `0x46AC`; this should reveal the backend provider/protocol and clarify the `0x6898` interface.

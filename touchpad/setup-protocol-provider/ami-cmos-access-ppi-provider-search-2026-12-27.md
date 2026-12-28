@@ -6981,3 +6981,31 @@ None of these nine direct GUID arguments equals `AMI_SMM_BUFFER_VALIDATION_PROTO
 The call at `0x16D7` is a table-driven installation loop: RDX is loaded from `[rbx+r14+0x30]`, so the GUID varies by record. The record table and its producer remain to be traced. This dynamic path is not ruled out as a possible target.
 
 **Conclusion:** the nine decoded direct install calls are not the target protocol. The table-driven call at `0x16D7` remains unresolved. This is a bounded result for this module, not proof that the firmware image contains no provider.
+
+
+## PchSmiDispatcher table-driven install loop fully decoded (2026-12-29)
+
+The unresolved install loop at `0x16D7` is initialized immediately beforehand:
+
+- `0x15FE`: `R14 = 0x71D0`.
+- `0x1605` and `0x160C`: the same base is stored in globals `0x71D0` and `0x71D8`.
+- `0x16C5`: `RDX = QWORD PTR [R14 + RBX + 0x30]` (protocol GUID pointer).
+- `0x16CA`: `RCX = 0x71E8` (shared handle pointer).
+- `0x16C1/0x16D1`: `R9 = R14 + RBX + 0x38` (interface pointer).
+- `0x16D7`: calls SMST slot `+0xA8`.
+- `0x16DD` increments RBX by `0x38`; `0x16E1` terminates when RBX reaches `0x150`, so six records are processed.
+
+The six GUID pointers read from the records and their decoded values are:
+
+| Loop record | GUID pointer read by RDX | Decoded GUID |
+|---:|---:|---|
+| 0 | `0x7030` | `EE9B8D90-C5A6-40A2-BDE2-52558D33CCA1` |
+| 1 | `0x7170` | `456D2859-A84B-4E47-A2EE-3276D886997D` |
+| 2 | `0x71A0` | `18A3C6DC-5EEA-48C8-A1C1-B53389F98999` |
+| 3 | `0x7070` | `25566B03-B577-4CBF-958C-ED663EA24380` |
+| 4 | `0x70D0` | `1B1183FA-1823-46A7-8872-9C578755409D` |
+| 5 | `0x7120` | `4CEC368E-8E8E-4D71-8BE1-958C45FC8A53` |
+
+None of these six GUIDs equals `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. The table-driven path is therefore also cleared for this target.
+
+**Updated PchSmiDispatcher result:** all 15 observed installation GUID arguments (nine direct calls and six table-driven records) differ from the AMI buffer-validation protocol GUID. PchSmiDispatcher is not the provider in these installation paths. This conclusion is limited to the inspected callsites in this module.

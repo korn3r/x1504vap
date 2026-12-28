@@ -844,3 +844,8 @@ The PEI a priori file `1B45CC0A-156A-428A-AF62-49864DA0E6E6` contains an ordered
 ### Shared flag block at 0xFE001024 (2026-12-28)
 
 A repository search found additional consumers of the address used by PegaPeim's bit-2 gate. PegaPeim tests bit 2 to decide whether to zero selectors 0xD0–0xEF; CmosDxe returns the inverse of bit 2; SbPei also reads bit 2 and snapshots the containing WORD; PchSmiDispatcher reads bit 9 of the same DWORD. This supports a shared firmware-visible state/flag block, but its owner, mapping, semantic bit names, and runtime value remain unknown. [Full consumer inventory and search limits](setup-protocol-provider/fe001024-shared-flag-provenance-2026-12-28.md).
+
+
+### Writes around 0xFE001024 (2026-12-28)
+
+The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE001020, +0x21, and +0x22 (including PchSmiDispatcher SMM code), but no direct absolute store to the PegaPeim gate byte at 0xFE001024. Keep these addresses distinct: a write to +0x20/+0x21/+0x22 does not establish a write to +0x24. The source of bit 2 at +0x24 remains unknown; indirect pointer-based writes or block copies are not excluded. [Detailed instruction-level inventory](setup-protocol-provider/fe001024-write-search-2026-12-28.md).

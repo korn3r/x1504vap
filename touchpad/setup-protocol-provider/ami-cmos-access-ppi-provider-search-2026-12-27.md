@@ -9202,3 +9202,22 @@ The AP callback's MSR write therefore passes the base of the dedicated aligned 2
 - **Confirmed (static):** AP callback writes object +0x28 to MSR 0x115.
 - **Inferred:** object +0x28 is a dedicated BiosGuard resource window used during AP rendezvous.
 - **Unknown:** whether the allocated window is physically contiguous in the relevant address domain, the purpose of the region, the GUID identities at 0x40A0/0x40B0, and the semantics of MSR 0x115.
+
+
+## BiosGuardServices constructor GUID constants recovered (2026-12-29)
+
+Raw GUID byte sequences in the `BiosGuardServices` image identify several inputs to the constructor/configuration path. These are byte-level GUID decodes; semantic names are not assigned without an authoritative match.
+
+| RVA | GUID | Static use |
+|---|---|---|
+| `0x4000` | `C4F0662D-0D0E-4C23-93C0-2D5295DC5E21` | Passed to SMST.SmmLocateProtocol by helper `0x1568`; returned interface is called through slot `+0` with a 0x40000-sized allocation request. |
+| `0x4030` | `17565311-4B71-4340-88AA-DC9F4422E53A` | BiosGuardServices protocol GUID installed by this image; also located in helper `0x1568`. |
+| `0x4020` | `1E5DF588-7F99-804A-5170-C712B7BAB011` | Passed to a protocol-install function at SMST/Boot Services table offset `+0x140` in the conditional initialization path. |
+| `0x40A0` | `C4F0662D-0D0E-4C23-93C0-2D5295DC5E21` | Passed to helper `0x2348` during constructor initialization; helper performs GUID-keyed record lookup. |
+| `0x40B0` | `3B762FA2-C8EA-418C-6376-6D7039E0F654` | Passed to helper `0x2348` to retrieve a second record/object used for allocation/copy and tagged object field `+0x30`. |
+
+The same GUID at `0x4000` and `0x40A0` is used in two distinct ways: protocol lookup in helper `0x1568`, and GUID-keyed metadata lookup in helper `0x2348`. The latter helper obtains a table through `0x22DC`, then searches variable-length records terminated by tag `0xFFFF`; its associated data pointer is returned to the caller.
+
+The constructor also contains the ASCII string `BiosGuardModuleEx` at approximately RVA `0x40D8`. This is a nearby module string only; no direct proof ties it to any of the GUIDs above.
+
+**Unknown:** authoritative protocol names for GUIDs `C4F0662D...`, `1E5DF588...`, and `3B762FA2...`; exact record schema; and whether `BiosGuardModuleEx` is a producer, consumer, or descriptive label for the metadata.

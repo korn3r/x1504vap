@@ -6287,3 +6287,30 @@ Routine 0xFFCF33F3 stores the supplied 16-bit value in the object field at +0xB2
 ### Consequence for publication-gate model
 
 The earlier description that +0x9A merely "may modify 0x80" was too vague. It is now established that +0x9A performs a full synchronization/checksum pass and that 0x80 is a checksum mismatch flag within that pass. The outer InstallPpi path still statically checks 0x80 and 0x1000 after its first +0x9A call; the exact relationship between the internal checksum flag and this outer gate remains unresolved until the exit stack-local/dataflow is mapped.
+
+
+## Stack-local recovery and correction of the InstallPpi gate (2026-12-28)
+
+### `+0x9A` exit local at 0xFFCF3892
+
+The DWORD loaded from `[ESP+0x24]` at 0xFFCF388E is the saved pre-call value of flag mask `0x2000`, not a checksum result or an unexplained condition bit. At entry, 0xFFCF3713 loads object flags, 0xFFCF371B masks with `0x2000`, and 0xFFCF3722 stores that masked value in a stack slot. The routine clears `0x2000` while operating, then ORs the saved value back into `[object+0x9E]` at 0xFFCF3892. Thus +0x9A preserves the incoming state of flag `0x2000` across its synchronization/checksum work.
+
+The checksum output is a different stack local: 0xFFCF3863 passes its address to helper 0xFFCF35F2; 0xFFCF386E passes the resulting value to helper 0xFFCF33F3. This helper writes the checksum reference to logical selectors 0x8208/0x8200. On the normal non-error path, +0x9A then explicitly clears flag `0x80` at 0xFFCF3878. A backend failure sets `0x200` and takes the EFI_UNSUPPORTED path instead.
+
+### Correction: outer publication gate does not require both `0x80` and `0x1000`
+
+The earlier interpretation of instructions 0xFFCF27C0–0xFFCF27E0 as three independent required tests was incorrect. The code calls the pure flag-test method `+0xAA` for masks `0x80`, `0x1000`, and `0x80000`, but it does not branch on the first two return values. It tests AL only after the third call. Therefore the effective gate at this point is:
+
+- `+0xAE(0x1080)` must return true: at least one of bits `0x1000` or `0x80` is set;
+- `+0xAA(0x80000)` must return true;
+- `+0xAA(0x40000)` must return true at 0xFFCF27E7.
+
+The intermediate `+0xAA(0x80)` and `+0xAA(0x1000)` results are discarded; they are observed calls, not independent publication requirements. This resolves the apparent contradiction: +0x9A may clear checksum-mismatch flag `0x80`, while bit `0x1000` can still satisfy the `0x1080` any-bit test. In the current image, the empty callback list at object +0xD2 takes the path that sets both `0x1000` and `0x80` initially; later operations can change `0x80`.
+
+### `+0xB6` call between the first +0x9A and the gate
+
+Constructor 0xFFCF2B37 binds method +0xB6 to 0xFFCF2A26. The publication path invokes it at 0xFFCF27A3 with a zero value argument. If that argument is NULL/zero, the method obtains a value pointer through +0x24; it requires flag `0x80000`, then writes the 32-bit value as four bytes to logical selectors `0x42`, `0x43`, `0x44`, `0x45` through helper 0xFFCF2EE8. This is the four-byte record writer previously identified. It does not directly set `0x80` or `0x1000` in its own body. The helper 0xFFCF2EE8 routes writes through the selector backend and can interact with the object's update/checksum state; its exact side effects should be kept separate from the direct flag tests above.
+
+### Updated static publication condition
+
+The code path first requires all of `0x80000`, `0x20000`, `0x10`, and `0x10000`; if all pass, it invokes +0x9A. It then invokes +0xB6(0) regardless of whether that first group passed. It next requires `(flags & 0x1080) != 0`, `0x80000` set, and `0x40000` set. If those pass, it invokes +0x9A again, calls +0x88(8), and proceeds to the InstallPpi callback. This is a static control-flow description; actual flag values and runtime publication remain unobserved.

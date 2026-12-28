@@ -1142,3 +1142,17 @@ The CmosPei descriptor array at `0xFFCF3DF4` has a runtime count of 6 WORDs, inc
 Thus the ReadyToBoot calls using `0x1230–0x1233` are not backed by the examined HOB snapshot: the active array contains only `0x0000, 0x8200, 0x8208, 0x8210, 0x8218, 0x8220`. The adjacent static `.data` tail does contain `0x1230–0x1233`, but those words are beyond the copied 12-byte span. If interpreted by the CmosPei descriptor decoder, they encode physical CMOS selector `0x46`, bit positions 0–3. Similarly, adjacent descriptor `0x8228` encodes physical selector `0x45`, bit 0, but is also outside the copied span.
 
 Consequently, do not claim that the ReadyToBoot `0x1230–0x1233` calls actually access CMOS selector `0x46`: under the examined CmosPei-produced HOB, they return `EFI_UNSUPPORTED` before physical CMOS access. This is a static inference; runtime HOB contents and any indirect mutation/alternate producer remain unverified. Full decode is in `ami-cmos-access-ppi-provider-search-2026-12-27.md`, section “Decode of the +0x70 descriptor table and physical selector mapping”.
+
+## Correction: CmosPei exports all 17 +0x70 descriptors (2026-12-28)
+
+A re-trace of the CmosPei constructor's stack temporaries corrects the earlier six-entry interpretation. At `0xFFCF25F8–0xFFCF2609`, the value pushed as `0x11` is popped into EAX and stored at object `+0x74`; the later value `0x06` is stored at object `+0x86`. Therefore the +0x70 table count is 17, while the separate +0x82 table count is 6. The CmosPei HOB builder copies `2 * 17 = 34` bytes from +0x70 to HOB offset +0x24.
+
+The 17-entry +0x70 table is:
+
+`0000, 8200, 8208, 8210, 8218, 8220, 8228, 8418, 8790, 83F0, 83F8, 83E8, 8238, 1230, 1231, 1232, 1233`.
+
+Thus the HOB does include selectors `0x1230–0x1233`. CmosDxe imports the complete 17-entry descriptor table and can resolve these selectors; the prior claim that the six-entry table excluded them was incorrect. The selectors decode to physical CMOS index `0x46`, bit positions 0–3. This is consistent with the CmosDxe ReadyToBoot callback's write calls using those selectors and zero-valued bit inputs.
+
+**Correction / withdrawn:** the previous interpretation that object `+0x74=6`, that the HOB copied only six descriptors, and that CmosDxe's `0x1230–0x1233` calls necessarily returned `EFI_UNSUPPORTED` is withdrawn. The value 6 belongs to the separate +0x82/+0x86 table pair.
+
+Evidence: CmosPei constructor `0xFFCF25F8–0xFFCF2613`, HOB copy `0xFFCF244B–0xFFCF24C7`; CmosDxe HOB parser RVA `0x636–0x6F6`, descriptor lookup methods RVA `0x143C` and `0x1A4C`.

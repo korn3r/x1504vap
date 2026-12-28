@@ -6851,3 +6851,30 @@ Address correction: the GUID pair referenced by helper 0x307C is at data RVAs 0x
 - Consequently, the HOB-list pointer lookup is statically confirmed, but its downstream purpose within this CmosSmm image is unresolved: no consumer of global 0x4508 was identified in the complete disassembly. Do not claim that CmosSmm parses HOB records based on this lookup alone.
 
 This is separate from the SMM_BASE2 and SMM_ACCESS2 protocol lookups at 0x4070 and 0x4080, respectively, which support SMST acquisition and SMRAM descriptor-buffer allocation/cleanup as documented above.
+
+
+## CmosSmm adjacent GUIDs and secondary SMM interfaces (2026-12-29)
+
+GUID bytes were decoded directly from the CmosSmm data region. These addresses are data RVAs, not file offsets:
+
+| Data RVA | GUID | Identification / use |
+|---|---|---|
+| 0x4020 | 441FFA18-8714-421E-8C95-587080796FEE | Third-party firmware analysis associates this GUID with an SMM debug-print protocol; CmosSmm itself does not reference this constant in the reviewed call paths. |
+| 0x4030 | E5D3026A-1CA5-40F0-8FB6-4B1AFA3C6EAA | Unidentified GUID. Passed to SMST.SmmLocateProtocol at 0x1CEB; if found, the returned interface's method +0x122 is called with argument 2. If not found, CmosSmm allocates and initializes its own 0x194-byte context object, copying this GUID into the context at +0x58. The interface contract and publisher remain unknown. |
+| 0x4040 | 395C33FE-287F-413E-A055-8088C0E1D43E | SmmRsTableGuid. Function 0x12A8 scans SMST configuration-table entries (count +0x98, array +0xA0, stride 0x18) and compares each record GUID against this value. The scan does not extract VendorTable or otherwise use the matching record; both match and exhausted paths converge before a separate SmmLocateProtocol call. Treat this as a GUID-presence scan, not proof that CmosSmm consumes the shadow Runtime Services table. |
+| 0x4050 | 31DA473D-634B-924D-B73D-905EF84B844C | Unidentified GUID. Passed to SMST.SmmLocateProtocol at 0x144E; returned interface pointer is cached at global 0x4568 on success, NULL on failure. |
+
+### Interface returned for GUID 0x4050
+
+Initializer 0x12A8 calls the returned interface as follows:
+- At 0x14BB, calls interface method +0x10 with a pointer to a local 16-byte structure; nonzero status aborts this branch.
+- Checks byte +0x08 of an input descriptor for value 0x61.
+- Calls interface method +0x00 with global object 0x44E0 and argument 5.
+- Uses a global pointer at 0x44E8 as an optional second-stage interface. If present, descriptor byte 0 selects a call to method +0x08 (selector WORD and output pointer) or +0x10 (selector WORD and input byte). The returned EFI_STATUS is saved as a Boolean success byte at object +0x04.
+- The exact protocol name, structure format, and meaning of selector 5 / descriptor byte 0 remain unknown. Do not assign a variable-store or CMOS meaning without locating its provider or matching interface definition.
+
+### Configuration-table context
+
+The SmmRsTableGuid at 0x4040 is the same GUID that RuntimeSmm publishes as a shadow EFI_RUNTIME_SERVICES-shaped table (see `ACPI_MAP/research/smm-runtime-services-shadow-table.md`). However, CmosSmm's scan only compares GUIDs; it does not fetch the matching record's VendorTable pointer. The independent GUID 0x4050 protocol lookup is the one whose returned interface is actually cached and called in this initializer.
+
+Confidence: GUID byte decoding and call/argument flow are statically confirmed. The third-party SMM debug-protocol association for 0x4020 is a symbol-database match, not a local provider proof. GUIDs 0x4030 and 0x4050 remain unidentified; runtime lookup success and interface calls are unobserved.

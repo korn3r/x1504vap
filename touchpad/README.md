@@ -1082,3 +1082,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **SMM install-call triage (2026-12-29):** Reviewed candidate SMST `+0xA8` calls in AsusAppDxeSmm (`0x51A`), AsusSampleSmmWrapperPkg (`0x1629`), AsusModuleToIntSmmWrapper (`0x1671`), and PchSmiDispatcher (multiple calls `0x16D7`–`0x1957`). None yet resolves its GUID argument to `DA473D7F-4B31-4D63-92B7-3D905EF84B84`; they remain provider candidates, not evidence of publication. PchSmiDispatcher's GUID data and AsusAppDxeSmm's dynamic GUID caller need tracing. Detailed report updated.
+
+
+**PchSmiDispatcher GUID decode (2026-12-29):** Decoded nine direct SMST `+0xA8` GUID arguments from archived `.data` bytes (calls `0x170B`, `0x172D`, `0x174F`, `0x1771`, `0x1883`, `0x18A4`, `0x18C5`, `0x1908`, `0x1957`). None equals `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. A separate table-driven install loop at `0x16D7` obtains its GUID from `[rbx+r14+0x30]` and remains unresolved. See detailed report.

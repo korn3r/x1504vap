@@ -8060,3 +8060,60 @@ The numeric EFI_STATUS values in the initial method-0 summary must be decoded ac
 - 0x800000000000000A = EFI_VOLUME_CORRUPTED, not EFI_NOT_FOUND.
 
 Accordingly, method 0 at RVA 0x6340 returns EFI_BAD_BUFFER_SIZE on the conditional R8/global-field mismatch, and EFI_VOLUME_CORRUPTED on the helper/derived-size failure path. The earlier labels EFI_UNSUPPORTED and EFI_NOT_FOUND in the method-0 subsection are retracted. Method 1's 0x8000000000000003 remains EFI_UNSUPPORTED.
+
+
+## NvramSmm method 1 and firmware-volume parsing helper (2026-12-29)
+
+Further disassembly from `touchpad/cmd-output.txt` covers method 1 at RVA `0x645C`, helper `0x70D8`, and helper `0x8508`.
+
+### Helper 0x8508 — FV header / extended-header validator
+
+The helper takes an FV-header pointer in `RCX` and returns a 32-bit offset/length value in `EAX`:
+- Requires `DWORD [RCX+0x28] == 0x4856465F` (`_FVH`, the UEFI firmware-volume signature).
+- Requires `WORD [RCX+0x30] == 0x48` (FV header length `0x48`).
+- Reads `WORD [RCX+0x34]` as the extended-header offset.
+- If that offset is zero, returns `0x48`.
+- If nonzero, requires the offset to be at least `0x48` and no greater than `0xD4` (the subtraction-and-range check is against `0x8C`).
+- Reads a DWORD at `buffer + ExtHeaderOffset + 0x10`, consistent with `EFI_FIRMWARE_VOLUME_EXT_HEADER.ExtHeaderSize` following its 16-byte FV name GUID.
+- Requires that size to be in the range `0x14..0xA0` and returns `(ExtHeaderOffset + ExtHeaderSize)` rounded up to an 8-byte boundary.
+- Returns zero when these checks fail.
+
+This is strong structural evidence that the helper parses/validates an `EFI_FIRMWARE_VOLUME_HEADER` and its optional extended header. It does not by itself validate every FV file or section contained in the volume.
+
+### Helper 0x70D8 — SMM page allocation
+
+At RVA `0x70D8`:
+- Input `RCX` is a byte count.
+- Computes `Pages = ceil(RCX / 0x1000)` using the low 12 bits to account for a partial final page.
+- Calls the SMST function at offset `+0x60` with `AllocateType=0`, `MemoryType=6` (`EfiRuntimeServicesData`), the computed page count, and an output pointer for the allocation base.
+- Returns the allocated base on success, otherwise NULL.
+
+Method `0x645C` uses this helper to obtain a larger buffer when its requested size exceeds the current capacity. The method's growth path also invokes SMST `+0x68` (`SmmFreePages`) to release the previous page allocation before retrying with the enlarged allocation. Exact ownership/lifetime rules still need full call-path analysis.
+
+### Method 1 — RVA 0x645C (expanded, still provisional)
+
+The method saves `RDX`, `R8`, and `R9` as its three explicit arguments (`R12`, `R14`, and `RBX`, respectively; `RCX` is the interface `This` pointer). It requires non-NULL `R9` and performs overflow and bounds checks on ranges formed from the `RDX`/`R8` addresses and the `R9` length, using a base/size pair at globals `0x11350` and `0x11358`. It then obtains or grows an internal page-backed buffer, using helper `0x70D8`.
+
+The remaining path:
+- obtains a temporary buffer through helper `0x1D4C`;
+- invokes a function pointer through global interface `0x17F20` with buffer/length arguments;
+- checks that the FV header accepted by helper `0x8508` is followed by a record whose byte at `+0x12` equals `1`;
+- compares a 16-byte identifier against data at RVA `0x113F0` using helper `0xA81C`;
+- reconstructs a 24-bit size from bytes at record offsets `+0x14..+0x16` and compares it with the remaining input length;
+- uses internal context/state helpers `0x5E64`, `0x103F0`, `0x81A0`, and `0x5EDC`, then calls a method at offset `+0x40` on an interface pointer stored at `[state+0x40]`;
+- on successful completion, calls helper `0x4148` with the context and fixed data at `0x3C60`, `0x11410`, and `0x400C`, then invokes additional global update/notification helpers (`0x5FB8`, `0x2AAC`, `0x1730`).
+
+This establishes that method `0x645C` processes a Firmware Volume-shaped input and performs a stateful buffer/update operation involving an embedded record and a further interface callback. It is reasonable to describe this as an FV processing/update path, but the exact protocol-level contract (e.g. whether it writes, stages, validates, or commits a particular NVRAM FV) remains **unknown**. Do not equate it with a named NVRAM write operation until the global interface at `0x17F20`, the `0x113F0` identifier, and callback at `[state+0x40]` are identified.
+
+Visible error returns include `EFI_INVALID_PARAMETER` (`0x8000000000000002`) for a NULL required argument, `EFI_UNSUPPORTED` (`0x8000000000000003`) when the global object's `+0x40` pointer does not match `0x17EC0`, and `EFI_SECURITY_VIOLATION` (`0x800000000000001A`) on the common validation/allocation failure path. Other paths return statuses from internal helpers/callbacks.
+
+### Updated evidence status
+
+- **Confirmed:** method `0x645C` is the second non-NULL method in the interface installed by NvramSmm for GUID `F3224A5E-17A3-47C2-A38B-481456863C74`.
+- **Observed:** method `0x645C` validates two address/length ranges, allocates/grows an SMM page-backed buffer, parses an FV header, validates a following record/identifier/size, and invokes an interface callback.
+- **Confirmed (structural):** helper `0x8508` checks the standard `_FVH` signature and fields corresponding to FV header / extended-header layout.
+- **Confirmed:** helper `0x70D8` calls SMST `SmmAllocatePages` (`+0x60`) with `EfiRuntimeServicesData` and a page count rounded up from a byte length.
+- **Unknown:** exact semantic names and ABI contracts of both public protocol methods; identity of the 16-byte record identifier at `0x113F0`; semantics of the callback interface at `[state+0x40]`; whether the FV operation ultimately persists NVRAM data.
+- **Unknown:** runtime invocation and successful completion.
+
+Next: inspect `0x17F20` initialization/provenance, the identifier at `0x113F0`, and the producer/initializer of the state object at `0x18220`; then map the `SmiFlash` caller's arguments to method `0x645C`.

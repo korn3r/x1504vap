@@ -814,3 +814,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **Direct CMOS port-I/O sweep (2026-12-28):** confirmed direct `0x72/0x73` accesses in `NvramPei` (current/backup TE images) and `AsfDxe` (selector `0x03`), plus existing direct `0x70/0x71` and `0x72/0x73` paths in `CmosPei` and `CmosSmm`. These are direct x86 `in`/`out` operations, not PEI `CpuIo` interface calls. `PegaPeim` also has `0x72/0x73`-related I/O mixed with `0xED`; its exact semantic purpose remains unresolved. [Evidence and module addresses](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#direct-x86-port-io-sweep-cmos-port-candidates-2026-12-28).
+
+
+**NvramPei probe condition (2026-12-28):** traced callback pointer `0xFFCD4105` in the PEIM-owned list at `0xFFCD4744`. It reads index `0xDE` through port `0x72` / data port `0x73`; only if the returned byte equals `0x55` does it write `0x99` to `0x73`. The callback is reached from the record-processing path at `0xFFCD2D48–0xFFCD2E60`. Meaning of the register and handshake remains unknown. [Full callback/data-flow analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvrampei-extended-cmos-probe-callback-path-and-condition-2026-12-28).

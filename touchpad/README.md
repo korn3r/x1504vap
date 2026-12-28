@@ -1198,3 +1198,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **NvramSmm PE32 check (2026-12-29):** `F3224A5E-17A3-47C2-A38B-481456863C74` is embedded at RVA `0x110C0` in the `.data` section of `NvramSmm` PE32 (SHA-256 `8c7a50a7…54737369`). This confirms presence, not provider status. `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` was not found in that PE32 body. See detailed report for section mapping and next xref task.
+
+
+**Confirmed AMI SMM NVRAM update protocol provider (2026-12-29):** `NvramSmm` (FFS 230; PE32 SHA-256 `8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369`) statically calls `SMST.SmmInstallProtocolInterface` at RVA `0x7641`, passing GUID `F3224A5E-17A3-47C2-A38B-481456863C74` from RVA `0x110C0`, interface type 0, and non-NULL interface pointer `0x118D8`. This confirms `NvramSmm` as the static provider of the GUID-database-identified `gAmiSmmNvramUpdateProtocolGuid`; runtime install success and interface method semantics remain unobserved. [Instruction-level provider evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#confirmed-nvramsmm-provider-for-ami-smm-nvram-update-protocol-2026-12-29).

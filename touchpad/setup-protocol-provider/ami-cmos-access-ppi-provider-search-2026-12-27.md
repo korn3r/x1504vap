@@ -6946,3 +6946,15 @@ Additional SmmLocateProtocol calls in the same modules are for other GUIDs and s
 The exact-GUID hits inspected in this pass are consumer-side references. The three newly identified modules do not show `SmmInstallProtocolInterface` (`SMST +0xA8`) at the relevant lookup paths; the relevant calls are `SMST +0xD0` (`SmmLocateProtocol`). The broader indexed search did not surface a provider installation using this exact GUID. This is a bounded negative result, not proof that no provider exists: the provider may construct/copy the GUID, use a library wrapper, reside in an unindexed image, or be installed by firmware outside the extracted module set.
 
 Current consumer inventory: CmosSmm, AsusSmmService, AsusWmiToProtocol, AsusWMIMethod, AsusWmiAtkDxeSmmCoreBin, FirmwarePerformanceSmm, SmmLockBox, and SmmTcgStorageSec. Provider identity and runtime lookup success remain Unknown.
+
+
+## SmmInstallProtocolInterface candidate triage (2026-12-29)
+
+Reviewed several known `SMST +0xA8` callsites as possible publishers. None currently proves installation of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`:
+
+- `AsusAppDxeSmm`, call at `0x51A`: `RCX = &0x1C40`, `RDX = *(RBP+0x20)`, `R8 = RBP-8`, `R9 = 0`. The GUID argument is dynamically supplied through the caller's stack argument; this callsite alone does not identify it as the buffer-validation GUID. The call appears in a helper path that allocates a handle/object first; caller tracing is required.
+- `AsusSampleSmmWrapperPkg`, call at `0x1629`: SMST pointer loaded from global `0x42E8`, followed by `+0xA8`; the argument registers are prepared earlier in the initializer. This call requires a full argument/data trace before assigning the GUID.
+- `AsusModuleToIntSmmWrapper`, call at `0x1671`: SMST pointer from global `0x3568`, then `+0xA8`; GUID and interface arguments are not yet decoded.
+- `PchSmiDispatcher`, calls at `0x16D7`, `0x170B`, `0x172D`, `0x174F`, `0x1771`, `0x1883`, `0x18A4`, `0x18C5`, `0x1908`, and `0x1957`: these use the SMST `+0xA8` slot with GUID pointers in module data and interface/handle arguments. The archived text disassembly does not include raw data lines for the referenced `0x7000–0x71E8` region, so the GUIDs cannot be identified from this text alone.
+
+These are follow-up candidates only. Do not label any as the provider until the second argument (`RDX`, EFI_GUID pointer) is resolved to the target GUID and the remaining install arguments are reconstructed. The strongest next targets are the PchSmiDispatcher GUID data region and the callers feeding the dynamic GUID into AsusAppDxeSmm.

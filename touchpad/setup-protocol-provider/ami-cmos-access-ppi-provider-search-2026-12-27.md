@@ -7888,3 +7888,21 @@ The callback's globals are initialized during SmiFlash entry/setup:
 - The separate protocol located by helper `0x1BBC` uses GUID at RVA `0x9070`, with returned interface stored locally and method `+0x08` invoked.
 
 Thus the GUID constants at `0x9030`, `0x9070`, and `0x9150` are the next exact decoding targets. Their identities must not be inferred from call shape alone.
+
+
+## Decoded SmiFlash protocol GUIDs (2026-12-29)
+
+The three GUID constants previously identified in SmiFlash have now been decoded from the raw 16-byte values:
+
+| RVA | Raw bytes | Decoded EFI GUID | Identification |
+|---|---|---|---|
+| `0x9030` | `ab 67 b8 ec f4 8d 2d 49 81 50 a7 fd 1b 9b 5a 75` | `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` | Unknown |
+| `0x9070` | `5e 4a 22 f3 a3 17 c2 47 a3 8b 48 14 56 86 3c 74` | `F3224A5E-17A3-47C2-A38B-481456863C74` | A public GUID database identifies this as `gAmiSmmNvramUpdateProtocolGuid`; local interface semantics still require analysis. |
+| `0x9150` | `7f 3d 47 da 31 4b 63 4d 92 b7 3d 90 5e f8 4b 84` | `DA473D7F-4B31-4D63-92B7-3D905EF84B84` | `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID` (previously confirmed). |
+
+Call-site mapping:
+- `0x9150` is located into global interface pointer `0x9C80`; SmiFlash later calls its first method with a buffer and length. This is a direct consumer of the PiSmmCore-installed buffer-validation protocol.
+- `0x9030` is located into global `0x9E80`; command `0x24` calls its method at interface offset `+0x28`. The GUID remains unidentified.
+- `0x9070` is located by helper `0x1BBC`; the returned interface's method at offset `+0x08` is called using globals `0x9B18`, `0x9B20`, and `0x9AF0`. The GUID database name suggests an AMI SMM NVRAM-update protocol, but the exact method contract and relationship to the SmiFlash command path remain to be established.
+
+A bounded code search in the current `korn3r/x1504vap` repository found no matching source/disassembly text for the two newly decoded GUIDs or the symbol `AmiSmmNvramUpdateProtocol`. This is only a repository-index search result, not evidence that the providers are absent from the firmware image.

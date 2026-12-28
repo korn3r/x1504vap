@@ -333,3 +333,45 @@ The +0xB6 writer has two distinct callers:
 - Callback `0x04B5`: after its precondition and LocatePpi succeed, passes the address of a local PPI-output variable as a DWORD value.
 
 Both paths write selectors `0x42–0x45` directly through the CmosPei CMOS dispatcher, mapping to physical CMOS indexes `0xC2–0xC5`. This is a path-dependent record, not a single constant or necessarily a persistent pointer to the returned PPI.
+
+
+## Correction: 0x04B5 is the EndOfPei notification callback; SIDT recovers PEI Services (2026-12-28)
+
+The earlier section above incorrectly left the descriptor registration and the pointer recovered through SIDT unresolved. Cross-checking the CmosPei entrypoint and the existing provider-analysis report resolves both points. This correction supersedes the statements that the descriptor registration is unknown and that IDTR.Base - 4 yields an unidentified interface.
+
+### Notification descriptor and registration
+
+- CmosPei .data VA base is 0xFFCF3D50.
+- Descriptor at VA 0xFFCF3DD0 (data offset 0x80) contains:
+  - flags 0x80000020;
+  - GUID pointer 0xFFCF3D60;
+  - callback pointer 0xFFCF2565 (TE image RVA 0x04B5).
+- GUID bytes at 0xFFCF3D60 decode to F894643D-C449-42D1-8EA8-85BDD8C65BDE, the standard EFI_END_OF_PEI_PHASE_PPI_GUID.
+- CmosPei entrypoint RVA 0x0617 takes the BL=1 branch at RVA 0x0665, pushes descriptor 0xFFCF3DD0, and calls the PEI Services table entry at +0x24 at RVA 0x066D. This is NotifyPpi().
+- BL=1 is selected when the preceding RegisterForShadow operation returns EFI_ALREADY_STARTED (0x80000014). The ordinary BL=0 path does not register this notification in the shown branch.
+
+**Confirmed (static):** the CmosPei entrypoint registers callback 0x04B5 for EFI_END_OF_PEI_PHASE_PPI_GUID through PEI Services NotifyPpi() on the BL=1 / EFI_ALREADY_STARTED branch.
+
+### Callback 0x04B5 and PEI Services recovery
+
+At RVA 0x04B5:
+
+1. SIDT stores the IDTR. The code reads the DWORD at IDTR.Base - 4; that value is a pointer-to-pointer, and dereferencing it yields the PEI Services table pointer.
+2. It calls table slot +0x28 with a local output pointer. This is GetBootMode().
+3. If GetBootMode fails, or the returned boot mode equals 0x11, the callback returns without the target-PPI lookup.
+4. Otherwise, it takes its callback argument [EBP+8] as the PEI Services pointer and calls slot +0x20 (LocatePpi()) for GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81.
+5. On successful lookup, it writes that PEI Services pointer into the first DWORD of the returned AMI CMOS Access interface, calls interface method +0xB6 with the address of the local PPI-output variable as its DWORD value, calls method +0xA2 with mask 0x40, and passes the interface/context to HOB builder 0x032D.
+
+The call at [ECX+0x28] is therefore PEI Services GetBootMode(), not an unidentified protocol method. The separate callback argument is also used as the PEI Services pointer for the subsequent LocatePpi(); this is consistent with the standard PEI notification callback calling convention and the other SIDT-derived PEI Services idioms documented elsewhere in this repository.
+
+### Updated execution sequence
+
+- CmosPei entrypoint (BL=1 branch): NotifyPpi(EndOfPei descriptor).
+- EndOfPei callback 0x04B5: GetBootMode(); skip if error or boot mode 0x11; otherwise LocatePpi(AMI CMOS Access).
+- If LocatePpi succeeds: update the interface's first DWORD with the PEI Services pointer; call +0xB6 with the local output-variable address; set flag mask 0x40; create the private GUID HOB through 0x032D.
+
+**Confirmed (static):** registration site, descriptor GUID, callback address, GetBootMode gate, LocatePpi target GUID, and the successful-path method/HOB-builder sequence.
+
+**Unknown:** whether the BL=1 branch is taken on the user's actual boot, whether the EndOfPei notification is signaled, the actual GetBootMode result, whether LocatePpi succeeds in that callback, and the runtime CMOS bytes.
+
+This also corrects the interpretation of the four-byte CMOS record: callback 0x04B5 passes the address of its local variable holding the returned interface pointer as a raw DWORD payload to +0xB6. The value is not the PPI interface pointer itself. The writer serializes that stack address to physical CMOS indexes 0xC2–0xC5.

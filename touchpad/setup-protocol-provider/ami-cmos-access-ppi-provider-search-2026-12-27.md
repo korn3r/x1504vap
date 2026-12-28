@@ -8238,3 +8238,37 @@ Other matches are in the enclosing volume image/container and `unc_data.bin` cop
 ### Next static check
 
 Map FlashDriverSmm PE32 file offset `0x50A8` through its PE section table to an RVA, then inspect references to that RVA and all nearby SMST calls. Only an `SmmInstallProtocolInterface` call passing this GUID as its protocol argument can establish FlashDriverSmm as a provider; a `SmmLocateProtocol` call would establish it as a consumer.
+
+
+## Confirmed FlashDriverSmm provider for NvramSmm external protocol (2026-12-29)
+
+The uploaded `touchpad/cmd-output.txt` records the PE32 identity and section map for FFS 229 `FlashDriverSmm`:
+
+- PE32 SHA-256: `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`.
+- `.data` section: RVA `0x6000`, raw file offset `0x5000`, size `0xC00`.
+- The target GUID begins at raw file offset `0x50A8`, therefore RVA `0x60A8`.
+- Bytes at RVA `0x60A8` decode to `00FED7C6-AD32-4793-8194-D2D241A33F10`.
+
+The normalized disassembly for this exact PE32 object is:
+
+`FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm`
+
+Instruction evidence:
+
+- At RVA `0x1962`, `RDX` is loaded with the address `0x60A8`, the target protocol GUID.
+- At RVA `0x1958`, `R9` is loaded with `0x60A0`, the interface pointer.
+- At RVA `0x1970`, the image calls the function pointer at SMST offset `+0xA8` with `RCX=&0x67C0` (handle storage), `RDX=&0x60A8` (protocol GUID), `R8D=0` (EFI interface type), and `R9=&0x60A0` (non-NULL interface).
+- In the `EFI_SMM_SYSTEM_TABLE2` layout, SMST `+0xA8` is `SmmInstallProtocolInterface`.
+
+Therefore **FlashDriverSmm is a statically confirmed provider** of protocol `00FED7C6-AD32-4793-8194-D2D241A33F10`. This directly resolves the provider dependency previously observed in NvramSmm method `0x645C`, which calls `SmmLocateProtocol` with the same GUID at RVA `0x11340`.
+
+A separate earlier call at RVA `0x189B` uses SMST slot `+0xB0` with the same GUID/interface addresses; this slot is consistent with `SmmUninstallProtocolInterface`. It may be part of a remove/reinstall or cleanup path, but its surrounding control flow and handle lifecycle should be documented separately before assigning a stronger interpretation.
+
+### Evidence status
+
+- **Confirmed (static provider):** `FlashDriverSmm` calls `SmmInstallProtocolInterface` with GUID `00FED7C6-AD32-4793-8194-D2D241A33F10` and non-NULL interface `0x60A0`.
+- **Confirmed (static consumer):** `NvramSmm` method `0x645C` locates the same GUID and invokes the first method of the returned interface.
+- **Strong static provider-consumer link:** `FlashDriverSmm` publishes the protocol that `NvramSmm` requests. Runtime installation, successful lookup, and method execution have not been observed.
+- **Unknown:** interface method contract, the purpose of the possible uninstall call at `0x189B`, and the precise role of the protocol in the NVRAM update workflow.
+
+The previous section's `Unknown` provider status and proposed install-vs-locate check are superseded by this instruction-level result.

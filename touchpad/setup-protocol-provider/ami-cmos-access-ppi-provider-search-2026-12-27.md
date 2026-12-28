@@ -7319,3 +7319,51 @@ Thus the special interval checked by `0x7AA8` is not merely an unidentified desc
 ### Consequence for method `+0x00`
 
 Method `+0x00` has at least two distinct layers: range-list policy checks (`0x71F8` / `0x726C`) and a special exclusion/state gate for the PiSmmCore-owned 128-KiB allocation (`0x7AA8`). The latter's exact allow/deny state semantics are not yet fully recovered. This is not sufficient to assign a public API name to the method.
+
+
+## State-machine helper analysis and correction to `0x7AA8` (2026-12-29)
+
+### Important correction: `0x7AA8` does not reject every overlap
+
+The earlier description said helper `0x7AA8` checks whether the caller interval intersects the PiSmmCore allocation. The branch conditions show a narrower condition: it proceeds into the state/cookie path only when the caller interval is wholly contained in `[0xA858, 0xA858 + 0xA870)`. If the caller interval is disjoint, or extends outside either boundary, it returns success from this helper. NULL buffer and pointer arithmetic overflow are rejected. This correction supersedes the earlier wording.
+
+### State structure fields
+
+The `0x50`-byte object allocated at `0xA868` is used with the following observed fields:
+
+- `+0x00`: 64-bit state/type value; code compares it with `2`.
+- `+0x08`: 64-bit base pointer; compared with `0xA858`.
+- `+0x10`: 32-bit status field; code writes EFI status values including `EFI_ACCESS_DENIED`, `EFI_INVALID_PARAMETER`, and `EFI_NOT_READY`-like values (`0xC0000001..4` are NTSTATUS-shaped constants, not EFI status codes).
+- `+0x14`: 32-bit generation/cookie-like counter, incremented during state establishment and compared against global `0xA874`.
+- `+0x18`: 32-bit size/length field; compared with `0xA870` and passed through state validation.
+- `+0x1C`: flags; bit 0 is tested/set.
+
+Do not infer public structure field names from these offsets; names above are descriptive only.
+
+### Helper `0x7A3C`
+
+This helper checks global enable flag `0xA880`. If clear, it writes `EFI_ACCESS_DENIED` (`0x8000000F`) to state `+0x10` and returns `EFI_ACCESS_DENIED`. If set, it requires state `+0x00 == 2`, state `+0x08 == 0xA858`, and state `+0x14 == 0xA874`. On a mismatch it writes `EFI_INVALID_PARAMETER` (`0x80000002`) to state `+0x10` and returns `EFI_NOT_READY` (`0x800000000000000E`). If these checks pass, it returns `EFI_NOT_READY` only when state `+0x10` equals `0xC0000004`; otherwise it returns success. The mixed NTSTATUS-shaped state values and EFI_STATUS return values should be kept distinct.
+
+### Helper `0x7B94`
+
+This wrapper calls `0x7A3C`, then checks state `+0x18` against its 32-bit length argument. If the state is valid and lengths match, it optionally copies `0x38` bytes from its `R8` argument to state `+0x18` (unless source already equals that destination). It then clears state `+0x14`, `+0x10`, `+0x00`, and `+0x08` before returning the validation result. The precise semantic role of the copied 0x38-byte payload is not yet known.
+
+### Helper `0x7C2C`
+
+This routine requires a non-NULL `R8` argument, calls `0x7B94`, and, on success, clears the state fields at `+0x14`, `+0x10`, `+0x00`, and `+0x08`. It appears to be a state-reset/cleanup path, but caller analysis is still needed before assigning a public semantic name.
+
+### Helper `0x7CA8`: callback/event state handler
+
+This routine receives a context pointer in `R8` and an event-like descriptor in `R9`. It requires the descriptor's first QWORD to equal `0x10`. It then branches on state `+0x10` values `0xC0000001`, `0xC0000002`, and `0xC0000003`, and on global flag `0xA880`.
+
+Observed transitions include:
+
+- For state `0xC0000001`, it checks flag/bit `state+0x1C`, compares `state+0x18` with allocation size `0xA870`, then establishes state type `2`, base `0xA858`, increments global counter `0xA874`, sets `0xA880=1`, stores the counter in `state+0x14`, clears state status, and sets flag bit/field at `+0x1C`.
+- For state `0xC0000002`, it validates the active state tuple (`type=2`, matching base and counter) and clears the active state fields/flag when matched. Otherwise it records `EFI_INVALID_PARAMETER` in state status.
+- For state `0xC0000003`, it validates the active tuple and compares a supplied range endpoint against `0xA870`; then it invokes an SMST callback at table offset `+0xD8` with the allocation base and a size-derived page count. It clears the active tuple and stores a status derived from the callback result.
+
+The callback is a call through the PiSmmCore SMST pointer at `+0xD8`; the exact protocol/service name and the meaning of the event descriptor's three state codes remain to be established from the relevant UEFI/PI interface definitions and call-site context.
+
+### Remaining uncertainty
+
+The binary evidence establishes an internal allocation state machine and an SMST-mediated operation, but not the intended high-level operation (e.g. mapping, unmapping, ownership transfer, or a particular SMM memory attribute). Do not assign such a name until the `+0xD8` slot is identified and the callback's call contract is verified.

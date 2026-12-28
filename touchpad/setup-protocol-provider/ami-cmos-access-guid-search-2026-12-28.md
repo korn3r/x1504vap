@@ -434,3 +434,12 @@ The corrected IA-32 TE disassembly exposes two indexed CMOS I/O helpers:
 **Confirmed (static):** CmosPei has separate indexed access paths for CMOS index ranges `0x00–0x7F` and `0x80–0xFF`, using port pairs `0x70/0x71` and `0x72/0x73` respectively. The shared `0x8D` bit-7 read is a PEI/DXE static correlation; live values and runtime ordering remain unobserved.
 
 Detailed offsets, argument behavior, evidence limits, and next steps: [CmosPei CMOS I/O and state helpers](cmospei-cmos-io-and-state-helpers-2026-12-28.md).
+
+
+## CmosPei MonotonicCounter probe confirmed (2026-12-28)
+
+The corrected TE-aware CmosPei disassembly at RVA `0x1A90–0x1B05` and UTF-16 `.data.bin` strings confirm that CmosPei calls the PEI read-only variable service to read `MonotonicCounter` using vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B`, with a four-byte data-size field. The routine returns a Boolean-like status: zero when interface acquisition and `GetVariable` both succeed, one when the input interface is NULL or either call fails.
+
+This matches the variable name and vendor GUID in the independent CmosDxe variable probe. **Confirmed (static):** both CmosPei and CmosDxe contain matching `MonotonicCounter` availability/readability probes. Runtime success, actual value, and PEI/DXE state continuity are not established.
+
+Evidence and argument reconstruction: [CmosPei CMOS I/O and state helpers](cmospei-cmos-io-and-state-helpers-2026-12-28.md).

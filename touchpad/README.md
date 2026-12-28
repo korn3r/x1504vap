@@ -811,3 +811,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **SIDT-based PEI Services candidate triage (2026-12-28):** additional `FspGlobalDataInitPei`, `FspS3Notify`, `SaInitFsp`, `FspNotifyPhasePeim`, `FspmWrapperPeim`, `RomDataMigration`, `HeciInit`, and `CpuFeaturesPei` images were inspected. None of the examined service-recovery paths loads PEI Services `+0x60` and follows it into `CpuIo.Io.Read/Write`. Direct x86 `in`/`out` instructions in some images are not, by themselves, evidence of CpuIo PPI use or CMOS-port access. [Detailed candidate triage](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#pei-services-recovery-via-sidt-candidate-triage-2026-12-28).
+
+
+**Direct CMOS port-I/O sweep (2026-12-28):** confirmed direct `0x72/0x73` accesses in `NvramPei` (current/backup TE images) and `AsfDxe` (selector `0x03`), plus existing direct `0x70/0x71` and `0x72/0x73` paths in `CmosPei` and `CmosSmm`. These are direct x86 `in`/`out` operations, not PEI `CpuIo` interface calls. `PegaPeim` also has `0x72/0x73`-related I/O mixed with `0xED`; its exact semantic purpose remains unresolved. [Evidence and module addresses](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#direct-x86-port-io-sweep-cmos-port-candidates-2026-12-28).

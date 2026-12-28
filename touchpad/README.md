@@ -1126,3 +1126,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **SMST call identification:** the call through `SMST+0xD8` is `SmiManage`, not a page-free/memory operation. It dispatches handlers for a GUID at the start of the 128-KiB allocation, with a 16-byte communication buffer at allocation offset `+0x18` and its size at `+0x10`. The `0x7CA8` function is registered through a dispatch-protocol `Register`-shaped interface call with context value `0xD9`; exact protocol/GUID and the relationship between the two paths remain unresolved. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**Protocol lookup refinement:** GUID at `0xA190` is confirmed as `EFI_ACPI_TABLE_PROTOCOL` (`FFE06BDD-6107-46A6-7BB2-5A9C7EC5275C`). PiSmmCore locates it and calls `InstallAcpiTable` for a 0x48-byte table with signature `UEFI`, containing a pointer to the internal state object. The callback `0x7CA8` is registered separately through a caller-supplied dispatch interface with context `0xD9`; that interface's GUID is still unknown. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

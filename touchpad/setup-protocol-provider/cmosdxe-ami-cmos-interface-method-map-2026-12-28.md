@@ -241,3 +241,17 @@ The 175-WORD selector list at `.data` offset `0x230` is sorted and has one leadi
 The 175-WORD buffer table at `.data` offset `0xC8` is zero-filled in the static image. CmosPei routine `0x8C5` allocates a pool buffer of `count(+0x7A) * 2` bytes via PEI Services `AllocatePool` slot+`0x4C`, copies the current table contents, and updates the pointer. The static template is zero; final runtime contents remain unobserved.
 
 This section supersedes the earlier claims that the 17-WORD table was the second selector list, that the six-WORD list contained only `0x40–0x4A`, and that the descriptor table began with `0x8200` at index 0.
+
+
+## Cross-check against the CmosPei implementation (2026-12-28)
+
+The CmosPei TE disassembly provides an independent earlier-phase implementation of the same selector routing model:
+
+- CmosPei RVA `0x0FCE` tests flags `0x2000), `0x80000), and `0x8000), then searches the selector list at context+`0x7C) / count+`0x80).
+- A selector-list match selects CmosPei's CMOS I/O path `0x0E38) (through dispatcher `0x0D60)); a miss selects buffer path `0x0EFA).
+- The CmosPei selector list is the same static array later copied to HOB+`0x1B2) and consumed by CmosDxe at context+`0xE0).
+- CmosPei `0x0EFA) accesses the context buffer at context+`0x76) using a two-byte WORD stride and reads/updates the low byte. CmosDxe `0x1150) does the same against the HOB-provided buffer at context+`0xD6).
+
+**Clarification to the earlier “byte array” wording:** the buffer is a WORD-strided table, not a packed byte array. Both implementations access the low byte at `buffer[index * 2]`. The selector index is based on selector minus `0x3F`, leaving the leading WORD as a sentinel. Under the normal flag-gated list routing, the five selectors `0x42–0x46` are omitted from the port-backed list and use the buffer-backed path.
+
+**Confirmed (static cross-module):** CmosPei and CmosDxe implement matching selector backend selection and matching WORD-stride/low-byte buffer access. Runtime values and execution remain unobserved.

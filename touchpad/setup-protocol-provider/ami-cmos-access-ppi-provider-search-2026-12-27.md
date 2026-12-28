@@ -6805,3 +6805,19 @@ Further tracing of 0x3040 establishes its caller and data flow:
 - A separate helper 0x3010 calls method +0x50 on the 0x4500 interface with argument 6 and returns the output pointer only when the status is nonnegative. It does not by itself identify the protocol semantics.
 
 The GUID bytes at RVAs 0x4070 and 0x4080 and the semantic identities of the two returned interfaces are not yet decoded. The evidence supports describing them only as two SMM-protocol/interface lookups and a range-based method-selection mechanism. Do not assign specific protocol names or claim that the range table is a particular SMRAM map without decoding the GUIDs and interface contracts. Runtime table contents and branch choice remain unobserved.
+
+
+## CmosSmm SMM protocol GUIDs and SMRAM-aware pool cleanup (2026-12-29)
+
+- Data RVA 0x4070 is EFI_SMM_BASE2_PROTOCOL_GUID: F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191.
+- Data RVA 0x4080 is EFI_SMM_ACCESS2_PROTOCOL_GUID: C2702B74-800C-4131-8746-8FB5B89CE4AC.
+- Initializer 0x12A8 receives EFI_SYSTEM_TABLE in RDX and caches SystemTable->BootServices ([RDX+0x60]) at global 0x44F8.
+- It calls BootServices->LocateProtocol (+0x140) for SMM_BASE2, then SMM_BASE2.GetSmstLocation (+0x08), caching EFI_SMM_SYSTEM_TABLE2 at global 0x4500.
+- It next locates SMM_ACCESS2 and calls GetCapabilities (+0x18) with a NULL map buffer to obtain the required size.
+- Helper 0x3010 allocates the map buffer with SMST.SmmAllocatePool (+0x50), PoolType 6, and that size. GetCapabilities is then called again to fill the buffer.
+- The buffer pointer is stored at 0x4680; descriptor count at 0x4678 is returned byte size >> 5, matching 0x20-byte EFI_SMRAM_DESCRIPTOR records.
+- Helper 0x2FCC tests whether an address lies in any descriptor interval [PhysicalStart, PhysicalStart + PhysicalSize), with 0x20-byte stride and fields +0x08/+0x10.
+- Correction: 0x3040 is a pool-release helper. It checks whether the buffer pointer at 0x4680 is inside the SMRAM ranges. If yes, it tail-calls SMST.SmmFreePool (+0x58); otherwise it tail-calls BootServices.FreePool (+0x48).
+- Routine 0x1230 invokes this cleanup helper on its negative-status exit path and preserves the original EFI_STATUS from 0x4670.
+
+Protocol identities and allocation/free flow are statically confirmed by GUID bytes, method offsets, arguments, and pointer flow. Runtime lookup success, descriptor contents, and selected free branch were not observed.

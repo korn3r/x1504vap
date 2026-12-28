@@ -1088,3 +1088,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **PchSmiDispatcher table-driven install loop resolved (2026-12-29):** The loop at `0x16D7` processes six records (stride `0x38`, total `0x150` bytes) based at `0x71D0`. Its GUID pointers are `0x7030`, `0x7170`, `0x71A0`, `0x7070`, `0x70D0`, and `0x7120`; all six decode to GUIDs other than `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. Combined with the nine direct calls, all 15 observed install GUIDs in PchSmiDispatcher are cleared as candidates. Detailed report updated.
+
+
+**Correction (2026-12-29):** AsusAppDxeSmm call `0x51A` previously mentioned as a possible SMM protocol install is actually Boot Services `RegisterProtocolNotify`, not SMST `SmmInstallProtocolInterface`. The table pointer comes from EFI System Table `+0x60`; call `0x4FC` creates an event and `0x51A` registers the GUID at `0x1C40` for notification. This call is removed from the provider-candidate list. Detailed report contains the argument trace.

@@ -1291,3 +1291,6 @@ Correction from method-body analysis: table `0x6110` is an adapter layer, not ne
 
 
 **Second FlashDriver image cross-check (2026-12-29):** PE32+ image SHA `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1` independently uses BiosGuard slot `+8` (address-only) followed by `+0x10) finalization, and slot `+0` (address, length, source buffer) followed by finalization. It falls back to a separate selected-backend interface when BiosGuard is absent. [Disassembly evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#second-flashdriver-image-independently-corroborates-biosguard-call-abi-2026-12-29).
+
+
+**BiosGuardServices constructor resource (2026-12-29):** constructor `0x17E8` requests `0x80` pages through SMST AllocatePages, aligns an address to `0x40000) (256 KiB), frees unused prefix/suffix pages, and stores the retained window base at object `+0x28`. The AP callback later writes this exact pointer to MSR `0x115`. The resource's purpose and MSR semantics remain unknown. [Allocation sequence and evidence limits](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#biosguardservices-constructor-aligned-256-kib-resource-window-2026-12-29).

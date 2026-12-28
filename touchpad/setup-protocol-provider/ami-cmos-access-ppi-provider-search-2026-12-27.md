@@ -8632,3 +8632,29 @@ Source: PE32 disassembly SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823b5e940f
 - Confirmed (static): outer method +0x18 is a chunked transfer call with an in/out processed-length parameter; outer methods +0x20 and +0x28 are page-sized address operations with a flag.
 - Unknown: whether +0x18 is read or write, whether +0x20/+0x28 correspond to erase/program or setup/cleanup, and which hardware-specific selector is active on X1504VAP.
 - No direct proof of SPI program or erase has been obtained from this call chain yet. The earlier helper 0x4280 read path remains independently confirmed.
+
+
+## FlashDriverSmm backend selector correction: SPI flash-part identification (2026-12-29)
+
+Source: PE32 disassembly SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e.
+
+### Critical correction to selector interpretation
+
+- The values tested by callbacks 0x5A08, 0x50BC, and 0x4E70 are not PCH chipset IDs. They are 16-bit values extracted from a 24-bit controller-read identification value returned by helper 0x3C70.
+- Helper 0x3C70 validates that PCI BAR at 0xC00FD010 still maps to SPIBAR 0x6200, checks HSFS bit 7, clears FADDR, writes HSFC=0x020D, polls HSFS bits 0x21, acknowledges status with HSFS=0x07, and reads the low 24 bits of FDATA0 at SPIBAR+0x10.
+- Thus 0x3C70 performs a controller identification/read cycle and returns a 24-bit value. The exact SPI command encoding behind HSFC=0x020D is not assigned here, but the result is consumed as a flash-part identification value.
+- Selector 0x5A08 recognizes low-16-bit values 0x208C, 0x218C, and 0x25BF. For 0x208C/0x218C it calls helper 0x4F54 to derive a size from the identification value, and selects model strings at 0x6758/0x6770. For 0x25BF it calls 0x505C, derives/normalizes size, and selects model string 0x6748.
+- Selector 0x4E70 recognizes 0x44BF and 0x80BF, assigns capacities 0x80000 and 0x100000 respectively, and selects model strings at 0x62E8 and 0x62F8. Those strings decode as "SST 25LF040" and "SST 25LF080".
+- The data area also contains model/vendor strings including "STM/Numonyx 25PE Series", "AMIC 25L/25LF Series", "EON 25F/..." and multiple Macronix/MXIC families. These support the interpretation that the selector family is a serial-flash part database.
+- Selector 0x50BC contains a much larger table of 16-bit identification values and per-part geometry/configuration choices. Examples include 0x0201, 0x1E00, 0x1E1B, 0x1E1F, 0x28A1, 0x377F, 0x40C8, and 0x441F. Some branches set size values such as 0x10000, 0x20000, 0x40000, 0x80000, 0x100000, 0x200000, 0x400000, 0x800000, 0x1000000, 0x2000000, and 0x4000000, and choose a vendor/model string pointer.
+- Each successful selector copies a per-device configuration block into global storage at 0x6A40, writes fields including capacity/geometry and identification values, stores the selected interface pointer 0x61A0 through its output pointer, and returns TRUE. The common backend interface pointer at 0x6818 is therefore populated by a successful flash-part selector.
+- The secondary selector array at 0x62C8 is ordered 0x5A08, 0x50BC, 0x4E70. Selector 0x2720 gates this list using MSR 0xCE high-dword bit 3 and MSR 0x110 low-dword bit 1, and returns adapter 0x6110 as the outer service interface if the gate is satisfied.
+- The outer initialization path 0x4740 also tries the same callbacks in order with output pointer 0x6898. The runtime-selected flash part and whether this direct path or the MSR-gated adapter path is used remain unknown.
+
+### Evidence boundary
+
+- Confirmed (static): helper 0x3C70 obtains a 24-bit identification value through the SPI controller and returns it to selector callbacks.
+- Strongly supported (static): 0x5A08/0x50BC/0x4E70 are serial-flash part identification/configuration selectors, not PCH chipset selectors. Model strings explicitly name SST, STM/Numonyx, AMIC, EON, and Macronix flash families.
+- Confirmed (static): successful selector writes selected interface pointer 0x61A0 to its output location and stores per-part configuration at 0x6A40; selector order is 0x5A08, 0x50BC, 0x4E70.
+- Unknown: actual identification value on X1504VAP, selected flash part/model, and which of the alternate backend paths is active at runtime.
+- This correction supersedes the earlier tentative description of 0x5A08/0x50BC/0x4E70 as chipset/configuration-specific selectors.

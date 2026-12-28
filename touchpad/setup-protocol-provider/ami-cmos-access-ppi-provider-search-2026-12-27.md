@@ -8605,3 +8605,30 @@ Source: PE32 disassembly object SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823
 - Observed (static): 0x1A0C uses backend slots +0x20 and +0x28 around a page-sized operation and validates a marker readback.
 - Unknown: exact method contracts of the selected backend, which underlying implementation is active on X1504VAP, and whether the operations issue SPI program/erase cycles.
 - The fact that 0x1C0C calls a transfer slot with a caller buffer is not sufficient to determine whether bytes flow to flash or from flash; inspect the selected backend implementation and its FDATA0 data direction.
+
+
+## FlashDriverSmm backend dispatch contract refinement (2026-12-29)
+
+Source: PE32 disassembly SHA-256 f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e.
+
+### Outer service wrappers at 0x4AC0, 0x4B1C, 0x4B78
+
+- 0x4AC0 lazily initializes the outer backend pointer at global 0x6898, validates the requested address through helper 0x46AC, then calls backend slot +0x20 with RCX=address, RDX=0x1000, and R8B=caller Boolean-like flag.
+- 0x4B1C has the same initialization and address validation, then calls backend slot +0x28 with the same argument shape (address, 0x1000, flag).
+- These wrappers establish that +0x20 and +0x28 are page-sized address operations with a flag. Their operation direction and exact hardware effect remain unknown.
+- 0x4B78 calls backend slot +0x18 with RCX=address, RDX=data buffer, R8=&in/out 32-bit length, and R9B=flag. The callee-reported processed length is subtracted from the remaining count; address and data pointer advance by the processed amount and the call repeats. This is a chunked transfer interface. Direction is not determined by the wrapper alone.
+
+### Inner selected backend interface at 0x6818
+
+- Adapter table 0x6110 forwards its slot +0x00 to [0x6818+0x00], and slots +0x20/+0x28/+0x30/+0x38/+0x40 to the corresponding methods of 0x6818. Thus 0x6818 is the selected implementation interface; 0x6110 is an adapter.
+- Helper 0x2E68 calls the first method of 0x6818 with a temporary 0x40-byte buffer, an address derived from the caller base plus current offset, and an in/out chunk length capped at 0x40. It then compares each returned byte with the corresponding reference-buffer byte; when the reference pointer is NULL, it compares against 0xFF. It advances until the requested length is covered or a mismatch occurs.
+- This is direct evidence that inner interface method +0x00 performs a data-read operation used for verification. It independently confirms a read path through the selected backend, not merely through the generic SPI register helper 0x4280.
+- The method +0x18 of 0x6818 is also called by helper 0x2820 as a fallback when a separate setup/protocol path is unavailable. The exact role of this method remains unknown.
+- 0x2820 uses a separate interface pointer at global 0x6808: it calls slots +0x08 and +0x10 around address-range processing, then invokes helper 0x2E68 to compare the selected backend's returned data. Do not conflate interface 0x6808 with 0x6818 or the outer service table 0x6898.
+
+### Current evidence boundary
+
+- Confirmed (static): selected inner backend method 0x6818+0x00 returns bytes into a temporary buffer; caller compares those bytes against a reference buffer or 0xFF. This method is a read operation.
+- Confirmed (static): outer method +0x18 is a chunked transfer call with an in/out processed-length parameter; outer methods +0x20 and +0x28 are page-sized address operations with a flag.
+- Unknown: whether +0x18 is read or write, whether +0x20/+0x28 correspond to erase/program or setup/cleanup, and which hardware-specific selector is active on X1504VAP.
+- No direct proof of SPI program or erase has been obtained from this call chain yet. The earlier helper 0x4280 read path remains independently confirmed.

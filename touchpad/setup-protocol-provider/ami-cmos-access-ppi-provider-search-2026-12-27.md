@@ -6474,3 +6474,38 @@ Instruction-level review of `FW_DUMP/asus-smm-analysis-archive/disassembly/AsusW
 Therefore this known ASUS SMM CMOS/RTC path is not evidence that AsusWmiAtkDxeSmmCoreBin consumes the CmosPei pointer stored at CMOS C2-C5. It reads RTC date/time-related indexes 0x08 and 0x09 in the reviewed branches. The producer's intended external consumer remains Unknown.
 
 This is a narrow negative result for helper 0x13BC, not a census of every SMM module or every dynamically computed CMOS access.
+
+
+## ASUS SMM service / PCH dispatcher cross-check for CMOS pointer consumption (2026-12-29)
+
+Reviewed the repository's full listings:
+- `FW_DUMP/asus-smm-analysis-archive/disassembly/AsusSmmService.asm`
+- `FW_DUMP/asus-smm-analysis-archive/disassembly/PchSmiDispatcher.asm`
+- Existing `AsusWmiAtkDxeSmmCoreBin-objdump.txt` reviewed as a control.
+
+### AsusSmmService
+
+- The complete listing contains two port-input instructions in the reviewed service path, both using DX=0x1808 (RVA 0x148C/0x1491 and 0x149F/0x14A4). These are not accesses to CMOS index/data ports 0x70/0x71.
+- No `OUT DX,AL` / `IN AL,DX` CMOS-index/data sequence for 0x70/0x71 is present in this listing.
+- The GUID-fragment inventory has a partial CCBF... byte-pattern hit associated with this module, but no complete canonical GUID literal was found in the disassembly text. A fragment hit is not proof of LocatePpi/consumer behavior.
+- **Conclusion:** no evidence in this reviewed AsusSmmService listing that it reads CMOS selectors 0x42-0x45 or consumes the CmosPei object pointer. The SW-SMI 0xAA dispatcher remains a separate callback-dispatch mechanism; its shared buffer is not evidence of this PPI pointer use.
+
+### PchSmiDispatcher
+
+- The listing contains numerous port-I/O instructions, but the reviewed sequences obtain their port base from global `0x8EBC` and add offsets such as `0x04`, `0x34`, `0x6C`, and `0x7C` (for example around RVA 0x1FC0-0x1F2B and 0x2630-0x2667).
+- These are base-relative PCH/SMI register accesses, not the CmosPei RTC selector protocol: the reviewed code does not perform the characteristic index write to port 0x70 followed by data access at 0x71, nor does it access physical CMOS indexes 0xC2-0xC5.
+- Immediate values such as 0xC3 in the dispatcher are bit masks / branch constants in the inspected code, not CMOS index selectors.
+- **Conclusion:** no evidence in the reviewed PchSmiDispatcher listing that it consumes the pointer record at CMOS 0xC2-0xC5.
+
+### AsusWmiAtkDxeSmmCoreBin control
+
+The previously reviewed helper RVA 0x13BC reads RTC indexes 0x09 and 0x08 via 0x70/0x71. It does not access 0xC2-0xC5. This remains a narrow negative result for that helper only.
+
+### Scope and status
+
+- **Confirmed:** the reviewed AsusSmmService port-input sites use port 0x1808, not CMOS ports 0x70/0x71.
+- **Confirmed:** reviewed PchSmiDispatcher port accesses use a base from global 0x8EBC plus PCH register offsets; no 0x70/0x71 CMOS index/data sequence or C2-C5 access was found in the inspected paths.
+- **Unknown:** whether any other SMM module, indirect helper, or dynamically computed port access reads CMOS 0xC2-0xC5.
+- **Unknown:** the intended consumer of the CmosPei pointer record.
+
+This is a bounded static review, not a whole-firmware proof of absence.

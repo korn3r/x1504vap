@@ -6351,3 +6351,30 @@ The backend helper 0xFFCF2E10 searches the compact selector/port table at object
 Method +0xB6 (`0xFFCF2A26`) writes the four-byte value to selectors 0x42–0x45 using mask 0xFF and direction 0. Because all four selectors are members of the +0x82 checksum list, each byte write takes the tracked-selector path: adjust the in-memory checksum by the byte delta, write the CMOS byte, then update the two-byte checksum reference through selectors 0x8208/0x8200. This occurs with flag 0x400 clear during the ordinary +0xB6 call. It is distinct from +0x9A bulk synchronization, which sets 0x400 while writing and therefore suppresses per-byte incremental updates; +0x9A recomputes and writes the checksum after its bulk pass.
 
 **Confirmed (static):** the four-byte record is not an untracked side channel; its writes participate in the driver's checksum-maintenance mechanism. **Unknown:** runtime checksum values, whether writes succeed on a live boot, and the semantic meaning of the record value (the earlier finding that the stored value is a stack address remains the static call-site interpretation).
+
+
+## Consumer/read path for the four-byte CMOS record (2026-12-28)
+
+### Paired methods in the CmosPei object
+
+The object constructor installs two distinct methods:
+
+- `object +0xB6` -> `0xFFCF2A26`: four-byte record writer.
+- `object +0xBA` -> `0xFFCF2A92`: four-byte record reader.
+
+The reader `0xFFCF2A92` requires flag `0x80000`, then loops over logical selectors `0x42–0x45`, calling backend helper `0xFFCF2E10` in read direction and assembling the four bytes into a DWORD. The writer `0xFFCF2A26` splits a DWORD into four bytes and writes the same selectors through `0xFFCF2EE8`.
+
+### Writer call sites
+
+Static disassembly contains two indirect calls to `object +0xB6`:
+
+1. EndOfPei notification callback at `0xFFCF25BB`: passes the address of its local output variable from the preceding `LocatePpi(CCBF...)` call. Before the call, it stores the PEI Services pointer into the first DWORD of the located interface structure. The value written to selectors `0x42–0x45` is therefore the stack address of the local PPI-output variable, not the PPI interface pointer itself.
+2. Ordinary initialization path at `0xFFCF27A6`: passes literal zero. In `0xFFCF2A26`, zero causes method `+0x24` to supply the object pointer if flag `0x08` is set. This path therefore writes the object's own address, not zero, when that flag is available.
+
+Both paths require flag `0x80000` for the writer to proceed.
+
+### Read-side evidence and limits
+
+The paired reader exists and reads the same four selectors, but a direct-call scan of this disassembly finds no call instruction to the method pointer at `+0xBA` and no direct call to RVA `0x2A92`. This is a bounded negative result: indirect references, external consumers, and accesses from other firmware modules are not excluded.
+
+**Confirmed (static):** the four-byte record is used by CmosPei as a bidirectional DWORD slot; the EndOfPei callback writes a stack address, while the ordinary initialization path writes the object pointer (subject to flag `0x08`). **Unknown:** which later component consumes the record, whether the stack address is intended as a transient token, and whether either value is read during a normal boot. Do not describe the stack address as a persistent valid pointer without runtime lifetime evidence.

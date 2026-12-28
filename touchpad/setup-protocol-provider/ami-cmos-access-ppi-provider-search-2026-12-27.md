@@ -5648,3 +5648,41 @@ A repository code search for the GUID found the CmosPei producer disassembly and
 The count correction above is essential to interpreting this producer/consumer pair: CmosPei's +0x70 table count is 17, and the HOB copy therefore includes `0x1230–0x1233`. The unresolved variable is not whether these four selectors are in the fallback table—they are—but whether the upstream PPI instance located by CmosPei is the fallback instance or another implementation with its own context values.
 
 Evidence: CmosPei `0xFFCF23DD–0xFFCF24C7`; CmosDxe PE32 SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`, RVA `0x583–0x717`.
+
+
+## Provider-candidate census: initializer and InstallPpi cross-check (2026-12-28)
+
+The current provider search was cross-checked against the new 2026-12-28 scanner artifacts rather than relying only on literal GUID hits.
+
+### Exact GUID inventory and the two PEI consumers
+
+The full EFI-byte-order GUID scan of the archived firmware found the exact target GUID in the PEI image bodies of only two named modules: `CmosPei` and `NvramPei` (plus enclosing FV/container duplicates). Both modules call PEI Services `LocatePpi()` with the target GUID.
+
+- `NvramPei` current image calls the target interface's method at +0x20 at `0xFFCD23A4`; after success it uses interface methods +0x04 and +0x08 with selector `0x8238`. Its two-entry `InstallPpi()` list at `0xFFCD301F` publishes GUIDs `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` and `3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA`, not the target GUID. Thus this InstallPpi path is not the target provider.
+- `CmosPei` also locates the target PPI. When lookup fails, its fallback path builds an interface object, a dynamic descriptor with the target GUID pointer, and calls InstallPpi at `0xFFCF2B05`. The current and backup images share this behavior. CmosPei therefore remains the only confirmed target-GUID publisher found in the PEI image inventory, and it is conditional on the target lookup/fallback branch.
+
+### Interface-initializer scan results
+
+The 2026-12-28 scanner artifacts were reviewed:
+
+- `ami-cmos-interface-initializers-20261228.jsonl`: 102 unique IA32 images; all 102 have at least one simple MOV-to-interface-slot candidate, but none has an explicit immediate CMOS-port instruction lead. The scanner deliberately aggregates writes by base register across the whole image, so these are candidate leads, not validated interface objects.
+- `ami-cmos-interface-clusters-20261228.jsonl`: 47 unique images, with 161 sliding-window clusters covering the seven public offsets. The exact extended-slot pattern seen in CmosPei (`+0x20,+0x24,+0x88,+0x8E,+0x92,+0x96,+0x9A,+0xA2,+0xA6,+0xAA,+0xAE,+0xB6,+0xBA`) appears only in the two CmosPei image copies. Other modules have partial or generic slot clusters, but the scanner marks these windows as not proven functions/objects.
+- `pei-installppi-candidates-v2-20261228.jsonl`: 298 indirect InstallPpi call candidates across the indexed PEI image set. No candidate record itself carries the target GUID as a decoded static descriptor. CmosPei and NvramPei are the only target-GUID literal modules; their two distinct InstallPpi paths have been manually traced as described above.
+
+### False-positive control: AmiTpm20PlatformPei
+
+AmiTpm20PlatformPei has several seven-offset clusters that initially resemble the public CMOS interface. Instruction review shows at least the cluster around RVA `0x6ACD–0x6B0A` is SHA-256 state initialization: it writes the standard initial state words `6A09E667`, `BB67AE85`, `3C6EF372`, `A54FF53A`, `510E527F`, `9B05688C`, `1F83D9AB`, and `5BE0CD19`. These writes are not a CMOS PPI initializer. This demonstrates why slot-offset matches alone cannot identify a provider.
+
+### Evidence classification and current conclusion
+
+- **Confirmed:** NvramPei consumes the target PPI and its inspected InstallPpi list publishes two unrelated PPIs.
+- **Confirmed:** CmosPei contains a conditional dynamic InstallPpi publication of the target GUID and constructs the distinctive public/extension interface layout.
+- **Observed:** among the 102-image initializer scan and 47-image cluster scan, only CmosPei's two FV copies reproduce the distinctive extended-slot pattern; no other validated provider object was found.
+- **Inferred:** for the examined firmware build, CmosPei's fallback is the most likely and only statically demonstrated source of the target PPI when no earlier provider is installed.
+- **Unknown:** whether an external provider publishes the PPI before CmosPei on the user's actual boot, or whether a provider is constructed through an indirect/dynamic mechanism not recognized by the literal GUID and MOV-slot scans.
+
+### Next discriminating static step
+
+Inspect the remaining PPI-producing candidates that have partial interface-slot clusters, prioritizing those whose descriptor/interface pointers are dynamically assembled and whose functions call CMOS I/O or the target PPI's method pattern. Do not promote any candidate solely because it writes offsets `+0x04` through `+0x18`.
+
+Evidence artifacts: `touchpad/cmos-ppi-guid-field-fragments-20261228.jsonl`, `touchpad/ami-cmos-interface-initializers-20261228.jsonl`, `touchpad/ami-cmos-interface-clusters-20261228.jsonl`, `touchpad/pei-installppi-candidates-v2-20261228.jsonl`, and `touchpad/all-pei-installppi-descriptors-20261227.jsonl`; NvramPei current image SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`; CmosPei current image SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`.

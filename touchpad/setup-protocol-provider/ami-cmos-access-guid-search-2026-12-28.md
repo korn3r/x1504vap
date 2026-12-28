@@ -153,3 +153,14 @@ The user supplied the full relevant disassembly around `0x3C29–0x3D29`.
 - Therefore **Confirmed static:** AsusSetupVariableItem registers a protocol-notification callback for `992936FB-8409-4D5F-8B38-417975441EA0`. The callback is at RVA `0x398C`; its behavior has not yet been analyzed.
 - A preceding call at `0x3C29` uses callback `0x38CC` and GUID at `0x3EF0`, a separate registration. Do not conflate it with the target GUID.
 - This completes the cross-module relationship: ManufactureDxeToolBin emits the GUID pulse; SATADxeConfiguration also emits the same pulse; AsusSetupVariableItem subscribes to it. Whether the callback is actually invoked at runtime is not established by static disassembly.
+
+
+## AsusSetupVariableItem notification callback (RVA 0x398C), initial analysis (2026-12-28)
+
+The user supplied disassembly for callback `0x398C`, registered for GUID `992936FB-8409-4D5F-8B38-417975441EA0`.
+
+- Callback invokes Runtime Services slot `+0x48` twice, which is `GetVariable` in the standard EFI_RUNTIME_SERVICES layout.
+- Both calls use vendor GUID at RVA `0x3F00`; variable-name pointers are RVA `0x4B88` and `0x4BB8`. The first call uses a 1-byte data-size request initialized to `0xB1` and a data buffer at global RVA `0x4C60`; the second uses a 1-byte data-size request initialized to 1 and a one-byte local buffer.
+- Callback copies a 0x80-byte block from global data at `0x4C60` into a local buffer, then appends/copies additional bytes from the same global block at offset `+0x80`. It selects a byte value from the second GetVariable result (or zero on error) and passes the assembled local buffer to helper `0x3F4`.
+- The supplied excerpt does not include the contents of the variable-name strings, the vendor GUID bytes at `0x3F00`, nor helper `0x3F4`; therefore the variables' names/meaning and the final side effect remain **Unknown**.
+- Callback's two GetVariable calls and 0x80-byte data handling are **Confirmed static**. Whether this callback runs at runtime after a pulse is not established.

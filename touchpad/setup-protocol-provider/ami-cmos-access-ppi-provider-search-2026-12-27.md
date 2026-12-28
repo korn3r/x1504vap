@@ -7834,3 +7834,16 @@ This makes `AsusFmpWrapper -> EFI_SMM_COMMUNICATION_PROTOCOL -> SmiFlash Handler
 The PiSmmCore `0x7CA8` callback's internal `SmiManage` envelope uses the same structural layout (HandlerType GUID at base, size at `+0x10`, payload at `+0x18`), but the current static evidence does **not** prove that this particular `AsusFmpWrapper` buffer is copied into PiSmmCore's allocation at `0xA858`, nor that the `0x7CA8` callback is the transport path used by `EFI_SMM_COMMUNICATION_PROTOCOL`. Keep those as separate mechanisms until call/data-flow evidence connects them.
 
 Source object: `FW_DUMP/objdump-archive/objects/4b00edd8a31535426a387549963c3ec9e30459e48723b04cdf6e02abb50d3348/disassembly.asm`; source image path in metadata identifies `08 -- FV_MAIN_WRAPPER.dump/.../172 AsusFmpWrapper/1 PE32 image section/body.bin`.
+
+
+### AsusFmpWrapper command values sent to SmiFlash
+
+The wrapper routine at RVA `0x4C0` takes its one-byte command in `CL`, builds the 25-byte communication message described above, and calls `EFI_SMM_COMMUNICATION_PROTOCOL.Communicate()`.
+
+Two direct callers were found:
+- RVA `0x871`: `mov cl, 0x20`; `call 0x4C0`.
+- RVA `0x93C`: `mov cl, 0x24`; `call 0x4C0`.
+
+The SmiFlash callback at RVA `0x23C8` dispatches on the first byte of its communication payload when invoked with its registered dispatch handle. The wrapper's observed command values (`0x20` and `0x24`) are among the callback's recognized command cases. This strengthens the static client-to-handler match beyond GUID identity alone.
+
+No runtime trace has yet confirmed that either command is delivered. The semantic names/meaning of commands `0x20` and `0x24` remain unknown.

@@ -75,3 +75,44 @@ SHA-256 deduplicated separately from the primary archive.
 - Disassembly of `.data`, `.reloc`, or other non-code sections is a byte
   decoding aid, not proof that the section contains executable instructions.
 - Raw code without a PE/TE header is not discovered by this signature pass.
+
+
+## Embedded-image carving result — 2026-12-29
+
+The subsequent carving/disassembly run reported:
+
+| Metric | Result |
+|---|---:|
+| Candidate source files processed | 661 |
+| PE/TE candidate offsets processed | 1,747 |
+| Unique carved image objects | 545 |
+| Repeated image hashes within this run | 1,202 |
+| Disassembly status `ok` | 545 |
+| Partial / failed disassemblies | 0 |
+| Invalid candidates | 0 |
+| Errors | 0 |
+
+All 545 unique carved objects were successfully passed through the exporter.
+This is a successful extraction/disassembly result, but it does not yet prove
+that all 545 are new relative to the primary archive's 544 unique objects.
+The full embedded manifest has to be compared by `image_sha256` against the
+primary PE/TE `sha256` values.
+
+The sample manifest shows nested-image duplication: for example, the
+`DxeWifiManager` image occurs as a standalone extracted payload and again
+at an offset inside a larger `Volume image section`; both produce the same
+carved SHA-256. This is expected and is why the comparison is hash-based.
+
+Run the cross-archive comparison after generating both manifests:
+
+```bash
+python3 FW_DUMP/tools/compare_embedded_archive.py \
+    --primary FW_DUMP/objdump-archive/manifest.jsonl \
+    --embedded FW_DUMP/objdump-archive/embedded-images/embedded-manifest.jsonl \
+    --out FW_DUMP/objdump-archive/embedded-images/comparison
+```
+
+The comparison writes `comparison.json`, `new-embedded-manifest.jsonl`,
+and `overlap.jsonl`. Only hashes absent from the primary archive are listed
+as new. Review source paths and metadata before treating them as independent
+firmware modules.

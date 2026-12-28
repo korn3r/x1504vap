@@ -1180,3 +1180,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **Confirmed communication client:** `AsusFmpWrapper` locates `EFI_SMM_COMMUNICATION_PROTOCOL` (GUID `C68ED8E2-9DC6-4CBD-9D94-DB65ACC5C332`) and calls its first interface method with a message addressed to SmiFlash HandlerType GUID `50EE27A5-CD98-4F2E-914D-AA399B1D3D71`. The message has length `0x19` and one-byte payload. This statically connects the DXE-side client to the SmiFlash registered handler GUID; runtime delivery is not yet observed. The matching PiSmmCore internal `SmiManage` envelope layout is suggestive but not yet proven to be the same buffer or transport path. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#confirmed-dxe-side-efi_smm_communication_protocol-client-for-smiflash).
+
+
+**Command-level link:** the `AsusFmpWrapper` message builder is called with command byte `0x20` at RVA `0x871` and `0x24` at RVA `0x93C`. Both values enter the SmiFlash callback's command dispatch cases. Their semantic names and runtime delivery remain unconfirmed. [Call-site evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#asusfmpwrapper-command-values-sent-to-smiflash).

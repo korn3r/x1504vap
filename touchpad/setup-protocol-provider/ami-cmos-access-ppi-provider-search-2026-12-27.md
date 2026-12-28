@@ -6025,3 +6025,18 @@ A direct decode of the four 12-byte port-range descriptors at `.data` VA `0xFFCF
 - The checksum exclusion helper `0xFFCF354B` scans both private lists. Since `0xDE` is in the first list, the checksum loop at `0xFFCF3608–0xFFCF363B` skips selector `0xDE` entirely. It is not included in the computed checksum sum.
 
 **Updated relationship conclusion:** NvramPei's direct `0x72/0x73` handshake explicitly selects `0xDE`; CmosPei's physical port-dispatch table leaves `0xDE` in the `0xD0–0xEF` gap, while its private shadow/cache metadata separately lists `0xDE` and excludes it from checksum calculation. This is stronger evidence that the two code paths have different roles than a mere numeric selector overlap, but it still does not identify the hardware meaning of the NvramPei register or prove runtime execution.
+
+
+## PegaPeim overlap with NvramPei selector 0xDE (2026-12-28)
+
+- Current PegaPeim image SHA-256: `c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc`; backup SHA-256: `3da6cb888adcd105dc30227b650e1d070c2484fb368ed7e40570800fc0af25e7`.
+- PegaPeim helper `0xFFCFC61D–0xFFCFC64B` writes a caller-supplied selector byte `CL | 0x80` to port `0x72`, clears port `0xED`, writes caller-supplied data byte `DL` to port `0x73`, then clears `0xED` and `0x72`.
+- PegaPeim helper `0xFFCFC64C–0xFFCFC67A` performs the corresponding read: writes `CL | 0x80` to `0x72`, clears `0xED`, reads `0x73`, then clears `0xED` and `0x72`.
+- PegaPeim routine `0xFFCFC596–0xFFCFC5FF` first reads byte `0xFE001024` and tests bit `0x04`. If clear, it returns without the range initialization. If set, it initializes a 32-byte selector range: starts `ESI=0xD0`, sets loop count `EDI=0x20`, clears `DL`, and calls write helper `0xFFCFC61D` for each selector `0xD0–0xEF`, incrementing ESI each iteration. Since these selector bytes already have bit 7 set, the helper's `CL | 0x80` leaves them unchanged. Thus this path writes zero to each extended-bank index `0xD0–0xEF`.
+- **Confirmed:** PegaPeim has a conditional bulk-clear path covering selector `0xDE`, using the same `0x72/0xED/0x73` access sequence as NvramPei. The NvramPei handshake reads `0xDE` and writes `0x99` only if it reads `0x55`; PegaPeim can instead write zero to `0xDE` when its `0xFE001024 bit 2` condition is true.
+- **Inferred:** NvramPei and PegaPeim operate on the same extended index/data bank, because both use the same port pair, same auxiliary-port clearing sequence, and overlapping index range. Their higher-level purposes may differ.
+- **Unknown:** PEIM dispatch/order relative to the NvramPei callback, whether PegaPeim's bit-2 gate is true on the user's boot, and whether the two operations are intended to be mutually exclusive, initialization followed by later use, or conditional recovery. Static code alone does not establish a race or actual execution order.
+
+### Updated working model
+
+The `0xD0–0xEF` range is a distinct extended CMOS-style region in this firmware: it is excluded from CmosPei's physical descriptor ranges, but PegaPeim directly initializes it under a GNVS/MMIO-derived condition, while NvramPei probes selector `0xDE` for response `0x55` and conditionally writes `0x99`. CmosPei's separate shadow/cache list includes `0xDE` and excludes it from checksum calculation. The three observations are consistent with a reserved or specially managed register window, but its function remains Unknown.

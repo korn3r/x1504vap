@@ -164,3 +164,16 @@ The user supplied disassembly for callback `0x398C`, registered for GUID `992936
 - Callback copies a 0x80-byte block from global data at `0x4C60` into a local buffer, then appends/copies additional bytes from the same global block at offset `+0x80`. It selects a byte value from the second GetVariable result (or zero on error) and passes the assembled local buffer to helper `0x3F4`.
 - The supplied excerpt does not include the contents of the variable-name strings, the vendor GUID bytes at `0x3F00`, nor helper `0x3F4`; therefore the variables' names/meaning and the final side effect remain **Unknown**.
 - Callback's two GetVariable calls and 0x80-byte data handling are **Confirmed static**. Whether this callback runs at runtime after a pulse is not established.
+
+
+## AsusSetupVariableItem callback: variable identities and data handoff (2026-12-28)
+
+Further disassembly/data supplied for callback `0x398C` and helper `0x3F4` establishes the variable names and vendor GUID:
+
+- Vendor GUID at RVA `0x3F00`, decoded using UEFI GUID byte order: `D763220A-8214-4F10-8658-DE40EF1769E1`.
+- First variable name at RVA `0x4B88`: UTF-16LE `AsusSetupItemVariable`. It is read with an initial DataSize of `0xB1` into global buffer at RVA `0x4C60`.
+- Second variable name at RVA `0x4BB8`: UTF-16LE `AsusSetupOverrideTiming`. It is read with an initial DataSize of 1 into a one-byte local buffer.
+- Both calls are Runtime Services `GetVariable` (slot `+0x48`) and use the same vendor GUID.
+- On successful second read, its byte is passed as DL to helper `0x3F4`; on failure, DL is set to zero. The helper receives RCX pointing to a local buffer assembled from the first variable data and a fixed/default template.
+- The supplied helper disassembly ends at RVA `0x4FF`, in the middle of the routine. Its complete behavior and the meaning of the serialized `AsusSetupItemVariable` payload remain **Unknown**.
+- This identifies the variable inputs to the callback, but does not by itself establish any relationship between these variables and the AMI CMOS Access protocol's implementation or a physical CMOS write.

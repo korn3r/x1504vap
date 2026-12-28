@@ -802,3 +802,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **CpuIo consumer false-positive triage (2026-12-28):** `UfsBlockIoPei` uses its own module-global interface pointer at `0xFFCC2E34` for indirect method calls; its unrelated +0x60 write is not PEI Services CpuIo. `FsRecovery`'s +0x60 read at RVA `0x31F1` feeds local record arithmetic. Neither establishes a CpuIo consumer or CMOS port access. [Detailed addresses and evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cpuio-consumer-candidate-triage-ufsblockiopei-and-fsrecovery-2026-12-28).
+
+
+**FSP wrapper CpuIo candidate review (2026-12-28):** `FspWrapperPeim`'s `lea [eax+0x60]` is pointer arithmetic for an input structure / MSR-state snapshot, not a PEI Services CpuIo load. `FspsWrapperPeim`'s indirect call through service-table +0x68 is the PEI Stall service, not CpuIo (+0x60). Neither inspected wrapper path establishes CpuIo-based CMOS access. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#fsp-wrapper-cpuio-candidate-review-2026-12-28).

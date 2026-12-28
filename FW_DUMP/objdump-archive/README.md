@@ -175,6 +175,22 @@ This does not modify the primary manifest or object store. Review
 as independent firmware modules. See
 `audit-other/ANALYSIS.md` for the first-pass audit results and limitations.
 
+## Compare carved images with the primary archive
+
+After running `export_embedded_images.py`, compare the carved image hashes
+against the primary PE/TE manifest:
+
+```bash
+python3 FW_DUMP/tools/compare_embedded_archive.py \
+    --primary FW_DUMP/objdump-archive/manifest.jsonl \
+    --embedded FW_DUMP/objdump-archive/embedded-images/embedded-manifest.jsonl \
+    --out FW_DUMP/objdump-archive/embedded-images/comparison
+```
+
+This reports byte-identical overlaps and writes a manifest containing only
+embedded image hashes absent from the primary archive. A new hash is not by
+itself proof that an image is an independent or loadable firmware module.
+
 ## Reproducibility
 
 Exporter:

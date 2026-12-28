@@ -243,3 +243,22 @@ Because selectors `0x42–0x45` fall in the CmosPei low-bank descriptor range `0
 This direct accessor is distinct from the normal selector router `0x0FCE): under its normal flag-gated selector-list policy, selectors `0x42–0x46` are omitted from the port-backed list and route to the context-buffer helper `0x0EFA`. The specialized four-byte methods bypass that backend-selection policy and access the CMOS bank directly.
 
 **Confirmed (static):** +0xB6 writes a 32-bit value across selectors `0x42–0x45`; +0xBA reads those four selectors into a DWORD; the direct path maps them to physical CMOS indexes `0xC2–0xC5). **Unknown:** the semantic meaning of this stored DWORD, the runtime value, and whether +0xBA is invoked through an indirect path not present in the disassembly.
+
+
+## Four-byte CMOS record: caller dataflow and fallback source (2026-12-28)
+
+The earlier method map identified interface method `+0xB6 -> RVA 0x0976` as a four-byte writer and `+0xBA -> RVA 0x09E2` as its reader. The main PEI routine at RVA `0x0617` contains the only statically identified indirect call to `+0xB6` in the reviewed CmosPei image:
+
+- At `0x06F3–0x06FC), it pushes a NULL second argument and calls `[context+0xB6]`.
+- Method `0x0976` treats that argument as an optional DWORD pointer/value source. Because it is NULL, it calls context method `+0x24`.
+- The initializer at `0x0A87` binds context method `+0x24` to RVA `0x0798`.
+- RVA `0x0798` tests context flag `0x08`; it returns the context pointer itself when that flag is set, otherwise returns NULL.
+- The writer then emits the selected DWORD in big-endian byte order to logical selectors `0x42, 0x43, 0x44, 0x45), each with mask `0xFF`, using direct helper `0x0E38`. The selector dispatcher maps these to physical CMOS indexes `0xC2–0xC5).
+
+The call at `0x0617` occurs after the entrypoint has tested flags `0x08` and `0x02), and only continues down the normal path when both tests are false. However, the optional callback at RVA `0x1645` may run between that test and the `+0xB6` call when flags `0x10` and `0x10000` are set; it performs additional state/checksum work and updates context flags. Therefore the initial clear test alone is not sufficient to prove that flag `0x08` remains clear at the moment of the write.
+
+**Confirmed (static):** the normal PEI caller passes NULL; the writer obtains its fallback from context method `+0x24`; that method returns either the context pointer or NULL according to flag `0x08`; and the resulting DWORD is serialized big-endian into selectors `0x42–0x45).
+
+**Not yet established:** whether flag `0x08` is set by the conditional RVA `0x1645` path before the write, and hence whether the concrete write on a given boot is four zero bytes or the context pointer. Do not state that the stored value is always zero or always a pointer without resolving this flag transition or observing the runtime CMOS bytes.
+
+The reader at RVA `0x09E2` reads selectors `0x42–0x45` in ascending order and folds each byte as `value = (value << 8) | byte`, reconstructing the same big-endian DWORD. It writes the DWORD to the caller's output pointer. No indirect call to `+0xBA` was found in the reviewed CmosPei disassembly; its runtime use remains unknown.

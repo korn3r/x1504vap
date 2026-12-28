@@ -6314,3 +6314,40 @@ Constructor 0xFFCF2B37 binds method +0xB6 to 0xFFCF2A26. The publication path in
 ### Updated static publication condition
 
 The code path first requires all of `0x80000`, `0x20000`, `0x10`, and `0x10000`; if all pass, it invokes +0x9A. It then invokes +0xB6(0) regardless of whether that first group passed. It next requires `(flags & 0x1080) != 0`, `0x80000` set, and `0x40000` set. If those pass, it invokes +0x9A again, calls +0x88(8), and proceeds to the InstallPpi callback. This is a static control-flow description; actual flag values and runtime publication remain unobserved.
+
+
+## Four-byte record write path and incremental checksum maintenance (2026-12-28)
+
+### Confirmed selector routing for record selectors 0x42–0x45
+
+The object setup routine at 0xFFCF25DC initializes:
+
+- object +0x7C -> selector list at 0xFFCF3F80, count +0x80 = 0xAF (175 WORD entries);
+- object +0x82 -> selector list at 0xFFCF40E0, count +0x86 = 4 WORD entries.
+
+The second list is the four special selectors 0x42, 0x43, 0x44, 0x45. The membership helper 0xFFCF354B searches both lists (skipping sentinel index 0). Thus the four-byte record written by method +0xB6 is explicitly included in the checksum-tracked selector set through the +0x82 list.
+
+### Generic masked-write helper 0xFFCF2EE8
+
+Arguments: ECX=object/context, EDX=direction (1=read, otherwise write), stack arguments=logical selector, bit mask, byte pointer. It:
+
+1. Reads the current byte through backend helper 0xFFCF2E10.
+2. For writes, merges the supplied byte with the old value using the mask: `(old & ~mask) | (input & mask)`.
+3. If transient flag 0x400 is clear, calls 0xFFCF35A6 to adjust the in-memory checksum delta for selectors in either tracked list.
+4. Writes the merged byte through 0xFFCF2E10.
+5. If flag 0x400 is clear and flag 0x100 is set, brackets helper 0xFFCF33F3 with flag 0x400 so the adjusted checksum is written to logical selectors 0x8208 and 0x8200 without recursively triggering another incremental adjustment.
+
+The backend helper 0xFFCF2E10 searches the compact selector/port table at object +0xD6. In this firmware, selectors 0x42–0x45 are in the 0x00–0x7F range and are handled by callback 0xFFCF2E? / the lower-bank CMOS helper path; that callback ORs bit 7 before selecting CMOS through ports 0x70/0x71. Therefore these logical selectors map to physical CMOS indexes 0xC2–0xC5. (The callback target is RVA 0x1A1A / VA 0xFFCF3ACA.)
+
+### Incremental checksum helper 0xFFCF35A6
+
+- Calls membership helper 0xFFCF354B for the selector.
+- If the selector is in either tracked list, reads the current checksum reference via 0xFFCF33C9 (logical selectors 0x8200 and 0x8208), adds `new_byte - old_byte` to the in-memory 16-bit checksum accumulator, and sets flag 0x100.
+- If the selector is not tracked, clears flag 0x100.
+- It does not itself write the reference; 0xFFCF2EE8 notices flag 0x100 and invokes 0xFFCF33F3 to commit the adjusted checksum.
+
+### Consequence for method +0xB6
+
+Method +0xB6 (`0xFFCF2A26`) writes the four-byte value to selectors 0x42–0x45 using mask 0xFF and direction 0. Because all four selectors are members of the +0x82 checksum list, each byte write takes the tracked-selector path: adjust the in-memory checksum by the byte delta, write the CMOS byte, then update the two-byte checksum reference through selectors 0x8208/0x8200. This occurs with flag 0x400 clear during the ordinary +0xB6 call. It is distinct from +0x9A bulk synchronization, which sets 0x400 while writing and therefore suppresses per-byte incremental updates; +0x9A recomputes and writes the checksum after its bulk pass.
+
+**Confirmed (static):** the four-byte record is not an untracked side channel; its writes participate in the driver's checksum-maintenance mechanism. **Unknown:** runtime checksum values, whether writes succeed on a live boot, and the semantic meaning of the record value (the earlier finding that the stored value is a stack address remains the static call-site interpretation).

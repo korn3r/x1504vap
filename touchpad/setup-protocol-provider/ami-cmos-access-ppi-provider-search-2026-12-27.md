@@ -8984,3 +8984,43 @@ Evidence:
 - **Confirmed (static):** `0x6818` is a distinct selected backend pointer; higher-offset fallback calls use it.
 - **Confirmed (static):** BiosGuardServices' three-slot constructor layout matches the optional-protocol consumer calls in FlashDriverSmm.
 - **Unknown:** runtime lookup success and exact semantic names/contracts for methods `0x2110`, `0x21DC`, and `0x1D34`.
+
+
+## BiosGuardServices method 0x1D34: SMM AP rendezvous and port 0x1854 (2026-12-29)
+
+Target module: PE32+ SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`. This is the third installed interface method (`interface+0x10 -> 0x1D34`).
+
+### FlashDriver caller contract
+
+In FlashDriverSmm wrapper `0x2A18`, after the optional interface method at `+0x00) succeeds, the caller invokes slot `+0x10` at `0x2AE4` with `RCX=0x6808` (interface pointer) and `RDX=0`. It may retry the preceding method and call `+0x10` again. Wrapper `0x2820` also invokes slot `+0x10` at `0x2910` / `0x2937`. In these observed paths the second argument is zero.
+
+### Method 0x1D34
+
+- Saves interface pointer from `RCX`; takes `DL) as a mode/flag byte; initializes `[interface+0x48]` to `0xFFFF`.
+- Resets/updates global state associated with the record table rooted at `0x18920`.
+- Reads I/O port `0x1854), tests bit 14 and then bit 12, and may write back a value masked with `0xFFBF3FFF`.
+- Iterates CPU indices up to the SMST processor count, skips the current CPU, and calls the SMST function at offset `+0x70` with procedure `0x1BBC`, CPU index, and argument `interface-0x10` (containing object base).
+- This call shape matches `EFI_SMM_SYSTEM_TABLE2.SmmStartupThisAp`; `0x1BBC` is consequently an SMM AP callback.
+- If the port-state branch set a flag, it performs another port `0x1854` read/modify/write sequence: OR `0xE000`, conditionally set bit 22, clear selected low bits with `0xFFFFFC07`, OR `0x7`, write, then set bit 31 and write again.
+- Waits for global state byte `0x188C0` to leave a transient state, validates `[interface+0x48]` against a small accepted-value set, stores it at `0x188C8), resets the global record buffer/counters, and returns an EFI-style status.
+- A nonzero `DL` follows a separate branch; FlashDriver's observed calls use `DL=0`.
+
+### AP callback 0x1BBC
+
+- Reads MSR `0x1B`, tests original bit 8.
+- Uses atomic operations on global counter `0x188B0` and state byte `0x188C0` to coordinate SMM CPUs.
+- In one branch, writes object pointer `object+0x28` to MSR `0x115`, writes zero to MSR `0x116`, reads MSR `0x115) back, and stores the result at `object+0x58`.
+- The alternate branch polls the CPU count/counter with bounded retry logic (up to 100 iterations) and transitions the shared state byte.
+- This confirms an SMM multiprocessor synchronization mechanism involving MSRs `0x1B`, `0x115`, and `0x116`. The architectural/platform-specific meaning of MSRs `0x115` and `0x116` is not established by this disassembly alone.
+
+### Port 0x80 side path
+
+When the state byte equals `4`, method `0x1D34` writes `0x0B21` or `0x0B20` to I/O port `0x80` and calls helper `0x23F4`. Treat this only as an observed diagnostic/status side path; no POST-code or BIOS Guard interpretation is established.
+
+### Evidence classification
+
+- **Confirmed (static):** FlashDriver calls interface slot `+0x10` with `RDX=0` after the optional protocol's preceding operations.
+- **Confirmed (static):** `0x1D34` dispatches `0x1BBC` to other CPUs through the SMST function at `+0x70), matching `SmmStartupThisAp` argument order.
+- **Confirmed (static):** callback `0x1BBC` reads MSR `0x1B` and writes/reads MSRs `0x115` and `0x116`; `0x1D34` performs read/modify/write operations on port `0x1854`.
+- **Inferred:** the method is a multiprocessor SMM rendezvous/state-management finalization step following the first two interface methods.
+- **Unknown:** semantic names for port `0x1854` and MSRs `0x115/0x116), exact hardware state represented by `[interface+0x48]`, and runtime success on X1504VAP.

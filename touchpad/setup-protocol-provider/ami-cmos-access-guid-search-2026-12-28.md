@@ -278,3 +278,27 @@ Full CmosDxe disassembly maps several context entries:
 - AsusSetupReserveVariableItem calls interface method `+0x20` and tests bits `0x04` and `0x20` in output byte `+4). Exact semantic names for these bits remain unknown.
 
 The full method map and evidence boundaries are documented in [CmosDxe AMI CMOS Access interface method map](cmosdxe-ami-cmos-interface-method-map-2026-12-28.md).
+
+
+## PsrSetup extraction check (2026-12-28)
+
+The user searched both extraction roots used for the full-disassembly generation:
+
+- `/home/u/code/x1504vap315-all-extract`
+- `/home/u/code/x1504vap315-extracted/X1504VAP.315_extracted`
+
+Using `find "$ROOT" -type f -path '*/PsrSetup/*' -name body.bin` returned no paths in either root. Therefore PsrSetup is not available in these two extracted trees, and it was correctly absent from the generated full-disassembly set. Earlier PsrSetup references came from a separate candidate scan/output and should not be treated as evidence that its body is present in these roots. Do not fabricate or substitute another module with the same name. If PsrSetup analysis is still needed, locate its original extracted body in the relevant other firmware extraction/archive root first.
+
+## CmosDxe logical selector routing update (2026-12-28)
+
+The complete CmosDxe disassembly clarifies the high-selector path:
+
+- Interface method `+0x08` routes selectors `0x00–0x0E` through helper `0xF6C`; selectors `0x0F–0x0FFF` require context flag `0x80000); selectors `>=0x1000` are indexes into the WORD descriptor array at context `+0xCC) (count `+0xD4`) and are passed to `0x1350`.
+- Interface method `+0x10` uses the same descriptor array for selectors `>=0x1000), passing direction `0` to `0x1350).
+- Helper `0x1350` decodes each packed WORD descriptor: low 3 bits select a bit position, bits `[11:3]` provide a 9-bit logical selector, and high nibble participates in the write mask/width check. The exact high-nibble semantics remain to be confirmed against the descriptor array.
+- Helper `0x1268` checks context flags `0x2000`, `0x80000), and `0x8000), searches a second logical-selector table at context `+0xE0) (count `+0xE8)), and dispatches to either `0x104C` or `0x1150`.
+- `0x104C` is a port-backed read/modify/write path through `0xF6C`. `0x1150` is a context-buffer-backed path using the byte array at context `+0xD6), with indexes relative to `0x40`.
+
+**Confirmed (static):** the AMI CMOS Access implementation is not simply a flat CMOS-index API. It contains descriptor-indexed logical selectors and at least two backends (port-backed and context-buffer-backed). Exact selector-to-hardware meanings remain unknown.
+
+Detailed method/selector analysis: [CmosDxe AMI CMOS Access interface method map](cmosdxe-ami-cmos-interface-method-map-2026-12-28.md).

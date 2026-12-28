@@ -8294,3 +8294,50 @@ The data at `0x60B8` begins a separate QWORD pointer table: `0x2188`, `0x2220`, 
 - **Observed:** uninstall status is ignored; the accepted path returns `EFI_SUCCESS`.
 - **Strong inference:** this is a one-shot bootstrap/handoff protocol.
 - **Unknown:** structure/methods behind `0x6B40`, role of pointer table `0x60B8`, and runtime handoff execution.
+
+
+## FlashDriverSmm returned interface is a copied six-entry service table (2026-12-29)
+
+The full normalized disassembly was fetched directly from the repository at:
+
+FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm
+
+This resolves the previously unknown object at 0x6B40 and corrects the earlier description of 0x60B8 as merely an unrelated pointer table:
+
+- At 0x18E4, RDX=&0x60B8; at 0x18F3, RCX=&0x6B40; at 0x18FA, R8D=0x30; at 0x1900, the module calls 0x1180.
+- Helper 0x1180 is an overlap-safe memory-move implementation (REP MOVS with direction handling). Initialization copies exactly 0x30 bytes from 0x60B8 to 0x6B40.
+- The source at 0x60B8 contains six QWORD function addresses: 0x2188, 0x2220, 0x2294, 0x230C, 0x23B0, and 0x23E4. The returned object at 0x6B40 is therefore a runtime-populated six-entry function table, not a static all-zero data object. The earlier objdump zeroes at 0x6B40 are the uninitialized on-disk contents before this initialization copy.
+- The one-method interface at 0x60A0 still has only +0x00 -> 0x1844. Method 0x1844 returns the pointer to this copied six-entry table through its output argument, sets one-shot flag 0x67C8, and then attempts to uninstall the protocol identified by GUID 00FED7C6-AD32-4793-8194-D2D241A33F10.
+
+### Two additional protocol publications in initialization
+
+The full argument setup at 0x1905-0x1970 establishes two distinct publications of the interface table at 0x60B8 under GUID AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75:
+
+- At 0x1905-0x1922, the module loads table pointer 0x67E0, passes RCX=&stack_handle, RDX=&0x6000, R8D=0, R9=&0x60B8, and calls table slot +0x80. This table pointer is the Boot Services table; slot +0x80 matches EFI_BOOT_SERVICES.InstallProtocolInterface.
+- At 0x1928-0x194B, it loads 0x67F0 (the SMM System Table pointer), passes the same GUID 0x6000, interface type 0, and interface 0x60B8, then calls SMST slot +0xA8 (SmmInstallProtocolInterface).
+- GUID bytes at 0x6000 are ab 67 b8 ec f4 8d 2d 49 81 50 a7 fd 1b 9b 5a 75, decoding to AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75.
+- Separately, at 0x1958-0x1970, the module calls SMST SmmInstallProtocolInterface with GUID 00FED7C6-AD32-4793-8194-D2D241A33F10 and interface 0x60A0. This is the one-method handoff interface described above.
+
+The first GUID is therefore published as both a Boot Services protocol and an SMM protocol, each exposing the six-entry table at 0x60B8. The second GUID exposes the one-method SMM handoff interface at 0x60A0. The latter hands callers the copied six-entry table and attempts to remove its own SMM protocol after the first successful request.
+
+### Six returned service-table entries: observed behavior
+
+Static inspection of the six targets shows:
+
+- 0x2188: validates/enters a shared operation context through 0x4CC4 and 0x197C; when a global count is nonzero, searches records rooted at 0x6AA0. For a matching record and buffer length at least 0x2C, writes the FV signature _FVH at caller buffer offset +0x28. Calls common cleanup 0x4DA8.
+- 0x2220: takes address and length; requires nonzero length and both address offset relative to global base 0x6208 and length to be 4-KiB aligned. Calls 0x4CC4, 0x1FA0, and 0x1A0C, then cleanup 0x4DA8. Alignment failure returns EFI_UNSUPPORTED.
+- 0x2294: takes three arguments, rejects a zero second argument, then calls 0x4CC4, 0x2044, 0x1C0C, and 0x20CC, followed by cleanup.
+- 0x230C: like 0x2220, enforces 4-KiB alignment of address relative to 0x6208 and length; then calls 0x4CC4, 0x1FA0, 0x2044, 0x1EAC, and 0x20CC, followed by cleanup. Alignment failure returns EFI_UNSUPPORTED.
+- 0x23B0: after 0x4CC4 succeeds, increments global DWORD 0x60E8; on transition from zero to one calls 0x4780; then cleanup. This is consistent with a reference-counted acquire/activation path, but the public contract is unknown.
+- 0x23E4: after 0x4CC4 succeeds, decrements nonzero 0x60E8; on transition to zero calls 0x47D8. If the count reaches zero, it walks entries rooted at 0x6AA0, selects entries with nonzero byte at +0x0C, and calls 0x1C0C on a four-byte _FVH marker at the associated object address [entry_object+0x10]+0x28. It clears global count 0x67D0, calls 0x47D8, then common cleanup. This complements 0x23B0 and supports a reference-counted lifecycle interpretation.
+
+### Evidence status and remaining unknowns
+
+- Confirmed (static): FlashDriverSmm publishes AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75 as both a Boot Services protocol and an SMM protocol, each with interface table 0x60B8.
+- Confirmed (static): the six-entry table is copied from 0x60B8 to 0x6B40 during initialization; the one-shot interface at 0x60A0 returns 0x6B40 and attempts to uninstall itself.
+- Confirmed (static): the same module publishes 00FED7C6-AD32-4793-8194-D2D241A33F10 with the one-method interface at 0x60A0; NvramSmm locates this GUID and calls that method.
+- Observed: returned service methods include 4-KiB alignment checks, FV-signature writes, helper-driven range operations, and a counter-controlled activation/cleanup path.
+- Inferred: the one-shot protocol is a bootstrap mechanism for obtaining a longer-lived six-method FlashDriverSmm service table; 0x23B0/0x23E4 behave like acquire/release operations.
+- Unknown: exact method names/contracts, helper semantics for the flash/range operations, whether any method performs erase/program/read or commits NVRAM, and runtime protocol execution.
+
+This section supersedes the earlier statement that the object at 0x6B40 and the role of the table at 0x60B8 were unknown.

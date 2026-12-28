@@ -59,3 +59,25 @@ The user scanned all 530 unique executable PE32/TE bodies from both extracted fi
   - ManufactureDxeToolBin, PE32 body offset/RVA `0x21D0`, SHA-256 `ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e`.
 
 The first GUID has no other executable-body occurrence. The second GUID has exactly one additional module-level occurrence, in ManufactureDxeToolBin. This makes ManufactureDxeToolBin a candidate for further inspection, but the GUID occurrence alone does not establish a protocol notification subscription or any other semantic role. Next inspect code references to RVA `0x21D0` and nearby protocol-notification/installation calls.
+
+
+## Confirmed protocol-notification subscriber: ManufactureDxeToolBin (2026-12-28)
+
+The user uploaded disassembly output for `ManufactureDxeToolBin` (PE32 image body SHA-256 `ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e`). The GUID at RVA `0x21D0` is `5481B4A0-A44A-42B2-AED3-07EA4852B960`.
+
+At RVA `0xD3F–0xD46`:
+- `RCX` is loaded with address `0x21D0` (protocol GUID).
+- `RDX` is loaded from global `0x3188` (event handle).
+- `R8` is loaded with address `0x3150` (registration output).
+- The call is through Boot Services slot `+0xA8`, `RegisterProtocolNotify`.
+
+The event is created immediately before this at RVA `0xD06–0xD22` using Boot Services slot `+0x50` (`CreateEvent`). Its notify function is the internal routine at RVA `0xC54` (loaded into `R8` by an earlier `lea`); event type is `0x200` (`EVT_NOTIFY_SIGNAL`). Therefore, **Confirmed static:** ManufactureDxeToolBin registers an event notification for installation of protocol GUID `5481B4A0-A44A-42B2-AED3-07EA4852B960`.
+
+Cross-module correlation:
+- `AsusSetupDxeVariableItem` RVA `0x442` calls its helper with GUID at RVA `0x8D0`, whose bytes decode to `5481B4A0-A44A-42B2-AED3-07EA4852B960`.
+- That helper calls `InstallProtocolInterface` (Boot Services `+0x80`) with interface type 0 and NULL interface, then calls `UninstallProtocolInterface` (slot `+0x90`) on the returned handle.
+- Thus the two modules are statically linked by a protocol-installation notification path. The exact higher-level purpose is not yet known.
+
+The notification callback at RVA `0xC54` begins by calling Boot Services slot `+0x70` (`CloseEvent`), then performs an install/uninstall sequence for a different GUID at RVA `0x21E0`. This appears to make the notification one-shot and relay the event through another protocol-installation pulse; confirm exact callback arguments and the second GUID's consumers in the next pass. Do not infer the semantic meaning of either private GUID from this behavior alone.
+
+Negative result retained: `642F2583-64DA-45A7-9B04-09BA5B9A6900` had no occurrence in the 530 unique executable bodies scanned.

@@ -1129,3 +1129,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **Protocol lookup refinement:** GUID at `0xA190` is confirmed as `EFI_ACPI_TABLE_PROTOCOL` (`FFE06BDD-6107-46A6-7BB2-5A9C7EC5275C`). PiSmmCore locates it and calls `InstallAcpiTable` for a 0x48-byte table with signature `UEFI`, containing a pointer to the internal state object. The callback `0x7CA8` is registered separately through a caller-supplied dispatch interface with context `0xD9`; that interface's GUID is still unknown. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**Confirmed Software SMI registration:** PiSmmCore registers a protocol notification for `EFI_SMM_SW_DISPATCH2_PROTOCOL` (`18A3C6DC-5EEA-48C8-A1C1-B53389F98999`). Its notification callback `0x7EA8` receives the interface and registers handler `0x7CA8` with `SwSmiInputValue=0xD9`. Thus `0x7CA8` is the handler for Software SMI `0xD9` (static evidence; runtime firing not yet observed). The handler's separate `SmiManage` call still needs data-flow tracing. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

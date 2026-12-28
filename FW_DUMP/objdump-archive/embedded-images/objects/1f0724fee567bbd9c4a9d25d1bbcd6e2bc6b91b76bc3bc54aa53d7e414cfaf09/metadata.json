@@ -1,0 +1,85 @@
+{
+  "sha256": "1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09",
+  "size": 27944,
+  "format": "TE",
+  "source_path": "17 -- FV_BB1_BACKUP",
+  "source_offset": 53748,
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 448,
+    "adjustment": 408,
+    "entry_point": 928,
+    "base_of_code": 576,
+    "image_base": 4294758492,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 24679,
+        "virtual_address": 576,
+        "raw_size": 24704,
+        "raw_pointer": 576,
+        "file_offset": 168,
+        "valid": true,
+        "disassembly_address": 4294759068
+      },
+      {
+        "name": ".data",
+        "virtual_size": 2368,
+        "virtual_address": 25280,
+        "raw_size": 2368,
+        "raw_pointer": 25280,
+        "file_offset": 24872,
+        "valid": true,
+        "disassembly_address": 4294783772
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 684,
+        "virtual_address": 27648,
+        "raw_size": 704,
+        "raw_pointer": 27648,
+        "file_offset": 27240,
+        "valid": true,
+        "disassembly_address": 4294786140
+      }
+    ]
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "virtual_size": 24679,
+      "virtual_address": 576,
+      "raw_size": 24704,
+      "raw_pointer": 576,
+      "file_offset": 168,
+      "valid": true,
+      "disassembly_address": 4294759068
+    },
+    {
+      "name": ".data",
+      "virtual_size": 2368,
+      "virtual_address": 25280,
+      "raw_size": 2368,
+      "raw_pointer": 25280,
+      "file_offset": 24872,
+      "valid": true,
+      "disassembly_address": 4294783772
+    },
+    {
+      "name": ".reloc",
+      "virtual_size": 684,
+      "virtual_address": 27648,
+      "raw_size": 704,
+      "raw_pointer": 27648,
+      "file_offset": 27240,
+      "valid": true,
+      "disassembly_address": 4294786140
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

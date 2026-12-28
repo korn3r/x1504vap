@@ -1,0 +1,50 @@
+{
+  "sha256": "d03389e875db584df473a482c6bafe05d52d0665121d86a09779b2e937eb9dd4",
+  "size": 8352,
+  "format": "PE",
+  "source_path": "07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/body.bin",
+  "source_offset": 80,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 176,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 932,
+    "image_base": 0,
+    "entry_point_va": 932
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 640,
+      "raw_size": 5600
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 6240,
+      "raw_size": 1760
+    },
+    {
+      "name": "",
+      "raw_pointer": 8000,
+      "raw_size": 160
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 8160,
+      "raw_size": 160
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 8320,
+      "raw_size": 32
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

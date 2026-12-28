@@ -1,0 +1,1239 @@
+
+==================================================
+SHA256: 23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa
+==================================================
+--- PE headers and imports ---
+objdump: FW_DUMP/objdump-archive/embedded-images/objects/23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa/image.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: FW_DUMP/objdump-archive/embedded-images/objects/23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa/image.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+FW_DUMP/objdump-archive/embedded-images/objects/23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa/image.bin:     формат файла pei-x86-64
+
+Характеристики 0x2022
+	executable
+	large address aware
+	DLL
+
+Time/Date		Thu Jan  1 03:00:00 1970
+Magic			020b	(PE32+)
+MajorLinkerVersion	14
+MinorLinkerVersion	0
+SizeOfCode		0000000000007000
+SizeOfInitializedData	0000000000002000
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	0000000000001000
+BaseOfCode		0000000000001000
+ImageBase		0000000000000000
+SectionAlignment	00001000
+FileAlignment		00001000
+MajorOSystemVersion	0
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	1
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		0000a000
+SizeOfHeaders		00001000
+CheckSum		00000000
+Subsystem		0000000b	(EFI boot service driver)
+DllCharacteristics	00000000
+SizeOfStackReserve	0000000000004000
+SizeOfStackCommit	0000000000004000
+SizeOfHeapReserve	0000000000010000
+SizeOfHeapCommit	0000000000010000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000000000 00000000 Import Directory [parts of .idata]
+Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]
+Entry 3 00000000000080a8 00000330 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 0000000000009000 0000001c Base Relocation Directory [.reloc]
+Entry 6 00000000000085d0 0000001c Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 0000000000000000 00000000 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+
+Начало перемещений в PE-файле (обработан раздел .reloc)
+
+Виртуальный адрес: 00001000 Размер блока 12 (0xc) Число местоположений 2
+	перемещение    0 смещение  2cd [12cd] DIR64
+	перемещение    1 смещение    0 [1000] ABSOLUTE
+
+Виртуальный адрес: 00008000 Размер блока 16 (0x10) Число местоположений 4
+	перемещение    0 смещение   28 [8028] DIR64
+	перемещение    1 смещение   40 [8040] DIR64
+	перемещение    2 смещение   a0 [80a0] DIR64
+	перемещение    3 смещение    0 [8000] ABSOLUTE
+
+В .data имеется отладочный каталог по адресу 0x85d0
+
+Тип                Размер     Rva      Смещение
+ 13         CoffGrp 00000090 000085ec 000085ec
+
+--- ASCII strings ---
+!This program cannot be run in DOS mode.
+Rich
+.text
+h.data
+.reloc
+ PSQR1
+ZY[gH
+$$PQR
+ZYXH
+$AWAVAUATASARAQAPWVUUSRQPH
+AWAVAUATASARAQAPP
+E8PH
+XXXX
+E8_^H
+E0[ZYXAXAYAZA[A\A]A^A_H
+SUWVATAUAVAWH
+XA_A^A]A\^_][
+SUWVATAUAVAWH
+XA_A^A]A\^_][
+\$0H
+VWAVH
+D$`D
+L$PH
+D$RH
+T$2H;
+D$0H
+D$03
+\$Bf
+D$@D
+tcE3
+f+|$B
+L$`H3
+\$pI
+A^_^
+WATAUAVAWH
+HCCSH
+\$PH
+l$XH
+t$`H
+ A_A^A]A\_
+t$ WATAUAVAWH
+uqE3
+|$ E3
+T$`A
+#T$`;
+\$hH
+l$pH
+t$xH
+0A_A^A]A\_
+D$@H
+\$0H
+w-I;
+PpH;
+I;Xpr	H
+OpH;
+\$0H
+l$8H
+t$@H
+x ATAVAWH
+~xL+
+~pL+
+\$@H
+l$HH
+t$PH
+|$XH
+ A_A^A\
+L$ A
+wwH;
+H;D$ r
+H;D$(s
+t$ WH
+D$0H
+D$ H;
+L$ H
+T$(H
+T$(H;
+T$ H
+L$0H3
+\$PH
+l$`H
+t$hH
+t$ WATAVH
+D$0A
+D$ H;
+L$ H
+T$(H
+|$(Ds4I
+D$(D
+T$ H
+D$(D
+T$ H
+L$0H3
+\$`H
+l$pH
+t$xH
+@A^A\_
+x ATAVAWH
+\$@H
+l$HH
+t$PH
+ A_A^A\
+UVWATAUAVAWH
+T$pH
+D$xE3
+D$ 3
+0A_A^A]A\_^]
+\$0H
+H AVH
+T$HH
+T$H3
+u:H;
+\$0H
+t$8H
+|$@H
+\$@H
+l$HH
+t$PH
+x AVH
+\$@H
+l$HH
+t$PH
+|$XH
+USVWATAUAVAWH
+\$0L
+|$(H
+D$ A
+\$0L
+t$(H
+\$0H
+t$(H
+\$0H
+|$(H
+hA_A^A]A\_^[]
+x AVH
+\$0H
+l$8H
+t$@H
+|$HH
+{ AUAVAWH
+L$8H3
+\$`H
+l$hH
+t$pH
+|$xH
+@A_A^A]
+UVWATAUAVAWH
+L$xH
+D$ H
+At	3
+At	3
+\$pH
+0A_A^A]A\_^]
+VWAVH
+\$HH
+l$PH
+ A^_^
+x AVH
+l$8H
+\$0H
+t$@H
+|$HH
+x AVH
+\$0H
+l$8H
+t$@H
+|$HH
+t$ WATAUAVAWH
+D$`H
+kPI;
+D$`H
+\$PH
+l$XH
+t$hH
+ A_A^A]A\_
+WAVAWH
+u H;
+\$@H
+l$HH
+t$PH
+ A_A^_
+x AVH
+\$0H
+l$8H
+t$@H
+|$HH
+wjt"
+T$PE3
+l$0H
+t$8H
+|$@H
+H;D$Pu
+D$PH
+@SUVWAVH
+L$ I
+L$ H
+L$ H
+T$ H
+A^_^][
+@SVWH
+L$ H
+L$ H
+T$ H
+UVWATAUAVAWH
+d$ L
+d$ L
+d$ L
+|$ L
+d$ L
+l$ L
+L$1H
+|$ L
+l$ L
+L$0H
+|$ L
+L$8H
+fA9E
+8\$0
+d$ L
+d$ L
+d$ L
+d$ L
+\$8A
+L$8I
+L$8K
+L$8L
+D$ I
+L$0H
+D$8H
+A_A^A]A\_^]
+UVWATAUAVAWH
+L$hA
+}oH;KhtRL
+;Cxt
+H;KptJH
+D9L;
+rEfD;
+H;D;
+A_A^A]A\_^]
+x UATAUAVAWH
+|$@A
+SMM_INFOH9
+|$(L
+L$pL
+d$ I
+E`H;
+D$PH
+M8E3
+D8}(A
+SCTHD
+D$pH
+D$pL
+D$PH
+D$tH
+L$Pf
+D$@H
+L$`H
+D$pI
+E`H;
+D$@A
+D$@A
+D$PH
+D$0L
+D$@H
+D$(L
+D$pH
+|$@3
+D$PA
+A_A^A]A\]
+D$HH
+D$HH
+|$HH
+\$`H
+|$H3
+\$ A
+\$@H
+\$ UVWAVAWH
+D$0H
+u09{
+D$ I
+|$ H
+|$(A
+D$$H;
+L$0H3
+@A_A^_^]
+\$ UVWH
+D$0A
+L$ A
+D$(H
+T$ 3
+l$$3
+|$,D
+D$(H
+L$0H3
+\$xH
+@_^]
+@SUVWAVH
+ A^_^][
+t$ WH
+D$@E3
+L$ A
+D$,H
+t$$D
+D$,H
+L$@H3
+\$pH
+t$xH
+t$ WH
+\$$H;
+\$$D
+T$ H
+\$0H
+D$ H
+L$ f
+T$@D
+@fD;
+\$HH
+@SUVWAVH
+L$ H
+T$ H
+A^_^][
+D$0L
+D$8E
+L$ L
+D$ H
+T$(I
+D$0H
+L$8H3
+@USVWATAUAVAWH
+}oL;
+I#>I#
+4?H;
+KPH;
+KXH;
+K`H;
+K(H;
+K(H;
+ChH;
+KHH;
+KPH;
+KXH;
+K`H;
+I#>I#
+A_A^A]A\_^[]
+UVWATAUAVAWH
+O4H+
+tfE3
+A_A^A]A\_^]
+\$0H
+T$03
+D$0H
+T$0H
+t<H+
+'s%M
+D$0H
+D$0H
+D$0H
+D$0H
+D$0L
+D$0H
+D$0L
+D$0H#
+D$0H#
+\$83
+l$@H
+WAVAWH
+_hH;
+l$HH
+t$PH
+ A_A^_
+WAVAWH
+U@I+
+ tKv
+\$@H
+l$HH
+t$PH
+ A_A^_
+t$ WATAUAVAWH
+l$ D
+t$$D
+|$(D
+d$,D
+D$4H
+L$`I
+\$XD
+$$E3
+d$,E
+t$$D
+\$<L
+\$XD
+l$<H
+D$HL
+D$@H
+D$P0
+D$@3
+L$HD#
+L$HA
+D$@I
+|$(A
+T$`E
+D$4D
+l$ D
+t$$D
+|$(D
+d$,D
+D$4M
+A_A^A]A\_
+x AVH
+\$0I
+l$8H
+t$@H
+|$HH
+D$0H
+D$8H
+D$8H
+D$8H
+@ @"@
+H H"H$H&H(H*H.H
+h h"h$h&h
+vRQ>
+8STs
+LwH'
+GCTL
+.text
+.text$mn
+.data
+.pdata
+.rdata
+.rdata$zzzdbg
+.xdata
+.bss
+--- UTF-16LE strings ---
+
+==================================================
+SHA256: cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d
+==================================================
+--- PE headers and imports ---
+objdump: FW_DUMP/objdump-archive/embedded-images/objects/cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d/image.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: FW_DUMP/objdump-archive/embedded-images/objects/cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d/image.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+FW_DUMP/objdump-archive/embedded-images/objects/cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d/image.bin:     формат файла pei-x86-64
+
+Характеристики 0x2022
+	executable
+	large address aware
+	DLL
+
+Time/Date		Thu Jan  1 03:00:00 1970
+Magic			020b	(PE32+)
+MajorLinkerVersion	14
+MinorLinkerVersion	0
+SizeOfCode		0000000000000660
+SizeOfInitializedData	0000000000000280
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	0000000000000350
+BaseOfCode		0000000000000260
+ImageBase		0000000000000000
+SectionAlignment	00000020
+FileAlignment		00000020
+MajorOSystemVersion	0
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	0
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00000b40
+SizeOfHeaders		00000260
+CheckSum		00000000
+Subsystem		0000000b	(EFI boot service driver)
+DllCharacteristics	00000000
+SizeOfStackReserve	0000000000000000
+SizeOfStackCommit	0000000000000000
+SizeOfHeapReserve	0000000000000000
+SizeOfHeapCommit	0000000000000000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000000000 00000000 Import Directory [parts of .idata]
+Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]
+Entry 3 0000000000000000 00000000 Exception Directory [.pdata]
+Entry 4 0000000000000b40 000005c0 Security Directory
+Entry 5 0000000000000000 00000000 Base Relocation Directory [.reloc]
+Entry 6 0000000000000930 0000001c Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 0000000000000000 00000000 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+В .data имеется отладочный каталог по адресу 0x930
+
+Тип                Размер     Rva      Смещение
+  0         Unknown 00000000 00000000 00000000
+
+--- ASCII strings ---
+.text
+h.data
+B.xdata
+BVWH
+sHH1
+WQH1
+\$HH
+|$PH
+\$0H
+.naL
+D$ H
+D$ H
+e{|/H
+D$ H
+D$ H
+D$8H
+D$8H
+\$`I
+D$ H
+D$ L
+\$@H
+l$HH
+t$PH
+\$0M
+WSQH
+WSQH
+WVSf
+--- UTF-16LE strings ---
+FORCED_NETWORK_FLAG
+AUTOPILOT_MARKER
+
+==================================================
+SHA256: db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01
+==================================================
+--- PE headers and imports ---
+objdump: FW_DUMP/objdump-archive/embedded-images/objects/db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01/image.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: FW_DUMP/objdump-archive/embedded-images/objects/db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01/image.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+FW_DUMP/objdump-archive/embedded-images/objects/db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01/image.bin:     формат файла pei-x86-64
+
+Характеристики 0x2022
+	executable
+	large address aware
+	DLL
+
+Time/Date		Thu Jan  1 03:00:00 1970
+Magic			020b	(PE32+)
+MajorLinkerVersion	9
+MinorLinkerVersion	0
+SizeOfCode		0000000000007060
+SizeOfInitializedData	0000000000002700
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	00000000000002a0
+BaseOfCode		00000000000002a0
+ImageBase		0000000000000000
+SectionAlignment	00000020
+FileAlignment		00000020
+MajorOSystemVersion	0
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	0
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00009a00
+SizeOfHeaders		000002a0
+CheckSum		00000000
+Subsystem		0000000b	(EFI boot service driver)
+DllCharacteristics	00000000
+SizeOfStackReserve	0000000000000000
+SizeOfStackCommit	0000000000000000
+SizeOfHeapReserve	0000000000000000
+SizeOfHeapCommit	0000000000000000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000000000 00000000 Import Directory [parts of .idata]
+Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]
+Entry 3 0000000000000000 00000000 Exception Directory [.pdata]
+Entry 4 0000000000009a00 000005c0 Security Directory
+Entry 5 00000000000099e0 00000018 Base Relocation Directory [.reloc]
+Entry 6 0000000000000000 00000000 Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 0000000000000000 00000000 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+
+Начало перемещений в PE-файле (обработан раздел .reloc)
+
+Виртуальный адрес: 00007000 Размер блока 24 (0x18) Число местоположений 8
+	перемещение    0 смещение  a60 [7a60] DIR64
+	перемещение    1 смещение  a68 [7a68] DIR64
+	перемещение    2 смещение  a70 [7a70] DIR64
+	перемещение    3 смещение  a78 [7a78] DIR64
+	перемещение    4 смещение  a80 [7a80] DIR64
+	перемещение    5 смещение  a88 [7a88] DIR64
+	перемещение    6 смещение  a90 [7a90] DIR64
+	перемещение    7 смещение    0 [7000] ABSOLUTE
+
+--- ASCII strings ---
+.text
+h.data
+B.xdata
+B.reloc
+L$0E3
+t$ H
+D$8H
+l$8A
+|$8H
+\$0H
+l$@H
+t$HH
+|$ H
+T$0A
+S	t.H
+\$PH
+l$XH
+t$`H
+T$0A
+L$03
+S(E3
+T$0H
+L$@E3
+t:Mk
+VATAUAVAWH
+@8-cq
+|$pE
+D$0H
+D$ H
+L$8H
+|$pH
+\$xH
+@A_A^A]A\^
+t$ WATAUH
+D$@H
+\$@H
+\$HH
+l$PH
+t$XH
+ A]A\_
+SVAVH
+L$PL
+\$P3
+A^^[
+D$PH
+L$PH
+D$p3
+D$@L
+L$XL
+D$HH
+D$ H
+D$pH
+D$HA
+D$XH
+L$HI
+D$`H
+L$XD
+D$ H
+D$`I
+L9l$X
+L$HD
+D$0H
+D$hI
+D$ H
+D$`H
+L$hH
+D$HA
+A^^[
+y(_FVH
+{(_FVH
+@VWH
+\$@H
+l$HL
+d$PD
+l$ A
+d$PH
+l$HH
+\$@L
+l$ H
+|$ ATAUAVH
+D8fyH
+\$@H
+l$HH
+t$PH
+|$XH
+ A^A]A\
+\$`L
+t$hH
+L$PA
+L$XA
+D$V@
+D$ H
+L$TL
+D$RH
+\$^H
+D$\L
+\$0H
+D$(H
+D$ZH
+D$ H
+\$PfD9\$Xu:
+D$Rf9D$Zu.
+D$Tf9D$\u"
+D$Vf9D$^u
+|$@H
+t$hH
+D$&H
+D$,*
+D$.^
+D$/xI
+L$0A
+D$<ASF
+L$0H
+T$PH
+L$PHc
+L$0H
+T$pH
+L$pH
+D$eH
+D$0H
+D$0H
+L$@3
+\$ H
+L$@3
+L$@3
+\$ H
+T$8L
+SUVWH
+H9\$x
+d$pL
+l$@A
+T$0H
+D$0(s*
+d$4fD
+D$9K@
+D$=>
+D$?;
+H;\$xr
+l$@L
+d$pH
+H_^][
+VWATAUAVH
+L$0D
+L$8A
+\$PI
+A^A]A\_^
+D$@3
+D$`H
+L$@3
+D$pE3
+L$8H
+D$ H
+T$@A
+D$`H
+L$pH
+T$@E3
+D$xH
+T$0H
+L$@3
+WATAUAVAWH
+D$0I
+D$09
+D8mxtrL
+L$4D
+;}ts
+u2E3
+CuA9
+l$pH
+\$xH
+@A_A^A]A\_
+\$0H
+\$0H
+t$8H
+t$8H
+\$0H
+t$8H
+\$@H
+l$HH
+t$PI
+t$ ATAUAVH
+\$`H
+D$0H
+D$ H
+L$8H
+|$hH
+\$`H
+l$pH
+t$xH
+@A^A]A\
+VATAUAVAWH
+@8-HM
+\$pH
+D$0H
+D$ H
+L$8H
+|$xH
+\$pH
+@A_A^A]A\^
+\$0H
+t$8H
+\$@H
+l$HH
+t$PH
+t$ WATAUAVAWH
+L9==J
+u[E8
+u	E8
+L$ A
+D$,ASF
+L$ H
+T$@H
+T$ L
+D$`H
+D9=1H
+L$ H
+A_A^A]A\_
+WATAUAVAWH
+L$ A
+D$,ASF
+L$ H
+T$@H
+T$ L
+D$`H
+L$`H
+L$ L
+A_A^A]A\_
+WATAUAVAWH
+L$ A
+D$,ASF
+L$ H
+T$@H
+T$ L
+D$`H
+L$`H
+L$ L
+A_A^A]A\_
+@UVWH
+@85U>
+@8px
+\$`H
+d$8D
+l$0L
+t$(D
+|$ D
+L$`H
+l$0D
+d$8D
+t$(D
+@_^]
+D$	=f
+$t8H
+D$	=f
+$t8H
+L$ A
+L$ D
+\$,I
+L$8A
+L$,A
+L$4A
+L$0A
+L$$A
+L$ A
+\$0H
+t$8H
+OFBD
+\$0A
+t$@A
+OFBD
+t$8H
+OFBDA
+\$0H
+VATAUH
+\$@H
+\$@H
+|$HH
+l$PH
+ A]A\^
+l$PH
+ A]A\^
+|$8H
+|$0H
+|$8E3
+l$P3
+L$ A
+9UEFIu
+l$ H
+D$8H
+D$,H
+D$4H
+D$0H
+D$$H
+D$ H
+L$8A
+L$,A
+L$4A
+L$0A
+L$$A
+L$ A
+D$$H
+\$XH
+t$`H
+u"I+
+D$8H
+D$,H
+D$4H
+D$0H
+D$$H
+D$ H
+L$8A
+L$,A
+L$4A
+L$0A
+L$$A
+L$ A
+\$XH
+t$`2
+SVAVAWH
+|$@E3
+|$@H
+D$XH
+D$ H
+L$PD
+L$PH;
+D$@H
+\$@E3
+\$@H
+D$HH
+|$HH
+|$HH
+T$XD
+L$PH
+L$ L
+l$`L
+hA_A^^[
+tLE2
+fffff
+l$ E3
+l$ H
+\$@H
+l$HL
+|$PH
+|$PH
+L$`M
+|$(H
+l$HH
+t$XH
+\$@L
+l$ H
+\$@L
+l$ H
+UVWH
+D$2J
+T$8H
+T$03
+D$xL
+D$(L
+t$ A
+L$xH
+\$pH
+P_^]
+AVAWH
+8A_A^
+l$ E3
+\$PH
+l$XH
+|$0L
+d$(H
+|$0H
+t$`H
+l$XH
+\$PL
+l$ H
+8A_A^
+|$ ATAUAWH
+<)/uyH
+/< t
+\$@H
+l$HH
+t$PH
+|$XH
+ A_A]A\
+SUWH
+t$XL
+d$PL
+l$HL
+t$@H
+|$8f
+<; u
+L$ +
+|$8L
+t$@L
+l$HL
+d$PH
+t$X3
+`_][
+OFBD
+\$0H
+\$0H
+@SATH
+(A\[
+t$Hu&H
+(A\[
+t$HH
+(A\[
+l$@3
+l$ H
+L$`L
+l$ t
+l$@H
+t$HH
+|$PH
+(A\[
+AUAWH
+l$ D8-P
+A_A]
+E83u
+l?3I
+|$ D
+E83u
+ u9H
+D90tBH
+D85L
+L$(A
+D$4ASF
+D95*
+L$(H
+T$@H
+L$@Hc
+L$(H
+T$`H
+L$`Hc
+D85)
+A_A]
+\$0H
+t$8H
+|$ ATAUAVH
+\$@H
+l$HH
+t$PH
+|$XI
+ A^A]A\
+WATAUAVAWH
+@8=9
+\$`H
+l$hH
+t$pI
+0A_A^A]A\_
+UVATAUAVAWH
+L$0E3
+|$PE
+D$0E
+D$8H
+D$ H
+L$@H
+|$PH
+XA_A^A]A\^]
+\$0H
+t$8H
+\$0H
+t$8H
+\$0H
+t$8H
+\$0H
+t$83
+\$0H
+t$8H
+\$0H
+t$8H
+\$0H
+t$8H
+\$0H
+t$8H
+L$@3
+\$0H
+\$0H
+tVH;
+l$8H
+t$@H
+\$0H
+fD9I
+\$0H
+t$8H
+UWVSQI
+[^_]
+\$0M
+WSQH
+WSQH
+WVSf
+WQH1
+M"[N
+ir;2
+... DEBUG BUFFER OVERFLOW!!!
+EFI_LOAD_ERROR
+EFI_INVALID_PARAMETER
+EFI_UNSUPPORTED
+EFI_BAD_BUFFER_SIZE
+EFI_BUFFER_TOO_SMALL
+EFI_NOT_READY
+EFI_DEVICE_ERROR
+EFI_WRITE_PROTECTED
+EFI_OUT_OF_RESOURCES
+EFI_VOLUME_CORRUPTED
+EFI_VOLUME_FULL
+EFI_NO_MEDIA
+EFI_MEDIA_CHANGED
+EFI_NOT_FOUND
+EFI_ACCESS_DENIED
+EFI_NO_RESPONSE
+EFI_NO_MAPPING
+EFI_TIMEOUT
+EFI_NOT_STARTED
+EFI_ALREADY_STARTED
+EFI_ABORTED
+EFI_ICMP_ERROR
+EFI_TFTP_ERROR
+EFI_PROTOCOL_ERROR
+EFI_INCOMPATIBLE_VERSION
+EFI_SECURITY_VIOLATION
+EFI_CRC_ERROR
+EFI_END_OF_MEDIA
+EFI_UNDEFINED_29
+EFI_UNDEFINED_30
+EFI_END_OF_FILE
+EFI_INVALID_LANGUAGE
+EFI_COMPROMISED_DATA
+EFI_INTERRUPT_PENDING
+EFI_REQUEST_UNLOAD_IMAGE
+EFI_NOT_AVAILABLE_YET
+EFI_DBE_EOF
+EFI_DBE_BOF
+EFI_WARN_UNKNOWN_GLYPH
+EFI_WARN_DELETE_FAILURE
+EFI_WARN_WRITE_FAILURE
+EFI_WARN_BUFFER_TOO_SMALL
+EFI_WARN_INTERRUPT_SOURCE_PENDING
+EFI_WARN_INTERRUPT_SOURCE_QUIESCED
+Status Code
+ir;(
+W*fI
+_AMIPFAT
+G:IQ
+I0vN
+RBEPFTPRNFTPISHCPMCPIOMPTBTPDPHYNPHYSPHYPPHYPCHC$EZFLASH$EzflashInterface_250509S1
+08/08/2025
+ASUS
+--- UTF-16LE strings ---
+AsusEzflashStatus

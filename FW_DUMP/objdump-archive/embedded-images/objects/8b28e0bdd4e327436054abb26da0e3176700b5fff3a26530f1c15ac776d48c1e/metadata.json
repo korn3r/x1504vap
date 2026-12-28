@@ -1,0 +1,50 @@
+{
+  "sha256": "8b28e0bdd4e327436054abb26da0e3176700b5fff3a26530f1c15ac776d48c1e",
+  "size": 1888,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/16 MebxConfiguration/body.bin",
+  "source_offset": 64,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 176,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 768,
+    "image_base": 0,
+    "entry_point_va": 768
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 640,
+      "raw_size": 768
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 1408,
+      "raw_size": 352
+    },
+    {
+      "name": "",
+      "raw_pointer": 1760,
+      "raw_size": 64
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 1824,
+      "raw_size": 32
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 1856,
+      "raw_size": 32
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

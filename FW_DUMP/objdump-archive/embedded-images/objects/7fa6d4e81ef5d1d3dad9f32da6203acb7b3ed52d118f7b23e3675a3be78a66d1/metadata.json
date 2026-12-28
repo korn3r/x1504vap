@@ -1,0 +1,50 @@
+{
+  "sha256": "7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1",
+  "size": 414720,
+  "format": "PE",
+  "source_path": "07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/body.bin",
+  "source_offset": 100,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 216,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 5056,
+    "image_base": 0,
+    "entry_point_va": 5056
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 1024,
+      "raw_size": 256000
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 257024,
+      "raw_size": 140800
+    },
+    {
+      "name": "",
+      "raw_pointer": 397824,
+      "raw_size": 7168
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 404992,
+      "raw_size": 1536
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 406528,
+      "raw_size": 8192
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

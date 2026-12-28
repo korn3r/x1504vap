@@ -1,0 +1,55 @@
+{
+  "sha256": "9f2ad06a835b3ee588e716253cdc34b288d7bfb36d817a23e85b7aa0cb2c92bc",
+  "size": 51776,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/408 CpuDxe/body.bin",
+  "source_offset": 28,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 192,
+    "sections": 6,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 4532,
+    "image_base": 0,
+    "entry_point_va": 4532
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 704,
+      "raw_size": 43488
+    },
+    {
+      "name": ".rodata",
+      "raw_pointer": 44192,
+      "raw_size": 32
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 44224,
+      "raw_size": 4640
+    },
+    {
+      "name": "",
+      "raw_pointer": 48864,
+      "raw_size": 1408
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 50272,
+      "raw_size": 1376
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 51648,
+      "raw_size": 128
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

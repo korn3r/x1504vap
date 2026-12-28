@@ -1,0 +1,50 @@
+{
+  "sha256": "179c3be2008c884cb064cc96b94fccd23117e7b45ba8bf5ac51120af2096705f",
+  "size": 30208,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/220 ScsiDisk/body.bin",
+  "source_offset": 4,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 176,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 736,
+    "image_base": 0,
+    "entry_point_va": 736
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 640,
+      "raw_size": 27200
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 27840,
+      "raw_size": 736
+    },
+    {
+      "name": "",
+      "raw_pointer": 28576,
+      "raw_size": 768
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 29344,
+      "raw_size": 800
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 30144,
+      "raw_size": 64
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

@@ -1,0 +1,50 @@
+{
+  "sha256": "5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e",
+  "size": 60416,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/78 RemotePlatformErase/body.bin",
+  "source_offset": 64,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 176,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 1124,
+    "image_base": 0,
+    "entry_point_va": 1124
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 640,
+      "raw_size": 48352
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 48992,
+      "raw_size": 7840
+    },
+    {
+      "name": "",
+      "raw_pointer": 56832,
+      "raw_size": 1728
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 58560,
+      "raw_size": 1792
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 60352,
+      "raw_size": 64
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

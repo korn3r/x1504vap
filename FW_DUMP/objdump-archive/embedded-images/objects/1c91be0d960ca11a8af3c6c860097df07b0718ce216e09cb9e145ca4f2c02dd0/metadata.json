@@ -1,0 +1,50 @@
+{
+  "sha256": "1c91be0d960ca11a8af3c6c860097df07b0718ce216e09cb9e145ca4f2c02dd0",
+  "size": 4032,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER",
+  "source_offset": 4906436,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 200,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 848,
+    "image_base": 4284775876,
+    "entry_point_va": 4284776724
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 672,
+      "raw_size": 1024
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 1696,
+      "raw_size": 2240
+    },
+    {
+      "name": "",
+      "raw_pointer": 3936,
+      "raw_size": 32
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 3968,
+      "raw_size": 32
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 4000,
+      "raw_size": 32
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

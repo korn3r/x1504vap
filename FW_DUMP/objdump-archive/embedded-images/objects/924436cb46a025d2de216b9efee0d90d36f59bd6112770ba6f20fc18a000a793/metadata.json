@@ -1,0 +1,55 @@
+{
+  "sha256": "924436cb46a025d2de216b9efee0d90d36f59bd6112770ba6f20fc18a000a793",
+  "size": 489408,
+  "format": "PE",
+  "source_path": "07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/5 4F924489-7242-49BF-81D1-85E7492EBDB0/body.bin",
+  "source_offset": 4,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 200,
+    "sections": 6,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 1536,
+    "image_base": 0,
+    "entry_point_va": 1536
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 704,
+      "raw_size": 286560
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 287264,
+      "raw_size": 176352
+    },
+    {
+      "name": "",
+      "raw_pointer": 463616,
+      "raw_size": 7776
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 471392,
+      "raw_size": 2272
+    },
+    {
+      "name": ".rsrc",
+      "raw_pointer": 473664,
+      "raw_size": 7904
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 481568,
+      "raw_size": 7840
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

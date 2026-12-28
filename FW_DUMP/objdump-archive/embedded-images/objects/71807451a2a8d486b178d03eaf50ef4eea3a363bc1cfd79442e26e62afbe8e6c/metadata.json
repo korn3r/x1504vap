@@ -1,0 +1,40 @@
+{
+  "sha256": "71807451a2a8d486b178d03eaf50ef4eea3a363bc1cfd79442e26e62afbe8e6c",
+  "size": 10240,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER",
+  "source_offset": 4956000,
+  "image": {
+    "format": "PE",
+    "machine": "0x014C",
+    "bits": 32,
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "objdump_format": "pei-i386",
+    "header_offset": 216,
+    "sections": 3,
+    "optional_header_magic": "0x010B",
+    "entry_point_rva": 44288,
+    "image_base": 268435456,
+    "entry_point_va": 268479744
+  },
+  "extent_sections": [
+    {
+      "name": "UPX0",
+      "raw_pointer": 1024,
+      "raw_size": 0
+    },
+    {
+      "name": "UPX1",
+      "raw_pointer": 1024,
+      "raw_size": 8192
+    },
+    {
+      "name": "UPX2",
+      "raw_pointer": 9216,
+      "raw_size": 1024
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

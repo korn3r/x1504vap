@@ -1,0 +1,50 @@
+{
+  "sha256": "fe96c7bd80b507a0aac1a3193370f02fdbfe238f9914f93a4b689b8bc8d51968",
+  "size": 14144,
+  "format": "PE",
+  "source_path": "08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/112 S3SaveStateDxe/body.bin",
+  "source_offset": 28,
+  "image": {
+    "format": "PE",
+    "machine": "0x8664",
+    "bits": 64,
+    "architecture": "x86_64",
+    "objdump_mode": "i386:x86-64",
+    "objdump_format": "pei-x86-64",
+    "header_offset": 176,
+    "sections": 5,
+    "optional_header_magic": "0x020B",
+    "entry_point_rva": 948,
+    "image_base": 0,
+    "entry_point_va": 948
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "raw_pointer": 640,
+      "raw_size": 11616
+    },
+    {
+      "name": ".data",
+      "raw_pointer": 12256,
+      "raw_size": 736
+    },
+    {
+      "name": "",
+      "raw_pointer": 12992,
+      "raw_size": 608
+    },
+    {
+      "name": ".xdata",
+      "raw_pointer": 13600,
+      "raw_size": 512
+    },
+    {
+      "name": ".reloc",
+      "raw_pointer": 14112,
+      "raw_size": 32
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

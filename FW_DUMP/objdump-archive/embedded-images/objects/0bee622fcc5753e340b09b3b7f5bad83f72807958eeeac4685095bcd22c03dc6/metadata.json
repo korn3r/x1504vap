@@ -1,0 +1,85 @@
+{
+  "sha256": "0bee622fcc5753e340b09b3b7f5bad83f72807958eeeac4685095bcd22c03dc6",
+  "size": 2240,
+  "format": "TE",
+  "source_path": "23 -- FV_BB_BACKUP",
+  "source_offset": 5812,
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 637,
+    "base_of_code": 544,
+    "image_base": 4287903028,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 1842,
+        "virtual_address": 544,
+        "raw_size": 1856,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4287903572
+      },
+      {
+        "name": ".data",
+        "virtual_size": 172,
+        "virtual_address": 2400,
+        "raw_size": 192,
+        "raw_pointer": 2400,
+        "file_offset": 2016,
+        "valid": true,
+        "disassembly_address": 4287905428
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 24,
+        "virtual_address": 2592,
+        "raw_size": 32,
+        "raw_pointer": 2592,
+        "file_offset": 2208,
+        "valid": true,
+        "disassembly_address": 4287905620
+      }
+    ]
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "virtual_size": 1842,
+      "virtual_address": 544,
+      "raw_size": 1856,
+      "raw_pointer": 544,
+      "file_offset": 160,
+      "valid": true,
+      "disassembly_address": 4287903572
+    },
+    {
+      "name": ".data",
+      "virtual_size": 172,
+      "virtual_address": 2400,
+      "raw_size": 192,
+      "raw_pointer": 2400,
+      "file_offset": 2016,
+      "valid": true,
+      "disassembly_address": 4287905428
+    },
+    {
+      "name": ".reloc",
+      "virtual_size": 24,
+      "virtual_address": 2592,
+      "raw_size": 32,
+      "raw_pointer": 2592,
+      "file_offset": 2208,
+      "valid": true,
+      "disassembly_address": 4287905620
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

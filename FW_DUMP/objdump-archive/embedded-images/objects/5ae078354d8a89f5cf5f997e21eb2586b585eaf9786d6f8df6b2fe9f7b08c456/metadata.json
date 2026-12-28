@@ -1,0 +1,85 @@
+{
+  "sha256": "5ae078354d8a89f5cf5f997e21eb2586b585eaf9786d6f8df6b2fe9f7b08c456",
+  "size": 960,
+  "format": "TE",
+  "source_path": "11 -- FV_FSP_S",
+  "source_offset": 226508,
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 678,
+    "base_of_code": 544,
+    "image_base": 4289426252,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 357,
+        "virtual_address": 544,
+        "raw_size": 384,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 4289426796
+      },
+      {
+        "name": ".data",
+        "virtual_size": 348,
+        "virtual_address": 928,
+        "raw_size": 352,
+        "raw_pointer": 928,
+        "file_offset": 544,
+        "valid": true,
+        "disassembly_address": 4289427180
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 44,
+        "virtual_address": 1280,
+        "raw_size": 64,
+        "raw_pointer": 1280,
+        "file_offset": 896,
+        "valid": true,
+        "disassembly_address": 4289427532
+      }
+    ]
+  },
+  "extent_sections": [
+    {
+      "name": ".text",
+      "virtual_size": 357,
+      "virtual_address": 544,
+      "raw_size": 384,
+      "raw_pointer": 544,
+      "file_offset": 160,
+      "valid": true,
+      "disassembly_address": 4289426796
+    },
+    {
+      "name": ".data",
+      "virtual_size": 348,
+      "virtual_address": 928,
+      "raw_size": 352,
+      "raw_pointer": 928,
+      "file_offset": 544,
+      "valid": true,
+      "disassembly_address": 4289427180
+    },
+    {
+      "name": ".reloc",
+      "virtual_size": 44,
+      "virtual_address": 1280,
+      "raw_size": 64,
+      "raw_pointer": 1280,
+      "file_offset": 896,
+      "valid": true,
+      "disassembly_address": 4289427532
+    }
+  ],
+  "origin": "embedded candidate carved from a manifest record classified as other",
+  "export_status": "ok"
+}

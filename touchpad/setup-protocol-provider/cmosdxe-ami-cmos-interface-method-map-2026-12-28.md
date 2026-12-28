@@ -209,9 +209,9 @@ The CmosDxe HOB parser at RVA `0x666–0x6E6` maps the HOB arrays as follows (th
 | HOB+`0x1B2`, count HOB+`0x1B0` | `+0xE0` | `+0xE8` | 175-WORD selector list used by helper `0x1268` to choose backend |
 | HOB+`0x312`, count HOB+`0x310` | `+0xEA` | `+0xF2` | six-WORD special selector list; consulted by CmosDxe routines at `0x18B2` and `0x1BB0`; exact higher-level purpose remains under analysis |
 
-**Backend dispatch is confirmed from CmosDxe RVA `0x12BF–0x1338`:** helper `0x1268` searches the six-WORD list at context+`0xE0` for the requested logical selector. If found, it calls `0x104C`; if not found, it calls `0x1150`. The six list values are `0x40, 0x41, 0x47, 0x48, 0x49, 0x4A`. Based on the existing helper analysis, `0x104C` is the port-backed path and `0x1150` is the context-buffer-backed path.
+**Backend dispatch is confirmed from CmosDxe RVA `0x12BF–0x1338`:** helper `0x1268` searches the 175-WORD list at context+`0xE0` for the requested logical selector. If found, it calls `0x104C`; if not found, it calls `0x1150`. The list contains a leading zero sentinel followed by selectors `0x40, 0x41, 0x47–0xF2`. Based on the existing helper analysis, `0x104C` is the port-backed path and `0x1150` is the context-buffer-backed path.
 
-The four-WORD list at context+`0xEA` contains `0x42, 0x43, 0x44, 0x45`. These selectors are not in the six-WORD backend-selection list, so they take the `0x1150` path when routed through `0x1268`; the additional special handling performed by routines `0x18B2` and `0x1BB0` is not yet fully characterized.
+The six-WORD list at context+`0xEA` contains a leading zero sentinel followed by `0x42, 0x43, 0x44, 0x45, 0x46`. These five selectors are not in the 175-WORD backend-selection list, so they take the `0x1150` path when routed through `0x1268`; the additional special handling performed by routines `0x18B2` and `0x1BB0` is not yet fully characterized.
 
 This produces a useful static correlation for the first six descriptor entries: primary descriptors `0x8200`–`0x8228` map logical selectors `0x40`–`0x45`; selectors `0x40` and `0x41` are in the port-backed list, while `0x42`–`0x45` are in the special list and route to the buffer-backed helper. This is a firmware-internal routing distinction; the physical hardware meaning of the logical selectors remains unproven.
 

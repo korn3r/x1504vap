@@ -7878,3 +7878,13 @@ The callback at RVA `0x23C8` dispatches on the first byte of its SMM communicati
 ### Shared callback input/output handling
 
 Before dispatch, `0x23C8` validates the callback's SMM communication arguments and reads command byte from `R8[0]`. For non-`0x25` commands it clears byte `+0x10` in the local 0x18-byte command/result structure. After command-specific work it validates fields at `+0x14` and `+0x10`, obtains a variable-length result size from offset `+0x00`, allocates/reads result data through the interface at `0x9C80), and copies the result to the SMM communication buffer. This is a bounded static reading of the callback's data flow; exact command structure field names are not known.
+
+
+### Initialization provenance for the two unresolved SmiFlash protocol pointers
+
+The callback's globals are initialized during SmiFlash entry/setup:
+- At RVA `0x16B0–0x16DB`, `SmiLocateProtocol` is called with GUID at RVA `0x9150`, output pointer `0x9C80`. This interface is used as a memory/data access abstraction throughout the callback (first method called with buffer and length).
+- At RVA `0x2C1B–0x2C38`, `SmiLocateProtocol` is called with GUID at RVA `0x9030`, output pointer `0x9E80`. This is the interface whose method `+0x28` is called by command `0x24`, and whose methods `+0x08` / `+0x10` are used by other SmiFlash helpers.
+- The separate protocol located by helper `0x1BBC` uses GUID at RVA `0x9070`, with returned interface stored locally and method `+0x08` invoked.
+
+Thus the GUID constants at `0x9030`, `0x9070`, and `0x9150` are the next exact decoding targets. Their identities must not be inferred from call shape alone.

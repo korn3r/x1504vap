@@ -7736,3 +7736,14 @@ Consequently, `0x7B94` is specifically a **ready-state payload retrieval/consume
 5. Clear the state header fields `+0x14`, `+0x10`, `+0x00`, and `+0x08`.
 
 This is consistent with the five consumers calling slot `+0x10` and then reading fields from their output buffers. It supports a one-shot or consume-on-read interpretation, but does not prove whether the state is repopulated by SMI `0xD9`, another SMM handler, or another producer. Runtime behavior remains unobserved.
+
+
+## Search for the producer of ready status 0xC0000004
+
+A literal-immediate search across the PiSmmCore disassembly and all six newly added consumer disassemblies found:
+- PiSmmCore RVA `0x7A87`: comparison logic in `0x7A3C` against `0xC0000004`.
+- PiSmmCore RVA `0x7BB5`: `0x7B94` compares state `+0x10` against `0xC0000004`.
+- No other literal `0xC0000004` occurrence in PiSmmCore.
+- No literal `0xC0000004` occurrence in `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, `SmiFlash`, or `AsusSmmService`.
+
+**Negative evidence, bounded to these disassemblies:** no direct immediate assignment of `0xC0000004` was found in the provider or reviewed consumers. The producer of the ready status is therefore still unknown. Possibilities include a write through a pointer using a value assembled at runtime, an external SMM handler reached through the internal `SmiManage` dispatch, or another unreviewed module. Do not claim that `0x7CA8` or any of the six consumers sets this status without a data-flow proof.

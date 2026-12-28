@@ -9095,3 +9095,57 @@ The AP callback's MSR write uses `object+0x28`, which is a constructor-populated
 - **Confirmed (static):** AP callback writes the constructor-populated pointer at object `+0x28` to MSR `0x115`; this is distinct from the record-list and staged-payload pointers.
 - **Inferred:** the combined record list plus payload is a BiosGuard command/request structure prepared for a hardware-facing SMM rendezvous.
 - **Unknown:** exact interpretation of tags `0x03/0x04`, the hardware meaning of MSRs `0x115/0x116`, and the operation ultimately performed by the processor/platform.
+
+
+## FlashUcAcmSmm confirms two distinct BiosGuard request paths (2026-12-29)
+
+Consumer image: `FlashUcAcmSmm` PE32+ SHA-256 `4367e06ff1978aa2dfd4e69790060416e95c3df1e5783b262dc68e000943d95d`.
+
+### Protocol lookup
+
+Function `0x32F0` constructs GUID `17565311-4B71-4340-88AA-DC9F4422E53A` and calls `SMST.SmmLocateProtocol` through SMST slot `+0xD0), storing the interface pointer at global `0xAA348`. This is a consumer lookup, not a provider.
+
+### Address-only path: method 0x21DC then finalization
+
+Function `0x3360`:
+- Inputs preserved at entry: `RCX` (target/range value), `EDX` (length/count-like input), `R8B` (mode flag).
+- Performs range checks against a table rooted at `0xAA370`; in mode 1, helper `0x41F0` obtains/normalizes a 32-bit value.
+- For each accepted chunk, calls interface slot `+0x08` at `0x3441` with `RDX = RSI` (the normalized address/value).
+- Calls interface slot `+0x10` at `0x3450` with `RDX=0` to finalize.
+- On a negative finalization status, it retries the `+0x08` then `+0x10` sequence.
+- Function `0x3538` calls `0x3360` with `EDX = [0x6D174]` and `R8B=1`.
+
+Thus FlashUcAcmSmm independently uses method `0x21DC` as an address-only record operation followed by method `0x1D34` finalization. It does not supply a data buffer in this path.
+
+### Data-bearing path: method 0x2110 then finalization
+
+Function `0x3558`:
+- Preserves caller arguments: `RCX` (target address), `RDX` (source pointer), `R8` (pointer to length), `R9B` (mode flag).
+- Validates/normalizes the requested range and source length.
+- At `0x3601–0x3611), calls interface slot `+0x00` with:
+  - `RCX = interface pointer`
+  - `RDX = target address`
+  - `R8D = *length`
+  - `R9 = source data pointer`.
+- Calls slot `+0x10` at `0x3624` to finalize.
+- On a negative finalization status, it retries the data-bearing call followed by finalization.
+- It later calls helper `0x39A8` to compare/read back the range in chunks of at most `0x40) bytes; the comparison uses a temporary buffer and either caller reference bytes or `0xFF` when the reference pointer is NULL.
+
+This independently corroborates the method `0x2110` ABI already observed in FlashDriverSmm.
+
+### What this adds to the record-format interpretation
+
+The two call patterns are now independently confirmed:
+- `0x21DC(address)` + `0x1D34()`: address-only request sequence.
+- `0x2110(address, length, source)` + `0x1D34()`: data-bearing request sequence.
+
+This strengthens the interpretation that `0x21DC` and `0x2110` are distinct request-record constructors. It does **not** identify the actual hardware operation represented by either sequence. In particular, do not label the address-only path as erase or unlock without decoding the command consumer.
+
+### Evidence classification
+
+- **Confirmed (static):** FlashUcAcmSmm locates the optional BiosGuardServices protocol by exact GUID.
+- **Confirmed (static):** function `0x3360` calls slot `+0x08` with an address/value and then slot `+0x10) to finalize.
+- **Confirmed (static):** function `0x3558` calls slot `+0x00` with target address, length, and source pointer, then slot `+0x10) to finalize.
+- **Confirmed (static):** data-bearing path includes a subsequent chunked read/compare helper.
+- **Inferred:** the address-only and data-bearing paths represent different BiosGuard request classes.
+- **Unknown:** semantic names for record tags `0x55`, `0x14), `0x53), `0x11), and the hardware action performed by each request class.

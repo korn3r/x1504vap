@@ -81,3 +81,21 @@ Cross-module correlation:
 The notification callback at RVA `0xC54` begins by calling Boot Services slot `+0x70` (`CloseEvent`), then performs an install/uninstall sequence for a different GUID at RVA `0x21E0`. This appears to make the notification one-shot and relay the event through another protocol-installation pulse; confirm exact callback arguments and the second GUID's consumers in the next pass. Do not infer the semantic meaning of either private GUID from this behavior alone.
 
 Negative result retained: `642F2583-64DA-45A7-9B04-09BA5B9A6900` had no occurrence in the 530 unique executable bodies scanned.
+
+
+## ManufactureDxeToolBin callback: second protocol pulse (2026-12-28)
+
+User-provided disassembly of callback RVA `0xC54–0xCE6` confirms:
+- RVA `0xC58–0xC5F` calls Boot Services `CloseEvent` (slot `+0x70`).
+- RVA `0xC6F–0xC81` calls `InstallProtocolInterface` (slot `+0x80`) with:
+  - `RCX = &local_handle` (`[rsp+0x40]`, initialized NULL),
+  - `RDX = &GUID at RVA 0x21E0`,
+  - `R8 = 0`,
+  - `R9 = 0`.
+- RVA `0xC87–0xC9D` calls `UninstallProtocolInterface` (slot `+0x90`) using the returned handle, the same GUID, and NULL interface.
+
+GUID at RVA `0x21E0` (UEFI byte order) is `992936FB-8409-4D5F-8B38-417975441EA0`. **Confirmed static:** the notification callback emits a second install/uninstall protocol pulse under this GUID. This is a separate GUID from the incoming registration-notification GUID `5481B4A0-A44A-42B2-AED3-07EA4852B960`.
+
+After the pulse, callback checks global state at `0x3167` and `0x3161`. On one conditional path it calls a method at offset `+0x18` through the pointer held at global `0x3158`; if that call returns an error, it writes the current byte value to I/O port `0xCF9`. The meaning of the interface, state bytes, and hardware effect are **Unknown** pending further analysis. Do not label this as a reset action solely from this snippet.
+
+Next search target: scan all unique executable bodies for UEFI_LE and RFC4122 encodings of `992936FB-8409-4D5F-8B38-417975441EA0`. Any matching modules are only candidates until their code is shown to register for or consume the corresponding protocol notification.

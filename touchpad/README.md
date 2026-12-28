@@ -839,3 +839,8 @@ PegaPeim's DEPEX is byte-for-byte identical to NvramPei's: `PUSH 6CC45765-CCE4-4
 ### FV_BB APRIORI dispatch order: NvramPei before PegaPeim (2026-12-28)
 
 The PEI a priori file `1B45CC0A-156A-428A-AF62-49864DA0E6E6` contains an ordered GUID sequence beginning at body offset `+0x04`. Exact matches identify `NvramPei` at list position 3 (body offset `0x34`) and `PegaPeim` at position 6 (body offset `0x64`). PI specifies that the PEI Foundation invokes listed PEIMs in APRIORI order. Therefore, for the current FV_BB sequence, NvramPei precedes PegaPeim. Combined with their entrypoint control flow, the NvramPei selector-`0xDE` probe precedes PegaPeim's conditional `0xD0–0xEF` zeroing, if both respective paths are reached. Runtime execution and the PegaPeim bit-2 gate remain unverified. The four-byte prefix `B4 00 00 19` is observed but unexplained. [Full APRIORI decode and evidence limits](setup-protocol-provider/nvrampei-pegapeim-apriori-order-2026-12-28.md).
+
+
+### Shared flag block at 0xFE001024 (2026-12-28)
+
+A repository search found additional consumers of the address used by PegaPeim's bit-2 gate. PegaPeim tests bit 2 to decide whether to zero selectors 0xD0–0xEF; CmosDxe returns the inverse of bit 2; SbPei also reads bit 2 and snapshots the containing WORD; PchSmiDispatcher reads bit 9 of the same DWORD. This supports a shared firmware-visible state/flag block, but its owner, mapping, semantic bit names, and runtime value remain unknown. [Full consumer inventory and search limits](setup-protocol-provider/fe001024-shared-flag-provenance-2026-12-28.md).

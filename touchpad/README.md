@@ -1294,3 +1294,6 @@ Correction from method-body analysis: table `0x6110` is an adapter layer, not ne
 
 
 **BiosGuardServices constructor resource (2026-12-29):** constructor `0x17E8` requests `0x80` pages through SMST AllocatePages, aligns an address to `0x40000) (256 KiB), frees unused prefix/suffix pages, and stores the retained window base at object `+0x28`. The AP callback later writes this exact pointer to MSR `0x115`. The resource's purpose and MSR semantics remain unknown. [Allocation sequence and evidence limits](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#biosguardservices-constructor-aligned-256-kib-resource-window-2026-12-29).
+
+
+**BiosGuardServices constructor GUIDs (2026-12-29):** recovered GUIDs include `C4F0662D-0D0E-4C23-93C0-2D5295DC5E21` (protocol lookup and metadata lookup), `3B762FA2-C8EA-418C-6376-6D7039E0F654` (second metadata lookup), and `1E5DF588-7F99-804A-5170-C712B7BAB011` (conditional protocol installation). Their authoritative semantic names remain unknown. The image also contains the string `BiosGuardModuleEx`; no direct GUID association is asserted. [GUID use sites](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#biosguardservices-constructor-guid-constants-recovered-2026-12-29).

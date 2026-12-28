@@ -6908,3 +6908,22 @@ Cross-module confirmation: `AsusSmmService` also calls `SMST.SmmLocateProtocol` 
 The inspected CmosSmm and AsusSmmService paths establish consumers of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`; the AsusSmmService install call is for a different GUID. The currently inspected modules do **not** identify the provider. The 0x4030 protocol also remains unresolved. No runtime protocol lookup result or installation success was observed.
 
 External symbol associations are used only to label GUIDs; local disassembly independently confirms the GUID bytes and the LocateProtocol callsites. See the CmosSmm and AsusSmmService archived disassemblies for local evidence.
+
+
+## Additional consumers of AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID (2026-12-29)
+
+Further review of the ASUS SMM consumers confirms the same protocol in three more modules. Each call uses the SMST `SmmLocateProtocol` slot `+0xD0` with `RCX = &GUID`, `RDX = NULL`, and `R8 = output-interface pointer`:
+
+| Module | GUID data RVA | SmmLocateProtocol call | Evidence |
+|---|---:|---:|---|
+| `CmosSmm` | `0x4050` | `0x144E` | Interface cached at global `0x4568`; methods `+0x00` and `+0x10` called in `0x1474`. |
+| `AsusSmmService` | `0x2050` | `0x1562` | Interface cached at global `0x21E0`; method `+0x00` called at `0x169A` with buffer pointer `0x2310` and length `0x4B`. |
+| `AsusWmiToProtocol` | `0x2050` | `0x144E` | Returned interface stored at global `0x2220`; call is followed by status check. |
+| `AsusWMIMethod` | `0x2060` | `0x1457` | Returned interface stored at global `0x2258`; call is followed by status check. |
+| `AsusWmiAtkDxeSmmCoreBin` | `0x2010` | `0x167B` | Returned interface stored at local stack slot `[rsp+0x48]`; status checked at `0x1681`. |
+
+These are five independently observed SMM LocateProtocol consumers in the current repository evidence. The exact method contract remains only partially reconstructed; the public AMI protocol association and buffer/length-shaped calls support the buffer-validation identification, but do not by themselves prove each caller's security properties.
+
+### Provider status after expanded consumer review
+
+No confirmed `SmmInstallProtocolInterface` / `SmmInstallMultipleProtocolInterfaces` call was found in the reviewed call paths that installs `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. In particular, `AsusSmmService`'s install at `0x1924` uses its separate registration GUID at `0x2000`. The protocol provider is therefore still **Unknown**. Next search should target SMM core/AMI library modules and verify the actual GUID argument at each installation call, rather than counting raw GUID hits or generic install-slot calls.

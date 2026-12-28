@@ -7847,3 +7847,34 @@ Two direct callers were found:
 The SmiFlash callback at RVA `0x23C8` dispatches on the first byte of its communication payload when invoked with its registered dispatch handle. The wrapper's observed command values (`0x20` and `0x24`) are among the callback's recognized command cases. This strengthens the static client-to-handler match beyond GUID identity alone.
 
 No runtime trace has yet confirmed that either command is delivered. The semantic names/meaning of commands `0x20` and `0x24` remain unknown.
+
+
+## SmiFlash command dispatch: commands 0x20 and 0x24
+
+The callback at RVA `0x23C8` dispatches on the first byte of its SMM communication payload (saved in `BL`). The caller `AsusFmpWrapper` supplies `0x20` and `0x24`; both have distinct paths.
+
+### Command 0x20
+
+- Dispatch at `0x2519–0x2521` selects case `0x2644`.
+- Iterates callback/function pointers rooted at `0x9450`, invoking the common callback at `0x5870` for each non-NULL entry.
+- `0x5870` calls `0x5778`, stores the returned interface at global `0x9DF8`, then calls its first method with `RCX=0`.
+- Calls common per-command hook dispatcher at `0x3A50` with `CL=0x20`.
+- In the `0x3A50` command-0x20 case, reads byte at MMIO address `0xC00FD0DC`, tests bit 1, conditionally sets bit 0 at `0xC00FD0DD`, polls bit 8 in the dword at `0xC00FD0DC` (bounded by a 0x3E8 loop counter), then writes word `0x2000` to I/O port `0x1834`.
+- The callback then performs common response checks/copy-out logic at `0x26C4–0x272D`.
+
+**Observed:** command `0x20` reaches a hardware-register operation after callback hooks. **Unknown:** the hardware block's semantic name and the operation's firmware-level purpose. Do not label it as a particular flash, power, or chipset feature without decoding the register mapping.
+
+### Command 0x24
+
+- Dispatch at `0x2519–0x2543` selects case `0x25EA`.
+- Calls helper `0x1BBC`. If global enable byte `0x9AE0` is set, this helper locates a protocol using GUID at RVA `0x9070` via `SMST.SmmLocateProtocol`, then calls method `+0x08` on the returned interface with global arguments at `0x9B18`, `0x9B20`, and `0x9AF0`. If the call returns `EFI_NOT_FOUND`, it searches a 64-entry byte table at `0x9B20` for an unused `0xFF` slot and retries the method with a different argument set.
+- Iterates callback pointers rooted at `0x9490`, invoking common callback `0x5D90` for each non-NULL entry.
+- Calls method `+0x28` on the interface pointer stored at global `0x9E80`.
+- Calls common per-command hook dispatcher `0x3A50` with `CL=0x24`.
+- Performs common response checks/copy-out logic.
+
+**Observed:** command `0x24` is a protocol/callback orchestration path, not the same direct MMIO sequence as command `0x20`. The protocol GUID at `0x9070`, the identity of the interface at `0x9E80`, and the semantic meaning of the callback registries remain to be resolved.
+
+### Shared callback input/output handling
+
+Before dispatch, `0x23C8` validates the callback's SMM communication arguments and reads command byte from `R8[0]`. For non-`0x25` commands it clears byte `+0x10` in the local 0x18-byte command/result structure. After command-specific work it validates fields at `+0x14` and `+0x10`, obtains a variable-length result size from offset `+0x00`, allocates/reads result data through the interface at `0x9C80), and copies the result to the SMM communication buffer. This is a bounded static reading of the callback's data flow; exact command structure field names are not known.

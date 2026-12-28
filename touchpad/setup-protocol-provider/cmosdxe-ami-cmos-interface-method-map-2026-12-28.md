@@ -49,7 +49,7 @@ The table is based on explicit function-pointer stores in the initializer. It do
 
 - Inputs observed: `RCX=context`, `DX=selector`, `R8B=value`.
 - It preserves the input byte in its stack frame and passes a pointer to that byte to helper `0xF6C` or `0x1350`.
-- The direction argument passed to those helpers is `EDX=0).
+- The direction argument passed to those helpers is `EDX=0.
 - For selectors at or above `0x1000`, it uses the same context selector array at `+0xCC), count at `+0xD4).
 
 ### Lower-level direction proof: helper 0xF6C

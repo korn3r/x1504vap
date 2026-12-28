@@ -6040,3 +6040,10 @@ A direct decode of the four 12-byte port-range descriptors at `.data` VA `0xFFCF
 ### Updated working model
 
 The `0xD0–0xEF` range is a distinct extended CMOS-style region in this firmware: it is excluded from CmosPei's physical descriptor ranges, but PegaPeim directly initializes it under a GNVS/MMIO-derived condition, while NvramPei probes selector `0xDE` for response `0x55` and conditionally writes `0x99`. CmosPei's separate shadow/cache list includes `0xDE` and excludes it from checksum calculation. The three observations are consistent with a reserved or specially managed register window, but its function remains Unknown.
+
+
+### PegaPeim bulk-clear callback reachability
+
+- The bulk-clear routine `0xFFCFC596` is registered in the callback list processed at `0xFFCFC47C–0xFFCFC493`. The enclosing routine obtains the PEI Services pointer using the local SIDT / `[IDTR.Base-4]` idiom, calls PEI Services `NotifyPpi` through slot `+0x24` at `0xFFCFC477` with descriptor pointer `0xFFCFCD3C`, then iterates callback pointers beginning with `0xFFCFC596`.
+- **Confirmed:** the range-clear routine is part of PegaPeim's post-NotifyPpi callback sequence, rather than being an isolated unreferenced helper.
+- **Unknown:** the exact notification GUID behind descriptor `0xFFCFCD3C`, whether the callback sequence executes in the user's boot, and the ordering of this notification relative to NvramPei's processing path.

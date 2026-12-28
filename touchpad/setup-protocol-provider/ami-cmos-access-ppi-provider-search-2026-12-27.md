@@ -9163,3 +9163,42 @@ Consumer image: PE32+ SHA-256 `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409
 This second FlashDriver binary independently confirms that the BiosGuard interface has two distinct request entry points (`+0` data-bearing and `+8` address-only), both followed by `+0x10) finalization. It does not resolve the semantic meaning of the encoded record tags.
 
 **Evidence:** static disassembly only; provider installation, protocol lookup success, and hardware operation execution have not been observed at runtime.
+
+
+## BiosGuardServices constructor: aligned 256-KiB resource window (2026-12-29)
+
+Target: `BiosGuardServices` PE32+ SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`.
+
+### Allocation and alignment sequence in constructor 0x17E8
+
+- Constructor calls helper `0x2348` with GUID pointer `0x40A0), stores returned object pointer at global `0x188D8), and validates fields at offsets `+0x308` and `+0x320`.
+- It calls the SMST function at offset `+0x60) with arguments `AllocateType=0`, `MemoryType=6`, `Pages=0x80`, output pointer to local storage. This is the SMST AllocatePages slot by ABI/offset.
+- It computes an address aligned upward to `0x40000) (256 KiB): `RBX = allocation_base & ~0x3FFFF`, then adds `0x40000) if that aligned value is below the original allocation base.
+- It frees any prefix before the aligned address and suffix after the aligned 256-KiB window using SMST slot `+0x68) (FreePages), with page counts derived from the respective byte lengths.
+- It later calls helper `0x2348` with GUID pointer `0x40B0), obtains another object, and uses SMST slot `+0x50) with `AllocatePool)-shaped arguments to allocate/copy an associated structure. The exact protocol/configuration identities behind `0x40A0` and `0x40B0` are not decoded here.
+- At constructor completion, the aligned base `RBX` is stored in `[object+0x28]`. This same field is passed by AP callback `0x1BBC) to MSR `0x115).
+
+The arithmetic establishes a retained 256-KiB window inside an initially allocated 512-KiB range. The alignment boundary is `0x40000); the retained window ends at `aligned_base + 0x40000). Runtime allocation addresses and physical mapping were not observed.
+
+### Related configuration lookup helper 0x22DC
+
+Helper `0x22DC` caches a pointer at global `0x45C0). It searches a table described by globals `0x45A8) (table pointer/count-like fields) and compares each 24-byte entry's first two QWORDs against constants at `0x4040) and `0x4048); on match it returns the third QWORD. Helper `0x2348` calls `0x22DC`, then parses a variable-length sequence of 16-bit-tagged records until tag `0xFFFF), searching for a record whose two QWORD key fields match the caller's 16-byte key. It returns the associated record pointer or NULL. This is consistent with a GUID-keyed configuration/metadata lookup, but the table and record format identities remain unknown.
+
+### Object/resource relationship
+
+The provider object layout is now better constrained:
+- `object+0x00`: magic `BGRD`.
+- `object+0x10/+0x18/+0x20`: method pointers `0x2110/0x21DC/0x1D34`.
+- `object+0x28`: base of the retained 256-KiB aligned allocation window.
+- `object+0x30): tagged value derived from a second allocated object returned by helper `0x2348`.
+- `object+0x38): tagged pointer to the internal operation-record object at `0x18920`.
+- `object+0x40/+0x48/+0x50): initialized sentinel values `0xFE...`, `0xFE...`, `0xFF...`.
+
+The AP callback's MSR write therefore passes the base of the dedicated aligned 256-KiB allocation window, not the serialized record-list pointer or staged-data buffer. This narrows the likely role of MSR `0x115) to a resource/region handoff, but does not identify its architectural or firmware-defined semantics.
+
+### Evidence classification
+
+- **Confirmed (static):** constructor requests 0x80 pages through SMST slot +0x60, aligns an address to 0x40000, frees unused prefix/suffix pages through slot +0x68, and stores the aligned base at object +0x28.
+- **Confirmed (static):** AP callback writes object +0x28 to MSR 0x115.
+- **Inferred:** object +0x28 is a dedicated BiosGuard resource window used during AP rendezvous.
+- **Unknown:** whether the allocated window is physically contiguous in the relevant address domain, the purpose of the region, the GUID identities at 0x40A0/0x40B0, and the semantics of MSR 0x115.

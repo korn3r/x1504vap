@@ -6605,3 +6605,31 @@ The source module is available in the user's extraction tree at:
 `/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/262 CmosSmm/1 PE32 image section/body.bin`
 
 Dump RVA 0x40A0-0x40DF from this PE image to recover the four 16-byte descriptors. Use the actual section-aware output from objdump rather than treating RVA as a raw file offset.
+
+
+## CmosSmm reads the four-byte selector record 0x42-0x45 (2026-12-29)
+
+A call-site pass over all direct calls to the generic dispatcher RVA 0x1FC4 found a decisive routine at RVA 0x1AB0.
+
+### Routine RVA 0x1AB0
+
+- Saves the caller's output pointer from RDX in R14.
+- Calls context method +0x13A with mask 0x80000; if the test fails, returns EFI_NOT_READY (0x80000007).
+- Loops SIL from 0 through 3.
+- For each iteration, sets selector R8W = 0x42 + SIL, direction EDX = 1 (read), and R9 to a one-byte local buffer, then calls generic dispatcher 0x1FC4.
+- Accumulates the four returned bytes in big-endian order: `value = (value << 8) | byte`.
+- Stores the resulting 32-bit value to the caller-supplied output pointer and returns success.
+
+Thus **Confirmed (static): CmosSmm implements a gated reader for logical selectors 0x42, 0x43, 0x44 and 0x45, composing them into one 32-bit value.** This is a direct functional match for the CmosPei four-byte record writer at selectors 0x42-0x45 and the CmosPei object-pointer record described above.
+
+### Method-table binding
+
+At RVA 0x1C9F-0x1CA6, CmosSmm initialization stores the address of routine 0x1AB0 in context method slot +0x152. The method is therefore exposed through the initialized context interface, rather than being an unused helper.
+
+### Remaining distinction: logical selectors vs physical CMOS ports
+
+Routine 0x1AB0 calls dispatcher 0x1FC4, not the low-level I/O helper directly. The dispatcher table is at RVA 0x40A0, count 4, and its raw bytes are elided in the current objdump export. Until those bytes are dumped, the precise physical port mapping for selectors 0x42-0x45 in CmosSmm remains unverified. If its table matches the CmosPei 0x00-0x7F route, these logical selectors map to physical CMOS indexes 0xC2-0xC5 through ports 0x70/0x71; that last physical mapping is currently a strong cross-module hypothesis, not a CmosSmm-confirmed fact.
+
+### Consumer status
+
+CmosSmm is now a **Confirmed static reader of the four-byte logical CMOS record**, but the code reviewed so far only writes the assembled value to its caller's output buffer. The identity of the external caller and whether it treats the value as a CmosPei object/interface pointer remain Unknown. Do not claim that CmosSmm dereferences or otherwise uses the returned pointer until its callers are traced.

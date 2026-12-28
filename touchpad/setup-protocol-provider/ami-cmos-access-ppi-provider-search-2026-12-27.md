@@ -6958,3 +6958,26 @@ Reviewed several known `SMST +0xA8` callsites as possible publishers. None curre
 - `PchSmiDispatcher`, calls at `0x16D7`, `0x170B`, `0x172D`, `0x174F`, `0x1771`, `0x1883`, `0x18A4`, `0x18C5`, `0x1908`, and `0x1957`: these use the SMST `+0xA8` slot with GUID pointers in module data and interface/handle arguments. The archived text disassembly does not include raw data lines for the referenced `0x7000–0x71E8` region, so the GUIDs cannot be identified from this text alone.
 
 These are follow-up candidates only. Do not label any as the provider until the second argument (`RDX`, EFI_GUID pointer) is resolved to the target GUID and the remaining install arguments are reconstructed. The strongest next targets are the PchSmiDispatcher GUID data region and the callers feeding the dynamic GUID into AsusAppDxeSmm.
+
+
+## PchSmiDispatcher install GUID arguments decoded from `.data` (2026-12-29)
+
+The archived `pe32/PchSmiDispatcher-data.txt` provides raw `.data` bytes (VMA `0x7000`, size `0x1F50`). At the callsites below, RDX is the EFI_GUID pointer argument to SMST slot `+0xA8` (`SmmInstallProtocolInterface`); GUIDs are decoded using EFI byte order.
+
+| Install call | GUID address (RDX) | Decoded GUID |
+|---:|---:|---|
+| `0x170B` | `0x71C0` | `9E71D609-6D24-47FD-B572-6140F8D9C2A4` |
+| `0x172D` | `0x7000` | `3E7D2B56-3F47-42AA-8F6B-22F519818DAB` |
+| `0x174F` | `0x7090` | `D52BB262-F022-49EC-86D2-7A293A7A054B` |
+| `0x1771` | `0x7130` | `E6A81BBF-873D-47FD-B6BE-61B3E5720993` |
+| `0x1883` | `0x7080` | `58DC368D-7BFA-4E77-ABBC-0E29418DF930` |
+| `0x18A4` | `0x70B0` | `5B48E913-707B-4F9D-AF2E-EE035BCE395D` |
+| `0x18C5` | `0x70F0` | `514D2AFD-2096-4208-9DA6-700CD27DC7A5` |
+| `0x1908` | `0x7040` | `B3C14FF3-BAE8-456C-8631-27FE0CEB340C` |
+| `0x1957` | `0x7060` | `6906E93B-603B-4A0F-8692-832004AAF2DB` |
+
+None of these nine direct GUID arguments equals `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID` (`DA473D7F-4B31-4D63-92B7-3D905EF84B84`). Other recognizable constants in the same data region include `SmmRsTableGuid` at `0x70A0`, `EFI_SMM_BASE2_PROTOCOL_GUID` at `0x7140`, and `EFI_SMM_ACCESS2_PROTOCOL_GUID` at `0x7190`; these are not among the nine direct install arguments above.
+
+The call at `0x16D7` is a table-driven installation loop: RDX is loaded from `[rbx+r14+0x30]`, so the GUID varies by record. The record table and its producer remain to be traced. This dynamic path is not ruled out as a possible target.
+
+**Conclusion:** the nine decoded direct install calls are not the target protocol. The table-driven call at `0x16D7` remains unresolved. This is a bounded result for this module, not proof that the firmware image contains no provider.

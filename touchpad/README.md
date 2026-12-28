@@ -1243,3 +1243,6 @@ Correction from method-body analysis: table `0x6110` is an adapter layer, not ne
 
 
 **FlashDriverSmm backend refinement (2026-12-29):** Inner selected interface 0x6818 method +0x00 is confirmed as a read operation: helper 0x2E68 requests up to 0x40 bytes and compares returned data against a reference buffer or 0xFF. Outer service method +0x18 is a chunked transfer with in/out processed length; +0x20 and +0x28 are page-sized address operations with a flag, but their semantics remain unknown. No program/erase operation is proven yet. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#flashdriverssmm-backend-dispatch-contract-refinement-2026-12-29).
+
+
+**FlashDriverSmm selector correction (2026-12-29):** callbacks 0x5A08, 0x50BC, and 0x4E70 select serial-flash part profiles, not PCH chipsets. They consume the 24-bit SPI-controller identification value returned by 0x3C70; embedded model strings name SST, STM/Numonyx, AMIC, EON, and Macronix families. The selected profile supplies capacity/geometry and publishes interface 0x61A0 to the selected backend pointer. Actual flash ID/model on X1504VAP remains unknown. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#flashdriversmm-backend-selector-correction-spi-flash-part-identification-2026-12-29).

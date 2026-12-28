@@ -6707,3 +6707,28 @@ In CmosSmm routine 0x33DC, the GUID at 0x4010 is passed as the GUID argument to 
 This establishes that CmosSmm requests an interface identified by the same GUID that the inspected PEI modules identify as EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. It does not establish that a standard PEI PPI is directly available in SMM: acquisition occurs through an object/vtable method at +0x28, and the identity/semantics of that wrapper object and the other adjacent GUIDs are not yet resolved. Avoid describing this as a direct PEI Services LocatePpi call until the caller and wrapper interface are identified.
 
 The other GUIDs at 0x4020 and 0x4030 are decoded byte-for-byte but their roles remain Unknown. They are adjacent static data, not yet proven to be passed to any lookup.
+
+
+## CmosSmm optional MonotonicCounter probe: callback wiring and null argument (2026-12-29 correction)
+
+The raw table at RVA 0x40E0 is not a generic object vtable. CmosSmm routine 0x1CC4 installs it as one of several NULL-terminated callback arrays in its newly initialized context:
+
+- context +0x162 -> array at 0x40E0 -> first callback 0x33DC;
+- context +0x16A -> array at 0x4100 -> first callback 0x3478;
+- context +0x172 -> array at 0x4120;
+- context +0x17A -> array at 0x4110 -> first callback 0x33C4;
+- context +0x182 -> array at 0x40F0 -> first callback 0x3128.
+
+The initializer iterates these arrays and calls each callback with RCX = QWORD PTR [context] (the first QWORD of the context), then uses the Boolean-like AL result to set context flags. The relevant callback at 0x33DC therefore receives the context's first QWORD, not the context pointer itself.
+
+The context constructor at 0x1BB0 explicitly zeros QWORD PTR [rdx] before populating its method table at offsets +0x08, +0x10, etc. The 0x1CC4 initializer calls 0x1BB0 immediately before installing the callback arrays and iterating them; no write to context[0] occurs between the constructor and the 0x33DC callback invocation in this path.
+
+At 0x33DC, RCX is tested at 0x3413. If RCX is NULL, execution jumps directly to 0x3469 and returns AL=0. The vtable dereference and call through [object+0x28] at 0x3418-0x3431, followed by the GetVariable-like call at 0x3460, are skipped.
+
+Therefore:
+- **Confirmed static:** CmosSmm contains an optional MonotonicCounter probe implementation at 0x33DC, using the GUID at 0x4010 and variable/vendor GUID already documented.
+- **Confirmed static for the analyzed initialization path:** the callback is invoked with a NULL object pointer, so it returns success-like zero without acquiring the interface or calling GetVariable.
+- **Not established:** whether another path ever invokes 0x33DC with a non-NULL object. The callback table at 0x40E0 is only wired into this context by the reviewed initializer; no other direct call site was found in this module.
+- Consequently, the earlier wording that CmosSmm "attempts to read MonotonicCounter" was too strong for the observed initialization path. The accurate statement is that it has a guarded/optional probe routine whose actual variable-read branch is skipped when the callback receives NULL.
+
+This also clarifies the role of the four QWORD table entries at 0x40E0, 0x40F0, 0x4100, and 0x4110: they are callback-array entries consumed by the CmosSmm context initializer, not evidence that 0x33DC is called as a standalone protocol method by an external client.

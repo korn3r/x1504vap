@@ -5596,3 +5596,41 @@ Both have the same descriptor WORD sequence at +0x70 and initialize the count to
 - **Unknown:** why the tail descriptors remain in .data, whether another runtime producer or alternate build uses them, and whether CmosDxe's ReadyToBoot/status calls with `0x1230–0x1233` are stale or depend on an unobserved table source/mutation.
 
 Evidence: current CmosPei disassembly `0xFFCF244B–0xFFCF24C7`, `0xFFCF2565–0xFFCF25D8`, `0xFFCF25DC–0xFFCF26C6`, `0xFFCF2A26–0xFFCF2A91`, `0xFFCF2B37–0xFFCF2BDF`, and lookup helpers `0xFFCF2D79`/`0xFFCF2DAF`; backup constructor at `0xFF9A4601`.
+
+
+## Correction: the +0x70 table count is 17, not 6 (2026-12-28)
+
+The preceding section's interpretation of the constructor's stack temporaries was incorrect. Re-reading the instruction sequence at `0xFFCF25F8–0xFFCF2613` resolves the discrepancy:
+
+```asm
+0xFFCF25F8  push 0x11
+0xFFCF25FA  mov  WORD PTR [ebx+0x6E], ax   ; AX = 0x00F2
+0xFFCF25FE  pop  eax                      ; EAX = 0x11
+0xFFCF25FF  push 0x06
+0xFFCF2601  mov  WORD PTR [ebx+0x74], ax   ; +0x74 = 0x0011 (17)
+0xFFCF2605  lea  ecx, [esi+0x6F]          ; ECX = 0x00AF when ESI = 0x40
+0xFFCF2608  pop  eax                      ; EAX = 6
+0xFFCF2609  mov  WORD PTR [ebx+0x86], ax   ; +0x86 = 6
+0xFFCF2613  mov  WORD PTR [ebx+0x6C], si   ; +0x6C = 0x0040
+```
+
+The `push 0x11` value is stored into `object+0x74`; the later `push 0x06` value is stored into `object+0x86`. The table pointer/count pairs initialized immediately afterward are therefore:
+
+- `+0x70 = 0xFFCF3DF4`, `+0x74 = 17` — descriptor table containing `0000, 8200, 8208, 8210, 8218, 8220, 8228, 8418, 8790, 83F0, 83F8, 83E8, 8238, 1230, 1231, 1232, 1233`.
+- `+0x7C = 0xFFCF3F80`, `+0x80 = 0x00AF` — separate per-selector list/table.
+- `+0x82 = 0xFFCF40E0`, `+0x86 = 6` — separate six-entry table.
+- `+0x76 = 0xFFCF3E18`, `+0x7A = 0x00AF` — separate shadow-byte array.
+
+This also corrects the interpretation of the earlier HOB-copy code: the HOB builder copies `2 * 17 = 34` bytes from `object+0x70` to HOB offset `+0x24`, not 12 bytes. The 17-entry table includes `0x8228` and `0x1230–0x1233`; CmosDxe imports the full 17-entry table and can resolve those selectors.
+
+### Corrected conclusions
+
+- **Confirmed:** current CmosPei initializes the +0x70 descriptor-table count to 17, not 6.
+- **Confirmed:** the 17-entry static table includes API selectors `0x8228` and `0x1230–0x1233`; the latter map to physical CMOS selector `0x46`, bits 0–3.
+- **Confirmed:** the six-entry count belongs to the separate table at `object+0x82/+0x86`, not the +0x70 descriptor table.
+- **Confirmed:** the HOB builder copies the +0x70 table using its 17-entry count, and CmosDxe imports that count.
+- **Withdrawn:** the preceding claim that the HOB exports only six +0x70 descriptors, and the resulting claim that CmosDxe's `0x1230–0x1233` calls must return `EFI_UNSUPPORTED` on this path. Those claims resulted from assigning the +0x86 value to the +0x74 field.
+
+The remaining question about whether the HOB receives an external PPI instance or CmosPei's own fallback object is separate from this count correction. Both the current constructor and the earlier backup-image static table evidence must be interpreted with the correct field offsets. The constructor's exact stack dataflow is the decisive evidence for the current image.
+
+Evidence: current CmosPei disassembly `0xFFCF25E9–0xFFCF2641`; HOB copy at `0xFFCF244B–0xFFCF24C7`; descriptor lookup at `0xFFCF2D79–0xFFCF2DAE`; CmosDxe parser at RVA `0x636–0x6F6` and descriptor-table methods at RVA `0x143C` and `0x1A4C`.

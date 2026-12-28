@@ -153,3 +153,37 @@ The static image's source template at `.data` offset `0xC8` is zero-filled, but 
 - **Unknown:** the exact call ordering between the main entrypoint's copy-on-write method and the separate callback path that invokes HOB builder `0x032D`; no runtime trace is available.
 
 This is important for interpreting CmosDxe helper `0x1150`: it consumes the 175-WORD HOB array as its context-buffer-backed data table. Do not treat the zero-filled PEI template as proof that all runtime values remain zero.
+
+
+## PEI and DXE selector-backend dispatch are structurally matched
+
+The CmosPei code contains its own selector router at RVA `0x0FCE`, and the corresponding paths align with the CmosDxe router at RVA `0x1268`.
+
+### CmosPei path
+
+- `0x0FCE` checks context flags `0x2000), `0x80000), and `0x8000).
+- If flag `0x2000) is clear, it dispatches directly to `0x0E38` (CMOS I/O path).
+- If `0x2000) is set but either `0x80000) or `0x8000) is clear, it dispatches to `0x0EFA` (context-buffer path).
+- If all three flags are set, it searches the WORD selector list at context+`0x7C), bounded by count context+`0x80). A match selects `0x0E38); a miss selects `0x0EFA).
+- `0x0E38` calls `0x0D60` for the port/CMOS-backed path, then applies the supplied mask/value for writes.
+- `0x0EFA` validates selectors in the inclusive range `0x40–0xF2), indexes the context buffer at context+`0x76) using WORD stride, and reads or updates the low byte of the selected WORD.
+
+### CmosDxe counterpart
+
+The CmosDxe routine `0x1268` performs the same three flag tests, searches the corresponding selector list at context+`0xE0) with count context+`0xE8), and selects:
+- `0x104C`: port-backed path;
+- `0x1150`: context-buffer path.
+
+CmosDxe `0x1150` uses the HOB-provided pointer at context+`0xD6), indexes with WORD stride, and reads/updates the low byte of each WORD. This matches the PEI `0x0EFA` access pattern over context+`0x76).
+
+### Consequence for the four HOB arrays
+
+The static selector list copied to HOB+`0x1B2) is the same backend-selection list used by CmosPei at context+`0x7C): sentinel, `0x40), `0x41), and `0x47–0xF2). The complementary special list copied to HOB+`0x312) is `0x42–0x46). Under the normal all-flags-enabled path:
+- selectors in the 175-WORD list take the CMOS/port backend;
+- selectors `0x42–0x46), which are omitted from that list, take the buffer backend.
+
+This is a static cross-phase match of the routing data and control flow, not proof that every path is exercised at runtime.
+
+**Confirmed (static cross-module):** CmosPei and CmosDxe use equivalent three-flag-plus-selector-list routing to choose between their CMOS/port and context-buffer implementations. The 175-WORD data buffer is WORD-strided storage whose low byte is read/updated by both phases. The five special selectors `0x42–0x46) are the values excluded from the port-backed selector list and therefore routed to the buffer backend when the gating flags permit the list-based path.
+
+**Caution:** the buffer helper's range validation permits selectors through `0xF2), but the standard selector-list partition routes only `0x42–0x46) to the buffer path. Do not infer that every selector in the accepted range is normally buffer-backed.

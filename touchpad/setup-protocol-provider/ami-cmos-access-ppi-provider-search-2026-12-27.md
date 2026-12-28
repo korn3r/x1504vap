@@ -6150,3 +6150,54 @@ A PEI a priori file can impose an explicit order for PEIMs in its own firmware v
 - **Unknown:** actual dispatch order and whether PegaPeim's bit-2 condition at `0xFE001024` is true on the user's boot.
 
 Next, inspect the FV_BB PEI a priori file (if present). Until that is decoded, neither ordering hypothesis is supported.
+
+
+## Final provider resolution: CmosPei conditionally publishes the target AMI CMOS Access PPI (2026-12-28)
+
+The current FV_BB CmosPei disassembly directly establishes a target-GUID InstallPpi path. This resolves the provider question for the inspected firmware image; it supersedes older sections that left the provider Unknown or treated CmosPei only as a consumer.
+
+### Dynamic descriptor construction
+
+Setup routine at VA 0xFFCF25DC receives the CmosPei object in EBX and initializes the descriptor embedded at object +0x48:
+
+| Descriptor field | Object offset | Instruction / value |
+|---|---:|---|
+| Flags | +0x48 | 0xFFCF2648: 0x80000010 |
+| GUID pointer | +0x4C | 0xFFCF2641: EDX, initialized to 0xFFCF3D70 |
+| PPI interface pointer | +0x50 | 0xFFCF264F: EBX (object base) |
+
+The GUID at 0xFFCF3D70 is CCBF2786-CD6C-4308-BDFA-625870CEBF81 (EFI_PEI_CMOS_ACCESS_GUID / gAmiCmosAccessPpiGuid). Descriptor flags 0x80000010 are consistent with a single PPI descriptor terminating the list.
+
+### InstallPpi callback
+
+Constructor at VA 0xFFCF2B37 stores callback VA 0xFFCF2AF6 at object +0x20.
+
+Callback 0xFFCF2AF6 receives the object pointer as its first argument, forms the descriptor address with LEA EAX,[ESI+0x48], loads the PEI Services pointer from object +0, and calls PEI Services table slot +0x18 with that descriptor address. On successful InstallPpi, it calls object method +0xA2 with argument 1. On failure, it calls +0xA2 with argument 4 and +0xA6 with argument 1. It returns the InstallPpi status.
+
+### Publication call site and gates
+
+The CmosPei entry routine at VA 0xFFCF26C7 calls RegisterForShadow through PEI Services slot +0x74 and passes the resulting BL state into helper 0xFFCF2BEC, which performs the target-GUID LocatePpi and chooses/reuses or allocates the implementation object.
+
+- If BL=1 (EFI_ALREADY_STARTED shadow invocation), CmosPei registers the EndOfPei notification descriptor and returns; it does not reach the ordinary publication call.
+- On ordinary BL=0, if an existing target PPI was found, CmosPei calls that object's +0xA2(2) path and returns without publishing a duplicate.
+- If target LocatePpi failed, CmosPei allocates a 0xDC-byte object, initializes it with constructor 0xFFCF2B37, and calls setup routine 0xFFCF25DC.
+- The ordinary path then checks object flags/capabilities through methods +0xAA and +0xAE. If the required gates pass, it calls object method +0x20 at VA 0xFFCF281A. That callback performs the target-GUID InstallPpi described above.
+
+The gate sequence includes tests involving masks 0x80000, 0x20000, 0x10, 0x10000, 0x1080, 0x80, 0x1000, and 0x40000, plus helper/method calls at 0xFFCF279B, 0xFFCF27A6, and 0xFFCF27FA. Do not assign semantic names to these masks without further tracing.
+
+### Evidence classification
+
+- **Confirmed (static):** CmosPei constructs a PPI descriptor for target GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81 with interface pointer equal to its local object base.
+- **Confirmed (static):** object callback +0x20 invokes PEI Services InstallPpi (+0x18) with object+0x48.
+- **Confirmed (static):** the ordinary BL=0 path invokes this callback only after the existing-instance check and capability/flag gates.
+- **Confirmed (static):** the BL=1 shadow invocation takes the EndOfPei NotifyPpi branch instead of this ordinary publication call.
+- **Unknown:** whether the capability gates pass and InstallPpi succeeds on the user's actual boot; whether an alternate provider exists in paths not represented by the audited PEI image set.
+
+### Important separation of similarly named objects
+
+- The target PPI descriptor is dynamically embedded at object +0x48 and installed through callback +0x20.
+- The separate static descriptor at 0xFFCF3DDC has GUID 5A6A93F4-2907-4A34-BD11-6CA8A0959E09 and is not the target PPI.
+- The EndOfPei notification descriptor at 0xFFCF3DD0 uses GUID F894643D-C449-42D1-8EA8-85BDD8C65BDE and is not an InstallPpi descriptor.
+- NvramPei is a confirmed consumer of the target PPI; its analyzed InstallPpi list publishes different GUIDs.
+
+The provider question for this image is therefore resolved: CmosPei is the conditional publisher of the AMI CMOS Access PPI. Runtime publication remains unobserved.

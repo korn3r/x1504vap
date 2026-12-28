@@ -7157,3 +7157,15 @@ The 16 bytes at RVA `0x7050` are:
 EFI GUID decoding: `40A10F41-F685-864A-1CE1-D91CF4ADBB0A`. This differs from target `DA473D7F-4B31-4D63-92B7-3D905EF84B84`.
 
 **Evidence boundary:** this confirms a static installation call and its GUID argument. It does not establish runtime success. This module's audited install site is not the provider of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`.
+
+
+## Bounded no-match scan of additional SMM disassemblies (2026-12-29)
+
+A literal disassembly scan for indirect calls through an operand at table offset `+0xA8` found no matching call site in these reviewed images:
+
+- `PchInitSmm` — `FW_DUMP/objdump-archive/objects/ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50/disassembly.asm`;
+- `AsusWmiToProtocol` — `FW_DUMP/asus-smm-analysis-archive/collected-bios315/AsusWmiToProtocol/disassembly.asm`;
+- `AsusWMIMethod` — `FW_DUMP/asus-smm-analysis-archive/collected-bios315/AsusWMIMethod/disassembly.asm`;
+- `AsusWmiAtkDxeSmmCoreBin` — `FW_DUMP/asus-smm-analysis-archive/collected-bios315/AsusWmiAtkDxeSmmCoreBin/disassembly.asm`.
+
+This is a bounded negative result for the audited disassembly representation, not proof that the modules never install protocols: a wrapper, register-indirect call, or another table offset could evade this specific scan. In particular, do not classify a call at `+0xA8` without establishing whether its base pointer is SMST or EFI Boot Services. The separate `AsusDxeSmmNvram` positive site is documented above.

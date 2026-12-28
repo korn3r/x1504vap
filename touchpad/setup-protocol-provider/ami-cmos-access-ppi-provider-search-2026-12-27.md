@@ -7412,3 +7412,43 @@ The local table begins with signature `0x49464555` (`UEFI` in little-endian ASCI
 The function at `0x7EB8` receives a protocol interface in its incoming `RDX` argument, saved in `RBX`. After successful `InstallAcpiTable`, the code calls the first method of that separate interface at `0x8073`, passing callback `0x7CA8`, a registration-context pointer containing `0xD9`, and an output dispatch-handle pointer. This is consistent with a child-dispatch protocol `Register` method, but the protocol GUID is not yet recovered from this function alone.
 
 Therefore, do not conflate the ACPI table protocol with the dispatch protocol: `EFI_ACPI_TABLE_PROTOCOL` is positively identified at GUID `FFE06BDD-6107-46A6-7BB2-5A9C7EC5275C`; the interface used to register callback `0x7CA8` is a distinct, caller-supplied interface. The value `0xD9` is a registration-context value; its interpretation (e.g. software SMI input) remains conditional on identifying that interface.
+
+
+## Confirmed `EFI_SMM_SW_DISPATCH2_PROTOCOL` registration and Software SMI `0xD9` (2026-12-29)
+
+### Protocol-notify registration
+
+At RVA `0x7A15–0x7A2A`, PiSmmCore calls `SMST.SmmRegisterProtocolNotify` (`SMST + 0xC0`) with:
+
+- `Protocol = 0xA2A0`
+- `NotifyFunction = 0x7EA8`
+- `Registration = &0xA860`
+
+The 16 bytes at `0xA2A0` are:
+
+`DC C6 A3 18 EA 5E C8 48 A1 C1 B5 33 89 F9 89 99`
+
+This decodes to `18A3C6DC-5EEA-48C8-A1C1-B53389F98999`, the `EFI_SMM_SW_DISPATCH2_PROTOCOL` GUID. The GUID and protocol identity are confirmed by the EDK2 `SmmSwDispatch2.h` definition. The callback is therefore a protocol-notify callback for the arrival of the SMM software dispatch interface.
+
+### Callback `0x7EA8` and child registration
+
+The function at `0x7EA8` is entered as the protocol-notify callback. Its second argument (`RDX`, the located protocol interface) is saved in `RBX`. After allocating the internal memory/state objects, installing the vendor `UEFI` ACPI table, and checking relevant status, it calls the first method of this interface at `0x8073` with:
+
+- `This = interface received in RDX`
+- `DispatchFunction = 0x7CA8`
+- `RegisterContext = &stack_context`, where `stack_context.SwSmiInputValue = 0xD9`
+- `DispatchHandle = &stack_handle`
+
+The first method of `EFI_SMM_SW_DISPATCH2_PROTOCOL` is `Register`; its documented signature is `(This, DispatchFunction, RegisterContext, DispatchHandle)`, and `RegisterContext` contains `SwSmiInputValue`. Therefore `0x7CA8` is registered for **Software SMI input value `0xD9`**. This supersedes the earlier uncertainty about the meaning of context value `0xD9`.
+
+### Resulting execution chain
+
+1. PiSmmCore registers a protocol notification for `EFI_SMM_SW_DISPATCH2_PROTOCOL`.
+2. When that protocol becomes available, PiSmmCore's notify callback `0x7EA8` receives its interface.
+3. The callback registers `0x7CA8` through `EFI_SMM_SW_DISPATCH2_PROTOCOL.Register` for Software SMI `0xD9`.
+4. The `0x7CA8` handler receives the standard SMM dispatch callback arguments: dispatch handle, registration context, communication buffer, and communication-buffer size pointer.
+5. A separate path in the state handler invokes `SMST.SmiManage` (`+0xD8`) with a GUID at the base of the 128-KiB allocation and a communication buffer beginning at allocation offset `+0x18`. The relationship between the software-SMI `0xD9` request and this GUID-based `SmiManage` operation still requires full data-flow tracing.
+
+### Evidence boundary
+
+The protocol GUID, notification registration, callback address, `Register` method, and `SwSmiInputValue=0xD9` are statically confirmed. Runtime delivery of SMI `0xD9` has not been observed. The handler-type GUID supplied to `SmiManage` is not a fixed GUID constant in the image; it is read from the dynamically allocated buffer at `0xA858`, so its runtime value and producer remain unknown.

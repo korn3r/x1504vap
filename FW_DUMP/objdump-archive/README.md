@@ -122,6 +122,39 @@ Correlate findings with module identity, GUIDs, firmware volumes, protocols,
 PPI/SMM registrations, call sites, and runtime evidence before drawing
 behavioral conclusions.
 
+## Auditing files classified as `other`
+
+The `other` class is an inventory classification, not a statement that a file
+contains no executable code. It includes firmware-volume containers, section
+payloads, headers, metadata, and other extracted files.
+
+A conservative follow-up scanner is provided at
+`FW_DUMP/tools/audit_unclassified.py`. It scans only manifest records
+classified as `other`, validates PE and TE signatures even when they occur at
+a non-zero offset, records firmware-volume header signatures, and inventories
+larger raw-section payloads. It deliberately does not disassemble arbitrary
+raw bytes: raw payloads may be data, compressed content, or architecture-
+specific code without an identifying header.
+
+Run it from the repository root after exporting the archive:
+
+```bash
+python3 FW_DUMP/tools/audit_unclassified.py \
+    --root /path/to/x1504vap315-all-extract \
+    --manifest FW_DUMP/objdump-archive/manifest.jsonl \
+    --out FW_DUMP/objdump-archive/audit-other
+```
+
+The report contains:
+- `summary.json`: counts, path categories, and limitations;
+- `other-signature-candidates.jsonl`: structurally validated embedded PE/TE
+  candidates and firmware-volume signature offsets;
+- `raw-section-inventory.jsonl`: larger raw-section payload inventory.
+
+A validated embedded signature is a candidate for further extraction, not
+proof that the candidate is an independent executable image. The report must
+be reviewed before adding carved objects to the disassembly archive.
+
 ## Reproducibility
 
 Exporter:

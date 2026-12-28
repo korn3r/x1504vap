@@ -849,3 +849,6 @@ A repository search found additional consumers of the address used by PegaPeim's
 ### Writes around 0xFE001024 (2026-12-28)
 
 The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE001020, +0x21, and +0x22 (including PchSmiDispatcher SMM code), but no direct absolute store to the PegaPeim gate byte at 0xFE001024. Keep these addresses distinct: a write to +0x20/+0x21/+0x22 does not establish a write to +0x24. The source of bit 2 at +0x24 remains unknown; indirect pointer-based writes or block copies are not excluded. [Detailed instruction-level inventory](setup-protocol-provider/fe001024-write-search-2026-12-28.md).
+
+
+**Correction and module attribution (2026-12-28):** the two previously anonymous neighboring-byte writers are `PlatformInitAdvancedPreMem` (updates bit 0 at 0xFE001020) and `SiliconPolicyPeiPreMem` (updates bytes 0xFE001021 and 0xFE001022). A direct writer to 0xFE001024 was also found in `PchInitDxeTgl`: its worker at RVA 0x5C8 reads the byte and ORs bit 4 (0x10), preserving bit 2 (0x04). This corrects the earlier statement that no direct absolute store to +0x24 was found; the source of bit 2 remains Unknown. [Updated report](setup-protocol-provider/fe001024-write-search-2026-12-28.md).

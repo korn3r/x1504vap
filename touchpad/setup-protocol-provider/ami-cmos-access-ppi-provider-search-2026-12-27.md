@@ -6253,3 +6253,37 @@ If the 0x40000 check fails, the code calls `+0x88(4)` and skips InstallPpi. Earl
 - **Unknown:** the higher-level policy meaning of masks 0x10, 0x10000, 0x20000, 0x40000, 0x80, and 0x1000; whether the required flags have their required values on the user's actual boot; whether InstallPpi succeeds at runtime.
 
 Do not infer that a set flag means a feature is enabled. In particular, 0x10 is a negative-result flag for the variable probe, yet the publication path requires it to be set.
+
+
+## Deeper trace of object method +0x9A (2026-12-28)
+
+Constructor 0xFFCF2B37 binds object method +0x9A to routine 0xFFCF36F5. The ordinary publication path calls it at 0xFFCF279B and again at 0xFFCF27FA. The routine performs a bulk selector/CMOS synchronization and checksum maintenance pass; it is not merely a flag setter.
+
+### Confirmed operations in 0xFFCF36F5
+
+- Reads object flag mask 0x2000, saves its prior state in a local, and clears 0x2000 through +0xA6.
+- Sets transient flag 0x400 through +0xA2.
+- If flag 0x10 is set, clears flag 0x80 before the selector pass.
+- Iterates the selector interval `[object+0x6C, object+0x6E]` inclusively, with associated counts/lists at +0x7A/+0x82/+0x86 and +0x7C/+0x80.
+- Uses the selector list at +0x82 to identify entries handled by a separate path. When flags 0x80 and 0x8000 are both set, it additionally checks the list at +0x7C.
+- For selectors not handled by those list paths, reads the corresponding byte from the WORD-strided buffer at object +0x76 (`buffer[index*2]`) and calls helper 0xFFCF307E with selector, mask 0xFF, and a pointer to the byte. This is the write/update path into the selector backend.
+- A failing backend operation sets flag 0x200 and leads to status 0x80000003 (EFI_UNSUPPORTED); otherwise the routine reaches its checksum-maintenance path.
+- The checksum path calls object methods +0x8E (routine 0xFFCF35F2) and +0x96 (routine 0xFFCF33F3), then clears flag 0x80. It also clears transient flag 0x400 and sets flag 0x4000 before returning.
+
+### Checksum helpers
+
+Routine 0xFFCF35F2 sums bytes read for the configured selector interval, but only for selectors accepted by the list-membership helper 0xFFCF354B. It obtains the stored 16-bit reference through helper 0xFFCF33C9, which reads logical selectors 0x8200 and 0x8208, combines them as high/low bytes, and compares that value with the computed sum. On mismatch it sets flag 0x80; on equality it clears flag 0x80. It returns the computed sum through its output pointer.
+
+Routine 0xFFCF33F3 stores the supplied 16-bit value in the object field at +0xB2 (when present), sets transient flag 0x400, writes the high byte to logical selector 0x8208 and low byte to 0x8200, then clears 0x400. These are logical selector IDs; the physical CMOS index mapping is handled by the selector backend and must not be inferred from the selector number alone.
+
+### Interpretation and unresolved control-flow detail
+
+- **Confirmed (static):** +0x9A synchronizes a configured selector interval from the object buffer toward the selector backend, tracks backend failure with flag 0x200, and maintains a two-byte checksum at logical selectors 0x8200/0x8208.
+- **Confirmed (static):** flag 0x80 is used by the checksum comparison as a mismatch indicator; the checksum update helper subsequently clears it after writing the new reference.
+- **Confirmed (static):** flag 0x10 causes an early clear of 0x80 before synchronization.
+- **Unknown / requires follow-up:** the exact stack-local value ORed into `[object+0x9E]` near routine exit at 0xFFCF3892, and how the resulting flag state satisfies (or fails) the outer publication gate's subsequent `+0xAA(0x80)` test. Do not simplify this into a claim that +0x9A always leaves 0x80 clear or always sets it. The caller does not test the +0x9A return value, so the state transition needs a dedicated stack/dataflow pass.
+- **Unknown:** runtime selector values, actual CMOS contents, checksum match/mismatch, and whether the two +0x9A calls succeed on the user's machine.
+
+### Consequence for publication-gate model
+
+The earlier description that +0x9A merely "may modify 0x80" was too vague. It is now established that +0x9A performs a full synchronization/checksum pass and that 0x80 is a checksum mismatch flag within that pass. The outer InstallPpi path still statically checks 0x80 and 0x1000 after its first +0x9A call; the exact relationship between the internal checksum flag and this outer gate remains unresolved until the exit stack-local/dataflow is mapped.

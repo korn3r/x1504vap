@@ -7906,3 +7906,35 @@ Call-site mapping:
 - `0x9070` is located by helper `0x1BBC`; the returned interface's method at offset `+0x08` is called using globals `0x9B18`, `0x9B20`, and `0x9AF0`. The GUID database name suggests an AMI SMM NVRAM-update protocol, but the exact method contract and relationship to the SmiFlash command path remain to be established.
 
 A bounded code search in the current `korn3r/x1504vap` repository found no matching source/disassembly text for the two newly decoded GUIDs or the symbol `AmiSmmNvramUpdateProtocol`. This is only a repository-index search result, not evidence that the providers are absent from the firmware image.
+
+
+## Firmware-wide raw-GUID search: AMI NVRAM update protocol and SmiFlash private protocol (2026-12-29)
+
+The user's byte-exact recursive search across `FV_MAIN_WRAPPER.dump` returned these relevant hits:
+
+### `F3224A5E-17A3-47C2-A38B-481456863C74` (`gAmiSmmNvramUpdateProtocolGuid`)
+
+Hits include:
+- `230 NvramSmm/body.bin` and its PE32 image section;
+- `260 ReFlashSmm/body.bin` and its PE32 image section;
+- `270 SmiFlash/body.bin` and its PE32 image section;
+- enclosing `unc_data.bin` / volume-image containers.
+
+This materially narrows the likely provider/consumer set to the NVRAM and reflash SMM modules, but the raw-byte search alone does not distinguish protocol installation from lookup or embedded dependency data. `NvramSmm` is the primary next provider candidate because its module name and the protocol's GUID-database symbol are consistent with NVRAM update functionality; this remains a candidate, not a confirmed provider.
+
+### `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75`
+
+Hits include:
+- `229 FlashDriverSmm/body.bin` and its PE32 image section;
+- `230 NvramSmm/body.bin` and its PE32 image section;
+- `260 ReFlashSmm/body.bin` and its PE32 image section;
+- `264 FlashSmiSmm/body.bin` and its PE32 image section;
+- `268 SecSMIFlash/body.bin` and its PE32 image section;
+- `270 SmiFlash/body.bin` and its PE32 image section;
+- MM dependency sections for `NvramSmm`, `FlashSmiSmm`, `SecSMIFlash`, and `SmiFlash`.
+
+The broad distribution suggests this GUID belongs to a shared flash/SMM subsystem interface or dependency, but that is an inference from module co-occurrence only. Its protocol name and provider remain unknown.
+
+### Search limitations
+
+The recursive byte search also matched enclosing volume containers and raw `body.bin` copies, so these are not independent provider occurrences. The next step is to inspect PE32 disassembly for `SmmInstallProtocolInterface` and `SmmLocateProtocol` callsites in `NvramSmm`, `ReFlashSmm`, `FlashDriverSmm`, `FlashSmiSmm`, and `SecSMIFlash`, then compare the GUID argument pointers with the constants above. No provider is claimed from the grep output alone.

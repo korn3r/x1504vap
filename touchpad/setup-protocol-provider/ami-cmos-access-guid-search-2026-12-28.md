@@ -252,3 +252,17 @@ Static observations:
 **Unknown:** record schema and field meanings; whether the structures are setup/HII descriptors or another format; what consumes them; and whether this path performs any CMOS operation. The supplied range does not establish a relationship to the AMI CMOS Access protocol implementation.
 
 Next useful slice: continue disassembly after RVA `0x1300` in bounded chunks until the first calls/branches and the routine's return path appear. Preserve the earlier requirement to inspect helper `0x3E80` if its complete output has not yet been reviewed.
+
+
+## Confirmed provider: CmosDxe installs AMI CMOS Access (2026-12-28)
+
+Full disassembly of `CmosDxe` (SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`) resolves the provider search:
+
+- At RVA `0x587`, CmosDxe loads a 16-byte constant from RVA `0x2380`; at `0x601`, it copies that value to context offset `+0x58`. The constant is `9851740C-22E0-440D-9090-EF2D71C251C9` (`gAmiCmosAccessDxeProtocolGuid`).
+- At RVA `0xC80–0xC87`, CmosDxe stores routine `0xBB8` at context offset `+0x40`.
+- Routine `0xBB8`, RVA `0xBC9–0xBE1`, prepares `RCX=&local EFI_HANDLE`, `RDX=&context[0x58]`, `R8=context`, `R9=NULL`, then calls Boot Services slot `+0x148` (`InstallMultipleProtocolInterfaces`). Thus the non-NULL context is installed under the target GUID.
+- The initialization path at RVA `0x434–0x52B` invokes the context method `[rbx+0x40]`, which reaches `0xBB8`. Entry stub RVA `0x350` calls the initialization path.
+
+**Confirmed (static): CmosDxe is the AMI CMOS Access DXE protocol provider.** This supersedes the earlier checkpoint sentence saying its GUID occurrence was only expected consumer data. CmosDxe also has a separate LocateProtocol path at RVA `0x718`; publication and consumption are distinct code paths.
+
+Runtime success, installed handle, runtime method invocation, and exact execution ordering remain unverified. Detailed call-chain evidence: [CmosDxe AMI CMOS Access provider analysis](cmosdxe-ami-cmos-access-provider-confirmed-2026-12-28.md).

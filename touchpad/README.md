@@ -1177,3 +1177,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **New dispatch lead:** `SmiFlash` registers SMM handler callback RVA `0x23C8` via `SMST.SmiHandlerRegister` at RVA `0x2C92`, using a HandlerType GUID at VA `0x9220`. This may be the handler dispatched by PiSmmCore's internal `SmiManage` call, but the GUID bytes at `0x9220` must first be compared with the GUID in the envelope. [Evidence and qualification](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#smiflash-smm-handler-registration-candidate-for-the-internal-smimanage-target).
+
+
+**Confirmed communication client:** `AsusFmpWrapper` locates `EFI_SMM_COMMUNICATION_PROTOCOL` (GUID `C68ED8E2-9DC6-4CBD-9D94-DB65ACC5C332`) and calls its first interface method with a message addressed to SmiFlash HandlerType GUID `50EE27A5-CD98-4F2E-914D-AA399B1D3D71`. The message has length `0x19` and one-byte payload. This statically connects the DXE-side client to the SmiFlash registered handler GUID; runtime delivery is not yet observed. The matching PiSmmCore internal `SmiManage` envelope layout is suggestive but not yet proven to be the same buffer or transport path. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#confirmed-dxe-side-efi_smm_communication_protocol-client-for-smiflash).

@@ -7775,3 +7775,17 @@ A repository-wide literal search for `0xC0000004` found two additional disassemb
 - SHA `986fdde5df0320001dc3c573cb916f1d68334c5fdd9ab4c3b819c85e4780681d`, RVA `0x17A0`: the immediate is added to `RBX` to form an address in `R9`, not written as a status value.
 
 Thus the producer of state `+0x10 = 0xC0000004` remains **Unknown**. A plausible route remains an external SMM handler reached by the internal `SmiManage` dispatch or another module that can reach the state pointer exposed in the vendor UEFI ACPI table; neither route is proven.
+
+
+## SmiFlash SMM-handler registration: candidate for the internal SmiManage target
+
+The `SmiFlash` image contains a separate `SMST.SmiHandlerRegister` call:
+- RVA `0x2C92`: `call QWORD PTR [RAX+0xE0]`, where `RAX` is the SMM System Table pointer.
+- `RCX = 0x23C8`: callback entry point.
+- `RDX = &0x9220`: HandlerType GUID pointer.
+- `R8 = RSP+0x58`: output dispatch-handle storage.
+- The callback at `0x23C8` checks `R8` and `R9` for non-NULL and consumes a communication buffer through the standard SMM handler callback argument positions. It is therefore consistent with an SMM handler entry point, not just an arbitrary function registration.
+
+This is a relevant lead because PiSmmCore's `0x7CA8` callback calls `SMST.SmiManage` with the GUID pointer at the start of its internal 128-KiB envelope. If the GUID at SmiFlash VA `0x9220` matches the GUID written into that envelope by a caller, `SmiManage` could dispatch to SmiFlash callback `0x23C8`.
+
+**Not yet confirmed:** the 16 bytes at SmiFlash VA `0x9220` have not yet been decoded in the current evidence set, and have not been compared with any runtime or caller-populated envelope. Do not identify callback `0x23C8` as the PiSmmCore `SmiManage` target until the GUID bytes match. This is a static candidate only.

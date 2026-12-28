@@ -6509,3 +6509,43 @@ The previously reviewed helper RVA 0x13BC reads RTC indexes 0x09 and 0x08 via 0x
 - **Unknown:** the intended consumer of the CmosPei pointer record.
 
 This is a bounded static review, not a whole-firmware proof of absence.
+
+
+## NvramSmm / SpiSmm / CmosSmm follow-up (2026-12-29)
+
+### NvramSmm: confirmed CMOS extended-index read, but not the CmosPei pointer
+
+Image SHA-256: `8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369`.
+
+At RVA 0xD61B-0xD654, a real executable sequence accesses the extended CMOS bank:
+- R9D = 0x72; AL = 0xEB; `OUT DX,AL` selects CMOS index 0xEB through port 0x72.
+- R8D becomes 0xED; zero is written to port 0xED (I/O delay).
+- Port 0x73 is read; the returned byte is shifted right by 2 and masked with 3.
+- The code resets the delay port and writes zero to index port 0x72.
+- The resulting two-bit field is compared with a local state byte; one branch returns TRUE.
+
+This is a confirmed read of extended CMOS index 0xEB via 0x72/0x73, not an access to CMOS indexes 0xC2-0xC5. The other obvious port-input sites at RVA 0x1446 and 0x1459 use port 0x1808, not CMOS ports.
+
+No evidence in the reviewed NvramSmm paths shows reading selectors 0x42-0x45 or reconstructing the CmosPei object pointer. The module's broader NVRAM HOB/mailbox/SMI variable-store logic is separate from this narrow CMOS read.
+
+### SpiSmm: target CCBF GUID fragment is not yet a consumer proof
+
+Image SHA-256: `c814338f1997acd688545225792089c9bd6b6233ef5190f5e56699ad35c37c14`.
+
+The GUID-fragment scan reports a single `data1_efi_word1` match at image offset 0x1C51 for CCBF2786..., not a full GUID hit. The inspected initializer around RVA 0x13A8 performs SMM protocol lookup using a GUID at RVA 0x3050 and then calls methods on the returned interface. The GUID at 0x3050 has not yet been decoded here; no basis exists to identify it as CCBF PPI or a CmosPei consumer. The module's reviewed code does not show CMOS port 0x70/0x71 or 0x72/0x73 access.
+
+### CmosSmm: highest-priority SMM-side CMOS backend lead
+
+Image SHA-256: `78a51f62c6bbfee850edc734a6dcade5110faac4099eb29ce6d30d6cf5bd3f67`.
+
+The CmosSmm disassembly contains executable CMOS I/O helpers:
+- RVA 0x3103-0x3119: parameterized upper-bank access using index port `base-0x0E` and data port `base-0x0D`; with base 0x80 this corresponds to 0x72/0x73. It validates the logical index range 0x80-0xFF.
+- RVA 0x3391-0x33C3: lower-bank access through 0x70/0x71, including the index-0x0A busy wait and OR 0x80 selection behavior.
+- RVA 0x33C4-0x33D8: reads CMOS index 0x8D bit 7 through ports 0x70/0x71.
+- RVA 0x2045-0x2077: generic descriptor-based port read/write path, using a table at context +0x18A and callback dispatch for nonzero callback entries.
+
+The upper-bank helper can address the physical index range containing 0xC2-0xC5, but its existence alone does not prove that CmosSmm reads those four indexes. The exact descriptor/caller path for selectors 0x42-0x45 has not yet been resolved. The CCBF fragment scan for CmosSmm reports only partial `data1_efi_word1` matches at offsets 0x2A71 and 0x2CF1; these are not a complete GUID literal and do not establish PPI lookup.
+
+### Updated priority
+
+CmosSmm is now the strongest remaining SMM candidate to investigate for the CmosPei pointer record because it has the matching CMOS access backend, including the upper-bank port pair. Next work should decode its descriptor tables and all call sites of the upper-bank helper, then determine whether selectors 0x42-0x45 are ever requested. Do not yet label CmosSmm a confirmed consumer.

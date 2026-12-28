@@ -7346,7 +7346,7 @@ This helper checks global enable flag `0xA880`. If clear, it writes `EFI_ACCESS_
 
 ### Helper `0x7B94`
 
-This wrapper calls `0x7A3C`, then checks state `+0x18` against its 32-bit length argument. If the state is valid and lengths match, it optionally copies `0x38` bytes from its `R8` argument to state `+0x18` (unless source already equals that destination). It then clears state `+0x14`, `+0x10`, `+0x00`, and `+0x08` before returning the validation result. The precise semantic role of the copied 0x38-byte payload is not yet known.
+This wrapper calls `0x7A3C`, then checks state `+0x18` against its 32-bit length argument. If the state is valid and lengths match, and `R8` is non-NULL and not equal to `state+0x18`, it copies `0x38` bytes **from `state+0x18` to the caller's `R8` buffer**. The copy direction is confirmed by the call to internal helper `0x1000`: it sets `RCX=R8` (destination), `RDX=state+0x18` (source), and `R8D=0x38`; helper `0x1000` implements an overlap-safe byte copy with the standard `RCX=destination`, `RDX=source`, `R8=length` argument order. The wrapper then clears state `+0x14`, `+0x10`, `+0x00`, and `+0x08` before returning the validation result. The precise semantic role and schema of the returned 0x38-byte payload remain unknown.
 
 ### Helper `0x7C2C`
 
@@ -7703,8 +7703,22 @@ Further caller tracing establishes that five of the six modules that locate `CA4
 | SmbiosDmiEdit | stack local `[RBP-0x40]` | `0x1A53` | `RCX=interface`; `EDX=zero-extended R15B`; `R8=&[RBP-0x38]`; `call [RAX+0x10]` |
 | SmiFlash | global `0x9E98` | `0x2162` | `RCX=interface`; `EDX=EBX`; `R8=&[RSP+0x30]`; `call [RAX+0x10]` |
 
-**Confirmed static linkage:** these five call sites target the same interface slot as PiSmmCore's `0x7B94` implementation. The provider-side analysis identifies `0x7B94` as a state-validation/cleanup helper: it calls `0x7A3C`, checks the state's 32-bit length field against the caller's `EDX`, may copy 0x38 bytes from the caller's `R8` buffer into the state object, and clears selected state fields. This gives the private protocol a concrete firmware-side use beyond simple discovery.
+**Confirmed static linkage:** these five call sites target the same interface slot as PiSmmCore's `0x7B94` implementation. The provider-side analysis identifies `0x7B94` as a state-validation/retrieval helper: it calls `0x7A3C`, checks the state's 32-bit length field against the caller's `EDX`, copies 0x38 bytes from the internal state payload at `state+0x18` to the caller's `R8` buffer when applicable, and clears selected state header fields. This gives the private protocol a concrete firmware-side data-retrieval path beyond simple discovery.
 
 **AsusSmmService:** it performs the `SmmLocateProtocol` call and stores the returned interface pointer at global `0x22F8`. The current disassembly contains no further reference to `0x22F8`; no method call through this pointer is established in this image.
 
 **Caution:** the call sites prove static invocation paths, not successful runtime protocol lookup or successful method completion. The caller-specific meaning and layout of the 0x38-byte payload, and the semantics of each caller's `EDX` value, remain unknown.
+
+
+## Correction: direction of the 0x7B94 payload copy
+
+An explicit re-check of PiSmmCore's internal copy helper at RVA `0x1000` corrects the earlier description of `0x7B94`: the copy is **from the PiSmmCore state object to the caller's buffer**, not from the caller into the state object.
+
+Evidence:
+- `0x7B94` saves incoming `R8` in `R10` (`0x7B98–0x7B9B`).
+- At `0x7BF4`, it forms `RDX = state + 0x18`.
+- At `0x7C18–0x7C21`, it sets `R8D=0x38`, `RCX=R10`, then calls `0x1000`.
+- Helper `0x1000` sets `RSI=RDX` (source) and `RDI=RCX` (destination), then performs the copy. Thus source is `state+0x18`, destination is the caller's original `R8` buffer.
+- The five consumer modules pass stack/global output buffers as `R8` to interface slot `+0x10`; this is consistent with receiving a 0x38-byte state payload.
+
+The state header fields `+0x14`, `+0x10`, `+0x00`, and `+0x08` are cleared after the validation/copy path. Do not describe the operation as a caller-to-provider write. The returned payload schema, caller-specific interpretation, and runtime success remain unknown.

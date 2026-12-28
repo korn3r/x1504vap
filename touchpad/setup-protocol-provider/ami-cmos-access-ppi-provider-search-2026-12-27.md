@@ -7247,3 +7247,47 @@ The +0x10 method's range-list pointer and count are not arbitrary constants:
 The upstream parser at RVA `0x75A0` first obtains a configuration-table-like record through helper `0x711C`, using GUID bytes at RVA `0xA120` (`DCFA911D-26EB-469F-A220-F6F0A3134A26`). It parses entries with a record stride taken from source field `+0x08`, examines a type/attribute field at entry `+0x20`, and counts selected entries before the later copy into the 16-byte range array. A second construction path at `0x7737–0x77CE` builds a separate range list in global `0xA850` from records whose field at `+0x20` equals `3`.
 
 **Evidence boundary:** the mechanics connecting the +0x10 validator to an allocated array of address/length ranges are confirmed. The semantic identity of the configuration-table GUID and the precise firmware meaning of the selected record types are not yet established. Do not yet label the ranges as exclusively SMRAM or assert a specific memory-map protocol name.
+
+
+## Correction and expanded method map: interface entries +0x00, +0x08, +0x10 (2026-12-29)
+
+This section supersedes the earlier shorthand description that called the interface `+0x10` implementation a general range-overlap validator. The two internal helpers have different predicates and must not be conflated.
+
+### Confirmed vtable mapping
+
+The installed interface object begins at RVA `0xA678`. Its first three QWORD entries resolve to:
+
+- interface `+0x00` -> RVA `0x72DC`;
+- interface `+0x08` -> RVA `0x7374`;
+- interface `+0x10` -> RVA `0x73BC`.
+
+### Helper `0x71F8`: any interval overlap
+
+Inputs: `RCX=buffer`, `RDX=length`, `R8=range-array`, `R9=count`. It rejects NULL buffer (`EFI_INVALID_PARAMETER`) and pointer arithmetic overflow (`EFI_INVALID_PARAMETER`). Each 16-byte descriptor is `{base, length}`. It returns `EFI_ACCESS_DENIED` if the caller interval intersects any descriptor, including partial overlap; otherwise returns success. The endpoint arithmetic uses inclusive last-byte calculation (`buffer + length - 1`) and compares against the descriptor's half-open end (`base + length`).
+
+### Helper `0x726C`: buffer wholly contained in a range
+
+Inputs and descriptor layout are the same. It rejects NULL buffer and overflow. It returns `EFI_ACCESS_DENIED` only when the caller interval starts at or above a descriptor base and its inclusive last byte is strictly below that descriptor's end — i.e. the caller interval is wholly contained within the descriptor. Partial overlap is not rejected by this helper. It returns success when no descriptor fully contains the caller interval.
+
+### Method `+0x10` at `0x73BC`
+
+This is a small wrapper that loads range array `0xA820` and count `0xA838`, then tail-jumps to helper `0x726C`. Therefore `+0x10` is a **contained-in-range rejection** check, not the general any-overlap check. The earlier wording that described this method as rejecting any overlap is superseded.
+
+### Method `+0x08` at `0x7374`
+
+1. Calls helper `0x71F8` against array `0xA820`, count `0xA838`; any overlap returns an error.
+2. If global flag `0xA840` is nonzero, calls helper `0x726C` against array `0xA850`, count `0xA818`; full containment in any of those ranges returns `EFI_ACCESS_DENIED`.
+3. Otherwise returns the result of the applicable check.
+
+### Method `+0x00` at `0x72DC`
+
+1. Calls helper `0x71F8` against array `0xA820`, count `0xA838`.
+2. If flag `0xA840` is nonzero, calls helper `0x71F8` against array `0xA830`, count `0xA848`.
+3. Calls helper `0x726C` against array `0xA800`, count `0xA7F8`.
+4. If that containment check succeeds, calls helper `0x7AA8` with the original buffer pointer. If the check fails and flag `0xA810` is nonzero, it performs a further `0x726C` check against the static two-entry array at `0xA658`.
+
+The downstream helper `0x7AA8` is not yet fully characterized; do not assign a public method name to `+0x00` until that path and its state are understood.
+
+### Interpretation limits
+
+The implementation has both broad overlap-rejection checks (`0x71F8`) and whole-containment checks (`0x726C`) over multiple arrays. The exact semantic type of each array is not yet established. In particular, do not call all of them SMRAM ranges or assume they all represent the same memory class. The configuration-table source GUID at RVA `0xA120` decodes to `DCFA911D-26EB-469F-A220-F6F0A3134A26`; its semantic identity remains unresolved.

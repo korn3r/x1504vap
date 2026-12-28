@@ -7233,3 +7233,17 @@ This matches the role expected of the AMI SMM buffer-validation protocol and the
 ### Other interface entries
 
 The `+0x00` entry points to `0x72DC`; the `+0x08` entry points to `0x7374`. Their complete semantics are not yet established. The `+0x00` entry has a more involved path through helpers `0x71F8` and `0x726C`; retain the method mapping as observed and do not assign a public method name yet.
+
+
+### Follow-up: range-list construction for the +0x10 validator
+
+The +0x10 method's range-list pointer and count are not arbitrary constants:
+
+- Global `0xA820` is assigned an allocated buffer at RVA `0x7950`.
+- Global `0xA838` is assigned a count at RVA `0x7940`, derived from a parsed source count divided by `0x20`.
+- The allocation size is count multiplied by `0x10` at `0x7947–0x794B`.
+- RVA `0x7992–0x79B7` copies two QWORDs per entry into the allocated array at 16-byte stride. This matches the base/length pair consumed by helper `0x726C`.
+
+The upstream parser at RVA `0x75A0` first obtains a configuration-table-like record through helper `0x711C`, using GUID bytes at RVA `0xA120` (`DCFA911D-26EB-469F-A220-F6F0A3134A26`). It parses entries with a record stride taken from source field `+0x08`, examines a type/attribute field at entry `+0x20`, and counts selected entries before the later copy into the 16-byte range array. A second construction path at `0x7737–0x77CE` builds a separate range list in global `0xA850` from records whose field at `+0x20` equals `3`.
+
+**Evidence boundary:** the mechanics connecting the +0x10 validator to an allocated array of address/length ranges are confirmed. The semantic identity of the configuration-table GUID and the precise firmware meaning of the selected record types are not yet established. Do not yet label the ranges as exclusively SMRAM or assert a specific memory-map protocol name.

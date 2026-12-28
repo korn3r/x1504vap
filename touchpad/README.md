@@ -1213,3 +1213,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **NvramSmm dynamic state clarification (2026-12-29):** `0x17F20` is a runtime-populated callback pointer (assigned at `0x6A2C`), while `0x18220` is a runtime-populated pointer to a current record (assigned in record-management paths); neither is a statically initialized interface/state object. The 16-byte FV record identifier at `0x113F0` decodes to `CEF5B9A3-476D-497F-9FDC-E98143E0422C`; its semantic meaning remains unknown. See the detailed report section **NvramSmm dynamic callback state and FV identifier**.
+
+
+**NvramSmm external protocol and FFS payload (2026-12-29):** Method `0x645C` locates another SMM protocol using GUID data at RVA `0x11340`, invokes its first method, and stores the returned object/interface at `0x17F20`; its first method is called again later. The FV payload begins with a structure matching `EFI_FFS_FILE_HEADER` with Type `1` (RAW) and Name GUID `CEF5B9A3-476D-497F-9FDC-E98143E0422C`. The protocol and persistent-write semantics remain unidentified. See the detailed report section **NvramSmm external protocol lookup and current-record checks**.

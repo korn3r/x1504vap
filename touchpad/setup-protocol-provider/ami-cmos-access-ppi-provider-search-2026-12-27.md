@@ -9221,3 +9221,40 @@ The same GUID at `0x4000` and `0x40A0` is used in two distinct ways: protocol lo
 The constructor also contains the ASCII string `BiosGuardModuleEx` at approximately RVA `0x40D8`. This is a nearby module string only; no direct proof ties it to any of the GUIDs above.
 
 **Unknown:** authoritative protocol names for GUIDs `C4F0662D...`, `1E5DF588...`, and `3B762FA2...`; exact record schema; and whether `BiosGuardModuleEx` is a producer, consumer, or descriptive label for the metadata.
+
+
+## Cross-image BiosGuard GUID scan and correction: C4F... is a configuration key (2026-12-29)
+
+Scanner: `touchpad/tools/scan-biosguard-guid-references.py`; run against `/home/u/code/x1504vap315-all-extract`. Result: 399 unique PE images scanned, 2 images with raw matches among the five target GUIDs, zero unreadable files.
+
+### Scan results
+
+1. `BiosGuardServices`, SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`:
+   - Raw GUID matches: `1E5DF588-7F99-804A-5170-C712B7BAB011`, `17565311-4B71-4340-88AA-DC9F4422E53A`.
+   - Existing analysis confirms the latter is installed as the BiosGuardServices interface GUID; the former is used in a separate conditional protocol-install path.
+2. `BiosGuardSecSMIFlash`, SHA-256 `d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a`:
+   - Raw GUID match: `368B3153-563D-4610-8D94-47A9FA8C4C16`.
+   - No raw match for `C4F0662D-0D0E-4C23-93C0-2D5295DC5E21` or `3B762FA2-C8EA-418C-6376-6D7039E0F654`.
+   - The C4F... key is constructed on the stack at RVA `0x2A72–0x2A87` and passed to helper `0x4C0C) at `0x2AC2`.
+   - Helper `0x4C0C` calls `0x4BA0`, then walks a variable-length record stream. It stops at tag `0xFFFF`, advances by each record's 16-bit length, selects tag `0x0004`, and compares the record's first two QWORDs with the supplied 16-byte key. It returns the matching record pointer or NULL.
+   - Helper `0x4BA0` obtains/caches a table entry from globals `0xAB68`, `0xAB78), matching two QWORDs at `0xA0C0)/`0xA0C8`; the selected third QWORD is the base of the record stream.
+   - Therefore C4F... is statically a GUID-shaped configuration-record key in BiosGuardSecSMIFlash, not evidence of a protocol GUID or protocol lookup.
+   - The same C4F... value is passed to BiosGuardServices helper `0x2348), which performs the analogous GUID-keyed record search. This establishes a shared configuration-record lookup convention across the two modules.
+   - The actual contents/meaning of the C4F... record remain undecoded.
+
+### BiosGuardSecSMIFlash protocol activity
+
+- At RVA `0x2CA7), the module calls SMST slot `+0xA8) with GUID pointer `0xA158) and interface pointer `0xA1B8). The call is an SMM protocol-install attempt; the GUID at `0xA158) has not yet been decoded or tied to the raw `368B3153...` occurrence.
+- The module contains multiple SMST `+0xD0) calls, including one at `0x14DE) with GUID pointer `0xA0B0), which decodes to `DA473D7F-4B31-4D63-92B7-3D905EF84B84` (the PiSmmCore buffer-validation protocol). This is a separate, concrete protocol consumer path.
+- At RVA `0x2A8E–0x2AB8), the module reads MSRs `0xCE` and `0x110` and checks bit 3 of the high dword of MSR `0xCE` and bit 1 of MSR `0x110` before proceeding into the C4F... configuration lookup and subsequent setup. This resembles the gating pattern already seen in FlashDriverSmm but does not prove identical semantics.
+
+### Corrected evidence classification
+
+- **Confirmed:** C4F... is used as a 16-byte key to find a tag-4 configuration record in both BiosGuardServices and BiosGuardSecSMIFlash.
+- **Confirmed:** BiosGuardSecSMIFlash attempts to install an SMM protocol using GUID pointer `0xA158), interface pointer `0xA1B8); the GUID identity remains unresolved.
+- **Confirmed:** BiosGuardSecSMIFlash locates the PiSmmCore buffer-validation protocol by GUID `DA473D7F...` at a separate call site.
+- **Observed:** among the 399 unique PE images scanned, the only raw matches for the five scanned GUIDs are in BiosGuardServices and BiosGuardSecSMIFlash as listed above.
+- **Unknown:** whether C4F... configuration record supplies the 256-KiB resource parameters or another part of BiosGuardServices initialization; the record body and producer table still need decoding.
+- **Unknown:** identity of the protocol GUID at `0xA158), semantic name of `368B3153...`, and relation between them.
+
+**Correction to earlier wording:** the C4F... value must not be described as a protocol GUID. It is currently supported only as a GUID-keyed configuration-record identifier.

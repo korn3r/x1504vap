@@ -1192,3 +1192,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **SmiFlash GUIDs decoded (2026-12-29):** `0x9150` = `DA473D7F-4B31-4D63-92B7-3D905EF84B84` (`AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`, located into `0x9C80`); `0x9070` = `F3224A5E-17A3-47C2-A38B-481456863C74` (public GUID database identifies it as `gAmiSmmNvramUpdateProtocolGuid`, used by helper `0x1BBC`); `0x9030` = `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` (unknown, interface at `0x9E80`). [Detailed GUID/callsite analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#decoded-smiflash-protocol-guids-2026-12-29).
+
+
+**Firmware-wide GUID search (2026-12-29):** `F3224A5E-17A3-47C2-A38B-481456863C74` occurs in `NvramSmm`, `ReFlashSmm`, and `SmiFlash`; `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` occurs in `FlashDriverSmm`, `NvramSmm`, `ReFlashSmm`, `FlashSmiSmm`, `SecSMIFlash`, and `SmiFlash`. These hits narrow the module set but do not yet establish providers; install-vs-locate callsites must be checked. [Detailed hit inventory](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#firmware-wide-raw-guid-search-ami-nvram-update-protocol-and-smiflash-private-protocol-2026-12-29).

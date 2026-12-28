@@ -799,3 +799,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **FSP +0x60 false-positive correction (2026-12-28):** the two FSP-S TE matches loading `[0xFED00148+0x60]` are not CpuIo consumers. The global points to the shared FSP context, and +0x60 is used by ADLU/PD_S validation in FFS `E039988B-0F21-4D95-AE34-C469B10E13F8`. No call to CpuIo methods with CMOS ports `0x70/0x71` is established by these matches. [Detailed correction and addresses](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#reclassification-of-fsp-s-references-to-0xfed00148--0x60-2026-12-28).
+
+
+**CpuIo consumer false-positive triage (2026-12-28):** `UfsBlockIoPei` uses its own module-global interface pointer at `0xFFCC2E34` for indirect method calls; its unrelated +0x60 write is not PEI Services CpuIo. `FsRecovery`'s +0x60 read at RVA `0x31F1` feeds local record arithmetic. Neither establishes a CpuIo consumer or CMOS port access. [Detailed addresses and evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cpuio-consumer-candidate-triage-ufsblockiopei-and-fsrecovery-2026-12-28).

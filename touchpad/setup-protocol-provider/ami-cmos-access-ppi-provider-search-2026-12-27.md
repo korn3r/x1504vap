@@ -6836,3 +6836,18 @@ An exhaustive textual reference scan of the complete CmosSmm disassembly found:
 Separate initialization activity must not be conflated with the SMRAM map: calls to 0x307C at 0x135A and 0x135F locate entries in the EFI System Table ConfigurationTable using GUIDs at data RVAs 0x4060 and 0x4068, and cache a VendorTable-like pointer at global 0x4508. Those are configuration-table lookups, not additional consumers of the SMRAM descriptor array at 0x4680. The semantic identity of those two GUIDs and the returned table remain outside this finding.
 
 Scope: this is a static reference audit of the complete archived CmosSmm disassembly. It does not prove that no other firmware module independently obtains or uses an SMRAM map.
+
+
+## Correction and resolution: CmosSmm ConfigurationTable GUID lookup (2026-12-29)
+
+Address correction: the GUID pair referenced by helper 0x307C is at data RVAs 0x4060 and 0x4068, not 0x4070/0x4080. The earlier section that labeled 0x4070 as HOB List GUID and 0x4080 as SMM_BASE2 was shifted by 0x10 and is superseded by this correction.
+
+- Bytes at data RVA 0x4060–0x406F decode to EFI_HOB_LIST_GUID: 7739F24C-93D7-11D4-9A3A-0090273FC14D.
+- The adjacent GUID at data RVA 0x4070 is EFI_SMM_BASE2_PROTOCOL_GUID: F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191.
+- The GUID at data RVA 0x4080 is EFI_SMM_ACCESS2_PROTOCOL_GUID: C2702B74-800C-4131-8746-8FB5B89CE4AC.
+- Helper 0x307C scans the EFI_SYSTEM_TABLE.ConfigurationTable array from the system table pointer cached at global 0x44F0. It reads NumberOfTableEntries at +0x68 and ConfigurationTable at +0x70, walks 0x18-byte EFI_CONFIGURATION_TABLE records, compares the first 16 bytes against EFI_HOB_LIST_GUID, and loads the matching VendorTable pointer from record +0x10.
+- The found VendorTable pointer (HOB-list pointer) is cached at global 0x4508. If already non-NULL, 0x307C returns the cached value without rescanning.
+- Initializer 0x12A8 calls 0x307C twice consecutively at 0x135A and 0x135F. Both return values are ignored by the caller; the observable effect is populating/retaining global 0x4508. A full-image reference scan found no other direct references to 0x4508 and no other direct callers of 0x307C.
+- Consequently, the HOB-list pointer lookup is statically confirmed, but its downstream purpose within this CmosSmm image is unresolved: no consumer of global 0x4508 was identified in the complete disassembly. Do not claim that CmosSmm parses HOB records based on this lookup alone.
+
+This is separate from the SMM_BASE2 and SMM_ACCESS2 protocol lookups at 0x4070 and 0x4080, respectively, which support SMST acquisition and SMRAM descriptor-buffer allocation/cleanup as documented above.

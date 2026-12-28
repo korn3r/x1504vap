@@ -5556,3 +5556,43 @@ Evidence: CmosPei `.data` offset `0xA4` / VA `0xFFCF3DF4`; CmosPei RVA/VA `0xFFC
 ### Backup-image cross-check
 
 The backup CmosPei object (`70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`) has the same 1089-byte `.data` size and byte-identical descriptor sequence at offset `0xA4`, including the trailing `0x8228` and `0x1230–0x1233` words. Its constructor also stores count 6 at the relocated equivalent of object `+0x74` (`0xFF9A4601`). The bounded six-WORD HOB-copy behavior is therefore present in both archived CmosPei variants, not just the current image.
+
+## Follow-up: audit of the +0x74 descriptor-count field and EndOfPei callback (2026-12-28)
+
+The apparent discrepancy between the contiguous static WORD data and the six-entry runtime table was checked against the complete current CmosPei disassembly.
+
+### Direct field access inventory
+
+For current CmosPei (SHA-256 `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`), the relevant accesses to object `+0x74` are:
+
+- Constructor store at `0xFFCF2601`: writes WORD value 6.
+- EndOfPei HOB metadata copy at `0xFFCF244B`: reads the count into HOB header field `+0x22`.
+- EndOfPei descriptor-array copy at `0xFFCF24B4`: reads the count, doubles it, and copies that many bytes from object `+0x70` to HOB offset `+0x24`.
+- Lookup helpers at `0xFFCF2D79` and `0xFFCF2DAF`: read the count as the exclusive scan bound.
+
+No other direct store to object `+0x74` was found in the complete current CmosPei disassembly. The constructor is the only statically identified writer.
+
+### EndOfPei callback does not reveal a count update
+
+The EndOfPei callback at `0xFFCF2565` invokes interface extension method `+0xB6` (`0xFFCF2A26`) before calling the HOB builder at `0xFFCF23DD`. The method at `0xFFCF2A26–0xFFCF2A91` may obtain a context value through interface method `+0x24`, checks interface flag `0x80000`, and writes four byte values through the generic CMOS write path for selectors `0x42–0x45`. It does not directly write interface field `+0x74`.
+
+The HOB builder subsequently reads `+0x74` and copies the six-entry descriptor prefix. This rules out the obvious hypothesis that the known EndOfPei `+0xB6` callback directly extends the descriptor count before HOB creation. It does not rule out an opaque external callback or memory alias; no such write was identified in the inspected code.
+
+### Cross-image scope
+
+The archived PEI image inventory identifies two unique CmosPei executable objects in the checked-in current/backup FV_BB sets:
+
+- Current FV_BB: `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`.
+- FV_BB_BACKUP: `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`.
+
+Both have the same descriptor WORD sequence at +0x70 and initialize the count to 6 (current `0xFFCF2601`; backup relocated equivalent `0xFF9A4601`). The backup image has the same six-entry HOB-copy structure. No third distinct CmosPei executable object is present in the current repository's indexed PEI image inventory; this is inventory-bounded, not a claim about every possible firmware component.
+
+### Updated interpretation
+
+- **Confirmed:** the current CmosPei constructor sets the +0x70 descriptor count to 6; the HOB builder uses it for both HOB count and copy length.
+- **Observed:** no other direct write to +0x74 exists in the complete current CmosPei disassembly; the known EndOfPei +0xB6 callback does not directly write it.
+- **Confirmed:** current and backup CmosPei agree on the six-entry count and descriptor sequence.
+- **Inferred:** extra contiguous words (`0x8228`, `0x1230–0x1233`) are not part of the descriptor table exported by these two CmosPei builds on the examined path. They may be stale/unused adjacent data or intended for a different build/path; their presence alone does not establish that CmosDxe can resolve them.
+- **Unknown:** why the tail descriptors remain in .data, whether another runtime producer or alternate build uses them, and whether CmosDxe's ReadyToBoot/status calls with `0x1230–0x1233` are stale or depend on an unobserved table source/mutation.
+
+Evidence: current CmosPei disassembly `0xFFCF244B–0xFFCF24C7`, `0xFFCF2565–0xFFCF25D8`, `0xFFCF25DC–0xFFCF26C6`, `0xFFCF2A26–0xFFCF2A91`, `0xFFCF2B37–0xFFCF2BDF`, and lookup helpers `0xFFCF2D79`/`0xFFCF2DAF`; backup constructor at `0xFF9A4601`.

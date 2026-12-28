@@ -9399,3 +9399,46 @@ Interpretation:
 - **Not established:** whether the provider is installed before Ofbd runs, whether notification fires, whether either lookup succeeds at runtime, and which published interface methods Ofbd subsequently invokes.
 
 This upgrades the earlier raw-byte-only candidate to a confirmed static provider-consumer relationship. The raw GUID location remains Ofbd raw offset `0x6B50` / RVA `0x8150`.
+
+## Ofbd dispatches all six BiosGuardSecSMIFlash methods (2026-12-29)
+
+Ofbd image: `.../267 Ofbd/1 PE32 image section/body.bin`.
+
+### Protocol identity and lookup
+
+- GUID bytes at Ofbd RVA `0x8150`: `63 3f 6b 73 f7 4c 46 49 8a 4a 04 be 41 47 02 d0`.
+- Decoded GUID: `736B3F63-4CF7-4946-8A4A-04BE414702D0`, matching the protocol installed by BiosGuardSecSMIFlash.
+- Ofbd helper at RVA `0x23D0` calls `SMST.SmmLocateProtocol` (+0xD0) with this GUID and output pointer `0x8EB0`.
+- Helper at `0x23F0` repeats the lookup; on negative status it registers callback `0x23D0` with `SMST.SmmRegisterProtocolNotify` (+0xC0). The callback retries LocateProtocol and stores the returned interface at `0x8EB0`.
+- This is a protocol-notification fallback, not SMI-handler registration. Runtime lookup success or notification delivery has not been observed.
+
+### Request dispatch through the six-entry interface
+
+The handler at RVA `0x243C` reads the request selector from byte `[request+0x16]`. Before dispatch it checks the request and a separate interface pointer at global `0x8FF8`; each branch validates a request sub-buffer through that separate interface before calling BiosGuardSecSMIFlash. The exact identity and semantics of the `0x8FF8` interface remain unknown.
+
+| Request selector `[request+0x16]` | BiosGuard interface slot | Validated sub-buffer size | Observed call shape |
+|---:|---:|---:|---|
+| `0x01` | `+0x20` | `0x40E` | `RCX=request+0x1C` |
+| `0x02` | `+0x00` | `0x18` | `RCX=request+0x1C`; an additional conditional call through the separate `0x8FF8` interface occurs first |
+| `0x08` | `+0x18` | `0x24` | `RCX=request+0x1C` |
+| `0x10` | `+0x08` | `0x24` | `RCX=request+0x1C` |
+| `0x20` | `+0x28` | `0x203` | `RCX=request+0x1C` |
+| `0x80` | `+0x10` | `0x24` | `RCX=request+0x1C`; `RDX=0x24` is passed to the preceding validation call |
+
+All six slots in the provider's table at RVA `0xA1B8` are therefore referenced by Ofbd. The selector-to-slot mapping is statically established; the semantic names of the six operations are not.
+
+### OFBD result handling
+
+- On the success path, Ofbd writes `0xFF` to the caller's result byte and `1` to `[request+0x17]`.
+- On the failure path, it writes `0xFE` to the result byte and `2` to `[request+0x17]`.
+- These are observed status encodings in this handler; their externally documented meanings have not been established.
+
+### Evidence classification
+
+- **Confirmed:** Ofbd contains the exact BiosGuardSecSMIFlash protocol GUID and passes it to LocateProtocol.
+- **Confirmed:** Ofbd registers a protocol-notification callback when the initial lookup fails.
+- **Confirmed:** the request dispatcher references all six methods in the BiosGuardSecSMIFlash interface table.
+- **Observed:** six selector values map to six interface slots and associated validated sub-buffer sizes as listed above.
+- **Unknown:** runtime protocol availability, notification delivery, which request selectors are issued on this platform, and the semantic meaning of each method/request structure.
+- **Unknown:** identity and method contract of the separate interface at global `0x8FF8`.
+

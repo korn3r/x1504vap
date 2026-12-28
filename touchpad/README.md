@@ -906,3 +906,24 @@ The uploaded cross-archive grep output shows writers to neighboring bytes 0xFE00
 
 
 **CmosDxe EFI_SYSTEM_TABLE/HOB lookup correction (2026-12-28):** the global at RVA slot 0x24B0 is the saved EFI_SYSTEM_TABLE pointer, not a private registry. Initialization copies SystemTable+0x60 (BootServices) to 0x24A8 and +0x58 (RuntimeServices) to 0x24B8. Helper RVA 0x202C reads NumberOfTableEntries at +0x68 and ConfigurationTable at +0x70, scans 0x18-byte EFI_CONFIGURATION_TABLE entries for gEfiHobListGuid, and returns VendorTable: the HOB-list pointer. The CmosDxe initializer then parses that HOB list for GUID D5367802-B873-4C0F-B544-31B7CCF5C555 and imports selector/configuration fields from the matching vendor HOB. Separately, RVA 0x718 locates gAmiCmosAccessDxeProtocolGuid, calls protocol methods +0x20 and conditionally +0x10 with selectors 0x1230–0x1233; exact method contracts remain Unknown. [Detailed correction and instruction trace](setup-protocol-provider/fe001024-write-search-2026-12-28.md#correction-cmosdxe-global-0x24b0-is-efi_system_table-0x202c-locates-the-hob-list-in-configurationtable-2026-12-28).
+
+
+## AMI CMOS Access PPI / CmosPei-to-CmosDxe handoff (2026-12-28)
+
+The TE-aware CmosPei disassembly and .data.bin now establish a matched PEI/DXE selector-routing design around the GUID HOB D5367802-B873-4C0F-B544-31B7CCF5C555.
+
+- CmosPei's PEI-side selector router at RVA 0x0FCE checks context flags 0x2000, 0x80000, and 0x8000, then uses the 175-WORD selector list at context+0x7C to choose between the CMOS I/O path (0x0E38 -> 0x0D60) and buffer path (0x0EFA).
+- The CmosPei buffer path accesses context+0x76 as WORD-strided storage and reads/updates the low byte.
+- CmosPei HOB builder 0x032D copies the four context arrays into the GUID HOB. CmosDxe imports those arrays as context fields +0xCC/+0xD4, +0xD6/+0xDE, +0xE0/+0xE8, and +0xEA/+0xF2.
+- CmosDxe's selector router 0x1268 repeats the same three-flag-plus-selector-list decision. Its buffer path 0x1150 uses the HOB-provided WORD-strided table and updates the low byte, matching the PEI implementation.
+- The backend-selection list contains a zero sentinel, selectors 0x40, 0x41, and 0x47–0xF2. The complementary special list contains a zero sentinel and selectors 0x42–0x46. Under the normal flag-gated path, these five selectors use the buffer backend; the listed selectors use the CMOS/port backend.
+
+**Confirmed (static cross-module):** CmosPei and CmosDxe implement equivalent selector-backend routing and consume matching HOB table data. This establishes a coherent PEI-to-DXE configuration handoff, but not the runtime contents of the buffer or the semantic meaning of each logical selector.
+
+Detailed evidence:
+- [CmosPei GUID HOB producer analysis](setup-protocol-provider/cmospei-guid-hob-producer-analysis-2026-12-28.md)
+- [CmosPei CMOS I/O and state helpers](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md)
+- [CmosDxe AMI CMOS Access method map](setup-protocol-provider/cmosdxe-ami-cmos-interface-method-map-2026-12-28.md)
+- [AMI CMOS Access PPI/provider investigation](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md)
+
+The PEI PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81 and DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9 are distinct interfaces and must not be conflated.

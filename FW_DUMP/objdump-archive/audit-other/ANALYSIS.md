@@ -229,3 +229,54 @@ absence of meaningful identifiers. Further work should inspect the complete
 ASCII and UTF-16 string sets, PE imports/sections, GUID references, and
 protocol installation/binding code. Keep runtime-use claims separate from
 static module identification.
+
+
+
+## Focused disassembly triage: low-level PE and EzFlash-labelled images — 2026-12-29
+
+### 40,960-byte image: `23b444845733feb61f160333321581981b4ed1d0fd213a9c08de2288dc6659aa`
+
+The entry-point disassembly at RVA `0x1000` contains a low-level x86-64 control/interrupt path. Observed instruction families include:
+
+- `RDMSR` using MSR index `0x9B`;
+- `CPUID`, `RDTSC`, and `WBINVD`;
+- reads/writes of control registers including `CR0`, `CR2`, `CR3`, `CR4`, and `CR8`;
+- descriptor/task-register operations `SIDT`, `SGDT`, `SLDT`, `STR`, and `LTR`;
+- interrupt-state and return instructions `CLI`, `STI`, and `IRETQ`;
+- an apparent vector-stub sequence followed by a common handler that saves processor state and dispatches through a table at address `0x8004`.
+
+**Observed:** this is privileged processor-control code, not an ordinary network UNDI driver. The use of MSR `0x9B` and the descriptor/control-register operations makes an SMM/monitor/low-level CPU-management role a reasonable investigation lead, but does not identify the owning subsystem.
+
+**Unknown:** exact module purpose, protocol interface, dispatch owner, and whether the code is ever entered. Its source path places it in a raw-section payload under GUID-labelled directory `943D4107-5D78-4233-A382-6260062C554C`; this path alone does not identify the GUID's meaning. The image remains unclassified pending parent-volume and GUID/protocol correlation.
+
+### 2,880-byte image: `cafa5b397f531626f96521ed9945d35d3af6289c983a5aff7eb41d948f5dc63d`
+
+The entry-point code at RVA `0x350` obtains the UEFI System Table's Boot Services pointer and calls the function at offset `0x80` with a stack-built GUID and an interface pointer. In the UEFI Boot Services layout, offset `0x80` is `InstallProtocolInterface`.
+
+The GUID bytes constructed by the code are:
+
+`33 B8 03 53 A5 26 31 4B 8A D2 8E DA F1 BE 15 EB`
+
+Interpreted using UEFI GUID byte ordering, this is:
+
+`5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`
+
+**Observed:** the image contains code that installs a UEFI protocol using this GUID. This is stronger evidence than the source/container label alone. The code also contains helper routines for memory copy/zeroing and processor flags/timestamp access.
+
+**Not established:** the semantic name of this protocol, the identity of the installed interface, or a direct EzFlash relationship. The source/container label `EzFlash On File Ext Sample Code` remains contextual evidence, not a confirmed module identity.
+
+### 39,424-byte image: `db51a304f06f0478842d81dda6c90ae7bae01533a46e2ddaf0bc19b28a21ec01`
+
+The image contains the ASCII marker `$EZFLASH$`, the identifier `EzflashInterface_250509S1`, and UTF-16LE `AsusEzflashStatus`. Its entry point at RVA `0x2A0` receives the UEFI image handle and System Table and saves the Boot Services/Runtime Services pointers. It then invokes Boot Services function-table entries at offsets `0x148` and `0x140`; their exact semantics have not yet been established from this partial disassembly review.
+
+**Observed:** the marker and two ASUS-specific identifiers strongly support classification as an ASUS EZ Flash interface component. The entry point is consistent with UEFI driver/application initialization.
+
+**Unknown:** exact protocols/events registered, the meaning and consumers of `AsusEzflashStatus`, and whether this component is involved in any particular firmware update path on this machine.
+
+### Current confidence boundary
+
+- `23b444...`: **Observed** privileged CPU/interrupt-control implementation; **Unknown** subsystem identity.
+- `cafa5b...`: **Observed** UEFI protocol installation with GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`; **Inferred** possible EzFlash sample/helper association from container context only.
+- `db51a3...`: **Observed** ASUS EZ Flash identifiers; **Inferred** EZ Flash interface component; exact protocol/event behavior remains unknown.
+
+None of these static findings proves that the image is dispatched, loaded, bound, or executed on the target laptop. The exporter metadata field `image_base: 0` is not used as a validated preferred image base.

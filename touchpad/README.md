@@ -1210,3 +1210,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **NvramSmm FV processing path (2026-12-29):** Method `0x645C` in the installed NVRAM-update protocol validates address ranges, grows an SMM page-backed buffer, parses a UEFI Firmware Volume header, checks a following record and invokes an interface callback. Helper `0x8508` validates the `_FVH` signature, header length and optional extended-header size; helper `0x70D8` allocates `EfiRuntimeServicesData` pages through SMST `SmmAllocatePages`. The exact public method contract and whether this path commits persistent NVRAM remain unknown. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvramsmm-method-1-and-firmware-volume-parsing-helper-2026-12-29).
+
+
+**NvramSmm dynamic state clarification (2026-12-29):** `0x17F20` is a runtime-populated callback pointer (assigned at `0x6A2C`), while `0x18220` is a runtime-populated pointer to a current record (assigned in record-management paths); neither is a statically initialized interface/state object. The 16-byte FV record identifier at `0x113F0` decodes to `CEF5B9A3-476D-497F-9FDC-E98143E0422C`; its semantic meaning remains unknown. See the detailed report section **NvramSmm dynamic callback state and FV identifier**.

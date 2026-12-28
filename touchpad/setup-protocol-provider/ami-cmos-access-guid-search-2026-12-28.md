@@ -111,3 +111,27 @@ The user scanned 448 unique executable bodies across the two extraction roots fo
 The two new hits are **candidate references only**. A raw GUID occurrence does not establish protocol installation, registration, or semantic relation. The reported unique-body count (448) differs from the earlier scan count (530), so treat this as the exact coverage of this run, not as a directly comparable full-firmware inventory until extraction-root/file-selection differences are reconciled.
 
 Next action: disassemble `AsusSetupVariableItem` around the reference and find its xrefs, then do the same for `SATADxeConfiguration`. Determine whether either uses this GUID as a `RegisterProtocolNotify` key, an `InstallProtocolInterface` key, a `LocateProtocol` key, or merely data.
+
+
+## Cross-references to the second pulse GUID (2026-12-28)
+
+The user supplied disassembly for the two newly identified modules. The GUID bytes at both data offsets decode to `992936FB-8409-4D5F-8B38-417975441EA0`.
+
+### SATADxeConfiguration
+
+- GUID at RVA/file offset `0x9E0`.
+- Routine RVA `0x4C0` passes that GUID as RDX to Boot Services slot `+0x80` with a local handle pointer in RCX, NULL interface in R8, and interface type 0 in R9. It then calls slot `+0x90` with the returned handle and same GUID.
+- Under the standard EFI_BOOT_SERVICES layout these are `InstallProtocolInterface` and `UninstallProtocolInterface`.
+- **Confirmed static:** SATADxeConfiguration emits a temporary install/uninstall pulse for the same GUID that ManufactureDxeToolBin's callback emits. This is not a provider of a persistent interface (interface argument is NULL).
+
+### AsusSetupVariableItem
+
+- GUID at RVA/file offset `0x3EE0).
+- At RVA `0x3C41`, code passes its address in RDX to helper `0x3CD4`, with RCX pointing to another data object at `0x398C`. This is a distinct use from the SATADxeConfiguration pulse.
+- Nearby routine at RVA `0x3C68` reads EFI System Table ConfigurationTable fields at offsets `+0x68` and `+0x70`, suggesting a configuration-table scan, but the supplied excerpt does not yet show the full helper or callback behavior.
+- Another routine at RVA `0x3D1F` calls Boot Services slot `+0xA8` (`RegisterProtocolNotify`) using RCX=RBX, RDX=[rsp+0x50], R8=&[rsp+0x58]. The excerpt does not yet establish that this registration uses the target GUID; it must be traced through helper `0x3CD4` and the callsite that prepares RBX and the stack values.
+- **Observed / unresolved:** target GUID is passed into helper `0x3CD4`; whether this is protocol-notification registration, installation, or another operation is not established by the current excerpt.
+
+### Updated interpretation
+
+The second GUID is now confirmed to be used by at least two modules as a transient protocol signal: ManufactureDxeToolBin and SATADxeConfiguration. AsusSetupVariableItem is a third candidate participant, but its helper call remains unresolved. This GUID is distinct from the AMI CMOS Access protocol GUID `9851740C-22E0-440D-9090-EF2D71C251C9`; it should not be conflated with the provider search target.

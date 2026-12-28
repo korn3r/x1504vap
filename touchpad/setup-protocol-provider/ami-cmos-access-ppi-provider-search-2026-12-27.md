@@ -7506,3 +7506,34 @@ The interface data at `0xA690` begins with revision/value `1`, followed by funct
 `0x7B58` returns the allocation base (`0xA858`) and size (`0xA870`) through output pointers. The next two methods relate to state validation/reset as documented above. The final two methods have not yet been analyzed. This is a separate installed protocol from `AMI_SMM_BUFFER_VALIDATION_PROTOCOL` at `0xA1A0` / interface `0xA678`.
 
 The callback unregister/cleanup path at `0x8094` removes the notification registration, frees the 128-KiB allocation and state pool, and uninstalls this second protocol using GUID `0xA1F0` and handle `0xA878`.
+
+
+## Analysis of custom interface methods `0x926C` and `0x93E0` (2026-12-29)
+
+### Method `0x926C`: create/register a 0x44-byte record
+
+The interface method at `0xA690 + 0x20` points to `0x926C`. Its observed arguments are `RCX` (interface/owner context), `RDX` (pointer to a 0x20-byte input descriptor), and `R8` (output pointer for the created record). It rejects NULL `RDX` or `R8`, then calls `0x94B8` to search the existing record array for a duplicate using the owner/context and descriptor bytes. If a duplicate is found, it returns `EFI_ALREADY_STARTED` (`0x8000000000000014`). If no duplicate exists, it allocates a record with stride `0x44`, copies 0x20 bytes of descriptor data to offset `+0x0C`, writes signature `APPE` (`0x45505041`) at offset `+0x00`, stores the `RCX` owner/context at `+0x04`, initializes selected fields at `+0x2B`, `+0x2C`, `+0x34`, and `+0x3C`, and returns the new record pointer through `R8`.
+
+The global bookkeeping uses:
+
+- `0xA888`: current record count;
+- `0xA890`: current record-array base;
+- `0xA898`: allocated record-array capacity/count boundary.
+
+The array grows in blocks of `0x14` records; each record is `0x44` bytes. When growth occurs, the old records are copied into a newly allocated array and the old array is released.
+
+### Helper `0x94B8`: duplicate lookup
+
+`0x94B8` scans the record array and compares the 0x20-byte descriptor at each record `+0x0C`. When an owner/context argument is supplied, it also requires the stored owner/context at record `-0x08` (the preceding record's final QWORD / equivalent owner slot under this record layout) to match. It returns a pointer to the matching record through its output argument, or a not-found status. The precise descriptor format remains unknown; treat it as an opaque 32-byte key.
+
+### Method `0x93E0`: update record's associated value
+
+The interface method at `0xA690 + 0x28` points to `0x93E0`. It takes a record pointer in `RCX` and a value in `RDX`. It requires a non-NULL record pointer with signature `APPE`. If the supplied value is zero, it obtains a fallback value from helper `0x10F0`. It then stores the value at record offset `+0x3C` and returns success; invalid record/signature returns `EFI_INVALID_PARAMETER`.
+
+### Related method `0x941C`
+
+`0x941C` is a separate internal helper (not one of the five interface slots listed in the interface table) that also validates an `APPE` record. It adjusts the record's accumulated quantity at `+0x2C`, clears `+0x3C`, and increments a counter at `+0x34`. The input value is used as a magnitude; the helper adds the absolute difference between the current `+0x3C` value and the supplied value. This suggests record-local accounting/state, but its high-level meaning is unknown.
+
+### Evidence boundary
+
+These routines establish a private record registry keyed by 32-byte descriptors, with owner/context matching and an associated value field. They do not yet establish what the descriptor represents (GUID, ACPI name, event key, or other identifier), what the associated value means, or which external driver/component consumes this custom protocol. Do not assign semantic names to these fields without caller/consumer evidence.

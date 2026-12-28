@@ -8406,3 +8406,28 @@ Do not infer a persistent NVRAM commit from the `_FVH` marker or the page-transf
 - Initialization also locates an earlier protocol using GUID at `0x6070` through Boot Services `LocateProtocol` at `0x15FB`; its returned interface at `0x6850` is used at `0x1617`. A subsequent helper call at `0x1627` uses GUID `0x6080` and output `0x6890`. These may participate in backend setup, but their identities and relation to `0x6898` are not yet proven.
 
 Next investigation should decode the callback pointer array at `0x62C0` and inspect the call graph around `0x2640`, `0x25B0`, and `0x46AC`; this should reveal the backend provider/protocol and clarify the `0x6898` interface.
+
+### FlashDriverSmm backend callback array and statically selected implementation (2026-12-29)
+
+Further decoding of `.data` and the callback code refined the `0x4740` result:
+
+- The NULL-terminated callback array rooted at `0x62C0` contains four entries, reconstructed from the data bytes: `0x2720`, `0x5A08`, `0x50BC`, and `0x4E70`.
+- `0x4740` invokes these callbacks in order with `RCX=base/range argument` and `RDX=&0x6898`, stopping when one returns nonzero. These are alternative backend selectors.
+- The first selector, `0x2720`, reads MSRs `0xCE` and `0x110`. It requires bit 3 in the high dword of MSR `0xCE` and bit 1 in the low dword of MSR `0x110`. If those conditions pass, it checks global `0x6818`; when not already populated it iterates a secondary callback list at `0x62C8` (the remaining three entries) with `RDX=&0x6818`. If the gate passes, it stores pointer `0x6110` through the caller-provided output pointer and returns true.
+- The table at `0x6110` is a static function-pointer table. Its first visible entries decode to `0x2BBC`, `0x29F8`, `0x2820`, `0x2A18`, `0x2BC8`, `0x2C10`, `0x2C58`, `0x2C7C`, `0x2CA0`, and `0x2490`. The last entry may be adjacent data; confirm table extent from all callers before naming its size. This is a concrete candidate implementation for the `0x6898` backend on the MSR-gated platform path.
+- The other selectors are hardware/configuration-specific: `0x5A08` reads a device/configuration identifier through helper `0x3C70`, recognizes IDs `0x208C`, `0x218C`, and `0x25BF`, then prepares associated parameters/strings; `0x50BC` contains a larger ID switch including `0x0201`, `0x1E00`, `0x1E1B`, `0x1E1F`, `0x28A1`, `0x377F`, and `0x441F`; `0x4E70` recognizes IDs `0x44BF` and `0x80BF`. Their complete return/setup behavior still needs tracing before mapping each ID to a specific chipset.
+
+### Separate protocol lookup at GUID 05AD34BA-6F02-4214-952E-4DA0398E2BB9
+
+- GUID bytes at RVA `0x6080` are `BA 34 AD 05 02 6F 14 42 95 2E 4D A0 39 8E 2B B9`, decoding to `05AD34BA-6F02-4214-952E-4DA0398E2BB9`.
+- Initialization calls internal helper `0x25B0` with `RCX=&0x6080`, `RDX=&0x6890`. The helper searches a protocol-record array associated with global `0x67D8`, comparing GUID and interface-type fields, then returns the matching record's interface pointer. It is not itself a direct Boot Services or SMM LocateProtocol call.
+- The returned pointer is stored at `0x6890`, separate from backend pointer `0x6898`. Its protocol name/provider are not yet established. Do not conflate this GUID/interface with the selected backend.
+
+### Evidence boundary after selector decoding
+
+- Confirmed (static): backend selection is callback-driven; four selector callbacks are present at `0x2720`, `0x5A08`, `0x50BC`, and `0x4E70`.
+- Confirmed (static): one selector path uses MSR `0xCE` / `0x110` capability bits and can publish static method table `0x6110` into backend pointer `0x6898`.
+- Observed (static): table `0x6110` begins with function pointers listed above; full method contracts and table length are not yet established.
+- Unknown: which selector wins on this laptop at runtime; whether alternate callbacks publish other backend tables; exact chip identity and whether the backend performs SPI read/program/erase operations.
+
+Next: inspect methods in table `0x6110` (starting `0x2BBC`, `0x29F8`, `0x2820`, `0x2A18`) and finish selector bodies `0x5A08`, `0x50BC`, `0x4E70` to identify supported controllers and backend operation semantics.

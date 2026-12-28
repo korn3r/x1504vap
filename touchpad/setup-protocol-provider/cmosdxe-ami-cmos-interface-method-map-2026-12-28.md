@@ -181,3 +181,37 @@ The CmosPei initializer copies four DWORDs from image VA `0xFF9A5D70` into its c
 CmosPei routine RVA `0x8C5` uses the PEI Services table at `[PeiServices]`, calls slot `+0x4C` with `count(+0x7A) * 2` and an output pointer. This matches the PEI Services `AllocatePool` signature (services pointer, size, output buffer). On success it copies exactly that many bytes from the current buffer at context `+0x76` into the allocated pool and replaces context `+0x76` with the allocated pointer. It does not itself synthesize or populate the table entries; it preserves/copies the current contents. The initialized source buffer in the examined FV_BB_BACKUP `.data` image is 17 zero WORDs. No runtime HOB capture exists, so the final runtime values are not experimentally confirmed.
 
 This supersedes any interpretation that the second table is fetched from an external protocol: the observed call is consistent with PEI `AllocatePool`, followed by a memory copy.
+
+
+### Decoded nonzero entries in the 242-WORD descriptor array
+
+Using the CmosDxe descriptor decoder (`bit_position = descriptor & 7`; `logical_selector = (descriptor >> 3) & 0x1FF`), the nonzero entries observed in the static PEI template decode as follows:
+
+| Array index | Descriptor | Logical selector | Bit position |
+|---:|---:|---:|---:|
+| 0 | `0x8200` | `0x040` | 0 |
+| 1 | `0x8208` | `0x041` | 0 |
+| 2 | `0x8210` | `0x042` | 0 |
+| 3 | `0x8218` | `0x043` | 0 |
+| 4 | `0x8220` | `0x044` | 0 |
+| 5 | `0x8228` | `0x045` | 0 |
+| 6 | `0x8418` | `0x083` | 0 |
+| 7 | `0x8790` | `0x0F2` | 0 |
+| 8 | `0x83F0` | `0x07E` | 0 |
+| 9 | `0x83F8` | `0x07F` | 0 |
+| 10 | `0x83E8` | `0x07D` | 0 |
+| 11 | `0x8238` | `0x047` | 0 |
+| 12 | `0x1230` | `0x046` | 0 |
+| 13 | `0x1231` | `0x046` | 1 |
+| 14 | `0x1232` | `0x046` | 2 |
+| 15 | `0x1233` | `0x046` | 3 |
+| 198 | `0x0040` | `0x008` | 0 |
+| 199 | `0x0041` | `0x008` | 1 |
+| 200 | `0x0047` | `0x008` | 7 |
+| 201 | `0x0048` | `0x009` | 0 |
+| 202 | `0x0049` | `0x009` | 1 |
+| 203 | `0x004A` | `0x009` | 2 |
+
+All other entries in the static 242-WORD table are zero in the examined image. The six entries at indices 198–203 are byte-for-byte the same six WORDs copied separately into HOB+0x1B2. This establishes that the third HOB array is a duplicate view of that contiguous six-entry subrange of the primary descriptor table. The fourth HOB array (`0042,0043,0044,0045`) is separate.
+
+The first 16 descriptors include logical selector `0x46`, bits 0–3, which matches the selector IDs `0x1230`–`0x1233` used by CmosDxe's status-building/checksum-related paths. This is a strong static cross-reference between the PEI descriptor table and the DXE interface methods; hardware meaning remains unassigned.

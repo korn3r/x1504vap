@@ -833,3 +833,8 @@ PegaPeim's `0xD0–0xEF` zeroing routine is reached through its callback sequenc
 ### NvramPei / PegaPeim execution-order checkpoint (2026-12-28)
 
 The TE entrypoints are resolved: NvramPei at 0xFFCD2384 and PegaPeim at 0xFFCFC445. NvramPei's entrypoint performs the AMI CMOS Access PPI LocatePpi before its later 0xDE probe callback. PegaPeim's entrypoint registers EndOfPei NotifyPpi and then synchronously executes a separate callback list whose first callback conditionally clears selectors 0xD0–0xEF. The registered EndOfPei callback is separate. Relative dispatch order remains **Unknown** because PegaPeim's DEPEX has not yet been recovered; FV file indices alone are not treated as proof. [Detailed entrypoint and dispatch analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvrampei-and-pegapeim-entrypoint--dispatch-order-comparison-2026-12-28).
+
+
+### PegaPeim DEPEX recovered (2026-12-28)
+
+PegaPeim's DEPEX is byte-for-byte identical to NvramPei's: `PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; END`. Both require EFI_PEI_RESET2_PPI and EFI_PEI_PCD_PPI. PI specifies weak ordering for dependency-only PEIMs; FV file indices 37 and 51 do not prove execution order. The remaining ordering check is whether FV_BB has a PEI a priori file (GUID `1B45CC0A-156A-428A-AF62-49864DA0E6E6`) that explicitly lists either module. [Detailed dispatch-order analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#pegapeim-depex-recovered-dispatch-order-still-not-guaranteed-2026-12-28).

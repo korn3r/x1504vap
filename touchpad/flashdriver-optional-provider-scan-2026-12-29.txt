@@ -1,0 +1,102 @@
+GUID	17565311-4B71-4340-88AA-DC9F4422E53A
+ROOT	/home/u/code/x1504vap315-all-extract
+MATCH_RULE	raw GUID bytes OR all four little-endian DWORD chunks present
+UNIQUE_MZ_IMAGES_SCANNED	399
+GUID_MATCH_IMAGES	8
+UNREADABLE_FILES	0
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/468 AsusDxeSmmNvram/1 PE32 image section/body.bin	format=PE32+	size=30208	sha256=2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76	dword_offsets=0x2677;0x267e;0x2685;0x268c
+  SMST_PLUS_A8_CALLS	1
+  CALL	179a:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1776:	78 05                	js     0x177d
+        1778:	e8 47 09 00 00       	call   0x20c4
+        177d:	48 8b 05 bc 68 00 00 	mov    rax,QWORD PTR [rip+0x68bc]        # 0x8040
+        1784:	4c 8d 0d 65 59 00 00 	lea    r9,[rip+0x5965]        # 0x70f0
+        178b:	45 33 c0             	xor    r8d,r8d
+        178e:	48 8d 15 bb 58 00 00 	lea    rdx,[rip+0x58bb]        # 0x7050
+        1795:	48 8d 4c 24 30       	lea    rcx,[rsp+0x30]
+        179a:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        17a0:	33 c0                	xor    eax,eax
+        17a2:	48 81 c4 00 01 00 00 	add    rsp,0x100
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/401 FlashDriver/1 PE32 image section/body.bin	format=PE32+	size=26624	sha256=b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1	dword_offsets=0x1a7f;0x1a86;0x1a8d;0x1a94
+  SMST_PLUS_A8_CALLS	0
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/270 SmiFlash/1 PE32 image section/body.bin	format=PE32+	size=36864	sha256=1263adb15e794332c0279f2110033a0d189624293b2e9eb3cc4a9f2884cb18bd	dword_offsets=0x26db;0x26e2;0x26e9;0x26f0
+  SMST_PLUS_A8_CALLS	1
+  CALL	2cc7:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        2c9d:	4c 8d 0d 8c 65 00 00 	lea    r9,[rip+0x658c]        # 0x9230
+        2ca4:	48 83 64 24 28 00    	and    QWORD PTR [rsp+0x28],0x0
+        2caa:	48 8d 15 6f 63 00 00 	lea    rdx,[rip+0x636f]        # 0x9020
+        2cb1:	48 89 05 d8 71 00 00 	mov    QWORD PTR [rip+0x71d8],rax        # 0x9e90
+        2cb8:	48 8d 4c 24 28       	lea    rcx,[rsp+0x28]
+        2cbd:	48 8b 05 9c 6e 00 00 	mov    rax,QWORD PTR [rip+0x6e9c]        # 0x9b60
+        2cc4:	45 33 c0             	xor    r8d,r8d
+        2cc7:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        2ccd:	e8 82 fa ff ff       	call   0x2754
+        2cd2:	48 8d 0d 37 65 00 00 	lea    rcx,[rip+0x6537]        # 0x9210
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/267 Ofbd/1 PE32 image section/body.bin	format=PE32+	size=34816	sha256=798f22d775aae14f8d238ad4ab17fc38f7e8074846ac0dd57157692c175ac3aa	dword_offsets=0x37fb;0x3802;0x3809;0x3810
+  SMST_PLUS_A8_CALLS	0
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/241 BiosGuardServices/1 PE32 image section/body.bin	format=PE32+	size=97280	sha256=ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56	raw_guid_offsets=0x2e30	dword_offsets=0x2e30;0x2e34;0x2e38;0x2e3c
+  SMST_PLUS_A8_CALLS	1
+  CALL	1787:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1767:	4c 8d 49 10          	lea    r9,[rcx+0x10]
+        176b:	eb 05                	jmp    0x1772
+        176d:	48 8b 4c 24 38       	mov    rcx,QWORD PTR [rsp+0x38]
+        1772:	48 8b 05 3f 2e 00 00 	mov    rax,QWORD PTR [rip+0x2e3f]        # 0x45b8
+        1779:	48 8d 15 b0 28 00 00 	lea    rdx,[rip+0x28b0]        # 0x4030
+        1780:	48 83 c1 08          	add    rcx,0x8
+        1784:	45 33 c0             	xor    r8d,r8d
+        1787:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        178d:	48 8b d8             	mov    rbx,rax
+        1790:	48 85 c0             	test   rax,rax
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/233 FlashUcAcmSmm/1 PE32 image section/body.bin	format=PE32+	size=731136	sha256=4367e06ff1978aa2dfd4e69790060416e95c3df1e5783b262dc68e000943d95d	dword_offsets=0x2703;0x270a;0x2711;0x2718
+  SMST_PLUS_A8_CALLS	2
+  CALL	5f68c:	ff 94 24 a8 00 00 00 	call   QWORD PTR [rsp+0xa8]
+       5f677:	73 05                	jae    0x5f67e
+       5f679:	48 2b e8             	sub    rbp,rax
+       5f67c:	33 f6                	xor    esi,esi
+       5f67e:	4c 8b c5             	mov    r8,rbp
+       5f681:	48 89 5c 24 20       	mov    QWORD PTR [rsp+0x20],rbx
+       5f686:	49 8b d6             	mov    rdx,r14
+       5f689:	49 8b cf             	mov    rcx,r15
+       5f68c:	ff 94 24 a8 00 00 00 	call   QWORD PTR [rsp+0xa8]
+       5f693:	8b c6                	mov    eax,esi
+       5f695:	40 88 73 0f          	mov    BYTE PTR [rbx+0xf],sil
+  CALL	5f73e:	ff 94 24 a8 00 00 00 	call   QWORD PTR [rsp+0xa8]
+       5f720:	48 8b 94 24 98 00 00 	mov    rdx,QWORD PTR [rsp+0x98]
+       5f727:	00
+       5f728:	41 b8 01 00 00 00    	mov    r8d,0x1
+       5f72e:	4c 8b 8c 24 88 00 00 	mov    r9,QWORD PTR [rsp+0x88]
+       5f735:	00
+       5f736:	48 8b ca             	mov    rcx,rdx
+       5f739:	48 89 6c 24 20       	mov    QWORD PTR [rsp+0x20],rbp
+       5f73e:	ff 94 24 a8 00 00 00 	call   QWORD PTR [rsp+0xa8]
+       5f745:	ff c6                	inc    esi
+       5f747:	8b c6                	mov    eax,esi
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin	format=PE32+	size=26112	sha256=f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e	dword_offsets=0x1bc3;0x1bca;0x1bd1;0x1bd8
+  SMST_PLUS_A8_CALLS	2
+  CALL	194b:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1922:	ff 90 80 00 00 00    	call   QWORD PTR [rax+0x80]
+        1928:	48 8b 05 c1 4e 00 00 	mov    rax,QWORD PTR [rip+0x4ec1]        # 0x67f0
+        192f:	4c 8d 0d 82 47 00 00 	lea    r9,[rip+0x4782]        # 0x60b8
+        1936:	48 83 64 24 38 00    	and    QWORD PTR [rsp+0x38],0x0
+        193c:	48 8d 15 bd 46 00 00 	lea    rdx,[rip+0x46bd]        # 0x6000
+        1943:	45 33 c0             	xor    r8d,r8d
+        1946:	48 8d 4c 24 38       	lea    rcx,[rsp+0x38]
+        194b:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1951:	48 8b 05 98 4e 00 00 	mov    rax,QWORD PTR [rip+0x4e98]        # 0x67f0
+        1958:	4c 8d 0d 41 47 00 00 	lea    r9,[rip+0x4741]        # 0x60a0
+  CALL	1970:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1946:	48 8d 4c 24 38       	lea    rcx,[rsp+0x38]
+        194b:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1951:	48 8b 05 98 4e 00 00 	mov    rax,QWORD PTR [rip+0x4e98]        # 0x67f0
+        1958:	4c 8d 0d 41 47 00 00 	lea    r9,[rip+0x4741]        # 0x60a0
+        195f:	45 33 c0             	xor    r8d,r8d
+        1962:	48 8d 15 3f 47 00 00 	lea    rdx,[rip+0x473f]        # 0x60a8
+        1969:	48 8d 0d 50 4e 00 00 	lea    rcx,[rip+0x4e50]        # 0x67c0
+        1970:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+        1976:	48 83 c4 28          	add    rsp,0x28
+        197a:	c3                   	ret
+GUID_IMAGE	08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/1 PE32 image section/body.bin	format=PE32+	size=41472	sha256=6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de	dword_offsets=0x1973;0x197a;0x1981;0x1988
+  SMST_PLUS_A8_CALLS	0
+NOTE	A GUID match and +0xA8 call in one image do not prove they are connected.
+NOTE	Verify SMST pointer provenance, RDX GUID argument, R9 interface argument, handle argument, and success path.
+NOTE	Runtime-constructed GUIDs using a different representation may evade these byte/chunk tests.

@@ -7938,3 +7938,17 @@ The broad distribution suggests this GUID belongs to a shared flash/SMM subsyste
 ### Search limitations
 
 The recursive byte search also matched enclosing volume containers and raw `body.bin` copies, so these are not independent provider occurrences. The next step is to inspect PE32 disassembly for `SmmInstallProtocolInterface` and `SmmLocateProtocol` callsites in `NvramSmm`, `ReFlashSmm`, `FlashDriverSmm`, `FlashSmiSmm`, and `SecSMIFlash`, then compare the GUID argument pointers with the constants above. No provider is claimed from the grep output alone.
+
+
+## NvramSmm PE32 GUID check (2026-12-29)
+
+Target PE32: `230 NvramSmm/1 PE32 image section/body.bin`.
+
+- File size: `0x18400`.
+- SHA-256: `8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369`.
+- PE sections: `.text` RVA `0x1000`, raw offset `0x400`; `.data` RVA `0x11000`, raw offset `0xFA00`.
+- Raw GUID `F3224A5E-17A3-47C2-A38B-481456863C74` occurs at file offset `0xFAC0`, therefore at RVA `0x110C0` within `.data` (raw/RVA delta `0xA400`). The surrounding bytes begin with another GUID immediately before it. This confirms the GUID is embedded in NvramSmm's PE32 data, but does not establish whether NvramSmm installs or locates the protocol.
+- Raw GUID `AB67B8EC-8DF4-492D-8150-A7FD1B9B5A75` was not found in this PE32 body. Its earlier hit in the enclosing `NvramSmm/body.bin` may be in the module's non-PE/dependency data or a different embedded section; do not attribute it to the PE32 image.
+- An attempted grep over `objdump -D` output produced no GUID/call-name matches; this is expected because objdump prints instruction operands rather than formatted GUIDs and SMM table calls are indirect. This is not a negative result for protocol installation or lookup.
+
+Next: find the disassembly archive object by this exact SHA-256; inspect xrefs to RVA `0x110C0`, and identify all SMM system-table indirect calls in the module initialization path. In particular distinguish `SmmInstallProtocolInterface` from `SmmLocateProtocol` by SMST slot offsets and the GUID pointer passed in the corresponding argument register.

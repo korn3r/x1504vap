@@ -1240,3 +1240,6 @@ Correction from method-body analysis: table `0x6110` is an adapter layer, not ne
 
 
 **FlashDriverSmm follow-up (2026-12-29):** 0x1FA0, 0x2044, and 0x20CC maintain a 10-entry in-memory FV/object registry and substitute/restore the _FVH signature in buffers; these are bookkeeping paths, not direct SPI writes. 0x1C0C chunks ranges at 4-KiB boundaries and invokes selected backend slots +0x20, +0x18, and +0x28; 0x1A0C performs a page-oriented sequence with marker readback. Exact backend method semantics and actual flash program/erase remain unproven. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#flashdriverssmm-service-table-follow-up-fv-tracking-and-data-transfer-wrappers-2026-12-29).
+
+
+**FlashDriverSmm backend refinement (2026-12-29):** Inner selected interface 0x6818 method +0x00 is confirmed as a read operation: helper 0x2E68 requests up to 0x40 bytes and compares returned data against a reference buffer or 0xFF. Outer service method +0x18 is a chunked transfer with in/out processed length; +0x20 and +0x28 are page-sized address operations with a flag, but their semantics remain unknown. No program/erase operation is proven yet. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#flashdriverssmm-backend-dispatch-contract-refinement-2026-12-29).

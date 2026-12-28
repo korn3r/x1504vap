@@ -1,0 +1,9 @@
+MODULE: CmosPei
+SHA256: 7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d
+SIZE: 8136
+SOURCE: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/1 TE image section/body.bin
+OTHER IDENTICAL COPIES:
+
+OBJDUMP EXIT CODE: 1
+
+objdump: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/43 CmosPei/1 TE image section/body.bin: формат файла не распознан

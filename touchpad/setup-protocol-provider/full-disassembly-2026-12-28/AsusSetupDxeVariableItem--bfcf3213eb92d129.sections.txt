@@ -1,0 +1,239 @@
+MODULE: AsusSetupDxeVariableItem
+SHA256: bfcf3213eb92d129d5c1d687e3a77ae1506445ef533a47aa8b5a4fc9f5bc8ac6
+SIZE: 3072
+SOURCE: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin
+OTHER IDENTICAL COPIES:
+  /home/u/code/x1504vap315-extracted/X1504VAP.315_extracted/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin
+
+OBJDUMP EXIT CODE: 0
+
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/475 AsusSetupDxeVariableItem/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+Характеристики 0x2022
+	executable
+	large address aware
+	DLL
+
+Time/Date		Thu Jan  1 03:00:00 1970
+Magic			020b	(PE32+)
+MajorLinkerVersion	14
+MinorLinkerVersion	0
+SizeOfCode		0000000000000660
+SizeOfInitializedData	0000000000000340
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	0000000000000310
+BaseOfCode		0000000000000260
+ImageBase		0000000000000000
+SectionAlignment	00000020
+FileAlignment		00000020
+MajorOSystemVersion	0
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	0
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00000c00
+SizeOfHeaders		00000260
+CheckSum		00000000
+Subsystem		0000000b	(EFI boot service driver)
+DllCharacteristics	00000000
+SizeOfStackReserve	0000000000000000
+SizeOfStackCommit	0000000000000000
+SizeOfHeapReserve	0000000000000000
+SizeOfHeapCommit	0000000000000000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000000000 00000000 Import Directory [parts of .idata]
+Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]
+Entry 3 0000000000000000 00000000 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 0000000000000000 00000000 Base Relocation Directory [.reloc]
+Entry 6 0000000000000a50 0000001c Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 0000000000000000 00000000 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+В .data имеется отладочный каталог по адресу 0xa50
+
+Тип                Размер     Rva      Смещение
+  0         Unknown 00000000 00000000 00000000
+
+Разделы:
+Idx Name          Разм      VMA               LMA               Фа  смещ.  Выр.
+  0 .text         00000660  0000000000000260  0000000000000260  00000260  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000270  00000000000008c0  00000000000008c0  000008c0  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+  2               00000054  0000000000000b40  0000000000000b40  00000b40  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+  3 .xdata        00000048  0000000000000ba0  0000000000000ba0  00000ba0  2**2
+                  CONTENTS, LOAD, READONLY, DATA
+Содержимое раздела .text:
+ 0260 56574889 d64889cf 4e8d4c06 ff4839fe  VWH..H..N.L..H9.
+ 0270 4889f873 054939f9 73104c89 c14983e0  H..s.I9.s.L..I..
+ 0280 0748c1e9 03f348a5 eb094c89 ce4a8d7c  .H....H...L..J.|
+ 0290 07fffd4c 89c1f3a4 fc5f5ec3 cccccccc  ...L....._^.....
+ 02a0 57514831 c04889cf 4889d148 c1e90348  WQH1.H..H..H...H
+ 02b0 83e207f3 48ab89d1 f3aa585f c3cccccc  ....H.....X_....
+ 02c0 f390c3cc cccccccc cccccccc cccccccc  ................
+ 02d0 0f3148c1 e2204809 d0c3cccc cccccccc  .1H.. H.........
+ 02e0 fbc3cccc cccccccc cccccccc cccccccc  ................
+ 02f0 fac3cccc cccccccc cccccccc cccccccc  ................
+ 0300 9c58c3cc cccccccc cccccccc cccccccc  .X..............
+ 0310 40534883 ec20488b dae80e00 0000488b  @SH.. H.......H.
+ 0320 d3e8ce00 00004883 c4205bc3 48895c24  ......H.. [.H.\$
+ 0330 08574883 ec20488b 42604889 05370700  .WH.. H.B`H..7..
+ 0340 00488915 28070000 e8870200 00e88202  .H..(...........
+ 0350 0000488b 15af0500 0041b9ff ff00004c  ..H......A.....L
+ 0360 8b059a05 0000eb0d 6683f904 74120fb7  ........f...t...
+ 0370 48024803 c10fb708 66413bc9 75ea33c0  H.H.....fA;.u.3.
+ 0380 4885c074 0e4c3b40 0875e348 3b501074  H..t.L;@.u.H;P.t
+ 0390 58ebdbe8 68ffffff 488bd8e8 50ffffff  X...h...H...P...
+ 03a0 c1eb0980 e301ba08 180000ed 8bf881e7  ................
+ 03b0 ffffff00 e817ffff ffba0818 0000ed8d  ................
+ 03c0 8f6b0100 002bc80f bae11772 07e8eefe  .k...+.....r....
+ 03d0 ffffebe5 e8f7feff ff84db74 07e8fefe  ...........t....
+ 03e0 ffffeb05 e807ffff ff488b5c 24304883  .........H.\$0H.
+ 03f0 c4205fc3 488bc448 89480853 4881ec00  . _.H..H.H.SH...
+ 0400 02000033 db48c740 080b0100 0048391d  ...3.H.@.....H9.
+ 0410 84060000 48c74018 b1000000 751d4889  ....H.@.....u.H.
+ 0420 15730600 00488b42 60488905 60060000  .s...H.B`H..`...
+ 0430 488b4258 4889054d 06000048 8d0d8e04  H.BXH..M...H....
+ 0440 0000e8d9 02000048 8d8424f0 00000045  .......H..$....E
+ 0450 33c04889 4424204c 8d8c2410 02000048  3.H.D$ L..$....H
+ 0460 8b052206 0000488d 15730400 00488d0d  .."...H..s...H..
+ 0470 9c040000 ff504848 85c0784d 488d4424  .....PHH..xMH.D$
+ 0480 304533c0 48894424 204c8d8c 24200200  0E3.H.D$ L..$ ..
+ 0490 00488b05 f0050000 488d1541 04000048  .H......H..A...H
+ 04a0 8d0daa04 0000ff50 484885c0 7818807c  .......PHH..x..|
+ 04b0 24350175 14488d0d 04040000 e85f0200  $5.u.H......._..
+ 04c0 00e81200 0000488b d8488bc3 4881c400  ......H..H..H...
+ 04d0 0200005b c3cccccc 40555348 8d6c24b1  ...[....@USH.l$.
+ 04e0 4881eca8 00000033 dbc745d7 43d687ec  H......3..E.C...
+ 04f0 488d4567 48895d67 4c8d4d6f 48895d77  H.EgH.]gL.MoH.]w
+ 0500 488d15d9 03000048 895d6f48 8d0d3e04  H......H.]oH..>.
+ 0510 00004889 5d7f4889 442420c7 45dba4eb  ..H.].H.D$ .E...
+ 0520 b54bc745 dfa1e53f 3ec745e3 36b20da9  .K.E...?>.E.6...
+ 0530 e8370100 004885c0 0f888b00 0000488d  .7...H........H.
+ 0540 45774c8d 4d7f4889 44242048 8d55d748  EwL.M.H.D$ H.U.H
+ 0550 8d0dea04 0000e811 01000048 85c07869  ...........H..xi
+ 0560 488b4d67 488d55f7 c645e702 c645f701  H.MgH.U..E...E..
+ 0570 c6450702 488d4106 885d1748 8945ef48  .E..H.A..].H.E.H
+ 0580 8d05fa03 00004889 45ff488d 417d4889  ......H.E.H.A}H.
+ 0590 450f488d 05570400 00488945 1fc64527  E.H..W...H.E..E'
+ 05a0 ff48895d 2f885d37 48895d3f 807af0ff  .H.]/.]7H.]?.z..
+ 05b0 7415488b 4af848ff c38a0248 83c22088  t.H.J.H....H.. .
+ 05c0 014883fb 0372e533 c04881c4 a8000000  .H...r.3.H......
+ 05d0 5b5dc3cc 488b0da5 04000033 c04885c9  []..H......3.H..
+ 05e0 7557488b 15870400 008bc848 89058e04  uWH........H....
+ 05f0 00004c8b 42684d85 c0743e4c 8b4a704c  ..L.BhM..t>L.JpL
+ 0600 8b15f202 0000498b d14c8b1d e0020000  ......I..L......
+ 0610 4c3b1a75 064c3b52 08740e48 ffc04883  L;.u.L;R.t.H..H.
+ 0620 c218493b c07312eb e7488d04 40498b4c  ..I;.s...H..@I.L
+ 0630 c1104889 0d470400 00488bc1 c3cccccc  ..H..G...H......
+ 0640 4883ec28 488b0545 0400004c 8d442438  H..(H..E...L.D$8
+ 0650 48836424 3800488b d1b90400 0000ff50  H.d$8.H........P
+ 0660 40488b44 24384883 c428c3cc 48895c24  @H.D$8H..(..H.\$
+ 0670 0848896c 24104889 74241857 4883ec30  .H.l$.H.t$.WH..0
+ 0680 488b7c24 60498bd9 488bf248 8be9488b  H.|$`I..H..H..H.
+ 0690 074885c0 75034921 01488944 24204533  .H..u.I!.H.D$ E3
+ 06a0 c0488b05 e0030000 ff504848 85c07958  .H.......PHH..yX
+ 06b0 48b90500 00000000 0080483b c1754948  H.........H;.uIH
+ 06c0 8b0f4885 c9740a48 8b05c203 0000ff50  ..H..t.H.......P
+ 06d0 48488b0b e867ffff ff488907 4885c075  HH...g...H..H..u
+ 06e0 0c48b809 00000000 000080eb 1b488944  .H...........H.D
+ 06f0 24204c8b cb488b05 8c030000 4533c048  $ L..H......E3.H
+ 0700 8bd6488b cdff5048 488b5c24 40488b6c  ..H...PHH.\$@H.l
+ 0710 2448488b 74245048 83c4305f c3cccccc  $HH.t$PH..0_....
+ 0720 40534883 ec20488b 05630300 00488bd9  @SH.. H..c...H..
+ 0730 48836424 3800488b d14533c9 488d4c24  H.d$8.H..E3.H.L$
+ 0740 384533c0 ff908000 0000488b 053f0300  8E3.......H..?..
+ 0750 004533c0 488b4c24 38488bd3 ff909000  .E3.H.L$8H......
+ 0760 00004883 c4205bc3 cccccccc cccccccc  ..H.. [.........
+ 0770 0f3148c1 e220480b c2c3cccc cccccccc  .1H.. H.........
+ 0780 534c8b5c 24304d8b d14d8bc8 4c8bc28b  SL.\$0M..M..L...
+ 0790 c1418b0a 0fa24d0b c0740341 89004d0b  .A....M..t.A..M.
+ 07a0 c9740341 89194d0b d2740341 890a4d0b  .t.A..M..t.A..M.
+ 07b0 db740341 89135bc3 cccccccc cccccccc  .t.A..[.........
+ 07c0 57535148 8bf9488b ca498bc0 8ae0668b  WSQH..H..I....f.
+ 07d0 d848c1e0 10668bc3 4883f904 722b488b  .H...f..H...r+H.
+ 07e0 d74883e2 03741248 f7da4883 c2044887  .H...t.H..H...H.
+ 07f0 ca482bd1 f3aa488b ca488bd1 48c1e902  .H+...H..H..H...
+ 0800 f3ab4883 e203488b caf3aa58 5b5fc3cc  ..H...H....X[_..
+ 0810 57565366 9c51488b f2488bf9 498bc8b2  WVSf.QH..H..I...
+ 0820 00488bc6 482bc773 16488d1c 3148f7d8  .H..H+.s.H..1H..
+ 0830 483bdf72 0a488bf3 488d3c39 b201fd48  H;.r.H..H.<9...H
+ 0840 83f90872 684883f8 08726248 8bc6488b  ...rhH...rbH..H.
+ 0850 df4883e0 074883e3 0784d274 0648ffce  .H...H.....t.H..
+ 0860 48ffcf48 3bc3751a 4885c074 1584d275  H..H;.u.H..t...u
+ 0870 0748f7d8 4883c008 4891482b c1f3a448  .H..H...H.H+...H
+ 0880 8bc884d2 74084883 ee074883 ef07488b  ....t.H...H...H.
+ 0890 c148c1e9 03f348a5 4883e007 741b84d2  .H....H.H...t...
+ 08a0 74084883 c6084883 c708488b c884d274  t.H...H...H....t
+ 08b0 0648ffce 48ffcff3 a458669d 5b5e5fc3  .H..H....Xf.[^_.
+Содержимое раздела .data:
+ 08c0 83252fca da64a745 9b0409ba 5b9a6900  .%/..d.E....[.i.
+ 08d0 a0b48154 4aa4b242 aed307ea 4852b960  ...TJ..B....HR.`
+ 08e0 0a2263d7 1482104f 8658de40 ef1769e1  ."c....O.X.@..i.
+ 08f0 4cf23977 d793d411 9a3a0090 273fc14d  L.9w.....:..'?.M
+ 0900 f654ca3f a2e1204b be76926b 4b48bfaa  .T.?.. K.v.kKH..
+ 0910 41007300 75007300 53006500 74007500  A.s.u.s.S.e.t.u.
+ 0920 70004900 74006500 6d005200 65007300  p.I.t.e.m.R.e.s.
+ 0930 65007200 76006500 56006100 72006900  e.r.v.e.V.a.r.i.
+ 0940 61006200 6c006500 00000000 00000000  a.b.l.e.........
+ 0950 41007300 75007300 53006500 74007500  A.s.u.s.S.e.t.u.
+ 0960 70004900 74006500 6d005600 61007200  p.I.t.e.m.V.a.r.
+ 0970 69006100 62006c00 65000000 00000000  i.a.b.l.e.......
+ 0980 67004100 73007500 73005300 65007400  g.A.s.u.s.S.e.t.
+ 0990 75007000 49007400 65006d00 56006100  u.p.I.t.e.m.V.a.
+ 09a0 72006900 61006200 6c006500 2e004100  r.i.a.b.l.e...A.
+ 09b0 73007500 73005300 65007400 75007000  s.u.s.S.e.t.u.p.
+ 09c0 56006100 72004900 6e004400 65006600  V.a.r.I.n.D.e.f.
+ 09d0 61007500 6c007400 4d006f00 64006500  a.u.l.t.M.o.d.e.
+ 09e0 00000000 00000000 00000000 00000000  ................
+ 09f0 67004100 73007500 73005300 65007400  g.A.s.u.s.S.e.t.
+ 0a00 75007000 49007400 65006d00 56006100  u.p.I.t.e.m.V.a.
+ 0a10 72006900 61006200 6c006500 2e004100  r.i.a.b.l.e...A.
+ 0a20 73007500 73005300 74007900 6c006500  s.u.s.S.t.y.l.e.
+ 0a30 4d006100 72006b00 65007400 00000000  M.a.r.k.e.t.....
+ 0a40 53006500 74007500 70000000 00000000  S.e.t.u.p.......
+ 0a50 00000000 00000000 00000000 00000000  ................
+ 0a60 00000000 00000000 00000000 00000000  ................
+ 0a70 00000000 00000000 00000000 00000000  ................
+ 0a80 00000000 00000000 00000000 00000000  ................
+ 0a90 00000000 00000000 00000000 00000000  ................
+ 0aa0 00000000 00000000 00000000 00000000  ................
+ 0ab0 00000000 00000000 00000000 00000000  ................
+ 0ac0 00000000 00000000 00000000 00000000  ................
+ 0ad0 00000000 00000000 00000000 00000000  ................
+ 0ae0 00000000 00000000 00000000 00000000  ................
+ 0af0 00000000 00000000 00000000 00000000  ................
+ 0b00 00000000 00000000 00000000 00000000  ................
+ 0b10 00000000 00000000 00000000 00000000  ................
+ 0b20 00000000 00000000 00000000 00000000  ................
+Содержимое раздела :
+ 0b40 00000000 00000000 00000000 00000000  ................
+ 0b50 00000000 00000000 00000000 00000000  ................
+ 0b60 00000000 00000000 00000000 00000000  ................
+ 0b70 00000000 00000000 00000000 00000000  ................
+ 0b80 00000000 00000000 00000000 00000000  ................
+ 0b90 00000000                             ....            
+Содержимое раздела .xdata:
+ 0ba0 00000000 00000000 00000000 00000000  ................
+ 0bb0 00000000 00000000 00000000 00000000  ................
+ 0bc0 00000000 00000000 00000000 00000000  ................
+ 0bd0 00000000 00000000 00000000 00000000  ................
+ 0be0 00000000 00000000                    ........        

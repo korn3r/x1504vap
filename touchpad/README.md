@@ -950,3 +950,12 @@ A complete xref found two static callers of the four-byte CMOS writer (+0xB6 / R
 - Before LocatePpi, callback `0x04B5` uses `SIDT` and an interface pointer read from `IDT_base - 4` for a precondition call at method offset `+0x28`. That interface remains unidentified.
 - This is static firmware evidence only. Whether the notification is registered/fired and the actual runtime CMOS bytes remain unknown.
 - Detailed analysis: [CmosPei CMOS I/O and state helpers](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md).
+
+
+### CmosPei EndOfPei notification callback correction (2026-12-28)
+
+The CmosPei descriptor at 0xFFCF3DD0 is registered by the entrypoint through PEI Services NotifyPpi() at RVA 0x066D on the BL=1 / RegisterForShadow EFI_ALREADY_STARTED branch. Its GUID is F894643D-C449-42D1-8EA8-85BDD8C65BDE (EFI_END_OF_PEI_PHASE_PPI_GUID), and its callback is 0xFFCF2565 (TE RVA 0x04B5).
+
+The callback recovers PEI Services through SIDT / [IDTR.Base - 4] and calls GetBootMode() at table slot +0x28. It skips further work on service failure or boot mode 0x11. Otherwise it calls LocatePpi() at slot +0x20 for AMI CMOS Access PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. On success it stores the PEI Services pointer in the returned interface's first DWORD, calls interface +0xB6 with the local PPI-output variable's stack address as a raw DWORD, sets flag 0x40 through +0xA2, and invokes the private HOB builder at RVA 0x032D.
+
+This supersedes the earlier note that the descriptor registration was unknown and that the SIDT-derived pointer was an unidentified interface. The actual notification registration and callback sequence are statically confirmed; whether this branch and notification execute on the user's boot remains unknown. See [the detailed callback correction](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md).

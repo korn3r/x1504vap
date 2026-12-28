@@ -394,3 +394,12 @@ This is the standard PEIM shadowing pattern: the initial invocation requests tha
 The EndOfPei callback calls LocatePpi for GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81. This GUID is NOT the AMI CMOS Access DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9. The CCBF... PPI's identity is not established by the current evidence. Earlier shorthand that called CCBF... the "AMI CMOS Access PPI" was too strong and is corrected here. The callback's returned interface exposes method slots +0xB6 and +0xA2, but its producer and semantic identity remain unknown.
 
 The first-pass CmosPei initialization/HOB flow and the second-pass shadow invocation/EndOfPei notification flow must be treated as separate phases. The callback's later CMOS writes are statically visible, but runtime invocation remains unverified.
+
+
+## Superseding correction: EndOfPei +0xB6 receives the PPI interface pointer
+
+The earlier wording in this report that described the EndOfPei argument as the address of the local LocatePpi output slot is incorrect. At RVA 0x04B5 / VA 0xFFCF25A7, `LEA ECX,[EBP-0x4]` supplies the address of the local slot to LocatePpi. After success, `MOV ESI,[EBP-0x4]` loads the returned interface pointer, `MOV [ESI],EDI` stores the PEI Services pointer into its first DWORD, and `PUSH [EBP-0x4]` pushes the slot's CONTENTS (the returned interface pointer), not the slot address. That value is passed to method +0xB6.
+
+The constructor sets the PPI descriptor Interface field to the CmosPei object base. Thus the EndOfPei path passes the CmosPei object/interface pointer to +0xB6. The ordinary initialization path passes NULL and obtains the same object pointer through +0x24 when flag 0x08 is set. Both paths therefore write the CmosPei object/interface pointer to selectors 0x42-0x45, subject to runtime success and flag conditions.
+
+This supersedes earlier statements in this report describing a stack address as the serialized DWORD. The stack-local address is only the LocatePpi output-buffer address.

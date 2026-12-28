@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xff943754) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -564,4 +566,51 @@ ff943e81:	59                   	pop    ecx
 ff943e82:	8b e5                	mov    esp,ebp
 ff943e84:	5d                   	pop    ebp
 ff943e85:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x7e0, RVA 0x960, VA 0xff943e94) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff943e94 <.data>:
+ff943e94:	9a 44 7a 05 dc 1f 06 	call   0x61f:0xdc057a44
+ff943e9b:	4c                   	dec    esp
+ff943e9c:	bf c9 f5 3f 6a       	mov    edi,0x6a3ff5c9
+ff943ea1:	99                   	cdq
+ff943ea2:	bb 92 40 38 94       	mov    ebx,0x94384092
+ff943ea7:	ff b2 39 94 ff 15    	push   DWORD PTR [edx+0x15ff9439]
+ff943ead:	3b 94 ff 00 00 00 00 	cmp    edx,DWORD PTR [edi+edi*8+0x0]
+ff943eb4:	10 00                	adc    BYTE PTR [eax],al
+ff943eb6:	00 80 94 3e 94 ff    	add    BYTE PTR [eax-0x6bc16c],al
+ff943ebc:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+ff943ebd:	3e 94                	ds xchg esp,eax
+ff943ebf:	ff 00                	inc    DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x8a0, RVA 0xa20, VA 0xff943f54) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff943f54 <.data>:
+ff943f54:	00 00                	add    BYTE PTR [eax],al
+ff943f56:	00 00                	add    BYTE PTR [eax],al
+ff943f58:	18 00                	sbb    BYTE PTR [eax],al
+ff943f5a:	00 00                	add    BYTE PTR [eax],al
+ff943f5c:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+ff943f5d:	32 3f                	xor    bh,BYTE PTR [edi]
+ff943f5f:	39 70 39             	cmp    DWORD PTR [eax+0x39],esi
+ff943f62:	74 39                	je     0xff943f9d
+ff943f64:	78 39                	js     0xff943f9f
+ff943f66:	84 39                	test   BYTE PTR [ecx],bh
+ff943f68:	88 39                	mov    BYTE PTR [ecx],bh
 	...

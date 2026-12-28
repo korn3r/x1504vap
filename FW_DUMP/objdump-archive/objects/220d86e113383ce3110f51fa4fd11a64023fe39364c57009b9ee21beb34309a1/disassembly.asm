@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0x220) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -230,4 +232,60 @@ sections/00_.text.bin:     формат файла binary
  409:	5a                   	pop    edx
  40a:	5d                   	pop    ebp
  40b:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x2a0, RVA 0x420, VA 0x420) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000420 <.data>:
+ 420:	ef                   	out    dx,eax
+ 421:	2c 0c                	sub    al,0xc
+ 423:	89 c8                	mov    eax,ecx
+ 425:	43                   	inc    ebx
+ 426:	09 42 a7             	or     DWORD PTR [edx-0x59],eax
+ 429:	8d ae 14 aa 17 98    	lea    ebp,[esi-0x67e855ec]
+ 42f:	b4 3d                	mov    ah,0x3d
+ 431:	64 94                	fs xchg esp,eax
+ 433:	f8                   	clc
+ 434:	49                   	dec    ecx
+ 435:	c4                   	(bad)
+ 436:	d1 42 8e             	rol    DWORD PTR [edx-0x72],1
+ 439:	a8 85                	test   al,0x85
+ 43b:	bd d8 c6 5b de       	mov    ebp,0xde5bc6d8
+ 440:	1d 79 e6 c1 5b       	sbb    eax,0x5bc1e679
+ 445:	f3 ef                	repz out dx,eax
+ 447:	43                   	inc    ebx
+ 448:	92                   	xchg   edx,eax
+ 449:	0a be 06 ba 7f 86    	or     bh,BYTE PTR [esi-0x798045fa]
+ 44f:	a1 20 00 00 80       	mov    eax,ds:0x80000020
+ 454:	20 04 00             	and    BYTE PTR [eax+eax*1],al
+ 457:	00 0a                	add    BYTE PTR [edx],cl
+ 459:	03 00                	add    eax,DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x360, RVA 0x4e0, VA 0x4e0) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+000004e0 <.data>:
+ 4e0:	00 00                	add    BYTE PTR [eax],al
+ 4e2:	00 00                	add    BYTE PTR [eax],al
+ 4e4:	18 00                	sbb    BYTE PTR [eax],al
+ 4e6:	00 00                	add    BYTE PTR [eax],al
+ 4e8:	1d 33 32 33 8c       	sbb    eax,0x8c333233
+ 4ed:	33 ca                	xor    ecx,edx
+ 4ef:	33 d4                	xor    edx,esp
+ 4f1:	33 54 34 58          	xor    edx,DWORD PTR [esp+esi*1+0x58]
+ 4f5:	34 00                	xor    al,0x0
 	...

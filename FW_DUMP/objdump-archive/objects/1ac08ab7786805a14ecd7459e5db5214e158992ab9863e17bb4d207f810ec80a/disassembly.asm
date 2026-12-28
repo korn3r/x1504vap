@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xffb389ac) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -256,4 +258,66 @@ ffb38c03:	8b 4c 24 04          	mov    ecx,DWORD PTR [esp+0x4]
 ffb38c07:	8b 42 08             	mov    eax,DWORD PTR [edx+0x8]
 ffb38c0a:	89 4a 08             	mov    DWORD PTR [edx+0x8],ecx
 ffb38c0d:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x320, RVA 0x4a0, VA 0xffb38c2c) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffb38c2c <.data>:
+ffb38c2c:	3d 64 94 f8 49       	cmp    eax,0x49f89464
+ffb38c31:	c4                   	(bad)
+ffb38c32:	d1 42 8e             	rol    DWORD PTR [edx-0x72],1
+ffb38c35:	a8 85                	test   al,0x85
+ffb38c37:	bd d8 c6 5b de       	mov    ebp,0xde5bc6d8
+ffb38c3c:	f2 d4 4d             	repnz aam 0x4d
+ffb38c3f:	fc                   	cld
+ffb38c40:	9e                   	sahf
+ffb38c41:	17                   	pop    ss
+ffb38c42:	f8                   	clc
+ffb38c43:	41                   	inc    ecx
+ffb38c44:	9d                   	popf
+ffb38c45:	6d                   	ins    DWORD PTR es:[edi],dx
+ffb38c46:	fa                   	cli
+ffb38c47:	d6                   	salc
+ffb38c48:	f9                   	stc
+ffb38c49:	d7                   	xlat   BYTE PTR ds:[ebx]
+ffb38c4a:	b8 b9 c4 14 b1       	mov    eax,0xb114c4b9
+ffb38c4f:	a9 6e c1 4b 4b       	test   eax,0x4b4bc16e
+ffb38c54:	8d 25 dc 0a 97 b6    	lea    esp,ds:0xb6970adc
+ffb38c5a:	44                   	inc    esp
+ffb38c5b:	91                   	xchg   ecx,eax
+ffb38c5c:	20 00                	and    BYTE PTR [eax],al
+ffb38c5e:	00 80 2c 8c b3 ff    	add    BYTE PTR [eax-0x4c73d4],al
+ffb38c64:	46                   	inc    esi
+ffb38c65:	8b b3 ff 00 00 00    	mov    esi,DWORD PTR [ebx+0xff]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x3e0, RVA 0x560, VA 0xffb38cec) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffb38cec <.data>:
+ffb38cec:	00 00                	add    BYTE PTR [eax],al
+ffb38cee:	00 00                	add    BYTE PTR [eax],al
+ffb38cf0:	1c 00                	sbb    al,0x0
+ffb38cf2:	00 00                	add    BYTE PTR [eax],al
+ffb38cf4:	36 32 3b             	xor    bh,BYTE PTR ss:[ebx]
+ffb38cf7:	32 44 32 4a          	xor    al,BYTE PTR [edx+esi*1+0x4a]
+ffb38cfb:	32 4a 33             	xor    cl,BYTE PTR [edx+0x33]
+ffb38cfe:	87 33                	xchg   DWORD PTR [ebx],esi
+ffb38d00:	a0 33 db 33 d4       	mov    al,ds:0xd433db33
+ffb38d05:	34 d8                	xor    al,0xd8
+ffb38d07:	34 00                	xor    al,0x0
+ffb38d09:	00 00                	add    BYTE PTR [eax],al
 	...

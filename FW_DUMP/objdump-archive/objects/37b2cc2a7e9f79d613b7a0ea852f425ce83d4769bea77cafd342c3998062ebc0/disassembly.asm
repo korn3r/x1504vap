@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0x220) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -430,4 +432,57 @@ sections/00_.text.bin:     формат файла binary
  633:	c3                   	ret
  634:	32 c0                	xor    al,al
  636:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x4c0, RVA 0x640, VA 0x640) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000640 <.data>:
+ 640:	01 40 64             	add    DWORD PTR [eax+0x64],eax
+ 643:	be d4 e7 b1 48       	mov    esi,0x48b1e7d4
+ 648:	b0 96                	mov    al,0x96
+ 64a:	8b a0 47 bc 7a e7    	mov    esp,DWORD PTR [eax-0x188543b9]
+ 650:	77 1d                	ja     0x66f
+ 652:	54                   	push   esp
+ 653:	cd 99                	int    0x99
+ 655:	66 36 4b             	ss dec bx
+ 658:	a3 1e 1a a4 c5       	mov    ds:0xc5a41a1e,eax
+ 65d:	d5 b9                	aad    0xb9
+ 65f:	46                   	inc    esi
+ 660:	b5 7c                	mov    ch,0x7c
+ 662:	54                   	push   esp
+ 663:	2e f8                	cs clc
+ 665:	40                   	inc    eax
+ 666:	3e 4f                	ds dec edi
+ 668:	8a f4                	mov    dh,ah
+ 66a:	19 52 aa             	sbb    DWORD PTR [edx-0x56],edx
+ 66d:	d5 5a                	aad    0x5a
+ 66f:	0c 00                	or     al,0x0
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x580, RVA 0x700, VA 0x700) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000700 <.data>:
+ 700:	00 00                	add    BYTE PTR [eax],al
+ 702:	00 00                	add    BYTE PTR [eax],al
+ 704:	14 00                	adc    al,0x0
+ 706:	00 00                	add    BYTE PTR [eax],al
+ 708:	8a 33                	mov    dh,BYTE PTR [ebx]
+ 70a:	f3 34 0b             	repz xor al,0xb
+ 70d:	36 14 36             	ss adc al,0x36
+ 710:	1e                   	push   ds
+ 711:	36 28 36             	sub    BYTE PTR ss:[esi],dh
 	...

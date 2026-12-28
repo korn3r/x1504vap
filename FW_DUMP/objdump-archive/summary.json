@@ -1,15 +1,14 @@
 {
-  "exporter_version": "1.1",
+  "exporter_version": "1.2",
   "source_root": "x1504vap315-all-extract (external source tree; not included)",
   "files_in_source_scan": 11399,
   "manifest_paths": 11399,
   "unique_image_objects": 544,
   "run_statistics": {
-    "other": 10801,
-    "PE": 421,
-    "status_ok": 544,
+    "resumed_skipped": 11222,
     "TE": 177,
-    "cached": 54
+    "status_ok": 145,
+    "cached": 32
   },
   "statistics": {
     "other": 10801,

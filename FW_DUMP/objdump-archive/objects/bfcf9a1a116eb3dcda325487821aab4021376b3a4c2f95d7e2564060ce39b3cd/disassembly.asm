@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xff7ea9ac) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -256,4 +258,67 @@ ff7eac03:	8b 4c 24 04          	mov    ecx,DWORD PTR [esp+0x4]
 ff7eac07:	8b 42 08             	mov    eax,DWORD PTR [edx+0x8]
 ff7eac0a:	89 4a 08             	mov    DWORD PTR [edx+0x8],ecx
 ff7eac0d:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x320, RVA 0x4a0, VA 0xff7eac2c) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff7eac2c <.data>:
+ff7eac2c:	3d 64 94 f8 49       	cmp    eax,0x49f89464
+ff7eac31:	c4                   	(bad)
+ff7eac32:	d1 42 8e             	rol    DWORD PTR [edx-0x72],1
+ff7eac35:	a8 85                	test   al,0x85
+ff7eac37:	bd d8 c6 5b de       	mov    ebp,0xde5bc6d8
+ff7eac3c:	f2 d4 4d             	repnz aam 0x4d
+ff7eac3f:	fc                   	cld
+ff7eac40:	9e                   	sahf
+ff7eac41:	17                   	pop    ss
+ff7eac42:	f8                   	clc
+ff7eac43:	41                   	inc    ecx
+ff7eac44:	9d                   	popf
+ff7eac45:	6d                   	ins    DWORD PTR es:[edi],dx
+ff7eac46:	fa                   	cli
+ff7eac47:	d6                   	salc
+ff7eac48:	f9                   	stc
+ff7eac49:	d7                   	xlat   BYTE PTR ds:[ebx]
+ff7eac4a:	b8 b9 c4 14 b1       	mov    eax,0xb114c4b9
+ff7eac4f:	a9 6e c1 4b 4b       	test   eax,0x4b4bc16e
+ff7eac54:	8d 25 dc 0a 97 b6    	lea    esp,ds:0xb6970adc
+ff7eac5a:	44                   	inc    esp
+ff7eac5b:	91                   	xchg   ecx,eax
+ff7eac5c:	20 00                	and    BYTE PTR [eax],al
+ff7eac5e:	00 80 2c ac 7e ff    	add    BYTE PTR [eax-0x8153d4],al
+ff7eac64:	46                   	inc    esi
+ff7eac65:	ab                   	stos   DWORD PTR es:[edi],eax
+ff7eac66:	7e ff                	jle    0xff7eac67
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x3e0, RVA 0x560, VA 0xff7eacec) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff7eacec <.data>:
+ff7eacec:	00 00                	add    BYTE PTR [eax],al
+ff7eacee:	00 00                	add    BYTE PTR [eax],al
+ff7eacf0:	1c 00                	sbb    al,0x0
+ff7eacf2:	00 00                	add    BYTE PTR [eax],al
+ff7eacf4:	36 32 3b             	xor    bh,BYTE PTR ss:[ebx]
+ff7eacf7:	32 44 32 4a          	xor    al,BYTE PTR [edx+esi*1+0x4a]
+ff7eacfb:	32 4a 33             	xor    cl,BYTE PTR [edx+0x33]
+ff7eacfe:	87 33                	xchg   DWORD PTR [ebx],esi
+ff7ead00:	a0 33 db 33 d4       	mov    al,ds:0xd433db33
+ff7ead05:	34 d8                	xor    al,0xd8
+ff7ead07:	34 00                	xor    al,0x0
+ff7ead09:	00 00                	add    BYTE PTR [eax],al
 	...

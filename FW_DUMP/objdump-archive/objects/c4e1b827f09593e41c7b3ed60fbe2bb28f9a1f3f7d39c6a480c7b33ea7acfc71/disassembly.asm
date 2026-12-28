@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xffc91754) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -564,4 +566,53 @@ ffc91e81:	59                   	pop    ecx
 ffc91e82:	8b e5                	mov    esp,ebp
 ffc91e84:	5d                   	pop    ebp
 ffc91e85:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x7e0, RVA 0x960, VA 0xffc91e94) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffc91e94 <.data>:
+ffc91e94:	9a 44 7a 05 dc 1f 06 	call   0x61f:0xdc057a44
+ffc91e9b:	4c                   	dec    esp
+ffc91e9c:	bf c9 f5 3f 6a       	mov    edi,0x6a3ff5c9
+ffc91ea1:	99                   	cdq
+ffc91ea2:	bb 92 40 18 c9       	mov    ebx,0xc9184092
+ffc91ea7:	ff b2 19 c9 ff 15    	push   DWORD PTR [edx+0x15ffc919]
+ffc91ead:	1b c9                	sbb    ecx,ecx
+ffc91eaf:	ff 00                	inc    DWORD PTR [eax]
+ffc91eb1:	00 00                	add    BYTE PTR [eax],al
+ffc91eb3:	00 10                	add    BYTE PTR [eax],dl
+ffc91eb5:	00 00                	add    BYTE PTR [eax],al
+ffc91eb7:	80 94 1e c9 ff a4 1e 	adc    BYTE PTR [esi+ebx*1+0x1ea4ffc9],0xc9
+ffc91ebe:	c9 
+ffc91ebf:	ff 00                	inc    DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x8a0, RVA 0xa20, VA 0xffc91f54) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffc91f54 <.data>:
+ffc91f54:	00 00                	add    BYTE PTR [eax],al
+ffc91f56:	00 00                	add    BYTE PTR [eax],al
+ffc91f58:	18 00                	sbb    BYTE PTR [eax],al
+ffc91f5a:	00 00                	add    BYTE PTR [eax],al
+ffc91f5c:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+ffc91f5d:	32 3f                	xor    bh,BYTE PTR [edi]
+ffc91f5f:	39 70 39             	cmp    DWORD PTR [eax+0x39],esi
+ffc91f62:	74 39                	je     0xffc91f9d
+ffc91f64:	78 39                	js     0xffc91f9f
+ffc91f66:	84 39                	test   BYTE PTR [ecx],bh
+ffc91f68:	88 39                	mov    BYTE PTR [ecx],bh
 	...

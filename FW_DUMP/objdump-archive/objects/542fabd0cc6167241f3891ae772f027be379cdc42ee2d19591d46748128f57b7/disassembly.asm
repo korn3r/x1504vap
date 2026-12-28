@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0x220) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -245,4 +247,65 @@ sections/00_.text.bin:     формат файла binary
  447:	c3                   	ret
  448:	32 c0                	xor    al,al
  44a:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x2e0, RVA 0x460, VA 0x460) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000460 <.data>:
+ 460:	6a 49                	push   0x49
+ 462:	ee                   	out    dx,al
+ 463:	17                   	pop    ss
+ 464:	e4 d8                	in     al,0xd8
+ 466:	9a 4b 94 d1 ce 82 72 	call   0x7282:0xced1944b
+ 46d:	30 08                	xor    BYTE PTR [eax],cl
+ 46f:	50                   	push   eax
+ 470:	a2 d3 d1 3f f7       	mov    ds:0xf73fd1d3,al
+ 475:	99                   	cdq
+ 476:	0b 42 bc             	or     eax,DWORD PTR [edx-0x44]
+ 479:	69 8b b1 d4 92 a3 32 	imul   ecx,DWORD PTR [ebx-0x5c6d2b4f],0x2032
+ 480:	20 00 00 
+ 483:	80 60 04 00          	and    BYTE PTR [eax+0x4],0x0
+ 487:	00 52 03             	add    BYTE PTR [edx+0x3],dl
+ 48a:	00 00                	add    BYTE PTR [eax],al
+ 48c:	fe                   	(bad)
+ 48d:	29 9f 60 a7 8f 77    	sub    DWORD PTR [edi+0x778fa760],ebx
+ 493:	4c                   	dec    esp
+ 494:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+ 495:	f8                   	clc
+ 496:	18 6f 7e             	sbb    BYTE PTR [edi+0x7e],ch
+ 499:	74 e8                	je     0x483
+ 49b:	03 00                	add    eax,DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x3a0, RVA 0x520, VA 0x520) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000520 <.data>:
+ 520:	00 00                	add    BYTE PTR [eax],al
+ 522:	00 00                	add    BYTE PTR [eax],al
+ 524:	1c 00                	sbb    al,0x0
+ 526:	00 00                	add    BYTE PTR [eax],al
+ 528:	ba 32 bf 32 0d       	mov    edx,0xd32bf32
+ 52d:	33 1f                	xor    ebx,DWORD PTR [edi]
+ 52f:	34 28                	xor    al,0x28
+ 531:	34 32                	xor    al,0x32
+ 533:	34 3c                	xor    al,0x3c
+ 535:	34 84                	xor    al,0x84
+ 537:	34 88                	xor    al,0x88
+ 539:	34 00                	xor    al,0x0
+ 53b:	00 00                	add    BYTE PTR [eax],al
+ 53d:	00 00                	add    BYTE PTR [eax],al
 	...

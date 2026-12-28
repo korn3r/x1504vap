@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xffcf6bbc) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -645,4 +647,118 @@ ffcf7221:	59                   	pop    ecx
 ffcf7222:	8b e5                	mov    esp,ebp
 ffcf7224:	5d                   	pop    ebp
 ffcf7225:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x720, RVA 0x8a0, VA 0xffcf723c) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffcf723c <.data>:
+ffcf723c:	7b 1f                	jnp    0xffcf725d
+ffcf723e:	af                   	scas   eax,DWORD PTR es:[edi]
+ffcf723f:	e6 3f                	out    0x3f,al
+ffcf7241:	fc                   	cld
+ffcf7242:	da 46 a8             	fiadd  DWORD PTR [esi-0x58]
+ffcf7245:	28 a3 b4 57 a4 42    	sub    BYTE PTR [ebx+0x42a457b4],ah
+ffcf724b:	82 10 00             	adc    BYTE PTR [eax],0x0
+ffcf724e:	00 80 3c 72 cf ff    	add    BYTE PTR [eax-0x308dc4],al
+	...
+ffcf725c:	96                   	xchg   esi,eax
+ffcf725d:	6d                   	ins    DWORD PTR es:[edi],dx
+ffcf725e:	cf                   	iret
+ffcf725f:	ff 6b 6e             	jmp    FWORD PTR [ebx+0x6e]
+ffcf7262:	cf                   	iret
+ffcf7263:	ff 40 6f             	inc    DWORD PTR [eax+0x6f]
+ffcf7266:	cf                   	iret
+ffcf7267:	ff 53 70             	call   DWORD PTR [ebx+0x70]
+ffcf726a:	cf                   	iret
+ffcf726b:	ff 63 71             	jmp    DWORD PTR [ebx+0x71]
+ffcf726e:	cf                   	iret
+ffcf726f:	ff 6a 71             	jmp    FWORD PTR [edx+0x71]
+ffcf7272:	cf                   	iret
+ffcf7273:	ff 75 71             	push   DWORD PTR [ebp+0x71]
+ffcf7276:	cf                   	iret
+ffcf7277:	ff                   	(bad)
+ffcf7278:	7c 71                	jl     0xffcf72eb
+ffcf727a:	cf                   	iret
+ffcf727b:	ff 81 71 cf ff 8c    	inc    DWORD PTR [ecx-0x7300308f]
+ffcf7281:	71 cf                	jno    0xffcf7252
+ffcf7283:	ff 99 71 cf ff a4    	call   FWORD PTR [ecx-0x5b00308f]
+ffcf7289:	71 cf                	jno    0xffcf725a
+ffcf728b:	ff a5 71 cf ff ac    	jmp    DWORD PTR [ebp-0x5300308f]
+ffcf7291:	71 cf                	jno    0xffcf7262
+ffcf7293:	ff b7 71 cf ff be    	push   DWORD PTR [edi-0x4100308f]
+ffcf7299:	71 cf                	jno    0xffcf726a
+ffcf729b:	ff c8                	dec    eax
+ffcf729d:	71 cf                	jno    0xffcf726e
+ffcf729f:	ff d3                	call   ebx
+ffcf72a1:	71 cf                	jno    0xffcf7272
+ffcf72a3:	ff e0                	jmp    eax
+ffcf72a5:	71 cf                	jno    0xffcf7276
+ffcf72a7:	ff                   	jmp    (bad)
+ffcf72a8:	eb 71                	jmp    0xffcf731b
+ffcf72aa:	cf                   	iret
+ffcf72ab:	ff 01                	inc    DWORD PTR [ecx]
+ffcf72ad:	02 04 08             	add    al,BYTE PTR [eax+ecx*1]
+ffcf72b0:	00 00                	add    BYTE PTR [eax],al
+ffcf72b2:	00 00                	add    BYTE PTR [eax],al
+ffcf72b4:	01 02                	add    DWORD PTR [edx],eax
+ffcf72b6:	04 08                	add    al,0x8
+ffcf72b8:	01 02                	add    DWORD PTR [edx],eax
+ffcf72ba:	04 08                	add    al,0x8
+ffcf72bc:	01 02                	add    DWORD PTR [edx],eax
+ffcf72be:	04 08                	add    al,0x8
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x840, RVA 0x9c0, VA 0xffcf735c) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffcf735c <.data>:
+ffcf735c:	00 00                	add    BYTE PTR [eax],al
+ffcf735e:	00 00                	add    BYTE PTR [eax],al
+ffcf7360:	50                   	push   eax
+ffcf7361:	00 00                	add    BYTE PTR [eax],al
+ffcf7363:	00 26                	add    BYTE PTR [esi],ah
+ffcf7365:	33 3a                	xor    edi,DWORD PTR [edx]
+ffcf7367:	34 40                	xor    al,0x40
+ffcf7369:	34 4e                	xor    al,0x4e
+ffcf736b:	34 0f                	xor    al,0xf
+ffcf736d:	35 15 35 23 35       	xor    eax,0x35233515
+ffcf7372:	e9 35 ef 35 3c       	jmp    0x3c0562ac
+ffcf7377:	36 fc                	ss cld
+ffcf7379:	36 02 37             	add    dh,BYTE PTR ss:[edi]
+ffcf737c:	4f                   	dec    edi
+ffcf737d:	37                   	aaa
+ffcf737e:	77 38                	ja     0xffcf73b8
+ffcf7380:	b4 38                	mov    ah,0x38
+ffcf7382:	c0 38 c4             	sar    BYTE PTR [eax],0xc4
+ffcf7385:	38 c8                	cmp    al,cl
+ffcf7387:	38 cc                	cmp    ah,cl
+ffcf7389:	38 d0                	cmp    al,dl
+ffcf738b:	38 d4                	cmp    ah,dl
+ffcf738d:	38 d8                	cmp    al,bl
+ffcf738f:	38 dc                	cmp    ah,bl
+ffcf7391:	38 e0                	cmp    al,ah
+ffcf7393:	38 e4                	cmp    ah,ah
+ffcf7395:	38 e8                	cmp    al,ch
+ffcf7397:	38 ec                	cmp    ah,ch
+ffcf7399:	38 f0                	cmp    al,dh
+ffcf739b:	38 f4                	cmp    ah,dh
+ffcf739d:	38 f8                	cmp    al,bh
+ffcf739f:	38 fc                	cmp    ah,bh
+ffcf73a1:	38 00                	cmp    BYTE PTR [eax],al
+ffcf73a3:	39 04 39             	cmp    DWORD PTR [ecx+edi*1],eax
+ffcf73a6:	08 39                	or     BYTE PTR [ecx],bh
+ffcf73a8:	0c 39                	or     al,0x39
 	...

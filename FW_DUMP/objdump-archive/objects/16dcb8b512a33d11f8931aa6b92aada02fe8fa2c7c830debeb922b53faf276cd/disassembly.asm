@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x240, VA 0xffcca0dc) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -527,4 +529,619 @@ ffcca530:	5b                   	pop    ebx
 ffcca531:	58                   	pop    eax
 ffcca532:	5f                   	pop    edi
 ffcca533:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x500, RVA 0x6a0, VA 0xffcca53c) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffcca53c <.data>:
+ffcca53c:	1b 67 ce             	sbb    esp,DWORD PTR [edi-0x32]
+ffcca53f:	7d 23                	jge    0xffcca564
+ffcca541:	c2 6a 44             	ret    0x446a
+ffcca544:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+ffcca545:	05 ed 63 7a af       	add    eax,0xaf7a63ed
+ffcca54a:	67 71 3d             	addr16 jno 0xffcca58a
+ffcca54d:	64 94                	fs xchg esp,eax
+ffcca54f:	f8                   	clc
+ffcca550:	49                   	dec    ecx
+ffcca551:	c4                   	(bad)
+ffcca552:	d1 42 8e             	rol    DWORD PTR [edx-0x72],1
+ffcca555:	a8 85                	test   al,0x85
+ffcca557:	bd d8 c6 5b de       	mov    ebp,0xde5bc6d8
+ffcca55c:	10 00                	adc    BYTE PTR [eax],al
+ffcca55e:	00 80 3c a5 cc ff    	add    BYTE PTR [eax-0x335ac4],al
+ffcca564:	6c                   	ins    BYTE PTR es:[edi],dx
+ffcca565:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+ffcca566:	cc                   	int3
+ffcca567:	ff 00                	inc    DWORD PTR [eax]
+ffcca569:	00 00                	add    BYTE PTR [eax],al
+ffcca56b:	00 d1                	add    cl,dl
+ffcca56d:	a3 cc ff d5 a3       	mov    ds:0xa3d5ffcc,eax
+ffcca572:	cc                   	int3
+ffcca573:	ff                   	call   (bad)
+ffcca574:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca57a:	cc                   	int3
+ffcca57b:	ff                   	call   (bad)
+ffcca57c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca582:	cc                   	int3
+ffcca583:	ff                   	call   (bad)
+ffcca584:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca58a:	cc                   	int3
+ffcca58b:	ff                   	call   (bad)
+ffcca58c:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca592:	cc                   	int3
+ffcca593:	ff                   	call   (bad)
+ffcca594:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca59a:	cc                   	int3
+ffcca59b:	ff                   	call   (bad)
+ffcca59c:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca5a2:	cc                   	int3
+ffcca5a3:	ff                   	call   (bad)
+ffcca5a4:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca5aa:	cc                   	int3
+ffcca5ab:	ff                   	call   (bad)
+ffcca5ac:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5b2:	cc                   	int3
+ffcca5b3:	ff                   	call   (bad)
+ffcca5b4:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca5ba:	cc                   	int3
+ffcca5bb:	ff                   	call   (bad)
+ffcca5bc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5c2:	cc                   	int3
+ffcca5c3:	ff                   	call   (bad)
+ffcca5c4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5ca:	cc                   	int3
+ffcca5cb:	ff                   	call   (bad)
+ffcca5cc:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca5d2:	cc                   	int3
+ffcca5d3:	ff                   	call   (bad)
+ffcca5d4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5da:	cc                   	int3
+ffcca5db:	ff                   	call   (bad)
+ffcca5dc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5e2:	cc                   	int3
+ffcca5e3:	ff                   	call   (bad)
+ffcca5e4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5ea:	cc                   	int3
+ffcca5eb:	ff                   	call   (bad)
+ffcca5ec:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca5f2:	cc                   	int3
+ffcca5f3:	ff d5                	call   ebp
+ffcca5f5:	a3 cc ff d8 a3       	mov    ds:0xa3d8ffcc,eax
+ffcca5fa:	cc                   	int3
+ffcca5fb:	ff                   	call   (bad)
+ffcca5fc:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca602:	cc                   	int3
+ffcca603:	ff                   	call   (bad)
+ffcca604:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca60a:	cc                   	int3
+ffcca60b:	ff                   	call   (bad)
+ffcca60c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca612:	cc                   	int3
+ffcca613:	ff d5                	call   ebp
+ffcca615:	a3 cc ff db a3       	mov    ds:0xa3dbffcc,eax
+ffcca61a:	cc                   	int3
+ffcca61b:	ff                   	call   (bad)
+ffcca61c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca622:	cc                   	int3
+ffcca623:	ff                   	call   (bad)
+ffcca624:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca62a:	cc                   	int3
+ffcca62b:	ff                   	call   (bad)
+ffcca62c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca632:	cc                   	int3
+ffcca633:	ff                   	call   (bad)
+ffcca634:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca63a:	cc                   	int3
+ffcca63b:	ff                   	call   (bad)
+ffcca63c:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca642:	cc                   	int3
+ffcca643:	ff                   	call   (bad)
+ffcca644:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca64a:	cc                   	int3
+ffcca64b:	ff                   	call   (bad)
+ffcca64c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca652:	cc                   	int3
+ffcca653:	ff                   	call   (bad)
+ffcca654:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca65a:	cc                   	int3
+ffcca65b:	ff                   	call   (bad)
+ffcca65c:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca662:	cc                   	int3
+ffcca663:	ff                   	call   (bad)
+ffcca664:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca66a:	cc                   	int3
+ffcca66b:	ff                   	call   (bad)
+ffcca66c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca672:	cc                   	int3
+ffcca673:	ff                   	call   (bad)
+ffcca674:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca67a:	cc                   	int3
+ffcca67b:	ff                   	call   (bad)
+ffcca67c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca682:	cc                   	int3
+ffcca683:	ff                   	call   (bad)
+ffcca684:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca68a:	cc                   	int3
+ffcca68b:	ff                   	call   (bad)
+ffcca68c:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca692:	cc                   	int3
+ffcca693:	ff                   	call   (bad)
+ffcca694:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca69a:	cc                   	int3
+ffcca69b:	ff                   	call   (bad)
+ffcca69c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6a2:	cc                   	int3
+ffcca6a3:	ff                   	call   (bad)
+ffcca6a4:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca6aa:	cc                   	int3
+ffcca6ab:	ff                   	call   (bad)
+ffcca6ac:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6b2:	cc                   	int3
+ffcca6b3:	ff                   	call   (bad)
+ffcca6b4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6ba:	cc                   	int3
+ffcca6bb:	ff                   	call   (bad)
+ffcca6bc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6c2:	cc                   	int3
+ffcca6c3:	ff                   	call   (bad)
+ffcca6c4:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca6ca:	cc                   	int3
+ffcca6cb:	ff                   	call   (bad)
+ffcca6cc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6d2:	cc                   	int3
+ffcca6d3:	ff                   	call   (bad)
+ffcca6d4:	d8 a3 cc ff db a3    	fsub   DWORD PTR [ebx-0x5c240034]
+ffcca6da:	cc                   	int3
+ffcca6db:	ff                   	call   (bad)
+ffcca6dc:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca6e2:	cc                   	int3
+ffcca6e3:	ff d5                	call   ebp
+ffcca6e5:	a3 cc ff d8 a3       	mov    ds:0xa3d8ffcc,eax
+ffcca6ea:	cc                   	int3
+ffcca6eb:	ff                   	call   (bad)
+ffcca6ec:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6f2:	cc                   	int3
+ffcca6f3:	ff                   	call   (bad)
+ffcca6f4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca6fa:	cc                   	int3
+ffcca6fb:	ff d5                	call   ebp
+ffcca6fd:	a3 cc ff d8 a3       	mov    ds:0xa3d8ffcc,eax
+ffcca702:	cc                   	int3
+ffcca703:	ff                   	call   (bad)
+ffcca704:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca70a:	cc                   	int3
+ffcca70b:	ff                   	call   (bad)
+ffcca70c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca712:	cc                   	int3
+ffcca713:	ff d5                	call   ebp
+ffcca715:	a3 cc ff d8 a3       	mov    ds:0xa3d8ffcc,eax
+ffcca71a:	cc                   	int3
+ffcca71b:	ff                   	call   (bad)
+ffcca71c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca722:	cc                   	int3
+ffcca723:	ff                   	call   (bad)
+ffcca724:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca72a:	cc                   	int3
+ffcca72b:	ff                   	call   (bad)
+ffcca72c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca732:	cc                   	int3
+ffcca733:	ff                   	call   (bad)
+ffcca734:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca73a:	cc                   	int3
+ffcca73b:	ff                   	call   (bad)
+ffcca73c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca742:	cc                   	int3
+ffcca743:	ff                   	call   (bad)
+ffcca744:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca74a:	cc                   	int3
+ffcca74b:	ff                   	call   (bad)
+ffcca74c:	db a3 cc ff d5 a3    	(bad) [ebx-0x5c2a0034]
+ffcca752:	cc                   	int3
+ffcca753:	ff                   	call   (bad)
+ffcca754:	db a3 cc ff d5 a3    	(bad) [ebx-0x5c2a0034]
+ffcca75a:	cc                   	int3
+ffcca75b:	ff                   	call   (bad)
+ffcca75c:	d8 a3 cc ff dc a3    	fsub   DWORD PTR [ebx-0x5c230034]
+ffcca762:	cc                   	int3
+ffcca763:	ff                   	call   (bad)
+ffcca764:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca76a:	cc                   	int3
+ffcca76b:	ff d5                	call   ebp
+ffcca76d:	a3 cc ff d5 a3       	mov    ds:0xa3d5ffcc,eax
+ffcca772:	cc                   	int3
+ffcca773:	ff d5                	call   ebp
+ffcca775:	a3 cc ff d5 a3       	mov    ds:0xa3d5ffcc,eax
+ffcca77a:	cc                   	int3
+ffcca77b:	ff                   	call   (bad)
+ffcca77c:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca782:	cc                   	int3
+ffcca783:	ff                   	call   (bad)
+ffcca784:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca78a:	cc                   	int3
+ffcca78b:	ff                   	call   (bad)
+ffcca78c:	db a3 cc ff dc a3    	(bad) [ebx-0x5c230034]
+ffcca792:	cc                   	int3
+ffcca793:	ff                   	call   (bad)
+ffcca794:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca79a:	cc                   	int3
+ffcca79b:	ff                   	call   (bad)
+ffcca79c:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca7a2:	cc                   	int3
+ffcca7a3:	ff                   	call   (bad)
+ffcca7a4:	dc a3 cc ff d5 a3    	fsub   QWORD PTR [ebx-0x5c2a0034]
+ffcca7aa:	cc                   	int3
+ffcca7ab:	ff                   	call   (bad)
+ffcca7ac:	d8 a3 cc ff dc a3    	fsub   DWORD PTR [ebx-0x5c230034]
+ffcca7b2:	cc                   	int3
+ffcca7b3:	ff                   	call   (bad)
+ffcca7b4:	dc a3 cc ff d5 a3    	fsub   QWORD PTR [ebx-0x5c2a0034]
+ffcca7ba:	cc                   	int3
+ffcca7bb:	ff                   	call   (bad)
+ffcca7bc:	dc a3 cc ff db a3    	fsub   QWORD PTR [ebx-0x5c240034]
+ffcca7c2:	cc                   	int3
+ffcca7c3:	ff                   	call   (bad)
+ffcca7c4:	db a3 cc ff dc a3    	(bad) [ebx-0x5c230034]
+ffcca7ca:	cc                   	int3
+ffcca7cb:	ff                   	call   (bad)
+ffcca7cc:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca7d2:	cc                   	int3
+ffcca7d3:	ff                   	call   (bad)
+ffcca7d4:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca7da:	cc                   	int3
+ffcca7db:	ff                   	call   (bad)
+ffcca7dc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca7e2:	cc                   	int3
+ffcca7e3:	ff                   	call   (bad)
+ffcca7e4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca7ea:	cc                   	int3
+ffcca7eb:	ff d5                	call   ebp
+ffcca7ed:	a3 cc ff db a3       	mov    ds:0xa3dbffcc,eax
+ffcca7f2:	cc                   	int3
+ffcca7f3:	ff                   	call   (bad)
+ffcca7f4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca7fa:	cc                   	int3
+ffcca7fb:	ff                   	call   (bad)
+ffcca7fc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca802:	cc                   	int3
+ffcca803:	ff                   	call   (bad)
+ffcca804:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca80a:	cc                   	int3
+ffcca80b:	ff                   	call   (bad)
+ffcca80c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca812:	cc                   	int3
+ffcca813:	ff                   	call   (bad)
+ffcca814:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca81a:	cc                   	int3
+ffcca81b:	ff                   	call   (bad)
+ffcca81c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca822:	cc                   	int3
+ffcca823:	ff d5                	call   ebp
+ffcca825:	a3 cc ff d5 a3       	mov    ds:0xa3d5ffcc,eax
+ffcca82a:	cc                   	int3
+ffcca82b:	ff e2                	jmp    edx
+ffcca82d:	a3 cc ff db a3       	mov    ds:0xa3dbffcc,eax
+ffcca832:	cc                   	int3
+ffcca833:	ff                   	call   (bad)
+ffcca834:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca83a:	cc                   	int3
+ffcca83b:	ff                   	call   (bad)
+ffcca83c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca842:	cc                   	int3
+ffcca843:	ff                   	call   (bad)
+ffcca844:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca84a:	cc                   	int3
+ffcca84b:	ff                   	call   (bad)
+ffcca84c:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca852:	cc                   	int3
+ffcca853:	ff d5                	call   ebp
+ffcca855:	a3 cc ff d5 a3       	mov    ds:0xa3d5ffcc,eax
+ffcca85a:	cc                   	int3
+ffcca85b:	ff                   	call   (bad)
+ffcca85c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca862:	cc                   	int3
+ffcca863:	ff d5                	call   ebp
+ffcca865:	a3 cc ff d5 a3       	mov    ds:0xa3d5ffcc,eax
+ffcca86a:	cc                   	int3
+ffcca86b:	ff                   	call   (bad)
+ffcca86c:	d8 a3 cc ff db a3    	fsub   DWORD PTR [ebx-0x5c240034]
+ffcca872:	cc                   	int3
+ffcca873:	ff                   	call   (bad)
+ffcca874:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca87a:	cc                   	int3
+ffcca87b:	ff                   	call   (bad)
+ffcca87c:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca882:	cc                   	int3
+ffcca883:	ff                   	call   (bad)
+ffcca884:	d8 a3 cc ff d5 a3    	fsub   DWORD PTR [ebx-0x5c2a0034]
+ffcca88a:	cc                   	int3
+ffcca88b:	ff                   	call   (bad)
+ffcca88c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca892:	cc                   	int3
+ffcca893:	ff                   	call   (bad)
+ffcca894:	db a3 cc ff d5 a3    	(bad) [ebx-0x5c2a0034]
+ffcca89a:	cc                   	int3
+ffcca89b:	ff                   	call   (bad)
+ffcca89c:	db a3 cc ff d8 a3    	(bad) [ebx-0x5c270034]
+ffcca8a2:	cc                   	int3
+ffcca8a3:	ff                   	call   (bad)
+ffcca8a4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8aa:	cc                   	int3
+ffcca8ab:	ff                   	call   (bad)
+ffcca8ac:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8b2:	cc                   	int3
+ffcca8b3:	ff                   	call   (bad)
+ffcca8b4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8ba:	cc                   	int3
+ffcca8bb:	ff                   	call   (bad)
+ffcca8bc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8c2:	cc                   	int3
+ffcca8c3:	ff d5                	call   ebp
+ffcca8c5:	a3 cc ff db a3       	mov    ds:0xa3dbffcc,eax
+ffcca8ca:	cc                   	int3
+ffcca8cb:	ff                   	call   (bad)
+ffcca8cc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8d2:	cc                   	int3
+ffcca8d3:	ff                   	call   (bad)
+ffcca8d4:	d8 a3 cc ff dc a3    	fsub   DWORD PTR [ebx-0x5c230034]
+ffcca8da:	cc                   	int3
+ffcca8db:	ff                   	call   (bad)
+ffcca8dc:	dc a3 cc ff dc a3    	fsub   QWORD PTR [ebx-0x5c230034]
+ffcca8e2:	cc                   	int3
+ffcca8e3:	ff                   	call   (bad)
+ffcca8e4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8ea:	cc                   	int3
+ffcca8eb:	ff                   	call   (bad)
+ffcca8ec:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8f2:	cc                   	int3
+ffcca8f3:	ff                   	call   (bad)
+ffcca8f4:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca8fa:	cc                   	int3
+ffcca8fb:	ff                   	call   (bad)
+ffcca8fc:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca902:	cc                   	int3
+ffcca903:	ff                   	call   (bad)
+ffcca904:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca90a:	cc                   	int3
+ffcca90b:	ff                   	call   (bad)
+ffcca90c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca912:	cc                   	int3
+ffcca913:	ff d5                	call   ebp
+ffcca915:	a3 cc ff d8 a3       	mov    ds:0xa3d8ffcc,eax
+ffcca91a:	cc                   	int3
+ffcca91b:	ff                   	call   (bad)
+ffcca91c:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca922:	cc                   	int3
+ffcca923:	ff                   	call   (bad)
+ffcca924:	d8 a3 cc ff d8 a3    	fsub   DWORD PTR [ebx-0x5c270034]
+ffcca92a:	cc                   	int3
+ffcca92b:	ff 00                	inc    DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0xf00, RVA 0x10a0, VA 0xffccaf3c) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffccaf3c <.data>:
+ffccaf3c:	00 00                	add    BYTE PTR [eax],al
+ffccaf3e:	00 00                	add    BYTE PTR [eax],al
+ffccaf40:	f4                   	hlt
+ffccaf41:	01 00                	add    DWORD PTR [eax],eax
+ffccaf43:	00 a2 34 fe 34 22    	add    BYTE PTR [edx+0x2234fe34],ah
+ffccaf49:	35 60 35 c4 36       	xor    eax,0x36c43560
+ffccaf4e:	c8 36 d0 36          	enter  0xd036,0x36
+ffccaf52:	d4 36                	aam    0x36
+ffccaf54:	d8 36                	fdiv   DWORD PTR [esi]
+ffccaf56:	dc 36                	fdiv   QWORD PTR [esi]
+ffccaf58:	e0 36                	loopne 0xffccaf90
+ffccaf5a:	e4 36                	in     al,0x36
+ffccaf5c:	e8 36 ec 36 f0       	call   0xf0039b97
+ffccaf61:	36 f4                	ss hlt
+ffccaf63:	36 f8                	ss clc
+ffccaf65:	36 fc                	ss cld
+ffccaf67:	36 00 37             	add    BYTE PTR ss:[edi],dh
+ffccaf6a:	04 37                	add    al,0x37
+ffccaf6c:	08 37                	or     BYTE PTR [edi],dh
+ffccaf6e:	0c 37                	or     al,0x37
+ffccaf70:	10 37                	adc    BYTE PTR [edi],dh
+ffccaf72:	14 37                	adc    al,0x37
+ffccaf74:	18 37                	sbb    BYTE PTR [edi],dh
+ffccaf76:	1c 37                	sbb    al,0x37
+ffccaf78:	20 37                	and    BYTE PTR [edi],dh
+ffccaf7a:	24 37                	and    al,0x37
+ffccaf7c:	28 37                	sub    BYTE PTR [edi],dh
+ffccaf7e:	2c 37                	sub    al,0x37
+ffccaf80:	30 37                	xor    BYTE PTR [edi],dh
+ffccaf82:	34 37                	xor    al,0x37
+ffccaf84:	38 37                	cmp    BYTE PTR [edi],dh
+ffccaf86:	3c 37                	cmp    al,0x37
+ffccaf88:	40                   	inc    eax
+ffccaf89:	37                   	aaa
+ffccaf8a:	44                   	inc    esp
+ffccaf8b:	37                   	aaa
+ffccaf8c:	48                   	dec    eax
+ffccaf8d:	37                   	aaa
+ffccaf8e:	4c                   	dec    esp
+ffccaf8f:	37                   	aaa
+ffccaf90:	50                   	push   eax
+ffccaf91:	37                   	aaa
+ffccaf92:	54                   	push   esp
+ffccaf93:	37                   	aaa
+ffccaf94:	58                   	pop    eax
+ffccaf95:	37                   	aaa
+ffccaf96:	5c                   	pop    esp
+ffccaf97:	37                   	aaa
+ffccaf98:	60                   	pusha
+ffccaf99:	37                   	aaa
+ffccaf9a:	64 37                	fs aaa
+ffccaf9c:	68 37 6c 37 70       	push   0x70376c37
+ffccafa1:	37                   	aaa
+ffccafa2:	74 37                	je     0xffccafdb
+ffccafa4:	78 37                	js     0xffccafdd
+ffccafa6:	7c 37                	jl     0xffccafdf
+ffccafa8:	80 37 84             	xor    BYTE PTR [edi],0x84
+ffccafab:	37                   	aaa
+ffccafac:	88 37                	mov    BYTE PTR [edi],dh
+ffccafae:	8c 37                	mov    WORD PTR [edi],?
+ffccafb0:	90                   	nop
+ffccafb1:	37                   	aaa
+ffccafb2:	94                   	xchg   esp,eax
+ffccafb3:	37                   	aaa
+ffccafb4:	98                   	cwde
+ffccafb5:	37                   	aaa
+ffccafb6:	9c                   	pushf
+ffccafb7:	37                   	aaa
+ffccafb8:	a0 37 a4 37 a8       	mov    al,ds:0xa837a437
+ffccafbd:	37                   	aaa
+ffccafbe:	ac                   	lods   al,BYTE PTR ds:[esi]
+ffccafbf:	37                   	aaa
+ffccafc0:	b0 37                	mov    al,0x37
+ffccafc2:	b4 37                	mov    ah,0x37
+ffccafc4:	b8 37 bc 37 c0       	mov    eax,0xc037bc37
+ffccafc9:	37                   	aaa
+ffccafca:	c4 37                	les    esi,FWORD PTR [edi]
+ffccafcc:	c8 37 cc 37          	enter  0xcc37,0x37
+ffccafd0:	d0 37                	shl    BYTE PTR [edi],1
+ffccafd2:	d4 37                	aam    0x37
+ffccafd4:	d8 37                	fdiv   DWORD PTR [edi]
+ffccafd6:	dc 37                	fdiv   QWORD PTR [edi]
+ffccafd8:	e0 37                	loopne 0xffccb011
+ffccafda:	e4 37                	in     al,0x37
+ffccafdc:	e8 37 ec 37 f0       	call   0xf0049c18
+ffccafe1:	37                   	aaa
+ffccafe2:	f4                   	hlt
+ffccafe3:	37                   	aaa
+ffccafe4:	f8                   	clc
+ffccafe5:	37                   	aaa
+ffccafe6:	fc                   	cld
+ffccafe7:	37                   	aaa
+ffccafe8:	00 38                	add    BYTE PTR [eax],bh
+ffccafea:	04 38                	add    al,0x38
+ffccafec:	08 38                	or     BYTE PTR [eax],bh
+ffccafee:	0c 38                	or     al,0x38
+ffccaff0:	10 38                	adc    BYTE PTR [eax],bh
+ffccaff2:	14 38                	adc    al,0x38
+ffccaff4:	18 38                	sbb    BYTE PTR [eax],bh
+ffccaff6:	1c 38                	sbb    al,0x38
+ffccaff8:	20 38                	and    BYTE PTR [eax],bh
+ffccaffa:	24 38                	and    al,0x38
+ffccaffc:	28 38                	sub    BYTE PTR [eax],bh
+ffccaffe:	2c 38                	sub    al,0x38
+ffccb000:	30 38                	xor    BYTE PTR [eax],bh
+ffccb002:	34 38                	xor    al,0x38
+ffccb004:	38 38                	cmp    BYTE PTR [eax],bh
+ffccb006:	3c 38                	cmp    al,0x38
+ffccb008:	40                   	inc    eax
+ffccb009:	38 44 38 48          	cmp    BYTE PTR [eax+edi*1+0x48],al
+ffccb00d:	38 4c 38 50          	cmp    BYTE PTR [eax+edi*1+0x50],cl
+ffccb011:	38 54 38 58          	cmp    BYTE PTR [eax+edi*1+0x58],dl
+ffccb015:	38 5c 38 60          	cmp    BYTE PTR [eax+edi*1+0x60],bl
+ffccb019:	38 64 38 68          	cmp    BYTE PTR [eax+edi*1+0x68],ah
+ffccb01d:	38 6c 38 70          	cmp    BYTE PTR [eax+edi*1+0x70],ch
+ffccb021:	38 74 38 78          	cmp    BYTE PTR [eax+edi*1+0x78],dh
+ffccb025:	38 7c 38 80          	cmp    BYTE PTR [eax+edi*1-0x80],bh
+ffccb029:	38 84 38 88 38 8c 38 	cmp    BYTE PTR [eax+edi*1+0x388c3888],al
+ffccb030:	90                   	nop
+ffccb031:	38 94 38 98 38 9c 38 	cmp    BYTE PTR [eax+edi*1+0x389c3898],dl
+ffccb038:	a0 38 a4 38 a8       	mov    al,ds:0xa838a438
+ffccb03d:	38 ac 38 b0 38 b4 38 	cmp    BYTE PTR [eax+edi*1+0x38b438b0],ch
+ffccb044:	b8 38 bc 38 c0       	mov    eax,0xc038bc38
+ffccb049:	38 c4                	cmp    ah,al
+ffccb04b:	38 c8                	cmp    al,cl
+ffccb04d:	38 cc                	cmp    ah,cl
+ffccb04f:	38 d0                	cmp    al,dl
+ffccb051:	38 d4                	cmp    ah,dl
+ffccb053:	38 d8                	cmp    al,bl
+ffccb055:	38 dc                	cmp    ah,bl
+ffccb057:	38 e0                	cmp    al,ah
+ffccb059:	38 e4                	cmp    ah,ah
+ffccb05b:	38 e8                	cmp    al,ch
+ffccb05d:	38 ec                	cmp    ah,ch
+ffccb05f:	38 f0                	cmp    al,dh
+ffccb061:	38 f4                	cmp    ah,dh
+ffccb063:	38 f8                	cmp    al,bh
+ffccb065:	38 fc                	cmp    ah,bh
+ffccb067:	38 00                	cmp    BYTE PTR [eax],al
+ffccb069:	39 04 39             	cmp    DWORD PTR [ecx+edi*1],eax
+ffccb06c:	08 39                	or     BYTE PTR [ecx],bh
+ffccb06e:	0c 39                	or     al,0x39
+ffccb070:	10 39                	adc    BYTE PTR [ecx],bh
+ffccb072:	14 39                	adc    al,0x39
+ffccb074:	18 39                	sbb    BYTE PTR [ecx],bh
+ffccb076:	1c 39                	sbb    al,0x39
+ffccb078:	20 39                	and    BYTE PTR [ecx],bh
+ffccb07a:	24 39                	and    al,0x39
+ffccb07c:	28 39                	sub    BYTE PTR [ecx],bh
+ffccb07e:	2c 39                	sub    al,0x39
+ffccb080:	30 39                	xor    BYTE PTR [ecx],bh
+ffccb082:	34 39                	xor    al,0x39
+ffccb084:	38 39                	cmp    BYTE PTR [ecx],bh
+ffccb086:	3c 39                	cmp    al,0x39
+ffccb088:	40                   	inc    eax
+ffccb089:	39 44 39 48          	cmp    DWORD PTR [ecx+edi*1+0x48],eax
+ffccb08d:	39 4c 39 50          	cmp    DWORD PTR [ecx+edi*1+0x50],ecx
+ffccb091:	39 54 39 58          	cmp    DWORD PTR [ecx+edi*1+0x58],edx
+ffccb095:	39 5c 39 60          	cmp    DWORD PTR [ecx+edi*1+0x60],ebx
+ffccb099:	39 64 39 68          	cmp    DWORD PTR [ecx+edi*1+0x68],esp
+ffccb09d:	39 6c 39 70          	cmp    DWORD PTR [ecx+edi*1+0x70],ebp
+ffccb0a1:	39 74 39 78          	cmp    DWORD PTR [ecx+edi*1+0x78],esi
+ffccb0a5:	39 7c 39 80          	cmp    DWORD PTR [ecx+edi*1-0x80],edi
+ffccb0a9:	39 84 39 88 39 8c 39 	cmp    DWORD PTR [ecx+edi*1+0x398c3988],eax
+ffccb0b0:	90                   	nop
+ffccb0b1:	39 94 39 98 39 9c 39 	cmp    DWORD PTR [ecx+edi*1+0x399c3998],edx
+ffccb0b8:	a0 39 a4 39 a8       	mov    al,ds:0xa839a439
+ffccb0bd:	39 ac 39 b0 39 b4 39 	cmp    DWORD PTR [ecx+edi*1+0x39b439b0],ebp
+ffccb0c4:	b8 39 bc 39 c0       	mov    eax,0xc039bc39
+ffccb0c9:	39 c4                	cmp    esp,eax
+ffccb0cb:	39 c8                	cmp    eax,ecx
+ffccb0cd:	39 cc                	cmp    esp,ecx
+ffccb0cf:	39 d0                	cmp    eax,edx
+ffccb0d1:	39 d4                	cmp    esp,edx
+ffccb0d3:	39 d8                	cmp    eax,ebx
+ffccb0d5:	39 dc                	cmp    esp,ebx
+ffccb0d7:	39 e0                	cmp    eax,esp
+ffccb0d9:	39 e4                	cmp    esp,esp
+ffccb0db:	39 e8                	cmp    eax,ebp
+ffccb0dd:	39 ec                	cmp    esp,ebp
+ffccb0df:	39 f0                	cmp    eax,esi
+ffccb0e1:	39 f4                	cmp    esp,esi
+ffccb0e3:	39 f8                	cmp    eax,edi
+ffccb0e5:	39 fc                	cmp    esp,edi
+ffccb0e7:	39 00                	cmp    DWORD PTR [eax],eax
+ffccb0e9:	3a 04 3a             	cmp    al,BYTE PTR [edx+edi*1]
+ffccb0ec:	08 3a                	or     BYTE PTR [edx],bh
+ffccb0ee:	0c 3a                	or     al,0x3a
+ffccb0f0:	10 3a                	adc    BYTE PTR [edx],bh
+ffccb0f2:	14 3a                	adc    al,0x3a
+ffccb0f4:	18 3a                	sbb    BYTE PTR [edx],bh
+ffccb0f6:	1c 3a                	sbb    al,0x3a
+ffccb0f8:	20 3a                	and    BYTE PTR [edx],bh
+ffccb0fa:	24 3a                	and    al,0x3a
+ffccb0fc:	28 3a                	sub    BYTE PTR [edx],bh
+ffccb0fe:	2c 3a                	sub    al,0x3a
+ffccb100:	30 3a                	xor    BYTE PTR [edx],bh
+ffccb102:	34 3a                	xor    al,0x3a
+ffccb104:	38 3a                	cmp    BYTE PTR [edx],bh
+ffccb106:	3c 3a                	cmp    al,0x3a
+ffccb108:	40                   	inc    eax
+ffccb109:	3a 44 3a 48          	cmp    al,BYTE PTR [edx+edi*1+0x48]
+ffccb10d:	3a 4c 3a 50          	cmp    cl,BYTE PTR [edx+edi*1+0x50]
+ffccb111:	3a 54 3a 58          	cmp    dl,BYTE PTR [edx+edi*1+0x58]
+ffccb115:	3a 5c 3a 60          	cmp    bl,BYTE PTR [edx+edi*1+0x60]
+ffccb119:	3a 64 3a 68          	cmp    ah,BYTE PTR [edx+edi*1+0x68]
+ffccb11d:	3a 6c 3a 70          	cmp    ch,BYTE PTR [edx+edi*1+0x70]
+ffccb121:	3a 74 3a 78          	cmp    dh,BYTE PTR [edx+edi*1+0x78]
+ffccb125:	3a 7c 3a 80          	cmp    bh,BYTE PTR [edx+edi*1-0x80]
+ffccb129:	3a 84 3a 88 3a 8c 3a 	cmp    al,BYTE PTR [edx+edi*1+0x3a8c3a88]
 	...

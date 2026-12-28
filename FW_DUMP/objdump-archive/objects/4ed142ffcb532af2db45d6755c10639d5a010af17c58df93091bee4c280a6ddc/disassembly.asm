@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xff94253c) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -197,4 +199,54 @@ ff9426e9:	89 11                	mov    DWORD PTR [ecx],edx
 ff9426eb:	5a                   	pop    edx
 ff9426ec:	5d                   	pop    ebp
 ff9426ed:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x260, RVA 0x3e0, VA 0xff9426fc) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff9426fc <.data>:
+ff9426fc:	90                   	nop
+ff9426fd:	6f                   	outs   dx,DWORD PTR ds:[esi]
+ff9426fe:	4c                   	dec    esp
+ff9426ff:	1f                   	pop    ds
+ff942700:	6b b0 d8 48 a2 01 ba 	imul   esi,DWORD PTR [eax+0x1a248d8],0xffffffba
+ff942707:	e5 f1                	in     eax,0xf1
+ff942709:	cd 7d                	int    0x7d
+ff94270b:	56                   	push   esi
+ff94270c:	10 00                	adc    BYTE PTR [eax],al
+ff94270e:	00 80 fc 26 94 ff    	add    BYTE PTR [eax-0x6bd904],al
+ff942714:	18 27                	sbb    BYTE PTR [edi],ah
+ff942716:	94                   	xchg   esp,eax
+ff942717:	ff 01                	inc    DWORD PTR [ecx]
+ff942719:	00 00                	add    BYTE PTR [eax],al
+ff94271b:	00 1a                	add    BYTE PTR [edx],bl
+ff94271d:	26 94                	es xchg esp,eax
+ff94271f:	ff 00                	inc    DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x320, RVA 0x4a0, VA 0xff9427bc) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff9427bc <.data>:
+ff9427bc:	00 00                	add    BYTE PTR [eax],al
+ff9427be:	00 00                	add    BYTE PTR [eax],al
+ff9427c0:	10 00                	adc    BYTE PTR [eax],al
+ff9427c2:	00 00                	add    BYTE PTR [eax],al
+ff9427c4:	59                   	pop    ecx
+ff9427c5:	33 f4                	xor    esi,esp
+ff9427c7:	33 f8                	xor    edi,eax
+ff9427c9:	33 00                	xor    eax,DWORD PTR [eax]
+ff9427cb:	34 00                	xor    al,0x0
 	...

@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xff95b34c) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -2578,4 +2580,215 @@ ff95cda5:	23 c1                	and    eax,ecx
 ff95cda7:	8b e5                	mov    esp,ebp
 ff95cda9:	5d                   	pop    ebp
 ff95cdaa:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x1b00, RVA 0x1c80, VA 0xff95cdac) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff95cdac <.data>:
+ff95cdac:	f5                   	cmc
+ff95cdad:	6e                   	outs   dx,BYTE PTR ds:[esi]
+ff95cdae:	b8 2a b5 ec 34       	mov    eax,0x34ecb52a
+ff95cdb3:	41                   	inc    ecx
+ff95cdb4:	b5 56                	mov    ch,0x56
+ff95cdb6:	38 54 ca 1f          	cmp    BYTE PTR [edx+ecx*8+0x1f],dl
+ff95cdba:	e1 b4                	loope  0xff95cd70
+ff95cdbc:	ee                   	out    dx,al
+ff95cdbd:	33 cf                	xor    ecx,edi
+ff95cdbf:	3a 92 d8 f4 40 a2    	cmp    dl,BYTE PTR [edx-0x5dbf0b28]
+ff95cdc5:	fc                   	cld
+ff95cdc6:	38 54 d2 e1          	cmp    BYTE PTR [edx+edx*8-0x1f],dl
+ff95cdca:	32 3d fe ab e0 b9    	xor    bh,BYTE PTR ds:0xb9e0abfe
+ff95cdd0:	79 59                	jns    0xff95ce2b
+ff95cdd2:	14 49                	adc    al,0x49
+ff95cdd4:	97                   	xchg   edi,eax
+ff95cdd5:	7f 6d                	jg     0xff95ce44
+ff95cdd7:	ee                   	out    dx,al
+ff95cdd8:	78 c2                	js     0xff95cd9c
+ff95cdda:	78 a6                	js     0xff95cd82
+ff95cddc:	3f                   	aas
+ff95cddd:	70 1c                	jo     0xff95cdfb
+ff95cddf:	71 85                	jno    0xff95cd66
+ff95cde1:	c2 10 4b             	ret    0x4b10
+ff95cde4:	a3 b0 36 ec bd       	mov    ds:0xbdec36b0,eax
+ff95cde9:	3c 8b                	cmp    al,0x8b
+ff95cdeb:	e2 d8                	loop   0xff95cdc5
+ff95cded:	f6 79 c7             	idiv   BYTE PTR [ecx-0x39]
+ff95cdf0:	13 71 a1             	adc    esi,DWORD PTR [ecx-0x5f]
+ff95cdf3:	4a                   	dec    edx
+ff95cdf4:	96                   	xchg   esi,eax
+ff95cdf5:	48                   	dec    eax
+ff95cdf6:	eb 16                	jmp    0xff95ce0e
+ff95cdf8:	33 c7                	xor    eax,edi
+ff95cdfa:	d5 3b                	aad    0x3b
+	...
+ff95ce04:	ff                   	(bad)
+ff95ce05:	ff 00                	inc    DWORD PTR [eax]
+ff95ce07:	00 00                	add    BYTE PTR [eax],al
+ff95ce09:	93                   	xchg   ebx,eax
+ff95ce0a:	cf                   	iret
+ff95ce0b:	00 ff                	add    bh,bh
+ff95ce0d:	ff 00                	inc    DWORD PTR [eax]
+ff95ce0f:	00 00                	add    BYTE PTR [eax],al
+ff95ce11:	9f                   	lahf
+ff95ce12:	cf                   	iret
+ff95ce13:	00 ff                	add    bh,bh
+ff95ce15:	ff 00                	inc    DWORD PTR [eax]
+ff95ce17:	00 00                	add    BYTE PTR [eax],al
+ff95ce19:	93                   	xchg   ebx,eax
+ff95ce1a:	cf                   	iret
+ff95ce1b:	00 ff                	add    bh,bh
+ff95ce1d:	ff 00                	inc    DWORD PTR [eax]
+ff95ce1f:	00 00                	add    BYTE PTR [eax],al
+ff95ce21:	9b                   	fwait
+ff95ce22:	cf                   	iret
+	...
+ff95ce2b:	00 ff                	add    bh,bh
+ff95ce2d:	ff 00                	inc    DWORD PTR [eax]
+ff95ce2f:	00 00                	add    BYTE PTR [eax],al
+ff95ce31:	93                   	xchg   ebx,eax
+ff95ce32:	cf                   	iret
+ff95ce33:	00 ff                	add    bh,bh
+ff95ce35:	ff 00                	inc    DWORD PTR [eax]
+ff95ce37:	00 00                	add    BYTE PTR [eax],al
+ff95ce39:	9b                   	fwait
+ff95ce3a:	af                   	scas   eax,DWORD PTR es:[edi]
+	...
+ff95ce43:	00 10                	add    BYTE PTR [eax],dl
+ff95ce45:	00 00                	add    BYTE PTR [eax],al
+ff95ce47:	80 50 ce 95          	adc    BYTE PTR [eax-0x32],0x95
+ff95ce4b:	ff 00                	inc    DWORD PTR [eax]
+ff95ce4d:	00 00                	add    BYTE PTR [eax],al
+ff95ce4f:	00 2b                	add    BYTE PTR [ebx],ch
+ff95ce51:	90                   	nop
+ff95ce52:	6e                   	outs   dx,BYTE PTR ds:[esi]
+ff95ce53:	2a f3                	sub    dh,bl
+ff95ce55:	f1                   	int1
+ff95ce56:	75 42                	jne    0xff95ce9a
+ff95ce58:	bc 7b 40 fd 4b       	mov    esp,0x4bfd407b
+ff95ce5d:	54                   	push   esp
+ff95ce5e:	81 e7 8b a6 3c 4a    	and    edi,0x4a3ca68b
+ff95ce64:	23 77 fb             	and    esi,DWORD PTR [edi-0x5]
+ff95ce67:	48                   	dec    eax
+ff95ce68:	80 3d 57 8c c1 fe c4 	cmp    BYTE PTR ds:0xfec18c57,0xc4
+ff95ce6f:	4d                   	dec    ebp
+ff95ce70:	11 9a 63 34 7e 3a    	adc    DWORD PTR [edx+0x3a7e3463],ebx
+ff95ce76:	b5 51                	mov    ch,0x51
+ff95ce78:	94                   	xchg   esp,eax
+ff95ce79:	c9                   	leave
+ff95ce7a:	71 aa                	jno    0xff95ce26
+ff95ce7c:	26 10 9b f4 00 00 00 	adc    BYTE PTR es:[ebx+0xf4],bl
+	...
+ff95ce8b:	00 a6 e4 fd f7 4c    	add    BYTE PTR [esi+0x4cf7fde4],ah
+ff95ce91:	29 3c 49             	sub    DWORD PTR [ecx+ecx*2],edi
+ff95ce94:	b5 0f                	mov    ch,0xf
+ff95ce96:	97                   	xchg   edi,eax
+ff95ce97:	34 55                	xor    al,0x55
+ff95ce99:	3b b7 57 00 00 00    	cmp    esi,DWORD PTR [edi+0x57]
+ff95ce9f:	00 43 00             	add    BYTE PTR [ebx+0x0],al
+ff95cea2:	61                   	popa
+ff95cea3:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+ff95cea6:	73 00                	jae    0xff95cea8
+ff95cea8:	75 00                	jne    0xff95ceaa
+ff95ceaa:	6c                   	ins    BYTE PTR es:[edi],dx
+ff95ceab:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+ff95ceae:	4c                   	dec    esp
+ff95ceaf:	00 6f 00             	add    BYTE PTR [edi+0x0],ch
+ff95ceb2:	6e                   	outs   dx,BYTE PTR ds:[esi]
+ff95ceb3:	00 67 00             	add    BYTE PTR [edi+0x0],ah
+ff95ceb6:	4d                   	dec    ebp
+ff95ceb7:	00 6f 00             	add    BYTE PTR [edi+0x0],ch
+ff95ceba:	64 00 65 00          	add    BYTE PTR fs:[ebp+0x0],ah
+ff95cebe:	42                   	inc    edx
+ff95cebf:	00 75 00             	add    BYTE PTR [ebp+0x0],dh
+ff95cec2:	66 00 66 00          	data16 add BYTE PTR [esi+0x0],ah
+ff95cec6:	65 00 72 00          	add    BYTE PTR gs:[edx+0x0],dh
+ff95ceca:	00 00                	add    BYTE PTR [eax],al
+ff95cecc:	43                   	inc    ebx
+ff95cecd:	00 61 00             	add    BYTE PTR [ecx+0x0],ah
+ff95ced0:	70 00                	jo     0xff95ced2
+ff95ced2:	73 00                	jae    0xff95ced4
+ff95ced4:	75 00                	jne    0xff95ced6
+ff95ced6:	6c                   	ins    BYTE PTR es:[edi],dx
+ff95ced7:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+ff95ceda:	55                   	push   ebp
+ff95cedb:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+ff95cede:	64 00 61 00          	add    BYTE PTR fs:[ecx+0x0],ah
+ff95cee2:	74 00                	je     0xff95cee4
+ff95cee4:	65 00 44 00 61       	add    BYTE PTR gs:[eax+eax*1+0x61],al
+ff95cee9:	00 74 00 61          	add    BYTE PTR [eax+eax*1+0x61],dh
+ff95ceed:	00 00                	add    BYTE PTR [eax],al
+ff95ceef:	00 5e be             	add    BYTE PTR [esi-0x42],bl
+ff95cef2:	95                   	xchg   ebp,eax
+ff95cef3:	ff 50 bf             	call   DWORD PTR [eax-0x41]
+ff95cef6:	95                   	xchg   ebp,eax
+ff95cef7:	ff a8 bf 95 ff 47    	jmp    FWORD PTR [eax+0x47ff95bf]
+ff95cefd:	00 fc                	add    ah,bh
+ff95ceff:	cd 95                	int    0x95
+ff95cf01:	ff 00                	inc    DWORD PTR [eax]
+ff95cf03:	00 10                	add    BYTE PTR [eax],dl
+ff95cf05:	00 00                	add    BYTE PTR [eax],al
+ff95cf07:	80 bc cd 95 ff f0 ce 	cmp    BYTE PTR [ebp+ecx*8-0x310f006b],0x95
+ff95cf0e:	95 
+ff95cf0f:	ff 00                	inc    DWORD PTR [eax]
+	...
+ff95cf19:	00 00                	add    BYTE PTR [eax],al
+ff95cf1b:	00 30                	add    BYTE PTR [eax],dh
+ff95cf1d:	31 32                	xor    DWORD PTR [edx],esi
+ff95cf1f:	33 34 35 36 37 38 39 	xor    esi,DWORD PTR [esi*1+0x39383736]
+ff95cf26:	41                   	inc    ecx
+ff95cf27:	42                   	inc    edx
+ff95cf28:	43                   	inc    ebx
+ff95cf29:	44                   	inc    esp
+ff95cf2a:	45                   	inc    ebp
+ff95cf2b:	46                   	inc    esi
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x1d00, RVA 0x1e80, VA 0xff95cfac) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff95cfac <.data>:
+ff95cfac:	00 00                	add    BYTE PTR [eax],al
+ff95cfae:	00 00                	add    BYTE PTR [eax],al
+ff95cfb0:	2c 00                	sub    al,0x0
+ff95cfb2:	00 00                	add    BYTE PTR [eax],al
+ff95cfb4:	f4                   	hlt
+ff95cfb5:	32 34 33             	xor    dh,BYTE PTR [ebx+esi*1]
+ff95cfb8:	81 33 bd 33 42 35    	xor    DWORD PTR [ebx],0x354233bd
+ff95cfbe:	0c 37                	or     al,0x37
+ff95cfc0:	21 38                	and    DWORD PTR [eax],edi
+ff95cfc2:	3b 38                	cmp    edi,DWORD PTR [eax]
+ff95cfc4:	c1 3b 50             	sar    DWORD PTR [ebx],0x50
+ff95cfc7:	3c 7e                	cmp    al,0x7e
+ff95cfc9:	3d 9f 3d a4 3d       	cmp    eax,0x3da43d9f
+ff95cfce:	38 3e                	cmp    BYTE PTR [esi],bh
+ff95cfd0:	5c                   	pop    esp
+ff95cfd1:	3e 61                	ds popa
+ff95cfd3:	3e 92                	ds xchg edx,eax
+ff95cfd5:	3f                   	aas
+ff95cfd6:	d7                   	xlat   BYTE PTR ds:[ebx]
+ff95cfd7:	3f                   	aas
+ff95cfd8:	00 10                	add    BYTE PTR [eax],dl
+ff95cfda:	00 00                	add    BYTE PTR [eax],al
+ff95cfdc:	24 00                	and    al,0x0
+ff95cfde:	00 00                	add    BYTE PTR [eax],al
+ff95cfe0:	25 3a 33 3a 5e       	and    eax,0x5e3a333a
+ff95cfe5:	3a a9 3a 31 3b 51    	cmp    ch,BYTE PTR [ecx+0x513b313a]
+ff95cfeb:	3c 1c                	cmp    al,0x1c
+ff95cfed:	3d c4 3d c8 3d       	cmp    eax,0x3dc83dc4
+ff95cff2:	cc                   	int3
+ff95cff3:	3d d2 3d dc 3d       	cmp    eax,0x3ddc3dd2
+ff95cff8:	e0 3d                	loopne 0xff95d037
 	...

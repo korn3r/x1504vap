@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xf0, RVA 0x280, VA 0xff986ecc) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -3497,4 +3499,1152 @@ sections/00_.text.bin:     формат файла binary
     ff989b8f:	41 5e                	pop    r14
     ff989b91:	41 5c                	pop    r12
     ff989b93:	48 ff 60 58          	rex.W jmp QWORD PTR [rax+0x58]
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x2dd0, RVA 0x2f60, VA 0xff989bac) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000000ff989bac <.data>:
+    ff989bac:	a6                   	cmps   BYTE PTR [rsi],BYTE PTR [rdi]
+    ff989bad:	e4 fd                	in     al,0xfd
+    ff989baf:	f7 4c 29 3c 49 b5 0f 	test   DWORD PTR [rcx+rbp*1+0x3c],0x970fb549
+    ff989bb6:	97 
+    ff989bb7:	34 55                	xor    al,0x55
+    ff989bb9:	3b b7 57 00 00 00    	cmp    esi,DWORD PTR [rdi+0x57]
+    ff989bbf:	00 00                	add    BYTE PTR [rax],al
+    ff989bc1:	00 00                	add    BYTE PTR [rax],al
+    ff989bc3:	00 21                	add    BYTE PTR [rcx],ah
+    ff989bc5:	21 21                	and    DWORD PTR [rcx],esp
+    ff989bc7:	21 20                	and    DWORD PTR [rax],esp
+    ff989bc9:	58                   	pop    rax
+    ff989bca:	36 34 20             	ss xor al,0x20
+    ff989bcd:	45 78 63             	rex.RB js 0xff989c33
+    ff989bd0:	65 70 74             	gs jo  0xff989c47
+    ff989bd3:	69 6f 6e 20 54 79 70 	imul   ebp,DWORD PTR [rdi+0x6e],0x70795420
+    ff989bda:	65 20 2d 20 25 30 32 	and    BYTE PTR gs:[rip+0x32302520],ch        # 0x131c8c101
+    ff989be1:	78 28                	js     0xff989c0b
+    ff989be3:	25 61 29 20 20       	and    eax,0x20202961
+    ff989be8:	43 50                	rex.XB push r8
+    ff989bea:	55                   	push   rbp
+    ff989beb:	20 41 70             	and    BYTE PTR [rcx+0x70],al
+    ff989bee:	69 63 20 49 44 20 2d 	imul   esp,DWORD PTR [rbx+0x20],0x2d204449
+    ff989bf5:	20 25 30 38 78 20    	and    BYTE PTR [rip+0x20783830],ah        # 0x12010d42b
+    ff989bfb:	21 21                	and    DWORD PTR [rcx],esp
+    ff989bfd:	21 21                	and    DWORD PTR [rcx],esp
+    ff989bff:	0a 00                	or     al,BYTE PTR [rax]
+    ff989c01:	00 00                	add    BYTE PTR [rax],al
+    ff989c03:	00 45 78             	add    BYTE PTR [rbp+0x78],al
+    ff989c06:	63 65 70             	movsxd esp,DWORD PTR [rbp+0x70]
+    ff989c09:	74 69                	je     0xff989c74
+    ff989c0b:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff989c0c:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff989c0d:	44 61                	rex.R (bad)
+    ff989c0f:	74 61                	je     0xff989c72
+    ff989c11:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c137
+    ff989c17:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989c19:	78 00                	js     0xff989c1b
+    ff989c1b:	00 20                	add    BYTE PTR [rax],ah
+    ff989c1d:	20 49 3a             	and    BYTE PTR [rcx+0x3a],cl
+    ff989c20:	25 78 20 52 3a       	and    eax,0x3a522078
+    ff989c25:	25 78 20 55 3a       	and    eax,0x3a552078
+    ff989c2a:	25 78 20 57 3a       	and    eax,0x3a572078
+    ff989c2f:	25 78 20 50 3a       	and    eax,0x3a502078
+    ff989c34:	25 78 20 50 4b       	and    eax,0x4b502078
+    ff989c39:	3a 25 78 20 53 53    	cmp    ah,BYTE PTR [rip+0x53532078]        # 0x152ebbcb7
+    ff989c3f:	3a 25 78 20 53 47    	cmp    ah,BYTE PTR [rip+0x47532078]        # 0x146ebbcbd
+    ff989c45:	58                   	pop    rax
+    ff989c46:	3a 25 78 00 00 00    	cmp    ah,BYTE PTR [rip+0x78]        # 0xff989cc4
+    ff989c4c:	0a 00                	or     al,BYTE PTR [rax]
+    ff989c4e:	00 00                	add    BYTE PTR [rax],al
+    ff989c50:	00 00                	add    BYTE PTR [rax],al
+    ff989c52:	00 00                	add    BYTE PTR [rax],al
+    ff989c54:	52                   	push   rdx
+    ff989c55:	49 50                	rex.WB push r8
+    ff989c57:	20 20                	and    BYTE PTR [rax],ah
+    ff989c59:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989c5e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989c60:	78 2c                	js     0xff989c8e
+    ff989c62:	20 43 53             	and    BYTE PTR [rbx+0x53],al
+    ff989c65:	20 20                	and    BYTE PTR [rax],ah
+    ff989c67:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989c6c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989c6e:	78 2c                	js     0xff989c9c
+    ff989c70:	20 52 46             	and    BYTE PTR [rdx+0x46],dl
+    ff989c73:	4c                   	rex.WR
+    ff989c74:	41                   	rex.B
+    ff989c75:	47 53                	rex.RXB push r11
+    ff989c77:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c19d
+    ff989c7d:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989c7f:	78 0a                	js     0xff989c8b
+    ff989c81:	00 00                	add    BYTE PTR [rax],al
+    ff989c83:	00 52 41             	add    BYTE PTR [rdx+0x41],dl
+    ff989c86:	58                   	pop    rax
+    ff989c87:	20 20                	and    BYTE PTR [rax],ah
+    ff989c89:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989c8e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989c90:	78 2c                	js     0xff989cbe
+    ff989c92:	20 52 43             	and    BYTE PTR [rdx+0x43],dl
+    ff989c95:	58                   	pop    rax
+    ff989c96:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c1bc
+    ff989c9c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989c9e:	78 2c                	js     0xff989ccc
+    ff989ca0:	20 52 44             	and    BYTE PTR [rdx+0x44],dl
+    ff989ca3:	58                   	pop    rax
+    ff989ca4:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c1ca
+    ff989caa:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989cac:	78 0a                	js     0xff989cb8
+    ff989cae:	00 00                	add    BYTE PTR [rax],al
+    ff989cb0:	00 00                	add    BYTE PTR [rax],al
+    ff989cb2:	00 00                	add    BYTE PTR [rax],al
+    ff989cb4:	52                   	push   rdx
+    ff989cb5:	42 58                	rex.X pop rax
+    ff989cb7:	20 20                	and    BYTE PTR [rax],ah
+    ff989cb9:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989cbe:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989cc0:	78 2c                	js     0xff989cee
+    ff989cc2:	20 52 53             	and    BYTE PTR [rdx+0x53],dl
+    ff989cc5:	50                   	push   rax
+    ff989cc6:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c1ec
+    ff989ccc:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989cce:	78 2c                	js     0xff989cfc
+    ff989cd0:	20 52 42             	and    BYTE PTR [rdx+0x42],dl
+    ff989cd3:	50                   	push   rax
+    ff989cd4:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c1fa
+    ff989cda:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989cdc:	78 0a                	js     0xff989ce8
+    ff989cde:	00 00                	add    BYTE PTR [rax],al
+    ff989ce0:	00 00                	add    BYTE PTR [rax],al
+    ff989ce2:	00 00                	add    BYTE PTR [rax],al
+    ff989ce4:	52                   	push   rdx
+    ff989ce5:	53                   	push   rbx
+    ff989ce6:	49 20 20             	rex.WB and BYTE PTR [r8],spl
+    ff989ce9:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989cee:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989cf0:	78 2c                	js     0xff989d1e
+    ff989cf2:	20 52 44             	and    BYTE PTR [rdx+0x44],dl
+    ff989cf5:	49 20 2d 20 25 30 31 	rex.WB and BYTE PTR [rip+0x31302520],bpl        # 0x130c8c21c
+    ff989cfc:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989cfe:	78 0a                	js     0xff989d0a
+    ff989d00:	00 00                	add    BYTE PTR [rax],al
+    ff989d02:	00 00                	add    BYTE PTR [rax],al
+    ff989d04:	52                   	push   rdx
+    ff989d05:	38 20                	cmp    BYTE PTR [rax],ah
+    ff989d07:	20 20                	and    BYTE PTR [rax],ah
+    ff989d09:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d0e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d10:	78 2c                	js     0xff989d3e
+    ff989d12:	20 52 39             	and    BYTE PTR [rdx+0x39],dl
+    ff989d15:	20 20                	and    BYTE PTR [rax],ah
+    ff989d17:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d1c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d1e:	78 2c                	js     0xff989d4c
+    ff989d20:	20 52 31             	and    BYTE PTR [rdx+0x31],dl
+    ff989d23:	30 20                	xor    BYTE PTR [rax],ah
+    ff989d25:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d2a:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d2c:	78 0a                	js     0xff989d38
+    ff989d2e:	00 00                	add    BYTE PTR [rax],al
+    ff989d30:	00 00                	add    BYTE PTR [rax],al
+    ff989d32:	00 00                	add    BYTE PTR [rax],al
+    ff989d34:	52                   	push   rdx
+    ff989d35:	31 31                	xor    DWORD PTR [rcx],esi
+    ff989d37:	20 20                	and    BYTE PTR [rax],ah
+    ff989d39:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d3e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d40:	78 2c                	js     0xff989d6e
+    ff989d42:	20 52 31             	and    BYTE PTR [rdx+0x31],dl
+    ff989d45:	32 20                	xor    ah,BYTE PTR [rax]
+    ff989d47:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d4c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d4e:	78 2c                	js     0xff989d7c
+    ff989d50:	20 52 31             	and    BYTE PTR [rdx+0x31],dl
+    ff989d53:	33 20                	xor    esp,DWORD PTR [rax]
+    ff989d55:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d5a:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d5c:	78 0a                	js     0xff989d68
+    ff989d5e:	00 00                	add    BYTE PTR [rax],al
+    ff989d60:	00 00                	add    BYTE PTR [rax],al
+    ff989d62:	00 00                	add    BYTE PTR [rax],al
+    ff989d64:	52                   	push   rdx
+    ff989d65:	31 34 20             	xor    DWORD PTR [rax+riz*1],esi
+    ff989d68:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c28e
+    ff989d6e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d70:	78 2c                	js     0xff989d9e
+    ff989d72:	20 52 31             	and    BYTE PTR [rdx+0x31],dl
+    ff989d75:	35 20 2d 20 25       	xor    eax,0x25202d20
+    ff989d7a:	30 31                	xor    BYTE PTR [rcx],dh
+    ff989d7c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d7e:	78 0a                	js     0xff989d8a
+    ff989d80:	00 00                	add    BYTE PTR [rax],al
+    ff989d82:	00 00                	add    BYTE PTR [rax],al
+    ff989d84:	44 53                	rex.R push rbx
+    ff989d86:	20 20                	and    BYTE PTR [rax],ah
+    ff989d88:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c2ae
+    ff989d8e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d90:	78 2c                	js     0xff989dbe
+    ff989d92:	20 45 53             	and    BYTE PTR [rbp+0x53],al
+    ff989d95:	20 20                	and    BYTE PTR [rax],ah
+    ff989d97:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989d9c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989d9e:	78 2c                	js     0xff989dcc
+    ff989da0:	20 46 53             	and    BYTE PTR [rsi+0x53],al
+    ff989da3:	20 20                	and    BYTE PTR [rax],ah
+    ff989da5:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989daa:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989dac:	78 0a                	js     0xff989db8
+    ff989dae:	00 00                	add    BYTE PTR [rax],al
+    ff989db0:	00 00                	add    BYTE PTR [rax],al
+    ff989db2:	00 00                	add    BYTE PTR [rax],al
+    ff989db4:	47 53                	rex.RXB push r11
+    ff989db6:	20 20                	and    BYTE PTR [rax],ah
+    ff989db8:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c2de
+    ff989dbe:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989dc0:	78 2c                	js     0xff989dee
+    ff989dc2:	20 53 53             	and    BYTE PTR [rbx+0x53],dl
+    ff989dc5:	20 20                	and    BYTE PTR [rax],ah
+    ff989dc7:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989dcc:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989dce:	78 0a                	js     0xff989dda
+    ff989dd0:	00 00                	add    BYTE PTR [rax],al
+    ff989dd2:	00 00                	add    BYTE PTR [rax],al
+    ff989dd4:	43 52                	rex.XB push r10
+    ff989dd6:	30 20                	xor    BYTE PTR [rax],ah
+    ff989dd8:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c2fe
+    ff989dde:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989de0:	78 2c                	js     0xff989e0e
+    ff989de2:	20 43 52             	and    BYTE PTR [rbx+0x52],al
+    ff989de5:	32 20                	xor    ah,BYTE PTR [rax]
+    ff989de7:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989dec:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989dee:	78 2c                	js     0xff989e1c
+    ff989df0:	20 43 52             	and    BYTE PTR [rbx+0x52],al
+    ff989df3:	33 20                	xor    esp,DWORD PTR [rax]
+    ff989df5:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989dfa:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989dfc:	78 0a                	js     0xff989e08
+    ff989dfe:	00 00                	add    BYTE PTR [rax],al
+    ff989e00:	00 00                	add    BYTE PTR [rax],al
+    ff989e02:	00 00                	add    BYTE PTR [rax],al
+    ff989e04:	43 52                	rex.XB push r10
+    ff989e06:	34 20                	xor    al,0x20
+    ff989e08:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c32e
+    ff989e0e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e10:	78 2c                	js     0xff989e3e
+    ff989e12:	20 43 52             	and    BYTE PTR [rbx+0x52],al
+    ff989e15:	38 20                	cmp    BYTE PTR [rax],ah
+    ff989e17:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989e1c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e1e:	78 0a                	js     0xff989e2a
+    ff989e20:	00 00                	add    BYTE PTR [rax],al
+    ff989e22:	00 00                	add    BYTE PTR [rax],al
+    ff989e24:	44 52                	rex.R push rdx
+    ff989e26:	30 20                	xor    BYTE PTR [rax],ah
+    ff989e28:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c34e
+    ff989e2e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e30:	78 2c                	js     0xff989e5e
+    ff989e32:	20 44 52 31          	and    BYTE PTR [rdx+rdx*2+0x31],al
+    ff989e36:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c35c
+    ff989e3c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e3e:	78 2c                	js     0xff989e6c
+    ff989e40:	20 44 52 32          	and    BYTE PTR [rdx+rdx*2+0x32],al
+    ff989e44:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c36a
+    ff989e4a:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e4c:	78 0a                	js     0xff989e58
+    ff989e4e:	00 00                	add    BYTE PTR [rax],al
+    ff989e50:	00 00                	add    BYTE PTR [rax],al
+    ff989e52:	00 00                	add    BYTE PTR [rax],al
+    ff989e54:	44 52                	rex.R push rdx
+    ff989e56:	33 20                	xor    esp,DWORD PTR [rax]
+    ff989e58:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c37e
+    ff989e5e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e60:	78 2c                	js     0xff989e8e
+    ff989e62:	20 44 52 36          	and    BYTE PTR [rdx+rdx*2+0x36],al
+    ff989e66:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c38c
+    ff989e6c:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e6e:	78 2c                	js     0xff989e9c
+    ff989e70:	20 44 52 37          	and    BYTE PTR [rdx+rdx*2+0x37],al
+    ff989e74:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c39a
+    ff989e7a:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e7c:	78 0a                	js     0xff989e88
+    ff989e7e:	00 00                	add    BYTE PTR [rax],al
+    ff989e80:	00 00                	add    BYTE PTR [rax],al
+    ff989e82:	00 00                	add    BYTE PTR [rax],al
+    ff989e84:	47                   	rex.RXB
+    ff989e85:	44 54                	rex.R push rsp
+    ff989e87:	52                   	push   rdx
+    ff989e88:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c3ae
+    ff989e8e:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989e90:	78 20                	js     0xff989eb2
+    ff989e92:	25 30 31 36 6c       	and    eax,0x6c363130
+    ff989e97:	78 2c                	js     0xff989ec5
+    ff989e99:	20 4c 44 54          	and    BYTE PTR [rsp+rax*2+0x54],cl
+    ff989e9d:	52                   	push   rdx
+    ff989e9e:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c3c4
+    ff989ea4:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989ea6:	78 0a                	js     0xff989eb2
+    ff989ea8:	00 00                	add    BYTE PTR [rax],al
+    ff989eaa:	00 00                	add    BYTE PTR [rax],al
+    ff989eac:	49                   	rex.WB
+    ff989ead:	44 54                	rex.R push rsp
+    ff989eaf:	52                   	push   rdx
+    ff989eb0:	20 2d 20 25 30 31    	and    BYTE PTR [rip+0x31302520],ch        # 0x130c8c3d6
+    ff989eb6:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989eb8:	78 20                	js     0xff989eda
+    ff989eba:	25 30 31 36 6c       	and    eax,0x6c363130
+    ff989ebf:	78 2c                	js     0xff989eed
+    ff989ec1:	20 20                	and    BYTE PTR [rax],ah
+    ff989ec3:	20 54 52 20          	and    BYTE PTR [rdx+rdx*2+0x20],dl
+    ff989ec7:	2d 20 25 30 31       	sub    eax,0x31302520
+    ff989ecc:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989ece:	78 0a                	js     0xff989eda
+    ff989ed0:	00 00                	add    BYTE PTR [rax],al
+    ff989ed2:	00 00                	add    BYTE PTR [rax],al
+    ff989ed4:	46 58                	rex.RX pop rax
+    ff989ed6:	53                   	push   rbx
+    ff989ed7:	41 56                	push   r14
+    ff989ed9:	45 5f                	rex.RB pop r15
+    ff989edb:	53                   	push   rbx
+    ff989edc:	54                   	push   rsp
+    ff989edd:	41 54                	push   r12
+    ff989edf:	45 20 2d 20 25 30 31 	and    BYTE PTR [rip+0x31302520],r13b        # 0x130c8c406
+    ff989ee6:	36 6c                	ss ins BYTE PTR [rdi],dx
+    ff989ee8:	78 0a                	js     0xff989ef4
+    ff989eea:	00 00                	add    BYTE PTR [rax],al
+    ff989eec:	00 7d 22             	add    BYTE PTR [rbp+0x22],bh
+    ff989eef:	20 00                	and    BYTE PTR [rax],al
+    ff989ef1:	00 00                	add    BYTE PTR [rax],al
+    ff989ef3:	00 23                	add    BYTE PTR [rbx],ah
+    ff989ef5:	44                   	rex.R
+    ff989ef6:	45 20 2d 20 44 69 76 	and    BYTE PTR [rip+0x76694420],r13b        # 0x17601e31d
+    ff989efd:	69 64 65 20 45 72 72 	imul   esp,DWORD PTR [rbp+riz*2+0x20],0x6f727245
+    ff989f04:	6f 
+    ff989f05:	72 00                	jb     0xff989f07
+    ff989f07:	00 00                	add    BYTE PTR [rax],al
+    ff989f09:	00 00                	add    BYTE PTR [rax],al
+    ff989f0b:	00 23                	add    BYTE PTR [rbx],ah
+    ff989f0d:	44                   	rex.R
+    ff989f0e:	42 20 2d 20 44 65 62 	rex.X and BYTE PTR [rip+0x62654420],bpl        # 0x161fde335
+    ff989f15:	75 67                	jne    0xff989f7e
+    ff989f17:	00 00                	add    BYTE PTR [rax],al
+    ff989f19:	00 00                	add    BYTE PTR [rax],al
+    ff989f1b:	00 4e 4d             	add    BYTE PTR [rsi+0x4d],cl
+    ff989f1e:	49 20 49 6e          	rex.WB and BYTE PTR [r9+0x6e],cl
+    ff989f22:	74 65                	je     0xff989f89
+    ff989f24:	72 72                	jb     0xff989f98
+    ff989f26:	75 70                	jne    0xff989f98
+    ff989f28:	74 00                	je     0xff989f2a
+    ff989f2a:	00 00                	add    BYTE PTR [rax],al
+    ff989f2c:	23 42 50             	and    eax,DWORD PTR [rdx+0x50]
+    ff989f2f:	20 2d 20 42 72 65    	and    BYTE PTR [rip+0x65724220],ch        # 0x1650ae155
+    ff989f35:	61                   	(bad)
+    ff989f36:	6b 70 6f 69          	imul   esi,DWORD PTR [rax+0x6f],0x69
+    ff989f3a:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff989f3b:	74 00                	je     0xff989f3d
+    ff989f3d:	00 00                	add    BYTE PTR [rax],al
+    ff989f3f:	00 00                	add    BYTE PTR [rax],al
+    ff989f41:	00 00                	add    BYTE PTR [rax],al
+    ff989f43:	00 23                	add    BYTE PTR [rbx],ah
+    ff989f45:	4f                   	rex.WRXB
+    ff989f46:	46 20 2d 20 4f 76 65 	rex.RX and BYTE PTR [rip+0x65764f20],r13b        # 0x1650eee6d
+    ff989f4d:	72 66                	jb     0xff989fb5
+    ff989f4f:	6c                   	ins    BYTE PTR [rdi],dx
+    ff989f50:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff989f51:	77 00                	ja     0xff989f53
+    ff989f53:	00 23                	add    BYTE PTR [rbx],ah
+    ff989f55:	42 52                	rex.X push rdx
+    ff989f57:	20 2d 20 42 4f 55    	and    BYTE PTR [rip+0x554f4220],ch        # 0x154e7e17d
+    ff989f5d:	4e                   	rex.WRX
+    ff989f5e:	44 20 52 61          	and    BYTE PTR [rdx+0x61],r10b
+    ff989f62:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff989f63:	67 65 20 45 78       	and    BYTE PTR gs:[ebp+0x78],al
+    ff989f68:	63 65 65             	movsxd esp,DWORD PTR [rbp+0x65]
+    ff989f6b:	64 65 64 00 00       	fs gs add BYTE PTR fs:[rax],al
+    ff989f70:	00 00                	add    BYTE PTR [rax],al
+    ff989f72:	00 00                	add    BYTE PTR [rax],al
+    ff989f74:	23 55 44             	and    edx,DWORD PTR [rbp+0x44]
+    ff989f77:	20 2d 20 49 6e 76    	and    BYTE PTR [rip+0x766e4920],ch        # 0x17606e89d
+    ff989f7d:	61                   	(bad)
+    ff989f7e:	6c                   	ins    BYTE PTR [rdi],dx
+    ff989f7f:	69 64 20 4f 70 63 6f 	imul   esp,DWORD PTR [rax+riz*1+0x4f],0x646f6370
+    ff989f86:	64 
+    ff989f87:	65 00 00             	add    BYTE PTR gs:[rax],al
+    ff989f8a:	00 00                	add    BYTE PTR [rax],al
+    ff989f8c:	23 4e 4d             	and    ecx,DWORD PTR [rsi+0x4d]
+    ff989f8f:	20 2d 20 44 65 76    	and    BYTE PTR [rip+0x76654420],ch        # 0x175fde3b5
+    ff989f95:	69 63 65 20 4e 6f 74 	imul   esp,DWORD PTR [rbx+0x65],0x746f4e20
+    ff989f9c:	20 41 76             	and    BYTE PTR [rcx+0x76],al
+    ff989f9f:	61                   	(bad)
+    ff989fa0:	69 6c 61 62 6c 65 00 	imul   ebp,DWORD PTR [rcx+riz*2+0x62],0x656c
+    ff989fa7:	00 
+    ff989fa8:	00 00                	add    BYTE PTR [rax],al
+    ff989faa:	00 00                	add    BYTE PTR [rax],al
+    ff989fac:	23 44 46 20          	and    eax,DWORD PTR [rsi+rax*2+0x20]
+    ff989fb0:	2d 20 44 6f 75       	sub    eax,0x756f4420
+    ff989fb5:	62 6c 65 20 46       	(bad)
+    ff989fba:	61                   	(bad)
+    ff989fbb:	75 6c                	jne    0xff98a029
+    ff989fbd:	74 00                	je     0xff989fbf
+    ff989fbf:	00 00                	add    BYTE PTR [rax],al
+    ff989fc1:	00 00                	add    BYTE PTR [rax],al
+    ff989fc3:	00 43 6f             	add    BYTE PTR [rbx+0x6f],al
+    ff989fc6:	70 72                	jo     0xff98a03a
+    ff989fc8:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff989fc9:	63 65 73             	movsxd esp,DWORD PTR [rbp+0x73]
+    ff989fcc:	73 6f                	jae    0xff98a03d
+    ff989fce:	72 20                	jb     0xff989ff0
+    ff989fd0:	53                   	push   rbx
+    ff989fd1:	65 67 6d             	gs ins DWORD PTR [edi],dx
+    ff989fd4:	65 6e                	outs   dx,BYTE PTR gs:[rsi]
+    ff989fd6:	74 20                	je     0xff989ff8
+    ff989fd8:	4f 76 65             	rex.WRXB jbe 0xff98a040
+    ff989fdb:	72 72                	jb     0xff98a04f
+    ff989fdd:	75 6e                	jne    0xff98a04d
+    ff989fdf:	00 00                	add    BYTE PTR [rax],al
+    ff989fe1:	00 00                	add    BYTE PTR [rax],al
+    ff989fe3:	00 23                	add    BYTE PTR [rbx],ah
+    ff989fe5:	54                   	push   rsp
+    ff989fe6:	53                   	push   rbx
+    ff989fe7:	20 2d 20 49 6e 76    	and    BYTE PTR [rip+0x766e4920],ch        # 0x17606e90d
+    ff989fed:	61                   	(bad)
+    ff989fee:	6c                   	ins    BYTE PTR [rdi],dx
+    ff989fef:	69 64 20 54 53 53 00 	imul   esp,DWORD PTR [rax+riz*1+0x54],0x5353
+    ff989ff6:	00 
+    ff989ff7:	00 00                	add    BYTE PTR [rax],al
+    ff989ff9:	00 00                	add    BYTE PTR [rax],al
+    ff989ffb:	00 23                	add    BYTE PTR [rbx],ah
+    ff989ffd:	4e 50                	rex.WRX push rax
+    ff989fff:	20 2d 20 53 65 67    	and    BYTE PTR [rip+0x67655320],ch        # 0x166fdf325
+    ff98a005:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a006:	65 6e                	outs   dx,BYTE PTR gs:[rsi]
+    ff98a008:	74 20                	je     0xff98a02a
+    ff98a00a:	4e 6f                	rex.WRX outs dx,DWORD PTR [rsi]
+    ff98a00c:	74 20                	je     0xff98a02e
+    ff98a00e:	50                   	push   rax
+    ff98a00f:	72 65                	jb     0xff98a076
+    ff98a011:	73 65                	jae    0xff98a078
+    ff98a013:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a014:	74 00                	je     0xff98a016
+    ff98a016:	00 00                	add    BYTE PTR [rax],al
+    ff98a018:	00 00                	add    BYTE PTR [rax],al
+    ff98a01a:	00 00                	add    BYTE PTR [rax],al
+    ff98a01c:	23 53 53             	and    edx,DWORD PTR [rbx+0x53]
+    ff98a01f:	20 2d 20 53 74 61    	and    BYTE PTR [rip+0x61745320],ch        # 0x1610cf345
+    ff98a025:	63 6b 20             	movsxd ebp,DWORD PTR [rbx+0x20]
+    ff98a028:	46 61                	rex.RX (bad)
+    ff98a02a:	75 6c                	jne    0xff98a098
+    ff98a02c:	74 20                	je     0xff98a04e
+    ff98a02e:	46 61                	rex.RX (bad)
+    ff98a030:	75 6c                	jne    0xff98a09e
+    ff98a032:	74 00                	je     0xff98a034
+    ff98a034:	23 47 50             	and    eax,DWORD PTR [rdi+0x50]
+    ff98a037:	20 2d 20 47 65 6e    	and    BYTE PTR [rip+0x6e654720],ch        # 0x16dfde75d
+    ff98a03d:	65 72 61             	gs jb  0xff98a0a1
+    ff98a040:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a041:	20 50 72             	and    BYTE PTR [rax+0x72],dl
+    ff98a044:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a045:	74 65                	je     0xff98a0ac
+    ff98a047:	63 74 69 6f          	movsxd esi,DWORD PTR [rcx+rbp*2+0x6f]
+    ff98a04b:	6e                   	outs   dx,BYTE PTR [rsi]
+	...
+    ff98a054:	23 50 46             	and    edx,DWORD PTR [rax+0x46]
+    ff98a057:	20 2d 20 50 61 67    	and    BYTE PTR [rip+0x67615020],ch        # 0x166f9f07d
+    ff98a05d:	65 2d 46 61 75 6c    	gs sub eax,0x6c756146
+    ff98a063:	74 00                	je     0xff98a065
+    ff98a065:	00 00                	add    BYTE PTR [rax],al
+    ff98a067:	00 00                	add    BYTE PTR [rax],al
+    ff98a069:	00 00                	add    BYTE PTR [rax],al
+    ff98a06b:	00 52 65             	add    BYTE PTR [rdx+0x65],dl
+    ff98a06e:	73 65                	jae    0xff98a0d5
+    ff98a070:	72 76                	jb     0xff98a0e8
+    ff98a072:	65 64 00 00          	gs add BYTE PTR fs:[rax],al
+    ff98a076:	00 00                	add    BYTE PTR [rax],al
+    ff98a078:	00 00                	add    BYTE PTR [rax],al
+    ff98a07a:	00 00                	add    BYTE PTR [rax],al
+    ff98a07c:	23 4d 46             	and    ecx,DWORD PTR [rbp+0x46]
+    ff98a07f:	20 2d 20 78 38 37    	and    BYTE PTR [rip+0x37387820],ch        # 0x136d118a5
+    ff98a085:	20 46 50             	and    BYTE PTR [rsi+0x50],al
+    ff98a088:	55                   	push   rbp
+    ff98a089:	20 46 6c             	and    BYTE PTR [rsi+0x6c],al
+    ff98a08c:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a08d:	61                   	(bad)
+    ff98a08e:	74 69                	je     0xff98a0f9
+    ff98a090:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a091:	67 2d 50 6f 69 6e    	addr32 sub eax,0x6e696f50
+    ff98a097:	74 20                	je     0xff98a0b9
+    ff98a099:	45 72 72             	rex.RB jb 0xff98a10e
+    ff98a09c:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a09d:	72 00                	jb     0xff98a09f
+    ff98a09f:	00 00                	add    BYTE PTR [rax],al
+    ff98a0a1:	00 00                	add    BYTE PTR [rax],al
+    ff98a0a3:	00 23                	add    BYTE PTR [rbx],ah
+    ff98a0a5:	41                   	rex.B
+    ff98a0a6:	43 20 2d 20 41 6c 69 	rex.XB and BYTE PTR [rip+0x696c4120],bpl        # 0x16904e1cd
+    ff98a0ad:	67 6e                	outs   dx,BYTE PTR [esi]
+    ff98a0af:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a0b0:	65 6e                	outs   dx,BYTE PTR gs:[rsi]
+    ff98a0b2:	74 20                	je     0xff98a0d4
+    ff98a0b4:	43 68 65 63 6b 00    	rex.XB push 0x6b6365
+    ff98a0ba:	00 00                	add    BYTE PTR [rax],al
+    ff98a0bc:	23 4d 43             	and    ecx,DWORD PTR [rbp+0x43]
+    ff98a0bf:	20 2d 20 4d 61 63    	and    BYTE PTR [rip+0x63614d20],ch        # 0x162f9ede5
+    ff98a0c5:	68 69 6e 65 2d       	push   0x2d656e69
+    ff98a0ca:	43 68 65 63 6b 00    	rex.XB push 0x6b6365
+    ff98a0d0:	00 00                	add    BYTE PTR [rax],al
+    ff98a0d2:	00 00                	add    BYTE PTR [rax],al
+    ff98a0d4:	23 58 4d             	and    ebx,DWORD PTR [rax+0x4d]
+    ff98a0d7:	20 2d 20 53 49 4d    	and    BYTE PTR [rip+0x4d495320],ch        # 0x14ce1f3fd
+    ff98a0dd:	44 20 66 6c          	and    BYTE PTR [rsi+0x6c],r12b
+    ff98a0e1:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a0e2:	61                   	(bad)
+    ff98a0e3:	74 69                	je     0xff98a14e
+    ff98a0e5:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a0e6:	67 2d 70 6f 69 6e    	addr32 sub eax,0x6e696f70
+    ff98a0ec:	74 00                	je     0xff98a0ee
+    ff98a0ee:	00 00                	add    BYTE PTR [rax],al
+    ff98a0f0:	00 00                	add    BYTE PTR [rax],al
+    ff98a0f2:	00 00                	add    BYTE PTR [rax],al
+    ff98a0f4:	23 56 45             	and    edx,DWORD PTR [rsi+0x45]
+    ff98a0f7:	20 2d 20 56 69 72    	and    BYTE PTR [rip+0x72695620],ch        # 0x17201f71d
+    ff98a0fd:	74 75                	je     0xff98a174
+    ff98a0ff:	61                   	(bad)
+    ff98a100:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a101:	69 7a 61 74 69 6f 6e 	imul   edi,DWORD PTR [rdx+0x61],0x6e6f6974
+    ff98a108:	00 00                	add    BYTE PTR [rax],al
+    ff98a10a:	00 00                	add    BYTE PTR [rax],al
+    ff98a10c:	23 43 50             	and    eax,DWORD PTR [rbx+0x50]
+    ff98a10f:	20 2d 20 43 6f 6e    	and    BYTE PTR [rip+0x6e6f4320],ch        # 0x16e07e435
+    ff98a115:	74 72                	je     0xff98a189
+    ff98a117:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a118:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a119:	20 50 72             	and    BYTE PTR [rax+0x72],dl
+    ff98a11c:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a11d:	74 65                	je     0xff98a184
+    ff98a11f:	63 74 69 6f          	movsxd esi,DWORD PTR [rcx+rbp*2+0x6f]
+    ff98a123:	6e                   	outs   dx,BYTE PTR [rsi]
+	...
+    ff98a12c:	23 56 43             	and    edx,DWORD PTR [rsi+0x43]
+    ff98a12f:	20 2d 20 56 4d 4d    	and    BYTE PTR [rip+0x4d4d5620],ch        # 0x14ce5f755
+    ff98a135:	20 43 6f             	and    BYTE PTR [rbx+0x6f],al
+    ff98a138:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a139:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a13a:	75 6e                	jne    0xff98a1aa
+    ff98a13c:	69 63 61 74 69 6f 6e 	imul   esp,DWORD PTR [rbx+0x61],0x6e6f6974
+    ff98a143:	00 21                	add    BYTE PTR [rcx],ah
+    ff98a145:	21 21                	and    DWORD PTR [rcx],esp
+    ff98a147:	21 20                	and    DWORD PTR [rax],esp
+    ff98a149:	43 61                	rex.XB (bad)
+    ff98a14b:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a14c:	27                   	(bad)
+    ff98a14d:	74 20                	je     0xff98a16f
+    ff98a14f:	66 69 6e 64 20 69    	imul   bp,WORD PTR [rsi+0x64],0x6920
+    ff98a155:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a156:	61                   	(bad)
+    ff98a157:	67 65 20 69 6e       	and    BYTE PTR gs:[ecx+0x6e],ch
+    ff98a15c:	66 6f                	outs   dx,WORD PTR [rsi]
+    ff98a15e:	72 6d                	jb     0xff98a1cd
+    ff98a160:	61                   	(bad)
+    ff98a161:	74 69                	je     0xff98a1cc
+    ff98a163:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a164:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a165:	2e 20 21             	cs and BYTE PTR [rcx],ah
+    ff98a168:	21 21                	and    DWORD PTR [rcx],esp
+    ff98a16a:	21 0a                	and    DWORD PTR [rdx],ecx
+	...
+    ff98a17c:	f4                   	hlt
+    ff98a17d:	9e                   	sahf
+    ff98a17e:	98                   	cwde
+    ff98a17f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a181:	00 00                	add    BYTE PTR [rax],al
+    ff98a183:	00 0c 9f             	add    BYTE PTR [rdi+rbx*4],cl
+    ff98a186:	98                   	cwde
+    ff98a187:	ff 00                	inc    DWORD PTR [rax]
+    ff98a189:	00 00                	add    BYTE PTR [rax],al
+    ff98a18b:	00 1c 9f             	add    BYTE PTR [rdi+rbx*4],bl
+    ff98a18e:	98                   	cwde
+    ff98a18f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a191:	00 00                	add    BYTE PTR [rax],al
+    ff98a193:	00 2c 9f             	add    BYTE PTR [rdi+rbx*4],ch
+    ff98a196:	98                   	cwde
+    ff98a197:	ff 00                	inc    DWORD PTR [rax]
+    ff98a199:	00 00                	add    BYTE PTR [rax],al
+    ff98a19b:	00 44 9f 98          	add    BYTE PTR [rdi+rbx*4-0x68],al
+    ff98a19f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1a1:	00 00                	add    BYTE PTR [rax],al
+    ff98a1a3:	00 54 9f 98          	add    BYTE PTR [rdi+rbx*4-0x68],dl
+    ff98a1a7:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1a9:	00 00                	add    BYTE PTR [rax],al
+    ff98a1ab:	00 74 9f 98          	add    BYTE PTR [rdi+rbx*4-0x68],dh
+    ff98a1af:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1b1:	00 00                	add    BYTE PTR [rax],al
+    ff98a1b3:	00 8c 9f 98 ff 00 00 	add    BYTE PTR [rdi+rbx*4+0xff98],cl
+    ff98a1ba:	00 00                	add    BYTE PTR [rax],al
+    ff98a1bc:	ac                   	lods   al,BYTE PTR [rsi]
+    ff98a1bd:	9f                   	lahf
+    ff98a1be:	98                   	cwde
+    ff98a1bf:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1c1:	00 00                	add    BYTE PTR [rax],al
+    ff98a1c3:	00 c4                	add    ah,al
+    ff98a1c5:	9f                   	lahf
+    ff98a1c6:	98                   	cwde
+    ff98a1c7:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1c9:	00 00                	add    BYTE PTR [rax],al
+    ff98a1cb:	00 e4                	add    ah,ah
+    ff98a1cd:	9f                   	lahf
+    ff98a1ce:	98                   	cwde
+    ff98a1cf:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1d1:	00 00                	add    BYTE PTR [rax],al
+    ff98a1d3:	00 fc                	add    ah,bh
+    ff98a1d5:	9f                   	lahf
+    ff98a1d6:	98                   	cwde
+    ff98a1d7:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1d9:	00 00                	add    BYTE PTR [rax],al
+    ff98a1db:	00 1c a0             	add    BYTE PTR [rax+riz*4],bl
+    ff98a1de:	98                   	cwde
+    ff98a1df:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1e1:	00 00                	add    BYTE PTR [rax],al
+    ff98a1e3:	00 34 a0             	add    BYTE PTR [rax+riz*4],dh
+    ff98a1e6:	98                   	cwde
+    ff98a1e7:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1e9:	00 00                	add    BYTE PTR [rax],al
+    ff98a1eb:	00 54 a0 98          	add    BYTE PTR [rax+riz*4-0x68],dl
+    ff98a1ef:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1f1:	00 00                	add    BYTE PTR [rax],al
+    ff98a1f3:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a1f7:	ff 00                	inc    DWORD PTR [rax]
+    ff98a1f9:	00 00                	add    BYTE PTR [rax],al
+    ff98a1fb:	00 7c a0 98          	add    BYTE PTR [rax+riz*4-0x68],bh
+    ff98a1ff:	ff 00                	inc    DWORD PTR [rax]
+    ff98a201:	00 00                	add    BYTE PTR [rax],al
+    ff98a203:	00 a4 a0 98 ff 00 00 	add    BYTE PTR [rax+riz*4+0xff98],ah
+    ff98a20a:	00 00                	add    BYTE PTR [rax],al
+    ff98a20c:	bc a0 98 ff 00       	mov    esp,0xff98a0
+    ff98a211:	00 00                	add    BYTE PTR [rax],al
+    ff98a213:	00 d4                	add    ah,dl
+    ff98a215:	a0 98 ff 00 00 00 00 	movabs al,ds:0xa0f400000000ff98
+    ff98a21c:	f4 a0 
+    ff98a21e:	98                   	cwde
+    ff98a21f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a221:	00 00                	add    BYTE PTR [rax],al
+    ff98a223:	00 0c a1             	add    BYTE PTR [rcx+riz*4],cl
+    ff98a226:	98                   	cwde
+    ff98a227:	ff 00                	inc    DWORD PTR [rax]
+    ff98a229:	00 00                	add    BYTE PTR [rax],al
+    ff98a22b:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a22f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a231:	00 00                	add    BYTE PTR [rax],al
+    ff98a233:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a237:	ff 00                	inc    DWORD PTR [rax]
+    ff98a239:	00 00                	add    BYTE PTR [rax],al
+    ff98a23b:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a23f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a241:	00 00                	add    BYTE PTR [rax],al
+    ff98a243:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a247:	ff 00                	inc    DWORD PTR [rax]
+    ff98a249:	00 00                	add    BYTE PTR [rax],al
+    ff98a24b:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a24f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a251:	00 00                	add    BYTE PTR [rax],al
+    ff98a253:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a257:	ff 00                	inc    DWORD PTR [rax]
+    ff98a259:	00 00                	add    BYTE PTR [rax],al
+    ff98a25b:	00 6c a0 98          	add    BYTE PTR [rax+riz*4-0x68],ch
+    ff98a25f:	ff 00                	inc    DWORD PTR [rax]
+    ff98a261:	00 00                	add    BYTE PTR [rax],al
+    ff98a263:	00 2c a1             	add    BYTE PTR [rcx+riz*4],ch
+    ff98a266:	98                   	cwde
+    ff98a267:	ff 00                	inc    DWORD PTR [rax]
+    ff98a269:	00 00                	add    BYTE PTR [rax],al
+    ff98a26b:	00 52 65             	add    BYTE PTR [rdx+0x65],dl
+    ff98a26e:	73 65                	jae    0xff98a2d5
+    ff98a270:	72 76                	jb     0xff98a2e8
+    ff98a272:	65 64 00 00          	gs add BYTE PTR fs:[rax],al
+    ff98a276:	00 00                	add    BYTE PTR [rax],al
+    ff98a278:	00 00                	add    BYTE PTR [rax],al
+    ff98a27a:	00 00                	add    BYTE PTR [rax],al
+    ff98a27c:	3c 6e                	cmp    al,0x6e
+    ff98a27e:	75 6c                	jne    0xff98a2ec
+    ff98a280:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a281:	20 73 74             	and    BYTE PTR [rbx+0x74],dh
+    ff98a284:	72 69                	jb     0xff98a2ef
+    ff98a286:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a287:	67 3e 00 00          	ds add BYTE PTR [eax],al
+    ff98a28b:	00 3c 6e             	add    BYTE PTR [rsi+rbp*2],bh
+    ff98a28e:	75 6c                	jne    0xff98a2fc
+    ff98a290:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a291:	20 67 75             	and    BYTE PTR [rdi+0x75],ah
+    ff98a294:	69 64 3e 00 00 00 00 	imul   esp,DWORD PTR [rsi+rdi*1+0x0],0x0
+    ff98a29b:	00 
+    ff98a29c:	25 30 38 78 2d       	and    eax,0x2d783830
+    ff98a2a1:	25 30 34 78 2d       	and    eax,0x2d783430
+    ff98a2a6:	25 30 34 78 2d       	and    eax,0x2d783430
+    ff98a2ab:	25 30 32 78 25       	and    eax,0x25783230
+    ff98a2b0:	30 32                	xor    BYTE PTR [rdx],dh
+    ff98a2b2:	78 2d                	js     0xff98a2e1
+    ff98a2b4:	25 30 32 78 25       	and    eax,0x25783230
+    ff98a2b9:	30 32                	xor    BYTE PTR [rdx],dh
+    ff98a2bb:	78 25                	js     0xff98a2e2
+    ff98a2bd:	30 32                	xor    BYTE PTR [rdx],dh
+    ff98a2bf:	78 25                	js     0xff98a2e6
+    ff98a2c1:	30 32                	xor    BYTE PTR [rdx],dh
+    ff98a2c3:	78 25                	js     0xff98a2ea
+    ff98a2c5:	30 32                	xor    BYTE PTR [rdx],dh
+    ff98a2c7:	78 25                	js     0xff98a2ee
+    ff98a2c9:	30 32                	xor    BYTE PTR [rdx],dh
+    ff98a2cb:	78 00                	js     0xff98a2cd
+    ff98a2cd:	00 00                	add    BYTE PTR [rax],al
+    ff98a2cf:	00 00                	add    BYTE PTR [rax],al
+    ff98a2d1:	00 00                	add    BYTE PTR [rax],al
+    ff98a2d3:	00 3c 6e             	add    BYTE PTR [rsi+rbp*2],bh
+    ff98a2d6:	75 6c                	jne    0xff98a344
+    ff98a2d8:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a2d9:	20 74 69 6d          	and    BYTE PTR [rcx+rbp*2+0x6d],dh
+    ff98a2dd:	65 3e 00 00          	gs add BYTE PTR gs:[rax],al
+    ff98a2e1:	00 00                	add    BYTE PTR [rax],al
+    ff98a2e3:	00 25 30 32 64 2f    	add    BYTE PTR [rip+0x2f643230],ah        # 0x12efcd519
+    ff98a2e9:	25 30 32 64 2f       	and    eax,0x2f643230
+    ff98a2ee:	25 30 34 64 20       	and    eax,0x20643430
+    ff98a2f3:	20 25 30 32 64 3a    	and    BYTE PTR [rip+0x3a643230],ah        # 0x139fcd529
+    ff98a2f9:	25 30 32 64 00       	and    eax,0x643230
+    ff98a2fe:	00 00                	add    BYTE PTR [rax],al
+    ff98a300:	25 30 38 58 00       	and    eax,0x583830
+    ff98a305:	00 00                	add    BYTE PTR [rax],al
+    ff98a307:	00 0d 0a 00 00 0d    	add    BYTE PTR [rip+0xd00000a],cl        # 0x10c98a317
+	...
+    ff98a319:	00 00                	add    BYTE PTR [rax],al
+    ff98a31b:	00 53 75             	add    BYTE PTR [rbx+0x75],dl
+    ff98a31e:	63 63 65             	movsxd esp,DWORD PTR [rbx+0x65]
+    ff98a321:	73 73                	jae    0xff98a396
+	...
+    ff98a333:	00 00                	add    BYTE PTR [rax],al
+    ff98a335:	57                   	push   rdi
+    ff98a336:	61                   	(bad)
+    ff98a337:	72 6e                	jb     0xff98a3a7
+    ff98a339:	69 6e 67 20 55 6e 6b 	imul   ebp,DWORD PTR [rsi+0x67],0x6b6e5520
+    ff98a340:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a341:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a342:	77 6e                	ja     0xff98a3b2
+    ff98a344:	20 47 6c             	and    BYTE PTR [rdi+0x6c],al
+    ff98a347:	79 70                	jns    0xff98a3b9
+    ff98a349:	68 00 00 00 00       	push   0x0
+    ff98a34e:	57                   	push   rdi
+    ff98a34f:	61                   	(bad)
+    ff98a350:	72 6e                	jb     0xff98a3c0
+    ff98a352:	69 6e 67 20 44 65 6c 	imul   ebp,DWORD PTR [rsi+0x67],0x6c654420
+    ff98a359:	65 74 65             	gs je  0xff98a3c1
+    ff98a35c:	20 46 61             	and    BYTE PTR [rsi+0x61],al
+    ff98a35f:	69 6c 75 72 65 00 00 	imul   ebp,DWORD PTR [rbp+rsi*2+0x72],0x65
+    ff98a366:	00 
+    ff98a367:	57                   	push   rdi
+    ff98a368:	61                   	(bad)
+    ff98a369:	72 6e                	jb     0xff98a3d9
+    ff98a36b:	69 6e 67 20 57 72 69 	imul   ebp,DWORD PTR [rsi+0x67],0x69725720
+    ff98a372:	74 65                	je     0xff98a3d9
+    ff98a374:	20 46 61             	and    BYTE PTR [rsi+0x61],al
+    ff98a377:	69 6c 75 72 65 00 00 	imul   ebp,DWORD PTR [rbp+rsi*2+0x72],0x65
+    ff98a37e:	00 
+    ff98a37f:	00 57 61             	add    BYTE PTR [rdi+0x61],dl
+    ff98a382:	72 6e                	jb     0xff98a3f2
+    ff98a384:	69 6e 67 20 42 75 66 	imul   ebp,DWORD PTR [rsi+0x67],0x66754220
+    ff98a38b:	66 65 72 20          	data16 gs jb 0xff98a3af
+    ff98a38f:	54                   	push   rsp
+    ff98a390:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a391:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a392:	20 53 6d             	and    BYTE PTR [rbx+0x6d],dl
+    ff98a395:	61                   	(bad)
+    ff98a396:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a397:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a398:	00 57 61             	add    BYTE PTR [rdi+0x61],dl
+    ff98a39b:	72 6e                	jb     0xff98a40b
+    ff98a39d:	69 6e 67 20 53 74 61 	imul   ebp,DWORD PTR [rsi+0x67],0x61745320
+    ff98a3a4:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a3a5:	65 20 44 61 74       	and    BYTE PTR gs:[rcx+riz*2+0x74],al
+    ff98a3aa:	61                   	(bad)
+	...
+    ff98a3bb:	00 4c 6f 61          	add    BYTE PTR [rdi+rbp*2+0x61],cl
+    ff98a3bf:	64 20 45 72          	and    BYTE PTR fs:[rbp+0x72],al
+    ff98a3c3:	72 6f                	jb     0xff98a434
+    ff98a3c5:	72 00                	jb     0xff98a3c7
+	...
+    ff98a3cf:	00 00                	add    BYTE PTR [rax],al
+    ff98a3d1:	49 6e                	rex.WB outs dx,BYTE PTR [rsi]
+    ff98a3d3:	76 61                	jbe    0xff98a436
+    ff98a3d5:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a3d6:	69 64 20 50 61 72 61 	imul   esp,DWORD PTR [rax+riz*1+0x50],0x6d617261
+    ff98a3dd:	6d 
+    ff98a3de:	65 74 65             	gs je  0xff98a446
+    ff98a3e1:	72 00                	jb     0xff98a3e3
+    ff98a3e3:	00 00                	add    BYTE PTR [rax],al
+    ff98a3e5:	00 55 6e             	add    BYTE PTR [rbp+0x6e],dl
+    ff98a3e8:	73 75                	jae    0xff98a45f
+    ff98a3ea:	70 70                	jo     0xff98a45c
+    ff98a3ec:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a3ed:	72 74                	jb     0xff98a463
+    ff98a3ef:	65 64 00 00          	gs add BYTE PTR fs:[rax],al
+	...
+    ff98a3fb:	42 61                	rex.X (bad)
+    ff98a3fd:	64 20 42 75          	and    BYTE PTR fs:[rdx+0x75],al
+    ff98a401:	66 66 65 72 20       	data16 data16 gs jb 0xff98a426
+    ff98a406:	53                   	push   rbx
+    ff98a407:	69 7a 65 00 00 00 00 	imul   edi,DWORD PTR [rdx+0x65],0x0
+    ff98a40e:	00 00                	add    BYTE PTR [rax],al
+    ff98a410:	42 75 66             	rex.X jne 0xff98a479
+    ff98a413:	66 65 72 20          	data16 gs jb 0xff98a437
+    ff98a417:	54                   	push   rsp
+    ff98a418:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a419:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a41a:	20 53 6d             	and    BYTE PTR [rbx+0x6d],dl
+    ff98a41d:	61                   	(bad)
+    ff98a41e:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a41f:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a420:	00 00                	add    BYTE PTR [rax],al
+    ff98a422:	00 00                	add    BYTE PTR [rax],al
+    ff98a424:	00 4e 6f             	add    BYTE PTR [rsi+0x6f],cl
+    ff98a427:	74 20                	je     0xff98a449
+    ff98a429:	52                   	push   rdx
+    ff98a42a:	65 61                	gs (bad)
+    ff98a42c:	64 79 00             	fs jns 0xff98a42f
+	...
+    ff98a437:	00 00                	add    BYTE PTR [rax],al
+    ff98a439:	00 44 65 76          	add    BYTE PTR [rbp+riz*2+0x76],al
+    ff98a43d:	69 63 65 20 45 72 72 	imul   esp,DWORD PTR [rbx+0x65],0x72724520
+    ff98a444:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a445:	72 00                	jb     0xff98a447
+	...
+    ff98a44f:	57                   	push   rdi
+    ff98a450:	72 69                	jb     0xff98a4bb
+    ff98a452:	74 65                	je     0xff98a4b9
+    ff98a454:	20 50 72             	and    BYTE PTR [rax+0x72],dl
+    ff98a457:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a458:	74 65                	je     0xff98a4bf
+    ff98a45a:	63 74 65 64          	movsxd esi,DWORD PTR [rbp+riz*2+0x64]
+    ff98a45e:	00 00                	add    BYTE PTR [rax],al
+    ff98a460:	00 00                	add    BYTE PTR [rax],al
+    ff98a462:	00 00                	add    BYTE PTR [rax],al
+    ff98a464:	4f 75 74             	rex.WRXB jne 0xff98a4db
+    ff98a467:	20 6f 66             	and    BYTE PTR [rdi+0x66],ch
+    ff98a46a:	20 52 65             	and    BYTE PTR [rdx+0x65],dl
+    ff98a46d:	73 6f                	jae    0xff98a4de
+    ff98a46f:	75 72                	jne    0xff98a4e3
+    ff98a471:	63 65 73             	movsxd esp,DWORD PTR [rbp+0x73]
+    ff98a474:	00 00                	add    BYTE PTR [rax],al
+    ff98a476:	00 00                	add    BYTE PTR [rax],al
+    ff98a478:	00 56 6f             	add    BYTE PTR [rsi+0x6f],dl
+    ff98a47b:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a47c:	75 6d                	jne    0xff98a4eb
+    ff98a47e:	65 20 43 6f          	and    BYTE PTR gs:[rbx+0x6f],al
+    ff98a482:	72 72                	jb     0xff98a4f6
+    ff98a484:	75 70                	jne    0xff98a4f6
+    ff98a486:	74 00                	je     0xff98a488
+    ff98a488:	00 00                	add    BYTE PTR [rax],al
+    ff98a48a:	00 00                	add    BYTE PTR [rax],al
+    ff98a48c:	00 00                	add    BYTE PTR [rax],al
+    ff98a48e:	56                   	push   rsi
+    ff98a48f:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a490:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a491:	75 6d                	jne    0xff98a500
+    ff98a493:	65 20 46 75          	and    BYTE PTR gs:[rsi+0x75],al
+    ff98a497:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a498:	6c                   	ins    BYTE PTR [rdi],dx
+	...
+    ff98a4a1:	00 00                	add    BYTE PTR [rax],al
+    ff98a4a3:	4e 6f                	rex.WRX outs dx,DWORD PTR [rsi]
+    ff98a4a5:	20 4d 65             	and    BYTE PTR [rbp+0x65],cl
+    ff98a4a8:	64 69 61 00 00 00 00 	imul   esp,DWORD PTR fs:[rcx+0x0],0x0
+    ff98a4af:	00 
+	...
+    ff98a4b8:	4d                   	rex.WRB
+    ff98a4b9:	65 64 69 61 20 63 68 	gs imul esp,DWORD PTR fs:[rcx+0x20],0x6e616863
+    ff98a4c0:	61 6e 
+    ff98a4c2:	67 65 64 00 00       	gs add BYTE PTR fs:[eax],al
+    ff98a4c7:	00 00                	add    BYTE PTR [rax],al
+    ff98a4c9:	00 00                	add    BYTE PTR [rax],al
+    ff98a4cb:	00 00                	add    BYTE PTR [rax],al
+    ff98a4cd:	4e 6f                	rex.WRX outs dx,DWORD PTR [rsi]
+    ff98a4cf:	74 20                	je     0xff98a4f1
+    ff98a4d1:	46 6f                	rex.RX outs dx,DWORD PTR [rsi]
+    ff98a4d3:	75 6e                	jne    0xff98a543
+    ff98a4d5:	64 00 00             	add    BYTE PTR fs:[rax],al
+	...
+    ff98a4e0:	00 00                	add    BYTE PTR [rax],al
+    ff98a4e2:	41 63 63 65          	movsxd esp,DWORD PTR [r11+0x65]
+    ff98a4e6:	73 73                	jae    0xff98a55b
+    ff98a4e8:	20 44 65 6e          	and    BYTE PTR [rbp+riz*2+0x6e],al
+    ff98a4ec:	69 65 64 00 00 00 00 	imul   esp,DWORD PTR [rbp+0x64],0x0
+    ff98a4f3:	00 00                	add    BYTE PTR [rax],al
+    ff98a4f5:	00 00                	add    BYTE PTR [rax],al
+    ff98a4f7:	4e 6f                	rex.WRX outs dx,DWORD PTR [rsi]
+    ff98a4f9:	20 52 65             	and    BYTE PTR [rdx+0x65],dl
+    ff98a4fc:	73 70                	jae    0xff98a56e
+    ff98a4fe:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a4ff:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a500:	73 65                	jae    0xff98a567
+	...
+    ff98a50a:	00 00                	add    BYTE PTR [rax],al
+    ff98a50c:	4e 6f                	rex.WRX outs dx,DWORD PTR [rsi]
+    ff98a50e:	20 6d 61             	and    BYTE PTR [rbp+0x61],ch
+    ff98a511:	70 70                	jo     0xff98a583
+    ff98a513:	69 6e 67 00 00 00 00 	imul   ebp,DWORD PTR [rsi+0x67],0x0
+    ff98a51a:	00 00                	add    BYTE PTR [rax],al
+    ff98a51c:	00 00                	add    BYTE PTR [rax],al
+    ff98a51e:	00 00                	add    BYTE PTR [rax],al
+    ff98a520:	00 54 69 6d          	add    BYTE PTR [rcx+rbp*2+0x6d],dl
+    ff98a524:	65 20 6f 75          	and    BYTE PTR gs:[rdi+0x75],ch
+    ff98a528:	74 00                	je     0xff98a52a
+	...
+    ff98a536:	4e 6f                	rex.WRX outs dx,DWORD PTR [rsi]
+    ff98a538:	74 20                	je     0xff98a55a
+    ff98a53a:	73 74                	jae    0xff98a5b0
+    ff98a53c:	61                   	(bad)
+    ff98a53d:	72 74                	jb     0xff98a5b3
+    ff98a53f:	65 64 00 00          	gs add BYTE PTR fs:[rax],al
+	...
+    ff98a54b:	41 6c                	rex.B ins BYTE PTR [rdi],dx
+    ff98a54d:	72 65                	jb     0xff98a5b4
+    ff98a54f:	61                   	(bad)
+    ff98a550:	64 79 20             	fs jns 0xff98a573
+    ff98a553:	73 74                	jae    0xff98a5c9
+    ff98a555:	61                   	(bad)
+    ff98a556:	72 74                	jb     0xff98a5cc
+    ff98a558:	65 64 00 00          	gs add BYTE PTR fs:[rax],al
+    ff98a55c:	00 00                	add    BYTE PTR [rax],al
+    ff98a55e:	00 00                	add    BYTE PTR [rax],al
+    ff98a560:	41 62 6f 72 74 65    	(bad)
+    ff98a566:	64 00 00             	add    BYTE PTR fs:[rax],al
+	...
+    ff98a575:	49                   	rex.WB
+    ff98a576:	43                   	rex.XB
+    ff98a577:	4d 50                	rex.WRB push r8
+    ff98a579:	20 45 72             	and    BYTE PTR [rbp+0x72],al
+    ff98a57c:	72 6f                	jb     0xff98a5ed
+    ff98a57e:	72 00                	jb     0xff98a580
+	...
+    ff98a588:	00 00                	add    BYTE PTR [rax],al
+    ff98a58a:	54                   	push   rsp
+    ff98a58b:	46 54                	rex.RX push rsp
+    ff98a58d:	50                   	push   rax
+    ff98a58e:	20 45 72             	and    BYTE PTR [rbp+0x72],al
+    ff98a591:	72 6f                	jb     0xff98a602
+    ff98a593:	72 00                	jb     0xff98a595
+	...
+    ff98a59d:	00 00                	add    BYTE PTR [rax],al
+    ff98a59f:	50                   	push   rax
+    ff98a5a0:	72 6f                	jb     0xff98a611
+    ff98a5a2:	74 6f                	je     0xff98a613
+    ff98a5a4:	63 6f 6c             	movsxd ebp,DWORD PTR [rdi+0x6c]
+    ff98a5a7:	20 45 72             	and    BYTE PTR [rbp+0x72],al
+    ff98a5aa:	72 6f                	jb     0xff98a61b
+    ff98a5ac:	72 00                	jb     0xff98a5ae
+    ff98a5ae:	00 00                	add    BYTE PTR [rax],al
+    ff98a5b0:	00 00                	add    BYTE PTR [rax],al
+    ff98a5b2:	00 00                	add    BYTE PTR [rax],al
+    ff98a5b4:	49 6e                	rex.WB outs dx,BYTE PTR [rsi]
+    ff98a5b6:	63 6f 6d             	movsxd ebp,DWORD PTR [rdi+0x6d]
+    ff98a5b9:	70 61                	jo     0xff98a61c
+    ff98a5bb:	74 69                	je     0xff98a626
+    ff98a5bd:	62 6c 65 20 56       	(bad)
+    ff98a5c2:	65 72 73             	gs jb  0xff98a638
+    ff98a5c5:	69 6f 6e 00 53 65 63 	imul   ebp,DWORD PTR [rdi+0x6e],0x63655300
+    ff98a5cc:	75 72                	jne    0xff98a640
+    ff98a5ce:	69 74 79 20 56 69 6f 	imul   esi,DWORD PTR [rcx+rdi*2+0x20],0x6c6f6956
+    ff98a5d5:	6c 
+    ff98a5d6:	61                   	(bad)
+    ff98a5d7:	74 69                	je     0xff98a642
+    ff98a5d9:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a5da:	6e                   	outs   dx,BYTE PTR [rsi]
+    ff98a5db:	00 00                	add    BYTE PTR [rax],al
+    ff98a5dd:	00 43 52             	add    BYTE PTR [rbx+0x52],al
+    ff98a5e0:	43 20 45 72          	rex.XB and BYTE PTR [r13+0x72],al
+    ff98a5e4:	72 6f                	jb     0xff98a655
+    ff98a5e6:	72 00                	jb     0xff98a5e8
+	...
+    ff98a5f0:	00 00                	add    BYTE PTR [rax],al
+    ff98a5f2:	00 45 6e             	add    BYTE PTR [rbp+0x6e],al
+    ff98a5f5:	64 20 6f 66          	and    BYTE PTR fs:[rdi+0x66],ch
+    ff98a5f9:	20 4d 65             	and    BYTE PTR [rbp+0x65],cl
+    ff98a5fc:	64 69 61 00 00 00 00 	imul   esp,DWORD PTR fs:[rcx+0x0],0x0
+    ff98a603:	00 
+    ff98a604:	00 00                	add    BYTE PTR [rax],al
+    ff98a606:	00 00                	add    BYTE PTR [rax],al
+    ff98a608:	52                   	push   rdx
+    ff98a609:	65 73 65             	gs jae 0xff98a671
+    ff98a60c:	72 76                	jb     0xff98a684
+    ff98a60e:	65 64 20 28          	gs and BYTE PTR fs:[rax],ch
+    ff98a612:	32 39                	xor    bh,BYTE PTR [rcx]
+    ff98a614:	29 00                	sub    DWORD PTR [rax],eax
+    ff98a616:	00 00                	add    BYTE PTR [rax],al
+    ff98a618:	00 00                	add    BYTE PTR [rax],al
+    ff98a61a:	00 00                	add    BYTE PTR [rax],al
+    ff98a61c:	00 52 65             	add    BYTE PTR [rdx+0x65],dl
+    ff98a61f:	73 65                	jae    0xff98a686
+    ff98a621:	72 76                	jb     0xff98a699
+    ff98a623:	65 64 20 28          	gs and BYTE PTR fs:[rax],ch
+    ff98a627:	33 30                	xor    esi,DWORD PTR [rax]
+    ff98a629:	29 00                	sub    DWORD PTR [rax],eax
+    ff98a62b:	00 00                	add    BYTE PTR [rax],al
+    ff98a62d:	00 00                	add    BYTE PTR [rax],al
+    ff98a62f:	00 00                	add    BYTE PTR [rax],al
+    ff98a631:	00 45 6e             	add    BYTE PTR [rbp+0x6e],al
+    ff98a634:	64 20 6f 66          	and    BYTE PTR fs:[rdi+0x66],ch
+    ff98a638:	20 46 69             	and    BYTE PTR [rsi+0x69],al
+    ff98a63b:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a63c:	65 00 00             	add    BYTE PTR gs:[rax],al
+	...
+    ff98a647:	49 6e                	rex.WB outs dx,BYTE PTR [rsi]
+    ff98a649:	76 61                	jbe    0xff98a6ac
+    ff98a64b:	6c                   	ins    BYTE PTR [rdi],dx
+    ff98a64c:	69 64 20 4c 61 6e 67 	imul   esp,DWORD PTR [rax+riz*1+0x4c],0x75676e61
+    ff98a653:	75 
+    ff98a654:	61                   	(bad)
+    ff98a655:	67 65 00 00          	add    BYTE PTR gs:[eax],al
+    ff98a659:	00 00                	add    BYTE PTR [rax],al
+    ff98a65b:	00 43 6f             	add    BYTE PTR [rbx+0x6f],al
+    ff98a65e:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a65f:	70 72                	jo     0xff98a6d3
+    ff98a661:	6f                   	outs   dx,DWORD PTR [rsi]
+    ff98a662:	6d                   	ins    DWORD PTR [rdi],dx
+    ff98a663:	69 73 65 64 20 44 61 	imul   esi,DWORD PTR [rbx+0x65],0x61442064
+    ff98a66a:	74 61                	je     0xff98a6cd
+	...
+    ff98a67c:	30 31                	xor    BYTE PTR [rcx],dh
+    ff98a67e:	32 33                	xor    dh,BYTE PTR [rbx]
+    ff98a680:	34 35                	xor    al,0x35
+    ff98a682:	36 37                	ss (bad)
+    ff98a684:	38 39                	cmp    BYTE PTR [rcx],bh
+    ff98a686:	41                   	rex.B
+    ff98a687:	42                   	rex.X
+    ff98a688:	43                   	rex.XB
+    ff98a689:	44                   	rex.R
+    ff98a68a:	45                   	rex.RB
+    ff98a68b:	46 08 04 02          	or     BYTE PTR [rdx+r8*1],r8b
+    ff98a68f:	00 04 14             	add    BYTE PTR [rsp+rdx*1],al
+    ff98a692:	01 00                	add    DWORD PTR [rax],eax
+    ff98a694:	01 18                	add    DWORD PTR [rax],ebx
+    ff98a696:	01 00                	add    DWORD PTR [rax],eax
+    ff98a698:	04 20                	add    al,0x20
+    ff98a69a:	01 00                	add    DWORD PTR [rax],eax
+    ff98a69c:	08 20                	or     BYTE PTR [rax],ah
+    ff98a69e:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6a0:	02 28                	add    ch,BYTE PTR [rax]
+    ff98a6a2:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6a4:	08 30                	or     BYTE PTR [rax],dh
+    ff98a6a6:	03 00                	add    eax,DWORD PTR [rax]
+    ff98a6a8:	10 30                	adc    BYTE PTR [rax],dh
+    ff98a6aa:	00 00                	add    BYTE PTR [rax],al
+    ff98a6ac:	04 48                	add    al,0x48
+    ff98a6ae:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6b0:	04 30                	add    al,0x30
+    ff98a6b2:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6b4:	08 30                	or     BYTE PTR [rax],dh
+    ff98a6b6:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6b8:	10 38                	adc    BYTE PTR [rax],bh
+    ff98a6ba:	00 00                	add    BYTE PTR [rax],al
+    ff98a6bc:	08 30                	or     BYTE PTR [rax],dh
+    ff98a6be:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6c0:	08 38                	or     BYTE PTR [rax],bh
+    ff98a6c2:	01 00                	add    DWORD PTR [rax],eax
+    ff98a6c4:	10 40 00             	adc    BYTE PTR [rax+0x0],al
+    ff98a6c7:	00 08                	add    BYTE PTR [rax],cl
+    ff98a6c9:	30 02                	xor    BYTE PTR [rdx],al
+    ff98a6cb:	00 ff                	add    bh,bh
+	...
+
+
+
+; ===== TE section 2:  (file offset 0x3b30, RVA 0x3cc0, VA 0xff98a90c) =====
+
+sections/02_unnamed.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000000ff98a90c <.data>:
+	...
+
+
+
+; ===== TE section 3: .xdata (file offset 0x3c50, RVA 0x3de0, VA 0xff98aa2c) =====
+
+sections/03_.xdata.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000000ff98aa2c <.data>:
+	...
+
+
+
+; ===== TE section 4: .reloc (file offset 0x3d90, RVA 0x3f20, VA 0xff98ab6c) =====
+
+sections/04_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000000ff98ab6c <.data>:
+    ff98ab6c:	00 00                	add    BYTE PTR [rax],al
+    ff98ab6e:	00 00                	add    BYTE PTR [rax],al
+    ff98ab70:	50                   	push   rax
+    ff98ab71:	00 00                	add    BYTE PTR [rax],al
+    ff98ab73:	00 75 a4             	add    BYTE PTR [rbp-0x5c],dh
+    ff98ab76:	84 a4 93 a4 a2 a4 b1 	test   BYTE PTR [rbx+rdx*4-0x4e5b5d5c],ah
+    ff98ab7d:	a4                   	movs   BYTE PTR [rdi],BYTE PTR [rsi]
+    ff98ab7e:	c0 a4 cf a4 de a4 ed 	shl    BYTE PTR [rdi+rcx*8-0x125b215c],0xa4
+    ff98ab85:	a4 
+    ff98ab86:	fc                   	cld
+    ff98ab87:	a4                   	movs   BYTE PTR [rdi],BYTE PTR [rsi]
+    ff98ab88:	0b a5 1a a5 29 a5    	or     esp,DWORD PTR [rbp-0x5ad65ae6]
+    ff98ab8e:	38 a5 47 a5 56 a5    	cmp    BYTE PTR [rbp-0x5aa95ab9],ah
+    ff98ab94:	65 a5                	movs   DWORD PTR [rdi],DWORD PTR gs:[rsi]
+    ff98ab96:	74 a5                	je     0xff98ab3d
+    ff98ab98:	83 a5 92 a5 a1 a5 b0 	and    DWORD PTR [rbp-0x5a5e5a6e],0xffffffb0
+    ff98ab9f:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98aba0:	bf a5 ce a5 dd       	mov    edi,0xdda5cea5
+    ff98aba5:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98aba6:	ec                   	in     al,dx
+    ff98aba7:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98aba8:	fb                   	sti
+    ff98aba9:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abaa:	0a a6 19 a6 28 a6    	or     ah,BYTE PTR [rsi-0x59d759e7]
+    ff98abb0:	37                   	(bad)
+    ff98abb1:	a6                   	cmps   BYTE PTR [rsi],BYTE PTR [rdi]
+    ff98abb2:	46 a6                	rex.RX cmps BYTE PTR [rsi],BYTE PTR [rdi]
+    ff98abb4:	55                   	push   rbp
+    ff98abb5:	a6                   	cmps   BYTE PTR [rsi],BYTE PTR [rdi]
+    ff98abb6:	9d                   	popf
+    ff98abb7:	a7                   	cmps   DWORD PTR [rsi],DWORD PTR [rdi]
+    ff98abb8:	59                   	pop    rcx
+    ff98abb9:	a8 6e                	test   al,0x6e
+    ff98abbb:	a8 00                	test   al,0x0
+    ff98abbd:	30 00                	xor    BYTE PTR [rax],al
+    ff98abbf:	00 44 00 00          	add    BYTE PTR [rax+rax*1+0x0],al
+    ff98abc3:	00 30                	add    BYTE PTR [rax],dh
+    ff98abc5:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abc6:	38 a5 40 a5 48 a5    	cmp    BYTE PTR [rbp-0x5ab75ac0],ah
+    ff98abcc:	50                   	push   rax
+    ff98abcd:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abce:	58                   	pop    rax
+    ff98abcf:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abd0:	60                   	(bad)
+    ff98abd1:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abd2:	68 a5 70 a5 78       	push   0x78a570a5
+    ff98abd7:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abd8:	80 a5 88 a5 90 a5 98 	and    BYTE PTR [rbp-0x5a6f5a78],0x98
+    ff98abdf:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abe0:	a0 a5 a8 a5 b0 a5 b8 	movabs al,ds:0xc0a5b8a5b0a5a8a5
+    ff98abe7:	a5 c0 
+    ff98abe9:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abea:	c8 a5 d0 a5          	enter  0xd0a5,0xa5
+    ff98abee:	d8 a5 e0 a5 e8 a5    	fsub   DWORD PTR [rbp-0x5a175a20]
+    ff98abf4:	f0 a5                	lock movs DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abf6:	f8                   	clc
+    ff98abf7:	a5                   	movs   DWORD PTR [rdi],DWORD PTR [rsi]
+    ff98abf8:	00 a6 08 a6 10 a6    	add    BYTE PTR [rsi-0x59ef59f8],ah
+    ff98abfe:	18 a6 00 00 00 00    	sbb    BYTE PTR [rsi+0x0],ah
 	...

@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xffcd8d1c) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -1351,4 +1353,97 @@ ffcd9a9f:	8b 4c 24 04          	mov    ecx,DWORD PTR [esp+0x4]
 ffcd9aa3:	8b 42 08             	mov    eax,DWORD PTR [edx+0x8]
 ffcd9aa6:	89 4a 08             	mov    DWORD PTR [edx+0x8],ecx
 ffcd9aa9:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0xe40, RVA 0xfc0, VA 0xffcd9abc) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffcd9abc <.data>:
+ffcd9abc:	f7 ff                	idiv   edi
+ffcd9abe:	d1 72 2a             	shl    DWORD PTR [edx+0x2a],1
+ffcd9ac1:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+ffcd9ac2:	19 42 b9             	sbb    DWORD PTR [edx-0x47],eax
+ffcd9ac5:	95                   	xchg   ebp,eax
+ffcd9ac6:	5a                   	pop    edx
+ffcd9ac7:	67 53                	addr16 push ebx
+ffcd9ac9:	6e                   	outs   dx,BYTE PTR ds:[esi]
+ffcd9aca:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+ffcd9acb:	2a 25 4d f3 01 e2    	sub    ah,BYTE PTR ds:0xe201f34d
+ffcd9ad1:	4d                   	dec    ebp
+ffcd9ad2:	ad                   	lods   eax,DWORD PTR ds:[esi]
+ffcd9ad3:	23 3f                	and    edi,DWORD PTR [edi]
+ffcd9ad5:	f3 36 35 3f f3 23 f1 	repz ss xor eax,0xf123f33f
+ffcd9adc:	e3 7c                	jecxz  0xffcd9b5a
+ffcd9ade:	de da                	(bad)
+ffcd9ae0:	71 69                	jno    0xffcd9b4b
+ffcd9ae2:	75 4b                	jne    0xffcd9b2f
+ffcd9ae4:	82 5e 0e e0          	sbb    BYTE PTR [esi+0xe],0xe0
+ffcd9ae8:	eb 17                	jmp    0xffcd9b01
+ffcd9aea:	72 2d                	jb     0xffcd9b19
+ffcd9aec:	f7 12                	not    DWORD PTR [edx]
+ffcd9aee:	ab                   	stos   DWORD PTR es:[edi],eax
+ffcd9aef:	c1 aa 74 8d 40 a2 f4 	shr    DWORD PTR [edx-0x5dbf728c],0xf4
+ffcd9af6:	c6                   	(bad)
+ffcd9af7:	ce                   	into
+ffcd9af8:	fd                   	std
+ffcd9af9:	17                   	pop    ss
+ffcd9afa:	98                   	cwde
+ffcd9afb:	71 49                	jno    0xffcd9b46
+ffcd9afd:	f0 af                	lock scas eax,DWORD PTR es:[edi]
+ffcd9aff:	a1 eb fd 2a 44       	mov    eax,ds:0x442afdeb
+ffcd9b04:	b3 20                	mov    bl,0x20
+ffcd9b06:	13 ab 4c b7 2b bc    	adc    ebp,DWORD PTR [ebx-0x43d448b4]
+ffcd9b0c:	7a d4                	jp     0xffcd9ae2
+ffcd9b0e:	03 89 82 8f 63 40    	add    ecx,DWORD PTR [ecx+0x40638f82]
+ffcd9b14:	a8 40                	test   al,0x40
+ffcd9b16:	31 68 9c             	xor    DWORD PTR [eax-0x64],ebp
+ffcd9b19:	9e                   	sahf
+ffcd9b1a:	78 20                	js     0xffcd9b3c
+ffcd9b1c:	2d c4 f0 66 0e       	sub    eax,0xe66f0c4
+ffcd9b21:	0d 23 4c 93 c0       	or     eax,0xc0934c23
+ffcd9b26:	2d 52 95 dc 5e       	sub    eax,0x5edc9552
+ffcd9b2b:	21 58 1c             	and    DWORD PTR [eax+0x1c],ebx
+ffcd9b2e:	e8 06 d7 4a bc       	call   0xbc187239
+ffcd9b33:	44                   	inc    esp
+ffcd9b34:	83 90 f1 02 65 f7 24 	adc    DWORD PTR [eax-0x89afd0f],0x24
+ffcd9b3b:	80 00 00             	add    BYTE PTR [eax],0x0
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0xf60, RVA 0x10e0, VA 0xffcd9bdc) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ffcd9bdc <.data>:
+ffcd9bdc:	00 00                	add    BYTE PTR [eax],al
+ffcd9bde:	00 00                	add    BYTE PTR [eax],al
+ffcd9be0:	38 00                	cmp    BYTE PTR [eax],al
+ffcd9be2:	00 00                	add    BYTE PTR [eax],al
+ffcd9be4:	34 33                	xor    al,0x33
+ffcd9be6:	40                   	inc    eax
+ffcd9be7:	33 90 33 a3 33 e1    	xor    edx,DWORD PTR [eax-0x1ecc5ccd]
+ffcd9bed:	33 f3                	xor    esi,ebx
+ffcd9bef:	33 2c 34             	xor    ebp,DWORD PTR [esp+esi*1]
+ffcd9bf2:	69 34 7f 34 8a 34 95 	imul   esi,DWORD PTR [edi+edi*2],0x95348a34
+ffcd9bf9:	34 a0                	xor    al,0xa0
+ffcd9bfb:	34 ab                	xor    al,0xab
+ffcd9bfd:	34 b6                	xor    al,0xb6
+ffcd9bff:	34 c1                	xor    al,0xc1
+ffcd9c01:	34 cc                	xor    al,0xcc
+ffcd9c03:	34 d7                	xor    al,0xd7
+ffcd9c05:	34 e2                	xor    al,0xe2
+ffcd9c07:	34 b4                	xor    al,0xb4
+ffcd9c09:	35 c9 35 d3 35       	xor    eax,0x35d335c9
+ffcd9c0e:	f4                   	hlt
+ffcd9c0f:	35 10 36 00 00       	xor    eax,0x3610
 	...

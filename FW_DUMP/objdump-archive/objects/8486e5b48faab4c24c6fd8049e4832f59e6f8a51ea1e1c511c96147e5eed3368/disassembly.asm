@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0x220) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -897,4 +899,135 @@ sections/00_.text.bin:     формат файла binary
  a39:	00 00                	add    BYTE PTR [eax],al
  a3b:	00 00                	add    BYTE PTR [eax],al
  a3d:	00 00                	add    BYTE PTR [eax],al
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x8c0, RVA 0xa40, VA 0xa40) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000a40 <.data>:
+ a40:	87 3b                	xchg   DWORD PTR [ebx],edi
+ a42:	a1 57 3d 13 f3       	mov    eax,ds:0xf3133d57
+ a47:	4b                   	dec    ebx
+ a48:	bf f1 1b ca c7       	mov    edi,0xc7ca1bf1
+ a4d:	17                   	pop    ss
+ a4e:	6c                   	ins    BYTE PTR es:[edi],dx
+ a4f:	f1                   	int1
+ a50:	25 4d f3 01 e2       	and    eax,0xe201f34d
+ a55:	4d                   	dec    ebp
+ a56:	ad                   	lods   eax,DWORD PTR ds:[esi]
+ a57:	23 3f                	and    edi,DWORD PTR [edi]
+ a59:	f3 36 35 3f f3 23 f1 	repz ss xor eax,0xf123f33f
+ a60:	17                   	pop    ss
+ a61:	3c 1c                	cmp    al,0x1c
+ a63:	c9                   	leave
+ a64:	74 fc                	je     0xa62
+ a66:	e5 46                	in     eax,0x46
+ a68:	bd be 6f 48 6a       	mov    ebp,0x6a486fbe
+ a6d:	5a                   	pop    edx
+ a6e:	9f                   	lahf
+ a6f:	3c a1                	cmp    al,0xa1
+ a71:	1c 78                	sbb    al,0x78
+ a73:	00 e3                	add    bl,ah
+ a75:	5d                   	pop    ebp
+ a76:	5f                   	pop    edi
+ a77:	40                   	inc    eax
+ a78:	ab                   	stos   DWORD PTR es:[edi],eax
+ a79:	b8 37 9c 3c 07       	mov    eax,0x73c9c37
+ a7e:	69 84 82 f0 4c a3 50 	imul   eax,DWORD PTR [edx+eax*4+0x50a34cf0],0x894f0d0f
+ a85:	0f 0d 4f 89 
+ a89:	8a 3d 39 30 2b c5    	mov    bh,BYTE PTR ds:0xc52b3039
+ a8f:	1e                   	push   ds
+ a90:	78 e5                	js     0xa77
+ a92:	8c 8c 3d 8a 1c 4f 99 	mov    WORD PTR [ebp+edi*1-0x66b0e376],cs
+ a99:	35 89 61 85 c3       	xor    eax,0xc3856189
+ a9e:	2d d3 36 fb 86       	sub    eax,0x86fb36d3
+ aa3:	6d                   	ins    DWORD PTR es:[edi],dx
+ aa4:	90                   	nop
+ aa5:	ba 2c 47 b5 83       	mov    edx,0x83b5472c
+ aaa:	3f                   	aas
+ aab:	be d3 fb 20 9a       	mov    esi,0x9a20fbd3
+ ab0:	50                   	push   eax
+ ab1:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+ ab2:	5e                   	pop    esi
+ ab3:	60                   	pusha
+ ab4:	5c                   	pop    esp
+ ab5:	c6                   	(bad)
+ ab6:	e1 42                	loope  0xafa
+ ab8:	ba 80 91 a5 2a       	mov    edx,0x2aa59180
+ abd:	b6 18                	mov    dh,0x18
+ abf:	c6                   	(bad)
+ ac0:	9c                   	pushf
+ ac1:	e0 b6                	loopne 0xa79
+ ac3:	4e                   	dec    esi
+ ac4:	56                   	push   esi
+ ac5:	d2 1e                	rcr    BYTE PTR [esi],cl
+ ac7:	4e                   	dec    esi
+ ac8:	b5 0a                	mov    ch,0xa
+ aca:	87 4b d2             	xchg   DWORD PTR [ebx-0x2e],ecx
+ acd:	84 b3 de c1 b1 ed    	test   BYTE PTR [ebx-0x124e3e22],dh
+ ad3:	49                   	dec    ecx
+ ad4:	21 bf 61 47 bb 12    	and    DWORD PTR [edi+0x12bb4761],edi
+ ada:	eb 00                	jmp    0xadc
+ adc:	31 aa bb 39 f9 6f    	xor    DWORD PTR [edx+0x6ff939bb],ebp
+ ae2:	05 6e 95 c6 64       	add    eax,0x64c6956e
+ ae7:	43                   	inc    ebx
+ ae8:	9e                   	sahf
+ ae9:	2c 61                	sub    al,0x61
+ aeb:	26 f5                	es cmc
+ aed:	ce                   	into
+ aee:	ea ae 58 1c e8 06 d7 	jmp    0xd706:0xe81c58ae
+ af5:	4a                   	dec    edx
+ af6:	bc 44 83 90 f1       	mov    esp,0xf1908344
+ afb:	02 65 f7             	add    ah,BYTE PTR [ebp-0x9]
+ afe:	24 80                	and    al,0x80
+ b00:	1d 04 00 00 10       	sbb    eax,0x10000004
+ b05:	00 00                	add    BYTE PTR [eax],al
+ b07:	80 c0 0a             	add    al,0xa
+ b0a:	00 00                	add    BYTE PTR [eax],al
+ b0c:	00 0b                	add    BYTE PTR [ebx],cl
+ b0e:	00 00                	add    BYTE PTR [eax],al
+ b10:	20 00                	and    BYTE PTR [eax],al
+ b12:	00 80 b0 0a 00 00    	add    BYTE PTR [eax+0xab0],al
+ b18:	3d 04 00 00 20       	cmp    eax,0x20000004
+ b1d:	00 00                	add    BYTE PTR [eax],al
+ b1f:	80 40 0a 00          	add    BYTE PTR [eax+0xa],0x0
+ b23:	00 80 05 00 00 00    	add    BYTE PTR [eax+0x5],al
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0xa40, RVA 0xbc0, VA 0xbc0) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000bc0 <.data>:
+ bc0:	00 00                	add    BYTE PTR [eax],al
+ bc2:	00 00                	add    BYTE PTR [eax],al
+ bc4:	38 00                	cmp    BYTE PTR [eax],al
+ bc6:	00 00                	add    BYTE PTR [eax],al
+ bc8:	09 34 1e             	or     DWORD PTR [esi+ebx*1],esi
+ bcb:	34 44                	xor    al,0x44
+ bcd:	34 d8                	xor    al,0xd8
+ bcf:	34 67                	xor    al,0x67
+ bd1:	35 8d 35 a9 35       	xor    eax,0x35a9358d
+ bd6:	c5 35 02 38 12 38    	lds    esi,FWORD PTR ds:0x38123802
+ bdc:	1b 38                	sbb    edi,DWORD PTR [eax]
+ bde:	24 38                	and    al,0x38
+ be0:	43                   	inc    ebx
+ be1:	38 ad 38 dc 38 62    	cmp    BYTE PTR [ebp+0x6238dc38],ch
+ be7:	39 96 39 00 3b 08    	cmp    DWORD PTR [esi+0x83b0039],edx
+ bed:	3b 0c 3b             	cmp    ecx,DWORD PTR [ebx+edi*1]
+ bf0:	14 3b                	adc    al,0x3b
+ bf2:	18 3b                	sbb    BYTE PTR [ebx],bh
+ bf4:	20 3b                	and    BYTE PTR [ebx],bh
+ bf6:	24 3b                	and    al,0x3b
 	...

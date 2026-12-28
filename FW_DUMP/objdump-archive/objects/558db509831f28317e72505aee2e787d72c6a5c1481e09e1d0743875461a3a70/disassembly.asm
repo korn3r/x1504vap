@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x240, VA 0x240) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -26306,4 +26308,5567 @@ sections/00_.text.bin:     формат файла binary
    12fd5:	58                   	pop    eax
    12fd6:	5f                   	pop    edi
    12fd7:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x12e40, RVA 0x12fe0, VA 0x12fe0) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00012fe0 <.data>:
+   12fe0:	46                   	inc    esi
+   12fe1:	c3                   	ret
+   12fe2:	d5 0f                	aad    0xf
+   12fe4:	60                   	pusha
+   12fe5:	82 67 40 94          	and    BYTE PTR [edi+0x40],0x94
+   12fe9:	69 cf 91 68 a3 42    	imul   ecx,edi,0x42a36891
+   12fef:	90                   	nop
+   12ff0:	ee                   	out    dx,al
+   12ff1:	9f                   	lahf
+   12ff2:	bf 8e 96 74 b4       	mov    edi,0xb474968e
+   12ff7:	42                   	inc    edx
+   12ff8:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   12ff9:	f6 cf 2b             	test   bh,0x2b
+   12ffc:	33 99 30 d6 f7 ff    	xor    ebx,DWORD PTR [ecx-0x829d0]
+   13002:	d1 72 2a             	shl    DWORD PTR [edx+0x2a],1
+   13005:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   13006:	19 42 b9             	sbb    DWORD PTR [edx-0x47],eax
+   13009:	95                   	xchg   ebp,eax
+   1300a:	5a                   	pop    edx
+   1300b:	67 53                	addr16 push ebx
+   1300d:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   1300e:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   1300f:	2a 3d ed 61 51 bf    	sub    bh,BYTE PTR ds:0xbf5161ed
+   13015:	90                   	nop
+   13016:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   13017:	43                   	inc    ebx
+   13018:	b8 33 d7 17 89       	mov    eax,0x8917d733
+   1301d:	b3 48                	mov    bl,0x48
+   1301f:	c1 33 bf             	shl    DWORD PTR [ebx],0xbf
+   13022:	05 ac 5a 99 d4       	add    eax,0xd4995aac
+   13027:	4e                   	dec    esi
+   13028:	aa                   	stos   BYTE PTR es:[edi],al
+   13029:	b8 ef 7a e8 0f       	mov    eax,0xfe87aef
+   1302e:	5c                   	pop    esp
+   1302f:	b0 6d                	mov    al,0x6d
+   13031:	50                   	push   eax
+   13032:	16                   	push   ss
+   13033:	44                   	inc    esp
+   13034:	97                   	xchg   edi,eax
+   13035:	11 22                	adc    DWORD PTR [edx],esp
+   13037:	47                   	inc    edi
+   13038:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   13039:	b4 46                	mov    ah,0x46
+   1303b:	11 f9                	adc    ecx,edi
+   1303d:	23 9e ae 7e ce b3    	and    ebx,DWORD PTR [esi-0x4c318152]
+   13043:	7e e0                	jle    0x13025
+   13045:	82 d7 4c             	adc    bh,0x4c
+   13048:	bd e5 b2 bf 4e       	mov    ebp,0x4ebfb2e5
+   1304d:	91                   	xchg   ecx,eax
+   1304e:	c3                   	ret
+   1304f:	4c                   	dec    esp
+   13050:	bf 6e c0 6c 34       	mov    edi,0x346cc06e
+   13055:	0d 40 43 bc 16       	or     eax,0x16bc4340
+   1305a:	da 09                	fimul  DWORD PTR [ecx]
+   1305c:	e5 78                	in     eax,0x78
+   1305e:	3a db                	cmp    bl,bl
+   13060:	8e 99 6d 3b 6e 8b    	mov    ds,WORD PTR [ecx-0x7491c493]
+   13066:	53                   	push   ebx
+   13067:	4f                   	dec    edi
+   13068:	be 41 07 41 95       	mov    esi,0x95410741
+   1306d:	53                   	push   ebx
+   1306e:	8a af 74 5e 0a de    	mov    ch,BYTE PTR [edi-0x21f5a18c]
+   13074:	3e 4e                	ds dec esi
+   13076:	96                   	xchg   esi,eax
+   13077:	3d a4 40 2c 96       	cmp    eax,0x962c40a4
+   1307c:	ec                   	in     al,dx
+   1307d:	bd 3c 97 74 2c       	mov    ebp,0x2c74973c
+   13082:	b5 79                	mov    ch,0x79
+   13084:	ba b9 36 4f a2       	mov    edx,0xa24f36b9
+   13089:	40                   	inc    eax
+   1308a:	f2 41                	repnz inc ecx
+   1308c:	0d 20 84 8a 25       	or     eax,0x258a8420
+   13091:	4d                   	dec    ebp
+   13092:	f3 01 e2             	repz add edx,esp
+   13095:	4d                   	dec    ebp
+   13096:	ad                   	lods   eax,DWORD PTR ds:[esi]
+   13097:	23 3f                	and    edi,DWORD PTR [edi]
+   13099:	f3 36 35 3f f3 23 f1 	repz ss xor eax,0xf123f33f
+   130a0:	9e                   	sahf
+   130a1:	e9 2d 4b 17 75       	jmp    0x75187bd3
+   130a6:	04 4d                	add    al,0x4d
+   130a8:	8c 02                	mov    WORD PTR [edx],es
+   130aa:	f1                   	int1
+   130ab:	1a 59 2b             	sbb    bl,BYTE PTR [ecx+0x2b]
+   130ae:	14 2f                	adc    al,0x2f
+   130b0:	68 d8 0a 59 b1       	push   0xb1590ad8
+   130b5:	b0 20                	mov    al,0x20
+   130b7:	4d                   	dec    ebp
+   130b8:	91                   	xchg   ecx,eax
+   130b9:	ff c2                	inc    edx
+   130bb:	a9 d6 88 81 94       	test   eax,0x948188d6
+   130c0:	90                   	nop
+   130c1:	15 63 fb c9 79       	adc    eax,0x79c9fb63
+   130c6:	0d 4f a9 96 ee       	or     eax,0xee96a94f
+   130cb:	e2 98                	loop   0x13065
+   130cd:	66 fa                	data16 cli
+   130cf:	fd                   	std
+   130d0:	f5                   	cmc
+   130d1:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   130d2:	b8 2a b5 ec 34       	mov    eax,0x34ecb52a
+   130d7:	41                   	inc    ecx
+   130d8:	b5 56                	mov    ch,0x56
+   130da:	38 54 ca 1f          	cmp    BYTE PTR [edx+ecx*8+0x1f],dl
+   130de:	e1 b4                	loope  0x13094
+   130e0:	2b 1e                	sub    ebx,DWORD PTR [esi]
+   130e2:	8f                   	(bad)
+   130e3:	d3 b3 21 d1 43 9f    	shl    DWORD PTR [ebx-0x60bc2edf],cl
+   130e9:	a8 a5                	test   al,0xa5
+   130eb:	e1 78                	loope  0x13165
+   130ed:	73 1e                	jae    0x1310d
+   130ef:	88 b5 5b 96 38 97    	mov    BYTE PTR [ebp-0x68c769a5],dh
+   130f5:	80 f5 40             	xor    ch,0x40
+   130f8:	b7 42                	mov    bh,0x42
+   130fa:	8c c1                	mov    ecx,es
+   130fc:	4a                   	dec    edx
+   130fd:	64 9b                	fs fwait
+   130ff:	64 ea 33 e9 a0 69 0a 	fs jmp 0xfb0a:0x69a0e933
+   13106:	fb 
+   13107:	47                   	inc    edi
+   13108:	b2 ab                	mov    dl,0xab
+   1310a:	a1 6f 71 2d 6f       	mov    eax,ds:0x6f2d716f
+   1310f:	58                   	pop    eax
+   13110:	57                   	push   edi
+   13111:	fe                   	(bad)
+   13112:	33 c1                	xor    eax,ecx
+   13114:	c7                   	(bad)
+   13115:	17                   	pop    ss
+   13116:	09 4b 8b             	or     DWORD PTR [ebx-0x75],ecx
+   13119:	3c 97                	cmp    al,0x97
+   1311b:	c1 89 d0 ab 8d 9f c9 	ror    DWORD PTR [ecx-0x60725430],0xc9
+   13122:	4c                   	dec    esp
+   13123:	58                   	pop    eax
+   13124:	e8 4b d1 43 a4       	call   0xa4450274
+   13129:	5a                   	pop    edx
+   1312a:	93                   	xchg   ebx,eax
+   1312b:	3d c3 94 79 fc       	cmp    eax,0xfc7994c3
+   13130:	c8 52 2c 99          	enter  0x2c52,0x99
+   13134:	01 bc cd 4e 20 bf f9 	add    DWORD PTR [ebp+ecx*8-0x640dfb2],edi
+   1313b:	57                   	push   edi
+   1313c:	16                   	push   ss
+   1313d:	0e                   	push   cs
+   1313e:	9e                   	sahf
+   1313f:	f7 19                	neg    DWORD PTR [ecx]
+   13141:	e7 f8                	out    0xf8,eax
+   13143:	aa                   	stos   BYTE PTR es:[edi],al
+   13144:	f8                   	clc
+   13145:	48                   	dec    eax
+   13146:	99                   	cdq
+   13147:	40                   	inc    eax
+   13148:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   13149:	f7 64 5f bd          	mul    DWORD PTR [edi+ebx*2-0x43]
+   1314d:	69 4c 3d e7 be 3e e5 	imul   ecx,DWORD PTR [ebp+edi*1-0x19],0x3de53ebe
+   13154:	3d 
+   13155:	10 71 4a             	adc    BYTE PTR [ecx+0x4a],dh
+   13158:	9b                   	fwait
+   13159:	6a 74                	push   0x74
+   1315b:	ee                   	out    dx,al
+   1315c:	5f                   	pop    edi
+   1315d:	4c                   	dec    esp
+   1315e:	8d                   	lea    esi,(bad)
+   1315f:	f5                   	cmc
+   13160:	82 d2 d6             	adc    dl,0xd6
+   13163:	4e                   	dec    esi
+   13164:	f3 22 e1             	repz and ah,cl
+   13167:	4f                   	dec    edi
+   13168:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   13169:	61                   	popa
+   1316a:	06                   	push   es
+   1316b:	1a 97 38 59 d8 ff    	sbb    dl,BYTE PTR [edi-0x27a6c8]
+   13171:	97                   	xchg   edi,eax
+   13172:	8f                   	(bad)
+   13173:	b0 e8                	mov    al,0xe8
+   13175:	e6 93                	out    0x93,al
+   13177:	41                   	inc    ecx
+   13178:	a9 97 5e 9e 9b       	test   eax,0x9b9e5e97
+   1317d:	0a db                	or     bl,bl
+   1317f:	32 e6                	xor    ah,dh
+   13181:	e1 e7                	loope  0x1316a
+   13183:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13184:	ec                   	in     al,dx
+   13185:	cb                   	retf
+   13186:	5f                   	pop    edi
+   13187:	4f                   	dec    edi
+   13188:	ae                   	scas   al,BYTE PTR es:[edi]
+   13189:	d3 fd                	sar    ebp,cl
+   1318b:	c0 a8 b0 7e 25 21 b9 	shr    BYTE PTR [eax+0x21257eb0],0xb9
+   13192:	c8 be 0b b7          	enter  0xbbe,0xb7
+   13196:	41                   	inc    ecx
+   13197:	40                   	inc    eax
+   13198:	92                   	xchg   edx,eax
+   13199:	c1 37 24             	shl    DWORD PTR [edi],0x24
+   1319c:	db ad 72 64 d1 d5    	fld    TBYTE PTR [ebp-0x2a2e9b8e]
+   131a2:	e3 e2                	jecxz  0x13186
+   131a4:	56                   	push   esi
+   131a5:	83 96 4f 9c 9e 2e c3 	adc    DWORD PTR [esi+0x2e9e9c4f],0xffffffc3
+   131ac:	48                   	dec    eax
+   131ad:	1d ea 88 09 cd       	sbb    eax,0xcd0988ea
+   131b2:	ab                   	stos   DWORD PTR es:[edi],eax
+   131b3:	4e                   	dec    esi
+   131b4:	d3 43 4d             	rol    DWORD PTR [ebx+0x4d],cl
+   131b7:	4b                   	dec    ebx
+   131b8:	b7 3d                	mov    bh,0x3d
+   131ba:	43                   	inc    ebx
+   131bb:	c8 d9 89 99          	enter  0x89d9,0x99
+   131bf:	05 50 f8 e7 04       	add    eax,0x4e7f850
+   131c4:	b5 19                	mov    ch,0x19
+   131c6:	ba 47 9d 28 b1       	mov    edx,0xb1289d47
+   131cb:	e7 5e                	out    0x5e,eax
+   131cd:	1f                   	pop    ds
+   131ce:	48                   	dec    eax
+   131cf:	53                   	push   ebx
+   131d0:	01 fa                	add    edx,edi
+   131d2:	bf ae dc 7e ff       	mov    edi,0xff7edcae
+   131d7:	49                   	dec    ecx
+   131d8:	8d 88 cb 84 8c 5e    	lea    ecx,[eax+0x5e8c84cb]
+   131de:	86 70 6a             	xchg   BYTE PTR [eax+0x6a],dh
+   131e1:	54                   	push   esp
+   131e2:	54                   	push   esp
+   131e3:	72 e3                	jb     0x131c8
+   131e5:	ac                   	lods   al,BYTE PTR ds:[esi]
+   131e6:	32 4a 9a             	xor    cl,BYTE PTR [edx-0x66]
+   131e9:	c2 f0 cc             	ret    0xccf0
+   131ec:	28 4e 1e             	sub    BYTE PTR [esi+0x1e],cl
+   131ef:	4d                   	dec    ebp
+   131f0:	90                   	nop
+   131f1:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   131f2:	4c                   	dec    esp
+   131f3:	1f                   	pop    ds
+   131f4:	6b b0 d8 48 a2 01 ba 	imul   esi,DWORD PTR [eax+0x1a248d8],0xffffffba
+   131fb:	e5 f1                	in     eax,0xf1
+   131fd:	cd 7d                	int    0x7d
+   131ff:	56                   	push   esi
+   13200:	b8 dc 74 24 b4       	mov    eax,0xb42474dc
+   13205:	4b                   	dec    ebx
+   13206:	da 49 87             	fimul  DWORD PTR [ecx-0x79]
+   13209:	83 7c d3 d3 85       	cmp    DWORD PTR [ebx+edx*8-0x2d],0xffffff85
+   1320e:	ff 07                	inc    DWORD PTR [edi]
+   13210:	fb                   	sti
+   13211:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   13212:	49                   	dec    ecx
+   13213:	97                   	xchg   edi,eax
+   13214:	30 91 f0 44 8f 61    	xor    BYTE PTR [ecx+0x618f44f0],dl
+   1321a:	db ff                	(bad)
+   1321c:	8e f2                	mov    ?,edx
+   1321e:	ca c7 34             	retf   0x34c7
+   13221:	11 6c 57 0c          	adc    DWORD PTR [edi+edx*2+0xc],ebp
+   13225:	2e 7d cb             	cs jge 0x131f3
+   13228:	cd 3f                	int    0x3f
+   1322a:	ac                   	lods   al,BYTE PTR ds:[esi]
+   1322b:	68 2d ae d3 f2       	push   0xf2d3ae2d
+   13230:	18 2c 25 5f 81 17 90 	sbb    BYTE PTR [eiz*1-0x6fe87ea1],ch
+   13237:	42                   	inc    edx
+   13238:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13239:	b6 fd                	mov    dh,0xfd
+   1323b:	99                   	cdq
+   1323c:	63 4c 6a 8a          	arpl   WORD PTR [edx+ebp*2-0x76],ecx
+   13240:	2f                   	das
+   13241:	9d                   	popf
+   13242:	cc                   	int3
+   13243:	28 90 89 84 4b 8b    	sub    BYTE PTR [eax-0x74b47b77],dl
+   13249:	0e                   	push   cs
+   1324a:	28 da                	sub    dl,bl
+   1324c:	d4 c4                	aam    0xc4
+   1324e:	6c                   	ins    BYTE PTR es:[edi],dx
+   1324f:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13250:	e4 e1                	in     al,0xe1
+   13252:	c8 ac 9f 9f          	enter  0x9fac,0x9f
+   13256:	40                   	inc    eax
+   13257:	4e                   	dec    esi
+   13258:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   13259:	7e f9                	jle    0x13254
+   1325b:	9e                   	sahf
+   1325c:	52                   	push   edx
+   1325d:	f3 4c                	repz dec esp
+   1325f:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   13260:	7c a0                	jl     0x13202
+   13262:	36 5b                	ss pop ebx
+   13264:	bf 3b 53 4d 8a       	mov    edi,0x8a4d533b
+   13269:	2d e1 cf 97 39       	sub    eax,0x3997cfe1
+   1326e:	0c 65                	or     al,0x65
+   13270:	57                   	push   edi
+   13271:	a9 db d4 9c 0d       	test   eax,0xd9cd4db
+   13276:	f2 4a                	repnz dec edx
+   13278:	9d                   	popf
+   13279:	40                   	inc    eax
+   1327a:	35 a8 44 e4 93       	xor    eax,0x93e444a8
+   1327f:	ad                   	lods   eax,DWORD PTR ds:[esi]
+   13280:	ce                   	into
+   13281:	2c f6                	sub    al,0xf6
+   13283:	39 25 68 69 46 bb    	cmp    DWORD PTR ds:0xbb466968,esp
+   13289:	56                   	push   esi
+   1328a:	54                   	push   esp
+   1328b:	1a ba 75 3a 07 57    	sbb    bh,BYTE PTR [edx+0x57073a75]
+   13291:	61                   	popa
+   13292:	82 93 85 dc 34 4e ae 	adc    BYTE PTR [ebx+0x4e34dc85],0xae
+   13299:	d9 6e a1             	fldcw  WORD PTR [esi-0x5f]
+   1329c:	0d f9 e3 a7 f1       	or     eax,0xf1a7e3f9
+   132a1:	d0 73 28             	shl    BYTE PTR [ebx+0x28],1
+   132a4:	f6 00 ab             	test   BYTE PTR [eax],0xab
+   132a7:	40                   	inc    eax
+   132a8:	ac                   	lods   al,BYTE PTR ds:[esi]
+   132a9:	36 9a 68 ba 87 3e 6c 	ss call 0xf06c:0x3e87ba68
+   132b0:	f0 
+   132b1:	3b d1                	cmp    edx,ecx
+   132b3:	69 91 af 96 4d aa 9f 	imul   edx,DWORD PTR [ecx-0x55b26951],0xc584219f
+   132ba:	21 84 c5 
+   132bd:	ce                   	into
+   132be:	3b c0                	cmp    eax,eax
+   132c0:	43                   	inc    ebx
+   132c1:	d6                   	salc
+   132c2:	87 ec                	xchg   esp,ebp
+   132c4:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   132c5:	eb b5                	jmp    0x1327c
+   132c7:	4b                   	dec    ebx
+   132c8:	a1 e5 3f 3e 36       	mov    eax,ds:0x363e3fe5
+   132cd:	b2 0d                	mov    dl,0xd
+   132cf:	a9 a1 28 d6 c2       	test   eax,0xc2d628a1
+   132d4:	7a dd                	jp     0x132b3
+   132d6:	65 48                	gs dec eax
+   132d8:	a8 ec                	test   al,0xec
+   132da:	89 61 f3             	mov    DWORD PTR [ecx-0xd],esp
+   132dd:	57                   	push   edi
+   132de:	f8                   	clc
+   132df:	63 12                	arpl   WORD PTR [edx],edx
+   132e1:	15 f7 d0 32 9e       	adc    eax,0x9e32d0f7
+   132e6:	c9                   	leave
+   132e7:	4c                   	dec    esp
+   132e8:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   132e9:	a3 ad 67 9a 06       	mov    ds:0x69a67ad,eax
+   132ee:	67 b8 53 63 9a 4a    	addr16 mov eax,0x4a9a6353
+   132f4:	5b                   	pop    ebx
+   132f5:	12 83 40 bb 20 bb    	adc    al,BYTE PTR [ebx-0x44df44c0]
+   132fb:	ac                   	lods   al,BYTE PTR ds:[esi]
+   132fc:	fa                   	cli
+   132fd:	e2 66                	loop   0x13365
+   132ff:	9a 8e 13 c1 f3 89 cd 	call   0xcd89:0xf3c1138e
+   13306:	20 4e 9e             	and    BYTE PTR [esi-0x62],cl
+   13309:	68 25 a6 76 95       	push   0x9576a625
+   1330e:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   1330f:	6b db 9d             	imul   ebx,ebx,0xffffff9d
+   13312:	2f                   	das
+   13313:	76 89                	jbe    0x1329e
+   13315:	1c 12                	sbb    al,0x12
+   13317:	46                   	inc    esi
+   13318:	84 6b ee             	test   BYTE PTR [ebx-0x12],ch
+   1331b:	dc 8f 62 25 45 78    	fmul   QWORD PTR [edi+0x78452562]
+   13321:	e5 8c                	in     eax,0x8c
+   13323:	8c 3d 8a 1c 4f 99    	mov    WORD PTR ds:0x994f1c8a,?
+   13329:	35 89 61 85 c3       	xor    eax,0xc3856189
+   1332e:	2d d3 f3 d7 c4       	sub    eax,0xc4d7f3d3
+   13333:	42                   	inc    edx
+   13334:	1d 98 75 44 a2       	sbb    eax,0xa2447598
+   13339:	ae                   	scas   al,BYTE PTR es:[edi]
+   1333a:	ad                   	lods   eax,DWORD PTR ds:[esi]
+   1333b:	cd d5                	int    0xd5
+   1333d:	ce                   	into
+   1333e:	87 1e                	xchg   DWORD PTR [esi],ebx
+   13340:	36 fb                	ss sti
+   13342:	86 6d 90             	xchg   BYTE PTR [ebp-0x70],ch
+   13345:	ba 2c 47 b5 83       	mov    edx,0x83b5472c
+   1334a:	3f                   	aas
+   1334b:	be d3 fb 20 9a       	mov    esi,0x9a20fbd3
+   13350:	b8 f3 fb 60 d4       	mov    eax,0xd460fbf3
+   13355:	96                   	xchg   esi,eax
+   13356:	87 41 84             	xchg   DWORD PTR [ecx-0x7c],eax
+   13359:	9e                   	sahf
+   1335a:	aa                   	stos   BYTE PTR es:[edi],al
+   1335b:	f7 5c 4b e1          	neg    DWORD PTR [ebx+ecx*2-0x1f]
+   1335f:	e3 f7                	jecxz  0x13358
+   13361:	be 3e e5 3d 10       	mov    esi,0x103de53e
+   13366:	70 4a                	jo     0x133b2
+   13368:	9b                   	fwait
+   13369:	6a 73                	push   0x73
+   1336b:	ee                   	out    dx,al
+   1336c:	5f                   	pop    edi
+   1336d:	4c                   	dec    esp
+   1336e:	8d                   	lea    esi,(bad)
+   1336f:	f5                   	cmc
+   13370:	ce                   	into
+   13371:	02 57 45             	add    dl,BYTE PTR [edi+0x45]
+   13374:	db 4a d9             	fisttp DWORD PTR [edx-0x27]
+   13377:	45                   	inc    ebp
+   13378:	8b 27                	mov    esp,DWORD PTR [edi]
+   1337a:	f7 b0 d9 79 8a e0    	div    DWORD PTR [eax-0x1f758627]
+   13380:	d4 8b                	aam    0x8b
+   13382:	ee                   	out    dx,al
+   13383:	68 f2 05 56 46       	push   0x465605f2
+   13388:	ae                   	scas   al,BYTE PTR es:[edi]
+   13389:	e4 ad                	in     al,0xad
+   1338b:	10 c7                	adc    bh,al
+   1338d:	22 c3                	and    al,bl
+   1338f:	4f                   	dec    edi
+   13390:	e3 7c                	jecxz  0x1340e
+   13392:	de da                	(bad)
+   13394:	71 69                	jno    0x133ff
+   13396:	75 4b                	jne    0x133e3
+   13398:	82 5e 0e e0          	sbb    BYTE PTR [esi+0xe],0xe0
+   1339c:	eb 17                	jmp    0x133b5
+   1339e:	72 2d                	jb     0x133cd
+   133a0:	4f                   	dec    edi
+   133a1:	7b f8                	jnp    0x1339b
+   133a3:	f5                   	cmc
+   133a4:	3c cc                	cmp    al,0xcc
+   133a6:	8d 40 89             	lea    eax,[eax-0x77]
+   133a9:	e3 61                	jecxz  0x1340c
+   133ab:	c5 9c 54 07 c4 cd 9c 	lds    ebx,FWORD PTR [esp+edx*2-0x63323bf9]
+   133b2:	da b2 8c 6a b6 4b    	fidiv  DWORD PTR [edx+0x4bb66a8c]
+   133b8:	b3 e6                	mov    bl,0xe6
+   133ba:	cd fb                	int    0xfb
+   133bc:	b7 66                	mov    bh,0x66
+   133be:	8b de                	mov    ebx,esi
+   133c0:	98                   	cwde
+   133c1:	58                   	pop    eax
+   133c2:	4e                   	dec    esi
+   133c3:	ee                   	out    dx,al
+   133c4:	14 39                	adc    al,0x39
+   133c6:	59                   	pop    ecx
+   133c7:	42                   	inc    edx
+   133c8:	9d                   	popf
+   133c9:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   133ca:	dc 7b d7             	fdivr  QWORD PTR [ebx-0x29]
+   133cd:	94                   	xchg   esp,eax
+   133ce:	03 cf                	add    ecx,edi
+   133d0:	c0 9a 24 04 88 00 9f 	rcr    BYTE PTR [edx+0x880424],0x9f
+   133d7:	43                   	inc    ebx
+   133d8:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   133d9:	4e                   	dec    esi
+   133da:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   133db:	04 2a                	add    al,0x2a
+   133dd:	06                   	push   es
+   133de:	2f                   	das
+   133df:	5d                   	pop    ebp
+   133e0:	aa                   	stos   BYTE PTR es:[edi],al
+   133e1:	e2 3a                	loop   0x1341d
+   133e3:	43                   	inc    ebx
+   133e4:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   133e5:	c5 ed 46             	kxnorb k2,k2,(bad)
+   133e8:	94                   	xchg   esp,eax
+   133e9:	19 1e                	sbb    DWORD PTR [esi],ebx
+   133eb:	5d                   	pop    ebp
+   133ec:	b8 1c 57 40 55       	mov    eax,0x5540571c
+   133f1:	5c                   	pop    esp
+   133f2:	f2 3a b4 76 67 43 85 	repnz cmp dh,BYTE PTR [esi+esi*2-0x107abc99]
+   133f9:	ef 
+   133fa:	9d                   	popf
+   133fb:	51                   	push   ecx
+   133fc:	2f                   	das
+   133fd:	2f                   	das
+   133fe:	8f                   	(bad)
+   133ff:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13400:	72 f8                	jb     0x133fa
+   13402:	03 56 ac             	add    edx,DWORD PTR [esi-0x54]
+   13405:	ef                   	out    dx,eax
+   13406:	ae                   	scas   al,BYTE PTR es:[edi]
+   13407:	40                   	inc    eax
+   13408:	b9 7e 13 b2 f8       	mov    ecx,0xf8b2137e
+   1340d:	07                   	pop    es
+   1340e:	80 21 c9             	and    BYTE PTR [ecx],0xc9
+   13411:	66 47                	inc    di
+   13413:	25 9d 92 ac 4e       	and    eax,0x4eac929d
+   13418:	9e                   	sahf
+   13419:	ec                   	in     al,dx
+   1341a:	df a2 02 44 b5 ea    	fbld   TBYTE PTR [edx-0x154abbfe]
+   13420:	18 ef                	sbb    bh,ch
+   13422:	e0 53                	loopne 0x13477
+   13424:	a8 b8                	test   al,0xb8
+   13426:	95                   	xchg   ebp,eax
+   13427:	47                   	inc    edi
+   13428:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   13429:	6d                   	ins    DWORD PTR es:[edi],dx
+   1342a:	e4 77                	in     al,0x77
+   1342c:	2c c3                	sub    al,0xc3
+   1342e:	ae                   	scas   al,BYTE PTR es:[edi]
+   1342f:	82 69 e0 5c          	sub    BYTE PTR [ecx-0x20],0x5c
+   13433:	26 cf                	es iret
+   13435:	d8 be 48 ae 12 02    	fdivr  DWORD PTR [esi+0x212ae48]
+   1343b:	4c                   	dec    esp
+   1343c:	25 12 fa f8 49       	and    eax,0x49f8fa12
+   13441:	2e 89 a7 9f 0f 66 41 	mov    DWORD PTR cs:[edi+0x41660f9f],esp
+   13448:	b8 d6 8a 9b d9       	mov    eax,0xd99b8ad6
+   1344d:	8b 17                	mov    edx,DWORD PTR [edi]
+   1344f:	38 49 f0             	cmp    BYTE PTR [ecx-0x10],cl
+   13452:	af                   	scas   eax,DWORD PTR es:[edi]
+   13453:	a1 eb fd 2a 44       	mov    eax,ds:0x442afdeb
+   13458:	b3 20                	mov    bl,0x20
+   1345a:	13 ab 4c b7 2b bc    	adc    ebp,DWORD PTR [ebx-0x43d448b4]
+   13460:	50                   	push   eax
+   13461:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   13462:	5e                   	pop    esi
+   13463:	60                   	pusha
+   13464:	5c                   	pop    esp
+   13465:	c6                   	(bad)
+   13466:	e1 42                	loope  0x134aa
+   13468:	ba 80 91 a5 2a       	mov    edx,0x2aa59180
+   1346d:	b6 18                	mov    dh,0x18
+   1346f:	c6                   	(bad)
+   13470:	8c 4c d9 6e          	mov    WORD PTR [ecx+ebx*8+0x6e],cs
+   13474:	f7 25 86 46 b2 46    	mul    DWORD PTR ds:0x46b24686
+   1347a:	ca 4d e2             	retf   0xe24d
+   1347d:	95                   	xchg   ebp,eax
+   1347e:	4b                   	dec    ebx
+   1347f:	5d                   	pop    ebp
+   13480:	07                   	pop    es
+   13481:	b5 53                	mov    ch,0x53
+   13483:	0a 8b 98 5c 47 bf    	or     cl,BYTE PTR [ebx-0x40b8a368]
+   13489:	76 33                	jbe    0x134be
+   1348b:	de 10                	ficom  WORD PTR [eax]
+   1348d:	6d                   	ins    DWORD PTR es:[edi],dx
+   1348e:	94                   	xchg   esp,eax
+   1348f:	84 c9                	test   cl,cl
+   13491:	aa                   	stos   BYTE PTR es:[edi],al
+   13492:	c3                   	ret
+   13493:	48                   	dec    eax
+   13494:	6c                   	ins    BYTE PTR es:[edi],dx
+   13495:	d6                   	salc
+   13496:	e4 42                	in     al,0x42
+   13498:	9b                   	fwait
+   13499:	1d 39 04 5f 46       	sbb    eax,0x465f0439
+   1349e:	53                   	push   ebx
+   1349f:	41                   	inc    ecx
+   134a0:	39 c8                	cmp    eax,ecx
+   134a2:	54                   	push   esp
+   134a3:	f5                   	cmc
+   134a4:	bc 10 1a 45 b8       	mov    esp,0xb8451a10
+   134a9:	e5 10                	in     eax,0x10
+   134ab:	45                   	inc    ebp
+   134ac:	15 a1 17 af c8       	adc    eax,0xc8af17a1
+   134b1:	a1 2f 56 ee 55       	mov    eax,ds:0x55ee562f
+   134b6:	2f                   	das
+   134b7:	4e                   	dec    esi
+   134b8:	91                   	xchg   ecx,eax
+   134b9:	ca 8d 84             	retf   0x848d
+   134bc:	50                   	push   eax
+   134bd:	03 2f                	add    ebp,DWORD PTR [edi]
+   134bf:	0e                   	push   cs
+   134c0:	1d e3 21 a0 14       	sbb    eax,0x14a021e3
+   134c5:	7c da                	jl     0x134a1
+   134c7:	47                   	inc    edi
+   134c8:	b5 ec                	mov    ch,0xec
+   134ca:	ca bb 4d             	retf   0x4dbb
+   134cd:	76 ed                	jbe    0x134bc
+   134cf:	c8 e8 4f a1          	enter  0x4fe8,0xa1
+   134d3:	61                   	popa
+   134d4:	ab                   	stos   DWORD PTR es:[edi],eax
+   134d5:	4d                   	dec    ebp
+   134d6:	19 4a b1             	sbb    DWORD PTR [edx-0x4f],ecx
+   134d9:	e3 97                	jecxz  0x13472
+   134db:	fb                   	sti
+   134dc:	23 d0                	and    edx,eax
+   134de:	92                   	xchg   edx,eax
+   134df:	12 10                	adc    dl,BYTE PTR [eax]
+   134e1:	12 a6 b3 d3 1c 97    	adc    ah,BYTE PTR [esi-0x68e32c4d]
+   134e7:	47                   	inc    edi
+   134e8:	8e e6                	mov    fs,esi
+   134ea:	d3 42 9c             	rol    DWORD PTR [edx-0x64],cl
+   134ed:	4f                   	dec    edi
+   134ee:	17                   	pop    ss
+   134ef:	bd d1 8a 31 1b       	mov    ebp,0x1b318ad1
+   134f4:	0d aa 64 47 99       	or     eax,0x994764aa
+   134f9:	fd                   	std
+   134fa:	bb 2b f4 7f 7e       	mov    ebx,0x7e7ff42b
+   134ff:	d6                   	salc
+   13500:	28 56 ad             	sub    BYTE PTR [esi-0x53],dl
+   13503:	9b                   	fwait
+   13504:	7b 65                	jnp    0x1356b
+   13506:	e3 48                	jecxz  0x13550
+   13508:	b1 11                	mov    cl,0x11
+   1350a:	c3                   	ret
+   1350b:	b9 eb ea ee 17       	mov    ecx,0x17eeeaeb
+   13510:	2d 12 32 54 34       	sub    eax,0x34543212
+   13515:	d0 d2                	rcl    dl,1
+   13517:	49                   	dec    ecx
+   13518:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   13519:	de 65 a8             	fisub  WORD PTR [ebp-0x58]
+   1351c:	29 eb                	sub    ebx,ebp
+   1351e:	4c                   	dec    esp
+   1351f:	74 d5                	je     0x134f6
+   13521:	19 f1                	sbb    ecx,esi
+   13523:	09 ad a5 30 4b 90    	or     DWORD PTR [ebp-0x6fb4cf5b],ebp
+   13529:	9e                   	sahf
+   1352a:	fa                   	cli
+   1352b:	94                   	xchg   esp,eax
+   1352c:	dc a3 c9 b5 f1 b7    	fsub   QWORD PTR [ebx-0x480e4a37]
+   13532:	70 45                	jo     0x13579
+   13534:	e8 ad 43 49 8d       	call   0x8d4a78e6
+   13539:	c3                   	ret
+   1353a:	40                   	inc    eax
+   1353b:	64 72 84             	fs jb  0x134c2
+   1353e:	23 84 bc 1b 15 ad a0 	and    eax,DWORD PTR [esp+edi*4-0x5f52eae5]
+   13545:	d5 1e                	aad    0x1e
+   13547:	48                   	dec    eax
+   13548:	9d                   	popf
+   13549:	19 f6                	sbb    esi,esi
+   1354b:	7b 79                	jnp    0x135c6
+   1354d:	e9 8f 68 8c e2       	jmp    0xe28d9de1
+   13552:	c5 72 83             	lds    esi,FWORD PTR [edx-0x7d]
+   13555:	77 a1                	ja     0x134f8
+   13557:	43                   	inc    ebx
+   13558:	87 67 fa             	xchg   DWORD PTR [edi-0x6],esp
+   1355b:	d7                   	xlat   BYTE PTR ds:[ebx]
+   1355c:	3f                   	aas
+   1355d:	cc                   	int3
+   1355e:	af                   	scas   eax,DWORD PTR es:[edi]
+   1355f:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   13560:	d1 f1                	shl    ecx,1
+   13562:	ad                   	lods   eax,DWORD PTR ds:[esi]
+   13563:	6d                   	ins    DWORD PTR es:[edi],dx
+   13564:	cc                   	int3
+   13565:	d4 10                	aam    0x10
+   13567:	49                   	dec    ecx
+   13568:	bb 6e 82 b1 fd       	mov    ebx,0xfdb1826e
+   1356d:	80 ff 3d             	cmp    bh,0x3d
+   13570:	ef                   	out    dx,eax
+   13571:	60                   	pusha
+   13572:	03 15 be 99 43 4e    	add    edx,DWORD PTR ds:0x4e4399be
+   13578:	94                   	xchg   esp,eax
+   13579:	bb bd 40 26 ca       	mov    ebx,0xca2640bd
+   1357e:	34 57                	xor    al,0x57
+   13580:	2d d6 ad 59 c0       	sub    eax,0xc059add6
+   13585:	a1 c5 44 a9 0f       	mov    eax,ds:0xfa944c5
+   1358a:	a1 16 87 70 46       	mov    eax,ds:0x46708716
+   1358f:	8c d5                	mov    ebp,ss
+   13591:	22 12                	and    dl,BYTE PTR [edx]
+   13593:	f8                   	clc
+   13594:	4e                   	dec    esi
+   13595:	98                   	cwde
+   13596:	8e 48 bc             	mov    cs,WORD PTR [eax-0x44]
+   13599:	8b 66 13             	mov    esp,DWORD PTR [esi+0x13]
+   1359c:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   1359d:	57                   	push   edi
+   1359e:	29 4d 15             	sub    DWORD PTR [ebp+0x15],ecx
+   135a1:	b8 a2 09 29 be       	mov    eax,0xbe2909a2
+   135a6:	ef                   	out    dx,eax
+   135a7:	45                   	inc    ebp
+   135a8:	bf bf 58 ea ac       	mov    edi,0xacea58bf
+   135ad:	5e                   	pop    esi
+   135ae:	29 78 ca             	sub    DWORD PTR [eax-0x36],edi
+   135b1:	d3 4e 52             	ror    DWORD PTR [esi+0x52],cl
+   135b4:	50                   	push   eax
+   135b5:	b2 f5                	mov    dl,0xf5
+   135b7:	49                   	dec    ecx
+   135b8:	94                   	xchg   esp,eax
+   135b9:	d9 a2 ba ff c7 0e    	fldenv [edx+0xec7ffba]
+   135bf:	14 0a                	adc    al,0xa
+   135c1:	8e 83 8a 39 a6 f0    	mov    es,WORD PTR [ebx-0xf59c676]
+   135c7:	46                   	inc    esi
+   135c8:	a9 ce 70 c4 85       	test   eax,0x85c470ce
+   135cd:	fb                   	sti
+   135ce:	a8 0d                	test   al,0xd
+   135d0:	8c de                	mov    esi,ds
+   135d2:	70 d5                	jo     0x135a9
+   135d4:	c4 b9 fa 4f ad ee    	les    edi,FWORD PTR [ecx-0x1152b006]
+   135da:	a5                   	movs   DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   135db:	82 7c e3 17 79       	cmp    BYTE PTR [ebx+eiz*8+0x17],0x79
+   135e0:	b8 59 92 0e de       	mov    eax,0xde0e9259
+   135e5:	3d c7 40 aa 5f       	cmp    eax,0x5faa40c7
+   135ea:	94                   	xchg   esp,eax
+   135eb:	82 9a 86 8f af 86 bf 	sbb    BYTE PTR [edx-0x7950707a],0xbf
+   135f2:	9a f6 48 40 ef 44 a8 	call   0xa844:0xef4048f6
+   135f9:	ef                   	out    dx,eax
+   135fa:	6c                   	ins    BYTE PTR es:[edi],dx
+   135fb:	7f 20                	jg     0x1361d
+   135fd:	4a                   	dec    edx
+   135fe:	c8 da 2d c4          	enter  0x2dda,0xc4
+   13602:	f0 66 0e             	lock pushw cs
+   13605:	0d 23 4c 93 c0       	or     eax,0xc0934c23
+   1360a:	2d 52 95 dc 5e       	sub    eax,0x5edc9552
+   1360f:	21 56 11             	and    DWORD PTR [esi+0x11],edx
+   13612:	7c 48                	jl     0x1365c
+   13614:	51                   	push   ecx
+   13615:	3b 60 4d             	cmp    esp,DWORD PTR [eax+0x4d]
+   13618:	af                   	scas   eax,DWORD PTR es:[edi]
+   13619:	d6                   	salc
+   1361a:	e8 93 b2 95 dd       	call   0xdd96e8b2
+   1361f:	e1 0a                	loope  0x1362b
+   13621:	01 64 a5 90          	add    DWORD PTR [ebp+eiz*4-0x70],esp
+   13625:	1d 1c 4b 8d 10       	sbb    eax,0x108d4b1c
+   1362a:	cb                   	retf
+   1362b:	ba ff b2 55 42       	mov    edx,0x4255b2ff
+   13630:	58                   	pop    eax
+   13631:	1c e8                	sbb    al,0xe8
+   13633:	06                   	push   es
+   13634:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13635:	4a                   	dec    edx
+   13636:	bc 44 83 90 f1       	mov    esp,0xf1908344
+   1363b:	02 65 f7             	add    ah,BYTE PTR [ebp-0x9]
+   1363e:	24 80                	and    al,0x80
+   13640:	20 00                	and    BYTE PTR [eax],al
+   13642:	00 80 60 34 01 00    	add    BYTE PTR [eax+0x13460],al
+   13648:	28 05 00 00 00 00    	sub    BYTE PTR ds:0x0,al
+   1364e:	00 00                	add    BYTE PTR [eax],al
+   13650:	00 00                	add    BYTE PTR [eax],al
+   13652:	07                   	pop    es
+   13653:	00 01                	add    BYTE PTR [ecx],al
+   13655:	00 00                	add    BYTE PTR [eax],al
+   13657:	07                   	pop    es
+   13658:	01 01                	add    DWORD PTR [ecx],eax
+   1365a:	00 00                	add    BYTE PTR [eax],al
+   1365c:	07                   	pop    es
+   1365d:	02 00                	add    al,BYTE PTR [eax]
+   1365f:	00 00                	add    BYTE PTR [eax],al
+   13661:	07                   	pop    es
+   13662:	03 00                	add    eax,DWORD PTR [eax]
+   13664:	20 00                	and    BYTE PTR [eax],al
+   13666:	00 80 60 34 01 00    	add    BYTE PTR [eax+0x13460],al
+   1366c:	b1 29                	mov    cl,0x29
+   1366e:	00 00                	add    BYTE PTR [eax],al
+   13670:	01 00                	add    DWORD PTR [eax],eax
+   13672:	00 00                	add    BYTE PTR [eax],al
+   13674:	9c                   	pushf
+   13675:	23 00                	and    eax,DWORD PTR [eax]
+   13677:	00 c8                	add    al,cl
+   13679:	22 00                	and    al,BYTE PTR [eax]
+   1367b:	00 20                	add    BYTE PTR [eax],ah
+   1367d:	00 00                	add    BYTE PTR [eax],al
+   1367f:	80 60 34 01          	and    BYTE PTR [eax+0x34],0x1
+   13683:	00 14 2a             	add    BYTE PTR [edx+ebp*1],dl
+   13686:	00 00                	add    BYTE PTR [eax],al
+   13688:	10 00                	adc    BYTE PTR [eax],al
+   1368a:	00 80 b0 31 01 00    	add    BYTE PTR [eax+0x131b0],al
+   13690:	70 36                	jo     0x136c8
+   13692:	01 00                	add    DWORD PTR [eax],eax
+   13694:	20 00                	and    BYTE PTR [eax],al
+   13696:	00 80 60 34 01 00    	add    BYTE PTR [eax+0x13460],al
+   1369c:	89 41 00             	mov    DWORD PTR [ecx+0x0],eax
+   1369f:	00 c0                	add    al,al
+   136a1:	55                   	push   ebp
+   136a2:	ae                   	scas   al,BYTE PTR es:[edi]
+   136a3:	0c b3                	or     al,0xb3
+   136a5:	65 34 47             	gs xor al,0x47
+   136a8:	83 2a 74             	sub    DWORD PTR [edx],0x74
+   136ab:	32 2e                	xor    ch,BYTE PTR [esi]
+   136ad:	1c 81                	sbb    al,0x81
+   136af:	3a 20                	cmp    ah,BYTE PTR [eax]
+   136b1:	00 00                	add    BYTE PTR [eax],al
+   136b3:	80 a0 31 01 00 b1 3b 	and    BYTE PTR [eax-0x4efffecf],0x3b
+   136ba:	00 00                	add    BYTE PTR [eax],al
+   136bc:	d9 55 00             	fst    DWORD PTR [ebp+0x0]
+   136bf:	00 03                	add    BYTE PTR [ebx],al
+   136c1:	5b                   	pop    ebx
+   136c2:	00 00                	add    BYTE PTR [eax],al
+   136c4:	17                   	pop    ss
+   136c5:	00 00                	add    BYTE PTR [eax],al
+   136c7:	09 e1                	or     ecx,esp
+   136c9:	65 30 05 01 06 00 00 	xor    BYTE PTR gs:0x601,al
+   136d0:	05 00 03 09 e1       	add    eax,0xe1090300
+   136d5:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   136da:	00 00                	add    BYTE PTR [eax],al
+   136dc:	0e                   	push   cs
+   136dd:	00 00                	add    BYTE PTR [eax],al
+   136df:	09 e1                	or     ecx,esp
+   136e1:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   136e6:	00 00                	add    BYTE PTR [eax],al
+   136e8:	06                   	push   es
+   136e9:	00 03                	add    BYTE PTR [ebx],al
+   136eb:	09 e1                	or     ecx,esp
+   136ed:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   136f2:	00 00                	add    BYTE PTR [eax],al
+   136f4:	07                   	pop    es
+   136f5:	00 03                	add    BYTE PTR [ebx],al
+   136f7:	09 e1                	or     ecx,esp
+   136f9:	8d 78 05             	lea    edi,[eax+0x5]
+   136fc:	01 06                	add    DWORD PTR [esi],eax
+   136fe:	00 00                	add    BYTE PTR [eax],al
+   13700:	17                   	pop    ss
+   13701:	00 0e                	add    BYTE PTR [esi],cl
+   13703:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   13709:	00 00                	add    BYTE PTR [eax],al
+   1370b:	00 07                	add    BYTE PTR [edi],al
+   1370d:	00 02                	add    BYTE PTR [edx],al
+   1370f:	09 e1                	or     ecx,esp
+   13711:	65 30 05 01 06 00 00 	xor    BYTE PTR gs:0x601,al
+   13718:	05 00 03 09 e1       	add    eax,0xe1090300
+   1371d:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   13722:	00 00                	add    BYTE PTR [eax],al
+   13724:	0e                   	push   cs
+   13725:	00 00                	add    BYTE PTR [eax],al
+   13727:	09 e1                	or     ecx,esp
+   13729:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   1372e:	00 00                	add    BYTE PTR [eax],al
+   13730:	16                   	push   ss
+   13731:	00 0e                	add    BYTE PTR [esi],cl
+   13733:	09 a1 a2 00 05 01    	or     DWORD PTR [ecx+0x10500a2],esp
+   13739:	00 00                	add    BYTE PTR [eax],al
+   1373b:	00 17                	add    BYTE PTR [edi],dl
+   1373d:	00 0e                	add    BYTE PTR [esi],cl
+   1373f:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   13745:	00 00                	add    BYTE PTR [eax],al
+   13747:	00 05 00 03 09 a1    	add    BYTE PTR ds:0xa1090300,al
+   1374d:	e2 00                	loop   0x1374f
+   1374f:	05 01 00 00 00       	add    eax,0x1
+   13754:	02 00                	add    al,BYTE PTR [eax]
+   13756:	05 09 a1 8d 14       	add    eax,0x148da109
+   1375b:	03 01                	add    eax,DWORD PTR [ecx]
+   1375d:	06                   	push   es
+   1375e:	00 00                	add    BYTE PTR [eax],al
+   13760:	e2 5f                	loop   0x137c1
+   13762:	00 00                	add    BYTE PTR [eax],al
+   13764:	7b 64                	jnp    0x137ca
+	...
+   1376e:	00 00                	add    BYTE PTR [eax],al
+   13770:	16                   	push   ss
+   13771:	00 0e                	add    BYTE PTR [esi],cl
+   13773:	09 a1 a2 00 05 01    	or     DWORD PTR [ecx+0x10500a2],esp
+   13779:	00 00                	add    BYTE PTR [eax],al
+   1377b:	00 17                	add    BYTE PTR [edi],dl
+   1377d:	00 0e                	add    BYTE PTR [esi],cl
+   1377f:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   13785:	00 00                	add    BYTE PTR [eax],al
+   13787:	00 17                	add    BYTE PTR [edi],dl
+   13789:	00 0e                	add    BYTE PTR [esi],cl
+   1378b:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   13791:	00 00                	add    BYTE PTR [eax],al
+   13793:	00 06                	add    BYTE PTR [esi],al
+   13795:	00 0e                	add    BYTE PTR [esi],cl
+   13797:	09 a1 e2 00 05 00    	or     DWORD PTR [ecx+0x500e2],esp
+   1379d:	00 00                	add    BYTE PTR [eax],al
+   1379f:	00 11                	add    BYTE PTR [ecx],dl
+   137a1:	00 0e                	add    BYTE PTR [esi],cl
+   137a3:	09 e1                	or     ecx,esp
+   137a5:	8d 38                	lea    edi,[eax]
+   137a7:	05 00 00 00 00       	add    eax,0x0
+   137ac:	07                   	pop    es
+   137ad:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   137b0:	a1 e2 00 05 01       	mov    eax,ds:0x10500e2
+   137b5:	18 00                	sbb    BYTE PTR [eax],al
+   137b7:	00 11                	add    BYTE PTR [ecx],dl
+   137b9:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   137bc:	a1 e2 00 05 01       	mov    eax,ds:0x10500e2
+   137c1:	18 00                	sbb    BYTE PTR [eax],al
+   137c3:	00 12                	add    BYTE PTR [edx],dl
+   137c5:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   137c8:	e1 8d                	loope  0x13757
+   137ca:	38 05 01 06 00 00    	cmp    BYTE PTR ds:0x601,al
+   137d0:	17                   	pop    ss
+   137d1:	00 00                	add    BYTE PTR [eax],al
+   137d3:	09 e1                	or     ecx,esp
+   137d5:	65 30 05 01 06 00 00 	xor    BYTE PTR gs:0x601,al
+   137dc:	05 00 03 09 e1       	add    eax,0xe1090300
+   137e1:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   137e6:	00 00                	add    BYTE PTR [eax],al
+   137e8:	0e                   	push   cs
+   137e9:	00 00                	add    BYTE PTR [eax],al
+   137eb:	09 e1                	or     ecx,esp
+   137ed:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   137f2:	00 00                	add    BYTE PTR [eax],al
+   137f4:	06                   	push   es
+   137f5:	00 03                	add    BYTE PTR [ebx],al
+   137f7:	09 e1                	or     ecx,esp
+   137f9:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   137fe:	00 00                	add    BYTE PTR [eax],al
+   13800:	07                   	pop    es
+   13801:	00 03                	add    BYTE PTR [ebx],al
+   13803:	09 e1                	or     ecx,esp
+   13805:	8d 78 05             	lea    edi,[eax+0x5]
+   13808:	01 06                	add    DWORD PTR [esi],eax
+   1380a:	00 00                	add    BYTE PTR [eax],al
+   1380c:	51                   	push   ecx
+   1380d:	68 00 00 64 69       	push   0x69640000
+   13812:	00 00                	add    BYTE PTR [eax],al
+   13814:	17                   	pop    ss
+   13815:	00 00                	add    BYTE PTR [eax],al
+   13817:	09 e1                	or     ecx,esp
+   13819:	65 30 05 01 06 00 00 	xor    BYTE PTR gs:0x601,al
+   13820:	05 00 03 09 e1       	add    eax,0xe1090300
+   13825:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   1382a:	00 00                	add    BYTE PTR [eax],al
+   1382c:	0e                   	push   cs
+   1382d:	00 00                	add    BYTE PTR [eax],al
+   1382f:	09 e1                	or     ecx,esp
+   13831:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   13836:	00 00                	add    BYTE PTR [eax],al
+   13838:	0e                   	push   cs
+   13839:	00 07                	add    BYTE PTR [edi],al
+   1383b:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   13841:	06                   	push   es
+   13842:	00 00                	add    BYTE PTR [eax],al
+   13844:	06                   	push   es
+   13845:	00 0e                	add    BYTE PTR [esi],cl
+   13847:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   1384d:	06                   	push   es
+   1384e:	00 00                	add    BYTE PTR [eax],al
+   13850:	11 00                	adc    DWORD PTR [eax],eax
+   13852:	0e                   	push   cs
+   13853:	09 e1                	or     ecx,esp
+   13855:	8d 38                	lea    edi,[eax]
+   13857:	05 01 06 00 00       	add    eax,0x601
+   1385c:	07                   	pop    es
+   1385d:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   13860:	a1 e2 00 05 01       	mov    eax,ds:0x10500e2
+   13865:	06                   	push   es
+   13866:	00 00                	add    BYTE PTR [eax],al
+   13868:	11 00                	adc    DWORD PTR [eax],eax
+   1386a:	0c 09                	or     al,0x9
+   1386c:	a1 e2 00 05 01       	mov    eax,ds:0x10500e2
+   13871:	06                   	push   es
+   13872:	00 00                	add    BYTE PTR [eax],al
+   13874:	12 00                	adc    al,BYTE PTR [eax]
+   13876:	0c 09                	or     al,0x9
+   13878:	e1 8d                	loope  0x13807
+   1387a:	38 05 01 06 00 00    	cmp    BYTE PTR ds:0x601,al
+   13880:	35 6f 00 00 3a       	xor    eax,0x3a00006f
+   13885:	74 00                	je     0x13887
+   13887:	00 17                	add    BYTE PTR [edi],dl
+   13889:	00 0e                	add    BYTE PTR [esi],cl
+   1388b:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   13891:	00 00                	add    BYTE PTR [eax],al
+   13893:	00 10                	add    BYTE PTR [eax],dl
+   13895:	00 0e                	add    BYTE PTR [esi],cl
+   13897:	09 e1                	or     ecx,esp
+   13899:	65 30 05 01 06 00 00 	xor    BYTE PTR gs:0x601,al
+   138a0:	0f 00 0e             	str    WORD PTR [esi]
+   138a3:	09 e1                	or     ecx,esp
+   138a5:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   138aa:	00 00                	add    BYTE PTR [eax],al
+   138ac:	0e                   	push   cs
+   138ad:	00 00                	add    BYTE PTR [eax],al
+   138af:	09 e1                	or     ecx,esp
+   138b1:	a2 00 05 01 06       	mov    ds:0x6010500,al
+	...
+   138be:	00 00                	add    BYTE PTR [eax],al
+   138c0:	16                   	push   ss
+   138c1:	00 0e                	add    BYTE PTR [esi],cl
+   138c3:	09 a1 a2 00 05 01    	or     DWORD PTR [ecx+0x10500a2],esp
+   138c9:	00 00                	add    BYTE PTR [eax],al
+   138cb:	00 17                	add    BYTE PTR [edi],dl
+   138cd:	00 0e                	add    BYTE PTR [esi],cl
+   138cf:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   138d5:	00 00                	add    BYTE PTR [eax],al
+   138d7:	00 06                	add    BYTE PTR [esi],al
+   138d9:	00 0e                	add    BYTE PTR [esi],cl
+   138db:	09 a1 e2 00 05 01    	or     DWORD PTR [ecx+0x10500e2],esp
+   138e1:	00 00                	add    BYTE PTR [eax],al
+   138e3:	00 11                	add    BYTE PTR [ecx],dl
+   138e5:	00 0e                	add    BYTE PTR [esi],cl
+   138e7:	09 e1                	or     ecx,esp
+   138e9:	8d 38                	lea    edi,[eax]
+   138eb:	05 01 06 00 00       	add    eax,0x601
+   138f0:	06                   	push   es
+   138f1:	00 03                	add    BYTE PTR [ebx],al
+   138f3:	09 e1                	or     ecx,esp
+   138f5:	a2 00 05 01 06       	mov    ds:0x6010500,al
+   138fa:	00 00                	add    BYTE PTR [eax],al
+   138fc:	07                   	pop    es
+   138fd:	00 03                	add    BYTE PTR [ebx],al
+   138ff:	09 e1                	or     ecx,esp
+   13901:	8d 78 05             	lea    edi,[eax+0x5]
+   13904:	01 06                	add    DWORD PTR [esi],eax
+   13906:	00 00                	add    BYTE PTR [eax],al
+   13908:	07                   	pop    es
+   13909:	00 02                	add    BYTE PTR [edx],al
+   1390b:	09 a1 e2 00 03 00    	or     DWORD PTR [ecx+0x300e2],esp
+   13911:	00 00                	add    BYTE PTR [eax],al
+   13913:	00 11                	add    BYTE PTR [ecx],dl
+   13915:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   13918:	a1 e2 00 05 01       	mov    eax,ds:0x10500e2
+   1391d:	00 00                	add    BYTE PTR [eax],al
+   1391f:	00 12                	add    BYTE PTR [edx],dl
+   13921:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   13924:	e1 8d                	loope  0x138b3
+   13926:	38 05 01 06 00 00    	cmp    BYTE PTR ds:0x601,al
+   1392c:	02 00                	add    al,BYTE PTR [eax]
+   1392e:	05 09 a1 8d 14       	add    eax,0x148da109
+   13933:	03 01                	add    eax,DWORD PTR [ecx]
+   13935:	06                   	push   es
+   13936:	00 00                	add    BYTE PTR [eax],al
+   13938:	17                   	pop    ss
+   13939:	00 00                	add    BYTE PTR [eax],al
+   1393b:	09 e1                	or     ecx,esp
+   1393d:	e2 00                	loop   0x1393f
+   1393f:	05 01 00 00 00       	add    eax,0x1
+   13944:	10 00                	adc    BYTE PTR [eax],al
+   13946:	0e                   	push   cs
+   13947:	09 e1                	or     ecx,esp
+   13949:	05 30 05 01 06       	add    eax,0x6010530
+   1394e:	00 00                	add    BYTE PTR [eax],al
+   13950:	00 00                	add    BYTE PTR [eax],al
+   13952:	07                   	pop    es
+   13953:	09 e1                	or     ecx,esp
+   13955:	e2 00                	loop   0x13957
+   13957:	05 01 00 00 00       	add    eax,0x1
+   1395c:	1c 80                	sbb    al,0x80
+   1395e:	00 1c 81             	add    BYTE PTR [ecx+eax*4],bl
+   13961:	04 1d                	add    al,0x1d
+   13963:	82 08 1d             	or     BYTE PTR [eax],0x1d
+   13966:	83 0c 1b 84          	or     DWORD PTR [ebx+ebx*1],0xffffff84
+   1396a:	10 1b                	adc    BYTE PTR [ebx],bl
+   1396c:	85 14 ff             	test   DWORD PTR [edi+edi*8],edx
+   1396f:	ff 08                	dec    DWORD PTR [eax]
+   13971:	00 00                	add    BYTE PTR [eax],al
+   13973:	00 58 4d             	add    BYTE PTR [eax+0x4d],bl
+   13976:	01 00                	add    DWORD PTR [eax],eax
+   13978:	18 50 01             	sbb    BYTE PTR [eax+0x1],dl
+   1397b:	00 68 3f             	add    BYTE PTR [eax+0x3f],ch
+   1397e:	01 00                	add    DWORD PTR [eax],eax
+   13980:	20 3e                	and    BYTE PTR [esi],bh
+   13982:	01 00                	add    DWORD PTR [eax],eax
+   13984:	e8 39 01 00 68       	call   0x68013ac2
+   13989:	3c 01                	cmp    al,0x1
+   1398b:	00 b0 3b 01 00 70    	add    BYTE PTR [eax+0x7000013b],dh
+   13991:	51                   	push   ecx
+   13992:	01 00                	add    DWORD PTR [eax],eax
+   13994:	09 00                	or     DWORD PTR [eax],eax
+   13996:	00 00                	add    BYTE PTR [eax],al
+   13998:	58                   	pop    eax
+   13999:	4d                   	dec    ebp
+   1399a:	01 00                	add    DWORD PTR [eax],eax
+   1399c:	18 50 01             	sbb    BYTE PTR [eax+0x1],dl
+   1399f:	00 68 3f             	add    BYTE PTR [eax+0x3f],ch
+   139a2:	01 00                	add    DWORD PTR [eax],eax
+   139a4:	20 3e                	and    BYTE PTR [esi],bh
+   139a6:	01 00                	add    DWORD PTR [eax],eax
+   139a8:	a8 4d                	test   al,0x4d
+   139aa:	01 00                	add    DWORD PTR [eax],eax
+   139ac:	68 3c 01 00 b0       	push   0xb000013c
+   139b1:	3b 01                	cmp    eax,DWORD PTR [ecx]
+   139b3:	00 70 4f             	add    BYTE PTR [eax+0x4f],dh
+   139b6:	01 00                	add    DWORD PTR [eax],eax
+   139b8:	70 51                	jo     0x13a0b
+   139ba:	01 00                	add    DWORD PTR [eax],eax
+   139bc:	09 00                	or     DWORD PTR [eax],eax
+   139be:	00 00                	add    BYTE PTR [eax],al
+   139c0:	58                   	pop    eax
+   139c1:	4d                   	dec    ebp
+   139c2:	01 00                	add    DWORD PTR [eax],eax
+   139c4:	18 50 01             	sbb    BYTE PTR [eax+0x1],dl
+   139c7:	00 68 3f             	add    BYTE PTR [eax+0x3f],ch
+   139ca:	01 00                	add    DWORD PTR [eax],eax
+   139cc:	20 3e                	and    BYTE PTR [esi],bh
+   139ce:	01 00                	add    DWORD PTR [eax],eax
+   139d0:	90                   	nop
+   139d1:	4b                   	dec    ebx
+   139d2:	01 00                	add    DWORD PTR [eax],eax
+   139d4:	68 3c 01 00 b0       	push   0xb000013c
+   139d9:	3b 01                	cmp    eax,DWORD PTR [ecx]
+   139db:	00 70 4f             	add    BYTE PTR [eax+0x4f],dh
+   139de:	01 00                	add    DWORD PTR [eax],eax
+   139e0:	70 51                	jo     0x13a33
+   139e2:	01 00                	add    DWORD PTR [eax],eax
+   139e4:	00 00                	add    BYTE PTR [eax],al
+   139e6:	00 00                	add    BYTE PTR [eax],al
+   139e8:	ec                   	in     al,dx
+   139e9:	10 45 02             	adc    BYTE PTR [ebp+0x2],al
+   139ec:	ff                   	(bad)
+   139ed:	ff 70 00             	push   DWORD PTR [eax+0x0]
+   139f0:	c4 20                	les    esp,FWORD PTR [eax]
+   139f2:	17                   	pop    ss
+   139f3:	00 12                	add    BYTE PTR [edx],dl
+   139f5:	21 17                	and    DWORD PTR [edi],edx
+   139f7:	00 ec                	add    ah,ch
+   139f9:	22 17                	and    dl,BYTE PTR [edi]
+   139fb:	00 10                	add    BYTE PTR [eax],dl
+   139fd:	23 17                	and    edx,DWORD PTR [edi]
+   139ff:	00 00                	add    BYTE PTR [eax],al
+   13a01:	ff 17                	call   DWORD PTR [edi]
+   13a03:	00 00                	add    BYTE PTR [eax],al
+   13a05:	ff 17                	call   DWORD PTR [edi]
+   13a07:	00 00                	add    BYTE PTR [eax],al
+   13a09:	ff 17                	call   DWORD PTR [edi]
+   13a0b:	00 00                	add    BYTE PTR [eax],al
+   13a0d:	ff 17                	call   DWORD PTR [edi]
+   13a0f:	00 1a                	add    BYTE PTR [edx],bl
+   13a11:	00 05 02 03 c0 04    	add    BYTE PTR ds:0x4c00302,al
+   13a17:	02 1a                	add    bl,BYTE PTR [edx]
+   13a19:	00 05 02 03 80 04    	add    BYTE PTR ds:0x4800302,al
+   13a1f:	02 30                	add    dh,BYTE PTR [eax]
+   13a21:	1c 27                	sbb    al,0x27
+   13a23:	01 01                	add    DWORD PTR [ecx],eax
+   13a25:	1d 27 01 a6 1e       	sbb    eax,0x1ea60127
+   13a2a:	27                   	daa
+   13a2b:	01 90 1f 27 01 40    	add    DWORD PTR [eax+0x4001271f],edx
+   13a31:	1c 37                	sbb    al,0x37
+   13a33:	01 01                	add    DWORD PTR [ecx],eax
+   13a35:	1d 37 01 a6 1e       	sbb    eax,0x1ea60137
+   13a3a:	37                   	aaa
+   13a3b:	01 90 1f 37 01 10    	add    DWORD PTR [eax+0x1001371f],edx
+   13a41:	1c 47                	sbb    al,0x47
+   13a43:	01 01                	add    DWORD PTR [ecx],eax
+   13a45:	1d 47 01 17 1e       	sbb    eax,0x1e170147
+   13a4a:	47                   	inc    edi
+   13a4b:	01 90 1f 47 01 f0    	add    DWORD PTR [eax-0xffeb8e1],edx
+   13a51:	1c 67                	sbb    al,0x67
+   13a53:	01 11                	add    DWORD PTR [ecx],edx
+   13a55:	1d 67 01 11 1e       	sbb    eax,0x1e110167
+   13a5a:	67 01 41 1f          	add    DWORD PTR [bx+di+0x1f],eax
+   13a5e:	67 01 f0             	addr16 add eax,esi
+   13a61:	1c 77                	sbb    al,0x77
+   13a63:	01 11                	add    DWORD PTR [ecx],edx
+   13a65:	1d 77 01 11 1e       	sbb    eax,0x1e110177
+   13a6a:	77 01                	ja     0x13a6d
+   13a6c:	41                   	inc    ecx
+   13a6d:	1f                   	pop    ds
+   13a6e:	77 01                	ja     0x13a71
+   13a70:	f0 1c 87             	lock sbb al,0x87
+   13a73:	01 11                	add    DWORD PTR [ecx],edx
+   13a75:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   13a7a:	87 01                	xchg   DWORD PTR [ecx],eax
+   13a7c:	41                   	inc    ecx
+   13a7d:	1f                   	pop    ds
+   13a7e:	87 01                	xchg   DWORD PTR [ecx],eax
+   13a80:	40                   	inc    eax
+   13a81:	1c 97                	sbb    al,0x97
+   13a83:	01 10                	add    DWORD PTR [eax],edx
+   13a85:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   13a8a:	97                   	xchg   edi,eax
+   13a8b:	01 04 1f             	add    DWORD PTR [edi+ebx*1],eax
+   13a8e:	97                   	xchg   edi,eax
+   13a8f:	01 f0                	add    eax,esi
+   13a91:	1c a7                	sbb    al,0xa7
+   13a93:	01 11                	add    DWORD PTR [ecx],edx
+   13a95:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   13a9a:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13a9b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13a9e:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13a9f:	01 f0                	add    eax,esi
+   13aa1:	1c b7                	sbb    al,0xb7
+   13aa3:	01 11                	add    DWORD PTR [ecx],edx
+   13aa5:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   13aaa:	b7 01                	mov    bh,0x1
+   13aac:	41                   	inc    ecx
+   13aad:	1f                   	pop    ds
+   13aae:	b7 01                	mov    bh,0x1
+   13ab0:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   13ab3:	01 00                	add    DWORD PTR [eax],eax
+   13ab5:	1d d7 01 e0 1e       	sbb    eax,0x1ee001d7
+   13aba:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13abb:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13abe:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13abf:	01 f0                	add    eax,esi
+   13ac1:	1c e7                	sbb    al,0xe7
+   13ac3:	01 11                	add    DWORD PTR [ecx],edx
+   13ac5:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   13aca:	e7 01                	out    0x1,eax
+   13acc:	41                   	inc    ecx
+   13acd:	1f                   	pop    ds
+   13ace:	e7 01                	out    0x1,eax
+   13ad0:	20 1c 17             	and    BYTE PTR [edi+edx*1],bl
+   13ad3:	02 10                	add    dl,BYTE PTR [eax]
+   13ad5:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   13ada:	17                   	pop    ss
+   13adb:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   13ade:	17                   	pop    ss
+   13adf:	02 4a 00             	add    cl,BYTE PTR [edx+0x0]
+   13ae2:	05 02 10 a0 04       	add    eax,0x4a01002
+   13ae7:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   13aea:	05 02 35 f1 04       	add    eax,0x4f13502
+   13aef:	02 09                	add    cl,BYTE PTR [ecx]
+   13af1:	00 05 02 03 e0 04    	add    BYTE PTR ds:0x4e00302,al
+   13af7:	02 0a                	add    cl,BYTE PTR [edx]
+   13af9:	00 05 02 70 77 04    	add    BYTE PTR ds:0x4777002,al
+   13aff:	02 4a 00             	add    cl,BYTE PTR [edx+0x0]
+   13b02:	05 02 10 20 04       	add    eax,0x4201002
+   13b07:	02 10                	add    dl,BYTE PTR [eax]
+   13b09:	00 05 02 20 00 04    	add    BYTE PTR ds:0x4002002,al
+   13b0f:	02 38                	add    bh,BYTE PTR [eax]
+   13b11:	00 05 02 09 79 04    	add    BYTE PTR ds:0x4790902,al
+   13b17:	02 00                	add    al,BYTE PTR [eax]
+   13b19:	00 c5                	add    ch,al
+   13b1b:	05 82 39 c4 05       	add    eax,0x5c43982
+   13b20:	37                   	aaa
+   13b21:	00 05 02 15 fe 04    	add    BYTE PTR ds:0x4fe1502,al
+   13b27:	02 30                	add    dh,BYTE PTR [eax]
+   13b29:	00 05 02 00 90 04    	add    BYTE PTR ds:0x4900002,al
+   13b2f:	02 01                	add    al,BYTE PTR [ecx]
+   13b31:	00 a5 05 1f 00 a4    	add    BYTE PTR [ebp-0x5bffe0fb],ah
+   13b37:	05 35 00 05 02       	add    eax,0x2050035
+   13b3c:	aa                   	stos   BYTE PTR es:[edi],al
+   13b3d:	8d 04 02             	lea    eax,[edx+eax*1]
+   13b40:	6b 00 05             	imul   eax,DWORD PTR [eax],0x5
+   13b43:	02 90 a3 04 02 6b    	add    dl,BYTE PTR [eax+0x6b0204a3]
+   13b49:	00 05 02 90 a3 04    	add    BYTE PTR ds:0x4a39002,al
+   13b4f:	02 6c 00 05          	add    ch,BYTE PTR [eax+eax*1+0x5]
+   13b53:	02 9e 0c 04 02 6d    	add    bl,BYTE PTR [esi+0x6d02040c]
+   13b59:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   13b5f:	02 08                	add    cl,BYTE PTR [eax]
+   13b61:	00 05 02 8c 6a 04    	add    BYTE PTR ds:0x46a8c02,al
+   13b67:	02 76 00             	add    dh,BYTE PTR [esi+0x0]
+   13b6a:	05 02 00 f0 04       	add    eax,0x4f00002
+   13b6f:	02 0e                	add    cl,BYTE PTR [esi]
+   13b71:	00 05 02 c0 65 04    	add    BYTE PTR ds:0x465c002,al
+   13b77:	02 33                	add    dh,BYTE PTR [ebx]
+   13b79:	00 05 02 80 85 04    	add    BYTE PTR ds:0x4858002,al
+   13b7f:	02 69 00             	add    ch,BYTE PTR [ecx+0x0]
+   13b82:	05 02 a8 fd 04       	add    eax,0x4fda802
+   13b87:	02 68 00             	add    ch,BYTE PTR [eax+0x0]
+   13b8a:	05 02 00 00 04       	add    eax,0x4000002
+   13b8f:	02 03                	add    al,BYTE PTR [ebx]
+   13b91:	00 05 02 02 00 04    	add    BYTE PTR ds:0x4000202,al
+   13b97:	02 69 00             	add    ch,BYTE PTR [ecx+0x0]
+   13b9a:	05 02 00 00 04       	add    eax,0x4000002
+   13b9f:	02 68 00             	add    ch,BYTE PTR [eax+0x0]
+   13ba2:	05 02 01 00 04       	add    eax,0x4000102
+   13ba7:	02 2e                	add    ch,BYTE PTR [esi]
+   13ba9:	00 05 02 0e 29 04    	add    BYTE PTR ds:0x4290e02,al
+   13baf:	02 f1                	add    dh,cl
+   13bb1:	14 d0                	adc    al,0xd0
+   13bb3:	20 ff                	and    bh,bh
+   13bb5:	ff 2c 00             	jmp    FWORD PTR [eax+eax*1]
+   13bb8:	40                   	inc    eax
+   13bb9:	1c 67                	sbb    al,0x67
+   13bbb:	01 10                	add    DWORD PTR [eax],edx
+   13bbd:	1d 67 01 21 1e       	sbb    eax,0x1e210167
+   13bc2:	67 01 03             	add    DWORD PTR [bp+di],eax
+   13bc5:	1f                   	pop    ds
+   13bc6:	67 01 10             	add    DWORD PTR [bx+si],edx
+   13bc9:	1c 77                	sbb    al,0x77
+   13bcb:	01 01                	add    DWORD PTR [ecx],eax
+   13bcd:	1d 77 01 17 1e       	sbb    eax,0x1e170177
+   13bd2:	77 01                	ja     0x13bd5
+   13bd4:	91                   	xchg   ecx,eax
+   13bd5:	1f                   	pop    ds
+   13bd6:	77 01                	ja     0x13bd9
+   13bd8:	f0 1c 87             	lock sbb al,0x87
+   13bdb:	01 01                	add    DWORD PTR [ecx],eax
+   13bdd:	1d 87 01 f0 1e       	sbb    eax,0x1ef00187
+   13be2:	87 01                	xchg   DWORD PTR [ecx],eax
+   13be4:	40                   	inc    eax
+   13be5:	1f                   	pop    ds
+   13be6:	87 01                	xchg   DWORD PTR [ecx],eax
+   13be8:	30 1c 97             	xor    BYTE PTR [edi+edx*4],bl
+   13beb:	01 10                	add    DWORD PTR [eax],edx
+   13bed:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   13bf2:	97                   	xchg   edi,eax
+   13bf3:	01 03                	add    DWORD PTR [ebx],eax
+   13bf5:	1f                   	pop    ds
+   13bf6:	97                   	xchg   edi,eax
+   13bf7:	01 f0                	add    eax,esi
+   13bf9:	1c a7                	sbb    al,0xa7
+   13bfb:	01 01                	add    DWORD PTR [ecx],eax
+   13bfd:	1d a7 01 f0 1e       	sbb    eax,0x1ef001a7
+   13c02:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13c03:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13c06:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13c07:	01 f0                	add    eax,esi
+   13c09:	1c d7                	sbb    al,0xd7
+   13c0b:	01 01                	add    DWORD PTR [ecx],eax
+   13c0d:	1d d7 01 f0 1e       	sbb    eax,0x1ef001d7
+   13c12:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13c13:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13c16:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13c17:	01 f0                	add    eax,esi
+   13c19:	1c e7                	sbb    al,0xe7
+   13c1b:	01 01                	add    DWORD PTR [ecx],eax
+   13c1d:	1d e7 01 f0 1e       	sbb    eax,0x1ef001e7
+   13c22:	e7 01                	out    0x1,eax
+   13c24:	40                   	inc    eax
+   13c25:	1f                   	pop    ds
+   13c26:	e7 01                	out    0x1,eax
+   13c28:	f0 1c f7             	lock sbb al,0xf7
+   13c2b:	01 01                	add    DWORD PTR [ecx],eax
+   13c2d:	1d f7 01 f0 1e       	sbb    eax,0x1ef001f7
+   13c32:	f7 01 40 1f f7 01    	test   DWORD PTR [ecx],0x1f71f40
+   13c38:	f0 1c 17             	lock sbb al,0x17
+   13c3b:	02 01                	add    al,BYTE PTR [ecx]
+   13c3d:	1d 17 02 f0 1e       	sbb    eax,0x1ef00217
+   13c42:	17                   	pop    ss
+   13c43:	02 40 1f             	add    al,BYTE PTR [eax+0x1f]
+   13c46:	17                   	pop    ss
+   13c47:	02 f0                	add    dh,al
+   13c49:	1c 67                	sbb    al,0x67
+   13c4b:	02 01                	add    al,BYTE PTR [ecx]
+   13c4d:	1d 67 02 f0 1e       	sbb    eax,0x1ef00267
+   13c52:	67 02 40 1f          	add    al,BYTE PTR [bx+si+0x1f]
+   13c56:	67 02 f0             	addr16 add dh,al
+   13c59:	1c 77                	sbb    al,0x77
+   13c5b:	02 01                	add    al,BYTE PTR [ecx]
+   13c5d:	1d 77 02 f0 1e       	sbb    eax,0x1ef00277
+   13c62:	77 02                	ja     0x13c66
+   13c64:	40                   	inc    eax
+   13c65:	1f                   	pop    ds
+   13c66:	77 02                	ja     0x13c6a
+   13c68:	ec                   	in     al,dx
+   13c69:	10 97 08 ff ff 6c    	adc    BYTE PTR [edi+0x6cffff08],dl
+   13c6f:	00 68 20             	add    BYTE PTR [eax+0x20],ch
+   13c72:	17                   	pop    ss
+   13c73:	00 12                	add    BYTE PTR [edx],dl
+   13c75:	21 17                	and    DWORD PTR [edi],edx
+   13c77:	00 ec                	add    ah,ch
+   13c79:	22 17                	and    dl,BYTE PTR [edi]
+   13c7b:	00 10                	add    BYTE PTR [eax],dl
+   13c7d:	23 17                	and    edx,DWORD PTR [edi]
+   13c7f:	00 00                	add    BYTE PTR [eax],al
+   13c81:	ff 17                	call   DWORD PTR [edi]
+   13c83:	00 00                	add    BYTE PTR [eax],al
+   13c85:	ff 17                	call   DWORD PTR [edi]
+   13c87:	00 00                	add    BYTE PTR [eax],al
+   13c89:	ff 17                	call   DWORD PTR [edi]
+   13c8b:	00 00                	add    BYTE PTR [eax],al
+   13c8d:	ff 17                	call   DWORD PTR [edi]
+   13c8f:	00 00                	add    BYTE PTR [eax],al
+   13c91:	1c 17                	sbb    al,0x17
+   13c93:	01 00                	add    DWORD PTR [eax],eax
+   13c95:	1d 17 01 13 1e       	sbb    eax,0x1e130117
+   13c9a:	17                   	pop    ss
+   13c9b:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13c9e:	17                   	pop    ss
+   13c9f:	01 50 1c             	add    DWORD PTR [eax+0x1c],edx
+   13ca2:	27                   	daa
+   13ca3:	01 01                	add    DWORD PTR [ecx],eax
+   13ca5:	1d 27 01 a6 1e       	sbb    eax,0x1ea60127
+   13caa:	27                   	daa
+   13cab:	01 90 1f 27 01 10    	add    DWORD PTR [eax+0x1001271f],edx
+   13cb1:	1c 47                	sbb    al,0x47
+   13cb3:	01 40 1d             	add    DWORD PTR [eax+0x1d],eax
+   13cb6:	47                   	inc    edi
+   13cb7:	01 01                	add    DWORD PTR [ecx],eax
+   13cb9:	1e                   	push   ds
+   13cba:	47                   	inc    edi
+   13cbb:	01 01                	add    DWORD PTR [ecx],eax
+   13cbd:	1f                   	pop    ds
+   13cbe:	47                   	inc    edi
+   13cbf:	01 12                	add    DWORD PTR [edx],edx
+   13cc1:	1c 57                	sbb    al,0x57
+   13cc3:	01 10                	add    DWORD PTR [eax],edx
+   13cc5:	1d 57 01 01 1e       	sbb    eax,0x1e010157
+   13cca:	57                   	push   edi
+   13ccb:	01 01                	add    DWORD PTR [ecx],eax
+   13ccd:	1f                   	pop    ds
+   13cce:	57                   	push   edi
+   13ccf:	01 11                	add    DWORD PTR [ecx],edx
+   13cd1:	1c 67                	sbb    al,0x67
+   13cd3:	01 60 1d             	add    DWORD PTR [eax+0x1d],esp
+   13cd6:	67 01 01             	add    DWORD PTR [bx+di],eax
+   13cd9:	1e                   	push   ds
+   13cda:	67 01 01             	add    DWORD PTR [bx+di],eax
+   13cdd:	1f                   	pop    ds
+   13cde:	67 01 14             	add    DWORD PTR [si],edx
+   13ce1:	1c 77                	sbb    al,0x77
+   13ce3:	01 20                	add    DWORD PTR [eax],esp
+   13ce5:	1d 77 01 01 1e       	sbb    eax,0x1e010177
+   13cea:	77 01                	ja     0x13ced
+   13cec:	01 1f                	add    DWORD PTR [edi],ebx
+   13cee:	77 01                	ja     0x13cf1
+   13cf0:	30 1c 87             	xor    BYTE PTR [edi+eax*4],bl
+   13cf3:	01 90 1d 87 01 a1    	add    DWORD PTR [eax-0x5efe78e3],edx
+   13cf9:	1e                   	push   ds
+   13cfa:	87 01                	xchg   DWORD PTR [ecx],eax
+   13cfc:	01 1f                	add    DWORD PTR [edi],ebx
+   13cfe:	87 01                	xchg   DWORD PTR [ecx],eax
+   13d00:	3f                   	aas
+   13d01:	71 19                	jno    0x13d1c
+   13d03:	00 90 1d 97 01 a1    	add    BYTE PTR [eax-0x5efe68e3],dl
+   13d09:	1e                   	push   ds
+   13d0a:	97                   	xchg   edi,eax
+   13d0b:	01 02                	add    DWORD PTR [edx],eax
+   13d0d:	1f                   	pop    ds
+   13d0e:	97                   	xchg   edi,eax
+   13d0f:	01 40 1c             	add    DWORD PTR [eax+0x1c],eax
+   13d12:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13d13:	01 30                	add    DWORD PTR [eax],esi
+   13d15:	1d a7 01 81 1e       	sbb    eax,0x1e8101a7
+   13d1a:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13d1b:	01 01                	add    DWORD PTR [ecx],eax
+   13d1d:	1f                   	pop    ds
+   13d1e:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13d1f:	01 20                	add    DWORD PTR [eax],esp
+   13d21:	1c b7                	sbb    al,0xb7
+   13d23:	01 40 1d             	add    DWORD PTR [eax+0x1d],eax
+   13d26:	b7 01                	mov    bh,0x1
+   13d28:	21 1e                	and    DWORD PTR [esi],ebx
+   13d2a:	b7 01                	mov    bh,0x1
+   13d2c:	02 1f                	add    bl,BYTE PTR [edi]
+   13d2e:	b7 01                	mov    bh,0x1
+   13d30:	f0 1c c7             	lock sbb al,0xc7
+   13d33:	01 11                	add    DWORD PTR [ecx],edx
+   13d35:	1d c7 01 11 1e       	sbb    eax,0x1e1101c7
+   13d3a:	c7 01 41 1f c7 01    	mov    DWORD PTR [ecx],0x1c71f41
+   13d40:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   13d43:	01 d6                	add    esi,edx
+   13d45:	1d d7 01 25 1e       	sbb    eax,0x1e2501d7
+   13d4a:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13d4b:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13d4e:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13d4f:	01 f0                	add    eax,esi
+   13d51:	1c e7                	sbb    al,0xe7
+   13d53:	01 11                	add    DWORD PTR [ecx],edx
+   13d55:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   13d5a:	e7 01                	out    0x1,eax
+   13d5c:	41                   	inc    ecx
+   13d5d:	1f                   	pop    ds
+   13d5e:	e7 01                	out    0x1,eax
+   13d60:	f0 1c f7             	lock sbb al,0xf7
+   13d63:	01 11                	add    DWORD PTR [ecx],edx
+   13d65:	1d f7 01 11 1e       	sbb    eax,0x1e1101f7
+   13d6a:	f7 01 41 1f f7 01    	test   DWORD PTR [ecx],0x1f71f41
+   13d70:	3b 00                	cmp    eax,DWORD PTR [eax]
+   13d72:	05 02 80 00 04       	add    eax,0x4008002
+   13d77:	02 39                	add    bh,BYTE PTR [ecx]
+   13d79:	00 05 02 31 40 04    	add    BYTE PTR ds:0x4403102,al
+   13d7f:	02 13                	add    dl,BYTE PTR [ebx]
+   13d81:	00 05 02 53 00 04    	add    BYTE PTR ds:0x4005302,al
+   13d87:	02 30                	add    dh,BYTE PTR [eax]
+   13d89:	00 05 02 d1 92 04    	add    BYTE PTR ds:0x492d102,al
+   13d8f:	02 21                	add    ah,BYTE PTR [ecx]
+   13d91:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   13d97:	02 23                	add    ah,BYTE PTR [ebx]
+   13d99:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   13d9f:	02 25 00 05 02 00    	add    ah,BYTE PTR ds:0x20500
+   13da5:	00 04 02             	add    BYTE PTR [edx+eax*1],al
+   13da8:	27                   	daa
+   13da9:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   13daf:	02 29                	add    ch,BYTE PTR [ecx]
+   13db1:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   13db7:	02 2a                	add    ch,BYTE PTR [edx]
+   13db9:	00 05 02 40 16 04    	add    BYTE PTR ds:0x4164002,al
+   13dbf:	02 2b                	add    ch,BYTE PTR [ebx]
+   13dc1:	00 05 02 40 16 04    	add    BYTE PTR ds:0x4164002,al
+   13dc7:	02 21                	add    ah,BYTE PTR [ecx]
+   13dc9:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   13dcf:	02 23                	add    ah,BYTE PTR [ebx]
+   13dd1:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   13dd7:	02 25 00 05 02 00    	add    ah,BYTE PTR ds:0x20500
+   13ddd:	0c 04                	or     al,0x4
+   13ddf:	02 27                	add    ah,BYTE PTR [edi]
+   13de1:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   13de7:	02 29                	add    ch,BYTE PTR [ecx]
+   13de9:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   13def:	02 2a                	add    ch,BYTE PTR [edx]
+   13df1:	00 05 02 41 16 04    	add    BYTE PTR ds:0x4164102,al
+   13df7:	02 2b                	add    ch,BYTE PTR [ebx]
+   13df9:	00 05 02 41 16 04    	add    BYTE PTR ds:0x4164102,al
+   13dff:	02 30                	add    dh,BYTE PTR [eax]
+   13e01:	00 05 02 51 92 04    	add    BYTE PTR ds:0x4925102,al
+   13e07:	02 2a                	add    ch,BYTE PTR [edx]
+   13e09:	00 05 02 49 16 04    	add    BYTE PTR ds:0x4164902,al
+   13e0f:	02 2b                	add    ch,BYTE PTR [ebx]
+   13e11:	00 05 02 49 16 04    	add    BYTE PTR ds:0x4164902,al
+   13e17:	02 0c 00             	add    cl,BYTE PTR [eax+eax*1]
+   13e1a:	05 02 06 3f 04       	add    eax,0x43f0602
+   13e1f:	02 ec                	add    ch,ah
+   13e21:	10 74 02 ff          	adc    BYTE PTR [edx+eax*1-0x1],dh
+   13e25:	ff 50 00             	call   DWORD PTR [eax+0x0]
+   13e28:	f6 20                	mul    BYTE PTR [eax]
+   13e2a:	17                   	pop    ss
+   13e2b:	00 10                	add    BYTE PTR [eax],dl
+   13e2d:	21 17                	and    DWORD PTR [edi],edx
+   13e2f:	00 ec                	add    ah,ch
+   13e31:	22 17                	and    dl,BYTE PTR [edi]
+   13e33:	00 10                	add    BYTE PTR [eax],dl
+   13e35:	23 17                	and    edx,DWORD PTR [edi]
+   13e37:	00 00                	add    BYTE PTR [eax],al
+   13e39:	ff 17                	call   DWORD PTR [edi]
+   13e3b:	00 00                	add    BYTE PTR [eax],al
+   13e3d:	ff 17                	call   DWORD PTR [edi]
+   13e3f:	00 00                	add    BYTE PTR [eax],al
+   13e41:	ff 17                	call   DWORD PTR [edi]
+   13e43:	00 00                	add    BYTE PTR [eax],al
+   13e45:	ff 17                	call   DWORD PTR [edi]
+   13e47:	00 00                	add    BYTE PTR [eax],al
+   13e49:	1c 27                	sbb    al,0x27
+   13e4b:	01 00                	add    DWORD PTR [eax],eax
+   13e4d:	1d 27 01 00 1e       	sbb    eax,0x1e000127
+   13e52:	27                   	daa
+   13e53:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13e56:	27                   	daa
+   13e57:	01 f0                	add    eax,esi
+   13e59:	1c 37                	sbb    al,0x37
+   13e5b:	01 11                	add    DWORD PTR [ecx],edx
+   13e5d:	1d 37 01 11 1e       	sbb    eax,0x1e110137
+   13e62:	37                   	aaa
+   13e63:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13e66:	37                   	aaa
+   13e67:	01 f0                	add    eax,esi
+   13e69:	1c 47                	sbb    al,0x47
+   13e6b:	01 11                	add    DWORD PTR [ecx],edx
+   13e6d:	1d 47 01 11 1e       	sbb    eax,0x1e110147
+   13e72:	47                   	inc    edi
+   13e73:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13e76:	47                   	inc    edi
+   13e77:	01 f0                	add    eax,esi
+   13e79:	1c 57                	sbb    al,0x57
+   13e7b:	01 11                	add    DWORD PTR [ecx],edx
+   13e7d:	1d 57 01 11 1e       	sbb    eax,0x1e110157
+   13e82:	57                   	push   edi
+   13e83:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13e86:	57                   	push   edi
+   13e87:	01 f0                	add    eax,esi
+   13e89:	1c 67                	sbb    al,0x67
+   13e8b:	01 11                	add    DWORD PTR [ecx],edx
+   13e8d:	1d 67 01 11 1e       	sbb    eax,0x1e110167
+   13e92:	67 01 41 1f          	add    DWORD PTR [bx+di+0x1f],eax
+   13e96:	67 01 f0             	addr16 add eax,esi
+   13e99:	1c 77                	sbb    al,0x77
+   13e9b:	01 11                	add    DWORD PTR [ecx],edx
+   13e9d:	1d 77 01 11 1e       	sbb    eax,0x1e110177
+   13ea2:	77 01                	ja     0x13ea5
+   13ea4:	41                   	inc    ecx
+   13ea5:	1f                   	pop    ds
+   13ea6:	77 01                	ja     0x13ea9
+   13ea8:	f0 1c 87             	lock sbb al,0x87
+   13eab:	01 11                	add    DWORD PTR [ecx],edx
+   13ead:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   13eb2:	87 01                	xchg   DWORD PTR [ecx],eax
+   13eb4:	41                   	inc    ecx
+   13eb5:	1f                   	pop    ds
+   13eb6:	87 01                	xchg   DWORD PTR [ecx],eax
+   13eb8:	20 1c 97             	and    BYTE PTR [edi+edx*4],bl
+   13ebb:	01 10                	add    DWORD PTR [eax],edx
+   13ebd:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   13ec2:	97                   	xchg   edi,eax
+   13ec3:	01 04 1f             	add    DWORD PTR [edi+ebx*1],eax
+   13ec6:	97                   	xchg   edi,eax
+   13ec7:	01 f0                	add    eax,esi
+   13ec9:	1c a7                	sbb    al,0xa7
+   13ecb:	01 11                	add    DWORD PTR [ecx],edx
+   13ecd:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   13ed2:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13ed3:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13ed6:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   13ed7:	01 f0                	add    eax,esi
+   13ed9:	1c b7                	sbb    al,0xb7
+   13edb:	01 11                	add    DWORD PTR [ecx],edx
+   13edd:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   13ee2:	b7 01                	mov    bh,0x1
+   13ee4:	41                   	inc    ecx
+   13ee5:	1f                   	pop    ds
+   13ee6:	b7 01                	mov    bh,0x1
+   13ee8:	05 1c d7 01 1b       	add    eax,0x1b01d71c
+   13eed:	1d d7 01 45 1e       	sbb    eax,0x1e4501d7
+   13ef2:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13ef3:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   13ef6:	d7                   	xlat   BYTE PTR ds:[ebx]
+   13ef7:	01 f0                	add    eax,esi
+   13ef9:	1c e7                	sbb    al,0xe7
+   13efb:	01 11                	add    DWORD PTR [ecx],edx
+   13efd:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   13f02:	e7 01                	out    0x1,eax
+   13f04:	41                   	inc    ecx
+   13f05:	1f                   	pop    ds
+   13f06:	e7 01                	out    0x1,eax
+   13f08:	f0 1c f7             	lock sbb al,0xf7
+   13f0b:	01 11                	add    DWORD PTR [ecx],edx
+   13f0d:	1d f7 01 11 1e       	sbb    eax,0x1e1101f7
+   13f12:	f7 01 41 1f f7 01    	test   DWORD PTR [ecx],0x1f71f41
+   13f18:	10 1c 17             	adc    BYTE PTR [edi+edx*1],bl
+   13f1b:	02 10                	add    dl,BYTE PTR [eax]
+   13f1d:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   13f22:	17                   	pop    ss
+   13f23:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   13f26:	17                   	pop    ss
+   13f27:	02 45 00             	add    al,BYTE PTR [ebp+0x0]
+   13f2a:	05 02 89 52 04       	add    eax,0x4528902
+   13f2f:	02 6f 00             	add    ch,BYTE PTR [edi+0x0]
+   13f32:	05 02 0b 2c 04       	add    eax,0x42c0b02
+   13f37:	02 35 00 05 02 68    	add    dh,BYTE PTR ds:0x68020500
+   13f3d:	89 04 02             	mov    DWORD PTR [edx+eax*1],eax
+   13f40:	01 00                	add    DWORD PTR [eax],eax
+   13f42:	b5 05                	mov    ch,0x5
+   13f44:	40                   	inc    eax
+   13f45:	85 b4 05 00 00 85 05 	test   DWORD PTR [ebp+eax*1+0x5850000],esi
+   13f4c:	88 38                	mov    BYTE PTR [eax],bh
+   13f4e:	84 05 00 00 85 05    	test   BYTE PTR ds:0x5850000,al
+   13f54:	88 38                	mov    BYTE PTR [eax],bh
+   13f56:	84 05 4a 00 05 02    	test   BYTE PTR ds:0x205004a,al
+   13f5c:	1b 20                	sbb    esp,DWORD PTR [eax]
+   13f5e:	04 02                	add    al,0x2
+   13f60:	4a                   	dec    edx
+   13f61:	00 05 02 1b 20 04    	add    BYTE PTR ds:0x4201b02,al
+   13f67:	02 ec                	add    ch,ah
+   13f69:	10 01                	adc    BYTE PTR [ecx],al
+   13f6b:	07                   	pop    es
+   13f6c:	ff                   	(bad)
+   13f6d:	ff 08                	dec    DWORD PTR [eax]
+   13f6f:	03 f4                	add    esi,esp
+   13f71:	20 17                	and    BYTE PTR [edi],dl
+   13f73:	00 10                	add    BYTE PTR [eax],dl
+   13f75:	21 17                	and    DWORD PTR [edi],edx
+   13f77:	00 ec                	add    ah,ch
+   13f79:	22 17                	and    dl,BYTE PTR [edi]
+   13f7b:	00 10                	add    BYTE PTR [eax],dl
+   13f7d:	23 17                	and    edx,DWORD PTR [edi]
+   13f7f:	00 00                	add    BYTE PTR [eax],al
+   13f81:	ff 17                	call   DWORD PTR [edi]
+   13f83:	00 00                	add    BYTE PTR [eax],al
+   13f85:	ff 17                	call   DWORD PTR [edi]
+   13f87:	00 00                	add    BYTE PTR [eax],al
+   13f89:	ff 17                	call   DWORD PTR [edi]
+   13f8b:	00 00                	add    BYTE PTR [eax],al
+   13f8d:	ff 17                	call   DWORD PTR [edi]
+   13f8f:	00 f0                	add    al,dh
+   13f91:	1c 37                	sbb    al,0x37
+   13f93:	01 11                	add    DWORD PTR [ecx],edx
+   13f95:	1d 37 01 11 1e       	sbb    eax,0x1e110137
+   13f9a:	37                   	aaa
+   13f9b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13f9e:	37                   	aaa
+   13f9f:	01 f0                	add    eax,esi
+   13fa1:	1c 47                	sbb    al,0x47
+   13fa3:	01 11                	add    DWORD PTR [ecx],edx
+   13fa5:	1d 47 01 11 1e       	sbb    eax,0x1e110147
+   13faa:	47                   	inc    edi
+   13fab:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13fae:	47                   	inc    edi
+   13faf:	01 f0                	add    eax,esi
+   13fb1:	1c 57                	sbb    al,0x57
+   13fb3:	01 11                	add    DWORD PTR [ecx],edx
+   13fb5:	1d 57 01 11 1e       	sbb    eax,0x1e110157
+   13fba:	57                   	push   edi
+   13fbb:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   13fbe:	57                   	push   edi
+   13fbf:	01 f0                	add    eax,esi
+   13fc1:	1c 67                	sbb    al,0x67
+   13fc3:	01 11                	add    DWORD PTR [ecx],edx
+   13fc5:	1d 67 01 11 1e       	sbb    eax,0x1e110167
+   13fca:	67 01 41 1f          	add    DWORD PTR [bx+di+0x1f],eax
+   13fce:	67 01 10             	add    DWORD PTR [bx+si],edx
+   13fd1:	1c 77                	sbb    al,0x77
+   13fd3:	01 01                	add    DWORD PTR [ecx],eax
+   13fd5:	1d 77 01 17 1e       	sbb    eax,0x1e170177
+   13fda:	77 01                	ja     0x13fdd
+   13fdc:	90                   	nop
+   13fdd:	1f                   	pop    ds
+   13fde:	77 01                	ja     0x13fe1
+   13fe0:	f0 1c 87             	lock sbb al,0x87
+   13fe3:	01 11                	add    DWORD PTR [ecx],edx
+   13fe5:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   13fea:	87 01                	xchg   DWORD PTR [ecx],eax
+   13fec:	41                   	inc    ecx
+   13fed:	1f                   	pop    ds
+   13fee:	87 01                	xchg   DWORD PTR [ecx],eax
+   13ff0:	40                   	inc    eax
+   13ff1:	1c 97                	sbb    al,0x97
+   13ff3:	01 10                	add    DWORD PTR [eax],edx
+   13ff5:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   13ffa:	97                   	xchg   edi,eax
+   13ffb:	01 04 1f             	add    DWORD PTR [edi+ebx*1],eax
+   13ffe:	97                   	xchg   edi,eax
+   13fff:	01 f0                	add    eax,esi
+   14001:	1c a7                	sbb    al,0xa7
+   14003:	01 11                	add    DWORD PTR [ecx],edx
+   14005:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   1400a:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   1400b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   1400e:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   1400f:	01 f0                	add    eax,esi
+   14011:	1c b7                	sbb    al,0xb7
+   14013:	01 11                	add    DWORD PTR [ecx],edx
+   14015:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   1401a:	b7 01                	mov    bh,0x1
+   1401c:	41                   	inc    ecx
+   1401d:	1f                   	pop    ds
+   1401e:	b7 01                	mov    bh,0x1
+   14020:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   14023:	01 00                	add    DWORD PTR [eax],eax
+   14025:	1d d7 01 60 1e       	sbb    eax,0x1e6001d7
+   1402a:	d7                   	xlat   BYTE PTR ds:[ebx]
+   1402b:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   1402e:	d7                   	xlat   BYTE PTR ds:[ebx]
+   1402f:	01 f0                	add    eax,esi
+   14031:	1c e7                	sbb    al,0xe7
+   14033:	01 11                	add    DWORD PTR [ecx],edx
+   14035:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   1403a:	e7 01                	out    0x1,eax
+   1403c:	41                   	inc    ecx
+   1403d:	1f                   	pop    ds
+   1403e:	e7 01                	out    0x1,eax
+   14040:	f0 1c f7             	lock sbb al,0xf7
+   14043:	01 11                	add    DWORD PTR [ecx],edx
+   14045:	1d f7 01 11 1e       	sbb    eax,0x1e1101f7
+   1404a:	f7 01 41 1f f7 01    	test   DWORD PTR [ecx],0x1f71f41
+   14050:	20 1c 17             	and    BYTE PTR [edi+edx*1],bl
+   14053:	02 10                	add    dl,BYTE PTR [eax]
+   14055:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   1405a:	17                   	pop    ss
+   1405b:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   1405e:	17                   	pop    ss
+   1405f:	02 f0                	add    dh,al
+   14061:	1c 97                	sbb    al,0x97
+   14063:	02 11                	add    dl,BYTE PTR [ecx]
+   14065:	1d 97 02 11 1e       	sbb    eax,0x1e110297
+   1406a:	97                   	xchg   edi,eax
+   1406b:	02 41 1f             	add    al,BYTE PTR [ecx+0x1f]
+   1406e:	97                   	xchg   edi,eax
+   1406f:	02 45 00             	add    al,BYTE PTR [ebp+0x0]
+   14072:	05 02 89 52 04       	add    eax,0x4528902
+   14077:	02 4a 00             	add    cl,BYTE PTR [edx+0x0]
+   1407a:	05 02 1b 20 04       	add    eax,0x4201b02
+   1407f:	02 10                	add    dl,BYTE PTR [eax]
+   14081:	00 b5 05 1d 5c b4    	add    BYTE PTR [ebp-0x4ba3e2fb],dh
+   14087:	05 6f 00 05 02       	add    eax,0x205006f
+   1408c:	8b 0f                	mov    ecx,DWORD PTR [edi]
+   1408e:	04 02                	add    al,0x2
+   14090:	3c 00                	cmp    al,0x0
+   14092:	05 02 54 f2 04       	add    eax,0x4f25402
+   14097:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   1409a:	05 02 14 f2 04       	add    eax,0x4f21402
+   1409f:	02 30                	add    dh,BYTE PTR [eax]
+   140a1:	00 05 02 00 90 04    	add    BYTE PTR ds:0x4900002,al
+   140a7:	02 37                	add    dh,BYTE PTR [edi]
+   140a9:	00 05 02 15 fe 04    	add    BYTE PTR ds:0x4fe1502,al
+   140af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   140b2:	05 02 10 00 04       	add    eax,0x4001002
+   140b7:	02 26                	add    ah,BYTE PTR [esi]
+   140b9:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   140bf:	02 28                	add    ch,BYTE PTR [eax]
+   140c1:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   140c7:	02 29                	add    ch,BYTE PTR [ecx]
+   140c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   140cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   140d2:	05 02 10 00 04       	add    eax,0x4001002
+   140d7:	02 26                	add    ah,BYTE PTR [esi]
+   140d9:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   140df:	02 28                	add    ch,BYTE PTR [eax]
+   140e1:	00 05 02 cf 00 04    	add    BYTE PTR ds:0x400cf02,al
+   140e7:	02 29                	add    ch,BYTE PTR [ecx]
+   140e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   140ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   140f2:	05 02 10 00 04       	add    eax,0x4001002
+   140f7:	02 26                	add    ah,BYTE PTR [esi]
+   140f9:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   140ff:	02 28                	add    ch,BYTE PTR [eax]
+   14101:	00 05 02 48 55 04    	add    BYTE PTR ds:0x4554802,al
+   14107:	02 29                	add    ch,BYTE PTR [ecx]
+   14109:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1410f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14112:	05 02 10 00 04       	add    eax,0x4001002
+   14117:	02 26                	add    ah,BYTE PTR [esi]
+   14119:	00 05 02 3f 00 04    	add    BYTE PTR ds:0x4003f02,al
+   1411f:	02 28                	add    ch,BYTE PTR [eax]
+   14121:	00 05 02 00 10 04    	add    BYTE PTR ds:0x4100002,al
+   14127:	02 29                	add    ch,BYTE PTR [ecx]
+   14129:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1412f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14132:	05 02 10 00 04       	add    eax,0x4001002
+   14137:	02 26                	add    ah,BYTE PTR [esi]
+   14139:	00 05 02 04 00 04    	add    BYTE PTR ds:0x4000402,al
+   1413f:	02 28                	add    ch,BYTE PTR [eax]
+   14141:	00 05 02 00 06 04    	add    BYTE PTR ds:0x4060002,al
+   14147:	02 29                	add    ch,BYTE PTR [ecx]
+   14149:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1414f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14152:	05 02 10 00 04       	add    eax,0x4001002
+   14157:	02 26                	add    ah,BYTE PTR [esi]
+   14159:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   1415f:	02 28                	add    ch,BYTE PTR [eax]
+   14161:	00 05 02 d0 ff 04    	add    BYTE PTR ds:0x4ffd002,al
+   14167:	02 29                	add    ch,BYTE PTR [ecx]
+   14169:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1416f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14172:	05 02 10 00 04       	add    eax,0x4001002
+   14177:	02 26                	add    ah,BYTE PTR [esi]
+   14179:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   1417f:	02 28                	add    ch,BYTE PTR [eax]
+   14181:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   14187:	02 29                	add    ch,BYTE PTR [ecx]
+   14189:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1418f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14192:	05 02 10 00 04       	add    eax,0x4001002
+   14197:	02 26                	add    ah,BYTE PTR [esi]
+   14199:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   1419f:	02 28                	add    ch,BYTE PTR [eax]
+   141a1:	00 05 02 80 08 04    	add    BYTE PTR ds:0x4088002,al
+   141a7:	02 29                	add    ch,BYTE PTR [ecx]
+   141a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   141af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   141b2:	05 02 10 00 04       	add    eax,0x4001002
+   141b7:	02 26                	add    ah,BYTE PTR [esi]
+   141b9:	00 05 02 3a 00 04    	add    BYTE PTR ds:0x4003a02,al
+   141bf:	02 28                	add    ch,BYTE PTR [eax]
+   141c1:	00 05 02 fe 0d 04    	add    BYTE PTR ds:0x40dfe02,al
+   141c7:	02 29                	add    ch,BYTE PTR [ecx]
+   141c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   141cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   141d2:	05 02 10 00 04       	add    eax,0x4001002
+   141d7:	02 26                	add    ah,BYTE PTR [esi]
+   141d9:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   141df:	02 28                	add    ch,BYTE PTR [eax]
+   141e1:	00 05 02 5d 00 04    	add    BYTE PTR ds:0x4005d02,al
+   141e7:	02 29                	add    ch,BYTE PTR [ecx]
+   141e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   141ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   141f2:	05 02 10 00 04       	add    eax,0x4001002
+   141f7:	02 26                	add    ah,BYTE PTR [esi]
+   141f9:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   141ff:	02 28                	add    ch,BYTE PTR [eax]
+   14201:	00 05 02 42 04 04    	add    BYTE PTR ds:0x4044202,al
+   14207:	02 29                	add    ch,BYTE PTR [ecx]
+   14209:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1420f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14212:	05 02 10 00 04       	add    eax,0x4001002
+   14217:	02 26                	add    ah,BYTE PTR [esi]
+   14219:	00 05 02 05 00 04    	add    BYTE PTR ds:0x4000502,al
+   1421f:	02 28                	add    ch,BYTE PTR [eax]
+   14221:	00 05 02 80 08 04    	add    BYTE PTR ds:0x4088002,al
+   14227:	02 29                	add    ch,BYTE PTR [ecx]
+   14229:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1422f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14232:	05 02 10 00 04       	add    eax,0x4001002
+   14237:	02 26                	add    ah,BYTE PTR [esi]
+   14239:	00 05 02 06 00 04    	add    BYTE PTR ds:0x4000602,al
+   1423f:	02 28                	add    ch,BYTE PTR [eax]
+   14241:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14247:	02 29                	add    ch,BYTE PTR [ecx]
+   14249:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1424f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14252:	05 02 10 00 04       	add    eax,0x4001002
+   14257:	02 26                	add    ah,BYTE PTR [esi]
+   14259:	00 05 02 08 00 04    	add    BYTE PTR ds:0x4000802,al
+   1425f:	02 28                	add    ch,BYTE PTR [eax]
+   14261:	00 05 02 00 b0 04    	add    BYTE PTR ds:0x4b00002,al
+   14267:	02 29                	add    ch,BYTE PTR [ecx]
+   14269:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1426f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14272:	05 02 10 00 04       	add    eax,0x4001002
+   14277:	02 26                	add    ah,BYTE PTR [esi]
+   14279:	00 05 02 2e 00 04    	add    BYTE PTR ds:0x4002e02,al
+   1427f:	02 28                	add    ch,BYTE PTR [eax]
+   14281:	00 05 02 00 08 04    	add    BYTE PTR ds:0x4080002,al
+   14287:	02 29                	add    ch,BYTE PTR [ecx]
+   14289:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1428f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14292:	05 02 10 00 04       	add    eax,0x4001002
+   14297:	02 26                	add    ah,BYTE PTR [esi]
+   14299:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   1429f:	02 28                	add    ch,BYTE PTR [eax]
+   142a1:	00 05 02 c3 00 04    	add    BYTE PTR ds:0x400c302,al
+   142a7:	02 29                	add    ch,BYTE PTR [ecx]
+   142a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   142af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   142b2:	05 02 10 00 04       	add    eax,0x4001002
+   142b7:	02 26                	add    ah,BYTE PTR [esi]
+   142b9:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   142bf:	02 28                	add    ch,BYTE PTR [eax]
+   142c1:	00 05 02 a0 d4 04    	add    BYTE PTR ds:0x4d4a002,al
+   142c7:	02 29                	add    ch,BYTE PTR [ecx]
+   142c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   142cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   142d2:	05 02 10 00 04       	add    eax,0x4001002
+   142d7:	02 26                	add    ah,BYTE PTR [esi]
+   142d9:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   142df:	02 28                	add    ch,BYTE PTR [eax]
+   142e1:	00 05 02 cc 00 04    	add    BYTE PTR ds:0x400cc02,al
+   142e7:	02 29                	add    ch,BYTE PTR [ecx]
+   142e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   142ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   142f2:	05 02 10 00 04       	add    eax,0x4001002
+   142f7:	02 26                	add    ah,BYTE PTR [esi]
+   142f9:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   142ff:	02 28                	add    ch,BYTE PTR [eax]
+   14301:	00 05 02 0a 40 04    	add    BYTE PTR ds:0x4400a02,al
+   14307:	02 29                	add    ch,BYTE PTR [ecx]
+   14309:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1430f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14312:	05 02 10 00 04       	add    eax,0x4001002
+   14317:	02 26                	add    ah,BYTE PTR [esi]
+   14319:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   1431f:	02 28                	add    ch,BYTE PTR [eax]
+   14321:	00 05 02 c1 00 04    	add    BYTE PTR ds:0x400c102,al
+   14327:	02 29                	add    ch,BYTE PTR [ecx]
+   14329:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1432f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14332:	05 02 10 00 04       	add    eax,0x4001002
+   14337:	02 26                	add    ah,BYTE PTR [esi]
+   14339:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   1433f:	02 28                	add    ch,BYTE PTR [eax]
+   14341:	00 05 02 20 03 04    	add    BYTE PTR ds:0x4032002,al
+   14347:	02 29                	add    ch,BYTE PTR [ecx]
+   14349:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1434f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14352:	05 02 10 00 04       	add    eax,0x4001002
+   14357:	02 26                	add    ah,BYTE PTR [esi]
+   14359:	00 05 02 39 00 04    	add    BYTE PTR ds:0x4003902,al
+   1435f:	02 28                	add    ch,BYTE PTR [eax]
+   14361:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14367:	02 29                	add    ch,BYTE PTR [ecx]
+   14369:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1436f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14372:	05 02 10 00 04       	add    eax,0x4001002
+   14377:	02 26                	add    ah,BYTE PTR [esi]
+   14379:	00 05 02 3b 00 04    	add    BYTE PTR ds:0x4003b02,al
+   1437f:	02 28                	add    ch,BYTE PTR [eax]
+   14381:	00 05 02 ff ff 04    	add    BYTE PTR ds:0x4ffff02,al
+   14387:	02 29                	add    ch,BYTE PTR [ecx]
+   14389:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1438f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14392:	05 02 10 00 04       	add    eax,0x4001002
+   14397:	02 26                	add    ah,BYTE PTR [esi]
+   14399:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   1439f:	02 28                	add    ch,BYTE PTR [eax]
+   143a1:	00 05 02 20 fc 04    	add    BYTE PTR ds:0x4fc2002,al
+   143a7:	02 29                	add    ch,BYTE PTR [ecx]
+   143a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   143af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   143b2:	05 02 10 00 04       	add    eax,0x4001002
+   143b7:	02 26                	add    ah,BYTE PTR [esi]
+   143b9:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   143bf:	02 28                	add    ch,BYTE PTR [eax]
+   143c1:	00 05 02 06 00 04    	add    BYTE PTR ds:0x4000602,al
+   143c7:	02 29                	add    ch,BYTE PTR [ecx]
+   143c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   143cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   143d2:	05 02 10 00 04       	add    eax,0x4001002
+   143d7:	02 26                	add    ah,BYTE PTR [esi]
+   143d9:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   143df:	02 28                	add    ch,BYTE PTR [eax]
+   143e1:	00 05 02 c0 00 04    	add    BYTE PTR ds:0x400c002,al
+   143e7:	02 29                	add    ch,BYTE PTR [ecx]
+   143e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   143ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   143f2:	05 02 10 00 04       	add    eax,0x4001002
+   143f7:	02 26                	add    ah,BYTE PTR [esi]
+   143f9:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   143ff:	02 28                	add    ch,BYTE PTR [eax]
+   14401:	00 05 02 a0 fc 04    	add    BYTE PTR ds:0x4fca002,al
+   14407:	02 29                	add    ch,BYTE PTR [ecx]
+   14409:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1440f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14412:	05 02 10 00 04       	add    eax,0x4001002
+   14417:	02 26                	add    ah,BYTE PTR [esi]
+   14419:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   1441f:	02 28                	add    ch,BYTE PTR [eax]
+   14421:	00 05 02 e0 fc 04    	add    BYTE PTR ds:0x4fce002,al
+   14427:	02 29                	add    ch,BYTE PTR [ecx]
+   14429:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1442f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14432:	05 02 10 00 04       	add    eax,0x4001002
+   14437:	02 26                	add    ah,BYTE PTR [esi]
+   14439:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   1443f:	02 28                	add    ch,BYTE PTR [eax]
+   14441:	00 05 02 f0 fc 04    	add    BYTE PTR ds:0x4fcf002,al
+   14447:	02 29                	add    ch,BYTE PTR [ecx]
+   14449:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1444f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14452:	05 02 10 00 04       	add    eax,0x4001002
+   14457:	02 26                	add    ah,BYTE PTR [esi]
+   14459:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   1445f:	02 28                	add    ch,BYTE PTR [eax]
+   14461:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   14467:	02 29                	add    ch,BYTE PTR [ecx]
+   14469:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1446f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14472:	05 02 10 00 04       	add    eax,0x4001002
+   14477:	02 26                	add    ah,BYTE PTR [esi]
+   14479:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   1447f:	02 28                	add    ch,BYTE PTR [eax]
+   14481:	00 05 02 80 08 04    	add    BYTE PTR ds:0x4088002,al
+   14487:	02 29                	add    ch,BYTE PTR [ecx]
+   14489:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1448f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14492:	05 02 10 00 04       	add    eax,0x4001002
+   14497:	02 26                	add    ah,BYTE PTR [esi]
+   14499:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   1449f:	02 28                	add    ch,BYTE PTR [eax]
+   144a1:	00 05 02 80 08 04    	add    BYTE PTR ds:0x4088002,al
+   144a7:	02 29                	add    ch,BYTE PTR [ecx]
+   144a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   144af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   144b2:	05 02 10 00 04       	add    eax,0x4001002
+   144b7:	02 26                	add    ah,BYTE PTR [esi]
+   144b9:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   144bf:	02 28                	add    ch,BYTE PTR [eax]
+   144c1:	00 05 02 e0 fc 04    	add    BYTE PTR ds:0x4fce002,al
+   144c7:	02 29                	add    ch,BYTE PTR [ecx]
+   144c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   144cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   144d2:	05 02 10 00 04       	add    eax,0x4001002
+   144d7:	02 26                	add    ah,BYTE PTR [esi]
+   144d9:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   144df:	02 28                	add    ch,BYTE PTR [eax]
+   144e1:	00 05 02 a0 fc 04    	add    BYTE PTR ds:0x4fca002,al
+   144e7:	02 29                	add    ch,BYTE PTR [ecx]
+   144e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   144ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   144f2:	05 02 10 00 04       	add    eax,0x4001002
+   144f7:	02 26                	add    ah,BYTE PTR [esi]
+   144f9:	00 05 02 3c 00 04    	add    BYTE PTR ds:0x4003c02,al
+   144ff:	02 28                	add    ch,BYTE PTR [eax]
+   14501:	00 05 02 20 fc 04    	add    BYTE PTR ds:0x4fc2002,al
+   14507:	02 29                	add    ch,BYTE PTR [ecx]
+   14509:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1450f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14512:	05 02 10 00 04       	add    eax,0x4001002
+   14517:	02 26                	add    ah,BYTE PTR [esi]
+   14519:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   1451f:	02 28                	add    ch,BYTE PTR [eax]
+   14521:	00 05 02 06 00 04    	add    BYTE PTR ds:0x4000602,al
+   14527:	02 29                	add    ch,BYTE PTR [ecx]
+   14529:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1452f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14532:	05 02 10 00 04       	add    eax,0x4001002
+   14537:	02 26                	add    ah,BYTE PTR [esi]
+   14539:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   1453f:	02 28                	add    ch,BYTE PTR [eax]
+   14541:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14547:	02 29                	add    ch,BYTE PTR [ecx]
+   14549:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1454f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14552:	05 02 10 00 04       	add    eax,0x4001002
+   14557:	02 26                	add    ah,BYTE PTR [esi]
+   14559:	00 05 02 80 00 04    	add    BYTE PTR ds:0x4008002,al
+   1455f:	02 28                	add    ch,BYTE PTR [eax]
+   14561:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14567:	02 29                	add    ch,BYTE PTR [ecx]
+   14569:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1456f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14572:	05 02 10 00 04       	add    eax,0x4001002
+   14577:	02 26                	add    ah,BYTE PTR [esi]
+   14579:	00 05 02 c0 00 04    	add    BYTE PTR ds:0x400c002,al
+   1457f:	02 28                	add    ch,BYTE PTR [eax]
+   14581:	00 05 02 f0 01 04    	add    BYTE PTR ds:0x401f002,al
+   14587:	02 29                	add    ch,BYTE PTR [ecx]
+   14589:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1458f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14592:	05 02 10 00 04       	add    eax,0x4001002
+   14597:	02 26                	add    ah,BYTE PTR [esi]
+   14599:	00 05 02 c1 00 04    	add    BYTE PTR ds:0x400c102,al
+   1459f:	02 28                	add    ch,BYTE PTR [eax]
+   145a1:	00 05 02 c7 c1 04    	add    BYTE PTR ds:0x4c1c702,al
+   145a7:	02 29                	add    ch,BYTE PTR [ecx]
+   145a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   145af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   145b2:	05 02 10 00 04       	add    eax,0x4001002
+   145b7:	02 26                	add    ah,BYTE PTR [esi]
+   145b9:	00 05 02 c2 00 04    	add    BYTE PTR ds:0x400c202,al
+   145bf:	02 28                	add    ch,BYTE PTR [eax]
+   145c1:	00 05 02 00 1c 04    	add    BYTE PTR ds:0x41c0002,al
+   145c7:	02 29                	add    ch,BYTE PTR [ecx]
+   145c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   145cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   145d2:	05 02 10 00 04       	add    eax,0x4001002
+   145d7:	02 26                	add    ah,BYTE PTR [esi]
+   145d9:	00 05 02 c3 00 04    	add    BYTE PTR ds:0x400c302,al
+   145df:	02 28                	add    ch,BYTE PTR [eax]
+   145e1:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   145e7:	02 29                	add    ch,BYTE PTR [ecx]
+   145e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   145ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   145f2:	05 02 10 00 04       	add    eax,0x4001002
+   145f7:	02 26                	add    ah,BYTE PTR [esi]
+   145f9:	00 05 02 c4 00 04    	add    BYTE PTR ds:0x400c402,al
+   145ff:	02 28                	add    ch,BYTE PTR [eax]
+   14601:	00 05 02 00 02 04    	add    BYTE PTR ds:0x4020002,al
+   14607:	02 29                	add    ch,BYTE PTR [ecx]
+   14609:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1460f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14612:	05 02 10 00 04       	add    eax,0x4001002
+   14617:	02 26                	add    ah,BYTE PTR [esi]
+   14619:	00 05 02 c5 00 04    	add    BYTE PTR ds:0x400c502,al
+   1461f:	02 28                	add    ch,BYTE PTR [eax]
+   14621:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14627:	02 29                	add    ch,BYTE PTR [ecx]
+   14629:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1462f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14632:	05 02 10 00 04       	add    eax,0x4001002
+   14637:	02 26                	add    ah,BYTE PTR [esi]
+   14639:	00 05 02 c6 00 04    	add    BYTE PTR ds:0x400c602,al
+   1463f:	02 28                	add    ch,BYTE PTR [eax]
+   14641:	00 05 02 e1 03 04    	add    BYTE PTR ds:0x403e102,al
+   14647:	02 29                	add    ch,BYTE PTR [ecx]
+   14649:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1464f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14652:	05 02 10 00 04       	add    eax,0x4001002
+   14657:	02 26                	add    ah,BYTE PTR [esi]
+   14659:	00 05 02 c7 00 04    	add    BYTE PTR ds:0x400c702,al
+   1465f:	02 28                	add    ch,BYTE PTR [eax]
+   14661:	00 05 02 5a 0f 04    	add    BYTE PTR ds:0x40f5a02,al
+   14667:	02 29                	add    ch,BYTE PTR [ecx]
+   14669:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1466f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14672:	05 02 10 00 04       	add    eax,0x4001002
+   14677:	02 26                	add    ah,BYTE PTR [esi]
+   14679:	00 05 02 c8 00 04    	add    BYTE PTR ds:0x400c802,al
+   1467f:	02 28                	add    ch,BYTE PTR [eax]
+   14681:	00 05 02 1e 1e 04    	add    BYTE PTR ds:0x41e1e02,al
+   14687:	02 29                	add    ch,BYTE PTR [ecx]
+   14689:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1468f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14692:	05 02 10 00 04       	add    eax,0x4001002
+   14697:	02 26                	add    ah,BYTE PTR [esi]
+   14699:	00 05 02 c9 00 04    	add    BYTE PTR ds:0x400c902,al
+   1469f:	02 28                	add    ch,BYTE PTR [eax]
+   146a1:	00 05 02 3f 08 04    	add    BYTE PTR ds:0x4083f02,al
+   146a7:	02 29                	add    ch,BYTE PTR [ecx]
+   146a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   146af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   146b2:	05 02 10 00 04       	add    eax,0x4001002
+   146b7:	02 26                	add    ah,BYTE PTR [esi]
+   146b9:	00 05 02 ca 00 04    	add    BYTE PTR ds:0x400ca02,al
+   146bf:	02 28                	add    ch,BYTE PTR [eax]
+   146c1:	00 05 02 f0 01 04    	add    BYTE PTR ds:0x401f002,al
+   146c7:	02 29                	add    ch,BYTE PTR [ecx]
+   146c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   146cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   146d2:	05 02 10 00 04       	add    eax,0x4001002
+   146d7:	02 26                	add    ah,BYTE PTR [esi]
+   146d9:	00 05 02 cb 00 04    	add    BYTE PTR ds:0x400cb02,al
+   146df:	02 28                	add    ch,BYTE PTR [eax]
+   146e1:	00 05 02 c7 c1 04    	add    BYTE PTR ds:0x4c1c702,al
+   146e7:	02 29                	add    ch,BYTE PTR [ecx]
+   146e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   146ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   146f2:	05 02 10 00 04       	add    eax,0x4001002
+   146f7:	02 26                	add    ah,BYTE PTR [esi]
+   146f9:	00 05 02 cc 00 04    	add    BYTE PTR ds:0x400cc02,al
+   146ff:	02 28                	add    ch,BYTE PTR [eax]
+   14701:	00 05 02 00 1c 04    	add    BYTE PTR ds:0x41c0002,al
+   14707:	02 29                	add    ch,BYTE PTR [ecx]
+   14709:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1470f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14712:	05 02 10 00 04       	add    eax,0x4001002
+   14717:	02 26                	add    ah,BYTE PTR [esi]
+   14719:	00 05 02 cd 00 04    	add    BYTE PTR ds:0x400cd02,al
+   1471f:	02 28                	add    ch,BYTE PTR [eax]
+   14721:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14727:	02 29                	add    ch,BYTE PTR [ecx]
+   14729:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1472f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14732:	05 02 10 00 04       	add    eax,0x4001002
+   14737:	02 26                	add    ah,BYTE PTR [esi]
+   14739:	00 05 02 ce 00 04    	add    BYTE PTR ds:0x400ce02,al
+   1473f:	02 28                	add    ch,BYTE PTR [eax]
+   14741:	00 05 02 00 02 04    	add    BYTE PTR ds:0x4020002,al
+   14747:	02 29                	add    ch,BYTE PTR [ecx]
+   14749:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1474f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14752:	05 02 10 00 04       	add    eax,0x4001002
+   14757:	02 26                	add    ah,BYTE PTR [esi]
+   14759:	00 05 02 cf 00 04    	add    BYTE PTR ds:0x400cf02,al
+   1475f:	02 28                	add    ch,BYTE PTR [eax]
+   14761:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14767:	02 29                	add    ch,BYTE PTR [ecx]
+   14769:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1476f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14772:	05 02 10 00 04       	add    eax,0x4001002
+   14777:	02 26                	add    ah,BYTE PTR [esi]
+   14779:	00 05 02 d0 00 04    	add    BYTE PTR ds:0x400d002,al
+   1477f:	02 28                	add    ch,BYTE PTR [eax]
+   14781:	00 05 02 e1 03 04    	add    BYTE PTR ds:0x403e102,al
+   14787:	02 29                	add    ch,BYTE PTR [ecx]
+   14789:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1478f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14792:	05 02 10 00 04       	add    eax,0x4001002
+   14797:	02 26                	add    ah,BYTE PTR [esi]
+   14799:	00 05 02 d1 00 04    	add    BYTE PTR ds:0x400d102,al
+   1479f:	02 28                	add    ch,BYTE PTR [eax]
+   147a1:	00 05 02 5a 0f 04    	add    BYTE PTR ds:0x40f5a02,al
+   147a7:	02 29                	add    ch,BYTE PTR [ecx]
+   147a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   147af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   147b2:	05 02 10 00 04       	add    eax,0x4001002
+   147b7:	02 26                	add    ah,BYTE PTR [esi]
+   147b9:	00 05 02 d2 00 04    	add    BYTE PTR ds:0x400d202,al
+   147bf:	02 28                	add    ch,BYTE PTR [eax]
+   147c1:	00 05 02 1e 1e 04    	add    BYTE PTR ds:0x41e1e02,al
+   147c7:	02 29                	add    ch,BYTE PTR [ecx]
+   147c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   147cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   147d2:	05 02 10 00 04       	add    eax,0x4001002
+   147d7:	02 26                	add    ah,BYTE PTR [esi]
+   147d9:	00 05 02 d3 00 04    	add    BYTE PTR ds:0x400d302,al
+   147df:	02 28                	add    ch,BYTE PTR [eax]
+   147e1:	00 05 02 3f 08 04    	add    BYTE PTR ds:0x4083f02,al
+   147e7:	02 29                	add    ch,BYTE PTR [ecx]
+   147e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   147ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   147f2:	05 02 10 00 04       	add    eax,0x4001002
+   147f7:	02 26                	add    ah,BYTE PTR [esi]
+   147f9:	00 05 02 62 00 04    	add    BYTE PTR ds:0x4006202,al
+   147ff:	02 28                	add    ch,BYTE PTR [eax]
+   14801:	00 05 02 00 80 04    	add    BYTE PTR ds:0x4800002,al
+   14807:	02 29                	add    ch,BYTE PTR [ecx]
+   14809:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1480f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14812:	05 02 10 00 04       	add    eax,0x4001002
+   14817:	02 26                	add    ah,BYTE PTR [esi]
+   14819:	00 05 02 63 00 04    	add    BYTE PTR ds:0x4006302,al
+   1481f:	02 28                	add    ch,BYTE PTR [eax]
+   14821:	00 05 02 5f 5f 04    	add    BYTE PTR ds:0x45f5f02,al
+   14827:	02 29                	add    ch,BYTE PTR [ecx]
+   14829:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1482f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14832:	05 02 10 00 04       	add    eax,0x4001002
+   14837:	02 26                	add    ah,BYTE PTR [esi]
+   14839:	00 05 02 64 00 04    	add    BYTE PTR ds:0x4006402,al
+   1483f:	02 28                	add    ch,BYTE PTR [eax]
+   14841:	00 05 02 00 20 04    	add    BYTE PTR ds:0x4200002,al
+   14847:	02 29                	add    ch,BYTE PTR [ecx]
+   14849:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1484f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14852:	05 02 10 00 04       	add    eax,0x4001002
+   14857:	02 26                	add    ah,BYTE PTR [esi]
+   14859:	00 05 02 65 00 04    	add    BYTE PTR ds:0x4006502,al
+   1485f:	02 28                	add    ch,BYTE PTR [eax]
+   14861:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14867:	02 29                	add    ch,BYTE PTR [ecx]
+   14869:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1486f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14872:	05 02 10 00 04       	add    eax,0x4001002
+   14877:	02 26                	add    ah,BYTE PTR [esi]
+   14879:	00 05 02 66 00 04    	add    BYTE PTR ds:0x4006602,al
+   1487f:	02 28                	add    ch,BYTE PTR [eax]
+   14881:	00 05 02 04 40 04    	add    BYTE PTR ds:0x4400402,al
+   14887:	02 29                	add    ch,BYTE PTR [ecx]
+   14889:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1488f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14892:	05 02 10 00 04       	add    eax,0x4001002
+   14897:	02 26                	add    ah,BYTE PTR [esi]
+   14899:	00 05 02 67 00 04    	add    BYTE PTR ds:0x4006702,al
+   1489f:	02 28                	add    ch,BYTE PTR [eax]
+   148a1:	00 05 02 02 08 04    	add    BYTE PTR ds:0x4080202,al
+   148a7:	02 29                	add    ch,BYTE PTR [ecx]
+   148a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   148af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   148b2:	05 02 10 00 04       	add    eax,0x4001002
+   148b7:	02 26                	add    ah,BYTE PTR [esi]
+   148b9:	00 05 02 68 00 04    	add    BYTE PTR ds:0x4006802,al
+   148bf:	02 28                	add    ch,BYTE PTR [eax]
+   148c1:	00 05 02 0f 89 04    	add    BYTE PTR ds:0x4890f02,al
+   148c7:	02 29                	add    ch,BYTE PTR [ecx]
+   148c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   148cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   148d2:	05 02 10 00 04       	add    eax,0x4001002
+   148d7:	02 26                	add    ah,BYTE PTR [esi]
+   148d9:	00 05 02 69 00 04    	add    BYTE PTR ds:0x4006902,al
+   148df:	02 28                	add    ch,BYTE PTR [eax]
+   148e1:	00 05 02 21 e0 04    	add    BYTE PTR ds:0x4e02102,al
+   148e7:	02 29                	add    ch,BYTE PTR [ecx]
+   148e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   148ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   148f2:	05 02 10 00 04       	add    eax,0x4001002
+   148f7:	02 26                	add    ah,BYTE PTR [esi]
+   148f9:	00 05 02 70 00 04    	add    BYTE PTR ds:0x4007002,al
+   148ff:	02 28                	add    ch,BYTE PTR [eax]
+   14901:	00 05 02 12 80 04    	add    BYTE PTR ds:0x4801202,al
+   14907:	02 29                	add    ch,BYTE PTR [ecx]
+   14909:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1490f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14912:	05 02 10 00 04       	add    eax,0x4001002
+   14917:	02 26                	add    ah,BYTE PTR [esi]
+   14919:	00 05 02 71 00 04    	add    BYTE PTR ds:0x4007102,al
+   1491f:	02 28                	add    ch,BYTE PTR [eax]
+   14921:	00 05 02 50 34 04    	add    BYTE PTR ds:0x4345002,al
+   14927:	02 29                	add    ch,BYTE PTR [ecx]
+   14929:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1492f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14932:	05 02 10 00 04       	add    eax,0x4001002
+   14937:	02 26                	add    ah,BYTE PTR [esi]
+   14939:	00 05 02 72 00 04    	add    BYTE PTR ds:0x4007202,al
+   1493f:	02 28                	add    ch,BYTE PTR [eax]
+   14941:	00 05 02 23 01 04    	add    BYTE PTR ds:0x4012302,al
+   14947:	02 29                	add    ch,BYTE PTR [ecx]
+   14949:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1494f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14952:	05 02 10 00 04       	add    eax,0x4001002
+   14957:	02 26                	add    ah,BYTE PTR [esi]
+   14959:	00 05 02 73 00 04    	add    BYTE PTR ds:0x4007302,al
+   1495f:	02 28                	add    ch,BYTE PTR [eax]
+   14961:	00 05 02 43 45 04    	add    BYTE PTR ds:0x4454302,al
+   14967:	02 29                	add    ch,BYTE PTR [ecx]
+   14969:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1496f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14972:	05 02 10 00 04       	add    eax,0x4001002
+   14977:	02 26                	add    ah,BYTE PTR [esi]
+   14979:	00 05 02 74 00 04    	add    BYTE PTR ds:0x4007402,al
+   1497f:	02 28                	add    ch,BYTE PTR [eax]
+   14981:	00 05 02 00 21 04    	add    BYTE PTR ds:0x4210002,al
+   14987:	02 29                	add    ch,BYTE PTR [ecx]
+   14989:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   1498f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14992:	05 02 10 00 04       	add    eax,0x4001002
+   14997:	02 26                	add    ah,BYTE PTR [esi]
+   14999:	00 05 02 75 00 04    	add    BYTE PTR ds:0x4007502,al
+   1499f:	02 28                	add    ch,BYTE PTR [eax]
+   149a1:	00 05 02 21 43 04    	add    BYTE PTR ds:0x4432102,al
+   149a7:	02 29                	add    ch,BYTE PTR [ecx]
+   149a9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   149af:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   149b2:	05 02 10 00 04       	add    eax,0x4001002
+   149b7:	02 26                	add    ah,BYTE PTR [esi]
+   149b9:	00 05 02 76 00 04    	add    BYTE PTR ds:0x4007602,al
+   149bf:	02 28                	add    ch,BYTE PTR [eax]
+   149c1:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   149c7:	02 29                	add    ch,BYTE PTR [ecx]
+   149c9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   149cf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   149d2:	05 02 10 00 04       	add    eax,0x4001002
+   149d7:	02 26                	add    ah,BYTE PTR [esi]
+   149d9:	00 05 02 50 00 04    	add    BYTE PTR ds:0x4005002,al
+   149df:	02 28                	add    ch,BYTE PTR [eax]
+   149e1:	00 05 02 00 82 04    	add    BYTE PTR ds:0x4820002,al
+   149e7:	02 29                	add    ch,BYTE PTR [ecx]
+   149e9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   149ef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   149f2:	05 02 10 00 04       	add    eax,0x4001002
+   149f7:	02 26                	add    ah,BYTE PTR [esi]
+   149f9:	00 05 02 51 00 04    	add    BYTE PTR ds:0x4005102,al
+   149ff:	02 28                	add    ch,BYTE PTR [eax]
+   14a01:	00 05 02 07 07 04    	add    BYTE PTR ds:0x4070702,al
+   14a07:	02 29                	add    ch,BYTE PTR [ecx]
+   14a09:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14a0f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14a12:	05 02 10 00 04       	add    eax,0x4001002
+   14a17:	02 26                	add    ah,BYTE PTR [esi]
+   14a19:	00 05 02 52 00 04    	add    BYTE PTR ds:0x4005202,al
+   14a1f:	02 28                	add    ch,BYTE PTR [eax]
+   14a21:	00 05 02 90 40 04    	add    BYTE PTR ds:0x4409002,al
+   14a27:	02 29                	add    ch,BYTE PTR [ecx]
+   14a29:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14a2f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14a32:	05 02 10 00 04       	add    eax,0x4001002
+   14a37:	02 26                	add    ah,BYTE PTR [esi]
+   14a39:	00 05 02 6a 00 04    	add    BYTE PTR ds:0x4006a02,al
+   14a3f:	02 28                	add    ch,BYTE PTR [eax]
+   14a41:	00 05 02 90 00 04    	add    BYTE PTR ds:0x4009002,al
+   14a47:	02 29                	add    ch,BYTE PTR [ecx]
+   14a49:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14a4f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14a52:	05 02 10 00 04       	add    eax,0x4001002
+   14a57:	02 26                	add    ah,BYTE PTR [esi]
+   14a59:	00 05 02 6c 00 04    	add    BYTE PTR ds:0x4006c02,al
+   14a5f:	02 28                	add    ch,BYTE PTR [eax]
+   14a61:	00 05 02 1f 72 04    	add    BYTE PTR ds:0x4721f02,al
+   14a67:	02 29                	add    ch,BYTE PTR [ecx]
+   14a69:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14a6f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14a72:	05 02 10 00 04       	add    eax,0x4001002
+   14a77:	02 26                	add    ah,BYTE PTR [esi]
+   14a79:	00 05 02 12 00 04    	add    BYTE PTR ds:0x4001202,al
+   14a7f:	02 28                	add    ch,BYTE PTR [eax]
+   14a81:	00 05 02 df df 04    	add    BYTE PTR ds:0x4dfdf02,al
+   14a87:	02 29                	add    ch,BYTE PTR [ecx]
+   14a89:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14a8f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14a92:	05 02 10 00 04       	add    eax,0x4001002
+   14a97:	02 26                	add    ah,BYTE PTR [esi]
+   14a99:	00 05 02 9e 00 04    	add    BYTE PTR ds:0x4009e02,al
+   14a9f:	02 28                	add    ch,BYTE PTR [eax]
+   14aa1:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14aa7:	02 29                	add    ch,BYTE PTR [ecx]
+   14aa9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14aaf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14ab2:	05 02 10 00 04       	add    eax,0x4001002
+   14ab7:	02 26                	add    ah,BYTE PTR [esi]
+   14ab9:	00 05 02 04 00 04    	add    BYTE PTR ds:0x4000402,al
+   14abf:	02 28                	add    ch,BYTE PTR [eax]
+   14ac1:	00 05 02 00 05 04    	add    BYTE PTR ds:0x4050002,al
+   14ac7:	02 29                	add    ch,BYTE PTR [ecx]
+   14ac9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14acf:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14ad2:	05 02 10 00 04       	add    eax,0x4001002
+   14ad7:	02 26                	add    ah,BYTE PTR [esi]
+   14ad9:	00 05 02 60 00 04    	add    BYTE PTR ds:0x4006002,al
+   14adf:	02 28                	add    ch,BYTE PTR [eax]
+   14ae1:	00 05 02 13 22 04    	add    BYTE PTR ds:0x4221302,al
+   14ae7:	02 29                	add    ch,BYTE PTR [ecx]
+   14ae9:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14aef:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14af2:	05 02 10 00 04       	add    eax,0x4001002
+   14af7:	02 26                	add    ah,BYTE PTR [esi]
+   14af9:	00 05 02 3a 00 04    	add    BYTE PTR ds:0x4003a02,al
+   14aff:	02 28                	add    ch,BYTE PTR [eax]
+   14b01:	00 05 02 fe 1d 04    	add    BYTE PTR ds:0x41dfe02,al
+   14b07:	02 29                	add    ch,BYTE PTR [ecx]
+   14b09:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14b0f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14b12:	05 02 10 00 04       	add    eax,0x4001002
+   14b17:	02 26                	add    ah,BYTE PTR [esi]
+   14b19:	00 05 02 3f 00 04    	add    BYTE PTR ds:0x4003f02,al
+   14b1f:	02 28                	add    ch,BYTE PTR [eax]
+   14b21:	00 05 02 00 30 04    	add    BYTE PTR ds:0x4300002,al
+   14b27:	02 29                	add    ch,BYTE PTR [ecx]
+   14b29:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14b2f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14b32:	05 02 10 00 04       	add    eax,0x4001002
+   14b37:	02 26                	add    ah,BYTE PTR [esi]
+   14b39:	00 05 02 40 00 04    	add    BYTE PTR ds:0x4004002,al
+   14b3f:	02 28                	add    ch,BYTE PTR [eax]
+   14b41:	00 05 02 0c 80 04    	add    BYTE PTR ds:0x4800c02,al
+   14b47:	02 29                	add    ch,BYTE PTR [ecx]
+   14b49:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14b4f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14b52:	05 02 10 00 04       	add    eax,0x4001002
+   14b57:	02 26                	add    ah,BYTE PTR [esi]
+   14b59:	00 05 02 46 00 04    	add    BYTE PTR ds:0x4004602,al
+   14b5f:	02 28                	add    ch,BYTE PTR [eax]
+   14b61:	00 05 02 2e c2 04    	add    BYTE PTR ds:0x4c22e02,al
+   14b67:	02 29                	add    ch,BYTE PTR [ecx]
+   14b69:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14b6f:	02 24 00             	add    ah,BYTE PTR [eax+eax*1]
+   14b72:	05 02 10 00 04       	add    eax,0x4001002
+   14b77:	02 26                	add    ah,BYTE PTR [esi]
+   14b79:	00 05 02 4b 00 04    	add    BYTE PTR ds:0x4004b02,al
+   14b7f:	02 28                	add    ch,BYTE PTR [eax]
+   14b81:	00 05 02 00 00 04    	add    BYTE PTR ds:0x4000002,al
+   14b87:	02 29                	add    ch,BYTE PTR [ecx]
+   14b89:	00 05 02 24 b0 04    	add    BYTE PTR ds:0x4b02402,al
+   14b8f:	02 ec                	add    ch,ah
+   14b91:	10 45 02             	adc    BYTE PTR [ebp+0x2],al
+   14b94:	ff                   	(bad)
+   14b95:	ff 70 00             	push   DWORD PTR [eax+0x0]
+   14b98:	4c                   	dec    esp
+   14b99:	20 17                	and    BYTE PTR [edi],dl
+   14b9b:	00 12                	add    BYTE PTR [edx],dl
+   14b9d:	21 17                	and    DWORD PTR [edi],edx
+   14b9f:	00 ec                	add    ah,ch
+   14ba1:	22 17                	and    dl,BYTE PTR [edi]
+   14ba3:	00 10                	add    BYTE PTR [eax],dl
+   14ba5:	23 17                	and    edx,DWORD PTR [edi]
+   14ba7:	00 00                	add    BYTE PTR [eax],al
+   14ba9:	ff 17                	call   DWORD PTR [edi]
+   14bab:	00 00                	add    BYTE PTR [eax],al
+   14bad:	ff 17                	call   DWORD PTR [edi]
+   14baf:	00 00                	add    BYTE PTR [eax],al
+   14bb1:	ff 17                	call   DWORD PTR [edi]
+   14bb3:	00 00                	add    BYTE PTR [eax],al
+   14bb5:	ff 17                	call   DWORD PTR [edi]
+   14bb7:	00 1a                	add    BYTE PTR [edx],bl
+   14bb9:	00 05 02 03 c0 04    	add    BYTE PTR ds:0x4c00302,al
+   14bbf:	02 1a                	add    bl,BYTE PTR [edx]
+   14bc1:	00 05 02 03 80 04    	add    BYTE PTR ds:0x4800302,al
+   14bc7:	02 30                	add    dh,BYTE PTR [eax]
+   14bc9:	1c 27                	sbb    al,0x27
+   14bcb:	01 01                	add    DWORD PTR [ecx],eax
+   14bcd:	1d 27 01 a6 1e       	sbb    eax,0x1ea60127
+   14bd2:	27                   	daa
+   14bd3:	01 90 1f 27 01 f0    	add    DWORD PTR [eax-0xffed8e1],edx
+   14bd9:	1c 37                	sbb    al,0x37
+   14bdb:	01 11                	add    DWORD PTR [ecx],edx
+   14bdd:	1d 37 01 11 1e       	sbb    eax,0x1e110137
+   14be2:	37                   	aaa
+   14be3:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   14be6:	37                   	aaa
+   14be7:	01 10                	add    DWORD PTR [eax],edx
+   14be9:	1c 47                	sbb    al,0x47
+   14beb:	01 01                	add    DWORD PTR [ecx],eax
+   14bed:	1d 47 01 17 1e       	sbb    eax,0x1e170147
+   14bf2:	47                   	inc    edi
+   14bf3:	01 90 1f 47 01 f0    	add    DWORD PTR [eax-0xffeb8e1],edx
+   14bf9:	1c 67                	sbb    al,0x67
+   14bfb:	01 11                	add    DWORD PTR [ecx],edx
+   14bfd:	1d 67 01 11 1e       	sbb    eax,0x1e110167
+   14c02:	67 01 41 1f          	add    DWORD PTR [bx+di+0x1f],eax
+   14c06:	67 01 f0             	addr16 add eax,esi
+   14c09:	1c 77                	sbb    al,0x77
+   14c0b:	01 11                	add    DWORD PTR [ecx],edx
+   14c0d:	1d 77 01 11 1e       	sbb    eax,0x1e110177
+   14c12:	77 01                	ja     0x14c15
+   14c14:	41                   	inc    ecx
+   14c15:	1f                   	pop    ds
+   14c16:	77 01                	ja     0x14c19
+   14c18:	f0 1c 87             	lock sbb al,0x87
+   14c1b:	01 11                	add    DWORD PTR [ecx],edx
+   14c1d:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   14c22:	87 01                	xchg   DWORD PTR [ecx],eax
+   14c24:	41                   	inc    ecx
+   14c25:	1f                   	pop    ds
+   14c26:	87 01                	xchg   DWORD PTR [ecx],eax
+   14c28:	40                   	inc    eax
+   14c29:	1c 97                	sbb    al,0x97
+   14c2b:	01 10                	add    DWORD PTR [eax],edx
+   14c2d:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   14c32:	97                   	xchg   edi,eax
+   14c33:	01 04 1f             	add    DWORD PTR [edi+ebx*1],eax
+   14c36:	97                   	xchg   edi,eax
+   14c37:	01 f0                	add    eax,esi
+   14c39:	1c a7                	sbb    al,0xa7
+   14c3b:	01 11                	add    DWORD PTR [ecx],edx
+   14c3d:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   14c42:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   14c43:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   14c46:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   14c47:	01 f0                	add    eax,esi
+   14c49:	1c b7                	sbb    al,0xb7
+   14c4b:	01 11                	add    DWORD PTR [ecx],edx
+   14c4d:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   14c52:	b7 01                	mov    bh,0x1
+   14c54:	41                   	inc    ecx
+   14c55:	1f                   	pop    ds
+   14c56:	b7 01                	mov    bh,0x1
+   14c58:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   14c5b:	01 00                	add    DWORD PTR [eax],eax
+   14c5d:	1d d7 01 e0 1e       	sbb    eax,0x1ee001d7
+   14c62:	d7                   	xlat   BYTE PTR ds:[ebx]
+   14c63:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   14c66:	d7                   	xlat   BYTE PTR ds:[ebx]
+   14c67:	01 f0                	add    eax,esi
+   14c69:	1c e7                	sbb    al,0xe7
+   14c6b:	01 11                	add    DWORD PTR [ecx],edx
+   14c6d:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   14c72:	e7 01                	out    0x1,eax
+   14c74:	41                   	inc    ecx
+   14c75:	1f                   	pop    ds
+   14c76:	e7 01                	out    0x1,eax
+   14c78:	20 1c 17             	and    BYTE PTR [edi+edx*1],bl
+   14c7b:	02 10                	add    dl,BYTE PTR [eax]
+   14c7d:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   14c82:	17                   	pop    ss
+   14c83:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   14c86:	17                   	pop    ss
+   14c87:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   14c8a:	05 02 75 f1 04       	add    eax,0x4f17502
+   14c8f:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   14c92:	05 02 35 f1 04       	add    eax,0x4f13502
+   14c97:	02 09                	add    cl,BYTE PTR [ecx]
+   14c99:	00 05 02 03 e0 04    	add    BYTE PTR ds:0x4e00302,al
+   14c9f:	02 0a                	add    cl,BYTE PTR [edx]
+   14ca1:	00 05 02 70 77 04    	add    BYTE PTR ds:0x4777002,al
+   14ca7:	02 4a 00             	add    cl,BYTE PTR [edx+0x0]
+   14caa:	05 02 10 20 04       	add    eax,0x4201002
+   14caf:	02 10                	add    dl,BYTE PTR [eax]
+   14cb1:	00 05 02 20 00 04    	add    BYTE PTR ds:0x4002002,al
+   14cb7:	02 38                	add    bh,BYTE PTR [eax]
+   14cb9:	00 05 02 09 79 04    	add    BYTE PTR ds:0x4790902,al
+   14cbf:	02 00                	add    al,BYTE PTR [eax]
+   14cc1:	00 c5                	add    ch,al
+   14cc3:	05 82 39 c4 05       	add    eax,0x5c43982
+   14cc8:	37                   	aaa
+   14cc9:	00 05 02 15 fe 04    	add    BYTE PTR ds:0x4fe1502,al
+   14ccf:	02 30                	add    dh,BYTE PTR [eax]
+   14cd1:	00 05 02 00 90 04    	add    BYTE PTR ds:0x4900002,al
+   14cd7:	02 01                	add    al,BYTE PTR [ecx]
+   14cd9:	00 a5 05 1f 00 a4    	add    BYTE PTR [ebp-0x5bffe0fb],ah
+   14cdf:	05 35 00 05 02       	add    eax,0x2050035
+   14ce4:	aa                   	stos   BYTE PTR es:[edi],al
+   14ce5:	8d 04 02             	lea    eax,[edx+eax*1]
+   14ce8:	6b 00 05             	imul   eax,DWORD PTR [eax],0x5
+   14ceb:	02 90 a3 04 02 6b    	add    dl,BYTE PTR [eax+0x6b0204a3]
+   14cf1:	00 05 02 90 a3 04    	add    BYTE PTR ds:0x4a39002,al
+   14cf7:	02 6c 00 05          	add    ch,BYTE PTR [eax+eax*1+0x5]
+   14cfb:	02 9e 0c 04 02 6d    	add    bl,BYTE PTR [esi+0x6d02040c]
+   14d01:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   14d07:	02 08                	add    cl,BYTE PTR [eax]
+   14d09:	00 05 02 8c 6a 04    	add    BYTE PTR ds:0x46a8c02,al
+   14d0f:	02 76 00             	add    dh,BYTE PTR [esi+0x0]
+   14d12:	05 02 00 f0 04       	add    eax,0x4f00002
+   14d17:	02 0e                	add    cl,BYTE PTR [esi]
+   14d19:	00 05 02 c0 65 04    	add    BYTE PTR ds:0x465c002,al
+   14d1f:	02 33                	add    dh,BYTE PTR [ebx]
+   14d21:	00 05 02 80 85 04    	add    BYTE PTR ds:0x4858002,al
+   14d27:	02 69 00             	add    ch,BYTE PTR [ecx+0x0]
+   14d2a:	05 02 a8 fd 04       	add    eax,0x4fda802
+   14d2f:	02 68 00             	add    ch,BYTE PTR [eax+0x0]
+   14d32:	05 02 00 00 04       	add    eax,0x4000002
+   14d37:	02 03                	add    al,BYTE PTR [ebx]
+   14d39:	00 05 02 02 00 04    	add    BYTE PTR ds:0x4000202,al
+   14d3f:	02 69 00             	add    ch,BYTE PTR [ecx+0x0]
+   14d42:	05 02 00 00 04       	add    eax,0x4000002
+   14d47:	02 68 00             	add    ch,BYTE PTR [eax+0x0]
+   14d4a:	05 02 01 00 04       	add    eax,0x4000102
+   14d4f:	02 2e                	add    ch,BYTE PTR [esi]
+   14d51:	00 05 02 0e 29 04    	add    BYTE PTR ds:0x4290e02,al
+   14d57:	02 86 80 1c 28 ff    	add    al,BYTE PTR [esi-0xd7e380]
+   14d5d:	ff 12                	call   DWORD PTR [edx]
+   14d5f:	00 11                	add    BYTE PTR [ecx],dl
+   14d61:	81 27 00 10 1c 57    	and    DWORD PTR [edi],0x571c1000
+   14d67:	00 00                	add    BYTE PTR [eax],al
+   14d69:	1d 57 00 56 1e       	sbb    eax,0x1e560057
+   14d6e:	57                   	push   edi
+   14d6f:	00 18                	add    BYTE PTR [eax],bl
+   14d71:	1f                   	pop    ds
+   14d72:	57                   	push   edi
+   14d73:	00 20                	add    BYTE PTR [eax],ah
+   14d75:	1c 67                	sbb    al,0x67
+   14d77:	00 00                	add    BYTE PTR [eax],al
+   14d79:	1d 67 00 56 1e       	sbb    eax,0x1e560067
+   14d7e:	67 00 18             	add    BYTE PTR [bx+si],bl
+   14d81:	1f                   	pop    ds
+   14d82:	67 00 30             	add    BYTE PTR [bx+si],dh
+   14d85:	1c 77                	sbb    al,0x77
+   14d87:	00 00                	add    BYTE PTR [eax],al
+   14d89:	1d 77 00 56 1e       	sbb    eax,0x1e560077
+   14d8e:	77 00                	ja     0x14d90
+   14d90:	18 1f                	sbb    BYTE PTR [edi],bl
+   14d92:	77 00                	ja     0x14d94
+   14d94:	40                   	inc    eax
+   14d95:	1c 87                	sbb    al,0x87
+   14d97:	00 00                	add    BYTE PTR [eax],al
+   14d99:	1d 87 00 56 1e       	sbb    eax,0x1e560087
+   14d9e:	87 00                	xchg   DWORD PTR [eax],eax
+   14da0:	18 1f                	sbb    BYTE PTR [edi],bl
+   14da2:	87 00                	xchg   DWORD PTR [eax],eax
+   14da4:	00 81 27 00 ec 10    	add    BYTE PTR [ecx+0x10ec0027],al
+   14daa:	45                   	inc    ebp
+   14dab:	02 ff                	add    bh,bh
+   14dad:	ff 70 00             	push   DWORD PTR [eax+0x0]
+   14db0:	4c                   	dec    esp
+   14db1:	20 17                	and    BYTE PTR [edi],dl
+   14db3:	00 12                	add    BYTE PTR [edx],dl
+   14db5:	21 17                	and    DWORD PTR [edi],edx
+   14db7:	00 ec                	add    ah,ch
+   14db9:	22 17                	and    dl,BYTE PTR [edi]
+   14dbb:	00 10                	add    BYTE PTR [eax],dl
+   14dbd:	23 17                	and    edx,DWORD PTR [edi]
+   14dbf:	00 00                	add    BYTE PTR [eax],al
+   14dc1:	ff 17                	call   DWORD PTR [edi]
+   14dc3:	00 00                	add    BYTE PTR [eax],al
+   14dc5:	ff 17                	call   DWORD PTR [edi]
+   14dc7:	00 00                	add    BYTE PTR [eax],al
+   14dc9:	ff 17                	call   DWORD PTR [edi]
+   14dcb:	00 00                	add    BYTE PTR [eax],al
+   14dcd:	ff 17                	call   DWORD PTR [edi]
+   14dcf:	00 1a                	add    BYTE PTR [edx],bl
+   14dd1:	00 05 02 03 c0 04    	add    BYTE PTR ds:0x4c00302,al
+   14dd7:	02 1a                	add    bl,BYTE PTR [edx]
+   14dd9:	00 05 02 03 80 04    	add    BYTE PTR ds:0x4800302,al
+   14ddf:	02 f0                	add    dh,al
+   14de1:	1c 27                	sbb    al,0x27
+   14de3:	01 11                	add    DWORD PTR [ecx],edx
+   14de5:	1d 27 01 11 1e       	sbb    eax,0x1e110127
+   14dea:	27                   	daa
+   14deb:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   14dee:	27                   	daa
+   14def:	01 00                	add    DWORD PTR [eax],eax
+   14df1:	1c 37                	sbb    al,0x37
+   14df3:	01 00                	add    DWORD PTR [eax],eax
+   14df5:	1d 37 01 00 1e       	sbb    eax,0x1e000137
+   14dfa:	37                   	aaa
+   14dfb:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   14dfe:	37                   	aaa
+   14dff:	01 10                	add    DWORD PTR [eax],edx
+   14e01:	1c 47                	sbb    al,0x47
+   14e03:	01 01                	add    DWORD PTR [ecx],eax
+   14e05:	1d 47 01 17 1e       	sbb    eax,0x1e170147
+   14e0a:	47                   	inc    edi
+   14e0b:	01 90 1f 47 01 f0    	add    DWORD PTR [eax-0xffeb8e1],edx
+   14e11:	1c 67                	sbb    al,0x67
+   14e13:	01 11                	add    DWORD PTR [ecx],edx
+   14e15:	1d 67 01 11 1e       	sbb    eax,0x1e110167
+   14e1a:	67 01 41 1f          	add    DWORD PTR [bx+di+0x1f],eax
+   14e1e:	67 01 f0             	addr16 add eax,esi
+   14e21:	1c 77                	sbb    al,0x77
+   14e23:	01 11                	add    DWORD PTR [ecx],edx
+   14e25:	1d 77 01 11 1e       	sbb    eax,0x1e110177
+   14e2a:	77 01                	ja     0x14e2d
+   14e2c:	41                   	inc    ecx
+   14e2d:	1f                   	pop    ds
+   14e2e:	77 01                	ja     0x14e31
+   14e30:	f0 1c 87             	lock sbb al,0x87
+   14e33:	01 11                	add    DWORD PTR [ecx],edx
+   14e35:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   14e3a:	87 01                	xchg   DWORD PTR [ecx],eax
+   14e3c:	41                   	inc    ecx
+   14e3d:	1f                   	pop    ds
+   14e3e:	87 01                	xchg   DWORD PTR [ecx],eax
+   14e40:	40                   	inc    eax
+   14e41:	1c 97                	sbb    al,0x97
+   14e43:	01 10                	add    DWORD PTR [eax],edx
+   14e45:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   14e4a:	97                   	xchg   edi,eax
+   14e4b:	01 04 1f             	add    DWORD PTR [edi+ebx*1],eax
+   14e4e:	97                   	xchg   edi,eax
+   14e4f:	01 f0                	add    eax,esi
+   14e51:	1c a7                	sbb    al,0xa7
+   14e53:	01 11                	add    DWORD PTR [ecx],edx
+   14e55:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   14e5a:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   14e5b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   14e5e:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   14e5f:	01 f0                	add    eax,esi
+   14e61:	1c b7                	sbb    al,0xb7
+   14e63:	01 11                	add    DWORD PTR [ecx],edx
+   14e65:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   14e6a:	b7 01                	mov    bh,0x1
+   14e6c:	41                   	inc    ecx
+   14e6d:	1f                   	pop    ds
+   14e6e:	b7 01                	mov    bh,0x1
+   14e70:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   14e73:	01 00                	add    DWORD PTR [eax],eax
+   14e75:	1d d7 01 60 1e       	sbb    eax,0x1e6001d7
+   14e7a:	d7                   	xlat   BYTE PTR ds:[ebx]
+   14e7b:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   14e7e:	d7                   	xlat   BYTE PTR ds:[ebx]
+   14e7f:	01 f0                	add    eax,esi
+   14e81:	1c e7                	sbb    al,0xe7
+   14e83:	01 11                	add    DWORD PTR [ecx],edx
+   14e85:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   14e8a:	e7 01                	out    0x1,eax
+   14e8c:	41                   	inc    ecx
+   14e8d:	1f                   	pop    ds
+   14e8e:	e7 01                	out    0x1,eax
+   14e90:	20 1c 17             	and    BYTE PTR [edi+edx*1],bl
+   14e93:	02 10                	add    dl,BYTE PTR [eax]
+   14e95:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   14e9a:	17                   	pop    ss
+   14e9b:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   14e9e:	17                   	pop    ss
+   14e9f:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   14ea2:	05 02 75 f1 04       	add    eax,0x4f17502
+   14ea7:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   14eaa:	05 02 35 f1 04       	add    eax,0x4f13502
+   14eaf:	02 09                	add    cl,BYTE PTR [ecx]
+   14eb1:	00 05 02 03 e0 04    	add    BYTE PTR ds:0x4e00302,al
+   14eb7:	02 0a                	add    cl,BYTE PTR [edx]
+   14eb9:	00 05 02 70 77 04    	add    BYTE PTR ds:0x4777002,al
+   14ebf:	02 4a 00             	add    cl,BYTE PTR [edx+0x0]
+   14ec2:	05 02 10 20 04       	add    eax,0x4201002
+   14ec7:	02 10                	add    dl,BYTE PTR [eax]
+   14ec9:	00 05 02 20 00 04    	add    BYTE PTR ds:0x4002002,al
+   14ecf:	02 38                	add    bh,BYTE PTR [eax]
+   14ed1:	00 05 02 09 79 04    	add    BYTE PTR ds:0x4790902,al
+   14ed7:	02 00                	add    al,BYTE PTR [eax]
+   14ed9:	00 c5                	add    ch,al
+   14edb:	05 82 39 c4 05       	add    eax,0x5c43982
+   14ee0:	37                   	aaa
+   14ee1:	00 05 02 15 fe 04    	add    BYTE PTR ds:0x4fe1502,al
+   14ee7:	02 30                	add    dh,BYTE PTR [eax]
+   14ee9:	00 05 02 00 90 04    	add    BYTE PTR ds:0x4900002,al
+   14eef:	02 01                	add    al,BYTE PTR [ecx]
+   14ef1:	00 a5 05 1f 00 a4    	add    BYTE PTR [ebp-0x5bffe0fb],ah
+   14ef7:	05 35 00 05 02       	add    eax,0x2050035
+   14efc:	82 8d 04 02 6b 00 05 	or     BYTE PTR [ebp+0x6b0204],0x5
+   14f03:	02 90 a3 04 02 6b    	add    dl,BYTE PTR [eax+0x6b0204a3]
+   14f09:	00 05 02 90 a3 04    	add    BYTE PTR ds:0x4a39002,al
+   14f0f:	02 6c 00 05          	add    ch,BYTE PTR [eax+eax*1+0x5]
+   14f13:	02 9e 0c 04 02 6d    	add    bl,BYTE PTR [esi+0x6d02040c]
+   14f19:	00 05 02 00 0c 04    	add    BYTE PTR ds:0x40c0002,al
+   14f1f:	02 08                	add    cl,BYTE PTR [eax]
+   14f21:	00 05 02 8c 6a 04    	add    BYTE PTR ds:0x46a8c02,al
+   14f27:	02 76 00             	add    dh,BYTE PTR [esi+0x0]
+   14f2a:	05 02 00 f0 04       	add    eax,0x4f00002
+   14f2f:	02 0e                	add    cl,BYTE PTR [esi]
+   14f31:	00 05 02 c0 65 04    	add    BYTE PTR ds:0x465c002,al
+   14f37:	02 33                	add    dh,BYTE PTR [ebx]
+   14f39:	00 05 02 80 85 04    	add    BYTE PTR ds:0x4858002,al
+   14f3f:	02 69 00             	add    ch,BYTE PTR [ecx+0x0]
+   14f42:	05 02 a8 fd 04       	add    eax,0x4fda802
+   14f47:	02 68 00             	add    ch,BYTE PTR [eax+0x0]
+   14f4a:	05 02 00 00 04       	add    eax,0x4000002
+   14f4f:	02 03                	add    al,BYTE PTR [ebx]
+   14f51:	00 05 02 02 00 04    	add    BYTE PTR ds:0x4000202,al
+   14f57:	02 69 00             	add    ch,BYTE PTR [ecx+0x0]
+   14f5a:	05 02 00 00 04       	add    eax,0x4000002
+   14f5f:	02 68 00             	add    ch,BYTE PTR [eax+0x0]
+   14f62:	05 02 01 00 04       	add    eax,0x4000102
+   14f67:	02 2e                	add    ch,BYTE PTR [esi]
+   14f69:	00 05 02 0e 29 04    	add    BYTE PTR ds:0x4290e02,al
+   14f6f:	02 13                	add    dl,BYTE PTR [ebx]
+   14f71:	10 07                	adc    BYTE PTR [edi],al
+   14f73:	42                   	inc    edx
+   14f74:	ff                   	(bad)
+   14f75:	ff 28                	jmp    FWORD PTR [eax]
+   14f77:	00 f0                	add    al,dh
+   14f79:	1c 97                	sbb    al,0x97
+   14f7b:	00 10                	add    BYTE PTR [eax],dl
+   14f7d:	1d 97 00 21 1e       	sbb    eax,0x1e210097
+   14f82:	97                   	xchg   edi,eax
+   14f83:	00 02                	add    BYTE PTR [edx],al
+   14f85:	1f                   	pop    ds
+   14f86:	97                   	xchg   edi,eax
+   14f87:	00 f0                	add    al,dh
+   14f89:	1c a7                	sbb    al,0xa7
+   14f8b:	00 10                	add    BYTE PTR [eax],dl
+   14f8d:	1d a7 00 01 1e       	sbb    eax,0x1e0100a7
+   14f92:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   14f93:	00 01                	add    BYTE PTR [ecx],al
+   14f95:	1f                   	pop    ds
+   14f96:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   14f97:	00 f0                	add    al,dh
+   14f99:	1c b7                	sbb    al,0xb7
+   14f9b:	00 00                	add    BYTE PTR [eax],al
+   14f9d:	1d b7 00 17 1e       	sbb    eax,0x1e1700b7
+   14fa2:	b7 00                	mov    bh,0x0
+   14fa4:	50                   	push   eax
+   14fa5:	1f                   	pop    ds
+   14fa6:	b7 00                	mov    bh,0x0
+   14fa8:	f0 1c c7             	lock sbb al,0xc7
+   14fab:	00 10                	add    BYTE PTR [eax],dl
+   14fad:	1d c7 00 81 1e       	sbb    eax,0x1e8100c7
+   14fb2:	c7 00 01 1f c7 00    	mov    DWORD PTR [eax],0xc71f01
+   14fb8:	f0 1c d7             	lock sbb al,0xd7
+   14fbb:	00 10                	add    BYTE PTR [eax],dl
+   14fbd:	1d d7 00 a1 1e       	sbb    eax,0x1ea100d7
+   14fc2:	d7                   	xlat   BYTE PTR ds:[ebx]
+   14fc3:	00 02                	add    BYTE PTR [edx],al
+   14fc5:	1f                   	pop    ds
+   14fc6:	d7                   	xlat   BYTE PTR ds:[ebx]
+   14fc7:	00 3e                	add    BYTE PTR [esi],bh
+   14fc9:	1c e7                	sbb    al,0xe7
+   14fcb:	00 00                	add    BYTE PTR [eax],al
+   14fcd:	1d e7 00 d6 1e       	sbb    eax,0x1ed600e7
+   14fd2:	e7 00                	out    0x0,eax
+   14fd4:	77 1f                	ja     0x14ff5
+   14fd6:	e7 00                	out    0x0,eax
+   14fd8:	f0 1c f7             	lock sbb al,0xf7
+   14fdb:	00 e0                	add    al,ah
+   14fdd:	1d f7 00 c4 1e       	sbb    eax,0x1ec400f7
+   14fe2:	f7 00 42 1f f7 00    	test   DWORD PTR [eax],0xf71f42
+   14fe8:	f0 1c 07             	lock sbb al,0x7
+   14feb:	01 60 1d             	add    DWORD PTR [eax+0x1d],esp
+   14fee:	07                   	pop    es
+   14fef:	01 44 1e 07          	add    DWORD PTR [esi+ebx*1+0x7],eax
+   14ff3:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   14ff6:	07                   	pop    es
+   14ff7:	01 5e 1c             	add    DWORD PTR [esi+0x1c],ebx
+   14ffa:	27                   	daa
+   14ffb:	01 00                	add    DWORD PTR [eax],eax
+   14ffd:	1d 27 01 d6 1e       	sbb    eax,0x1ed60127
+   15002:	27                   	daa
+   15003:	01 77 1f             	add    DWORD PTR [edi+0x1f],esi
+   15006:	27                   	daa
+   15007:	01 f0                	add    eax,esi
+   15009:	1c 57                	sbb    al,0x57
+   1500b:	01 10                	add    DWORD PTR [eax],edx
+   1500d:	1d 57 01 45 1e       	sbb    eax,0x1e450157
+   15012:	57                   	push   edi
+   15013:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   15016:	57                   	push   edi
+   15017:	01 ec                	add    esp,ebp
+   15019:	10 11                	adc    BYTE PTR [ecx],dl
+   1501b:	07                   	pop    es
+   1501c:	ff                   	(bad)
+   1501d:	ff 54 00 7e          	call   DWORD PTR [eax+eax*1+0x7e]
+   15021:	20 17                	and    BYTE PTR [edi],dl
+   15023:	00 12                	add    BYTE PTR [edx],dl
+   15025:	21 17                	and    DWORD PTR [edi],edx
+   15027:	00 ec                	add    ah,ch
+   15029:	22 17                	and    dl,BYTE PTR [edi]
+   1502b:	00 10                	add    BYTE PTR [eax],dl
+   1502d:	23 17                	and    edx,DWORD PTR [edi]
+   1502f:	00 00                	add    BYTE PTR [eax],al
+   15031:	ff 17                	call   DWORD PTR [edi]
+   15033:	00 00                	add    BYTE PTR [eax],al
+   15035:	ff 17                	call   DWORD PTR [edi]
+   15037:	00 00                	add    BYTE PTR [eax],al
+   15039:	ff 17                	call   DWORD PTR [edi]
+   1503b:	00 00                	add    BYTE PTR [eax],al
+   1503d:	ff 17                	call   DWORD PTR [edi]
+   1503f:	00 f0                	add    al,dh
+   15041:	1c 27                	sbb    al,0x27
+   15043:	01 11                	add    DWORD PTR [ecx],edx
+   15045:	1d 27 01 11 1e       	sbb    eax,0x1e110127
+   1504a:	27                   	daa
+   1504b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   1504e:	27                   	daa
+   1504f:	01 f0                	add    eax,esi
+   15051:	1c 37                	sbb    al,0x37
+   15053:	01 11                	add    DWORD PTR [ecx],edx
+   15055:	1d 37 01 11 1e       	sbb    eax,0x1e110137
+   1505a:	37                   	aaa
+   1505b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   1505e:	37                   	aaa
+   1505f:	01 f0                	add    eax,esi
+   15061:	1c 47                	sbb    al,0x47
+   15063:	01 11                	add    DWORD PTR [ecx],edx
+   15065:	1d 47 01 11 1e       	sbb    eax,0x1e110147
+   1506a:	47                   	inc    edi
+   1506b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   1506e:	47                   	inc    edi
+   1506f:	01 f0                	add    eax,esi
+   15071:	1c 57                	sbb    al,0x57
+   15073:	01 11                	add    DWORD PTR [ecx],edx
+   15075:	1d 57 01 11 1e       	sbb    eax,0x1e110157
+   1507a:	57                   	push   edi
+   1507b:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   1507e:	57                   	push   edi
+   1507f:	01 f0                	add    eax,esi
+   15081:	1c 67                	sbb    al,0x67
+   15083:	01 11                	add    DWORD PTR [ecx],edx
+   15085:	1d 67 01 11 1e       	sbb    eax,0x1e110167
+   1508a:	67 01 41 1f          	add    DWORD PTR [bx+di+0x1f],eax
+   1508e:	67 01 f0             	addr16 add eax,esi
+   15091:	1c 77                	sbb    al,0x77
+   15093:	01 11                	add    DWORD PTR [ecx],edx
+   15095:	1d 77 01 11 1e       	sbb    eax,0x1e110177
+   1509a:	77 01                	ja     0x1509d
+   1509c:	41                   	inc    ecx
+   1509d:	1f                   	pop    ds
+   1509e:	77 01                	ja     0x150a1
+   150a0:	f0 1c 87             	lock sbb al,0x87
+   150a3:	01 11                	add    DWORD PTR [ecx],edx
+   150a5:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   150aa:	87 01                	xchg   DWORD PTR [ecx],eax
+   150ac:	41                   	inc    ecx
+   150ad:	1f                   	pop    ds
+   150ae:	87 01                	xchg   DWORD PTR [ecx],eax
+   150b0:	30 1c 97             	xor    BYTE PTR [edi+edx*4],bl
+   150b3:	01 10                	add    DWORD PTR [eax],edx
+   150b5:	1d 97 01 a1 1e       	sbb    eax,0x1ea10197
+   150ba:	97                   	xchg   edi,eax
+   150bb:	01 04 1f             	add    DWORD PTR [edi+ebx*1],eax
+   150be:	97                   	xchg   edi,eax
+   150bf:	01 f0                	add    eax,esi
+   150c1:	1c a7                	sbb    al,0xa7
+   150c3:	01 11                	add    DWORD PTR [ecx],edx
+   150c5:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   150ca:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   150cb:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   150ce:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   150cf:	01 f0                	add    eax,esi
+   150d1:	1c b7                	sbb    al,0xb7
+   150d3:	01 11                	add    DWORD PTR [ecx],edx
+   150d5:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   150da:	b7 01                	mov    bh,0x1
+   150dc:	41                   	inc    ecx
+   150dd:	1f                   	pop    ds
+   150de:	b7 01                	mov    bh,0x1
+   150e0:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   150e3:	01 00                	add    DWORD PTR [eax],eax
+   150e5:	1d d7 01 60 1e       	sbb    eax,0x1e6001d7
+   150ea:	d7                   	xlat   BYTE PTR ds:[ebx]
+   150eb:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   150ee:	d7                   	xlat   BYTE PTR ds:[ebx]
+   150ef:	01 f0                	add    eax,esi
+   150f1:	1c e7                	sbb    al,0xe7
+   150f3:	01 11                	add    DWORD PTR [ecx],edx
+   150f5:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   150fa:	e7 01                	out    0x1,eax
+   150fc:	41                   	inc    ecx
+   150fd:	1f                   	pop    ds
+   150fe:	e7 01                	out    0x1,eax
+   15100:	f0 1c f7             	lock sbb al,0xf7
+   15103:	01 11                	add    DWORD PTR [ecx],edx
+   15105:	1d f7 01 11 1e       	sbb    eax,0x1e1101f7
+   1510a:	f7 01 41 1f f7 01    	test   DWORD PTR [ecx],0x1f71f41
+   15110:	10 1c 17             	adc    BYTE PTR [edi+edx*1],bl
+   15113:	02 10                	add    dl,BYTE PTR [eax]
+   15115:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   1511a:	17                   	pop    ss
+   1511b:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   1511e:	17                   	pop    ss
+   1511f:	02 f0                	add    dh,al
+   15121:	1c 97                	sbb    al,0x97
+   15123:	02 11                	add    dl,BYTE PTR [ecx]
+   15125:	1d 97 02 11 1e       	sbb    eax,0x1e110297
+   1512a:	97                   	xchg   edi,eax
+   1512b:	02 41 1f             	add    al,BYTE PTR [ecx+0x1f]
+   1512e:	97                   	xchg   edi,eax
+   1512f:	02 10                	add    dl,BYTE PTR [eax]
+   15131:	00 b5 05 1d 58 b4    	add    BYTE PTR [ebp-0x4ba7e2fb],dh
+   15137:	05 6f 00 05 02       	add    eax,0x205006f
+   1513c:	8b 05 04 02 45 00    	mov    eax,DWORD PTR ds:0x450204
+   15142:	05 02 89 52 04       	add    eax,0x4528902
+   15147:	02 4a 00             	add    cl,BYTE PTR [edx+0x0]
+   1514a:	05 02 1b 20 04       	add    eax,0x4201b02
+   1514f:	02 08                	add    cl,BYTE PTR [eax]
+   15151:	00 05 02 07 a8 04    	add    BYTE PTR ds:0x4a80702,al
+   15157:	02 09                	add    cl,BYTE PTR [ecx]
+   15159:	00 05 02 2a 04 04    	add    BYTE PTR ds:0x4042a02,al
+   1515f:	02 0b                	add    cl,BYTE PTR [ebx]
+   15161:	00 05 02 70 77 04    	add    BYTE PTR ds:0x4777002,al
+   15167:	02 11                	add    dl,BYTE PTR [ecx]
+   15169:	00 05 02 7a 04 04    	add    BYTE PTR ds:0x4047a02,al
+   1516f:	02 ec                	add    ch,ah
+   15171:	10 92 08 ff ff 44    	adc    BYTE PTR [edx+0x44ffff08],dl
+   15177:	00 66 20             	add    BYTE PTR [esi+0x20],ah
+   1517a:	17                   	pop    ss
+   1517b:	00 12                	add    BYTE PTR [edx],dl
+   1517d:	21 17                	and    DWORD PTR [edi],edx
+   1517f:	00 ec                	add    ah,ch
+   15181:	22 17                	and    dl,BYTE PTR [edi]
+   15183:	00 10                	add    BYTE PTR [eax],dl
+   15185:	23 17                	and    edx,DWORD PTR [edi]
+   15187:	00 00                	add    BYTE PTR [eax],al
+   15189:	ff 17                	call   DWORD PTR [edi]
+   1518b:	00 00                	add    BYTE PTR [eax],al
+   1518d:	ff 17                	call   DWORD PTR [edi]
+   1518f:	00 00                	add    BYTE PTR [eax],al
+   15191:	ff 17                	call   DWORD PTR [edi]
+   15193:	00 00                	add    BYTE PTR [eax],al
+   15195:	ff 17                	call   DWORD PTR [edi]
+   15197:	00 00                	add    BYTE PTR [eax],al
+   15199:	1c 17                	sbb    al,0x17
+   1519b:	01 00                	add    DWORD PTR [eax],eax
+   1519d:	1d 17 01 00 1e       	sbb    eax,0x1e000117
+   151a2:	17                   	pop    ss
+   151a3:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   151a6:	17                   	pop    ss
+   151a7:	01 f0                	add    eax,esi
+   151a9:	1c 27                	sbb    al,0x27
+   151ab:	01 11                	add    DWORD PTR [ecx],edx
+   151ad:	1d 27 01 11 1e       	sbb    eax,0x1e110127
+   151b2:	27                   	daa
+   151b3:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   151b6:	27                   	daa
+   151b7:	01 10                	add    DWORD PTR [eax],edx
+   151b9:	1c 47                	sbb    al,0x47
+   151bb:	01 40 1d             	add    DWORD PTR [eax+0x1d],eax
+   151be:	47                   	inc    edi
+   151bf:	01 01                	add    DWORD PTR [ecx],eax
+   151c1:	1e                   	push   ds
+   151c2:	47                   	inc    edi
+   151c3:	01 01                	add    DWORD PTR [ecx],eax
+   151c5:	1f                   	pop    ds
+   151c6:	47                   	inc    edi
+   151c7:	01 12                	add    DWORD PTR [edx],edx
+   151c9:	1c 57                	sbb    al,0x57
+   151cb:	01 10                	add    DWORD PTR [eax],edx
+   151cd:	1d 57 01 01 1e       	sbb    eax,0x1e010157
+   151d2:	57                   	push   edi
+   151d3:	01 01                	add    DWORD PTR [ecx],eax
+   151d5:	1f                   	pop    ds
+   151d6:	57                   	push   edi
+   151d7:	01 11                	add    DWORD PTR [ecx],edx
+   151d9:	1c 67                	sbb    al,0x67
+   151db:	01 60 1d             	add    DWORD PTR [eax+0x1d],esp
+   151de:	67 01 01             	add    DWORD PTR [bx+di],eax
+   151e1:	1e                   	push   ds
+   151e2:	67 01 01             	add    DWORD PTR [bx+di],eax
+   151e5:	1f                   	pop    ds
+   151e6:	67 01 14             	add    DWORD PTR [si],edx
+   151e9:	1c 77                	sbb    al,0x77
+   151eb:	01 20                	add    DWORD PTR [eax],esp
+   151ed:	1d 77 01 01 1e       	sbb    eax,0x1e010177
+   151f2:	77 01                	ja     0x151f5
+   151f4:	01 1f                	add    DWORD PTR [edi],ebx
+   151f6:	77 01                	ja     0x151f9
+   151f8:	20 1c 87             	and    BYTE PTR [edi+eax*4],bl
+   151fb:	01 90 1d 87 01 a1    	add    DWORD PTR [eax-0x5efe78e3],edx
+   15201:	1e                   	push   ds
+   15202:	87 01                	xchg   DWORD PTR [ecx],eax
+   15204:	01 1f                	add    DWORD PTR [edi],ebx
+   15206:	87 01                	xchg   DWORD PTR [ecx],eax
+   15208:	f0 1c 97             	lock sbb al,0x97
+   1520b:	01 11                	add    DWORD PTR [ecx],edx
+   1520d:	1d 97 01 11 1e       	sbb    eax,0x1e110197
+   15212:	97                   	xchg   edi,eax
+   15213:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   15216:	97                   	xchg   edi,eax
+   15217:	01 2f                	add    DWORD PTR [edi],ebp
+   15219:	1c a7                	sbb    al,0xa7
+   1521b:	01 30                	add    DWORD PTR [eax],esi
+   1521d:	1d a7 01 81 1e       	sbb    eax,0x1e8101a7
+   15222:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   15223:	01 01                	add    DWORD PTR [ecx],eax
+   15225:	1f                   	pop    ds
+   15226:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   15227:	01 f0                	add    eax,esi
+   15229:	1c b7                	sbb    al,0xb7
+   1522b:	01 11                	add    DWORD PTR [ecx],edx
+   1522d:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   15232:	b7 01                	mov    bh,0x1
+   15234:	41                   	inc    ecx
+   15235:	1f                   	pop    ds
+   15236:	b7 01                	mov    bh,0x1
+   15238:	f0 1c c7             	lock sbb al,0xc7
+   1523b:	01 11                	add    DWORD PTR [ecx],edx
+   1523d:	1d c7 01 11 1e       	sbb    eax,0x1e1101c7
+   15242:	c7 01 41 1f c7 01    	mov    DWORD PTR [ecx],0x1c71f41
+   15248:	01 1c d7             	add    DWORD PTR [edi+edx*8],ebx
+   1524b:	01 26                	add    DWORD PTR [esi],esp
+   1524d:	1d d7 01 23 1e       	sbb    eax,0x1e2301d7
+   15252:	d7                   	xlat   BYTE PTR ds:[ebx]
+   15253:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   15256:	d7                   	xlat   BYTE PTR ds:[ebx]
+   15257:	01 f0                	add    eax,esi
+   15259:	1c e7                	sbb    al,0xe7
+   1525b:	01 11                	add    DWORD PTR [ecx],edx
+   1525d:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   15262:	e7 01                	out    0x1,eax
+   15264:	41                   	inc    ecx
+   15265:	1f                   	pop    ds
+   15266:	e7 01                	out    0x1,eax
+   15268:	f0 1c f7             	lock sbb al,0xf7
+   1526b:	01 11                	add    DWORD PTR [ecx],edx
+   1526d:	1d f7 01 11 1e       	sbb    eax,0x1e1101f7
+   15272:	f7 01 41 1f f7 01    	test   DWORD PTR [ecx],0x1f71f41
+   15278:	07                   	pop    es
+   15279:	00 05 02 c8 09 04    	add    BYTE PTR ds:0x409c802,al
+   1527f:	02 07                	add    al,BYTE PTR [edi]
+   15281:	00 05 02 c8 09 04    	add    BYTE PTR ds:0x409c802,al
+   15287:	02 20                	add    ah,BYTE PTR [eax]
+   15289:	00 00                	add    BYTE PTR [eax],al
+   1528b:	80 b0 30 01 00 68 e4 	xor    BYTE PTR [eax+0x68000130],0xe4
+   15292:	00 00                	add    BYTE PTR [eax],al
+   15294:	45                   	inc    ebp
+   15295:	00 00                	add    BYTE PTR [eax],al
+   15297:	00 31                	add    BYTE PTR [ecx],dh
+   15299:	00 00                	add    BYTE PTR [eax],al
+   1529b:	00 32                	add    BYTE PTR [edx],dh
+   1529d:	00 00                	add    BYTE PTR [eax],al
+   1529f:	00 ff                	add    bh,bh
+   152a1:	ff 00                	inc    DWORD PTR [eax]
+	...
+   152b7:	00 14 00             	add    BYTE PTR [eax+eax*1],dl
+   152ba:	0e                   	push   cs
+   152bb:	09 15 00 0e 09 16    	or     DWORD PTR ds:0x16090e00,edx
+   152c1:	00 0e                	add    BYTE PTR [esi],cl
+   152c3:	09 17                	or     DWORD PTR [edi],edx
+   152c5:	00 0e                	add    BYTE PTR [esi],cl
+   152c7:	09 0b                	or     DWORD PTR [ebx],ecx
+   152c9:	00 08                	add    BYTE PTR [eax],cl
+   152cb:	09 0c 00             	or     DWORD PTR [eax+eax*1],ecx
+   152ce:	08 09                	or     BYTE PTR [ecx],cl
+	...
+   152d8:	16                   	push   ss
+   152d9:	00 0e                	add    BYTE PTR [esi],cl
+   152db:	09 17                	or     DWORD PTR [edi],edx
+   152dd:	00 0e                	add    BYTE PTR [esi],cl
+   152df:	09 00                	or     DWORD PTR [eax],eax
+	...
+   15305:	00 00                	add    BYTE PTR [eax],al
+   15307:	00 16                	add    BYTE PTR [esi],dl
+   15309:	00 0e                	add    BYTE PTR [esi],cl
+   1530b:	09 17                	or     DWORD PTR [edi],edx
+   1530d:	00 0e                	add    BYTE PTR [esi],cl
+   1530f:	09 00                	or     DWORD PTR [eax],eax
+	...
+   1531d:	00 00                	add    BYTE PTR [eax],al
+   1531f:	00 16                	add    BYTE PTR [esi],dl
+   15321:	00 0e                	add    BYTE PTR [esi],cl
+   15323:	09 17                	or     DWORD PTR [edi],edx
+   15325:	00 0e                	add    BYTE PTR [esi],cl
+   15327:	09 00                	or     DWORD PTR [eax],eax
+   15329:	00 00                	add    BYTE PTR [eax],al
+   1532b:	00 00                	add    BYTE PTR [eax],al
+   1532d:	00 00                	add    BYTE PTR [eax],al
+   1532f:	00 16                	add    BYTE PTR [esi],dl
+   15331:	00 0e                	add    BYTE PTR [esi],cl
+   15333:	09 17                	or     DWORD PTR [edi],edx
+   15335:	00 0e                	add    BYTE PTR [esi],cl
+   15337:	09 00                	or     DWORD PTR [eax],eax
+	...
+   1534d:	00 00                	add    BYTE PTR [eax],al
+   1534f:	00 af 0d 01 00 ff    	add    BYTE PTR [edi-0xfffef3],ch
+   15355:	ff                   	(bad)
+   15356:	ff                   	(bad)
+   15357:	ff                   	(bad)
+   15358:	bc 64 01 00 86       	mov    esp,0x86000164
+   1535d:	09 01                	or     DWORD PTR [ecx],eax
+   1535f:	00 ff                	add    bh,bh
+   15361:	ff                   	(bad)
+   15362:	ff                   	(bad)
+   15363:	ff                   	call   (bad)
+   15364:	dc 64 01 00          	fsub   QWORD PTR [ecx+eax*1+0x0]
+   15368:	98                   	cwde
+   15369:	09 01                	or     DWORD PTR [ecx],eax
+   1536b:	00 ff                	add    bh,bh
+   1536d:	ff                   	(bad)
+   1536e:	ff                   	(bad)
+   1536f:	ff f0                	push   eax
+   15371:	64 01 00             	add    DWORD PTR fs:[eax],eax
+   15374:	2b 0a                	sub    ecx,DWORD PTR [edx]
+   15376:	01 00                	add    DWORD PTR [eax],eax
+   15378:	ff                   	(bad)
+   15379:	ff                   	(bad)
+   1537a:	ff                   	(bad)
+   1537b:	ff 08                	dec    DWORD PTR [eax]
+   1537d:	65 01 00             	add    DWORD PTR gs:[eax],eax
+   15380:	44                   	inc    esp
+   15381:	0b 01                	or     eax,DWORD PTR [ecx]
+   15383:	00 01                	add    BYTE PTR [ecx],al
+   15385:	00 00                	add    BYTE PTR [eax],al
+   15387:	00 20                	add    BYTE PTR [eax],ah
+   15389:	65 01 00             	add    DWORD PTR gs:[eax],eax
+   1538c:	0b 0c 01             	or     ecx,DWORD PTR [ecx+eax*1]
+   1538f:	00 06                	add    BYTE PTR [esi],al
+   15391:	00 00                	add    BYTE PTR [eax],al
+   15393:	00 38                	add    BYTE PTR [eax],bh
+   15395:	65 01 00             	add    DWORD PTR gs:[eax],eax
+   15398:	ec                   	in     al,dx
+   15399:	0c 01                	or     al,0x1
+   1539b:	00 05 00 00 00 50    	add    BYTE PTR ds:0x50000000,al
+   153a1:	65 01 00             	add    DWORD PTR gs:[eax],eax
+	...
+   153ac:	68 65 01 00 72       	push   0x72000165
+   153b1:	85 08                	test   DWORD PTR [eax],ecx
+   153b3:	17                   	pop    ss
+   153b4:	7f 37                	jg     0x153ed
+   153b6:	ef                   	out    dx,eax
+   153b7:	44                   	inc    esp
+   153b8:	8f                   	(bad)
+   153b9:	4e                   	dec    esi
+   153ba:	b0 9f                	mov    al,0x9f
+   153bc:	ff 46 a0             	inc    DWORD PTR [esi-0x60]
+   153bf:	70 00                	jo     0x153c1
+   153c1:	09 00                	or     DWORD PTR [eax],eax
+   153c3:	00 00                	add    BYTE PTR [eax],al
+   153c5:	00 00                	add    BYTE PTR [eax],al
+   153c7:	00 01                	add    BYTE PTR [ecx],al
+   153c9:	09 00                	or     DWORD PTR [eax],eax
+   153cb:	00 00                	add    BYTE PTR [eax],al
+   153cd:	01 01                	add    DWORD PTR [ecx],eax
+   153cf:	00 02                	add    BYTE PTR [edx],al
+   153d1:	09 00                	or     DWORD PTR [eax],eax
+   153d3:	00 00                	add    BYTE PTR [eax],al
+   153d5:	02 02                	add    al,BYTE PTR [edx]
+   153d7:	00 03                	add    BYTE PTR [ebx],al
+   153d9:	09 00                	or     DWORD PTR [eax],eax
+   153db:	00 00                	add    BYTE PTR [eax],al
+   153dd:	03 03                	add    eax,DWORD PTR [ebx]
+   153df:	00 05 09 00 00 00    	add    BYTE PTR ds:0x9,al
+   153e5:	04 04                	add    al,0x4
+   153e7:	00 06                	add    BYTE PTR [esi],al
+   153e9:	09 00                	or     DWORD PTR [eax],eax
+   153eb:	00 00                	add    BYTE PTR [eax],al
+   153ed:	05 05 00 07 09       	add    eax,0x9070005
+   153f2:	00 00                	add    BYTE PTR [eax],al
+   153f4:	00 06                	add    BYTE PTR [esi],al
+   153f6:	06                   	push   es
+   153f7:	00 08                	add    BYTE PTR [eax],cl
+   153f9:	09 00                	or     DWORD PTR [eax],eax
+   153fb:	00 00                	add    BYTE PTR [eax],al
+   153fd:	07                   	pop    es
+   153fe:	07                   	pop    es
+   153ff:	00 09                	add    BYTE PTR [ecx],cl
+   15401:	09 00                	or     DWORD PTR [eax],eax
+   15403:	00 00                	add    BYTE PTR [eax],al
+   15405:	08 08                	or     BYTE PTR [eax],cl
+   15407:	00 0a                	add    BYTE PTR [edx],cl
+   15409:	09 00                	or     DWORD PTR [eax],eax
+   1540b:	00 00                	add    BYTE PTR [eax],al
+   1540d:	09 09                	or     DWORD PTR [ecx],ecx
+   1540f:	00 0b                	add    BYTE PTR [ebx],cl
+   15411:	09 00                	or     DWORD PTR [eax],eax
+   15413:	00 00                	add    BYTE PTR [eax],al
+   15415:	0b 0b                	or     ecx,DWORD PTR [ebx]
+   15417:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   1541a:	00 00                	add    BYTE PTR [eax],al
+   1541c:	00 0a                	add    BYTE PTR [edx],cl
+   1541e:	0a 00                	or     al,BYTE PTR [eax]
+   15420:	0e                   	push   cs
+   15421:	09 00                	or     DWORD PTR [eax],eax
+   15423:	00 00                	add    BYTE PTR [eax],al
+   15425:	0c 0c                	or     al,0xc
+   15427:	00 09                	add    BYTE PTR [ecx],cl
+   15429:	08 00                	or     BYTE PTR [eax],al
+   1542b:	00 00                	add    BYTE PTR [eax],al
+   1542d:	00 00                	add    BYTE PTR [eax],al
+   1542f:	00 00                	add    BYTE PTR [eax],al
+   15431:	08 00                	or     BYTE PTR [eax],al
+   15433:	00 00                	add    BYTE PTR [eax],al
+   15435:	01 01                	add    DWORD PTR [ecx],eax
+   15437:	00 01                	add    BYTE PTR [ecx],al
+   15439:	08 00                	or     BYTE PTR [eax],al
+   1543b:	00 00                	add    BYTE PTR [eax],al
+   1543d:	02 02                	add    al,BYTE PTR [edx]
+   1543f:	00 02                	add    BYTE PTR [edx],al
+   15441:	08 00                	or     BYTE PTR [eax],al
+   15443:	00 00                	add    BYTE PTR [eax],al
+   15445:	03 03                	add    eax,DWORD PTR [ebx]
+   15447:	00 04 08             	add    BYTE PTR [eax+ecx*1],al
+   1544a:	00 00                	add    BYTE PTR [eax],al
+   1544c:	00 04 04             	add    BYTE PTR [esp+eax*1],al
+   1544f:	00 05 08 00 00 00    	add    BYTE PTR ds:0x8,al
+   15455:	05 05 00 06 08       	add    eax,0x8060005
+   1545a:	00 00                	add    BYTE PTR [eax],al
+   1545c:	00 06                	add    BYTE PTR [esi],al
+   1545e:	06                   	push   es
+   1545f:	00 07                	add    BYTE PTR [edi],al
+   15461:	08 00                	or     BYTE PTR [eax],al
+   15463:	00 00                	add    BYTE PTR [eax],al
+   15465:	07                   	pop    es
+   15466:	07                   	pop    es
+   15467:	00 08                	add    BYTE PTR [eax],cl
+   15469:	08 00                	or     BYTE PTR [eax],al
+   1546b:	00 00                	add    BYTE PTR [eax],al
+   1546d:	08 08                	or     BYTE PTR [eax],cl
+   1546f:	00 0a                	add    BYTE PTR [edx],cl
+   15471:	08 00                	or     BYTE PTR [eax],al
+   15473:	00 00                	add    BYTE PTR [eax],al
+   15475:	09 09                	or     DWORD PTR [ecx],ecx
+   15477:	00 0b                	add    BYTE PTR [ebx],cl
+   15479:	08 00                	or     BYTE PTR [eax],al
+   1547b:	00 00                	add    BYTE PTR [eax],al
+   1547d:	0a 0a                	or     cl,BYTE PTR [edx]
+   1547f:	00 0d 08 00 00 00    	add    BYTE PTR ds:0x8,cl
+   15485:	0b 0b                	or     ecx,DWORD PTR [ebx]
+   15487:	00 0f                	add    BYTE PTR [edi],cl
+   15489:	08 00                	or     BYTE PTR [eax],al
+   1548b:	00 00                	add    BYTE PTR [eax],al
+   1548d:	0d 0d 00 0e 08       	or     eax,0x80e000d
+   15492:	00 00                	add    BYTE PTR [eax],al
+   15494:	00 0c 0c             	add    BYTE PTR [esp+ecx*1],cl
+   15497:	00 10                	add    BYTE PTR [eax],dl
+   15499:	08 00                	or     BYTE PTR [eax],al
+   1549b:	00 00                	add    BYTE PTR [eax],al
+   1549d:	0e                   	push   cs
+   1549e:	0e                   	push   cs
+   1549f:	00 6e 00             	add    BYTE PTR [esi+0x0],ch
+   154a2:	20 00                	and    BYTE PTR [eax],al
+   154a4:	c0 00 00             	rol    BYTE PTR [eax],0x0
+   154a7:	01 20                	add    DWORD PTR [eax],esp
+   154a9:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   154ac:	60                   	pusha
+   154ad:	01 80 01 a0 01 c0    	add    DWORD PTR [eax-0x3ffe5fff],eax
+   154b3:	01 e0                	add    eax,esp
+   154b5:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   154bb:	06                   	push   es
+   154bc:	19 00                	sbb    DWORD PTR [eax],eax
+   154be:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   154bf:	00 30                	add    BYTE PTR [eax],dh
+   154c1:	00 c4                	add    ah,al
+   154c3:	00 04 01             	add    BYTE PTR [ecx+eax*1],al
+   154c6:	24 01                	and    al,0x1
+   154c8:	44                   	inc    esp
+   154c9:	01 64 01 84          	add    DWORD PTR [ecx+eax*1-0x7c],esp
+   154cd:	01 a4 01 c4 01 e4 01 	add    DWORD PTR [ecx+eax*1+0x1e401c4],esp
+   154d4:	98                   	cwde
+   154d5:	00 9c 00 90 07 14 00 	add    BYTE PTR [eax+eax*1+0x140790],bl
+   154dc:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   154dd:	00 3c 00             	add    BYTE PTR [eax+eax*1],bh
+   154e0:	c8 00 08 01          	enter  0x800,0x1
+   154e4:	28 01                	sub    BYTE PTR [ecx],al
+   154e6:	48                   	dec    eax
+   154e7:	01 68 01             	add    DWORD PTR [eax+0x1],ebp
+   154ea:	88 01                	mov    BYTE PTR [ecx],al
+   154ec:	a8 01                	test   al,0x1
+   154ee:	c8 01 e8 01          	enter  0xe801,0x1
+   154f2:	a0 00 a4 00 d0       	mov    al,ds:0xd000a400
+   154f7:	08 18                	or     BYTE PTR [eax],bl
+   154f9:	00 6e 00             	add    BYTE PTR [esi+0x0],ch
+   154fc:	4c                   	dec    esp
+   154fd:	00 cc                	add    ah,cl
+   154ff:	00 0c 01             	add    BYTE PTR [ecx+eax*1],cl
+   15502:	2c 01                	sub    al,0x1
+   15504:	4c                   	dec    esp
+   15505:	01 6c 01 8c          	add    DWORD PTR [ecx+eax*1-0x74],ebp
+   15509:	01 ac 01 cc 01 ec 01 	add    DWORD PTR [ecx+eax*1+0x1ec01cc],ebp
+   15510:	a8 00                	test   al,0x0
+   15512:	ac                   	lods   al,BYTE PTR ds:[esi]
+   15513:	00 70 0a             	add    BYTE PTR [eax+0xa],dh
+   15516:	08 00                	or     BYTE PTR [eax],al
+   15518:	6d                   	ins    DWORD PTR es:[edi],dx
+   15519:	00 20                	add    BYTE PTR [eax],ah
+   1551b:	00 c0                	add    al,al
+   1551d:	00 00                	add    BYTE PTR [eax],al
+   1551f:	01 20                	add    DWORD PTR [eax],esp
+   15521:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   15524:	60                   	pusha
+   15525:	01 80 01 a0 01 c0    	add    DWORD PTR [eax-0x3ffe5fff],eax
+   1552b:	01 e0                	add    eax,esp
+   1552d:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   15533:	06                   	push   es
+   15534:	18 00                	sbb    BYTE PTR [eax],al
+   15536:	6d                   	ins    DWORD PTR es:[edi],dx
+   15537:	00 30                	add    BYTE PTR [eax],dh
+   15539:	00 c4                	add    ah,al
+   1553b:	00 04 01             	add    BYTE PTR [ecx+eax*1],al
+   1553e:	24 01                	and    al,0x1
+   15540:	44                   	inc    esp
+   15541:	01 64 01 84          	add    DWORD PTR [ecx+eax*1-0x7c],esp
+   15545:	01 a4 01 c4 01 e4 01 	add    DWORD PTR [ecx+eax*1+0x1e401c4],esp
+   1554c:	98                   	cwde
+   1554d:	00 9c 00 a0 07 18 00 	add    BYTE PTR [eax+eax*1+0x1807a0],bl
+   15554:	6d                   	ins    DWORD PTR es:[edi],dx
+   15555:	00 3c 00             	add    BYTE PTR [eax+eax*1],bh
+   15558:	c8 00 08 01          	enter  0x800,0x1
+   1555c:	28 01                	sub    BYTE PTR [ecx],al
+   1555e:	48                   	dec    eax
+   1555f:	01 68 01             	add    DWORD PTR [eax+0x1],ebp
+   15562:	88 01                	mov    BYTE PTR [ecx],al
+   15564:	a8 01                	test   al,0x1
+   15566:	c8 01 e8 01          	enter  0xe801,0x1
+   1556a:	a0 00 a4 00 20       	mov    al,ds:0x2000a400
+   1556f:	09 08                	or     DWORD PTR [eax],ecx
+   15571:	00 6d 00             	add    BYTE PTR [ebp+0x0],ch
+   15574:	40                   	inc    eax
+   15575:	00 cc                	add    ah,cl
+   15577:	00 0c 01             	add    BYTE PTR [ecx+eax*1],cl
+   1557a:	2c 01                	sub    al,0x1
+   1557c:	4c                   	dec    esp
+   1557d:	01 6c 01 8c          	add    DWORD PTR [ecx+eax*1-0x74],ebp
+   15581:	01 ac 01 cc 01 ec 01 	add    DWORD PTR [ecx+eax*1+0x1ec01cc],ebp
+   15588:	a8 00                	test   al,0x0
+   1558a:	ac                   	lods   al,BYTE PTR ds:[esi]
+   1558b:	00 a0 09 10 00 6d    	add    BYTE PTR [eax+0x6d001009],ah
+   15591:	00 4c 00 d0          	add    BYTE PTR [eax+eax*1-0x30],cl
+   15595:	00 10                	add    BYTE PTR [eax],dl
+   15597:	01 30                	add    DWORD PTR [eax],esi
+   15599:	01 50 01             	add    DWORD PTR [eax+0x1],edx
+   1559c:	70 01                	jo     0x1559f
+   1559e:	90                   	nop
+   1559f:	01 b0 01 d0 01 f0    	add    DWORD PTR [eax-0xffe2fff],esi
+   155a5:	01 b0 00 b4 00 b0    	add    DWORD PTR [eax-0x4fff4c00],esi
+   155ab:	0a 1b                	or     bl,BYTE PTR [ebx]
+   155ad:	00 6c 00 20          	add    BYTE PTR [eax+eax*1+0x20],ch
+   155b1:	00 c0                	add    al,al
+   155b3:	00 00                	add    BYTE PTR [eax],al
+   155b5:	01 20                	add    DWORD PTR [eax],esp
+   155b7:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   155ba:	60                   	pusha
+   155bb:	01 80 01 a0 01 c0    	add    DWORD PTR [eax-0x3ffe5fff],eax
+   155c1:	01 e0                	add    eax,esp
+   155c3:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   155c9:	06                   	push   es
+   155ca:	0d 00 6b 00 20       	or     eax,0x20006b00
+   155cf:	00 c0                	add    al,al
+   155d1:	00 00                	add    BYTE PTR [eax],al
+   155d3:	01 20                	add    DWORD PTR [eax],esp
+   155d5:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   155d8:	60                   	pusha
+   155d9:	01 80 01 a0 01 c0    	add    DWORD PTR [eax-0x3ffe5fff],eax
+   155df:	01 e0                	add    eax,esp
+   155e1:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   155e7:	06                   	push   es
+   155e8:	0d 00 6b 00 28       	or     eax,0x28006b00
+   155ed:	00 c4                	add    ah,al
+   155ef:	00 04 01             	add    BYTE PTR [ecx+eax*1],al
+   155f2:	24 01                	and    al,0x1
+   155f4:	44                   	inc    esp
+   155f5:	01 64 01 84          	add    DWORD PTR [ecx+eax*1-0x7c],esp
+   155f9:	01 a4 01 c4 01 e4 01 	add    DWORD PTR [ecx+eax*1+0x1e401c4],esp
+   15600:	98                   	cwde
+   15601:	00 9c 00 d0 06 18 00 	add    BYTE PTR [eax+eax*1+0x1806d0],bl
+   15608:	6b 00 34             	imul   eax,DWORD PTR [eax],0x34
+   1560b:	00 c8                	add    al,cl
+   1560d:	00 08                	add    BYTE PTR [eax],cl
+   1560f:	01 24 01             	add    DWORD PTR [ecx+eax*1],esp
+   15612:	48                   	dec    eax
+   15613:	01 68 01             	add    DWORD PTR [eax+0x1],ebp
+   15616:	88 01                	mov    BYTE PTR [ecx],al
+   15618:	a8 01                	test   al,0x1
+   1561a:	c8 01 e8 01          	enter  0xe801,0x1
+   1561e:	a0 00 a4 00 50       	mov    al,ds:0x5000a400
+   15623:	08 54 00 6a          	or     BYTE PTR [eax+eax*1+0x6a],dl
+   15627:	00 20                	add    BYTE PTR [eax],ah
+   15629:	00 c0                	add    al,al
+   1562b:	00 00                	add    BYTE PTR [eax],al
+   1562d:	01 20                	add    DWORD PTR [eax],esp
+   1562f:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   15632:	60                   	pusha
+   15633:	01 80 01 a0 01 c0    	add    DWORD PTR [eax-0x3ffe5fff],eax
+   15639:	01 e0                	add    eax,esp
+   1563b:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   15641:	06                   	push   es
+   15642:	18 00                	sbb    BYTE PTR [eax],al
+   15644:	6a 00                	push   0x0
+   15646:	2c 00                	sub    al,0x0
+   15648:	c4 00                	les    eax,FWORD PTR [eax]
+   1564a:	04 01                	add    al,0x1
+   1564c:	24 01                	and    al,0x1
+   1564e:	44                   	inc    esp
+   1564f:	01 64 01 84          	add    DWORD PTR [ecx+eax*1-0x7c],esp
+   15653:	01 a4 01 c4 01 e4 01 	add    DWORD PTR [ecx+eax*1+0x1e401c4],esp
+   1565a:	98                   	cwde
+   1565b:	00 9c 00 80 07 0a 00 	add    BYTE PTR [eax+eax*1+0xa0780],bl
+   15662:	6a 00                	push   0x0
+   15664:	34 00                	xor    al,0x0
+   15666:	c8 00 08 01          	enter  0x800,0x1
+   1566a:	28 01                	sub    BYTE PTR [ecx],al
+   1566c:	48                   	dec    eax
+   1566d:	01 68 01             	add    DWORD PTR [eax+0x1],ebp
+   15670:	88 01                	mov    BYTE PTR [ecx],al
+   15672:	a8 01                	test   al,0x1
+   15674:	c8 01 e8 01          	enter  0xe801,0x1
+   15678:	a0 00 a4 00 20       	mov    al,ds:0x2000a400
+   1567d:	08 0c 00             	or     BYTE PTR [eax+eax*1],cl
+   15680:	69 00 20 00 c0 00    	imul   eax,DWORD PTR [eax],0xc00020
+   15686:	00 01                	add    BYTE PTR [ecx],al
+   15688:	20 01                	and    BYTE PTR [ecx],al
+   1568a:	40                   	inc    eax
+   1568b:	01 60 01             	add    DWORD PTR [eax+0x1],esp
+   1568e:	80 01 a0             	add    BYTE PTR [ecx],0xa0
+   15691:	01 c0                	add    eax,eax
+   15693:	01 e0                	add    eax,esp
+   15695:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   1569b:	06                   	push   es
+   1569c:	0f 00 69 00          	verw   WORD PTR [ecx+0x0]
+   156a0:	28 00                	sub    BYTE PTR [eax],al
+   156a2:	c4 00                	les    eax,FWORD PTR [eax]
+   156a4:	04 01                	add    al,0x1
+   156a6:	24 01                	and    al,0x1
+   156a8:	44                   	inc    esp
+   156a9:	01 64 01 84          	add    DWORD PTR [ecx+eax*1-0x7c],esp
+   156ad:	01 a4 01 c4 01 e4 01 	add    DWORD PTR [ecx+eax*1+0x1e401c4],esp
+   156b4:	98                   	cwde
+   156b5:	00 9c 00 f0 06 09 00 	add    BYTE PTR [eax+eax*1+0x906f0],bl
+   156bc:	69 00 30 00 c8 00    	imul   eax,DWORD PTR [eax],0xc80030
+   156c2:	08 01                	or     BYTE PTR [ecx],al
+   156c4:	28 01                	sub    BYTE PTR [ecx],al
+   156c6:	48                   	dec    eax
+   156c7:	01 68 01             	add    DWORD PTR [eax+0x1],ebp
+   156ca:	88 01                	mov    BYTE PTR [ecx],al
+   156cc:	a8 01                	test   al,0x1
+   156ce:	c8 01 e8 01          	enter  0xe801,0x1
+   156d2:	a0 00 a4 00 80       	mov    al,ds:0x8000a400
+   156d7:	07                   	pop    es
+   156d8:	0e                   	push   cs
+   156d9:	00 00                	add    BYTE PTR [eax],al
+   156db:	00 00                	add    BYTE PTR [eax],al
+   156dd:	00 00                	add    BYTE PTR [eax],al
+   156df:	00 6e 00             	add    BYTE PTR [esi+0x0],ch
+   156e2:	20 00                	and    BYTE PTR [eax],al
+   156e4:	b0 00                	mov    al,0x0
+   156e6:	00 01                	add    BYTE PTR [ecx],al
+   156e8:	20 01                	and    BYTE PTR [ecx],al
+   156ea:	40                   	inc    eax
+   156eb:	01 60 01             	add    DWORD PTR [eax+0x1],esp
+   156ee:	80 01 a0             	add    BYTE PTR [ecx],0xa0
+   156f1:	01 c0                	add    eax,eax
+   156f3:	01 e0                	add    eax,esp
+   156f5:	01 80 00 84 00 00    	add    DWORD PTR [eax+0x8400],eax
+   156fb:	07                   	pop    es
+   156fc:	1a 00                	sbb    al,BYTE PTR [eax]
+   156fe:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   156ff:	00 30                	add    BYTE PTR [eax],dh
+   15701:	00 b4 00 04 01 24 01 	add    BYTE PTR [eax+eax*1+0x1240104],dh
+   15708:	44                   	inc    esp
+   15709:	01 64 01 ff          	add    DWORD PTR [ecx+eax*1-0x1],esp
+   1570d:	ff                   	(bad)
+   1570e:	ff                   	(bad)
+   1570f:	ff                   	(bad)
+   15710:	ff                   	(bad)
+   15711:	ff                   	(bad)
+   15712:	ff                   	(bad)
+   15713:	ff 88 00 8c 00 a0    	dec    DWORD PTR [eax-0x5fff7400]
+   15719:	08 10                	or     BYTE PTR [eax],dl
+   1571b:	00 6e 00             	add    BYTE PTR [esi+0x0],ch
+   1571e:	38 00                	cmp    BYTE PTR [eax],al
+   15720:	b8 00 08 01 28       	mov    eax,0x28010800
+   15725:	01 48 01             	add    DWORD PTR [eax+0x1],ecx
+   15728:	68 01 ff ff ff       	push   0xffffff01
+   1572d:	ff                   	(bad)
+   1572e:	ff                   	(bad)
+   1572f:	ff                   	(bad)
+   15730:	ff                   	(bad)
+   15731:	ff 90 00 94 00 a0    	call   DWORD PTR [eax-0x5fff6c00]
+   15737:	09 19                	or     DWORD PTR [ecx],ebx
+   15739:	00 69 00             	add    BYTE PTR [ecx+0x0],ch
+   1573c:	20 00                	and    BYTE PTR [eax],al
+   1573e:	b0 00                	mov    al,0x0
+   15740:	00 01                	add    BYTE PTR [ecx],al
+   15742:	20 01                	and    BYTE PTR [ecx],al
+   15744:	40                   	inc    eax
+   15745:	01 60 01             	add    DWORD PTR [eax+0x1],esp
+   15748:	ff                   	(bad)
+   15749:	ff                   	(bad)
+   1574a:	ff                   	(bad)
+   1574b:	ff                   	(bad)
+   1574c:	ff                   	(bad)
+   1574d:	ff                   	(bad)
+   1574e:	ff                   	(bad)
+   1574f:	ff 80 00 84 00 00    	inc    DWORD PTR [eax+0x8400]
+   15755:	07                   	pop    es
+   15756:	08 00                	or     BYTE PTR [eax],al
+   15758:	69 00 24 00 b4 00    	imul   eax,DWORD PTR [eax],0xb40024
+   1575e:	ff                   	(bad)
+   1575f:	ff                   	(bad)
+   15760:	ff                   	(bad)
+   15761:	ff                   	(bad)
+   15762:	ff                   	(bad)
+   15763:	ff                   	(bad)
+   15764:	ff                   	(bad)
+   15765:	ff                   	(bad)
+   15766:	ff                   	(bad)
+   15767:	ff                   	(bad)
+   15768:	ff                   	(bad)
+   15769:	ff                   	(bad)
+   1576a:	ff                   	(bad)
+   1576b:	ff                   	(bad)
+   1576c:	ff                   	(bad)
+   1576d:	ff 88 00 8c 00 80    	dec    DWORD PTR [eax-0x7fff7400]
+   15773:	07                   	pop    es
+   15774:	09 00                	or     DWORD PTR [eax],eax
+   15776:	6c                   	ins    BYTE PTR es:[edi],dx
+   15777:	00 20                	add    BYTE PTR [eax],ah
+   15779:	00 b0 00 00 01 20    	add    BYTE PTR [eax+0x20010000],dh
+   1577f:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   15782:	60                   	pusha
+   15783:	01 ff                	add    edi,edi
+   15785:	ff                   	(bad)
+   15786:	ff                   	(bad)
+   15787:	ff                   	(bad)
+   15788:	ff                   	(bad)
+   15789:	ff                   	(bad)
+   1578a:	ff                   	(bad)
+   1578b:	ff 80 00 84 00 00    	inc    DWORD PTR [eax+0x8400]
+   15791:	07                   	pop    es
+   15792:	11 00                	adc    DWORD PTR [eax],eax
+   15794:	6d                   	ins    DWORD PTR es:[edi],dx
+   15795:	00 20                	add    BYTE PTR [eax],ah
+   15797:	00 b0 00 00 01 20    	add    BYTE PTR [eax+0x20010000],dh
+   1579d:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   157a0:	60                   	pusha
+   157a1:	01 ff                	add    edi,edi
+   157a3:	ff                   	(bad)
+   157a4:	ff                   	(bad)
+   157a5:	ff                   	(bad)
+   157a6:	ff                   	(bad)
+   157a7:	ff                   	(bad)
+   157a8:	ff                   	(bad)
+   157a9:	ff 80 00 84 00 00    	inc    DWORD PTR [eax+0x8400]
+   157af:	07                   	pop    es
+   157b0:	08 00                	or     BYTE PTR [eax],al
+   157b2:	6d                   	ins    DWORD PTR es:[edi],dx
+   157b3:	00 24 00             	add    BYTE PTR [eax+eax*1],ah
+   157b6:	b4 00                	mov    ah,0x0
+   157b8:	04 01                	add    al,0x1
+   157ba:	24 01                	and    al,0x1
+   157bc:	44                   	inc    esp
+   157bd:	01 64 01 ff          	add    DWORD PTR [ecx+eax*1-0x1],esp
+   157c1:	ff                   	(bad)
+   157c2:	ff                   	(bad)
+   157c3:	ff                   	(bad)
+   157c4:	ff                   	(bad)
+   157c5:	ff                   	(bad)
+   157c6:	ff                   	(bad)
+   157c7:	ff 88 00 8c 00 80    	dec    DWORD PTR [eax-0x7fff7400]
+   157cd:	07                   	pop    es
+   157ce:	18 00                	sbb    BYTE PTR [eax],al
+   157d0:	6d                   	ins    DWORD PTR es:[edi],dx
+   157d1:	00 30                	add    BYTE PTR [eax],dh
+   157d3:	00 b8 00 08 01 28    	add    BYTE PTR [eax+0x28010800],bh
+   157d9:	01 48 01             	add    DWORD PTR [eax+0x1],ecx
+   157dc:	68 01 88 01 a8       	push   0xa8018801
+   157e1:	01 c8                	add    eax,ecx
+   157e3:	01 e8                	add    eax,ebp
+   157e5:	01 90 00 94 00 00    	add    DWORD PTR [eax+0x9400],edx
+   157eb:	09 15 00 6d 00 3c    	or     DWORD PTR ds:0x3c006d00,edx
+   157f1:	00 bc 00 0c 01 2c 01 	add    BYTE PTR [eax+eax*1+0x12c010c],bh
+   157f8:	4c                   	dec    esp
+   157f9:	01 6c 01 ff          	add    DWORD PTR [ecx+eax*1-0x1],ebp
+   157fd:	ff                   	(bad)
+   157fe:	ff                   	(bad)
+   157ff:	ff                   	(bad)
+   15800:	ff                   	(bad)
+   15801:	ff                   	(bad)
+   15802:	ff                   	(bad)
+   15803:	ff 98 00 9c 00 50    	call   FWORD PTR [eax+0x50009c00]
+   15809:	0a 18                	or     bl,BYTE PTR [eax]
+   1580b:	00 6d 00             	add    BYTE PTR [ebp+0x0],ch
+   1580e:	48                   	dec    eax
+   1580f:	00 c0                	add    al,al
+   15811:	00 10                	add    BYTE PTR [eax],dl
+   15813:	01 30                	add    DWORD PTR [eax],esi
+   15815:	01 50 01             	add    DWORD PTR [eax+0x1],edx
+   15818:	70 01                	jo     0x1581b
+   1581a:	ff                   	(bad)
+   1581b:	ff                   	(bad)
+   1581c:	ff                   	(bad)
+   1581d:	ff                   	(bad)
+   1581e:	ff                   	(bad)
+   1581f:	ff                   	(bad)
+   15820:	ff                   	(bad)
+   15821:	ff a0 00 a4 00 d0    	jmp    DWORD PTR [eax-0x2fff5c00]
+   15827:	0b 1d 00 6a 00 20    	or     ebx,DWORD PTR ds:0x20006a00
+   1582d:	00 b0 00 00 01 20    	add    BYTE PTR [eax+0x20010000],dh
+   15833:	01 40 01             	add    DWORD PTR [eax+0x1],eax
+   15836:	60                   	pusha
+   15837:	01 80 01 a0 01 c0    	add    DWORD PTR [eax-0x3ffe5fff],eax
+   1583d:	01 e0                	add    eax,esp
+   1583f:	01 80 00 84 00 00    	add    DWORD PTR [eax+0x8400],eax
+   15845:	07                   	pop    es
+   15846:	18 00                	sbb    BYTE PTR [eax],al
+   15848:	6a 00                	push   0x0
+   1584a:	2c 00                	sub    al,0x0
+   1584c:	b4 00                	mov    ah,0x0
+   1584e:	04 01                	add    al,0x1
+   15850:	24 01                	and    al,0x1
+   15852:	44                   	inc    esp
+   15853:	01 64 01 ff          	add    DWORD PTR [ecx+eax*1-0x1],esp
+   15857:	ff                   	(bad)
+   15858:	ff                   	(bad)
+   15859:	ff                   	(bad)
+   1585a:	ff                   	(bad)
+   1585b:	ff                   	(bad)
+   1585c:	ff                   	(bad)
+   1585d:	ff 88 00 8c 00 80    	dec    DWORD PTR [eax-0x7fff7400]
+   15863:	08 19                	or     BYTE PTR [ecx],bl
+   15865:	00 6a 00             	add    BYTE PTR [edx+0x0],ch
+   15868:	3c 00                	cmp    al,0x0
+   1586a:	b8 00 ff ff ff       	mov    eax,0xffffff00
+   1586f:	ff                   	(bad)
+   15870:	ff                   	(bad)
+   15871:	ff                   	(bad)
+   15872:	ff                   	(bad)
+   15873:	ff                   	(bad)
+   15874:	ff                   	(bad)
+   15875:	ff                   	(bad)
+   15876:	ff                   	(bad)
+   15877:	ff                   	(bad)
+   15878:	ff                   	(bad)
+   15879:	ff                   	(bad)
+   1587a:	ff                   	(bad)
+   1587b:	ff 90 00 94 00 10    	call   DWORD PTR [eax+0x10009400]
+   15881:	0a 06                	or     al,BYTE PTR [esi]
+   15883:	00 6a 00             	add    BYTE PTR [edx+0x0],ch
+   15886:	40                   	inc    eax
+   15887:	00 bc 00 0c 01 2c 01 	add    BYTE PTR [eax+eax*1+0x12c010c],bh
+   1588e:	4c                   	dec    esp
+   1588f:	01 6c 01 8c          	add    DWORD PTR [ecx+eax*1-0x74],ebp
+   15893:	01 ac 01 cc 01 ec 01 	add    DWORD PTR [ecx+eax*1+0x1ec01cc],ebp
+   1589a:	98                   	cwde
+   1589b:	00 9c 00 70 0a 19 00 	add    BYTE PTR [eax+eax*1+0x190a70],bl
+   158a2:	6a 00                	push   0x0
+   158a4:	50                   	push   eax
+   158a5:	00 c0                	add    al,al
+   158a7:	00 ff                	add    bh,bh
+   158a9:	ff                   	(bad)
+   158aa:	ff                   	(bad)
+   158ab:	ff                   	(bad)
+   158ac:	ff                   	(bad)
+   158ad:	ff                   	(bad)
+   158ae:	ff                   	(bad)
+   158af:	ff                   	(bad)
+   158b0:	ff                   	(bad)
+   158b1:	ff                   	(bad)
+   158b2:	ff                   	(bad)
+   158b3:	ff                   	(bad)
+   158b4:	ff                   	(bad)
+   158b5:	ff                   	(bad)
+   158b6:	ff                   	(bad)
+   158b7:	ff a0 00 a4 00 00    	jmp    DWORD PTR [eax+0xa400]
+   158bd:	0c 0a                	or     al,0xa
+   158bf:	00 6b 00             	add    BYTE PTR [ebx+0x0],ch
+   158c2:	20 00                	and    BYTE PTR [eax],al
+   158c4:	b0 00                	mov    al,0x0
+   158c6:	ff                   	(bad)
+   158c7:	ff                   	(bad)
+   158c8:	ff                   	(bad)
+   158c9:	ff                   	(bad)
+   158ca:	ff                   	(bad)
+   158cb:	ff                   	(bad)
+   158cc:	ff                   	(bad)
+   158cd:	ff                   	(bad)
+   158ce:	ff                   	(bad)
+   158cf:	ff                   	(bad)
+   158d0:	ff                   	(bad)
+   158d1:	ff                   	(bad)
+   158d2:	ff                   	(bad)
+   158d3:	ff                   	(bad)
+   158d4:	ff                   	(bad)
+   158d5:	ff 80 00 84 00 00    	inc    DWORD PTR [eax+0x8400]
+   158db:	07                   	pop    es
+   158dc:	0f 00 6b 00          	verw   WORD PTR [ebx+0x0]
+   158e0:	28 00                	sub    BYTE PTR [eax],al
+   158e2:	b4 00                	mov    ah,0x0
+   158e4:	ff                   	(bad)
+   158e5:	ff                   	(bad)
+   158e6:	ff                   	(bad)
+   158e7:	ff                   	(bad)
+   158e8:	ff                   	(bad)
+   158e9:	ff                   	(bad)
+   158ea:	ff                   	(bad)
+   158eb:	ff                   	(bad)
+   158ec:	ff                   	(bad)
+   158ed:	ff                   	(bad)
+   158ee:	ff                   	(bad)
+   158ef:	ff                   	(bad)
+   158f0:	ff                   	(bad)
+   158f1:	ff                   	(bad)
+   158f2:	ff                   	(bad)
+   158f3:	ff 88 00 8c 00 f0    	dec    DWORD PTR [eax-0xfff7400]
+   158f9:	07                   	pop    es
+   158fa:	5b                   	pop    ebx
+   158fb:	00 00                	add    BYTE PTR [eax],al
+   158fd:	00 00                	add    BYTE PTR [eax],al
+   158ff:	00 12                	add    BYTE PTR [edx],dl
+   15901:	00 0e                	add    BYTE PTR [esi],cl
+   15903:	09 13                	or     DWORD PTR [ebx],edx
+   15905:	00 0e                	add    BYTE PTR [esi],cl
+   15907:	09 14 00             	or     DWORD PTR [eax+eax*1],edx
+   1590a:	0e                   	push   cs
+   1590b:	09 15 00 0e 09 09    	or     DWORD PTR ds:0x9090e00,edx
+   15911:	00 08                	add    BYTE PTR [eax],cl
+   15913:	09 0a                	or     DWORD PTR [edx],ecx
+   15915:	00 08                	add    BYTE PTR [eax],cl
+   15917:	09 0b                	or     DWORD PTR [ebx],ecx
+   15919:	00 08                	add    BYTE PTR [eax],cl
+   1591b:	09 0c 00             	or     DWORD PTR [eax+eax*1],ecx
+   1591e:	08 09                	or     BYTE PTR [ecx],cl
+   15920:	00 00                	add    BYTE PTR [eax],al
+   15922:	02 09                	add    cl,BYTE PTR [ecx]
+   15924:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   1592a:	00 00                	add    BYTE PTR [eax],al
+   1592c:	01 00                	add    DWORD PTR [eax],eax
+   1592e:	02 09                	add    cl,BYTE PTR [ecx]
+   15930:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15936:	00 00                	add    BYTE PTR [eax],al
+   15938:	02 00                	add    al,BYTE PTR [eax]
+   1593a:	02 09                	add    cl,BYTE PTR [ecx]
+   1593c:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15942:	00 00                	add    BYTE PTR [eax],al
+   15944:	03 00                	add    eax,DWORD PTR [eax]
+   15946:	02 09                	add    cl,BYTE PTR [ecx]
+   15948:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   1594e:	00 00                	add    BYTE PTR [eax],al
+   15950:	04 00                	add    al,0x0
+   15952:	02 09                	add    cl,BYTE PTR [ecx]
+   15954:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   1595a:	00 00                	add    BYTE PTR [eax],al
+   1595c:	05 00 02 09 03       	add    eax,0x3090200
+   15961:	80 00 03             	add    BYTE PTR [eax],0x3
+   15964:	01 00                	add    DWORD PTR [eax],eax
+   15966:	00 00                	add    BYTE PTR [eax],al
+   15968:	06                   	push   es
+   15969:	00 02                	add    BYTE PTR [edx],al
+   1596b:	09 03                	or     DWORD PTR [ebx],eax
+   1596d:	80 00 03             	add    BYTE PTR [eax],0x3
+   15970:	01 00                	add    DWORD PTR [eax],eax
+   15972:	00 00                	add    BYTE PTR [eax],al
+   15974:	07                   	pop    es
+   15975:	00 02                	add    BYTE PTR [edx],al
+   15977:	09 e1                	or     ecx,esp
+   15979:	a2 00 05 01 00       	mov    ds:0x10500,al
+   1597e:	00 00                	add    BYTE PTR [eax],al
+   15980:	08 00                	or     BYTE PTR [eax],al
+   15982:	02 09                	add    cl,BYTE PTR [ecx]
+   15984:	e1 85                	loope  0x1590b
+   15986:	00 03                	add    BYTE PTR [ebx],al
+   15988:	01 00                	add    DWORD PTR [eax],eax
+   1598a:	00 00                	add    BYTE PTR [eax],al
+   1598c:	09 00                	or     DWORD PTR [eax],eax
+   1598e:	02 09                	add    cl,BYTE PTR [ecx]
+   15990:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15996:	00 00                	add    BYTE PTR [eax],al
+   15998:	0a 00                	or     al,BYTE PTR [eax]
+   1599a:	02 09                	add    cl,BYTE PTR [ecx]
+   1599c:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   159a2:	00 00                	add    BYTE PTR [eax],al
+   159a4:	0b 00                	or     eax,DWORD PTR [eax]
+   159a6:	02 09                	add    cl,BYTE PTR [ecx]
+   159a8:	e1 a2                	loope  0x1594c
+   159aa:	00 03                	add    BYTE PTR [ebx],al
+   159ac:	01 00                	add    DWORD PTR [eax],eax
+   159ae:	00 00                	add    BYTE PTR [eax],al
+   159b0:	0c 00                	or     al,0x0
+   159b2:	02 09                	add    cl,BYTE PTR [ecx]
+   159b4:	e1 a2                	loope  0x15958
+   159b6:	00 03                	add    BYTE PTR [ebx],al
+   159b8:	01 00                	add    DWORD PTR [eax],eax
+   159ba:	00 00                	add    BYTE PTR [eax],al
+   159bc:	0d 00 02 09 a1       	or     eax,0xa1090200
+   159c1:	e2 00                	loop   0x159c3
+   159c3:	03 01                	add    eax,DWORD PTR [ecx]
+   159c5:	18 00                	sbb    BYTE PTR [eax],al
+   159c7:	00 0e                	add    BYTE PTR [esi],cl
+   159c9:	00 02                	add    BYTE PTR [edx],al
+   159cb:	09 e1                	or     ecx,esp
+   159cd:	a2 00 03 01 00       	mov    ds:0x10300,al
+   159d2:	00 00                	add    BYTE PTR [eax],al
+   159d4:	0f 00 02             	sldt   WORD PTR [edx]
+   159d7:	09 e1                	or     ecx,esp
+   159d9:	a2 00 03 01 00       	mov    ds:0x10300,al
+   159de:	00 00                	add    BYTE PTR [eax],al
+   159e0:	10 00                	adc    BYTE PTR [eax],al
+   159e2:	02 09                	add    cl,BYTE PTR [ecx]
+   159e4:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   159ea:	00 00                	add    BYTE PTR [eax],al
+   159ec:	11 00                	adc    DWORD PTR [eax],eax
+   159ee:	02 09                	add    cl,BYTE PTR [ecx]
+   159f0:	e1 a2                	loope  0x15994
+   159f2:	00 03                	add    BYTE PTR [ebx],al
+   159f4:	01 00                	add    DWORD PTR [eax],eax
+   159f6:	00 00                	add    BYTE PTR [eax],al
+   159f8:	12 00                	adc    al,BYTE PTR [eax]
+   159fa:	02 09                	add    cl,BYTE PTR [ecx]
+   159fc:	a3 a5 74 05 01       	mov    ds:0x10574a5,eax
+   15a01:	06                   	push   es
+   15a02:	00 00                	add    BYTE PTR [eax],al
+   15a04:	13 00                	adc    eax,DWORD PTR [eax]
+   15a06:	02 09                	add    cl,BYTE PTR [ecx]
+   15a08:	e1 a2                	loope  0x159ac
+   15a0a:	00 03                	add    BYTE PTR [ebx],al
+   15a0c:	01 00                	add    DWORD PTR [eax],eax
+   15a0e:	00 00                	add    BYTE PTR [eax],al
+   15a10:	14 00                	adc    al,0x0
+   15a12:	02 09                	add    cl,BYTE PTR [ecx]
+   15a14:	e1 a2                	loope  0x159b8
+   15a16:	00 03                	add    BYTE PTR [ebx],al
+   15a18:	01 00                	add    DWORD PTR [eax],eax
+   15a1a:	00 00                	add    BYTE PTR [eax],al
+   15a1c:	15 00 02 09 e1       	adc    eax,0xe1090200
+   15a21:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15a26:	00 00                	add    BYTE PTR [eax],al
+   15a28:	16                   	push   ss
+   15a29:	00 02                	add    BYTE PTR [edx],al
+   15a2b:	09 e1                	or     ecx,esp
+   15a2d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15a32:	00 00                	add    BYTE PTR [eax],al
+   15a34:	17                   	pop    ss
+   15a35:	00 02                	add    BYTE PTR [edx],al
+   15a37:	09 e1                	or     ecx,esp
+   15a39:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15a3e:	00 00                	add    BYTE PTR [eax],al
+   15a40:	00 00                	add    BYTE PTR [eax],al
+   15a42:	00 09                	add    BYTE PTR [ecx],cl
+   15a44:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15a4a:	00 00                	add    BYTE PTR [eax],al
+   15a4c:	01 00                	add    DWORD PTR [eax],eax
+   15a4e:	00 09                	add    BYTE PTR [ecx],cl
+   15a50:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15a56:	00 00                	add    BYTE PTR [eax],al
+   15a58:	02 00                	add    al,BYTE PTR [eax]
+   15a5a:	00 09                	add    BYTE PTR [ecx],cl
+   15a5c:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15a62:	00 00                	add    BYTE PTR [eax],al
+   15a64:	03 00                	add    eax,DWORD PTR [eax]
+   15a66:	00 09                	add    BYTE PTR [ecx],cl
+   15a68:	e1 a2                	loope  0x15a0c
+   15a6a:	00 03                	add    BYTE PTR [ebx],al
+   15a6c:	01 00                	add    DWORD PTR [eax],eax
+   15a6e:	00 00                	add    BYTE PTR [eax],al
+   15a70:	04 00                	add    al,0x0
+   15a72:	00 09                	add    BYTE PTR [ecx],cl
+   15a74:	e1 a2                	loope  0x15a18
+   15a76:	00 03                	add    BYTE PTR [ebx],al
+   15a78:	01 00                	add    DWORD PTR [eax],eax
+   15a7a:	00 00                	add    BYTE PTR [eax],al
+   15a7c:	05 00 00 09 e1       	add    eax,0xe1090000
+   15a81:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15a86:	00 00                	add    BYTE PTR [eax],al
+   15a88:	06                   	push   es
+   15a89:	00 00                	add    BYTE PTR [eax],al
+   15a8b:	09 a1 a2 00 03 01    	or     DWORD PTR [ecx+0x10300a2],esp
+   15a91:	00 00                	add    BYTE PTR [eax],al
+   15a93:	00 07                	add    BYTE PTR [edi],al
+   15a95:	00 00                	add    BYTE PTR [eax],al
+   15a97:	09 e1                	or     ecx,esp
+   15a99:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15a9e:	00 00                	add    BYTE PTR [eax],al
+   15aa0:	08 00                	or     BYTE PTR [eax],al
+   15aa2:	00 09                	add    BYTE PTR [ecx],cl
+   15aa4:	e1 a2                	loope  0x15a48
+   15aa6:	00 03                	add    BYTE PTR [ebx],al
+   15aa8:	01 00                	add    DWORD PTR [eax],eax
+   15aaa:	00 00                	add    BYTE PTR [eax],al
+   15aac:	0b 00                	or     eax,DWORD PTR [eax]
+   15aae:	00 09                	add    BYTE PTR [ecx],cl
+   15ab0:	e1 a2                	loope  0x15a54
+   15ab2:	00 03                	add    BYTE PTR [ebx],al
+   15ab4:	01 00                	add    DWORD PTR [eax],eax
+   15ab6:	00 00                	add    BYTE PTR [eax],al
+   15ab8:	0c 00                	or     al,0x0
+   15aba:	00 09                	add    BYTE PTR [ecx],cl
+   15abc:	e1 a2                	loope  0x15a60
+   15abe:	00 03                	add    BYTE PTR [ebx],al
+   15ac0:	01 00                	add    DWORD PTR [eax],eax
+   15ac2:	00 00                	add    BYTE PTR [eax],al
+   15ac4:	0d 00 00 09 03       	or     eax,0x3090000
+   15ac9:	80 00 03             	add    BYTE PTR [eax],0x3
+   15acc:	01 00                	add    DWORD PTR [eax],eax
+   15ace:	00 00                	add    BYTE PTR [eax],al
+   15ad0:	0e                   	push   cs
+   15ad1:	00 00                	add    BYTE PTR [eax],al
+   15ad3:	09 e1                	or     ecx,esp
+   15ad5:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15ada:	00 00                	add    BYTE PTR [eax],al
+   15adc:	0f 00 00             	sldt   WORD PTR [eax]
+   15adf:	09 e1                	or     ecx,esp
+   15ae1:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15ae6:	00 00                	add    BYTE PTR [eax],al
+   15ae8:	10 00                	adc    BYTE PTR [eax],al
+   15aea:	00 09                	add    BYTE PTR [ecx],cl
+   15aec:	e1 a2                	loope  0x15a90
+   15aee:	00 03                	add    BYTE PTR [ebx],al
+   15af0:	01 00                	add    DWORD PTR [eax],eax
+   15af2:	00 00                	add    BYTE PTR [eax],al
+   15af4:	11 00                	adc    DWORD PTR [eax],eax
+   15af6:	00 09                	add    BYTE PTR [ecx],cl
+   15af8:	e1 a2                	loope  0x15a9c
+   15afa:	00 03                	add    BYTE PTR [ebx],al
+   15afc:	01 00                	add    DWORD PTR [eax],eax
+   15afe:	00 00                	add    BYTE PTR [eax],al
+   15b00:	12 00                	adc    al,BYTE PTR [eax]
+   15b02:	00 09                	add    BYTE PTR [ecx],cl
+   15b04:	e1 a2                	loope  0x15aa8
+   15b06:	00 03                	add    BYTE PTR [ebx],al
+   15b08:	01 00                	add    DWORD PTR [eax],eax
+   15b0a:	00 00                	add    BYTE PTR [eax],al
+   15b0c:	17                   	pop    ss
+   15b0d:	00 00                	add    BYTE PTR [eax],al
+   15b0f:	09 e1                	or     ecx,esp
+   15b11:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15b16:	00 00                	add    BYTE PTR [eax],al
+   15b18:	00 00                	add    BYTE PTR [eax],al
+   15b1a:	0b 09                	or     ecx,DWORD PTR [ecx]
+   15b1c:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15b22:	00 00                	add    BYTE PTR [eax],al
+   15b24:	01 00                	add    DWORD PTR [eax],eax
+   15b26:	0b 09                	or     ecx,DWORD PTR [ecx]
+   15b28:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15b2e:	00 00                	add    BYTE PTR [eax],al
+   15b30:	02 00                	add    al,BYTE PTR [eax]
+   15b32:	0b 09                	or     ecx,DWORD PTR [ecx]
+   15b34:	e1 a2                	loope  0x15ad8
+   15b36:	00 03                	add    BYTE PTR [ebx],al
+   15b38:	01 00                	add    DWORD PTR [eax],eax
+   15b3a:	00 00                	add    BYTE PTR [eax],al
+   15b3c:	03 00                	add    eax,DWORD PTR [eax]
+   15b3e:	0b 09                	or     ecx,DWORD PTR [ecx]
+   15b40:	e1 a2                	loope  0x15ae4
+   15b42:	00 03                	add    BYTE PTR [ebx],al
+   15b44:	01 00                	add    DWORD PTR [eax],eax
+   15b46:	00 00                	add    BYTE PTR [eax],al
+   15b48:	04 00                	add    al,0x0
+   15b4a:	0b 09                	or     ecx,DWORD PTR [ecx]
+   15b4c:	e1 a2                	loope  0x15af0
+   15b4e:	00 03                	add    BYTE PTR [ebx],al
+   15b50:	01 00                	add    DWORD PTR [eax],eax
+   15b52:	00 00                	add    BYTE PTR [eax],al
+   15b54:	05 00 0b 09 e1       	add    eax,0xe1090b00
+   15b59:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15b5e:	00 00                	add    BYTE PTR [eax],al
+   15b60:	06                   	push   es
+   15b61:	00 0b                	add    BYTE PTR [ebx],cl
+   15b63:	09 e1                	or     ecx,esp
+   15b65:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15b6a:	00 00                	add    BYTE PTR [eax],al
+   15b6c:	07                   	pop    es
+   15b6d:	00 0b                	add    BYTE PTR [ebx],cl
+   15b6f:	09 e1                	or     ecx,esp
+   15b71:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15b76:	00 00                	add    BYTE PTR [eax],al
+   15b78:	00 00                	add    BYTE PTR [eax],al
+   15b7a:	08 09                	or     BYTE PTR [ecx],cl
+   15b7c:	e1 a2                	loope  0x15b20
+   15b7e:	00 03                	add    BYTE PTR [ebx],al
+   15b80:	01 00                	add    DWORD PTR [eax],eax
+   15b82:	00 00                	add    BYTE PTR [eax],al
+   15b84:	01 00                	add    DWORD PTR [eax],eax
+   15b86:	08 09                	or     BYTE PTR [ecx],cl
+   15b88:	e1 a2                	loope  0x15b2c
+   15b8a:	00 03                	add    BYTE PTR [ebx],al
+   15b8c:	01 00                	add    DWORD PTR [eax],eax
+   15b8e:	00 00                	add    BYTE PTR [eax],al
+   15b90:	02 00                	add    al,BYTE PTR [eax]
+   15b92:	08 09                	or     BYTE PTR [ecx],cl
+   15b94:	e1 a2                	loope  0x15b38
+   15b96:	00 03                	add    BYTE PTR [ebx],al
+   15b98:	01 00                	add    DWORD PTR [eax],eax
+   15b9a:	00 00                	add    BYTE PTR [eax],al
+   15b9c:	03 00                	add    eax,DWORD PTR [eax]
+   15b9e:	08 09                	or     BYTE PTR [ecx],cl
+   15ba0:	e1 a2                	loope  0x15b44
+   15ba2:	00 03                	add    BYTE PTR [ebx],al
+   15ba4:	01 00                	add    DWORD PTR [eax],eax
+   15ba6:	00 00                	add    BYTE PTR [eax],al
+   15ba8:	04 00                	add    al,0x0
+   15baa:	08 09                	or     BYTE PTR [ecx],cl
+   15bac:	e1 a2                	loope  0x15b50
+   15bae:	00 05 01 00 00 00    	add    BYTE PTR ds:0x1,al
+   15bb4:	05 00 08 09 03       	add    eax,0x3090800
+   15bb9:	80 00 03             	add    BYTE PTR [eax],0x3
+   15bbc:	01 00                	add    DWORD PTR [eax],eax
+   15bbe:	00 00                	add    BYTE PTR [eax],al
+   15bc0:	06                   	push   es
+   15bc1:	00 08                	add    BYTE PTR [eax],cl
+   15bc3:	09 03                	or     DWORD PTR [ebx],eax
+   15bc5:	80 00 03             	add    BYTE PTR [eax],0x3
+   15bc8:	01 00                	add    DWORD PTR [eax],eax
+   15bca:	00 00                	add    BYTE PTR [eax],al
+   15bcc:	07                   	pop    es
+   15bcd:	00 08                	add    BYTE PTR [eax],cl
+   15bcf:	09 e1                	or     ecx,esp
+   15bd1:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15bd6:	00 00                	add    BYTE PTR [eax],al
+   15bd8:	08 00                	or     BYTE PTR [eax],al
+   15bda:	08 09                	or     BYTE PTR [ecx],cl
+   15bdc:	e1 a2                	loope  0x15b80
+   15bde:	00 03                	add    BYTE PTR [ebx],al
+   15be0:	01 00                	add    DWORD PTR [eax],eax
+   15be2:	00 00                	add    BYTE PTR [eax],al
+   15be4:	09 00                	or     DWORD PTR [eax],eax
+   15be6:	08 09                	or     BYTE PTR [ecx],cl
+   15be8:	e1 a2                	loope  0x15b8c
+   15bea:	00 03                	add    BYTE PTR [ebx],al
+   15bec:	01 00                	add    DWORD PTR [eax],eax
+   15bee:	00 00                	add    BYTE PTR [eax],al
+   15bf0:	0a 00                	or     al,BYTE PTR [eax]
+   15bf2:	08 09                	or     BYTE PTR [ecx],cl
+   15bf4:	e1 a2                	loope  0x15b98
+   15bf6:	00 03                	add    BYTE PTR [ebx],al
+   15bf8:	01 00                	add    DWORD PTR [eax],eax
+   15bfa:	00 00                	add    BYTE PTR [eax],al
+   15bfc:	0b 00                	or     eax,DWORD PTR [eax]
+   15bfe:	08 09                	or     BYTE PTR [ecx],cl
+   15c00:	e1 a2                	loope  0x15ba4
+   15c02:	00 03                	add    BYTE PTR [ebx],al
+   15c04:	01 00                	add    DWORD PTR [eax],eax
+   15c06:	00 00                	add    BYTE PTR [eax],al
+   15c08:	0c 00                	or     al,0x0
+   15c0a:	08 09                	or     BYTE PTR [ecx],cl
+   15c0c:	e1 a2                	loope  0x15bb0
+   15c0e:	00 03                	add    BYTE PTR [ebx],al
+   15c10:	01 00                	add    DWORD PTR [eax],eax
+   15c12:	00 00                	add    BYTE PTR [eax],al
+   15c14:	0d 00 08 09 e1       	or     eax,0xe1090800
+   15c19:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15c1e:	00 00                	add    BYTE PTR [eax],al
+   15c20:	0e                   	push   cs
+   15c21:	00 08                	add    BYTE PTR [eax],cl
+   15c23:	09 e1                	or     ecx,esp
+   15c25:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15c2a:	00 00                	add    BYTE PTR [eax],al
+   15c2c:	0f 00 08             	str    WORD PTR [eax]
+   15c2f:	09 e1                	or     ecx,esp
+   15c31:	e2 00                	loop   0x15c33
+   15c33:	05 01 00 00 00       	add    eax,0x1
+   15c38:	10 00                	adc    BYTE PTR [eax],al
+   15c3a:	08 09                	or     BYTE PTR [ecx],cl
+   15c3c:	e1 85                	loope  0x15bc3
+   15c3e:	38 05 01 06 00 00    	cmp    BYTE PTR ds:0x601,al
+   15c44:	11 00                	adc    DWORD PTR [eax],eax
+   15c46:	08 09                	or     BYTE PTR [ecx],cl
+   15c48:	e1 85                	loope  0x15bcf
+   15c4a:	00 03                	add    BYTE PTR [ebx],al
+   15c4c:	01 00                	add    DWORD PTR [eax],eax
+   15c4e:	00 00                	add    BYTE PTR [eax],al
+   15c50:	12 00                	adc    al,BYTE PTR [eax]
+   15c52:	08 09                	or     BYTE PTR [ecx],cl
+   15c54:	e1 85                	loope  0x15bdb
+   15c56:	00 03                	add    BYTE PTR [ebx],al
+   15c58:	01 00                	add    DWORD PTR [eax],eax
+   15c5a:	00 00                	add    BYTE PTR [eax],al
+   15c5c:	13 00                	adc    eax,DWORD PTR [eax]
+   15c5e:	08 09                	or     BYTE PTR [ecx],cl
+   15c60:	e1 a2                	loope  0x15c04
+   15c62:	00 03                	add    BYTE PTR [ebx],al
+   15c64:	01 00                	add    DWORD PTR [eax],eax
+   15c66:	00 00                	add    BYTE PTR [eax],al
+   15c68:	00 00                	add    BYTE PTR [eax],al
+   15c6a:	0e                   	push   cs
+   15c6b:	09 e1                	or     ecx,esp
+   15c6d:	85 00                	test   DWORD PTR [eax],eax
+   15c6f:	03 01                	add    eax,DWORD PTR [ecx]
+   15c71:	00 00                	add    BYTE PTR [eax],al
+   15c73:	00 01                	add    BYTE PTR [ecx],al
+   15c75:	00 0e                	add    BYTE PTR [esi],cl
+   15c77:	09 e1                	or     ecx,esp
+   15c79:	a2 00 05 01 00       	mov    ds:0x10500,al
+   15c7e:	00 00                	add    BYTE PTR [eax],al
+   15c80:	02 00                	add    al,BYTE PTR [eax]
+   15c82:	0e                   	push   cs
+   15c83:	09 e1                	or     ecx,esp
+   15c85:	85 18                	test   DWORD PTR [eax],ebx
+   15c87:	05 01 06 00 00       	add    eax,0x601
+   15c8c:	03 00                	add    eax,DWORD PTR [eax]
+   15c8e:	0e                   	push   cs
+   15c8f:	09 e1                	or     ecx,esp
+   15c91:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15c96:	00 00                	add    BYTE PTR [eax],al
+   15c98:	04 00                	add    al,0x0
+   15c9a:	0e                   	push   cs
+   15c9b:	09 e1                	or     ecx,esp
+   15c9d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15ca2:	00 00                	add    BYTE PTR [eax],al
+   15ca4:	05 00 0e 09 e1       	add    eax,0xe1090e00
+   15ca9:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15cae:	00 00                	add    BYTE PTR [eax],al
+   15cb0:	06                   	push   es
+   15cb1:	00 0e                	add    BYTE PTR [esi],cl
+   15cb3:	09 e1                	or     ecx,esp
+   15cb5:	85 00                	test   DWORD PTR [eax],eax
+   15cb7:	03 01                	add    eax,DWORD PTR [ecx]
+   15cb9:	00 00                	add    BYTE PTR [eax],al
+   15cbb:	00 07                	add    BYTE PTR [edi],al
+   15cbd:	00 0e                	add    BYTE PTR [esi],cl
+   15cbf:	09 e1                	or     ecx,esp
+   15cc1:	a2 00 05 01 00       	mov    ds:0x10500,al
+   15cc6:	00 00                	add    BYTE PTR [eax],al
+   15cc8:	08 00                	or     BYTE PTR [eax],al
+   15cca:	0e                   	push   cs
+   15ccb:	09 e1                	or     ecx,esp
+   15ccd:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15cd2:	00 00                	add    BYTE PTR [eax],al
+   15cd4:	09 00                	or     DWORD PTR [eax],eax
+   15cd6:	0e                   	push   cs
+   15cd7:	09 03                	or     DWORD PTR [ebx],eax
+   15cd9:	80 00 03             	add    BYTE PTR [eax],0x3
+   15cdc:	01 00                	add    DWORD PTR [eax],eax
+   15cde:	00 00                	add    BYTE PTR [eax],al
+   15ce0:	0a 00                	or     al,BYTE PTR [eax]
+   15ce2:	0e                   	push   cs
+   15ce3:	09 e1                	or     ecx,esp
+   15ce5:	83 00 03             	add    DWORD PTR [eax],0x3
+   15ce8:	01 06                	add    DWORD PTR [esi],eax
+   15cea:	00 00                	add    BYTE PTR [eax],al
+   15cec:	0b 00                	or     eax,DWORD PTR [eax]
+   15cee:	0e                   	push   cs
+   15cef:	09 e1                	or     ecx,esp
+   15cf1:	83 00 03             	add    DWORD PTR [eax],0x3
+   15cf4:	01 00                	add    DWORD PTR [eax],eax
+   15cf6:	00 00                	add    BYTE PTR [eax],al
+   15cf8:	0c 00                	or     al,0x0
+   15cfa:	0e                   	push   cs
+   15cfb:	09 e1                	or     ecx,esp
+   15cfd:	83 00 03             	add    DWORD PTR [eax],0x3
+   15d00:	01 00                	add    DWORD PTR [eax],eax
+   15d02:	00 00                	add    BYTE PTR [eax],al
+   15d04:	0d 00 0e 09 e1       	or     eax,0xe1090e00
+   15d09:	83 00 03             	add    DWORD PTR [eax],0x3
+   15d0c:	01 00                	add    DWORD PTR [eax],eax
+   15d0e:	00 00                	add    BYTE PTR [eax],al
+   15d10:	0e                   	push   cs
+   15d11:	00 0e                	add    BYTE PTR [esi],cl
+   15d13:	09 03                	or     DWORD PTR [ebx],eax
+   15d15:	80 00 03             	add    BYTE PTR [eax],0x3
+   15d18:	01 00                	add    DWORD PTR [eax],eax
+   15d1a:	00 00                	add    BYTE PTR [eax],al
+   15d1c:	0f 00 0e             	str    WORD PTR [esi]
+   15d1f:	09 e1                	or     ecx,esp
+   15d21:	e2 00                	loop   0x15d23
+   15d23:	05 09 00 00 00       	add    eax,0x9
+   15d28:	10 00                	adc    BYTE PTR [eax],al
+   15d2a:	0e                   	push   cs
+   15d2b:	09 e1                	or     ecx,esp
+   15d2d:	85 00                	test   DWORD PTR [eax],eax
+   15d2f:	03 01                	add    eax,DWORD PTR [ecx]
+   15d31:	00 00                	add    BYTE PTR [eax],al
+   15d33:	00 11                	add    BYTE PTR [ecx],dl
+   15d35:	00 0e                	add    BYTE PTR [esi],cl
+   15d37:	09 e1                	or     ecx,esp
+   15d39:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d3e:	00 00                	add    BYTE PTR [eax],al
+   15d40:	12 00                	adc    al,BYTE PTR [eax]
+   15d42:	0e                   	push   cs
+   15d43:	09 e1                	or     ecx,esp
+   15d45:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d4a:	00 00                	add    BYTE PTR [eax],al
+   15d4c:	13 00                	adc    eax,DWORD PTR [eax]
+   15d4e:	0e                   	push   cs
+   15d4f:	09 e1                	or     ecx,esp
+   15d51:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d56:	00 00                	add    BYTE PTR [eax],al
+   15d58:	14 00                	adc    al,0x0
+   15d5a:	0e                   	push   cs
+   15d5b:	09 e1                	or     ecx,esp
+   15d5d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d62:	00 00                	add    BYTE PTR [eax],al
+   15d64:	15 00 0e 09 e1       	adc    eax,0xe1090e00
+   15d69:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d6e:	00 00                	add    BYTE PTR [eax],al
+   15d70:	16                   	push   ss
+   15d71:	00 0e                	add    BYTE PTR [esi],cl
+   15d73:	09 e1                	or     ecx,esp
+   15d75:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d7a:	00 00                	add    BYTE PTR [eax],al
+   15d7c:	17                   	pop    ss
+   15d7d:	00 0e                	add    BYTE PTR [esi],cl
+   15d7f:	09 e1                	or     ecx,esp
+   15d81:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15d86:	00 00                	add    BYTE PTR [eax],al
+   15d88:	00 00                	add    BYTE PTR [eax],al
+   15d8a:	0c 09                	or     al,0x9
+   15d8c:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15d92:	00 00                	add    BYTE PTR [eax],al
+   15d94:	01 00                	add    DWORD PTR [eax],eax
+   15d96:	0c 09                	or     al,0x9
+   15d98:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15d9e:	00 00                	add    BYTE PTR [eax],al
+   15da0:	02 00                	add    al,BYTE PTR [eax]
+   15da2:	0c 09                	or     al,0x9
+   15da4:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15daa:	00 00                	add    BYTE PTR [eax],al
+   15dac:	03 00                	add    eax,DWORD PTR [eax]
+   15dae:	0c 09                	or     al,0x9
+   15db0:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15db6:	00 00                	add    BYTE PTR [eax],al
+   15db8:	04 00                	add    al,0x0
+   15dba:	0c 09                	or     al,0x9
+   15dbc:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15dc2:	00 00                	add    BYTE PTR [eax],al
+   15dc4:	05 00 0c 09 e1       	add    eax,0xe1090c00
+   15dc9:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15dce:	00 00                	add    BYTE PTR [eax],al
+   15dd0:	06                   	push   es
+   15dd1:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   15dd4:	e1 a2                	loope  0x15d78
+   15dd6:	00 03                	add    BYTE PTR [ebx],al
+   15dd8:	01 00                	add    DWORD PTR [eax],eax
+   15dda:	00 00                	add    BYTE PTR [eax],al
+   15ddc:	07                   	pop    es
+   15ddd:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   15de0:	e1 a2                	loope  0x15d84
+   15de2:	00 03                	add    BYTE PTR [ebx],al
+   15de4:	01 00                	add    DWORD PTR [eax],eax
+   15de6:	00 00                	add    BYTE PTR [eax],al
+   15de8:	09 00                	or     DWORD PTR [eax],eax
+   15dea:	0c 09                	or     al,0x9
+   15dec:	e1 a2                	loope  0x15d90
+   15dee:	00 05 01 00 00 00    	add    BYTE PTR ds:0x1,al
+   15df4:	0a 00                	or     al,BYTE PTR [eax]
+   15df6:	0c 09                	or     al,0x9
+   15df8:	e1 a2                	loope  0x15d9c
+   15dfa:	00 03                	add    BYTE PTR [ebx],al
+   15dfc:	01 00                	add    DWORD PTR [eax],eax
+   15dfe:	00 00                	add    BYTE PTR [eax],al
+   15e00:	0b 00                	or     eax,DWORD PTR [eax]
+   15e02:	0c 09                	or     al,0x9
+   15e04:	e1 a2                	loope  0x15da8
+   15e06:	00 03                	add    BYTE PTR [ebx],al
+   15e08:	01 00                	add    DWORD PTR [eax],eax
+   15e0a:	00 00                	add    BYTE PTR [eax],al
+   15e0c:	0c 00                	or     al,0x0
+   15e0e:	0c 09                	or     al,0x9
+   15e10:	e1 a2                	loope  0x15db4
+   15e12:	00 03                	add    BYTE PTR [ebx],al
+   15e14:	01 00                	add    DWORD PTR [eax],eax
+   15e16:	00 00                	add    BYTE PTR [eax],al
+   15e18:	0d 00 0c 09 e1       	or     eax,0xe1090c00
+   15e1d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15e22:	00 00                	add    BYTE PTR [eax],al
+   15e24:	0e                   	push   cs
+   15e25:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   15e28:	e1 a2                	loope  0x15dcc
+   15e2a:	00 03                	add    BYTE PTR [ebx],al
+   15e2c:	01 00                	add    DWORD PTR [eax],eax
+   15e2e:	00 00                	add    BYTE PTR [eax],al
+   15e30:	0f 00 0c 09          	str    WORD PTR [ecx+ecx*1]
+   15e34:	e1 a2                	loope  0x15dd8
+   15e36:	00 05 01 00 00 00    	add    BYTE PTR ds:0x1,al
+   15e3c:	10 00                	adc    BYTE PTR [eax],al
+   15e3e:	0c 09                	or     al,0x9
+   15e40:	e1 a2                	loope  0x15de4
+   15e42:	00 03                	add    BYTE PTR [ebx],al
+   15e44:	01 00                	add    DWORD PTR [eax],eax
+   15e46:	00 00                	add    BYTE PTR [eax],al
+   15e48:	11 00                	adc    DWORD PTR [eax],eax
+   15e4a:	0c 09                	or     al,0x9
+   15e4c:	e1 a2                	loope  0x15df0
+   15e4e:	00 03                	add    BYTE PTR [ebx],al
+   15e50:	01 00                	add    DWORD PTR [eax],eax
+   15e52:	00 00                	add    BYTE PTR [eax],al
+   15e54:	12 00                	adc    al,BYTE PTR [eax]
+   15e56:	0c 09                	or     al,0x9
+   15e58:	e1 a2                	loope  0x15dfc
+   15e5a:	00 03                	add    BYTE PTR [ebx],al
+   15e5c:	01 00                	add    DWORD PTR [eax],eax
+   15e5e:	00 00                	add    BYTE PTR [eax],al
+   15e60:	13 00                	adc    eax,DWORD PTR [eax]
+   15e62:	0c 09                	or     al,0x9
+   15e64:	e1 a2                	loope  0x15e08
+   15e66:	00 03                	add    BYTE PTR [ebx],al
+   15e68:	01 00                	add    DWORD PTR [eax],eax
+   15e6a:	00 00                	add    BYTE PTR [eax],al
+   15e6c:	14 00                	adc    al,0x0
+   15e6e:	0c 09                	or     al,0x9
+   15e70:	e1 a2                	loope  0x15e14
+   15e72:	00 03                	add    BYTE PTR [ebx],al
+   15e74:	01 00                	add    DWORD PTR [eax],eax
+   15e76:	00 00                	add    BYTE PTR [eax],al
+   15e78:	15 00 0c 09 e1       	adc    eax,0xe1090c00
+   15e7d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15e82:	00 00                	add    BYTE PTR [eax],al
+   15e84:	16                   	push   ss
+   15e85:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   15e88:	e1 a2                	loope  0x15e2c
+   15e8a:	00 03                	add    BYTE PTR [ebx],al
+   15e8c:	01 00                	add    DWORD PTR [eax],eax
+   15e8e:	00 00                	add    BYTE PTR [eax],al
+   15e90:	17                   	pop    ss
+   15e91:	00 0c 09             	add    BYTE PTR [ecx+ecx*1],cl
+   15e94:	e1 a2                	loope  0x15e38
+   15e96:	00 03                	add    BYTE PTR [ebx],al
+   15e98:	01 00                	add    DWORD PTR [eax],eax
+   15e9a:	00 00                	add    BYTE PTR [eax],al
+   15e9c:	00 00                	add    BYTE PTR [eax],al
+   15e9e:	07                   	pop    es
+   15e9f:	09 e1                	or     ecx,esp
+   15ea1:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15ea6:	00 00                	add    BYTE PTR [eax],al
+   15ea8:	01 00                	add    DWORD PTR [eax],eax
+   15eaa:	07                   	pop    es
+   15eab:	09 e1                	or     ecx,esp
+   15ead:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15eb2:	00 00                	add    BYTE PTR [eax],al
+   15eb4:	02 00                	add    al,BYTE PTR [eax]
+   15eb6:	07                   	pop    es
+   15eb7:	09 e1                	or     ecx,esp
+   15eb9:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15ebe:	00 00                	add    BYTE PTR [eax],al
+   15ec0:	03 00                	add    eax,DWORD PTR [eax]
+   15ec2:	07                   	pop    es
+   15ec3:	09 e1                	or     ecx,esp
+   15ec5:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15eca:	00 00                	add    BYTE PTR [eax],al
+   15ecc:	04 00                	add    al,0x0
+   15ece:	07                   	pop    es
+   15ecf:	09 e1                	or     ecx,esp
+   15ed1:	85 00                	test   DWORD PTR [eax],eax
+   15ed3:	03 01                	add    eax,DWORD PTR [ecx]
+   15ed5:	00 00                	add    BYTE PTR [eax],al
+   15ed7:	00 05 00 07 09 e1    	add    BYTE PTR ds:0xe1090700,al
+   15edd:	85 00                	test   DWORD PTR [eax],eax
+   15edf:	03 01                	add    eax,DWORD PTR [ecx]
+   15ee1:	00 00                	add    BYTE PTR [eax],al
+   15ee3:	00 06                	add    BYTE PTR [esi],al
+   15ee5:	00 07                	add    BYTE PTR [edi],al
+   15ee7:	09 03                	or     DWORD PTR [ebx],eax
+   15ee9:	a0 00 03 01 00       	mov    al,ds:0x10300
+   15eee:	00 00                	add    BYTE PTR [eax],al
+   15ef0:	07                   	pop    es
+   15ef1:	00 07                	add    BYTE PTR [edi],al
+   15ef3:	09 03                	or     DWORD PTR [ebx],eax
+   15ef5:	a0 00 03 01 00       	mov    al,ds:0x10300
+   15efa:	00 00                	add    BYTE PTR [eax],al
+   15efc:	08 00                	or     BYTE PTR [eax],al
+   15efe:	07                   	pop    es
+   15eff:	09 e1                	or     ecx,esp
+   15f01:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15f06:	00 00                	add    BYTE PTR [eax],al
+   15f08:	09 00                	or     DWORD PTR [eax],eax
+   15f0a:	07                   	pop    es
+   15f0b:	09 e1                	or     ecx,esp
+   15f0d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15f12:	00 00                	add    BYTE PTR [eax],al
+   15f14:	0a 00                	or     al,BYTE PTR [eax]
+   15f16:	07                   	pop    es
+   15f17:	09 e5                	or     ebp,esp
+   15f19:	83 00 03             	add    DWORD PTR [eax],0x3
+   15f1c:	01 00                	add    DWORD PTR [eax],eax
+   15f1e:	00 00                	add    BYTE PTR [eax],al
+   15f20:	0b 00                	or     eax,DWORD PTR [eax]
+   15f22:	07                   	pop    es
+   15f23:	09 e5                	or     ebp,esp
+   15f25:	83 00 03             	add    DWORD PTR [eax],0x3
+   15f28:	01 00                	add    DWORD PTR [eax],eax
+   15f2a:	00 00                	add    BYTE PTR [eax],al
+   15f2c:	0c 00                	or     al,0x0
+   15f2e:	07                   	pop    es
+   15f2f:	09 e5                	or     ebp,esp
+   15f31:	83 00 03             	add    DWORD PTR [eax],0x3
+   15f34:	01 00                	add    DWORD PTR [eax],eax
+   15f36:	00 00                	add    BYTE PTR [eax],al
+   15f38:	0d 00 07 09 e5       	or     eax,0xe5090700
+   15f3d:	83 00 03             	add    DWORD PTR [eax],0x3
+   15f40:	01 00                	add    DWORD PTR [eax],eax
+   15f42:	00 00                	add    BYTE PTR [eax],al
+   15f44:	0f 00 07             	sldt   WORD PTR [edi]
+   15f47:	09 03                	or     DWORD PTR [ebx],eax
+   15f49:	80 00 03             	add    BYTE PTR [eax],0x3
+   15f4c:	01 00                	add    DWORD PTR [eax],eax
+   15f4e:	00 00                	add    BYTE PTR [eax],al
+   15f50:	11 00                	adc    DWORD PTR [eax],eax
+   15f52:	07                   	pop    es
+   15f53:	09 03                	or     DWORD PTR [ebx],eax
+   15f55:	80 00 03             	add    BYTE PTR [eax],0x3
+   15f58:	01 00                	add    DWORD PTR [eax],eax
+   15f5a:	00 00                	add    BYTE PTR [eax],al
+   15f5c:	12 00                	adc    al,BYTE PTR [eax]
+   15f5e:	07                   	pop    es
+   15f5f:	09 03                	or     DWORD PTR [ebx],eax
+   15f61:	80 00 03             	add    BYTE PTR [eax],0x3
+   15f64:	01 00                	add    DWORD PTR [eax],eax
+   15f66:	00 00                	add    BYTE PTR [eax],al
+   15f68:	13 00                	adc    eax,DWORD PTR [eax]
+   15f6a:	07                   	pop    es
+   15f6b:	09 e1                	or     ecx,esp
+   15f6d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15f72:	00 00                	add    BYTE PTR [eax],al
+   15f74:	14 00                	adc    al,0x0
+   15f76:	07                   	pop    es
+   15f77:	09 e1                	or     ecx,esp
+   15f79:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15f7e:	00 00                	add    BYTE PTR [eax],al
+   15f80:	15 00 07 09 e1       	adc    eax,0xe1090700
+   15f85:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15f8a:	00 00                	add    BYTE PTR [eax],al
+   15f8c:	16                   	push   ss
+   15f8d:	00 07                	add    BYTE PTR [edi],al
+   15f8f:	09 e1                	or     ecx,esp
+   15f91:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15f96:	00 00                	add    BYTE PTR [eax],al
+   15f98:	17                   	pop    ss
+   15f99:	00 07                	add    BYTE PTR [edi],al
+   15f9b:	09 e1                	or     ecx,esp
+   15f9d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15fa2:	00 00                	add    BYTE PTR [eax],al
+   15fa4:	00 00                	add    BYTE PTR [eax],al
+   15fa6:	03 09                	add    ecx,DWORD PTR [ecx]
+   15fa8:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15fae:	00 00                	add    BYTE PTR [eax],al
+   15fb0:	01 00                	add    DWORD PTR [eax],eax
+   15fb2:	03 09                	add    ecx,DWORD PTR [ecx]
+   15fb4:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15fba:	00 00                	add    BYTE PTR [eax],al
+   15fbc:	02 00                	add    al,BYTE PTR [eax]
+   15fbe:	03 09                	add    ecx,DWORD PTR [ecx]
+   15fc0:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15fc6:	00 00                	add    BYTE PTR [eax],al
+   15fc8:	03 00                	add    eax,DWORD PTR [eax]
+   15fca:	03 09                	add    ecx,DWORD PTR [ecx]
+   15fcc:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15fd2:	00 00                	add    BYTE PTR [eax],al
+   15fd4:	04 00                	add    al,0x0
+   15fd6:	03 09                	add    ecx,DWORD PTR [ecx]
+   15fd8:	03 80 00 03 01 00    	add    eax,DWORD PTR [eax+0x10300]
+   15fde:	00 00                	add    BYTE PTR [eax],al
+   15fe0:	05 00 03 09 e1       	add    eax,0xe1090300
+   15fe5:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15fea:	00 00                	add    BYTE PTR [eax],al
+   15fec:	06                   	push   es
+   15fed:	00 03                	add    BYTE PTR [ebx],al
+   15fef:	09 e1                	or     ecx,esp
+   15ff1:	a2 00 03 01 00       	mov    ds:0x10300,al
+   15ff6:	00 00                	add    BYTE PTR [eax],al
+   15ff8:	07                   	pop    es
+   15ff9:	00 03                	add    BYTE PTR [ebx],al
+   15ffb:	09 e1                	or     ecx,esp
+   15ffd:	a2 00 03 01 00       	mov    ds:0x10300,al
+   16002:	00 00                	add    BYTE PTR [eax],al
+   16004:	00 00                	add    BYTE PTR [eax],al
+   16006:	06                   	push   es
+   16007:	09 e1                	or     ecx,esp
+   16009:	a2 00 03 01 00       	mov    ds:0x10300,al
+   1600e:	00 00                	add    BYTE PTR [eax],al
+   16010:	01 00                	add    DWORD PTR [eax],eax
+   16012:	06                   	push   es
+   16013:	09 e1                	or     ecx,esp
+   16015:	a2 00 03 01 00       	mov    ds:0x10300,al
+   1601a:	00 00                	add    BYTE PTR [eax],al
+   1601c:	02 00                	add    al,BYTE PTR [eax]
+   1601e:	06                   	push   es
+   1601f:	09 03                	or     DWORD PTR [ebx],eax
+   16021:	80 00 03             	add    BYTE PTR [eax],0x3
+   16024:	01 00                	add    DWORD PTR [eax],eax
+   16026:	00 00                	add    BYTE PTR [eax],al
+   16028:	03 00                	add    eax,DWORD PTR [eax]
+   1602a:	06                   	push   es
+   1602b:	09 03                	or     DWORD PTR [ebx],eax
+   1602d:	80 00 03             	add    BYTE PTR [eax],0x3
+   16030:	01 00                	add    DWORD PTR [eax],eax
+   16032:	00 00                	add    BYTE PTR [eax],al
+   16034:	04 00                	add    al,0x0
+   16036:	06                   	push   es
+   16037:	09 e1                	or     ecx,esp
+   16039:	a2 00 03 01 00       	mov    ds:0x10300,al
+   1603e:	00 00                	add    BYTE PTR [eax],al
+   16040:	05 00 06 09 e1       	add    eax,0xe1090600
+   16045:	a2 00 03 01 00       	mov    ds:0x10300,al
+   1604a:	00 00                	add    BYTE PTR [eax],al
+   1604c:	06                   	push   es
+   1604d:	00 06                	add    BYTE PTR [esi],al
+   1604f:	09 e1                	or     ecx,esp
+   16051:	a2 00 03 01 00       	mov    ds:0x10300,al
+   16056:	00 00                	add    BYTE PTR [eax],al
+   16058:	07                   	pop    es
+   16059:	00 06                	add    BYTE PTR [esi],al
+   1605b:	09 e1                	or     ecx,esp
+   1605d:	a2 00 03 01 00       	mov    ds:0x10300,al
+   16062:	00 00                	add    BYTE PTR [eax],al
+   16064:	02 00                	add    al,BYTE PTR [eax]
+   16066:	01 09                	add    DWORD PTR [ecx],ecx
+   16068:	e1 a2                	loope  0x1600c
+   1606a:	00 03                	add    BYTE PTR [ebx],al
+   1606c:	01 00                	add    DWORD PTR [eax],eax
+   1606e:	00 00                	add    BYTE PTR [eax],al
+   16070:	03 00                	add    eax,DWORD PTR [eax]
+   16072:	01 09                	add    DWORD PTR [ecx],ecx
+   16074:	e1 a2                	loope  0x16018
+   16076:	00 03                	add    BYTE PTR [ebx],al
+   16078:	01 00                	add    DWORD PTR [eax],eax
+   1607a:	00 00                	add    BYTE PTR [eax],al
+   1607c:	00 00                	add    BYTE PTR [eax],al
+   1607e:	05 09 03 80 00       	add    eax,0x800309
+   16083:	07                   	pop    es
+   16084:	01 00                	add    DWORD PTR [eax],eax
+   16086:	00 00                	add    BYTE PTR [eax],al
+   16088:	01 00                	add    DWORD PTR [eax],eax
+   1608a:	05 09 03 80 00       	add    eax,0x800309
+   1608f:	07                   	pop    es
+   16090:	01 00                	add    DWORD PTR [eax],eax
+   16092:	00 00                	add    BYTE PTR [eax],al
+   16094:	02 00                	add    al,BYTE PTR [eax]
+   16096:	05 09 e1 85 00       	add    eax,0x85e109
+   1609b:	07                   	pop    es
+   1609c:	01 00                	add    DWORD PTR [eax],eax
+   1609e:	00 00                	add    BYTE PTR [eax],al
+   160a0:	03 00                	add    eax,DWORD PTR [eax]
+   160a2:	05 09 03 80 00       	add    eax,0x800309
+   160a7:	07                   	pop    es
+   160a8:	01 00                	add    DWORD PTR [eax],eax
+   160aa:	00 00                	add    BYTE PTR [eax],al
+   160ac:	04 00                	add    al,0x0
+   160ae:	05 09 03 80 00       	add    eax,0x800309
+   160b3:	07                   	pop    es
+   160b4:	01 00                	add    DWORD PTR [eax],eax
+   160b6:	00 00                	add    BYTE PTR [eax],al
+   160b8:	05 00 05 09 03       	add    eax,0x3090500
+   160bd:	80 00 07             	add    BYTE PTR [eax],0x7
+   160c0:	01 00                	add    DWORD PTR [eax],eax
+   160c2:	00 00                	add    BYTE PTR [eax],al
+   160c4:	06                   	push   es
+   160c5:	00 05 09 e1 a2 00    	add    BYTE PTR ds:0xa2e109,al
+   160cb:	07                   	pop    es
+   160cc:	01 00                	add    DWORD PTR [eax],eax
+   160ce:	00 00                	add    BYTE PTR [eax],al
+   160d0:	07                   	pop    es
+   160d1:	00 05 09 e1 a2 00    	add    BYTE PTR ds:0xa2e109,al
+   160d7:	07                   	pop    es
+   160d8:	01 00                	add    DWORD PTR [eax],eax
+   160da:	00 00                	add    BYTE PTR [eax],al
+   160dc:	08 00                	or     BYTE PTR [eax],al
+   160de:	05 09 03 80 00       	add    eax,0x800309
+   160e3:	07                   	pop    es
+   160e4:	01 00                	add    DWORD PTR [eax],eax
+   160e6:	00 00                	add    BYTE PTR [eax],al
+   160e8:	09 00                	or     DWORD PTR [eax],eax
+   160ea:	05 09 e1 a2 00       	add    eax,0xa2e109
+   160ef:	07                   	pop    es
+   160f0:	01 00                	add    DWORD PTR [eax],eax
+   160f2:	00 00                	add    BYTE PTR [eax],al
+   160f4:	0a 00                	or     al,BYTE PTR [eax]
+   160f6:	05 09 e1 a2 00       	add    eax,0xa2e109
+   160fb:	07                   	pop    es
+   160fc:	01 00                	add    DWORD PTR [eax],eax
+   160fe:	00 00                	add    BYTE PTR [eax],al
+   16100:	0b 00                	or     eax,DWORD PTR [eax]
+   16102:	05 09 e1 a2 00       	add    eax,0xa2e109
+   16107:	07                   	pop    es
+   16108:	01 00                	add    DWORD PTR [eax],eax
+	...
+   16116:	00 00                	add    BYTE PTR [eax],al
+   16118:	1a 00                	sbb    al,BYTE PTR [eax]
+   1611a:	05 02 03 80 04       	add    eax,0x4800302
+   1611f:	02 1a                	add    bl,BYTE PTR [edx]
+   16121:	00 05 02 03 c0 04    	add    BYTE PTR ds:0x4c00302,al
+   16127:	02 1f                	add    bl,BYTE PTR [edi]
+   16129:	20 17                	and    BYTE PTR [edi],dl
+   1612b:	00 1e                	add    BYTE PTR [esi],bl
+   1612d:	21 17                	and    DWORD PTR [edi],edx
+   1612f:	00 43 22             	add    BYTE PTR [ebx+0x22],al
+   16132:	17                   	pop    ss
+   16133:	00 10                	add    BYTE PTR [eax],dl
+   16135:	23 17                	and    edx,DWORD PTR [edi]
+   16137:	00 00                	add    BYTE PTR [eax],al
+   16139:	ff 17                	call   DWORD PTR [edi]
+   1613b:	00 00                	add    BYTE PTR [eax],al
+   1613d:	ff 17                	call   DWORD PTR [edi]
+   1613f:	00 00                	add    BYTE PTR [eax],al
+   16141:	ff 17                	call   DWORD PTR [edi]
+   16143:	00 00                	add    BYTE PTR [eax],al
+   16145:	ff 17                	call   DWORD PTR [edi]
+   16147:	00 30                	add    BYTE PTR [eax],dh
+   16149:	1c 27                	sbb    al,0x27
+   1614b:	01 01                	add    DWORD PTR [ecx],eax
+   1614d:	1d 27 01 a6 1e       	sbb    eax,0x1ea60127
+   16152:	27                   	daa
+   16153:	01 90 1f 27 01 00    	add    DWORD PTR [eax+0x1271f],edx
+   16159:	1c 37                	sbb    al,0x37
+   1615b:	01 00                	add    DWORD PTR [eax],eax
+   1615d:	1d 37 01 00 1e       	sbb    eax,0x1e000137
+   16162:	37                   	aaa
+   16163:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   16166:	37                   	aaa
+   16167:	01 10                	add    DWORD PTR [eax],edx
+   16169:	1c 47                	sbb    al,0x47
+   1616b:	01 01                	add    DWORD PTR [ecx],eax
+   1616d:	1d 47 01 17 1e       	sbb    eax,0x1e170147
+   16172:	47                   	inc    edi
+   16173:	01 90 1f 47 01 f0    	add    DWORD PTR [eax-0xffeb8e1],edx
+   16179:	1c 87                	sbb    al,0x87
+   1617b:	01 11                	add    DWORD PTR [ecx],edx
+   1617d:	1d 87 01 11 1e       	sbb    eax,0x1e110187
+   16182:	87 01                	xchg   DWORD PTR [ecx],eax
+   16184:	41                   	inc    ecx
+   16185:	1f                   	pop    ds
+   16186:	87 01                	xchg   DWORD PTR [ecx],eax
+   16188:	f0 1c 97             	lock sbb al,0x97
+   1618b:	01 11                	add    DWORD PTR [ecx],edx
+   1618d:	1d 97 01 11 1e       	sbb    eax,0x1e110197
+   16192:	97                   	xchg   edi,eax
+   16193:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   16196:	97                   	xchg   edi,eax
+   16197:	01 f0                	add    eax,esi
+   16199:	1c a7                	sbb    al,0xa7
+   1619b:	01 11                	add    DWORD PTR [ecx],edx
+   1619d:	1d a7 01 11 1e       	sbb    eax,0x1e1101a7
+   161a2:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   161a3:	01 41 1f             	add    DWORD PTR [ecx+0x1f],eax
+   161a6:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   161a7:	01 f0                	add    eax,esi
+   161a9:	1c b7                	sbb    al,0xb7
+   161ab:	01 11                	add    DWORD PTR [ecx],edx
+   161ad:	1d b7 01 11 1e       	sbb    eax,0x1e1101b7
+   161b2:	b7 01                	mov    bh,0x1
+   161b4:	41                   	inc    ecx
+   161b5:	1f                   	pop    ds
+   161b6:	b7 01                	mov    bh,0x1
+   161b8:	45                   	inc    ebp
+   161b9:	1c d7                	sbb    al,0xd7
+   161bb:	01 1b                	add    DWORD PTR [ebx],ebx
+   161bd:	1d d7 01 66 1e       	sbb    eax,0x1e6601d7
+   161c2:	d7                   	xlat   BYTE PTR ds:[ebx]
+   161c3:	01 40 1f             	add    DWORD PTR [eax+0x1f],eax
+   161c6:	d7                   	xlat   BYTE PTR ds:[ebx]
+   161c7:	01 f0                	add    eax,esi
+   161c9:	1c e7                	sbb    al,0xe7
+   161cb:	01 11                	add    DWORD PTR [ecx],edx
+   161cd:	1d e7 01 11 1e       	sbb    eax,0x1e1101e7
+   161d2:	e7 01                	out    0x1,eax
+   161d4:	41                   	inc    ecx
+   161d5:	1f                   	pop    ds
+   161d6:	e7 01                	out    0x1,eax
+   161d8:	20 1c 17             	and    BYTE PTR [edi+edx*1],bl
+   161db:	02 10                	add    dl,BYTE PTR [eax]
+   161dd:	1d 17 02 21 1e       	sbb    eax,0x1e210217
+   161e2:	17                   	pop    ss
+   161e3:	02 04 1f             	add    al,BYTE PTR [edi+ebx*1]
+   161e6:	17                   	pop    ss
+   161e7:	02 40 00             	add    al,BYTE PTR [eax+0x0]
+   161ea:	05 02 00 88 04       	add    eax,0x4880002
+   161ef:	02 38                	add    bh,BYTE PTR [eax]
+   161f1:	00 05 02 01 99 04    	add    BYTE PTR ds:0x4990102,al
+   161f7:	02 08                	add    cl,BYTE PTR [eax]
+   161f9:	00 05 02 0e 6a 04    	add    BYTE PTR ds:0x46a0e02,al
+   161ff:	02 1b                	add    bl,BYTE PTR [ebx]
+   16201:	00 05 02 4b 0a 04    	add    BYTE PTR ds:0x40a4b02,al
+   16207:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   1620a:	05 02 54 03 04       	add    eax,0x4035402
+   1620f:	02 3c 00             	add    bh,BYTE PTR [eax+eax*1]
+   16212:	05 02 14 03 04       	add    eax,0x4031402
+   16217:	02 46 00             	add    al,BYTE PTR [esi+0x0]
+   1621a:	05 02 04 00 04       	add    eax,0x4000402
+   1621f:	02 03                	add    al,BYTE PTR [ebx]
+   16221:	00 75 05             	add    BYTE PTR [ebp+0x5],dh
+   16224:	a2 09 74 05 16       	mov    ds:0x16057409,al
+   16229:	00 05 02 50 0e 04    	add    BYTE PTR ds:0x40e5002,al
+   1622f:	02 20                	add    ah,BYTE PTR [eax]
+   16231:	00 05 02 ff d1 04    	add    BYTE PTR ds:0x4d1ff02,al
+   16237:	02 13                	add    dl,BYTE PTR [ebx]
+   16239:	00 05 02 1f 40 04    	add    BYTE PTR ds:0x4401f02,al
+   1623f:	02 12                	add    dl,BYTE PTR [edx]
+   16241:	00 05 02 c0 eb 04    	add    BYTE PTR ds:0x4ebc002,al
+   16247:	02 15 00 05 02 cc    	add    dl,BYTE PTR ds:0xcc020500
+   1624d:	c1 04 02 15          	rol    DWORD PTR [edx+eax*1],0x15
+   16251:	00 05 02 cc c1 04    	add    BYTE PTR ds:0x4c1cc02,al
+   16257:	02 ec                	add    ch,ah
+   16259:	10 56 02             	adc    BYTE PTR [esi+0x2],dl
+   1625c:	ff                   	(bad)
+   1625d:	ff 50 00             	call   DWORD PTR [eax+0x0]
+   16260:	18 61 01             	sbb    BYTE PTR [ecx+0x1],ah
+	...
+   1626f:	00 92 d0 58 89 26    	add    BYTE PTR [edx+0x268958d0],dl
+   16275:	7b 47                	jnp    0x162be
+   16277:	4e                   	dec    esi
+   16278:	bb 98 16 ae 2d       	mov    ebx,0x2dae1698
+   1627d:	c3                   	ret
+   1627e:	15 a2 36 aa 55       	adc    eax,0x55aa36a2
+   16283:	e2 74                	loop   0x162f9
+   16285:	33 74 47 81          	xor    esi,DWORD PTR [edi+eax*2-0x7f]
+   16289:	97                   	xchg   edi,eax
+   1628a:	c7                   	(bad)
+   1628b:	4e                   	dec    esi
+   1628c:	2b 06                	sub    eax,DWORD PTR [esi]
+   1628e:	26 5b                	es pop ebx
+   16290:	70 4e                	jo     0x162e0
+   16292:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+   16293:	fc                   	cld
+   16294:	4d                   	dec    ebp
+   16295:	f9                   	stc
+   16296:	60                   	pusha
+   16297:	41                   	inc    ecx
+   16298:	ad                   	lods   eax,DWORD PTR ds:[esi]
+   16299:	d9 fb                	fsincos
+   1629b:	3a e5                	cmp    ah,ch
+   1629d:	98                   	cwde
+   1629e:	bb 33 53 00 65       	mov    ebx,0x65005333
+   162a3:	00 74 00 75          	add    BYTE PTR [eax+eax*1+0x75],dh
+   162a7:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+   162aa:	00 00                	add    BYTE PTR [eax],al
+   162ac:	53                   	push   ebx
+   162ad:	00 61 00             	add    BYTE PTR [ecx+0x0],ah
+   162b0:	53                   	push   ebx
+   162b1:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   162b4:	74 00                	je     0x162b6
+   162b6:	75 00                	jne    0x162b8
+   162b8:	70 00                	jo     0x162ba
+   162ba:	00 00                	add    BYTE PTR [eax],al
+   162bc:	50                   	push   eax
+   162bd:	00 63 00             	add    BYTE PTR [ebx+0x0],ah
+   162c0:	68 00 53 00 65       	push   0x65005300
+   162c5:	00 74 00 75          	add    BYTE PTR [eax+eax*1+0x75],dh
+   162c9:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+   162cc:	00 00                	add    BYTE PTR [eax],al
+   162ce:	00 00                	add    BYTE PTR [eax],al
+   162d0:	4e                   	dec    esi
+   162d1:	00 56 00             	add    BYTE PTR [esi+0x0],dl
+   162d4:	5f                   	pop    edi
+   162d5:	00 53 00             	add    BYTE PTR [ebx+0x0],dl
+   162d8:	49                   	dec    ecx
+   162d9:	00 4f 00             	add    BYTE PTR [edi+0x0],cl
+   162dc:	30 00                	xor    BYTE PTR [eax],al
+   162de:	5f                   	pop    edi
+   162df:	00 4c 00 44          	add    BYTE PTR [eax+eax*1+0x44],cl
+   162e3:	00 30                	add    BYTE PTR [eax],dh
+   162e5:	00 00                	add    BYTE PTR [eax],al
+   162e7:	00 4e 00             	add    BYTE PTR [esi+0x0],cl
+   162ea:	56                   	push   esi
+   162eb:	00 5f 00             	add    BYTE PTR [edi+0x0],bl
+   162ee:	53                   	push   ebx
+   162ef:	00 49 00             	add    BYTE PTR [ecx+0x0],cl
+   162f2:	4f                   	dec    edi
+   162f3:	00 30                	add    BYTE PTR [eax],dh
+   162f5:	00 5f 00             	add    BYTE PTR [edi+0x0],bl
+   162f8:	4c                   	dec    esp
+   162f9:	00 44 00 31          	add    BYTE PTR [eax+eax*1+0x31],al
+   162fd:	00 00                	add    BYTE PTR [eax],al
+   162ff:	00 4e 00             	add    BYTE PTR [esi+0x0],cl
+   16302:	56                   	push   esi
+   16303:	00 5f 00             	add    BYTE PTR [edi+0x0],bl
+   16306:	53                   	push   ebx
+   16307:	00 49 00             	add    BYTE PTR [ecx+0x0],cl
+   1630a:	4f                   	dec    edi
+   1630b:	00 30                	add    BYTE PTR [eax],dh
+   1630d:	00 5f 00             	add    BYTE PTR [edi+0x0],bl
+   16310:	4c                   	dec    esp
+   16311:	00 44 00 32          	add    BYTE PTR [eax+eax*1+0x32],al
+   16315:	00 00                	add    BYTE PTR [eax],al
+   16317:	00 4d 00             	add    BYTE PTR [ebp+0x0],cl
+   1631a:	65 00 53 00          	add    BYTE PTR gs:[ebx+0x0],dl
+   1631e:	65 00 74 00 75       	add    BYTE PTR gs:[eax+eax*1+0x75],dh
+   16323:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+	...
+   1632e:	00 00                	add    BYTE PTR [eax],al
+   16330:	50                   	push   eax
+   16331:	02 00                	add    al,BYTE PTR [eax]
+   16333:	00 00                	add    BYTE PTR [eax],al
+   16335:	00 00                	add    BYTE PTR [eax],al
+   16337:	00 00                	add    BYTE PTR [eax],al
+   16339:	00 01                	add    BYTE PTR [ecx],al
+   1633b:	00 58 02             	add    BYTE PTR [eax+0x2],bl
+   1633e:	00 00                	add    BYTE PTR [eax],al
+   16340:	00 00                	add    BYTE PTR [eax],al
+   16342:	08 00                	or     BYTE PTR [eax],al
+   16344:	00 40 00             	add    BYTE PTR [eax+0x0],al
+   16347:	00 59 02             	add    BYTE PTR [ecx+0x2],bl
+   1634a:	00 00                	add    BYTE PTR [eax],al
+   1634c:	00 00                	add    BYTE PTR [eax],al
+   1634e:	0a 00                	or     al,BYTE PTR [eax]
+   16350:	00 40 00             	add    BYTE PTR [eax+0x0],al
+   16353:	00 68 02             	add    BYTE PTR [eax+0x2],ch
+   16356:	00 00                	add    BYTE PTR [eax],al
+   16358:	00 00                	add    BYTE PTR [eax],al
+   1635a:	0c 00                	or     al,0x0
+   1635c:	00 10                	add    BYTE PTR [eax],dl
+   1635e:	00 00                	add    BYTE PTR [eax],al
+   16360:	69 02 00 00 00 80    	imul   eax,DWORD PTR [edx],0x80000000
+   16366:	0c 00                	or     al,0x0
+   16368:	00 10                	add    BYTE PTR [eax],dl
+   1636a:	00 00                	add    BYTE PTR [eax],al
+   1636c:	6a 02                	push   0x2
+   1636e:	00 00                	add    BYTE PTR [eax],al
+   16370:	00 00                	add    BYTE PTR [eax],al
+   16372:	0d 00 00 10 00       	or     eax,0x100000
+   16377:	00 6b 02             	add    BYTE PTR [ebx+0x2],ch
+   1637a:	00 00                	add    BYTE PTR [eax],al
+   1637c:	00 80 0d 00 00 10    	add    BYTE PTR [eax+0x1000000d],al
+   16382:	00 00                	add    BYTE PTR [eax],al
+   16384:	6c                   	ins    BYTE PTR es:[edi],dx
+   16385:	02 00                	add    al,BYTE PTR [eax]
+   16387:	00 00                	add    BYTE PTR [eax],al
+   16389:	00 0e                	add    BYTE PTR [esi],cl
+   1638b:	00 00                	add    BYTE PTR [eax],al
+   1638d:	10 00                	adc    BYTE PTR [eax],al
+   1638f:	00 6d 02             	add    BYTE PTR [ebp+0x2],ch
+   16392:	00 00                	add    BYTE PTR [eax],al
+   16394:	00 80 0e 00 00 10    	add    BYTE PTR [eax+0x1000000e],al
+   1639a:	00 00                	add    BYTE PTR [eax],al
+   1639c:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   1639d:	02 00                	add    al,BYTE PTR [eax]
+   1639f:	00 00                	add    BYTE PTR [eax],al
+   163a1:	00 0f                	add    BYTE PTR [edi],cl
+   163a3:	00 00                	add    BYTE PTR [eax],al
+   163a5:	10 00                	adc    BYTE PTR [eax],al
+   163a7:	00 6f 02             	add    BYTE PTR [edi+0x2],ch
+   163aa:	00 00                	add    BYTE PTR [eax],al
+   163ac:	00 80 0f 00 00 10    	add    BYTE PTR [eax+0x1000000f],al
+   163b2:	00 00                	add    BYTE PTR [eax],al
+   163b4:	2d 31 34 00 43       	sub    eax,0x43003431
+   163b9:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   163ba:	72 65                	jb     0x16421
+   163bc:	28 54 4d 29          	sub    BYTE PTR [ebp+ecx*2+0x29],dl
+   163c0:	20 37                	and    BYTE PTR [edi],dh
+   163c2:	20 31                	and    BYTE PTR [ecx],dh
+   163c4:	00 00                	add    BYTE PTR [eax],al
+   163c6:	00 00                	add    BYTE PTR [eax],al
+   163c8:	43                   	inc    ebx
+   163c9:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   163ca:	72 65                	jb     0x16431
+   163cc:	28 54 4d 29          	sub    BYTE PTR [ebp+ecx*2+0x29],dl
+   163d0:	20 35 20 31 00 00    	and    BYTE PTR ds:0x3120,dh
+   163d6:	00 00                	add    BYTE PTR [eax],al
+   163d8:	43                   	inc    ebx
+   163d9:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   163da:	72 65                	jb     0x16441
+   163dc:	28 54 4d 29          	sub    BYTE PTR [ebp+ecx*2+0x29],dl
+   163e0:	20 33                	and    BYTE PTR [ebx],dh
+   163e2:	20 31                	and    BYTE PTR [ecx],dh
+   163e4:	00 00                	add    BYTE PTR [eax],al
+   163e6:	00 00                	add    BYTE PTR [eax],al
+   163e8:	2d 31 33 00 48       	sub    eax,0x48003331
+   163ed:	58                   	pop    eax
+   163ee:	00 00                	add    BYTE PTR [eax],al
+   163f0:	53                   	push   ebx
+   163f1:	00 69 00             	add    BYTE PTR [ecx+0x0],ch
+   163f4:	53                   	push   ebx
+   163f5:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   163f8:	74 00                	je     0x163fa
+   163fa:	75 00                	jne    0x163fc
+   163fc:	70 00                	jo     0x163fe
+   163fe:	00 00                	add    BYTE PTR [eax],al
+   16400:	43                   	inc    ebx
+   16401:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+   16404:	75 00                	jne    0x16406
+   16406:	53                   	push   ebx
+   16407:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   1640a:	74 00                	je     0x1640c
+   1640c:	75 00                	jne    0x1640e
+   1640e:	70 00                	jo     0x16410
+   16410:	00 00                	add    BYTE PTR [eax],al
+   16412:	00 00                	add    BYTE PTR [eax],al
+   16414:	49                   	dec    ecx
+   16415:	00 6e 00             	add    BYTE PTR [esi+0x0],ch
+   16418:	69 00 74 00 53 00    	imul   eax,DWORD PTR [eax],0x530074
+   1641e:	65 00 74 00 75       	add    BYTE PTR gs:[eax+eax*1+0x75],dh
+   16423:	00 70 00             	add    BYTE PTR [eax+0x0],dh
+   16426:	56                   	push   esi
+   16427:	00 61 00             	add    BYTE PTR [ecx+0x0],ah
+   1642a:	72 00                	jb     0x1642c
+   1642c:	69 00 61 00 62 00    	imul   eax,DWORD PTR [eax],0x620061
+   16432:	6c                   	ins    BYTE PTR es:[edi],dx
+   16433:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   16436:	00 00                	add    BYTE PTR [eax],al
+   16438:	44                   	inc    esp
+   16439:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   1643c:	62 00                	bound  eax,QWORD PTR [eax]
+   1643e:	75 00                	jne    0x16440
+   16440:	67 00 43 00          	add    BYTE PTR [bp+di+0x0],al
+   16444:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   16445:	00 6e 00             	add    BYTE PTR [esi+0x0],ch
+   16448:	66 00 69 00          	data16 add BYTE PTR [ecx+0x0],ch
+   1644c:	67 00 44 00          	add    BYTE PTR [si+0x0],al
+   16450:	61                   	popa
+   16451:	00 74 00 61          	add    BYTE PTR [eax+eax*1+0x61],dh
+	...
+   1645d:	00 00                	add    BYTE PTR [eax],al
+   1645f:	00 0c 3e             	add    BYTE PTR [esi+edi*1],cl
+   16462:	67 59                	addr16 pop ecx
+   16464:	0d 40 67 59 00       	or     eax,0x596740
+	...
+   1647d:	00 00                	add    BYTE PTR [eax],al
+   1647f:	00 49 00             	add    BYTE PTR [ecx+0x0],cl
+   16482:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   16483:	00 74 00 65          	add    BYTE PTR [eax+eax*1+0x65],dh
+   16487:	00 6c 00 56          	add    BYTE PTR [eax+eax*1+0x56],ch
+   1648b:	00 6d 00             	add    BYTE PTR [ebp+0x0],ch
+   1648e:	64 00 4f 00          	add    BYTE PTR fs:[edi+0x0],cl
+   16492:	73 00                	jae    0x16494
+   16494:	56                   	push   esi
+   16495:	00 61 00             	add    BYTE PTR [ecx+0x0],ah
+   16498:	72 00                	jb     0x1649a
+   1649a:	69 00 61 00 62 00    	imul   eax,DWORD PTR [eax],0x620061
+   164a0:	6c                   	ins    BYTE PTR es:[edi],dx
+   164a1:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   164a4:	00 00                	add    BYTE PTR [eax],al
+   164a6:	00 00                	add    BYTE PTR [eax],al
+   164a8:	4d                   	dec    ebp
+   164a9:	00 65 00             	add    BYTE PTR [ebp+0x0],ah
+   164ac:	62 00                	bound  eax,QWORD PTR [eax]
+   164ae:	78 00                	js     0x164b0
+   164b0:	44                   	inc    esp
+   164b1:	00 61 00             	add    BYTE PTR [ecx+0x0],ah
+   164b4:	74 00                	je     0x164b6
+   164b6:	61                   	popa
+   164b7:	00 00                	add    BYTE PTR [eax],al
+   164b9:	00 00                	add    BYTE PTR [eax],al
+   164bb:	00 53 65             	add    BYTE PTR [ebx+0x65],dl
+   164be:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   164bf:	64 5f                	fs pop edi
+   164c1:	53                   	push   ebx
+   164c2:	65 74 4d             	gs je  0x16512
+   164c5:	61                   	popa
+   164c6:	78 50                	js     0x16518
+   164c8:	61                   	popa
+   164c9:	79 6c                	jns    0x16537
+   164cb:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   164cc:	61                   	popa
+   164cd:	64 53                	fs push ebx
+   164cf:	69 7a 65 5f 4d 61 69 	imul   edi,DWORD PTR [edx+0x65],0x69614d5f
+   164d6:	6c                   	ins    BYTE PTR es:[edi],dx
+   164d7:	62 6f 78             	bound  ebp,QWORD PTR [edi+0x78]
+   164da:	00 00                	add    BYTE PTR [eax],al
+   164dc:	44                   	inc    esp
+   164dd:	54                   	push   esp
+   164de:	62 74 53 65          	bound  esi,QWORD PTR [ebx+edx*2+0x65]
+   164e2:	74 54                	je     0x16538
+   164e4:	50                   	push   eax
+   164e5:	63 68 32             	arpl   WORD PTR [eax+0x32],ebp
+   164e8:	35 54 69 6d 69       	xor    eax,0x696d6954
+   164ed:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   164ee:	67 00 44 54          	add    BYTE PTR [si+0x54],al
+   164f2:	62 74 43 6c          	bound  esi,QWORD PTR [ebx+eax*2+0x6c]
+   164f6:	65 61                	gs popa
+   164f8:	72 56                	jb     0x16550
+   164fa:	67 61                	addr16 popa
+   164fc:	52                   	push   edx
+   164fd:	65 67 69 73 74 65 72 	imul   esi,DWORD PTR gs:[bp+di+0x74],0x737265
+   16504:	73 00 
+   16506:	00 00                	add    BYTE PTR [eax],al
+   16508:	44                   	inc    esp
+   16509:	54                   	push   esp
+   1650a:	62 74 53 4c          	bound  esi,QWORD PTR [ebx+edx*2+0x4c]
+   1650e:	43                   	inc    ebx
+   1650f:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   16510:	6d                   	ins    DWORD PTR es:[edi],dx
+   16511:	6d                   	ins    DWORD PTR es:[edi],dx
+   16512:	61                   	popa
+   16513:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   16514:	64 45                	fs inc ebp
+   16516:	78 65                	js     0x1657d
+   16518:	63 75 74             	arpl   WORD PTR [ebp+0x74],esi
+   1651b:	69 6f 6e 00 00 53 65 	imul   ebp,DWORD PTR [edi+0x6e],0x65530000
+   16522:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   16523:	64 5f                	fs pop edi
+   16525:	42                   	inc    edx
+   16526:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   16527:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   16528:	74 5f                	je     0x16589
+   1652a:	4f                   	dec    edi
+   1652b:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   1652c:	5f                   	pop    edi
+   1652d:	4d                   	dec    ebp
+   1652e:	61                   	popa
+   1652f:	69 6c 62 6f 78 00 00 	imul   ebp,DWORD PTR [edx+eiz*2+0x6f],0x78
+   16536:	00 
+   16537:	00 53 65             	add    BYTE PTR [ebx+0x65],dl
+   1653a:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   1653b:	64 5f                	fs pop edi
+   1653d:	53                   	push   ebx
+   1653e:	78 5f                	js     0x1659f
+   16540:	45                   	inc    ebp
+   16541:	78 69                	js     0x165ac
+   16543:	74 5f                	je     0x165a4
+   16545:	4d                   	dec    ebp
+   16546:	61                   	popa
+   16547:	69 6c 62 6f 78 00 00 	imul   ebp,DWORD PTR [edx+eiz*2+0x6f],0x78
+   1654e:	00 
+   1654f:	00 50 61             	add    BYTE PTR [eax+0x61],dl
+   16552:	73 73                	jae    0x165c7
+   16554:	5f                   	pop    edi
+   16555:	44                   	inc    esp
+   16556:	54                   	push   esp
+   16557:	62 74 5f 50          	bound  esi,QWORD PTR [edi+ebx*2+0x50]
+   1655b:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   1655c:	6c                   	ins    BYTE PTR es:[edi],dx
+   1655d:	69 63 79 5f 54 6f 5f 	imul   esp,DWORD PTR [ebx+0x79],0x5f6f545f
+   16564:	48                   	dec    eax
+   16565:	6f                   	outs   dx,DWORD PTR ds:[esi]
+   16566:	62 00                	bound  eax,QWORD PTR [eax]
+   16568:	45                   	inc    ebp
+   16569:	4e                   	dec    esi
+   1656a:	44                   	inc    esp
+   1656b:	5f                   	pop    edi
+   1656c:	4f                   	dec    edi
+   1656d:	46                   	inc    esi
+   1656e:	5f                   	pop    edi
+   1656f:	54                   	push   esp
+   16570:	41                   	inc    ecx
+   16571:	53                   	push   ebx
+   16572:	4b                   	dec    ebx
+   16573:	00 07                	add    BYTE PTR [edi],al
+   16575:	00 00                	add    BYTE PTR [eax],al
+   16577:	00 03                	add    BYTE PTR [ebx],al
+   16579:	00 00                	add    BYTE PTR [eax],al
+   1657b:	00 05 00 00 00 01    	add    BYTE PTR ds:0x1000000,al
+   16581:	00 00                	add    BYTE PTR [eax],al
+   16583:	00 01                	add    BYTE PTR [ecx],al
+   16585:	00 00                	add    BYTE PTR [eax],al
+   16587:	00 03                	add    BYTE PTR [ebx],al
+   16589:	00 00                	add    BYTE PTR [eax],al
+   1658b:	00 05 00 00 00 09    	add    BYTE PTR ds:0x9000000,al
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x164c0, RVA 0x16660, VA 0x16660) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00016660 <.data>:
+   16660:	00 00                	add    BYTE PTR [eax],al
+   16662:	00 00                	add    BYTE PTR [eax],al
+   16664:	2c 00                	sub    al,0x0
+   16666:	00 00                	add    BYTE PTR [eax],al
+   16668:	67 34 8b             	addr16 xor al,0x8b
+   1666b:	34 96                	xor    al,0x96
+   1666d:	34 a5                	xor    al,0xa5
+   1666f:	34 d1                	xor    al,0xd1
+   16671:	34 e9                	xor    al,0xe9
+   16673:	34 01                	xor    al,0x1
+   16675:	35 1a 35 32 35       	xor    eax,0x3532351a
+   1667a:	95                   	xchg   ebp,eax
+   1667b:	35 b0 35 cb 35       	xor    eax,0x35cb35b0
+   16680:	ef                   	out    dx,eax
+   16681:	35 19 36 d9 38       	xor    eax,0x38d93619
+   16686:	57                   	push   edi
+   16687:	39 76 3a             	cmp    DWORD PTR [esi+0x3a],esi
+   1668a:	7f 3a                	jg     0x166c6
+   1668c:	00 20                	add    BYTE PTR [eax],ah
+   1668e:	00 00                	add    BYTE PTR [eax],al
+   16690:	4c                   	dec    esp
+   16691:	00 00                	add    BYTE PTR [eax],al
+   16693:	00 64 30 92          	add    BYTE PTR [eax+esi*1-0x6e],ah
+   16697:	30 97 30 b9 30 19    	xor    BYTE PTR [edi+0x1930b930],dl
+   1669d:	31 93 31 e8 32 09    	xor    DWORD PTR [ebx+0x932e831],edx
+   166a3:	33 0e                	xor    ecx,DWORD PTR [esi]
+   166a5:	33 22                	xor    esp,DWORD PTR [edx]
+   166a7:	33 11                	xor    edx,DWORD PTR [ecx]
+   166a9:	34 f7                	xor    al,0xf7
+   166ab:	35 24 36 29 36       	xor    eax,0x36293624
+   166b0:	1f                   	pop    ds
+   166b1:	37                   	aaa
+   166b2:	33 37                	xor    esi,DWORD PTR [edi]
+   166b4:	e6 37                	out    0x37,al
+   166b6:	eb 37                	jmp    0x166ef
+   166b8:	77 38                	ja     0x166f2
+   166ba:	9b                   	fwait
+   166bb:	39 2a                	cmp    DWORD PTR [edx],ebp
+   166bd:	3a 19                	cmp    bl,BYTE PTR [ecx]
+   166bf:	3b 44 3b 49          	cmp    eax,DWORD PTR [ebx+edi*1+0x49]
+   166c3:	3b 81 3b a8 3b ad    	cmp    eax,DWORD PTR [ecx-0x52c457c5]
+   166c9:	3b e8                	cmp    ebp,eax
+   166cb:	3b 0f                	cmp    ecx,DWORD PTR [edi]
+   166cd:	3c 14                	cmp    al,0x14
+   166cf:	3c 53                	cmp    al,0x53
+   166d1:	3c 74                	cmp    al,0x74
+   166d3:	3c 79                	cmp    al,0x79
+   166d5:	3c fb                	cmp    al,0xfb
+   166d7:	3d 00 30 00 00       	cmp    eax,0x3000
+   166dc:	58                   	pop    eax
+   166dd:	00 00                	add    BYTE PTR [eax],al
+   166df:	00 3a                	add    BYTE PTR [edx],bh
+   166e1:	30 ed                	xor    ch,ch
+   166e3:	31 18                	xor    DWORD PTR [eax],ebx
+   166e5:	32 1d 32 d6 32 01    	xor    bl,BYTE PTR ds:0x132d632
+   166eb:	33 06                	xor    eax,DWORD PTR [esi]
+   166ed:	33 30                	xor    esi,DWORD PTR [eax]
+   166ef:	33 35 33 13 34 3f    	xor    esi,DWORD PTR ds:0x3f341333
+   166f5:	34 44                	xor    al,0x44
+   166f7:	34 95                	xor    al,0x95
+   166f9:	34 c0                	xor    al,0xc0
+   166fb:	34 c5                	xor    al,0xc5
+   166fd:	34 ef                	xor    al,0xef
+   166ff:	34 f4                	xor    al,0xf4
+   16701:	34 bb                	xor    al,0xbb
+   16703:	35 e7 35 ec 35       	xor    eax,0x35ec35e7
+   16708:	15 36 1a 36 ad       	adc    eax,0xad361a36
+   1670d:	37                   	aaa
+   1670e:	d4 37                	aam    0x37
+   16710:	d9 37                	fnstenv [edi]
+   16712:	5c                   	pop    esp
+   16713:	38 7e 38             	cmp    BYTE PTR [esi+0x38],bh
+   16716:	83 38 db             	cmp    DWORD PTR [eax],0xffffffdb
+   16719:	38 1e                	cmp    BYTE PTR [esi],bl
+   1671b:	39 28                	cmp    DWORD PTR [eax],ebp
+   1671d:	39 32                	cmp    DWORD PTR [edx],esi
+   1671f:	39 63 39             	cmp    DWORD PTR [ebx+0x39],esp
+   16722:	7e 39                	jle    0x1675d
+   16724:	9b                   	fwait
+   16725:	39 8e 3b d6 3b 00    	cmp    DWORD PTR [esi+0x3bd63b],ecx
+   1672b:	3e 30 3e             	xor    BYTE PTR ds:[esi],bh
+   1672e:	00 00                	add    BYTE PTR [eax],al
+   16730:	00 40 00             	add    BYTE PTR [eax+0x0],al
+   16733:	00 60 00             	add    BYTE PTR [eax+0x0],ah
+   16736:	00 00                	add    BYTE PTR [eax],al
+   16738:	42                   	inc    edx
+   16739:	30 81 30 de 30 39    	xor    BYTE PTR [ecx+0x3930de30],al
+   1673f:	31 a8 31 c3 31 cb    	xor    DWORD PTR [eax-0x34ce3ccf],ebp
+   16745:	32 e6                	xor    ah,dh
+   16747:	32 fb                	xor    bh,bl
+   16749:	34 22                	xor    al,0x22
+   1674b:	35 3b 35 55 35       	xor    eax,0x3555353b
+   16750:	c5 35 42 36 65 36    	lds    esi,FWORD PTR ds:0x36653642
+   16756:	6a 36                	push   0x36
+   16758:	93                   	xchg   ebx,eax
+   16759:	36 98                	ss cwde
+   1675b:	36 e7 36             	ss out 0x36,eax
+   1675e:	2f                   	das
+   1675f:	37                   	aaa
+   16760:	36 37                	ss aaa
+   16762:	40                   	inc    eax
+   16763:	37                   	aaa
+   16764:	4c                   	dec    esp
+   16765:	37                   	aaa
+   16766:	66 37                	data16 aaa
+   16768:	6a 37                	push   0x37
+   1676a:	6e                   	outs   dx,BYTE PTR ds:[esi]
+   1676b:	37                   	aaa
+   1676c:	a0 37 c7 37 cc       	mov    al,ds:0xcc37c737
+   16771:	37                   	aaa
+   16772:	ea 37 fa 37 06 38 24 	jmp    0x2438:0x637fa37
+   16779:	38 4b 38             	cmp    BYTE PTR [ebx+0x38],cl
+   1677c:	50                   	push   eax
+   1677d:	38 8b 38 b4 38 b9    	cmp    BYTE PTR [ebx-0x46c74bc8],cl
+   16783:	38 db                	cmp    bl,bl
+   16785:	38 e0                	cmp    al,ah
+   16787:	38 3e                	cmp    BYTE PTR [esi],bh
+   16789:	39 0b                	cmp    DWORD PTR [ebx],ecx
+   1678b:	3d 90 3f 00 00       	cmp    eax,0x3f90
+   16790:	00 50 00             	add    BYTE PTR [eax+0x0],dl
+   16793:	00 54 00 00          	add    BYTE PTR [eax+eax*1+0x0],dl
+   16797:	00 51 30             	add    BYTE PTR [ecx+0x30],dl
+   1679a:	62 30                	bound  esi,QWORD PTR [eax]
+   1679c:	83 30 e8             	xor    DWORD PTR [eax],0xffffffe8
+   1679f:	30 ef                	xor    bh,ch
+   167a1:	30 35 31 39 31 3d    	xor    BYTE PTR ds:0x3d313931,dh
+   167a7:	31 41 31             	xor    DWORD PTR [ecx+0x31],eax
+   167aa:	1b 32                	sbb    esi,DWORD PTR [edx]
+   167ac:	22 32                	and    dh,BYTE PTR [edx]
+   167ae:	a6                   	cmps   BYTE PTR ds:[esi],BYTE PTR es:[edi]
+   167af:	35 aa 35 ae 35       	xor    eax,0x35ae35aa
+   167b4:	b2 35                	mov    dl,0x35
+   167b6:	b6 35                	mov    dh,0x35
+   167b8:	ba 35 f3 35 14       	mov    edx,0x1435f335
+   167bd:	3b 28                	cmp    ebp,DWORD PTR [eax]
+   167bf:	3b 3b                	cmp    edi,DWORD PTR [ebx]
+   167c1:	3b 59 3b             	cmp    ebx,DWORD PTR [ecx+0x3b]
+   167c4:	5e                   	pop    esi
+   167c5:	3b 81 3b a8 3b ad    	cmp    eax,DWORD PTR [ecx-0x52c457c5]
+   167cb:	3b cb                	cmp    ecx,ebx
+   167cd:	3b db                	cmp    ebx,ebx
+   167cf:	3b e7                	cmp    esp,edi
+   167d1:	3b 15 3c 3b 3c 40    	cmp    edx,DWORD PTR ds:0x403c3b3c
+   167d7:	3c 5f                	cmp    al,0x5f
+   167d9:	3c 64                	cmp    al,0x64
+   167db:	3c c2                	cmp    al,0xc2
+   167dd:	3c 16                	cmp    al,0x16
+   167df:	3f                   	aas
+   167e0:	1e                   	push   ds
+   167e1:	3f                   	aas
+   167e2:	00 00                	add    BYTE PTR [eax],al
+   167e4:	00 60 00             	add    BYTE PTR [eax+0x0],ah
+   167e7:	00 40 00             	add    BYTE PTR [eax+0x0],al
+   167ea:	00 00                	add    BYTE PTR [eax],al
+   167ec:	00 30                	add    BYTE PTR [eax],dh
+   167ee:	18 30                	sbb    BYTE PTR [eax],dh
+   167f0:	51                   	push   ecx
+   167f1:	30 ae 30 8c 34 a0    	xor    BYTE PTR [esi-0x5fcb73d0],ch
+   167f7:	34 b3                	xor    al,0xb3
+   167f9:	34 d1                	xor    al,0xd1
+   167fb:	34 d6                	xor    al,0xd6
+   167fd:	34 a6                	xor    al,0xa6
+   167ff:	38 c1                	cmp    cl,al
+   16801:	38 dc                	cmp    ah,bl
+   16803:	38 fa                	cmp    dl,bh
+   16805:	38 40 39             	cmp    BYTE PTR [eax+0x39],al
+   16808:	98                   	cwde
+   16809:	39 c0                	cmp    eax,eax
+   1680b:	39 c5                	cmp    ebp,eax
+   1680d:	39 e3                	cmp    ebx,esp
+   1680f:	39 e8                	cmp    eax,ebp
+   16811:	39 7c 3a a8          	cmp    DWORD PTR [edx+edi*1-0x58],edi
+   16815:	3d ea 3d f2 3d       	cmp    eax,0x3df23dea
+   1681a:	5c                   	pop    esp
+   1681b:	3f                   	aas
+   1681c:	74 3f                	je     0x1685d
+   1681e:	af                   	scas   eax,DWORD PTR es:[edi]
+   1681f:	3f                   	aas
+   16820:	bb 3f e8 3f 00       	mov    ebx,0x3fe83f
+   16825:	70 00                	jo     0x16827
+   16827:	00 1c 00             	add    BYTE PTR [eax+eax*1],bl
+   1682a:	00 00                	add    BYTE PTR [eax],al
+   1682c:	4b                   	dec    ebx
+   1682d:	34 5f                	xor    al,0x5f
+   1682f:	34 72                	xor    al,0x72
+   16831:	34 90                	xor    al,0x90
+   16833:	34 95                	xor    al,0x95
+   16835:	34 4f                	xor    al,0x4f
+   16837:	37                   	aaa
+   16838:	18 38                	sbb    BYTE PTR [eax],bh
+   1683a:	60                   	pusha
+   1683b:	38 66 38             	cmp    BYTE PTR [esi+0x38],ah
+   1683e:	00 00                	add    BYTE PTR [eax],al
+   16840:	00 90 00 00 2c 00    	add    BYTE PTR [eax+0x2c0000],dl
+   16846:	00 00                	add    BYTE PTR [eax],al
+   16848:	50                   	push   eax
+   16849:	36 b5 3a             	ss mov ch,0x3a
+   1684c:	be 3a c4 3a 36       	mov    esi,0x363ac43a
+   16851:	3c 6b                	cmp    al,0x6b
+   16853:	3c 75                	cmp    al,0x75
+   16855:	3c 8c                	cmp    al,0x8c
+   16857:	3c 74                	cmp    al,0x74
+   16859:	3e 08 3f             	or     BYTE PTR ds:[edi],bh
+   1685c:	0c 3f                	or     al,0x3f
+   1685e:	10 3f                	adc    BYTE PTR [edi],bh
+   16860:	14 3f                	adc    al,0x3f
+   16862:	18 3f                	sbb    BYTE PTR [edi],bh
+   16864:	1c 3f                	sbb    al,0x3f
+   16866:	20 3f                	and    BYTE PTR [edi],bh
+   16868:	24 3f                	and    al,0x3f
+   1686a:	00 00                	add    BYTE PTR [eax],al
+   1686c:	00 a0 00 00 0c 00    	add    BYTE PTR [eax+0xc0000],ah
+   16872:	00 00                	add    BYTE PTR [eax],al
+   16874:	a4                   	movs   BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   16875:	3f                   	aas
+   16876:	00 00                	add    BYTE PTR [eax],al
+   16878:	00 b0 00 00 64 00    	add    BYTE PTR [eax+0x640000],dh
+   1687e:	00 00                	add    BYTE PTR [eax],al
+   16880:	bb 31 d7 31 f4       	mov    ebx,0xf431d731
+   16885:	31 08                	xor    DWORD PTR [eax],ecx
+   16887:	32 3e                	xor    bh,BYTE PTR [esi]
+   16889:	32 21                	xor    ah,BYTE PTR [ecx]
+   1688b:	35 3c 35 4d 35       	xor    eax,0x354d353c
+   16890:	5e                   	pop    esi
+   16891:	35 6f 35 80 35       	xor    eax,0x3580356f
+   16896:	00 36                	add    BYTE PTR [esi],dh
+   16898:	db 36                	(bad) [esi]
+   1689a:	e7 36                	out    0x36,eax
+   1689c:	21 38                	and    DWORD PTR [eax],edi
+   1689e:	bf 38 f2 38 fc       	mov    edi,0xfc38f238
+   168a3:	38 1e                	cmp    BYTE PTR [esi],bl
+   168a5:	39 2b                	cmp    DWORD PTR [ebx],ebp
+   168a7:	39 4e 39             	cmp    DWORD PTR [esi+0x39],ecx
+   168aa:	05 3a 8a 3a a3       	add    eax,0xa33a8a3a
+   168af:	3a c5                	cmp    al,ch
+   168b1:	3a ca                	cmp    cl,dl
+   168b3:	3a ec                	cmp    ch,ah
+   168b5:	3a 2d 3b 4f 3b 8b    	cmp    ch,BYTE PTR ds:0x8b3b4f3b
+   168bb:	3b ca                	cmp    ecx,edx
+   168bd:	3b db                	cmp    ebx,ebx
+   168bf:	3b f9                	cmp    edi,ecx
+   168c1:	3b fe                	cmp    edi,esi
+   168c3:	3b 20                	cmp    esp,DWORD PTR [eax]
+   168c5:	3c 3d                	cmp    al,0x3d
+   168c7:	3c 4e                	cmp    al,0x4e
+   168c9:	3c 5f                	cmp    al,0x5f
+   168cb:	3c 71                	cmp    al,0x71
+   168cd:	3c 91                	cmp    al,0x91
+   168cf:	3c 96                	cmp    al,0x96
+   168d1:	3c ab                	cmp    al,0xab
+   168d3:	3f                   	aas
+   168d4:	c6                   	(bad)
+   168d5:	3f                   	aas
+   168d6:	d9 3f                	fnstcw WORD PTR [edi]
+   168d8:	fa                   	cli
+   168d9:	3f                   	aas
+   168da:	ff                   	(bad)
+   168db:	3f                   	aas
+   168dc:	00 c0                	add    al,al
+   168de:	00 00                	add    BYTE PTR [eax],al
+   168e0:	40                   	inc    eax
+   168e1:	00 00                	add    BYTE PTR [eax],al
+   168e3:	00 c3                	add    bl,al
+   168e5:	30 de                	xor    dh,bl
+   168e7:	30 f5                	xor    ch,dh
+   168e9:	30 07                	xor    BYTE PTR [edi],al
+   168eb:	31 2c 31             	xor    DWORD PTR [ecx+esi*1],ebp
+   168ee:	38 31                	cmp    BYTE PTR [ecx],dh
+   168f0:	75 31                	jne    0x16923
+   168f2:	d5 31                	aad    0x31
+   168f4:	da 31                	fidiv  DWORD PTR [ecx]
+   168f6:	04 32                	add    al,0x32
+   168f8:	fa                   	cli
+   168f9:	32 67 33             	xor    ah,BYTE PTR [edi+0x33]
+   168fc:	6b 33 6f             	imul   esi,DWORD PTR [ebx],0x6f
+   168ff:	33 73 33             	xor    esi,DWORD PTR [ebx+0x33]
+   16902:	77 33                	ja     0x16937
+   16904:	7b 33                	jnp    0x16939
+   16906:	7f 33                	jg     0x1693b
+   16908:	83 33 8f             	xor    DWORD PTR [ebx],0xffffff8f
+   1690b:	33 28                	xor    ebp,DWORD PTR [eax]
+   1690d:	3a 4c 3b cb          	cmp    cl,BYTE PTR [ebx+edi*1-0x35]
+   16911:	3b dd                	cmp    ebx,ebp
+   16913:	3b 5d 3c             	cmp    ebx,DWORD PTR [ebp+0x3c]
+   16916:	ce                   	into
+   16917:	3c 0f                	cmp    al,0xf
+   16919:	3d 00 00 00 d0       	cmp    eax,0xd0000000
+   1691e:	00 00                	add    BYTE PTR [eax],al
+   16920:	2c 00                	sub    al,0x0
+   16922:	00 00                	add    BYTE PTR [eax],al
+   16924:	5a                   	pop    edx
+   16925:	31 5b 32             	xor    DWORD PTR [ebx+0x32],ebx
+   16928:	2b 33                	sub    esi,DWORD PTR [ebx]
+   1692a:	b5 33                	mov    ch,0x33
+   1692c:	9f                   	lahf
+   1692d:	35 bd 35 e3 37       	xor    eax,0x37e335bd
+   16932:	0b 3a                	or     edi,DWORD PTR [edx]
+   16934:	80 3a bd             	cmp    BYTE PTR [edx],0xbd
+   16937:	3a 99 3d f5 3d 0b    	cmp    bl,BYTE PTR [ecx+0xb3df53d]
+   1693d:	3e 8d 3e             	lea    edi,ds:[esi]
+   16940:	af                   	scas   eax,DWORD PTR es:[edi]
+   16941:	3e c3                	ds ret
+   16943:	3e 83 3f e8          	cmp    DWORD PTR ds:[edi],0xffffffe8
+   16947:	3f                   	aas
+   16948:	00 e0                	add    al,ah
+   1694a:	00 00                	add    BYTE PTR [eax],al
+   1694c:	6c                   	ins    BYTE PTR es:[edi],dx
+   1694d:	00 00                	add    BYTE PTR [eax],al
+   1694f:	00 4b 30             	add    BYTE PTR [ebx+0x30],cl
+   16952:	65 30 76 30          	xor    BYTE PTR gs:[esi+0x30],dh
+   16956:	90                   	nop
+   16957:	30 b0 30 b5 30 d3    	xor    BYTE PTR [eax-0x2ccf4ad0],dh
+   1695d:	30 d8                	xor    al,bl
+   1695f:	30 f6                	xor    dh,dh
+   16961:	30 fb                	xor    bl,bh
+   16963:	30 1c 31             	xor    BYTE PTR [ecx+esi*1],bl
+   16966:	21 31                	and    DWORD PTR [ecx],esi
+   16968:	3c 31                	cmp    al,0x31
+   1696a:	41                   	inc    ecx
+   1696b:	31 61 31             	xor    DWORD PTR [ecx+0x31],esp
+   1696e:	bf 31 20 32 84       	mov    edi,0x84322031
+   16973:	32 c0                	xor    al,al
+   16975:	32 4c 33 b6          	xor    cl,BYTE PTR [ebx+esi*1-0x4a]
+   16979:	33 f2                	xor    esi,edx
+   1697b:	33 28                	xor    ebp,DWORD PTR [eax]
+   1697d:	34 7d                	xor    al,0x7d
+   1697f:	34 8e                	xor    al,0x8e
+   16981:	34 b0                	xor    al,0xb0
+   16983:	34 0b                	xor    al,0xb
+   16985:	38 55 38             	cmp    BYTE PTR [ebp+0x38],dl
+   16988:	68 38 7b 38 8d       	push   0x8d387b38
+   1698d:	38 9f 38 b1 38 c8    	cmp    BYTE PTR [edi-0x37c74ec8],bl
+   16993:	38 d9                	cmp    cl,bl
+   16995:	38 f6                	cmp    dh,dh
+   16997:	38 1a                	cmp    BYTE PTR [edx],bl
+   16999:	39 1f                	cmp    DWORD PTR [edi],ebx
+   1699b:	39 65 39             	cmp    DWORD PTR [ebp+0x39],esp
+   1699e:	6a 39                	push   0x39
+   169a0:	92                   	xchg   edx,eax
+   169a1:	39 97 39 da 39 3a    	cmp    DWORD PTR [edi+0x3a39da39],edx
+   169a7:	3b 60 3c             	cmp    esp,DWORD PTR [eax+0x3c]
+   169aa:	70 3d                	jo     0x169e9
+   169ac:	75 3d                	jne    0x169eb
+   169ae:	a1 3d a6 3d 00       	mov    eax,ds:0x3da63d
+   169b3:	00 00                	add    BYTE PTR [eax],al
+   169b5:	f0 00 00             	lock add BYTE PTR [eax],al
+   169b8:	68 00 00 00 86       	push   0x86000000
+   169bd:	32 9d 32 b7 32 de    	xor    bl,BYTE PTR [ebp-0x21cd48ce]
+   169c3:	32 e3                	xor    ah,bl
+   169c5:	32 90 33 ab 33 be    	xor    dl,BYTE PTR [eax-0x41cc54cd]
+   169cb:	33 d1                	xor    edx,ecx
+   169cd:	33 e4                	xor    esp,esp
+   169cf:	33 f6                	xor    esi,esi
+   169d1:	33 08                	xor    ecx,DWORD PTR [eax]
+   169d3:	34 62                	xor    al,0x62
+   169d5:	3b 73 3b             	cmp    esi,DWORD PTR [ebx+0x3b]
+   169d8:	84 3b                	test   BYTE PTR [ebx],bh
+   169da:	97                   	xchg   edi,eax
+   169db:	3b a8 3b c8 3b cd    	cmp    ebp,DWORD PTR [eax-0x32c437c5]
+   169e1:	3b eb                	cmp    ebp,ebx
+   169e3:	3b f0                	cmp    esi,eax
+   169e5:	3b 18                	cmp    ebx,DWORD PTR [eax]
+   169e7:	3d 2f 3d 41 3d       	cmp    eax,0x3d413d2f
+   169ec:	6b 3d 70 3d cf 3d d4 	imul   edi,DWORD PTR ds:0x3dcf3d70,0xffffffd4
+   169f3:	3d 0d 3e 12 3e       	cmp    eax,0x3e123e0d
+   169f8:	50                   	push   eax
+   169f9:	3e 6d                	ds ins DWORD PTR es:[edi],dx
+   169fb:	3e 7e 3e             	ds jle 0x16a3c
+   169fe:	8f                   	(bad)
+   169ff:	3e a1 3e b8 3e da    	mov    eax,ds:0xda3eb83e
+   16a05:	3e 16                	ds push ss
+   16a07:	3f                   	aas
+   16a08:	31 3f                	xor    DWORD PTR [edi],edi
+   16a0a:	44                   	inc    esp
+   16a0b:	3f                   	aas
+   16a0c:	65 3f                	gs aas
+   16a0e:	6a 3f                	push   0x3f
+   16a10:	9e                   	sahf
+   16a11:	3f                   	aas
+   16a12:	c1 3f c8             	sar    DWORD PTR [edi],0xc8
+   16a15:	3f                   	aas
+   16a16:	de 3f                	fidivr WORD PTR [edi]
+   16a18:	e5 3f                	in     eax,0x3f
+   16a1a:	ec                   	in     al,dx
+   16a1b:	3f                   	aas
+   16a1c:	00 00                	add    BYTE PTR [eax],al
+   16a1e:	01 00                	add    DWORD PTR [eax],eax
+   16a20:	40                   	inc    eax
+   16a21:	00 00                	add    BYTE PTR [eax],al
+   16a23:	00 ce                	add    dh,cl
+   16a25:	30 01                	xor    BYTE PTR [ecx],al
+   16a27:	31 06                	xor    DWORD PTR [esi],eax
+   16a29:	31 e1                	xor    ecx,esp
+   16a2b:	31 0d 32 12 32 b0    	xor    DWORD PTR ds:0xb0321232,ecx
+   16a31:	32 d7                	xor    dl,bh
+   16a33:	32 dc                	xor    bl,ah
+   16a35:	32 ec                	xor    ch,ah
+   16a37:	33 20                	xor    esp,DWORD PTR [eax]
+   16a39:	34 28                	xor    al,0x28
+   16a3b:	34 d5                	xor    al,0xd5
+   16a3d:	35 31 39 35 39       	xor    eax,0x39353931
+   16a42:	39 39                	cmp    DWORD PTR [ecx],edi
+   16a44:	3d 39 41 39 45       	cmp    eax,0x45394139
+   16a49:	39 49 39             	cmp    DWORD PTR [ecx+0x39],ecx
+   16a4c:	4d                   	dec    ebp
+   16a4d:	39 51 39             	cmp    DWORD PTR [ecx+0x39],edx
+   16a50:	55                   	push   ebp
+   16a51:	39 59 39             	cmp    DWORD PTR [ecx+0x39],ebx
+   16a54:	43                   	inc    ebx
+   16a55:	3c f2                	cmp    al,0xf2
+   16a57:	3c ec                	cmp    al,0xec
+   16a59:	3e fb                	ds sti
+   16a5b:	3e 00 10             	add    BYTE PTR ds:[eax],dl
+   16a5e:	01 00                	add    DWORD PTR [eax],eax
+   16a60:	24 00                	and    al,0x0
+   16a62:	00 00                	add    BYTE PTR [eax],al
+   16a64:	1c 32                	sbb    al,0x32
+   16a66:	5e                   	pop    esi
+   16a67:	32 84 32 4d 38 64 38 	xor    al,BYTE PTR [edx+esi*1+0x3864384d]
+   16a6e:	7e 38                	jle    0x16aa8
+   16a70:	93                   	xchg   ebx,eax
+   16a71:	38 77 39             	cmp    BYTE PTR [edi+0x39],dh
+   16a74:	67 3a 4a 3f          	cmp    cl,BYTE PTR [bp+si+0x3f]
+   16a78:	57                   	push   edi
+   16a79:	3f                   	aas
+   16a7a:	ea 3f f7 3f 00 00 00 	jmp    0x0:0x3ff73f
+   16a81:	20 01                	and    BYTE PTR [ecx],al
+   16a83:	00 24 00             	add    BYTE PTR [eax+eax*1],ah
+   16a86:	00 00                	add    BYTE PTR [eax],al
+   16a88:	24 30                	and    al,0x30
+   16a8a:	32 30                	xor    dh,BYTE PTR [eax]
+   16a8c:	81 30 a8 30 6e 31    	xor    DWORD PTR [eax],0x316e30a8
+   16a92:	94                   	xchg   esp,eax
+   16a93:	31 d6                	xor    esi,edx
+   16a95:	31 92 33 99 33 9d    	xor    DWORD PTR [edx-0x62cc66cd],edx
+   16a9b:	33 a1 33 a5 33 35    	xor    esp,DWORD PTR [ecx+0x3533a533]
+   16aa1:	38 45 39             	cmp    BYTE PTR [ebp+0x39],al
+   16aa4:	00 30                	add    BYTE PTR [eax],dh
+   16aa6:	01 00                	add    DWORD PTR [eax],eax
+   16aa8:	68 00 00 00 44       	push   0x44000000
+   16aad:	36 48                	ss dec eax
+   16aaf:	36 68 36 6c 36 74    	ss push 0x74366c36
+   16ab5:	36 78 36             	ss js  0x16aee
+   16ab8:	80 36 84             	xor    BYTE PTR [esi],0x84
+   16abb:	36 8c 36             	mov    WORD PTR ss:[esi],?
+   16abe:	90                   	nop
+   16abf:	36 98                	ss cwde
+   16ac1:	36 9c                	ss pushf
+   16ac3:	36 b4 36             	ss mov ah,0x36
+   16ac6:	b8 36 bc 36 c0       	mov    eax,0xc036bc36
+   16acb:	36 60                	ss pusha
+   16acd:	37                   	aaa
+   16ace:	64 37                	fs aaa
+   16ad0:	0c 38                	or     al,0x38
+   16ad2:	10 38                	adc    BYTE PTR [eax],bh
+   16ad4:	80 38 84             	cmp    BYTE PTR [eax],0x84
+   16ad7:	38 74 39 78          	cmp    BYTE PTR [ecx+edi*1+0x78],dh
+   16adb:	39 7c 39 80          	cmp    DWORD PTR [ecx+edi*1-0x80],edi
+   16adf:	39 84 39 88 39 8c 39 	cmp    DWORD PTR [ecx+edi*1+0x398c3988],eax
+   16ae6:	90                   	nop
+   16ae7:	39 98 39 9c 39 a0    	cmp    DWORD PTR [eax-0x5fc663c7],ebx
+   16aed:	39 a4 39 a8 39 ac 39 	cmp    DWORD PTR [ecx+edi*1+0x39ac39a8],esp
+   16af4:	b0 39                	mov    al,0x39
+   16af6:	b4 39                	mov    ah,0x39
+   16af8:	b8 39 c0 39 c4       	mov    eax,0xc439c039
+   16afd:	39 c8                	cmp    eax,ecx
+   16aff:	39 cc                	cmp    esp,ecx
+   16b01:	39 d0                	cmp    eax,edx
+   16b03:	39 d4                	cmp    esp,edx
+   16b05:	39 d8                	cmp    eax,ebx
+   16b07:	39 dc                	cmp    esp,ebx
+   16b09:	39 e0                	cmp    eax,esp
+   16b0b:	39 00                	cmp    DWORD PTR [eax],eax
+   16b0d:	50                   	push   eax
+   16b0e:	01 00                	add    DWORD PTR [eax],eax
+   16b10:	2c 00                	sub    al,0x0
+   16b12:	00 00                	add    BYTE PTR [eax],al
+   16b14:	8c 32                	mov    WORD PTR [edx],?
+   16b16:	90                   	nop
+   16b17:	32 50 33             	xor    dl,BYTE PTR [eax+0x33]
+   16b1a:	58                   	pop    eax
+   16b1b:	33 5c 33 64          	xor    ebx,DWORD PTR [ebx+esi*1+0x64]
+   16b1f:	33 68 33             	xor    ebp,DWORD PTR [eax+0x33]
+   16b22:	70 33                	jo     0x16b57
+   16b24:	74 33                	je     0x16b59
+   16b26:	7c 33                	jl     0x16b5b
+   16b28:	80 33 88             	xor    BYTE PTR [ebx],0x88
+   16b2b:	33 8c 33 94 33 98 33 	xor    ecx,DWORD PTR [ebx+esi*1+0x33983394]
+   16b32:	a0 33 ac 33 00       	mov    al,ds:0x33ac33
+   16b37:	00 00                	add    BYTE PTR [eax],al
+   16b39:	60                   	pusha
+   16b3a:	01 00                	add    DWORD PTR [eax],eax
+   16b3c:	0c 00                	or     al,0x0
+   16b3e:	00 00                	add    BYTE PTR [eax],al
+   16b40:	60                   	pusha
+   16b41:	32 00                	xor    al,BYTE PTR [eax]
 	...

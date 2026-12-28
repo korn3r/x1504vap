@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xff9a8bbc) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -645,4 +647,102 @@ ff9a9221:	59                   	pop    ecx
 ff9a9222:	8b e5                	mov    esp,ebp
 ff9a9224:	5d                   	pop    ebp
 ff9a9225:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x720, RVA 0x8a0, VA 0xff9a923c) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff9a923c <.data>:
+ff9a923c:	7b 1f                	jnp    0xff9a925d
+ff9a923e:	af                   	scas   eax,DWORD PTR es:[edi]
+ff9a923f:	e6 3f                	out    0x3f,al
+ff9a9241:	fc                   	cld
+ff9a9242:	da 46 a8             	fiadd  DWORD PTR [esi-0x58]
+ff9a9245:	28 a3 b4 57 a4 42    	sub    BYTE PTR [ebx+0x42a457b4],ah
+ff9a924b:	82 10 00             	adc    BYTE PTR [eax],0x0
+ff9a924e:	00 80 3c 92 9a ff    	add    BYTE PTR [eax-0x656dc4],al
+	...
+ff9a925c:	96                   	xchg   esi,eax
+ff9a925d:	8d 9a ff 6b 8e 9a    	lea    ebx,[edx-0x65719401]
+ff9a9263:	ff 40 8f             	inc    DWORD PTR [eax-0x71]
+ff9a9266:	9a ff 53 90 9a ff 63 	call   0x63ff:0x9a9053ff
+ff9a926d:	91                   	xchg   ecx,eax
+ff9a926e:	9a ff 6a 91 9a ff 75 	call   0x75ff:0x9a916aff
+ff9a9275:	91                   	xchg   ecx,eax
+ff9a9276:	9a ff 7c 91 9a ff 81 	call   0x81ff:0x9a917cff
+ff9a927d:	91                   	xchg   ecx,eax
+ff9a927e:	9a ff 8c 91 9a ff 99 	call   0x99ff:0x9a918cff
+ff9a9285:	91                   	xchg   ecx,eax
+ff9a9286:	9a ff a4 91 9a ff a5 	call   0xa5ff:0x9a91a4ff
+ff9a928d:	91                   	xchg   ecx,eax
+ff9a928e:	9a ff ac 91 9a ff b7 	call   0xb7ff:0x9a91acff
+ff9a9295:	91                   	xchg   ecx,eax
+ff9a9296:	9a ff be 91 9a ff c8 	call   0xc8ff:0x9a91beff
+ff9a929d:	91                   	xchg   ecx,eax
+ff9a929e:	9a ff d3 91 9a ff e0 	call   0xe0ff:0x9a91d3ff
+ff9a92a5:	91                   	xchg   ecx,eax
+ff9a92a6:	9a ff eb 91 9a ff 01 	call   0x1ff:0x9a91ebff
+ff9a92ad:	02 04 08             	add    al,BYTE PTR [eax+ecx*1]
+ff9a92b0:	00 00                	add    BYTE PTR [eax],al
+ff9a92b2:	00 00                	add    BYTE PTR [eax],al
+ff9a92b4:	01 02                	add    DWORD PTR [edx],eax
+ff9a92b6:	04 08                	add    al,0x8
+ff9a92b8:	01 02                	add    DWORD PTR [edx],eax
+ff9a92ba:	04 08                	add    al,0x8
+ff9a92bc:	01 02                	add    DWORD PTR [edx],eax
+ff9a92be:	04 08                	add    al,0x8
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x840, RVA 0x9c0, VA 0xff9a935c) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff9a935c <.data>:
+ff9a935c:	00 00                	add    BYTE PTR [eax],al
+ff9a935e:	00 00                	add    BYTE PTR [eax],al
+ff9a9360:	50                   	push   eax
+ff9a9361:	00 00                	add    BYTE PTR [eax],al
+ff9a9363:	00 26                	add    BYTE PTR [esi],ah
+ff9a9365:	33 3a                	xor    edi,DWORD PTR [edx]
+ff9a9367:	34 40                	xor    al,0x40
+ff9a9369:	34 4e                	xor    al,0x4e
+ff9a936b:	34 0f                	xor    al,0xf
+ff9a936d:	35 15 35 23 35       	xor    eax,0x35233515
+ff9a9372:	e9 35 ef 35 3c       	jmp    0x3bd082ac
+ff9a9377:	36 fc                	ss cld
+ff9a9379:	36 02 37             	add    dh,BYTE PTR ss:[edi]
+ff9a937c:	4f                   	dec    edi
+ff9a937d:	37                   	aaa
+ff9a937e:	77 38                	ja     0xff9a93b8
+ff9a9380:	b4 38                	mov    ah,0x38
+ff9a9382:	c0 38 c4             	sar    BYTE PTR [eax],0xc4
+ff9a9385:	38 c8                	cmp    al,cl
+ff9a9387:	38 cc                	cmp    ah,cl
+ff9a9389:	38 d0                	cmp    al,dl
+ff9a938b:	38 d4                	cmp    ah,dl
+ff9a938d:	38 d8                	cmp    al,bl
+ff9a938f:	38 dc                	cmp    ah,bl
+ff9a9391:	38 e0                	cmp    al,ah
+ff9a9393:	38 e4                	cmp    ah,ah
+ff9a9395:	38 e8                	cmp    al,ch
+ff9a9397:	38 ec                	cmp    ah,ch
+ff9a9399:	38 f0                	cmp    al,dh
+ff9a939b:	38 f4                	cmp    ah,dh
+ff9a939d:	38 f8                	cmp    al,bh
+ff9a939f:	38 fc                	cmp    ah,bh
+ff9a93a1:	38 00                	cmp    BYTE PTR [eax],al
+ff9a93a3:	39 04 39             	cmp    DWORD PTR [ecx+edi*1],eax
+ff9a93a6:	08 39                	or     BYTE PTR [ecx],bh
+ff9a93a8:	0c 39                	or     al,0x39
 	...

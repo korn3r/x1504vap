@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0x78, RVA 0x200, VA 0xfffdcbe4) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -196,4 +198,16 @@ fffdcd90:	8b 42 0c             	mov    eax,DWORD PTR [edx+0xc]
 fffdcd93:	89 41 0c             	mov    DWORD PTR [ecx+0xc],eax
 fffdcd96:	8b c1                	mov    eax,ecx
 fffdcd98:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x238, RVA 0x3c0, VA 0xfffdcda4) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+fffdcda4 <.data>:
 	...

@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0xff97b380) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -1084,4 +1086,73 @@ ff97beda:	5a                   	pop    edx
 ff97bedb:	5d                   	pop    ebp
 ff97bedc:	c3                   	ret
 ff97bedd:	00 00                	add    BYTE PTR [eax],al
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0xc00, RVA 0xd80, VA 0xff97bee0) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff97bee0 <.data>:
+ff97bee0:	1f                   	pop    ds
+ff97bee1:	cf                   	iret
+ff97bee2:	62 a0 73 84 f3 4b    	bound  esp,QWORD PTR [eax+0x4bf38473]
+ff97bee8:	87 93 60 0b c4 ff    	xchg   DWORD PTR [ebx-0x3bf4a0],edx
+ff97beee:	aa                   	stos   BYTE PTR es:[edi],al
+ff97beef:	aa                   	stos   BYTE PTR es:[edi],al
+ff97bef0:	2f                   	das
+ff97bef1:	b6 97                	mov    dh,0x97
+ff97bef3:	ff 40 b6             	inc    DWORD PTR [eax-0x4a]
+ff97bef6:	97                   	xchg   edi,eax
+ff97bef7:	ff 51 b6             	call   DWORD PTR [ecx-0x4a]
+ff97befa:	97                   	xchg   edi,eax
+ff97befb:	ff a2 b6 97 ff b2    	jmp    DWORD PTR [edx-0x4d00684a]
+ff97bf01:	b6 97                	mov    dh,0x97
+ff97bf03:	ff                   	(bad)
+ff97bf04:	f8                   	clc
+ff97bf05:	b6 97                	mov    dh,0x97
+ff97bf07:	ff 21                	jmp    DWORD PTR [ecx]
+ff97bf09:	be 97 ff d7 ba       	mov    esi,0xbad7ff97
+ff97bf0e:	97                   	xchg   edi,eax
+ff97bf0f:	ff 10                	call   DWORD PTR [eax]
+ff97bf11:	00 00                	add    BYTE PTR [eax],al
+ff97bf13:	80 e0 be             	and    al,0xbe
+ff97bf16:	97                   	xchg   edi,eax
+ff97bf17:	ff f0                	push   eax
+ff97bf19:	be 97 ff 00 00       	mov    esi,0xff97
+ff97bf1e:	d4 fe                	aam    0xfe
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0xcc0, RVA 0xe40, VA 0xff97bfa0) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+ff97bfa0 <.data>:
+ff97bfa0:	00 00                	add    BYTE PTR [eax],al
+ff97bfa2:	00 00                	add    BYTE PTR [eax],al
+ff97bfa4:	30 00                	xor    BYTE PTR [eax],al
+ff97bfa6:	00 00                	add    BYTE PTR [eax],al
+ff97bfa8:	fe                   	(bad)
+ff97bfa9:	32 21                	xor    ah,BYTE PTR [ecx]
+ff97bfab:	33 56 33             	xor    edx,DWORD PTR [esi+0x33]
+ff97bfae:	a7                   	cmps   DWORD PTR ds:[esi],DWORD PTR es:[edi]
+ff97bfaf:	33 ed                	xor    ebp,ebp
+ff97bfb1:	33 33                	xor    esi,DWORD PTR [ebx]
+ff97bfb3:	34 8c                	xor    al,0x8c
+ff97bfb5:	34 1c                	xor    al,0x1c
+ff97bfb7:	35 7d 35 90 3d       	xor    eax,0x3d90357d
+ff97bfbc:	94                   	xchg   esp,eax
+ff97bfbd:	3d 98 3d 9c 3d       	cmp    eax,0x3d9c3d98
+ff97bfc2:	a0 3d a4 3d a8       	mov    al,ds:0xa83da43d
+ff97bfc7:	3d ac 3d b4 3d       	cmp    eax,0x3db43dac
+ff97bfcc:	b8 3d 00 00 00       	mov    eax,0x3d
 	...

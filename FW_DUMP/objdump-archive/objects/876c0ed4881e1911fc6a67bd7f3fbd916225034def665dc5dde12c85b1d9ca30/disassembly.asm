@@ -1,4 +1,6 @@
 
+; ===== TE section 0: .text (file offset 0xa0, RVA 0x220, VA 0x220) =====
+
 sections/00_.text.bin:     формат файла binary
 
 
@@ -212,4 +214,70 @@ sections/00_.text.bin:     формат файла binary
  3e3:	8b e5                	mov    esp,ebp
  3e5:	5d                   	pop    ebp
  3e6:	c3                   	ret
+	...
+
+
+
+; ===== TE section 1: .data (file offset 0x280, RVA 0x400, VA 0x400) =====
+
+sections/01_.data.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+00000400 <.data>:
+ 400:	5e                   	pop    esi
+ 401:	9e                   	sahf
+ 402:	10 9c 38 bf 78 4a 9c 	adc    BYTE PTR [eax+edi*1-0x63b58741],bl
+ 409:	ac                   	lods   al,BYTE PTR ds:[esi]
+ 40a:	43                   	inc    ebx
+ 40b:	de 7e 72             	fidivr WORD PTR [esi+0x72]
+ 40e:	6f                   	outs   dx,DWORD PTR ds:[esi]
+ 40f:	9e                   	sahf
+ 410:	1d 79 e6 c1 5b       	sbb    eax,0x5bc1e679
+ 415:	f3 ef                	repz out dx,eax
+ 417:	43                   	inc    ebx
+ 418:	92                   	xchg   edx,eax
+ 419:	0a be 06 ba 7f 86    	or     bh,BYTE PTR [esi-0x798045fa]
+ 41f:	a1 38 29 31 e9       	mov    eax,ds:0xe9312938
+ 424:	6b e5 14             	imul   esp,ebp,0x14
+ 427:	46                   	inc    esi
+ 428:	a2 52 cf 7d 2f       	mov    ds:0x2f7dcf52,al
+ 42d:	37                   	aaa
+ 42e:	7e 26                	jle    0x456
+ 430:	83 b4 e1 6e b8 a9 af 	xor    DWORD PTR [ecx+eiz*8-0x50564792],0x4e
+ 437:	4e 
+ 438:	9a e1 3b 28 c5 cf f3 	call   0xf3cf:0xc5283be1
+ 43f:	6b 10 00             	imul   edx,DWORD PTR [eax],0x0
+ 442:	00 80 10 04 00 00    	add    BYTE PTR [eax+0x410],al
+ 448:	4c                   	dec    esp
+ 449:	04 00                	add    al,0x0
+ 44b:	00 0f                	add    BYTE PTR [edi],cl
+ 44d:	03 00                	add    eax,DWORD PTR [eax]
+	...
+
+
+
+; ===== TE section 2: .reloc (file offset 0x360, RVA 0x4e0, VA 0x4e0) =====
+
+sections/02_.reloc.bin:     формат файла binary
+
+
+Дизассемблирование раздела .data:
+
+000004e0 <.data>:
+ 4e0:	00 00                	add    BYTE PTR [eax],al
+ 4e2:	00 00                	add    BYTE PTR [eax],al
+ 4e4:	18 00                	sbb    BYTE PTR [eax],al
+ 4e6:	00 00                	add    BYTE PTR [eax],al
+ 4e8:	02 33                	add    dh,BYTE PTR [ebx]
+ 4ea:	23 33                	and    esi,DWORD PTR [ebx]
+ 4ec:	34 33                	xor    al,0x33
+ 4ee:	4f                   	dec    edi
+ 4ef:	33 bc 33 44 34 48 34 	xor    edi,DWORD PTR [ebx+esi*1+0x34483444]
+ 4f6:	4c                   	dec    esp
+ 4f7:	34 00                	xor    al,0x0
+ 4f9:	00 00                	add    BYTE PTR [eax],al
+ 4fb:	00 00                	add    BYTE PTR [eax],al
+ 4fd:	00 00                	add    BYTE PTR [eax],al
 	...

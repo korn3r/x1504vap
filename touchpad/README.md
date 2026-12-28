@@ -826,3 +826,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 PegaPeim's `0xD0–0xEF` zeroing routine is reached through its callback sequence after a PEI Services `NotifyPpi` call (`0xFFCFC477`); it is not merely an unreferenced helper. The notification GUID and actual runtime execution remain unknown.
+
+
+**PegaPeim timing correction:** the descriptor at `0xFFCFCD3C` registers `EFI_END_OF_PEI_PHASE_PPI_GUID` with callback `0xFFCFC498`. The bulk-clear routine `0xFFCFC596` is a separate callback invoked synchronously by the registering routine immediately after `NotifyPpi` returns; it is not the EndOfPei notification callback. Its actual boot execution and ordering relative to NvramPei remain unknown.

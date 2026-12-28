@@ -927,3 +927,10 @@ Detailed evidence:
 - [AMI CMOS Access PPI/provider investigation](setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md)
 
 The PEI PPI GUID CCBF2786-CD6C-4308-BDFA-625870CEBF81 and DXE protocol GUID 9851740C-22E0-440D-9090-EF2D71C251C9 are distinct interfaces and must not be conflated.
+
+
+### Four-byte CMOS record at physical indexes 0xC2–0xC5 (2026-12-28)
+
+CmosPei method +0xB6 (RVA 0x0976) is called indirectly by the main PEI routine at RVA 0x0617 with a NULL value argument. It falls back to context method +0x24 (RVA 0x0798), which returns the context pointer if flag 0x08 is set and NULL otherwise. The selected DWORD is written big-endian to logical selectors 0x42–0x45, which map through the PEI CMOS dispatcher to physical indexes 0xC2–0xC5. The conditional routine at RVA 0x1645 can run between the entrypoint's initial flag test and this write; whether it changes flag 0x08 before the write remains unresolved. Therefore the exact runtime DWORD is not yet known: do not claim it is always zero or always a pointer. The paired reader +0xBA (RVA 0x09E2) reconstructs the DWORD big-endian from the same four selectors, but no call site was identified in the reviewed image.
+
+Evidence: [CmosPei CMOS I/O and state helpers](setup-protocol-provider/cmospei-cmos-io-and-state-helpers-2026-12-28.md), section “Four-byte CMOS record: caller dataflow and fallback source”.

@@ -7025,3 +7025,32 @@ The pointer used at this call is the **Boot Services** table, not the SMM System
 Thus `0x51A` registers for notification of a protocol; it does not install one. The GUID at `0x1C40` is the notification target, not a provider GUID. Remove this call from the list of SmmInstallProtocolInterface candidates. The previous classification was incorrect because the table base was not distinguished from SMST.
 
 This correction does not change the PchSmiDispatcher result: its calls use the separately established SMST pointer and the nine direct plus six table-driven install GUIDs are all different from the target.
+
+
+## Two ASUS SMM install candidates decoded (2026-12-29)
+
+### AsusSampleSmmWrapperPkg
+
+The call at `0x1629` is confirmed to use the SMST pointer cached at global `0x42E8`. This pointer is also used with the SMST configuration-table fields at offsets `+0x98` and `+0xA0` elsewhere in the module.
+
+The install arguments are prepared in the initializer beginning at `0x1454` and remain live through the call:
+
+- `RCX = &stack_handle` at `RSP+0x40` (initialized to NULL).
+- `RDX = &GUID(0x4070)`.
+- `R8 = 0` (EFI interface type).
+- `R9 = &global_interface` at `0x4460`.
+
+The 16 bytes at `0x4070` decode to `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823`. This is a genuine SMST protocol installation, but its GUID is not the target buffer-validation GUID.
+
+### AsusModuleToIntSmmWrapper
+
+The call at `0x1671` uses the SMST pointer cached at global `0x3568`. Its arguments are prepared earlier in the initializer:
+
+- `RCX = &stack_handle` at `RSP+0x58`.
+- `RDX = &GUID(0x3080)`.
+- `R8 = 0`.
+- `R9 = &global_interface` at `0x4480`.
+
+The 16 bytes at `0x3080` decode to `F09D3C47-D84F-46A2-BD34-7199D8D1734C`. This is also a genuine SMST protocol installation, but not the target GUID.
+
+**Result:** these two additional real install calls are not providers of `AMI_SMM_BUFFER_VALIDATION_PROTOCOL_GUID`. The provider search remains open.

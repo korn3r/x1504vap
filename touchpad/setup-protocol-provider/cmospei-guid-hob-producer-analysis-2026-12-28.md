@@ -116,3 +116,40 @@ The port fields in these records are zero; the non-NULL callback field selects t
 **Confirmed (static):** the PEI-side selector dispatcher has its own compact callback table, distinct from the four HOB arrays. The four HOB arrays remain the data passed to CmosDxe; the compact table configures CmosPei's own selector-to-CMOS I/O path. The PEI callback mapping also explains why RTC selectors `0x00, 0x02, 0x04, 0x07, 0x08, 0x09, 0x0B, 0x32` reach CMOS indexes `0x80, 0x82, 0x84, 0x87, 0x88, 0x89, 0x8B, 0xB2` via `0x70/0x71).
 
 This finding supersedes any interpretation that the context+`0xD6` table is one of the arrays at HOB offsets `+0x24), `+0x48), `+0x1B2), or `+0x312).
+
+
+## CmosPei buffer-table copy-on-write path and HOB snapshot semantics (2026-12-28)
+
+The earlier analysis identified routine `0x08C5` as a pool-allocation/copy path but did not yet tie it to the context method table. The full initializer resolves this:
+
+- Routine `0x0A87` installs the function pointer `ImageBase + 0x08C5` at context method offset `+0x88`.
+- Main PEI routine `0x0617` invokes that method indirectly at two call sites, passing mode values `0x08` or `0x04` depending on context flags.
+- Thus the absence of a direct `call 0x08C5` instruction is expected: this is a method-table callback.
+
+### Method 0x08C5 behavior
+
+Inputs: context pointer and an 8-bit mode/flags argument.
+
+- Rejects the combination where both bits `0x04` and `0x08` are set (EFI_INVALID_PARAMETER).
+- With bit `0x04` set:
+  - Tests context flag `0x2000`; if already set, skips the allocation/copy.
+  - Otherwise tests context flag `0x40`; if clear, allocates `count(+0x7A) * 2` bytes using PEI Services table slot `+0x4C) (AllocatePool).
+  - Copies the existing WORD array from context pointer `+0x76` into the newly allocated buffer using helper `0x1B80), then replaces context pointer `+0x76` with the new buffer.
+  - Sets context flag `0x2000), then invokes context methods `+0x8E) and `+0x96) using the WORD at context+`0x8C).
+- With bit `0x08` set, clears context flag `0x2000`.
+
+Helper `0x1B80` is a memmove-style byte copy (handles overlapping ranges); helper `0x1B30` is a byte-fill routine.
+
+**Confirmed (static):** `0x08C5` is a context method installed at `+0x88), and the main PEI routine calls it indirectly with mode `0x04) or `0x08). The `0x04` path can allocate a replacement buffer and copy the current 175-WORD table; the `0x08` path clears the copy-on-write flag.
+
+### Relationship to the GUID HOB
+
+The GUID HOB builder `0x032D` copies the then-current array referenced by context+`0x76` into HOB+`0x48), using count context+`0x7A`. It does not merely store the source pointer. Consequently, the HOB contains a snapshot of the buffer-table contents at the time `0x032D` executes.
+
+The static image's source template at `.data` offset `0xC8` is zero-filled, but the context pointer can be replaced by the `0x08C5` allocation path and the table can be modified through other context methods before HOB construction. Therefore:
+- **Confirmed (static):** the HOB builder copies the table contents, not a pointer to the PEI source array.
+- **Confirmed (static):** the main PEI routine can switch context+`0x76` to an allocated copy through method `+0x88).
+- **Unknown:** the final 175 WORD values at HOB creation time; the zero-filled template alone does not establish that the runtime HOB array is all zero.
+- **Unknown:** the exact call ordering between the main entrypoint's copy-on-write method and the separate callback path that invokes HOB builder `0x032D`; no runtime trace is available.
+
+This is important for interpreting CmosDxe helper `0x1150`: it consumes the 175-WORD HOB array as its context-buffer-backed data table. Do not treat the zero-filled PEI template as proof that all runtime values remain zero.

@@ -8141,3 +8141,46 @@ Interpreted as an EFI GUID, these bytes decode to `CEF5B9A3-476D-497F-9FDC-E9814
 - **Observed:** `0x18220` is populated from dynamically computed record addresses in code at `0x6134` and `0x61FB`; code dereferences it as a record pointer.
 - **Confirmed:** method `0x645C` compares a 16-byte record field against the constant at `0x113F0`; the correctly decoded EFI GUID byte representation is `CEF5B9A3-476D-497F-9FDC-E98143E0422C`.
 - **Unknown:** the provider and contract of the callback pointer at `0x17F20`; the record structure and semantics of `0x18220`; and the meaning of the GUID-like identifier.
+
+
+## NvramSmm external protocol lookup and current-record checks (2026-12-29)
+
+Review of the newly uploaded `touchpad/cmd-output.txt` establishes an additional external protocol dependency in NvramSmm method `0x645C`:
+
+- At `0x69D1`, method `0x645C` calls `SMST.SmmLocateProtocol` using a GUID pointer at RVA `0x11340`; the output interface pointer is stored in the local slot `[RBP+0x6F]`.
+- At `0x69E7–0x69EF`, it invokes the first method of that located interface, passing the address of local output slot `[RBP+0x67]` in `RCX`.
+- At `0x69FA–0x6A01`, the returned object pointer is checked for NULL.
+- At `0x6A2C`, that object pointer is stored in global `0x17F20`. Method `0x645C` later loads this global and invokes its first method at `0x663D`.
+- The setup path at `0x6A07–0x6A9B` also builds a multi-field context in globals `0x17EC0–0x17F18` and calls helper `0x22F4` with `RCX=&0x17EC0` at `0x6A9B`.
+
+Accordingly, `0x17F20` is best described as a runtime-populated pointer to an object/interface returned by a separately located protocol, not as a raw callback address. The protocol GUID at `0x11340`, the first method's contract, and the returned object's interface contract remain unidentified. Runtime execution is not observed.
+
+### Current-record validation helper at `0x1730`
+
+The uploaded disassembly shows helper `0x1730` consuming global pointers `0x18220` and `0x18228` as record-like objects, plus related globals:
+
+- `0x18250` must equal the 64-bit field at `[0x18220]+0x08`.
+- `0x18268` must equal the 64-bit field at `[0x18228]+0x08`.
+- The DWORD at `[0x18220]+0x3C` must equal global DWORD `0x18258`.
+- On mismatch, it sets byte `[0x18240]` to `1` and global byte `0x13840` to `1`.
+- On the first optional update path (`CL != 0`), it sets bit 0 of byte `[0x18240]+1` and calls helper `0x103F0` with the first record's leading pointer and the associated global values.
+- On the second optional update path (`DL != 0`), it sets bit 1 of the same flag byte and tail-jumps to `0x103F0` using the second record's leading pointer.
+
+This supports a guarded state/record synchronization interpretation, but exact record schemas and semantic meanings of the globals remain unknown.
+
+### FFS-file structure at the FV payload boundary
+
+Method `0x645C` computes the first record address as `FV base + validated FV header length` (`0x6658–0x665B`). It then reads a 16-byte identifier at record offset `+0x00`, requires byte `+0x12 == 1`, and reconstructs a 24-bit size from `+0x14..+0x16`. These offsets match the standard `EFI_FFS_FILE_HEADER` field layout (Name GUID, integrity check, Type, Attributes, 24-bit Size). Type value `1` is consistent with `EFI_FV_FILETYPE_RAW`.
+
+The identifier bytes at RVA `0x113F0` are `A3 B9 F5 CE 6D 47 7F 49 9F DC E9 81 43 E0 42 2C`, decoding as EFI GUID `CEF5B9A3-476D-497F-9FDC-E98143E0422C`. This is therefore a strong structural identification of a RAW FFS-file GUID expected at the start of the supplied FV payload. The GUID's semantic owner/name is not known. This does not yet prove that the method commits the FV to persistent NVRAM.
+
+### Additional observed table walk at `0x5FB8`
+
+The routine beginning at `0x5FB8` iterates a table rooted at `0x17F50` using a 0x48-byte stride. It selects entries whose byte at `+0x38` equals `7`, checks whether the entry's first QWORD falls within the interval described by the current record pointer in `0x18220` (`base` and `length` at record offsets `+0x00` and `+0x08`), then invokes helper `0x8210`. On a matching entry it clears the entry's QWORD at `+0x08`, writes the interval base to entry `+0x00`, and calls helper `0x81A0`. Exact table-entry semantics remain unknown.
+
+### Evidence status
+
+- **Confirmed:** method `0x645C` performs a separate `SmmLocateProtocol` using the GUID at `0x11340`, calls its first interface method, and retains the returned object pointer in `0x17F20`.
+- **Observed:** method `0x645C` later calls the first method of the object stored in `0x17F20`; helper `0x1730` validates two record-like objects and invokes `0x103F0` on optional update paths.
+- **Strong structural match:** the FV payload's first record has the field offsets and Type value expected for an `EFI_FFS_FILE_HEADER` of type RAW; its Name GUID is `CEF5B9A3-476D-497F-9FDC-E98143E0422C`.
+- **Unknown:** the protocol GUID at `0x11340`, semantics of the returned interface and helper `0x22F4`, the two record schemas, and whether the operation performs a persistent NVRAM commit.

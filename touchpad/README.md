@@ -1144,3 +1144,7 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **TSC analysis:** PiSmmCore helper `0x10F0` is `RDTSC`, not a UEFI timer. Private-record method `0x93E0` stores a TSC reading when its value argument is zero. Helper `0x941C` uses the same fallback and accumulates the absolute difference into record `+0x2C`, incrementing `+0x34`; its direct in-image call sites were not found, and it is not in the five-entry protocol vtable. A repository code search did not locate a consumer of private GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09`; consumer remains unconfirmed. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+
+**PiSmmCore private protocol key refinement (2026-12-29):** The `0x926C` method copies its input through a bounded string helper into a 32-byte record field and forcibly NUL-terminates the last byte; the key is therefore text of at most 31 non-NUL bytes, not an opaque binary descriptor. Record owner/interface pointer is at `+0x04` (correcting earlier imprecise `-0x08` wording). The registry starts with 20 records (`0x550` bytes), count zero. No direct in-image CALL/JMP references to `0x926C`, `0x93E0`, or `0x941C` were found; external consumer remains unidentified. [Detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

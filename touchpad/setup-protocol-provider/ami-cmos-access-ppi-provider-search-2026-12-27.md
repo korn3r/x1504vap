@@ -6337,7 +6337,7 @@ Arguments: ECX=object/context, EDX=direction (1=read, otherwise write), stack ar
 4. Writes the merged byte through 0xFFCF2E10.
 5. If flag 0x400 is clear and flag 0x100 is set, brackets helper 0xFFCF33F3 with flag 0x400 so the adjusted checksum is written to logical selectors 0x8208 and 0x8200 without recursively triggering another incremental adjustment.
 
-The backend helper 0xFFCF2E10 searches the compact selector/port table at object +0xD6. In this firmware, selectors 0x42–0x45 are in the 0x00–0x7F range and are handled by callback at VA 0xFFCF3ACA (RVA 0x1A1A), which ORs bit 7 before selecting CMOS through ports 0x70/0x71; that callback ORs bit 7 before selecting CMOS through ports 0x70/0x71. Therefore these logical selectors map to physical CMOS indexes 0xC2–0xC5. (The callback target is RVA 0x1A1A / VA 0xFFCF3ACA.)
+The backend helper 0xFFCF2E10 searches the compact selector/port table at object +0xD6. In this firmware, selectors 0x42–0x45 are in the 0x00–0x7F range and are handled by callback at VA 0xFFCF3ACA (RVA 0x1A1A), which ORs bit 7 before selecting CMOS through ports 0x70/0x71. Therefore these logical selectors map to physical CMOS indexes 0xC2–0xC5. (The callback target is RVA 0x1A1A / VA 0xFFCF3ACA.)
 
 ### Incremental checksum helper 0xFFCF35A6
 
@@ -6368,7 +6368,7 @@ The reader `0xFFCF2A92` requires flag `0x80000`, then loops over logical selecto
 
 Static disassembly contains two indirect calls to `object +0xB6`:
 
-1. EndOfPei notification callback at `0xFFCF25BB`: passes the address of its local output variable from the preceding `LocatePpi(CCBF...)` call. Before the call, it stores the PEI Services pointer into the first DWORD of the located interface structure. The value written to selectors `0x42–0x45` is therefore the stack address of the local PPI-output variable, not the PPI interface pointer itself.
+1. EndOfPei notification callback at `0xFFCF25BB`: passes the address of its local output variable from the preceding `LocatePpi(CCBF...)` call. Before the call, it stores the PEI Services pointer into the first DWORD of the located interface structure. The value pushed at `0xFFCF25B7` is the contents of the local output slot `[EBP-0x4]`, which was populated by the successful `LocatePpi` call. It is therefore the returned CCBF PPI interface pointer, not the address of the stack slot. Immediately before the write, the callback stores the PEI Services pointer into the first DWORD of that interface (`[ESI] = EDI`).
 2. Ordinary initialization path at `0xFFCF27A6`: passes literal zero. In `0xFFCF2A26`, zero causes method `+0x24` to supply the object pointer if flag `0x08` is set. This path therefore writes the object's own address, not zero, when that flag is available.
 
 Both paths require flag `0x80000` for the writer to proceed.
@@ -6377,4 +6377,4 @@ Both paths require flag `0x80000` for the writer to proceed.
 
 The paired reader exists and reads the same four selectors, but a direct-call scan of this disassembly finds no call instruction to the method pointer at `+0xBA` and no direct call to RVA `0x2A92`. This is a bounded negative result: indirect references, external consumers, and accesses from other firmware modules are not excluded.
 
-**Confirmed (static):** the four-byte record is used by CmosPei as a bidirectional DWORD slot; the EndOfPei callback writes a stack address, while the ordinary initialization path writes the object pointer (subject to flag `0x08`). **Unknown:** which later component consumes the record, whether the stack address is intended as a transient token, and whether either value is read during a normal boot. Do not describe the stack address as a persistent valid pointer without runtime lifetime evidence.
+**Confirmed (static):** the four-byte record is used by CmosPei as a bidirectional DWORD slot; the EndOfPei callback writes the returned CCBF PPI interface pointer (after storing the PEI Services pointer in its first DWORD), while the ordinary initialization path writes the CmosPei object pointer (subject to flag `0x08`). **Unknown:** which later component consumes the record, the intended lifetime/consumer of the stored CCBF PPI interface pointer, and whether either value is read during a normal boot. Do not conflate the address of the local output slot with the interface pointer stored in that slot.

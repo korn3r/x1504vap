@@ -1091,3 +1091,6 @@ NvramSmm has a confirmed executable CMOS read at RVA 0xD61B-0xD654: it selects e
 
 
 **Correction (2026-12-29):** AsusAppDxeSmm call `0x51A` previously mentioned as a possible SMM protocol install is actually Boot Services `RegisterProtocolNotify`, not SMST `SmmInstallProtocolInterface`. The table pointer comes from EFI System Table `+0x60`; call `0x4FC` creates an event and `0x51A` registers the GUID at `0x1C40` for notification. This call is removed from the provider-candidate list. Detailed report contains the argument trace.
+
+
+**Additional ASUS SMM install candidates decoded (2026-12-29):** AsusSampleSmmWrapperPkg call `0x1629` uses SMST and installs GUID `3DDAEF04-53C3-4F37-BC84-A7CCE3B2C823` from RVA `0x4070`; AsusModuleToIntSmmWrapper call `0x1671` uses SMST and installs GUID `F09D3C47-D84F-46A2-BD34-7199D8D1734C` from RVA `0x3080`. Neither is `DA473D7F-4B31-4D63-92B7-3D905EF84B84`. Detailed report updated.

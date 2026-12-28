@@ -6047,3 +6047,12 @@ The `0xD0–0xEF` range is a distinct extended CMOS-style region in this firmwar
 - The bulk-clear routine `0xFFCFC596` is registered in the callback list processed at `0xFFCFC47C–0xFFCFC493`. The enclosing routine obtains the PEI Services pointer using the local SIDT / `[IDTR.Base-4]` idiom, calls PEI Services `NotifyPpi` through slot `+0x24` at `0xFFCFC477` with descriptor pointer `0xFFCFCD3C`, then iterates callback pointers beginning with `0xFFCFC596`.
 - **Confirmed:** the range-clear routine is part of PegaPeim's post-NotifyPpi callback sequence, rather than being an isolated unreferenced helper.
 - **Unknown:** the exact notification GUID behind descriptor `0xFFCFCD3C`, whether the callback sequence executes in the user's boot, and the ordering of this notification relative to NvramPei's processing path.
+
+
+### PegaPeim notification descriptor decode and timing correction
+
+- The descriptor passed to NotifyPpi at `0xFFCFC477` is at `0xFFCFCD3C`: flags `0x80000020`, GUID pointer `0xFFCFCD2C`, notify callback `0xFFCFC498`.
+- GUID bytes at `0xFFCFCD2C` decode to `F894643D-C449-42D1-8EA8-85BDD8C65BDE` (`EFI_END_OF_PEI_PHASE_PPI_GUID`). Thus PegaPeim does register an EndOfPei notification callback at `0xFFCFC498`.
+- **Important control-flow distinction:** the bulk-clear callback `0xFFCFC596` is not the registered EndOfPei callback. The routine that registers the EndOfPei descriptor continues immediately after NotifyPpi returns and synchronously iterates a separate callback list at `0xFFCFC47C–0xFFCFC493`, whose first callback is `0xFFCFC596`. The registered EndOfPei callback at `0xFFCFC498` instead iterates a different callback list beginning at `0xFFCFC554`.
+- **Confirmed:** the `0xD0–0xEF` bulk clear is invoked in the same routine immediately after EndOfPei notification registration, not deferred by the EndOfPei event itself.
+- **Unknown:** whether the enclosing routine is reached during the user's boot, and its dispatch order relative to NvramPei. Do not infer that the bulk clear occurs at EndOfPei or after NvramPei's probe.

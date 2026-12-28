@@ -1162,3 +1162,6 @@ The private protocol GUID `CA4148B9-47F9-4F50-93C0-DB136BFD9D09` is located thro
 
 
 The five callers `OA3_SMM`, `SmiVariable`, `Ofbd`, `SmbiosDmiEdit`, and `SmiFlash` also invoke interface slot `+0x10`, which maps to PiSmmCore function `0x7B94`. `AsusSmmService` stores the located interface but has no further static use of that pointer in the analyzed image. [Caller evidence and caveats](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#cross-module-use-of-the-private-protocol-interface).
+
+
+**Correction:** PiSmmCore function `0x7B94` copies the 0x38-byte payload from its internal state (`state+0x18`) **to** the caller-provided `R8` buffer. The direction is confirmed by the argument setup and implementation of internal copy helper `0x1000`; it is not a caller-to-state write. [Detailed correction and instruction evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-direction-of-the-0x7b94-payload-copy).

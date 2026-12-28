@@ -1123,3 +1123,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **State-machine update:** helper `0x7AA8` enters its state/cookie path only when the caller buffer is wholly contained in the PiSmmCore-owned 128-KiB allocation; it does not reject arbitrary partial overlap. The `0xA868` object tracks state type, allocation base, status, generation counter, size, and flags. Callback `0x7CA8` handles state codes `0xC0000001..3`; the third path invokes an SMST function at `+0xD8`. High-level semantics remain unresolved. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**SMST call identification:** the call through `SMST+0xD8` is `SmiManage`, not a page-free/memory operation. It dispatches handlers for a GUID at the start of the 128-KiB allocation, with a 16-byte communication buffer at allocation offset `+0x18` and its size at `+0x10`. The `0x7CA8` function is registered through a dispatch-protocol `Register`-shaped interface call with context value `0xD9`; exact protocol/GUID and the relationship between the two paths remain unresolved. See the [detailed report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

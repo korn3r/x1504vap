@@ -1,0 +1,83 @@
+# CmosPei CMOS I/O and state helpers
+
+Date: 2026-12-28
+
+## Source and image identity
+
+The analysis uses the TE-aware IA-32 disassembly generated from the CmosPei TE image:
+
+- FV_BB image SHA-256: `7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`
+- FV_BB_BACKUP image SHA-256: `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`
+- `.text` RVA: `0x240`; disassembly addresses are image RVAs.
+- The two images are relocation-normalized equivalents: all section differences are covered by 49 HIGHLOW relocation targets, with each relocated DWORD differing by the ImageBase delta `0x0034E000`.
+
+The detailed TE extraction and HOB producer relationship are documented in [CmosPei GUID HOB producer analysis](cmospei-guid-hob-producer-analysis-2026-12-28.md).
+
+## CMOS bank I/O helper at RVA 0x19CB
+
+Disassembly:
+
+- Reads the third stack argument at `[ESP+0x0C]` as an index.
+- Validates `0x80 <= index <= 0xFF`; otherwise returns `0x80000002` (EFI_INVALID_PARAMETER).
+- Writes the low byte of the index to I/O port `0x72`.
+- Reads the second stack argument at `[ESP+0x08]` as a direction selector.
+  - If it equals 1, reads a byte from port `0x73` and stores it through the fourth argument pointer at `[ESP+0x10]`.
+  - Otherwise, loads a byte from the fourth argument pointer and writes it to port `0x73`.
+- Returns zero on the successful path.
+
+**Confirmed (static):** this helper implements indexed byte read/write through the `0x72/0x73` I/O port pair for indexes `0x80–0xFF`.
+
+## CMOS bank I/O helper at RVA 0x1A1A
+
+Disassembly:
+
+- Reads the third argument (index) from `[EBP+0x10]`.
+- Validates index `<= 0x7F`; otherwise returns `EFI_INVALID_PARAMETER`.
+- Uses I/O port `0x70` as the index port and `0x71` as the data port.
+- The second argument at `[EBP+0x0C]` selects direction: value 1 reads, other values write.
+- For a read when index `<= 9`, it repeatedly writes `0x8A` to port `0x70`, reads port `0x71`, and loops while bit 7 is set. It then ORs bit 7 into the requested index before selecting it.
+- Read direction selects the requested index through `0x70`, reads from `0x71`, and stores the byte through the fourth argument pointer at `[EBP+0x14]`.
+- Write direction loads the byte through that pointer and writes it to `0x71` after selecting the index.
+- Returns zero on the successful path.
+
+**Confirmed (static):** this helper implements indexed byte read/write through the `0x70/0x71` pair for indexes `0x00–0x7F`.
+
+**Observed (static):** the read path for indexes 0 through 9 performs a status poll using index `0x8A), testing bit 7 before proceeding. The exact chipset/RTC meaning of this polling sequence is not assigned here.
+
+## CMOS index 0x8D bit-7 helper at RVA 0x1A79
+
+The routine writes `0x8D` to port `0x70`, reads a byte from `0x71`, shifts it right by seven, and returns the resulting low bit.
+
+**Confirmed (static):** CmosPei reads CMOS index `0x8D), bit 7, through ports `0x70/0x71`. CmosDxe contains an independent helper that reads the same index and bit. This is a static cross-phase correlation; the live value and runtime call ordering have not been captured.
+
+## MMIO state helper at RVA 0x1A0B
+
+The routine loads byte address `0xFE001024`, shifts the byte right by two, inverts it, masks to bit 0, and returns that value.
+
+**Confirmed (static):** the routine reads MMIO address `0xFE001024` and returns the inverse of bit 2.
+
+**Unknown:** the register's hardware ownership, field name, and higher-level meaning. Do not label it as a GPIO, power, or chipset status bit without independent register documentation or cross-reference evidence.
+
+## Variable availability helper at RVA 0x1A90
+
+The visible prologue initializes a four-byte data-size field and constructs vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B`, matching the vendor GUID used by the CmosDxe variable probe. The supplied excerpt does not include the full routine or the UTF-16 variable-name bytes.
+
+**Confirmed (static):** CmosPei contains a variable-service path using the same vendor GUID as the CmosDxe availability probe.
+
+**Unknown:** exact variable name, full GetVariable call behavior, and whether PEI and DXE observe the same variable state in a live boot. Do not identify it as `MonotonicCounter` based on the vendor GUID alone; verify the name string and call sequence in the full function.
+
+## Evidence classification
+
+- **Confirmed (static):** CmosPei uses `0x72/0x73` for indexed byte access to the `0x80–0xFF` index range.
+- **Confirmed (static):** CmosPei uses `0x70/0x71` for indexed byte access to the `0x00–0x7F` index range.
+- **Observed (static):** the `0x70/0x71` read path for indexes 0–9 polls bit 7 after selecting `0x8A`.
+- **Confirmed (static):** CmosPei reads bit 7 of CMOS index `0x8D), matching the index/bit read found in CmosDxe.
+- **Confirmed (static):** CmosPei reads MMIO byte `0xFE001024` and returns inverted bit 2.
+- **Unknown:** runtime I/O transactions, live CMOS values, MMIO register semantics, and exact variable identity in helper `0x1A90`.
+
+## Next analysis
+
+1. Inspect the complete CmosPei routine `0x1A90), including its calls and UTF-16 name data, to identify the variable exactly.
+2. Trace callers of helpers `0x19CB), `0x1A1A), `0x1A79), and `0x1A0B) to map which initialization fields consume each result.
+3. Correlate CmosPei's two CMOS port pairs with CmosDxe's HOB descriptor/port tables. Do not assume the DXE logical selectors are direct CMOS indexes.
+4. Identify `0xFE001024` through firmware cross-references or chipset register documentation before assigning a semantic label.

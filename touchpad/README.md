@@ -783,3 +783,8 @@ The 2026-12-28 initializer/cluster scan adds no validated provider beyond CmosPe
 ### Static InstallPpi descriptor census (2026-12-28)
 
 The 239-call InstallPpi candidate inventory contains 66 statically decoded descriptor/GUID/interface tuples; none names the target AMI CMOS Access PPI GUID. CmosPei's target descriptor is dynamically assembled in its object at +0x48/+0x4C/+0x50 and passed through its callback to InstallPpi. This supports CmosPei as the only statically demonstrated target-PPI publisher, while an earlier runtime provider remains possible but unproven. [Descriptor census and exact fields](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#static-installppi-descriptor-census-cross-check-2026-12-28).
+
+
+### NvramPei/CmosPei dispatch-order constraint (2026-12-28)
+
+NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access PPI LocatePpi at 0xFFCD2398 before its later InstallPpi call publishes EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. CmosPei DEPEX requires that ReadOnlyVariable2 PPI, so CmosPei's fallback publication is necessarily later and cannot satisfy NvramPei's first-entrypoint lookup. NvramPei tolerates a missing target PPI and skips only its optional selector 0x8238 read/write branch. If no earlier external provider exists, the expected sequence is NvramPei skips that operation, publishes ReadOnlyVariable2, then CmosPei installs the fallback for later consumers. Whether an earlier provider exists on the user's actual boot remains Unknown. [Instruction-level trace](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#dispatch-order-constraint-nvrampei-probes-cmos-ppi-before-cmospei-fallback-2026-12-28).

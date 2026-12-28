@@ -8117,3 +8117,27 @@ Visible error returns include `EFI_INVALID_PARAMETER` (`0x8000000000000002`) for
 - **Unknown:** runtime invocation and successful completion.
 
 Next: inspect `0x17F20` initialization/provenance, the identifier at `0x113F0`, and the producer/initializer of the state object at `0x18220`; then map the `SmiFlash` caller's arguments to method `0x645C`.
+
+
+## NvramSmm dynamic callback state and FV identifier (2026-12-29)
+
+Review of the uploaded `touchpad/cmd-output.txt` corrects the interpretation of globals used by method `0x645C`:
+
+- Global `0x17F20` is zero in the static `.data` image, but method `0x645C` loads it as a function-table pointer at `0x65D7` and calls its first entry. The pointer is assigned dynamically at `0x6A2C` from `RCX`, after the code obtains a non-NULL object pointer from `[RBP+0x67]` at `0x69FA`. Its initializer/provider has not yet been identified. Do not treat `0x17F20` as a statically defined protocol interface.
+- Global `0x18220` is also zero in the static `.data` image. It is dynamically assigned from a computed record address in routines around `0x6134` and `0x61FB`, and read as a pointer to a current record by code at `0x1736`, `0x6353`, and elsewhere. It is not a statically initialized state structure. Related globals include `0x18228`, `0x18240`, `0x18248`, `0x18250`, `0x18258`, and `0x18268`; their roles need record-layout/call-path analysis.
+- The current evidence therefore supports describing `0x17F20` as a dynamically populated callback/interface pointer and `0x18220` as a dynamically populated current-record pointer. Their semantic names remain unknown.
+
+### 16-byte FV record identifier
+
+At method `0x645C`, code passes `&0x113F0` and length `0x10` to helper `0xA81C`, comparing that constant against 16 bytes at `record + 0x00` (the record base is computed at `0x665B`). Raw bytes at RVA `0x113F0` are:
+
+`A3 B9 F5 CE 6D 47 7F 49 9F DC E9 81 43 E0 42 2C`
+
+Interpreted as an EFI GUID, these bytes decode to `CEF5B9A3-476D-497F-9FDC-E98143E0422C`. This is a byte-level identifier comparison; its protocol or record semantics are not yet established.
+
+### Updated evidence status
+
+- **Observed:** `0x17F20` is populated at runtime by assignment at `0x6A2C`; its first function pointer is called by method `0x645C` at `0x65E1` and `0x663D`.
+- **Observed:** `0x18220` is populated from dynamically computed record addresses in code at `0x6134` and `0x61FB`; code dereferences it as a record pointer.
+- **Confirmed:** method `0x645C` compares a 16-byte record field against the constant at `0x113F0`; the correctly decoded EFI GUID byte representation is `CEF5B9A3-476D-497F-9FDC-E98143E0422C`.
+- **Unknown:** the provider and contract of the callback pointer at `0x17F20`; the record structure and semantics of `0x18220`; and the meaning of the GUID-like identifier.

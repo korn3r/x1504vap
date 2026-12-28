@@ -817,3 +817,6 @@ NvramPei's PEIM entrypoint is VA 0xFFCD2384 and performs the target CMOS Access 
 
 
 **NvramPei probe condition (2026-12-28):** traced callback pointer `0xFFCD4105` in the PEIM-owned list at `0xFFCD4744`. It reads index `0xDE` through port `0x72` / data port `0x73`; only if the returned byte equals `0x55` does it write `0x99` to `0x73`. The callback is reached from the record-processing path at `0xFFCD2D48–0xFFCD2E60`. Meaning of the register and handshake remains unknown. [Full callback/data-flow analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvrampei-extended-cmos-probe-callback-path-and-condition-2026-12-28).
+
+
+**Selector `0xDE` cross-check:** CmosPei's four active physical port-range descriptors cover `0x00–0x7F`, `0x80–0xCF`, and `0xF0–0xFF`; `0xD0–0xEF` is a physical-dispatch gap. `0xDE` is nevertheless entry 154 in CmosPei's first private selector list, is eligible for the shadow/cache path under its flags, and is excluded from the checksum loop. NvramPei's explicit `0x72/0x73` probe of `0xDE` therefore is not the same physical access route as CmosPei's descriptor-driven path. [Descriptor and selector-list evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-cmospeis-physical-selector-ranges-and-selector-0xde).

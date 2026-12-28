@@ -5853,3 +5853,28 @@ The conspicuous `mov eax,[eax+0x60]` at RVA `0x31F1` is followed by `sub eax,2`,
 - **Unknown:** a PEIM consumer that loads the CpuIo pointer from PEI Services and invokes its I/O methods with port 0x70 or 0x71. These two candidates do not provide such evidence.
 
 This is a candidate-triage result, not a firmware-wide proof that no CpuIo consumers exist. A complete consumer search must identify the PEI Services pointer provenance, the load from its CpuIo member, and the subsequent nested Io.Read/Io.Write function-pointer call; matching only +0x60 or an indirect-call slot is insufficient.
+## FSP wrapper CpuIo candidate review (2026-12-28)
+
+The current FV_BB_AFTER_MEMORY_WRAPPER images `FspWrapperPeim` and `FspsWrapperPeim` were inspected after the earlier UfsBlockIoPei/FsRecovery triage. Neither exposes a confirmed PEI Services CpuIo consumer in the inspected code.
+
+### FspWrapperPeim
+
+- TE image SHA-256: `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c`.
+- At RVA `0x7F1`, `lea edi,[eax+0x60]` forms a pointer into a caller-provided structure. The following code either reads MSRs with `RDMSR` or copies four DWORDs from that structure (`[edi-8]`, `[edi-4]`, `[edi]`, `[edi+4]`) into an output array. This is a structure snapshot / MSR-state path, not a load of the CpuIo pointer followed by an I/O method call.
+- At RVA `0x662–0x664`, an indirect call through `[ecx+0x20]` follows `mov ecx,[eax]` from a local service/context object. The call site is not connected to a CpuIo member load; no I/O-port arguments or nested CpuIo interface dereference are established.
+
+### FspsWrapperPeim
+
+- TE image SHA-256: `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`.
+- At RVA `0x87F–0x881`, the code loads a service table pointer from `[eax]` and calls `[ecx+0x38]`.
+- At RVA `0x8B1–0x8B6`, it loads the same kind of table pointer and calls `[eax+0x68]`. Under the PEI Services layout, +0x68 is the Stall service slot, not CpuIo (+0x60). The call arguments are consistent with a delay request; this is not an I/O method.
+- No load of the CpuIo pointer from service-table +0x60 followed by a nested Io.Read/Io.Write call was identified in the inspected wrapper code.
+
+### Search-result interpretation and limits
+
+- Searches for direct calls at `[reg+0x60]` and for loads from `[reg+0x60]` returned known false positives, including the FSP shared-context ADLU object at `0xFED00148`, the CpuIoPei provider's own store to PEI Services +0x60, and ordinary structure fields.
+- The `FspsWrapperPeim` `[eax+0x68]` call is a PEI Services Stall call, not CpuIo. The `FspWrapperPeim` `[eax+0x60]` LEA is pointer arithmetic on an input structure, not a service-table dereference.
+- **Confirmed:** these two FSP wrapper candidates do not provide evidence of CpuIo-based CMOS port access in the inspected paths.
+- **Unknown:** whether another PEIM consumes CpuIo; the current text-search/indexed-disassembly pass is not a byte-complete proof over every firmware image and control-flow path.
+
+Next useful static criterion: prove provenance of the PEI Services table pointer, load its +0x60 CpuIo member, dereference the returned interface's nested Io table, and identify the final Read/Write call plus port argument. A +0x60 match or a call to a nearby service slot alone is insufficient.

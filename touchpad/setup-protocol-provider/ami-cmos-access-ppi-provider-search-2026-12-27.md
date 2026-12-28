@@ -9024,3 +9024,44 @@ When the state byte equals `4`, method `0x1D34` writes `0x0B21` or `0x0B20` to I
 - **Confirmed (static):** callback `0x1BBC` reads MSR `0x1B` and writes/reads MSRs `0x115` and `0x116`; `0x1D34` performs read/modify/write operations on port `0x1854`.
 - **Inferred:** the method is a multiprocessor SMM rendezvous/state-management finalization step following the first two interface methods.
 - **Unknown:** semantic names for port `0x1854` and MSRs `0x115/0x116), exact hardware state represented by `[interface+0x48]`, and runtime success on X1504VAP.
+
+
+## BiosGuardServices methods 0x2110 / 0x21DC: encoded operation-record construction (2026-12-29)
+
+Target: `BiosGuardServices` PE32+ SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`.
+
+### Method 0x2110: address/length/data record sequence
+
+FlashDriverSmm wrapper `0x2A18` calls optional interface slot `+0x00` at `0x2AD1) with:
+- `RCX = interface pointer (global 0x6808)`
+- `RDX = target address` (saved in `RDI` from wrapper's input `RCX`)
+- `R8D = *length` (loaded from caller's length pointer)
+- `R9 = source data pointer` (saved in `R15` from wrapper's input `RDX`).
+
+Method `0x2110` uses global object pointer `0x18920` and current data-buffer offset `[object+0x20]`. It appends four QWORD records to the record array beginning at `object+0x30), indexed by 16-bit counter `0x4848`:
+1. `0x53 | (current_offset << 32)`
+2. `0x55 | (target_address << 32)`
+3. `0x11 | (length << 32)`
+4. constant `0xF00B0`
+
+It then checks `current_offset + length < 0x14000`. If valid, it copies `length` bytes from `R9` to internal data buffer `0x4860 + current_offset` (unless source already equals destination), and advances `[object+0x20]` by `length`. On bound failure it returns `0x8000000000000004`; on success it returns zero.
+
+This is strong static evidence that FlashDriver supplies target address, byte count, and source data to BiosGuardServices, which serializes metadata and copies the data into its own staging buffer. It does not by itself prove when or how the staged bytes are committed to hardware.
+
+### Method 0x21DC: address-only record sequence
+
+FlashDriverSmm wrapper `0x2820` calls optional interface slot `+0x08` at `0x2901) with `RDX = target address`. Method `0x21DC` appends three QWORDs:
+1. `0x55 | (target_address << 32)`
+2. constant `0x14`
+3. constant `0xF00B0`
+
+It advances the same record counter `0x4848). It does not copy a data payload or update the data-buffer offset `[object+0x20]` in this method.
+
+### Interpretation limits
+
+- Tags `0x53`, `0x55), `0x11), `0x14), and marker `0xF00B0` are observed literal values in the generated record stream. Their symbolic opcode names and external format are unknown.
+- The method names and tags must not be relabeled as "write", "erase", "lock", or "unlock" without decoding the downstream consumer.
+- **Confirmed (static):** FlashDriver passes address, length, and source pointer to `0x2110`; the method records these fields and copies the bytes into an internal buffer.
+- **Confirmed (static):** FlashDriver passes an address to `0x21DC`; the method records the address followed by constants `0x14` and `0xF00B0`.
+- **Inferred:** these methods construct a command/operation description plus associated data for later processing by BiosGuardServices' AP rendezvous/finalization method `0x1D34`.
+- **Unknown:** exact record grammar, meaning of each tag, and the downstream hardware action triggered by the resulting sequence.

@@ -280,3 +280,74 @@ The image contains the ASCII marker `$EZFLASH$`, the identifier `EzflashInterfac
 - `db51a3...`: **Observed** ASUS EZ Flash identifiers; **Inferred** EZ Flash interface component; exact protocol/event behavior remains unknown.
 
 None of these static findings proves that the image is dispatched, loaded, bound, or executed on the target laptop. The exporter metadata field `image_base: 0` is not used as a validated preferred image base.
+
+
+
+## Follow-up from full PE header/import/string report — 2026-12-29
+
+Source report: `FW_DUMP/objdump-archive/audit-other/focused-pe-details-2026-12-29.txt`, uploaded by the user. The report includes GNU `objdump -p`, ASCII strings, and UTF-16LE strings for the three focused images.
+
+### Correction and cross-reference: `23b444...`
+
+The 40,960-byte image is **not a newly discovered SMM lead**. Its SHA-256 exactly matches the previously analyzed candidate at `FV_MAIN_WRAPPER+0x0E92DCC`, documented in `touchpad/smm-info-embedded-pe-candidate-2026-12-27.md`.
+
+That earlier instruction-level analysis already established:
+- validation of the eight-byte `SMM_INFO` signature and version `0x20000`;
+- a four-byte patch-record format (`Type`, `Size`, 16-bit `Offset`) beginning at `SMM_INFO+0xD4), terminated by Type `0xFF`;
+- type/size/range validation, typed lookup, patch-byte copying into a destination image, and SHA-256 integrity checking;
+- privileged MSR/VMX/TXT/PCI and interrupt/dispatch code.
+
+The new report independently confirms PE32+ AMD64, DLL characteristics, EFI Boot Service Driver subsystem, no PE import/export directory, and the printable marker `SMM_INFO` (the `SMM_INFOH9` apparent string is a disassembly-boundary artifact, as documented in the earlier report). It also exposes `GCTL` in the printable strings, but this four-byte marker alone is not sufficient to assign a separate function.
+
+**Classification remains:** Confirmed static SMM_INFO patch-record consumer; strongly inferred ISRD-compatible SMM policy/patch component; exact FFS identity and runtime activation unknown. Do not reopen this as an unidentified PE.
+
+### `cafa5b...`: protocol installation and network/autopilot markers
+
+The 2,880-byte PE has:
+- PE32+ AMD64, DLL characteristics, EFI Boot Service Driver subsystem;
+- no PE import/export directory;
+- UTF-16LE strings `FORCED_NETWORK_FLAG` and `AUTOPILOT_MARKER`;
+- generic UEFI status-code strings including TFTP, ICMP, network mapping/response, and EFI protocol errors.
+
+The entry point at RVA `0x350` obtains the Boot Services pointer from the System Table and calls Boot Services offset `0x80` with a stack-built GUID and interface pointer. Offset `0x80` is `InstallProtocolInterface`. The GUID bytes in memory decode to:
+
+`5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`
+
+The image also contains low-level port I/O to port `0x1808` in its initialization path and helper routines for TSC/interrupt flag handling. It stores two additional GUID-shaped values in data and uses helper calls around them; their exact protocol semantics have not yet been resolved.
+
+**Observed:** installs a UEFI protocol with GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`; contains explicit `FORCED_NETWORK_FLAG` and `AUTOPILOT_MARKER` UTF-16 identifiers and network-related EFI status strings.
+
+**Inferred:** this image is more plausibly related to a UEFI network/autopilot/forced-network policy path than to EZ Flash alone. The original source/container label `EzFlash On File Ext Sample Code` is not enough to override the binary's own network/autopilot indicators.
+
+**Unknown:** protocol name/consumer, whether the markers are variable names or protocol data, and the precise relationship (if any) to the firmware update flow. No runtime use is established.
+
+### `db51a3...`: ASUS EZ Flash interface — stronger static evidence
+
+The 39,424-byte PE has PE32+ AMD64, DLL characteristics, EFI Boot Service Driver subsystem, no PE import/export directory, and strings:
+- `$EZFLASH$`
+- `EzflashInterface_250509S1`
+- UTF-16LE `AsusEzflashStatus`
+- `OFBD`
+- `ASUS`
+- `08/08/2025`
+- generic UEFI status-code names.
+
+Its entry point at RVA `0x2A0` saves the image handle, System Table, Boot Services, and Runtime Services pointers. It invokes Boot Services table entries at offsets `0x148` and `0x140`; the call arguments include a GUID-shaped data object and a UTF-16 string. These call sites require further protocol-table decoding and data-object correlation before naming the exact services or interfaces.
+
+**Observed:** the embedded ASUS/EZ Flash/OFBD identifiers and initialization behavior strongly support an ASUS EZ Flash interface component. The `AsusEzflashStatus` string is a candidate status-variable/interface identifier, not proof of a particular variable access.
+
+**Unknown:** exact protocol GUIDs and registrations, the semantic meaning and consumers of `AsusEzflashStatus`, and whether this image is active in the target firmware boot path.
+
+### Repository upload scope note
+
+The uploaded `touchpad/cmd-output.txt` begins with a Git summary reporting `2597 files changed, 7003991 insertions(+)`. The accompanying file list includes many embedded-image objects and extracted section files. This is substantially broader than the previously intended 27-file selective upload. Preserve the current repository state; before any cleanup or history rewrite, inspect the exact commit, total repository size, and whether the full object archive is intentional. Do not delete files based only on this summary.
+
+### Updated confidence summary
+
+| Image | Current static conclusion | Remaining unknown |
+|---|---|---|
+| `23b444...` | Confirmed SMM_INFO patch-record consumer; strong ISRD-compatible SMM policy/patch association | Exact FFS identity and runtime activation |
+| `cafa5b...` | Confirmed UEFI protocol installation; observed forced-network/autopilot markers and network-related status strings | Protocol semantics and actual consumer |
+| `db51a3...` | Strongly supported ASUS EZ Flash interface component; OFBD marker present | Exact protocol/service registrations and runtime path |
+
+All conclusions are static. Presence, protocol installation code, and firmware-container placement do not prove that the relevant module is loaded or its code path exercised on this machine.

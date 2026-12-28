@@ -6732,3 +6732,46 @@ Therefore:
 - Consequently, the earlier wording that CmosSmm "attempts to read MonotonicCounter" was too strong for the observed initialization path. The accurate statement is that it has a guarded/optional probe routine whose actual variable-read branch is skipped when the callback receives NULL.
 
 This also clarifies the role of the four QWORD table entries at 0x40E0, 0x40F0, 0x4100, and 0x4110: they are callback-array entries consumed by the CmosSmm context initializer, not evidence that 0x33DC is called as a standalone protocol method by an external client.
+
+
+## CmosSmm callback-array execution and flag sources (2026-12-29)
+
+The five callback arrays are assigned by initializer 0x1CC4 and consumed in two phases. Their exact entries and effects are:
+
+| Context field | Array RVA | Callback | Callback behavior | Context flag effect |
+|---|---:|---:|---|---|
+| +0x17A | 0x4110 | 0x33C4 | Reads CMOS index 0x8D via ports 0x70/0x71 and returns bit 7 | Set/clear 0x80000 according to result |
+| +0x162 | 0x40E0 | 0x33DC | Optional MonotonicCounter probe; immediately returns 0 when RCX is NULL | Set/clear 0x10 according to result |
+| +0x16A | 0x4100 | 0x3478 | Returns AL=1 unconditionally | Sets 0x10000 |
+| +0x172 | 0x4120 | 0x3478 | Returns AL=1 unconditionally | Sets 0x20000 |
+| +0x182 | 0x40F0 | 0x3128 | Reads byte at MMIO address 0xFE001024, returns 1 when bit 2 is clear | Processed separately by helper 0x2794 |
+
+Initializer 0x1CC4:
+- allocates/initializes the context, then invokes the first four callback arrays in order: +0x17A, +0x162, +0x16A, +0x172.
+- For the first two, it updates flags 0x80000 and 0x10 by setting the flag when callback AL is nonzero and clearing it otherwise.
+- For +0x16A and +0x172, callback 0x3478 always returns 1, so flags 0x10000 and 0x20000 are always set on this initialization path.
+- After those arrays, it sets flag 0x40000, invokes checksum/state helper +0xFE, then calls helper 0x2794.
+
+Helper 0x2794 processes the fifth callback array at context +0x182 (RVA 0x40F0):
+- Calls each non-NULL callback with RCX = context[0].
+- The array contains only callback 0x3128 followed by NULL.
+- Callback 0x3128 reads one byte from absolute address 0xFE001024, shifts right by 2, inverts, and masks bit 0. Its result is therefore 1 when bit 2 of the read byte is clear, and 0 when bit 2 is set.
+- If the callback result is 1, helper 0x2794 clears context flag 0x1000.
+- If the callback result is 0, helper 0x2794 sets context flags 0x1000 and 0x80.
+- The semantic name of MMIO register 0xFE001024 and the meaning of its bit 2 are not established by this disassembly alone.
+
+### Important execution correction for MonotonicCounter
+
+The 0x33DC callback is invoked during this initialization with RCX = context[0]. Constructor 0x1BB0 zeroes context[0], and no write occurs before the callback. Its NULL guard therefore skips the variable-interface lookup and GetVariable call in this path. This remains an optional, dormant branch unless another caller supplies a non-NULL object.
+
+### Resulting statically-derived flag state
+
+On the reviewed initializer path:
+- 0x10000 and 0x20000 are set unconditionally by the two 0x3478 callbacks.
+- 0x80000 reflects CMOS index 0x8D bit 7.
+- 0x10 is cleared because 0x33DC receives NULL and returns 0.
+- 0x1000 and 0x80 are both set if MMIO[0xFE001024].bit2 is 1; both are cleared if that bit is 0.
+- 0x40000 is set before helper 0x2794; helper 0x2794 does not modify it in the reviewed path.
+- Other flag mutations from helper 0xFE and later methods remain separate and may alter this snapshot.
+
+This is static control-flow analysis only; runtime values of CMOS 0x8D and MMIO 0xFE001024 have not been measured.

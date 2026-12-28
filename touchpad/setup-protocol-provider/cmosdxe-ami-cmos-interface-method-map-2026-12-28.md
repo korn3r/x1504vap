@@ -215,3 +215,21 @@ Using the CmosDxe descriptor decoder (`bit_position = descriptor & 7`; `logical_
 All other entries in the static 242-WORD table are zero in the examined image. The six entries at indices 198–203 are byte-for-byte the same six WORDs copied separately into HOB+0x1B2. This establishes that the third HOB array is a duplicate view of that contiguous six-entry subrange of the primary descriptor table. The fourth HOB array (`0042,0043,0044,0045`) is separate.
 
 The first 16 descriptors include logical selector `0x46`, bits 0–3, which matches the selector IDs `0x1230`–`0x1233` used by CmosDxe's status-building/checksum-related paths. This is a strong static cross-reference between the PEI descriptor table and the DXE interface methods; hardware meaning remains unassigned.
+
+
+### Exact mapping of all four PEI HOB arrays into CmosDxe context
+
+The CmosDxe HOB parser at RVA `0x666–0x6E6` maps the HOB arrays as follows (this supersedes any earlier shorthand that conflated the second and third arrays):
+
+| HOB array | CmosDxe context pointer | CmosDxe count | Static role supported by code |
+|---|---:|---:|---|
+| HOB+`0x24`, count HOB+`0x22` | `+0xCC` | `+0xD4` | 242-WORD packed descriptor table consumed by method `0x1350` |
+| HOB+`0x48`, count HOB+`0x46` | `+0xD6` | `+0xDE` | 17-WORD buffer-backed data table consumed by helper `0x1150`; initial PEI template is all zero |
+| HOB+`0x1B2`, count HOB+`0x1B0` | `+0xE0` | `+0xE8` | six-WORD selector list used by helper `0x1268` to choose backend |
+| HOB+`0x312`, count HOB+`0x310` | `+0xEA` | `+0xF2` | four-WORD special selector list; consulted by CmosDxe routines at `0x18B2` and `0x1BB0`; exact higher-level purpose remains under analysis |
+
+**Backend dispatch is confirmed from CmosDxe RVA `0x12BF–0x1338`:** helper `0x1268` searches the six-WORD list at context+`0xE0` for the requested logical selector. If found, it calls `0x104C`; if not found, it calls `0x1150`. The six list values are `0x40, 0x41, 0x47, 0x48, 0x49, 0x4A`. Based on the existing helper analysis, `0x104C` is the port-backed path and `0x1150` is the context-buffer-backed path.
+
+The four-WORD list at context+`0xEA` contains `0x42, 0x43, 0x44, 0x45`. These selectors are not in the six-WORD backend-selection list, so they take the `0x1150` path when routed through `0x1268`; the additional special handling performed by routines `0x18B2` and `0x1BB0` is not yet fully characterized.
+
+This produces a useful static correlation for the first six descriptor entries: primary descriptors `0x8200`–`0x8228` map logical selectors `0x40`–`0x45`; selectors `0x40` and `0x41` are in the port-backed list, while `0x42`–`0x45` are in the special list and route to the buffer-backed helper. This is a firmware-internal routing distinction; the physical hardware meaning of the logical selectors remains unproven.

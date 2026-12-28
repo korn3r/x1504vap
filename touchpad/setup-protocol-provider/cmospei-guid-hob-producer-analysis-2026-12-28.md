@@ -92,3 +92,27 @@ Decoding the first descriptor array using CmosDxe helper 0x1350 gives logical se
 The 175-WORD selector list at HOB +0x1B2 is partitioned from the special list at HOB +0x312: normal list contains 0x40, 0x41, and 0x47–0xF2; special list contains 0x42–0x46. CmosDxe helper 0x1268 uses the normal list to select the port-backed helper 0x104C; selectors not in that list use the context-buffer-backed helper 0x1150, subject to its flag gates.
 
 These are static table contents and dispatch relationships. They do not by themselves identify the physical hardware meaning of each selector.
+
+
+## Separate CmosPei CMOS-I/O descriptor table (2026-12-28)
+
+A direct decode of the CmosPei `.data.bin` table referenced by context+`0xD6` establishes a separate structure from the four arrays copied into the GUID HOB.
+
+Initializer RVA `0x52C` sets:
+- context+`0xD6` = image address `0xFFCF3D80` (RVA `0x1CD0), corresponding to `.data.bin` offset `0x30`;
+- context+`0xDA` = `4` entries.
+
+This four-entry, 12-byte-per-entry table is consumed by CmosPei helper `0x0D60), not by the CmosDxe HOB parser:
+
+| Entry | Selector range | Callback RVA | Callback behavior |
+|---:|---|---:|---|
+| 0 | sentinel | — | zero entry |
+| 1 | `0x00–0x7F` | `0x1A1A` | port pair `0x70/0x71`; callback ORs selector with `0x80` |
+| 2 | `0x80–0xCF` | `0x19CB` | port pair `0x72/0x73` |
+| 3 | `0xF0–0xFF` | `0x19CB` | port pair `0x72/0x73` |
+
+The port fields in these records are zero; the non-NULL callback field selects the callback path. Selectors `0xD0–0xEF` are not covered by this table.
+
+**Confirmed (static):** the PEI-side selector dispatcher has its own compact callback table, distinct from the four HOB arrays. The four HOB arrays remain the data passed to CmosDxe; the compact table configures CmosPei's own selector-to-CMOS I/O path. The PEI callback mapping also explains why RTC selectors `0x00, 0x02, 0x04, 0x07, 0x08, 0x09, 0x0B, 0x32` reach CMOS indexes `0x80, 0x82, 0x84, 0x87, 0x88, 0x89, 0x8B, 0xB2` via `0x70/0x71).
+
+This finding supersedes any interpretation that the context+`0xD6` table is one of the arrays at HOB offsets `+0x24), `+0x48), `+0x1B2), or `+0x312).

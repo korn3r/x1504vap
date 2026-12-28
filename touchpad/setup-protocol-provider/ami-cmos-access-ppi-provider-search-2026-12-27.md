@@ -7367,3 +7367,29 @@ The callback is a call through the PiSmmCore SMST pointer at `+0xD8`; the exact 
 ### Remaining uncertainty
 
 The binary evidence establishes an internal allocation state machine and an SMST-mediated operation, but not the intended high-level operation (e.g. mapping, unmapping, ownership transfer, or a particular SMM memory attribute). Do not assign such a name until the `+0xD8` slot is identified and the callback's call contract is verified.
+
+
+## Identification of SMST slot `+0xD8`: `SmiManage` (2026-12-29)
+
+### Confirmed ABI mapping
+
+The call at RVA `0x7E3B` is through `[SMST + 0xD8]`. Comparing the `EFI_SMM_SYSTEM_TABLE2` member order with the PiSmmCore SMST initializer identifies this slot as `SmiManage` (the preceding slots are `SmmInstallProtocolInterface` at `+0xA8`, `SmmUninstallProtocolInterface` at `+0xB0`, `SmmHandleProtocol` at `+0xB8`, `SmmRegisterProtocolNotify` at `+0xC0`, `SmmLocateHandle` at `+0xC8`, and `SmmLocateProtocol` at `+0xD0`). This is consistent with the EDK2 PiSmmCore table initializer and `SmiManage` prototype.
+
+At `0x7E2B–0x7E3B`, the call arguments are:
+
+- `HandlerType = (EFI_GUID *)0xA858` (base of the 128-KiB allocation)
+- `Context = NULL`
+- `CommBuffer = (VOID *)(0xA858 + 0x18)`
+- `CommBufferSize = (UINTN *)(0xA858 + 0x10)`
+
+Before the call, code checks the 64-bit value at `0xA858 + 0x10` against the allocation size `0xA870` (`0x20000`). Thus the allocation is used as an SMI dispatch/communication envelope: first 16 bytes are passed as a handler-type GUID pointer, the next 8 bytes hold the communication-buffer size, and communication data begins at offset `0x18`. The actual GUID value and producer of this envelope are not yet established; the memory is dynamically allocated, and this module's visible code stores the allocation base in global `0xA858` but does not initialize the GUID bytes inline.
+
+### Relationship to callback `0x7CA8`
+
+The initialization path at `0x8052–0x8073` calls the first method of a located dispatch-protocol interface with the callback address `0x7CA8`, a pointer to a 64-bit registration context containing `0xD9`, and an output dispatch-handle pointer. This matches the common child-dispatch `Register(This, DispatchFunction, RegisterContext, DispatchHandle)` calling shape. The callback `0x7CA8` itself consumes the fourth-argument pointer as a size value and requires it to equal `0x10`, consistent with the `EFI_SMM_HANDLER_ENTRY_POINT2` callback convention `(DispatchHandle, Context, CommBuffer, CommBufferSize)`.
+
+This strongly indicates registration of `0x7CA8` as an SMM child-dispatch handler associated with registration context value `0xD9`. The exact dispatch protocol GUID/interface still needs identification from the protocol-locate path and data at `0xA0A0`/nearby GUID constants. Do not yet label `0xD9` as a software SMI number without confirming the protocol type.
+
+### Semantic implication and limits
+
+The `0x7E3B` call is an explicit dispatch of SMM handlers for the GUID at the beginning of the allocated buffer, with a 16-byte communication buffer. It is not a direct page-free or memory-attribute operation. The handler type GUID, message contents, and relationship between this explicit `SmiManage` call and the `0x7CA8` child-dispatch registration remain unknown. The callback's three state codes (`0xC0000001..3`) are still treated as observed state values, not named events.

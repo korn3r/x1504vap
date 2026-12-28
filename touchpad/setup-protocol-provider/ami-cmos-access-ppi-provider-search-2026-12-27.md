@@ -7291,3 +7291,31 @@ The downstream helper `0x7AA8` is not yet fully characterized; do not assign a p
 ### Interpretation limits
 
 The implementation has both broad overlap-rejection checks (`0x71F8`) and whole-containment checks (`0x726C`) over multiple arrays. The exact semantic type of each array is not yet established. In particular, do not call all of them SMRAM ranges or assume they all represent the same memory class. The configuration-table source GUID at RVA `0xA120` decodes to `DCFA911D-26EB-469F-A220-F6F0A3134A26`; its semantic identity remains unresolved.
+
+
+## Follow-up: method `+0x00` final gate and internally allocated interval (2026-12-29)
+
+### Helper `0x7AA8`
+
+The `+0x00` method at `0x72DC` passes its original caller buffer pointer (`RCX`) and length (`RDX`) to helper `0x7AA8` after the preceding range checks.
+
+The helper loads:
+
+- `0xA858`: base address of an internally allocated memory interval;
+- `0xA870`: interval size in bytes;
+- `0xA868`: pointer to a separate state structure.
+
+It first rejects NULL buffer and pointer arithmetic overflow. If the caller interval does not intersect `[0xA858, 0xA858 + 0xA870)`, it returns success. If it intersects, it requires the state structure and checks the interval against the structure's fields. The path is conditional on global flag `0xA880`; when the flag is clear, the helper writes `EFI_ACCESS_DENIED` to the state structure status field and returns `EFI_ACCESS_DENIED`. When enabled, it checks state fields including a type/value at offset `+0x00`, base at `+0x08`, and generation/cookie at `+0x14`, then calls `0x7A3C` for a further state/status test. Exact higher-level meaning of this state machine remains unknown.
+
+### Allocation provenance of `0xA858` and `0xA868`
+
+The initialization path at `0x7EB8–0x7F39` provides direct allocation evidence:
+
+- At `0x7EE9–0x7EFC`, it calls the function pointer at `BootServices-like table +0x28` with `AllocateType=0` (`AllocateAnyPages`), `MemoryType=6` (`EfiRuntimeServicesData`), `Pages=0x20`, and output pointer `&0xA858`. This requests 32 pages = `0x20000` bytes. `0xA870` is initialized to `0x20000` at `0x7EE9`.
+- At `0x7F15–0x7F27`, it calls the function pointer at table `+0x40` with `MemoryType=6`, size `0x50`, and output pointer `&0xA868`. This is consistent with `AllocatePool(EfiRuntimeServicesData, 0x50, &A868)`.
+
+Thus the special interval checked by `0x7AA8` is not merely an unidentified descriptor copied from the configuration-table range list: it is backed by an allocation request made by this PiSmmCore image itself. The evidence supports describing it as a PiSmmCore-owned 128-KiB runtime-services-data allocation. Do not infer its runtime physical placement, accessibility, or security purpose solely from the allocation type.
+
+### Consequence for method `+0x00`
+
+Method `+0x00` has at least two distinct layers: range-list policy checks (`0x71F8` / `0x726C`) and a special exclusion/state gate for the PiSmmCore-owned 128-KiB allocation (`0x7AA8`). The latter's exact allow/deny state semantics are not yet fully recovered. This is not sufficient to assign a public API name to the method.

@@ -99,3 +99,15 @@ GUID at RVA `0x21E0` (UEFI byte order) is `992936FB-8409-4D5F-8B38-417975441EA0`
 After the pulse, callback checks global state at `0x3167` and `0x3161`. On one conditional path it calls a method at offset `+0x18` through the pointer held at global `0x3158`; if that call returns an error, it writes the current byte value to I/O port `0xCF9`. The meaning of the interface, state bytes, and hardware effect are **Unknown** pending further analysis. Do not label this as a reset action solely from this snippet.
 
 Next search target: scan all unique executable bodies for UEFI_LE and RFC4122 encodings of `992936FB-8409-4D5F-8B38-417975441EA0`. Any matching modules are only candidates until their code is shown to register for or consume the corresponding protocol notification.
+
+
+## Second pulse GUID cross-image scan (2026-12-28)
+
+The user scanned 448 unique executable bodies across the two extraction roots for UEFI_LE and RFC4122 encodings of `992936FB-8409-4D5F-8B38-417975441EA0`. Three UEFI_LE hits were reported:
+- `AsusSetupVariableItem`, SHA-256 `30bab831b889e0fe78c4dea90900e7ec5696d8dfaca2b9d434b013d5c21f999f`, body offset `0x3EE0`.
+- `SATADxeConfiguration`, SHA-256 `5e89409c9bec8f38a7c94961ade31ffa8c08245d3bf172488a8cc2c379557bf4`, body offset `0x9E0`.
+- `ManufactureDxeToolBin`, SHA-256 `ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e`, body offset `0x21E0` (the known emitter).
+
+The two new hits are **candidate references only**. A raw GUID occurrence does not establish protocol installation, registration, or semantic relation. The reported unique-body count (448) differs from the earlier scan count (530), so treat this as the exact coverage of this run, not as a directly comparable full-firmware inventory until extraction-root/file-selection differences are reconciled.
+
+Next action: disassemble `AsusSetupVariableItem` around the reference and find its xrefs, then do the same for `SATADxeConfiguration`. Determine whether either uses this GUID as a `RegisterProtocolNotify` key, an `InstallProtocolInterface` key, a `LocateProtocol` key, or merely data.

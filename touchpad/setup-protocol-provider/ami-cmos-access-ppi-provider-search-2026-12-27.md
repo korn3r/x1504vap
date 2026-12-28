@@ -5910,3 +5910,33 @@ These are not PEI Services CpuIo consumers on the evidence inspected: they are D
 - **Confirmed:** the inspected `FspInit` and FV_MAIN_WRAPPER +0x60 matches are not demonstrated PEI Services CpuIo consumers.
 - **Unknown:** a PEIM that loads PEI Services `CpuIo` and calls its nested `Io.Read`/`Io.Write` methods. No such complete provenance-to-call chain has yet been confirmed.
 - **Scope limitation:** GitHub code-search excerpts and the current indexed disassembly inventory are useful for triage but do not constitute a byte-complete, control-flow-complete negative proof over every firmware image.
+## PEI Services recovery via SIDT: candidate triage (2026-12-28)
+
+A targeted search for the firmware's common IA-32 PEI Services recovery idiom (`SIDT` into a local 6-byte IDTR, then recover the service-table pointer from `IDTR.Base - 4`) found several additional PEIM/PEI-phase images. The presence of this idiom establishes PEI Services access, but does not by itself establish use of `CpuIo`.
+
+### Candidates inspected
+
+| Module / image | SHA-256 | Result |
+|---|---|---|
+| `FspGlobalDataInitPei` (FV_FSP_M backup) | `bfcf9a1a116eb3dcda325487821aab4021376b3a4c2f95d7e2564060ce39b3cd` | Uses PEI Services slots `+0x20`, `+0x24`, `+0x4C` in inspected routines; no `+0x60` load/call found. |
+| `FspS3Notify` (FV_FSP_S backup) | `3b5810532ac6bda869aad3e492b461616727149e81af24bce45bd0a5851a143e` | Uses `GetBootMode` at `+0x28`, `NotifyPpi` at `+0x24`, and `InstallPpi` at `+0x18`; no `+0x60` load/call found. |
+| `SaInitFsp` (FV_FSP_S) | `65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5` | Uses PEI service slots `+0x30`, `+0x20`, `+0x24`; one `in eax,dx` instruction appears in the image, but no `+0x60` CpuIo member load/call. |
+| `FspNotifyPhasePeim` (FV_FSP_S) | `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb` | Uses `LocatePpi` at `+0x20`, `ReInstallPpi` at `+0x1C`, and another service at `+0x58`; no `+0x60` load/call found. An `in al,dx` byte occurs in the `.reloc`/non-code tail and is not treated as an executable port-I/O call. |
+| `FspmWrapperPeim` (FV_BB) | `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e` | Uses PEI Services recovery for service calls; no `+0x60` CpuIo member load/call found. Backup image is `49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94` and has the same relevant pattern. |
+| `RomDataMigration` (FV_BB / backup) | `dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638` / `97bd24939d4b9e4a5751880dbfb0045fe613f32364b4603dcdbff276e5007867` | Uses `RegisterForShadow` at `+0x74` and other PEI services; no `+0x60` load/call found. Direct `in`/`out` instructions occur in its own routines, but are not reached through the PEI `CpuIo` member. |
+| `HeciInit` (FV_FSP_S) | `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436` | Contains direct `in`/`out` instructions, including `out dx,ax` around RVA `0xD5E`; no PEI Services `+0x60` member load/call found. These instructions alone do not identify CMOS access. |
+| `CpuFeaturesPei` (FV_FSP_S) | `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | `+0x60` occurrences are local structure/stack arithmetic, not PEI Services member accesses; no CpuIo chain found. |
+
+### Important exclusions
+
+- `FspGlobalDataInitPei` and `FspS3Notify` are distinct modules from the earlier `FspInit` analysis. Their IDTR recovery helpers lead to PEI Services calls, but inspected calls do not load the `CpuIo` member.
+- `SaInitFsp` and `HeciInit` contain direct x86 port-I/O instructions. These are not evidence of `CpuIo` PPI use. The inspected snippets do not establish accesses to CMOS index/data ports `0x70/0x71` or `0x72/0x73`.
+- `RomDataMigration` contains direct port-I/O instructions in other code paths, but the inspected IDTR-recovered service calls do not access `CpuIo` at `+0x60`.
+- The FSP shared-context `+0x60` references in `FspGlobalDataInitPei`'s related ADLU consumer (object SHA `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`) remain unrelated to PEI Services; this is the already documented ADLU tagged-object path.
+
+### Result
+
+- **Confirmed:** this SIDT-based candidate set contains multiple PEI Services users, but no inspected candidate loads PEI Services `+0x60` and follows it into a nested `Io.Read`/`Io.Write` call.
+- **Confirmed:** direct `in`/`out` instructions in `SaInitFsp`, `HeciInit`, and `RomDataMigration` do not establish use of the PEI `CpuIo` PPI.
+- **Unknown:** whether an uninspected PEIM uses `CpuIo`, or whether a firmware component accesses CMOS through direct port I/O outside CmosPei.
+- **Scope limitation:** this is a triage of indexed SIDT matches and selected full disassemblies, not a byte-complete proof over every PEIM or every control-flow path.

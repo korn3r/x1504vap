@@ -8445,3 +8445,59 @@ Inspection of the methods referenced by the table at `0x6110` shows that this ta
 - The table at `0x6110` has at least nine forwarding slots through offset `+0x40`; the QWORD at `0x6158` points to `0x2490`, a tiny `ret 0` stub. Do not assign a public interface size or name until all callers and registration paths are checked.
 
 Updated interpretation: there are two levels of selection/state (`0x6818` underlying interface and `0x6898` outer service interface), with `0x6110` as a statically visible adapter candidate. The actual provider and semantics of the low-level interface remain unknown.
+
+### Common MMIO-backed controller interface and selector-specific profiles (2026-12-29)
+
+Analysis of selector bodies and the data table at `0x61A0` refines the earlier backend interpretation:
+
+- The selector callbacks `0x5A08`, `0x50BC`, and `0x4E70` all obtain a 24-bit value from helper `0x3C70`, match it against supported IDs, construct/copy a profile descriptor into `0x6178` or `0x6A40`, and return the same interface-table pointer `0x61A0` through their output pointer.
+- `0x5A08` recognizes low 16-bit values `0x208C`, `0x218C`, and `0x25BF`. The `0x25BF` path also calls `0x505C` and chooses a profile parameter based on the returned size/value.
+- `0x4E70` recognizes `0x44BF` and `0x80BF`, selecting profile parameters `0x80000` and `0x100000` respectively.
+- `0x50BC` is the broadest selector. It recognizes numerous values, including `0x0201`, `0x1E00`, `0x1E1B`, `0x1E1F`, `0x28A1`, `0x377F`, `0x441F`, `0x40C8`, `0x5EC2`, `0x67C8`, `0x8020`, `0x861F`, `0x8989`, `0x8AEF`, and `0x9D7F`, among others. Branches select different descriptor strings and geometry/parameter values. These values are preserved as raw identifiers; no chipset or flash-vendor names are assigned without an independent mapping.
+- All three selector callbacks write `*output = 0x61A0`; they differ in accepted ID sets and profile data, not in the interface-table address. Therefore the prior suggestion that each selector might publish a distinct implementation table is not supported by the observed bodies.
+
+### Helper 0x3C70: controller-window check and 24-bit identifier read
+
+- Reads a DWORD from MMIO address `0xC00FD010`, masks it with `0xFFFFF000`, and requires the resulting page base to equal global `0x6200`.
+- Reads status byte at `[0x6200+0x04]`. If bit 7 is set, returns marker DWORD `0x46415349` (`ISAF`) through the output pointer.
+- Otherwise it writes zero to `[0x6200+0x08]`, writes `0x020D` to `[0x6200+0x06]`, polls status bits `(byte[+0x04] & 0x21)` until they are no longer exactly `0x20` (bounded loop), changes status/control byte `+0x04` to `7`, then returns the low 24 bits of DWORD `[0x6200+0x10]`.
+- This proves the selectors are choosing profiles from a value obtained through a controller MMIO window. It does not yet prove whether the 24-bit value is a JEDEC flash ID, controller ID, or another device-specific register value.
+
+### Common interface table at 0x61A0
+
+The ten QWORD entries visible at `0x61A0` are:
+
+| Slot | Target | Observed role / evidence |
+|---|---:|---|
+| `+0x00` | `0x4280` | Controller-window transfer routine; moves chunks through MMIO data window at `[0x6200+0x10]`, checks status at `0xC00F80DC` / `0xC00FD0DC`, and copies data to/from caller buffer. |
+| `+0x08` | `0x3FF0` | Wrapper for `0x3D14` with fixed length `0x1000` and mode byte `1`; returns success as a Boolean-like value. |
+| `+0x10` | `0x3D14` | Range operation: requires caller length divisible by interface field `+0x54`, checks controller window, processes chunks through `0x350C` and `0x4280`, and returns EFI-style status. |
+| `+0x18` | `0x400C` | Second controller-window transfer routine with 0x100-byte / smaller chunk handling, input/output comparison, and retries. |
+| `+0x20` | `0x45D0` | Calls `0x4470` with an address and mode; helper `0x4470` applies device-ID-dependent control-bit policy. |
+| `+0x28` | `0x4610` | Returns DWORD read from MMIO address `0xC00FD010`. |
+| `+0x30` | `0x4618` | Reads and sets global byte `0x6880` to 1 if it was zero; returns the previous byte. |
+| `+0x38` | `0x4634` | Clears global byte `0x6880`. |
+| `+0x40` | `0x463C` | Returns pointer to array at `0x6A08` and count; array entries are populated with `0x10000` sizes, with count dependent on controller status bit 29. |
+| `+0x48` | `0x4694` | Sets global byte `0x6870` and tail-calls slot `+0x40` on the supplied interface with `RCX=0`, `RDX=&0x6200`. |
+
+Additional table fields written by selector callbacks:
+- `+0x50`: profile-specific DWORD from globals such as `0x6262` / `0x6282`.
+- `+0x54`: profile-specific DWORD from `0x6266` / `0x6286`; `0x3D14` uses this as a length-divisibility unit.
+- `+0x58`: pointer to copied descriptor/name buffer at `0x6A40`.
+
+### Refined two-level selection flow
+
+- Top-level selector list at `0x62C0`: `0x2720`, `0x5A08`, `0x50BC`, `0x4E70`.
+- `0x2720` is an optional MSR-gated adapter path. It checks MSR `0xCE` high-dword bit 3 and MSR `0x110` bit 1. When enabled, it tries the three profile selectors to populate `0x6818` with the common table `0x61A0`, then publishes adapter table `0x6110` through `0x6898`.
+- If `0x2720` does not select the adapter, the top-level selector loop can try the same profile selectors directly with output `0x6898`, publishing `0x61A0` as the outer interface.
+- Thus `0x61A0` is the common MMIO-backed controller interface; `0x6110` is an adapter used only on the MSR-gated path. The exact runtime branch selected on X1504VAP remains unknown.
+
+### Evidence boundary
+
+- Confirmed (static): three selector callbacks share one common ten-entry interface table at `0x61A0` and vary accepted identifier sets/profile data.
+- Confirmed (static): helper `0x3C70` reads a 24-bit value through an MMIO window after checking its page base and status.
+- Observed (static): interface methods operate on the MMIO window at `[0x6200+0x10]`, use status/control registers, perform chunked buffer transfers, and expose a geometry-like array of `0x10000` entries.
+- Inferred: the module implements a controller-specific flash access layer with profile-dependent transfer parameters. Exact operations (read/program/erase/verify) and identifier namespace remain to be confirmed.
+- Unknown: actual runtime 24-bit identifier on X1504VAP, which selector wins, and whether the methods commit data to persistent flash/NVRAM.
+
+Next: trace `0x4470`, `0x33C8`, `0x3430`, and the central MMIO transfer helper `0x4280` call sites to separate status/control policy from actual data-transfer semantics; then map the observed MMIO registers against a chipset programming reference.

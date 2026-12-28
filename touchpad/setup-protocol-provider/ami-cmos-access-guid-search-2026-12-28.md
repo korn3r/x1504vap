@@ -419,3 +419,18 @@ Independent inspection of the newly uploaded command output confirms the HOB pro
 The command output shows 78 changed bytes in `.text` and 20 in `.data`; the shown changes are address bytes. The previously documented complete HIGHLOW relocation coverage check establishes that every changed byte is covered by one of the 49 relocation targets, and each relocated pointer differs by the ImageBase delta `0x0034E000`. Therefore the two TE images are the same build payload with different base relocations, not different algorithm variants.
 
 **Evidence status:** corrected TE extraction/disassembly is now available in the repository; the HOB producer relationship is Confirmed static. Runtime HOB creation/contents remain unobserved.
+
+
+## CmosPei direct CMOS I/O and state helpers (2026-12-28)
+
+The corrected IA-32 TE disassembly exposes two indexed CMOS I/O helpers:
+
+- RVA `0x19CB` validates indexes `0x80–0xFF), selects the index through port `0x72`, and reads/writes data through `0x73`.
+- RVA `0x1A1A` validates indexes `0x00–0x7F`, selects through `0x70), and reads/writes through `0x71`. On the read path for indexes `0–9`, it polls bit 7 after writing index `0x8A` before selecting the requested index.
+- RVA `0x1A79` reads CMOS index `0x8D) through `0x70/0x71` and returns bit 7. CmosDxe independently reads the same index/bit.
+- RVA `0x1A0B` reads MMIO byte `0xFE001024` and returns inverted bit 2. Register semantics remain Unknown.
+- RVA `0x1A90` begins a variable-service path using vendor GUID `01368881-C4AD-4B1D-B631-D57A8EC8DB6B`, matching the vendor GUID in the CmosDxe variable probe. The supplied excerpt does not include the full call sequence or UTF-16 variable name, so the variable identity is not yet independently confirmed from this CmosPei routine.
+
+**Confirmed (static):** CmosPei has separate indexed access paths for CMOS index ranges `0x00–0x7F` and `0x80–0xFF`, using port pairs `0x70/0x71` and `0x72/0x73` respectively. The shared `0x8D` bit-7 read is a PEI/DXE static correlation; live values and runtime ordering remain unobserved.
+
+Detailed offsets, argument behavior, evidence limits, and next steps: [CmosPei CMOS I/O and state helpers](cmospei-cmos-io-and-state-helpers-2026-12-28.md).

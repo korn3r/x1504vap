@@ -116,3 +116,31 @@ The comparison writes `comparison.json`, `new-embedded-manifest.jsonl`,
 and `overlap.jsonl`. Only hashes absent from the primary archive are listed
 as new. Review source paths and metadata before treating them as independent
 firmware modules.
+
+
+## Cross-archive hash comparison — 2026-12-29
+
+The comparison of the carved-image manifest against the primary PE/TE manifest
+reported:
+
+| Metric | Result |
+|---|---:|
+| Primary PE/TE manifest records | 598 |
+| Primary unique image hashes | 544 |
+| Embedded candidate records | 1,747 |
+| Embedded unique image hashes | 545 |
+| Embedded hashes already in primary archive | 537 |
+| New unique embedded hashes | 8 |
+| Manifest records referring to those new hashes | 28 |
+| New PE records | 28 |
+| New TE records | 0 |
+
+The 8 new hashes are byte-distinct from all 544 primary archive objects.
+The 28 records are source occurrences, not 28 distinct binaries. Their
+source paths must be reviewed to understand whether they are independent
+firmware images, nested payloads, or repeated copies. The comparison alone
+does not establish loadability or runtime use.
+
+The comparison output should be retained with the archive:
+`embedded-images/comparison/comparison.json`,
+`new-embedded-manifest.jsonl`, and `overlap.jsonl`.

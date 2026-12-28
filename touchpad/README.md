@@ -1117,3 +1117,6 @@ Follow-up tracing shows the validator's range list is allocated and populated by
 
 
 **Method-map correction:** PiSmmCore interface `+0x10` is a whole-containment rejection check (helper `0x726C`), not a general overlap check. Helper `0x71F8`, used by `+0x00` and `+0x08`, rejects any overlap. The `+0x00` and `+0x08` entries combine several distinct range arrays and conditional checks. See the [corrected detailed method map](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).
+
+
+**Additional PiSmmCore finding:** method `+0x00` ends with helper `0x7AA8`, which checks caller-buffer intersection with a PiSmmCore-owned allocation. Initialization requests 32 pages (`0x20000` bytes) of `EfiRuntimeServicesData` at `0xA858`, plus a `0x50`-byte runtime-services-data state object at `0xA868`. The state gate is not fully understood. Details are in the [provider report](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md).

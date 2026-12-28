@@ -1183,3 +1183,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **Command-level link:** the `AsusFmpWrapper` message builder is called with command byte `0x20` at RVA `0x871` and `0x24` at RVA `0x93C`. Both values enter the SmiFlash callback's command dispatch cases. Their semantic names and runtime delivery remain unconfirmed. [Call-site evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#asusfmpwrapper-command-values-sent-to-smiflash).
+
+
+**SmiFlash command dispatch analyzed:** command `0x20` runs registered callback hooks and then performs direct MMIO/I/O operations at `0xC00FD0DC`, `0xC00FD0DD`, and port `0x1834` (exact hardware function unknown). Command `0x24` instead locates another SMM protocol (GUID at RVA `0x9070`), runs a separate callback list, and calls method `+0x28` on another interface. Both paths share response validation/copy-out logic. [Instruction-level analysis](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#smiflash-command-dispatch-commands-0x20-and-0x24).

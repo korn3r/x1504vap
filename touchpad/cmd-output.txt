@@ -1,23 +1,388 @@
-echo "========== References to global interface 0x17F20 =========="
-grep -in -B10 -A15 '17f20' "$D/disassembly.asm"
+echo "========== Method 0x645C: callback setup and FV processing =========="
+objdump -D -Mintel \
+  --start-address=0x69C0 --stop-address=0x6B80 "$F"
 
-echo "========== References to state object 0x18220 =========="
-grep -in -B5 -A10 '18220' "$D/disassembly.asm" | head -250
+echo "========== Current-record update routine 0x1730 =========="
+objdump -D -Mintel \
+  --start-address=0x1730 --stop-address=0x17E0 "$F"
 
-echo "========== References to identifier 0x113F0 =========="
-grep -in -B8 -A12 '113f0' "$D/disassembly.asm"
+echo "========== Record creation/update: 0x5F80-0x6230 =========="
+objdump -D -Mintel \
+  --start-address=0x5F80 --stop-address=0x6230 "$F"
 
-echo "========== Data at 0x113F0 =========="
-objdump -s --start-address=0x113F0 --stop-address=0x11420 "$F"
+echo "========== References to callback/global interface =========="
+grep -in -B8 -A12 -E '17f20|17ec0|17ed0|17ee0|17ef0|17f00|17f08' \
+  "$D/disassembly.asm"
 
-echo "========== Data at 0x17F00 =========="
-objdump -s --start-address=0x17F00 --stop-address=0x17F60 "$F"
+echo "========== References to current-record globals =========="
+grep -in -B5 -A8 -E '18220|18228|18240|18248|18250|18258|18268' \
+  "$D/disassembly.asm" | head -300
+========== Method 0x645C: callback setup and FV processing ==========
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
 
-echo "========== State object at 0x18220 =========="
-objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
-========== References to global interface 0x17F20 ==========
-6249-    65b2:	89 35 80 1c 01 00    	mov    DWORD PTR [rip+0x11c80],esi        # 0x18238
-6250-    65b8:	48 8b cb             	mov    rcx,rbx
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+
+Дизассемблирование раздела .text:
+
+00000000000069c0 <.text+0x59c0>:
+    69c0:	f8                   	clc
+    69c1:	00 00                	add    BYTE PTR [rax],al
+    69c3:	00 48 8b             	add    BYTE PTR [rax-0x75],cl
+    69c6:	05 25 cf 00 00       	add    eax,0xcf25
+    69cb:	4c 8d 45 6f          	lea    r8,[rbp+0x6f]
+    69cf:	33 d2                	xor    edx,edx
+    69d1:	48 8d 0d 68 a9 00 00 	lea    rcx,[rip+0xa968]        # 0x11340
+    69d8:	ff 90 d0 00 00 00    	call   QWORD PTR [rax+0xd0]
+    69de:	48 85 c0             	test   rax,rax
+    69e1:	0f 88 c6 00 00 00    	js     0x6aad
+    69e7:	48 8b 45 6f          	mov    rax,QWORD PTR [rbp+0x6f]
+    69eb:	48 8d 4d 67          	lea    rcx,[rbp+0x67]
+    69ef:	ff 10                	call   QWORD PTR [rax]
+    69f1:	48 85 c0             	test   rax,rax
+    69f4:	0f 88 b3 00 00 00    	js     0x6aad
+    69fa:	48 8b 4d 67          	mov    rcx,QWORD PTR [rbp+0x67]
+    69fe:	48 85 c9             	test   rcx,rcx
+    6a01:	0f 84 a6 00 00 00    	je     0x6aad
+    6a07:	0f 28 05 a2 c2 00 00 	movaps xmm0,XMMWORD PTR [rip+0xc2a2]        # 0x12cb0
+    6a0e:	0f 28 0d ab c2 00 00 	movaps xmm1,XMMWORD PTR [rip+0xc2ab]        # 0x12cc0
+    6a15:	44 0f b6 0d 23 15 01 	movzx  r9d,BYTE PTR [rip+0x11523]        # 0x17f40
+    6a1c:	00 
+    6a1d:	4c 8b 45 af          	mov    r8,QWORD PTR [rbp-0x51]
+    6a21:	48 8b 55 a7          	mov    rdx,QWORD PTR [rbp-0x59]
+    6a25:	0f 11 05 94 14 01 00 	movups XMMWORD PTR [rip+0x11494],xmm0        # 0x17ec0
+    6a2c:	48 89 0d ed 14 01 00 	mov    QWORD PTR [rip+0x114ed],rcx        # 0x17f20
+    6a33:	48 8d 4d e3          	lea    rcx,[rbp-0x1d]
+    6a37:	0f 28 05 92 c2 00 00 	movaps xmm0,XMMWORD PTR [rip+0xc292]        # 0x12cd0
+    6a3e:	0f 11 0d 8b 14 01 00 	movups XMMWORD PTR [rip+0x1148b],xmm1        # 0x17ed0
+    6a45:	41 c1 e9 03          	shr    r9d,0x3
+    6a49:	0f 28 0d 90 c2 00 00 	movaps xmm1,XMMWORD PTR [rip+0xc290]        # 0x12ce0
+    6a50:	41 83 e1 01          	and    r9d,0x1
+    6a54:	0f 11 05 85 14 01 00 	movups XMMWORD PTR [rip+0x11485],xmm0        # 0x17ee0
+    6a5b:	48 89 4c 24 20       	mov    QWORD PTR [rsp+0x20],rcx
+    6a60:	0f 28 05 89 c2 00 00 	movaps xmm0,XMMWORD PTR [rip+0xc289]        # 0x12cf0
+    6a67:	0f 11 05 92 14 01 00 	movups XMMWORD PTR [rip+0x11492],xmm0        # 0x17f00
+    6a6e:	48 89 35 93 14 01 00 	mov    QWORD PTR [rip+0x11493],rsi        # 0x17f08
+    6a75:	48 8d 35 44 14 01 00 	lea    rsi,[rip+0x11444]        # 0x17ec0
+    6a7c:	0f 11 0d 6d 14 01 00 	movups XMMWORD PTR [rip+0x1146d],xmm1        # 0x17ef0
+    6a83:	48 8b ce             	mov    rcx,rsi
+    6a86:	0f 28 0d 73 c2 00 00 	movaps xmm1,XMMWORD PTR [rip+0xc273]        # 0x12d00
+    6a8d:	0f 11 0d 7c 14 01 00 	movups XMMWORD PTR [rip+0x1147c],xmm1        # 0x17f10
+    6a94:	48 89 3d 7d 14 01 00 	mov    QWORD PTR [rip+0x1147d],rdi        # 0x17f18
+    6a9b:	e8 54 b8 ff ff       	call   0x22f4
+    6aa0:	48 8b f8             	mov    rdi,rax
+    6aa3:	48 85 c0             	test   rax,rax
+    6aa6:	79 29                	jns    0x6ad1
+    6aa8:	e9 b3 00 00 00       	jmp    0x6b60
+    6aad:	48 b8 0e 00 00 00 00 	movabs rax,0x800000000000000e
+    6ab4:	00 00 80 
+    6ab7:	e9 a4 00 00 00       	jmp    0x6b60
+    6abc:	48 8b 55 af          	mov    rdx,QWORD PTR [rbp-0x51]
+    6ac0:	41 b0 ff             	mov    r8b,0xff
+    6ac3:	48 8b c8             	mov    rcx,rax
+    6ac6:	e8 d5 98 00 00       	call   0x103a0
+    6acb:	48 8b 75 e7          	mov    rsi,QWORD PTR [rbp-0x19]
+    6acf:	33 ff                	xor    edi,edi
+    6ad1:	f6 05 68 14 01 00 08 	test   BYTE PTR [rip+0x11468],0x8        # 0x17f40
+    6ad8:	48 8d 05 51 aa 00 00 	lea    rax,[rip+0xaa51]        # 0x11530
+    6adf:	48 8d 4d a7          	lea    rcx,[rbp-0x59]
+    6ae3:	c6 45 df 01          	mov    BYTE PTR [rbp-0x21],0x1
+    6ae7:	48 0f 44 c6          	cmove  rax,rsi
+    6aeb:	48 89 45 e7          	mov    QWORD PTR [rbp-0x19],rax
+    6aef:	e8 ac 16 00 00       	call   0x81a0
+    6af4:	48 85 ff             	test   rdi,rdi
+    6af7:	78 2d                	js     0x6b26
+    6af9:	4c 8d 45 f7          	lea    r8,[rbp-0x9]
+    6afd:	48 8d 55 a7          	lea    rdx,[rbp-0x59]
+    6b01:	48 8d 0d 18 c2 00 00 	lea    rcx,[rip+0xc218]        # 0x12d20
+    6b08:	e8 03 17 00 00       	call   0x8210
+    6b0d:	48 85 c0             	test   rax,rax
+    6b10:	75 14                	jne    0x6b26
+    6b12:	8b 05 28 14 01 00    	mov    eax,DWORD PTR [rip+0x11428]        # 0x17f40
+    6b18:	41 b6 01             	mov    r14b,0x1
+    6b1b:	83 c8 02             	or     eax,0x2
+    6b1e:	89 05 1c 14 01 00    	mov    DWORD PTR [rip+0x1141c],eax        # 0x17f40
+    6b24:	eb 06                	jmp    0x6b2c
+    6b26:	8b 05 14 14 01 00    	mov    eax,DWORD PTR [rip+0x11414]        # 0x17f40
+    6b2c:	a8 02                	test   al,0x2
+    6b2e:	74 25                	je     0x6b55
+    6b30:	41 b8 03 00 00 00    	mov    r8d,0x3
+    6b36:	48 8d 4d a7          	lea    rcx,[rbp-0x59]
+    6b3a:	41 8a d6             	mov    dl,r14b
+    6b3d:	e8 fe dd ff ff       	call   0x4940
+    6b42:	b8 fd ff ff ff       	mov    eax,0xfffffffd
+    6b47:	21 05 f3 13 01 00    	and    DWORD PTR [rip+0x113f3],eax        # 0x17f40
+    6b4d:	48 85 db             	test   rbx,rbx
+    6b50:	74 03                	je     0x6b55
+    6b52:	21 43 14             	and    DWORD PTR [rbx+0x14],eax
+    6b55:	48 8d 4d a7          	lea    rcx,[rbp-0x59]
+    6b59:	e8 22 f5 ff ff       	call   0x6080
+    6b5e:	33 c0                	xor    eax,eax
+    6b60:	4c 8d 9c 24 d0 00 00 	lea    r11,[rsp+0xd0]
+    6b67:	00 
+    6b68:	49 8b 5b 30          	mov    rbx,QWORD PTR [r11+0x30]
+    6b6c:	49 8b 73 38          	mov    rsi,QWORD PTR [r11+0x38]
+    6b70:	49 8b e3             	mov    rsp,r11
+    6b73:	41 5e                	pop    r14
+    6b75:	5f                   	pop    rdi
+    6b76:	5d                   	pop    rbp
+    6b77:	c3                   	ret
+    6b78:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+    6b7d:	48 89 6c         	mov    QWORD PTR [rsp+0x18],rbp
+========== Current-record update routine 0x1730 ==========
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+
+Дизассемблирование раздела .text:
+
+0000000000001730 <.text+0x730>:
+    1730:	40 53                	rex push rbx
+    1732:	48 83 ec 20          	sub    rsp,0x20
+    1736:	4c 8b 0d e3 6a 01 00 	mov    r9,QWORD PTR [rip+0x16ae3]        # 0x18220
+    173d:	8a da                	mov    bl,dl
+    173f:	4c 8b 15 0a 6b 01 00 	mov    r10,QWORD PTR [rip+0x16b0a]        # 0x18250
+    1746:	4d 3b 51 08          	cmp    r10,QWORD PTR [r9+0x8]
+    174a:	75 79                	jne    0x17c5
+    174c:	48 8b 05 d5 6a 01 00 	mov    rax,QWORD PTR [rip+0x16ad5]        # 0x18228
+    1753:	4c 8b 05 0e 6b 01 00 	mov    r8,QWORD PTR [rip+0x16b0e]        # 0x18268
+    175a:	4c 3b 40 08          	cmp    r8,QWORD PTR [rax+0x8]
+    175e:	75 65                	jne    0x17c5
+    1760:	41 8b 41 3c          	mov    eax,DWORD PTR [r9+0x3c]
+    1764:	39 05 ee 6a 01 00    	cmp    DWORD PTR [rip+0x16aee],eax        # 0x18258
+    176a:	75 59                	jne    0x17c5
+    176c:	84 c9                	test   cl,cl
+    176e:	74 2b                	je     0x179b
+    1770:	48 8b 05 c9 6a 01 00 	mov    rax,QWORD PTR [rip+0x16ac9]        # 0x18240
+    1777:	4d 8b c2             	mov    r8,r10
+    177a:	48 8b 0d c7 6a 01 00 	mov    rcx,QWORD PTR [rip+0x16ac7]        # 0x18248
+    1781:	80 48 01 01          	or     BYTE PTR [rax+0x1],0x1
+    1785:	48 8b 15 94 6a 01 00 	mov    rdx,QWORD PTR [rip+0x16a94]        # 0x18220
+    178c:	48 8b 12             	mov    rdx,QWORD PTR [rdx]
+    178f:	e8 5c ec 00 00       	call   0x103f0
+    1794:	4c 8b 05 cd 6a 01 00 	mov    r8,QWORD PTR [rip+0x16acd]        # 0x18268
+    179b:	84 db                	test   bl,bl
+    179d:	74 37                	je     0x17d6
+    179f:	48 8b 05 9a 6a 01 00 	mov    rax,QWORD PTR [rip+0x16a9a]        # 0x18240
+    17a6:	48 8b 0d b3 6a 01 00 	mov    rcx,QWORD PTR [rip+0x16ab3]        # 0x18260
+    17ad:	80 48 01 02          	or     BYTE PTR [rax+0x1],0x2
+    17b1:	48 8b 15 70 6a 01 00 	mov    rdx,QWORD PTR [rip+0x16a70]        # 0x18228
+    17b8:	48 8b 12             	mov    rdx,QWORD PTR [rdx]
+    17bb:	48 83 c4 20          	add    rsp,0x20
+    17bf:	5b                   	pop    rbx
+    17c0:	e9 2b ec 00 00       	jmp    0x103f0
+    17c5:	48 8b 05 74 6a 01 00 	mov    rax,QWORD PTR [rip+0x16a74]        # 0x18240
+    17cc:	c6 05 6d 20 01 00 01 	mov    BYTE PTR [rip+0x1206d],0x1        # 0x13840
+    17d3:	c6 00 01             	mov    BYTE PTR [rax],0x1
+    17d6:	48 83 c4 20          	add    rsp,0x20
+    17da:	5b                   	pop    rbx
+    17db:	c3                   	ret
+    17dc:	48 89 5c 24        	mov    QWORD PTR [rsp+0x8],rbx
+========== Record creation/update: 0x5F80-0x6230 ==========
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
+
+
+Дизассемблирование раздела .text:
+
+0000000000005f80 <.text+0x4f80>:
+    5f80:	c8 45 0f b7          	enter  0xf45,0xb7
+    5f84:	c8 48 2b ca          	enter  0x2b48,0xca
+    5f88:	4c 3b c9             	cmp    r9,rcx
+    5f8b:	7f 0d                	jg     0x5f9a
+    5f8d:	66 44 01 47 2a       	add    WORD PTR [rdi+0x2a],r8w
+    5f92:	49 8d 04 11          	lea    rax,[r9+rdx*1]
+    5f96:	48 89 47 18          	mov    QWORD PTR [rdi+0x18],rax
+    5f9a:	48 8b 5c 24 30       	mov    rbx,QWORD PTR [rsp+0x30]
+    5f9f:	48 8b 6c 24 38       	mov    rbp,QWORD PTR [rsp+0x38]
+    5fa4:	48 8b 74 24 40       	mov    rsi,QWORD PTR [rsp+0x40]
+    5fa9:	48 8b 7c 24 48       	mov    rdi,QWORD PTR [rsp+0x48]
+    5fae:	48 83 c4 20          	add    rsp,0x20
+    5fb2:	41 5e                	pop    r14
+    5fb4:	c3                   	ret
+    5fb5:	cc                   	int3
+    5fb6:	cc                   	int3
+    5fb7:	cc                   	int3
+    5fb8:	4c 8b dc             	mov    r11,rsp
+    5fbb:	49 89 5b 08          	mov    QWORD PTR [r11+0x8],rbx
+    5fbf:	49 89 73 10          	mov    QWORD PTR [r11+0x10],rsi
+    5fc3:	49 89 7b 18          	mov    QWORD PTR [r11+0x18],rdi
+    5fc7:	41 56                	push   r14
+    5fc9:	48 83 ec 40          	sub    rsp,0x40
+    5fcd:	8b 1d 6d 1f 01 00    	mov    ebx,DWORD PTR [rip+0x11f6d]        # 0x17f40
+    5fd3:	48 8d 05 66 cd 00 00 	lea    rax,[rip+0xcd66]        # 0x12d40
+    5fda:	49 83 63 e8 00       	and    QWORD PTR [r11-0x18],0x0
+    5fdf:	f7 d3                	not    ebx
+    5fe1:	8b 15 5d 1f 01 00    	mov    edx,DWORD PTR [rip+0x11f5d]        # 0x17f44
+    5fe7:	83 e3 01             	and    ebx,0x1
+    5fea:	4c 8b 35 2f 22 01 00 	mov    r14,QWORD PTR [rip+0x1222f]        # 0x18220
+    5ff1:	33 f6                	xor    esi,esi
+    5ff3:	49 89 43 d8          	mov    QWORD PTR [r11-0x28],rax
+    5ff7:	48 8d 05 22 cd 00 00 	lea    rax,[rip+0xcd22]        # 0x12d20
+    5ffe:	49 89 43 e0          	mov    QWORD PTR [r11-0x20],rax
+    6002:	85 d2                	test   edx,edx
+    6004:	74 64                	je     0x606a
+    6006:	48 8d 0c f6          	lea    rcx,[rsi+rsi*8]
+    600a:	48 8d 05 3f 1f 01 00 	lea    rax,[rip+0x11f3f]        # 0x17f50
+    6011:	48 8d 3c c8          	lea    rdi,[rax+rcx*8]
+    6015:	80 7f 38 07          	cmp    BYTE PTR [rdi+0x38],0x7
+    6019:	75 49                	jne    0x6064
+    601b:	49 8b 0e             	mov    rcx,QWORD PTR [r14]
+    601e:	48 39 0f             	cmp    QWORD PTR [rdi],rcx
+    6021:	72 41                	jb     0x6064
+    6023:	49 03 4e 08          	add    rcx,QWORD PTR [r14+0x8]
+    6027:	48 39 0f             	cmp    QWORD PTR [rdi],rcx
+    602a:	77 38                	ja     0x6064
+    602c:	48 8b 4c dc 20       	mov    rcx,QWORD PTR [rsp+rbx*8+0x20]
+    6031:	4c 8b c7             	mov    r8,rdi
+    6034:	49 8b d6             	mov    rdx,r14
+    6037:	e8 d4 21 00 00       	call   0x8210
+    603c:	48 85 c0             	test   rax,rax
+    603f:	75 1d                	jne    0x605e
+    6041:	49 8b 06             	mov    rax,QWORD PTR [r14]
+    6044:	48 8b cf             	mov    rcx,rdi
+    6047:	48 83 67 08 00       	and    QWORD PTR [rdi+0x8],0x0
+    604c:	48 89 07             	mov    QWORD PTR [rdi],rax
+    604f:	e8 4c 21 00 00       	call   0x81a0
+    6054:	ff c3                	inc    ebx
+    6056:	48 83 7c dc 20 00    	cmp    QWORD PTR [rsp+rbx*8+0x20],0x0
+    605c:	74 0c                	je     0x606a
+    605e:	8b 15 e0 1e 01 00    	mov    edx,DWORD PTR [rip+0x11ee0]        # 0x17f44
+    6064:	ff c6                	inc    esi
+    6066:	3b f2                	cmp    esi,edx
+    6068:	72 9c                	jb     0x6006
+    606a:	48 8b 5c 24 50       	mov    rbx,QWORD PTR [rsp+0x50]
+    606f:	48 8b 74 24 58       	mov    rsi,QWORD PTR [rsp+0x58]
+    6074:	48 8b 7c 24 60       	mov    rdi,QWORD PTR [rsp+0x60]
+    6079:	48 83 c4 40          	add    rsp,0x40
+    607d:	41 5e                	pop    r14
+    607f:	c3                   	ret
+    6080:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+    6085:	57                   	push   rdi
+    6086:	48 83 ec 20          	sub    rsp,0x20
+    608a:	33 c0                	xor    eax,eax
+    608c:	48 8b f9             	mov    rdi,rcx
+    608f:	21 05 b3 1e 01 00    	and    DWORD PTR [rip+0x11eb3],eax        # 0x17f48
+    6095:	f6 05 a4 1e 01 00 01 	test   BYTE PTR [rip+0x11ea4],0x1        # 0x17f40
+    609c:	89 05 a2 1e 01 00    	mov    DWORD PTR [rip+0x11ea2],eax        # 0x17f44
+    60a2:	74 31                	je     0x60d5
+    60a4:	48 8b d1             	mov    rdx,rcx
+    60a7:	4c 8d 05 a2 1e 01 00 	lea    r8,[rip+0x11ea2]        # 0x17f50
+    60ae:	48 8d 0d 8b cc 00 00 	lea    rcx,[rip+0xcc8b]        # 0x12d40
+    60b5:	e8 56 21 00 00       	call   0x8210
+    60ba:	48 85 c0             	test   rax,rax
+    60bd:	74 10                	je     0x60cf
+    60bf:	8b 05 7f 1e 01 00    	mov    eax,DWORD PTR [rip+0x11e7f]        # 0x17f44
+    60c5:	ff c0                	inc    eax
+    60c7:	89 05 77 1e 01 00    	mov    DWORD PTR [rip+0x11e77],eax        # 0x17f44
+    60cd:	eb 06                	jmp    0x60d5
+    60cf:	8b 05 6f 1e 01 00    	mov    eax,DWORD PTR [rip+0x11e6f]        # 0x17f44
+    60d5:	f6 05 64 1e 01 00 04 	test   BYTE PTR [rip+0x11e64],0x4        # 0x17f40
+    60dc:	48 8d 1d 5d 1e 01 00 	lea    rbx,[rip+0x11e5d]        # 0x17f40
+    60e3:	0f 85 95 00 00 00    	jne    0x617e
+    60e9:	0f 28 07             	movaps xmm0,XMMWORD PTR [rdi]
+    60ec:	48 8d 0c c0          	lea    rcx,[rax+rax*8]
+    60f0:	0f 11 44 cb 10       	movups XMMWORD PTR [rbx+rcx*8+0x10],xmm0
+    60f5:	48 8d 43 10          	lea    rax,[rbx+0x10]
+    60f9:	0f 28 4f 10          	movaps xmm1,XMMWORD PTR [rdi+0x10]
+    60fd:	0f 11 4c cb 20       	movups XMMWORD PTR [rbx+rcx*8+0x20],xmm1
+    6102:	0f 28 47 20          	movaps xmm0,XMMWORD PTR [rdi+0x20]
+    6106:	0f 11 44 cb 30       	movups XMMWORD PTR [rbx+rcx*8+0x30],xmm0
+    610b:	0f 28 4f 30          	movaps xmm1,XMMWORD PTR [rdi+0x30]
+    610f:	0f 11 4c cb 40       	movups XMMWORD PTR [rbx+rcx*8+0x40],xmm1
+    6114:	f2 0f 10 47 40       	movsd  xmm0,QWORD PTR [rdi+0x40]
+    6119:	f2 0f 11 44 cb 50    	movsd  QWORD PTR [rbx+rcx*8+0x50],xmm0
+    611f:	f6 05 1a 1e 01 00 01 	test   BYTE PTR [rip+0x11e1a],0x1        # 0x17f40
+    6126:	8b 0d 18 1e 01 00    	mov    ecx,DWORD PTR [rip+0x11e18]        # 0x17f44
+    612c:	48 8d 14 c9          	lea    rdx,[rcx+rcx*8]
+    6130:	48 8d 04 d0          	lea    rax,[rax+rdx*8]
+    6134:	48 89 05 e5 20 01 00 	mov    QWORD PTR [rip+0x120e5],rax        # 0x18220
+    613b:	74 0b                	je     0x6148
+    613d:	80 4c d3 48 04       	or     BYTE PTR [rbx+rdx*8+0x48],0x4
+    6142:	8b 0d fc 1d 01 00    	mov    ecx,DWORD PTR [rip+0x11dfc]        # 0x17f44
+    6148:	ff c1                	inc    ecx
+    614a:	48 8b d7             	mov    rdx,rdi
+    614d:	89 0d f1 1d 01 00    	mov    DWORD PTR [rip+0x11df1],ecx        # 0x17f44
+    6153:	8b c1                	mov    eax,ecx
+    6155:	48 8d 0c cd 02 00 00 	lea    rcx,[rcx*8+0x2]
+    615c:	00 
+    615d:	48 03 c8             	add    rcx,rax
+    6160:	4c 8d 04 cb          	lea    r8,[rbx+rcx*8]
+    6164:	48 8d 0d b5 cb 00 00 	lea    rcx,[rip+0xcbb5]        # 0x12d20
+    616b:	e8 a0 20 00 00       	call   0x8210
+    6170:	48 85 c0             	test   rax,rax
+    6173:	0f 84 94 00 00 00    	je     0x620d
+    6179:	e9 89 00 00 00       	jmp    0x6207
+    617e:	48 8d 0c c5 02 00 00 	lea    rcx,[rax*8+0x2]
+    6185:	00 
+    6186:	48 8b d7             	mov    rdx,rdi
+    6189:	48 03 c8             	add    rcx,rax
+    618c:	4c 8d 04 cb          	lea    r8,[rbx+rcx*8]
+    6190:	48 8d 0d 89 cb 00 00 	lea    rcx,[rip+0xcb89]        # 0x12d20
+    6197:	e8 74 20 00 00       	call   0x8210
+    619c:	48 85 c0             	test   rax,rax
+    619f:	74 10                	je     0x61b1
+    61a1:	8b 05 9d 1d 01 00    	mov    eax,DWORD PTR [rip+0x11d9d]        # 0x17f44
+    61a7:	ff c0                	inc    eax
+    61a9:	89 05 95 1d 01 00    	mov    DWORD PTR [rip+0x11d95],eax        # 0x17f44
+    61af:	eb 06                	jmp    0x61b7
+    61b1:	8b 05 8d 1d 01 00    	mov    eax,DWORD PTR [rip+0x11d8d]        # 0x17f44
+    61b7:	0f 28 07             	movaps xmm0,XMMWORD PTR [rdi]
+    61ba:	48 8d 0c c0          	lea    rcx,[rax+rax*8]
+    61be:	0f 11 44 cb 10       	movups XMMWORD PTR [rbx+rcx*8+0x10],xmm0
+    61c3:	0f 28 4f 10          	movaps xmm1,XMMWORD PTR [rdi+0x10]
+    61c7:	0f 11 4c cb 20       	movups XMMWORD PTR [rbx+rcx*8+0x20],xmm1
+    61cc:	0f 28 47 20          	movaps xmm0,XMMWORD PTR [rdi+0x20]
+    61d0:	0f 11 44 cb 30       	movups XMMWORD PTR [rbx+rcx*8+0x30],xmm0
+    61d5:	0f 28 4f 30          	movaps xmm1,XMMWORD PTR [rdi+0x30]
+    61d9:	0f 11 4c cb 40       	movups XMMWORD PTR [rbx+rcx*8+0x40],xmm1
+    61de:	f2 0f 10 47 40       	movsd  xmm0,QWORD PTR [rdi+0x40]
+    61e3:	f2 0f 11 44 cb 50    	movsd  QWORD PTR [rbx+rcx*8+0x50],xmm0
+    61e9:	8b 05 55 1d 01 00    	mov    eax,DWORD PTR [rip+0x11d55]        # 0x17f44
+    61ef:	48 8d 0c c0          	lea    rcx,[rax+rax*8]
+    61f3:	48 8d 43 10          	lea    rax,[rbx+0x10]
+    61f7:	48 8d 04 c8          	lea    rax,[rax+rcx*8]
+    61fb:	48 89 05 1e 20 01 00 	mov    QWORD PTR [rip+0x1201e],rax        # 0x18220
+    6202:	80 4c cb 48 04       	or     BYTE PTR [rbx+rcx*8+0x48],0x4
+    6207:	ff 05 37 1d 01 00    	inc    DWORD PTR [rip+0x11d37]        # 0x17f44
+    620d:	48 8b 0d 0c 20 01 00 	mov    rcx,QWORD PTR [rip+0x1200c]        # 0x18220
+    6214:	48 8b 5c 24 30       	mov    rbx,QWORD PTR [rsp+0x30]
+    6219:	48 83 c4 20          	add    rsp,0x20
+    621d:	5f                   	pop    rdi
+    621e:	e9 b9 fc ff ff       	jmp    0x5edc
+    6223:	cc                   	int3
+    6224:	4c 8b dc             	mov    r11,rsp
+    6227:	49 89 5b 08          	mov    QWORD PTR [r11+0x8],rbx
+    622b:	49 89 6b 10          	mov    QWORD PTR [r11+0x10],rbp
+    622f:	49             	mov    QWORD PTR [r11+0x18],rsi
+========== References to callback/global interface ==========
+6169-    6466:	48 89 74 24 18       	mov    QWORD PTR [rsp+0x18],rsi
+6170-    646b:	57                   	push   rdi
+6171-    646c:	41 54                	push   r12
+6172-    646e:	41 55                	push   r13
+6173-    6470:	41 56                	push   r14
+6174-    6472:	41 57                	push   r15
+6175-    6474:	48 81 ec 80 00 00 00 	sub    rsp,0x80
+6176-    647b:	4c 8b 15 9e 1d 01 00 	mov    r10,QWORD PTR [rip+0x11d9e]        # 0x18220
+6177:    6482:	48 8d 05 37 1a 01 00 	lea    rax,[rip+0x11a37]        # 0x17ec0
+6178-    6489:	33 ff                	xor    edi,edi
+6179-    648b:	49 8b d9             	mov    rbx,r9
+6180-    648e:	4d 8b f0             	mov    r14,r8
+6181-    6491:	4c 8b e2             	mov    r12,rdx
+6182-    6494:	44 8b ef             	mov    r13d,edi
+6183-    6497:	49 39 42 40          	cmp    QWORD PTR [r10+0x40],rax
+6184-    649b:	74 0f                	je     0x64ac
+6185-    649d:	48 b8 03 00 00 00 00 	movabs rax,0x8000000000000003
+6186-    64a4:	00 00 80 
+6187-    64a7:	e9 82 03 00 00       	jmp    0x682e
+6188-    64ac:	48 85 db             	test   rbx,rbx
+6189-    64af:	0f 84 6f 03 00 00    	je     0x6824
+--
 6251-    65bb:	e8 8c b7 ff ff       	call   0x1d4c
 6252-    65c0:	48 8b f0             	mov    rsi,rax
 6253-    65c3:	48 85 c0             	test   rax,rax
@@ -39,9 +404,7 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 6269-    65fc:	72 18                	jb     0x6616
 6270-    65fe:	48 83 39 ff          	cmp    QWORD PTR [rcx],0xffffffffffffffff
 6271-    6602:	0f 85 08 02 00 00    	jne    0x6810
-6272-    6608:	48 83 e8 08          	sub    rax,0x8
-6273-    660c:	48 83 c1 08          	add    rcx,0x8
-6274-    6610:	48 83 f8 08          	cmp    rax,0x8
+--
 6275-    6614:	73 e8                	jae    0x65fe
 6276-    6616:	48 85 c0             	test   rax,rax
 6277-    6619:	74 12                	je     0x662d
@@ -63,11 +426,29 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 6293-    6652:	0f 84 b8 01 00 00    	je     0x6810
 6294-    6658:	44 8b f8             	mov    r15d,eax
 6295-    665b:	49 8d 2c 37          	lea    rbp,[r15+rsi*1]
-6296-    665f:	80 7d 12 01          	cmp    BYTE PTR [rbp+0x12],0x1
-6297-    6663:	0f 85 a7 01 00 00    	jne    0x6810
-6298-    6669:	41 b8 10 00 00 00    	mov    r8d,0x10
 --
-6524-    69fa:	48 8b 4d 67          	mov    rcx,QWORD PTR [rbp+0x67]
+6311-    66a1:	48 8b c3             	mov    rax,rbx
+6312-    66a4:	49 2b c7             	sub    rax,r15
+6313-    66a7:	48 3b c8             	cmp    rcx,rax
+6314-    66aa:	48 8b ce             	mov    rcx,rsi
+6315-    66ad:	0f 85 60 01 00 00    	jne    0x6813
+6316-    66b3:	e8 ec b6 ff ff       	call   0x1da4
+6317-    66b8:	48 8b 35 61 1b 01 00 	mov    rsi,QWORD PTR [rip+0x11b61]        # 0x18220
+6318-    66bf:	48 8d 4c 24 30       	lea    rcx,[rsp+0x30]
+6319:    66c4:	4c 89 35 3d 18 01 00 	mov    QWORD PTR [rip+0x1183d],r14        # 0x17f08
+6320-    66cb:	4c 89 25 46 18 01 00 	mov    QWORD PTR [rip+0x11846],r12        # 0x17f18
+6321-    66d2:	44 8a 4e 38          	mov    r9b,BYTE PTR [rsi+0x38]
+6322-    66d6:	4c 8d 76 3c          	lea    r14,[rsi+0x3c]
+6323-    66da:	45 8b 06             	mov    r8d,DWORD PTR [r14]
+6324-    66dd:	48 8b 56 08          	mov    rdx,QWORD PTR [rsi+0x8]
+6325-    66e1:	e8 7e f7 ff ff       	call   0x5e64
+6326-    66e6:	48 85 c0             	test   rax,rax
+6327-    66e9:	0f 88 3f 01 00 00    	js     0x682e
+6328-    66ef:	4c 8b 46 08          	mov    r8,QWORD PTR [rsi+0x8]
+6329-    66f3:	48 8b 16             	mov    rdx,QWORD PTR [rsi]
+6330-    66f6:	48 8b 4c 24 30       	mov    rcx,QWORD PTR [rsp+0x30]
+6331-    66fb:	e8 f0 9c 00 00       	call   0x103f0
+--
 6525-    69fe:	48 85 c9             	test   rcx,rcx
 6526-    6a01:	0f 84 a6 00 00 00    	je     0x6aad
 6527-    6a07:	0f 28 05 a2 c2 00 00 	movaps xmm0,XMMWORD PTR [rip+0xc2a2]        # 0x12cb0
@@ -76,24 +457,34 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 6530-    6a1c:	00 
 6531-    6a1d:	4c 8b 45 af          	mov    r8,QWORD PTR [rbp-0x51]
 6532-    6a21:	48 8b 55 a7          	mov    rdx,QWORD PTR [rbp-0x59]
-6533-    6a25:	0f 11 05 94 14 01 00 	movups XMMWORD PTR [rip+0x11494],xmm0        # 0x17ec0
+6533:    6a25:	0f 11 05 94 14 01 00 	movups XMMWORD PTR [rip+0x11494],xmm0        # 0x17ec0
 6534:    6a2c:	48 89 0d ed 14 01 00 	mov    QWORD PTR [rip+0x114ed],rcx        # 0x17f20
 6535-    6a33:	48 8d 4d e3          	lea    rcx,[rbp-0x1d]
 6536-    6a37:	0f 28 05 92 c2 00 00 	movaps xmm0,XMMWORD PTR [rip+0xc292]        # 0x12cd0
-6537-    6a3e:	0f 11 0d 8b 14 01 00 	movups XMMWORD PTR [rip+0x1148b],xmm1        # 0x17ed0
+6537:    6a3e:	0f 11 0d 8b 14 01 00 	movups XMMWORD PTR [rip+0x1148b],xmm1        # 0x17ed0
 6538-    6a45:	41 c1 e9 03          	shr    r9d,0x3
 6539-    6a49:	0f 28 0d 90 c2 00 00 	movaps xmm1,XMMWORD PTR [rip+0xc290]        # 0x12ce0
 6540-    6a50:	41 83 e1 01          	and    r9d,0x1
-6541-    6a54:	0f 11 05 85 14 01 00 	movups XMMWORD PTR [rip+0x11485],xmm0        # 0x17ee0
+6541:    6a54:	0f 11 05 85 14 01 00 	movups XMMWORD PTR [rip+0x11485],xmm0        # 0x17ee0
 6542-    6a5b:	48 89 4c 24 20       	mov    QWORD PTR [rsp+0x20],rcx
 6543-    6a60:	0f 28 05 89 c2 00 00 	movaps xmm0,XMMWORD PTR [rip+0xc289]        # 0x12cf0
-6544-    6a67:	0f 11 05 92 14 01 00 	movups XMMWORD PTR [rip+0x11492],xmm0        # 0x17f00
-6545-    6a6e:	48 89 35 93 14 01 00 	mov    QWORD PTR [rip+0x11493],rsi        # 0x17f08
-6546-    6a75:	48 8d 35 44 14 01 00 	lea    rsi,[rip+0x11444]        # 0x17ec0
-6547-    6a7c:	0f 11 0d 6d 14 01 00 	movups XMMWORD PTR [rip+0x1146d],xmm1        # 0x17ef0
+6544:    6a67:	0f 11 05 92 14 01 00 	movups XMMWORD PTR [rip+0x11492],xmm0        # 0x17f00
+6545:    6a6e:	48 89 35 93 14 01 00 	mov    QWORD PTR [rip+0x11493],rsi        # 0x17f08
+6546:    6a75:	48 8d 35 44 14 01 00 	lea    rsi,[rip+0x11444]        # 0x17ec0
+6547:    6a7c:	0f 11 0d 6d 14 01 00 	movups XMMWORD PTR [rip+0x1146d],xmm1        # 0x17ef0
 6548-    6a83:	48 8b ce             	mov    rcx,rsi
 6549-    6a86:	0f 28 0d 73 c2 00 00 	movaps xmm1,XMMWORD PTR [rip+0xc273]        # 0x12d00
-========== References to state object 0x18220 ==========
+6550-    6a8d:	0f 11 0d 7c 14 01 00 	movups XMMWORD PTR [rip+0x1147c],xmm1        # 0x17f10
+6551-    6a94:	48 89 3d 7d 14 01 00 	mov    QWORD PTR [rip+0x1147d],rdi        # 0x17f18
+6552-    6a9b:	e8 54 b8 ff ff       	call   0x22f4
+6553-    6aa0:	48 8b f8             	mov    rdi,rax
+6554-    6aa3:	48 85 c0             	test   rax,rax
+6555-    6aa6:	79 29                	jns    0x6ad1
+6556-    6aa8:	e9 b3 00 00 00       	jmp    0x6b60
+6557-    6aad:	48 b8 0e 00 00 00 00 	movabs rax,0x800000000000000e
+6558-    6ab4:	00 00 80 
+6559-    6ab7:	e9 a4 00 00 00       	jmp    0x6b60
+========== References to current-record globals ==========
 583-    1729:	5b                   	pop    rbx
 584-    172a:	5d                   	pop    rbp
 585-    172b:	e9 d0 8f 00 00       	jmp    0xa700
@@ -101,32 +492,60 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 587-    1732:	48 83 ec 20          	sub    rsp,0x20
 588:    1736:	4c 8b 0d e3 6a 01 00 	mov    r9,QWORD PTR [rip+0x16ae3]        # 0x18220
 589-    173d:	8a da                	mov    bl,dl
-590-    173f:	4c 8b 15 0a 6b 01 00 	mov    r10,QWORD PTR [rip+0x16b0a]        # 0x18250
+590:    173f:	4c 8b 15 0a 6b 01 00 	mov    r10,QWORD PTR [rip+0x16b0a]        # 0x18250
 591-    1746:	4d 3b 51 08          	cmp    r10,QWORD PTR [r9+0x8]
 592-    174a:	75 79                	jne    0x17c5
-593-    174c:	48 8b 05 d5 6a 01 00 	mov    rax,QWORD PTR [rip+0x16ad5]        # 0x18228
-594-    1753:	4c 8b 05 0e 6b 01 00 	mov    r8,QWORD PTR [rip+0x16b0e]        # 0x18268
+593:    174c:	48 8b 05 d5 6a 01 00 	mov    rax,QWORD PTR [rip+0x16ad5]        # 0x18228
+594:    1753:	4c 8b 05 0e 6b 01 00 	mov    r8,QWORD PTR [rip+0x16b0e]        # 0x18268
 595-    175a:	4c 3b 40 08          	cmp    r8,QWORD PTR [rax+0x8]
 596-    175e:	75 65                	jne    0x17c5
 597-    1760:	41 8b 41 3c          	mov    eax,DWORD PTR [r9+0x3c]
-598-    1764:	39 05 ee 6a 01 00    	cmp    DWORD PTR [rip+0x16aee],eax        # 0x18258
---
+598:    1764:	39 05 ee 6a 01 00    	cmp    DWORD PTR [rip+0x16aee],eax        # 0x18258
+599-    176a:	75 59                	jne    0x17c5
+600-    176c:	84 c9                	test   cl,cl
 601-    176e:	74 2b                	je     0x179b
-602-    1770:	48 8b 05 c9 6a 01 00 	mov    rax,QWORD PTR [rip+0x16ac9]        # 0x18240
+602:    1770:	48 8b 05 c9 6a 01 00 	mov    rax,QWORD PTR [rip+0x16ac9]        # 0x18240
 603-    1777:	4d 8b c2             	mov    r8,r10
-604-    177a:	48 8b 0d c7 6a 01 00 	mov    rcx,QWORD PTR [rip+0x16ac7]        # 0x18248
+604:    177a:	48 8b 0d c7 6a 01 00 	mov    rcx,QWORD PTR [rip+0x16ac7]        # 0x18248
 605-    1781:	80 48 01 01          	or     BYTE PTR [rax+0x1],0x1
 606:    1785:	48 8b 15 94 6a 01 00 	mov    rdx,QWORD PTR [rip+0x16a94]        # 0x18220
 607-    178c:	48 8b 12             	mov    rdx,QWORD PTR [rdx]
 608-    178f:	e8 5c ec 00 00       	call   0x103f0
-609-    1794:	4c 8b 05 cd 6a 01 00 	mov    r8,QWORD PTR [rip+0x16acd]        # 0x18268
+609:    1794:	4c 8b 05 cd 6a 01 00 	mov    r8,QWORD PTR [rip+0x16acd]        # 0x18268
 610-    179b:	84 db                	test   bl,bl
 611-    179d:	74 37                	je     0x17d6
-612-    179f:	48 8b 05 9a 6a 01 00 	mov    rax,QWORD PTR [rip+0x16a9a]        # 0x18240
+612:    179f:	48 8b 05 9a 6a 01 00 	mov    rax,QWORD PTR [rip+0x16a9a]        # 0x18240
 613-    17a6:	48 8b 0d b3 6a 01 00 	mov    rcx,QWORD PTR [rip+0x16ab3]        # 0x18260
 614-    17ad:	80 48 01 02          	or     BYTE PTR [rax+0x1],0x2
-615-    17b1:	48 8b 15 70 6a 01 00 	mov    rdx,QWORD PTR [rip+0x16a70]        # 0x18228
+615:    17b1:	48 8b 15 70 6a 01 00 	mov    rdx,QWORD PTR [rip+0x16a70]        # 0x18228
 616-    17b8:	48 8b 12             	mov    rdx,QWORD PTR [rdx]
+617-    17bb:	48 83 c4 20          	add    rsp,0x20
+618-    17bf:	5b                   	pop    rbx
+619-    17c0:	e9 2b ec 00 00       	jmp    0x103f0
+620:    17c5:	48 8b 05 74 6a 01 00 	mov    rax,QWORD PTR [rip+0x16a74]        # 0x18240
+621-    17cc:	c6 05 6d 20 01 00 01 	mov    BYTE PTR [rip+0x1206d],0x1        # 0x13840
+622-    17d3:	c6 00 01             	mov    BYTE PTR [rax],0x1
+623-    17d6:	48 83 c4 20          	add    rsp,0x20
+624-    17da:	5b                   	pop    rbx
+625-    17db:	c3                   	ret
+626-    17dc:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+627-    17e1:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
+628-    17e6:	57                   	push   rdi
+--
+636-    1803:	48 8b d8             	mov    rbx,rax
+637-    1806:	48 85 c0             	test   rax,rax
+638-    1809:	78 52                	js     0x185d
+639-    180b:	44 38 15 2e 20 01 00 	cmp    BYTE PTR [rip+0x1202e],r10b        # 0x13840
+640-    1812:	75 49                	jne    0x185d
+641:    1814:	48 8b 0d 25 6a 01 00 	mov    rcx,QWORD PTR [rip+0x16a25]        # 0x18240
+642-    181b:	44 38 11             	cmp    BYTE PTR [rcx],r10b
+643-    181e:	74 09                	je     0x1829
+644-    1820:	c6 05 19 20 01 00 01 	mov    BYTE PTR [rip+0x12019],0x1        # 0x13840
+645-    1827:	eb 34                	jmp    0x185d
+646-    1829:	41 8a d2             	mov    dl,r10b
+647-    182c:	40 f6 c7 40          	test   dil,0x40
+648-    1830:	75 05                	jne    0x1837
+649-    1832:	48 85 f6             	test   rsi,rsi
 --
 737-    199d:	0f 88 b8 01 00 00    	js     0x1b5b
 738-    19a3:	80 7d f8 00          	cmp    BYTE PTR [rbp-0x8],0x0
@@ -138,13 +557,32 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 744-    19bf:	e8 d8 2d 00 00       	call   0x479c
 745-    19c4:	48 8b 4d e0          	mov    rcx,QWORD PTR [rbp-0x20]
 746-    19c8:	48 8b 45 f0          	mov    rax,QWORD PTR [rbp-0x10]
-747-    19cc:	48 89 05 6d 68 01 00 	mov    QWORD PTR [rip+0x1686d],rax        # 0x18240
+747:    19cc:	48 89 05 6d 68 01 00 	mov    QWORD PTR [rip+0x1686d],rax        # 0x18240
 748-    19d3:	48 8b 91 e0 02 00 00 	mov    rdx,QWORD PTR [rcx+0x2e0]
 749-    19da:	48 8b 02             	mov    rax,QWORD PTR [rdx]
-750-    19dd:	48 89 05 64 68 01 00 	mov    QWORD PTR [rip+0x16864],rax        # 0x18248
+750:    19dd:	48 89 05 64 68 01 00 	mov    QWORD PTR [rip+0x16864],rax        # 0x18248
 751-    19e4:	48 8b 42 08          	mov    rax,QWORD PTR [rdx+0x8]
-752-    19e8:	48 89 05 61 68 01 00 	mov    QWORD PTR [rip+0x16861],rax        # 0x18250
---
+752:    19e8:	48 89 05 61 68 01 00 	mov    QWORD PTR [rip+0x16861],rax        # 0x18250
+753-    19ef:	48 8b 81 e8 02 00 00 	mov    rax,QWORD PTR [rcx+0x2e8]
+754-    19f6:	48 8b 48 08          	mov    rcx,QWORD PTR [rax+0x8]
+755-    19fa:	4c 8b 08             	mov    r9,QWORD PTR [rax]
+756-    19fd:	8b 42 3c             	mov    eax,DWORD PTR [rdx+0x3c]
+757:    1a00:	89 05 52 68 01 00    	mov    DWORD PTR [rip+0x16852],eax        # 0x18258
+758:    1a06:	48 8b 05 1b 68 01 00 	mov    rax,QWORD PTR [rip+0x1681b]        # 0x18228
+759-    1a0d:	4c 89 0d 4c 68 01 00 	mov    QWORD PTR [rip+0x1684c],r9        # 0x18260
+760:    1a14:	48 89 0d 4d 68 01 00 	mov    QWORD PTR [rip+0x1684d],rcx        # 0x18268
+761-    1a1b:	4c 8b 40 08          	mov    r8,QWORD PTR [rax+0x8]
+762-    1a1f:	4c 3b c1             	cmp    r8,rcx
+763-    1a22:	74 0f                	je     0x1a33
+764-    1a24:	48 b8 02 00 00 00 00 	movabs rax,0x8000000000000002
+765-    1a2b:	00 00 80 
+766-    1a2e:	e9 28 01 00 00       	jmp    0x1b5b
+767-    1a33:	48 8b 08             	mov    rcx,QWORD PTR [rax]
+768-    1a36:	49 8b d1             	mov    rdx,r9
+769-    1a39:	e8 b2 e9 00 00       	call   0x103f0
+770:    1a3e:	48 8b 1d e3 67 01 00 	mov    rbx,QWORD PTR [rip+0x167e3]        # 0x18228
+771-    1a45:	48 8b cb             	mov    rcx,rbx
+772-    1a48:	e8 53 67 00 00       	call   0x81a0
 773-    1a4d:	48 8b cb             	mov    rcx,rbx
 774-    1a50:	e8 87 44 00 00       	call   0x5edc
 775-    1a55:	f6 05 e4 64 01 00 08 	test   BYTE PTR [rip+0x164e4],0x8        # 0x17f40
@@ -167,8 +605,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 792-    1aa1:	e8 06 10 00 00       	call   0x2aac
 793-    1aa6:	48 83 64 24 20 00    	and    QWORD PTR [rsp+0x20],0x0
 794-    1aac:	48 8d 15 fd f6 00 00 	lea    rdx,[rip+0xf6fd]        # 0x111b0
-795-    1ab3:	45 33 c9             	xor    r9d,r9d
-796-    1ab6:	48 8d 0d 2b 0a 01 00 	lea    rcx,[rip+0x10a2b]        # 0x124e8
 --
 4295-    48fb:	44 88 7c 24 20       	mov    BYTE PTR [rsp+0x20],r15b
 4296-    4900:	ff 57 28             	call   QWORD PTR [rdi+0x28]
@@ -184,8 +620,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 4306-    492a:	48 8b 6c 24 58       	mov    rbp,QWORD PTR [rsp+0x58]
 4307-    492f:	48 8b 74 24 60       	mov    rsi,QWORD PTR [rsp+0x60]
 4308-    4934:	48 83 c4 30          	add    rsp,0x30
-4309-    4938:	41 5f                	pop    r15
-4310-    493a:	41 5e                	pop    r14
 --
 4563-    4cd6:	4c 8b c8             	mov    r9,rax
 4564-    4cd9:	48 8b 4c 24 30       	mov    rcx,QWORD PTR [rsp+0x30]
@@ -201,8 +635,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 4574-    4d08:	48 1b c0             	sbb    rax,rax
 4575-    4d0b:	83 e0 02             	and    eax,0x2
 4576-    4d0e:	48 83 c0 03          	add    rax,0x3
-4577-    4d12:	eb 0a                	jmp    0x4d1e
-4578-    4d14:	48 b8 03 00 00 00 00 	movabs rax,0x8000000000000003
 --
 4841-    50c5:	89 75 c3             	mov    DWORD PTR [rbp-0x3d],esi
 4842-    50c8:	48 89 75 c7          	mov    QWORD PTR [rbp-0x39],rsi
@@ -218,13 +650,13 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 4852-    50f0:	48 b8 0e 00 00 00 00 	movabs rax,0x800000000000000e
 4853-    50f7:	00 00 80 
 4854-    50fa:	e9 28 02 00 00       	jmp    0x5327
-4855-    50ff:	4c 8b 75 8f          	mov    r14,QWORD PTR [rbp-0x71]
-4856-    5103:	48 8b cf             	mov    rcx,rdi
 --
+5082-    544a:	f7 46 06 00 00 00 01 	test   DWORD PTR [rsi+0x6],0x1000000
+5083-    5451:	0f 84 46 06 00 00    	je     0x5a9d
 5084-    5457:	48 8b 7c 24 68       	mov    rdi,QWORD PTR [rsp+0x68]
 5085-    545c:	41 f6 c6 02          	test   r14b,0x2
 5086-    5460:	74 1c                	je     0x547e
-5087-    5462:	48 8b 05 bf 2d 01 00 	mov    rax,QWORD PTR [rip+0x12dbf]        # 0x18228
+5087:    5462:	48 8b 05 bf 2d 01 00 	mov    rax,QWORD PTR [rip+0x12dbf]        # 0x18228
 5088-    5469:	41 f6 c6 01          	test   r14b,0x1
 5089:    546d:	48 0f 45 05 ab 2d 01 	cmovne rax,QWORD PTR [rip+0x12dab]        # 0x18220
 5090-    5474:	00 
@@ -235,13 +667,13 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 5095-    5485:	48 8b ce             	mov    rcx,rsi
 5096-    5488:	e8 bf d9 ff ff       	call   0x2e4c
 5097-    548d:	48 8b 55 80          	mov    rdx,QWORD PTR [rbp-0x80]
-5098-    5491:	4c 8d 44 24 60       	lea    r8,[rsp+0x60]
-5099-    5496:	48 8b 4d a0          	mov    rcx,QWORD PTR [rbp-0x60]
 --
+5118-    54dd:	e8 a2 22 00 00       	call   0x7784
+5119-    54e2:	48 89 44 24 70       	mov    QWORD PTR [rsp+0x70],rax
 5120-    54e7:	eb 0a                	jmp    0x54f3
 5121-    54e9:	48 89 7c 24 60       	mov    QWORD PTR [rsp+0x60],rdi
 5122-    54ee:	48 89 7c 24 70       	mov    QWORD PTR [rsp+0x70],rdi
-5123-    54f3:	48 8b 3d 2e 2d 01 00 	mov    rdi,QWORD PTR [rip+0x12d2e]        # 0x18228
+5123:    54f3:	48 8b 3d 2e 2d 01 00 	mov    rdi,QWORD PTR [rip+0x12d2e]        # 0x18228
 5124-    54fa:	41 f6 c6 01          	test   r14b,0x1
 5125:    54fe:	48 0f 45 3d 1a 2d 01 	cmovne rdi,QWORD PTR [rip+0x12d1a]        # 0x18220
 5126-    5505:	00 
@@ -252,8 +684,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 5131-    5517:	e8 7c f6 ff ff       	call   0x4b98
 5132-    551c:	48 85 c0             	test   rax,rax
 5133-    551f:	0f 88 82 05 00 00    	js     0x5aa7
-5134-    5525:	74 0e                	je     0x5535
-5135-    5527:	ff c3                	inc    ebx
 --
 5881-    5fd3:	48 8d 05 66 cd 00 00 	lea    rax,[rip+0xcd66]        # 0x12d40
 5882-    5fda:	49 83 63 e8 00       	and    QWORD PTR [r11-0x18],0x0
@@ -269,8 +699,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 5892-    6004:	74 64                	je     0x606a
 5893-    6006:	48 8d 0c f6          	lea    rcx,[rsi+rsi*8]
 5894-    600a:	48 8d 05 3f 1f 01 00 	lea    rax,[rip+0x11f3f]        # 0x17f50
-5895-    6011:	48 8d 3c c8          	lea    rdi,[rax+rcx*8]
-5896-    6015:	80 7f 38 07          	cmp    BYTE PTR [rdi+0x38],0x7
 --
 5962-    6119:	f2 0f 11 44 cb 50    	movsd  QWORD PTR [rbx+rcx*8+0x50],xmm0
 5963-    611f:	f6 05 1a 1e 01 00 01 	test   BYTE PTR [rip+0x11e1a],0x1        # 0x17f40
@@ -286,8 +714,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 5973-    614d:	89 0d f1 1d 01 00    	mov    DWORD PTR [rip+0x11df1],ecx        # 0x17f44
 5974-    6153:	8b c1                	mov    eax,ecx
 5975-    6155:	48 8d 0c cd 02 00 00 	lea    rcx,[rcx*8+0x2]
-5976-    615c:	00 
-5977-    615d:	48 03 c8             	add    rcx,rax
 --
 6008-    61e3:	f2 0f 11 44 cb 50    	movsd  QWORD PTR [rbx+rcx*8+0x50],xmm0
 6009-    61e9:	8b 05 55 1d 01 00    	mov    eax,DWORD PTR [rip+0x11d55]        # 0x17f44
@@ -306,13 +732,13 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 6022-    6224:	4c 8b dc             	mov    r11,rsp
 6023-    6227:	49 89 5b 08          	mov    QWORD PTR [r11+0x8],rbx
 6024-    622b:	49 89 6b 10          	mov    QWORD PTR [r11+0x10],rbp
-6025-    622f:	49 89 73 18          	mov    QWORD PTR [r11+0x18],rsi
-6026-    6233:	49 89 7b 20          	mov    QWORD PTR [r11+0x20],rdi
 --
+6046-    6280:	0f 84 92 00 00 00    	je     0x6318
+6047-    6286:	4d 85 c9             	test   r9,r9
 6048-    6289:	0f 84 89 00 00 00    	je     0x6318
 6049-    628f:	f6 c1 01             	test   cl,0x1
 6050-    6292:	49 89 5b 98          	mov    QWORD PTR [r11-0x68],rbx
-6051-    6296:	48 8b 0d 8b 1f 01 00 	mov    rcx,QWORD PTR [rip+0x11f8b]        # 0x18228
+6051:    6296:	48 8b 0d 8b 1f 01 00 	mov    rcx,QWORD PTR [rip+0x11f8b]        # 0x18228
 6052-    629d:	4d 8d 4b a8          	lea    r9,[r11-0x58]
 6053:    62a1:	48 0f 45 0d 77 1f 01 	cmovne rcx,QWORD PTR [rip+0x11f77]        # 0x18220
 6054-    62a8:	00 
@@ -323,8 +749,6 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 6059-    62b6:	e8 fd df ff ff       	call   0x42b8
 6060-    62bb:	48 8b 4c 24 30       	mov    rcx,QWORD PTR [rsp+0x30]
 6061-    62c0:	4c 8b c8             	mov    r9,rax
-6062-    62c3:	48 85 c0             	test   rax,rax
-6063-    62c6:	79 0f                	jns    0x62d7
 --
 6102-    6353:	4c 8b d2             	mov    r10,rdx
 6103-    6356:	48 85 d2             	test   rdx,rdx
@@ -340,65 +764,24 @@ objdump -s --start-address=0x18220 --stop-address=0x18280 "$F"
 6113-    6380:	00 00 80 
 6114-    6383:	e9 c0 00 00 00       	jmp    0x6448
 6115-    6388:	49 8b ca             	mov    rcx,r10
-6116-    638b:	e8 78 21 00 00       	call   0x8508
-6117-    6390:	85 c0                	test   eax,eax
 --
 6144-    640e:	e8 35 dd ff ff       	call   0x4148
-========== References to identifier 0x113F0 ==========
-6291-    664b:	e8 b8 1e 00 00       	call   0x8508
-6292-    6650:	85 c0                	test   eax,eax
-6293-    6652:	0f 84 b8 01 00 00    	je     0x6810
-6294-    6658:	44 8b f8             	mov    r15d,eax
-6295-    665b:	49 8d 2c 37          	lea    rbp,[r15+rsi*1]
-6296-    665f:	80 7d 12 01          	cmp    BYTE PTR [rbp+0x12],0x1
-6297-    6663:	0f 85 a7 01 00 00    	jne    0x6810
-6298-    6669:	41 b8 10 00 00 00    	mov    r8d,0x10
-6299:    666f:	48 8d 15 7a ad 00 00 	lea    rdx,[rip+0xad7a]        # 0x113f0
-6300-    6676:	48 8b cd             	mov    rcx,rbp
-6301-    6679:	e8 9e 41 00 00       	call   0xa81c
-6302-    667e:	48 85 c0             	test   rax,rax
-6303-    6681:	0f 85 89 01 00 00    	jne    0x6810
-6304-    6687:	0f b6 45 15          	movzx  eax,BYTE PTR [rbp+0x15]
-6305-    668b:	0f b6 4d 16          	movzx  ecx,BYTE PTR [rbp+0x16]
-6306-    668f:	48 c1 e1 08          	shl    rcx,0x8
-6307-    6693:	48 0b c8             	or     rcx,rax
-6308-    6696:	0f b6 45 14          	movzx  eax,BYTE PTR [rbp+0x14]
-6309-    669a:	48 c1 e1 08          	shl    rcx,0x8
-6310-    669e:	48 0b c8             	or     rcx,rax
-6311-    66a1:	48 8b c3             	mov    rax,rbx
-========== Data at 0x113F0 ==========
-objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-Содержимое раздела .data:
- 113f0 a3b9f5ce 6d477f49 9fdce981 43e0422c  ....mG.I....C.B,
- 11400 cf3c98bb 1d15e140 a07b4a17 be168292  .<.....@.{J.....
- 11410 e03e0000 00000000 00000000 00000000  .>..............
-========== Data at 0x17F00 ==========
-objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-Содержимое раздела .data:
- 17f00 00000000 00000000 00000000 00000000  ................
- 17f10 00000000 00000000 00000000 00000000  ................
- 17f20 00000000 00000000 00000000 00000000  ................
- 17f30 00000000 00000000 00000000 00000000  ................
- 17f40 00000000 00000000 00000000 00000000  ................
- 17f50 00000000 00000000 00000000 00000000  ................
-========== State object at 0x18220 ==========
-objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/230 NvramSmm/1 PE32 image section/body.bin:     формат файла pei-x86-64
-
-Содержимое раздела .data:
- 18220 00000000 00000000 00000000 00000000  ................
- 18230 00000000 00000000 00000000 00000000  ................
- 18240 00000000 00000000 00000000 00000000  ................
- 18250 00000000 00000000 00000000 00000000  ................
- 18260 00000000 00000000 00000000 00000000  ................
- 18270 00000000 00000000 00000000 00000000  ................
+6145-    6413:	48 85 c0             	test   rax,rax
+6146-    6416:	78 30                	js     0x6448
+6147-    6418:	84 db                	test   bl,bl
+6148-    641a:	74 2c                	je     0x6448
+6149:    641c:	48 8b 0d fd 1d 01 00 	mov    rcx,QWORD PTR [rip+0x11dfd]        # 0x18220
+6150-    6423:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+6151-    6428:	45 33 c0             	xor    r8d,r8d
+6152-    642b:	e8 6c e3 ff ff       	call   0x479c
+6153-    6430:	eb 16                	jmp    0x6448
+6154-    6432:	48 b8 0a 00 00 00 00 	movabs rax,0x800000000000000a
+6155-    6439:	00 00 80 
+6156-    643c:	eb 0a                	jmp    0x6448
+6157-    643e:	48 b8 02 00 00 00 00 	movabs rax,0x8000000000000002
+--
+6171-    646c:	41 54                	push   r12
+6172-    646e:	41 55                	push   r13
+6173-    6470:	41 56                	push   r14
+6174-    6472:	41 57                	push   r15
+6175-    6474:	48 81 ec 80 00 00 00 	sub    rsp,0x80

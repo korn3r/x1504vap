@@ -6549,3 +6549,59 @@ The upper-bank helper can address the physical index range containing 0xC2-0xC5,
 ### Updated priority
 
 CmosSmm is now the strongest remaining SMM candidate to investigate for the CmosPei pointer record because it has the matching CMOS access backend, including the upper-bank port pair. Next work should decode its descriptor tables and all call sites of the upper-bank helper, then determine whether selectors 0x42-0x45 are ever requested. Do not yet label CmosSmm a confirmed consumer.
+
+
+## CmosSmm descriptor-dispatch reconstruction (2026-12-29)
+
+The previous CmosSmm triage identified the CMOS port helpers. A second pass now establishes the descriptor-dispatch structure around them.
+
+### Context table setup
+
+At RVA 0x1DEC-0x1DFF, CmosSmm initialization:
+- loads the address of static table RVA 0x40A0,
+- stores it in context field +0x18A,
+- stores descriptor count 4 in context field +0x192.
+
+This is the table consumed by the generic dispatcher at RVA 0x1FC4.
+
+### Generic dispatcher at RVA 0x1FC4
+
+Static code establishes the following behavior:
+- input context is RCX, direction is EDX, logical selector is R8W, and byte pointer is R9;
+- it iterates descriptors starting at entry index 1, bounded by WORD count at context +0x192;
+- each descriptor has 16-byte stride;
+- fields used by the dispatcher:
+  - +0x00: first I/O port (WORD)
+  - +0x02: second I/O port (WORD)
+  - +0x04: first selector in range (WORD)
+  - +0x06: last selector in range (WORD)
+  - +0x08: optional callback pointer (QWORD)
+- if the selector falls in the descriptor range and callback is nonzero, dispatcher invokes it with the context, direction, selector and byte pointer;
+- if callback is zero and the first port is nonzero, it performs direct OUT/IN using the two ports;
+- if no descriptor matches, returns EFI_NOT_FOUND.
+
+The callback path is explicit at 0x2077-0x2085; the direct port path is explicit at 0x2045-0x2072.
+
+### Upper CMOS-bank callback
+
+The helper begins at RVA 0x30E8 (not 0x3103; 0x3103 is the OUT instruction within it):
+- validates selector range 0x80-0xFF;
+- selects the index through port 0x72;
+- reads or writes data through port 0x73 depending on direction;
+- returns EFI_INVALID_PARAMETER for out-of-range selectors.
+
+The lower-bank helper begins at RVA 0x3381 and uses 0x70/0x71. The index-0x8D bit-7 reader begins at 0x33C4.
+
+### What remains unresolved
+
+The descriptor table's exact bytes at RVA 0x40A0 are not present in the committed objdump listing: the listing elides zero/data spans with `...`. Thus the count and table layout are confirmed, but the actual three active ranges, callback pointers and port pairs cannot yet be decoded from this text export.
+
+Consequently, the CmosSmm dispatcher is confirmed to support an upper-bank callback and can address the physical CMOS index range that includes 0xC2-0xC5, but this pass still does not prove that the configured descriptor table routes selectors 0x42-0x45 to that callback, or that any caller requests those selectors.
+
+### Required raw-data extraction
+
+The source module is available in the user's extraction tree at:
+
+`/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/262 CmosSmm/1 PE32 image section/body.bin`
+
+Dump RVA 0x40A0-0x40DF from this PE image to recover the four 16-byte descriptors. Use the actual section-aware output from objdump rather than treating RVA as a raw file offset.

@@ -5634,3 +5634,17 @@ This also corrects the interpretation of the earlier HOB-copy code: the HOB buil
 The remaining question about whether the HOB receives an external PPI instance or CmosPei's own fallback object is separate from this count correction. Both the current constructor and the earlier backup-image static table evidence must be interpreted with the correct field offsets. The constructor's exact stack dataflow is the decisive evidence for the current image.
 
 Evidence: current CmosPei disassembly `0xFFCF25E9–0xFFCF2641`; HOB copy at `0xFFCF244B–0xFFCF24C7`; descriptor lookup at `0xFFCF2D79–0xFFCF2DAE`; CmosDxe parser at RVA `0x636–0x6F6` and descriptor-table methods at RVA `0x143C` and `0x1A4C`.
+
+
+## GUID-HOB producer/consumer inventory (2026-12-28)
+
+The private GUID HOB `D5367802-B873-4C0F-B544-31B7CCF5C555` has two code-level roles in the indexed firmware artifacts:
+
+- CmosPei helper `0xFFCF23DD` constructs the GUID HOB through PEI Services `CreateHob` (slot +0x34), writes the GUID, and copies the four PPI-context tables and metadata.
+- FFS 447 CmosDxe routine RVA `0x583–0x717` scans the HOB list for this GUID and imports the matching payload. It does not create this GUID HOB; the inspected routine consumes the existing record.
+
+A repository code search for the GUID found the CmosPei producer disassembly and CmosDxe consumer disassembly, plus reports/indexes that document them. No second executable HOB producer was identified in the indexed artifacts. This is a bounded repository/index result; it does not rule out runtime construction or an image not represented in the current index.
+
+The count correction above is essential to interpreting this producer/consumer pair: CmosPei's +0x70 table count is 17, and the HOB copy therefore includes `0x1230–0x1233`. The unresolved variable is not whether these four selectors are in the fallback table—they are—but whether the upstream PPI instance located by CmosPei is the fallback instance or another implementation with its own context values.
+
+Evidence: CmosPei `0xFFCF23DD–0xFFCF24C7`; CmosDxe PE32 SHA-256 `210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`, RVA `0x583–0x717`.

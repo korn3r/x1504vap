@@ -8501,3 +8501,20 @@ Additional table fields written by selector callbacks:
 - Unknown: actual runtime 24-bit identifier on X1504VAP, which selector wins, and whether the methods commit data to persistent flash/NVRAM.
 
 Next: trace `0x4470`, `0x33C8`, `0x3430`, and the central MMIO transfer helper `0x4280` call sites to separate status/control policy from actual data-transfer semantics; then map the observed MMIO registers against a chipset programming reference.
+
+### Intel PCH SPI register-block identification (2026-12-29)
+
+The MMIO register layout can now be matched to the Intel PCH SPI host-controller register map:
+
+- `0xC00FD010` is the PCIe ECAM address for bus 0, device 31, function 5, offset `0x10`: `0xC0000000 + (31 << 15) + (5 << 12) + 0x10`. The code reads this DWORD and masks it with `0xFFFFF000` to obtain the SPI register-block base stored at `0x6200`.
+- Code accesses `SPIBAR+0x04`, `+0x06`, `+0x08`, and `+0x10`. Intel PCH SPI documentation identifies these offsets as HSFS (Hardware Sequencing Flash Status), HSFC (Hardware Sequencing Flash Control), FADDR (Flash Address), and FDATA0 (Flash Data 0), respectively. This exact offset sequence is strong evidence that the `0x6200` MMIO window is the PCH SPI host-controller register block.
+- The code polls bits `0x21` in the byte at `SPIBAR+0x04`, writes control words including `0x020D`, `0x0011`, `0x000F`, and `0x3F0B` to `SPIBAR+0x06`, writes address/length state at `SPIBAR+0x08`, and transfers data through `SPIBAR+0x10`.
+- Intel's register map describes HSFS at `+0x04`, HSFC at `+0x06`, FADDR at `+0x08`, and FDATA0 at `+0x10`. See Intel 9 Series PCH Datasheet, SPI register map: `https://www.intel.com/content/dam/www/public/us/en/documents/datasheets/9-series-chipset-pch-datasheet.pdf` (Section 21.1; pages 716 onward). The same register map is also visible in Intel C610/X99 PCH documentation.
+- This establishes a PCH SPI-controller register interface, not merely a generic MMIO block. It does not yet identify the exact PCH generation or prove the meaning of every control word. In particular, do not classify each `HSFC` value as read/program/erase until the target-generation field definitions and sequencing path are checked; the observed code uses multiple values and also has custom state handling.
+
+### Updated evidence classification
+
+- Confirmed (static, cross-checked against Intel register map): `0x6200` is used as an Intel PCH SPI host-controller register window, obtained from PCI configuration space at BDF `00:1F.5`, BAR offset `0x10`.
+- Confirmed (static): `SPIBAR+0x04/+0x06/+0x08/+0x10` are accessed in the pattern corresponding to HSFS/HSFC/FADDR/FDATA0.
+- Inferred: the common interface at `0x61A0` is a PCH SPI flash access implementation with controller/profile-specific parameters.
+- Unknown: exact flash opcode/cycle semantics for each control word, exact SPI controller generation, actual runtime flash ID/profile on this machine, and whether the NvramSmm path commits a persistent firmware-volume update.

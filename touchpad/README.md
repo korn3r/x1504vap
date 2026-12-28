@@ -1207,3 +1207,6 @@ The producer of ready status `0xC0000004` remains unknown: a literal search foun
 
 
 **EFI_STATUS correction (2026-12-29):** In NvramSmm method 0, status 0x8000000000000004 is EFI_BAD_BUFFER_SIZE and 0x800000000000000A is EFI_VOLUME_CORRUPTED. Earlier method-0 labels EFI_UNSUPPORTED / EFI_NOT_FOUND are retracted. Method 1's 0x8000000000000003 is EFI_UNSUPPORTED. [Correction](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#correction-efi-status-names-in-nvramsmm-method-0-2026-12-29).
+
+
+**NvramSmm FV processing path (2026-12-29):** Method `0x645C` in the installed NVRAM-update protocol validates address ranges, grows an SMM page-backed buffer, parses a UEFI Firmware Volume header, checks a following record and invokes an interface callback. Helper `0x8508` validates the `_FVH` signature, header length and optional extended-header size; helper `0x70D8` allocates `EfiRuntimeServicesData` pages through SMST `SmmAllocatePages`. The exact public method contract and whether this path commits persistent NVRAM remain unknown. [Detailed evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#nvramsmm-method-1-and-firmware-volume-parsing-helper-2026-12-29).

@@ -277,4 +277,4 @@ Full CmosDxe disassembly maps several context entries:
 - `+0x20 -> 0x1504`: builds a five-byte status structure. Bytes 0 and 2 are selector tags `0x0E` and `0x0D`; bytes 1 and 3 receive reads of those selectors; byte 4 contains status flags assembled from context state and, on one path, logical selectors `0x1230`, `0x1232`, `0x1233`, and `0x1231`.
 - AsusSetupReserveVariableItem calls interface method `+0x20` and tests bits `0x04` and `0x20` in output byte `+4). Exact semantic names for these bits remain unknown.
 
-The full method map and evidence boundaries are documented in [CmosDxe AMI CMOS Access interface method map](cmosdxe-ami-cmos-access-interface-method-map-2026-12-28.md).
+The full method map and evidence boundaries are documented in [CmosDxe AMI CMOS Access interface method map](cmosdxe-ami-cmos-interface-method-map-2026-12-28.md).

@@ -4862,3 +4862,34 @@ Instruction-level checks of the relevant callees:
 - Helper 0x43A0 uses DL, R8, R9, RAX and RCX for the 50-entry registry at RVA 0x28DE0; its body does not write R11.
 
 Therefore, in the inspected static call path, the initializer routines and their common registry helper do not overwrite R11 before 0x15BC. This confirms the observed assignment of base RVA 0x28F80 to global RVA 0x1E848, while avoiding the incorrect claim that R11 is ABI-nonvolatile. This is a static instruction-level conclusion; it does not establish runtime execution or rule out an uninspected asynchronous/exceptional path.
+
+
+### UsbRtSmm: first-pass semantics of class-dispatch slots +0x10 and +0x88 (2026-12-29)
+
+Source report: `touchpad/cmd-output.txt`; source PE SHA-256 remains `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+The class index is computed by the wrappers as `((device_type - 0x10) >> 4) & 3`. The current disassembly batch resolves the following function pointers from the four 0xC8-byte records:
+
+| Class index | Slot +0x10 | Slot +0x88 |
+|---:|---:|---:|
+| 0 | 0xE0B0 | 0xF544 |
+| 1 | 0x8368 | 0x9A20 |
+| 2 | 0x15F24 | 0x18488 |
+| 3 | 0x10BF8 | 0x145A0 |
+
+Observed behavior (function semantics remain unnamed):
+
+- Class 0, slot +0x10 (0xE0B0): validates the device/context through 0xCEC0, tests bits 0 and 4 in [device+0x58], calls helpers 0xE2C4 and 0x3E94, performs direct x86 port I/O using the 16-bit port at [device+0x18], polls status bit 0x20, writes command values 0x04 and 0, updates an array at [device+0x10], calls 0xFBBC, clears bit 0 of [device+0x58], and calls 0x30A8. This is a hardware-controller/port operation, but the controller type and semantic operation are not established by this function alone.
+- Class 1, slot +0x10 (0x8368): validates the context, iterates a per-device count at +0x28 and invokes 0x3E94 for entries; clears fields in an output buffer when its length permits; resets an indexed array; calls helper 0x4280 on several associated objects; invokes 0x4BA4 with mode 3; clears bit 0 of [device+0x58] and calls 0x30A8. This has teardown/cleanup characteristics.
+- Class 2, slot +0x10 (0x15F24): validates the device and a buffer range, checks global configuration bit 0x04000000 and device flag bit 0x20, then updates per-entry descriptor/configuration words (including setting bit 7 when a tested bit 2 is present), invokes 0xD014 and uses timed waits. The shown body is consistent with device configuration/descriptor mutation; exact protocol meaning is unknown.
+- Class 3, slot +0x10 (0x10BF8): validates the device, sets global byte [0x29420+0x5AD] during processing, iterates entries using a count at [context+0x60]+0x0F, modifies a descriptor/configuration field at an offset derived from [context+0x60]+0x28, and if bit 3 is set writes value 2. It builds a request with bytes/fields including 0x18 and 0x32, calls 0x110A0 and 0x11D94, clears the global busy byte, and performs further per-entry bit updates. This appears to be a device-specific configuration/request path; its exact meaning is unknown.
+
+Slot +0x88 handlers also perform structured state updates:
+- Class 0 (0xF544) follows validated pointers through [device+0x40] and nested +0x10/+0x1A links, then writes 0x08000000 into fields at +0x10 and +0x04 of a nested object, clears a byte at +0x15 and resets fields at +0x24 and +0x04 of the parent object.
+- Class 1 (0x9A20) requires the first dword in a device buffer to satisfy `(value & 0xC0) == 0x80`, validates nested objects and pointers against the SMM allocation range, then rewires fields in the nested structures, sets a byte at +0x15, and clears bit 14 in another object.
+- Class 2 (0x18488) validates a device descriptor/configuration buffer, tests a bit in a dword derived from [device+0x4A], follows a nested pointer at [device+0x40], then writes 0x00080500 to a nested field at +0x6B and clears byte +0x59.
+- Class 3 (0x145A0) validates the device, tests bit 0 in a descriptor/configuration dword, follows [device+0x60] to nested controller state, sets bit 3 in a value derived from [nested+0xCC], writes that value at an offset derived from [nested+0x30] (0x38), and writes 0xFA0 to another descriptor/configuration field at an offset derived from the same nested structure.
+
+**Confirmed:** all four class records contain distinct implementations for these two dispatch slots; the routines manipulate device descriptors, nested runtime structures, controller state, and in one case perform direct port I/O. The class index is a four-way dispatch key, not yet a named USB device class.
+
+**Not established:** names for class indices 0–3; the semantic names of slots +0x10 and +0x88; whether the routines correspond to keyboard, pointer, touchpad, or other USB functions; and whether any of these operations are reached by the AMTLockUsbKBD EventGroup callback. The class-3 descriptor values and class-2 configuration changes require tracing their callers and surrounding descriptor construction before assigning protocol-level meaning.

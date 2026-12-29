@@ -4120,3 +4120,42 @@ The main wrapper's previously inspected `SignalEvent` at `0x23F6` likewise signa
 - **Not established:** that any of the listed modules triggers WdtDxe callback `0x5BC`.
 
 Next step: enumerate every `CreateEventEx` callsite in the full firmware image set and decode its EventGroup GUID, then cross-reference all event handles passed to `SignalEvent`. This is more reliable than expanding the candidate list by module names alone.
+
+
+
+### CreateEventEx callsite reconnaissance across archived PE objects (2026-12-29)
+
+A repository-wide GitHub code search for x64 indirect calls through Boot Services slot `+0x170` found additional archived PE objects containing callsites that match the `CreateEventEx` ABI. The first ten unique main-wrapper object hits were inspected around the call instruction. This is a reconnaissance sample, not yet a complete inventory of all 1,099 archived `disassembly.asm` files.
+
+For the inspected callsites, the code prepares the standard x64 UEFI `CreateEventEx` arguments:
+- `RCX = 0x200` (event type);
+- `RDX` = TPL value or expression;
+- `R8` = callback address;
+- `R9 = NULL`;
+- `[RSP+0x20]` = pointer to EventGroup GUID;
+- `[RSP+0x28]` = pointer to output event handle.
+
+The callsite's EventGroup GUID pointer can be identified statically, but the object archive's `disassembly.asm` contains the disassembled code and its `metadata.json` does not contain raw section bytes. Therefore the GUID value at the pointed-to data RVA cannot be decoded from these files alone. Do not infer the group from callback names or module names.
+
+| Module | Image SHA-256 | CreateEventEx call RVA | EventGroup GUID pointer RVA | Callback RVA |
+|---|---|---:|---:|---:|
+| SkipStoragePwdPrompt | `ce2e2e6495d7e7d212b3f54ddb64608f0d96d8005276c208e48d966a49a200ed` | `0x38A` | `0x500` | `0x470` |
+| AcpiDebugDxe | `7d6a90adbbbbbaea5db3549f540de4373439dcab1bc05d15b72b6f6cd38b547c` | `0x378` | `0x770` | `0x4A0` |
+| MeSmbiosDxe | `33e38b6d8500f9f3cd32fc7c8f038875bbe7dea083f9934353019d70f7b51b30` | `0x323` | `0x4C0` | `0x3F0` |
+| AmiSyncSetupData | `48abbcf1b21a277488f3b01f1607e4cace19362244bef1ba39c52b6efc785a04` | `0x3CC` | `0x690` | `0x3E0` |
+| CrbSmbiosDxe | `b03e002ea79bf0a3b0f2505585b5b9a2c9908f3da3cec0804d2e27fd2e2a5ea2` | `0x37B` | `0x530` | `0x450` |
+| WdtDxe | `b57b1e28c976c1592e915638cf980e34788674f85c93371584b98f9a88493d3e` | `0x4E4` | `0x780` | `0x5BC` |
+| AmiCspGlobalNvsDxe | `7c9670777247397bb6977711711a6b47d52b3a556688b652585709b44325e8d8` | `0x39E` | `0x950` | `0x4C4` |
+| AmtMacPassThrough | `c75bac8c20099e04e0cc10a52b70e5c0a354830e2f6843e4fc8deebb0cf4db76` | `0x3FB` | `0x860` | `0x528` |
+| ExportHiiDb | `65f411f07c25890c93a469369040e372fa661e8700b3d0dd59f32d0686b7b433` | `0x4CF` | `0x878` | `0x4DC` |
+| TmeInitDxe | `9f1825a07e06d612f1ea67a32d8babebafba010272071a285c5d96fd059e5c87` | `0x509` | `0x8A0` | `0x5F4` |
+
+The WdtDxe row reproduces the already-established target-group registration: EventGroup pointer RVA `0x780` resolves to `2A571201-4966-47F6-8B86-F31E41F32F10`. The other nine values remain **Unknown** until the corresponding raw PE data is inspected.
+
+#### Next required data pass
+
+Scan the extracted firmware image files for the exact in-memory GUID byte sequence:
+
+`01 12 57 2A 66 49 47 8B 86 F3 1E 41 F3 2F 10`
+
+For each match, record the containing PE/TE image path and file offset, then map it to its image RVA and inspect whether the reference is passed as the fifth `CreateEventEx` argument. A raw-byte hit alone establishes GUID presence, not event-group registration. The full firmware extraction is needed for this pass; the archived disassembly/metadata pair is insufficient to decode arbitrary data-section constants.

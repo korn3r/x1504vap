@@ -1027,3 +1027,39 @@ VendorTable pointer.
 
 **Unknown:** exact VendorTable record schema, whether the helper returns
 a record payload or status, and whether the lookup succeeds at runtime.
+
+
+### PlatformServiceRecord: Type-4 PSR VendorTable record lookup confirmed — 2026-12-29
+
+Function `0x3630` takes a pointer to a 16-byte GUID in RCX, preserves it
+in RBX, calls `0x35C4` to obtain the cached/found VendorTable pointer, and
+walks the variable-length records:
+
+- reads the 16-bit Type at record offset `+0`;
+- if Type is `0xFFFF`, terminates and returns NULL;
+- if Type is not 4, reads the 16-bit Length at `+2` and advances by Length;
+- for Type 4, compares QWORDs at record offsets `+8` and `+0x10`
+  against the two QWORDs of the GUID passed in RCX;
+- on mismatch, advances by Length and continues;
+- on match, returns the pointer to the matching record itself.
+
+The initializer at `0x43D` passes the address of GUID
+`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` (image offset `0x39B0`)
+to `0x3630`, tests the returned RAX, and enters its alternate path if
+the result is NULL.
+
+**Confirmed (static code):** PlatformServiceRecord looks up the
+ConfigurationTable entry identified by
+`7739F24C-93D7-11D4-9A3A-0090273FC14D`, obtains its VendorTable pointer,
+and searches that table for a Type-4 record whose embedded GUID is
+`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`. This independently corroborates
+the record lookup observed in the parent wrapper.
+
+**Caution:** the traversal has no visible NULL check on the VendorTable
+pointer before the first record dereference and no visible bounds check
+against a table length. The `0xFFFF` record terminator is the visible
+termination condition. Static code does not establish that the lookup
+succeeds on this machine at runtime.
+
+The initializer's subsequent handling of the matching record, including
+the PSR format-string call, remains under analysis.

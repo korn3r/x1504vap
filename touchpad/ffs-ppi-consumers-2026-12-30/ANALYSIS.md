@@ -1244,3 +1244,44 @@ Status:
   invokes `0x2EE9`; the runtime values and provenance of its arguments.
 - Do not interpret absence from the existing inventories as proof that
   no consumer exists.
+
+
+
+## Raw GUID scan result for the installed RstVmd PPI GUID (2026-12-30)
+
+The user's recursive byte scan searched for the UEFI-encoded byte sequence
+`FD 73 64 A1 74 D4 89 4C AE C7 90 B8 3C 73 86 09`.
+
+Observed results:
+- The sequence occurs in the RstVmdPeim PE32 body at raw offset
+  `0x17E3C`, as expected.
+- It also occurs in the same RstVmdPeim payload when viewed through
+  enclosing FV/body/unc_data extraction layers and in the backup FV.
+  These are duplicate representations of the same embedded module, not
+  independent consumers.
+- One additional executable-module hit is reported in
+  `14 -- FV_BB.dump/.../22 NvmeUnlockPei/1 TE image section/body.bin`
+  at file offset `0x28C0` (and its corresponding non-TE body at
+  `0x28EC`). The backup FV contains the same module and same hit.
+- The surrounding bytes in NvmeUnlockPei contain three adjacent
+  16-byte values: a preceding GUID-like value
+  `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF`, the target RstVmd PPI GUID,
+  and a following GUID-like value beginning
+  `BDFE3C2A-E827-0A4D-8B79-D688C2A3E1C0`.
+  This layout is consistent with a GUID array/table, but does not
+  establish that NvmeUnlockPei calls LocatePpi or invokes the interface.
+
+Interpretation:
+- Confirmed: NvmeUnlockPei contains the exact GUID bytes in its TE
+  image body.
+- Not confirmed: whether the occurrence is an active PPI dependency,
+  a lookup key, a generic GUID table entry, or unused data.
+- Not confirmed: any call to the RstVmd PPI or callback `0x2EE9`.
+- The enclosing FV hits and backup copy must not be counted as separate
+  consumers.
+
+Next analysis: map TE file offset `0x28C0` to its image RVA/VA using
+the TE header's `StrippedSize` and `ImageBase`, inspect the neighboring
+GUID table and its references, then identify code xrefs and any
+PEI-services `LocatePpi` call. Until those checks are done,
+NvmeUnlockPei is only a candidate GUID consumer.

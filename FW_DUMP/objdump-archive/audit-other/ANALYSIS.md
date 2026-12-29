@@ -807,3 +807,23 @@ The three GUIDs in this setup must remain distinct:
 - ConfigurationTable entry GUID: `7739F24C-93D7-11D4-9A3A-0090273FC14D`.
 - GUID matched inside the returned table's type-4 record: `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
 - Installed policy protocol GUID: `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`.
+
+
+
+### Clarification of the type-4 VendorTable record scan — 2026-12-29
+
+The follow-up output confirms the exact comparison performed by `0x4B9210` and clarifies the register values:
+
+- The two qwords loaded from `0x4B96D4` and `0x4B96DC` are the two halves of GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`; they are loaded as values, not pointers.
+- The helper returned by `0x4B93FC` is the base pointer used as the current VendorTable record pointer.
+- Each record begins with a 16-bit Type and 16-bit Length. The scan advances by the record's Length until it encounters Type `0xFFFF`.
+- For Type `4`, it compares the qword at record offset `+8` with the first GUID qword and the qword at `+0x10` with the second GUID qword. A match exits the scan; a mismatch continues to the next record.
+- If the VendorTable pointer is null, or the scan reaches the `0xFFFF` terminator without a matching type-4 record, the code enters the port-`0x1808` fallback path.
+
+The two calls to `0x4B93FC` in `0x4B9210` are consistent with an initial lookup followed by a cached lookup: the helper returns the cached pointer at `0x4B97AC` when non-null.
+
+**Correction / scope:** the strings `FORCED_NETWORK_FLAG` and `AUTOPILOT_MARKER` are adjacent in the static image after the GUID constants, but this record-scanning code does not reference those strings. Their adjacency does not establish that they are fields of the type-4 record or that the matched record controls those variables.
+
+**Observed:** a type-4 VendorTable record is searched by comparing its 16-byte value at offsets `+8` and `+0x10` with GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+
+**Unknown:** the record's formal schema and semantic meaning, whether a matching record is present at runtime, and the precise effect of the port-I/O fallback.

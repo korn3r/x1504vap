@@ -942,3 +942,48 @@ firmware boot path.
 3. Perform the same reference analysis for the ConfigurationTable GUID
    at `PsrSetup` image offset `0x5400`; do not infer publication from
    its presence alone.
+
+
+### Code references in the PlatformServiceRecord PE32+ image — 2026-12-29
+
+The extracted file is stored by UEFIExtract under a `PE32 image section`
+directory, but its PE optional-header Magic is `0x020B` (PE32+) and its
+machine type is AMD64. It is an EFI Boot Service Driver (Subsystem
+`0x0B`). The image's section table maps the relevant data offsets directly
+to the corresponding RVAs: `.data` has file offset and VMA `0x3840`.
+
+Disassembly of the 23,104-byte image found these direct code references:
+
+- At image offset/RVA `0x43D`, `lea rcx,[rip+0x356c]` resolves to
+  `0x39B0`, the data object containing
+  `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+- At image offset/RVA `0x84D`, `lea r8,[rip+0x316c]` resolves to
+  `0x39C0`, the UTF-16LE format string beginning
+  `PlatformServiceRecord_%04d-%02d-...`.
+- At image offset/RVA `0x35F9`, `mov r11,QWORD PTR [rip+0x310]`
+  resolves to `0x3910`, the data object containing
+  `7739F24C-93D7-11D4-9A3A-0090273FC14D`.
+
+These instructions establish code references to the GUID and PSR format
+string. The `lea` instructions establish that the addresses are formed
+for use by subsequent code; the purpose and called API cannot be assigned
+without the surrounding basic blocks and call targets. The `mov` at
+`0x35F9` loads a qword from the ConfigurationTable GUID data object;
+its semantic role is also unresolved.
+
+**Observed:** executable code in the `PlatformServiceRecord` PE32+ image
+references both GUID data objects and the PSR-named format string.
+
+**Inferred (strong):** the Type-4 GUID is used by this module's code, not
+merely present as an unrelated byte sequence. The module is therefore a
+high-priority candidate for the producer or consumer of the VendorTable
+record previously located by the wrapper.
+
+**Unknown:** whether the module installs the ConfigurationTable entry,
+constructs or reads the Type-4 record, and whether the string is used for
+a variable, file, record, or diagnostic name. No runtime execution or
+successful UEFI service call is established by these static references.
+
+Next inspection should include the complete basic blocks around
+`0x43D`, `0x84D`, and `0x35F9`, especially the subsequent call
+instructions and the function prologues/callers.

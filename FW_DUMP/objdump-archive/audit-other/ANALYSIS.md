@@ -6635,3 +6635,26 @@ Source: Uhcd full disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb307
 **Confirmed:** the descriptor used for inactive-record matching is obtained from the protocol opened with GUID RVA `0xEAD0` during Start; it is retained at `record+0x70`. Record reuse is therefore based on protocol-provided descriptor data, not solely on controller handle.
 
 **Unknown:** GUID identity/name at RVA `0xEAD0`; exact semantics and layout of the returned descriptor; whether its entries describe controller capabilities, topology, resources, or another property; and whether the same descriptor is returned across a Stop/Start cycle on this platform.
+
+
+### Correction: Uhcd Start compares EFI_DEVICE_PATH_PROTOCOL, not a private descriptor from PCI I/O (2026-12-29)
+
+Source: Uhcd full disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+The earlier section "Uhcd Start: provenance of the per-controller descriptor compared by 0x2C24" incorrectly attributed the saved comparison object to the protocol at RVA `0xEAD0`. Re-reading the complete Start argument setup corrects that interpretation:
+
+- GUID at RVA `0xEAD0` is `EFI_PCI_IO_PROTOCOL`, `4CF5B200-68B8-4CA5-9EEC-B23E3F50029A`. Start opens it on the controller using Boot Services `OpenProtocol` slot `+0x118`, then calls its method at interface offset `+0x70` (SetBarAttributes) and method at `+0x30` (Map). The Map call uses Operation=0, HostAddress=0, NumberOfBytes=0x40, with local output pointers for DeviceAddress and Mapping. This is separate from the record descriptor passed to the constructor.
+- GUID at RVA `0xEAC0` is `EFI_DEVICE_PATH_PROTOCOL`, `09576E91-6D3F-11D2-8E39-00A0C969723B`. Start opens this protocol on the same controller at RVA `0x20AE`; the returned interface pointer is saved in local `[RBP+0x7F]`.
+- Start passes that returned Device Path interface pointer as RDX to constructor `0x2C9C` at RVA `0x2156`.
+- Constructor `0x2C9C` retains this incoming pointer in R15 and stores it in the new record at `record+0x70` (RVA `0x2EE3`).
+- The registry matcher `0x2C24` compares `record+0x70` with the incoming Device Path pointer. Normalizer `0xDE30` walks the device-path node sequence to the terminal end-node bytes `0x7F,0xFF`; when normalized terminal information agrees, the helper performs a byte comparison over the normalized path length.
+- Raw GUID bytes at Uhcd RVA `0xEAC0` are `91 6e 57 09 3f 6d d2 11 8e 39 00 a0 c9 69 72 3b`; bytes at `0xEAD0` are `00 b2 f5 4c b8 68 a5 4c 9e ec b2 3e 3f 50 02 9a`.
+
+**Confirmed:** the descriptor retained at `record+0x70` and compared by `0x2C24` is the EFI Device Path interface opened using GUID `0xEAC0`, not a private descriptor returned by PCI I/O. The registry therefore distinguishes controller instances by Device Path (with the implementation's normalization/length comparison).
+
+**Correction to previous wording:** remove the claim that PCI I/O method `+0x30` returns the descriptor used for record matching. That call is a separate PCI I/O Map operation. GUID `0xEAD0` is standard PCI I/O, not an unknown ASUS protocol.
+
+#### Related AsusIoSecInterface hit
+
+- `touchpad/x1504-asus-iosec-3dda-detail.txt` records the same PCI I/O GUID bytes at raw offset `0x1960` in `AsusIoSecInterface` (source SHA-256 `7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1`).
+- At RVA `0x526`, the image passes that GUID to Boot Services `LocateHandleBuffer` slot `+0x138`, SearchType=2 (ByProtocol), then iterates the returned handles. This is consumer-side enumeration of EFI_PCI_IO_PROTOCOL, not evidence that AsusIoSecInterface installs/provides it.

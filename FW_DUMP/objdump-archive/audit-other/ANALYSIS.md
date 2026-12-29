@@ -5093,3 +5093,19 @@ The handler first extracts a four-byte value from the input using helper 0x19EFC
 **Confirmed:** the three non-stub dispatch handlers decode distinct stream record fields. Handler 1 is a four-byte field extractor with selector-to-offset mapping; handler 2 builds a bounded list of 16-bit values and supports inclusive ranges; handler 0 sets context flags, appends selected records, and has a narrowly defined identifier/value special case.
 
 **Not established:** names for the stream selectors, record fields, context flag bits, and callback-list entries; the external format of the byte stream; whether the 0x0C45:0x7603/0x7624 special case identifies a USB device, controller, or another protocol object; and whether any of these parser paths is reached by the AMTLockUsbKBD EventGroup callback. These remain static code observations, not runtime evidence.
+
+
+### UsbRtSmm: length-prefixed field extraction helper (2026-12-29)
+
+Review of helper RVA 0x19EFC in the UsbRtSmm PE (source SHA-256 `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`) establishes the following calling convention and behavior:
+
+- RCX points to an input field; RDX points to the destination buffer; R8D supplies the maximum copy length.
+- The helper reads the first input byte as the available payload length and clamps it to R8D.
+- It zeroes the destination for the full R8D length.
+- It copies the clamped number of bytes from input offset +4 to the destination.
+
+Thus, for fields consumed through this helper, the first four bytes form a header and payload begins at offset +4. The helper is used by stream handlers 0x1A0D4, 0x1A2E0, and 0x1A39C. This is a property of this extraction path; it does not establish that every object or every byte in the enclosing stream uses the same layout.
+
+**Confirmed:** bounded, zero-padded extraction from a length-prefixed field with a four-byte header.
+
+**Unknown:** meanings of the other three header bytes, whether the first byte is a byte count in all caller contexts, and the external producer/schema of these fields.

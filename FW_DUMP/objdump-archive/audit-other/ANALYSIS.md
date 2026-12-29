@@ -4806,7 +4806,7 @@ Helper 0x1D254 provides additional validation evidence. It selects or initialize
 
 The full disassembly shows that the global pointer at RVA 0x1E848 is initialized by the module's initialization routine at RVA 0x14F8.
 
-- At 0x150E, the routine loads the address 0x28F80 into nonvolatile register R11.
+- At 0x150E, the routine loads the address 0x28F80 into R11. R11 is volatile under the x64 ABI, so its value must be verified across the calls below rather than assumed preserved.
 - It conditionally calls initialization/configuration routines at 0xDD20, 0x59B4, 0x7FF0, 0x156AC and 0x104BC based on bits in the global flags at 0x29420+0x6C9.
 - At 0x15BC, it stores R11 into global RVA 0x1E848.
 - The same base pointer is also stored at RVA 0x28BE0 at 0x15D6. The code sets up additional global pointers around 0x28BE8, 0x28BF0 and 0x28C00.
@@ -4842,3 +4842,23 @@ The dump at RVA 0x28F80 is all zero in the on-disk PE. This is expected: initial
 **Conclusion:** the normal path uses a module-owned, runtime-populated four-class dispatch area at RVA 0x28F80, with 0xC8-byte records and class-dependent function-pointer slots. The separate helper 0x43A0 maintains a 50-entry pointer registry at RVA 0x28DE0. This clarifies the architecture but still does not identify the four class names or prove that any particular callback implements keyboard lock or touchpad control.
 
 **Unknown:** exact mapping of the four class indices to device classes; semantic names of individual callback slots; which configuration bits select each initializer at 0x14F8; and whether the default stubs represent unsupported operations, optional hooks, or intentionally empty callbacks.
+
+
+### UsbRtSmm: verify R11 preservation across dispatch-table initialization (2026-12-29)
+
+Correction to the preceding origin analysis: R11 is a volatile register under the x64 calling convention; it is not a nonvolatile register. The value-flow claim is nevertheless supported by inspection of the actual initialization callees, rather than by an ABI preservation guarantee.
+
+At initialization RVA 0x14F8:
+- 0x150E loads the table base RVA 0x28F80 into R11.
+- The conditional calls are 0xDD20 or 0x59B4, then 0x7FF0 or 0x59B4, then 0x156AC or 0x59B4, then 0x104BC or 0x59B4.
+- At 0x15BC, R11 is stored to global RVA 0x1E848.
+
+Instruction-level checks of the relevant callees:
+- 0xDD20 populates table slots and calls helper 0x43A0 three times. Its own code does not write R11.
+- 0x59B4 fills a record with default handler pointers and does not write R11.
+- 0x7FF0 populates a record and calls helper 0x43A0 four times. Its initializer body does not write R11.
+- 0x156AC populates a record and calls helper 0x43A0 twice. Its initializer body does not write R11.
+- 0x104BC populates a record and returns without writing R11.
+- Helper 0x43A0 uses DL, R8, R9, RAX and RCX for the 50-entry registry at RVA 0x28DE0; its body does not write R11.
+
+Therefore, in the inspected static call path, the initializer routines and their common registry helper do not overwrite R11 before 0x15BC. This confirms the observed assignment of base RVA 0x28F80 to global RVA 0x1E848, while avoiding the incorrect claim that R11 is ABI-nonvolatile. This is a static instruction-level conclusion; it does not establish runtime execution or rule out an uninspected asynchronous/exceptional path.

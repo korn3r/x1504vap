@@ -7065,3 +7065,45 @@ The previously enumerated PCIDATA record index 79 is at offset `0x6A97`; its byt
 The user's attempt to re-open the extracted payload using a `Path.rglob("9BEC.../body.bin")` pattern raised `StopIteration`; this is a path-pattern mismatch, not evidence that the file or data is absent. Previously recorded full extraction path and SHA-256 remain the authoritative locator:
 - `08 -- FV_MAIN_WRAPPER.dump/.../445 7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4/0 9BEC7109-6D7A-413A-8E4B-019CED0503E1/body.bin`
 - SHA-256 `bcef9ffab3a2677a84f37fe9b14e8e329226660dae919abcdfce9dc5243aa1ba`.
+
+
+### Correction: PCIDATA +0x3A is a post-match skip flag; xHCI slot 79 is eligible (2026-12-29)
+
+A closer reading of PciBus function `0x27F0` corrects any interpretation that `record[0x3A] & 1 == 0` disables a descriptor.
+
+#### Matching phase at PciBus 0x28D3–0x2940
+
+For each candidate record pointer in the list:
+- If `record[0x3B] & 1` is set, compare record +`0x09` with object +`0xDA`, then record +`0x0A` with object +`0xD9`.
+- If those match and object DWORD +`0xD0 == 1`, additionally compare record +`0x08` with object +`0xDB`.
+- If `record[0x3B] & 1` is clear, the code instead compares record +`0x09` with object +`0xDA` only.
+- Matching entries are passed to helper `0xC85C` and their indices are accumulated.
+
+The loop also checks `record[0x3B] & 0x20`; when set it copies record +`0x08` into object +`0x2FD`. It then writes object +`0xDB` into record +`0x08` for the matched candidate. These are runtime mutations in the selected table buffer; the static firmware payload dump remains unchanged.
+
+#### Selection phase at PciBus 0x298A–0x29D5
+
+The code iterates the accumulated matching indices and computes:
+`record = PCIDATA_base + 0x20 + index * 0x159`.
+
+It then tests `record[0x3A] & 1`:
+- bit set: advance to the next matched index;
+- bit clear: select this record, store its pointer at object +`0x300`, store the associated list value at object +`0x318`, and set object +`0x2FF` to 1.
+
+If no record passes this test, a fallback path at `0x29E5–0x2A04` stores the first matched record and its associated list value. Thus +`0x3A` is a post-match preference/skip flag, not a general validity bit.
+
+#### Consequence for xHCI slot 79
+
+The user-provided dump for PCIDATA index 79 (record offset `0x6A97`) shows:
+- +`0x08..0x0A`: `00 14 00` (runtime-correlated BDF `00:14.0`, Intel xHCI `8086:51ED`);
+- +`0x3A`: `00`;
+- +`0x3B`: `01`;
+- +`0x3D`: `20`.
+
+Therefore, if index 79 is in the matching-index list, its +`0x3A` bit 0 is clear and it is eligible for normal selection. The previous implication that +`0x3A=0` might cause the xHCI record to be discarded was incorrect.
+
+For this record, +`0x3B=0x01` makes the matcher require Device and Function equality; it additionally requires Bus equality only when object +`0xD0 == 1`. Its +`0x3B` bit 5 is clear, so the observed conditional copy of record +`0x08` into object +`0x2FD` is not taken for this record.
+
+**Confirmed:** the +`0x3A` bit is tested after the matching list is built; bit 1 skips that matched record during preferred selection, while bit 0 allows selection. Index 79 has bit 0 clear and is eligible if matched.
+
+**Unknown:** whether the particular object associated with the X1504VAP xHCI controller has +`0xD0 == 1`; whether its +`0xDA/+0xD9` values match `0x14/0`; whether index 79 enters the match list; and whether it is the first preferred record or a fallback. No runtime observation of object +`0x300` or the matching-index list is available yet.

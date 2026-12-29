@@ -394,27 +394,32 @@ The match-copy loop is visible at `0xFFA83831–0xFFA8384B`: it reads from the o
 This supersedes the earlier provisional statement that `0xFFA83034` initializes the context and `0xFFA837DB` was only suspected to be the decode core. The current trace establishes `0xFFA837DB` as the main symbol/output loop and identifies the Huffman and LZ-style components around it.
 
 
-## Decoder table parameters: strong Tiano-family identification
+## Decoder table parameters: EFI 1.1 variant identified
 
-Input: focused user-provided disassembly extract committed in `touchpad/cmd-output.txt`, covering `0xFFA83103`, `0xFFA8346D`, `0xFFA835AA`, and validation branches. Addresses are VMA values in the DxeIpl image; .text VMA is `0xFFA818F0`.
+Input: focused user-provided disassembly extract committed in `touchpad/cmd-output.txt`, plus cross-reference inspection of `DxeIpl-xref-check.asm`. Addresses are VMA values in the DxeIpl image; .text VMA is `0xFFA818F0`.
 
-The focused extract adds algorithm-specific structure beyond the generic Huffman/LZ observations:
+### Table structure
 
-- `0xFFA83103` counts code lengths indexed from 0 through `0x10`. Any input code length greater than 16 returns `0x0000FFFF`.
-- It computes canonical Huffman starting codes from the per-length counts, then constructs lookup entries. It checks that the code-space/count relationships are consistent; malformed or over-subscribed input takes the `0xFFFF` error return.
-- `0xFFA8346D` reads/expands the position-table code-length description into context data at `+0x1214), then builds the lookup table at `+0x3234` with maximum code length 8. The 19-entry position-code alphabet is consistent with the Tiano `NT` parameter; the `0x1F` value in this routine is a run/loop bound and should not itself be mistaken for the alphabet size. The distance decoder at `0xFFA833FB` subsequently consults this `+0x3234` table.
-- `0xFFA835AA` reads the main character/length code lengths into context data at `+0x1016`, with a maximum alphabet extent of `0x1FE` (510). It builds the main-symbol lookup table at `+0x1234` using a 9-bit lookup and calls `0xFFA83103` with maximum code length 12.
-- The 510-entry main Huffman alphabet agrees with the literal/match symbol split already traced in `0xFFA837DB`.
+- `0xFFA83103` constructs canonical Huffman lookup tables from code lengths. It rejects lengths above `0x10` (16), checks the code-space/count relationships, and returns `0x0000FFFF` on malformed table conditions.
+- `0xFFA8346D` is the code-length-description reader/table setup. The first call from `0xFFA83746` supplies an alphabet extent of `0x13` (19), code-length field width 5, and special index 3. It builds the temporary table used to decode the main code-length sequence.
+- `0xFFA835AA` reads the main character/length code-length sequence. It uses a 9-bit count field, has an alphabet extent of `0x1FE` (510), and builds the main-symbol lookup table at context offset `+0x1234`.
+- After that, `0xFFA8376F–0xFFA83773` passes the byte at context offset `+0x3434` as the code-length field width for a 31-entry position-code table, again using `0xFFA8346D`. The resulting position lookup table is at context offset `+0x3234` and is consumed by `0xFFA833FB`.
+- The decisive value is established at `0xFFA838DD`: `mov byte ptr [esi+0x3434],0x04`. The value is read at `0xFFA83765` and passed into the second `0xFFA8346D` call for the position-code table. Thus the position-set count field width is 4 bits, not 5.
 
-These constants are a strong structural match for the classic UEFI/Tiano compression format family: the characteristic 510-symbol main character/length alphabet, 19-symbol position-code alphabet, 9-bit main-symbol lookup, and 8-/12-bit maximum code lengths appear together in the decoder. This is substantially more specific than the generic observation of Huffman coding plus LZ-style matches.
+### EFI 1.1 versus Tiano
+
+The EDK II reference implementation explicitly distinguishes the variants by the position-set width: EFI 1.1 uses `EFIPBIT = 4`, while Tiano uses `MAXPBIT = 5`. The DxeIpl decoder initializes the corresponding context field to `4` and passes it into the position-table reader. This is the discriminating parameter; the shared 510-symbol main alphabet, 19-symbol auxiliary alphabet, and 9-bit main count alone would not distinguish the variants.
+
+Reference: EDK II `BaseTools/Source/C/Common/Decompress.c`, including `EFIPBIT 4`, `MAXPBIT 5`, `EfiDecompress()`, and `TianoDecompress()`:
+https://github.com/tianocore/edk2/blob/master/BaseTools/Source/C/Common/Decompress.c
 
 ### Updated evidence assessment
 
-- **Confirmed:** the decoder enforces code lengths no greater than 16 in `0xFFA83103`, and uses canonical-code/count construction with validation.
-- **Confirmed:** the main character/length table path uses a 9-bit lookup, a maximum code length of 12, and an alphabet extent of `0x1FE` (510).
-- **Confirmed:** the separate position/distance lookup table is built with a maximum code length of 8; the 19-entry position-code alphabet is strongly supported by the routine's format and parameters.
-- **Strongly supported:** the combined 510-symbol, 19-symbol code-length, 9-bit position-table, and 8-/12-bit table parameters identify this implementation as belonging to the UEFI/Tiano decompression family, rather than merely an unspecified Huffman/LZ codec.
-- **Not established:** byte-for-byte identity with a particular EDK/Intel reference-source revision, nor which exact EFI/Tiano variant label the firmware vendor intended. The disassembly establishes the implementation's structure and parameters, not its source provenance.
+- **Confirmed:** the main character/length alphabet extent is 510; the auxiliary code-length alphabet extent is 19; the main count field is 9 bits.
+- **Confirmed:** the position-set count field width is initialized to 4 at `0xFFA838DD`, then read at `0xFFA83765` and passed to the position-table reader.
+- **Strongly supported:** the DxeIpl implementation is the EFI 1.1 decompression variant, not the Tiano variant. The 4-bit position-set width matches EDK II's EFI 1.1 discriminator; Tiano uses 5.
+- **Confirmed:** the decoder uses canonical Huffman tables and literal/match output with LZ-style back-references.
+- **Not established:** byte-for-byte identity with a particular Intel/EDK II source revision or source provenance.
 - **Not established:** runtime success or which individual compressed section is processed by this PPI on a particular boot.
 
-This focused trace supersedes the earlier generic-only assessment that the exact compression family could not yet be narrowed down. It does not change the separate runtime limitation: the DxeIpl install and PeiCore locate/call chain is static evidence, not proof that the PPI was exercised successfully during a particular boot.
+This supersedes the earlier provisional Tiano-family wording in this document. The previous structural observations remain valid, but the variant discriminator now supports the more precise EFI 1.1 identification. Runtime invocation remains a separate question: the DxeIpl install and PeiCore locate/call chain is static evidence, not proof of successful execution during a particular boot.

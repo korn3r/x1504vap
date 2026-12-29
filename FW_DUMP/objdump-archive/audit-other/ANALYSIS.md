@@ -4321,3 +4321,31 @@ Section maps from `objdump -h`:
 The same GUID also appears multiple times in enclosing `Volume image section/body.bin` containers and in the nested volume image. Those are container/nested-image copies and are not additional independent protocol-provider modules.
 
 **Evidence level:** Observed GUID presence in four independent PE32+ images. **Not established:** whether any of these modules installs protocol `CC9D5C0B-9010-45F1-993C-832767F16777`, whether any is the provider, or which function implements interface method `+0x08`. GUID presence alone is not proof of protocol installation.
+
+
+### CC9D5C0B protocol: provider and consumer callsites (2026-12-29)
+
+The four complete PE32+ disassemblies were uploaded in commit `7fb0f69` under `touchpad/cc9d5c0b-protocol-candidates-2026-12-29/`. The relevant image hashes are recorded in the corresponding `*.sha256` files.
+
+**Confirmed provider: AmtInitDxe**
+- At RVA `0x651`, loads GUID pointer `0x15A0` into RDX and interface pointer `0x1620` into R8.
+- Calls Boot Services slot `+0x148` at `0x65D` = `InstallMultipleProtocolInterfaces`.
+- RCX points to the local handle variable `[rsp+0x50]`; R9 is zero (terminating GUID/interface pair).
+- The interface data at `0x1620` begins with qword `1`; its second qword is `0x840`. Function `0x840` is a small wrapper that calls `0x11E4`, sets CL to 1, then tail-jumps to `0x10E8`.
+- Therefore AmtInitDxe statically installs the target protocol with an interface whose method at offset `+0x08` points to RVA `0x840`. The higher-level semantics of `0x10E8` remain to be established.
+
+**Confirmed provider: Mebx**
+- First installation path at RVA `0x63B–0x65E`: RDX receives GUID pointer `0x6CD0`, R8 receives interface pointer `0x6D70`, RCX points to local handle `[rsp+0x48]`, R9 is zero; call at `0x65E` is `InstallMultipleProtocolInterfaces` (`+0x148`).
+- Second conditional installation path at RVA `0x6C3–0x6E6`: same GUID pointer `0x6CD0`, interface pointer `0x6D80`, same local handle variable, zero terminator; call at `0x6E6` is also `InstallMultipleProtocolInterfaces`.
+- The data layout indicates interface method pointers at offset `+0x08`: `0x1080` for interface `0x6D70`, and `0x105C` for interface `0x6D80`. These method targets should be validated against a direct byte dump before assigning semantics. The corresponding routines begin at those RVAs in the uploaded full disassembly.
+- The two installs are conditional alternatives in the same initialization routine; this is static control flow, not proof both paths execute on a particular platform.
+
+**Confirmed consumers**
+- Main-wrapper `HeciInit`: helper at RVA `0x1AA4` calls `LocateHandleBuffer` (`+0x138`) with GUID pointer `0x60C8`; iterates the returned handles; calls `HandleProtocol` (`+0x98`) for each; on success invokes the returned interface method at offset `+0x08` (`call [interface+0x08]` at `0x1B0C`).
+- FSP-S `HeciInitDxeFsp`: previously audited helper at RVA `0x8A8` performs the same ByProtocol handle enumeration for this GUID and calls interface method `+0x08`. This is not a `SignalEvent` call.
+- `AmtWrapperDxe`: at RVA `0x1093–0x10AF`, passes GUID pointer `0xA800` to `LocateHandleBuffer` (`+0x138`), then continues with the returned handle list. This is a consumer/search path, not an installation site.
+
+**Not established**
+- Which provider is present/active in the actual DXE execution path, whether one or both install branches execute, and whether both providers' interfaces are enumerated by each consumer.
+- Whether the method `+0x08` signals the ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`. No direct EventGroup signalling is shown by the provider/consumer callsites described above.
+- Runtime call order, actual interface method arguments/state, and the semantic purpose of the protocol remain open.

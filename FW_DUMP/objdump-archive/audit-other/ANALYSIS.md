@@ -4718,3 +4718,28 @@ Provider evidence:
 - The argument layout is consistent with `SmmInstallProtocolInterface(Handle*, ProtocolGuid*, InterfaceType, Interface)`: RCX is the handle output pointer, RDX the target GUID, R8 the zero interface-type value, and R9 the newly constructed interface pointer. The base object is the SMM System Table obtained through SMM Base2.
 
 **Conclusion — Confirmed static provider:** UsbRtSmm installs an interface under ASUS GUID `3EF7500E-CF55-474F-8E7E-009E0EACECD2` through the SMM System Table method at +0xA8. This is direct provider evidence, unlike the consumer-side +0xD0 lookups in AMTLockUsbKBD and SmiFlash. Static analysis does not establish runtime installation success or execution timing.
+
+
+### UsbRtSmm interface method invoked by AMTLockUsbKBD (2026-12-29)
+
+Cross-module call chain:
+- UsbRtSmm installs an interface object at RVA 0x1EA00 under GUID `3EF7500E-CF55-474F-8E7E-009E0EACECD2` (see provider analysis above).
+- The object fields initialized at 0x1C717–0x1C72C are:
+  - +0x00 = code RVA 0x27C0
+  - +0x08 = dispatch-table pointer RVA 0x1E170
+  - +0x10 = data/table pointer RVA 0x1E0F0
+- In the dispatch table at RVA 0x1E170, slot +0x88 (index 17, zero-based) contains pointer RVA 0x232C. The table bytes at RVA 0x1E1F8 encode little-endian pointer 0x232C.
+- AMTLockUsbKBD callback at RVA 0x1454 loads the interface from global RVA 0x2110, reads its +0x08 dispatch-table pointer, loads method pointer at table +0x88, and calls it with RCX=&local_buffer at RSP+0x20.
+- Before the call, AMTLockUsbKBD sets local_buffer[3] = 1 at 0x1464. No other local-buffer fields are initialized in the shown callback.
+
+UsbRtSmm method RVA 0x232C:
+- Reads argument byte [RCX+3] into BL at 0x2332.
+- Calls helper 0x1D254 and handles an error path by setting global flags at RVAs 0x1E7B8 and 0x1E7D8.
+- On the success path, writes boolean (argument byte 3 != 0) to byte [global 0x29420 + 0x754] at 0x2362–0x2375.
+- Iterates the USB device array pointed to by global RVA 0x1E7E0, using count at [global 0x1E7C0+0x10]. It tests device fields including +0x90, +0x01 and flag byte +0x58; one qualifying path calls helper 0x1BE74.
+- If qualifying devices are present and the stored boolean is set, it calls helper 0x4BA4 with ECX=0 and EDX=1 at 0x23C7–0x23CB, then clears and repopulates several USB-runtime data buffers/fields through helper 0x1040 and global state.
+- The method returns without an EFI_STATUS value being constructed in the shown body.
+
+**Confirmed:** AMTLockUsbKBD's ASUS EventGroup callback forwards a 4-byte local context with byte 3 set to 1 into UsbRtSmm interface dispatch slot +0x88, resolving to UsbRtSmm code RVA 0x232C. That method sets a boolean runtime-state field and performs USB-device-dependent work.
+
+**Not established:** the semantic name of the boolean at global+0x754; whether it specifically represents keyboard lock rather than a broader USB-runtime state; exact meaning of per-device flags; whether the call path runs during touchpad toggling. The module name AMTLockUsbKBD suggests keyboard-lock functionality but is not proof of the method's exact semantics.

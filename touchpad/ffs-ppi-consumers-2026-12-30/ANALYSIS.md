@@ -123,3 +123,31 @@ Assessment:
 - **Unknown:** the identity and semantic contract of the installed PPI at `0xAD0`; identify its GUID bytes and all other consumers before assigning meaning to the interface.
 
 This makes `FspsWrapperPeim` a useful PEI service/PPI candidate, but it is not yet a demonstrated consumer of the PEI Firmware Volume PPI. Raw GUID presence and copying are insufficient to establish that relationship.
+
+
+## FspsWrapperPeim data GUID decoding and cross-module match (2026-12-30)
+
+Input: `FspsWrapperPeim-data-hex.txt`; TE data section starts at file offset `0x8C0` and RVA `0xA40`.
+
+GUIDs decoded from EFI byte order:
+
+| RVA | File offset | GUID | Static role observed |
+|---:|---:|---|---|
+| `0xA50` | `0x8D0` | `01F34D25-4DE2-23AD-3FF3-36353FF323F1` | argument to `LocatePpi` wrapper at `0x59F`; identified elsewhere in repo as `EFI_PEI_PCD_PPI_GUID` |
+| `0xA90` | `0x910` | `8C8CE578-8A3D-4F1C-9935-896185C32DD3` | FFS2 format GUID copied into an installed interface structure |
+| `0xAA0` | `0x920` | `6D86FB36-BA90-472C-B583-3FBED3FB209A` | GUID passed to helper at `0x678` from code at `0x41D`; exact PPI/protocol meaning unresolved |
+| `0xAB0` | `0x930` | `605EA650-C65C-42E1-BA80-91A52AB618C6` | GUID referenced by a static notify-shaped descriptor at RVA `0xB10`; registration path requires separate confirmation |
+| `0xAC0` | `0x940` | `4EB6E09C-D256-4E1E-B50A-874BD284B3DE` | GUID pointer in static PPI descriptor at RVA `0xB04`; existing disassembly index records it as a published PPI |
+| `0xAD0` | `0x950` | `49EDB1C1-BF21-4761-BB12-EB0031AABB39` | GUID pointer in dynamically constructed PPI descriptor at `0x83B..0x84E` |
+| `0xAE0` | `0x960` | `6E056FF9-C695-4364-9E2C-6126F5CEEAAE` | GUID pointer in dynamically constructed PPI descriptor at `0x4D5`; existing disassembly index also records this publication |
+| `0xAF0` | `0x970` | `06E81C58-4AD7-44BC-8390-F10265F72480` | argument to `LocatePpi` wrapper at `0x583`; this GUID is also used in other PEIM PPI descriptor inventories |
+
+Cross-module repository search found `49EDB1C1-BF21-4761-BB12-EB0031AABB39` in the existing `FspInitPreMem` publisher inventory. This is a cross-module GUID match, not yet proof that the two interface layouts or semantics are identical.
+
+Correction/refinement to the previous section:
+- The installed PPI GUID at RVA `0xAD0` is no longer unknown: it is `49EDB1C1-BF21-4761-BB12-EB0031AABB39`.
+- The FFS2 GUID at RVA `0xA90` remains an interface data field copied into the interface object; it is **not** the GUID used by the descriptor at RVA `0xAD0`.
+- The PEIM's inspected `LocatePpi` calls use `0xA50` and `0xAF0`, not the FFS2 GUID at `0xA90`.
+- Therefore the current static evidence still does **not** confirm consumption of the PEI Firmware Volume PPI.
+
+Evidence level: GUID byte values and their static use sites are confirmed from the uploaded data and disassembly; semantic identity beyond the known PCD GUID and cross-module matches remains unresolved. Runtime execution is not established.

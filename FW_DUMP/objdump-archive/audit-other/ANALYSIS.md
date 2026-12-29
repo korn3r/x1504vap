@@ -6989,3 +6989,56 @@ Dump the start of each candidate stride and the fields PciBus consumes. For each
 - the first 16–32 bytes for any embedded ASCII identifier.
 
 Then correlate the resulting candidate B/D/F values with independently established X1504VAP PCI topology. Do not treat a string's nearby location as proof that it labels the adjacent stride record until boundaries are verified.
+
+
+### PCIDATA fixed-stride records decoded: candidate PCI B/D/F fields and xHCI candidate (2026-12-29)
+
+User enumerated the section payload at fixed stride `0x159`, starting at offset `0x20`, through the `$APIDATA` marker at `0xB210`.
+
+#### Record geometry
+
+- `$PCIDATA` starts at `0x0`; first record-like slot starts at `0x20`.
+- `$APIDATA` starts at `0xB210`.
+- `0xB210 - 0x20 = 0xB1F0 = 132 * 0x159 + 0x0C`.
+- The supplied enumeration printed indices 0 through 131, each at `0x20 + index * 0x159`.
+- Recognizable ASCII identifiers occur at record offset +`0x18`, e.g. `HST0` at index 0, `PC00` at index 2, `PEG1`–`PEG3` at indices 3–5, `PEG0` at index 10, `LPCB` at index 27, `RP09`–`RP16` at indices 37–44, `RP01`–`RP08` at indices 45–52, `RP17`–`RP28` at indices 53–64, and `I2C0` at index 75.
+- Some slots have no printable identifier at +`0x18`; absence of a string does not mean the slot is unused.
+
+The 12-byte remainder after 132 strides is observed arithmetic only. It may be a trailer or alignment/metadata; its purpose is unknown.
+
+#### PCI field interpretation
+
+PciBus static disassembly previously established:
+- selected descriptor byte +`0x09` is copied into the PCI Device Path node's Device field;
+- selected descriptor byte +`0x0A` is copied into the PCI Device Path node's Function field.
+
+The new record dump shows byte triples at +`0x08`..+`0x0A` that are consistent with Bus / Device / Function:
+- e.g. `RP09`: `0D 1D 00`;
+- `RP01`: `05 1C 00`;
+- `I2C0` slot (index 75): `00 15 00`;
+- index 79: `00 14 00`.
+
+**Confirmed:** +`0x09` = PCI Device and +`0x0A` = PCI Function in the PciBus Device Path construction path.
+
+**Inferred, not yet confirmed:** +`0x08` is likely PCI Bus. This is consistent with the values and with PciBus comparing this byte only in the object state where it additionally matches +`0xDB`. The current disassembly evidence does not yet directly name this byte as Bus.
+
+#### xHCI candidate
+
+- Slot index 79 starts at PCIDATA offset `0x6A97`.
+- Its bytes +`0x08`..+`0x0A` are `00 14 00`.
+- Under the Bus/Device/Function interpretation, this is BDF `00:14.0`.
+- Intel client platforms commonly place the integrated xHCI controller at `00:14.0`; this makes index 79 a strong candidate for the platform xHCI descriptor.
+- The index-79 record has no printable identifier in the first `0x80` bytes in the supplied scan, so it is not directly labelled `XHCI` in the evidence collected so far.
+
+**Inferred:** PCIDATA index 79 (`00:14.0`, if +`0x08` is Bus) is a strong xHCI candidate.
+
+**Not established:** +`0x08` Bus semantics; the exact device identity at `00:14.0` on this laptop; whether PciBus selects this record for the Uhcd controller; and whether this slot's other descriptor fields correspond to the xHCI device. Static BDF resemblance alone is not proof of controller identity.
+
+#### Next validation
+
+On the running Gentoo system, collect:
+```bash
+lspci -nn -s 00:14.0 -vv
+lspci -nn -s 00:14.0 -xxx
+```
+Also inspect the full index-79 record and its neighboring records, not only the B/D/F triple. Compare the runtime PCI identity/class and the controller's Device Path ancestry against PciBus's selected-record logic. If `00:14.0` is confirmed as the xHCI controller, that validates the BDF interpretation for this slot, but the PciBus selection path still needs its own correlation.

@@ -710,3 +710,16 @@ The adjacent GUID-shaped data at `0x4B96C4` and `0x4B96D4` should not be attribu
 3. Trace the caller of `0x4B92D8` to establish when this variable initialization runs relative to protocol installation and image loading.
 
 No runtime NVRAM read/write has been demonstrated.
+
+
+### Follow-up: status gating in the paired variable setter — 2026-12-29
+
+The full disassembly of `0x4B92D8–0x4B9358` confirms two calls to `0x4B9494`, followed by storage of their return values:
+- `FORCED_NETWORK_FLAG` result -> `0x4B9794`.
+- `AUTOPILOT_MARKER` result -> `0x4B976C`.
+
+The setter at `0x4B935C–0x4B93FA` checks each saved 64-bit status independently using `cmpq $0, [global]` followed by signed `jl`. A negative EFI_STATUS (EFI_ERROR bit set in the high bit) skips that variable's SetVariable call; a non-negative status permits the corresponding call. Thus the setter is gated by the success/error status of the matching GetVariable operation, not by the variable's Boolean/data value.
+
+**Confirmed (static):** the two writes are independently conditional on their corresponding read status being non-error. This does not prove either operation succeeds at runtime.
+
+**Open ABI detail:** the caller sets RCX (variable name), RDX (VendorGuid), R9 (one global pointer), and the fifth stack argument (another global pointer), but does not visibly initialize R8 before either call to `0x4B9494`. The wrapper at `0x4B9494` must be disassembled before mapping its parameters to the UEFI Runtime Services `GetVariable` ABI or identifying the roles of the global buffers. The caller's function has no direct `call 0x4B92D8` references in the supplied whole-image grep; an indirect callback/reference remains possible and its invocation point is unknown.

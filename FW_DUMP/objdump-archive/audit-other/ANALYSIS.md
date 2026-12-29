@@ -5994,3 +5994,31 @@ The helpers used by 0x158A8/0x18758 are address-window translators and validator
 - `UsbRtSmm` itself contains the GUID in its PE image at offset `0x1D230` (RVA `0x1E030`) and its dependency section at offset `0x1`.
 - Main wrapper aggregate and nested child volume-image sections contain further copies. They are not treated as independent module hits until mapped back to embedded PE/TE images.
 - **Observed:** four other PE images contain the GUID bytes. **Unknown:** which are consumers, which (if any) installs it, and whether any occurrence is a live code reference. Next step is section-map/RVA analysis of each PE image and inspection of code references to the GUID data.
+
+
+## UsbRtSmm incoming context protocol: provider identified in Uhcd (2026-12-29)
+
+Target GUID: `2AD8E2D2-2E91-4CD1-95F5-E78FE5EBE316` (EFI byte sequence `D2 E2 D8 2A 91 2E D1 4C 95 F5 E7 8F E5 EB E3 16`). The GUID is located at RVA `0xEAB0` in the `Uhcd` PE32+ image (source SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`).
+
+### Confirmed provider path: Uhcd
+
+- At RVA `0x90D8`, Uhcd loads the global service-table pointer from `[RIP+0x735F]` (global RVA `0x10448`), places an output interface slot at `RSP+0x50`, passes GUID RVA `0xEAB0` in RCX, sets RDX=0, and calls table slot `+0x140` at `0x90FD`. This is the standard Boot Services `LocateProtocol` call shape and is a consumer-side lookup of the target GUID.
+- A separate initialization path at RVA `0x1932` first calls helper `0xCF28`. On the branch where AL is nonzero, at `0x1941–0x195D` it uses the same global table pointer and calls slot `+0x80` with GUID RVA `0xEA50` and an interface pointer at `RBP+0x77` (a distinct protocol install).
+- It then initializes an interface structure at RVA `0x103D0`: first qword from global `0x103B8`; function pointers are stored at offsets `+0x08`, `+0x10`, `+0x18`, `+0x20`, `+0x28`, `+0x30`, `+0x38`, `+0x40`, `+0x60`, and `+0x68` (functions include `0x37EC`, `0x3354`, `0x34E4`, `0x3C90`, `0x3CA8`, `0xE344`, `0x3988`, `0xE238`, and `0x39E0`).
+- At `0x19ED–0x1A01`, Uhcd reloads the same service-table pointer, sets RCX to the address of a stack handle slot (`RBP+0x7F)), RDX to target GUID RVA `0xEAB0`, R8=0, R9 to interface RVA `0x103D0`, then calls service-table slot `+0x80`.
+- The argument layout matches `InstallProtocolInterface(Handle*, ProtocolGuid*, InterfaceType, Interface)`; combined with the same base table's `+0x140` `LocateProtocol` use, this identifies the table as Boot Services and establishes Uhcd as a static provider of the target protocol. The path is conditional on the helper result and the successful install status check at `0x1A01`; runtime execution/success on a particular boot is not independently observed.
+- The installed interface begins with a pointer loaded from global `0x103B8`. UsbRtSmm's earlier `LocateProtocol` consumer path reads the first qword of the returned interface and stores it as its global context pointer. This is consistent with the cross-module interface contract, but the semantic type of that first qword and the meaning of its fields remain unknown.
+
+### Other candidate modules
+
+- `UsbRtDxe` (source SHA-256 `2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb`) passes the same GUID at RVA `0x1A250` to Boot Services `LocateProtocol` at `0x3C4` (RCX=GUID, RDX=0, R8=output slot). It is a confirmed consumer, not provider evidence.
+- `Uhcd` itself also has the consumer lookup at `0x90FD`, in addition to the conditional install path above.
+- `SbDxe` contains the GUID at RVA `0x23F0` and passes its address at `0x5D5` to local helper `0x1AF4`; the shown call is not a direct Boot Services or SMM protocol installation. Its role remains unresolved pending analysis of the helper and its caller.
+- `Bds` has a raw GUID occurrence at `0x13F34` in its `.data` section (source SHA-256 `143ced2771f4930cac05fe21f7766efe45cd10ee35fac685c7f6495dba1503cc`), but no direct code reference to RVA `0x13F34` was found in the generated disassembly. Treat this as a data occurrence only, not a confirmed consumer/provider.
+
+### Evidence boundary
+
+- **Confirmed static provider:** Uhcd calls Boot Services `InstallProtocolInterface` with the target GUID and its constructed interface at `0x19F7`.
+- **Confirmed static consumer:** UsbRtDxe calls Boot Services `LocateProtocol` with the target GUID at `0x3C4`; Uhcd also calls `LocateProtocol` at `0x90FD`.
+- **Observed / unresolved:** SbDxe passes the GUID to a local helper; Bds has only a data hit in the disassembly examined.
+- **Unknown:** runtime execution of the conditional Uhcd install branch, the semantic identity/layout of the interface's first qword, and the precise data contract between Uhcd and UsbRtSmm beyond the observed pointer handoff.

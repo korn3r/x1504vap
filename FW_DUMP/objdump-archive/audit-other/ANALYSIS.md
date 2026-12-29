@@ -2896,3 +2896,80 @@ uses HII Database package-list registration. This strengthens the
 interpretation that it exposes PSR status and event information through a
 firmware setup/HII interface. It does not by itself establish the exact
 form layout, event source, or runtime event history.
+
+
+#### PsrSetup HII string-ID mapping and IFR package update path — 2026-12-29
+
+The new callsite/reference output resolves two string-selection helpers and
+clarifies the second HII Database helper.
+
+**Status text selector at 0x3F0**
+- Input status byte in CL selects one of four UTF-16LE resources:
+  - 0 -> 0x5EA0, `Not Started`
+  - 1 -> 0x5EC0, `Started`
+  - 2 -> 0x5ED0, `Stopped`
+  - all other values -> 0x5EE0, `Unknown`
+- The selected text is copied/formatted into the caller's destination using
+  helper 0x1DF0; the routine also pads the remaining fixed-width destination
+  area with the resource at 0x5EF0.
+- **Confirmed:** this is a status-value-to-display-string mapping. The
+  mapping itself does not identify which runtime PSR state field supplies
+  CL; caller tracing is still needed.
+
+**PSR event text selector at 0x49C**
+- Input event code in CL selects these resources:
+  - 8 -> 0x5F00, `Log Started`
+  - 9 -> 0x5F20, `Log Ended`
+  - 10 -> 0x5F40, `Log Full`
+  - 16 -> 0x5F60, `Replay Protection Infrastructure Failure`
+  - 17 -> 0x5FC0, `Log Missing`
+  - 18 -> 0x5FE0, `Log Integrity Compromised`
+  - 19 -> 0x6020, `PRTC Reset`
+  - 20 -> 0x6040, `DAM State Entered`
+  - 21 -> 0x6070, `Unlocked State Entered`
+  - 22 -> 0x60A0, `PSR SVN Incremented`
+  - 23 -> 0x60D0, `Chassis Intrusion Detected`
+  - 29 -> 0x6100, `Unknown Event`
+  - other values -> 0x6140, `To Be Defined`
+- The routine copies the selected UTF-16LE text into a caller-provided
+  destination using helper 0x1DF0.
+- **Confirmed:** these numeric event-code-to-text mappings are implemented
+  in PsrSetup. The event codes are observed firmware constants; their
+  authoritative PSR specification names/semantics have not been independently
+  verified. In particular, code 29 is explicitly rendered as `Unknown Event`.
+
+**String protocol use**
+- The helper at 0x3F0 is called with status values and a destination buffer.
+- The helper at 0x49C is called with event values and a destination buffer.
+- These are local text-formatting helpers. They should not be confused with
+  the separate HII String Protocol language/NewString/SetString path through
+  global interface 0x8778.
+
+**HII package list registration and update**
+- Initializer 0x1510 locates HII Config Routing, installs the
+  Device Path + HII Config Access interfaces, then calls 0x4ADC.
+- Helper 0x4ADC assembles a package-list buffer from a caller-supplied list
+  and invokes HII Database method +0x00 (`NewPackageList`) at 0x4BBE.
+  The returned package-list handle is cached at global 0x87A8.
+- Helper 0x5054 calls HII Database method +0x20 at 0x509E, performs the
+  EFI_BUFFER_TOO_SMALL allocation/retry sequence, and receives an exported
+  package-list buffer. It then walks the package records using the 24-bit
+  package length and package type byte.
+- For Forms packages (package type 0x02), helper 0x5054 examines IFR records,
+  including FormSet opcode 0x0E and its GUID. It invokes helper 0x4D90 on
+  matching form content, rebuilds the package buffer, and calls HII Database
+  method +0x10 at 0x5232 (`UpdatePackageList`).
+- **Confirmed:** PsrSetup does not merely register a static HII package list.
+  It also exports an existing package list, scans Forms package contents,
+  conditionally transforms a matching form package, and submits the result
+  through `UpdatePackageList`.
+- **Unknown:** the exact meaning of the IFR transformation performed by
+  0x4D90 and the user-visible controls/strings associated with the matched
+  FormSet GUID at 0x5C20/0x5C28. Do not assign a setup-page title or vendor
+  feature name until the GUID and IFR opcodes are decoded.
+
+**Important distinction**
+The status/event string tables prove that PsrSetup contains presentation
+mappings for PSR status and event codes. They do not prove any particular
+event occurred on this machine, nor do they identify the underlying source
+record or runtime event producer.

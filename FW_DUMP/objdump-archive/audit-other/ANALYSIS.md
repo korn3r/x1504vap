@@ -6499,3 +6499,40 @@ Source: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12
 **Confirmed:** the Uhcd image contains the standard EFI Driver Binding GUID at RVA `0xEB90`, and the helper at `0xE110` passes it to Boot Services `InstallMultipleProtocolInterfaces`. At least one caller supplies `0xEC18` as the associated interface and `0xED78` as the second interface in a paired installation.
 
 **Not established:** the exact method-pointer values/semantics in the Driver Binding interface; whether any of `0x87F0`, `0x86F0`, or `0x89DC` is directly assigned to `Supported`, `Start`, or `Stop`; and whether the driver-model cleanup is reached as a consequence of ASUS EventGroup callback `0x26CC`.
+
+
+### Uhcd: recover EFI_DRIVER_BINDING_PROTOCOL method layout at 0xEC18 (2026-12-29)
+
+Source: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`, PE SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`. Section map places `.data` at VMA/RVA and raw offset `0xE9C0`; therefore the bytes dumped at file offset `0xEC18` correspond to RVA `0xEC18`.
+
+#### Interface object and field assignments
+
+- At caller RVA `0x1A3F`, `lea r8,[rip+...] # 0xEC18`; at `0x1A2E`, it loads the second interface pointer `0xED78`; at `0x1A38` and `0x1A46`, it stores the same caller context into globals `0xEC40` and `0xEC38`; then calls helper `0xE110` at `0x1A52`.
+- Helper `0xE110` loads its optional second interface pointer from stack arg5, stores RCX at `[R8+0x20]`, stores R9 at `[R8+0x28]`, and passes R8 as the interface pointer for GUID `EFI_DRIVER_BINDING_PROTOCOL` (`18A031AB-B443-4D1A-A5C0-0C09261E9F71`, RVA `0xEB90`) to Boot Services `InstallMultipleProtocolInterfaces` slot `+0x148`.
+- Since R8 is `0xEC18`, these writes land at `0xEC38` and `0xEC40`. They are the Driver Binding `ImageHandle` and `DriverBindingHandle` fields, respectively, in the standard interface layout.
+- The interface bytes at file/RVA `0xEC18` begin:
+  - `+0x00`: QWORD `0x1DF0`
+  - `+0x08`: QWORD `0x1F60`
+  - `+0x10`: QWORD `0x2310`
+  - `+0x18`: DWORD `0x23` (Version)
+  - `+0x20`: runtime-written ImageHandle (global `0xEC38`)
+  - `+0x28`: runtime-written DriverBindingHandle (global `0xEC40`)
+- This matches the standard `EFI_DRIVER_BINDING_PROTOCOL` ABI: `Supported`, `Start`, `Stop`, `Version`, `ImageHandle`, `DriverBindingHandle`.
+
+#### Method identification
+
+| Interface offset | Field | Function RVA | Basis |
+|---:|---|---:|---|
+| `+0x00` | `Supported` | `0x1DF0` | First method pointer in interface object; routine probes/opens controller protocols and returns `EFI_UNSUPPORTED` on rejected configurations. |
+| `+0x08` | `Start` | `0x1F60` | Second method pointer; routine performs controller initialization and allocates/registers per-controller state. |
+| `+0x10` | `Stop` | `0x2310` | Third method pointer; routine locates/opens USB2 HC protocol, performs controller/child teardown and closes/frees associated resources. |
+
+**Confirmed:** the Driver Binding interface is at RVA `0xEC18`; method pointers are `Supported=0x1DF0`, `Start=0x1F60`, and `Stop=0x2310`. The two handle fields are filled by helper `0xE110` before protocol installation.
+
+#### Correction to earlier tentative classification
+
+- RVA `0x2310`, previously described only as a separate USB2 HC operation, is the Driver Binding `Stop` method by direct interface-pointer position and standard ABI.
+- RVA `0x87F0` is **not** the Driver Binding `Stop` method. Its role remains a separate cleanup/helper path; do not identify it as the protocol's Stop callback.
+- The ASUS EventGroup callback `0x26CC` calls `DisconnectController` on handles exposing EFI_USB2_HC_PROTOCOL. This may cause UEFI driver-model Stop processing, but the static code reviewed so far does not prove the exact runtime dispatch sequence or callback timing.
+
+**Unknown:** whether callback `0x26CC` actually triggers this Uhcd `Stop` method on the target firmware execution path; which driver handles are connected at runtime; and whether this teardown/reconnection path is associated with touchpad toggling.

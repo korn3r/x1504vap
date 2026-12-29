@@ -6306,3 +6306,21 @@ Focused excerpts: `touchpad/uhcd-eventgroup-signal-excerpts-2026-12-29.txt`.
 **Confirmed:** the Uhcd SignalEvent site at `0xB317` belongs to a locally created ordinary-event notification path. The earlier possibility that this call directly signals the ASUS EventGroup is excluded by the handle provenance.
 
 **Not established:** whether the ASUS EventGroup handle stored through local `RBP-0x51` is passed to another module or signalled indirectly; the helper `0xB184` status semantics; or whether the ordinary event path is causally activated by the ASUS EventGroup callback.
+
+
+### Uhcd ASUS EventGroup callback at RVA 0x26CC: initial global-state dispatch (2026-12-29)
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+Registration: `CreateEventEx` at RVA `0x1C23`, target GUID RVA `0xEA20`, callback RVA `0x26CC`.
+
+- Callback entry at `0x26CC` establishes a stack frame, then immediately initializes ECX from absolute WORD address `0x40E` and loads global pointers at RVAs `0x103D0` and `0x103E0`. The incoming RCX/RDX callback parameters are not used in the shown initial path before being overwritten.
+- Computes an indexed location using the WORD at `0x40E` shifted left by 4, and writes the DWORD from global `0x103D0` at indexed offset `+0x32`.
+- Reads a byte from the object at `[global_103E0+0x3AA]+1`; this byte selects subsequent branches.
+- If global pointer `0x103C8` is non-null and byte `0xEC14` is nonzero, calls the first method of the object at `0x103C8`, then reloads global `0x103E0`.
+- Subsequent branches inspect per-object bytes at offsets +4,+5,+6 and global state bytes at `[global_103B8+0x727]`, `+0x728`, and `+0x729`. Depending on those checks, the callback may invoke helper `0x37EC`, allocate/acquire a resource through Boot Services slot `+0x138`, iterate returned handles through slot `+0x110`, and release resources through slots `+0x48`, `+0x18`, and `+0x20`.
+- It also iterates a global record array rooted at RVA `0x104E8`, invokes a method at offset `+0x78` on each record's object at +0x80, and on successful status calls helper `0xE888`.
+- The callback then invokes Boot Services slot `+0x168` with RCX=global `0x103E8`, RDX=the saved value in R14, and R8=0; it resets fields in the global structure, writes command-like constants including WORD `0x042E`, and calls helper `0x3CB8` with a byte from global `0x103B8+0x71A`. One exit calls helper `0x3988`.
+
+**Confirmed:** the target EventGroup callback is a substantial global-state/controller initialization or reconfiguration path; it does not appear to use the incoming EFI event handle or notify context in its initial argument setup.
+
+**Unknown:** meanings of absolute WORD `0x40E`, global objects and per-object flags; exact semantics of Boot Services slots used in the callback; whether the callback's operations specifically concern USB keyboard, mouse, touchpad, or another controller; and whether its invocation is correlated with the observed Windows touchpad toggle.

@@ -1,0 +1,1 @@
+5f31a3f930015a9839b3200a8ad5fed2d7c2b8f75f2be60c33462dfb0a2989b1  touchpad/usb-rt-smm-class50-helpers-2026-12-29/UsbRtSmm-class50-helpers-2026-12-29.txt

@@ -574,3 +574,37 @@ The PEI Decompress PPI is defined as a service for the PEI Foundation to process
 - **Confirmed:** the section-skip logic advances according to the current section header's encoded size and 4-byte alignment.
 - **Strongly supported:** this is deliberate best-effort section enumeration behavior: a failed encapsulated section is ignored while the walker searches later siblings.
 - **Unknown:** higher-level boot impact and whether the final `EFI_INVALID_PARAMETER` is fatal in the specific caller context.
+
+
+### All observed callers of the PeiCore section walker
+
+The recursive calls and the external section-read path have different error policies. The call-site scan of the full `PeiCore-disassembly.asm` found three direct `CALL 0xFFB31AE3` instructions.
+
+#### 1. Recursive search through nested / encapsulated sections
+
+- `0xFFB31BC7` calls `0xFFB31AE3` recursively while processing cached/nested section data. A failed recursive search advances to the next cached entry; after cached entries are exhausted, control returns to the current section-walk logic.
+- `0xFFB31DCE` calls `0xFFB31AE3` recursively on the extracted output of a compression or GUID-defined section.
+- For the second recursive call, a negative status branches to `0xFFB31DF6`, which skips the current encapsulation section using its declared section length and resumes scanning siblings. The same skip path handles a failed `LocatePpi` or failed decompression PPI invocation.
+- **Confirmed:** this best-effort sibling scan is the policy of the recursive section-search routine, not a global error policy for all callers.
+
+#### 2. File-volume section-read method
+
+- The third direct call is at `0xFFB32764`, inside `0xFFB326B8`.
+- `0xFFB32696` is a thin wrapper that supplies a default section instance of zero and calls `0xFFB326B8`.
+- `0xFFB326B8` prepares a section search from the file/section arguments, then calls `ProcessSection` at `0xFFB32764`.
+- Immediately after return, `0xFFB3276C–0xFFB3276E` tests the status. On a negative status, it branches directly to `0xFFB3277D`, the common epilogue. The function does not replace the error with success or continue to another independent file at this point.
+- On success only, it merges the authentication/status flags into the caller's output at `0xFFB32770–0xFFB3277B`.
+- **Confirmed:** this external section-read path propagates the negative `ProcessSection` status unchanged to its caller. The local recursive skip policy does not swallow the error at this API boundary.
+
+#### 3. What is and is not known about the next caller
+
+- `0xFFB32696` is a wrapper around `0xFFB326B8`, but the current disassembly excerpt does not by itself identify the external caller's policy.
+- **Unknown:** whether the caller of this file-volume section-read method retries another file/volume, treats the failure as fatal, or handles a particular status specially.
+- The full data/protocol registration xrefs for `0xFFB32696` should be resolved before naming the exact PEI interface or claiming boot-fatal behavior.
+
+#### Updated conclusion
+
+- **Confirmed:** nested section enumeration can skip a failed compressed section and continue searching later siblings.
+- **Confirmed:** the separate file-volume section-read path returns a negative status from the section walker unchanged.
+- **Not established:** whether a failed read aborts DXE IPL or another higher-level boot action. That depends on the caller above the file-volume method.
+- This distinction is consistent with EDK II's PEI `ProcessSection()` role: it recursively searches encapsulation sections and reports whether the requested section was found. The reference source documents the success / not-found contract and the recursive search model: [EDK II FwVol.c](https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/FwVol/FwVol.c).

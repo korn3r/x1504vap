@@ -225,3 +225,31 @@ References:
   https://uefi.org/specs/PI/1.9/V3_Code_Definitions.html
 - UEFI PI 1.7, `FfsFindNextVolume()`:
   https://uefi.org/sites/default/files/resources/PI_Spec_1_7_final_Jan_2019.pdf#page=54
+
+
+## RstVmdPeim PE32 layout (2026-12-30)
+
+Source: primary `FV_BB_AFTER_MEMORY_WRAPPER` image
+`6 RstVmdPeim/0 PE32 image section/body.bin`.
+
+- File size: `0x18E00` (101,888 bytes).
+- SHA256: `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+- Machine `0x014C` (IA-32); PE32 optional-header magic `0x10B`; ImageBase `0`; entry-point RVA `0x44E0`.
+
+| Section | VirtualSize | RVA | RawSize | RawPointer | Characteristics |
+|---|---:|---:|---:|---:|---:|
+| `.text` | `0x15D3F` | `0x1000` | `0x15E00` | `0x400` | `0x60000020` |
+| `.rdata` | `0x18AC` | `0x17000` | `0x1A00` | `0x16200` | `0x40000040` |
+| `.data` | `0x7AC0` | `0x19000` | `0x400` | `0x17C00` | `0xC0000040` |
+| `.rsrc` | `0x428` | `0x21000` | `0x600` | `0x18000` | `0x40000040` |
+| `.reloc` | `0x7D8` | `0x22000` | `0x800` | `0x18600` | `0x42000040` |
+
+The FFS2 format GUID occurs at file offset `0x17D18`, mapped to `.data`
+RVA `0x19118` (`0x19000 + (0x17D18 - 0x17C00)`). The preceding GUID at
+file offset `0x17D08` is `605EA650-C65C-42E1-BA80-91A52AB618C6`.
+The bytes following FFS2 GUID begin ASCII `RST\0` and additional data.
+
+Assessment:
+- **Confirmed:** the FFS2 GUID hit is in writable `.data`, at RVA `0x19118`, not executable `.text`.
+- **Not established:** code reference to this data, `LocatePpi` using this GUID, or any PEI Firmware Volume PPI method call.
+- **Next:** disassemble the actual `.text` section (file offset `0x400`, size `0x15E00`) with VMA/RVA base `0x1000`; then inspect code references to RVA `0x19118` and nearby data structures.

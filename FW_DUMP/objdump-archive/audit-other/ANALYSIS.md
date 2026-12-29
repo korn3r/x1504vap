@@ -8240,3 +8240,30 @@ a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d.
 - **Confirmed:** TE .text file-offset/RVA delta; wrapper call arguments and operation flags; token resolution through RVA 0x12C3; per-token eight-slot state update in RVA 0xE2D; on-disk zero bytes at the cited .data addresses.
 - **Unknown:** runtime GUID contents at 0x1740, 0x1760, and 0x1770; the exact public PCD API identity of the wrapper pair; any relationship between this callback-state path and Uhcd's PI PCD GetBool(TokenNumber=4) query.
 - **Conclusion:** the call at RVA 0x58F does not identify Uhcd's token 4 or its Boolean value. It is a separate PcdPeim token/callback-state path involving token number 0x30004.
+
+### PcdPeim TE section raw-offset correction — 2026-12-29
+
+A critical TE mapping correction invalidates the previous interpretation of the user's xxd dump at raw file offset 0x1700.
+
+The archived disassembly identifies the .data section as **file offset 0x1580, RVA 0x1700**. This follows the TE StrippedSize adjustment: the section's raw pointer in the TE header is adjusted by StrippedSize minus the TE header size (0x1A8 - 0x28 = 0x180). Therefore:
+- RVA 0x1700 maps to raw file offset 0x1580.
+- RVA 0x1740 maps to raw file offset 0x15C0.
+- RVA 0x1760 maps to raw file offset 0x15E0.
+- RVA 0x1770 maps to raw file offset 0x15F0.
+- A raw-file xxd at 0x1700 inspects RVA 0x1880, not RVA 0x1700.
+
+The earlier local dump showing zeros at raw offsets 0x1740, 0x1760, and 0x1770 therefore did **not** establish zero-filled GUID pointers at the corresponding RVAs. The previous commit's claim that RVA 0x1740 was GUID_NULL is withdrawn. It was based on comparing raw file offsets directly with RVAs.
+
+The archived .data disassembly at RVA 0x1700 contains these 16-byte GUID candidates:
+- RVA 0x1740: bytes `49 f0 af a1 eb fd 2a 44 b3 20 13 ab 4c b7 2b bc` = `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`. PcdPeim passes pointer 0x1740 as the TokenSpace GUID for token number 0x30004 in the observed path.
+- RVA 0x1760: bytes `92 6d 29 ea 69 0b 3c 42 8c 33 b4 e0 a9 12 68 4f` = `EA296D92-0B69-423C-8C33-B4E0A912684F`. RVA 0x1327 passes this GUID pointer to the HOB lookup helper at 0x14E4, then returns the located GUID-HOB payload pointer (HOB + 0x18).
+- RVA 0x1770: bytes `da 3a 9b 56 ae 24 4c 8d ea f0 3b 75 58 ae 50 58` = `569B3ADA-24AE-8D4C-EAF0-3B7558AE5058`. RVA 0xE2D passes this GUID pointer to the same HOB lookup helper to obtain the per-token callback-state records. Other routines also use it for callback registration/notification state.
+
+These GUID values are decoded from the archived section disassembly and must be confirmed against the original TE file at the corrected raw offsets before being treated as independently verified raw-byte evidence. The exact raw verification command is:
+`xxd -g 1 -s 0x1580 -l 0x240 "$PEIM"`.
+
+**Updated evidence assessment:**
+- **Confirmed from archive section mapping:** .data file offset 0x1580 corresponds to RVA 0x1700; previous raw-offset/RVA comparison was invalid.
+- **Observed in archived disassembly:** GUID byte sequences at RVAs 0x1740, 0x1760, and 0x1770; use sites described above.
+- **Withdrawn:** the claim that RVA 0x1740 is GUID_NULL and the claim that RVA 0x1760/0x1770 were zero-filled in the TE image.
+- **Pending raw verification:** compare the original TE bytes at raw file offsets 0x15C0, 0x15E0, and 0x15F0 with the decoded GUID sequences.

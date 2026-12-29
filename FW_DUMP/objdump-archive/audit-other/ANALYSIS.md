@@ -3503,3 +3503,36 @@ The full disassemblies establish the cross-module argument flow more precisely.
   This static structure, together with the runtime-generated Ref opcodes (`0x0F`, QuestionId `0x6200 + index`, FormId `0x1773`) from the linked USB-device list, establishes that the third form is a removable-USB selection/export page. The static IFR does not by itself prove a successful export.
 - Both Events and USB export forms use the same vendor GUIDed IFR opcode GUID `0F0B1735-A087-4193-B266-538C38AF48CE`; payload interpretation is still unknown. Do not equate this IFR extension GUID with the separate Device Path / HII FormSet GUID `23148E5F-F63F-403C-A600-032528040975`.
 - Evidence: raw bytes at `0x5C38–0x5E92` in `PsrSetup-full-hex-2026-12-29.txt`, cross-checked against the decoded en-US StringIds and the previously analyzed HII callback at `0x0AF4`.
+
+
+
+**PsrSetup Events form: dynamic event record formatting and RTC-relative timeline (2026-12-29)**
+- Reconstructed the `0x1772` branch of HII browser callback `0x0AF4` from the full disassembly. On `EFI_BROWSER_ACTION_CHANGING`, it creates/updates HII string tokens `0x6104` and `0x6105`, then iterates the event count at global `0x83CC`. For each event index it:
+  - reads an 8-bit event code from the runtime array beginning at `0x83D0` (base `0x7E60 + 0x570`);
+  - reads a 32-bit per-event time/offset value from the runtime array beginning at `0x8434` (base `0x7E60 + 0x5D4`), adds the 32-bit base value at global `0x7EB4`, and passes the result to time conversion helper `0x05CC`;
+  - maps the event code to a human-readable event label through `0x049C`;
+  - formats the event into a newly updated HII string, then calls `0x5054` with FormId `0x1772` to update the Forms package.
+- Helper `0x05CC` converts a 32-bit seconds value into calendar/time components. It divides the value into days and time-of-day, derives year/month/day (including leap-year handling), and writes a 7-byte result: 16-bit year at output +0, month at +2, day at +3, hour at +4, minute at +5, second at +6. The year calculation is based at 1970. This supports interpreting the ordinary event timestamp as a seconds-based epoch-relative value; exact epoch/time-zone policy is not established by this routine alone.
+- The callback contains three UTF-16 format templates:
+  - `0x62B0`: `Event %d : %s : %04d/%02d/%02d %02d:%02d:%02d : %a`
+  - `0x6318`: `Event %d : %s : Unknown : %a`
+  - `0x6360`: `Event %d : %s : %d s since last RTC event`
+  Thus the normal path renders event ordinal, event label, calendar date/time, and a final formatted field; the special path renders an unknown time; the relative path renders seconds since the last RTC event. The meaning/formatting of the final `%a` argument is not assigned here.
+- The callback sets a persistent local flag when it encounters event code `0x13` (decimal 19, `PRTC Reset`). That event is formatted with the `Unknown` time template. Once this flag is set, later events use the `N s since last RTC event` template; events before the first PRTC Reset use the calendar date/time template. This is direct control-flow evidence that PRTC Reset divides the displayed timeline into an absolute-time portion and a subsequent RTC-relative portion.
+- **Correction to the earlier event-code mapping in the 2026-12-29 note:** re-evaluation of the arithmetic dispatch in helper `0x049C` gives the following exact recognized codes:
+  - 8 = `Log Started`
+  - 9 = `Log Ended`
+  - 10 = `Log Full`
+  - 16 = `Replay Protection Infrastructure Failure`
+  - 17 = `Log Missing`
+  - 18 = `Log Integrity Compromised`
+  - 19 = `PRTC Reset`
+  - 20 = `Log in Recovery State`
+  - 21 = `DAM State Entered`
+  - 22 = `Unlocked State Entered`
+  - 23 = `PSR SVN Incremented`
+  - 32 = `Chassis Intrusion Detected`
+  - All other values handled by this switch resolve to `Unknown Event`.
+  In particular, code 24 is not the Chassis Intrusion event; the switch maps code 32 to that string. Code 29 also falls through to `Unknown Event`. This supersedes the earlier shifted/incomplete mapping.
+- The two static GUIDed IFR opcodes on the Events form still carry vendor GUID `0F0B1735-A087-4193-B266-538C38AF48CE`, with trailing payloads `00 04 61` and `00 05 61`. Their exact extension semantics remain unknown; the dynamic event strings and callback path establish the page's event data independently of those static extensions.
+- Evidence: `PsrSetup-full-disassembly-zero-inclusive-2026-12-29.txt` at `0x049C`, `0x05CC`, `0x0AF4–0x1128`, `0x0708`; raw UTF-16 format strings at `0x62B0`, `0x6318`, `0x6360`; event count/base globals and runtime-array offsets from the same disassembly. Image SHA-256: `dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a`.

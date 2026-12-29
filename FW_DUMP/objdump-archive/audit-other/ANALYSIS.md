@@ -8859,3 +8859,23 @@ The actual confirmed Type-4 HOB creation path in the reviewed NvramPei function 
 - **Observed:** `0xFFCD3DA1` consumes a ROML-signature structure with 0x30-byte entries.
 - **Unknown:** the exact interface types, ROML producer, and whether any NvramPei record carries the target GUID.
 - **Producer status:** no `609F...` producer identified in NvramPei by this review.
+
+### NvramPei ROML interface GUID identified (2026-12-29)
+
+Reinspection of NvramPei helper `0xFFCD3DA1` identifies the GUID passed to its interface method at vtable offset `+0x68`.
+
+- The instruction at `0xFFCD3DFA` pushes pointer `0xFFCD46A4` as the GUID argument to `call [eax+0x68]` at `0xFFCD3E04`.
+- The 16 bytes at `0xFFCD46A4` decode as `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- A public EDK/AMI GUID-name dictionary identifies this GUID as `gAmiRomLayoutFfsFileGuid` (the AMI ROM-layout FFS file GUID). This name is corroborated by the extracted firmware volume: `FV_BB1` contains a child FFS entry named `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C` under the `RomLayoutPei` FFS module. The corresponding child contains a nested section GUID `00781CA1-5DE3-405F-ABB8-379C3C076984`.
+- The second interface method at `+0x68` therefore receives the GUID of the ROM-layout FFS file. This is consistent with the returned object at `+0x2C` beginning with signature DWORD `0x4C4D4F52` (`ROML`) and containing a count at `+0x0C` plus `0x30`-byte records.
+- The first method call at `0xFFCD3DCF` is through the same interface's `+0x38` slot, with instance/handle-like input and an output pointer. The exact interface type and method names are not yet proven from this image alone.
+
+#### Revised interpretation
+
+- **Confirmed:** GUID at `0xFFCD46A4` is `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- **Strongly supported:** this is the AMI ROM-layout FFS file GUID (`gAmiRomLayoutFfsFileGuid`), also present as an extracted FFS child in this firmware volume.
+- **Observed:** NvramPei calls the interface `+0x68` method with this GUID and then validates the returned data as a `ROML` structure.
+- **Strongly inferred:** the interface method retrieves or resolves the ROM-layout FFS data, after which NvramPei parses its `ROML` record table and normalizes its entries.
+- **Unknown:** exact interface/PPI GUID, exact method semantics, and whether the record table can provide any `609F29FE...` GUID. The records are not yet demonstrated to contain the recovery-HOB Name GUID.
+
+Next step: inspect the `RomLayoutPei` producer and the `C91C3C17-...` FFS payload to identify the interface published/consumed by NvramPei and decode the `ROML` table schema. Do not equate the ROM-layout file GUID with the separate recovery HOB GUID.

@@ -1,0 +1,5 @@
+section=.text
+file_offset=0xa8
+RVA=0x240
+VA=0xffb3918c
+size=0x94ae0

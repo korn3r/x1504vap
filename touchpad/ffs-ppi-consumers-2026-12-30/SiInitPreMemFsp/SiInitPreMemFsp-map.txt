@@ -1,0 +1,15 @@
+Source: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+File size: 0x9d7c8
+SHA256: a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3
+Machine: 0x014c (i386)
+NumberOfSections: 3
+Subsystem: 11
+StrippedSize: 0x1c0
+TE delta: 0x198
+EntryPoint RVA: 0x845
+ImageBase: 0xffb38f4c
+
+Sections:
+.text: RVA=0x240 VA=0xffb3918c VirtualSize=0x94ad9 RawPointer=0x240 FileOffset=0xa8 RawSize=0x94ae0 Characteristics=0x68000020
+.data: RVA=0x94d20 VA=0xffbcdc6c VirtualSize=0x72b0 RawPointer=0x94d20 FileOffset=0x94b88 RawSize=0x72c0 Characteristics=0xc8000040
+.reloc: RVA=0x9bfe0 VA=0xffbd4f2c VirtualSize=0x1968 RawPointer=0x9bfe0 FileOffset=0x9be48 RawSize=0x1980 Characteristics=0x42000040

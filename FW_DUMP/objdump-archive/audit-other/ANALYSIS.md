@@ -3086,3 +3086,38 @@ Full disassembly is available at:
   polling delay helper, not a byte-string comparison routine.
 - This module-specific helper mapping must not be conflated with similarly
   numbered helpers in PsrSetup, which is a separate PE image.
+
+
+#### PSR export path: PsrSetup caller ↔ PlatformServiceRecord provider — 2026-12-29
+
+The full disassemblies establish the cross-module argument flow more precisely.
+
+**PsrSetup caller (function around 0x140D–0x14A0)**
+- Walks a linked list rooted at global 0x8760. The current node is held in R13.
+- Reads a UTF-16 string pointer from node +0x20 and scans it for its NUL terminator.
+- Copies that string (including terminator) with helper 0x2C3C. The copy is kept in RBX and freed after the protocol call.
+- Separately loads the 64-bit value at node +0x10 into RDI.
+- Loads the PSR interface pointer from global 0x7E40 into R8, sets RCX=R8 and RDX=RDI, then calls interface method +0x10 at 0x1487.
+- **Confirmed:** the +0x10 method's first explicit argument is the node's +0x10 field. The adjacent UTF-16 string at +0x20 is prepared separately and is not passed in RDX at this call site.
+- **Inferred from provider behavior:** node +0x10 is a Device Path pointer (or a pointer to a Device-Path-compatible path object). The provider passes this argument to Boot Services LocateDevicePath and later uses the selected filesystem handle to create a file.
+- The UTF-16 string at node +0x20 is associated with the node and is copied before the call, but its role in the export call is not established by this callsite alone.
+
+**Provider function 0x614**
+- RDX is saved in R14 and must be non-NULL; the cached PSR payload pointer at global 0x54B0 must also be non-NULL. Otherwise the routine returns EFI_INVALID_PARAMETER.
+- Calls LocateHandleBuffer (Boot Services +0x138) with SearchType=ByProtocol (2) and GUID at 0x38F0, the standard EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID.
+- For each returned filesystem handle:
+  - obtains EFI_DEVICE_PATH_PROTOCOL using HandleProtocol (+0x98) and GUID at 0x38D0;
+  - calls helper 0x17B4 to normalize/process the path and helper 0x1764 to validate/find its end;
+  - copies the selected path fragment with helper 0x34A4;
+  - invokes LocateDevicePath (Boot Services +0xB8) with GUID at 0x3940 and a pointer to the remaining path;
+  - accepts a candidate when LocateDevicePath succeeds and its returned remaining-path pointer equals the original RDX argument saved in R14.
+- **Confirmed:** the input argument is used as the target path in a LocateDevicePath match against filesystem-capable handles. The provider does not blindly write to every filesystem found.
+- After selecting a matching filesystem handle, obtains its EFI_SIMPLE_FILE_SYSTEM_PROTOCOL, calls OpenVolume (+0x08), then uses the returned root EFI_FILE_PROTOCOL to open/create the target file (+0x08).
+- Allocates a 100-byte filename buffer and formats a name using format data at 0x39C0 on the success path; the failure path uses format data at 0x3A30.
+- Calls EFI_FILE_PROTOCOL.Write (+0x28) with the cached 0x1884-byte payload, then Close (+0x10). Frees the allocated filename and closes the file.
+- **Confirmed:** this routine is a filesystem export of the cached 0x1884-byte PSR payload to a file on a filesystem selected by the caller-supplied device path.
+- **Unknown:** exact target file name, whether the open mode creates or overwrites in every path, and the semantics of the date/time-like fields used to format the name. Need decode format string at 0x39C0, error format at 0x3A30, protocol GUID at 0x3940, and the protocol at global 0x54C8 before naming the file convention.
+
+**Important boundary**
+- The filesystem export routine at 0x614 is the provider's implementation of PSR interface method +0x10. The payload itself comes from the cached HECI request path (0x36DC → 0x54B0), not from the filesystem.
+- The HII forms/strings in PsrSetup provide UI-side setup/status context; do not assume the node's UTF-16 field at +0x20 is itself the exported filename without further evidence.

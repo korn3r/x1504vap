@@ -1,0 +1,65 @@
+# FFS2 Firmware Volume PPI consumer candidates
+
+Date: 2026-12-30
+
+## Scope and input
+
+Four candidate PEIM images were selected from the primary firmware-volume extraction:
+
+| Image | Extracted image type | Raw image size | FFS2 GUID offset | FFS3 GUID |
+|---|---|---:|---:|---|
+| `FspsWrapperPeim` | TE | 2,688 bytes | `0x910` | absent |
+| `RstVmdPeim` | PE32 | 101,888 bytes | `0x17d18` | absent |
+| `PlatformInitPostMem` | TE | 92,608 bytes | `0x13180` | absent |
+| `FspInitPreMem` | TE | 26,240 bytes | `0x5be0` | absent |
+
+The same extracted images also occur in backup FV trees. Those copies are duplicates for this scan; analysis below refers to the primary copies.
+
+Input artifacts:
+- `FspsWrapperPeim.asm`, `RstVmdPeim.asm`, `PlatformInitPostMem.asm`, `FspInitPreMem.asm`
+- matching `.sha256` and `.stderr` files
+- `guid-scan.txt`
+
+## GUID meaning
+
+The matched byte sequence is:
+
+`8C8CE578-8A3D-4F1C-9935-896185C32DD3` (`EFI_FIRMWARE_FILE_SYSTEM2_GUID`).
+
+Under the PI specification, the PEI Firmware Volume PPI GUID is the same as the firmware-volume format GUID. Therefore this GUID is a legitimate candidate for an `EFI_PEI_FIRMWARE_VOLUME_PPI` instance, whose interface includes `ProcessVolume`, `FindFileByType`, `FindFileByName`, `GetFileInfo`, `GetVolumeInfo`, `FindSectionByType`, `GetFileInfo2`, and `FindSectionByType2`.
+
+Important ambiguity: the same GUID also identifies the FFS2 firmware-volume format in FV headers and may appear as a format value or comparison constant. A raw GUID hit alone does not prove that the image calls `LocatePpi` or invokes a PPI method.
+
+The FFS3 GUID (`5473C07A-3DCB-4DCA-BD6F-1E9689E7349A`) was not found in these four images.
+
+Specification references:
+- PI 1.9, Firmware Storage Code Definitions, FFS2/FFS3 GUID definitions and PEI Firmware Volume PPI: https://uefi.org/specs/PI/1.9/V3_Code_Definitions.html
+- PI 1.8A, PEI Firmware Volume PPI: https://uefi.org/specs/PI/1.8A/V3_Code_Definitions.html
+
+## Static disassembly observations
+
+The supplied assembly files were generated with `objdump -D -b binary -m i386 -M intel`. This is a linear raw-image disassembly: it includes headers and data bytes and does not by itself establish code/data boundaries or reconstruct TE relocation state.
+
+At each GUID offset, the listing decodes the GUID bytes as nonsensical instructions, as expected for embedded data. No direct code xref to the GUID has yet been established.
+
+The files contain numerous indirect calls, but their presence alone is not evidence of PEI service-table calls. No call sequence has yet been tied to the FFS2 GUID address, a `LocatePpi` invocation, or a call through the returned Firmware Volume PPI interface.
+
+## Evidence assessment
+
+- **Confirmed:** the four primary PEIM images contain the exact FFS2 GUID at the offsets listed above.
+- **Confirmed:** the four images contain no exact FFS3 GUID byte sequence in the scanned image bodies.
+- **Confirmed:** PI defines the PEI Firmware Volume PPI GUID as the firmware-volume format GUID; the interface has the eight methods already identified in the PeiCore provider.
+- **Candidate only:** each of the four PEIMs may consume the FFS2 Firmware Volume PPI.
+- **Not established:** any of the four images calls `LocatePpi` with this GUID.
+- **Not established:** any of the four images calls `FindSectionByType` or `FindSectionByType2` through an obtained PPI interface.
+- **Not established:** runtime execution of any candidate on a particular boot.
+
+## Next analysis
+
+1. Parse each PE/TE header and section table, identify the actual executable section range, and account for the TE `StrippedSize` / image-base adjustment.
+2. Locate all code references to the GUID's image address after resolving the image base and relocations; distinguish address-taking from unrelated byte coincidences.
+3. Identify the PEI services table pointer and the exact `LocatePpi` slot used by each candidate. Do not infer the service slot from a raw indirect-call offset without reconstructing the table layout.
+4. Trace the `LocatePpi` arguments and its returned interface pointer. Confirm whether the subsequent indirect call targets one of the Firmware Volume PPI methods by matching the interface layout.
+5. Record status checks and failure branches for each confirmed consumer.
+
+Until those steps are complete, these four modules remain candidates rather than confirmed external consumers.

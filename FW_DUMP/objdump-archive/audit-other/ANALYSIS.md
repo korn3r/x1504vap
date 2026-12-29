@@ -514,3 +514,58 @@ The installation routine clears the first DWORD at 0x4B97E4, writes code address
 The GUID participates in both installation and a separate lifecycle routine that locates, uninstalls, invokes a helper, and re-locates the protocol. This supports a protocol lifecycle/reinitialization interpretation within FV_MAIN_WRAPPER. The protocol's semantic name and runtime activation remain unknown.
 
 Next static step: disassemble helper 0x4B41E4 and interface methods 0x4B92D8 / 0x4B935C; inspect 0x4B11E0–0x4B1230 to determine what triggers the lifecycle routine.
+
+
+## Protocol GUID 5303B833-26A5-4B31-8AD2-8EDAF1BE15EB: interface methods and helper refinement — 2026-12-29
+
+Follow-up disassembly supplied for wrapper offsets `0x4B41E4–0x4B4300`, `0x4B92D8–0x4B9450`, and `0x4B11E0–0x4B1240`.
+
+### Interface method at 0x4B92D8
+
+The first registered interface method constructs a 16-byte GUID on its stack:
+
+`616E2EA6-AF89-7EB3-F2EF-4E47368A657B`
+
+It then calls internal helper `0x4B9494` twice, passing the same GUID pointer but different object/context addresses:
+- first call: `RCX = 0x4B96E4`, `R9 = 0x4B978C`, fifth argument at `[rsp+0x20] = 0x4B977C`;
+- second call: `RCX = 0x4B970C`, `R9 = 0x4B9774`, fifth argument at `[rsp+0x20] = 0x4B9764`.
+
+The two return values are stored at globals `0x4B9794` and `0x4B976C`. The method returns zero in EAX after both calls.
+
+**Observed:** this method initializes or obtains two distinct GUID-associated objects/records using the same secondary GUID, and retains two returned status/handle-like values. The exact contract of `0x4B9494` and the meaning of the two objects are not yet established.
+
+### Interface method at 0x4B935C
+
+The second registered method checks the two globals populated by the first method. For each nonnegative value, it loads the corresponding context/object addresses and calls a function pointer at offset `+0x58) from the interface pointer stored at global `0x4B97BC`. Both calls receive the same secondary GUID on the stack, plus per-object arguments.
+
+**Observed:** the second method conditionally invokes the same interface slot (`+0x58`) for each of the two records initialized by the first method. It returns zero in EAX. This supports a two-record interface design, but does not identify the operation represented by slot `+0x58`.
+
+### Helper at 0x4B41E4
+
+The helper constructs a 0x18-byte descriptor on its stack:
+- byte `+0` = `1`;
+- byte `+1` = `3`;
+- 16-bit field `+2` = `0x18`;
+- 32-bit field `+4` = `3`;
+- pointer field `+8` = input RDX;
+- pointer field `+0x10` = input RDX + input R8 - 1.
+
+It passes this descriptor to internal routine `0x4B5CD0`. If that routine returns a non-NULL pointer, the helper calls function pointer `+0xC8` on the interface/global object at `0x4B6AF4`, then calls slot `+0xD0` on the same object. It subsequently releases the temporary pointer through slot `+0x48`. The helper returns the status from the later operation (or the allocation/initialization failure path).
+
+**Observed:** the helper builds a range-bearing descriptor and performs a temporary-buffer operation through a three-slot interface at global `0x4B6AF4`, with cleanup through slot `+0x48`. The exact interface type and meanings of slots `+0xC8`, `+0xD0), and `+0x48` are unknown. Do not label these slots as UEFI Boot Services without identifying the object at `0x4B6AF4`; the offsets are being used relative to that object, not proven to be the Boot Services table.
+
+### Caller at 0x4B1212
+
+The caller loads `[R11+0x1B0]` into EDX and R14 into RCX before calling lifecycle routine `0x4B0F04`. The surrounding code also updates globals `0x4B6A64` and `0x4B671C`, calls `0x4B3664` before the lifecycle routine, and calls `0x4B2B94` immediately afterward.
+
+**Unknown:** the identity of the caller object, the meaning of field `+0x1B0`, and the condition/event that reaches this path.
+
+### Updated interpretation and next static work
+
+**Confirmed (static):** the registered interface exposes at least two code methods; the first prepares two records associated with secondary GUID `616E2EA6-AF89-7EB3-F2EF-4E47368A657B`, and the second conditionally invokes a shared interface slot for each record. The separate lifecycle function for primary GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB` locates, uninstalls, invokes the range/helper operation, and attempts reacquisition.
+
+**Inferred:** the helper participates in rebuilding or refreshing state associated with the primary protocol lifecycle. This remains an interpretation, not a named protocol purpose.
+
+**Unknown:** semantic names for both GUIDs, contracts of `0x4B9494` and `0x4B5CD0`, identity of the object at `0x4B6AF4`, and runtime activation.
+
+Next static targets: disassemble `0x4B9494`, `0x4B5CD0`, and the call sites/references that initialize global `0x4B6AF4` and `0x4B97BC`. Also inspect the complete function containing `0x4B935C` beyond `0x4B9450` to resolve its loop/return behavior.

@@ -1,0 +1,79 @@
+# EFI compression sections in X1504VAP.315
+
+Date: 2026-12-29
+
+## Inventory source
+
+Input: `touchpad/efi-compression-section-inventory-2026-12-29.txt`
+
+The inventory reports 29 compressed-section directories:
+- 1 section in `FV_MAIN_WRAPPER.dump`;
+- 14 sections in `FV_FSP_S.dump`;
+- the same 14 FSP sections repeated in `FV_FSP_S_BACKUP.dump`.
+
+The backup copies have matching compressed-body SHA-256 values, sizes, section headers, and decompressed sizes. They are duplicate representations of the same 14 unique streams, not additional unique payloads. Therefore the inventory contains **15 unique compressed streams**.
+
+All 15 unique sections report:
+- section type: `EFI_SECTION_COMPRESSION` (type `0x01`);
+- compression type: `0x01`;
+- extraction label: `EFI 1.1`.
+
+## Unique streams
+
+Sizes below are decimal bytes. “Compressed payload” excludes the 8-byte stream header at the start of the section body.
+
+| Source | Compressed section body | Body bytes | Compressed payload bytes | Decompressed bytes | SHA-256 of body.bin |
+|---|---|---:|---:|---:|---|
+| FV_MAIN_WRAPPER / FFS `8D3168FD-8CD5-4B35-9AA0-3C964D4CC14A` | section at offset 0x18 | 113260 | 113252 | 228868 | `6b339fbeeea7ee4bbdb801fc6ec3446a4a2128c4bf63f7135607856497efdeb8` |
+| FV_FSP_S / HeciInit | offset 0x64 | 8867 | 8859 | 13962 | `56f90be2a98e08090cce25767b60a4c3d11db7817af7e5070cb70f816b3a0a66` |
+| FV_FSP_S / FspNotifyPhasePeim | offset 0x54 | 1223 | 1215 | 2110 | `120b0a0f183b7a6d361c9463ea54b5c782c6e7f0120165ac6a1e95826060708c` |
+| FV_FSP_S / PcatSingleSegmentPciCfg2Pei | offset 0x40 | 1515 | 1507 | 2830 | `ff7184e7584b9628c09feae2ef5caf92bb7eabc61570eecb956793ec35192134` |
+| FV_FSP_S / IntelGraphicsPeim | offset 0x18 | 66928 | 66920 | 122960 | `52e2d176b6d10742b5d51fadd645b54a9af5b2cf5ffe23f9af7512b3328b2267` |
+| FV_FSP_S / FspEndOfPei2Peim | offset 0x54 | 375 | 367 | 954 | `617557e774ce75d5a9a3b0b1f3d3c21c090dc804d6000b9ae5ec8f36b840f31e` |
+| FV_FSP_S / PchInitDxeFsp | offset 0x54 | 5154 | 5146 | 9650 | `ee87e7e6b1d66ef16d2f881895092c0425fe2df897dbd196d50572af623367b4` |
+| FV_FSP_S / HeciInitDxeFsp | offset 0x78 | 5625 | 5617 | 9750 | `b7d599a9b121a97615046044fb522eb18db1fccacbb23bb9f4f9f39874682bcc` |
+| FV_FSP_S / SaInitDxeFsp | offset 0xAC | 2724 | 2716 | 5234 | `76365ca4abf0387f14972b89418e5ff08890ee2eafdd133858629dec6e0b88d2` |
+| FV_FSP_S / SiInitFsp | offset 0x64 | 155780 | 155772 | 256586 | `9e4b49016826c407a38166219bf349ef2c42981f8238b992565425f399d31258` |
+| FV_FSP_S / FspInit | offset 0x54 | 12076 | 12068 | 20166 | `bcd6d72fac2c6b38f48e5135f5984afa21a82aca6772500f132fb005e02c8ba0` |
+| FV_FSP_S / CpuMpPei | offset 0x40 | 18141 | 18133 | 30410 | `8cf4add767619969fe38a889b465c55a2297eba6a2413e576b108103ec40b946` |
+| FV_FSP_S / CpuFeaturesPei | offset 0x64 | 10130 | 10122 | 16214 | `d21eb9c38c5ff9b6d2e35b8fefc6390f7516eadb96be23a898e2ccfc4e94258c` |
+| FV_FSP_S / SaInitFsp | offset 0x64 | 1115 | 1107 | 1930 | `c35c097f26796adbcf89c9d9d7d2ad56ca3dcc8020a33fdb2d323aa43e5306dc` |
+| FV_FSP_S / PchInitFspTgl | offset 0x64 | 2641 | 2633 | 4434 | `63de23b6f734420328713213a455fed7ae0ff1e34c48406ceee8411df898eb9c` |
+
+## Match to the DxeCore decompressor input format
+
+The DxeCore `EFI_DECOMPRESS_PROTOCOL` implementation was previously traced in the DxeCore image (SHA-256 `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b`):
+- `GetInfo` reads an 8-byte stream header: compressed length DWORD followed by uncompressed length DWORD.
+- `Decompress` validates that the source buffer contains the 8-byte header plus the declared compressed payload, then compares the declared output size with the destination capacity.
+- The implementation requires a scratch buffer of `0x3440`.
+
+The inventory's `body.bin` starts with exactly this 8-byte layout. Examples:
+
+| Section | First 8 bytes of body | Parsed compressed length | Parsed output length | Body size |
+|---|---|---:|---:|---:|
+| FspInit | `24 2f 00 00 c6 4e 00 00` | 0x2F24 (12068) | 0x4EC6 (20166) | 0x2F2C (12076) |
+| SiInitFsp | `7c 60 02 00 4a ea 03 00` | 0x2607C (155772) | 0x3EA4A (256586) | 0x26084 (155780) |
+| IntelGraphicsPeim | `68 05 01 00 50 e0 01 00` | 0x10568 (66920) | 0x1E050 (122960) | 0x10570 (66928) |
+| FV_MAIN_WRAPPER section | `64 ba 01 00 04 7e 03 00` | 0x1BA64 (113252) | 0x37E04 (228868) | 0x1BA6C (113260) |
+
+For every listed stream, the first DWORD equals `body.bin size - 8`, and the second DWORD equals the decompressed size recorded in the section metadata. This is a byte-level structural match to the input contract implemented by DxeCore's `GetInfo` / `Decompress`, not merely a match of the section's compression-type label.
+
+## Evidence assessment
+
+- **Confirmed:** 29 compressed-section directories were enumerated; 14 are duplicate copies in `FV_FSP_S_BACKUP`, leaving 15 unique streams.
+- **Confirmed:** all 15 unique section metadata records specify compression type `0x01` and label the algorithm `EFI 1.1`.
+- **Confirmed:** all 15 `body.bin` streams begin with an 8-byte pair of little-endian lengths; compressed length equals body size minus 8 and output length matches the section metadata.
+- **Confirmed:** this 8-byte header layout matches the source-buffer contract used by the DxeCore `EFI_DECOMPRESS_PROTOCOL` implementation.
+- **Strongly supported:** these firmware sections are encoded for the EFI 1.1 / standard UEFI decompression format implemented by the DxeCore protocol instance.
+- **Not established:** which specific decompressor instance processes each section at runtime, whether DxeCore's instance is the only one available, and whether every listed section is actually decompressed on a particular boot.
+- **Not established:** exact algorithm variant name (for example, Tiano versus another compatible EFI implementation). The current evidence establishes the section type, compression type, and matching stream header, not a byte-for-byte source-code identity.
+
+## Next analysis
+
+Use the existing extracted `unc_data.bin` files to validate decompressed section streams:
+1. Parse the decompressed bytes as a sequence of UEFI sections.
+2. Check section boundaries, alignment, and nested section types.
+3. Compare nested PE32/TE section payloads against the already archived module images by SHA-256 or normalized PE content.
+4. Prioritize `FspInit`, `SiInitFsp`, `IntelGraphicsPeim`, and the large FV_MAIN_WRAPPER compressed section.
+
+This can establish which modules are contained in each decompressed stream. It still will not, by itself, prove which runtime protocol instance performed decompression on a specific boot.

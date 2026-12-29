@@ -4773,3 +4773,29 @@ Evidence from full disassembly `touchpad/3ef7500e-provider-investigation-2026-12
 - Therefore UsbRtSmm's USB class operations are delegated through a second SMM protocol interface obtained using GUID RVA 0x1E060. The GUID's semantic identity and provider are not yet established.
 
 **Confirmed:** UsbRtSmm obtains and uses a separate SMM protocol interface for class-specific dispatch. This is distinct from the ASUS service protocol GUID 3EF7500E-CF55-474F-8E7E-009E0EACECD2 that UsbRtSmm itself installs.
+
+
+
+### UsbRtSmm: class-dispatch wrapper slots and validator details (2026-12-29)
+
+Additional disassembly supplied for RVAs 0x1BE74, 0x1BEC0, 0x1BF0C, 0x1BF58 and 0x1D254.
+
+The three short wrappers share the same dispatch pattern:
+- Call common helper 0x1BDC8; on a negative result, return byte value 0xFF.
+- Read the device-type byte at [RCX+1].
+- Compute the class index as `((type - 0x10) >> 4) & 3`.
+- Load the class table pointer from global RVA 0x1E848, select a 0xC8-byte record, and tail-call a function pointer with the original device/context pointer in RCX.
+
+The selected function-pointer slots differ:
+- 0x1BE74 dispatches through record +0x10.
+- 0x1BEC0 dispatches through record +0x18.
+- 0x1BF0C dispatches through record +0x30.
+- 0x1BF58 uses record +0x50 and forwards additional arguments (including 16-bit values from its incoming argument list).
+
+This confirms that these routines are class-indexed dispatch wrappers. It does not identify the class names or the semantic operation implemented by any selected callback.
+
+Helper 0x1D254 provides additional validation evidence. It selects or initializes global context pointers around RVAs 0x1E860, 0x1E868 and 0x1E870, traverses a linked structure rooted relative to the object at RVA 0x29420 (or a replacement pointer), and checks that several embedded pointers fall within expected ranges in that object. It also validates an indexed region based on a count/stride field and checks an optional callback/interface before proceeding. Multiple failed bounds/consistency checks converge on EFI_NOT_FOUND (0x800000000000000F).
+
+**Confirmed:** the class-dispatch wrappers use the same validated class-table pointer and select distinct callback slots by device-type-derived index. Helper 0x1D254 performs structural/range validation of UsbRtSmm global context before the method at 0x232C continues.
+
+**Unknown:** symbolic names for the four dispatch slots, the four class indices, the validated structure members, and whether the selected callbacks implement keyboard lock, pointer filtering, or another USB-runtime operation. The flag at device +0x58 remains a state/lifecycle field with no proven symbolic meaning.

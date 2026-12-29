@@ -403,3 +403,43 @@ The four DWORD fragments occur at offsets `0x380`, `0x387`, `0x38E`, and `0x395`
 **Status:** Observed — GUID fragments are confined to the FV_MAIN_WRAPPER image family in this scan. Confirmed — the EzFlash sample constructs the GUID in code and passes it to the Boot Services function at offset `+0x80` (InstallProtocolInterface). Unknown — protocol name, independent consumers, and runtime activation.
 
 **Next validation:** inspect byte windows around the four immediate offsets and map each hit to its enclosing PE/FFS section. Then inspect references to the installed interface pointer and the GUID within the remaining code/data of the enclosing wrapper. Do not treat DWORD fragment matches by themselves as protocol-use proof.
+
+
+
+## GUID hit-window correlation inside FV_MAIN_WRAPPER — 2026-12-29
+
+Follow-up byte-window output was supplied for the scan hits in the enclosing wrapper and nested EzFlash sample.
+
+### Confirmed duplicate/nested representations
+
+The following windows contain the same instruction bytes constructing GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`:
+
+- `.../6 EzFlash On File Ext Sample Code/body.bin`, code sequence begins at `0x380`.
+- `.../6 EzFlash On File Ext Sample Code/0 Raw section with PE32 image/body.bin`, same sequence begins at `0x37C`.
+
+The four-byte offset difference is consistent with the raw PE32 section representation being extracted with a different leading wrapper/header boundary. These are not independent implementations.
+
+The same code bytes also occur in:
+- enclosing `FV_MAIN_WRAPPER.dump/body.bin` around `0x4B9180`;
+- nested `0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/body.bin` around `0x4B9108`.
+
+The enclosing and nested parent windows are identical at the shown offsets; the nested parent's file offset is `0x78` lower. This is consistent with nested extraction/rebasing, not a second consumer.
+
+A separate 16-byte GUID data instance appears at:
+- enclosing wrapper body: `0x4B8DE8`;
+- nested parent body: `0x4B8D70`.
+
+Those offsets likewise differ by `0x78`; the byte sequences are identical.
+
+### Additional GUID construction site
+
+The enclosing wrapper body has another group of DWORD fragment hits at `0x4B0F14` and nearby offsets. The shown byte window starts with x86-64 instructions and contains the first GUID immediate followed by byte/word stores, which is consistent with another code path constructing some or all of the GUID. Its caller, control flow, and purpose have not yet been established. Do not classify it as a consumer or a separate installer based on the fragment scan alone.
+
+### Updated assessment
+
+- **Confirmed:** the EzFlash sample's raw PE32 section and its enclosing sample body contain the same protocol-installation code, represented with a 4-byte offset difference.
+- **Observed:** the enclosing wrapper and nested parent extraction repeat identical GUID data and installation-code bytes with a consistent `0x78` file-offset delta.
+- **Inferred:** these repeated hits reflect nested extraction/container representations of the same firmware content, not independent protocol consumers.
+- **Unknown:** the purpose of the additional code sequence around wrapper offset `0x4B0F14`; whether it constructs the same GUID for another operation; and whether any runtime consumer exists.
+
+Next static step: disassemble the enclosing wrapper around `0x4B0F14` and `0x4B9180`, identify function boundaries/callers, and compare the resulting control flow with the extracted 4,352-byte PE sample. No runtime protocol activation has been demonstrated.

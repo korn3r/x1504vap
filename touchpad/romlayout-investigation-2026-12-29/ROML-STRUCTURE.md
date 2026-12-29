@@ -1158,3 +1158,50 @@ In `ReadSection`:
 - The protocol GUID at RVA `0x15CD0` and the interface method semantics called from `0xB4C8` are unresolved.
 - The exact relationship between the section object's `+0x20` allocation and all output-buffer ownership paths needs further tracing.
 - Static code proves available parsing, object tracking, and protocol-dispatch branches, not that any particular section or protocol branch ran during a specific boot.
+
+
+### EFI_DECOMPRESS_PROTOCOL: confirmed compressed-section path
+
+The GUID referenced at DxeCore RVA `0x15CD0` is:
+
+- EFI-order bytes: `FE 7C 11 D8 A6 94 D4 11 9A 3A 00 90 27 3F C1 4D`
+- GUID: `D8117CFE-94A6-11D4-9A3A-0090273FC14D`
+- Identity: `EFI_DECOMPRESS_PROTOCOL`.
+
+This is not merely an unused GUID literal. DxeCore's section-processing code obtains an interface for this GUID and invokes both protocol methods.
+
+#### Protocol discovery
+
+- `0xB4C8` delegates nested/processed section handling to `0xB090`.
+- In the compression-section branch, `0xB090` calls `0x9B98` at `0xB3B4`, passing the GUID pointer at `0x15CD0) and an output pointer for the located interface.
+- On successful return, the interface pointer is loaded into `R12`.
+
+The exact internal mechanics of `0x9B98` are part of DxeCore's protocol-discovery/registration machinery; the relevant result here is that the returned pointer is subsequently used as an EFI_DECOMPRESS_PROTOCOL interface.
+
+#### Compression section handling
+
+In `0xB090`:
+- The section type is read from the section header (`0x01` identifies `EFI_SECTION_COMPRESSION`).
+- The compression-section header supplies the uncompressed length and compression-type byte. For the extended section-size form, the corresponding fields are read at the extended-header-relative offsets.
+- Compression type `0` takes the uncompressed/raw path: DxeCore allocates the required destination buffer and copies the section payload.
+- Compression type `1` enters the EFI_DECOMPRESS_PROTOCOL path.
+- Other compression-type values do not enter the supported type-1 path and are not proven to be handled by this implementation.
+
+#### GetInfo and Decompress calls
+
+For compression type `1`:
+- At `0xB3EE`, DxeCore calls the first interface method, `[Protocol+0x00]`, i.e. `EFI_DECOMPRESS_PROTOCOL.GetInfo`.
+- Arguments are prepared from the compressed payload pointer and compressed payload length, with output locations for destination and scratch-buffer sizing.
+- The returned size information is checked against the size declared in the compression-section header. A mismatch/error takes the failure path.
+- DxeCore allocates the destination buffer and calls the second interface method at `0xB43F), i.e. `EFI_DECOMPRESS_PROTOCOL.Decompress`, passing the compressed source, source length, destination buffer, destination length, and scratch-buffer information.
+- The temporary scratch allocation is released after the call. On success, the decompressed output is passed into the section-object tracking path; on failure, temporary allocations are freed and the error is propagated.
+
+This confirms a real static call sequence through both standard EFI_DECOMPRESS_PROTOCOL methods, not merely protocol lookup or GUID presence.
+
+#### Evidence boundary
+
+- **Confirmed:** GUID `D8117CFE-94A6-11D4-9A3A-0090273FC14D` is referenced by the compression-section path at `0xB3B4).
+- **Confirmed:** interface method `+0x00` is called at `0xB3EE` and method `+0x08` at `0xB43F), matching `GetInfo` and `Decompress`.
+- **Confirmed:** compression type `0` has a raw-copy path; type `1` uses EFI_DECOMPRESS_PROTOCOL.
+- **Unknown:** which concrete DXE driver installs the protocol instance used by DxeCore, and which concrete compressed sections exercised this path on a given boot.
+- **Runtime limitation:** static disassembly proves that the path is available and callable; it does not prove that the branch ran for a particular firmware boot.

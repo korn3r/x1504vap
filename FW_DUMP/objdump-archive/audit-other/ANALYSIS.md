@@ -6022,3 +6022,35 @@ Target GUID: `2AD8E2D2-2E91-4CD1-95F5-E78FE5EBE316` (EFI byte sequence `D2 E2 D8
 - **Confirmed static consumer:** UsbRtDxe calls Boot Services `LocateProtocol` with the target GUID at `0x3C4`; Uhcd also calls `LocateProtocol` at `0x90FD`.
 - **Observed / unresolved:** SbDxe passes the GUID to a local helper; Bds has only a data hit in the disassembly examined.
 - **Unknown:** runtime execution of the conditional Uhcd install branch, the semantic identity/layout of the interface's first qword, and the precise data contract between Uhcd and UsbRtSmm beyond the observed pointer handoff.
+
+
+
+### Correction: Uhcd interface first-QWORD provenance (2026-12-29)
+
+The provider interface installed by Uhcd at RVA 0x19F7 is constructed at global
+RVA 0x103D0. Its first QWORD is loaded from global RVA 0x103B8. The call-site
+trace shows that 0x103B8 is populated by the return value of helper 0x9594,
+not directly by an external protocol lookup.
+
+Observed call sites in the initialization paths:
+- 0x786: ECX=0x400; calls 0x9594; result stored in R15.
+- 0x7C5: ECX=0x88; calls 0x9594; result stored at global 0x103D0.
+- 0x7DD: ECX=0x1F; calls 0x9594; result stored at global 0x103E8.
+- 0x7F3: ECX=0x92F; calls 0x9594; result stored at global 0x103B8.
+- 0x80B: ECX=0x3DA; calls 0x9594; result stored at global 0x103E0.
+- An alternate branch at 0x842 calls 0x9594 with ECX=0x92F and stores its result at 0x103B8, then obtains the other three objects in a different order.
+
+Helper 0x9594:
+- Saves ECX in EBX and checks global byte RVA 0xED40.
+- On the enabled branch, shifts EBX right by 12, obtains a service/interface pointer from global RVA 0x10448, and calls its method at +0x28 with arguments including the shifted value and output slot RSP+0x40. If the first call fails, it retries with ECX=0.
+- On success, stores the returned pointer at global RVA 0x104A8. It then shifts EBX left by 12; only if that result is nonzero does it call helper 0x300 to zero that many bytes.
+- The supplied excerpt does not include the full alternate path beginning at 0x9647, so the complete semantics and return behavior of 0x9594 are not yet established.
+
+Important correction to the preceding interpretation:
+- The literal argument 0x92F passed to 0x9594 is **not sufficient evidence** that the returned region is 0x92F bytes long. In the shown helper, the argument is shifted right by 12 before being passed to method +0x28; the zeroing length, when applicable, is the shifted value shifted back left by 12. For 0x92F this computed length is zero.
+- Therefore describe 0x103B8 only as a pointer returned by Uhcd helper 0x9594 for selector/argument 0x92F. Do not call it a 0x92F-byte allocation or assign a memory-object size until the protocol method +0x28 and the complete helper are identified.
+- The provider interface at 0x103D0 places this pointer in its first QWORD and function pointers in subsequent fields. UsbRtSmm reads that first QWORD as its context pointer. The pointer handoff is confirmed; the pointed-to object's semantic type and layout remain unknown.
+
+**Confirmed:** 0x103B8 is populated from the return value of 0x9594 using argument 0x92F (in both observed initialization branches); 0x103D0 exposes it as interface field +0.
+
+**Unknown:** semantic identity of the service object at 0x10448, method +0x28, helper 0x9594's full alternate path, allocation/ownership semantics, and the structure represented by the returned pointer.

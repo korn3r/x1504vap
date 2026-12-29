@@ -2285,3 +2285,43 @@ HostAddress field; it does not identify the client services.
 client GUIDs/names. The generic HECI address value alone is not a
 service identity. A client GUID/property record or platform-specific
 ME firmware documentation is still required to name either endpoint.
+
+#### PlatformServiceRecord payload cache and file-export path — 2026-12-29
+
+##### Function 0x280: overlap-safe memory move
+
+Function 0x280 accepts destination in RCX, source in RDX, and byte count in R8. It compares the ranges and uses forward or backward REP MOVS as needed, then restores the direction flag. This is a memmove-style helper, not a PSR parser.
+
+##### Function 0x520: fixed-size payload getter/cache
+
+Function 0x520:
+- requires non-NULL output pointer in R8 and requested size in RDX exactly 0x1884; otherwise returns EFI_INVALID_PARAMETER (0x8000000000000002);
+- checks global cache pointer 0x54B0;
+- if cache is absent, polls MMIO DWORD 0xC00B0040 up to 0x186A0 iterations (100,000), looking for bit 9 to become set;
+- during polling it calls helper 0x367C with argument 0xDFB;
+- allocates 0x1884 bytes via 0x3478, stores the pointer in global 0x54B0, and calls 0x36DC to populate it;
+- on allocation failure returns EFI_OUT_OF_RESOURCES (0x8000000000000009);
+- after successful population stores 0x1884 in global 0x54E8;
+- if the caller output pointer differs from the cache pointer, copies 0x1884 bytes from cache to caller via 0x280.
+
+**Confirmed:** 0x520 is the fixed-size cached payload retrieval routine. It does not parse payload fields. 0x54B0 is the persistent buffer pointer and 0x54E8 is its recorded size. The timeout / invalid-register branch returns EFI_NOT_FOUND; verify the exact immediate in the original disassembly before recording the precise EFI_STATUS constant.
+
+##### Function 0x614: filesystem export
+
+Function 0x614 is a separate export routine:
+- requires a non-NULL argument in RDX and a non-NULL cache pointer at 0x54B0; otherwise returns EFI_INVALID_PARAMETER;
+- enumerates handles using LocateHandleBuffer with EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID (964E5B22-6459-11D2-8E39-00A0C969723B), SearchType 2;
+- for each candidate handle, obtains EFI_DEVICE_PATH_PROTOCOL_GUID (09576E91-6D3F-11D2-8E39-00A0C969723B) using HandleProtocol, parses/copies the device path, and compares the candidate path against the module reference path at 0x3E70;
+- obtains the Simple File System interface and calls OpenVolume at interface offset +0x08;
+- calls Runtime Services GetTime through saved table pointer 0x54C8, slot +0x18;
+- formats a filename using the UTF-16 format string at 0x39C0, beginning PlatformServiceRecord_%04d-%02d-...;
+- calls the opened file protocol Open method at +0x08, then Write at +0x28 with cached payload pointer 0x54B0 and size 0x1884;
+- calls file Close at +0x10, then releases temporary allocations.
+
+**Confirmed:** the module contains a path that attempts to export the cached 0x1884-byte payload to a timestamp-named PlatformServiceRecord_... file on a selected filesystem volume.
+
+**Evidence boundary:** the disassembly shows the Write call, but does not check its returned EFI_STATUS before proceeding to Close. It proves an attempted write path, not successful file creation or a successful write at runtime. The exact full filename format, volume identity, and Open mode/attributes need further decoding.
+
+##### Payload format status
+
+No field-level parsing of the cached 0x1884 bytes is visible in these functions. 0x280 only copies bytes; 0x520 retrieves/caches them; 0x614 writes them as an opaque byte buffer. The response framing established in 0x36DC remains: an 8-byte response prefix is excluded, the DWORD at prefix offset +4 must be zero, and the following 0x1884 bytes become the cache. Prefix and payload field semantics remain unknown.

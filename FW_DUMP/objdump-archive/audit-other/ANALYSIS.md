@@ -8168,3 +8168,16 @@ The full PcdDxe disassembly clarifies the lookup at RVA `0x2424` used during ini
 - The negative scan does not resolve whether the HOB lookup at PcdDxe RVA `0x2424` succeeds, nor the runtime overlay threshold or token-4 Boolean value.
 
 **Next static direction:** inspect PEI modules for GUID-HOB construction paths and calls to PEI HOB services (for example, BuildGuidHob / CreateHob-style interfaces), then trace candidate modules' data references and HOB payload initialization. Prioritize modules that initialize PCD database state or publish configuration data consumed by DXE. Do not infer a producer solely from a generic HOB-builder import; require a call-site/data-flow link to the relevant payload or GUID source.
+
+
+### PcdPeim standard PCD database HOB is distinct from the PcdDxe overlay HOB — 2026-12-29
+
+- The archived FV_MAIN_WRAPPER `PcdPeim` TE image (SHA-256 `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`; archive object `FW_DUMP/objdump-archive/objects/a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d/disassembly.asm`) contains a generic GUID Extension HOB constructor.
+- RVA `0x151E–0x1556` obtains the PEI Services pointer through the SIDT-based pattern and calls service-table slot `+0x34` at RVA `0x1541`, passing HOB type `4`, requested total length, and an output pointer. This is consistent with PEI Services `CreateHob()`.
+- Helper RVA `0x1557` adds the 0x18-byte GUID-HOB header to the supplied payload length, calls the constructor, then copies the caller-supplied 16-byte GUID into HOB header offset `+0x08`.
+- At RVA `0x463–0x475`, a caller passes GUID pointer RVA `0x1760` to this helper. The 16 bytes at RVA `0x1760` are `92 6d 29 ea 69 0b 3c 42 8c 28 33 b4 e0 a9 12 68`, decoding to `EA296D92-0B69-423C-8C28-33B4E0A91268` (the standard PCD database HOB GUID).
+- This is not the PcdDxe target overlay GUID `C14D926D-29EA-8C42-33B4-E0A9126891F1`. The whole-firmware literal scan found no target-GUID occurrence, and this directly observed PcdPeim GUID-HOB creation path therefore does not identify the target-HOB producer.
+
+**Evidence level:** the CreateHob call shape, HOB type, GUID source pointer, and GUID bytes are Confirmed by direct disassembly. The identification of `EA296D92-0B69-423C-8C28-33B4E0A91268` as the standard PCD database HOB GUID is a GUID-definition cross-check. Do not conflate this standard PCD database HOB with PcdDxe's separate target-GUID overlay HOB.
+
+**Next static direction:** inspect other PEI modules with confirmed `CreateHob()` paths and modules that initialize or transport vendor PCD/configuration state. Because the target GUID has no literal occurrence in the extracted corpus, look for runtime GUID construction/copying and trace the data supplied to generic GUID-HOB constructors; a generic CreateHob call alone is not sufficient to attribute the target HOB.

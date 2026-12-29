@@ -806,3 +806,46 @@ The record pointer output is cleared on this path.
   the 64-bit pair, and the purpose of each higher-level RstVmdPeim object.
 - **Unknown:** meaning of record offset `+0x0C), which this constructor
   does not explicitly initialize.
+
+
+## Correction: DMAP payload-copy semantics (2026-12-30)
+
+The earlier table's labels for offsets `+0x08` and `+0x10` as
+"base/address" and "size/value" were too broad and are corrected here.
+The constructor stores:
+- `+0x08`: the DWORD from the input descriptor at `[arg5]`;
+- `+0x10`: the method's third argument;
+- `+0x18/+0x1C`: the two DWORDs returned through the method's pair/output
+  argument.
+
+The decisive evidence is the call convention at provider method
+`0xFFCA75CE` and its later consumer `0xFFCA767F`:
+- For record types `0` and `3`, the constructor calls
+  `0xFFCA8ECE` with destination value `record+0x18`, source value
+  `record+0x10`, and byte count `record+0x08`.
+- During later record processing, types `1` and `4` call the same helper
+  with the same three record fields.
+- `0xFFCA8ECE` returns immediately when the byte count is zero or source
+  equals destination; otherwise it calls `0xFFCA7550`.
+- `0xFFCA7550` is an overlap-safe byte-copy routine (forward or backward
+  copy depending on overlap), i.e. a memmove-equivalent.
+
+Separately, `0xFFCA767F` computes a 64-bit sum:
+`record_address + 0x20 + (record[0x1C]:record[0x18])`.
+If that equals the provider's current region cursor, it rewinds the cursor
+to the beginning of this record's allocation. This establishes that the
+pair at `+0x18/+0x1C` participates both in the copy destination calculation
+and in the provider-region end calculation; its precise source-level
+meaning remains unresolved.
+
+### Revised evidence classification
+
+- **Confirmed:** `+0x08` is the byte-count argument to the copy helper.
+- **Confirmed:** `+0x10` is the copy source argument.
+- **Confirmed:** `+0x18` is the copy destination argument's low DWORD;
+  `+0x1C` is carried into 64-bit region-end arithmetic.
+- **Confirmed:** helper `0xFFCA8ECE` dispatches to overlap-safe copy
+  `0xFFCA7550` only when count is nonzero and source differs from destination.
+- **Unknown:** whether the destination pair is best described as a physical
+  address, a region-relative displacement, or another address-space token.
+  Do not name it a DMA address without additional evidence.

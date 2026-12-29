@@ -6197,3 +6197,37 @@ Paired teardown path:
 **Confirmed:** Uhcd installs two protocols on one handle: GUID A0F50892-531A-9749-D856-2F8A73B519B3 with the base object, and GUID 183E7452-B698-A245-A2AC-D7CD0E8BA2BC with the interface at base+0x70. Uhcd has a separate paired uninstallation path for these two protocols. The ASUS EventGroup callback enumerates handles carrying the second GUID and attempts to disconnect their controllers.
 
 **Not established:** semantic names of either GUID; whether the interface at base+0x70 is a USB host-controller protocol, child-controller protocol, or private per-controller interface; whether installation/uninstallation succeeds at runtime; and whether callback-triggered DisconnectController causes the paired uninstall path to run.
+
+
+### Uhcd second installed protocol interface: method table and controller-state operations (2026-12-29)
+
+Source: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`, PE SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+The interface installed under GUID `183E7452-B698-A245-A2AC-D7CD0E8BA2BC` is the subobject at base+0x70. Its method pointers are initialized by the constructor at RVA 0x5D75–0x5FDA. The interface pointer is base+0x70; the function table is embedded directly in that subobject.
+
+| Interface offset | Function RVA | Observed behavior |
+|---:|---:|---|
+| +0x00 | `0x4970` | Returns three output bytes derived from the associated controller object. It branches on controller descriptor byte +1 values 0x10, 0x30, 0x40; for 0x40 it also tests bit 0 at nested object +0x18. It always returns success after writing the output bytes. |
+| +0x08 | `0x49D8` | Calls helper `0xE62C` with operation 1 and constant `0x02020001`; then validates the 16-bit input in DX. Zero returns EFI_INVALID_PARAMETER; values with bits outside low nibble return EFI_UNSUPPORTED; other nonzero low-nibble values also return EFI_INVALID_PARAMETER. The helper's external protocol and operation semantics remain unidentified. |
+| +0x10 | `0x4A1C` | Reads DWORD at associated controller object +0x58. If bit 0 is set, writes output value 1; else if bit 1 is set, writes 2; otherwise writes 0. Returns success. |
+| +0x18 | `0x4A54` | Calls method +0x10 to obtain current state, compares it with requested DX value, and accepts only request values 0, 1 or 2. Uses helper `0x3FBC` with operation selectors 0, 1 or 0x16 and the controller descriptor type. Builds a per-operation record/resource, calls `0x4250`, then `0x3D98`, restores a global state word, and returns status derived from the operation result. This is a controller-state operation path; exact meaning of states 0/1/2 is unknown. |
+| +0x28 | `0x4CA4` | Validates several caller-supplied parameters and buffer lengths (including limits 0x40, 0x200 or 0x400 depending on selector), allocates and initializes a 0x1C0-byte record through helper `0x3DC8`, copies controller-derived fields and descriptor data, allocates an associated buffer, then invokes `0x4250` and `0x3D98`. Exact operation name/semantics unknown. |
+| +0x30 | `0x4F40` | Uses helper `0x4560` to search the global controller-record array at RVA `0x104E8` (records stride 0x1C0), matching descriptor-derived fields and a selector byte. On a miss, allocates a 0x1C0-byte record, optionally copies an existing record, initializes flags and metadata, allocates an associated buffer, and invokes `0x4250` / `0x3D98`. On an existing-record path it updates/replaces associated state and releases old resources through Boot Services FreePool. This is a per-controller record lookup/create/update path. |
+| +0x38 | `0x5310` | Function pointer present in the interface table; not covered by the user's requested disassembly ranges in this pass. |
+| +0x40 | `0x55DC` | Function pointer present in the interface table; not covered in this pass. |
+| +0x48 | `0x57F4` | Function pointer present in the interface table; not covered in this pass. |
+| +0x50 | `0x5C8C` | Function pointer present in the interface table; not covered in this pass. |
+| +0x58 | `0x5C98` | Function pointer present in the interface table; not covered in this pass. |
+| +0x60 | `0x5CA4` | Function pointer present in the interface table; not covered in this pass. |
+
+Supporting helper observations:
+- `0xE62C` lazily obtains an interface using Boot Services LocateProtocol (+0x140) and GUID address RVA 0xE9D0, stores the returned interface at global RVA 0x10470, then invokes its first method with the supplied operation and value. The GUID at 0xE9D0 is a separate dependency from both paired protocols installed by Uhcd; its semantic identity is not assigned here.
+- `0x4560` searches the global record array rooted at RVA 0x104E8. It iterates records of stride 0x1C0 up to a count at global object RVA 0x103B8+0x716 and matches record flags, descriptor bytes, and the supplied controller/interface pointer.
+- `0x3D98` maps bits in a record status DWORD through a ten-entry table at RVA 0xEC70 and returns the combined mapped bitmask. It is a status/flag translation helper, not a UEFI service.
+- `0x4250` manages a global buffer/range allocation at RVAs 0x10408/0x10410, may acquire pages through Boot Services AllocatePages (+0x28), copies data when required, and forwards a request to helper `0x3FBC` with operation 0x0A. This helper path is part of the controller operation machinery; exact command semantics remain unknown.
+
+**Confirmed:** the second Uhcd-installed protocol exposes methods for controller descriptor/state queries, state-operation handling, and per-controller record lookup/create/update. The interface is backed by an associated controller object at interface+0x70 and a global record array with 0x1C0-byte entries.
+
+**Inferred (limited):** this interface is a private per-controller management interface used internally by Uhcd. Its method table and association with controller objects support that characterization, but do not identify it as a standard UEFI USB protocol.
+
+**Not established:** semantic names for either private GUID; meaning of descriptor types 0x10/0x30/0x40 and states 0/1/2; exact meaning of operation selectors 0, 1, 0x0A and 0x16; semantics of the global record fields; whether this interface is specifically for keyboard, pointer, touchpad, or other USB functions; and which component signals the ASUS EventGroup.

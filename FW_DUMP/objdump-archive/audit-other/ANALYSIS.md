@@ -8836,3 +8836,26 @@ Three calls through PEI Services slot `+0x34` were found. Two are clear CreateHo
 - **No producer assigned:** neither FspGlobalDataInitPei nor the identified static NvramPei HOB paths are the proven producer of `609F...`.
 
 Next useful work is to trace the record collection feeding NvramPei's `[EBX+0x2A]` field, identify its origin and determine whether any record carries GUID `609F...`. Separately, scan other PEIM CreateHob call sites for type 4 and data-driven GUID pointers.
+
+### Correction: NvramPei 0xFFCD2909 is not CreateHob (2026-12-29)
+
+The earlier entry above that described the call at `0xFFCD2909` as a Type-4 `CreateHob` using a GUID from `[EBX+0x2A]` is withdrawn. Re-reading the call convention and surrounding code shows that it is an indirect method call through an already obtained interface in ESI, not a PEI Services call.
+
+Observed at `0xFFCD28FB–0xFFCD2909`: the code pushes an output pointer, `EBX+0x2A`, the constant `4`, and ESI, then calls `[ECX+0x34]` where ECX is the interface's first method-table pointer. The second argument is a pointer to a record field, not a valid fixed CreateHob length. The subsequent copy of the stack GUID constants into the returned object at `+0x08` does not make this a HOB creation call; the returned object/interface semantics remain unresolved.
+
+The actual confirmed Type-4 HOB creation path in the reviewed NvramPei function is at `0xFFCD2FAA`: it calls the PEI Services method through `[eax+0x34]` with Type `4`, Length `0x38`, and an output pointer. It writes the Name GUID from globals `0xFFCD487C..0xFFCD4888`, decoding to `C0EC00FD-4E47-C2F8-819C-EF9055285BEC`, then initializes payload fields. This is not target `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+
+#### NvramPei data-source lead (not yet a target-HOB lead)
+
+- Helper `0xFFCD3DA1` invokes an interface method at vtable offset `+0x38`, then another at `+0x68` with GUID pointer `0xFFCD46A4`. It checks a returned structure at `+0x2C` for signature DWORD `0x4C4D4F52` (bytes `ROML`) and reads count/entry-size fields at `+0x0C` and `+0x08`.
+- It iterates records of size `0x30`, copies record fields into a normalized list, and stores pointers/links. The signature and layout suggest a ROM-list-like data structure, but its producer and formal type are not established here.
+- This helper provides a concrete path for tracing the record collection, but no connection between its records and GUID `609F...` has been established.
+
+#### Revised assessment
+
+- **Confirmed:** the `0xFFCD2FAA` path creates a Type-4 HOB named `C0EC00FD-4E47-C2F8-819C-EF9055285BEC`.
+- **Withdrawn:** the claim that `0xFFCD2909` creates a GUID HOB or proves a dynamic `609F...` producer.
+- **Observed:** `0xFFCD2909` is a method call on a non-PEI-Services interface and receives a pointer to record offset `+0x2A`.
+- **Observed:** `0xFFCD3DA1` consumes a ROML-signature structure with 0x30-byte entries.
+- **Unknown:** the exact interface types, ROML producer, and whether any NvramPei record carries the target GUID.
+- **Producer status:** no `609F...` producer identified in NvramPei by this review.

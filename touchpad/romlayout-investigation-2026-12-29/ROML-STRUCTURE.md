@@ -1060,12 +1060,12 @@ The template QWORDs at the interface start are:
 |---:|---:|---|
 | `+0x00` | `0xE200` | Function wrapper; calls backing FVB `GetAttributes` and masks returned attributes |
 | `+0x08` | `0x9EE4` | Stub returning `EFI_UNSUPPORTED` |
-| `+0x10` | `0xE370` | FV file lookup / `ReadFile`-shaped implementation |
-| `+0x18` | `0xE564` | FV section lookup / `ReadSection`-shaped implementation |
-| `+0x20` | `0x9EE4` | Stub returning `EFI_UNSUPPORTED` |
-| `+0x28` | `0xE22C` | File-enumeration helper used by the file/section lookup paths |
+| `+0x10` | `0xE370` | `ReadFile` implementation |
+| `+0x18` | `0xE564` | `ReadSection` implementation |
+| `+0x20` | `0x9EE4` | `WriteFile` stub returning `EFI_UNSUPPORTED` |
+| `+0x28` | `0xE22C` | `GetNextFile` implementation |
 
-The function at `0xE200` calls the backing FVB `GetAttributes` method and clears bits in the returned attributes before writing the output value. The function at `0xE370` walks the internal file list and performs file lookup. The function at `0xE564` calls `0xE370` and then locates a requested section within the selected file. The two `0x9EE4` entries are confirmed unsupported stubs.
+The function at `0xE200` calls the backing FVB `GetAttributes` method and clears bits in the returned attributes before writing the output value. The function at `0xE22C` implements `GetNextFile`, `0xE370` implements `ReadFile`, and `0xE564` implements `ReadSection`. The two `0x9EE4` entries are unsupported stubs for `SetVolumeAttributes` and `WriteFile`.
 
 The remaining template QWORDs after interface-relative `+0x28` include values `0x8`, `0`, and further `0x9EE4` entries. They are not yet safely mapped to the remaining standard FV2 methods. Do not assign `GetInfo` or `SetInfo` semantics to those slots without tracing the exact interface boundary and call sites.
 
@@ -1077,3 +1077,49 @@ The remaining template QWORDs after interface-relative `+0x28` include values `0
 - **Observed:** template entries at interface-relative `+0x00`, `+0x08`, `+0x10`, `+0x18`, `+0x20`, and `+0x28) resolve to the functions/stubs listed above.
 - **Unknown:** meanings of the remaining template slots and identities/roles of the two adjacent GUIDs at `0x15A10` and `0x15A20`.
 - **Runtime limitation:** static code proves the provider path and available FVB/memory-buffer paths; it does not prove which backing path supplied each live FV2 handle on a particular boot.
+
+
+### FV2 method mapping and FFS/section lookup details
+
+The standard `EFI_FIRMWARE_VOLUME2_PROTOCOL` method order identifies the template slots exactly:
+
+| Interface offset | RVA | Method | Result |
+|---:|---:|---|---|
+| `+0x00` | `0xE200` | `GetVolumeAttributes` | Implemented |
+| `+0x08` | `0x9EE4` | `SetVolumeAttributes` | `EFI_UNSUPPORTED` |
+| `+0x10` | `0xE370` | `ReadFile` | Implemented |
+| `+0x18` | `0xE564` | `ReadSection` | Implemented |
+| `+0x20` | `0x9EE4` | `WriteFile` | `EFI_UNSUPPORTED` |
+| `+0x28` | `0xE22C` | `GetNextFile` | Implemented |
+
+This supersedes the earlier generic description of `0xE22C` as merely an internal enumeration helper: it occupies the public FV2 `GetNextFile` slot.
+
+#### GetNextFile — 0xE22C
+
+- Calls the wrapper's `GetVolumeAttributes` method and checks the relevant volume attribute before enumeration.
+- Rejects file-type filters above `0x0F`.
+- Treats the caller-provided key as an iterator through the internal doubly linked list. The list head is reached through the FV2 interface pointer plus `0x70` (equivalent to wrapper object plus `0x88`, because the interface begins at object plus `0x18`).
+- A NULL key is initialized to the list head; subsequent calls advance the key.
+- Skips entries whose FFS file-header type byte at `+0x12` is `0xF0`.
+- On a match, returns the file name GUID, file type, attributes, and file-data length through the output arguments.
+- Derives file-data length from the FFS header size encoding and subtracts the appropriate header length (`0x18` for the ordinary header or `0x20` for the large-file form).
+
+#### ReadFile — 0xE370
+
+- Requires a non-NULL file-name GUID.
+- Initializes an iterator key and repeatedly calls `0xE22C` to enumerate FFS files.
+- Compares each returned file GUID with the requested GUID and continues until a match or enumeration failure/exhaustion.
+- Uses the selected file metadata to report file type, attributes, and file-data length.
+- The implementation also maintains per-file cached state at wrapper object offset `+0x68` and has allocation/processing paths for requested file data.
+- The complete data transformation path is not yet mapped. In particular, do not assume every returned file buffer is a byte-for-byte copy of the raw on-flash FFS payload.
+
+#### ReadSection — 0xE564
+
+- Requires a non-NULL file GUID and output buffer-size pointer.
+- Calls `0xE370` to resolve the requested FFS file.
+- Locates the section stream after the FFS file header: offset `0x18` for an ordinary FFS header and `0x20` for the large-file form.
+- Walks section headers and decodes the 24-bit section size. If that field is `0xFFFFFF`, it reads the extended 32-bit size at section-header offset `+0x4`.
+- Advances through the section stream using 4-byte alignment.
+- Calls helper `0xAE54` with the selected section type/instance and file/section metadata. The complete internals of `0xAE54`, including all allocation and copy branches, remain to be traced.
+
+**Evidence boundary:** these are static DxeCore implementations. They establish the available methods and parsing logic, but do not prove which files or sections were requested by BDS on a particular boot.

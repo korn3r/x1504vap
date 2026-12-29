@@ -4363,3 +4363,18 @@ Further inspection of `AmtInitDxe` clarifies the method installed in the target 
 - The callback at `0x948` is the notification event callback; its behavior is separate from the target protocol's method at `0x840`.
 
 **Evidence level:** Confirmed static installation and method pointer for AmtInitDxe; confirmed independent ordinary-event creation and signal. Runtime execution and higher-level semantics remain unknown.
+
+
+### Mebx CC9D5C0B methods: reset path, not EventGroup signalling (2026-12-29)
+
+Inspection of Mebx methods `0x105C`, `0x1080`, and helper `0xF48` resolves the earlier interface-method leads:
+
+- Mebx has two conditional `InstallMultipleProtocolInterfaces` callsites for GUID `CC9D5C0B-9010-45F1-993C-832767F16777` (GUID data at `0x6CD0)); the interface arguments are `0x6D70` and `0x6D80`. These are alternative installation paths in static control flow; runtime selection is unknown.
+- The routine at `0x105C` obtains a DWORD through helper `0xD54`, then tail-calls `0xF48` with that value in ECX.
+- The routine at `0x1080` performs additional protocol and hardware-state checks, and on its completion path calls `0xF48` at `0x11B9`; it then invokes helper `0x656C` with `CL=1`.
+- **Correction to a superficial slot-based interpretation:** `0xF48` loads a global pointer from `0x7918` and calls table slot `+0x68` at `0xFB5`, with arguments `ResetType=3`, `ResetStatus=0`, `DataSize=0x24`, and a data pointer. The global is used as the Runtime Services table in this path; slot `+0x68` is `ResetSystem`, not Boot Services `SignalEvent`. Thus this call is a platform-specific reset request, not an event signal.
+- The reset-data buffer is prepared from data at `0x6D10` by helper `0x280`; the precise semantic meaning of the 36-byte reset payload should be verified from its raw bytes before naming the reset reason.
+- Helper `0x656C` uses `LocateProtocol` with GUID pointer `0x6CF0`, then calls the located interface's first method with the byte argument. It does not call Boot Services `SignalEvent`.
+- The inspected Mebx target-protocol method paths contain no call to Boot Services `SignalEvent` (`+0x68`) and no demonstrated `CreateEventEx` registration for ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
+
+**Evidence level:** Confirmed static protocol installation callsites and reset-service call path. The exact reset payload meaning, runtime branch selection, and whether the reset path is exercised are unknown. This audit provides no evidence that Mebx signals the ASUS EventGroup.

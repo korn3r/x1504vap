@@ -6913,3 +6913,19 @@ Source: `touchpad/ami-boardinfo2-provider-2026-12-29/AmiBoardInfo2/full.asm`, PE
 **Confirmed:** `AmiBoardInfo2` uses standard FV2 protocol enumeration and `ReadSection` to locate a file by GUID `7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4`, preferring a freeform section carrying subtype GUID `9BEC7109-6D7A-413A-8E4B-019CED0503E1` (AmiBoardInfoSectionGuid). This replaces the earlier "unknown input protocol" hypothesis.
 
 **Unknown:** exact contents/schema of that freeform section on X1504VAP.315; whether the fallback PE32 section path is used in this firmware; how the parsed section's `$PCIDATA` records map to PciBus's fixed-stride entries; which record describes the target xHCI controller.
+
+
+### Locate AmiBoardInfo2 FFS source and freeform section in FV_MAIN (2026-12-29)
+
+User scan of extracted `body.bin` files found the exact FFS file requested by AmiBoardInfo2:
+- FFS file GUID: `7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4`.
+- Path: `08 -- FV_MAIN_WRAPPER.dump/.../1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/445 7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4/body.bin`.
+- File body size: `0xB250`, SHA-256 `f310f12438ef2431e6b8db3527db9eddc9683a810c466df692d22104090949c6`.
+- Nested freeform subtype path: `.../445 7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4/0 9BEC7109-6D7A-413A-8E4B-019CED0503E1/body.bin`.
+- Freeform section body size: `0xB23C`, SHA-256 `bcef9ffab3a2677a84f37fe9b14e8e329226660dae919abcdfce9dc5243aa1ba`.
+- The freeform section body contains ASCII `$PCIDATA` and `$APIDATA`; `$SIODATA` was not found in this body.
+- The same FFS file and section occur inside the FV_MAIN wrapper image; offsets in wrapper aggregate bodies are duplicate/container-level occurrences, not additional independent FFS files.
+
+**Confirmed:** the requested FFS file and expected freeform subtype are present in the extracted FV_MAIN hierarchy. This is the concrete firmware source read by the AmiBoardInfo2 FV2 lookup path, subject to runtime FV2 enumeration/read success.
+
+**Not yet established:** internal format, record boundaries, and exact PCI entries in the `$PCIDATA` block; whether the section bytes are transformed/filtered before the interface pointer is exposed; which entry PciBus selects for xHCI.

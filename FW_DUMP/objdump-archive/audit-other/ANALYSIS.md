@@ -2495,3 +2495,20 @@ The code scans a UTF-16 sequence beginning at [RAX+0x20] for its zero terminator
 **Confirmed:** the export argument is loaded from offset +0x10 of the current structure/node addressed by RAX; it is not a literal embedded path. The same structure has a separate pointer at +0x20 to a UTF-16 string processed immediately before the PSR call.
 
 **Unknown:** the structure's type, the semantic meaning and encoding of its +0x10 field, and where the structure/list is populated. Do not yet label the +0x10 field as an EFI Device Path solely because the PSR provider later passes its argument to LocateDevicePath.
+
+
+#### PsrSetup export-call argument separation — 2026-12-29
+
+A closer reading of 0x1446–0x149D separates the export argument from a nearby temporary string allocation:
+
+- At 0x1446, R8 is loaded from the current record/node at [RAX+0x20].
+- At 0x144D, RDI is loaded from the same record/node at [RAX+0x10].
+- The code scans the UTF-16 sequence pointed to by the +0x20 field, computes its byte length, and calls helper 0x2C3C at 0x1472. The returned allocation is retained in RBX.
+- At 0x1477–0x1487, the code reloads the PSR interface from global 0x7E40 and calls its +0x10 method with RDX=RDI. Thus the method receives the record/node's +0x10 field, not the temporary copy returned by 0x2C3C.
+- After the PSR call, the return value is passed to helper 0xA20; the temporary allocation retained in RBX is then released through Boot Services FreePool (+0x48) at 0x149D.
+
+**Confirmed:** the UTF-16 string at the current record/node's +0x20 field is processed and copied into a temporary allocation, but that allocation is not the second argument to the PSR export call. The export argument is independently loaded from +0x10.
+
+**Unknown:** the semantic type/encoding of the +0x10 field and the purpose of the temporary UTF-16 copy. The callsite alone does not establish that +0x10 is a valid EFI_DEVICE_PATH_PROTOCOL instance, even though the provider's export implementation treats its RDX argument as a device-path input.
+
+The list traversal around 0x1155–0x13D0 also shows a global list rooted at 0x8760 and per-entry data accessed at offsets +0x10, +0x18, and +0x20. A precise structure definition and producer for these entries remain unconfirmed.

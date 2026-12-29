@@ -4680,3 +4680,16 @@ This changes the interpretation of the candidate exercise: PegaSmiDxe, AsusModul
 The SMM wrapper's `InstallProtocolInterface` at 0x1671 installs the different GUID at RVA 0x3080 (`F09D3C47-D84F-46A2-BD34-719997D8D173`), not SMM Base2. AsusSmmService's install call at 0x1924 installs the different GUID at RVA 0x2000, not SMM Base2. Neither is the provider based on those install callsites.
 
 **Revised direction:** stop treating EFI_SMM_BASE2 as an ASUS-private provider hunt. For the EventGroup investigation, trace the standard Base2 interface's `InSmm` / `GetSmstLocation` results and the subsequent SMM service/protocol calls, keeping those separate from the ASUS EventGroup registration API.
+
+
+### SmiFlash: consumer of the SMM service GUID (2026-12-29)
+
+Source disassembly: `touchpad/ca4148b9-guid-context/SmiFlash.asm`; section map: `touchpad/ca4148b9-guid-context/SmiFlash.sections.txt`.
+
+- The raw GUID hit at file offset 0x76C0 maps to RVA 0x90C0 in `.data` (section raw offset 0x7600, RVA 0x9000).
+- At 0x2EFC, code loads the GUID address RVA 0x90C0 into RCX; RDX=0; R8 points to an output slot; at 0x2F0A it calls through `[RAX+0xD0]`, where RAX is loaded from global RVA 0x9B60.
+- On success, the returned interface pointer is read from the output slot and its method +0x08 is invoked at 0x2F1F–0x2F23.
+- This call pattern matches the AMTLockUsbKBD use of an SMM System Table service at +0xD0, but the base object identity in SmiFlash should be confirmed from its initialization path before assigning an exact SMST method name.
+- SmiFlash also calls through `[RAX+0xA8]` at 0x2CC7. That call uses GUID RVA 0x9020, not RVA 0x90C0; it is a separate protocol-installation path and does not establish installation of GUID 3EF7500E-CF55-474F-8E7E-009E0EACECD2.
+
+**Conclusion:** SmiFlash is a second confirmed code consumer of GUID `3EF7500E-CF55-474F-8E7E-009E0EACECD2` via a +0xD0 service-table call. The module's observed install call uses another GUID. No provider of the target GUID has been identified by this evidence.

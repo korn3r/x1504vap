@@ -8713,3 +8713,47 @@ Updated evidence assessment:
 - **Not directly observed:** whether this exact firmware's InstallPpi call returns success or whether the branch executes on a particular boot; the callsite does not test the return status.
 
 The earlier interpretation "successful runtime installation unproven because Ppi=NULL" is now refined: NULL is correct for this PPI. Runtime execution remains unobserved, but the descriptor shape itself is valid and semantically identified.
+
+
+
+### Recovery-source GUID 609F...: DxeCore is a consumer, not its producer (2026-12-29)
+
+A focused re-read of the archived DxeCore and PcdRecoveryPei disassemblies clarifies the role of GUID `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+
+#### DxeCore callback at 0x14894
+
+Image:
+- DxeCore PE32 SHA-256 `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm`.
+
+Observed control/data flow:
+- At `0x148B4`, RCX is set to `0x16F00`, whose 16 bytes are GUID `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+- At `0x148AD–0x148C9`, the function passes the current HOB list and this GUID to HOB walker `0xFC0C`.
+- If a matching GUID Extension HOB exists, the function reads byte `HOB+0x90`; if absent, it proceeds only when the phase/state DWORD at the supplied context offset `+0x0C` equals `0x20`.
+- Later, at `0x149A2`, it separately searches for GUID `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+- If that second HOB already exists, it writes Type `0xFFFE` to its header. It then allocates/builds a new Type-4 GUID Extension HOB named `EA296D92...` and copies caller-supplied payload into HOB+0x18 (`0x14A5D–0x14AAD`).
+
+Therefore the callback's `609F...` operation is a lookup and flag check. The GUID it constructs/replaces is `EA296D92...`, a different HOB. The callback is not evidence that DxeCore creates the `609F...` HOB.
+
+#### PcdRecoveryPei callback at 0x352
+
+Image:
+- PcdRecoveryPei TE SHA-256 `542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7/disassembly.asm`.
+
+Observed:
+- `0x352` obtains the HOB list and searches Type-4 GUID Extension HOBs for the GUID at `0x48C` (`609F29FE...`).
+- If found, it sets byte `HOB+0x90` to 1, obtains a 0x78-byte data block through `0x2E4`, and copies it to `HOB+0x18`.
+- If no matching HOB is found, the function returns zero. This function contains no HOB allocation or BuildGuidHob path.
+
+#### Producer search status
+
+- **Confirmed consumers:** PcdRecoveryPei updates the `609F...` HOB; DxeCore callback `0x14894` reads its flag/state.
+- **Confirmed distinct output:** DxeCore callback `0x14894` builds/replaces the `EA296D92...` HOB, not the `609F...` HOB.
+- **Not found:** no static creation of a `609F...` GUID HOB has been identified in these two images.
+- The recursive firmware GUID scan previously found the literal `609F...` in only these two distinct executable image identities (DxeCore and PcdRecoveryPei); other hits were enclosing FV/FFS representations or duplicates. This negative scan does not rule out a producer that obtains the GUID dynamically or copies it from data not represented as a canonical GUID literal.
+- **Unknown:** original producer, payload schema beyond the observed 0x78-byte update, initial flag value, and runtime creation/execution.
+
+#### Next search direction
+
+Do not classify DxeCore or PcdRecoveryPei as the producer. Continue by tracing PEIMs that create GUID Extension HOBs through generic PEI HOB services, with attention to data-driven GUID arguments and PCD/recovery initialization paths. A GUID string/literal search alone is insufficient because a producer can receive the GUID indirectly. Require a call/descriptor/data-flow chain from a HOB creation service to the `609F...` GUID or to a source object containing it before assigning provider status.

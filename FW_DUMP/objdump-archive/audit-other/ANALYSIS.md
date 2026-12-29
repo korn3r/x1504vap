@@ -4743,3 +4743,22 @@ UsbRtSmm method RVA 0x232C:
 **Confirmed:** AMTLockUsbKBD's ASUS EventGroup callback forwards a 4-byte local context with byte 3 set to 1 into UsbRtSmm interface dispatch slot +0x88, resolving to UsbRtSmm code RVA 0x232C. That method sets a boolean runtime-state field and performs USB-device-dependent work.
 
 **Not established:** the semantic name of the boolean at global+0x754; whether it specifically represents keyboard lock rather than a broader USB-runtime state; exact meaning of per-device flags; whether the call path runs during touchpad toggling. The module name AMTLockUsbKBD suggests keyboard-lock functionality but is not proof of the method's exact semantics.
+
+
+### UsbRtSmm: helper 0x4BA4 modes and USB-device flag lifecycle (2026-12-29)
+
+Evidence from full disassembly `touchpad/3ef7500e-provider-investigation-2026-12-29/UsbRtSmm-full-disassembly-2026-12-29.txt`.
+
+- Helper 0x4BA4 dispatches on the low byte of DL. The method at 0x232C calls it with RCX=0, DL=1 after setting global byte [global 0x29420 + 0x754] from the AMTLockUsbKBD callback's argument byte 3.
+- In the DL=1 branch (0x4D7D–0x4E75), the helper first requires global byte RVA 0x1E7E8 to be nonzero. It then inspects global state at offsets +0x6C9, +0x6CD and +0x6CF, and iterates the device array at global RVA 0x1E7E0 using count at [global 0x1E7C0+0x10].
+- The DL=1 branch tests (DWORD)[device+0x58] & 0x11 == 0x11. If a matching device is found, it calls helper 0x1BF58 with device-specific fields and constants including 0xA21. Another branch may dispatch through a per-class callback table at global RVA 0x1E848.
+- Helper 0x1BF58 dispatches by device byte +0x01: it computes ((byte[device+1] - 0x10) >> 4) & 3, selects a 0xC8-byte class record from global table RVA 0x1E848, and invokes the function pointer at record +0x50 with the device and additional parameters. This is evidence of class-dependent USB-device handling, not a named keyboard operation.
+- The DL=3 path is used by multiple device teardown paths. Examples:
+  - 0x8476 calls 0x4BA4 with RCX=RBX, DL=3, then clears bit 0 of DWORD [RBX+0x58] at 0x8480 and calls 0x30A8.
+  - 0x10E41 calls with RCX=RBX, DL=3 when [RBX+0x90] is nonzero, then clears DWORD [RBX+0x58] at 0x10E4B and calls 0x30A8.
+  - 0x161DE calls with RCX=RBX, DL=3, then clears bit 0 of [RBX+0x58] at 0x161F1 and calls 0x30A8.
+- The AMTLockUsbKBD callback path at 0x232C tests bit 0 of [device+0x58] while scanning the device array. Other helper branches test bit 4 together with bit 0 (mask 0x11) before class-specific dispatch.
+
+**Confirmed:** bit 0 of device field +0x58 is a lifecycle/state flag: it is used to select active records and is cleared during several teardown paths. Bit 4 is also required by one class-specific dispatch path. Helper 0x4BA4 is a multi-mode USB-runtime state/device dispatcher; its DL=1 mode performs class-dependent work when global runtime conditions permit.
+
+**Unknown:** symbolic meanings of bits 0 and 4, global state fields +0x6C9/+0x6CD/+0x6CF, mode numbers, and class-specific callback semantics. No static evidence yet proves that the operation is specifically keyboard locking or touchpad control.

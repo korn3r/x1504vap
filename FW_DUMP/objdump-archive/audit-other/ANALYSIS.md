@@ -4063,3 +4063,30 @@ Evidence:
 - **Confirmed (static):** WdtDxe registers function `0x64C` with `EFI_RESET_NOTIFICATION_PROTOCOL.RegisterResetNotify` and later unregisters the same function with `UnregisterResetNotify`; it also exposes the same function as vendor protocol method `+0x18`.
 - **Confirmed (static):** WdtDxe uninstalls its vendor protocol on event group `2A571201-4966-47F6-8B86-F31E41F32F10`.
 - **Unknown:** when that event group is signaled relative to the FSP ReadyToBoot callback, whether the FSP direct call and ResetSystem notification both execute in a given boot, and the exact hardware meaning of the port-`0x1854` bits.
+
+
+
+### Shared EventGroup 2A571201: signal source remains unresolved (2026-12-29)
+
+A follow-up comparison of the WdtDxe and main-wrapper disassemblies confirms that both images register notification events using EventGroup GUID `2A571201-4966-47F6-8B86-F31E41F32F10`, but the available callsites do not yet identify which component signals the group.
+
+#### Confirmed registrations
+
+- WdtDxe function `0x468` calls `CreateEventEx` through Boot Services slot `+0x170`, with event type `0x200`, TPL `8`, callback `0x5BC`, and EventGroup GUID at RVA `0x780`. Its output event handle is stored at local `[RSP+0x40]` and later consumed by callback `0x5BC`, which closes the event, uninstalls the WdtDxe vendor protocol, and unregisters reset notification callback `0x64C`.
+- The main ASUS wrapper independently calls `CreateEventEx` twice with callback `0x12E8`, event type `0x200`, TPL `0x10`, and EventGroup GUIDs `403E3A7E-F055-27AB-B8B1-264C8048748F` and `2A571201-4966-47F6-8B86-F31E41F32F10`. Callback `0x12E8` drains the PSR command queue and sends eligible command-`0x07` requests through the PSR transport protocol.
+
+#### SignalEvent audit in the main wrapper
+
+- The main-wrapper disassembly contains a call through Boot Services slot `+0x68` at RVA `0x23F6`, which is `SignalEvent`.
+- Its event argument is the handle stored at `[RBX+0x20470]`; that handle is initialized in a separate path at `0x2D46` and passed to `CreateEvent` at `0x2D6F` (Boot Services slot `+0x50`), not to the `CreateEventEx` callsites that register callback `0x12E8`.
+- Therefore this observed `SignalEvent` call does not establish that the main wrapper signals EventGroup `2A571201-...`. It is a distinct event handle in the inspected dataflow.
+- Other main-wrapper calls through `+0x60` are `WaitForEvent` calls, not `SignalEvent`.
+
+#### Evidence status and next search
+
+- **Confirmed (static):** WdtDxe and the main wrapper each register a notification event in the same EventGroup GUID. WdtDxe callback `0x5BC` removes the vendor protocol and reset-notification callback when its event is notified.
+- **Confirmed (static):** the inspected main-wrapper `SignalEvent` at `0x23F6` targets a separate event handle created by `CreateEvent`; it is not evidence that the shared EventGroup is signaled.
+- **Unknown:** which event handle in the group is signaled, which component performs that signal, and the ordering relative to the FSP ReadyToBoot callback `0x51C`.
+- **Not established:** that the main wrapper's PSR queue callback `0x12E8` causes WdtDxe callback `0x5BC` to run. Shared EventGroup membership alone is insufficient without locating a signal operation on a member of that group.
+
+Next static step: search all archived PE/TE disassemblies and event-creation callsites for a `SignalEvent` call whose event handle can be traced to either of the two `CreateEventEx` registrations in EventGroup `2A571201-...`. In parallel, inspect the main-wrapper initialization and teardown paths that retain the two `0x12E8` event handles.

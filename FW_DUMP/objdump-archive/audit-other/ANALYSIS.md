@@ -7362,3 +7362,43 @@ For index 79, the scan's Device counter reaches `0x14`; Function byte is initial
 The Linux observation `0000:00:14.0 = Intel 8086:51ed xHCI` confirms that the same Device/Function pair exists on bus 00 on this machine. It does not by itself prove that the firmware scan instance has bus number 00 or that index 79 wins selection.
 
 **Next discriminator:** enumerate all PCIDATA records with `record[0x09]==0x14` and `record[0x0A]==0`, and compare their +`0x3A/+0x3B/+0x3D` flags and labels. If index 79 is the only eligible record for Device 0x14 / Function 0, the static selection case becomes much stronger; runtime binding to xHCI remains a separate correlation.
+
+
+### PCIDATA Device 0x14 record-family scan — 2026-12-29
+
+The user reran the record scan against the extracted PCIDATA section. The
+source file SHA-256 is
+`bcef9ffab3a2677a84f37fe9b14e8e329226660dae919abcdfce9dc5243aa1ba`,
+matching the previously decoded section. The scan found exactly four records
+with Device byte +`0x09` equal to `0x14`:
+
+| Index | Section offset | B/D/F bytes (+0x08..+0x0A) | +0x3A | +0x3B | +0x3D | Label |
+|---:|---:|---|---:|---:|---:|---|
+| 79 | `0x6A97` | `00 14 00` | `00` | `01` | `20` | empty |
+| 80 | `0x6BF0` | `00 14 01` | `00` | `01` | `20` | empty |
+| 81 | `0x6D49` | `00 14 02` | `00` | `01` | `20` | empty |
+| 82 | `0x6EA2` | `00 14 03` | `00` | `01` | `20` | empty |
+
+All four records have +`0x3B bit 0` set, so the matcher compares Device
+and Function. All four have +`0x3A bit 0` clear, so none is excluded by the
+preferred-selection skip test solely on that flag. Their +`0x3D` values are
+identical (`0x20`).
+
+The PciBus scan path previously traced initializes the Function byte to zero
+and iterates Device from 0 through `0x1F`. For the Device `0x14`, Function
+`0` iteration, index 79 is the only one of these four records with a matching
+Function byte. Indices 80–82 describe Functions 1–3 and do not match that
+iteration.
+
+**Confirmed:** among the four PCIDATA records with Device `0x14`, index 79
+is the sole Device/Function match for the scan's Function-zero iteration.
+Its BDF bytes are `00:14.0`, which independently match the user's Linux
+observation of Intel xHCI `8086:51ED` at `0000:00:14.0`.
+
+**Not established:** whether the relevant PciBus scan instance reaches this
+iteration for the root bus, whether additional matching records outside this
+four-record family exist with the same Device/Function but different Device
+byte interpretation (the full 132-slot scan must be checked), whether index
+79 wins the complete matcher/selection process, or whether the resulting
+selected descriptor is consumed by Uhcd. The empty labels and +`0x3D=0x20`
+semantics remain unknown.

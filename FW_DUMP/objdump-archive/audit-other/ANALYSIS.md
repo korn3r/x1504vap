@@ -8655,3 +8655,37 @@ This supersedes the earlier provisional statement that the PCD PPI publisher was
 Only the Memory Discovered dependency remains unresolved. Inspect PEI core and FSP memory-discovery transitions for the actual publication of GUID F894643D-C449-42D1-8EA8-85BDD8C65BDE. The exact DEPEX GUID bytes are F8 94 64 3D C4 49 42 D1 8E A8 85 BD D8 C6 5B DE. Search for this EFI_PEI_MEMORY_DISCOVERED_PPI GUID and confirm the descriptor passed to InstallPpi before assigning a publisher.
 
 Detailed source evidence is retained in touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md, touchpad/setup-protocol-provider/nvrampei-ami-cmos-ppi-installppi-candidate-2026-12-27.md, and touchpad/disassembly/README.md.
+
+
+### F894643D dependency: PeiCore conditional InstallPpi attempt (2026-12-29)
+
+The remaining PcdRecoveryPei DEPEX GUID is F894643D-C449-42D1-8EA8-85BDD8C65BDE, the EFI_PEI_MEMORY_DISCOVERED_PPI GUID. The existing BIOSGuard/FSP provider audit contains a direct PeiCore code-to-descriptor-to-GUID trace:
+
+- Image: current FV_FSP_M PeiCore, SHA-256 2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db.
+- Descriptor VA: 0xFFB361FC.
+- Descriptor bytes: 10 00 00 80 9c 61 b3 ff 00 00 00 00.
+- Flags: 0x80000010 (PPI | TERMINATE_LIST).
+- GUID pointer: 0xFFB3619C, whose 16 bytes are 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de, decoding to F894643D-C449-42D1-8EA8-85BDD8C65BDE.
+- PPI interface pointer: NULL.
+- Code at 0xFFB31414 loads descriptor pointer 0xFFB361FC and calls helper 0xFFB34D27. The helper recovers the PEI Services pointer using SIDT and calls table slot +0x18, InstallPpi.
+
+The call is conditional. Immediately beforehand, PeiCore attempts LocatePpi (+0x20) for GUID CEAB683C-EC56-4A2D-A906-4053FA4E9C16. If that lookup fails, it submits the F894 descriptor; if it succeeds, it calls the returned interface's first method. The InstallPpi return status is not checked at this callsite.
+
+Evidence assessment:
+- **Confirmed:** PeiCore contains a real InstallPpi call path whose descriptor names F894643D-C449-42D1-8EA8-85BDD8C65BDE.
+- **Observed:** the descriptor's PPI interface field is NULL.
+- **Observed:** the attempt is a fallback after a failed LocatePpi for CEAB683C-EC56-4A2D-A906-4053FA4E9C16.
+- **Unknown:** whether PEI Core accepts this NULL-interface descriptor and whether the installation succeeds at runtime. Marker-PPI semantics are plausible but remain inferred.
+- **Not established:** runtime PPI database state or that a callable interface is provided.
+
+Other modules, including CrbPei, CmosPei, EnhancePeiVariable, DxeIpl, FspGlobalDataInitPei, SiInitPreMemFsp, FspInitPreMem, PlatformInitPreMem, and PlatformInitAdvancedPreMem, contain F894 LocatePpi or NotifyPpi consumer paths. Those are not additional InstallPpi publishers.
+
+### Final DEPEX provider matrix for PcdRecoveryPei
+
+| DEPEX GUID | PPI identity | Static provider evidence |
+|---|---|---|
+| 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 | EFI_PEI_READ_ONLY_VARIABLE2_PPI | **Confirmed publisher:** NvramPei InstallPpi descriptor 1; EnhancePeiVariable is a LocatePpi consumer. |
+| F894643D-C449-42D1-8EA8-85BDD8C65BDE | EFI_PEI_MEMORY_DISCOVERED_PPI | **Confirmed InstallPpi attempt:** PeiCore conditional descriptor; NULL interface and unchecked return mean successful runtime installation is unproven. |
+| 01F34D25-4DE2-23AD-3FF3-36353FF323F1 | EFI_PEI_PCD_PPI | **Confirmed publisher:** PcdPeim InstallPpi descriptor in one of its two registration lists. |
+
+Thus all three DEPEX GUIDs now have a statically identified publisher path, but the F894 path is weaker than the other two: it is a conditional attempt with a NULL interface and no checked status. The next useful question is not another broad GUID scan; it is whether the PeiCore implementation accepts this marker-style descriptor and whether the PEI core's memory-discovery lifecycle causes this branch to execute on the target firmware.

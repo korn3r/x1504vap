@@ -6758,3 +6758,30 @@ At `0xA699`–`0xA706`, a later child-handle installation path uses the generate
 **Confirmed:** PciBus constructs a child Device Path by extending the parent's Device Path with a PCI node containing function/device bytes sourced from child-object fields +`0xD9` and +`0xDA`. The resulting path is stored at child +`0xB0` and is supplied as the Device Path interface in the observed child-handle protocol installation branch.
 
 **Not established:** runtime values of the function/device bytes on X1504VAP; complete upstream source of the parent Device Path; whether the particular child path consumed by Uhcd corresponds to the X1504VAP xHCI controller; runtime execution of the conditional installation branch.
+
+
+### PciBus: parent Device Path source and PCI function/device byte provenance (2026-12-29)
+
+Source: `touchpad/pcibus-full-disassembly-2026-12-29/PciBus-full-disassembly-2026-12-29.asm`.
+
+#### Parent Device Path acquisition
+In the child-object setup path around RVA `0x8391`–`0x8473`:
+- Parent/controller handle is loaded from the local handle slot at `[RBP+0x48]`.
+- PciBus calls Boot Services `HandleProtocol` slot `+0x98` at `0x8447`, with Device Path GUID RVA `0x12BB0`, and output pointer `[RBP-0x10]`.
+- If the returned Device Path interface pointer is non-null, PciBus calls helper `0xBE4C` to duplicate/copy the path; otherwise it falls back to the existing path pointer held in RSI.
+- The resulting path pointer is stored in the object at `+0xB0` at `0x8473`.
+- Later child construction at `0x64B4` uses the parent object pointer in `[child+0xC0]`, reads its Device Path pointer from `[parent+0xB0]`, and calls `0xBD74` to append the new PCI node.
+
+This confirms that the parent path is retrieved from the parent handle using standard `EFI_DEVICE_PATH_PROTOCOL`, then copied/retained before extending it.
+
+#### PCI function/device byte provenance
+- At `0x8978`–`0x898B`, under a conditional global-state branch, PciBus loads a pointer from `[object+0x300]`.
+- It copies byte `[pointer+0x09]` into object byte `+0xDA`.
+- It copies byte `[pointer+0x0A]` into object byte `+0xD9`.
+- At `0x65B4`–`0x65C6`, the PCI Device Path node builder copies object byte `+0xD9` into node byte `+0x04` and object byte `+0xDA` into node byte `+0x05`.
+- PCI Device Path node layout assigns node byte +4 to Function and +5 to Device. Therefore, in this conditional branch, object +`0xD9` is the PCI Function number and object +`0xDA` is the PCI Device number.
+- The other byte +`0xDB` is used in PciBus enumeration/range logic and combined with +`0xDA`/+ `0xD9` in a packed value, but its semantic identity is not established by this trace; do not label it Bus without further proof.
+
+**Confirmed:** parent Device Path is acquired from the parent handle with `HandleProtocol(EFI_DEVICE_PATH_PROTOCOL)`, copied/retained, and used as the base for a child path. In the observed conditional branch, PCI Function and Device bytes originate from descriptor bytes +`0x0A` and +`0x09` respectively, then populate the standard PCI Device Path node fields.
+
+**Not established:** the semantic identity/provider of the object at `[object+0x300]`; whether the conditional byte-copy branch executes for the X1504VAP xHCI parent/child; the runtime values of Function and Device; mapping of +`0xDB` to a PCI bus number; full PCI ancestry and exact Uhcd controller path.

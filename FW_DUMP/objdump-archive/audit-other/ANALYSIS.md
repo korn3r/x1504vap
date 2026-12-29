@@ -8548,3 +8548,25 @@ Other matches are enclosing FV/FFS representations or duplicate copies of those 
 - **Unknown:** which module installs each required PPI, whether either PlatformInit module creates the recovery HOB, and which runtime path populates its 0x78-byte payload.
 
 Next static target: inspect the PPI install/locate paths in the two PlatformInit TE images, then follow any generic HOB builder calls and caller-supplied GUID/payload arguments. Do not equate GUID presence with PPI installation or HOB creation.
+
+
+### DEPEX GUID identification and provider roles
+
+The three PcdRecoveryPei DEPEX GUIDs resolve to standard PI/EDK II interfaces:
+
+| GUID | Interface | Expected role in dispatch |
+|---|---|---|
+| `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` | `EFI_PEI_READ_ONLY_VARIABLE2_PPI` | PEI read-only variable access |
+| `F894643D-C449-42D1-8EA8-85BDD8C65BDE` | `EFI_PEI_MEMORY_DISCOVERED_PPI` | Signal that PEI memory has been discovered/installed |
+| `01F34D25-4DE2-23AD-3FF3-36353FF323F1` | `EFI_PEI_PCD_PPI` | PEI PCD service interface |
+
+The PCD PPI GUID is also present in the PcdPeim image; external UEFI/FSP references identify it as the PI PCD PPI installed by PcdPeim. The memory-discovered GUID is used as the PPI installed by the PEI memory-discovery path. The read-only variable PPI is the variable-service prerequisite. These interface identities explain the dependency semantics but do not by themselves prove which exact firmware module installs each interface on this board.
+
+The code-image intersection from the recursive scan is especially useful as a triage result: only `PlatformInitPreMem` and `PlatformInitAdvancedPreMem` contain all three dependency GUID literals in their executable image sections. This is not sufficient to classify either as the provider; they may simply locate/use the services. Provider identification requires following calls to PEI Services InstallPpi/NotifyPpi and checking the GUID pointer passed at each call.
+
+External reference cross-checks used for GUID identification:
+- The EDK II GUID database lists `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` as `gEfiPeiReadOnlyVariable2PpiGuid`.
+- UEFI/FSP boot-log examples identify `F894643D-C449-42D1-8EA8-85BDD8C65BDE` as the PPI installed when PEI memory is discovered.
+- PcdPeim boot-log/source references identify `01F34D25-4DE2-23AD-3FF3-36353FF323F1` as `gEfiPeiPcdPpiGuid`.
+
+**Updated next target:** inspect the PcdPeim installation path for the PCD PPI and the Variable/NVRAM PEIM installation path for the read-only variable PPI; then inspect PlatformInitPreMem and PlatformInitAdvancedPreMem only where they pass these GUIDs to PEI Services calls. The memory-discovered PPI is a PEI-core/FSP memory transition prerequisite, not evidence that those platform modules created the recovery HOB.

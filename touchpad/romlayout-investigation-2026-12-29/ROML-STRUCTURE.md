@@ -120,3 +120,88 @@ This establishes that at least these GUID-shaped record fields are firmware-volu
 The remaining identifiers (records 2, 3, 11, 13, 15, 16, 17) have not yet been mapped to a named extracted volume. Zero GUID records (7, 12, 14, 18, 22) are preserved as-is and may represent reserved/anonymous regions; do not assign meaning without tracing consumers.
 
 Evidence: repo search for exact GUIDs and tracked extraction-path records, including `FW_DUMP/fv-fsp-t-analysis/inventory/image-files.txt`, `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt`, and `touchpad/cmd-output.txt`. This is a path/inventory correlation, not yet proof of the runtime source of each ROML record.
+
+
+## Correction: record GUID decoding and consumer offsets
+
+The previous GUID listing contained several transcription/byte-order errors. The authoritative table is the bytewise decode below, from the uploaded 976-byte section body. Record start is `0x10 + index*0x28`.
+
+| # | Offset | GUID |
+|---:|---:|---|
+| 0 | 0x10 | 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9 |
+| 1 | 0x38 | 8487985B-65AD-44D1-BA36-FD65190CEACD |
+| 2 | 0x60 | AFDD39F1-19D7-4501-A730-CE5A27E1154B |
+| 3 | 0x88 | 4409A1B5-8D3E-436C-B424-B0C9F7AF1C9F |
+| 4 | 0xB0 | 61C0F511-A691-4F54-974F-B9A42172CE53 |
+| 5 | 0xD8 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D |
+| 6 | 0x100 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 |
+| 7 | 0x128 | zero GUID |
+| 8 | 0x150 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 |
+| 9 | 0x178 | B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083 |
+| 10 | 0x1A0 | 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916 |
+| 11 | 0x1C8 | 96734D4B-1DDE-4627-867C-533EFCEACEE3 |
+| 12 | 0x1F0 | zero GUID |
+| 13 | 0x218 | 3F8E4F19-8523-407F-8ACB-C562F5A36D35 |
+| 14 | 0x240 | zero GUID |
+| 15 | 0x268 | A7EDEBD8-A8D7-48F8-81FB-837656B82077 |
+| 16 | 0x290 | FA4974FC-AF1D-4E5D-BDC5-DACD6D27BAEC |
+| 17 | 0x2B8 | 58CC9FE2-8C91-4C53-BEA0-51D274337CBF |
+| 18 | 0x2E0 | zero GUID |
+| 19 | 0x308 | 61C0F511-A691-4F54-974F-B9A42172CE53 |
+| 20 | 0x330 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D |
+| 21 | 0x358 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 |
+| 22 | 0x380 | zero GUID |
+| 23 | 0x3A8 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 |
+
+The prior table incorrectly decoded records 2, 9, 11, and 13. Use this corrected table.
+
+## Six DWORDs: observed layout and arithmetic
+
+Each record is 0x28 bytes: 16-byte GUID followed by six little-endian DWORDs at record offsets +0x10 through +0x24.
+
+Across all 24 records, DWORD1 (record +0x14) is zero. For the other fields, the following relationships are directly observed:
+
+- DWORD0 (record +0x10) = `0xFF000000 + DWORD2`.
+- DWORD2 (record +0x18) is a monotonically descending offset-like value for the listed map.
+- DWORD3 (record +0x1C) is a length-like value. For adjacent entries, `DWORD2 + DWORD3` frequently reaches the next mapped boundary.
+- DWORD4 (record +0x20) is a 0/1 field.
+- DWORD5 (record +0x24) is a varying attribute/flag field.
+
+Example records:
+
+| # | GUID | DWORD0 | DWORD2 | DWORD3 | DWORD4 | DWORD5 |
+|---:|---|---:|---:|---:|---:|---:|
+| 0 | 289EFB98-... | 0xFFFC0000 | 0x00FC0000 | 0x00040000 | 0 | 0x660A |
+| 1 | 8487985B-... | 0xFFFC0000 | 0x00F80000 | 0x00040000 | 0 | 0x0200 |
+| 2 | AFDD39F1-... | 0xFFE90000 | 0x00E90000 | 0x000F0000 | 0 | 0 |
+| 4 | 61C0F511-... | 0xFFC90000 | 0x00C90000 | 0x00100000 | 0 | 0x660A |
+| 8 | 3DA4F21C-... | 0xFFA42000 | 0x00A42000 | 0x0003E000 | 0 | 0x0600 |
+| 10 | 4F1C52D3-... | 0xFF19A000 | 0x0019A000 | 0x004CE000 | 0 | 0x0228 |
+| 18 | zero GUID | 0xFFA42000 | 0x00A42000 | 0x005BE000 | 1 | 0 |
+| 23 | 3DA4F21C-... | 0xFF6F4000 | 0x006F4000 | 0x0003E000 | 0 | 0x0200 |
+
+The equality DWORD0 = 0xFF000000 + DWORD2 strongly suggests DWORD0 is a 32-bit mapped address and DWORD2 is the corresponding offset in a 16-MiB flash address window. DWORD3 behaves as a region length. This is a strong structural inference from the complete table, not a decoded AMI field-name definition. DWORD4 and DWORD5 semantics remain unknown.
+
+## Consumer's exact table pointer and normalization
+
+The disassembly at `0xFFCD3DA1` obtains a buffer through two indirect interface methods. The second method receives GUID pointer `0xFFCD46A4` (`gAmiRomLayoutFfsFileGuid`) and returns a data pointer.
+
+At `0xFFCD3E12–0xFFCD3E1F`, the consumer loads that returned pointer and adds `0x2C` before checking `ROML`. The uploaded nested section body is the extracted ROML payload with this outer 0x2C-byte section/container prefix already stripped; consequently its first byte is the ROML signature. Do not shift the section-body table offsets by 0x2C.
+
+The consumer then:
+- allocates `0x10 + count*0x30` bytes (`0xFFCD3E21–0x3E30`);
+- initializes output stride to 0x30 at `0xFFCD3E4C`;
+- starts source records at ROML+0x10 (`0xFFCD3E5D`);
+- advances source by the header stride field (`0x28`) and stops after count records (`0x18`);
+- copies 0x28 bytes to each output record at output+0x08 (`0xFFCD3E6B–0x3E74`);
+- clears output record DWORD at +4 and writes a computed offset/pointer-like value to output record +0 (`0xFFCD3E75–0x3E7E`);
+- advances output by 0x30 (`0xFFCD3E80`).
+
+Thus the normalized record contains an 8-byte prefix followed by the unchanged 0x28-byte ROML source record. The first prefix DWORD is calculated from the output buffer base and current record position; exact consumer-side interpretation (absolute pointer vs relative offset convention) remains to be established by tracing readers of the normalized list.
+
+## Evidence status
+
+- **Confirmed:** ROML starts at offset 0 in the extracted section body; 24 records; stride 0x28; exact 0x28-byte record copy; output stride 0x30.
+- **Confirmed:** DWORD1 is zero in all 24 records; DWORD0 equals 0xFF000000 + DWORD2 in all 24 records.
+- **Strongly inferred:** DWORD0 is a 32-bit mapped address, DWORD2 is flash-window offset, DWORD3 is region length.
+- **Unknown:** formal names/semantics of DWORD4 and DWORD5; exact interpretation of normalized prefix DWORD0; whether every GUID denotes an FV rather than another ROM-layout object.

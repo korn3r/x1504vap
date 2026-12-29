@@ -1,0 +1,156 @@
+objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+
+/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
+
+Характеристики 0x2102
+	executable
+	32 bit words
+	DLL
+
+Time/Date		Thu Jan  1 03:00:00 1970
+Magic			010b	(PE32)
+MajorLinkerVersion	14
+MinorLinkerVersion	0
+SizeOfCode		00002b60
+SizeOfInitializedData	000008e0
+SizeOfUninitializedData	00000000
+AddressOfEntryPoint	00000346
+BaseOfCode		00000220
+BaseOfData		00002d80
+ImageBase		00000000
+SectionAlignment	00000020
+FileAlignment		00000020
+MajorOSystemVersion	0
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	0
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00003660
+SizeOfHeaders		00000220
+CheckSum		00000000
+Subsystem		0000000b	(EFI boot service driver)
+DllCharacteristics	00000000
+SizeOfStackReserve	00000000
+SizeOfStackCommit	00000000
+SizeOfHeapReserve	00000000
+SizeOfHeapCommit	00000000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 00000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 00000000 00000000 Import Directory [parts of .idata]
+Entry 2 00000000 00000000 Resource Directory [.rsrc]
+Entry 3 00000000 00000000 Exception Directory [.pdata]
+Entry 4 00000000 00000000 Security Directory
+Entry 5 000035a0 000000bc Base Relocation Directory [.reloc]
+Entry 6 00003400 0000001c Debug Directory
+Entry 7 00000000 00000000 Description Directory
+Entry 8 00000000 00000000 Special Directory
+Entry 9 00000000 00000000 Thread Storage Directory [.tls]
+Entry a 00000000 00000000 Load Configuration Directory
+Entry b 00000000 00000000 Bound Import Directory
+Entry c 00000000 00000000 Import Address Table Directory
+Entry d 00000000 00000000 Delay Import Directory
+Entry e 00000000 00000000 CLR Runtime Header
+Entry f 00000000 00000000 Reserved
+
+
+Начало перемещений в PE-файле (обработан раздел .reloc)
+
+Виртуальный адрес: 00000000 Размер блока 64 (0x40) Число местоположений 28
+	перемещение    0 смещение  35c [ 35c] HIGHLOW
+	перемещение    1 смещение  37b [ 37b] HIGHLOW
+	перемещение    2 смещение  44d [ 44d] HIGHLOW
+	перемещение    3 смещение  480 [ 480] HIGHLOW
+	перемещение    4 смещение  490 [ 490] HIGHLOW
+	перемещение    5 смещение  4b1 [ 4b1] HIGHLOW
+	перемещение    6 смещение  4ce [ 4ce] HIGHLOW
+	перемещение    7 смещение  628 [ 628] HIGHLOW
+	перемещение    8 смещение  6a5 [ 6a5] HIGHLOW
+	перемещение    9 смещение  6b4 [ 6b4] HIGHLOW
+	перемещение   10 смещение  798 [ 798] HIGHLOW
+	перемещение   11 смещение  7eb [ 7eb] HIGHLOW
+	перемещение   12 смещение  8e4 [ 8e4] HIGHLOW
+	перемещение   13 смещение  913 [ 913] HIGHLOW
+	перемещение   14 смещение  945 [ 945] HIGHLOW
+	перемещение   15 смещение  d66 [ d66] HIGHLOW
+	перемещение   16 смещение  d76 [ d76] HIGHLOW
+	перемещение   17 смещение  e57 [ e57] HIGHLOW
+	перемещение   18 смещение  e95 [ e95] HIGHLOW
+	перемещение   19 смещение  e99 [ e99] HIGHLOW
+	перемещение   20 смещение  e9d [ e9d] HIGHLOW
+	перемещение   21 смещение  ea1 [ ea1] HIGHLOW
+	перемещение   22 смещение  ea5 [ ea5] HIGHLOW
+	перемещение   23 смещение  ea9 [ ea9] HIGHLOW
+	перемещение   24 смещение  ead [ ead] HIGHLOW
+	перемещение   25 смещение  eb1 [ eb1] HIGHLOW
+	перемещение   26 смещение  eb5 [ eb5] HIGHLOW
+	перемещение   27 смещение    0 [   0] ABSOLUTE
+
+Виртуальный адрес: 00001000 Размер блока 40 (0x28) Число местоположений 16
+	перемещение    0 смещение  6d6 [16d6] HIGHLOW
+	перемещение    1 смещение  6e5 [16e5] HIGHLOW
+	перемещение    2 смещение  706 [1706] HIGHLOW
+	перемещение    3 смещение  714 [1714] HIGHLOW
+	перемещение    4 смещение  838 [1838] HIGHLOW
+	перемещение    5 смещение  8ef [18ef] HIGHLOW
+	перемещение    6 смещение  9a2 [19a2] HIGHLOW
+	перемещение    7 смещение  9b5 [19b5] HIGHLOW
+	перемещение    8 смещение  9d2 [19d2] HIGHLOW
+	перемещение    9 смещение  9e5 [19e5] HIGHLOW
+	перемещение   10 смещение  a25 [1a25] HIGHLOW
+	перемещение   11 смещение  a89 [1a89] HIGHLOW
+	перемещение   12 смещение  a9f [1a9f] HIGHLOW
+	перемещение   13 смещение  bc5 [1bc5] HIGHLOW
+	перемещение   14 смещение  fc1 [1fc1] HIGHLOW
+	перемещение   15 смещение  feb [1feb] HIGHLOW
+
+Виртуальный адрес: 00002000 Размер блока 84 (0x54) Число местоположений 38
+	перемещение    0 смещение   2d [202d] HIGHLOW
+	перемещение    1 смещение   a5 [20a5] HIGHLOW
+	перемещение    2 смещение   c4 [20c4] HIGHLOW
+	перемещение    3 смещение  116 [2116] HIGHLOW
+	перемещение    4 смещение  176 [2176] HIGHLOW
+	перемещение    5 смещение  186 [2186] HIGHLOW
+	перемещение    6 смещение  19c [219c] HIGHLOW
+	перемещение    7 смещение  33c [233c] HIGHLOW
+	перемещение    8 смещение  34d [234d] HIGHLOW
+	перемещение    9 смещение  8f1 [28f1] HIGHLOW
+	перемещение   10 смещение  971 [2971] HIGHLOW
+	перемещение   11 смещение  995 [2995] HIGHLOW
+	перемещение   12 смещение  9b5 [29b5] HIGHLOW
+	перемещение   13 смещение  9db [29db] HIGHLOW
+	перемещение   14 смещение  a42 [2a42] HIGHLOW
+	перемещение   15 смещение  a54 [2a54] HIGHLOW
+	перемещение   16 смещение  a5f [2a5f] HIGHLOW
+	перемещение   17 смещение  a8a [2a8a] HIGHLOW
+	перемещение   18 смещение  a8f [2a8f] HIGHLOW
+	перемещение   19 смещение  ab3 [2ab3] HIGHLOW
+	перемещение   20 смещение  acb [2acb] HIGHLOW
+	перемещение   21 смещение  ad6 [2ad6] HIGHLOW
+	перемещение   22 смещение  adb [2adb] HIGHLOW
+	перемещение   23 смещение  b47 [2b47] HIGHLOW
+	перемещение   24 смещение  b4e [2b4e] HIGHLOW
+	перемещение   25 смещение  b58 [2b58] HIGHLOW
+	перемещение   26 смещение  b5f [2b5f] HIGHLOW
+	перемещение   27 смещение  b66 [2b66] HIGHLOW
+	перемещение   28 смещение  b6d [2b6d] HIGHLOW
+	перемещение   29 смещение  b74 [2b74] HIGHLOW
+	перемещение   30 смещение  b7b [2b7b] HIGHLOW
+	перемещение   31 смещение  b82 [2b82] HIGHLOW
+	перемещение   32 смещение  d31 [2d31] HIGHLOW
+	перемещение   33 смещение  d45 [2d45] HIGHLOW
+	перемещение   34 смещение  e74 [2e74] HIGHLOW
+	перемещение   35 смещение  e78 [2e78] HIGHLOW
+	перемещение   36 смещение  e80 [2e80] HIGHLOW
+	перемещение   37 смещение  e84 [2e84] HIGHLOW
+
+В .data имеется отладочный каталог по адресу 0x3400
+
+Тип                Размер     Rva      Смещение
+  0         Unknown 00000000 00000000 00000000
+

@@ -1168,3 +1168,88 @@ VendorTable Type-4 record itself; and the semantic layout of the
 - The timestamped filename and filesystem protocol calls strongly support
   a PlatformServiceRecord file-output feature, but the callback trigger
   and payload semantics remain unknown.
+
+
+## PlatformServiceRecord buffer acquisition and file-write path — 2026-12-29
+
+Further review of `FW_DUMP/PlatformServiceRecord.asm` establishes the
+following call chain and corrects an earlier over-broad interpretation
+of the `0x1884` buffer.
+
+### Cached buffer builder at 0x520
+
+Helper `0x520` accepts a destination pointer in R8 and requested size in
+RDX. It rejects a NULL destination or any size other than `0x1884`.
+It uses global `0x54B0` as a cached source buffer and global `0x54E8`
+as its cached length.
+
+If no cached source exists, it polls MMIO address `0xC00B0040` (tests
+bit 9) with a bounded loop, allocates `0x1884` bytes via helper
+`0x3478`, and calls `0x36DC` to populate that allocation. On success
+it caches the source pointer and length; on later calls it copies
+`0x1884` bytes from the cached buffer to the caller's destination via
+helper `0x280` when the destination is not the cached source itself.
+
+**Observed:** `0x520` is a lazy, cached `0x1884)-byte buffer provider
+whose initialization is gated by a hardware status-bit poll and helper
+`0x36DC`. The contents are not yet decoded.
+
+### 0x614 performs the file output
+
+Function `0x614` enumerates filesystem handles using Boot Services
+`LocateHandleBuffer` (slot `+0x138`) with protocol GUID at `0x38F0`.
+It obtains per-handle interfaces with `HandleProtocol` (slot `+0x98`),
+uses helper routines to inspect/select a suitable volume, then obtains
+a file-system root through the volume interface's `OpenVolume` method
+(offset `+0x08`).
+
+It obtains the current time through Runtime Services `GetTime`
+(slot `+0x18`), formats the `PlatformServiceRecord_...` filename,
+opens/creates the target file, and calls the file interface method at
+offset `+0x28` with:
+- RCX = file handle/interface;
+- RDX = pointer to the local size value (`0x20));
+- R8 = cached source buffer pointer from global `0x54B0).
+
+It then closes the file using method offset `+0x10`, and frees temporary
+allocations. Under the EFI_FILE_PROTOCOL layout, offsets `+0x08`,
+`+0x10`, and `+0x28` correspond to OpenVolume (on the filesystem
+protocol), Close, and Write (on the file protocol), respectively.
+
+**Confirmed (static code):** the buffer supplied by `0x520` is passed
+to the file Write method by `0x614`; the file-output path therefore
+writes the cached `0x1884)-byte buffer produced through `0x36DC`.
+This establishes a data-flow link between buffer acquisition and the
+PlatformServiceRecord file, but not the buffer's semantic origin.
+
+### 0x36DC likely obtains the source data from a filesystem
+
+Function `0x36DC` allocates a separate `0x188c)-byte temporary
+structure, enumerates handles using the protocol GUID at `0x3860`,
+obtains a second protocol interface using GUID `0x38D0`, and calls
+helpers `0x17B4`, `0x1764`, and `0x34A4` while selecting a handle.
+It subsequently obtains another protocol interface using GUID
+`0x38F0`, calls its method at offset `+0x08` (consistent with
+OpenVolume), and opens a file using the path at `0x3940`. It also
+uses a `0x1884)-byte read-size value in this path.
+
+**Inferred, not yet confirmed:** `0x36DC` appears to acquire or read
+the source payload from a file on a selected filesystem, rather than
+serializing the Type-4 VendorTable record directly. The helper call
+chain and exact file operation need inspection before assigning a
+specific source-file meaning.
+
+### Remaining unknowns
+
+- Decode GUIDs at `0x3860`, `0x38D0`, `0x38F0`, and path/name at
+  `0x3940`; distinguish the handle-enumeration protocol from the
+  filesystem protocol.
+- Inspect helpers `0x17B4`, `0x1764`, and `0x34A4` to establish
+  how candidate volumes are selected.
+- Inspect the file operations inside `0x36DC` and the complete path
+  at `0x3940` to determine whether the driver reads an existing
+  PlatformServiceRecord file and then writes/copies it to another
+  filesystem.
+- Determine the actual meaning and contents of the `0x1884)-byte
+  payload. The current disassembly does not establish that it is the
+  VendorTable record or any ACPI/PSR schema.

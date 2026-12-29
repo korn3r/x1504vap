@@ -5305,3 +5305,34 @@ Evidence: `touchpad/usb-rt-smm-class50-helpers-2026-12-29/UsbRtSmm-class50-helpe
 **Confirmed:** the class-index-2 callback 0x16ED0 enters helper 0x16DD8, which invokes the distinct record-type dispatcher 0x18F60 in a bounded loop. The 0x18F60 selector is record byte +0x50 and indexes a separate table at RVA 0x28DE0; it is not the class index used by 0x1BF58. The class-index-1 callback 0x8C38 uses 0xA050 for bounded status polling. The class-index-3 callback 0x131BC uses 0x11004 and 0x1547C for descriptor-like entry updates and slot-state polling.
 
 **Not established:** names or semantics for the record-type table, descriptor fields, slot states, controller/resource types, or whether any of these paths implement keyboard/touchpad control. Static dispatch structure alone does not identify a USB HID class or prove that the AMTLockUsbKBD-originated request reaches a particular runtime branch.
+
+
+### UsbRtSmm: record-dispatch table is a runtime-registered callback registry (2026-12-29)
+
+Correction to the attempted static extraction of the 50-entry table at RVA 0x28DE0: the PE image contains zero-initialized storage at the corresponding file range. This is expected because the table is populated dynamically; the earlier all-zero dump was not evidence that the dispatcher has no callbacks. The correct RVA-to-file mapping remains RVA 0x28DE0 -> file offset 0x27FE0 (.data RVA 0x1E000, raw offset 0x1D200).
+
+The decisive code is helper 0x43A0:
+
+- It takes a callback address in RCX and uses R9 as the base of the 50-qword array at RVA 0x28DE0.
+- It scans entries from index 0 upward.
+- If an entry is zero, it stores RCX in that slot.
+- If an entry already equals RCX, it reuses that slot rather than adding a duplicate.
+- It returns the one-based selector (index + 1) in EAX/AL.
+- If all 50 slots are occupied without finding the callback, it returns zero.
+
+This explains why records store a selector in byte +0x50 and why dispatcher 0x18F60 indexes the array with selector minus one. The selector is a runtime registry ID assigned by first-registration order, not a statically compiled semantic record-type enumeration. Repeated registration of the same callback reuses its existing ID.
+
+Static callsites in the archived full disassembly demonstrate dynamic registration of callbacks including:
+- 0x4EA4 (generic success/no-op stub), registered through wrappers at 0x4EA8/0x4EB8;
+- 0xA0F0, 0xA0E8, 0x9828 and 0x84A0 in the class-table initialization path around 0x8117–0x8142;
+- 0x194F4 and 0x19338 in the class-table initialization path around 0x157D3–0x157E6;
+- 0x19338 from additional paths at 0x18461;
+- 0x1A67C at 0x19957;
+- 0x194F4 at 0x1CC39;
+- other registrations occur in record-construction paths (for example 0x8EC7, 0x9219, 0x94D7, 0x96F2, 0x9F53, 0xF4EA, 0xFA84 and 0xFB3F).
+
+These are examples of registration sites visible in the full static disassembly, not a complete runtime registration order. Conditional execution, duplicate reuse, and initialization order determine the actual selector values at runtime.
+
+**Confirmed:** RVA 0x28DE0 is a zero-initialized, 50-entry runtime callback registry; helper 0x43A0 inserts or finds callback pointers and returns a one-based selector. Helper 0x18F60 consumes that selector from record byte +0x50.
+
+**Not established:** the complete set and order of callbacks registered in a particular boot, the final selector-to-callback mapping at runtime, or semantic names for the callback functions. A static file dump cannot reconstruct the runtime registry order by itself.

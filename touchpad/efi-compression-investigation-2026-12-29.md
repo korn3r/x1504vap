@@ -333,7 +333,7 @@ The output-length header parsing matches the two-DWORD little-endian format alre
 - **Confirmed:** `0xFFA8387A` reads two little-endian DWORD lengths from the first eight bytes of the input stream.
 - **Confirmed:** it advances the input pointer by eight bytes before passing the payload to the decoder context.
 - **Confirmed:** it stores the declared compressed length and expected output length in the context, then invokes `0xFFA83034` and `0xFFA837DB`.
-- **Strongly supported:** `0xFFA837DB` is the core decode routine; `0xFFA83034` initializes or configures the decode context.
+- **Confirmed by the later focused trace:** `0xFFA837DB` is the core decode routine; `0xFFA83034` is the bit-reader/refill helper, not the context initializer. See the later section "DxeIpl decoder internals: bit reader, Huffman tables, and LZ-style matches".
 - **Not established:** the precise compression algorithm variant, the full context structure, and whether the decoder is byte-for-byte identical to the DxeCore EFI 1.1 decompressor.
 - **Not established:** runtime success or which individual compressed sections are processed through this PPI on a particular boot.
 

@@ -5109,3 +5109,40 @@ Thus, for fields consumed through this helper, the first four bytes form a heade
 **Confirmed:** bounded, zero-padded extraction from a length-prefixed field with a four-byte header.
 
 **Unknown:** meanings of the other three header bytes, whether the first byte is a byte count in all caller contexts, and the external producer/schema of these fields.
+
+
+### UsbRtSmm: record aggregation helper and special metadata handler (2026-12-29)
+
+Evidence: user-provided disassembly of .text RVAs 0x19F54–0x1A0D3 and 0x1A7CC–0x1A8D7; source PE SHA-256 `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+#### Helper 0x19F54: append/aggregate a parsed record
+
+The helper receives a destination aggregation context in RCX and a parsed record in RDX. It allocates a 0x30-byte record copy through helper 0x40AC, copies the record, and prepares its metadata array.
+
+For records whose 16-bit field at +0x02 equals 1, it scans the 16-bit metadata array at +0x20:
+- Metadata value 0x30 sets bit 0x10 or 0x20 in the destination context's first byte, depending on bit 0x04 of the parsed record's first byte, and copies the record's 16-bit field at +0x10 into destination record field +0x02.
+- Metadata value 0x31 copies the same source field +0x10 into destination record field +0x04.
+
+It then grows/rebuilds the destination pointer array as needed, appends the copied record, and increments the record count at destination context +0x08.
+
+**Confirmed:** this routine aggregates parsed records and derives destination flags/fields from metadata IDs 0x30 and 0x31. This is a distinct aggregation step after stream decoding.
+
+**Not established:** semantic names for metadata IDs 0x30/0x31, destination flag bits 0x10/0x20, or the meaning of the copied 16-bit field.
+
+#### Handler 0x1A7CC: special metadata pair 0x52/0x53
+
+The handler receives a parsed record in RDI and a context in RSI. It selects a global object from the array at RVA 0x1E7E0 using the record byte at +0x0B minus one, then scans the record's metadata array at +0x20.
+
+It takes a special path only when the record's 16-bit field at +0x02 is 0x0D and two adjacent metadata values are 0x52 followed by 0x53. On that path it constructs a small request containing:
+- constant 0x0921;
+- a 16-bit value formed from the record byte at +0x01 ORed with 0x0300;
+- context byte at +0x13;
+- constant 3.
+
+It allocates a request buffer, copies the record byte at +0x01 into the first byte of a request object, writes 16-bit value 2 at offset +0x01, and calls helper 0x5928 with the selected global object, context, request descriptor, and a length argument of 0x64. It then frees the temporary allocation through helper 0x4280.
+
+**Confirmed:** the handler recognizes the exact internal record condition (field +0x02 = 0x0D; metadata pair 0x52, 0x53) and emits a request through helper 0x5928.
+
+**Unknown:** semantic identity of the selected global objects, meaning of request constants 0x0921/0x0300/3, and the protocol or device operation implemented by helper 0x5928. Do not equate this path with keyboard lock, touchpad control, or a standard USB/HID request without additional evidence.
+
+These findings refine the previously documented record-stream pipeline but do not establish that it is invoked by the AMTLockUsbKBD EventGroup callback.

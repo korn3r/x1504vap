@@ -6785,3 +6785,24 @@ This confirms that the parent path is retrieved from the parent handle using sta
 **Confirmed:** parent Device Path is acquired from the parent handle with `HandleProtocol(EFI_DEVICE_PATH_PROTOCOL)`, copied/retained, and used as the base for a child path. In the observed conditional branch, PCI Function and Device bytes originate from descriptor bytes +`0x0A` and +`0x09` respectively, then populate the standard PCI Device Path node fields.
 
 **Not established:** the semantic identity/provider of the object at `[object+0x300]`; whether the conditional byte-copy branch executes for the X1504VAP xHCI parent/child; the runtime values of Function and Device; mapping of +`0xDB` to a PCI bus number; full PCI ancestry and exact Uhcd controller path.
+
+
+### PciBus: provenance of the per-controller descriptor at object +0x300 (2026-12-29)
+
+Source: `touchpad/pcibus-full-disassembly-2026-12-29/PciBus-full-disassembly-2026-12-29.asm`.
+
+The pointer at object +`0x300` is selected by PciBus function `0x27F0`; it is not itself a protocol interface pointer.
+
+Observed selection path:
+- `0x27F0` obtains a source list through helper `0xC8D8`, using a parent-associated interface/context. The returned list pointer is saved in local `[rsp+0x60]`; its element count is saved in `[rsp+0x68]`.
+- PciBus allocates a temporary pointer array and iterates source-list entries.
+- For each entry, it compares entry byte +`0x09` with object byte +`0xDA`, and entry byte +`0x0A` with object byte +`0xD9`. When object type/state DWORD +`0xD0` equals 1, it additionally compares entry byte +`0x08` with object byte +`0xDB`.
+- Matching entries are passed to helper `0xC85C`; selected matches are collected into a temporary array.
+- PciBus allocates an array of selected entry indices and copies the selected index values into object +`0x310`; selected count is stored at object +`0x308`.
+- It then maps a selected index to a fixed-stride record in a global table rooted at RVA `0x138B8`: address = `0x138B8 + 0x20 + index * 0x159`. If the record's byte +`0x3A` bit 0 is clear, object +`0x300` is set to that record, and the corresponding qword from the temporary array is saved at object +`0x318`. The first selected record is used as fallback if no preferred record was selected.
+- At `0x8978`–`0x898B`, when the global branch selector matches, PciBus reads the selected record's bytes +`0x09` and +`0x0A` into object +`0xDA` and +`0xD9`.
+- The same selected record's bytes +`0x3B` and +`0x3D` are consulted by several later branches (e.g. `0x1717`–`0x1745`, `0x2A17`–`0x2A45`, `0x6B46`–`0x6B66`). These are flags/state, not proven PCI class codes.
+
+**Confirmed:** object +`0x300` points to a selected record from a PciBus global table, chosen from a list returned by helper `0xC8D8` and filtered using the object's +`0xD9`/+ `0xDA` and, in one state, +`0xDB` bytes. The bytes later copied into the PCI Device Path node therefore come from this selected table record (entry +`0x0A` -> Function, entry +`0x09` -> Device) in the observed conditional path.
+
+**Not established:** the semantic identity/provider of the source list returned by `0xC8D8`; whether global table `0x138B8` represents PCI resource/configuration descriptors, firmware policy entries, or another structure; meaning of bytes +`0x08`, +`0x3A`, +`0x3B`, +`0x3D`; actual selected entry and B/D/F values on X1504VAP. Do not equate +`0xDB` with PCI Bus number based on this evidence alone.

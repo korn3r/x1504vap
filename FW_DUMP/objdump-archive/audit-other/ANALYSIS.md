@@ -4570,3 +4570,20 @@ Callback RVA 0x1454 checks global RVA 0x2110; if non-null, it loads a callback p
 The complete .data dump shows GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191 at RVA 0x2070, and the target EventGroup GUID at 0x2010. The GUID at RVA 0x2060 is 45DE9920-CD54-446A-A03C-22E6FBB451E4; GUID at 0x2080 is C2702B74-800C-4131-8746-8FB5B89CE4AC. Their semantic identities remain unverified here.
 
 **Not established:** implementation/provider of the protocol at 0x2070; exact semantics of method +0x08 and service method +0xE0; whether registration succeeds at runtime; any SignalEvent caller for the returned handle; or whether this path participates in the touchpad toggle. The GUID reference is an event-registration candidate, not evidence of the event's signal source.
+
+
+### Protocol GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191: all-body.bin scan (2026-12-29)
+
+A recursive byte scan of every extracted file named body.bin was uploaded as touchpad/cmd-output.txt (commit content SHA 6ec40c8dc998e853db3a991def8827ff13ef0a07). The scan reports 949 hit lines overall; filtering to PE32/TE image-section body.bin paths yields 177 hit lines across 130 unique extracted image paths. This broad set includes duplicate representations/sections and does not by itself identify protocol installation or implementation.
+
+Notable PE32/TE candidates in FV_MAIN_WRAPPER include:
+- PegaSmiDxe: raw hits at 0x6860, 0x6930, 0x6AF8 (three occurrences; highest-priority first disassembly target).
+- AsusModuleToIntDxeWrapper: raw hit at 0x1878.
+- AsusModuleToIntSmmWrapper: raw hits at 0x1CA0 and 0x1D98.
+- AsusSmmService: raw hits at 0x1480 and 0x14E8.
+- AsusWmiAtkDxeCore: raw hits at 0x06D0 and 0x0BB8.
+- SmmWifiToolDriver (FV_APP_REGION): raw hit at 0x3EC60.
+
+Other matches include PlatformServiceRecord at 0x3950 and numerous unrelated DXE/SMM images. The scan includes firmware container/body copies and PE image-section bodies, so raw offsets are file offsets until section mapping is checked. No provider/installer or method implementation is confirmed yet.
+
+Next static triage should map PegaSmiDxe offsets to PE sections/RVAs and inspect code xrefs to all three occurrences; also inspect AsusModuleToIntDxeWrapper and AsusModuleToIntSmmWrapper. Only after finding InstallProtocolInterface/InstallMultipleProtocolInterfaces or equivalent interface construction should any image be classified as the provider of this GUID.

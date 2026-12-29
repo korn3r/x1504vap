@@ -8410,3 +8410,31 @@ The same target GUID occurs in the DxeCore PE32 image at raw offset `0x15C20`, i
 - **Confirmed:** DxeCore PE32 contains the same GUID at raw `0x15C20`, adjacent to `EFI_HOB_LIST_GUID` at `0x15C10`.
 - **Not established:** whether DxeCore references the GUID from code; which PEI component creates the HOB; complete payload schema; whether the overlay data is active on this boot.
 - **Next step:** disassemble the DxeCore PE32 section containing raw `0x15C20` and inspect xrefs to the mapped address. Do not treat the GUID's presence in DxeCore data as proof of HOB production.
+
+
+### DxeCore executable references and GUID-HOB construction path — 2026-12-29
+
+The DxeCore PE32 image has SHA-256 `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b` (111,392 bytes). Its archived disassembly is:
+`FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm`.
+
+The user's raw dump and the disassembly establish:
+- Raw/RVA `0x15C10` contains `7739F24C-93D7-11D4-9A3A-0090273FC14D` (`EFI_HOB_LIST_GUID`).
+- Raw/RVA `0x15C20` contains `EA296D92-0B69-423C-8C28-33B4E0A91268`, the same GUID used by PcdPeim and searched by PcdDxe.
+
+**Executable references:**
+- At `0x149A2`, DxeCore loads the address `0x15C20` into RCX and calls `0xFC0C`.
+- `0xFC0C` walks the HOB list supplied in RDX, advances by each HOB Length, selects Type `4` GUID Extension HOBs, and compares the 16-byte Name GUID at HOB `+0x8` against the GUID at RCX. It returns the matching HOB pointer or NULL.
+- The same function then tests the result. If a matching HOB is found, the path writes Type `0xFFFE` to the first WORD of that HOB before continuing. This appears to invalidate/retire an existing matching entry; the exact meaning of this nonstandard type value is not assigned here.
+- The subsequent construction path at `0x14A5D–0x14A94` initializes a new HOB in the HOB-list area: clears the HOB header reserved DWORD, writes Type `4`, writes a computed HOB Length, then calls the image's copy routine through the function pointer at `[0x17C88+0x160]` with destination `HOB+0x8`, source `0x15C20`, and length `0x10`. This copies the target GUID into the GUID Extension HOB Name field.
+- At `0x14AA1–0x14AAD`, a second copy call writes a caller-supplied payload to `HOB+0x18`, using the payload size from the caller's structure. The routine then calls additional HOB-list management methods.
+
+**Interpretation:** this is direct static evidence that DxeCore has a code path which constructs/replaces a Type-4 GUID Extension HOB named `EA296D92-0B69-423C-8C28-33B4E0A91268` and copies caller-supplied data into its payload. The behavior is consistent with a BuildGuidHob-style producer/update helper. It explains how the GUID-HOB consumed by PcdPeim/PcdDxe can be produced in the DXE phase; it does not yet identify the caller or prove that this path executes on the target boot.
+
+The same function also looks up existing instances of this GUID before replacement. The HOB payload's exact schema, the source of the payload pointer/length, and the caller that selects this GUID-specific path remain to be traced.
+
+**Correction to previous subsection:** DxeCore's occurrence at `0x15C20` is not merely an unreferenced data hit. The archived disassembly contains at least two direct references to it, including the HOB lookup and GUID-copy construction path described above.
+
+**Evidence assessment:**
+- **Confirmed:** DxeCore contains the target GUID; `0xFC0C` searches GUID Extension HOBs by the supplied GUID; code at `0x14A61–0x14A94` writes Type 4, HOB Length, and the target GUID into a new HOB header; code at `0x14AA1–0x14AAD` copies caller-supplied payload bytes to HOB `+0x18`.
+- **Strongly inferred:** this is a generic or semi-generic GUID-HOB replacement/construction routine, equivalent in behavior to a BuildGuidHob-style operation for the supplied GUID.
+- **Unknown:** caller identity, payload schema, exact semantics of Type `0xFFFE`, and runtime execution on this machine.

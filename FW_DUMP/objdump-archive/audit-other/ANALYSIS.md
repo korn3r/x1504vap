@@ -8310,3 +8310,27 @@ Thus the on-disk values at those three locations are zero-filled placeholders/da
 **Still supported:** static code references use addresses 0x1740, 0x1760, and 0x1770 as pointer operands in PcdPeim routines (subject to validating the archived disassembly's address convention against the raw .text bytes). The effective runtime contents of those slots and the producer/initializer remain unknown.
 
 **Address-convention caution:** The archived object disassembly and user-generated `objdump -b binary` excerpts have shown inconsistent instruction boundaries at some addresses. The TE section header fields above establish the section file-offset/RVA mapping, but they do not by themselves establish that every address label in the archived disassembly was generated with the correct section VMA. For further analysis, compare raw instruction bytes at the corresponding .text offsets against the archived disassembly before assigning function boundaries or translating call sites. Do not rely on the previous +/-0x180 address table.
+
+
+### PcdPeim GUID-HOB lookup and shared runtime GUID pointer — 2026-12-29
+
+Additional local disassembly of the main-wrapper `PcdPeim` TE image (SHA-256 `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`) establishes the following:
+
+- RVA `0x1505` is a 16-byte equality helper. It compares four consecutive DWORDs at `[ECX+0x0..0xC]` against `[EDX+0x0..0xC]`, returns AL=1 only if all four match, otherwise AL=0.
+- RVA `0x14EC` copies exactly 16 bytes from EDX to ECX and returns ECX.
+- The HOB enumeration helper at RVA `0x1364` obtains a HOB-list pointer through the interface method at offset `+0x30` (via RVA `0x1318`), walks HOBs using their Type and Length fields, filters Type `4` GUID Extension HOBs, and compares each HOB Name GUID at `HOB+8` with the 16-byte GUID addressed by its input pointer. The comparison is performed by RVA `0x1505`.
+- RVA `0x11A7` calls that enumerator with GUID pointer `0x1760` and returns the located HOB payload address (`HOB+0x18`) or the null-derived result if no matching HOB is found.
+- The PCD access path at RVA `0x13D7` also receives `0x1760` as its GUID pointer. It adds `0x18` to the other input before calling the helper at `0x139E`, whose interface call is through method offset `+0x34` with a four-byte value size. The caller at RVA `0x2E3` supplies `ECX=0x1760` and a structure-derived value in EDX. This is consistent with a PCD Get32-style access using the same GUID pointer, but the precise PPI type/name and token semantics still require interface-layout confirmation.
+- Therefore, the same address `0x1760` is used both as the GUID key for GUID-HOB lookup and as the GUID argument in a four-byte PCD access path. This is a useful relationship, but it does not establish that the GUID at `0x1760` equals PcdDxe's HOB GUID `C14D926D-29EA-8C42-33B4-E0A9126891F1`.
+
+**Raw-data status and evidence limits:**
+- The TE section headers identify `.data` with VirtualAddress and PointerToRawData both `0x1700`; thus raw file offsets `0x1740`, `0x1760`, and `0x1770` are the corresponding data addresses in this extracted image.
+- The user's raw dump of `0x1700–0x17BF` confirms that the 16 bytes at `0x1760` are zero in the on-disk image. Consequently, the effective GUID used by the two code paths is not statically recoverable from that slot in this TE image. Runtime initialization/population remains untraced.
+- The bytes shown by the user's dump at raw file offset `0x15E0` are within the `.text` raw range (which ends at `0x1700`), not the `.data` section. They must not be decoded as the contents of RVA `0x1760`.
+- RVA `0x14EC` is a 16-byte copy helper, not a GUID-HOB mutation/creation routine. The examined path locates an existing matching HOB and returns its payload; it does not demonstrate creation of that HOB.
+
+**Evidence assessment:**
+- **Confirmed from supplied disassembly:** 16-byte compare/copy semantics; GUID-HOB list traversal and Type=4 filter; use of pointer `0x1760` in both the HOB lookup path and the four-byte PCD access path; `0x11A7` returns the found HOB payload at `+0x18`.
+- **Confirmed from TE section headers/raw dump:** on-disk bytes at raw `0x1760` are zero; raw `0x15E0` is not the `.data` slot.
+- **Unknown:** runtime GUID value at `0x1760`; which component populates it; whether it is equal to PcdDxe's `C14D926D-...` HOB GUID; exact PPI interface identity and semantic meaning of the structure-derived token.
+- **Conclusion:** PcdPeim demonstrably searches for a GUID HOB using a runtime GUID pointer also used in a PCD Get32-like path. This does not yet identify the target GUID HOB producer or prove that PcdPeim creates it.

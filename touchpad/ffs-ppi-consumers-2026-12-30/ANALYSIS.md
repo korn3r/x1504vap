@@ -253,3 +253,34 @@ Assessment:
 - **Confirmed:** the FFS2 GUID hit is in writable `.data`, at RVA `0x19118`, not executable `.text`.
 - **Not established:** code reference to this data, `LocatePpi` using this GUID, or any PEI Firmware Volume PPI method call.
 - **Next:** disassemble the actual `.text` section (file offset `0x400`, size `0x15E00`) with VMA/RVA base `0x1000`; then inspect code references to RVA `0x19118` and nearby data structures.
+
+
+## RstVmdPeim code-level PEI service and FV-interface candidates (2026-12-30)
+
+Disassembly: `RstVmdPeim.text.asm`, extracted from PE32 `.text`
+(file offset `0x400`, RVA `0x1000`). Source PE32 SHA256:
+`c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+
+### LocatePpi candidate
+
+- At `0x4C4E`, code calls `DWORD PTR [eax+0x20]` after loading a service-table-like pointer through `ecx -> [ecx] -> [eax]`.
+- The arguments include a GUID pointer `0x1921C`, a pointer to an output interface slot, and a zero instance argument.
+- This call shape and table offset are consistent with the previously recovered PEI Services `LocatePpi` slot (`+0x20` in this image's service-table view).
+- The located interface is saved globally at `0x19540`; a valid flag is set at `0x19538`.
+
+### Interface-method candidates
+
+Subsequent code uses the saved interface pointer at `0x19540` and makes indirect calls at:
+- `0x4CF2`: interface method offset `+0x14`;
+- `0x4D62`: interface method offset `+0x18`;
+- `0x4DB5`: interface method offset `+0x0C`;
+- `0x4DD7`: interface method offset `+0x08`;
+- `0x4E01`: interface method offset `+0x10`.
+
+These offsets align with entries in the PEI Firmware Volume PPI method table recovered from PeiCore. This is strong structural evidence for a Firmware Volume PPI consumer, but the GUID at `0x1921C` has not yet been decoded and the method semantics have not yet been individually confirmed in this module.
+
+### Important negative result
+
+The earlier FFS2 format GUID hit at file offset `0x17D18` / RVA `0x19118` is not directly referenced by a decoded absolute-address operand in the inspected `.text` disassembly. It is not the GUID argument used by the LocatePpi call above: that argument is at RVA `0x1921C`. Therefore the FFS2 GUID hit alone remains unproven as an active input to this consumer path.
+
+**Current assessment:** strong evidence that RstVmdPeim locates and calls a PEI Firmware Volume-style interface; exact PPI GUID and identity remain **Unknown** pending decoding the data at RVA `0x1921C`. Do not yet label this as a confirmed consumer of `EFI_PEI_FIRMWARE_VOLUME_PPI`.

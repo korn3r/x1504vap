@@ -3709,3 +3709,62 @@ Evidence labels:
 - **Confirmed (static):** call ordering, saved SystemTable services, allocation/interface field offsets, GUID constants, Boot Services service slots, callback pointers, queue traversal, and request command byte values.
 - **Observed (static):** the two distinct notification mechanisms: `CreateEvent` + `RegisterProtocolNotify` for GUID `03583FF6-CB36-4940-947E-B9B39F4AFAF7`, and two `CreateEventEx` event-group registrations for callback `0x12E8`.
 - **Unknown:** public names/semantics of the auxiliary GUIDs, queue record schemas beyond the accessed offsets, and whether each event/protocol path is exercised at runtime.
+
+
+## FSP HeciInit variants: PEI-side image and HeciInitDxeFsp (2026-12-29)
+
+The two PE images under `FV_FSP_S` are distinct modules, not duplicate builds of the main-wrapper PSR transport provider.
+
+### Image identities
+
+| Image | SHA-256 | PE format | Entry point | SizeOfImage | Static identity |
+|---|---|---:|---:|---:|---|
+| `FV_FSP_S/10 HeciInit` | `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436` | PE32 / IA-32 | `0x346` | `0x3660` | EFI Boot Service Driver subsystem |
+| `FV_FSP_S/17 HeciInitDxeFsp` | `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0` | PE32+ / x86-64 | `0x3B4` | `0x25E0` | EFI Boot Service Driver subsystem |
+
+The first disassembly contains 4,932 lines; the second contains 2,455 lines. Both full disassemblies, section hex dumps, PE metadata, and SHA-256 records are archived under `FW_DUMP/objdump-archive/heciinit-fsp-comparison-2026-12-29/`.
+
+### IA-32 `HeciInit` image
+
+- Entry point `0x346` reads the IDTR with `SIDT`, follows a pointer at an address derived from the IDT base, and invokes interface slots `+0x24` twice, passing constants at `0x2E7C` and `0x2E70`. This is a literal description of the observed call sequence; the object and interface semantics are not established.
+- The next major routine at `0x38E` reads hardware state through helpers including `0xD88`, `0xC4A`, and `0x2CF0). It again obtains the IDTR-derived interface and invokes slot `+0x28` at `0x3E8`.
+- The same routine contains direct I/O-port accesses to port `0x80` and accesses to MMIO address `0xFE001048`. The control flow also includes status-dependent paths and additional helper calls.
+- The image contains helpers that access the HECI-related register window using offsets including `0xB0040` and `0xB0064`; for example, `0xD88` reads both through `0xC4A`. The MMIO base/helper relationship should be kept separate from the main-wrapper driver's PCI/MMIO path.
+- The observed interface calls at `+0x24` and `+0x28` do **not** by themselves establish that this image publishes a PPI. No direct installation call has been established from the reviewed entry path. The identity of the IDTR-derived interface remains unknown.
+
+### x64 `HeciInitDxeFsp` image
+
+#### Entry and SMM Base2 protocol
+
+- Entry point `0x3B4` saves the EFI System Table pointer at global `0x2228`, Boot Services at `0x2230`, and Runtime Services at `0x2238`.
+- It calls `LocateProtocol` through Boot Services slot `+0x140` with GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` at RVA `0x2140`. This GUID is `EFI_SMM_BASE2_PROTOCOL`.
+- If the protocol is found, the image calls interface method `+0x00` and, when the returned Boolean is nonzero, calls method `+0x08`, storing the returned pointer at global `0x2250`. This matches the SMM Base2 `InSmm` / `GetSmstLocation` method sequence. The static code demonstrates an SMM-awareness check and conditional SMST acquisition; it does not prove that the image was executing in SMM on a particular boot.
+- The image also locates GUID `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` at RVA `0x2070`, the PI `EFI_PCD_PROTOCOL` GUID, in helper `0xC18`. It calls the first interface slot after a successful lookup. The exact PCD operation and token semantics are not assigned here.
+
+#### Configuration-table / HOB use
+
+- Helper `0x1080` scans the EFI System Table configuration-table array for GUID `7739F24C-93D7-11D4-9A3A-0090273FC14D` at RVA `0x20F0` and caches the matching table pointer. This GUID is the HOB List GUID.
+- Helper `0x12CA` locates a separate protocol using GUID `A0B5DC52-4F34-3990-D491-108BE8BA7542` at RVA `0x2100`, then searches the HOB list for GUID `AD08BACC-4906-4D9B-BED1-81A52C13DBF8` at RVA `0x20A0` and caches the matching record pointer at global `0x2258`. The protocol and GUID-HOB payload semantics remain unknown.
+- Helper `0x1EF8` performs another HOB-list lookup using GUID `52885E62-4C4D-9546-2DBA-2A8489EEA8A3` at RVA `0x20B0`; it searches the returned record data for one of six DWORD values listed at `0x21E0`. The meaning of this record and the values is unresolved.
+
+#### Event registration and hardware callbacks
+
+- Helper `0x45C` registers two `CreateEventEx` events through Boot Services slot `+0x170`, both with event type `0x200`:
+  - Event group GUID `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` at RVA `0x2080`, callback `0x51C`, TPL `8`. This is the UEFI ReadyToBoot event group.
+  - Event group GUID `27ABF055-B1B8-4C26-8048-748F37BAA2DF` at RVA `0x2120`, callback `0x540`, TPL `8`. This is the UEFI ExitBootServices event group.
+- ReadyToBoot callback `0x51C` calls `0x8A8`, then tail-calls Boot Services slot `+0x70` with the event handle. Slot `+0x70` is `CloseEvent`; thus the callback closes its event after the `0x8A8` work.
+- Helper `0x8A8` uses Boot Services `LocateHandleBuffer` (+`0x138`) with GUID `CC9D5C0B-9010-45F1-993C-832767F16777` at RVA `0x20E0`; it iterates returned handles, calls `HandleProtocol` (+`0x98`) for the same GUID, and invokes method `+0x08` on each returned interface. It then registers another event using GUID `03FDF171-1D67-4ACE-A904-3E36D338FA74` at RVA `0x2090`, callback `0x70C`. The latter GUID's event meaning is not identified here.
+- The ExitBootServices callback `0x540` performs additional register and I/O-port operations, including accesses to the HECI register window and port `0x80`. Its complete hardware-state transition semantics remain to be resolved.
+- The initialization path also calls Boot Services `InstallProtocolInterface` at slot `+0x80` with GUID `CECDBA92-76C6-4063-AA6B-19FC605C70FF` at RVA `0x2180`, a new-handle output, native interface type `0`, and a null interface pointer. The GUID's purpose is unknown. This is **not** `RegisterProtocolNotify`; the call slot is `InstallProtocolInterface`.
+
+### Relationship to the main-wrapper HeciInit
+
+- The main-wrapper image previously analyzed publishes the PSR/HECI transport protocol under GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299` and provides the interface consumed by PlatformServiceRecord.
+- The FSP x64 image's entry-point `LocateProtocol` uses `EFI_SMM_BASE2_PROTOCOL`, not the main-wrapper PSR transport GUID. The GUIDs and call paths reviewed here do not establish that either FSP image publishes the main-wrapper PSR transport interface.
+- The FSP x64 image does access HECI-related registers, but register access alone is not evidence that it is the PSR transport provider. Treat the FSP initialization/control path and the main-wrapper PSR transport provider as separate components unless a cross-module interface call is demonstrated.
+
+Evidence labels:
+- **Confirmed (static):** image identities and hashes; PE formats and entry points; saved EFI service-table pointers; SMM Base2 GUID lookup and method slots; HOB-list GUID lookup; PCD GUID lookup; ReadyToBoot and ExitBootServices event-group GUIDs; Boot Services call slots; handle enumeration and protocol calls; listed hardware I/O/MMIO accesses.
+- **Observed (static):** the two FSP images have distinct architectures and control paths; the x64 image contains explicit SMM-awareness, HOB lookup, event callbacks, and HECI-register handling.
+- **Inferred:** the x64 image participates in DXE-time chipset/HECI initialization and teardown coordination. This is a functional interpretation of its static paths, not runtime proof.
+- **Unknown:** the IDTR-derived interface used by the IA-32 image; the semantics of its slot calls; the FSP HOB payloads and several auxiliary GUIDs; the purpose of the null-interface protocol installation; exact ExitBootServices hardware transition; whether any path is exercised on this machine at runtime.

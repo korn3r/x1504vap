@@ -1430,3 +1430,19 @@ The disassembly makes the source of the record array more specific than the earl
 - The lookup at `0xFFCB3ADF` for `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF` is another separate PPI dependency.
 
 **Revised assessment:** the GUID-keyed array is not an arbitrary global table; it is embedded in a specific GUID HOB. This provides a concrete path for tracing the producer: find who builds/installs GUID HOB `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` and who populates its 0x18-byte records. No direct LocatePpi of the RstVmd callback GUID is present in the inspected NvmeUnlockPei code.
+
+
+### Recursive GUID scan: candidate producers for the NvmeUnlockPei HOB
+
+The recursive scan report is saved as `NvmeUnlock-GUID-HOB-producer-scan.txt`. Its 186 raw hits include many enclosing FV/body/backup duplicates; those are not independent module hits.
+
+Independent executable candidates requiring disassembly review:
+
+- `SbPei` TE image, body size `0x1160`: HOB GUID `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` at file offset `0xED0`; record/search GUID `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0` at `0xF20`. Both appear in the same small module. This is the first candidate to inspect for HOB creation/population, but byte presence alone does not prove a producer.
+- `SiInitPreMemFsp` TE image, body size `0x9D7C8`: HOB GUID at file offset `0x9521C`; no corresponding `2A3C...` hit reported in that image. Candidate for HOB creation, not yet linked to the record contents.
+- `TcgStorageSecurityPei` PE32 image, body size `0xA20`: both GUIDs at offsets `0x8B0` and `0x8F0`, respectively. The same bytes also appear in its `unc_data.bin`; inspect executable references before treating it as code.
+- `NvmeUnlockPei` TE image contains both GUIDs in its GUID table at offsets `0x28A0) onward; this remains consumer-side evidence, not proof of HOB production.
+
+The report also shows both GUIDs in `SbPei` and `TcgStorageSecurityPei` in the active `FV_BB), while the `SiInitPreMemFsp` occurrence is in `FV_FSP_M). Backup-FV duplicates are excluded from the candidate count.
+
+**Next evidence needed:** disassemble `SbPei` and `TcgStorageSecurityPei`; inspect cross-references to both GUIDs and calls to PEI Services `BuildGuidHob` / `CreateHob`. For `SiInitPreMemFsp`, inspect references to the HOB GUID and whether it writes a GUID HOB or merely carries the GUID as data.

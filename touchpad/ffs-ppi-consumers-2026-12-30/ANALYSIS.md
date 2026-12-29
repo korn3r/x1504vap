@@ -908,3 +908,78 @@ record; it clears the record-pointer output.
 - **Unknown:** whether another PEIM consumes the same private PPI and
   exercises types `3` or `4`; the current cross-reference is limited to
   the analyzed `RstVmdPeim` image.
+
+
+## Source descriptors reaching DMAP types 0/1 (2026-12-30)
+
+### Wrapper at `0x505C` and its descriptor
+
+The five arguments forwarded by `0x505C` to `0x4D7A` are derived
+directly from the structure pointer passed as its first argument:
+- type = `([descriptor+0x08] == 1)` (0 or 1);
+- copy source = `[descriptor+0x00]`;
+- copy byte count = `[descriptor+0x04]`;
+- record-pointer output = local DWORD at `[EBP-0x08]`;
+- pair/output pointer = the wrapper's second argument.
+
+This confirms the meaning of the first three descriptor fields at this
+call site; it does not identify the allocation or lifetime of the source
+buffer by itself.
+
+The wrapper is called from function `0x5522`. That function receives a
+descriptor pointer, rejects an index byte at descriptor offset `+0x0C`
+when it exceeds 7, and checks that descriptor DWORD `+0x00` is nonzero
+before invoking `0x505C`. It also calls `0x5224` to validate/process
+related per-index metadata, then runs helpers `0x4FBF` and `0x5326`,
+and copies five DWORDs from a per-index area into the descriptor beginning
+at `+0x1D`. The latter copy is metadata propagation, not the DMAP payload
+copy itself.
+
+Function `0x5522` has multiple callers, including `0x2F57`, `0x54FC`,
+`0x57A2`, `0x59BB`, `0x59FA`, `0x5A67`, `0x5BD1`, and `0x6719`.
+At `0x2F57`, the caller first obtains an EDX:EAX pair from helper
+`0x14A61` using fields at `[EDI+0x08]` and `[EDI+0x0C]`, then passes
+that pair, a local 0x31-byte metadata buffer, and a selector value of 1
+to `0x5522`. The pair is an input to the higher-level operation; the
+current evidence does not establish that it is itself a physical address.
+
+### Wrapper at `0x6F38`
+
+The second DMAP-producing path is independent of `0x505C`. Its caller
+`0x6D77` constructs arguments from:
+- a descriptor pointer (first argument to `0x6F38`);
+- a pointer-to-source field, dereferenced by `0x6F38` before calling
+  `0x4D7A`;
+- a byte-count argument forwarded unchanged to `0x4D7A`;
+- a WORD discriminator used to select type 0 or 1;
+- an output pair pointer.
+
+Within `0x6F38`, the descriptor's low byte and the WORD discriminator
+control whether the type is 0 or 1. In particular, low-byte descriptor
+values 1 and 5 can take an early-success path when the discriminator is
+zero; other cases set the type to 1. The source passed to the provider is
+the DWORD at the pointer supplied in the second argument. The byte count
+is the third argument.
+
+The caller `0x6D77` invokes this path only when its input pointer and
+length are nonzero and the private PPI is available. The destination-side
+metadata record is then populated using the returned pair and an
+alignment calculation based on the length at `[input+0x0C]`. This shows
+that the pair is used in a bounded/aligned region calculation, but it
+does not yet prove that it is a host physical address or a DMA address.
+
+### Current boundary of the trace
+
+- **Confirmed:** type-0/1 records carry a source pointer and byte count into
+  the provider's overlap-safe copy helper.
+- **Confirmed:** one path obtains these from a descriptor at offsets
+  `+0x00` and `+0x04`; another path obtains the source by dereferencing
+  a pointer argument and forwards a separate byte count.
+- **Observed:** higher-level callers construct metadata buffers of size
+  `0x31`, pass 64-bit values returned by helper `0x14A61`, and use
+  per-index metadata with indices 0–7.
+- **Unknown:** the exact semantic identity of these source buffers and
+  whether the pair stored at DMAP `+0x18/+0x1C` is a physical address,
+  offset, or another address-space token. Further tracing of helpers
+  `0x14A61`, `0x4FBF`, `0x5326`, and the producer of the descriptor
+  passed to `0x5522` is required.

@@ -7618,3 +7618,25 @@ RVA `0x130B0` and the handle storage is RVA `0x130F0`.
 
 **Unknown:** protocol name, provider/consumer modules outside PciBus, and
 whether the published interface exposes the aggregate buffers directly.
+
+
+### Scan for consumers of the PciBus-published protocol GUID — 2026-12-29
+
+Searched every local extracted `body.bin` for the EFI_GUID byte sequence
+`9d 00 2a f4 7f 97 08 4f 94 40 bc a5 a3 be d9 af`.
+The only hits were:
+
+- PciBus PE32 image section: offset `0x12C70` (the GUID definition).
+- Its enclosing FV/volume image body: offset `0x9DDE84`.
+- The parent volume image body: offset `0x9DDEFC`.
+
+The latter two are enclosing-image copies of the nested firmware content, not
+independent module-level consumer evidence. No other extracted `body.bin`
+contained this GUID.
+
+**Observed:** no external provider/consumer module was identified by this
+raw-GUID scan.
+
+**Unknown:** whether another module obtains the protocol indirectly (e.g.
+through a copied GUID, a protocol database lookup, or a separately constructed
+GUID), and the semantics of the published interface at PciBus RVA `0x130B0`.

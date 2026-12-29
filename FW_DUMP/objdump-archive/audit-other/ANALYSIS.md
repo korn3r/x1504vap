@@ -8054,3 +8054,17 @@ assumption and must not be treated as the token-4 descriptor.
 the PcdDxe base database is the Raw payload at 0x28B8 by initialization;
 the runtime overlay threshold at 0x28E8, correct descriptor DWORD,
 Boolean byte, semantic PCD name, and effective value remain unknown.
+**Additional allocation-path evidence:**
+- Helper 0x22E8 allocates the requested size through 0x22B8 and calls
+  0x2C0 to clear the allocation. The 0x2C0 routine writes zero QWORDs
+  and trailing zero bytes.
+- If the configuration lookup at 0x2424 returns NULL, initialization
+  allocates and zeroes a 0x50-byte object for 0x28B0. In that branch,
+  WORD [RBX+0x44] and therefore global 0x28E8 start at zero.
+- This establishes a zero threshold only for the 0x2424-miss branch;
+  whether the lookup succeeds on this firmware is not established by
+  the static disassembly.
+- Under that zero-threshold branch, the candidate base-database descriptor
+  for token index 0x02C6 is at Raw offset 0x13E4. This location still
+  requires inspection, and a successful 0x2424 lookup could change the
+  threshold and candidate index.

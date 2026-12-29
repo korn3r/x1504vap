@@ -8495,3 +8495,56 @@ This links the DxeCore callback's source-HOB lookup to a concrete PEI consumer, 
 - **Confirmed:** PcdRecoveryPei has no confirmed InstallPpi path in the bounded disassembly/provider audit; its observed PEI Services path includes GetHobList.
 - **Strongly inferred:** the GUID identifies a PCD-recovery data HOB consumed by PcdRecoveryPei and later consulted by DxeCore's PCD-HOB construction callback.
 - **Unknown:** original HOB producer, exact payload structure, meaning of the flag at payload offset 0x78, and runtime execution on this machine.
+
+
+## PcdRecoveryPei DEPEX and PPI GUID corpus scan (2026-12-29)
+
+### PEI dependency expression
+
+The PcdRecoveryPei FFS file has a 54-byte PEI dependency section (section body SHA-256 `d69e0d4a5fdbb806972901f6b44888543d292334290ad6e1755fe7d37faf757d`). Its parsed expression is:
+
+```text
+PUSH 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4
+PUSH F894643D-C449-42D1-8EA8-85BDD8C65BDE
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+AND
+AND
+END
+```
+
+Thus the PEIM dependency expression requires all three PPI GUIDs to be installed before the PEIM is dispatched. This is dispatch eligibility evidence, not proof that any provider actually installs them during a particular boot.
+
+### Recursive GUID scan results
+
+A corrected EFI-GUID byte conversion was used to scan all extracted `body.bin` files. Raw distinct-SHA groups were 153 for PPI_1, 152 for PPI_2, and 264 for PPI_3. These totals include FFS dependency sections, enclosing FV/body representations, and other non-image data; they must not be interpreted as counts of independent PEIM providers.
+
+Filtering to TE/PE32 image-section bodies yielded:
+- PPI_1: 51 distinct image SHA groups.
+- PPI_2: 41 distinct image SHA groups.
+- PPI_3: 41 distinct image SHA groups.
+
+The intersection of image SHA groups containing all three PPI GUIDs reduces to two actual module identities (four hashes because the PlatformInit modules have distinct extracted representations):
+- `PlatformInitAdvancedPreMem`, TE image SHA-256 `0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca` and alternate FV copy SHA-256 `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930`.
+- `PlatformInitPreMem`, TE image SHA-256 `6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b` and alternate FV copy SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+
+These are the strongest code-image candidates associated with all three dependency PPI GUIDs. The literal GUID matches alone do not tell whether the modules install, locate, or otherwise reference the PPIs. Their relevant code paths must be inspected before assigning provider roles.
+
+Other individual image hits include PcdPeim, FspPcdInit, FspGlobalDataInitPei, CryptoPei/CryptoPPI, DxeIpl, CrbPei, NvramPei, and multiple platform/recovery modules. Those are single-GUID hits and are not, by themselves, evidence of a producer for the PcdRecoveryPei source HOB.
+
+### Recovery HOB GUID scan cross-check
+
+For `609F29FE-8FA7-4C77-A6F8-186F7E74E803`, the scan still yields only two distinct executable image identities:
+- DxeCore PE32 image SHA-256 `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b`, where the GUID is used by the already documented GUID-HOB construction/replacement callback.
+- PcdRecoveryPei TE image SHA-256 `542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7`, where the GUID is used to find and update an existing HOB.
+
+Other matches are enclosing FV/FFS representations or duplicate copies of those module contents. No additional independent PEIM image containing this literal HOB GUID was found by this scan. This negative result does not rule out a producer that obtains the GUID indirectly, copies it at runtime, or uses a generic HOB helper with a dynamically supplied GUID.
+
+### Evidence assessment and next target
+
+- **Confirmed:** PcdRecoveryPei's DEPEX is the logical AND of the three PPI GUIDs above.
+- **Confirmed:** only two distinct module identities in the extracted PEI/DXE image sections contain all three PPI GUID literals: PlatformInitPreMem and PlatformInitAdvancedPreMem.
+- **Confirmed:** the direct literal scan finds no third independent executable image containing the recovery HOB GUID beyond DxeCore and PcdRecoveryPei.
+- **Inferred:** PlatformInitPreMem and PlatformInitAdvancedPreMem are the highest-priority modules to inspect for the PPI interfaces and any generic/dynamic HOB construction path.
+- **Unknown:** which module installs each required PPI, whether either PlatformInit module creates the recovery HOB, and which runtime path populates its 0x78-byte payload.
+
+Next static target: inspect the PPI install/locate paths in the two PlatformInit TE images, then follow any generic HOB builder calls and caller-supplied GUID/payload arguments. Do not equate GUID presence with PPI installation or HOB creation.

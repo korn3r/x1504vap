@@ -402,17 +402,17 @@ The focused extract adds algorithm-specific structure beyond the generic Huffman
 
 - `0xFFA83103` counts code lengths indexed from 0 through `0x10`. Any input code length greater than 16 returns `0x0000FFFF`.
 - It computes canonical Huffman starting codes from the per-length counts, then constructs lookup entries. It checks that the code-space/count relationships are consistent; malformed or over-subscribed input takes the `0xFFFF` error return.
-- `0xFFA8346D` reads a code-length description and expands it into the context table at `+0x1214`. Its code-length alphabet has 19 entries (loop bound `0x1F` for the encoded run expansion, with the separate 19-symbol alphabet implied by the decoder's table format); it then invokes `0xFFA83103` with maximum code length 8.
-- `0xFFA835AA` constructs the position/distance code lengths in the context area at `+0x1016`, with a maximum encoded alphabet extent of `0x1FE` (510). It builds the position lookup table at `+0x1234` using a 9-bit lookup and calls `0xFFA83103` with maximum code length 12.
-- The main Huffman symbol alphabet is bounded by the same 510-entry range. This agrees with the literal/match symbol split already traced in `0xFFA837DB`.
+- `0xFFA8346D` reads/expands the position-table code-length description into context data at `+0x1214), then builds the lookup table at `+0x3234` with maximum code length 8. The 19-entry position-code alphabet is consistent with the Tiano `NT` parameter; the `0x1F` value in this routine is a run/loop bound and should not itself be mistaken for the alphabet size. The distance decoder at `0xFFA833FB` subsequently consults this `+0x3234` table.
+- `0xFFA835AA` reads the main character/length code lengths into context data at `+0x1016`, with a maximum alphabet extent of `0x1FE` (510). It builds the main-symbol lookup table at `+0x1234` using a 9-bit lookup and calls `0xFFA83103` with maximum code length 12.
+- The 510-entry main Huffman alphabet agrees with the literal/match symbol split already traced in `0xFFA837DB`.
 
-These constants are a strong structural match for the classic UEFI/Tiano compression format family: the characteristic 510-symbol character/length alphabet, 19-symbol code-length alphabet, 9-bit position lookup, and 8-/12-bit maximum code lengths appear together in the decoder. This is substantially more specific than the generic observation of Huffman coding plus LZ-style matches.
+These constants are a strong structural match for the classic UEFI/Tiano compression format family: the characteristic 510-symbol main character/length alphabet, 19-symbol position-code alphabet, 9-bit main-symbol lookup, and 8-/12-bit maximum code lengths appear together in the decoder. This is substantially more specific than the generic observation of Huffman coding plus LZ-style matches.
 
 ### Updated evidence assessment
 
 - **Confirmed:** the decoder enforces code lengths no greater than 16 in `0xFFA83103`, and uses canonical-code/count construction with validation.
-- **Confirmed:** the position/distance table path uses a 9-bit lookup and a maximum code length of 12; the position alphabet extent is `0x1FE` (510).
-- **Confirmed:** the related code-length table is built with a maximum code length of 8.
+- **Confirmed:** the main character/length table path uses a 9-bit lookup, a maximum code length of 12, and an alphabet extent of `0x1FE` (510).
+- **Confirmed:** the separate position/distance lookup table is built with a maximum code length of 8; the 19-entry position-code alphabet is strongly supported by the routine's format and parameters.
 - **Strongly supported:** the combined 510-symbol, 19-symbol code-length, 9-bit position-table, and 8-/12-bit table parameters identify this implementation as belonging to the UEFI/Tiano decompression family, rather than merely an unspecified Huffman/LZ codec.
 - **Not established:** byte-for-byte identity with a particular EDK/Intel reference-source revision, nor which exact EFI/Tiano variant label the firmware vendor intended. The disassembly establishes the implementation's structure and parameters, not its source provenance.
 - **Not established:** runtime success or which individual compressed section is processed by this PPI on a particular boot.

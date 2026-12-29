@@ -1809,3 +1809,89 @@ DEPEX expressions and all additional operands remain to be decoded.
 provider for the PCD prerequisite. It is not thereby the provider of
 the separate custom protocol `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
 The custom protocol producer remains unidentified.
+
+
+### Install-callsite candidate audit for custom PSR payload protocol — 2026-12-29
+
+Input: `touchpad/protocol-install-callsite-candidates-2026-12-29.txt`.
+The generated report contains 13,876 lines and 200 distinct module
+image paths. It is a broad candidate inventory of indirect calls via
+Boot Services table offsets `+0x80` and `+0x148`; these correspond
+to `InstallProtocolInterface` and `InstallMultipleProtocolInterfaces`
+in the x64 EFI Boot Services table. The report is not, by itself,
+evidence that a call installs the target protocol: every call's GUID
+arguments must be traced.
+
+#### Directly checked modules
+
+1. **PlatformServiceRecord** (PE image SHA-256
+   `853d859e383cddbb6db4d7c60abbe93ecb33b82579df40fa1f7cad74485b9d59`):
+   - Its call at RVA `0x3F3` is through Boot Services `+0x148`
+     (`InstallMultipleProtocolInterfaces`).
+   - Arguments include Handle pointer `[rsp+0x30]`, GUID pointer
+     `0x3850`, and interface pointer `0x3990`.
+   - The custom payload protocol GUID is at `0x3860`, not `0x3850`.
+   - Therefore this observed installation call does **not** establish
+     PlatformServiceRecord as the producer of
+     `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+   - Its previously documented `LocateProtocol` calls at `0x36DC`
+     and `0x908` remain consumer evidence.
+
+2. **WifiProfileSync** (SHA-256
+   `0a3b00e27b456747c5251521db578291b0fefa13f84213da3275286cacb83fc1`):
+   - The reported `+0x148` call at `0x1104` passes GUID pointer
+     `0x19C0`, not the target GUID at `0x1970`.
+   - The target GUID is referenced elsewhere in the image; this call
+     is not its installation.
+   - The module is already a DEPEX dependent of the target protocol.
+
+3. **PolicyInitAdvancedDxe** (SHA-256
+   `63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6`):
+   - The target GUID is at RVA `0x29C0`.
+   - Code at `0x1424`, `0x14CC`, and `0x1574` passes
+     `&0x29C0` in RCX to Boot Services `LocateProtocol` (+0x140).
+   - Its reported `InstallMultipleProtocolInterfaces` calls pass
+     other GUID pointers (e.g. `0x2B10`, `0x2A90`, `0x2BF0`).
+   - This is direct consumer evidence, not provider evidence.
+
+4. **Setup** (SHA-256
+   `d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215`):
+   - The target GUID is at RVA `0x27340`.
+   - Code at `0x36E9`, `0x388B`, and `0x3986` passes
+     `&0x27340` in RCX to `LocateProtocol` (+0x140).
+   - This is additional direct consumer evidence.
+   - The examined `InstallMultipleProtocolInterfaces` call at
+     `0xB7A` passes GUID pointer `0x275B0`, not `0x27340`.
+
+5. **EsaFull** (SHA-256
+   `9a38884d5d6b7890fa24afc5cfba420b2791d0ea25aa22befe84c6bebbb7094e`):
+   - The target GUID is at RVA `0x12B720`.
+   - Code at `0xA2DC1` passes `&0x12B720` in RCX to
+     `LocateProtocol` (+0x140).
+   - It then calls interface method `+0x40` with a local status
+     field, requires EFI_SUCCESS and a zero status field, and calls
+     interface method `+0x00` with a request whose first DWORD is
+     `0x00000203`, request size `8`, and response-length field
+     initialized to `0x0D`.
+   - This is another direct consumer. The request operation differs
+     from the previously observed PSR command bytes `0x0A` and
+     `0x14`; do not infer shared semantics from the common interface.
+
+#### Current conclusion
+
+- **Confirmed:** the install-call inventory is broad and contains
+  many unrelated protocol publications.
+- **Confirmed:** the inspected install calls in
+  `PlatformServiceRecord`, `WifiProfileSync`,
+  `PolicyInitAdvancedDxe`, and `Setup` do not install the target
+  protocol; in the latter three, direct target-GUID references are
+  `LocateProtocol` consumers.
+- **Confirmed:** `EsaFull` is an additional consumer of the custom
+  protocol and uses the same two interface method offsets `+0x40`
+  and `+0x00`, with a separately observed request code `0x203`.
+- **Unknown:** target protocol producer. No provider has yet been
+  identified from this candidate report.
+- **Next:** prioritize candidate calls in modules that are not
+  themselves target-DEPEX dependents; validate the actual GUID pointer
+  passed to each installation call. Also check modules outside the
+  nested FV, since the current report was scoped to that volume image.

@@ -205,3 +205,23 @@ Thus the normalized record contains an 8-byte prefix followed by the unchanged 0
 - **Confirmed:** DWORD1 is zero in all 24 records; DWORD0 equals 0xFF000000 + DWORD2 in all 24 records.
 - **Strongly inferred:** DWORD0 is a 32-bit mapped address, DWORD2 is flash-window offset, DWORD3 is region length.
 - **Unknown:** formal names/semantics of DWORD4 and DWORD5; exact interpretation of normalized prefix DWORD0; whether every GUID denotes an FV rather than another ROM-layout object.
+
+
+## Important separation: the 0x28-stride list at 0xFFCD2AFD is not proven to be the ROML-derived list
+
+A follow-up cross-reference audit found a second 0x28-stride record list in NvramPei. It must not be conflated with the normalized ROML list:
+
+- Function `0xFFCD2AFD` obtains a list through an interface method at vtable offset `+0x20`, passing GUID pointer `0xFFCD4684`.
+- It copies two static DWORDs from `0xFFCD4768/0xFFCD476C` into the returned structure header, checks count at `+0x08`, and iterates records from `+0x10` with stride `0x28`.
+- For each record it tests bit `0x08` at record offset `+0x1C` (`0xFFCD2B3C–0x2B4F`), and if set calls `0xFFCD2A1B`.
+- Helper `0xFFCD2A1B` receives the record pointer and an interface pointer; it uses methods at offsets `+0x38`, `+0x68`, and `+0x40`, and on a successful path sets bit `0x08` at record+`0x1C` (`0xFFCD2AB7–0x2AC3`).
+- This proves the bit is a processing/status flag in that separate interface-provided record structure. It does **not** prove the same DWORD5 bit in the ROML source records has that meaning.
+
+The ROML parser's output list has a different explicit layout: 0x10-byte header, 0x30-byte output stride, and each 0x30-byte output record consists of an 8-byte prefix followed by an unchanged 0x28-byte ROML source record. The 0x28-stride list consumed by `0xFFCD2AFD` is therefore structurally distinct unless a later copy/conversion between the two is found.
+
+### Current evidence status
+
+- **Confirmed:** `0xFFCD2AFD` reads a separate interface-returned list with 0x28-byte stride and a per-record bit at +0x1C.
+- **Confirmed:** `0xFFCD2A1B` can set that bit after its own processing path.
+- **Unknown:** whether any ROML record is copied into this separate list; no direct dataflow link established.
+- **Withdrawn:** the earlier tentative identification of `0xFFCD2AFD` as a consumer of the ROML-normalized 0x30-stride list.

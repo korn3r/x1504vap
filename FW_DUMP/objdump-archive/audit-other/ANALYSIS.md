@@ -7107,3 +7107,39 @@ For this record, +`0x3B=0x01` makes the matcher require Device and Function equa
 **Confirmed:** the +`0x3A` bit is tested after the matching list is built; bit 1 skips that matched record during preferred selection, while bit 0 allows selection. Index 79 has bit 0 clear and is eligible if matched.
 
 **Unknown:** whether the particular object associated with the X1504VAP xHCI controller has +`0xD0 == 1`; whether its +`0xDA/+0xD9` values match `0x14/0`; whether index 79 enters the match list; and whether it is the first preferred record or a fallback. No runtime observation of object +`0x300` or the matching-index list is available yet.
+
+
+### Follow-up: exact PciBus match and preference logic for PCIDATA index 79 (2026-12-29)
+
+Re-opened the committed PciBus disassembly and verified the complete relevant blocks.
+
+#### Candidate-list matching: 0x28D3–0x2940
+
+The candidate record's flags control the comparison:
+- `record[0x3B] & 1`: compare both Device (`record+0x09` vs object +`0xDA`) and Function (`record+0x0A` vs object +`0xD9`).
+- If those match and object DWORD +`0xD0 == 1`, also compare Bus (`record+0x08` vs object +`0xDB`).
+- If `record[0x3B] & 1` is clear, compare only Device.
+- Matching entries are passed to `0xC85C` and accumulated as candidate indices.
+- If `record[0x3B] & 0x20` is set, copy record +`0x08` to object +`0x2FD`.
+- For each match, PciBus then writes object +`0xDB` back to record +`0x08` in the in-memory table buffer. The firmware payload file itself is not modified by this static code observation.
+
+#### Preferred selection: 0x298A–0x29D5
+
+For each accumulated index, PciBus computes `BoardInfo2_PCIDATA + 0x20 + index * 0x159` and tests `record[0x3A] & 1`.
+- Set: skip this matching record and continue.
+- Clear: select this record, store its pointer at object +`0x300`, its associated candidate-list value at object +`0x318`, and set object +`0x2FF` to 1.
+- If no record was selected by this preferred pass, fallback code at `0x29E5–0x2A04` stores the first matched record and its associated list value.
+
+This confirms +`0x3A` is not a record-validity flag. It controls preferred selection among records that already matched.
+
+#### xHCI record 79
+
+The user-provided slot 79 bytes:
+- +`0x08..0x0A` = `00 14 00`, runtime-correlated to Intel Alder Lake PCH xHCI `0000:00:14.0`, PCI ID `8086:51ED`, ASUS subsystem `1043:201F`, Linux driver `xhci_hcd`.
+- +`0x3A` = `00`: not skipped by the preferred-selection pass if this candidate is in the match list.
+- +`0x3B` = `01`: the Device+Function comparison path is used; Bus comparison is conditional on object +`0xD0 == 1`.
+- +`0x3D` = `20`: it is not the `0x10` flag used by a later consumer at `0x6B52` to call helper `0xD3B8`.
+
+**Confirmed:** index 79 is structurally eligible for preferred selection once it enters the match list. The +`0x3A` bit does not exclude it.
+
+**Unknown:** the exact runtime values of object +`0xD0`, +`0xDA`, +`0xD9`, +`0xDB`; whether candidate index 79 is accumulated for the xHCI handle; and whether it wins over another matching record. No direct runtime trace of the object or selected pointer is available.

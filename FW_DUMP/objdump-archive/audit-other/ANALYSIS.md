@@ -6231,3 +6231,61 @@ Supporting helper observations:
 **Inferred (limited):** this interface is a private per-controller management interface used internally by Uhcd. Its method table and association with controller objects support that characterization, but do not identify it as a standard UEFI USB protocol.
 
 **Not established:** semantic names for either private GUID; meaning of descriptor types 0x10/0x30/0x40 and states 0/1/2; exact meaning of operation selectors 0, 1, 0x0A and 0x16; semantics of the global record fields; whether this interface is specifically for keyboard, pointer, touchpad, or other USB functions; and which component signals the ASUS EventGroup.
+
+
+### Uhcd private controller-interface methods +0x38 through +0x60 (2026-12-29)
+
+Source: archived Uhcd PE32+ disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`. Evidence: user-provided disassembly ranges 0x5310–0x5D00, archived in `touchpad/cmd-output.txt`.
+
+#### Method +0x38: RVA 0x5310
+
+- Resolves the associated controller object through helper 0x4560 using the interface subobject at `[this+0x70]`.
+- Validates caller-supplied parameters, including an operation selector byte (accepted values below 5), an output/state byte, non-null context pointers, and selector-dependent length limits.
+- Tests global configuration bit 0x40000000 at `[0x103B8+0x6C9]`; additional branches depend on the sign bit of an input byte and non-null caller structures.
+- Allocates a request/record through helper 0x3DC8, sets record flag bit 0x20 and type byte +4 to 7, copies controller-derived and caller-supplied fields, and calculates a bit mask from the selector.
+- Temporarily saves/replaces the global WORD at `[0x103B8+0x6C0]`, invokes helper 0x43C4 with the constructed record and controller-associated data, then invokes helper 0x3D98 to translate record status bits.
+- Restores the saved global WORD, writes an output byte derived from the request mask, clears request flag bits with mask `0xFFFFEFDC`, and maps status bit 0x40 to EFI_ACCESS_DENIED (0x8000000000000012); otherwise returns success or EFI_DEVICE_ERROR (0x8000000000000007) according to the helper result.
+- The operation semantics of helper 0x43C4 and the request fields are not identified.
+
+#### Method +0x40: RVA 0x55DC; shared timer callback at 0x57B0
+
+- Validates a caller-supplied buffer/context, operation selector in the range 0–4 excluding 1, and selector-dependent size limits (0x3FF or 0x400).
+- Resolves a controller record through helper 0x4560 and allocates a 0x1F-byte request record through Boot Services AllocatePool (slot +0x40), then initializes its type/flags and copies controller and caller fields.
+- Allocates a 0x10-byte auxiliary object through AllocatePool. The object contains caller context/data pointers and an event handle at offset +0x38.
+- Initializes an embedded list head at auxiliary-object +0x40, then calls Boot Services CreateEvent (slot +0x50) with:
+  - Type = 0x80000200 (EVT_TIMER | EVT_NOTIFY_SIGNAL);
+  - NotifyTpl = 8;
+  - NotifyFunction = RVA 0x57B0;
+  - NotifyContext = auxiliary object;
+  - Event output = auxiliary object +0x38.
+- Calls Boot Services SetTimer (slot +0x58) on that event with TimerType = 1 (periodic) and TriggerTime = 0x86470 (100-ns units; 55 ms).
+- Stores request/callback state, invokes helper 0x3FBC with operation selector 0x0B and controller-derived arguments, and returns a status mapped from the result.
+- Callback 0x57B0 receives the auxiliary object as its context. If its byte +0x28 is nonzero, it invokes the function pointer at object +0x00 with arguments assembled from object fields. It then closes the event at object +0x38 using Boot Services CloseEvent (slot +0x70) and frees the auxiliary object using FreePool (slot +0x48).
+- Although SetTimer is configured as periodic, the callback closes its event during its callback path; this makes the observed object self-terminating after callback execution. Runtime timing/success is not established.
+
+#### Method +0x48: RVA 0x57F4
+
+- Validates caller structures, operation selector and length limits, then resolves the controller record using helper 0x4560.
+- Allocates a 0x30-byte auxiliary object through AllocatePool and initializes fields with caller buffers, context pointers, and the callback function pointer at RVA 0x57B0.
+- Creates an event through Boot Services CreateEvent (+0x50), again using Type 0x80000200, NotifyTpl 8, NotifyFunction 0x57B0, and the auxiliary object as NotifyContext; the event handle is stored at auxiliary object +0x38.
+- Sets the timer through Boot Services SetTimer (+0x58) with TimerType 1 and TriggerTime = caller-derived interval in 100-ns units (a value capped by the code's selector/size validation and multiplied by 0x2710).
+- Builds a request record and calls helper 0x3FBC with operation selector 0x0B and controller-derived fields; helper 0x4084 is also used to process the supplied data/context.
+- The same callback 0x57B0 performs the optional function-pointer dispatch and then closes/frees the event context.
+- Exact operation and data-format semantics remain unknown.
+
+#### Method +0x50: RVA 0x5C8C, and adjacent thunks
+
+- RVA 0x5C8C adjusts RCX by -0x70 and tail-jumps to 0x481C.
+- RVA 0x5C98 adjusts RCX by -0x70 and tail-jumps to 0x48E8.
+- RVA 0x5CA4 adjusts RCX by -0x70 and tail-jumps to 0x492C.
+- These are interface-adjusting thunks into routines operating on the containing base object; they do not themselves implement standalone operations.
+
+#### Helper at RVA 0x5CB0
+
+- Searches the global record pointer array at RVA 0x104E8, using the count byte at `[0x103E0+0x10]`.
+- For each non-null entry, requires flag bit 0x04 at record +0x58 and compares record +0x68 against the caller's RCX value.
+- Returns the matching record pointer or NULL. This is a filtered lookup helper; it does not signal an event.
+
+**Confirmed:** the private interface methods +0x38 and +0x48 construct controller-operation records and use UEFI timer events; both use callback 0x57B0, which dispatches an optional context function and then closes the event and frees its auxiliary object. Method +0x50 is a thunk to a base-object routine.
+
+**Not established:** the semantic names of operation selectors and record fields; the external service/command meanings of helpers 0x43C4, 0x3FBC and 0x4084; whether these timer callbacks run during the ASUS EventGroup callback; and whether any timer/event handle is related to the ASUS EventGroup handle registered at 0x1C23. The timer-event paths use CreateEvent, not CreateEventEx with the ASUS EventGroup GUID.

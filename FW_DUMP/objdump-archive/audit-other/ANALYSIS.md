@@ -1586,3 +1586,108 @@ workflow; it is not evidence of a provider for
 unknown" for this GUID is superseded. The GUID is standard HII Config
 Routing. The actual custom PlatformServiceRecord payload protocol
 provider remains unidentified.
+
+
+## Firmware-wide scan for PlatformServiceRecord payload protocol GUID — 2026-12-29
+
+Input: `touchpad/platformservicerecord-guid-scan-2026-12-29.txt`.
+The scan traversed 11,399 extracted files and reported 77 files with
+an exact GUID or at least two matching 4-byte fragments for
+`3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+### Key result: DXE dependency expressions
+
+The exact 16-byte GUID occurs in DXE Dependency Section files for
+these 16 modules:
+
+- `PlatformServiceRecord` (GUID offset 1)
+- `WifiProfileSync` (offset 1)
+- `OneClickRecovery` (offset 1)
+- `MeFwUpdLcl` (offset 1)
+- `VtioDxe` (offset 18)
+- `RemotePlatformErase` (offset 18)
+- `MultiPdtDxe` (offset 1)
+- `FmpDxe` (offset 86)
+- `SecureEraseDxe` (offset 35)
+- `MeSmbiosDxe` (offset 18)
+- `MeFwDowngrade` (offset 1)
+- `HwAssetDxe` (offset 1)
+- `Mebx` (offset 1)
+- `AmtInitDxe` (offset 1)
+- `AsfDxe` (offset 18)
+- `MebxSetup` (offset 35)
+
+**Confirmed:** the target protocol GUID is encoded in the DXE
+dependency expressions of these modules. These modules declare a
+firmware dispatch dependency on the protocol identified by this GUID;
+this is stronger evidence of consumers than a passive GUID data hit.
+The offsets vary because the GUID appears at different positions
+within the dependency-expression bytecode.
+
+**Important:** this identifies consumers/dependents, not the producer.
+The module that installs the protocol must be found separately.
+The dependency-section bytes should be retained for later opcode-level
+decoding, particularly for entries at offsets 18, 35, and 86, where
+the GUID is not the first dependency operand.
+
+### Other exact GUID hits in PE image data
+
+The scan also reports exact GUID hits in PE image-section bodies for
+multiple modules, including:
+
+- `PlatformServiceRecord` (offset 14432 in the PE image section;
+  its other module-level copy has the GUID at offset 14476)
+- `WifiProfileSync` (offset 6512)
+- `PolicyInitAdvancedDxe` (offset 10688)
+- `PlatformWrapperDxe` (offset 2576)
+- `Setup` (offset 160576)
+- `AsusFWUpdateInterface` (offset 8256)
+- `OneClickRecovery` (offset 45968)
+- `FmpDxe` (offset 446024)
+- `SecureEraseDxe` (offset 41392)
+- `HeciInit` (offset 24544)
+- `AmtMacPassThrough` (offset 2048)
+- `AmtWrapperDxe` (offset 42496)
+- `AmtPetAlertDxe` (offset 11888)
+- `MeFwUpdLcl` (offset 14568)
+- `MeFwDowngrade` (offset 6240)
+- `HwAssetDxe` (offset 7888)
+- `MeExtMeasurement` (offset 6816)
+- `MultiPdtDxe` (offset 2992)
+- `RemotePlatformErase` (offset 49008)
+- `Mebx` (offset 27680)
+- `MebxSetup` (offset 27696)
+- `AmtInitDxe` (offset 5360)
+- `ITbtDxe` (offset 4352)
+- `HstiIhvDxe` (offset 19120)
+- `EsaFull` (offset 1226528)
+- `TrustedDeviceSetupApp` (offset 34696)
+- `AsfDxe` (offset 7104)
+
+These offsets are file offsets in extracted PE image-section bodies,
+not automatically RVAs or function addresses. A GUID hit alone does
+not prove a call to `LocateProtocol`, nor does it distinguish a
+consumer from a producer. The corresponding PE image/disassembly and
+cross-references must be checked before assigning roles.
+
+### Container and duplicate accounting
+
+The scan also includes the containing `unc_data.bin`, enclosing
+volume image bodies, and parent/container copies of extracted
+sections. Those entries explain part of the 77-file count and are not
+independent module references. Some small offsets in ordinary
+`body.bin` files may also reflect embedded section data rather than
+code-level use.
+
+### Updated evidence status
+
+- **Confirmed:** 16 module DXE dependency sections contain the target
+  protocol GUID, including `PlatformServiceRecord` itself.
+- **Confirmed:** the protocol is a shared DXE dependency used by
+  multiple platform, management, recovery, firmware-update, and
+  security-related modules.
+- **Inferred:** the protocol is likely a common platform service
+  provided earlier in DXE dispatch than its dependent modules.
+- **Unknown:** provider module, protocol interface layout, semantic
+  meaning of the 0x0A and 0x14 requests, and relationship between the
+  returned payload and the Type-4 VendorTable record.

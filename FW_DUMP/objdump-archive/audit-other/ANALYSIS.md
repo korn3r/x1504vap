@@ -3121,3 +3121,27 @@ The full disassemblies establish the cross-module argument flow more precisely.
 **Important boundary**
 - The filesystem export routine at 0x614 is the provider's implementation of PSR interface method +0x10. The payload itself comes from the cached HECI request path (0x36DC → 0x54B0), not from the filesystem.
 - The HII forms/strings in PsrSetup provide UI-side setup/status context; do not assume the node's UTF-16 field at +0x20 is itself the exported filename without further evidence.
+
+
+**Export filename and file-open semantics — additional static decoding**
+- At module initialization, the provider saves SystemTable.RuntimeServices
+  (SystemTable +0x58) at global 0x54C8. The call at 0x809 uses RuntimeServices
+  slot +0x18, which is GetTime.
+- The 16-byte local passed to GetTime is zero-initialized. On success, fields
+  at offsets corresponding to EFI_TIME Year, Month, Day, Hour, Minute and
+  Second are passed to the filename formatter at 0x9B0 with format data at
+  0x39C0.
+- **Confirmed:** the success filename is time-derived; the code obtains
+  current firmware time immediately before formatting it.
+- At the file Open call (0x895), R9 is `0x8000000000000003`, the
+  EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE flags.
+  The fifth argument is Attributes=0x20. This is an open/create operation,
+  not proof of truncation or replacement of a pre-existing file.
+- The subsequent Write call at 0x8B0 passes the cached payload pointer at
+  global 0x54B0 and a size pointer initialized to 0x1884. The file is then
+  closed at 0x8B7.
+- The exact format string punctuation and the GUID at 0x3940 still need
+  confirmation from raw .data bytes. The GUID is passed to LocateDevicePath;
+  by call context it is the protocol GUID used to match the caller's path
+  against filesystem handles. Do not equate it with the Device Path GUID
+  at 0x38D0 without checking its bytes.

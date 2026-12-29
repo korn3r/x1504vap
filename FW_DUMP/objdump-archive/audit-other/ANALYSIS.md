@@ -4491,8 +4491,24 @@ Full `objdump -D -Mintel -w` outputs were added under `touchpad/asus-eventgroup-
 
 A literal text search for symbol names `CreateEventEx` / `SignalEvent` is not meaningful for these stripped PE images: the disassembly does not retain those Boot Services symbols. No registration or signal conclusion is made from the absence of those strings.
 
-Several of the raw GUID hits (including the repeated offsets in `AsusWmiAtkDxeCore`, `KeyboardBacklightBin`, `EzFlashInterfaceAsusSignBin`, `AsusGpnvVersion`, `AsusSeupItemControllBin`, `AsusOA2Bin`, `AsusOA3Bin`, and `AsusQualityIntSelfBin`) appear at offsets where the decoded stream includes an instruction immediate whose bytes overlap the GUID pattern. This is a potential raw-byte false positive, not evidence that code references a GUID object. The relationship between scanner file offsets and PE section RVAs must be resolved from each image's section table before treating any such hit as a GUID pointer.
+The first follow-up attempt to classify the hits by looking at the linear `objdump -D` output was misleading: the disassembler also decodes non-executable data. A subsequent section-table review of the 11 candidates showed that every scanner hit listed below falls inside the image's `.data` section, not `.text`. Thus the apparent instruction-immediate overlaps in the linear disassembly are not evidence of code immediates; they are bytes in data decoded as instructions.
 
-`AMTLockUsbKBD`, `POESS4CallbackBin`, and `ManufactureDxeToolBin` remain unclassified at this stage. No additional confirmed ASUS EventGroup registration or target-handle `SignalEvent` source has been established by this candidate batch.
+Section mappings for the hit candidates (scanner offset is the raw offset in the extracted PE image):
 
-**Next verification:** for each candidate, map the scanner's raw file offset through the PE section table (raw offset, PointerToRawData, VirtualAddress), dump the exact 16 bytes at the raw hit, and inspect code/data references to the corresponding RVA. Only then inspect any candidate `CreateEventEx` call setup and event-handle dataflow.
+| Image | Raw hit offset | Section | PointerToRawData | VirtualAddress | Corresponding RVA |
+|---|---:|---|---:|---:|---:|
+| AMTLockUsbKBD | 0x1010 | .data | 0x1000 | 0x2000 | 0x2010 |
+| AsusWmiAtkDxeCore | 0x0C18 | .data | 0x06A0 | 0x06A0 | 0x0C18 |
+| KeyboardBacklightBin | 0x0F38 | .data | 0x0800 | 0x0800 | 0x0F38 |
+| EzFlashInterfaceAsusSignBin | 0x7888 | .data | 0x7300 | 0x7300 | 0x7888 |
+| POESS4CallbackBin | 0x1388 | .data | 0x0E00 | 0x2000 | 0x2588 |
+| AsusGpnvVersion | 0x0A18 | .data | 0x04E0 | 0x04E0 | 0x0A18 |
+| AsusSeupItemControllBin | 0x0ED8 | .data | 0x0960 | 0x0960 | 0x0ED8 |
+| AsusOA2Bin | 0x0F18 | .data | 0x09C0 | 0x09C0 | 0x0F18 |
+| AsusOA3Bin | 0x0C18 | .data | 0x06C0 | 0x06C0 | 0x0C18 |
+| AsusQualityIntSelfBin | 0x0BF8 | .data | 0x06A0 | 0x06A0 | 0x0BF8 |
+| ManufactureDxeToolBin | 0x27E0 | .data | 0x21A0 | 0x21A0 | 0x2860 |
+
+These are data-section GUID occurrences, which are more relevant than code-immediate coincidences, but still do not prove that the bytes are used as an EventGroup argument. In particular, a GUID may be an unused constant, part of a larger data structure, or referenced indirectly.
+
+No additional confirmed ASUS EventGroup registration or target-handle `SignalEvent` source has yet been established from this batch. The next step is to dump the 16 raw bytes at each hit and inspect relocations / RIP-relative references / pointer tables that reference the corresponding RVA; then trace any candidate event creation and event-handle dataflow.

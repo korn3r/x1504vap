@@ -6697,3 +6697,24 @@ Source: user-uploaded `touchpad/cmd-output.txt`, recursive scan of extracted `bo
 - No provider is established by this raw scan. In particular, a GUID reference in a PE image can be a LocateProtocol/OpenProtocol/HandleProtocol input, a Device Path data structure, a dependency, or an installation argument; callsite ABI and interface pointer provenance must be checked.
 
 **Next target:** analyze `PciBus` around both GUID references, its entry point, and all calls to `InstallProtocolInterface` / `InstallMultipleProtocolInterfaces`. Determine whether it installs PCI I/O and child Device Path interfaces, and how its child handles are constructed.
+
+
+### PciBus: Device Path consumption and child-handle protocol installation (2026-12-29)
+
+Source: `touchpad/pcibus-full-disassembly-2026-12-29/`; PE32+ source SHA-256 `c64985ca2bdf6824abb351c778b92e1a7af74527e03834e6bcfe42f58adf6193`.
+
+Section map: `.text` RVA/VMA `0x2A0`, raw `0x2A0`; `.data` RVA/VMA `0x12B40`, raw `0x12B40`.
+
+GUID data:
+- `EFI_DEVICE_PATH_PROTOCOL` bytes at RVA `0x12BB0`: `09576E91-6D3F-11D2-8E39-00A0C969723B`.
+- `EFI_PCI_IO_PROTOCOL` bytes at RVA `0x12BC0`: `4CF5B200-68B8-4CA5-9EEC-B23E3F50029A`.
+
+Observed call paths:
+- At RVA `0x8447`, PciBus calls Boot Services slot `+0x98` (`HandleProtocol`) with an existing handle in RCX, Device Path GUID RVA `0x12BB0` in RDX, and a local interface output pointer in R8. On success it uses the returned interface pointer. This is consumer-side Device Path retrieval.
+- At RVA `0xA6EC`–`0xA706`, PciBus calls Boot Services slot `+0x148` (`InstallMultipleProtocolInterfaces`). RCX points to the child handle field at `[RDI+0xE0]`; RDX is PCI I/O GUID RVA `0x12BC0`; R8 is RDI (the PCI I/O interface); R9 is RSI; stack arguments are R14 and RBX. In the branch where RSI is set to Device Path GUID RVA `0x12BB0` at `0xA699`, R14 is loaded from `[RDI+0xB0]` at `0xA692`. Thus this varargs call installs PCI I/O and, in that branch, also installs Device Path on the child handle, with the Device Path interface supplied from the child structure.
+- The nearby call at `0xA6CC` is a separate `InstallMultipleProtocolInterfaces` call using GUID RVA `0x12C00`; it is not the PCI I/O installation call.
+- At RVA `0xB8DD`, PciBus calls Boot Services slot `+0x138` (`LocateHandleBuffer`) with SearchType=2 (ByProtocol) and PCI I/O GUID RVA `0x12BC0`; it then retrieves PCI I/O interfaces from returned handles using `HandleProtocol` slot `+0x98`.
+
+**Confirmed:** PciBus consumes Device Path from existing handles and installs PCI I/O on child handles. In the observed conditional installation branch, it installs Device Path on the same child handle as well. This is a plausible upstream source of the Device Path interface later opened by Uhcd, but the static evidence does not establish that the specific Uhcd controller handle is one of these PciBus child handles or that this PciBus branch executed on the target machine.
+
+**Not established:** runtime call order, exact Device Path contents on the X1504VAP, which parent/child PCI bridge chain leads to the Uhcd controller, and whether the EventGroup callback's DisconnectController sequence later causes this specific child handle to be stopped/restarted.

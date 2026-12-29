@@ -5336,3 +5336,43 @@ These are examples of registration sites visible in the full static disassembly,
 **Confirmed:** RVA 0x28DE0 is a zero-initialized, 50-entry runtime callback registry; helper 0x43A0 inserts or finds callback pointers and returns a one-based selector. Helper 0x18F60 consumes that selector from record byte +0x50.
 
 **Not established:** the complete set and order of callbacks registered in a particular boot, the final selector-to-callback mapping at runtime, or semantic names for the callback functions. A static file dump cannot reconstruct the runtime registry order by itself.
+
+
+### UsbRtSmm: static callsite inventory for callback registry 0x43A0 (2026-12-29)
+
+A scan of the archived full UsbRtSmm disassembly found 22 direct call 0x43A0 instructions and one tail-jump wrapper at 0x4EAF. These are static callsites, not proof that every site executes during a particular boot.
+
+Direct callsites and callback targets recoverable from the surrounding instructions:
+
+| Registration site | Callback RVA | Context / stored selector |
+|---:|---:|---|
+| 0x4EC6 | 0x4EA4 | Writes returned selector to record byte +0x15; record byte +0x04 set to 6 |
+| 0x811E | 0xA0F0 | Class-table initializer |
+| 0x812A | 0xA0E8 | Class-table initializer |
+| 0x8136 | 0x9828 | Class-table initializer |
+| 0x8142 | 0x84A0 | Class-table initializer |
+| 0x8EC7 | 0xA0F0 | Writes selector to object +0x14; sets object +0x15 to 1 |
+| 0x9219 | 0xA0E8 | Writes selector to object +0x14; sets object +0x15 to 1 |
+| 0x94D7 | 0xA0E8 | Writes selector to record +0x14 |
+| 0x96F2 | 0x9828 | Writes selector to object +0x14 |
+| 0x9F53 | 0x84A0 | Writes selector to object +0x14 |
+| 0xD159 | 0xD9A4 | Writes selector to RBX+0x15; object byte +0x04 set to 3 |
+| 0xDE7B | unresolved | Call follows initialization of table at 0x29018–0x29040; RCX setup must be checked before assigning callback |
+| 0xDE87 | 0x10238 | Additional registrations in same initializer |
+| 0xDE93 | 0x10070 | Additional registrations in same initializer |
+| 0xF4EA | 0x10290 | Writes selector to object +0x23 |
+| 0xFA84 | 0x10238 | Writes selector to object +0x23 |
+| 0xFB3F | unresolved | RCX provenance is not established by the displayed preceding instructions |
+| 0x157DA | 0x194F4 | Class-table initializer |
+| 0x157E6 | 0x19338 | Class-table initializer |
+| 0x18468 | 0x19338 | Writes selector to record +0x50 |
+| 0x19957 | 0x1A67C | Writes selector to context +0x15 |
+| 0x1CC40 | 0x194F4 | Writes selector to record +0x50 |
+
+The wrapper at 0x4EA8 loads callback RVA 0x4EA4 and tail-jumps to 0x43A0. The wrapper at 0x4EB8 also registers 0x4EA4, then stores the returned selector in its output record.
+
+The 0x18468 and 0x1CC40 sites are especially relevant to the earlier record+0x50 dispatch path: they explicitly store the selector returned for callbacks 0x19338 and 0x194F4 into that field. This demonstrates that those two callbacks can be selected by dispatcher 0x18F60 when their registration paths execute. It does not establish runtime selector numbers or semantic callback names.
+
+**Confirmed:** the static disassembly contains these registration sites and callback arguments; the return value is stored in different record/context fields depending on the caller. The same callback can be registered at multiple sites and reuses an existing registry slot according to helper 0x43A0.
+
+**Caution:** the earlier provisional list of registrations was incomplete. This inventory distinguishes resolved callback arguments from two callsites whose RCX provenance remains unresolved in the displayed excerpts. Runtime slot order cannot be inferred merely by sorting RVAs or callsite addresses; it depends on actual execution order and duplicate reuse.

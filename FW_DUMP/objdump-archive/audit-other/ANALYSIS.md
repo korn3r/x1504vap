@@ -4232,3 +4232,32 @@ Evidence status:
 - **Not established:** that the raw occurrence counts represent registrations or that the SaInitDxeFsp hit participates in the WdtDxe teardown event.
 
 Next static step: inspect the `SaInitDxeFsp` hit at its callsite/data-reference level, then continue enumerating CreateEventEx callsites beyond the initial ten-object reconnaissance set. Do not treat raw GUID presence as registration evidence.
+
+
+### SaInitDxeFsp joins the ASUS/WdtDxe EventGroup (2026-12-29)
+
+The archived embedded-image disassembly for `SaInitDxeFsp` was inspected:
+
+- Image SHA-256: `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7`.
+- Source example: `11 -- FV_FSP_S.dump/.../18 SaInitDxeFsp/1 Compressed section/0 PE32 image section/body.bin`.
+- Archived disassembly: `FW_DUMP/objdump-archive/embedded-images/objects/712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7/disassembly.asm`.
+
+**Confirmed (static):**
+- At RVA `0x537`, the code loads the address of constant `0x1020` into RAX.
+- At `0x543`, it passes that pointer as the fifth stack argument to Boot Services `CreateEventEx` (slot `+0x170`).
+- At `0x530`, it loads callback address `0x5E0` into R8.
+- At `0x553`, it calls `[rax+0x170]`.
+- The 16 bytes at `0x1020` are `01 12 57 2A 66 49 F6 47 8B 86 F3 1E 41 F3 2F 10`, decoding as `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- Therefore `SaInitDxeFsp` registers callback `0x5E0` in the same EventGroup used by `WdtDxe` and the main ASUS wrapper.
+- Event type is `0x200`; TPL is `8`; EventGroup pointer is the GUID at `0x1020`; event-handle output pointer is local `[RSP+0x60]`.
+- After registration, the code separately calls Boot Services `CreateEvent` (slot `+0x50`) at `0x587` with event type `0x201` and the same callback `0x5E0`, but no EventGroup GUID argument. Do not conflate this second event with the EventGroup registration.
+
+Callback `0x5E0`:
+- Calls helper `0x630`, which lazily obtains and caches an interface using `LocateProtocol` at Boot Services slot `+0x140`, GUID pointer `0x1080`.
+- Calls interface method `+0x20` with a constant pointer at `0x1100` and argument `0x200002`.
+- Reads a DWORD at returned interface-relative offset `+0x48`, clears bit 0, and, when global byte `0x1180` is zero, performs two read/modify/write operations at addresses derived from that value plus `0x6A38` and `0x6A30`, clearing bit 0 in each read value.
+- The semantic identity of the interface and the hardware fields is not established by this callsite alone.
+
+**Important negative result:** no direct call through a Boot Services slot `+0x98` (EFI `SignalEvent`) was found in this image's disassembly. This does not exclude signaling through an indirect helper or another component. The inspected `SaInitDxeFsp` callback itself is a consumer of the shared EventGroup; it is not evidence that SaInit signals the group.
+
+**Event-group consequence:** a signal delivered to EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10` can dispatch registered callbacks from multiple modules, including `WdtDxe`, the main ASUS wrapper, and `SaInitDxeFsp`. This establishes shared membership, not which event handle is signaled, when the group is signaled, or the order in which callbacks execute.

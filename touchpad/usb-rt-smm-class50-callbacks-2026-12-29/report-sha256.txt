@@ -1,0 +1,1 @@
+c92e651001e6946c9cf24bfe519663333dec481d776104f1c2a57994ba7d2160  touchpad/usb-rt-smm-class50-callbacks-2026-12-29/UsbRtSmm-class50-callbacks-2026-12-29.txt

@@ -7713,3 +7713,61 @@ the GUID at runtime, or uses an equivalent interface through another
 registration path. The scan does not prove that the protocol is unused at
 runtime. It also does not establish that the descriptor buffers are consumed
 by Uhcd or identify the semantic meaning of their entries.
+
+
+
+### Uhcd Supported()/Start() PCI matching — 2026-12-29
+
+Source: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`,
+PE image disassembly, source SHA recorded in that directory.
+
+**Supported(), RVA 0x1DF0:**
+- Opens `EFI_PCI_IO_PROTOCOL` on the candidate controller handle
+  (GUID data RVA `0xEAD0`, HandleProtocol call at `0x1E2A`).
+- Calls PCI configuration read method through interface offset `+0x30`
+  with Width=0 (Uint8), Offset=`0x09`, Count=3, output at stack buffer
+  `[rsp+0x50]` (call at `0x1E55`).
+- Interprets the three returned bytes as Programming Interface
+  (`[+0]`), Subclass (`[+1]`), and Base Class (`[+2]`).
+- Requires Base Class `0x0C` and Subclass `0x03`.
+- Reads a DWORD policy mask at global `[0x103B8+0x6C9]`. For each set
+  bit, it accepts a corresponding Programming Interface:
+  bit 0 -> `0x00`; bit 1 -> `0x10`; bit 2 -> `0x20`;
+  bit 3 -> `0x30`. A candidate whose PI does not match an enabled
+  bit is rejected.
+- It then opens the candidate's Device Path protocol (GUID data RVA
+  `0xEAC0`) and calls helper `0xE774`; that helper parses the path
+  and checks for a specific ACPI HID/UID path pattern. This is a
+  separate path gate; it is not a PCI BDF equality check.
+
+**Start(), RVA 0x1F60:**
+- Opens `EFI_PCI_IO_PROTOCOL` on the supplied controller handle.
+- Calls the PCI I/O interface method at `+0x70` with four output
+  pointers (call at `0x2029`), consistent with retrieving PCI
+  Segment/Bus/Device/Function location values.
+- Reads the PCI configuration header from offset `0`, Width=0,
+  Count=`0x40` bytes (call at `0x2079`).
+- Passes the controller's PCI I/O interface, device path and PCI
+  configuration data into helper `0xE888`, then creates or reuses
+  an Uhcd registry record. No comparison against the literal BDF
+  `00:14.0` is visible in the examined Start path excerpt.
+- The observed code therefore filters by PCI class/subclass and
+  policy-enabled Programming Interface, plus a Device Path gate.
+  It does not statically establish that only the integrated xHCI
+  function at `00:14.0` can bind.
+
+**Correlation with this machine:**
+- Linux reports `0000:00:14.0` as Intel `8086:51ed`,
+  class `0c03`, PI `30` (xHCI).
+- This BDF satisfies the class/subclass/PI shape if policy bit 3
+  (`0x8`) is enabled in `[0x103B8+0x6C9]`.
+- The current static evidence does not yet establish the runtime
+  value of that mask, nor that PciBus selected PCIDATA record 79
+  and supplied the corresponding child handle to Uhcd.
+
+**Evidence level:** Supported() class/subclass and PI-policy checks
+are Confirmed from direct code. Start() PCI location retrieval and
+config-header read are Confirmed from direct calls. The mapping of
+the interface method offsets to UEFI service names is based on
+argument shape and should be treated as an ABI interpretation.
+The specific xHCI bind on this laptop remains Unknown.

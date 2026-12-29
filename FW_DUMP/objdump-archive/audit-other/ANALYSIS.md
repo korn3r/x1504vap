@@ -3258,3 +3258,21 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - Evidence: PsrSetup image offsets 0x1831-0x1886 and 0x15F4-0x1754;
   GUID bytes at 0x53A0. The USB I/O GUID and method definitions are documented
   in the UEFI protocol specification and EDK2 UsbIo.h.
+
+
+**USB removable-device label separator and string-copy helper (2026-12-29)**
+- The UTF-16 resource at PsrSetup offset 0x5EF0 begins with bytes
+  `20 00 00 00`: a single U+0020 SPACE followed by NUL. The helper
+  0x15F4 passes this resource to the string-append/copy helper 0x1CFC
+  between the USB descriptor-derived strings.
+- PsrSetup helper 0x1CFC scans UTF-16 input strings, checks destination
+  capacity and overlap, copies UTF-16 code units, and writes a terminating
+  NUL. It returns EFI status (including EFI_INVALID_PARAMETER,
+  EFI_BUFFER_TOO_SMALL, and EFI_ACCESS_DENIED for invalid/overlap cases).
+- Therefore the separator is confirmed as an ordinary space, not a special
+  delimiter or localized string. The helper's call sequence includes the
+  initial local fallback/default buffer, the two USB string buffers, and
+  space resources; exact final rendering when one or both USB descriptor
+  lookups fail depends on the fallback pointer selection in 0x15F4.
+- The full PsrSetup disassembly also confirms that 0x1CFC is a distinct
+  helper from the similarly numbered routines in other firmware modules.

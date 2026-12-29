@@ -8362,3 +8362,25 @@ The matching backup-FV `PcdPeim` image (SHA-256 `45edc8bf8d8c491c2a84d361fe14177
 - **Confirmed:** the HOB lookup helper uses the pointer at RVA `0x1760` as the 16-byte GUID key; the PCD Get32-like path passes the same pointer as its GUID argument.
 - **Unknown:** the semantic name of this GUID/token space and the exact schema of its GUID HOB payload.
 - **Not established:** any relationship between this GUID and PcdDxe's separate HOB search GUID `C14D926D-29EA-8C42-33B4-E0A9126891F1`.
+
+
+### PcdPeim HOB GUID corpus scan — 2026-12-29
+
+The user's recursive scan searched all extracted `body.bin` files for the exact byte sequences:
+
+- `EA296D92-0B69-423C-8C28-33B4E0A91268` (bytes `92 6d 29 ea 69 0b 3c 42 8c 28 33 b4 e0 a9 12 68`): 25 occurrences.
+- `9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50` (bytes `4f da 3a 9b 56 ae 24 4c 8d ea f0 3b 75 58 ae 50`): 38 occurrences.
+
+The occurrences are concentrated in nested/duplicated representations of the same firmware volumes and PcdPeim images:
+- Main-wrapper `PcdPeim/2 TE image section/body.bin`: first GUID at raw offset `0x15E0`, callback GUID at `0x15F0`.
+- Backup/FSP-M `PcdPeim/2 TE image section/body.bin` copies contain the same pair at the same offsets.
+- Parent `PcdPeim/body.bin`, enclosing FV bodies, and large `Volume image section/body.bin` files contain corresponding nested copies. These are not independent producer modules.
+- The callback GUID also occurs in the `PEI apriori file/body.bin` and its raw section at offset `0x24` / `0x20` in the BB1 and BB1 backup volumes. This is consistent with a possible FFS-file/apriori-list identity or metadata occurrence; it does not demonstrate HOB creation or callback registration.
+- One additional occurrence of the first GUID is in `PcdDxe/2 PE32 image section/body.bin` at offset `0x2610`; another is in a `DxeCore/0 PE32 image section/body.bin` at offset `0x15C20`. These are distinct image-section locations and warrant targeted inspection, but a raw GUID occurrence alone does not establish that either image creates the corresponding GUID HOB.
+- The scan did not identify a separate PEIM image containing an independently attributable HOB-construction call for either GUID.
+
+**Confirmed:** PcdPeim contains and uses the two GUID constants as previously documented; the recursive scan found matching occurrences in duplicate volume representations and in the two additional image sections noted above.
+
+**Not established:** whether PcdDxe or DxeCore references either GUID in executable code, whether either creates a GUID Extension HOB with that name, or whether the callback GUID occurrence in the PEI apriori file has any relationship to the HOB payload.
+
+**Next step:** inspect the PcdDxe PE32 image around raw offset `0x2610` and DxeCore PE32 image around raw offset `0x15C20`; classify each occurrence by section and surrounding data/code references. For the callback GUID, inspect the PEI apriori file structure separately before interpreting its offset as an FFS file GUID.

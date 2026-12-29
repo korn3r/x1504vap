@@ -5970,3 +5970,13 @@ The helpers used by 0x158A8/0x18758 are address-window translators and validator
 **Confirmed:** global context pointer RVA `0x29420` first receives fallback address `0x28100`, then on successful LocateProtocol is replaced by the first qword of the returned interface. The mapped buffer pointer is read from context +0x74A. Shared helpers read DWORDs, write DWORDs and write WORDs into the page-indexed buffer.
 
 **Unknown:** GUID at RVA `0x1E030`; protocol name/provider; whether the interface's first qword is a context/data object by documented contract; who allocates/populates the buffer at +0x74A; semantics of the logical offsets and written values; and any association with a specific USB class or the ASUS EventGroup signalling source.
+
+
+### UsbRtSmm: incoming context protocol GUID at RVA 0x1E030 (2026-12-29)
+
+- User-provided hex dump at file offset `0x1D230` (RVA `0x1E030`) begins with EFI GUID bytes `D2 E2 D8 2A 91 2E D1 4C 95 F5 E7 8F E5 EB E3 16`.
+- Decoded GUID: `2AD8E2D2-2E91-4CD1-95F5-E78FE5EBE316`.
+- `UsbRtSmm` passes this GUID to the SMM System Table method at slot `+0xD0` at RVA `0x1C5A3`, with output interface pointer at `[rsp+0x48]`. On success, it reads the first QWORD of the returned interface and stores that value as global context pointer `0x29420` at `0x1C5B6`.
+- The next GUID in the same hex dump is `3EF7500E-CF55-474F-8E7E-009E0EACECD2`, the separate protocol GUID that UsbRtSmm installs via SMM System Table slot `+0xA8`.
+- **Confirmed:** the incoming context protocol GUID is `2AD8E2D2-2E91-4CD1-95F5-E78FE5EBE316`; it is distinct from the protocol exported by UsbRtSmm.
+- **Unknown:** provider module, protocol semantic name, interface layout/contract, and whether the context's `+0x74A` buffer is populated by the provider or by another component.

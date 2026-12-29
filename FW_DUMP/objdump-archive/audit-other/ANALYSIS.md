@@ -5814,3 +5814,34 @@ The two registrations used by 0x18F60 occur in different record-construction pat
 **Confirmed:** callback 0x19338 is registered by a conditional record-construction path at 0x1827C after its associated buffers and metadata are prepared. Callback 0x194F4 is registered by a separate conditional initializer at 0x1CB04, directly called at 0x15B5E. Both selectors are written into the constructed record's +0x50 field.
 
 **Not established:** the semantic device or protocol represented by either record; the meanings of source offsets +0x0A/+0x0E/+0x4E/+0x50/+0x132; the exact role of the state-array index +0x5B; whether these paths execute for a touchpad, keyboard, mouse or other device; and any relation between these constructors and the external ASUS EventGroup signalling source.
+
+
+### UsbRtSmm: upstream provenance and gating for 0x194F4 registration (2026-12-29)
+
+The direct caller of 0x1CB04 is function 0x158A8, at callsite 0x15B5E. This corrects the overly broad description of the registration as an independent initializer: it is reached only as part of 0x158A8's parsing and state-preparation path.
+
+#### Input validation and parsing in 0x158A8
+
+- RCX is retained as the input object in RBX; the function first validates it with 0xCEC0.
+- It reads a DWORD from the input buffer at the offset stored in object byte +0x4A, checks bounds against object length +0x20, and compares the upper 24 bits against `0x0C032000` (mask `0xFFFFFF00`). This is a format/magic check; its semantic identity is unknown.
+- It reads another DWORD at the buffer offset held in object +0x10, aligns it down to a 16-byte boundary, and validates the associated range through 0x1BD88 and 0x1BD48. EFI_NOT_READY is tolerated by these checks; other negative statuses abort the processing path.
+- It copies/derives values from the buffer into object fields +0x50, +0x28, +0x4A and +0x54. Helper 0x157F4 derives optional selector/index byte +0x5D from the input header and associated data.
+- It checks object flags at +0x58, the optional selector byte +0x55, and global flags/indices under `[0x29420]` and `[0x1E7C0]`. Several failing conditions return through the common zero-result exit without reaching callback registration.
+- It checks a bit in the indexed buffer DWORD at `buffer + object[0x4A] + 4`, clears selected bits through 0xD014, performs bounded polling, and invokes 0x186A8 before continuing.
+- It derives a small size/count field from bits 2..3 of the indexed DWORD, stores a corresponding value (0x400, 0x200 or 0x100) in object +0x48, initializes a per-entry array, and calls 0x18758 to construct associated state.
+- Only then does it call 0x1CB04 at 0x15B5E. After that call it writes 0x3F into another indexed buffer DWORD and continues with further bit updates and bounded polling.
+
+#### Runtime callers of 0x158A8
+
+The complete image has two direct callsites:
+
+- `0x163AA`, inside `0x1629C`, the previously identified post-operation state/record processing routine. This branch is gated by flags in the object's indexed DWORD and global state.
+- `0x166B4`, inside routine `0x165E8`. That routine sets object flag bit 5, inspects a status bit in the indexed DWORD, may process an indexed global state entry, then invokes 0x158A8 and clears flag bit 5.
+
+Thus the 0x194F4 registration is reachable through at least two runtime processing paths, but neither direct call alone proves which path executes for a particular device or firmware session.
+
+#### Revised evidence statement
+
+**Confirmed:** `0x1CB04` is called from `0x158A8` after format/magic validation, buffer-range checks, indexed-state tests, polling and associated-state construction. `0x158A8` itself is called from `0x1629C` and `0x165E8`. Callback `0x194F4` registration is therefore conditional on a validated input-object processing path.
+
+**Not established:** the semantic identity of magic `0x0C032000`; the meaning of object fields +0x50/+0x55/+0x5D and the indexed DWORD bits; the producer of the input object; whether either caller is reached for a keyboard, touchpad, mouse or other device; and any link from these internal calls to the external ASUS EventGroup signal source.

@@ -5160,3 +5160,26 @@ Follow-up disassembly of helper RVA 0x5928 (same UsbRtSmm source SHA-256 `e9fea0
 **Confirmed:** 0x5928 is an adapter around helper 0x1BF58, not an independently identified UEFI/USB service. The 0x1A7CC special metadata path therefore reaches the existing type-indexed dispatch machinery through 0x1BF58, with a temporary request object and a scoped global parameter value 0x64.
 
 **Still unknown:** the semantic identity of the selected object, the meaning of global field +0x6C0 and value 0x64, the interpretation of request fields 0x0921 / 0x0300 / 3, and the concrete operation performed by the selected +0x50 class callback. This does not establish keyboard-lock or touchpad semantics, nor prove that the path is reached by the AMTLockUsbKBD EventGroup callback.
+
+
+
+### UsbRtSmm: resolve the 0x1BF58 +0x50 class callbacks (2026-12-29)
+
+The special request path from handler 0x1A7CC reaches helper 0x5928, which invokes 0x1BF58. The latter computes the dispatch index from byte [object+1]:
+
+`index = (((object[1] - 0x10) arithmetic_shift_right 4) & 3)`
+
+It selects a function pointer from the class-record table rooted at global RVA 0x1E848, at byte offset `index * 0xC8 + 0x50`, and calls that function indirectly. The four table initializers establish the exact +0x50 callbacks:
+
+| Index | Table initializer | Callback RVA |
+|---:|---:|---:|
+| 0 | 0xDD20 (table at 0x28F80) | 0xE76C |
+| 1 | 0x7FF0 | 0x8C38 |
+| 2 | 0x156AC | 0x16ED0 |
+| 3 | 0x104BC | 0x131BC |
+
+Helper 0x5928 temporarily writes its R9W argument to global object RVA 0x29420 + 0x6C0, unpacks the 64-bit R8 argument into 16-bit pieces, forwards the selected object, context, unpacked values, and temporary request pointer to 0x1BF58, then restores the prior global +0x6C0 value. At the 0x1A7CC callsite, R9 is set to 0x64 and the packed request contains words 0x0921, (record byte +0x01 OR 0x0300), context byte +0x13, and 3.
+
+**Confirmed:** the special 0x52/0x53 metadata path dispatches through one of four class-specific +0x50 callbacks, selected by the selected object's byte +0x01. The callback address is now statically resolved for all four class indices.
+
+**Unknown:** which index/object is selected at runtime for any given record, and the semantic operation performed by each of the four callback implementations. The table mapping alone does not identify a keyboard, touchpad, or other device class.

@@ -9460,3 +9460,21 @@ Evidence classification:
 - **Observed:** callback entries are read from the table at RVA `0x8380`; the call arguments are `RBX` and the address `[RBP+0x30]`.
 - **Unknown:** the complete table contents, which callbacks precede/follow `0x243C`, the identity/semantics of the interface at `0x8FF8), and the upstream producer of the request structures.
 - **Not established:** runtime execution of this callback loop or any particular selector value on the target machine.
+
+
+## Correction: F894643D is Memory Discovered, not End Of PEI (2026-12-29)
+
+Some earlier notes in this report described GUID F894643D-C449-42D1-8EA8-85BDD8C65BDE as an EndOfPeiPhase PPI. That symbolic identification is incorrect and is superseded here.
+
+- F894643D-C449-42D1-8EA8-85BDD8C65BDE is EFI_PEI_MEMORY_DISCOVERED_PPI_GUID.
+- EFI_PEI_END_OF_PEI_SIGNAL_PPI_GUID is a different GUID: 605EA650-C65C-42E1-BA80-91A52AB618C6.
+- The F894 descriptor in PeiCore has flags 0x80000010 and a NULL interface pointer. This is the standard Memory Discovered marker descriptor shape, not an invalid or incomplete callable interface.
+- Upstream EDK II MdeModulePkg/Core/Pei/PeiMain/PeiMain.c defines mMemoryDiscoveredPpi with exactly PPI | TERMINATE_LIST, the F894 GUID, and Ppi=NULL; the post-memory PEI Core path calls PeiServicesInstallPpi(&mMemoryDiscoveredPpi).
+- Upstream EDK II MdeModulePkg/Core/Pei/Ppi/Ppi.c validates the PPI flag and does not require the interface pointer to be non-NULL for this descriptor to be recorded.
+
+References:
+- https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/MemoryDiscovered.h
+- https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/PeiMain/PeiMain.c
+- https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/Ppi/Ppi.c
+
+Consequently, all references in this report to F894 as "EndOfPeiPhase" should be read as Memory Discovered PPI. The distinct End Of PEI signal GUID is 605EA650-C65C-42E1-BA80-91A52AB618C6. This correction does not change the recorded call-site classifications: F894 InstallPpi, LocatePpi, and NotifyPpi paths remain distinct operations.

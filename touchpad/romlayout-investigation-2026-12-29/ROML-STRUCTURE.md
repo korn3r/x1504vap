@@ -225,3 +225,24 @@ The ROML parser's output list has a different explicit layout: 0x10-byte header,
 - **Confirmed:** `0xFFCD2A1B` can set that bit after its own processing path.
 - **Unknown:** whether any ROML record is copied into this separate list; no direct dataflow link established.
 - **Withdrawn:** the earlier tentative identification of `0xFFCD2AFD` as a consumer of the ROML-normalized 0x30-stride list.
+
+
+## NvramPei allocation and list ownership (follow-up)
+
+Further tracing of `0xFFCD3DA1`, `0xFFCD3EA6`, and the allocation helpers clarifies ownership, but does not yet establish the meaning of the per-record prefix:
+
+- `0xFFCD3DA1` requests `0x10 + count*0x30` bytes through helper `0xFFCD43EC`, using global GUID/data at `0xFFCD46B4`.
+- `0xFFCD43EC` adds `0x18` bytes to the requested size, calls `0xFFCD43B3`, and returns the payload pointer at allocation-base+`0x18`. `0xFFCD43B3` obtains an interface using the GUID at `0xFFCD46B4` and invokes its method at vtable offset `+0x34` with allocation type `4`.
+- The payload begins with a 0x10-byte list header: source header DWORDs at +0/+4, output stride `0x30` at +8, and a count initialized to zero at +0x0C. Output records begin at +0x10.
+- Each output record receives a 0x28-byte copy of the ROML source record at output-record+`0x08`; output-record+`0x04` is cleared; output-record+`0x00` receives a calculated value.
+- The allocation/list is managed through the GUID-keyed node/list helpers. `0xFFCD3EA6` searches the structure associated with `0xFFCD46B4`, invokes `0xFFCD3DA1` if no matching entry is found, then searches again. `0xFFCD3F21` walks the resulting collection using the same GUID-keyed helpers.
+- The allocator's method at vtable offset `+0x34` is confirmed by the call site; its higher-level allocation semantics/name are not established from this disassembly alone.
+
+### Prefix field remains unresolved
+
+The value written at output-record+`0x00` is formed at `0xFFCD3E68–0x3E7E` from the current output-record pointer, a running register, and the source-table end pointer. The running register is modified inside the loop, while ECX is repurposed for the source-table end bound before the next iteration. Therefore it is not safe to describe this DWORD as a simple absolute pointer or a fixed relative offset yet.
+
+- **Confirmed:** the normalized records are copied into an allocated, GUID-keyed collection; the collection is discoverable after creation through `0xFFCD3EA6`.
+- **Confirmed:** the record prefix DWORD0 is calculated, not copied from the ROML source.
+- **Unknown:** the exact relocation/offset convention of prefix DWORD0 and the consumer that dereferences it.
+- **Unknown:** whether the allocator's GUID-keyed collection is exposed through another protocol or consumed only inside NvramPei.

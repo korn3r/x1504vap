@@ -8334,3 +8334,31 @@ Additional local disassembly of the main-wrapper `PcdPeim` TE image (SHA-256 `a1
 - **Confirmed from TE section headers/raw dump:** on-disk bytes at raw `0x1760` are zero; raw `0x15E0` is not the `.data` slot.
 - **Unknown:** runtime GUID value at `0x1760`; which component populates it; whether it is equal to PcdDxe's `C14D926D-...` HOB GUID; exact PPI interface identity and semantic meaning of the structure-derived token.
 - **Conclusion:** PcdPeim demonstrably searches for a GUID HOB using a runtime GUID pointer also used in a PCD Get32-like path. This does not yet identify the target GUID HOB producer or prove that PcdPeim creates it.
+
+
+### Superseding correction: PcdPeim TE .data file-offset mapping and GUID 0x1760 — 2026-12-29
+
+The preceding subsection "PcdPeim GUID-HOB lookup and shared runtime GUID pointer" incorrectly treated the TE section header's `PointerToRawData` value as the literal file offset in the extracted TE image. This is superseded by the TE-aware mapping in the archived image metadata.
+
+For the main-wrapper `PcdPeim` image (SHA-256 `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`), metadata records:
+- TE `.data` VirtualAddress = `0x1700`.
+- TE `.data` PointerToRawData = `0x1700`.
+- TE adjustment = `0x180`.
+- Actual extracted-file offset = `0x1580`.
+
+Thus RVA `0x1760` maps to extracted-file offset `0x15E0`, not raw offset `0x1760`. The user's raw dump beginning at `0x1580` shows the 16 bytes at `0x15E0`:
+`92 6d 29 ea 69 0b 3c 42 8c 28 33 b4 e0 a9 12 68`
+which decode to GUID `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+
+The matching backup-FV `PcdPeim` image (SHA-256 `45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b`) independently contains the same GUID at RVA `0x1760`; its disassembly VA for that location is `0xFFFCBF10`. The backup image also contains GUID `9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50` at RVA `0x1770`.
+
+**Withdrawn from the immediately preceding subsection:**
+- The claim that raw offset `0x1760` is the actual file location of RVA `0x1760`.
+- The claim that the main-wrapper image has zero bytes at the RVA `0x1760` GUID slot.
+- The inference that this GUID must be populated at runtime.
+
+**Updated conclusion:**
+- **Confirmed:** the main-wrapper `PcdPeim` has a statically encoded GUID `EA296D92-0B69-423C-8C28-33B4E0A91268` at RVA `0x1760` (raw file offset `0x15E0)); the backup-FV copy corroborates it.
+- **Confirmed:** the HOB lookup helper uses the pointer at RVA `0x1760` as the 16-byte GUID key; the PCD Get32-like path passes the same pointer as its GUID argument.
+- **Unknown:** the semantic name of this GUID/token space and the exact schema of its GUID HOB payload.
+- **Not established:** any relationship between this GUID and PcdDxe's separate HOB search GUID `C14D926D-29EA-8C42-33B4-E0A9126891F1`.

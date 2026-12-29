@@ -7243,3 +7243,54 @@ For PCIDATA index 79, +`0x3B=0x01` causes Device and Function comparisons. The a
 However, the allocator helper does not initialize +`0xD9/+0xDA`; the caller paths inspected so far do not write those fields before either matcher. Thus Device/Function input values remain unknown and could reflect prior pool contents or an indirect write not yet located. The record's BDF correlation to xHCI does not prove that either matcher selects it.
 
 **Correction to previous entry:** the statement that the first `0x6B41` matcher call uses a newly initialized object with +`0xD0=1` was incorrect. +`0xD0=1` belongs to the separate object allocated at `0x83B5`. The two actual `0x27F0` call sites have the states listed above.
+
+
+### Major correction: PciBus child allocations are zero-filled; PCIDATA xHCI slot 79 cannot match these child objects (2026-12-29)
+
+Re-inspection of the allocator wrapper corrects the earlier statement that PciBus child-object B/D/F bytes may contain stale pool data.
+
+#### Allocation and zeroing are explicit
+
+Helper `0x638C` computes allocation size:
+- CL = 0: `0x3C8` bytes;
+- CL != 0: `0xA88` bytes.
+
+It calls `0xBCE0`. That wrapper:
+1. calls Boot Services AllocatePool (slot +`0x40`) through `0xBCB4`, with AllocateType=4;
+2. if allocation succeeds, calls Boot Services SetMem (slot +`0x168`) with:
+   - Buffer = allocated pointer,
+   - Size = requested allocation size,
+   - Value = 0.
+
+Therefore the allocated object is explicitly zero-filled before `0x638C` initializes its fields. This is stronger than an assumption based on UEFI AllocatePool semantics.
+
+#### Child object state at the two matcher call sites
+
+- At `0x6AAB`, caller sets `EBX=1` at `0x6A28`, then passes `CL=BL=1` to `0x638C`. The child is zero-filled, then helper assigns `object+0xD0=2`. If stack discriminator `[RBP+0x7F]` equals 2, caller changes +`0xD0` to 3 at `0x6AD2`. Thus the first matcher at `0x6B41` sees +`0xD0=2` or 3.
+- At `0x6F3E`, caller passes CL=0. The object is zero-filled and helper assigns +`0xD0=5`. The later condition at `0x6FAF–0x6FC8` tests +`0xEE==0`, +`0xEF==6`, +`0xED==0`; +`0xEF` remains zero in the visible initialization and no store to object +`0xEF` exists in the disassembly. Thus the condition is not satisfied for this newly zero-filled object, and the second matcher at `0x6FD7` receives +`0xD0=5`, not 4.
+
+#### B/D/F fields at matcher entry
+
+The child object is zero-filled and helper `0x638C` does not subsequently write +`0xD9`, +`0xDA`, or +`0xDB`. Device Path builder `0x64B4` also does not write these fields. The inspected caller paths do not populate them before either matcher. Thus at both matcher entries:
+- object +`0xD9` = 0;
+- object +`0xDA` = 0;
+- object +`0xDB` = 0.
+
+For PCIDATA index 79:
+- record +`0x09` (Device) = `0x14`;
+- record +`0x0A` (Function) = `0x00`;
+- record +`0x3B` bit 0 = 1, so the matcher compares Device and Function.
+
+The Device comparison therefore fails (`0x14 != 0`) before any selection phase. Since the matching list is built before +`0x3A` preference selection, index 79 cannot enter that list through either of these two child-object matcher calls as currently traced.
+
+#### What this does and does not establish
+
+**Confirmed from static code:** the child allocation is zero-filled; at the two matcher call sites the B/D/F fields remain zero in the visible code; PCIDATA index 79 requires Device `0x14` and cannot match a child whose Device field is zero.
+
+**Conclusion:** the runtime BDF correlation between PCIDATA index 79 and Linux xHCI `0000:00:14.0` is real, but it does **not** show that PciBus selects this record for the xHCI controller. In fact, the two `0x27F0` child-object paths examined here cannot select index 79 with the observed zeroed inputs.
+
+**Remaining unknown:** whether another PciBus path, another object class, or a later population path can match records for concrete PCI Device numbers; the purpose of the `+0xD9/+0xDA/+0xDB` fields in other object lifecycles; and whether the record at index 79 is consumed by a component other than these matcher paths.
+
+#### Related metadata fields +0xED/+0xEE/+0xEF
+
+The `+0xED` byte is updated by helper `0xB58` (caller at `0x3D0F`) and later consulted by routines around `0x3C18`. In contrast, the disassembly has reads but no stores to object +`0xEE` or +`0xEF`; they remain zero for these newly zero-filled child objects. The condition `+0xEE=0, +0xEF=6, +0xED=0` at `0x6FAF–0x6FC8` therefore cannot be satisfied by the fresh child as initialized in this path.

@@ -5676,3 +5676,57 @@ Under the corrected ABI, class-2 callback 0x16ED0 would therefore receive the pa
 **Confirmed:** class-2 callback 0x16ED0 validates the object/context/request pointer, builds several linked parameter and address-range structures, uses the object's mapped-record machinery, starts an operation through 0x16DD8, waits for completion/status transitions, dispatches second-level callbacks, and cleans up temporary allocations.
 
 **Not established:** semantic names of the structures, meaning of packed request words and status bits, identity of the hardware interface, whether the address fragments are DMA descriptors, or whether class 2 represents keyboard, touchpad, mouse, or another device function.
+
+
+### UsbRtSmm: refine class-2 completion and status checks (2026-12-29)
+
+This section refines the earlier summary of class-2 callback 0x16ED0 and its helpers 0x16DD8, 0x18928, 0x189FC and 0xD014.
+
+#### Helper 0xD014
+
+- Receives the class object in RCX, a byte offset/index in EDX, and a bit mask in R8D.
+- Computes the DWORD location at object buffer pointer +0x18, offset by object byte +0x4A plus EDX.
+- If the resulting four-byte location is within the object buffer length at +0x20, reads the DWORD, clears the supplied mask (value &= ~R8D) and writes it back.
+- Out-of-range access is skipped.
+- This is a bounded DWORD bit-clear helper; it does not set the supplied bits.
+
+#### Helper 0x18928 — initial completion wait
+
+- Calls 0xCFD8 with the class object, index 0 and mask/value 0x20 before polling.
+- Reads the DWORD at buffer offset object[+0x4A] + 4 and tests bit 15.
+- Polls at 10-ms intervals, with a counter limit of 1000 iterations.
+- If bit 15 is observed, returns zero.
+- If bit 15 is not observed within the first polling interval, calls 0xD014 for index 0 with mask 1, then polls bit 12 at the same DWORD at 125-ms intervals, up to 16 iterations.
+- The secondary branch returns 0xFF whether bit 12 is observed or the bounded loop expires. Thus the successful return is specifically associated with observing bit 15 in the initial phase; the secondary path is an error/recovery path, not an alternate success condition.
+
+The initial bit-15 wait is bounded to approximately 10 seconds; the secondary bit-12 loop is bounded to approximately 2 seconds. These are nominal maxima from loop counts and requested delays, not measured runtime durations.
+
+#### Helper 0x189FC — final status check
+
+- Reads the same indexed DWORD and immediately returns zero if bit 15 is clear.
+- If bit 15 is set, calls 0xD014 with index 0 and mask 0x20, then polls bit 15 at 10-ms intervals, up to 1000 iterations.
+- If bit 15 clears during that wait, returns zero.
+- If bit 15 remains set, calls 0xD014 with index 0 and mask 1, then polls bit 12 at 125-ms intervals, up to 16 iterations. This secondary branch returns 0xFF whether bit 12 is observed or the loop expires.
+- Therefore the final check succeeds when bit 15 is clear initially or becomes clear during the bounded wait; the persistent-bit-15 path ends in 0xFF.
+
+#### Helper 0x16DD8 — operation lifecycle
+
+- Writes the operation structure's initial flag/state, sets status byte +0x59 to 1, and invokes 0x18928.
+- On successful initial completion, repeatedly invokes second-level dispatcher 0x18F60 while the operation status byte +0x59 remains zero, waiting 10 ms between attempts.
+- The retry ceiling is derived from global word [0x29420+0x6C0] multiplied by 100; when that word is zero, the explicit ceiling check is disabled and the status-byte condition controls termination.
+- Calls 0x189FC for final status validation.
+- If status byte +0x59 is still 1, clears it and forces the callback result to 0xFF.
+- Calls 0x1629C for subsequent state processing/cleanup before returning.
+
+#### Helper 0x1629C — post-operation state processing
+
+- Validates the class object using 0xCEC0; failure returns 0xFF.
+- Reads and updates indexed DWORDs in the object's buffer using helpers 0x1BC38 and 0x1BC7C, with bounds checks against object buffer length.
+- Calls 0x15E78 and branches on its status; other paths use helpers 0x158A8 and 0x15D50 and update global state at [0x29420].
+- Iterates indexed entries and, under specific entry/global-state conditions, resolves record pointers, validates 0x80-byte regions with 0x1BD48, and invokes 0x18F60 for eligible records.
+- Additional paths use a bounded wait of 0x186A0 time units through 0x1BBB8 and update object buffer fields before returning.
+- The routine is a substantial state/record post-processing path. The exact meanings of its flags, entries and global fields remain unknown; do not label it as a device-specific cleanup routine.
+
+**Confirmed:** class-2 operation handling uses a bounded initial completion wait, a bounded final status check, indexed bit-clear operations, and a post-operation record/state pass. The successful paths are tied to the state of bit 15; the bit-12 path is an error/recovery branch in both helpers.
+
+**Not established:** meanings of bits 15, 12, 5 and 0; the semantics of the 0xCFD8 request; the meaning of records processed by 0x18F60; the hardware function represented by the operation; or any keyboard/touchpad association.

@@ -7402,3 +7402,38 @@ byte interpretation (the full 132-slot scan must be checked), whether index
 79 wins the complete matcher/selection process, or whether the resulting
 selected descriptor is consumed by Uhcd. The empty labels and +`0x3D=0x20`
 semantics remain unknown.
+
+
+### PCIDATA records 79–82: function-specific payload differences — 2026-12-29
+
+The user supplied the first 0x80 bytes of PCIDATA records 79–82. Their
+B/D/F bytes identify functions 0–3 of Device 0x14. The following differences
+are directly visible in the dump; the semantics of these fields are not yet
+known.
+
+| Record | B/D/F | Bytes at +0x1D onward | Bytes +0x29..+0x2F |
+|---:|---|---|---|
+| 79 | `00:14.0` | `01 78 DC 02 78 DC 03 78 DC` at +`0x1D..0x25` | `10 02 11 02 12 02 00` |
+| 80 | `00:14.1` | `02 78 DC` at +`0x20..0x22` | `02 11 02 00 02 00 00` |
+| 81 | `00:14.2` | no nonzero bytes in +`0x1D..0x25` | `02 00 02 00 02 00 00` |
+| 82 | `00:14.3` | `01 78 DC` at +`0x1D..0x1F` | `02 00 02 00 02 00 00` |
+
+The +`0x30..0x3F` bytes shown by the user are identical across all four
+records: `02 00 00 00 00 00 00 00 10 00 01 01 20 00 00 00`.
+In particular, record flags +`0x3A=0x00`, +`0x3B=0x01`, and +`0x3D=0x20`
+are shared by all four functions.
+
+**Observed:** record 79 has the longest visible `78 DC`-containing sequence
+of this four-record group; record 80 has one such triplet, record 82 has one,
+and record 81 has none in the displayed range. The compact values at
++`0x29..0x2F` also differ by function.
+
+**Unknown:** whether `78 DC` encodes resource data, an index, a register,
+or another structure; whether the bytes at +`0x29..0x2F` are related to
+those triplets; and whether any of these fields are consumed by PciBus or
+another driver. Do not assign semantic names to these fields without tracing
+their parser/consumer.
+
+The record-79 / Linux-xHCI BDF correlation remains valid, but these
+function-specific payload differences alone do not prove that the payload
+identifies xHCI or that Uhcd consumes record 79.

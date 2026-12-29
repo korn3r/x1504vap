@@ -4460,3 +4460,26 @@ The set of statically confirmed target EventGroup registrants now includes at le
 - `IntelVTdDxe`
 
 The additional registrations broaden the callback membership substantially, but none of the newly traced `SignalEvent` callsites is proven to signal a handle created for this ASUS EventGroup. The component that signals the target-group handle remains unidentified. Static registration does not establish that a callback ran, the event's runtime signaling time, or callback execution order.
+
+
+### ASUS EventGroup: Uhcd registration and signal-handle separation (2026-12-29)
+
+The PE/TE scan candidate `Uhcd` (image SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`) contains the target GUID at RVA `0xEA20`.
+
+**Confirmed static registration**
+- At RVA `0x1C0A`, code loads the GUID pointer `0xEA20`.
+- At `0x1C03`, callback pointer is RVA `0x26CC`.
+- At `0x1BFE`, output event-handle pointer is local `[RBP-0x51]`.
+- At `0x1C19`, ECX receives caller-provided event type from R12D; RDX receives R14; R9 is zero.
+- Boot Services `CreateEventEx` slot `+0x170` is called at `0x1C23`.
+- Therefore Uhcd is another confirmed static registrant of ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`. The event type is caller-supplied, not a constant established by this callsite.
+
+**SignalEvent audit**
+- The disassembly contains several Boot Services `SignalEvent` calls, including `0xB317`, `0xB7C8`, `0xCA6C`, and `0xCE64`.
+- Their RCX event arguments are respectively a function argument in RBX, a structure field `[RBX+0x28]`, RBP, and RSI. None is shown loading the target EventGroup handle local `[RBP-0x51]`.
+- The target event-handle local is subsequently reused/overwritten as scratch storage; no dataflow from the CreateEventEx output at `0x1C23` to any of these SignalEvent arguments was established.
+- Other CreateEventEx calls in Uhcd at `0x1B47`, `0x1D08`, and `0x1D3A` use other GUID arguments/locals. Do not conflate their handles with the target-group handle.
+
+**Evidence level:** Confirmed target EventGroup registration in Uhcd; observed independent SignalEvent callsites. No evidence that any of those calls signals the target-group handle.
+
+The PE/TE scan's other raw-hit candidates `KeyboardBacklightBin`, `AMTLockUsbKBD`, `POESS4CallbackBin`, `PiSmmIpl`, `PiSmmCore`, `AsusOA2Bin`, `AsusQualityIntSelfBin`, and the large network/firmware utility images have not, in the inspected disassembly excerpts, yielded a direct code reference from the target GUID address to a `CreateEventEx` argument. Their raw GUID hits remain unclassified, not confirmed registrations.

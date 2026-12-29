@@ -1411,3 +1411,22 @@ Reviewed disassembly ranges `0xFFCB37FE–0xFFCB383D`, `0xFFCB389A–0xFFCB39D7`
 - Confirmed: NvmeUnlockPei performs several real `LocatePpi` calls, but none of the currently identified call sites passes `A16473FD-D474-4C89-AEC7-90B83C738609`.
 - Confirmed: the `2A3CFEBD...` GUID is used as a key to search a 0x18-byte record array and retrieve its +0x10 value.
 - Unknown: whether the array's +0x10 value, or any interface obtained through the other PPI lookups, eventually leads indirectly to the RstVmd callback PPI. No such connection is established by this disassembly slice.
+
+
+### Correction and deeper identification: GUID HOB containing the 0x18-byte records
+
+The disassembly makes the source of the record array more specific than the earlier generic “system-table-like object” description.
+
+- `0xFFCB3C32` obtains the PEI Services pointer and calls slot `+0x30`, which is `GetHobList()`; it returns the HOB-list head.
+- `0xFFCB3C7E` walks that HOB list. It advances by each HOB's 16-bit length at offset `+2), stops at type `0xFFFF), and selects HOB type `4` (GUID Extension HOB). It compares the 16-byte GUID at HOB offset `+8) against `0xFFCB3CEC).
+- GUID at `0xFFCB3CEC): `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E`.
+- Therefore `0xFFCB39AF` reads its 0x18-byte record array from the payload of a GUID Extension HOB identified by `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E`. The record count is read at HOB-payload-derived offset `+0x98), and array base at `+0xA0). Each record is 0x18 bytes: GUID[16], DWORD at +0x10, DWORD at +0x14.
+- Search key `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0` is compared against each record GUID; match returns record DWORD +0x10. The +0x14 DWORD is not read by this helper.
+
+**Separate PPI GUID decoded**
+- `0xFFCB39D8` passes pointer `0xFFCB3CCC` to the LocatePpi wrapper at `0xFFCB3932`.
+- The 16 bytes at that address decode as `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- This is another actual LocatePpi key, distinct from `A16473FD-D474-4C89-AEC7-90B83C738609`. Its returned interface is invoked through its first method pointer, with subsequent lookup/validation logic in `0xFFCB39D8).
+- The lookup at `0xFFCB3ADF` for `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF` is another separate PPI dependency.
+
+**Revised assessment:** the GUID-keyed array is not an arbitrary global table; it is embedded in a specific GUID HOB. This provides a concrete path for tracing the producer: find who builds/installs GUID HOB `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` and who populates its 0x18-byte records. No direct LocatePpi of the RstVmd callback GUID is present in the inspected NvmeUnlockPei code.

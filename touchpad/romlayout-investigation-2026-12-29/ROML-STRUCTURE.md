@@ -1061,7 +1061,7 @@ The template QWORDs at the interface start are:
 | `+0x00` | `0xE200` | Function wrapper; calls backing FVB `GetAttributes` and masks returned attributes |
 | `+0x08` | `0x9EE4` | Stub returning `EFI_UNSUPPORTED` |
 | `+0x10` | `0xE370` | FV file lookup / `ReadFile`-shaped implementation |
-| `+0x18` | `0xE564` | FV section lookup / `ReadSection)-shaped implementation |
+| `+0x18` | `0xE564` | FV section lookup / `ReadSection`-shaped implementation |
 | `+0x20` | `0x9EE4` | Stub returning `EFI_UNSUPPORTED` |
 | `+0x28` | `0xE22C` | File-enumeration helper used by the file/section lookup paths |
 

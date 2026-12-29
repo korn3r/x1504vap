@@ -8384,3 +8384,29 @@ The occurrences are concentrated in nested/duplicated representations of the sam
 **Not established:** whether PcdDxe or DxeCore references either GUID in executable code, whether either creates a GUID Extension HOB with that name, or whether the callback GUID occurrence in the PEI apriori file has any relationship to the HOB payload.
 
 **Next step:** inspect the PcdDxe PE32 image around raw offset `0x2610` and DxeCore PE32 image around raw offset `0x15C20`; classify each occurrence by section and surrounding data/code references. For the callback GUID, inspect the PEI apriori file structure separately before interpreting its offset as an FFS file GUID.
+
+
+### PcdDxe cross-reference confirms the PcdPeim token-space GUID is also a HOB lookup key — 2026-12-29
+
+The user's byte dump of the PcdDxe PE32 image (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`) shows:
+
+- Raw offset `0x2600`: `4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d` = `7739F24C-93D7-11D4-9A3A-0090273FC14D`, the standard `EFI_HOB_LIST_GUID`.
+- Raw offset `0x2610`: `92 6d 29 ea 69 0b 3c 42 8c 28 33 b4 e0 a9 12 68` = `EA296D92-0B69-423C-8C28-33B4E0A91268`, exactly the GUID used by PcdPeim as its token-space/HOB lookup key.
+
+The PcdDxe disassembly provides direct code-reference evidence:
+- At RVA `0x159F`, PcdDxe executes `lea rcx,[rip+0x106a]` resolving to `0x2610`, then calls `0x2424`.
+- Routine `0x2424` calls `0x23B8` to obtain the HOB list, walks HOBs using Type/Length, selects Type `4` GUID Extension HOBs, and compares the 16-byte GUID at HOB `+0x8` against the caller-supplied GUID pointer.
+- Therefore this call site explicitly searches the HOB list for a GUID Extension HOB named `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+- On success, the caller at `0x15BB` treats the returned HOB as a structure, derives its data pointer at `HOB+0x18`, reads fields from that payload, and stores the first payload QWORD as the overlay-object pointer used by PcdDxe. The payload layout is still only partially decoded.
+
+This is a material cross-module link: **both PcdPeim and PcdDxe use the same GUID as a GUID-HOB lookup key**, and PcdDxe uses the HOB payload to initialize its secondary/overlay PCD database state.
+
+**Correction to earlier wording:** the PcdDxe HOB GUID used at call site `0x159F` is `EA296D92-0B69-423C-8C28-33B4E0A91268`, not `C14D926D-29EA-8C42-33B4-E0A9126891F1`. The latter assignment in earlier notes was incorrect and is withdrawn for this lookup path. The HOB-list discovery GUID remains the separate standard `EFI_HOB_LIST_GUID` at `0x2600`.
+
+The same target GUID occurs in the DxeCore PE32 image at raw offset `0x15C20`, immediately after another copy of `EFI_HOB_LIST_GUID` at `0x15C10`. This is a confirmed data occurrence only. The DxeCore code reference, HOB lookup, or HOB creation semantics have not yet been established.
+
+**Evidence assessment:**
+- **Confirmed:** PcdDxe contains the exact target GUID at raw `0x2610); executable code passes that address to a routine that searches Type-4 GUID Extension HOBs; the returned HOB payload feeds PcdDxe's overlay-state initialization.
+- **Confirmed:** DxeCore PE32 contains the same GUID at raw `0x15C20`, adjacent to `EFI_HOB_LIST_GUID` at `0x15C10`.
+- **Not established:** whether DxeCore references the GUID from code; which PEI component creates the HOB; complete payload schema; whether the overlay data is active on this boot.
+- **Next step:** disassemble the DxeCore PE32 section containing raw `0x15C20` and inspect xrefs to the mapped address. Do not treat the GUID's presence in DxeCore data as proof of HOB production.

@@ -449,3 +449,18 @@ The data disassembly is instruction-decoded and some displayed instruction lines
 - `0xAE0`: `05AD34BA-6F02-4214-952E-4DA0398E2BB9`.
 
 This supersedes the earlier incorrect decode of the `0xAD0` and `0xAE0` constants. The `0xAD0` lookup is now positively identified as the standard HOB-list configuration-table lookup. The `0xAE0` key remains unidentified; its returned object is used by helper `0x980` through offset `+0x98`.
+
+
+## Cross-module reference to the second configuration-table key
+
+The 16 bytes at RomLayoutDxe RVA `0xAE0` decode to `05AD34BA-6F02-4214-952E-4DA0398E2BB9` (EFI byte order). A repository-wide text search found a second static reference in `PolicyInitAdvancedDxe`:
+
+- Module: `PolicyInitAdvancedDxe` in `FV_MAIN_WRAPPER`.
+- Source path: `08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/92 PolicyInitAdvancedDxe/1 PE32 image section/body.bin`.
+- Image SHA-256: `63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6`.
+- At RVA `0x5AE–0x5C6`, the module passes the GUID at RVA `0x2BB0` to helper `0x12D8`, with output storage at global `0x3C28`.
+- Helper `0x12D8` walks the `EFI_SYSTEM_TABLE.ConfigurationTable` array (count at `+0x68`, pointer at `+0x70`, entry stride `0x18`) and returns the matching entry's `VendorTable` pointer.
+
+**Confirmed:** `PolicyInitAdvancedDxe` also looks up configuration-table key `05AD34BA-6F02-4214-952E-4DA0398E2BB9` using the standard `EFI_CONFIGURATION_TABLE` layout. This independently confirms that the `0xAE0` constant in RomLayoutDxe is a configuration-table key, not a GUID passed to a private GUID registry.
+
+**Unknown:** the semantic type of the returned `VendorTable` object and the role of the global pointer at `0x3C28` beyond the observed store. The cross-reference does not yet prove that PolicyInitAdvancedDxe calls the object or consumes ROML records.

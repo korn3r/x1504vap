@@ -6658,3 +6658,16 @@ The earlier section "Uhcd Start: provenance of the per-controller descriptor com
 
 - `touchpad/x1504-asus-iosec-3dda-detail.txt` records the same PCI I/O GUID bytes at raw offset `0x1960` in `AsusIoSecInterface` (source SHA-256 `7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1`).
 - At RVA `0x526`, the image passes that GUID to Boot Services `LocateHandleBuffer` slot `+0x138`, SearchType=2 (ByProtocol), then iterates the returned handles. This is consumer-side enumeration of EFI_PCI_IO_PROTOCOL, not evidence that AsusIoSecInterface installs/provides it.
+
+
+### Correction: EFI_PCI_IO_PROTOCOL method offsets in Uhcd Start (2026-12-29)
+
+The preceding Device Path correction correctly identifies the record descriptor source, but its PCI I/O method-name annotations were wrong. For the standard 64-bit `EFI_PCI_IO_PROTOCOL` layout:
+
+- Interface method offset `+0x30` is `Pci.Read`, not `Map`.
+- Interface method offset `+0x70` is `GetLocation`, not `SetBarAttributes`.
+- `Map` is at `+0x48`; `SetBarAttributes` is at `+0x88).
+
+Accordingly, the calls observed in Uhcd Start at the PCI I/O interface offsets `+0x30` and `+0x70` must be classified as PCI configuration-space read and PCI location retrieval, respectively, subject to the exact argument order in each callsite. They are not a mapping call and a BAR-attribute call. This correction does not change the separate finding that the Device Path interface opened with GUID `0xEAC0` is passed to `0x2C9C` and retained at `record+0x70`.
+
+**Confirmed:** standard protocol method-slot mapping above. **Recheck required:** the precise arguments and outputs of each Uhcd call before assigning the PCI config read width/offset/count or BDF output fields.

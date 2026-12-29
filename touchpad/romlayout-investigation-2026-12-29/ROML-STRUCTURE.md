@@ -709,3 +709,54 @@ In the Bds image data, a QWORD at RVA `0x14C00` contains pointer value `0x16FC`;
 **Confirmed:** Bds PE entrypoint RVA, its calls to `0x52C` and `0x7C8`, the `InstallMultipleProtocolInterfaces` call in `0x7C8`, the ignored return from `0x99BC`, and the unconditional control-flow transfer from `0x170A` to `0x15F8` within function `0x16FC`.
 
 **Unknown:** what triggers function `0x16FC`, whether its data-table entry is ever dispatched, the protocol/interface identity at RVA `0x144F8`, and whether the transient install succeeds or dispatches either consumer notification before uninstall.
+
+
+## BDS Arch entry callback dispatches the Bds function-pointer list
+
+A follow-up trace resolves the previously unknown dispatch path for Bds function 0x16FC.
+
+### BDS Arch protocol installation
+
+In the Bds image (SHA-256 143ced2771f4930cac05fe21f7766efe45cd10ee35fac685c7f6495dba1503cc), entry helper 0x7C8 prepares a call to BootServices InstallMultipleProtocolInterfaces at RVA 0x8BE.
+
+The first GUID/interface pair is:
+- GUID pointer: RVA 0x13DB0;
+- GUID bytes: F6 3F 5E 66 CC 46 D4 11 9A 38 00 90 27 3F C1 4D;
+- EFI GUID decode: 665E3FF6-46CC-11D4-9A38-0090273FC14D (gEfiBdsArchProtocolGuid);
+- interface pointer: RVA 0x14338;
+- first QWORD at 0x14338: 0x2558.
+
+The same InstallMultipleProtocolInterfaces call supplies two additional GUID/interface pairs (0x14050/0x142D0 and 0x13CF0/0x142B0), followed by a zero terminator. Their protocol identities are not needed to establish the BDS Arch interface pair above.
+
+**Confirmed (static call-site/data evidence):** Bds installs an interface under gEfiBdsArchProtocolGuid; the first QWORD of that interface is the function address 0x2558.
+
+### Function 0x2558 walks and invokes a NULL-terminated callback array
+
+At RVA 0x2558, the routine initializes ESI=0. After its preceding setup and protocol lookup, the dispatch loop is:
+
+- 0x268C: loads R14 = 0x14BF0, the start of the function-pointer array.
+- 0x2693: initializes RBX = R14.
+- 0x2696–0x269B: if the optional interface pointer in RCX is non-NULL, calls its first method.
+- 0x269D: calls the function pointer at [RBX].
+- 0x269F–0x26A6: advances to the next QWORD entry.
+- 0x26A6–0x26A9: compares the next entry with ESI (zero); if nonzero, loops to dispatch it.
+
+The raw Bds image confirms 74 nonzero QWORD entries from RVA 0x14BF0 through 0x14E38, followed by a zero QWORD at 0x14E40. Thus the array's observed terminator and extent are explicit.
+
+Relevant entries:
+- index 2, RVA 0x14C00: function pointer 0x16FC;
+- index 3, RVA 0x14C08: function pointer 0x16F8 (a short ret 0 stub);
+- index 10, RVA 0x14C40: function pointer 0x171C.
+
+Because the loop invokes each nonzero entry with an indirect call [RBX], it reaches 0x16FC and 0x171C when function 0x2558 executes. The call to 0x16FC occurs at index 2, before the 0x16F8 stub at index 3. Function 0x16FC then performs the previously documented transient InstallProtocolInterface / UninstallProtocolInterface sequence for gBdsConnectDriversProtocolGuid.
+
+### Updated evidence assessment
+
+- **Confirmed:** the Bds entry routine installs gEfiBdsArchProtocolGuid with an interface whose first QWORD is 0x2558.
+- **Confirmed:** function 0x2558 walks the NULL-terminated QWORD array at 0x14BF0 and indirectly calls each nonzero entry.
+- **Confirmed:** the array contains 0x16FC at index 2 and 0x171C at index 10; the terminator is at 0x14E40.
+- **Confirmed (conditional control-flow):** when 0x2558 executes, it invokes 0x16FC; that function performs the transient BDS Connect Drivers protocol install/uninstall operation.
+- **Strongly inferred from the protocol identity/interface layout:** 0x2558 is the BDS Arch entry method used for the BDS handoff. The static image proves installation and the method pointer, but does not independently prove that DXE Core invokes it on the observed boot.
+- **Still unknown:** whether the BDS Arch entry method runs on the observed machine, whether the transient protocol installation succeeds, and whether the RomLayoutDxe/AmtLockPbtn notification callbacks are dispatched before the uninstall.
+
+**Correction to the earlier “unknown dispatch” note:** the data entries at 0x14C00 and 0x14C40 are not merely unreferenced function-pointer-shaped values. They are members of the callback array actively walked by function 0x2558. Runtime execution of the enclosing BDS Arch entry path remains unverified.

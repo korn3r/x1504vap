@@ -2167,3 +2167,40 @@ of the returned payload copied into the cache.
 - The first method argument `0` is a transport operation selector;
   request opcodes `0x0A`, `0x14`, and the separately observed
   `0x203` must be analyzed within their respective request buffers.
+
+
+#### HECI client-address field: PSR and EsaFull use different clients
+
+Cross-checking the exact call arguments at the consumers shows that
+the final stack argument passed to HeciInit method `+0x00` differs:
+
+| Consumer / operation | Request buffer | Request length | Response capacity | Final argument |
+|---|---|---:|---:|---:|
+| PlatformServiceRecord `0x36DC` | starts `0x0A`, word `0x0014`, 20 random bytes | `0x18` | `0x188C` | `4` |
+| PlatformServiceRecord `0x908` | starts `0x14` | `4` | `8` | `4` |
+| EsaFull `0xA2D90` | DWORD `0x203`, followed by caller-supplied DWORD | `8` | `0x0D` | `7` |
+
+In HeciInit `0x3910`, this final argument is forwarded as the
+fifth stack argument to `0x3644`. Function `0x3644` combines
+that byte with the preceding byte argument when constructing the
+transport header:
+- low byte = final argument (`4` for PlatformServiceRecord,
+  `7` for EsaFull);
+- next byte = the separate byte argument (zero at these callsites).
+
+This layout is consistent with the HECI message header's ME-client
+and host-client address fields. Therefore:
+- **Observed:** PlatformServiceRecord requests use transport address
+  value `4`; EsaFull's `0x203` request uses value `7`.
+- **Inferred:** these values are HECI ME-client addresses, with host
+  address zero at the observed callsites. Confirm the exact bit
+  assignment against the HECI header definition before treating
+  the client-address interpretation as final.
+- **Confirmed:** the same installed protocol interface multiplexes
+  requests to at least two distinct transport destinations.
+
+This gives a stronger working model: PSR commands `0x0A` and
+`0x14` are sent to transport address `4`; EsaFull command
+`0x203` is sent to transport address `7`. Their command schemas
+should be investigated separately rather than assumed to share one
+service.

@@ -7,11 +7,8 @@ Source SHA256:
 Source size:
 11840 bytes
 
-Disassembly command:
-objdump -D -Mintel
-
+Disassembly command: objdump -D -Mintel
 Disassembly size:
 149750 bytes
 
-Tool version:
 GNU objdump (Gentoo 2.47 p1) 2.47.0

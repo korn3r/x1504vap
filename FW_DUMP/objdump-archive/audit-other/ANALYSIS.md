@@ -6824,3 +6824,25 @@ Thus `0x138B8` is not a statically allocated PciBus-owned table: it is a pointer
 **Confirmed:** PciBus obtains the backing table through a protocol lookup using GUID at RVA `0x12BF0`, then uses interface field +`0x10` as the table base. The provider identity and GUID value remain unresolved pending raw GUID bytes and cross-image provider search.
 
 **Next evidence needed:** raw bytes at RVA `0x12BF0` (16 bytes), plus all-image GUID scan hits and disassembly around any matching `InstallProtocolInterface`/`InstallMultipleProtocolInterfaces` callsites. Do not assign a semantic name to this protocol from the table shape alone.
+
+
+### PciBus descriptor-table protocol GUID identified as AMI BoardInfo2 (2026-12-29)
+
+Source: PciBus PE32 image, `touchpad/pcibus-full-disassembly-2026-12-29/PciBus-guid-bytes-2026-12-29.txt` and full disassembly.
+
+Raw bytes at PciBus RVA `0x12BF0`:
+`3F 73 C0 4F D2 6F 1B 49 A8 90 53 74 52 1B F4 8F`.
+
+EFI GUID decoding: `4FC0733F-6FD2-491B-A890-5374521BF48F`. An external GUID database maps this exact GUID to `gAmiBoardInfo2ProtocolGuid` (AMI BoardInfo2 protocol). This establishes the GUID identity, not the provider identity or complete interface semantics in this firmware.
+
+PciBus helper `0xC610`:
+- calls Boot Services `LocateProtocol` slot `+0x140` with GUID RVA `0x12BF0`;
+- stores returned interface pointer at global RVA `0x138B0`;
+- reads interface qword +`0x10` and stores it at global RVA `0x138B8`;
+- descriptor selection helpers use the resulting table pointer.
+
+**Confirmed:** PciBus obtains its descriptor-table pointer from field +`0x10` of the interface returned by `LocateProtocol(4FC0733F-6FD2-491B-A890-5374521BF48F)`, identified externally as AMI BoardInfo2.
+
+**Not established:** which module installs AMI BoardInfo2 on this firmware; whether the protocol is installed by an ASUS/AMI board-specific module or another component; exact structure semantics of the +`0x10` table; whether any selected record corresponds to the xHCI controller on this machine.
+
+**Next step:** scan every extracted `body.bin` for raw GUID bytes `3F 73 C0 4F D2 6F 1B 49 A8 90 53 74 52 1B F4 8F`, then classify each occurrence by code/data section and locate actual protocol installation calls.

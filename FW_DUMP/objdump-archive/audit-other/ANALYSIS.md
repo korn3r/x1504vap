@@ -569,3 +569,84 @@ The caller loads `[R11+0x1B0]` into EDX and R14 into RCX before calling lifecycl
 **Unknown:** semantic names for both GUIDs, contracts of `0x4B9494` and `0x4B5CD0`, identity of the object at `0x4B6AF4`, and runtime activation.
 
 Next static targets: disassemble `0x4B9494`, `0x4B5CD0`, and the call sites/references that initialize global `0x4B6AF4` and `0x4B97BC`. Also inspect the complete function containing `0x4B935C` beyond `0x4B9450` to resolve its loop/return behavior.
+
+
+## Correction: UEFI Runtime Services identification and EFI image launch path — 2026-12-29
+
+Follow-up disassembly supplied for wrapper offsets `0x4B9494–0x4B95D0`, `0x4B5CD0–0x4B5E20`, and `0x4B935C–0x4B9470`, plus cross-references to the interface globals.
+
+### Identify the saved service tables
+
+The initialization code at `0x4B91A2–0x4B91B8` reads two fields from the UEFI System Table pointer:
+
+- `[SystemTable + 0x60]` is saved at global `0x4B97B4`: EFI Boot Services.
+- `[SystemTable + 0x58]` is saved at global `0x4B97BC`: EFI Runtime Services.
+
+This resolves the service-table ambiguity in the preceding analysis. The global `0x4B6AF4` is separately initialized from `[rdx + 0x60]` in the setup path at `0x4AF084–0x4AF09A`, consistent with another saved Boot Services pointer.
+
+### Interface method at 0x4B935C: SetVariable
+
+The method calls through `[0x4B97BC + 0x58]` twice, conditionally, using two distinct variable-name pointers:
+
+- `0x4B96E4`, with associated data/context pointers at `0x4B977C` and `0x4B978C`;
+- `0x4B970C`, with associated data/context pointers at `0x4B9764` and `0x4B9774`.
+
+Because `0x4B97BC` is the EFI Runtime Services table and Runtime Services offset `+0x58` is `SetVariable`, these are static `SetVariable` call sites. Both use the same 16-byte Vendor GUID constructed on the stack:
+
+`616E2EA6-AF89-7EB3-F2EF-4E47368A657B`.
+
+The method tests the two stored status-like globals (`0x4B9794` and `0x4B976C`) before making each call, then returns zero in EAX. This establishes that the registered protocol method conditionally attempts to set two UEFI variables under the same Vendor GUID. It does not establish that either SetVariable call succeeds; the method does not propagate the individual call results in the displayed code.
+
+### Helper at 0x4B9494: GetVariable and allocation/retry path
+
+The helper calls through `[0x4B97BC + 0x48]`. Since the global is Runtime Services, offset `+0x48` is `GetVariable`.
+
+The argument setup is consistent with the UEFI GetVariable signature:
+- RCX: variable-name pointer (saved from the incoming RCX);
+- RDX: Vendor GUID pointer (saved from the incoming RDX);
+- R8: attributes output pointer (`0x4B9784`);
+- R9: data-size pointer (incoming R9);
+- fifth argument: current data-buffer pointer loaded through the incoming RBX-derived pointer.
+
+If GetVariable returns `EFI_NOT_FOUND` (`0x8000000000000005`), the helper frees a non-NULL previous data buffer through `[0x4B97B4 + 0x48]` (Boot Services `FreePool`), calls internal helper `0x4B9468` to obtain a replacement buffer, stores it through the caller-provided pointer, and retries GetVariable. If allocation returns NULL, it returns `EFI_OUT_OF_RESOURCES` (`0x8000000000000009`). The full allocation helper at `0x4B9468` still needs its own complete disassembly before documenting its exact allocation parameters.
+
+**Confirmed (static call-site semantics):** the interface includes a GetVariable path and a separate SetVariable path for two variable-name objects under Vendor GUID `616E2EA6-AF89-7EB3-F2EF-4E47368A657B`.
+
+**Unknown:** the actual variable-name strings at `0x4B96E4` and `0x4B970C`, variable payload schemas, attributes, and runtime success.
+
+### Helper at 0x4B41E4: LoadImage / StartImage
+
+The helper uses the Boot Services pointer at global `0x4B6AF4`:
+
+- `+0xC8`: `LoadImage`;
+- `+0xD0`: `StartImage`;
+- `+0x48`: `FreePool`.
+
+The call sequence at `0x4B425D–0x4B4283` passes the constructed device-path/buffer data to LoadImage, then passes the resulting image handle to StartImage. The temporary buffer returned by `0x4B5CD0` is released through FreePool when non-NULL.
+
+The helper `0x4B5CD0` processes device-path-like nodes: it reads the 16-bit node length at offset `+2), advances by that length, and recognizes the End Entire node (`Type = 0x7F`, `SubType = 0xFF`, length = 4). Its other branch allocates a combined buffer and copies/joins path data. This supports interpreting its output as a composed EFI Device Path, although the exact input path provenance and all validation branches remain to be established.
+
+**Confirmed (static call-site semantics):** the lifecycle helper calls Boot Services LoadImage followed by StartImage, and frees its temporary buffer afterward.
+
+**Inferred:** the protocol uninstall/reinitialization path attempts to launch an EFI image before reacquiring the primary protocol GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`.
+
+**Unknown:** the image's identity/source, whether LoadImage or StartImage succeeds, and whether this path executes on the target firmware boot.
+
+### Updated interpretation
+
+The registered interface is no longer merely an unidentified two-method object. Static code shows that it provides:
+1. a method that obtains two UEFI variables through GetVariable, using Vendor GUID `616E2EA6-AF89-7EB3-F2EF-4E47368A657B);
+2. a method that conditionally writes two variables through SetVariable using that same Vendor GUID.
+
+Separately, the primary protocol lifecycle routine locates and uninstalls protocol GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`, invokes a helper that composes a device path and calls LoadImage/StartImage, then attempts to locate the primary protocol again.
+
+This is static firmware behavior only. It does not prove variable writes, image launch, protocol service success, or runtime execution.
+
+### Next static targets
+
+1. Extract the UTF-16 strings/data at `0x4B96E4` and `0x4B970C), and inspect the complete data objects at `0x4B9764`, `0x4B9774`, `0x4B977C`, and `0x4B978C).
+2. Disassemble `0x4B9468) fully to resolve the GetVariable buffer-allocation path.
+3. Trace the inputs to `0x4B41E4), especially the Device Path source and the image handle/options passed to LoadImage.
+4. Identify callers/conditions of the lifecycle routine at `0x4B0F04).
+
+Do not infer the semantic names of either GUID or the two variables from their current code behavior alone.

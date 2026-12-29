@@ -6846,3 +6846,41 @@ PciBus helper `0xC610`:
 **Not established:** which module installs AMI BoardInfo2 on this firmware; whether the protocol is installed by an ASUS/AMI board-specific module or another component; exact structure semantics of the +`0x10` table; whether any selected record corresponds to the xHCI controller on this machine.
 
 **Next step:** scan every extracted `body.bin` for raw GUID bytes `3F 73 C0 4F D2 6F 1B 49 A8 90 53 74 52 1B F4 8F`, then classify each occurrence by code/data section and locate actual protocol installation calls.
+
+
+### AMI BoardInfo2 provider confirmed in AmiBoardInfo2 PE32 image (2026-12-29)
+
+Source files:
+- `touchpad/ami-boardinfo2-provider-2026-12-29/AmiBoardInfo2/full.asm`
+- `AmiBoardInfo2/sections.txt`
+- `AmiBoardInfo2/guid-context.txt`
+- Source PE SHA-256: `c1654513774868c3ce6be900e11b83e9f927d4765d5adc82b706df74bfb34c1c`.
+
+#### Protocol installation
+- Entry/setup path at RVA `0x310` calls initializer `0x32C`, then constructor/installer `0x444`.
+- `0x444` first calls Boot Services `LocateProtocol` slot `+0x140` with GUID RVA `0xAD0` (AMI BoardInfo2 GUID) and output pointer `[RBP+0x30]`.
+- If LocateProtocol succeeds, the existing interface is reused and the routine returns without installing another instance.
+- If not found, the routine builds an interface object at RVA `0xAE0` and calls Boot Services `InstallMultipleProtocolInterfaces` slot `+0x148` at `0x5F9`:
+  - Handle pointer: RVA `0xB98` (RCX)
+  - Protocol GUID: RVA `0xAD0` (RDX)
+  - Interface: RVA `0xAE0` (R8)
+  - Remaining variadic argument terminator: zero (R9).
+- This is direct provider-side installation evidence.
+
+#### BoardInfo2 interface +0x10 field
+- Interface object starts at RVA `0xAE0`; the constructor populates its fields before installation.
+- At `0x4AC`, the constructor selects the interface object at `0xAE0`.
+- It calls helper `0x718` to enumerate an input protocol's handles and build a temporary collection.
+- It looks up named entries using keys whose ASCII bytes are `$PCIDATA`, `$SIODATA`, and `$APIDATA`, via helper `0x3F4`.
+- On successful `$PCIDATA` lookup, the returned pointer is written to interface +`0x10` at `0x538`.
+- Corresponding successful `$SIODATA` and `$APIDATA` lookups are stored at interface +`0x18` and +`0x20` at `0x59E` and `0x5DA`.
+- PciBus reads BoardInfo2 interface +`0x10` and treats it as the base of its descriptor records. The constructor supplies that pointer from the `$PCIDATA` named entry.
+
+#### PciDxeInit candidate classification
+- The PciDxeInit PE32 image contains the BoardInfo2 GUID bytes at raw offset `0x1550`, but its observed `InstallMultipleProtocolInterfaces` call at RVA `0x406` uses GUID pointer RVA `0x1540` and interface RVA `0x1670`, not the BoardInfo2 GUID at `0x1550`.
+- Its `LocateProtocol` callsites use GUID pointer RVA `0x1580`, not the BoardInfo2 GUID.
+- No BoardInfo2 installation or lookup is established in the inspected PciDxeInit disassembly. Treat its raw GUID hit at `0x1550` as an unclassified data occurrence, not provider evidence.
+
+**Confirmed:** `AmiBoardInfo2` is the provider image for GUID `4FC0733F-6FD2-491B-A890-5374521BF48F`: it looks up an existing instance, constructs an interface if absent, and installs it using `InstallMultipleProtocolInterfaces`. Interface +`0x10` is populated from the `$PCIDATA` named entry and is the table pointer consumed by PciBus.
+
+**Unknown:** exact source protocol GUID used by helper `0x718` (GUID/data at RVA `0xA80` still needs raw-byte decoding); which module installs that input protocol; exact binary format and record semantics of `$PCIDATA`; whether any selected record is the X1504VAP xHCI controller. The table source is now narrowed to a named `$PCIDATA` entry, but not yet to its producer.

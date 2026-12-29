@@ -759,3 +759,19 @@ The table-pointer mapping is supported by the System Table field loads in the in
 **Confirmed (static):** the wrapper has a one-retry allocation path for `EFI_BUFFER_TOO_SMALL`, using `EfiBootServicesData`, then retries GetVariable. If allocation fails it returns `EFI_OUT_OF_RESOURCES`. Other first-call errors bypass this retry branch and are returned.
 
 **Unknown:** whether the retry succeeds on the target firmware, the actual variable payload formats/lengths, and whether allocated buffers are later freed or retained. The wrapper's behavior is static evidence; no runtime NVRAM operation has been observed.
+
+
+### Protocol GUID and callback interface for the policy-variable handlers — 2026-12-29
+
+Disassembly of the initializer at `0x4B9154` confirms it constructs GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB` on its stack and passes it to Boot Services `InstallProtocolInterface` at table slot `+0x80`.
+
+Before the call, it initializes the interface object at `0x4B97E4`:
+- `0x4B97E4` (offset `+0x00`): cleared 32-bit field; upper bytes are not explicitly initialized by this instruction.
+- `0x4B97EC` (offset `+0x08`): pointer to `0x4B92D8`, the routine that calls GetVariable for `FORCED_NETWORK_FLAG` and `AUTOPILOT_MARKER`.
+- `0x4B97F4` (offset `+0x10`): pointer to `0x4B935C`, the routine that conditionally calls SetVariable for those names.
+
+The InstallProtocolInterface arguments are consistent with the UEFI ABI: RCX points to the local handle variable, RDX to the protocol GUID, R8 is zero (EFI_NATIVE_INTERFACE), and R9 points to the interface object at `0x4B97E4`.
+
+**Confirmed (static):** the wrapper installs protocol GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB` with an interface exposing the two policy-variable read/write routines at offsets +8 and +16. This ties the protocol installation directly to the forced-network/autopilot variable handling.
+
+**Unknown:** protocol's formal name, external consumers, whether installation succeeds at runtime, and whether/when consumers invoke either callback. The static callback table and InstallProtocolInterface call do not establish callback execution.

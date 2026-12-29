@@ -5433,3 +5433,73 @@ At callback 0x19338, helper 0x3140 is called only when bit 3 of [state+0x18] is 
 **Confirmed:** 0x18F04 constructs address-range fragments; 0x5B44 updates a state-associated 16-bit bitfield; 0x3140 performs class-indexed dispatch for negative DL and a global-mode alternate path otherwise.
 
 **Not established:** the formal descriptor structure consumed by 0x18F04; semantic names of bits modified by 0x5B44; meaning of class-table slot +0x38 and helper 0xD4EC; or any direct keyboard/touchpad interpretation.
+
+
+### UsbRtSmm: helper 0xD4EC and class-table slot +0x38 callbacks (2026-12-29)
+
+#### Slot +0x38 mapping
+
+The four class-table initializers populate slot +0x38 as follows:
+
+| Class index | Initializer | Callback RVA |
+|---:|---:|---:|
+| 0 | 0xDD20 | 0xE3DC |
+| 1 | 0x7FF0 | 0x88D4 |
+| 2 | 0x156AC | 0x1677C |
+| 3 | 0x104BC | 0x12750 |
+
+These are the callbacks selected by helper 0x3140 when DL is negative. The class index is derived from `(object[1] - 0x10) arithmetic_shift_right 4 & 3`.
+
+#### Callback 0xE3DC (class 0)
+
+- Calls 0xCEC0 to validate/locate a descriptor field using an offset derived from DL.
+- Reads a 16-bit value from an I/O port whose base is stored at `[object+0x18]`, offset by `2 * (DL + 7)`.
+- Derives a result bitmask from bits in the port value; conditionally writes value 2 back to the same port when R8B equals 1 and port bit 1 is set.
+- Returns a composed status/flag word.
+
+**Observed:** this class callback performs direct 16-bit port I/O. The controller identity and meaning of the individual bits are unknown.
+
+#### Callback 0x88D4 (class 1)
+
+- Computes an indexed offset from DL (`(DL + 0x14) * 4`) and validates the corresponding 32-bit entry against the object buffer length at +0x20.
+- Reads the entry's flags and maps multiple source bits into a returned flag word, including conditional bits 0x02, 0x04, 0x10, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000 and 0x8000.
+- Under specific source bits and R8B==1, writes 0x10000 or 0x20000 into the indexed entry.
+- Uses `0xCEC0` for validation; returns 0xFF on validation failure.
+
+**Observed:** class 1 translates a 32-bit indexed descriptor/record entry into a normalized flag word and can update that entry. Exact field semantics remain unknown.
+
+#### Callback 0x1677C (class 2)
+
+- Computes an indexed offset from DL (`(DL + 0x10) * 4`) and reads a 32-bit entry from the object buffer after bounds checks.
+- Tests entry bits including 0, 1, 2, 4 and 0x0C00; may call helper 0x166C8 or 0xCFD8 to update associated state.
+- When entry bit 2 is set, walks a global callback list at RVA 0x1E7F8 and invokes each callback with the object and a local byte initialized to 2; the callback chain can change that byte. The result influences returned flags.
+- Updates/derives a status word from several entry bits and global state byte `[0x29420+0x6C3]`.
+- Returns 0xFF on validation failure.
+
+**Observed:** class 2 combines per-entry flags, global state and a callback chain; it can update related state. The callback list's semantic purpose is unknown.
+
+#### Callback 0x12750 (class 3)
+
+- Computes two indexed offsets from DL and reads 32-bit entries from the object buffer, validating against buffer length.
+- Checks low-bit readiness/state flags and repeatedly polls entries with 1-ms waits (helper 0x1BBB8), with bounded iteration limits.
+- Extracts a four-bit field from bits 5..8 of an entry and dispatches different paths for values 0..8; some paths call helper 0x155D8 or 0x12BD8.
+- Derives a returned flag word from multiple entry bits and global state. In one path it writes constant 0x10 or 0x20000 into a related entry and clears bit 1 in another entry.
+- Returns 0xFF on validation failure.
+
+**Observed:** class 3 is a polling/validation and descriptor-state update routine. The exact meanings of the encoded four-bit values and helper calls are unknown.
+
+#### Helper 0xD4EC
+
+- Obtains a state object through helper 0x45A4 using a global object rooted at RVA 0x1E7C0 and an index derived from its arguments; returns zero if no state object is found.
+- Checks state flags at +0x7C and a byte at caller object +0x5D, then calls 0xDC98 to validate or update the selected state.
+- Reads a descriptor word at `[descriptor+2]`, descriptor flags at `[descriptor]`, a per-state 16-bit bitmap at `[state+0x134]`, and a descriptor/status byte at `[state+0x0E]`.
+- Builds a returned 32-bit flag word by mapping many bits from descriptor flags and state flags. Depending on descriptor bits, it calls 0xDCE4, 0xDA60, and 0xDC0C, and may perform bounded waits via 0x1BBB8.
+- It iterates over bit positions 0x10..0x14 in one branch, and uses additional encoded fields from descriptor word `[descriptor] >> 5` and state/descriptor bytes to select specialized checks.
+- It updates the per-state bitmap `[state+0x134]` by setting or clearing the bit indexed by the caller's R8B, depending on descriptor bit 0 and prior bitmap state.
+- Returns a composed status/flag word; validation failure paths can return 0xFF.
+
+At helper 0x3140, this function is reached only when the nonnegative-DL branch is selected and global flag `[0x29420+0x711] & 0x04` is set. Its call arguments are forwarded from 0x3140; therefore this path is not equivalent to the negative-DL class-table callback path.
+
+**Confirmed:** all four slot +0x38 callback RVAs are populated by the four class-table initializers; their code implements class-specific descriptor/record validation, bitfield interpretation and updates. Class 0 explicitly performs port I/O. Helper 0xD4EC is a separate state/descriptor processing path gated by global bit 0x04 in helper 0x3140.
+
+**Not established:** names of the four classes, descriptor format, port/controller identity, meaning of individual status bits, or any mapping to keyboard, mouse, touchpad or another HID function. No evidence here establishes that these callbacks are invoked by the ASUS EventGroup notification path.

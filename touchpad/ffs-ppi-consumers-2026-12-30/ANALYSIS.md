@@ -1446,3 +1446,17 @@ Independent executable candidates requiring disassembly review:
 The report also shows both GUIDs in `SbPei` and `TcgStorageSecurityPei` in the active `FV_BB), while the `SiInitPreMemFsp` occurrence is in `FV_FSP_M). Backup-FV duplicates are excluded from the candidate count.
 
 **Next evidence needed:** disassemble `SbPei` and `TcgStorageSecurityPei`; inspect cross-references to both GUIDs and calls to PEI Services `BuildGuidHob` / `CreateHob`. For `SiInitPreMemFsp`, inspect references to the HOB GUID and whether it writes a GUID HOB or merely carries the GUID as data.
+
+
+## SbPei GUID/HOB producer check (2026-12-30)
+
+Source: `SbPei-full-disassembly.asm` (TE image, body size `0x1160`; Git blob SHA `06392ad3630b30b0a68ae3b0046e1603bfbe4d38`).
+
+- The HOB GUID `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` is present at image file offset `0xED0`, mapped to VA `0xFFCB0CF4`.
+- The second scan GUID `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0` is present at file offset `0xF20`, mapped to VA `0xFFCB0D34`.
+- Both occurrences are in the data/trailing region of the image. The disassembly does not show an evident code reference to the HOB GUID address `0xFFCB0CF4`.
+- SbPei contains PEI Services indirect calls (including slots at offsets `+0x58`, `+0x18`, and `+0x20`), but these calls do not establish that it builds a GUID HOB carrying this GUID. No direct producer proof was found in this disassembly.
+
+**Assessment:** SbPei remains a raw-GUID candidate only; do not classify it as the producer of `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` without a code/data-flow link to a HOB creation routine.
+
+**Next:** inspect `TcgStorageSecurityPei` executable references to both GUIDs and PEI HOB creation paths. If no code xrefs exist there either, inspect the `SiInitPreMemFsp` occurrence at file offset `0x9521C`.

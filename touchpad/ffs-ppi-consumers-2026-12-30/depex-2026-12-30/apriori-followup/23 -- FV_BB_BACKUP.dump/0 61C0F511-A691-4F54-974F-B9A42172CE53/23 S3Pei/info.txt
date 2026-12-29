@@ -1,0 +1,14 @@
+Type: File
+Subtype: PEI module
+Text: S3Pei
+Base: 24000h
+Offset: 24000h
+Full size: 792h (1938)
+Header size: 18h (24)
+Body size: 77Ah (1914)
+File GUID: 8683EFB2-FDE1-4AFF-B2DB-E96449FDD4E9
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: B3h, valid
+Data checksum: AAh, valid

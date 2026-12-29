@@ -1,0 +1,14 @@
+Type: File
+Subtype: PEI module
+Text: NvmeUnlockPei
+Base: 21408h
+Offset: 21408h
+Full size: 2BF2h (11250)
+Header size: 18h (24)
+Body size: 2BDAh (11226)
+File GUID: 42D69902-10E7-4907-AD3B-46A5BF25A1A0
+Type: 06h
+Attributes: 00h
+State: F8h
+Header checksum: EBh, valid
+Data checksum: AAh, valid

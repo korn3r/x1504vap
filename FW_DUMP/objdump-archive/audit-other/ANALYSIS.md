@@ -7294,3 +7294,52 @@ The Device comparison therefore fails (`0x14 != 0`) before any selection phase. 
 #### Related metadata fields +0xED/+0xEE/+0xEF
 
 The `+0xED` byte is updated by helper `0xB58` (caller at `0x3D0F`) and later consulted by routines around `0x3C18`. In contrast, the disassembly has reads but no stores to object +`0xEE` or +`0xEF`; they remain zero for these newly zero-filled child objects. The condition `+0xEE=0, +0xEF=6, +0xED=0` at `0x6FAF–0x6FC8` therefore cannot be satisfied by the fresh child as initialized in this path.
+
+
+### Correction: PciBus child B/D/F values are copied from the PCI address loop (2026-12-29)
+
+The previous conclusion that the child objects reach matcher `0x27F0` with B/D/F all zero was incorrect. It missed the eight-byte copy performed by `0x638C` and the caller's stack-local PCI address.
+
+#### Eight-byte address copy in helper 0x638C
+
+At `0x6447–0x645D`, helper `0x638C`:
+- if RDX/input pointer is non-NULL, copies the input QWORD to object +`0xD8`;
+- then overwrites only object byte +`0xD8` with CL;
+- if the pointer is NULL, clears object +`0xD8`.
+
+Therefore object bytes +`0xD9`, +`0xDA`, and +`0xDB` preserve input bytes 1, 2, and 3. They are not necessarily zero.
+
+#### Caller constructs an encoded PCI address
+
+In the main enumeration routine:
+- `0x68E3` clears the local QWORD at `[RBP-0x21]`.
+- `0x68FB` initializes byte `[RBP-0x1F]` to zero (the device-loop byte).
+- `0x6904` initializes byte `[RBP-0x1E]` from parent object +`0x3D0`.
+- `0x6924` initializes byte `[RBP-0x20]` to zero (function byte).
+- The scan loop at `0x7372–0x737B` increments `[RBP-0x1F]` and continues through values up to `0x1F`.
+- Before each child allocation, caller passes `&[RBP-0x21]` as the input pointer to `0x638C` at `0x6AA5–0x6AAB` or `0x6F38–0x6F3E`.
+
+The same local QWORD is also passed as the encoded PCI address to the PCI interface access wrappers (for example `0xCD8C`), with the low byte used as the PCI configuration register offset. The byte layout relevant to the copied object is:
+- local byte 1 -> object +`0xD9` = Function; initialized to 0 in this scan;
+- local byte 2 -> object +`0xDA` = Device; loop variable `0..31`;
+- local byte 3 -> object +`0xDB` = Bus; copied from parent object +`0x3D0`.
+
+This layout agrees with the earlier matcher interpretation: record +`0x09` compares against Device (+`0xDA`), record +`0x0A` against Function (+`0xD9`), and record +`0x08` against Bus (+`0xDB`) only when object +`0xD0==1`.
+
+#### Consequence for PCIDATA index 79
+
+PCIDATA index 79 has:
+- +`0x09` Device = `0x14`;
+- +`0x0A` Function = `0x00`;
+- +`0x3B` bit 0 = 1 (Device and Function comparison enabled);
+- +`0x3A` bit 0 = 0 (eligible in the later preference pass).
+
+The child objects at matcher calls `0x6B41` and `0x6FD7` have +`0xD0` values 2/3 and 5, respectively. Thus their matcher path compares Device and Function but does not compare Bus. When the scan reaches Device `0x14`, Function `0`, index 79 satisfies those two B/D/F comparisons regardless of the parent Bus byte.
+
+**Confirmed static eligibility:** index 79 can enter the matching candidate list for the Device 0x14 / Function 0 scan iteration. Its +`0x3A` bit 0 is clear, so it is not rejected by the later preference filter solely on that flag.
+
+**Not yet confirmed:** whether index 79 is the unique matching record among all 132 PCIDATA slots for Device 0x14 / Function 0; whether the scan reaches that iteration on the root bus instance; and whether the selected record is subsequently consumed by the path associated with the Linux xHCI controller at `0000:00:14.0`.
+
+#### Correction to prior entries
+
+The statement that object +`0xD9/+0xDA/+0xDB` are all zero at matcher entry, and the conclusion that PCIDATA index 79 cannot match either child-object matcher call, are withdrawn. The objects are zero-filled initially, but the caller supplies the encoded PCI address QWORD and helper `0x638C` copies its B/D/F bytes into the object.

@@ -3578,3 +3578,19 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - **Interpretation boundary:** the field layout and data flow above are Confirmed by the copy instructions and caller use. The semantic names of the per-event DWORD (seconds, counter, or another time unit), the base DWORD, and the auxiliary byte are not fully defined by this copy routine alone. The calendar conversion helper treats the sum as seconds from a 1970-based epoch, but the firmware-side producer's unit/epoch contract still needs confirmation. Likewise, the 12-byte stride is a confirmed storage layout, not proof of a formal packed C structure.
 - This resolves the immediate upstream-source question: the PsrSetup Events view consumes a payload returned by the PlatformServiceRecord protocol's `+0x08` method. The remaining upstream task is to inspect the producer-side payload construction in PlatformServiceRecord's `0x36DC`/HECI path and the HECI client message schema; the consumer-side field extraction is now mapped.
 - Evidence: PsrSetup disassembly `0x18BC–0x1C75`, Events callback `0x0AF4–0x1128`, GUID bytes at `0x5310`; PlatformServiceRecord protocol install/interface layout and HECI retrieval path documented above. PsrSetup image SHA-256 `dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a`.
+
+
+
+**Correction: exact initial and tail copy offsets in PsrSetup helper 0x18BC (2026-12-29)**
+- A closer register/argument audit of helper `0x18BC` corrects two destination offsets in the preceding source-to-destination summary:
+  - payload byte `+0x00` is copied to data offset `+0x8FC` (not data offset `+0x00`);
+  - payload WORD `+0x04` is copied to data offset `+0x00`, and payload WORD `+0x06` to data offset `+0x02`; payload bytes `+0x08..+0x17` are copied to data `+0x04..+0x13`. Payload `+0x18..+0x1F` is copied to data `+0x14..+0x1B`.
+- The payload tail fields are copied as separate 4-byte chunks, not as one continuous range:
+  - payload `+0x55C` -> data `+0x558`, 4 bytes;
+  - payload `+0x560` -> data `+0x560`, 4 bytes;
+  - payload `+0x564` -> data `+0x564`, 4 bytes;
+  - payload `+0x568` -> data `+0x568`, 4 bytes;
+  - payload `+0x56C` -> data `+0x55C`, 4 bytes.
+  The event count at payload `+0x59C` is separately read as a byte, clamped to 100, and stored as a DWORD at data `+0x56C`.
+- The earlier statement that payload `+0x55C..+0x56B` is copied contiguously to data `+0x558..+0x567` is withdrawn. The per-event mapping (payload records at `+0x5A0), code/time/auxiliary fields, and count clamp) is unaffected.
+- Evidence: argument setup and calls to memmove helper `0x280` at `0x193E–0x1B77` in the full PsrSetup disassembly.

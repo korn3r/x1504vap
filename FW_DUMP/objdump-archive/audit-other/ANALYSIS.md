@@ -4159,3 +4159,13 @@ Scan the extracted firmware image files for the exact in-memory GUID byte sequen
 `01 12 57 2A 66 49 47 8B 86 F3 1E 41 F3 2F 10`
 
 For each match, record the containing PE/TE image path and file offset, then map it to its image RVA and inspect whether the reference is passed as the fifth `CreateEventEx` argument. A raw-byte hit alone establishes GUID presence, not event-group registration. The full firmware extraction is needed for this pass; the archived disassembly/metadata pair is insufficient to decode arbitrary data-section constants.
+
+### WdtDxe EventGroup GUID: direct PE-body confirmation
+
+- Extracted module: `08 -- FV_MAIN_WRAPPER.dump/.../46 WdtDxe/1 PE32 image section/body.bin`.
+- UEFI section metadata reports a PE32+ image (x86-64), entry RVA `0x384`, image base `0`, and body size `0x980`.
+- SHA-256 of `body.bin`: `b57b1e28c976c1592e915638cf980e34788674f85c93371584b98f9a88493d3e`. This exactly matches the hash previously associated with the archived WdtDxe disassembly.
+- Bytes at body offset `0x780` are `01 12 57 2A 66 49 F6 47 8B 86 F3 1E 41 F3 2F 10`, decoding in EFI GUID byte order to `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- This directly confirms the EventGroup GUID bytes in the exact WdtDxe image used for the callsite analysis. The four-byte `header.bin` is the UEFI PE32 image-section header, not the PE section table; RVA-to-file-offset mapping should be established from the PE image layout rather than inferred from that four-byte header.
+- The next GUID-sized byte sequence at body offset `0x790` is `9DA34AE0-EAF9-4BBF-8EC3-FD60226C44BE`, matching the previously identified `EFI_RESET_NOTIFICATION_PROTOCOL` GUID reference.
+- Evidence status: **Confirmed (static)** GUID bytes at body offset `0x780` and exact body hash match. The callsite association remains supported by the previously inspected `CreateEventEx` arguments and the GUID pointer at `0x780`.

@@ -8211,3 +8211,32 @@ The disassembly contains a PCD database implementation with token-map and descri
 ### Next static step
 
 Trace PcdPeim's entry/initialization path and the helper at RVA `0x972`, called with GUID pointer `0x1740`, token-like value `0x30004`, and size `0x286` (call site around RVA `0x58F–0x5A3`). Decode the GUID bytes at RVA `0x1740` and determine whether this path registers a PEI PCD database, creates a GUID HOB, or performs another PCD service operation. Keep protocol/PPI calls, HOB creation, and token-value initialization distinct.
+
+### PcdPeim TE address correction and callback-state path — 2026-12-29
+
+The corrected PcdPeim source is the 448 PcdPeim/2 TE image section/body.bin image, SHA-256
+a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d.
+
+**TE address mapping:** the .text section has file offset 0xA0 and RVA 0x220, so code addresses in this section are file offsets plus 0x180. The .data section is at file offset/RVA 0x1700. Therefore earlier raw-file objdump excerpts must not be cited as if their printed offsets were RVAs. In particular, raw file offset 0x7F2 corresponds to RVA 0x972; raw file offset 0xE2D does not correspond to RVA 0xE2D.
+
+**RVA 0x972 is a wrapper, not a PCD value getter or HOB constructor:**
+- It requires its third stack argument to be nonzero; otherwise it returns EFI_INVALID_PARAMETER (0x80000002).
+- It loads the first two stack arguments into EDX and ECX, then calls RVA 0xE2D with operation flag 1 and the original third argument.
+- The sibling wrapper at RVA 0x995 uses operation flag 0.
+- The caller at RVA 0x58F–0x5A3 pushes 0x286, 0x30004, and pointer 0x1740 before calling 0x972. Thus 0x286 is the wrapper's nonzero value/argument passed to the callback-state helper; it is not a buffer size.
+
+**RVA 0xE2D resolves a PCD token and updates per-token callback-state data:**
+- It receives the token-space pointer in ECX and token number in EDX, then calls RVA 0x12C3 to resolve the token through the PCD database.
+- RVA 0x12C3 obtains the database payload through RVA 0x1327, reads the token-map/GUID-table offsets and counts, and returns the mapped token index (or NULL on lookup failure).
+- After a successful lookup, RVA 0xE2D obtains another GUID-HOB-backed structure using the GUID pointer at RVA 0x1770. It indexes a per-token record using (token_index - 1) * 0x20, checks up to eight 32-bit slots at record offset +0x18, and updates a matching slot according to the supplied value and operation flag.
+- This is callback/state bookkeeping, not a direct read of the PCD token's Boolean value. The exact public PEI PCD API name represented by these wrappers is not assigned here without further interface-table/caller evidence.
+
+**On-disk data check and correction to the earlier GUID claim:**
+- The user's raw dump of 0x1700–0x193F shows zero bytes at 0x1740, 0x1760, and 0x1770 in this TE image.
+- Consequently, the earlier statement that the PCD database HOB GUID bytes were statically present at RVA 0x1760 is not supported by this source dump and is withdrawn. The code does use 0x1760 and 0x1770 as pointers in HOB lookup paths, but their effective runtime contents and initialization are not established by the on-disk zero-filled bytes.
+- Likewise, pointer 0x1740 must not be described as a known token-space GUID from this static dump. Its runtime contents, and whether it is populated before the wrapper call, remain unknown.
+
+**Evidence assessment:**
+- **Confirmed:** TE .text file-offset/RVA delta; wrapper call arguments and operation flags; token resolution through RVA 0x12C3; per-token eight-slot state update in RVA 0xE2D; on-disk zero bytes at the cited .data addresses.
+- **Unknown:** runtime GUID contents at 0x1740, 0x1760, and 0x1770; the exact public PCD API identity of the wrapper pair; any relationship between this callback-state path and Uhcd's PI PCD GetBool(TokenNumber=4) query.
+- **Conclusion:** the call at RVA 0x58F does not identify Uhcd's token 4 or its Boolean value. It is a separate PcdPeim token/callback-state path involving token number 0x30004.

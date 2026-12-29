@@ -3326,3 +3326,19 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - Helper 0x2D0C scans a Device Path until End Entire (Type 0x7F, SubType 0xFF), selects a handler from this table by Type/SubType, invokes it, and appends the returned text fragments into a dynamically allocated result. If no fragment was produced, it returns an allocated minimal/empty result.
 - Helper 0x4CD8 is a generic IFR opcode append/build routine. It writes the supplied opcode byte, computes the opcode length from the caller-provided length components (masked to 7 bits), delegates buffer-capacity/append handling to 0x4C7C, and copies optional caller data into the resulting buffer. The helper is used by the per-device Form Open path to assemble IFR data; the exact opcode values and their semantics must be decoded from the callsites and template before naming the resulting controls.
 - The bytes at 0x5C08 onward contain a compact embedded HII/IFR template associated with FormSet GUID 23148E5F-F63F-403C-A600-032528040975. The observed template includes FormSet/Forms/Question-related IFR-looking byte sequences and the string token/name PsrCfg; however, this dump alone is not sufficient to assign every record boundary or field meaning. Keep exact IFR opcode/question semantics open pending a byte-accurate parse against the UEFI IFR definitions.
+
+
+**Correction and exact Device Path handler coverage from the full PsrSetup disassembly (2026-12-29)**
+- The earlier shorthand list of Messaging node types was not precise. The dispatch table at 0x7AE0 contains the following standard Device Path Type/SubType pairs (Type/SubType are hexadecimal):
+  - Hardware (Type 0x01): 01/01 PCI (handler 0x2F20); 01/02 PCCARD (0x2F38); 01/03 Memory-Mapped (0x2F4C); 01/04 Hardware Vendor (0x2F74); 01/05 Controller (0x32A0); 01/06 BMC (0x32B0).
+  - ACPI (Type 0x02): 02/01 ACPI HID (0x32C8); 02/02 ACPI HID-EX (0x3378); 02/03 ACPI ADR (0x35EC).
+  - Messaging (Type 0x03): 03/01 ATAPI (0x366C); 03/02 SCSI (0x36D0); 03/03 Fibre Channel (0x36E8); 03/15 Fibre Channel Ex (0x36FC); 03/16 SAS Ex (0x3794); 03/17 NVMe (0x3904); 03/19 UFS (0x3978).
+- This table does not include every standard Messaging subtype (for example USB, SATA, iSCSI, IPv4/IPv6, USB Class/WWID, or URI). Therefore the text converter supports a selected subset, not arbitrary Device Path nodes.
+- Formatter behavior confirmed from code:
+  - PCI formatter 0x2F20 reads function/device bytes at node offsets +4/+5 and passes them to a PCI text template.
+  - PCCARD formatter 0x2F38 reads its function number at +4.
+  - Memory-Mapped formatter 0x2F4C passes memory type at +4, start address at +8, and end address at +0x10.
+  - ACPI HID formatter 0x32C8 decodes the HID/EISA ID and UID, selecting special textual templates for recognized HID values; ACPI HID-EX formatter 0x3378 handles its string-based HID/UID/CID fields; ACPI ADR formatter 0x35EC iterates and prints the ADR DWORD list.
+  - ATAPI formatter 0x366C formats its primary/secondary and master/slave flags plus LUN; SCSI formatter 0x36D0 prints target and LUN; Fibre Channel formatter 0x36E8 prints its 64-bit WWN and LUN.
+  - Fibre Channel Ex 0x36FC and SAS Ex 0x3794 render their fixed-size address/identifier byte arrays; NVMe 0x3904 renders Namespace ID and the 64-bit namespace identifier; UFS 0x3978 renders its two one-byte identifiers.
+- The full disassembly was already available at FW_DUMP/objdump-archive/audit-other/PsrSetup-full-disassembly-2026-12-29.txt; these findings were extracted from that committed artifact. No duplicate disassembly upload was necessary.

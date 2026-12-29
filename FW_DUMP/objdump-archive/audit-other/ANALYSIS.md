@@ -4203,3 +4203,32 @@ For each match, record the containing PE/TE image path and file offset, then map
 - None of these nine additional callsites uses WdtDxe/ASUS-wrapper EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
 - Across the ten inspected additional `CreateEventEx` candidates including `WdtDxe`, the only callsite in that target group remains `WdtDxe`; the other nine split into three `ReadyToBoot` registrations and six registrations for the unidentified `02CE...` group.
 - Evidence status: **Confirmed (static)** GUID bytes at each callsite's referenced PE data address and the lack of a target-group GUID at these nine callsites. This is not proof that no other module or indirect signaling path can signal an event in the target group.
+
+
+### Repository-wide raw GUID byte scan (2026-12-29)
+
+The uploaded output `touchpad/cmd-output.txt` records a byte-pattern scan over every extracted `body.bin` under the firmware extraction root, using the EFI in-memory byte sequences for:
+
+- ASUS/WdtDxe EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`;
+- unidentified EventGroup `02CE967A-DD7E-4FFC-9EE7-810CF0470880`;
+- standard `ReadyToBoot` EventGroup `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B`.
+
+Reported raw occurrence counts:
+- ASUS/WdtDxe EventGroup: **135**;
+- unidentified `02CE...` EventGroup: **185**;
+- `ReadyToBoot` EventGroup: **336**.
+
+These are raw byte-pattern counts across extracted bodies, not counts of distinct PE/TE images, CreateEventEx registrations, or runtime event handles. The extraction contains enclosing firmware-volume bodies, nested file bodies, and PE/TE image bodies; the same bytes can therefore appear in multiple layers or duplicated/backup firmware volumes. A hit alone does not establish that the GUID is used as a CreateEventEx EventGroup argument.
+
+The scan includes these direct contextual matches:
+- Main wrapper body: ASUS/WdtDxe EventGroup at offset `0x4B666C`; ReadyToBoot GUID at `0x4B665C`.
+- FSP-S and FSP-M bodies, including backup copies: ReadyToBoot GUID occurrences, consistent with the previously inspected FSP ReadyToBoot registration.
+- FSP-S nested `SaInitDxeFsp` image: ASUS/WdtDxe EventGroup bytes at offset `0x1020`; this is a raw presence match only, not yet a proven CreateEventEx callsite.
+- The nine additional, individually inspected CreateEventEx candidates are already classified in the preceding section: three use ReadyToBoot, six use the unidentified `02CE...` GUID, and none uses the ASUS/WdtDxe EventGroup.
+
+Evidence status:
+- **Confirmed (static):** the three exact byte patterns occur at the reported raw scan counts in the scanned `body.bin` corpus; the nine additional CreateEventEx callsites have the GUID mappings listed above.
+- **Unknown:** which of the other raw matches correspond to active EventGroup GUID references, whether any additional module registers with `2A571201-...`, and which event handle is signaled to trigger WdtDxe callback `0x5BC`.
+- **Not established:** that the raw occurrence counts represent registrations or that the SaInitDxeFsp hit participates in the WdtDxe teardown event.
+
+Next static step: inspect the `SaInitDxeFsp` hit at its callsite/data-reference level, then continue enumerating CreateEventEx callsites beyond the initial ten-object reconnaissance set. Do not treat raw GUID presence as registration evidence.

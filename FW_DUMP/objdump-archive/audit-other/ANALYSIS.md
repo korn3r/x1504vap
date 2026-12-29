@@ -650,3 +650,41 @@ This is static firmware behavior only. It does not prove variable writes, image 
 4. Identify callers/conditions of the lifecycle routine at `0x4B0F04).
 
 Do not infer the semantic names of either GUID or the two variables from their current code behavior alone.
+
+
+## Variable-name recovery and AllocatePool correction — 2026-12-29
+
+Follow-up data dump around `0x4B96C0) resolves both UTF-16 variable names used by the interface method at `0x4B935C`:
+
+- `0x4B96E4`: `FORCED_NETWORK_FLAG`
+- `0x4B970C`: `AUTOPILOT_MARKER`
+
+The method at `0x4B935C) passes these exact addresses as the variable-name arguments to two calls through Runtime Services `+0x58` (`SetVariable`). It constructs the same 16-byte GUID on the stack for both calls: `616E2EA6-AF89-7EB3-F2EF-4E47368A657B`.
+
+**Confirmed (static):** the firmware code conditionally attempts to write UEFI variables named `FORCED_NETWORK_FLAG` and `AUTOPILOT_MARKER`, both using Vendor GUID `616E2EA6-AF89-7EB3-F2EF-4E47368A657B`. The two call results are not propagated by this method, so successful writes are not established.
+
+### Correction: 0x4B9468 is AllocatePool, not FreePool
+
+The complete helper at `0x4B9468` calls through saved Boot Services pointer `0x4B97B4` at offset `+0x40), which is `AllocatePool`, not `FreePool`. It passes:
+- PoolType = 4;
+- AllocationSize = incoming RDX;
+- Buffer output = local stack slot at `[rsp+0x38]).
+
+It returns the allocated buffer pointer. In the GetVariable retry path at `0x4B94ED–0x4B9507`, an existing buffer is first released through Boot Services `FreePool` (`+0x48`), then this AllocatePool helper is called to obtain a replacement buffer. If allocation returns NULL, the caller returns `EFI_OUT_OF_RESOURCES` (`0x8000000000000009`).
+
+### Adjacent GUID-shaped data: do not conflate with SetVariable GUID
+
+The byte window also contains two GUID-shaped 16-byte values immediately before the strings:
+- at `0x4B96C4`: `7739F24C-93D7-11D4-9A3A-0090273FC14D`;
+- at `0x4B96D4`: `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+
+These values are adjacent to the names in the data image, but the shown SetVariable method constructs and passes a different GUID (`616E2EA6-AF89-7EB3-F2EF-4E47368A657B)) from stack immediates. Their role and whether either is used by the GetVariable path remain **Unknown** until the GetVariable caller and all references to these data addresses are traced.
+
+### Current unknowns and next static checks
+
+1. Trace callers of the GetVariable helper at `0x4B9494` to determine the variable name and GUID passed to it; do not assume it uses the SetVariable GUID.
+2. Trace references to the GUID-shaped data at `0x4B96C4` and `0x4B96D4`.
+3. Determine the source and semantics of the two status/guard globals tested by `0x4B935C` (`0x4B9794` and `0x4B976C`).
+4. Continue tracing the Device Path and LoadImage inputs separately.
+
+No runtime NVRAM write or EFI image launch has been demonstrated.

@@ -1062,3 +1062,38 @@ unknown.
 - The semantic meaning of the selector byte at source offset `+0x20`.
 - The meaning of the 0x31-byte record fields beyond the byte mapping
   established above.
+
+
+## Follow-up: distinguish the two inputs used by callback 0x2EE9 (2026-12-30)
+
+The callback at `0x2EE9` receives two distinct structures relevant to
+the metadata path; they must not be conflated.
+
+1. Its fourth stack argument is loaded into EDI at `0x2EFC`.
+   The callback later reads the 64-bit value at `[EDI+0x08]` /
+   `[EDI+0x0C]` and passes it to `0x14A61` at `0x2F40`–`0x2F49`.
+   The quotient-by-10 result is then passed to `0x5522`.
+2. Separately, `0x2E0F` receives the output-record pointer as its
+   second explicit argument. It reads another pointer from its fourth
+   stack argument (`[entry_ESP+0x10]` after accounting for its saved
+   ESI), then reads a nested pointer at `[that_pointer+0x04]`.
+   This is the source of the byte array and selector used to populate
+   output record offsets `+0x1F..+0x2A` and `+0x00/+0x04/+0x08`.
+
+The pointer used by `0x2E0F` is the saved incoming ESI value from
+`0x2EE9`'s prologue (the saved-register slot at caller stack offset
+`EBP-0x3C`), not EDI and not the 64-bit numeric field. The callback
+overwrites live ESI with the result of `0x3171` at `0x2F0B`, but the
+saved incoming ESI remains available in the inherited stack-argument
+slot consumed by `0x2E0F`.
+
+This establishes the dataflow separation:
+- EDI -> 64-bit numeric input -> divide by 10 -> `0x5522`;
+- saved incoming ESI -> nested metadata pointer -> byte/selector mapping
+  -> 0x31-byte record -> `0x5522`.
+
+The immediate producer of the incoming ESI context pointer and the
+producer/units of EDI's 64-bit field are still unknown. The callback
+registration table initialized around `0x2DD9`–`0x2E05` stores
+`0x2EE9` as one of several callback entry points; it does not by itself
+identify the runtime caller or prove the callback was exercised.

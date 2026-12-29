@@ -987,3 +987,43 @@ successful UEFI service call is established by these static references.
 Next inspection should include the complete basic blocks around
 `0x43D`, `0x84D`, and `0x35F9`, especially the subsequent call
 instructions and the function prologues/callers.
+
+
+### PlatformServiceRecord: ConfigurationTable lookup confirmed in code — 2026-12-29
+
+The surrounding disassembly resolves the role of the ConfigurationTable GUID
+reference at image RVA `0x3910`.
+
+Function `0x35C4`:
+
+- obtains the UEFI System Table pointer from the module's saved global at
+  `0x54B8`;
+- reads `NumberOfTableEntries` from SystemTable offset `+0x68`;
+- reads `ConfigurationTable` from SystemTable offset `+0x70`;
+- compares each 24-byte ConfigurationTable entry's first two QWORDs
+  against the 16-byte GUID at image offsets `0x3910` and `0x3918`;
+- on a match, reads the entry's `VendorTable` pointer at `+0x10`
+  and caches it at global `0x54D8`;
+- returns the cached/found pointer, or null if no match is found.
+
+The initializer at `0x41C` saves SystemTable fields:
+`[SystemTable+0x60]` at global `0x54C0`,
+`[SystemTable+0x58]` at `0x54C8`, and the SystemTable pointer at
+`0x54B8`, then calls `0x35C4`.
+
+At `0x43D`, the initializer passes the address of the second GUID
+(`0x39B0`, `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA)) to function
+`0x3630`. That function calls `0x35C4` and begins a record traversal.
+The complete loop and its exit behavior still need inspection before
+assigning the exact record semantics.
+
+**Confirmed (static code):** the module searches the UEFI System Table's
+ConfigurationTable for GUID `7739F24C-93D7-11D4-9A3A-0090273FC14D`
+and retrieves/caches the corresponding VendorTable pointer.
+
+**Observed:** the initializer then passes the PSR-specific GUID at
+`0x39B0` to a separate helper (`0x3630`) that starts by obtaining the
+VendorTable pointer.
+
+**Unknown:** exact VendorTable record schema, whether the helper returns
+a record payload or status, and whether the lookup succeeds at runtime.

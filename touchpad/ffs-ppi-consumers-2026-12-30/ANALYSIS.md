@@ -605,3 +605,64 @@ operations manage memory ranges and page-based boundaries.
 
 The earlier interface-layout section should therefore be read only as a
 structural slot match. It is not evidence that the interface is an FV PPI.
+
+
+## RstVmdPeim call-site correlation with IntelVTdDmarPei private interface (2026-12-30)
+
+The committed full disassemblies were compared directly:
+- Consumer: `RstVmdPeim.text.asm`, PE32 source SHA256
+  `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+- Provider: `IntelVTdDmarPei-full-disassembly.asm`, TE source SHA256
+  `ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848`.
+
+### Consumer-to-provider slot correlation
+
+| RstVmdPeim call site | Interface slot | Provider target | Correlated operation |
+|---|---:|---:|---|
+| `0x4CF2` | `+0x14` | `0xFFCA76E7` | Reserve/allocate a page-count-sized range; provider shifts the page count by 12, checks available space, updates the lower boundary, and writes the returned address through an output pointer. |
+| `0x4D62` | `+0x18` | `0xFFCA7728` | Conditional boundary update/release: provider compares the supplied address with the current boundary and, on equality, advances it by the supplied page count (shifted by 12). |
+| `0x4DB5` | `+0x0C` | `0xFFCA75CE` | Creates a 0x20-byte record beginning with ASCII signature `DMAP`; stores a type, base/range-related fields and returns the record pointer. |
+| `0x4DD7` | `+0x08` | `0xFFCA75B2` | Returns a status-like value derived from whether provider state field `[state+0x20]` is zero. RstVmdPeim calls it with the record's first DWORD and constants 1 and 0; its precise semantic name is unknown. |
+| `0x4E01` | `+0x10` | `0xFFCA767F` | Consumes a record pointer, optionally invokes the provider copy/initialization helper for record types 1 or 4, and restores the provider boundary when the record's end matches the current boundary. |
+
+The five indirect-call slots and their targets match exactly between the
+consumer's saved interface pointer at global RVA `0x19540` and the
+provider's interface table at VA `0xFFCA9080`.
+
+### Details and limits
+
+- At `RstVmdPeim` RVA `0x4C4E`, the consumer invokes the PEI service
+  table slot `[eax+0x20]` with GUID pointer RVA `0x1921C`, instance
+  zero, and an output-interface pointer. The relocated GUID bytes at that
+  target decode to `70B0AF26-F847-4BB6-AAB9-CDE84FC61431`.
+- The matching `IntelVTdDmarPei` InstallPpi descriptor points to the
+  interface at `0xFFCA9080`; its five method pointers are at offsets
+  `+0x08` through `+0x18), matching all consumer calls.
+- The provider's `+0x0C` method explicitly writes DWORD
+  `0x50414D44` (`DMAP`) at the start of the returned record.
+- The provider's `+0x14` method performs page-size arithmetic with
+  `page_count << 12`; `+0x18` performs the corresponding conditional
+  boundary movement. These are direct code observations, not names inferred
+  from slot numbers.
+- The consumer's call at `0x4DB5` checks a returned status and compares
+  a returned/updated value with its input before invoking the `+0x08)
+  method. Its call at `0x4E01` passes the record pointer to `+0x10).
+
+Evidence assessment:
+- **Confirmed:** RstVmdPeim locates the GUID
+  `70B0AF26-F847-4BB6-AAB9-CDE84FC61431` and calls all five slots of the
+  exact interface table published by IntelVTdDmarPei.
+- **Confirmed statically:** the provider's methods implement state checking,
+  DMAP record creation/processing, and page-based range-boundary management.
+- **Strongly supported:** IntelVTdDmarPei is the provider consumed by
+  RstVmdPeim, and the interface is a private DMA/memory-range management
+  PPI rather than `EFI_PEI_FIRMWARE_VOLUME_PPI`.
+- **Unknown:** formal method names, complete source-level prototypes,
+  meaning of all DMAP record fields, and the runtime success path on a
+  particular boot.
+- **Not established:** whether every call site is exercised in the shipped
+  firmware's normal boot path.
+
+This call-site comparison supersedes the earlier tentative FV-method mapping.
+The slot resemblance to an FV PPI was coincidental and must not be used as
+an interface identification.

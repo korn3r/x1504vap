@@ -338,3 +338,57 @@ The output-length header parsing matches the two-DWORD little-endian format alre
 - **Not established:** runtime success or which individual compressed sections are processed through this PPI on a particular boot.
 
 The prior evidence that the streams use an 8-byte length header is now connected directly to the DxeIpl PEI PPI implementation at the static-code level. This still does not identify the algorithm variant by itself.
+
+
+## DxeIpl decoder internals: bit reader, Huffman tables, and LZ-style matches
+
+Input: user-provided disassembly output committed as `touchpad/cmd-output.txt` and the uploaded `DxeIpl-xref-check.asm`. Relevant functions are in the DxeIpl image with .text VMA `0xFFA818F0`.
+
+### Corrected function roles
+
+The earlier description of `0xFFA83034` as a context initializer is superseded. Its body reads bits from the decoder context and refills its bit buffer from the input stream:
+- It takes the context in ECX and requested bit count in DX.
+- It shifts/combines the current bit-buffer fields at context offsets `+0x14` and `+0x18).
+- When required bits exceed the buffered count at `+0x10), it consumes bytes through the input pointer at context offset `+0x00), updates the input cursor at `+0x0C), and decrements the remaining compressed-byte count at `+0x20).
+- `0xFFA830EB` is a related bit-peek helper: it extracts the requested high-order bits and calls `0xFFA83034` to advance/refill the stream.
+
+Thus `0xFFA83034` is a bit-reader, not a context initializer.
+
+### Huffman table construction and symbol decoding
+
+`0xFFA83103` constructs a decoding table from code-length entries:
+- It counts code lengths in the range 0 through `0x10`; values greater than `0x10` branch to an error path.
+- It computes per-length starting/code values using shifts and cumulative counts.
+- It fills lookup-table entries based on those code lengths.
+- It checks a code-space consistency condition before completing the table.
+
+Related table-building functions:
+- `0xFFA8346D` reads/expands code-length descriptions into the table data at context-relative offsets `+0x1214) and `+0x3234), then calls `0xFFA83103` to build a table with a maximum code length of 8 for that table.
+- `0xFFA835AA` builds another decode table. It uses a 9-bit lookup and code-length data at `+0x1016), builds a table at `+0x1234), and calls `0xFFA83103` with a maximum code length of 12.
+- `0xFFA83724` obtains the next decoded symbol using the active lookup tables and the bit reader. It lazily initializes the relevant tables when the context's table-state fields indicate they are not ready.
+
+The table sizes and code-length handling provide direct evidence of Huffman decoding, rather than a generic entropy-decoding guess.
+
+### LZ-style output path
+
+The main loop at `0xFFA837DB`:
+- obtains a decoded symbol through `0xFFA83724`;
+- treats symbols below `0x100` as literal bytes and writes them to the output buffer;
+- treats symbols at or above `0x100` as match commands;
+- obtains a match distance through `0xFFA833FB`;
+- derives the match length from the decoded symbol and copies bytes from an earlier output position to the current output position.
+
+The match-copy loop is visible at `0xFFA83831–0xFFA8384B`: it reads from the output buffer at a prior offset and writes to the advancing output cursor, checking the output limit at context offset `+0x24). This is an LZ-style back-reference copy, including the byte-at-a-time behavior needed when the match source overlaps the destination.
+
+`0xFFA833FB` decodes a position/distance value using a position lookup table at context-relative offset `+0x3234), with additional bits read through the bit-reader helpers.
+
+### Evidence assessment
+
+- **Confirmed:** `0xFFA83034` reads/refills bits from the compressed input stream; it is not the context initializer.
+- **Confirmed:** `0xFFA83103` builds lookup tables from code lengths and performs code-space consistency checks.
+- **Confirmed:** the decode path distinguishes literal symbols from match symbols and emits back-references by copying from earlier output bytes.
+- **Confirmed:** the position/distance path is separately decoded through `0xFFA833FB` and a position table.
+- **Strongly supported:** this implementation is a Huffman + LZ-style decompressor, consistent with the EFI/Tiano compression family used for EFI compression sections.
+- **Not established:** the exact variant (EFI 1.1 versus a specific Tiano implementation revision), the complete equivalence to a named reference implementation, or the exact semantics of every context field. Do not assign an exact algorithm label from these structural features alone.
+
+This supersedes the earlier provisional statement that `0xFFA83034` initializes the context and `0xFFA837DB` was only suspected to be the decode core. The current trace establishes `0xFFA837DB` as the main symbol/output loop and identifies the Huffman and LZ-style components around it.

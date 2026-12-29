@@ -616,3 +616,17 @@ Repository cross-references:
 **Confirmed:** the notification GUID at RomLayoutDxe RVA 0xB08 is gBdsConnectDriversProtocolGuid; the registered notify callback is 0x7BC; that callback scans ROML entries selected by DWORD5 bit 0x10 and uses the same ProcessFirmwareVolume path.
 
 **Unknown:** which DXE image installs gBdsConnectDriversProtocolGuid in this firmware, and whether the notify event fires on the observed machine.
+
+### AmtLockPbtn independently registers for the same BDS notification
+
+The AmtLockPbtn image (SHA-256 54c6939b78fb8ef0cef7e558d481a376591bf0b16e7dce981bcb557de7c3583c) contains an active reference to the same GUID, not merely an unreferenced data occurrence:
+
+- At RVA 0x765–0x781, it creates an event with NotifyFunction at RVA 0xF48.
+- It then calls BootServices->RegisterProtocolNotify at slot +0xA8 with GUID pointer RVA 0xE40 and the created event.
+- The 16 bytes at RVA 0xE40 decode to 3AA83745-9454-4F7A-A7C0-90DBD02FAB8E (gBdsConnectDriversProtocolGuid).
+
+Thus both RomLayoutDxe and AmtLockPbtn register event notifications for gBdsConnectDriversProtocolGuid. This supports the interpretation that the GUID is a shared BDS-phase notification point used by multiple drivers. AmtLockPbtn's callback body at 0xF48 should be analyzed separately to establish its reaction.
+
+**Confirmed:** AmtLockPbtn registers a protocol-notify event for gBdsConnectDriversProtocolGuid; this is an independent active use of the GUID.
+
+**Not established:** whether AmtLockPbtn or another image installs the protocol. Registration by a consumer does not identify the provider.

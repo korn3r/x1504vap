@@ -7595,3 +7595,26 @@ arrays; the identity of GUID `0x12C70`; the consumers of protocol interface
 `0x130B0`; and whether the record-79-derived arrays are included in this
 particular aggregation instance. The static code path alone does not prove
 that the xHCI descriptor is selected at runtime.
+
+
+### Decode of PciBus's separately installed protocol GUID — 2026-12-29
+
+The PciBus disassembly data bytes at RVA/raw offset `0x12C70` are:
+
+```
+9d 00 2a f4 7f 97 08 4f 94 40 bc a5 a3 be d9 af
+```
+
+Interpreted as an EFI_GUID (little-endian first three fields), this is
+`F42A009D-977F-4F08-9440-BCA5A3BED9AF`.
+
+This is the GUID passed as the protocol GUID argument to Boot Services
+InstallProtocolInterface at PciBus RVA `0xB1FA`; the interface pointer is
+RVA `0x130B0` and the handle storage is RVA `0x130F0`.
+
+**Confirmed:** the separately installed protocol GUID is
+`F42A009D-977F-4F08-9440-BCA5A3BED9AF` based on the 16 bytes at RVA
+`0x12C70`.
+
+**Unknown:** protocol name, provider/consumer modules outside PciBus, and
+whether the published interface exposes the aggregate buffers directly.

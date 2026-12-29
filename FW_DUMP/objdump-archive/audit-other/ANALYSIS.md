@@ -4893,3 +4893,40 @@ Slot +0x88 handlers also perform structured state updates:
 **Confirmed:** all four class records contain distinct implementations for these two dispatch slots; the routines manipulate device descriptors, nested runtime structures, controller state, and in one case perform direct port I/O. The class index is a four-way dispatch key, not yet a named USB device class.
 
 **Not established:** names for class indices 0–3; the semantic names of slots +0x10 and +0x88; whether the routines correspond to keyboard, pointer, touchpad, or other USB functions; and whether any of these operations are reached by the AMTLockUsbKBD EventGroup callback. The class-3 descriptor values and class-2 configuration changes require tracing their callers and surrounding descriptor construction before assigning protocol-level meaning.
+
+
+### UsbRtSmm: explicit device-type values and class-dispatch consumers (2026-12-29)
+
+Source report: `touchpad/usb-rt-smm-device-class-analysis-2026-12-29/`. Source PE SHA-256: `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+The class-index formula is used repeatedly on byte `[device+1]`:
+
+`index = (([device+1] - 0x10) >> 4) & 3`, with record stride `0xC8`.
+
+Two independent routines explicitly branch on the four accepted type-byte values:
+- At RVA `0x1C978–0x1C989`, compares `[device+1]` against `0x10`, `0x20`, `0x30`, and `0x40`; other values take the unsupported/default path.
+- At RVA `0x1CF70–0x1CF81`, repeats the same four-way dispatch after checking device flags at `[device+0x58]`.
+
+This confirms the four dispatch indices correspond to encoded type-byte values:
+| Index | Device type byte |
+|---:|---:|
+| 0 | 0x10 |
+| 1 | 0x20 |
+| 2 | 0x30 |
+| 3 | 0x40 |
+
+Additional class dispatch consumers:
+- RVA `0x2C88–0x2CC4`: computes the class index, selects a per-class callback-table entry using the byte at `[record+1]`, and invokes helper `0x2AE0`; stores the returned value at `[record+0x10]`.
+- RVA `0x3069–0x3097`: selects per-class slot `+0xC0).
+- RVA `0x316D–0x319C`: selects per-class slot `+0x38).
+- RVA `0x31FC–0x322C`: selects per-class slot `+0x40).
+- RVA `0x32E6–0x3312`: selects per-class slot `+0x48).
+- RVA `0x343D–0x346C`: selects per-class slot `+0xA8).
+- RVA `0x4D42–0x4D6E`: selects per-class slot `+0x90).
+- RVA `0x4E46–0x4E72`: selects per-class slot `+0x88).
+
+Observed device-type field writes include RVA `0x1B7DC–0x1B7DF`, which copies a byte from a stack-local field into `[record+1]`; the supplied output does not by itself identify the origin or semantic name of that source byte. Other nearby code copies several related descriptor fields into the same record.
+
+**Confirmed:** UsbRtSmm uses four explicit device-type values `0x10/0x20/0x30/0x40`, maps them to four 0xC8-byte dispatch records, and has multiple independent consumers of different slots in those records.
+
+**Not established:** semantic names for the four type values; whether they map to USB interface classes, controller families, or internal ASUS device categories; and whether any one category is the touchpad. The type-byte copy at `0x1B7DF` is not sufficient to name the source field without tracing the caller and stack construction.

@@ -1707,3 +1707,66 @@ Accordingly, the PE-image offsets listed above are **candidate raw
 matches only**. They must not be used to assign consumer/provider
 roles until a data reference or call-site argument is traced. The
 DXE Dependency Section hits remain the reliable consumer evidence.
+
+
+### DEPEX opcode decoding: shared PCD dependency — 2026-12-29
+
+Input: `touchpad/platformservicerecord-depex-context-2026-12-29.txt`.
+
+The DXE dependency-section bytes use the standard dependency-expression
+opcodes visible in these entries: `0x02 = PUSH`, `0x03 = AND`,
+and `0x08 = END`. The 36-byte expressions can be decoded completely:
+
+```
+02 80 C8 7B 3C F8 41 69 48 AE FC 87 0A 3E D2 82 99
+02 F6 F0 A3 13 4A 26 F0 3E F2 E0 DE C5 12 34 2F 34
+03 08
+```
+
+This evaluates to:
+
+```
+PUSH 3C7BC880-41F8-4869-AEFC-870A3ED28299
+PUSH 13A3F0F6-264A-3EF0-F2E0-DEC512342F34
+AND
+END
+```
+
+The second GUID is the PI `EFI_PCD_PROTOCOL` GUID
+(`13A3F0F6-264A-3EF0-F2E0-DEC512342F34`). Its provider is already
+confirmed elsewhere in this repository: `PcdDxe` installs both
+`EFI_PCD_PROTOCOL` and the native `PCD_PROTOCOL`
+(`11B34006-D85B-4D0A-A290-D5A571310EF7`); see
+`touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md`.
+
+The complete 36-byte expression above is present in the dependency
+sections for:
+
+- `PlatformServiceRecord`
+- `AmtInitDxe`
+- `Mebx`
+- `WifiProfileSync`
+- `MultiPdtDxe`
+- `MeFwUpdLcl`
+
+**Confirmed:** these six modules require both the custom protocol
+`3C7BC880-41F8-4869-AEFC-870A3ED28299` and
+`EFI_PCD_PROTOCOL` before their DXE dependency expression is
+satisfied. This does not imply they all call the PCD interface; DEPEX
+proves a dispatch dependency, not code-level use.
+
+The other context records are truncated windows around the target GUID,
+not complete dependency expressions. Their additional PUSH operands
+must not yet be fully decoded from this context-only report.
+
+### Implications for provider search
+
+- `PcdDxe` is a confirmed provider for the shared PCD dependency.
+- The target custom protocol remains a separate dependency and its
+  provider remains unidentified.
+- Since `PlatformServiceRecord` itself requires both interfaces,
+  `PcdDxe` availability is a prerequisite but does not identify the
+  custom protocol producer.
+- Next provider search should focus on DXE modules that install
+  `3C7BC880-41F8-4869-AEFC-870A3ED28299`, rather than treating every
+  dependent module as a candidate producer.

@@ -3370,3 +3370,19 @@ The full disassemblies establish the cross-module argument flow more precisely.
   - `0x1773` at callsites `0x136C` and `0x1123`'s later loop path, after the per-entry IFR `REF` records have been generated (the loop's final update also uses `0x1773`).
 - `0x5054` passes its saved R8 WORD as the FormId argument (RDX) to `0x4D90`. `0x4D90` checks that FormId against offset +2 of either a `FORM` (0x01) or `FORM_MAP` (0x5D) opcode, within the targeted FormSet GUID. Thus the patcher is explicitly called for FormId 0x1772 and FormId 0x1773, not merely for an unspecified form.
 - The observed order suggests 0x1772 is a separate earlier form update and 0x1773 is the form receiving the dynamic per-device entries. This association is an inference from call order and the list-building loop; the exact displayed form titles should be confirmed by resolving the HII string tokens/template bytes.
+
+
+**Correction: PsrSetup protocol installation ABI and static HII package inputs (2026-12-29)**
+- Re-reading the complete 0x1510 disassembly resolves the earlier uncertainty about InstallMultipleProtocolInterfaces at 0x159F. Under the x64 UEFI ABI, the call arguments are:
+  - RCX = &local_handle ([rsp+0x40]);
+  - RDX = GUID at 0x5370, EFI_DEVICE_PATH_PROTOCOL_GUID;
+  - R8 = 0x5C08, the Device Path interface pointer;
+  - R9 = GUID at 0x53F0, EFI_HII_CONFIG_ACCESS_PROTOCOL_GUID;
+  - fifth argument at [rsp+0x20] = 0x87C0, the HII Config Access interface pointer;
+  - sixth argument at [rsp+0x28] = NULL terminator.
+- The bytes at 0x5C08 are a valid vendor Device Path node: Type 0x01 (Hardware), SubType 0x04 (Vendor), Length 0x0014, followed by GUID 23148E5F-F63F-403C-A600-032528040975, then an End Entire node 7F FF 04 00. This is a Device Path interface, not an IFR template or function table.
+- The HII Config Access interface is at global data 0x87C0. Function 0x1510 stores callback pointers 0x14C4, 0x14E8, and 0x0AF4 at globals 0x87C0, 0x87C8, and 0x87D0, respectively. This matches the three callback slots in EFI_HII_CONFIG_ACCESS_PROTOCOL (ExtractConfig, RouteConfig, Callback) by ABI position; callback semantics still need to be verified individually.
+- The call to 0x4ADC is separate from protocol installation. Its arguments are RCX=0x5C20 (the package-list GUID), RDX=the newly installed driver handle, R8=0x5420 (first length-prefixed package block), and R9=0x5C30 (second length-prefixed package block); a NULL stack argument terminates the package-block pointer list.
+- Helper 0x4ADC computes the combined HII package-list size from the two blocks, allocates a new buffer, copies the 16-byte GUID from 0x5C20, writes the computed total length at output offset +0x10, appends each package block's bytes after its 4-byte length prefix, and calls HII Database NewPackageList (+0x00) with the driver handle. The package-list GUID therefore equals the vendor GUID used in the Device Path node and the FormSet GUID matched by 0x4D90; these are distinct roles for the same GUID value.
+- The first block at 0x5420 has a 32-bit length prefix of 7. The second block at 0x5C30 has a 32-bit length prefix of 0x263 and contains the static FormSet/IFR data beginning at 0x5C34. The helper treats both as opaque length-prefixed package blocks; do not assign their package types or interpret their first bytes as individual IFR opcodes until the 4-byte block framing and package contents are parsed independently.
+- This resolves the prior open question: 0x5C08 is the Device Path interface, 0x87C0 is the HII Config Access interface, and 0x5C20/0x5420/0x5C30 are the separate HII package-list construction inputs.

@@ -4990,3 +4990,20 @@ Routine `0x1A67C` consumes the resulting input structure. It first offers the ob
 **Confirmed:** `0x1A4A0` is a record-stream parser with a 4-way indirect handler table at `0x1E710`; `0x1A67C` is a later structured-entry dispatcher which can call `0x1B530`. This provides a concrete upstream parsing layer for the record consumed by the previously documented parser.
 
 **Unknown:** meanings of the stream header fields, the four table handlers, the input stream's producer and external format, and whether the stream is a standard USB descriptor/configuration stream. Do not assign USB/HID class semantics to the header bits or metadata IDs without decoding the handlers and their callers.
+
+
+### UsbRtSmm: static stream-parser dispatch table recovered (2026-12-29)
+
+Corrected file-offset mapping: `.data` has RVA/VMA `0x1E000` and raw file offset `0x1D200`. Therefore dispatch-table RVA `0x1E710` is at file offset `0x1D910`; the earlier `xxd -s 0x1E710` dump did not address this RVA.
+
+The corrected 0x40-byte dump at file offset `0x1D910` shows four qword entries:
+- index 0: `0x1A0D4`
+- index 1: `0x1A2E0`
+- index 2: `0x1A39C`
+- index 3: `0x4EA4`
+
+Routine `0x1A4A0` derives the index from header bits 2–3 and invokes `[0x1E710 + index*8]`. Thus the stream parser has three nontrivial static handlers and one shared stub (`0x4EA4`, `xor eax,eax; ret`). The earlier interpretation that the table might be dynamically populated is not supported by this corrected dump.
+
+The adjacent area at RVA `0x1E730` contains byte data, not a second qword handler table. Its semantics remain unknown; do not infer strings or character encoding from the raw appearance.
+
+**Next analysis target:** disassemble handlers `0x1A0D4`, `0x1A2E0`, and `0x1A39C` in full to identify which input fields they decode and how they populate the structure later consumed by `0x1A67C`/`0x1B530`.

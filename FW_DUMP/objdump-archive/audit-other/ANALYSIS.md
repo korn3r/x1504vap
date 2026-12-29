@@ -2838,3 +2838,61 @@ protocols, not additional PSR/HECI interfaces.
   0x7E40 and the HECI-backed payload transport provided by HeciInit.
 - **Unknown:** the exact HII form package contents, token meanings, and
   which user-visible setup options are represented by the generated data.
+
+
+#### PsrSetup HII string resources and package-list construction — 2026-12-29
+
+The new byte dump clarifies the data around 0x5EA0 and corrects the
+interpretation of 0x7E00.
+
+**HII string resources at 0x5EA0**
+The image contains UTF-16LE strings including:
+- `Not Started`, `Started`, `Stopped`, `Unknown`;
+- `Log Started`, `Log Ended`, `Log Full`;
+- `Replay Protection Infrastructure Failure`;
+- `Log Missing`, `Log Integrity Compromised`;
+- `PRTC Reset`, `Log in Recovery State`;
+- `DAM State Entered`, `Unlocked State Entered`;
+- `PSR SVN Incremented`, `Chassis Intrusion Detected`,
+  `Unknown Event`;
+- `Export File Success`, `Export File Fail.`, `Cannot Find The USB`,
+  and `To Be Defined`.
+
+**Confirmed:** these are embedded UTF-16LE resources in PsrSetup. Their
+wording indicates that the module has HII-visible strings for PSR status,
+log/event reporting, recovery/security-related states, and export outcomes.
+**Not established:** the presence of a string does not prove that the
+corresponding event occurred at runtime or that every string is reachable
+on this platform.
+
+**Correction: data at 0x7E00**
+- The bytes at 0x7E00 begin with the NUL-terminated ASCII string
+  `x-UEFI`, followed by binary data.
+- Helper 0x493C scans this initial string to obtain its length and compares
+  semicolon-separated input tokens against the string at 0x7E00.
+- The previous description of 0x7E00 as a general token table was
+  unsupported. The visible bytes establish a language identifier, not a
+  list of multiple token strings. The role of the following binary fields
+  and the exact behavior of the parser remain unresolved.
+
+**HII Database NewPackageList path — helper 0x4ADC**
+- The helper constructs an aggregate buffer with a 16-byte package-list
+  header, followed by copied package data from a caller-supplied list.
+- It computes the total package-list size, allocates the combined buffer,
+  copies the header and package payload blocks, and writes the total size
+  into the package-list header.
+- It then calls the HII Database interface cached at global 0x8798 through
+  method +0x00, passing the assembled package list, a caller-provided
+  driver handle, and an output package-list handle.
+- **Confirmed:** this is the HII Database Protocol NewPackageList operation
+  (method +0x00), not merely a generic buffer export. The helper assembles
+  and registers a HII package list.
+- The exact contents and origins of each package block still need to be
+  mapped to their callers.
+
+**Current interpretation**
+PsrSetup contains explicit HII resources for PSR logging/event states and
+uses HII Database package-list registration. This strengthens the
+interpretation that it exposes PSR status and event information through a
+firmware setup/HII interface. It does not by itself establish the exact
+form layout, event source, or runtime event history.

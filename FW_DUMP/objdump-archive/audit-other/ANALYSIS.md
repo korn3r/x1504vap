@@ -6324,3 +6324,17 @@ Registration: `CreateEventEx` at RVA `0x1C23`, target GUID RVA `0xEA20`, callbac
 **Confirmed:** the target EventGroup callback is a substantial global-state/controller initialization or reconfiguration path; it does not appear to use the incoming EFI event handle or notify context in its initial argument setup.
 
 **Unknown:** meanings of absolute WORD `0x40E`, global objects and per-object flags; exact semantics of Boot Services slots used in the callback; whether the callback's operations specifically concern USB keyboard, mouse, touchpad, or another controller; and whether its invocation is correlated with the observed Windows touchpad toggle.
+
+
+#### Uhcd EventGroup callback: identify the Boot Services handle-enumeration sequence
+
+Further decoding of callback `0x26CC` at RVA `0x27E3`–`0x2882`:
+
+- Boot Services slot `+0x138` is `LocateHandleBuffer`. The call uses SearchType `2` (ByProtocol), GUID RVA `0xEA70`, SearchKey=NULL, and output slots at local `RBP+0x30` (handle count) and `RBP+0x38` (handle array).
+- For each returned handle, callback calls Boot Services slot `+0x110` (`DisconnectController`) with the handle and NULL controller/driver image handles.
+- It then releases the handle array through Boot Services slot `+0x48` (`FreePool`).
+- The callback later calls Boot Services slot `+0x168` (`SetMem`) with destination global `0x103E8`, fill value R14 (initialized to `0x1F`), and length zero as passed in R8. This is a separate state update; exact structure semantics remain unknown.
+
+**Confirmed:** this callback enumerates all handles exposing the protocol GUID at RVA `0xEA70` and attempts to disconnect each with NULL controller and driver-image arguments.
+
+**Next identification target:** decode the 16 bytes at RVA `0xEA70` from the Uhcd PE image and search for that GUID across extracted firmware images. A GUID byte occurrence alone is not provider proof; inspect InstallProtocolInterface/InstallMultipleProtocolInterfaces and LocateProtocol/LocateHandleBuffer callsites to classify providers and consumers.

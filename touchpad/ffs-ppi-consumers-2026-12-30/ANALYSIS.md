@@ -1567,3 +1567,15 @@ The GUID at `0xFFBCE710` decodes from `.data` as `6DADF1D1-D4CC-4910-BB6E-82B1FD
 - **Confirmed:** the target HOB payload length is `0x20`; when the source count is at least 2, the routine copies one 0x20-byte record selected by the formula above into it.
 - **Confirmed:** the path uses PEI Services `CreateHob()` at slot `+0x34); this is producer evidence, not merely raw GUID presence or a HOB-list search.
 - **Unknown:** the semantic layout of the 0x20-byte payload and the exact meaning of its source record. The consumer-side 0x18-byte record-array interpretation must not automatically be projected onto this payload without tracing the upstream source structure.
+
+
+## Source HOB GUID identification and MsegSmramPeim cross-check (2026-12-30)
+
+- Source GUID used by SiInitPreMemFsp at VA 0xFFBCE710 is 6DADF1D1-D4CC-4910-BB6E-82B1FD80FF3D.
+- Public EDK2 GUID catalog identifies it as EfiSmmPeiSmramMemoryReserve (standard SMM/SMRAM reservation HOB GUID), not a newly invented platform GUID.
+- Firmware module MsegSmramPeim also embeds the same GUID at its TE image VA 0x650 (file offset 0x4D0 in the TE body; .data section RVA/VA mapping from the object manifest).
+- In MsegSmramPeim, helper 0x4AF obtains the HOB list through 0x463 / PEI Services slot +0x30, walks HOBs, and compares each type-4 HOB GUID at HOB+0x08 against the 16-byte GUID at 0x650 using helper 0x5F4.
+- The processing path at 0x34A first calls this finder and then uses the returned HOB payload. It subsequently calls GUID-HOB construction helper 0x51A with the same GUID pointer 0x650, creating a derived/rebuilt HOB. Therefore this module is confirmed as a consumer and re-publisher/transformer of the standard SMRAM-reservation HOB; it is not evidence of the original producer.
+- The module is in FV_BB_AFTER_MEMORY_WRAPPER, path ending MsegSmramPeim/1 TE image section/body.bin, SHA-256 a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49.
+- The repository also contains a SmmAccess module, but it is a DXE image in FV_MAIN_WRAPPER; its name alone does not establish it as the PEI producer.
+- The original producer of EfiSmmPeiSmramMemoryReserve remains Unknown. Next step is a raw GUID scan across all extracted PE32/TE executable image bodies (including compressed/unc_data outputs) and then inspection of code references / CreateHob paths in any additional hits. Do not equate the first known consumer with the producer.

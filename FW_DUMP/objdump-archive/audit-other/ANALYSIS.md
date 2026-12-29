@@ -1770,3 +1770,42 @@ must not yet be fully decoded from this context-only report.
 - Next provider search should focus on DXE modules that install
   `3C7BC880-41F8-4869-AEFC-870A3ED28299`, rather than treating every
   dependent module as a candidate producer.
+
+
+### Identification of the shared second DXE dependency as PCD
+
+The GUID paired with the custom protocol in the complete 36-byte
+DEPEX expressions is not another unknown vendor GUID:
+`13A3F0F6-264A-3EF0-F2E0-DEC512342F34` is the PI
+`EFI_PCD_PROTOCOL` GUID.
+
+This is independently corroborated by the existing firmware analysis:
+`PcdDxe` installs `EFI_PCD_PROTOCOL` and native `PCD_PROTOCOL`
+(`11B34006-D85B-4D0A-A290-D5A571310EF7`) through
+`InstallMultipleProtocolInterfaces`. See
+`touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md`.
+
+**Confirmed:** the exact 36-byte DEPEX expression for
+`PlatformServiceRecord`, `AmtInitDxe`, `Mebx`,
+`WifiProfileSync`, `MultiPdtDxe`, and `MeFwUpdLcl` is:
+
+```
+PUSH 3C7BC880-41F8-4869-AEFC-870A3ED28299
+PUSH 13A3F0F6-264A-3EF0-F2E0-DEC512342F34
+AND
+END
+```
+
+Thus these six modules require both the custom protocol and
+`EFI_PCD_PROTOCOL` for their DXE dependency expressions to evaluate
+true. This is a dispatch prerequisite; it does not prove that each
+module calls the PCD interface.
+
+For the other modules in the 16-module list, the uploaded report only
+contains a bounded context window around the target GUID. Their full
+DEPEX expressions and all additional operands remain to be decoded.
+
+**Provider-search consequence:** `PcdDxe` is already a confirmed
+provider for the PCD prerequisite. It is not thereby the provider of
+the separate custom protocol `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+The custom protocol producer remains unidentified.

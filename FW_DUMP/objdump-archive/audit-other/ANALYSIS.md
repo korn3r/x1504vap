@@ -2439,3 +2439,26 @@ The GUID xrefs previously classified as data are referenced by executable instru
 **Confirmed:** PsrSetup and BDS are actual consumers at least at the protocol-discovery level; they explicitly request the PSR interface through LocateProtocol. This is stronger than the PsrSetup DEPEX dependency and raw GUID presence.
 
 **Still unknown:** the method slots invoked on the returned interface and the semantics of those calls. Inspect the continuations after each successful LocateProtocol, especially PsrSetup 0x337–0x360, 0x18F6 onward, and BDS 0xB09C onward. Do not infer use of the PSR methods solely from the successful LocateProtocol call.
+
+
+#### PSR consumer method dispatch: PsrSetup payload read and BDS query — 2026-12-29
+
+The consumer continuations identify actual PSR interface methods:
+
+**PsrSetup payload read**
+- The first PSR `LocateProtocol` at 0x319 succeeds and immediately calls internal routine 0x1510. The routine's role is not yet fully decoded.
+- A second PSR `LocateProtocol` at 0x18DC succeeds; interface pointer is loaded from `[rsp+0x58]` at 0x192D.
+- At 0x193B, PsrSetup invokes `call [rax+0x08]` with RCX=interface pointer, RDX=0x1884, R8=allocated buffer (RBX). This is PSR interface method +0x08, whose provider implementation is function 0x520.
+- After the call, PsrSetup copies multiple ranges from the returned payload buffer into its own structure at RDI (e.g. source RBX+0x04 to destination RDI+0x00 for 2 bytes; RBX+0x06 to RDI+0x02 for 2 bytes; RBX+0x08 to RDI+0x04 for 0x10 bytes; and begins another copy from RBX+0x18 to RDI+0x14). The complete field mapping requires the rest of the function.
+- **Confirmed:** PsrSetup retrieves the 0x1884-byte PlatformServiceRecord payload through the public PSR protocol method +0x08.
+
+**BDS PSR query**
+- BDS calls PSR `LocateProtocol` at 0xB083; after successful status check it loads the interface pointer from `[rsp+0x50]` and calls `[rax+0x18]` at 0xB0AE with RCX=interface pointer. This is PSR method +0x18, provider function 0x908.
+- The +0x18 implementation was previously traced to a small HECI-backed command/query using request code 0x14 and the HECI protocol GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+- **Confirmed:** BDS invokes the PSR +0x18 query method. It does not call PSR +0x08 or +0x10 in the shown sequence.
+
+**Separate protocol in BDS**
+- After the PSR query, BDS checks a local byte against 4 and, on that branch, locates a different protocol using GUID at 0x13F80.
+- The subsequent calls at 0xB113 (`[rax+0x08]`) and 0xB13D (`[rax+0x10]`) use the interface returned by that second LocateProtocol, not the PSR interface. They must not be attributed to PSR payload retrieval or PSR file export.
+
+**Unknown:** whether any consumer invokes PSR method +0x10 (file export). The BDS sequence shown does not. Continue by decoding PsrSetup routine 0x1510 and the rest of its payload parsing after 0x19AF, and by searching other PSR GUID xrefs/consumers for calls through interface offset +0x10.

@@ -1,0 +1,27 @@
+IMAGE=PeiCore
+SOURCE=/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/2 PeiCore/0 TE image section/body.bin
+2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db  /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/2 PeiCore/0 TE image section/body.bin
+
+=== TE HEADER ===
+00000000: 56 5a 4c 01 03 0b a8 01 b9 03 00 00 20 02 00 00  VZL......... ...
+00000010: 7c 0b b3 ff 00 00 00 00 00 59 00 00 4c 01 00 00  |........Y..L...
+00000020: 50 58 00 00 1c 00 00 00 2e 74 65 78 74 00 00 00  PX.......text...
+00000030: 1c 53 00 00 20 02 00 00 20 53 00 00 20 02 00 00  .S.. ... S.. ...
+
+=== GUID AREA ===
+00005380: 00 e8 45 f8 ff ff 83 c4 04 89 43 60 83 63 64 00  ..E.......C`.cd.
+00005390: 8b 44 24 1c 5f 5e 5d 5b 81 c4 8c 00 00 00 c3 55  .D$._^][.......U
+000053a0: 8b ec 8b 4d 10 8b 45 0c 33 d2 f7 f1 50 8b 45 08  ...M..E.3...P.E.
+000053b0: f7 f1 8b 4d 14 e3 02 89 11 5a 5d c3 00 00 00 00  ...M.....Z].....
+000053c0: bd 84 59 33 05 e8 9a 40 b8 f8 d2 7e ce 5f f7 a6  ..Y3...@...~._..
+000053d0: 20 af bd 3e 67 66 d8 40 b4 ee f5 99 9a c1 b7 1f   ..>gf.@........
+000053e0: 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd  '..N.@.B.}R{....
+000053f0: 58 8d 39 ef fd 9d 03 41 bf 94 78 c6 f4 fe 71 2f  X.9....A..x...q/
+00005400: e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7  ..6...jG.uiZ.v..
+00005410: 7a c0 73 54 cb 3d ca 4d bd 6f 1e 96 89 e7 34 9a  z.sT.=.M.o....4.
+00005420: 4b a2 7c ea d5 de ad 4d a3 89 bf 82 7e 8f 9b 38  K.|....M....~..8
+00005430: d3 32 98 22 30 7a 36 4b b8 27 f4 0c b7 d4 54 36  .2."0z6K.'....T6
+00005440: 3c 68 ab ce 56 ec 2d 4a a9 06 40 53 fa 4e 9c 16  <h..V.-J..@S.N..
+00005450: a9 3a e2 db 45 a3 97 4b 85 b6 b2 26 f1 61 73 89  .:..E..K...&.as.
+00005460: 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31  ]...H.7D.......1
+00005470: ae 8e 88 52 10 5b d0 47 a8 7f b8 22 ab a0 ca f4  ...R.[.G..."....

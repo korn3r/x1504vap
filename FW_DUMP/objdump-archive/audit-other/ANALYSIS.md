@@ -3784,3 +3784,32 @@ Evidence labels:
 Evidence labels:
 - **Confirmed (static):** MMIO base fallback, helper calculations, register offsets, transfer helper call graph, chunk loop, byte-count update, retry count in the `0x718` path, and the explicit event-close call.
 - **Inferred:** `0x1D04` / `0x1944` implement an MMIO-backed HECI message-transfer path. The exact HECI header interpretation, command `0x07` meaning, and relation to the main-wrapper PSR transport remain unknown.
+
+
+### HECI transfer routine and command-0x07 call-site refinement
+
+The following details are based on the complete x64 disassembly, especially `0x16C4`, `0x1944`, `0x1AA4`, `0x1D04`, and the caller at `0x718`. They refine the earlier description without assigning undocumented protocol names.
+
+#### Transfer stages and buffer accounting
+
+- `0x1D04` calls `0x1AA4` first. Only if that succeeds does it call `0x1944`; errors from either stage are returned and reported through helper `0xC18`.
+- `0x1AA4` obtains device state via `0x1610`, checks state through `0x1204`, and calls `0x144C` with the request pointer and the fifth stack argument. In the command-`0x07` call site, that fifth argument is exactly `7`.
+- `0x144C` reads a dword from the supplied request pointer and applies a set of value/selector-dependent checks. This is a pre-transfer filter/validation path; it does not itself perform the MMIO transfer.
+- `0x1944` reads the initial dword at its `R9` argument as a byte-count/capacity value, preserves the `R8` buffer pointer, and repeatedly calls `0x16C4`. It updates the dword at `R9` with the accumulated byte count. The caller therefore supplies a mutable count field rather than a plain scalar length.
+- `0x16C4` is the lower-level transfer loop. It checks the HECI register state, derives the available DWORD count from fields in the register value at context offset `+0x0C`, waits/polls when no room is available, and writes DWORDs from the caller buffer through the MMIO helpers. It advances the source pointer and decrements the remaining byte count in DWORD-sized chunks. The routine also updates a returned count field and checks completion/status bits before returning.
+- The polling helpers use the MMIO base cached at global `0x2270`, with fallback `0xFED00000`. Helper `0x1E78` computes a register address from the dword at base + `0xF0`; helper `0x1EB4` tests whether an address/range is within the reported bound. The actual register-field meanings are not decoded by this analysis.
+- The status path at `0x1610` reads `0xB0002`, rejects `0xFFFF`, reads `0xB0010`, conditionally reads `0xB0014`, and writes `0xB0004`. Keep these as observed register offsets; do not infer named HECI bitfields solely from the constants.
+
+#### Command-`0x07` caller at `0x718`
+
+- The caller initializes a dword at local offset `[RBP+0x77]` to `0x00000CFF`.
+- It initializes a dword at `[RBP+0x67]` to `8`, passes the address of that field in `R9`, passes the address of `[RBP+0x77]` in `RDX`, and places the fifth stack argument `7` before calling `0x1D04`.
+- On the success path, it reads a dword from `[RBP+0x7B]` into `ESI`. This is immediately after the initialized `0xCFF` dword in the local layout.
+- On failure, it retries the operation up to three total attempts. The caller then continues with additional register/status handling and a second `0x1D04` call using a different local layout and fifth argument zero.
+- **Important unresolved ABI/data-flow point:** the value of `R8` at this internal call is not initialized in the immediately preceding instructions. The lower-level transfer routine treats `R8` as its source-buffer pointer. The caller's full register provenance must be traced before assigning the actual payload buffer or concluding that the local `0xCFF` dword is the transmitted payload. The `0xCFF` value is definitely passed to the pre-transfer validator through `RDX`; its role in the transmitted byte stream is not yet established.
+- The local count field initialized to 8 and later the dword at `[RBP+0x7B]` are observed facts. Whether the count represents response bytes, a transfer length, or a protocol-specific field still requires caller/ABI reconstruction.
+
+Evidence labels:
+- **Confirmed (static):** stage order `0x1AA4` then `0x1944`; fifth argument `7`; request pointer and count-field addresses at the `0x718` call site; initial values `0xCFF` and `8`; transfer loop and DWORD accounting; three-attempt retry loop.
+- **Inferred:** `0x1944` / `0x16C4` implement an outbound MMIO-backed HECI transfer. This is based on the source-buffer reads and writes into the MMIO register window.
+- **Unknown:** exact HECI register bitfield definitions; complete provenance and contents of the `R8` source buffer at `0x718`; semantic meaning of command selector `7`; wire-level request/response format; relation to the main-wrapper PSR transport.

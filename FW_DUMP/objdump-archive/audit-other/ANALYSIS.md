@@ -2562,3 +2562,39 @@ The additional disassembly of 0x096C, 0x2BE0–0x2C3C, and 0x13D0–0x14B0 clari
 - PsrSetup's initializer at 0x34C calls LocateProtocol with the GUID stored at 0x53D0 and saves the returned interface pointer at global 0x8778.
 - Helpers around 0x49D6–0x4AB6 call methods +0x00, +0x10, and +0x18 through this interface. The +0x18 path includes a buffer-size probe and retry after EFI_BUFFER_TOO_SMALL.
 - The current disassembly does not identify the GUID at 0x53D0 or the protocol's semantic name. Do not conflate this interface with the PSR protocol at global 0x7E40 or the HII Config Routing protocol previously identified at a different GUID.
+
+
+#### PsrSetup token-processing interface and list traversal follow-up — 2026-12-29
+
+The latest disassembly adds the following evidence.
+
+**Protocol GUID at data address 0x53D0**
+
+The bytes at PsrSetup image offset 0x53D0 are:
+
+`74 69 D9 0F AA 23 DC 4C B9 CB 98 D1 77 50 32 2A`
+
+Decoded EFI_GUID: `0FD96974-23AA-4CDC-B9CB-98D17750322A`.
+
+This is the GUID used by the initializer to locate the interface whose pointer is saved at global 0x8778. It is distinct from the PSR interface GUID `ADF318AE-99EC-468C-AA80-E91F5EA02AE0`. The protocol's published name and semantics remain unknown.
+
+**Additional detail from helper 0x493C**
+
+- The function obtains a data buffer through helper 0x4A50 and scans the input byte string in R14, splitting it at semicolons.
+- For each token, it compares the token against NUL-terminated byte strings in the table beginning at 0x7E00, using helper 0x1C8C.
+- On a match, it loads the interface pointer from global 0x8778. If the 16-bit local value at `[rsp+0x68]` is zero, it calls interface method +0x00; otherwise it calls method +0x10.
+- The selected method receives the token-processing context in RDX and the data returned by 0x4A50 in R8 or on the stack, according to the method branch.
+- A negative EFI_STATUS from either method terminates the loop. The visible code through 0x4A16 does not include the function epilogue, so the exact return-value selection and final cleanup should be verified from 0x4A1C–0x4A50 before assigning semantics to the 16-bit return.
+
+**List traversal and record processing**
+
+- The list rooted at global 0x8760 is traversed through a sentinel at head+0x08; node+0 is the forward link. The deletion path also uses node-0x08 as the link structure and rewires both adjacent links before freeing the node allocation.
+- The export/preparation loop reads UTF-16 string pointers from node+0x20 and node+0x18. It copies each string into temporary pool memory, invokes the token parser 0x493C, and frees the temporary copies.
+- It then constructs a 15-byte local record containing the parser's two 16-bit results, an incrementing identifier based on 0x6200, a byte value 4, and the 16-bit marker 0x1773; this record is passed to helper 0x4CD8.
+- The global 0x7E48 is incremented by the per-entry index progression. The surrounding code also maintains 0x7E4C and checks bounds before traversing/exporting entries.
+- **Observed:** list entries contain at least two UTF-16 string pointers and a separate qword at node+0x10 passed as the PSR export argument in the export loop.
+- **Unknown:** the node structure's formal type, the meaning of its two strings, the meaning of the parser's 16-bit results, and the producer/population path for the list. Do not infer that node+0x10 is a valid EFI device path without examining its producer and representation.
+
+**Unresolved helper 0x2D0C**
+
+The attempted objdump command used a stop address lower than its start address, so it did not disassemble helper 0x2D0C. The callsite at 0x1281 passes node+0x18 in RCX and uses the returned pointer as a temporary allocation that is later freed. Its transformation or allocation behavior remains unknown.

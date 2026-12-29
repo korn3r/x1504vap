@@ -7673,3 +7673,43 @@ child enumeration.
 **Unknown:** external callers of this private protocol, semantic names for
 methods/fields, and whether the two exposed buffers are specifically consumed
 by Uhcd or another driver.
+
+
+
+### Scope of the PciBus private-protocol GUID scan — 2026-12-29
+
+The user's recursive byte scan covered every extracted `body.bin` and
+searched for the exact EFI_GUID byte sequence for
+`F42A009D-977F-4F08-9440-BCA5A3BED9AF`.
+
+The four reported hits resolve to only one PE module:
+- PciBus PE32 image section: offset `0x12C70`;
+- PciBus complete image body: offset `0x12C74`;
+- nested FV/volume image body: offset `0x9DDE84`;
+- enclosing FV image body: offset `0x9DDEFC`.
+
+The two FV hits are enclosing-image copies of the PciBus content, not
+independent PE-module hits. The four-byte offset difference between the
+PciBus image body and its PE32 section body is consistent with the image
+body including a four-byte prefix before the section payload.
+
+**Observed:** this exact-GUID scan found no other extracted PE module
+containing the private protocol GUID. No external static consumer was
+identified by the scan.
+
+**Cross-check against Uhcd:** the previously inspected Uhcd image uses
+standard `EFI_PCI_IO_PROTOCOL` and `EFI_DEVICE_PATH_PROTOCOL` GUIDs in
+its Driver Binding Start path. The exact PciBus private GUID was not among
+the recursive `body.bin` hits, so there is no static evidence that Uhcd
+locates this private protocol or calls its eight methods.
+
+**Confirmed:** PciBus publishes a private eight-method interface, and its
+`+0x30`/`+0x38` methods expose the per-object `+0x320`/`+0x328`
+buffers (with child-enumeration fallback). This establishes an API exported
+by PciBus, not a consumer of that API.
+
+**Unknown:** whether any module obtains the interface indirectly, constructs
+the GUID at runtime, or uses an equivalent interface through another
+registration path. The scan does not prove that the protocol is unused at
+runtime. It also does not establish that the descriptor buffers are consumed
+by Uhcd or identify the semantic meaning of their entries.

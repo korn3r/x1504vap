@@ -1015,3 +1015,65 @@ The current static chain is:
 **Strongly inferred:** the backing interface follows the FVB2 method layout.
 
 **Unknown:** exact protocol GUID at RVA 0x15A00; exact firmware driver or PEI/DXE producer that installs that backing interface; concrete source volumes and their runtime ranges.
+
+
+## DxeCore FV2 construction: backing protocol and interface-template correction
+
+DxeCore image:
+- SHA-256: `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b`
+- Disassembly: `FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm`
+
+### Backing protocol identity
+
+The GUID at RVA `0x15A00` decodes from EFI byte order as:
+
+- `8F644FA9-E850-4DB1-9CE2-0B44698E8DA4`
+- This is `EFI_FIRMWARE_VOLUME_BLOCK_PROTOCOL` (FVB), not `EFI_FIRMWARE_VOLUME_BLOCK2_PROTOCOL`.
+
+The following two adjacent GUID values are present in the same data area, but their roles are not established by this observation alone:
+
+- RVA `0x15A10`: `78BEE926-692F-48FD-9EDB-01422EF0D7AB`
+- RVA `0x15A20`: `4F6C5507-232F-4787-B95E-72F862490CB1`
+
+### FVB method use in helper 0xCDB8
+
+At helper entry `0xCDB8`:
+- `R14 = [RCX+0x08]` is the backing FVB interface pointer.
+- `R15 = [RCX+0x68]` is a pointer to volume metadata used for the block map.
+- `0xCDE4` calls `[R14+0x00]`: FVB `GetAttributes`.
+- `0xCE1C` calls `[R14+0x10]`: FVB `GetPhysicalAddress`; its output is stored at object `+0x70`.
+- `0xCE41` computes object `+0x78 = physical_base + volume_length`, where the length comes from metadata at `[R15+0x20]`.
+- `0xCE9A` calls `[R14+0x20]`: FVB `Read`. The call passes the current LBA, a zeroed byte-offset argument, a pointer to the transfer-size value, and the destination buffer.
+- The loop at `0xCE56–0xCED7` walks 8-byte block-map entries beginning at `R15+0x38`. Each entry contains a block count and block size. It reads the corresponding data through FVB `Read`, advancing the destination and block-map index.
+- If the metadata indicates that the physical base is unavailable, the helper obtains a memory buffer through `0xF944` and uses that buffer as the volume image instead.
+- Later code at `0xCF23–0xCF6B` derives the FV file-area start from the FV header/block-map metadata, aligns it, and checks that it remains within the volume end at object `+0x78`.
+
+This directly establishes the backing abstraction: DxeCore uses the legacy FVB protocol to obtain physical-volume information and read block data while constructing its FV2 wrapper. The helper also has a memory-buffer path; the static code alone does not identify which path was taken for every installed FV2 instance at runtime.
+
+### FV2 interface template at RVA 0x16DB0
+
+The template is copied as `0xA0` bytes at `0xD3DC–0xD3ED`. Its first eight bytes are ASCII `_FV2`. DxeCore passes `object+0x18` as the interface pointer to its internal protocol-install helper at `0xD45A–0xD471`.
+
+The template QWORDs at the interface start are:
+
+| Interface-relative offset | Template value | Static interpretation |
+|---:|---:|---|
+| `+0x00` | `0xE200` | Function wrapper; calls backing FVB `GetAttributes` and masks returned attributes |
+| `+0x08` | `0x9EE4` | Stub returning `EFI_UNSUPPORTED` |
+| `+0x10` | `0xE370` | FV file lookup / `ReadFile`-shaped implementation |
+| `+0x18` | `0xE564` | FV section lookup / `ReadSection)-shaped implementation |
+| `+0x20` | `0x9EE4` | Stub returning `EFI_UNSUPPORTED` |
+| `+0x28` | `0xE22C` | File-enumeration helper used by the file/section lookup paths |
+
+The function at `0xE200` calls the backing FVB `GetAttributes` method and clears bits in the returned attributes before writing the output value. The function at `0xE370` walks the internal file list and performs file lookup. The function at `0xE564` calls `0xE370` and then locates a requested section within the selected file. The two `0x9EE4` entries are confirmed unsupported stubs.
+
+The remaining template QWORDs after interface-relative `+0x28` include values `0x8`, `0`, and further `0x9EE4` entries. They are not yet safely mapped to the remaining standard FV2 methods. Do not assign `GetInfo` or `SetInfo` semantics to those slots without tracing the exact interface boundary and call sites.
+
+### Evidence status
+
+- **Confirmed:** backing GUID at `0x15A00` is `EFI_FIRMWARE_VOLUME_BLOCK_PROTOCOL`, not FVB2.
+- **Confirmed:** `0xCDB8` calls FVB `GetAttributes`, `GetPhysicalAddress`, and `Read` at vtable offsets `+0x00`, `+0x10`, and `+0x20`.
+- **Confirmed:** FV2 object template begins with `_FV2`; DxeCore installs an interface pointer at object `+0x18`.
+- **Observed:** template entries at interface-relative `+0x00`, `+0x08`, `+0x10`, `+0x18`, `+0x20`, and `+0x28) resolve to the functions/stubs listed above.
+- **Unknown:** meanings of the remaining template slots and identities/roles of the two adjacent GUIDs at `0x15A10` and `0x15A20`.
+- **Runtime limitation:** static code proves the provider path and available FVB/memory-buffer paths; it does not prove which backing path supplied each live FV2 handle on a particular boot.

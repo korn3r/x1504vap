@@ -7470,3 +7470,70 @@ This weakens the earlier idea that record 79's `78 DC` sequence by itself
 could identify the xHCI function. The independent BDF correlation remains:
 record 79 encodes `00:14.0`, matching the user's Linux xHCI observation
 (`8086:51ED`).
+
+
+### PCIDATA uniqueness check and descriptor substructure reader — 2026-12-29
+
+#### Global Device/Function uniqueness
+
+The user scanned all 132 fixed-stride slots for the exact pair
+`record[0x09] == 0x14 && record[0x0A] == 0x00`. Exactly one record was
+reported:
+
+- index 79, offset `0x6A97`, B/D/F bytes `00:14.0`;
+- +`0x3A=0x00`, +`0x3B=0x01`, +`0x3D=0x20`.
+
+**Confirmed:** index 79 is the sole match for Device `0x14`, Function `0`
+among all 132 scanned PCIDATA slots. This is stronger than uniqueness only
+within the four-record Device-0x14 family. The independent Linux observation
+identifies BDF `0000:00:14.0` as Intel Alder Lake PCH xHCI `8086:51ED`.
+
+#### PciBus selected-record parser at 0x2A9C
+
+The full PciBus disassembly shows a downstream consumer of the selected
+record pointer at object +`0x300`. Helper `0x2A9C` obtains/allocates two
+small per-object buffers:
+- object/context +`0x320`: 0x10-byte buffer;
+- object/context +`0x328`: 0x0B-byte buffer.
+
+It then iterates four entries. For each entry, it reads a byte from the
+selected record at offsets +`0x1D`, +`0x20`, +`0x23`, and +`0x26`
+(the base +`0x1D` with a three-byte stride). It compares/copies nonzero
+values into a three-byte output-entry layout. In parallel it reads a
+16-bit value from offsets +`0x29`, +`0x2B`, +`0x2D`, and +`0x2F`
+(the base +`0x29` with a two-byte stride), applying a 16-bit mask from the
+local stack value before writing the output.
+
+The relevant loop is at `0x2C5E–0x2CF7`:
+- `0x2C6F`: byte read from selected record +`0x1D + (3 * entry_index)`;
+- `0x2C9B`: selected-record byte copied into output entry when nonzero;
+- `0x2CA9`: 16-bit read from selected record +`0x29 + (2 * entry_index)`;
+- `0x2CB2`: apply local 16-bit mask;
+- `0x2CC3–0x2CE7`: copy up to two bytes from selected record +`0x29 + (2 * entry_index)` into the corresponding output entry;
+- `0x2CEC`: advance output entry by three bytes;
+- `0x2CF0`: advance the 16-bit source-field index by two bytes;
+- `0x2CF3`: stop after four entries (index reaches 8).
+
+The function also uses selected-record flag +`0x3B bit 0` to choose the
+value written at output byte +`0x0E` (`0x2D04–0x2D13`).
+
+For record 79, the observed source arrays begin:
+- byte array at +`0x1D`: `01, 02, 03, 00`;
+- 16-bit array at +`0x29` (little-endian): `0x0210, 0x0211, 0x0212, 0x0000`.
+
+These are the values visible in the user's record-79 dump. The repeated
+`78 DC` bytes occupy the 16-bit fields at +`0x1E/+0x21/+0x24`, which are
+not the same array read as the 16-bit values beginning at +`0x29` by this
+loop. The byte-pair scan therefore must not be conflated with the parser's
++`0x29` WORD-array reads.
+
+**Confirmed:** PciBus has a selected-record parser that consumes the
++`0x1D` byte array and the +`0x29` WORD array in four three-byte output
+entries. This proves these fields are not merely inert padding in this
+code path.
+
+**Unknown:** semantic names for either array, meaning of the separate
++`0x1E/+0x21/+0x24/+0x27` `78 DC` sequence, the downstream consumer of
+buffers +`0x320/+0x328`, and whether this parser invocation occurs for the
+specific xHCI-associated index 79 at runtime. No register/resource meaning
+is assigned without tracing the output-buffer consumer.

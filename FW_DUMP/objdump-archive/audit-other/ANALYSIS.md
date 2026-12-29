@@ -4587,3 +4587,24 @@ Notable PE32/TE candidates in FV_MAIN_WRAPPER include:
 Other matches include PlatformServiceRecord at 0x3950 and numerous unrelated DXE/SMM images. The scan includes firmware container/body copies and PE image-section bodies, so raw offsets are file offsets until section mapping is checked. No provider/installer or method implementation is confirmed yet.
 
 Next static triage should map PegaSmiDxe offsets to PE sections/RVAs and inspect code xrefs to all three occurrences; also inspect AsusModuleToIntDxeWrapper and AsusModuleToIntSmmWrapper. Only after finding InstallProtocolInterface/InstallMultipleProtocolInterfaces or equivalent interface construction should any image be classified as the provider of this GUID.
+
+
+
+### PegaSmiDxe: F4CCBFB7 is consumed via LocateProtocol, not installed here (2026-12-29)
+
+The full disassembly dump `touchpad/pega-smidxe-protocol-provider-2026-12-29.txt` has SHA-256 `6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de`. The PE32+ image has `.data` at RVA 0x8000, raw file offset 0x6800. Therefore the three raw GUID hits map as follows:
+
+| Raw file offset | RVA |
+|---:|---:|
+| 0x6860 | 0x8060 |
+| 0x6930 | 0x8130 |
+| 0x6AF8 | 0x82F8 |
+
+Code references show these data objects are used as protocol GUID inputs to Boot Services `LocateProtocol` (slot +0x140), including:
+- RVA 0x8060 at 0x15A8–0x15B1; returned interface pointer is then called through method +0x08 at 0x15C5.
+- RVA 0x8130 at 0x1428 and additional LocateProtocol call sites at 0x15E4, 0x1A65 and 0x2B7B.
+- RVA 0x82F8 at 0x20B2–0x20B9.
+
+**Confirmed:** PegaSmiDxe consumes protocol(s) identified by the target GUID at these three locations. **Not confirmed:** PegaSmiDxe installs this protocol, implements its interface, or provides the service object/method +0xE0 used by AMTLockUsbKBD. The earlier candidate designation “protocol provider” was only a prioritization label; this disassembly instead establishes consumer-side LocateProtocol use. Do not treat PegaSmiDxe as the provider without independent installation/interface-construction evidence.
+
+Next target: inspect AsusModuleToIntDxeWrapper and AsusModuleToIntSmmWrapper for protocol installation and interface method tables, then correlate their GUIDs and method offsets with AMTLockUsbKBD's LocateProtocol + method +0x08 -> object method +0xE0 chain.

@@ -597,3 +597,22 @@ A second path exists in callback 0x7BC:
 **Confirmed:** 0x76C is a null-terminated callback-array filter; 0x7BC is supplied as a protocol-notification event callback; its record-selection bit test is 0x10; and it reaches the same ProcessFirmwareVolume helper.
 
 **Unknown:** which modules populate the callback array at 0xB40, the semantics of its individual callbacks, and the protocol GUID associated with the notification event (the GUID constant is passed separately during registration and needs independent decoding).
+
+### Deferred ROML processing is registered for gBdsConnectDriversProtocolGuid
+
+The GUID passed by the RomLayoutDxe initialization path to BootServices->RegisterProtocolNotify at RVA 0xB08 decodes from the 16 raw bytes as:
+
+3AA83745-9454-4F7A-A7C0-90DBD02FAB8E
+
+This matches the known GUID name gBdsConnectDriversProtocolGuid. The event callback registered at 0x7BC is therefore associated with the BDS Connect Drivers protocol notification.
+
+The callback's behavior is consistent with that trigger: it revisits the compact ROML record list, selects records with DWORD5 bit 0x10 set, applies the callback filter at 0x76C, and invokes ProcessFirmwareVolume for allowed entries. This establishes the deferred processing trigger's identity; it does not prove that the protocol notification occurs on this particular boot.
+
+Repository cross-references:
+- EcPs2Kbd image SHA-256 368b14cb44f6ed48ebcf3b33d2cfa65f9cb8f05df54e39c1c77d6d1c80724217 contains the GUID in a contiguous data block at RVA 0xE40; its source path is in FV_MAIN_WRAPPER.
+- AmtLockPbtn image SHA-256 54c6939b78fb8ef0cef7e558d481a376591bf0b16e7dce981bcb557de7c3583c contains the same 16-byte GUID at RVA 0x431; its source path is in FV_MAIN_WRAPPER.
+- These occurrences establish firmware-wide references to the GUID, but do not by themselves identify which module installs the protocol.
+
+**Confirmed:** the notification GUID at RomLayoutDxe RVA 0xB08 is gBdsConnectDriversProtocolGuid; the registered notify callback is 0x7BC; that callback scans ROML entries selected by DWORD5 bit 0x10 and uses the same ProcessFirmwareVolume path.
+
+**Unknown:** which DXE image installs gBdsConnectDriversProtocolGuid in this firmware, and whether the notify event fires on the observed machine.

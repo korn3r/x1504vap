@@ -3183,3 +3183,12 @@ The full disassemblies establish the cross-module argument flow more precisely.
   from Simple File System 964E5B22-6459-11D2-8E39-00A0C969723B:
   https://uefi.org/sites/default/files/resources/UEFI_Shell_Spec_2_0.pdf
   https://stuff.mit.edu/afs/sipb/contrib/doc/EFI/EFISpec_v102.pdf
+
+
+**Correction to export argument interpretation (verified from LocateDevicePath ABI)**
+- The earlier tentative description of PsrSetup node +0x10 as a Device Path pointer was incorrect. Function 0x614 saves its incoming RDX in R14 at 0x633.
+- At 0x760–0x776, the provider calls Boot Services LocateDevicePath (+0xB8): RCX = GUID 0x3940 (EFI_BLOCK_IO_PROTOCOL_GUID); RDX = address of a local pointer to the candidate filesystem handle's copied Device Path; R8 = address of the output EFI_HANDLE.
+- On success, at 0x781 it compares the returned EFI_HANDLE at [rbp+0x07] against R14 (the original method argument). It selects the filesystem candidate only when the Block I/O handle returned by LocateDevicePath equals the caller-supplied argument.
+- **Confirmed:** PSR interface method +0x10 receives a target EFI_HANDLE (specifically the Block I/O handle to match), not a Device Path pointer. The provider enumerates Simple File System handles, obtains their Device Paths, resolves each path to a Block I/O handle, and selects the filesystem whose associated Block I/O handle equals the caller's handle.
+- Consequently PsrSetup node +0x10 is an EFI_HANDLE selector. Its exact producer/initialization still needs to be traced before assigning the handle to a particular USB device or storage device.
+- PsrSetup node +0x20 is read as a UTF-16 string, copied by helper 0x2C3C, retained in RBX, and freed after the method call. It is not passed as the method's RDX argument and its semantic role remains unknown.

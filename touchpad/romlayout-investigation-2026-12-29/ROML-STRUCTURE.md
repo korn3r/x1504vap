@@ -918,3 +918,44 @@ The PI specification says a firmware-volume driver must produce the protocol for
 - **Confirmed:** AsusOA2Bin is a second FirmwareVolume2 consumer and also calls ReadSection at +0x18.
 - **Unknown:** the AMI DXE module(s) that install the FirmwareVolume2 interfaces, and which concrete FVs each handle represents at runtime.
 - **Unknown:** whether the Bds probe's status mapping is intended as a shell-presence test or as a more general fallback condition; the status values are conflated.
+
+
+## Provider found: DxeCore installs EFI_FIRMWARE_VOLUME2_PROTOCOL
+
+The firmware-wide scan uploaded as `touchpad/firmwarevolume2-provider-scan-2026-12-29.txt` (SHA-1 Git blob `6568c3366253811b4370b6df02bec7adab237712`) contains 47 PE32 image entries with the literal EFI-order GUID bytes for `220E73B6-6BDB-4413-8405-B974B108619A`. Repeated FV/container representations and nested binary blobs account for additional non-PE hits; a GUID occurrence alone is not evidence of protocol installation.
+
+The decisive provider path is in the MAIN_WRAPPER DxeCore image:
+
+- Source PE32 image SHA-256: `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm`.
+- FirmwareVolume2 GUID data: RVA `0x15B10`; the bytes decode to `220E73B6-6BDB-4413-8405-B974B108619A`.
+
+### Installation path
+
+DxeCore function around RVA `0xD395–0xD4B9` processes a firmware-volume candidate:
+
+1. At `0xD3A8–0xD3B7`, calls helper `0x3F48` with GUID `0x15B10` and section type `0x10`; this is an existing-volume / PE32-section lookup path.
+2. If the lookup path does not find the matching existing object, it allocates an `0xA0)-byte object at `0xD3DC–0xD3F8`.
+3. Initializes object fields at `0xD3FE–0xD44A`, including backing-volume metadata, then calls helper `0xCDB8` at `0xD450` to initialize/validate the new object.
+4. On success, sets the arguments for the internal protocol-install routine:
+   - `RCX = &Handle` at `0xD46D` (`[RBP+0x40]`);
+   - `RDX = &gEfiFirmwareVolume2ProtocolGuid` at `0xD466` (RVA `0x15B10`);
+   - `R8 = 0` at `0xD463` (native interface type);
+   - `R9 = object + 0x18` at `0xD45A` (interface pointer).
+5. Calls helper `0x38A4` at `0xD471`.
+
+Helper `0x38A4` is DxeCore's internal protocol-interface installation routine. Its argument handling matches `Handle*`, `Protocol GUID*`, `InterfaceType`, `Interface*`; it creates a handle if the supplied handle pointer is empty, allocates a protocol-interface record (signature `pifc`), links it into the handle/protocol lists, and writes the resulting handle back through the first argument. This is the internal equivalent of installing a protocol interface; it is not a Boot Services call through an external table.
+
+This provides direct static evidence that **DxeCore is a provider** of `EFI_FIRMWARE_VOLUME2_PROTOCOL` instances. The same DxeCore image also contains consumer paths that register notifications for this GUID and use `LocateDevicePath`, `LocateHandleBuffer`, `HandleProtocol`, and `ReadSection`; provider and consumer roles coexist in the core.
+
+### Related modules from the scan
+
+- `PciBus` and `SecurityStubDxe` also contain code paths using the same GUID with `LocateHandleBuffer` / `HandleProtocol` patterns; these are consumers, not provider proof.
+- `FvNetworkDxe` exists as a separate module (PE32 SHA-256 `ca27fc16d40ffad5e5919dc22deb197cf3235ea0b22d21567121ddbdbf75cef4`), but its PE32 body does not contain the literal FirmwareVolume2 GUID. Its name alone is not evidence that it installs this protocol.
+- No separate module named `FvDxe` was identified in the module-name inventory. This is consistent with the provider implementation being integrated into DxeCore in this firmware.
+
+**Evidence assessment**
+- **Confirmed:** DxeCore calls its internal protocol-install helper with the FirmwareVolume2 GUID, interface type 0, and a newly initialized interface pointer.
+- **Confirmed:** helper `0x38A4` creates/links the protocol-interface record and returns a handle through the caller's handle pointer.
+- **Confirmed:** DxeCore both installs and consumes FirmwareVolume2 protocol instances.
+- **Unknown:** exact runtime count of installed FV2 handles, which firmware-volume candidates pass initialization, and which concrete FV handles BDS sees during the EndOfDxe callback.

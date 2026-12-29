@@ -5549,3 +5549,67 @@ The 0xD4EC routine calls 0xDC98 first, then performs descriptor/state bit proces
 **Confirmed:** 0xDC98, 0xDCE4 and 0xDC0C build distinct fixed-format requests and forward them to 0x5928; 0xDA60 coordinates request calls, polling and state/descriptor tests. D4EC and DA60 therefore participate in a shared request/response state machine.
 
 **Not established:** meanings of request codes 0x00A3, 0x0323, 0x0123, 0x06A0, selectors 0x96/0x64/0x32, descriptor types 0x04/0x40, or the hardware/device function represented by this state machine. No direct mapping to keyboard, touchpad, mouse, or the ASUS EventGroup notification source is proven.
+
+
+### UsbRtSmm: complete 0x5928 -> 0x1BF58 request ABI and return handling (2026-12-29)
+
+#### 0x5928 argument mapping
+
+The x64 helper 0x5928 accepts:
+
+- RCX: class-dispatch object; its byte +1 selects one of four class records using `((object[1]-0x10) arithmetic_shift_right 4) & 3`.
+- RDX: an auxiliary context/descriptor pointer. It is forwarded as a stack argument to the selected callback.
+- R8: a packed 64-bit value, split into four 16-bit words.
+- R9W: temporary selector/mode value saved into global `[0x29420+0x6C0]` for the duration of the callback.
+- caller stack +0x20: request pointer, forwarded as the second argument to 0x1BF58 and then the selected callback.
+
+The helper saves the prior global word `[0x29420+0x6C0]`, writes R9W, unpacks R8 as:
+
+| Packed bits | Forwarded value |
+|---|---|
+| 0..15 | callback R8W |
+| 16..31 | callback stack argument 5 (WORD) |
+| 32..47 | callback R9W |
+| 48..63 | callback stack argument 7 (WORD) |
+
+It calls 0x1BF58 with RCX unchanged, RDX=request pointer, R8=low word, R9=third word, stack arg 5=second word, stack arg 6=original RDX, and stack arg 7=top word. Thus the selected slot +0x50 callback receives a seven-argument interface: object, request pointer, packed word 0, packed word 2, packed word 1, auxiliary context, packed word 3.
+
+#### 0x1BF58 dispatch and failure behavior
+
+- Calls 0x1BDC8 to validate the class-dispatch object; a negative result returns zero without invoking a callback.
+- Derives class index from object byte +1 and loads slot +0x50 from the class table rooted at RVA 0x1E848, stride 0xC8.
+- If the slot is null, returns zero.
+- Otherwise invokes the callback and forwards its return value.
+
+#### 0x5928 return behavior
+
+After the callback, 0x5928 restores the saved `[0x29420+0x6C0]` word. It then checks the top 16-bit word of the original packed R8 value (bits 48..63):
+
+- If that word is zero, 0x5928 returns zero regardless of the callback's return value.
+- If that word is nonzero and the callback returned a nonzero 16-bit value, it returns zero.
+- If that word is nonzero and the callback returned zero, it returns 0xFF.
+
+This is an optional-operation failure convention: the top packed word gates whether a zero callback result is converted to 0xFF. It should not be simplified to “callback status is returned unchanged.”
+
+#### Direct callsite inventory
+
+The full disassembly contains 10 direct calls to 0x5928:
+
+| Callsite | Request/packed data visible at caller | R9W value |
+|---:|---|---:|
+| 0x7B45 | packed value assembled from locals; request pointer at caller stack +0x20 | 0x64 |
+| 0xD2A0 | packed low word begins 0x0C20; includes byte [RBX+0x100] | 0x32 |
+| 0xDC3E | request code 0x0123, byte R8B and word R9W | 0x32 |
+| 0xDC8D | request word 0x2900 or 0x2A00 selected by descriptor byte +0x0E | 0x96 |
+| 0xDCD9 | request code 0x00A3, caller R9D copied into request, byte R8B, constant 4 | 0x96 |
+| 0xDD16 | request code 0x0323, byte R8B and word R9W | 0x64 |
+| 0x19A2E | request code 0x0B21, additional word from context byte +0x13 and caller value EBX | caller EBX |
+| 0x19A59 | request code 0x0A21, similar context fields | caller EBX |
+| 0x19AEE | packed dword 0x22000681 plus context/record fields | 0x1F4 |
+| 0x1A8AF | special record path after metadata 0x52/0x53; request buffer begins with record byte +1 and WORD 2 | 0x64 |
+
+The direct callsite list is static. It does not prove which callsites execute or the runtime values of the object class and packed fields.
+
+**Confirmed:** 0x5928 is a class-table +0x50 dispatcher adapter with a packed four-WORD argument, a temporary global mode word, and a gated return convention. 0x1BF58 selects the callback by class index and forwards seven arguments. The helper restores the previous global mode word on the normal callback-return path.
+
+**Not established:** formal names/types for the seven callback arguments; semantic meaning of global +0x6C0; meanings of request codes and R9W selector values; and the semantic result of each callback. These remain firmware-internal ABI observations, not evidence of a named USB/HID operation.

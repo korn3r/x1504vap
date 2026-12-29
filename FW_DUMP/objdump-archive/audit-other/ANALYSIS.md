@@ -7042,3 +7042,26 @@ lspci -nn -s 00:14.0 -vv
 lspci -nn -s 00:14.0 -xxx
 ```
 Also inspect the full index-79 record and its neighboring records, not only the B/D/F triple. Compare the runtime PCI identity/class and the controller's Device Path ancestry against PciBus's selected-record logic. If `00:14.0` is confirmed as the xHCI controller, that validates the BDF interpretation for this slot, but the PciBus selection path still needs its own correlation.
+
+
+### Runtime confirmation: PCIDATA index 79 is the X1504VAP xHCI controller (2026-12-29)
+
+User supplied runtime Linux `lspci` output:
+
+```
+0000:00:14.0 USB controller [0c03]: Intel Corporation Alder Lake PCH USB 3.2 xHCI Host Controller [8086:51ed] (rev 01) (prog-if 30 [XHCI])
+  Subsystem: ASUSTeK Computer Inc. Device [1043:201f]
+  Kernel driver in use: xhci_hcd
+```
+
+Only one USB controller was listed by the supplied `lspci -D -nn | grep -Ei 'USB controller|xHCI'` output: `0000:00:14.0`.
+
+The previously enumerated PCIDATA record index 79 is at offset `0x6A97`; its bytes +`0x08`..+`0x0A` are `00 14 00`. PciBus's code already establishes +`0x09` as PCI Device and +`0x0A` as PCI Function when constructing the PCI Device Path. The runtime xHCI BDF therefore provides direct correlation for index 79 and strongly confirms that +`0x08` is PCI Bus for this record.
+
+**Confirmed by runtime correlation:** PCIDATA index 79 carries B/D/F `00:14.0`, matching the machine's Intel Alder Lake PCH xHCI controller `8086:51ed` (ASUS subsystem `1043:201f`), bound to Linux `xhci_hcd`.
+
+**Still not established:** whether the PciBus selected-record path actually selects index 79 for the controller handle later used by Uhcd. The BDF and controller identity match; the runtime handle-to-record selection itself has not yet been observed.
+
+The user's attempt to re-open the extracted payload using a `Path.rglob("9BEC.../body.bin")` pattern raised `StopIteration`; this is a path-pattern mismatch, not evidence that the file or data is absent. Previously recorded full extraction path and SHA-256 remain the authoritative locator:
+- `08 -- FV_MAIN_WRAPPER.dump/.../445 7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4/0 9BEC7109-6D7A-413A-8E4B-019CED0503E1/body.bin`
+- SHA-256 `bcef9ffab3a2677a84f37fe9b14e8e329226660dae919abcdfce9dc5243aa1ba`.

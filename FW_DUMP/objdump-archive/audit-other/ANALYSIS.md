@@ -2598,3 +2598,36 @@ This is the GUID used by the initializer to locate the interface whose pointer i
 **Unresolved helper 0x2D0C**
 
 The attempted objdump command used a stop address lower than its start address, so it did not disassemble helper 0x2D0C. The callsite at 0x1281 passes node+0x18 in RCX and uses the returned pointer as a temporary allocation that is later freed. Its transformation or allocation behavior remains unknown.
+
+
+#### PsrSetup protocol GUID and Device Path node-processing follow-up — 2026-12-29
+
+The additional disassembly confirms the GUID used to obtain the interface at global 0x8778 and clarifies the input handled by helper 0x2D0C.
+
+**Protocol at global 0x8778**
+- Initializer 0x344 saves the Boot Services pointer from SystemTable+0x60 at global 0x8770, then calls Boot Services LocateProtocol (+0x140) with GUID address 0x53D0 and output pointer 0x8778.
+- The GUID bytes at 0x53D0 are `74 69 D9 0F AA 23 DC 4C B9 CB 98 D1 77 50 32 2A`, decoding to `0FD96974-23AA-4CDC-B9CB-98D17750322A`.
+- **Confirmed:** global 0x8778 is an interface returned by LocateProtocol for GUID `0FD96974-23AA-4CDC-B9CB-98D17750322A`. It is distinct from the PSR interface at global 0x7E40.
+- The interface is used through method offsets +0x00, +0x10, and +0x18 by the token-processing and buffer-query helpers. Its published protocol name and semantic contract remain unknown.
+
+**Helper 0x2D0C — Device Path-like node sequence**
+- The helper receives a pointer in RCX, rejects NULL, and allocates/initializes a small local output/context structure before processing the input.
+- It reads the first two bytes of each input element as Type and SubType, and the 16-bit element length from offset +0x02. It advances to the next element by that length.
+- It explicitly recognizes the terminal pair Type=0x7F, SubType=0xFF.
+- For non-terminal elements, it searches a dispatch table rooted at 0x7AE0 using the Type/SubType pair. The selected entry supplies a callback; a fallback callback at 0x4868 is used when no table entry matches.
+- It copies the current element using helper 0x2C3C, invokes the selected callback with the output/context, copied element, and a flag value of 1, then frees the temporary copy through FreePool (+0x48).
+- **Observed:** this helper walks a sequence of length-prefixed Type/SubType records with the same terminal marker and header layout used by UEFI Device Path nodes.
+- **Inferred:** the input is likely a UEFI Device Path or a closely related node sequence, and the helper likely dispatches node-specific formatting/processing callbacks. The callback table and output semantics have not yet been decoded; do not identify it definitively as DevicePathToText or assign names to individual callbacks.
+- The supplied disassembly ends at 0x2DFF, before the complete loop/return path. Continue through at least 0x2E50 to establish termination, cleanup, and return-value behavior.
+
+**Helper 0x493C return-value boundary**
+- Its tail at 0x4A1C–0x4A4F frees a temporary allocation through FreePool (+0x48), then returns a 16-bit value.
+- If the saved status in RSI is negative, EAX is loaded from R15W; otherwise EAX is loaded from a local word at [rsp+0x68].
+- **Confirmed:** the helper's return is a selected 16-bit value, not directly the saved EFI_STATUS. The full semantic meaning of either candidate value remains unknown.
+
+**Helper 0x4CD8 — partial record/string builder**
+- The visible entry code stores R8B as the first byte of an output record and computes a second byte from a saved stack byte plus R9B, masked with 0x7F.
+- It calls helper 0x4C7C with the output buffer and computed value. If R9 is nonzero and the returned pointer differs from the original output buffer, it copies R9 bytes from the original buffer into the returned buffer.
+- A caller at 0x4D38 builds a temporary 0x12-byte buffer, seeds it with two qwords from data addresses 0x5320 and 0x5328, sets a separate value to 3, and calls 0x4CD8 with R8B='_' and R9D=0x12.
+- **Observed:** this path constructs or extends a bounded byte sequence using a leading underscore and data constants at 0x5320/0x5328.
+- **Unknown:** the exact output format, the meaning of the 16-byte constant, and the semantic purpose of the caller. The surrounding 0x4CD8–0x4D34 helper should be decoded before interpreting the generated string/record.

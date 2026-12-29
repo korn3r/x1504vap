@@ -1302,3 +1302,52 @@ Status remains:
 - Confirmed: NvmeUnlockPei contains `A16473FD-D474-4C89-AEC7-90B83C738609` at file offset `0x28C0` / VA `0xFFCB3D0C`.
 - Not yet established: a code reference to this exact GUID, a LocatePpi call using it, or a call through the installed RstVmdPeim interface.
 - The xref/call analysis must be repeated with the corrected VMA and preferably section-aware disassembly; the raw GUID table should be examined as data, not decoded as code.
+
+
+## NvmeUnlockPei: corrected disassembly and adjacent GUID use (2026-12-30)
+
+Input: `NvmeUnlockPei-full-disassembly-corrected.asm`. This is a linear disassembly using the corrected TE raw-file VMA base `0xFFCB144C`. The TE image's executable section begins at file offset `0xA0` / VA `0xFFCB14EC`; bytes outside the executable section are still decoded as instructions by the linear listing and must be treated as data where appropriate.
+
+### Target GUID xref result
+
+Target private PPI GUID:
+`A16473FD-D474-4C89-AEC7-90B83C738609`, at file offset `0x28C0` / VA `0xFFCB3D0C`.
+
+- **No direct code reference** to address `0xFFCB3D0C` was found in the corrected linear disassembly.
+- The apparent instruction at `0xFFCB3D08` consumes the GUID's first byte as part of an immediate operand; the following bytes are likewise decoded as instructions because this is data in the listing.
+- The target GUID is adjacent to other 16-byte values. Adjacency alone does not establish a reference or dependency.
+
+### Confirmed PEI LocatePpi wrapper and actual GUID argument
+
+At `0xFFCB3932`, a wrapper reconstructs the PEI Services pointer and calls table slot `+0x20`. Its arguments include:
+- GUID pointer from ECX;
+- output interface pointer from the wrapper's caller;
+- zero instance argument.
+
+This call is consistent with the previously identified PEI Services `LocatePpi` slot.
+
+At `0xFFCB3804`:
+- first call passes GUID pointer `0xFFCB3D88` to the wrapper;
+- second call at `0xFFCB381A` passes GUID pointer `0xFFCB3D2C`;
+- the second call's output interface is stored at `0xFFCB3E3C`;
+- on success, code calls the first function pointer of the returned interface at `0xFFCB3830`.
+
+Thus this path performs two LocatePpi calls, the second using `0xFFCB3D2C`, not the target GUID at `0xFFCB3D0C`.
+
+### Other adjacent GUID use
+
+At `0xFFCB3984`, code obtains a structure whose fields at offsets `+0x98` and `+0xA0` provide a count and an array pointer. It walks the array in `0x18`-byte steps and compares the first 16 bytes of each entry against the GUID at `0xFFCB3D1C`, using helper `0xFFCB389A` (four DWORD comparisons). On a match, it returns the DWORD at entry offset `+0x10`.
+
+At `0xFFCB3AFC`, the code also copies 16 bytes from `0xFFCB3D1C` into a local structure. This is separate from the LocatePpi call using `0xFFCB3D2C`.
+
+### Evidence assessment
+
+- **Confirmed:** corrected disassembly contains a PEI Services `LocatePpi` wrapper at `0xFFCB3932`, calling slot `+0x20`.
+- **Confirmed:** the inspected lookup path passes `0xFFCB3D2C` and `0xFFCB3D88` as GUID pointers.
+- **Confirmed:** GUID `A16473FD-D474-4C89-AEC7-90B83C738609` at `0xFFCB3D0C` has no direct address reference in the inspected linear listing.
+- **Confirmed:** GUID at `0xFFCB3D1C` is used as a 16-byte comparison key against an array of 0x18-byte records and is copied into a local structure.
+- **Not established:** whether the target GUID is consumed indirectly by a generic table walk, protocol database, or another data-driven mechanism. No such path is demonstrated by the reviewed xrefs.
+- **Not established:** the semantic identity of the GUID at `0xFFCB3D2C` until the raw data bytes are decoded independently.
+- **Not established:** whether either LocatePpi call succeeds or whether the relevant functions execute at runtime.
+
+Next: decode the complete raw data region around file offset `0x28A0` with exact 16-byte boundaries, then trace the source of the GUID pointer at `0xFFCB3D2C` and the returned interface method at offset `+0x00`.

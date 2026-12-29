@@ -63,3 +63,37 @@ The files contain numerous indirect calls, but their presence alone is not evide
 5. Record status checks and failure branches for each confirmed consumer.
 
 Until those steps are complete, these four modules remain candidates rather than confirmed external consumers.
+
+
+## FspsWrapperPeim TE layout (2026-12-30)
+
+Source: primary `FV_BB_AFTER_MEMORY_WRAPPER` image
+`10 FspsWrapperPeim/1 TE image section/body.bin`.
+
+- File size: `0xA80` (2,688 bytes).
+- SHA256: `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`.
+- TE signature: `VZ`; Machine `0x014C` (IA-32); NumberOfSections `3`; Subsystem `11`.
+- `StrippedSize=0x1A8`; TE header size `0x28`; TE delta `0x180`.
+- `AddressOfEntryPoint=0x3F6`; `BaseOfCode=0x220`; `ImageBase=0`.
+
+Section table values from the TE header:
+
+| Section | VirtualSize | RVA | RawSize | RawPointer | Characteristics |
+|---|---:|---:|---:|---:|---:|
+| `.text` | `0x819` | `0x220` | `0x820` | `0x220` | `0x68000020` |
+| `.data` | `0x16C` | `0xA40` | `0x180` | `0xA40` | `0xC8000040` |
+| `.reloc` | `0x38` | `0xBC0` | `0x40` | `0xBC0` | `0x42000040` |
+
+For mapping TE raw pointers to offsets in the extracted TE file, the tested adjustment is `RawPointer - (StrippedSize - 0x28)`. Under this mapping:
+- `.text` begins at file offset `0xA0`.
+- `.data` begins at file offset `0x8C0`.
+- `.reloc` begins at file offset `0xA40`.
+
+The FFS2 GUID occurs at file offset `0x910`, which maps to `.data` RVA `0xA90` (`0xA40 + (0x910 - 0x8C0)`). The alternative unadjusted mapping would incorrectly place it in `.text`; do not use that interpretation.
+
+Evidence assessment:
+- **Confirmed:** the FFS2 GUID byte sequence is in the `.data` section at RVA `0xA90`.
+- **Not established:** any executable reference to that data address, `LocatePpi` call, or Firmware Volume PPI method call.
+- **Next:** disassemble only the actual `.text` bytes (file offset `0xA0`, length `0x820`) with VMA/RVA base `0x220`; inspect relocations and data references before classifying a PPI consumer.
+
+Raw layout output: `FspsWrapperPeim-te-layout.txt`.

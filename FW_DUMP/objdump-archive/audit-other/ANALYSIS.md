@@ -4276,3 +4276,16 @@ Callback `0x5E0`:
 **Conclusion:** HeciInitDxeFsp contains a confirmed SignalEvent path, but it does not establish signaling of the ASUS EventGroup. The handles are located using a different protocol GUID, and no handle provenance ties them to an event created with the ASUS EventGroup. The ASUS-group signal source remains **Unknown**.
 
 **Next unresolved question:** identify the protocol provider / handle class for `5269C4D4-A2DB-48A8-9EEA-8A3F6F0A3134`, then continue the FSP-S-wide handle-provenance audit. Do not equate raw GUID occurrences with CreateEventEx registrations or any SignalEvent call with target-group signaling.
+
+
+### Negative corpus scan for HeciInitDxeFsp handle-search GUID (2026-12-29)
+
+The extracted firmware tree was recursively scanned across every file named `body.bin` for the exact EFI byte sequence of `5269C4D4-A2DB-48A8-9EEA-8A3F6F0A3134`:
+
+`D4 C4 69 52 DB A2 A8 48 9E EA 8A 3F 6F 0A 31 34`
+
+The command completed without printing any matches.
+
+**Observed negative:** no occurrence was found in the scanned `body.bin` files. This does not establish that the protocol is absent: the GUID may be present only in another extracted representation, may be constructed or copied at runtime, or the `body.bin` corpus may not include the carved PE image representation used by the disassembly archive. The archived HeciInitDxeFsp PE object itself contains the GUID at RVA `0x20E0` / raw offset `0x2140`, so the negative result is specific to the user's recursive `body.bin` scan, not to the archived PE object.
+
+**Next step:** compare the exact HeciInitDxeFsp source payload and carved `image.bin` against the extracted `body.bin` path, then broaden the GUID scan to all files (not only `body.bin`) if necessary. Do not infer protocol absence from this scan.

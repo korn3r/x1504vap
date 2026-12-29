@@ -6536,3 +6536,44 @@ Source: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12
 - The ASUS EventGroup callback `0x26CC` calls `DisconnectController` on handles exposing EFI_USB2_HC_PROTOCOL. This may cause UEFI driver-model Stop processing, but the static code reviewed so far does not prove the exact runtime dispatch sequence or callback timing.
 
 **Unknown:** whether callback `0x26CC` actually triggers this Uhcd `Stop` method on the target firmware execution path; which driver handles are connected at runtime; and whether this teardown/reconnection path is associated with touchpad toggling.
+
+
+### Uhcd Driver Binding Start/Stop: controller protocol and instance-state correlation (2026-12-29)
+
+Source: full Uhcd disassembly `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+#### Start method RVA 0x1F60
+
+- Entry follows Driver Binding ABI: RCX is the Driver Binding interface; RDX is the controller handle; the method obtains the associated image handle from `[RCX+0x28]`.
+- Opens protocol GUID at RVA `0xEAD0` on the controller using Boot Services `OpenProtocol` slot `+0x118`, attributes `0x10`; on failure returns through cleanup path.
+- Calls the opened protocol interface's method at offset `+0x70` with output slots for controller-related information. If this fails, closes the opened protocol using Boot Services `CloseProtocol` slot `+0x120` and returns `EFI_DEVICE_ERROR`.
+- Calls method at interface offset `+0x30` with attributes/arguments including `0x40`; failure exits through error cleanup.
+- Opens another protocol identified by GUID RVA `0xEAC0` on the same controller with attributes `0x10`.
+- On the normal path, optionally calls helper `0x3A30` depending on flags in the controller information returned by the opened interface.
+- Uses global object/count at RVA `0x103E0` and pointer array at `0x104E8` to find an existing instance matching controller handle (record field +`0x68`) and a state bit at record +`0x58`; otherwise allocates/constructs a new instance via helper `0x2C9C`.
+- Consults configuration DWORD at `[0x103B8+0x6C9]`; under bit `0x4000`, locates/calls an optional protocol/interface using GUID RVA `0xEB40`.
+- Builds/updates a request/state block at global `0x103E8`, invokes helper `0x5CEC` with controller, opened interface, and selected instance, and handles failure by calling an interface method at +`0x78` and closing opened protocols.
+- On success, calls helper `0xE62C` with constants `ECX=1`, `EDX=0x02020004`, then returns success.
+- This is consistent with a controller Start path that opens controller protocols, finds or creates per-controller state, and performs initialization. The exact semantic identities of GUIDs `0xEAD0`, `0xEAC0`, and the per-controller record fields remain unknown.
+
+#### Stop method RVA 0x2310
+
+- Entry follows Driver Binding ABI: RCX Driver Binding interface, RDX controller handle; it obtains ImageHandle from `[RCX+0x28]`.
+- Opens protocol GUID at RVA `0xE9F0` on the controller with attributes `0x10` using Boot Services `OpenProtocol` slot `+0x118`.
+- Opens `EFI_USB2_HC_PROTOCOL` GUID at RVA `0xEA70` on the same controller, again with attributes `0x10`. Failure of either open returns `EFI_UNSUPPORTED` or follows error cleanup.
+- Obtains an interface-associated pointer from a structure reached through global `0x103E8`; calls helper `0x3D2C`, then helper `0x8B68`.
+- Calls Boot Services `SetMem` slot `+0x168` on a global request/state buffer, then writes command/tag byte `0x36`, a state byte, and the selected object pointer into that buffer.
+- Calls helper `0x3D2C`/associated controller operations, decrements a global active-instance count at `[0x103E0+0x11]`, and calls a method at offset `+0x78` on an opened interface.
+- Depending on descriptor byte `[record+1]`, selects a nested pointer from either `[record+0x60]+0x210` or `[record+0x08]`, invokes the interface method at +`0x78`, and clears the record pointer at +`0x08`.
+- Closes the two opened protocols with Boot Services `CloseProtocol` slot `+0x120`; on the successful path also frees an allocated object via `FreePool` slot `+0x48`.
+- The method therefore does more than close USB2 HC: it updates Uhcd global/instance state and calls protocol-interface methods before releasing protocol opens. Exact command semantics and record field meanings are unknown.
+
+#### Correlation with the ASUS EventGroup callback
+
+- EventGroup callback `0x26CC` locates handles exposing GUID `0xEA70` (EFI_USB2_HC_PROTOCOL), then calls `DisconnectController(handle, NULL, NULL)` for each.
+- The Driver Binding interface installed by Uhcd has `Stop=0x2310`; thus if Uhcd is bound to one of these handles and UEFI dispatches Driver Binding Stop during the disconnect, the method above is the relevant Uhcd teardown entry point.
+- Static evidence establishes the requested disconnect operation and the installed Stop method. It does **not** establish runtime binding state, that every enumerated handle is currently managed by this Uhcd instance, or that Stop was actually invoked during a given EventGroup callback.
+
+**Confirmed:** `Start=0x1F60` and `Stop=0x2310` both follow Driver Binding ABI; Start opens controller protocols and finds/creates per-controller state; Stop opens the USB2 HC protocol and another controller protocol, updates Uhcd global/instance state, invokes interface methods, closes protocol opens, and frees a resource on the success path.
+
+**Unknown:** meanings of GUIDs `0xEAD0`, `0xEAC0`, `0xE9F0`, and command/tag `0x36`; exact correspondence of Start/Stop record fields; whether EventGroup callback `0x26CC` causes this Stop method to execute at runtime; and whether a later ConnectController invokes Start to restore the controller.

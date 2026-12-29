@@ -8117,3 +8117,31 @@ The full PcdDxe disassembly clarifies the lookup at RVA `0x2424` used during ini
 - Therefore the Raw descriptor candidate at `0x13E4` remains conditional. The runtime value of global `0x28E8`, token-4 Boolean, and semantic token name remain **Unknown**.
 
 **Evidence level:** field offsets and record traversal are Confirmed from direct disassembly; identification of `0x2870` as a UEFI System Table pointer is a strong ABI-based interpretation supported by the standard field offsets. No runtime configuration-table contents have been observed.
+
+
+### PcdDxe HOB-list source and target GUID-HOB record — 2026-12-29
+
+**Entry-point arguments (RVA 0x2E0):**
+- The routine stores incoming `RDX) at global `0x2870`; this is the EFI System Table pointer supplied as the second UEFI image entry-point argument.
+- It stores incoming `RCX) at `0x2880` (ImageHandle).
+- It copies System Table fields at offsets `+0x60` and `+0x58` to globals `0x2878` and `0x2888`, respectively. The former is subsequently used as the Boot Services pointer.
+- Therefore the configuration-table scan at `0x23B8` uses the actual System Table passed to PcdDxe, not an independently discovered table.
+
+**HOB list discovery (RVA 0x23B8):**
+- Reads System Table `NumberOfTableEntries` at `+0x68` and `ConfigurationTable` at `+0x70).
+- Searches 24-byte configuration-table entries for GUID `7739F24C-93D7-11D4-9A3A-0090273FC14D`, the standard `EFI_HOB_LIST_GUID`.
+- Caches the matching `VendorTable` pointer (entry offset `+0x10`) at global `0x2890`; returns NULL if not found.
+- The GUID identification is corroborated by the EDK II GUID database and PI/UEFI HOB documentation (external references: https://github.com/jethrogb/uefireverse/blob/master/guiddb/efi_guid.c and https://uefi.org/specs/PI/1.9/).
+
+**Target GUID HOB lookup (RVA 0x2424):**
+- The routine walks the HOB list using each HOB's 16-bit Type at `+0` and Length at `+2`; Length advances to the next HOB.
+- It accepts HOB Type `4` and compares the GUID at `+8) with the caller-supplied GUID `C14D926D-29EA-8C42-33B4-E0A9126891F1`.
+- PI defines Type 4 as `EFI_HOB_TYPE_GUID_EXTENSION`; such a GUID HOB carries GUID-specific data. See the PI Specification, HOB List / GUID Extension HOB sections and EDK II HobLib documentation: https://uefi.org/sites/default/files/resources/UEFI_PI_Spec_Final_Draft_1.9.pdf and https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Library/HobLib.h.
+- On a match, PcdDxe returns the HOB pointer. The caller at `0x15BB–0x15C3` reads its Length from `+2` and sets a payload pointer to `HOB + 0x18`.
+
+**Updated evidence assessment:**
+- **Confirmed:** PcdDxe obtains the HOB-list pointer by searching the System Table ConfigurationTable for EFI_HOB_LIST_GUID; it then searches that HOB list for GUID HOB `C14D926D-29EA-8C42-33B4-E0A9126891F1`.
+- **Unknown:** whether the HOB-list configuration-table entry is present on this machine at the time PcdDxe executes; whether the target GUID HOB is present; its runtime Length/payload; and the resulting overlay threshold.
+- The target GUID was not identified in the external GUID database search. Do not assign it a semantic name without further firmware evidence.
+
+**Next static lead:** search the extracted firmware files for the target GUID's on-disk byte sequence `6d 92 4d c1 ea 29 42 8c 33 b4 e0 a9 12 68 91 f1`. A match in a PE/TE image, FV payload, or raw data may reveal the PEI producer or a template for this HOB. A negative static scan would not prove the HOB is absent at runtime, since PEI can construct it dynamically.

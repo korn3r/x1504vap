@@ -4930,3 +4930,23 @@ Observed device-type field writes include RVA `0x1B7DC–0x1B7DF`, which copies 
 **Confirmed:** UsbRtSmm uses four explicit device-type values `0x10/0x20/0x30/0x40`, maps them to four 0xC8-byte dispatch records, and has multiple independent consumers of different slots in those records.
 
 **Not established:** semantic names for the four type values; whether they map to USB interface classes, controller families, or internal ASUS device categories; and whether any one category is the touchpad. The type-byte copy at `0x1B7DF` is not sufficient to name the source field without tracing the caller and stack construction.
+
+
+### UsbRtSmm: device-record type byte originates in parsed input data (2026-12-29)
+
+Source report: `touchpad/usb-rt-smm-device-record-trace-2026-12-29/`. Source PE SHA-256 matches the previously analyzed image: `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+At RVA `0x1B530`, a routine receives an input object in RSI (original RDX) and an output record pointer in RBX (original R9). It traverses entries through an array rooted at `[input+0x120]`, with count `[input+0x118]`. For each entry it:
+- reads an entry flag byte at `[entry]` and checks bit `0x10`;
+- reads an entry byte at `[entry+1]` and compares it with the caller-supplied byte at `[output_record]`;
+- checks the 16-bit field `[entry+2]` against `0x09` and `0x01` on separate paths;
+- follows `[entry+0x20]` and scans 16-bit values including `0x30`, `0x31`, and `0x38`;
+- uses helper `0x1B984` to extract bit ranges from an input buffer into local fields.
+
+At `0x1B7DC–0x1B7DF`, the routine copies local byte `[RBP-0x17]` into output record byte `[RBX+1]`, conditionally. The supplied excerpt does not show the complete definition of that local byte or the full caller-side construction of the output record.
+
+A separate routine at `0x1C934` reads `[record+1]`, accepts exactly `0x10/0x20/0x30/0x40`, checks the corresponding bit in global configuration `[0x29420+0x6C9]`, then selects a type-specific callback. This is consistent with the parsed record byte driving internal class dispatch.
+
+**Confirmed:** the byte used for class dispatch is written from a parsed local value, not hardcoded at the dispatch site. The parser processes structured entries and bit ranges, and the dispatch routine accepts four explicit type-byte values.
+
+**Not established:** the semantic identity of the input entry format, the meaning of local byte `[RBP-0x17]`, and whether the four values correspond to USB device/interface classes or ASUS-specific categories. Do not equate the observed constants `0x09/0x01/0x30/0x31/0x38` with standard USB descriptor types without confirming the input structure layout.

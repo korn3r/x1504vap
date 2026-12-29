@@ -1097,3 +1097,62 @@ producer/units of EDI's 64-bit field are still unknown. The callback
 registration table initialized around `0x2DD9`–`0x2E05` stores
 `0x2EE9` as one of several callback entry points; it does not by itself
 identify the runtime caller or prove the callback was exercised.
+
+
+## Correction: callback metadata source is the saved incoming ESI (2026-12-30)
+
+The immediately preceding tentative correction that attributed the
+`0x2E0F` source pointer to saved EBX was itself based on an incorrect
+stack-offset calculation and is withdrawn.
+
+Exact stack accounting at the call from `0x2EE9`:
+- `EBP` is established at callback entry.
+- Local allocation: `sub esp,0x34`.
+- Saved registers: EBX at `[EBP-0x38]`, ESI at `[EBP-0x3C]`,
+  EDI at `[EBP-0x40]`.
+- The call at `0x2F34` pushes the output buffer
+  (`[EBP-0x34]`) and EDI, then calls `0x2E0F`.
+- On entry to `0x2E0F`, after its `push esi` and the three allocator
+  arguments have been cleaned up, `[ESP+0x14]` resolves to
+  `[EBP-0x3C]`: the saved incoming ESI slot.
+- Therefore `0x2E0F` reads the incoming callback ESI value, then
+  dereferences `[incoming_ESI+0x04]` to obtain the nested byte-array
+  pointer. This remains separate from EDI's numeric pair.
+
+The callback's live ESI is overwritten at `0x2F0B` with the result of
+`0x3171`; this does not change the saved incoming ESI slot.
+
+## Callback registration and dispatch path
+
+The setup routine at `0x2D90` allocates and zeroes an 8-byte object at
+`[ESI+0x28]`, initializes its first DWORD to 1, and constructs a
+descriptor at `ESI+0x14`:
+- descriptor flags `0x80000010`;
+- descriptor GUID pointer `0x1923C`;
+- descriptor interface pointer `ESI+0x20`;
+- interface-like object fields include callback addresses
+  `0x2EE9`, `0x2FD5`, `0x304B`, plus related callback entries
+  `0x2F8A` at `ESI+0x38`.
+
+At `0x2E05`, the descriptor pointer is passed to `0x10E8`.
+`0x10E8` obtains the global interface pointer through `0x10BD`,
+then dispatches through that object's method pointer at offset
+`+0x18`, passing the descriptor. This establishes a protocol/interface
+registration call site; the exact protocol identity and runtime dispatch
+implementation still require the provider's interface table and GUID
+resolution. Static registration does not prove that callback `0x2EE9`
+was later invoked.
+
+Within `0x2EE9`:
+- argument 1 is used by `0x3171` to locate a list entry whose
+  `entry+0x20` equals that argument; the helper returns `entry+0x10`;
+- argument 2 is copied to EBX and passed as the selector/index to
+  `0x686B`, which rejects values greater than 7;
+- argument 4 is EDI and points to the separate numeric structure,
+  whose 64-bit field at offsets `+0x08/+0x0C` is divided by 10;
+- saved incoming ESI supplies the metadata context to `0x2E0F`.
+
+This separates four roles without assigning undocumented source-level
+names: lookup key (arg1), bounded selector (arg2), an unexamined third
+argument, and numeric-structure pointer (arg4), plus the saved incoming
+ESI metadata context.

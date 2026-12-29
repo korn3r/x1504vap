@@ -6459,3 +6459,19 @@ Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0
 - **Confirmed:** `0x87F0` performs or delegates controller teardown, including disconnect and protocol uninstallation.
 - **Unknown:** whether `0x87F0` is reachable through any Driver Binding `Stop` method; no such interface assignment has been identified in the available static evidence.
 - **Unknown:** whether the cleanup callback `0x89DC` is invoked as part of the ASUS EventGroup notification path. Its direct call/callback references do not establish that relationship.
+
+
+### Uhcd: clarify callback 0x89DC and private-protocol methods (2026-12-29)
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+- Helper `0x6384` walks a singly linked list: for each node it calls the supplied callback with the node's first qword as RCX and caller context as RDX; it stops and returns the node when callback AL is nonzero.
+- Helper `0x63DC` walks a related nested/list structure, invokes the callback for each node, and may recurse into a child list at node +0x18. It returns the first node accepted by the callback.
+- `0x89DC` is supplied as this callback to `0x6384` at `0x881E` and `0x89FF`, and is called directly at `0x8B58`. It branches on the first byte of the list node:
+  - value 2: validates/processes node-associated controller data, potentially walks an array of child handles, and invokes `0x87F0` only when a later state byte equals 1;
+  - value 1: calls `0x87F0` directly and stores its result in the caller's output slot;
+  - other values: returns without calling `0x87F0`.
+- This supports classifying `0x87F0` as a state-dependent controller/object cleanup operation used by the private list callback. It does not establish a UEFI Driver Binding `Stop` method.
+- The private interface installed at `0x7FD0` under GUID `0A18976F-6CA6-405B-AF4B-27B8F7F6DB98` has methods `0x7CC8`, `0x7CF0`, and `0x7D34`; their bodies manipulate indexed entries and protocol-associated buffers. No standard Driver Binding GUID is passed at that installation site.
+- **Confirmed:** `0x6384`/`0x63DC` are linked-list callback walkers; `0x89DC` is one callback; `0x87F0` is invoked conditionally from it for node state 1, and performs controller teardown.
+- **Unknown:** the private GUID's semantic name, list-node type/state meanings, any Driver Binding `Stop` assignment elsewhere in the image, and any direct relationship between this list cleanup and ASUS EventGroup callback `0x26CC`.

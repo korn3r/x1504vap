@@ -3468,3 +3468,38 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - This corrects the earlier preliminary token table, which assigned the first block ID 2 and consequently shifted all mappings by one. The form titles are now directly established from the IFR Form opcode's FormTitle field and the String package block sequence.
 - The second String package at `0x5B17` has language tag `x-UEFI-AMI`, LanguageName StringId 1, and first UCS-2 string `AmiMappingLanguage`. Its next block begins with type byte `0x21`; this parser has not yet decoded that block type, so no additional token mappings are asserted for this package.
 - Evidence: `PsrSetup-full-hex-2026-12-29.txt` (package bytes and string-block boundaries), `PsrSetup-utf16-strings-2026-12-29.txt` (human-readable corroboration), and the static IFR offsets above. Token mapping was derived from the package's sequential string-block encoding, not from proximity of UTF-16 strings in the image.
+
+
+
+**Static IFR control-to-string mapping for PsrSetup (2026-12-29)**
+- Parsed the Forms package opcode stream from `0x5C38` to `0x5E93`, honoring each opcode's 7-bit length and scope bit. The stream terminates exactly at the package boundary.
+- Form `0x1771` (title StringId 3, `Intel(R) Platform Service Record`) is the main status/metadata form. Its static IFR Text opcodes (`EFI_IFR_TEXT`, opcode `0x03`, fields Prompt/Help/TextTwo) map as follows:
+  - Prompt 9 = `Intel(R) Unique Platform ID`; TextTwo 10 = `N/A`.
+  - Prompt 14 = `Platform Service Record ID`; TextTwo 15 = `N/A`.
+  - Prompt 16 = `PSR Version`; TextTwo 17 = `N/A`.
+  - Prompt 18 = `PSR State`; TextTwo 19 = `N/A`.
+  - Prompt 20 = `CSME Firmware Version`; TextTwo 21 = `N/A`.
+  - Prompt 22 = `Log Start Date`; TextTwo 23 = `N/A`.
+  - Prompt 24 = `OEM Name`; TextTwo 25 = `N/A`.
+  - Prompt 26 = `OEM Make`; TextTwo 27 = `N/A`.
+  - Prompt 28 = `OEM Model`; TextTwo 29 = `N/A`.
+  - Prompt 30 = `Manufacturing Country of Origin`; TextTwo 31 = `N/A`.
+  - Prompt 32 = `OEM Data`; TextTwo 33 = `N/A`.
+  - Prompt 34 = `S0 Runtime in seconds`; TextTwo 35 = `N/A`.
+  - Prompt 36 = `S0 to S5 Transition Count`; TextTwo 37 = `N/A`.
+  - Prompt 38 = `S0 to S4 Transition Count`; TextTwo 39 = `N/A`.
+  - Prompt 40 = `S0 to S3 Transition Count`; TextTwo 41 = `N/A`.
+  - Prompt 42 = `Warm Reset Count`; TextTwo 43 = `N/A`.
+- The IFR uses Subtitle opcodes to group these fields. Subtitle Prompt StringId 5 is `Genesis` (before Log Start Date/OEM fields); Prompt StringId 6 is `Ledger` (before S0 runtime and transition counters). The initial platform identifiers/firmware fields precede these two groups.
+- Form `0x1771` also contains two static IFR Ref opcodes (`0x0F`):
+  - At `0x5D8E`: Prompt StringId 7 = `Events`, QuestionId 1, target FormId `0x1772`.
+  - At `0x5DA6`: Prompt StringId 8 = `Export Platform Service Record To USB`, QuestionId 2, target FormId `0x1773`.
+  This establishes the navigation from the main PSR form to the Events form and USB export form.
+- Form `0x1772` (title `Events`) contains a scoped Action opcode with QuestionId `0x1772`, plus two GUIDed IFR opcodes (`0x5F`, length 21) carrying the same 16-byte vendor GUID `0F0B1735-A087-4193-B266-538C38AF48CE`; their trailing payload bytes differ (`00 04 61` and `00 05 61`). These are vendor-extension records; their semantics are not assigned without the matching IFR GUID extension definition. The callback's event-count iteration and dynamic HII string population remain the evidence for the event-log content.
+- Form `0x1773` (title `Export Platform Service Record To USB`) contains a Subtitle with Prompt StringId 44 = `Platform Service Record Export Selection`, then an Action opcode with QuestionId `0x1773`, two GUIDed IFR opcodes using GUID `0F0B1735-A087-4193-B266-538C38AF48CE` (payloads ending `00 02 61` and `00 03 61`), and further Subtitles:
+  - Prompt 46: USB selection instructions (use Up/Down, Enter).
+  - Prompt 47: export filename convention `PlatformServiceRecord_YYYY-MM-DD HH-MM-SS.bin`.
+  - Prompt 48: `Only support UEFI FILE SYSTEM format.`
+  This static structure, together with the runtime-generated Ref opcodes (`0x0F`, QuestionId `0x6200 + index`, FormId `0x1773`) from the linked USB-device list, establishes that the third form is a removable-USB selection/export page. The static IFR does not by itself prove a successful export.
+- Both Events and USB export forms use the same vendor GUIDed IFR opcode GUID `0F0B1735-A087-4193-B266-538C38AF48CE`; payload interpretation is still unknown. Do not equate this IFR extension GUID with the separate Device Path / HII FormSet GUID `23148E5F-F63F-403C-A600-032528040975`.
+- Evidence: raw bytes at `0x5C38–0x5E92` in `PsrSetup-full-hex-2026-12-29.txt`, cross-checked against the decoded en-US StringIds and the previously analyzed HII callback at `0x0AF4`.

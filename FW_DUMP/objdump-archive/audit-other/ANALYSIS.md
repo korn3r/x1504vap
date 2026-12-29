@@ -6718,3 +6718,43 @@ Observed call paths:
 **Confirmed:** PciBus consumes Device Path from existing handles and installs PCI I/O on child handles. In the observed conditional installation branch, it installs Device Path on the same child handle as well. This is a plausible upstream source of the Device Path interface later opened by Uhcd, but the static evidence does not establish that the specific Uhcd controller handle is one of these PciBus child handles or that this PciBus branch executed on the target machine.
 
 **Not established:** runtime call order, exact Device Path contents on the X1504VAP, which parent/child PCI bridge chain leads to the Uhcd controller, and whether the EventGroup callback's DisconnectController sequence later causes this specific child handle to be stopped/restarted.
+
+
+### PciBus: construction of child PCI Device Path nodes (2026-12-29)
+
+Source: `touchpad/pcibus-full-disassembly-2026-12-29/PciBus-full-disassembly-2026-12-29.asm`.
+
+Function `0x64B4` constructs/initializes a child controller object. It copies selected parent-object fields into the child, including:
+- parent object pointer into child +`0xC0`;
+- parent interface pointer from parent +`0xB8` into child +`0xB8`;
+- other parent-derived state fields.
+
+At `0x65CC`–`0x65DF`:
+- loads parent object from `[child+0xC0]`;
+- loads parent Device Path interface pointer from `[parent+0xB0]`;
+- calls helper `0xBD74`;
+- stores returned pointer into `[child+0xB0]`.
+
+Before this call, at `0x65A3`–`0x65C6`, PciBus initializes a six-byte node buffer at RVA `0x13900`:
+- DWORD at node start = `0x00060101`, bytes `01 01 06 00`;
+- byte at node +`0x04` is copied from child/object byte +`0xD9`;
+- byte at node +`0x05` is copied from child/object byte +`0xDA`.
+
+This is a Hardware Device Path / PCI node (Type 1, SubType 1, Length 6), whose final two bytes encode PCI function and device numbers.
+
+Helper `0xBD74`:
+- accepts parent Device Path pointer in RCX and node pointer in RDX;
+- obtains parent path length using helper `0xBD20` when parent path is non-null;
+- reads node length from node bytes +`0x02`/+ `0x03`;
+- allocates combined storage through helper `0xBCB4`;
+- copies the parent path (excluding its terminal end node) and then copies the new PCI node using helper `0x12A80`;
+- appends a four-byte end node copied from static bytes at RVA `0x13138`;
+- returns the new Device Path pointer.
+
+If the parent Device Path is null, `0xBD74` uses the static fallback path at RVA `0x13138` as its base input to helper `0xBE4C`. The normal non-null-parent branch explicitly appends the new PCI node to the existing path.
+
+At `0xA699`–`0xA706`, a later child-handle installation path uses the generated child Device Path pointer from `[child+0xB0]` and installs it together with `EFI_PCI_IO_PROTOCOL` on the child handle.
+
+**Confirmed:** PciBus constructs a child Device Path by extending the parent's Device Path with a PCI node containing function/device bytes sourced from child-object fields +`0xD9` and +`0xDA`. The resulting path is stored at child +`0xB0` and is supplied as the Device Path interface in the observed child-handle protocol installation branch.
+
+**Not established:** runtime values of the function/device bytes on X1504VAP; complete upstream source of the parent Device Path; whether the particular child path consumed by Uhcd corresponds to the X1504VAP xHCI controller; runtime execution of the conditional installation branch.

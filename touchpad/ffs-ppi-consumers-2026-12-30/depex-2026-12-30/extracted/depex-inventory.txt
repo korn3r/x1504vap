@@ -1,0 +1,65 @@
+========== FspWrapperPeim ==========
+
+SOURCE=10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/0 PEI dependency section/body.bin
+SIZE=72
+86fac659fd9459e24b9c0853c8eb7bc08bc0d58d67fe460c52020abb48a254eb  /home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/0 PEI dependency section/body.bin
+00000000: 02 9c e0 b6 4e 56 d2 1e 4e b5 0a 87 4b d2 84 b3  ....NV..N...K...
+00000010: de 02 d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d  ......V..O....H.
+00000020: ea 88 04 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a  ....eW.l...B.V..
+00000030: aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36  .....%M...M.#?.6
+00000040: 35 3f f3 23 f1 03 03 08                          5?.#....
+
+SOURCE=19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/0 PEI dependency section/body.bin
+SIZE=72
+86fac659fd9459e24b9c0853c8eb7bc08bc0d58d67fe460c52020abb48a254eb  /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/0 PEI dependency section/body.bin
+00000000: 02 9c e0 b6 4e 56 d2 1e 4e b5 0a 87 4b d2 84 b3  ....NV..N...K...
+00000010: de 02 d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d  ......V..O....H.
+00000020: ea 88 04 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a  ....eW.l...B.V..
+00000030: aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36  .....%M...M.#?.6
+00000040: 35 3f f3 23 f1 03 03 08                          5?.#....
+========== NvmeUnlockPei ==========
+
+SOURCE=14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/22 NvmeUnlockPei/0 PEI dependency section/body.bin
+SIZE=36
+c6395f7b9e6fb2e28298ee78381450f996a4f558309cd786b6ad30e171725788  /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/22 NvmeUnlockPei/0 PEI dependency section/body.bin
+00000000: 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b  .=d..I..B......[
+00000010: de 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3  ..%M...M.#?.65?.
+00000020: 23 f1 03 08                                      #...
+
+SOURCE=23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/22 NvmeUnlockPei/0 PEI dependency section/body.bin
+SIZE=36
+c6395f7b9e6fb2e28298ee78381450f996a4f558309cd786b6ad30e171725788  /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/22 NvmeUnlockPei/0 PEI dependency section/body.bin
+00000000: 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b  .=d..I..B......[
+00000010: de 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3  ..%M...M.#?.65?.
+00000020: 23 f1 03 08                                      #...
+========== S3Pei ==========
+
+SOURCE=14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/23 S3Pei/0 PEI dependency section/body.bin
+SIZE=18
+d1608e8848bb9982936f1ab079f94abd03780cf44cb5f7b64b97ba558a45ebc6  /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/23 S3Pei/0 PEI dependency section/body.bin
+00000000: 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23  .%M...M.#?.65?.#
+00000010: f1 08                                            ..
+
+SOURCE=23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/23 S3Pei/0 PEI dependency section/body.bin
+SIZE=18
+d1608e8848bb9982936f1ab079f94abd03780cf44cb5f7b64b97ba558a45ebc6  /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/23 S3Pei/0 PEI dependency section/body.bin
+00000000: 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23  .%M...M.#?.65?.#
+00000010: f1 08                                            ..
+========== FspsWrapperPeim ==========
+
+SOURCE=10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/0 PEI dependency section/body.bin
+SIZE=54
+ead8fddc7f194d60c8cbffca3339bc5683c7a0e1dde31f4bea6b40df01c50db5  /home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/0 PEI dependency section/body.bin
+00000000: 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b  .=d..I..B......[
+00000010: de 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6  ..eW.l...B.V....
+00000020: c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f  ...%M...M.#?.65?
+00000030: f3 23 f1 03 03 08                                .#....
+
+SOURCE=19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/0 PEI dependency section/body.bin
+SIZE=54
+ead8fddc7f194d60c8cbffca3339bc5683c7a0e1dde31f4bea6b40df01c50db5  /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/0 PEI dependency section/body.bin
+00000000: 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b  .=d..I..B......[
+00000010: de 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6  ..eW.l...B.V....
+00000020: c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f  ...%M...M.#?.65?
+00000030: f3 23 f1 03 03 08                                .#....
+========== PEI APRIORI ==========

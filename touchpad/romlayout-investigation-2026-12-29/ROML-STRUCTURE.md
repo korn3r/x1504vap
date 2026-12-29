@@ -1264,3 +1264,35 @@ The provider and consumer are therefore in the same DxeCore PE32 image: initiali
 - **Confirmed:** `ReadSection`'s compression-type-1 branch calls these methods.
 - **Unknown:** whether the compression branch executed for any particular file/section during the observed boot.
 - **Scope:** this establishes the DxeCore-provided instance used by this code path; it does not rule out additional EFI_DECOMPRESS_PROTOCOL instances installed by other firmware components.
+
+
+### DxeCore decompressor algorithm: UEFI LZ/Huffman path
+
+The internal worker reached by `EFI_DECOMPRESS_PROTOCOL.Decompress` (`0x10EA8`) is consistent with the UEFI firmware-storage compression algorithm described in UEFI Specification 2.10, Chapter 19: LZ77-style references combined with Huffman coding.
+
+#### Stream header and scratch state
+
+- `0x10EA8` reads two little-endian DWORDs from the source header:
+  - source `+0x00`: compressed-stream length;
+  - source `+0x04`: original/decompressed length.
+- The worker initializes the caller-supplied scratch buffer with size `0x3440`.
+- The same `0x3440` requirement is returned by `GetInfo` at `0x17C8`, and enforced by `Decompress` at `0x181C`.
+
+#### Bitstream, Huffman, and LZ back-reference evidence
+
+- Helper `0x10580` reads a requested number of bits from the compressed stream into the decoder state. It refills its bit accumulator from the source buffer and updates the bit count/accumulator fields.
+- Helper `0x10614` constructs decoding tables from code-length data. It initializes a table of code lengths, builds cumulative code ranges, and rejects invalid/inconsistent code-length tables.
+- Helper `0x10C90` is the main symbol/output loop:
+  - obtains symbols through the bit-reader and Huffman-table helpers;
+  - symbols below `0x100` are emitted as literal bytes to the destination;
+  - symbols at or above `0x100` enter the length/position path, derive a match length and backward distance, then copy bytes from already-produced output.
+  - the output cursor and declared output-size bounds are checked before writes/copies.
+- This literal-vs-match split and history-copy path is direct evidence of LZ77-style decoding combined with Huffman-coded symbols.
+
+#### Algorithm identification boundary
+
+- **Confirmed:** the protocol instance uses an 8-byte compressed-data header with compressed length and original length DWORDs; its scratch requirement is `0x3440).
+- **Confirmed:** the worker contains bitstream extraction, Huffman decode-table construction, literal output, and backward-reference copying.
+- **Strongly consistent:** this is the UEFI firmware-storage LZ77/Huffman compression algorithm described in UEFI Specification 2.10 Chapter 19.
+- **Not claimed:** the disassembly has not yet been byte-for-byte compared with EDK II `Decompress.c` / `TianoDecompress.c`, nor have the position-code constants been fully mapped. Do not label it specifically as the Tiano variant or infer that all compression formats are supported solely from this path.
+- **Runtime limitation:** this identifies the implementation available in DxeCore; it does not prove which compressed sections exercised it on a particular boot.

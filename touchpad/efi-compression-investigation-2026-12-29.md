@@ -481,3 +481,55 @@ This mapping is based on both control-flow behavior and the matching scratch-dat
 - **Not established:** runtime success or which individual compressed section is processed by this PPI on a particular boot.
 
 This supersedes the earlier provisional Tiano-family wording in this document. The previous structural observations remain valid, but the variant discriminator now supports the more precise EFI 1.1 identification. Runtime invocation remains a separate question: the DxeIpl install and PeiCore locate/call chain is static evidence, not proof of successful execution during a particular boot.
+
+### Error handling and buffer-boundary comparison with EDK II
+
+Reference used for this comparison: current EDK II `BaseTools/Source/C/Common/Decompress.c`:
+https://github.com/tianocore/edk2/blob/master/BaseTools/Source/C/Common/Decompress.c
+
+#### Context initialization
+
+- `0xFFA819E0` is a fill routine, not an allocator: it loads destination, count, and fill byte from its arguments and executes `rep stosb`.
+- At `0xFFA838C8–0xFFA838DA`, the decoder calls it with fill byte 0 and size `0x3438` for the supplied scratch context.
+- **Confirmed:** the decoder context is explicitly zero-initialized before fields such as source pointer, output pointer, compressed length, original length, and EFI-mode `PBIT=4` are assigned.
+- The memory allocation itself is outside this helper and is performed by the caller; this code excerpt alone does not establish allocator provenance or allocation-failure behavior.
+
+#### Input exhaustion / bit reader
+
+- `0xFFA830A6–0xFFA830C8` decrements `mCompSize` before reading the next byte. If no compressed bytes remain, it supplies a zero byte to the bit buffer instead of reading beyond the declared compressed payload.
+- This matches the EDK II `FillBuf()` behavior, including zero-padding after source exhaustion.
+- **Assessment:** this is not a strict truncated-stream rejection mechanism by itself. A truncated bitstream may continue decoding using padded zero bits; it is rejected only if a later table/decoder condition sets the bad-table flag or output processing fails to complete as expected. The PPI method's outer success/failure semantics should be assessed separately.
+
+#### Output bounds
+
+- Literal path, `0xFFA83806–0xFFA83817`: compares output cursor `[context+0x08]` against expected output size `[context+0x24]` and exits with an error state before writing if cursor is already at or beyond the limit.
+- Match path, `0xFFA83831–0xFFA8384B`: checks both destination cursor and source index against expected output size before reading/writing each byte. If the source index is out of range, it sets the bad-table flag to `0xFFFF`.
+- EDK II's reference `Decode()` writes a literal and then checks whether output has reached the expected size; its match loop checks destination bound before the copy and source index before the read, then checks completion after the match.
+- **Confirmed difference:** DxeIpl performs the literal output-bound check before the write, whereas the cited EDK II revision performs it after the write. For normal well-formed streams that terminate exactly at the expected output size, this should not change output. For malformed or inconsistent streams it changes the boundary behavior and avoids the reference implementation's post-write boundary check pattern.
+- Match-copy source bounds and per-byte destination bounds are materially equivalent in the inspected paths. The loop supports overlapping back-references by advancing source and destination indices together.
+
+#### Code-length count bound
+
+- In `0xFFA835FB–0xFFA836E6`, DxeIpl decodes the main code-length count into `EBP` and loops only while both `SI < BP` and `SI < 0x1FE` (510). The second comparison at `0xFFA83610–0xFFA83613` enforces the array extent before each code-length entry is read or written.
+- If the decoded count exceeds 510, the loop stops at 510; the following fill helper at `0xFFA836EC–0xFFA83701` receives a remaining count of zero, so it does not extend the array beyond its declared 510 entries.
+- In the cited EDK II `ReadCLen()`, the corresponding loop is `while (Index < Number)` without an explicit `Index < NC` condition. Since the encoded count is read using 9 bits, malformed input can express a count of 510 or 511 while `NC=510`.
+- **Confirmed difference in static control flow:** DxeIpl adds an explicit `NC` bound to this loop. This is a defensive bounds check relative to the cited EDK II source revision.
+- This finding concerns the main code-length sequence only. It does not prove that every malformed Huffman tree or every malformed stream is safely rejected.
+
+#### Huffman-table error propagation
+
+- `0xFFA83103` returns `0xFFFF` for invalid code lengths / invalid code-space conditions, matching EDK II `MakeTable()`'s `BAD_TABLE` return.
+- The main table builder call at `0xFFA83713–0xFFA8371B` is followed by function epilogue; the returned value is not stored into context `mBadTableFlag`.
+- This matches the cited EDK II `ReadCLen()` behavior, which calls `MakeTable()` but does not propagate its return value (the function itself is `VOID`). Thus this is a shared weakness/behavior in the compared implementation, not a demonstrated ASUS-specific regression.
+- By contrast, `ReadPTLen`'s `MakeTable` result is returned to the caller and stored in `mBadTableFlag` by `0xFFA8374A–0xFFA8374F` and `0xFFA83773–0xFFA83778`.
+
+#### Current assessment
+
+- **Confirmed:** DxeIpl explicitly zeroes the full `0x3438)-byte context.
+- **Confirmed:** DxeIpl has an explicit 510-entry bound in the main code-length parsing loop; the cited EDK II implementation does not.
+- **Confirmed:** DxeIpl checks literal output bounds before writing; the cited EDK II revision checks after writing.
+- **Confirmed:** both implementations zero-pad the bitstream after compressed input exhaustion, and both share the observed `ReadCLen` / `MakeTable` error-propagation behavior.
+- **Not established:** whether the observed differences were intentional ASUS hardening, inherited from another Intel revision, or introduced by compiler/source changes.
+- **Not established:** comprehensive memory-safety of the decoder under adversarial input. The inspected differences are localized observations, not a formal audit or proof of exploitability.
+- **Not established:** whether malformed streams can reach this decoder through firmware-controlled paths during normal boot.
+

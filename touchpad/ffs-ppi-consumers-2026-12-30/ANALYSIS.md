@@ -1616,3 +1616,43 @@ Scan report: `touchpad/ffs-ppi-consumers-2026-12-30/source-smram-guid-scan.txt`.
 
 - Inspect the full `FspWrapperPeim` HOB consumer to determine whether its source HOB payload is populated by an earlier platform/FSP phase and whether its PPI notification chain identifies a provider.
 - Search for the `EfiSmmPeiSmramMemoryReserve` producer by tracing SMRAM range data and `CreateHob` call sites across all PEIMs, including candidates that construct/copy GUIDs indirectly or receive the GUID through FSP interfaces. Raw GUID scanning alone is not sufficient to exclude such producers.
+
+
+
+## FspWrapperPeim: SMRAM HOB consumer and PPI provider (2026-12-30)
+
+Source: active TE image disassembly in the object archive:
+`FW_DUMP/objdump-archive/objects/ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c/disassembly.asm`
+Image SHA-256: `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c`.
+HOB GUID bytes are referenced at VA `0x3730): `6DADF1D1-D4CC-4910-BB6E-82B1FD80FF3D` (`EfiSmmPeiSmramMemoryReserve`).
+
+### HOB lookup and copied record layout
+
+- At `0x2DD4`, FspWrapperPeim passes GUID pointer `0x3730) to helper `0x58A` at `0x2DE0`.
+- `0x58A` obtains the HOB list through `0x53E`, walks HOBs using their type/length fields (`0x569`), filters type 4, and compares the GUID at HOB header `+0x08) using `0x6B7`. It returns the matching HOB header or NULL.
+- The consumer uses the returned HOB payload at `HOB+0x18). The record count is read at payload offset `+0x18), and the records begin at payload offset `+0x20).
+- It allocates `count * 0x20` bytes and copies every record, in a loop, as eight DWORDs from source offsets `+0x00` through `+0x1C`. The destination records preserve the exact 0x20-byte stride and contents.
+- The new interface object stores record count at object `+0x14) and record-buffer pointer at `+0x18). Its initial status bytes/fields are initialized separately.
+- The count and record offsets above are directly observed in this consumer. They describe the payload layout as FspWrapperPeim expects it; they do not prove semantic field names for all eight DWORDs.
+
+### PPI installation and interface
+
+- At `0x2E75–0x2EA8), FspWrapperPeim fills a PEI PPI descriptor:
+  - flags `0x80000010` (PPI descriptor plus terminate-list flag);
+  - GUID pointer `0x36C0`;
+  - interface pointer to the newly built object at `object+0x08).
+- The GUID bytes at `0x36C0) decode to `268F33A9-CCCD-48BE-8817-86053AC32ED6`. This is the same GUID that NvmeUnlockPei passes to `LocatePpi` at its call site previously documented at `0xFFCB39D8`.
+- The install helper `0x618` calls PEI Services table slot `+0x18` (`InstallPpi`). Thus FspWrapperPeim is a confirmed provider of the PPI that NvmeUnlockPei locates.
+- Interface function pointers installed at object offsets `+0x08,+0x0C,+0x10,+0x14) are `0x2C47`, `0x2CA2`, `0x2D30`, and `0x2D6D`, respectively. The interface pointer itself is at descriptor `+0x08); these are its four methods.
+- The methods operate on the copied record array. In the reviewed code, the most explicit per-record state is the DWORD at record `+0x18) (bit tests/updates using masks `0x01`, `0x02`, and `0x04`) and the DWORD at `+0x1C), which is preserved/read alongside it. Method `0x2D6D` copies the complete `count*0x20)-byte array to a caller buffer. The other six DWORDs are copied verbatim; this interface slice does not establish semantic names for them.
+- No `NotifyPpi` registration or event/callback registration is identified in this PPI construction path. The code installs a callable PPI interface with four methods; it should not be described as registering a callback.
+
+### Relationship to NvmeUnlockPei and producer question
+
+- **Confirmed:** FspWrapperPeim consumes the standard SMRAM-reservation HOB, copies its 0x20-byte records into private storage, and installs PPI `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- **Confirmed:** NvmeUnlockPei has a `LocatePpi` call using that exact GUID. This closes the direct provider/consumer link between these two modules at the PPI-GUID level.
+- **Confirmed:** the HOB payload layout used by FspWrapperPeim has a count at `+0x18) and 0x20-byte records starting at `+0x20). Record DWORDs `+0x18/+0x1C) are used as state by the PPI methods.
+- **Not established:** whether NvmeUnlockPei invokes every one of the four methods or what semantic meaning the record fields have beyond the observed flag operations.
+- **Not established:** the original producer of `EfiSmmPeiSmramMemoryReserve`. FspWrapperPeim is a consumer and PPI provider, not a demonstrated producer of the source HOB.
+- **Callback status:** no PEI `NotifyPpi` callback or callback registration was found in the examined setup path. The relevant registered object is a PPI interface descriptor.
+

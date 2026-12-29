@@ -1685,3 +1685,41 @@ The corresponding backup-FV image is a duplicate build copy and is not independe
 ### Next reverse-engineering target
 
 The highest-value unresolved item is the implementation of the first method `FspWrapperPeim:0x2C47` in context with its caller-supplied selector and the source record. Trace all reads of the same record fields, especially `+0x00…+0x17), and determine whether the flags at `+0x18) gate SMM/NVMe memory access or a reservation state transition. The original producer of the source SMRAM-reservation HOB remains unidentified.
+
+
+
+## FspWrapperPeim first PPI method: exact record state transition (2026-12-30)
+
+Primary source: FspWrapper TE disassembly object SHA-256 `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c`, function at VA `0x2C47). NvmeUnlockPei caller: `NvmeUnlockPei-full-disassembly-corrected.asm`, function `0xFFCB39D8).
+
+### Calling convention and index
+
+- NvmeUnlockPei locates PPI `268F33A9-CCCD-48BE-8817-86053AC32ED6`, then calls the first interface entry with an incrementing ESI value starting at zero (`0xFFCB3A15–0xFFCB3A27)).
+- The FspWrapper method receives the interface object pointer and index. It compares the index against `object+0x14` (record count); out-of-range returns `0x80000002`.
+- Record address is `object+0x18 + index*0x20).
+
+### Method 0x2C47 state transition
+
+Let `F = DWORD(record+0x18)`, `G = DWORD(record+0x1C)).
+
+1. If `F & 0x04` is nonzero, return `0x80000007` without modifying the record.
+2. Otherwise compute `F = F & 0xFFFFFFED` (clear bits `0x02`, `0x10`, and `0x01`), store it.
+3. Store `G) back unchanged.
+4. Set `F |= 0x01` and store it.
+5. Set interface-object byte `object+0x11 = 1`; return success.
+
+Net effect when bit 0x04 is clear: `F := (F & ~0x13) | 0x01`. The bit-0x04 guard means this method does not transition records already carrying that flag. Note: this corrects the earlier broad wording: the mask `0xFFFFFFED` clears bits 0, 1, and 4; bit 2 is tested separately and preserved only in the non-guard path (where it is known to be clear).
+
+### Adjacent methods clarify state machine
+
+- Method `0x2CA2` uses same index bounds and record addressing. If `F & 0x04` or `F & 0x02` is set, returns `0x80000007). Otherwise clears bit 0, then sets `0x12` (bits 1 and 4): `F := (F & ~0x01) | 0x12). It then scans all records for bit 0 and updates interface byte `object+0x11) to indicate whether any record has bit 0 set.
+- Method `0x2D30) rejects an out-of-range index (`0x80000002)) and rejects if interface byte `object+0x11) is already nonzero (`0x80000007)). Otherwise sets bit `0x04) in the selected record and sets interface byte `object+0x10 = 1).
+- Method `0x2D6D) copies the entire record array; it is a buffer-size/copy operation, not a per-record state transition.
+
+### Interpretation limits
+
+- **Confirmed:** bit-level transitions and guard conditions above are literal operations in the disassembly.
+- **Observed:** NvmeUnlockPei enumerates index 0 upward by calling method `0x2C47` until a negative status. Therefore each successful call may mutate one record; the first record with bit `0x04) set returns an error and terminates this loop.
+- **Unknown:** semantic names for bits `0x01`, `0x02`, `0x04), and `0x10), and whether they mean "claimed", "released", "locked", "processed", or some other firmware-specific state. Do not assign those labels without a downstream consumer or producer.
+- **Unknown:** the meaning of the eight DWORDs as a whole. Only the final two DWORDs have been identified as the state pair used by these methods; `+0x1C) is copied/read/written unchanged here.
+- Static analysis does not prove that NvmeUnlockPei or these transitions execute during a given boot.

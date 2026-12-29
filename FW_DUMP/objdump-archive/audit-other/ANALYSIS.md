@@ -8795,3 +8795,44 @@ Disassembly reviewed:
 - **Confirmed negative for this path:** its GUID is distinct from target `609F29FE...`.
 - **Confirmed:** the inspected PlatformInitAdvancedPreMem call uses type 1, not type 4.
 - **Unknown:** whether either module has another target-HOB creation path through a different helper or dynamically supplied GUID. No producer for `609F29FE...` is established by this triage.
+
+### FspGlobalDataInitPei and NvramPei CreateHob triage (2026-12-29)
+
+#### FspGlobalDataInitPei
+
+Image SHA-256: `1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a`.
+
+Archived disassembly: `FW_DUMP/objdump-archive/objects/1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a/disassembly.asm`.
+
+- No direct call through PEI Services table slot `+0x34` was found in the archived disassembly.
+- Existing provider analysis identifies its PPI installation as GUID `A9B114C4-C16E-4B4B-8D25-DC0A97B64491`, plus notification registration for `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- No evidence in this image establishes creation of GUID HOB `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+
+#### NvramPei
+
+Image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+
+Archived disassembly: `FW_DUMP/objdump-archive/objects/6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198/disassembly.asm`.
+
+Three calls through PEI Services slot `+0x34` were found. Two are clear CreateHob paths (Type=4):
+
+1. At `0xFFCD2909`: HOB type `4`, length `4`. The GUID Extension HOB Name at HOB+`0x08` is copied from a stack buffer initialized at `0xFFCD287D–0xFFCD289C` with four DWORD constants. The path creates a GUID HOB with a 4-byte payload, then writes a WORD from BX to HOB+`0x18`. Its GUID is statically supplied and differs from target `609F...`.
+2. At `0xFFCD2FAA`: HOB type `4`, length `0x38`. The GUID is written from globals `0xFFCD487C`, `0xFFCD4880`, `0xFFCD4884`, `0xFFCD4888` to HOB+`0x08..0x14`. The in-memory bytes decode as `C0EC00FD-4E47-C2F8-819C-EF9055285BEC`. Remaining fields are initialized from local state and globals. This is not target `609F...`.
+3. At `0xFFCD43D6`: a third call through `+0x34` forwards caller-supplied EDX as the second CreateHob argument. No fixed Type/Length pair or GUID identity is established at this wrapper call site.
+
+#### Dynamic GUID lead at NvramPei 0xFFCD2909
+
+- The GUID source for the first Type-4 HOB is copied from record field `[EBX+0x2A]` into the HOB Name field.
+- The function obtains/iterates records through helpers around `0xFFCD3C2F`, `0xFFCD3D54`, `0xFFCD3C46`, and `0xFFCD3CBE`, then creates the HOB using the GUID at record offset `+0x2A`.
+- This establishes a data-driven GUID HOB creation path, but not the identity of the runtime GUID. No evidence currently ties the record field to `609F29FE...`.
+- The source record's producer/format and whether any record can carry `609F...` remain unknown.
+
+#### Assessment
+
+- **Confirmed:** NvramPei creates at least two Type-4 GUID HOBs; one uses a static GUID, the other copies a GUID from a record field.
+- **Confirmed:** the static GUID path at `0xFFCD2FAA` creates `C0EC00FD-4E47-C2F8-819C-EF9055285BEC`, not `609F...`.
+- **Observed:** the other Type-4 path at `0xFFCD2909` uses a dynamically supplied GUID from record offset `+0x2A`.
+- **Unknown:** whether the dynamic record GUID can be `609F...`. This is a concrete lead to trace, not proof of the target HOB producer.
+- **No producer assigned:** neither FspGlobalDataInitPei nor the identified static NvramPei HOB paths are the proven producer of `609F...`.
+
+Next useful work is to trace the record collection feeding NvramPei's `[EBX+0x2A]` field, identify its origin and determine whether any record carries GUID `609F...`. Separately, scan other PEIM CreateHob call sites for type 4 and data-driven GUID pointers.

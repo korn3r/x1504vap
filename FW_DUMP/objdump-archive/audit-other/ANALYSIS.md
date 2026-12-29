@@ -2325,3 +2325,19 @@ Function 0x614 is a separate export routine:
 ##### Payload format status
 
 No field-level parsing of the cached 0x1884 bytes is visible in these functions. 0x280 only copies bytes; 0x520 retrieves/caches them; 0x614 writes them as an opaque byte buffer. The response framing established in 0x36DC remains: an 8-byte response prefix is excluded, the DWORD at prefix offset +4 must be zero, and the following 0x1884 bytes become the cache. Prefix and payload field semantics remain unknown.
+
+#### PSR export filename and device-path string-table correction — 2026-12-29
+
+The latest byte dump resolves the complete filename format at image offset 0x39C0:
+
+`PlatformServiceRecord_%04d-%02d-%02d %02d-%02d-%02d.bin`
+
+The six decimal conversions are populated from fields returned by Runtime Services `GetTime` in the export routine. The filename therefore encodes a date and time in year-month-day and hour-minute-second order. The exact punctuation is a space between date and time and hyphens between the time fields.
+
+The bytes at 0x3E70 are **not a reference device path**. They begin with `7F FF 04 00`, the four-byte UEFI Device Path End Entire node. The following UTF-16 strings (`Primary`, `Secondary`, `Master`, `Slave`, `XonXoff`, `Hardware`, `SATA`, and others) are a device-path node type/subtype label table used by the path-processing helper. In the export routine, code copies the four-byte End Entire node over the parsed path's terminal node when the terminal-node pointer differs from 0x3E70, then passes the path through helper 0x17B4. This is path normalization/formatting support, not comparison against a fixed device-path instance.
+
+The two direct-call searches for `0x520` and `0x614` returned no matches. This means their invocation is not established by a direct relative `call` instruction in the disassembly output; indirect function-pointer dispatch or registration remains possible. Do not infer that either routine is unused.
+
+**Confirmed:** exact filename template; 0x3E70 is an End Entire node followed by device-path display labels, not a full reference path.
+
+**Unknown:** indirect invocation path for 0x520 and 0x614; identity of the selected volume; runtime success of file creation/write.

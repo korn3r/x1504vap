@@ -8689,3 +8689,27 @@ Other modules, including CrbPei, CmosPei, EnhancePeiVariable, DxeIpl, FspGlobalD
 | 01F34D25-4DE2-23AD-3FF3-36353FF323F1 | EFI_PEI_PCD_PPI | **Confirmed publisher:** PcdPeim InstallPpi descriptor in one of its two registration lists. |
 
 Thus all three DEPEX GUIDs now have a statically identified publisher path, but the F894 path is weaker than the other two: it is a conditional attempt with a NULL interface and no checked status. The next useful question is not another broad GUID scan; it is whether the PeiCore implementation accepts this marker-style descriptor and whether the PEI core's memory-discovery lifecycle causes this branch to execute on the target firmware.
+
+
+### F894 / Memory Discovered PPI upstream implementation cross-check
+
+The PeiCore descriptor is not an arbitrary NULL-interface PPI. It matches the standard EDK II Memory Discovered marker descriptor.
+
+Upstream EDK II reference checks (master branch, used only as an implementation cross-check; firmware-source revision equivalence is not established):
+
+- MdePkg/Include/Ppi/MemoryDiscovered.h defines GUID F894643D-C449-42D1-8EA8-85BDD8C65BDE and describes Memory Discovered PPI as a signal published by the PEI Foundation when main memory is installed, with no associated interface.
+  https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/MemoryDiscovered.h
+- MdeModulePkg/Core/Pei/PeiMain/PeiMain.c defines mMemoryDiscoveredPpi with flags PPI | TERMINATE_LIST, the F894 GUID, and Ppi=NULL. In the post-memory PEI Core path it calls PeiServicesInstallPpi(&mMemoryDiscoveredPpi), then processes the dispatch-notify list.
+  https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/PeiMain/PeiMain.c
+- MdeModulePkg/Core/Pei/Ppi/Ppi.c's InternalPeiInstallPpi validation checks that the descriptor has the PPI flag; it does not require the Ppi interface pointer to be non-NULL. It records the descriptor and processes callback notifications.
+  https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/Ppi/Ppi.c
+
+This upstream behavior matches the firmware's PeiCore descriptor bytes (flags 0x80000010, GUID F894..., PPI=NULL) and its conditional InstallPpi call. Therefore the NULL interface is expected for this marker PPI, not evidence of an invalid descriptor.
+
+Updated evidence assessment:
+- **Confirmed:** F894 is EFI_PEI_MEMORY_DISCOVERED_PPI_GUID.
+- **Confirmed:** the firmware PeiCore contains the matching descriptor and submits it to InstallPpi on the fallback branch.
+- **Strongly supported:** the descriptor is the standard no-interface Memory Discovered signal. The upstream PEI Core implementation accepts this descriptor shape and emits the corresponding notification.
+- **Not directly observed:** whether this exact firmware's InstallPpi call returns success or whether the branch executes on a particular boot; the callsite does not test the return status.
+
+The earlier interpretation "successful runtime installation unproven because Ppi=NULL" is now refined: NULL is correct for this PPI. Runtime execution remains unobserved, but the descriptor shape itself is valid and semantically identified.

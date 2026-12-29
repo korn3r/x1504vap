@@ -246,3 +246,22 @@ The value written at output-record+`0x00` is formed at `0xFFCD3E68–0x3E7E` fro
 - **Confirmed:** the record prefix DWORD0 is calculated, not copied from the ROML source.
 - **Unknown:** the exact relocation/offset convention of prefix DWORD0 and the consumer that dereferences it.
 - **Unknown:** whether the allocator's GUID-keyed collection is exposed through another protocol or consumed only inside NvramPei.
+
+
+## Cross-references to the GUID-keyed collection helpers
+
+A complete direct-reference scan of the NvramPei disassembly shows:
+
+- `0xFFCD3EA6` has one direct call site: `0xFFCD3F2A`, inside `0xFFCD3F21`.
+- `0xFFCD3F21` has two direct callers: `0xFFCD29CB` and `0xFFCD29F9`.
+- Those callers search the collection using GUID keys at `0xFFCD46E4` and `0xFFCD4664`, respectively; neither call site passes the ROML collection key `0xFFCD46B4`.
+- `0xFFCD3EE0`, used by `0xFFCD3F21` to advance through collection entries, also validates an entry against `0xFFCD46B4`. Its arithmetic uses a self-relative field at the entry prefix and a size/boundary field at entry+`0x20`, but this is collection traversal/validation, not a demonstrated read of the ROML record payload.
+- No direct call site of `0xFFCD3EA6` outside the generic lookup helper was found in this disassembly.
+
+### What the call graph establishes
+
+**Confirmed:** ROML parsing creates/registers a collection entry under the key at `0xFFCD46B4`. The generic lookup helper can locate it, but the two observed callers of that helper request different GUID keys.
+
+**Negative evidence:** this NvramPei disassembly contains no direct caller that retrieves the ROML-keyed collection through `0xFFCD3F21` and then reads its 0x30-byte payload records. This does not exclude indirect access through a returned pointer, another module, or an interface outside this image.
+
+**Still unknown:** the ROML collection's actual payload consumer, the semantics of output-record DWORD0, and the ROML source DWORD4/DWORD5 meanings. The current evidence is insufficient to decode these fields further.

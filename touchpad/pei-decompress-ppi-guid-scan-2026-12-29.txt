@@ -1,0 +1,84 @@
+EFI_PEI_DECOMPRESS_PPI_GUID scan
+GUID: 1A36E4E7-FAB6-476A-8E75-695A0576FDD7
+EFI bytes: E7 E4 36 1A B6 FA 6A 47 8E 75 69 5A 05 76 FD D7
+
+========================================================================================
+11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/3 DxeIpl/1 TE image section/body.bin
+IMAGE_SIZE: 0x24A0
+IMAGE_SHA256: 88899ff795983a6efcd5781345ffb1c424ba3fca28cde5ccda7eb5daed9ee4cd
+GUID_HITS: 1
+HIT_OFFSET: 0x2140
+CONTEXT_OFFSET: 0x2100
+CONTEXT_HEX:
+98 cb c3 da 95 22 2e 41 82 6d fd ee a3 20 cf 31 9f 04 19 4c 37 41 d3 4d 9c 10 8b 97 a8 3f fd fa 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 75 19 e2 f8 99 08 58 4f a4 be 55 25 a9 c6 d7 7a 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31 2b 90 6e 2a f3 f1 75 42 bc 7b 40 fd 4b 54 81 e7 42 95 6d fb 2d 61 45 4f 87 2f 5c ff 52 e9 3d cf 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6
+
+========================================================================================
+12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/2 PeiCore/0 TE image section/body.bin
+IMAGE_SIZE: 0x58E0
+IMAGE_SHA256: 2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db
+GUID_HITS: 1
+HIT_OFFSET: 0x5400
+CONTEXT_OFFSET: 0x53C0
+CONTEXT_HEX:
+bd 84 59 33 05 e8 9a 40 b8 f8 d2 7e ce 5f f7 a6 20 af bd 3e 67 66 d8 40 b4 ee f5 99 9a c1 b7 1f 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd 58 8d 39 ef fd 9d 03 41 bf 94 78 c6 f4 fe 71 2f e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 7a c0 73 54 cb 3d ca 4d bd 6f 1e 96 89 e7 34 9a 4b a2 7c ea d5 de ad 4d a3 89 bf 82 7e 8f 9b 38 d3 32 98 22 30 7a 36 4b b8 27 f4 0c b7 d4 54 36 3c 68 ab ce 56 ec 2d 4a a9 06 40 53 fa 4e 9c 16 a9 3a e2 db 45 a3 97 4b 85 b6 b2 26 f1 61 73 89 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31
+
+========================================================================================
+14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/18 DxeIpl/1 TE image section/body.bin
+IMAGE_SIZE: 0x3D40
+IMAGE_SHA256: 0de04424f47e5faadccf26bbcebd9fbc02ac4950525f0bececc971ddd18ae138
+GUID_HITS: 1
+HIT_OFFSET: 0x39A0
+CONTEXT_OFFSET: 0x3960
+CONTEXT_HEX:
+98 cb c3 da 95 22 2e 41 82 6d fd ee a3 20 cf 31 9f 04 19 4c 37 41 d3 4d 9c 10 8b 97 a8 3f fd fa 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 75 19 e2 f8 99 08 58 4f a4 be 55 25 a9 c6 d7 7a 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31 2b 90 6e 2a f3 f1 75 42 bc 7b 40 fd 4b 54 81 e7 42 95 6d fb 2d 61 45 4f 87 2f 5c ff 52 e9 3d cf 98 58 4e ee 14 39 59 42 9d 6e dc 7b d7 94 03 cf 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+
+========================================================================================
+17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/2 PeiCore/0 TE image section/body.bin
+IMAGE_SIZE: 0x5DC0
+IMAGE_SHA256: 512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea
+GUID_HITS: 1
+HIT_OFFSET: 0x58A0
+CONTEXT_OFFSET: 0x5860
+CONTEXT_HEX:
+bd 84 59 33 05 e8 9a 40 b8 f8 d2 7e ce 5f f7 a6 20 af bd 3e 67 66 d8 40 b4 ee f5 99 9a c1 b7 1f 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd 58 8d 39 ef fd 9d 03 41 bf 94 78 c6 f4 fe 71 2f e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 7a c0 73 54 cb 3d ca 4d bd 6f 1e 96 89 e7 34 9a 4b a2 7c ea d5 de ad 4d a3 89 bf 82 7e 8f 9b 38 d3 32 98 22 30 7a 36 4b b8 27 f4 0c b7 d4 54 36 3c 68 ab ce 56 ec 2d 4a a9 06 40 53 fa 4e 9c 16 a9 3a e2 db 45 a3 97 4b 85 b6 b2 26 f1 61 73 89 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31
+
+========================================================================================
+18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/2 PeiCore/0 TE image section/body.bin
+IMAGE_SIZE: 0x5DC0
+IMAGE_SHA256: 512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea
+GUID_HITS: 1
+HIT_OFFSET: 0x58A0
+CONTEXT_OFFSET: 0x5860
+CONTEXT_HEX:
+bd 84 59 33 05 e8 9a 40 b8 f8 d2 7e ce 5f f7 a6 20 af bd 3e 67 66 d8 40 b4 ee f5 99 9a c1 b7 1f 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd 58 8d 39 ef fd 9d 03 41 bf 94 78 c6 f4 fe 71 2f e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 7a c0 73 54 cb 3d ca 4d bd 6f 1e 96 89 e7 34 9a 4b a2 7c ea d5 de ad 4d a3 89 bf 82 7e 8f 9b 38 d3 32 98 22 30 7a 36 4b b8 27 f4 0c b7 d4 54 36 3c 68 ab ce 56 ec 2d 4a a9 06 40 53 fa 4e 9c 16 a9 3a e2 db 45 a3 97 4b 85 b6 b2 26 f1 61 73 89 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31
+
+========================================================================================
+20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/3 DxeIpl/1 TE image section/body.bin
+IMAGE_SIZE: 0x24A0
+IMAGE_SHA256: ce12adda92403fbcfb9f087881df084a31688b9354f862aa0a01b68387dcbbdc
+GUID_HITS: 1
+HIT_OFFSET: 0x2140
+CONTEXT_OFFSET: 0x2100
+CONTEXT_HEX:
+98 cb c3 da 95 22 2e 41 82 6d fd ee a3 20 cf 31 9f 04 19 4c 37 41 d3 4d 9c 10 8b 97 a8 3f fd fa 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 75 19 e2 f8 99 08 58 4f a4 be 55 25 a9 c6 d7 7a 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31 2b 90 6e 2a f3 f1 75 42 bc 7b 40 fd 4b 54 81 e7 42 95 6d fb 2d 61 45 4f 87 2f 5c ff 52 e9 3d cf 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6
+
+========================================================================================
+21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/2 PeiCore/0 TE image section/body.bin
+IMAGE_SIZE: 0x58E0
+IMAGE_SHA256: cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7
+GUID_HITS: 1
+HIT_OFFSET: 0x5400
+CONTEXT_OFFSET: 0x53C0
+CONTEXT_HEX:
+bd 84 59 33 05 e8 9a 40 b8 f8 d2 7e ce 5f f7 a6 20 af bd 3e 67 66 d8 40 b4 ee f5 99 9a c1 b7 1f 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd 58 8d 39 ef fd 9d 03 41 bf 94 78 c6 f4 fe 71 2f e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 7a c0 73 54 cb 3d ca 4d bd 6f 1e 96 89 e7 34 9a 4b a2 7c ea d5 de ad 4d a3 89 bf 82 7e 8f 9b 38 d3 32 98 22 30 7a 36 4b b8 27 f4 0c b7 d4 54 36 3c 68 ab ce 56 ec 2d 4a a9 06 40 53 fa 4e 9c 16 a9 3a e2 db 45 a3 97 4b 85 b6 b2 26 f1 61 73 89 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31
+
+========================================================================================
+23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/18 DxeIpl/1 TE image section/body.bin
+IMAGE_SIZE: 0x3D40
+IMAGE_SHA256: 27b4fa7193f1d1e0fce217a4940f5ae697db05ab55a78eeefe8f7c3fe8ed660c
+GUID_HITS: 1
+HIT_OFFSET: 0x39A0
+CONTEXT_OFFSET: 0x3960
+CONTEXT_HEX:
+98 cb c3 da 95 22 2e 41 82 6d fd ee a3 20 cf 31 9f 04 19 4c 37 41 d3 4d 9c 10 8b 97 a8 3f fd fa 27 bf d4 4e 92 40 e9 42 80 7d 52 7b 1d 00 c9 bd f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 e7 e4 36 1a b6 fa 6a 47 8e 75 69 5a 05 76 fd d7 75 19 e2 f8 99 08 58 4f a4 be 55 25 a9 c6 d7 7a 5d ce e8 0a 48 e4 37 44 a8 d7 eb f5 f1 94 f7 31 2b 90 6e 2a f3 f1 75 42 bc 7b 40 fd 4b 54 81 e7 42 95 6d fb 2d 61 45 4f 87 2f 5c ff 52 e9 3d cf 98 58 4e ee 14 39 59 42 9d 6e dc 7b d7 94 03 cf 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de
+

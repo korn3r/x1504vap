@@ -817,7 +817,7 @@ After the event signaling block, at 0x17B0–0x17B7 the callback calls common he
 
 As documented for helper 0x15F8, it performs an InstallProtocolInterface followed by UninstallProtocolInterface using the supplied GUID and a NULL interface argument. The protocol's identity and purpose remain unknown.
 
-Finally, at 0x17E4 the callback invokes BootServices LocateHandleBuffer (slot +0x138) with SearchType 2 (ByProtocol), GUID pointer RVA 0x13F40, and output globals 0x17768 (buffer size) / 0x17770 (handle buffer). The GUID at 0x13F40 decodes to 220E73B6-6BDB-4413-8405-B974B108619A. On error, the callback clears both globals. The protocol identity and subsequent consumer of these globals remain unknown in this function.
+Finally, at 0x17E4 the callback invokes BootServices LocateHandleBuffer (slot +0x138) with SearchType 2 (ByProtocol), GUID pointer RVA 0x13F40, and output globals 0x17768 (handle-buffer pointer) / 0x17770 (handle count). The GUID at 0x13F40 decodes to 220E73B6-6BDB-4413-8405-B974B108619A. On error, the callback clears both globals. The protocol identity remains unknown.
 
 ### Updated callback order and evidence assessment
 
@@ -832,3 +832,25 @@ Thus, in the static array iteration order, the BDS Connect Drivers transient ins
 - **Confirmed:** GNVS and GNVSmm both contain registration paths for that same event group, and their callbacks patch the DSDT EXBU OperationRegion.
 - **Strongly inferred:** Bds callback 0x171C is intended to cause EndOfDxe-group notifications to run at this point in the BDS callback sequence; the temporary event's own callback is deliberately a no-op.
 - **Unknown:** runtime success and exact timing of the event-group broadcast, which GNVS/GNVSmm callback(s) execute, the identity of protocols at 0x142A0 / 0x13E20 / 0x13F40, and the runtime use of the located handle array.
+
+
+### Downstream use of the LocateHandleBuffer result
+
+The output-parameter mapping is confirmed by the call ABI at 0x17BC–0x17E4:
+- 0x17770 is passed in R9 as the UINTN BufferSize output pointer.
+- 0x17768 is passed as the fifth argument (Buffer output pointer).
+- Therefore, after a successful LocateHandleBuffer call, global 0x17768 contains the allocated EFI_HANDLE array and global 0x17770 contains its element count. This corrects the order in the initial note above.
+
+The Bds image contains a consumer at RVA 0x14CC. It is called from RVA 0x36EA and:
+- reads the count from global 0x17770 and returns early if it is zero;
+- reads the handle-array pointer from global 0x17768;
+- iterates the handles by QWORD index;
+- for each handle, calls BootServices HandleProtocol (slot +0x98) using the same protocol GUID at RVA 0x13F40 (220E73B6-6BDB-4413-8405-B974B108619A);
+- on successful HandleProtocol, calls the returned interface method at offset +0x18, passing the selected path/data arguments prepared by the caller;
+- advances to the next handle after a failed lookup or method result.
+
+This confirms that the handle array populated by callback 0x171C is consumed elsewhere in the same Bds image. The exact protocol name, interface method semantics, and meaning of the path/data arguments remain unidentified. The code at 0x14CC is a consumer of the handle list; it does not prove that the list is non-empty at runtime.
+
+**Confirmed:** 0x171C populates the global handle-array/count outputs through LocateHandleBuffer, and helper 0x14CC later iterates that array and obtains the same protocol interface for each handle.
+
+**Correction:** global 0x17768 is the handle-buffer pointer; global 0x17770 is the handle count. Do not reverse these fields.

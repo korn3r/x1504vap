@@ -409,7 +409,7 @@ This is the standard x64 `EFI_CONFIGURATION_TABLE` shape (`EFI_GUID VendorGuid; 
 
 ### Configuration-table keys used by RomLayoutDxe
 
-- GUID at RVA `0xAD0`: `4CE6D75E-39F2-D777-9311-9A3A0090273F`. Helper `0x904` looks this up and caches the returned `VendorTable` pointer in global `0xB68`.
+- GUID at RVA `0xAD0`: `7739F24C-93D7-11D4-9A3A-0090273FC14D` (`gEfiHobListGuid`). Helper `0x904` looks this up and caches the returned `VendorTable` pointer in global `0xB68`.
 - GUID at RVA `0xAE0`: `34BA4DC1-05AD-6F02-4214-952E4DA0398E`. The entrypoint looks this up and stores its returned `VendorTable` pointer in global `0xB70`. A later helper at `0x980` calls through offset `+0x98` of this object. The object's interface identity and method semantics remain unknown.
 
 ### GUID HOB scan
@@ -435,4 +435,17 @@ On the fallback path, `0x2FC` calls helper `0xA20` with the matching HOB pointer
 
 **Confirmed:** `0x8A4` enumerates `EFI_SYSTEM_TABLE.ConfigurationTable`; `0x934` scans the returned HOB list for GUID Extension HOBs; the ROML fallback copies the full matching HOB to `EfiRuntimeServicesData` and passes the copy to `InstallConfigurationTable` under the nested-section GUID.
 
-**Unknown:** the producer/semantic name of configuration-table key `4CE6D75E-39F2-D777-9311-9A3A0090273F`; the semantic identity of the object returned for key `34BA4DC1-05AD-6F02-4214-952E4DA0398E`; and which later DXE consumers interpret the installed table.
+**Unknown:** the producer/semantic name of configuration-table key `gEfiHobListGuid`; the semantic identity of the object returned for key `34BA4DC1-05AD-6F02-4214-952E4DA0398E`; and which later DXE consumers interpret the installed table.
+
+
+### GUID constant byte-alignment correction
+
+The data disassembly is instruction-decoded and some displayed instruction lines cross GUID boundaries. GUIDs must therefore be decoded from their exact referenced RVAs, not from apparent instruction-line groupings. Rechecked the 16 raw bytes at each `lea` target:
+
+- `0xAA0`: `DAC3CB98-2295-412E-826D-FDEEA320CF31`.
+- `0xAB0`: `00781CA1-5DE3-405F-ABB8-379C3C076984` (ROML nested-section GUID).
+- `0xAC0`: `AABE9A45-B345-49D2-88EF-6AD0B85ED7E6`.
+- `0xAD0`: `7739F24C-93D7-11D4-9A3A-0090273FC14D` (`gEfiHobListGuid`).
+- `0xAE0`: `05AD34BA-6F02-4214-952E-4DA0398E2BB9`.
+
+This supersedes the earlier incorrect decode of the `0xAD0` and `0xAE0` constants. The `0xAD0` lookup is now positively identified as the standard HOB-list configuration-table lookup. The `0xAE0` key remains unidentified; its returned object is used by helper `0x980` through offset `+0x98`.

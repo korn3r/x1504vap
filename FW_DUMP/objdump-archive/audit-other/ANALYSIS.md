@@ -2532,3 +2532,33 @@ Helper 0x1C8C compares two NUL-terminated byte strings and returns a signed char
 Helper 0x4A50 performs a two-stage call through an interface pointer stored at global 0x8778, using method offset +0x18. It first probes for a required buffer size and, on EFI_BUFFER_TOO_SMALL, allocates a buffer and retries. The specific protocol represented by global 0x8778 and the semantic meaning of the returned data remain to be established.
 
 Helper 0x493C parses a semicolon-delimited byte string and calls methods at offsets +0x00 or +0x10 through the interface at global 0x8778, depending on a 16-bit value returned by an earlier call. The full helper body beyond 0x4A20 is not yet available, so its exact role and the meaning of its 16-bit return remain unknown. Do not assign semantics to the per-entry +0x10 field based on this helper alone.
+
+
+#### PsrSetup list preprocessing and allocation helpers — 2026-12-29
+
+The additional disassembly of 0x096C, 0x2BE0–0x2C3C, and 0x13D0–0x14B0 clarifies how PsrSetup handles its global linked list before invoking PSR export.
+
+**List preprocessing at 0x096C**
+- The routine reads the list head from global 0x8760, advances to the list's first link at head+0x08, and walks the linked list until it returns to the head.
+- For each node, it passes the qword at node+0x18 to helper 0x2D0C.
+- It reads a UTF-16 pointer from node+0x20, scans 16-bit code units to the NUL terminator, computes the byte length including the terminator, and calls 0x2C3C to make a separate copy.
+- After traversal, it releases the temporary allocations returned by 0x2D0C and 0x2C3C through Boot Services FreePool (+0x48).
+- **Confirmed:** node+0x20 is a pointer to a NUL-terminated UTF-16 string and the preprocessing routine makes a temporary copy of it. The meaning of the string and the object returned by 0x2D0C remain unknown.
+
+**Allocation/copy helpers**
+- 0x2BE0 calls Boot Services AllocatePool (+0x40) with EfiBootServicesData (Type 4), using the requested size supplied in RDX and a local output pointer. It returns NULL if AllocatePool reports an error.
+- 0x2C10 calls 0x2BE0, then calls the byte-copy helper 0x2C0 when allocation and source are non-NULL.
+- 0x2C3C is a wrapper around 0x2C10. Together with its callsites, this confirms a generic allocate-and-copy operation; it is not a device-path conversion routine.
+- The latest output shows the tail of helper 0x493C at 0x4A1C–0x4A4F: it frees a temporary allocation through FreePool and returns a 16-bit value selected from a saved value or a local word depending on the sign of a saved status. This tail alone does not establish the helper's complete parsing/validation semantics.
+
+**Export list traversal**
+- At 0x13D0–0x1444, PsrSetup advances through a list rooted at global 0x8760 and applies bounds/count checks using globals 0x7E48 and 0x7E4C and local values in SI, DI, R12, R13, and R14.
+- At 0x1446–0x1451, it obtains the current node's UTF-16 pointer from +0x20 and independently obtains the export argument from +0x10.
+- It copies the UTF-16 string through 0x2C3C, then calls the PSR interface method +0x10 with RDX equal to the original node+0x10 field. The temporary string copy is retained separately in RBX and freed after the call.
+- **Confirmed:** the string copy is not the PSR export argument. The export argument remains the separate node+0x10 field.
+- **Unknown:** the node type, the semantic meaning/encoding of node+0x10, and the producer that populates this list. The provider's use of the export argument with LocateDevicePath is suggestive of a device-path-compatible value, but does not by itself prove the list field's type or validity.
+
+**Separate protocol at global 0x8778**
+- PsrSetup's initializer at 0x34C calls LocateProtocol with the GUID stored at 0x53D0 and saves the returned interface pointer at global 0x8778.
+- Helpers around 0x49D6–0x4AB6 call methods +0x00, +0x10, and +0x18 through this interface. The +0x18 path includes a buffer-size probe and retry after EFI_BUFFER_TOO_SMALL.
+- The current disassembly does not identify the GUID at 0x53D0 or the protocol's semantic name. Do not conflate this interface with the PSR protocol at global 0x7E40 or the HII Config Routing protocol previously identified at a different GUID.

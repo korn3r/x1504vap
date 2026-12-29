@@ -1253,3 +1253,85 @@ specific source-file meaning.
 - Determine the actual meaning and contents of the `0x1884)-byte
   payload. The current disassembly does not establish that it is the
   VendorTable record or any ACPI/PSR schema.
+
+
+## Correction: PlatformServiceRecord payload source is a custom protocol, not a proven source file — 2026-12-29
+
+Review of the complete `PlatformServiceRecord.asm` changes the interpretation
+of helper `0x36DC` in the previous note.
+
+### 0x36DC obtains the payload through a located protocol
+
+At `0x36FA–0x3718`, the function calls Boot Services
+`LocateProtocol` (SystemTable Boot Services slot `+0x140`) using
+the GUID at `0x3860`, with an output interface pointer at
+`[rbp+0x1818]`. It then invokes methods on that returned interface:
+- method offset `+0x40` at `0x3738`, passing a pointer to a local
+  status/size field;
+- method offset `+0x00` at `0x37D7`, passing a descriptor/buffer
+  assembled on the stack.
+
+The local descriptor includes a `0x188c)-byte size field and a
+small header (including byte value `0x0A` and a 16-bit value
+`0x14`). After the protocol call succeeds and a returned status/length
+field is checked, the function copies exactly `0x1884` bytes from
+the returned local payload area to the cached destination buffer.
+The returned protocol interface's method semantics and payload schema
+are not identified yet.
+
+**Confirmed (static code):** the cached `0x1884)-byte payload is
+obtained through a custom protocol interface located by GUID at
+`0x3860`; it is not shown being read from a file by `0x36DC`.
+The previous inference that `0x36DC` reads an existing payload file
+was incorrect and is superseded.
+
+### The filesystem path is used by the separate output routine 0x614
+
+Function `0x614` independently enumerates handles with
+`LocateHandleBuffer` (slot `+0x138`) using GUID at `0x38f0`.
+It obtains a second interface using GUID at `0x38d0`, parses/copies
+the handle's device path through helpers `0x17b4`, `0x1764`,
+and `0x34a4`, then obtains the filesystem interface using GUID
+`0x38f0` and calls its `OpenVolume` method at offset `+0x08`.
+The code then creates/opens a file, writes the cached payload using
+file method offset `+0x28`, closes it at `+0x10`, and frees
+temporary allocations.
+
+The GUID bytes at `0x38f0` match
+`964E5B22-6459-11D2-8E39-00A0C969723B`, the standard
+`EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID`. The GUID bytes at
+`0x38d0` match
+`09576E91-6D3F-11D2-8E39-00A0C969723B`, the standard
+`EFI_DEVICE_PATH_PROTOCOL_GUID`.
+
+**Confirmed (static code + GUID match):** the filesystem/device-path
+enumeration belongs to the output stage in `0x614`; it is not the
+source mechanism used by `0x36DC`.
+
+### Buffer-copy helpers
+
+- `0x3448` allocates an `EfiBootServicesData` pool of the requested
+  size using `AllocatePool` (+0x40), returning the allocation or NULL
+  on EFI error.
+- `0x34a4` allocates a copy of the input byte sequence and copies the
+  requested number of bytes; in the `0x17b4` path it is used to
+  duplicate a device-path fragment.
+- `0x1764` walks a device-path sequence to its end node and returns
+  the computed end position (or zero when the path is invalid/not
+  terminated as expected).
+- `0x17b4` parses device-path nodes, consults a node/handler table
+  at `0x5170`, invokes a selected handler, and frees temporary
+  allocations. Its exact node-handler mapping is not yet decoded.
+
+### Revised status
+
+- **Confirmed:** the payload written to `PlatformServiceRecord_...`
+  is the `0x1884)-byte cached data returned through the protocol
+  interface located with GUID at `0x3860`.
+- **Confirmed:** `0x614` searches Simple File System handles and
+  writes that payload to a file.
+- **Unknown:** the name and producer of the protocol at `0x3860`;
+  the meaning of its methods at offsets `+0x00` and `+0x40`;
+  the payload's internal schema; whether the payload corresponds to
+  the Type-4 VendorTable record searched by `0x3630`.
+- The earlier source-file hypothesis for `0x36DC` is withdrawn.

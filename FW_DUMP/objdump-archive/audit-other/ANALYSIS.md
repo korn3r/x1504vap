@@ -4512,3 +4512,32 @@ Section mappings for the hit candidates (scanner offset is the raw offset in the
 These are data-section GUID occurrences, which are more relevant than code-immediate coincidences, but still do not prove that the bytes are used as an EventGroup argument. In particular, a GUID may be an unused constant, part of a larger data structure, or referenced indirectly.
 
 No additional confirmed ASUS EventGroup registration or target-handle `SignalEvent` source has yet been established from this batch. The next step is to dump the 16 raw bytes at each hit and inspect relocations / RIP-relative references / pointer tables that reference the corresponding RVA; then trace any candidate event creation and event-handle dataflow.
+
+
+### ASUS EventGroup: raw GUID bytes confirmed in 11 candidate .data sections (2026-12-29)
+
+The follow-up hex dumps confirm that all 11 candidate images contain the exact EFI in-memory byte encoding of `2A571201-4966-47F6-8B86-F31E41F32F10` at the scanner-reported raw offset:
+
+```
+01 12 57 2a 66 49 f6 47 8b 86 f3 1e 41 f3 2f 10
+```
+
+All 11 hits map into each image's `.data` section. Corresponding RVA mapping:
+
+| Image | Raw offset | RVA |
+|---|---:|---:|
+| AMTLockUsbKBD | 0x1010 | 0x2010 |
+| AsusWmiAtkDxeCore | 0x0C18 | 0x0C18 |
+| KeyboardBacklightBin | 0x0F38 | 0x0F38 |
+| EzFlashInterfaceAsusSignBin | 0x7888 | 0x7888 |
+| POESS4CallbackBin | 0x1388 | 0x2588 |
+| AsusGpnvVersion | 0x0A18 | 0x0A18 |
+| AsusSeupItemControllBin | 0x0ED8 | 0x0ED8 |
+| AsusOA2Bin | 0x0F18 | 0x0F18 |
+| AsusOA3Bin | 0x0C18 | 0x0C18 |
+| AsusQualityIntSelfBin | 0x0BF8 | 0x0BF8 |
+| ManufactureDxeToolBin | 0x27E0 | 0x2860 |
+
+**Confirmed:** exact target EventGroup GUID bytes are present in all 11 images' initialized data sections. **Not yet confirmed:** that each GUID is passed to `CreateEventEx`, that any of these modules signal an event in the group, or that the associated code path is reached. The `objdump -r -j .data` output showed no displayed relocation entries for these images; this alone does not establish that the data is unreferenced, since references can be RIP-relative and resolved statically or be indirect through local data structures.
+
+**Next step:** inspect code references to the mapped RVAs (especially RIP-relative references into `.data`) and trace candidate event-creation calls and event-handle provenance. A GUID byte match alone must not be promoted to a confirmed EventGroup registration.

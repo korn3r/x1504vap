@@ -8181,3 +8181,33 @@ The full PcdDxe disassembly clarifies the lookup at RVA `0x2424` used during ini
 **Evidence level:** the CreateHob call shape, HOB type, GUID source pointer, and GUID bytes are Confirmed by direct disassembly. The identification of `EA296D92-0B69-423C-8C28-33B4E0A91268` as the standard PCD database HOB GUID is a GUID-definition cross-check. Do not conflate this standard PCD database HOB with PcdDxe's separate target-GUID overlay HOB.
 
 **Next static direction:** inspect other PEI modules with confirmed `CreateHob()` paths and modules that initialize or transport vendor PCD/configuration state. Because the target GUID has no literal occurrence in the extracted corpus, look for runtime GUID construction/copying and trace the data supplied to generic GUID-HOB constructors; a generic CreateHob call alone is not sufficient to attribute the target HOB.
+
+
+## PcdDxe target GUID scan and PEI-side lead — 2026-12-29
+
+### Raw GUID scan
+
+The extracted firmware scan report `touchpad/pcddxe-target-guid-scan-2026-12-29.txt` reports:
+
+- `body.bin` files scanned: 3,765
+- Files with the target GUID byte sequence: 0
+
+Target GUID: `C14D926D-29EA-8C42-33B4-E0A9126891F1` (EFI byte order: `6d 92 4d c1 ea 29 42 8c 33 b4 e0 a9 12 68 91 f1`).
+
+**Observed:** no scanned extracted body contains this contiguous 16-byte sequence. This does not exclude runtime construction, bytewise initialization, relocation-time synthesis, or a producer outside the scanned `body.bin` set.
+
+### PcdPeim identified as the next PEI-side target
+
+The PEI candidate inventory identifies `PcdPeim` in `FV_MAIN_WRAPPER`:
+
+- TE image SHA-256: `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`
+- Extracted image path is recorded in `touchpad/pei-image-candidates-20261228.jsonl`.
+- Canonical disassembly: `FW_DUMP/objdump-archive/objects/a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d/disassembly.asm`.
+
+The disassembly contains a PCD database implementation with token-map and descriptor accessors (for example, routines around RVA `0x751`, `0x119C`, `0x12C3`, and `0x1327`). This makes PcdPeim a relevant next module for tracing PEI PCD database handoff and any data later consumed by PcdDxe.
+
+**Not established:** the inspected excerpts do not yet demonstrate that PcdPeim creates the target GUID HOB, nor do they identify the target GUID or token 4's semantic name. The target GUID's absence from the raw scan must not be interpreted as proof that no PEI producer exists.
+
+### Next static step
+
+Trace PcdPeim's entry/initialization path and the helper at RVA `0x972`, called with GUID pointer `0x1740`, token-like value `0x30004`, and size `0x286` (call site around RVA `0x58F–0x5A3`). Decode the GUID bytes at RVA `0x1740` and determine whether this path registers a PEI PCD database, creates a GUID HOB, or performs another PCD service operation. Keep protocol/PPI calls, HOB creation, and token-value initialization distinct.

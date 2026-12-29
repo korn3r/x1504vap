@@ -775,3 +775,35 @@ The InstallProtocolInterface arguments are consistent with the UEFI ABI: RCX poi
 **Confirmed (static):** the wrapper installs protocol GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB` with an interface exposing the two policy-variable read/write routines at offsets +8 and +16. This ties the protocol installation directly to the forced-network/autopilot variable handling.
 
 **Unknown:** protocol's formal name, external consumers, whether installation succeeds at runtime, and whether/when consumers invoke either callback. The static callback table and InstallProtocolInterface call do not establish callback execution.
+
+
+
+### Configuration-table discovery preceding policy-protocol installation — 2026-12-29
+
+Follow-up disassembly of `0x4B9154–0x4B92D8` and `0x4B93FC–0x4B9464` clarifies the setup performed before installing protocol GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`.
+
+The initializer at `0x4B9154` passes the incoming UEFI System Table pointer in RDX to helper `0x4B9210`. It also saves the image handle from RCX and subsequently constructs the primary protocol GUID and interface object.
+
+Helper `0x4B93FC` uses the saved System Table pointer at `0x4B979C` to enumerate its ConfigurationTable:
+- `[SystemTable+0x68]` is read as NumberOfTableEntries.
+- `[SystemTable+0x70]` is read as the ConfigurationTable array pointer.
+- Each entry is traversed with a 24-byte stride.
+- The first two 64-bit words of each entry's GUID are compared with the GUID data at `0x4B96C4`, which decodes as `7739F24C-93D7-11D4-9A3A-0090273FC14D`.
+- On a match, the entry's VendorTable pointer (entry offset `+0x10`) is cached at `0x4B97AC`. Later calls return the cached pointer.
+
+Helper `0x4B9210` calls `0x4B93FC` twice, then traverses records in the returned table. The record walk reads a 16-bit type at record offset `+0` and a 16-bit record length at `+2`, advancing by that length until the `0xFFFF` terminator. For records with type `4`, it compares the 16-byte value at record offsets `+8` and `+0x10` against the GUID data at `0x4B96D4`:
+
+`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+
+If a matching type-4 record is found, the helper exits the scan. If the table pointer is null or no matching record is found, the code enters a fallback path containing port-I/O reads from `0x1808`, `RDTSC`, and interrupt-flag operations through helpers at `0x4B9104`, `0x4B9124`, and `0x4B9134`.
+
+**Observed:** protocol installation is preceded by a lookup in the UEFI ConfigurationTable and a scan of the returned VendorTable for a type-4 record matching GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+
+**Inferred:** the matching record is likely an input/configuration dependency for the policy protocol's initialization. The code alone does not establish what the record represents or how the fallback path affects initialization.
+
+**Unknown:** the formal meaning of either GUID, the structure/schema of the type-4 record beyond the fields used for matching, whether the target firmware supplies the matching record, and whether the port-I/O fallback is taken at runtime. No runtime execution or successful record lookup has been demonstrated.
+
+The three GUIDs in this setup must remain distinct:
+- ConfigurationTable entry GUID: `7739F24C-93D7-11D4-9A3A-0090273FC14D`.
+- GUID matched inside the returned table's type-4 record: `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
+- Installed policy protocol GUID: `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB`.

@@ -6600,3 +6600,21 @@ Source: full Uhcd disassembly `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-fu
 **Confirmed:** `0x104E8` is a pointer array of Uhcd records; `[0x103E0+0x10]` bounds indexed traversal; record flag bit `0x04` is used as an active/inactive filter; records are inserted at `0x2E9D`; and `[0x103E0+0x11]` is incremented during state construction and decremented by Driver Binding Stop.
 
 **Unknown:** whether `+0x11` is a strict connected-controller count or broader active-resource count; whether Stop's registry slot is nulled/reused elsewhere; whether later `ConnectController` reuses the same record; and whether EventGroup callback `0x26CC` causes these transitions at runtime.
+
+
+### Uhcd helper 0x2C24: inactive-record matching and reuse (2026-12-29)
+
+Source: full Uhcd disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+- Helper `0x2C24` receives RCX = stored descriptor pointer (caller loads `[record+0x70]`) and RDX = incoming descriptor pointer.
+- If both are NULL it returns AL=1 (match); if exactly one is NULL it returns AL=0.
+- If both are non-NULL, it calls `0xDE30` on each. `0xDE30` validates the descriptor through `0xE04C`, walks its variable-length records until marker bytes `0x7F,0xFF`, and computes a normalized pointer/offset result from the terminal record.
+- If normalized results differ, `0x2C24` returns no match. If equal and original pointers are identical, it returns match. If equal but pointers differ, it calls `0x2E0`, a byte comparison helper (`repz cmpsb`) using the length argument passed in R8, and treats zero comparison result as match.
+- Caller at `0x2E0C` passes `[record+0x70]` and the incoming descriptor to `0x2C24`. The caller scans the `0x104E8` pointer array but skips entries with bit `0x04` set in `record+0x58`. A match branches directly to the existing-entry path at `0x2E2C`; a mismatch advances to the next index.
+- Driver Binding Stop clears bit `0x04` at `record+0x58` before decrementing the active counter. Thus records marked active are excluded from this reuse scan; records whose bit is cleared by Stop become eligible for matching/reuse.
+- If an eligible inactive record matches the incoming descriptor, the insertion routine reuses its existing pointer from `0x104E8[index]`; otherwise it allocates a new `0xD8)-byte record and stores it in a free/new slot.
+- This is stronger evidence for record reuse than the earlier static observation that Stop leaves the pointer-array slot intact. It does not prove that the same record is reused for every subsequent Start: reuse is conditional on the descriptor comparison and other Start preconditions.
+
+**Confirmed:** Stop clears the record's active bit; the registry scan skips active records and compares inactive records by descriptor; a matching inactive record follows the existing-entry path rather than allocating a new record.
+
+**Unknown:** exact semantic format of the descriptor, whether all Start/Stop cycles use identical descriptors, and whether the ASUS EventGroup callback invokes this Stop/Start cycle at runtime.

@@ -259,7 +259,7 @@ See provider-search report for exact descriptor offsets and evidence.
 
 ### FSP wrapper / USB PEI follow-up
 
-- FspsWrapperPeim (SHA-256 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368): confirmed InstallPpi wrapper at 0x75B and two callers (0x448, 0x4DF). Publishes GUIDs 4EB6E09C-D256-4E1E-B50A-874BD284B3DE and 6E056FF9-C695-4364-9E2C-6126F5CEEAAE; neither is target.
+- FspsWrapperPeim (SHA-256 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368): confirmed PEI service wrappers and PPI activity. It installs `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` (`49EDB1C1-BF21-4761-BB12-EB0031AABB39`) with an interface whose first fields match `FvFormat=EFI_FIRMWARE_FILE_SYSTEM2_GUID`, `FvInfo`, and `FvInfoSize`; it also installs/uses additional non-target PPI descriptors (`4EB6E09C-D256-4E1E-B50A-874BD284B3DE`, `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`). The FFS2 GUID is an interface field, not a `LocatePpi` argument. No direct `EFI_PEI_FIRMWARE_VOLUME_PPI` consumer path is established. Full evidence: `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md`.
 - UsbPei (SHA-256 ccdfe9db2fb0404caff7c69546f1ad5d7c025d64fff71f2b9093406b4849fc21): confirmed InstallPpi helper at 0x2409 and callers 0x9FC/0xA23 passing descriptor addresses 0x2660/0x266C; descriptor GUIDs still require decoding.
 - CryptoPPI (SHA-256 2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571): inspected GetHobList/LocatePpi paths; no confirmed InstallPpi publication path in inspected contexts.
 - Inventory correction: SHA 4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306 belongs to UsbPei according to its metadata, not CryptoPPI.

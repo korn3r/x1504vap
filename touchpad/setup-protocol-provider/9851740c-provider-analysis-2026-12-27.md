@@ -1167,3 +1167,8 @@ The earlier S3Pei classification is superseded by the full callback trace:
 - File order indexes are not global dispatch order; DEPEX/APRIORI and FV exposure order still matter. Runtime selection on a specific boot remains unobserved.
 
 See touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md for addresses, image hashes, and the complete call chain.
+### S3 branch correction — FspWrapperPeim's SMM Access install precedes GetBootMode (2026-12-30)
+
+FspWrapperPeim entrypoint RVA 0x455 calls SMM Access constructor 0x2DA1 at 0x48C. The constructor installs GUID 268F33A9-CCCD-48BE-8817-86053AC32ED6 at 0x2EA8. Only after returning does the entrypoint call GetBootMode at 0x4BC and compare against S3 mode 0x11 at 0x4BF. The S3 branch registers an additional NotifyPpi for EFI_PEI_END_OF_PEI_PHASE_PPI_GUID (descriptor 0x3740, callback 0x363); it does not guard the earlier SMM Access publication.
+
+Thus if FspWrapperPeim is dispatched on S3 and reaches its entrypoint, it publishes SMM Access before its S3-only notification branch. However, DEPEX and FV exposure order for FspWrapperPeim and NvmeUnlockPei are not yet tracked, so dispatch on every S3 path and the actual LocatePpi(Instance=0) selection remain unproven.

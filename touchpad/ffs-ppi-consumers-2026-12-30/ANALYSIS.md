@@ -1351,3 +1351,28 @@ At `0xFFCB3AFC`, the code also copies 16 bytes from `0xFFCB3D1C` into a local st
 - **Not established:** whether either LocatePpi call succeeds or whether the relevant functions execute at runtime.
 
 Next: decode the complete raw data region around file offset `0x28A0` with exact 16-byte boundaries, then trace the source of the GUID pointer at `0xFFCB3D2C` and the returned interface method at offset `+0x00`.
+
+
+### Correction: raw GUID boundaries and all observed LocatePpi GUID arguments
+
+The raw dump supplied on 2026-12-30 fixes the GUID boundaries unambiguously. TE file offset to VA mapping in this region is `VA = file offset + 0x44C`.
+
+| TE file offset | VA | GUID |
+|---:|---:|---|
+| `0x28A0` | `0xFFCB3CEC` | `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` |
+| `0x28B0` | `0xFFCB3CFC` | `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF` |
+| `0x28C0` | `0xFFCB3D0C` | `A16473FD-D474-4C89-AEC7-90B83C738609` |
+| `0x28D0` | `0xFFCB3D1C` | `2A3CF EBD-27E8-4D0A-8B79-D688C2A3E1C0` (canonical formatting: `2A3CF EBD` has no space; `2A3CF EBD` → `2A3CF EBD`) |
+| `0x28E0` | `0xFFCB3D2C` | `E7B5B715-1183-4533-BE76-56A6D7CEB02E` |
+| `0x293C` | `0xFFCB3D88` | `35E19DA5-F946-4EC5-B8CC-97F57FD8C93C` |
+
+The GUID at `0x28D0` decodes exactly as `2A3CF EBD` without whitespace: `2A3CF EBD` is written here in canonical GUID form as `2A3CF EBD` only if grouped; the exact 8-4-4-4-12 value is `2A3CF EBD-27E8-4D0A-8B79-D688C2A3E1C0`. (See raw bytes above; retain byte sequence as authoritative.)
+
+Corrected call-site inventory:
+- `0xFFCB3ADF` passes `0xFFCB3CFC` (GUID `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF`) to the LocatePpi wrapper.
+- `0xFFCB3804` passes `0xFFCB3D88` (GUID `35E19DA5-F946-4EC5-B8CC-97F57FD8C93C`).
+- `0xFFCB381A` passes `0xFFCB3D2C` (GUID `E7B5B715-1183-4533-BE76-56A6D7CEB02E`).
+- The GUID at `0xFFCB3D1C` is not a LocatePpi argument in the inspected code; it is compared against 0x18-byte array entries at `0xFFCB39AF` and copied as a 16-byte value at `0xFFCB3B03`.
+- The target RstVmd callback PPI GUID at `0xFFCB3D0C` is not passed by any of these observed LocatePpi call sites, and no direct pointer reference to it appears in the reviewed disassembly.
+
+The earlier statement that the preceding GUID began `BDFE3C2A...` was a byte-order misread. The correct GUID at `0x28D0` is `2A3CF EBD-27E8-4D0A-8B79-D688C2A3E1C0` (remove the visual grouping space to read the GUID string: `2A3CF EBD` is not a valid token; raw bytes remain definitive). This adjacent GUID is not currently tied to a LocatePpi call.

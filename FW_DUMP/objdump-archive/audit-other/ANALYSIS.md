@@ -6577,3 +6577,26 @@ Source: full Uhcd disassembly `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-fu
 **Confirmed:** `Start=0x1F60` and `Stop=0x2310` both follow Driver Binding ABI; Start opens controller protocols and finds/creates per-controller state; Stop opens the USB2 HC protocol and another controller protocol, updates Uhcd global/instance state, invokes interface methods, closes protocol opens, and frees a resource on the success path.
 
 **Unknown:** meanings of GUIDs `0xEAD0`, `0xEAC0`, `0xE9F0`, and command/tag `0x36`; exact correspondence of Start/Stop record fields; whether EventGroup callback `0x26CC` causes this Stop method to execute at runtime; and whether a later ConnectController invokes Start to restore the controller.
+
+
+### Uhcd instance registry: pointer array 0x104E8 and active counter at 0x103E0+0x11 (2026-12-29)
+
+Source: full Uhcd disassembly `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+- Initialization allocates a `0x190)-byte region through `0x9594` at RVA `0x900` and stores its base in global `0x104E8` at `0x91D`. The allocation size is consistent with 50 QWORD slots; actual traversal is bounded by byte `[0x103E0+0x10]`.
+- Global `0x103E0` points to a state object. Observed fields:
+  - `+0x10`: current number/upper bound of indexed registry entries, read as a byte.
+  - `+0x11`: active-instance/resource counter; incremented by R13B at `0x332F`, decremented by one in Driver Binding Stop at `0x2446`.
+  - `+0x42`: pointer to a separate array of `0x1C0)-byte state records; not the `0x104E8` registry.
+  - `+0x3AA`: pointer to an auxiliary allocation used for configuration data.
+- Registry lookup at `0x2DF2`–`0x2E2A` walks indices below `[0x103E0+0x10]`, loads QWORD entries from `[0x104E8+index*8]`, skips null entries and records with flag bit `0x04` set at `record+0x58`, then calls helper `0x2C24` on eligible records.
+- Insertion at `0x2E2C`–`0x2E8F` selects an available index, extends the bound at `[0x103E0+0x10]` when needed, and allocates a `0xD8)-byte record aligned to `0x10` via `0x9594` if no reusable slot is found.
+- At `0x2E8F`–`0x2EA1`, the record pointer is stored in `[0x104E8+index*8]`; flag bit `0x04` is set at `record+0x58`; the index is stored at `record+0`; other fields include `+0x01`, `+0x2A`, `+0x30`, `+0x38`, `+0x68`, `+0x70), and `+0x80`.
+- At `0x332F`, a successful state-construction path adds R13B to `[0x103E0+0x11]`. In the inspected context R13B is caller-supplied; do not assume the increment is always one.
+- Driver Binding Stop at `0x2446` decrements `[0x103E0+0x11]` by exactly one after clearing bit `0x04` in the selected record flags. It later clears `record+0x08`, closes protocol opens, and frees a resource on the success path.
+- The shown Stop path does not visibly clear the corresponding QWORD in `0x104E8` or reduce `[0x103E0+0x10]`. The slot may remain as an inactive record or be reclaimed by another helper; helper `0x2C24` and reuse logic need further tracing.
+- Other consumers at `0x8E75`, `0x9BD0`, `0xA518`, `0xA636`, `0xAAD3`, and `0xACB1` use the same pointer array. At `0x8E75`, an entry is correlated with the separate `0x1C0)-stride state array rooted at `[0x103E0+0x42]`.
+
+**Confirmed:** `0x104E8` is a pointer array of Uhcd records; `[0x103E0+0x10]` bounds indexed traversal; record flag bit `0x04` is used as an active/inactive filter; records are inserted at `0x2E9D`; and `[0x103E0+0x11]` is incremented during state construction and decremented by Driver Binding Stop.
+
+**Unknown:** whether `+0x11` is a strict connected-controller count or broader active-resource count; whether Stop's registry slot is nulled/reused elsewhere; whether later `ConnectController` reuses the same record; and whether EventGroup callback `0x26CC` causes these transitions at runtime.

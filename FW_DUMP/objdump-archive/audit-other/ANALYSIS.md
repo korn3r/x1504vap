@@ -4289,7 +4289,7 @@ The extracted firmware tree was recursively scanned across every file named `bod
 
 The command completed without printing any matches.
 
-**Observed negative:** no occurrence was found in the scanned `body.bin` files. This does not establish that the protocol is absent: the GUID may be present only in another extracted representation, may be constructed or copied at runtime, or the `body.bin` corpus may not include the carved PE image representation used by the disassembly archive. The archived HeciInitDxeFsp PE object itself contains the GUID at RVA `0x20E0` / raw offset `0x2140`, so the negative result is specific to the user's recursive `body.bin` scan, not to the archived PE object.
+**Observed negative:** no occurrence was found in the scanned `body.bin` files. This does not establish that the protocol is absent: the GUID may be present only in another extracted representation, may be constructed or copied at runtime, or the `body.bin` corpus may not include the carved PE image representation used by the disassembly archive. The archived HeciInitDxeFsp PE object does not contain this GUID at RVA `0x20E0`; that RVA maps to raw offset `0x20E0` and contains `CC9D5C0B-9010-45F1-993C-832767F16777`. The earlier statement that `5269C4D4-...` was present at raw offset `0x2140` confused the `.data` raw offset with the RVA. The bytes at raw offset `0x2140` are SMM Base2 GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`.
 
 **Next step:** compare the exact HeciInitDxeFsp source payload and carved `image.bin` against the extracted `body.bin` path, then broaden the GUID scan to all files (not only `body.bin`) if necessary. Do not infer protocol absence from this scan.
 

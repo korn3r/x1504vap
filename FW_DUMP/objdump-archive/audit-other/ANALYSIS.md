@@ -1520,10 +1520,15 @@ custom protocol consumed by PlatformServiceRecord.
   (`+0x80`) helper at `0x2940), using the GUID at `0x2AC0).
   The bytes decode to
   `78DBCABF-C544-4E6F-AF3A-7117D9424ED1`, not the target GUID.
-- `PlatformInitAdvancedDxe` also contains an
-  `InstallProtocolInterface` (`+0x80`) call at `0x6AA2), but
-  the GUID is supplied through a stack buffer; its identity and
-  relationship to the target have not been established.
+- `PlatformInitAdvancedDxe` has a call through
+  `[rax+0x80]` at `0x6AA2`, but this is **not**
+  `InstallProtocolInterface`. Its initializer saves
+  `SystemTable+0x58` (RuntimeServices) at global `0xCF98`;
+  the call loads that global and uses arguments
+  `Attributes=0x0F` plus three output pointers. Under the x64
+  UEFI Runtime Services layout, slot `+0x80` is
+  `QueryVariableInfo`. This call is unrelated to protocol
+  publication and is excluded from the provider-candidate list.
 - Additional ASUS/platform candidates with `LocateProtocol` calls
   were inspected at the call-site level (`PlatformWrapperDxe`,
   `AsusControlCenterBios`, `AsusFWUpdateInterface`,
@@ -1546,3 +1551,21 @@ custom protocol consumed by PlatformServiceRecord.
 - **Unknown:** whether that private protocol is part of the PSR
   implementation, whether PsrSetup reads the Type-4 record, and
   which module installs `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+
+### Correction: PlatformInitAdvancedDxe +0x80 is RuntimeServices.QueryVariableInfo
+
+A register/table-base check corrected the earlier provisional
+classification of the `PlatformInitAdvancedDxe` call at `0x6AA2`.
+Its initializer at `0x4FC–0x51E` saves:
+- `SystemTable+0x60` (BootServices) at global `0xCF90`;
+- `SystemTable+0x58` (RuntimeServices) at global `0xCF98`.
+
+The call at `0x6AA2` loads `0xCF98`, not `0xCF90`, and passes
+`Attributes=0x0F` plus three output pointers. In the x64 UEFI
+Runtime Services table, offset `+0x80` is
+`QueryVariableInfo`, not a Boot Services protocol-install method.
+
+**Correction:** `PlatformInitAdvancedDxe` call `0x6AA2` is not
+evidence of protocol installation and must not be treated as a
+candidate producer for GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299`.

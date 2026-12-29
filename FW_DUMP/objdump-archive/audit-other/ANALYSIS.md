@@ -475,3 +475,42 @@ At 0x4B91F6 it calls the function pointer at [r10 + 0x80]. Here r10 is loaded fr
 **Not established:** whether the installation succeeds, whether the lookup succeeds, whether the two functions execute in the same boot path or order, what methods the interface exposes, and which component consumes the returned interface. Static presence of both calls does not establish runtime protocol activation or successful interface use.
 
 Next static step: disassemble the remainder of the lookup function from 0x4B0FBA onward and identify its callers; then trace the interface object at 0x4B97E4 and the interface-output pointer returned by LocateProtocol. Keep these as separate code paths until call-graph evidence links them.
+
+
+## Protocol GUID 5303B833-26A5-4B31-8AD2-8EDAF1BE15EB: lookup, uninstall, helper, and reacquisition — 2026-12-29
+
+Follow-up disassembly: touchpad/protocol-5303b833-wrapper-disassembly-2026-12-29.txt.
+
+### Call graph
+
+The lifecycle function at 0x4B0F04 has a direct caller at 0x4B1212. The caller loads a value from [R11+0x1B0] into EDX, moves R14 into RCX, calls 0x4B0F04, and continues at 0x4B1217. The caller's object field and trigger condition remain unidentified.
+
+### Protocol lifecycle sequence
+
+1. At 0x4B0FAF, BootServices +0x140 = LocateProtocol is called with the GUID, Registration = NULL, and output pointer [rsp+0x60].
+2. If lookup fails, the function exits at 0x4B1047.
+3. At 0x4B0FDC, BootServices +0xB0 = LocateHandle is called with SearchType = 2 (ByProtocol), Protocol = &GUID, SearchKey = NULL, BufferSize = &[rsp+0x38], and Buffer = &[rsp+0x70].
+4. If LocateHandle fails, the function exits.
+5. At 0x4B1000, BootServices +0x150 = UninstallMultipleProtocolInterfaces is called with Handle = [rsp+0x70], Protocol = &GUID, Interface = [rsp+0x60] (the LocateProtocol result), and the fourth argument NULL.
+6. The code clears global pointer 0x4B6A7C, then calls internal helper 0x4B41E4 with arguments sourced from [rsp+0x78], [rsp+0x30], and global 0x4B6AE4.
+7. If the helper returns an error, the function exits. Otherwise, at 0x4B1041, LocateProtocol is called again with the same GUID, Registration = NULL, and output pointer 0x4B6A7C.
+
+The Boot Services offsets follow the x64 EFI_BOOT_SERVICES layout: LocateHandle +0xB0, LocateProtocol +0x140, and UninstallMultipleProtocolInterfaces +0x150.
+
+**Confirmed (static control/data flow):** this function locates an existing interface by GUID, obtains a matching handle, requests uninstallation of that protocol/interface pair, invokes an internal helper, and attempts to locate the protocol again if the helper reports success. This proves the static call sequence, not that firmware reaches it or that any service call succeeds.
+
+**Inferred:** helper 0x4B41E4 likely participates in replacing, reinitializing, or otherwise changing the protocol instance between uninstall and reacquisition. Its exact purpose remains unknown.
+
+### Installed interface object at 0x4B97E4
+
+The installation routine clears the first DWORD at 0x4B97E4, writes code addresses 0x4B92D8 and 0x4B935C into adjacent slots 0x4B97EC and 0x4B97F4, and passes 0x4B97E4 as the Interface argument to InstallProtocolInterface. The supplied direct-reference search found no other literal references to 0x4B97E4.
+
+**Observed:** the interface data is prepared from at least two code pointers and a cleared leading DWORD before registration. This direct-reference search does not exclude indirect accesses through a copied interface pointer.
+
+**Unknown:** interface method names/signatures, the leading field's role, helper 0x4B41E4, and whether the post-helper LocateProtocol returns the same interface or a replacement.
+
+### Updated interpretation
+
+The GUID participates in both installation and a separate lifecycle routine that locates, uninstalls, invokes a helper, and re-locates the protocol. This supports a protocol lifecycle/reinitialization interpretation within FV_MAIN_WRAPPER. The protocol's semantic name and runtime activation remain unknown.
+
+Next static step: disassemble helper 0x4B41E4 and interface methods 0x4B92D8 / 0x4B935C; inspect 0x4B11E0–0x4B1230 to determine what triggers the lifecycle routine.

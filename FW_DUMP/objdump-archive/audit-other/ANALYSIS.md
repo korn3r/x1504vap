@@ -7143,3 +7143,37 @@ The user-provided slot 79 bytes:
 **Confirmed:** index 79 is structurally eligible for preferred selection once it enters the match list. The +`0x3A` bit does not exclude it.
 
 **Unknown:** the exact runtime values of object +`0xD0`, +`0xDA`, +`0xD9`, +`0xDB`; whether candidate index 79 is accumulated for the xHCI handle; and whether it wins over another matching record. No direct runtime trace of the object or selected pointer is available.
+
+
+### PciBus object initialization and repeated descriptor matching calls (2026-12-29)
+
+Further inspection of PciBus call sites and object construction establishes the following.
+
+#### Object type/state initialization
+
+At `0x8469–0x8481`, the newly initialized object receives:
+- object +`0xB0` = retained/copied parent Device Path pointer;
+- object +`0xD0` = DWORD `1`;
+- object +`0xC8` = pointer to the per-object enumeration/context entry;
+- object +`0xE0` = parent handle;
+- object +`0xC0` = parent object pointer.
+
+Thus the first descriptor match for a freshly initialized object uses the `object+0xD0 == 1` path. In matcher `0x27F0`, when a record has `record[0x3B] & 1`, this path compares all three B/D/F bytes: record +`0x09` vs object +`0xDA`, record +`0x0A` vs object +`0xD9`, and record +`0x08` vs object +`0xDB`.
+
+#### First and second calls in the main enumeration path
+
+At `0x6B2D`, the caller invokes Device Path builder `0x64B4`; at `0x6B41`, it then calls matcher `0x27F0`. The caller subsequently examines selected record pointer object +`0x300`; if selected record +`0x3D` has bit `0x10`, it invokes helper `0xD3B8` with object +`0x390` and object +`0x318`.
+
+A second path at `0x6F9E–0x6FD7` also calls `0x64B4`, then may set object +`0xD0 = 4` if object bytes +`0xEE == 0`, +`0xEF == 6`, and +`0xED == 0`. It then calls matcher `0x27F0` again. This second call is not equivalent to the initial call: with +`0xD0=4`, the matcher's explicit Bus comparison (gated on +`0xD0==1`) is not performed.
+
+#### Later object B/D/F writes
+
+At `0x8968–0x898B`, PciBus writes object +`0xDB` from register `r12b`. When the global mode byte at `0x138C0` equals `r13b`, it additionally copies the selected descriptor's +`0x09` into object +`0xDA` and +`0x0A` into object +`0xD9`. It then calls helper `0x2A9C`.
+
+The exact source and runtime meaning of `r12b`, and the conditions under which the global mode comparison succeeds, remain to be traced. The code at `0x8978` is after the initial `0x6B41` matcher call in the overall image, so it must not be used retroactively as proof of the initial call's Device/Function inputs.
+
+#### Current conclusion
+
+**Confirmed:** a newly initialized object starts with +`0xD0=1`; its initial descriptor match uses B/D/F comparison for records with +`0x3B bit 0` set. PCIDATA index 79 has +`0x3B=1` and BDF `00:14.0`, so it is eligible only when the object's three corresponding bytes are `00/14/00`.
+
+**Unknown:** whether the object at the first `0x6B41` call already contains +`0xDB/+0xDA/+0xD9 = 00/14/00`, where those bytes are initialized before the call, and whether the xHCI object is the object being processed at that call. The later assignment of +`0xDB` and conditional +`0xDA/+0xD9` occurs at a later point and cannot prove the first match.

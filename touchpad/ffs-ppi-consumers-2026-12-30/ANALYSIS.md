@@ -349,3 +349,50 @@ The earlier alternate byte-pattern scans were based on incorrectly shifted/reord
 
 The interface-method calls at offsets `+0x14`, `+0x18`, `+0x0C`, `+0x08`, and `+0x10` remain consistent with `EFI_PEI_FIRMWARE_VOLUME_PPI`. This supports the interface identity, but the provider module and the meaning of this non-FFS2 GUID remain unknown.
 
+
+
+## RstVmdPeim: correction — LocatePpi GUID pointer is not at GUID start (2026-12-30)
+
+The verified GUID scan and PE32 section map require retracting the previous
+claim that `LocatePpi` receives
+`50083072-AF26-70B0-47F8-B64BAAB9CDE8`.
+
+Source image SHA256 remains
+`c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+The PE32 section map gives `.data` RVA `0x19000` and raw pointer
+`0x17C00`. Therefore RVA `0x1921C` maps to raw file offset `0x17E1C`.
+
+The exact GUID byte sequence
+`72 30 08 50 26 AF B0 70 47 F8 B6 4B AA B9 CD E8`
+starts at raw offset `0x17E18` (RVA `0x19218`), not `0x17E1C`.
+The immediate pushed at code RVA `0x4C48` is `0x1921C`, four bytes
+inside that GUID. The bytes at the pushed address are consequently:
+
+`26 AF B0 70 47 F8 B6 4B AA B9 CD E8 4F C6 14 31`
+
+This is not a valid pointer to the start of the decoded GUID. The earlier
+assertion that `LocatePpi` is called with GUID
+`50083072-AF26-70B0-47F8-B64BAAB9CDE8` is **retracted**.
+
+What remains supported:
+- **Confirmed:** the image contains the 16-byte GUID
+  `50083072-AF26-70B0-47F8-B64BAAB9CDE8` at RVA `0x19218`.
+- **Observed:** the call sequence at `0x4C48–0x4C4E` pushes immediate
+  `0x1921C` and calls the service-table-like entry `[eax+0x20]`.
+- **Strongly supported, pending relocation/call-wrapper validation:** the
+  call is a `LocatePpi`-shaped service invocation, based on the table slot
+  and surrounding argument/output handling.
+- **Unknown:** the actual GUID argument intended by this call, why the
+  pointer is four bytes into the adjacent GUID, and whether the disassembly's
+  address interpretation or the data interpretation needs further correction.
+- **Not established:** that this call locates the custom format-specific
+  `EFI_PEI_FIRMWARE_VOLUME_PPI` instance. The later interface offsets still
+  resemble the FV PPI method layout, but this alone cannot identify the PPI
+  without a valid GUID argument and a verified interface contract.
+
+Next checks: decode the PE base-relocation entries covering the immediate at
+the call site; inspect all references to RVA `0x19218` and `0x1921C`;
+and trace the full wrapper/call argument convention against a known PEI
+`LocatePpi` implementation. Do not use the four nested scan hits as four
+independent references: they are the same embedded image bytes repeated in
+container layers.

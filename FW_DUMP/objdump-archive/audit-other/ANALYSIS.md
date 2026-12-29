@@ -8092,3 +8092,28 @@ The user supplied a 0x40-byte dump beginning at Raw offset 0x13E0:
 - This does **not** establish that the zero-threshold branch occurred, that this descriptor is the effective token-4 record, or that the returned Boolean is TRUE/FALSE. In particular, a zero descriptor must not be reported as a zero Boolean value.
 
 **Status:** the dump validates the bytes at the conditional candidate offset only. The runtime value of global `0x28E8`, success/failure of the `0x2424` lookup, final Boolean byte, and semantic PCD token name remain **Unknown**.
+
+
+### PcdDxe configuration-table lookup behind the overlay branch — 2026-12-29
+
+The full PcdDxe disassembly clarifies the lookup at RVA `0x2424` used during initialization.
+
+**System-table configuration-table search (RVA 0x23B8):**
+- The routine reads the pointer at global `0x2870), then reads fields at offsets `+0x68` (entry count) and `+0x70` (configuration-table array pointer). These offsets match the UEFI System Table `NumberOfTableEntries` and `ConfigurationTable` fields.
+- It iterates 24-byte configuration-table entries, comparing the first 16 bytes against the GUID stored at PcdDxe data RVA `0x2600`.
+- On a match, it returns the entry's vendor-table pointer at offset `+0x10`, caching it in global `0x2890`. If no match is found, it returns NULL.
+- The GUID bytes at RVA `0x2600` decode to `7739F24C-93D7-11D4-9A3A-0090273FC14D`.
+
+**Record search (RVA 0x2424):**
+- Receives the GUID pointer supplied by its caller and invokes `0x23B8` to obtain the vendor-table pointer.
+- If the vendor-table pointer is NULL, it returns NULL.
+- Otherwise it walks variable-length records: the WORD at record offset `+0` is compared with sentinel `0xFFFF`; the WORD at `+2` advances to the next record; record type `4` is the candidate type accepted for GUID matching.
+- For type-4 records, it compares the two QWORDs at record offsets `+8` and `+0x10` with the supplied 16-byte GUID. On a match it returns that record pointer; otherwise it eventually returns NULL.
+- The initialization caller at `0x159F–0x15B5` supplies the GUID at data RVA `0x2610`, which decodes to `C14D926D-29EA-8C42-33B4-E0A9126891F1`. A NULL result branches to the allocation/zeroing path at `0x1646`; a non-NULL result follows the record-processing path beginning at `0x15BB`.
+
+**Implication for token 4:**
+- The previously documented zero-threshold branch occurs if this configuration-table search or subsequent type-4 GUID-record lookup returns NULL.
+- The disassembly establishes the lookup mechanism and the two GUIDs involved. It does not establish whether the firmware's runtime System Table contains the configuration-table GUID, whether the vendor table contains a matching type-4 record for `C14D926D-29EA-8C42-33B4-E0A9126891F1`, or what threshold a successful record supplies.
+- Therefore the Raw descriptor candidate at `0x13E4` remains conditional. The runtime value of global `0x28E8`, token-4 Boolean, and semantic token name remain **Unknown**.
+
+**Evidence level:** field offsets and record traversal are Confirmed from direct disassembly; identification of `0x2870` as a UEFI System Table pointer is a strong ABI-based interpretation supported by the standard field offsets. No runtime configuration-table contents have been observed.

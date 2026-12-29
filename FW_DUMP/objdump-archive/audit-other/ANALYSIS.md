@@ -7213,3 +7213,33 @@ These stores occur after the first matcher call at `0x6B41`. No direct store to 
 #### Separate later bus enumeration
 
 The later routine around `0x68A0` performs additional PCI resource/range enumeration. At `0x896F`, it stores the current `r12b` into object +`0xDB`; at `0x8982–0x898B`, under a comparison against global mode byte `0x138C0`, it copies Device and Function from the then-selected descriptor. This is a later stage and cannot be treated as the source of B/D/F inputs to the earlier `0x6B41` matcher.
+
+
+### Correction: the 0x6B41 matcher object is not the D0=1 root object (2026-12-29)
+
+A re-check of all three call sites of allocator helper `0x638C` and both call sites of matcher `0x27F0` corrects the previous description of the first matcher.
+
+#### Helper 0x638C initializes object class/state from its CL argument
+
+At `0x6396–0x63B0`, helper `0x638C` derives allocation size from CL and calls `0xBCE0` (AllocatePool wrapper). After allocation:
+- if CL is nonzero, it stores DWORD `2` at object +`0xD0` and initializes two internal pointer arrays;
+- if CL is zero, it stores DWORD `5` at object +`0xD0`.
+- It copies or clears object +`0xD8` from the optional input descriptor.
+- No explicit stores to object +`0xD9`, +`0xDA`, or +`0xDB` occur in this helper.
+
+#### The actual matcher call sites
+
+There are exactly two direct calls to `0x27F0` in the full PciBus disassembly:
+
+1. `0x6B41`: object is allocated at `0x6AAB` by `0x638C` with CL=BL. Its initial +`0xD0` is therefore 2 if BL is nonzero, or 5 if BL is zero. If the enumeration discriminator byte at stack +`0x7F` equals 2, caller overwrites +`0xD0` with 3 at `0x6AD2`. Thus the object passed to matcher at `0x6B41` has type/state 2, 3, or 5—not 1.
+2. `0x6FD7`: object is allocated at `0x6F3E` by `0x638C` with CL=0, so its initial +`0xD0` is 5. Under the explicit condition `object[0xEE]==0 && object[0xEF]==6 && object[0xED]==0`, caller changes +`0xD0` to 4 at `0x6FCA`. This matcher therefore receives type/state 4 or 5.
+
+The separate allocation at `0x83B5` passes CL=1, so helper first assigns +`0xD0=2`; caller overwrites it with 1 at `0x847A`. This is a different object-construction path and is not the object passed at `0x6B41`.
+
+#### Consequence for PCIDATA matching
+
+For PCIDATA index 79, +`0x3B=0x01` causes Device and Function comparisons. The additional Bus comparison is performed only when object +`0xD0==1`. Since the two actual `0x27F0` call sites operate on objects with +`0xD0` values 2/3/5 and 4/5, respectively, neither of those matcher calls takes the Bus-comparison branch.
+
+However, the allocator helper does not initialize +`0xD9/+0xDA`; the caller paths inspected so far do not write those fields before either matcher. Thus Device/Function input values remain unknown and could reflect prior pool contents or an indirect write not yet located. The record's BDF correlation to xHCI does not prove that either matcher selects it.
+
+**Correction to previous entry:** the statement that the first `0x6B41` matcher call uses a newly initialized object with +`0xD0=1` was incorrect. +`0xD0=1` belongs to the separate object allocated at `0x83B5`. The two actual `0x27F0` call sites have the states listed above.

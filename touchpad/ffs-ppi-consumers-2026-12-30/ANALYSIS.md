@@ -1579,3 +1579,40 @@ The GUID at `0xFFBCE710` decodes from `.data` as `6DADF1D1-D4CC-4910-BB6E-82B1FD
 - The module is in FV_BB_AFTER_MEMORY_WRAPPER, path ending MsegSmramPeim/1 TE image section/body.bin, SHA-256 a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49.
 - The repository also contains a SmmAccess module, but it is a DXE image in FV_MAIN_WRAPPER; its name alone does not establish it as the PEI producer.
 - The original producer of EfiSmmPeiSmramMemoryReserve remains Unknown. Next step is a raw GUID scan across all extracted PE32/TE executable image bodies (including compressed/unc_data outputs) and then inspection of code references / CreateHob paths in any additional hits. Do not equate the first known consumer with the producer.
+
+
+## Full-image scan for EfiSmmPeiSmramMemoryReserve (2026-12-30)
+
+Scan report: `touchpad/ffs-ppi-consumers-2026-12-30/source-smram-guid-scan.txt`.
+
+- Scan covered 11,399 files / 298,619,410 bytes. It reports 55 byte hits, but most are duplicates from parent FV/body containers, backup copies, and nested image copies. Do not count those as independent module references.
+- Standard GUID: `6DADF1D1-D4CC-4910-BB6E-82B1FD80FF3D` (`EfiSmmPeiSmramMemoryReserve`).
+
+### Unique executable image hits and classification
+
+1. `FspWrapperPeim` TE image, SHA-256 `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c`:
+   - GUID VA `0x3730` is passed to helper `0x58A` at `0x2DE0`.
+   - `0x58A` obtains the HOB list through `0x53E`, iterates type-4 HOBs using `0x569`, and compares `HOB+0x08` with the GUID using `0x6B7`.
+   - This is a confirmed HOB consumer/searcher. The subsequent path copies 0x20-byte records from the HOB payload into a buffer and installs a separate PPI; this is not source-HOB creation.
+2. `PlatformInitPostMem` TE image, SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`:
+   - GUID VA `0x13560` is passed at `0x2410` to a 16-byte GUID compare helper (`0x78D`) while walking type-4 HOBs.
+   - The matching HOB payload is traversed as 0x20-byte entries and its ranges are aggregated. Confirmed HOB consumer; no producer call in this path.
+3. `S3Pei` TE image, SHA-256 `4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02`:
+   - GUID is stored at VA `0xFFCB4694`.
+   - At `0xFFCB4131`, code passes this GUID to PEI Services slot `+0x24` (`NotifyPpi`). This is PPI-notification registration, not `CreateHob`; the exact reason the HOB GUID is reused as a notification GUID is unresolved.
+   - No `CreateHob` use for this GUID established in the image.
+4. `MsegSmramPeim` TE image: confirmed HOB consumer and re-publisher/transformer as documented above; it first finds the existing GUID HOB and then builds a derived HOB.
+5. `SiInitPreMemFsp` TE image: confirmed consumer of the same source HOB and producer of the downstream `AF9FFD67...` GUID HOB as documented above.
+6. `SmmAccess` is a DXE PE32 image. The GUID occurs in its data, but the raw occurrence does not establish a PEI HOB producer. Its module phase also means it cannot be the original PEI-stage producer of a HOB that earlier PEIMs already consume.
+
+### Producer status
+
+- **Confirmed consumers:** FspWrapperPeim, PlatformInitPostMem, MsegSmramPeim, SiInitPreMemFsp.
+- **Observed notification registration:** S3Pei uses the GUID with `NotifyPpi` slot `+0x24`; this is not HOB creation evidence.
+- **Unknown:** original producer of `EfiSmmPeiSmramMemoryReserve` in this firmware.
+- No unique executable image hit found in the scan has yet been shown to pass this GUID to `CreateHob()` / a GUID-HOB constructor. The fact that `SiInitPreMemFsp` consumes this HOB and creates the distinct `AF9FFD67...` HOB must not be conflated with producing the source HOB.
+
+### Next investigation
+
+- Inspect the full `FspWrapperPeim` HOB consumer to determine whether its source HOB payload is populated by an earlier platform/FSP phase and whether its PPI notification chain identifies a provider.
+- Search for the `EfiSmmPeiSmramMemoryReserve` producer by tracing SMRAM range data and `CreateHob` call sites across all PEIMs, including candidates that construct/copy GUIDs indirectly or receive the GUID through FSP interfaces. Raw GUID scanning alone is not sufficient to exclude such producers.

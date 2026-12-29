@@ -1840,3 +1840,23 @@ Source: FspWrapper TE image SHA-256 ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc61
 ### Required next artifact
 
 Extract the FFS DEPEX section bodies for FspWrapperPeim, NvmeUnlockPei, S3Pei, and FspsWrapperPeim from the full local extraction tree. Preserve the raw bytes, file GUID, FV path, and SHA-256. Decode the dependency expressions (including TRUE/FALSE/END, PUSH, AND/OR, NOT, and BEFORE/AFTER/SOR if present) and inspect the FV's PEI APRIORI file separately. Do not infer dispatch eligibility from FFS file index.
+## NvmeUnlockPei boot-mode gate and S3-only execution path (2026-12-30)
+
+Source: NvmeUnlockPei TE image SHA-256 88f41e297ee5a61ca82f67fdf7bdea076d950d1e2db34e8bae3bd207f76e7b63; TE entry RVA 0x349, image base 0xFFCB12CC, entry VA 0xFFCB1615.
+
+- Entry stub at 0xFFCB1615 jumps to 0xFFCB343C.
+- 0xFFCB343C calls PEI Services GetBootMode through table slot +0x28 at 0xFFCB3463.
+- It checks the returned status, then compares boot mode with 0x11 at 0xFFCB3470. If the mode is not 0x11 (BOOT_ON_S3_RESUME), it exits through 0xFFCB358F. Thus this main PEIM path is explicitly S3-only.
+- On the S3 path it proceeds through its resource/variable setup and calls helpers that eventually invoke the SMM Access PPI lookup (`0xFFCB39D8`) through the first-method path. The exact helper branch is conditional on earlier PPI/variable lookup outcomes; do not state that every S3 execution necessarily reaches the SMM Access call.
+- The SMM Access lookup helper at 0xFFCB39D8 uses LocatePpi (+0x20), GUID at 0xFFCB3CCC, and Instance=0. If found, caller invokes interface method slot +0 (Open) with an incrementing descriptor index.
+
+### Timing consequence
+
+- S3Pei registers NotifyPpi for FspSiliconInitDonePpi. FspsWrapperPeim installs that PPI only in its End-of-PEI notification callback. On S3, the PI specification states End-of-PEI is installed by S3RestoreConfig just before transfer to the OS waking vector.
+- NvmeUnlockPei's PEIM entrypoint is dispatched during PEI and itself gates its work on BOOT_ON_S3_RESUME. If its SMM Access LocatePpi occurs during that entrypoint, the deferred S3Pei provider has not yet been published by the End-of-PEI callback chain.
+- **Strong conditional inference:** successful SMM Access lookup by NvmeUnlockPei during its PEIM entrypoint therefore requires an earlier provider; among the providers identified so far, FspWrapperPeim is the candidate. This is consistent with FspWrapperPeim installing its SMM Access PPI before its own GetBootMode/S3 branch.
+- **Still unproven:** the exact DEPEX for FspWrapperPeim and NvmeUnlockPei, the FV exposure/dispatch sequence on S3, and whether the conditional call path to LocatePpi is taken on this machine. Therefore do not upgrade this to confirmed runtime provider selection.
+
+### Current conclusion
+
+FspWrapperPeim's SMM Access constructor call precedes its own S3 test. NvmeUnlockPei's main entrypoint explicitly runs only for boot mode 0x11. S3Pei's second SMM Access publication is deferred to End-of-PEI → FspSiliconInitDonePpi. This makes FspWrapperPeim the only identified provider available early enough for NvmeUnlockPei's S3 entrypoint, if that entrypoint reaches LocatePpi and FspWrapperPeim has been dispatched. The remaining proof artifact is the four PEIM DEPEX bodies plus the relevant FV APRIORI/exposure information.

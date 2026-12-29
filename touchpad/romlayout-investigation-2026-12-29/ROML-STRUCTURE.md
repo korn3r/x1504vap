@@ -464,3 +464,68 @@ The 16 bytes at RomLayoutDxe RVA `0xAE0` decode to `05AD34BA-6F02-4214-952E-4DA0
 **Confirmed:** `PolicyInitAdvancedDxe` also looks up configuration-table key `05AD34BA-6F02-4214-952E-4DA0398E2BB9` using the standard `EFI_CONFIGURATION_TABLE` layout. This independently confirms that the `0xAE0` constant in RomLayoutDxe is a configuration-table key, not a GUID passed to a private GUID registry.
 
 **Unknown:** the semantic type of the returned `VendorTable` object and the role of the global pointer at `0x3C28` beyond the observed store. The cross-reference does not yet prove that PolicyInitAdvancedDxe calls the object or consumes ROML records.
+
+## ROML GUID Extension HOB producer identified in RomLayoutPei
+
+The producer of GUID Extension HOB 00781CA1-5DE3-405F-ABB8-379C3C076984 is identified in the IA32 RomLayoutPei image.
+
+- Image SHA-256: 1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09.
+- Extracted image: 17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/6 RomLayoutPei/1 TE image section/body.bin.
+- The same TE image hash is also present in the primary FV_BB1 volume.
+- Relevant disassembly: FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm.
+
+### HOB creation path
+
+At 0xFFFCDE92–0xFFFCDF24, RomLayoutPei processes a ROML buffer returned by an interface call:
+
+1. At 0xFFFCDE84, it calls a method at interface offset +0x68, passing a GUID pointer at 0xFFFD334C and an output pointer. The interface identity and method semantics are not established here.
+2. The returned pointer is advanced by 0x2C at 0xFFFCDE92–0xFFFCDE96.
+3. At 0xFFFCDE99, the code checks for ROML (0x4C4D4F52).
+4. At 0xFFFCDEA1, it computes count * 0x30 from source header field [ROML+0x0C], adds 0x10, and passes the result with GUID pointer 0xFFFD335C to helper 0xFFFCdd17.
+5. The 16 bytes at 0xFFFD335C decode in EFI byte order to 00781CA1-5DE3-405F-ABB8-379C3C076984.
+
+Helper 0xFFFCdd17 is a GUID-HOB construction wrapper:
+
+- It adds 0x18 to the requested payload length.
+- It invokes the PEI Services table at slot +0x34 with HOB type 4 (GUID Extension HOB).
+- On success, it copies the supplied 16-byte GUID to the new HOB header at HOB+0x08 and returns the payload pointer at HOB+0x18.
+
+### Produced payload geometry
+
+The caller initializes the payload header and normalized record array:
+
+| HOB payload offset | Value/source | Interpretation |
+|---:|---|---|
+| +0x00 | ROML source [+0x04] | Source version (1 in the uploaded ROML body) |
+| +0x04 | ROML source [+0x08] | Source record stride (0x28) |
+| +0x08 | Constant 0x30 | Normalized HOB record stride |
+| +0x0C | EBX=0 | Zero-initialized header field; semantics unknown |
+| +0x10 | First normalized record | Array of count records, each 0x30 bytes |
+
+For each source record, the producer copies 0x28 bytes from ROML+0x10 onward into normalized record +0x08, clears normalized record +0x04, and writes a computed value at normalized record +0x00. Destination records advance by 0x30 bytes. This is the same 8-byte prefix plus original 0x28-byte record geometry observed in NvramPei and consumed by RomLayoutDxe.
+
+Consequently, the HOB total length is 0x18 + 0x10 + count*0x30: the 0x18-byte HOB header plus a 0x10-byte payload header and the normalized record array. This matches the RomLayoutDxe fallback logic, which subtracts 0x28 from the HOB length before deriving the record count, and then reads the same version/source-stride/normalized-stride fields at HOB offsets +0x18/+0x1C/+0x20.
+
+**Confirmed:** RomLayoutPei creates the target GUID Extension HOB and fills it from the ROML buffer. RomLayoutDxe searches for this exact GUID in the HOB list and has a fallback path that copies the complete HOB to EfiRuntimeServicesData before publishing it through InstallConfigurationTable under the same GUID.
+
+**Unknown:** the provider behind the RomLayoutPei method call at interface offset +0x68; the meaning of the normalized record prefix DWORD at +0x00 and zeroed field at +0x04; and whether the HOB creation path is exercised on this machine at runtime.
+
+### Distinguish the separate NvramPei GUID HOB
+
+NvramPei also contains a CreateHob call at 0xFFCD2FAA (PEI Services slot +0x34, HOB type 4), but it writes a different GUID from data at 0xFFCD487C:
+
+C0EC00FD-C2F8-4E47-819C-EF9055285BEC.
+
+That HOB is not the ROML HOB identified above. The target ROML GUID producer is RomLayoutPei, not this NvramPei call site.
+
+## PolicyInitAdvancedDxe: second configuration-table lookup result is not consumed
+
+A complete reference scan of the PolicyInitAdvancedDxe disassembly (63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6) finds the following references to global 0x3C28:
+
+- 0x5AE takes its address and passes it as the output parameter to helper 0x12D8 with GUID 05AD34BA-6F02-4214-952E-4DA0398E2BB9.
+- Helper 0x12D8 enumerates EFI_SYSTEM_TABLE.ConfigurationTable and writes the matching VendorTable pointer to the supplied output location.
+- No subsequent instruction in this image reads global 0x3C28. Other nearby global 0x3C20 is read by unrelated code at 0x13C4, 0x146C, and 0x1514; those references are not reads of 0x3C28.
+
+**Confirmed:** PolicyInitAdvancedDxe performs a configuration-table lookup for the second GUID and stores its result in 0x3C28.
+
+**Observed negative evidence:** the returned pointer stored at 0x3C28 is not read elsewhere in this disassembly. This does not establish whether the lookup is intended only as a presence probe, whether another image consumes related data, or whether the path is active at runtime. Do not treat this reference as proof that PolicyInitAdvancedDxe consumes ROML records.

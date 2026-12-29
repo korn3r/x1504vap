@@ -1723,3 +1723,60 @@ Net effect when bit 0x04 is clear: `F := (F & ~0x12) | 0x01`. The bit-0x04 guard
 - **Unknown:** semantic names for bits `0x01`, `0x02`, `0x04), and `0x10), and whether they mean "claimed", "released", "locked", "processed", or some other firmware-specific state. Do not assign those labels without a downstream consumer or producer.
 - **Unknown:** the meaning of the eight DWORDs as a whole. Only the final two DWORDs have been identified as the state pair used by these methods; `+0x1C) is copied/read/written unchanged here.
 - Static analysis does not prove that NvmeUnlockPei or these transitions execute during a given boot.
+
+
+## Identify the interface as the standard PEI SMM Access PPI (2026-12-30)
+
+The GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6` is the standard `PEI_SMM_ACCESS_PPI_GUID` (`gPeiSmmAccessPpiGuid`), not an ASUS-private PPI. The EDK2 header defines its interface in this order: `Open`, `Close`, `Lock`, `GetCapabilities`, followed by Boolean `LockState` and `OpenState`. The IA-32 object layout in FspWrapperPeim matches exactly: interface at object+0x08; methods at +0x08..+0x14; LockState at object+0x10; OpenState at object+0x11.
+
+### Descriptor structure and state flags
+
+The copied 0x20-byte records are `EFI_SMRAM_DESCRIPTOR` structures:
+
+| Record offset | Field | Size |
+|---:|---|---:|
+| +0x00 | PhysicalStart | UINT64 |
+| +0x08 | CpuStart | UINT64 |
+| +0x10 | PhysicalSize | UINT64 |
+| +0x18 | RegionState | UINT64 |
+
+Thus the DWORDs at record+0x18 and +0x1C are the low and high halves of RegionState. The operations inspected only alter the low DWORD and preserve the high DWORD.
+
+Standard RegionState bits:
+- `EFI_SMRAM_OPEN = 0x01`
+- `EFI_SMRAM_CLOSED = 0x02`
+- `EFI_SMRAM_LOCKED = 0x04`
+- `EFI_CACHEABLE = 0x08`
+- `EFI_ALLOCATED = 0x10`
+- `EFI_NEEDS_TESTING = 0x20`
+- `EFI_NEEDS_ECC_INITIALIZATION = 0x40`
+
+### Correct semantic mapping of FspWrapper methods
+
+- `0x2C47 = Open`: reject if LOCKED; otherwise clear CLOSED and ALLOCATED (`F &= ~0x12`), set OPEN (`F |= 0x01`), set interface OpenState. Net: `F = (F & ~0x12) | 0x01`.
+- `0x2CA2 = Close`: reject if LOCKED or already CLOSED; otherwise clear OPEN and set CLOSED|ALLOCATED (`F = (F & ~0x01) | 0x12`). Re-scan all records and set interface OpenState iff any record remains OPEN.
+- `0x2D30 = Lock`: reject if index is out of range or interface OpenState is true; otherwise set LOCKED (`F |= 0x04`) and set interface LockState.
+- `0x2D6D = GetCapabilities`: reports/copies the descriptor array; if caller's buffer is too small returns `0x80000005` (EFI_BUFFER_TOO_SMALL).
+
+The previous section's bit-level arithmetic was correct; this section supplies the standard semantic names. In particular, bit 0x01 is OPEN, not CLOSED.
+
+### NvmeUnlockPei call semantics
+
+- LocatePpi wrapper `0xFFCB3932` passes Instance=0 for GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- The loop at `0xFFCB3A0A–0xFFCB3A27` calls the first method (Open) with DescriptorIndex 0, 1, 2, ... . It increments the index only after a non-negative status; the first error terminates the loop.
+- The loop therefore attempts to open every descriptor in the first located SMM Access PPI instance, stopping at the first error. Out-of-range eventually terminates enumeration; a LOCKED descriptor can terminate it earlier.
+- This is not a call to all four methods and not a callback. It is repeated invocation of the standard Open method.
+
+### Second implementation: S3Pei also publishes the same PPI
+
+S3Pei image SHA-256 `4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02` contains a second implementation of the same PPI:
+- Its constructor at `0xFFCB4392` locates the same source SMRAM reserve GUID HOB (`6DADF1D1-D4CC-4910-BB6E-82B1FD80FF3D`), copies each 0x20-byte descriptor, and installs a PPI descriptor using GUID pointer `0xFFCB4654` (the same `268F33A9-...` GUID).
+- The interface method table is `Open=0xFFCB423C`, `Close=0xFFCB4297`, `Lock=0xFFCB4325`, `GetCapabilities=0xFFCB4362`; state bytes are at object+0x10 and +0x11.
+- These S3Pei methods implement the same descriptor-state transitions as FspWrapperPeim.
+- S3Pei registers a NotifyPpi descriptor at `0xFFCB4131`; its callback `0xFFCB415A` conditionally calls the constructor `0xFFCB4392`. Thus this provider's installation is callback/boot-mode-path dependent, unlike the statically visible direct InstallPpi path in FspWrapperPeim.
+
+**Important instance ambiguity:** both FspWrapperPeim and S3Pei statically publish the same standard PPI GUID. NvmeUnlockPei explicitly requests LocatePpi Instance=0, so it receives the first matching instance registered at runtime. Static analysis of these files alone does not establish which provider wins on a particular boot path. The two observed implementations are functionally equivalent at the descriptor-state layer, but the selected provider must remain Unknown until PEI dispatch/install ordering is established.
+
+### Evidence correction
+
+An earlier provider-search note described S3Pei's `268F33A9-...` publication as a non-target PPI. That classification was incorrect: it is the standard PEI SMM Access PPI, and S3Pei is a confirmed second provider. The separate GUID `61C68702-4D7E-4F43-8DEF-A74305CE74C5` is the PEI SMM Control PPI.

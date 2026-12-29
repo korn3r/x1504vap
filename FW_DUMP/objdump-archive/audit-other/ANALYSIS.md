@@ -3295,3 +3295,16 @@ The full disassemblies establish the cross-module argument flow more precisely.
   - R13+0x20 = node+0x28 = UTF-16 USB label.
 - This resolves the earlier ambiguity at PsrSetup 0x1446–0x1487: the value read from [RAX+0x10] (where RAX is the current LIST_ENTRY pointer) is the selected removable USB device's Block I/O EFI_HANDLE and is passed as RDX to PSR export method +0x10. The string at [RAX+0x20] is the USB label, copied for temporary use and freed after the call; it is not the export method's handle argument.
 - The prior note saying the node's +0x10 field was unassigned referred to allocation-base-relative offsets and was misleading in the context of the list loop. The correct interpretation is now established by reconciling node allocation, LIST_ENTRY insertion, loop pointer, and export callsite.
+
+
+**PsrSetup HII form-open callback and dynamic removable-media form population (2026-12-29)**
+- Function 0x0AF4 is installed as the third EFI_HII_CONFIG_ACCESS_PROTOCOL callback by initializer 0x1510 (the callback pointer is stored at global 0x87D0 and the interface is installed with HII Config Access GUID 330D4706-F2A0-4E4F-A369-B66FA8D54385).
+- The callback compares its Action argument (RDX) with 3. Under the UEFI HII browser action enumeration, value 3 is EFI_BROWSER_ACTION_FORM_OPEN. Other action values take the non-form-open return path.
+- The callback dispatches on QuestionId (saved from R8W):
+  - Question ID 0x1771 enters the status/event-information population branch (starts at 0x0B9F).
+  - Question ID 0x1773 enters the removable-device selection branch (starts at 0x1176/0x11BC).
+- For QuestionId 0x1773, the callback calls 0x1764 to enumerate current removable Block I/O devices and stores the returned list head in global 0x8760. It then calls 0x096C to walk the resulting list and release temporary strings created from the Device Path and USB label fields.
+- It iterates each LIST_ENTRY in the list. For each device it reads the UTF-16 USB label at LIST_ENTRY+0x20, copies it, passes it through helper 0x08BC, and calls 0x493C to create/update the corresponding HII string in the x-UEFI language. It separately reads the Device Path interface at LIST_ENTRY+0x18, calls helper 0x2D0C to obtain a textual representation, copies it, and registers/updates that as another HII string via 0x493C.
+- The callback then constructs per-device IFR-related records using helper 0x4CD8 (record fields include a generated question/offset value based on global 0x7E48, the HII string IDs returned by 0x493C, a byte value 0x04, and opcode/selector 0x1773). After iterating the list it calls 0x5054 to update the targeted HII FormSet package list.
+- This establishes a dynamic HII form-population path: on Form Open for QuestionId 0x1773, PsrSetup enumerates currently attached removable devices, creates HII strings for their USB descriptor label and Device Path text, builds IFR records, and updates the FormSet. The exact visible label/control layout and the meaning of the generated QuestionId arithmetic remain to be confirmed from helper 0x4CD8 and the matching IFR template.
+- The callback's other QuestionId branch 0x1771 populates PSR status/event information; it is separate from removable-device enumeration.

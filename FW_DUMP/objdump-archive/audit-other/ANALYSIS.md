@@ -3959,3 +3959,19 @@ At `0x883..0x897`, the code loads the Runtime Services pointer and calls slot `+
 - **Not established:** that this reset is specifically a PCH reset merely because the data string says `PCH_RESET`. The label is observed; the actual platform-specific reset implementation is not in this call site.
 
 This supersedes any prior interpretation that described `0x24` as ResetStatus or described the reset payload as GUID-first.
+
+
+### Cross-image reference for the FSP reset-path protocol GUID (2026-12-29)
+
+The GUID passed to `LocateProtocol` at FSP image address `0x2130` (`B42B8D12-2ACB-499A-A920-DD5BE6CF09B1`) also appears in the archived embedded PE image `WdtAppDxe`.
+
+Archive evidence:
+- Embedded image SHA-256: `1a36f54db194d86dfb410ccd4fc40f08a747180416b92954edae1138008733f5`.
+- Manifest source: `08 -- FV_MAIN_WRAPPER.dump/.../85 WdtAppDxe/body.bin` (also present in the enclosing FV image and its `unc_data.bin`).
+- In this image, the same GUID is referenced by a `LocateProtocol` call at `0x459`.
+- On successful lookup, WdtAppDxe invokes interface method `+0x28` at `0x492` and tests its low-byte return value against 1.
+- The FSP HeciInitDxeFsp path instead invokes method `+0x18` on the same GUID's interface at `0x861`, without testing the method return value.
+
+This is evidence that the GUID identifies a protocol consumed by at least two firmware components. It does **not** establish the protocol's name or the meaning of either method. The `WdtAppDxe` image name alone is not sufficient to label the GUID as a watchdog protocol.
+
+The other GUID at FSP image address `0x2110` (`9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`) was not found by the repository's indexed text search. Its semantic identity remains unknown.

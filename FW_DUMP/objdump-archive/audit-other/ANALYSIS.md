@@ -4300,3 +4300,24 @@ The earlier correction correctly identified the GUID at RVA `0x20E0) as `CC9D5C0
 
 The earlier `SignalEvent` interpretation was also wrong: Boot Services slot `+0x98` is `HandleProtocol`; `SignalEvent` is slot `+0x68`. The current conclusion is protocol-handle enumeration and interface-method invocation, not event signaling.
 
+
+
+### Firmware GUID consumer/provider candidates: CC9D5C0B protocol (2026-12-29)
+
+The GUID used by FSP-S `HeciInitDxeFsp` at RVA `0x20E0` (`CC9D5C0B-9010-45F1-993C-832767F16777`) was searched in the extracted `body.bin` corpus.
+
+**Observed matches in the main wrapper firmware volume:**
+- `AmtInitDxe` PE32+ image: GUID at body offset/RVA `0x15A0`; SHA-256 `136f1891f6e5f285ad2881fc55caaca4c0031740ac04a4ccc8fd22420dc355b0`.
+- `Mebx` PE32+ image: GUID at body offset/RVA `0x6CD0`; SHA-256 `ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3`.
+- `HeciInit` PE32+ image: GUID at body offset/RVA `0x60C8`; SHA-256 `59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf`.
+- `AmtWrapperDxe` PE32+ image: GUID at body offset/RVA `0xA800`; SHA-256 `76d05d37f8aea0c9347f9e24fdef82f70e1d092e10e3e7d556a18f99fd135f86`.
+
+Section maps from `objdump -h`:
+- `AmtInitDxe`: `.text` VMA/raw `0x280`, size `0x1248`; `.data` VMA/raw `0x14E0`, size `0x980`.
+- `Mebx`: `.text` VMA/raw `0x280`, size `0x696F`; `.data` VMA/raw `0x6C00`, size `0xF58`.
+- `HeciInit`: `.text` VMA/raw `0x280`, size `0x5D27`; `.data` VMA/raw `0x5FC0`, size `0xB80`.
+- `AmtWrapperDxe`: `.text` VMA/raw `0x280`, size `0xA2FF`; `.data` VMA/raw `0xA580`, size `0x2734`.
+
+The same GUID also appears multiple times in enclosing `Volume image section/body.bin` containers and in the nested volume image. Those are container/nested-image copies and are not additional independent protocol-provider modules.
+
+**Evidence level:** Observed GUID presence in four independent PE32+ images. **Not established:** whether any of these modules installs protocol `CC9D5C0B-9010-45F1-993C-832767F16777`, whether any is the provider, or which function implements interface method `+0x08`. GUID presence alone is not proof of protocol installation.

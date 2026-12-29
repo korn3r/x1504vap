@@ -1,0 +1,31 @@
+SHA256 source: 88f41e297ee5a61ca82f67fdf7bdea076d950d1e2db34e8bae3bd207f76e7b63
+Machine: 0x014C
+NumberOfSections: 3
+Subsystem: 0x0B
+StrippedSize: 0x1A8
+TE adjustment: 0x180
+EntryPoint RVA: 0x349
+BaseOfCode RVA: 0x220
+ImageBase: 0xFFCB12CC
+
+[0] .text
+  VirtualSize=0x27DF VirtualAddress=0x220
+  SizeOfRawData=0x27E0 PointerToRawData=0x220
+  AdjustedRawOffset=0xA0
+  VA=0xFFCB14EC
+
+[1] .data
+  VirtualSize=0x1E8 VirtualAddress=0x2A00
+  SizeOfRawData=0x200 PointerToRawData=0x2A00
+  AdjustedRawOffset=0x2880
+  VA=0xFFCB3CCC
+
+[2] .reloc
+  VirtualSize=0xE8 VirtualAddress=0x2C00
+  SizeOfRawData=0x100 PointerToRawData=0x2C00
+  AdjustedRawOffset=0x2A80
+  VA=0xFFCB3ECC
+
+GUID file offset: 0x28C0
+GUID RVA: 0x2A40
+GUID VA: 0xFFCB3D0C

@@ -7537,3 +7537,61 @@ code path.
 buffers +`0x320/+0x328`, and whether this parser invocation occurs for the
 specific xHCI-associated index 79 at runtime. No register/resource meaning
 is assigned without tracing the output-buffer consumer.
+
+
+### PciBus per-device arrays, aggregate buffers, and protocol publication — 2026-12-29
+
+#### Per-device array consumers
+
+The PciBus helper at `0x2A9C` is invoked at three observed call sites:
+`0x6C96`, `0x72B6`, and `0x8994`. It populates/updates the two per-object buffers at
+`object/context +0x320` (0x10 bytes) and +`0x328` (0x0B bytes).
+
+The helper at `0x12A80`, called by the downstream aggregation code, is a
+byte-copy/move routine: it selects forward or backward copying for overlapping
+ranges and performs byte/word-sized and QWORD-sized copies. It is not a
+hardware-register access routine and does not itself assign meaning to the
+copied fields.
+
+#### Aggregation helper at 0x2E74
+
+PciBus calls `0x2E74` from its initialization path at `0xB1C8`, after
+successful initialization work at `0x86E8` and only when the relevant mode
+conditions pass. The helper iterates the registered PciBus object groups and
+uses helper `0x2D44` to collect eligible child objects into an intermediate
+list. It then allocates two aggregate buffers:
+- aggregate A: `count * 0x10` bytes, pointer stored at
+  `[global_interface + 0x50]`, byte size stored at +`0x58`;
+- aggregate B: `count * 0x0B` bytes, pointer stored at
+  `[global_interface + 0x60]`, byte size stored at +`0x68`.
+
+For each collected object, it reads per-object +`0x320` and +`0x328`.
+If the relevant arrays contain nonzero fields, it copies their content into
+the aggregate buffers using `0x12A80`. It also constructs associated
+three-byte entries from the object's bus/device fields and record flag
++`0x3B bit 0`. At `0x31F5`, it sets byte +`0x04` of the global interface
+context to 1 after successful aggregation.
+
+The initialization caller then checks global handle `0x130F0`; if absent,
+it invokes Boot Services slot +`0x80` (InstallProtocolInterface) with:
+- handle pointer at RVA `0x130F0`;
+- GUID pointer at RVA `0x12C70`;
+- interface pointer at RVA `0x130B0`;
+- interface type/flags argument zero.
+
+This publication occurs immediately after the aggregate helper returns
+success. The protocol GUID at `0x12C70` has not yet been decoded, and the
+relationship between its interface at `0x130B0` and the aggregate buffers
+stored through the BoardInfo2 context is not yet proven.
+
+**Confirmed:** the per-device buffers are consumed by PciBus's aggregate
+construction path; they are copied into two global aggregate buffers with
+strides 0x10 and 0x0B. The generic helper `0x12A80` is a memory-copy/move
+routine. PciBus then publishes a separate protocol interface at `0x130B0`
+using GUID data at `0x12C70`.
+
+**Unknown:** semantic names for the two per-device arrays and aggregate
+arrays; the identity of GUID `0x12C70`; the consumers of protocol interface
+`0x130B0`; and whether the record-79-derived arrays are included in this
+particular aggregation instance. The static code path alone does not prove
+that the xHCI descriptor is selected at runtime.

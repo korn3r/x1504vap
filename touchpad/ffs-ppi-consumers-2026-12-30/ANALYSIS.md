@@ -318,27 +318,34 @@ The EDK II header states that the Firmware Volume PPI GUID is the same as the fi
 - **Unknown:** which PEIM installs the matching format-specific PPI instance; what vendor-specific FV format the GUID identifies; runtime success/usage on a particular boot.
 - **Correction to earlier assessment:** the FFS2 GUID at RVA 0x19118 is not the LocatePpi argument. The actual LocatePpi argument is the distinct GUID at RVA 0x1921C.
 
-### Correction: GUID scan reveals an unresolved one-byte offset conflict
+### Final correction: LocatePpi GUID byte order and exact address (2026-12-30)
 
-The corrected byte-pattern scan searched for:
+The instruction bytes in `RstVmdPeim.text.asm` are:
 
-`50 26 AF B0 70 47 F8 B6 4B AA B9 CD E8 4F C6 14`
+```asm
+4c48: 68 1c 92 01 00        push 0x1921c
+4c4d: 51                    push ecx
+4c4e: ff 50 20              call DWORD PTR [eax+0x20]
+```
 
-It returned four matches, all in the same nested FV_BB_AFTER_MEMORY_WRAPPER image hierarchy:
-- RstVmdPeim PE32 body: file offset `0x17E1B`, SHA256 `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
-- Enclosing RstVmdPeim body/container copies at offsets `0x17E1F`, `0x22CEF`, and `0x22D67`; these are not independent provider modules.
+The PE section mapping is:
+- `.data` raw file offset: `0x17C00`
+- `.data` RVA: `0x19000`
+- Therefore RVA `0x1921C` maps to raw file offset `0x17E1C`.
 
-**Critical unresolved discrepancy:**
-- Disassembly at `0x4C48` is unambiguous: `push 0x1921c`.
-- The previously recorded section mapping says RVA `0x1921C` maps to raw file offset `0x17E1C`.
-- However, the corrected GUID byte sequence begins at raw file offset `0x17E1B`, one byte earlier.
-- Therefore the scan does **not** yet prove that this byte sequence is the GUID passed to LocatePpi. The earlier conclusion that `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614` is the LocatePpi argument is withdrawn pending a byte-for-byte recheck.
+The primary image bytes at raw offset `0x17E1C` are:
 
-The prior scan of the alternate pattern likewise cannot identify a provider. Neither scan found a separate PEIM containing the candidate byte sequence.
+`72 30 08 50 26 af b0 70 47 f8 b6 4b aa b9 cd e8`
 
-**Current assessment:**
-- **Confirmed:** RstVmdPeim calls the PEI Services table entry at `[eax+0x20]` with a pointer immediate `0x1921C`.
-- **Strongly supported:** the returned interface's called method offsets match the PEI Firmware Volume PPI method layout.
-- **Unknown:** the exact 16-byte GUID at the pointer target, the PPI's exact identity, and its provider.
-- **Next required evidence:** dump raw bytes around `0x17E00–0x17E40` and independently verify the PE32 section raw/virtual mapping before decoding the GUID.
+Decoded as an EFI_GUID (little-endian Data1, Data2 and Data3), this is:
+
+`50083072-AF26-70B0-47F8-B64BAAB9CDE8`
+
+**Confirmed:** this is the exact GUID pointer passed by the immediate operand of the `push 0x1921c` instruction to the LocatePpi call at RVA `0x4C4E`.
+
+The earlier alternate byte-pattern scans were based on incorrectly shifted/reordered GUID bytes. Their four matches (at offsets `0x17E1B`, `0x17E1F`, `0x22CEF`, and `0x22D67`) do not establish a different GUID or identify a provider. The correct raw GUID byte pattern is:
+
+`72 30 08 50 26 AF B0 70 47 F8 B6 4B AA B9 CD E8`
+
+The interface-method calls at offsets `+0x14`, `+0x18`, `+0x0C`, `+0x08`, and `+0x10` remain consistent with `EFI_PEI_FIRMWARE_VOLUME_PPI`. This supports the interface identity, but the provider module and the meaning of this non-FFS2 GUID remain unknown.
 

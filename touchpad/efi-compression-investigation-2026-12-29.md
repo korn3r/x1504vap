@@ -222,3 +222,63 @@ After the helper returns, EAX is tested as an EFI status; a negative status bran
 - **Not established:** the semantics of the PPI's first interface method beyond the observed indirect invocation; map the interface layout against the PI specification and trace its arguments before assigning a method name.
 
 The earlier GUID-scan conclusion that no executable reference or PEI PPI lookup had yet been established is superseded by this direct xref and call trace.
+
+
+## DxeIpl installs EFI_PEI_DECOMPRESS_PPI
+
+Input: user-provided disassembly and data dump for the FV_FSP_S DxeIpl TE image, SHA-256 `88899ff795983a6efcd5781345ffb1c424ba3fca28de5ccda7eb5daed9ee4cd`. The disassembly was generated from `DxeIpl-text.bin` with .text VMA `0xFFA818F0`.
+
+The GUID hit is in the DxeIpl data area. The relevant descriptor and adjacent interface pointer are:
+
+```asm
+FFA83AD0:  0xFFA81BF1
+FFA83AD4:  0xFFA81C9C
+FFA83AD8:  0x80000010
+FFA83ADC:  0xFFA83990
+FFA83AE0:  0xFFA83AD4
+```
+
+The descriptor begins at `0xFFA83AD8`:
+- Flags = `0x80000010` (`EFI_PPI_DESCRIPTOR_PPI | EFI_PPI_DESCRIPTOR_TERMINATE_LIST`).
+- Guid pointer = `0xFFA83990`, containing `EFI_PEI_DECOMPRESS_PPI` GUID `1A36E4E7-FAB6-476A-8E75-695A0576FDD7`.
+- PPI interface pointer = `0xFFA83AD4`.
+
+DxeIpl passes this descriptor to the helper at `0xFFA82BA9`:
+
+```asm
+FFA81BAE: mov ecx,0xFFA83AD8
+FFA81BB3: add esp,0x4
+FFA81BB6: jmp 0xFFA82BA9
+
+FFA82BA9: push ebp
+FFA82BAA: mov ebp,esp
+FFA82BAC: sub esp,0xc
+FFA82BAF: lea eax,[ebp-0xc]
+FFA82BB2: mov [ebp-0x4],eax
+FFA82BB5: mov eax,[ebp-0x4]
+FFA82BB8: sidtd [eax]
+FFA82BBB: mov eax,[ebp-0xa]
+FFA82BBE: push ecx
+FFA82BBF: mov eax,[eax-0x4]
+FFA82BC2: push eax
+FFA82BC3: mov edx,[eax]
+FFA82BC5: call DWORD PTR [edx+0x18]
+FFA82BC8: pop ecx
+FFA82BC9: pop ecx
+...
+```
+
+The helper forwards the descriptor in ECX and dispatches through the recovered PEI service table at private slot `+0x18`. The adjacent wrapper at `0xFFA82BCE` dispatches five arguments through slot `+0x20`, matching the previously identified `LocatePpi` wrapper. With the same `0x10` private-table bias, slot `+0x18` corresponds to standard PEI Services `InstallPpi` at `+0x08`. The descriptor layout, flags, and call shape are consistent with `InstallPpi(PeiServices, PpiList)`.
+
+The interface pointer `0xFFA83AD4` points to a DWORD containing code address `0xFFA81C9C`. The function at `0xFFA81C9C` checks the compression-type byte at source offset 3 for value `0x01`, parses the stream header, allocates destination pages through helper `0xFFA82DA5`, and calls helper `0xFFA8387A` on the compressed payload. On success it writes output-related values through caller-provided pointers. This makes `0xFFA81C9C` a strong candidate for the PPI's decompression entry point. The separate pointer at `0xFFA83AD0` (value `0xFFA81BF1`) is adjacent data and is not the interface pointer supplied in this descriptor; its relationship to the PPI is not established by this trace.
+
+### Evidence assessment
+
+- **Confirmed:** DxeIpl constructs a PPI descriptor with PPI and terminate-list flags, the standard `EFI_PEI_DECOMPRESS_PPI` GUID, and interface pointer `0xFFA83AD4`.
+- **Confirmed by service-slot/signature mapping:** DxeIpl passes that descriptor to a wrapper whose dispatch slot maps to PEI Services `InstallPpi`; the neighboring `LocatePpi` wrapper supports the same private-table bias.
+- **Strongly supported:** `0xFFA81C9C` is the decompression function exposed through the installed interface: it validates compression type `0x01`, parses the compressed-section header, allocates output memory, and invokes the lower-level decompression helper.
+- **Not established:** whether the PPI installation succeeds at runtime on a particular boot, or whether this specific DxeIpl instance is the provider selected by every PEI consumer.
+- **Not established:** the precise semantics of the adjacent function pointer `0xFFA81BF1`; it is not the pointer supplied as this descriptor's interface.
+
+This supersedes the earlier assessment that the DxeIpl GUID hit had no established executable use. Combined with the PeiCore `LocatePpi` trace, the static provider/consumer chain is now strongly supported: DxeIpl installs the PPI, and PeiCore locates and invokes it on the compression-type-`0x01` path.
+

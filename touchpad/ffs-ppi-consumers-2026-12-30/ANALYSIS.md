@@ -97,3 +97,29 @@ Evidence assessment:
 - **Next:** disassemble only the actual `.text` bytes (file offset `0xA0`, length `0x820`) with VMA/RVA base `0x220`; inspect relocations and data references before classifying a PPI consumer.
 
 Raw layout output: `FspsWrapperPeim-te-layout.txt`.
+
+
+## FspsWrapperPeim code-level review (2026-12-30)
+
+Input: `FspsWrapperPeim.text.asm`, extracted from the TE `.text` section and disassembled with RVA base `0x220`. The source TE hash and section mapping are recorded above.
+
+PEI service wrappers identified by their indirect service-table calls (the same private-table bias used in the PeiCore/DxeIpl analysis):
+- `0x75B`: calls `[PeiServices+0x18]`, consistent with `InstallPpi`.
+- `0x780`: calls `[PeiServices+0x20]`, consistent with `LocatePpi`.
+- `0x7AD`: calls `[PeiServices+0x24]`, consistent with `NotifyPpi`.
+- `0x5D0`: calls `[PeiServices+0x4C]`, consistent with `AllocatePool`.
+
+Static call/data observations:
+- `0x59F` prepares GUID pointer `0xA50` and calls `0x780` (`LocatePpi`).
+- `0x583` prepares GUID pointer `0xAF0` and calls `0x780` (`LocatePpi`).
+- `0x800` loads four DWORDs from `0xA90`, copies them into a newly allocated structure at offsets `+0x00..+0x0C`, then fills fields at `+0x10` and `+0x14`.
+- `0x836` allocates a descriptor; `0x83B..0x84E` set descriptor flags `0x80000010`, GUID pointer `0xAD0`, interface pointer to that structure, and call `0x75B` (`InstallPpi`).
+- The GUID bytes at RVA `0xA90` are `EFI_FIRMWARE_FILE_SYSTEM2_GUID`. They are copied into the installed interface structure; the descriptor's GUID pointer is instead `0xAD0`.
+
+Assessment:
+- **Confirmed:** this PEIM uses PEI `LocatePpi`, `InstallPpi`, and `NotifyPpi` service-table calls.
+- **Confirmed:** the FFS2 format GUID at RVA `0xA90` is read as data and copied into a structure that becomes the interface of a PPI installed under a different GUID at RVA `0xAD0`.
+- **Not confirmed:** any `LocatePpi` call using the FFS2 GUID, or any call through the PEI Firmware Volume PPI `FindSectionByType` / `FindSectionByType2` interface.
+- **Unknown:** the identity and semantic contract of the installed PPI at `0xAD0`; identify its GUID bytes and all other consumers before assigning meaning to the interface.
+
+This makes `FspsWrapperPeim` a useful PEI service/PPI candidate, but it is not yet a demonstrated consumer of the PEI Firmware Volume PPI. Raw GUID presence and copying are insufficient to establish that relationship.

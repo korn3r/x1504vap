@@ -608,3 +608,31 @@ The recursive calls and the external section-read path have different error poli
 - **Confirmed:** the separate file-volume section-read path returns a negative status from the section walker unchanged.
 - **Not established:** whether a failed read aborts DXE IPL or another higher-level boot action. That depends on the caller above the file-volume method.
 - This distinction is consistent with EDK II's PEI `ProcessSection()` role: it recursively searches encapsulation sections and reports whether the requested section was found. The reference source documents the success / not-found contract and the recursive search model: [EDK II FwVol.c](https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/FwVol/FwVol.c).
+
+
+### Exact PPI registration for the section-read entry points
+
+The previously uploaded `PeiCore-data.bin` resolves the indirect registration that a direct-call search could not show.
+
+- The data block is mapped with base VMA `0xFFB360BC`: the EFI decompression PPI GUID bytes occur at data offset `0x40`, matching the known GUID at `0xFFB360FC`.
+- At VMA `0xFFB3610C` (data offset `0x50)) is `EFI_FIRMWARE_FILE_SYSTEM3_GUID` (`5473C07A-3DCB-4DCA-BD6F-1E9689E7349A`).
+- At VMA `0xFFB3617C` (data offset `0xC0)) is `EFI_FIRMWARE_FILE_SYSTEM2_GUID` (`8C8CE578-8A3D-4F1C-9935-896185C32DD3`).
+- Two PPI descriptors in the data block use these GUIDs and point to two corresponding interfaces:
+  - FFS3 descriptor at data offset `0x1D8`: flags `0x80000010`, GUID pointer `0xFFB3610C`, interface pointer `0xFFB362F0`.
+  - FFS2 descriptor at data offset `0x25C`: flags `0x80000010`, GUID pointer `0xFFB3617C`, interface pointer `0xFFB362A8`.
+- Both interface tables contain the same eight method pointers, followed by signature `PFVP` and revision `0x00010030`. Their method order matches `EFI_PEI_FIRMWARE_VOLUME_PPI`:
+  1. `0xFFB323C3` ProcessVolume
+  2. `0xFFB323DA` FindFileByType
+  3. `0xFFB323F2` FindFileByName
+  4. `0xFFB324D2` GetFileInfo
+  5. `0xFFB3260E` GetVolumeInfo
+  6. `0xFFB32696` FindSectionByType
+  7. `0xFFB325CA` GetFileInfo2
+  8. `0xFFB326B8` FindSectionByType2
+- `0xFFB32696` is therefore not an arbitrary internal wrapper: it is the published legacy `FindSectionByType` method in both FFS2 and FFS3 PEI Firmware Volume PPIs.
+- Its implementation supplies instance zero and delegates to `0xFFB326B8`, the extended method with an explicit instance and authentication-status output.
+- `0xFFB326B8` calls the common `ProcessSection` routine at `0xFFB32764`. A negative return branches to the common epilogue at `0xFFB3277D`; success alone merges authentication status. Thus a failure while finding a requested section is returned through the FFS2/FFS3 PPI method.
+- **Confirmed:** the PPI-level registration and error propagation path are statically established for both FFS2 and FFS3 interfaces.
+- **Unknown:** which external PEIMs call these methods for the particular compressed sections in question, and how those individual callers handle the returned status.
+
+The method ordering and `PFVP` signature/revision are consistent with the PEI Firmware Volume PPI definition in the PI specification and EDK II's `PEI_FW_VOL_INSTANCE` initializers. See [PI Specification: PEI Firmware Volume PPI](https://github.com/UEFI/PI-Specification-Release/blob/main/source/V3_Code_Definitions.rst) and [EDK II FwVol.c](https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/FwVol/FwVol.c).

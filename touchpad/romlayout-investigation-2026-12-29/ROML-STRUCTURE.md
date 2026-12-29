@@ -393,3 +393,46 @@ The complete set of matching standard offsets resolves the earlier uncertainty: 
 ### Revised interface assessment
 
 The previous description of an unidentified interface/vtable at global `0xB58` is superseded. It is the standard UEFI Boot Services table obtained from `EFI_SYSTEM_TABLE.BootServices`. Calls through `+0x160` and `+0xC0` should be named `CopyMem` and `InstallConfigurationTable`, respectively. The exact layout/semantics of the custom wrapper object found through the nested-section GUID, and the consumer behavior of the installed configuration-table entry, remain to be established.
+
+
+## EFI_CONFIGURATION_TABLE lookup and GUID HOB fallback
+
+The helper at `0x8A4` is now identifiable from the `EFI_SYSTEM_TABLE` layout retained in global `0xB50`:
+
+- `[SystemTable+0x68]` is read as the number of configuration-table entries;
+- `[SystemTable+0x70]` is read as the configuration-table array pointer;
+- entries are traversed at stride `0x18`;
+- each entry's first 16 bytes are compared with the requested GUID;
+- on a match, the QWORD at entry `+0x10` (the `VendorTable` pointer) is returned.
+
+This is the standard x64 `EFI_CONFIGURATION_TABLE` shape (`EFI_GUID VendorGuid; VOID *VendorTable`). The lookup is therefore a direct walk of `EFI_SYSTEM_TABLE.ConfigurationTable`, not a private GUID/interface registry.
+
+### Configuration-table keys used by RomLayoutDxe
+
+- GUID at RVA `0xAD0`: `4CE6D75E-39F2-D777-9311-9A3A0090273F`. Helper `0x904` looks this up and caches the returned `VendorTable` pointer in global `0xB68`.
+- GUID at RVA `0xAE0`: `34BA4DC1-05AD-6F02-4214-952E4DA0398E`. The entrypoint looks this up and stores its returned `VendorTable` pointer in global `0xB70`. A later helper at `0x980` calls through offset `+0x98` of this object. The object's interface identity and method semantics remain unknown.
+
+### GUID HOB scan
+
+Helper `0x934` obtains the pointer cached in `0xB68`, then walks the HOB list:
+
+- reads the HOB type as a WORD at offset `+0x00`;
+- reads the HOB length as a WORD at offset `+0x02` and advances by that length for nonmatching entries;
+- for type `0x0004` (GUID Extension HOB), compares the 16-byte GUID at HOB offset `+0x08` with the requested GUID;
+- returns the matching HOB header pointer.
+
+This establishes that `0xB68` is used as a HOB-list pointer and that `0x934` searches GUID Extension HOBs. In `0x2FC`, the requested GUID is the nested ROML section GUID at RVA `0xAB0` (`00781CA1-5DE3-405F-ABB8-379C3C076984`). The matching HOB header is then treated as the same wrapper geometry used by the direct configuration-table lookup path.
+
+### Runtime-memory copy and configuration-table installation
+
+On the fallback path, `0x2FC` calls helper `0xA20` with the matching HOB pointer and its HOB length (`WORD [HOB+0x02]`). Helper `0xA20`:
+
+1. calls `BootServices->AllocatePool` at `+0x40` with memory type `6` (`EfiRuntimeServicesData`) and the HOB length;
+2. copies the complete HOB byte range into the allocated buffer using the local overlap-safe copy helper at `0x280`;
+3. returns the allocated copy.
+
+`0x2FC` passes that copy and the nested-section GUID to `BootServices->InstallConfigurationTable` (`+0xC0`). This is consistent with preserving the ROML-derived GUID HOB payload in runtime-services memory before publishing it as a UEFI configuration-table entry.
+
+**Confirmed:** `0x8A4` enumerates `EFI_SYSTEM_TABLE.ConfigurationTable`; `0x934` scans the returned HOB list for GUID Extension HOBs; the ROML fallback copies the full matching HOB to `EfiRuntimeServicesData` and passes the copy to `InstallConfigurationTable` under the nested-section GUID.
+
+**Unknown:** the producer/semantic name of configuration-table key `4CE6D75E-39F2-D777-9311-9A3A0090273F`; the semantic identity of the object returned for key `34BA4DC1-05AD-6F02-4214-952E4DA0398E`; and which later DXE consumers interpret the installed table.

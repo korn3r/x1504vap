@@ -7343,3 +7343,22 @@ The child objects at matcher calls `0x6B41` and `0x6FD7` have +`0xD0` values 2/3
 #### Correction to prior entries
 
 The statement that object +`0xD9/+0xDA/+0xDB` are all zero at matcher entry, and the conclusion that PCIDATA index 79 cannot match either child-object matcher call, are withdrawn. The objects are zero-filled initially, but the caller supplies the encoded PCI address QWORD and helper `0x638C` copies its B/D/F bytes into the object.
+
+
+### PciBus bus-number source and index-79 candidate narrowing (2026-12-29)
+
+Additional cross-references establish how the bus byte is propagated into the per-device scan.
+
+- At `0x8809–0x8810`, PciBus loads `r12b = [r11+0x0E]` from the parsed root-bridge/resource context.
+- At `0x89E6`, it stores zero-extended `r12b` into root/object +`0x3D0`.
+- At `0x68F3–0x6904`, the device scan copies the low byte of parent +`0x3D0` into local PCI address byte 3.
+- The scan loop increments local byte 2 from 0 through `0x1F` at `0x7372–0x737B`.
+- The local address QWORD is passed into `0x638C`, whose copy places its bytes 1/2/3 into object +`0xD9/+0xDA/+0xDB`.
+
+This is consistent with the encoded PCI address byte layout used by the matcher: Function, Device, Bus in the copied bytes. The parent +`0x3D0` value is treated as the bus-number base/current bus in the scan and subsequent bus-range arithmetic; its exact upstream resource descriptor semantics are still being checked.
+
+For index 79, the scan's Device counter reaches `0x14`; Function byte is initialized to zero. Since index 79's `+0x3B bit 0` enables Device/Function matching but the child object types do not request the Bus comparison, the record is a static candidate for that scan iteration independent of the parent bus number.
+
+The Linux observation `0000:00:14.0 = Intel 8086:51ed xHCI` confirms that the same Device/Function pair exists on bus 00 on this machine. It does not by itself prove that the firmware scan instance has bus number 00 or that index 79 wins selection.
+
+**Next discriminator:** enumerate all PCIDATA records with `record[0x09]==0x14` and `record[0x0A]==0`, and compare their +`0x3A/+0x3B/+0x3D` flags and labels. If index 79 is the only eligible record for Device 0x14 / Function 0, the static selection case becomes much stronger; runtime binding to xHCI remains a separate correlation.

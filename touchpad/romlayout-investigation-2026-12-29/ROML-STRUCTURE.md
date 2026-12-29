@@ -360,3 +360,36 @@ After the ROML records are copied, `0x2FC` checks the result of the section look
 **Correction to the previous working hypothesis:** the call to `0x464` should not be described as the downstream ROML-record consumer. The actual ROML record transfer occurs in `0x2FC`. Function `0x464` is adjacent initialization/list-processing logic whose relationship to ROML is not established.
 
 **Unknown:** interface identity and implementation of methods `+0x160` and `+0xC0`; exact semantics of the destination buffer after the record-copy loop; runtime execution and downstream consumers outside this image.
+
+
+## Resolve the RomLayoutDxe context: EFI_SYSTEM_TABLE and Boot Services
+
+The incoming second argument at the PE entrypoint is used at `0x310–0x322` as follows:
+
+- `RDX` is retained as a context pointer in global `0xB50`;
+- `QWORD PTR [RDX+0x60]` is loaded and retained as global `0xB58`.
+
+This layout matches `EFI_SYSTEM_TABLE`: its `BootServices` member is at offset `0x60` on x64. The indirect-call offsets used through `0xB58` then match the standard `EFI_BOOT_SERVICES` table exactly:
+
+| Offset | UEFI Boot Services member | Observed use in RomLayoutDxe |
+|---:|---|---|
+| `+0x50` | `CreateEvent` | Called in `0x464` at `0x506–0x50A` |
+| `+0xA8` | `RegisterProtocolNotify` | Called in `0x464` at `0x519–0x52C` |
+| `+0xC0` | `InstallConfigurationTable` | Called in `0x2FC` at `0x435–0x446` |
+| `+0x148` | `InstallMultipleProtocolInterfaces` | Called in `0x464` at `0x532–0x54F` |
+| `+0x160` | `CopyMem` | Used for each ROML record in `0x2FC`; also used by list-processing paths in `0x464` |
+| `+0x168` | `SetMem` | Called in `0x560` at `0x5A8–0x5B7` |
+
+The complete set of matching standard offsets resolves the earlier uncertainty: `0xB58` is the UEFI Boot Services table pointer, not a private protocol vtable. Correspondingly, `0xB50` retains the incoming `EFI_SYSTEM_TABLE` pointer. This is a structural/API match from the entrypoint argument layout and multiple independent method offsets, not merely a match based on one call.
+
+### Consequences for the ROML path
+
+**Confirmed:** `0x2FC` uses `BootServices->CopyMem` to copy each 0x28-byte ROML source record from `record+8` into the allocated destination buffer. The destination stride/length is supplied by the located wrapper object's fields (`+0x1C` and `+0x20`).
+
+**Confirmed:** after the copy path, `0x2FC` calls `BootServices->InstallConfigurationTable` with the nested-section GUID at RVA `0xAB0` (`00781CA1-5DE3-405F-ABB8-379C3C076984`) and the pointer returned by helper `0xA20`. This is the concrete publication mechanism for the ROML-derived configuration-table entry on that control-flow path.
+
+**Confirmed:** `0x464` is a separate initialization/notification path using standard Boot Services (`CreateEvent`, `RegisterProtocolNotify`, `InstallMultipleProtocolInterfaces`, and `CopyMem`). Its adjacency to `0x2FC` is explained by both being called from the driver entrypoint; it is not evidence that `0x464` consumes the ROML record array.
+
+### Revised interface assessment
+
+The previous description of an unidentified interface/vtable at global `0xB58` is superseded. It is the standard UEFI Boot Services table obtained from `EFI_SYSTEM_TABLE.BootServices`. Calls through `+0x160` and `+0xC0` should be named `CopyMem` and `InstallConfigurationTable`, respectively. The exact layout/semantics of the custom wrapper object found through the nested-section GUID, and the consumer behavior of the installed configuration-table entry, remain to be established.

@@ -679,3 +679,33 @@ The Bds code therefore contains an active install-then-uninstall sequence for `g
 **Confirmed (static call-site evidence):** Bds passes `gBdsConnectDriversProtocolGuid` to BootServices `InstallProtocolInterface` and then `UninstallProtocolInterface` in helper `0x15F8`; the call path is reached from RVA `0x1700` via GUID pointer RVA `0x14250`.
 
 **Not established:** whether the install succeeds, whether protocol-notify events are dispatched before uninstall, whether the NULL interface is accepted by the firmware implementation, and whether the callbacks in RomLayoutDxe or AmtLockPbtn execute on the observed boot. This is not evidence of a persistent BDS protocol provider; it is evidence of a transient install/uninstall operation in Bds.
+
+
+## Bds entrypoint and the 0x99BC pre-call: correction to the execution-condition interpretation
+
+Further inspection of the same Bds PE image refines the call-path interpretation:
+
+- PE optional-header AddressOfEntryPoint is RVA `0x4E0` (image base 0; image SHA-256 `143ced2771f4930cac05fe21f7766efe45cd10ee35fac685c7f6495dba1503cc`).
+- Entry routine `0x4E0` calls helper `0x52C`, then helper `0x7C8`; `0x52C` caches SystemTable/BootServices-related pointers in globals, including BootServices at global `0x17790`.
+- Helper `0x7C8` invokes BootServices slot `+0x148` at RVA `0x8BE` (`InstallMultipleProtocolInterfaces`) with a set of GUID/interface arguments. This confirms that the Bds image performs protocol installation during its entry routine, although this is separate from the transient BDS Connect Drivers GUID operation at `0x16FC`.
+
+### 0x99BC does not gate the BDS Connect Drivers install/uninstall
+
+At RVA `0x16FC–0x1715`:
+
+1. `0x1700` loads selector/argument `0x03051005` into EDX.
+2. `0x1705` calls helper `0x99BC`.
+3. The next instruction at `0x170A` overwrites RCX with the address of `gBdsConnectDriversProtocolGuid` at RVA `0x14250`; no test or branch consumes the RAX return from `0x99BC`.
+4. `0x1715` tail-jumps to `0x15F8`, which calls BootServices `InstallProtocolInterface` and then `UninstallProtocolInterface` for that GUID.
+
+Helper `0x99BC` itself has two paths. If global byte `0x17838` is clear, it calls `0x9934`; that helper performs BootServices `LocateProtocol` (slot `+0x140`) using GUID data at RVA `0x144F8` and stores the returned interface pointer at global `0x17860`. On successful lookup, `0x99BC` calls the interface method at offset 0 with arguments including selector `0x03051005`. If the global byte is set, it uses the cached interface pointer at global `0x17848` instead. The exact protocol identity at RVA `0x144F8` and the interface method semantics remain unidentified.
+
+**Correction:** the LocateProtocol/interface call inside `0x99BC` is not a gate for the subsequent BDS Connect Drivers install/uninstall. The return from `0x99BC` is ignored by its caller. The install/uninstall path is reached whenever function `0x16FC` is invoked, irrespective of the helper's returned status. Whether and when `0x16FC` itself is invoked at runtime remains unproven.
+
+### Data references to the helper routines
+
+In the Bds image data, a QWORD at RVA `0x14C00` contains pointer value `0x16FC`; another QWORD at RVA `0x14C40` contains `0x171C`. These are observed function-pointer-shaped entries in data. Their containing table's type, ownership, and runtime dispatch are not established; do not treat these entries alone as proof that either function executes.
+
+**Confirmed:** Bds PE entrypoint RVA, its calls to `0x52C` and `0x7C8`, the `InstallMultipleProtocolInterfaces` call in `0x7C8`, the ignored return from `0x99BC`, and the unconditional control-flow transfer from `0x170A` to `0x15F8` within function `0x16FC`.
+
+**Unknown:** what triggers function `0x16FC`, whether its data-table entry is ever dispatched, the protocol/interface identity at RVA `0x144F8`, and whether the transient install succeeds or dispatches either consumer notification before uninstall.

@@ -2110,3 +2110,60 @@ method `+0x40` and validate its output before issuing requests.
 
 Status: transport implementation strongly supports a HECI-backed
 service; request-level semantics are not yet established.
+
+
+#### Correction and refinement: method +0x00 is a send-then-receive transaction
+
+Further inspection of `0x3498` shows that function `0x3910`
+does not stop after sending the request with `0x3644`.
+
+For non-selector-8 requests, `0x3910`:
+1. preserves the caller's R9 pointer (response-capacity/length field);
+2. calls `0x3644` to transmit the request;
+3. on success, calls `0x3498` with the original operation selector,
+   mode argument `1`, the same data-buffer pointer, and the saved
+   response-capacity/length pointer.
+
+Function `0x3498`:
+- reads the caller-provided response capacity from `*R9`;
+- obtains the same HECI device context;
+- polls receive readiness and calls `0x3218` to read response
+  DWORDs from the device into the buffer supplied in R8;
+- updates `*R9` with the actual number of bytes received;
+- handles partial reads, timeout/not-ready states and buffer limits.
+
+Thus the `+0x00` protocol method implements a request/response
+transaction: `0x3644` sends, then `0x3498` receives. The
+request buffer is reused as the response buffer.
+
+#### PSR 0x0A exchange: response framing
+
+The PlatformServiceRecord `0x36DC` callsite sets the response
+capacity field to `0x188C` before invoking method `+0x00`.
+After the method returns:
+- it tests the DWORD at buffer offset `+4` (absolute
+  `rsp+0x34`) and requires it to be zero;
+- on success it copies `0x1884` bytes starting at buffer offset
+  `+8` (absolute `rsp+0x38`) into the persistent payload cache.
+
+The arithmetic is exact:
+`0x188C - 8 = 0x1884`.
+
+**Observed framing:** the returned buffer has an 8-byte prefix;
+the DWORD at prefix offset `+4` is checked for zero; the remaining
+`0x1884` bytes are the cached payload. The meaning of the first
+DWORD and the checked second DWORD is not yet established. Do not
+label them as length/status fields without further evidence.
+
+This also clarifies the 20 RDRAND bytes in the original request:
+they are part of the outbound 24-byte request. They are not part
+of the returned payload copied into the cache.
+
+#### Revised method semantics
+
+- `+0x00`: confirmed request/response transaction wrapper,
+  dispatching through the HECI transport send and receive routines.
+- `+0x40`: separate status/state query routine.
+- The first method argument `0` is a transport operation selector;
+  request opcodes `0x0A`, `0x14`, and the separately observed
+  `0x203` must be analyzed within their respective request buffers.

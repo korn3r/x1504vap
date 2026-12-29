@@ -4030,3 +4030,36 @@ Evidence:
 - **Unknown:** semantic name of this vendor protocol, meaning of port `0x1854` bit 21, meaning of the second ResetData GUID, and runtime execution of this branch.
 
 This supersedes the earlier status of the GUID provider as unknown.
+
+
+### WdtDxe reset-notification registration and protocol lifetime (2026-12-29)
+
+Further tracing of WdtDxe functions `0x468`, `0x568`, and `0x5BC` shows that the vendor interface is tied to the UEFI Reset Notification Protocol.
+
+#### Reset Notification Protocol registration
+
+- WdtDxe function `0x468` creates an event with Boot Services `CreateEvent` (+`0x50`), type `0x200`, TPL `8`, callback `0x568`.
+- It registers that event with Boot Services `RegisterProtocolNotify` (+`0xA8`) for GUID bytes beginning at image address `0x790`.
+- The GUID bytes at `0x790` are `E0 4A A3 9D F9 EA BF 4B 8E C3 FD 60 22 6C 44 BE`, i.e. `9DA34AE0-EAF9-4BBF-8EC3-FD60226C44BE`, the UEFI `EFI_RESET_NOTIFICATION_PROTOCOL` GUID.
+- WdtDxe signals the event after registration, so the callback can also process the case where the protocol is already present.
+- Callback `0x568` calls `LocateProtocol` for that GUID and, on success, calls interface method `+0x00` with `RDX = 0x64C`. This matches the Reset Notification Protocol's `RegisterResetNotify` operation.
+- The registered callback function `0x64C` performs the port-`0x1854` bit update described above.
+
+#### Unregistration and vendor-interface lifetime
+
+- WdtDxe function `0x468` also creates an event-group event with Boot Services `CreateEventEx` (+`0x170`), type `0x200`, TPL `8`, callback `0x5BC`.
+- The EventGroup GUID at image address `0x780` is `2A571201-4966-47F6-8B86-F31E41F32F10`. The same GUID is used by the main-wrapper queue callback documented elsewhere in this analysis; no semantic event-group name is assigned here.
+- Callback `0x5BC` closes its event, calls `UninstallProtocolInterface` (+`0x90`) for the WdtDxe vendor protocol `B42B8D12-2ACB-499A-A920-DD5BE6CF09B1` and interface `0x7C0`, then locates `EFI_RESET_NOTIFICATION_PROTOCOL`.
+- If that protocol is available, callback `0x5BC` calls interface method `+0x08` with `RDX = 0x64C`, matching `UnregisterResetNotify`.
+- The same callback then continues with additional port-`0x1854` operations; those are not yet fully interpreted.
+
+#### Relationship to the FSP path
+
+The same WdtDxe function `0x64C` is exposed as vendor interface method `+0x18`, registered as the Reset Notification callback, and explicitly invoked by HeciInitDxeFsp before its `ResetSystem(EfiResetPlatformSpecific, ...)` call.
+
+This provides a stronger interpretation than a generic watchdog helper: WdtDxe's bit-update routine is explicitly used as a reset-notification callback, and the FSP path invokes that routine directly before requesting a platform-specific reset.
+
+Evidence:
+- **Confirmed (static):** WdtDxe registers function `0x64C` with `EFI_RESET_NOTIFICATION_PROTOCOL.RegisterResetNotify` and later unregisters the same function with `UnregisterResetNotify`; it also exposes the same function as vendor protocol method `+0x18`.
+- **Confirmed (static):** WdtDxe uninstalls its vendor protocol on event group `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- **Unknown:** when that event group is signaled relative to the FSP ReadyToBoot callback, whether the FSP direct call and ResetSystem notification both execute in a given boot, and the exact hardware meaning of the port-`0x1854` bits.

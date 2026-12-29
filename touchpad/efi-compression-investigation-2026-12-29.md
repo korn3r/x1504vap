@@ -77,3 +77,47 @@ Use the existing extracted `unc_data.bin` files to validate decompressed section
 4. Prioritize `FspInit`, `SiInitFsp`, `IntelGraphicsPeim`, and the large FV_MAIN_WRAPPER compressed section.
 
 This can establish which modules are contained in each decompressed stream. It still will not, by itself, prove which runtime protocol instance performed decompression on a specific boot.
+
+
+## Decompressed EFI section layout results
+
+Input: `touchpad/efi-decompressed-section-layout-2026-12-29.txt`
+
+The layout report contains 51 `unc_data.bin` records in total because the extraction tree also has uncompressed section data and other non-compression payloads. Filtering strictly for paths containing `Compressed section` yields the 15 unique compressed-section outputs identified in the earlier inventory. The 14 duplicate copies in `FV_FSP_S_BACKUP` are absent from this layout report because the script deduplicated by compressed-body SHA-256.
+
+### Confirmed decompressed section contents
+
+All 15 unique compressed-section outputs contain at least one valid `EFI_SECTION_PE32` (type `0x10`) according to the extracted section boundaries. The PE32 section payload begins with `MZ` in each case.
+
+- The one `FV_MAIN_WRAPPER` compressed section (FFS file GUID `8D3168FD-8CD5-4B35-9AA0-3C964D4CC14A`) decompresses to one PE32 section at offset `0x0`, section size `0x37E04`.
+- The 14 unique `FV_FSP_S` compressed sections each contain a PE32 section. Most also contain a `USER_INTERFACE` section (type `0x15`) followed by a `VERSION` section (type `0x14`).
+- `IntelGraphicsPeim` is a notable layout variation: `RAW` section (type `0x19`) at offset `0x0`, PE32 section at offset `0xFFC` with size `0x1D004`, a section of type `0x1B` at `0x1E000`, and `USER_INTERFACE` at `0x1E028`.
+
+The FSP compressed-section names and decompressed PE32 section sizes:
+
+| FFS file | PE32 section size |
+|---|---:|
+| HeciInit | `0x3664` |
+| FspNotifyPhasePeim | `0x804` |
+| PcatSingleSegmentPciCfg2Pei | `0xAC4` |
+| IntelGraphicsPeim | `0x1D004` |
+| FspEndOfPei2Peim | `0x384` |
+| PchInitDxeFsp | `0x2584` |
+| HeciInitDxeFsp | `0x25E4` |
+| SaInitDxeFsp (FFS entry 18) | `0x1444` |
+| SiInitFsp | `0x3EA24` |
+| FspInit | `0x4EA4` |
+| CpuMpPei | `0x76A4` |
+| CpuFeaturesPei | `0x3F24` |
+| SaInitFsp (FFS entry 8) | `0x764` |
+| PchInitFspTgl | `0x1124` |
+
+### Interpretation and limitations
+
+- **Confirmed:** the decompressed bytes in the 15 paths explicitly named `Compressed section` parse as EFI section streams with valid section boundaries according to the inventory parser.
+- **Confirmed:** each of those streams contains a PE32 section with an `MZ` payload signature.
+- **Confirmed:** the FSP streams include the expected module UI/version metadata in the extracted section stream, except the IntelGraphicsPeim stream has the additional leading RAW and type-`0x1B` sections.
+- **Not established:** whether the PE32 payloads are byte-identical to separately archived module images. The current report hashes each PE32 payload, but a repository-wide exact-hash join against all extracted object images has not yet been completed.
+- **Not established:** runtime execution or which installed `EFI_DECOMPRESS_PROTOCOL` instance handled each section.
+
+Caution: the layout-report generator scans every `unc_data.bin` below the extraction root, not only compressed-section directories. Therefore the total of 51 report blocks must not be interpreted as 51 compressed sections. Only the 15 records whose paths contain `Compressed section` belong to this analysis.

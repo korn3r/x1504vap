@@ -5146,3 +5146,17 @@ It allocates a request buffer, copies the record byte at +0x01 into the first by
 **Unknown:** semantic identity of the selected global objects, meaning of request constants 0x0921/0x0300/3, and the protocol or device operation implemented by helper 0x5928. Do not equate this path with keyboard lock, touchpad control, or a standard USB/HID request without additional evidence.
 
 These findings refine the previously documented record-stream pipeline but do not establish that it is invoked by the AMTLockUsbKBD EventGroup callback.
+
+
+### UsbRtSmm: helper 0x5928 dispatches the 0x52/0x53 record request (2026-12-29)
+
+Follow-up disassembly of helper RVA 0x5928 (same UsbRtSmm source SHA-256 `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`) refines the previously unknown request path from handler 0x1A7CC.
+
+- Handler 0x1A7CC selects an object from the global pointer array at RVA 0x1E7E0 using record byte [+0x0B] minus one. For the exact record condition documented above (field +0x02 = 0x0D and adjacent metadata words 0x52, 0x53), it builds a request descriptor and allocates a temporary request object.
+- It calls 0x5928 with RCX = selected object, RDX = parser context, R8D = selected array index, R9D = 0x64, and the allocated request pointer as the fifth stack argument.
+- Helper 0x5928 saves the prior 16-bit value at global object RVA 0x29420 + 0x6C0, writes the supplied R9W value (0x0064 at this callsite), unpacks the R8 argument into 16-bit pieces, and calls helper 0x1BF58 with the selected object, context, unpacked arguments, and request pointer. It restores the prior global +0x6C0 value before returning.
+- The caller frees the temporary request allocation after 0x5928 returns.
+
+**Confirmed:** 0x5928 is an adapter around helper 0x1BF58, not an independently identified UEFI/USB service. The 0x1A7CC special metadata path therefore reaches the existing type-indexed dispatch machinery through 0x1BF58, with a temporary request object and a scoped global parameter value 0x64.
+
+**Still unknown:** the semantic identity of the selected object, the meaning of global field +0x6C0 and value 0x64, the interpretation of request fields 0x0921 / 0x0300 / 3, and the concrete operation performed by the selected +0x50 class callback. This does not establish keyboard-lock or touchpad semantics, nor prove that the path is reached by the AMTLockUsbKBD EventGroup callback.

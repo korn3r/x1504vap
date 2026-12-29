@@ -5239,3 +5239,69 @@ Evidence: `touchpad/usb-rt-smm-class50-callbacks-2026-12-29/UsbRtSmm-class50-cal
 **Confirmed:** all four +0x50 slots resolve to distinct nontrivial implementations. Each validates object/context state and manipulates structured buffers or nested SMM objects; index 0 additionally performs direct port I/O. The special 0x52/0x53 record handler can reach one of these callbacks through 0x5928 → 0x1BF58, selected by the object byte +0x01.
 
 **Not established:** which class index is selected by the AMTLockUsbKBD-originated request at runtime; semantic names for the four class indices; whether any callback is specifically keyboard, touchpad, HID, or USB host-controller control; and whether this path participates in the user's touchpad toggle. The static code does not justify naming these callbacks by device class.
+
+
+
+### UsbRtSmm: class +0x50 helper routines and request polling (2026-12-29)
+
+Evidence: `touchpad/usb-rt-smm-class50-helpers-2026-12-29/UsbRtSmm-class50-helpers-2026-12-29.txt`; source PE SHA-256 `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`. The report contains bounded excerpts; helper 0x18F60 is truncated at the report's requested stop address, so its full behavior below is taken from the already archived full UsbRtSmm disassembly.
+
+#### 0x18F04 — initialize a segmented range description
+
+- Initializes fields at RCX+0x04, +0x0C, +0x10 and +0x18.
+- Uses RDX as a starting offset and R8D as a total length. It emits 32-bit offsets into an array beginning at RCX+0x0C.
+- Each iteration advances the offset and computes a segment length bounded by the next 0x1000-aligned boundary and a maximum chunk of 0x4000; the boundary mask used is 0xF000.
+- **Observed:** constructs an offset/segment list for a range, with a fixed maximum chunk and boundary-aware splitting.
+- **Unknown:** the address-space or resource represented by the range.
+
+#### 0x18F60 — record-driven indirect dispatch
+
+- Receives an object/context in RCX and a record in RDX. It obtains a pointer from record+0x51 and validates/acquires a 0x40-byte region through helper 0x1BD48.
+- Checks status bits in the pointed structure. Under global configuration bit 0x01000000 it calls helper 0x196B0 and retries the validation path.
+- Updates record status at +0x59, then uses the byte at record+0x50 (range 1..0x32) to select a function pointer from the table at RVA 0x28DE0, indexed by value minus one.
+- If record+0x5B is a valid index below global byte [0x29420+0x716], it resolves an associated object from the array rooted at [0x1E7C0+0x42], using a 0x1C0-byte stride. It calls the selected table function with the context, record, optional associated object, and a zeroed stack argument.
+- **Confirmed:** this is a record-type-indexed indirect dispatcher, separate from the four class-record callbacks selected by object byte +0x01 at slot +0x50.
+- **Unknown:** semantic names for record type values 1..0x32 and the 0x28DE0 table entries.
+
+#### 0x16DD8 — bounded request/processing loop
+
+- Reads the 16-bit global parameter at RVA 0x29420+0x6C0 and multiplies it by 0x64 to derive a loop bound.
+- If global configuration bit 0x01000000 is set, calls helper 0x1964C to transform/prepare the supplied request data.
+- Updates the request/object fields, then calls helper 0x18928. A return byte of 0xFF takes the error exit.
+- Repeatedly calls 0x18F60 while the request record's byte +0x59 remains nonzero, bounded by the derived loop count; between iterations it calls helper 0x1BBB8 with argument 0x0A.
+- Calls helper 0x189FC, clears a transient status byte when required, and finally calls 0x1629C. Returns the status byte from the earlier processing step, or 0xFF on the timeout/error path.
+- At the already documented 0x1A7CC → 0x5928 → 0x1BF58 path, helper 0x5928 temporarily sets global +0x6C0 to 0x64. If that path reaches class index 2 callback 0x16ED0, the resulting loop bound is 0x6400 iterations.
+- **Observed:** this path is a bounded, repeated record-processing/polling sequence with a separate finalization call.
+- **Unknown:** the unit/duration represented by helper 0x1BBB8's delay argument and the semantics of helpers 0x18928, 0x189FC and 0x1629C.
+
+#### 0xA050 — wait/retry helper
+
+- Uses the global 16-bit parameter at 0x29420+0x6C0, shifted left by four, as a retry bound.
+- Repeatedly calls helper 0x85F0, checks a status byte at the supplied structure's +0x15, and tests low two bits of a supplied request/flag byte.
+- Calls helper 0x1BBB8 with argument 0x3C between retries. On the bounded failure path it sets bit 14 in the caller's status word and performs a final status check; return values distinguish success, failure and timeout paths.
+- **Observed:** bounded polling/retry around helper 0x85F0 and a status byte.
+- **Unknown:** the resource being polled and the time unit of the delay.
+
+#### 0x11004 — update a descriptor-like entry and allocate a record
+
+- Computes a buffer address from an object pointer at context+0x60 and the object's base/length fields at +0x80/+0x88.
+- Tests bits 10–15 of a dword at the selected entry (+0x0C); when the masked value is 0x1800, it compares the entry's low bit with a supplied byte and toggles bit 0 if needed.
+- Updates the object's current pointer and toggles a byte at object+0x1C.
+- Allocates a 0x10-byte structure through helper 0x1BD48, initializes its first qword and dword to zero, masks the entry flags, and advances the object's pointer at +0x14 by 0x10.
+- **Observed:** updates an indexed descriptor-like entry and appends/initializes a fixed-size 0x10-byte record.
+- **Unknown:** semantic meaning of masked value 0x1800 and the record schema.
+
+#### 0x1547C — write an indexed value and poll a slot state
+
+- Computes an entry offset from context dword +0x1C plus four times the low byte of R8, checks it against the buffer length at object+0x20, and if in bounds writes the low byte of R9 as a dword into the buffer at object+0x18 plus that offset.
+- Uses object byte +0x79 as a stride to compute a selected slot in the nested region rooted at object+0xE8. The selected slot is addressed using the R8 and R9 low-byte indices.
+- Polls the selected slot's low three status bits until they equal 1, sleeping through helper 0x1BBB8 with argument 1 between attempts, with a maximum of 0x2710 iterations.
+- Returns a boolean-like result for the final status, or 0xFF when the R8 index is zero / the wait does not complete.
+- **Observed:** indexed value write followed by bounded polling of a per-slot three-bit state.
+- **Unknown:** the meaning of slot state 1, the stride's semantic unit, and the hardware/protocol operation behind the slot.
+
+#### Cross-helper implications
+
+**Confirmed:** the class-index-2 callback 0x16ED0 enters helper 0x16DD8, which invokes the distinct record-type dispatcher 0x18F60 in a bounded loop. The 0x18F60 selector is record byte +0x50 and indexes a separate table at RVA 0x28DE0; it is not the class index used by 0x1BF58. The class-index-1 callback 0x8C38 uses 0xA050 for bounded status polling. The class-index-3 callback 0x131BC uses 0x11004 and 0x1547C for descriptor-like entry updates and slot-state polling.
+
+**Not established:** names or semantics for the record-type table, descriptor fields, slot states, controller/resource types, or whether any of these paths implement keyboard/touchpad control. Static dispatch structure alone does not identify a USB HID class or prove that the AMTLockUsbKBD-originated request reaches a particular runtime branch.

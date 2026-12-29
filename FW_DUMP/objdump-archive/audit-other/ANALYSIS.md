@@ -5778,3 +5778,39 @@ These are the two statically confirmed registration paths directly associated wi
 **Confirmed:** the 50-slot registry is populated by 0x43A0; 0x18F60 selects by a one-based selector stored at record +0x50; registrations at 0x18468 and 0x1CC40 bind callbacks 0x19338 and 0x194F4 to this selector mechanism; and 0x18F60 resolves an optional state object using record +0x5B.
 
 **Not established:** the runtime selector numbers assigned to 0x19338 and 0x194F4 (registration order is execution-dependent); which registration path executes first; the semantic names of record/state fields; the meaning of the 0x4000 status marker; and any keyboard, touchpad, mouse or HID-specific role. The dispatcher analysis does not identify the source that signals the ASUS EventGroup.
+
+
+### UsbRtSmm: construction paths for records using callbacks 0x19338 and 0x194F4 (2026-12-29)
+
+The two registrations used by 0x18F60 occur in different record-construction paths. Their registration sites are reached only after allocation, population and validation of distinct record/state structures.
+
+#### Callback 0x19338 registration — constructor/initializer at 0x1827C
+
+- Function 0x1827C receives a class object in RCX and a source record/context in RDX; validates both through 0xCEC0 and 0xCF1C.
+- Requires bit 0 of class-object byte +0x58 and rejects the path if bit 12 is set in the indexed DWORD at `class_object->buffer + class_object[0x4A] + 4`.
+- Allocates a 0x60-byte record/state block using allocator helper 0x40AC with argument 6; associates it with the source structure at +0x28/+0x20.
+- Initializes the associated range descriptor, stores an address/translation result, and derives an index for the global state array rooted at `[0x1E7C0]`, stride 0x1C0, storing it at record +0x5B.
+- Builds record fields from source offsets +0x4E, +0x50, +0x0E and +0x0A; invokes 0x16D70 and 0x195FC for derived values; uses 0x5AE0 to set a flag in record +0x18.
+- Allocates a secondary buffer sized from source WORD +0x132, prepares an address-range descriptor with 0x18F04, and calls 0x18BCC to link/validate the new record.
+- Only after successful preparation does it register callback 0x19338 through 0x43A0 and store the returned one-based selector at record +0x50. It then sets record status byte +0x59 to 1 and returns success.
+- The routine is therefore a conditional record-construction path, not an unconditional registration at module entry.
+
+#### Callback 0x194F4 registration — operation-record initializer at 0x1CB04
+
+- Function 0x1CB04 receives a class object in RCX. It exits without registration if class-object byte +0x58 has bit 4 set or if DWORD +0x50 has any bits in mask 0xF000.
+- Allocates a 0x10-unit block through 0x40AC, associates it with the class object's +0x40 structure, and constructs an 0x80-byte record area.
+- Applies optional address translation through 0x1964C when global mode bit 0x01000000 is set.
+- Initializes record fields including +0x51 (associated range descriptor), +0x14, +0x10, +0x08, +0x04, +0x6B and +0x6F. The +0x6F value depends on global byte `[0x29420+0x6C7]` (0x10 or 8).
+- Builds an address-range descriptor with 0x18F04 for the associated block, then calls 0x18BCC.
+- On this path it registers callback 0x194F4 through 0x43A0, writes the returned selector into record +0x50, clears record status byte +0x59, and calls 0x4BA4 with mode 0 on the class object.
+- A direct caller of 0x1CB04 is present at 0x15B5E, inside a larger class-object processing path. Thus this registration is initiated by that runtime processing path, not by a static constructor table alone.
+
+#### Relationship to the dynamic dispatcher
+
+- The selector values stored at record +0x50 are returned by 0x43A0 and therefore depend on registration order and duplicate reuse.
+- The 0x19338 record is initially marked with status byte +0x59 = 1; the 0x194F4 record is initialized with +0x59 = 0. This difference is consistent with the previously observed callback-specific lifecycle logic, but does not by itself define their semantic roles.
+- The 0x18F60 dispatcher later uses record +0x50 to select one of these callbacks and record +0x5B to resolve an optional state-array element.
+
+**Confirmed:** callback 0x19338 is registered by a conditional record-construction path at 0x1827C after its associated buffers and metadata are prepared. Callback 0x194F4 is registered by a separate conditional initializer at 0x1CB04, directly called at 0x15B5E. Both selectors are written into the constructed record's +0x50 field.
+
+**Not established:** the semantic device or protocol represented by either record; the meanings of source offsets +0x0A/+0x0E/+0x4E/+0x50/+0x132; the exact role of the state-array index +0x5B; whether these paths execute for a touchpad, keyboard, mouse or other device; and any relation between these constructors and the external ASUS EventGroup signalling source.

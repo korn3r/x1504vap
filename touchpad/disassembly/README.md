@@ -451,3 +451,6 @@ The GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6` is the standard `PEI_SMM_ACCESS_
 
 
 - **S3 path audit (2026-12-30):** FspWrapperPeim entrypoint calls its SMM Access constructor at RVA 0x48C before GetBootMode at 0x4BC and the S3 test at 0x4BF. The S3-only branch registers an End-of-PEI NotifyPpi; it does not guard the earlier SMM Access install. This proves intra-entrypoint ordering only. DEPEX and FV exposure for FspWrapperPeim/NvmeUnlockPei remain uninspected, so runtime selection is conditional. Full trace: `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md`.
+
+
+- **NvmeUnlockPei S3 gate (2026-12-30):** TE entry RVA 0x349 jumps to 0xFFCB343C, calls GetBootMode (+0x28), and exits unless boot mode is 0x11 (`BOOT_ON_S3_RESUME`). Its SMM Access lookup uses LocatePpi Instance=0. Since S3Pei's provider is deferred until End-of-PEI → FspSiliconInitDonePpi, FspWrapperPeim is the only identified provider available early enough if it is dispatched and the conditional lookup path is reached. DEPEX/FV exposure still need direct extraction. See `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md`.

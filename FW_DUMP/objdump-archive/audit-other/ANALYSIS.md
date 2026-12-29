@@ -1691,3 +1691,19 @@ code-level use.
 - **Unknown:** provider module, protocol interface layout, semantic
   meaning of the 0x0A and 0x14 requests, and relationship between the
   returned payload and the Type-4 VendorTable record.
+
+
+### False-positive warning from raw PE image hits
+
+Follow-up disassembly checks show why raw PE-section GUID hits cannot
+be treated as protocol references without instruction-level validation.
+In `WifiProfileSync`, `PolicyInitAdvancedDxe`, and
+`PlatformWrapperDxe`, parts of the target 16-byte sequence occur in
+x86-64 instruction encodings in the disassembly (for example,
+`WifiProfileSync` around `0x196E–0x197B`). These are byte-sequence
+coincidences, not established GUID operands or protocol calls.
+
+Accordingly, the PE-image offsets listed above are **candidate raw
+matches only**. They must not be used to assign consumer/provider
+roles until a data reference or call-site argument is traced. The
+DXE Dependency Section hits remain the reliable consumer evidence.

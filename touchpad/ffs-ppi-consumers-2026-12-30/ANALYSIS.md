@@ -1460,3 +1460,46 @@ Source: `SbPei-full-disassembly.asm` (TE image, body size `0x1160`; Git blob SHA
 **Assessment:** SbPei remains a raw-GUID candidate only; do not classify it as the producer of `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` without a code/data-flow link to a HOB creation routine.
 
 **Next:** inspect `TcgStorageSecurityPei` executable references to both GUIDs and PEI HOB creation paths. If no code xrefs exist there either, inspect the `SiInitPreMemFsp` occurrence at file offset `0x9521C`.
+
+
+## TcgStorageSecurityPei: HOB GUID consumer, not producer (2026-12-30)
+
+Source: primary active `FV_BB` PE32 image:
+`14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/body.bin`.
+
+Artifacts:
+- `TcgStorageSecurityPei-map.txt`
+- `TcgStorageSecurityPei-full-disassembly.asm`
+- `TcgStorageSecurityPei-service-candidates.txt`
+- `TcgStorageSecurityPei.sha256`
+
+### Image mapping and GUID addresses
+
+- PE32 ImageBase = `0`; `.text` RVA/file offset = `0x220`, raw size `0x680`.
+- `.data` RVA/file offset = `0x8A0`, raw size `0x120`.
+- HOB GUID `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` at file offset / VA `0x8B0`.
+- Record-search GUID `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0` at file offset / VA `0x8F0`.
+- Both GUIDs are in `.data`, not executable `.text`.
+
+### Code references and PEI services
+
+- At `.text` offset/VA `0x5F8`, code loads GUID address `0x8B0` into ECX and calls helper `0x86F) (GUID equality comparison) while traversing HOBs.
+- At `0x633`, code loads GUID address `0x8F0` into EDX and calls the same comparison helper against entries in a 0x18-byte record array.
+- Helper `0x86F` compares four DWORDs (16 bytes), confirming these are active GUID comparison keys, not merely unused constants.
+- `0x5BA` calls PEI Services slot `+0x20`, consistent with `LocatePpi`.
+- `0x5DD` also calls slot `+0x20`, a second `LocatePpi)-style path.
+- `0x5E7` calls `0x812`; helper `0x812` calls PEI Services slot `+0x30`, consistent with `GetHobList()`. The returned HOB list is then walked by the code beginning at `0x5F5`.
+- No call to PEI Services `CreateHob` slot `+0x34` is present in the reviewed `.text`; no BuildGuidHob-equivalent producer sequence was identified.
+
+### Assessment
+
+- **Confirmed:** TcgStorageSecurityPei has executable references to both GUIDs.
+- **Confirmed:** it obtains the HOB list through the PEI Services `+0x30` slot and searches it using `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E`.
+- **Confirmed:** it compares the second GUID, `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0`, against GUID keys in 0x18-byte records.
+- **Observed:** it also uses PEI Services `LocatePpi`-consistent calls at slot `+0x20`.
+- **Not established:** creation or population of the GUID HOB by this module. The inspected executable section contains no identified `CreateHob` call or BuildGuidHob-equivalent path.
+- **Conclusion:** classify TcgStorageSecurityPei as a consumer/searcher of the HOB and its GUID-keyed records, not as the HOB producer.
+
+### Next candidate
+
+Inspect `SiInitPreMemFsp` at the previously identified HOB GUID occurrence (file offset `0x9521C`). Determine whether code references the GUID and constructs a GUID Extension HOB, or whether the occurrence is only embedded data. Do not treat raw GUID presence as producer evidence.

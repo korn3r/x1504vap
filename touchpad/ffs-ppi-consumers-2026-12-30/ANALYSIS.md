@@ -550,3 +550,58 @@ Evidence update:
   interface with similar operations.
 - **Not established:** runtime PPI installation and successful lookup on
   a particular boot.
+
+
+## IntelVTdDmarPei: method bodies identify a private DMA-memory interface (2026-12-30)
+
+The complete IntelVTdDmarPei `.text` disassembly is committed as
+`IntelVTdDmarPei-full-disassembly.asm` in this directory.
+
+Source TE image SHA256:
+`ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848`.
+
+The interface at VA `0xFFCA9080` contains a two-DWORD prefix followed by
+five function pointers. The five targets and their observed code behavior are:
+
+| Interface slot | Target | Observed implementation behavior |
+|---|---:|---|
+| `+0x08` | `0xFFCA75B2` | Reads the provider's global state through helper `0xFFCA8D88`, tests the state field at object offset `+0x20`, and returns a status-like value derived from that field. |
+| `+0x0C` | `0xFFCA75CE` | Validates and updates a global allocation boundary; writes a record beginning with signature `DMAP`, copies range/type fields into it, returns the record pointer through an output argument, and may call helper `0xFFCA8ECE` to copy/initialize associated data. |
+| `+0x10` | `0xFFCA767F` | Accepts a record pointer, optionally invokes the same data-copy helper, checks the record's range against the global boundary, and conditionally restores/adjusts that boundary. |
+| `+0x14` | `0xFFCA76E7` | Takes a page count, converts it to bytes with a 12-bit shift, checks it against the available range, updates the global boundary, and returns the resulting address through an output pointer. |
+| `+0x18` | `0xFFCA7728` | Compares an input address with the current boundary and, on a match, updates the boundary by a page-count-derived amount. |
+
+The methods operate on a provider-owned global state object reached via
+`0xFFCA90C8`; the state fields at offsets `+0x20` and `+0x24` are
+used as range/boundary values. The `DMAP` signature is written explicitly
+at `0xFFCA7624`. The page-size arithmetic is explicit:
+`page_count << 12` at `0xFFCA770B` and `0xFFCA774B`.
+
+These bodies do not implement the standard Firmware Volume PPI operations
+(FindFileByName, GetFileInfo, GetVolumeInfo, FindSectionByType, or
+GetFileInfo2). In particular, they contain no evident FFS file/section
+parsing or firmware-volume metadata traversal; instead, the observed
+operations manage memory ranges and page-based boundaries.
+
+**Revised assessment:**
+- **Confirmed:** the five slots in the interface at `0xFFCA9080` point to
+  the five functions listed above.
+- **Confirmed:** at least the `+0x0C` method creates a `DMAP`-tagged
+  record and the `+0x14`/`+0x18` methods perform page-based boundary
+  operations.
+- **Strongly supported:** this is a private IntelVTdDmarPei memory/DMA
+  allocation interface, not an `EFI_PEI_FIRMWARE_VOLUME_PPI` implementation.
+- **Confirmed:** RstVmdPeim locates the same GUID and invokes these five
+  interface offsets. The GUID match and slot match identify the provider
+  much more strongly than the earlier FV-method resemblance did.
+- **Retracted:** assigning standard FV PPI method names to RstVmdPeim's
+  calls solely from their slot offsets. The five method implementations
+  contradict that interpretation.
+- **Unknown:** exact semantic names and complete C prototypes for the
+  private methods; these require matching each RstVmdPeim call site's
+  argument setup and tracing the provider methods' internal helpers.
+- **Not established:** runtime PPI installation/lookup or successful method
+  execution on a particular boot.
+
+The earlier interface-layout section should therefore be read only as a
+structural slot match. It is not evidence that the interface is an FV PPI.

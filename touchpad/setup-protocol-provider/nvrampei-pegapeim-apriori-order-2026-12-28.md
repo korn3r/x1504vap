@@ -41,7 +41,7 @@ Offsets below are offsets within `body.bin`; list positions are zero-based and b
 | 9 | 0x94 | 40268A4F-2DDE-99A8-0E2D-7F46E5EC1AE6 | Not matched in extracted FV file metadata |
 | 10 | 0xA4 | 654FE61A-2EDA-4749-A76A-56ED7ADE1CBE | Not matched in extracted FV file metadata |
 
-The seven nonmatching GUIDs are not necessarily invalid: the current extraction script only matched them against file GUIDs found in the enumerated FV directory metadata. Their owning modules have not been identified here.
+The nine nonmatching GUIDs are not necessarily invalid: the current extraction script only matched them against file GUIDs found in the enumerated FV directory metadata. Their owning modules have not been identified here.
 
 ## Ordering consequence
 
@@ -77,5 +77,5 @@ Combining the APRIORI order with these entrypoint paths gives the static expecte
 - **Confirmed (static):** NvramPei's `0xDE` probe is in its entrypoint-reached worker path; PegaPeim's bulk clear is synchronous entrypoint work.
 - **Inferred from static order and control flow:** when both PEIMs are dispatched through this FV_BB APRIORI sequence and both relevant callbacks are reached, NvramPei probes `0xDE` before PegaPeim can zero the range.
 - **Unknown:** whether the NvramPei record-processing callback is reached on the user's boot; whether PegaPeim's `0xFE001024 bit 2` gate is set; whether the conditional zeroing actually occurs.
-- **Unknown:** meaning of the four-byte APRIORI body prefix `B4 00 00 19`, and the identities of the seven other APRIORI entries not matched by the extracted file metadata.
+- **Unknown:** meaning of the four-byte APRIORI body prefix `B4 00 00 19`, and the identities of the nine other APRIORI entries not matched by the extracted file metadata.
 - **Scope:** this establishes the order encoded by the current FV_BB APRIORI file. It does not by itself prove runtime dispatch/execution on a particular boot, nor establish the corresponding order in FV_BB_BACKUP or another firmware volume.

@@ -6075,3 +6075,25 @@ The additional disassembly at RVA 0x9630–0x968B completes the previously missi
 **Confirmed:** 0x9594 has two allocation paths selected by 0xED40: indirect service-mediated range acquisition and bounded aligned cursor allocation. Globals 0x104A8 and 0x104B8 are used as cursor and upper bound in the latter path; 0x104B0 records the base returned by the former path.
 
 **Unknown:** semantic identity of the interface at 0x10448 and its method +0x28; whether the indirect method allocates physical pages or performs another range-acquisition operation; initialization/provenance of 0xED40 and 0x104B8 before the disabled branch; and the ownership/type of the ranges returned to UsbRtSmm through Uhcd's interface.
+
+
+### Uhcd allocator 0x9594: Boot Services page allocation and bounded suballocation (2026-12-29)
+
+The newly uploaded disassembly of RVA 0x9594–0x968B identifies the allocator's external allocation call by its argument setup and function-table slot.
+
+- Global pointer RVA 0x10448 is dereferenced and the function pointer at +0x28 is called.
+- The call arguments are:
+  - RCX = 1 on the first attempt, then RCX = 0 on retry;
+  - RDX = DWORD global RVA 0xEC10;
+  - R8D = requested size rounded down to a 4-KiB page count (saved size in EBX, shifted right by 12);
+  - R9 = pointer to an output address, initially initialized to 0xFFFFFFFF.
+- This matches the x64 EFI_BOOT_SERVICES.AllocatePages ABI and its AllocateMaxAddress (1), then AllocateAnyPages (0) fallback. The +0x28 table slot and argument layout provide strong identification of the service call. The pointer at 0x10448 is therefore treated as the Boot Services table pointer used by this allocator.
+- The service-mediated path is gated by byte global RVA 0xED40. The byte is cleared before the first AllocatePages call, so this is a one-time range-acquisition/bootstrap path rather than a fresh page allocation for every later object.
+- On successful allocation, the returned base is stored at global RVA 0x104A8. The helper records the base at 0x104B0 and an upper-bound value derived from the page-rounded request at 0x104B8. It zeroes the page-rounded byte length when nonzero.
+- When 0xED40 is already zero, 0x9594 instead uses the existing range: it rounds the current cursor at 0x104A8 upward to the alignment supplied in EDX, adds the requested byte size from ECX, checks the resulting end against 0x104B8, advances the cursor, and returns the aligned start only when the bound check passes.
+- The observed callers pass small object sizes such as 0x88, 0x1F, 0x92F and 0x3DA, as well as a 0x1000 request on one path. The small requests are consistent with subsequent suballocations from the bootstrapped range; do not interpret each constant as a page count.
+- In the initialization path at 0x721–0x912, returned pointers are stored into globals 0x103B8, 0x103D0, 0x103E0 and 0x103E8 and then used as shared UHCD runtime structures. This explains the previously observed allocator-backed object graph without assigning semantic names to those structures.
+
+**Confirmed:** 0x9594 implements a two-stage allocator: a one-time EFI AllocatePages-backed range acquisition (when 0xED40 is set), followed by aligned bounded suballocation from that range. The service call uses the ABI and slot corresponding to EFI_BOOT_SERVICES.AllocatePages.
+
+**Unknown:** the exact meaning of global memory type value 0xEC10; the semantic types of the objects returned to globals 0x103B8/0x103D0/0x103E0/0x103E8; and whether any of these objects carry or signal the ASUS EventGroup handle registered elsewhere in Uhcd.

@@ -445,3 +445,6 @@ The full target-GUID scan of archived PEI image bodies identifies only CmosPei a
 ### Correction — PEI SMM Access PPI provider identity (2026-12-30)
 
 The GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6` is the standard `PEI_SMM_ACCESS_PPI_GUID`, not a non-target/unknown PPI. Both FspWrapperPeim and S3Pei publish it with non-NULL interfaces. S3Pei's earlier entry in the provider-search report must therefore be read as a confirmed second SMM Access PPI provider, not a non-target descriptor. NvmeUnlockPei calls LocatePpi with Instance=0, so the exact provider selected depends on runtime PPI installation order. Full structure, RegionState bit mapping, method semantics, and evidence are recorded in [the SMRAM PPI analysis](../ffs-ppi-consumers-2026-12-30/ANALYSIS.md).
+
+
+- **SMM Access PPI provider-order trace (2026-12-30):** FspWrapperPeim installs the standard SMM Access PPI directly during its PEIM entrypoint (0x48C → constructor 0x2DA1 → InstallPpi 0x2EA8). S3Pei registers for FspSiliconInitDonePpi; FspsWrapperPeim publishes that PPI only from an End-of-PEI notification callback. Therefore FspWrapperPeim is the strong first-instance candidate when dispatched successfully; S3Pei is deferred. This is conditional static ordering, not a runtime PPI database observation. See the full trace in touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md.

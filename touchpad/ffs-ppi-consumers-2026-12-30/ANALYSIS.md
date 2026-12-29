@@ -849,3 +849,62 @@ meaning remains unresolved.
 - **Unknown:** whether the destination pair is best described as a physical
   address, a region-relative displacement, or another address-space token.
   Do not name it a DMA address without additional evidence.
+
+
+## RstVmdPeim DMAP constructor call-site types (2026-12-30)
+
+A cross-reference of all direct calls to the consumer wrapper `0x4D7A`
+in `RstVmdPeim.text.asm` finds three call sites: `0x4C94`, `0x507F`,
+and `0x6F8D`. The wrapper forwards its first argument unchanged as the
+provider method's type DWORD at interface slot `+0x0C`.
+
+### Call site `0x507F`: type 0 or 1
+
+Function `0x505C` prepares the provider call as follows:
+- type = boolean `([object+0x08] == 1)`, therefore only `0` or `1`;
+- provider's `+0x10` argument = `[object+0x00]`;
+- input descriptor value (used for record `+0x08`) = `[object+0x04]`;
+- pair/output and record-pointer outputs are local/caller-provided storage.
+
+The provider constructor therefore uses `[object+0x04]` as copy byte count
+and `[object+0x00]` as copy source for these records. Type `0` triggers
+the immediate copy path in the provider constructor; type `1` creates a
+record without that immediate copy and is eligible for the later provider
+`+0x10` processing path.
+
+### Call site `0x6F8D`: type 0 or 1
+
+Function `0x6F38` computes its first argument in `EDX` from the supplied
+descriptor:
+- starts at `0`;
+- sets it to `1` for the nonzero-descriptor cases, except the explicit
+  descriptor conditions at `0x6F69`–`0x6F7B`;
+- passes that value to `0x4D7A` at `0x6F8D`.
+
+Thus this call site also supplies only types `0` or `1`; it does not
+supply type `3` or `4`.
+
+### Call site `0x4C94`: type 2
+
+The page-range allocation wrapper `0x4C70` passes its first argument to
+`0x4D7A`. All five direct call sites of `0x4C70` pass literal type
+`2` (three at `0x67FD/0x681A/0x6837`, two at
+`0x7892/0x78A6`). The provider's type-2 branch does not allocate a DMAP
+record; it clears the record-pointer output.
+
+### Consequence for the provider's generic type handling
+
+- **Confirmed for RstVmdPeim call sites:** the consumer requests DMAP types
+  `0`, `1`, and `2` only.
+- **Confirmed provider capability, not demonstrated RstVmdPeim use:** the
+  provider constructor has a type-`3` immediate-copy branch, and its
+  record-processing method has a type-`4` copy branch. No direct
+  `RstVmdPeim` call to `0x4D7A` supplies `3` or `4`.
+- **Confirmed:** provider record-processing method `+0x10` is called by
+  consumer wrapper `0x4DE1`; its only two direct callers in the current
+  disassembly are `0x5610` and `0x6F14`. This is consistent with
+  deferred handling of type-1 records, but the caller-side lifecycle and
+  actual runtime execution remain unproven.
+- **Unknown:** whether another PEIM consumes the same private PPI and
+  exercises types `3` or `4`; the current cross-reference is limited to
+  the analyzed `RstVmdPeim` image.

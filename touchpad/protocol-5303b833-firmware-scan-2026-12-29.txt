@@ -1,0 +1,55 @@
+GUID_FRAGMENT_SCAN_V1
+GUID=5303B833-26A5-4B31-8AD2-8EDAF1BE15EB
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER
+GUID_RAW=0x4b8de8
+DWORD_1=0x4b0f14,0x4b8de8,0x4b9180
+DWORD_2=0x4b8dec,0x4b9187
+DWORD_3=0x4b8df0,0x4b918e
+DWORD_4=0x4b8df4,0x4b9195
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.report.txt
+GUID_ASCII=0x3acc8
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.guids.csv
+GUID_ASCII=0xca0
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/body.bin
+GUID_RAW=0x4b8de8
+DWORD_1=0x4b0f14,0x4b8de8,0x4b9180
+DWORD_2=0x4b8dec,0x4b9187
+DWORD_3=0x4b8df0,0x4b918e
+DWORD_4=0x4b8df4,0x4b9195
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/body.bin
+GUID_RAW=0x4b8d70
+DWORD_1=0x4b0e9c,0x4b8d70,0x4b9108
+DWORD_2=0x4b8d74,0x4b910f
+DWORD_3=0x4b8d78,0x4b9116
+DWORD_4=0x4b8d7c,0x4b911d
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/header.bin
+GUID_RAW=0x0
+DWORD_1=0x0
+DWORD_2=0x4
+DWORD_3=0x8
+DWORD_4=0xc
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/body.bin
+DWORD_1=0x380
+DWORD_2=0x387
+DWORD_3=0x38e
+DWORD_4=0x395
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/info.txt
+GUID_ASCII=0xad
+
+FILE=/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/0 Raw section with PE32 image/body.bin
+DWORD_1=0x37c
+DWORD_2=0x383
+DWORD_3=0x38a
+DWORD_4=0x391
+
+FILES_SCANNED=11399
+EXACT_GUID_FILES=7
+MULTI_FRAGMENT_FILES=6

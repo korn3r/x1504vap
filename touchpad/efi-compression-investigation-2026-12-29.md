@@ -121,3 +121,29 @@ The FSP compressed-section names and decompressed PE32 section sizes:
 - **Not established:** runtime execution or which installed `EFI_DECOMPRESS_PROTOCOL` instance handled each section.
 
 Caution: the layout-report generator scans every `unc_data.bin` below the extraction root, not only compressed-section directories. Therefore the total of 51 report blocks must not be interpreted as 51 compressed sections. Only the 15 records whose paths contain `Compressed section` belong to this analysis.
+
+
+## Exact SHA-256 joins against the firmware image archive
+
+Input: `touchpad/efi-compressed-pe32-hash-matches-2026-12-29.txt`
+
+The hash-join report indexed 951 candidate image files, representing 551 unique SHA-256 values. It then compared every PE32 section payload from the 15 unique decompressed compressed-section streams against the indexed images.
+
+Result:
+- **15 of 15 PE32 payloads have an exact SHA-256 match** to an archived `image.bin`.
+- **0 of 15 lack an exact image match.**
+- For each match, the payload hash equals the corresponding object-directory hash and the bytes are therefore identical to that archived image, assuming SHA-256 collision resistance.
+- This is stronger than matching module names, PE metadata, or section sizes: it confirms byte-for-byte identity of the PE32 payloads.
+
+The exact matches cover:
+- FV_MAIN_WRAPPER FFS `8D3168FD-8CD5-4B35-9AA0-3C964D4CC14A`.
+- FSP modules: `HeciInit`, `FspNotifyPhasePeim`, `PcatSingleSegmentPciCfg2Pei`, `IntelGraphicsPeim`, `FspEndOfPei2Peim`, `PchInitDxeFsp`, `HeciInitDxeFsp`, two distinct `SaInitFsp` entries, `SiInitFsp`, `FspInit`, `CpuMpPei`, `CpuFeaturesPei`, and `PchInitFspTgl`.
+
+### Evidence assessment
+
+- **Confirmed:** all 15 PE32 section payloads extracted from the 15 unique compressed-section outputs have exact SHA-256 matches in the firmware image archive.
+- **Confirmed:** the FSP compressed sections are not merely labelled with familiar names; their decompressed PE32 bytes are identical to the corresponding archived PE images.
+- **Confirmed:** the FV_MAIN_WRAPPER compressed section also expands to an archived PE32 image with exact byte identity.
+- **Not established:** which runtime `EFI_DECOMPRESS_PROTOCOL` instance handled each stream on a particular boot, or whether every module was loaded/executed on that boot.
+
+This establishes the static storage relationship: the firmware contains these archived PE32 images as payloads inside EFI compression sections. Combined with the DxeCore protocol implementation and the matching 8-byte stream headers, this provides a complete static-format chain from compressed FFS section to the exact PE32 image bytes.

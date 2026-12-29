@@ -1503,3 +1503,58 @@ Artifacts:
 ### Next candidate
 
 Inspect `SiInitPreMemFsp` at the previously identified HOB GUID occurrence (file offset `0x9521C`). Determine whether code references the GUID and constructs a GUID Extension HOB, or whether the occurrence is only embedded data. Do not treat raw GUID presence as producer evidence.
+
+
+## SiInitPreMemFsp: confirmed producer of AF9FFD67 GUID HOB (2026-12-30)
+
+Source: primary active `FV_FSP_M` TE image:
+`12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin`.
+
+Artifacts:
+- `SiInitPreMemFsp-map.txt`
+- `.text-disassembly.asm`
+- `.text-range.txt`
+- `.text.bin`, `.data.bin`, `.reloc.bin`
+
+Image mapping:
+- SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- TE ImageBase `0xFFB38F4C`; StrippedSize `0x1C0`; TE delta `0x198`.
+- `.text`: file offset `0xA8`, RVA `0x240`, VA `0xFFB3918C`.
+- `.data`: file offset `0x94B88`, RVA `0x94D20`, VA `0xFFBCDC6C`.
+- HOB GUID `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` is at TE body file offset `0x9521C`, corresponding VA `0xFFBCE300`.
+
+### GUID HOB construction path
+
+**Confirmed:**
+- At `0xFFB548DF`, code calls `0xFFB54EE9` and tests the returned pointer. If non-NULL, it continues to construct the target HOB.
+- At `0xFFB548F2–0xFFB548F9`, it pushes payload size `0x20`, pushes GUID pointer `0xFFBCE300`, and calls `0xFFB43186`.
+- Helper `0xFFB43186` is a GUID-HOB constructor:
+  - Reads the requested payload size.
+  - Sets HOB type argument to `4` (`EFI_HOB_TYPE_GUID_EXTENSION`).
+  - Adds `0x18` to the requested payload size for the complete HOB length.
+  - Calls `0xFFB430D8`.
+  - Copies 16 bytes from the supplied GUID pointer to the newly allocated HOB header at offset `+0x08` via `0xFFB459B0`.
+  - Returns the HOB payload pointer at HOB offset `+0x18`.
+- Helper `0xFFB430D8` passes HOB type, total length, and output pointer to `0xFFB4885F`.
+- Helper `0xFFB4885F` obtains the PEI Services pointer and calls table slot `+0x34`, confirming this is `CreateHob()`.
+- Therefore the code path creates a type-4 GUID Extension HOB with GUID `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` and payload length `0x20` (total HOB length `0x38`).
+
+### Payload initialization
+
+- After the constructor returns, caller at `0xFFB54900` reads a count from `[ESI]`.
+- If count is at least 2, it computes source pointer `ESI + count * 0x20 - 0x38` and calls `0xFFB459F5` to copy exactly `0x20` bytes to the returned HOB payload.
+- `0xFFB459F5` is a length-based copy helper; it delegates to the overlap-safe byte-copy routine at `0xFFB3922C` when length is nonzero and source differs from destination.
+- The exact source structure's semantic field names and why the final 0x20-byte element is selected remain unresolved. Do not assign field meanings from this arithmetic alone.
+- If count is below 2, this caller does not perform that 0x20-byte copy; the resulting payload contents in that branch are not established by this slice.
+
+### Separate HOB construction in the same image
+
+- At `0xFFB3E80B`, another path calls `0xFFB4885F` with HOB type `4` and total length `0x1C), then copies a different 16-byte GUID from `0xFFBCE340` into the HOB header.
+- This is a separate GUID HOB and is not the `AF9FFD67...` HOB discussed above.
+
+### Assessment
+
+- **Confirmed:** `SiInitPreMemFsp` creates the exact GUID Extension HOB searched by `NvmeUnlockPei` and `TcgStorageSecurityPei`.
+- **Confirmed:** the target HOB payload length is `0x20`; when the source count is at least 2, the routine copies one 0x20-byte record selected by the formula above into it.
+- **Confirmed:** the path uses PEI Services `CreateHob()` at slot `+0x34); this is producer evidence, not merely raw GUID presence or a HOB-list search.
+- **Unknown:** the semantic layout of the 0x20-byte payload and the exact meaning of its source record. The consumer-side 0x18-byte record-array interpretation must not automatically be projected onto this payload without tracing the upstream source structure.

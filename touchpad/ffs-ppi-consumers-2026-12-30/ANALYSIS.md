@@ -333,7 +333,7 @@ The previously reported GUID `50083072-AF26-70B0-47F8-B64BAAB9CDE8` begins at fi
 The uploaded GUID scan searched for that preceding GUID and found it only in the RstVmdPeim image and enclosing extracted volume/container copies. It did not search for the corrected GUID `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614`; therefore its lack of other hits says nothing yet about the provider of the actual PPI.
 
 **Revised assessment:**
-- **Confirmed:** RstVmdPeim calls LocatePpi with GUID `B0AF2650-4770-B6F8-B4AA-B9CDE84FC614`? No — canonical decoding from the raw bytes is `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614`.
+- **Confirmed:** RstVmdPeim calls LocatePpi with GUID `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614`.
 - **Strongly supported:** the returned interface's invoked method offsets match the recovered PEI Firmware Volume PPI method table.
 - **Unknown:** whether the corrected GUID is a standard PI GUID, a vendor-defined format GUID, or another vendor PPI; its provider must be identified by scanning for the corrected 16-byte sequence and tracing InstallPpi.
 

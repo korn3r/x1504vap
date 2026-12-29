@@ -1123,3 +1123,38 @@ This supersedes the earlier generic description of `0xE22C` as merely an interna
 - Calls helper `0xAE54` with the selected section type/instance and file/section metadata. The complete internals of `0xAE54`, including all allocation and copy branches, remain to be traced.
 
 **Evidence boundary:** these are static DxeCore implementations. They establish the available methods and parsing logic, but do not prove which files or sections were requested by BDS on a particular boot.
+
+
+### ReadSection helper 0xAE54 and section-object lifecycle
+
+A closer trace of `ReadSection` (`0xE564`) shows that helper `0xAE54` is not itself the final section-byte copier. It creates a section descriptor/object used by the later extraction path.
+
+#### Object construction at 0xAE54
+
+- Allocates `0x48` bytes via `0xF944`; allocation failure returns `EFI_OUT_OF_RESOURCES` (`0x8000000000000009`).
+- Stores signature DWORD `0x53535853` at object `+0x00` (bytes `53 58 53 53`, ASCII-like `SXSS`; do not assume a public PI structure name).
+- Stores an optional associated allocation pointer at `+0x20`. If the caller requests a copy/owned buffer, the helper allocates it and copies the supplied bytes using `0x430`; otherwise it retains the supplied data pointer.
+- Stores the input context at `+0x28` and the input DWORD at `+0x40`.
+- Initializes a private doubly-linked list at `+0x30`.
+- Inserts the object into a global list rooted at RVA `0x16D58` (global list metadata also references `0x16D60` and `0x16B68`).
+- Calls `0xBC74` to update/maintain global state, then returns the object pointer.
+
+The helper therefore creates a tracked internal section/data object, sometimes owning a copied buffer. This is stronger than a simple transient copy, but the object is not yet proven to be a cache of decompressed section contents.
+
+#### Section selection and extraction path
+
+In `ReadSection`:
+- `0xE564` first resolves the FFS file through `ReadFile` (`0xE370`).
+- It selects the FFS section stream at file-header offset `0x18` or `0x20` for the large-file header form.
+- It walks section headers, including the extended-size encoding (`0xFFFFFF)), and applies 4-byte alignment.
+- Once the requested section boundary is reached, it calls `0xAE54` to create/obtain the tracked section object.
+- It then calls `0xB738`, which searches the global tracked-object list using the object/context key. If a matching entry exists, it can reuse the existing object and its associated data; otherwise it enters the section-processing path through `0xB4C8`.
+- `0xB4C8` examines section type and section metadata, and contains branches for ordinary section data and processing via a located protocol (including a protocol method call through an interface pointer). It can allocate an output buffer and invoke the located interface's first and second methods. The protocol GUID used by this branch is referenced at RVA `0x15CD0`; its identity and exact semantics remain unverified here.
+- The extraction result is returned to `0xE564`, which propagates the output buffer/size and section metadata to the caller.
+
+#### Important limits / corrections
+
+- The global list and reuse path are confirmed, but it is not yet safe to label the mechanism specifically as a decompression cache. It is a tracked-object/reuse mechanism keyed by context; some paths may hold raw section data, some copied data, and some protocol-processed output.
+- The protocol GUID at RVA `0x15CD0` and the interface method semantics called from `0xB4C8` are unresolved.
+- The exact relationship between the section object's `+0x20` allocation and all output-buffer ownership paths needs further tracing.
+- Static code proves available parsing, object tracking, and protocol-dispatch branches, not that any particular section or protocol branch ran during a specific boot.

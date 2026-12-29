@@ -8022,3 +8022,35 @@ touchpad/pcddxe-full-disassembly-2026-12-29/PcdDxe-full-disassembly-2026-12-29.a
 The Raw section binary itself is not currently present in the repository; the
 current touchpad/cmd-output.txt contains commands referencing it but does not
 preserve the requested 0x0E70 dump.
+### Correction: PcdDxe threshold belongs to the secondary/overlay database — 2026-12-29
+
+Further inspection of PcdDxe initialization shows that the previous candidate
+descriptor calculation at Raw offset 0x0E70 is conditional on an unsupported
+assumption and must not be treated as the token-4 descriptor.
+
+- At 0x1564–0x156B, the database pointer obtained from global 0x2850 is
+  initially stored in 0x28B8. This is the base database pointer.
+- At 0x1625–0x1629, a separate pointer held in RBX is stored in 0x28B0.
+  If the lookup at 0x2424 fails, 0x1646–0x165A allocates a 0x50-byte
+  object and installs that pointer as 0x28B0.
+- At 0x1661–0x16C0, global 0x28E8 is loaded from WORD [RBX+0x44],
+  where RBX is the separate 0x28B0 object. It is not loaded from the
+  Raw base database at 0x28B8.
+- The Raw header's WORD +0x44 = 0x00ED is read separately from RDI
+  (the 0x28B8 base database) at 0x166E and stored at global 0x28A8.
+  Its WORD +0x46 = 0x0071 is stored, shifted, at global 0x28D8.
+- Therefore the earlier assignment of threshold 0xED to global 0x28E8
+  was incorrect. The actual threshold depends on the runtime 0x28B0
+  object and is not established by the Raw dump.
+- The candidate DWORD at Raw offset 0x0E70 is zero, but that offset
+  assumed threshold 0xED. It is not yet established as the token-4
+  descriptor.
+- If the runtime 0x28B0 object has WORD +0x44 = 0, the base-database
+  descriptor index would instead be 0x02C5, at Raw offset
+  0x0710 + (0x02C5 * 4) = 0x13E4. This is a conditional candidate only;
+  the runtime threshold and selected database must still be confirmed.
+
+**Current status:** token-space mapping to index 0x02C6 is confirmed;
+the PcdDxe base database is the Raw payload at 0x28B8 by initialization;
+the runtime overlay threshold at 0x28E8, correct descriptor DWORD,
+Boolean byte, semantic PCD name, and effective value remain unknown.

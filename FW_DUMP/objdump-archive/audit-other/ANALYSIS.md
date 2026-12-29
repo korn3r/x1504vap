@@ -371,3 +371,35 @@ GUID:
 The earlier search across the repository's indexed disassembly found the `5812718e...` occurrence. A direct raw-GUID text search did not find the GUID because the code constructs it from instruction immediates rather than storing the canonical GUID string. The repository search result therefore must not be interpreted as proof that the other image lacks the sequence.
 
 **Next unresolved question:** identify any other firmware modules that reference or consume this protocol GUID. A firmware-wide scan should search both the canonical 16-byte GUID encoding and its four little-endian 32-bit component byte sequences, because code may construct the GUID from immediates as these two images do. Record hits by file path and byte offset; a fragment hit alone is not proof of a protocol consumer.
+
+
+
+## Firmware-wide scan for protocol GUID `5303B833-26A5-4B31-8AD2-8EDAF1BE15EB` — 2026-12-29
+
+Scan artifact: `touchpad/protocol-5303b833-firmware-scan-2026-12-29.txt`.
+
+The scan traversed 11,399 files under the extracted BIOS tree and searched for:
+- the 16-byte UEFI GUID encoding;
+- canonical ASCII and UTF-16LE GUID text;
+- each of the four 4-byte little-endian DWORD components independently.
+
+Reported totals:
+- `FILES_SCANNED=11399`
+- `EXACT_GUID_FILES=7`
+- `MULTI_FRAGMENT_FILES=6`
+
+All reported hits belong to the `08 -- FV_MAIN_WRAPPER` image family and its extracted/report representations. No hit in this scan identifies a separate firmware image outside that family.
+
+The relevant nested paths include:
+- `08 -- FV_MAIN_WRAPPER.dump/body.bin`
+- `08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/body.bin`
+- `08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/6 EzFlash On File Ext Sample Code/body.bin`
+- `.../6 EzFlash On File Ext Sample Code/0 Raw section with PE32 image/body.bin`
+
+The four DWORD fragments occur at offsets `0x380`, `0x387`, `0x38E`, and `0x395` in the EzFlash sample `body.bin`; in the extracted raw PE32 section body they occur at `0x37C`, `0x383`, `0x38A`, and `0x391`. These offsets are consistent with the previously examined instruction immediates that construct the GUID before the `BootServices + 0x80` call.
+
+**Interpretation:** the scan corroborates the GUID construction in the EzFlash-labelled sample and its raw PE32 section. The additional exact-byte hits in enclosing FV/body representations are nested/container-level representations, not evidence of independent protocol consumers. The scan does not establish that no consumer exists: consumers may reference the GUID through a different encoding, a protocol-interface pointer, or an indirect registration/lookup path.
+
+**Status:** Observed — GUID fragments are confined to the FV_MAIN_WRAPPER image family in this scan. Confirmed — the EzFlash sample constructs the GUID in code and passes it to the Boot Services function at offset `+0x80` (InstallProtocolInterface). Unknown — protocol name, independent consumers, and runtime activation.
+
+**Next validation:** inspect byte windows around the four immediate offsets and map each hit to its enclosing PE/FFS section. Then inspect references to the installed interface pointer and the GUID within the remaining code/data of the enclosing wrapper. Do not treat DWORD fragment matches by themselves as protocol-use proof.

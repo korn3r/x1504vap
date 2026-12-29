@@ -1708,7 +1708,7 @@ Let `F = DWORD(record+0x18)`, `G = DWORD(record+0x1C)).
 4. Set `F |= 0x01` and store it.
 5. Set interface-object byte `object+0x11 = 1`; return success.
 
-Net effect when bit 0x04 is clear: `F := (F & ~0x13) | 0x01`. The bit-0x04 guard means this method does not transition records already carrying that flag. Note: this corrects the earlier broad wording: the mask `0xFFFFFFED` clears bits 0, 1, and 4; bit 2 is tested separately and preserved only in the non-guard path (where it is known to be clear).
+Net effect when bit 0x04 is clear: `F := (F & ~0x12) | 0x01`. The bit-0x04 guard means this method does not transition records already carrying that flag. The mask `0xFFFFFFED` clears bits 1 and 4; bit 0 is preserved by the mask and then explicitly set.
 
 ### Adjacent methods clarify state machine
 

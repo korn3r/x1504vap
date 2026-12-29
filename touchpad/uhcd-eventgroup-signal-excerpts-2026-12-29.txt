@@ -1,0 +1,119 @@
+Uhcd event-group registration and SignalEvent call-site excerpts
+Date: 2026-12-29
+Source: touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm
+Source image SHA-256: c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a
+Ranges are RVA ranges; the excerpts are copied from the committed full disassembly.
+
+========== RVA 0x1b80–0x1c60 ==========
+
+    1b82:	79 1a                	jns    0x1b9e
+    1b84:	4c 8d 05 41 02 00 00 	lea    r8,[rip+0x241]        # 0x1dcc
+    1b8b:	48 89 7c 24 20       	mov    QWORD PTR [rsp+0x20],rdi
+    1b90:	48 8d 0d 09 cf 00 00 	lea    rcx,[rip+0xcf09]        # 0xeaa0
+    1b97:	e8 0c c5 00 00       	call   0xe0a8
+    1b9c:	eb 0b                	jmp    0x1ba9
+    1b9e:	48 8b 05 13 e8 00 00 	mov    rax,QWORD PTR [rip+0xe813]        # 0x103b8
+    1ba5:	0f ba 28 13          	bts    DWORD PTR [rax],0x13
+    1ba9:	48 8b 05 98 e8 00 00 	mov    rax,QWORD PTR [rip+0xe898]        # 0x10448
+    1bb0:	4c 8d 05 11 e8 00 00 	lea    r8,[rip+0xe811]        # 0x103c8
+    1bb7:	33 d2                	xor    edx,edx
+    1bb9:	48 8d 0d 20 cf 00 00 	lea    rcx,[rip+0xcf20]        # 0xeae0
+    1bc0:	ff 90 40 01 00 00    	call   QWORD PTR [rax+0x140]
+    1bc6:	48 85 c0             	test   rax,rax
+    1bc9:	79 1c                	jns    0x1be7
+    1bcb:	48 8d 45 9f          	lea    rax,[rbp-0x61]
+    1bcf:	4c 8d 05 7e 01 00 00 	lea    r8,[rip+0x17e]        # 0x1d54
+    1bd6:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    1bdb:	48 8d 0d fe ce 00 00 	lea    rcx,[rip+0xcefe]        # 0xeae0
+    1be2:	e8 c1 c4 00 00       	call   0xe0a8
+    1be7:	48 8b 05 52 e8 00 00 	mov    rax,QWORD PTR [rip+0xe852]        # 0x10440
+    1bee:	81 78 08 00 00 02 00 	cmp    DWORD PTR [rax+0x8],0x20000
+    1bf5:	72 32                	jb     0x1c29
+    1bf7:	48 8d 45 af          	lea    rax,[rbp-0x51]
+    1bfb:	45 33 c9             	xor    r9d,r9d
+    1bfe:	48 89 44 24 28       	mov    QWORD PTR [rsp+0x28],rax
+    1c03:	4c 8d 05 c2 0a 00 00 	lea    r8,[rip+0xac2]        # 0x26cc
+    1c0a:	48 8d 05 0f ce 00 00 	lea    rax,[rip+0xce0f]        # 0xea20
+    1c11:	49 8b d6             	mov    rdx,r14
+    1c14:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    1c19:	41 8b cc             	mov    ecx,r12d
+    1c1c:	48 8b 05 25 e8 00 00 	mov    rax,QWORD PTR [rip+0xe825]        # 0x10448
+    1c23:	ff 90 70 01 00 00    	call   QWORD PTR [rax+0x170]
+    1c29:	48 8d 45 b7          	lea    rax,[rbp-0x49]
+    1c2d:	45 33 c9             	xor    r9d,r9d
+    1c30:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    1c35:	4c 8d 05 ac 08 00 00 	lea    r8,[rip+0x8ac]        # 0x24e8
+    1c3c:	48 8b 05 05 e8 00 00 	mov    rax,QWORD PTR [rip+0xe805]        # 0x10448
+    1c43:	49 8b d6             	mov    rdx,r14
+    1c46:	b9 01 02 00 00       	mov    ecx,0x201
+    1c4b:	ff 50 50             	call   QWORD PTR [rax+0x50]
+    1c4e:	48 8b 05 63 e7 00 00 	mov    rax,QWORD PTR [rip+0xe763]        # 0x103b8
+    1c55:	f6 80 21 09 00 00 20 	test   BYTE PTR [rax+0x921],0x20
+    1c5c:	0f 85 ac 00 00 00    	jne    0x1d0e
+
+========== RVA 0xb2e0–0xb3a0 ==========
+
+    b2e5:	c6 05 b5 51 00 00 00 	mov    BYTE PTR [rip+0x51b5],0x0        # 0x104a1
+    b2ec:	33 c0                	xor    eax,eax
+    b2ee:	48 83 c4 40          	add    rsp,0x40
+    b2f2:	5b                   	pop    rbx
+    b2f3:	c3                   	ret
+    b2f4:	40 53                	rex push rbx
+    b2f6:	48 83 ec 20          	sub    rsp,0x20
+    b2fa:	48 8b d9             	mov    rbx,rcx
+    b2fd:	48 8d 4a 20          	lea    rcx,[rdx+0x20]
+    b301:	33 d2                	xor    edx,edx
+    b303:	e8 7c fe ff ff       	call   0xb184
+    b308:	48 85 c0             	test   rax,rax
+    b30b:	78 0d                	js     0xb31a
+    b30d:	48 8b 05 34 51 00 00 	mov    rax,QWORD PTR [rip+0x5134]        # 0x10448
+    b314:	48 8b cb             	mov    rcx,rbx
+    b317:	ff 50 68             	call   QWORD PTR [rax+0x68]
+    b31a:	48 83 c4 20          	add    rsp,0x20
+    b31e:	5b                   	pop    rbx
+    b31f:	c3                   	ret
+    b320:	48 85 c9             	test   rcx,rcx
+    b323:	74 67                	je     0xb38c
+    b325:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+    b32a:	57                   	push   rdi
+    b32b:	48 83 ec 20          	sub    rsp,0x20
+    b32f:	48 8b 39             	mov    rdi,QWORD PTR [rcx]
+    b332:	48 8b d9             	mov    rbx,rcx
+    b335:	48 85 ff             	test   rdi,rdi
+    b338:	74 48                	je     0xb382
+    b33a:	0f b6 51 0a          	movzx  edx,BYTE PTR [rcx+0xa]
+    b33e:	8b c2                	mov    eax,edx
+    b340:	0f af 41 0c          	imul   eax,DWORD PTR [rcx+0xc]
+    b344:	48 8d 14 d0          	lea    rdx,[rax+rdx*8]
+    b348:	48 85 d2             	test   rdx,rdx
+    b34b:	74 0b                	je     0xb358
+    b34d:	45 33 c0             	xor    r8d,r8d
+    b350:	48 8b cf             	mov    rcx,rdi
+    b353:	e8 a8 4f ff ff       	call   0x300
+    b358:	0f b6 43 0a          	movzx  eax,BYTE PTR [rbx+0xa]
+    b35c:	33 d2                	xor    edx,edx
+    b35e:	4c 8d 04 c7          	lea    r8,[rdi+rax*8]
+    b362:	84 c0                	test   al,al
+    b364:	74 17                	je     0xb37d
+    b366:	48 8b 03             	mov    rax,QWORD PTR [rbx]
+    b369:	4c 89 04 d0          	mov    QWORD PTR [rax+rdx*8],r8
+    b36d:	ff c2                	inc    edx
+    b36f:	8b 43 0c             	mov    eax,DWORD PTR [rbx+0xc]
+    b372:	4c 03 c0             	add    r8,rax
+    b375:	0f b6 43 0a          	movzx  eax,BYTE PTR [rbx+0xa]
+    b379:	3b d0                	cmp    edx,eax
+    b37b:	72 e9                	jb     0xb366
+    b37d:	66 83 63 08 00       	and    WORD PTR [rbx+0x8],0x0
+    b382:	48 8b 5c 24 30       	mov    rbx,QWORD PTR [rsp+0x30]
+    b387:	48 83 c4 20          	add    rsp,0x20
+    b38b:	5f                   	pop    rdi
+    b38c:	c3                   	ret
+    b38d:	cc                   	int3
+    b38e:	cc                   	int3
+    b38f:	cc                   	int3
+    b390:	40 53                	rex push rbx
+    b392:	48 83 ec 20          	sub    rsp,0x20
+    b396:	48 8b d9             	mov    rbx,rcx
+    b399:	48 8b 09             	mov    rcx,QWORD PTR [rcx]
+    b39c:	48 85 c9             	test   rcx,rcx
+    b39f:	74 3c                	je     0xb3dd

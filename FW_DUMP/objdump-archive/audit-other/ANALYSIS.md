@@ -2408,3 +2408,16 @@ A raw byte scan for installed PSR protocol GUID `ADF318AE-99EC-468C-AA80-E91F5EA
 **Observed:** PsrSetup and Bds are candidates for PSR protocol consumers based on raw GUID presence. PsrSetup's dependency-section hit at 0x23 is consistent with a DXE dependency on the protocol, but the exact dependency expression and consumer call sites must be inspected. The Bds PE hit at 0x13D40 requires code/data classification.
 
 **Not established:** no consumer role is assigned from raw byte presence alone. For each PE image, inspect the GUID reference and nearby code for Boot Services `LocateProtocol` (+0x140), `LocateHandle`/other protocol lookup, or a data structure containing the GUID. Distinguish the raw PE image offset from parent-volume offsets; do not merge parent-volume and extracted-child hits as separate occurrences.
+
+
+#### PSR protocol DXE dependency and BDS GUID classification — 2026-12-29
+
+The extracted `PsrSetup/0 DXE dependency section/body.bin` contains the PSR protocol GUID `ADF318AE-99EC-468C-AA80-E91F5EA02AE0` at offset 0x23, preceded by DEPEX `PUSH` opcode 0x02. The expression begins with six `PUSH <GUID>` terms and ends with four `AND` opcodes (0x03) followed by `END` (0x08). Thus the PSR protocol is explicitly one of the protocol dependencies required by PsrSetup's DXE dispatch expression.
+
+**Confirmed:** PsrSetup has an explicit DXE dependency on the installed PSR protocol GUID. This establishes dispatch ordering/availability dependency, not that PsrSetup invokes any PSR protocol method.
+
+PsrSetup PE data also contains the PSR GUID at 0x5310. A disassembly window around 0x52C0 shows the ConfigurationTable enumeration helper and does not itself establish a code reference to the PSR GUID constant; the displayed bytes at 0x5310 are in `.data`. Direct code xrefs still need to be located.
+
+The Bds PE image contains the same GUID at 0x13D40. The displayed disassembly window is classified by objdump as `.data` and decodes the GUID bytes as nonsensical instructions. Therefore this is a raw data occurrence only; **no BDS LocateProtocol call or PSR method use is established**.
+
+Next static check: search full PE disassembly for RIP-relative references resolving to PsrSetup data address 0x5310 and BDS data address 0x13D40; inspect any references in executable sections. Do not treat raw GUID hits as consumer call sites.

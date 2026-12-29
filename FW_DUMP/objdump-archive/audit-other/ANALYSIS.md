@@ -4541,3 +4541,14 @@ All 11 hits map into each image's `.data` section. Corresponding RVA mapping:
 **Confirmed:** exact target EventGroup GUID bytes are present in all 11 images' initialized data sections. **Not yet confirmed:** that each GUID is passed to `CreateEventEx`, that any of these modules signal an event in the group, or that the associated code path is reached. The `objdump -r -j .data` output showed no displayed relocation entries for these images; this alone does not establish that the data is unreferenced, since references can be RIP-relative and resolved statically or be indirect through local data structures.
 
 **Next step:** inspect code references to the mapped RVAs (especially RIP-relative references into `.data`) and trace candidate event-creation calls and event-handle provenance. A GUID byte match alone must not be promoted to a confirmed EventGroup registration.
+
+
+### AMTLockUsbKBD: direct code reference to ASUS EventGroup GUID (2026-12-29)
+
+The full disassembly has one direct RIP-relative reference to the target GUID data object:
+
+- At RVA `0x1572`: `lea rdx,[rip+0xa97] # 0x2010`.
+- The target at RVA `0x2010` is the exact 16-byte GUID `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- In the same basic block, RVA `0x1566` loads a pointer-sized value from global RVA `0x2118`; RVA `0x1579` loads callback address `0x1454` into RCX; RVA `0x1580` calls the function pointer at offset `+0xE0) of the object in RAX, with RDX pointing to the target GUID and R8 pointing to a stack event-handle slot.
+
+This is a **confirmed code reference** to the target GUID and an indirect call carrying the GUID pointer plus an event-handle output pointer. It is not yet safe to label the call as UEFI `CreateEventEx`: the call target is an object method at offset `+0xE0), not yet identified as the standard Boot Services table, and the argument registers do not match the standard `CreateEventEx` signature. The object at global RVA `0x2118`, its initialization, and the method contract must be identified before classifying this as EventGroup registration. No target-group SignalEvent call is established.

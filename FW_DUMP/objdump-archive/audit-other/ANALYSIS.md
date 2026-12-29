@@ -1449,3 +1449,100 @@ After the protocol call, the first DWORD of that 20-byte field
 It is not accurate to describe the copied data as beginning after a
 complete 8-byte header; the precise field boundaries and the meaning
 of the first generated DWORD remain unknown.
+
+
+## PsrSetup protocol relationships and candidate-provider triage — 2026-12-29
+
+### PsrSetup also consumes the PSR ConfigurationTable
+
+The `PsrSetup` PE image (SHA-256
+`dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a`)
+contains a second implementation of the ConfigurationTable lookup:
+
+- At `0x52A9–0x52B7`, it obtains `NumberOfTableEntries` from
+  `SystemTable+0x68` and the ConfigurationTable pointer from
+  `SystemTable+0x70`.
+- At `0x52B7–0x52C1`, it loads the two qwords of the GUID at
+  `0x5400`.
+- It compares those qwords against each ConfigurationTable entry,
+  stepping by 24 bytes.
+- On a match, it reads the entry's VendorTable pointer at `+0x10`
+  and caches it at global `0x87A0`.
+
+The GUID bytes at `0x5400) decode to
+`7739F24C-93D7-11D4-9A3A-0090273FC14D`, the same ConfigurationTable
+GUID used by `PlatformServiceRecord` and the main wrapper.
+
+**Confirmed:** `PsrSetup` is a second consumer of the same
+ConfigurationTable VendorTable. The implementation is a separate
+lookup/cache path; this alone does not prove that it consumes the
+same Type-4 record or the same payload.
+
+### PsrSetup protocol dependencies and published interfaces
+
+At `0x344–0x3DE`, PsrSetup performs several Boot Services
+`LocateProtocol` calls (`+0x140), with NULL Registration and
+separate output-interface cells. The call at `0x39D) uses the GUID
+at `0x5380), whose bytes decode to
+`587E72D7-CC50-4F79-8209-CA291FC1A10F`. Its provider and semantics
+remain unknown. Other GUIDs used by this sequence are at `0x53D0`,
+`0x53C0), `0x5BF0), and `0x53B0); they are not identified here.
+
+At `0x159F), PsrSetup calls Boot Services
+`InstallMultipleProtocolInterfaces` (`+0x148)). ABI reconstruction
+shows a local handle output pointer, followed by two GUID/interface
+pairs and a NULL terminator:
+- GUID at `0x5370`: `09576E91-6D3F-11D2-8E39-00A0C969723B`,
+  `EFI_DEVICE_PATH_PROTOCOL_GUID`;
+- GUID at `0x53F0`: `330D4706-F2A0-4E4F-A369-B66FA8D54385`,
+  `EFI_HII_CONFIG_ACCESS_PROTOCOL_GUID`.
+
+These identities agree with the existing
+`touchpad/setup-protocol-provider/setup-family-guid-identification-2026-12-28.md`
+analysis. They are standard Device Path and HII Config Access
+protocols, not the target `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+At `0x2E50), PsrSetup also calls Boot Services `HandleProtocol`
+(`+0x98`) with the Device Path GUID at `0x5370).
+
+**Interpretation:** PsrSetup participates in the same PSR
+ConfigurationTable/VendorTable environment and exposes HII setup
+interfaces. Its identified protocol publications do not explain the
+custom protocol consumed by PlatformServiceRecord.
+
+### Other protocol-install candidates checked
+
+- `AdvancedAcpiDxe` calls `InstallMultipleProtocolInterfaces`
+  (`+0x148`) at `0x9AD4), passing a GUID at `0xBC70).
+  The bytes decode to
+  `C77AE556-40A3-41C0-ACE6-71438C60F871`, not the target GUID.
+- `PlatformInitDxe` has a generic `InstallProtocolInterface`
+  (`+0x80`) helper at `0x2940), using the GUID at `0x2AC0).
+  The bytes decode to
+  `78DBCABF-C544-4E6F-AF3A-7117D9424ED1`, not the target GUID.
+- `PlatformInitAdvancedDxe` also contains an
+  `InstallProtocolInterface` (`+0x80`) call at `0x6AA2), but
+  the GUID is supplied through a stack buffer; its identity and
+  relationship to the target have not been established.
+- Additional ASUS/platform candidates with `LocateProtocol` calls
+  were inspected at the call-site level (`PlatformWrapperDxe`,
+  `AsusControlCenterBios`, `AsusFWUpdateInterface`,
+  `AsusWMIMethod`, `AsusWmiToProtocol`,
+  `AcpiPlatformFeatures`, `AsusModuleToIntDxeWrapper`, and
+  `AsusIoSecInterface`). These call sites alone do not identify
+  the provider of the target GUID.
+
+### Updated status
+
+- **Confirmed:** both `PlatformServiceRecord` and `PsrSetup`
+  independently enumerate ConfigurationTable for
+  `7739F24C-93D7-11D4-9A3A-0090273FC14D` and cache the associated
+  VendorTable pointer.
+- **Confirmed:** PsrSetup's identified protocol registrations are
+  Device Path and HII Config Access; they are not the target custom
+  protocol.
+- **Observed:** PsrSetup locates a separate private protocol
+  `587E72D7-CC50-4F79-8209-CA291FC1A10F`.
+- **Unknown:** whether that private protocol is part of the PSR
+  implementation, whether PsrSetup reads the Type-4 record, and
+  which module installs `3C7BC880-41F8-4869-AEFC-870A3ED28299`.

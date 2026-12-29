@@ -6806,3 +6806,21 @@ Observed selection path:
 **Confirmed:** object +`0x300` points to a selected record from a PciBus global table, chosen from a list returned by helper `0xC8D8` and filtered using the object's +`0xD9`/+ `0xDA` and, in one state, +`0xDB` bytes. The bytes later copied into the PCI Device Path node therefore come from this selected table record (entry +`0x0A` -> Function, entry +`0x09` -> Device) in the observed conditional path.
 
 **Not established:** the semantic identity/provider of the source list returned by `0xC8D8`; whether global table `0x138B8` represents PCI resource/configuration descriptors, firmware policy entries, or another structure; meaning of bytes +`0x08`, +`0x3A`, +`0x3B`, +`0x3D`; actual selected entry and B/D/F values on X1504VAP. Do not equate +`0xDB` with PCI Bus number based on this evidence alone.
+
+
+### PciBus: internal descriptor table originates from a located firmware protocol (2026-12-29)
+
+Source: `touchpad/pcibus-full-disassembly-2026-12-29/PciBus-full-disassembly-2026-12-29.asm`.
+
+Helper `0xC610` lazily initializes the global table pointer used by the PciBus descriptor-selection helpers:
+- Tests global qword at RVA `0x138B0`.
+- If null, loads Boot Services pointer from global RVA `0x13868`.
+- Calls Boot Services `LocateProtocol` slot `+0x140` at `0xC636`, with GUID pointer RVA `0x12BF0`, Registration=NULL, output pointer=&global `0x138B0`.
+- On success, loads qword `[interface+0x10]` and stores it in global qword RVA `0x138B8`.
+- All helpers `0xC658`, `0xC75C`, `0xC85C`, `0xC8D8` call `0xC610` before using the table at `0x138B8`.
+
+Thus `0x138B8` is not a statically allocated PciBus-owned table: it is a pointer obtained from the interface returned by `LocateProtocol(GUID@0x12BF0)`, specifically the interface's +`0x10` field. `0xC8D8` filters records from this externally supplied table; it does not itself enumerate handles or call an external protocol method.
+
+**Confirmed:** PciBus obtains the backing table through a protocol lookup using GUID at RVA `0x12BF0`, then uses interface field +`0x10` as the table base. The provider identity and GUID value remain unresolved pending raw GUID bytes and cross-image provider search.
+
+**Next evidence needed:** raw bytes at RVA `0x12BF0` (16 bytes), plus all-image GUID scan hits and disassembly around any matching `InstallProtocolInterface`/`InstallMultipleProtocolInterfaces` callsites. Do not assign a semantic name to this protocol from the table shape alone.

@@ -5042,3 +5042,54 @@ The four table entries are therefore not generic class/device handlers; they are
 **Confirmed:** all three non-stub handlers decode selected fields from the stream into an internal record/context structure; handler 0 also applies a specific identifier-and-field combination test and sets internal flags.
 
 **Not established:** names/semantics of selector values, the record format, whether the stream is USB descriptor/configuration data, and whether the 0x0C45 identifier match is related to the touchpad or keyboard-lock path. The special-case pair must not be assigned a device name without independent identification and caller/runtime correlation.
+
+
+### UsbRtSmm: corrected selector mapping and record-field semantics (2026-12-29)
+
+Follow-up review of the complete handler disassembly at RVAs 0x1A0D4, 0x1A2E0, and 0x1A39C refines the first-pass notes above. Source PE SHA-256: `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+#### Handler 0x1A0D4
+
+The selector is byte `[R8+0x02]`; accepted values are 8, 9, 10, and 11.
+
+- Selector 8 extracts one byte, sets bit 0x10 in context qword `[context+0x128]`, and tests a specific context/record combination:
+  - context words `[context+0x06]=0x0C45` and `[context+0x08]=0x7603` or `0x7624`;
+  - record word `[record+0x02]=7`;
+  - record words `[record+0x2A]=0xE0` and `[record+0x2C]=0xE7`.
+  If all match, it additionally sets bit 0x02 in the record's low flag byte before appending the record through helper 0x19F54.
+- Selector 9 extracts one byte, masks the record's first byte with 0x07, requires `[record+0x02]=8` and a nonzero metadata count at `[record+0x1E]`, then appends the record through helper 0x19F54.
+- Selector 10 extracts one byte and interprets `[record+0x02]` and the metadata array `[record+0x20]` to set bits in context qword `[context+0x128]`. The visible cases include record values 1, 12, 14 and a further value tested against metadata values 1 or 4; exact semantic names for these flags remain unknown. It also walks a callback list rooted at RVA 0x1E808, invoking each first qword with the context and record until one returns nonzero or the list ends.
+- Selector 11 calls helper 0x1A7CC with the context and then exits this handler path.
+
+#### Handler 0x1A2E0
+
+The selector is byte `[R8+0x02]`. Selector 0 extracts a 16-bit value from input offset +0x02; if it equals 8, it sets bit 0x08 in context byte `[context+0x110]`.
+
+For nonzero selectors, the input offset mapping is:
+
+| Selector | Input offset |
+|---:|---:|
+| 1 | +0x0C |
+| 2 | +0x10 |
+| 3 | +0x18 |
+| 4 | +0x14 |
+| 5 | +0x1C |
+| 6 | unsupported by this branch sequence |
+| 7 | +0x08 |
+| 8 | +0x01 |
+| 9 | +0x04 |
+
+The selected four-byte field is extracted through helper 0x19EFC. Selector 6 does not match any valid branch and returns through the default path without extraction. This corrects the earlier preliminary offset list, which misassigned the offsets for selectors 4–6 and 8–9.
+
+#### Handler 0x1A39C
+
+The handler first extracts a four-byte value from the input using helper 0x19EFC.
+
+- Selector 0 appends the extracted 16-bit value to the record's metadata array `[record+0x20]`, provided count `[record+0x1E]` is below capacity `[record+0x28]`.
+- Selector 1 stores the extracted 16-bit value in `[record+0x2A]`.
+- Selector 2 stores the low 16 bits of the extracted value in `[record+0x2C]`, then appends each 16-bit integer from the current `[record+0x2A]` through `[record+0x2C]` inclusive to the metadata array, subject to its capacity. The current value is incremented by one for each appended entry.
+- In the selector-2 path, a special case checks context identifiers 0x059D:0x0708, current `[record+0x2A]=1`, and extracted value 0x0065; if all match, it resets `[record+0x2A]` to zero before generating the range.
+
+**Confirmed:** the three non-stub dispatch handlers decode distinct stream record fields. Handler 1 is a four-byte field extractor with selector-to-offset mapping; handler 2 builds a bounded list of 16-bit values and supports inclusive ranges; handler 0 sets context flags, appends selected records, and has a narrowly defined identifier/value special case.
+
+**Not established:** names for the stream selectors, record fields, context flag bits, and callback-list entries; the external format of the byte stream; whether the 0x0C45:0x7603/0x7624 special case identifies a USB device, controller, or another protocol object; and whether any of these parser paths is reached by the AMTLockUsbKBD EventGroup callback. These remain static code observations, not runtime evidence.

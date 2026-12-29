@@ -4693,3 +4693,28 @@ Source disassembly: `touchpad/ca4148b9-guid-context/SmiFlash.asm`; section map: 
 - SmiFlash also calls through `[RAX+0xA8]` at 0x2CC7. That call uses GUID RVA 0x9020, not RVA 0x90C0; it is a separate protocol-installation path and does not establish installation of GUID 3EF7500E-CF55-474F-8E7E-009E0EACECD2.
 
 **Conclusion:** SmiFlash is a second confirmed code consumer of GUID `3EF7500E-CF55-474F-8E7E-009E0EACECD2` via a +0xD0 service-table call. The module's observed install call uses another GUID. No provider of the target GUID has been identified by this evidence.
+
+
+### UsbRtSmm: provider of ASUS SMM service GUID 3EF7500E-CF55-474F-8E7E-009E0EACECD2 (2026-12-29)
+
+Source PE32+ image:
+- Extracted image: `.../259 UsbRtSmm/1 PE32 image section/body.bin`
+- SHA-256: `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`
+- Disassembly: `touchpad/3ef7500e-provider-investigation-2026-12-29/UsbRtSmm-full-disassembly-2026-12-29.txt`
+- Section map: `touchpad/3ef7500e-provider-investigation-2026-12-29/UsbRtSmm-sections-2026-12-29.txt`
+
+GUID location and mapping:
+- Raw GUID hit at 0x1D240 is in `.data`.
+- `.data` raw start 0x1D200 maps to RVA 0x1E000; therefore raw 0x1D240 maps to RVA 0x1E040.
+- The code has a RIP-relative reference to RVA 0x1E040 at 0x1C733.
+
+Provider evidence:
+- At 0x1318, the routine receives a System Table pointer in RDX and reads its Boot Services pointer from [RDX+0x60] at 0x1324.
+- At 0x1334 it passes GUID RVA 0x1E0B0 to Boot Services LocateProtocol (slot +0x140) at 0x134B. The GUID is the SMM Base2 protocol GUID.
+- The returned interface is called at method +0x08 at 0x1360, with output pointer RVA 0x1E820; this obtains the SMM System Table pointer stored at global RVA 0x1E820.
+- At 0x1C717–0x1C72C the module builds an interface object at RVA 0x1EA00. Its first three pointer fields are initialized to code RVA 0x27C0, RVA 0x1E170, and RVA 0x1E0F0.
+- At 0x1C733 it loads the target GUID address RVA 0x1E040 into RDX. It sets R8=0 at 0x1C714, R9=&interface RVA 0x1EA00 at 0x1C71E, and RCX=&stack handle slot at 0x1C748.
+- At 0x1C74D it loads the SMM System Table pointer from global RVA 0x1E820, then calls its method at offset +0xA8 at 0x1C754.
+- The argument layout is consistent with `SmmInstallProtocolInterface(Handle*, ProtocolGuid*, InterfaceType, Interface)`: RCX is the handle output pointer, RDX the target GUID, R8 the zero interface-type value, and R9 the newly constructed interface pointer. The base object is the SMM System Table obtained through SMM Base2.
+
+**Conclusion — Confirmed static provider:** UsbRtSmm installs an interface under ASUS GUID `3EF7500E-CF55-474F-8E7E-009E0EACECD2` through the SMM System Table method at +0xA8. This is direct provider evidence, unlike the consumer-side +0xD0 lookups in AMTLockUsbKBD and SmiFlash. Static analysis does not establish runtime installation success or execution timing.

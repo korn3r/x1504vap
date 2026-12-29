@@ -5404,3 +5404,32 @@ Both callbacks are valid functions reached through the runtime callback registry
 **Confirmed:** both functions operate on record/state structures, validate a 0x40-byte resource, call the common helper 0x18F04, and update state fields. Callback 0x19338 additionally performs nested dispatch through the same 50-entry callback registry using record byte +0x15. Callback 0x194F4 has a separate gate on state byte +0x6B bit 7 and performs an 8-byte operation through 0x18F04.
 
 **Not established:** semantic names of the records, state fields, secondary pointers, or callback selectors; whether either callback corresponds to keyboard, touchpad, mouse, or another HID function; and which registrations execute at runtime. The static registration callsites show that selectors are assigned and stored, but not their final numeric values in a given boot.
+
+
+### UsbRtSmm: helpers 0x18F04, 0x5B44 and 0x3140 (2026-12-29)
+
+#### Helper 0x18F04 — range-fragment descriptor builder
+
+Arguments observed at callers: RCX points to an output descriptor, RDX is a base address, and R8D is a requested byte length. The helper initializes descriptor fields at +0x04, +0x0C, +0x10 and +0x18, then processes a nonzero length in chunks. It caps the working length at 0x4000, computes the next 4-KiB boundary from the low 16 bits of the current address, writes the current address as a 32-bit entry, and advances through the requested range until the remaining length is covered. Entries are written at descriptor offsets +0x0C, +0x10, etc.; descriptor +0x04 is set to 1. The routine returns without an explicit status value.
+
+This is consistent with building a compact list of address/length fragments for a buffer range split at 4-KiB boundaries, with a maximum per-fragment length of 0x4000. The exact descriptor ABI and consumer are not yet identified. It is not simply a byte-copy routine.
+
+#### Helper 0x5B44 — bitfield update in an object-associated word
+
+- Reads an object-associated pointer from [RCX+0x40]; if non-null, validates it through helper 0xCF1C and aborts the update on a negative result. If null, operates on the original RCX object.
+- Uses `DL & 0x0F`, decremented, as the bit index to clear in a 16-bit word at base +0x48 (or object +0x48 in the null case).
+- Uses R8B as the bit index for a bit to set, then ORs that mask into the same word and writes it back.
+
+At callback 0x19338, DL comes from record byte +0x50 (the outer callback selector) and R8B is derived from bit 31 of [state+0x18]. Thus this call updates a bitfield associated with the state object based on the callback selector and a state flag. The selector-to-bit relationship is arithmetic, not a semantic label; values outside the expected low-nibble range require care because the clear index is selector-1.
+
+#### Helper 0x3140 — class-indexed dispatch / alternate global-mode path
+
+- If DL is negative, validates the object with helper 0x1BDC8, derives class index from `(object[1] - 0x10) arithmetic_shift_right 4 & 3`, and selects callback slot +0x38 from the class table rooted at global pointer RVA 0x1E848, stride 0xC8.
+- If that callback exists, invokes it with the object and two byte arguments; otherwise returns 0xFF.
+- If DL is nonnegative, checks global flag bit 0x04 at `[0x29420+0x711]`; if set, forwards to helper 0xD4EC, otherwise returns zero.
+
+At callback 0x19338, helper 0x3140 is called only when bit 3 of [state+0x18] is set, with DL from record byte +0x0C, R8B from record byte +0x0D, and R9B=0. The helper's negative-DL class dispatch branch is therefore not guaranteed to execute; the sign bit of record byte +0x0C controls the branch.
+
+**Confirmed:** 0x18F04 constructs address-range fragments; 0x5B44 updates a state-associated 16-bit bitfield; 0x3140 performs class-indexed dispatch for negative DL and a global-mode alternate path otherwise.
+
+**Not established:** the formal descriptor structure consumed by 0x18F04; semantic names of bits modified by 0x5B44; meaning of class-table slot +0x38 and helper 0xD4EC; or any direct keyboard/touchpad interpretation.

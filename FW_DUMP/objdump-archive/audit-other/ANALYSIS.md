@@ -2482,3 +2482,16 @@ The provider's 0x614 implementation uses its RDX argument as a device-path input
 The disassembly window at PsrSetup 0x1510 is a separate routine. It locates EFI_HII_CONFIG_ROUTING_PROTOCOL and installs Device Path and HII Config Access protocols before calling helper 0x4ADC. Do not conflate this HII setup routine with the PSR +0x10 call at 0x1487.
 
 **Correction to the previous status:** PSR method +0x10 is not unknown among consumers; PsrSetup is now a confirmed caller. BDS's shown path still calls only PSR method +0x18. No conclusion is made here about other consumers or runtime success.
+
+
+#### PsrSetup export destination argument provenance — 2026-12-29
+
+At the PSR export callsite (0x1487), PsrSetup passes RDI as the second argument to the PSR interface method at +0x10. The immediately preceding code at 0x1446–0x1451 shows:
+- R8 = [RAX+0x20]
+- RDI = [RAX+0x10]
+
+The code scans a UTF-16 sequence beginning at [RAX+0x20] for its zero terminator, computes a length, and calls helper 0x2C3C. It then invokes the PSR +0x10 method with RCX=PSR interface and RDX=RDI.
+
+**Confirmed:** the export argument is loaded from offset +0x10 of the current structure/node addressed by RAX; it is not a literal embedded path. The same structure has a separate pointer at +0x20 to a UTF-16 string processed immediately before the PSR call.
+
+**Unknown:** the structure's type, the semantic meaning and encoding of its +0x10 field, and where the structure/list is populated. Do not yet label the +0x10 field as an EFI Device Path solely because the PSR provider later passes its argument to LocateDevicePath.

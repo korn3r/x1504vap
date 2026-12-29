@@ -5730,3 +5730,51 @@ The initial bit-15 wait is bounded to approximately 10 seconds; the secondary bi
 **Confirmed:** class-2 operation handling uses a bounded initial completion wait, a bounded final status check, indexed bit-clear operations, and a post-operation record/state pass. The successful paths are tied to the state of bit 15; the bit-12 path is an error/recovery branch in both helpers.
 
 **Not established:** meanings of bits 15, 12, 5 and 0; the semantics of the 0xCFD8 request; the meaning of records processed by 0x18F60; the hardware function represented by the operation; or any keyboard/touchpad association.
+
+
+### UsbRtSmm: second-level callback registry and dispatcher 0x18F60 (2026-12-29)
+
+The full disassembly confirms that 0x18F60 is a dynamic callback dispatcher backed by a 50-entry registry at RVA 0x28DE0. The registry is populated at runtime by helper 0x43A0; its initial `.data` contents are zero, so final selector numbers cannot be inferred from static registration-callsite order alone.
+
+#### Registry helper 0x43A0
+
+- RCX supplies a callback address; the helper scans 50 qword slots starting at RVA 0x28DE0.
+- If the callback is already present, it returns the existing one-based slot number.
+- Otherwise it stores the callback in the first empty slot and returns that slot number (1..50).
+- If all 50 slots are occupied, it returns zero.
+- Consequently selector assignment depends on runtime registration order and whether an address was previously registered.
+
+#### Dispatcher 0x18F60
+
+- RCX is the caller context; RDX is the operation/record structure.
+- Reads the associated pointer at `[record+0x51]`; null is an error path.
+- Validates a 0x40-byte region through 0x1BD48. EFI_NOT_READY (0x8000000000000015) is tolerated; other negative statuses fail.
+- Tests flags in the associated structure at +0x08. Bit 7 set takes the failure path. Bit 6 set writes WORD 0x4000 to record +0x59. Otherwise it checks bit 0 of the associated structure's first DWORD; when set, it clears record byte +0x59 and returns without callback dispatch.
+- If global mode bit 0x01000000 at `[0x29420]` is set, it translates the associated address through 0x196B0 and repeats the validation/dispatch preparation using the translated pointer.
+- Reads selector byte `[record+0x50]`; values outside 1..50 fail. It loads the callback from `[0x28DE0 + (selector-1)*8]`; a null slot fails.
+- Reads state index `[record+0x5B]`. If the index is below global byte `[0x29420+0x716]`, it resolves a state pointer from global root `[0x1E7C0]`, using stride 0x1C0 and base pointer at root +0x42; otherwise the state argument is null.
+- Calls the selected callback with RCX=context, RDX=record, R8=resolved state pointer, R9=0, and a 16-bit value from the record's +0x59 field passed on the stack.
+- Returns zero after dispatch; validation/lookup failures return 0xFF.
+
+#### Confirmed registration sites relevant to record+0x50
+
+Two concrete callback registrations write the returned selector into a record's +0x50 field:
+
+| Registration site | Callback address | Destination selector |
+|---:|---:|---|
+| 0x18468 | 0x19338 | `[RBX+0x50]` at 0x1846D |
+| 0x1CC40 | 0x194F4 | `[RBX+0x50]` at 0x1CC47 |
+
+These are the two statically confirmed registration paths directly associated with the `record+0x50` selector consumed by 0x18F60. Other calls to 0x43A0 in the image register callbacks for other fields/dispatch mechanisms; they must not automatically be treated as entries used by this particular dispatcher.
+
+#### Call sites of 0x18F60
+
+- At 0x164E1, it is called while iterating indexed records. RCX is the containing object/context, RDX is the selected record, and the returned status is followed by a comparison of the record's first DWORD to detect whether the callback changed it.
+- At 0x16E7C, it is called from class-2 operation processing. RCX is the class object, RDX is the newly constructed operation record. The caller checks byte +0x59 after dispatch and waits 10 ms while that byte remains zero, subject to its retry limit.
+- The second call path therefore uses the same dynamic registry and record selector mechanism as the indexed-record path; it is not a direct call to a fixed callback.
+
+#### Interpretation limits
+
+**Confirmed:** the 50-slot registry is populated by 0x43A0; 0x18F60 selects by a one-based selector stored at record +0x50; registrations at 0x18468 and 0x1CC40 bind callbacks 0x19338 and 0x194F4 to this selector mechanism; and 0x18F60 resolves an optional state object using record +0x5B.
+
+**Not established:** the runtime selector numbers assigned to 0x19338 and 0x194F4 (registration order is execution-dependent); which registration path executes first; the semantic names of record/state fields; the meaning of the 0x4000 status marker; and any keyboard, touchpad, mouse or HID-specific role. The dispatcher analysis does not identify the source that signals the ASUS EventGroup.

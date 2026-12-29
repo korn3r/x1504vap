@@ -4642,3 +4642,15 @@ Full dump: `touchpad/asussmmservice-f4ccbfb7-analysis-2026-12-29.txt`. Source PE
 **Confirmed:** AsusSmmService consumes the F4CCBFB7 protocol via at least the 0x2080 lookup; it also passes the duplicate GUID at 0x20E8 to another +0x140 method. **Not confirmed:** protocol installation, provider implementation, or any connection to the AMTLockUsbKBD method +0xE0 event registration. The two GUID occurrences are data, not evidence of provider status.
 
 Next candidate: inspect SmmWifiToolDriver (raw hit 0x3EC60) with section mapping and xrefs. Treat GUID byte hits as candidates only; require an installation callsite or a constructed interface/method table to establish a provider.
+
+
+
+### SmmWifiToolDriver: F4CCBFB7 lookup through SMM service table (2026-12-29)
+
+Full disassembly: `touchpad/smmwifitooldriver-f4ccbfb7-analysis-2026-12-29.txt`. Source PE SHA-256: `7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1`. The PE32+ `.data` section has RVA 0x40000 and raw offset 0x3EC00; raw GUID hit 0x3EC60 therefore maps to RVA 0x40060. It contains exact GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191.
+
+At 0x1478, code loads an object pointer from [RDX+0x60] into RAX and saves it at global 0x60618. At 0x149A it loads the GUID address 0x40060 into RCX, clears EDX, and calls [RAX+0x140] at 0x14A1. The returned interface is then called through method +0x08 at 0x14B5. The same initialization sequence looks up another GUID at RVA 0x40070 through the same +0x140 slot at 0x14CC and calls interface method +0x18 at 0x14E4.
+
+**Confirmed:** SmmWifiToolDriver consumes F4CCBFB7 via a GUID lookup; the returned interface is used through method +0x08. **Strongly consistent with, but not yet independently proven as:** the +0x140 method is SMM System Table `SmmLocateProtocol`, given the SMM driver context and call shape. **Not confirmed:** installation/provider implementation of F4CCBFB7 or any link to AMTLockUsbKBD's event-registration method.
+
+The F4CCBFB7 provider remains unidentified. Continue only with candidates where callsites can be tied to SMM/DXE protocol installation or interface construction; raw GUID occurrences alone are insufficient.

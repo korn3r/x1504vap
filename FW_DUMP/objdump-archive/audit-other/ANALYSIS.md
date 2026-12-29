@@ -6671,3 +6671,29 @@ The preceding Device Path correction correctly identifies the record descriptor 
 Accordingly, the calls observed in Uhcd Start at the PCI I/O interface offsets `+0x30` and `+0x70` must be classified as PCI configuration-space read and PCI location retrieval, respectively, subject to the exact argument order in each callsite. They are not a mapping call and a BAR-attribute call. This correction does not change the separate finding that the Device Path interface opened with GUID `0xEAC0` is passed to `0x2C9C` and retained at `record+0x70`.
 
 **Confirmed:** standard protocol method-slot mapping above. **Recheck required:** the precise arguments and outputs of each Uhcd call before assigning the PCI config read width/offset/count or BDF output fields.
+
+
+### Cross-image raw GUID inventory: EFI_PCI_IO_PROTOCOL and EFI_DEVICE_PATH_PROTOCOL (2026-12-29)
+
+Source: user-uploaded `touchpad/cmd-output.txt`, recursive scan of extracted `body.bin` files, SHA-256 deduplication per body.
+
+- Reported raw byte-hit totals: 226 occurrences of `EFI_PCI_IO_PROTOCOL` GUID bytes and 429 occurrences of `EFI_DEVICE_PATH_PROTOCOL` GUID bytes.
+- The output contains 651 hit rows and 302 unique (GUID kind, parent module label, body SHA) groups after grouping the uploaded output. These are byte matches, not protocol installation/consumption counts. Parent volume/body sections and PE image section bodies can duplicate the same executable content; do not treat them as independent binaries without comparing SHA-256.
+- Highest-priority main-wrapper PE32 candidates where both GUIDs occur:
+  - `PciBus`: raw body offsets `0x12BB4` (Device Path), `0x12BC4` (PCI I/O); PE32 image section offsets `0x130F8` and `0x130FC` in the archive match listing.
+  - `Uhcd`: raw body offsets `0xEB00` (Device Path), `0xEB10` (PCI I/O); previously analyzed as a consumer of both.
+  - `AsusIoSecInterface`: raw body offsets `0x195C` (Device Path), `0x197C` (PCI I/O); previously traced as a PCI I/O handle enumerator/consumer, not a provider.
+  - `AmtWrapperDxe`: raw body offsets `0xA7C8` (Device Path), `0xA7D8` (PCI I/O).
+  - `Bds`: Device Path offsets `0x13F10`, `0x14560`; PCI I/O offset `0x13F20`.
+  - `UfsPciHcDxe`: Device Path offset `0xC14`, PCI I/O offset `0xC24`.
+- Other candidates:
+  - `PciHostBridgeDxe`: Device Path GUID at raw body offset `0x37A0) (PE32 image section offset `0x37E0)); provider/consumer role not yet established.
+  - `UsbDeviceDxe`: PCI I/O GUID at raw body offset `0x8940) (PE32 image section offset `0x8AA8)); inspect call setup.
+  - `Thc`: PCI I/O GUID at raw body offset `0x38F0) (PE32 image section offset `0x3928)); inspect call setup.
+  - `Usb4CmDxe`: PCI I/O GUID at raw body offset `0x92D0) (PE32 image section offset `0x92F0)); inspect call setup.
+  - `PciDynamicSetup`: both GUIDs occur in setup code/data; lower priority for protocol-provider analysis.
+  - `AmiHidServiceDriver`: Device Path GUID at raw body offset `0x1A70); potentially relevant to HID but occurrence alone proves no interaction with Uhcd.
+- `PciBus` is the strongest next static-analysis target because it is the PCI bus driver and contains both standard GUIDs. Its PE32 image section raw offsets from the archive match listing are `0x130F8` and `0x130FC`; translate through the PE section table before using disassembly RVAs.
+- No provider is established by this raw scan. In particular, a GUID reference in a PE image can be a LocateProtocol/OpenProtocol/HandleProtocol input, a Device Path data structure, a dependency, or an installation argument; callsite ABI and interface pointer provenance must be checked.
+
+**Next target:** analyze `PciBus` around both GUID references, its entry point, and all calls to `InstallProtocolInterface` / `InstallMultipleProtocolInterfaces`. Determine whether it installs PCI I/O and child Device Path interfaces, and how its child handles are constructed.

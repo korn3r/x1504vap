@@ -265,3 +265,51 @@ A complete direct-reference scan of the NvramPei disassembly shows:
 **Negative evidence:** this NvramPei disassembly contains no direct caller that retrieves the ROML-keyed collection through `0xFFCD3F21` and then reads its 0x30-byte payload records. This does not exclude indirect access through a returned pointer, another module, or an interface outside this image.
 
 **Still unknown:** the ROML collection's actual payload consumer, the semantics of output-record DWORD0, and the ROML source DWORD4/DWORD5 meanings. The current evidence is insufficient to decode these fields further.
+
+
+## RomLayoutDxe cross-module consumer (2026-12-29)
+
+### Image identity
+
+The FV_MAIN_WRAPPER RomLayoutDxe PE32+ image is archived as:
+
+- Source: `08 -- FV_MAIN_WRAPPER.dump/.../5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/1 PE32 image section/body.bin`
+- SHA-256: `34e5e25da0c8b787f900884282bc4c6c7f3e4743415d03aae9feeef9bd89ff4a`
+- AMD64, PE32+, image base 0, entry point RVA `0x2E0`.
+
+Disassembly: `FW_DUMP/objdump-archive/objects/34e5e25da0c8b787f900884282bc4c6c7f3e4743415d03aae9feeef9bd89ff4a/disassembly.asm`.
+
+### GUID correlation
+
+The data bytes at RVA `0xAB0` decode in EFI byte order to:
+
+`00781CA1-5DE3-405F-ABB8-379C3C076984`
+
+This exactly matches the GUID-named nested section containing the 976-byte ROML body in the `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C` FFS file.
+
+At entry point `0x2E0`, the image calls `0x2FC` and then `0x464`. In `0x2FC`, the call at `0x353` invokes helper `0x8A4` with the GUID at `0xAB0`; the returned pointer is kept in `RBX` and processed below. Helper `0x8A4` walks an interface-provided array of 0x18-byte entries, compares the two 64-bit GUID halves, and returns the pointer stored at entry+`0x10`. Thus the observed lookup is keyed by the nested ROML section GUID. The code does not directly pass the outer FFS file GUID to this lookup.
+
+### Record extraction loop
+
+In `0x2FC`, after the lookup succeeds:
+
+- `[RBX+0x18]` is copied to global `0xB7C`.
+- `[RBX+0x1C]` is copied to global `0xB80` and used as the number of bytes copied per record.
+- `[RBX+0x20]` is used as the source-record stride.
+- The 16-bit value at `[RBX+0x02]` is treated as the end/total-size boundary; the code subtracts `0x28` and divides by the stride to derive the number of records.
+- The source-record array begins at `RBX+0x28`.
+- For each source record, the copy source is `record+8`; the source advances by the stride at `[RBX+0x20]`; the destination advances by the per-record byte count at `[RBX+0x1C]`.
+- The copy is performed through the interface method at vtable offset `+0x160`.
+
+This is a strong structural match for the NvramPei normalized ROML representation: a 0x30-byte record stride containing an 8-byte prefix followed by the 0x28-byte ROML source record. The DXE loop deliberately skips the 8-byte prefix and copies the 0x28-byte payload from each record. The DXE object wrapper has its own 0x28-byte header before its record array; do not confuse that wrapper header with the 0x10-byte ROML source header.
+
+### Evidence assessment
+
+**Confirmed:**
+- `RomLayoutDxe` looks up an interface entry using the exact nested section GUID `00781CA1-5DE3-405F-ABB8-379C3C076984`.
+- It iterates a record array using a stride field and copies each record's bytes beginning at +8.
+- The copy length and stride are separate fields; the code does not assume they are equal.
+
+**Strongly inferred:** this is the downstream consumer path for the normalized ROML records created by `NvramPei`. The matching section GUID and the 8-byte-prefix + 0x28-byte payload / 0x30-byte stride geometry are mutually consistent.
+
+**Still unknown:** the exact protocol/interface identity behind helper `0x8A4`, the meaning of the first 8 bytes of each normalized record, and the semantic interpretation of the copied 0x28-byte records by the interface method at vtable `+0x160`. Runtime execution of this path has not been observed.

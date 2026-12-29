@@ -446,3 +446,59 @@ Next useful static checks: inspect the complete data bytes and xrefs around
 RVA `0x19200–0x19260`, decode any adjacent structures, and trace the
 five pushed arguments and the wrapper at the call site against a known
 PEI Services implementation.
+
+
+## RstVmdPeim: correct GUID at the relocated LocatePpi operand and publisher candidate (2026-12-30)
+
+The data dump at raw offset `0x17DF0` resolves the earlier four-byte
+discrepancy. The 16 bytes beginning at the relocated operand's target
+(raw `0x17E1C`, RVA `0x1921C`) are:
+
+`26 AF B0 70 47 F8 B6 4B AA B9 CD E8 4F C6 14 31`
+
+Decoded in EFI byte order, this is:
+
+`70B0AF26-F847-4BB6-AAB9-CDE84FC61431`.
+
+The previously scanned sequence
+`50083072-AF26-70B0-47F8-B64BAAB9CDE8` begins four bytes earlier at RVA
+`0x19218`; it overlaps the actual GUID but is **not** the GUID passed to
+`LocatePpi`. The PE relocation at RVA `0x4C49` confirms that the
+immediate operand is a relocated address, and the PE section mapping
+confirms its target is RVA `0x1921C`. The call's GUID argument is therefore
+identified as `70B0AF26-F847-4BB6-AAB9-CDE84FC61431`.
+
+A repository-wide search of the existing InstallPpi descriptor inventories
+finds this exact GUID published by `IntelVTdDmarPei`:
+- Primary FV path recorded in the inventory:
+  `14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/16 IntelVTdDmarPei/1 TE image section/body.bin`.
+- Image SHA256:
+  `ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848`.
+- Descriptor address: `0xFFCA9130`; flags: `0x80000010`.
+- GUID pointer: `0xFFCA9020`; interface pointer: `0xFFCA9080`.
+- The same publisher is recorded in the backup FV with matching descriptor
+  shape and a different image hash.
+
+This is a concrete provider candidate for the PPI located by RstVmdPeim.
+It is not yet enough to prove the provider's interface layout matches the
+consumer's method calls: the provider's interface bytes and initialization
+path at/around `0xFFCA9080` must be inspected. In particular, do not infer
+that the GUID is a standard PI-defined FV PPI GUID merely because the
+consumer's indirect method offsets resemble that table.
+
+Evidence assessment:
+- **Confirmed:** RstVmdPeim passes GUID
+  `70B0AF26-F847-4BB6-AAB9-CDE84FC61431` to the relocated
+  `LocatePpi` operand at RVA `0x1921C).
+- **Confirmed from repository descriptor inventory:** IntelVTdDmarPei
+  contains an `InstallPpi` descriptor for the same GUID, with a non-NULL
+  interface pointer `0xFFCA9080`.
+- **Strongly supported:** IntelVTdDmarPei is a provider candidate for
+  RstVmdPeim's located PPI.
+- **Unknown:** provider interface structure/method semantics and whether
+  those methods are in fact the PEI Firmware Volume PPI contract.
+- **Not established:** runtime installation/LocatePpi success on a
+  particular boot.
+
+The earlier sections describing `50083072-AF26-70B0-47F8-B64BAAB9CDE8`
+as the LocatePpi GUID are superseded by this correction.

@@ -2341,3 +2341,25 @@ The two direct-call searches for `0x520` and `0x614` returned no matches. This m
 **Confirmed:** exact filename template; 0x3E70 is an End Entire node followed by device-path display labels, not a full reference path.
 
 **Unknown:** indirect invocation path for 0x520 and 0x614; identity of the selected volume; runtime success of file creation/write.
+
+
+#### PSR file-protocol GUID and indirect-call evidence — 2026-12-29
+
+The additional byte dump identifies the GUID at image offset 0x3940 as:
+
+- `964E5B21-6459-11D2-8E39-00A0C969723B` — `EFI_FILE_INFO_ID`.
+
+This is distinct from the GUID at 0x38F0 (`EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID`) and the GUID at 0x38D0 (`EFI_DEVICE_PATH_PROTOCOL_GUID`). The 0x3940 identification is based on the exact EFI_GUID byte sequence; a direct use/xref for this GUID has not yet been established in the supplied disassembly.
+
+The additional disassembly at 0x908 confirms a separate client of the custom protocol `3C7BC880-41F8-4869-AEFC-870A3ED28299`:
+- calls Boot Services `LocateProtocol` (+0x140) with that GUID at 0x3860;
+- invokes interface method +0x40 with a pointer to a 32-bit local status/result field;
+- requires EFI_SUCCESS and a zero returned field;
+- constructs a request with command byte 0x14, request length 4, and an 8-byte response area;
+- invokes interface method +0x00; nonzero response DWORD is converted to EFI_NOT_FOUND, while earlier status failures are converted to EFI_UNSUPPORTED.
+
+This corroborates the method-offset interpretation already documented for the HeciInit-provided interface: +0x40 is a status/state query and +0x00 is a request/command method. The method names and full request schema remain unknown.
+
+Direct relative-call searches for targets 0x520 and 0x614 produced no matches. This is only a negative result for direct relative CALL instructions; it does not rule out indirect invocation, callback registration, or entry through an installed protocol. The output routine's registration/call chain remains to be reconstructed.
+
+**Evidence status:** EFI_FILE_INFO_ID at 0x3940 is Confirmed by GUID bytes. The 0x908 use of custom protocol methods +0x40 and +0x00 is Confirmed by disassembly. The exact role of EFI_FILE_INFO_ID in this module and the indirect invocation paths for 0x520/0x614 remain Unknown.

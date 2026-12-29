@@ -1539,6 +1539,15 @@ Image mapping:
 - Helper `0xFFB4885F` obtains the PEI Services pointer and calls table slot `+0x34`, confirming this is `CreateHob()`.
 - Therefore the code path creates a type-4 GUID Extension HOB with GUID `AF9FFD67-EC10-488A-9DFC-6CBF5EE22C2E` and payload length `0x20` (total HOB length `0x38`).
 
+### Upstream source HOB
+
+The precondition helper at `0xFFB54EE9` calls `0xFFB430C8` with GUID pointer `0xFFBCE710`. The latter:
+- obtains the HOB-list head through helper `0xFFB4305D` (which calls the PEI Services GetHobList wrapper at `0xFFB48838));
+- walks HOBs, filters type `4`, and compares each HOB GUID at `+0x08` using the 16-byte comparison helper `0xFFB459C9`;
+- returns the matching HOB header, after which `0xFFB54EE9` adds `0x18` and returns its payload.
+
+The GUID at `0xFFBCE710` decodes from `.data` as `6DADF1D1-D4CC-4910-BB6E-82B1FD80FF3D`. Thus the target `AF9FFD67...` HOB is created only when this source GUID HOB is found. The target HOB receives a 0x20-byte copy from the source HOB payload-derived structure.
+
 ### Payload initialization
 
 - After the constructor returns, caller at `0xFFB54900` reads a count from `[ESI]`.

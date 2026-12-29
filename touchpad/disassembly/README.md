@@ -440,3 +440,8 @@ See provider-search report for exact descriptor writes and GUID bytes.
 ### AMI CMOS Access PPI provider-candidate census (2026-12-28)
 
 The full target-GUID scan of archived PEI image bodies identifies only CmosPei and NvramPei. Both consume the GUID through LocatePpi. NvramPei's inspected InstallPpi list publishes two unrelated PPIs; CmosPei conditionally publishes the target GUID through its dynamic fallback descriptor. The new interface initializer scan covers 102 IA32 images and the cluster scan covers 47; only the two CmosPei copies reproduce the distinctive extended callback-slot pattern. Slot-offset matches elsewhere remain heuristic, including confirmed false positives such as AmiTpm20PlatformPei SHA-256 state initialization. No external provider has been validated. See [the detailed provider census](../setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#provider-candidate-census-initializer-and-installppi-cross-check-2026-12-28).
+
+
+### Correction — PEI SMM Access PPI provider identity (2026-12-30)
+
+The GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6` is the standard `PEI_SMM_ACCESS_PPI_GUID`, not a non-target/unknown PPI. Both FspWrapperPeim and S3Pei publish it with non-NULL interfaces. S3Pei's earlier entry in the provider-search report must therefore be read as a confirmed second SMM Access PPI provider, not a non-target descriptor. NvmeUnlockPei calls LocatePpi with Instance=0, so the exact provider selected depends on runtime PPI installation order. Full structure, RegionState bit mapping, method semantics, and evidence are recorded in [the SMRAM PPI analysis](../ffs-ppi-consumers-2026-12-30/ANALYSIS.md).

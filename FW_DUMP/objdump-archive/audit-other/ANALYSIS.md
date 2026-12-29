@@ -8282,3 +8282,31 @@ The same TE StrippedSize adjustment also applies to the .text section. The .text
 Accordingly, withdraw the earlier interpretation that the user's raw-file callback dispatcher at offset 0xE2E was the RVA 0xE2D token updater. They are distinct routines: the updater is RVA 0xE2D (raw 0xCAD), and the dispatcher is RVA 0xFAE (raw 0xE2E). Likewise, the raw-file disassembly excerpt starting at 0x560 does not show the RVA 0x58F caller; that caller is at raw offset 0x40F.
 
 This correction supersedes prior comparisons that treated raw binary objdump addresses as TE RVAs. Future local commands should either convert the desired RVA to raw offset by subtracting 0x180, or disassemble the extracted section binary with its RVA as VMA.
+
+
+### Superseding correction: PcdPeim TE raw section offsets and GUID evidence — 2026-12-29
+
+The preceding subsection "PcdPeim TE section raw-offset correction" is **incorrect** and is superseded by this correction. The TE section headers supplied by the user show that the section PointerToRawData fields already identify the corresponding offsets in this extracted TE file:
+- .text: VirtualAddress 0x220, PointerToRawData 0x220, SizeOfRawData 0x14E0.
+- .data: VirtualAddress 0x1700, PointerToRawData 0x1700, SizeOfRawData 0x240.
+Therefore, for these sections, file offset equals RVA. Do not subtract or add 0x180 when translating these section addresses. The previous claimed .data raw offset 0x1580 and all GUID candidates derived from raw offset 0x15C0/0x15E0/0x15F0 are invalid.
+
+The user's latest raw-byte verification used the original TE image with SHA-256
+a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d:
+`xxd -g 1 -s 0x1580 -l 0x240 "$PEIM"`
+It confirms:
+- Raw 0x15C0 contains bytes that belong to the .text raw range, not .data.
+- Raw 0x1700 is the beginning of .data and contains the observed initialized header/metadata.
+- Raw 0x1740, 0x1760, and 0x1770 each contain 16 zero bytes in the .data section.
+Thus the on-disk values at those three locations are zero-filled placeholders/data slots. They are **not** statically encoded GUIDs in this image. Runtime initialization or relocation may populate them, but no such initialization has yet been demonstrated.
+
+**Withdrawn claims:**
+- RVA 0x1740 is GUID A1AFF049-FDEB-442A-B320-13AB4CB72BBC.
+- RVA 0x1760 is GUID EA296D92-0B69-423C-8C33-B4E0A912684F.
+- RVA 0x1770 is GUID 569B3ADA-24AE-8D4C-EAF0-3B7558AE5058.
+- Raw offset 0x1580 corresponds to .data RVA 0x1700.
+- Any code/data RVA translation by +/-0x180 for these section headers.
+
+**Still supported:** static code references use addresses 0x1740, 0x1760, and 0x1770 as pointer operands in PcdPeim routines (subject to validating the archived disassembly's address convention against the raw .text bytes). The effective runtime contents of those slots and the producer/initializer remain unknown.
+
+**Address-convention caution:** The archived object disassembly and user-generated `objdump -b binary` excerpts have shown inconsistent instruction boundaries at some addresses. The TE section header fields above establish the section file-offset/RVA mapping, but they do not by themselves establish that every address label in the archived disassembly was generated with the correct section VMA. For further analysis, compare raw instruction bytes at the corresponding .text offsets against the archived disassembly before assigning function boundaries or translating call sites. Do not rely on the previous +/-0x180 address table.

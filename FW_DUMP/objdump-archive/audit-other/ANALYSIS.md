@@ -3918,3 +3918,44 @@ These locations are within the 32-byte Windows x64 caller-provided shadow/home s
 Evidence labels:
 - **Confirmed (static):** `0x51C -> 0x8A8 -> 0x718`; `0x540` is a separate ExitBootServices callback; the request/count addresses alias the caller-provided home space of the `0x718` call; no direct caller store initializes the second DWORD; `0x718` does not initialize it before transmitting eight bytes.
 - **Unknown:** runtime contents of the second DWORD and whether a hardware/firmware-specific convention expects it to be pre-existing; meaning of the request and its second DWORD. No runtime leak or security impact is established.
+
+
+### FSP HECI selector-7 follow-up: platform-specific PCH reset path (2026-12-29)
+
+The `0x718` routine's post-transfer branch has now been traced through its full `0x839..0x89C` tail.
+
+#### Branch condition and optional protocol callback
+
+- After a successful `0x1D04` transfer, `0x718` loads the second DWORD of its eight-byte source buffer into `ESI` at `0x7B6).
+- At `0x839`, it compares this value with `1`. If it is not equal, it skips the reset path and returns zero at `0x89A`.
+- If it equals `1`, it calls Boot Services `LocateProtocol` (SystemTable Boot Services slot `+0x140`) using GUID bytes at image address `0x2130`, decoded as `B42B8D12-2ACB-499A-A920-DD5BE6CF09B1`.
+- If `LocateProtocol` succeeds, it loads the returned interface and invokes its method at interface offset `+0x18`. The method's return value is not tested before proceeding. The protocol's identity and method semantics remain unknown.
+
+#### ResetData construction
+
+- At `0x864..0x875`, the code copies 16 bytes from image address `0x2110` to stack address `[RBP+0x23]`.
+- The 16-byte value at `0x2110` decodes as GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+- At `0x87A`, helper `0xFF0` constructs the UTF-16 string `PCH_RESET` including its terminating NUL at `[RBP+0x0F]). The helper uses the constant at `0x21C0`; it writes the first UTF-16 code unit `P` and copies the remainder beginning at the next code unit.
+- The ResetData pointer passed later is `[RBP+0x0F]`. Therefore the exact 0x24-byte buffer layout is:
+  - bytes `0x00..0x13`: UTF-16 `PCH_RESET\0` (20 bytes);
+  - bytes `0x14..0x23`: GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40` (16 bytes).
+- This records the actual in-memory order; do not silently reorder it to match an assumed external structure definition.
+
+#### ResetSystem call
+
+At `0x883..0x897`, the code loads the Runtime Services pointer and calls slot `+0x68`, which is `EFI_RUNTIME_SERVICES.ResetSystem`, with:
+- `ResetType = 3` (`EfiResetPlatformSpecific`);
+- `ResetStatus = 0` (`EFI_SUCCESS`);
+- `DataSize = 0x24` (36 bytes);
+- `ResetData = &stack_buffer[0]`, where the buffer begins with UTF-16 `PCH_RESET\0` and is followed by the GUID above.
+
+**Correction to the immediately preceding chat interpretation:** `0x24` is the ResetData byte count, not ResetStatus. The status argument is explicitly zeroed at `0x88E`.
+
+#### Evidence and limits
+
+- **Confirmed (static):** the second request DWORD is tested against 1; the true branch optionally locates protocol GUID `B42B8D12-2ACB-499A-A920-DD5BE6CF09B1` and calls interface method `+0x18` if found; it constructs the exact 36-byte ResetData buffer described above; it calls `ResetSystem(EfiResetPlatformSpecific, EFI_SUCCESS, 0x24, ResetData)`.
+- **Confirmed (static):** the GUID at `0x2110` is placed after the UTF-16 `PCH_RESET` string in the buffer passed to ResetSystem.
+- **Unknown:** semantic identity of both GUIDs, meaning of the optional protocol method, intended platform reset subtype, and whether this path executes at runtime.
+- **Not established:** that this reset is specifically a PCH reset merely because the data string says `PCH_RESET`. The label is observed; the actual platform-specific reset implementation is not in this call site.
+
+This supersedes any prior interpretation that described `0x24` as ResetStatus or described the reset payload as GUID-first.

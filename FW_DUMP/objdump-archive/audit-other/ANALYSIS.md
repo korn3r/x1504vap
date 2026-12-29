@@ -3975,3 +3975,58 @@ Archive evidence:
 This is evidence that the GUID identifies a protocol consumed by at least two firmware components. It does **not** establish the protocol's name or the meaning of either method. The `WdtAppDxe` image name alone is not sufficient to label the GUID as a watchdog protocol.
 
 The other GUID at FSP image address `0x2110` (`9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`) was not found by the repository's indexed text search. Its semantic identity remains unknown.
+
+
+### Provider identified: WdtDxe installs the FSP reset-path protocol (2026-12-29)
+
+The provider for GUID `B42B8D12-2ACB-499A-A920-DD5BE6CF09B1` is now identified in the main firmware volume.
+
+#### WdtDxe image identity
+
+- Embedded PE image: `WdtDxe`.
+- SHA-256: `b57b1e28c976c1592e915638cf980e34788674f85c93371584b98f9a88493d3e`.
+- Archive object: `FW_DUMP/objdump-archive/objects/b57b1e28c976c1592e915638cf980e34788674f85c93371584b98f9a88493d3e/`.
+- Source: `08 -- FV_MAIN_WRAPPER.dump/.../46 WdtDxe/1 PE32 image section/body.bin`.
+
+#### Protocol installation
+
+In WdtDxe function `0x468`:
+- At `0x4F1..0x507`, the code prepares and calls Boot Services slot `+0x80` (`InstallProtocolInterface`).
+- The GUID pointer is `0x7B0`; its bytes decode to `B42B8D12-2ACB-499A-A920-DD5BE6CF09B1`.
+- The interface pointer is `0x7C0`.
+- The install call uses interface type `0` (`EFI_NATIVE_INTERFACE`).
+- The call's output handle is stored at local `[RSP+0x50]`.
+
+This is direct static evidence that WdtDxe installs the exact protocol GUID consumed by HeciInitDxeFsp and WdtAppDxe. WdtDxe is therefore the identified provider, not merely a name-based candidate.
+
+#### Interface method table
+
+The data at `0x7C0` is a six-entry function-pointer table:
+
+| Interface offset | Function | Observed operation |
+|---:|---:|---|
+| `+0x00` | `0x660` | Programs port `0x1854`; includes bounds check on input value |
+| `+0x08` | `0x6EC` | Reads bit 23 of port `0x1854` |
+| `+0x10` | `0x6DC` | Clears selected bits in port `0x1854` |
+| `+0x18` | `0x64C` | Reads port `0x1854`, masks with `0xFF7FBFFF`, sets bit 21, writes the value back |
+| `+0x20` | `0x6F8` | Tests whether any bits selected by `0x003F0000` are set in port `0x1854` |
+| `+0x28` | `0x708` | Returns bit 14 of port `0x1854` |
+
+The critical FSP call at HeciInitDxeFsp `0x861` invokes interface method `+0x18`; therefore it resolves to WdtDxe function `0x64C`. The WdtAppDxe consumer calls methods `+0x20` and `+0x28`, matching WdtDxe functions `0x6F8` and `0x708`.
+
+#### Reset-path implication
+
+The HeciInitDxeFsp branch for second request DWORD equal to 1:
+1. locates the WdtDxe-installed protocol;
+2. invokes method `+0x18`, which performs the observed bit-21 update at I/O port `0x1854`;
+3. builds ResetData containing UTF-16 `PCH_RESET\0` followed by GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`;
+4. calls `ResetSystem(EfiResetPlatformSpecific, EFI_SUCCESS, 0x24, ResetData)`.
+
+This establishes the software call chain and the exact port operation immediately preceding the platform-specific reset request. It does **not** establish the chipset register's documented name, bit-21 semantics, or the implementation's actual reset behavior. The string `PCH_RESET` is observed payload data, not proof that the hardware action is exclusively a PCH reset.
+
+Evidence:
+- **Confirmed (static):** WdtDxe installs GUID `B42B8D12-2ACB-499A-A920-DD5BE6CF09B1` with the six-entry interface at `0x7C0`; interface `+0x18` maps to `0x64C`; `0x64C` updates bit 21 at I/O port `0x1854`; FSP calls that method before `ResetSystem`.
+- **Observed (static):** WdtAppDxe calls interface offsets `+0x20` and `+0x28`, which map to WdtDxe functions `0x6F8` and `0x708`.
+- **Unknown:** semantic name of this vendor protocol, meaning of port `0x1854` bit 21, meaning of the second ResetData GUID, and runtime execution of this branch.
+
+This supersedes the earlier status of the GUID provider as unknown.

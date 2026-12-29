@@ -7437,3 +7437,36 @@ their parser/consumer.
 The record-79 / Linux-xHCI BDF correlation remains valid, but these
 function-specific payload differences alone do not prove that the payload
 identifies xHCI or that Uhcd consumes record 79.
+
+
+### PCIDATA global scan for the byte pair 78 DC — 2026-12-29
+
+The user scanned all 132 fixed-stride records for occurrences of byte pair
+`78 DC`. The pair is widespread and is not specific to Device 0x14 or to
+record 79. It appears in multiple record families, including PEG/graphics
+records, PCIe root-port records, LPC/chipset records, I2C/serial-related
+records, Device 0x16 functions, and many entries whose B/D/F bytes are
+`00:00.FF`.
+
+Observed offsets are commonly `+0x1E`, `+0x21`, `+0x24`, and `+0x27`,
+with a three-byte spacing. Some records contain only a subset of these
+positions. In the Device 0x14 family specifically:
+- index 79: pair at `+0x1E`, `+0x21`, and `+0x24`;
+- index 80: pair at `+0x21`;
+- index 81: no pair in the record;
+- index 82: pair at `+0x1E`.
+
+**Observed:** `78 DC` is a recurring byte sequence across unrelated B/D/F
+record families and cannot be treated as an xHCI-specific identifier.
+The repeated three-byte spacing suggests a repeated-field or array layout,
+but the data alone does not establish element type or semantics.
+
+**Unknown:** whether these occurrences are values, offsets, identifiers,
+resource descriptors, or parts of another packed structure. No meaning is
+assigned to `78 DC` pending identification of code that reads the relevant
+record offsets.
+
+This weakens the earlier idea that record 79's `78 DC` sequence by itself
+could identify the xHCI function. The independent BDF correlation remains:
+record 79 encodes `00:14.0`, matching the user's Linux xHCI observation
+(`8086:51ED`).

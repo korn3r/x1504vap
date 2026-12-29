@@ -4629,3 +4629,16 @@ Full disassemblies were added under `touchpad/f4ccbfb7-wrapper-analysis-2026-12-
 **Conclusion:** neither ModuleToInt wrapper is currently confirmed as the installer/provider of protocol F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191. Both provide further examples of firmware components locating and consuming this protocol. The provider and the implementation of the AMTLockUsbKBD service object's method +0xE0 remain unidentified.
 
 Next candidate: inspect AsusSmmService (raw hits 0x1480 and 0x14E8), checking section mapping, direct code references, and InstallProtocolInterface / InstallMultipleProtocolInterfaces callsites before assigning provider status.
+
+
+
+### AsusSmmService: both F4CCBFB7 occurrences are used as lookup GUIDs (2026-12-29)
+
+Full dump: `touchpad/asussmmservice-f4ccbfb7-analysis-2026-12-29.txt`. Source PE SHA-256: `c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9`. The PE32+ `.data` section has RVA 0x2000 and raw offset 0x1400, so raw offsets 0x1480 and 0x14E8 map to RVAs 0x2080 and 0x20E8 respectively. Both contain the exact F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191 GUID.
+
+- RVA 0x2080 is passed as the GUID argument to a Boot Services `LocateProtocol` call at 0x13EB (service slot +0x140), and again at 0x1534.
+- RVA 0x20E8 is passed at 0x181A to an indirect call through `[R9+0x140]`. The base object differs from the Boot Services pointer used in the earlier calls; classify only as an interface/service method at offset +0x140 until its base object is identified.
+
+**Confirmed:** AsusSmmService consumes the F4CCBFB7 protocol via at least the 0x2080 lookup; it also passes the duplicate GUID at 0x20E8 to another +0x140 method. **Not confirmed:** protocol installation, provider implementation, or any connection to the AMTLockUsbKBD method +0xE0 event registration. The two GUID occurrences are data, not evidence of provider status.
+
+Next candidate: inspect SmmWifiToolDriver (raw hit 0x3EC60) with section mapping and xrefs. Treat GUID byte hits as candidates only; require an installation callsite or a constructed interface/method table to establish a provider.

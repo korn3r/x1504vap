@@ -183,3 +183,42 @@ Disassemble the two distinct images and trace references to the GUID data:
 2. `FV_FSP_M / PeiCore`, SHA-256 `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`, hit `0x5400`.
 
 For each, determine whether the GUID address is passed to PEI Services `LocatePpi`, `InstallPpi`, or another helper; then trace the associated interface methods and their call sites. Do not infer provider/consumer role from module name or GUID presence alone.
+
+## PeiCore direct LocatePpi call for EFI_PEI_DECOMPRESS_PPI
+
+Input: user-provided disassembly output for the extracted PeiCore TE image, generated from PeiCore-text.bin with .text VMA 0xFFB30D9C.
+
+The GUID is stored at VMA 0xFFB360FC. The executable reference is at 0xFFB31D0D:
+
+```asm
+FFB31D04:  lea eax,[esp+0x34]
+FFB31D08:  xor edx,edx
+FFB31D0A:  push eax
+FFB31D0B:  push 0
+FFB31D0D:  mov ecx,0xFFB360FC
+FFB31D12:  call 0xFFB34D75
+FFB31D17:  pop ecx
+FFB31D18:  pop ecx
+FFB31D19:  test eax,eax
+FFB31D1B:  js 0xFFB31DF6
+```
+
+The callee at 0xFFB34D75 obtains a service-table pointer through an IDTR-based lookup, then dispatches indirectly through a function pointer at table offset +0x20. It forwards five arguments: the table pointer, GUID (ECX), instance (EDX), and the two stack arguments. At this call site those values are:
+- GUID = EFI_PEI_DECOMPRESS_PPI (1A36E4E7-FAB6-476A-8E75-695A0576FDD7);
+- Instance = 0;
+- Descriptor = NULL;
+- output PPI pointer = address [ESP+0x34] computed before the pushes.
+
+The five-argument dispatch signature and argument order match LocatePpi(PeiServices, Guid, Instance, Descriptor, Ppi). The private dispatch base used by this wrapper is biased by 0x10 relative to the standard PEI Services table layout: its +0x20 slot corresponds to standard LocatePpi at +0x10. Adjacent wrappers support this mapping: dispatch at +0x1C has three arguments (matching ReInstallPpi), and dispatch at +0x24 has one argument (matching NotifyPpi). The SIDT-based pointer recovery and exact internal table representation remain implementation-specific; the standard service mapping is based on the slot bias and matching call signatures.
+
+After the helper returns, EAX is tested as an EFI status; a negative status branches to the error path. On success, the caller obtains the returned interface pointer and invokes its first method through call DWORD PTR [eax] at 0xFFB31D31. This is direct static evidence that this PeiCore code locates and then invokes the EFI_PEI_DECOMPRESS_PPI interface while processing a section whose compression type byte was checked as 0x01 immediately before the lookup.
+
+### Evidence assessment
+
+- **Confirmed:** PeiCore passes the EFI_PEI_DECOMPRESS_PPI GUID, instance zero, a NULL descriptor, and an output-interface pointer through a helper whose dispatch signature and biased slot map to PEI Services LocatePpi.
+- **Confirmed:** on successful lookup, the caller invokes the first function pointer in the returned PPI interface.
+- **Strongly supported:** this is the PEI decompression path for EFI compression sections (type 0x01), rather than a coincidental GUID reference.
+- **Not established:** runtime success of this lookup on a particular boot, the identity of the installed PPI provider, or which compressed payloads reach this code during that boot.
+- **Not established:** the semantics of the PPI's first interface method beyond the observed indirect invocation; map the interface layout against the PI specification and trace its arguments before assigning a method name.
+
+The earlier GUID-scan conclusion that no executable reference or PEI PPI lookup had yet been established is superseded by this direct xref and call trace.

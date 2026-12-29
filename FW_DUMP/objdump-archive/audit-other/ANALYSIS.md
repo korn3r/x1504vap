@@ -6338,3 +6338,45 @@ Further decoding of callback `0x26CC` at RVA `0x27E3`–`0x2882`:
 **Confirmed:** this callback enumerates all handles exposing the protocol GUID at RVA `0xEA70` and attempts to disconnect each with NULL controller and driver-image arguments.
 
 **Next identification target:** decode the 16 bytes at RVA `0xEA70` from the Uhcd PE image and search for that GUID across extracted firmware images. A GUID byte occurrence alone is not provider proof; inspect InstallProtocolInterface/InstallMultipleProtocolInterfaces and LocateProtocol/LocateHandleBuffer callsites to classify providers and consumers.
+
+
+### Uhcd: identify GUID 0xEA70 as EFI_USB2_HC_PROTOCOL and confirm provider installation (2026-12-29)
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+Full disassembly: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`.
+Section map: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-sections-2026-12-29.txt`.
+
+#### GUID bytes and identity
+
+- The target address `0xEA70` lies in the image `.data` section (VMA and file offset both begin at `0xE9C0`).
+- Bytes at file offset/RVA `0xEA70`: `26 52 74 3E 18 98 B6 45 A2 AC D7 CD 0E 8B A2 BC`.
+- EFI GUID decoding: `3E745226-9818-45B6-A2AC-D7CD0E8BA2BC`.
+- This is `EFI_USB2_HC_PROTOCOL_GUID` (TianoCore EDK2 `Usb2HostController.h`), not `EFI_USB_HC_PROTOCOL_GUID`. The protocol exposes USB 2.0 host-controller operations and root-hub abstraction.
+
+#### Uhcd is a provider of EFI_USB2_HC_PROTOCOL
+
+- At RVA `0x6018`, Uhcd loads GUID `0xEA70` into RDX, a pointer to a handle output slot into RCX (`RBP+0x38`), zero into R8 (InterfaceType), and an interface pointer into R9 (`[RBP-0x10]+0x70`).
+- It calls Boot Services slot `+0x80`, `InstallProtocolInterface`.
+- The same function first installs another protocol on the same handle at `0x6003`, then installs EFI_USB2_HC_PROTOCOL at `0x6018`.
+- This is direct static provider evidence: Uhcd installs an EFI_USB2_HC_PROTOCOL interface. It is stronger than the earlier raw-GUID/consumer-only classification.
+
+#### EventGroup callback 0x26CC enumerates and disconnects USB2 host-controller handles
+
+- At `0x27FA`, callback `0x26CC` calls Boot Services slot `+0x138`, `LocateHandleBuffer`, with SearchType `2` (ByProtocol), GUID `0xEA70`, SearchKey=NULL, and local output slots for handle count and handle array.
+- It iterates the returned handles. At `0x2846`–`0x284A`, RCX is each handle, RDX=0, R8=0, and it calls Boot Services slot `+0x110`, `DisconnectController`. Thus it requests disconnection of all drivers (NULL DriverImageHandle) and all child controllers (NULL ChildHandle) for each handle implementing EFI_USB2_HC_PROTOCOL.
+- The handle array is freed through Boot Services slot `+0x48`, `FreePool`, at `0x2865`.
+- This sequence is inside the callback registered for ASUS EventGroup GUID `2A571201-4966-47F6-8B86-F31E41F32F10` at `0x1C23`, with callback RVA `0x26CC`.
+- **Confirmed:** the ASUS EventGroup callback enumerates all EFI_USB2_HC_PROTOCOL handles and requests their disconnection. Uhcd also installs that protocol itself.
+- **Not established:** whether the callback later reconnects controllers; which controller handles are present at runtime; whether this callback is invoked during the MyASUS touchpad toggle; or whether the USB2 HC teardown affects the internal I2C HID touchpad.
+
+#### Additional protocol lifecycle references
+
+- At `0x2378`, Uhcd calls OpenProtocol slot `+0x118` for GUID `0xEA70`, using attributes `2` (GET_PROTOCOL).
+- At `0x23EE`, Uhcd calls UninstallMultipleProtocolInterfaces slot `+0x150` with GUID `0xEA70` as one of the protocol/interface pairs, together with a second GUID at `0xE9F0`. This is a separate teardown/reconfiguration path; it is not the ASUS EventGroup callback's SignalEvent path.
+- Additional OpenProtocol/CloseProtocol references to GUID `0xEA70` occur at `0x6018`, `0x8601`, `0x88EC`, `0x8EEF`, `0x91A0`, `0x91DC`, `0x9324`, and `0x943F`; their individual lifecycle roles require separate call-context analysis.
+
+#### Correction to earlier SetMem interpretation
+
+- At `0x23BE`, Boot Services slot `+0x168` is SetMem. The arguments are RCX=global buffer `0x103E8`, RDX=`0x1F` (size), R8=0 (fill byte). Therefore this zeroes `0x1F` bytes at `0x103E8`; it does not call SetMem with a zero length.
+
+**Assessment:** Uhcd's ASUS EventGroup callback is statically tied to USB2 host-controller teardown. This is a concrete controller-level side effect of the event group, but it does not yet identify the component that signals the ASUS EventGroup handle or prove a touchpad-specific effect.

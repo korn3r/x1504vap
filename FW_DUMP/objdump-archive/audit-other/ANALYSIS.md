@@ -4401,3 +4401,62 @@ The uploaded complete disassemblies for `HeciInit` and `AmtWrapperDxe` were chec
 - HeciInit is now a confirmed additional ASUS EventGroup registrant and callback consumer.
 - Its observed `SignalEvent` callsites signal handles associated with other event creation paths/groups; neither is the target ASUS EventGroup.
 - The component that actually signals an event handle belonging to the ASUS EventGroup remains unidentified. Static membership/registration alone does not establish the signal source or runtime callback ordering.
+
+
+
+### ASUS EventGroup: all-PE/TE GUID scan and additional DXE registrations (2026-12-29)
+
+A scan of the PE/TE image manifest for EFI byte representation of ASUS EventGroup GUID `2A571201-4966-47F6-8B86-F31E41F32F10` completed successfully.
+
+- Scan result: `touchpad/asus-eventgroup-pe-te-scan-2026-12-29.jsonl`.
+- 544 PE/TE entries were processed; all have status `ok`.
+- 31 entries contain at least one raw GUID-byte hit. A raw hit is only a candidate: it does not by itself prove a `CreateEventEx` registration.
+- The scan is reproducible with `touchpad/tools/scan-all-pe-te-guid.py` and the firmware extraction manifest.
+
+**Additional confirmed static EventGroup registrations**
+
+The following images pass the target GUID pointer as the EventGroup argument to Boot Services `CreateEventEx` (slot `+0x170`). The offsets below are image RVAs as printed by the disassembler.
+
+| Image | Target GUID RVA | CreateEventEx RVA | Callback RVA | Event type |
+|---|---:|---:|---:|---:|
+| `Bds` | `0x144E8` | `0x242D` | `0x2370` | `0x200` |
+| `CpuInitDxe` | `0x18E0` | `0xF74` | `0x4D0` | `0x200` |
+| `PchInitDxeTgl` | `0x4870` | `0x8D9` | `0x994` | `0x200` |
+| `AmiTcgPlatformDxe` | `0x5540` | `0x4CB2` | `0x1700` | `0x200` |
+| `Thc` | `0x37F0` | `0x9FB` | `0x5CC` | caller-supplied in ECX |
+| `Nvme` | `0x73D0` | `0x4ADB` | `0x4660` | caller-supplied in EDI |
+| `QuickSpi` | `0x4550` | `0xB1D` | `0x688` | caller-supplied in EDI |
+| `IntelVTdDxe` | `0x3F60` | `0x159E` | `0x1448` | `0x200` |
+
+The GUID offsets are supported by the successful raw-byte scan and the corresponding RIP-relative address loads in the call setup. The event type for the three caller-supplied cases is not assumed to be `0x200`; the static callsites pass a register value.
+
+These are additional members beyond the already confirmed registrations in `WdtDxe`, `SaInitDxeFsp`, and FSP-S `HeciInit`. The main ASUS wrapper's target-group registration is in the enclosing wrapper image rather than one of these nested PE/TE entries.
+
+**SignalEvent provenance checks in the newly examined images**
+
+- `Bds`: target-group registration is at `0x242D`. The `SignalEvent` at `0xD9A` uses handle `[rsp+0x48]`, returned by a different `CreateEventEx` at `0xD83` with GUID pointer `0x14570`. Another signal at `0x179E` uses the handle returned by a different `CreateEventEx` at `0x1787`. Neither handle is the target-group handle.
+- `CpuInitDxe`: its observed `SignalEvent` at `0xE4F` uses `[rbp+0x18]`; it occurs before the target-group `CreateEventEx` at `0xF74`, so it cannot be a signal of the handle returned by that later call.
+- `PchInitDxeTgl`: the observed `SignalEvent` at `0x82D` uses `[rsp+0x68]` and precedes target-group registration at `0x8D9); it is not the handle returned by that later call.
+- `AmiTcgPlatformDxe`: an observed `SignalEvent` at `0xC15` is not shown to use the target-group handle; the target-group registration occurs at `0x4CB2`.
+- `Thc`: target-group registration is at `0x9FB`. The observed `SignalEvent` at `0x23F6` uses an object field `[rbx+0x20470]`; the module separately creates an ordinary event with `CreateEvent` at `0x2D6F`. No provenance ties the signal handle to the target-group registration.
+- `Nvme`: the inspected complete disassembly has no direct Boot Services `SignalEvent` callsite. It does contain several independent `CreateEventEx` callsites; the target-group one is at `0x4ADB`.
+- `QuickSpi`: the observed `SignalEvent` at `0x2333` uses object field `[rbx+0x20430]`; the module separately creates an ordinary event with `CreateEvent` at `0x2D5B`. No provenance ties this signal handle to the target-group registration at `0xB1D`.
+- `IntelVTdDxe`: the observed `SignalEvent` calls at `0x1516` and `0x1525` occur before target-group registration at `0x159E` and use other local event handles. They do not signal the handle returned by the target-group call.
+
+**Updated conclusion**
+
+The set of statically confirmed target EventGroup registrants now includes at least:
+- Main ASUS wrapper
+- `WdtDxe`
+- `SaInitDxeFsp`
+- FSP-S `HeciInit`
+- `Bds`
+- `CpuInitDxe`
+- `PchInitDxeTgl`
+- `AmiTcgPlatformDxe`
+- `Thc`
+- `Nvme`
+- `QuickSpi`
+- `IntelVTdDxe`
+
+The additional registrations broaden the callback membership substantially, but none of the newly traced `SignalEvent` callsites is proven to signal a handle created for this ASUS EventGroup. The component that signals the target-group handle remains unidentified. Static registration does not establish that a callback ran, the event's runtime signaling time, or callback execution order.

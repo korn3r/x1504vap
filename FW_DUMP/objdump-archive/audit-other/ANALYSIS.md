@@ -827,3 +827,64 @@ The two calls to `0x4B93FC` in `0x4B9210` are consistent with an initial lookup 
 **Observed:** a type-4 VendorTable record is searched by comparing its 16-byte value at offsets `+8` and `+0x10` with GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`.
 
 **Unknown:** the record's formal schema and semantic meaning, whether a matching record is present at runtime, and the precise effect of the port-I/O fallback.
+
+### Firmware-wide search for the ConfigurationTable GUID — 2026-12-29
+
+The user's recursive scan searched the extracted firmware tree for the raw
+16-byte representation, ASCII GUID text, and UTF-16LE GUID text of
+`7739F24C-93D7-11D4-9A3A-0090273FC14D`. The pasted output reports raw-byte
+matches; no ASCII or UTF-16LE matches are shown.
+
+Representative raw-byte hits include:
+
+- `08 -- FV_MAIN_WRAPPER` at offset `0x4A95CC`, and its extracted
+  `body.bin` at the same offset.
+- The nested `PlatformServiceRecord/body.bin` under the main wrapper's
+  firmware-volume image, at offset `0x393C`.
+- The nested `PsrSetup/body.bin` under the same volume, at offset
+  `0x5498`.
+- `SaInitDxeFsp` and `HeciInitDxeFsp` payloads in both
+  `FV_FSP_S_BACKUP` and `FV_FSP_S`; for example, the SaInit compressed
+  payload has a hit at `0x10D4` and its extracted PE32 image at
+  `0x10D0`.
+- Multiple components under `FV_NETWORK_WRAPPER`, including
+  `RamDiskDxe`, `HttpBootDxe`, `TlsAuthConfigDxe`, `TlsDxe`,
+  `SupplicantDriver`, and `FmacDriver`.
+- Several nested components under `FV_APP_REGION`, including
+  `DxeWifiManager`, `SmmWifiToolDriver`, and `AsusCloudRecovery`.
+
+The scan output also contains many hits in parent/container payloads and
+their extracted child representations. These are not independent occurrences:
+the same bytes can appear in a compressed volume, its decompressed image,
+and an extracted PE32 section. The listing is therefore evidence of
+cross-component presence, not a count of independent consumers.
+
+**Observed:** the ConfigurationTable GUID is present in the main wrapper,
+in PSR-labelled components (`PlatformServiceRecord` and `PsrSetup`),
+in FSP-S initialization payloads, and in multiple network-related firmware
+components. This broadens the likely provenance of the ConfigurationTable
+entry beyond the policy-protocol consumer alone.
+
+**Inferred (lead only):** the PSR-labelled components are high-priority
+candidates for identifying the table producer or its record schema. The
+network-related hits may indicate consumers or shared embedded data, but
+the raw GUID match alone does not distinguish producer from consumer or
+data-copy inclusion.
+
+**Unknown:** which module calls `InstallConfigurationTable` (or otherwise
+publishes the matching entry), whether all hits are live code/data rather
+than copied or embedded payloads, and the semantic meaning of the
+VendorTable records. The scan did not search for indirect construction,
+relocated GUIDs, or publication calls without a literal GUID.
+
+### Next static checks
+
+1. Inspect the GUID hit in `PlatformServiceRecord/body.bin` and
+   `PsrSetup/body.bin` in context; identify whether it lies in code,
+   a GUID table, or a data structure, then trace references to it.
+2. Check the FSP-S and network-wrapper hits in their enclosing PE images
+   before classifying them as consumers.
+3. Search candidate producer modules for calls through the UEFI Boot
+   Services `InstallConfigurationTable` entry and map the GUID and
+   VendorTable arguments at those call sites. A literal GUID hit by itself
+   is not proof of publication.

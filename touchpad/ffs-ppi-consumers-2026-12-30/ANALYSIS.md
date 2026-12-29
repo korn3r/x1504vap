@@ -502,3 +502,51 @@ Evidence assessment:
 
 The earlier sections describing `50083072-AF26-70B0-47F8-B64BAAB9CDE8`
 as the LocatePpi GUID are superseded by this correction.
+
+
+## IntelVTdDmarPei interface layout matches RstVmdPeim's five indirect-call slots
+
+The primary IntelVTdDmarPei TE image was inspected directly. Source:
+`14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/16 IntelVTdDmarPei/1 TE image section/body.bin`
+SHA256:
+`ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848`.
+
+TE metadata maps the `.data` section to VA `0xFFCA9010`, with file offset
+`0x1B60`. Therefore interface VA `0xFFCA9080` maps to file offset
+`0x1BD0`. The bytes at that location decode as:
+
+- `+0x00`: `0x00010000`
+- `+0x04`: `0x00000000`
+- `+0x08`: `0xFFCA75B2`
+- `+0x0C`: `0xFFCA75CE`
+- `+0x10`: `0xFFCA767F`
+- `+0x14`: `0xFFCA76E7`
+- `+0x18`: `0xFFCA7728`
+- `+0x1C`: `0x00000000`
+
+This is a two-DWORD prefix followed by five non-NULL function pointers.
+RstVmdPeim's observed indirect calls use exactly the five offsets
+`+0x08`, `+0x0C`, `+0x10`, `+0x14`, and `+0x18`.
+The matching PPI GUID and matching five-slot interface layout strongly
+support IntelVTdDmarPei as the provider of the interface located by
+RstVmdPeim.
+
+Important qualification: this layout is not the standard
+`EFI_PEI_FIRMWARE_VOLUME_PPI` layout at offset zero. The two-DWORD prefix
+must be understood before assigning standard PI method names or asserting
+that this is the standard FV PPI. The five function targets must be
+disassembled and their argument/return semantics compared with the
+RstVmdPeim call sites.
+
+Evidence update:
+- **Confirmed:** IntelVTdDmarPei's InstallPpi descriptor names the exact
+  GUID passed by RstVmdPeim and points to `0xFFCA9080`.
+- **Confirmed:** the interface at `0xFFCA9080` contains five function
+  pointers at the exact five offsets used by RstVmdPeim.
+- **Strongly supported:** IntelVTdDmarPei publishes the PPI consumed by
+  RstVmdPeim.
+- **Unknown:** semantics of the two prefix DWORDs and the five methods;
+  whether this is an FV-PPI-compatible private wrapper or another
+  interface with similar operations.
+- **Not established:** runtime PPI installation and successful lookup on
+  a particular boot.

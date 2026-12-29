@@ -1,0 +1,19 @@
+AMTLockUsbKBD — complete static analysis dump
+Date: 2026-12-29
+Source: 
+
+========== SHA256 ==========
+sha256sum: '': Нет такого файла или каталога
+
+========== PE HEADERS AND SECTIONS ==========
+objdump: «»: Нет такого файла
+
+========== SECTION TABLE ==========
+objdump: «»: Нет такого файла
+
+========== COMPLETE .data ==========
+objdump: «»: Нет такого файла
+objdump: раздел «.data» передан в параметре -j, но не найден во входных файлах
+
+========== COMPLETE DISASSEMBLY ==========
+objdump: «»: Нет такого файла

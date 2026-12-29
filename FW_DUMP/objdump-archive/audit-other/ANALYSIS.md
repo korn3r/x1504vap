@@ -3035,3 +3035,54 @@ The latest disassembly resolves the GUID at 0x5C20 and shows how helper
 - The device-path instance at 0x5C08 is a separate argument to
   InstallMultipleProtocolInterfaces; it must not be mistaken for the HII
   package-list pointer.
+
+
+#### Full PlatformServiceRecord disassembly added and cross-checked — 2026-12-29
+
+Full disassembly is available at:
+`touchpad/PlatformServiceRecord-full-disassembly-2026-12-29.txt`
+- Git blob SHA: `1426ecfea277920bc55d4633afce48f3fb9de774`.
+- Source PE image SHA-256: `853d859e383cddbb6db4d7c60abbe93ecb33b82579df40fa1f7cad74485b9d59`.
+- The file contains PE headers and the complete `.text` disassembly, including helpers and the main routines. This enables cross-module analysis without requesting additional pasted excerpts.
+
+**Cross-check of the PSR payload interface**
+- PlatformServiceRecord function 0x36DC performs LocateProtocol on GUID
+  `3C7BC880-41F8-4869-AEFC-870A3ED28299`, then calls interface +0x40
+  and +0x00. This agrees with the HeciInitDxeFsp producer already identified.
+- At 0x908, a second independent consumer locates the same GUID, calls
+  +0x40, then sends command byte 0x14 through +0x00. The +0x40 result must
+  be EFI_SUCCESS and a zero DWORD; the +0x00 response DWORD is also checked
+  for zero. Failure paths return EFI_UNSUPPORTED or EFI_NOT_FOUND.
+- The large 0x0A request in 0x36DC has 20 generated request bytes and
+  capacity 0x188C. On success it checks the DWORD at response offset +4
+  and copies 0x1884 bytes beginning at +8 into the cache. This is a
+  consumer-side confirmation of the HeciInit interface contract at the
+  call boundary; the internal meanings of the response prefix remain unknown.
+
+**VendorTable record and payload cache**
+- Entry point code at 0x438 calls 0x35C4 to obtain the VendorTable from
+  ConfigurationTable GUID `7739F24C-93D7-11D4-9A3A-0090273FC14D`,
+  then calls 0x3630 with the Type-4 record GUID at 0x39B0
+  (`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`).
+- Function 0x3630 scans VendorTable records and compares Type 4 record
+  GUID fields against its caller-supplied GUID. The record is a gate/
+  prerequisite in the entry path; the disassembly alone does not establish
+  that it contains the 0x1884-byte payload.
+- Function 0x520 is a getter/cache routine: it requires a non-NULL output
+  buffer and exact requested length 0x1884. If the cache global at 0x54B0
+  is empty, it waits/checks the HECI state, allocates a 0x1884-byte buffer,
+  and invokes 0x36DC to populate it. It then copies cached bytes to the
+  caller's buffer. This establishes the role of 0x36DC as the cache fill
+  source for the fixed-size 0x1884-byte PSR data.
+- The status/event HII export routine at 0x614 is a separate consumer of
+  filesystem/device-path services and uses the cached payload; it is not
+  the source acquisition routine.
+
+**Utility helper correction from complete disassembly**
+- PlatformServiceRecord helper 0x280 is a memmove-style byte copy (handles
+  overlapping ranges and restores DF with CLD).
+- Helper 0x2C0 zeroes a caller-supplied buffer (memset to zero).
+- Helper 0x2E0 is only a PAUSE instruction followed by RET; it is a spin/
+  polling delay helper, not a byte-string comparison routine.
+- This module-specific helper mapping must not be conflated with similarly
+  numbered helpers in PsrSetup, which is a separate PE image.

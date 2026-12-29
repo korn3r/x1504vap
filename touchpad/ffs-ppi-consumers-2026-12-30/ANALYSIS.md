@@ -1201,3 +1201,46 @@ consumer: dump the 16 bytes at PE32 raw file offset `0x17E3C`
 (`RVA 0x1923C`; section mapping .data RVA `0x19000`, raw pointer
 `0x17C00`) from the exact RstVmdPeim PE32 image, then search the FV
 for that GUID and matching LocatePpi calls.
+
+
+
+## Decode RstVmdPeim's installed PPI GUID (2026-12-30)
+
+The 16 bytes at PE32 raw file offset `0x17E3C` (RVA `0x1923C`) are:
+
+```
+FD 73 64 A1 74 D4 89 4C AE C7 90 B8 3C 73 86 09
+```
+
+Decoded using the UEFI GUID byte ordering for the first three fields, the
+GUID is:
+
+```
+A16473FD-D474-4C89-AEC7-90B83C738609
+```
+
+Evidence:
+- Source image SHA-256:
+  `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+- The GUID pointer is loaded into the descriptor at RVA `0x2DDF`
+  (`mov [esi+0x18], 0x1923C`).
+- The descriptor is passed to the PEI-services `InstallPpi` dispatch
+  at RVA `0x2E05` through helper `0x10E8`.
+- This is distinct from the IntelVTdDmarPei PPI GUID
+  `70B0AF26-F847-4BB6-AAB9-CDE84FC61431` at RVA `0x1921C`,
+  which RstVmdPeim supplies to `LocatePpi`.
+
+The existing committed GUID inventories searched during this analysis
+do not establish a consumer for `A16473FD-D474-4C89-AEC7-90B83C738609`.
+They are not a complete negative search for this GUID: the PE/TE GUID
+inventory records module/FFS GUIDs, while the older InstallPpi descriptor
+inventories were generated before this GUID was identified and their
+search output contains no matching textual GUID. A raw-byte scan of all
+extracted executable bodies and FFS/PEI descriptor data is still required.
+
+Status:
+- Confirmed: GUID value and the InstallPpi publication path.
+- Unknown: whether any other PEIM locates this PPI; whether any consumer
+  invokes `0x2EE9`; the runtime values and provenance of its arguments.
+- Do not interpret absence from the existing inventories as proof that
+  no consumer exists.

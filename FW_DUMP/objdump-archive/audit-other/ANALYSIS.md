@@ -4658,3 +4658,8 @@ The F4CCBFB7 provider remains unidentified. Continue only with candidates where 
 
 
 **Correction detail:** the earlier SMM-wrapper note incorrectly associated the 0x1D98 F4CCBFB7 occurrence with the 0x1311/0x1318 call sequence. That call uses the different GUID at RVA 0x30B0. The correct F4CCBFB7 xrefs are raw 0x1CA0/RVA 0x30A0 -> LocateProtocol call 0x12EB, and raw 0x1D98/RVA 0x3198 -> LocateProtocol calls 0x1525 and 0x171A. Source image SHA-256: `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a`. Full dump: `touchpad/f4ccbfb7-wrapper-analysis-2026-12-29/AsusModuleToIntSmmWrapper.txt`.
+
+
+**Additional negative check — SMM wrapper's own install call:** the provider-candidate scan reports one SMM `InstallProtocolInterface` call in AsusModuleToIntSmmWrapper at 0x1671 (`[RAX+0xA8]`). Its arguments are prepared immediately beforehand: RCX = stack handle-output pointer (`RSP+0x58`), RDX = GUID RVA 0x3080, R8 = 0, R9 = interface pointer RVA 0x4480. RVA 0x3080 is a different GUID (`F09D3C47-D84F-46A2-BD34-719997D8D173`), not F4CCBFB7. This wrapper does install a separate protocol, but the observed install call does not install F4CCBFB7.
+
+**Additional negative check — AsusSmmService:** its SMM `InstallProtocolInterface` call at 0x1924 likewise uses GUID RVA 0x2000 (RDX is loaded with 0x2000 at 0x190F), not either F4CCBFB7 lookup GUID at RVAs 0x2080/0x20E8. Thus the generic install-call hits in the provider scan do not make either module the F4CCBFB7 provider.

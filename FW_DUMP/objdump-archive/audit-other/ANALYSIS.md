@@ -7771,3 +7771,42 @@ config-header read are Confirmed from direct calls. The mapping of
 the interface method offsets to UEFI service names is based on
 argument shape and should be treated as an ABI interpretation.
 The specific xHCI bind on this laptop remains Unknown.
+
+
+
+### Uhcd Programming Interface policy is an EFI PCD Boolean token — 2026-12-29
+
+The previous analysis identified the `Uhcd` PI=0x30 policy bit as bit
+`0x8` in global context `[0x103B8+0x6C9]`, but the source of that
+bit was unresolved. The full Uhcd disassembly resolves it:
+
+- Helper `0xCE84` lazily calls Boot Services `LocateProtocol` at slot
+  `+0x140`, using GUID data at RVA `0xEAF0`, Registration=NULL, and
+  output global `0x10458`.
+- GUID bytes at `0xEAF0` decode to
+  `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`, the PI
+  `EFI_PCD_PROTOCOL_GUID`.
+- The GUID is also documented in
+  `touchpad/AdvancedAcpiDxe-cross-module-audit-2026-12-27.md` as the
+  PI EFI PCD protocol installed by PcdDxe. PcdDxe's provider status was
+  confirmed there from its InstallMultipleProtocolInterfaces call.
+- Helper `0xCF28` preserves the caller's TokenNumber in EDX, obtains
+  the cached interface through `0xCE84`, then tail-calls interface
+  method `+0x30`. In the PI EFI_PCD_PROTOCOL layout, method `+0x30`
+  is `GetBool`.
+- Uhcd initialization at `0xC33–0xC51` calls this wrapper with
+  TokenNumber `4`; if the returned BOOLEAN is nonzero, it ORs bit
+  `0x8` into `[0x103B8+0x6C9]`.
+- In `Supported()`, that bit enables acceptance of PCI Programming
+  Interface `0x30` after the PCI class/subclass check for
+  Base Class `0x0C`, Subclass `0x03`.
+
+**Confirmed:** the xHCI PI allow-bit is controlled by
+`EFI_PCD_PROTOCOL.GetBool(TokenNumber=4)`, not by a hardcoded
+constant in Uhcd.
+
+**Unknown:** the PCD token's semantic name, its configured value on
+this firmware build, and whether the value is fixed or dynamically
+overridden at runtime. The current disassembly proves the lookup and
+conditional bit-setting, but does not by itself prove that token 4
+returns TRUE on this machine.

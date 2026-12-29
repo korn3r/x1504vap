@@ -688,3 +688,25 @@ These values are adjacent to the names in the data image, but the shown SetVaria
 4. Continue tracing the Device Path and LoadImage inputs separately.
 
 No runtime NVRAM write or EFI image launch has been demonstrated.
+
+
+## Confirmed GetVariable callers for the forced-network/autopilot variables — 2026-12-29
+
+The disassembly of the caller at `0x4B92D8` shows two direct calls to the GetVariable wrapper at `0x4B9494`:
+
+- `0x4B931B`: VariableName = `0x4B96E4` (`FORCED_NETWORK_FLAG`), VendorGuid is constructed on the stack as `616E2EA6-AF89-7EB3-F2EF-4E47368A657B). The call result is stored at global `0x4B9794`.
+- `0x4B9345`: VariableName = `0x4B970C` (`AUTOPILOT_MARKER`), same VendorGuid. The call result is stored at global `0x4B976C`.
+
+The corresponding setter at `0x4B935C` uses the same two names and same VendorGuid in two calls through Runtime Services `+0x58` (`SetVariable`), conditionally gated by the saved GetVariable results.
+
+**Confirmed (static):** the firmware implements paired GetVariable/SetVariable handling for `FORCED_NETWORK_FLAG` and `AUTOPILOT_MARKER` under Vendor GUID `616E2EA6-AF89-7EB3-F2EF-4E47368A657B`. The two GetVariable EFI_STATUS values are stored at `0x4B9794` and `0x4B976C`; the setter checks these globals before attempting writes. This is static code/data-flow evidence only: it does not prove that either variable exists in NVRAM, that reads succeed, or that writes succeed at runtime.
+
+The adjacent GUID-shaped data at `0x4B96C4` and `0x4B96D4` should not be attributed to these variables: the GetVariable and SetVariable code constructs the variable VendorGuid directly from stack immediates. Existing references to `0x4B96C4`/`0x4B96D4` occur in separate device-path-related logic around `0x4B9236` and `0x4B9427); their exact semantic identity remains unresolved.
+
+### Next checks
+
+1. Disassemble the full caller `0x4B92D8` from its entry through `0x4B9358`, including register setup before the two GetVariable calls, to map Attributes/DataSize/Data arguments precisely.
+2. Disassemble the setter `0x4B935C–0x4B93FA` and identify the exact conditions represented by the two saved EFI_STATUS values.
+3. Trace the caller of `0x4B92D8` to establish when this variable initialization runs relative to protocol installation and image loading.
+
+No runtime NVRAM read/write has been demonstrated.

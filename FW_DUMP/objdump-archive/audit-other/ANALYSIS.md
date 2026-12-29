@@ -4950,3 +4950,24 @@ A separate routine at `0x1C934` reads `[record+1]`, accepts exactly `0x10/0x20/0
 **Confirmed:** the byte used for class dispatch is written from a parsed local value, not hardcoded at the dispatch site. The parser processes structured entries and bit ranges, and the dispatch routine accepts four explicit type-byte values.
 
 **Not established:** the semantic identity of the input entry format, the meaning of local byte `[RBP-0x17]`, and whether the four values correspond to USB device/interface classes or ASUS-specific categories. Do not equate the observed constants `0x09/0x01/0x30/0x31/0x38` with standard USB descriptor types without confirming the input structure layout.
+
+
+### UsbRtSmm: provenance of the device-record byte at +0x01 (2026-12-29)
+
+Additional source report: `touchpad/usb-rt-smm-device-record-trace-2026-12-29/`. Source PE SHA-256 remains `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+The complete caller of parser `0x1B530` is at RVA `0x1A67C`. It receives an input object in RBX and output-record pointer in RDI (copied from incoming R9). It iterates entries rooted at `[input+0x120]`, with count `[input+0x118]`, and selects among parser routines `0x7438`, `0x1B530`, and `0x1B120` according to a selector derived from input byte `[input+0x59]` and entry metadata. The `0x1B530` call is at `0x1A795`; immediately before it, RDX=RBX (input object) and R9=RDI (output record).
+
+Within `0x1B530`:
+- It validates/acquires a fixed resource through helper `0x1BD48` with arguments `0x410` and `4`, then processes the input object.
+- It iterates input entries via `[input+0x120]` and `[input+0x118]`, filtering on entry flags, an optional entry byte, and entry word at `+0x02`.
+- For entries with word `[entry+0x02] == 1`, it scans the entry's 16-bit metadata array at `[entry+0x20]`.
+- Metadata values `0x30` and `0x31` each cause a call to bit-extraction helper `0x1B984`, with output pointer `RBP-0x18`. The helper extracts a bit range from the supplied input buffer and writes a 16-bit result at that local address.
+- The high byte of that local 16-bit result is `[RBP-0x17]`. At `0x1B7DC–0x1B7DF`, it is copied to output-record byte `[record+1]`, provided the routine's flag derived from the `0x30` processing path is set.
+- Since both metadata values `0x30` and `0x31` use the same local output word, the final high byte can depend on which matching metadata entry was processed last. The gating flag is specifically set on the `0x30` path. Do not describe the output byte as unconditionally belonging to tag `0x31`.
+
+The same parser writes output-record byte `[record+0]` from a separate extracted byte at local `[RBP-0x18]` (at `0x1B7B4–0x1B7D7`, with fallback to cached global `[0x29420+0x755]`). It conditionally writes bytes `+0x02` and `+0x03` from other local values.
+
+**Confirmed:** output-record byte `+0x01` is derived from bit-field extraction out of the parser's input buffer using metadata associated with input entries; it is not a literal constant. The caller at `0x1A795` passes the input object and output record directly into parser `0x1B530`.
+
+**Not established:** semantic names of metadata IDs `0x30/0x31`, the bitfield's higher-level meaning, the producer/format of the input buffer, and any mapping from this value to a USB HID usage, interface class, keyboard, mouse, or touchpad. The exact runtime contents of the parsed input are not available from this static disassembly.

@@ -533,3 +533,44 @@ https://github.com/tianocore/edk2/blob/master/BaseTools/Source/C/Common/Decompre
 - **Not established:** comprehensive memory-safety of the decoder under adversarial input. The inspected differences are localized observations, not a formal audit or proof of exploitability.
 - **Not established:** whether malformed streams can reach this decoder through firmware-controlled paths during normal boot.
 
+
+
+### PEI caller behavior when decompression fails
+
+Relevant PeiCore routine: `0xFFB31AE3`, with the compressed-section branch at `0xFFB31CFC–0xFFB31E6A`. This is the caller-side section walker, not the DxeIpl PPI provider.
+
+#### LocatePpi and Decompress call
+
+- For compression type `0x01`, PeiCore calls the `LocatePpi` wrapper at `0xFFB31D12` with the `EFI_PEI_DECOMPRESS_PPI` GUID, instance 0, descriptor NULL.
+- On successful lookup, it calls the first PPI interface method indirectly at `0xFFB31D31`.
+- Immediately after the PPI method returns, `0xFFB31D36–0xFFB31D3A` tests the returned EFI_STATUS. A negative status branches to `0xFFB31DF2`.
+- A failed `LocatePpi` at `0xFFB31D19–0xFFB31D1B` takes the same section-advance path.
+- Thus a PPI error is observed by the section walker, but is not returned directly from this branch to its caller.
+
+#### Failure path: skip the current section
+
+- `0xFFB31DF2` restores the saved compression-type byte and falls through to `0xFFB31DF6`.
+- `0xFFB31DF6–0xFFB31E16` reads the current section's 24-bit length; for the extended-size marker `0xFFFFFF`, it reads the 32-bit extended length from `[section+4]`.
+- `0xFFB31E1A–0xFFB31E27` rounds the section length up to a 4-byte boundary and advances both the section pointer and parsed offset.
+- `0xFFB31E2B–0xFFB31E2E` compares the new parsed offset with the containing section-stream size. If bytes remain, control loops to `0xFFB31B18` and examines the next section.
+- If the stream is exhausted without finding the requested section, this routine returns `0x8000000E` at `0xFFB31E34` (EFI_INVALID_PARAMETER).
+- By contrast, the success path at `0xFFB31DDA–0xFFB31DF0` stores the found output pointer and accumulated section attributes, then returns zero via `0xFFB31E68`.
+
+#### Consequence
+
+- **Confirmed:** a negative status from the decompression PPI does not immediately abort this section-walk routine. The current compression section is skipped using its enclosing section header length, and the walker continues with subsequent sibling sections.
+- **Confirmed:** if a later sibling contains the requested section, this routine can still return success. The failed compressed section is not returned as the result.
+- **Confirmed:** if no later matching section is found before the enclosing stream ends, the routine returns `EFI_INVALID_PARAMETER` (`0x8000000E`) rather than preserving the original PPI error code.
+- **Not established:** whether a higher-level caller treats this final status as fatal, retries another file/section instance, or continues boot via an alternate path. That requires tracing the callers of `0xFFB31AE3` and their error branches.
+- **Not established:** whether any of the 15 previously matched compressed streams fail at runtime. Static control flow alone does not demonstrate a boot-time decompression failure.
+
+#### Specification/source context
+
+The PEI Decompress PPI is defined as a service for the PEI Foundation to process compression-encapsulated sections. Its contract returns success or an error status to the caller; it does not prescribe that a failed compressed section must terminate all section searching. See the [PI Specification, PEI Decompress PPI](https://uefi.org/sites/default/files/resources/UEFI_PI_Spec_Final_Draft_1.9.pdf#page=467) and the [EDK II PEI FwVol ProcessSection implementation](https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/FwVol/FwVol.c).
+
+#### Evidence grading
+
+- **Confirmed:** PPI failure is tested and branches to section-skip logic in the analyzed PeiCore image.
+- **Confirmed:** the section-skip logic advances according to the current section header's encoded size and 4-byte alignment.
+- **Strongly supported:** this is deliberate best-effort section enumeration behavior: a failed encapsulated section is ignored while the walker searches later siblings.
+- **Unknown:** higher-level boot impact and whether the final `EFI_INVALID_PARAMETER` is fatal in the specific caller context.

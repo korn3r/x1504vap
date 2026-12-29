@@ -7177,3 +7177,39 @@ The exact source and runtime meaning of `r12b`, and the conditions under which t
 **Confirmed:** a newly initialized object starts with +`0xD0=1`; its initial descriptor match uses B/D/F comparison for records with +`0x3B bit 0` set. PCIDATA index 79 has +`0x3B=1` and BDF `00:14.0`, so it is eligible only when the object's three corresponding bytes are `00/14/00`.
 
 **Unknown:** whether the object at the first `0x6B41` call already contains +`0xDB/+0xDA/+0xD9 = 00/14/00`, where those bytes are initialized before the call, and whether the xHCI object is the object being processed at that call. The later assignment of +`0xDB` and conditional +`0xDA/+0xD9` occurs at a later point and cannot prove the first match.
+
+
+### PciBus B/D/F input provenance: first matcher runs before visible B/D/F stores (2026-12-29)
+
+Inspected the full PciBus disassembly around object allocation, the first `0x27F0` call, and later writes to object B/D/F fields.
+
+#### Object allocation helper 0x638C
+
+At `0x83B1`, PciBus calls helper `0x638C` with `EDX=0` and `CL=1`; returned pointer is retained in RDI. Helper `0x638C` calls `0xBCE0`, which calls Boot Services AllocatePool (slot +`0x40`) through `0xBCB4`. It initializes selected object fields and sets object +`0xD0` to 2 or 5 depending on its CL flag. The caller later explicitly overwrites +`0xD0` with 1 at `0x847A`.
+
+The allocator path does not visibly clear the complete allocated object. In particular, helper `0x638C` has no stores to object +`0xD9`, +`0xDA`, or +`0xDB`.
+
+#### Child object allocation before first matcher
+
+In the enumeration path around `0x6AAB–0x6B41`, PciBus calls `0x638C` again to create a child object. It copies the parent's WORD at +`0x3B8`; for one subtype it sets child +`0xD0=3`. It then calls Device Path builder `0x64B4` at `0x6B2D` and matcher `0x27F0` at `0x6B41`.
+
+Builder `0x64B4` copies selected parent/context fields and writes +`0xC0`, +`0xC8`, +`0xE8`, +`0xEC`, +`0xB8`, +`0x338`; it does not write +`0xD9`, +`0xDA`, or +`0xDB`.
+
+#### Direct B/D/F field writes
+
+In the committed full disassembly, the only direct byte stores to these object offsets are:
+- +`0xDB`: at `0x896F`, `mov [object+0xDB], r12b`; also later loop/range updates at `0x8AB4`, `0x8AD4`, and `0x8D10`.
+- +`0xDA`: at `0x8982`, copied from selected descriptor +`0x09`.
+- +`0xD9`: at `0x898B`, copied from selected descriptor +`0x0A`.
+
+These stores occur after the first matcher call at `0x6B41`. No direct store to object +`0xD9/+0xDA/+0xDB` is visible in the allocation/helper/caller path before that first call. This is a static disassembly observation, not proof that no indirect aliasing or external initialization can occur.
+
+#### Consequence and evidence limits
+
+**Confirmed:** the first `0x27F0` call at `0x6B41` is made on a newly allocated child object; the visible allocation and Device Path builder code do not initialize its +`0xD9/+0xDA/+0xDB` fields before the matcher. The allocation path uses UEFI AllocatePool, for which zero-filled contents are not guaranteed by the interface.
+
+**Unknown:** actual runtime contents of those three bytes at `0x6B41`; whether firmware's allocator happens to return zeroed/reused storage; whether any external/indirect write initializes them; and whether PCIDATA index 79 is in the first match list. Therefore, the static BDF correlation of index 79 to xHCI is established, but the first-match selection of index 79 for that controller is still unproven.
+
+#### Separate later bus enumeration
+
+The later routine around `0x68A0` performs additional PCI resource/range enumeration. At `0x896F`, it stores the current `r12b` into object +`0xDB`; at `0x8982–0x898B`, under a comparison against global mode byte `0x138C0`, it copies Device and Function from the then-selected descriptor. This is a later stage and cannot be treated as the source of B/D/F inputs to the earlier `0x6B41` matcher.

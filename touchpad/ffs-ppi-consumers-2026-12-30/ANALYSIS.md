@@ -284,3 +284,36 @@ These offsets align with entries in the PEI Firmware Volume PPI method table rec
 The earlier FFS2 format GUID hit at file offset `0x17D18` / RVA `0x19118` is not directly referenced by a decoded absolute-address operand in the inspected `.text` disassembly. It is not the GUID argument used by the LocatePpi call above: that argument is at RVA `0x1921C`. Therefore the FFS2 GUID hit alone remains unproven as an active input to this consumer path.
 
 **Current assessment:** strong evidence that RstVmdPeim locates and calls a PEI Firmware Volume-style interface; exact PPI GUID and identity remain **Unknown** pending decoding the data at RVA `0x1921C`. Do not yet label this as a confirmed consumer of `EFI_PEI_FIRMWARE_VOLUME_PPI`.
+
+## RstVmdPeim: identified LocatePpi target and FV PPI method table (2026-12-30)
+
+Raw data dump from the primary PE32 image confirms the LocatePpi GUID pointer:
+
+- Code at RVA 0x4C48 pushes pointer 0x1921C, then calls the PEI Services table entry at [eax+0x20] (LocatePpi).
+- PE32 .data maps RVA 0x1921C to file offset 0x17E1C.
+- Bytes at file offset 0x17E1C: 72 30 08 50 26 AF B0 70 47 F8 B6 4B AA B9 CD E8.
+- Decoded EFI_GUID: 50083072-AF26-70B0-47F8-B64BAAB9CDE8.
+- This is distinct from the FFS2 format GUID at RVA 0x19118 (8C8CE578-8A3D-4F1C-9935-896185C32DD3).
+
+### Interface method offsets
+
+The located interface is saved at global RVA 0x19540; a success flag is set at 0x19538. Calls through that saved pointer include:
+
+| Code RVA | Interface offset | EFI_PEI_FIRMWARE_VOLUME_PPI method |
+|---|---:|---|
+| 0x4CF2 | +0x14 | FindSectionByType |
+| 0x4D62 | +0x18 | GetFileInfo2 |
+| 0x4DB5 | +0x0C | GetFileInfo |
+| 0x4DD7 | +0x08 | FindFileByName |
+| 0x4E01 | +0x10 | GetVolumeInfo |
+
+The ordering matches the EDK II EFI_PEI_FIRMWARE_VOLUME_PPI structure, including the method sequence and offsets. The module locates a PPI using a GUID and invokes multiple entries matching the Firmware Volume PPI method table.
+
+The EDK II header states that the Firmware Volume PPI GUID is the same as the firmware-volume format GUID; it may be the FFS2 GUID or a user-defined format GUID. Thus the non-FFS2 GUID 50083072-AF26-70B0-47F8-B64BAAB9CDE8 is compatible with a format-specific FV PPI instance. The exact vendor format semantics represented by this GUID remain unknown.
+
+**Assessment:**
+- **Confirmed:** RstVmdPeim calls LocatePpi with GUID 50083072-AF26-70B0-47F8-B64BAAB9CDE8.
+- **Strongly supported / interface identity:** returned interface layout and invoked offsets match EFI_PEI_FIRMWARE_VOLUME_PPI.
+- **Confirmed statically:** calls are made to FindSectionByType, GetFileInfo2, GetFileInfo, FindFileByName, and GetVolumeInfo entries.
+- **Unknown:** which PEIM installs the matching format-specific PPI instance; what vendor-specific FV format the GUID identifies; runtime success/usage on a particular boot.
+- **Correction to earlier assessment:** the FFS2 GUID at RVA 0x19118 is not the LocatePpi argument. The actual LocatePpi argument is the distinct GUID at RVA 0x1921C.

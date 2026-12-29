@@ -2258,3 +2258,30 @@ not the platform-specific semantic identity of ME client addresses
 response structures remain unknown. Do not assign names such as
 "PSR client" or "Esa client" without an independent ME client
 enumeration/descriptor or firmware-side client registration record.
+
+#### Fixed-address interpretation of the observed HECI destinations
+
+Intel's DCMI-HI specification section 7.22 distinguishes fixed and
+dynamic ME client addresses:
+- fixed-address clients use HostAddress = 0;
+- dynamic/connection-based clients require a nonzero HostAddress;
+- fixed-address ME clients are assigned platform-family-specific
+  addresses, and the specification cautions host software not to
+  assume one universal mapping.
+
+Source: Intel, *DCMI Host Interface Specification*, section 7.22,
+PDF p. 60:
+https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/dcmi-hi-1-0-spec.pdf
+
+Both HeciInit call patterns examined here construct HostAddress = 0.
+This is consistent with the fixed-address mode described by Intel.
+
+**Inferred:** the observed ME destinations 4 and 7 are being used as
+fixed ME client addresses, not as dynamically negotiated host/client
+connections. This is a protocol-mode inference from the zero
+HostAddress field; it does not identify the client services.
+
+**Unknown:** the platform-specific mapping from MEAddress 4 and 7 to
+client GUIDs/names. The generic HECI address value alone is not a
+service identity. A client GUID/property record or platform-specific
+ME firmware documentation is still required to name either endpoint.

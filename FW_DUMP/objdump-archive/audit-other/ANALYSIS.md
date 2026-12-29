@@ -4818,3 +4818,27 @@ Helper 0x1BDC8 has a separate fallback path: only when global 0x1E848 is null do
 **Confirmed:** normal initialization assigns 0x1E848 from R11, which was initialized to address 0x28F80 before the conditional setup calls. The SMM protocol lookup in 0x1BDC8 is guarded by a null check and is therefore a fallback, not evidence that the normal table is obtained from that protocol.
 
 **Unknown:** exact contents and semantic names of the dispatch records at 0x28F80; whether the conditional setup routines populate or replace individual slots; and the identity/provider of GUID 9A958043-17B6-EE75-2449-8226D48CBE55.
+
+
+### UsbRtSmm: runtime dispatch-table population and registration helper (2026-12-29)
+
+Source report: `touchpad/usb-rt-smm-dispatch-analysis-2026-12-29/UsbRtSmm-dispatch-initializers-2026-12-29.txt`. Source PE SHA-256 remains `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+The dump at RVA 0x28F80 is all zero in the on-disk PE. This is expected: initialization code writes function pointers into this region at runtime. It is not evidence that the table is unused.
+
+**Confirmed table shape and population:**
+- Initialization routine 0x14F8 sets R11 to base RVA 0x28F80 and later stores that base in global RVA 0x1E848.
+- Routine 0xDD20 writes a sequence of code pointers into qword slots beginning at 0x28F88, then 0x28F90, 0x28F98, etc. It continues into the next record at 0x29008 and later slots. The written pointers include 0xDEA0, 0xE0B0, 0xE1C0, 0xE2C4, 0x4EA4, 0xE2F8, 0xE3DC, 0xE4A8, 0xE4F0, 0xE76C, 0xEC50, 0x5ADC, 0xEFAC, 0xF1E8, 0xF310, 0xF544 and 0xF608.
+- The other initializers populate records through the same RCX-based layout. For example, 0x7FF0 writes handlers at record offsets +0x08 through +0x90, including 0x8150, 0x8368, 0x9AE0, 0x8560, 0x85A0, 0x85F0, 0x88D4, 0x8A18, 0x8C38, 0x8F90, 0x9334, 0x972C, 0x957C, 0x9984 and 0x9A20. Initializers 0x104BC and 0x156AC similarly install distinct function-pointer sets.
+- The record stride 0xC8 matches the class-dispatch wrappers already observed at 0x1BE74, 0x1BEC0, 0x1BF0C and 0x1BF58. Their class index is `((device_type - 0x10) >> 4) & 3`; they select record slots +0x10, +0x18, +0x30 and +0x50 respectively.
+- Initializer 0x59B4 fills a record with mostly the shared stub 0x4EA4, with 0x5ADC in selected slots. Both stubs return zero (0x4EA4: `xor al,al; ret`; 0x5ADC: `xor eax,eax; ret`). This is consistent with default/no-op entries, but their intended semantic contract is not established.
+
+**Correction to interpretation of helper 0x43A0:**
+- The first basic block at 0x43A0 is not the routine that populates the 0x28F80 dispatch records. It manages a separate pointer registry rooted at RVA 0x28DE0.
+- It scans up to 0x32 (50) qword entries. If it finds the incoming RCX pointer, it returns that entry's one-based index. If it finds an empty entry, it stores the pointer and returns the one-based index. If all 50 entries are occupied, it returns zero.
+- Initializer 0xDD20 calls this registry helper after filling the dispatch slots, passing descriptor addresses 0x10290, 0x10238 and 0x10070. This indicates those descriptors are also registered in the separate pointer registry; it does not make 0x43A0 the dispatch-table initializer.
+- The larger disassembly range 0x43A0–0x4A00 contains subsequent independent routines. They should not be attributed to the pointer-registry helper merely because they fall in the requested range.
+
+**Conclusion:** the normal path uses a module-owned, runtime-populated four-class dispatch area at RVA 0x28F80, with 0xC8-byte records and class-dependent function-pointer slots. The separate helper 0x43A0 maintains a 50-entry pointer registry at RVA 0x28DE0. This clarifies the architecture but still does not identify the four class names or prove that any particular callback implements keyboard lock or touchpad control.
+
+**Unknown:** exact mapping of the four class indices to device classes; semantic names of individual callback slots; which configuration bits select each initializer at 0x14F8; and whether the default stubs represent unsupported operations, optional hooks, or intentionally empty callbacks.

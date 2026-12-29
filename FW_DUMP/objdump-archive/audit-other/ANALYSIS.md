@@ -2393,3 +2393,18 @@ This directly establishes a revision-like first field and three function pointer
 **Status correction:** function 0x520's timeout / invalid-register / payload-fetch failure branch returns `EFI_UNSUPPORTED` (`0x800000000000000F`), not EFI_NOT_FOUND. Invalid caller pointer/size returns EFI_INVALID_PARAMETER; allocation failure returns EFI_OUT_OF_RESOURCES.
 
 The standard Block I/O GUID identification is corroborated by the UEFI specification and EFI Shell GUID listing (Block I/O = 964E5B21-6459-11D2-8E39-00A0C969723B; Simple File System = 964E5B22-6459-11D2-8E39-00A0C969723B).
+
+
+#### PSR protocol GUID firmware-wide consumer scan — 2026-12-29
+
+A raw byte scan for installed PSR protocol GUID `ADF318AE-99EC-468C-AA80-E91F5EA02AE0` (EFI byte sequence `AE 18 F3 AD EC 99 8C 46 AA 80 E9 1F 5E A0 2A E0`) produced these relevant locations:
+
+- `PlatformServiceRecord/1 PE32 image section/body.bin` at 0x3850: the provider's own GUID constant.
+- `PsrSetup/body.bin` at 0x27, 0x5310, and 0x53A8.
+- `PsrSetup/0 DXE dependency section/body.bin` at 0x23.
+- `Bds/1 PE32 image section/body.bin` at 0x13D40.
+- Parent-volume and `unc_data.bin` hits at offsets corresponding to nested copies of the same firmware image data; these are not independent provider/consumer instances.
+
+**Observed:** PsrSetup and Bds are candidates for PSR protocol consumers based on raw GUID presence. PsrSetup's dependency-section hit at 0x23 is consistent with a DXE dependency on the protocol, but the exact dependency expression and consumer call sites must be inspected. The Bds PE hit at 0x13D40 requires code/data classification.
+
+**Not established:** no consumer role is assigned from raw byte presence alone. For each PE image, inspect the GUID reference and nearby code for Boot Services `LocateProtocol` (+0x140), `LocateHandle`/other protocol lookup, or a data structure containing the GUID. Distinguish the raw PE image offset from parent-volume offsets; do not merge parent-volume and extracted-child hits as separate occurrences.

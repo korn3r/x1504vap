@@ -5551,28 +5551,35 @@ The 0xD4EC routine calls 0xDC98 first, then performs descriptor/state bit proces
 **Not established:** meanings of request codes 0x00A3, 0x0323, 0x0123, 0x06A0, selectors 0x96/0x64/0x32, descriptor types 0x04/0x40, or the hardware/device function represented by this state machine. No direct mapping to keyboard, touchpad, mouse, or the ASUS EventGroup notification source is proven.
 
 
-### UsbRtSmm: complete 0x5928 -> 0x1BF58 request ABI and return handling (2026-12-29)
+### UsbRtSmm: corrected 0x5928 -> 0x1BF58 request ABI and return handling (2026-12-29)
+
+This section corrects the earlier argument mapping. The request pointer is **not** passed in RDX to the selected callback. RDX remains the original context pointer; the request pointer is forwarded as stack argument 6.
 
 #### 0x5928 argument mapping
 
 The x64 helper 0x5928 accepts:
 
-- RCX: class-dispatch object; its byte +1 selects one of four class records using `((object[1]-0x10) arithmetic_shift_right 4) & 3`.
-- RDX: an auxiliary context/descriptor pointer. It is forwarded as a stack argument to the selected callback.
-- R8: a packed 64-bit value, split into four 16-bit words.
-- R9W: temporary selector/mode value saved into global `[0x29420+0x6C0]` for the duration of the callback.
-- caller stack +0x20: request pointer, forwarded as the second argument to 0x1BF58 and then the selected callback.
+- RCX: class-dispatch object; byte +1 selects one of four class records using `((object[1]-0x10) arithmetic_shift_right 4) & 3`.
+- RDX: caller context pointer, saved in R11 and restored before calling 0x1BF58.
+- R8: packed 64-bit value, split into four 16-bit words.
+- R9W: temporary selector/mode value saved into global [0x29420+0x6C0] for the duration of the callback.
+- caller stack +0x28 (the first stack-passed argument at the 0x5928 entry): request pointer.
 
-The helper saves the prior global word `[0x29420+0x6C0]`, writes R9W, unpacks R8 as:
+At 0x593C, 0x5928 loads the caller's stack argument into RDX temporarily; at 0x596C it stores that value into the outgoing stack slot for callback argument 6; at 0x5971 it restores the original RDX from R11. It then calls 0x1BF58.
 
-| Packed bits | Forwarded value |
+The callback argument mapping is:
+
+| Callback argument | Source |
 |---|---|
-| 0..15 | callback R8W |
-| 16..31 | callback stack argument 5 (WORD) |
-| 32..47 | callback R9W |
-| 48..63 | callback stack argument 7 (WORD) |
+| RCX | original RCX: class-dispatch object |
+| RDX | original RDX: caller context |
+| R8W | packed R8 bits 0..15 |
+| R9W | packed R8 bits 32..47 |
+| stack arg 5 | packed R8 bits 16..31 |
+| stack arg 6 | original caller stack arg 5: request pointer |
+| stack arg 7 | packed R8 bits 48..63 |
 
-It calls 0x1BF58 with RCX unchanged, RDX=request pointer, R8=low word, R9=third word, stack arg 5=second word, stack arg 6=original RDX, and stack arg 7=top word. Thus the selected slot +0x50 callback receives a seven-argument interface: object, request pointer, packed word 0, packed word 2, packed word 1, auxiliary context, packed word 3.
+The helper saves the prior global word [0x29420+0x6C0], writes R9W, and restores the prior value after the callback returns.
 
 #### 0x1BF58 dispatch and failure behavior
 
@@ -5583,13 +5590,13 @@ It calls 0x1BF58 with RCX unchanged, RDX=request pointer, R8=low word, R9=third 
 
 #### 0x5928 return behavior
 
-After the callback, 0x5928 restores the saved `[0x29420+0x6C0]` word. It then checks the top 16-bit word of the original packed R8 value (bits 48..63):
+After the callback, 0x5928 restores [0x29420+0x6C0]. It checks the top 16-bit word of the original packed R8 value (bits 48..63):
 
-- If that word is zero, 0x5928 returns zero regardless of the callback's return value.
-- If that word is nonzero and the callback returned a nonzero 16-bit value, it returns zero.
-- If that word is nonzero and the callback returned zero, it returns 0xFF.
+- If that word is zero, 0x5928 returns zero regardless of callback return.
+- If that word is nonzero and callback returned nonzero, it returns zero.
+- If that word is nonzero and callback returned zero, it returns 0xFF.
 
-This is an optional-operation failure convention: the top packed word gates whether a zero callback result is converted to 0xFF. It should not be simplified to “callback status is returned unchanged.”
+This is a gated failure convention, not a direct callback-status return.
 
 #### Direct callsite inventory
 
@@ -5606,10 +5613,66 @@ The full disassembly contains 10 direct calls to 0x5928:
 | 0x19A2E | request code 0x0B21, additional word from context byte +0x13 and caller value EBX | caller EBX |
 | 0x19A59 | request code 0x0A21, similar context fields | caller EBX |
 | 0x19AEE | packed dword 0x22000681 plus context/record fields | 0x1F4 |
-| 0x1A8AF | special record path after metadata 0x52/0x53; request buffer begins with record byte +1 and WORD 2 | 0x64 |
+| 0x1A8AF | special record path after metadata 0x52/0x53; request pointer at caller stack +0x20; packed words 0x0921, (record[1]|0x0300), context[0x13], 3 | 0x64 |
 
-The direct callsite list is static. It does not prove which callsites execute or the runtime values of the object class and packed fields.
+The direct callsite list is static. It does not prove which callsites execute or the runtime class of the selected object.
 
-**Confirmed:** 0x5928 is a class-table +0x50 dispatcher adapter with a packed four-WORD argument, a temporary global mode word, and a gated return convention. 0x1BF58 selects the callback by class index and forwards seven arguments. The helper restores the previous global mode word on the normal callback-return path.
+**Confirmed:** 0x5928 is a class-table +0x50 dispatcher adapter with a packed four-WORD argument, a temporary global mode word, and a gated return convention. RDX remains the original context; the request pointer is forwarded as callback stack argument 6.
 
-**Not established:** formal names/types for the seven callback arguments; semantic meaning of global +0x6C0; meanings of request codes and R9W selector values; and the semantic result of each callback. These remain firmware-internal ABI observations, not evidence of a named USB/HID operation.
+**Not established:** formal names/types for the callback arguments; semantic meaning of global +0x6C0; meanings of request codes and R9W selector values; and the semantic result of each callback.
+
+
+### UsbRtSmm: class-2 slot +0x50 callback 0x16ED0 (2026-12-29)
+
+Callback 0x16ED0 is selected when the class-dispatch object's byte +1 maps to class index 2. The callback's actual argument mapping, using the corrected 0x5928 ABI above, is:
+
+- RCX / RSI: class-dispatch object.
+- RDX / R14: caller context.
+- R8W / R15W: packed word 0.
+- R9W / BX: packed word 2.
+- stack arg 5 / [RBP+0x50]: packed word 1.
+- stack arg 6 / [RBP+0x58]: caller's request pointer.
+- stack arg 7 / [RBP+0x60]: packed word 3.
+
+#### Validation and initial state
+
+- Calls 0xCEC0 to validate the class object and 0xCF1C to validate the caller context.
+- If global byte RVA 0x1E7A9 is set, validates the request pointer [RBP+0x58] for the length in stack arg 7; EFI_NOT_READY (0x8000000000000015) is tolerated, other negative results abort.
+- Requires bit 0 of object byte +0x58.
+- Computes an indexed DWORD location from object byte +0x4A, object buffer pointer +0x18 and buffer length +0x20; tests bit 12 (0x1000) in that DWORD and aborts if set.
+- Requires at least one of bits 0..1 in context byte [R14] to be set.
+- Clears context DWORD [R14+0x1BC] before building the operation structures.
+
+#### Parameter record and address/descriptor construction
+
+- Allocates a small parameter record and writes the four packed words into offsets +0, +2, +4, +6 respectively: R15W, stack arg 5, BX, and stack arg 7.
+- If global mode bit 0x01000000 at [0x29420] is set, translates allocated addresses through helper 0x1964C; otherwise uses the original addresses.
+- Allocates and initializes additional linked structures. One structure receives a control/status word beginning with 0x40000000; another receives a descriptor whose fields combine context byte +0x0E, context byte +0x0A, parameter values, and fixed constants.
+- Calls helper 0x18F04 to create address-range fragments for allocated buffers. That helper's exact consumer ABI remains unknown; do not label these as DMA scatter/gather entries without further evidence.
+- Uses helper 0x11004 to resolve/update indexed records associated with the class object and its +0x60 substructure. The helper computes an address using the object's +0x60 mapping fields (+0x80/+0x88) and validates a 16-byte region before modifying record flags and advancing a record pointer.
+- Helper 0x16D70 reads context byte +0x0C and follows a context-linked list via 0x45A4; it returns a 16-bit value composed from the selected entry's bytes +0x0C and +0x0D (high byte shifted by 7, OR low byte). The callback uses this value while constructing its descriptor/control fields.
+
+#### Nested operation and completion handling
+
+- Calls 0x16DD8 with RCX=class object and RDX=the newly constructed operation structure.
+- 0x16DD8 writes an initial operation flag into the structure and sets its status byte +0x59 to 1, then calls 0x18928.
+- 0x18928 polls an indexed DWORD in the class object's buffer for bit 15, with 10-ms waits and up to 1000 iterations. If the bit remains clear, it issues a secondary operation through 0xD014 and performs a further bounded poll for bit 12; timeout returns 0xFF.
+- If the first completion bit appears, 0x18928 returns zero.
+- 0x16DD8 then runs a bounded loop around second-level callback dispatcher 0x18F60. The retry ceiling is derived from global [0x29420+0x6C0] multiplied by 100; if the global word is zero, that ceiling check is disabled and the loop terminates when the record status byte changes. Each retry waits 10 ms while record byte +0x59 remains zero.
+- It calls 0x189FC for final status checking, clears status byte +0x59 if it is still 1, and invokes 0x1629C for subsequent state cleanup/update.
+- The callback releases its temporary allocations and returns the resulting 16-bit status value.
+
+#### Known callsite 0x1A8AF
+
+The special metadata path at 0x1A7CC calls 0x5928 with:
+- class object selected from global array 0x1E7E0 using record byte +0x0B minus one;
+- RDX = parser/context pointer;
+- packed R8 words = 0x0921, (record byte +1 OR 0x0300), context byte +0x13, and 3;
+- R9W = 0x64;
+- stack arg 5 = a pointer to a small three-byte request buffer, whose contents are record byte +1 followed by WORD 2.
+
+Under the corrected ABI, class-2 callback 0x16ED0 would therefore receive the parser/context pointer in RDX, the small request-buffer pointer as stack arg 6, and the four packed words in the other positions. Whether this call actually selects class 2 depends on the runtime value of the selected object's byte +1; that class selection is not statically established here.
+
+**Confirmed:** class-2 callback 0x16ED0 validates the object/context/request pointer, builds several linked parameter and address-range structures, uses the object's mapped-record machinery, starts an operation through 0x16DD8, waits for completion/status transitions, dispatches second-level callbacks, and cleans up temporary allocations.
+
+**Not established:** semantic names of the structures, meaning of packed request words and status bits, identity of the hardware interface, whether the address fragments are DMA descriptors, or whether class 2 represents keyboard, touchpad, mouse, or another device function.

@@ -8068,3 +8068,27 @@ Boolean byte, semantic PCD name, and effective value remain unknown.
   for token index 0x02C6 is at Raw offset 0x13E4. This location still
   requires inspection, and a successful 0x2424 lookup could change the
   threshold and candidate index.
+
+
+### Conditional PCD token-4 descriptor dump at Raw offset 0x13E4 — 2026-12-29
+
+The user supplied a 0x40-byte dump beginning at Raw offset 0x13E0:
+
+```
+000013e0: 00000000 00000000 14000000 00000000
+000013f0: 05000400 00000000 00000000 00000000
+00001400: 14000000 00000000 05000001 00000000
+00001410: 00000000 00000000 14000000 00000000
+```
+
+**Observed:**
+- DWORD at Raw offset `0x13E4` is `0x00000000`.
+- Adjacent DWORD at `0x13E8` is `0x00000014`.
+- The dump also contains nonzero DWORDs `0x00040005` at `0x13F0` and `0x00010005` at `0x1408`; their record semantics are not decoded by this observation.
+
+**Conditional interpretation:**
+- If the runtime overlay object at `0x28B0` has WORD `+0x44 = 0`, the generic accessor's token index `0x02C6` selects base-database descriptor index `0x02C5`, giving Raw offset `0x13E4`.
+- Under that branch, the candidate descriptor DWORD is zero. In the currently traced accessor, descriptor type bits zero select the database-base pointer path; the PI `GetBool` wrapper then reads one byte from the returned pointer.
+- This does **not** establish that the zero-threshold branch occurred, that this descriptor is the effective token-4 record, or that the returned Boolean is TRUE/FALSE. In particular, a zero descriptor must not be reported as a zero Boolean value.
+
+**Status:** the dump validates the bytes at the conditional candidate offset only. The runtime value of global `0x28E8`, success/failure of the `0x2424` lookup, final Boolean byte, and semantic PCD token name remain **Unknown**.

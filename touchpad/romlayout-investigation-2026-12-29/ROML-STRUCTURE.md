@@ -854,3 +854,67 @@ This confirms that the handle array populated by callback 0x171C is consumed els
 **Confirmed:** 0x171C populates the global handle-array/count outputs through LocateHandleBuffer, and helper 0x14CC later iterates that array and obtains the same protocol interface for each handle.
 
 **Correction:** global 0x17768 is the handle-buffer pointer; global 0x17770 is the handle count. Do not reverse these fields.
+
+
+## BDS FirmwareVolume2 handles are used to probe for the built-in EFI Shell PE32 section
+
+The protocol GUID used by Bds callback 0x171C and helper 0x14CC is identified as the standard EFI_FIRMWARE_VOLUME2_PROTOCOL GUID:
+
+- GUID: 220E73B6-6BDB-4413-8405-B974B108619A.
+- PI specification definition: Firmware Volume2 protocol; each DXE-visible firmware volume driver produces an instance.
+- Interface layout: GetVolumeAttributes +0x00, SetVolumeAttributes +0x08, ReadFile +0x10, ReadSection +0x18, WriteFile +0x20, GetNextFile +0x28, followed by data fields and GetInfo/SetInfo.
+
+The method call at interface offset +0x18 in Bds helper 0x14CC is therefore EFI_FV_READ_SECTION, not an unidentified vendor method.
+
+### BDS handle-array consumer
+
+Callback 0x171C calls LocateHandleBuffer with SearchType 2 (ByProtocol) and the FirmwareVolume2 GUID. Its output globals are:
+- 0x17768: EFI_HANDLE array pointer;
+- 0x17770: handle count.
+
+Helper 0x14CC later iterates that array. For each handle it:
+1. Calls BootServices HandleProtocol with the same FirmwareVolume2 GUID.
+2. Calls interface method +0x18 (ReadSection).
+3. Uses SectionType 0x10 (EFI_SECTION_PE32), SectionInstance 0.
+4. Uses NameGuid at Bds RVA 0x14950: C57AD6B7-0515-40A8-9D21-551652854E37.
+5. Supplies a zero initial BufferSize and initializes the Buffer pointer value to 1 before calling ReadSection. This is a size/probe-style call: a non-NULL Buffer with zero capacity causes ReadSection to report the required size via EFI_WARN_BUFFER_TOO_SMALL when the section is present and non-empty. Bds maps status 4 to EFI_NOT_FOUND (status 5) at 0x15C2.
+
+The GUID C57AD6B7-0515-40A8-9D21-551652854E37 is the EDK II FullShell / Shell_Full file GUID (FullShell.inf FILE_GUID). This independently identifies the file being probed as the embedded EFI Shell image.
+
+The caller at 0x36EA invokes helper 0x14CC with:
+- RDX = NULL, selecting the default NameGuid at 0x14950;
+- R9 = pointer to a zero-initialized BufferSize;
+- fifth stack argument = NULL, which helper normalizes to the non-NULL sentinel value 1 for the ReadSection probe.
+
+The caller proceeds only when helper 0x14CC returns EFI_NOT_FOUND (0x8000000000000005). Since helper maps EFI_WARN_BUFFER_TOO_SMALL to EFI_NOT_FOUND, this branch can be reached by the size-probe result for a present PE32 section as well as by an actual not-found result after searching the handles. Do not simplify this branch to “Shell definitely present” or “Shell definitely absent”; the status mapping intentionally conflates those cases in this code path.
+
+### Independent consumer: AsusOA2Bin
+
+The firmware also contains a second consumer of FirmwareVolume2:
+- Module: AsusOA2Bin.
+- Source path: 08 -- FV_MAIN_WRAPPER.dump/.../5C60F367-A505-419A-859E-2A4FF6CA6FE5/158 AsusOA2Bin/1 PE32 image section/body.bin.
+- SHA-256: c57a3382ee4b8c39d6f7db8af58785f61458d011104f3545b50f93bcecefa088.
+- Disassembly: touchpad/asus-eventgroup-hit-candidates-2026-12-29/AsusOA2Bin.disassembly.asm.
+
+AsusOA2Bin constructs the FirmwareVolume2 GUID on its stack at RVA 0x5B9–0x5E4, calls LocateHandleBuffer (BootServices slot +0x138), then HandleProtocol (+0x98) for each returned handle, and calls interface method +0x18. This is a second, independent confirmation that the +0x18 method is used as ReadSection in this firmware. AsusOA2Bin is a consumer, not evidence of the protocol provider.
+
+### Provider search status
+
+The protocol identity and consumer method are now resolved, but the firmware module that installs each FirmwareVolume2 interface has not yet been identified.
+
+The current static evidence includes:
+- Bds consumer: LocateHandleBuffer / HandleProtocol / ReadSection.
+- AsusOA2Bin consumer: LocateHandleBuffer / HandleProtocol / ReadSection.
+- DxeCore image is present in the MAIN_WRAPPER extraction, but its archived disassembly contains no literal FirmwareVolume2 GUID occurrence.
+- No module named FvDxe, FirmwareVolumeDxe, or equivalent was identified by the current tracked module-name search.
+
+The PI specification says a firmware-volume driver must produce the protocol for a volume to be visible during DXE. This describes the required provider role but does not identify which AMI module implements it in this BIOS.
+
+**Evidence assessment**
+- **Confirmed:** GUID 220E73B6-6BDB-4413-8405-B974B108619A is EFI_FIRMWARE_VOLUME2_PROTOCOL.
+- **Confirmed:** interface offset +0x18 is ReadSection.
+- **Confirmed:** Bds helper 0x14CC iterates the handle list created by callback 0x171C and calls ReadSection for PE32 section type 0x10.
+- **Confirmed:** the default NameGuid is C57AD6B7-0515-40A8-9D21-551652854E37, the EDK II FullShell file GUID.
+- **Confirmed:** AsusOA2Bin is a second FirmwareVolume2 consumer and also calls ReadSection at +0x18.
+- **Unknown:** the AMI DXE module(s) that install the FirmwareVolume2 interfaces, and which concrete FVs each handle represents at runtime.
+- **Unknown:** whether the Bds probe's status mapping is intended as a shell-presence test or as a more general fallback condition; the status values are conflated.

@@ -4090,3 +4090,33 @@ A follow-up comparison of the WdtDxe and main-wrapper disassemblies confirms tha
 - **Not established:** that the main wrapper's PSR queue callback `0x12E8` causes WdtDxe callback `0x5BC` to run. Shared EventGroup membership alone is insufficient without locating a signal operation on a member of that group.
 
 Next static step: search all archived PE/TE disassemblies and event-creation callsites for a `SignalEvent` call whose event handle can be traced to either of the two `CreateEventEx` registrations in EventGroup `2A571201-...`. In parallel, inspect the main-wrapper initialization and teardown paths that retain the two `0x12E8` event handles.
+
+
+
+### Audit of additional archived SignalEvent callsites (2026-12-29)
+
+The candidate PE disassemblies identified by the previous broad search were inspected around their Boot Services `+0x68` calls. Under the EFI_BOOT_SERVICES layout, this slot is `SignalEvent`. The inspected callsites do not currently provide a signal source for EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
+
+| Module | SignalEvent callsite | Event-handle provenance | Assessment |
+|---|---:|---|---|
+| NvmeHealthDxe | `0x325` | local handle `[RSP+0x40]`, returned by its own `CreateEvent` at `0x2F8`; then supplied to `RegisterProtocolNotify` at `0x313` | Separate protocol-notification event; no shared EventGroup GUID at this callsite |
+| RstUefiDriverSupport | `0x470` | `RCX=0` and remaining arguments zero | Not a valid identified handle source for the target group; likely error/cleanup path; no target-group connection |
+| I2cBusConfigurationManagement | `0x52B` | `RCX=RBX`, where RBX is caller-supplied event handle | Generic event signaling; no static evidence that RBX belongs to target EventGroup |
+| PlatformWrapperDxe | `0x53D` | local handle `[RSP+0x48]`, returned by a separate `CreateEvent` at `0x50E`; passed to `RegisterProtocolNotify` at `0x52B` | Separate protocol-notification event; not the EventGroup handle created at `0x4E4` |
+| SpiHcOperation | `0x6C1` | local handle `[RSP+0x68]`, returned by its own `CreateEvent` at `0x694`; then passed to `RegisterProtocolNotify` at `0x6AF` | Separate protocol-notification event |
+| NhltInstallTable | `0x3BE` | local handle `[RSP+0x50]`, returned by its own `CreateEvent` at `0x391`; then passed to `RegisterProtocolNotify` at `0x3AC` | Separate protocol-notification event |
+| TestPointStubDxe | `0x71D` | local handle `[RSP+0x50]`, returned by its own `CreateEvent` at `0x70E` | Separate local event; no target-group connection |
+| HidSimplePointer | `0x3C8` | global event handle at image RVA `0x10B8`, created in its own initialization path and used when its device-state byte is set | Device-specific event; no target-group connection |
+| HidAbsolutePointer | `0x3BC` | global event handle at image RVA `0x1248`, created in its own initialization path and used when its device-state byte is set | Device-specific event; no target-group connection |
+| PlatformFirmwareVersionDxe | `0x4A4`, `0x79F`, `0xA98` | protocol/event handles passed through helper routines; the inspected local event at `0x772` is created with `CreateEvent` and passed to `RegisterProtocolNotify` | No target-group GUID or handle provenance found in inspected paths |
+
+The main wrapper's previously inspected `SignalEvent` at `0x23F6` likewise signals a distinct handle created by `CreateEvent`, not either `CreateEventEx` handle registered with callback `0x12E8`.
+
+#### What this does and does not establish
+
+- **Confirmed (static):** the listed SignalEvent calls have local, caller-provided, or device-specific handle provenance as described above; none is statically tied to the target EventGroup GUID.
+- **Unknown:** whether an uninspected firmware image creates another event in EventGroup `2A571201-...` and signals that member's handle.
+- **Unknown:** whether the target EventGroup is signaled by a PI/DXE core event, another firmware volume, or a component not represented in the currently inspected PE archive.
+- **Not established:** that any of the listed modules triggers WdtDxe callback `0x5BC`.
+
+Next step: enumerate every `CreateEventEx` callsite in the full firmware image set and decode its EventGroup GUID, then cross-reference all event handles passed to `SignalEvent`. This is more reliable than expanding the candidate list by module names alone.

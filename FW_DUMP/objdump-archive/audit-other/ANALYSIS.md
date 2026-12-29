@@ -6884,3 +6884,32 @@ Source files:
 **Confirmed:** `AmiBoardInfo2` is the provider image for GUID `4FC0733F-6FD2-491B-A890-5374521BF48F`: it looks up an existing instance, constructs an interface if absent, and installs it using `InstallMultipleProtocolInterfaces`. Interface +`0x10` is populated from the `$PCIDATA` named entry and is the table pointer consumed by PciBus.
 
 **Unknown:** exact source protocol GUID used by helper `0x718` (GUID/data at RVA `0xA80` still needs raw-byte decoding); which module installs that input protocol; exact binary format and record semantics of `$PCIDATA`; whether any selected record is the X1504VAP xHCI controller. The table source is now narrowed to a named `$PCIDATA` entry, but not yet to its producer.
+
+
+### AmiBoardInfo2 input source is an FV2 freeform section, not a private protocol (2026-12-29)
+
+Source: `touchpad/ami-boardinfo2-provider-2026-12-29/AmiBoardInfo2/full.asm`, PE SHA-256 `c1654513774868c3ce6be900e11b83e9f927d4765d5adc82b706df74bfb34c1c`.
+
+#### Protocol identity and enumeration
+- Bytes at RVA `0xA80`: `B6 73 0E 22 DB 6B 13 44 84 05 B9 74 B1 08 61 9A`.
+- EFI GUID: `220E73B6-6BDB-4413-8405-B974B108619A`, standard `EFI_FIRMWARE_VOLUME2_PROTOCOL`.
+- At `0x768–0x773`, helper `0x718` calls Boot Services `LocateHandleBuffer` slot `+0x138`, SearchType=2 (ByProtocol), with this GUID.
+- It loops returned handles and calls `HandleProtocol` slot `+0x98` with the same GUID to obtain each FV2 interface.
+- It invokes the FV2 interface method at +`0x18`, consistent with `ReadSection`. Arguments include a file GUID, section type, section instance 0, and output buffer/size/authentication-status slots.
+- Therefore helper `0x718` searches firmware volumes and reads sections; it does not enumerate an unidentified private input protocol. This corrects the earlier tentative description.
+
+#### File GUID and freeform subtype GUID
+- At RVA `0xAC0`, bytes decode to file NameGuid `7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4`.
+- At RVA `0xAB0`, bytes decode to `9BEC7109-6D7A-413A-8E4B-019CED0503E1`, identified externally as `AmiBoardInfoSectionGuid`.
+- Caller at `0x4C5` passes `0xAC0` as the file GUID and `0xAB0` as the expected freeform subtype GUID.
+- In `0x718`, a non-null expected subtype GUID makes the first ReadSection attempt use section type `0x18` (EFI_SECTION_FREEFORM_SUBTYPE_GUID). Returned section data is compared against the expected 16-byte GUID using helper `0x6A4`; nonmatching buffers are freed and skipped.
+- If the initial section read fails, the helper retries with section type `0x10` (PE32 image). The section instance argument is zero.
+- Thus the main BoardInfo2 source lookup is specifically the file GUID `7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4` and freeform subtype `AmiBoardInfoSectionGuid`.
+
+#### Other section lookups
+- The constructor makes additional `0x718` calls using file GUID RVA `0xAA0` and null expected subtype GUID, storing returned data at interface +`0x28` and +`0x30`; it also searches `$SIODATA` and `$APIDATA` named entries in the resulting collection.
+- Do not conflate these additional lookups with the primary `$PCIDATA` source.
+
+**Confirmed:** `AmiBoardInfo2` uses standard FV2 protocol enumeration and `ReadSection` to locate a file by GUID `7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4`, preferring a freeform section carrying subtype GUID `9BEC7109-6D7A-413A-8E4B-019CED0503E1` (AmiBoardInfoSectionGuid). This replaces the earlier "unknown input protocol" hypothesis.
+
+**Unknown:** exact contents/schema of that freeform section on X1504VAP.315; whether the fallback PE32 section path is used in this firmware; how the parsed section's `$PCIDATA` records map to PciBus's fixed-stride entries; which record describes the target xHCI controller.

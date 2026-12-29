@@ -6419,3 +6419,43 @@ The first two calls are in the same function and are not proven to be an EventGr
 **Inferred, not confirmed:** the `0x7FE9` and `0x8691` calls belong to controller setup/connection flows, while `0x87F0`/`0x86F0` implement a teardown path. Their runtime ordering relative to ASUS EventGroup notification is unknown.
 
 **Unknown:** whether the setup paths are subsequently executed after the EventGroup callback; which exact DriverBinding method invokes `0x87F0`; whether a failed or successful disconnect causes a later reconnect; and whether any of these paths are triggered by the MyASUS touchpad toggle.
+
+
+### Uhcd: reassess 0x87F0 and identify the protocol installed at 0x7FD0 (2026-12-29)
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+#### The interface installed at 0x7FD0 is not EFI_DRIVER_BINDING_PROTOCOL
+
+- At `0x7E10`–`0x7E33`, the function builds a GUID on the stack:
+  - DWORDs: `0x0A18976F`, `0x405B6CA6`, `0xB8274BAF`, `0x98DBF6F7`.
+  - EFI byte order: `6F 97 18 0A A6 6C 5B 40 AF 4B 27 B8 F7 F6 DB 98`.
+  - Decoded GUID: `0A18976F-6CA6-405B-AF4B-27B8F7F6DB98`.
+- At `0x7FD0`, Boot Services `InstallMultipleProtocolInterfaces` is called with:
+  - RCX = handle output pointer `RBX+0x10`;
+  - RDX = pointer to the above GUID;
+  - R8 = interface pointer `RBX+0x18`;
+  - R9 = NULL terminator for the protocol/interface varargs.
+- Before the call, the interface's first three qwords are populated:
+  - `[RBX+0x18] = 0x7CC8`;
+  - `[RBX+0x20] = 0x7CF0`;
+  - `[RBX+0x28] = 0x7D34`.
+- This is a private three-method interface installed under GUID `0A18976F-6CA6-405B-AF4B-27B8F7F6DB98`. It is not the standard `EFI_DRIVER_BINDING_PROTOCOL_GUID` (`18A031AB-B443-4D1A-A5C0-0C09261E9F71`).
+- Therefore these methods must not be labelled Driver Binding `Supported`, `Start`, or `Stop` based only on their three-pointer layout. Their private protocol semantics remain unidentified.
+
+#### Reassessment of 0x87F0
+
+- Full-disassembly direct-reference search finds one direct call to `0x87F0`: from `0x89DC` at `0x8ADF`, when the byte at `[RCX]` equals 1.
+- `0x89DC` is also passed as a callback address to helper `0x6384` at `0x881E` and `0x89FF`; it is directly called at `0x8B58`. The callback has another caller at `0x92E3`.
+- `0x87F0` conditionally calls `0x86F0` at `0x880D` when global dword `[0x103B8+0x6C9]` is negative.
+- `0x86F0` iterates the child-handle records at `[object+0x2B0]`, calls `DisconnectController(child_handle, NULL, NULL)` at `0x8775`, calls `UninstallMultipleProtocolInterfaces` at `0x879E`, frees per-child and array resources, and clears the child count/pointer.
+- The rest of `0x87F0` performs controller-associated cleanup: it calls `DisconnectController` on `[object+0x08]` at `0x886A`; later calls Boot Services `CloseProtocol` slot `+0x120` with GUID `0xEA70` at `0x8909`; then calls `UninstallMultipleProtocolInterfaces` slot `+0x150` at `0x894C`, and frees associated resources.
+- These operations are consistent with a controller teardown/cleanup routine. However, the only direct call edge to `0x87F0` is internal to callback `0x89DC`; there is no static evidence that `0x87F0` is installed as an `EFI_DRIVER_BINDING_PROTOCOL.Stop` method.
+- **Correction / confidence:** the earlier description of `0x87F0` as a possible Driver Binding `Stop` implementation is unsupported. Treat it as a controller cleanup routine called by `0x89DC` until an actual Driver Binding interface and its function-pointer assignment are identified.
+
+#### Current status of the Driver Binding question
+
+- **Confirmed:** Uhcd has a private protocol installed at `0x7FD0`; its interface methods are `0x7CC8`, `0x7CF0`, and `0x7D34`.
+- **Confirmed:** `0x87F0` performs or delegates controller teardown, including disconnect and protocol uninstallation.
+- **Unknown:** whether `0x87F0` is reachable through any Driver Binding `Stop` method; no such interface assignment has been identified in the available static evidence.
+- **Unknown:** whether the cleanup callback `0x89DC` is invoked as part of the ASUS EventGroup notification path. Its direct call/callback references do not establish that relationship.

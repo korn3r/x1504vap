@@ -741,3 +741,21 @@ The wrapper loads the fifth argument into RBX, dereferences it to obtain the Dat
 **Confirmed (static):** the caller does not need to initialize R8; the wrapper supplies the Attributes pointer. The two variables have distinct DataSize globals and distinct indirect Data-buffer pointer cells.
 
 **Unknown:** the actual runtime values/pointers stored at `0x4B977C` and `0x4B9764`, whether buffers are allocated elsewhere, and the complete wrapper retry/allocation behavior. The supplied disassembly ended at `0x4B94FF`; inspect the remainder through at least `0x4B9540` before describing BUFFER_TOO_SMALL handling. The static file's zero-filled global area does not establish runtime initialization.
+
+
+### GetVariable BUFFER_TOO_SMALL retry and pool allocation — 2026-12-29
+
+The remainder of wrapper `0x4B9494` (`0x4B94F0–0x4B954E`) confirms the retry path:
+
+1. The first call is Runtime Services `GetVariable` via the table pointer at `0x4B97BC`, slot `+0x48`.
+2. If the returned status is `EFI_BUFFER_TOO_SMALL` (`0x8000000000000005`), the wrapper checks the current Data-buffer pointer. If non-NULL, it frees that buffer through Boot Services `FreePool` using the table pointer at `0x4B97B4`, slot `+0x48`.
+3. It calls helper `0x4B9468` with the updated DataSize value. That helper uses Boot Services `AllocatePool` at slot `+0x40`, pool type 4 (`EfiBootServicesData`).
+4. The newly allocated pointer is stored through the caller-supplied Data-buffer pointer cell.
+5. If allocation returns NULL, the wrapper returns `EFI_OUT_OF_RESOURCES` (`0x8000000000000009`).
+6. Otherwise, it retries Runtime Services `GetVariable` once with the newly allocated buffer.
+
+The table-pointer mapping is supported by the System Table field loads in the initializer: `[SystemTable+0x58]` is RuntimeServices and is saved at `0x4B97BC`; `[SystemTable+0x60]` is BootServices and is saved at `0x4B97B4`. Thus the indirect calls at `+0x48` are correctly distinguished as RuntimeServices.GetVariable versus BootServices.FreePool according to the table pointer used.
+
+**Confirmed (static):** the wrapper has a one-retry allocation path for `EFI_BUFFER_TOO_SMALL`, using `EfiBootServicesData`, then retries GetVariable. If allocation fails it returns `EFI_OUT_OF_RESOURCES`. Other first-call errors bypass this retry branch and are returned.
+
+**Unknown:** whether the retry succeeds on the target firmware, the actual variable payload formats/lengths, and whether allocated buffers are later freed or retained. The wrapper's behavior is static evidence; no runtime NVRAM operation has been observed.

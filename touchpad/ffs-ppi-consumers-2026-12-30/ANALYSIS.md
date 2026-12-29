@@ -317,3 +317,23 @@ The EDK II header states that the Firmware Volume PPI GUID is the same as the fi
 - **Confirmed statically:** calls are made to FindSectionByType, GetFileInfo2, GetFileInfo, FindFileByName, and GetVolumeInfo entries.
 - **Unknown:** which PEIM installs the matching format-specific PPI instance; what vendor-specific FV format the GUID identifies; runtime success/usage on a particular boot.
 - **Correction to earlier assessment:** the FFS2 GUID at RVA 0x19118 is not the LocatePpi argument. The actual LocatePpi argument is the distinct GUID at RVA 0x1921C.
+
+### Correction: exact LocatePpi GUID pointer and scan interpretation
+
+Rechecking the raw bytes against the PE section mapping exposed a four-byte alignment error in the first GUID interpretation.
+
+- The code pushes immediate RVA `0x1921C` at instruction `0x4C48`.
+- `.data` maps RVA `0x1921C` to file offset `0x17E1C`.
+- Therefore the 16 bytes passed to LocatePpi begin at file offset `0x17E1C`, not `0x17E18`.
+- Exact argument bytes: `50 26 AF B0 70 47 F8 B6 4B AA B9 CD E8 4F C6 14`.
+- Correct EFI_GUID decoding: `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614`.
+
+The previously reported GUID `50083072-AF26-70B0-47F8-B64BAAB9CDE8` begins at file offset `0x17E18` / RVA `0x19218`, four bytes before the actual pointer passed by the code. It is not the LocatePpi argument.
+
+The uploaded GUID scan searched for that preceding GUID and found it only in the RstVmdPeim image and enclosing extracted volume/container copies. It did not search for the corrected GUID `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614`; therefore its lack of other hits says nothing yet about the provider of the actual PPI.
+
+**Revised assessment:**
+- **Confirmed:** RstVmdPeim calls LocatePpi with GUID `B0AF2650-4770-B6F8-B4AA-B9CDE84FC614`? No — canonical decoding from the raw bytes is `B0AF2650-4770-B6F8-4BAA-B9CDE84FC614`.
+- **Strongly supported:** the returned interface's invoked method offsets match the recovered PEI Firmware Volume PPI method table.
+- **Unknown:** whether the corrected GUID is a standard PI GUID, a vendor-defined format GUID, or another vendor PPI; its provider must be identified by scanning for the corrected 16-byte sequence and tracing InstallPpi.
+

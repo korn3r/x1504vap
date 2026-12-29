@@ -4971,3 +4971,22 @@ The same parser writes output-record byte `[record+0]` from a separate extracted
 **Confirmed:** output-record byte `+0x01` is derived from bit-field extraction out of the parser's input buffer using metadata associated with input entries; it is not a literal constant. The caller at `0x1A795` passes the input object and output record directly into parser `0x1B530`.
 
 **Not established:** semantic names of metadata IDs `0x30/0x31`, the bitfield's higher-level meaning, the producer/format of the input buffer, and any mapping from this value to a USB HID usage, interface class, keyboard, mouse, or touchpad. The exact runtime contents of the parsed input are not available from this static disassembly.
+
+
+### UsbRtSmm: upstream record-stream parser and dispatch table (2026-12-29)
+
+Evidence: user-provided disassembly of `.text` RVAs `0x1A300–0x1A7CB`, source PE SHA-256 `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`.
+
+Routine `0x1A4A0` parses a byte stream beginning at the input pointer in RDX; the stream end is computed from input field `[RCX+0x116]`. It initializes local parsing state, then loops over records:
+- Reads one header byte and derives three fields: high nibble (stored at local `[RBP+0x57A]`), bits 2–3 (stored at `[RBP+0x579]` and used as a callback-table index), and low two bits (used to select a copy length from a local lookup table initialized with DWORD `0x04020100`).
+- Copies the selected number of bytes from the stream into a local buffer at `[RBP+0x57C]`.
+- Calls an indirect handler through qword table `0x1E710 + index*8`, with arguments including the input object, a local 0x30-byte working area, and a pointer to the parsed per-record metadata.
+- Advances through the input stream by the record's encoded length and stops at the computed end.
+
+Routine `0x1A5BC` separately walks the structured entry array `[input+0x120]` with count `[input+0x118]`; for entries whose first flag byte has bit `0x10`, it reads fields at offsets `+0x01`, `+0x04`, and `+0x08`, computes a product, and accumulates it into a 256-entry local size table. It returns a derived maximum/size value.
+
+Routine `0x1A67C` consumes the resulting input structure. It first offers the object to a linked list rooted at global `0x1E800`; if no handler accepts it, it checks input flags and walks entries at `[input+0x120]`. It then selects among `0x7438`, `0x1B120`, and `0x1B530`; the call to `0x1B530` is at `0x1A795`. The selection uses input byte `[input+0x59]`, input flag byte `[input+0x110]`, entry fields, and a scan of 16-bit metadata values at `[entry+0x20]`.
+
+**Confirmed:** `0x1A4A0` is a record-stream parser with a 4-way indirect handler table at `0x1E710`; `0x1A67C` is a later structured-entry dispatcher which can call `0x1B530`. This provides a concrete upstream parsing layer for the record consumed by the previously documented parser.
+
+**Unknown:** meanings of the stream header fields, the four table handlers, the input stream's producer and external format, and whether the stream is a standard USB descriptor/configuration stream. Do not assign USB/HID class semantics to the header bits or metadata IDs without decoding the handlers and their callers.

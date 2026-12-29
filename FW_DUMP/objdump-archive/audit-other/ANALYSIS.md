@@ -3145,3 +3145,41 @@ The full disassemblies establish the cross-module argument flow more precisely.
   by call context it is the protocol GUID used to match the caller's path
   against filesystem handles. Do not equate it with the Device Path GUID
   at 0x38D0 without checking its bytes.
+
+
+**PSR export path refinement: Block I/O match and exact filenames (2026-12-29)**
+- The GUID at PlatformServiceRecord image offset 0x3940 decodes to
+  `964E5B21-6459-11D2-8E39-00A0C969723B`, the standard
+  `EFI_BLOCK_IO_PROTOCOL_GUID` (distinct from Simple File System at 0x38F0).
+  The firmware passes this GUID to Boot Services `LocateDevicePath`
+  (+0xB8). This identifies the block-I/O device corresponding to the
+  caller-supplied device path; it is not another filesystem protocol.
+- The provider separately enumerates handles supporting
+  `EFI_SIMPLE_FILE_SYSTEM_PROTOCOL`, obtains each handle's
+  `EFI_DEVICE_PATH_PROTOCOL`, and uses the Block I/O LocateDevicePath
+  match to associate the selected device path with a filesystem volume.
+  The subsequent OpenVolume and EFI_FILE_PROTOCOL operations perform the
+  actual file creation/write.
+- Exact UTF-16 success format string at 0x39C0:
+  `PlatformServiceRecord_%04d-%02d-%02d %02d-%02d-%02d.bin`.
+  It is populated from `RuntimeServices.GetTime` fields, so the resulting
+  name is date/time-derived: `PlatformServiceRecord_YYYY-MM-DD HH-MM-SS.bin`.
+- Exact UTF-16 fallback format at 0x3A30:
+  `PlatformServiceRecord.bin`.
+- Open mode passed to EFI_FILE_PROTOCOL.Open is
+  `0x8000000000000003` (READ | WRITE | CREATE); attributes are 0x20.
+  This establishes open/create, but does not prove that an existing file is
+  truncated or replaced.
+- Caller at PsrSetup 0x1446–0x149D:
+  - reads node +0x20 as a UTF-16 string, computes its byte length, allocates
+    and copies it via 0x2C3C;
+  - reads node +0x10 and passes that value as RDX to PSR interface +0x10;
+  - retains the copied +0x20 string in RBX and frees it after the interface
+    call. It is not passed as RDX. Its role remains unresolved; do not call it
+    the export filename or claim that it controls the target path.
+- The Block I/O GUID identification is supported by the UEFI Shell GUID
+  registry and UEFI specification, which identify
+  964E5B21-6459-11D2-8E39-00A0C969723B as Block I/O, and distinguish it
+  from Simple File System 964E5B22-6459-11D2-8E39-00A0C969723B:
+  https://uefi.org/sites/default/files/resources/UEFI_Shell_Spec_2_0.pdf
+  https://stuff.mit.edu/afs/sipb/contrib/doc/EFI/EFISpec_v102.pdf

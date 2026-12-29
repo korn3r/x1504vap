@@ -313,3 +313,50 @@ This is a strong structural match for the NvramPei normalized ROML representatio
 **Strongly inferred:** this is the downstream consumer path for the normalized ROML records created by `NvramPei`. The matching section GUID and the 8-byte-prefix + 0x28-byte payload / 0x30-byte stride geometry are mutually consistent.
 
 **Still unknown:** the exact protocol/interface identity behind helper `0x8A4`, the meaning of the first 8 bytes of each normalized record, and the semantic interpretation of the copied 0x28-byte records by the interface method at vtable `+0x160`. Runtime execution of this path has not been observed.
+
+
+## RomLayoutDxe entrypoint follow-up: interface method and function 0x464
+
+### Entry point and shared interface pointer
+
+The PE entrypoint at RVA `0x2E0` calls `0x2FC` and then `0x464` with the original first argument. At the start of `0x2FC`, the code loads the QWORD at caller-argument `RDX+0x60` and stores it in global `0xB58`; this pointer is subsequently used as an interface/vtable base. The code at `0x2FC` and `0x464` invokes methods through this same pointer.
+
+The exact type/name of this interface is **not identified** by the disassembly alone. In particular, do not label it as a specific UEFI protocol based only on the indirect-call offsets.
+
+### Method at vtable offset +0x160
+
+The ROML extraction loop at `0x3E7–0x41D` invokes `[interface+0x160]` with:
+
+- `RCX = destination buffer` (`RSI`),
+- `RDX = source address` (`record + 8`),
+- `R8 = byte count` (global `0xB80`, initially read from object `+0x1C`).
+
+The destination advances by the byte count; the source advances by the stride at object `+0x20`. The call therefore has the observed shape of a record-copy/transfer operation. This is stronger evidence than merely noting that the method is called, but its implementation and exact contract remain external to this image.
+
+The same method is used in other functions with a destination pointer, source object, and length. For example, `0x464` calls it at `0x4A0–0x4B6` with a stack destination, `RBX` as source object, and global `0xB80` as length.
+
+### What function 0x464 actually does
+
+`0x464` is a separate list-processing routine invoked after `0x2FC` by the PE entrypoint. It:
+
+- obtains a list head from global `0xB88`;
+- iterates entries using helper `0x9BC`;
+- tests entry flags with `(entry+0x24) & 0x808`, requiring the masked result to equal `0x800` before the `0x160` call;
+- copies/obtains a buffer through `[interface+0x160]`, then passes that buffer to helpers `0x76C` and, conditionally, `0x980`;
+- after the list walk, calls interface methods at offsets `+0x50`, `+0xA8`, and `+0x148` as part of a later setup/registration sequence.
+
+This routine is not the ROML record loop and does not itself establish the meaning of ROML record fields. Its use of the same interface method indicates shared infrastructure, not proof that the list at `0xB88` is the ROML table.
+
+### ROML publication path
+
+After the ROML records are copied, `0x2FC` checks the result of the section lookup. On the error path it calls helper `0xA20` and then invokes `[interface+0xC0]` at `0x435–0x446`, passing the nested-section GUID at `0xAB0` and the returned object/handle. This is an observed publication/notification-like call, but the exact method semantics are unknown.
+
+### Evidence assessment / correction
+
+**Confirmed:** `0x2FC` looks up the nested section GUID, allocates a destination buffer, and invokes `[interface+0x160]` once per source record with source `record+8`, destination buffer, and length from object `+0x1C`. The loop's source stride comes from object `+0x20`.
+
+**Confirmed:** `0x464` is called separately after `0x2FC` and processes a linked/list-like structure at global `0xB88`; it uses flags at entry `+0x24` and also calls `[interface+0x160]`.
+
+**Correction to the previous working hypothesis:** the call to `0x464` should not be described as the downstream ROML-record consumer. The actual ROML record transfer occurs in `0x2FC`. Function `0x464` is adjacent initialization/list-processing logic whose relationship to ROML is not established.
+
+**Unknown:** interface identity and implementation of methods `+0x160` and `+0xC0`; exact semantics of the destination buffer after the record-copy loop; runtime execution and downstream consumers outside this image.

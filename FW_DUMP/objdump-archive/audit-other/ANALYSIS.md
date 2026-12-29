@@ -4378,3 +4378,26 @@ Inspection of Mebx methods `0x105C`, `0x1080`, and helper `0xF48` resolves the e
 - The inspected Mebx target-protocol method paths contain no call to Boot Services `SignalEvent` (`+0x68`) and no demonstrated `CreateEventEx` registration for ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
 
 **Evidence level:** Confirmed static protocol installation callsites and reset-service call path. The exact reset payload meaning, runtime branch selection, and whether the reset path is exercised are unknown. This audit provides no evidence that Mebx signals the ASUS EventGroup.
+
+
+### HeciInit and AmtWrapperDxe follow-up: ASUS EventGroup registration vs signals (2026-12-29)
+
+The uploaded complete disassemblies for `HeciInit` and `AmtWrapperDxe` were checked for `CreateEventEx`, `SignalEvent`, and the target GUID bytes.
+
+**HeciInit — confirmed ASUS EventGroup member**
+- At RVA `0x14D0–0x14F3`, HeciInit passes callback RVA `0x12E8`, EventGroup GUID pointer RVA `0x6020`, event type `0x200`, and calls Boot Services `CreateEventEx` (`+0x170`) at `0x14F3`.
+- The 16 bytes at `0x6020` are exactly the EFI byte representation of ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`. This is an additional confirmed static registration of that group, separate from the main ASUS wrapper and WdtDxe/SaInitDxeFsp registrations.
+- Callback RVA `0x12E8` drains a global queue: iterates entries in the array at global `0x6A98` (count at `0x6A90`), processes records whose state field is 1, constructs a request beginning with command byte `0x07`, locates a protocol using GUID pointer `0x5FE0`, and invokes the located interface's first method. This is consistent with a queued command-dispatch callback; protocol semantics remain unidentified.
+- HeciInit also registers EventGroups using GUID pointers `0x6118` and `0x6108`; the former is `02CE967A-DD7E-4FFC-9EE7-810CF0470880`, and the latter is ExitBootServices `27ABF055-B1B8-4C26-8048-748F37BAA2DF`.
+- HeciInit's `SignalEvent` at RVA `0x8A7` is on a separate handle created by ordinary Boot Services `CreateEvent` at `0x87C`, not the ASUS EventGroup handle.
+- A second `SignalEvent` at RVA `0x1B5D` targets a handle created by `CreateEventEx` at `0x1B47` using GUID pointer `0x6030`. The bytes at `0x6030` identify GUID `03FDF171-1D67-4ACE-A904-3E36D338FA74`, not the ASUS EventGroup. This signal therefore does not establish signalling of `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- The HeciInit helper at `0x1AA4` separately enumerates handles for protocol `CC9D5C0B-9010-45F1-993C-832767F16777` via `LocateHandleBuffer` (`+0x138`), obtains interfaces via `HandleProtocol` (`+0x98`), and invokes method `+0x08`. This is protocol consumption, not EventGroup signalling.
+
+**AmtWrapperDxe — no target-group registration found**
+- Its only statically identified `CreateEventEx` callsite is RVA `0x556E`, with GUID pointer `0xA650` and callback RVA `0x52E4`. The target ASUS EventGroup byte sequence is absent from the complete disassembly; its target protocol GUID at `0xA800` is used by `LocateHandleBuffer` at `0x10AF`.
+- The image contains several `SignalEvent` callsites, but none is tied by handle provenance to an EventGroup with GUID `2A571201-4966-47F6-8B86-F31E41F32F10`. Do not classify these as ASUS EventGroup signals.
+
+**Updated conclusion**
+- HeciInit is now a confirmed additional ASUS EventGroup registrant and callback consumer.
+- Its observed `SignalEvent` callsites signal handles associated with other event creation paths/groups; neither is the target ASUS EventGroup.
+- The component that actually signals an event handle belonging to the ASUS EventGroup remains unidentified. Static membership/registration alone does not establish the signal source or runtime callback ordering.

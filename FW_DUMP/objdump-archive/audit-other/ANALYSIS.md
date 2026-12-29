@@ -7640,3 +7640,36 @@ raw-GUID scan.
 **Unknown:** whether another module obtains the protocol indirectly (e.g.
 through a copied GUID, a protocol database lookup, or a separately constructed
 GUID), and the semantics of the published interface at PciBus RVA `0x130B0`.
+
+
+### PciBus private protocol interface method table — 2026-12-29
+
+PciBus installs an interface at RVA `0x130B0` under private GUID
+`F42A009D-977F-4F08-9440-BCA5A3BED9AF`. The first eight QWORDs in that
+interface are code pointers:
+
+| Interface offset | Method RVA | Static behavior |
+|---:|---:|---|
+| `+0x00` | `0xB3F0` | Resolves a PciBus object; rejects it if byte `+0x396` is nonzero; returns object QWORD `+0x2D0` through the output pointer. |
+| `+0x08` | `0xB448` | Resolves an object; returns object QWORD `+0x2D8` through the output pointer. |
+| `+0x10` | `0xB498` | Requires object DWORD `+0xD0 == 2`; returns pointer `object+0x3C8`. |
+| `+0x18` | `0xB4E8` | Requires object DWORD `+0xD0 == 3`; returns pointer `object+0x3C8`. |
+| `+0x20` | `0xB538` | Returns success only when object DWORD `+0xD0 == 5`; otherwise returns `EFI_NOT_FOUND`. |
+| `+0x28` | `0xB578` | Returns object DWORD `+0xEC` through the output pointer. |
+| `+0x30` | `0xB5B0` | Returns object QWORD `+0x320`; if absent, enumerates child objects and can construct a list of object `+0xD8` values. |
+| `+0x38` | `0xB6F8` | Parallel to `0xB5B0`, but returns object QWORD `+0x328` and constructs the corresponding child-object list. |
+
+Methods `0xB3F0` through `0xB578` share resolver `0xB3B8`. The resolver
+uses helper `0x6F0` when its first argument is non-NULL; otherwise it validates
+a signature-like QWORD at the second argument's offset `+0x2F0` before
+accepting that object. The literal is stored little-endian as
+`24 41 4D 49 50 43 49 24` (ASCII `$AMIPC I$` without the space).
+
+**Confirmed:** the published interface is an eight-entry method table, not a
+raw pointer to PCIDATA or to the aggregate buffers. Methods at `+0x30` and
+`+0x38` expose the per-object `+0x320` and `+0x328` data, with fallback
+child enumeration.
+
+**Unknown:** external callers of this private protocol, semantic names for
+methods/fields, and whether the two exposed buffers are specifically consumed
+by Uhcd or another driver.

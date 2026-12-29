@@ -3536,3 +3536,45 @@ The full disassemblies establish the cross-module argument flow more precisely.
   In particular, code 24 is not the Chassis Intrusion event; the switch maps code 32 to that string. Code 29 also falls through to `Unknown Event`. This supersedes the earlier shifted/incomplete mapping.
 - The two static GUIDed IFR opcodes on the Events form still carry vendor GUID `0F0B1735-A087-4193-B266-538C38AF48CE`, with trailing payloads `00 04 61` and `00 05 61`. Their exact extension semantics remain unknown; the dynamic event strings and callback path establish the page's event data independently of those static extensions.
 - Evidence: `PsrSetup-full-disassembly-zero-inclusive-2026-12-29.txt` at `0x049C`, `0x05CC`, `0x0AF4–0x1128`, `0x0708`; raw UTF-16 format strings at `0x62B0`, `0x6318`, `0x6360`; event count/base globals and runtime-array offsets from the same disassembly. Image SHA-256: `dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a`.
+
+
+
+**PsrSetup event-data source traced to the PlatformServiceRecord protocol (2026-12-29)**
+- The event arrays and count are not populated by PsrSetup's HII code or read directly from the ConfigurationTable VendorTable. The Events callback calls helper `0x18BC` (when the refresh flag at `0x5C00` is clear), passing the destination data structure at `0x7E60`.
+- Helper `0x18BC`:
+  - calls Boot Services `LocateProtocol` (+0x140) with GUID bytes at `0x5310`: `AE 18 F3 AD EC 99 8C 46 AA 80 E9 1F 5E A0 2A E0`, decoded as `ADF318AE-99EC-468C-AA80-E91F5EA02AE0`;
+  - allocates a `0x1884`-byte buffer;
+  - calls the located interface method at offset `+0x08` with requested size `0x1884` and that buffer;
+  - copies selected fields from the returned record into the PsrSetup data structure at `0x7E60`.
+- The GUID is not an unrelated or unknown protocol: it is the public PSR protocol installed by the `PlatformServiceRecord` DXE module. Its interface layout was independently established from that provider's initializer:
+  - interface revision-like field `+0x00 = 1`;
+  - `+0x08 -> PlatformServiceRecord` function `0x520`, fixed-size payload getter/cache;
+  - `+0x10 -> 0x614`, filesystem export;
+  - `+0x18 -> 0x908`, HECI-backed state/query.
+  Thus PsrSetup consumes the same opaque PSR payload that PlatformServiceRecord obtains through the HeciInit-provided protocol `3C7BC880-41F8-4869-AEFC-870A3ED28299`. The resulting chain is: HeciInit HECI transport -> PlatformServiceRecord payload cache/protocol -> PsrSetup HII data model. This is a static call/interface chain; runtime success is not claimed.
+- **Confirmed source-to-destination mapping in `0x18BC`:**
+  - returned payload byte `+0x00` -> PsrSetup data byte `+0x00`;
+  - payload `+0x04..+0x05` -> data `+0x02..+0x03`;
+  - payload `+0x06..+0x07` -> data `+0x04..+0x05`;
+  - payload `+0x08..+0x17` -> data `+0x04..+0x13` (16 bytes);
+  - payload `+0x18..+0x1F` -> data `+0x14..+0x1B`;
+  - payload `+0x40..+0x57` -> data `+0x3C..+0x53`;
+  - payload `+0x58..+0x5B` -> data `+0x54..+0x57`;
+  - payload `+0x5C..+0x9B` -> data `+0x58..+0x97`;
+  - payload `+0x9C..+0xDB` -> data `+0x98..+0xD7`;
+  - payload `+0xDC..+0x11B` -> data `+0xD8..+0x117`;
+  - payload `+0x11C..+0x15B` -> data `+0x118..+0x157`;
+  - payload `+0x15C..+0x55B` -> data `+0x158..+0x557`;
+  - payload `+0x55C..+0x56B` -> data `+0x558..+0x567`, with later field copies overlapping part of this destination region;
+  - payload `+0x568..+0x56B` -> data `+0x568..+0x56B`.
+  The function performs further selected copies at `+0x55C), `+0x560`, `+0x564`, and `+0x568`; see the disassembly for exact copy lengths. Do not treat the entire 0x1884-byte protocol payload as a byte-for-byte copy into the HII data structure.
+- **Event-related fields are now directly mapped:**
+  - Payload byte `+0x59C` is read as the event count. PsrSetup clamps it to at most 100 and stores the result as a 32-bit value at data offset `+0x56C` (global `0x83CC`).
+  - Payload event records begin at `+0x5A0), each with a 12-byte stride:
+    - record byte `+0x00` -> event code, copied to data array `+0x570 + index` (global base `0x83D0`);
+    - record DWORD `+0x04` -> event time/offset, copied to data array `+0x5D4 + index*4` (global base `0x8434`);
+    - record byte `+0x08` -> auxiliary per-event byte, copied to data array `+0x764 + index`.
+  - Payload DWORD `+0x58` is copied to data offset `+0x54`, which is global `0x7EB4`; the Events callback adds this base value to each per-event DWORD before calendar conversion.
+- **Interpretation boundary:** the field layout and data flow above are Confirmed by the copy instructions and caller use. The semantic names of the per-event DWORD (seconds, counter, or another time unit), the base DWORD, and the auxiliary byte are not fully defined by this copy routine alone. The calendar conversion helper treats the sum as seconds from a 1970-based epoch, but the firmware-side producer's unit/epoch contract still needs confirmation. Likewise, the 12-byte stride is a confirmed storage layout, not proof of a formal packed C structure.
+- This resolves the immediate upstream-source question: the PsrSetup Events view consumes a payload returned by the PlatformServiceRecord protocol's `+0x08` method. The remaining upstream task is to inspect the producer-side payload construction in PlatformServiceRecord's `0x36DC`/HECI path and the HECI client message schema; the consumer-side field extraction is now mapped.
+- Evidence: PsrSetup disassembly `0x18BC–0x1C75`, Events callback `0x0AF4–0x1128`, GUID bytes at `0x5310`; PlatformServiceRecord protocol install/interface layout and HECI retrieval path documented above. PsrSetup image SHA-256 `dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a`.

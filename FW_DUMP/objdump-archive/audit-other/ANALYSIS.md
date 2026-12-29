@@ -5900,3 +5900,48 @@ The 0x158A8 sequence is:
 **Confirmed:** callback 0x194F4 registration is downstream of a nonzero selector derived from a structured input header and a validated indexed global buffer. The immediate helpers construct and merge indexed address/state descriptors; this is not a simple unconditional protocol registration.
 
 **Not established:** the meaning of selector +0x5D, header magic `0x0C032000`, event/diagnostic code `0x24`, descriptor flags, or the real-world device/function represented by the data. No mapping to keyboard, touchpad, mouse, HID or the external ASUS EventGroup signalling source is proven.
+
+
+### UsbRtSmm: address-window translation helpers and indexed global buffer (2026-12-29)
+
+The helpers used by 0x158A8/0x18758 are address-window translators and validators. Their code does not identify a USB HID report or descriptor format.
+
+#### 0x1964C — translate address in the primary window
+
+- Inputs: RCX object/context, RDX candidate address, R8 output pointer.
+- Reads primary window base from `[global_1E7C0+0x12]` and checks whether RDX lies in the inclusive interval `[base, base + 0x103FF + (global_29420+0x5AE << 12)]`.
+- If outside, returns EFI_NOT_FOUND (`0x8000000000000002`).
+- If inside and global mode bit `0x01000000` is set and object +0xC8 is nonzero, writes `object[+0xC8] - base + candidate` to output; otherwise returns the candidate unchanged.
+- Success returns zero.
+
+#### 0x196B0 — reverse translation for the primary window
+
+- Inputs: RCX object/context, RDX candidate address, R8 output pointer.
+- Uses object +0xC8 as the alternate-window base and checks an inclusive range ending at `object+0xC8 + 0x103FF + (global_29420+0x5AE << 12)`.
+- When global mode bit `0x01000000` is set and object +0xC8 is nonzero, converts the address back to the primary window using `[global_1E7C0+0x12] - object[+0xC8] + candidate`.
+- Otherwise returns the input unchanged; out-of-range returns EFI_NOT_FOUND.
+
+#### 0x19714 — translation for a second window
+
+- Uses object +0xA8 as the candidate window base and accepts addresses in `[object+0xA8, object+0xA8+0x20FFF]`.
+- With global mode bit `0x01000000` set and nonzero +0xA8, translates by `object[+0x10] - object[+0xA8] + candidate`.
+- Otherwise returns the input unchanged; out-of-range returns EFI_NOT_FOUND.
+- It is a distinct 0x21000-byte window, not the primary window handled by 0x1964C/0x196B0.
+
+#### 0x1BC38 — indexed bitfield accessor used by selector derivation
+
+- Reads object WORD +0x2A, shifts it left by 12, and combines it with the requested byte offset rounded down to a four-byte boundary (`offset & 0xFC`).
+- Base is global pointer `[0x29420+0x74A]`, plus that page/offset value; if object QWORD +0x30 is nonzero, that pointer is used as the alternate base instead.
+- Loads a DWORD and shifts by `((offset & 3) * 8)`, returning the selected byte/bitfield value.
+- Thus object +0x2A acts as a 4-KiB page index into a global mapped buffer; +0x30 optionally supplies a different buffer base.
+
+#### Cross-reference and limits
+
+- 0x1964C is called from many record construction/processing paths, including 0x1827C and 0x1CB04; this supports a general-purpose address-window translation role.
+- 0x196B0 and 0x19714 are likewise called from multiple processing paths, not only the 0x194F4 registration path.
+- The 0x29420+0x5AE field is consumed as a count of additional 4-KiB pages in the primary-window bound. The exact owner/name of that field is unknown.
+- The 0x29420+0x74A pointer is used as the global base for indexed reads in 0x1BC38. The complete allocation/initialization provenance of this pointer is not established by this pass.
+
+**Confirmed:** these routines implement bounded address translation and indexed reads over a page-based global buffer. The selector byte +0x5D is derived from bits/bytes read through that buffer, not directly from a standard USB descriptor field as far as the inspected code establishes.
+
+**Not established:** the semantic owner of the mapped buffer, the meaning of its page index and bit positions, the exact runtime values of the mapping fields, or any device-class association. Do not label this data as HID, keyboard, mouse or touchpad data without an independent format definition or producer trace.

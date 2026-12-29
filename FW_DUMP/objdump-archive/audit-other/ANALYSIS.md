@@ -3192,3 +3192,42 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - **Confirmed:** PSR interface method +0x10 receives a target EFI_HANDLE (specifically the Block I/O handle to match), not a Device Path pointer. The provider enumerates Simple File System handles, obtains their Device Paths, resolves each path to a Block I/O handle, and selects the filesystem whose associated Block I/O handle equals the caller's handle.
 - Consequently PsrSetup node +0x10 is an EFI_HANDLE selector. Its exact producer/initialization still needs to be traced before assigning the handle to a particular USB device or storage device.
 - PsrSetup node +0x20 is read as a UTF-16 string, copied by helper 0x2C3C, retained in RBX, and freed after the method call. It is not passed as the method's RDX argument and its semantic role remains unknown.
+
+
+**PsrSetup removable Block I/O device list and node layout (2026-12-29)**
+- Function 0x1764 constructs the global doubly-linked list rooted at global 0x8760.
+  It calls Boot Services LocateHandleBuffer (+0x138) with SearchType=ByProtocol
+  (2) and the GUID at 0x5BB0, then HandleProtocol (+0x98) for each returned
+  handle using the same GUID.
+- The returned interface is accessed as a Block I/O-like structure:
+  interface+0x08 is dereferenced as its Media pointer, then byte Media+0x04
+  is tested and zero values are skipped. This matches the UEFI
+  EFI_BLOCK_IO_PROTOCOL layout (Revision, Media, Reset, ReadBlocks, ...)
+  and EFI_BLOCK_IO_MEDIA.RemovableMedia at offset 0x04. The exact raw GUID
+  bytes at 0x5BB0 should still be independently dumped to close the
+  identification loop.
+- The list builder therefore filters for media whose RemovableMedia flag is
+  nonzero before creating an entry. It also obtains a Device Path interface
+  using GUID 0x5370 (EFI_DEVICE_PATH_PROTOCOL) and a second interface using
+  GUID 0x53A0, whose exact protocol identity is not yet decoded.
+- Each allocated entry is 0x30 bytes, begins with signature DWORD 0x45525350
+  ("PSRE" in little-endian bytes), and contains an embedded LIST_ENTRY at
+  allocation+0x08. Fields populated by the builder:
+  - allocation+0x18 = original EFI_HANDLE from the LocateHandleBuffer array;
+  - allocation+0x20 = Device Path Protocol interface returned by helper 0x2E40;
+  - allocation+0x28 = string returned by helper 0x15F4, which calls methods
+    at offsets +0x30 and +0x50 on the interface obtained using GUID 0x53A0,
+    with language 0x0409. Exact string semantics/protocol identity remain
+    unresolved.
+- Important pointer arithmetic correction for the export caller: list traversal
+  uses the embedded LIST_ENTRY pointer (allocation+0x08), not the allocation
+  base. Therefore caller expressions [current+0x10] and [current+0x20] resolve
+  to allocation+0x18 (the EFI_HANDLE) and allocation+0x28 (the descriptive
+  string), respectively. The actual Device Path pointer at allocation+0x20
+  is not the export method's RDX argument.
+- Combined with PlatformServiceRecord method +0x10, this establishes the
+  intended target selection as one of the enumerated removable Block I/O
+  handles. It does not yet prove the specific removable device selected at
+  runtime, or how the HII user selection maps to a list entry.
+- UEFI reference for Block I/O interface and media layout:
+  https://uefi.org/specs/UEFI/2.10/13_Protocols_Media_Access.html

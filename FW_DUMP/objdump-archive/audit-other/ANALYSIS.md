@@ -4169,3 +4169,19 @@ For each match, record the containing PE/TE image path and file offset, then map
 - This directly confirms the EventGroup GUID bytes in the exact WdtDxe image used for the callsite analysis. The four-byte `header.bin` is the UEFI PE32 image-section header, not the PE section table; RVA-to-file-offset mapping should be established from the PE image layout rather than inferred from that four-byte header.
 - The next GUID-sized byte sequence at body offset `0x790` is `9DA34AE0-EAF9-4BBF-8EC3-FD60226C44BE`, matching the previously identified `EFI_RESET_NOTIFICATION_PROTOCOL` GUID reference.
 - Evidence status: **Confirmed (static)** GUID bytes at body offset `0x780` and exact body hash match. The callsite association remains supported by the previously inspected `CreateEventEx` arguments and the GUID pointer at `0x780`.
+
+### Raw PE body recovery for the CreateEventEx candidate set
+
+- Located all nine previously missing raw PE `body.bin` files by SHA-256 under the extracted `FV_MAIN_WRAPPER` tree.
+- Each recovered body's SHA-256 exactly matches the corresponding archived disassembly object's SHA-256:
+  - `SkipStoragePwdPrompt`: `ce2e2e6495d7e7d212b3f54ddb64608f0d96d8005276c208e48d966a49a200ed`, module path index `33`.
+  - `AcpiDebugDxe`: `7d6a90adbbbbbaea5db3549f540de4373439dcab1bc05d15b72b6f6cd38b547c`, index `424`.
+  - `MeSmbiosDxe`: `33e38b6d8500f9f3cd32fc7c8f038875bbe7dea083f9934353019d70f7b51b30`, index `42`.
+  - `AmiSyncSetupData`: `48abbcf1b21a277488f3b01f1607e4cace19362244bef1ba39c52b6efc785a04`, index `105`.
+  - `CrbSmbiosDxe`: `b03e002ea79bf0a3b0f2505585b5b9a2c9908f3da3cec0804d2e27fd2e2a5ea2`, index `152`.
+  - `AmiCspGlobalNvsDxe`: `7c9670777247397bb6977711711a6b47d52b3a556688b652585709b44325e8d8`, index `24`.
+  - `AmtMacPassThrough`: `c75bac8c20099e04e0cc10a52b70e5c0a354830e2f6843e4fc8deebb0cf4db76`, index `57`.
+  - `ExportHiiDb`: `65f411f07c25890c93a469369040e372fa661e8700b3d0dd59f32d0686b7b433`, index `121`.
+  - `TmeInitDxe`: `9f1825a07e06d612f1ea67a32d8babebafba010272071a285c5d96fd059e5c87`, index `80`.
+- Together with the previously verified `WdtDxe` body, all ten additional `CreateEventEx` candidates now have matching extracted PE bodies available for direct GUID inspection.
+- Evidence status: **Confirmed (static)** exact body recovery by SHA-256. GUID values for these nine candidates remain to be decoded from their respective PE images using RVA-to-file-offset mapping.

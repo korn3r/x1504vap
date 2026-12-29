@@ -658,3 +658,24 @@ In the archived RomLayoutDxe image, global `0xB40` is read by helper `0x76C` as 
 **Confirmed:** `0x76C` implements the callback-array iteration and allow/reject semantics.
 
 **Unknown:** where the array is populated (static relocation/data, another image writing the global, or another initialization path), callback identities, and whether any callback rejects a record at runtime. Do not treat the absence of an in-image write as proof that the array is empty.
+
+
+## BDS image uses gBdsConnectDriversProtocolGuid in an install/uninstall sequence
+
+The full-firmware byte scan found the GUID in the Bds PE32 image:
+
+- Source: `08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/1 PE32 image section/body.bin`
+- Extracted PE image SHA-256: `143ced2771f4930cac05fe21f7766efe45cd10ee35fac685c7f6495dba1503cc`; image size `0x1B520`.
+- The GUID's EFI-order bytes occur at PE file offset `0x14250`. The PE `.data` section has matching raw/virtual base `0x13C00`, so this is also RVA `0x14250`.
+- Disassembly: `FW_DUMP/objdump-archive/embedded-images/objects/143ced2771f4930cac05fe21f7766efe45cd10ee35fac685c7f6495dba1503cc/disassembly.asm`.
+
+At RVA `0x1700–0x1715`, Bds calls helper `0x99BC`, loads the address of GUID data at `0x14250` into RCX at `0x170A`, and tail-jumps to helper `0x15F8`. Helper `0x15F8` uses the Boot Services table pointer at global `0x17820`:
+
+- At `0x161C`, it calls table slot `+0x80` with RCX = address of a local handle, RDX = GUID pointer, R8 = 0, R9 = 0. This slot is `InstallProtocolInterface`.
+- At `0x1634`, it calls table slot `+0x90` with RCX = returned handle, RDX = the same GUID pointer, R8 = 0. This slot is `UninstallProtocolInterface`.
+
+The Bds code therefore contains an active install-then-uninstall sequence for `gBdsConnectDriversProtocolGuid`, with a NULL interface argument in the visible calls. This is a plausible transient notification trigger for the protocol-notify consumers in RomLayoutDxe and AmtLockPbtn, but static disassembly does not establish event dispatch timing, successful status returns, or whether either consumer's callback runs before the uninstall.
+
+**Confirmed (static call-site evidence):** Bds passes `gBdsConnectDriversProtocolGuid` to BootServices `InstallProtocolInterface` and then `UninstallProtocolInterface` in helper `0x15F8`; the call path is reached from RVA `0x1700` via GUID pointer RVA `0x14250`.
+
+**Not established:** whether the install succeeds, whether protocol-notify events are dispatched before uninstall, whether the NULL interface is accepted by the firmware implementation, and whether the callbacks in RomLayoutDxe or AmtLockPbtn execute on the observed boot. This is not evidence of a persistent BDS protocol provider; it is evidence of a transient install/uninstall operation in Bds.

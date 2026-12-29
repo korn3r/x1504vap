@@ -4185,3 +4185,21 @@ For each match, record the containing PE/TE image path and file offset, then map
   - `TmeInitDxe`: `9f1825a07e06d612f1ea67a32d8babebafba010272071a285c5d96fd059e5c87`, index `80`.
 - Together with the previously verified `WdtDxe` body, all ten additional `CreateEventEx` candidates now have matching extracted PE bodies available for direct GUID inspection.
 - Evidence status: **Confirmed (static)** exact body recovery by SHA-256. GUID values for these nine candidates remain to be decoded from their respective PE images using RVA-to-file-offset mapping.
+
+### EventGroup GUIDs decoded from the nine additional CreateEventEx candidates
+
+- Recovered each raw PE `body.bin` by SHA-256 and translated the callsite GUID-pointer RVA through the PE section table. For all nine images the pointer RVA falls in `.data`, and the resulting raw file offset equals the RVA; this equality was verified, not assumed.
+- Decoded GUIDs:
+  - `SkipStoragePwdPrompt`, call RVA `0x38A`, GUID-pointer RVA/file offset `0x500`: `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` (`ReadyToBoot` event group).
+  - `AcpiDebugDxe`, call RVA `0x378`, GUID-pointer RVA/file offset `0x770`: `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+  - `MeSmbiosDxe`, call RVA `0x323`, GUID-pointer RVA/file offset `0x4C0`: `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+  - `AmiSyncSetupData`, call RVA `0x3CC`, GUID-pointer RVA/file offset `0x690`: `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+  - `CrbSmbiosDxe`, call RVA `0x37B`, GUID-pointer RVA/file offset `0x530`: `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+  - `AmiCspGlobalNvsDxe`, call RVA `0x39E`, GUID-pointer RVA/file offset `0x950`: `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+  - `AmtMacPassThrough`, call RVA `0x3FB`, GUID-pointer RVA/file offset `0x860`: `02CE967A-DD7E-4FFC-9EE7-810CF0470880`.
+  - `ExportHiiDb`, call RVA `0x4CF`, GUID-pointer RVA/file offset `0x878`: `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` (`ReadyToBoot` event group).
+  - `TmeInitDxe`, call RVA `0x509`, GUID-pointer RVA/file offset `0x8A0`: `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B` (`ReadyToBoot` event group).
+- The GUID `02CE967A-DD7E-4FFC-9EE7-810CF0470880` is not identified here; do not infer its semantic name from the participating module names.
+- None of these nine additional callsites uses WdtDxe/ASUS-wrapper EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- Across the ten inspected additional `CreateEventEx` candidates including `WdtDxe`, the only callsite in that target group remains `WdtDxe`; the other nine split into three `ReadyToBoot` registrations and six registrations for the unidentified `02CE...` group.
+- Evidence status: **Confirmed (static)** GUID bytes at each callsite's referenced PE data address and the lack of a target-group GUID at these nine callsites. This is not proof that no other module or indirect signaling path can signal an event in the target group.

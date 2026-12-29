@@ -2421,3 +2421,21 @@ PsrSetup PE data also contains the PSR GUID at 0x5310. A disassembly window arou
 The Bds PE image contains the same GUID at 0x13D40. The displayed disassembly window is classified by objdump as `.data` and decodes the GUID bytes as nonsensical instructions. Therefore this is a raw data occurrence only; **no BDS LocateProtocol call or PSR method use is established**.
 
 Next static check: search full PE disassembly for RIP-relative references resolving to PsrSetup data address 0x5310 and BDS data address 0x13D40; inspect any references in executable sections. Do not treat raw GUID hits as consumer call sites.
+
+
+#### Confirmed PSR protocol consumers: PsrSetup and BDS — 2026-12-29
+
+The GUID xrefs previously classified as data are referenced by executable instructions in both PE images. Both modules call Boot Services `LocateProtocol` (table slot +0x140) with PSR protocol GUID `ADF318AE-99EC-468C-AA80-E91F5EA02AE0`, Registration=NULL, and an output interface pointer.
+
+**PsrSetup:**
+- At 0x319: `lea rcx,[rip+0x4ff0]` resolves to GUID at 0x5310; RDX=0; R8=&local output pointer; call `[rax+0x140]`, where RAX is the saved Boot Services table pointer at global 0x8770.
+- The returned EFI_STATUS is tested; negative status branches to an error return. On non-negative status, execution calls 0x1510.
+- A second LocateProtocol call appears at 0x18DC–0x18F0 with the same GUID at 0x5310 and output pointer at `[rax+0x10]`. Its result is checked at 0x18F6 onward.
+
+**BDS:**
+- At 0xB083: `lea rcx,[rip+0x8cb6]` resolves to GUID at 0x13D40; RDX=0; R8=&local output pointer at `[rsp+0x50]`; call `[rax+0x140]`, where RAX is the saved Boot Services table pointer at global 0x17790.
+- The returned EFI_STATUS is saved at `[rsp+0x38]` and checked at 0xB09C onward.
+
+**Confirmed:** PsrSetup and BDS are actual consumers at least at the protocol-discovery level; they explicitly request the PSR interface through LocateProtocol. This is stronger than the PsrSetup DEPEX dependency and raw GUID presence.
+
+**Still unknown:** the method slots invoked on the returned interface and the semantics of those calls. Inspect the continuations after each successful LocateProtocol, especially PsrSetup 0x337–0x360, 0x18F6 onward, and BDS 0xB09C onward. Do not infer use of the PSR methods solely from the successful LocateProtocol call.

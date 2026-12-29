@@ -443,3 +443,35 @@ The enclosing wrapper body has another group of DWORD fragment hits at `0x4B0F14
 - **Unknown:** the purpose of the additional code sequence around wrapper offset `0x4B0F14`; whether it constructs the same GUID for another operation; and whether any runtime consumer exists.
 
 Next static step: disassemble the enclosing wrapper around `0x4B0F14` and `0x4B9180`, identify function boundaries/callers, and compare the resulting control flow with the extracted 4,352-byte PE sample. No runtime protocol activation has been demonstrated.
+
+## Protocol GUID 5303B833-26A5-4B31-8AD2-8EDAF1BE15EB: wrapper lookup and installation paths — 2026-12-29
+
+Disassembly artifact: touchpad/protocol-5303b833-wrapper-disassembly-2026-12-29.txt.
+
+The focused wrapper disassembly resolves the previously unclassified code sequence near 0x4B0F04 and independently confirms the installation sequence near 0x4B9154.
+
+### Lookup path at wrapper offset 0x4B0F04
+
+The function constructs the 16-byte GUID in stack storage at [rsp+0x40]. The stores encode 5303B833-26A5-4B31-8AD2-8EDAF1BE15EB.
+
+It then prepares RCX = &GUID ([rsp+0x40]), EDX = 0 (NULL registration argument), and R8 = &interface_output ([rsp+0x60]). At 0x4B0FAF it calls the function pointer at [BootServices + 0x140]. In the UEFI Boot Services table, offset 0x140 is LocateProtocol.
+
+**Confirmed (static call-site semantics):** this wrapper contains a LocateProtocol(&GUID, NULL, &Interface) call for this exact GUID. The call's returned status is tested immediately afterward. The supplied disassembly excerpt ends at 0x4B0FBF, before the complete success and failure handling can be assessed.
+
+### Installation path at wrapper offset 0x4B9154
+
+The function constructs the same GUID in a 16-byte local object at [rbp-0x10]. It sets up RCX = &Handle ([rbp+0x10]), RDX = &GUID ([rbp-0x10]), R8D = 0 (EFI_NATIVE_INTERFACE), and R9 = &Interface (0x4B97E4).
+
+At 0x4B91F6 it calls the function pointer at [r10 + 0x80]. Here r10 is loaded from the Boot Services pointer at [rdi+0x60]. UEFI Boot Services offset 0x80 is InstallProtocolInterface.
+
+**Confirmed (static call-site semantics):** this wrapper contains an InstallProtocolInterface(&Handle, &GUID, EFI_NATIVE_INTERFACE, &Interface) call for the same GUID. The call result is not checked in the displayed instruction window; no runtime success is established.
+
+### Combined interpretation and limits
+
+**Confirmed:** within the enclosing FV_MAIN_WRAPPER code, there is both a protocol installation call and a separate protocol lookup call using the same GUID. The earlier 0x4B0F14 DWORD-fragment hit is the GUID construction inside the LocateProtocol path, not merely an unclassified fragment or a second installation site.
+
+**Observed:** the lookup path passes a NULL registration argument and a stack address for the returned interface pointer. The installation path passes EFI_NATIVE_INTERFACE and an interface pointer stored at 0x4B97E4.
+
+**Not established:** whether the installation succeeds, whether the lookup succeeds, whether the two functions execute in the same boot path or order, what methods the interface exposes, and which component consumes the returned interface. Static presence of both calls does not establish runtime protocol activation or successful interface use.
+
+Next static step: disassemble the remainder of the lookup function from 0x4B0FBA onward and identify its callers; then trace the interface object at 0x4B97E4 and the interface-output pointer returned by LocateProtocol. Keep these as separate code paths until call-graph evidence links them.

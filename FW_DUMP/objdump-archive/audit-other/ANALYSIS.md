@@ -4621,10 +4621,11 @@ Full disassemblies were added under `touchpad/f4ccbfb7-wrapper-analysis-2026-12-
 - This establishes a consumer-side use of the GUID, not protocol installation. No provider/implementation is established by this occurrence.
 
 **AsusModuleToIntSmmWrapper**
-- The raw hit at 0x1D98 is referenced at 0x1311 and passed as the GUID argument to Boot Services `LocateProtocol` at 0x1318 (slot +0x140).
-- The returned interface is called through method +0x18 at 0x1333.
-- The other raw hit at 0x1CA0 was not shown in the inspected code excerpts as an argument to protocol installation or a service-method implementation.
-- This establishes consumer-side use of the 0x1D98 GUID occurrence, not provider status.
+- The PE32+ `.data` section has RVA 0x3000 and raw offset 0x1C00.
+- Raw hit 0x1CA0 maps to RVA 0x30A0. The entry-point code loads the Boot Services pointer from `[RDX+0x60]` (the EFI System Table's BootServices field), passes RVA 0x30A0 in RCX, clears EDX, and calls `[RAX+0x140]` at 0x12EB. The returned interface is called through method +0x08 at 0x1300.
+- Raw hit 0x1D98 maps to RVA 0x3198. It is passed as the GUID argument to Boot Services `LocateProtocol` at 0x1525 and again at 0x171A (slot +0x140). In both paths the Boot Services pointer is loaded from a saved copy of `[SystemTable+0x60]`.
+- The call at 0x1318 is a separate lookup using GUID RVA 0x30B0, not F4CCBFB7; the returned interface is called through method +0x18 at 0x1333.
+- Thus both F4CCBFB7 occurrences are genuine consumer-side `LocateProtocol` inputs. Neither is evidence of protocol installation/provider status.
 
 **Conclusion:** neither ModuleToInt wrapper is currently confirmed as the installer/provider of protocol F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191. Both provide further examples of firmware components locating and consuming this protocol. The provider and the implementation of the AMTLockUsbKBD service object's method +0xE0 remain unidentified.
 
@@ -4654,3 +4655,6 @@ At 0x1478, code loads an object pointer from [RDX+0x60] into RAX and saves it at
 **Confirmed:** SmmWifiToolDriver consumes F4CCBFB7 via a GUID lookup; the returned interface is used through method +0x08. **Strongly consistent with, but not yet independently proven as:** the +0x140 method is SMM System Table `SmmLocateProtocol`, given the SMM driver context and call shape. **Not confirmed:** installation/provider implementation of F4CCBFB7 or any link to AMTLockUsbKBD's event-registration method.
 
 The F4CCBFB7 provider remains unidentified. Continue only with candidates where callsites can be tied to SMM/DXE protocol installation or interface construction; raw GUID occurrences alone are insufficient.
+
+
+**Correction detail:** the earlier SMM-wrapper note incorrectly associated the 0x1D98 F4CCBFB7 occurrence with the 0x1311/0x1318 call sequence. That call uses the different GUID at RVA 0x30B0. The correct F4CCBFB7 xrefs are raw 0x1CA0/RVA 0x30A0 -> LocateProtocol call 0x12EB, and raw 0x1D98/RVA 0x3198 -> LocateProtocol calls 0x1525 and 0x171A. Source image SHA-256: `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a`. Full dump: `touchpad/f4ccbfb7-wrapper-analysis-2026-12-29/AsusModuleToIntSmmWrapper.txt`.

@@ -3645,3 +3645,6 @@ Tooling note:
 - The parent UEFI file `39 HeciInit/body.bin` is the raw FFS file body, not the executable PE image. The disassembly and hash above refer specifically to the nested PE32 image section.
 
 Evidence: uploaded full disassembly, full section hex dump, PE hash record, and previously captured `file` / `objdump -f` / `objdump -h` output. This archival note records binary identity and reproducible analysis inputs; it does not add a new runtime-success claim.
+
+
+**Disassembly interpretation caveat:** the command used was `objdump -D`, so it also renders the non-executable `.data` section as if it were instructions. The lines in that section are not a second code region; use the companion `HeciInit-full-sections-hex-2026-12-29.txt` for GUIDs, strings, tables, and other data. The `.text` range is the executable code region identified by the PE section table.

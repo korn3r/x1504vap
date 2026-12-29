@@ -3884,3 +3884,37 @@ A full caller/callee data-flow review of `0x1944` and `0x16C4` further narrows t
 Evidence labels:
 - **Confirmed (static):** `0x1944` treats `R8` as source base and `R9` as count pointer; `0x16C4` reads request data through its `R15` source pointer and writes HECI-derived data to a distinct scratch area; no write to the source buffer is present in the inspected transfer path; `0x718` reads the second source DWORD and compares it to 1.
 - **Unknown:** whether an uninspected earlier operation or stack reuse intentionally seeds the second DWORD; the meaning of the two-DWORD request; whether the resulting branch is deterministic in actual firmware execution. Do not describe the finding as a confirmed information disclosure or vulnerability without runtime evidence.
+
+
+### Correction: the 0x718 request belongs to ReadyToBoot, and its buffer occupies the caller's shadow space (2026-12-29)
+
+This section supersedes the earlier statement that the `0x718` transfer belongs to the ExitBootServices callback.
+
+#### Correct callback chain
+
+- The event callback at `0x51C` saves its event context, calls `0x8A8`, then calls Boot Services `CloseEvent` (slot `+0x70`) for the event handle.
+- `0x51C` is the callback registered by `0x8A8`'s setup path with callback address `0x70C`? No: `0x8A8` registers callback `0x70C` for the event created in its own setup path; separately, `0x51C` is the ReadyToBoot callback installed by the driver entry path. The direct `0x51C -> 0x8A8` call is explicit.
+- The only direct call to `0x718` is at `0xA9F` inside `0x8A8`. Therefore the `0x718` transfer is reached through the `0x51C -> 0x8A8 -> 0x718` path, not through `0x540`.
+- `0x540` is a distinct ExitBootServices callback and must not be used as the provenance for the `0x718` request. The earlier attribution of this transfer to ExitBootServices was incorrect.
+
+#### Correct interpretation of the stack addresses
+
+At the call from `0x8A8` to `0x718`, let `P` be the caller's `RSP) immediately before the `call` instruction. Since `0x8A8` allocated `0x58` bytes, `P = RBP_8A8 - 0x58`.
+
+The prologue of `0x718` pushes `RBP`, `RBX`, `RSI`, and `RDI`, then sets `RBP_718 = RSP - 0x3F`. Including the call return address, this gives:
+- `[RBP_718+0x67] = [P]`: the mutable length DWORD (initialized to 8).
+- `[RBP_718+0x77] = [P+0x10]`: first request DWORD (initialized to `0xCFF`).
+- `[RBP_718+0x7B] = [P+0x14]`: second request DWORD (not explicitly initialized).
+
+These locations are within the 32-byte Windows x64 caller-provided shadow/home space for the call to `0x718`, not ordinary named locals of `0x8A8`. The caller does not seed this home space with a request value. Function `0x718` itself reuses part of its incoming home space for its length and eight-byte request buffer.
+
+#### Audit result
+
+- A full direct-access audit of the visible `0x8A8` body shows local output pointers at `RBP-0x28` and `RBP-0x20`, and direct local stores at `RBP+0x38` and `RBP+0x40`; there are no direct stores to the home-space locations `P+0x10` or `P+0x14` before the `0x718` call.
+- `0x718` initializes the first request DWORD but not the second. The transfer helper reads both as source bytes; it does not fill the second DWORD with a response.
+- Thus the second DWORD is best described as an uninitialized part of `0x718`'s locally constructed request buffer in its incoming home space. It is not an output field supplied by the `ReadyToBoot` caller.
+- The subsequent comparison of the loaded second DWORD against 1 remains a real static data-flow anomaly.
+
+Evidence labels:
+- **Confirmed (static):** `0x51C -> 0x8A8 -> 0x718`; `0x540` is a separate ExitBootServices callback; the request/count addresses alias the caller-provided home space of the `0x718` call; no direct caller store initializes the second DWORD; `0x718` does not initialize it before transmitting eight bytes.
+- **Unknown:** runtime contents of the second DWORD and whether a hardware/firmware-specific convention expects it to be pre-existing; meaning of the request and its second DWORD. No runtime leak or security impact is established.

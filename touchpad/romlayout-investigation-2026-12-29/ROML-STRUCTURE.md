@@ -959,3 +959,59 @@ This provides direct static evidence that **DxeCore is a provider** of `EFI_FIRM
 - **Confirmed:** helper `0x38A4` creates/links the protocol-interface record and returns a handle through the caller's handle pointer.
 - **Confirmed:** DxeCore both installs and consumes FirmwareVolume2 protocol instances.
 - **Unknown:** exact runtime count of installed FV2 handles, which firmware-volume candidates pass initialization, and which concrete FV handles BDS sees during the EndOfDxe callback.
+
+
+## DxeCore FV2 construction: backing block interface and volume parsing
+
+Further analysis of DxeCore helper `0xCDB8` and its caller at `0xD395–0xD471` shows that DxeCore wraps a lower-level block interface in a file-level FirmwareVolume2 instance.
+
+### Backing interface consumed by CDB8
+
+At helper entry `0xCDB8`:
+- `RDI = RCX`: the newly allocated FV2 wrapper object.
+- `R14 = [RDI+0x08]`: pointer to the backing block interface.
+- `R15 = [RDI+0x68]`: pointer to volume metadata / block-map description.
+
+The helper invokes these backing-interface slots:
+- `[R14+0x00]` at `0xCDE4`, with `This=R14`: an attributes query.
+- `[R14+0x10]` at `0xCE1C`, with an output pointer at `[RSP+0x30]`; the returned address is stored in wrapper field `[RDI+0x70]`.
+- `[R14+0x20]` at `0xCE9D`, with block index, offset, byte count and buffer arguments; this is used to read bytes from the backing volume.
+
+This method-slot pattern is consistent with the PI `EFI_FIRMWARE_VOLUME_BLOCK2_PROTOCOL` layout:
+- `+0x00`: GetAttributes
+- `+0x08`: SetAttributes
+- `+0x10`: GetPhysicalAddress
+- `+0x18`: GetBlockSize
+- `+0x20`: Read
+- `+0x28`: Write
+- `+0x30`: EraseBlocks
+
+Thus the backing interface is **strongly consistent with FVB2**. However, the protocol GUID pointer passed to DxeCore's lookup helper is RVA `0x15A00`; the archived disassembly does not expose the raw GUID bytes at that address, and the uploaded GUID scan found only the FV2 GUID at RVA `0x15B10` in DxeCore. Therefore the exact identity of the backing protocol at `0x15A00` remains **unconfirmed** until those 16 bytes are inspected. Do not equate the method-layout match with proof that the GUID at `0x15A00` is the standard FVB2 GUID.
+
+### What CDB8 does with the backing volume
+
+- The returned physical base address is saved at wrapper offset `+0x70`.
+- The wrapper's end address is computed at `+0x78` using the volume length from metadata at `[R15+0x20]`.
+- The helper walks the block-map entries beginning at metadata offset `+0x38`; each entry contains a block count and block size. It accumulates block sizes and reads the volume through the backing interface.
+- It checks FV header signature values (including `_FVH` / `_FV2` paths), header offsets, block-map bounds and alignment.
+- It iterates FFS files and sections, validates file/section bounds and checksums, and builds an internal list rooted at wrapper offset `+0x88`.
+- Error paths release temporary allocations and return EFI status values; the caller at `0xD450` installs the FV2 wrapper only when CDB8 returns a non-error status.
+
+### Allocation template
+
+The wrapper allocation at `0xD3DC–0xD3F8` requests `0xA0` bytes using template RVA `0x16DB0`. The template begins with ASCII `_FV2`, consistent with the wrapper signature checked later by DxeCore. The template also contains non-zero function-pointer-like entries in the protocol area; the exact full method table should be decoded from the raw `body.bin` rather than inferred from the text disassembly's data-as-instructions rendering.
+
+### Provider chain status
+
+The current static chain is:
+
+`lower-level block-interface handle (GUID at DxeCore RVA 0x15A00, identity not yet confirmed)`
+→ DxeCore reads/validates the backing FV and builds an `_FV2` wrapper
+→ DxeCore installs `EFI_FIRMWARE_VOLUME2_PROTOCOL` with interface pointer `wrapper + 0x18`
+→ BDS and AsusOA2Bin consume FV2 handles and call `ReadSection`.
+
+**Confirmed:** DxeCore reads the source volume through interface slots +0x00, +0x10 and +0x20, obtains a physical base address, parses the volume and installs the resulting FV2 interface.
+
+**Strongly inferred:** the backing interface follows the FVB2 method layout.
+
+**Unknown:** exact protocol GUID at RVA 0x15A00; exact firmware driver or PEI/DXE producer that installs that backing interface; concrete source volumes and their runtime ranges.

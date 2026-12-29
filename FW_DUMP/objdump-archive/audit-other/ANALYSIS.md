@@ -6126,3 +6126,26 @@ No dataflow in the full disassembly ties any of these four SignalEvent arguments
 **Confirmed:** Uhcd registers callback 0x26CC in ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10` through CreateEventEx at 0x1C23. Uhcd also contains four direct SignalEvent callsites at 0xB317, 0xB7C8, 0xCA6C and 0xCE64.
 
 **Not established:** none of the four observed SignalEvent calls is proven to signal the handle created for the ASUS EventGroup registration. Their event-handle provenance is distinct/unresolved; do not identify Uhcd as the ASUS EventGroup signalling component on this evidence alone.
+
+
+### Uhcd ASUS EventGroup callback 0x26CC: USB handle teardown and state refresh (2026-12-29)
+
+Source: archived full PE32+ disassembly in `touchpad/uhcd-full-disassembly-2026-12-29/`, source SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+The callback registered by CreateEventEx at RVA 0x1C23 is RVA 0x26CC. Its body spans 0x26CC–0x294C.
+
+- The callback prologue saves nonvolatile registers and allocates local storage. It does not read the incoming RCX event handle or RDX notify context before overwriting those registers for its own work; the visible logic is driven by Uhcd globals and structures.
+- It reads the 16-bit value at absolute address 0x40E, shifts it left by four, and writes the DWORD global pointer value from RVA 0x103D0 at the resulting address +0x32. This is an observed absolute-memory write; its platform-level meaning is not assigned here.
+- It obtains a byte from the object at global RVA 0x103E0 plus offset 0x3AA, then branches on that byte. One branch (value 1) reaches helper 0x3988. The other path checks bytes at object offsets +4, +5 and +6 against values 1 and 3, with additional comparisons against global bytes at RVA 0x103B8+0x727, +0x728 and +0x729.
+- If the checks do not require the early helper path, it calls 0x37EC to fill a five-byte local structure and sums those bytes; a zero sum branches to helper 0x3988.
+- The main path tests bit 0x20 in the byte at global object RVA 0x103B8+0x921.
+- It then calls Boot Services LocateHandleBuffer at table slot +0x138 with SearchType=2 (ByProtocol), GUID address RVA 0xEA70, optional key NULL, and output count/buffer pointers on the stack.
+- The 16 GUID bytes at RVA 0xEA70 are `52 74 3E 18 98 B6 45 A2 AC D7 CD 0E 8B A2 BC 87`, decoding to `183E7452-B698-A245-A2AC-D7CD0E8BA2BC`. This is a separate protocol GUID from the ASUS EventGroup GUID at RVA 0xEA20.
+- For each returned handle, it raises TPL to the value in R14D (0x1F), calls Boot Services DisconnectController at slot +0x110 with the handle and NULL driver/child handles, then restores the previous TPL. The returned handle buffer is released through FreePool at slot +0x48.
+- It next iterates a pointer array at global RVA 0x104E8, with element count from byte [global object 0x103E0+0x10]. For each entry it obtains an interface pointer at entry+0x80 and invokes that interface's method at +0x78. On nonnegative status it calls helper 0xE888 with the interface and a local result buffer.
+- Finally it invokes Boot Services SetMem at slot +0x168 to zero 0x1F bytes at global pointer RVA 0x103E8, then writes a small fixed request/header into that structure (WORD 0x042E at +0, byte 0xFF at +2, DWORD 8 at +0x0B), calls helper 0x3CB8 using byte [global 0x103B8+0x71A], and updates flags in the DWORD at global object 0x103B8.
+- The alternate branch calls helper 0x3988 directly and returns.
+
+**Confirmed:** callback 0x26CC is the callback registered for the ASUS EventGroup in Uhcd. Its main path performs a ByProtocol handle enumeration for GUID `183E7452-B698-A245-A2AC-D7CD0E8BA2BC`, attempts to disconnect each returned controller handle, frees the handle buffer, and then processes a separate global array of interface-bearing objects before resetting/rebuilding a 0x1F-byte global request structure.
+
+**Not established:** the semantic identity of GUID `183E7452-B698-A245-A2AC-D7CD0E8BA2BC`; whether every DisconnectController call succeeds; the meaning of the object fields and request values; whether helper 0x3988 performs equivalent cleanup; and whether this callback is actually invoked at runtime on this firmware. The callback's existence does not identify which component signals the ASUS EventGroup.

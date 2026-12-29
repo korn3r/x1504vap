@@ -983,3 +983,35 @@ does not yet prove that it is a host physical address or a DMA address.
   offset, or another address-space token. Further tracing of helpers
   `0x14A61`, `0x4FBF`, `0x5326`, and the producer of the descriptor
   passed to `0x5522` is required.
+
+
+## Correction: helper 0x14A61 returns a quotient, not an address pair (2026-12-30)
+
+Re-reading the complete helper at `0x14A61` and its callee `0x16B30`
+corrects the earlier tentative interpretation of the EDX:EAX result.
+
+- `0x14A61` checks whether both DWORDs of its 64-bit input are zero.
+  For a nonzero input it calls `0x16B30` with that 64-bit value as the
+  dividend and the 64-bit constant 10 as the divisor.
+- `0x16B30` implements unsigned 64-bit division and returns the quotient
+  in EDX:EAX. In this call the divisor is exactly 10.
+- Therefore, the values passed at `0x2F57` are the 64-bit quotient
+  `input_value / 10`, not evidence of a physical address or a DMA base.
+- If the input value is zero, `0x14A61` returns `0xFFFFFFFF:0xFFFFFFFF`
+  (sentinel) instead of dividing.
+
+The earlier description of this pair as an address-like input to the
+higher-level operation is withdrawn. Its semantic unit remains unknown;
+the caller's source fields are `[EDI+0x08]` and `[EDI+0x0C]`, and the
+conversion is demonstrably division by ten.
+
+`0x15480` is a separate helper that executes `RDTSC` and stores EDX:EAX
+to an output pair. It is used by timing-related helpers, but it is not the
+source of the `0x14A61` quotient.
+
+### Revised next question
+
+Trace the producer and consumers of the 64-bit field at `[EDI+0x08]`
+and `[EDI+0x0C]`, and determine its unit before assigning a semantic
+name. In parallel, trace the 0x31-byte metadata record passed to
+`0x5522`; its fields are currently only partially understood.

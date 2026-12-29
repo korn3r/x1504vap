@@ -7949,3 +7949,24 @@ Do not use RVA `0x4FC` as evidence for the Uhcd token-4 lookup.
 - The semantic PCD token name and effective runtime value remain
   unknown. Static code proves the lookup and conditional mask update,
   not that the byte is TRUE on this firmware build.
+
+
+### Uhcd PCD token-space GUID decoded — 2026-12-29
+
+The 16 bytes at Uhcd PE32 image RVA `0xEB70` are:
+
+`82 1E 3D A1 B8 21 04 42 92 BB 37 3A FB 01 C6 AC`
+
+Interpreting the bytes using EFI GUID field byte order gives:
+
+`A13D1E82-21B8-4204-92BB-373AFB01C6AC`
+
+**Confirmed:** Uhcd passes a pointer to this GUID as the token-space GUID and
+TokenNumber `4` as the token number to the PI PCD `GetBool` interface.
+The call returns a one-byte Boolean used to conditionally set policy-mask
+bit `0x8`, enabling PCI programming interface `0x30` in Uhcd's
+controller-support policy.
+
+**Unknown:** the PCD database record corresponding to this GUID and token
+number 4, its semantic token name, and the actual Boolean value returned
+on this firmware build.

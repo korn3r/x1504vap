@@ -5845,3 +5845,58 @@ Thus the 0x194F4 registration is reachable through at least two runtime processi
 **Confirmed:** `0x1CB04` is called from `0x158A8` after format/magic validation, buffer-range checks, indexed-state tests, polling and associated-state construction. `0x158A8` itself is called from `0x1629C` and `0x165E8`. Callback `0x194F4` registration is therefore conditional on a validated input-object processing path.
 
 **Not established:** the semantic identity of magic `0x0C032000`; the meaning of object fields +0x50/+0x55/+0x5D and the indexed DWORD bits; the producer of the input object; whether either caller is reached for a keyboard, touchpad, mouse or other device; and any link from these internal calls to the external ASUS EventGroup signal source.
+
+
+### UsbRtSmm: helper semantics immediately before 0x194F4 registration (2026-12-29)
+
+Further inspection of 0x186A8, 0x18758, 0x18AF8, 0x18BCC and 0x157F4 refines the 0x158A8 path. These routines operate on a parsed indexed-buffer object and construct/merge internal range/state descriptors; their semantic protocol identity remains unknown.
+
+#### Selector derivation at 0x157F4
+
+- Clears object byte +0x5D first.
+- Extracts nibble `(DWORD(object+0x50) >> 20) & 0x0F` and compares it against low nibble of the same DWORD; zero or out-of-range values leave +0x5D zero.
+- Reads a bit through helper 0x1BC38 at logical offset 4 and requires bit 20.
+- Reads a byte through 0x1BC38 at logical offset 0x34; if nonzero, follows a bounded byte chain until value 0x0A or a zero high byte.
+- Uses top bits of the resulting value to select one of six offsets from a local map `{0x10,0x14,0x18,0x1C,0x20,0x24}` and reads a DWORD at an index derived from bits 16..28.
+- Requires bit 28 in that DWORD. If satisfied, stores the extracted nibble in object +0x5D.
+- Helper 0x1BC38 reads bit/byte fields from a global mapped buffer rooted at `[0x29420+0x74A]`, using object WORD +0x2A as a 4-KiB page index and optional object pointer +0x30 as an alternate base. It is a bitfield accessor, not a generic object-field accessor.
+
+#### Gate at 0x186A8
+
+- If object byte +0x5D is nonzero, returns AL=0 immediately. This is the success path used by 0x158A8.
+- If +0x5D is zero, reads a DWORD at indexed-buffer offset `object[0x4A]+4`, checks bit 12, and may call 0xCFD8 and poll bit 1 with 100-ms delays up to 500 iterations.
+- The zero-selector path then appends value `0x24` to a global 16-bit event/diagnostic queue at `[0x29420+4]`, bounded by count byte `[0x29420+0x64]`, and returns AL=0xFF.
+- Thus 0x158A8's call to 0x186A8 is a hard gate: only objects for which 0x157F4 produced a nonzero +0x5D proceed to later construction and callback registration. The exact meaning of the event code 0x24 is unknown.
+
+#### State/range object construction at 0x18758
+
+- Allocates a small parent object and stores it at input object +0x40.
+- Allocates a secondary block, stores its pointer in the parent, and initializes a set of fields. Notable observed values include parent +0x08 = `0x40000000`, secondary +0x04 = `0x00402000`, secondary +0x18 = `0x40`, secondary +0x6F = 1.
+- Calls 0x18AF8 to populate a DWORD array from the input object's array at +0x10. When global mode bit `0x01000000` is clear, values are copied directly; when set, values are translated through 0x1964C or adjusted using the object's translation base. The loop count is object WORD +0x48.
+- Calls 0x18BCC with the parent and secondary block.
+
+#### Merge/validation at 0x18BCC
+
+- Requires a non-null secondary object and nonzero WORD +0x6F.
+- Walks its indexed DWORD entries using parent WORD +0x48 and secondary WORD +0x98.
+- Handles low-bit tagged entries separately from aligned address entries; with global translation mode enabled, it attempts address translation through 0x19714/0x196B0.
+- Validates candidate 0x80-byte regions with 0x1BD48. EFI_NOT_READY is tolerated; other errors abort.
+- Copies/merges 32-bit entry state between the secondary structure and source entries, advances through the indexed list, and updates secondary WORD +0x98 (wraps after 7).
+- Calls 0x18820 as a final state check/update; success returns 0, failure returns 0xFF.
+
+#### Registration ordering clarified
+
+The 0x158A8 sequence is:
+1. Validate object and input format/magic.
+2. Establish the indexed-buffer base and validate its accessible range.
+3. Derive selector byte +0x5D through 0x157F4.
+4. Check global and per-object flags; perform any required bounded polling.
+5. Call 0x186A8. Only a nonzero +0x5D takes the success path.
+6. Derive a count/size from bits 2..3 of the indexed DWORD; initialize the object's array and range limits.
+7. Call 0x18758 to construct and merge associated range/state descriptors.
+8. Call 0x1CB04, which registers callback 0x194F4 after its own additional checks and allocations.
+9. Continue updating indexed-buffer fields and status bits.
+
+**Confirmed:** callback 0x194F4 registration is downstream of a nonzero selector derived from a structured input header and a validated indexed global buffer. The immediate helpers construct and merge indexed address/state descriptors; this is not a simple unconditional protocol registration.
+
+**Not established:** the meaning of selector +0x5D, header magic `0x0C032000`, event/diagnostic code `0x24`, descriptor flags, or the real-world device/function represented by the data. No mapping to keyboard, touchpad, mouse, HID or the external ASUS EventGroup signalling source is proven.

@@ -7898,3 +7898,54 @@ Further disassembly and Raw-section inspection refine the previous database lead
 - **Observed:** lookup uses GUID entries of 16 bytes and mapping entries of 8 bytes; the mapping record's DWORD at `+0`, WORD at `+4`, and WORD at `+6` are accessed as described above.
 - **Unknown:** exact schema and meaning of Raw-section header fields; whether this Raw section is the exact database used by both pointers; PCD protocol method-table mapping to the relevant accessor; final record and Boolean value for PI token 4; semantic token name.
 - Do not interpret the WORD returned by `0x1DEC` as a Boolean value: it is returned from a token-space mapping table and is subsequently consumed by other routines.
+
+
+### PcdDxe PI-interface dispatch for Uhcd token 4 — 2026-12-29
+
+The full PcdDxe disassembly is now present in
+`touchpad/pcddxe-full-disassembly-2026-12-29/`. Rechecking the protocol
+installation and method tables resolves the accessor path used by Uhcd.
+
+**Confirmed protocol installation:**
+- PcdDxe entry routine `0x348` calls Boot Services
+  `InstallMultipleProtocolInterfaces` through the service pointer at
+  `[BootServices+0x148]`.
+- The call supplies GUID `11B34006-D85B-4D0A-A290-D5A571310EF7`
+  (data RVA `0x25A0`) with interface table RVA `0x26F0`, and GUID
+  `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (data RVA `0x25E0`) with
+  interface table RVA `0x2650`.
+- In the PI EFI PCD interface table at `0x2650`, the method slot at
+  offset `+0x30` contains function RVA `0x58C` (qword at `0x2680`).
+- Function `0x58C` forwards its incoming RCX/RDX to `0x1DEC`, then
+  calls `0x1118` with size argument `1` and returns the fetched byte
+  in AL. Routine `0x1DEC` uses the incoming 16-byte GUID pointer and
+  token number to resolve the token-space mapping.
+- Uhcd helper `0xCF28` preserves its incoming RCX/RDX, locates the
+  protocol identified by GUID `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`
+  through helper `0xCE84`, then tail-calls the returned interface's
+  method at `+0x30`. Thus the original GUID pointer and token number
+  are passed to PcdDxe's one-byte token-space accessor.
+
+**Uhcd token-4 callsite:**
+- Uhcd initialization sets RSI to the address `0xEB70` at RVA
+  `0xB1D`; subsequent calls use RSI as RCX (the token-space GUID
+  pointer).
+- At RVA `0xC33`, Uhcd sets EDX to `4`, RCX to RSI, and calls
+  `0xCF28`.
+- If AL is nonzero, Uhcd ORs `0x8` into the policy mask at
+  `[0x103B8+0x6C9]`. This is the bit that enables PCI programming
+  interface `0x30` in the previously documented `Supported()` path.
+
+**Important correction:** PcdDxe RVA `0x4FC` is not a getter for
+TokenNumber 4. Its `mov edx,4` sets the requested data width to four
+bytes; the token number is supplied in RCX and forwarded to `0x1118`.
+Do not use RVA `0x4FC` as evidence for the Uhcd token-4 lookup.
+
+**Unknown:**
+- The actual GUID value stored at Uhcd RVA `0xEB70` (the token-space
+  GUID) has not yet been decoded from the image bytes.
+- The corresponding token-space mapping entry and final Boolean byte
+  for token 4 have not yet been located in the initialized PCD database.
+- The semantic PCD token name and effective runtime value remain
+  unknown. Static code proves the lookup and conditional mask update,
+  not that the byte is TRUE on this firmware build.

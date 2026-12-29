@@ -1285,3 +1285,20 @@ the TE header's `StrippedSize` and `ImageBase`, inspect the neighboring
 GUID table and its references, then identify code xrefs and any
 PEI-services `LocatePpi` call. Until those checks are done,
 NvmeUnlockPei is only a candidate GUID consumer.
+
+
+## NvmeUnlockPei TE mapping correction (2026-12-30)
+
+The TE layout report establishes:
+- TE ImageBase = `0xFFCB12CC`
+- StrippedSize = `0x1A8`; TE adjustment = `0x180`
+- `.text`: RVA `0x220`, adjusted raw offset `0xA0`, VA `0xFFCB14EC`
+- `.data`: RVA `0x2A00`, adjusted raw offset `0x2880`, VA `0xFFCB3CCC`
+- target GUID at TE body file offset `0x28C0` maps to RVA `0x2A40`, VA `0xFFCB3D0C`.
+
+Correction to the first disassembly command: `objdump -D -b binary -m i386 --adjust-vma=0xFFCB14AC` used an incorrect linear base. For a linear raw-file disassembly that maps the adjusted section raw offsets correctly, use `ImageBase + (StrippedSize - 40) = 0xFFCB144C`. The previous disassembly's displayed addresses were therefore shifted by `+0x60`; do not treat apparent code/data xrefs in that output as reliable. In particular, bytes from the .data GUID table were decoded as instructions at the wrong VAs.
+
+Status remains:
+- Confirmed: NvmeUnlockPei contains `A16473FD-D474-4C89-AEC7-90B83C738609` at file offset `0x28C0` / VA `0xFFCB3D0C`.
+- Not yet established: a code reference to this exact GUID, a LocatePpi call using it, or a call through the installed RstVmdPeim interface.
+- The xref/call analysis must be repeated with the corrected VMA and preferably section-aware disassembly; the raw GUID table should be examined as data, not decoded as code.

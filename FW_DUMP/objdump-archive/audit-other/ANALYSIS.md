@@ -2204,3 +2204,57 @@ This gives a stronger working model: PSR commands `0x0A` and
 `0x203` is sent to transport address `7`. Their command schemas
 should be investigated separately rather than assumed to share one
 service.
+
+
+### HECI header field mapping confirmed against Intel specification — 2026-12-29
+
+The HeciInit transport-header construction can now be mapped to the
+standard HECI message header definition.
+
+Intel's DCMI Host Interface Specification, section 6.1 (PDF p. 42),
+defines the first DWORD of each HECI message as:
+
+| Header field | DWORD bits | Byte position |
+|---|---:|---:|
+| ME Address | 0–7 | byte 0 |
+| Host Address | 8–15 | byte 1 |
+| Length | 16–24 | byte 2 and bit 0 of byte 3 |
+| Reserved | 25–30 | bits 1–6 of byte 3 |
+| Message Complete | 31 | bit 7 of byte 3 |
+
+The same specification describes HECI as a PCI function using
+host-to-ME and ME-to-host circular buffers (section 3.1, PDF p. 13).
+The payload is opaque to the generic HECI transport and is interpreted
+by the addressed client.
+
+Source:
+- Intel, *DCMI Host Interface Specification*, sections 3.1 and 6.1:
+  https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/dcmi-hi-1-0-spec.pdf
+
+Cross-reference to HeciInit:
+- Function `0x3644` builds the transport header from the byte argument
+  and the final stack argument passed through method `+0x00`.
+- At the observed PlatformServiceRecord callsites, these bytes are
+  `0x00` and `0x04), respectively.
+- At the observed EsaFull callsite, they are `0x00` and `0x07),
+  respectively.
+- The low byte is therefore the HECI `MEAddress`; the next byte is
+  `HostAddress`.
+
+**Confirmed (static code + specification):**
+- PlatformServiceRecord sends its observed requests to ME client
+  address `4`, with host address `0`.
+- EsaFull sends its observed `0x203` request to ME client address
+  `7`, with host address `0`.
+- The request-buffer values `0x0A`, `0x14), and `0x203` are
+  client payload fields/commands, not HECI header addresses or
+  HeciInit's first method argument.
+- The same published UEFI protocol is a transport adapter used for
+  at least two distinct ME client destinations.
+
+**Evidence boundary:** the specification confirms the field layout,
+not the platform-specific semantic identity of ME client addresses
+4 and 7. Their client GUIDs, service names, command schemas, and
+response structures remain unknown. Do not assign names such as
+"PSR client" or "Esa client" without an independent ME client
+enumeration/descriptor or firmware-side client registration record.

@@ -636,3 +636,23 @@ The previously uploaded `PeiCore-data.bin` resolves the indirect registration th
 - **Unknown:** which external PEIMs call these methods for the particular compressed sections in question, and how those individual callers handle the returned status.
 
 The method ordering and `PFVP` signature/revision are consistent with the PEI Firmware Volume PPI definition in the PI specification and EDK II's `PEI_FW_VOL_INSTANCE` initializers. See [PI Specification: PEI Firmware Volume PPI](https://github.com/UEFI/PI-Specification-Release/blob/main/source/V3_Code_Definitions.rst) and [EDK II FwVol.c](https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/FwVol/FwVol.c).
+
+
+### PEIM image scan for the FFS2/FFS3 PPI GUIDs
+
+A byte scan of extracted PE32/TE `body.bin` images found 23 image instances containing one or both GUID byte sequences. This includes duplicate/backup FV copies; a raw GUID hit is a candidate reference, not proof of a `LocatePpi` call.
+
+Primary non-backup PEI candidates from the scan:
+
+| Image | Match | Body offset | SHA-256 |
+|---|---|---:|---|
+| `FspsWrapperPeim` | FFS2 | `0x910` | `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368` |
+| `RstVmdPeim` | FFS2 | `0x17D18` | `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5` |
+| `PlatformInitPostMem` | FFS2 | `0x13180` | `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70` |
+| `FspInitPreMem` | FFS2 | `0x5BE0` | `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830` |
+| `CrbPei` | FFS2 | `0x5700` | `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4` |
+| `RomLayoutPei` | FFS2 | `0x61A8` | `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09` |
+
+The scan also found FFS2/FFS3 GUID occurrences in PeiCore and FFS2/FFS3 occurrences in DxeCore, which are expected infrastructure candidates. The FSP backup and FV_BB backup entries duplicate primary image hashes for several PEIMs and should not be counted as independent consumers.
+
+**Evidence level:** Observed byte-level GUID occurrences. No external consumer is yet confirmed: disassembly must show the GUID address being passed to the PEI `LocatePpi` service (or equivalent interface lookup), followed by a method call. Presence alone can also be a data-only reference.

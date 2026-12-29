@@ -1895,3 +1895,108 @@ arguments must be traced.
   themselves target-DEPEX dependents; validate the actual GUID pointer
   passed to each installation call. Also check modules outside the
   nested FV, since the current report was scoped to that volume image.
+
+
+### Provider identified for custom PSR payload protocol — HeciInit — 2026-12-29
+
+**Confirmed static provider:** `HeciInit` installs protocol
+`3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+Image:
+- Module: `HeciInit` under the nested `FV_MAIN_WRAPPER` volume.
+- PE image SHA-256:
+  `59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf`.
+- Target GUID raw image offset/RVA: `0x5FE0`; this is the exact
+  full-GUID hit reported by the firmware-wide scan
+  (`24544` decimal).
+
+#### Installation sequence
+
+At `0x600–0x6CF`:
+
+1. Code calls helper `0x1FB8` with requested size `0x78`.
+   The returned allocation is stored in global pointer `0x6AA8`.
+2. The allocation is populated with function pointers:
+   - allocation + `0x20` = `0x3910`
+   - allocation + `0x28` = `0x3498`
+   - allocation + `0x30` = `0x3644`
+   - allocation + `0x38` = `0x3A94`
+   - allocation + `0x40` = `0x3040`
+   - allocation + `0x48` = `0x39FC`
+   - allocation + `0x50` = `0x3168`
+   - allocation + `0x58` = `0x3B68`
+   - allocation + `0x60` = `0x3C3C`
+3. At `0x6AF–0x6CF`, code loads:
+   - RCX = allocation + `0x08` (handle-pointer storage);
+   - RDX = address `0x5FE0` (target protocol GUID);
+   - R8 = allocation + `0x20` (protocol interface);
+   - R9 = NULL (end of protocol-pair list).
+4. Calls Boot Services table slot `+0x148`, i.e.
+   `InstallMultipleProtocolInterfaces`.
+5. Tests returned EFI_STATUS at `0x6D5`; success continues at
+   `0x773`, failure enters the error path at `0x6DE`.
+
+This is direct code-level evidence that HeciInit is the producer of
+the target protocol, not merely a consumer.
+
+#### Interface layout and cross-module method match
+
+The installed interface pointer is allocation + `0x20`. Therefore:
+- interface method `+0x00` = function `0x3910`;
+- interface method `+0x40` = function `0x3C3C`.
+
+This matches the method offsets used by the already documented
+consumers:
+- `PlatformServiceRecord` functions `0x36DC` and `0x908`;
+- `EsaFull` function `0xA2D90` (LocateProtocol at `0xA2DC1`).
+
+**Important offset correction:** function `0x3B68` is installed at
+allocation + `0x58`, hence interface method `+0x38`, not `+0x40`.
+The actual interface method at `+0x40` is function `0x3C3C`.
+
+Function `0x3C3C`:
+- rejects a NULL output pointer;
+- reads the word at physical address `0xC00B0002`;
+- if it is `0xFFFF`, writes status value `6` and returns
+  `EFI_NOT_FOUND`;
+- otherwise reads status information through address
+  `0xC00FD010` and `0xC00B0040`, maps the extracted state to
+  a 32-bit output value, and returns `EFI_SUCCESS`.
+
+This is consistent with the consumers' use of method `+0x40` as a
+status/state query. The exact semantic name of the method is not
+known.
+
+Function `0x3910`, installed at interface method `+0x00`, is a
+request/command handler. It branches on its first argument (including
+a special case for value `8`) and delegates to internal handlers.
+Its full request schema and command semantics remain to be decoded.
+
+#### Distinguish another protocol in HeciInit
+
+HeciInit also has a separate `LocateProtocol` call at `0x6F5`
+using GUID address `0x6050`. That is a different GUID and must not
+be confused with the target protocol installed at `0x6CF`.
+
+#### Revised provider/consumer status
+
+- **Confirmed:** HeciInit installs the target GUID through
+  `InstallMultipleProtocolInterfaces` at `0x6CF`.
+- **Confirmed:** installed interface methods `+0x00` and `+0x40`
+  resolve to HeciInit functions `0x3910` and `0x3C3C`.
+- **Confirmed:** those same method offsets are invoked by
+  PlatformServiceRecord and EsaFull consumers.
+- **Observed:** method `+0x40` returns a status/state value derived
+  from firmware/hardware status registers.
+- **Inferred:** the custom protocol is an HECI/CSME-related service
+  interface, based on its provider module name and implementation
+  behavior. The formal protocol name is not established.
+- **Unknown:** complete method `+0x00` request/response schema,
+  meaning of the PSR command bytes `0x0A`, `0x14`, and EsaFull
+  command `0x203`, and the payload format.
+
+The all-firmware install-call inventory covered 421 PE images and
+found 840 candidate install callsites. The HeciInit call above is the
+first confirmed provider match; the remaining inventory contains many
+unrelated protocol publications and should not be treated as evidence
+without GUID-argument validation.

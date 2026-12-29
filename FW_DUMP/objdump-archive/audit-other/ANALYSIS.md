@@ -2462,3 +2462,23 @@ The consumer continuations identify actual PSR interface methods:
 - The subsequent calls at 0xB113 (`[rax+0x08]`) and 0xB13D (`[rax+0x10]`) use the interface returned by that second LocateProtocol, not the PSR interface. They must not be attributed to PSR payload retrieval or PSR file export.
 
 **Unknown:** whether any consumer invokes PSR method +0x10 (file export). The BDS sequence shown does not. Continue by decoding PsrSetup routine 0x1510 and the rest of its payload parsing after 0x19AF, and by searching other PSR GUID xrefs/consumers for calls through interface offset +0x10.
+
+
+#### PSR consumer method dispatch: PsrSetup filesystem export — 2026-12-29
+
+The additional disassembly identifies a direct call to the PSR export method from PsrSetup:
+
+- At 0x1477, PsrSetup loads the PSR interface pointer from global 0x7E40 into R8.
+- At 0x147E, it loads RDI into RDX; at 0x1481, it copies the interface pointer into RCX.
+- At 0x1487, it calls the function pointer at interface offset +0x10.
+- The provider interface maps +0x10 to PlatformServiceRecord function 0x614.
+
+**Confirmed:** PsrSetup invokes the PSR protocol's +0x10 filesystem-export method. This is an actual method call, not merely protocol discovery or a DEPEX dependency. The second argument is the value held in RDI at this callsite.
+
+The provider's 0x614 implementation uses its RDX argument as a device-path input: it uses LocateDevicePath with EFI_BLOCK_IO_PROTOCOL_GUID, selects the matching Block I/O handle, obtains EFI_SIMPLE_FILE_SYSTEM_PROTOCOL on that handle, opens the volume, and attempts to write the cached 0x1884-byte payload to a timestamp-named PlatformServiceRecord file.
+
+**Evidence boundary:** the callsite proves that PsrSetup requests the export operation and supplies RDI as the path argument. The supplied output does not yet identify where RDI was initialized or prove that the file write succeeds at runtime. The provider does not check the Write return status before closing the file.
+
+The disassembly window at PsrSetup 0x1510 is a separate routine. It locates EFI_HII_CONFIG_ROUTING_PROTOCOL and installs Device Path and HII Config Access protocols before calling helper 0x4ADC. Do not conflate this HII setup routine with the PSR +0x10 call at 0x1487.
+
+**Correction to the previous status:** PSR method +0x10 is not unknown among consumers; PsrSetup is now a confirmed caller. BDS's shown path still calls only PSR method +0x18. No conclusion is made here about other consumers or runtime success.

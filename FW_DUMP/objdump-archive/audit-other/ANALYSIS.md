@@ -6289,3 +6289,20 @@ Source: archived Uhcd PE32+ disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38
 **Confirmed:** the private interface methods +0x38 and +0x48 construct controller-operation records and use UEFI timer events; both use callback 0x57B0, which dispatches an optional context function and then closes the event and frees its auxiliary object. Method +0x50 is a thunk to a base-object routine.
 
 **Not established:** the semantic names of operation selectors and record fields; the external service/command meanings of helpers 0x43C4, 0x3FBC and 0x4084; whether these timer callbacks run during the ASUS EventGroup callback; and whether any timer/event handle is related to the ASUS EventGroup handle registered at 0x1C23. The timer-event paths use CreateEvent, not CreateEventEx with the ASUS EventGroup GUID.
+
+
+### Uhcd: classify SignalEvent at RVA 0xB317 as an ordinary-event callback path (2026-12-29)
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+Full disassembly: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`.
+Focused excerpts: `touchpad/uhcd-eventgroup-signal-excerpts-2026-12-29.txt`.
+
+- At RVA `0xAF7D`, Uhcd loads callback RVA `0xB2F4` into R8 and a containing object pointer into R9.
+- At `0xAF84`–`0xAF9E`, it calls Boot Services slot `+0x50` with RCX=`0x100`, RDX=`0x10`, R8=`0xB2F4`, R9=the object pointer, and stack argument 5 = object+0x30. Under the EFI_BOOT_SERVICES layout, slot `+0x50` is CreateEvent. Thus this creates an ordinary event with notification callback `0xB2F4`, and writes the returned event handle to object+0x30.
+- Callback `0xB2F4` follows the EFI event-notify ABI: RCX is the event handle and RDX is the notify context. It saves RCX in RBX, calls helper `0xB184` with RCX=context+0x20 and RDX=0, and, if that helper returns a non-negative status, calls Boot Services slot `+0x68` (SignalEvent) with RCX=the original event handle.
+- Therefore the SignalEvent call at `0xB317` signals the ordinary event whose notify callback is `0xB2F4`; its handle is the callback's Event argument. It is not shown to use the ASUS EventGroup handle registered separately at `0x1C23`.
+- The ASUS EventGroup registration at `0x1C23` remains a separate CreateEventEx call: GUID RVA `0xEA20`, callback RVA `0x26CC`, and output handle slot at local `RBP-0x51`.
+
+**Confirmed:** the Uhcd SignalEvent site at `0xB317` belongs to a locally created ordinary-event notification path. The earlier possibility that this call directly signals the ASUS EventGroup is excluded by the handle provenance.
+
+**Not established:** whether the ASUS EventGroup handle stored through local `RBP-0x51` is passed to another module or signalled indirectly; the helper `0xB184` status semantics; or whether the ordinary event path is causally activated by the ASUS EventGroup callback.

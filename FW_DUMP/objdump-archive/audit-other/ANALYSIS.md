@@ -1063,3 +1063,108 @@ succeeds on this machine at runtime.
 
 The initializer's subsequent handling of the matching record, including
 the PSR format-string call, remains under analysis.
+
+
+## PlatformServiceRecord disassembly review — 2026-12-29
+
+Input: `FW_DUMP/PlatformServiceRecord.asm` (6,308 lines, PE32+ AMD64
+image section disassembly). This review follows the entry point at RVA
+`0x394`, the ConfigurationTable/VendorTable helpers, and the filesystem
+and timestamp-formatting paths.
+
+### Entry point and two distinct Type-4 record lookups
+
+The PE entry point is RVA `0x394`. It saves the incoming image/system-table
+context through helper `0x40C`, then calls the VendorTable lookup helper
+`0x3630` with the GUID at `0x3870`. If a matching Type-4 record is found,
+the entry point tests bit `0x20` in the byte at record offset `+0x24`.
+Only when that bit is set does it continue through the protocol path:
+helper `0x340C` locates the protocol identified by the GUID at `0x38E0`;
+the returned interface method at offset `+0x30` is called with
+`0x10202` and the GUID at `0x3890`. On success, the entry point calls
+Boot Services `InstallMultipleProtocolInterfaces` (table offset
+`+0x148`) with protocol GUID at `0x3850`, interface pointer at
+`0x3990`, and a NULL terminator.
+
+**Observed:** this path uses a second Type-4 record GUID (`0x3870`) and
+checks a flag at record offset `+0x24`; it is distinct from the
+`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` record.
+
+### ConfigurationTable GUID and PlatformServiceRecord Type-4 GUID
+
+Helper `0x35C4` enumerates the UEFI System Table ConfigurationTable array.
+It compares each 24-byte entry's first two QWORDs against the GUID at
+`0x3910`/`0x3918` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`) and caches
+the matching entry's VendorTable pointer from offset `+0x10` in global
+`0x54D8`.
+
+Helper `0x3630` calls `0x35C4`, then walks VendorTable records using the
+16-bit Type and Length fields. It compares Type-4 record GUID halves at
+record offsets `+0x08` and `+0x10` against its GUID argument. It stops
+at Type `0xFFFF`; on a match it returns the record pointer, otherwise
+returns NULL.
+
+During initialization (`0x40C`), the driver calls `0x3630` with the
+GUID at `0x39B0` (`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`). The caller
+only tests whether the returned pointer is non-NULL; it does not dereference
+the record or read its payload in this call path. If absent, it executes a
+port-`0x1808` timing/polling sequence and then continues initialization.
+This is evidence that the record's presence gates a branch, not evidence
+that its payload supplies the timestamp or file contents.
+
+**Confirmed (static code):** the module looks up the
+`7739F24C-...` ConfigurationTable entry and searches its VendorTable for
+the Type-4 record GUID `3FCA54F6-...`.
+
+**Observed:** the `3FCA54F6-...` record pointer is used as a presence
+test by this initialization path. The exact record schema and the meaning
+of the fallback port sequence remain unknown.
+
+### Timestamped PlatformServiceRecord file path
+
+The code at `0x7FB` calls UEFI Runtime Services `GetTime` through the
+saved RuntimeServices table (`0x54C8`, slot `+0x18)). On success, it
+extracts the year/month/day/hour/minute/second fields from the returned
+EFI_TIME structure and passes them to formatter helper `0x9B0` with the
+UTF-16 format string at `0x39C0`. The string begins
+`PlatformServiceRecord_%04d-%02d-%02d %02d-%02d-%02d.bin`.
+On the GetTime error branch, it uses the fallback format string at
+`0x3A30`, which begins `PlatformServiceRecord` and ends in
+`.bin`.
+
+The filesystem path enumerates handles for the protocol GUID at
+`0x3860` using Boot Services `LocateHandleBuffer` (slot `+0x138`),
+obtains protocol interfaces with `HandleProtocol` (slot `+0x98`),
+and calls the Simple File System-style `OpenVolume` method at interface
+offset `+0x08`. It then creates/opens a file and calls the file interface
+method at offset `+0x28` with a buffer pointer and size, followed by
+the close method at offset `+0x10`. The method offsets and call
+arguments are consistent with EFI_FILE_PROTOCOL Write and Close.
+
+A related helper at `0x520` allocates and prepares a buffer of
+`0x1884` bytes and copies it to the caller-provided destination when
+the requested size matches. Helper `0x36DC` is involved in populating
+that buffer. The disassembly shows the file-output machinery and the
+timestamped filename, but the complete data schema and the exact
+call/callback chain that triggers the write have not yet been established.
+
+**Observed:** the module contains a UEFI filesystem path that writes a
+buffer to a file named with the `PlatformServiceRecord_...` prefix and
+a timestamp obtained through GetTime (with a fallback filename format).
+
+**Not established:** whether the file is written on every boot, only when
+a particular protocol/event invokes the callback, or only under specific
+firmware/device conditions; whether the output file contains the
+VendorTable Type-4 record itself; and the semantic layout of the
+`0x1884`-byte buffer.
+
+### Evidence limits
+
+- These conclusions are static disassembly findings, not runtime proof.
+- The Type-4 record at `0x39B0` is checked for presence; this code path
+  does not establish that its contents are serialized to disk.
+- The separate Type-4 record at `0x3870` has a flag check at `+0x24`;
+  its GUID and schema still need decoding/identification.
+- The timestamped filename and filesystem protocol calls strongly support
+  a PlatformServiceRecord file-output feature, but the callback trigger
+  and payload semantics remain unknown.

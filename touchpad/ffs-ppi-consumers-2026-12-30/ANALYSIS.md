@@ -1379,3 +1379,35 @@ The earlier statement that the preceding GUID began `BDFE3C2A...` was a byte-ord
 
 
 **Typographical correction to the preceding addendum:** the GUID at file offset `0x28D0` is exactly `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0`. The raw bytes `BD FE 3C 2A E8 27 0A 4D 8B 79 D6 88 C2 A3 E1 C0` are authoritative. Any spaced rendering of its first field in the preceding addendum is a typo; use this canonical value.
+
+
+### NvmeUnlockPei: interpretation of GUID lookups and 0x18-byte records (2026-12-30)
+
+Reviewed disassembly ranges `0xFFCB37FE–0xFFCB383D`, `0xFFCB389A–0xFFCB39D7`, and `0xFFCB39D8–0xFFCB3BBA`.
+
+**Confirmed PEI service wrappers**
+- `0xFFCB3932` obtains the PEI Services pointer through the IDT-based helper and calls service-table slot `+0x20`, passing the GUID in ECX, a NULL registration argument, and the caller's interface-output pointer. This is a `LocatePpi` wrapper.
+- `0xFFCB390D` calls PEI Services slot `+0x18` (InstallPpi).
+- `0xFFCB389A` compares exactly 16 bytes (four DWORDs) at ECX and EDX; it is a GUID equality helper.
+
+**Observed lookups at 0xFFCB37FE**
+- First calls `LocatePpi` with GUID pointer `0xFFCB3D88` = `35E19DA5-F946-4EC5-B8CC-97F57FD8C93C`; on failure returns from this path.
+- Then calls `LocatePpi` with GUID pointer `0xFFCB3D2C` = `E7B5B715-1183-4533-BE76-56A6D7CEB02E`, storing the returned interface at global `0xFFCB3E3C`.
+- On success, invokes the first function pointer of that returned interface (`call *(%eax)`) and then calls `0xFFCB3787`.
+- Neither lookup uses the RstVmd callback PPI GUID `A16473FD-D474-4C89-AEC7-90B83C738609`.
+
+**0x18-byte record array keyed by GUID 2A3CFEBD...**
+- `0xFFCB39AF` iterates an array whose base is loaded from `[object+0xA0]` and whose element count is loaded from `[object+0x98]`. Each element stride is exactly `0x18`.
+- For each element it compares the first 16 bytes against GUID `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0` at `0xFFCB3D1C`.
+- On a match, it returns the DWORD at element offset `+0x10`; otherwise returns zero.
+- Thus the GUID is a key in a 24-byte record array, not itself shown as a PEI PPI lookup argument. The remaining DWORD at `+0x14` is not read by this helper.
+- The array object is reached through `0xFFCB3C7E`: this obtains a system-table-like pointer through IDT/PEI service slot `+0x30`, then walks a linked list of records with 16-bit type/length headers until type `4` is found. The exact owning structure/type remains unresolved.
+
+**Additional lookup path**
+- `0xFFCB39D8` calls `LocatePpi` with GUID pointer `0xFFCB3CCC`, then follows the returned interface / associated state. This GUID is a separate embedded 16-byte value and is not the target RstVmd GUID. Its precise role needs further tracing.
+- `0xFFCB3ADF` calls `LocatePpi` with `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF`; its result gates a subsequent path that copies the 16-byte `2A3CFEBD...` key into a local structure and invokes an interface method at `[interface+0]`. This is a distinct lookup from the pair at `0xFFCB37FE`.
+
+**Assessment**
+- Confirmed: NvmeUnlockPei performs several real `LocatePpi` calls, but none of the currently identified call sites passes `A16473FD-D474-4C89-AEC7-90B83C738609`.
+- Confirmed: the `2A3CFEBD...` GUID is used as a key to search a 0x18-byte record array and retrieve its +0x10 value.
+- Unknown: whether the array's +0x10 value, or any interface obtained through the other PPI lookups, eventually leads indirectly to the RstVmd callback PPI. No such connection is established by this disassembly slice.

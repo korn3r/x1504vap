@@ -1,0 +1,22 @@
+SOURCE: /home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/6 RstVmdPeim/0 PE32 image section/body.bin
+SIZE: 101888
+SHA256: c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5
+MACHINE: 0x014c
+NUMBER_OF_SECTIONS: 5
+OPTIONAL_HEADER_MAGIC: 0x10b
+IMAGE_BASE: 0x0
+ENTRY_POINT_RVA: 0x44e0
+
+=== SECTION TABLE ===
+[0] '.text' VirtualSize=0x15d3f RVA=0x1000 RawSize=0x15e00 RawPtr=0x400 Characteristics=0x60000020
+[1] '.rdata' VirtualSize=0x18ac RVA=0x17000 RawSize=0x1a00 RawPtr=0x16200 Characteristics=0x40000040
+[2] '.data' VirtualSize=0x7ac0 RVA=0x19000 RawSize=0x400 RawPtr=0x17c00 Characteristics=0xc0000040
+[3] '.rsrc' VirtualSize=0x428 RVA=0x21000 RawSize=0x600 RawPtr=0x18000 Characteristics=0x40000040
+[4] '.reloc' VirtualSize=0x7d8 RVA=0x22000 RawSize=0x800 RawPtr=0x18600 Characteristics=0x42000040
+
+=== FFS2 GUID HITS ===
+FILE_OFFSET=0x17d18
+BYTES: 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 78 e5 8c 8c 3d 8a 1c 4f 99 35 89 61 85 c3 2d d3 52 53 54 00 5a 53 ab 77 fc 45 4b 62 55 60 f7 b2
+
+=== SECTION MAPPING FOR 0x17d18 ===
+section='.data' RVA=0x19118 VA=0x19118 characteristics=0xc0000040

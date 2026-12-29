@@ -3893,7 +3893,7 @@ This section supersedes the earlier statement that the `0x718` transfer belongs 
 #### Correct callback chain
 
 - The event callback at `0x51C` saves its event context, calls `0x8A8`, then calls Boot Services `CloseEvent` (slot `+0x70`) for the event handle.
-- `0x51C` is the callback registered by `0x8A8`'s setup path with callback address `0x70C`? No: `0x8A8` registers callback `0x70C` for the event created in its own setup path; separately, `0x51C` is the ReadyToBoot callback installed by the driver entry path. The direct `0x51C -> 0x8A8` call is explicit.
+- The driver entry path registers `0x51C` as the ReadyToBoot callback. Separately, `0x8A8` registers another event whose callback is `0x70C`. These are distinct callbacks; the direct `0x51C -> 0x8A8` call is explicit.
 - The only direct call to `0x718` is at `0xA9F` inside `0x8A8`. Therefore the `0x718` transfer is reached through the `0x51C -> 0x8A8 -> 0x718` path, not through `0x540`.
 - `0x540` is a distinct ExitBootServices callback and must not be used as the provenance for the `0x718` request. The earlier attribution of this transfer to ExitBootServices was incorrect.
 

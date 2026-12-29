@@ -1156,3 +1156,48 @@ This separates four roles without assigning undocumented source-level
 names: lookup key (arg1), bounded selector (arg2), an unexamined third
 argument, and numeric-structure pointer (arg4), plus the saved incoming
 ESI metadata context.
+
+
+## PEI service dispatch behind the RstVmdPeim PPI installation (2026-12-30)
+
+The earlier description of `0x10E8` as a generic interface registration
+call is now refined: its receiver is the PEI-services object cached by
+RstVmdPeim.
+
+Evidence:
+- `0x4533` returns the cached pointer at global `0x19530`; if absent,
+  it reads the IDTR base and obtains a pointer from `[IDTR.base-4]`.
+- `0x4939` calls `0x4533`, stores the result in `0x19530`, then calls
+  `0x1090` with that pointer.
+- `0x1090` stores its argument in global `0x20ABC`; `0x10BD` returns
+  that global. Thus `0x10BD` is a getter for the cached PEI-services
+  object, not the callback interface itself.
+- `0x10E8` calls the method at receiver-vtable offset `+0x18`, passing
+  the PEI-services receiver and one descriptor pointer. In the caller
+  `0x2D90`, that descriptor has flags `0x80000010`, a GUID pointer
+  `0x1923C`, and an interface pointer to the object containing
+  callbacks `0x2EE9`, `0x2FD5`, `0x304B`, and `0x2F8A`.
+  This call shape and descriptor are consistent with PEI
+  `InstallPpi`.
+- `0x10FA` calls receiver-vtable offset `+0x20` with the five-argument
+  shape used by `LocatePpi` (GUID, instance, descriptor/output slots).
+  Its caller at `0x4C2A` supplies GUID pointer `0x1921C`, which is
+  independently confirmed as `70B0AF26-F847-4BB6-AAB9-CDE84FC61431`,
+  the PPI GUID published by `IntelVTdDmarPei`.
+- This ties the two operations to PEI PPI services: RstVmdPeim locates
+  IntelVTdDmarPei's PPI and separately installs its own PPI descriptor.
+
+Important distinction:
+- `0x1921C` is the IntelVTdDmarPei PPI GUID used by LocatePpi.
+- `0x1923C` is the separate GUID pointer in RstVmdPeim's own
+  InstallPpi descriptor. Its 16 raw bytes have not yet been decoded here;
+  do not conflate the two GUIDs.
+- Installing the descriptor proves the static publication path for the
+  callback-bearing interface. It does not prove that another PEIM
+  located this GUID or invoked callback `0x2EE9`.
+
+Next required evidence to identify the installed PPI GUID and its
+consumer: dump the 16 bytes at PE32 raw file offset `0x17E3C`
+(`RVA 0x1923C`; section mapping .data RVA `0x19000`, raw pointer
+`0x17C00`) from the exact RstVmdPeim PE32 image, then search the FV
+for that GUID and matching LocatePpi calls.

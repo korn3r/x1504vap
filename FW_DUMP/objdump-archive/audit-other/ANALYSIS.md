@@ -8614,3 +8614,44 @@ Its code constructs the `EFI_PEI_PCD_PPI` GUID in its .data section at TE addres
 - **Confirmed:** FspPcdInit contains the PCD PPI GUID and passes its address to the five-argument PEI Services helper.
 - **Strongly inferred:** the call is a LocatePpi-style lookup.
 - **Unknown:** exact service-table slot mapping for this build and the actual PCD PPI installer.
+
+ 
+## Resolve PcdRecoveryPei DEPEX providers: Variable2 and PCD PPIs (2026-12-29 correction)
+
+The repository's earlier PEI provider audit contains validated publisher/consumer evidence that supersedes the provisional conclusions in the preceding PcdPeim entry-point and FspPcdInit notes. Those earlier notes examined selected entry-point lookup paths and missed separate PPI-registration callsites.
+
+### EFI_PEI_READ_ONLY_VARIABLE2_PPI
+
+- GUID: 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4.
+- **Confirmed publisher:** NvramPei, image SHA-256 6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198.
+- InstallPpi call: PEI Services slot +0x18, at image VA 0xFFCD301F.
+- The module allocates a 0xAC-byte buffer and copies a two-entry EFI_PEI_PPI_DESCRIPTOR list into it. Descriptor 1 has flags 0x00000010, GUID pointer 0xFFCD4684, and an interface pointer later set to allocation+0x18. The GUID at that pointer is 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4.
+- Descriptor 2 is a terminating descriptor for 3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA. This is a separate PPI publication.
+- The same NvramPei image contains a LocatePpi call for AMI CMOS Access PPI CCBF2786-CD6C-4308-BDFA-625870CEBF81; that lookup is independent of its Variable2 PPI publication.
+
+- **Confirmed consumer:** EnhancePeiVariable, image SHA-256 99e360c1b232880c25911c186aed91f03f70e43df33f7ecc54e3f8e22df88b58, calls PEI Services LocatePpi (+0x20) at 0xFFCF535B with GUID pointer 0xFFCF5E3C, whose bytes decode to the same Variable2 PPI GUID. No InstallPpi publication by EnhancePeiVariable has been established; treat it as a consumer.
+
+### EFI_PEI_PCD_PPI
+
+- GUID: 01F34D25-4DE2-23AD-3FF3-36353FF323F1.
+- **Confirmed publisher:** PcdPeim, image SHA-256 a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d.
+- The module has an InstallPpi wrapper at image address 0x157B. Direct callers at 0x580 and 0x58A pass descriptor lists at 0x1884 and 0x1860 respectively.
+- The two lists contain four descriptors in total; one descriptor publishes 01F34D25-4DE2-23AD-3FF3-36353FF323F1, with a non-NULL interface. The other listed GUIDs are 06E81C58-4AD7-44BC-8390-F10265F72480, 4D8B155B-C059-4C8F-8926-06FD4331DB8A, and A60C6B59-E459-425D-9C69-0BCC9CB27D81.
+- A separate helper at 0x15A0 is ReInstallPpi (+0x1C), not another InstallPpi call.
+- PcdPeim also contains a separate entry-point LocatePpi path for this GUID. The existence of that lookup does not negate its distinct InstallPpi publication path.
+
+### Corrected status of PcdRecoveryPei dependencies
+
+| DEPEX GUID | PPI | Publisher / status |
+|---|---|---|
+| 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 | EFI_PEI_READ_ONLY_VARIABLE2_PPI | **Confirmed:** NvramPei |
+| F894643D-C449-42D1-8EA8-85BDD8C65BDE | EFI_PEI_MEMORY_DISCOVERED_PPI | **Unknown:** exact publisher/path in this firmware still requires confirmation |
+| 01F34D25-4DE2-23AD-3FF3-36353FF323F1 | EFI_PEI_PCD_PPI | **Confirmed:** PcdPeim |
+
+This supersedes the earlier provisional statement that the PCD PPI publisher was not established and the suggestion to treat PlatformInitPreMem / PlatformInitAdvancedPreMem as primary publisher candidates for these three dependencies. Those two modules were only the literal-image intersection from a GUID scan; the validated publisher records above are stronger evidence.
+
+### Next target
+
+Only the Memory Discovered dependency remains unresolved. Inspect PEI core and FSP memory-discovery transitions for the actual publication of GUID F894643D-C449-42D1-8EA8-85BDD8C65BDE. The exact DEPEX GUID bytes are F8 94 64 3D C4 49 42 D1 8E A8 85 BD D8 C6 5B DE. Search for this EFI_PEI_MEMORY_DISCOVERED_PPI GUID and confirm the descriptor passed to InstallPpi before assigning a publisher.
+
+Detailed source evidence is retained in touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md, touchpad/setup-protocol-provider/nvrampei-ami-cmos-ppi-installppi-candidate-2026-12-27.md, and touchpad/disassembly/README.md.

@@ -7810,3 +7810,52 @@ this firmware build, and whether the value is fixed or dynamically
 overridden at runtime. The current disassembly proves the lookup and
 conditional bit-setting, but does not by itself prove that token 4
 returns TRUE on this machine.
+
+
+### PcdDxe Raw section and database-layout lead — 2026-12-29
+
+The user inspected the PcdDxe PE32 image and its sibling FFS sections. The
+PE32 image is 11,840 bytes, SHA-256
+`30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`,
+with entry-point RVA `0x2E0`. Its `.text` section is RVA `0x280`,
+size `0x22E7`; `.data` is RVA `0x2580`, size `0x404`. No useful
+printable PCD/token names were found in the PE image.
+
+The sibling Raw section is 5,316 bytes (`0x14C4`) and has SHA-256
+`8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4`.
+Its first 16 bytes decode as GUID-shaped value
+`3C7D193C-682C-4C14-A68F-552DEA4F437E`; the DWORD at offset `0x10`
+is `7`, the DWORD at `0x14` is `0xC70`, and the DWORD at
+`0x20` is `0x14C4`, matching the Raw-section payload length. The
+payload contains extensive packed tables and little-endian integer data.
+This strongly suggests a structured database/configuration payload, but
+its exact format and relationship to the PCD runtime database have not
+yet been confirmed.
+
+In the PcdDxe PE `.data`, the GUID at RVA `0x25E0` is
+`13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (PI EFI PCD protocol GUID);
+the GUID at RVA `0x25A0` is
+`11B34006-D85B-4D0A-A290-D5A571310EF7` (native PCD protocol GUID).
+Global pointer slots including `0x28B8` are zero in the on-disk PE
+initialization image and are populated at runtime.
+
+The PcdDxe routine at RVA `0x534` uses a token-derived index
+(`TokenNumber - 1`, with a conditional adjustment against a global
+boundary) to read a 32-bit element from a table addressed through the
+database pointer and its header offset at `+0x28`. It extracts a
+four-bit field from the element's high byte. This is a useful lead for
+reconstructing the database token-entry format; it is not yet a decoded
+mapping of TokenNumber 4 to a semantic PCD name or Boolean value.
+
+**Confirmed:** the PcdDxe PE installs both PCD protocol interfaces, and
+its Raw sibling is a structured 0x14C4-byte payload with a header-like
+prefix and packed tables.
+
+**Inferred:** the Raw section is a PCD database or a closely related
+PCD configuration database. This must be validated by tracing PcdDxe's
+database initialization and lookup routines.
+
+**Unknown:** the exact Raw-section format, the mapping of PI token number
+4 to its record/value, the semantic token name, and the effective runtime
+Boolean returned to Uhcd. Do not infer the Boolean value from unrelated
+DWORDs or GUID-like byte windows in the Raw section.

@@ -3868,3 +3868,19 @@ Evidence labels:
 - **Confirmed (static):** the buffer aliases `0x8A8`'s local frame at offsets `-0x48` and `-0x44`; `0x8A8` has no explicit store to either location in its visible body; `0x718` initializes only the first DWORD before submitting an eight-byte transfer.
 - **Observed (static):** the second DWORD is read after successful transfer and is not explicitly initialized in the inspected caller/callee paths.
 - **Unknown:** whether an uninspected callee or runtime mechanism writes the second DWORD indirectly; the runtime value and meaning of that DWORD; whether the firmware relies on pre-existing stack contents. This static finding alone does not establish an information disclosure or exploitable defect.
+
+
+### Follow-up: the second DWORD is not a transfer-produced response (2026-12-29)
+
+A full caller/callee data-flow review of `0x1944` and `0x16C4` further narrows the stack anomaly.
+
+- `0x1944` saves its incoming `R8` as the immutable source-base pointer (`R14`) and incoming `R9` as the pointer to the mutable byte-count DWORD (`RSI`). It initially reads the count from `[R9]`.
+- For each transfer chunk, `0x1944` passes `R9 = source_base + completed_dword_offset` to `0x16C4`. Its `R8` argument is a separate local scratch/output area at `[RSP+0x60]), not the request source.
+- `0x16C4` saves this scratch pointer as `R13` and the request source pointer as `R15`. It writes HECI header/status data to the scratch area through `[R13]), copies request data from `[R15]` into a separate local DWORD for processing, and advances `R15`. The inspected function does not store into the request source range.
+- `0x1944` updates the caller's count DWORD at `[R9]` with the accumulated transfer byte count. It does not update the request buffer.
+- Therefore, in the `0x718` call path, the second DWORD at `[RBP_8A8-0x44]` is part of the eight-byte source request and is not populated by the inspected transfer as a response. After success, `0x718` reads that same unchanged source DWORD into `ESI`.
+- `0x718` later compares `ESI` with `1` at `0x839`. This makes the uninitialized second source DWORD materially relevant to subsequent control flow. It does not, by itself, reveal the intended meaning or actual runtime value.
+
+Evidence labels:
+- **Confirmed (static):** `0x1944` treats `R8` as source base and `R9` as count pointer; `0x16C4` reads request data through its `R15` source pointer and writes HECI-derived data to a distinct scratch area; no write to the source buffer is present in the inspected transfer path; `0x718` reads the second source DWORD and compares it to 1.
+- **Unknown:** whether an uninspected earlier operation or stack reuse intentionally seeds the second DWORD; the meaning of the two-DWORD request; whether the resulting branch is deterministic in actual firmware execution. Do not describe the finding as a confirmed information disclosure or vulnerability without runtime evidence.

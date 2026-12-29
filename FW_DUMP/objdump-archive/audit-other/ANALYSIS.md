@@ -3648,3 +3648,64 @@ Evidence: uploaded full disassembly, full section hex dump, PE hash record, and 
 
 
 **Disassembly interpretation caveat:** the command used was `objdump -D`, so it also renders the non-executable `.data` section as if it were instructions. The lines in that section are not a second code region; use the companion `HeciInit-full-sections-hex-2026-12-29.txt` for GUIDs, strings, tables, and other data. The `.text` range is the executable code region identified by the PE section table.
+
+
+### Main-wrapper HeciInit: entry initialization, protocol publication, and deferred event paths — 2026-12-29
+
+Source: complete PE disassembly and section dump under
+`FW_DUMP/objdump-archive/heciinit-full-analysis/`.
+
+#### Entry point and early setup
+
+- PE entry point `0x480` calls `0x494`, then calls `0x5F4`, then returns.
+- `0x494` saves:
+  - `SystemTable` at global `0x68A0`;
+  - `BootServices` from `SystemTable+0x60` at `0x68A8`;
+  - `RuntimeServices` from `SystemTable+0x58` at `0x68B0`.
+- It obtains a ConfigurationTable entry using GUID at `0x60D8` via helper `0x2008`, caches its VendorTable pointer at `0x68C0`, then scans that table for Type-4 record GUID `3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA` (constant at `0x61C0`) using `0x20E0`.
+- If that record is not found, the code performs a hardware wait/handshake around I/O port `0x1808`: it samples TSC (`0x280`), polls port `0x1808`, and uses `PAUSE` (`0x350`) while waiting. It snapshots RFLAGS (`0x3B0`), disables interrupts (`CLI`, `0x3A0`), and restores the prior IF state using `STI` (`0x390`) when required. This is a bounded-by-counter/timing style wait in static code; no runtime completion claim is made.
+- The same early path calls `0x360` with CPUID leaf 1 and stores the CPUID.1:ECX result. The helper is a generic CPUID wrapper; it is not itself a HECI transaction.
+- It locates protocol GUID `B109CFE6-BFB7-F4CC-E0F6-FD479DD410A8` (constant at `0x6138`) and calls interface methods at offsets `+0x00` and `+0x08`. The output of the first call is used as a gate for the second; the second result is cached at `0x68D0`. The protocol's public name and method semantics remain unknown.
+- It also locates protocol GUID `E857CAF6-C046-45DC-BE3F-EE0765FBA887` (constant at `0x6070`) and separately looks up a ConfigurationTable GUID at `0x6158` via `0x2008`, caching the result at `0x68F8`. These are distinct lookups; their semantic names are not established.
+
+#### Main PSR/HECI transport protocol publication
+
+- `0x5F4` allocates a 0x78-byte object and initializes an interface table.
+- The installed interface pointer is allocation base + `0x20`; its methods are:
+  - `+0x00` -> `0x3910`;
+  - `+0x08` -> `0x3498`;
+  - `+0x10` -> `0x3644`;
+  - `+0x20` -> `0x3040`;
+  - `+0x28` -> `0x39FC`;
+  - `+0x30` -> `0x3168`;
+  - `+0x38` -> `0x3B68`;
+  - `+0x40` -> `0x3C3C`.
+- It calls internal initializer `0x3040` before publishing the interface. An EFI error branches to the error path and skips publication.
+- On successful initialization, it calls Boot Services `InstallMultipleProtocolInterfaces` at slot `+0x148`, with GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299` at `0x5FE0` and the interface pointer described above.
+- Therefore, the public protocol used by PlatformServiceRecord is published only after the transport object is allocated, populated, and internal initialization succeeds. This is a static control-flow conclusion, not proof that the firmware completed the path successfully on a particular boot.
+
+#### Deferred notification for another protocol
+
+- During `0x5F4`, HeciInit first calls `LocateProtocol` for GUID `03583FF6-CB36-4940-947E-B9B39F4AFAF7` (constant at `0x6050`).
+- If it is unavailable, the driver creates an event with Boot Services `CreateEvent` (+`0x50`), notification callback `0x1504`, and then registers for this protocol using `RegisterProtocolNotify` (+`0xA8`). The registration key is stored in the driver's local/global state.
+- If the protocol is already available, the immediate path proceeds through helper calls including `0x3B68`, `0x3C3C`, and `0x1430`.
+- Callback `0x1504` re-locates the same protocol GUID `03583FF6-CB36-4940-947E-B9B39F4AFAF7`. It also obtains a VendorTable via `0x20B0`, searches it for another Type-4 GUID at `0x6060`, and processes queued entries in globals `0x6A90` / `0x6A98`. For eligible records it builds a request beginning with command byte `0x07` and invokes method `+0x00` of the located protocol. It frees per-entry buffers and resets queue state as it drains the work list.
+- The protocol name and the meaning of the Type-4 record at `0x6060` are still unknown. Do not conflate this deferred protocol GUID with the PSR transport GUID at `0x5FE0` or the VendorTable record GUID at `0x61C0`.
+
+#### Separate HeciInit interface and event-group callbacks
+
+- Helper `0x1430` creates a two-function interface object at global `0x6A80`:
+  - method `+0x00` -> `0x103C`;
+  - method `+0x08` -> `0x11F4`.
+- It installs that object under a separate protocol GUID, `1498D127-123C-4E52-8400-CC3C9F79C40E` (constant at `0x6080`), using `InstallMultipleProtocolInterfaces` (+`0x148`). This is not the public PSR transport protocol.
+- It then calls `CreateEventEx` (+`0x170`) twice, both with callback `0x12E8`, event type `0x200`, and notification TPL `0x10`. The two EventGroup GUIDs are:
+  - `403E3A7E-F055-27AB-B8B1-264C8048748F` (constant at `0x6108`);
+  - `2A571201-4966-47F6-8B86-F31E41F32F10` (constant at `0x6020`).
+- Callback `0x12E8` drains the queue represented by `0x6A90` / `0x6A98`. It filters entries by state, iterates their subrecords, and for eligible subrecords builds a command-`0x07` request and calls method `+0x00` of the PSR transport protocol located by GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299`. It then frees queue allocations and resets per-entry state.
+- The method bodies `0x103C` and `0x11F4` are separate higher-level transaction paths. Both obtain the driver's PSR transport protocol by `LocateProtocol` and call its methods; exact external consumer and semantic names for protocol GUID `1498D127-123C-4E52-8400-CC3C9F79C40E` remain unknown.
+- The two event-group GUIDs above are taken directly from the constants passed to `CreateEventEx`; no semantic names are assigned without corroborating evidence.
+
+Evidence labels:
+- **Confirmed (static):** call ordering, saved SystemTable services, allocation/interface field offsets, GUID constants, Boot Services service slots, callback pointers, queue traversal, and request command byte values.
+- **Observed (static):** the two distinct notification mechanisms: `CreateEvent` + `RegisterProtocolNotify` for GUID `03583FF6-CB36-4940-947E-B9B39F4AFAF7`, and two `CreateEventEx` event-group registrations for callback `0x12E8`.
+- **Unknown:** public names/semantics of the auxiliary GUIDs, queue record schemas beyond the accessed offsets, and whether each event/protocol path is exercised at runtime.

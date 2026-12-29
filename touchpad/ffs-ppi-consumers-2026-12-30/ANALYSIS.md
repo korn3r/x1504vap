@@ -151,3 +151,77 @@ Correction/refinement to the previous section:
 - Therefore the current static evidence still does **not** confirm consumption of the PEI Firmware Volume PPI.
 
 Evidence level: GUID byte values and their static use sites are confirmed from the uploaded data and disassembly; semantic identity beyond the known PCD GUID and cross-module matches remains unresolved. Runtime execution is not established.
+
+
+## Semantic identification: EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (2026-12-30)
+
+The GUID at RVA `0xAD0` is not an unknown vendor PPI. It is the PI-defined
+`EFI_PEI_FIRMWARE_VOLUME_INFO_PPI_GUID`:
+`49EDB1C1-BF21-4761-BB12-EB0031AABB39`.
+
+PI 1.9 defines this PPI as a description of a firmware volume's location and
+format, with this structure:
+
+```c
+typedef struct {
+  EFI_GUID  FvFormat;
+  VOID      *FvInfo;
+  UINT32    FvInfoSize;
+  EFI_GUID  *ParentFvName;
+  EFI_GUID  *ParentFileName;
+} EFI_PEI_FIRMWARE_VOLUME_INFO_PPI;
+```
+
+The `FspsWrapperPeim` allocation is `0x20` bytes. Its writes match the
+structure's leading fields:
+- `+0x00..+0x0F`: copies `EFI_FIRMWARE_FILE_SYSTEM2_GUID` from RVA `0xA90` (`FvFormat`).
+- `+0x10`: stores the first caller argument (`FvInfo` candidate).
+- `+0x14`: stores the second caller argument (`FvInfoSize` candidate).
+- `+0x18` and `+0x1C`: not explicitly written by the inspected initializer; their final values are not established by this code slice.
+
+The descriptor at `0x83B..0x84E` sets GUID pointer `0xAD0` and installs
+this allocated interface through the `InstallPpi` wrapper. This is therefore
+a **publisher of EFI_PEI_FIRMWARE_VOLUME_INFO_PPI**, not a consumer of
+`EFI_PEI_FIRMWARE_VOLUME_PPI`.
+
+Other GUID identities from the same data:
+- `6E056FF9-C695-4364-9E2C-6126F5CEEAAE` at RVA `0xAE0` is
+  `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI_GUID`.
+- `01F34D25-4DE2-23AD-3FF3-36353FF323F1` at RVA `0xA50` is
+  `gEfiPeiPcdPpiGuid` (`EFI_PEI_PCD_PPI_GUID`).
+- `06E81C58-4AD7-44BC-8390-F10265F72480` at RVA `0xAF0` is
+  `gPcdPpiGuid` (`EFI_PCD_PPI`).
+- `4EB6E09C-D256-4E1E-B50A-874BD284B3DE` at RVA `0xAC0` remains
+  unidentified; it is referenced by the static descriptor at RVA `0xB04`.
+- `605EA650-C65C-42E1-BA80-91A52AB618C6` at RVA `0xAB0` is
+  `EFI_PEI_END_OF_PEI_PHASE_PPI_GUID`; its descriptor shape is notify-like,
+  but registration/callback behavior should be traced independently.
+
+Related PEI service path in this module:
+- Code at `0x853` calls through PEI Services table slots `+0x38` and
+  `+0x68`, consistent with `FfsFindNextVolume` and
+  `FfsFindFileByName` respectively under the recovered table layout.
+- PI specifies that `FfsFindNextVolume()` discovers volume instances and that
+  the PEI Foundation uses `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` to discover
+  additional volumes. This makes the publisher role coherent with the
+  module's FFS service use; it does not turn the module into a direct
+  `EFI_PEI_FIRMWARE_VOLUME_PPI` consumer.
+
+Evidence:
+- **Confirmed:** GUID `49ED...` identifies `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI`
+  per PI 1.9; the code constructs and installs a matching 0x20-byte interface
+  with FFS2 format GUID and two leading location/size fields.
+- **Strongly supported:** the two stored arguments correspond to `FvInfo`
+  and `FvInfoSize`, based on their offsets and the PI-defined structure.
+- **Confirmed static service calls:** `FfsFindNextVolume` / `FfsFindFileByName`
+  slot patterns are present; runtime execution is not established.
+- **Not established:** whether the caller arguments always describe a complete
+  memory-mapped FV, and the values of `ParentFvName` / `ParentFileName`.
+- **Not a consumer:** no `LocatePpi` call with the FFS2 GUID or call through
+  the `EFI_PEI_FIRMWARE_VOLUME_PPI` interface was found in the reviewed code.
+
+References:
+- UEFI PI 1.9, `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI`:
+  https://uefi.org/specs/PI/1.9/V3_Code_Definitions.html
+- UEFI PI 1.7, `FfsFindNextVolume()`:
+  https://uefi.org/sites/default/files/resources/PI_Spec_1_7_final_Jan_2019.pdf#page=54

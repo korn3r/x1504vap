@@ -888,3 +888,57 @@ relocated GUIDs, or publication calls without a literal GUID.
    Services `InstallConfigurationTable` entry and map the GUID and
    VendorTable arguments at those call sites. A literal GUID hit by itself
    is not proof of publication.
+
+
+### Direct PE-section inspection of the PSR-labelled modules — 2026-12-29
+
+The extracted PE32 image sections of the two nested modules were inspected
+directly. These offsets are relative to each extracted PE32 image section,
+not to the enclosing firmware-volume image.
+
+| Module | PE32 image size | SHA-256 | ConfigurationTable GUID hit | Type-4 record GUID hit |
+|---|---:|---|---:|---:|
+| `PlatformServiceRecord` | 23,104 bytes | `853d859e383cddbb6db4d7c60abbe93ecb33b82579df40fa1f7cad74485b9d59` | `0x3910` | `0x39B0` |
+| `PsrSetup` | 36,512 bytes | `dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a` | `0x5400` | no hit |
+
+In `PlatformServiceRecord`, the bytes at `0x39B0` decode to
+`3FCA54F6-E1A2-4B20-BE76-926B4B48BFAA`. Immediately following, at
+`0x39C0`, is a UTF-16LE string beginning
+`PlatformServiceRecord_%04d-%02d-...`. This is a stronger module-specific
+association between the GUID and the PSR component than the earlier raw
+match in the parent firmware volume.
+
+In `PsrSetup`, the ConfigurationTable GUID occurs at `0x5400`, but the
+second GUID is absent from the extracted PE32 image. The data following
+the first GUID is different from the PSR GUID/name sequence in
+`PlatformServiceRecord`.
+
+**Observed:** both PSR-labelled PE32 images contain the ConfigurationTable
+GUID. Only `PlatformServiceRecord` contains the GUID used by the wrapper's
+Type-4 VendorTable record comparison, and that GUID is immediately followed
+by a PSR-named UTF-16LE format string.
+
+**Inferred (strong lead, not yet proven):** `PlatformServiceRecord` is
+directly involved in defining, producing, or consuming the Type-4
+VendorTable record searched by the wrapper. The GUID/string adjacency
+supports this association but does not establish the exact data structure
+or call direction.
+
+**Unknown:** whether `PlatformServiceRecord` publishes the ConfigurationTable
+entry, creates the VendorTable record, or only consumes an existing record;
+whether the format string is used to name a variable, file, record, or
+diagnostic object; and whether either module is executed on the target
+firmware boot path.
+
+### Next static checks
+
+1. Disassemble the `PlatformServiceRecord` PE32 image and find code/data
+   references to image offsets `0x3910`, `0x39B0`, and the UTF-16LE
+   format string at `0x39C0`. Determine whether the GUID is passed to
+   `InstallConfigurationTable`, used to construct a record, or used in
+   another protocol/service call.
+2. Inspect the PE section table and map these file offsets to RVAs before
+   interpreting disassembly references.
+3. Perform the same reference analysis for the ConfigurationTable GUID
+   at `PsrSetup` image offset `0x5400`; do not infer publication from
+   its presence alone.

@@ -8879,3 +8879,33 @@ Reinspection of NvramPei helper `0xFFCD3DA1` identifies the GUID passed to its i
 - **Unknown:** exact interface/PPI GUID, exact method semantics, and whether the record table can provide any `609F29FE...` GUID. The records are not yet demonstrated to contain the recovery-HOB Name GUID.
 
 Next step: inspect the `RomLayoutPei` producer and the `C91C3C17-...` FFS payload to identify the interface published/consumed by NvramPei and decode the `ROML` table schema. Do not equate the ROM-layout file GUID with the separate recovery HOB GUID.
+
+### Correction: NvramPei ROM-layout access uses PEI FFS services, not an AMI PPI (2026-12-29)
+
+The previous subsection titled `NvramPei ROML interface GUID identified` over-attributed the `+0x38` and `+0x68` calls to an object interface. This is withdrawn.
+
+Reinspection of the actual NvramPei image disassembly at `FW_DUMP/objdump-archive/objects/6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198/disassembly.asm` shows:
+
+- Helper `0xFFCD3DA1` recovers the PEI Services table pointer using `SIDT` at `0xFFCD3DBC` / `0xFFCD3DEF`.
+- At `0xFFCD3DCF`, it invokes PEI Services slot `+0x38` with the current volume handle and an output pointer. This is the volume-enumeration step (`FfsFindNextVolume`-style service use).
+- At `0xFFCD3E04`, it invokes PEI Services slot `+0x68`, passing GUID pointer `0xFFCD46A4`, the volume handle returned by the first call, and an output pointer.
+- Bytes at `0xFFCD46A4` decode as `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`. The extracted `FV_BB1` inventory lists an FFS child with this exact GUID under `RomLayoutPei`, with nested section GUID `00781CA1-5DE3-405F-ABB8-379C3C076984` and child body size 996 bytes.
+- The returned pointer is advanced by `0x2C`; the code checks DWORD signature `0x4C4D4F52` (`ROML`) at that location, reads a count at `+0x0C`, and processes `0x30`-byte records. It normalizes records into a linked/list structure with 0x30-byte entries.
+- Thus this is a PEI FFS lookup path for a ROM-layout file, not a call to the previously discussed AMI CMOS Access PPI and not evidence that the GUID is an interface/PPI GUID.
+
+#### Revised evidence classification
+
+- **Confirmed:** `NvramPei` passes FFS file GUID `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C` to a PEI Services-table method after obtaining a volume handle through slot `+0x38`.
+- **Confirmed:** the firmware-volume inventory contains an FFS child with this GUID beneath `RomLayoutPei`; the child contains nested section GUID `00781CA1-5DE3-405F-ABB8-379C3C076984` and a 976-byte section body (996-byte enclosing child body).
+- **Confirmed:** NvramPei expects a `ROML` signature at returned-data offset `+0x2C`, then interprets a count and 0x30-byte records.
+- **Withdrawn:** `C91C3C17-...` as a GUID for an interface/PPI method; `+0x38/+0x68` as methods on a PPI interface.
+- **Unknown:** exact symbolic name of the PEI service at slot `+0x68` in this firmware's service-table ABI, the complete ROML record schema, and whether any record field contributes to target HOB GUID `609F29FE-...`.
+
+#### Required source artifact
+
+The repository inventory currently records the ROM-layout child and nested section sizes, but the raw child `body.bin` / nested section `body.bin` bytes are not present in the reviewed GitHub paths. To decode the ROML header and records, export and upload these exact extracted artifacts (plus their `info.txt` files if available):
+
+- `.../18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/7 C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C/body.bin`
+- `.../18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/7 C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C/0 00781CA1-5DE3-405F-ABB8-379C3C076984/body.bin`
+
+Until those bytes are available, do not claim that ROML records contain or produce the recovery HOB GUID `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.

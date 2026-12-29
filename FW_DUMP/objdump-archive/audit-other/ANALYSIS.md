@@ -3231,3 +3231,30 @@ The full disassemblies establish the cross-module argument flow more precisely.
   runtime, or how the HII user selection maps to a list entry.
 - UEFI reference for Block I/O interface and media layout:
   https://uefi.org/specs/UEFI/2.10/13_Protocols_Media_Access.html
+
+
+**Correction: PSR removable-device description uses EFI_USB_IO_PROTOCOL (2026-12-29)**
+- The GUID bytes at PsrSetup offset 0x53A0 decode to
+  `2B2F68D6-0CD2-44CF-8E8B-BBA20B1B5B75`, the standard
+  `EFI_USB_IO_PROTOCOL_GUID`. This is not an unidentified vendor protocol.
+- In the removable Block I/O enumeration loop at 0x1831, PsrSetup calls
+  HandleProtocol (+0x98) on the same enumerated EFI_HANDLE using this GUID.
+  Thus the code requires both Block I/O and USB I/O interfaces for a listed
+  removable device.
+- Helper 0x15F4 calls USB I/O interface method +0x30 with an output buffer
+  for the USB device descriptor. It then reads descriptor byte offsets
+  0x0E and 0x0F (iManufacturer and iProduct string indices) and calls
+  interface method +0x50 twice, passing LanguageID 0x0409 and separate
+  output pointers. These method offsets correspond to
+  EFI_USB_IO_PROTOCOL.UsbGetDeviceDescriptor and UsbGetStringDescriptor.
+- The helper scans the returned UTF-16 strings, allocates a combined buffer,
+  and copies both strings with a constant resource at 0x5EF0 between them.
+  The exact separator bytes at 0x5EF0 should be checked before describing
+  the final display format. The resulting pointer is stored at entry+0x28.
+- The list therefore represents removable Block I/O devices that also expose
+  EFI_USB_IO_PROTOCOL, and the displayed label is constructed from USB
+  manufacturer/product string descriptors (subject to descriptor availability).
+  It is not a generic enumeration of all removable media.
+- Evidence: PsrSetup image offsets 0x1831-0x1886 and 0x15F4-0x1754;
+  GUID bytes at 0x53A0. The USB I/O GUID and method definitions are documented
+  in the UEFI protocol specification and EDK2 UsbIo.h.

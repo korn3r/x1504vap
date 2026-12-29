@@ -6475,3 +6475,27 @@ Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0
 - The private interface installed at `0x7FD0` under GUID `0A18976F-6CA6-405B-AF4B-27B8F7F6DB98` has methods `0x7CC8`, `0x7CF0`, and `0x7D34`; their bodies manipulate indexed entries and protocol-associated buffers. No standard Driver Binding GUID is passed at that installation site.
 - **Confirmed:** `0x6384`/`0x63DC` are linked-list callback walkers; `0x89DC` is one callback; `0x87F0` is invoked conditionally from it for node state 1, and performs controller teardown.
 - **Unknown:** the private GUID's semantic name, list-node type/state meanings, any Driver Binding `Stop` assignment elsewhere in the image, and any direct relationship between this list cleanup and ASUS EventGroup callback `0x26CC`.
+
+
+### Uhcd: confirm EFI_DRIVER_BINDING_PROTOCOL installation and separate it from cleanup routine 0x87F0 (2026-12-29)
+
+Source: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`, PE SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`. Section map: `.text` VMA/RVA `0x280`, `.data` VMA/RVA `0xE9C0`.
+
+#### Protocol GUID and installation wrapper
+
+- The standard `EFI_DRIVER_BINDING_PROTOCOL` GUID is present in the Uhcd image at RVA `0xEB90`: `18A031AB-B443-4D1A-A5C0-0C09261E9F71`.
+- At RVA `0xE119`, code loads the address `0xEB90` into RDX and enters helper `0xE110`.
+- Helper `0xE110` calls Boot Services slot `+0x148`, which is `InstallMultipleProtocolInterfaces` (not `InstallProtocolInterface`). It passes the GUID at `0xEB90` as the first GUID/interface pair, and, when the optional second pair is present, also passes GUID address `0xEA40` and the second interface pointer supplied by its caller. The call terminates the varargs list with a NULL argument.
+- The helper uses a handle slot at offset `+0x28` in the caller-supplied object and stores caller context into fields at offsets `+0x20` and `+0x28` of the object passed in R8. This is observed data flow; exact field semantics are not assigned.
+- One confirmed caller is RVA `0x1A2A`: it passes interface/object address `0xEC18` in R8 and second-interface pointer `0xED78` as the optional pair's interface argument; the paired GUID is `0xEA40`. It also stores the caller's object pointer in globals `0xEC38` and `0xEC40`.
+- Other calls to helper `0xE110` occur at RVAs `0x9159`, `0xA981`, and `0xA704`; these are additional callers of the generic multi-protocol installation helper. Their individual interface/GUID pairs require separate argument tracing before being classified.
+
+#### Consequence for 0x87F0
+
+- This establishes that Uhcd contains an installation path for the standard EFI Driver Binding protocol. It does **not** by itself identify which function pointers are stored in the installed interface or prove that RVA `0x87F0` is its `Stop` method.
+- The previously traced `0x87F0` routine remains a state-dependent cleanup function called from callback `0x89DC`; it disconnects child/controller handles, closes the opened `0xEA70` protocol, and uninstalls protocol interfaces. No direct assignment of `0x87F0` into the Driver Binding interface has been demonstrated.
+- The interface at `0xEC18` is passed to the install helper, but the complete runtime values and semantic identities of its `Supported`, `Start`, and `Stop` fields have not yet been established from the available disassembly.
+
+**Confirmed:** the Uhcd image contains the standard EFI Driver Binding GUID at RVA `0xEB90`, and the helper at `0xE110` passes it to Boot Services `InstallMultipleProtocolInterfaces`. At least one caller supplies `0xEC18` as the associated interface and `0xED78` as the second interface in a paired installation.
+
+**Not established:** the exact method-pointer values/semantics in the Driver Binding interface; whether any of `0x87F0`, `0x86F0`, or `0x89DC` is directly assigned to `Supported`, `Start`, or `Stop`; and whether the driver-model cleanup is reached as a consequence of ASUS EventGroup callback `0x26CC`.

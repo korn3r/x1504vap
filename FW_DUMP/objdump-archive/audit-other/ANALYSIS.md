@@ -5183,3 +5183,59 @@ Helper 0x5928 temporarily writes its R9W argument to global object RVA 0x29420 +
 **Confirmed:** the special 0x52/0x53 metadata path dispatches through one of four class-specific +0x50 callbacks, selected by the selected object's byte +0x01. The callback address is now statically resolved for all four class indices.
 
 **Unknown:** which index/object is selected at runtime for any given record, and the semantic operation performed by each of the four callback implementations. The table mapping alone does not identify a keyboard, touchpad, or other device class.
+
+
+
+### UsbRtSmm: static behavior of all four class +0x50 callbacks (2026-12-29)
+
+Evidence: `touchpad/usb-rt-smm-class50-callbacks-2026-12-29/UsbRtSmm-class50-callbacks-2026-12-29.txt`; source PE SHA-256 `e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96`. The report covers callback RVAs 0xE76C, 0x8C38, 0x16ED0 and 0x131BC, selected through class table slot +0x50. These descriptions are based on static instruction behavior only.
+
+#### Index 0 — callback 0xE76C
+
+- Validates the object/context through helpers 0xCEC0 and 0xCF1C; checks object flag byte +0x58 bit 0.
+- Reads a 16-bit I/O port base from object +0x18, adds 2, executes `in al, dx`, and tests status bit 0x20. It also checks low two bits of a context byte.
+- Clears bit 2 of global state at object RVA 0x29420 +0x6C2 and allocates several structures.
+- Constructs descriptor-like records with fields derived from context bytes +0x0A/+0x0E and constants including 0x18800000 and 0x00E0002D; builds linked/array-like entries and copies per-segment values into them.
+- Reads a field from a constructed descriptor, extracts bits 17–23 into context +0x1BC, and sets global state bit 2 under a further descriptor condition.
+
+**Observed:** this callback combines port-I/O status polling with allocation and construction of structured records/segments.  
+**Unknown:** controller identity, register meaning, descriptor format, and the operation represented by those records.
+
+#### Index 1 — callback 0x8C38
+
+- Validates the object/context and checks object flag byte +0x58 bit 0.
+- Requires a descriptor-buffer dword (at object +0x18, indexed using +0x20) to satisfy `(value & 0xC0) == 0x80`.
+- Verifies that several pointers and ranges in a nested object (object +0x40; fields +0x18/+0x20/+0x28/+0x30) fall within the SMM allocation region described by globals around 0x1E7C0.
+- Copies request/context words into a nested structure, constructs records with constants 0xF2040000, 0xF30C0000 and 0xF3140000, links several nested objects, and calls helpers 0x43A0 and 0xA050.
+- Updates context/output state and global flag byte at 0x29420 +0x6C2; some result codes set context status bits 0x20 or 0x40.
+
+**Observed:** this callback validates and rewires multiple SMM-resident nested structures and creates descriptor-like records.  
+**Unknown:** the meaning of the 0xC0/0x80 descriptor bits, constants, and helper 0xA050.
+
+#### Index 2 — callback 0x16ED0
+
+- Validates object/context and object flag byte +0x58 bit 0.
+- Reads a dword from a buffer selected using object +0x4A/+0x18 and tests bit 12; rejects the path when that bit is set. Requires low two bits in the context header.
+- Allocates a small record, optionally passes it through helper 0x1964C when global configuration bit 0x01000000 is set, and constructs additional fixed-size structures.
+- Writes fields including 0x40000000, 0x2000, and a descriptor word composed from context/object fields; checks a context word against 0x1106.
+- Calls helper 0x18F04 to process constructed entries, then helper 0x16DD8 to submit/advance the resulting structure. Cleans up allocations and updates global/context status flags.
+
+**Observed:** this callback builds a multi-entry structured request and hands it to helpers 0x18F04 and 0x16DD8.  
+**Unknown:** the protocol represented by the structures, meaning of 0x1106, and whether the operation is USB-controller-specific.
+
+#### Index 3 — callback 0x131BC
+
+- Validates object/context, object flag byte +0x58 bit 0, and several buffer bounds/descriptor flags.
+- Computes an index into a nested controller/object array using fields at +0x0C/+0x79 and validates the resulting pointer against a region rooted at object +0xE8.
+- Contains special branches for selector values 0x0500, 0x0680 and 0x0102; the 0x0500 branch can call helper 0x15198.
+- Reads global word 0x29420 +0x6C0, derives a bounded value using mask 0x07D0, and uses it while constructing/updating records through helper 0x11004.
+- Modifies descriptor/configuration words and status bits, calls helper 0x1547C, then helper 0x110A0. Depending on returned byte values, calls 0x15010 or 0x11780. Updates context status at +0x1BC and global flag byte +0x6C2.
+
+**Observed:** this callback performs descriptor-indexed object updates, bounded buffer/array processing, and several downstream request/dispatch calls.  
+**Unknown:** semantics of selectors 0x0500/0x0680/0x0102, helper return values, and the concrete operation.
+
+#### Cross-callback conclusion
+
+**Confirmed:** all four +0x50 slots resolve to distinct nontrivial implementations. Each validates object/context state and manipulates structured buffers or nested SMM objects; index 0 additionally performs direct port I/O. The special 0x52/0x53 record handler can reach one of these callbacks through 0x5928 → 0x1BF58, selected by the object byte +0x01.
+
+**Not established:** which class index is selected by the AMTLockUsbKBD-originated request at runtime; semantic names for the four class indices; whether any callback is specifically keyboard, touchpad, HID, or USB host-controller control; and whether this path participates in the user's touchpad toggle. The static code does not justify naming these callbacks by device class.

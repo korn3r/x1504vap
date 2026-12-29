@@ -3425,3 +3425,46 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - UTF-16 resources in the String section include user-facing form captions and labels such as `Intel(R) Platform Service Record`, `Genesis`, `Ledger`, `Events`, `Export Platform Service Record To USB`, `Intel(R) Unique Platform ID`, `Platform Service Record ID`, `PSR Version`, `PSR State`, `CSME Firmware Version`, `S0 Runtime in seconds`, `S0 to S5 Transition Count`, `S0 to S4 Transition Count`, `S0 to S3 Transition Count`, `Warm Reset Count`, and export instructions. These are confirmed strings in the image, but their exact token IDs and assignment to Form controls remain to be decoded.
 - Additional String package resources confirm the USB export workflow: `Platform Service Record Export Selection`, `Use the < and > keys to choose a USB device option...`, `NOTE: Export file name is 'PlatformServiceRecord_YYYY-MM-DD HH-MM-SS.bin'.`, and `Only support UEFI FILE SYSTEM format.` These captions support the existing static finding that PsrSetup exposes removable-media export, but token-to-control mapping remains open.
 - Evidence files used: `PsrSetup-full-hex-2026-12-29.txt`, `PsrSetup-full-disassembly-zero-inclusive-2026-12-29.txt`, and `PsrSetup-utf16-strings-2026-12-29.txt`. Image SHA-256 remains `dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a`.
+
+
+
+**Decoded HII StringId table and actual PsrSetup form titles (2026-12-29)**
+- Parsed the EFI_HII_STRING_PACKAGE block encoding from the zero-inclusive raw image, using the package HeaderSize and sequential string-block IDs. Important numbering correction: the first UCS-2 string block ("English") is StringId 1, not 2. The package's LanguageName field is StringId 1 and references that first block; it does not mean the first block receives ID 2.
+- The `en-US` String package at `0x5424` has HeaderSize/StringInfoOffset `0x34`, LanguageName StringId 1, and language tag `en-US`. Sequential UCS-2 string blocks decode as:
+  - 1 = `English`
+  - 2 = empty string
+  - 3 = `Intel(R) Platform Service Record`
+  - 4 = `This formset contains forms for displaying platform service record`
+  - 5 = `Genesis`
+  - 6 = `Ledger`
+  - 7 = `Events`
+  - 8 = `Export Platform Service Record To USB`
+  - 9 = `Intel(R) Unique Platform ID`
+  - 10 = `N/A`
+  - 14 = `Platform Service Record ID`
+  - 16 = `PSR Version`
+  - 18 = `PSR State`
+  - 20 = `CSME Firmware Version`
+  - 22 = `  Log Start Date`
+  - 24 = `  OEM Name`
+  - 26 = `  OEM Make`
+  - 28 = `  OEM Model`
+  - 30 = `  Manufacturing Country of Origin`
+  - 32 = `  OEM Data`
+  - 34 = `S0 Runtime in seconds`
+  - 36 = `S0 to S5 Transition Count`
+  - 38 = `S0 to S4 Transition Count`
+  - 40 = `S0 to S3 Transition Count`
+  - 42 = `Warm Reset Count`
+  - 44 = `Platform Service Record Export Selection`
+  - 46 = `Use the <↑> and <↓> keys to choose a USB device option, the <Enter> key to select a USB device option to export data.`
+  - 47 = `NOTE: Export file name is 'PlatformServiceRecord_YYYY-MM-DD HH-MM-SS.bin'.`
+  - 48 = `      Only support UEFI FILE SYSTEM format.`
+  - The intervening even-numbered IDs (10, 12, 14, ... 48) are mostly explicit `N/A` placeholders alternating with data labels; the complete raw order is preserved in the full hex evidence.
+- The static IFR Form opcodes now resolve to actual captions:
+  - FormId `0x1771` at `0x5C88`: title StringId 3 = `Intel(R) Platform Service Record`.
+  - FormId `0x1772` at `0x5DB7`: title StringId 7 = `Events`.
+  - FormId `0x1773` at `0x5E09`: title StringId 8 = `Export Platform Service Record To USB`.
+- This corrects the earlier preliminary token table, which assigned the first block ID 2 and consequently shifted all mappings by one. The form titles are now directly established from the IFR Form opcode's FormTitle field and the String package block sequence.
+- The second String package at `0x5B17` has language tag `x-UEFI-AMI`, LanguageName StringId 1, and first UCS-2 string `AmiMappingLanguage`. Its next block begins with type byte `0x21`; this parser has not yet decoded that block type, so no additional token mappings are asserted for this package.
+- Evidence: `PsrSetup-full-hex-2026-12-29.txt` (package bytes and string-block boundaries), `PsrSetup-utf16-strings-2026-12-29.txt` (human-readable corroboration), and the static IFR offsets above. Token mapping was derived from the package's sequential string-block encoding, not from proximity of UTF-16 strings in the image.

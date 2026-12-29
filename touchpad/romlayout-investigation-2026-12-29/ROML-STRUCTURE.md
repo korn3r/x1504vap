@@ -1205,3 +1205,62 @@ This confirms a real static call sequence through both standard EFI_DECOMPRESS_P
 - **Confirmed:** compression type `0` has a raw-copy path; type `1` uses EFI_DECOMPRESS_PROTOCOL.
 - **Unknown:** which concrete DXE driver installs the protocol instance used by DxeCore, and which concrete compressed sections exercised this path on a given boot.
 - **Runtime limitation:** static disassembly proves that the path is available and callable; it does not prove that the branch ran for a particular firmware boot.
+
+
+### DxeCore is the EFI_DECOMPRESS_PROTOCOL provider
+
+The DxeCore image itself installs an `EFI_DECOMPRESS_PROTOCOL` instance during its initialization. This resolves the provider question; no separate `DecompressDxe` image is required for the observed protocol instance.
+
+#### Installation call
+
+At DxeCore RVA `0x13A3`:
+- Loads `RDX = &GUID` at RVA `0x15CD0` (`D8117CFE-94A6-11D4-9A3A-0090273FC14D`).
+- Loads `RCX = &Handle` at global RVA `0x17B58`.
+- Loads `R8 = interface pointer` at RVA `0x160D0`.
+- `R9 = NULL` terminates the protocol/GUID argument list.
+- Calls internal helper `0x3AB0`.
+
+Helper `0x3AB0` parses the GUID/interface argument pair and calls internal protocol installation helper `0x38A4` with `Handle*`, GUID, native interface type 0, and interface pointer. Helper `0x38A4` creates/links the protocol-interface record in DxeCore's handle/protocol database. Thus this is a provider installation path, not a consumer-side lookup.
+
+#### Interface table and methods
+
+The first two QWORDs at RVA `0x160D0` are:
+- `+0x00 = 0x17C8`
+- `+0x08 = 0x181C`
+
+These match the two EFI_DECOMPRESS_PROTOCOL methods by both call ABI and behavior:
+
+**GetInfo — RVA 0x17C8**
+- Validates non-NULL source, output-size pointers, and a minimum source length of 8 bytes.
+- Reads the compressed stream's 8-byte header.
+- Writes fixed scratch-buffer requirement `0x3440` to the ScratchSize output.
+- Writes the DWORD at source `+0x04` to DestinationSize output.
+- Returns `EFI_INVALID_PARAMETER` for invalid pointers or insufficient source length.
+
+**Decompress — RVA 0x181C**
+- Validates source, destination, and scratch pointers.
+- Requires source length to cover the 8-byte header plus declared compressed payload.
+- Requires the caller-provided scratch size to equal `0x3440`.
+- Checks that caller DestinationSize is at least the DWORD declared at source `+0x04`.
+- Tail-jumps to internal decompression worker `0x10EA8), passing source, destination, and scratch buffers.
+
+**Worker — RVA 0x10EA8**
+- Parses the 8-byte compressed-stream header: 32-bit compressed length and 32-bit uncompressed length.
+- Initializes the supplied scratch buffer (size `0x3440`) and calls internal helpers `0x10580` and `0x10C90` to process the stream.
+- Returns success/failure based on the worker state.
+
+#### Relationship to DxeCore ReadSection
+
+The earlier `ReadSection` path at `0xB090` locates this same GUID and invokes:
+- interface `+0x00` at `0xB3EE` (GetInfo);
+- interface `+0x08` at `0xB43F` (Decompress).
+
+The provider and consumer are therefore in the same DxeCore PE32 image: initialization installs the interface at `0x13A3`; later section processing discovers it by GUID and calls its methods.
+
+#### Evidence classification
+
+- **Confirmed:** DxeCore installs the EFI_DECOMPRESS_PROTOCOL GUID with interface pointer `0x160D0` through `0x3AB0 → 0x38A4`.
+- **Confirmed:** interface methods at `0x17C8` and `0x181C` implement the GetInfo and Decompress ABI/behavior respectively.
+- **Confirmed:** `ReadSection`'s compression-type-1 branch calls these methods.
+- **Unknown:** whether the compression branch executed for any particular file/section during the observed boot.
+- **Scope:** this establishes the DxeCore-provided instance used by this code path; it does not rule out additional EFI_DECOMPRESS_PROTOCOL instances installed by other firmware components.

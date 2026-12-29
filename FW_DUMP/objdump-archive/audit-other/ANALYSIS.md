@@ -2512,3 +2512,23 @@ A closer reading of 0x1446–0x149D separates the export argument from a nearby 
 **Unknown:** the semantic type/encoding of the +0x10 field and the purpose of the temporary UTF-16 copy. The callsite alone does not establish that +0x10 is a valid EFI_DEVICE_PATH_PROTOCOL instance, even though the provider's export implementation treats its RDX argument as a device-path input.
 
 The list traversal around 0x1155–0x13D0 also shows a global list rooted at 0x8760 and per-entry data accessed at offsets +0x10, +0x18, and +0x20. A precise structure definition and producer for these entries remain unconfirmed.
+
+
+#### PsrSetup list string-copy helper and GUID verification — 2026-12-29
+
+The latest disassembly verifies the PSR protocol GUID bytes in PsrSetup at 0x5310:
+`AE 18 F3 AD EC 99 8C 46 AA 80 E9 1F 5E A0 2A E0`, decoding to `ADF318AE-99EC-468C-AA80-E91F5EA02AE0`.
+
+Helper 0x2C3C is a generic allocation-and-copy helper, not a string-to-device-path converter:
+- It preserves R8 as the source pointer and RDX as the requested byte count.
+- It calls 0x2BE0 to obtain an allocation.
+- If allocation succeeds and source/size are nonzero, it calls 0x280 to copy RDX bytes from source to the new allocation.
+- It returns the allocated copy (or NULL on allocation failure).
+
+At the list-processing callsite 0x1222–0x124B, R8 points to the UTF-16 string at current entry +0x20 and RDX is computed as its byte length including the UTF-16 NUL terminator. The copy is retained in RBX for subsequent processing and later freed. This confirms that the +0x20 string is duplicated as a separate temporary buffer; it is not itself passed as the PSR export argument.
+
+Helper 0x1C8C compares two NUL-terminated byte strings and returns a signed character difference; it is not the UTF-16 length/copy routine. The following helper at 0x1CC8 scans a UTF-16 string up to a caller-supplied bound and returns its character count or the bound.
+
+Helper 0x4A50 performs a two-stage call through an interface pointer stored at global 0x8778, using method offset +0x18. It first probes for a required buffer size and, on EFI_BUFFER_TOO_SMALL, allocates a buffer and retries. The specific protocol represented by global 0x8778 and the semantic meaning of the returned data remain to be established.
+
+Helper 0x493C parses a semicolon-delimited byte string and calls methods at offsets +0x00 or +0x10 through the interface at global 0x8778, depending on a 16-bit value returned by an earlier call. The full helper body beyond 0x4A20 is not yet available, so its exact role and the meaning of its 16-bit return remain unknown. Do not assign semantics to the per-entry +0x10 field based on this helper alone.

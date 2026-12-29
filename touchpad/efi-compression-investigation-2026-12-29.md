@@ -282,3 +282,59 @@ The interface pointer `0xFFA83AD4` points to a DWORD containing code address `0x
 
 This supersedes the earlier assessment that the DxeIpl GUID hit had no established executable use. Combined with the PeiCore `LocatePpi` trace, the static provider/consumer chain is now strongly supported: DxeIpl installs the PPI, and PeiCore locates and invokes it on the compression-type-`0x01` path.
 
+
+## DxeIpl PEI decompressor wrapper and decode-context setup
+
+Input: user-provided disassembly and byte dump from `touchpad/pei-decompress-ppi-disassembly-2026-12-29/DxeIpl-xref-check.asm` and `DxeIpl-text.bin`. The DxeIpl image SHA-256 is `88899ff795983a6efcd5781345ffb1c424ba3fca28de5ccda7eb5daed9ee4cd`; .text VMA is `0xFFA818F0`.
+
+The PPI method at `0xFFA81C9C` calls `0xFFA8387A` at `0xFFA81D4D`. The call setup is:
+
+```asm
+FFA81D47: push ecx
+FFA81D48: push ebp
+FFA81D49: mov edx,edi
+FFA81D4B: mov ecx,ebx
+FFA81D4D: call 0xFFA8387A
+FFA81D52: pop ecx
+FFA81D53: pop ecx
+FFA81D54: test eax,eax
+FFA81D56: jns 0xFFA81D95
+FFA81D58: mov eax,0x8000000E
+```
+
+At entry, `0xFFA8387A` uses ECX as a pointer to the 8-byte stream header and EDX as an output-buffer pointer. It reads:
+- Header DWORD at offset `+0x00` into EDI, by assembling bytes `[3],[2],[1],[0]`; this is the little-endian compressed-payload length.
+- Header DWORD at offset `+0x04` into EBX, by assembling bytes `[7],[6],[5],[4]`; this is the little-endian uncompressed length.
+
+If the second DWORD is zero, it returns zero immediately. Otherwise it obtains a `0x3438)-byte context through helper `0xFFA819E0`, initializes its fields, then calls two further helpers:
+
+```asm
+FFA838E4: lea eax,[ebp+0x8]       ; input payload begins after 8-byte header
+FFA838E7: mov [esi+0x20],edi     ; compressed payload length
+FFA838EA: mov [esi],eax          ; input pointer
+FFA838EC: mov ecx,esi
+FFA838F2: push 0x20
+FFA838F5: mov [esi+0x4],eax      ; overwritten below by output pointer
+FFA838F8: mov [esi+0x24],ebx     ; expected output length
+FFA838FB: call 0xFFA83034
+FFA83900: mov ecx,esi
+FFA83902: call 0xFFA837DB
+FFA83907: movzx eax,WORD PTR [esi+0x28]
+...
+FFA83910: and eax,0x80000002
+```
+
+The exact context-field interpretation should be read with the complete instruction sequence and calling convention; the key observed fields are input pointer at context offset `+0x00), compressed length at `+0x20), output-related pointer at `+0x04), and expected output length at `+0x24). The context is initialized by `0xFFA83034`; the main decode routine is strongly suspected to be `0xFFA837DB`. The wrapper at `0xFFA8387A` has only one direct call site in the current disassembly, from the PPI method at `0xFFA81D4D`.
+
+The output-length header parsing matches the two-DWORD little-endian format already observed in all 15 unique compressed-section bodies. The first DWORD is the compressed payload length (excluding the 8-byte header), and the second is the expected decompressed length.
+
+### Evidence assessment
+
+- **Confirmed:** `0xFFA8387A` reads two little-endian DWORD lengths from the first eight bytes of the input stream.
+- **Confirmed:** it advances the input pointer by eight bytes before passing the payload to the decoder context.
+- **Confirmed:** it stores the declared compressed length and expected output length in the context, then invokes `0xFFA83034` and `0xFFA837DB`.
+- **Strongly supported:** `0xFFA837DB` is the core decode routine; `0xFFA83034` initializes or configures the decode context.
+- **Not established:** the precise compression algorithm variant, the full context structure, and whether the decoder is byte-for-byte identical to the DxeCore EFI 1.1 decompressor.
+- **Not established:** runtime success or which individual compressed sections are processed through this PPI on a particular boot.
+
+The prior evidence that the streams use an 8-byte length header is now connected directly to the DxeIpl PEI PPI implementation at the static-code level. This still does not identify the algorithm variant by itself.

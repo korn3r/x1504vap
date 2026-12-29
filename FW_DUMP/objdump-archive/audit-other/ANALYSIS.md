@@ -4261,3 +4261,18 @@ Callback `0x5E0`:
 **Important negative result:** no direct call through a Boot Services slot `+0x98` (EFI `SignalEvent`) was found in this image's disassembly. This does not exclude signaling through an indirect helper or another component. The inspected `SaInitDxeFsp` callback itself is a consumer of the shared EventGroup; it is not evidence that SaInit signals the group.
 
 **Event-group consequence:** a signal delivered to EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10` can dispatch registered callbacks from multiple modules, including `WdtDxe`, the main ASUS wrapper, and `SaInitDxeFsp`. This establishes shared membership, not which event handle is signaled, when the group is signaled, or the order in which callbacks execute.
+
+
+### FSP-S HeciInitDxeFsp: indirect SignalEvent audit (2026-12-29)
+
+**Observed — a real Boot Services SignalEvent call exists in HeciInitDxeFsp.** The x64 image SHA-256 is `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0`; archived disassembly: `embedded-images/objects/e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0/disassembly.asm`.
+
+- Function RVA `0x8A8` calls Boot Services `LocateHandleBuffer` through slot `+0x138` at `0x8DD`, SearchType `2`, GUID pointer RVA `0x20E0`.
+- It iterates the returned handle array; at `0x906` it loads each handle into RCX and at `0x90A` calls Boot Services `SignalEvent` through slot `+0x98`.
+- GUID bytes at RVA `0x20E0` (PE .data raw offset `0x2140`) decode to `5269C4D4-A2DB-48A8-9EEA-8A3F6F0A3134`. This is the protocol GUID used for handle discovery, not ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- The helper is reached from ReadyToBoot callback `0x51C` (registered at `0x4AA` for ReadyToBoot EventGroup `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B`). After signaling the located handles, it separately registers an event with GUID pointer RVA `0x2090`, callback `0x70C`, TPL 8, then closes that newly created event at `0x968`.
+- The other CreateEventEx calls at `0x50C` and `0x956` use GUID pointers `0x2120` and `0x2090`; none of the three audited registrations in this image uses the ASUS EventGroup.
+
+**Conclusion:** HeciInitDxeFsp contains a confirmed SignalEvent path, but it does not establish signaling of the ASUS EventGroup. The handles are located using a different protocol GUID, and no handle provenance ties them to an event created with the ASUS EventGroup. The ASUS-group signal source remains **Unknown**.
+
+**Next unresolved question:** identify the protocol provider / handle class for `5269C4D4-A2DB-48A8-9EEA-8A3F6F0A3134`, then continue the FSP-S-wide handle-provenance audit. Do not equate raw GUID occurrences with CreateEventEx registrations or any SignalEvent call with target-group signaling.

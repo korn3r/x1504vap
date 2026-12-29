@@ -1,0 +1,28 @@
++ ROOT=/home/u/code/x1504vap315-all-extract
++ OUT=/home/u/code/x1504vap/touchpad/ffs-ppi-consumers-2026-12-30
+++ find '/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump' -type f -path '*/TcgStorageSecurityPei/*/0 PE32 image section/body.bin' -print -quit
++ SRC=
++ '[' -z '' ']'
++ echo 'ERROR: source not found'
+ERROR: source not found
++ find '/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump' -type f -path '*TcgStorageSecurityPei*'
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/header.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/body.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/info.txt
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/0 PEI dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/0 PEI dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/0 PEI dependency section/info.txt
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/header.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/body.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/info.txt
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/info.txt
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 UI section/info.txt
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/2 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/2 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/47 TcgStorageSecurityPei/1 EE4E5898-3914-4259-9D6E-DC7BD79403CF/2 Version section/info.txt
++ exit 1

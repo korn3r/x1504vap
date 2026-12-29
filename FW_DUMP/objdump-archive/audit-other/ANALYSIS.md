@@ -4349,3 +4349,17 @@ The four complete PE32+ disassemblies were uploaded in commit `7fb0f69` under `t
 - Which provider is present/active in the actual DXE execution path, whether one or both install branches execute, and whether both providers' interfaces are enumerated by each consumer.
 - Whether the method `+0x08` signals the ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`. No direct EventGroup signalling is shown by the provider/consumer callsites described above.
 - Runtime call order, actual interface method arguments/state, and the semantic purpose of the protocol remain open.
+
+
+### CC9D5C0B protocol: AmtInitDxe method and separate event signal (2026-12-29)
+
+Further inspection of `AmtInitDxe` clarifies the method installed in the target protocol and an unrelated event signal in the same initialization routine.
+
+- The target protocol interface is passed as `0x1620`; its first qword is `1`, and the second qword is `0x840`. Thus the interface method at offset `+0x08` points to RVA `0x840`.
+- RVA `0x840` calls helper `0x11E4`, sets `CL=1`, and tail-jumps to `0x10E8`.
+- In `0x10E8`, the code looks up another protocol using GUID pointer `0x14F0`, invokes methods at offsets `+0x40`, `+0x38`, and `+0x10`, and constructs a 20-byte request structure. No direct Boot Services `SignalEvent` call is present in this method body.
+- Separately, initialization at `0x668–0x6B8` creates a normal event with Boot Services `CreateEvent` (`+0x50`) at `0x68B`, using callback RVA `0x948` and output handle `[rsp+0x58]`. It registers a protocol notification at `0x6A6`, then calls Boot Services `SignalEvent` (`+0x68`) at `0x6B8` on that local event handle.
+- This event was created by `CreateEvent`, not `CreateEventEx`; this callsite does not identify the ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`. It must not be treated as evidence that the CC9D5C0B protocol method signals that EventGroup.
+- The callback at `0x948` is the notification event callback; its behavior is separate from the target protocol's method at `0x840`.
+
+**Evidence level:** Confirmed static installation and method pointer for AmtInitDxe; confirmed independent ordinary-event creation and signal. Runtime execution and higher-level semantics remain unknown.

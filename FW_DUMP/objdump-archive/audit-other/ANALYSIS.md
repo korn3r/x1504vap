@@ -3840,3 +3840,31 @@ Evidence labels:
 - **Confirmed (static):** `0x1D04` forwards original `RDX` as `R8` and original `R9` as `R9` to `0x1944`; count is 8; first DWORD is `0xCFF`; the second DWORD is read after success; the ExitBootServices callback calls `0x718`.
 - **Observed (static):** the second DWORD is not initialized in the visible `0x718` path and is not written by the inspected validation/transfer routines.
 - **Unknown:** runtime value of the second DWORD; whether another earlier caller-side operation intentionally seeds the home-space slot; meaning of the eight-byte request and returned second DWORD; hardware/firmware interpretation of selector `7`.
+
+
+### Follow-up: map the eight-byte HECI buffer into the ExitBootServices caller frame (2026-12-29)
+
+The caller-frame analysis resolves where the uninitialized second DWORD resides.
+
+#### Stack-frame relationship
+
+- The only direct caller of `0x718` is the routine beginning at `0x8A8`; the call is at `0xA9F`.
+- Routine `0x8A8` saves `RBP`, `RBX`, `RSI`, `RDI`, `R12`, and `R13`, sets `RBP = RSP`, then allocates `0x58) bytes with `sub rsp,0x58`.
+- At the call to `0x718`, the caller's `RSP` is therefore `RBP_8A8 - 0x58`. The call return address and four callee-saved pushes in `0x718` place the callee's frame base at `RBP_718 = RBP_8A8 - 0xBF`.
+- Consequently:
+  - `[RBP_718+0x77]` (first request DWORD) aliases `[RBP_8A8-0x48]`.
+  - `[RBP_718+0x7B]` (second request DWORD) aliases `[RBP_8A8-0x44]`.
+  - The request buffer is thus inside the caller routine's 0x58-byte local allocation, not an unrelated inherited stack frame.
+
+#### Caller-side initialization audit
+
+- The complete visible `0x8A8..0xC16` body contains no explicit store to `[RBP-0x48]` or `[RBP-0x44]`.
+- Its visible local writes include `[RBP-0x28]` (handle-protocol output), `[RBP-0x20]` (event output), `[RBP+0x38]), and `[RBP+0x40]`; none aliases the eight-byte request buffer.
+- Calls in the setup path use the caller's shadow/home area at `[RSP+0x20]) and `[RSP+0x28]`, which correspond to `[RBP-0x38]) and `[RBP-0x30]`, also distinct from the request buffer at `[RBP-0x48]).
+- `0x718` explicitly writes `0x00000CFF` to the first DWORD at `[RBP_8A8-0x48]), but does not explicitly initialize the second DWORD at `[RBP_8A8-0x44]` before the eight-byte transfer.
+- The inspected transfer path reads both DWORDs as source data. On success, `0x718` then loads the second DWORD into `ESI`. No write to the second DWORD has been identified in the complete visible caller body or in the inspected transfer/validation routines.
+
+Evidence labels:
+- **Confirmed (static):** the buffer aliases `0x8A8`'s local frame at offsets `-0x48` and `-0x44`; `0x8A8` has no explicit store to either location in its visible body; `0x718` initializes only the first DWORD before submitting an eight-byte transfer.
+- **Observed (static):** the second DWORD is read after successful transfer and is not explicitly initialized in the inspected caller/callee paths.
+- **Unknown:** whether an uninspected callee or runtime mechanism writes the second DWORD indirectly; the runtime value and meaning of that DWORD; whether the firmware relies on pre-existing stack contents. This static finding alone does not establish an information disclosure or exploitable defect.

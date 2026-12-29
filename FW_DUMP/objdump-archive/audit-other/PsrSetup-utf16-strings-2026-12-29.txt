@@ -1,0 +1,203 @@
+   5459 English
+   546d Intel(R) Platform Service Record
+   54b0 This formset contains forms for displaying platform service record
+   5537 Genesis
+   5548 Ledger
+   5557 Events
+   5566 Export Platform Service Record To USB
+   55b3 Intel(R) Unique Platform ID
+   5610 Platform Service Record ID
+   5650 PSR Version
+   5672 PSR State
+   5690 CSME Firmware Version
+   56c6   Log Start Date
+   56f2   OEM Name
+   5712   OEM Make
+   5732   OEM Model
+   5754   Manufacturing Country of Origin
+   57a2   OEM Data
+   57c2 S0 Runtime in seconds
+   57f8 S0 to S5 Transition Count
+   5836 S0 to S4 Transition Count
+   5874 S0 to S3 Transition Count
+   58b2 Warm Reset Count
+   58de Platform Service Record Export Selection
+   593a Use the <
+   594e > and <
+   595e > keys to choose a USB device option, the <Enter> key to select a USB device option to export data.
+   5a27 NOTE: Export file name is 'PlatformServiceRecord_YYYY-MM-DD HH-MM-SS.bin'.
+   5abe       Only support UEFI FILE SYSTEM format.
+   5b51 AmiMappingLanguage
+   5b7b PSR003
+   5b8a PSR002
+   5ea0 Not Started
+   5ec0 Started
+   5ed0 Stopped
+   5ee0 Unknown
+   5f00 Log Started
+   5f20 Log Ended
+   5f40 Log Full
+   5f60 Replay Protection Infrastructure Failure
+   5fc0 Log Missing
+   5fe0 Log Integrity Compromised
+   6020 PRTC Reset
+   6040 Log in Recovery State
+   6070 DAM State Entered
+   60a0 Unlocked State Entered
+   60d0 PSR SVN Incremented
+   6100 Chassis Intrusion Detected
+   6140 Unknown Event
+   6160 Export File Success.
+   6190 Export File Fail.
+   61b8 Cannot Find The USB
+   61e0 To Be Defined
+   6200 %016llx-%016llx
+   6228 %02d.%02d
+   6248 %04d/%02d/%02d %02d:%02d:%02d
+   6290 %d. %d. %d. %d
+   62b0 Event %d : %s : %4d/%02d/%02d %02d:%02d:%02d : %a
+   6318 Event %d : %s : Unknown : %a
+   6360 Event %d : %s : %d s since last RTC event : %a
+   63d0 UEFI 
+   67f0 Primary
+   6800 Secondary
+   6818 Master
+   6828 Slave
+   6838 XonXoff
+   6848 Hardware
+   6860 SATA
+   6878 External
+   6890 Internal
+   68a8 Expanded
+   68c0 Direct
+   68e0 Static
+   68f0 CRC32C
+   6900 None
+   6910 CHAP_UNI
+   6938 Floppy
+   6950 CDROM
+   6960 PCMCIA
+   6978 Network
+   6988 HardwarePath
+   69a8 AcpiPath
+   69c8 UsbAudio
+   69e0 UsbCDCControl
+   6a00 UsbHID
+   6a10 UsbImage
+   6a28 UsbPrinter
+   6a40 UsbMassStorage
+   6a60 UsbHub
+   6a70 UsbCDCData
+   6a88 UsbSmartCard
+   6aa8 UsbVideo
+   6ac0 UsbDiagnostic
+   6ae0 UsbWireless
+   6af8 MediaPath
+   6b10 Media
+   6b20 BbsPath
+   6b30 Pci(0x%x,0x%x)
+   6b50 PcCard(0x%x)
+   6b70 MemoryMapped(0x%x,0x%lx,0x%lx)
+   6bb8 VenPcAnsi()
+   6bd0 VenVt100()
+   6be8 VenVt100Plus()
+   6c08 VenUtf8()
+   6c20 UartFlowCtrl(%s)
+   6c48 SAS(0x%lx,0x%lx,0x%x,
+   6c78 NoTopology,0,0,0,
+   6ca0 %s,%s,%s,
+   6cc0 0x%x,
+   6cd0 0x%x,0,0,0,
+   6ce8 0x%x)
+   6cf8 DebugPort()
+   6d18 Ven%s(%g
+   6d30 %02x
+   6d40 Ctrl(0x%x)
+   6d58 BMC(0x%x,0x%lx)
+   6d78 PciRoot(0x%x)
+   6d98 PcieRoot(0x%x)
+   6db8 Floppy(0x%x)
+   6dd8 Keyboard(0x%x)
+   6df8 Serial(0x%x)
+   6e18 ParallelPort(0x%x)
+   6e40 Acpi(PNP%04x,0x%x)
+   6e68 Acpi(0x%08x,0x%x)
+   6e90 PciRoot(%a)
+   6ea8 PcieRoot(%a)
+   6ec8 %c%c%c%04X
+   6ee0 AcpiExp(%s,0,%a)
+   6f08 AcpiExp(%s,%s,%a)
+   6f30 AcpiEx(%a,
+   6f48 AcpiEx(%s,
+   6f78 AcpiEx(%s,%s,0x%x,%a,%a,%a)
+   6fb0 AcpiAdr(0x%x
+   6fd0 ,0x%x
+   6fe0 Ata(0x%x)
+   6ff8 Ata(%s,%s,0x%x)
+   7018 Scsi(0x%x,0x%x)
+   7038 Fibre(0x%lx,0x%lx)
+   7060 FibreEx(0x
+   7080 SasEx(0x
+   7098 ,0x%x,
+   70a8 NoTopology,0,0,0
+   70d0 0x%x
+   70e0 0x%x,0,0,0
+   7100 NVMe(0x%x,%02x-%02x-%02x-%02x-%02x-%02x-%02x-%02x)
+   7168 UFS(0x%x,0x%x)
+   7188 SD(0x%x)
+   71a0 eMMC(0x%x)
+   71b8 I1394(%016lx)
+   71d8 USB(0x%x,0x%x)
+   71f8 UsbWwid(0x%x,0x%x,0x%x,"%s")
+   7238 Unit(0x%x)
+   7250 (0x%x,0x%x,0x%x,0x%x)
+   7280 UsbDeviceFirmwareUpdate(0x%x,0x%x,0x%x)
+   72d0 UsbIrdaBridge(0x%x,0x%x,0x%x)
+   7310 UsbTestAndMeasurement(0x%x,0x%x,0x%x)
+   7360 UsbClass(0x%x,0x%x,0x%x,0x%x,0x%x)
+   73a8 Sata(0x%x,0x%x,0x%x)
+   73d8 I2O(0x%x)
+   73f0 MAC(
+   7400 ,0x%x)
+   7410 %d.%d.%d.%d
+   7430 %02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x:%02x%02x
+   74c0 IPv4(
+   74d0 DHCP
+   74e0 ,%s,
+   74f0 IPv6(
+   7500 ,Static,
+   7518 ,StatelessAutoConfigure,
+   7550 ,StatefulAutoConfigure,
+   7580 Infiniband(0x%x,%g,0x%lx,0x%lx,0x%lx)
+   75d0 Uart(DEFAULT,
+   75f0 Uart(%ld,
+   7608 DEFAULT,
+   7640 1.5)
+   7660 iSCSI(%a,0x%x,0x
+   7688 CHAP_BI
+   7698 reserved
+   76b8 Vlan(%d)
+   76d0 Bluetooth(%02x%02x%02x%02x%02x%02x)
+   7718 Wi-Fi(%a)
+   7730 BluetoothLE(%02x%02x%02x%02x%02x%02x,0x%02x)
+   7790 Dns(
+   77a0 Uri(%a)
+   77b0 HD(%d,%s,0x%08x,
+   77d8 HD(%d,%s,%g,
+   77f8 HD(%d,%d,0,
+   7810 0x%lx,0x%lx)
+   7830 CDROM(0x%x)
+   7848 CDROM(0x%x,0x%lx,0x%lx)
+   7878 Media(%g)
+   7890 Fv(%g)
+   78a0 FvFile(%g)
+   78b8 Offset(0x%lx,0x%lx)
+   78e0 VirtualDisk(0x%lx,0x%lx,%d)
+   7918 VirtualCD(0x%lx,0x%lx,%d)
+   7950 PersistentVirtualDisk(0x%lx,0x%lx,%d)
+   79a0 PersistentVirtualCD(0x%lx,0x%lx,%d)
+   79e8 RamDisk(0x%lx,0x%lx,%d,%g)
+   7a20 BBS(%s,%a
+   7a38 BBS(0x%x,%a
+   7a50 Path(%d,%d
+   7a68 %s(%d

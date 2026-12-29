@@ -630,3 +630,31 @@ Thus both RomLayoutDxe and AmtLockPbtn register event notifications for gBdsConn
 **Confirmed:** AmtLockPbtn registers a protocol-notify event for gBdsConnectDriversProtocolGuid; this is an independent active use of the GUID.
 
 **Not established:** whether AmtLockPbtn or another image installs the protocol. Registration by a consumer does not identify the provider.
+
+
+## AmtLockPbtn BDS notification: callback address correction and behavior
+
+The embedded-image disassembly for AmtLockPbtn is archived under image SHA-256 `54c6939b78fb8ef0cef7e558d481a376591bf0b16e7dce981bcb557de7c3583c`:
+
+`FW_DUMP/objdump-archive/embedded-images/objects/54c6939b78fb8ef0cef7e558d481a376591bf0b16e7dce981bcb557de7c3583c/disassembly.asm`.
+
+Re-reading the actual archived disassembly corrects the earlier callback offsets recorded above:
+
+- The event is created at RVA `0x354–0x378`, with NotifyFunction `0x3B0` (not `0xF48`).
+- `RegisterProtocolNotify` is called at `0x382–0x393`, using GUID pointer RVA `0x430` and the event handle.
+- The 16 bytes at RVA `0x430`, decoded in EFI byte order, are `3AA83745-9454-4F7A-A7C0-90DBD02FAB8E` (`gBdsConnectDriversProtocolGuid`).
+- Notify callback `0x3B0` performs I/O-port `0x1800` read/modify/write operations (clears bit 0x18 and sets bit 0x08), then tail-calls the function pointer at offset `+0x70` of the cached table at global `0x468`. The table's exact type and the tail-called method's identity are not established in this image alone.
+
+**Confirmed:** AmtLockPbtn independently registers an event notification for `gBdsConnectDriversProtocolGuid`; the callback is `0x3B0`, and its visible work includes the I/O-port update described above.
+
+**Correction:** the previously noted `0x765–0x781`, `0xF48`, and `0xE40` offsets do not match this archived image's disassembly and must not be used for AmtLockPbtn. The corrected references are `0x354–0x393`, callback `0x3B0`, GUID data `0x430`.
+
+This remains evidence of a protocol-notification consumer, not evidence that AmtLockPbtn installs `gBdsConnectDriversProtocolGuid`. No provider has yet been identified.
+
+## RomLayoutDxe callback-filter table: static references only
+
+In the archived RomLayoutDxe image, global `0xB40` is read by helper `0x76C` as a NULL-terminated array of function pointers. The helper calls each non-NULL entry with a copied 0x28-byte ROML record and rejects the record if any callback returns zero. The disassembly contains reads/references to `0xB40` at `0x780` and `0x78B`; the examined code path does not show a write/population site for this array.
+
+**Confirmed:** `0x76C` implements the callback-array iteration and allow/reject semantics.
+
+**Unknown:** where the array is populated (static relocation/data, another image writing the global, or another initialization path), callback identities, and whether any callback rejects a record at runtime. Do not treat the absence of an in-image write as proof that the array is empty.

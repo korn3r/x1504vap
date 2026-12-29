@@ -666,3 +666,72 @@ Evidence assessment:
 This call-site comparison supersedes the earlier tentative FV-method mapping.
 The slot resemblance to an FV PPI was coincidental and must not be used as
 an interface identification.
+
+
+## RstVmdPeim allocation wrapper and concrete call sites (2026-12-30)
+
+Further tracing of the consumer helpers clarifies how the private PPI is used.
+
+### Wrapper at RstVmdPeim RVA 0x4C70
+
+The helper at `0x4C70` accepts four stack arguments. It first calls `0x4CB2`
+with its second argument (requested byte size). If a nonzero page-range base
+is returned, it calls `0x4D7A` with the original arguments plus that base.
+If `0x4D7A` returns a negative status, it calls `0x4D28` to undo the
+page-range reservation, then retries the allocation path.
+
+The helper at `0x4CB2`:
+- obtains the requested byte size;
+- computes a page count by shifting right 12 and rounding up when the
+  low 12 bits are nonzero;
+- calls provider slot `+0x14` with operation/type value `4`, the page
+  count, and output storage;
+- on success obtains the returned base and allocates/initializes a
+  consumer-side object through internal helpers `0x148F0` and `0x1497F`;
+- when the PPI is unavailable, uses the internal allocation path at
+  `0x148F0` instead.
+
+The rollback helper `0x4D28` rounds the byte size to pages using the same
+12-bit arithmetic and calls provider slot `+0x18` with the base and page
+count. This is consistent with the provider's conditional range-boundary
+update at `0xFFCA7728`.
+
+### Concrete consumers of the wrapper
+
+Two call clusters were identified:
+
+1. At `0x67FD`, `0x681A`, and `0x6837`, the caller requests three
+   allocations, all with type `2`, with sizes `0x200`, `0x110`, and
+   `0x420`. The output/metadata pointers are within an object based at
+   the caller's `ESI` (offsets `+0xF0), `+0xF4), `+0xF8),
+   `+0x108), `+0x10C), and `+0x110`). The caller checks all three
+   returned values and frees the containing object on failure.
+2. At `0x7892) and `0x78A6`, the caller requests two allocations,
+   again with type `2`, with sizes `0x1020) and `0x1080).
+   The resulting addresses are page-aligned before being stored in the
+   caller's object; associated fields at offsets `+0x08), `+0x0C),
+   `+0x10), `+0x18), and `+0x1C) retain the resulting address/range
+   information. The code at `0x7859)-`0x7888` also derives additional
+   size values from a count and a field at `[EDX+0x10]`.
+
+These call sites establish that RstVmdPeim uses the PPI-backed helper for
+page-range reservations associated with its own data structures. They do
+not, by themselves, identify the higher-level purpose of each allocation.
+
+### Updated evidence assessment
+
+- **Confirmed:** `0x4C70` is a wrapper that combines page-range reservation,
+  record creation/validation, and rollback on failure.
+- **Confirmed:** reservation size is rounded to 4 KiB pages; rollback uses
+  the same page-count calculation.
+- **Confirmed:** observed allocation requests include type `2) and sizes
+  `0x200), `0x110), `0x420), `0x1020), and `0x1080`.
+- **Strongly supported:** the private interface manages a page-based
+  address range and DMAP bookkeeping used by RstVmdPeim.
+- **Unknown:** exact source-level names/prototypes, whether type `2)
+  denotes a specific DMA direction or allocation class, and the semantic
+  meaning of each caller's object.
+- **Unknown:** runtime invocation and actual addresses allocated on a
+  particular boot.
+
+No FV PPI method semantics are indicated by these call paths.

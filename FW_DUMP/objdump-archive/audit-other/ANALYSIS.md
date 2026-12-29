@@ -7859,3 +7859,42 @@ database initialization and lookup routines.
 4 to its record/value, the semantic token name, and the effective runtime
 Boolean returned to Uhcd. Do not infer the Boolean value from unrelated
 DWORDs or GUID-like byte windows in the Raw section.
+
+
+### PcdDxe database lookup: token-space mapping and initialization — 2026-12-29
+
+Further disassembly and Raw-section inspection refine the previous database lead.
+
+**Raw section:**
+- Size `0x14C4` (5,316 bytes); first 16 bytes decode in EFI GUID byte order as `3C7D193C-682C-4C14-A68F-552DEA4F437E`.
+- DWORD at offset `0x10` = 7; DWORD at `0x14` = `0xC70`; DWORD at `0x20` = `0x14C4`, matching the payload length.
+- Data at `0xC00` onward contains packed records/tables. The final bytes include repeated 8-byte patterns with a leading DWORD `0x14` and values such as `0x00010005`, `0x00020005`, and `0x00030005`.
+- This establishes a structured payload, but not its complete schema or the semantic meaning of its fields.
+
+**PcdDxe initialization at RVA `0x1548`:**
+- Calls helpers `0x2470` and `0x24B0`.
+- Loads a pointer from global `0x2850`, then stores it in global `0x28B8`.
+- Reads header fields at offsets `+0x24` and `+0x14`, adds them, and passes the result to `0x22E8`.
+- Reads a DWORD at database offset `+0x14`; when nonzero and the returned pointer differs from the original database pointer, it calls copy helper `0x0280`.
+- Stores the selected working pointer in `0x28B8` and calls `0x2424` with a GUID-like global at RVA `0x2610`.
+- This supports the existence of an initialized working database pointer. The helper roles and exact header-field semantics still require complete tracing.
+
+**Token-space mapping routine at RVA `0x1DEC`:**
+- When byte global `0x28AC` is clear, the routine uses database pointer `0x28B0` and header-relative offsets at `+0x30` and `+0x2C`.
+- It iterates 16-byte entries in the first table and compares each entry against the 16-byte GUID supplied by the caller.
+- The matching table position is converted to a zero-based 16-byte-entry index.
+- It then scans an 8-byte-entry table. Each candidate contains a DWORD compared with the supplied token number and a WORD at offset `+6` compared with the GUID-table index. On a match, it returns the WORD at offset `+4`.
+- If no match is found in the first database, the routine repeats a similar lookup against the database pointer at `0x28B8`.
+- This is evidence of token-number-to-token-space/index mapping, not a direct Boolean-value lookup. The exact meaning of the returned WORD and the two database instances is not yet established.
+
+**Generic access path at RVA `0x17D0`:**
+- Derives a zero-based token number (`RCX - 1`) and calls `0x1F30` for a related lookup in one branch.
+- Reads a DWORD descriptor from a database-relative location, masks it with `0x20EFFFFF`, and branches on high type bits selected by `0xD0000000`.
+- The path then uses database-relative offsets and typed copy operations for 1-, 2-, 4-, or 8-byte values, or calls helper `0x1C40`.
+- This confirms that the database stores typed token metadata/data, but this excerpt alone does not establish which path services PI `GetBool(TokenNumber=4)` or what value it returns.
+
+**Status update:**
+- **Confirmed:** Raw section has a structured header/payload; PcdDxe initializes a working database pointer; routine `0x1DEC` maps a token-space GUID plus token number through GUID and 8-byte mapping tables.
+- **Observed:** lookup uses GUID entries of 16 bytes and mapping entries of 8 bytes; the mapping record's DWORD at `+0`, WORD at `+4`, and WORD at `+6` are accessed as described above.
+- **Unknown:** exact schema and meaning of Raw-section header fields; whether this Raw section is the exact database used by both pointers; PCD protocol method-table mapping to the relevant accessor; final record and Boolean value for PI token 4; semantic token name.
+- Do not interpret the WORD returned by `0x1DEC` as a Boolean value: it is returned from a token-space mapping table and is subsequently consumed by other routines.

@@ -6097,3 +6097,32 @@ The newly uploaded disassembly of RVA 0x9594–0x968B identifies the allocator's
 **Confirmed:** 0x9594 implements a two-stage allocator: a one-time EFI AllocatePages-backed range acquisition (when 0xED40 is set), followed by aligned bounded suballocation from that range. The service call uses the ABI and slot corresponding to EFI_BOOT_SERVICES.AllocatePages.
 
 **Unknown:** the exact meaning of global memory type value 0xEC10; the semantic types of the objects returned to globals 0x103B8/0x103D0/0x103E0/0x103E8; and whether any of these objects carry or signal the ASUS EventGroup handle registered elsewhere in Uhcd.
+
+
+### Full Uhcd PE32+ disassembly archived and SignalEvent callsite audit (2026-12-29)
+
+Full disassembly and source metadata are now available in:
+- `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`
+- `Uhcd-sections-2026-12-29.txt`
+- `Uhcd-source-sha256-2026-12-29.txt`
+- `README.txt` and `SHA256SUMS`
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+The PE32+ image has .text VMA/RVA 0x280, raw offset 0x280, size 0xE725; .data VMA/RVA 0xE9C0, raw offset 0xE9C0, size 0x1C30. The full `objdump -D -Mintel` output is 946,173 bytes.
+
+The full image confirms the previously identified target ASUS EventGroup registration:
+- RVA 0x1C23 calls Boot Services slot +0x170 (CreateEventEx).
+- Arguments: RCX=R12D (event type supplied by caller), RDX=R14, R8=callback RVA 0x26CC, R9=0; stack arg 5 points to target EventGroup GUID at RVA 0xEA20; stack arg 6 is output event-handle slot at RBP-0x51.
+- This is a static registration call; runtime success and callback execution remain unproven.
+
+The full disassembly contains four direct calls through Boot Services slot +0x68 (SignalEvent), all using the Boot Services table pointer stored at global RVA 0x10448:
+- 0xB317: RCX=RBX. The event handle is passed into helper 0xB2F4; the shown helper first calls 0xB184 and signals the same handle only if that operation returns nonnegative.
+- 0xB7C8: RCX=[RBX+0x28], while walking a linked list and after comparing/copying 12-byte records.
+- 0xCA6C: RCX=RBP, in a per-entry callback/descriptor processing path.
+- 0xCE64: RCX=RSI, in a conditional mismatch path comparing fields from two structures.
+
+No dataflow in the full disassembly ties any of these four SignalEvent arguments to the target EventGroup handle output slot at RBP-0x51 from the CreateEventEx call at 0x1C23. The target handle output address is referenced at its registration setup; no subsequent load/use of that stack slot as a SignalEvent argument was found in the complete disassembly. The four SignalEvent arguments instead originate from registers or structure fields in their respective routines.
+
+**Confirmed:** Uhcd registers callback 0x26CC in ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10` through CreateEventEx at 0x1C23. Uhcd also contains four direct SignalEvent callsites at 0xB317, 0xB7C8, 0xCA6C and 0xCE64.
+
+**Not established:** none of the four observed SignalEvent calls is proven to signal the handle created for the ASUS EventGroup registration. Their event-handle provenance is distinct/unresolved; do not identify Uhcd as the ASUS EventGroup signalling component on this evidence alone.

@@ -147,3 +147,39 @@ The exact matches cover:
 - **Not established:** which runtime `EFI_DECOMPRESS_PROTOCOL` instance handled each stream on a particular boot, or whether every module was loaded/executed on that boot.
 
 This establishes the static storage relationship: the firmware contains these archived PE32 images as payloads inside EFI compression sections. Combined with the DxeCore protocol implementation and the matching 8-byte stream headers, this provides a complete static-format chain from compressed FFS section to the exact PE32 image bytes.
+
+
+## PEI decompression PPI GUID scan
+
+Input: `touchpad/pei-decompress-ppi-guid-scan-2026-12-29.txt`
+
+The scan searched extracted PEI images for the EFI-ordered bytes of the standard `EFI_PEI_DECOMPRESS_PPI` GUID:
+
+- GUID: `1A36E4E7-FAB6-476A-8E75-695A0576FDD7`
+- EFI byte sequence: `E7 E4 36 1A B6 FA 6A 47 8E 75 69 5A 05 76 FD D7`
+
+Four extracted TE image records contain a literal hit, representing two distinct image identities plus backup copies:
+
+| Module / FV | Image SHA-256 | Hit offset |
+|---|---|---:|
+| `FV_FSP_S / DxeIpl` | `88899ff795983a6efcd5781345ffb1c424ba3fca28cde5ccda7eb5daed9ee4cd` | `0x2140` |
+| `FV_FSP_M / PeiCore` | `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db` | `0x5400` |
+| `FV_BB / DxeIpl` | `0de04424f47e5faadccf26bbcebd9fbc02ac4950525f0bececc971ddd18ae138` | `0x39A0` |
+| `FV_BB1 / PeiCore` | `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea` | `0x58A0` |
+
+The `FV_BB1` and `FV_BB1_BACKUP` PeiCore bodies have the same SHA-256. The FSP_S and FV_BB DxeIpl bodies have different SHA-256 values; they must not be treated as identical merely because both contain the GUID.
+
+### Evidence assessment
+
+- **Confirmed:** the literal `EFI_PEI_DECOMPRESS_PPI` GUID occurs in the listed DxeIpl and PeiCore TE images.
+- **Observed:** each image has one literal GUID occurrence in the scanner output.
+- **Not established:** whether any hit is referenced by executable code, whether DxeIpl or PeiCore installs the PPI, or whether either image locates/uses it. A GUID in an image's data is not proof of a protocol call or installation.
+- **Not established:** which PEI decompression implementation, if any, processes the 15 compressed streams. The existing DxeCore `EFI_DECOMPRESS_PROTOCOL` is a DXE protocol and does not by itself identify the PEI-stage caller.
+
+### Next required static trace
+
+Disassemble the two distinct images and trace references to the GUID data:
+1. `FV_FSP_S / DxeIpl`, SHA-256 `88899ff795983a6efcd5781345ffb1c424ba3fca28cde5ccda7eb5daed9ee4cd`, hit `0x2140`.
+2. `FV_FSP_M / PeiCore`, SHA-256 `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`, hit `0x5400`.
+
+For each, determine whether the GUID address is passed to PEI Services `LocatePpi`, `InstallPpi`, or another helper; then trace the associated interface methods and their call sites. Do not infer provider/consumer role from module name or GUID presence alone.

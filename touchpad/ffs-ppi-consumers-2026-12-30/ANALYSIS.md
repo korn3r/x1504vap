@@ -1656,3 +1656,32 @@ HOB GUID bytes are referenced at VA `0x3730): `6DADF1D1-D4CC-4910-BB6E-82B1FD80F
 - **Not established:** the original producer of `EfiSmmPeiSmramMemoryReserve`. FspWrapperPeim is a consumer and PPI provider, not a demonstrated producer of the source HOB.
 - **Callback status:** no PEI `NotifyPpi` callback or callback registration was found in the examined setup path. The relevant registered object is a PPI interface descriptor.
 
+
+
+
+## NvmeUnlockPei use of FspWrapperPeim PPI (2026-12-30)
+
+Source: `touchpad/ffs-ppi-consumers-2026-12-30/NvmeUnlockPei-full-disassembly-corrected.asm`
+TE image SHA-256: `88f41e297ee5a61ca82f67fdf7bdea076d950d1e2db34e8bae3bd207f76e7b63`.
+The corresponding backup-FV image is a duplicate build copy and is not independent evidence.
+
+### Exact PPI lookup
+
+- GUID bytes at `0xFFCB3CCC) are `A9 33 8F 26 CD CC BE 48 88 17 86 05 3A C3 2E D6`, decoding to `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- Function `0xFFCB39D8) passes this GUID to `0xFFCB3932), which invokes PEI Services slot `+0x20` (LocatePpi) and receives the interface pointer.
+- In the success path, `0xFFCB3A0A–0xFFCB3A27` invokes the function pointer at interface offset `+0x00` (`call *(%eax)`). It repeats this operation while the returned status is non-negative, incrementing the selector/index in ESI.
+- The arguments are assembled from the located interface pointer and a PEI/IDT-derived context. The precise semantic name of this method and selector is not established by this call site alone.
+- This call resolves to the first method in the FspWrapper PPI interface. In the FspWrapper image, the interface pointer points at the first function pointer stored at object `+0x08), which is method `0x2C47`. Thus the consumer-side direct method call is matched to FspWrapperPeim's first installed method.
+
+### What is and is not shown
+
+- **Confirmed:** NvmeUnlockPei locates PPI `268F33A9-CCCD-48BE-8817-86053AC32ED6` and calls its first interface entry at offset `+0x00`.
+- **Confirmed:** this first entry maps to FspWrapperPeim method `0x2C47`, which reads/updates per-record state in the 0x20-byte copied records, notably DWORD `+0x18) and its flags.
+- **Observed:** NvmeUnlockPei repeats the call with an incrementing selector until the method returns a negative status. This is consistent with enumerating/indexing records, but the exact selector contract is not named in the binary.
+- **Not established:** the reviewed call path does not show calls to interface offsets `+0x04), `+0x08), or `+0x0C). Do not claim that NvmeUnlockPei invokes all four FspWrapper methods. Other consumers may use the remaining entries.
+- **Not established:** the exact meaning of record DWORDs `+0x00…+0x17) or the SMRAM range represented by each record. The current evidence identifies the flag/state behavior, not a complete record schema.
+- The PPI lookup/use is static disassembly evidence; it does not prove that the PEIM ran on a particular boot.
+
+### Next reverse-engineering target
+
+The highest-value unresolved item is the implementation of the first method `FspWrapperPeim:0x2C47` in context with its caller-supplied selector and the source record. Trace all reads of the same record fields, especially `+0x00…+0x17), and determine whether the flags at `+0x18) gate SMM/NVMe memory access or a reservation state transition. The original producer of the source SMRAM-reservation HOB remains unidentified.

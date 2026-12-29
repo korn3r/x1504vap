@@ -5503,3 +5503,49 @@ At helper 0x3140, this function is reached only when the nonnegative-DL branch i
 **Confirmed:** all four slot +0x38 callback RVAs are populated by the four class-table initializers; their code implements class-specific descriptor/record validation, bitfield interpretation and updates. Class 0 explicitly performs port I/O. Helper 0xD4EC is a separate state/descriptor processing path gated by global bit 0x04 in helper 0x3140.
 
 **Not established:** names of the four classes, descriptor format, port/controller identity, meaning of individual status bits, or any mapping to keyboard, mouse, touchpad or another HID function. No evidence here establishes that these callbacks are invoked by the ASUS EventGroup notification path.
+
+
+### UsbRtSmm: refine D4EC callees — command wrappers and DA60 state machine (2026-12-29)
+
+The helper-level disassembly shows that 0xDC98, 0xDCE4 and 0xDC0C are thin request builders around common dispatcher 0x5928, not independent hardware-status readers. This refines the earlier broad description of the D4EC call graph.
+
+#### 0xDC98
+
+- If the output pointer passed in R9 is null, returns 0xFF.
+- Otherwise writes zero to the output dword and constructs a request with command word 0x00A3, caller R8B as a 16-bit field, constant 4 as another 16-bit field, and a zeroed field.
+- Calls 0x5928 with request class/selector argument R9D=0x96 and the output pointer as the fifth argument.
+- Returns the result from 0x5928 in AL.
+
+#### 0xDCE4
+
+- Constructs request command word 0x0323.
+- Copies caller R8B and caller R9W into request fields; clears another request field.
+- Calls 0x5928 with R9D=0x64.
+- Returns the common dispatcher result.
+
+#### 0xDC0C
+
+- Constructs request command word 0x0123.
+- Copies caller R8B and caller R9W into request fields; clears another request field.
+- Calls 0x5928 with R9D=0x32.
+- Returns the common dispatcher result.
+
+The exact semantics of command words 0x00A3, 0x0323 and 0x0123 are not established. The wrappers do establish that D4EC's checks are implemented through the shared class callback/request machinery previously traced at 0x5928 -> 0x1BF58.
+
+#### 0xDA60
+
+This is a larger state/descriptor-processing routine, not a thin wrapper. It receives context in RCX, descriptor in RDX, byte selector in R8B, and a mode/flag in R9B. It obtains a state object from global root RVA 0x1E7C0 plus offset 0x3B2, then:
+
+- uses the descriptor type byte +0x0E to select separate paths for values 0x04 and 0x40 versus other values;
+- invokes 0xDCE4 with request selector 0x1C on the 0x04/0x40 path, and with selector 0x04 on the other path;
+- polls for state changes using helper 0x1BBB8, with bounded retry counts (up to 50 iterations in one path and 10 in another);
+- calls 0xDC98 with the selected state object and caller selector;
+- on the 0x04/0x40 path, may call 0xDC0C with selector 0x1D and then 0x14;
+- on the alternate path, tests descriptor/state bits, may call 0xDC0C with selector 0x14, and checks additional state flags before returning;
+- returns 0xFF on several failed request/poll paths, otherwise returns zero.
+
+The 0xD4EC routine calls 0xDC98 first, then performs descriptor/state bit processing; it can call 0xDCE4 and 0xDC0C in its branches. The nearby helper 0xDC48 is another 0x5928 request builder: it constructs command word 0x06A0, selects 0x2900 or 0x2A00 based on descriptor type byte +0x0E, includes constant 0x200000 and calls 0x5928 with R9D=0x96. It is not necessary to assume it is called by every D4EC path.
+
+**Confirmed:** 0xDC98, 0xDCE4 and 0xDC0C build distinct fixed-format requests and forward them to 0x5928; 0xDA60 coordinates request calls, polling and state/descriptor tests. D4EC and DA60 therefore participate in a shared request/response state machine.
+
+**Not established:** meanings of request codes 0x00A3, 0x0323, 0x0123, 0x06A0, selectors 0x96/0x64/0x32, descriptor types 0x04/0x40, or the hardware/device function represented by this state machine. No direct mapping to keyboard, touchpad, mouse, or the ASUS EventGroup notification source is proven.

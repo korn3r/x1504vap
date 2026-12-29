@@ -5376,3 +5376,31 @@ The 0x18468 and 0x1CC40 sites are especially relevant to the earlier record+0x50
 **Confirmed:** the static disassembly contains these registration sites and callback arguments; the return value is stored in different record/context fields depending on the caller. The same callback can be registered at multiple sites and reuses an existing registry slot according to helper 0x43A0.
 
 **Caution:** the earlier provisional list of registrations was incomplete. This inventory distinguishes resolved callback arguments from two callsites whose RCX provenance remains unresolved in the displayed excerpts. Runtime slot order cannot be inferred merely by sorting RVAs or callsite addresses; it depends on actual execution order and duplicate reuse.
+
+
+### UsbRtSmm: record callbacks 0x19338 and 0x194F4 (2026-12-29)
+
+Both callbacks are valid functions reached through the runtime callback registry when their returned selectors are stored in record byte +0x50 by the registration paths at 0x18468 and 0x1CC40. Their first arguments are a context pointer in RCX, a record pointer in RDX, and an object/state pointer in R8.
+
+#### Callback 0x19338
+
+- Saves R8 as the state/object pointer and reads a secondary pointer from [R8+0x51]. It validates/acquires a resource through helper 0x1BD48 with size 0x40; most failures return 0xFF, with EFI_NOT_READY (0x8000000000000015) treated as a tolerated condition.
+- Calls helper 0x5B44 with the record's selector byte +0x50 and a flag derived from bit 31 of [state+0x18].
+- If [state+0x18] is zero, reads selector byte [record+0x15], validates 1..0x32, indexes the runtime callback registry at RVA 0x28DE0 using selector-1, and invokes that callback. Arguments include context, record, the state-associated pointer, [record+0x108], and a 16-bit value derived from [record+0x132] minus a masked word at [state_pointer+0x0A]. This is a second-level callback dispatch, separate from the record+0x50 dispatch that selected 0x19338 itself.
+- If [state+0x18] is nonzero and bit 3 is set, calls helper 0x3140 using record bytes +0x0C and +0x0D; it requires the returned value not be 0xFF and bit 0x20 to be set.
+- Builds/updates a 32-bit field at [state_pointer+8] from masked state and [record+0x132], calls helper 0x18F04 with the state pointer, a record-associated buffer, and a length derived from [record+0x132].
+- Resets several state fields, marks state and state_pointer active (dwords set to 1), sets [state+0x59]=1, and may perform additional address translation through helper 0x1964C when global mode bit 0x01000000 is set.
+
+#### Callback 0x194F4
+
+- Uses the same broad calling convention: context in RCX, record in RDX, state/object in R8; reads a secondary pointer from [R8+0x51] and validates/acquires a 0x40-byte resource through 0x1BD48.
+- If global byte [0x29420+0x711] bit 0 is set, calls helper 0x79BC with the context.
+- Continues only when bit 7 of [state+0x6B] is set. In global mode bit 0x01000000, translates the record-associated pointer through 0x1964C; otherwise uses the pointer directly.
+- Calls 0x18F04 with the secondary pointer, selected buffer, and length 8.
+- Resets several state fields, marks [state+0x14]=1 and [state+0x59]=1, and stores the secondary pointer or its translated form in [state+0x10]. It copies [state+0x6B] into [secondary_pointer+8].
+
+#### Interpretation limits
+
+**Confirmed:** both functions operate on record/state structures, validate a 0x40-byte resource, call the common helper 0x18F04, and update state fields. Callback 0x19338 additionally performs nested dispatch through the same 50-entry callback registry using record byte +0x15. Callback 0x194F4 has a separate gate on state byte +0x6B bit 7 and performs an 8-byte operation through 0x18F04.
+
+**Not established:** semantic names of the records, state fields, secondary pointers, or callback selectors; whether either callback corresponds to keyboard, touchpad, mouse, or another HID function; and which registrations execute at runtime. The static registration callsites show that selectors are assigned and stored, but not their final numeric values in a given boot.

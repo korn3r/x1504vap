@@ -4799,3 +4799,22 @@ Helper 0x1D254 provides additional validation evidence. It selects or initialize
 **Confirmed:** the class-dispatch wrappers use the same validated class-table pointer and select distinct callback slots by device-type-derived index. Helper 0x1D254 performs structural/range validation of UsbRtSmm global context before the method at 0x232C continues.
 
 **Unknown:** symbolic names for the four dispatch slots, the four class indices, the validated structure members, and whether the selected callbacks implement keyboard lock, pointer filtering, or another USB-runtime operation. The flag at device +0x58 remains a state/lifecycle field with no proven symbolic meaning.
+
+
+
+### UsbRtSmm: origin of the class-dispatch table pointer (2026-12-29)
+
+The full disassembly shows that the global pointer at RVA 0x1E848 is initialized by the module's initialization routine at RVA 0x14F8.
+
+- At 0x150E, the routine loads the address 0x28F80 into nonvolatile register R11.
+- It conditionally calls initialization/configuration routines at 0xDD20, 0x59B4, 0x7FF0, 0x156AC and 0x104BC based on bits in the global flags at 0x29420+0x6C9.
+- At 0x15BC, it stores R11 into global RVA 0x1E848.
+- The same base pointer is also stored at RVA 0x28BE0 at 0x15D6. The code sets up additional global pointers around 0x28BE8, 0x28BF0 and 0x28C00.
+
+Thus the normal initialization path seeds 0x1E848 from the address 0x28F80, after running configuration-dependent setup. This is stronger evidence for a module-owned dispatch/configuration table than for a table obtained from an external protocol. The actual contents and any mutations of the region at 0x28F80 still need inspection.
+
+Helper 0x1BDC8 has a separate fallback path: only when global 0x1E848 is null does it call the SMM System Table method at +0xD0 using GUID bytes at RVA 0x1E060, then, on success, load the first pointer from the returned interface and store it into 0x1E848. This fallback protocol GUID decodes from the bytes as 9A958043-17B6-EE75-2449-8226D48CBE55. The provider and protocol semantics are not yet identified.
+
+**Confirmed:** normal initialization assigns 0x1E848 from R11, which was initialized to address 0x28F80 before the conditional setup calls. The SMM protocol lookup in 0x1BDC8 is guarded by a null check and is therefore a fallback, not evidence that the normal table is obtained from that protocol.
+
+**Unknown:** exact contents and semantic names of the dispatch records at 0x28F80; whether the conditional setup routines populate or replace individual slots; and the identity/provider of GUID 9A958043-17B6-EE75-2449-8226D48CBE55.

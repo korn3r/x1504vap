@@ -6400,7 +6400,7 @@ Four direct static `ConnectController` callsites were found in the complete Uhcd
 |---:|---:|---|---|
 | `0x3BBD` | `0x3A30` | RCX=`[RBP-0x40]`; RDX=NULL; R8=RBX (non-null remaining-device-path candidate); R9=0 | Follows LocateDevicePath / protocol interaction and a path-node selection loop. Non-recursive targeted connection. |
 | `0x3C57` | `0x3A30` | RCX=`[RBP+0x40]`; RDX=NULL; R8=NULL; R9=0 | Fallback path after a subsequent protocol-open attempt fails. Non-recursive connection with no remaining path. |
-| `0x7FE9` | `0x7DF0` | RCX=`[RBX+0x10]`; RDX=NULL; R8=NULL; R9=1 | Reached from routine `0x8600)-range at `0x86D9` under a global-state comparison. Recursive connection. |
+| `0x7FE9` | `0x7DF0` | RCX=`[RBX+0x10]`; RDX=NULL; R8=NULL; R9=1 | Reached from the setup routine at `0x86D9` under a global-state comparison. Recursive connection. |
 | `0x8691` | setup routine ending at `0x86EE` | RCX=`[object+0x08]`; RDX=NULL; R8=NULL; R9=`R14B` | Occurs after protocol/interface setup and allocation in the same routine. Recursive argument is runtime-derived. |
 
 The first two calls are in the same function and are not proven to be an EventGroup response. The latter two occur in a separate controller setup path; `0x7FE9` explicitly requests recursive connection, while `0x8691` uses a runtime flag for the Recursive argument.

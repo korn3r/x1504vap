@@ -1015,3 +1015,50 @@ Trace the producer and consumers of the 64-bit field at `[EDI+0x08]`
 and `[EDI+0x0C]`, and determine its unit before assigning a semantic
 name. In parallel, trace the 0x31-byte metadata record passed to
 `0x5522`; its fields are currently only partially understood.
+
+
+## Follow-up: 0x2E0F builds the 0x31-byte metadata record (2026-12-30)
+
+The helper called at `0x2F34` is not a simple allocator or address
+translator. It initializes a 0x31-byte output record and copies selected
+bytes from a source structure's nested byte array at `[source+0x04]`.
+
+Observed byte mapping into the output record:
+- output `+0x1F..+0x24` receives source-array bytes
+  `+0x02,+0x03,+0x04,+0x05,+0x06,+0x07`;
+- output `+0x25..+0x2A` receives source-array bytes
+  `+0x08,+0x09,+0x0A,+0x0B,+0x0C,+0x0D`.
+
+The source structure's byte at `+0x20` selects which two DWORDs are
+copied into the output record's leading fields:
+- one branch writes output `+0x08 = 2`, copies source DWORDs
+  `+0x14` and `+0x1C` to output `+0x00` and `+0x04`;
+- another branch writes output `+0x08 = 1`, copies source DWORDs
+  `+0x10` and `+0x18` to output `+0x00` and `+0x04`;
+- other recognized selector values clear output `+0x08`; unrecognized
+  values return `0x80000003`.
+
+This is a structural transformation into the 0x31-byte record consumed
+by `0x5522`; the selected source DWORD pair is not, by itself, evidence
+of a DMA address.
+
+### 64-bit input field at `[EDI+0x08]`
+
+At `0x2F40`–`0x2F49`, the code passes `[EDI+0x08]` as the low DWORD
+and `[EDI+0x0C]` as the high DWORD to `0x14A61`. As corrected above,
+the result is unsigned 64-bit division by 10. The zero-input sentinel
+(`0xFFFFFFFF:0xFFFFFFFF`) is also confirmed.
+
+The same conversion helper is used at `0x4017` by another wrapper
+(`0x3FF8`), which passes a 64-bit input pair from its own arguments.
+This supports treating `0x14A61` as a generic scale conversion helper,
+not an address constructor. The semantic unit of the input remains
+unknown.
+
+### Remaining unknowns
+
+- The producer and semantic unit of the 64-bit field at `[EDI+0x08]`
+  and `[EDI+0x0C]`.
+- The semantic meaning of the selector byte at source offset `+0x20`.
+- The meaning of the 0x31-byte record fields beyond the byte mapping
+  established above.

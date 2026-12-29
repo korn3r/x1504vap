@@ -4608,3 +4608,24 @@ Code references show these data objects are used as protocol GUID inputs to Boot
 **Confirmed:** PegaSmiDxe consumes protocol(s) identified by the target GUID at these three locations. **Not confirmed:** PegaSmiDxe installs this protocol, implements its interface, or provides the service object/method +0xE0 used by AMTLockUsbKBD. The earlier candidate designation “protocol provider” was only a prioritization label; this disassembly instead establishes consumer-side LocateProtocol use. Do not treat PegaSmiDxe as the provider without independent installation/interface-construction evidence.
 
 Next target: inspect AsusModuleToIntDxeWrapper and AsusModuleToIntSmmWrapper for protocol installation and interface method tables, then correlate their GUIDs and method offsets with AMTLockUsbKBD's LocateProtocol + method +0x08 -> object method +0xE0 chain.
+
+
+
+### ASUS ModuleToInt wrappers: F4CCBFB7 occurrences are consumer-side LocateProtocol inputs (2026-12-29)
+
+Full disassemblies were added under `touchpad/f4ccbfb7-wrapper-analysis-2026-12-29/`.
+
+**AsusModuleToIntDxeWrapper**
+- The raw hit at 0x1878 is referenced at 0x498 by `lea rcx,[rip+...] # 0x1878`, then passed as the GUID argument to Boot Services `LocateProtocol` at 0x49F (slot +0x140).
+- The returned interface at global RVA 0x1C80 is subsequently called through methods +0x00 and +0x08 (0x4BA and 0x4D4).
+- This establishes a consumer-side use of the GUID, not protocol installation. No provider/implementation is established by this occurrence.
+
+**AsusModuleToIntSmmWrapper**
+- The raw hit at 0x1D98 is referenced at 0x1311 and passed as the GUID argument to Boot Services `LocateProtocol` at 0x1318 (slot +0x140).
+- The returned interface is called through method +0x18 at 0x1333.
+- The other raw hit at 0x1CA0 was not shown in the inspected code excerpts as an argument to protocol installation or a service-method implementation.
+- This establishes consumer-side use of the 0x1D98 GUID occurrence, not provider status.
+
+**Conclusion:** neither ModuleToInt wrapper is currently confirmed as the installer/provider of protocol F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191. Both provide further examples of firmware components locating and consuming this protocol. The provider and the implementation of the AMTLockUsbKBD service object's method +0xE0 remain unidentified.
+
+Next candidate: inspect AsusSmmService (raw hits 0x1480 and 0x14E8), checking section mapping, direct code references, and InstallProtocolInterface / InstallMultipleProtocolInterfaces callsites before assigning provider status.

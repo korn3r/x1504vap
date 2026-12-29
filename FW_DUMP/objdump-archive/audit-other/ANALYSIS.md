@@ -4483,3 +4483,16 @@ The PE/TE scan candidate `Uhcd` (image SHA-256 `c109fad8372c7c318bbe3b88ddbb3800
 **Evidence level:** Confirmed target EventGroup registration in Uhcd; observed independent SignalEvent callsites. No evidence that any of those calls signals the target-group handle.
 
 The PE/TE scan's other raw-hit candidates `KeyboardBacklightBin`, `AMTLockUsbKBD`, `POESS4CallbackBin`, `PiSmmIpl`, `PiSmmCore`, `AsusOA2Bin`, `AsusQualityIntSelfBin`, and the large network/firmware utility images have not, in the inspected disassembly excerpts, yielded a direct code reference from the target GUID address to a `CreateEventEx` argument. Their raw GUID hits remain unclassified, not confirmed registrations.
+
+
+### ASUS EventGroup: follow-up candidate disassemblies (2026-12-29)
+
+Full `objdump -D -Mintel -w` outputs were added under `touchpad/asus-eventgroup-hit-candidates-2026-12-29/` for 11 raw-GUID-hit candidates: `AMTLockUsbKBD`, `AsusWmiAtkDxeCore`, `KeyboardBacklightBin`, `EzFlashInterfaceAsusSignBin`, `POESS4CallbackBin`, `AsusGpnvVersion`, `AsusSeupItemControllBin`, `AsusOA2Bin`, `AsusOA3Bin`, `AsusQualityIntSelfBin`, and `ManufactureDxeToolBin`.
+
+A literal text search for symbol names `CreateEventEx` / `SignalEvent` is not meaningful for these stripped PE images: the disassembly does not retain those Boot Services symbols. No registration or signal conclusion is made from the absence of those strings.
+
+Several of the raw GUID hits (including the repeated offsets in `AsusWmiAtkDxeCore`, `KeyboardBacklightBin`, `EzFlashInterfaceAsusSignBin`, `AsusGpnvVersion`, `AsusSeupItemControllBin`, `AsusOA2Bin`, `AsusOA3Bin`, and `AsusQualityIntSelfBin`) appear at offsets where the decoded stream includes an instruction immediate whose bytes overlap the GUID pattern. This is a potential raw-byte false positive, not evidence that code references a GUID object. The relationship between scanner file offsets and PE section RVAs must be resolved from each image's section table before treating any such hit as a GUID pointer.
+
+`AMTLockUsbKBD`, `POESS4CallbackBin`, and `ManufactureDxeToolBin` remain unclassified at this stage. No additional confirmed ASUS EventGroup registration or target-handle `SignalEvent` source has been established by this candidate batch.
+
+**Next verification:** for each candidate, map the scanner's raw file offset through the PE section table (raw offset, PointerToRawData, VirtualAddress), dump the exact 16 bytes at the raw hit, and inspect code/data references to the corresponding RVA. Only then inspect any candidate `CreateEventEx` call setup and event-handle dataflow.

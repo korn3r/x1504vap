@@ -4762,3 +4762,14 @@ Evidence from full disassembly `touchpad/3ef7500e-provider-investigation-2026-12
 **Confirmed:** bit 0 of device field +0x58 is a lifecycle/state flag: it is used to select active records and is cleared during several teardown paths. Bit 4 is also required by one class-specific dispatch path. Helper 0x4BA4 is a multi-mode USB-runtime state/device dispatcher; its DL=1 mode performs class-dependent work when global runtime conditions permit.
 
 **Unknown:** symbolic meanings of bits 0 and 4, global state fields +0x6C9/+0x6CD/+0x6CF, mode numbers, and class-specific callback semantics. No static evidence yet proves that the operation is specifically keyboard locking or touchpad control.
+
+
+### UsbRtSmm: class-dispatch table is obtained from a second SMM protocol (2026-12-29)
+
+- Helper 0x1BDC8 lazily initializes the global class-dispatch table pointer at RVA 0x1E848.
+- If the pointer is null, it loads the SMM System Table from global RVA 0x1E820 and calls method +0xD0 with GUID address RVA 0x1E060, RDX=0, and a stack output slot at RSP+0x30.
+- On successful return, it reads the first pointer from the returned interface and stores it at global RVA 0x1E848. If lookup fails, it retains the existing global pointer; if still null it returns EFI_UNSUPPORTED (0x8000000000000003).
+- Helpers 0x1BE74, 0x1BEC0, 0x1BF0C, 0x1BF58 and many other dispatch paths index this table by a device-class-derived index and call function pointers at offsets within 0xC8-byte records. For example, 0x1BF58 calls the class record's +0x50 function pointer.
+- Therefore UsbRtSmm's USB class operations are delegated through a second SMM protocol interface obtained using GUID RVA 0x1E060. The GUID's semantic identity and provider are not yet established.
+
+**Confirmed:** UsbRtSmm obtains and uses a separate SMM protocol interface for class-specific dispatch. This is distinct from the ASUS service protocol GUID 3EF7500E-CF55-474F-8E7E-009E0EACECD2 that UsbRtSmm itself installs.

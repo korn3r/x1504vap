@@ -576,3 +576,24 @@ This resolves the apparent offset mismatch: the +0x10 and +0x1C arguments refer 
 The configuration-table lookup performed by PolicyInitAdvancedDxe at 0x5AE–0x5C6 uses the same standard EFI_DXE_SERVICES_TABLE_GUID. Its helper 0x12D8 enumerates EFI_SYSTEM_TABLE.ConfigurationTable and stores the matching VendorTable pointer in global 0x3C28.
 
 The image contains no subsequent read of global 0x3C28. The lookup is therefore observed, but the returned DXE Services Table pointer is not consumed elsewhere in this image. This may be a presence check or a value retained for a path outside the analyzed image; static evidence does not distinguish these possibilities.
+
+### Additional ProcessFirmwareVolume gating and deferred path
+
+The +0x98 ProcessFirmwareVolume call is not unconditional.
+
+Helper 0x76C applies a callback filter to the 0x28-byte ROML record:
+- It reads a null-terminated function-pointer array at global 0xB40.
+- If the first entry is NULL, it returns AL=1 (allow).
+- Otherwise it calls each callback with the record pointer in RCX. A callback returning AL=0 rejects the record immediately; iteration stops at the first NULL entry.
+- If every callback returns nonzero, the helper returns AL=1.
+
+The immediate scan in 0x464 first selects records where (DWORD5 & 0x808) == 0x800, copies each record, applies 0x76C, then calls 0x980 / ProcessFirmwareVolume only when allowed.
+
+A second path exists in callback 0x7BC:
+- The initialization routine at 0x464 passes address 0x7BC as the NotifyFunction to BootServices->CreateEvent (slot +0x50), then registers that event with BootServices->RegisterProtocolNotify (slot +0xA8).
+- Callback 0x7BC walks the same compact 0x28-byte record list and selects records with bit 0x10 set in DWORD5.
+- It copies each selected record, applies the same 0x76C callback filter, and calls 0x980 / ProcessFirmwareVolume when allowed.
+
+**Confirmed:** 0x76C is a null-terminated callback-array filter; 0x7BC is supplied as a protocol-notification event callback; its record-selection bit test is 0x10; and it reaches the same ProcessFirmwareVolume helper.
+
+**Unknown:** which modules populate the callback array at 0xB40, the semantics of its individual callbacks, and the protocol GUID associated with the notification event (the GUID constant is passed separately during registration and needs independent decoding).

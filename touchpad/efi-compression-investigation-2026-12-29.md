@@ -324,7 +324,7 @@ FFA83907: movzx eax,WORD PTR [esi+0x28]
 FFA83910: and eax,0x80000002
 ```
 
-The exact context-field interpretation should be read with the complete instruction sequence and calling convention; the key observed fields are input pointer at context offset `+0x00), compressed length at `+0x20), output-related pointer at `+0x04), and expected output length at `+0x24). The context is initialized by `0xFFA83034`; the main decode routine is strongly suspected to be `0xFFA837DB`. The wrapper at `0xFFA8387A` has only one direct call site in the current disassembly, from the PPI method at `0xFFA81D4D`.
+The exact context-field interpretation should be read with the complete instruction sequence and calling convention; the key observed fields are input pointer at context offset `+0x00`, compressed length at `+0x20`, output-related pointer at `+0x04`, and expected output length at `+0x24`. The subsequent focused disassembly establishes that `0xFFA83034` is a bit-reader/refill helper, not the context initializer, and that `0xFFA837DB` is the main symbol/output decode loop. The wrapper at `0xFFA8387A` has only one direct call site in the current disassembly, from the PPI method at `0xFFA81D4D`.
 
 The output-length header parsing matches the two-DWORD little-endian format already observed in all 15 unique compressed-section bodies. The first DWORD is the compressed payload length (excluding the 8-byte header), and the second is the expected decompressed length.
 
@@ -392,3 +392,29 @@ The match-copy loop is visible at `0xFFA83831–0xFFA8384B`: it reads from the o
 - **Not established:** the exact variant (EFI 1.1 versus a specific Tiano implementation revision), the complete equivalence to a named reference implementation, or the exact semantics of every context field. Do not assign an exact algorithm label from these structural features alone.
 
 This supersedes the earlier provisional statement that `0xFFA83034` initializes the context and `0xFFA837DB` was only suspected to be the decode core. The current trace establishes `0xFFA837DB` as the main symbol/output loop and identifies the Huffman and LZ-style components around it.
+
+
+## Decoder table parameters: strong Tiano-family identification
+
+Input: focused user-provided disassembly extract committed in `touchpad/cmd-output.txt`, covering `0xFFA83103`, `0xFFA8346D`, `0xFFA835AA`, and validation branches. Addresses are VMA values in the DxeIpl image; .text VMA is `0xFFA818F0`.
+
+The focused extract adds algorithm-specific structure beyond the generic Huffman/LZ observations:
+
+- `0xFFA83103` counts code lengths indexed from 0 through `0x10`. Any input code length greater than 16 returns `0x0000FFFF`.
+- It computes canonical Huffman starting codes from the per-length counts, then constructs lookup entries. It checks that the code-space/count relationships are consistent; malformed or over-subscribed input takes the `0xFFFF` error return.
+- `0xFFA8346D` reads a code-length description and expands it into the context table at `+0x1214`. Its code-length alphabet has 19 entries (loop bound `0x1F` for the encoded run expansion, with the separate 19-symbol alphabet implied by the decoder's table format); it then invokes `0xFFA83103` with maximum code length 8.
+- `0xFFA835AA` constructs the position/distance code lengths in the context area at `+0x1016`, with a maximum encoded alphabet extent of `0x1FE` (510). It builds the position lookup table at `+0x1234` using a 9-bit lookup and calls `0xFFA83103` with maximum code length 12.
+- The main Huffman symbol alphabet is bounded by the same 510-entry range. This agrees with the literal/match symbol split already traced in `0xFFA837DB`.
+
+These constants are a strong structural match for the classic UEFI/Tiano compression format family: the characteristic 510-symbol character/length alphabet, 19-symbol code-length alphabet, 9-bit position lookup, and 8-/12-bit maximum code lengths appear together in the decoder. This is substantially more specific than the generic observation of Huffman coding plus LZ-style matches.
+
+### Updated evidence assessment
+
+- **Confirmed:** the decoder enforces code lengths no greater than 16 in `0xFFA83103`, and uses canonical-code/count construction with validation.
+- **Confirmed:** the position/distance table path uses a 9-bit lookup and a maximum code length of 12; the position alphabet extent is `0x1FE` (510).
+- **Confirmed:** the related code-length table is built with a maximum code length of 8.
+- **Strongly supported:** the combined 510-symbol, 19-symbol code-length, 9-bit position-table, and 8-/12-bit table parameters identify this implementation as belonging to the UEFI/Tiano decompression family, rather than merely an unspecified Huffman/LZ codec.
+- **Not established:** byte-for-byte identity with a particular EDK/Intel reference-source revision, nor which exact EFI/Tiano variant label the firmware vendor intended. The disassembly establishes the implementation's structure and parameters, not its source provenance.
+- **Not established:** runtime success or which individual compressed section is processed by this PPI on a particular boot.
+
+This focused trace supersedes the earlier generic-only assessment that the exact compression family could not yet be narrowed down. It does not change the separate runtime limitation: the DxeIpl install and PeiCore locate/call chain is static evidence, not proof that the PPI was exercised successfully during a particular boot.

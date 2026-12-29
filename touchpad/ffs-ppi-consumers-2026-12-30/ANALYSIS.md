@@ -396,3 +396,53 @@ and trace the full wrapper/call argument convention against a known PEI
 `LocatePpi` implementation. Do not use the four nested scan hits as four
 independent references: they are the same embedded image bytes repeated in
 container layers.
+
+
+## RstVmdPeim relocation verification for the LocatePpi GUID operand (2026-12-30)
+
+A PE32 base-relocation scan was run against the same primary image
+(SHA256 `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`).
+
+Results:
+- `ImageBase = 0`.
+- Base relocation directory: RVA `0x22000`, size `0x7D8`, raw offset
+  `0x18600`.
+- Exactly one relevant relocation was found:
+  `IMAGE_REL_BASED_HIGHLOW` (type 3) at target RVA `0x4C49`, the
+  32-bit immediate operand of `push 0x1921C` at code RVA `0x4C48`.
+- No relocation targets were reported in the data range
+  `0x19218–0x1922F`.
+- The assembly text contains only the one reference to `0x1921C` and no
+  reference to `0x19218`.
+
+This confirms that the immediate is an address-bearing 32-bit operand
+subject to PE base relocation; it is not merely an unrelocated integer
+constant. With ImageBase zero, its preferred-image value is RVA
+`0x1921C`. The PE section map still maps this to raw offset `0x17E1C`,
+four bytes after the start of the 16-byte GUID sequence at RVA `0x19218`.
+
+Evidence assessment:
+- **Confirmed:** relocation type 3 covers the immediate operand at RVA
+  `0x4C49`.
+- **Confirmed:** no relocation entry in the inspected relocation directory
+  targets the GUID bytes at RVA `0x19218–0x1922F`.
+- **Confirmed:** the inspected assembly has no separate immediate reference
+  to RVA `0x19218`.
+- **Unresolved:** why the relocated pointer targets RVA `0x1921C`, which is
+  four bytes into the decoded GUID sequence; whether the bytes at
+  `0x19218` are an incidental GUID-shaped sequence, whether a structure or
+  pointer convention has been misidentified, or whether the image has an
+  unusual layout/initialization path.
+- **Not established:** the identity of the PPI GUID supplied to this
+  invocation. The previous identification of the 16-byte sequence at
+  `0x19218` as the `LocatePpi` argument remains retracted.
+
+The FV-PPI-like interface method offsets remain a separate structural
+observation. They do not repair the GUID-argument mismatch and must not be
+used alone to claim that the located interface is
+`EFI_PEI_FIRMWARE_VOLUME_PPI`.
+
+Next useful static checks: inspect the complete data bytes and xrefs around
+RVA `0x19200–0x19260`, decode any adjacent structures, and trace the
+five pushed arguments and the wrapper at the call site against a known
+PEI Services implementation.

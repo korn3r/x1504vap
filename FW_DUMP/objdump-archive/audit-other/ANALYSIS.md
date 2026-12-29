@@ -723,3 +723,21 @@ The setter at `0x4B935C–0x4B93FA` checks each saved 64-bit status independentl
 **Confirmed (static):** the two writes are independently conditional on their corresponding read status being non-error. This does not prove either operation succeeds at runtime.
 
 **Open ABI detail:** the caller sets RCX (variable name), RDX (VendorGuid), R9 (one global pointer), and the fifth stack argument (another global pointer), but does not visibly initialize R8 before either call to `0x4B9494`. The wrapper at `0x4B9494` must be disassembled before mapping its parameters to the UEFI Runtime Services `GetVariable` ABI or identifying the roles of the global buffers. The caller's function has no direct `call 0x4B92D8` references in the supplied whole-image grep; an indirect callback/reference remains possible and its invocation point is unknown.
+
+
+### GetVariable wrapper ABI recovered — 2026-12-29
+
+Disassembly of `0x4B9494` resolves the previously unclear R8 argument. The wrapper sets `R8 = &0x4B9784` itself before calling the Runtime Services table entry at offset `+0x48` (UEFI x64 `GetVariable`). It preserves the caller's `R9` as the DataSize pointer and uses the caller's fifth stack argument as a pointer to a global cell containing the Data buffer pointer.
+
+For the two calls from `0x4B92D8`:
+
+| Variable | Name pointer | VendorGuid | DataSize pointer (caller R9) | Data-pointer cell (caller 5th arg) |
+|---|---:|---|---:|---:|
+| `FORCED_NETWORK_FLAG` | `0x4B96E4` | `616E2EA6-AF89-7EB3-F2EF-4E47368A657B` | `0x4B978C` | `0x4B977C` |
+| `AUTOPILOT_MARKER` | `0x4B970C` | same | `0x4B9774` | `0x4B9764` |
+
+The wrapper loads the fifth argument into RBX, dereferences it to obtain the Data buffer pointer, and places that pointer in the fifth argument slot for the actual GetVariable call. It supplies `&0x4B9784` as the Attributes output pointer. If the Data-buffer pointer cell is null, the wrapper clears the corresponding DataSize value before proceeding.
+
+**Confirmed (static):** the caller does not need to initialize R8; the wrapper supplies the Attributes pointer. The two variables have distinct DataSize globals and distinct indirect Data-buffer pointer cells.
+
+**Unknown:** the actual runtime values/pointers stored at `0x4B977C` and `0x4B9764`, whether buffers are allocated elsewhere, and the complete wrapper retry/allocation behavior. The supplied disassembly ended at `0x4B94FF`; inspect the remainder through at least `0x4B9540` before describing BUFFER_TOO_SMALL handling. The static file's zero-filled global area does not establish runtime initialization.

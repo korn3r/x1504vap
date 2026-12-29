@@ -8757,3 +8757,41 @@ Observed:
 #### Next search direction
 
 Do not classify DxeCore or PcdRecoveryPei as the producer. Continue by tracing PEIMs that create GUID Extension HOBs through generic PEI HOB services, with attention to data-driven GUID arguments and PCD/recovery initialization paths. A GUID string/literal search alone is insufficient because a producer can receive the GUID indirectly. Require a call/descriptor/data-flow chain from a HOB creation service to the `609F...` GUID or to a source object containing it before assigning provider status.
+
+
+
+### PlatformInitPreMem CreateHob triage: one unrelated GUID HOB (2026-12-29)
+
+Disassembly reviewed:
+- `PlatformInitPreMem` TE image SHA-256 `6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b`.
+- Archived disassembly: `FW_DUMP/objdump-archive/objects/6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b/disassembly.asm`.
+- `PlatformInitAdvancedPreMem` TE image SHA-256 `0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca`.
+
+#### PlatformInitPreMem
+
+- PEI Services table call through `[ecx+0x34]` at `0xff94b820` is consistent with `CreateHob`.
+- Stack arguments are pushed as:
+  - HOB output pointer: local `[ebp-0x4]`
+  - HOB length: `0x1C`
+  - HOB type: `0x04` (GUID Extension HOB)
+  - PEI Services pointer.
+- GUID source pointer is loaded into ESI as `0xff94d258` (`0xff94b7ef`).
+- On successful creation, code clears 4-byte payload at HOB+`0x18`, copies the 16-byte GUID from ESI to HOB+`0x08`, then sets payload byte at HOB+`0x18` to 1.
+- The 16 bytes at `0xff94d258`, as represented by the disassembly bytes, are:
+  `e2 3d a4 de 6b 75 3b 4b 75 1c ad eb 8d ff 56 a3`.
+  UEFI GUID field decoding gives `DEA43DE2-756B-4B3B-751C-ADEB8DFF56A3`.
+- The function first searches for an existing HOB with this same GUID via helper `0xff9461fa`; if found, it skips allocation and proceeds with the existing HOB. The surrounding function also updates platform state using I/O port `0x406`.
+- This is a confirmed GUID Extension HOB creation/update path, but its GUID is **not** `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+
+#### PlatformInitAdvancedPreMem
+
+- The direct `CreateHob` call at `0xff951720` passes HOB type `1` and length `0x01100000`, with output pointer `0xff957128`. This is not a GUID Extension HOB (type 4).
+- Its helper at `0xff951b58` also wraps PEI Services method `+0x34`, but no call path tying it to the target GUID `609F...` was established in this review.
+- Do not infer a `609F...` producer from these calls.
+
+#### Assessment
+
+- **Confirmed:** PlatformInitPreMem contains a type-4 CreateHob path for GUID `DEA43DE2-756B-4B3B-751C-ADEB8DFF56A3`, with a one-byte initialized payload.
+- **Confirmed negative for this path:** its GUID is distinct from target `609F29FE...`.
+- **Confirmed:** the inspected PlatformInitAdvancedPreMem call uses type 1, not type 4.
+- **Unknown:** whether either module has another target-HOB creation path through a different helper or dynamically supplied GUID. No producer for `609F29FE...` is established by this triage.

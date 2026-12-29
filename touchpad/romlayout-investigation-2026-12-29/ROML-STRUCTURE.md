@@ -542,3 +542,37 @@ The two calls immediately before the ROML signature check use standard IA32 PEI 
 This connects the producer path directly to the extracted ROML FFS file: RomLayoutPei enumerates a firmware volume, finds the file by the outer FFS GUID, advances to its ROML section payload, then creates the GUID Extension HOB under the nested section GUID.
 
 **Confirmed:** the PEI Services calls at +0x38 and +0x68 are FfsFindNextVolume and FfsFindFileByName respectively; the file lookup key is the outer FFS GUID C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C. The subsequent HOB GUID is the nested section GUID 00781CA1-5DE3-405F-ABB8-379C3C076984. This distinguishes the FFS file key from the GUID used to publish the HOB.
+
+## Resolve EFI_DXE_SERVICES_TABLE_GUID and the RomLayoutDxe +0x98 call
+
+The second configuration-table key, 05AD34BA-6F02-4214-952E-4DA0398E2BB9, is the standard EFI_DXE_SERVICES_TABLE_GUID (gEfiDxeServicesTableGuid), not a vendor-private table. This identity is corroborated by the EDK2 PiDxeCis.h definition and UEFI configuration-table references.
+
+In RomLayoutDxe:
+- Entry point stores the VendorTable returned for this GUID at global 0xB70.
+- Helper 0x980 calls QWORD PTR [RAX+0x98], where RAX is the cached DXE Services Table pointer.
+- The DXE Services Table has a 0x18-byte EFI_TABLE_HEADER, followed by 13 Global Coherency Domain service pointers, then Dispatch, Schedule, and Trust. ProcessFirmwareVolume is the next function pointer at offset 0x98.
+- Therefore the call at 0x9B0 is EFI_DXE_SERVICES.ProcessFirmwareVolume(FirmwareVolumeHeader, Size, FirmwareVolumeHandle):
+  - RCX = QWORD [record+0x10] (the 64-bit mapped firmware-volume base from the ROML record);
+  - EDX = DWORD [record+0x1C] (the region length);
+  - R8 = address of a local output EFI_HANDLE.
+
+The caller at 0x4CA reaches helper 0x980 only for a record whose flags at +0x24 satisfy (flags & 0x808) == 0x800, after copying a 0x28-byte record into a local buffer and passing it through helper 0x76C. This is a static filter; the meaning of the complete flag field remains unknown.
+
+### Important record-layout clarification
+
+The RomLayoutDxe HOB path and its subsequent compact-list construction use two different record layouts:
+- The GUID HOB payload uses 0x30-byte normalized records: an 8-byte prefix followed by the original 0x28-byte ROML record.
+- In the HOB-to-list copy loop at 0x3E7–0x410, RomLayoutDxe copies 0x28 bytes from HOB record +8 into the compact list, stripping the 8-byte prefix. The compact list therefore has 0x28-byte records.
+- The later iterator in 0x464 advances through this compact list using the 0x28-byte stride. In helper 0x980, record+0x10 is consequently the original ROML DWORD0 mapped base, and record+0x1C is original DWORD3 length. These are the correct arguments for ProcessFirmwareVolume.
+
+This resolves the apparent offset mismatch: the +0x10 and +0x1C arguments refer to fields in the compact original-record representation, not the 0x30-byte HOB representation.
+
+**Confirmed:** the +0x98 DXE Services Table slot is ProcessFirmwareVolume; the call arguments are the ROML record's mapped base and region length; and the call is gated by (record DWORD5 & 0x808) == 0x800.
+
+**Strongly inferred:** qualifying ROML records describe memory-resident firmware volumes that RomLayoutDxe asks DXE Core to process and expose as firmware-volume handles. The static code proves the call path and arguments, but not that every qualifying record succeeds at runtime.
+
+## PolicyInitAdvancedDxe lookup revisited
+
+The configuration-table lookup performed by PolicyInitAdvancedDxe at 0x5AE–0x5C6 uses the same standard EFI_DXE_SERVICES_TABLE_GUID. Its helper 0x12D8 enumerates EFI_SYSTEM_TABLE.ConfigurationTable and stores the matching VendorTable pointer in global 0x3C28.
+
+The image contains no subsequent read of global 0x3C28. The lookup is therefore observed, but the returned DXE Services Table pointer is not consumed elsewhere in this image. This may be a presence check or a value retained for a path outside the analyzed image; static evidence does not distinguish these possibilities.

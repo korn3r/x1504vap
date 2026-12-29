@@ -413,6 +413,64 @@ The EDK II reference implementation explicitly distinguishes the variants by the
 Reference: EDK II `BaseTools/Source/C/Common/Decompress.c`, including `EFIPBIT 4`, `MAXPBIT 5`, `EfiDecompress()`, and `TianoDecompress()`:
 https://github.com/tianocore/edk2/blob/master/BaseTools/Source/C/Common/Decompress.c
 
+### EDK II scratch-structure comparison and PBIT initialization
+
+Reference source: EDK II `BaseTools/Source/C/Common/Decompress.c` (the `SCRATCH_DATA` definition, `FillBuf`, `MakeTable`, `ReadPTLen`, `ReadCLen`, `DecodeC`, `DecodeP`, and `Decode` routines):
+https://github.com/tianocore/edk2/blob/master/BaseTools/Source/C/Common/Decompress.c
+
+The DxeIpl context layout matches the EDK II `SCRATCH_DATA` structure field-for-field:
+
+| EDK II field | DxeIpl context offset | Evidence |
+|---|---:|---|
+| `mSrcBase` | `+0x00` | input pointer assigned at `0xFFA838EA`; read by bit refill at `0xFFA830B7` |
+| `mDstBase` | `+0x04` | output pointer assigned at `0xFFA838F5`; used by literal/match writes |
+| `mOutBuf` | `+0x08` | output cursor checked/incremented by `0xFFA837DB` |
+| `mInBuf` | `+0x0C` | input cursor used/incremented by `0xFFA830B3–0xFFA830C3` |
+| `mBitCount` | `+0x10` | bit count read/updated by `0xFFA83034` |
+| `mBitBuf` | `+0x14` | bit buffer shifted by `0xFFA83034` |
+| `mSubBitBuf` | `+0x18` | refill byte stored by `0xFFA830B7–0xFFA830BD` |
+| `mBlockSize` | `+0x1C` | lazy main-table state / block count in `0xFFA83724` |
+| `mCompSize` | `+0x20` | remaining compressed bytes decremented by `0xFFA830B0–0xFFA830B4` |
+| `mOrigSize` | `+0x24` | output bound checked in `0xFFA837DB` |
+| `mBadTableFlag` | `+0x28` | error state checked by the main decode loop |
+| `mLeft` / `mRight` | `+0x2A` / `+0x820` | two 16-bit node arrays used by Huffman lookup |
+| `mCLen` / `mPTLen` | `+0x1016` / `+0x1214` | code-length arrays populated by `0xFFA835AA` / `0xFFA8346D` |
+| `mCTable` / `mPTTable` | `+0x1234` / `+0x3234` | 4096-entry and 256-entry lookup tables |
+
+The offsets are internally consistent with the EDK II structure sizes: `NC=510`, so each `mLeft`/`mRight` array has `2*NC-1=1019` 16-bit entries (`0x7F6` bytes). Consequently `mRight` begins at `0x820`; `mCLen` follows at `0x1016`. The remaining table offsets then line up exactly.
+
+#### EFI 1.1 mode selection
+
+The `PBIT=4` value is not a dynamically discovered setting or a separate global configuration in this code path. It is explicitly initialized for each decode-context setup:
+
+- `0xFFA838DD: mov byte ptr [esi+0x3434],0x04`
+- `0xFFA83765` reads that byte.
+- `0xFFA8376F–0xFFA83773` passes it as an argument to `0xFFA8346D` while decoding the position-code lengths.
+
+This matches EDK II's `EfiDecompress()` path, which selects `EFIPBIT=4`; the corresponding `TianoDecompress()` path selects `MAXPBIT=5`. The firmware's assignment is therefore a direct per-context EFI 1.1 mode selection, not evidence of a mutable runtime setting.
+
+#### Algorithm correspondence
+
+The function roles also map closely to EDK II:
+- `0xFFA83034`: `FillBuf` (bit-buffer refill/advance).
+- `0xFFA830EB`: bit peek helper corresponding to the reference bit-read pattern.
+- `0xFFA83103`: `MakeTable` (canonical Huffman table construction).
+- `0xFFA8346D`: `ReadPTLen` (position/auxiliary code-length decoding).
+- `0xFFA835AA`: `ReadCLen` (character/length code-length decoding and main table construction).
+- `0xFFA833FB`: `DecodeP` (position/distance decoding).
+- `0xFFA83724`: `DecodeC` (character/length symbol decoding).
+- `0xFFA837DB`: `Decode` (literal and back-reference output loop).
+
+This mapping is based on both control-flow behavior and the matching scratch-data offsets, not just function-name guesses.
+
+#### Updated evidence assessment
+
+- **Confirmed:** DxeIpl's decoder context has the same field order and exact offsets as EDK II `SCRATCH_DATA`, including the two Huffman node arrays, code-length arrays, and 4096-/256-entry lookup tables.
+- **Confirmed:** the context is initialized with position-code width 4 at `0xFFA838DD` on each decode call.
+- **Strongly supported:** the DxeIpl implementation is a port or close derivative of EDK II/Intel EFI decompression code, specifically the EFI 1.1 mode. The matching context layout and routine-by-routine behavior make this a much stronger conclusion than format-family identification alone.
+- **Not established:** byte-for-byte identity, exact source revision, compiler/toolchain, or whether ASUS modified any edge-case/error-handling behavior.
+- **Not established:** successful runtime invocation on a particular boot.
+
 ### Updated evidence assessment
 
 - **Confirmed:** the main character/length alphabet extent is 510; the auxiliary code-length alphabet extent is 19; the main count field is 9 bits.

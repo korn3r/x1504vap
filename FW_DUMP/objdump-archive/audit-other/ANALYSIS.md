@@ -8463,3 +8463,35 @@ The user's dump of DxeCore PE32 (SHA-256 unchanged: `1dfbc27412b2e8c228dc7859418
 - **Confirmed:** callback `0x14894` searches for source HOB GUID `609F29FE-8FA7-4C77-A6F8-186F7E74E803`; it has a code path that replaces/creates a Type-4 GUID Extension HOB named `EA296D92-0B69-423C-8C28-33B4E0A91268`; it copies a caller-supplied payload into the new HOB.
 - **Confirmed:** `0x17B40` is populated from incoming RCX at `0xBF4`, and `0x17B48`/`0x17B60` are initialized during runtime setup. Their zero bytes in the file dump are expected pre-initialization state.
 - **Unknown:** semantic identity/layout of source HOB `609F29FE-...`; source payload schema and caller; runtime branch taken on this machine; whether the static callback pointer array is modified later.
+
+
+### PcdRecoveryPei consumer of source HOB 609F29FE — 2026-12-29
+
+The recursive firmware scan found GUID bytes for `609F29FE-8FA7-4C77-A6F8-186F7E74E803` in five distinct file hashes. The non-DxeCore hits reduce to:
+- PcdRecoveryPei TE image, SHA-256 `542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7`, 960 bytes; GUID at TE address `0x48C` (file offset `0x30C`).
+- PcdRecoveryPei enclosing `body.bin`, 1,074 bytes; GUID at file offset `0x34C`.
+- PcdRecoveryPei Raw section, SHA-256 `d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1`, 540,552 bytes; GUID at `0x5E654`.
+- The same TE image and enclosing FFS/body representations appear in both FV_BB_AFTER_MEMORY_WRAPPER and FV_BB_AFTER_MEMORY_BACKUP. These are duplicate representations, not independent implementations.
+- The other large-volume hit (`2925ff0d...`) is a duplicated FV body containing the nested module representation.
+
+The archived PcdRecoveryPei disassembly is:
+`FW_DUMP/objdump-archive/objects/542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7/disassembly.asm`.
+
+**Direct code evidence:**
+- At `0x48C`, the TE image's .data contains the GUID bytes `fe 29 9f 60 a7 8f 77 4c a6 f8 18 6f 7e 74 e8 03`, i.e. `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+- Helper `0x41E` compares four DWORDs at the supplied GUID pointer against the four DWORDs at `0x48C`; it returns AL=1 on equality and AL=0 otherwise.
+- Helper `0x3BC` obtains the HOB-list pointer through the PEI Services interface method at offset `+0x30`.
+- Helper `0x3E7` walks the HOB list, tests HOB Type `4` (GUID Extension HOB), and compares the Name GUID at HOB `+0x8` against the GUID at `0x48C`. It returns the matching HOB pointer or NULL.
+- Function `0x352` calls `0x3BC` and `0x3E7`, then calls `0x41E` on the found HOB's Name GUID. On a match, it sets byte `HOB+0x90` to `1`, calls `0x2E4` to obtain/update a 0x78-byte structure, and copies 0x78 bytes into the HOB payload at `HOB+0x18` via helper `0x408`. If no matching HOB is found, the function returns zero.
+- Function `0x2E4` iterates an interface using methods at offsets `+0x38` and `+0x68`; on a successful item it calls `0x408` to copy a 0x78-byte block from the item-associated data. Its precise interface type and the semantic meaning of the 0x78-byte structure are not yet established.
+- The image's disassembly and earlier provider triage show PEI Services GetHobList use, but no confirmed InstallPpi call in this module.
+
+**Interpretation:** PcdRecoveryPei is a confirmed consumer/updater of a GUID Extension HOB named `609F29FE-8FA7-4C77-A6F8-186F7E74E803`. It conditionally updates that HOB's payload (0x78 bytes) and sets a flag at payload offset `0x78` (`HOB+0x90`). This is strong evidence that the GUID is part of a PCD-recovery-related PEI data path. It does **not** yet establish that PcdRecoveryPei creates the HOB; the examined function only finds an existing matching HOB and returns without creating one if absent.
+
+This links the DxeCore callback's source-HOB lookup to a concrete PEI consumer, but it does not prove that the PEI HOB survives into the DXE phase or that the DxeCore callback runs on this boot. The HOB payload schema, the provider that initially creates this GUID HOB, and the interface consumed by `0x2E4` remain unknown.
+
+**Evidence assessment:**
+- **Confirmed:** PcdRecoveryPei searches GUID Extension HOBs for `609F29FE-8FA7-4C77-A6F8-186F7E74E803`; on a match it sets `HOB+0x90=1` and copies 0x78 bytes into `HOB+0x18`.
+- **Confirmed:** PcdRecoveryPei has no confirmed InstallPpi path in the bounded disassembly/provider audit; its observed PEI Services path includes GetHobList.
+- **Strongly inferred:** the GUID identifies a PCD-recovery data HOB consumed by PcdRecoveryPei and later consulted by DxeCore's PCD-HOB construction callback.
+- **Unknown:** original HOB producer, exact payload structure, meaning of the flag at payload offset 0x78, and runtime execution on this machine.

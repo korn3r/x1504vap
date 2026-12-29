@@ -8232,9 +8232,9 @@ a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d.
 - This is callback/state bookkeeping, not a direct read of the PCD token's Boolean value. The exact public PEI PCD API name represented by these wrappers is not assigned here without further interface-table/caller evidence.
 
 **On-disk data check and correction to the earlier GUID claim:**
-- The user's raw dump of 0x1700–0x193F shows zero bytes at 0x1740, 0x1760, and 0x1770 in this TE image.
-- Consequently, the earlier statement that the PCD database HOB GUID bytes were statically present at RVA 0x1760 is not supported by this source dump and is withdrawn. The code does use 0x1760 and 0x1770 as pointers in HOB lookup paths, but their effective runtime contents and initialization are not established by the on-disk zero-filled bytes.
-- Likewise, pointer 0x1740 must not be described as a known token-space GUID from this static dump. Its runtime contents, and whether it is populated before the wrapper call, remain unknown.
+- The user's raw dump of 0x1700–0x193F shows zero bytes at 0x1740, 0x1760, and 0x1770 in this TE image. The 16-byte object at 0x1740 is therefore GUID_NULL in the on-disk image; PcdPeim passes this pointer as the token-space GUID to the token resolver. This is consistent with the default PCD token space, but that semantic label remains an interpretation pending an interface/definition cross-check.
+- The earlier statement that the PCD database HOB GUID bytes were statically present at RVA 0x1760 is not supported by this source dump and is withdrawn. The code uses 0x1760 and 0x1770 as pointers in HOB lookup paths, but their effective runtime contents and initialization are not established by the on-disk zero-filled bytes.
+- Do not conflate the known on-disk GUID_NULL at 0x1740 with the two HOB lookup GUID pointers at 0x1760 and 0x1770; the latter remain unresolved.
 
 **Evidence assessment:**
 - **Confirmed:** TE .text file-offset/RVA delta; wrapper call arguments and operation flags; token resolution through RVA 0x12C3; per-token eight-slot state update in RVA 0xE2D; on-disk zero bytes at the cited .data addresses.

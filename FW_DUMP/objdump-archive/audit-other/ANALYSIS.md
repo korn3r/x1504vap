@@ -4552,3 +4552,21 @@ The full disassembly has one direct RIP-relative reference to the target GUID da
 - In the same basic block, RVA `0x1566` loads a pointer-sized value from global RVA `0x2118`; RVA `0x1579` loads callback address `0x1454` into RCX; RVA `0x1580` calls the function pointer at offset `+0xE0) of the object in RAX, with RDX pointing to the target GUID and R8 pointing to a stack event-handle slot.
 
 This is a **confirmed code reference** to the target GUID and an indirect call carrying the GUID pointer plus an event-handle output pointer. It is not yet safe to label the call as UEFI `CreateEventEx`: the call target is an object method at offset `+0xE0), not yet identified as the standard Boot Services table, and the argument registers do not match the standard `CreateEventEx` signature. The object at global RVA `0x2118`, its initialization, and the method contract must be identified before classifying this as EventGroup registration. No target-group SignalEvent call is established.
+
+
+### AMTLockUsbKBD: trace of the target-GUID registration wrapper (2026-12-29)
+
+The complete dump touchpad/amtlockusbkbd-full-analysis-2026-12-29.txt permits a stronger but still bounded interpretation of the call path.
+
+- At 0x12B8, the image reads SystemTable->BootServices from [RDX+0x60] and saves the Boot Services table pointer at global RVA 0x2128.
+- At 0x14A6–0x14B6, it calls Boot Services slot +0x140 (UEFI LocateProtocol) with GUID at RVA 0x2070, outputting an interface pointer to a stack slot.
+- At 0x14C1–0x14D0, it calls method +0x08 on that located interface, passing the address of global RVA 0x2118 as the second argument. The global is initially zero in the image's .data; this call is the observed producer of the pointer later loaded from 0x2118.
+- At 0x1566–0x1580, it loads the resulting pointer from global 0x2118, passes callback RVA 0x1454 in RCX, the target ASUS EventGroup GUID at RVA 0x2010 in RDX, and a stack event-handle output pointer in R8, then invokes object method +0xE0.
+
+Thus **confirmed**: AMTLockUsbKBD locates a protocol identified by GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191, calls its method +0x08 to obtain/populate a service object pointer, and calls that object's method +0xE0 with the target EventGroup GUID, a callback, and an event-handle output pointer. This is strong evidence of an event-registration API using the target group, but the service object's method contract is not identified from this image alone. Do not equate method +0xE0 with UEFI CreateEventEx without identifying the protocol/interface implementation.
+
+Callback RVA 0x1454 checks global RVA 0x2110; if non-null, it loads a callback pointer from [[0x2110] + 0x08] + 0x88 and invokes it with a pointer to a local context buffer. This shows a callback-forwarding path, but does not identify the upstream notifier or establish which component signals the event.
+
+The complete .data dump shows GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191 at RVA 0x2070, and the target EventGroup GUID at 0x2010. The GUID at RVA 0x2060 is 45DE9920-CD54-446A-A03C-22E6FBB451E4; GUID at 0x2080 is C2702B74-800C-4131-8746-8FB5B89CE4AC. Their semantic identities remain unverified here.
+
+**Not established:** implementation/provider of the protocol at 0x2070; exact semantics of method +0x08 and service method +0xE0; whether registration succeeds at runtime; any SignalEvent caller for the returned handle; or whether this path participates in the touchpad toggle. The GUID reference is an event-registration candidate, not evidence of the event's signal source.

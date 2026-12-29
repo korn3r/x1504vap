@@ -8267,3 +8267,18 @@ These GUID values are decoded from the archived section disassembly and must be 
 - **Observed in archived disassembly:** GUID byte sequences at RVAs 0x1740, 0x1760, and 0x1770; use sites described above.
 - **Withdrawn:** the claim that RVA 0x1740 is GUID_NULL and the claim that RVA 0x1760/0x1770 were zero-filled in the TE image.
 - **Pending raw verification:** compare the original TE bytes at raw file offsets 0x15C0, 0x15E0, and 0x15F0 with the decoded GUID sequences.
+
+### PcdPeim code-address correction for prior raw objdump excerpts — 2026-12-29
+
+The same TE StrippedSize adjustment also applies to the .text section. The .text section's raw file offset is 0xA0 and RVA is 0x220, so **RVA = raw file offset + 0x180**. Previous user-supplied objdump commands using `-b binary` printed raw file offsets, not RVAs. The following address pairs must be used when comparing those outputs with the archived disassembly:
+- Raw file offset 0x7F2 = RVA 0x972 (the wrapper using operation flag 1).
+- Raw file offset 0x815 = RVA 0x995 (the wrapper using operation flag 0).
+- Raw file offset 0xCAD = RVA 0xE2D (the token lookup and per-token callback-state slot updater).
+- Raw file offset 0xE2D = RVA 0xFAD; raw 0xE2E = RVA 0xFAE (the eight-entry callback dispatcher).
+- Raw file offset 0x40F = RVA 0x58F (the caller that passes pointer 0x1740, token 0x30004, and value 0x286 to the flag-1 wrapper).
+- Raw file offset 0x960 = RVA 0xAE0; therefore the local dump previously labelled “Wrapper 0x972” was not RVA 0x972.
+- Raw file offset 0x14E4 = RVA 0x1664; therefore the local dump previously labelled “Table access helper 0x14E4” was not RVA 0x14E4. The actual HOB GUID lookup helper is RVA 0x14E4 in the archived disassembly.
+
+Accordingly, withdraw the earlier interpretation that the user's raw-file callback dispatcher at offset 0xE2E was the RVA 0xE2D token updater. They are distinct routines: the updater is RVA 0xE2D (raw 0xCAD), and the dispatcher is RVA 0xFAE (raw 0xE2E). Likewise, the raw-file disassembly excerpt starting at 0x560 does not show the RVA 0x58F caller; that caller is at raw offset 0x40F.
+
+This correction supersedes prior comparisons that treated raw binary objdump addresses as TE RVAs. Future local commands should either convert the desired RVA to raw offset by subtracting 0x180, or disassemble the extracted section binary with its RVA as VMA.

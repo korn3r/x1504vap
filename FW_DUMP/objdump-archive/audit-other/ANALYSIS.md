@@ -6149,3 +6149,27 @@ The callback registered by CreateEventEx at RVA 0x1C23 is RVA 0x26CC. Its body s
 **Confirmed:** callback 0x26CC is the callback registered for the ASUS EventGroup in Uhcd. Its main path performs a ByProtocol handle enumeration for GUID `183E7452-B698-A245-A2AC-D7CD0E8BA2BC`, attempts to disconnect each returned controller handle, frees the handle buffer, and then processes a separate global array of interface-bearing objects before resetting/rebuilding a 0x1F-byte global request structure.
 
 **Not established:** the semantic identity of GUID `183E7452-B698-A245-A2AC-D7CD0E8BA2BC`; whether every DisconnectController call succeeds; the meaning of the object fields and request values; whether helper 0x3988 performs equivalent cleanup; and whether this callback is actually invoked at runtime on this firmware. The callback's existence does not identify which component signals the ASUS EventGroup.
+
+
+### Uhcd self-installs the protocol enumerated by EventGroup callback 0x26CC (2026-12-29)
+
+The callback's ByProtocol GUID at RVA 0xEA70 is not merely an unrelated external protocol candidate. The full Uhcd disassembly shows Uhcd itself passing the same GUID to Boot Services InstallProtocolInterface.
+
+At RVA 0x5FFF–0x6037:
+- RCX is set to the address of a local handle variable at RBP+0x38.
+- The first InstallProtocolInterface call is made through Boot Services slot +0x80 at 0x600E, with interface pointer [RBP-0x10] in R9. The GUID argument for this first installation is established earlier in the enclosing routine and is not inferred from the immediately preceding excerpt.
+- The second call at 0x6031 again uses the same handle-output variable at RBP+0x38.
+  - RDX = GUID address RVA 0xEA70.
+  - R8 = 0 (native interface type).
+  - R9 = [RBP-0x10] + 0x70 (the second interface pointer).
+  - RCX = &local_handle.
+- Thus Uhcd installs protocol GUID 183E7452-B698-A245-A2AC-D7CD0E8BA2BC on the same handle used by the preceding protocol installation.
+
+This directly explains the relationship in callback 0x26CC:
+1. Uhcd creates/uses handles and installs its own interface under GUID 0xEA70.
+2. On the ASUS EventGroup callback path, it calls LocateHandleBuffer(ByProtocol, GUID 0xEA70).
+3. It iterates the returned handles and calls DisconnectController(handle, NULL, NULL).
+
+**Confirmed:** Uhcd itself installs protocol GUID 183E7452-B698-A245-A2AC-D7CD0E8BA2BC at RVA 0x6031. The callback at 0x26CC later enumerates handles carrying that same protocol and attempts to disconnect each controller handle.
+
+**Not established:** whether the protocol is installed successfully at runtime; the semantic name/layout of the interface at [RBP-0x10]+0x70; whether DisconnectController succeeds for each handle; and which external component signals the ASUS EventGroup. The new finding makes the callback's teardown target an Uhcd-installed protocol handle, but does not identify the EventGroup signalling source.

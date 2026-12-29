@@ -7970,3 +7970,55 @@ controller-support policy.
 **Unknown:** the PCD database record corresponding to this GUID and token
 number 4, its semantic token name, and the actual Boolean value returned
 on this firmware build.
+### PcdDxe token-index partition and corrected descriptor lookup — 2026-12-29
+
+Reinspection of the committed full disassembly corrects the earlier interpretation
+of the 0x1DEC return value and narrows the descriptor lookup for Uhcd's
+A13D1E82-21B8-4204-92BB-373AFB01C6AC, TokenNumber 4.
+
+**Mapping lookup correction (0x1DEC):**
+- The matching token-map row is row ordinal 84 (zero-based loop counter R9D),
+  but the return path at 0x1F18 does not return that ordinal.
+- 0x1F18–0x1F21 executes mov eax,r9d followed by
+  movzx eax,WORD PTR [r10+rax*8+4]. The returned value is the row's WORD
+  at +4, which is 0x02C6 for the target row.
+- The previous note that 0x1DEC returns the row ordinal was incorrect.
+  The 0x02C6 value is the token's global index consumed by the typed accessor;
+  it is not itself a Boolean or a confirmed descriptor offset.
+
+**Database partition threshold (0x1548–0x16E7):**
+- Initialization sets RAX from global 0x2850, stores it in 0x28B8, and
+  later obtains a separate database pointer in RBX, stored in global 0x28B0
+  at 0x1629.
+- At 0x1661–0x16C0, the code reads WORD [RBX+0x46] and WORD [RBX+0x44];
+  the latter is stored in global 0x28E8.
+- The inspected PcdDxe Raw section has WORD +0x44 = 0x00ED and
+  WORD +0x46 = 0x0071. This gives threshold 0xED when that Raw-backed
+  object is the RBX database object used by initialization.
+- The accessors compare the returned global token index against 0x28E8 + 1.
+  For index 0x02C6, the second database is selected.
+- In 0xD5C, the index is decremented first; for the second-database path,
+  the threshold is subtracted before indexing its descriptor table.
+  Therefore the second-database descriptor index is:
+  (0x02C6 - 1) - 0x00ED = 0x01D8.
+
+**Descriptor address, conditional on the second database being the inspected Raw image:**
+- Its descriptor-table offset is header DWORD +0x28 = 0x0710.
+- The candidate descriptor DWORD is therefore at 0x0710 + (0x01D8 * 4) = 0x0E70.
+- The second-database pointer is global 0x28B8; 0xD5C selects it for this token
+  index. The descriptor must be read from DB[0x28B8] + 0x0E70 if that pointer
+  references the inspected Raw payload. The disassembly alone does not establish
+  that pointer's exact runtime backing bytes.
+
+**Still unknown:**
+- Whether the 0x28B8 database pointer at runtime is backed by the inspected
+  PcdDxe Raw payload or by a transformed/copied database.
+- The DWORD at the candidate second-database descriptor location +0x0E70,
+  its decoded type/offset, and the final Boolean byte.
+- The semantic PCD token name and effective runtime value.
+
+The committed full disassembly is
+touchpad/pcddxe-full-disassembly-2026-12-29/PcdDxe-full-disassembly-2026-12-29.asm.
+The Raw section binary itself is not currently present in the repository; the
+current touchpad/cmd-output.txt contains commands referencing it but does not
+preserve the requested 0x0E70 dump.

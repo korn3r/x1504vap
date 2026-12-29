@@ -5980,3 +5980,17 @@ The helpers used by 0x158A8/0x18758 are address-window translators and validator
 - The next GUID in the same hex dump is `3EF7500E-CF55-474F-8E7E-009E0EACECD2`, the separate protocol GUID that UsbRtSmm installs via SMM System Table slot `+0xA8`.
 - **Confirmed:** the incoming context protocol GUID is `2AD8E2D2-2E91-4CD1-95F5-E78FE5EBE316`; it is distinct from the protocol exported by UsbRtSmm.
 - **Unknown:** provider module, protocol semantic name, interface layout/contract, and whether the context's `+0x74A` buffer is populated by the provider or by another component.
+
+
+### UsbRtSmm incoming context protocol: firmware-wide GUID scan (2026-12-29)
+
+- User scanned all extracted `body.bin` files for EFI GUID bytes `D2 E2 D8 2A 91 2E D1 4C 95 F5 E7 8F E5 EB E3 16` (`2AD8E2D2-2E91-4CD1-95F5-E78FE5EBE316`). Result: 28 hits in 14 unique `body.bin` files.
+- Four distinct PE32 image-section candidates contain the GUID:
+  - `Bds/1 PE32 image section/body.bin`, raw offset `0x13EC0`.
+  - `SbDxe/1 PE32 image section/body.bin`, raw offset `0x23B0`.
+  - `Uhcd/1 PE32 image section/body.bin`, raw offset `0xEAB0`.
+  - `UsbRtDxe/1 PE32 image section/body.bin`, raw offset `0x1A250`.
+- `UsbRtDxe/0 DXE dependency section/body.bin` contains the GUID at offset `0x1`; `Uhcd/0 DXE dependency section/body.bin` contains it at offset `0x5`. These are dependency metadata, not evidence that either module installs the protocol.
+- `UsbRtSmm` itself contains the GUID in its PE image at offset `0x1D230` (RVA `0x1E030`) and its dependency section at offset `0x1`.
+- Main wrapper aggregate and nested child volume-image sections contain further copies. They are not treated as independent module hits until mapped back to embedded PE/TE images.
+- **Observed:** four other PE images contain the GUID bytes. **Unknown:** which are consumers, which (if any) installs it, and whether any occurrence is a live code reference. Next step is section-map/RVA analysis of each PE image and inspection of code references to the GUID data.

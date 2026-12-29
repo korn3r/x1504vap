@@ -4263,20 +4263,23 @@ Callback `0x5E0`:
 **Event-group consequence:** a signal delivered to EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10` can dispatch registered callbacks from multiple modules, including `WdtDxe`, the main ASUS wrapper, and `SaInitDxeFsp`. This establishes shared membership, not which event handle is signaled, when the group is signaled, or the order in which callbacks execute.
 
 
-### FSP-S HeciInitDxeFsp: indirect SignalEvent audit (2026-12-29)
+### FSP-S HeciInitDxeFsp: protocol-handle enumeration (2026-12-29)
 
-**Observed — a real Boot Services SignalEvent call exists in HeciInitDxeFsp.** The x64 image SHA-256 is `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0`; archived disassembly: `embedded-images/objects/e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0/disassembly.asm`.
+**Correction:** the earlier interpretation of the call at RVA `0x90A` as EFI `SignalEvent` was wrong. Boot Services slot `+0x98` is `HandleProtocol`, not `SignalEvent`. EFI `SignalEvent` is at slot `+0x68`.
 
-- Function RVA `0x8A8` calls Boot Services `LocateHandleBuffer` through slot `+0x138` at `0x8DD`, SearchType `2`, GUID pointer RVA `0x20E0`.
-- It iterates the returned handle array; at `0x906` it loads each handle into RCX and at `0x90A` calls Boot Services `SignalEvent` through slot `+0x98`.
-- The `LocateHandleBuffer` GUID pointer is RVA `0x20E0`. PE section mapping is required to translate this RVA: `.data` has virtual address `0x2080` and raw pointer `0x2060`, so RVA `0x20E0` maps to PE raw offset `0x2140` (and source `unc_data.bin` offset `0x2144`, because the carved PE starts at source offset 4). The bytes there are `B7 BF CC F4 E0 F6 FD 47 9D D4 10 A8 F1 50 C1 91`, decoding to `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` (SMM Base2 protocol GUID), not `5269C4D4-...`.
-- The helper is reached from ReadyToBoot callback `0x51C` (registered at `0x4AA` for ReadyToBoot EventGroup `7CE88FB3-4BD7-4679-87A8-A8D8DEE50D2B`). After signaling the located handles, it separately registers an event with GUID pointer RVA `0x2090`, callback `0x70C`, TPL 8, then closes that newly created event at `0x968`.
-- The other CreateEventEx calls at `0x50C` and `0x956` use GUID pointers `0x2120` and `0x2090`; none of the three audited registrations in this image uses the ASUS EventGroup.
+The x64 image SHA-256 is `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0`; archived disassembly: `embedded-images/objects/e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0/disassembly.asm`.
 
-**Conclusion:** HeciInitDxeFsp contains a confirmed SignalEvent path, but it does not establish signaling of the ASUS EventGroup. The handles are located using a different protocol GUID, and no handle provenance ties them to an event created with the ASUS EventGroup. The ASUS-group signal source remains **Unknown**.
+**Confirmed from the extracted PE:**
+- At RVA `0x8DD`, the code calls Boot Services slot `+0x138` (`LocateHandleBuffer`) with SearchType `2` (ByProtocol), GUID pointer RVA `0x20E0`, and output locations for handle count and handle array.
+- At RVA `0x90A`, it calls Boot Services slot `+0x98` (`HandleProtocol`) with each returned handle, the same GUID pointer RVA `0x20E0`, and an output pointer for the protocol interface.
+- If `HandleProtocol` succeeds, it loads the returned interface and calls its method at interface offset `+0x08` (RVA `0x919`).
+- The GUID bytes at RVA `0x20E0` are `0B 5C 9D CC 10 90 F1 45 99 3C 83 27 67 F1 67 77`, decoding to `CC9D5C0B-9010-45F1-993C-832767F16777`.
+- PE section mapping: `.data` has VMA/RVA `0x2060` and raw pointer `0x2060`; therefore RVA `0x20E0` maps to raw file offset `0x20E0`, not `0x2140`. The latter offset contains SMM Base2 GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` and was incorrectly selected in the previous analysis.
+- The helper is reached from ReadyToBoot callback `0x51C`. The subsequent CreateEventEx registrations at `0x4AA`, `0x50C`, and `0x956` use GUID pointers `0x2080`, `0x2120`, and `0x2090`; none is the ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
 
-**Next unresolved question:** identify the SMM Base2 protocol handle provider and determine why these handles are passed to `SignalEvent`. Do not equate this call with signaling ASUS EventGroup `2A571201-...`.
+**Conclusion:** this HeciInitDxeFsp path enumerates handles supporting protocol `CC9D5C0B-9010-45F1-993C-832767F16777`, obtains each protocol interface, and invokes its method at offset `+0x08`. It does **not** call `SignalEvent` at this callsite. The interface method's semantic identity and runtime effects remain unknown from this evidence. This path provides no evidence that HeciInitDxeFsp signals ASUS EventGroup `2A571201-...`.
 
+**Audit consequence:** remove HeciInitDxeFsp from the list of confirmed `SignalEvent` callers. The source of signaling for ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10` remains **Unknown**.
 
 ### Negative corpus scan for HeciInitDxeFsp handle-search GUID (2026-12-29)
 
@@ -4291,19 +4294,9 @@ The command completed without printing any matches.
 **Next step:** compare the exact HeciInitDxeFsp source payload and carved `image.bin` against the extracted `body.bin` path, then broaden the GUID scan to all files (not only `body.bin`) if necessary. Do not infer protocol absence from this scan.
 
 
-### Correction: HeciInitDxeFsp SignalEvent handle-search GUID (2026-12-29)
+### Correction: HeciInitDxeFsp GUID/RVA mapping (superseded by protocol-handle audit)
 
-The prior entry misidentified the GUID at RVA `0x20E0` as `5269C4D4-A2DB-48A8-9EEA-8A3F6F0A3134`. That identification was incorrect.
+The earlier correction correctly identified the GUID at RVA `0x20E0) as `CC9D5C0B-9010-45F1-993C-832767F16777` only after applying the PE section mapping. Its intervening identification as SMM Base2 was based on incorrectly treating raw offset `0x2140` as the raw location of RVA `0x20E0`. The definitive mapping is documented in the preceding section: RVA `0x20E0` maps to raw offset `0x20E0` in this image.
 
-**Confirmed from the extracted source and archived PE:**
-- The source `1 Compressed section/unc_data.bin` is 9750 bytes. The carved PE begins at source offset 4.
-- The PE `body.bin` is 9696 bytes and SHA-256 `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0`, identical to the archived object.
-- The PE .data section has raw pointer `0x2060`; RVA `0x20E0` maps to raw file offset `0x2140`. The same bytes occur at source `unc_data.bin` offset `0x2144`.
-- At both mapped locations the 16 bytes are `B7 BF CC F4 E0 F6 FD 47 9D D4 10 A8 F1 50 C1 91`, i.e. `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` (SMM Base2 protocol GUID).
-- The exact byte sequence for `5269C4D4-A2DB-48A8-9EEA-8A3F6F0A3134` is absent from both this `unc_data.bin` and its matching PE `body.bin`.
+The earlier `SignalEvent` interpretation was also wrong: Boot Services slot `+0x98` is `HandleProtocol`; `SignalEvent` is slot `+0x68`. The current conclusion is protocol-handle enumeration and interface-method invocation, not event signaling.
 
-**Corrected interpretation:** HeciInitDxeFsp calls `LocateHandleBuffer` with SearchType `2` (ByProtocol) and the SMM Base2 protocol GUID at RVA `0x20E0`. It then iterates the returned handles and passes each value to Boot Services `SignalEvent` at RVA `0x90A`.
-
-**Important unresolved semantic issue:** `LocateHandleBuffer(ByProtocol, SMM Base2 GUID, ...)` returns handles supporting the SMM Base2 protocol, whereas `SignalEvent` expects an EFI event handle. The static disassembly shows this exact argument flow, but does not explain why those handle values are valid event handles or whether the call succeeds at runtime. Do not reinterpret the call as signaling ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`; the target EventGroup remains unproven as the source of this signal.
-
-The earlier negative scan of extracted files for `5269C4D4-...` is consistent with the corrected mapping. The archived PE did not contain that GUID; the prior claim that it did was a raw-offset/RVA interpretation error.

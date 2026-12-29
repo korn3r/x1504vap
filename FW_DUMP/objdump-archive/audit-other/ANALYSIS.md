@@ -2363,3 +2363,33 @@ This corroborates the method-offset interpretation already documented for the He
 Direct relative-call searches for targets 0x520 and 0x614 produced no matches. This is only a negative result for direct relative CALL instructions; it does not rule out indirect invocation, callback registration, or entry through an installed protocol. The output routine's registration/call chain remains to be reconstructed.
 
 **Evidence status:** EFI_FILE_INFO_ID at 0x3940 is Confirmed by GUID bytes. The 0x908 use of custom protocol methods +0x40 and +0x00 is Confirmed by disassembly. The exact role of EFI_FILE_INFO_ID in this module and the indirect invocation paths for 0x520/0x614 remain Unknown.
+
+
+#### PlatformServiceRecord public protocol interface and method dispatch — 2026-12-29
+
+The dump of image offset 0x3990 resolves the interface installed by the module's initializer at 0x394.
+
+**Installed protocol**
+- GUID bytes at 0x3850: `AE 18 F3 AD EC 99 8C 46 AA 80 E9 1F 5E A0 2A E0`.
+- Decoded EFI_GUID: `ADF318AE-99EC-468C-AA80-E91F5EA02AE0`.
+- Initializer 0x394 passes this GUID as the protocol GUID and pointer 0x3990 as the interface to Boot Services `InstallMultipleProtocolInterfaces` (+0x148). The interface is installed only after the initializer's preceding checks succeed (record lookup and the record flag test at [record+0x24] bit 5, followed by the helper call using GUID at 0x3890).
+
+**Interface layout at 0x3990**
+The first four qwords are:
+- `+0x00 = 1`
+- `+0x08 = 0x520`
+- `+0x10 = 0x614`
+- `+0x18 = 0x908`
+
+This directly establishes a revision-like first field and three function pointers. The functions therefore are callable through the installed `ADF318AE-99EC-468C-AA80-E91F5EA02AE0` protocol interface:
+- `+0x08 -> 0x520`: fixed-size payload retrieval/cache routine (size must be 0x1884).
+- `+0x10 -> 0x614`: filesystem export routine; RDX supplies the reference device path used to select the volume.
+- `+0x18 -> 0x908`: HECI-backed state/query routine using custom HECI protocol `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+**Confirmed:** 0x520 and 0x614 are not orphaned functions; they are entries in the installed PSR protocol interface. The direct relative-call search was therefore insufficient to identify their public invocation path.
+
+**Filesystem selection correction:** GUID bytes at 0x3940 decode to `964E5B21-6459-11D2-8E39-00A0C969723B`, the standard `EFI_BLOCK_IO_PROTOCOL_GUID`, not EFI_FILE_INFO_ID. The call through Boot Services slot +0xB8 at 0x776 is `LocateDevicePath` with this Block I/O GUID, a pointer to the candidate device path, and an output handle. The code compares the returned remaining-path pointer with the original input path pointer in R14; on match it selects the corresponding handle, then obtains `EFI_SIMPLE_FILE_SYSTEM_PROTOCOL` on that handle and opens the volume. This clarifies that the input path selects a Block I/O device/handle which is then used for filesystem access.
+
+**Status correction:** function 0x520's timeout / invalid-register / payload-fetch failure branch returns `EFI_UNSUPPORTED` (`0x800000000000000F`), not EFI_NOT_FOUND. Invalid caller pointer/size returns EFI_INVALID_PARAMETER; allocation failure returns EFI_OUT_OF_RESOURCES.
+
+The standard Block I/O GUID identification is corroborated by the UEFI specification and EFI Shell GUID listing (Block I/O = 964E5B21-6459-11D2-8E39-00A0C969723B; Simple File System = 964E5B22-6459-11D2-8E39-00A0C969723B).

@@ -1156,3 +1156,14 @@ Thus the HOB does include selectors `0x1230–0x1233`. CmosDxe imports the compl
 **Correction / withdrawn:** the previous interpretation that object `+0x74=6`, that the HOB copied only six descriptors, and that CmosDxe's `0x1230–0x1233` calls necessarily returned `EFI_UNSUPPORTED` is withdrawn. The value 6 belongs to the separate +0x82/+0x86 table pair.
 
 Evidence: CmosPei constructor `0xFFCF25F8–0xFFCF2613`, HOB copy `0xFFCF244B–0xFFCF24C7`; CmosDxe HOB parser RVA `0x636–0x6F6`, descriptor lookup methods RVA `0x143C` and `0x1A4C`.
+
+### Ordering correction — S3Pei is a deferred second SMM Access provider (2026-12-30)
+
+The earlier S3Pei classification is superseded by the full callback trace:
+- S3Pei registers NotifyPpi for FspSiliconInitDonePpi (4EB6E09C-D256-4E1E-B50A-874BD284B3DE), callback 0xFFCB415A.
+- FspsWrapperPeim registers NotifyPpi for EFI_PEI_END_OF_PEI_PHASE_PPI_GUID (605EA650-C65C-42E1-BA80-91A52AB618C6); callback 0x43D installs FspSiliconInitDonePpi.
+- Consequently S3Pei's SMM Access PPI publication is deferred until the End-of-PEI notification chain. FspWrapperPeim installs its own SMM Access PPI directly during its PEIM entrypoint (constructor call 0x48C, InstallPpi call 0x2EA8).
+- Strong inference: if FspWrapperPeim is dispatched and its InstallPpi succeeds, it is the first SMM Access instance and NvmeUnlockPei LocatePpi(Instance=0) selects it. If that provider is skipped/fails, S3Pei can become the first instance at End of PEI.
+- File order indexes are not global dispatch order; DEPEX/APRIORI and FV exposure order still matter. Runtime selection on a specific boot remains unobserved.
+
+See touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md for addresses, image hashes, and the complete call chain.

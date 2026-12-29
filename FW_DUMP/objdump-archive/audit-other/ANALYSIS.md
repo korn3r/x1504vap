@@ -4554,23 +4554,29 @@ The full disassembly has one direct RIP-relative reference to the target GUID da
 This is a **confirmed code reference** to the target GUID and an indirect call carrying the GUID pointer plus an event-handle output pointer. It is not yet safe to label the call as UEFI `CreateEventEx`: the call target is an object method at offset `+0xE0), not yet identified as the standard Boot Services table, and the argument registers do not match the standard `CreateEventEx` signature. The object at global RVA `0x2118`, its initialization, and the method contract must be identified before classifying this as EventGroup registration. No target-group SignalEvent call is established.
 
 
-### AMTLockUsbKBD: trace of the target-GUID registration wrapper (2026-12-29)
+### AMTLockUsbKBD: Base2 acquisition and SMM event-group registration path (2026-12-29)
 
-The complete dump touchpad/amtlockusbkbd-full-analysis-2026-12-29.txt permits a stronger but still bounded interpretation of the call path.
+Full dump: `touchpad/amtlockusbkbd-full-analysis-2026-12-29.txt`. Source PE SHA-256: `7a4e180f...` (see dump header for full digest).
 
-- At 0x12B8, the image reads SystemTable->BootServices from [RDX+0x60] and saves the Boot Services table pointer at global RVA 0x2128.
-- At 0x14A6–0x14B6, it calls Boot Services slot +0x140 (UEFI LocateProtocol) with GUID at RVA 0x2070, outputting an interface pointer to a stack slot.
-- At 0x14C1–0x14D0, it calls method +0x08 on that located interface, passing the address of global RVA 0x2118 as the second argument. The global is initially zero in the image's .data; this call is the observed producer of the pointer later loaded from 0x2118.
-- At 0x1566–0x1580, it loads the resulting pointer from global 0x2118, passes callback RVA 0x1454 in RCX, the target ASUS EventGroup GUID at RVA 0x2010 in RDX, and a stack event-handle output pointer in R8, then invokes object method +0xE0.
+- At 0x12C4, the image reads `SystemTable->BootServices` from `[RDX+0x60]` and saves the pointer at global RVA 0x2128.
+- At 0x12D4–0x1300, it calls Boot Services `LocateProtocol` (slot +0x140) with GUID RVA 0x2070, then calls the returned interface's method +0x08 with output pointer RVA 0x2130. The GUID bytes at 0x2070 decode to `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`, the standard `EFI_SMM_BASE2_PROTOCOL`; method +0x08 is consistent with `GetSmstLocation`.
+- At 0x14A6–0x14D0, the module repeats the Base2 lookup and +0x08 call, writing the returned SMM System Table pointer to global RVA 0x2118. This pointer is later used as the base for SMM service-table calls.
+- At 0x14EA–0x14F1, it performs a separate Boot Services `LocateProtocol` using GUID RVA 0x2060 (`45DE9920-CD54-446A-A03C-22E6FBB451E4`), not SMM Base2.
+- At 0x1551–0x1558, it calls through `[SMST+0xD0]` with GUID RVA 0x2030 (`3EF7500E-CF55-474F-8E7E-009E0EACECD2`), RDX=0, and output pointer RVA 0x2110. The call shape is consistent with a protocol lookup, but the exact SMM table method identity and protocol semantics should remain provisional until independently verified.
+- At 0x1566–0x1580, it loads the SMST pointer from global 0x2118 and calls method +0xE0 with callback RVA 0x1454 in RCX, ASUS EventGroup GUID RVA 0x2010 in RDX, and a stack event-handle output pointer in R8.
 
-Thus **confirmed**: AMTLockUsbKBD locates a protocol identified by GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191, calls its method +0x08 to obtain/populate a service object pointer, and calls that object's method +0xE0 with the target EventGroup GUID, a callback, and an event-handle output pointer. This is strong evidence of an event-registration API using the target group, but the service object's method contract is not identified from this image alone. Do not equate method +0xE0 with UEFI CreateEventEx without identifying the protocol/interface implementation.
+**Confirmed:** AMTLockUsbKBD obtains the SMM System Table through the standard SMM Base2 protocol, then invokes an SMM table method at +0xE0 with the ASUS EventGroup GUID, callback, and output slot. **Not confirmed:** the semantic name/signature of SMST slot +0xE0, whether this is equivalent to any standard event API, whether the registration succeeds at runtime, or which component signals the resulting handle. Do not label it UEFI `CreateEventEx` without identifying the method.
 
-Callback RVA 0x1454 checks global RVA 0x2110; if non-null, it loads a callback pointer from [[0x2110] + 0x08] + 0x88 and invokes it with a pointer to a local context buffer. This shows a callback-forwarding path, but does not identify the upstream notifier or establish which component signals the event.
+Callback RVA 0x1454 checks global RVA 0x2110; if non-null, it loads a callback pointer from `[[0x2110]+0x08]+0x88` and invokes it with a pointer to a local context buffer. This is a callback-forwarding path; it does not identify the upstream notifier or establish the signal source.
 
-The complete .data dump shows GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191 at RVA 0x2070, and the target EventGroup GUID at 0x2010. The GUID at RVA 0x2060 is 45DE9920-CD54-446A-A03C-22E6FBB451E4; GUID at 0x2080 is C2702B74-800C-4131-8746-8FB5B89CE4AC. Their semantic identities remain unverified here.
+Relevant GUID data:
+- RVA 0x2010: ASUS EventGroup `2A571201-4966-47F6-8B86-F31E41F32F10`.
+- RVA 0x2030: `3EF7500E-CF55-474F-8E7E-009E0EACECD2`; semantic identity unknown.
+- RVA 0x2060: `45DE9920-CD54-446A-A03C-22E6FBB451E4`; semantic identity not established here.
+- RVA 0x2070: standard `EFI_SMM_BASE2_PROTOCOL` GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`.
+- RVA 0x2080: `C2702B74-800C-4131-8746-8FB5B89CE4AC` (`EFI_SMM_ACCESS2_PROTOCOL`).
 
-**Not established:** implementation/provider of the protocol at 0x2070; exact semantics of method +0x08 and service method +0xE0; whether registration succeeds at runtime; any SignalEvent caller for the returned handle; or whether this path participates in the touchpad toggle. The GUID reference is an event-registration candidate, not evidence of the event's signal source.
-
+**Not established:** the provider of the protocol at RVA 0x2030; the semantic identity of SMST slot +0xE0; the event-handle signal source; or whether this path participates in the touchpad toggle.
 
 ### Protocol GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191: all-body.bin scan (2026-12-29)
 

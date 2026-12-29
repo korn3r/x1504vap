@@ -6173,3 +6173,27 @@ This directly explains the relationship in callback 0x26CC:
 **Confirmed:** Uhcd itself installs protocol GUID 183E7452-B698-A245-A2AC-D7CD0E8BA2BC at RVA 0x6031. The callback at 0x26CC later enumerates handles carrying that same protocol and attempts to disconnect each controller handle.
 
 **Not established:** whether the protocol is installed successfully at runtime; the semantic name/layout of the interface at [RBP-0x10]+0x70; whether DisconnectController succeeds for each handle; and which external component signals the ASUS EventGroup. The new finding makes the callback's teardown target an Uhcd-installed protocol handle, but does not identify the EventGroup signalling source.
+
+
+### Uhcd paired protocol lifecycle for GUIDs at 0xE9F0 and 0xEA70 (2026-12-29)
+
+Further cross-reference of the full Uhcd image shows that the protocol GUID at RVA 0xEA70 is one of two interfaces installed on the same handle by the routine at RVA 0x5CEC.
+
+Installation path:
+- The routine allocates a 0x108-byte pool object through Boot Services AllocatePool (+0x40), with pool type 4.
+- It initializes the object with a set of function pointers and metadata, including fields at +0x68/+0x6A and interface method pointers through +0xD0.
+- At RVA 0x5EF3 it loads GUID address RVA 0xE9F0 into RDX and prepares the first interface pointer (base object) in R9.
+- At RVA 0x600E it calls InstallProtocolInterface (+0x80) with RCX=&local handle and R9=base object.
+- At RVA 0x6018 it loads GUID address RVA 0xEA70; at 0x6031 it calls InstallProtocolInterface again using the same handle pointer, R8=0, and R9=base object +0x70.
+- Raw GUID bytes at RVA 0xE9F0: `92 08 F5 A0 1A 53 49 97 D8 56 2F 8A 73 B5 19 B3`; decoded as `A0F50892-531A-9749-D856-2F8A73B519B3`.
+- GUID at RVA 0xEA70 remains `183E7452-B698-A245-A2AC-D7CD0E8BA2BC`.
+
+Paired teardown path:
+- Routine at RVA 0x2310 first calls OpenProtocol (+0x118) for GUID RVA 0xE9F0, then OpenProtocol for GUID RVA 0xEA70, using the same controller handle.
+- It then calls UninstallMultipleProtocolInterfaces (+0x150) with the controller handle and both GUID/interface pairs. The argument setup includes GUID E9F0 and GUID EA70, plus their corresponding interface pointers.
+- This is consistent with the two interfaces being a paired per-controller protocol installation owned by Uhcd.
+- The EventGroup callback at 0x26CC uses LocateHandleBuffer(ByProtocol) for the second GUID EA70, then attempts DisconnectController on each matching handle. The paired-protocol teardown routine at 0x2310 is a separate path and should not be conflated with the callback's direct DisconnectController loop.
+
+**Confirmed:** Uhcd installs two protocols on one handle: GUID A0F50892-531A-9749-D856-2F8A73B519B3 with the base object, and GUID 183E7452-B698-A245-A2AC-D7CD0E8BA2BC with the interface at base+0x70. Uhcd has a separate paired uninstallation path for these two protocols. The ASUS EventGroup callback enumerates handles carrying the second GUID and attempts to disconnect their controllers.
+
+**Not established:** semantic names of either GUID; whether the interface at base+0x70 is a USB host-controller protocol, child-controller protocol, or private per-controller interface; whether installation/uninstallation succeeds at runtime; and whether callback-triggered DisconnectController causes the paired uninstall path to run.

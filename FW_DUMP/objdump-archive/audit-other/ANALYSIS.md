@@ -4563,16 +4563,16 @@ The complete dump touchpad/amtlockusbkbd-full-analysis-2026-12-29.txt permits a 
 - At 0x14C1–0x14D0, it calls method +0x08 on that located interface, passing the address of global RVA 0x2118 as the second argument. The global is initially zero in the image's .data; this call is the observed producer of the pointer later loaded from 0x2118.
 - At 0x1566–0x1580, it loads the resulting pointer from global 0x2118, passes callback RVA 0x1454 in RCX, the target ASUS EventGroup GUID at RVA 0x2010 in RDX, and a stack event-handle output pointer in R8, then invokes object method +0xE0.
 
-Thus **confirmed**: AMTLockUsbKBD locates a protocol identified by GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191, calls its method +0x08 to obtain/populate a service object pointer, and calls that object's method +0xE0 with the target EventGroup GUID, a callback, and an event-handle output pointer. This is strong evidence of an event-registration API using the target group, but the service object's method contract is not identified from this image alone. Do not equate method +0xE0 with UEFI CreateEventEx without identifying the protocol/interface implementation.
+Thus **confirmed**: AMTLockUsbKBD locates a protocol identified by GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191, calls its method +0x08 to obtain/populate a service object pointer, and calls that object's method +0xE0 with the target EventGroup GUID, a callback, and an event-handle output pointer. This is strong evidence of an event-registration API using the target group, but the service object's method contract is not identified from this image alone. Do not equate method +0xE0 with UEFI CreateEventEx without identifying the protocol/interface implementation.
 
 Callback RVA 0x1454 checks global RVA 0x2110; if non-null, it loads a callback pointer from [[0x2110] + 0x08] + 0x88 and invokes it with a pointer to a local context buffer. This shows a callback-forwarding path, but does not identify the upstream notifier or establish which component signals the event.
 
-The complete .data dump shows GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191 at RVA 0x2070, and the target EventGroup GUID at 0x2010. The GUID at RVA 0x2060 is 45DE9920-CD54-446A-A03C-22E6FBB451E4; GUID at 0x2080 is C2702B74-800C-4131-8746-8FB5B89CE4AC. Their semantic identities remain unverified here.
+The complete .data dump shows GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191 at RVA 0x2070, and the target EventGroup GUID at 0x2010. The GUID at RVA 0x2060 is 45DE9920-CD54-446A-A03C-22E6FBB451E4; GUID at 0x2080 is C2702B74-800C-4131-8746-8FB5B89CE4AC. Their semantic identities remain unverified here.
 
 **Not established:** implementation/provider of the protocol at 0x2070; exact semantics of method +0x08 and service method +0xE0; whether registration succeeds at runtime; any SignalEvent caller for the returned handle; or whether this path participates in the touchpad toggle. The GUID reference is an event-registration candidate, not evidence of the event's signal source.
 
 
-### Protocol GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191: all-body.bin scan (2026-12-29)
+### Protocol GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191: all-body.bin scan (2026-12-29)
 
 A recursive byte scan of every extracted file named body.bin was uploaded as touchpad/cmd-output.txt (commit content SHA 6ec40c8dc998e853db3a991def8827ff13ef0a07). The scan reports 949 hit lines overall; filtering to PE32/TE image-section body.bin paths yields 177 hit lines across 130 unique extracted image paths. This broad set includes duplicate representations/sections and does not by itself identify protocol installation or implementation.
 
@@ -4627,7 +4627,7 @@ Full disassemblies were added under `touchpad/f4ccbfb7-wrapper-analysis-2026-12-
 - The call at 0x1318 is a separate lookup using GUID RVA 0x30B0, not F4CCBFB7; the returned interface is called through method +0x18 at 0x1333.
 - Thus both F4CCBFB7 occurrences are genuine consumer-side `LocateProtocol` inputs. Neither is evidence of protocol installation/provider status.
 
-**Conclusion:** neither ModuleToInt wrapper is currently confirmed as the installer/provider of protocol F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191. Both provide further examples of firmware components locating and consuming this protocol. The provider and the implementation of the AMTLockUsbKBD service object's method +0xE0 remain unidentified.
+**Conclusion:** neither ModuleToInt wrapper is currently confirmed as the installer/provider of protocol F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191. Both provide further examples of firmware components locating and consuming this protocol. The provider and the implementation of the AMTLockUsbKBD service object's method +0xE0 remain unidentified.
 
 Next candidate: inspect AsusSmmService (raw hits 0x1480 and 0x14E8), checking section mapping, direct code references, and InstallProtocolInterface / InstallMultipleProtocolInterfaces callsites before assigning provider status.
 
@@ -4635,7 +4635,7 @@ Next candidate: inspect AsusSmmService (raw hits 0x1480 and 0x14E8), checking se
 
 ### AsusSmmService: both F4CCBFB7 occurrences are used as lookup GUIDs (2026-12-29)
 
-Full dump: `touchpad/asussmmservice-f4ccbfb7-analysis-2026-12-29.txt`. Source PE SHA-256: `c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9`. The PE32+ `.data` section has RVA 0x2000 and raw offset 0x1400, so raw offsets 0x1480 and 0x14E8 map to RVAs 0x2080 and 0x20E8 respectively. Both contain the exact F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191 GUID.
+Full dump: `touchpad/asussmmservice-f4ccbfb7-analysis-2026-12-29.txt`. Source PE SHA-256: `c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9`. The PE32+ `.data` section has RVA 0x2000 and raw offset 0x1400, so raw offsets 0x1480 and 0x14E8 map to RVAs 0x2080 and 0x20E8 respectively. Both contain the exact F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191 GUID.
 
 - RVA 0x2080 is passed as the GUID argument to a Boot Services `LocateProtocol` call at 0x13EB (service slot +0x140), and again at 0x1534.
 - RVA 0x20E8 is passed at 0x181A to an indirect call through `[R9+0x140]`. The base object differs from the Boot Services pointer used in the earlier calls; classify only as an interface/service method at offset +0x140 until its base object is identified.
@@ -4648,7 +4648,7 @@ Next candidate: inspect SmmWifiToolDriver (raw hit 0x3EC60) with section mapping
 
 ### SmmWifiToolDriver: F4CCBFB7 lookup through SMM service table (2026-12-29)
 
-Full disassembly: `touchpad/smmwifitooldriver-f4ccbfb7-analysis-2026-12-29.txt`. Source PE SHA-256: `7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1`. The PE32+ `.data` section has RVA 0x40000 and raw offset 0x3EC00; raw GUID hit 0x3EC60 therefore maps to RVA 0x40060. It contains exact GUID F4CCBFB7-E0F6-47FD-9DD4-10A8F150C191.
+Full disassembly: `touchpad/smmwifitooldriver-f4ccbfb7-analysis-2026-12-29.txt`. Source PE SHA-256: `7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1`. The PE32+ `.data` section has RVA 0x40000 and raw offset 0x3EC00; raw GUID hit 0x3EC60 therefore maps to RVA 0x40060. It contains exact GUID F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191.
 
 At 0x1478, code loads an object pointer from [RDX+0x60] into RAX and saves it at global 0x60618. At 0x149A it loads the GUID address 0x40060 into RCX, clears EDX, and calls [RAX+0x140] at 0x14A1. The returned interface is then called through method +0x08 at 0x14B5. The same initialization sequence looks up another GUID at RVA 0x40070 through the same +0x140 slot at 0x14CC and calls interface method +0x18 at 0x14E4.
 
@@ -4663,3 +4663,14 @@ The F4CCBFB7 provider remains unidentified. Continue only with candidates where 
 **Additional negative check — SMM wrapper's own install call:** the provider-candidate scan reports one SMM `InstallProtocolInterface` call in AsusModuleToIntSmmWrapper at 0x1671 (`[RAX+0xA8]`). Its arguments are prepared immediately beforehand: RCX = stack handle-output pointer (`RSP+0x58`), RDX = GUID RVA 0x3080, R8 = 0, R9 = interface pointer RVA 0x4480. RVA 0x3080 is a different GUID (`F09D3C47-D84F-46A2-BD34-719997D8D173`), not F4CCBFB7. This wrapper does install a separate protocol, but the observed install call does not install F4CCBFB7.
 
 **Additional negative check — AsusSmmService:** its SMM `InstallProtocolInterface` call at 0x1924 likewise uses GUID RVA 0x2000 (RDX is loaded with 0x2000 at 0x190F), not either F4CCBFB7 lookup GUID at RVAs 0x2080/0x20E8. Thus the generic install-call hits in the provider scan do not make either module the F4CCBFB7 provider.
+
+
+### GUID identity correction: F4CCBFB7 is EFI_SMM_BASE2_PROTOCOL (2026-12-29)
+
+The GUID byte sequence `B7 BF CC F4 E0 F6 FD 47 9D D4 10 A8 F1 50 C1 91` decodes to `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`, the standard `EFI_SMM_BASE2_PROTOCOL` GUID. Earlier sections in this file used the incorrect textual Data2 field `E0F6`; all such instances have been corrected to `F6E0`.
+
+This changes the interpretation of the candidate exercise: PegaSmiDxe, AsusModuleToIntDxeWrapper, AsusModuleToIntSmmWrapper, AsusSmmService and SmmWifiToolDriver are consumers of the standard SMM Base2 protocol, not consumers of a private ASUS protocol. Their `LocateProtocol` calls are expected SMM-awareness / SMST-acquisition patterns. Do not describe this as an unidentified ASUS service protocol.
+
+The SMM wrapper's `InstallProtocolInterface` at 0x1671 installs the different GUID at RVA 0x3080 (`F09D3C47-D84F-46A2-BD34-719997D8D173`), not SMM Base2. AsusSmmService's install call at 0x1924 installs the different GUID at RVA 0x2000, not SMM Base2. Neither is the provider based on those install callsites.
+
+**Revised direction:** stop treating EFI_SMM_BASE2 as an ASUS-private provider hunt. For the EventGroup investigation, trace the standard Base2 interface's `InSmm` / `GetSmstLocation` results and the subsequent SMM service/protocol calls, keeping those separate from the ASUS EventGroup registration API.

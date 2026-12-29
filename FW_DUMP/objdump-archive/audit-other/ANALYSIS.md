@@ -8438,3 +8438,28 @@ The same function also looks up existing instances of this GUID before replaceme
 - **Confirmed:** DxeCore contains the target GUID; `0xFC0C` searches GUID Extension HOBs by the supplied GUID; code at `0x14A61–0x14A94` writes Type 4, HOB Length, and the target GUID into a new HOB header; code at `0x14AA1–0x14AAD` copies caller-supplied payload bytes to HOB `+0x18`.
 - **Strongly inferred:** this is a generic or semi-generic GUID-HOB replacement/construction routine, equivalent in behavior to a BuildGuidHob-style operation for the supplied GUID.
 - **Unknown:** caller identity, payload schema, exact semantics of Type `0xFFFE`, and runtime execution on this machine.
+
+
+### DxeCore callback data and runtime HOB-list globals — 2026-12-29
+
+The user's dump of DxeCore PE32 (SHA-256 unchanged: `1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b`) shows:
+
+- At raw/RVA `0x16F60`, the first QWORD is `0x14894`; the following seven QWORDs are zero in the on-disk image.
+- The disassembly at `0x14E6–0x1511` loads function address `0x14894`, initializes RBX to zero, invokes it through an indirect call, then advances RBX by R12 and walks the pointer array at `0x16F60` until a NULL entry. The static table alone therefore does not prove that eight callbacks are registered or executed. The function `0x14894` is definitely invoked by this path; the exact relationship between its direct first invocation and table slot zero should be treated cautiously until R12 and the full dispatch setup are completely resolved.
+- The globals dumped at `0x17B40–0x17BBF` are all zero in the file. They are runtime state, not evidence that the HOB list and service pointers remain NULL: at `0xBF4`, DxeCore stores incoming RCX into global `0x17B40`; initialization code also populates globals `0x17B48` and `0x17B60` (e.g. `0xE9A`, `0xFCF`). These globals are expected to be zero in the raw image before initialization.
+
+**Callback `0x14894` behavior:**
+- At `0x148AD–0x148C9`, it loads the runtime HOB-list pointer from `0x17B40`, passes the GUID at `0x16F00` to HOB-list search helper `0xFC0C`, and, if found, reads byte `HOB+0x90`. If not found, it tests DWORD `[HOB-list+0x0C]` against `0x20` and may use that as the enabling condition.
+- It then calls helper `0x14508` and derives an input structure/payload. The detailed semantics of that source structure are not yet established.
+- It searches for an existing HOB named `EA296D92-0B69-423C-8C28-33B4E0A91268` at `0x149A2–0x149AE`; if found, it writes Type `0xFFFE` to the old HOB's Type field.
+- It obtains a new HOB buffer through the service call at `[0x17C88+0x160]` (`0x149B3–0x149C4`), then writes a new GUID Extension HOB header at `0x14A5D–0x14A75`: clears reserved DWORD, sets Type `4`, sets the computed HOB length, and initializes the trailing end marker.
+- It copies GUID `EA296D92-0B69-423C-8C28-33B4E0A91268` to HOB `+0x8` via service call `[0x17C88+0x160]` at `0x14A7C–0x14A94`.
+- It copies caller-supplied payload bytes to HOB `+0x18` via the same service slot at `0x14A9A–0x14AAD`; the size is DWORD `[r15+0x14]` and source pointer is the local payload pointer `[rbp+0x48]`.
+- It subsequently updates the HOB-list state and calls the service at `[0x17C88+0x168]` (`0x14AC1–0x14AD1`).
+
+**Additional source-HOB GUID:** raw/RVA `0x16F00` contains bytes `fe 29 9f 60 a7 8f 77 4c a6 f8 18 6f 7e 74 e8 03`, which decode to `609F29FE-8FA7-4C77-A6F8-186F7E74E803`. Callback `0x14894` searches for a GUID Extension HOB with this Name GUID before deciding whether to produce/replace the target PCD HOB. Its producer and payload meaning remain unknown.
+
+**Evidence assessment:**
+- **Confirmed:** callback `0x14894` searches for source HOB GUID `609F29FE-8FA7-4C77-A6F8-186F7E74E803`; it has a code path that replaces/creates a Type-4 GUID Extension HOB named `EA296D92-0B69-423C-8C28-33B4E0A91268`; it copies a caller-supplied payload into the new HOB.
+- **Confirmed:** `0x17B40` is populated from incoming RCX at `0xBF4`, and `0x17B48`/`0x17B60` are initialized during runtime setup. Their zero bytes in the file dump are expected pre-initialization state.
+- **Unknown:** semantic identity/layout of source HOB `609F29FE-...`; source payload schema and caller; runtime branch taken on this machine; whether the static callback pointer array is modified later.

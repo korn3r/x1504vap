@@ -6054,3 +6054,24 @@ Important correction to the preceding interpretation:
 **Confirmed:** 0x103B8 is populated from the return value of 0x9594 using argument 0x92F (in both observed initialization branches); 0x103D0 exposes it as interface field +0.
 
 **Unknown:** semantic identity of the service object at 0x10448, method +0x28, helper 0x9594's full alternate path, allocation/ownership semantics, and the structure represented by the returned pointer.
+
+
+### Correction: complete Uhcd helper 0x9594 alternate path (2026-12-29)
+
+The additional disassembly at RVA 0x9630–0x968B completes the previously missing branch and return logic of helper 0x9594.
+
+- When global byte RVA 0xED40 is nonzero, the service method +0x28 path described above returns a base pointer in the output slot. The helper stores that pointer in global RVA 0x104A8. If the rounded page count is nonzero, it zeroes the corresponding page-multiple byte length. It then records:
+  - global RVA 0x104B0 = returned base pointer;
+  - global RVA 0x104B8 = base + requested page-multiple length - 1.
+- When 0xED40 is zero:
+  - R8 is loaded from global RVA 0x104A8 (the current allocation cursor).
+  - ECX is loaded from the low 16 bits of the original DX argument. The cursor is divided by this value; the remainder is used to round the cursor upward to the next multiple. If already aligned, the cursor is unchanged.
+  - Candidate end is aligned_cursor + original EBX request size.
+  - Candidate end is compared against global RVA 0x104B8. The cursor global 0x104A8 is advanced to candidate end.
+  - The return value is the aligned cursor if candidate end does not exceed the stored upper bound; otherwise zero.
+- Thus the disabled branch is a bounded aligned bump allocator over a previously established range. The enabled branch obtains a range through an indirect service method and records its bounds.
+- The second argument is a required nonzero alignment in the disabled branch; the inspected callers and initialization state must be checked before assigning semantics to its exact units/contract.
+
+**Confirmed:** 0x9594 has two allocation paths selected by 0xED40: indirect service-mediated range acquisition and bounded aligned cursor allocation. Globals 0x104A8 and 0x104B8 are used as cursor and upper bound in the latter path; 0x104B0 records the base returned by the former path.
+
+**Unknown:** semantic identity of the interface at 0x10448 and its method +0x28; whether the indirect method allocates physical pages or performs another range-acquisition operation; initialization/provenance of 0xED40 and 0x104B8 before the disabled branch; and the ownership/type of the ranges returned to UsbRtSmm through Uhcd's interface.

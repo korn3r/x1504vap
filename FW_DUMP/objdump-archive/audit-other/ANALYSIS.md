@@ -4556,7 +4556,7 @@ This is a **confirmed code reference** to the target GUID and an indirect call c
 
 ### AMTLockUsbKBD: Base2 acquisition and SMM event-group registration path (2026-12-29)
 
-Full dump: `touchpad/amtlockusbkbd-full-analysis-2026-12-29.txt`. Source PE SHA-256: `7a4e180f...` (see dump header for full digest).
+Full dump: `touchpad/amtlockusbkbd-full-analysis-2026-12-29.txt`. Source PE SHA-256: `7a4e180fd914512c9a39419963754fae5d1d0436530128c7e441f3319c952de5`.
 
 - At 0x12C4, the image reads `SystemTable->BootServices` from `[RDX+0x60]` and saves the pointer at global RVA 0x2128.
 - At 0x12D4–0x1300, it calls Boot Services `LocateProtocol` (slot +0x140) with GUID RVA 0x2070, then calls the returned interface's method +0x08 with output pointer RVA 0x2130. The GUID bytes at 0x2070 decode to `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`, the standard `EFI_SMM_BASE2_PROTOCOL`; method +0x08 is consistent with `GetSmstLocation`.

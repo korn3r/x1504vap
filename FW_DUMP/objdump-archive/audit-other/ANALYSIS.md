@@ -8595,3 +8595,22 @@ Other observed PcdPeim behavior in this path:
 - **Unknown:** exact service-table slot mapping, whether PcdPeim contains an InstallPpi path elsewhere, and which PEIM actually installs the PCD PPI in this firmware.
 
 Next provider target remains the small `FspPcdInit` image and the PEI core/FSP PCD initialization path; its GUID match alone is not enough to assign installation responsibility. The provider search must identify an actual InstallPpi call with the PCD PPI GUID in the descriptor passed to the service.
+
+
+### FspPcdInit image: second PCD PPI consumer candidate
+
+The scan identified two extracted representations of the small `FspPcdInit` TE image containing the `EFI_PEI_PCD_PPI` GUID:
+- SHA-256 `4dc81a221db574f4e27c77b3ea7c59045e6f79cc12f0c0fe6c78f3730d74f8b7` (736 bytes).
+- Alternate FV representation SHA-256 `866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731` (736 bytes).
+
+The archived disassembly for the first image is:
+`FW_DUMP/objdump-archive/objects/4dc81a221db574f4e27c77b3ea7c59045e6f79cc12f0c0fe6c78f3730d74f8b7/disassembly.asm`.
+
+Its code constructs the `EFI_PEI_PCD_PPI` GUID in its .data section at TE address `0x3A0` (the first 16 bytes decode to `01F34D25-4DE2-23AD-3FF3-36353FF323F1`). Helper at image address `0x16F7A` (image-base-adjusted disassembly address) obtains the PEI Services pointer and calls a service-table method at offset `+0x20`, passing the PCD PPI GUID, zero instance, NULL descriptor, and an output-interface pointer. This five-argument shape is consistent with a LocatePpi-style operation. The caller at `0x16F63` uses that returned interface to query PCI-related configuration state.
+
+**Interpretation:** FspPcdInit is another observed consumer/locator of the PCD PPI, not a confirmed installer. Its GUID literal is not evidence that it installs the PPI. This reinforces the need to identify the actual PEIM that supplies `EFI_PEI_PCD_PPI` by finding an InstallPpi descriptor or an equivalent registration path, rather than counting GUID references.
+
+**Evidence assessment:**
+- **Confirmed:** FspPcdInit contains the PCD PPI GUID and passes its address to the five-argument PEI Services helper.
+- **Strongly inferred:** the call is a LocatePpi-style lookup.
+- **Unknown:** exact service-table slot mapping for this build and the actual PCD PPI installer.

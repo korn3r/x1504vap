@@ -6618,3 +6618,20 @@ Source: full Uhcd disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb307
 **Confirmed:** Stop clears the record's active bit; the registry scan skips active records and compares inactive records by descriptor; a matching inactive record follows the existing-entry path rather than allocating a new record.
 
 **Unknown:** exact semantic format of the descriptor, whether all Start/Stop cycles use identical descriptors, and whether the ASUS EventGroup callback invokes this Stop/Start cycle at runtime.
+
+
+### Uhcd Start: provenance of the per-controller descriptor compared by 0x2C24 (2026-12-29)
+
+Source: Uhcd full disassembly, SHA-256 `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+
+- Driver Binding Start at RVA `0x1F60` opens a protocol identified by GUID at RVA `0xEAD0` on the controller handle (Boot Services `OpenProtocol` slot `+0x118`, attributes `0x10`).
+- It invokes a method at interface offset `+0x30` at RVA `0x2079`, with RCX=protocol interface, RDX=0, R8=0, R9=0x40, and stack output pointer `[RBP+0x07]). The method returns a descriptor pointer through that output slot.
+- Start subsequently opens another protocol at GUID RVA `0xEAC0`, then calls helper `0xE888` with the first protocol interface, controller handle, and an output structure. After that it scans the instance registry for an active record whose `record+0x68` equals the controller handle.
+- If no active record for the handle is found, Start calls constructor/helper `0x2C9C` with RCX=controller handle and RDX=the descriptor pointer returned through `[RBP+0x07]`.
+- In `0x2C9C`, incoming RDX is preserved in R15. The routine independently opens GUID `0xEAD0`, obtains protocol-specific information through methods at offsets `+0x70` and `+0x30`, then builds its own per-instance state. The original R15 descriptor is stored in the new record at `record+0x70` (RVA `0x2EE3`).
+- The same constructor scans inactive registry records and passes `[candidate_record+0x70]` and the incoming R15 descriptor to `0x2C24` (RVA `0x2E0C`). Thus the descriptor compared for reuse originates from the Start protocol method output and is retained in each instance record.
+- Helper `0x2C24` normalizes each descriptor through `0xDE30`; the normalizer walks variable-length entries to terminal marker `0x7F,0xFF`. If normalized results agree, it may perform a byte comparison using the normalized length/value returned by the normalizer.
+
+**Confirmed:** the descriptor used for inactive-record matching is obtained from the protocol opened with GUID RVA `0xEAD0` during Start; it is retained at `record+0x70`. Record reuse is therefore based on protocol-provided descriptor data, not solely on controller handle.
+
+**Unknown:** GUID identity/name at RVA `0xEAD0`; exact semantics and layout of the returned descriptor; whether its entries describe controller capabilities, topology, resources, or another property; and whether the same descriptor is returned across a Stop/Start cycle on this platform.

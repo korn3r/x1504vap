@@ -529,3 +529,16 @@ A complete reference scan of the PolicyInitAdvancedDxe disassembly (63a145e4a7e9
 **Confirmed:** PolicyInitAdvancedDxe performs a configuration-table lookup for the second GUID and stores its result in 0x3C28.
 
 **Observed negative evidence:** the returned pointer stored at 0x3C28 is not read elsewhere in this disassembly. This does not establish whether the lookup is intended only as a presence probe, whether another image consumes related data, or whether the path is active at runtime. Do not treat this reference as proof that PolicyInitAdvancedDxe consumes ROML records.
+
+### ROML source lookup resolved to standard PEI Firmware File Services
+
+The two calls immediately before the ROML signature check use standard IA32 PEI Services table slots:
+
+- At 0xFFFCDE4F, slot +0x38 is called to enumerate a firmware volume (FfsFindNextVolume); the returned volume handle is retained for the next call.
+- At 0xFFFCDE84, slot +0x68 is called with the GUID pointer at 0xFFFD334C and an output file-handle pointer. Slot +0x68 is FfsFindFileByName.
+- The 16 bytes at 0xFFFD334C decode to the outer FFS file GUID C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C.
+- The returned file handle is advanced by 0x2C; the resulting address begins with the ROML signature at 0xFFFCDE99.
+
+This connects the producer path directly to the extracted ROML FFS file: RomLayoutPei enumerates a firmware volume, finds the file by the outer FFS GUID, advances to its ROML section payload, then creates the GUID Extension HOB under the nested section GUID.
+
+**Confirmed:** the PEI Services calls at +0x38 and +0x68 are FfsFindNextVolume and FfsFindFileByName respectively; the file lookup key is the outer FFS GUID C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C. The subsequent HOB GUID is the nested section GUID 00781CA1-5DE3-405F-ABB8-379C3C076984. This distinguishes the FFS file key from the GUID used to publish the HOB.

@@ -8570,3 +8570,28 @@ External reference cross-checks used for GUID identification:
 - PcdPeim boot-log/source references identify `01F34D25-4DE2-23AD-3FF3-36353FF323F1` as `gEfiPeiPcdPpiGuid`.
 
 **Updated next target:** inspect the PcdPeim installation path for the PCD PPI and the Variable/NVRAM PEIM installation path for the read-only variable PPI; then inspect PlatformInitPreMem and PlatformInitAdvancedPreMem only where they pass these GUIDs to PEI Services calls. The memory-discovered PPI is a PEI-core/FSP memory transition prerequisite, not evidence that those platform modules created the recovery HOB.
+
+
+### PcdPeim image: entry-point PPI lookup is consumer evidence, not installation proof
+
+The archived PcdPeim TE disassembly is available at:
+`FW_DUMP/objdump-archive/objects/a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d/disassembly.asm`.
+
+Metadata records TE entry point RVA/address `0x27D`. The entry stub at `0x27D` jumps to `0x484`, the main entry-point routine. The image's .data section begins at TE address `0x1700` (extracted-file offset `0x1580`). Its first 16 bytes decode to `01F34D25-4DE2-23AD-3FF3-36353FF323F1`, the `EFI_PEI_PCD_PPI` GUID.
+
+At `0x15C9`, a helper obtains the PEI Services pointer using the image's SIDT-based mechanism and calls a service-table method at offset `+0x20`. Its five-argument call shape is consistent with a PEI PPI lookup operation (GUID, instance, optional descriptor, output interface, plus PEI Services context). The entry-point routine calls this helper with GUID pointers `0x1780`, `0x1730`, `0x1700`, and `0x1720` at call sites around `0x4C3`, `0x4EA`, `0x512`, and `0x53A`. In particular, it requests the PPI GUID at `0x1700`.
+
+**Important limitation:** this is evidence that this PcdPeim entry-point path attempts to locate the PCD PPI, not evidence that it installs it. No direct PEI Services InstallPpi call has yet been identified in the inspected entry-point path. The earlier statement that the PcdPeim image itself is the PCD PPI installer is therefore not established and must not be used as a confirmed provider attribution. The exact PEI Services method identity at table offset `+0x20` should be checked against the precise service-table layout used by this image before naming the helper definitively.
+
+Other observed PcdPeim behavior in this path:
+- At `0x484–0x4AB`, it calls a PEI Services method at offset `+0x74` and branches on status `0x80000014`; the method's exact identity is not yet resolved.
+- If that status branch is taken, it attempts the four GUID-based PPI lookups described above and conditionally copies 0x78-byte / 0x24-byte / 0x30-byte data blocks from returned interfaces into HOB-related structures.
+- The image contains the recovery-source GUID `EA296D92-0B69-423C-8C28-33B4E0A91268` at TE address `0x1760`; helper `0x1327` uses it to find a GUID Extension HOB and returns the payload at HOB+0x18. This remains consistent with PcdPeim consuming the source HOB, not creating the `609F29FE...` HOB.
+
+**Evidence assessment:**
+- **Confirmed:** PcdPeim entry point is `0x27D` and transfers to `0x484`; the GUID at `0x1700` is `EFI_PEI_PCD_PPI`.
+- **Observed:** entry-point code calls the five-argument PEI service helper with the GUID pointer `0x1700`.
+- **Strongly inferred:** this call is a LocatePpi-style lookup for the PCD PPI, based on the argument shape.
+- **Unknown:** exact service-table slot mapping, whether PcdPeim contains an InstallPpi path elsewhere, and which PEIM actually installs the PCD PPI in this firmware.
+
+Next provider target remains the small `FspPcdInit` image and the PEI core/FSP PCD initialization path; its GUID match alone is not enough to assign installation responsibility. The provider search must identify an actual InstallPpi call with the PCD PPI GUID in the descriptor passed to the service.

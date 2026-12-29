@@ -98,3 +98,25 @@ The 24 source records are at offsets `0x10 + n*0x28`, for n=0..23. Several ident
 - **Not established:** any relationship between these ROML records and recovery GUID HOB `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
 
 Next work: map the six DWORDs and normalized pointer calculations in the consumer, then compare record GUIDs with the extracted FV/FFS inventory. Do not infer the record fields from their values alone.
+
+
+## Cross-check against extracted firmware-volume inventory
+
+GitHub repository search and existing extraction-path records independently associate several ROML record identifiers with firmware volumes:
+
+| ROML record | GUID | Matching extracted-volume evidence |
+|---:|---|---|
+| 0 | 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9 | `FV_BB1.dump` |
+| 1 | 8487985B-65AD-44D1-BA36-FD65190CEACD | `FV_BB1_BACKUP.dump` |
+| 4 | 61C0F511-A691-4F54-974F-B9A42172CE53 | `FV_BB.dump` |
+| 5 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D | `FV_FSP_T.dump` |
+| 6 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 | `FV_FSP_M.dump` |
+| 8 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 | `FV_BB_AFTER_MEMORY_WRAPPER.dump` |
+| 9 | B7A3CAAA-4E10-44A5-8CD2-2C8C83805B8D | `FV_NETWORK_WRAPPER.dump` |
+| 10 | 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916 | `FV_MAIN_WRAPPER.dump` |
+
+This establishes that at least these GUID-shaped record fields are firmware-volume GUIDs, not arbitrary FFS-file identifiers. The ROML table is therefore a firmware-volume layout/index structure. Some identifiers recur in later records with different address/size fields, consistent with multiple mapped instances or address regions for the same FV GUID; the exact semantics of those entries remain to be decoded.
+
+The remaining identifiers (records 2, 3, 11, 13, 15, 16, 17) have not yet been mapped to a named extracted volume. Zero GUID records (7, 12, 14, 18, 22) are preserved as-is and may represent reserved/anonymous regions; do not assign meaning without tracing consumers.
+
+Evidence: repo search for exact GUIDs and tracked extraction-path records, including `FW_DUMP/fv-fsp-t-analysis/inventory/image-files.txt`, `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt`, and `touchpad/cmd-output.txt`. This is a path/inventory correlation, not yet proof of the runtime source of each ROML record.

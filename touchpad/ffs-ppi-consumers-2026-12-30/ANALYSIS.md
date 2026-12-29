@@ -1780,3 +1780,43 @@ S3Pei image SHA-256 `4694331958e1fbab68758152b74350aef49710d386e93f32509c1083454
 ### Evidence correction
 
 An earlier provider-search note described S3Pei's `268F33A9-...` publication as a non-target PPI. That classification was incorrect: it is the standard PEI SMM Access PPI, and S3Pei is a confirmed second provider. The separate GUID `61C68702-4D7E-4F43-8DEF-A74305CE74C5` is the PEI SMM Control PPI.
+
+## Runtime ordering of the two PEI SMM Access PPI providers (2026-12-30)
+
+### FspsWrapperPeim installs the notification trigger only at End of PEI
+
+Source image: FspsWrapperPeim, TE SHA-256 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368, primary FV 10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump, FFS file order index 10. TE entry point RVA 0x3F6.
+
+- Entry point 0x3F6 registers a NotifyPpi descriptor at RVA 0xB1C and calls 0x451.
+- 0x451 registers a second NotifyPpi descriptor at RVA 0xB10 through PEI Services NotifyPpi wrapper 0x7AD (registration call at 0x566), then returns.
+- Descriptor 0xB10: flags 0x80000020 (NotifyPpi), GUID pointer 0xAB0, callback 0x43D.
+- GUID at 0xAB0 is 605EA650-C65C-42E1-BA80-91A52AB618C6, EFI_PEI_END_OF_PEI_PHASE_PPI_GUID.
+- Callback 0x43D calls PEI Services InstallPpi wrapper 0x75B with static descriptor at 0xB04.
+- Descriptor 0xB04: flags 0x80000010, GUID pointer 0xAC0, interface pointer 0xB00.
+- GUID at 0xAC0 is 4EB6E09C-D256-4E1E-B50A-874BD284B3DE, FspSiliconInitDonePpi.
+- Therefore FspsWrapperPeim publishes FspSiliconInitDonePpi from its End-of-PEI notification callback, not as an immediate entry-point publication.
+
+### S3Pei waits for FspSiliconInitDonePpi, then publishes SMM Access
+
+Source image: S3Pei TE SHA-256 4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02, primary FV 14 -- FV_BB.dump, FFS file order index 23.
+
+- Entry point 0xFFCB4131 registers NotifyPpi descriptor at 0xFFCB4694 (flags 0x80000020), whose GUID pointer is 0xFFCB4674.
+- GUID at 0xFFCB4674 is 4EB6E09C-D256-4E1E-B50A-874BD284B3DE (FspSiliconInitDonePpi); callback is 0xFFCB415A.
+- Callback 0xFFCB415A queries boot mode and performs its S3-specific branch when boot mode is 0x11; it then calls constructor 0xFFCB4392 regardless of that branch.
+- Constructor 0xFFCB4392 obtains the SMRAM reserve HOB, copies its 0x20-byte descriptors, and installs the SMM Access PPI using GUID 268F33A9-CCCD-48BE-8817-86053AC32ED6 at caller 0xFFCB44AF.
+- After constructor returns, callback installs the SMM Control PPI 61C68702-4D7E-4F43-8DEF-A74305CE74C5 at 0xFFCB420A.
+- Thus the S3Pei SMM Access publication is notification-driven by the FspSiliconInitDonePpi, which this firmware's FspsWrapperPeim publishes on End of PEI.
+
+### Ordering conclusion for NvmeUnlockPei LocatePpi(Instance=0)
+
+- FspWrapperPeim's PEIM entry point is RVA 0x355 (entry stub jumps to 0x455). Its entry-point path calls SMM Access constructor 0x2DA1 at 0x48C; that constructor installs 268F33A9-CCCD-48BE-8817-86053AC32ED6 at 0x2EA8.
+- The S3Pei provider cannot install its SMM Access instance until the FspSiliconInitDonePpi notification fires. The trigger is tied to the End-of-PEI PPI, which the PI specification defines as installed at the end of PEI; on S3 resume it is installed by S3RestoreConfig just before transfer to the OS waking vector.
+- Strong inference: when FspWrapperPeim is dispatched on the boot path, its SMM Access PPI is installed before the End-of-PEI callback chain, so it precedes the S3Pei instance in the PPI database. In that case NvmeUnlockPei LocatePpi(GUID, Instance=0) returns the FspWrapperPeim interface.
+- Unknown / path qualification: this does not prove that FspWrapperPeim is dispatched on every boot mode or that its entrypoint succeeds on every path. If it is skipped or its constructor fails, the S3Pei instance may be the first available instance after the End-of-PEI notification.
+- Not proven: actual boot-time invocation of NvmeUnlockPei or which provider was returned on a particular boot. No runtime PEI trace or PPI database dump is present.
+
+### Why the FFS file indexes are not themselves proof
+
+The observed file indexes (FspsWrapperPeim 10, FspWrapperPeim 11 in FV_BB_AFTER_MEMORY_WRAPPER; S3Pei 23 in FV_BB) are extraction provenance, not a global dispatch order. PEI dispatch is constrained by DEPEX, exposed-FV order, and APRIORI ordering. The stronger ordering argument above comes from the explicit End-of-PEI notification chain, not from comparing file indexes.
+
+References: PI specification defines the End-of-PEI PPI as installed at end of PEI for normal, recovery, and S3 paths; for S3 it is installed by S3RestoreConfig just before the OS waking vector. The PEI dispatcher dispatches eligible PEIMs based on PPI dependencies and terminates when no further PEIMs can be dispatched.

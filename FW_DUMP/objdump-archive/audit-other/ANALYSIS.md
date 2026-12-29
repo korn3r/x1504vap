@@ -3612,3 +3612,36 @@ The full disassemblies establish the cross-module argument flow more precisely.
 - The PlatformServiceRecord module is a transport client here: it constructs the request, checks a small response field, and caches the opaque response body. It does not parse the PSR payload's event records or rebuild them. The consumer-side field extraction occurs later in PsrSetup; payload construction/meaning must be established from the HECI/CSME service implementation or its protocol specification.
 - The small request path at `0x908` is separate: four-byte request `14 00 00 00`, response capacity 8, ME-client address 4; after success it requires the DWORD at response offset `+4` to be zero. This is a distinct operation, not a continuation of the large `0x0A` payload transfer.
 - Evidence: `FW_DUMP/PlatformServiceRecord.asm` offsets `0x2C0`, `0x350`, `0x36DC–0x3831`, and `0x908–0x9AC`; image SHA-256 `853d859e383cddbb6db4d7c60abbe93ecb33b82579df40fa1f7cad74485b9d59`.
+
+
+### Complete HeciInit PE disassembly and section dump archived — 2026-12-29
+
+The complete disassembly and raw section dump for the nested
+`FV_MAIN_WRAPPER` HeciInit DXE driver are now available in the repository:
+
+- `FW_DUMP/objdump-archive/heciinit-full-analysis/HeciInit-full-disassembly-2026-12-29.txt`
+- `FW_DUMP/objdump-archive/heciinit-full-analysis/HeciInit-full-sections-hex-2026-12-29.txt`
+- `FW_DUMP/objdump-archive/heciinit-full-analysis/HeciInit-elf-metadata-2026-12-29.txt`
+- `FW_DUMP/objdump-archive/heciinit-full-analysis/HeciInit-sha256-2026-12-29.txt`
+
+Identity and format:
+- PE image SHA-256:
+  `59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf`.
+- UEFIExtract path: nested `FV_MAIN_WRAPPER/.../39 HeciInit/1 PE32 image section/body.bin`.
+- PE32+ AMD64 EFI Boot Service Driver; entry point RVA `0x480`; image base `0`.
+- `.text`: RVA `0x280`, size `0x5D27`.
+- `.data`: RVA `0x5FC0`, size `0xB80`.
+- Additional sections: unnamed section at RVA `0x6B40`, `.xdata` at `0x6F80`, and `.reloc` at `0x7280`.
+- The disassembly file contains 7,709 lines and covers the complete PE image, including `.text`, `.data`, `.xdata`, and `.reloc` ranges. The separate section dump preserves the bytes for exact GUID/string/data reconstruction.
+
+Cross-checks against the existing HeciInit provider analysis:
+- Entry point `0x480` calls initialization routine `0x494`, then routine `0x5F4`.
+- `0x5F4` allocates and populates the protocol interface, then calls Boot Services `InstallMultipleProtocolInterfaces` at `0x6CF`.
+- The installed protocol GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299` is present at image RVA `0x5FE0`; the interface methods and transport routines remain as mapped in the preceding HeciInit sections of this analysis.
+- The full disassembly also exposes the separate `LocateProtocol` callsites already distinguished from publication of the target protocol. In particular, the GUID at `0x6138` used by initialization routine `0x494` is a separate dependency, not the protocol GUID at `0x5FE0`.
+
+Tooling note:
+- The metadata capture was made with `readelf -a`, which reports “not an ELF file”. This is expected: the input is a PE/COFF EFI executable, not ELF. Use `objdump -f`, `objdump -h`, and PE-aware tools for its format/section metadata; do not interpret the readelf error as a malformed firmware image.
+- The parent UEFI file `39 HeciInit/body.bin` is the raw FFS file body, not the executable PE image. The disassembly and hash above refer specifically to the nested PE32 image section.
+
+Evidence: uploaded full disassembly, full section hex dump, PE hash record, and previously captured `file` / `objdump -f` / `objdump -h` output. This archival note records binary identity and reproducible analysis inputs; it does not add a new runtime-success claim.

@@ -2784,3 +2784,57 @@ handles with associated Device Path interface pointers and a separately
 generated UTF-16 descriptor string. The exact semantics of the string
 returned by 0x15F4 and the custom protocol GUID
 `2B2F68D6-0CD2-44CF-8E8B-BBA20B1B5B75` remain unknown.
+
+
+#### PsrSetup HII protocol dependency map — 2026-12-29
+
+The full disassembly resolves the five additional protocol GUIDs passed to
+LocateProtocol by the initializer at 0x344. These are standard UEFI HII
+protocols, not additional PSR/HECI interfaces.
+
+| GUID data address | Decoded GUID | Protocol | Interface global |
+|---|---|---|---|
+| 0x53D0 | `0FD96974-23AA-4CDC-B9CB-98D17750322A` | `EFI_HII_STRING_PROTOCOL` | 0x8778 |
+| 0x53C0 | `EF9FC172-A1B2-4693-B327-6D32FC416042` | `EFI_HII_DATABASE_PROTOCOL` | 0x8798 |
+| 0x5380 | `587E72D7-CC50-4F79-8209-CA291FC1A10F` | `EFI_HII_CONFIG_ROUTING_PROTOCOL` | 0x8788 |
+| 0x5BF0 | `E9CA4775-8657-47FC-97E7-7ED65A084324` | `EFI_HII_FONT_PROTOCOL` | 0x8780 |
+| 0x53B0 | `31A6406A-6BDF-4E46-B2A2-EBAA89C40920` | `EFI_HII_IMAGE_PROTOCOL` | 0x8790 |
+
+**HII String Protocol — confirmed by GUID and callsites**
+- Initializer 0x344 locates the protocol at 0x53D0 and stores its interface
+  at global 0x8778.
+- Helper 0x4A50 calls interface method +0x18 with a two-stage
+  buffer-size/retry pattern: first a NULL/zero-sized output, then an
+  allocated buffer after EFI_BUFFER_TOO_SMALL. This matches the
+  `GetLanguages`-style variable-length language-list query.
+- Helper 0x493C calls interface methods +0x00 and +0x10 while parsing
+  semicolon-delimited byte strings and matching tokens against the table
+  at 0x7E00. This is HII string creation/update work; exact token-to-string
+  mapping and per-call argument semantics remain to be documented.
+- The protocol GUID and interface identity are confirmed. Do not infer the
+  user-visible meaning of the tokens without decoding the table and callers.
+
+**HII Database Protocol — confirmed by GUID and method offsets**
+- Initializer 0x344 locates the protocol at 0x53C0 and stores its interface
+  at global 0x8798.
+- Helper 0x4ADC uses method +0x00, consistent with package-list creation.
+- Helper 0x5054 uses method +0x20 for a size-query/retry sequence, consistent
+  with exporting HII package lists.
+- The same helper calls method +0x10 at 0x5232 after building a buffer,
+  consistent with updating a package list.
+- These callsites establish that PsrSetup builds/exports/updates HII package
+  data. Exact package contents and the semantic purpose of each generated
+  package remain open.
+
+**Other HII dependencies**
+- The HII Config Routing interface at 0x8788 is located during initialization
+  and again in the HII setup routine at 0x153B.
+- HII Font and HII Image protocols are also located and cached at 0x8780 and
+  0x8790. Their direct consumers have not yet been isolated.
+- PsrSetup installs a Device Path protocol and HII Config Access protocol
+  together at 0x159F, with the HII Config Access interface at 0x87C0.
+- **Confirmed:** the setup-facing portion of PsrSetup is an HII form/config
+  integration path. This is separate from the PSR payload interface at
+  0x7E40 and the HECI-backed payload transport provided by HeciInit.
+- **Unknown:** the exact HII form package contents, token meanings, and
+  which user-visible setup options are represented by the generated data.

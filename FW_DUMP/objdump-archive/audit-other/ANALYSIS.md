@@ -5945,3 +5945,28 @@ The helpers used by 0x158A8/0x18758 are address-window translators and validator
 **Confirmed:** these routines implement bounded address translation and indexed reads over a page-based global buffer. The selector byte +0x5D is derived from bits/bytes read through that buffer, not directly from a standard USB descriptor field as far as the inspected code establishes.
 
 **Not established:** the semantic owner of the mapped buffer, the meaning of its page index and bit positions, the exact runtime values of the mapping fields, or any device-class association. Do not label this data as HID, keyboard, mouse or touchpad data without an independent format definition or producer trace.
+
+
+### UsbRtSmm: provenance of the 0x29420 context pointer and writes to the mapped buffer (2026-12-29)
+
+#### Context-pointer initialization
+
+- At 0x1C280, the module's initialization path initially selects static fallback storage at RVA `0x28100` (`lea rsi,[rip+...]` at 0x1C34C) and stores that pointer into global qword RVA `0x29420` at 0x1C473. The same pointer is also stored at RVA `0x28BE8`.
+- A later initialization routine at 0x1C564 performs Boot Services `LocateProtocol` through the table pointer at global RVA `0x1E818`, slot `+0x140`, using GUID bytes at RVA `0x1E030`, with output at stack `[rsp+0x48]`.
+- On successful LocateProtocol, it loads the returned interface pointer from `[rsp+0x48]`, dereferences its first qword (`mov rcx,[rax]`), and replaces global qword RVA `0x29420` with that value at 0x1C5B6.
+- It then calls initialization routine 0x14F8. Subsequent code uses the object pointed to by global RVA `0x29420` as the context base, including field `+0x74A`.
+- Therefore `0x29420` has a static fallback pointer before LocateProtocol succeeds, and is replaced by a pointer obtained through the protocol interface on success. The protocol GUID at RVA `0x1E030` has not yet been decoded in this pass; the exact protocol identity and provider remain unknown.
+
+#### Buffer access and write helpers
+
+- 0x1BC38 reads a DWORD from `[context+0x74A] + (object[+0x2A] << 12) + (offset & 0xFC)`, unless object +0x30 supplies an alternate base; it extracts the byte selected by `offset & 3`.
+- 0x1BC7C writes a DWORD to the same computed address. It is called from 0x15BA0, 0x15D2D, 0x15D40, 0x160D2, 0x16320, 0x16366 and 0x16C1A.
+- 0x1BCB0 writes a WORD to the same computed address. It is called from 0xDF52, 0xE062, 0xE100, 0xE379, 0xE6CD, 0x11E73 and 0x11EB9.
+- The calls occur in multiple class/device processing handlers. Examples: 0xDF52 updates a 16-bit field at logical offset 0xC0 before controller port I/O; 0xE062 updates the same logical field after port I/O; 0x11E73 writes a 16-bit value at a caller-selected logical offset before entering handler 0x10BF8. Other sites set or clear status bits at object-selected offsets.
+- Thus the mapped buffer is not read-only: UsbRtSmm's internal handlers also mutate it through shared width-specific accessors. The code provides no self-contained format definition or semantic names for these fields.
+
+#### Evidence limits
+
+**Confirmed:** global context pointer RVA `0x29420` first receives fallback address `0x28100`, then on successful LocateProtocol is replaced by the first qword of the returned interface. The mapped buffer pointer is read from context +0x74A. Shared helpers read DWORDs, write DWORDs and write WORDs into the page-indexed buffer.
+
+**Unknown:** GUID at RVA `0x1E030`; protocol name/provider; whether the interface's first qword is a context/data object by documented contract; who allocates/populates the buffer at +0x74A; semantics of the logical offsets and written values; and any association with a specific USB class or the ASUS EventGroup signalling source.

@@ -6929,3 +6929,63 @@ User scan of extracted `body.bin` files found the exact FFS file requested by Am
 **Confirmed:** the requested FFS file and expected freeform subtype are present in the extracted FV_MAIN hierarchy. This is the concrete firmware source read by the AmiBoardInfo2 FV2 lookup path, subject to runtime FV2 enumeration/read success.
 
 **Not yet established:** internal format, record boundaries, and exact PCI entries in the `$PCIDATA` block; whether the section bytes are transformed/filtered before the interface pointer is exposed; which entry PciBus selects for xHCI.
+
+
+### Decode the extracted AmiBoardInfo freeform payload: initial PCIDATA layout (2026-12-29)
+
+User-provided inspection of the extracted section body:
+
+- FFS file: `7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4`.
+- Freeform subtype: `9BEC7109-6D7A-413A-8E4B-019CED0503E1`.
+- Section body path: `08 -- FV_MAIN_WRAPPER.dump/.../445 7B9A0A12-42F8-4D4C-82B6-32F0CA1953F4/0 9BEC7109-6D7A-413A-8E4B-019CED0503E1/body.bin`.
+- Body size: `0xB23C` (45,628 bytes).
+- SHA-256: `bcef9ffab3a2677a84f37fe9b14e8e329226660dae919abcdfce9dc5243aa1ba`.
+
+#### Named data blocks and strings
+
+- ASCII marker `$PCIDATA` begins at offset `0x0`.
+- ASCII marker `$APIDATA` begins at offset `0xB210`.
+- The supplied string scan found identifiers in the PCIDATA region including `HST0`, `PC00`, `PEG0`–`PEG3`, `PEGP`, `LPCB`, `RP01`–`RP28`, and `I2C0`.
+- The supplied scan did not find `$SIODATA` in this section body.
+- The same section body was found in the FV_BB_AFTER_MEMORY_BACKUP and FV_BB_AFTER_MEMORY_WRAPPER extraction trees with the same SHA-256; these are byte-identical occurrences, not independent payload variants.
+
+#### Header bytes observed at PCIDATA offset 0
+
+The first 0x60 bytes are:
+
+```
+24 50 43 49 44 41 54 41 15 b2 00 00 df 00 00 00
+00 00 00 00 00 00 00 00 81 00 00 00 1d 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+02 00 00 00 00 00 00 00 48 53 54 30 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 02 00 02 00 02 00
+02 00 00 00 00 00 00 00 00 81 00 03 01 00 00 00
+```
+
+The first visible record-like identifier `HST0` is at offset `0x38`. These bytes are recorded as observations only; the meanings of the header DWORDs and the record-like entries have not yet been established.
+
+#### Relation to PciBus's fixed-stride access
+
+PciBus disassembly independently shows that it computes a record address as:
+
+`PCIDATA_base + 0x20 + index * 0x159`
+
+and reads selected-record fields at offsets +`0x08`, +`0x09`, +`0x0A`, +`0x3A`, +`0x3B`, and +`0x3D`. The bytes at record +`0x09` and +`0x0A` are used as PCI Device and Function respectively in the observed Device Path construction path; +`0x08` is compared in one state, but its meaning remains unknown.
+
+The distance from PCIDATA offset `0x20` to the next marker at `0xB210` is `0xB1F0`. This is `132 * 0x159 + 0x0C`. This arithmetic is consistent with room for 132 fixed-stride slots plus 12 trailing bytes before the next named block, but **does not prove** that all 132 slots are valid records or that the header count is 132. The apparent string identifiers are not yet mapped to stride boundaries.
+
+**Confirmed:** the actual firmware freeform payload requested by AmiBoardInfo2 contains the `$PCIDATA` block passed to BoardInfo2, followed by `$APIDATA`; its bytes are present in the extracted FV_MAIN hierarchy. PciBus uses a `0x159`-byte stride from table base +`0x20`.
+
+**Observed:** `$PCIDATA` contains board/platform-style identifiers such as `HST0`, `PC00`, `PEG*`, `RP*`, `LPCB`, and `I2C0`. This naming pattern alone does not establish their hardware function or identify the xHCI record.
+
+**Unknown:** header field meanings; exact valid-record count and record boundaries; meaning of bytes +`0x08`, +`0x3A`, +`0x3B`, +`0x3D`; mapping of string labels to PciBus stride records; and which, if any, record corresponds to the X1504VAP xHCI controller. No xHCI association should be inferred from `HST0` or any other label without decoding and correlating the record.
+
+#### Next inspection
+
+Dump the start of each candidate stride and the fields PciBus consumes. For each index, inspect at least:
+- record start: `0x20 + index * 0x159`;
+- bytes +`0x08`–+`0x0A`;
+- bytes +`0x3A`, +`0x3B`, +`0x3D`;
+- the first 16–32 bytes for any embedded ASCII identifier.
+
+Then correlate the resulting candidate B/D/F values with independently established X1504VAP PCI topology. Do not treat a string's nearby location as proof that it labels the adjacent stride record until boundaries are verified.

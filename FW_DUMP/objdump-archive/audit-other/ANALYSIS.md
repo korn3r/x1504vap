@@ -1484,8 +1484,9 @@ At `0x344–0x3DE`, PsrSetup performs several Boot Services
 `LocateProtocol` calls (`+0x140), with NULL Registration and
 separate output-interface cells. The call at `0x39D) uses the GUID
 at `0x5380), whose bytes decode to
-`587E72D7-CC50-4F79-8209-CA291FC1A10F`. Its provider and semantics
-remain unknown. Other GUIDs used by this sequence are at `0x53D0`,
+`587E72D7-CC50-4F79-8209-CA291FC1A10F`, the standard
+`EFI_HII_CONFIG_ROUTING_PROTOCOL_GUID`. This is a HII configuration
+service dependency, not the PlatformServiceRecord data protocol. Other GUIDs used by this sequence are at `0x53D0`,
 `0x53C0), `0x5BF0), and `0x53B0); they are not identified here.
 
 At `0x159F), PsrSetup calls Boot Services
@@ -1546,8 +1547,8 @@ custom protocol consumed by PlatformServiceRecord.
 - **Confirmed:** PsrSetup's identified protocol registrations are
   Device Path and HII Config Access; they are not the target custom
   protocol.
-- **Observed:** PsrSetup locates a separate private protocol
-  `587E72D7-CC50-4F79-8209-CA291FC1A10F`.
+- **Confirmed:** PsrSetup locates the standard HII Config Routing
+  protocol `587E72D7-CC50-4F79-8209-CA291FC1A10F`.
 - **Unknown:** whether that private protocol is part of the PSR
   implementation, whether PsrSetup reads the Type-4 record, and
   which module installs `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
@@ -1569,3 +1570,19 @@ Runtime Services table, offset `+0x80` is
 **Correction:** `PlatformInitAdvancedDxe` call `0x6AA2` is not
 evidence of protocol installation and must not be treated as a
 candidate producer for GUID `3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+
+### GUID identification correction: PsrSetup HII Config Routing
+
+The GUID at PsrSetup data address `0x5380` is
+`587E72D7-CC50-4F79-8209-CA291FC1A10F`, the standard
+`EFI_HII_CONFIG_ROUTING_PROTOCOL_GUID`. PsrSetup passes its address
+to `LocateProtocol` at `0x39D` and again at `0x153B).
+This identifies the dependency as part of the UEFI HII configuration
+workflow; it is not evidence of a provider for
+`3C7BC880-41F8-4869-AEFC-870A3ED28299`.
+
+**Correction:** the earlier wording "private protocol" / "provider
+unknown" for this GUID is superseded. The GUID is standard HII Config
+Routing. The actual custom PlatformServiceRecord payload protocol
+provider remains unidentified.

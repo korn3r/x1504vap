@@ -6380,3 +6380,42 @@ Section map: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-sections-2026-12-29
 - At `0x23BE`, Boot Services slot `+0x168` is SetMem. The arguments are RCX=global buffer `0x103E8`, RDX=`0x1F` (size), R8=0 (fill byte). Therefore this zeroes `0x1F` bytes at `0x103E8`; it does not call SetMem with a zero length.
 
 **Assessment:** Uhcd's ASUS EventGroup callback is statically tied to USB2 host-controller teardown. This is a concrete controller-level side effect of the event group, but it does not yet identify the component that signals the ASUS EventGroup handle or prove a touchpad-specific effect.
+
+
+### Uhcd: ConnectController call-site inventory and separation from EventGroup teardown (2026-12-29)
+
+Source PE SHA-256: `c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a`.
+Full disassembly: `touchpad/uhcd-full-disassembly-2026-12-29/Uhcd-full-disassembly-2026-12-29.asm`.
+
+EFI Boot Services slot mapping used here:
+- `+0x108`: `ConnectController`
+- `+0x110`: `DisconnectController`
+- `+0x118`: `OpenProtocol`
+- `+0x148`: `InstallMultipleProtocolInterfaces`
+- `+0x150`: `UninstallMultipleProtocolInterfaces`
+
+Four direct static `ConnectController` callsites were found in the complete Uhcd disassembly:
+
+| RVA | Containing routine | Arguments observed at call | Static context |
+|---:|---:|---|---|
+| `0x3BBD` | `0x3A30` | RCX=`[RBP-0x40]`; RDX=NULL; R8=RBX (non-null remaining-device-path candidate); R9=0 | Follows LocateDevicePath / protocol interaction and a path-node selection loop. Non-recursive targeted connection. |
+| `0x3C57` | `0x3A30` | RCX=`[RBP+0x40]`; RDX=NULL; R8=NULL; R9=0 | Fallback path after a subsequent protocol-open attempt fails. Non-recursive connection with no remaining path. |
+| `0x7FE9` | `0x7DF0` | RCX=`[RBX+0x10]`; RDX=NULL; R8=NULL; R9=1 | Reached from routine `0x8600)-range at `0x86D9` under a global-state comparison. Recursive connection. |
+| `0x8691` | setup routine ending at `0x86EE` | RCX=`[object+0x08]`; RDX=NULL; R8=NULL; R9=`R14B` | Occurs after protocol/interface setup and allocation in the same routine. Recursive argument is runtime-derived. |
+
+The first two calls are in the same function and are not proven to be an EventGroup response. The latter two occur in a separate controller setup path; `0x7FE9` explicitly requests recursive connection, while `0x8691` uses a runtime flag for the Recursive argument.
+
+#### Cleanup path distinct from the ConnectController sites
+
+- Function `0x87F0` is called from `0x89DC` at `0x8ADF` when the state byte tested at `0x89E6` equals 1.
+- `0x87F0` calls `0x86F0` at `0x880D` only when global dword `[0x103B8+0x6C9]` is negative.
+- In `0x86F0`, a loop over the child-handle array at `[object+0x2B0]` calls `DisconnectController(handle, NULL, NULL)` at `0x8775`, frees per-entry resources, and calls `UninstallMultipleProtocolInterfaces` at `0x879E`. It then frees the array and clears object fields.
+- `0x87F0` continues by releasing additional allocated objects and uninstalling/releasing controller-associated state. This is consistent with a teardown/cleanup path, but the exact DriverBinding method identity of `0x87F0` has not been independently proven from the interface registration table.
+- The ASUS EventGroup callback `0x26CC` separately enumerates all handles with `EFI_USB2_HC_PROTOCOL` and calls `DisconnectController(handle, NULL, NULL)`. Under the UEFI Driver Model, this requests disconnection of all managing drivers and destruction of all children for each selected controller.
+- No direct `ConnectController` call occurs in the disassembled body of callback `0x26CC`. The cleanup sequence above may be reached through driver-model teardown, but a direct callback-to-`0x87F0` control-flow edge is not present in the static image.
+
+**Confirmed:** Uhcd contains four direct `ConnectController` sites and a separate child-controller teardown path. The EventGroup callback directly requests USB2 host-controller disconnection; it does not itself call `ConnectController`.
+
+**Inferred, not confirmed:** the `0x7FE9` and `0x8691` calls belong to controller setup/connection flows, while `0x87F0`/`0x86F0` implement a teardown path. Their runtime ordering relative to ASUS EventGroup notification is unknown.
+
+**Unknown:** whether the setup paths are subsequently executed after the EventGroup callback; which exact DriverBinding method invokes `0x87F0`; whether a failed or successful disconnect causes a later reconnect; and whether any of these paths are triggered by the MyASUS touchpad toggle.

@@ -1,127 +1,523 @@
-OUT="/home/u/code/x1504vap/touchpad/pei-decompress-ppi-disassembly-2026-12-29"
+ OUT="/home/u/code/x1504vap/touchpad/pei-decompress-ppi-disassembly-2026-12-29"
 ASM="$OUT/DxeIpl-xref-check.asm"
 
-for addr in ffa83034 ffa837db ffa83724 ffa819e0; do
-    echo
-    echo "========== FUNCTION $addr =========="
-    grep -in -B 8 -A 240 "^$addr:" "$ASM"
+echo "========== HUFFMAN TABLE BUILDER: FULL =========="
+sed -n '/^ffa83103:/,/^ffa833fb:/p' "$ASM"
+
+echo
+echo "========== TABLE INITIALIZATION / CODE LENGTHS =========="
+sed -n '/^ffa8346d:/,/^ffa835aa:/p' "$ASM"
+
+echo
+echo "========== POSITION TABLE BUILDER =========="
+sed -n '/^ffa835aa:/,/^ffa83724:/p' "$ASM"
+
+echo
+echo "========== ERROR / VALIDATION TARGETS =========="
+for addr in ffa8331a ffa833f4; do
+    grep -in -B 12 -A 30 "$addr" "$ASM"
 done
+========== HUFFMAN TABLE BUILDER: FULL ==========
+ffa83103:	83 ec 74             	sub    esp,0x74
+ffa83106:	53                   	push   ebx
+ffa83107:	56                   	push   esi
+ffa83108:	57                   	push   edi
+ffa83109:	89 4c 24 24          	mov    DWORD PTR [esp+0x24],ecx
+ffa8310d:	8d 7c 24 38          	lea    edi,[esp+0x38]
+ffa83111:	6a 08                	push   0x8
+ffa83113:	33 c0                	xor    eax,eax
+ffa83115:	66 89 54 24 12       	mov    WORD PTR [esp+0x12],dx
+ffa8311a:	59                   	pop    ecx
+ffa8311b:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+ffa8311d:	33 db                	xor    ebx,ebx
+ffa8311f:	8b f3                	mov    esi,ebx
+ffa83121:	66 ab                	stos   WORD PTR es:[edi],ax
+ffa83123:	33 c0                	xor    eax,eax
+ffa83125:	66 3b c2             	cmp    ax,dx
+ffa83128:	73 23                	jae    0xffa8314d
+ffa8312a:	8b 8c 24 84 00 00 00 	mov    ecx,DWORD PTR [esp+0x84]
+ffa83131:	0f b7 c6             	movzx  eax,si
+ffa83134:	8a 04 08             	mov    al,BYTE PTR [eax+ecx*1]
+ffa83137:	3c 10                	cmp    al,0x10
+ffa83139:	0f 87 db 01 00 00    	ja     0xffa8331a
+ffa8313f:	0f b6 c0             	movzx  eax,al
+ffa83142:	66 ff 44 44 38       	inc    WORD PTR [esp+eax*2+0x38]
+ffa83147:	46                   	inc    esi
+ffa83148:	66 3b f2             	cmp    si,dx
+ffa8314b:	72 e4                	jb     0xffa83131
+ffa8314d:	55                   	push   ebp
+ffa8314e:	6a 0f                	push   0xf
+ffa83150:	5d                   	pop    ebp
+ffa83151:	6a 10                	push   0x10
+ffa83153:	8b d3                	mov    edx,ebx
+ffa83155:	33 c0                	xor    eax,eax
+ffa83157:	5b                   	pop    ebx
+ffa83158:	89 44 24 60          	mov    DWORD PTR [esp+0x60],eax
+ffa8315c:	8b cd                	mov    ecx,ebp
+ffa8315e:	8b f3                	mov    esi,ebx
+ffa83160:	66 8b 44 14 3e       	mov    ax,WORD PTR [esp+edx*1+0x3e]
+ffa83165:	8d 52 02             	lea    edx,[edx+0x2]
+ffa83168:	66 d3 e0             	shl    ax,cl
+ffa8316b:	66 03 44 14 60       	add    ax,WORD PTR [esp+edx*1+0x60]
+ffa83170:	49                   	dec    ecx
+ffa83171:	66 89 44 14 62       	mov    WORD PTR [esp+edx*1+0x62],ax
+ffa83176:	83 ee 01             	sub    esi,0x1
+ffa83179:	75 e5                	jne    0xffa83160
+ffa8317b:	66 39 b4 24 82 00 00 	cmp    WORD PTR [esp+0x82],si
+ffa83182:	00 
+ffa83183:	0f 85 6b 02 00 00    	jne    0xffa833f4
+ffa83189:	8b c3                	mov    eax,ebx
+ffa8318b:	33 ff                	xor    edi,edi
+ffa8318d:	8b 9c 24 8c 00 00 00 	mov    ebx,DWORD PTR [esp+0x8c]
+ffa83194:	47                   	inc    edi
+ffa83195:	2b c3                	sub    eax,ebx
+ffa83197:	8b f7                	mov    esi,edi
+ffa83199:	0f b7 c0             	movzx  eax,ax
+ffa8319c:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+ffa831a0:	33 c0                	xor    eax,eax
+ffa831a2:	66 89 44 24 3c       	mov    WORD PTR [esp+0x3c],ax
+ffa831a7:	66 3b fb             	cmp    di,bx
+ffa831aa:	77 39                	ja     0xffa831e5
+ffa831ac:	8b 6c 24 14          	mov    ebp,DWORD PTR [esp+0x14]
+ffa831b0:	0f b7 c3             	movzx  eax,bx
+ffa831b3:	89 44 24 20          	mov    DWORD PTR [esp+0x20],eax
+ffa831b7:	0f b7 d6             	movzx  edx,si
+ffa831ba:	66 8b cd             	mov    cx,bp
+ffa831bd:	66 d3 6c 54 60       	shr    WORD PTR [esp+edx*2+0x60],cl
+ffa831c2:	8b c8                	mov    ecx,eax
+ffa831c4:	2b ca                	sub    ecx,edx
+ffa831c6:	8b c7                	mov    eax,edi
+ffa831c8:	66 d3 e0             	shl    ax,cl
+ffa831cb:	46                   	inc    esi
+ffa831cc:	66 89 44 54 3c       	mov    WORD PTR [esp+edx*2+0x3c],ax
+ffa831d1:	8b 44 24 20          	mov    eax,DWORD PTR [esp+0x20]
+ffa831d5:	66 3b f3             	cmp    si,bx
+ffa831d8:	76 dd                	jbe    0xffa831b7
+ffa831da:	6a 10                	push   0x10
+ffa831dc:	58                   	pop    eax
+ffa831dd:	6a 0f                	push   0xf
+ffa831df:	5d                   	pop    ebp
+ffa831e0:	66 3b f0             	cmp    si,ax
+ffa831e3:	77 21                	ja     0xffa83206
+ffa831e5:	6a 10                	push   0x10
+ffa831e7:	5b                   	pop    ebx
+ffa831e8:	0f b7 d6             	movzx  edx,si
+ffa831eb:	8b cb                	mov    ecx,ebx
+ffa831ed:	2b ca                	sub    ecx,edx
+ffa831ef:	8b c7                	mov    eax,edi
+ffa831f1:	66 d3 e0             	shl    ax,cl
+ffa831f4:	46                   	inc    esi
+ffa831f5:	66 89 44 54 3c       	mov    WORD PTR [esp+edx*2+0x3c],ax
+ffa831fa:	66 3b f3             	cmp    si,bx
+ffa831fd:	76 e9                	jbe    0xffa831e8
+ffa831ff:	8b 9c 24 8c 00 00 00 	mov    ebx,DWORD PTR [esp+0x8c]
+ffa83206:	66 8b 4c 24 14       	mov    cx,WORD PTR [esp+0x14]
+ffa8320b:	0f b7 f3             	movzx  esi,bx
+ffa8320e:	66 8b 44 74 62       	mov    ax,WORD PTR [esp+esi*2+0x62]
+ffa83213:	66 d3 e8             	shr    ax,cl
+ffa83216:	0f b7 d0             	movzx  edx,ax
+ffa83219:	66 85 d2             	test   dx,dx
+ffa8321c:	74 2f                	je     0xffa8324d
+ffa8321e:	8b c7                	mov    eax,edi
+ffa83220:	8b ce                	mov    ecx,esi
+ffa83222:	66 d3 e0             	shl    ax,cl
+ffa83225:	0f b7 c0             	movzx  eax,ax
+ffa83228:	66 3b d0             	cmp    dx,ax
+ffa8322b:	73 20                	jae    0xffa8324d
+ffa8322d:	8b ca                	mov    ecx,edx
+ffa8322f:	2b c1                	sub    eax,ecx
+ffa83231:	03 c0                	add    eax,eax
+ffa83233:	74 18                	je     0xffa8324d
+ffa83235:	d1 e8                	shr    eax,1
+ffa83237:	6a 00                	push   0x0
+ffa83239:	50                   	push   eax
+ffa8323a:	8b 84 24 98 00 00 00 	mov    eax,DWORD PTR [esp+0x98]
+ffa83241:	8d 04 48             	lea    eax,[eax+ecx*2]
+ffa83244:	50                   	push   eax
+ffa83245:	e8 76 e8 ff ff       	call   0xffa81ac0
+ffa8324a:	83 c4 0c             	add    esp,0xc
+ffa8324d:	0f b7 44 24 12       	movzx  eax,WORD PTR [esp+0x12]
+ffa83252:	2b ee                	sub    ebp,esi
+ffa83254:	89 44 24 18          	mov    DWORD PTR [esp+0x18],eax
+ffa83258:	8b cd                	mov    ecx,ebp
+ffa8325a:	8b c7                	mov    eax,edi
+ffa8325c:	66 d3 e0             	shl    ax,cl
+ffa8325f:	8b ce                	mov    ecx,esi
+ffa83261:	0f b7 c0             	movzx  eax,ax
+ffa83264:	89 44 24 2c          	mov    DWORD PTR [esp+0x2c],eax
+ffa83268:	33 c0                	xor    eax,eax
+ffa8326a:	66 d3 e7             	shl    di,cl
+ffa8326d:	8b f0                	mov    esi,eax
+ffa8326f:	0f b7 ff             	movzx  edi,di
+ffa83272:	89 7c 24 38          	mov    DWORD PTR [esp+0x38],edi
+ffa83276:	89 74 24 20          	mov    DWORD PTR [esp+0x20],esi
+ffa8327a:	66 3b 44 24 12       	cmp    ax,WORD PTR [esp+0x12]
+ffa8327f:	0f 83 65 01 00 00    	jae    0xffa833ea
+ffa83285:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+ffa83289:	8b 8c 24 88 00 00 00 	mov    ecx,DWORD PTR [esp+0x88]
+ffa83290:	0f b7 c0             	movzx  eax,ax
+ffa83293:	89 44 24 24          	mov    DWORD PTR [esp+0x24],eax
+ffa83297:	c7 44 24 30 fb 03 00 	mov    DWORD PTR [esp+0x30],0x3fb
+ffa8329e:	00 
+ffa8329f:	0f b7 c6             	movzx  eax,si
+ffa832a2:	0f b6 14 08          	movzx  edx,BYTE PTR [eax+ecx*1]
+ffa832a6:	66 85 d2             	test   dx,dx
+ffa832a9:	0f 84 2b 01 00 00    	je     0xffa833da
+ffa832af:	83 fa 11             	cmp    edx,0x11
+ffa832b2:	0f 83 22 01 00 00    	jae    0xffa833da
+ffa832b8:	8b ea                	mov    ebp,edx
+ffa832ba:	03 ed                	add    ebp,ebp
+ffa832bc:	89 6c 24 34          	mov    DWORD PTR [esp+0x34],ebp
+ffa832c0:	66 8b 44 2c 3c       	mov    ax,WORD PTR [esp+ebp*1+0x3c]
+ffa832c5:	0f b7 4c 2c 60       	movzx  ecx,WORD PTR [esp+ebp*1+0x60]
+ffa832ca:	66 03 c1             	add    ax,cx
+ffa832cd:	0f b7 c0             	movzx  eax,ax
+ffa832d0:	89 44 24 1c          	mov    DWORD PTR [esp+0x1c],eax
+ffa832d4:	66 3b d3             	cmp    dx,bx
+ffa832d7:	77 4b                	ja     0xffa83324
+ffa832d9:	66 3b c8             	cmp    cx,ax
+ffa832dc:	0f 83 12 01 00 00    	jae    0xffa833f4
+ffa832e2:	66 3b c7             	cmp    ax,di
+ffa832e5:	0f 87 09 01 00 00    	ja     0xffa833f4
+ffa832eb:	8b 94 24 90 00 00 00 	mov    edx,DWORD PTR [esp+0x90]
+ffa832f2:	8b c1                	mov    eax,ecx
+ffa832f4:	8d 3c 42             	lea    edi,[edx+eax*2]
+ffa832f7:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+ffa832fb:	2b c1                	sub    eax,ecx
+ffa832fd:	0f b7 c8             	movzx  ecx,ax
+ffa83300:	8b c6                	mov    eax,esi
+ffa83302:	0f b7 d0             	movzx  edx,ax
+ffa83305:	8b c2                	mov    eax,edx
+ffa83307:	c1 e2 10             	shl    edx,0x10
+ffa8330a:	0b c2                	or     eax,edx
+ffa8330c:	d1 e9                	shr    ecx,1
+ffa8330e:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+ffa83310:	13 c9                	adc    ecx,ecx
+ffa83312:	66 f3 ab             	rep stos WORD PTR es:[edi],ax
+ffa83315:	e9 ac 00 00 00       	jmp    0xffa833c6
+ffa8331a:	b8 ff ff 00 00       	mov    eax,0xffff
+ffa8331f:	e9 c9 00 00 00       	jmp    0xffa833ed
+ffa83324:	8b f9                	mov    edi,ecx
+ffa83326:	2b d3                	sub    edx,ebx
+ffa83328:	8a 4c 24 24          	mov    cl,BYTE PTR [esp+0x24]
+ffa8332c:	8b c7                	mov    eax,edi
+ffa8332e:	d3 e8                	shr    eax,cl
+ffa83330:	8b 8c 24 90 00 00 00 	mov    ecx,DWORD PTR [esp+0x90]
+ffa83337:	8d 0c 41             	lea    ecx,[ecx+eax*2]
+ffa8333a:	0f b7 c2             	movzx  eax,dx
+ffa8333d:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+ffa83341:	66 85 c0             	test   ax,ax
+ffa83344:	74 7d                	je     0xffa833c3
+ffa83346:	8b 5c 24 18          	mov    ebx,DWORD PTR [esp+0x18]
+ffa8334a:	8b 6c 24 28          	mov    ebp,DWORD PTR [esp+0x28]
+ffa8334e:	8b 74 24 2c          	mov    esi,DWORD PTR [esp+0x2c]
+ffa83352:	33 d2                	xor    edx,edx
+ffa83354:	66 39 11             	cmp    WORD PTR [ecx],dx
+ffa83357:	75 24                	jne    0xffa8337d
+ffa83359:	ba fb 03 00 00       	mov    edx,0x3fb
+ffa8335e:	66 3b da             	cmp    bx,dx
+ffa83361:	73 1a                	jae    0xffa8337d
+ffa83363:	0f b7 c3             	movzx  eax,bx
+ffa83366:	33 d2                	xor    edx,edx
+ffa83368:	66 89 54 45 2a       	mov    WORD PTR [ebp+eax*2+0x2a],dx
+ffa8336d:	66 89 94 45 20 08 00 	mov    WORD PTR [ebp+eax*2+0x820],dx
+ffa83374:	00 
+ffa83375:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+ffa83379:	66 89 19             	mov    WORD PTR [ecx],bx
+ffa8337c:	43                   	inc    ebx
+ffa8337d:	0f b7 11             	movzx  edx,WORD PTR [ecx]
+ffa83380:	66 3b 54 24 30       	cmp    dx,WORD PTR [esp+0x30]
+ffa83385:	73 19                	jae    0xffa833a0
+ffa83387:	8b c6                	mov    eax,esi
+ffa83389:	8d 8d 20 08 00 00    	lea    ecx,[ebp+0x820]
+ffa8338f:	23 c7                	and    eax,edi
+ffa83391:	66 85 c0             	test   ax,ax
+ffa83394:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+ffa83398:	75 03                	jne    0xffa8339d
+ffa8339a:	8d 4d 2a             	lea    ecx,[ebp+0x2a]
+ffa8339d:	8d 0c 51             	lea    ecx,[ecx+edx*2]
+ffa833a0:	05 ff ff 00 00       	add    eax,0xffff
+ffa833a5:	03 ff                	add    edi,edi
+ffa833a7:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+ffa833ab:	66 85 c0             	test   ax,ax
+ffa833ae:	75 a2                	jne    0xffa83352
+ffa833b0:	8b 74 24 20          	mov    esi,DWORD PTR [esp+0x20]
+ffa833b4:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+ffa833b8:	89 5c 24 18          	mov    DWORD PTR [esp+0x18],ebx
+ffa833bc:	8b 9c 24 8c 00 00 00 	mov    ebx,DWORD PTR [esp+0x8c]
+ffa833c3:	66 89 31             	mov    WORD PTR [ecx],si
+ffa833c6:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+ffa833ca:	8b 8c 24 88 00 00 00 	mov    ecx,DWORD PTR [esp+0x88]
+ffa833d1:	8b 7c 24 38          	mov    edi,DWORD PTR [esp+0x38]
+ffa833d5:	66 89 44 2c 60       	mov    WORD PTR [esp+ebp*1+0x60],ax
+ffa833da:	46                   	inc    esi
+ffa833db:	89 74 24 20          	mov    DWORD PTR [esp+0x20],esi
+ffa833df:	66 3b 74 24 12       	cmp    si,WORD PTR [esp+0x12]
+ffa833e4:	0f 82 b5 fe ff ff    	jb     0xffa8329f
+ffa833ea:	33 c0                	xor    eax,eax
+ffa833ec:	5d                   	pop    ebp
+ffa833ed:	5f                   	pop    edi
+ffa833ee:	5e                   	pop    esi
+ffa833ef:	5b                   	pop    ebx
+ffa833f0:	83 c4 74             	add    esp,0x74
+ffa833f3:	c3                   	ret
+ffa833f4:	b8 ff ff 00 00       	mov    eax,0xffff
+ffa833f9:	eb f1                	jmp    0xffa833ec
+ffa833fb:	53                   	push   ebx
 
-echo
-echo "========== CALLERS OF CONTEXT INITIALIZER =========="
-grep -in -B 8 -A 8 "call.*ffa83034" "$ASM"
+========== TABLE INITIALIZATION / CODE LENGTHS ==========
+ffa8346d:	83 ec 0c             	sub    esp,0xc
+ffa83470:	53                   	push   ebx
+ffa83471:	55                   	push   ebp
+ffa83472:	8b ea                	mov    ebp,edx
+ffa83474:	8b 54 24 18          	mov    edx,DWORD PTR [esp+0x18]
+ffa83478:	56                   	push   esi
+ffa83479:	57                   	push   edi
+ffa8347a:	89 6c 24 18          	mov    DWORD PTR [esp+0x18],ebp
+ffa8347e:	8b f9                	mov    edi,ecx
+ffa83480:	e8 66 fc ff ff       	call   0xffa830eb
+ffa83485:	0f b7 c0             	movzx  eax,ax
+ffa83488:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+ffa8348c:	66 85 c0             	test   ax,ax
+ffa8348f:	75 38                	jne    0xffa834c9
+ffa83491:	8b 54 24 20          	mov    edx,DWORD PTR [esp+0x20]
+ffa83495:	8b cf                	mov    ecx,edi
+ffa83497:	e8 4f fc ff ff       	call   0xffa830eb
+ffa8349c:	0f b7 c0             	movzx  eax,ax
+ffa8349f:	50                   	push   eax
+ffa834a0:	8d 87 34 32 00 00    	lea    eax,[edi+0x3234]
+ffa834a6:	68 00 01 00 00       	push   0x100
+ffa834ab:	50                   	push   eax
+ffa834ac:	e8 0f e6 ff ff       	call   0xffa81ac0
+ffa834b1:	59                   	pop    ecx
+ffa834b2:	59                   	pop    ecx
+ffa834b3:	0f b7 d5             	movzx  edx,bp
+ffa834b6:	8d 8f 14 12 00 00    	lea    ecx,[edi+0x1214]
+ffa834bc:	e8 d0 f8 ff ff       	call   0xffa82d91
+ffa834c1:	59                   	pop    ecx
+ffa834c2:	33 c0                	xor    eax,eax
+ffa834c4:	e9 d9 00 00 00       	jmp    0xffa835a2
+ffa834c9:	33 c9                	xor    ecx,ecx
+ffa834cb:	33 f6                	xor    esi,esi
+ffa834cd:	6a 1f                	push   0x1f
+ffa834cf:	5a                   	pop    edx
+ffa834d0:	66 3b c8             	cmp    cx,ax
+ffa834d3:	0f 83 a8 00 00 00    	jae    0xffa83581
+ffa834d9:	6a 07                	push   0x7
+ffa834db:	5d                   	pop    ebp
+ffa834dc:	66 3b f2             	cmp    si,dx
+ffa834df:	0f 83 85 00 00 00    	jae    0xffa8356a
+ffa834e5:	8b 5f 14             	mov    ebx,DWORD PTR [edi+0x14]
+ffa834e8:	c1 eb 1d             	shr    ebx,0x1d
+ffa834eb:	66 3b dd             	cmp    bx,bp
+ffa834ee:	75 15                	jne    0xffa83505
+ffa834f0:	b8 00 00 00 10       	mov    eax,0x10000000
+ffa834f5:	85 47 14             	test   DWORD PTR [edi+0x14],eax
+ffa834f8:	74 12                	je     0xffa8350c
+ffa834fa:	d1 e8                	shr    eax,1
+ffa834fc:	43                   	inc    ebx
+ffa834fd:	85 47 14             	test   DWORD PTR [edi+0x14],eax
+ffa83500:	75 f8                	jne    0xffa834fa
+ffa83502:	66 3b dd             	cmp    bx,bp
+ffa83505:	73 05                	jae    0xffa8350c
+ffa83507:	6a 03                	push   0x3
+ffa83509:	5a                   	pop    edx
+ffa8350a:	eb 06                	jmp    0xffa83512
+ffa8350c:	0f b7 d3             	movzx  edx,bx
+ffa8350f:	83 ea 03             	sub    edx,0x3
+ffa83512:	8b cf                	mov    ecx,edi
+ffa83514:	e8 1b fb ff ff       	call   0xffa83034
+ffa83519:	0f b7 c6             	movzx  eax,si
+ffa8351c:	46                   	inc    esi
+ffa8351d:	88 9c 38 14 12 00 00 	mov    BYTE PTR [eax+edi*1+0x1214],bl
+ffa83524:	66 3b 74 24 24       	cmp    si,WORD PTR [esp+0x24]
+ffa83529:	75 31                	jne    0xffa8355c
+ffa8352b:	6a 02                	push   0x2
+ffa8352d:	5a                   	pop    edx
+ffa8352e:	8b cf                	mov    ecx,edi
+ffa83530:	e8 b6 fb ff ff       	call   0xffa830eb
+ffa83535:	48                   	dec    eax
+ffa83536:	6a 1f                	push   0x1f
+ffa83538:	0f b7 c8             	movzx  ecx,ax
+ffa8353b:	5a                   	pop    edx
+ffa8353c:	eb 17                	jmp    0xffa83555
+ffa8353e:	66 3b f2             	cmp    si,dx
+ffa83541:	73 1c                	jae    0xffa8355f
+ffa83543:	0f b7 c6             	movzx  eax,si
+ffa83546:	46                   	inc    esi
+ffa83547:	81 c1 ff ff 00 00    	add    ecx,0xffff
+ffa8354d:	c6 84 38 14 12 00 00 	mov    BYTE PTR [eax+edi*1+0x1214],0x0
+ffa83554:	00 
+ffa83555:	66 85 c9             	test   cx,cx
+ffa83558:	79 e4                	jns    0xffa8353e
+ffa8355a:	eb 03                	jmp    0xffa8355f
+ffa8355c:	6a 1f                	push   0x1f
+ffa8355e:	5a                   	pop    edx
+ffa8355f:	66 3b 74 24 14       	cmp    si,WORD PTR [esp+0x14]
+ffa83564:	0f 82 72 ff ff ff    	jb     0xffa834dc
+ffa8356a:	8b 6c 24 18          	mov    ebp,DWORD PTR [esp+0x18]
+ffa8356e:	eb 11                	jmp    0xffa83581
+ffa83570:	66 3b f2             	cmp    si,dx
+ffa83573:	73 11                	jae    0xffa83586
+ffa83575:	0f b7 c6             	movzx  eax,si
+ffa83578:	46                   	inc    esi
+ffa83579:	c6 84 38 14 12 00 00 	mov    BYTE PTR [eax+edi*1+0x1214],0x0
+ffa83580:	00 
+ffa83581:	66 3b f5             	cmp    si,bp
+ffa83584:	72 ea                	jb     0xffa83570
+ffa83586:	8d 87 34 32 00 00    	lea    eax,[edi+0x3234]
+ffa8358c:	8b d5                	mov    edx,ebp
+ffa8358e:	50                   	push   eax
+ffa8358f:	8d 87 14 12 00 00    	lea    eax,[edi+0x1214]
+ffa83595:	8b cf                	mov    ecx,edi
+ffa83597:	6a 08                	push   0x8
+ffa83599:	50                   	push   eax
+ffa8359a:	e8 64 fb ff ff       	call   0xffa83103
+ffa8359f:	83 c4 0c             	add    esp,0xc
+ffa835a2:	5f                   	pop    edi
+ffa835a3:	5e                   	pop    esi
+ffa835a4:	5d                   	pop    ebp
+ffa835a5:	5b                   	pop    ebx
+ffa835a6:	83 c4 0c             	add    esp,0xc
+ffa835a9:	c3                   	ret
+ffa835aa:	51                   	push   ecx
 
-echo
-echo "========== CALLERS OF DECODE CORE =========="
-grep -in -B 8 -A 8 "call.*ffa837db" "$ASM"
+========== POSITION TABLE BUILDER ==========
+ffa835aa:	51                   	push   ecx
+ffa835ab:	53                   	push   ebx
+ffa835ac:	55                   	push   ebp
+ffa835ad:	56                   	push   esi
+ffa835ae:	57                   	push   edi
+ffa835af:	6a 09                	push   0x9
+ffa835b1:	5a                   	pop    edx
+ffa835b2:	8b f9                	mov    edi,ecx
+ffa835b4:	e8 32 fb ff ff       	call   0xffa830eb
+ffa835b9:	0f b7 e8             	movzx  ebp,ax
+ffa835bc:	66 85 ed             	test   bp,bp
+ffa835bf:	75 3a                	jne    0xffa835fb
+ffa835c1:	6a 09                	push   0x9
+ffa835c3:	5a                   	pop    edx
+ffa835c4:	8b cf                	mov    ecx,edi
+ffa835c6:	e8 20 fb ff ff       	call   0xffa830eb
+ffa835cb:	6a 00                	push   0x0
+ffa835cd:	0f b7 f0             	movzx  esi,ax
+ffa835d0:	8d 87 16 10 00 00    	lea    eax,[edi+0x1016]
+ffa835d6:	68 fe 01 00 00       	push   0x1fe
+ffa835db:	50                   	push   eax
+ffa835dc:	e8 ff e3 ff ff       	call   0xffa819e0
+ffa835e1:	83 c4 0c             	add    esp,0xc
+ffa835e4:	8d 87 34 12 00 00    	lea    eax,[edi+0x1234]
+ffa835ea:	56                   	push   esi
+ffa835eb:	68 00 10 00 00       	push   0x1000
+ffa835f0:	50                   	push   eax
+ffa835f1:	e8 ca e4 ff ff       	call   0xffa81ac0
+ffa835f6:	e9 20 01 00 00       	jmp    0xffa8371b
+ffa835fb:	33 c0                	xor    eax,eax
+ffa835fd:	33 f6                	xor    esi,esi
+ffa835ff:	bb fe 01 00 00       	mov    ebx,0x1fe
+ffa83604:	66 3b c5             	cmp    ax,bp
+ffa83607:	0f 83 df 00 00 00    	jae    0xffa836ec
+ffa8360d:	6a 13                	push   0x13
+ffa8360f:	5a                   	pop    edx
+ffa83610:	66 3b f3             	cmp    si,bx
+ffa83613:	0f 83 d3 00 00 00    	jae    0xffa836ec
+ffa83619:	8b 47 14             	mov    eax,DWORD PTR [edi+0x14]
+ffa8361c:	c1 e8 18             	shr    eax,0x18
+ffa8361f:	0f b7 9c 47 34 32 00 	movzx  ebx,WORD PTR [edi+eax*2+0x3234]
+ffa83626:	00 
+ffa83627:	66 3b da             	cmp    bx,dx
+ffa8362a:	72 23                	jb     0xffa8364f
+ffa8362c:	b9 00 00 80 00       	mov    ecx,0x800000
+ffa83631:	0f b7 c3             	movzx  eax,bx
+ffa83634:	85 4f 14             	test   DWORD PTR [edi+0x14],ecx
+ffa83637:	74 0a                	je     0xffa83643
+ffa83639:	0f b7 9c 47 20 08 00 	movzx  ebx,WORD PTR [edi+eax*2+0x820]
+ffa83640:	00 
+ffa83641:	eb 05                	jmp    0xffa83648
+ffa83643:	0f b7 5c 47 2a       	movzx  ebx,WORD PTR [edi+eax*2+0x2a]
+ffa83648:	d1 e9                	shr    ecx,1
+ffa8364a:	66 3b da             	cmp    bx,dx
+ffa8364d:	73 e2                	jae    0xffa83631
+ffa8364f:	0f b7 c3             	movzx  eax,bx
+ffa83652:	8b cf                	mov    ecx,edi
+ffa83654:	0f b6 94 38 14 12 00 	movzx  edx,BYTE PTR [eax+edi*1+0x1214]
+ffa8365b:	00 
+ffa8365c:	e8 d3 f9 ff ff       	call   0xffa83034
+ffa83661:	6a 02                	push   0x2
+ffa83663:	59                   	pop    ecx
+ffa83664:	66 3b d9             	cmp    bx,cx
+ffa83667:	77 64                	ja     0xffa836cd
+ffa83669:	33 c0                	xor    eax,eax
+ffa8366b:	66 85 db             	test   bx,bx
+ffa8366e:	75 05                	jne    0xffa83675
+ffa83670:	8d 58 01             	lea    ebx,[eax+0x1]
+ffa83673:	eb 2a                	jmp    0xffa8369f
+ffa83675:	40                   	inc    eax
+ffa83676:	66 3b d8             	cmp    bx,ax
+ffa83679:	75 0f                	jne    0xffa8368a
+ffa8367b:	6a 04                	push   0x4
+ffa8367d:	5a                   	pop    edx
+ffa8367e:	8b cf                	mov    ecx,edi
+ffa83680:	e8 66 fa ff ff       	call   0xffa830eb
+ffa83685:	83 c0 03             	add    eax,0x3
+ffa83688:	eb 12                	jmp    0xffa8369c
+ffa8368a:	66 3b d9             	cmp    bx,cx
+ffa8368d:	75 10                	jne    0xffa8369f
+ffa8368f:	6a 09                	push   0x9
+ffa83691:	5a                   	pop    edx
+ffa83692:	8b cf                	mov    ecx,edi
+ffa83694:	e8 52 fa ff ff       	call   0xffa830eb
+ffa83699:	83 c0 14             	add    eax,0x14
+ffa8369c:	0f b7 d8             	movzx  ebx,ax
+ffa8369f:	81 c3 ff ff 00 00    	add    ebx,0xffff
+ffa836a5:	66 85 db             	test   bx,bx
+ffa836a8:	78 31                	js     0xffa836db
+ffa836aa:	b9 fe 01 00 00       	mov    ecx,0x1fe
+ffa836af:	66 3b f1             	cmp    si,cx
+ffa836b2:	73 27                	jae    0xffa836db
+ffa836b4:	0f b7 c6             	movzx  eax,si
+ffa836b7:	81 c3 ff ff 00 00    	add    ebx,0xffff
+ffa836bd:	46                   	inc    esi
+ffa836be:	c6 84 38 16 10 00 00 	mov    BYTE PTR [eax+edi*1+0x1016],0x0
+ffa836c5:	00 
+ffa836c6:	66 85 db             	test   bx,bx
+ffa836c9:	79 e4                	jns    0xffa836af
+ffa836cb:	eb 0e                	jmp    0xffa836db
+ffa836cd:	0f b7 c6             	movzx  eax,si
+ffa836d0:	80 eb 02             	sub    bl,0x2
+ffa836d3:	46                   	inc    esi
+ffa836d4:	88 9c 38 16 10 00 00 	mov    BYTE PTR [eax+edi*1+0x1016],bl
+ffa836db:	bb fe 01 00 00       	mov    ebx,0x1fe
+ffa836e0:	6a 13                	push   0x13
+ffa836e2:	5a                   	pop    edx
+ffa836e3:	66 3b f5             	cmp    si,bp
+ffa836e6:	0f 82 24 ff ff ff    	jb     0xffa83610
+ffa836ec:	51                   	push   ecx
+ffa836ed:	0f b7 c6             	movzx  eax,si
+ffa836f0:	8d 8f 16 10 00 00    	lea    ecx,[edi+0x1016]
+ffa836f6:	8b d3                	mov    edx,ebx
+ffa836f8:	03 c8                	add    ecx,eax
+ffa836fa:	2b d0                	sub    edx,eax
+ffa836fc:	e8 90 f6 ff ff       	call   0xffa82d91
+ffa83701:	59                   	pop    ecx
+ffa83702:	8d 87 34 12 00 00    	lea    eax,[edi+0x1234]
+ffa83708:	8b d3                	mov    edx,ebx
+ffa8370a:	50                   	push   eax
+ffa8370b:	8d 87 16 10 00 00    	lea    eax,[edi+0x1016]
+ffa83711:	8b cf                	mov    ecx,edi
+ffa83713:	6a 0c                	push   0xc
+ffa83715:	50                   	push   eax
+ffa83716:	e8 e8 f9 ff ff       	call   0xffa83103
+ffa8371b:	83 c4 0c             	add    esp,0xc
+ffa8371e:	5f                   	pop    edi
+ffa8371f:	5e                   	pop    esi
+ffa83720:	5d                   	pop    ebp
+ffa83721:	5b                   	pop    ebx
+ffa83722:	59                   	pop    ecx
+ffa83723:	c3                   	ret
+ffa83724:	51                   	push   ecx
 
-echo
-echo "========== CALLS INSIDE DECODE REGION =========="
-sed -n '/^ffa83034:/,/^ffa8391a:/p' "$ASM" |
-    grep -E "^[[:space:]]*[0-9]+-|call|jmp"
-
-========== FUNCTION ffa83034 ==========
-2369-ffa8301e:	ff 75 0c             	push   DWORD PTR [ebp+0xc]
-2370-ffa83021:	8b 43 0c             	mov    eax,DWORD PTR [ebx+0xc]
-2371-ffa83024:	ff 75 08             	push   DWORD PTR [ebp+0x8]
-2372-ffa83027:	ff 74 24 1c          	push   DWORD PTR [esp+0x1c]
-2373-ffa8302b:	57                   	push   edi
-2374-ffa8302c:	ff 14 b0             	call   DWORD PTR [eax+esi*4]
-2375-ffa8302f:	83 c4 10             	add    esp,0x10
-2376-ffa83032:	eb e3                	jmp    0xffa83017
-2377:ffa83034:	55                   	push   ebp
-2378-ffa83035:	8b ec                	mov    ebp,esp
-2379-ffa83037:	83 ec 10             	sub    esp,0x10
-2380-ffa8303a:	83 65 f4 00          	and    DWORD PTR [ebp-0xc],0x0
-2381-ffa8303e:	53                   	push   ebx
-2382-ffa8303f:	56                   	push   esi
-2383-ffa83040:	57                   	push   edi
-2384-ffa83041:	66 8b fa             	mov    di,dx
-2385-ffa83044:	8b f1                	mov    esi,ecx
-2386-ffa83046:	0f b7 c7             	movzx  eax,di
-2387-ffa83049:	89 45 fc             	mov    DWORD PTR [ebp-0x4],eax
-2388-ffa8304c:	8b 46 14             	mov    eax,DWORD PTR [esi+0x14]
-2389-ffa8304f:	89 45 f0             	mov    DWORD PTR [ebp-0x10],eax
-2390-ffa83052:	8a 4d fc             	mov    cl,BYTE PTR [ebp-0x4]
-2391-ffa83055:	33 c0                	xor    eax,eax
-2392-ffa83057:	8b 55 f0             	mov    edx,DWORD PTR [ebp-0x10]
-2393-ffa8305a:	f6 c1 20             	test   cl,0x20
-2394-ffa8305d:	75 05                	jne    0xffa83064
-2395-ffa8305f:	8b c2                	mov    eax,edx
-2396-ffa83061:	8b 55 f4             	mov    edx,DWORD PTR [ebp-0xc]
-2397-ffa83064:	0f a5 c2             	shld   edx,eax,cl
-2398-ffa83067:	d3 e0                	shl    eax,cl
-2399-ffa83069:	89 55 f4             	mov    DWORD PTR [ebp-0xc],edx
-2400-ffa8306c:	89 46 14             	mov    DWORD PTR [esi+0x14],eax
-2401-ffa8306f:	66 3b 7e 10          	cmp    di,WORD PTR [esi+0x10]
-2402-ffa83073:	76 60                	jbe    0xffa830d5
-2403-ffa83075:	6a 08                	push   0x8
-2404-ffa83077:	5b                   	pop    ebx
-2405-ffa83078:	66 2b 7e 10          	sub    di,WORD PTR [esi+0x10]
-2406-ffa8307c:	83 65 f4 00          	and    DWORD PTR [ebp-0xc],0x0
-2407-ffa83080:	0f b7 c7             	movzx  eax,di
-2408-ffa83083:	89 45 fc             	mov    DWORD PTR [ebp-0x4],eax
-2409-ffa83086:	8b 46 18             	mov    eax,DWORD PTR [esi+0x18]
-2410-ffa83089:	89 45 f0             	mov    DWORD PTR [ebp-0x10],eax
-2411-ffa8308c:	8a 4d fc             	mov    cl,BYTE PTR [ebp-0x4]
-2412-ffa8308f:	33 c0                	xor    eax,eax
-2413-ffa83091:	8b 55 f0             	mov    edx,DWORD PTR [ebp-0x10]
-2414-ffa83094:	f6 c1 20             	test   cl,0x20
-2415-ffa83097:	75 05                	jne    0xffa8309e
-2416-ffa83099:	8b c2                	mov    eax,edx
-2417-ffa8309b:	8b 55 f4             	mov    edx,DWORD PTR [ebp-0xc]
-2418-ffa8309e:	0f a5 c2             	shld   edx,eax,cl
-2419-ffa830a1:	d3 e0                	shl    eax,cl
-2420-ffa830a3:	09 46 14             	or     DWORD PTR [esi+0x14],eax
-2421-ffa830a6:	8b 46 20             	mov    eax,DWORD PTR [esi+0x20]
-2422-ffa830a9:	89 55 fc             	mov    DWORD PTR [ebp-0x4],edx
-2423-ffa830ac:	85 c0                	test   eax,eax
-2424-ffa830ae:	74 18                	je     0xffa830c8
-2425-ffa830b0:	8b 4e 0c             	mov    ecx,DWORD PTR [esi+0xc]
-2426-ffa830b3:	48                   	dec    eax
-2427-ffa830b4:	89 46 20             	mov    DWORD PTR [esi+0x20],eax
-2428-ffa830b7:	8b 06                	mov    eax,DWORD PTR [esi]
-2429-ffa830b9:	0f b6 04 08          	movzx  eax,BYTE PTR [eax+ecx*1]
-2430-ffa830bd:	89 46 18             	mov    DWORD PTR [esi+0x18],eax
-2431-ffa830c0:	8d 41 01             	lea    eax,[ecx+0x1]
-2432-ffa830c3:	89 46 0c             	mov    DWORD PTR [esi+0xc],eax
-2433-ffa830c6:	eb 04                	jmp    0xffa830cc
-2434-ffa830c8:	83 66 18 00          	and    DWORD PTR [esi+0x18],0x0
-2435-ffa830cc:	66 89 5e 10          	mov    WORD PTR [esi+0x10],bx
-2436-ffa830d0:	66 3b fb             	cmp    di,bx
-2437-ffa830d3:	77 a3                	ja     0xffa83078
-2438-ffa830d5:	66 29 7e 10          	sub    WORD PTR [esi+0x10],di
-2439-ffa830d9:	8b 46 18             	mov    eax,DWORD PTR [esi+0x18]
-2440-ffa830dc:	8a 4e 10             	mov    cl,BYTE PTR [esi+0x10]
-2441-ffa830df:	d3 e8                	shr    eax,cl
-2442-ffa830e1:	09 46 14             	or     DWORD PTR [esi+0x14],eax
-2443-ffa830e4:	5f                   	pop    edi
-2444-ffa830e5:	5e                   	pop    esi
-2445-ffa830e6:	5b                   	pop    ebx
-2446-ffa830e7:	8b e5                	mov    esp,ebp
-2447-ffa830e9:	5d                   	pop    ebp
-2448-ffa830ea:	c3                   	ret
-2449-ffa830eb:	56                   	push   esi
-2450-ffa830ec:	8b c1                	mov    eax,ecx
-2451-ffa830ee:	6a 20                	push   0x20
-2452-ffa830f0:	59                   	pop    ecx
-2453-ffa830f1:	2b ca                	sub    ecx,edx
-2454-ffa830f3:	8b 70 14             	mov    esi,DWORD PTR [eax+0x14]
-2455-ffa830f6:	d3 ee                	shr    esi,cl
-2456-ffa830f8:	8b c8                	mov    ecx,eax
-2457-ffa830fa:	e8 35 ff ff ff       	call   0xffa83034
-2458-ffa830ff:	8b c6                	mov    eax,esi
-2459-ffa83101:	5e                   	pop    esi
-2460-ffa83102:	c3                   	ret
-2461-ffa83103:	83 ec 74             	sub    esp,0x74
-2462-ffa83106:	53                   	push   ebx
-2463-ffa83107:	56                   	push   esi
-2464-ffa83108:	57                   	push   edi
-2465-ffa83109:	89 4c 24 24          	mov    DWORD PTR [esp+0x24],ecx
-2466-ffa8310d:	8d 7c 24 38          	lea    edi,[esp+0x38]
-2467-ffa83111:	6a 08                	push   0x8
-2468-ffa83113:	33 c0                	xor    eax,eax
-2469-ffa83115:	66 89 54 24 12       	mov    WORD PTR [esp+0x12],dx
+========== ERROR / VALIDATION TARGETS ==========
 2470-ffa8311a:	59                   	pop    ecx
 2471-ffa8311b:	f3 ab                	rep stos DWORD PTR es:[edi],eax
 2472-ffa8311d:	33 db                	xor    ebx,ebx
@@ -134,7 +530,7 @@ sed -n '/^ffa83034:/,/^ffa8391a:/p' "$ASM" |
 2479-ffa83131:	0f b7 c6             	movzx  eax,si
 2480-ffa83134:	8a 04 08             	mov    al,BYTE PTR [eax+ecx*1]
 2481-ffa83137:	3c 10                	cmp    al,0x10
-2482-ffa83139:	0f 87 db 01 00 00    	ja     0xffa8331a
+2482:ffa83139:	0f 87 db 01 00 00    	ja     0xffa8331a
 2483-ffa8313f:	0f b6 c0             	movzx  eax,al
 2484-ffa83142:	66 ff 44 44 38       	inc    WORD PTR [esp+eax*2+0x38]
 2485-ffa83147:	46                   	inc    esi
@@ -165,6 +561,67 @@ sed -n '/^ffa83034:/,/^ffa8391a:/p' "$ASM" |
 2510-ffa8318b:	33 ff                	xor    edi,edi
 2511-ffa8318d:	8b 9c 24 8c 00 00 00 	mov    ebx,DWORD PTR [esp+0x8c]
 2512-ffa83194:	47                   	inc    edi
+--
+2626-ffa832fb:	2b c1                	sub    eax,ecx
+2627-ffa832fd:	0f b7 c8             	movzx  ecx,ax
+2628-ffa83300:	8b c6                	mov    eax,esi
+2629-ffa83302:	0f b7 d0             	movzx  edx,ax
+2630-ffa83305:	8b c2                	mov    eax,edx
+2631-ffa83307:	c1 e2 10             	shl    edx,0x10
+2632-ffa8330a:	0b c2                	or     eax,edx
+2633-ffa8330c:	d1 e9                	shr    ecx,1
+2634-ffa8330e:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+2635-ffa83310:	13 c9                	adc    ecx,ecx
+2636-ffa83312:	66 f3 ab             	rep stos WORD PTR es:[edi],ax
+2637-ffa83315:	e9 ac 00 00 00       	jmp    0xffa833c6
+2638:ffa8331a:	b8 ff ff 00 00       	mov    eax,0xffff
+2639-ffa8331f:	e9 c9 00 00 00       	jmp    0xffa833ed
+2640-ffa83324:	8b f9                	mov    edi,ecx
+2641-ffa83326:	2b d3                	sub    edx,ebx
+2642-ffa83328:	8a 4c 24 24          	mov    cl,BYTE PTR [esp+0x24]
+2643-ffa8332c:	8b c7                	mov    eax,edi
+2644-ffa8332e:	d3 e8                	shr    eax,cl
+2645-ffa83330:	8b 8c 24 90 00 00 00 	mov    ecx,DWORD PTR [esp+0x90]
+2646-ffa83337:	8d 0c 41             	lea    ecx,[ecx+eax*2]
+2647-ffa8333a:	0f b7 c2             	movzx  eax,dx
+2648-ffa8333d:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+2649-ffa83341:	66 85 c0             	test   ax,ax
+2650-ffa83344:	74 7d                	je     0xffa833c3
+2651-ffa83346:	8b 5c 24 18          	mov    ebx,DWORD PTR [esp+0x18]
+2652-ffa8334a:	8b 6c 24 28          	mov    ebp,DWORD PTR [esp+0x28]
+2653-ffa8334e:	8b 74 24 2c          	mov    esi,DWORD PTR [esp+0x2c]
+2654-ffa83352:	33 d2                	xor    edx,edx
+2655-ffa83354:	66 39 11             	cmp    WORD PTR [ecx],dx
+2656-ffa83357:	75 24                	jne    0xffa8337d
+2657-ffa83359:	ba fb 03 00 00       	mov    edx,0x3fb
+2658-ffa8335e:	66 3b da             	cmp    bx,dx
+2659-ffa83361:	73 1a                	jae    0xffa8337d
+2660-ffa83363:	0f b7 c3             	movzx  eax,bx
+2661-ffa83366:	33 d2                	xor    edx,edx
+2662-ffa83368:	66 89 54 45 2a       	mov    WORD PTR [ebp+eax*2+0x2a],dx
+2663-ffa8336d:	66 89 94 45 20 08 00 	mov    WORD PTR [ebp+eax*2+0x820],dx
+2664-ffa83374:	00 
+2665-ffa83375:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+2666-ffa83379:	66 89 19             	mov    WORD PTR [ecx],bx
+2667-ffa8337c:	43                   	inc    ebx
+2668-ffa8337d:	0f b7 11             	movzx  edx,WORD PTR [ecx]
+2496-ffa8315c:	8b cd                	mov    ecx,ebp
+2497-ffa8315e:	8b f3                	mov    esi,ebx
+2498-ffa83160:	66 8b 44 14 3e       	mov    ax,WORD PTR [esp+edx*1+0x3e]
+2499-ffa83165:	8d 52 02             	lea    edx,[edx+0x2]
+2500-ffa83168:	66 d3 e0             	shl    ax,cl
+2501-ffa8316b:	66 03 44 14 60       	add    ax,WORD PTR [esp+edx*1+0x60]
+2502-ffa83170:	49                   	dec    ecx
+2503-ffa83171:	66 89 44 14 62       	mov    WORD PTR [esp+edx*1+0x62],ax
+2504-ffa83176:	83 ee 01             	sub    esi,0x1
+2505-ffa83179:	75 e5                	jne    0xffa83160
+2506-ffa8317b:	66 39 b4 24 82 00 00 	cmp    WORD PTR [esp+0x82],si
+2507-ffa83182:	00 
+2508:ffa83183:	0f 85 6b 02 00 00    	jne    0xffa833f4
+2509-ffa83189:	8b c3                	mov    eax,ebx
+2510-ffa8318b:	33 ff                	xor    edi,edi
+2511-ffa8318d:	8b 9c 24 8c 00 00 00 	mov    ebx,DWORD PTR [esp+0x8c]
+2512-ffa83194:	47                   	inc    edi
 2513-ffa83195:	2b c3                	sub    eax,ebx
 2514-ffa83197:	8b f7                	mov    esi,edi
 2515-ffa83199:	0f b7 c0             	movzx  eax,ax
@@ -191,74 +648,7 @@ sed -n '/^ffa83034:/,/^ffa8391a:/p' "$ASM" |
 2536-ffa831da:	6a 10                	push   0x10
 2537-ffa831dc:	58                   	pop    eax
 2538-ffa831dd:	6a 0f                	push   0xf
-2539-ffa831df:	5d                   	pop    ebp
-2540-ffa831e0:	66 3b f0             	cmp    si,ax
-2541-ffa831e3:	77 21                	ja     0xffa83206
-2542-ffa831e5:	6a 10                	push   0x10
-2543-ffa831e7:	5b                   	pop    ebx
-2544-ffa831e8:	0f b7 d6             	movzx  edx,si
-2545-ffa831eb:	8b cb                	mov    ecx,ebx
-2546-ffa831ed:	2b ca                	sub    ecx,edx
-2547-ffa831ef:	8b c7                	mov    eax,edi
-2548-ffa831f1:	66 d3 e0             	shl    ax,cl
-2549-ffa831f4:	46                   	inc    esi
-2550-ffa831f5:	66 89 44 54 3c       	mov    WORD PTR [esp+edx*2+0x3c],ax
-2551-ffa831fa:	66 3b f3             	cmp    si,bx
-2552-ffa831fd:	76 e9                	jbe    0xffa831e8
-2553-ffa831ff:	8b 9c 24 8c 00 00 00 	mov    ebx,DWORD PTR [esp+0x8c]
-2554-ffa83206:	66 8b 4c 24 14       	mov    cx,WORD PTR [esp+0x14]
-2555-ffa8320b:	0f b7 f3             	movzx  esi,bx
-2556-ffa8320e:	66 8b 44 74 62       	mov    ax,WORD PTR [esp+esi*2+0x62]
-2557-ffa83213:	66 d3 e8             	shr    ax,cl
-2558-ffa83216:	0f b7 d0             	movzx  edx,ax
-2559-ffa83219:	66 85 d2             	test   dx,dx
-2560-ffa8321c:	74 2f                	je     0xffa8324d
-2561-ffa8321e:	8b c7                	mov    eax,edi
-2562-ffa83220:	8b ce                	mov    ecx,esi
-2563-ffa83222:	66 d3 e0             	shl    ax,cl
-2564-ffa83225:	0f b7 c0             	movzx  eax,ax
-2565-ffa83228:	66 3b d0             	cmp    dx,ax
-2566-ffa8322b:	73 20                	jae    0xffa8324d
-2567-ffa8322d:	8b ca                	mov    ecx,edx
-2568-ffa8322f:	2b c1                	sub    eax,ecx
-2569-ffa83231:	03 c0                	add    eax,eax
-2570-ffa83233:	74 18                	je     0xffa8324d
-2571-ffa83235:	d1 e8                	shr    eax,1
-2572-ffa83237:	6a 00                	push   0x0
-2573-ffa83239:	50                   	push   eax
-2574-ffa8323a:	8b 84 24 98 00 00 00 	mov    eax,DWORD PTR [esp+0x98]
-2575-ffa83241:	8d 04 48             	lea    eax,[eax+ecx*2]
-2576-ffa83244:	50                   	push   eax
-2577-ffa83245:	e8 76 e8 ff ff       	call   0xffa81ac0
-2578-ffa8324a:	83 c4 0c             	add    esp,0xc
-2579-ffa8324d:	0f b7 44 24 12       	movzx  eax,WORD PTR [esp+0x12]
-2580-ffa83252:	2b ee                	sub    ebp,esi
-2581-ffa83254:	89 44 24 18          	mov    DWORD PTR [esp+0x18],eax
-2582-ffa83258:	8b cd                	mov    ecx,ebp
-2583-ffa8325a:	8b c7                	mov    eax,edi
-2584-ffa8325c:	66 d3 e0             	shl    ax,cl
-2585-ffa8325f:	8b ce                	mov    ecx,esi
-2586-ffa83261:	0f b7 c0             	movzx  eax,ax
-2587-ffa83264:	89 44 24 2c          	mov    DWORD PTR [esp+0x2c],eax
-2588-ffa83268:	33 c0                	xor    eax,eax
-2589-ffa8326a:	66 d3 e7             	shl    di,cl
-2590-ffa8326d:	8b f0                	mov    esi,eax
-2591-ffa8326f:	0f b7 ff             	movzx  edi,di
-2592-ffa83272:	89 7c 24 38          	mov    DWORD PTR [esp+0x38],edi
-2593-ffa83276:	89 74 24 20          	mov    DWORD PTR [esp+0x20],esi
-2594-ffa8327a:	66 3b 44 24 12       	cmp    ax,WORD PTR [esp+0x12]
-2595-ffa8327f:	0f 83 65 01 00 00    	jae    0xffa833ea
-2596-ffa83285:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
-2597-ffa83289:	8b 8c 24 88 00 00 00 	mov    ecx,DWORD PTR [esp+0x88]
-2598-ffa83290:	0f b7 c0             	movzx  eax,ax
-2599-ffa83293:	89 44 24 24          	mov    DWORD PTR [esp+0x24],eax
-2600-ffa83297:	c7 44 24 30 fb 03 00 	mov    DWORD PTR [esp+0x30],0x3fb
-2601-ffa8329e:	00 
-2602-ffa8329f:	0f b7 c6             	movzx  eax,si
-2603-ffa832a2:	0f b6 14 08          	movzx  edx,BYTE PTR [eax+ecx*1]
-2604-ffa832a6:	66 85 d2             	test   dx,dx
-2605-ffa832a9:	0f 84 2b 01 00 00    	je     0xffa833da
-2606-ffa832af:	83 fa 11             	cmp    edx,0x11
+--
 2607-ffa832b2:	0f 83 22 01 00 00    	jae    0xffa833da
 2608-ffa832b8:	8b ea                	mov    ebp,edx
 2609-ffa832ba:	03 ed                	add    ebp,ebp
@@ -270,640 +660,75 @@ sed -n '/^ffa83034:/,/^ffa8391a:/p' "$ASM" |
 2615-ffa832d0:	89 44 24 1c          	mov    DWORD PTR [esp+0x1c],eax
 2616-ffa832d4:	66 3b d3             	cmp    dx,bx
 2617-ffa832d7:	77 4b                	ja     0xffa83324
-
-========== FUNCTION ffa837db ==========
-3056-ffa837cc:	00 
-3057-ffa837cd:	8b ce                	mov    ecx,esi
-3058-ffa837cf:	e8 60 f8 ff ff       	call   0xffa83034
-3059-ffa837d4:	66 8b c7             	mov    ax,di
-3060-ffa837d7:	5f                   	pop    edi
-3061-ffa837d8:	5e                   	pop    esi
-3062-ffa837d9:	59                   	pop    ecx
-3063-ffa837da:	c3                   	ret
-3064:ffa837db:	55                   	push   ebp
-3065-ffa837dc:	8b ec                	mov    ebp,esp
-3066-ffa837de:	83 e4 f8             	and    esp,0xfffffff8
-3067-ffa837e1:	53                   	push   ebx
-3068-ffa837e2:	55                   	push   ebp
-3069-ffa837e3:	56                   	push   esi
-3070-ffa837e4:	57                   	push   edi
-3071-ffa837e5:	8b f1                	mov    esi,ecx
-3072-ffa837e7:	e8 38 ff ff ff       	call   0xffa83724
-3073-ffa837ec:	0f b7 d8             	movzx  ebx,ax
-3074-ffa837ef:	33 c0                	xor    eax,eax
-3075-ffa837f1:	66 39 46 28          	cmp    WORD PTR [esi+0x28],ax
-3076-ffa837f5:	75 7b                	jne    0xffa83872
-3077-ffa837f7:	bd ff ff 00 00       	mov    ebp,0xffff
-3078-ffa837fc:	b8 00 01 00 00       	mov    eax,0x100
-3079-ffa83801:	66 3b d8             	cmp    bx,ax
-3080-ffa83804:	73 13                	jae    0xffa83819
-3081-ffa83806:	8b 4e 08             	mov    ecx,DWORD PTR [esi+0x8]
-3082-ffa83809:	3b 4e 24             	cmp    ecx,DWORD PTR [esi+0x24]
-3083-ffa8380c:	73 64                	jae    0xffa83872
-3084-ffa8380e:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
-3085-ffa83811:	88 1c 01             	mov    BYTE PTR [ecx+eax*1],bl
-3086-ffa83814:	ff 46 08             	inc    DWORD PTR [esi+0x8]
-3087-ffa83817:	eb 41                	jmp    0xffa8385a
-3088-ffa83819:	8b ce                	mov    ecx,esi
-3089-ffa8381b:	e8 db fb ff ff       	call   0xffa833fb
-3090-ffa83820:	8b 56 08             	mov    edx,DWORD PTR [esi+0x8]
-3091-ffa83823:	2b d0                	sub    edx,eax
-3092-ffa83825:	8d 83 02 ff ff ff    	lea    eax,[ebx-0xfe]
-3093-ffa8382b:	4a                   	dec    edx
-3094-ffa8382c:	0f b7 f8             	movzx  edi,ax
-3095-ffa8382f:	eb 1c                	jmp    0xffa8384d
-3096-ffa83831:	8b 5e 08             	mov    ebx,DWORD PTR [esi+0x8]
-3097-ffa83834:	3b 5e 24             	cmp    ebx,DWORD PTR [esi+0x24]
-3098-ffa83837:	73 39                	jae    0xffa83872
-3099-ffa83839:	3b 56 24             	cmp    edx,DWORD PTR [esi+0x24]
-3100-ffa8383c:	73 30                	jae    0xffa8386e
-3101-ffa8383e:	8b 4e 04             	mov    ecx,DWORD PTR [esi+0x4]
-3102-ffa83841:	8a 04 11             	mov    al,BYTE PTR [ecx+edx*1]
-3103-ffa83844:	88 04 19             	mov    BYTE PTR [ecx+ebx*1],al
-3104-ffa83847:	ff 46 08             	inc    DWORD PTR [esi+0x8]
-3105-ffa8384a:	42                   	inc    edx
-3106-ffa8384b:	03 fd                	add    edi,ebp
-3107-ffa8384d:	66 85 ff             	test   di,di
-3108-ffa83850:	79 df                	jns    0xffa83831
-3109-ffa83852:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
-3110-ffa83855:	3b 46 24             	cmp    eax,DWORD PTR [esi+0x24]
-3111-ffa83858:	73 18                	jae    0xffa83872
-3112-ffa8385a:	8b ce                	mov    ecx,esi
-3113-ffa8385c:	e8 c3 fe ff ff       	call   0xffa83724
-3114-ffa83861:	0f b7 d8             	movzx  ebx,ax
-3115-ffa83864:	33 c0                	xor    eax,eax
-3116-ffa83866:	66 39 46 28          	cmp    WORD PTR [esi+0x28],ax
-3117-ffa8386a:	74 90                	je     0xffa837fc
-3118-ffa8386c:	eb 04                	jmp    0xffa83872
-3119-ffa8386e:	66 89 6e 28          	mov    WORD PTR [esi+0x28],bp
-3120-ffa83872:	5f                   	pop    edi
-3121-ffa83873:	5e                   	pop    esi
-3122-ffa83874:	5d                   	pop    ebp
-3123-ffa83875:	5b                   	pop    ebx
-3124-ffa83876:	8b e5                	mov    esp,ebp
-3125-ffa83878:	5d                   	pop    ebp
-3126-ffa83879:	c3                   	ret
-3127-ffa8387a:	51                   	push   ecx
-3128-ffa8387b:	53                   	push   ebx
-3129-ffa8387c:	55                   	push   ebp
-3130-ffa8387d:	8b e9                	mov    ebp,ecx
-3131-ffa8387f:	89 54 24 08          	mov    DWORD PTR [esp+0x8],edx
-3132-ffa83883:	57                   	push   edi
-3133-ffa83884:	0f b6 7d 03          	movzx  edi,BYTE PTR [ebp+0x3]
-3134-ffa83888:	0f b6 45 02          	movzx  eax,BYTE PTR [ebp+0x2]
-3135-ffa8388c:	0f b6 5d 07          	movzx  ebx,BYTE PTR [ebp+0x7]
-3136-ffa83890:	c1 e7 08             	shl    edi,0x8
-3137-ffa83893:	03 f8                	add    edi,eax
-3138-ffa83895:	c1 e3 08             	shl    ebx,0x8
-3139-ffa83898:	0f b6 45 01          	movzx  eax,BYTE PTR [ebp+0x1]
-3140-ffa8389c:	c1 e7 08             	shl    edi,0x8
-3141-ffa8389f:	03 f8                	add    edi,eax
-3142-ffa838a1:	0f b6 45 00          	movzx  eax,BYTE PTR [ebp+0x0]
-3143-ffa838a5:	c1 e7 08             	shl    edi,0x8
-3144-ffa838a8:	03 f8                	add    edi,eax
-3145-ffa838aa:	0f b6 45 06          	movzx  eax,BYTE PTR [ebp+0x6]
-3146-ffa838ae:	03 d8                	add    ebx,eax
-3147-ffa838b0:	0f b6 45 05          	movzx  eax,BYTE PTR [ebp+0x5]
-3148-ffa838b4:	c1 e3 08             	shl    ebx,0x8
-3149-ffa838b7:	03 d8                	add    ebx,eax
-3150-ffa838b9:	0f b6 45 04          	movzx  eax,BYTE PTR [ebp+0x4]
-3151-ffa838bd:	c1 e3 08             	shl    ebx,0x8
-3152-ffa838c0:	03 d8                	add    ebx,eax
-3153-ffa838c2:	75 04                	jne    0xffa838c8
-3154-ffa838c4:	33 c0                	xor    eax,eax
-3155-ffa838c6:	eb 4d                	jmp    0xffa83915
-3156-ffa838c8:	56                   	push   esi
-3157-ffa838c9:	8b 74 24 18          	mov    esi,DWORD PTR [esp+0x18]
-3158-ffa838cd:	6a 00                	push   0x0
-3159-ffa838cf:	68 38 34 00 00       	push   0x3438
-3160-ffa838d4:	56                   	push   esi
-3161-ffa838d5:	e8 06 e1 ff ff       	call   0xffa819e0
-3162-ffa838da:	83 c4 0c             	add    esp,0xc
-3163-ffa838dd:	c6 86 34 34 00 00 04 	mov    BYTE PTR [esi+0x3434],0x4
-3164-ffa838e4:	8d 45 08             	lea    eax,[ebp+0x8]
-3165-ffa838e7:	89 7e 20             	mov    DWORD PTR [esi+0x20],edi
-3166-ffa838ea:	89 06                	mov    DWORD PTR [esi],eax
-3167-ffa838ec:	8b ce                	mov    ecx,esi
-3168-ffa838ee:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-3169-ffa838f2:	6a 20                	push   0x20
-3170-ffa838f4:	5a                   	pop    edx
-3171-ffa838f5:	89 46 04             	mov    DWORD PTR [esi+0x4],eax
-3172-ffa838f8:	89 5e 24             	mov    DWORD PTR [esi+0x24],ebx
-3173-ffa838fb:	e8 34 f7 ff ff       	call   0xffa83034
-3174-ffa83900:	8b ce                	mov    ecx,esi
-3175-ffa83902:	e8 d4 fe ff ff       	call   0xffa837db
-3176-ffa83907:	0f b7 46 28          	movzx  eax,WORD PTR [esi+0x28]
-3177-ffa8390b:	f7 d8                	neg    eax
-3178-ffa8390d:	5e                   	pop    esi
-3179-ffa8390e:	1b c0                	sbb    eax,eax
-3180-ffa83910:	25 02 00 00 80       	and    eax,0x80000002
-3181-ffa83915:	5f                   	pop    edi
-3182-ffa83916:	5d                   	pop    ebp
-3183-ffa83917:	5b                   	pop    ebx
-3184-ffa83918:	59                   	pop    ecx
-3185-ffa83919:	c3                   	ret
-3186-ffa8391a:	55                   	push   ebp
-3187-ffa8391b:	8b ec                	mov    ebp,esp
-3188-ffa8391d:	8b 4d 10             	mov    ecx,DWORD PTR [ebp+0x10]
-3189-ffa83920:	8b 45 0c             	mov    eax,DWORD PTR [ebp+0xc]
-3190-ffa83923:	33 d2                	xor    edx,edx
-3191-ffa83925:	f7 f1                	div    ecx
-3192-ffa83927:	50                   	push   eax
-3193-ffa83928:	8b 45 08             	mov    eax,DWORD PTR [ebp+0x8]
-3194-ffa8392b:	f7 f1                	div    ecx
-3195-ffa8392d:	8b 4d 14             	mov    ecx,DWORD PTR [ebp+0x14]
-3196-ffa83930:	e3 02                	jecxz  0xffa83934
-3197-ffa83932:	89 11                	mov    DWORD PTR [ecx],edx
-3198-ffa83934:	5a                   	pop    edx
-3199-ffa83935:	5d                   	pop    ebp
-3200-ffa83936:	c3                   	ret
-3201-	...
-
-========== FUNCTION ffa83724 ==========
-2989-ffa83716:	e8 e8 f9 ff ff       	call   0xffa83103
-2990-ffa8371b:	83 c4 0c             	add    esp,0xc
-2991-ffa8371e:	5f                   	pop    edi
-2992-ffa8371f:	5e                   	pop    esi
-2993-ffa83720:	5d                   	pop    ebp
-2994-ffa83721:	5b                   	pop    ebx
-2995-ffa83722:	59                   	pop    ecx
-2996-ffa83723:	c3                   	ret
-2997:ffa83724:	51                   	push   ecx
-2998-ffa83725:	56                   	push   esi
-2999-ffa83726:	8b f1                	mov    esi,ecx
-3000-ffa83728:	57                   	push   edi
-3001-ffa83729:	bf ff ff 00 00       	mov    edi,0xffff
-3002-ffa8372e:	66 83 7e 1c 00       	cmp    WORD PTR [esi+0x1c],0x0
-3003-ffa83733:	75 4e                	jne    0xffa83783
-3004-ffa83735:	6a 10                	push   0x10
-3005-ffa83737:	5a                   	pop    edx
-3006-ffa83738:	e8 ae f9 ff ff       	call   0xffa830eb
-3007-ffa8373d:	6a 03                	push   0x3
-3008-ffa8373f:	6a 05                	push   0x5
-3009-ffa83741:	6a 13                	push   0x13
-3010-ffa83743:	5a                   	pop    edx
-3011-ffa83744:	8b ce                	mov    ecx,esi
-3012-ffa83746:	66 89 46 1c          	mov    WORD PTR [esi+0x1c],ax
-3013-ffa8374a:	e8 1e fd ff ff       	call   0xffa8346d
-3014-ffa8374f:	66 89 46 28          	mov    WORD PTR [esi+0x28],ax
-3015-ffa83753:	59                   	pop    ecx
-3016-ffa83754:	59                   	pop    ecx
-3017-ffa83755:	66 85 c0             	test   ax,ax
-3018-ffa83758:	74 04                	je     0xffa8375e
-3019-ffa8375a:	33 c0                	xor    eax,eax
-3020-ffa8375c:	eb 79                	jmp    0xffa837d7
-3021-ffa8375e:	8b ce                	mov    ecx,esi
-3022-ffa83760:	e8 45 fe ff ff       	call   0xffa835aa
-3023-ffa83765:	0f b6 86 34 34 00 00 	movzx  eax,BYTE PTR [esi+0x3434]
-3024-ffa8376c:	8b ce                	mov    ecx,esi
-3025-ffa8376e:	57                   	push   edi
-3026-ffa8376f:	50                   	push   eax
-3027-ffa83770:	6a 1f                	push   0x1f
-3028-ffa83772:	5a                   	pop    edx
-3029-ffa83773:	e8 f5 fc ff ff       	call   0xffa8346d
-3030-ffa83778:	66 89 46 28          	mov    WORD PTR [esi+0x28],ax
-3031-ffa8377c:	59                   	pop    ecx
-3032-ffa8377d:	59                   	pop    ecx
-3033-ffa8377e:	66 85 c0             	test   ax,ax
-3034-ffa83781:	75 d7                	jne    0xffa8375a
-3035-ffa83783:	8b 46 14             	mov    eax,DWORD PTR [esi+0x14]
-3036-ffa83786:	ba fe 01 00 00       	mov    edx,0x1fe
-3037-ffa8378b:	66 01 7e 1c          	add    WORD PTR [esi+0x1c],di
-3038-ffa8378f:	c1 e8 14             	shr    eax,0x14
-3039-ffa83792:	0f b7 bc 46 34 12 00 	movzx  edi,WORD PTR [esi+eax*2+0x1234]
-3040-ffa83799:	00 
-3041-ffa8379a:	66 3b fa             	cmp    di,dx
-3042-ffa8379d:	72 23                	jb     0xffa837c2
-3043-ffa8379f:	b9 00 00 08 00       	mov    ecx,0x80000
-3044-ffa837a4:	0f b7 c7             	movzx  eax,di
-3045-ffa837a7:	85 4e 14             	test   DWORD PTR [esi+0x14],ecx
-3046-ffa837aa:	74 0a                	je     0xffa837b6
-3047-ffa837ac:	0f b7 bc 46 20 08 00 	movzx  edi,WORD PTR [esi+eax*2+0x820]
-3048-ffa837b3:	00 
-3049-ffa837b4:	eb 05                	jmp    0xffa837bb
-3050-ffa837b6:	0f b7 7c 46 2a       	movzx  edi,WORD PTR [esi+eax*2+0x2a]
-3051-ffa837bb:	d1 e9                	shr    ecx,1
-3052-ffa837bd:	66 3b fa             	cmp    di,dx
-3053-ffa837c0:	73 e2                	jae    0xffa837a4
-3054-ffa837c2:	0f b7 cf             	movzx  ecx,di
-3055-ffa837c5:	0f b6 94 31 16 10 00 	movzx  edx,BYTE PTR [ecx+esi*1+0x1016]
-3056-ffa837cc:	00 
-3057-ffa837cd:	8b ce                	mov    ecx,esi
-3058-ffa837cf:	e8 60 f8 ff ff       	call   0xffa83034
-3059-ffa837d4:	66 8b c7             	mov    ax,di
-3060-ffa837d7:	5f                   	pop    edi
-3061-ffa837d8:	5e                   	pop    esi
-3062-ffa837d9:	59                   	pop    ecx
-3063-ffa837da:	c3                   	ret
-3064-ffa837db:	55                   	push   ebp
-3065-ffa837dc:	8b ec                	mov    ebp,esp
-3066-ffa837de:	83 e4 f8             	and    esp,0xfffffff8
-3067-ffa837e1:	53                   	push   ebx
-3068-ffa837e2:	55                   	push   ebp
-3069-ffa837e3:	56                   	push   esi
-3070-ffa837e4:	57                   	push   edi
-3071-ffa837e5:	8b f1                	mov    esi,ecx
-3072-ffa837e7:	e8 38 ff ff ff       	call   0xffa83724
-3073-ffa837ec:	0f b7 d8             	movzx  ebx,ax
-3074-ffa837ef:	33 c0                	xor    eax,eax
-3075-ffa837f1:	66 39 46 28          	cmp    WORD PTR [esi+0x28],ax
-3076-ffa837f5:	75 7b                	jne    0xffa83872
-3077-ffa837f7:	bd ff ff 00 00       	mov    ebp,0xffff
-3078-ffa837fc:	b8 00 01 00 00       	mov    eax,0x100
-3079-ffa83801:	66 3b d8             	cmp    bx,ax
-3080-ffa83804:	73 13                	jae    0xffa83819
-3081-ffa83806:	8b 4e 08             	mov    ecx,DWORD PTR [esi+0x8]
-3082-ffa83809:	3b 4e 24             	cmp    ecx,DWORD PTR [esi+0x24]
-3083-ffa8380c:	73 64                	jae    0xffa83872
-3084-ffa8380e:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
-3085-ffa83811:	88 1c 01             	mov    BYTE PTR [ecx+eax*1],bl
-3086-ffa83814:	ff 46 08             	inc    DWORD PTR [esi+0x8]
-3087-ffa83817:	eb 41                	jmp    0xffa8385a
-3088-ffa83819:	8b ce                	mov    ecx,esi
-3089-ffa8381b:	e8 db fb ff ff       	call   0xffa833fb
-3090-ffa83820:	8b 56 08             	mov    edx,DWORD PTR [esi+0x8]
-3091-ffa83823:	2b d0                	sub    edx,eax
-3092-ffa83825:	8d 83 02 ff ff ff    	lea    eax,[ebx-0xfe]
-3093-ffa8382b:	4a                   	dec    edx
-3094-ffa8382c:	0f b7 f8             	movzx  edi,ax
-3095-ffa8382f:	eb 1c                	jmp    0xffa8384d
-3096-ffa83831:	8b 5e 08             	mov    ebx,DWORD PTR [esi+0x8]
-3097-ffa83834:	3b 5e 24             	cmp    ebx,DWORD PTR [esi+0x24]
-3098-ffa83837:	73 39                	jae    0xffa83872
-3099-ffa83839:	3b 56 24             	cmp    edx,DWORD PTR [esi+0x24]
-3100-ffa8383c:	73 30                	jae    0xffa8386e
-3101-ffa8383e:	8b 4e 04             	mov    ecx,DWORD PTR [esi+0x4]
-3102-ffa83841:	8a 04 11             	mov    al,BYTE PTR [ecx+edx*1]
-3103-ffa83844:	88 04 19             	mov    BYTE PTR [ecx+ebx*1],al
-3104-ffa83847:	ff 46 08             	inc    DWORD PTR [esi+0x8]
-3105-ffa8384a:	42                   	inc    edx
-3106-ffa8384b:	03 fd                	add    edi,ebp
-3107-ffa8384d:	66 85 ff             	test   di,di
-3108-ffa83850:	79 df                	jns    0xffa83831
-3109-ffa83852:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
-3110-ffa83855:	3b 46 24             	cmp    eax,DWORD PTR [esi+0x24]
-3111-ffa83858:	73 18                	jae    0xffa83872
-3112-ffa8385a:	8b ce                	mov    ecx,esi
-3113-ffa8385c:	e8 c3 fe ff ff       	call   0xffa83724
-3114-ffa83861:	0f b7 d8             	movzx  ebx,ax
-3115-ffa83864:	33 c0                	xor    eax,eax
-3116-ffa83866:	66 39 46 28          	cmp    WORD PTR [esi+0x28],ax
-3117-ffa8386a:	74 90                	je     0xffa837fc
-3118-ffa8386c:	eb 04                	jmp    0xffa83872
-3119-ffa8386e:	66 89 6e 28          	mov    WORD PTR [esi+0x28],bp
-3120-ffa83872:	5f                   	pop    edi
-3121-ffa83873:	5e                   	pop    esi
-3122-ffa83874:	5d                   	pop    ebp
-3123-ffa83875:	5b                   	pop    ebx
-3124-ffa83876:	8b e5                	mov    esp,ebp
-3125-ffa83878:	5d                   	pop    ebp
-3126-ffa83879:	c3                   	ret
-3127-ffa8387a:	51                   	push   ecx
-3128-ffa8387b:	53                   	push   ebx
-3129-ffa8387c:	55                   	push   ebp
-3130-ffa8387d:	8b e9                	mov    ebp,ecx
-3131-ffa8387f:	89 54 24 08          	mov    DWORD PTR [esp+0x8],edx
-3132-ffa83883:	57                   	push   edi
-3133-ffa83884:	0f b6 7d 03          	movzx  edi,BYTE PTR [ebp+0x3]
-3134-ffa83888:	0f b6 45 02          	movzx  eax,BYTE PTR [ebp+0x2]
-3135-ffa8388c:	0f b6 5d 07          	movzx  ebx,BYTE PTR [ebp+0x7]
-3136-ffa83890:	c1 e7 08             	shl    edi,0x8
-3137-ffa83893:	03 f8                	add    edi,eax
-3138-ffa83895:	c1 e3 08             	shl    ebx,0x8
-3139-ffa83898:	0f b6 45 01          	movzx  eax,BYTE PTR [ebp+0x1]
-3140-ffa8389c:	c1 e7 08             	shl    edi,0x8
-3141-ffa8389f:	03 f8                	add    edi,eax
-3142-ffa838a1:	0f b6 45 00          	movzx  eax,BYTE PTR [ebp+0x0]
-3143-ffa838a5:	c1 e7 08             	shl    edi,0x8
-3144-ffa838a8:	03 f8                	add    edi,eax
-3145-ffa838aa:	0f b6 45 06          	movzx  eax,BYTE PTR [ebp+0x6]
-3146-ffa838ae:	03 d8                	add    ebx,eax
-3147-ffa838b0:	0f b6 45 05          	movzx  eax,BYTE PTR [ebp+0x5]
-3148-ffa838b4:	c1 e3 08             	shl    ebx,0x8
-3149-ffa838b7:	03 d8                	add    ebx,eax
-3150-ffa838b9:	0f b6 45 04          	movzx  eax,BYTE PTR [ebp+0x4]
-3151-ffa838bd:	c1 e3 08             	shl    ebx,0x8
-3152-ffa838c0:	03 d8                	add    ebx,eax
-3153-ffa838c2:	75 04                	jne    0xffa838c8
-3154-ffa838c4:	33 c0                	xor    eax,eax
-3155-ffa838c6:	eb 4d                	jmp    0xffa83915
-3156-ffa838c8:	56                   	push   esi
-3157-ffa838c9:	8b 74 24 18          	mov    esi,DWORD PTR [esp+0x18]
-3158-ffa838cd:	6a 00                	push   0x0
-3159-ffa838cf:	68 38 34 00 00       	push   0x3438
-3160-ffa838d4:	56                   	push   esi
-3161-ffa838d5:	e8 06 e1 ff ff       	call   0xffa819e0
-3162-ffa838da:	83 c4 0c             	add    esp,0xc
-3163-ffa838dd:	c6 86 34 34 00 00 04 	mov    BYTE PTR [esi+0x3434],0x4
-3164-ffa838e4:	8d 45 08             	lea    eax,[ebp+0x8]
-3165-ffa838e7:	89 7e 20             	mov    DWORD PTR [esi+0x20],edi
-3166-ffa838ea:	89 06                	mov    DWORD PTR [esi],eax
-3167-ffa838ec:	8b ce                	mov    ecx,esi
-3168-ffa838ee:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-3169-ffa838f2:	6a 20                	push   0x20
-3170-ffa838f4:	5a                   	pop    edx
-3171-ffa838f5:	89 46 04             	mov    DWORD PTR [esi+0x4],eax
-3172-ffa838f8:	89 5e 24             	mov    DWORD PTR [esi+0x24],ebx
-3173-ffa838fb:	e8 34 f7 ff ff       	call   0xffa83034
-3174-ffa83900:	8b ce                	mov    ecx,esi
-3175-ffa83902:	e8 d4 fe ff ff       	call   0xffa837db
-3176-ffa83907:	0f b7 46 28          	movzx  eax,WORD PTR [esi+0x28]
-3177-ffa8390b:	f7 d8                	neg    eax
-3178-ffa8390d:	5e                   	pop    esi
-3179-ffa8390e:	1b c0                	sbb    eax,eax
-3180-ffa83910:	25 02 00 00 80       	and    eax,0x80000002
-3181-ffa83915:	5f                   	pop    edi
-3182-ffa83916:	5d                   	pop    ebp
-3183-ffa83917:	5b                   	pop    ebx
-3184-ffa83918:	59                   	pop    ecx
-3185-ffa83919:	c3                   	ret
-3186-ffa8391a:	55                   	push   ebp
-3187-ffa8391b:	8b ec                	mov    ebp,esp
-3188-ffa8391d:	8b 4d 10             	mov    ecx,DWORD PTR [ebp+0x10]
-3189-ffa83920:	8b 45 0c             	mov    eax,DWORD PTR [ebp+0xc]
-3190-ffa83923:	33 d2                	xor    edx,edx
-3191-ffa83925:	f7 f1                	div    ecx
-3192-ffa83927:	50                   	push   eax
-3193-ffa83928:	8b 45 08             	mov    eax,DWORD PTR [ebp+0x8]
-3194-ffa8392b:	f7 f1                	div    ecx
-3195-ffa8392d:	8b 4d 14             	mov    ecx,DWORD PTR [ebp+0x14]
-3196-ffa83930:	e3 02                	jecxz  0xffa83934
-3197-ffa83932:	89 11                	mov    DWORD PTR [ecx],edx
-3198-ffa83934:	5a                   	pop    edx
-3199-ffa83935:	5d                   	pop    ebp
-3200-ffa83936:	c3                   	ret
-3201-	...
-
-========== FUNCTION ffa819e0 ==========
-111-ffa819d6:	89 d1                	mov    ecx,edx
-112-ffa819d8:	f3 aa                	rep stos BYTE PTR es:[edi],al
-113-ffa819da:	58                   	pop    eax
-114-ffa819db:	5f                   	pop    edi
-115-ffa819dc:	c3                   	ret
-116-ffa819dd:	cc                   	int3
-117-ffa819de:	cc                   	int3
-118-ffa819df:	cc                   	int3
-119:ffa819e0:	57                   	push   edi
-120-ffa819e1:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-121-ffa819e5:	8b 7c 24 08          	mov    edi,DWORD PTR [esp+0x8]
-122-ffa819e9:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
-123-ffa819ed:	f3 aa                	rep stos BYTE PTR es:[edi],al
-124-ffa819ef:	8b 44 24 08          	mov    eax,DWORD PTR [esp+0x8]
-125-ffa819f3:	5f                   	pop    edi
-126-ffa819f4:	c3                   	ret
-127-ffa819f5:	cc                   	int3
-128-ffa819f6:	cc                   	int3
-129-ffa819f7:	cc                   	int3
-130-ffa819f8:	cc                   	int3
-131-ffa819f9:	cc                   	int3
-132-ffa819fa:	cc                   	int3
-133-ffa819fb:	cc                   	int3
-134-ffa819fc:	cc                   	int3
-135-ffa819fd:	cc                   	int3
-136-ffa819fe:	cc                   	int3
-137-ffa819ff:	cc                   	int3
-138-ffa81a00:	57                   	push   edi
-139-ffa81a01:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
-140-ffa81a05:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-141-ffa81a09:	8b 54 24 14          	mov    edx,DWORD PTR [esp+0x14]
-142-ffa81a0d:	8b 7c 24 08          	mov    edi,DWORD PTR [esp+0x8]
-143-ffa81a11:	89 44 cf f8          	mov    DWORD PTR [edi+ecx*8-0x8],eax
-144-ffa81a15:	89 54 cf fc          	mov    DWORD PTR [edi+ecx*8-0x4],edx
-145-ffa81a19:	e2 f6                	loop   0xffa81a11
-146-ffa81a1b:	89 f8                	mov    eax,edi
-147-ffa81a1d:	5f                   	pop    edi
-148-ffa81a1e:	c3                   	ret
-149-ffa81a1f:	cc                   	int3
-150-ffa81a20:	57                   	push   edi
-151-ffa81a21:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-152-ffa81a25:	8b 7c 24 08          	mov    edi,DWORD PTR [esp+0x8]
-153-ffa81a29:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
-154-ffa81a2d:	f3 ab                	rep stos DWORD PTR es:[edi],eax
-155-ffa81a2f:	8b 44 24 08          	mov    eax,DWORD PTR [esp+0x8]
-156-ffa81a33:	5f                   	pop    edi
-157-ffa81a34:	c3                   	ret
-158-ffa81a35:	cc                   	int3
-159-ffa81a36:	cc                   	int3
-160-ffa81a37:	cc                   	int3
-161-ffa81a38:	cc                   	int3
-162-ffa81a39:	cc                   	int3
-163-ffa81a3a:	cc                   	int3
-164-ffa81a3b:	cc                   	int3
-165-ffa81a3c:	cc                   	int3
-166-ffa81a3d:	cc                   	int3
-167-ffa81a3e:	cc                   	int3
-168-ffa81a3f:	cc                   	int3
-169-ffa81a40:	8b 4c 24 10          	mov    ecx,DWORD PTR [esp+0x10]
-170-ffa81a44:	85 c9                	test   ecx,ecx
-171-ffa81a46:	75 13                	jne    0xffa81a5b
-172-ffa81a48:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
-173-ffa81a4c:	e3 08                	jecxz  0xffa81a56
-174-ffa81a4e:	83 61 04 00          	and    DWORD PTR [ecx+0x4],0x0
-175-ffa81a52:	89 4c 24 10          	mov    DWORD PTR [esp+0x10],ecx
-176-ffa81a56:	e9 bf 1e 00 00       	jmp    0xffa8391a
-177-ffa81a5b:	53                   	push   ebx
-178-ffa81a5c:	56                   	push   esi
-179-ffa81a5d:	57                   	push   edi
-180-ffa81a5e:	8b 54 24 14          	mov    edx,DWORD PTR [esp+0x14]
-181-ffa81a62:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-182-ffa81a66:	89 d7                	mov    edi,edx
-183-ffa81a68:	89 c6                	mov    esi,eax
-184-ffa81a6a:	8b 5c 24 18          	mov    ebx,DWORD PTR [esp+0x18]
-185-ffa81a6e:	d1 ea                	shr    edx,1
-186-ffa81a70:	d1 d8                	rcr    eax,1
-187-ffa81a72:	0f ac cb 01          	shrd   ebx,ecx,0x1
-188-ffa81a76:	d1 e9                	shr    ecx,1
-189-ffa81a78:	75 f4                	jne    0xffa81a6e
-190-ffa81a7a:	f7 f3                	div    ebx
-191-ffa81a7c:	89 c3                	mov    ebx,eax
-192-ffa81a7e:	8b 4c 24 1c          	mov    ecx,DWORD PTR [esp+0x1c]
-193-ffa81a82:	f7 64 24 18          	mul    DWORD PTR [esp+0x18]
-194-ffa81a86:	0f af cb             	imul   ecx,ebx
-195-ffa81a89:	01 ca                	add    edx,ecx
-196-ffa81a8b:	8b 4c 24 20          	mov    ecx,DWORD PTR [esp+0x20]
-197-ffa81a8f:	72 0a                	jb     0xffa81a9b
-198-ffa81a91:	39 d7                	cmp    edi,edx
-199-ffa81a93:	77 11                	ja     0xffa81aa6
-200-ffa81a95:	72 04                	jb     0xffa81a9b
-201-ffa81a97:	39 c6                	cmp    esi,eax
-202-ffa81a99:	73 0b                	jae    0xffa81aa6
-203-ffa81a9b:	4b                   	dec    ebx
-204-ffa81a9c:	e3 13                	jecxz  0xffa81ab1
-205-ffa81a9e:	2b 44 24 18          	sub    eax,DWORD PTR [esp+0x18]
-206-ffa81aa2:	1b 54 24 1c          	sbb    edx,DWORD PTR [esp+0x1c]
-207-ffa81aa6:	e3 09                	jecxz  0xffa81ab1
-208-ffa81aa8:	29 c6                	sub    esi,eax
-209-ffa81aaa:	19 d7                	sbb    edi,edx
-210-ffa81aac:	89 31                	mov    DWORD PTR [ecx],esi
-211-ffa81aae:	89 79 04             	mov    DWORD PTR [ecx+0x4],edi
-212-ffa81ab1:	89 d8                	mov    eax,ebx
-213-ffa81ab3:	31 d2                	xor    edx,edx
-214-ffa81ab5:	5f                   	pop    edi
-215-ffa81ab6:	5e                   	pop    esi
-216-ffa81ab7:	5b                   	pop    ebx
-217-ffa81ab8:	c3                   	ret
-218-ffa81ab9:	cc                   	int3
-219-ffa81aba:	cc                   	int3
-220-ffa81abb:	cc                   	int3
-221-ffa81abc:	cc                   	int3
-222-ffa81abd:	cc                   	int3
-223-ffa81abe:	cc                   	int3
-224-ffa81abf:	cc                   	int3
-225-ffa81ac0:	57                   	push   edi
-226-ffa81ac1:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-227-ffa81ac5:	8b 7c 24 08          	mov    edi,DWORD PTR [esp+0x8]
-228-ffa81ac9:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
-229-ffa81acd:	f3 66 ab             	rep stos WORD PTR es:[edi],ax
-230-ffa81ad0:	8b 44 24 08          	mov    eax,DWORD PTR [esp+0x8]
-231-ffa81ad4:	5f                   	pop    edi
-232-ffa81ad5:	c3                   	ret
-233-ffa81ad6:	cc                   	int3
-234-ffa81ad7:	cc                   	int3
-235-ffa81ad8:	cc                   	int3
-236-ffa81ad9:	cc                   	int3
-237-ffa81ada:	cc                   	int3
-238-ffa81adb:	cc                   	int3
-239-ffa81adc:	cc                   	int3
-240-ffa81add:	cc                   	int3
-241-ffa81ade:	cc                   	int3
-242-ffa81adf:	cc                   	int3
-243-ffa81ae0:	56                   	push   esi
-244-ffa81ae1:	57                   	push   edi
-245-ffa81ae2:	8b 74 24 0c          	mov    esi,DWORD PTR [esp+0xc]
-246-ffa81ae6:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-247-ffa81aea:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
-248-ffa81aee:	f3 a6                	repz cmps BYTE PTR ds:[esi],BYTE PTR es:[edi]
-249-ffa81af0:	0f b6 46 ff          	movzx  eax,BYTE PTR [esi-0x1]
-250-ffa81af4:	0f b6 57 ff          	movzx  edx,BYTE PTR [edi-0x1]
-251-ffa81af8:	29 d0                	sub    eax,edx
-252-ffa81afa:	5f                   	pop    edi
-253-ffa81afb:	5e                   	pop    esi
-254-ffa81afc:	c3                   	ret
-255-ffa81afd:	55                   	push   ebp
-256-ffa81afe:	8b ec                	mov    ebp,esp
-257-ffa81b00:	83 ec 10             	sub    esp,0x10
-258-ffa81b03:	e8 1e 0f 00 00       	call   0xffa82a26
-259-ffa81b08:	8d 45 f0             	lea    eax,[ebp-0x10]
-260-ffa81b0b:	89 45 fc             	mov    DWORD PTR [ebp-0x4],eax
-261-ffa81b0e:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
-262-ffa81b11:	0f 01 08             	sidtd  [eax]
-263-ffa81b14:	8b 45 f2             	mov    eax,DWORD PTR [ebp-0xe]
-264-ffa81b17:	ff 75 08             	push   DWORD PTR [ebp+0x8]
-265-ffa81b1a:	8b 40 fc             	mov    eax,DWORD PTR [eax-0x4]
-266-ffa81b1d:	8b 00                	mov    eax,DWORD PTR [eax]
-267-ffa81b1f:	ff 50 74             	call   DWORD PTR [eax+0x74]
-268-ffa81b22:	59                   	pop    ecx
-269-ffa81b23:	85 c0                	test   eax,eax
-270-ffa81b25:	74 2e                	je     0xffa81b55
-271-ffa81b27:	8d 45 f8             	lea    eax,[ebp-0x8]
-272-ffa81b2a:	33 d2                	xor    edx,edx
-273-ffa81b2c:	50                   	push   eax
-274-ffa81b2d:	51                   	push   ecx
-275-ffa81b2e:	b9 e0 39 a8 ff       	mov    ecx,0xffa839e0
-276-ffa81b33:	e8 96 10 00 00       	call   0xffa82bce
-277-ffa81b38:	59                   	pop    ecx
-278-ffa81b39:	59                   	pop    ecx
-279-ffa81b3a:	85 c0                	test   eax,eax
-280-ffa81b3c:	78 17                	js     0xffa81b55
-281-ffa81b3e:	33 c0                	xor    eax,eax
-282-ffa81b40:	50                   	push   eax
-283-ffa81b41:	50                   	push   eax
-284-ffa81b42:	50                   	push   eax
-285-ffa81b43:	e8 11 00 00 00       	call   0xffa81b59
-286-ffa81b48:	83 c4 0c             	add    esp,0xc
-287-ffa81b4b:	b9 f4 3a a8 ff       	mov    ecx,0xffa83af4
-288-ffa81b50:	e8 54 10 00 00       	call   0xffa82ba9
-289-ffa81b55:	8b e5                	mov    esp,ebp
-290-ffa81b57:	5d                   	pop    ebp
-291-ffa81b58:	c3                   	ret
-292-ffa81b59:	51                   	push   ecx
-293-ffa81b5a:	8d 0c 24             	lea    ecx,[esp]
-294-ffa81b5d:	e8 25 13 00 00       	call   0xffa82e87
-295-ffa81b62:	85 c0                	test   eax,eax
-296-ffa81b64:	78 48                	js     0xffa81bae
-297-ffa81b66:	8b 04 24             	mov    eax,DWORD PTR [esp]
-298-ffa81b69:	55                   	push   ebp
-299-ffa81b6a:	56                   	push   esi
-300-ffa81b6b:	8b 70 04             	mov    esi,DWORD PTR [eax+0x4]
-301-ffa81b6e:	8b 68 08             	mov    ebp,DWORD PTR [eax+0x8]
-302-ffa81b71:	85 f6                	test   esi,esi
-303-ffa81b73:	74 37                	je     0xffa81bac
-304-ffa81b75:	6b ce 0c             	imul   ecx,esi,0xc
-305-ffa81b78:	53                   	push   ebx
-306-ffa81b79:	57                   	push   edi
-307-ffa81b7a:	e8 d1 12 00 00       	call   0xffa82e50
-308-ffa81b7f:	8b de                	mov    ebx,esi
-309-ffa81b81:	8b f8                	mov    edi,eax
-310-ffa81b83:	c1 e3 04             	shl    ebx,0x4
-311-ffa81b86:	03 dd                	add    ebx,ebp
-312-ffa81b88:	83 eb 10             	sub    ebx,0x10
-313-ffa81b8b:	c7 07 10 00 00 80    	mov    DWORD PTR [edi],0x80000010
-314-ffa81b91:	8b cf                	mov    ecx,edi
-315-ffa81b93:	c7 47 08 d0 3a a8 ff 	mov    DWORD PTR [edi+0x8],0xffa83ad0
-316-ffa81b9a:	89 5f 04             	mov    DWORD PTR [edi+0x4],ebx
-317-ffa81b9d:	e8 07 10 00 00       	call   0xffa82ba9
-318-ffa81ba2:	83 c7 0c             	add    edi,0xc
-319-ffa81ba5:	83 ee 01             	sub    esi,0x1
-320-ffa81ba8:	75 de                	jne    0xffa81b88
-321-ffa81baa:	5f                   	pop    edi
-322-ffa81bab:	5b                   	pop    ebx
-323-ffa81bac:	5e                   	pop    esi
-324-ffa81bad:	5d                   	pop    ebp
-325-ffa81bae:	b9 d8 3a a8 ff       	mov    ecx,0xffa83ad8
-326-ffa81bb3:	83 c4 04             	add    esp,0x4
-327-ffa81bb6:	e9 ee 0f 00 00       	jmp    0xffa82ba9
-328-ffa81bbb:	56                   	push   esi
-329-ffa81bbc:	8b f1                	mov    esi,ecx
-330-ffa81bbe:	85 f6                	test   esi,esi
-331-ffa81bc0:	75 04                	jne    0xffa81bc6
-332-ffa81bc2:	32 c0                	xor    al,al
-333-ffa81bc4:	5e                   	pop    esi
-334-ffa81bc5:	c3                   	ret
-335-ffa81bc6:	8b ca                	mov    ecx,edx
-336-ffa81bc8:	c1 e9 03             	shr    ecx,0x3
-337-ffa81bcb:	8b c1                	mov    eax,ecx
-338-ffa81bcd:	c1 e0 03             	shl    eax,0x3
-339-ffa81bd0:	3b c2                	cmp    eax,edx
-340-ffa81bd2:	75 ee                	jne    0xffa81bc2
-341-ffa81bd4:	83 7c 30 f8 0f       	cmp    DWORD PTR [eax+esi*1-0x8],0xf
-342-ffa81bd9:	75 e7                	jne    0xffa81bc2
-343-ffa81bdb:	33 c0                	xor    eax,eax
-344-ffa81bdd:	83 e9 01             	sub    ecx,0x1
-345-ffa81be0:	74 0b                	je     0xffa81bed
-346-ffa81be2:	83 3c c6 0f          	cmp    DWORD PTR [esi+eax*8],0xf
-347-ffa81be6:	73 da                	jae    0xffa81bc2
-348-ffa81be8:	40                   	inc    eax
-349-ffa81be9:	3b c1                	cmp    eax,ecx
-350-ffa81beb:	72 f5                	jb     0xffa81be2
-351-ffa81bed:	b0 01                	mov    al,0x1
-352-ffa81bef:	5e                   	pop    esi
-353-ffa81bf0:	c3                   	ret
-354-ffa81bf1:	55                   	push   ebp
-355-ffa81bf2:	8b ec                	mov    ebp,esp
-356-ffa81bf4:	8b 4d 0c             	mov    ecx,DWORD PTR [ebp+0xc]
-357-ffa81bf7:	8d 45 fc             	lea    eax,[ebp-0x4]
-358-ffa81bfa:	83 ec 0c             	sub    esp,0xc
-359-ffa81bfd:	8d 55 f8             	lea    edx,[ebp-0x8]
-
-========== CALLERS OF CONTEXT INITIALIZER ==========
-2449-ffa830eb:	56                   	push   esi
-2450-ffa830ec:	8b c1                	mov    eax,ecx
-2451-ffa830ee:	6a 20                	push   0x20
-2452-ffa830f0:	59                   	pop    ecx
-2453-ffa830f1:	2b ca                	sub    ecx,edx
-2454-ffa830f3:	8b 70 14             	mov    esi,DWORD PTR [eax+0x14]
-2455-ffa830f6:	d3 ee                	shr    esi,cl
-2456-ffa830f8:	8b c8                	mov    ecx,eax
-2457:ffa830fa:	e8 35 ff ff ff       	call   0xffa83034
-2458-ffa830ff:	8b c6                	mov    eax,esi
-2459-ffa83101:	5e                   	pop    esi
-2460-ffa83102:	c3                   	ret
-2461-ffa83103:	83 ec 74             	sub    esp,0x74
-2462-ffa83106:	53                   	push   ebx
-2463-ffa83107:	56                   	push   esi
-2464-ffa83108:	57                   	push   edi
-2465-ffa83109:	89 4c 24 24          	mov    DWORD PTR [esp+0x24],ecx
+2618-ffa832d9:	66 3b c8             	cmp    cx,ax
+2619:ffa832dc:	0f 83 12 01 00 00    	jae    0xffa833f4
+2620-ffa832e2:	66 3b c7             	cmp    ax,di
+2621:ffa832e5:	0f 87 09 01 00 00    	ja     0xffa833f4
+2622-ffa832eb:	8b 94 24 90 00 00 00 	mov    edx,DWORD PTR [esp+0x90]
+2623-ffa832f2:	8b c1                	mov    eax,ecx
+2624-ffa832f4:	8d 3c 42             	lea    edi,[edx+eax*2]
+2625-ffa832f7:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+2626-ffa832fb:	2b c1                	sub    eax,ecx
+2627-ffa832fd:	0f b7 c8             	movzx  ecx,ax
+2628-ffa83300:	8b c6                	mov    eax,esi
+2629-ffa83302:	0f b7 d0             	movzx  edx,ax
+2630-ffa83305:	8b c2                	mov    eax,edx
+2631-ffa83307:	c1 e2 10             	shl    edx,0x10
+2632-ffa8330a:	0b c2                	or     eax,edx
+2633-ffa8330c:	d1 e9                	shr    ecx,1
+2634-ffa8330e:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+2635-ffa83310:	13 c9                	adc    ecx,ecx
+2636-ffa83312:	66 f3 ab             	rep stos WORD PTR es:[edi],ax
+2637-ffa83315:	e9 ac 00 00 00       	jmp    0xffa833c6
+2638-ffa8331a:	b8 ff ff 00 00       	mov    eax,0xffff
+2639-ffa8331f:	e9 c9 00 00 00       	jmp    0xffa833ed
+2640-ffa83324:	8b f9                	mov    edi,ecx
+2641-ffa83326:	2b d3                	sub    edx,ebx
+2642-ffa83328:	8a 4c 24 24          	mov    cl,BYTE PTR [esp+0x24]
+2643-ffa8332c:	8b c7                	mov    eax,edi
+2644-ffa8332e:	d3 e8                	shr    eax,cl
+2645-ffa83330:	8b 8c 24 90 00 00 00 	mov    ecx,DWORD PTR [esp+0x90]
+2646-ffa83337:	8d 0c 41             	lea    ecx,[ecx+eax*2]
+2647-ffa8333a:	0f b7 c2             	movzx  eax,dx
+2648-ffa8333d:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+2649-ffa83341:	66 85 c0             	test   ax,ax
+2650-ffa83344:	74 7d                	je     0xffa833c3
+2651-ffa83346:	8b 5c 24 18          	mov    ebx,DWORD PTR [esp+0x18]
 --
+2692-ffa833d5:	66 89 44 2c 60       	mov    WORD PTR [esp+ebp*1+0x60],ax
+2693-ffa833da:	46                   	inc    esi
+2694-ffa833db:	89 74 24 20          	mov    DWORD PTR [esp+0x20],esi
+2695-ffa833df:	66 3b 74 24 12       	cmp    si,WORD PTR [esp+0x12]
+2696-ffa833e4:	0f 82 b5 fe ff ff    	jb     0xffa8329f
+2697-ffa833ea:	33 c0                	xor    eax,eax
+2698-ffa833ec:	5d                   	pop    ebp
+2699-ffa833ed:	5f                   	pop    edi
+2700-ffa833ee:	5e                   	pop    esi
+2701-ffa833ef:	5b                   	pop    ebx
+2702-ffa833f0:	83 c4 74             	add    esp,0x74
+2703-ffa833f3:	c3                   	ret
+2704:ffa833f4:	b8 ff ff 00 00       	mov    eax,0xffff
+2705-ffa833f9:	eb f1                	jmp    0xffa833ec
+2706-ffa833fb:	53                   	push   ebx
+2707-ffa833fc:	55                   	push   ebp
+2708-ffa833fd:	56                   	push   esi
+2709-ffa833fe:	57                   	push   edi
+2710-ffa833ff:	8b f9                	mov    edi,ecx
+2711-ffa83401:	6a 1f                	push   0x1f
+2712-ffa83403:	5a                   	pop    edx
+2713-ffa83404:	8b 47 14             	mov    eax,DWORD PTR [edi+0x14]
+2714-ffa83407:	c1 e8 18             	shr    eax,0x18
+2715-ffa8340a:	0f b7 b4 47 34 32 00 	movzx  esi,WORD PTR [edi+eax*2+0x3234]
+2716-ffa83411:	00 
+2717-ffa83412:	66 3b f2             	cmp    si,dx
+2718-ffa83415:	72 23                	jb     0xffa8343a
+2719-ffa83417:	b9 00 00 80 00       	mov    ecx,0x800000
+2720-ffa8341c:	0f b7 c6             	movzx  eax,si
+2721-ffa8341f:	85 4f 14             	test   DWORD PTR [edi+0x14],ecx
+2722-ffa83422:	74 0a                	je     0xffa8342e
+2723-ffa83424:	0f b7 b4 47 20 08 00 	movzx  esi,WORD PTR [edi+eax*2+0x820]
+2724-ffa8342b:	00 
+2725-ffa8342c:	eb 05                	jmp    0xffa83433
 2726-ffa8342e:	0f b7 74 47 2a       	movzx  esi,WORD PTR [edi+eax*2+0x2a]
 2727-ffa83433:	d1 e9                	shr    ecx,1
 2728-ffa83435:	66 3b f2             	cmp    si,dx
@@ -912,157 +737,4 @@ sed -n '/^ffa83034:/,/^ffa8391a:/p' "$ASM" |
 2731-ffa8343d:	8b cf                	mov    ecx,edi
 2732-ffa8343f:	0f b6 94 3b 14 12 00 	movzx  edx,BYTE PTR [ebx+edi*1+0x1214]
 2733-ffa83446:	00 
-2734:ffa83447:	e8 e8 fb ff ff       	call   0xffa83034
-2735-ffa8344c:	33 ed                	xor    ebp,ebp
-2736-ffa8344e:	45                   	inc    ebp
-2737-ffa8344f:	66 3b f5             	cmp    si,bp
-2738-ffa83452:	76 12                	jbe    0xffa83466
-2739-ffa83454:	8d 56 ff             	lea    edx,[esi-0x1]
-2740-ffa83457:	8b cf                	mov    ecx,edi
-2741-ffa83459:	e8 8d fc ff ff       	call   0xffa830eb
-2742-ffa8345e:	8d 4b ff             	lea    ecx,[ebx-0x1]
---
-2803-ffa83502:	66 3b dd             	cmp    bx,bp
-2804-ffa83505:	73 05                	jae    0xffa8350c
-2805-ffa83507:	6a 03                	push   0x3
-2806-ffa83509:	5a                   	pop    edx
-2807-ffa8350a:	eb 06                	jmp    0xffa83512
-2808-ffa8350c:	0f b7 d3             	movzx  edx,bx
-2809-ffa8350f:	83 ea 03             	sub    edx,0x3
-2810-ffa83512:	8b cf                	mov    ecx,edi
-2811:ffa83514:	e8 1b fb ff ff       	call   0xffa83034
-2812-ffa83519:	0f b7 c6             	movzx  eax,si
-2813-ffa8351c:	46                   	inc    esi
-2814-ffa8351d:	88 9c 38 14 12 00 00 	mov    BYTE PTR [eax+edi*1+0x1214],bl
-2815-ffa83524:	66 3b 74 24 24       	cmp    si,WORD PTR [esp+0x24]
-2816-ffa83529:	75 31                	jne    0xffa8355c
-2817-ffa8352b:	6a 02                	push   0x2
-2818-ffa8352d:	5a                   	pop    edx
-2819-ffa8352e:	8b cf                	mov    ecx,edi
---
-2916-ffa83643:	0f b7 5c 47 2a       	movzx  ebx,WORD PTR [edi+eax*2+0x2a]
-2917-ffa83648:	d1 e9                	shr    ecx,1
-2918-ffa8364a:	66 3b da             	cmp    bx,dx
-2919-ffa8364d:	73 e2                	jae    0xffa83631
-2920-ffa8364f:	0f b7 c3             	movzx  eax,bx
-2921-ffa83652:	8b cf                	mov    ecx,edi
-2922-ffa83654:	0f b6 94 38 14 12 00 	movzx  edx,BYTE PTR [eax+edi*1+0x1214]
-2923-ffa8365b:	00 
-2924:ffa8365c:	e8 d3 f9 ff ff       	call   0xffa83034
-2925-ffa83661:	6a 02                	push   0x2
-2926-ffa83663:	59                   	pop    ecx
-2927-ffa83664:	66 3b d9             	cmp    bx,cx
-2928-ffa83667:	77 64                	ja     0xffa836cd
-2929-ffa83669:	33 c0                	xor    eax,eax
-2930-ffa8366b:	66 85 db             	test   bx,bx
-2931-ffa8366e:	75 05                	jne    0xffa83675
-2932-ffa83670:	8d 58 01             	lea    ebx,[eax+0x1]
---
-3050-ffa837b6:	0f b7 7c 46 2a       	movzx  edi,WORD PTR [esi+eax*2+0x2a]
-3051-ffa837bb:	d1 e9                	shr    ecx,1
-3052-ffa837bd:	66 3b fa             	cmp    di,dx
-3053-ffa837c0:	73 e2                	jae    0xffa837a4
-3054-ffa837c2:	0f b7 cf             	movzx  ecx,di
-3055-ffa837c5:	0f b6 94 31 16 10 00 	movzx  edx,BYTE PTR [ecx+esi*1+0x1016]
-3056-ffa837cc:	00 
-3057-ffa837cd:	8b ce                	mov    ecx,esi
-3058:ffa837cf:	e8 60 f8 ff ff       	call   0xffa83034
-3059-ffa837d4:	66 8b c7             	mov    ax,di
-3060-ffa837d7:	5f                   	pop    edi
-3061-ffa837d8:	5e                   	pop    esi
-3062-ffa837d9:	59                   	pop    ecx
-3063-ffa837da:	c3                   	ret
-3064-ffa837db:	55                   	push   ebp
-3065-ffa837dc:	8b ec                	mov    ebp,esp
-3066-ffa837de:	83 e4 f8             	and    esp,0xfffffff8
---
-3165-ffa838e7:	89 7e 20             	mov    DWORD PTR [esi+0x20],edi
-3166-ffa838ea:	89 06                	mov    DWORD PTR [esi],eax
-3167-ffa838ec:	8b ce                	mov    ecx,esi
-3168-ffa838ee:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-3169-ffa838f2:	6a 20                	push   0x20
-3170-ffa838f4:	5a                   	pop    edx
-3171-ffa838f5:	89 46 04             	mov    DWORD PTR [esi+0x4],eax
-3172-ffa838f8:	89 5e 24             	mov    DWORD PTR [esi+0x24],ebx
-3173:ffa838fb:	e8 34 f7 ff ff       	call   0xffa83034
-3174-ffa83900:	8b ce                	mov    ecx,esi
-3175-ffa83902:	e8 d4 fe ff ff       	call   0xffa837db
-3176-ffa83907:	0f b7 46 28          	movzx  eax,WORD PTR [esi+0x28]
-3177-ffa8390b:	f7 d8                	neg    eax
-3178-ffa8390d:	5e                   	pop    esi
-3179-ffa8390e:	1b c0                	sbb    eax,eax
-3180-ffa83910:	25 02 00 00 80       	and    eax,0x80000002
-3181-ffa83915:	5f                   	pop    edi
-
-========== CALLERS OF DECODE CORE ==========
-3167-ffa838ec:	8b ce                	mov    ecx,esi
-3168-ffa838ee:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-3169-ffa838f2:	6a 20                	push   0x20
-3170-ffa838f4:	5a                   	pop    edx
-3171-ffa838f5:	89 46 04             	mov    DWORD PTR [esi+0x4],eax
-3172-ffa838f8:	89 5e 24             	mov    DWORD PTR [esi+0x24],ebx
-3173-ffa838fb:	e8 34 f7 ff ff       	call   0xffa83034
-3174-ffa83900:	8b ce                	mov    ecx,esi
-3175:ffa83902:	e8 d4 fe ff ff       	call   0xffa837db
-3176-ffa83907:	0f b7 46 28          	movzx  eax,WORD PTR [esi+0x28]
-3177-ffa8390b:	f7 d8                	neg    eax
-3178-ffa8390d:	5e                   	pop    esi
-3179-ffa8390e:	1b c0                	sbb    eax,eax
-3180-ffa83910:	25 02 00 00 80       	and    eax,0x80000002
-3181-ffa83915:	5f                   	pop    edi
-3182-ffa83916:	5d                   	pop    ebp
-3183-ffa83917:	5b                   	pop    ebx
-
-========== CALLS INSIDE DECODE REGION ==========
-ffa830c6:	eb 04                	jmp    0xffa830cc
-ffa830fa:	e8 35 ff ff ff       	call   0xffa83034
-ffa83245:	e8 76 e8 ff ff       	call   0xffa81ac0
-ffa83315:	e9 ac 00 00 00       	jmp    0xffa833c6
-ffa8331f:	e9 c9 00 00 00       	jmp    0xffa833ed
-ffa833f9:	eb f1                	jmp    0xffa833ec
-ffa8342c:	eb 05                	jmp    0xffa83433
-ffa83447:	e8 e8 fb ff ff       	call   0xffa83034
-ffa83459:	e8 8d fc ff ff       	call   0xffa830eb
-ffa83480:	e8 66 fc ff ff       	call   0xffa830eb
-ffa83497:	e8 4f fc ff ff       	call   0xffa830eb
-ffa834ac:	e8 0f e6 ff ff       	call   0xffa81ac0
-ffa834bc:	e8 d0 f8 ff ff       	call   0xffa82d91
-ffa834c4:	e9 d9 00 00 00       	jmp    0xffa835a2
-ffa8350a:	eb 06                	jmp    0xffa83512
-ffa83514:	e8 1b fb ff ff       	call   0xffa83034
-ffa83530:	e8 b6 fb ff ff       	call   0xffa830eb
-ffa8353c:	eb 17                	jmp    0xffa83555
-ffa8355a:	eb 03                	jmp    0xffa8355f
-ffa8356e:	eb 11                	jmp    0xffa83581
-ffa8359a:	e8 64 fb ff ff       	call   0xffa83103
-ffa835b4:	e8 32 fb ff ff       	call   0xffa830eb
-ffa835c6:	e8 20 fb ff ff       	call   0xffa830eb
-ffa835dc:	e8 ff e3 ff ff       	call   0xffa819e0
-ffa835f1:	e8 ca e4 ff ff       	call   0xffa81ac0
-ffa835f6:	e9 20 01 00 00       	jmp    0xffa8371b
-ffa83641:	eb 05                	jmp    0xffa83648
-ffa8365c:	e8 d3 f9 ff ff       	call   0xffa83034
-ffa83673:	eb 2a                	jmp    0xffa8369f
-ffa83680:	e8 66 fa ff ff       	call   0xffa830eb
-ffa83688:	eb 12                	jmp    0xffa8369c
-ffa83694:	e8 52 fa ff ff       	call   0xffa830eb
-ffa836cb:	eb 0e                	jmp    0xffa836db
-ffa836fc:	e8 90 f6 ff ff       	call   0xffa82d91
-ffa83716:	e8 e8 f9 ff ff       	call   0xffa83103
-ffa83738:	e8 ae f9 ff ff       	call   0xffa830eb
-ffa8374a:	e8 1e fd ff ff       	call   0xffa8346d
-ffa8375c:	eb 79                	jmp    0xffa837d7
-ffa83760:	e8 45 fe ff ff       	call   0xffa835aa
-ffa83773:	e8 f5 fc ff ff       	call   0xffa8346d
-ffa837b4:	eb 05                	jmp    0xffa837bb
-ffa837cf:	e8 60 f8 ff ff       	call   0xffa83034
-ffa837e7:	e8 38 ff ff ff       	call   0xffa83724
-ffa83817:	eb 41                	jmp    0xffa8385a
-ffa8381b:	e8 db fb ff ff       	call   0xffa833fb
-ffa8382f:	eb 1c                	jmp    0xffa8384d
-ffa8385c:	e8 c3 fe ff ff       	call   0xffa83724
-ffa8386c:	eb 04                	jmp    0xffa83872
-ffa838c6:	eb 4d                	jmp    0xffa83915
-ffa838d5:	e8 06 e1 ff ff       	call   0xffa819e0
-ffa838fb:	e8 34 f7 ff ff       	call   0xffa83034
-ffa83902:	e8 d4 fe ff ff       	call   0xffa837db
+2734-ffa83447:	e8 e8 fb ff ff       	call   0xffa83034

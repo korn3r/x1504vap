@@ -760,3 +760,75 @@ Because the loop invokes each nonzero entry with an indirect call [RBX], it reac
 - **Still unknown:** whether the BDS Arch entry method runs on the observed machine, whether the transient protocol installation succeeds, and whether the RomLayoutDxe/AmtLockPbtn notification callbacks are dispatched before the uninstall.
 
 **Correction to the earlier “unknown dispatch” note:** the data entries at 0x14C00 and 0x14C40 are not merely unreferenced function-pointer-shaped values. They are members of the callback array actively walked by function 0x2558. Runtime execution of the enclosing BDS Arch entry path remains unverified.
+
+
+## Bds callback 0x171C manually signals the EndOfDxe event group
+
+The Bds callback at RVA 0x171C is the tenth non-NULL table entry (index 10) in the callback array walked by 0x2558. Its event sequence identifies a platform-wide event-group broadcast.
+
+### Protocol lookup before event signaling
+
+At 0x1720–0x1725, the callback loads selector 0x03051005 and calls helper 0x99BC, as does callback 0x16FC. The return is not tested before the next operation.
+
+At 0x173F it calls BootServices LocateProtocol (slot +0x140) with GUID data at RVA 0x142A0:
+- Raw EFI-order bytes: E1 2D 5F 12 85 FB 0C 44 A5 4C 4D 99 35 8A 8D 38.
+- Decoded GUID: 125F2DE1-FB85-440C-A54C-4D99358A8D38.
+- On successful lookup, it calls the returned interface method at offset +0x08 with RCX = interface pointer and EDX = 0.
+- The protocol name and method semantics remain unknown. The LocateProtocol result gates only this interface-method call, not the subsequent event-group signaling.
+
+### CreateEventEx / SignalEvent / CloseEvent sequence
+
+At 0x1757–0x1787, the callback prepares and invokes BootServices CreateEventEx (slot +0x170):
+- Event type: 0x200 = EVT_NOTIFY_SIGNAL.
+- Notify TPL: 0x08 = TPL_CALLBACK.
+- NotifyFunction: RVA 0x16F8.
+- NotifyContext: NULL.
+- EventGroup GUID pointer: RVA 0x141C0.
+- Output event handle: stack local at [RSP+0x40].
+
+The callback at 0x16F8 is a three-byte ret 0 stub; it performs no work.
+
+The GUID bytes at RVA 0x141C0 are 7A 96 CE 02 7E DD FC 4F 9E E7 81 0C F0 47 08 80, decoding to 02CE967A-DD7E-4FFC-9EE7-810CF0470880, the standard gEfiEndOfDxeEventGroupGuid.
+
+If CreateEventEx succeeds (the code tests its EFI_STATUS at 0x178D), the callback:
+- calls BootServices SignalEvent (slot +0x68) with the created event at 0x179E;
+- then calls BootServices CloseEvent (slot +0x70) with the same event at 0x17AD.
+
+The SignalEvent and CloseEvent return values are not checked. The call sequence is nevertheless the exact UEFI event-group signaling pattern: create a temporary event in the target group, signal it, then close it. The UEFI specification states that signaling one member signals all events in that event group and schedules their notification functions. See UEFI Specification 2.10, Boot Services, SignalEvent: https://uefi.org/specs/UEFI/2.10/07_Services_Boot_Services.html.
+
+**Confirmed (static code + standard UEFI semantics):** when CreateEventEx succeeds and the subsequent SignalEvent operation is accepted, callback 0x171C requests signaling of the entire EndOfDxe event group. Its own temporary event uses a no-op notification callback; other registered members of the group are the meaningful targets.
+
+### Connection to ASUS GNVS / GNVSmm DSDT patch callbacks
+
+The existing repository analysis touchpad/asus-gnvs-variable-auxiliary-nvs-2026-12-27.md, section 7, establishes that:
+- GNVS registers a CreateEventEx callback in the same EndOfDxe event group; its callback is RVA 0x554.
+- GNVSmm also registers a callback in the same event group; its callback is RVA 0x14B4.
+- Those callbacks locate the DSDT and patch the EXBU OperationRegion address and length to the allocated 75-byte auxiliary NVS block.
+
+Therefore, if either GNVS callback remains registered when Bds callback 0x171C signals the group, that callback is among the event notifications scheduled by this broadcast. This provides a concrete static connection between the BDS callback array and the ASUS EXBU/DSDT patch path.
+
+**Important boundary:** the static images establish registration code in GNVS/GNVSmm and the Bds event-group signal sequence. They do not prove which GNVS implementation registered successfully, whether either callback was still registered at the time of this signal, or which callback actually ran on the observed boot. The active DSDT's EXBU address/length remains independent evidence that a compatible patch occurred, but does not by itself identify this particular signal as its trigger.
+
+### Protocol operation after the event-group signal
+
+After the event signaling block, at 0x17B0–0x17B7 the callback calls common helper 0x15F8 with GUID data at RVA 0x13E20:
+- Raw bytes: 64 89 FF 60 06 E9 D0 41 AF ED F2 41 E9 74 E0 8E.
+- Decoded GUID: 60FF8964-E906-41D0-AFED-F241E974E08E.
+
+As documented for helper 0x15F8, it performs an InstallProtocolInterface followed by UninstallProtocolInterface using the supplied GUID and a NULL interface argument. The protocol's identity and purpose remain unknown.
+
+Finally, at 0x17E4 the callback invokes BootServices LocateHandleBuffer (slot +0x138) with SearchType 2 (ByProtocol), GUID pointer RVA 0x13F40, and output globals 0x17768 (buffer size) / 0x17770 (handle buffer). The GUID at 0x13F40 decodes to 220E73B6-6BDB-4413-8405-B974B108619A. On error, the callback clears both globals. The protocol identity and subsequent consumer of these globals remain unknown in this function.
+
+### Updated callback order and evidence assessment
+
+Within the NULL-terminated array at RVA 0x14BF0:
+- index 2 / RVA 0x14C00 invokes 0x16FC, which transiently installs then uninstalls gBdsConnectDriversProtocolGuid;
+- index 10 / RVA 0x14C40 invokes 0x171C, which signals the EndOfDxe event group, then performs the additional protocol operations described above.
+
+Thus, in the static array iteration order, the BDS Connect Drivers transient install/uninstall callback precedes the EndOfDxe event-group broadcast callback.
+
+- **Confirmed:** callback 0x171C uses CreateEventEx with event-group GUID gEfiEndOfDxeEventGroupGuid, then calls SignalEvent and CloseEvent on the created event if creation succeeds.
+- **Confirmed:** the UEFI event-group semantics make SignalEvent a broadcast to all currently registered members of that group.
+- **Confirmed:** GNVS and GNVSmm both contain registration paths for that same event group, and their callbacks patch the DSDT EXBU OperationRegion.
+- **Strongly inferred:** Bds callback 0x171C is intended to cause EndOfDxe-group notifications to run at this point in the BDS callback sequence; the temporary event's own callback is deliberately a no-op.
+- **Unknown:** runtime success and exact timing of the event-group broadcast, which GNVS/GNVSmm callback(s) execute, the identity of protocols at 0x142A0 / 0x13E20 / 0x13F40, and the runtime use of the located handle array.

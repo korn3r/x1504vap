@@ -23,6 +23,8 @@ The four-byte prefix is not part of either matched GUID. Its meaning is unresolv
 
 ## Decoded APRIORI GUID sequence
 
+**Decode correction (2026-12-30):** rows 7–10 in the original 2026-12-28 transcription were incorrect. They have been replaced below using the raw `body.bin` bytes at the stated 16-byte record boundaries. Rows 0–6, including the NvramPei and PegaPeim matches, are unchanged.
+
 Offsets below are offsets within `body.bin`; list positions are zero-based and begin at `+0x04`.
 
 | Position | Body offset | PEIM file-name GUID | Match |
@@ -34,10 +36,10 @@ Offsets below are offsets within `body.bin`; list positions are zero-based and b
 | 4 | 0x44 | 58B35361-8922-41BC-B313-EF7ED9ADFDF7 | Not matched in extracted FV file metadata |
 | 5 | 0x54 | E03E6451-297A-4FE9-B1F7-639B70327C52 | Not matched in extracted FV file metadata |
 | 6 | 0x64 | 4941D466-4042-4C49-2B8B-8C83834C1379 | PegaPeim |
-| 7 | 0x74 | 79134C83-5864-AE26-5DCF-A841913D71C1 | Not matched in extracted FV file metadata |
-| 8 | 0x84 | 4264E755-FB95-CAC3-F533-9645818B68E0 | Not matched in extracted FV file metadata |
-| 9 | 0x94 | 7BB6DD24-AF63-0E2D-4F8A-2640A899DE2D | Not matched in extracted FV file metadata |
-| 10 | 0xA4 | ECE5467F-E61A-654F-DA2E-4947A76A56ED | Not matched in extracted FV file metadata |
+| 7 | 0x74 | AE265864-CF5D-41A8-913D-71C155E76442 | Not matched in extracted FV file metadata |
+| 8 | 0x84 | 459633F5-E068-8B81-24DD-B67B63AF2D0E | Not matched in extracted FV file metadata |
+| 9 | 0x94 | 40268A4F-2DDE-99A8-0E2D-7F46E5EC1AE6 | Not matched in extracted FV file metadata |
+| 10 | 0xA4 | 654FE61A-2EDA-4749-A76A-56ED7ADE1CBE | Not matched in extracted FV file metadata |
 
 The seven nonmatching GUIDs are not necessarily invalid: the current extraction script only matched them against file GUIDs found in the enumerated FV directory metadata. Their owning modules have not been identified here.
 

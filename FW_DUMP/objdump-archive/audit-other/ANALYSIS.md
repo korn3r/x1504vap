@@ -5007,3 +5007,38 @@ Routine `0x1A4A0` derives the index from header bits 2–3 and invokes `[0x1E710
 The adjacent area at RVA `0x1E730` contains byte data, not a second qword handler table. Its semantics remain unknown; do not infer strings or character encoding from the raw appearance.
 
 **Next analysis target:** disassemble handlers `0x1A0D4`, `0x1A2E0`, and `0x1A39C` in full to identify which input fields they decode and how they populate the structure later consumed by `0x1A67C`/`0x1B530`.
+
+
+### UsbRtSmm: first-pass analysis of stream-parser handlers (2026-12-29)
+
+Evidence: user-provided disassembly of .text RVAs 0x1A0D4–0x1A48D; source PE SHA-256 e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96.
+
+The four-entry table at RVA 0x1E710 resolves to three nontrivial handlers and the shared zero-return stub:
+- index 0: 0x1A0D4
+- index 1: 0x1A2E0
+- index 2: 0x1A39C
+- index 3: 0x4EA4
+
+Handler 0x1A0D4:
+- Reads the per-record selector byte at [R8+0x02] and accepts values 8, 9, 10, and 11 for separate paths.
+- Uses the input record in RBX and the destination/context in RDI.
+- For selector 10, calls helper 0x19EFC to extract a one-byte field, then examines the 16-bit value at [record+0x02] and, on matching cases, checks values in the array [record+0x20] indexed by [record+0x1E]. It sets bits in destination qword [context+0x128].
+- For selector 8, extracts a byte and sets bit 0x10 in [context+0x128]. It also recognizes a device/vendor pair at [context+0x06] and [context+0x08] equal to 0x0C45:0x7603 or 0x0C45:0x7624, with record fields [record+0x02] == 7, [record+0x2A] == 0xE0, and [record+0x2C] == 0xE7; on this exact combination it additionally sets bit 0x02 in the record's low flag byte before appending the record through helper 0x19F54.
+- Other accepted selectors use the same extraction/append path or set context flags. Exact semantic names for selectors 8–11 and the accumulated bits are unknown.
+
+Handler 0x1A2E0:
+- Reads selector [R8+0x02]. For nonzero selectors it maps values 1–9 to byte offsets from the input pointer in RDX (+0x0C, +0x10, +0x18, +0x1C, +0x14, +0x1C, +0x08, +0x04, or +0x01 according to the branch sequence), then calls 0x19EFC to extract four bytes into the destination record.
+- For selector zero, extracts a 16-bit field from input offset +0x02; if the extracted value is 8, sets bit 0x08 in destination byte [context+0x110].
+- This is a selector-to-offset field extractor; the external meaning of each selector remains unknown.
+
+Handler 0x1A39C:
+- Extracts a four-byte value from the input using helper 0x19EFC.
+- Based on selector [R8+0x02], it either stores a direct 16-bit value in [record+0x2A] or iteratively appends 16-bit values into the array [record+0x20], bounded by [record+0x28], updating count [record+0x1E].
+- It includes a special-case check for context identifiers 0x059D:0x0708 and value 0x0065, which resets [record+0x2A] to zero.
+- Exact meaning of the extracted values and selector IDs remains unknown.
+
+The four table entries are therefore not generic class/device handlers; they are record-stream field decoders used by parser 0x1A4A0. Handler 0 contains a concrete special-case match for identifier pair 0x0C45:0x7603 or 0x0C45:0x7624, but the code alone does not establish what devices or protocol the identifiers represent. The handler output is later consumed by 0x1A67C and the structured-entry parser path.
+
+**Confirmed:** all three non-stub handlers decode selected fields from the stream into an internal record/context structure; handler 0 also applies a specific identifier-and-field combination test and sets internal flags.
+
+**Not established:** names/semantics of selector values, the record format, whether the stream is USB descriptor/configuration data, and whether the 0x0C45 identifier match is related to the touchpad or keyboard-lock path. The special-case pair must not be assigned a device name without independent identification and caller/runtime correlation.

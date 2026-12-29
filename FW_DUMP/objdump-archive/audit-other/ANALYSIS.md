@@ -2973,3 +2973,65 @@ The status/event string tables prove that PsrSetup contains presentation
 mappings for PSR status and event codes. They do not prove any particular
 event occurred on this machine, nor do they identify the underlying source
 record or runtime event producer.
+
+
+#### PsrSetup IFR transformation and vendor device-path GUID — 2026-12-29
+
+The latest disassembly resolves the GUID at 0x5C20 and shows how helper
+0x4D90 edits a Forms package.
+
+**GUID identity and two uses**
+- Bytes at 0x5C20:
+  `5F 8E 14 23 3F F6 3C 40 A6 00 03 25 28 04 09 75`.
+- EFI_GUID decoding: `23148E5F-F63F-403C-A600-032528040975`.
+- The same 16-byte GUID appears in the device-path node at 0x5C0C and
+  again in the IFR FormSet opcode beginning at 0x5C38.
+- The device-path instance installed by PsrSetup begins at 0x5C08:
+  - node Type 0x01, SubType 0x04, Length 0x0014 (20 bytes);
+  - 16-byte vendor GUID `23148E5F-F63F-403C-A600-032528040975`;
+  - end-entire node `7F FF 04 00`.
+- **Confirmed:** this is a Hardware Device Path / Vendor node carrying the
+  GUID above. PsrSetup installs this device path together with its HII Config
+  Access interface.
+- **Confirmed:** the same GUID is used as the FormSet GUID match key by
+  helper 0x4D90. It is therefore both a vendor device-path identifier and an
+  IFR FormSet identifier in this module.
+- Do not infer a commercial feature name from the GUID alone.
+
+**IFR transformation helper 0x4D90**
+- Walks a Forms package as a sequence of IFR opcodes. The opcode length is
+  read from byte +1 with the scope bit masked off (`& 0x7F`); the opcode
+  stream is advanced by that length.
+- For FormSet opcode `0x0E`, compares the 16-byte GUID at opcode +2 against
+  `23148E5F-F63F-403C-A600-032528040975`.
+- Tracks whether the target FormSet is active and examines selected IFR
+  opcodes `0x01` and `0x5D` with a two-byte comparison/helper path.
+- When the target FormSet and the relevant opcode conditions match, it
+  compares/copies selected opcode data against template data supplied to
+  the helper. It adjusts the package's 24-bit length field and copies the
+  resulting length back to the caller.
+- The routine returns EFI_NOT_FOUND (`0x800000000000000E`) when its
+  required scan/match condition is not satisfied; otherwise it returns
+  EFI_SUCCESS.
+- **Confirmed:** this is a targeted IFR Forms-package transformation keyed
+  to the FormSet GUID, not a generic string replacement.
+- **Observed:** opcode IDs 0x01 and 0x5D are specially handled. Their exact
+  semantic role in this transformation, and the precise template substitution
+  policy, require decoding the IFR helper calls and template buffers further.
+- **Unknown:** whether the transformation adds, removes, or modifies a
+  particular user-visible control in every firmware configuration. Avoid
+  naming the altered control until the template buffers and IFR opcodes are
+  decoded.
+
+**Caller 0x1510**
+- After installing the vendor device path and HII Config Access interface,
+  calls helper 0x4ADC with:
+  - RCX = 0x5C20 (target GUID);
+  - RDX = newly installed driver handle;
+  - R8 = 0x5420 (package-pointer array);
+  - R9 = 0x5C30 (IFR/FormSet template data).
+- The helper's result is stored at global 0x87A8 as the HII package-list
+  handle.
+- The device-path instance at 0x5C08 is a separate argument to
+  InstallMultipleProtocolInterfaces; it must not be mistaken for the HII
+  package-list pointer.

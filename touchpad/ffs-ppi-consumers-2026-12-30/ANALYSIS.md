@@ -735,3 +735,74 @@ not, by themselves, identify the higher-level purpose of each allocation.
   particular boot.
 
 No FV PPI method semantics are indicated by these call paths.
+
+
+## DMAP record layout and special operation types (2026-12-30)
+
+The provider's `+0x0C` method (`0xFFCA75CE`) exposes the following
+record layout through explicit stores. This is a byte-offset map, not a
+source-level structure declaration:
+
+| Offset | Written value | Evidence / interpretation |
+|---:|---|---|
+| `+0x00` | `0x50414D44` (`DMAP`) | Signature, directly written by the provider. |
+| `+0x04` | input type DWORD | Direct copy of the method's type argument. |
+| `+0x08` | input base/address DWORD | Direct copy from the input descriptor at `[arg5]`. |
+| `+0x0C` | not explicitly initialized here | No store to this offset in this method. |
+| `+0x10` | input size/value DWORD | Direct copy of the method's size/value argument. |
+| `+0x14` | zero | Explicitly cleared. |
+| `+0x18` | low DWORD from the 8-byte pair at the supplied pointer | Copied from `[arg4]`. |
+| `+0x1C` | high DWORD from the same pair | Copied from `[arg4+4]`. |
+
+The record is allocated from the provider-managed region. Its allocation
+consumes `input_size + 0x20` bytes (the method adds 0x20 to the value read
+from the input descriptor before advancing the provider's region cursor).
+The method writes the record pointer through its final output argument.
+
+### Important type-specific behavior
+
+The provider method does **not** create a DMAP record for every type:
+- For type `2` and type `5`, it takes a separate path: copies the supplied
+  size/value into the first DWORD of the pair-output, clears the record
+  pointer output, and returns success.
+- For other types, it performs the provider-region capacity check, allocates
+  and populates the 0x20-byte DMAP record.
+- For types `0` and `3`, it additionally calls helper
+  `0xFFCA8ECE` with values read from the record. Other non-2/non-5 types
+  skip that helper in this method.
+
+Therefore the observed RstVmdPeim requests with type `2` do **not** establish
+that those particular allocations create DMAP records. They invoke the
+special no-record branch of provider method `+0x0C`. The previous allocation
+summary should be read with this qualification.
+
+### Consumer-side wrapper behavior
+
+At `RstVmdPeim` `0x4C70`, the consumer first obtains a page-range base via
+`0x4CB2`. That helper rounds the requested byte size up to 4 KiB pages and
+calls provider slot `+0x14` with operation value `4`. It then calls
+`0x4D7A`, passing the caller's type, returned base, requested size, and
+additional caller-supplied values. On a negative status, it calls
+`0x4D28`, which rounds the size to pages and invokes provider slot `+0x18`
+to roll back the range reservation.
+
+The type-2 call sites at `0x67FD`, `0x681A`, `0x6837`, `0x7892`,
+and `0x78A6` therefore show page-range reservations associated with
+consumer objects, but the provider's type-2 branch returns no DMAP record.
+The record pointer output is cleared on this path.
+
+### Evidence limits
+
+- **Confirmed:** offsets `+0x00), `+0x04), `+0x08), `+0x10),
+  `+0x14), `+0x18), and `+0x1C) are written as described in the
+  provider's `0xFFCA75CE) implementation.
+- **Confirmed:** types `2` and `5` bypass record allocation; types `0`
+  and `3` invoke helper `0xFFCA8ECE` after record creation.
+- **Strongly supported:** `+0x18/+0x1C) are treated together as a
+  64-bit quantity by provider method `0xFFCA767F), which adds them to
+  the record base-plus-header and compares the resulting 64-bit end
+  against provider state.
+- **Unknown:** semantic names for the input type values, exact meaning of
+  the 64-bit pair, and the purpose of each higher-level RstVmdPeim object.
+- **Unknown:** meaning of record offset `+0x0C), which this constructor
+  does not explicitly initialize.

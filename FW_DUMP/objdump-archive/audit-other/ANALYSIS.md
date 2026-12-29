@@ -8145,3 +8145,12 @@ The full PcdDxe disassembly clarifies the lookup at RVA `0x2424` used during ini
 - The target GUID was not identified in the external GUID database search. Do not assign it a semantic name without further firmware evidence.
 
 **Next static lead:** search the extracted firmware files for the target GUID's on-disk byte sequence `6d 92 4d c1 ea 29 42 8c 33 b4 e0 a9 12 68 91 f1`. A match in a PE/TE image, FV payload, or raw data may reveal the PEI producer or a template for this HOB. A negative static scan would not prove the HOB is absent at runtime, since PEI can construct it dynamically.
+
+
+**Overlay HOB payload interpretation (caller at RVA 0x15BB–0x16C0):**
+- After finding the GUID HOB, PcdDxe sets `RBX = HOB + 0x18`, i.e. the start of the GUID HOB data payload (GUID HOB header is 0x18 bytes including the 16-byte name GUID).
+- It reads the first QWORD of that payload at `[RBX+0x18]` and stores it as global `0x28B0`. Thus the overlay database object is reached through the payload's first QWORD; it is not simply the HOB header or payload base.
+- The threshold global `0x28E8` is initialized from WORD `[RBX+0x44]`, where RBX is the HOB payload pointer. This is the HOB payload's WORD at offset `+0x44` (absolute HOB offset `+0x5C`), not Raw base-database header offset `+0x44`.
+- If the target GUID HOB is not found, PcdDxe allocates a zeroed 0x50-byte object and uses it as the overlay payload/object. This makes the threshold zero in that branch.
+- The target HOB's exact payload schema is still not fully decoded; do not assume that its first QWORD is a direct DB pointer without tracing the object layout/initialization and subsequent accesses.
+

@@ -1,0 +1,988 @@
+ROOT: /home/u/code/x1504vap315-all-extract
+COMPRESSED_SECTION_DIRS: 29
+
+====================================================================================================
+[0] 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/438 8D3168FD-8CD5-4B35-9AA0-3C964D4CC14A/0 Compressed section
+FILE: info.txt
+SIZE: 218
+SHA256: ec0d609fd66fac8a5351dfd8fc6ccfad876c16b6bec03fc14459e3606ee18566
+INFO:
+Type: Section
+Subtype: Compressed
+Offset: 18h
+Full size: 1BA75h (113269)
+Header size: 9h (9)
+Body size: 1BA6Ch (113260)
+Type: 01h
+Compression type: 01h
+Decompressed size: 37E04h (228868)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 92fb5d2048e5991d8909a0231a81f366fbd19ef58110dceccece1c50038af100
+FIRST_64_BYTES: 75 ba 01 01 04 7e 03 00 01
+FILE: body.bin
+SIZE: 113260
+SHA256: 6b339fbeeea7ee4bbdb801fc6ec3446a4a2128c4bf63f7135607856497efdeb8
+FIRST_64_BYTES: 64 ba 01 00 04 7e 03 00 25 30 86 dd 7b da b6 94 b3 fd 24 93 85 a0 10 e4 12 d1 a0 80 54 28 b5 6a ad 0a ab 42 86 32 52 c1 fa 07 22 d5 0a 82 80 83 82 54 71 04 1b 64 2d 14 16 d2 5a 96 4e 31 c1 c5
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  FILE body.bin size=113260
+  FILE header.bin size=9
+  FILE info.txt size=218
+  FILE unc_data.bin size=228868
+
+====================================================================================================
+[1] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section
+FILE: info.txt
+SIZE: 223
+SHA256: f89aa4cb0110eb2ca519dccd579a69603973de2cd46cdb3eab969fddc47b694c
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 34CB4h
+Offset: 64h
+Full size: 22ACh (8876)
+Header size: 9h (9)
+Body size: 22A3h (8867)
+Type: 01h
+Compression type: 01h
+Decompressed size: 368Ah (13962)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: cde506bd344d747df50246ad91decbb7a18b43b7b8cc4471370e5d5e3e20f530
+FIRST_64_BYTES: ac 22 00 01 8a 36 00 00 01
+FILE: body.bin
+SIZE: 8867
+SHA256: 56f90be2a98e08090cce25767b60a4c3d11db7817af7e5070cb70f816b3a0a66
+FIRST_64_BYTES: 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb 3f dd cc ce 81 88 62 f7 04 c5 46 25 93 1b 31 94 94 63 05 c6 30 1c 52 02 18 24 a8 47 04 40 45 60 a4 40 88 42 03 30 ef 55 64 59 02 f4 c9 1e 9f
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=8867
+  FILE header.bin size=9
+  FILE info.txt size=223
+  FILE unc_data.bin size=13962
+
+====================================================================================================
+[2] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/11 FspNotifyPhasePeim/1 Compressed section
+FILE: info.txt
+SIZE: 219
+SHA256: 2c84686a984caa88f100fc8fa192809bbce2ce61706bd27991db11d1181f1402
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 36FB4h
+Offset: 54h
+Full size: 4D0h (1232)
+Header size: 9h (9)
+Body size: 4C7h (1223)
+Type: 01h
+Compression type: 01h
+Decompressed size: 83Eh (2110)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 696878f8932422647bb882458c2fb8a8d85b7b12c3847b661369e186d173ae0c
+FIRST_64_BYTES: d0 04 00 01 3e 08 00 00 01
+FILE: body.bin
+SIZE: 1223
+SHA256: 120b0a0f183b7a6d361c9463ea54b5c782c6e7f0120165ac6a1e95826060708c
+FIRST_64_BYTES: bf 04 00 00 3e 08 00 00 04 16 6b ee fb ac 49 64 3f 7b 8e 8e f4 1d 3d e7 3c 17 13 d5 ba 9f 6b 02 d8 cf 6e 40 ba d3 ae 44 f1 86 42 dc 0a 22 b2 87 1a 4b 13 aa 54 ee ec 86 c5 1d 3e 41 7c 7f dd 4d
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=1223
+  FILE header.bin size=9
+  FILE info.txt size=219
+  FILE unc_data.bin size=2110
+
+====================================================================================================
+[3] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/13 PcatSingleSegmentPciCfg2Pei/1 Compressed section
+FILE: info.txt
+SIZE: 219
+SHA256: d30c986e91d33c7f6fad465cad1170351e7b35347ba504cb20ffbd33cc6a4c93
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 378F8h
+Offset: 40h
+Full size: 5F4h (1524)
+Header size: 9h (9)
+Body size: 5EBh (1515)
+Type: 01h
+Compression type: 01h
+Decompressed size: B0Eh (2830)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: ee1b6ee05d35ec8f03fda78dcc9b5a8aeb7e8ede37510113459452fdf7afa082
+FIRST_64_BYTES: f4 05 00 01 0e 0b 00 00 01
+FILE: body.bin
+SIZE: 1515
+SHA256: ff7184e7584b9628c09feae2ef5caf92bb7eabc61570eecb956793ec35192134
+FIRST_64_BYTES: e3 05 00 00 0e 0b 00 00 05 0b 6a de fd d6 24 f2 ff bd ef 7b de ee 6e ea f7 50 ce e6 19 9d 3d 02 6d 0e 5a a9 ba d4 33 5d dd 18 e5 8e 47 3c ee 95 e8 49 7b 33 35 83 5d d3 b6 14 28 72 6e f7 bf 1d
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=1515
+  FILE header.bin size=9
+  FILE info.txt size=219
+  FILE unc_data.bin size=2830
+
+====================================================================================================
+[4] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/14 IntelGraphicsPeim/0 Compressed section
+FILE: info.txt
+SIZE: 229
+SHA256: 5262e85d2b8896275526f84cd9a118266cbfbb2e8d5d0243635f77e47c62a64e
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 37F08h
+Offset: 18h
+Full size: 10579h (66937)
+Header size: 9h (9)
+Body size: 10570h (66928)
+Type: 01h
+Compression type: 01h
+Decompressed size: 1E050h (122960)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 36c2f0063b1761d54081409fde04481bd49d918b9e8325cbd700997b8a7aaf8d
+FIRST_64_BYTES: 79 05 01 01 50 e0 01 00 01
+FILE: body.bin
+SIZE: 66928
+SHA256: 52e2d176b6d10742b5d51fadd645b54a9af5b2cf5ffe23f9af7512b3328b2267
+FIRST_64_BYTES: 68 05 01 00 50 e0 01 00 27 a8 8e dd 7b dd 63 49 cb df ee 73 33 99 33 24 99 27 30 86 10 c0 30 4c 03 05 85 0a b0 20 56 46 02 66 46 4c 92 a8 04 10 24 22 24 0a d1 cd 37 02 89 47 9c 20 34 03 21 c9
+CHILDREN:
+  DIR  0 Raw section size=-
+  DIR  1 PE32 image section size=-
+  DIR  2 PEI dependency section size=-
+  DIR  3 UI section size=-
+  FILE body.bin size=66928
+  FILE header.bin size=9
+  FILE info.txt size=229
+  FILE unc_data.bin size=122960
+
+====================================================================================================
+[5] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/15 FspEndOfPei2Peim/1 Compressed section
+FILE: info.txt
+SIZE: 216
+SHA256: 1f77b028636feb3b9f926c23053cfe51db0ad1a1c29bd8da60fe78241cbf8083
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 484DCh
+Offset: 54h
+Full size: 180h (384)
+Header size: 9h (9)
+Body size: 177h (375)
+Type: 01h
+Compression type: 01h
+Decompressed size: 3BAh (954)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 68ed2f87a1fa7a95cd4cc8513ea63610a6edb54643ee331de115238f1d05180d
+FIRST_64_BYTES: 80 01 00 01 ba 03 00 00 01
+FILE: body.bin
+SIZE: 375
+SHA256: 617557e774ce75d5a9a3b0b1f3d3c21c090dc804d6000b9ae5ec8f36b840f31e
+FIRST_64_BYTES: 6f 01 00 00 ba 03 00 00 01 27 62 7d 70 b1 2d 7e fe f7 41 20 f0 ce 06 be 70 38 1a 38 b2 71 2d 89 c6 90 f5 89 49 82 a6 60 a6 69 51 82 a9 3e 7b 05 81 81 86 c3 c7 86 0b 35 40 e0 9c 35 86 d9 d1 c1
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=375
+  FILE header.bin size=9
+  FILE info.txt size=216
+  FILE unc_data.bin size=954
+
+====================================================================================================
+[6] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/16 PchInitDxeFsp/1 Compressed section
+FILE: info.txt
+SIZE: 222
+SHA256: 8449b081e738e6bc860d1c7c175b7ff73144d685c6b4e9e0df489fcdc3fdd402
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 486B4h
+Offset: 54h
+Full size: 142Bh (5163)
+Header size: 9h (9)
+Body size: 1422h (5154)
+Type: 01h
+Compression type: 01h
+Decompressed size: 25B2h (9650)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 32d4605e5177200bb0630f24c677dadcba090bbe1d28572a490e4d46272a494f
+FIRST_64_BYTES: 2b 14 00 01 b2 25 00 00 01
+FILE: body.bin
+SIZE: 5154
+SHA256: ee87e7e6b1d66ef16d2f881895092c0425fe2df897dbd196d50572af623367b4
+FIRST_64_BYTES: 1a 14 00 00 b2 25 00 00 10 83 7e bb da c6 94 7f ee e6 66 64 99 26 4c 9d c2 49 02 0b 04 c2 4c 10 52 e8 c5 86 eb 91 80 ef 7a 19 9a ff 81 91 70 41 08 80 20 88 4a 6e 85 29 53 b8 a2 78 0b 07 24 2c
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=5154
+  FILE header.bin size=9
+  FILE info.txt size=222
+  FILE unc_data.bin size=9650
+
+====================================================================================================
+[7] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/17 HeciInitDxeFsp/1 Compressed section
+FILE: info.txt
+SIZE: 222
+SHA256: 29b9f29ec4a9f54e5f5835dbd8b21eb6c075c7229fad3bccff2e89be07ef66e3
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 49B58h
+Offset: 78h
+Full size: 1602h (5634)
+Header size: 9h (9)
+Body size: 15F9h (5625)
+Type: 01h
+Compression type: 01h
+Decompressed size: 2616h (9750)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 616fa7c43f0c1bf7ca637c784f9b7ba42adbfefce5297cdc46c98db403b07094
+FIRST_64_BYTES: 02 16 00 01 16 26 00 00 01
+FILE: body.bin
+SIZE: 5625
+SHA256: b7d599a9b121a97615046044fb522eb18db1fccacbb23bb9f4f9f39874682bcc
+FIRST_64_BYTES: f1 15 00 00 16 26 00 00 12 37 7e db ee 91 a4 e7 fb 37 77 76 6e c9 26 cc d2 49 16 00 01 a0 68 32 a5 ab 13 4e 2c 86 89 77 21 b0 3f e8 6c 18 02 20 d0 02 2a 10 8f 94 54 b2 66 90 2a 55 90 c9 14 c9
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=5625
+  FILE header.bin size=9
+  FILE info.txt size=222
+  FILE unc_data.bin size=9750
+
+====================================================================================================
+[8] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/1 Compressed section
+FILE: info.txt
+SIZE: 220
+SHA256: 4c2ae8ebc09ab186eb0a4e74ba10ae10eee306b6b5021622bd5868fb0e255d43
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 4B20Ch
+Offset: ACh
+Full size: AADh (2733)
+Header size: 9h (9)
+Body size: AA4h (2724)
+Type: 01h
+Compression type: 01h
+Decompressed size: 1472h (5234)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: bd0008869e63f17364019f601ad119d5e9dd839dd5ff25ad514e9dbcd04e987f
+FIRST_64_BYTES: ad 0a 00 01 72 14 00 00 01
+FILE: body.bin
+SIZE: 2724
+SHA256: 76365ca4abf0387f14972b89418e5ff08890ee2eafdd133858629dec6e0b88d2
+FIRST_64_BYTES: 9c 0a 00 00 72 14 00 00 08 e2 74 dd f6 cd a4 ff de c9 27 d6 c9 6d 96 42 96 3a d7 80 d3 2c 06 83 c8 c0 b5 75 ba 17 69 f5 b2 a7 b0 bf 43 a0 82 5a 60 1b 68 85 d5 6b c3 79 b2 62 8e 47 4a 4b 4e 3e
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=2724
+  FILE header.bin size=9
+  FILE info.txt size=220
+  FILE unc_data.bin size=5234
+
+====================================================================================================
+[9] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section
+FILE: info.txt
+SIZE: 230
+SHA256: adf24e7532b863e52af178e39161314a1bb9a4b5a075a5eb5907be85d46fc89d
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 3D7Ch
+Offset: 64h
+Full size: 2608Dh (155789)
+Header size: 9h (9)
+Body size: 26084h (155780)
+Type: 01h
+Compression type: 01h
+Decompressed size: 3EA4Ah (256586)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: ad413807a45e19d3979aecc197e756390da78ed5f5b6091396e07d6c70a9fe20
+FIRST_64_BYTES: 8d 60 02 01 4a ea 03 00 01
+FILE: body.bin
+SIZE: 155780
+SHA256: 9e4b49016826c407a38166219bf349ef2c42981f8238b992565425f399d31258
+FIRST_64_BYTES: 7c 60 02 00 4a ea 03 00 27 20 8e de be fb d5 b4 9e be b8 73 92 4b 6c 2d 94 e4 12 03 00 a8 41 20 b7 25 76 a9 05 69 68 ac b4 b6 14 75 06 56 96 52 00 00 64 6e ba 74 cb 75 39 1c 2a 0b 2b cb 4d 39
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=155780
+  FILE header.bin size=9
+  FILE info.txt size=230
+  FILE unc_data.bin size=256586
+
+====================================================================================================
+[10] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section
+FILE: info.txt
+SIZE: 225
+SHA256: 1945c7a4474ef6f1f06c37a2061ba69b7913a27d94d603fdf14e1dc5a8f9dc9e
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 29E64h
+Offset: 54h
+Full size: 2F35h (12085)
+Header size: 9h (9)
+Body size: 2F2Ch (12076)
+Type: 01h
+Compression type: 01h
+Decompressed size: 4EC6h (20166)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 94c8f996f80a0079bfc61c5a514e4c5f8e66f75bf4be0cc255b0e65689f02ea3
+FIRST_64_BYTES: 35 2f 00 01 c6 4e 00 00 01
+FILE: body.bin
+SIZE: 12076
+SHA256: bcd6d72fac2c6b38f48e5135f5984afa21a82aca6772500f132fb005e02c8ba0
+FIRST_64_BYTES: 24 2f 00 00 c6 4e 00 00 25 ca 87 77 be f6 69 2b af f3 cd b6 03 01 87 65 45 4a b2 ba 5c dc 29 65 07 0a 81 86 4d 83 6c 4a 0b 88 50 45 40 6a 52 62 6a 78 d8 a5 6a a1 70 6d bc f3 c7 43 73 8d 35 71
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=12076
+  FILE header.bin size=9
+  FILE info.txt size=225
+  FILE unc_data.bin size=20166
+
+====================================================================================================
+[11] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section
+FILE: info.txt
+SIZE: 225
+SHA256: 949536f0101c9e8f909f54fb249e369df543ee57272950947941bd6541d51e18
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 2CDE0h
+Offset: 40h
+Full size: 46E6h (18150)
+Header size: 9h (9)
+Body size: 46DDh (18141)
+Type: 01h
+Compression type: 01h
+Decompressed size: 76CAh (30410)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: cece318394c59fa0a59529c16c3baf81dd4f2070506b2ff1e6709ed0306a87e4
+FIRST_64_BYTES: e6 46 00 01 ca 76 00 00 01
+FILE: body.bin
+SIZE: 18141
+SHA256: 8cf4add767619969fe38a889b465c55a2297eba6a2413e576b108103ec40b946
+FIRST_64_BYTES: d5 46 00 00 ca 76 00 00 26 e0 8e dd 7b db 46 93 b3 5e 3d c9 99 24 c0 98 19 80 60 98 26 29 14 c5 b1 60 96 06 4a d2 38 2b 24 92 40 ab 01 c8 49 32 49 40 80 ea 58 c2 0d 68 43 30 07 94 0b 23 e9 02
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=18141
+  FILE header.bin size=9
+  FILE info.txt size=225
+  FILE unc_data.bin size=30410
+
+====================================================================================================
+[12] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/7 CpuFeaturesPei/1 Compressed section
+FILE: info.txt
+SIZE: 225
+SHA256: e23e65b62dfe97e63a59f433a8cc67c596ca1aa76e8979b5f03ae7e3f52dd52d
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 3152Ch
+Offset: 64h
+Full size: 279Bh (10139)
+Header size: 9h (9)
+Body size: 2792h (10130)
+Type: 01h
+Compression type: 01h
+Decompressed size: 3F56h (16214)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 805206a23a1ea8673d56322a52f3fa46db1675f4f8a6ffeae2e39fe77bd5eb4b
+FIRST_64_BYTES: 9b 27 00 01 56 3f 00 00 01
+FILE: body.bin
+SIZE: 10130
+SHA256: d21eb9c38c5ff9b6d2e35b8fefc6390f7516eadb96be23a898e2ccfc4e94258c
+FIRST_64_BYTES: 8a 27 00 00 56 3f 00 00 20 a8 8d bd 7b dd 63 4a 49 d9 7f 55 55 12 50 4a 0f 50 14 a5 16 44 69 0a 12 28 2b 50 a8 a4 85 49 09 09 2a 48 a4 81 52 49 2a 8a 00 90 96 b1 68 a1 b5 18 7b c0 aa 10 07 d2
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=10130
+  FILE header.bin size=9
+  FILE info.txt size=225
+  FILE unc_data.bin size=16214
+
+====================================================================================================
+[13] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/8 SaInitFsp/1 Compressed section
+FILE: info.txt
+SIZE: 219
+SHA256: 3c07c384fc17efcee4216b0f6b66b2c7ceba3901af57875b7eeb2db50ee6a9ff
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 33D2Ch
+Offset: 64h
+Full size: 464h (1124)
+Header size: 9h (9)
+Body size: 45Bh (1115)
+Type: 01h
+Compression type: 01h
+Decompressed size: 78Ah (1930)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: dd300c195819aecc7af41ecf745de761ad21dcfdd479a18c29d48becf6e972f9
+FIRST_64_BYTES: 64 04 00 01 8a 07 00 00 01
+FILE: body.bin
+SIZE: 1115
+SHA256: c35c097f26796adbcf89c9d9d7d2ad56ca3dcc8020a33fdb2d323aa43e5306dc
+FIRST_64_BYTES: 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff dd 7b 27 60 e7 5e 26 07 1a 37 66 e9 b9 62 47 36 5a 71 6c 08 6d 31 84 e5 17 6b 35 ed 8d 46 e1 c0 11 31 2e 1d 17 21 7a 23 20 b2 bb 9c a7 5f ed
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=1115
+  FILE header.bin size=9
+  FILE info.txt size=219
+  FILE unc_data.bin size=1930
+
+====================================================================================================
+[14] 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/9 PchInitFspTgl/1 Compressed section
+FILE: info.txt
+SIZE: 220
+SHA256: 22c54c0e6bf8c92eb7183a211782129d6cc0c9cae9551c1de032687c623dcacc
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 341F4h
+Offset: 64h
+Full size: A5Ah (2650)
+Header size: 9h (9)
+Body size: A51h (2641)
+Type: 01h
+Compression type: 01h
+Decompressed size: 1152h (4434)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 5f0df2e0ac764a489fe9bc2e2fc868955b2ac89407f2e2f60b96661c8cca726e
+FIRST_64_BYTES: 5a 0a 00 01 52 11 00 00 01
+FILE: body.bin
+SIZE: 2641
+SHA256: 63de23b6f734420328713213a455fed7ae0ff1e34c48406ceee8411df898eb9c
+FIRST_64_BYTES: 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5 1f 7d ee f0 be 43 c3 ee 17 9b 4b 10 db 9a f3 6e b2 ca 40 bc d7 20 24 40 5e ca da f6 dd c0 9c 3c 99 0a eb 4e bd 7b 5c ba 0f ba 2d b1 bb 73 7c
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=2641
+  FILE header.bin size=9
+  FILE info.txt size=220
+  FILE unc_data.bin size=4434
+
+====================================================================================================
+[15] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section
+FILE: info.txt
+SIZE: 223
+SHA256: f89aa4cb0110eb2ca519dccd579a69603973de2cd46cdb3eab969fddc47b694c
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 34CB4h
+Offset: 64h
+Full size: 22ACh (8876)
+Header size: 9h (9)
+Body size: 22A3h (8867)
+Type: 01h
+Compression type: 01h
+Decompressed size: 368Ah (13962)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: cde506bd344d747df50246ad91decbb7a18b43b7b8cc4471370e5d5e3e20f530
+FIRST_64_BYTES: ac 22 00 01 8a 36 00 00 01
+FILE: body.bin
+SIZE: 8867
+SHA256: 56f90be2a98e08090cce25767b60a4c3d11db7817af7e5070cb70f816b3a0a66
+FIRST_64_BYTES: 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb 3f dd cc ce 81 88 62 f7 04 c5 46 25 93 1b 31 94 94 63 05 c6 30 1c 52 02 18 24 a8 47 04 40 45 60 a4 40 88 42 03 30 ef 55 64 59 02 f4 c9 1e 9f
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=8867
+  FILE header.bin size=9
+  FILE info.txt size=223
+  FILE unc_data.bin size=13962
+
+====================================================================================================
+[16] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/11 FspNotifyPhasePeim/1 Compressed section
+FILE: info.txt
+SIZE: 219
+SHA256: 2c84686a984caa88f100fc8fa192809bbce2ce61706bd27991db11d1181f1402
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 36FB4h
+Offset: 54h
+Full size: 4D0h (1232)
+Header size: 9h (9)
+Body size: 4C7h (1223)
+Type: 01h
+Compression type: 01h
+Decompressed size: 83Eh (2110)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 696878f8932422647bb882458c2fb8a8d85b7b12c3847b661369e186d173ae0c
+FIRST_64_BYTES: d0 04 00 01 3e 08 00 00 01
+FILE: body.bin
+SIZE: 1223
+SHA256: 120b0a0f183b7a6d361c9463ea54b5c782c6e7f0120165ac6a1e95826060708c
+FIRST_64_BYTES: bf 04 00 00 3e 08 00 00 04 16 6b ee fb ac 49 64 3f 7b 8e 8e f4 1d 3d e7 3c 17 13 d5 ba 9f 6b 02 d8 cf 6e 40 ba d3 ae 44 f1 86 42 dc 0a 22 b2 87 1a 4b 13 aa 54 ee ec 86 c5 1d 3e 41 7c 7f dd 4d
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=1223
+  FILE header.bin size=9
+  FILE info.txt size=219
+  FILE unc_data.bin size=2110
+
+====================================================================================================
+[17] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/13 PcatSingleSegmentPciCfg2Pei/1 Compressed section
+FILE: info.txt
+SIZE: 219
+SHA256: d30c986e91d33c7f6fad465cad1170351e7b35347ba504cb20ffbd33cc6a4c93
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 378F8h
+Offset: 40h
+Full size: 5F4h (1524)
+Header size: 9h (9)
+Body size: 5EBh (1515)
+Type: 01h
+Compression type: 01h
+Decompressed size: B0Eh (2830)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: ee1b6ee05d35ec8f03fda78dcc9b5a8aeb7e8ede37510113459452fdf7afa082
+FIRST_64_BYTES: f4 05 00 01 0e 0b 00 00 01
+FILE: body.bin
+SIZE: 1515
+SHA256: ff7184e7584b9628c09feae2ef5caf92bb7eabc61570eecb956793ec35192134
+FIRST_64_BYTES: e3 05 00 00 0e 0b 00 00 05 0b 6a de fd d6 24 f2 ff bd ef 7b de ee 6e ea f7 50 ce e6 19 9d 3d 02 6d 0e 5a a9 ba d4 33 5d dd 18 e5 8e 47 3c ee 95 e8 49 7b 33 35 83 5d d3 b6 14 28 72 6e f7 bf 1d
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=1515
+  FILE header.bin size=9
+  FILE info.txt size=219
+  FILE unc_data.bin size=2830
+
+====================================================================================================
+[18] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/14 IntelGraphicsPeim/0 Compressed section
+FILE: info.txt
+SIZE: 229
+SHA256: 5262e85d2b8896275526f84cd9a118266cbfbb2e8d5d0243635f77e47c62a64e
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 37F08h
+Offset: 18h
+Full size: 10579h (66937)
+Header size: 9h (9)
+Body size: 10570h (66928)
+Type: 01h
+Compression type: 01h
+Decompressed size: 1E050h (122960)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 36c2f0063b1761d54081409fde04481bd49d918b9e8325cbd700997b8a7aaf8d
+FIRST_64_BYTES: 79 05 01 01 50 e0 01 00 01
+FILE: body.bin
+SIZE: 66928
+SHA256: 52e2d176b6d10742b5d51fadd645b54a9af5b2cf5ffe23f9af7512b3328b2267
+FIRST_64_BYTES: 68 05 01 00 50 e0 01 00 27 a8 8e dd 7b dd 63 49 cb df ee 73 33 99 33 24 99 27 30 86 10 c0 30 4c 03 05 85 0a b0 20 56 46 02 66 46 4c 92 a8 04 10 24 22 24 0a d1 cd 37 02 89 47 9c 20 34 03 21 c9
+CHILDREN:
+  DIR  0 Raw section size=-
+  DIR  1 PE32 image section size=-
+  DIR  2 PEI dependency section size=-
+  DIR  3 UI section size=-
+  FILE body.bin size=66928
+  FILE header.bin size=9
+  FILE info.txt size=229
+  FILE unc_data.bin size=122960
+
+====================================================================================================
+[19] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/15 FspEndOfPei2Peim/1 Compressed section
+FILE: info.txt
+SIZE: 216
+SHA256: 1f77b028636feb3b9f926c23053cfe51db0ad1a1c29bd8da60fe78241cbf8083
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 484DCh
+Offset: 54h
+Full size: 180h (384)
+Header size: 9h (9)
+Body size: 177h (375)
+Type: 01h
+Compression type: 01h
+Decompressed size: 3BAh (954)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 68ed2f87a1fa7a95cd4cc8513ea63610a6edb54643ee331de115238f1d05180d
+FIRST_64_BYTES: 80 01 00 01 ba 03 00 00 01
+FILE: body.bin
+SIZE: 375
+SHA256: 617557e774ce75d5a9a3b0b1f3d3c21c090dc804d6000b9ae5ec8f36b840f31e
+FIRST_64_BYTES: 6f 01 00 00 ba 03 00 00 01 27 62 7d 70 b1 2d 7e fe f7 41 20 f0 ce 06 be 70 38 1a 38 b2 71 2d 89 c6 90 f5 89 49 82 a6 60 a6 69 51 82 a9 3e 7b 05 81 81 86 c3 c7 86 0b 35 40 e0 9c 35 86 d9 d1 c1
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=375
+  FILE header.bin size=9
+  FILE info.txt size=216
+  FILE unc_data.bin size=954
+
+====================================================================================================
+[20] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/16 PchInitDxeFsp/1 Compressed section
+FILE: info.txt
+SIZE: 222
+SHA256: 8449b081e738e6bc860d1c7c175b7ff73144d685c6b4e9e0df489fcdc3fdd402
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 486B4h
+Offset: 54h
+Full size: 142Bh (5163)
+Header size: 9h (9)
+Body size: 1422h (5154)
+Type: 01h
+Compression type: 01h
+Decompressed size: 25B2h (9650)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 32d4605e5177200bb0630f24c677dadcba090bbe1d28572a490e4d46272a494f
+FIRST_64_BYTES: 2b 14 00 01 b2 25 00 00 01
+FILE: body.bin
+SIZE: 5154
+SHA256: ee87e7e6b1d66ef16d2f881895092c0425fe2df897dbd196d50572af623367b4
+FIRST_64_BYTES: 1a 14 00 00 b2 25 00 00 10 83 7e bb da c6 94 7f ee e6 66 64 99 26 4c 9d c2 49 02 0b 04 c2 4c 10 52 e8 c5 86 eb 91 80 ef 7a 19 9a ff 81 91 70 41 08 80 20 88 4a 6e 85 29 53 b8 a2 78 0b 07 24 2c
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=5154
+  FILE header.bin size=9
+  FILE info.txt size=222
+  FILE unc_data.bin size=9650
+
+====================================================================================================
+[21] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/17 HeciInitDxeFsp/1 Compressed section
+FILE: info.txt
+SIZE: 222
+SHA256: 29b9f29ec4a9f54e5f5835dbd8b21eb6c075c7229fad3bccff2e89be07ef66e3
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 49B58h
+Offset: 78h
+Full size: 1602h (5634)
+Header size: 9h (9)
+Body size: 15F9h (5625)
+Type: 01h
+Compression type: 01h
+Decompressed size: 2616h (9750)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 616fa7c43f0c1bf7ca637c784f9b7ba42adbfefce5297cdc46c98db403b07094
+FIRST_64_BYTES: 02 16 00 01 16 26 00 00 01
+FILE: body.bin
+SIZE: 5625
+SHA256: b7d599a9b121a97615046044fb522eb18db1fccacbb23bb9f4f9f39874682bcc
+FIRST_64_BYTES: f1 15 00 00 16 26 00 00 12 37 7e db ee 91 a4 e7 fb 37 77 76 6e c9 26 cc d2 49 16 00 01 a0 68 32 a5 ab 13 4e 2c 86 89 77 21 b0 3f e8 6c 18 02 20 d0 02 2a 10 8f 94 54 b2 66 90 2a 55 90 c9 14 c9
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=5625
+  FILE header.bin size=9
+  FILE info.txt size=222
+  FILE unc_data.bin size=9750
+
+====================================================================================================
+[22] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/1 Compressed section
+FILE: info.txt
+SIZE: 220
+SHA256: 4c2ae8ebc09ab186eb0a4e74ba10ae10eee306b6b5021622bd5868fb0e255d43
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 4B20Ch
+Offset: ACh
+Full size: AADh (2733)
+Header size: 9h (9)
+Body size: AA4h (2724)
+Type: 01h
+Compression type: 01h
+Decompressed size: 1472h (5234)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: bd0008869e63f17364019f601ad119d5e9dd839dd5ff25ad514e9dbcd04e987f
+FIRST_64_BYTES: ad 0a 00 01 72 14 00 00 01
+FILE: body.bin
+SIZE: 2724
+SHA256: 76365ca4abf0387f14972b89418e5ff08890ee2eafdd133858629dec6e0b88d2
+FIRST_64_BYTES: 9c 0a 00 00 72 14 00 00 08 e2 74 dd f6 cd a4 ff de c9 27 d6 c9 6d 96 42 96 3a d7 80 d3 2c 06 83 c8 c0 b5 75 ba 17 69 f5 b2 a7 b0 bf 43 a0 82 5a 60 1b 68 85 d5 6b c3 79 b2 62 8e 47 4a 4b 4e 3e
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=2724
+  FILE header.bin size=9
+  FILE info.txt size=220
+  FILE unc_data.bin size=5234
+
+====================================================================================================
+[23] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section
+FILE: info.txt
+SIZE: 230
+SHA256: adf24e7532b863e52af178e39161314a1bb9a4b5a075a5eb5907be85d46fc89d
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 3D7Ch
+Offset: 64h
+Full size: 2608Dh (155789)
+Header size: 9h (9)
+Body size: 26084h (155780)
+Type: 01h
+Compression type: 01h
+Decompressed size: 3EA4Ah (256586)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: ad413807a45e19d3979aecc197e756390da78ed5f5b6091396e07d6c70a9fe20
+FIRST_64_BYTES: 8d 60 02 01 4a ea 03 00 01
+FILE: body.bin
+SIZE: 155780
+SHA256: 9e4b49016826c407a38166219bf349ef2c42981f8238b992565425f399d31258
+FIRST_64_BYTES: 7c 60 02 00 4a ea 03 00 27 20 8e de be fb d5 b4 9e be b8 73 92 4b 6c 2d 94 e4 12 03 00 a8 41 20 b7 25 76 a9 05 69 68 ac b4 b6 14 75 06 56 96 52 00 00 64 6e ba 74 cb 75 39 1c 2a 0b 2b cb 4d 39
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=155780
+  FILE header.bin size=9
+  FILE info.txt size=230
+  FILE unc_data.bin size=256586
+
+====================================================================================================
+[24] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section
+FILE: info.txt
+SIZE: 225
+SHA256: 1945c7a4474ef6f1f06c37a2061ba69b7913a27d94d603fdf14e1dc5a8f9dc9e
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 29E64h
+Offset: 54h
+Full size: 2F35h (12085)
+Header size: 9h (9)
+Body size: 2F2Ch (12076)
+Type: 01h
+Compression type: 01h
+Decompressed size: 4EC6h (20166)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 94c8f996f80a0079bfc61c5a514e4c5f8e66f75bf4be0cc255b0e65689f02ea3
+FIRST_64_BYTES: 35 2f 00 01 c6 4e 00 00 01
+FILE: body.bin
+SIZE: 12076
+SHA256: bcd6d72fac2c6b38f48e5135f5984afa21a82aca6772500f132fb005e02c8ba0
+FIRST_64_BYTES: 24 2f 00 00 c6 4e 00 00 25 ca 87 77 be f6 69 2b af f3 cd b6 03 01 87 65 45 4a b2 ba 5c dc 29 65 07 0a 81 86 4d 83 6c 4a 0b 88 50 45 40 6a 52 62 6a 78 d8 a5 6a a1 70 6d bc f3 c7 43 73 8d 35 71
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=12076
+  FILE header.bin size=9
+  FILE info.txt size=225
+  FILE unc_data.bin size=20166
+
+====================================================================================================
+[25] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section
+FILE: info.txt
+SIZE: 225
+SHA256: 949536f0101c9e8f909f54fb249e369df543ee57272950947941bd6541d51e18
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 2CDE0h
+Offset: 40h
+Full size: 46E6h (18150)
+Header size: 9h (9)
+Body size: 46DDh (18141)
+Type: 01h
+Compression type: 01h
+Decompressed size: 76CAh (30410)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: cece318394c59fa0a59529c16c3baf81dd4f2070506b2ff1e6709ed0306a87e4
+FIRST_64_BYTES: e6 46 00 01 ca 76 00 00 01
+FILE: body.bin
+SIZE: 18141
+SHA256: 8cf4add767619969fe38a889b465c55a2297eba6a2413e576b108103ec40b946
+FIRST_64_BYTES: d5 46 00 00 ca 76 00 00 26 e0 8e dd 7b db 46 93 b3 5e 3d c9 99 24 c0 98 19 80 60 98 26 29 14 c5 b1 60 96 06 4a d2 38 2b 24 92 40 ab 01 c8 49 32 49 40 80 ea 58 c2 0d 68 43 30 07 94 0b 23 e9 02
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=18141
+  FILE header.bin size=9
+  FILE info.txt size=225
+  FILE unc_data.bin size=30410
+
+====================================================================================================
+[26] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/7 CpuFeaturesPei/1 Compressed section
+FILE: info.txt
+SIZE: 225
+SHA256: e23e65b62dfe97e63a59f433a8cc67c596ca1aa76e8979b5f03ae7e3f52dd52d
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 3152Ch
+Offset: 64h
+Full size: 279Bh (10139)
+Header size: 9h (9)
+Body size: 2792h (10130)
+Type: 01h
+Compression type: 01h
+Decompressed size: 3F56h (16214)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 805206a23a1ea8673d56322a52f3fa46db1675f4f8a6ffeae2e39fe77bd5eb4b
+FIRST_64_BYTES: 9b 27 00 01 56 3f 00 00 01
+FILE: body.bin
+SIZE: 10130
+SHA256: d21eb9c38c5ff9b6d2e35b8fefc6390f7516eadb96be23a898e2ccfc4e94258c
+FIRST_64_BYTES: 8a 27 00 00 56 3f 00 00 20 a8 8d bd 7b dd 63 4a 49 d9 7f 55 55 12 50 4a 0f 50 14 a5 16 44 69 0a 12 28 2b 50 a8 a4 85 49 09 09 2a 48 a4 81 52 49 2a 8a 00 90 96 b1 68 a1 b5 18 7b c0 aa 10 07 d2
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=10130
+  FILE header.bin size=9
+  FILE info.txt size=225
+  FILE unc_data.bin size=16214
+
+====================================================================================================
+[27] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/8 SaInitFsp/1 Compressed section
+FILE: info.txt
+SIZE: 219
+SHA256: 3c07c384fc17efcee4216b0f6b66b2c7ceba3901af57875b7eeb2db50ee6a9ff
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 33D2Ch
+Offset: 64h
+Full size: 464h (1124)
+Header size: 9h (9)
+Body size: 45Bh (1115)
+Type: 01h
+Compression type: 01h
+Decompressed size: 78Ah (1930)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: dd300c195819aecc7af41ecf745de761ad21dcfdd479a18c29d48becf6e972f9
+FIRST_64_BYTES: 64 04 00 01 8a 07 00 00 01
+FILE: body.bin
+SIZE: 1115
+SHA256: c35c097f26796adbcf89c9d9d7d2ad56ca3dcc8020a33fdb2d323aa43e5306dc
+FIRST_64_BYTES: 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff dd 7b 27 60 e7 5e 26 07 1a 37 66 e9 b9 62 47 36 5a 71 6c 08 6d 31 84 e5 17 6b 35 ed 8d 46 e1 c0 11 31 2e 1d 17 21 7a 23 20 b2 bb 9c a7 5f ed
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=1115
+  FILE header.bin size=9
+  FILE info.txt size=219
+  FILE unc_data.bin size=1930
+
+====================================================================================================
+[28] 20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/9 PchInitFspTgl/1 Compressed section
+FILE: info.txt
+SIZE: 220
+SHA256: 22c54c0e6bf8c92eb7183a211782129d6cc0c9cae9551c1de032687c623dcacc
+INFO:
+Type: Section
+Subtype: Compressed
+Base: 341F4h
+Offset: 64h
+Full size: A5Ah (2650)
+Header size: 9h (9)
+Body size: A51h (2641)
+Type: 01h
+Compression type: 01h
+Decompressed size: 1152h (4434)
+Compression algorithm: EFI 1.1
+FILE: header.bin
+SIZE: 9
+SHA256: 5f0df2e0ac764a489fe9bc2e2fc868955b2ac89407f2e2f60b96661c8cca726e
+FIRST_64_BYTES: 5a 0a 00 01 52 11 00 00 01
+FILE: body.bin
+SIZE: 2641
+SHA256: 63de23b6f734420328713213a455fed7ae0ff1e34c48406ceee8411df898eb9c
+FIRST_64_BYTES: 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5 1f 7d ee f0 be 43 c3 ee 17 9b 4b 10 db 9a f3 6e b2 ca 40 bc d7 20 24 40 5e ca da f6 dd c0 9c 3c 99 0a eb 4e bd 7b 5c ba 0f ba 2d b1 bb 73 7c
+CHILDREN:
+  DIR  0 PE32 image section size=-
+  DIR  1 UI section size=-
+  DIR  2 Version section size=-
+  FILE body.bin size=2641
+  FILE header.bin size=9
+  FILE info.txt size=220
+  FILE unc_data.bin size=4434
+

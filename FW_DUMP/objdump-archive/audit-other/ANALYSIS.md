@@ -8154,3 +8154,17 @@ The full PcdDxe disassembly clarifies the lookup at RVA `0x2424` used during ini
 - If the target GUID HOB is not found, PcdDxe allocates a zeroed 0x50-byte object and uses it as the overlay payload/object. This makes the threshold zero in that branch.
 - The target HOB's exact payload schema is still not fully decoded; do not assume that its first QWORD is a direct DB pointer without tracing the object layout/initialization and subsequent accesses.
 
+
+
+### Static firmware scan for the PcdDxe target GUID HOB — 2026-12-29
+
+- Scanned all extracted `body.bin` files under `/home/u/code/x1504vap315-all-extract` for the EFI byte representation of target GUID `C14D926D-29EA-8C42-33B4-E0A9126891F1`: `6d 92 4d c1 ea 29 42 8c 33 b4 e0 a9 12 68 91 f1`.
+- Result: 3,765 `body.bin` files scanned; zero files contained the GUID byte sequence.
+- Report: `touchpad/pcddxe-target-guid-scan-2026-12-29.txt`.
+
+**Evidence assessment:**
+- **Confirmed:** the target GUID does not occur as a contiguous on-disk byte sequence in the scanned extracted `body.bin` corpus.
+- **Not established:** runtime absence of the GUID HOB, absence from unscanned firmware structures, or the identity of its producer. A PEI module may construct the GUID HOB dynamically, copy the GUID from another representation, or obtain it through a runtime data path.
+- The negative scan does not resolve whether the HOB lookup at PcdDxe RVA `0x2424` succeeds, nor the runtime overlay threshold or token-4 Boolean value.
+
+**Next static direction:** inspect PEI modules for GUID-HOB construction paths and calls to PEI HOB services (for example, BuildGuidHob / CreateHob-style interfaces), then trace candidate modules' data references and HOB payload initialization. Prioritize modules that initialize PCD database state or publish configuration data consumed by DXE. Do not infer a producer solely from a generic HOB-builder import; require a call-site/data-flow link to the relevant payload or GUID source.

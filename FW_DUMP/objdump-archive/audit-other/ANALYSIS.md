@@ -3813,3 +3813,30 @@ Evidence labels:
 - **Confirmed (static):** stage order `0x1AA4` then `0x1944`; fifth argument `7`; request pointer and count-field addresses at the `0x718` call site; initial values `0xCFF` and `8`; transfer loop and DWORD accounting; three-attempt retry loop.
 - **Inferred:** `0x1944` / `0x16C4` implement an outbound MMIO-backed HECI transfer. This is based on the source-buffer reads and writes into the MMIO register window.
 - **Unknown:** exact HECI register bitfield definitions; complete provenance and contents of the `R8` source buffer at `0x718`; semantic meaning of command selector `7`; wire-level request/response format; relation to the main-wrapper PSR transport.
+
+
+### Follow-up: resolve the command-0x07 caller buffer provenance (2026-12-29)
+
+The earlier statement that the `R8` source-buffer pointer at the `0x718` call was unresolved is superseded by the explicit argument forwarding in `0x1D04`.
+
+#### Argument forwarding
+
+- At `0x718`, the caller sets `RDX = &([RBP+0x77])`, writes DWORD `0x00000CFF` there, sets `R9 = &([RBP+0x67])`, and writes DWORD `8` to that count location. It supplies fifth stack argument `7`.
+- `0x1D04` saves the incoming `RDX` in `RBX` and incoming `R9` in `RSI`. After `0x1AA4) succeeds, it explicitly sets `R8 = RBX` and `R9 = RSI` before calling `0x1944`.
+- `0x1944` reads the DWORD at `R9` as the transfer byte count, saves `R8` as its source-buffer pointer, and passes successive DWORD positions from that buffer to `0x16C4`.
+- Therefore the actual source pointer for the transfer is derived from the caller's `RDX`, not from the incoming `R8` value at `0x718`. The previous concern that an uninitialized incoming `R8` necessarily becomes the transfer buffer pointer was incorrect.
+- The fifth argument `7` is read by `0x1AA4` as a selector and forwarded to `0x144C) for validation. It is not established as a wire opcode.
+
+#### Eight-byte buffer contents and remaining anomaly
+
+- The transfer count is `8` bytes, so `0x1944` processes two DWORDs from the buffer beginning at `[RBP+0x77]`.
+- The first DWORD is explicitly initialized to `0x00000CFF`.
+- The second DWORD is at `[RBP+0x7B]`. The `0x718` code does not explicitly initialize this DWORD before calling `0x1D04`. The validation path `0x144C` reads the first DWORD at the request pointer; the reviewed transfer path reads the two DWORDs but does not write the source buffer.
+- After successful completion, `0x718` reads the second DWORD at `[RBP+0x7B]` into `ESI`. This is the same second DWORD that was included in the eight-byte transfer. No write to that location by the inspected transfer path has been found.
+- Stack-frame calculation places the buffer and count fields in the caller-provided home/shadow area of the `0x540` routine's call to `0x718`. The second DWORD therefore has no explicit initialization in `0x718`; its actual value may be residual caller stack contents. This is a static data-flow concern, not proof of a runtime information leak or of a firmware defect.
+- The `0x540` routine is the registered ExitBootServices callback. It calls `0x718` only on the selected state path after its state checks. Thus this eight-byte operation belongs to the ExitBootServices hardware transition path, not the ReadyToBoot callback.
+
+Evidence labels:
+- **Confirmed (static):** `0x1D04` forwards original `RDX` as `R8` and original `R9` as `R9` to `0x1944`; count is 8; first DWORD is `0xCFF`; the second DWORD is read after success; the ExitBootServices callback calls `0x718`.
+- **Observed (static):** the second DWORD is not initialized in the visible `0x718` path and is not written by the inspected validation/transfer routines.
+- **Unknown:** runtime value of the second DWORD; whether another earlier caller-side operation intentionally seeds the home-space slot; meaning of the eight-byte request and returned second DWORD; hardware/firmware interpretation of selector `7`.

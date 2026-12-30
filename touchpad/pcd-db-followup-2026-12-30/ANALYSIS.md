@@ -497,3 +497,45 @@ Other PCD writes observed in PlatformInitDxe:
   2. `PlatformInitDxe`: DXE PCD_PROTOCOL `GetPtr` for `0x2B` and caller-derived `EDI+0x2A`, with results forwarded to Set64 token `0x22E`; no pointer-target write shown.
 - No confirmed `GetPtr`/direct-write path targeting standard platform tokens `0x67`, `0x68`, or `0xB0` has been found.
 - This remains a bounded static audit of the GUID-hit images and recognized call patterns. It does not exclude indirect interface aliases, function-pointer tables, raw PCD database writes, or code outside the searched image set.
+
+
+## DXE PCD database direct-write audit: PcdDxe
+
+Image:
+- PE32+ x86_64 SHA-256: `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`.
+- Source: `08 -- FV_MAIN_WRAPPER.dump/.../406 PcdDxe/2 PE32 image section/body.bin`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm`.
+- PCD database HOB GUID source at RVA/file offset `0x2610`; code references it at `0x159F) and calls HOB search helper `0x2424).
+
+Confirmed HOB access:
+- `0x2424) calls `0x23B8) to obtain the HOB list, walks HOB headers by their 16-bit type/length, and compares GUID qwords at HOB+8/+0x10 against the GUID argument.
+- `0x159F–0x15AD) passes the GUID at `0x2610` to this helper. On success, the returned HOB header is used as the PCD database source; payload starts at HOB+0x18.
+- The module maintains runtime database pointers in globals including `0x28B0`, `0x28B8`, `0x2868`, and `0x2850). The pointer at `0x28B0` is used as a base for offset writes in helper `0x1430).
+
+Confirmed direct database writes in helper `0x1430`:
+- With `DL != 0), it walks a delta-record collection based at global `0x2868`; each record contains 4-byte entries. It extracts:
+  - destination offset = low 24 bits of DWORD `[record]`;
+  - byte value = high byte of DWORD `[record]`.
+- It writes each byte to `[runtime_database_base + destination_offset]`, where runtime database base is global `0x28B0`.
+- A second analogous loop always processes the collection based at global `0x2850), using base `0x28B8`.
+- Callers:
+  - `0x492): calls `0x1430` with `DL=1` while selecting a SKU entry; after successful application, stores the selected SKU in database structure field `+0x18).
+  - `0x1637): calls `0x1430` with `DL=0` while initializing/reconciling the runtime database.
+- This is direct runtime PCD database mutation, but the writes are driven by parsed delta records, not by arbitrary hard-coded target offsets.
+- The previously parsed FV_BB1 Raw database SKU delta records contain no destinations matching `0x390D`, `0x390E), or `0x3922` (the value offsets for standard tokens `0x67`, `0x68`, `0xB0`). Thus this specific SKU-delta path has no observed write to those three target PCD values.
+- The delta records at raw-section offsets beyond default `Length=0x3578` belong to the binary database copy, not runtime PCD value storage. The active runtime DB base is a separate allocated/copy object.
+
+### GetPtr implication
+
+- EDK II PCD specification defines `PCD_PROTOCOL.GetPtr(TokenNumber)` as returning the current pointer to the token buffer; it does not imply the caller mutates that buffer.
+- In `PlatformInitDxe`, the four previously traced `GetPtr` results are immediately passed to `Set64` for token `0x22E`; no write through the returned pointer appears at those callsites.
+- In `PlatformConfigTool`, `GetPtr` is followed by a direct write to the trailing DWORD of the retrieved buffer, but only for DynamicEx tokens `0x50000017`/`0x50000019` in token space `72D1FFF7...`.
+- In `PcdDxe`, direct runtime-database writes are made by the SKU delta applicator. No hard-coded or parsed delta write to target offsets `0x390D`, `0x390E`, or `0x3922` has been identified.
+
+### Current conclusion
+
+- Confirmed: PCD database HOB is consumed by PcdDxe; a runtime database is maintained separately; SKU/delta logic can directly mutate its bytes.
+- Confirmed: PlatformInitDxe GetPtr results are forwarded as Set64 values, not modified in place.
+- Confirmed: PlatformConfigTool performs one direct write through a GetPtr-returned buffer for unrelated DynamicEx pointer tokens.
+- Not found: any confirmed direct write, SetBool, or Set8 to standard platform PCD tokens `0x67`, `0x68`, or `0xB0`.
+- Unknown: whether an indirect pointer alias, another SKU database variant, callback, or unscanned module modifies these offsets at runtime.

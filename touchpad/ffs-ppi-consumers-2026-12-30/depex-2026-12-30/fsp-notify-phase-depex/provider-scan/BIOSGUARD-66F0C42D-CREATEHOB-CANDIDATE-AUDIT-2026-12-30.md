@@ -201,3 +201,55 @@ Follow-up read of the .data section resolves the four global DWORDs used by help
 - `ResetSystemPei` is excluded as a producer of `66F0C42D-...` through both its reset-notification registration HOB path and its reset-recursion HOB path.
 - The prior generic-input lead is closed: the GUID input is not arbitrary external data in this image's published interface; it is selected from three static instance objects whose GUID fields are fixed in the image.
 - Runtime invocation and successful HOB creation remain unproven.
+
+
+## FSP and platform PEIM dynamic CreateHob follow-up (2026-12-30)
+
+Scope of this pass: `FspInitPreMem`, `SiInitPreMemFsp`, `FspGlobalDataInitPei`, `PlatformInitPreMem`, `PlatformInitAdvancedPreMem`, and `NvramPei`. This is a focused disassembly/call-site audit, not a byte-complete proof over every firmware image.
+
+### FspInitPreMem — both type-4 HOB paths are already identified and non-target
+
+Image SHA-256: `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`.
+
+- Generic helper at VA `0xFFBD72D0` adds the 24-byte GUID-HOB header, calls CreateHob (PEI Services slot `+0x34`) with HOB type `0x04`, copies the supplied GUID to HOB `+0x08`, and returns payload pointer HOB `+0x18`.
+- Call at `0xFFBD6CE4`: payload length `0x10`, GUID pointer `0xFFBDC438` = `FSP_NON_VOLATILE_STORAGE_HOB2_GUID` (`4866788F-6BA8-47D8-8306-ACF77F551046`).
+- Call at `0xFFBD6F34`: payload length `0x13`, GUID pointer `0xFFBDC468` = `067E0F25-374F-47C2-1792-86DCDBC48AC9`.
+- These are the two identified calls to this helper in the inspected image. Neither GUID matches `66F0C42D-...`.
+
+### PlatformInitPreMem — four type-4 GUID-HOB paths decoded
+
+Image SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+
+The common helper at VA `0xFFC94272` creates a type-`0x04` HOB with total length `payload_length + 0x18`, copies the 16-byte GUID supplied in ECX to HOB `+0x08`, and returns HOB payload pointer. Three callers were identified:
+
+| Caller VA | GUID source VA | GUID | Payload sizing |
+|---|---:|---|---|
+| `0xFFC93D38` | `0xFFC9B0C8` | `4C19049F-4137-4DD3-9C10-8B97A83FFDFA` (`EFI_MEMORY_TYPE_INFORMATION_GUID`) | `0x80` normally, `0x30` fallback |
+| `0xFFC99078` | `0xFFC9B1D8` | `5603F872-EFAC-40AE-B97E-13B2F8078021` | computed count × 8 |
+| `0xFFC9A3AF` | `0xFFC9B1E8` | `A7892E49-0F9F-4166-B8D6-8A9BD98B1738` | computed count × 8 |
+
+A fourth path at `0xFFC99820` calls PEI Services slot `+0x34` directly with HOB type `0x04` and total length `0x1C`; after success it copies the GUID from VA `0xFFC9B258` to HOB `+0x08` and sets payload byte `+0x18` to 1. Source bytes decode to `DEA43DE2-756B-4B3B-751C-ADEB8DFF56A3`.
+
+All four GUIDs differ from `66F0C42D-...`. The GUID bytes were read from the image's raw `.data` section, not inferred from disassembly text alone.
+
+### NvramPei — two additional GUID HOBs, both non-target
+
+Image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+
+- At VA `0xFFCD2909`, the module calls PEI Services slot `+0x34` with HOB type `0x04`, a length from context field `[EBX+0x2A]`, and output local `[ESP+0x3C]`. The GUID copied to HOB `+0x08` comes from local stack bytes initialized immediately beforehand at `0xFFCD287D-0xFFCD2895` with DWORDs `0x9F7D5E81`, `0x40E3252A`, `0x45D30691`, `0xBC085025`. Serialized EFI GUID: `9F7D5E81-252A-40E3-9106-D345255008BC`.
+- At VA `0xFFCD2FAA`, the module calls CreateHob with type `0x04`, length `0x38`. It copies four DWORDs from image data VAs `0xFFCD487C`, `0xFFCD4880`, `0xFFCD4884`, `0xFFCD4888` to HOB `+0x08`. Raw bytes decode to `C0EC00FD-C2F8-4E47-90EF-9C8155285BEC`.
+- Neither GUID matches `66F0C42D-...`. The first path is caller/context-sized, but its GUID is locally initialized from fixed immediates, not sourced as an unresolved external GUID pointer.
+
+### Other scoped modules
+
+- `FspGlobalDataInitPei` image SHA-256 `1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a`: no direct PEI Services `+0x34` call was found in the inspected disassembly.
+- `SiInitPreMemFsp` image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`: a CreateHob wrapper exists at `0xFFB48862-0xFFB48883` and calls PEI Services slot `+0x34`, but no direct callsite to the wrapper was found in the inspected disassembly. A nearby helper at `0xFFB4888D` calls slot `+0x44` (InstallPeiMemory), not CreateHob. No target-HOB producer is established from this image in this pass.
+- `PlatformInitAdvancedPreMem` current FV_BB image SHA-256 `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930` and backup SHA-256 `0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca`: no direct `call DWORD PTR [reg+0x34]` CreateHob pattern was found in either disassembly. This is a negative result for the direct-call pattern only; wrappers or indirect calls are not excluded.
+
+### Updated assessment
+
+- The scoped FSP/platform PEIMs above expose several real GUID-HOB creation paths, but every decoded GUID is different from `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
+- `NvramPei`'s apparently dynamic first GUID is actually initialized from four fixed immediates before CreateHob.
+- No producer of the BIOS Guard GUID HOB has been identified in this pass.
+- Static callsites do not prove that the PEIMs dispatched, that CreateHob succeeded at runtime, or that any resulting HOB was present in the target boot.
+- Remaining gap: broader call-graph coverage for wrappers/indirect calls and additional PEIMs, especially any provider of the data consumed by `BiosGuardPolicyOverride` or the HOB-walk interfaces used by BIOS Guard consumers.

@@ -519,3 +519,56 @@ Follow-up inspection resolves helper `0xFFCD9280`:
 ### Corrected inventory note
 
 The earlier paragraph above labelled RomDataMigration as an unresolved lookup candidate is superseded by this follow-up: the HOB walk, type-4 filter, GUID comparison, and match return are now directly established. Current statically confirmed consumer modules include the prior six, plus `BiosGuardServices` and `RomDataMigration`. These counts refer to identified modules/images, not runtime-executed instances.
+
+
+## Payload layout follow-up: SiliconPolicyPeiPreMem (2026-12-30)
+
+The producer routine at `0xFFCB7F8E` was followed through its return at `0xFFCB82C1`. Offsets below are relative to the **GUID HOB header base** (the pointer returned by CreateHob), unless explicitly marked as payload-relative. This is a static write map, not a fully decoded semantic structure.
+
+### Header and fixed early payload fields
+
+| HOB offset | Observed write / source | Evidence |
+|---|---|---|
+| `+0x00` | HOB type `0x0004`, total length `0x328` passed to CreateHob | `0xFFCB70D8–0xFFCB70F9` |
+| `+0x08..+0x17` | Target GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` copied as four DWORDs | `0xFFCB8012–0xFFCB8021` |
+| `+0x18..+0x327` | Payload initially zeroed, length `0x310` | `0xFFCB7FFC–0xFFCB8009` |
+| `+0x30..+0x4F` | 32-byte block copied from source `0xFFCBDF34` via copy helper `0xFFCB6FDA` | `0xFFCB807D–0xFFCB8085` |
+| `+0x50..+0x6F` | 32-byte block copied from source `0xFFCBDF14` | `0xFFCB8091–0xFFCB809B` |
+| `+0x70..+0x8F` | 32-byte block copied from source `0xFFCBDF54` | `0xFFCB80A7–0xFFCB80B1` |
+| `+0x94` | DWORD set to `0x33610000` | `0xFFCB8040–0xFFCB8047` |
+| `+0x9C` | Initially ORs flag bits; unconditional `OR 0x10` at `0xFFCB8193`; additional conditional bits at `0xFFCB8106–0xFFCB8146` | `0xFFCB8106–0xFFCB819E` |
+| `+0xA0/+0xA4` | DWORD constants `0x66` and `0x62` | `0xFFCB8114–0xFFCB8129` |
+| `+0xA8..+0xB4` | DWORD constants `0xB3, 0xB4, 0xB5, 0xB6`, written only on a conditional path | `0xFFCB8151–0xFFCB8182` |
+| `+0xBC` | Byte set to zero in this producer path | `0xFFCB804A–0xFFCB804E` |
+| `+0xC0` | DWORD = local base value + `0x60000` | `0xFFCB8054–0xFFCB8062` |
+| `+0xC4` | DWORD = another local value + (base value - 1) | `0xFFCB8068–0xFFCB8077` |
+
+### Later payload fields
+
+| HOB offset | Observed write / source | Evidence |
+|---|---|---|
+| `+0x2E8` | DWORD set to `0x00010000` on a conditional path | `0xFFCB8185–0xFFCB8190` |
+| `+0x2F0` | WORD copied from local `BP` (initialized to 1 in the routine) | `0xFFCB7FBD–0xFFCB7FC0`, `0xFFCB80D5–0xFFCB80D9` |
+| `+0x2F2` | WORD constant `0x001D` | `0xFFCB80BD–0xFFCB80C7` |
+| `+0x2F4` | DWORD constant `0x3F` | `0xFFCB80C7–0xFFCB80D2` |
+| `+0x308/+0x30C` | Initially zero; passed as output slots to helper `0xFFCB7ED1`, which may populate them | `0xFFCB81A8–0xFFCB81D2` |
+| `+0x320` | Initially zero; passed as another output slot to helper `0xFFCB7ED1` | `0xFFCB81B8–0xFFCB81D2` |
+| `+0x2C0` | WORD copied from local `SI` | `0xFFCB8225` |
+| `+0x2C4..+0x2D3` | 16-byte block copied from local source `[ESP+0x28]` | `0xFFCB822C–0xFFCB823D` |
+| `+0x2D4` | WORD zero | `0xFFCB8242–0xFFCB824B` |
+| `+0x2D8` | WORD copied from local `SI` | `0xFFCB8252–0xFFCB8256` |
+| `+0x2DA` | WORD zero | `0xFFCB825D–0xFFCB8261` |
+| `+0x2E4` | Copy of HOB `+0x94` | `0xFFCB8268–0xFFCB8272` |
+| `+0x2EC` | DWORD constant `0x808655AA` | `0xFFCB8278–0xFFCB8285` |
+| `+0x310/+0x314` | DWORDs zero | `0xFFCB8288–0xFFCB8292` |
+| `+0x318` | Byte zero | `0xFFCB8298–0xFFCB82A2` |
+| `+0x31C/+0x31E` | WORDs zero | `0xFFCB82A2–0xFFCB82B1` |
+
+### Interpretation and limits
+
+- `+0x30`, `+0x50`, and `+0x70` are three fixed 32-byte blocks. Their semantic roles are not yet established. Do not label them as signatures, hashes, or certificates solely from their placement.
+- `+0xBC` is read by the earlier BiosGuardPolicyOverride consumer as a count (capped at `0x3F`); this producer initializes it to zero. The same producer writes range-like values at `+0xC0/+0xC4`, but a complete range-table population loop is not yet demonstrated in the inspected routine.
+- `+0x2F0/+0x2F2/+0x2F4` form a compact group of WORD/WORD/DWORD values; consumers have not yet been mapped to these offsets.
+- `+0x308/+0x30C/+0x320` are output slots for helper `0xFFCB7ED1`. The helper performs a PEI firmware-volume lookup using PEI Services slots `+0x68` and `+0x6C`, then derives an address at FV base `+0x18` and a second returned value. Exact interface/type semantics should be checked against the PI/EDK2 PEI Services definition before naming these fields.
+- The producer copies or initializes many more payload fields than the currently inspected consumers read. The table is a partial write map, not a C structure declaration.
+- Static code does not establish that the PEIM ran, that CreateHob succeeded on a given boot, or that the HOB was consumed at runtime.

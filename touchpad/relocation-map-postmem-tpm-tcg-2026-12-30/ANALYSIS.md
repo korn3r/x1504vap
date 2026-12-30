@@ -790,3 +790,39 @@ Updated evidence boundary:
 - Inferred: the buffer is an OEM/platform SKU-data structure consumed by PcdPeim's SKU-delta routine.
 - Unknown: symbolic PCD name, who sets its pointer/size, runtime buffer contents, and GUID bytes at the inner structure's `+0x14`.
 - The earlier tentative identification of `0x30005` as `PcdVpdBaseAddress` remains withdrawn. The separate `0x30006` token is the known UINT64 value and is the VPD-base candidate; do not conflate the two.
+
+
+
+### PcdPeim Raw database comparison across FV instances (2026-12-31)
+
+The recursive Raw-section search was corrected to match the actual UEFIExtract directory layout. Five PcdPeim Raw sections were found:
+
+| FV instance | Raw size | SHA-256 |
+|---|---:|---|
+| FV_MAIN_WRAPPER | 0x4780 | `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a` |
+| FV_FSP_M | 0x1A0 | `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30` |
+| FV_BB1_BACKUP | 0x4780 | `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a` |
+| FV_BB1 | 0x4780 | `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a` |
+| FV_FSP_M_BACKUP | 0x1A0 | `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30` |
+
+The three 0x4780-byte Raw databases are byte-identical. The two 0x1A0-byte FSP-M databases are also byte-identical.
+
+The same lookup was applied to DynamicEx token `0x00030005` in the MdeModulePkg token space (`A1AFF049-FDEB-442A-B320-13AB4CB72BBC`):
+
+| Database | GuidIndex | ExMap offset | 1-based LocalToken | Descriptor | SizeTable pair |
+|---|---:|---:|---:|---:|---:|
+| FV_MAIN_WRAPPER | 4 | 0x618 | 479 | 0x10000F90 | Max=1, Current=1 |
+| FV_BB1 | 4 | 0x618 | 479 | 0x10000F90 | Max=1, Current=1 |
+| FV_BB1_BACKUP | 4 | 0x618 | 479 | 0x10000F90 | Max=1, Current=1 |
+| FV_FSP_M | 0 | 0x80 | 5 | 0x10000174 | Max=1, Current=1 |
+
+For the large databases, the MdeModulePkg GUID is at GuidIndex 4, and token 0x30005 resolves to 1-based LocalToken 479. Descriptor `0x10000F90` is PCD_TYPE_STRING with pointer datum type and value offset `0xF90`. Its SizeTable pair at index 56 is `01 00 01 00` (MaxSize=1, CurrentSize=1).
+
+For the FSP-M databases, the same token resolves to LocalToken 5, descriptor `0x10000174`, and SizeTable pair `01 00 01 00`.
+
+This confirms the default database state is consistent across the PcdPeim variants: token 0x30005 is a one-byte pointer/string PCD, not a pre-populated multi-byte structure. The parser's `GetSize > 0x10` gate cannot pass using these Raw database defaults alone. A runtime PCD update or other initialization must change the size/pointer before that path can proceed.
+
+Evidence boundary:
+- Confirmed: five Raw sections, their sizes and hashes; identical backup/primary pairs; token 0x30005 mapping and 1/1 size pair in all three unique databases.
+- Inferred: the dynamic GUID-HOB/SKU parser path requires an earlier runtime update to this PCD before it can process a structure larger than 16 bytes.
+- Unknown: the writer of token 0x30005, runtime pointer and size, runtime buffer contents, and whether the gated parser path is reached during boot.

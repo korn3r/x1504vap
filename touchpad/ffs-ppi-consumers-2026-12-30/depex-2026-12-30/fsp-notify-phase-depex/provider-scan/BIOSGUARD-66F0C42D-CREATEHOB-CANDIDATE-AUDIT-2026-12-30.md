@@ -1793,9 +1793,9 @@ Image:
 ### What routine 0x1848 would do if descriptors/counts were populated
 - Called only from callback state 3 at 0x1C2D.
 - Processes four banks, each separated by 0x600 bytes in 0x9DA0, with corresponding count bytes in 0x66C4..0x66C7.
-- First pass at 0x1891–0x18D8: for each enabled entry, reads descriptor DWORD from 0x9DA0 + bank*0x600 + entry*8, reads companion DWORD from 0x9180 + bank*0x600 + entry*4, derives target offset (descriptor & 0xFFFFFF00) + 0x18, and writes companion DWORD into the 0xC0000000 memory-mapped window using the module's encoded-address translation.
+- First pass at 0x1891–0x18D8: for each enabled entry, reads descriptor DWORD from 0x9DA0 + bank*0x600 + entry*8, reads companion DWORD from 0x9180 + bank*0x300 + entry*4 (the code increments the DWORD-index base by 0xC0 per bank), derives target offset (descriptor & 0xFFFFFF00) + 0x18, and writes companion DWORD into the 0xC0000000 memory-mapped window using the module's encoded-address translation.
 - Second pass at 0x1914–0x1A85: for each enabled descriptor entry, reads additional per-entry values from arrays at RVAs 0x8B80, 0x7040, 0x8580, 0xB8A0, 0x7360, 0xC4C0, 0x7960, and 0xB5A0; uses them to update fields at descriptor-relative offsets +0x08, +0x10, +0x28, and additional derived offsets in the 0xC0000000 window.
-- Because the static descriptor banks and companion arrays are zero, the table-driven loops have no active entries in the extracted image. This does not disable the separate unconditional/state-machine operations later in the callback.
+- The per-group count bytes at 0x66C4..0x66C7 are statically zero, so the table-driven loops have no active entries with the extracted static initialization, independently of the unverified remainder of the companion array. This does not disable the separate unconditional/state-machine operations later in the callback.
 
 ### Callback and dispatch context
 - Initialization routine 0x1D90 is called from 0x1367.
@@ -1810,7 +1810,7 @@ Image:
 ### Result
 - Confirmed: 0x9DA0 is consumed as a four-bank descriptor table by SaLateInitSmm routine 0x1848; count bytes are at 0x66C4..0x66C7; companion array begins at 0x9180.
 - Confirmed: routine 0x1848 contains writes to the 0xC0000000 MMIO window when table entries are enabled.
-- Observed: extracted image's descriptor banks, count/gate arrays, and companion values are all zero.
+- Observed: extracted image's descriptor banks (0x9DA0..0xB59F) and count/gate bytes (0x66C0..0x66DF) are zero. Only the first 0x400 bytes of the companion array at 0x9180..0x957F were included in the user's prior zero dump; the full 0xC00-byte span 0x9180..0x9D7F has not yet been checked.
 - No in-image producer identified: complete disassembly xrefs show no writes to 0x9DA0, 0x9180, or 0x66C4; S3 protocol record import at 0x1C98 does not populate them.
 - Inferred: the table-driven MMIO path is dormant with the extracted static initialization unless a runtime/external mechanism supplies nonzero values. No such mechanism has yet been identified.
 - Unknown: whether these zeroed arrays are deliberately disabled, populated by an external runtime mechanism not visible in this image, or are remnants of a generic implementation; exact hardware identity of the MMIO targets also remains unknown.

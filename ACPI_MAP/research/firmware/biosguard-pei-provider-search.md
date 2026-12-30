@@ -95,3 +95,12 @@ Other newly decoded GUIDs remain unknown:
 - `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` — SiInitPreMemFsp LocatePpi GUID.
 - `03E5CF63-BEBB-4041-B7E7-BF546120F1C5` — SiInitPreMemFsp counted-record GUID.
 - `067E0F25-374F-47C2-1792-86DCDBC48AC9` — additional FspInitPreMem GUID HOB.
+
+
+## 2026-12-30: C133FE57 is also consumed by the D570 callback
+
+The previously unresolved GUID `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` is now confirmed as the second PPI located by the D570 notification callback in `BiosGuardPolicyOverride` (callback RVA `0x412`). The same GUID has a static InstallPpi descriptor call in `SiInitPreMemFsp` (caller RVA `0xFFB39CF3`, current image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`).
+
+The callback searches the returned interface for counted-record GUID `0FD5C346-8260-4067-9469-CF9168C622545`? **Correction:** the exact decoded record GUID is `0FD5C346-8260-4067-9469-CF9168A34290`.
+
+This links a SiInitPreMemFsp-published PPI to BIOS Guard policy processing. The symbolic PPI interface contract and record GUID meaning remain unknown. Detailed callback analysis: `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/D570-BIOSGUARD-CALLBACK-0x412-HELPER-ANALYSIS.md`.

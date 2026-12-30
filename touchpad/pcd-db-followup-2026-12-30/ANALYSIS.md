@@ -136,3 +136,36 @@ The source-buffer helper `0x15F7`, precise meaning of the source descriptor, and
 ## Correction to the earlier initial-value conclusion
 
 The earlier user-facing statement that all six PCD values are definitely zero immediately after database creation was too strong. Descriptor offsets and Raw-section bytes alone do not establish runtime values. The PcdPeim image has a GUID-HOB creation/copy path, but its source buffer, allocation/copy length, initialization order, and subsequent database transformations are not fully resolved. Keep the six values' runtime initial contents **Unknown** until those operations are traced or observed at runtime.
+
+
+## Refined source of the second PCD Database GUID HOB
+
+The earlier source-buffer question is now resolved at the PEI service-call level.
+
+Image: FV_BB1 `PcdPeim`, TE SHA-256 `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`.
+
+### File/section retrieval
+
+- Caller `0x423–0x45B` invokes PEI Services slot `+0x38` with a Firmware Volume handle and search type held in ESI; the returned file handle is passed to helper `0x1622`.
+- Helper `0x1622` invokes PEI Services slot `+0x40` with section type `0x19` (EFI_SECTION_RAW), the file handle, and an output pointer.
+- Caller `0x454–0x45B` then invokes helper `0x15F7` with the returned file handle. Helper `0x15F7` independently invokes the same PEI Services slot `+0x40`, again with section type `0x19`, and returns the section-data pointer through the caller's output parameter.
+- PEI Services slot `+0x40` is the PEI FFS section-data retrieval service (`FfsFindSectionData`). Slot `+0x38` is the preceding FFS file-search service used to obtain the file handle.
+- The resulting section pointer is passed as source to copy helper `0x164F`; the destination is the payload of a newly created GUID HOB `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+
+### Length and copy
+
+- At caller `0x460–0x475`, ESI is loaded from `DWORD PTR [EDI+0x20]`.
+- ESI is passed to GUID-HOB creation helper `0x1557` as payload length, and then passed as the copy length to `0x164F`.
+- Helper `0x1557` requests a HOB of `ESI + 0x18) bytes, writes the PCD Database GUID at HOB+8, and returns HOB+0x18.
+- The FV_BB1 PcdPeim Raw section independently measured in UEFIExtract is exactly `0x4780) bytes (SHA-256 `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`). The caller's `[EDI+0x20]` field is therefore expected to be verified against this value in the local run; do not infer equality solely from the static instruction sequence.
+- Static data flow establishes: the Raw section returned by PEI FFS lookup is copied into a GUID HOB, with copy length taken from the file/section metadata field `[EDI+0x20]`. Runtime success and exact value of that field on the target boot remain unobserved.
+
+### Important interpretation: likely full-database HOB, distinct from initialized runtime DB
+
+EDK II's DXE PCD service distinguishes two PCD Database GUID HOBs: the first is the PEI runtime database; the optional second contains the full PEI database binary used for SKU-delta processing. The upstream implementation explicitly retrieves the first GUID HOB as `PeiDatabase`, then calls `GetNextGuidHob` for a second instance and stores it as `mPeiPcdDbBinary`. This is consistent with the PcdPeim path above creating a second, full-raw-section HOB. It is not yet a proof of which GUID-HOB instance the ASUS caller creates or of creation order; that requires tracing the complete PcdPeim entrypoint/call graph.
+- EDK II reference: `PeiPcdSetSku` locates the PcdPeim FFS file, retrieves its RAW section, parses SKU delta records beginning at aligned `Length`, and patches the active database. See upstream PCD PEI implementation (reference link in accompanying analysis).
+- The Raw section's SKU delta tail begins at `0x3578`; its end is `0x4780). The six PCD value offsets in the uninitialized runtime range must not be interpreted as values copied directly from the raw delta tail without first distinguishing the runtime HOB from the full-binary HOB.
+
+### Evidence correction
+
+The source is no longer merely an unknown arbitrary buffer: static code retrieves an `EFI_SECTION_RAW` section through PEI FFS services and copies it into a GUID HOB. The exact metadata value at `[EDI+0x20]`, runtime service success, and whether this is the second HOB remain to be confirmed.

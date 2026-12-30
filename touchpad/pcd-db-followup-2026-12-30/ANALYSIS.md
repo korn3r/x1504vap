@@ -195,3 +195,64 @@ This matches upstream EDK II DXE PCD behavior, which treats the first PCD Databa
 The six local-token offsets `0x3660`, `0x38FB`, `0x38FC`, `0x390D`, `0x390E`, and `0x3922` lie beyond the default runtime database `Length=0x3578), but within `LengthForAllSkus=0x4780`. In the first HOB they are in the uninitialized runtime tail, not the SKU-delta bytes. In the second HOB, those same offsets refer to the raw binary's SKU-delta region and must not be interpreted as runtime PCD values.
 
 The upstream EDK II PEI database builder allocates a zeroed HOB of `Length + UninitDataBaseSize` and copies only `Length` initialized bytes. This supports zero initial values in the first HOB's uninitialized tail, provided ASUS's PcdPeim follows the corresponding builder path. The current disassembly evidence has established the second-HOB copy path; the first-HOB allocation/zeroing path should still be checked in ASUS's own code before upgrading this to fully confirmed firmware-specific initialization.
+
+
+## Confirmed first (runtime) PCD database HOB construction
+
+The earlier uncertainty about the first HOB is resolved by tracing the PEIM entrypoint branch and helper `0xEA9` in the same FV_BB1 PcdPeim TE image.
+
+Image:
+- TE SHA-256: `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`
+- Disassembly: `FW_DUMP/objdump-archive/objects/a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d/disassembly.asm`
+- TE entry point RVA `0x27D`, which tail-jumps to routine `0x484`.
+
+### Call path and operations
+
+- Entry point `0x27D` jumps to `0x484`.
+- On the branch at `0x4AB` to `0x574`, code calls helper `0xEA9` with the PEIM input argument.
+- Helper `0xEA9`:
+  - Calls `0x15F7` to retrieve the RAW section data pointer for the PcdPeim FFS file through PEI FFS section-data service slot `+0x40`, section type `0x19`.
+  - Receives the RAW section data pointer in ESI.
+  - At `0xEC6–0xEC9`, computes HOB payload size as `DWORD [ESI+0x14] + DWORD [ESI+0x24]`.
+  - At `0xEC1–0xECC`, passes GUID pointer RVA `0x1760` (`EA296D92-0B69-423C-8C28-33B4E0A91268`) and that sum to helper `0x1557`.
+  - Helper `0x1557` adds the 24-byte GUID HOB header, invokes CreateHob through helper `0x151E` (PEI Services slot `+0x34`), writes the GUID at HOB+8, and returns HOB+0x18.
+  - At `0xED1–0xEDB`, passes the returned payload pointer and the same sum to helper `0x16D8`. Helper `0x16D8` invokes zeroing helper `0x260` for the supplied length.
+  - At `0xEE0–0xEE7`, passes `DWORD [ESI+0x14]` as copy length to helper `0x164F`, with RAW section pointer ESI as source and new HOB payload as destination.
+- The PCD database header fields decode as:
+  - `[RAW+0x14] = Length = 0x3578`
+  - `[RAW+0x24] = UninitDataBaseSize = 0x3EE`
+- Thus the first HOB payload is allocated as `0x3578 + 0x3EE = 0x3966` bytes, the entire payload is zeroed, and only the first `0x3578` bytes are copied from the Raw database.
+- This is direct static evidence for the EDK II-style runtime PCD database initialization in this ASUS PcdPeim image.
+
+### Consequence: six target offsets are zero-initialized in the first HOB
+
+All six offsets are beyond `Length=0x3578` but below total payload size `0x3966`:
+
+| Token | Descriptor | Runtime payload offset | Position |
+|---|---:|---:|---|
+| DynamicEx `A1AFF049...:0x30006` | `0x08003660` | `0x3660` | zeroed tail |
+| DynamicEx `69D13BF0...:0x113` | `0x010038FB` | `0x38FB` | zeroed tail |
+| DynamicEx `69D13BF0...:0x114` | `0x010038FC` | `0x38FC` | zeroed tail |
+| Platform token `0x67` | `0x0110390D` | `0x390D` | zeroed tail |
+| Platform token `0x68` | `0x0110390E` | `0x390E` | zeroed tail |
+| Platform token `0xB0` | `0x01103922` | `0x3922` | zeroed tail |
+
+**Confirmed statically:** immediately after this initialization sequence, these offsets in the first/runtime PCD database HOB are zero, unless another operation modifies them before observation. The second same-GUID HOB is a separate full Raw-section copy of `0x4780` bytes and must not be used to infer runtime values.
+
+This conclusion is stronger than the generic upstream EDK II pattern because ASUS's own code explicitly performs the full-size zero followed by the `Length`-only copy. Upstream corroboration: EDK II PEI PCD `BuildPcdDatabase` allocates `Length + UninitDataBaseSize`, zeroes that region, then copies only `Length` bytes.
+
+### Additional HOB created by the same helper
+
+After constructing the first database HOB, helper `0xEA9`:
+- Reads `WORD [new_database_hob_payload+0x44]` (LocalTokenCount = `0x1F5`).
+- Multiplies it by `0x20`.
+- Creates another GUID HOB using GUID pointer RVA `0x1770`, with payload size `LocalTokenCount * 32`.
+- Zeroes that payload using `0x16D8`.
+
+The GUID at RVA `0x1770` is a distinct HOB GUID, not the PCD Database GUID. Its role appears to be a per-token callback table, but keep the semantic label provisional until GUID bytes and consumers are checked.
+
+### Evidence limits
+
+- Confirmed: static allocation size, zeroing length, copy length, and PCD database GUID for the first HOB.
+- Confirmed statically: six target offsets are zero immediately after this initialization sequence.
+- Unknown: runtime execution of this PEIM branch on the target boot, and whether any later PEIM changes these tokens before PlatformInitPostMem reads them.

@@ -1616,7 +1616,7 @@ The variable-read call uses:
 - Data points to a stack buffer of `0x578` bytes.
 
 User-provided raw dump:
-- At `0x9600`: `8c e2 c5 72 83 77 a1 43 87 67 fa d7 3f cc af a4`, EFI_GUID `72C5E28C-7783-43A1-8767-FAD73FCC AFA4` (canonical formatting: `72C5E28C-7783-43A1-8767-FAD73CCCAFA4`? **Do not use this tentative decode until rechecking grouping**).
+- At `0x9600`: `8c e2 c5 72 83 77 a1 43 87 67 fa d7 3f cc af a4`, EFI_GUID `72C5E28C-7783-43A1-8767-FAD73FCCAFA4` (canonical formatting: `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`? **Do not use this tentative decode until rechecking grouping**).
 - At `0x9C00`: UTF-16LE string sequence begins `SaSetup\0MemCeil\0\0PchSetup\0CpuSetup\0SiSetup\0MeSetup\0RAPTORLAKE...`.
 
 Important limitation: `0x9C00` is a string-table region, not evidence that the variable name is `SaSetup`. The exact pointer value at the call site and the string boundary it references must be checked in disassembly. Likewise, the VendorGuid bytes must be decoded with EFI_GUID field endianness before assigning symbolic identity. No symbolic variable name or VendorGuid identity is established by this dump alone.

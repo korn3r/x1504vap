@@ -323,7 +323,7 @@ The 16 bytes at `0x2620` are:
 
 This decodes to `AD61F191-AE5F-4C0E-B9FA-E869D288C64F`, the EFI CPU I/O 2 protocol GUID (`gEfiCpuIo2ProtocolGuid`). The next 16 bytes at `0x2630` decode to `80CF7257-87AB-47F9-A3FE-D50B76D89541`, which is the PcdDxe module FILE_GUID in EDK II's `MdeModulePkg/Universal/PCD/Dxe/Pcd.inf`.
 
-The call at `0x336` passes `0x2620` to helper `0x2354`, which performs CreateEvent / RegisterProtocolNotify / SignalEvent operations. Thus the firmware image statically registers a protocol notification for the GUID at `0x2620`, identified as CPU I/O 2. The adjacent PcdDxe FILE_GUID is data adjacency only; no use of `0x2630` as a notification GUID is established.
+The call at `0x336` passes `0x2620` to helper `0x2354`, which performs CreateEvent / RegisterProtocolNotify / SignalEvent operations. Thus the firmware image statically registers a protocol notification for the GUID at `0x2620`, identified as CPU I/O 2. The adjacent PcdDxe FILE_GUID is data adjacency only; no use of `0x2630` as a notification GUID is established. The function at `0x253C` is **not** established as this notification callback: its body instead searches for a different GUID at `0x25B0` and reads data from the matching HOB. The actual notification callback passed to helper `0x2354` must be identified from the helper's argument flow; the entrypoint supplies code address `0x2190` as the callback candidate.
 
 ### 4. Source comparison caveat
 
@@ -344,7 +344,7 @@ Current upstream EDK II `Pcd.c` uses `gEdkiiVariablePolicyProtocolGuid` for the 
 
 1. Inspect `0x1010` and its callers to identify the shared GetPcdInfo implementation.
 2. Dump the full `0x2650` and `0x26F0` tables (18 and 30 pointers respectively) and map every slot against the EDK II structure order.
-3. Disassemble the notification callback at `0x253C` (the callback argument passed by the entrypoint) and trace whether it locates/uses CPU I/O 2.
+3. Disassemble `0x2190` (the callback candidate passed by the entrypoint to helper `0x2354`) and trace its use of CPU I/O 2. Separately decode the GUID at `0x25B0` and analyze the HOB consumer at `0x253C`.
 4. Inspect the complete `0x1118` and `0x1DEC` helpers to map token lookup and token-space selection.
 
 Reproduction commands:
@@ -359,5 +359,35 @@ xxd -g8 -c8 -s 0x26f0 -l $((30*8)) "$F"
 
 # Shared info implementation and callback
 objdump -d -Mintel --start-address=0x1010 --stop-address=0x1118 "$F"
-objdump -d -Mintel --start-address=0x253c --stop-address=0x25a0 "$F"
+objdump -d -Mintel --start-address=0x2190 --stop-address=0x21f0 "$F"
+xxd -g1 -c16 -s 0x25b0 -l 0x10 "$F"
+objdump -d -Mintel --start-address=0x253c --stop-address=0x2568 "$F"
 ```
+
+
+## Correction: distinguish the CPU I/O 2 notify callback from the HOB consumer at 0x253C
+
+The latest user-provided disassembly establishes that the function at `0x253C` is a separate HOB consumer, not the CPU I/O 2 notification callback.
+
+At `0x253C–0x2566`:
+
+- Loads the GUID address `0x25B0` into RCX and calls HOB search helper `0x2424`.
+- If no matching GUID HOB is found, returns without changing the target global.
+- If found, checks the DWORD at HOB offset `+0x48` against `2`.
+- If the value is at least `2`, loads a QWORD from HOB offset `+0x60` and stores it in global `0x2840`.
+
+This is confirmed static dataflow. The GUID at `0x25B0` has not yet been decoded, so the HOB's semantic type and the meaning of its fields remain unknown.
+
+The entrypoint setup at `0x3D0–0x3E8` passes code address `0x2190` in R8 to helper `0x2354`, while passing GUID address `0x2590` in RCX. The earlier conditional notification setup at `0x31E–0x336` passes GUID address `0x2620` to `0x2354` and code address `0x253C) in R8. Therefore, the callback candidate associated with the CPU I/O 2 GUID is actually `0x253C` in the helper call-site argument setup only if the helper preserves R8 as the notify function; however the observed body at `0x253C` clearly performs the separate GUID-HOB lookup described above. Reconstruct helper `0x2354`'s exact register mapping and inspect the other call site before assigning callback identity. The callback/function-role mapping is currently **unresolved**.
+
+### Shared info implementation at 0x1010
+
+The `0x420` wrapper rearranges arguments as follows before tail-jumping to `0x1010`:
+
+- RCX = 0
+- RDX = original RCX
+- R8 = original RDX
+
+The `0x430` wrapper tail-jumps directly to `0x1010`.
+
+Function `0x1010` validates the supplied token/index against several global bounds, returns `EFI_NOT_FOUND` (`0x800000000000000E)) on the out-of-range path at `0x106B), and otherwise fills a caller-provided structure through helpers `0x534`, `0xD5C`, `0xD9C`, and `0xDEC`. This is consistent with the shared GetPcdInfo implementation behind the native and EFI info-protocol wrappers. Exact structure field semantics should be mapped from those helper bodies and the protocol definitions before being considered fully established.

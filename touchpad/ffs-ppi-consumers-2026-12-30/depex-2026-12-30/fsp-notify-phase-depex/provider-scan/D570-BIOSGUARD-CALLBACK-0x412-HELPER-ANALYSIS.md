@@ -279,3 +279,19 @@ The callback copies 32 bytes from each RVA, but the currently committed disassem
 ### Evidence correction
 
 The earlier statement that the exact SHA update input was still wholly unknown is superseded by this reconstruction: the input base and length expression are statically recoverable. What remains unknown is the semantic purpose of the resulting digest and the identities of the two image-resident constants.
+
+
+## Embedded 32-byte source blocks at TE RVAs 0x12EC and 0x130C (2026-12-30)
+
+The callback copies 0x20 bytes from each of TE image RVAs 0x12EC and 0x130C into its working structure (disassembly callsites 0x57E and 0x56B respectively).
+
+The manifest entry for the deduplicated BiosGuardPolicyOverride TE image records:
+- TE body SHA-256: `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`.
+- `.data` section RVA: `0xDE0`, raw file offset: `0xC40` (decimal 3136).
+- Therefore TE body file offsets for the two RVAs are `0x114C` and `0x116C` respectively, using `file_offset + (RVA - section_RVA)`.
+
+**Observed extraction output:** the committed `RVA-12EC.bin` and `RVA-130C.bin` are both 32 zero bytes. Both have Git blob SHA `4e4e4935707a596987ec1cc32e3d0d587dbe4f04`; SHA-256 of their content is `66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925`.
+
+**Independent disassembly consistency check:** the TE `.data` disassembly shows printable UTF-16-like text ending around RVA `0x12BE`, followed by an objdump ellipsis through the end of the section at RVA `0x13A0`. Thus the displayed disassembly does not expose bytes at either requested RVA; it is consistent with a zero-filled/padded region but does not independently prove every byte is zero.
+
+**Status:** Observed zero-filled extraction outputs; exact source-byte verification remains pending. Before assigning semantic meaning, verify the local source `body.bin` SHA-256 against the manifest TE SHA and inspect the raw source at offsets `0x114C..0x116B` and `0x116C..0x118B`. The two copied blocks must not be described as nonzero constants, keys, or digests on current evidence.

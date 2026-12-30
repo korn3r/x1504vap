@@ -443,3 +443,16 @@ Source analysis: `ACPI_MAP/research/firmware/fvbb1-volume-top-te-analysis.md`.
 - Together with the previously audited ResetSystemPei, FspInitPreMem, PlatformInitPreMem, FwKeyHobPei, and other PEIM constructors, these results do not identify the target producer.
 - **Producer remains Unknown.** The next useful search is not another scan for contiguous GUID bytes. It is a broader inventory of all PEI type-4 CreateHob callsites across every extracted FV, including wrapper/indirect calls, followed by caller-dataflow tracing for any constructor whose GUID source is not fixed or not yet resolved.
 - Static constructor/caller evidence does not establish runtime dispatch or successful HOB creation.
+
+
+## Correction: EFI GUID byte order in the exact-byte scanner (2026-12-30)
+
+The initial version of `touchpad/tools/scan-66f0c42d-hob-guid-candidates.py` encoded the second GUID field in the wrong byte order. It searched for `2D C4 F0 66 0D 0E 23 4C 93 C0 2D 52 95 DC 5E 21`. The correct EFI in-memory representation of `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` is `2D C4 F0 66 0E 0D 23 4C 93 C0 2D 52 95 DC 5E 21`.
+
+This is independently visible in `BiosGuardRecovery` disassembly at RVA `0x1273–0x129A`, where the four DWORD immediates are written to stack storage before the GUID-HOB lookup. The corrected scanner now uses `0E 0D 23 4C` for the second DWORD. Therefore the earlier reported zero-candidate result is invalid and must not be used as negative evidence. Rerun the corrected script before drawing any conclusion about image-wide GUID occurrences.
+
+The fixed scanner was committed as `e47462a8940bc399e03b60f00f511d6be6dfd8e9`.
+
+## PEI CreateHob scan (fixed call-slot regex)
+
+The corrected whole-archive scanner output committed in `touchpad/pei-createhob-candidates-2026-12-30.jsonl` contains 104 direct-call candidates across 78 unique image hashes. These are callsites through IA32 PEI Services slot `+0x34`; they are not all independently confirmed GUID-HOB producers. The list includes known non-target HOB producers and generic helper functions. In particular, `BiosGuardRecovery` has a CreateHob call at RVA `0x630` that creates a separate HOB with GUID `3878F550-1A55-4E6E-8C6F-6A2AA17E0E65`; this is distinct from its target-GUID lookup at RVA `0x1273–0x1327`. No producer of target GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` is established by this candidate list alone.

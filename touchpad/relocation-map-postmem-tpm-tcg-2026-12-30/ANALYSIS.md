@@ -496,3 +496,36 @@ The GUID is not the relocation-map target.
 - Not established: this does not exclude a target GUID assembled at runtime,
   supplied from outside these images, or produced by a module outside the
   audited nested FV. No target-GUID producer has yet been identified.
+
+
+## Follow-up audit: remaining PEIMs in the post-memory FV (2026-12-30)
+
+Reviewed the disassemblies of the remaining nine modules from
+`touchpad/relocation-all-peim-2026-12-30/`:
+
+| Module | TE SHA-256 |
+|---|---|
+| BiosGuardPolicyOverride | `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9` |
+| S3Resume2Pei | `cb1bb64372fa4c6f750fd3f4dfd0a9f012b9d79a14b5e305d3fa9f8802692d5f` |
+| FirmwarePerformancePei | `e4a15c3b9337132b9c4a33a1a26e1f1b5b7ff493c927a2a5c5235ea0cabf331f` |
+| BiosGuardVerifyRomImage | `94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b` |
+| SmbiosPeim | `89cd00c04568b35654f678a5d3fd9a18ea322bb00fbe25483b996ac238fdbb83` |
+| AmiTcgPlatformPeiBeforeMem | `876c0ed4881e1911fc6a67bd7f3fbd916225034def665dc5dde12c85b1d9ca30` |
+| TcgPeiplatform | `220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1` |
+| NvmeRecovery | `3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6` |
+| PeiPciePhyFwLoadingInit | `4b3b568b52ecadcb2af68246fe5b073120845bb4af3f1ffc967949104e57fe0b` |
+
+### Static call-site result
+
+- No instruction of the form `call DWORD PTR [reg+0x34]` was found in these nine disassemblies.
+- Calls through `[reg+0x30]` do occur in several modules (including FirmwarePerformancePei, BiosGuardVerifyRomImage, SmbiosPeim, and PeiPciePhyFwLoadingInit). These are not classified as CreateHob: in previously audited PEIMs, PEI Services slot `+0x30` is used for GetHobList, while CreateHob is at `+0x34`.
+- Some textual matches for `+0x34` are ordinary stack/local-structure accesses or data decoded by linear disassembly, not PEI Services calls. They are excluded.
+- This is a scoped negative result for the direct slot-`+0x34` call pattern in these exact TE images. It does not exclude calls hidden behind another wrapper, a dynamically selected service pointer, runtime-generated GUIDs, or a producer outside this FV.
+
+### Consequence for the target relocation-map GUID
+
+No new target-GUID producer was established by this pass. The already identified producers in the same FV create GUID Extension HOBs with other GUIDs; the TPM and post-memory TCG PEIMs remain confirmed consumers of the target GUID HOB. The producer of `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` remains unknown.
+
+Evidence files: the nine `disassembly.asm` and `metadata.json` files under
+`touchpad/relocation-all-peim-2026-12-30/`, indexed by
+`manifest.tsv`.

@@ -2035,3 +2035,43 @@ Further static tracing of the function beginning at `0x948` narrows the source c
 **Not established:** the semantic identity of `81BAF3C9...`, the selector GUID at `0x371D0`, the indirect interface contract, the upstream producer of the collection/record, or the runtime value of the flag. The GUID search performed so far found no indexed repository match or public web result; absence from those searches is not proof that the GUID is undocumented.
 
 **Next evidence needed:** decode the 16-byte values at image RVAs `0x371D0` and `0x372F0`, then trace the indirect interface provider and scan all extracted firmware images for the exact EFI byte sequence of `81BAF3C9...`.
+
+
+### SiInitFsp selector GUIDs and firmware-wide record-GUID hits (2026-12-30)
+
+The user decoded all three GUID constants in the SiInitFsp PE32 .data section:
+
+| RVA / file offset | GUID | Role established by callsites |
+|---|---|---|
+| 0x371D0 | C133FE57-17C7-4B09-8B3C-97C189D0AB8D | Selector passed to wrapper 0x1B096; returned collection pointer is used by the 0x37370 record lookup |
+| 0x372F0 | AEBFFA01-7EDC-49FF-8D88-CB848C5E8670 | Second selector passed to wrapper 0x1B096; its returned collection pointer is used by a separate group of record lookups |
+| 0x37370 | 81BAF3C9-F295-4572-8B21-793FA31BA5DB | Record GUID; matching record byte +0x20, bit 0, is copied to HOB +0x7E4 |
+
+EFI byte sequences:
+- C133FE57: 57 FE 33 C1 C7 17 09 4B 8B 3C 97 C1 89 D0 AB 8D.
+- AEBFFA01: 01 FA BF AE DC 7E FF 49 8D 88 CB 84 8C 5E 86 70.
+- 81BAF3C9: C9 F3 BA 81 95 F2 72 45 8B 21 79 3F A3 1B A5 DB.
+
+Callsite detail from function 0x948:
+- 0x96C–0x985: calls 0x1B096 with selector RVA 0x371D0, output local later addressed as [esp+0x18].
+- 0x992–0x99C: calls 0x1B096 with selector RVA 0x372F0, output local later addressed as [esp+0x14]; returned status is checked.
+- 0xA78–0xA8B: passes the first collection pointer [esp+0x18] and record GUID RVA 0x37370 to generic record walker 0x799D; output entry pointer is stored at [esp+0x58].
+- 0xDB0–0xDCC: loads that entry pointer, reads byte [record+0x20], masks bit 0, and writes the result to HOB +0x7E4.
+- The same function performs many other 0x799D lookups against both returned collections using other GUID constants. The collections are not single-record structures.
+
+Wrapper 0x1B096 uses SIDT to read the IDTR, derives an indirect interface pointer from the IDT base, and invokes a method at interface offset +0x20. This confirms an IDT-mediated indirect interface call, but does not identify the interface ABI or provider. Do not label it as a PPI, protocol, variable service, or HOB service without further evidence.
+
+The user's exact-byte scan searched 2,458 unique body.bin hashes and returned 33 occurrence records for 81BAF3C9. The hits include repeated occurrences in enclosing FV/container images and their nested module images. Independent nested-image paths reported by the scan include:
+- FV_BB/0 61C0F511.../19 NbPei/body.bin, offset 0xFB8 (corresponding TE image body offset 0xF68).
+- FV_BB/0 61C0F511.../24 SiliconPolicyPeiPreMem/body.bin, offset 0x9494 (TE image body offset 0x9430).
+- FV_FSP_M/0 52F1AFB6.../7 SiInitPreMemFsp/body.bin, offset 0x95348 (TE image body offset 0x9531C).
+- FV_FSP_M/0 52F1AFB6.../8 FspInitPreMem/body.bin, offset 0x5BB0 (TE image body offset 0x5B70).
+- The SiInitFsp PE32 image itself, offset/RVA 0x37370.
+
+Main and backup FV copies contain matching hit patterns; their binary hashes differ, so preserve each as a separate firmware-volume instance but do not count parent/container copies as independent executable producers.
+
+**Observed:** the record GUID is embedded in multiple PEI/FSP images, not just the consumer SiInitFsp. This provides candidate locations for the record schema, configuration table, or producer.
+
+**Not established:** whether any of these occurrences is an actual record instance versus a GUID constant, comparison operand, or copied firmware data; whether either selector GUID has a public symbolic name; and which component constructs the collection returned through 0x1B096.
+
+**Next step:** inspect the exact hit context in each nested image, then trace references to the GUID and to the record collection layout. Prioritize SiInitPreMemFsp, FspInitPreMem, NbPei, and SiliconPolicyPeiPreMem; classify a producer only after finding a write/build path for a collection entry with GUID at entry +0x08 and the associated flag byte at +0x20.

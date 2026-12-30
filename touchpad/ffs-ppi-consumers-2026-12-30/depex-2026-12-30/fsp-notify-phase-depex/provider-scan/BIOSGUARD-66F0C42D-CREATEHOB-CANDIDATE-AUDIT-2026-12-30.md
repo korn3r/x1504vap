@@ -2420,3 +2420,26 @@ Evidence:
 - Uploaded scan output: `touchpad/cmd-output.txt` (file SHA-1/content revision as fetched: GitHub blob SHA `77e3ced81caa570798569dc4004d29d26ed7c66c`).
 - `SiInitPreMemFsp` disassembly object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`, callsite `0xFFB3985B`, helper `0xFFB48792`, GUID source `0xFFBCE360`.
 - Static LocatePpi and callsite confirmed; runtime PPI availability and provider identity unknown.
+
+
+### PlatformInitPostMem follow-up: record-key use vs PPI lookup (2026-12-30)
+
+Image: `PlatformInitPostMem` TE, SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`; disassembly object `FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm`.
+
+**gSiPolicyPpiGuid is used here as a collection record key, not shown as a LocatePpi argument.**
+- GUID bytes at raw/RVA `0x13030` decode to `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670` (`gSiPolicyPpiGuid`).
+- Function `0x9A14` is a variable-record collection lookup: count WORD `[collection+0x1E]`; collection length WORD `[collection+0x02]`; records start `collection+0x24`; per-record GUID at `record+0x08`; per-record size WORD `[record+0x02]`; advances by each record size; returns EFI_NOT_FOUND-like `0x8000000E` if no match.
+- Function `0xD3AC` sets EDX to `0x13030`, calls `0x9A14`, then modifies fields in the matched record (`+0x2C/+0x30/+0x34` and further fields) using platform state and protocol queries. Thus the GUID occurrence is an entry key in a collection, not proof of PPI publication or lookup.
+- Caller at `0xE324` invokes `0xD3AC` with ECX set to `[EBP-0x4]`, the collection/context pointer. Its setup and producer remain to be traced.
+
+**F69ABF86 usage:**
+- `F69ABF86-4048-44EF-A8EF-6C7F204AC8DA` is present at raw/RVA `0x13450` in this image and in its PEI dependency section (the scan recorded a hit at dependency offset `0x45`).
+- Function `0xB1E9` passes `0x13450` and value `0x30006` to an interface method at offset `+0x10`; the interface is obtained by helper `0xB1CD`, which calls helper `0x653` using GUID at `0x13090`.
+- Helper `0x653` executes `SIDT` and calls PEI Services method `[PEI Services+0x20]`, i.e. `LocatePpi`, with GUID argument in ECX. This proves `0x13090` is the PPI selector for the interface used by `0xB1E9`; it does not prove F69 is itself located as a PPI. F69 is an argument to the located interface method and also appears in DEPEX metadata.
+
+**PPI publication/provider status:**
+- The inspected `PlatformInitPostMem` code contains a `LocatePpi` wrapper at `0x653`, but the demonstrated call path uses GUID `0x13090`, not `gSiPolicyPpiGuid` or F69.
+- No `InstallPpi` provider for `gSiPolicyPpiGuid` or F69 has been established from this image.
+- The collection pointer `[EBP-0x4]` consumed by `0xD3AC` is not yet traced to a PPI provider. Therefore this module does not currently close the provider chain.
+
+Evidence levels: GUID bytes and disassembly call paths are Confirmed statically; runtime PPI availability, collection provenance, and actual execution are Unknown.

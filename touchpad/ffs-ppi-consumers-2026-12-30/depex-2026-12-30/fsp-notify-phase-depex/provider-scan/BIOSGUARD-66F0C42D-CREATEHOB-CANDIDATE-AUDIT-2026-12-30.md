@@ -857,3 +857,16 @@ These are not plausible FFS file headers. The two matches are mirrored main/back
 - The alternate `2CBC...` filename GUID remains unresolved and no valid FFS header for it has been identified in the scanned extraction.
 - The only valid extracted RAW FFS file matching the other selector GUID remains `7934156D-CFCE-460E-92F5-A07909A59ECA`, whose data size `0x105E0` conflicts with its payload header field `0x10640` under the PI-defined `BufferSize` semantics.
 - Next discriminating step: scan original raw FV byte streams (not only extracted `body.bin`/TE files) using FFS-aware traversal from each FV header and file alignment, validating file header checksum, data checksum/state, and bounds. A raw GUID byte search alone is insufficient.
+
+
+### Structured FV/FFS scan result: inconclusive (2026-12-30)
+
+User uploaded `touchpad/biosguard-ffs-structured-scan-2026-12-30.jsonl`. It contains four records, all checksum-failure reports for the same first FFS record in `FV_FSP_S` and `FV_FSP_S_BACKUP` (each represented as both a directory-level image and `body.bin`). No target GUID record or malformed traversal point is present in this JSONL.
+
+Important limitation: the scanner writes only target-GUID hits, checksum-failure records, and traversal errors to JSONL; it does not serialize the full FV inventory or all valid FFS records. Therefore the absence of `FV_BB` paths from this JSONL does **not** establish that FV_BB was not scanned. The console output (`FV containers:` and `FV:` lines) was not included with the uploaded artifact, so exact volume coverage cannot yet be verified.
+
+The known valid `7934156D-CFCE-460E-92F5-A07909A59ECA` RAW file previously identified at FV_BB offset `0x49B98` should be emitted as a target hit if the structured walker reaches and parses that FFS record. Its absence means the current scan is not yet a valid negative result for the alternate GUID or a refutation of the previously identified RAW file. Possible causes to investigate include a walk stopping before offset `0x49B98`, an FV image not discovered at offset zero, or a mismatch between the scan root and the expected extracted tree.
+
+The reported FSP header checksum failures also require validation of the checksum algorithm/field treatment against PI before using checksum status as a strict validity gate. Do not conclude that the FSP files themselves are malformed from this output alone.
+
+Next diagnostic: capture the scanner's console FV inventory and inspect the FV_BB `body.bin` at offset `0x49B98` directly (GUID, 24-byte header, size, state, checksum fields). Then compare the scanner's traversal offsets against an independently known-good parser's 56-file inventory from `touchpad/setup-protocol-provider/map-cmos-ppi-ffs.txt`.

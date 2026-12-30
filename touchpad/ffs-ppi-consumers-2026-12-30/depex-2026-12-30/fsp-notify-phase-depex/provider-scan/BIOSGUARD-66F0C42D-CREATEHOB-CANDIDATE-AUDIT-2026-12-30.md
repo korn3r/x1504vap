@@ -2287,3 +2287,23 @@ The no-op callback at `0xFFB42E28` is assigned to multiple GUID entries (includi
 - **Confirmed (static):** the `81BAF3C9-...` record's byte `+0x20), masked to bit 0, is written to HOB `440AB2E5-...` payload `+0x7E4).
 - **Observed:** callbacks mutate record fields, sometimes using hardware/configuration state; callbacks are optional, and at least one callback is a no-op.
 - **Unknown:** formal names/semantics of the C133 protocol, collection header fields, per-record `attr` byte, most GUID meanings, and runtime dispatch/installation/success of the full chain.
+
+
+### Source of the 0x7C0-byte HOB payload: a second C133 record
+
+Further inspection of `SiInitFsp` routine RVA `0x948–0xF3D` resolves the source pointer used at the HOB copy callsite.
+
+- At RVA `0xB30–0xB43`, the routine calls GUID-record lookup helper `0x799D` with GUID source RVA `0x37340`, passing the C133 collection pointer as the collection argument and local `[ESP+0x24]` as the output-pointer destination.
+- At RVA `0xDB0–0xDCF`, the routine reloads this local as the source pointer, adds `0x1C`, and copies exactly `0x7C0` bytes to HOB payload offset `+0x18`.
+- Thus the large HOB payload is sourced from the data area beginning at offset `+0x1C` of a second C133 GUID-indexed record, not from the `81BAF3C9-...` record used for the single flag bit.
+- The `81BAF3C9-...` record remains independently used at `+0x20) to supply HOB byte `+0x7E4).
+
+Static formula:
+`HOB_440AB2E5[+0x18 : +0x7D8] = C133_record_GUID_37340[+0x1C : +0x7DC]`.
+
+The GUID value stored at source RVA `0x37340` still needs to be decoded/confirmed against the C133 table dump. The table contains a conspicuously large record `41AEF892-C800-4AC0-A930-84AC47CACA7E` with declared size `0x7F8`, whose `+0x1C) data area is large enough to supply the `0x7C0)-byte copy. This is a candidate match only; do not identify it as the source record until the GUID at RVA `0x37340` is decoded and compared.
+
+Evidence:
+- `SiInitFsp` disassembly RVA `0xB30–0xB43`: lookup by GUID source RVA `0x37340`, output pointer local `[ESP+0x24]`.
+- `SiInitFsp` disassembly RVA `0xDB0–0xDCF`: copy source `[ESP+0x24]+0x1C), length `0x7C0), destination HOB `+0x18).
+- Static data flow confirmed; runtime lookup success and copy execution unknown.

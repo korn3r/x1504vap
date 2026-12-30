@@ -719,3 +719,50 @@ Evidence boundary:
 - Observed: layout is consistent with the documented external PEI PCD database binary.
 - Inferred: token `0x30005` is `PcdVpdBaseAddress`.
 - Unknown: exact header/table field mapping for this build, local token entry corresponding to `0x30005`, actual VPD base/address, VPD contents, and runtime HOB creation.
+
+
+### PcdPeim Raw database decoded against the actual lookup code (2026-12-31)
+
+The Raw section is a valid EDK II PCD database binary. Its header fields now decode exactly against `PCD_DATABASE_INIT` in `MdeModulePkg/Include/Guid/PcdDataBaseSignatureGuid.h`:
+
+| Raw offset | Header field | Value |
+|---:|---|---:|
+| `0x10` | BuildVersion | `7` |
+| `0x14` | Length | `0x1A0` |
+| `0x18` | SystemSkuId | `0` |
+| `0x20` | LengthForAllSkus | `0x1A0` |
+| `0x24` | UninitDataBaseSize | `0x41` |
+| `0x28` | LocalTokenNumberTableOffset | `0xF8` |
+| `0x2C` | ExMapTableOffset | `0x70` |
+| `0x30` | GuidTableOffset | `0x144` |
+| `0x34` | StringTableOffset | `0x180` |
+| `0x38` | SizeTableOffset | `0x192` |
+| `0x3C` | SkuIdTableOffset | `0x50` |
+| `0x40` | PcdNameTableOffset | `0` |
+| `0x44` | LocalTokenCount | `19` |
+| `0x46` | ExTokenCount | `17` |
+| `0x48` | GuidTableCount | `3` |
+
+The ExMap table uses 8-byte records (`UINT32 ExTokenNumber; UINT16 TokenNumber; UINT16 ExGuidIndex`). The first GUID-table entry at `0x144` is MdeModulePkg token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` (GuidIndex 0).
+
+For that GUID:
+- DynamicEx token `0x00030005` maps to platform/local token number `5` (ExMap record at `0x80`).
+- `PcdPeim` decrements the 1-based token number and indexes LocalTokenNumberTable entry 4 at `0x108`.
+- That entry is `0x10000174`: PCD type `PCD_TYPE_STRING` (`0x10000000`), pointer datum type, value offset `0x174`.
+- `GetWorker` at `0xFFB377F4` handles this type by reading the STRING_HEAD at database offset `0x174` and adding it to StringTable base `0x180`. The current raw STRING_HEAD is zero, so the raw default value points to the start of the StringTable.
+- This mapping is inconsistent with the earlier tentative identification of token `0x30005` as `PcdVpdBaseAddress`. That hypothesis is withdrawn. The token is a pointer/string-type DynamicEx PCD in this database; its symbolic PCD name is still unknown because `PcdNameTableOffset=0`.
+
+Relevant code:
+- ExMap resolver: `0xFFB3791B` reads ExMapTable offset `[DB+0x2C]`, GUID table offset `[DB+0x30]`, GUID count `[DB+0x48]`, and ExTokenCount `[DB+0x46]`; it compares the requested token and GUID index, then returns the 1-based TokenNumber.
+- Local-token lookup / value resolver: `0xFFB377F4` reads LocalTokenNumberTable offset `[DB+0x28]`, StringTable offset `[DB+0x34]`, then dispatches by PCD type and datum type.
+- PCD-size helper: `0xFFB36DA9` plus `0xFFB371D2` computes pointer-type size using the SizeTable at `[DB+0x38]`.
+
+Important unresolved discrepancy:
+- The dynamic-HOB caller at `0xFFB36946` treats the returned PCD value as a structured buffer: it reads a relative offset at `[EBX+0x14]`, then uses a GUID at `ESI+0x14` and payload length at `[ESI+0x24]`.
+- The raw database's STRING_HEAD at `0x174` is zero and its StringTable begins at `0x180`; the actual runtime bytes returned for this PCD have not been observed. The database's `UninitDataBaseSize=0x41` and runtime PCD initialization/updates must be accounted for before interpreting the caller's structure.
+- Therefore, the caller remains a candidate dynamic GUID-HOB producer, but its GUID source has not yet been decoded. Do not equate it with a VPD base or the relocation-map GUID.
+- The other MdeModulePkg token `0x00030006` maps to ExMap TokenNumber `7`; its LocalTokenNumberTable entry is at index 6 (`0x110`) and is `0x080001B8` (PCD_TYPE_DATA, UINT64 datum), consistent with the separate 64-bit scalar/pointer-style lookup in the code but not sufficient to name it.
+
+Upstream source corroboration:
+- `PCD_DATABASE_INIT` field layout and masks: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Include/Guid/PcdDataBaseSignatureGuid.h
+- ExMap resolver and GetWorker logic: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c

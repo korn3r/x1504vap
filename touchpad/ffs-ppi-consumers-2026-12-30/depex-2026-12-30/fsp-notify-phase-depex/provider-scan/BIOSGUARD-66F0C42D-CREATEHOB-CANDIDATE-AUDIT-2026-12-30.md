@@ -1845,3 +1845,41 @@ Follow-up raw-image inspection by the user checked the complete static ranges us
 - **Unknown:** whether the zero arrays are intentionally disabled, generic unused data, or expected to be populated by an external runtime mechanism. No such external producer has yet been identified.
 
 This section supersedes the earlier statement that the full companion range `0x9180..0x9D7F` had not yet been checked.
+
+
+## SaLateInitSmm IO-trap callback: runtime snapshot buffer source (2026-12-30)
+
+Source image:
+- `SaLateInitSmm` SHA-256 `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`.
+- Disassembly object: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`.
+
+### Buffer 0x9D80 is populated by an MMIO snapshot, not by a static initializer
+
+- State-machine callback at RVA `0x1BE4`:
+  - state 0 -> 1;
+  - state 1 calls `0x1774(1)`, then changes state to 2;
+  - state 2 -> 3;
+  - state 3 calls `0x1848`, writes global DWORD `0x8578` to the translated `0xC0000054` window, then copies 128 bytes from `0x9D80..0x9DFF` to `0xC0000080..0xC00000FF`.
+- In `0x1774`, `CL==1` selects the snapshot path:
+  - `0x178C` loads destination base `0x9D80`.
+  - `0x1793` sets loop base/index to `0x80`.
+  - `0x17A8..0x17C2` reads each byte from the translated `0xC0000000 + (0x80 + index)` MMIO window and stores it sequentially at `0x9D80 + index`.
+  - The loop covers offsets `0x80..0xFF`, i.e. 128 bytes.
+- Therefore the all-zero static contents of `0x9D80..0x9DFF` are expected before this snapshot path executes. They are not evidence that the callback's later copy source remains zero at runtime.
+- The other `0x1774` branch (`CL != 1`) copies the 128-byte buffer back to the same MMIO window; the state-3 callback contains a separate equivalent copy loop at `0x1C6B..0x1C8F`.
+- The snapshot path also calls helper `0x293C`, invokes a method at interface offset `+0x20` using GUID data at RVA `0x6100` and argument `0x200002`, then calls the interface at global `0x6700`. Exact semantics of this additional operation are not assigned here.
+
+### Global 0x8578 remains unresolved
+
+- The callback at `0x1C40` reads a DWORD from global RVA `0x8578` and writes it to translated MMIO offset `0x54`.
+- Complete textual xref search of this disassembly finds only this direct reference to `0x8578`; no direct in-image store to that global was identified.
+- Its static value has not yet been established from a raw dump of the corresponding `.data` bytes. Do not assign it a semantic name or assume it is nonzero.
+- **Unknown:** whether `0x8578` is a static constant, modified through an indirect pointer, or populated by an external runtime mechanism.
+
+### Evidence classification
+
+- **Confirmed:** `0x9D80..0x9DFF` is a 128-byte runtime snapshot destination populated from MMIO window `0xC0000080..0xC00000FF` by `0x1774(1)`.
+- **Confirmed:** callback state 3 later writes that saved snapshot back to the same MMIO byte range and separately writes the DWORD at `0x8578` to MMIO offset `0x54`.
+- **Observed:** no direct in-image write to global `0x8578` appears in the disassembly xrefs.
+- **Unknown:** the origin/value/meaning of `0x8578`, and the hardware semantics of the MMIO window.
+- **Runtime caveat:** the code path is statically present; this does not prove that the IO Trap callback was registered, fired, or completed on the user's machine.

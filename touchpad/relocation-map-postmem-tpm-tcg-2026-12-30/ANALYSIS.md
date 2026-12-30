@@ -906,3 +906,58 @@ In these images the inspected call sites use tokens `0x30000` and `0x30001`, plu
 - Observed: the archived DXE images containing the MdeModulePkg token-space GUID show references to tokens `0x30000` and `0x30001` in the inspected call sites.
 - Not found in this pass: a statically visible setter call carrying both MdeModulePkg token-space GUID and token `0x30005`.
 - Unknown: whether token `0x30005` is updated through a variable token, a runtime-constructed GUID/token pair, direct PCD database mutation, or an unreviewed image/call path; no conclusion about runtime execution is made.
+
+
+
+### PCD SizeTable indexing and additional non-target SetPtr/Set64 calls (2026-12-31)
+
+#### SizeTable helper verification
+
+The PcdPeim disassembly at SHA-256 `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d` clarifies the SizeTable layout:
+
+- Helper RVA `0xB7A` obtains the SizeTable base from database header field `[DB+0x38]`.
+- It reads the first WORD at `SizeTableBase + index*2`.
+- Unless the descriptor has the `0x40000000` flag, it reads the second WORD at `SizeTableBase + index*2 + 2`.
+- The pointer-token index is calculated by helper `0x1337`, which walks LocalTokenNumberTable entries and advances its size-table index by two for each pointer-type entry.
+
+For DynamicEx token `0x30005`, the previously decoded pointer-size index is 56. Thus its pair is at:
+`0x34C0 + 56*2 = 0x3530`.
+The reported bytes `01 00 01 00` therefore represent MaxSize=1 and CurrentSize=1 at `0x3530..0x3533` (not at `0x35A0`). This confirms the default-size interpretation when using the correct 2-byte index stride.
+
+#### PcdDxe SKU-delta writes do not populate token 0x30005
+
+The decoded FV_BB1 PCD Raw database has:
+- token `0x30005` value storage at runtime DB offset `0xF90`;
+- its SizeTable pair at `0x3530`;
+- SKU delta records beginning at Raw offset `0x3578`.
+
+The complete decoded SKU records patch only runtime DB offsets `0x39C–0x3BD`. None targets value offset `0xF90` or SizeTable pair `0x3530`. The PcdDxe helper `0x1430` applies these SKU delta records to the runtime PCD database, so this built-in delta path does not explain the pointer/size update required by PcdPeim's `GetSize > 0x10` branch.
+
+This is scoped to the decoded Raw SKU records and this PcdDxe delta-application path; it does not exclude ordinary PCD Set calls or another external update path.
+
+#### PlatformInitPostMem writes in a different token space
+
+The PlatformInitPostMem image (SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`) contains Set64-style calls through PCD interface slot `+0x2C`:
+- RVA `0x3B93`: token `5`, 64-bit value assembled from caller state;
+- RVA `0x3BA4`: token `6`, 64-bit value assembled from caller state.
+
+Both pass GUID pointer `0x13020`. The 16 bytes at that data RVA are `33 BF 05 AC 5A 99 D4 4E AA B8 EF 7A E8 0F 5C B0`, decoded as `AC05BF33-995A-4ED4-AAB8-EF7AE80F5CB0`. This is not MdeModulePkg token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC), and these calls target tokens `5` and `6`, not `0x30005`.
+
+The FSP Init image also contains PCD writes for tokens `2`, `5`, and `6` using the same data bytes/GUID pointer `0x4720`; these are separate token-space writes and do not identify the MdeModulePkg token `0x30005` writer.
+
+#### New local candidate scanner
+
+Added `touchpad/tools/scan-dynamicex-pcd-writers.py`. It searches archived disassemblies for calls through candidate SetPtr slots `+0x30`, `+0x4C`, and `+0x64`, emitting contexts where literal token `0x30005` appears in the preceding window. Method-slot labels are explicitly candidates; the interface and argument order must still be confirmed at each call site.
+
+Run:
+```bash
+python3 touchpad/tools/scan-dynamicex-pcd-writers.py \
+  /home/u/code/FW_DUMP/objdump-archive/objects \
+  --output touchpad/dynamicex-pcd-30005-writer-candidates.jsonl
+```
+For a broader inventory of all candidate-slot calls (potentially noisy):
+```bash
+python3 touchpad/tools/scan-dynamicex-pcd-writers.py \
+  /home/u/code/FW_DUMP/objdump-archive/objects --all-calls \
+  --output touchpad/dynamicex-pcd-setptr-all-calls.jsonl
+```

@@ -1119,3 +1119,21 @@ Qualification:
 References for standard method order and SetPtrEx prototype:
 - PI/EDK II PCD PPI layout: https://tianocore-docs.github.io/edk2-PcdSpecification/release-0.56/edk2-PcdSpecification-release-0.56.pdf
 - EDK II PCD_PPI structure: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h
+
+
+### Correction: do not identify the +0x14784 interface as standard PCD_PPI yet
+
+A stricter ABI review found that the previous "PCD_PPI-compatible" label was too strong.
+
+- The context field `+0x14784` is used as a function-table base at slots `+0x18`, `+0x28`, `+0x30`, `+0x34`, `+0x4C`, `+0x54`, `+0x5C`, `+0x60`, `+0x64`, and `+0x84`.
+- At `0xFFB5A6CD`, slot `+0x18` is called with one argument, token-like immediate `0xFE001022`; the result is transformed and passed with the same immediate to slot `+0x28`. These arities can fit a PCD getter/setter pair, but do not by themselves establish which PCD PPI layout is used.
+- Helpers `0xFFB8579D`, `0xFFB857CD`, and `0xFFB857F6` construct a pointer as `[Context+0xF97C] + offset` and call slots `+0x34`, `+0x28`, and `+0x30`. Their argument counts/return handling do not uniformly match the standard `PCD_PPI` GetEx prototypes. For example, `0xFFB8579D` pushes three arguments before slot `+0x34`, while standard `PCD_PPI.GetBoolEx(Guid, TokenNumber)` takes two.
+- Slot `+0x84` is outside both standard `PCD_PPI` (last method at `+0x78`) and `EFI_PEI_PCD_PPI` (last method at `+0x44`). It is evidence of a private/extended interface or a different table, not a standard PCD PPI by itself.
+- The separate, explicit `LocatePpi` wrappers remain unambiguous: `0xFFB45A30` locates GUID `06E81C58-4AD7-44BC-8390-F10265F72480` (`PCD_PPI`), and `0xFFB45A50` locates `01F34D25-4DE2-23AD-3FF3-36353FF323F1` (`EFI_PEI_PCD_PPI`). The result of either wrapper has not been traced into `[Context+0x14784]`.
+- Therefore the correct current classification for `[Context+0x14784]` is **Unknown PCD-like/private service interface**. Do not label its `+0x64` calls as `PCD_PPI.SetPtrEx` or count them as confirmed writers of DynamicEx token `0x30005`.
+- All 190 references to `+0x14784` in this image are loads; no direct store to that field appears in SiInitPreMemFsp. The initializer/provider must be traced outside this module or through a non-obvious structure-copy path.
+
+Standard reference signatures used for comparison:
+- `PCD_PPI.GetBoolEx(Guid, TokenNumber)`: https://tianocore-docs.github.io/edk2-PcdSpecification/release-0.56/edk2-PcdSpecification-release-0.56.pdf#page=64
+- `PCD_PPI.SetBoolEx(Guid, TokenNumber, Value)`: https://tianocore-docs.github.io/edk2-PcdSpecification/release-0.56/edk2-PcdSpecification-release-0.56.pdf#page=76
+- PI `EFI_PEI_PCD_PPI` method prototypes: https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h.html

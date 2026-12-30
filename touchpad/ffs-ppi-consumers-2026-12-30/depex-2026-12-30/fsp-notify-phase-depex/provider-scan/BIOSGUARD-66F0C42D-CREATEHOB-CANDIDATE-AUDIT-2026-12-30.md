@@ -768,3 +768,38 @@ Inspected the full archived IA32 TE disassembly:
 
 - Static code only; callback execution and PPI availability at runtime remain unproven.
 - Continue with `BiosGuardServices` and `RomDataMigration`, both previously confirmed to read HOB fields `+0x308` and `+0x320`. They are the more promising consumers for identifying the RAW payload format and any validation/decompression/authentication logic.
+
+
+### BiosGuardServices: RAW payload consumer and size gate (2026-12-30)
+
+Inspected the x64 PE32 image disassembly:
+
+- Module: BiosGuardServices
+- Image SHA-256: cef? no: ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56
+- Disassembly: FW_DUMP/objdump-archive/objects/ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56/disassembly.asm
+- Target HOB lookup occurs in routine 0x17E8; GUID pointer 0x40A0 is passed to lookup helper 0x2348 at 0x1811.
+
+#### Confirmed RAW payload accesses
+
+- 0x1831–0x1843: requires HOB field +0x308 (64-bit pointer) to be non-NULL and loads the DWORD size from HOB +0x320 into ESI; zero size is rejected.
+- 0x1903–0x1911: reloads the payload pointer from HOB +0x308 and compares the HOB size in ESI with the DWORD at payload offset +0x10.
+- 0x1914: equality continues; mismatch returns 0x8000000000000002 (EFI_INVALID_PARAMETER).
+- 0x1925–0x1939: on the equality path, passes the payload pointer, mapped destination, and size to helper 0x1000. The helper is an overlap-safe byte copy (REP MOVSQ plus tail bytes), so the RAW payload is copied into the mapped destination.
+- Before this check, the routine obtains/maps the destination memory range using service-table calls at 0x185C, 0x18B7, and 0x18F7; this depends on the memory-range calculation.
+
+#### Important mismatch for the currently extracted 7934156D file
+
+- The confirmed RAW file 7934156D-CFCE-460E-92F5-A07909A59ECA has FFS payload size 0x105E0 (67,136 bytes), as recorded in biosguard-fv-ffs-files-2026-12-30.jsonl and its extracted body.bin.
+- Its payload DWORD at +0x10 is 0x00010640 (bytes 40 06 01 00).
+- These values differ by 0x60: 0x10640 - 0x105E0 = 0x60.
+- Consequently, if the producer's HOB +0x320 contains the extracted RAW data size 0x105E0 for this file, the explicit equality check at BiosGuardServices 0x1911 fails and the consumer returns EFI_INVALID_PARAMETER before copying the payload.
+- This is a static consistency conflict, not yet proof of a runtime failure: the exact runtime FfsGetFileInfo().BufferSize value and selected filename-GUID branch have not been observed. The producer's helper uses FileHandle+0x18 as the data pointer and obtains the size separately from FfsGetFileInfo; the actual returned size must be measured/confirmed rather than assumed solely from the extracted header.
+- The first selector alternative 2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7 remains unresolved as a valid FFS file in the scanned extraction. It may be a different lookup target, but this remains a hypothesis.
+
+#### Next checks
+
+1. Establish from the producer's exact FfsGetFileInfo output handling and PI implementation whether the runtime BufferSize for this RAW file is 0x105E0, 0x10640, or another value.
+2. Locate and validate the first alternative GUID's FFS file in every relevant FV, not merely every extracted image/body; test its payload +0x10 against its actual FFS data size.
+3. Continue tracing BiosGuardServices after the copy to determine how the copied blob is consumed and whether further header fields/flags are checked.
+
+**Evidence classification:** static RAW HOB pointer/size consumer and copy path confirmed; exact runtime BufferSize, selected FFS alternative, and successful path execution unknown.

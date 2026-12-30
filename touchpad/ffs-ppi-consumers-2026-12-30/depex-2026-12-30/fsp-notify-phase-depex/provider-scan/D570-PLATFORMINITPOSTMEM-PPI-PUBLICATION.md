@@ -184,3 +184,12 @@ Earlier notes described D570 as a static InstallPpi descriptor. More precisely:
 - The InstallPpi call is statically present, but its runtime success is unobserved.
 
 This supersedes the earlier wording in `FSP-NOTIFY-PHASE-DEPEX-ANALYSIS.md` and the prior D570 control-scan interpretation.
+
+
+## 8. NULL interface compatibility cross-check
+
+The upstream EDK2 PEI Core implementation in `MdeModulePkg/Core/Pei/Ppi/Ppi.c` performs the PPI validity check in `InternalPeiInstallPpi` by testing whether `EFI_PEI_PPI_DESCRIPTOR_PPI` is set in `Flags`. It then stores the descriptor pointer in the PPI database; the shown implementation does not reject a NULL `Ppi` field.
+
+This supports the interpretation that the D570 descriptor can serve as a GUID-presence marker without a callable interface. It is an upstream implementation cross-check, not proof that this exact PEI Core binary is byte-for-byte identical to current EDK2.
+
+Source: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/Ppi/Ppi.c

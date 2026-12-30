@@ -826,3 +826,33 @@ Evidence boundary:
 - Confirmed: five Raw sections, their sizes and hashes; identical backup/primary pairs; token 0x30005 mapping and 1/1 size pair in all three unique databases.
 - Inferred: the dynamic GUID-HOB/SKU parser path requires an earlier runtime update to this PCD before it can process a structure larger than 16 bytes.
 - Unknown: the writer of token 0x30005, runtime pointer and size, runtime buffer contents, and whether the gated parser path is reached during boot.
+
+
+
+### PcdPeim SKU parser and DynamicEx token 0x30005 (2026-12-31 follow-up)
+
+The PcdPeim image in FV_MAIN_WRAPPER has SHA-256 `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a` for its Raw database; the corresponding TE image is represented in the archive by the PcdPeim disassembly object already documented above. The same TE code is present in the FV_FSP_M PcdPeim image (SHA-256 `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`) and in additional PcdPeim copies:
+- `15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d`
+- `45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b`
+
+In all reviewed copies, the same SKU parser is present at RVA `0x286` (or its relocated VA in TE images). Its static data flow is:
+
+1. Reads the first WORD from the input structure at `[EBP+0x10]` as a selector/SKU-like value.
+2. Calls helper `0x806` with token-space GUID pointer `0x1740` and DynamicEx token `0x00030005`. Helper `0x806` resolves the token through `0x12C3`, then calls `0x751` to obtain the size.
+3. If returned size is `<= 0x10`, branches to the function exit path at `0x3BF`; the buffer parser is skipped.
+4. If size is (>0x10), calls helper `0x7ED` with the same GUID/token to obtain a pointer. It reads a relative offset from `[buffer+0x14]`, forms a pointer to a structure, reads a length at `[structure+0x24]`, and passes the structure beginning at `structure+0x14` to helper `0x1557`. It then invokes helper `0x164F` with the resulting pointer and length.
+5. The remaining code scans records, compares the input selector and two DWORD key fields, and copies a selected byte value into a destination indexed by a 24-bit offset.
+6. At `0x3BF`, the parser calls helper `0x995` with arguments `0x1740`, token `0x00030004`, and value `0x286`. This is a separate token write; it is not a write to token `0x30005`.
+
+The GUID pointer at `0x1740` is the MdeModulePkg token-space GUID in the reviewed PcdPeim image. Helper `0x995` delegates to `0xE2D`, which resolves the supplied token and invokes the PCD PPI setter path. This establishes that the parser writes token `0x30004` after processing, but does not establish a write to `0x30005`.
+
+Cross-check against the Raw databases:
+- In the large FV_MAIN_WRAPPER/FV_BB1 databases, token `0x30005` maps to LocalToken 479, descriptor `0x10000F90`, SizeMax=1, SizeCurrent=1.
+- In the FSP-M database, it maps to LocalToken 5, descriptor `0x10000174`, SizeMax=1, SizeCurrent=1.
+
+Therefore the parser's `GetSize > 0x10` condition cannot pass using the static Raw database defaults. A runtime size/pointer update or a different database state is required for the VPD/SKU-buffer parsing branch to run. No writer for token `0x30005` has yet been identified.
+
+Evidence boundary:
+- Confirmed: PcdPeim reads token `0x30005` for size and pointer; the parser is gated by size (>0x10); the parser's final PCD write targets token `0x30004`, not `0x30005`.
+- Inferred: token `0x30005` serves as an optional input buffer for this SKU/VPD parser.
+- Unknown: runtime writer of token `0x30005`, runtime pointer/size, buffer contents, and whether the parser's large-buffer branch executes on this platform.

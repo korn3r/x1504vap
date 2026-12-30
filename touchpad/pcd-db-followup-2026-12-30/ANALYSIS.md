@@ -598,3 +598,52 @@ The earlier attribution of the `PlatformInitDxe` `LocateProtocol` GUID to `80CF7
 - No confirmed direct PCD_PPI / EFI_PEI_PCD_PPI setter call for standard tokens `0x67`, `0x68`, or `0xB0` has been found in this exact-GUID result set.
 - The earlier `PlatformConfigTool` DynamicEx setter and `TcgPlatformSetupPeiPolicy` token `0x33` remain unrelated to these three tokens.
 - The `CpuPei` CreateHob false positive is excluded from setter evidence.
+
+
+## Confirmed initialization of the primary runtime PCD Database HOB
+
+Image:
+- FV_FSP_M `PcdPeim` TE SHA-256: `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Main FV_FSP_M source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/3 PcdPeim/2 TE image section/body.bin`.
+- Backup counterpart SHA reported by scan: `6c2b705716585cad59294a2f824c285e294f9e384f6f01c7bd4465fff8d025f4`; its disassembly object was not available at the time of this audit.
+- Main-image disassembly: `FW_DUMP/objdump-archive/objects/2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662/disassembly.asm`.
+
+### Primary database HOB creation path
+
+- Caller routine at VA `0xFFB36ADC` invokes `0xFFB37501` at `0xFFB36BCE` on the branch where the preceding interface call returns `EFI_NOT_FOUND` (`0x80000014`). This is static control-flow evidence for a fallback initialization path; actual runtime branch taken is unknown.
+- The caller passes the PcdPeim FFS file handle in ECX.
+- Helper `0xFFB37C4F` receives that file handle and invokes PEI Services slot `+0x40` with section type `0x19` (`EFI_SECTION_RAW`), returning the PCD database Raw-section pointer.
+- In `0xFFB37501`, ESI is the returned Raw-section pointer:
+  - `[ESI+0x14]` is the database header `Length`;
+  - `[ESI+0x24]` is `UninitDataBaseSize`.
+- It computes HOB payload length as `Length + UninitDataBaseSize`, then calls helper `0xFFB37BAF` with GUID pointer `0xFFB37DB8`.
+- GUID bytes at `0xFFB37DB8` decode to `EA296D92-0B69-423C-8C28-33B4E0A91268`, the PCD database GUID HOB.
+- Helper `0xFFB37BAF` adds `0x18` to the payload length and calls `0xFFB37B76`; that helper calls PEI Services slot `+0x34` with HOB type `4` (CreateHob), copies the GUID to HOB header +8, and returns HOB payload at +0x18.
+- The returned HOB payload is zeroed for exactly `Length + UninitDataBaseSize` bytes via `0xFFB37D30 -> 0xFFB368B8` (REP STOS zero loop).
+- Then helper `0xFFB37CA7` copies exactly `Length` bytes from the Raw section to the newly zeroed HOB payload.
+- Therefore the primary runtime PCD Database HOB initialization sequence is:
+  1. allocate GUID HOB with payload length `Length + UninitDataBaseSize`;
+  2. zero the entire payload;
+  3. copy the initialized `Length`-byte portion from the PcdPeim Raw database.
+- For the FV_BB1 Raw database SHA `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`:
+  - `Length = 0x3578`;
+  - `UninitDataBaseSize = 0x3EE`;
+  - total runtime payload = `0x3966`.
+- Target PCD offsets `0x390D`, `0x390E`, and `0x3922` all lie in the zero-initialized tail `[0x3578, 0x3966)`.
+- Thus, **if this fallback constructor executes successfully using this exact database**, the initial values of standard Boolean platform tokens `0x67`, `0x68`, and `0xB0` are all zero immediately after construction, before any subsequent setters/callbacks/delta writes.
+- This is a firmware-specific result: the ASUS FSP_M PcdPeim binary itself contains the zero-then-copy sequence, not merely a generic EDK II expectation.
+
+### Additional GUID HOB created by the same constructor
+
+- After creating/copying the primary PCD database HOB, `0xFFB37501` reads WORD `[HOB+0x44]`, multiplies by `0x20`, and creates another GUID HOB using GUID pointer `0xFFB37DC8`.
+- The new payload is zeroed.
+- GUID at `0xFFB37DC8` is distinct from the PCD database HOB GUID; its semantics are not assigned here.
+- This second HOB must not be confused with the separate second `EA296D92...` HOB path that copies the complete Raw PCD database for SKU-delta support.
+
+### Evidence classification
+
+- Confirmed: static FFS Raw-section retrieval; primary PCD database GUID HOB creation; HOB payload size formula; full-payload zeroing; copy of exactly `Length` bytes; target offsets lie within the zeroed tail.
+- Observed: caller invokes the constructor on a branch after a preceding call returns `EFI_NOT_FOUND`.
+- Inferred: the constructor is the fallback primary runtime database initialization path for this PcdPeim instance.
+- Unknown: whether this exact branch executes on the target boot, whether CreateHob succeeds, and whether subsequent PEIMs set any of the three target tokens before PlatformInitPostMem reads them.
+- Important: initial zero values do not imply the tokens remain zero at later PEI phases or DXE.

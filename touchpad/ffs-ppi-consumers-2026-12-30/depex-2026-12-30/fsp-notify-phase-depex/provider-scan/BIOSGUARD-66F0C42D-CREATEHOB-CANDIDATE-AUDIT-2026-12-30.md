@@ -1505,3 +1505,53 @@ Classification:
 
 ### Distinguish another +0xA8 call in the same image
 - A second call at RVA `0x363E` uses global `0x41C8` (BootServices), not SMST, and is not the target protocol install. The target provider is the separate call at `0x1716` using global `0x41D0` (SMST).
+
+
+## SmmS3SaveState protocol interface table at RVA 0x4100 (2026-12-30)
+
+User-provided raw dump:
+- `SmmS3SaveState/1 PE32 image section/body.bin`
+- raw offset `0x3300` maps to image RVA `0x4100` (PE image base 0; .data raw pointer `0x3200`, RVA `0x4000`).
+- QWORDs:
+  - RVA `0x4100`: `0x27D8`
+  - RVA `0x4108`: `0x2958`
+  - RVA `0x4110`: `0x2AE4`
+  - RVA `0x4118`: `0x2C44`
+- These are four executable method entrypoints in the same image, matching the interface pointer passed as R9 to `SmmInstallProtocolInterface` at RVA `0x1716`.
+- Following QWORDs at `0x4120/0x4128` equal `0x4120`; they are outside the four confirmed method pointers and are not included in the interface layout without further evidence.
+
+### Method +0 (entry RVA 0x27D8)
+- Dispatches on second argument RDX, selecting operation values 0 through at least 16.
+- Values 0..8 dispatch to internal helpers:
+  - 0 -> `0x1750`
+  - 1 -> `0x1848`
+  - 2 -> `0x1940`
+  - 3 -> `0x1A3C`
+  - 4 -> `0x1B34`
+  - 5 -> `0x1C4C`
+  - 6 -> `0x1FC0`
+  - 7 -> `0x21A0`
+  - 8 -> `0x221C`
+- Values 9..16 dispatch to helpers `0x23CC`, `0x245C`, `0x1E90`, `0x1D60`, `0x2298`, `0x2568`, `0x2698`, and `0x3A0C` (value mapping in ascending order from 9 to 16, with value 16 using `0x3A0C)).
+- Invalid operation values return `EFI_INVALID_PARAMETER` (`0x8000000000000002`).
+- Therefore method +0 is a command/operation dispatcher, not a single narrow primitive. Semantic names for operations are not assigned yet.
+
+### Other interface methods
+- RVA `0x2958` is a second dispatcher. It uses R9 as the selector and routes selector values 0..16 to the same helper family, with some argument-layout differences.
+- RVA `0x2AE4` is a distinct multi-argument routine; it validates an input pointer/record and calls helper `0x38F4`, then performs additional operations. Exact external API semantics not yet assigned.
+- RVA `0x2C44` validates an address/range against a region descriptor obtained through `0x38F4`; checks both range endpoints against base and length and writes a boolean/status result through R9. It returns EFI status values including `EFI_INVALID_PARAMETER` and `EFI_NOT_FOUND` on error paths. This method appears range-validation related, but exact protocol-level name remains unknown.
+
+### SaLateInitSmm use of method +0
+- SaLateInitSmm stores the LocateProtocol result for `320AFE62...` at global RVA `0x6700`.
+- It calls the first interface method at [interface+0] at RVAs `0x1629`, `0x16BF`, `0x175B`, `0x17FC`, `0x1BD0`, and `0x2459`.
+- At `0x1629`, RDX is set from `EDI = RSI+1`; thus it requests a nonzero operation selector in a loop.
+- At `0x16BF`, RDX is not shown in the immediately preceding local excerpt; do not infer its selector without full basic-block tracing.
+- At `0x17FC`, RDX is formed as `R8+2`; at `0x1BD0`, RDX is `R8D-1`. The dispatcher therefore receives varying operation selectors from SaLateInitSmm.
+- PchInitSmm independently stores a LocateProtocol result in its global `0x6700` and uses its own call wrapper; same global RVA in another image is a separate variable.
+
+Classification:
+- **Confirmed:** interface is a four-entry method table; method pointers and entry RVAs are statically decoded.
+- **Confirmed:** first method is a multi-operation dispatcher used by SaLateInitSmm.
+- **Observed:** SaLateInitSmm passes varying numeric selectors and pointer/length arguments to method +0.
+- **Inferred:** protocol provides a family of SMM services with command-indexed operations; precise service names and data model remain unresolved.
+- **Unknown:** public protocol name, semantic names of operation IDs, and runtime call success.

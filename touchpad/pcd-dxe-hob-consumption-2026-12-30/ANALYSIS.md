@@ -366,20 +366,18 @@ objdump -d -Mintel --start-address=0x253c --stop-address=0x2568 "$F"
 ```
 
 
-## Correction: distinguish the CPU I/O 2 notify callback from the HOB consumer at 0x253C
+## Correction: callback mapping for the two notification registrations
 
-The latest user-provided disassembly establishes that the function at `0x253C` is a separate HOB consumer, not the CPU I/O 2 notification callback.
+The helper `0x2354` receives the notify function in R8 and passes it to `CreateEvent` as the event-notify function. Therefore the two call sites map as follows:
 
-At `0x253C–0x2566`:
+- At `0x31E–0x336`, GUID address `0x2620` is paired with callback address `0x253C`.
+- At `0x3D0–0x3E8`, GUID address `0x2590` is paired with callback address `0x2190`.
 
-- Loads the GUID address `0x25B0` into RCX and calls HOB search helper `0x2424`.
-- If no matching GUID HOB is found, returns without changing the target global.
-- If found, checks the DWORD at HOB offset `+0x48` against `2`.
-- If the value is at least `2`, loads a QWORD from HOB offset `+0x60` and stores it in global `0x2840`.
+Consequently, `0x253C` is the callback for the notification registered against GUID `0x2620` (identified above as CPU I/O 2), and its body independently searches the HOB list for GUID `0x25B0`. The GUID at `0x25B0` is not the notification GUID.
 
-This is confirmed static dataflow. The GUID at `0x25B0` has not yet been decoded, so the HOB's semantic type and the meaning of its fields remain unknown.
+The second callback `0x2190` is associated with GUID `0x2590`; it calls `LocateProtocol` for that GUID and, on success, calls helper `0x20A8` twice on the located interface.
 
-The entrypoint setup at `0x3D0–0x3E8` passes code address `0x2190` in R8 to helper `0x2354`, while passing GUID address `0x2590` in RCX. The earlier conditional notification setup at `0x31E–0x336` passes GUID address `0x2620` to `0x2354` and code address `0x253C) in R8. Therefore, the callback candidate associated with the CPU I/O 2 GUID is actually `0x253C` in the helper call-site argument setup only if the helper preserves R8 as the notify function; however the observed body at `0x253C` clearly performs the separate GUID-HOB lookup described above. Reconstruct helper `0x2354`'s exact register mapping and inspect the other call site before assigning callback identity. The callback/function-role mapping is currently **unresolved**.
+This is static registration/callback dataflow only. It does not establish that either notification was delivered at runtime.
 
 ### Shared info implementation at 0x1010
 

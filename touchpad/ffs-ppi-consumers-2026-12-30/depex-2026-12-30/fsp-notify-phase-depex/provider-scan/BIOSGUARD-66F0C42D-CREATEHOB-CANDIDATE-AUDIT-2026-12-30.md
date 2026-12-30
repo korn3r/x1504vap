@@ -1996,3 +1996,18 @@ This is a static consumer/updater of the HOB created by `SiInitPreMemFsp`. The u
 
 - `PeiPciePhyFwLoadingInit`, TE SHA `4b3b568b52ecadcb2af68246fe5b073120845bb4af3f1ffc967949104e57fe0b`, has the GUID at data RVA `0x25F0). Function `0xA27) compares all four DWORDs of that constant against a supplied 16-byte object. The inspected path calls an interface method at offset `+0x4C); this establishes a GUID comparison/use, but not a GUID-HOB producer.
 - The remaining scan records include enclosing FV/volume/container copies of nested images; do not count them as independent producers.
+
+
+### SiInitFsp: refine provenance of HOB byte +0x7E4 (2026-12-30)
+
+The earlier description of `input[+0x20]` as a generic input-structure field remains correct, but it should not be called an EFI variable. The called helper `0x799D` is a local GUID-record lookup routine, not `GetVariable`.
+
+Evidence from PE32 `SiInitFsp` SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`:
+- `0x799D` iterates a descriptor collection: reads WORD count at `[ecx+0x1E]`, WORD collection length at `[ecx+0x02]), starts entries at `ecx+0x24), advances by each entry's WORD size at `[entry+0x02]`, and compares all 16 GUID bytes at `entry+0x08) using helper `0xBC2D`.
+- On match it returns the entry pointer through the caller-supplied output pointer; no match returns `EFI_NOT_FOUND`-like status `0x8000000E`.
+- At `0xA78–0xA8B`, code calls `0x799D` with GUID source RVA `0x37370` and output local `[esp+0x58]`.
+- At `0xDA2–0xDD4`, the same GUID lookup is repeated. If target HOB exists, the returned record pointer is loaded from `[esp+0x58]`; byte `[record+0x20]` is masked with 1 and copied to HOB `+0x7E4`. The same callsite copies `0x7C0) bytes from another input object at `[esp+0x24]+0x1C) to HOB `+0x18).
+- Thus `HOB[+0x7E4] = (record_for_GUID_at_RVA_0x37370[+0x20] & 1)`. The identity and producer of that record remain to be established by decoding the GUID at RVA `0x37370) and tracing the collection supplied to `0x799D`.
+- The collection pointer is not yet identified symbolically. The helper is a generic table walker, so the record's presence alone does not establish an EFI protocol, PPI, variable, or HOB.
+
+This corrects the interpretation of the source of the SMM IO Trap registration gate without changing the already-confirmed producer/updater/consumer chain.

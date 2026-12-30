@@ -594,3 +594,38 @@ The following aligns observed producer writes with already inspected consumer re
 1. Decode helper `0xFFCB7ED1` and its two PEI firmware-volume service calls sufficiently to identify the exact objects returned into `+0x308/+0x30C/+0x320`.
 2. Follow the producer's local values used for `+0xC0/+0xC4` backwards to determine whether they describe a physical range, FV span, or another address interval.
 3. Enumerate every read/write of HOB offsets `+0x2E8`, `+0x2F0`, `+0x2F2`, `+0x2F4`, `+0x2C0..+0x2EC`, and `+0x310..+0x31E` across all confirmed consumers before assigning structure member names.
+
+
+## FV file lookup helper decoded: `0xFFCB7ED1` (2026-12-30)
+
+### PEI Services calls
+
+The helper obtains the PEI Services table through the SIDT-based table-pointer mechanism and invokes:
+- Slot `+0x68` at `0xFFCB7F3F`: `FfsFindFileByName(FileName, VolumeHandle, FileHandle)`.
+- Slot `+0x6C` at `0xFFCB7F68`: `FfsGetFileInfo(FileHandle, FileInfo)`.
+
+The slot identities and signatures match the PI PEI Services table. PI 1.9 defines `EFI_FV_FILE_INFO` with `FileName`, `FileType`, `FileAttributes`, `Buffer`, and `BufferSize`; Buffer points to file data and BufferSize is its size. See PI 1.9 PEI Services, sections 4.5.5–4.5.6.
+
+### Lookup arguments and outputs
+
+- The selected filename GUID is one of:
+  - At `0xFFCBDD24`, bytes `E3 10 BC 2C D3 8C 2B 44 8B 61 D9 A6 FF A7 CB E7` = `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7`.
+  - At `0xFFCBDED4`, bytes `6D 15 34 79 CE CF 0E 46 92 F5 A0 79 09 A5 9E CA` = `7934156D-CFCE-460E-92F5-A07909A59ECA`.
+- Selector `0xFFCB7EDE–0xFFCB7EEE` calls `0xFFCBB9CD`; that helper reads byte `[0xC00000FC]` and chooses the first GUID if the byte equals `4`, otherwise the second.
+- The volume handle is normally `0xFFC90000`. A conditional fallback selects `0xFF942000` if globals `0xFF732020/24/28` match the checked FV header signature/length/offset values (`_FVH`, `0xB0000`, `0`).
+- On successful `FfsGetFileInfo`, the helper writes:
+  - HOB `+0x308`: `FileHandle + 0x18` (exact expression used by the binary; not proven identical to `EFI_FV_FILE_INFO.Buffer`).
+  - HOB `+0x30C`: zero, the upper DWORD of the pointer-sized output slot.
+  - HOB `+0x320`: `EFI_FV_FILE_INFO.BufferSize`, read from local `[EBP-0x14]`.
+- Caller `0xFFCB81DF–0xFFCB81F1` dereferences the returned pointer and copies the DWORD at `FileHandle + 0x18 + 0x90` into HOB `+0x90`.
+
+### Corrected field interpretation
+
+The earlier description of `+0x30C` as a separate output slot was imprecise. The helper clears `[EDI+4]`, writes the pointer at `[EDI]`, and writes the file data size separately through the pointer passed for HOB `+0x320`. Thus `+0x308/+0x30C` are a low/high DWORD pointer pair in this IA32 payload layout; `+0x30C` is set to zero. `+0x320` is the file data size returned by `FfsGetFileInfo`.
+
+### Limits
+
+- Static code proves a file-by-GUID lookup path and the values it stores, but not which GUID branch is selected on a particular boot.
+- The exact file contents and the reason for using `FileHandle+0x18` rather than the returned `EFI_FV_FILE_INFO.Buffer` need checking against the actual FFS file header, including whether it uses a standard or large-file header.
+- The meaning of the byte read at `0xC00000FC` is unknown; it is only a branch selector in this code.
+- Static analysis does not prove that the lookup succeeded at runtime.

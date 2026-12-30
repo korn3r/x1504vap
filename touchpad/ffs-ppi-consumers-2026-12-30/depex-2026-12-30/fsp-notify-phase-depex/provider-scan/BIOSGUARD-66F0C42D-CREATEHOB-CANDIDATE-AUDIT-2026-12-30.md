@@ -63,3 +63,66 @@ This is a targeted audit of PEI images already identified in the repository as c
 1. Continue auditing PEI/FSP images with CreateHob-like callsites, including GUID constructor helpers whose GUID argument is supplied indirectly.
 2. Prioritize BIOSGuard-adjacent producers and FSP/platform initialization paths; trace GUID source pointers and 16-byte copy sources into HOB header `+0x08`.
 3. Classify a producer only after connecting the target GUID value to a concrete type-`0x04` HOB construction path.
+
+
+## Expanded PEI CreateHob call-site triage (2026-12-30)
+
+A broader GitHub code-search triage of IA-32 PEI Services slot `+0x34` callsites identified additional GUID-HOB construction paths. The following modules were checked as candidate producers. The scan is bounded by the indexed repository disassemblies and is not an exhaustive semantic call-graph proof.
+
+### FwKeyHobPei — likely name-level lead, GUID does not match
+
+- Image SHA-256: `ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f`.
+- Source example: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../FwKeyHobPei/1 TE image section/body.bin`.
+- At RVA `0x438), calls PEI Services `CreateHob()` with HOB type `4`; requested total length is derived from a caller-supplied size plus `0x34`.
+- After successful creation, copies four DWORDs from image data addresses `0x700, 0x704, 0x708, 0x70C` into HOB header `+0x08`.
+- Source bytes at `0x700`: `D4 9B 0F 4E 38 E3 26 4B 84 3E BD 3A D9 B2 83 7B`.
+- Decoded GUID: `4E0F9BD4-E338-4B26-843E-BD3AD9B2837B`.
+- **Conclusion:** despite the module name, the observed created HOB GUID is not `66F0C42D-...`. Do not equate this HOB with the BIOSGuard-consumed FWKey HOB.
+
+### Recovery (PE32) — separate from BiosGuardRecovery
+
+- Image SHA-256: `07008be190900ef7604078c664b87e401effa12df0609d93d4409a057375beae`.
+- Source example: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../28 Recovery/1 ... PE32 image section/body.bin`.
+- At RVA `0x553), calls PEI Services `CreateHob()` with type `4`, length `0x31`.
+- Helper `0x84C` copies the GUID from four image DWORDs at `0x13C0-0x13CC` into HOB header `+0x08`.
+- Bytes: `98 CB C3 DA 95 22 2E 41 82 6D FD EE A3 20 CF 31`.
+- Decoded GUID: `DAC3CB98-2295-412E-826D-FDEEA320CF31`.
+- **Conclusion:** different GUID; not the target.
+
+### PcdRecoveryPei
+
+- Image SHA-256: `542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7`.
+- Source example: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../19 PcdRecoveryPei/1 TE image section/body.bin`.
+- At RVA `0x2AB), calls `CreateHob()` with type `4`, length `0x92`; then copies a 16-byte GUID from image data at `0x48C` into HOB header `+0x08`.
+- Bytes: `FE 29 9F 60 A7 8F 77 4C A6 F8 18 6F 7E 74 E8 03`.
+- Decoded GUID: `609F29FE-8FA7-4C77-A6F8-186F7E74E803`.
+- **Conclusion:** different GUID; not the target.
+
+### FirmwareBootMediaInfoPei
+
+- Primary/backup object hashes: `dd22616276081115a0df01be8732c32d1e48e7e2992eab0f4341d550694b0815` and `2f2e9a54c9b7c04e695b62eaefb51fc53cbb237bbab1d31ff4d916e9d5a31282`.
+- Source examples place the module in FV_BB and FV_BB_BACKUP.
+- Helper `0x22F7` calls `CreateHob()` with type `4`, length `0x1C`; caller then writes the GUID using helper `0x2330`.
+- GUID source bytes at VA `0xFF94235C`: `EA 40 73 8C 8B DE 06 4E A4 78 EC 8B 62 D7 0A 8B`.
+- Decoded GUID: `8C7340EA-DE8B-4E06-A478-EC8B62D70A8B`.
+- **Conclusion:** different GUID; not the target.
+
+### AsusModuleToIntPeiWrapper — GUID source not yet decoded
+
+- Primary/backup object hashes: `430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1` and `89f7c270414f708b05722faeb78a437b2b8795b2bd6da0afd26fa509b19703a9`.
+- Helper `0x9AF14F` calls `CreateHob()` with type `4`, length supplied by caller; helper `0x9AF202` writes four DWORDs from globals `0xFF9AF3C4-0xFF9AF3D0` into HOB header `+0x08`.
+- The corresponding 16 source bytes were not reliably recovered from the current disassembly excerpt. **GUID remains Unknown**; no positive link to `66F0C42D-...` established.
+
+### TcgPlatformSetupPeiPolicy — unresolved source pointer
+
+- Object SHA-256: `98c64dc90ca55f36d46800ab7c52c1160d640d169cc79f83b7ce183950bf3ee1`.
+- At VA `0xFFCC8F60), calls `CreateHob()` with type `4`, length `0x33`.
+- The subsequent copy helper receives an image-relative-looking source constant `0x23B0`, but that address is outside the exported object extent and was not resolved to 16 source bytes.
+- **Conclusion:** potential GUID-HOB constructor, but GUID source unresolved; neither positive nor negative for target `66F0C42D-...`.
+
+## Expanded assessment
+
+- The obvious `FwKeyHobPei` module is **not** a confirmed producer of the HOB GUID consumed by BiosGuard: its observed HOB GUID is `4E0F9BD4-E338-4B26-843E-BD3AD9B2837B`.
+- Additional statically confirmed type-4 HOB creators in the expanded sample also use different GUIDs.
+- `AsusModuleToIntPeiWrapper` and `TcgPlatformSetupPeiPolicy` remain unresolved because their 16-byte GUID source was not decoded.
+- The target producer remains **Unknown**. Next priority is to resolve the two unknown GUID sources and inspect remaining generic HOB-constructor wrappers, especially ResetSystemPei and any callers passing caller-controlled GUID pointers.

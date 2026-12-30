@@ -1113,3 +1113,23 @@ Code reference:
 Revised classification:
 - **Confirmed:** SaLateInitSmm passes the exact secondary GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` to a helper that searches a HOB list for type-4 GUID Extension HOBs.
 - **Unknown:** whether the matching HOB exists at runtime, why the returned pointer is unused at this callsite, and whether the lookup has any functional effect beyond the search/cached-list initialization.
+
+
+### SaLateInitSmm HOB-list acquisition resolved — EFI_HOB_LIST configuration-table entry (2026-12-30)
+
+The helper chain used by the secondary-GUID lookup is now identified:
+
+- In the image initialization routine at RVA `0x13AC), the second UEFI entry-point argument (RDX) is saved as the System Table pointer at global `0x66D0`.
+- The value at System Table offset `+0x60` is saved at global `0x66D8`; this is the `BootServices` pointer in the x64 `EFI_SYSTEM_TABLE` layout. Other initialization code calls through `[BootServices+0x140]`, consistent with `LocateProtocol()`.
+- Helper `0x2A28` reads `NumberOfTableEntries` from System Table `+0x68` and `ConfigurationTable` from `+0x70`. It iterates 24-byte `EFI_CONFIGURATION_TABLE` entries, compares the 16-byte vendor GUID, and on a match writes the entry's VendorTable pointer (entry `+0x10`) to the supplied output slot. It returns success (zero) on match and `EFI_NOT_FOUND` (`0x800000000000000E`) otherwise.
+- The GUID supplied by helper `0x2A88` is stored at RVA `0x6080`. Its bytes decode to `7739F24C-93D7-11D4-9A3A-0090273FC14D`, the standard `EFI_HOB_LIST_GUID`. This is the System Table Configuration Table key for the HOB list.
+- Helper `0x2A88` caches the resulting VendorTable/HOB-list pointer in global `0x66F0`. Helper `0x2AB8` then walks that HOB list, finds type `0x0004) entries, and compares their GUID against the caller-supplied GUID. The call at `0x1D05` supplies the secondary BIOS Guard GUID at `0x60F0`.
+
+Consequences and limits:
+- **Confirmed:** SaLateInitSmm obtains the HOB-list pointer through the standard `EFI_HOB_LIST_GUID` System Table Configuration Table entry, caches it, and has a helper that searches it for GUID Extension HOBs.
+- **Confirmed:** the call at `0x1D05` requests a lookup of `762FA2E6-EA3B-41C8-8C52-63766D7039E0`.
+- **Important:** the lookup caller does not test or retain the returned HOB pointer; subsequent code overwrites RAX. Thus the lookup attempt is confirmed, but no payload consumption or functional dependence on a successful match is demonstrated at this callsite.
+- **Failure-path caveat:** `0x2A88` ignores the status from `0x2A28` and returns the cached global. If the EFI HOB-list configuration-table entry is absent, the cache remains NULL; `0x2AB8` then has no visible NULL guard before dereferencing the list. The code therefore appears to rely on the standard HOB-list table entry being present. This is a static control-flow observation, not a runtime fault claim.
+- **Runtime remains unproven:** the disassembly does not establish that this image ran on a particular boot, that the configuration-table lookup succeeded, or that the secondary GUID HOB was present.
+
+The GUID identification is independently corroborated by public UEFI GUID references: `7739F24C-93D7-11D4-9A3A-0090273FC14D` is identified as `EFI_HOB_LIST_GUID` / `gEfiHobListGuid`.

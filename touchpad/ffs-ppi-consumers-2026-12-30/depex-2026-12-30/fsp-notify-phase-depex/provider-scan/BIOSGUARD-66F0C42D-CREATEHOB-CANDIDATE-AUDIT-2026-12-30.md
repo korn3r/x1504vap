@@ -2997,3 +2997,28 @@ The decoded payload contains a 98-entry EXMAP at offset `0x3C0`, a local-token t
 The corresponding local-token values are at offsets `0xE6C` and `0xE70` respectively (`0x6D0 + 4 * LocalIndex`). The payload's EXMAP/GUID-table relationship identifies `69D13BF0...` as a GUID key in the PCD database's extended-token mapping, not as a PEI PPI publication descriptor. The two records establish two extended-token-to-local-token mappings; the semantic names and data types of ExTokens `0x113` and `0x114`, and the meaning of the encoded LocalValue words, remain unresolved.
 
 This supersedes the earlier broad characterization of the Raw-section hit as merely an unexplained GUID occurrence. It still does not establish any InstallPpi provider for `69D13BF0...`; the executable PcdPeim image's PPI publication audit remains separate, and its actual PPI descriptors do not use this GUID.
+
+
+### PCD local-token descriptor decoding for token space 69D13BF0 (2026-12-30)
+
+The user-provided byte dumps independently confirm EXMAP entries 83 and 84:
+
+- EXMAP entry 83 at `0x658`: bytes `13 01 00 00 E7 01 07 00` -> ExToken `0x113`, LocalIndex `487`, GuidIndex `7`.
+- EXMAP entry 84 at `0x660`: bytes `14 01 00 00 E8 01 07 00` -> ExToken `0x114`, LocalIndex `488`, GuidIndex `7`.
+- Local-token entry 487 at `0xE6C`: `0x010038FC`.
+- Local-token entry 488 at `0xE70`: `0x04000394`.
+
+EDK II's documented local-token layout uses bits 31:28 for PCD storage type, bits 27:24 for datum type, and bits 23:0 for the value-record offset. The PEI PCD implementation dispatches storage using `PCD_TYPE_ALL_SET` and datum size/type using `PCD_DATUM_TYPE_ALL_SET`; the offset is extracted using `PCD_DATABASE_OFFSET_MASK`. See upstream EDK II `MdeModulePkg/Universal/PCD/Pei/Pcd.inf` and `Service.c` (the firmware's exact fork/version has not yet been identified).
+
+Applying the documented encoding:
+
+| ExToken | LocalValue | Storage type | Datum type | Value offset |
+|---:|---:|---|---|---:|
+| `0x113` | `0x010038FC` | `PCD_TYPE_DATA` | `PCD_DATUM_TYPE_UINT8` | `0x38FC` |
+| `0x114` | `0x04000394` | `PCD_TYPE_DATA` | `PCD_DATUM_TYPE_UINT32` | `0x394` |
+
+Neither descriptor has the UINT8-BOOLEAN marker bit (`PCD_DATUM_TYPE_UINT8_BOOLEAN`, bit 20); token `0x113` is therefore encoded as UINT8, not BOOL. The two entries are ordinary DATA storage descriptors, not HII/VPD/STRING storage descriptors.
+
+Caveat: database header `Length=0x3578`, while `LengthForAllSkus=0x4780`; offset `0x38FC` is beyond the default-SKU length but within the all-SKU extent. Its SKU-specific interpretation must be checked against the SKU delta/table before treating it as a directly addressable default-SKU value. Offset `0x394` is within the default-SKU extent.
+
+The symbolic PCD names and actual values are still unknown because `PcdNameTableOffset=0`. Do not infer names from token numbers alone.

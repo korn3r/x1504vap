@@ -1860,3 +1860,44 @@ Source: NvmeUnlockPei TE image SHA-256 88f41e297ee5a61ca82f67fdf7bdea076d950d1e2
 ### Current conclusion
 
 FspWrapperPeim's SMM Access constructor call precedes its own S3 test. NvmeUnlockPei's main entrypoint explicitly runs only for boot mode 0x11. S3Pei's second SMM Access publication is deferred to End-of-PEI → FspSiliconInitDonePpi. This makes FspWrapperPeim the only identified provider available early enough for NvmeUnlockPei's S3 entrypoint, if that entrypoint reaches LocatePpi and FspWrapperPeim has been dispatched. The remaining proof artifact is the four PEIM DEPEX bodies plus the relevant FV APRIORI/exposure information.
+
+## NvmeRecovery / RstVmdPeim / NvmeUnlockPei cross-check (2026-12-30)
+
+### NvmeRecovery (FV_BB) — correction to the earlier descriptor attribution
+
+Image SHA-256: `3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6`.
+
+The earlier README bullet incorrectly attributed `70B0AF26-F847-4BB6-AAB9-CDE84FC61431` to the PPI installed by NvmeRecovery. The disassembly shows two distinct operations:
+
+- At RVA `0x347`, code calls helper `0x228E`, which invokes PEI Services slot `+0x18` (InstallPpi).
+- Before that call, RVA `0x31B` sets ECX to descriptor address `0x2460`; descriptor data has flags `0x80000010`, GUID pointer `0x2400`, and interface pointer slot `0x2468`.
+- GUID bytes at `0x2400`: `A1 8A 5D 69 EE 42 46 4C 80 5C 6E A6 BC E7 99 E3`; decoded GUID: `695D8AA1-42EE-4C46-805C-6EA6BCE799E3`.
+- The interface pointer at descriptor +8 is populated from the allocated object saved to global `0x2468`; it is not NULL.
+- Separately, at RVA `0x540–0x54E`, NvmeRecovery passes GUID pointer `0x23F0` to the LocatePpi wrapper `0x22B3`. Bytes at `0x23F0` decode to `70B0AF26-F847-4BB6-AAB9-CDE84FC61431`. On successful lookup, code at `0x571–0x574` invokes the first method pointer of the returned interface.
+- Therefore NvmeRecovery is a consumer of the `70B0AF26...` PPI and a publisher of a different PPI, `695D8AA1...`. It is not a provider of `70B0AF26...`.
+
+### IntelVTdDmarPei -> RstVmdPeim and NvmeRecovery
+
+- IntelVTdDmarPei primary FV_BB TE SHA-256: `ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848`.
+- It publishes GUID `70B0AF26-F847-4BB6-AAB9-CDE84FC61431` using descriptor `0xFFCA9130`, flags `0x80000010`, interface `0xFFCA9080`.
+- RstVmdPeim PE32 SHA-256: `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+- At RVA `0x4C4E`, RstVmdPeim calls the PEI Services LocatePpi slot `+0x20` with GUID pointer RVA `0x1921C`, instance `0`, and output-interface pointer. The GUID bytes at that address are `70B0AF26-F847-4BB6-AAB9-CDE84FC61431`.
+- RstVmdPeim stores the returned interface pointer at RVA `0x19540`; it invokes interface offsets `+0x14`, `+0x18`, `+0x0C`, `+0x08`, and `+0x10`. The provider's matching interface table has corresponding methods. The provider's `+0x0C` method writes `DMAP` (`0x50414D44`) into the returned record; methods `+0x14/+0x18` perform page-count/range-boundary operations.
+- This is a confirmed static provider/consumer match: IntelVTdDmarPei publishes the interface that RstVmdPeim locates. NvmeRecovery also locates the same GUID and invokes its first method. Whether the PPI database returns the same provider instance to both consumers at runtime is not observed.
+
+### NvmeUnlockPei is a separate PPI chain
+
+- NvmeUnlockPei corrected TE disassembly corresponds to the FV_BB image; its SMM Access PPI lookup is in routine `0xFFCB39D8`.
+- At `0xFFCB39D8`, it passes GUID pointer `0xFFCB3CCC` to the LocatePpi wrapper at `0xFFCB3932`. Bytes at `0xFFCB3CCC` decode to `268F33A9-CCCD-48BE-8817-86053AC32ED6`.
+- The returned interface is invoked through its first method pointer (call at `0xFFCB3A1F`). This matches the PPI published by FspWrapperPeim and S3Pei in the existing provider audit.
+- NvmeUnlockPei also uses other PPI keys (`35E19DA5-F946-4EC5-B8CC-97F57FD8C93C`, `E7B5B715-1183-4533-BE76-56A6D7CEB02E`, and `AE933E1C-CC47-4E38-8F0E-E2F61D2605DF`) through LocatePpi wrappers. Its direct dynamic InstallPpi descriptor at `0xFFCB37DE–0xFFCB37EE` uses GUID `62F52AED-F299-4167-8E94-EA619F0512AD`.
+- No direct RstVmdPeim PPI GUID `70B0AF26...` use is shown in NvmeUnlockPei. Do not conflate the NvmeUnlockPei SMM Access PPI with the RstVmd/NvmeRecovery DMA-management PPI.
+
+### Evidence classification
+
+- **Confirmed:** NvmeRecovery installs `695D8AA1-42EE-4C46-805C-6EA6BCE799E3` with a dynamically allocated non-NULL interface.
+- **Confirmed:** NvmeRecovery locates `70B0AF26-F847-4BB6-AAB9-CDE84FC61431` and invokes its first method.
+- **Confirmed:** IntelVTdDmarPei publishes `70B0AF26...`; RstVmdPeim locates it with instance zero and calls five interface methods.
+- **Confirmed:** NvmeUnlockPei locates `268F33A9-CCCD-48BE-8817-86053AC32ED6`, a separate SMM Access PPI.
+- **Correction:** the previous `touchpad/disassembly/README.md` statement that NvmeRecovery installs `70B0AF26...` with a NULL interface was wrong; update the summary to distinguish its InstallPpi GUID from its LocatePpi key.
+- **Unknown:** runtime dispatch order and successful lookup/provider selection on a particular boot.

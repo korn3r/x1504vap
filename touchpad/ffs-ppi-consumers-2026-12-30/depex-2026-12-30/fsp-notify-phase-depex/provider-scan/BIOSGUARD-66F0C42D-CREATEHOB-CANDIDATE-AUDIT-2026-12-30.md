@@ -2307,3 +2307,26 @@ Evidence:
 - `SiInitFsp` disassembly RVA `0xB30–0xB43`: lookup by GUID source RVA `0x37340`, output pointer local `[ESP+0x24]`.
 - `SiInitFsp` disassembly RVA `0xDB0–0xDCF`: copy source `[ESP+0x24]+0x1C), length `0x7C0), destination HOB `+0x18).
 - Static data flow confirmed; runtime lookup success and copy execution unknown.
+
+
+### Corrected GUID for the 0x7C0-byte bulk-payload C133 record (2026-12-30)
+
+The exact `SiInitFsp` PE32 image was verified by SHA-256:
+`f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`.
+
+The GUID pointer used by the bulk-payload lookup is RVA/raw offset `0x37340` in this image. The bytes are:
+
+`FB A5 49 97 30 91 F0 44 8F 61 DB FF 8E F2 CA C7`
+
+Decoded EFI GUID:
+`9749A5FB-9130-44F0-8F61-DBFF8EF2CAC7`.
+
+This replaces the previous speculative candidate `41AEF892-C800-4AC0-A930-84AC47CACA7E`. That candidate must not be treated as the source record unless its GUID is independently shown to match; it does not match the GUID requested by the lookup.
+
+Static data flow remains:
+- `SiInitFsp` calls C133 GUID-record lookup helper `0x799D` with GUID source RVA `0x37340`.
+- On lookup success, it uses the returned record pointer + `0x1C) as source and copies `0x7C0` bytes to HOB `440AB2E5-A3EA-466F-8496-DFB13B752995` payload +`0x18`.
+- The record table dump supplied so far does not contain a row for `9749A5FB-...`; this is now an explicit unresolved table/source discrepancy. Recheck all table slices and table counts/constructor call arguments before claiming the record is absent. It may be in an unenumerated table slice or dynamically constructed collection entry.
+- The separate `81BAF3C9-...` record still supplies bit 0 of its byte +`0x20) to HOB payload +`0x7E4`.
+
+Evidence: exact user-run hash and PE32 RVA-to-raw mapping output; static lookup/copy callsites in `SiInitFsp` disassembly. Runtime lookup success remains unknown.

@@ -416,3 +416,30 @@ Both GUIDs differ from `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
 - The exact whole-firmware scanner still reports zero static target-GUID candidates across 3,765 unique `body.bin` images.
 - No target producer has been found in this follow-up. A remaining possibility is a generic helper invoked with a GUID value sourced indirectly (for example, from a PPI interface, a configuration structure, or another memory object); proving or excluding that requires tracing candidate helper call arguments and their data origins, not only direct CreateHob call instructions.
 - These static call paths do not establish runtime execution.
+
+
+## Additional generic GUID-HOB constructor closure (2026-12-30)
+
+### FV_BB1 Volume Top TE
+
+Source analysis: `ACPI_MAP/research/firmware/fvbb1-volume-top-te-analysis.md`.
+
+- Generic constructor at VA `0xFFFFC401` receives GUID pointer in ECX, payload pointer in EDX, and payload size on the stack.
+- It calls the PEI Services `CreateHob()` wrapper at `0xFFFFC3C8`, creates type-4 HOB of total length `payload_size + 0x18`, copies the supplied GUID to HOB `+0x08), and payload to HOB `+0x18`.
+- All identified callers are accounted for:
+  - VA `0xFFFFBB41`: GUID `C095791A-3001-47B2-80C9-EAC7319F2FA4`, 8-byte payload.
+  - VA `0xFFFFC13E`: GUID `1BA0062E-C779-4582-8566-336AE8F78F09`, payload returned by PPI `9E9F374B-8F16-4230-9824-5846EE766A97` or fallback PPI `6F8C2B35-FEF4-448D-8256-E11B19D61077`.
+- Neither caller supplies target GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21). The known caller set therefore excludes this helper as a target producer within this image.
+
+### CmosPei GUID-HOB constructor
+
+- The two inspected CmosPei TE variants construct GUID `D5367802-B873-4C0F-B544-31B7CCF5C555` from four DWORD immediates, call PEI Services slot `+0x34` with HOB type 4 and length `0x334`, then copy the GUID to HOB `+0x08`.
+- This is a confirmed, non-target GUID-HOB producer. The GUID is not a runtime-supplied pointer in the inspected constructor.
+
+### Updated disposition
+
+- The additional generic constructor in FV_BB1 has a closed, known caller set; both callers use different GUIDs.
+- CmosPei creates a different, fixed GUID HOB.
+- Together with the previously audited ResetSystemPei, FspInitPreMem, PlatformInitPreMem, FwKeyHobPei, and other PEIM constructors, these results do not identify the target producer.
+- **Producer remains Unknown.** The next useful search is not another scan for contiguous GUID bytes. It is a broader inventory of all PEI type-4 CreateHob callsites across every extracted FV, including wrapper/indirect calls, followed by caller-dataflow tracing for any constructor whose GUID source is not fixed or not yet resolved.
+- Static constructor/caller evidence does not establish runtime dispatch or successful HOB creation.

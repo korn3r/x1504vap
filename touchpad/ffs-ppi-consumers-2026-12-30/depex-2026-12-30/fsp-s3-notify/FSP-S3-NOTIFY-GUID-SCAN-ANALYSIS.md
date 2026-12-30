@@ -1,3 +1,5 @@
+> **SUPERSEDED / CORRECTED:** The initial GUID-to-role interpretation below is invalid. The scanner hit offsets were mistaken for the starts of the GUID objects referenced by the descriptors. See the corrected descriptor analysis at `FSP-S3-NOTIFY-DESCRIPTOR-REANALYSIS.md`. Do not use the original GUID table or its producer/consumer conclusions.
+
 # FspS3Notify GUID Full-Firmware Scan Analysis
 
 Date: 2026-12-30

@@ -17,10 +17,10 @@ import json
 from pathlib import Path
 
 GUID_TEXT = "66F0C42D-0D0E-4C23-93C0-2D5295DC5E21"
-GUID_BYTES = bytes.fromhex("2d c4 f0 66 0d 0e 23 4c 93 c0 2d 52 95 dc 5e 21")
+GUID_BYTES = bytes.fromhex("2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21")
 DWORD_CHUNKS = [
     bytes.fromhex("2d c4 f0 66"),
-    bytes.fromhex("0d 0e 23 4c"),
+    bytes.fromhex("0e 0d 23 4c"),
     bytes.fromhex("93 c0 2d 52"),
     bytes.fromhex("95 dc 5e 21"),
 ]

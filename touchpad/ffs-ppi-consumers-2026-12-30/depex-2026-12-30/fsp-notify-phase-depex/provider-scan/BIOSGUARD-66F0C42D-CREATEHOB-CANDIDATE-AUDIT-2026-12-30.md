@@ -377,3 +377,42 @@ Interpretation:
 - The six previously confirmed cross-phase consumers remain the current evidence-backed inventory. The producer is still unknown.
 
 The JSONL file's Git blob SHA reported by GitHub at upload is `22396540ade3aeebb9d30774423eee97205f3de8`; this is a repository object identifier, not the file's content SHA-256.
+
+
+## Additional PEI CreateHob callsite audit (2026-12-30)
+
+A follow-up repository-wide disassembly search for IA32 PEI Services slot `+0x34` identified two further GUID-HOB construction paths that were not in the earlier short candidate list. Both were traced from the call through the post-call GUID copy into HOB header offset `+0x08`. Neither constructs the target BIOS Guard GUID.
+
+### TcgPei
+
+- TE image SHA-256: `bdec125458bcb28952bf5e9a9e3446d2cda10e538bed9f6e93acdb2707a7090a`.
+- Main/backup copies are represented by the same deduplicated image hash.
+- At RVA `0x477`, the code calls PEI Services `CreateHob()` through `[eax+0x34]`, with HOB type `0x04` and total length `0x19`.
+- On success, the returned HOB pointer is read from the output local. The code copies 16 bytes from image data RVA `0x23B0` to HOB offset `+0x08`.
+- The source bytes at RVA `0x23B0` decode to GUID `BFB01142-3061-48A4-922F-9D246E201120`, not the target GUID.
+- The caller then writes a one-byte payload at HOB offset `+0x18` and invokes a PEI service through slot `+0x50`. The latter operation is not needed to classify the GUID.
+
+**Classification:** confirmed static producer of a different GUID Extension HOB; excluded as the target producer.
+
+### SbPei
+
+Two copies were inspected:
+- FV_BB image SHA-256: `9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904`.
+- FV_BB_BACKUP image SHA-256: `bd38c71c76616a039edc21bbcc0b5acbc4025335bcfc1514a15e4e71259766cb`.
+
+The two images contain corresponding construction paths and are separate FV copies of the same observed logic.
+
+1. At FV_BB RVA `0x04AF` (backup VA `0xFF9624AF`), the code calls PEI Services `CreateHob()` with HOB type `0x04` and total length `0x19`. It copies the GUID from image data VA `0xFF963134` to HOB offset `+0x08`, then writes a one-byte payload at `+0x18`. The GUID bytes decode to `7E7369CE-0188-4183-8C2D-DAF7B730E42B`.
+2. At FV_BB RVA `0x0807` (backup VA `0xFF962807`), the code calls `CreateHob()` with HOB type `0x04` and total length `0x1C`. It copies the GUID from image data VA `0xFF963144` to HOB offset `+0x08`, then writes a one-byte payload at `+0x18`. The GUID bytes decode to `46F3881B-0418-4EE9-8BCA-8B4DA95918F2`.
+
+Both GUIDs differ from `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
+
+**Classification:** two confirmed static GUID-HOB construction paths; both excluded as target producers.
+
+### Scope and remaining gap
+
+- The expanded callsite review adds `TcgPei` and `SbPei` to the inspected PEI CreateHob producer set.
+- Their GUIDs are copied from module data into the standard GUID Extension HOB header, so these are genuine constructors rather than incidental calls.
+- The exact whole-firmware scanner still reports zero static target-GUID candidates across 3,765 unique `body.bin` images.
+- No target producer has been found in this follow-up. A remaining possibility is a generic helper invoked with a GUID value sourced indirectly (for example, from a PPI interface, a configuration structure, or another memory object); proving or excluding that requires tracing candidate helper call arguments and their data origins, not only direct CreateHob call instructions.
+- These static call paths do not establish runtime execution.

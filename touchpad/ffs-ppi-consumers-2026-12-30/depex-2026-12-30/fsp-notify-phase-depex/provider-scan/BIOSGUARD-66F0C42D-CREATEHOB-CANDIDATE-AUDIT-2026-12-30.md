@@ -1047,7 +1047,7 @@ Main FV_FSP_M image:
 - SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
 - GUID bytes at VA `0xFFBCE7E0` (scan file offset `0x956FC`): `E6 A2 2F 76 3B EA C8 41 8C 52 63 76 6D 70 39 E0` = `762FA2E6-EA3B-41C8-8C52-63766D7039E0`.
 - Disassembly object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
-- Producer routine at VA `0xFFB4860A`; its caller invokes it at `0xFFB3??` (see the callsite search below; the backup image's corresponding callsite is `0xFF7EBA79`).
+- Producer routine at VA `0xFFB4860A`; its caller invokes it at `0xFFB39A79`; the backup image's corresponding callsite is `0xFF7EBA79`.
 - At `0xFFB48628–0xFFB48635`, the routine calls helper `0xFFB4885F` with HOB type `4`, requested length `0x22`, and an output-pointer local.
 - Helper `0xFFB4885F` obtains the PEI Services table through the SIDT-based mechanism and invokes table slot `+0x34` with those arguments. This is the PEI Services `CreateHob` entry.
 - At `0xFFB48658–0xFFB48665`, it copies four DWORDs from `0xFFBCE7E0` to returned HOB `+0x08), installing the exact target GUID.

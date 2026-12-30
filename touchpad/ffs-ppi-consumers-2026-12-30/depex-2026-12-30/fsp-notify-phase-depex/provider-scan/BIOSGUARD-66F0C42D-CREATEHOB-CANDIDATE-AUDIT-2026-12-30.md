@@ -2939,3 +2939,14 @@ These checks add one fully decoded non-target PPI publication in IntelVTdDmarPei
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
 
 Static callsites do not prove that the PEIMs were dispatched or that the PEI Services calls succeeded.
+
+
+### PlatformInitPostMem PCD PPI vtable refinement
+
+The standard IA32 EFI_PEI_PCD_PPI layout places Get64 at +0x10, GetPtr at +0x14, and SetPtr at +0x30 (SetSku at +0x00, then Get8/Get16/Get32/Get64/GetPtr...).
+
+- B1CD locates EFI_PEI_PCD_PPI_GUID 01F34D25-4DE2-23AD-3FF3-36353FF323F1; PcdPeim publishes this PPI in the terminating second entry of its 0x1884 descriptor list (descriptor 0x1890, GUID pointer 0x1700).
+- B1E9 calls Get64 (+0x10) with token-space GUID A1AFF049-FDEB-442A-B320-13AB4CB72BBC (gEfiMdeModulePkgTokenSpaceGuid) and token 0x30006. A public UEFI-Lessons PCD database example maps this pair to PcdVpdBaseAddress64 (UINT64, DynamicEx); that symbolic name is a candidate only until the X1504VAP PCD database mapping is decoded.
+- B1FE calls GetPtr (+0x14) with token-space GUID 72D1FFF7-A42A-4219-B995-5A67536EA42A and a caller-supplied token.
+- B22C calls SetPtr (+0x30) with the same 72D1FFF7 token-space GUID, a caller-supplied token, and caller-supplied size/buffer arguments. The token-space identity and token meanings for these calls remain unknown.
+- F69ABF86-4048-44EF-A8EF-6C7F204AC8DA remains a separate image/DEPEX GUID at body offset 0x13450 (VA 0x135F0); it is not the B1E9 Get64 token-space argument.

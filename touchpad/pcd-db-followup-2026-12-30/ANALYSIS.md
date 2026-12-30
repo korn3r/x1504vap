@@ -567,3 +567,17 @@ The earlier attribution of the `PlatformInitDxe` `LocateProtocol` GUID to `80CF7
 - `11B34006-D85B-4D0A-A290-D5A571310EF7`: EDK II native `gPcdProtocolGuid` / `PCD_PROTOCOL`.
 - `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`: PI `gEfiPcdProtocolGuid` / `EFI_PCD_PROTOCOL`, DynamicEx-only.
 - These interfaces have different vtable layouts. Method offsets must always be interpreted only after proving which GUID/interface was located.
+
+
+## Expanded PEI PCD_PPI GUID-hit scan for standard token writers
+
+- Exact-byte search for `gPcdPpiGuid = 06E81C58-4AD7-44BC-8390-F10265F72480` returned 56 disassembly object paths (including duplicates/containers and non-PEI images).
+- Reviewed the first 40 search results for IA32 indirect calls at candidate `PCD_PPI` / `EFI_PEI_PCD_PPI` setter offsets `+0x3C`, `+0x50`, `+0x20`, and `+0x34`.
+- Confirmed relevant candidate patterns:
+  - `PlatformConfigTool` (SHA `94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7`) uses `EFI_PEI_PCD_PPI.SetBool(+0x34)` for DynamicEx token `0x50000015` in token space `72D1FFF7...`; this is not a standard platform token.
+  - `TcgPlatformSetupPeiPolicy` (SHA `98c64dc90ca55f36d46800ab7c52c1160d640d169cc79f83b7ce183950bf3ee1`) has a `+0x34` call with token-like argument `0x33` and value `4`; the call is not a writer for tokens `0x67`, `0x68`, or `0xB0`.
+  - `FspsWrapperPeim` (SHA `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`) has a wrapper that calls interface offset `+0x34`; the examined call passes literal `4` as one argument and does not target any of the three platform tokens.
+  - `AsusModuleToIntPeiWrapper` (SHA `430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1`) has `+0x34) usage but its call context is not enough to prove a PCD setter; no target-token argument was identified.
+- Other `+0x20) and `+0x34) candidates in this set are PEI Services calls or remain unclassified; do not identify a PCD method from offset alone.
+- No confirmed setter for standard platform tokens `0x67`, `0x68`, or `0xB0` was found in the reviewed GUID-hit subset.
+- Coverage limitation: 40 of 56 search-result paths were reviewed in this pass; results include duplicate embedded/object copies. This is not a complete firmware-wide absence proof.

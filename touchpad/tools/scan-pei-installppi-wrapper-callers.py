@@ -84,7 +84,7 @@ def main():
                 continue
             # Restrict SIDT and service-slot call to the same short function window.
             fn_lines = lines[start:min(len(lines), i + 12)]
-            if not any(re.search(r"\bsidt\b", x, re.I) for x in fn_lines):
+            if not any(re.search(r"\bsidt[a-z]*\b", x, re.I) for x in fn_lines):
                 continue
             entry = addr(lines[start])
             call_addr = addr(line)

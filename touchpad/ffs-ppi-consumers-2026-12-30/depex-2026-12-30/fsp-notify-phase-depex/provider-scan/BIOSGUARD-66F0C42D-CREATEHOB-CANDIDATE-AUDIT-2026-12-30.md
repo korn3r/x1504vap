@@ -2190,3 +2190,15 @@ Image: `SiInitFsp`, SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2
 **Observed:** both the C133 constructor's descriptor list and the SiInitFsp policy-collection lookup use the same record GUID `81BAF3C9-...`.
 
 **Unknown:** whether the C133-generated object is copied into, registered with, or otherwise contributes to the `gSiPolicyPpiGuid` collection. The shared record GUID alone does not prove that data-flow relationship. Trace `SiInitFsp` helper `0x12567`, its policy-interface construction, and all writers/providers for the `gSiPolicyPpiGuid` collection before asserting a link.
+
+
+#### Follow-up: SiInitFsp itself constructs the gSiPolicyPpiGuid interface
+
+Further disassembly of `SiInitFsp` helper `0x12567` clarifies the immediate source of the interface installed under `gSiPolicyPpiGuid`:
+
+- Caller at RVA `0x4B0` calls `0x12567`, receives a non-NULL interface pointer, builds a descriptor for GUID `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670`, and invokes PEI Services `InstallPpi` through wrapper `0x1B071` (PEI Services slot `+0x18`).
+- The subsequent routine at RVA `0x4F7` locates that same GUID using wrapper `0x1B096` (PEI Services slot `+0x20`, LocatePpi) and uses the returned interface for the `0x799D` record searches.
+- Constructor `0x12567` computes a variable object size from numerous configuration values/lengths in the `0x37xxx` and `0x3Bxxx` data ranges, allocates a buffer through `0x1254F`, initializes a collection header, and populates it through repeated calls to `0x22449` with source addresses in those data ranges. It returns the constructed object via its output pointer.
+- This is a separate, local construction path for the `gSiPolicyPpiGuid` interface in `SiInitFsp`. It is not a direct use of the C133 interface created by `SiInitPreMemFsp`.
+
+**Updated interpretation:** the same record key `81BAF3C9-...` is present in the C133 constructor's descriptor table and is also queried in the independently constructed `gSiPolicyPpiGuid` collection. This supports a shared schema/key identity, but the data payloads and object instances are distinct in the observed code paths. No direct copy or pointer handoff from C133 to the `gSiPolicyPpiGuid` object has been demonstrated.

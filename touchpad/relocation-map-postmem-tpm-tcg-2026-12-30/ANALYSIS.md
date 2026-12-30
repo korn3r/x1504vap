@@ -1285,3 +1285,21 @@ Inside `0xFFB56721`, after allocating `0x332F0` bytes and saving EBX/EBP/ESI/EDI
 - **Inferred:** `0xFFB487C3` is likely the PEI NotifyPpi registration helper because the code passes a descriptor-shaped pointer containing flags, GUID, and callback.
 - **Still unknown:** which later path, if any, populates the service-table pointer consumed at `[Context+0x14784]`; this callback chain by itself does not prove that the private record's `+0x10` field is that pointer. The builder's local buffer and the context passed to `0xFFB565EC` must still be traced separately.
 - **Not established:** no provider GUID or implementation for the private low-level service table has been identified by this callback analysis.
+
+
+### Correction: notification registration and callback ABI (2026-12-31)
+
+The prior section's callback argument interpretation needs correction and the NotifyPpi identification can now be strengthened.
+
+- Helper `0xFFB487C3` is a wrapper around the PEI Services table method at offset `+0x24`: it loads the service table pointer and calls `[table+0x24]` with the descriptor pointer and the wrapper's argument. In the PEI Services ABI, slot `+0x24` is `NotifyPpi`. This is direct call evidence, not merely a descriptor-shape inference.
+- At `0xFFB55C43`, the descriptor flags are set to `0x80000020`: `EFI_PEI_PPI_DESCRIPTOR_NOTIFY_CALLBACK` (0x20) plus `EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST` (0x80000000).
+- The descriptor begins at `record+4`; its GUID pointer is `record+8`, callback pointer `record+0x0C`. The enclosing private record has magic at `+0x00`, a DWORD at `+0x10), and a state byte at `+0x14`.
+- At registration, `record+0x10` is explicitly initialized to zero (`EBX=0)); it is not populated by this code with a service-table pointer.
+- EFI PEI notification callback ABI is `(PeiServices, NotifyDescriptor, Ppi)`. In callback `0xFFB572EF`, `[ebp+0x08]` is the PeiServices argument and `[ebp+0x0C]` is the NotifyDescriptor pointer. Subtracting four from the latter recovers the private record base because the descriptor starts at `record+4). The third callback argument at `[ebp+0x10]` is not used in the shown builder call.
+- Callback callsite `0xFFB5732A–0xFFB57335` passes three builder arguments: private record `record`, PeiServices pointer `[ebp+0x08]), and the DWORD `[record+0x10]` (zero at registration). The builder's large stack displacement at `0xFFB5675C` resolves to the PeiServices pointer, not a separate sixth logical parameter.
+- The GUID pointer at `record+8` is selected conditionally from `0xFFBCE520` or `0xFFBCE3F0`, based on bit 2 of the located PPI's field `+0x3C). The callback itself first locates the PPI associated with `0xFFBCE3F0` using `0xFFB48792` at `0xFFB5730C–0xFFB57319`; the selected notification GUID can therefore differ from the lookup GUID.
+- **Confirmed:** this is a callback-level `NotifyPpi` registration; the callback receives PeiServices and the matching notification descriptor; private record `+0x10` is zero at registration.
+- **Unknown:** actual EFI_GUID values at `0xFFBCE520` and `0xFFBCE3F0` have not yet been decoded from the raw image in this pass; do not assign symbolic PPI names. Also unknown is the identity of the external PPI implementation that causes the notification to fire on a given boot.
+- **Important consequence:** this callback path does not currently explain the origin of the low-level operation table at `[Context+0x14784]`. In particular, it does not support the previous possibility that `record+0x10` carries that table pointer: it is initialized to zero, and the callback's PPI argument is separate.
+
+Specification references for the callback ABI and descriptor fields: PI Specification `NotifyPpi()` and `EFI_PEI_NOTIFY_DESCRIPTOR`; the callback receives PeiServices, NotifyDescriptor, and the matching PPI interface pointer. See references cited in the investigation chat.

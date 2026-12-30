@@ -735,3 +735,36 @@ Initial byte-level observations from the main copy:
 - **Unknown:** exact header structure, meaning of the date-like DWORD and length-like DWORD, encoding/compression/encryption scheme, any signature/certificate layout, and whether the payload is consumed at runtime on this platform.
 - Do not label the `+0xE0) region as a signature, digest, certificate, or encrypted image without identifying a matching consumer/parser or validating a format.
 - Next useful step: trace how `BiosGuardPolicyOverride` reads and parses the HOB file pointer/size, especially any accesses relative to payload base and any checks against the metadata fields above. Then compare those accesses with this raw payload.
+
+
+### BiosGuardPolicyOverride consumer cross-check (2026-12-30)
+
+Inspected the full archived IA32 TE disassembly:
+
+- Module SHA-256: `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`
+- Disassembly: `FW_DUMP/objdump-archive/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/disassembly.asm`
+- Target-HOB lookup is in callback RVA `0x412`; lookup helper is `0x7F9`, which walks HOBs and compares the GUID at candidate HOB `+0x08).
+
+#### Callback behavior
+
+- RVA `0x4F7`: calls PEI Services `GetHobList` through slot `+0x30`; RVA `0x500` passes the returned list to the target GUID-HOB search helper `0x7F9`.
+- RVA `0x519–0x532`: locates a PPI using GUID pointer returned by helper `0x97A` (value `0x70)); invokes interface method at vtable offset `+0x4C`.
+- RVA `0x53E`: calls helper `0x373`, which uses PPI interface methods at offsets `+0x38`, `+0x3C`, and `+0x40` to enumerate/obtain records. The callback then copies 32-byte blocks into HOB offsets `+0x30), `+0x50), and `+0x70) (RVA `0x554–0x584`).
+- RVA `0x5DC–0x640`: writes range entries as 8-byte pairs beginning at HOB `+0xC0), increments a byte count, and caps the count at `0x3F` (stored at HOB `+0xBC`).
+- RVA `0x652–0x663`: writes DWORD `0xB0 + 8*count` at HOB `+0x18`. This is the length of the constructed hash input region, not the RAW FFS payload size.
+- RVA `0x665–0x670`: writes `0x00057000` at HOB `+0x94) and `+0x2E4).
+- RVA `0x676–0x689`: sets/clears bit `0x10` in HOB `+0x9C` according to bit `0x02` of a field at a separate returned structure `[stack+0x2C]+0x24`.
+- RVA `0x6A3), `0x6AF), and `0x6C3` call wrappers `0x97E), `0x98B), and `0x965`. Their callees `0xC26), `0xC6D), and `0xB5A` implement SHA-256 initialization, update, and finalization respectively. The SHA-256 initial state constants at RVA `0xC34–0xC65` match the standard SHA-256 IV.
+- The hash update is passed the address `HOB+0x18` and the length just stored there (`0xB0 + 8*count`). The 32-byte digest is copied to a separate output structure at `+0x20) (RVA `0x6C8–0x6D6`).
+
+#### RAW FFS pointer/size negative result
+
+- The callback's target-HOB field accesses reach at most `+0x2E4` in the relevant data-building/hash path. No dereference of HOB `+0x308` and no read of HOB `+0x320` were identified in this module's complete disassembly.
+- Therefore **BiosGuardPolicyOverride is not the consumer/parser of the RAW FFS payload through the producer's `+0x308/+0x320` outputs**, based on this disassembly.
+- It does consume and modify the target GUID HOB's policy/range metadata and computes SHA-256 over the constructed HOB region beginning at `+0x18`; this digest is copied to a separate output structure. This is not evidence that it hashes the 67,136-byte RAW FFS body.
+- The RAW payload's DWORD at body `+0x90` is read by the producer and copied to HOB `+0x90`, but this callback does not use that value as a RAW-file parser input.
+
+#### Evidence limits and next target
+
+- Static code only; callback execution and PPI availability at runtime remain unproven.
+- Continue with `BiosGuardServices` and `RomDataMigration`, both previously confirmed to read HOB fields `+0x308` and `+0x320`. They are the more promising consumers for identifying the RAW payload format and any validation/decompression/authentication logic.

@@ -3060,3 +3060,32 @@ All four offsets `0x3660`, `0x390D`, `0x390E`, and `0x3922`, as well as `0x38FB`
 User-provided bytes at offsets `0x38FB` and `0x38FC` begin with zero bytes; this alone does not establish the selected SKU's effective values. The PCD value at `0x3660` and the three BOOLEAN values at `0x390D`, `0x390E`, and `0x3922` have not yet been dumped.
 
 The upstream EDK II PEI PCD implementation confirms the one-based token lookup, the UINT8 BOOLEAN marker test, DynamicEx GUID+token lookup, and local descriptor offset/type dispatch. Its `GetWorker()` uses the descriptor offset for DATA storage. These are implementation references, not proof that ASUS firmware uses an identical source revision: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c .
+
+
+### PCD uninitialized database tail and SKU delta audit (2026-12-30)
+
+The uploaded `touchpad/cmd-output.txt` contains the complete SKU delta parser output for the FV_BB1 PCD Raw section (SHA-256 `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`).
+
+**Critical layout correction:** Raw-file offsets beyond header `Length=0x3578` are not necessarily offsets into the runtime PCD database's initialized data. EDK II PEI `BuildPcdDatabase()` allocates a GUID HOB of `Length + UninitDataBaseSize`, zeroes the entire allocation, and copies only `Length` bytes from the Raw database binary. Here:
+- initialized database length: `0x3578`;
+- uninitialized tail size: `0x3EE`;
+- runtime PCD database allocation size: `0x3966`;
+- uninitialized tail: runtime database offsets `[0x3578, 0x3966)`.
+
+The following local-token offsets lie in that runtime uninitialized tail:
+- DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC : 0x30006`: DATA/UINT64 at database offset `0x3660`;
+- DynamicEx `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0 : 0x113`: DATA/UINT8 at `0x38FB`;
+- DynamicEx `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0 : 0x114`: DATA/UINT8 at `0x38FC`;
+- platform token `0x67`: DATA/BOOLEAN at `0x390D`;
+- platform token `0x68`: DATA/BOOLEAN at `0x390E`;
+- platform token `0xB0`: DATA/BOOLEAN at `0x3922`.
+
+Therefore the earlier direct reading of Raw bytes at `0x3660` (which showed 20) was incorrect as a PCD value interpretation: Raw-file offset `0x3660` is part of the SKU-delta blob, while runtime database offset `0x3660` is in the zero-initialized uninitialized tail. Likewise Raw bytes at `0x38FB` etc. are not the runtime PCD values. Per upstream EDK II PEI implementation, these runtime locations are zero immediately after `BuildPcdDatabase()` completes. They may subsequently be changed by PCD Set operations; actual ASUS runtime values and later writers remain unproven.
+
+**SKU delta scan result:** all nonempty SKU records were decoded. Records begin at Raw offset `0x3578`, have a 20-byte header, and contain DWORD patch entries (low 24 bits offset, high byte value). The nonempty records patch only offsets in `0x39C–0x3BD`; no record patches any of the six runtime PCD database offsets listed above. The base SKU `0x0` has no delta record. This proves these six PCD values are not supplied by the decoded SKU delta entries; it does not prove they remain zero after other PEIMs execute.
+
+Observed nonempty SKU records: `SKU=0x3F`, `0x10`, `0x4000010`, `0x1E`, `0x13` and variants, `0x15` and variants, `0x16`, `0x1F`, `0x1D`, `0x19`, `0x1A`, `0x1B`, `0x1C`, `0x12`, `0x14`, `0x1`, `0x2`, `0x3`, `0x4`, `0x20004`, `0xF`, `0xA` and `0x1000A`, `0xB` and `0x1000B`, `0xC`, `0xE`, `0x5` and variants, and `0x17` and variants. All have `compared=0`. The many empty records have `Length=0x14`, zero patch entries.
+
+**Evidence boundary:** upstream EDK II source documents the PCD layout and provides the exact `BuildPcdDatabase()` allocation/zero/copy sequence. This is a strong implementation match for the identified standard PCD database format, but it does not by itself prove ASUS used the identical source revision or that the PEIM completed successfully at runtime. ASUS PcdPeim's own disassembly/runtime path should be checked before elevating the runtime-zero result from implementation-derived to platform-confirmed.
+
+Reference: upstream EDK II `MdeModulePkg/Universal/PCD/Pei/Service.c`, `BuildPcdDatabase()` and `GetWorker()`: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c . The upstream `Pcd.inf` explains the separate Init/UnInit regions and that the PCD descriptor offset is relative to the runtime database array: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Dxe/Pcd.inf .

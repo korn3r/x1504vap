@@ -2599,3 +2599,31 @@ Interpretation:
 - **Not established:** whether every descriptor is actually passed to the InstallPpi wrapper on an executed path, whether NULL-interface entries are accepted/meaningful marker PPIs, and whether any dynamically constructed descriptor among the other wrapper callers publishes one of the three target GUIDs.
 - This decode closes the specific static-descriptor candidates listed above; it does not close stack/heap-built descriptors, indirect wrapper paths, or other PEI images.
 
+
+
+### Reconciliation of seven SiInitPreMemFsp wrapper callers (2026-12-30)
+
+The seven caller addresses supplied in the current follow-up were checked directly against the archived disassembly for the main `SiInitPreMemFsp` image (SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; archive disassembly blob SHA `14ea2d952bd230520a99b5a76f9d79059b62c127`). The earlier empty grep was caused by searching for VA strings in the user's local copy/path context; the canonical archive contains the full instructions.
+
+| InstallPpi wrapper caller | Descriptor argument / construction | GUID | Classification |
+|---|---|---|---|
+| `0xFFB50F37` | `EDI+4`; object allocated as `0x1B8`, helper `0xFFB50D7F` initializes embedded descriptor | `9CA93627-B65B-4324-A202-C0B461764543` | Runtime-built descriptor; fixed GUID pointer `0xFFBCE1D0` |
+| `0xFFB51880` | Allocates `0x70`; writes flags at `[EDI]`, GUID at `[EDI+4]`, interface at `[EDI+8]` | `DADE7CE3-6971-4B75-825E-0EE0EB17722D` | Runtime-built descriptor; GUID pointer `0xFFBCE4E0`; preceding LocatePpi with same GUID and install on not-found path |
+| `0xFFB5291F` | Pushes static descriptor `0xFFBD0758` | `D497B143-F3EF-4192-A8C5-5EF6CD6E4C87` | Static descriptor |
+| `0xFFB537B9` | Allocates `0x0C` descriptor and separate `0xD58` interface; writes flags/GUID/interface fields | `97ED4E5D-01A5-4A3C-B7E9-1A4EA3DD23CE` | Runtime-built descriptor; GUID pointer `0xFFBCE580`; preceding LocatePpi with same GUID and install on not-found path |
+| `0xFFB56D4F` | Pushes static descriptor `0xFFBD0884` | `009E0CF9-CF4C-11EC-AFDB-8038FB7444F5` | Static descriptor |
+| `0xFFB56EDD` | Pushes static descriptor `0xFFBD0890` | `A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9` | Static descriptor |
+| `0xFFB56F0D` | Pushes static descriptor `0xFFBD0884` again | `009E0CF9-CF4C-11EC-AFDB-8038FB7444F5` | Repeated static descriptor |
+
+Instruction-level observations:
+- `0xFFB50F37`: immediately before the wrapper call, `lea eax,[edi+4]` and `push eax`. Helper `0xFFB50D7F` sets descriptor flags `0x80000010`, GUID pointer `0xFFBCE1D0`, and interface pointer `EDI+0x10`.
+- `0xFFB51880`: allocates `0x70` bytes; writes descriptor flags `0x80000010`, GUID pointer from EBX (`0xFFBCE4E0`), and interface pointer `EDI+0x18`; passes EDI.
+- `0xFFB537B9`: after a LocatePpi attempt with GUID pointer `0xFFBCE580`, on EFI_NOT_FOUND it allocates a `0xD58` interface and a `0x0C` descriptor, then writes flags `0x80000010`, GUID pointer EDI, and interface pointer to the allocated object.
+- `0xFFB5291F`, `0xFFB56D4F`, `0xFFB56EDD`, and `0xFFB56F0D` each pass a fixed descriptor address directly; the GUIDs are from the previously decoded static descriptor table.
+
+None of these seven registrations publishes any of the three unresolved `PlatformInitPostMem` LocatePpi selectors:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+
+This agrees with the existing full 18-callsite reconciliation in `touchpad/setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md`: 13 static descriptor arguments, four runtime-built descriptors, and one repeated static descriptor call. All four dynamic GUIDs and all 13 static descriptor GUIDs are non-target. This closes the seven supplied callsites only; it does not prove that no other PEI image or indirect publication path provides the three selectors.

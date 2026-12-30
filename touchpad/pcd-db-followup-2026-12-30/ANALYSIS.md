@@ -755,3 +755,25 @@ All three offsets are in the zeroed but not Raw-copied interval `[0x3578, 0x3966
 - Reviewed exact GUID-hit candidate sets for both PEI PCD PPI GUIDs; no confirmed setter for `0x67`, `0x68`, or `0xB0` found.
 - Reviewed direct literal references to the three storage offsets; no PCD-base-relative write found.
 - Runtime values after the primary HOB initialization remain Unknown until a later writer or runtime observation is found.
+
+
+## Resolve the FV_BB1 PcdPeim entrypoint branch: RegisterForShadow
+
+The previously unidentified PEI Services slot at `+0x74` is now identified.
+
+- TE metadata for FV_BB1 PcdPeim SHA `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d` gives entrypoint RVA `0x27D`.
+- At RVA `0x27D–0x281`, entrypoint code loads the first argument (FFS FileHandle) into ECX and tail-jumps to `0x484`.
+- At `0x49C–0x4A2`, `0x484` obtains the PEI Services table pointer and calls slot `+0x74`, passing the same FileHandle.
+- In the PI PEI Services table, IA32 slot `+0x74` is `RegisterForShadow`; the preceding slots are `FfsFindFileByName(+0x68)`, `FfsGetFileInfo(+0x6C)`, and `FfsGetVolumeInfo(+0x70)`.
+- `EFI_PEI_REGISTER_FOR_SHADOW` takes the PEIM FileHandle. Its documented statuses are:
+  - `EFI_SUCCESS`: PEIM successfully registered for shadowing;
+  - `EFI_ALREADY_STARTED`: previously registered;
+  - `EFI_NOT_FOUND`: FileHandle does not refer to a valid file handle.
+- At `0x4A6–0x4AB`, code compares the result with `EFI_NOT_FOUND`; any other status branches to `0x574`, which calls primary PCD database HOB constructor `0xEA9`.
+- Because the entrypoint receives its own FFS FileHandle from the PEI dispatcher, the constructor branch is the expected path for a valid PEIM FileHandle. This substantially reduces the uncertainty about the branch predicate, although the actual firmware execution and CreateHob success are not directly observed.
+- If the service returns `EFI_NOT_FOUND`, execution takes the alternate PPI-locate path at `0x4B1) and does not call `0xEA9` on that invocation.
+
+Evidence:
+- Confirmed: entrypoint argument forwarding; PEI Services slot `+0x74); RegisterForShadow identity; branch comparison; constructor call on non-NOT_FOUND status.
+- Inferred: on normal dispatch with a valid FileHandle, the primary runtime PCD HOB constructor should be reached.
+- Unknown: actual RegisterForShadow status and CreateHob result on the target boot; whether shadowing causes another invocation and how duplicate-HOB behavior is handled.

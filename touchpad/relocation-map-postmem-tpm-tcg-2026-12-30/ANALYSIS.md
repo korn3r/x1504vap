@@ -1338,3 +1338,20 @@ Unknown / evidence limits:
 - No provider/publication site for `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` has yet been established. A repo-wide text search found it only in prior candidate-GUID inventories; those occurrences are not a proven InstallPpi descriptor for this GUID.
 - Symbolic names and semantic purpose of `9ECAFD30` and record key `4A525577` remain unknown.
 - The conditional NotifyPpi registration, PPI publication sites, and callback body are static evidence only; they do not prove which branch is taken, whether a notification fires, or whether the callback completes on a boot.
+
+
+### Correction: 9ECAFD30 has a static InstallPpi publisher in SiInitPreMemFsp (2026-12-31)
+
+The earlier status of `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` as having no known provider is superseded. Reinspection of the current SiInitPreMemFsp disassembly and raw TE bytes established:
+
+- Caller at VA `0xFFB4CF90` pushes descriptor address `0xFFBD0660` and calls the confirmed PEI Services InstallPpi wrapper `0xFFB4876B` at `0xFFB4CF95`.
+- The descriptor is at raw TE file offset `0x9757C` (using the same `.data` mapping). Exact 12 bytes: `10 00 00 80 20 E5 BC FF 00 00 00 00`.
+- Decoded fields: Flags `0x80000010`; GUID pointer `0xFFBCE520`; interface pointer NULL. GUID at that pointer is `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`.
+- This is a confirmed static InstallPpi publication path in the same SiInitPreMemFsp image that registers NotifyPpi for this GUID conditionally at `0xFFB55C5F-0xFFB55C70`. It is not proof that the call executes or succeeds on a boot.
+- The notification callback uses the callback flag `0x20` with terminate-list bit `0x80000000`. PI Specification states that callback-mode notification is invoked immediately if the target PPI is already installed; otherwise it is invoked when the PPI is installed. Therefore either call ordering is compatible with the observed self-publication/notification arrangement, but the actual order and runtime path are not established by static code alone.
+
+The two statically resolved notification GUIDs now have these publisher paths:
+- `7408D748-FC8C-4EE6-9288-C4BEC092A410`: PlatformInitPreMem descriptor at `0xFFC9B350`, submitted at `0xFFC93FDB`, flags `0x80000010`, NULL interface; image SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+- `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`: SiInitPreMemFsp descriptor at `0xFFBD0660`, submitted at `0xFFB4CF95`, flags `0x80000010`, NULL interface; image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+Both descriptors are statically decoded as PPI descriptors with NULL interface pointers. Record this as observed; do not infer marker-PPI semantics or runtime success without additional evidence.

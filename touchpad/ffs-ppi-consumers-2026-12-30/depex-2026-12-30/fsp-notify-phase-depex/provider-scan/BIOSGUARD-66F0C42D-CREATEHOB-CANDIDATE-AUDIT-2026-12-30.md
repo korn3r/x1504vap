@@ -1702,3 +1702,73 @@ The following raw values are decoded from the user's dump and cross-checked agai
 - **Strongly inferred:** this SmmS3SaveState component implements or extends SMM LockBox-backed S3 boot-script storage/relocation.
 - **Unknown:** exact semantics of all operation selectors exposed by protocol `320AFE62...`, whether the request records are replayed/executed by another module, and runtime state on the user's machine.
 - **Important:** the three selector-3 requests previously traced from SaLateInitSmm still have their exact address/mask/value arguments, but now their provider context is understood as a LockBox/BootScriptData-related SMM service. Do not equate the target addresses with actual hardware registers until the downstream operation handler is identified.
+
+
+## Definitive identification: protocol 320AFE62 is EFI_S3_SMM_SAVE_STATE_PROTOCOL (2026-12-30)
+
+The protocol previously described only as a command dispatcher is now identified by exact GUID and method behavior:
+- GUID `320AFE62-E593-49CB-A9F1-D4C2F4AF014C` = `EFI_S3_SMM_SAVE_STATE_PROTOCOL_GUID`.
+- Public PI definition: `EFI_S3_SMM_SAVE_STATE_PROTOCOL` is the SMM boot-script abstraction, with methods `Write`, `Insert`, `Label`, `Compare`. Entries are replayed on an S3 resume in recorded order. Public definitions cross-checked against UEFI PI 1.9 and EDK2 headers/source.
+- The four pointers at interface RVA `0x4100` map in order to:
+  - `+0x00` RVA `0x27D8`: Write dispatcher.
+  - `+0x08` RVA `0x2958`: Insert dispatcher.
+  - `+0x10` RVA `0x2AE4`: Label.
+  - `+0x18` RVA `0x2C44`: Compare.
+- This replaces the earlier provisional labels "second dispatcher", "multi-argument routine", and "range-validation routine" with the PI protocol method identities. Method +0x18's range/position comparisons are consistent with Compare semantics.
+
+### Write dispatcher opcode map
+The Write method dispatcher at `0x27D8` accepts opcode IDs 0 through 16 and maps them to handlers. This sequence exactly matches the PI `EFI_BOOT_SCRIPT_*_OPCODE` enumeration:
+| Opcode | PI operation | Handler RVA |
+|---:|---|---:|
+| 0 | IO_WRITE | `0x1750` |
+| 1 | IO_READ_WRITE | `0x1848` |
+| 2 | MEM_WRITE | `0x1940` |
+| 3 | MEM_READ_WRITE | `0x1A3C` |
+| 4 | PCI_CONFIG_WRITE | `0x1B34` |
+| 5 | PCI_CONFIG_READ_WRITE | `0x1C4C` |
+| 6 | SMBUS_EXECUTE | `0x1FC0` |
+| 7 | STALL | `0x21A0` |
+| 8 | DISPATCH | `0x221C` |
+| 9 | DISPATCH_2 | `0x23CC` |
+| 10 | INFORMATION | `0x245C` |
+| 11 | PCI_CONFIG2_WRITE | `0x1E90` |
+| 12 | PCI_CONFIG2_READ_WRITE | `0x1D60` |
+| 13 | IO_POLL | `0x2298` |
+| 14 | MEM_POLL | `0x2568` |
+| 15 | PCI_CONFIG_POLL | `0x2698` |
+| 16 | PCI_CONFIG2_POLL | `0x3A0C` |
+
+### Opcode 3 record layout is the standard PI MEM_READ_WRITE record
+Handler `0x1A3C` constructs:
+- WORD `OpCode=3` at record `+0`.
+- BYTE `Length` at `+2`.
+- DWORD `Width` at `+3`.
+- QWORD `Address` at `+7`.
+- `Data` bytes immediately after the packed `EFI_BOOT_SCRIPT_MEM_READ_WRITE` header.
+- `DataMask` bytes immediately after Data.
+This exactly matches EDK2's packed `EFI_BOOT_SCRIPT_MEM_READ_WRITE` structure (`UINT16 OpCode; UINT8 Length; UINT32 Width; UINT64 Address;`) followed by Data and DataMask. Width value 2 means `EfiBootScriptWidthUint32`; payload width is 4 bytes.
+- The handler obtains a slot from the shared buffer and calls `0x39B8`; `0x39B8` routes the serialized bytes through `0x3104` into the LockBox object keyed by `BootScriptData`.
+- Thus the three calls from SaLateInitSmm are **S3 boot-script MEM_READ_WRITE entries**, not immediate register writes and not an independent arbitrary command queue.
+
+### Corrected SaLateInitSmm opcode-3 values
+The prior table had Data and DataMask labels reversed. Correct PI parameter order is Data first, DataMask second. Callsite stack setup and handler copy order establish:
+
+| Callsite | Address source | Width | Data (OR) | DataMask (AND) |
+|---|---|---:|---:|---:|
+| `0x1629` | selected descriptor base + `0xAC` | 2 (UINT32) | `0x00000002` | `0xFFFFF3FF` |
+| `0x16BF` | selected descriptor base + `0x200` | 2 (UINT32) | `0x00000000` | `0xF3FFFFFF` |
+| `0x175B` | selected descriptor base + `0x258` | 2 (UINT32) | `0x00000004` | `0xFFFFFFFB` |
+
+PI MEM_READ_WRITE replay semantics: `NewValue = (OldValue & DataMask) | Data`.
+Therefore these entries encode:
+- at `base+0xAC`: clear bits 10–11, then set bit 1;
+- at `base+0x200`: clear bits 26–27;
+- at `base+0x258`: clear bit 2, then set bit 2.
+These are memory-space script operations. They may target MMIO-backed registers, but address mapping / hardware identity is not yet established.
+
+### Revised interpretation
+- **Confirmed:** SaLateInitSmm uses the standard SMM S3 Save State protocol's Write method to append three opcode-3 MEM_READ_WRITE records.
+- **Confirmed:** SmmS3SaveState stores these records through the BootScriptData LockBox-backed data object.
+- **Specification-backed behavior:** SMM S3 Save State records are replayed in order on S3 resume; this is the intended semantics of the protocol, not proof that this platform's particular records were later replayed on a real resume.
+- **Corrected:** the three calls do not directly perform the memory updates at their callsites. They record updates for the S3 boot script. The previous description of these as immediate masked register-update requests is superseded.
+- **Unknown:** runtime success of each Write call, selected descriptor base values on this boot, exact hardware block represented by each address, and whether a later S3 resume replayed these records successfully.

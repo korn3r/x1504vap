@@ -253,3 +253,50 @@ Image SHA-256: `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198
 - No producer of the BIOS Guard GUID HOB has been identified in this pass.
 - Static callsites do not prove that the PEIMs dispatched, that CreateHob succeeded at runtime, or that any resulting HOB was present in the target boot.
 - Remaining gap: broader call-graph coverage for wrappers/indirect calls and additional PEIMs, especially any provider of the data consumed by `BiosGuardPolicyOverride` or the HOB-walk interfaces used by BIOS Guard consumers.
+
+
+## Additional BIOS Guard consumers of GUID HOB 66F0C42D (2026-12-30)
+
+The target GUID is not unique to `BiosGuardPolicyOverride`. Both `BiosGuardRecovery` and `BiosGuardVerifyRomImage` independently construct the same GUID on the stack and pass its address to a GUID-HOB lookup helper.
+
+### BiosGuardRecovery
+
+Image SHA-256: `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271`.
+
+- Function begins at RVA `0x1267`.
+- RVA `0x1273–0x129A` writes the target GUID as four DWORDs into local stack bytes `[ESP+0x18..0x27]`: `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
+- RVA `0x130A` calls helper `0x94F`; helper `0x94F` obtains the HOB-list head through PEI Services slot `+0x30` (`GetHobList`).
+- RVA `0x1311–0x1315` passes the returned list in EDX and `&GUID` in ECX to helper `0x99D`; the result is stored at `[ESP+0x3C]`.
+- Helper `0x99D` walks HOBs through helper `0x97A`, selecting HOB type `0x0004`; it compares the 16 bytes at candidate HOB `+0x08` with the supplied GUID using helper `0x8F0`. It returns the matching HOB header pointer or NULL.
+- RVA `0x131E–0x1327` tests the returned pointer and returns `EFI_NOT_FOUND` (`0x8000000E`) when no matching HOB is found.
+
+This is a confirmed static consumer/lookup of the target GUID HOB. The separate CreateHob path previously identified in `BiosGuardRecovery` creates GUID `3878F550-1A55-4E6E-8C6F-6A2AA17E0E65`, not the target.
+
+### BiosGuardVerifyRomImage
+
+Image SHA-256: `94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b`.
+
+- Function begins at RVA `0x0D56`.
+- RVA `0x0D62–0x0D89` writes the same target GUID as four DWORDs into local stack bytes `[ESP+0x18..0x27]`.
+- RVA `0x0DF9` calls helper `0x6EA`; helper `0x6EA` obtains the HOB-list head through PEI Services slot `+0x30` (`GetHobList`).
+- RVA `0x0E00–0x0E04` passes the HOB list in EDX and `&GUID` in ECX to helper `0x738`; the result is stored at `[ESP+0x3C]`.
+- Helper `0x738` walks HOBs through helper `0x715`, filters type `0x0004`, and compares candidate HOB `+0x08` against the requested GUID through helper `0x7DB`. It returns the matching HOB header pointer or NULL.
+- RVA `0x0E0D–0x0E16` tests the result and returns `EFI_NOT_FOUND` (`0x8000000E`) if the HOB is absent.
+
+This is an independent confirmed static consumer/lookup of the target GUID HOB. The subsequent path uses the returned HOB pointer as input to further BIOS Guard processing; exact semantic interpretation of every payload field is not established by this lookup alone.
+
+### Cross-module consequence
+
+Three BIOS Guard modules now have confirmed static references to the target GUID:
+
+| Module | Role established by disassembly |
+|---|---|
+| `BiosGuardPolicyOverride` | Finds the HOB and uses its payload as a working/hash-input object; writes payload/range data and computes SHA-256. |
+| `BiosGuardRecovery` | Finds the same GUID Extension HOB; returns `EFI_NOT_FOUND` if absent. |
+| `BiosGuardVerifyRomImage` | Finds the same GUID Extension HOB; returns `EFI_NOT_FOUND` if absent. |
+
+This materially narrows the likely purpose of the HOB: it is a shared BIOS Guard data object expected by multiple BIOS Guard PEIMs, not merely a private scratch HOB for `BiosGuardPolicyOverride`.
+
+**Still Unknown:** the producer of this HOB; the source and lifecycle of its initial payload; whether all three consumers are dispatched on the target boot; and the semantic/authentication meaning of the 32-byte block at HOB payload offset `+0x18` used by `BiosGuardPolicyOverride`.
+
+Static GUID construction and lookup do not prove runtime HOB presence or successful consumer execution.

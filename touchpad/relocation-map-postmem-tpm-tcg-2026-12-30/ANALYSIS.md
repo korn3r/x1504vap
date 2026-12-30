@@ -28,7 +28,7 @@ Static code references in the `.text` disassembly:
 - RVA `0xC04`: `mov ecx, 0xD540`; call RVA `0x2088`.
 - The same two immediate references are present at raw `.text` section offsets `0x97E` and `0x9A5`.
 
-The caller tests the helper return value. On a non-null result it reads fields at offsets `+0x18` and `+0x0C) from a structure reached through the returned pointer, and iterates using a 16-bit value at offset `+0x02`. The shown path compares values from the returned structure against caller-provided fields. The helper implementations have not yet been decoded in this investigation.
+The caller tests the helper return value. On a non-null result it reads fields at offsets `+0x18` and `+0x0C` from a structure reached through the returned pointer, and iterates using a 16-bit value at offset `+0x02`. The shown path compares values from the returned structure against caller-provided fields. The helper implementations have not yet been decoded in this investigation.
 
 ### AmiTcgPlatformPeiAfterMem
 
@@ -45,7 +45,7 @@ Static code references in the `.text` disassembly:
 - RVA `0x53F`: `mov ecx, 0x7B80`; call RVA `0xC63`.
 - The same two immediate references are present at raw `.text` section offsets `0x2DF` and `0x300`.
 
-The caller tests the helper return value. On a non-null result it compares fields at offsets `+0x18` and `+0x24) against caller-provided values, and iterates using the 16-bit value at offset `+0x02`. The helper implementations have not yet been decoded in this investigation.
+The caller tests the helper return value. On a non-null result it compares fields at offsets `+0x18` and `+0x24` against caller-provided values, and iterates using the 16-bit value at offset `+0x02`. The helper implementations have not yet been decoded in this investigation.
 
 ## Evidence assessment
 

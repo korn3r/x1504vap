@@ -2976,3 +2976,24 @@ D3AC calls gPcdPpiGuid method +0x18 (GetBool) with PCD tokens 0x67, 0x68, and 0x
 For gSiPolicy record 4B2DE99E, PlatformInitPostMem updates bit 0 of field +0x1C from a byte in its local configuration buffer when helper B7DA succeeds; otherwise it clears that bit. B7DA checks state via helper 0x9C92 and memory-mapped DWORD 0xFE001E44, then compares a value returned by helper 0x12806 with 0x7FFF. Semantic names remain unknown.
 
 The PCD token names 0x67/0x68/0xB0 and high-level meanings of the two gSiPolicy records are not yet established.
+
+
+### PcdPeim Raw-section EXMAP: 69D13BF0 is a token-space GUID, not evidence of a PPI (2026-12-30)
+
+The PcdPeim FFS Raw-section payload from primary and backup FV_BB1 is byte-identical:
+
+- Path (primary): `FV/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/3 PcdPeim/0 Raw section/body.bin`.
+- Path (backup): `FV/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/3 PcdPeim/0 Raw section/body.bin`.
+- Both SHA-256: `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`.
+- Raw section metadata: body size 18,304 bytes (`0x4780`); section total size `0x4784`; raw section base `0x6190`.
+
+The decoded payload contains a 98-entry EXMAP at offset `0x3C0`, a local-token table beginning at `0x6D0`, and a GUID table beginning at `0xEA4`. GUID-table index 7 is `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`. Exactly two EXMAP entries refer to this GUID index:
+
+| EXMAP index | ExToken | LocalIndex | LocalValue |
+|---:|---:|---:|---:|
+| 83 | `0x00000113` | 487 | `0x010038FC` |
+| 84 | `0x00000114` | 488 | `0x04000394` |
+
+The corresponding local-token values are at offsets `0xE6C` and `0xE70` respectively (`0x6D0 + 4 * LocalIndex`). The payload's EXMAP/GUID-table relationship identifies `69D13BF0...` as a GUID key in the PCD database's extended-token mapping, not as a PEI PPI publication descriptor. The two records establish two extended-token-to-local-token mappings; the semantic names and data types of ExTokens `0x113` and `0x114`, and the meaning of the encoded LocalValue words, remain unresolved.
+
+This supersedes the earlier broad characterization of the Raw-section hit as merely an unexplained GUID occurrence. It still does not establish any InstallPpi provider for `69D13BF0...`; the executable PcdPeim image's PPI publication audit remains separate, and its actual PPI descriptors do not use this GUID.

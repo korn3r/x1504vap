@@ -1,1040 +1,500 @@
 ROOT="/home/u/code/x1504vap315-all-extract"
-REPO="/home/u/code/x1504vap"
 
-PREMEM="$REPO/FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm"
-SIINIT=$(find "$ROOT" -type f \
-  -path '*SiInitFsp*/1 PE32 image section/body.bin' -print -quit)
+python3 - "$ROOT" <<'PY'
+import sys, hashlib
+from pathlib import Path
 
-echo "=== SiInitFsp image ==="
-printf '%s\n' "$SIINIT"
+root = Path(sys.argv[1])
 
-echo
-echo "=== Callback entry points in SiInitPreMemFsp ==="
-python3 - "$PREMEM" <<'PY'
-import re, sys
+targets = {
+    "gSiPolicyPpiGuid": bytes.fromhex(
+        "01 FA BF AE DC 7E FF 49 8D 88 CB 84 8C 5E 86 70"
+    ),
+    "F69ABF86": bytes.fromhex(
+        "86 BF 9A F6 48 40 EF 44 A8 EF 6C 7F 20 4A C8 DA"
+    ),
+}
 
-p = sys.argv[1]
-lines = open(p, errors="replace").readlines()
-targets = [
-    0xFFB4F4F2, 0xFFB4F55E, 0xFFB4F5B1, 0xFFB4F4CD,
-    0xFFB41FEE, 0xFFB41F91, 0xFFB42E28, 0xFFB42E29,
-    0xFFB42E32, 0xFFB42DCB, 0xFFB42DB3, 0xFFB42D06,
-    0xFFB42D4A, 0xFFB42D38, 0xFFB42D0F, 0xFFB42CDB,
-    0xFFB42DEC, 0xFFB42C44, 0xFFB42C7B, 0xFFB42BFB,
-    0xFFB42B05, 0xFFB42BAA, 0xFFB42BEF, 0xFFB42BD6,
-    0xFFB42DC2,
-]
-for target in targets:
-    pat = re.compile(r"^\s*%x:" % target, re.I)
-    hits = [i for i, line in enumerate(lines) if pat.search(line)]
-    print(f"\n===== {target:#010x}; matches={len(hits)} =====")
-    for i in hits[:1]:
-        print("".join(lines[i:i+35]), end="")
+seen = set()
+counts = {name: 0 for name in targets}
+
+for p in root.rglob("body.bin"):
+    try:
+        data = p.read_bytes()
+    except OSError as e:
+        print("READ_ERROR:", p, e)
+        continue
+
+    sha = hashlib.sha256(data).hexdigest()
+
+    for name, guid in targets.items():
+        pos = 0
+        while True:
+            pos = data.find(guid, pos)
+            if pos < 0:
+                break
+
+            key = (name, sha, pos)
+            if key not in seen:
+                seen.add(key)
+                counts[name] += 1
+                print(f"\n=== {name} HIT ===")
+                print("path:", p)
+                print("sha256:", sha)
+                print("size:", len(data))
+                print("offset:", hex(pos))
+                lo = max(0, pos - 0x30)
+                hi = min(len(data), pos + 0x50)
+                print("context:", data[lo:hi].hex(" "))
+
+            pos += 1
+
+print("\n=== SUMMARY ===")
+for name, count in counts.items():
+    print(name, count)
 PY
 
-echo
-echo "=== SiInitFsp disassembly file, if already exported ==="
-find "$REPO/FW_DUMP/objdump-archive/objects" -path '*/disassembly.asm' \
-  | while read -r f; do
-      if grep -qiE '799d|bc2d' "$f"; then
-        echo "$f"
-      fi
-    done
-=== SiInitFsp image ===
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
+sha256: 19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de
+size: 720896
+offset: 0x33cf6
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
+sha256: 19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de
+size: 720896
+offset: 0x341be
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-=== Callback entry points in SiInitPreMemFsp ===
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
+sha256: 19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de
+size: 720896
+offset: 0x34c7e
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb4f4f2; matches=1 =====
-ffb4f4f2:	55                   	push   ebp
-ffb4f4f3:	8b ec                	mov    ebp,esp
-ffb4f4f5:	51                   	push   ecx
-ffb4f4f6:	56                   	push   esi
-ffb4f4f7:	8b 75 08             	mov    esi,DWORD PTR [ebp+0x8]
-ffb4f4fa:	b8 00 28 00 00       	mov    eax,0x2800
-ffb4f4ff:	83 4e 24 23          	or     DWORD PTR [esi+0x24],0x23
-ffb4f503:	66 89 46 20          	mov    WORD PTR [esi+0x20],ax
-ffb4f507:	c7 46 1c 00 00 20 00 	mov    DWORD PTR [esi+0x1c],0x200000
-ffb4f50e:	e8 70 4b ff ff       	call   0xffb44083
-ffb4f513:	3d 70 06 0b 00       	cmp    eax,0xb0670
-ffb4f518:	74 0c                	je     0xffb4f526
-ffb4f51a:	e8 64 4b ff ff       	call   0xffb44083
-ffb4f51f:	3d a0 06 0b 00       	cmp    eax,0xb06a0
-ffb4f524:	75 33                	jne    0xffb4f559
-ffb4f526:	8d 45 08             	lea    eax,[ebp+0x8]
-ffb4f529:	50                   	push   eax
-ffb4f52a:	8d 45 fc             	lea    eax,[ebp-0x4]
-ffb4f52d:	50                   	push   eax
-ffb4f52e:	6a 1c                	push   0x1c
-ffb4f530:	6a 01                	push   0x1
-ffb4f532:	e8 c8 47 ff ff       	call   0xffb43cff
-ffb4f537:	83 c4 10             	add    esp,0x10
-ffb4f53a:	85 c0                	test   eax,eax
-ffb4f53c:	75 0e                	jne    0xffb4f54c
-ffb4f53e:	39 45 08             	cmp    DWORD PTR [ebp+0x8],eax
-ffb4f541:	75 09                	jne    0xffb4f54c
-ffb4f543:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
-ffb4f546:	d1 e8                	shr    eax,1
-ffb4f548:	24 01                	and    al,0x1
-ffb4f54a:	eb 02                	jmp    0xffb4f54e
-ffb4f54c:	32 c0                	xor    al,al
-ffb4f54e:	84 c0                	test   al,al
-ffb4f550:	74 07                	je     0xffb4f559
-ffb4f552:	c7 46 1c 00 00 40 00 	mov    DWORD PTR [esi+0x1c],0x400000
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin
+sha256: 12a06f08b65f60486baf75b928a13ff02f5cc897beb5d631291ee914b5222ee3
+size: 1376256
+offset: 0x9e360
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
 
-===== 0xffb4f55e; matches=1 =====
-ffb4f55e:	55                   	push   ebp
-ffb4f55f:	8b ec                	mov    ebp,esp
-ffb4f561:	51                   	push   ecx
-ffb4f562:	56                   	push   esi
-ffb4f563:	33 f6                	xor    esi,esi
-ffb4f565:	8d 45 fc             	lea    eax,[ebp-0x4]
-ffb4f568:	56                   	push   esi
-ffb4f569:	50                   	push   eax
-ffb4f56a:	56                   	push   esi
-ffb4f56b:	56                   	push   esi
-ffb4f56c:	6a 01                	push   0x1
-ffb4f56e:	e8 b9 73 ff ff       	call   0xffb4692c
-ffb4f573:	83 c4 14             	add    esp,0x14
-ffb4f576:	e8 71 a1 fe ff       	call   0xffb396ec
-ffb4f57b:	f6 45 fc 40          	test   BYTE PTR [ebp-0x4],0x40
-ffb4f57f:	74 2b                	je     0xffb4f5ac
-ffb4f581:	a8 01                	test   al,0x1
-ffb4f583:	74 27                	je     0xffb4f5ac
-ffb4f585:	8b 45 08             	mov    eax,DWORD PTR [ebp+0x8]
-ffb4f588:	c7 40 1c 00 00 05 00 	mov    DWORD PTR [eax+0x1c],0x50000
-ffb4f58f:	c7 40 20 00 00 0f 00 	mov    DWORD PTR [eax+0x20],0xf0000
-ffb4f596:	89 70 54             	mov    DWORD PTR [eax+0x54],esi
-ffb4f599:	89 70 38             	mov    DWORD PTR [eax+0x38],esi
-ffb4f59c:	89 70 3c             	mov    DWORD PTR [eax+0x3c],esi
-ffb4f59f:	89 70 30             	mov    DWORD PTR [eax+0x30],esi
-ffb4f5a2:	89 70 34             	mov    DWORD PTR [eax+0x34],esi
-ffb4f5a5:	c7 40 24 00 00 40 00 	mov    DWORD PTR [eax+0x24],0x400000
-ffb4f5ac:	5e                   	pop    esi
-ffb4f5ad:	8b e5                	mov    esp,ebp
-ffb4f5af:	5d                   	pop    ebp
-ffb4f5b0:	c3                   	ret
-ffb4f5b1:	55                   	push   ebp
-ffb4f5b2:	8b ec                	mov    ebp,esp
-ffb4f5b4:	83 ec 0c             	sub    esp,0xc
-ffb4f5b7:	56                   	push   esi
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
+sha256: 45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c
+size: 720896
+offset: 0x33cf6
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
-===== 0xffb4f5b1; matches=1 =====
-ffb4f5b1:	55                   	push   ebp
-ffb4f5b2:	8b ec                	mov    ebp,esp
-ffb4f5b4:	83 ec 0c             	sub    esp,0xc
-ffb4f5b7:	56                   	push   esi
-ffb4f5b8:	57                   	push   edi
-ffb4f5b9:	c6 45 fe 00          	mov    BYTE PTR [ebp-0x2],0x0
-ffb4f5bd:	c6 45 ff 00          	mov    BYTE PTR [ebp-0x1],0x0
-ffb4f5c1:	e8 01 4b ff ff       	call   0xffb440c7
-ffb4f5c6:	8d 55 ff             	lea    edx,[ebp-0x1]
-ffb4f5c9:	0f b6 f0             	movzx  esi,al
-ffb4f5cc:	8d 4d fe             	lea    ecx,[ebp-0x2]
-ffb4f5cf:	e8 35 4c ff ff       	call   0xffb44209
-ffb4f5d4:	8b 7d 08             	mov    edi,DWORD PTR [ebp+0x8]
-ffb4f5d7:	0f b6 4d ff          	movzx  ecx,BYTE PTR [ebp-0x1]
-ffb4f5db:	0f b6 45 fe          	movzx  eax,BYTE PTR [ebp-0x2]
-ffb4f5df:	83 e1 3f             	and    ecx,0x3f
-ffb4f5e2:	c1 e1 06             	shl    ecx,0x6
-ffb4f5e5:	83 e0 0f             	and    eax,0xf
-ffb4f5e8:	0b c8                	or     ecx,eax
-ffb4f5ea:	c6 47 21 00          	mov    BYTE PTR [edi+0x21],0x0
-ffb4f5ee:	8b 47 1c             	mov    eax,DWORD PTR [edi+0x1c]
-ffb4f5f1:	c1 e1 10             	shl    ecx,0x10
-ffb4f5f4:	25 ff ff 30 f0       	and    eax,0xf030ffff
-ffb4f5f9:	0b c8                	or     ecx,eax
-ffb4f5fb:	81 c9 01 09 00 00    	or     ecx,0x901
-ffb4f601:	89 4f 1c             	mov    DWORD PTR [edi+0x1c],ecx
-ffb4f604:	b9 ce 00 00 00       	mov    ecx,0xce
-ffb4f609:	0f 32                	rdmsr
-ffb4f60b:	8b 4f 1c             	mov    ecx,DWORD PTR [edi+0x1c]
-ffb4f60e:	c1 e8 08             	shr    eax,0x8
-ffb4f611:	83 e1 fd             	and    ecx,0xfffffffd
-ffb4f614:	88 47 20             	mov    BYTE PTR [edi+0x20],al
-ffb4f617:	83 c9 04             	or     ecx,0x4
-ffb4f61a:	8b 47 24             	mov    eax,DWORD PTR [edi+0x24]
-ffb4f61d:	83 e0 fd             	and    eax,0xfffffffd
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
+sha256: 45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c
+size: 720896
+offset: 0x341be
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-===== 0xffb4f4cd; matches=1 =====
-ffb4f4cd:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb4f4d1:	c6 40 41 01          	mov    BYTE PTR [eax+0x41],0x1
-ffb4f4d5:	c7 40 30 a0 ef 00 00 	mov    DWORD PTR [eax+0x30],0xefa0
-ffb4f4dc:	c7 40 34 00 00 00 01 	mov    DWORD PTR [eax+0x34],0x1000000
-ffb4f4e3:	c7 40 48 00 00 00 80 	mov    DWORD PTR [eax+0x48],0x80000000
-ffb4f4ea:	c7 40 4c 00 00 00 c0 	mov    DWORD PTR [eax+0x4c],0xc0000000
-ffb4f4f1:	c3                   	ret
-ffb4f4f2:	55                   	push   ebp
-ffb4f4f3:	8b ec                	mov    ebp,esp
-ffb4f4f5:	51                   	push   ecx
-ffb4f4f6:	56                   	push   esi
-ffb4f4f7:	8b 75 08             	mov    esi,DWORD PTR [ebp+0x8]
-ffb4f4fa:	b8 00 28 00 00       	mov    eax,0x2800
-ffb4f4ff:	83 4e 24 23          	or     DWORD PTR [esi+0x24],0x23
-ffb4f503:	66 89 46 20          	mov    WORD PTR [esi+0x20],ax
-ffb4f507:	c7 46 1c 00 00 20 00 	mov    DWORD PTR [esi+0x1c],0x200000
-ffb4f50e:	e8 70 4b ff ff       	call   0xffb44083
-ffb4f513:	3d 70 06 0b 00       	cmp    eax,0xb0670
-ffb4f518:	74 0c                	je     0xffb4f526
-ffb4f51a:	e8 64 4b ff ff       	call   0xffb44083
-ffb4f51f:	3d a0 06 0b 00       	cmp    eax,0xb06a0
-ffb4f524:	75 33                	jne    0xffb4f559
-ffb4f526:	8d 45 08             	lea    eax,[ebp+0x8]
-ffb4f529:	50                   	push   eax
-ffb4f52a:	8d 45 fc             	lea    eax,[ebp-0x4]
-ffb4f52d:	50                   	push   eax
-ffb4f52e:	6a 1c                	push   0x1c
-ffb4f530:	6a 01                	push   0x1
-ffb4f532:	e8 c8 47 ff ff       	call   0xffb43cff
-ffb4f537:	83 c4 10             	add    esp,0x10
-ffb4f53a:	85 c0                	test   eax,eax
-ffb4f53c:	75 0e                	jne    0xffb4f54c
-ffb4f53e:	39 45 08             	cmp    DWORD PTR [ebp+0x8],eax
-ffb4f541:	75 09                	jne    0xffb4f54c
-ffb4f543:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
+sha256: 45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c
+size: 720896
+offset: 0x34c7e
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb41fee; matches=1 =====
-ffb41fee:	56                   	push   esi
-ffb41fef:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb41ff3:	57                   	push   edi
-ffb41ff4:	8b 46 40             	mov    eax,DWORD PTR [esi+0x40]
-ffb41ff7:	81 4e 5c d8 3f 08 00 	or     DWORD PTR [esi+0x5c],0x83fd8
-ffb41ffe:	25 ff ff ef ff       	and    eax,0xffefffff
-ffb42003:	83 c8 09             	or     eax,0x9
-ffb42006:	c6 46 77 ff          	mov    BYTE PTR [esi+0x77],0xff
-ffb4200a:	c6 46 71 07          	mov    BYTE PTR [esi+0x71],0x7
-ffb4200e:	c6 86 83 00 00 00 03 	mov    BYTE PTR [esi+0x83],0x3
-ffb42015:	89 46 40             	mov    DWORD PTR [esi+0x40],eax
-ffb42018:	c7 46 64 00 02 30 08 	mov    DWORD PTR [esi+0x64],0x8300200
-ffb4201f:	c6 46 4e 02          	mov    BYTE PTR [esi+0x4e],0x2
-ffb42023:	c6 86 f8 00 00 00 01 	mov    BYTE PTR [esi+0xf8],0x1
-ffb4202a:	c6 46 6d 01          	mov    BYTE PTR [esi+0x6d],0x1
-ffb4202e:	e8 07 12 00 00       	call   0xffb4323a
-ffb42033:	8b 4e 58             	mov    ecx,DWORD PTR [esi+0x58]
-ffb42036:	81 4e 54 f5 cf ff a1 	or     DWORD PTR [esi+0x54],0xa1ffcff5
-ffb4203d:	81 e1 ff ff bf ff    	and    ecx,0xffbfffff
-ffb42043:	83 4e 40 14          	or     DWORD PTR [esi+0x40],0x14
-ffb42047:	81 c9 8f 8c 07 00    	or     ecx,0x78c8f
-ffb4204d:	89 4e 58             	mov    DWORD PTR [esi+0x58],ecx
-ffb42050:	0f b6 c8             	movzx  ecx,al
-ffb42053:	8b 46 5c             	mov    eax,DWORD PTR [esi+0x5c]
-ffb42056:	83 e1 01             	and    ecx,0x1
-ffb42059:	c1 e1 11             	shl    ecx,0x11
-ffb4205c:	25 ff ff fd ff       	and    eax,0xfffdffff
-ffb42061:	0b c8                	or     ecx,eax
-ffb42063:	c7 46 50 00 e1 f5 05 	mov    DWORD PTR [esi+0x50],0x5f5e100
-ffb4206a:	81 c9 22 00 04 00    	or     ecx,0x40022
-ffb42070:	89 4e 5c             	mov    DWORD PTR [esi+0x5c],ecx
-ffb42073:	e8 c2 11 00 00       	call   0xffb4323a
-ffb42078:	0f b6 c0             	movzx  eax,al
-ffb4207b:	c1 e0 0e             	shl    eax,0xe
-ffb4207e:	33 46 5c             	xor    eax,DWORD PTR [esi+0x5c]
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin
+sha256: 0d2eab4129f09285dce70448a31acb8cc0b4fc8c5b9d3dd37722ddf6e9c9e39b
+size: 1376256
+offset: 0x9e360
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
 
-===== 0xffb41f91; matches=1 =====
-ffb41f91:	56                   	push   esi
-ffb41f92:	68 00 40 00 00       	push   0x4000
-ffb41f97:	e8 12 4f 00 00       	call   0xffb46eae
-ffb41f9c:	8b 74 24 0c          	mov    esi,DWORD PTR [esp+0xc]
-ffb41fa0:	59                   	pop    ecx
-ffb41fa1:	89 86 ec 00 00 00    	mov    DWORD PTR [esi+0xec],eax
-ffb41fa7:	85 c0                	test   eax,eax
-ffb41fa9:	74 41                	je     0xffb41fec
-ffb41fab:	68 90 00 00 00       	push   0x90
-ffb41fb0:	e8 f9 4e 00 00       	call   0xffb46eae
-ffb41fb5:	89 86 f0 00 00 00    	mov    DWORD PTR [esi+0xf0],eax
-ffb41fbb:	59                   	pop    ecx
-ffb41fbc:	85 c0                	test   eax,eax
-ffb41fbe:	74 2c                	je     0xffb41fec
-ffb41fc0:	6a 0c                	push   0xc
-ffb41fc2:	e8 e7 4e 00 00       	call   0xffb46eae
-ffb41fc7:	89 86 f4 00 00 00    	mov    DWORD PTR [esi+0xf4],eax
-ffb41fcd:	59                   	pop    ecx
-ffb41fce:	85 c0                	test   eax,eax
-ffb41fd0:	74 1a                	je     0xffb41fec
-ffb41fd2:	83 a6 fc 00 00 00 00 	and    DWORD PTR [esi+0xfc],0x0
-ffb41fd9:	c7 86 f8 00 00 00 00 	mov    DWORD PTR [esi+0xf8],0x15000000
-ffb41fe0:	00 00 15 
-ffb41fe3:	66 c7 86 04 01 00 00 	mov    WORD PTR [esi+0x104],0x103
-ffb41fea:	03 01 
-ffb41fec:	5e                   	pop    esi
-ffb41fed:	c3                   	ret
-ffb41fee:	56                   	push   esi
-ffb41fef:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb41ff3:	57                   	push   edi
-ffb41ff4:	8b 46 40             	mov    eax,DWORD PTR [esi+0x40]
-ffb41ff7:	81 4e 5c d8 3f 08 00 	or     DWORD PTR [esi+0x5c],0x83fd8
-ffb41ffe:	25 ff ff ef ff       	and    eax,0xffefffff
-ffb42003:	83 c8 09             	or     eax,0x9
-ffb42006:	c6 46 77 ff          	mov    BYTE PTR [esi+0x77],0xff
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
+sha256: 16c83138a57d8a1eab628ca2635fd5097685cf4cb2fe85905c71642e7b81361f
+size: 774024
+offset: 0x9e2e8
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
 
-===== 0xffb42e28; matches=1 =====
-ffb42e28:	c3                   	ret
-ffb42e29:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42e2d:	83 48 1c 03          	or     DWORD PTR [eax+0x1c],0x3
-ffb42e31:	c3                   	ret
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
-ffb42e36:	57                   	push   edi
-ffb42e37:	8b f3                	mov    esi,ebx
-ffb42e39:	e8 e9 3c 00 00       	call   0xffb46b27
-ffb42e3e:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-ffb42e42:	84 c0                	test   al,al
-ffb42e44:	74 16                	je     0xffb42e5c
-ffb42e46:	8b 47 1c             	mov    eax,DWORD PTR [edi+0x1c]
-ffb42e49:	0f ab f0             	bts    eax,esi
-ffb42e4c:	46                   	inc    esi
-ffb42e4d:	89 47 1c             	mov    DWORD PTR [edi+0x1c],eax
-ffb42e50:	e8 d2 3c 00 00       	call   0xffb46b27
-ffb42e55:	0f b6 c0             	movzx  eax,al
-ffb42e58:	3b f0                	cmp    esi,eax
-ffb42e5a:	72 ea                	jb     0xffb42e46
-ffb42e5c:	e8 9a 3c 00 00       	call   0xffb46afb
-ffb42e61:	84 c0                	test   al,al
-ffb42e63:	74 20                	je     0xffb42e85
-ffb42e65:	8d 77 21             	lea    esi,[edi+0x21]
-ffb42e68:	8a cb                	mov    cl,bl
-ffb42e6a:	c6 46 ff ff          	mov    BYTE PTR [esi-0x1],0xff
-ffb42e6e:	e8 22 1e 00 00       	call   0xffb44c95
-ffb42e73:	88 06                	mov    BYTE PTR [esi],al
-ffb42e75:	43                   	inc    ebx
-ffb42e76:	8d 76 08             	lea    esi,[esi+0x8]
-ffb42e79:	e8 7d 3c 00 00       	call   0xffb46afb
-ffb42e7e:	0f b6 c0             	movzx  eax,al
-ffb42e81:	3b d8                	cmp    ebx,eax
-ffb42e83:	72 e3                	jb     0xffb42e68
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
+sha256: 1124529977784de47147bd809d24fb3bf952a714338f4c5d24b0d68a092927a3
+size: 645158
+offset: 0x952a8
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
 
-===== 0xffb42e29; matches=1 =====
-ffb42e29:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42e2d:	83 48 1c 03          	or     DWORD PTR [eax+0x1c],0x3
-ffb42e31:	c3                   	ret
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
-ffb42e36:	57                   	push   edi
-ffb42e37:	8b f3                	mov    esi,ebx
-ffb42e39:	e8 e9 3c 00 00       	call   0xffb46b27
-ffb42e3e:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-ffb42e42:	84 c0                	test   al,al
-ffb42e44:	74 16                	je     0xffb42e5c
-ffb42e46:	8b 47 1c             	mov    eax,DWORD PTR [edi+0x1c]
-ffb42e49:	0f ab f0             	bts    eax,esi
-ffb42e4c:	46                   	inc    esi
-ffb42e4d:	89 47 1c             	mov    DWORD PTR [edi+0x1c],eax
-ffb42e50:	e8 d2 3c 00 00       	call   0xffb46b27
-ffb42e55:	0f b6 c0             	movzx  eax,al
-ffb42e58:	3b f0                	cmp    esi,eax
-ffb42e5a:	72 ea                	jb     0xffb42e46
-ffb42e5c:	e8 9a 3c 00 00       	call   0xffb46afb
-ffb42e61:	84 c0                	test   al,al
-ffb42e63:	74 20                	je     0xffb42e85
-ffb42e65:	8d 77 21             	lea    esi,[edi+0x21]
-ffb42e68:	8a cb                	mov    cl,bl
-ffb42e6a:	c6 46 ff ff          	mov    BYTE PTR [esi-0x1],0xff
-ffb42e6e:	e8 22 1e 00 00       	call   0xffb44c95
-ffb42e73:	88 06                	mov    BYTE PTR [esi],al
-ffb42e75:	43                   	inc    ebx
-ffb42e76:	8d 76 08             	lea    esi,[esi+0x8]
-ffb42e79:	e8 7d 3c 00 00       	call   0xffb46afb
-ffb42e7e:	0f b6 c0             	movzx  eax,al
-ffb42e81:	3b d8                	cmp    ebx,eax
-ffb42e83:	72 e3                	jb     0xffb42e68
-ffb42e85:	5f                   	pop    edi
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+sha256: 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242
+size: 645064
+offset: 0x9527c
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
 
-===== 0xffb42e32; matches=1 =====
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
-ffb42e36:	57                   	push   edi
-ffb42e37:	8b f3                	mov    esi,ebx
-ffb42e39:	e8 e9 3c 00 00       	call   0xffb46b27
-ffb42e3e:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-ffb42e42:	84 c0                	test   al,al
-ffb42e44:	74 16                	je     0xffb42e5c
-ffb42e46:	8b 47 1c             	mov    eax,DWORD PTR [edi+0x1c]
-ffb42e49:	0f ab f0             	bts    eax,esi
-ffb42e4c:	46                   	inc    esi
-ffb42e4d:	89 47 1c             	mov    DWORD PTR [edi+0x1c],eax
-ffb42e50:	e8 d2 3c 00 00       	call   0xffb46b27
-ffb42e55:	0f b6 c0             	movzx  eax,al
-ffb42e58:	3b f0                	cmp    esi,eax
-ffb42e5a:	72 ea                	jb     0xffb42e46
-ffb42e5c:	e8 9a 3c 00 00       	call   0xffb46afb
-ffb42e61:	84 c0                	test   al,al
-ffb42e63:	74 20                	je     0xffb42e85
-ffb42e65:	8d 77 21             	lea    esi,[edi+0x21]
-ffb42e68:	8a cb                	mov    cl,bl
-ffb42e6a:	c6 46 ff ff          	mov    BYTE PTR [esi-0x1],0xff
-ffb42e6e:	e8 22 1e 00 00       	call   0xffb44c95
-ffb42e73:	88 06                	mov    BYTE PTR [esi],al
-ffb42e75:	43                   	inc    ebx
-ffb42e76:	8d 76 08             	lea    esi,[esi+0x8]
-ffb42e79:	e8 7d 3c 00 00       	call   0xffb46afb
-ffb42e7e:	0f b6 c0             	movzx  eax,al
-ffb42e81:	3b d8                	cmp    ebx,eax
-ffb42e83:	72 e3                	jb     0xffb42e68
-ffb42e85:	5f                   	pop    edi
-ffb42e86:	5e                   	pop    esi
-ffb42e87:	5b                   	pop    ebx
-ffb42e88:	c3                   	ret
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+sha256: 3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0
+size: 720824
+offset: 0x33cae
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
-===== 0xffb42dcb; matches=1 =====
-ffb42dcb:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42dcf:	81 48 1c 01 05 00 00 	or     DWORD PTR [eax+0x1c],0x501
-ffb42dd6:	c7 40 20 00 20 da fe 	mov    DWORD PTR [eax+0x20],0xfeda2000
-ffb42ddd:	c7 40 24 00 30 da fe 	mov    DWORD PTR [eax+0x24],0xfeda3000
-ffb42de4:	c7 40 28 00 40 da fe 	mov    DWORD PTR [eax+0x28],0xfeda4000
-ffb42deb:	c3                   	ret
-ffb42dec:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42df0:	6a 03                	push   0x3
-ffb42df2:	59                   	pop    ecx
-ffb42df3:	83 60 4c 00          	and    DWORD PTR [eax+0x4c],0x0
-ffb42df7:	c7 40 48 00 00 00 b0 	mov    DWORD PTR [eax+0x48],0xb0000000
-ffb42dfe:	c7 40 28 00 00 00 af 	mov    DWORD PTR [eax+0x28],0xaf000000
-ffb42e05:	c7 40 1e fe 00 01 01 	mov    DWORD PTR [eax+0x1e],0x10100fe
-ffb42e0c:	66 89 48 26          	mov    WORD PTR [eax+0x26],cx
-ffb42e10:	c6 40 1d 02          	mov    BYTE PTR [eax+0x1d],0x2
-ffb42e14:	88 48 1c             	mov    BYTE PTR [eax+0x1c],cl
-ffb42e17:	c6 40 30 01          	mov    BYTE PTR [eax+0x30],0x1
-ffb42e1b:	c6 40 33 01          	mov    BYTE PTR [eax+0x33],0x1
-ffb42e1f:	c6 40 3a 01          	mov    BYTE PTR [eax+0x3a],0x1
-ffb42e23:	c6 40 41 ff          	mov    BYTE PTR [eax+0x41],0xff
-ffb42e27:	c3                   	ret
-ffb42e28:	c3                   	ret
-ffb42e29:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42e2d:	83 48 1c 03          	or     DWORD PTR [eax+0x1c],0x3
-ffb42e31:	c3                   	ret
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
-ffb42e36:	57                   	push   edi
-ffb42e37:	8b f3                	mov    esi,ebx
-ffb42e39:	e8 e9 3c 00 00       	call   0xffb46b27
-ffb42e3e:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-ffb42e42:	84 c0                	test   al,al
-ffb42e44:	74 16                	je     0xffb42e5c
-ffb42e46:	8b 47 1c             	mov    eax,DWORD PTR [edi+0x1c]
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+sha256: 3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0
+size: 720824
+offset: 0x34176
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-===== 0xffb42db3; matches=1 =====
-ffb42db3:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42db7:	66 c7 40 1f 02 01    	mov    WORD PTR [eax+0x1f],0x102
-ffb42dbd:	c6 40 1d 04          	mov    BYTE PTR [eax+0x1d],0x4
-ffb42dc1:	c3                   	ret
-ffb42dc2:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42dc6:	c6 40 1c 01          	mov    BYTE PTR [eax+0x1c],0x1
-ffb42dca:	c3                   	ret
-ffb42dcb:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42dcf:	81 48 1c 01 05 00 00 	or     DWORD PTR [eax+0x1c],0x501
-ffb42dd6:	c7 40 20 00 20 da fe 	mov    DWORD PTR [eax+0x20],0xfeda2000
-ffb42ddd:	c7 40 24 00 30 da fe 	mov    DWORD PTR [eax+0x24],0xfeda3000
-ffb42de4:	c7 40 28 00 40 da fe 	mov    DWORD PTR [eax+0x28],0xfeda4000
-ffb42deb:	c3                   	ret
-ffb42dec:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42df0:	6a 03                	push   0x3
-ffb42df2:	59                   	pop    ecx
-ffb42df3:	83 60 4c 00          	and    DWORD PTR [eax+0x4c],0x0
-ffb42df7:	c7 40 48 00 00 00 b0 	mov    DWORD PTR [eax+0x48],0xb0000000
-ffb42dfe:	c7 40 28 00 00 00 af 	mov    DWORD PTR [eax+0x28],0xaf000000
-ffb42e05:	c7 40 1e fe 00 01 01 	mov    DWORD PTR [eax+0x1e],0x10100fe
-ffb42e0c:	66 89 48 26          	mov    WORD PTR [eax+0x26],cx
-ffb42e10:	c6 40 1d 02          	mov    BYTE PTR [eax+0x1d],0x2
-ffb42e14:	88 48 1c             	mov    BYTE PTR [eax+0x1c],cl
-ffb42e17:	c6 40 30 01          	mov    BYTE PTR [eax+0x30],0x1
-ffb42e1b:	c6 40 33 01          	mov    BYTE PTR [eax+0x33],0x1
-ffb42e1f:	c6 40 3a 01          	mov    BYTE PTR [eax+0x3a],0x1
-ffb42e23:	c6 40 41 ff          	mov    BYTE PTR [eax+0x41],0xff
-ffb42e27:	c3                   	ret
-ffb42e28:	c3                   	ret
-ffb42e29:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42e2d:	83 48 1c 03          	or     DWORD PTR [eax+0x1c],0x3
-ffb42e31:	c3                   	ret
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+sha256: 3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0
+size: 720824
+offset: 0x34c36
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb42d06; matches=1 =====
-ffb42d06:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d0a:	c6 40 1f 01          	mov    BYTE PTR [eax+0x1f],0x1
-ffb42d0e:	c3                   	ret
-ffb42d0f:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d13:	b9 a0 ef 00 00       	mov    ecx,0xefa0
-ffb42d18:	6a 04                	push   0x4
-ffb42d1a:	68 c0 01 bd ff       	push   0xffbd01c0
-ffb42d1f:	83 48 1c 0d          	or     DWORD PTR [eax+0x1c],0xd
-ffb42d23:	66 89 48 20          	mov    WORD PTR [eax+0x20],cx
-ffb42d27:	c6 40 23 04          	mov    BYTE PTR [eax+0x23],0x4
-ffb42d2b:	83 c0 24             	add    eax,0x24
-ffb42d2e:	50                   	push   eax
-ffb42d2f:	e8 c1 2c 00 00       	call   0xffb459f5
-ffb42d34:	83 c4 0c             	add    esp,0xc
-ffb42d37:	c3                   	ret
-ffb42d38:	e8 8a 13 00 00       	call   0xffb440c7
-ffb42d3d:	3c 01                	cmp    al,0x1
-ffb42d3f:	74 08                	je     0xffb42d49
-ffb42d41:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d45:	83 48 1c 01          	or     DWORD PTR [eax+0x1c],0x1
-ffb42d49:	c3                   	ret
-ffb42d4a:	56                   	push   esi
-ffb42d4b:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42d4f:	83 4e 1c 03          	or     DWORD PTR [esi+0x1c],0x3
-ffb42d53:	e8 04 3d 00 00       	call   0xffb46a5c
-ffb42d58:	84 c0                	test   al,al
-ffb42d5a:	74 18                	je     0xffb42d74
-ffb42d5c:	e8 d9 3c 00 00       	call   0xffb46a3a
-ffb42d61:	84 c0                	test   al,al
-ffb42d63:	75 09                	jne    0xffb42d6e
-ffb42d65:	e8 52 3d 00 00       	call   0xffb46abc
-ffb42d6a:	84 c0                	test   al,al
-ffb42d6c:	74 06                	je     0xffb42d74
-ffb42d6e:	83 4e 60 01          	or     DWORD PTR [esi+0x60],0x1
-ffb42d72:	eb 0c                	jmp    0xffb42d80
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+sha256: 90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012
+size: 368656
+offset: 0x33c96
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
-===== 0xffb42d4a; matches=1 =====
-ffb42d4a:	56                   	push   esi
-ffb42d4b:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42d4f:	83 4e 1c 03          	or     DWORD PTR [esi+0x1c],0x3
-ffb42d53:	e8 04 3d 00 00       	call   0xffb46a5c
-ffb42d58:	84 c0                	test   al,al
-ffb42d5a:	74 18                	je     0xffb42d74
-ffb42d5c:	e8 d9 3c 00 00       	call   0xffb46a3a
-ffb42d61:	84 c0                	test   al,al
-ffb42d63:	75 09                	jne    0xffb42d6e
-ffb42d65:	e8 52 3d 00 00       	call   0xffb46abc
-ffb42d6a:	84 c0                	test   al,al
-ffb42d6c:	74 06                	je     0xffb42d74
-ffb42d6e:	83 4e 60 01          	or     DWORD PTR [esi+0x60],0x1
-ffb42d72:	eb 0c                	jmp    0xffb42d80
-ffb42d74:	83 4e 20 01          	or     DWORD PTR [esi+0x20],0x1
-ffb42d78:	83 4e 28 01          	or     DWORD PTR [esi+0x28],0x1
-ffb42d7c:	83 4e 38 01          	or     DWORD PTR [esi+0x38],0x1
-ffb42d80:	8b 46 28             	mov    eax,DWORD PTR [esi+0x28]
-ffb42d83:	83 e0 fb             	and    eax,0xfffffffb
-ffb42d86:	83 c8 02             	or     eax,0x2
-ffb42d89:	89 46 28             	mov    DWORD PTR [esi+0x28],eax
-ffb42d8c:	8b 46 38             	mov    eax,DWORD PTR [esi+0x38]
-ffb42d8f:	83 e0 fb             	and    eax,0xfffffffb
-ffb42d92:	83 c8 02             	or     eax,0x2
-ffb42d95:	89 46 38             	mov    DWORD PTR [esi+0x38],eax
-ffb42d98:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
-ffb42d9b:	25 4f fb ff ff       	and    eax,0xfffffb4f
-ffb42da0:	0d 40 13 00 00       	or     eax,0x1340
-ffb42da5:	89 46 1c             	mov    DWORD PTR [esi+0x1c],eax
-ffb42da8:	b8 58 02 00 00       	mov    eax,0x258
-ffb42dad:	66 89 46 70          	mov    WORD PTR [esi+0x70],ax
-ffb42db1:	5e                   	pop    esi
-ffb42db2:	c3                   	ret
-ffb42db3:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42db7:	66 c7 40 1f 02 01    	mov    WORD PTR [eax+0x1f],0x102
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+sha256: 90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012
+size: 368656
+offset: 0x3415e
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-===== 0xffb42d38; matches=1 =====
-ffb42d38:	e8 8a 13 00 00       	call   0xffb440c7
-ffb42d3d:	3c 01                	cmp    al,0x1
-ffb42d3f:	74 08                	je     0xffb42d49
-ffb42d41:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d45:	83 48 1c 01          	or     DWORD PTR [eax+0x1c],0x1
-ffb42d49:	c3                   	ret
-ffb42d4a:	56                   	push   esi
-ffb42d4b:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42d4f:	83 4e 1c 03          	or     DWORD PTR [esi+0x1c],0x3
-ffb42d53:	e8 04 3d 00 00       	call   0xffb46a5c
-ffb42d58:	84 c0                	test   al,al
-ffb42d5a:	74 18                	je     0xffb42d74
-ffb42d5c:	e8 d9 3c 00 00       	call   0xffb46a3a
-ffb42d61:	84 c0                	test   al,al
-ffb42d63:	75 09                	jne    0xffb42d6e
-ffb42d65:	e8 52 3d 00 00       	call   0xffb46abc
-ffb42d6a:	84 c0                	test   al,al
-ffb42d6c:	74 06                	je     0xffb42d74
-ffb42d6e:	83 4e 60 01          	or     DWORD PTR [esi+0x60],0x1
-ffb42d72:	eb 0c                	jmp    0xffb42d80
-ffb42d74:	83 4e 20 01          	or     DWORD PTR [esi+0x20],0x1
-ffb42d78:	83 4e 28 01          	or     DWORD PTR [esi+0x28],0x1
-ffb42d7c:	83 4e 38 01          	or     DWORD PTR [esi+0x38],0x1
-ffb42d80:	8b 46 28             	mov    eax,DWORD PTR [esi+0x28]
-ffb42d83:	83 e0 fb             	and    eax,0xfffffffb
-ffb42d86:	83 c8 02             	or     eax,0x2
-ffb42d89:	89 46 28             	mov    DWORD PTR [esi+0x28],eax
-ffb42d8c:	8b 46 38             	mov    eax,DWORD PTR [esi+0x38]
-ffb42d8f:	83 e0 fb             	and    eax,0xfffffffb
-ffb42d92:	83 c8 02             	or     eax,0x2
-ffb42d95:	89 46 38             	mov    DWORD PTR [esi+0x38],eax
-ffb42d98:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
-ffb42d9b:	25 4f fb ff ff       	and    eax,0xfffffb4f
-ffb42da0:	0d 40 13 00 00       	or     eax,0x1340
-ffb42da5:	89 46 1c             	mov    DWORD PTR [esi+0x1c],eax
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+sha256: 90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012
+size: 368656
+offset: 0x34c1e
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb42d0f; matches=1 =====
-ffb42d0f:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d13:	b9 a0 ef 00 00       	mov    ecx,0xefa0
-ffb42d18:	6a 04                	push   0x4
-ffb42d1a:	68 c0 01 bd ff       	push   0xffbd01c0
-ffb42d1f:	83 48 1c 0d          	or     DWORD PTR [eax+0x1c],0xd
-ffb42d23:	66 89 48 20          	mov    WORD PTR [eax+0x20],cx
-ffb42d27:	c6 40 23 04          	mov    BYTE PTR [eax+0x23],0x4
-ffb42d2b:	83 c0 24             	add    eax,0x24
-ffb42d2e:	50                   	push   eax
-ffb42d2f:	e8 c1 2c 00 00       	call   0xffb459f5
-ffb42d34:	83 c4 0c             	add    esp,0xc
-ffb42d37:	c3                   	ret
-ffb42d38:	e8 8a 13 00 00       	call   0xffb440c7
-ffb42d3d:	3c 01                	cmp    al,0x1
-ffb42d3f:	74 08                	je     0xffb42d49
-ffb42d41:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d45:	83 48 1c 01          	or     DWORD PTR [eax+0x1c],0x1
-ffb42d49:	c3                   	ret
-ffb42d4a:	56                   	push   esi
-ffb42d4b:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42d4f:	83 4e 1c 03          	or     DWORD PTR [esi+0x1c],0x3
-ffb42d53:	e8 04 3d 00 00       	call   0xffb46a5c
-ffb42d58:	84 c0                	test   al,al
-ffb42d5a:	74 18                	je     0xffb42d74
-ffb42d5c:	e8 d9 3c 00 00       	call   0xffb46a3a
-ffb42d61:	84 c0                	test   al,al
-ffb42d63:	75 09                	jne    0xffb42d6e
-ffb42d65:	e8 52 3d 00 00       	call   0xffb46abc
-ffb42d6a:	84 c0                	test   al,al
-ffb42d6c:	74 06                	je     0xffb42d74
-ffb42d6e:	83 4e 60 01          	or     DWORD PTR [esi+0x60],0x1
-ffb42d72:	eb 0c                	jmp    0xffb42d80
-ffb42d74:	83 4e 20 01          	or     DWORD PTR [esi+0x20],0x1
-ffb42d78:	83 4e 28 01          	or     DWORD PTR [esi+0x28],0x1
-ffb42d7c:	83 4e 38 01          	or     DWORD PTR [esi+0x38],0x1
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+sha256: c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876
+size: 368640
+offset: 0x33c86
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
-===== 0xffb42cdb; matches=1 =====
-ffb42cdb:	8b 4c 24 04          	mov    ecx,DWORD PTR [esp+0x4]
-ffb42cdf:	8b 41 40             	mov    eax,DWORD PTR [ecx+0x40]
-ffb42ce2:	81 49 1c 02 00 10 00 	or     DWORD PTR [ecx+0x1c],0x100002
-ffb42ce9:	25 7f ff ff ff       	and    eax,0xffffff7f
-ffb42cee:	81 49 38 00 00 00 1f 	or     DWORD PTR [ecx+0x38],0x1f000000
-ffb42cf5:	83 c8 60             	or     eax,0x60
-ffb42cf8:	c7 81 04 01 00 00 01 	mov    DWORD PTR [ecx+0x104],0x2644601
-ffb42cff:	46 64 02 
-ffb42d02:	89 41 40             	mov    DWORD PTR [ecx+0x40],eax
-ffb42d05:	c3                   	ret
-ffb42d06:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d0a:	c6 40 1f 01          	mov    BYTE PTR [eax+0x1f],0x1
-ffb42d0e:	c3                   	ret
-ffb42d0f:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d13:	b9 a0 ef 00 00       	mov    ecx,0xefa0
-ffb42d18:	6a 04                	push   0x4
-ffb42d1a:	68 c0 01 bd ff       	push   0xffbd01c0
-ffb42d1f:	83 48 1c 0d          	or     DWORD PTR [eax+0x1c],0xd
-ffb42d23:	66 89 48 20          	mov    WORD PTR [eax+0x20],cx
-ffb42d27:	c6 40 23 04          	mov    BYTE PTR [eax+0x23],0x4
-ffb42d2b:	83 c0 24             	add    eax,0x24
-ffb42d2e:	50                   	push   eax
-ffb42d2f:	e8 c1 2c 00 00       	call   0xffb459f5
-ffb42d34:	83 c4 0c             	add    esp,0xc
-ffb42d37:	c3                   	ret
-ffb42d38:	e8 8a 13 00 00       	call   0xffb440c7
-ffb42d3d:	3c 01                	cmp    al,0x1
-ffb42d3f:	74 08                	je     0xffb42d49
-ffb42d41:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42d45:	83 48 1c 01          	or     DWORD PTR [eax+0x1c],0x1
-ffb42d49:	c3                   	ret
-ffb42d4a:	56                   	push   esi
-ffb42d4b:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42d4f:	83 4e 1c 03          	or     DWORD PTR [esi+0x1c],0x3
-ffb42d53:	e8 04 3d 00 00       	call   0xffb46a5c
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+sha256: c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876
+size: 368640
+offset: 0x3414e
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-===== 0xffb42dec; matches=1 =====
-ffb42dec:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42df0:	6a 03                	push   0x3
-ffb42df2:	59                   	pop    ecx
-ffb42df3:	83 60 4c 00          	and    DWORD PTR [eax+0x4c],0x0
-ffb42df7:	c7 40 48 00 00 00 b0 	mov    DWORD PTR [eax+0x48],0xb0000000
-ffb42dfe:	c7 40 28 00 00 00 af 	mov    DWORD PTR [eax+0x28],0xaf000000
-ffb42e05:	c7 40 1e fe 00 01 01 	mov    DWORD PTR [eax+0x1e],0x10100fe
-ffb42e0c:	66 89 48 26          	mov    WORD PTR [eax+0x26],cx
-ffb42e10:	c6 40 1d 02          	mov    BYTE PTR [eax+0x1d],0x2
-ffb42e14:	88 48 1c             	mov    BYTE PTR [eax+0x1c],cl
-ffb42e17:	c6 40 30 01          	mov    BYTE PTR [eax+0x30],0x1
-ffb42e1b:	c6 40 33 01          	mov    BYTE PTR [eax+0x33],0x1
-ffb42e1f:	c6 40 3a 01          	mov    BYTE PTR [eax+0x3a],0x1
-ffb42e23:	c6 40 41 ff          	mov    BYTE PTR [eax+0x41],0xff
-ffb42e27:	c3                   	ret
-ffb42e28:	c3                   	ret
-ffb42e29:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42e2d:	83 48 1c 03          	or     DWORD PTR [eax+0x1c],0x3
-ffb42e31:	c3                   	ret
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
-ffb42e36:	57                   	push   edi
-ffb42e37:	8b f3                	mov    esi,ebx
-ffb42e39:	e8 e9 3c 00 00       	call   0xffb46b27
-ffb42e3e:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-ffb42e42:	84 c0                	test   al,al
-ffb42e44:	74 16                	je     0xffb42e5c
-ffb42e46:	8b 47 1c             	mov    eax,DWORD PTR [edi+0x1c]
-ffb42e49:	0f ab f0             	bts    eax,esi
-ffb42e4c:	46                   	inc    esi
-ffb42e4d:	89 47 1c             	mov    DWORD PTR [edi+0x1c],eax
-ffb42e50:	e8 d2 3c 00 00       	call   0xffb46b27
-ffb42e55:	0f b6 c0             	movzx  eax,al
-ffb42e58:	3b f0                	cmp    esi,eax
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+sha256: c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876
+size: 368640
+offset: 0x34c0e
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb42c44; matches=1 =====
-ffb42c44:	56                   	push   esi
-ffb42c45:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c49:	57                   	push   edi
-ffb42c4a:	33 ff                	xor    edi,edi
-ffb42c4c:	81 4e 1c 0f 0d 00 00 	or     DWORD PTR [esi+0x1c],0xd0f
-ffb42c53:	e8 b3 3e 00 00       	call   0xffb46b0b
-ffb42c58:	84 c0                	test   al,al
-ffb42c5a:	74 1c                	je     0xffb42c78
-ffb42c5c:	8b 46 20             	mov    eax,DWORD PTR [esi+0x20]
-ffb42c5f:	0f ab f8             	bts    eax,edi
-ffb42c62:	33 46 20             	xor    eax,DWORD PTR [esi+0x20]
-ffb42c65:	83 e0 0f             	and    eax,0xf
-ffb42c68:	31 46 20             	xor    DWORD PTR [esi+0x20],eax
-ffb42c6b:	47                   	inc    edi
-ffb42c6c:	e8 9a 3e 00 00       	call   0xffb46b0b
-ffb42c71:	0f b6 c0             	movzx  eax,al
-ffb42c74:	3b f8                	cmp    edi,eax
-ffb42c76:	72 e4                	jb     0xffb42c5c
-ffb42c78:	5f                   	pop    edi
-ffb42c79:	5e                   	pop    esi
-ffb42c7a:	c3                   	ret
-ffb42c7b:	55                   	push   ebp
-ffb42c7c:	8b ec                	mov    ebp,esp
-ffb42c7e:	51                   	push   ecx
-ffb42c7f:	56                   	push   esi
-ffb42c80:	8b 75 08             	mov    esi,DWORD PTR [ebp+0x8]
-ffb42c83:	33 d2                	xor    edx,edx
-ffb42c85:	57                   	push   edi
-ffb42c86:	89 55 fc             	mov    DWORD PTR [ebp-0x4],edx
-ffb42c89:	c7 46 1e 01 01 01 01 	mov    DWORD PTR [esi+0x1e],0x1010101
-ffb42c90:	8d 7e 24             	lea    edi,[esi+0x24]
-ffb42c93:	8a ca                	mov    cl,dl
-ffb42c95:	e8 34 c5 ff ff       	call   0xffb3f1ce
-ffb42c9a:	fe c2                	inc    dl
-ffb42c9c:	89 07                	mov    DWORD PTR [edi],eax
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+sha256: 8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b
+size: 368520
+offset: 0x33c0e
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
-===== 0xffb42c7b; matches=1 =====
-ffb42c7b:	55                   	push   ebp
-ffb42c7c:	8b ec                	mov    ebp,esp
-ffb42c7e:	51                   	push   ecx
-ffb42c7f:	56                   	push   esi
-ffb42c80:	8b 75 08             	mov    esi,DWORD PTR [ebp+0x8]
-ffb42c83:	33 d2                	xor    edx,edx
-ffb42c85:	57                   	push   edi
-ffb42c86:	89 55 fc             	mov    DWORD PTR [ebp-0x4],edx
-ffb42c89:	c7 46 1e 01 01 01 01 	mov    DWORD PTR [esi+0x1e],0x1010101
-ffb42c90:	8d 7e 24             	lea    edi,[esi+0x24]
-ffb42c93:	8a ca                	mov    cl,dl
-ffb42c95:	e8 34 c5 ff ff       	call   0xffb3f1ce
-ffb42c9a:	fe c2                	inc    dl
-ffb42c9c:	89 07                	mov    DWORD PTR [edi],eax
-ffb42c9e:	8d 7f 04             	lea    edi,[edi+0x4]
-ffb42ca1:	80 fa 03             	cmp    dl,0x3
-ffb42ca4:	72 ed                	jb     0xffb42c93
-ffb42ca6:	e8 85 2d 00 00       	call   0xffb45a30
-ffb42cab:	6a 01                	push   0x1
-ffb42cad:	ff 50 04             	call   DWORD PTR [eax+0x4]
-ffb42cb0:	88 46 23             	mov    BYTE PTR [esi+0x23],al
-ffb42cb3:	8d 45 fc             	lea    eax,[ebp-0x4]
-ffb42cb6:	50                   	push   eax
-ffb42cb7:	e8 2e 5b 00 00       	call   0xffb487ea
-ffb42cbc:	33 c0                	xor    eax,eax
-ffb42cbe:	83 7d fc 11          	cmp    DWORD PTR [ebp-0x4],0x11
-ffb42cc2:	59                   	pop    ecx
-ffb42cc3:	0f 95 c0             	setne  al
-ffb42cc6:	48                   	dec    eax
-ffb42cc7:	59                   	pop    ecx
-ffb42cc8:	25 00 00 e0 ff       	and    eax,0xffe00000
-ffb42ccd:	05 00 00 40 00       	add    eax,0x400000
-ffb42cd2:	5f                   	pop    edi
-ffb42cd3:	89 46 30             	mov    DWORD PTR [esi+0x30],eax
-ffb42cd6:	5e                   	pop    esi
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+sha256: 8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b
+size: 368520
+offset: 0x340d6
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-===== 0xffb42bfb; matches=1 =====
-ffb42bfb:	56                   	push   esi
-ffb42bfc:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c00:	57                   	push   edi
-ffb42c01:	33 ff                	xor    edi,edi
-ffb42c03:	c6 46 21 01          	mov    BYTE PTR [esi+0x21],0x1
-ffb42c07:	e8 5d 18 00 00       	call   0xffb44469
-ffb42c0c:	84 c0                	test   al,al
-ffb42c0e:	74 31                	je     0xffb42c41
-ffb42c10:	53                   	push   ebx
-ffb42c11:	8d 5e 44             	lea    ebx,[esi+0x44]
-ffb42c14:	c6 44 3e 28 01       	mov    BYTE PTR [esi+edi*1+0x28],0x1
-ffb42c19:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
-ffb42c1c:	0f ab f8             	bts    eax,edi
-ffb42c1f:	89 46 1c             	mov    DWORD PTR [esi+0x1c],eax
-ffb42c22:	c6 44 3e 30 01       	mov    BYTE PTR [esi+edi*1+0x30],0x1
-ffb42c27:	81 0b 00 00 01 00    	or     DWORD PTR [ebx],0x10000
-ffb42c2d:	47                   	inc    edi
-ffb42c2e:	8d 9b f0 01 00 00    	lea    ebx,[ebx+0x1f0]
-ffb42c34:	e8 30 18 00 00       	call   0xffb44469
-ffb42c39:	0f b6 c0             	movzx  eax,al
-ffb42c3c:	3b f8                	cmp    edi,eax
-ffb42c3e:	72 d4                	jb     0xffb42c14
-ffb42c40:	5b                   	pop    ebx
-ffb42c41:	5f                   	pop    edi
-ffb42c42:	5e                   	pop    esi
-ffb42c43:	c3                   	ret
-ffb42c44:	56                   	push   esi
-ffb42c45:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c49:	57                   	push   edi
-ffb42c4a:	33 ff                	xor    edi,edi
-ffb42c4c:	81 4e 1c 0f 0d 00 00 	or     DWORD PTR [esi+0x1c],0xd0f
-ffb42c53:	e8 b3 3e 00 00       	call   0xffb46b0b
-ffb42c58:	84 c0                	test   al,al
-ffb42c5a:	74 1c                	je     0xffb42c78
-ffb42c5c:	8b 46 20             	mov    eax,DWORD PTR [esi+0x20]
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+sha256: 8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b
+size: 368520
+offset: 0x34b96
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb42b05; matches=1 =====
-ffb42b05:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42b09:	6a 08                	push   0x8
-ffb42b0b:	5a                   	pop    edx
-ffb42b0c:	c7 40 1f 01 01 02 02 	mov    DWORD PTR [eax+0x1f],0x2020101
-ffb42b13:	8d 48 2c             	lea    ecx,[eax+0x2c]
-ffb42b16:	66 c7 40 1c 01 02    	mov    WORD PTR [eax+0x1c],0x201
-ffb42b1c:	c6 80 a4 00 00 00 01 	mov    BYTE PTR [eax+0xa4],0x1
-ffb42b23:	c6 40 23 04          	mov    BYTE PTR [eax+0x23],0x4
-ffb42b27:	c6 40 63 01          	mov    BYTE PTR [eax+0x63],0x1
-ffb42b2b:	c6 80 cc 00 00 00 01 	mov    BYTE PTR [eax+0xcc],0x1
-ffb42b32:	c6 41 f8 04          	mov    BYTE PTR [ecx-0x8],0x4
-ffb42b36:	c6 01 07             	mov    BYTE PTR [ecx],0x7
-ffb42b39:	c6 41 08 02          	mov    BYTE PTR [ecx+0x8],0x2
-ffb42b3d:	c6 41 14 01          	mov    BYTE PTR [ecx+0x14],0x1
-ffb42b41:	c6 41 1c 07          	mov    BYTE PTR [ecx+0x1c],0x7
-ffb42b45:	c6 41 24 07          	mov    BYTE PTR [ecx+0x24],0x7
-ffb42b49:	c6 41 2c 07          	mov    BYTE PTR [ecx+0x2c],0x7
-ffb42b4d:	c6 41 38 02          	mov    BYTE PTR [ecx+0x38],0x2
-ffb42b51:	c6 41 40 02          	mov    BYTE PTR [ecx+0x40],0x2
-ffb42b55:	c6 81 b2 00 00 00 07 	mov    BYTE PTR [ecx+0xb2],0x7
-ffb42b5c:	c6 81 ba 00 00 00 07 	mov    BYTE PTR [ecx+0xba],0x7
-ffb42b63:	c6 81 a2 00 00 00 07 	mov    BYTE PTR [ecx+0xa2],0x7
-ffb42b6a:	c6 81 aa 00 00 00 07 	mov    BYTE PTR [ecx+0xaa],0x7
-ffb42b71:	41                   	inc    ecx
-ffb42b72:	83 ea 01             	sub    edx,0x1
-ffb42b75:	75 bb                	jne    0xffb42b32
-ffb42b77:	33 c9                	xor    ecx,ecx
-ffb42b79:	83 f9 01             	cmp    ecx,0x1
-ffb42b7c:	75 0b                	jne    0xffb42b89
-ffb42b7e:	66 c7 80 ac 00 00 00 	mov    WORD PTR [eax+0xac],0xe07
-ffb42b85:	07 0e 
-ffb42b87:	eb 1a                	jmp    0xffb42ba3
-ffb42b89:	83 f9 02             	cmp    ecx,0x2
-ffb42b8c:	75 0b                	jne    0xffb42b99
-ffb42b8e:	66 c7 80 b0 00 00 00 	mov    WORD PTR [eax+0xb0],0xa06
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/8 SaInitFsp/body.bin
+sha256: c663b6ff84a891594316279066fed1e5c3b3bdff202e82a538cf77b43c548d4f
+size: 1200
+offset: 0x16
+context: 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
 
-===== 0xffb42baa; matches=1 =====
-ffb42baa:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42bae:	c7 40 1c 00 00 dc fe 	mov    DWORD PTR [eax+0x1c],0xfedc0000
-ffb42bb5:	c7 40 20 00 00 da fe 	mov    DWORD PTR [eax+0x20],0xfeda0000
-ffb42bbc:	c7 40 24 00 10 da fe 	mov    DWORD PTR [eax+0x24],0xfeda1000
-ffb42bc3:	c7 40 30 00 00 d8 fe 	mov    DWORD PTR [eax+0x30],0xfed80000
-ffb42bca:	c7 40 2c 00 00 00 fb 	mov    DWORD PTR [eax+0x2c],0xfb000000
-ffb42bd1:	c6 40 3c 01          	mov    BYTE PTR [eax+0x3c],0x1
-ffb42bd5:	c3                   	ret
-ffb42bd6:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42bda:	6a 64                	push   0x64
-ffb42bdc:	59                   	pop    ecx
-ffb42bdd:	66 89 48 3a          	mov    WORD PTR [eax+0x3a],cx
-ffb42be1:	b9 2c 01 00 00       	mov    ecx,0x12c
-ffb42be6:	c6 40 34 ff          	mov    BYTE PTR [eax+0x34],0xff
-ffb42bea:	66 89 48 38          	mov    WORD PTR [eax+0x38],cx
-ffb42bee:	c3                   	ret
-ffb42bef:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42bf3:	c7 40 1c 01 00 00 00 	mov    DWORD PTR [eax+0x1c],0x1
-ffb42bfa:	c3                   	ret
-ffb42bfb:	56                   	push   esi
-ffb42bfc:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c00:	57                   	push   edi
-ffb42c01:	33 ff                	xor    edi,edi
-ffb42c03:	c6 46 21 01          	mov    BYTE PTR [esi+0x21],0x1
-ffb42c07:	e8 5d 18 00 00       	call   0xffb44469
-ffb42c0c:	84 c0                	test   al,al
-ffb42c0e:	74 31                	je     0xffb42c41
-ffb42c10:	53                   	push   ebx
-ffb42c11:	8d 5e 44             	lea    ebx,[esi+0x44]
-ffb42c14:	c6 44 3e 28 01       	mov    BYTE PTR [esi+edi*1+0x28],0x1
-ffb42c19:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
-ffb42c1c:	0f ab f8             	bts    eax,edi
-ffb42c1f:	89 46 1c             	mov    DWORD PTR [esi+0x1c],eax
-ffb42c22:	c6 44 3e 30 01       	mov    BYTE PTR [esi+edi*1+0x30],0x1
-ffb42c27:	81 0b 00 00 01 00    	or     DWORD PTR [ebx],0x10000
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/9 PchInitFspTgl/body.bin
+sha256: 00ef816c08e3dd00a0f31217ebbfdafda9952528e6533043862796129adc7825
+size: 2726
+offset: 0x16
+context: 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
 
-===== 0xffb42bef; matches=1 =====
-ffb42bef:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42bf3:	c7 40 1c 01 00 00 00 	mov    DWORD PTR [eax+0x1c],0x1
-ffb42bfa:	c3                   	ret
-ffb42bfb:	56                   	push   esi
-ffb42bfc:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c00:	57                   	push   edi
-ffb42c01:	33 ff                	xor    edi,edi
-ffb42c03:	c6 46 21 01          	mov    BYTE PTR [esi+0x21],0x1
-ffb42c07:	e8 5d 18 00 00       	call   0xffb44469
-ffb42c0c:	84 c0                	test   al,al
-ffb42c0e:	74 31                	je     0xffb42c41
-ffb42c10:	53                   	push   ebx
-ffb42c11:	8d 5e 44             	lea    ebx,[esi+0x44]
-ffb42c14:	c6 44 3e 28 01       	mov    BYTE PTR [esi+edi*1+0x28],0x1
-ffb42c19:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
-ffb42c1c:	0f ab f8             	bts    eax,edi
-ffb42c1f:	89 46 1c             	mov    DWORD PTR [esi+0x1c],eax
-ffb42c22:	c6 44 3e 30 01       	mov    BYTE PTR [esi+edi*1+0x30],0x1
-ffb42c27:	81 0b 00 00 01 00    	or     DWORD PTR [ebx],0x10000
-ffb42c2d:	47                   	inc    edi
-ffb42c2e:	8d 9b f0 01 00 00    	lea    ebx,[ebx+0x1f0]
-ffb42c34:	e8 30 18 00 00       	call   0xffb44469
-ffb42c39:	0f b6 c0             	movzx  eax,al
-ffb42c3c:	3b f8                	cmp    edi,eax
-ffb42c3e:	72 d4                	jb     0xffb42c14
-ffb42c40:	5b                   	pop    ebx
-ffb42c41:	5f                   	pop    edi
-ffb42c42:	5e                   	pop    esi
-ffb42c43:	c3                   	ret
-ffb42c44:	56                   	push   esi
-ffb42c45:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c49:	57                   	push   edi
-ffb42c4a:	33 ff                	xor    edi,edi
-ffb42c4c:	81 4e 1c 0f 0d 00 00 	or     DWORD PTR [esi+0x1c],0xd0f
-ffb42c53:	e8 b3 3e 00 00       	call   0xffb46b0b
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/body.bin
+sha256: 1db977f5594e810cbf0144b707afb3bb52aeb1c1899bde5b90680b79bfca36e2
+size: 8952
+offset: 0x16
+context: 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
 
-===== 0xffb42bd6; matches=1 =====
-ffb42bd6:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42bda:	6a 64                	push   0x64
-ffb42bdc:	59                   	pop    ecx
-ffb42bdd:	66 89 48 3a          	mov    WORD PTR [eax+0x3a],cx
-ffb42be1:	b9 2c 01 00 00       	mov    ecx,0x12c
-ffb42be6:	c6 40 34 ff          	mov    BYTE PTR [eax+0x34],0xff
-ffb42bea:	66 89 48 38          	mov    WORD PTR [eax+0x38],cx
-ffb42bee:	c3                   	ret
-ffb42bef:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42bf3:	c7 40 1c 01 00 00 00 	mov    DWORD PTR [eax+0x1c],0x1
-ffb42bfa:	c3                   	ret
-ffb42bfb:	56                   	push   esi
-ffb42bfc:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
-ffb42c00:	57                   	push   edi
-ffb42c01:	33 ff                	xor    edi,edi
-ffb42c03:	c6 46 21 01          	mov    BYTE PTR [esi+0x21],0x1
-ffb42c07:	e8 5d 18 00 00       	call   0xffb44469
-ffb42c0c:	84 c0                	test   al,al
-ffb42c0e:	74 31                	je     0xffb42c41
-ffb42c10:	53                   	push   ebx
-ffb42c11:	8d 5e 44             	lea    ebx,[esi+0x44]
-ffb42c14:	c6 44 3e 28 01       	mov    BYTE PTR [esi+edi*1+0x28],0x1
-ffb42c19:	8b 46 1c             	mov    eax,DWORD PTR [esi+0x1c]
-ffb42c1c:	0f ab f8             	bts    eax,edi
-ffb42c1f:	89 46 1c             	mov    DWORD PTR [esi+0x1c],eax
-ffb42c22:	c6 44 3e 30 01       	mov    BYTE PTR [esi+edi*1+0x30],0x1
-ffb42c27:	81 0b 00 00 01 00    	or     DWORD PTR [ebx],0x10000
-ffb42c2d:	47                   	inc    edi
-ffb42c2e:	8d 9b f0 01 00 00    	lea    ebx,[ebx+0x1f0]
-ffb42c34:	e8 30 18 00 00       	call   0xffb44469
-ffb42c39:	0f b6 c0             	movzx  eax,al
-ffb42c3c:	3b f8                	cmp    edi,eax
-ffb42c3e:	72 d4                	jb     0xffb42c14
-ffb42c40:	5b                   	pop    ebx
-ffb42c41:	5f                   	pop    edi
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/0 PEI dependency section/body.bin
+sha256: d240fa8b49021e9085d4fe79bfb4a58eea8e4352c40d3a85533f039f4236fa9f
+size: 72
+offset: 0x12
+context: 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08
 
-===== 0xffb42dc2; matches=1 =====
-ffb42dc2:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42dc6:	c6 40 1c 01          	mov    BYTE PTR [eax+0x1c],0x1
-ffb42dca:	c3                   	ret
-ffb42dcb:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42dcf:	81 48 1c 01 05 00 00 	or     DWORD PTR [eax+0x1c],0x501
-ffb42dd6:	c7 40 20 00 20 da fe 	mov    DWORD PTR [eax+0x20],0xfeda2000
-ffb42ddd:	c7 40 24 00 30 da fe 	mov    DWORD PTR [eax+0x24],0xfeda3000
-ffb42de4:	c7 40 28 00 40 da fe 	mov    DWORD PTR [eax+0x28],0xfeda4000
-ffb42deb:	c3                   	ret
-ffb42dec:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42df0:	6a 03                	push   0x3
-ffb42df2:	59                   	pop    ecx
-ffb42df3:	83 60 4c 00          	and    DWORD PTR [eax+0x4c],0x0
-ffb42df7:	c7 40 48 00 00 00 b0 	mov    DWORD PTR [eax+0x48],0xb0000000
-ffb42dfe:	c7 40 28 00 00 00 af 	mov    DWORD PTR [eax+0x28],0xaf000000
-ffb42e05:	c7 40 1e fe 00 01 01 	mov    DWORD PTR [eax+0x1e],0x10100fe
-ffb42e0c:	66 89 48 26          	mov    WORD PTR [eax+0x26],cx
-ffb42e10:	c6 40 1d 02          	mov    BYTE PTR [eax+0x1d],0x2
-ffb42e14:	88 48 1c             	mov    BYTE PTR [eax+0x1c],cl
-ffb42e17:	c6 40 30 01          	mov    BYTE PTR [eax+0x30],0x1
-ffb42e1b:	c6 40 33 01          	mov    BYTE PTR [eax+0x33],0x1
-ffb42e1f:	c6 40 3a 01          	mov    BYTE PTR [eax+0x3a],0x1
-ffb42e23:	c6 40 41 ff          	mov    BYTE PTR [eax+0x41],0xff
-ffb42e27:	c3                   	ret
-ffb42e28:	c3                   	ret
-ffb42e29:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
-ffb42e2d:	83 48 1c 03          	or     DWORD PTR [eax+0x1c],0x3
-ffb42e31:	c3                   	ret
-ffb42e32:	53                   	push   ebx
-ffb42e33:	56                   	push   esi
-ffb42e34:	33 db                	xor    ebx,ebx
-ffb42e36:	57                   	push   edi
-ffb42e37:	8b f3                	mov    esi,ebx
-ffb42e39:	e8 e9 3c 00 00       	call   0xffb46b27
-ffb42e3e:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin
+sha256: 17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436
+size: 13920
+offset: 0x2dd0
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d b3 8f e8 7c d7 4b 79 46 87 a8 a8 d8 de e5 0d 2b 29 f6 44 bd e7 ea 98 41 87 f1 39 fa b0 fd 71 7e 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 3b 11 ed 67 ab d4 f5 43 9c 3c 35 44 15 aa 47 5c 62 5e 88 52 4d 4c 46 95 2d ba 2a 84 89 ee a8 a3 af 23 73 24 f1 c8 8c 4b 90 87 aa 4b a7 b7 6d 6a 4c 1b b3 9d ef f5 bb 48 94 2b 18 1f 7e 3a 3e 40
 
-=== SiInitFsp disassembly file, if already exported ===
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0de04424f47e5faadccf26bbcebd9fbc02ac4950525f0bececc971ddd18ae138/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/19026cfbeeae6dfbb2388fcf3802e310bfacb1bf022e3c55d9c86f9e63d5fd0b/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/19edca635360f4bcf5daa45ef35ca14f024a4a646c5a91cf460a4d599da7d785/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/420a39411191d3b8b072600c5d7a05482b9cb029c87875be6952664e62e9a517/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4367e06ff1978aa2dfd4e69790060416e95c3df1e5783b262dc68e000943d95d/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4657e635b02e1a57f247de64dd7fe8708492734dfa551ecef3158f4edf092b52/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4ba799afce0a767f275e5e6ac3182dbd056cd80de45edb291d6c0215c9379e9b/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/55e87b2dbf7b059cddbfaefb9341747026aa18fdf3329f2cf67288af6a27bd69/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/60e41c3cc823149d6f7bfa132b0235907645a84c740bffaea838d0e616abe594/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6a573347a3413112133d87b52d32f510656c4a5f40cffb8e535a3c0d26c9ba24/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e1f23c6d3f060f26a906b4d1c747c85e5f094b8e823a7b0f0e589790150f4c5/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/76d05d37f8aea0c9347f9e24fdef82f70e1d092e10e3e7d556a18f99fd135f86/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/798f22d775aae14f8d238ad4ab17fc38f7e8074846ac0dd57157692c175ac3aa/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/82fcefe6c89f5e401745acc19bf66d8a279c52d19e327515e3fef1d1b3a74dbb/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8c7a50a7f2bc745d9876711ca6e094a3f48ba02698aa7705ae0e740e54737369/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/924436cb46a025d2de216b9efee0d90d36f59bd6112770ba6f20fc18a000a793/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9483c1f54fc8f36cd4853df1ae430af667f45a6a2a551b6d8e0c7f92a2a22bf6/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9a38884d5d6b7890fa24afc5cfba420b2791d0ea25aa22befe84c6bebbb7094e/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9e2a885773129f2be4148f57042c74ef6c558feb1f42e428a1bdf262fa583139/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/9f2ad06a835b3ee588e716253cdc34b288d7bfb36d817a23e85b7aa0cb2c92bc/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/b194315f0b1f5c462e6d645ad2b9cb21d0497d07b0e13b5af06490c7d5fc2cf7/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/b2f9045760a1624e095e3a7a35bd16e224b3f96a09c1701cb7bcf70a8ef5ee37/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/bd7c8dd821030258d52398d79259e814edaa151c6f77fee831cfc1fc3f95c03c/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c2370ed7a4b027ae33e13cb1980d29791dbbdfc8c41d496f0b4aa8c1905db7a5/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c3276623d73201f6a0341d082113c7eabcff9754c60ad76d6e9358847badd1bf/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c64985ca2bdf6824abb351c778b92e1a7af74527e03834e6bcfe42f58adf6193/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/c68acb9ea2b681cb632e140a156fb67a7b9d70f5d5196234fdf3f56e9ab694f4/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d14b168532218c3d42c3e0aec96e66971ecb1694cecdebe5925f615163787ba6/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d185d592580b55a6d31f5a2643ab1d21520dde8d6c91184673c12c28099e272d/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d31973a1d00650dba1bee005743710a8e56d9bc09894736e9ac0b001be41e06d/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/d90f93c70b2b9fd0622f7c3810e2776d1d7576af4ac20604302b83be67bbf89a/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/dcc2c555897c694385a28ba282e5098e7c3e94b22f8ff2d3a90f3ab3dd23bd8a/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/dd1ebbf506bbc9141d46219878ee1d01638d1b24ad0095c1308ad371b49f8e2f/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/df6f059bb1ce0d23c8167ad99291486c43aff35a905afe4a1469fce57869c01f/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/e1b33efbd45bc1fb27ea98ecdae57762de2d2e5b8dbf39dc7d5470a79349c502/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/e276b7cdf8495bb904a23a56d6f1e0bbceddc7b6310a79b97f0ca9cab2fb09fe/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/e3b7889da70d3881dc93c8da71d681f6144733dd992add934687e7bc95badc0d/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ea509ef40b1d8c8ce71c1664be4ade1f11defc9df8a115bac5afc3050eba9323/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ebeada9a989e4a62dfbc9f718fb222f0bbd74013974f320e34e2fc90fdf901a5/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f00825800d4cc7a1ada48db6dbe75467018f89d6a844aa2ad14942112cbbc0d0/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4/disassembly.asm
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848/disassembly.asm
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin
+sha256: 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b
+size: 20128
+offset: 0x4820
+context: e6 e1 e7 d7 ec cb 5f 4f ae d3 fd c0 a8 b0 7e 25 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 35 2b 8c 6f f4 fe 8d 44 82 56 e1 1b 19 d6 10 77 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin
+sha256: 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b
+size: 20128
+offset: 0x4b20
+context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 20 00 00 80 60 49 00 00 f6 06 00 00 20 00 00 80 20 4b 00 00 03 07 00 00 01 00 00 00 ce 05 00 00 a1 05 00 00 7d 06 00 00 10 00 00 80 80 47 00 00
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin
+sha256: f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d
+size: 256544
+offset: 0x372f0
+context: 9f 62 ec 1e cf f3 02 4b a9 a5 27 a2 33 20 be 5d 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d cc 31 6e 26 c5 13 07 48 b9 dc 39 a6 ba 88 ff 1a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin
+sha256: f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d
+size: 256544
+offset: 0x37970
+context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 7a d4 03 89 82 8f 63 40 a8 40 31 68 9c 9e 78 20 e6 a2 2f 76 3b ea c8 41 8c 52 63 76 6d 70 39 e0 ff 97 05 ea 58 88 ca 41 bb c1 fe 18 fc d2 8e 22 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
+size: 540672
+offset: 0x3797c
+context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
+size: 540672
+offset: 0x40a34
+context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
+size: 540672
+offset: 0x24931
+context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08 00 00 c4 69 01 12 56 5a 4c 01 03 0b c8 01 40 04 00 00 40 02 00 00 00 00 00 00 00 00 00 00 60 66 01 00 e4 04 00 00 a0 65 01 00 1c 00 00 00 2e 74 65 78 74 00 00 00 98 2d 01 00 40
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
+size: 540672
+offset: 0x37d9c
+context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
+sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
+size: 540552
+offset: 0x37904
+context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
+sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
+size: 540552
+offset: 0x409bc
+context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
+sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
+size: 540552
+offset: 0x248b9
+context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08 00 00 c4 69 01 12 56 5a 4c 01 03 0b c8 01 40 04 00 00 40 02 00 00 00 00 00 00 00 00 00 00 60 66 01 00 e4 04 00 00 a0 65 01 00 1c 00 00 00 2e 74 65 78 74 00 00 00 98 2d 01 00 40
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
+sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
+size: 540552
+offset: 0x37d24
+context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin
+sha256: 35abf48fb68ea59fe34241b188f0b3a5e307b7b5f7466e2bf3ccf321dbf3ddd2
+size: 92766
+offset: 0x13094
+context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin
+sha256: 35abf48fb68ea59fe34241b188f0b3a5e307b7b5f7466e2bf3ccf321dbf3ddd2
+size: 92766
+offset: 0x49
+context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08 00 00 c4 69 01 12 56 5a 4c 01 03 0b c8 01 40 04 00 00 40 02 00 00 00 00 00 00 00 00 00 00 60 66 01 00 e4 04 00 00 a0 65 01 00 1c 00 00 00 2e 74 65 78 74 00 00 00 98 2d 01 00 40
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin
+sha256: 35abf48fb68ea59fe34241b188f0b3a5e307b7b5f7466e2bf3ccf321dbf3ddd2
+size: 92766
+offset: 0x134b4
+context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/body.bin
+sha256: 9ffe3589ec6bb6c9e193b9893c78dea5f4dac157bffe266c64ba5ff3feb035ac
+size: 4782
+offset: 0xd3c
+context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/1 TE image section/body.bin
+sha256: cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9
+size: 4672
+offset: 0xd10
+context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/0 PEI dependency section/body.bin
+sha256: e44780f0c5eb191e5f0bed2d2b27fd1ff0cb34d42ffc3e7bf6ee89966a129280
+size: 90
+offset: 0x45
+context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin
+sha256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70
+size: 92608
+offset: 0x13030
+context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+
+=== F69ABF86 HIT ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin
+sha256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70
+size: 92608
+offset: 0x13450
+context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
+sha256: 2f651b74d1a9ed07d82f047e35bca8d40745a2617227a37e8bba49ade492040b
+size: 774024
+offset: 0x9e2e8
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
+sha256: 9cc13cfc087158190a6382addbb77888fdcba576a3e6ceae1085448c6aa37e45
+size: 645158
+offset: 0x952a8
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+sha256: a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3
+size: 645064
+offset: 0x9527c
+context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+sha256: 40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73
+size: 720824
+offset: 0x33cae
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+sha256: 40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73
+size: 720824
+offset: 0x34176
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+sha256: 40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73
+size: 720824
+offset: 0x34c36
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+sha256: 44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4
+size: 368656
+offset: 0x33c96
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+sha256: 44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4
+size: 368656
+offset: 0x3415e
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+sha256: 44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4
+size: 368656
+offset: 0x34c1e
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+sha256: 847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92
+size: 368640
+offset: 0x33c86
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+sha256: 847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92
+size: 368640
+offset: 0x3414e
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+sha256: 847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92
+size: 368640
+offset: 0x34c0e
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+sha256: 444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c
+size: 368520
+offset: 0x33c0e
+context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+sha256: 444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c
+size: 368520
+offset: 0x340d6
+context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+
+=== gSiPolicyPpiGuid HIT ===
+path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+sha256: 444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c
+size: 368520
+offset: 0x34b96
+context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+
+=== SUMMARY ===
+gSiPolicyPpiGuid 53
+F69ABF86 10

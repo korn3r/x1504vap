@@ -100,7 +100,7 @@ Manifest entries:
 - FFS body: 36 bytes, SHA-256 `87d1cd20bda267bf5836273e6853bf17c5cad27e2b4820cfd43ec5f0111c670b`.
 - RAW section body: 32 bytes, SHA-256 `a350a2ec8ae50035bba40719b4957d678aafaa83160dae31e93cb571d827f325`.
 
-Thus the exact file searched by the callback is present in the archived FV_BB extraction. The raw payload bytes have not yet been decoded in this report; its 32-byte size/hash are manifest evidence, not a semantic interpretation.
+Thus an FFS file with the exact searched GUID is present in the archived FV_BB extraction and has a 32-byte RAW section. The archive manifest does not expose the FFS header's file-type byte, so the file's FREEFORM type (required by the callback's SearchType=0x02 filter) is not independently confirmed from the header yet. The raw payload bytes have not yet been decoded; its 32-byte size/hash are manifest evidence, not a semantic interpretation.
 
 ## 5. Copy and hashing helpers
 

@@ -1599,3 +1599,59 @@ Classification:
 - **Strongly inferred:** selector 3 is a masked 32-bit register-update operation.
 - **Observed:** SaLateInitSmm also issues selector 2 with length 1 and a caller buffer.
 - **Unknown:** target register/device identity, downstream request executor, and runtime completion/status for these calls.
+
+
+## SmmS3SaveState shared request-buffer lifecycle: helpers 0x38F4 / 0x39B8 / 0x3104 (2026-12-30)
+
+Image: `SmmS3SaveState`, SHA-256 `a81a6b282b763f8164305d6c6eb806a8368b3b839453d701910fa1ff7bd24d92`; disassembly object `FW_DUMP/objdump-archive/objects/a81a6b282b763f8164305d6c6eb806a8368b3b839453d701910fa1ff7bd24d92/disassembly.asm`.
+
+### Shared state object at global RVA 0x4368
+Observed fields:
+- `+0x00`: base pointer to current shared buffer.
+- `+0x08`: current byte offset/used length.
+- `+0x0C`: WORD page count.
+- `+0x0E`: initialized/active flag.
+- `+0x0F`: another state flag.
+- `+0x10`: allocation/target length or staging length, depending on phase.
+- `+0x14`: buffer-ready flag.
+- `+0x15`: transient re-entry/operation flag.
+Exact semantics beyond observed uses remain provisional.
+
+### Helper 0x38F4
+- Takes requested byte count in CL; returns NULL if global flag RVA `0x4160` is clear.
+- Reads state pointer from global `0x4368`.
+- On buffer-ready path, computes an offset from state `+0x08`, checks requested end against page capacity `state[+0x0C] * 0x1000`, returns `base + offset`, and advances offset.
+- If state `+0x14` is clear, calls `0x379C` to establish/obtain backing storage.
+- If state `+0x15` is set, calls `0x32B0`, then `0x3104` to copy a range into the current buffer, and clears `+0x15`.
+- Helper `0x3380` writes a 3-byte end marker (WORD `0x00FF`, byte `0x03`) and stores current offset + 3 at buffer `+0x05`.
+- This is buffer allocation/space management and framing, not evidence of direct hardware register access.
+
+### Helper 0x39B8
+- Returns without work if state `+0x14` or `+0x0E` is clear.
+- Computes a position relative to buffer base/current offset; calls `0x3104` to process/copy a range, then calls `0x3104` again with selector value 5 and a small stack descriptor.
+- Contains no direct MMIO/port-I/O instructions and does not itself call a hardware register interface.
+- Treat as buffer maintenance/finalization only; no downstream executor identified yet.
+
+### Helper 0x3104
+- Validates nonzero buffer/length arguments and checks integer overflow.
+- Calls `0x2F10` with GUID at RVA `0x4178`; if no matching object is found, returns `EFI_NOT_FOUND`.
+- Checks whether requested target range crosses a 4-KiB boundary.
+- On cross-page path, invokes function pointer at interface/global `0x41E0 + 0x60` with page-allocation-shaped arguments (allocation type 0, memory type 6, page count, output address), then copies data with helper `0x1180`.
+- Calls `0x41E0 + 0x50` with arguments shaped as pool type 6, size `0x48`, output pointer.
+- In cleanup/other path, calls `0x41E0 + 0x68` with address/page-count-shaped arguments.
+- Exact identity of interface at `0x41E0` is unresolved; do not label these slots as standard SMST services solely from offsets. It is an interface obtained by a separate LocateProtocol call in initialization using GUID RVA `0x4030`.
+- These operations appear to allocate/manage SMM-side staging pages and descriptors. No direct MMIO/port writes occur in the inspected helper.
+
+### Protocol/configuration-table setup context
+- Entry routine `0x12AC` obtains EFI System Table and BootServices; LocateProtocol at `0x12E2` uses GUID RVA `0x40D0`, then invokes interface method `+0x08` to obtain global `0x41D0` (SMST through EFI_SMM_BASE2).
+- A separate LocateProtocol at `0x136F` uses GUID RVA `0x4030`, storing returned interface in global `0x41E0`; method `+0x08` is called with output pointer `0x41E0`. Exact GUID/interface identity needs raw GUID decoding and ABI confirmation.
+- `0x2E40` walks an SMST-associated table using pointers at `SMST+0x98/+0xA0`, compares GUIDs at RVA `0x4080/0x4088`, and returns a matching vendor-table pointer.
+- `0x2F10` uses that result and searches a linked list for an object whose embedded GUID pair matches the supplied GUID; returns containing object or NULL.
+- GUID at RVA `0x4178` is an unresolved dependency for helper `0x3104`.
+
+Classification:
+- **Confirmed:** helpers `0x38F4` and `0x39B8` manage shared-buffer capacity, offsets, framing, and copies; request operations are serialized into a shared buffer associated with global `0x4368`.
+- **Confirmed:** helper `0x3104` performs memory/page staging and copies; no direct MMIO/port-I/O instruction in its inspected body.
+- **Observed:** helper `0x3104` depends on interface global `0x41E0` and GUID at RVA `0x4178`.
+- **Unknown:** interface/GUID identities, consumer/executor of serialized command records, and whether the shared buffer is later consumed by an SMI handler or another protocol.
+- **Runtime caveat:** static disassembly only; no proof that the SMM driver initialized or processed these buffers on the user's boot.

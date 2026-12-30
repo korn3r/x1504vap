@@ -629,3 +629,36 @@ The earlier description of `+0x30C` as a separate output slot was imprecise. The
 - The exact file contents and the reason for using `FileHandle+0x18` rather than the returned `EFI_FV_FILE_INFO.Buffer` need checking against the actual FFS file header, including whether it uses a standard or large-file header.
 - The meaning of the byte read at `0xC00000FC` is unknown; it is only a branch selector in this code.
 - Static analysis does not prove that the lookup succeeded at runtime.
+
+
+## Target FFS file header verification: pending local binary scan (2026-12-30)
+
+The two candidate FileName GUIDs were searched in the tracked text/disassembly corpus and the objdump manifest; no exact textual GUID hit was found there. The manifest contains extracted PE/TE section bodies and metadata, not a searchable copy of the complete FV_BB1 archive payload. The repository does contain `FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz`, but the current GitHub text-file interface cannot inspect that binary archive directly. Therefore this is **not** evidence that either FFS file is absent from the BIOS.
+
+A reproducible local scanner was added:
+`touchpad/tools/scan-biosguard-fv-ffs-files.py`
+
+Run from the local checkout:
+
+```bash
+ROOT="/home/u/code/x1504vap315-all-extract"
+OUT="/home/u/code/x1504vap/touchpad/biosguard-fv-ffs-files-2026-12-30.jsonl"
+python3 /home/u/code/x1504vap/touchpad/tools/scan-biosguard-fv-ffs-files.py "$ROOT" "$OUT"
+```
+
+The scanner searches both EFI_GUID byte sequences and ASCII GUID strings. For binary hits it decodes the candidate FFS header at the GUID offset, reports file type/attributes/state/size, determines the data offset, computes the data SHA-256, and extracts the DWORD at file-data offset `+0x90` when present.
+
+### Important PI format distinction
+
+The standard `EFI_FFS_FILE_HEADER` is `0x18` bytes; file data immediately follows it at `FileHandle + 0x18`. If `FFS_ATTRIB_LARGE_FILE` is set, `EFI_FFS_FILE_HEADER2` includes an additional 8-byte `ExtendedSize` and file data begins at `FileHandle + 0x20`. The PEI `FfsGetFileInfo()` `EFI_FV_FILE_INFO.Buffer` points to file data (not the header), and `BufferSize` is the data size. Consequently, the producer's `FileHandle + 0x18` pointer matches `Buffer` only for a standard 0x18-byte FFS header; this must be verified from each matching header before treating the HOB pointer as the file-data pointer.
+
+References:
+- PI 1.9 PEI Services, `FfsFindFileByName()` and `FfsGetFileInfo()`: https://uefi.org/specs/PI/1.9/V1_Services_PEI.html
+- PI 1.9 Firmware Storage, `EFI_FFS_FILE_HEADER` and `EFI_FFS_FILE_HEADER2`: https://uefi.org/specs/PI/1.9/V3_Code_Definitions.html
+
+### Current status
+
+- Confirmed: two possible file-name GUIDs are selected by the producer based on byte `[0xC00000FC]`.
+- Confirmed: `+0x320` receives the `FfsGetFileInfo()` `BufferSize` result.
+- Conditional: `+0x308` equals the file-data pointer only when the matching file uses the standard `0x18)-byte header.
+- Unknown: whether either GUID is present in the relevant FV(s), which branch is taken on this platform, each file's FFS attributes/type/size, and whether the `+0x90` DWORD copied into HOB `+0x90` is metadata or a payload field.

@@ -300,3 +300,47 @@ This materially narrows the likely purpose of the HOB: it is a shared BIOS Guard
 **Still Unknown:** the producer of this HOB; the source and lifecycle of its initial payload; whether all three consumers are dispatched on the target boot; and the semantic/authentication meaning of the 32-byte block at HOB payload offset `+0x18` used by `BiosGuardPolicyOverride`.
 
 Static GUID construction and lookup do not prove runtime HOB presence or successful consumer execution.
+
+
+## DXE/SMM consumers found in the main firmware volume (2026-12-30)
+
+An exact DWORD search and instruction-level follow-up found three more images that use the same GUID. The `FlashDriver` and `FlashDriverSmm` matches are confirmed GUID-HOB lookups; the `CpuInitDxe` match is also a confirmed lookup, not merely a raw-data coincidence.
+
+### FlashDriverSmm
+
+- Image SHA-256: `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`.
+- Function at RVA `0x2CAC` writes the target GUID as four DWORDs at RVA `0x2CDE–0x2CF3`.
+- At RVA `0x2D2E`, passes the GUID pointer to helper `0x2640`.
+- Helper `0x2640` obtains/caches a HOB-list pointer through helper `0x2610`, then walks HOB records, selecting type `0x0004`, and compares both 64-bit halves of the GUID against HOB offsets `+0x08` and `+0x10`.
+- On a match, the caller reads the byte at HOB `+0xBC`, caps the count at `0x3F`, and copies the range records beginning at HOB `+0xC4` into a separately allocated buffer. This is consistent with the range-table structure prepared by `BiosGuardPolicyOverride`; it is a consumer, not a producer.
+
+### FlashDriver
+
+- Image SHA-256: `b1c404119f75a89603d6f1b306510d9eb5a0b80030fbe7409e889218d6bda0d1`.
+- Function at RVA `0x2B68` writes the target GUID as four DWORDs at RVA `0x2B9A–0x2BAF`.
+- At RVA `0x2BEA`, passes the GUID pointer to helper `0x2444`.
+- Helper `0x2444` obtains/caches the HOB-list pointer through helper `0x2414`, then performs the same type-`0x0004` walk and 128-bit GUID comparison at HOB `+0x08`.
+- On a match, the caller reads HOB `+0xBC` (count, capped at `0x3F`) and copies records from HOB `+0xC4`. This independently confirms the same shared range-table consumer pattern in the non-SMM flash driver.
+
+### CpuInitDxe
+
+- Image SHA-256: `1d0c7a6d73154f585a7ad1f80ad06b5296dde765d9b4e4194c44a08810fdd1fe`.
+- The target GUID bytes are in `.data` at RVA `0x1980`; the two code references are explicit RIP-relative LEA instructions, not accidental instruction-byte overlap.
+- RVA `0x05FA` loads `&GUID` and calls helper `0x1864`; RVA `0x0E5A` repeats the lookup.
+- Helper `0x1864` calls helper `0x1834` to obtain the HOB-list head, iterates records by their 16-bit length, filters type `0x0004`, and compares both 64-bit GUID halves at HOB `+0x08/+0x10` against the supplied GUID.
+- First caller tests bit `0x10` at HOB offset `+0x9C` before a subsequent MSR update path. Second caller tests the byte at HOB offset `+0x318` before a separate CPU initialization path. These are observed field accesses; their higher-level semantics are not yet established.
+
+### Updated cross-phase consumer inventory
+
+| Module | Image phase | Confirmed target-GUID use |
+|---|---|---|
+| `BiosGuardPolicyOverride` | PEI | HOB lookup; payload/range initialization and SHA-256 input construction |
+| `BiosGuardRecovery` | PEI | HOB lookup; returns `EFI_NOT_FOUND` if absent |
+| `BiosGuardVerifyRomImage` | PEI | HOB lookup; returns `EFI_NOT_FOUND` if absent |
+| `FlashDriverSmm` | SMM | HOB lookup; reads range count and range records |
+| `FlashDriver` | DXE | HOB lookup; reads range count and range records |
+| `CpuInitDxe` | DXE | HOB lookup; tests HOB fields at `+0x9C` and `+0x318` |
+
+This confirms the GUID HOB is a cross-phase handoff object consumed by BIOS Guard PEI, DXE, and SMM components. The shared range-table accesses in `BiosGuardPolicyOverride`, `FlashDriver`, and `FlashDriverSmm` provide a stronger structural link than GUID equality alone.
+
+**Still Unknown:** which PEIM creates the HOB; the initial payload and full allocation length; the meaning of the `+0x9C` and `+0x318` fields; and the runtime ordering/dispatch of these consumers. None of the DXE/SMM lookup paths proves the producer or runtime presence of the HOB.

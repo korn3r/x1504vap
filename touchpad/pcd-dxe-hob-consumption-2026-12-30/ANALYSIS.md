@@ -851,3 +851,27 @@ The FCA74E70 GUID is separately copied into the GUID field of the `0xD0)-byte HO
 2. Identify the protocol/interface used by the selector calls in `0x2860` (methods at offsets `+0x04`, `+0x08`, `+0x0C`, and `+0x10`).
 3. Decode data GUIDs at RVAs `0x132C0`, `0x13550`, and `0x13530`; identify the variable protocol and confirm the Setup variable namespace separately.
 4. Keep runtime callback delivery and successful HOB creation classified as unknown until runtime evidence is obtained.
+
+
+### 4. Refinement: HOB +0x60 is populated by EFI_PEI_PCD_PPI.Get64
+
+The existing `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md` independently maps the `PlatformInitPostMem` helpers used by the HOB constructor:
+
+- Helper `0xB1CD` calls `LocatePpi` through wrapper `0x653`, using GUID pointer VA `0x13090`.
+- Bytes at VA `0x13090` decode to `01F34D25-4DE2-23AD-3FF3-36353FF323F1`, `EFI_PEI_PCD_PPI_GUID`.
+- At `0xB1E9`, the located PCD interface method at vtable offset `+0x10) is called with token-space GUID pointer VA `0x13450` and token `0x30006`.
+- Bytes at VA `0x13450` decode to `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`.
+- The PI PCD PPI vtable layout identifies method offset `+0x10` as `Get64`.
+
+In the HOB constructor `0x2860), the call to `0xB1E9` is followed by storing EDX:EAX as a QWORD at HOB offset `+0x60) (`0x2986–0x2991)). Thus the field consumed by PcdDxe is populated from:
+
+`EFI_PEI_PCD_PPI.Get64(This, &A1AFF049-FDEB-442A-B320-13AB4CB72BBC, 0x30006)`
+
+The exact source-level PCD token name is not established by the current evidence. This narrows the prior inference: helper `0xB1E9` is not an unidentified pointer-producing routine; it performs a PCD PPI Get64 lookup, and the returned 64-bit PCD value is stored in the HOB.
+
+### Evidence classification refinement
+
+- **Confirmed (static + PPI ABI):** helper `0xB1CD` locates `EFI_PEI_PCD_PPI` using GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F1`.
+- **Confirmed (static + PPI ABI):** the call at `0xB1E9` invokes the interface method at `+0x10), identified as `Get64`, with token-space GUID `A1AFF049-FDEB-442A-B320-13AB-4CB72BBC` and token `0x30006`.
+- **Confirmed (static):** the returned QWORD is stored at HOB offset `+0x60), then copied by PcdDxe callback `0x253C` into global `0x2840`.
+- **Inferred:** token `0x30006` supplies the PCD address base consumed by PcdDxe. The numerical dataflow is confirmed; the token's symbolic name and intended semantic description remain unknown.

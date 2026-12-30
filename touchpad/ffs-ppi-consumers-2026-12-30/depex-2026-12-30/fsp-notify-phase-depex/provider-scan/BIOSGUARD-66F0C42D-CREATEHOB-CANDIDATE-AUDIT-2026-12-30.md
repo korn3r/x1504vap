@@ -889,3 +889,24 @@ The same FV_BB raw byte search found a second occurrence of the 7934156D GUID at
 The structured scanner's early stop at `0x48` was invalid for this FV: the first 16 bytes at that offset are erased (`0xFF`), but the FV contains valid FFS data later. Its current "stop at first erased run" logic therefore misses later files. The scanner's checksum implementation also needs correction/validation: for this header, the Header checksum byte is `0xCA` and the other header fields are consistent with the standard checksum calculation after clearing the checksum fields and State. Do not use the prior JSONL as a negative scan result.
 
 **Current classification:** `7934156D…` is a confirmed, structurally plausible RAW FFS file in FV_BB at `0x49C58`, with data size `0x10640`. The alternate `2CBC10E3…` remains unconfirmed as an FFS FileName; the FV_BB occurrence at `0x2DD24` is an embedded GUID occurrence, not a validated FFS header. The earlier BiosGuardServices size-conflict hypothesis is withdrawn.
+
+
+### Structured FV/FFS scan v2 results (2026-12-30)
+
+User uploaded `touchpad/biosguard-ffs-structured-scan-v2-2026-12-30.jsonl` (Git blob SHA `765db3fbf2860834d82e04abe5a7dcb55b9ce027`). It contains four records: the same valid RAW FFS record represented twice for each of the main and backup FV_BB (directory-level image and `body.bin`). These are two physical FV copies, not four independent FFS files.
+
+Both FV copies report identical values:
+- FFS header offset decimal `302168` = `0x49C58`.
+- FileName GUID `7934156D-CFCE-460E-92F5-A07909A59ECA`.
+- Type `0x01` (RAW), attributes `0x00`, state `0xF8`.
+- Header size `0x18`; total file size decimal `67160` = `0x10658`; data size decimal `67136` = `0x10640`.
+- Header checksum byte `0xCA`, `header_checksum_ok=true`.
+- `data_checksum_ok=true` (non-checksum FFS attribute path validates FileChecksum byte `0xAA`).
+- File SHA-256 `59fdf2fe385e99accbe3f5e74b4b76958afa00c0d32296511ccec8ef9a17f3ec`.
+- Data SHA-256 `c433b6cdc51239264a4c2019882c5ad21ba34937ba2c9afb5f5ee888e03209a2`.
+
+**Important arithmetic clarification:** the v2 JSONL's `file_size` is decimal `67160`, which is `0x10658` (not `0x105F8`). Its `data_size` is decimal `67136`, which is `0x10640`. This agrees exactly with the manually decoded header bytes `... 58 06 01 ...` and the payload DWORD at data offset `+0x10` (`0x00010640`). The earlier standalone extracted-header values `0x105F8` / `0x105E0` were from a different/stale or incorrectly extracted representation and are superseded by the validated FV_BB FFS record. Thus the size-consistency issue is resolved: the expected PI `EFI_FV_FILE_INFO.BufferSize` is `0x10640`, matching payload `+0x10`.
+
+The v2 JSONL contains no candidate record for alternate GUID `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7`. This means the aligned candidate scan did not identify a structurally plausible FFS header with that FileName GUID in the scanned extracted FV images; it does not prove that the byte sequence is absent from every firmware volume or every unscanned representation.
+
+The previous v1 scan's early-stop and checksum concerns are superseded for this target record by v2: the corrected scanner reached the record and validated both checksum indicators. Runtime selector branch (`[0xC00000FC] == 4` vs other) and actual PEI `FfsFindFileByName`/`FfsGetFileInfo` execution remain unobserved.

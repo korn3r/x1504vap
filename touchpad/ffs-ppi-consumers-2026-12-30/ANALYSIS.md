@@ -2080,3 +2080,21 @@ SiInitFsp PE32 SHA-256 f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c
 - PlatformInitPostMem later looks up the same records through the gSiPolicyPpiGuid interface: 4B2DE99E at RVA 0xE166 and 4416506D at RVA 0xD3B4. This closes their collection provenance and confirms they are records in the gSiPolicy PPI, not PPI selectors themselves.
 
 Evidence status: record GUIDs, table pointers, sizes, attributes, callbacks, and callsites are Confirmed statically. Their high-level semantic names and runtime contents remain Unknown.
+
+### PlatformInitPostMem: both PCD PPI variants and the gSiPolicy flag updates
+
+The PCD calls are split across two PPI GUIDs published by PcdPeim:
+
+- Helper 0xB1B1 passes GUID pointer VA 0x13630 to LocatePpi. Bytes at that VA decode to 06E81C58-4AD7-44BC-8390-F10265F72480 (gPcdPpiGuid).
+- Helper 0xB1CD passes GUID pointer VA 0x13090 to LocatePpi. Bytes at that VA decode to 01F34D25-4DE2-23AD-3FF3-36353FF323F1 (gEfiPeiPcdPpiGuid).
+- PcdPeim's two-entry descriptor list at 0x1884 publishes both PPI interfaces: first 06E81C58 at 0x1884, then terminating 01F34D25 at 0x1890. This agrees with the public PcdPeim install log/EDK2 GUID declarations.
+
+Method calls:
+- D3AC calls gPcdPpiGuid interface method +0x18 three times with token numbers 0x67, 0x68, and 0xB0. In the PCD PPI method layout, +0x18 is GetBool. These booleans affect gSiPolicy record 4416506D:
+  - token 0x67 updates bit 0 of record DWORD +0x30;
+  - token 0x68 updates bit 0 of record DWORD +0x34;
+  - token 0xB0 updates bit 0 of record DWORD +0x1C.
+- D3AC also copies/merges multiple fields from the caller's policy/configuration structure (including bytes/words at offsets +0x717, +0x6BE, +0x720, +0x71F, +0x71E, +0x71C, +0x71A, +0x718, +0x721, and +0x725) into record fields +0x20 and +0x28. The field meanings remain unknown.
+- E166 retrieves gSiPolicy record 4B2DE99E. If helper B7DA returns true, bit 0 of record DWORD +0x1C is updated from a byte in the caller's local configuration buffer (EBP-0x82F); otherwise bit 0 is cleared. B7DA checks state via helper 0x9C92 and memory-mapped DWORD 0xFE001E44, then compares a value returned by helper 0x12806 with 0x7FFF. Semantic names for these state fields remain unknown.
+
+Evidence: direct callsites and register/stack arguments in PlatformInitPostMem disassembly; PPI identities and method order from the PI PCD PPI declarations; provider descriptors in PcdPeim. Token names for 0x67/0x68/0xB0 and semantic names for the two gSiPolicy records remain Unknown.

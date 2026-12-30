@@ -671,3 +671,23 @@ The reviewed FSP-M modules do not yet identify a static target-GUID producer:
 - `PcdPeim`: static PCD database/caller-ID HOBs plus one dynamic-GUID HOB caller whose source remains unresolved.
 
 This is a scoped audit of these five images, not a conclusion that FSP-M as a whole cannot supply the target HOB.
+
+
+### PcdPeim dynamic-GUID caller: source narrowed to a PCD-provided buffer
+
+Further trace of caller `0xFFB36946`:
+
+- At `0xFFB36903–0xFFB36917`, the code supplies token `0x30005` and token-space GUID pointer `0xFFB37D98` to helper `0xFFB36E5E`.
+- Data at `0xFFB37D98` is the EFI GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` (the MdeModulePkg token-space GUID).
+- The call at `0xFFB36917` obtains a size; the code requires the returned size to be greater than `0x10`.
+- It then calls helper `0xFFB36E45` with the same token-space GUID and token. That helper resolves the token and returns a pointer-like value in EAX.
+- The caller sets `EBX=EAX`, computes `ESI = EBX + DWORD [EBX+0x14]`, reads payload length from `DWORD [ESI+0x24]`, and calls the GUID-HOB builder with GUID pointer `ESI+0x14` and that length.
+- Immediately afterward it copies from the same source pointer `ESI+0x14` into the new HOB payload.
+
+Evidence assessment:
+- Confirmed: the dynamic GUID is sourced from a buffer reached through MdeModulePkg token-space token `0x30005`; it is not a static GUID literal in this call site.
+- Inferred: token `0x30005` is likely the 32-bit `PcdVpdBaseAddress` counterpart to the already identified `0x30006` `PcdVpdBaseAddress64`. The PCD name and exact buffer format still need confirmation from the FSP-M PCD database/descriptor.
+- Open lead: the buffer contains a structure with a relative offset at `+0x14`; the GUID copied into the HOB is at the resulting structure address `ESI+0x14`. This is a plausible dynamic GUID-HOB producer path and must be checked against the actual buffer contents before it can be excluded as the relocation-map producer.
+- Unknown: the runtime value of token `0x30005`, its source buffer, the GUID bytes at the computed pointer, and whether the HOB creation call executes/succeeds.
+
+This dynamic path is now the highest-priority FSP-M lead. The static `EA296D92...` and `9B3ADA4F...` HOBs are known PCD database/callback HOBs; the dynamic `0x30005`-derived GUID must be investigated separately.

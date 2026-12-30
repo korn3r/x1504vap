@@ -2507,3 +2507,24 @@ Updated status:
 - `455702CE...`: multiple confirmed HOB consumers (TpvPei, SiInitPreMemFsp, FspInit, Usb4PlatformPei); PlatformInitPostMem separately uses it as a LocatePpi selector. Provider still Unknown.
 - `69D13BF0...`: current PcdPeim/PcdDxe hits are raw-section metadata/data, not executable PPI descriptors; provider Unknown.
 - `D4DBA957...`: provider Unknown.
+
+
+### InstallPpi scan result for the three PlatformInitPostMem selectors (2026-12-30)
+
+User ran the repository-wide PEI InstallPpi candidate scan and descriptor decoder. Uploaded outputs:
+- `touchpad/ppi-selector-provider-audit-2026-12-30/installppi-candidates.jsonl` (content SHA `970da908012c2b3206224ec684828001a102e5ca`).
+- `touchpad/ppi-selector-provider-audit-2026-12-30/installppi-descriptors.jsonl` (content SHA `b4d867328ef694fe325555d7f253d62212444dc3`).
+
+Scanner totals: 11,399 manifest rows; 179 PEI image records; 146 unique PEI images; all 146 had disassembly; 239 slot-`+0x18` candidates. Decoder: 261 output rows, 90 decoded descriptor rows, 84 `NO_STATIC_DESCRIPTOR_ARGUMENT`, 87 `DESCRIPTOR_NOT_IN_IMAGE_SECTIONS`. Exact grep of both JSONL outputs for all three target GUIDs returned no matches:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`: no decoded static InstallPpi descriptor.
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`: no decoded static InstallPpi descriptor.
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`: no decoded static InstallPpi descriptor.
+
+Interpretation is deliberately limited: this scan does not identify a provider in the scanned static InstallPpi descriptor set. It does not prove that no provider exists. The scanner is a heuristic for IA32/X64 service-table slot offsets and the descriptor decoder can select an unrelated immediate as a descriptor address. Example false positive: `PlatformInitPostMem` candidate at RVA `0xB604` follows `push 0x50000015; push 0x13000; call [eax+0x18]`; the decoder treats `0x13000` as a descriptor-list base and decodes unrelated `.data` as six nonsensical descriptors. Do not treat those six rows as a PPI publication. The output also contains slot `+0x18` calls on non-PEI-service interfaces; every candidate needs base-register/service-table validation.
+
+Relevant module-specific observations:
+- `SiInitPreMemFsp` main and backup images have several slot-`+0x18` candidates, but they are not yet proven to be InstallPpi calls. Its known C133 publication remains independently established at `0xFFB39CF3` through helper `0xFFB4876B` calling PEI Services InstallPpi slot `+0x18`; the selector GUIDs under investigation are not among the decoded descriptor rows from this scan.
+- `Usb4PlatformPei` candidates at RVA `0x309` and `0x519` are slot-offset matches only; no decoded descriptor was obtained. Its confirmed `455702CE` HOB lookup remains unrelated evidence.
+- `PcdPeim` executable image has no candidate in this scan; prior `69D13BF0` occurrences were in raw-section data, not its executable image.
+
+Current result: provider for each of the three PPI selectors remains **Unknown**. Next step should be targeted callsite validation and coverage of indirect/wrapper-based `InstallPpi` calls or dynamically constructed descriptors, not simply expanding raw GUID grep.

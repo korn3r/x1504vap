@@ -2914,7 +2914,7 @@ The two modules add three decoded non-target InstallPpi descriptors in total (tw
 
 - Primary FV_BB1 TE image-section SHA-256: `82fcefe6c89f5e401745acc19bf66d8a279c52d19e327515e3fef1d1b3a74dbb`.
 - The backup FV_BB1 candidate inventory records the same TE image-section hash, so the inspected image body is byte-identical across the two extracted copies.
-- ImageBase `0xFFFD8F?4` (see metadata for exact base); .text VA begins `0xFFFD8F?4 + 0x240`. The disassembly confirms an IDTR-derived PEI Services pointer in the relevant helper.
+- ImageBase `0xFFFD9174`; .text VA begins `0xFFFD93B4` (section RVA `0x240`). The disassembly confirms an IDTR-derived PEI Services pointer in the relevant helper.
 - Three direct InstallPpi calls occur at `0xFFFD9B2B`, `0xFFFD9B3B`, and `0xFFFD9B46`. Each passes a static descriptor pointer:
   - `0xFFFDBDF4`: flags `0x80000010`, GUID pointer `0xFFFDBD74`, interface `0xFFFDBEBC`, GUID `36232936-0E76-31C8-A13A-3AF2FC1C3932`.
   - `0xFFFDBE00`: flags `0x80000010`, GUID pointer `0xFFFDBD64`, interface `0xFFFDBE10`, GUID `0065D394-9951-4144-82A3-0AFC8579C251`.

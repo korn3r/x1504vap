@@ -139,3 +139,34 @@ The PcdDxe path is now statically established as:
 ## Next analysis
 
 Inspect the PcdDxe entrypoint around `0x280–0x352` to identify where global `0x2870` receives the System Table pointer. Then map the protocol/service table at global `0x2878` and identify the indirect Boot Services calls used during PcdDxe initialization.
+
+
+## Follow-up: EFI System Table pointer provenance
+
+The PcdDxe entry routine begins at `0x2E0`. Its prologue stores fields from the UEFI entrypoint arguments:
+
+```
+2e4: mov rax, [rdx+0x60]
+2e8: mov [rip+...], rax       # global 0x2878
+2ef: mov rax, [rdx+0x58]
+2f3: mov [rip+...], rax       # global 0x2888
+2fa: mov [rip+...], rcx       # global 0x2880
+301: mov [rip+...], rdx       # global 0x2870
+```
+
+Under the UEFI x64 driver entrypoint calling convention, RCX is the image handle and RDX is the EFI System Table pointer. The offsets match the standard structure:
+
+- `EFI_SYSTEM_TABLE.BootServices` at `+0x60` -> cached in global `0x2878`.
+- `EFI_SYSTEM_TABLE.RuntimeServices` at `+0x58` -> cached in global `0x2888`.
+- Image handle -> cached in global `0x2880`.
+- EFI System Table pointer -> cached in global `0x2870`.
+
+This directly confirms the provenance of the pointer consumed by helper `0x23B8`; it is the System Table argument passed to the PcdDxe entry routine, not a separately discovered pointer.
+
+The helper `0x23B8` is called twice at `0x308` and `0x30D` during this initialization path. Its first call populates/caches global `0x2890` from the HOB List configuration-table entry; the second call returns the cached value.
+
+Evidence classification update:
+
+- **Confirmed (static, calling-convention + field-offset correlation):** PcdDxe entrypoint stores RDX as global `0x2870`; RDX is the EFI System Table argument.
+- **Confirmed (static):** the same entrypoint caches Boot Services, Runtime Services, and Image Handle in globals `0x2878`, `0x2888`, and `0x2880`.
+- **Confirmed (static):** the HOB List lookup helper consumes this exact global System Table pointer.

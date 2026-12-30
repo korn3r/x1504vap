@@ -2488,3 +2488,22 @@ Input: `touchpad/cmd-output.txt`, fetched from GitHub blob (content SHA `42e8664
 - `PlatformInitPostMem` explicitly passes `0x130D0` to `LocatePpi` at `0xE08F–0xE094`; provider unknown.
 
 Evidence levels: GUID bytes, static code references, and HOB lookup helper behavior are Confirmed. `455702CE` PPI provider, `69D13BF0` PPI provider, `D4DBA957` PPI provider, and runtime lookup success are Unknown. Next useful images to disassemble: `PcdPeim` (`2d341805...`), `PcdDxe` (`c008552e...`), and `Usb4PlatformPei` (`a6814d57...` / `c8c54e8e...`).
+
+
+### Refinement: Pcd* GUID hits are raw-section data; Usb4PlatformPei uses 455702CE as HOB GUID (2026-12-30)
+
+The initial summary of `PcdPeim` and `PcdDxe` as possible `69D13BF0...` PPI providers was too broad. Path context in `touchpad/cmd-output.txt` shows these hits are in the FFS `Raw section/body.bin`, not in the executable image section:
+
+- `PcdPeim` FFS raw-section body SHA `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`, hit at raw-section offset `0xF14`; enclosing FFS body hit `0xF18`. Its executable TE image is separately indexed as `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d` and contains no literal `69D13BF0...` in the archived disassembly. Existing provider audit records PcdPeim's relevant PEI service call as ReInstallPpi slot `+0x1C`, not InstallPpi slot `+0x18`; its four decoded descriptors do not match this GUID.
+- `PcdDxe` FFS raw-section body SHA `8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4`, hit at raw-section offset `0xB24`; enclosing FFS body hit `0xB28`. Its executable PE32 image SHA `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8` is a DXE image, not a PEI PPI provider. These raw-section GUID occurrences do not establish PPI publication. The 69D13BF0 PPI provider remains Unknown.
+
+`Usb4PlatformPei` backup TE image SHA `c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a` provides another useful refinement for `455702CE...`:
+- TE `.text`: file offset `0xA0`, RVA `0x220`; GUID file offset `0xC60` maps to RVA `0xDE0`.
+- At RVA `0x7F1`, code sets `ECX=0xDE0` and calls helper `0x62F`. That helper obtains the HOB list (through `0x5E3`, PEI Services slot `+0x30`) and walks type-4 GUID HOBs. Thus this is a confirmed HOB lookup for `455702CE...`, not an InstallPpi descriptor.
+- The same image's helper `0x669` calls PEI Services slot `+0x34` (CreateHob), but the inspected call path uses a different GUID argument (`EDX=0x120` to helper `0x669`); this does not make `455702CE...` a produced HOB or PPI in that path.
+- The image's `LocatePpi` wrapper at `0x797` calls PEI Services slot `+0x20` and receives GUID pointer `0xE20`; this is not the `455702CE` GUID at `0xDE0`.
+
+Updated status:
+- `455702CE...`: multiple confirmed HOB consumers (TpvPei, SiInitPreMemFsp, FspInit, Usb4PlatformPei); PlatformInitPostMem separately uses it as a LocatePpi selector. Provider still Unknown.
+- `69D13BF0...`: current PcdPeim/PcdDxe hits are raw-section metadata/data, not executable PPI descriptors; provider Unknown.
+- `D4DBA957...`: provider Unknown.

@@ -1044,3 +1044,45 @@ At RVA `0x1F4F`, CpuMpPei obtains the HOB list through helper `0x22EC`, loads th
 The 42 raw hits from the whole extracted tree collapse to repeated FV copies, enclosing FV/container bodies, and nested image sections. In particular, hits in `RomDataMigration` are the already-known consumer's GUID constant; the hit in `CpuMpPei` is a separate HOB lookup consumer. The `ResetSystemPei` hits remain unclassified data references and are not producer evidence.
 
 **Producer remains Unknown.** A producer must be tied to a type-4 GUID HOB creation path whose GUID argument resolves to `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`, followed by writes of the payload fields read by RomDataMigration (source base at HOB `+0x18`, destination base at `+0x1C`, and range size at `+0x24`).
+
+
+## 8. ResetSystemPei is a third consumer of the relocation-map HOB
+
+The raw scan hit in the FV_FSP_M container at offset `0x86f4` resolves to the nested `ResetSystemPei` TE image, not to an independent FSP-M volume-level structure.
+
+### FV_FSP_M ResetSystemPei image
+
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/4 ResetSystemPei/1 TE image section/body.bin`.
+- SHA256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`; size `0x7c0`.
+- The TE image .data section starts at file offset `0x600`, RVA `0x780`, VA `0xFFB386E4`.
+- The relocation-map GUID occurs at image file offset `0x610` / VA `0xFFB386F4`, i.e. .data + `0x10`. This exactly accounts for the enclosing FV_FSP_M raw-body hit at `0x86f4` (FV source offset `0x80e4` + image offset `0x610`).
+- Disassembly: `FW_DUMP/objdump-archive/objects/86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf/disassembly.asm`.
+
+Static code path:
+
+1. At `0xFFB38451`, the code loads `ECX=0xFFB386F4` and calls `0xFFB38588`.
+2. `0xFFB38588` iterates the HOB list, checks HOB type `0x0004`, and compares the GUID at HOB `+0x08` against the supplied 16-byte GUID (comparison helper `0xFFB3868A`).
+3. The caller checks candidate addresses against the HOB range: source base at `HOB+0x18`, range size at `HOB+0x24`; if the address lies in the range, it computes `destination_base - source_base` using `HOB+0x1C - HOB+0x18` and adds that delta to the address (`0xFFB384BD–0xFFB384C5`).
+4. The adjusted address is passed to the relevant callback/function pointer. The enclosing loop iterates three entries in an outer HOB-provided pointer list; do not infer the meaning of those three entries without decoding their containing HOB structure.
+
+**Evidence:** Confirmed static consumer and relocation-map application path. This is independent of the `RomDataMigration` consumer and complements the `CpuMpPei` GUID lookup. It is not a producer.
+
+### FV_FSP_M_BACKUP and FV_BB1 ResetSystemPei copies
+
+- FV_FSP_M_BACKUP ResetSystemPei TE SHA256: `60743ec7ac89f68dca72c4960daae315db4e2c2548e6fd8667f7d8683b331e6d`. Its .data GUID table has the same layout and the code references the corresponding relocation GUID at VA `0xFF7EA6F4`.
+- FV_BB1 ResetSystemPei TE SHA256: `71770f8212b70b3d666466cd91476dc7d62cff7e80efd15739a306d428b976cf`; .data begins at image file offset `0x5E0`, VA `0xFFFCC80C`. The relocation-map GUID is the second 16-byte entry at file offset `0x5F0` / VA `0xFFFCC81C`; code at `0xFFFCC581` passes that address to the matching HOB-search helper `0xFFFCC6B8`.
+- Thus the FV_FSP_M, FV_FSP_M_BACKUP, and FV_BB1 ResetSystemPei occurrences are module copies of the same consumer logic, not evidence for three producers.
+
+### Important negative: ResetSystemPei creates a different GUID HOB
+
+ResetSystemPei also contains a PEI Services call through slot `+0x34` (CreateHob) in helper `0xFFB385CD`. Its caller at `0xFFB3837D–0xFFB383CC` searches for and constructs a GUID HOB using a different GUID pointer, `0xFFB38724`, then populates fields in that HOB. The relocation-map GUID used for lookup is `0xFFB386F4`, a distinct data object. Therefore this CreateHob path is not evidence that ResetSystemPei produces `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+
+### Consolidated role classification
+
+| Module | Static use of `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` | Role |
+|---|---|---|
+| `RomDataMigration` | Finds HOB and reads source/destination/range fields to relocate PCD token `0x30006` | Consumer |
+| `ResetSystemPei` (FV_FSP_M and FV_BB1 copies) | Finds HOB and applies the same source/destination/range delta to pointers before callback processing | Consumer |
+| `CpuMpPei` | Finds HOB and checks the result before continuing its page-table setup path | Consumer / presence check; no relocation-triplet parsing established |
+
+**Producer status remains Unknown.** The current raw GUID scan has identified consumer references only. The CreateHob path inside ResetSystemPei uses a different GUID. A producer candidate must show a type-4 GUID HOB creation path whose GUID argument resolves to `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`, and populate the source/destination/range fields read by the consumers.

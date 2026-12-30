@@ -200,3 +200,28 @@ The uploaded caller-context output (file `Вставленный текст(2026
 - TCG inspected creation paths publish GUIDs from `0x7B40`, `0x7A60`, `0x7B00`, and `0x7AB0`, not target `0x7B80`.
 - Both PEIMs remain confirmed static consumers of the target GUID HOB.
 - No producer of the target GUID has been confirmed.
+
+
+### TCG wrapper 0xCDA: caller and payload size traced
+
+The caller is at RVA 0x278C in the routine that processes a structure beginning at ESI+0x2C.
+
+- At 0x2782, it computes EDX = DWORD [ESI+0x0C] * 0x30.
+- At 0x2786-0x278A, it sets EDI = 0x10 and adds it to EDX.
+- It calls wrapper 0xCDA at 0x278C.
+- Wrapper 0xCDA adds 0x18 to EDX before calling helper 0xCA1.
+- Helper 0xCA1 invokes PEI Services slot +0x34 (CreateHob) with type 0x04, length 0x28 + DWORD [ESI+0x0C] * 0x30, and an output pointer.
+- On success, wrapper copies the GUID at 0x7AB0 into HOB +8 and returns HOB+0x18 (payload start).
+- Caller then writes payload fields: +0x00 = DWORD [ESI+4], +0x04 = DWORD [ESI+8], +0x08 = 0x30, +0x0C = EBX; it then proceeds to populate 0x30-byte records.
+
+**Interpretation:** this is a confirmed static producer of a non-target GUID Extension HOB with a variable-length payload containing 0x30-byte records. The record table appears to be associated with the caller's ROM-layout processing (the caller checks signature DWORD 0x4C4D4F52 at [ESI]), but the semantic name of the GUID and payload remains unknown. It is not a producer of target GUID C1AB12F7-74AA-408D-A2F4-C6CEFD179871.
+
+### Target GUID reference audit in TCG
+
+The only executable .text references to target GUID address 0x7B80 in the supplied disassembly are:
+- RVA 0x51E: passes 0x7B80 to GUID-HOB lookup helper 0xC8F.
+- RVA 0x53F: passes 0x7B80 to GUID-HOB iterator 0xC63 to continue searching after a candidate HOB fails the caller's field comparisons.
+
+The apparent disassembly at RVA 0x7B80 is the GUID/data region itself (the bytes begin F7 12 AB C1 ...), not executable code. Do not count this linear disassembly of .data as a code reference or call site.
+
+**Evidence boundary:** within the disassembled TCG image, target GUID 0x7B80 is used as a lookup key, not as the GUID source in the inspected CreateHob paths. This supports consumer classification for this PEIM but does not prove runtime execution or globally exclude an unobserved producer path.

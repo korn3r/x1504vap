@@ -1895,3 +1895,13 @@ The user inspected `SaLateInitSmm` raw `.data` at offset `0x7360`, corresponding
 - **Observed:** no direct in-image store to `0x8578` was found in the complete `SaLateInitSmm` disassembly.
 - **Inferred:** absent a runtime/indirect modification, the callback writes zero to MMIO offset `0x54`; do not characterize it as a nonzero configuration write.
 - **Unknown:** whether another image, runtime protocol, or indirect pointer writes `0x8578` before callback state 3. No such writer is established.
+
+
+### Follow-up: global 0x8578 static-zero check (2026-12-30)
+
+The user dumped raw `.data` bytes `0x7360..0x739F` (RVA `0x8560..0x859F`). All 64 bytes are zero.
+
+- DWORD at RVA `0x8578` / raw `0x7378` is statically `0x00000000`.
+- The four imported S3-record DWORD slots `0x8560..0x856F` are also zero in the static image; their runtime population is performed by the separate `0x1C98` import path.
+- The value at `0x8578` lies 8 bytes after those four imported DWORD slots and is not populated by the identified `0x1C98` stores.
+- Therefore, if no external/indirect writer changes it before callback state 3, the write to MMIO offset `0x54` is a zero write.

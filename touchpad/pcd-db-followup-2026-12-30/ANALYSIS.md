@@ -610,7 +610,7 @@ Image:
 
 ### Primary database HOB creation path
 
-- Caller routine at VA `0xFFB36ADC` invokes `0xFFB37501` at `0xFFB36BCE` on the branch where the preceding interface call returns `EFI_NOT_FOUND` (`0x80000014`). This is static control-flow evidence for a fallback initialization path; actual runtime branch taken is unknown.
+- Caller routine at VA `0xFFB36ADC` invokes `0xFFB37501` at `0xFFB36BCE` on the branch where the preceding `RegisterForShadow` call returns a status other than `EFI_ALREADY_STARTED` (`0x80000014`). This is static control-flow evidence for a fallback initialization path; actual runtime branch taken is unknown.
 - The caller passes the PcdPeim FFS file handle in ECX.
 - Helper `0xFFB37C4F` receives that file handle and invokes PEI Services slot `+0x40` with section type `0x19` (`EFI_SECTION_RAW`), returning the PCD database Raw-section pointer.
 - In `0xFFB37501`, ESI is the returned Raw-section pointer:
@@ -643,7 +643,7 @@ Image:
 ### Evidence classification
 
 - Confirmed: static FFS Raw-section retrieval; primary PCD database GUID HOB creation; HOB payload size formula; full-payload zeroing; copy of exactly `Length` bytes; target offsets lie within the zeroed tail.
-- Observed: caller invokes the constructor on a branch after a preceding call returns `EFI_NOT_FOUND`.
+- Observed: caller invokes the constructor when `RegisterForShadow` returns a status other than `EFI_ALREADY_STARTED` (`0x80000014`).
 - Inferred: the constructor is the fallback primary runtime database initialization path for this PcdPeim instance.
 - Unknown: whether this exact branch executes on the target boot, whether CreateHob succeeds, and whether subsequent PEIMs set any of the three target tokens before PlatformInitPostMem reads them.
 - Important: initial zero values do not imply the tokens remain zero at later PEI phases or DXE.
@@ -664,7 +664,7 @@ Image and matching Raw database:
 
 - Function `0xEA9` is the primary database HOB constructor.
 - Its caller is in function `0x484`, at branch target `0x574`; callsite `0x576` passes the PEIM entrypoint's ECX argument (the PcdPeim FFS file handle) to `0xEA9`.
-- The constructor is reached when the preceding indirect call `[eax+0x74]` returns a status other than `EFI_NOT_FOUND` (`0x80000014`). The identity/semantics of that preceding interface method are not assigned here.
+- The constructor is reached when the preceding indirect call `[eax+0x74]` (`RegisterForShadow`) returns a status other than `EFI_ALREADY_STARTED` (`0x80000014`).
 - Therefore, the constructor is confirmed statically and its branch condition is observed; whether that branch executes at runtime remains unknown.
 
 ### Exact allocation, zero, and copy operations
@@ -712,7 +712,7 @@ All three offsets are in the zeroed but not Raw-copied interval `[0x3578, 0x3966
 ### Evidence classification
 
 - Confirmed: FV_BB1 PcdPeim contains the primary PCD database HOB constructor; it obtains the Raw section from the PcdPeim file handle; computes `Length + UninitDataBaseSize`; creates GUID HOB `EA296D92...`; zeroes the entire payload; copies only `Length` bytes.
-- Observed: constructor callsite is conditional on the preceding indirect method returning a status other than `EFI_NOT_FOUND`.
+- Observed: constructor callsite is conditional on `RegisterForShadow` returning a status other than `EFI_ALREADY_STARTED` (`0x80000014`).
 - Inferred: the constructor establishes the primary runtime PCD database HOB for the matching FV_BB1 PCD Raw database.
 - Unknown: the branch outcome, CreateHob success, and later writes before/after PlatformInitPostMem reads the values.
 
@@ -769,11 +769,12 @@ The previously unidentified PEI Services slot at `+0x74` is now identified.
   - `EFI_SUCCESS`: PEIM successfully registered for shadowing;
   - `EFI_ALREADY_STARTED`: previously registered;
   - `EFI_NOT_FOUND`: FileHandle does not refer to a valid file handle.
-- At `0x4A6–0x4AB`, code compares the result with `EFI_NOT_FOUND`; any other status branches to `0x574`, which calls primary PCD database HOB constructor `0xEA9`.
+- At `0x4A6–0x4AB`, the instruction is `cmp eax, 0x80000014` followed by `jne 0x574`. The value `0x80000014` is `EFI_ALREADY_STARTED`, not `EFI_NOT_FOUND` (`EFI_NOT_FOUND` is `0x8000000E`).
+- Therefore, any status other than `EFI_ALREADY_STARTED` branches to `0x574`, which calls primary PCD database HOB constructor `0xEA9`; exactly `EFI_ALREADY_STARTED` falls through to the alternate PPI-locate path at `0x4B1`.
 - Because the entrypoint receives its own FFS FileHandle from the PEI dispatcher, the constructor branch is the expected path for a valid PEIM FileHandle. This substantially reduces the uncertainty about the branch predicate, although the actual firmware execution and CreateHob success are not directly observed.
-- If the service returns `EFI_NOT_FOUND`, execution takes the alternate PPI-locate path at `0x4B1) and does not call `0xEA9` on that invocation.
+- If the service returns `EFI_ALREADY_STARTED`, execution takes the alternate PPI-locate path at `0x4B1` and does not call `0xEA9` on that invocation.
 
 Evidence:
-- Confirmed: entrypoint argument forwarding; PEI Services slot `+0x74); RegisterForShadow identity; branch comparison; constructor call on non-NOT_FOUND status.
+- Confirmed: entrypoint argument forwarding; PEI Services slot `+0x74`; `RegisterForShadow` identity; comparison against `EFI_ALREADY_STARTED`; `jne` branch to the constructor on every other status.
 - Inferred: on normal dispatch with a valid FileHandle, the primary runtime PCD HOB constructor should be reached.
 - Unknown: actual RegisterForShadow status and CreateHob result on the target boot; whether shadowing causes another invocation and how duplicate-HOB behavior is handled.

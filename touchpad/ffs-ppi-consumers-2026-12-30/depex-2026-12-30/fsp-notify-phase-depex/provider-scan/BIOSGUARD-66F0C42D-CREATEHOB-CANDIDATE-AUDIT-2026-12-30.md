@@ -1655,3 +1655,50 @@ Classification:
 - **Observed:** helper `0x3104` depends on interface global `0x41E0` and GUID at RVA `0x4178`.
 - **Unknown:** interface/GUID identities, consumer/executor of serialized command records, and whether the shared buffer is later consumed by an SMI handler or another protocol.
 - **Runtime caveat:** static disassembly only; no proof that the SMM driver initialized or processed these buffers on the user's boot.
+
+
+## Correction and identification: SmmS3SaveState uses SMST + SMM LockBox / BootScriptData (2026-12-30)
+
+Source image:
+- `SmmS3SaveState` SHA-256 `a81a6b282b763f8164305d6c6eb806a8368b3b839453d701910fa1ff7bd24d92`.
+- User-provided raw dump: `255 SmmS3SaveState/1 PE32 image section/body.bin`, raw `0x3200–0x3420`.
+- Mapping: `.data` RVA `0x4000` maps to raw `0x3200`.
+
+### Corrected identity of global 0x41E0
+Earlier text called `0x41E0` an unresolved protocol interface. This is incorrect and superseded here.
+
+- Initialization at RVA `0x1357–0x1383` calls Boot Services `LocateProtocol` with GUID at RVA `0x4030`, then calls returned interface method `+0x08` with output slot `0x41E0`.
+- Raw bytes at `0x4030` are `B7 BF CC F4 E0 F6 FD 47 9D D4 10 A8 F1 50 C1 91`, EFI GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` = `EFI_SMM_BASE2_PROTOCOL_GUID`.
+- Same GUID is also present at RVA `0x40D0`; first acquisition stores the resulting SMST pointer at `0x41D0`.
+- The SMM Base2 interface's method `+0x08` is GetSmstLocation. Thus globals `0x41D0` and `0x41E0` both receive an `EFI_SMM_SYSTEM_TABLE2 *` (two separate GetSmstLocation calls).
+- Calls through `[SMST+0x50]`, `[SMST+0x60]`, `[SMST+0x68]`, and `[SMST+0xC0]` match SMM services SmmAllocatePool, SmmAllocatePages, SmmFreePages, and SmmInstallConfigurationTable respectively. This corrects the earlier claim that `0x3104` calls an unidentified vendor protocol at `0x41E0`.
+
+### Private SMM configuration table: GUID 2A3CFEBD...
+- Raw bytes at RVA `0x4080` (raw `0x3280`): `BD FE 3C 2A E8 27 0A 4D 8B 79 D6 88 C2 A3 E1 C0` = `2A3CFEBD-27E8-4D0A-8B79-D688C2A3E1C0`.
+- Init routine `0x1413–0x1438` prepares ASCII name `LOCKBOX64`, pointer to a table/list head at RVA `0x4120`, size `0x10`, and calls SMST slot `+0x28` with the GUID at `0x4080`. The table installation path then sets byte `0x4218=1`.
+- Helper `0x2E40` later reads SMST `NumberOfTableEntries` at `+0x98` and `SmmConfigurationTable` at `+0xA0`, scans 24-byte entries for GUID `2A3CFEBD...`, and returns its VendorTable pointer.
+- Therefore this module installs and later searches a private SMM configuration-table entry named `LOCKBOX64`; its VendorTable points to the linked-list head used by `0x2F10`.
+- This is static code evidence of a private LockBox-style table; runtime installation success is not proven.
+
+### BootScript GUIDs in SmmS3SaveState .data
+The following raw values are decoded from the user's dump and cross-checked against the public EDK2 GUID catalogue:
+- RVA `0x4140`: `627EE2DA-3BF9-439B-929F-2E0E6E9DBA62` = `BootScriptSmmPrivateData`.
+- RVA `0x4150`: `B5AF1D7A-B8CF-4EB3-8925-A820E16B687D` = `BootScriptDataOrg`.
+- RVA `0x4168`: `1810AB4A-2314-4DF6-81EB-67C6EC058591` = `BootScriptHeaderData`.
+- RVA `0x4178`: `AEA6B965-DCF5-4311-B4B8-0F12464494D2` = `BootScriptData`.
+- RVA `0x40B0`: `7739F24C-93D7-11D4-9A3A-0090273FC14D` = `EFI_HOB_LIST_GUID`.
+
+### BootScriptData lookup and staging path
+- `0x3104` passes GUID pointer RVA `0x4178` to `0x2F10`.
+- `0x2F10` calls `0x2E40` to obtain the `LOCKBOX64` VendorTable, then walks the linked list and compares the requested GUID with two QWORDs at each node's `-0x30/-0x28). On match it returns the containing object at node `-0x38`.
+- For `BootScriptData`, `0x3104` uses object fields at `+0x20`, `+0x28`, and `+0x30`; it checks the requested address range, and on a cross-page path uses SMST `SmmAllocatePages` / `SmmFreePages`, copies data with helper `0x1180`, and updates object backing metadata.
+- Helper `0x2DD4` separately locates `EFI_HOB_LIST_GUID` in the EFI System Table ConfigurationTable and caches its VendorTable pointer at `0x41E8`. This is a distinct lookup from the SMST `LOCKBOX64` configuration table.
+- These facts establish that the request-buffer code interacts with a LockBox-style object keyed by the standard `BootScriptData` GUID and manages its backing pages. It is not merely an arbitrary register-command queue.
+
+### Interpretation and limits
+- **Confirmed:** `0x41E0` is an SMST pointer, not an unknown protocol.
+- **Confirmed:** SmmS3SaveState installs a private SMM configuration-table entry under GUID `2A3CFEBD...`, with name string `LOCKBOX64`.
+- **Confirmed:** `0x2F10` resolves a LockBox list object by standard `BootScriptData` GUID; `0x3104` stages/copies data and manages pages for that object.
+- **Strongly inferred:** this SmmS3SaveState component implements or extends SMM LockBox-backed S3 boot-script storage/relocation.
+- **Unknown:** exact semantics of all operation selectors exposed by protocol `320AFE62...`, whether the request records are replayed/executed by another module, and runtime state on the user's machine.
+- **Important:** the three selector-3 requests previously traced from SaLateInitSmm still have their exact address/mask/value arguments, but now their provider context is understood as a LockBox/BootScriptData-related SMM service. Do not equate the target addresses with actual hardware registers until the downstream operation handler is identified.

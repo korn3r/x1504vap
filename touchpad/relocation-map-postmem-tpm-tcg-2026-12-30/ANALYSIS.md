@@ -1710,3 +1710,67 @@ Cross-reference to SiliconPolicyPeiPreMem:
 - Thus BDAT ACPI Table Support is the exact BIOS setting controlling that record bit.
 
 Evidence boundary: static IFR metadata and static PEIM dataflow are confirmed. The current NVRAM value, whether the variable read succeeds on a given boot, and whether the corresponding callback/writer executes in the observed boot remain runtime questions. No BIOS variable modification is proposed or required for this analysis.
+
+
+## BDAT DXE path and shared C6AA protocol consumers (2026-12-31)
+
+### BdatAccessHandler — confirmed BDAT ACPI table construction and installation
+
+Image:
+- Module: `BdatAccessHandler`, FV_MAIN_WRAPPER, PE32+ x64.
+- SHA-256: `a0d145e225d50c59dd93abf104b925f82b71d75da9bde57f3d9351f3feceaafb`.
+- Size: `0x9A0` (2464 bytes).
+- Disassembly: `FW_DUMP/objdump-archive/embedded-images/objects/a0d145e225d50c59dd93abf104b925f82b71d75da9bde57f3d9351f3feceaafb/disassembly.asm`.
+- Metadata source: `08 -- FV_MAIN_WRAPPER.dump/.../49 BdatAccessHandler/body.bin`.
+
+Confirmed static flow:
+1. Entry at RVA `0x2C0` caches SystemTable, BootServices, and RuntimeServices pointers.
+2. It calls BootServices `LocateProtocol` (+`0x140`) with GUID at data RVA `0x7C0`: `C6AA1F27-5597-4802-9F63-D62836598635`. The output pointer is supplied at stack address `[RSP+0x38]`. No subsequent read of that output pointer is apparent in the reviewed routine; do not infer its interface semantics from this call alone.
+3. Helper `0x71C` searches the SystemTable ConfigurationTable for `EFI_HOB_LIST_GUID` (`7739F24C-93D7-11D4-9A3A-0090273FC14D`) and returns the HOB-list pointer.
+4. It calls BootServices `LocateProtocol` with data RVA `0x7D0`, GUID `FFE06BDD-6107-46A6-7BB2-5A9C7EC5275C` (`EFI_ACPI_TABLE_PROTOCOL`), storing the interface pointer at global RVA `0x870`.
+5. Builder `0x440` calls GUID-HOB search helper `0x778` with GUID pointer at data RVA `0x7F0`. The helper walks HOBs, selects type `0x0004`, and compares the GUID at HOB `+0x08`.
+6. The searched HOB GUID bytes at RVA `0x7F0` are `C2 47 30 8E 5E 55 4C A1 CB EA AD 0A 88 86 1B 42`, decoded as `8E3047C2-555E-A14C-CBEA-AD0A88861B42`.
+7. The builder reads a WORD count at HOB `+0x18`, traverses variable-length records beginning at HOB `+0x1C`, derives an output size, allocates pages through BootServices AllocatePages (+`0x28`), copies record payloads, builds a `BDATHEAD` structure, and computes a CRC-16 using polynomial `0x1021`.
+8. It populates a 0x30-byte ACPI table template at data RVA `0x800`: signature `BDAT`, OEM ID `INTEL`, OEM Table ID `BDW-WPT`, OEM Revision `0x1000`, Creator ID `INTL`, Creator Revision `0x20090903`. It writes the allocated BDAT data pointer into the GAS Address field at RVA `0x828`.
+9. At RVA `0x6A1`, it calls the first method of `EFI_ACPI_TABLE_PROTOCOL` (InstallAcpiTable) with table pointer `0x800`, length `0x30`, and a TableKey output pointer.
+
+This confirms a real static BDAT ACPI installation path in the image. It does not prove that the module is dispatched, the HOB exists, allocations succeed, or InstallAcpiTable succeeds on a particular boot.
+
+### The BDAT HOB producer remains unresolved
+
+- Exact GUID-HOB searched by BdatAccessHandler: `8E3047C2-555E-A14C-CBEA-AD0A88861B42`.
+- It is not present as a contiguous 16-byte sequence in the reviewed `FspInitPreMem` image (`ccbf5109...`), `SiInitPreMemFsp` (`a4f24499...`), `SiInitFsp` (`f4719244...`), or `SiInitDxe` (`d185d592...`) disassembly byte streams.
+- This is a bounded negative over those four images only; dynamic construction, copied GUIDs, and other PEIMs remain possible.
+- No symbolic name for this GUID or the record schema has been established.
+
+### C6AA1F27 protocol is a shared dependency, not yet identified
+
+The GUID `C6AA1F27-5597-4802-9F63-D62836598635` occurs as a protocol argument in three modules now reviewed:
+- `BdatAccessHandler`: BootServices LocateProtocol at RVA `0x304-0x30B`; output pointer at stack `[RSP+0x38]`. The pointer is not visibly consumed in the examined routine.
+- `SiInitDxe`, SHA-256 `d185d592580b55a6d31f5a2643ab1d21520dde8d6c91184673c12c28099e272d`: LocateProtocol at RVA `0x907-0x917` and again at `0x936-0x93D`; second interface pointer stored at global RVA `0x18278`. It traverses an interface-owned variable-length record collection using count `+0x1E`, first record `+0x24`, record length `+0x02`, and 16-byte key at record `+0x08`. A matching record is selected by key `A5C7DDA8-686B-404F-8640-F8020D844C94` (data RVA `0x6740`) and its pointer stored at global RVA `0x18268`. This is a confirmed consumer of a record-collection interface under C6AA; record semantics are unknown.
+- `SaLateInitSmm`, SHA-256 `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`: BootServices LocateProtocol at RVA `0x1EAB-0x1EB2`; returned interface is passed to routine `0x1C98), which scans variable-length records. The provider was previously left unknown in the BIOSGuard audit.
+
+The provider of C6AA remains **Unknown**. No direct InstallProtocolInterface/InstallMultipleProtocolInterfaces publication path for this GUID has been established. The exact-byte search across the four images above found the GUID in `SiInitDxe`, but not in the two FSP images or BdatAccessHandler itself (the latter's GUID is at RVA `0x7C0`, which is present in its own data stream and therefore is not a provider).
+
+### Separate SiInitDxe HOB dependency — not the BDAT HOB
+
+`SiInitDxe` also looks up a different GUID Extension HOB:
+- Data RVA `0x67C0), bytes `D4 71 20 9B 54 B0 0C 4E 8D 09 11 CF 8B 9F 03 23`.
+- EFI GUID: `9B2071D4-B054-4E0C-8D09-11CF8B9F0323`.
+- Helper `0x84C` walks HOBs of type `0x0004` and compares GUID at HOB `+0x08`.
+- `SiInitFsp` (SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`) also looks up this same GUID at image address `0x376B0` through helper `0xAE7A`, including callers at `0xBF05` and `0x1FC76`.
+- This cross-module match confirms a separate HOB dependency shared by SiInitDxe and SiInitFsp. It is not the `8E3047C2...` BDAT input HOB and its semantic name remains unknown.
+
+### Relation to SaSetup / C133 flag — not yet proven end-to-end
+
+Confirmed earlier:
+- IFR maps `SaSetup[0x01].bit0` to `BDAT ACPI Table Support`.
+- `SiliconPolicyPeiPreMem` reads `SaSetup` and copies that bit to bit 1 of the C133 record keyed by `4A525577-3469-4F11-99CF-FBCD5EF184E4`, field `+0x3C`.
+- `SiInitPreMemFsp` reads that bit from the C133 record into a local stack byte at `0xFFB56844` during its large policy-building routine.
+
+New BDAT findings:
+- `BdatAccessHandler` independently installs the BDAT ACPI table when it can find HOB `8E3047C2-555E-A14C-CBEA-AD0A88861B42` and locate `EFI_ACPI_TABLE_PROTOCOL`.
+- The reviewed `BdatAccessHandler` code does not visibly read the C133 record or `SaSetup` directly.
+- The reviewed FSP images do not contain the BDAT input HOB GUID as a contiguous literal. A producer may be in another module or construct/copy the GUID dynamically.
+
+Therefore the semantic relationship is strong at the BIOS-setting level, but the firmware execution chain from the SaSetup bit through FSP/HOB production to BdatAccessHandler's HOB remains **unproven**. Do not claim that the bit directly gates the BdatAccessHandler entrypoint until the relevant FSP parameter and BDAT HOB producer are connected.

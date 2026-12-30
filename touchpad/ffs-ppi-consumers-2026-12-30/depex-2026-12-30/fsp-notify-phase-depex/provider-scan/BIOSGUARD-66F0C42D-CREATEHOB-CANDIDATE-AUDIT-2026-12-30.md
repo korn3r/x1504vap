@@ -910,3 +910,32 @@ Both FV copies report identical values:
 The v2 JSONL contains no candidate record for alternate GUID `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7`. This means the aligned candidate scan did not identify a structurally plausible FFS header with that FileName GUID in the scanned extracted FV images; it does not prove that the byte sequence is absent from every firmware volume or every unscanned representation.
 
 The previous v1 scan's early-stop and checksum concerns are superseded for this target record by v2: the corrected scanner reached the record and validated both checksum indicators. Runtime selector branch (`[0xC00000FC] == 4` vs other) and actual PEI `FfsFindFileByName`/`FfsGetFileInfo` execution remain unobserved.
+
+
+### Structured FV/FFS scan v2 — corrected RAW record validated (2026-12-30)
+
+User uploaded `touchpad/biosguard-ffs-structured-scan-v2-2026-12-30.jsonl` (blob SHA `765db3fbf2860834d82e04abe5a7dcb55b9ce027`). The JSONL contains four rows representing one matching FFS record in each of two physical FV copies (main and backup); each FV is represented twice, by its directory-level image and `body.bin`.
+
+Both physical copies agree:
+- FV-relative FFS header offset: decimal `302168` = `0x49C58`.
+- FileName GUID: `7934156D-CFCE-460E-92F5-A07909A59ECA`.
+- Type `0x01` (RAW), attributes `0x00`, state `0xF8`.
+- Header size `0x18`; total FFS size `0x10658`; data size `0x10640`.
+- Header checksum byte `0xCA`, `header_checksum_ok=true`.
+- `data_checksum_ok=true`; for this non-checksum-attribute file the FFS FileChecksum byte is `0xAA`.
+- File SHA-256: `59fdf2fe385e99accbe3f5e74b4b76958afa00c0d32296511ccec8ef9a17f3ec`.
+- Data SHA-256: `c433b6cdc51239264a4c2019882c5ad21ba34937ba2c9afb5f5ee888e03209a2`.
+
+The payload DWORD at data offset `+0x10` is `0x00010640`, exactly equal to the FFS data size. This supersedes the earlier apparent `0x60` size mismatch, which arose from using an incorrect/stale extracted representation. Under PI `EFI_FV_FILE_INFO.BufferSize` semantics, the expected `FfsGetFileInfo()` size is the data size excluding the FFS header; the known file is therefore structurally consistent with the `BiosGuardServices` equality check.
+
+No row for alternate selector GUID `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7` appears in the uploaded JSONL. This is a negative result for aligned target-GUID candidates emitted by this scan over the FV images it discovered; it is not proof of absence from every raw firmware volume or unscanned representation. The JSONL itself does not include the full FV inventory, so exact total scan coverage cannot be independently reconstructed from this artifact alone.
+
+**Scanner scope caveat:** v2 enumerates 8-byte-aligned positions and validates records whose first 16 bytes exactly match either target GUID. It is a targeted aligned-candidate scan, not a complete sequential FFS parser and not a complete inventory of all valid FFS records. Its positive result for `7934156D...` is strongly supported by the matching header fields, bounds, checksums, and identical main/backup copies. Do not treat absence of `2CBC...` from its JSONL as a firmware-wide proof.
+
+### Revised BIOS Guard RAW-file assessment
+
+- **Confirmed:** a structurally valid RAW FFS file with FileName GUID `7934156D...` exists at FV_BB offset `0x49C58` and is mirrored in FV_BB_BACKUP.
+- **Confirmed:** its FFS data size `0x10640` matches the payload DWORD at `+0x10`; the previous size-conflict hypothesis is withdrawn.
+- **Observed:** no aligned FFS-header candidate for alternate GUID `2CBC...` was emitted by v2.
+- **Unknown:** which selector branch the producer takes at runtime (the byte tested at address `0xC00000FC`), whether `FfsFindFileByName()` and `FfsGetFileInfo()` succeed on the target boot, and whether the BIOS Guard consumers execute.
+- **Next discriminating trace:** resolve the provenance/meaning of the selector byte at `0xC00000FC`, then follow `BiosGuardServices` after the RAW copy and compare its accesses with the payload layout. The alternate GUID remains a secondary unresolved branch.

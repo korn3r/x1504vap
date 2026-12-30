@@ -1901,3 +1901,62 @@ The earlier README bullet incorrectly attributed `70B0AF26-F847-4BB6-AAB9-CDE84F
 - **Confirmed:** NvmeUnlockPei locates `268F33A9-CCCD-48BE-8817-86053AC32ED6`, a separate SMM Access PPI.
 - **Correction:** the previous `touchpad/disassembly/README.md` statement that NvmeRecovery installs `70B0AF26...` with a NULL interface was wrong; update the summary to distinguish its InstallPpi GUID from its LocatePpi key.
 - **Unknown:** runtime dispatch order and successful lookup/provider selection on a particular boot.
+
+## Additional InstallPpi wrapper-caller triage for the three unresolved selectors (2026-12-30)
+
+### PcdPeim — correction: both variants contain real InstallPpi callers, but neither publishes 69D13BF0
+
+The earlier wording that PcdPeim's inspected path used only LocatePpi/ReInstallPpi was incomplete.
+
+FV_MAIN_WRAPPER PcdPeim:
+- TE SHA-256: a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d.
+- InstallPpi wrapper entry RVA 0x157B; PEI Services slot +0x18 at 0x1597.
+- Actual direct callers at 0x580 and 0x58A pass descriptors at 0x1884 and 0x1860.
+- Descriptor 0x1884: flags 0x10, GUID pointer 0x1780, interface 0x1790; GUID 06E81C58-4AD7-44BC-8390-F10265F72480.
+- Descriptor 0x1860: flags 0x10, GUID pointer 0x1730, interface 0x189C; GUID 4D8B155B-C059-4C8F-8926-06FD4331DB8A.
+- Neither descriptor GUID is 69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0.
+
+FV_FSP_M PcdPeim:
+- TE SHA-256: 2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662.
+- InstallPpi wrapper entry 0xFFB37BD3, service slot +0x18 at 0xFFB37BEF; ReInstallPpi wrapper is separate at 0xFFB37BF8, slot +0x1C.
+- In addition to LocatePpi/ReInstallPpi operations, the init path at 0xFFB36BD3–0xFFB36BE2 calls InstallPpi twice:
+  - descriptor 0xFFB37EDC, flags 0x10, GUID pointer 0xFFB37DD8, interface 0xFFB37EE8; GUID 06E81C58-4AD7-44BC-8390-F10265F72480.
+  - descriptor 0xFFB37EB8, flags 0x10, GUID pointer 0xFFB37D88, interface 0xFFB37EF4; GUID 4D8B155B-C059-4C8F-8926-06FD4331DB8A.
+- Neither descriptor GUID is 69D13BF0.
+
+The 69D13BF0 byte occurrence remains confined to PcdPeim/PcdDxe FFS raw-section data in the available scan:
+- PcdPeim raw section SHA 9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a, offset 0xF14.
+- PcdDxe raw section SHA 8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4, offset 0xB24.
+These hits do not establish that the GUID is an InstallPpi descriptor or that PcdPeim publishes it. The exact role of the raw-section GUID remains unknown; a PCD database/token-space record is plausible but unconfirmed.
+
+### PlatformInitPreMem — all inspected InstallPpi GUIDs are non-target
+
+Primary TE SHA-256 f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4; backup SHA 6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b is the corresponding variant.
+
+- InstallPpi wrapper 0xFFC94029; PEI Services slot +0x18 at 0xFFC94045.
+- Direct callers include 0xFFC93FD1, 0xFFC93FDB, 0xFFC93FEA, 0xFFC9401D, 0xFFC9485E, 0xFFC95F6A, 0xFFC96C79, 0xFFC976BE, and dynamic-descriptor helpers at 0xFFC9A312 and 0xFFC9A344.
+- Decoded GUIDs used by these descriptor paths: 17EE496A-D8E4-4B9A-94D1-CE8272300850, 7408D748-FC8C-4EE6-9288-C4BEC092A410, B6EC423C-21D2-490D-85C6-DD5864EAA674, BAE23646-BD60-4F8B-B3F9-F391EE7EE6C8, DA549F2B-B2ED-43A2-B24D-C36767A8CF27, 1792429D-9D94-4E08-A099-73A286AEB435, and 191DCFCF-E16E-43BB-9BC3-6EEE6FAB3A27.
+- None matches the three target selectors. The two dynamic descriptors use fixed GUID pointers in this image's data section; they are not GUIDs copied from a runtime table.
+
+### PeiCore and additional platform PEIMs
+
+- FV_FSP_M PeiCore SHA 2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db: wrapper 0xFFB34D27, slot +0x18; direct callers 0xFFB31390, 0xFFB31419, 0xFFB31896, and 0xFFB318A0. Descriptor GUIDs decode to B9E0ABFE-5979-4914-977F-6DEE78C278A6, F894643D-C449-42D1-8EA8-85BDD8C65BDE, 8C8CE578-8A3D-4F1C-9935-896185C32DD3, and 5473C07A-3DCB-4DCA-BD6F-1E9689E7349A. None is a target.
+- AmiTpm20PlatformPei SHA 95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79: caller 0x1EBB reaches InstallPpi wrapper 0x2D7B with static descriptor 0xD56C; GUID pointer 0xD490 decodes to 2893DAED-008B-42D6-A02D-BA2FB9936852, interface NULL. Not a target.
+- NbPei, TrEEPei, SbPei, and the other decoded descriptor rows in installppi-descriptors.jsonl likewise contain no exact match for the three target GUIDs. This is bounded to decoded descriptors, not proof against every runtime-built or external provider.
+
+### D4DBA957 in FspInit is a policy-record key, not evidence of publication
+
+FspInit PE32 SHA-256 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b.
+
+- GUID D4DBA957-0D9C-4AF2-9D40-35A844E493AD is at RVA 0x4890.
+- Code at RVA 0x2B53–0x2B5B passes pointer 0x4890 in EDX to helper 0xF5E, with a policy collection pointer in ECX and an output pointer on the stack.
+- Helper 0xF5E walks a variable-length record collection: count WORD at collection +0x1E, byte length WORD at +0x02, first entry +0x24, per-entry size WORD at entry +0x02, and GUID comparison at entry +0x08. On match it returns the record pointer.
+- Therefore this FspInit occurrence is a policy-record lookup key, not an InstallPpi descriptor. PlatformInitPostMem's separate LocatePpi call using the same GUID remains a distinct unresolved PPI dependency.
+
+### Refined selector status
+
+- 455702CE: confirmed HOB lookup key in TpvPei, SiInitPreMemFsp, FspInit, and Usb4PlatformPei; PlatformInitPostMem separately uses it as a LocatePpi GUID. No matching InstallPpi descriptor identified.
+- 69D13BF0: only identified in PcdPeim/PcdDxe raw-section data; decoded PcdPeim InstallPpi descriptors do not match. Provider unknown.
+- D4DBA957: FspInit uses it as a variable-record collection key; PlatformInitPostMem separately uses it as a LocatePpi GUID. Provider unknown.
+
+Coverage caution: NO_STATIC_DESCRIPTOR_ARGUMENT in the broad scan is not a count of dynamic InstallPpi descriptors. The wrapper-caller inventory contains service-wrapper functions and direct callers; each caller must be classified separately. Some apparent +0x18 sites in other modules are interface methods, not PEI Services.InstallPpi.

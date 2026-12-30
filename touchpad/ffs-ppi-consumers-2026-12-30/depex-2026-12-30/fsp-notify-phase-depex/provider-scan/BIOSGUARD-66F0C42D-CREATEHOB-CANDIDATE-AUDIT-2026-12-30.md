@@ -1133,3 +1133,34 @@ Consequences and limits:
 - **Runtime remains unproven:** the disassembly does not establish that this image ran on a particular boot, that the configuration-table lookup succeeded, or that the secondary GUID HOB was present.
 
 The GUID identification is independently corroborated by public UEFI GUID references: `7739F24C-93D7-11D4-9A3A-0090273FC14D` is identified as `EFI_HOB_LIST_GUID` / `gEfiHobListGuid`.
+
+
+## SaLateInitSmm secondary BIOS Guard HOB lookup call-site context (2026-12-30)
+
+Image:
+- Module: `SaLateInitSmm`
+- SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`
+
+### Call at RVA 0x1D05
+
+- The containing routine begins at RVA `0x1C98`; it iterates a table-like structure and compares two 64-bit values at candidate entries `+0x08/+0x10` with globals `0x60C0/0x60C8`.
+- On the branch at `0x1CE6`, it reaches `0x1CFE`, loads the secondary BIOS Guard GUID at RVA `0x60F0`, and calls HOB lookup helper `0x2AB8` at `0x1D05`.
+- The return value in RAX is not tested, saved, dereferenced, or otherwise consumed in the visible continuation. The next instruction at `0x1D0A` writes DL from DIL; subsequent instructions use other values and registers.
+- The routine continues processing its table-derived data and returns at `0x1D8E`. No conditional branch is based on whether the secondary HOB was found.
+- The caller at `0x1EC1` invokes this routine only when the pointer returned by a preceding protocol operation at `0x1EB2` is non-NULL.
+- Therefore this callsite is a **Confirmed static lookup attempt**, but **not a demonstrated consumer of the returned HOB or its payload**. It does not establish a functional dependency on the secondary HOB being present.
+- The helper `0x2AB8` itself walks the HOB list and returns the matching type-4 GUID Extension HOB or NULL. Its only persistent side effect is indirect initialization/caching of the HOB-list pointer in global `0x66F0` via `0x2A88`, if not already cached. No mutation of the matched HOB is visible in the helper.
+- The ignored result is consistent with a presence probe or an otherwise unnecessary lookup, but the purpose cannot be established from this callsite alone.
+
+### Comparison with other SaLateInitSmm HOB lookups
+
+- At `0x146A`, the same helper is called with GUID at RVA `0x6120`; RAX is tested at `0x146F` and controls a branch.
+- At `0x1E00`, it is called with GUID at RVA `0x6070`; RAX is tested at `0x1E07`, and a found HOB is dereferenced at `+0x7E4` (`0x1E1B`).
+- At `0x234B`, it is called with the same GUID at RVA `0x6070`; the result is tested at `0x2350`, and on success a block of `0x7C0` bytes is copied from HOB `+0x18` (`0x2355–0x235E`).
+- Thus the module does use this helper for meaningful HOB consumers elsewhere. The secondary BIOS Guard GUID lookup at `0x1D05` is distinct because its return is ignored.
+
+### Evidence limits
+
+- These are static disassembly findings. They do not prove that `SaLateInitSmm` is dispatched, that the callsite is reached, or that the secondary HOB exists on the target system at runtime.
+- No semantic name is assigned to the table processed by routine `0x1C98`; the exact purpose of the ignored lookup remains unknown.

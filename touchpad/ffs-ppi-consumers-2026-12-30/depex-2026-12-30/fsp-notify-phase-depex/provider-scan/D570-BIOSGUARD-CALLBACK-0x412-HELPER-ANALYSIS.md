@@ -332,3 +332,12 @@ The 16 bytes at RVA `0x0EF0`, decoded as an EFI GUID, are:
 ```
 
 The callback stores the helper result in a local at `0x507` and tests it for NULL at `0x50B`; a missing matching HOB causes return status `0x8000000E` (`EFI_NOT_FOUND`). This establishes a required GUID HOB lookup on the callback's success path. The semantic name and producer of GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` remain unknown. The lookup alone does not establish that the HOB is the output object receiving the SHA-256 digest: the digest destination is loaded separately from local stack storage into `EDI` at RVA `0x690`, and its relationship to the located HOB still requires data-flow proof.
+
+
+### GUID HOB is the callback's working/hash-input object
+
+A closer stack/data-flow pass resolves the relationship left open above. Helper `0x7F9` returns the matching GUID Extension HOB header in `EAX`; the callback moves it to `ESI` at RVA `0x505` and retains it as the working object throughout the subsequent processing. The callback then writes the RAW payload and the two zero-filled 32-byte blocks at `[ESI+0x30]`, `[ESI+0x50]`, and `[ESI+0x70]), builds range entries beginning at `[ESI+0xC0]`, and sets additional fields in the same HOB-backed object.
+
+The SHA-256 input base is `ESI+0x18`, exactly the start of the GUID HOB data payload after its 24-byte header (16-byte HOB header plus 16-byte name GUID). Its length is `0xB0 + 8*count`. Thus the callback hashes a contiguous region of the located GUID HOB's payload, including the copied fields and generated range data. This is stronger than merely observing that a HOB is looked up: the located HOB is the callback's working object and SHA-256 input container.
+
+The digest destination remains separate: at RVA `0x690`, the callback loads another pointer from local stack storage into `EDI`, writes a status/flag at `[EDI+0x1C]`, and copies the 32-byte digest to `[EDI+0x20]`. The semantic identity and producer of the HOB GUID, and the identity/consumer of this separate digest-output structure, remain unknown. Do not equate the output structure with the HOB without further proof.

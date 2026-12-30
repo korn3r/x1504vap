@@ -1772,3 +1772,46 @@ These are memory-space script operations. They may target MMIO-backed registers,
 - **Specification-backed behavior:** SMM S3 Save State records are replayed in order on S3 resume; this is the intended semantics of the protocol, not proof that this platform's particular records were later replayed on a real resume.
 - **Corrected:** the three calls do not directly perform the memory updates at their callsites. They record updates for the S3 boot script. The previous description of these as immediate masked register-update requests is superseded.
 - **Unknown:** runtime success of each Write call, selected descriptor base values on this boot, exact hardware block represented by each address, and whether a later S3 resume replayed these records successfully.
+
+
+## SaLateInitSmm descriptor table 0x9DA0: no in-image initializer found; gated MMIO path (2026-12-30)
+
+Image:
+- SaLateInitSmm, SHA-256 e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228.
+- Disassembly: FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm.
+- Raw .data dump from user: body.bin raw 0x4E00–0x4F7F; RVA 0x6000 maps to raw 0x4E00. Separate user raw dumps establish 0x9DA0..0xB59F, 0x9180..0x957F, 0x66C0..0x66DF, and 0x9D80..0xB0FF are zero in the extracted image.
+
+### Cross-reference audit for 0x9DA0 / 0x9180 / 0x66C4
+- Direct disassembly references to 0x9DA0 are at RVAs 0x159F, 0x15EB, 0x1637, 0x1689, 0x16C8, 0x1724, 0x1873, 0x189E, 0x18F4, 0x1939.
+- The first six are reads of a descriptor QWORD/DWORD to derive addresses for three S3 MEM_READ_WRITE boot-script entries.
+- 0x1873/0x189E/0x18F4/0x1939 are LEAs/reads in routine 0x1848; no store to 0x9DA0 is present in those references.
+- The only explicit 0x9180 access is a DWORD read at 0x18B3.
+- 0x66C4 is referenced by LEA at 0x1869/0x1925/0x1940, then read as per-group counts at 0x1899/0x192F; no store to 0x66C4 appears in the complete disassembly.
+- 0x66C0..0x66C3 are read as per-group enable bytes at 0x1571 and 0x1A9B; the static .data values are zero.
+- Textual xref search over the complete disassembly finds no in-image write to these table/count/gate arrays. This is a bounded statement about this image's direct disassembly, not a proof against runtime patching or unmodelled indirect writes.
+
+### What routine 0x1848 would do if descriptors/counts were populated
+- Called only from callback state 3 at 0x1C2D.
+- Processes four banks, each separated by 0x600 bytes in 0x9DA0, with corresponding count bytes in 0x66C4..0x66C7.
+- First pass at 0x1891–0x18D8: for each enabled entry, reads descriptor DWORD from 0x9DA0 + bank*0x600 + entry*8, reads companion DWORD from 0x9180 + bank*0x600 + entry*4, derives target offset (descriptor & 0xFFFFFF00) + 0x18, and writes companion DWORD into the 0xC0000000 memory-mapped window using the module's encoded-address translation.
+- Second pass at 0x1914–0x1A85: for each enabled descriptor entry, reads additional per-entry values from arrays at RVAs 0x8B80, 0x7040, 0x8580, 0xB8A0, 0x7360, 0xC4C0, 0x7960, and 0xB5A0; uses them to update fields at descriptor-relative offsets +0x08, +0x10, +0x28, and additional derived offsets in the 0xC0000000 window.
+- Because the static descriptor banks and companion arrays are zero, the table-driven loops have no active entries in the extracted image. This does not disable the separate unconditional/state-machine operations later in the callback.
+
+### Callback and dispatch context
+- Initialization routine 0x1D90 is called from 0x1367.
+- It finds GUID HOB at RVA 0x6070; if present, reads byte at HOB +0x7E4 into BL.
+- It obtains EFI_SMM_IO_TRAP_DISPATCH2_PROTOCOL via SMST SmmLocateProtocol at 0x1E28, GUID RVA 0x6030 = 58DC368D-7BFA-4E77-ABBC-0E29418DF930.
+- It separately obtains EFI_SMM_SX_DISPATCH2_PROTOCOL at 0x1E45, GUID RVA 0x60D0 = 456D2859-A84B-4E47-A2EE-3276D886997D; successful lookup is required for the subsequent registration path.
+- If HOB byte BL equals 1, it registers callback 0x1BE4 through the IO Trap Dispatch2 interface at 0x1E70–0x1E97, with context values 0x40000 and 2. This callback advances a four-state machine; state 3 calls 0x1848, then writes global value 0x8578 to 0xC0000054 and copies 128 bytes from 0x9D80 to 0xC0000080..0xC00000FF.
+- Independently, the same initializer locates EFI_S3_SMM_SAVE_STATE_PROTOCOL and calls 0x1C98 if its interface is returned. That call imports one record from a separate protocol record list into globals 0x8560, 0xC4A0, and 0xC4B0; it does not write 0x9DA0, 0x9180, or 0x66C4.
+- Another routine 0x22E4 obtains protocol GUID at RVA 0x6000 = 3E7D2B56-3F47-42AA-8F6B-22F519818DAB and copies 0x7C0 bytes from a GUID HOB at RVA 0x6070 to global buffer 0x6840 via helper 0x27F4. Public GUID catalogue names 3E7D2B56... as gScPcieSmiDispatchProtocolGuid; this name is a catalogue identification, not an in-image semantic proof. The copy destination is 0x6840, not the 0x9DA0 descriptor table.
+- 0x22E4 subsequently uses the returned interface's methods at offsets +0x10 and +0x18 with callbacks 0x22A0 and 0x22B0; these callsites do not pass a pointer to 0x9DA0.
+
+### Result
+- Confirmed: 0x9DA0 is consumed as a four-bank descriptor table by SaLateInitSmm routine 0x1848; count bytes are at 0x66C4..0x66C7; companion array begins at 0x9180.
+- Confirmed: routine 0x1848 contains writes to the 0xC0000000 MMIO window when table entries are enabled.
+- Observed: extracted image's descriptor banks, count/gate arrays, and companion values are all zero.
+- No in-image producer identified: complete disassembly xrefs show no writes to 0x9DA0, 0x9180, or 0x66C4; S3 protocol record import at 0x1C98 does not populate them.
+- Inferred: the table-driven MMIO path is dormant with the extracted static initialization unless a runtime/external mechanism supplies nonzero values. No such mechanism has yet been identified.
+- Unknown: whether these zeroed arrays are deliberately disabled, populated by an external runtime mechanism not visible in this image, or are remnants of a generic implementation; exact hardware identity of the MMIO targets also remains unknown.
+- Important scope: this finding is about the four-bank table-driven path. It does not imply the entire IO-trap callback is inactive: state 3 has additional operations outside the table loops.

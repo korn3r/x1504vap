@@ -382,3 +382,50 @@ The FV_FSP_M PcdPeim and FV_BB1 PcdPeim are distinct images and each statically 
 - `AsusBiosPeiCrashFree` contains a `+0x50` call with token `0x13` and value `0`; it is not a target token.
 - Calls at similar vtable offsets in `NvramPei`, `RomDataMigration`, `FsRecovery`, `CpuFeaturesPei`, and other modules are not classified as PCD setters without the correct PCD interface identity and argument ABI.
 - No confirmed writer for tokens `0x67`, `0x68`, or `0xB0` has been found. The empty heuristic candidate file only rules out matches caught by its literal-immediate/window pattern; it does not rule out register/table-indirect arguments or direct HOB writes.
+
+
+## Additional GUID-scoped PCD consumer audit: PlatformConfigTool and false-positive filtering
+
+### PlatformConfigTool: confirmed DynamicEx PCD writes, but not target tokens
+
+Images:
+- Main TE SHA-256: `94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7`, path `14 -- FV_BB.dump/.../5 PlatformConfigTool/1 TE image section/body.bin`.
+- Backup TE SHA-256: `b8f2e19355c8b14782edcadab248b7d0bf94f9d18b0d7802028e95fe361781cd`, corresponding FV_BB_BACKUP module.
+
+Confirmed PPI acquisition and methods:
+- Helper `0xFFC91116` calls PEI Services `LocatePpi` slot `+0x20` using GUID pointer `0xFFC91214`, bytes decode to `gPcdPpiGuid = 06E81C58-4AD7-44BC-8390-F10265F72480`.
+- It calls standard `PCD_PPI.Get16(+0x08)` with token `0x2A`.
+- Helper `0xFFC91132` calls PEI Services `LocatePpi` slot `+0x20` using GUID pointer `0xFFC91194`, bytes decode to `EFI_PEI_PCD_PPI_GUID = 01F34D25-4DE2-23AD-3FF3-36353FF323F1`.
+- Token-space GUID at `0xFFC91184` bytes decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A` (PCD database GUID-table index 2).
+
+Confirmed DynamicEx writes through `EFI_PEI_PCD_PPI`:
+- RVA/VA `0xFFC90F46`: `SetPtr(+0x30)`, token-space GUID `72D1FFF7...`, token `0x5000001A`, caller-supplied size/buffer.
+- RVA/VA `0xFFC910E3`: `SetBool(+0x34)`, token-space GUID `72D1FFF7...`, token `0x50000015`, value `1`.
+- These are GUIDed DynamicEx tokens, not standard platform tokens `0x67`, `0x68`, or `0xB0`.
+
+False-positive clarification:
+- In the same function, `call [ecx+0x38]` at `0xFFC90FE7` and `call [eax+0x68]` at `0xFFC91025` are calls through the PEI Services table, not PCD PPI methods. They correspond to PEI FFS search services in this call chain. Their numeric offsets overlap PCD_PPI vtable offsets, so they must not be classified by offset alone.
+- This module's actual PCD writes are the calls whose base interface is proven to come from `LocatePpi(EFI_PEI_PCD_PPI_GUID)`.
+
+### Other PCD-GUID-hit PEI images reviewed
+
+A byte-pattern search for `gPcdPpiGuid`/related PCD PPI GUID data returned multiple PEI/DXE hits and duplicate main/backup copies. The following additional PEI images were inspected for indirect calls at likely PCD method offsets:
+- `IntelVTdDmarPei`, SHA `583255f3f41ef437e1307e8837008a98bc76c19d94a0a36fa0b5c4ce93daabc6`.
+- `TcgPlatformSetupPeiPolicy`, SHA `98c64dc90ca55f36d46800ab7c52c1160d640d169cc79f83b7ce183950bf3ee1`.
+- `AsusModuleToIntPeiWrapper`, SHA `430b58b24a063fe06c8793d60e922f7fb2a00a42654331f399747ba140df81c1`.
+- `SaInitFsp`, SHA `65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5`.
+- `SaInitDxeFsp`, SHA `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7`.
+
+No target-token writer was confirmed in these images:
+- Several `+0x20` calls are PEI Services `LocatePpi` calls (five stack arguments), not `EFI_PEI_PCD_PPI.Set8`.
+- Candidate `+0x34` calls in `IntelVTdDmarPei`, `TcgPlatformSetupPeiPolicy`, and `AsusModuleToIntPeiWrapper` do not yet have a proven PCD interface base and matching PCD setter argument ABI; they remain unclassified, not PCD writers.
+- `SaInitFsp` `+0x20` call is a PEI Services `LocatePpi` wrapper; no target setter call was identified.
+- `SaInitDxeFsp` has no candidate calls at the inspected PCD setter offsets.
+
+### Current confirmed writer inventory for the three standard platform tokens
+
+- `PlatformInfoPei` is a confirmed `gPcdPpiGuid` consumer/setter, but its observed tokens are `0x53`, `0x129`, `0x108`, `0x30`, and `0x106`.
+- `PlatformConfigTool` writes DynamicEx tokens `0x5000001A` and `0x50000015` in token space `72D1FFF7...`.
+- `FspPcdInit` writes DynamicEx tokens `0x200002` and `0x200001` in token space `977C97C1...`.
+- No confirmed setter call for standard platform tokens `0x67`, `0x68`, or `0xB0` has been found in the reviewed images.
+- This remains a bounded static audit, not proof that no indirect or table-driven writer exists anywhere in firmware.

@@ -2202,3 +2202,88 @@ Further disassembly of `SiInitFsp` helper `0x12567` clarifies the immediate sour
 - This is a separate, local construction path for the `gSiPolicyPpiGuid` interface in `SiInitFsp`. It is not a direct use of the C133 interface created by `SiInitPreMemFsp`.
 
 **Updated interpretation:** the same record key `81BAF3C9-...` is present in the C133 constructor's descriptor table and is also queried in the independently constructed `gSiPolicyPpiGuid` collection. This supports a shared schema/key identity, but the data payloads and object instances are distinct in the observed code paths. No direct copy or pointer handoff from C133 to the `gSiPolicyPpiGuid` object has been demonstrated.
+
+
+## C133 PPI consumer confirmed in SiInitFsp; GUID-record lookup and HOB update chain (2026-12-30)
+
+### C133 PPI lookup
+
+Image: `SiInitFsp`, PE32 IA32, SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`.
+Disassembly: `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm`.
+
+- At RVA `0x530–0x55D`, the caller sets ECX to `0x371D0`, the GUID source for `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, sets EDX to zero, supplies an output local, and calls helper `0x1B096`.
+- The returned interface pointer is retained in the caller's local at `[ESP+0x14]`.
+- Subsequent calls to helper `0x799D` pass this pointer in ECX, a separate record GUID pointer in EDX, and an output pointer on the stack. This establishes that the C133 interface is the collection base consumed by the GUID-record lookup helper.
+- The exact implementation behind helper `0x1B096` is an indirect call through an interface method at offset `+0x20`, reached after obtaining a service/interface pointer through the SIDT-based accessor. The method is consistent with the PEI PPI lookup operation from its call arguments and use, but this note does not assign a formal interface type name without independent confirmation.
+
+### GUID-record lookup helper `0x799D`
+
+At RVA `0x799D–0x7A11`:
+
+- Reads record count from `WORD [collection+0x1E]`.
+- Reads collection byte length from `WORD [collection+0x02]`.
+- Starts record traversal at `collection+0x24`.
+- For each record, compares the 16-byte GUID at `entry+0x08` against the requested GUID using helper `0xBC2D`.
+- Advances by the record's own `WORD [entry+0x02]` length; the table-construction path separately showed a fixed 0x1C-byte insertion/copy operation for its local record representation, while the collection supports variable-sized record lengths.
+- On a match, stores the entry pointer through the caller's output pointer and returns zero. On exhaustion or malformed traversal bounds, returns `0x8000000E` (EFI_NOT_FOUND).
+
+This confirms a GUID-indexed record collection interface. The collection header and variable record sizes are directly observed; semantic names for its fields remain unknown.
+
+### Concrete record-to-HOB data flow
+
+The C133 table entry at VA `0xFFBD0160` is:
+
+- GUID: `81BAF3C9-F295-4572-8B21-793FA31BA5DB`
+- size: `0x44`
+- attr: `0x01`
+- callback: NULL
+- source object: `0xFFBCE400`
+
+In `SiInitFsp`, the callsite at RVA `0xDA2–0xDD4` performs a lookup using GUID source RVA `0x37590`, which is the GUID HOB `440AB2E5-A3EA-466F-8496-DFB13B752995`, and, if that HOB exists:
+
+1. Loads the matched C133 record pointer from the output local.
+2. Reads `BYTE [record+0x20]`, masks it with `1`.
+3. Writes the resulting bit to target HOB payload offset `+0x7E4`.
+4. Copies `0x7C0` bytes from the caller's input structure at `input+0x1C` into target HOB payload offset `+0x18`.
+
+Static formula:
+`HOB_440AB2E5[+0x7E4] = C133_record_81BAF3C9[+0x20] & 1`.
+
+This closes the static producer/consumer data-flow relationship: `SiInitPreMemFsp` publishes C133 PPI; `SiInitFsp` obtains that interface, finds the `81BAF3C9-...` record, and uses its byte `+0x20` to update the `440AB2E5-...` GUID HOB. Runtime PPI installation, lookup success, HOB presence, and execution of this update remain unproven by static disassembly.
+
+### Selected C133 callback behavior
+
+The table dump and callback disassembly establish that callbacks are optional per-record post-insertion handlers. They do not establish that each callback is a unique per-GUID semantic handler.
+
+Observed callback entry points:
+
+| Callback VA | Observed behavior |
+|---|---|
+| `0xFFB42E28` | Single `RET`; no record modification at this entry point. |
+| `0xFFB42E29` | Sets bits `0x3` in DWORD `[record+0x1C]`. This is a distinct entry one byte after the no-op at `0xFFB42E28`. |
+| `0xFFB42D06` | Sets byte `[record+0x1C]` to `1`. |
+| `0xFFB42DC2` | Sets byte `[record+0x1C]` to `1`. |
+| `0xFFB42D38` | Sets DWORD `[record+0x1C]` to `1`. |
+| `0xFFB42D4A` | Writes fields beginning at `record+0x34`, including WORD values `0x64` and `0x12C), and byte `record+0x34=0xFF`. |
+| `0xFFB42DCB` | ORs `0x501` into DWORD `[record+0x1C]`; writes DWORDs at `+0x20/+0x24/+0x28` as `0xFEDA2000/0xFEDA3000/0xFEDA4000`. |
+| `0xFFB42DEC` | Initializes several fields in the record, including `+0x1C=3`, `+0x1D=2`, `+0x1E=0x010100FE`, `+0x28=0xAF000000`, and `+0x48=0xB0000000`. |
+| `0xFFB42BFB` | Sets byte `+0x21=1`; loops over a hardware-reported count, sets per-entry bytes and bits in record fields. |
+| `0xFFB42E32` | Loops over hardware-reported counts and sets bitfields/bytes in the record; performs additional helper calls. |
+| `0xFFB4F4F2` | Sets fields `+0x24`, `+0x20`, `+0x1C`; reads a hardware value through helper `0xFFB44083`, conditionally calls `0xFFB43CFF`, and may change `+0x1C` to `0x400000`. |
+| `0xFFB4F55E` | Reads configuration/state through helpers `0xFFB4692C` and `0xFFB396EC`; conditionally initializes record fields `+0x1C/+0x20/+0x24/+0x30/+0x34/+0x38/+0x3C/+0x54`. |
+| `0xFFB4F5B1` | Reads two hardware/configuration bytes, packs bitfields into DWORD `+0x1C`, writes byte `+0x21=0`, reads MSR `0xCE`, and updates fields `+0x20/+0x24` (remainder of function should be reviewed before assigning full semantics). |
+| `0xFFB41F91` | Allocates three buffers of sizes `0x4000`, `0x90`, and `0x0C`; stores pointers at `+0xEC/+0xF0/+0xF4`; initializes `+0xF8` and `+0x104`. |
+| `0xFFB41FEE` | Performs extensive bitfield/configuration initialization across record offsets `+0x40) through at least `+0xF8`, with helper calls and hardware-dependent values. |
+| `0xFFB42B05` | Initializes a structured block beginning at `+0x1C), including repeated per-entry bytes in a region beginning at `+0x2C). |
+| `0xFFB42BAA` | Writes several fixed MMIO-like address constants into fields `+0x1C) through `+0x3C`. |
+| `0xFFB42BFB` | Sets `+0x21) and populates repeated per-index fields using helper `0xFFB44469`. |
+
+The no-op callback at `0xFFB42E28` is assigned to multiple GUID entries (including `C65F62FA-...` and `4DA4AA22-...`). Its presence does not imply the corresponding record is unused: the constructor inserts the record before calling the optional callback, and the callback simply leaves the inserted data unchanged.
+
+### Evidence classification
+
+- **Confirmed (static):** `SiInitPreMemFsp` publishes C133 PPI with an allocated interface object; `SiInitFsp` locates that PPI by GUID and passes its interface to a GUID-record lookup routine.
+- **Confirmed (static):** the collection is traversed by count and variable record lengths; record GUID is at `+0x08), and lookup returns the matching record pointer.
+- **Confirmed (static):** the `81BAF3C9-...` record's byte `+0x20), masked to bit 0, is written to HOB `440AB2E5-...` payload `+0x7E4).
+- **Observed:** callbacks mutate record fields, sometimes using hardware/configuration state; callbacks are optional, and at least one callback is a no-op.
+- **Unknown:** formal names/semantics of the C133 protocol, collection header fields, per-record `attr` byte, most GUID meanings, and runtime dispatch/installation/success of the full chain.

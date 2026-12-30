@@ -1,0 +1,9 @@
+path=/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin
+offset=0x9510 aligned=8
+type=0x24 attrs=0x7C state=0x4C
+file_size=0xF9C1F0 fits=False
+
+path=/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin
+offset=0x9510 aligned=8
+type=0x24 attrs=0x7C state=0x4C
+file_size=0xF9C1F0 fits=False

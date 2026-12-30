@@ -449,7 +449,7 @@ This control/data flow is consistent with GetPcdInfo producing PCD type, size, a
 
 ### Evidence classification update
 
-- **Confirmed (static):** GUID bytes at `0x25B0` decode to `704EA7FC-F94D-4160-ADD9-FB3AE598BB33`.
+- **Confirmed (static):** GUID bytes at `0x25B0` decode to `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`.
 - **Confirmed (static):** GUID bytes at `0x2590` decode to `CD3D0A05-9E24-437C-A891-1EE053DB7638`.
 - **Confirmed (static):** callback `0x2190` calls `LocateProtocol` with GUID `0x2590`, then calls `0x20A8` twice on the returned interface with Boolean-like values 1 and 0.
 - **Confirmed (static):** callback `0x253C` searches for GUID `0x25B0` in the HOB list and conditionally copies the QWORD at HOB offset `+0x60` into global `0x2840`.
@@ -543,3 +543,97 @@ The observed register setup therefore matches `RequestToLock(This, VariableName,
 
 These are static callback paths. They do not prove that either notification was delivered, that protocol lookup succeeded, or that any variable was successfully locked on the target boot.
 
+
+
+## Follow-up: dual PCD database initialization and token-space lookup
+
+User-provided output from `touchpad/cmd-output.txt`, analyzed against the same PcdDxe image (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`).
+
+### 1. Two database roots are initialized separately
+
+The initialization helper at `0x1548` establishes two distinct database roots:
+
+- **Global `0x28B8`:** starts from the pointer in global `0x2850`. The helper reads size-related header fields at offsets `+0x24` and `+0x14`, allocates a destination with helper `0x22E8`, and copies the source through helper `0x280` when the allocation is non-NULL and differs from the source. It then stores the destination pointer in `0x28B8` (`0x1564–0x15A6`). This is direct evidence of a copied/working database rooted at `0x28B8`; the symbolic source-level database name is not assigned here.
+- **Global `0x28B0`:** when the PCD Database GUID HOB is found, the code uses `Hob+0x18` as its payload pointer and stores it in `0x28B0` (`0x15BB–0x1629`). If the HOB is not found, the fallback allocates `0x50` bytes and stores that allocation in `0x28B0` (`0x1646–0x165A`).
+
+Therefore, `0x28B0` is HOB-backed when the expected HOB exists, while `0x28B8` is the separately copied database initialized from global `0x2850`. The fallback path means the existence of the second root does not itself prove a populated HOB database.
+
+### 2. Header fields are converted into lookup bounds and allocation sizes
+
+The initializer reads WORD fields at offsets `+0x44`, `+0x46`, and `+0x48` from the two database roots and derives several globals:
+
+| Global | Assignment | Evidence / current interpretation |
+|---|---|---|
+| `0x28A8` | DWORD from `[0x28B8 + 0x44]` | Header field used as a token/table bound by later routines |
+| `0x28E8` | DWORD from `[0x28B0 + 0x44]` | Header field used as a token/table bound by later routines |
+| `0x28F0` | `[0x28B0 + 0x46] - [0x28B0 + 0x44]` | Derived bound/difference |
+| `0x28D4` | `[0x28B8 + 0x44] - [0x28B8 + 0x46]` | Derived bound/difference |
+| `0x28D8` | `[0x28B8 + 0x46] * 8` | Byte-size calculation |
+| `0x28DC` | `[0x28B0 + 0x48] * 16` | Byte-size calculation |
+| `0x28E0` | `[0x28B8 + 0x48] * 16` | Byte-size calculation |
+| `0x28E4` | `[0x28B0 + 0x46] * 8` | Byte-size calculation |
+
+The code also computes a combined count from the two `+0x46` fields and allocates arrays using 8-byte and 16-byte element-size multipliers (`0x16AA–0x1721`). These are observed arithmetic relationships; exact source-level field names and semantic meanings remain to be mapped against the matching EDK II database format.
+
+### 3. Helper 0x1DEC searches both token-space databases
+
+The disassembly at `0x1DEC–0x1F2C` shows the token lookup algorithm:
+
+1. Unless the flag at global `0x28AC` bypasses the first search, it selects the database rooted at `0x28B0`.
+2. It derives a GUID table base from the database-relative DWORD at `+0x30`.
+3. It derives a token-number table base from the database-relative DWORD at `+0x2C`.
+4. It searches 16-byte GUID entries for the supplied GUID (two QWORD comparisons).
+5. It computes the matching GUID's zero-based index and searches 8-byte token-number records for a matching 32-bit token number and 16-bit GUID index.
+6. On a match, it returns the 16-bit field at record offset `+0x04`.
+7. If the first database does not produce a match, it repeats the search against the database rooted at `0x28B8`.
+
+The loop bounds come from the corresponding database header's `+0x46` field. This confirms that the two globals are independent lookup roots with their own GUID and token-number tables. It does not by itself establish the formal names “dynamic” and “static” for these databases.
+
+### 4. HOB-derived global 0x2840 is used as a data-address base
+
+The cross-reference scan finds one non-writer use of global `0x2840`:
+
+```asm
+12fd: mov ebx,DWORD PTR [r8+rdx]
+1301: add rbx,QWORD PTR [rip+...] # 0x2840
+1308: jmp 0x1319
+```
+
+The writer is callback `0x253C`: after finding HOB GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`, it checks DWORD `[Hob+0x48] >= 2` and copies QWORD `[Hob+0x60]` into global `0x2840`.
+
+The use at `0x1301` adds a 32-bit value loaded from a table to the QWORD base at `0x2840`, yielding an address used by the surrounding routine. This establishes that the HOB-supplied value participates in address resolution. The identity of the table, the meaning of its 32-bit entries, and the exact kind of data addressed remain unknown until the complete routine around `0x12xx–0x13xx` is inspected.
+
+### Evidence classification update
+
+- **Confirmed (static):** `0x28B8` is initialized from the pointer at `0x2850` through a size calculation, allocation, and copy path.
+- **Confirmed (static):** `0x28B0` receives the PCD Database HOB payload pointer (`Hob+0x18`) when that HOB is found; otherwise it receives a separate `0x50`-byte allocation.
+- **Confirmed (static):** the two roots have separate header-derived fields and separate GUID/token-number lookup tables.
+- **Confirmed (static):** helper `0x1DEC` searches the GUID and token-number tables under both roots and returns the matched record's 16-bit field at `+0x04`.
+- **Confirmed (static):** callback `0x253C` writes a QWORD from the HOB at `+0x60` to `0x2840` under the observed `+0x48 >= 2` condition; code at `0x1301` later uses that global as an address base.
+- **Inferred:** `0x28B0` is the HOB-supplied secondary PCD database, and `0x28B8` is the copied primary/working database. These are descriptive labels, not asserted EDK II typedef names.
+- **Unknown:** exact symbolic meanings of database header fields `+0x44`, `+0x46`, and `+0x48`.
+- **Unknown:** identity and layout of the HOB at GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`, and the semantic type of the data addressed through global `0x2840`.
+- **Unknown:** runtime presence of either HOB and the runtime values of all database globals on the target boot.
+
+## Next analysis
+
+Inspect the full routine that consumes the HOB-derived base, plus the neighboring PCD data access helpers:
+
+```bash
+F=$(find /home/u/code/x1504vap315-all-extract -type f \\
+  -path '*/406 PcdDxe/2 PE32 image section/body.bin' -print -quit)
+
+echo "=== Routine consuming HOB-derived base 0x2840 ==="
+objdump -d -Mintel --start-address=0x11e0 --stop-address=0x1360 "$F"
+
+echo
+echo "=== PCD data access helper and its callers ==="
+objdump -d -Mintel --start-address=0x1118 --stop-address=0x1548 "$F"
+
+echo
+echo "=== GetPcdInfo metadata helpers ==="
+objdump -d -Mintel --start-address=0x0dec --stop-address=0x1010 "$F"
+objdump -d -Mintel --start-address=0x1f30 --stop-address=0x20a8 "$F"
+```
+
+Do not infer the meaning of the HOB's `+0x60` pointer from the fact that it is used as a base; the surrounding address calculation and table provenance are still required.

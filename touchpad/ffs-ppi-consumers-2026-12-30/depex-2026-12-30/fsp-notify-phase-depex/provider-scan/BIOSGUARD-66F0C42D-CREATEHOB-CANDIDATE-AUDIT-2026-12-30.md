@@ -137,3 +137,33 @@ Follow-up read of the .data section resolves the four global DWORDs used by help
 - Decoded GUID: `4E71A654-7D06-4318-9FE3-9DB43286133D`.
 - This GUID is copied to the type-4 HOB header at `+0x08` by helper `0x9AF202`.
 - **Conclusion:** the observed HOB GUID is not `66F0C42D-...`; this candidate is now excluded as a direct producer of the target HOB.
+
+
+## ResetSystemPei and TcgPlatformSetupPeiPolicy follow-up (2026-12-30)
+
+### ResetSystemPei — generic caller-supplied GUID-HOB construction, target not resolved
+
+- FV_FSP_M image SHA-256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`.
+- The helper at VA `0xFFB385CD` invokes PEI Services slot `+0x34` (`CreateHob`) with HOB type `0x04`; the caller supplies the requested size in `EDX` and output pointer in `ESI`.
+- In the path at `0xFFB382AB-0xFFB382C1`, the caller obtains a GUID pointer from `[ESI+0x08]` into `EBX`, requests a type-4 HOB of size `0x60`, then copies the 16-byte GUID from `EBX` to HOB header `+0x08` using helper `0xFFB38671`.
+- The helper first searches for an existing HOB using that caller-supplied GUID. If absent, it creates the HOB and copies the same GUID. This is a generic GUID-HOB find-or-create path, not a single hardcoded GUID publication.
+- A second path at `0xFFB38395-0xFFB383B6` creates a type-4 HOB of size `0x19` and copies a static GUID from VA `0xFFB38724` into HOB header `+0x08`.
+- Static source bytes at `0xFFB38724`: `86 E4 41 61 43 75 1A 4F A5 79 FF 53 2E D7 8E 75`.
+- Decoded GUID: `6141E486-7543-4F1A-A579-FF532ED78E75`.
+- **Conclusion:** the static HOB path uses a GUID different from target `66F0C42D-...`. The generic path cannot be excluded as a possible target producer until the upstream caller-provided structure at `[ESI+8]` is traced. No evidence currently connects that input to `66F0C42D-...`.
+
+### TcgPlatformSetupPeiPolicy — static GUID decoded, not target
+
+- Image SHA-256: `98c64dc90ca55f36d46800ab7c52c1160d640d169cc79f83b7ce183950bf3ee1`.
+- At VA `0xFFCC8F60`, calls PEI Services `CreateHob` with type `0x04`, length `0x33`.
+- After successful creation, copies 16 bytes from static image VA `0xFFCC913C` to HOB header `+0x08` at `0xFFCC8FB0-0xFFCC8FB6`.
+- Source bytes: `5D 80 4D 0E 6C 74 BC 4E 87 95 31 A2 86 CC A6 20`.
+- Decoded GUID: `0E4D805D-746C-4EBC-8795-31A286CCA620`.
+- **Conclusion:** the type-4 HOB uses a static GUID different from target `66F0C42D-...`; this candidate is excluded as a direct producer of the target HOB.
+
+## Updated unresolved producer path
+
+- `TcgPlatformSetupPeiPolicy` is no longer unresolved: its HOB GUID is `0E4D805D-746C-4EBC-8795-31A286CCA620`.
+- `ResetSystemPei` contains a generic find-or-create GUID-HOB helper. Its GUID is caller-controlled through an input structure field at `+0x08`; upstream caller(s) and the origin of that field remain to be traced.
+- The generic ResetSystemPei path is the next concrete lead. It is not yet a confirmed producer of `66F0C42D-...`.
+- Runtime invocation and successful HOB creation remain unproven for all statically identified paths.

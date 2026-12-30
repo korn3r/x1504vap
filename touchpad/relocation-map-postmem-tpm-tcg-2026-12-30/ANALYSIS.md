@@ -1579,3 +1579,24 @@ Evidence status:
 
 
 Correction to the preceding raw-offset mapping: the `.data` VA base is `0xFFCBDAB4` and its raw file offset is `0x92A0`. Therefore `0xFFCBDE14 - 0xFFCBDAB4 = 0x360`, so VendorGuid pointer `0xFFCBDE14` maps to raw offset `0x9600`; `0xFFCBE414 - 0xFFCBDAB4 = 0x960`, so VariableName pointer `0xFFCBE414` maps to raw offset `0x9C00`. The earlier values `0x93C0` and `0x9B60` in the GetVariable section were arithmetic errors and are superseded. Required dumps are `xxd -g1 -s 0x9600 -l 0x40` and `xxd -g1 -s 0x9c00 -l 0x80` against the exact SiliconPolicyPeiPreMem TE body.
+
+
+### SiliconPolicyPeiPreMem variable identity decoded: SaSetup (2026-12-31)
+
+Exact user-supplied dump from `SiliconPolicyPeiPreMem` TE body SHA-256 `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`:
+
+- Raw offset `0x9600`: `8c e2 c5 72 83 77 a1 43 87 67 fa d7 3f cc af a4`.
+- EFI_GUID little-endian decode: `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`.
+- Raw offset `0x9C00`: UTF-16LE string `SaSetup\0`.
+- Therefore `GetVariable()` call at `0xFFCB7447-0xFFCB7468` requests variable name `SaSetup` with VendorGuid `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`.
+
+This pair is independently corroborated by public firmware references identifying the same GUID as the Intel `SaSetup` variable GUID (e.g. Binarly advisory BRLY-2022-027 and other IFR/VarStore examples). References: https://www.binarly.io/advisories/brly-2022-027 and https://reflexive.space/jsl-dci/.
+
+The nearby UTF-16 string data at `0x9C10+` includes `MemCeil.`, `PchSetup`, `CpuSetup`, `SiSetup`, and `MeSetup`. These are neighboring strings in the same data region; the observed GetVariable call specifically points to the start of `SaSetup`, and the other names are not proven arguments to this call.
+
+Corrected exact GUID spelling: `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`. Any earlier provisional spelling in chat is superseded by this byte-level decode.
+
+Evidence status:
+- Confirmed: variable name `SaSetup`, VendorGuid `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`, initial DataSize `0x578`, output buffer capacity `0x578`.
+- Confirmed: successful/non-error GetVariable path copies selected fields from the returned buffer into C133 records, including updating bit 1 of 4A-record DWORD `+0x3C` from bit 0 of returned buffer byte 1.
+- Unknown: actual runtime contents of SaSetup, whether GetVariable succeeds on boot, actual returned DataSize, and semantic label of byte 1 in the variable layout.

@@ -344,7 +344,7 @@ Current upstream EDK II `Pcd.c` uses `gEdkiiVariablePolicyProtocolGuid` for the 
 
 1. Inspect `0x1010` and its callers to identify the shared GetPcdInfo implementation.
 2. Dump the full `0x2650` and `0x26F0` tables (18 and 30 pointers respectively) and map every slot against the EDK II structure order.
-3. Disassemble the notification callback at `0x25E0` and trace whether it locates/uses CPU I/O 2.
+3. Disassemble the notification callback at `0x253C` (the callback argument passed by the entrypoint) and trace whether it locates/uses CPU I/O 2.
 4. Inspect the complete `0x1118` and `0x1DEC` helpers to map token lookup and token-space selection.
 
 Reproduction commands:
@@ -359,5 +359,5 @@ xxd -g8 -c8 -s 0x26f0 -l $((30*8)) "$F"
 
 # Shared info implementation and callback
 objdump -d -Mintel --start-address=0x1010 --stop-address=0x1118 "$F"
-objdump -d -Mintel --start-address=0x25e0 --stop-address=0x2670 "$F"
+objdump -d -Mintel --start-address=0x253c --stop-address=0x25a0 "$F"
 ```

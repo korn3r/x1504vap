@@ -939,3 +939,38 @@ No row for alternate selector GUID `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7` appear
 - **Observed:** no aligned FFS-header candidate for alternate GUID `2CBC...` was emitted by v2.
 - **Unknown:** which selector branch the producer takes at runtime (the byte tested at address `0xC00000FC`), whether `FfsFindFileByName()` and `FfsGetFileInfo()` succeed on the target boot, and whether the BIOS Guard consumers execute.
 - **Next discriminating trace:** resolve the provenance/meaning of the selector byte at `0xC00000FC`, then follow `BiosGuardServices` after the RAW copy and compare its accesses with the payload layout. The alternate GUID remains a secondary unresolved branch.
+
+
+### Producer selector byte cross-reference and BiosGuardServices continuation (2026-12-30)
+
+The selector in the SiliconPolicyPeiPreMem helper at VA `0xFFCB7ED1` is read from physical address `0xC00000FC`:
+
+- If `BYTE PTR [0xC00000FC] == 4`, the helper selects FFS FileName GUID `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7`.
+- Otherwise it selects `7934156D-CFCE-460E-92F5-A07909A59ECA`.
+- This is a static branch condition only. The value at that physical address on the target boot has not been measured, so the selected FFS file remains unknown.
+
+The same absolute address is referenced in several other archived DXE images:
+- `PciPlatform`, SHA-256 `c1e3e4cce0b03d97fb6672e32811cdcd3fd36a2ef9164b4937b244b87e900326`, source example `.../88 PciPlatform/1 PE32 image section/body.bin`. Routine at RVA `0x89C` returns `EFI_UNSUPPORTED` unless the byte is `3` or `4`; for either accepted value it writes DWORD `6` to the output pointer and returns success.
+- `PlatformInitDxe`, SHA-256 `3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380`, reads the byte in multiple platform-initialization paths to conditionally choose data/callback paths.
+- `SaInitDxe`, SHA-256 `9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c`, reads it in several initialization routines; one path skips helper `0x638` only when the byte equals `4`.
+- `BiosGuardServices` also reads the same byte at RVA `0x1EB6`, `0x1EF4`, `0x1F3C`, and `0x1F4D`. In the surrounding path, value `4` gates writes of POST/I/O values `0x0B21` and `0x0B20` to port `0x80`; the byte also controls iteration through a memory-range operation.
+
+These cross-module references establish that `0xC00000FC` is a shared platform-configuration input used beyond the BIOS Guard FFS selector. They do **not** establish its symbolic name, authoritative producer, or runtime value. Do not label it as a particular chipset/platform SKU without identifying the mapping or a write/initialization source.
+
+#### BiosGuardServices after the RAW copy
+
+The routine at RVA `0x17E8` does not stop after copying the RAW payload:
+
+- After the first target HOB lookup and RAW size equality check, it copies the `0x10640)-byte payload from HOB `+0x308` into the mapped destination when the destination does not alias the source (`0x1925–0x1939`).
+- At `0x1940–0x1947`, it performs a second GUID-HOB lookup using GUID pointer RVA `0x40B0`, distinct from the target BIOS Guard HOB GUID at `0x40A0`.
+- It then calls a memory-space service at `0x196C` and uses fields from the second HOB and the target HOB (including target HOB `+0x318)) to calculate additional address/size values and construct a BIOS Guard service descriptor.
+- At `0x1B4F–0x1B6B`, it writes signature `0x44524742` (ASCII bytes `BGRD`) and stores pointers/flags in the descriptor passed by its caller.
+
+This supports a more precise description: the RAW file is staged into a mapped destination as part of BIOS Guard service initialization; the same routine then combines additional HOB-backed state and memory-range information into a `BGRD)-signature descriptor. The exact semantic meaning of every second-HOB field and descriptor flag remains unresolved. Static code does not prove that the routine runs or that the staged image is subsequently executed.
+
+#### Current selector assessment
+
+- **Confirmed:** branch logic chooses `2CBC...` only when the byte at `0xC00000FC` equals `4`; otherwise it chooses `7934156D...`.
+- **Observed:** v2 found a valid `7934156D...` RAW file in both FV_BB copies; it found no aligned FFS-header candidate for `2CBC...` in the emitted result.
+- **Unknown:** runtime value of `0xC00000FC`, actual selected branch, and whether a valid `2CBC...` file exists in an FV representation not covered by the targeted scan.
+- **Next:** identify who initializes `0xC00000FC` and resolve the second HOB GUID at image RVA `0x40B0`; these are now the two highest-value gaps for reconstructing the service initialization path.

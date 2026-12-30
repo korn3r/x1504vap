@@ -1052,3 +1052,40 @@ Important ABI caveat: the visible call-site setup at these examples appears to p
 No raw GUID byte match for either standard PCD PPI GUID or the MdeModulePkg token-space GUID was found in the textual disassembly representation using the simple byte-string search; this is not a reliable negative because disassembly formatting/relocations may obscure data and the raw TE image has not yet been audited here.
 
 Next required evidence: trace the object field at +0x14784 back to its initialization/producer and determine the interface GUID or source. Also trace the stack/register origins for the remaining three calls. Only then classify +0x64 and reconstruct all arguments. No connection to DynamicEx token 0x30005 is established yet.
+
+
+## SiInitPreMemFsp raw TE image audit (2026-12-31)
+
+### Inputs and image identity
+
+- Main FV_FSP_M TE body: `touchpad/siinitprememfsp-2026-12-31/fv-fsp-m-image.bin`; source SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; size `0x9D7C8` (645064 bytes).
+- Backup FV_FSP_M_BACKUP TE body: `touchpad/siinitprememfsp-2026-12-31/fv-fsp-m-backup-image.bin`; source SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`; same size.
+- Both are valid IA32 TE images, 3 sections, StrippedSize `0x1C0`, TE adjustment `0x198`; section RVAs: `.text=0x240`, `.data=0x94D20`, `.reloc=0x9BFE0`.
+- Correct TE mapping matters: raw file offset = section raw pointer + section-relative offset - TE adjustment. The .data raw file offset is `0x94B88`, not `0x94D20`.
+
+### Main/backup comparison
+
+- Main ImageBase: `0xFFB38F4C`; backup ImageBase: `0xFF7EAF4C`; delta `0x34E000`.
+- Byte comparison: 5,420 differing bytes grouped into 2,710 ranges. One range at file offsets `0x11-0x12` is the ImageBase field. The other 2,709 ranges match exactly the two changed middle bytes of the 2,709 TE HIGHLOW (type 3) relocation targets.
+- No unexplained differing ranges and no missing relocation-correlated ranges were found. Therefore these are the same code/data image rebased to different ImageBase values, not evidence of two independent code revisions. The different SHA-256 values are explained by ImageBase and relocation fixups.
+
+### PCD PPI GUIDs and actual LocatePpi use
+
+Both raw images contain the same two PCD interface GUIDs at identical file offsets:
+
+| File offset | RVA (file offset + 0x198) | Main VA | GUID | Interface |
+|---|---:|---:|---|---|
+| `0x9513C` | `0x952D4` | `0xFFBCE220` | `01F34D25-4DE2-23AD-3FF3-36353FF323F1` | `EFI_PEI_PCD_PPI` |
+| `0x957AC` | `0x95944` | `0xFFBCE890` | `06E81C58-4AD7-44BC-8390-F10265F72480` | `PCD_PPI` |
+
+- Helper at `0xFFB45A30` passes `0xFFBCE890` to the PEI Services LocatePpi helper at `0xFFB48792`. Caller `0xFFB42CA6` then invokes interface slot `+0x04` with token `1`. This is consistent with `PCD_PPI.Get8(TokenNumber)`.
+- Helper at `0xFFB45A50` passes `0xFFBCE220` to the same LocatePpi helper. Wrapper `0xFFB45A70` tail-calls slot `+0x10`. Callers `0xFFB3E5CF` and `0xFFB530B9` pass token-space GUID `0xFFBCE800` and token `0x200002`; this is consistent with `EFI_PEI_PCD_PPI.Get64(Guid, TokenNumber)`.
+- These are distinct interfaces. The PI `EFI_PEI_PCD_PPI` methods are DynamicEx methods and take a token-space GUID; the EDK II `PCD_PPI` has the separate Ex method range. Do not conflate their slot layouts.
+- EDK II reference: `PCD_PPI.SetPtrEx` is at slot offset `+0x64` and takes four arguments (Guid, TokenNumber, SizeOfValue, Buffer); the `PCD_PPI` structure order is documented in `MdePkg/Include/Ppi/Pcd.h`. PI `EFI_PEI_PCD_PPI` definitions are in `MdePkg/Include/Ppi/PiPcd.h`. References: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h and https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h_source.html.
+
+### Field +0x14784 and indirect calls
+
+- The main disassembly contains 190 reads from structure field `+0x14784`; no direct store to that field was identified in this image. The field is therefore supplied/initialized outside the observed local code path or through a non-obvious structure copy.
+- There are 12 indirect calls through a register-relative slot `+0x64` in the main disassembly. The calls use the pointer loaded from `+0x14784` at several sites, but their visible argument setup is not sufficient to identify the interface as `PCD_PPI`; the standard `PCD_PPI.SetPtrEx` signature requires four arguments. Keep these calls unclassified until the pointer's producer/interface GUID and full IA32 calling convention are established.
+- The PCD PPIs found above are directly located through explicit GUIDs and used for the Get8/Get64 operations described above. No evidence yet ties either returned interface pointer to field `+0x14784`.
+- This raw-image audit therefore does not yet identify a writer of DynamicEx token `0x30005`. Continue by finding the actual interface producer for `+0x14784`, and separately auditing calls through `EFI_PEI_PCD_PPI.SetPtr` (slot `+0x30`) and `PCD_PPI.SetPtrEx` (slot `+0x64`) only where their interface identity and arguments are proven.

@@ -900,3 +900,121 @@ The PCD database audit also reports that runtime offset `0x3660` is in the zero-
 - **Confirmed conditionally:** if the FV_BB1 primary PCD database constructor completes and no intervening writer updates offset `0x3660`, the value is zero at the time PlatformInitPostMem reads it.
 - **Inferred:** symbolic name `PcdVpdBaseAddress64), based on a public database example for the same GUID/token pair; not confirmed for this firmware build.
 - **Unknown:** which PEIM or callback writes token `0x30006` before PlatformInitPostMem calls Get64, and the actual runtime value returned on the target boot.
+
+
+### 6. Writer found: RomDataMigration relocates and Set64-writes token 0x30006
+
+A repository-wide code search for IA32 PCD PPI Set64 calls identified the `RomDataMigration` PEIM in FV_BB and its backup copy.
+
+Image identity:
+- Module: `RomDataMigration`.
+- Backup TE SHA-256: `97bd24939d4b9e4a5751880dbfb0045fe613f32364b4603dcdbff276e5007867`.
+- Main TE SHA-256: `dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638`.
+- Backup source: `23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/40 RomDataMigration/1 TE image section/body.bin`.
+- Main source: `14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/40 RomDataMigration/1 TE image section/body.bin`.
+- Both are duplicate firmware-volume copies of the same logical module, not independent writer implementations.
+
+#### Conditional entry path
+
+In the backup image:
+- Entry routine begins at VA `0xFF98AE4B`.
+- At `0xFF98AE71), it calls PEI Services slot `+0x74` (`RegisterForShadow`) using the PEIM's FFS FileHandle.
+- At `0xFF98AE75), it compares EAX with `0x80000014` (`EFI_ALREADY_STARTED`).
+- If the status is anything other than `EFI_ALREADY_STARTED`, it branches to the common exit at `0xFF98B0DC).
+- Only when the status is exactly `EFI_ALREADY_STARTED` does it continue at `0xFF98AE80) into the PCD Get64/relocation/Set64 path.
+
+Therefore the writer path is conditional on the shadowed/re-entry invocation; static code does not prove that the branch was taken on the target boot.
+
+#### Exact Get64 -> relocation-map walk -> Set64 sequence
+
+At `0xFF98AE80–0xFF98AEE4`:
+
+```asm
+ff98ae80: call   0xff98b102
+ff98ae85: mov    ebx,0x30006
+ff98ae8a: push   ebx
+ff98ae8b: push   0xff98bafc
+ff98ae90: call   DWORD PTR [eax+0x10]   ; EFI_PEI_PCD_PPI.Get64
+...
+ff98ae95: mov    esi,eax                ; current low DWORD of 64-bit base
+...
+ff98ae97: call   0xff98b234             ; GetHobList
+...
+ff98ae9e: mov    edi,0xff98baec         ; relocation-map GUID
+...
+ff98aebe: call   0xff98b280             ; find next matching GUID HOB
+...
+ff98aecb: mov    eax,DWORD PTR [ecx+0x1c] ; mapped/new base
+ff98aece: sub    eax,edx                  ; new base - old base
+ff98aed0: add    esi,eax                  ; relocate current base by delta
+...
+ff98aed2: call   0xff98b102
+ff98aed7: xor    ebp,ebp
+ff98aed9: push   ebp                    ; UINT64 high DWORD = 0
+ff98aeda: push   esi                    ; UINT64 low DWORD = adjusted base
+ff98aedb: push   ebx                    ; token 0x30006
+ff98aedc: push   0xff98bafc             ; token-space GUID
+ff98aee1: call   DWORD PTR [eax+0x2c]   ; EFI_PEI_PCD_PPI.Set64
+```
+
+The bytes at VA `0xFF98BAFC) are:
+
+`49 F0 AF A1 EB FD 2A 44 B3 20 13 AB 4C B7 2B BC`
+
+which decode to `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`, matching the token-space GUID used by PlatformInitPostMem's Get64 call.
+
+Thus this is a confirmed static Set64 writer for the exact pair:
+`A1AFF049-FDEB-442A-B320-13AB4CB72BBC : DynamicEx token 0x30006`.
+
+The PCD database audit maps that pair to descriptor `0x08003660), runtime offset `0x3660), type UINT64.
+
+#### Relocation HOB semantics recovered from the code
+
+The second GUID pointer, VA `0xFF98BAEC), contains bytes:
+
+`F7 12 AB C1 AA 74 8D 40 A2 F4 C6 CE FD 17 98 71`
+
+Decoded GUID: `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+
+Helper `0xB234) calls PEI Services GetHobList() through slot `+0x30). Helper `0xB280) walks the HOB list, selects type-4 GUID Extension HOBs, and compares their Name field at HOB `+0x08) with the GUID at `0xFF98BAEC).
+
+For each matching HOB, the caller interprets:
+- HOB `+0x18): old/source base;
+- HOB `+0x1C): new/destination base;
+- HOB `+0x24): range size (the code tests the inclusive upper bound as source base + size - 1).
+
+If the current PCD base (`ESI)) lies inside that source range, the code adds `new_base - old_base` to it. It then calls Set64 with the adjusted (zero-extended) value. If no matching HOB covers the current base, ESI remains unchanged and the same value is written back.
+
+This establishes the purpose of the write at the code/data-flow level: `RomDataMigration` updates the DynamicEx VPD-base PCD to its relocated address when a matching relocation-map GUID HOB describes the old-to-new range. The symbolic name of the relocation HOB GUID remains unknown.
+
+The same Get64/relocation/Set64 pattern is present in the main FV_BB copy (`dc333d4b...`), at the corresponding relocated addresses. Treat the two copies as one logical implementation.
+
+#### Impact on the PlatformInitPostMem HOB value
+
+The previously established producer call in `PlatformInitPostMem` reads this same PCD with Get64 and stores the result in the FCA74E70 HOB at `+0x60). PcdDxe later imports that QWORD into global `0x2840` and uses it as the base in PCD data-address resolution.
+
+The newly identified writer therefore explains a concrete firmware path that can change the value eventually supplied to PcdDxe:
+1. `RomDataMigration` is re-entered after RegisterForShadow reports `EFI_ALREADY_STARTED`.
+2. It reads DynamicEx token `0x30006`.
+3. It searches relocation-map GUID HOBs and, if the current base is covered, translates the base.
+4. It writes the resulting UINT64 back with Set64.
+5. PlatformInitPostMem later reads the token with Get64 into FCA74E70 HOB `+0x60).
+6. PcdDxe imports that value into global `0x2840).
+
+Ordering between the RomDataMigration shadow invocation and the PlatformInitPostMem HOB construction is consistent with the intended PEI flow but has not been proven from runtime trace in this note. Do not claim the relocated value was actually present on the target boot.
+
+#### Evidence classification
+
+- **Confirmed (static):** `RomDataMigration` calls `EFI_PEI_PCD_PPI.Get64` at interface offset `+0x10` with token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` and token `0x30006`.
+- **Confirmed (static):** the same routine calls `EFI_PEI_PCD_PPI.Set64` at interface offset `+0x2C` with the same GUID/token pair and a 64-bit value composed of zero high DWORD and adjusted low DWORD.
+- **Confirmed (static):** the Set64 call occurs only on the branch where RegisterForShadow returns `EFI_ALREADY_STARTED`.
+- **Confirmed (static):** the adjustment is derived from a type-4 GUID HOB with GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`; the code applies `new_base - old_base` when the current base falls inside the described range.
+- **Confirmed (database decode):** the written token is the UINT64 PCD stored at runtime database offset `0x3660`.
+- **Unknown:** whether the shadow invocation runs on the target boot, whether a matching relocation HOB exists, whether the current PCD base falls inside its range, the actual resulting value, and whether PlatformInitPostMem reads before or after this update.
+- **Unknown:** symbolic name and producer of relocation-map GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+
+#### Next useful checks
+
+1. Identify all CreateHob producers for GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` and decode the source/destination/size fields at payload offsets `0x00`, `0x04`, and `0x0C` (corresponding to HOB offsets `+0x18`, `+0x1C`, and `+0x24`).
+2. Verify PEI dispatch/dependency ordering between RomDataMigration's shadow pass and PlatformInitPostMem.
+3. If runtime instrumentation is available, capture PCD token `0x30006` before and after the RomDataMigration shadow path and at PlatformInitPostMem's Get64 call.

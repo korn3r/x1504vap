@@ -337,14 +337,14 @@ Current upstream EDK II `Pcd.c` uses `gEdkiiVariablePolicyProtocolGuid` for the 
 - **Confirmed (GUID decode + source identity):** GUID at `0x2620` is `gEfiCpuIo2ProtocolGuid`; GUID at `0x2630` is the PcdDxe module FILE_GUID.
 - **Confirmed (static):** helper `0x2354` is called with the CPU I/O 2 GUID address at `0x336`.
 - **Observed discrepancy:** current upstream EDK II PcdDxe source registers notification for `gEdkiiVariablePolicyProtocolGuid`, not CPU I/O 2.
-- **Unknown:** why this firmware build uses CPU I/O 2 for the notification, what the callback at `0x25E0` does in this specific image, and whether the notification is ever delivered at runtime.
+- **Unknown:** why this firmware build uses CPU I/O 2 for the notification, what the callback at `0x253C`'s HOB payload represents, and whether the notification is ever delivered at runtime.
 - **Unknown:** whether either protocol installation succeeds at runtime; static call sites alone do not prove successful publication.
 
 ## Next analysis
 
 1. Inspect `0x1010` and its callers to identify the shared GetPcdInfo implementation.
 2. Dump the full `0x2650` and `0x26F0` tables (18 and 30 pointers respectively) and map every slot against the EDK II structure order.
-3. Disassemble `0x2190` (the callback candidate passed by the entrypoint to helper `0x2354`) and trace its use of CPU I/O 2. Separately decode the GUID at `0x25B0` and analyze the HOB consumer at `0x253C`.
+3. Decode the GUID at `0x25B0` to identify the HOB consumed by callback `0x253C`. Inspect callback `0x2190` and decode GUID `0x2590` to identify the second protocol-notification path.
 4. Inspect the complete `0x1118` and `0x1DEC` helpers to map token lookup and token-space selection.
 
 Reproduction commands:
@@ -359,8 +359,9 @@ xxd -g8 -c8 -s 0x26f0 -l $((30*8)) "$F"
 
 # Shared info implementation and callback
 objdump -d -Mintel --start-address=0x1010 --stop-address=0x1118 "$F"
-objdump -d -Mintel --start-address=0x2190 --stop-address=0x21f0 "$F"
+objdump -d -Mintel --start-address=0x2190 --stop-address=0x2250 "$F"
 xxd -g1 -c16 -s 0x25b0 -l 0x10 "$F"
+xxd -g1 -c16 -s 0x2590 -l 0x10 "$F"
 objdump -d -Mintel --start-address=0x253c --stop-address=0x2568 "$F"
 ```
 

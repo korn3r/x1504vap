@@ -106,3 +106,33 @@ Command output reviewed from `touchpad/cmd-output.txt` (2026-12-30).
 - **Important:** These two PEIMs are consumers. Their GUID constants and search routines are not evidence that either PEIM produces the relocation-map HOB.
 
 Next inspect `0x203C` / `0x0C17` and the complete callers around the GUID-search calls to identify how the HOB-list base is obtained and what the post-match code does. Separately search all PEI CreateHob/BuildGuidHob-like call paths for the target GUID as an argument; do not treat unrelated GUID HOB creation as a producer.
+
+
+## Follow-up: PEI Services GetHobList and TCG post-match processing
+
+Reviewed the next helper/caller output in `touchpad/cmd-output.txt` (2026-12-30).
+
+### PEI Services acquisition
+
+- TPM helper `0x203C` and TCG helper `0x0C17` both invoke the PEI Services table function at offset `+0x30), passing an output pointer and returning the HOB-list pointer.
+- This call slot corresponds to PEI Services `GetHobList`.
+- Both GUID-search wrappers (`0x20B4` TPM, `0x0C8F` TCG) pass the returned HOB-list pointer into their type-`0x0004` GUID Extension HOB iterator.
+
+### TCG caller behavior after a GUID match
+
+At TCG caller `0x051E` onward:
+- Calls GUID-HOB search with `ECX=0x7B80`.
+- If a matching HOB is returned, compares DWORD `[HOB+0x18]` against the current input base `[ESI]`.
+- If equal, compares DWORD `[HOB+0x24]` against input size `[ESI+0x08]`.
+- On both comparisons succeeding, reads DWORD `[HOB+0x20]` into EDX and continues via the matched-HOB path.
+- If the comparisons fail, advances by the HOB header length at `[HOB+2]` and searches for another HOB with the same GUID.
+- If no matching record satisfies the comparisons, the code follows a separate path that prepares/uses another memory range and performs copy-related operations.
+
+### Evidence assessment / caution
+
+- **Confirmed (static code):** TPM and TCG use PEI Services `GetHobList` and search GUID Extension HOBs for the target GUID.
+- **Confirmed (static code):** TCG treats HOB fields at `+0x18`, `+0x20`, and `+0x24` as values involved in matching an input address/size and selecting a further address.
+- **Not yet confirmed:** Semantic names for every payload field. Do not equate TCG `+0x20` with the destination field inferred from another consumer without reconciling layouts and call-site context.
+- **Not established:** Runtime execution, HOB production, or whether TCG creates the target GUID HOB on any path.
+
+The command output also contains extensive linear disassembly of `.data` as if it were code. Those GUID/data-region pseudo-instructions are not executable-code evidence and are excluded from this assessment.

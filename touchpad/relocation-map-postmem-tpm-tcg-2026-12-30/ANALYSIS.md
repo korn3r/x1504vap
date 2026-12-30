@@ -1423,3 +1423,36 @@ Current conclusion:
 - Confirmed: the statically identified initializer for this record does not initialize `+0x3C`.
 - Scoped negative: the obvious same-offset writers found in this module belong to distinct larger objects or to the separate BDEF record; no writer has yet been linked to the 4A record.
 - Unknown: whether `+0x3C` is initialized by an indirect post-construction path, by a shared/generic routine not yet tied to this key, by externally supplied state, or whether the read relies on allocation contents. Do not infer the field's semantic meaning or assume its value is zero.
+
+
+### C133 container zero-initialization resolves initial 4A record +0x3C (2026-12-31)
+
+Image: `SiInitPreMemFsp`, main TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+#### Allocation and zero-fill chain
+- Constructor `0xFFB46ECF` computes the total container size and calls `0xFFB46EAE` at `0xFFB46FBB-0xFFB46FC1`.
+- `0xFFB46EAE` calls allocation helper `0xFFB46E93`; on success, if requested size is nonzero, it calls `0xFFB391EC` with the returned base and full requested size (`0xFFB46EC2-0xFFB46ECD`).
+- `0xFFB391EC` is an explicit zero-fill routine: EAX=0, ECX=size>>2, EDX=size&3, then `REP STOSD` and `REP STOSB` (`0xFFB391EC-0xFFB39208`). Therefore the entire newly allocated C133 container buffer is zeroed before header/records are populated.
+- Constructor then writes container header fields (`+0x02` total size, `+0x1E` count=0, `+0x20` remaining capacity, `+0x18` initial flag) and inserts the initial record and descriptor arrays.
+
+#### Generic record insertion does not overwrite +0x3C
+- Generic descriptor-array builder `0xFFB4F25C` first zeroes its 0x1C-byte temporary record via `0xFFB391EC` (`0xFFB4F279-0xFFB4F285`).
+- It copies only the 16-byte key into that temporary record, writes the record size WORD and type byte, then calls append helper `0xFFB443A5`.
+- `0xFFB443A5` copies exactly 0x1C bytes from the temporary record into the already-zeroed collection buffer, decrements remaining capacity, increments record count, and returns the inserted record pointer.
+- It then invokes the descriptor's initializer callback with that inserted record pointer. Thus bytes beyond the first 0x1C of each record remain zero unless that record's initializer or later code explicitly writes them.
+
+#### Exact 4A record initialization
+- Descriptor at `0xFFBD06A8`: key pointer `0xFFBCE770` = `4A525577-3469-4F11-99CF-FBCD5EF184E4`; size `0x70`; type `0x06`; initializer `0xFFB4F4CD`.
+- Initializer `0xFFB4F4CD` writes only byte `+0x41=1`, DWORD `+0x30=0x0000EFA0`, DWORD `+0x34=0x01000000`, DWORD `+0x48=0x80000000`, and DWORD `+0x4C=0xC0000000`; it does not write `+0x3C` (`0xFFB4F4CD-0xFFB4F4F1`).
+- Therefore **at completion of the constructor's static record-insertion path, DWORD [4A-record+0x3C] is zero**: the container was zero-filled, the generic copy covers only bytes `+0x00..+0x1B`, and the 4A initializer leaves `+0x3C` untouched.
+- The builder at `0xFFB56839` reads this DWORD, shifts right one, and masks bit 0. For the constructor-produced initial value, the extracted boolean is therefore 0.
+
+#### Distinguish adjacent descriptor callbacks
+- Array `0xFFBD06BC` contains three different records: key pointer `0xFFBCE160`, size `0x28`, callback `0xFFB4F4F2`; key pointer `0xFFBCE3C0`, size `0x60`, callback `0xFFB4F55E`; key pointer `0xFFBCE6C0`, size `0x30`, callback `0xFFB4F5B1`.
+- The write `[record+0x3C]=0` at `0xFFB4F59C` belongs specifically to the `0xFFBCE3C0` / size-`0x60` record callback `0xFFB4F55E`, not the 4A record.
+- The write `[record+0x3C]=1` at `0xFFB42BD1` belongs to the separate `BDEF6805-2080-44AD-932E-0004F52CB7A1` / size-`0x40` record callback `0xFFB42BAA`.
+
+#### Remaining external-mutation question
+- Repository search for C133 consumers finds `PlatformInitPostMem` and `BiosGuardPolicyOverride` looking up C133 record key `0FD5C346-8260-4067-9469-CF9168A34290`; these reports do not establish mutation of the 4A record.
+- Text search of the repository found no other reference to key `4A525577-3469-4F11-99CF-FBCD5EF184E4` beyond the SiInitPreMemFsp constructor/builder analysis. This is not a complete raw-binary scan and does not exclude consumers that locate C133 and use a dynamically supplied key or write by offset.
+- Final classification: **Confirmed initial constructor value = 0** for DWORD `4A-record+0x3C`; **Unknown** whether any external consumer later mutates it before the callback reads it. Do not promote the initial value to a guaranteed runtime value without a complete consumer/write audit or runtime trace.

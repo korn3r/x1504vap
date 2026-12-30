@@ -133,7 +133,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as f:
         for row in rows:
-            f.write(json.dumps(row, sort_keys=True) + "\\n")
+            f.write(json.dumps(row, sort_keys=True) + "\n")
     print(json.dumps({
         "root": str(root),
         "files_scanned": scanned,

@@ -69,3 +69,7 @@ Static disassembly establishes code/data relationships, not runtime execution.
 ## Next step
 
 Re-run the full firmware GUID scan for the seven correct GUIDs above. For each hit, classify the containing file as a PE32/TE executable image, DEPEX, compressed payload, parent FV/container, or unrelated data. Then inspect executable hits for actual InstallPpi/LocatePpi/NotifyPpi callsites before assigning producer/consumer roles.
+
+## Follow-up scan result
+
+The full-tree scans for all seven correct descriptor GUIDs are recorded in `FSP-S3-NOTIFY-ACTUAL-PPI-GUID-SCAN-RESULTS.md`. Each GUID produced 16 hits, all within the main/backup FspS3Notify FV hierarchy; no independent PE32/TE executable image outside FspS3Notify contained a literal copy of any of the seven GUIDs.

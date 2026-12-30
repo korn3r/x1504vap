@@ -1,0 +1,79 @@
+# Relocation-map GUID references in post-memory TPM/TCG PEIMs
+
+Date: 2026-12-30
+
+## Scope
+
+This note records static references to the GUID
+`C1AB12F7-74AA-408D-A2F4-C6CEFD179871`
+(raw bytes: `f7 12 ab c1 aa 74 8d 40 a2 f4 c6 ce fd 17 98 71`)
+in two TE images extracted from the post-memory firmware volume.
+
+The analysis is static. It does not establish that either PEIM executes on a particular boot, nor that either module creates the GUID HOB.
+
+## Image identities and extraction
+
+### AmiTpm20PlatformPei
+
+- TE section body SHA-256: `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79`
+- TE section body size: `0xe688` bytes.
+- Source path:
+  `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/18 AmiTpm20PlatformPei/1 TE image section/body.bin`
+- TE machine: IA-32 (`0x014C`); image base: `0`; section `.data` RVA: `0xD3E0`.
+- GUID location: `.data` section offset `0x160`, therefore RVA `0xD540`.
+
+Static code references in the `.text` disassembly:
+
+- RVA `0xBdd`: `mov ecx, 0xD540`; call RVA `0x20B4`.
+- RVA `0xC04`: `mov ecx, 0xD540`; call RVA `0x2088`.
+- The same two immediate references are present at raw `.text` section offsets `0x97E` and `0x9A5`.
+
+The caller tests the helper return value. On a non-null result it reads fields at offsets `+0x18` and `+0x0C) from a structure reached through the returned pointer, and iterates using a 16-bit value at offset `+0x02`. The shown path compares values from the returned structure against caller-provided fields. The helper implementations have not yet been decoded in this investigation.
+
+### AmiTcgPlatformPeiAfterMem
+
+- TE section body SHA-256: `3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a`
+- TE section body size: `0x8388` bytes.
+- Source path:
+  `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/24 AmiTcgPlatformPeiAfterMem/1 TE image section/body.bin`
+- TE machine: IA-32 (`0x014C`); image base: `0`; section `.data` RVA: `0x7A60`.
+- GUID location: `.data` section offset `0x120`, therefore RVA `0x7B80`.
+
+Static code references in the `.text` disassembly:
+
+- RVA `0x51E`: `mov ecx, 0x7B80`; call RVA `0xC8F`.
+- RVA `0x53F`: `mov ecx, 0x7B80`; call RVA `0xC63`.
+- The same two immediate references are present at raw `.text` section offsets `0x2DF` and `0x300`.
+
+The caller tests the helper return value. On a non-null result it compares fields at offsets `+0x18` and `+0x24) against caller-provided values, and iterates using the 16-bit value at offset `+0x02`. The helper implementations have not yet been decoded in this investigation.
+
+## Evidence assessment
+
+### Confirmed
+
+- Both TE images contain the exact target GUID in their `.data` sections.
+- Both `.text` sections contain code that loads the corresponding GUID RVA into `ECX` and calls helper functions.
+- Each module has two such call sites in the inspected code.
+
+### Observed
+
+- The callers inspect data at offsets consistent with fields of a GUID HOB header, including offsets `+0x18` and `+0x24`, after a helper returns a non-null pointer.
+- Both modules appear to use the GUID as an argument to helper routines that locate or process a matching structure.
+
+### Inferred, not yet proven
+
+- The helpers may walk the PEI HOB list and search for a GUID Extension HOB. The caller-side pattern is consistent with the previously identified relocation-map HOB consumers, but helper bodies must be inspected before classifying these routines definitively as HOB lookup helpers.
+
+### Unknown
+
+- Whether either module creates a HOB with this GUID.
+- Whether either module merely consumes the HOB, forwards it, or uses it for a related operation.
+- Whether the relevant paths execute on the user's firmware boot.
+- The semantic identity of the relocation-map GUID and its producer.
+
+## Next analysis
+
+1. Disassemble and inspect TPM helpers at RVAs `0x20B4` and `0x2088`, including their callers and any shared lower-level HOB-list traversal.
+2. Inspect TCG helpers at RVAs `0xC8F` and `0xC63` in the same way.
+3. Search each image for PEI Services `CreateHob` calls and trace the GUID argument at each call site. Do not treat GUID presence or a generic CreateHob call as proof of target-HOB production.
+4. Compare the helper behavior with the established `RomDataMigration` and `ResetSystemPei` consumers.

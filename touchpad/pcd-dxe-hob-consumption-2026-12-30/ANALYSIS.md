@@ -392,3 +392,92 @@ The `0x420` wrapper rearranges arguments as follows before tail-jumping to `0x10
 The `0x430` wrapper tail-jumps directly to `0x1010`.
 
 Function `0x1010` validates the supplied token/index against several global bounds, returns `EFI_NOT_FOUND` (`0x800000000000000E)) on the out-of-range path at `0x106B), and otherwise fills a caller-provided structure through helpers `0x534`, `0xD5C`, `0xD9C`, and `0xDEC`. This is consistent with the shared GetPcdInfo implementation behind the native and EFI info-protocol wrappers. Exact structure field semantics should be mapped from those helper bodies and the protocol definitions before being considered fully established.
+
+
+## Follow-up: HOB GUID and second protocol-notification callback
+
+Additional user-provided output for the same PcdDxe image (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`).
+
+### 1. GUID at 0x25B0
+
+Bytes at `0x25B0`:
+
+```
+70 4e a7 fc 4d f9 60 41 ad d9 fb 3a e5 98 bb 33
+```
+
+EFI GUID byte-order decoding gives `704EA7FC-F94D-4160-ADD9-FB3AE598BB33`.
+
+Callback `0x253C` passes this GUID address to HOB search helper `0x2424`. If a matching GUID-extension HOB is found, it checks DWORD `[Hob+0x48] >= 2`, then loads QWORD `[Hob+0x60]` into global `0x2840`. The GUID's symbolic identity and the meanings of these HOB fields remain unknown.
+
+### 2. GUID at 0x2590 and callback 0x2190
+
+Bytes at `0x2590`:
+
+```
+05 0a 3d cd 24 9e 7c 43 a8 91 1e e0 53 db 76 38
+```
+
+EFI GUID byte-order decoding gives `CD3D0A05-9E24-437C-A891-1EE053DB7638`.
+
+The function at `0x2190`:
+
+- Calls Boot Services through `[BootServices+0x140]`, corresponding to `LocateProtocol`.
+- Supplies GUID address `0x2590` and an output interface pointer at `[rsp+0x40]`.
+- Tests the returned EFI_STATUS; a negative status exits without further action.
+- On success, passes the located interface pointer to `0x20A8` twice, first with `CL=1`, then with `CL=0`.
+
+Thus the callback locates the protocol identified by GUID `CD3D0A05-9E24-437C-A891-1EE053DB7638` and performs two operations through helper `0x20A8`. The protocol's symbolic identity and the semantics of those two operations are not yet established. Do not describe them as enable/disable until `0x20A8` is analyzed.
+
+The bytes shown for these two GUIDs establish their values, not their symbolic names. Exact-GUID web searches did not yield a reliable identity match.
+
+### 3. GetPcdInfo implementation: current static interpretation
+
+The function at `0x1010` is shared by the native and PI info-protocol wrappers:
+
+- `0x420` adapts arguments for the native `GET_PCD_INFO_PROTOCOL.GetInfo` form (no token-space GUID).
+- `0x430` forwards the PI `EFI_GET_PCD_INFO_PROTOCOL.GetInfo` form (GUID plus token number).
+- Out-of-range validation reaches `0x106B`, which returns `EFI_NOT_FOUND`.
+- For a valid token, the routine calls `0x534`, `0xD5C`, `0xD9C`, and `0xDEC`, then writes three fields into the caller's output structure at offsets `+0`, `+8`, and `+0x10`.
+
+Helper observations:
+
+- `0x534` indexes the PCD database's token-entry table, selects a token index using the current SKU bounds, extracts a packed datum/type nibble from the entry, and calls `0x1F30` on the zero-nibble path.
+- `0xD5C` selects one of the two token tables rooted at globals `0x28B0` and `0x28B8`, based on its Boolean argument, and returns a 32-bit local token entry.
+- `0xD9C` maps the encoded datum/type bits to a compact type value.
+- `0xDEC` begins a further database lookup using both database globals; its complete body has not yet been inspected.
+
+This control/data flow is consistent with GetPcdInfo producing PCD type, size, and name metadata, but the exact mapping of output offsets to `EFI_PCD_INFO` members should be verified against the complete `0xDEC` and `0x1F30` implementations and the target structure definition. Do not label each output field solely from its offset.
+
+### Evidence classification update
+
+- **Confirmed (static):** GUID bytes at `0x25B0` decode to `704EA7FC-F94D-4160-ADD9-FB3AE598BB33`.
+- **Confirmed (static):** GUID bytes at `0x2590` decode to `CD3D0A05-9E24-437C-A891-1EE053DB7638`.
+- **Confirmed (static):** callback `0x2190` calls `LocateProtocol` with GUID `0x2590`, then calls `0x20A8` twice on the returned interface with Boolean-like values 1 and 0.
+- **Confirmed (static):** callback `0x253C` searches for GUID `0x25B0` in the HOB list and conditionally copies the QWORD at HOB offset `+0x60` into global `0x2840`.
+- **Inferred:** `0x1010` is the shared GetPcdInfo implementation; this matches its protocol wrappers and metadata-output data flow.
+- **Unknown:** symbolic names and semantics of both GUIDs `0x25B0` and `0x2590`.
+- **Unknown:** semantics of helper `0x20A8`, and whether the `LocateProtocol` succeeds on the target boot.
+- **Unknown:** exact mapping of `0x1010` output fields to `EFI_PCD_INFO` members until `0xDEC`, `0x1F30`, and the structure definition are checked.
+
+## Next analysis
+
+Inspect the following ranges:
+
+```bash
+F=$(find /home/u/code/x1504vap315-all-extract -type f \
+  -path '*/406 PcdDxe/2 PE32 image section/body.bin' -print -quit)
+
+echo "=== Notification GUID at 0x2620 ==="
+xxd -g1 -c16 -s 0x2620 -l 0x10 "$F"
+
+echo
+echo "=== Helper used by second notification callback ==="
+objdump -d -Mintel --start-address=0x20a8 --stop-address=0x2190 "$F"
+
+echo
+echo "=== GetPcdInfo helpers ==="
+objdump -d -Mintel --start-address=0x1f30 --stop-address=0x2050 "$F"
+objdump -d -Mintel --start-address=0xdec --stop-address=0xf80 "$F"
+```
+

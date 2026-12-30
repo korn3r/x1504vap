@@ -2627,3 +2627,68 @@ None of these seven registrations publishes any of the three unresolved `Platfor
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
 
 This agrees with the existing full 18-callsite reconciliation in `touchpad/setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md`: 13 static descriptor arguments, four runtime-built descriptors, and one repeated static descriptor call. All four dynamic GUIDs and all 13 static descriptor GUIDs are non-target. This closes the seven supplied callsites only; it does not prove that no other PEI image or indirect publication path provides the three selectors.
+
+
+### PlatformInitPreMem InstallPpi closure: main and FV_BB backup (2026-12-30)
+
+Images examined directly from the repository:
+- Main PEI TE image SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`; source `14 -- FV_BB`, extracted module path `11 PlatformInitPreMem`.
+- Backup PEI TE image SHA-256: `6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b`; source `23 -- FV_BB_BACKUP`.
+- Main disassembly SHA-256: `4fedf8c4418051ee686b5eb742b1695bc7dcd12e`; backup disassembly SHA-256: `79e3036d923a0926ff52daf877512079dac22b78`.
+- Main ImageBase `0xFFC938D8`; backup ImageBase `0xFF9458D8`. Both have equivalent section layout and corresponding code/data RVAs.
+- Important TE mapping correction for this check: addresses in the disassembly are VAs based on the TE ImageBase. For bytes in the stripped `image.bin`, use the section's `file_offset` plus the RVA delta, not the section's original `raw_pointer`. The latter is shifted by the TE stripped-header adjustment.
+
+#### InstallPpi wrapper and callsite inventory
+
+Main image wrapper at VA `0xFFC94029` (RVA `0x751`) obtains the PEI Services pointer through the SIDT-based helper sequence and invokes service-table slot `+0x18`. The actual indirect call is at `0xFFC94045`. This is the InstallPpi path.
+
+Eight direct callsites pass static descriptor-list addresses:
+
+| Callsite VA | RVA | Descriptor-list VA | Result |
+|---|---:|---|---|
+| `0xFFC93FD1` | `0x6F9` | `0xFFC9B344` | One PPI descriptor |
+| `0xFFC93FDB` | `0x703` | `0xFFC9B350` | One PPI descriptor |
+| `0xFFC93FEA` | `0x712` | `0xFFC9B32C` | Two chained PPI descriptors |
+| `0xFFC9401D` | `0x745` | `0xFFC9B2D8` | One PPI descriptor |
+| `0xFFC9485E` | `0xF86` | `0xFFC9BE48` | One PPI descriptor |
+| `0xFFC95F6A` | `0x2692` | `0xFFC9C188` | One PPI descriptor |
+| `0xFFC96C79` | `0x33A1` | `0xFFC9C288` | One PPI descriptor |
+| `0xFFC976BE` | `0x3DE6` | `0xFFC9C7BC` | One PPI descriptor |
+
+Decoded descriptor contents (IA32 `EFI_PEI_PPI_DESCRIPTOR`, 12-byte entries):
+
+| Descriptor VA | Flags | GUID pointer | GUID | Interface pointer |
+|---|---:|---|---|---|
+| `0xFFC9B344` | `0x80000010` | `0xFFC9B228` | `17EE496A-D8E4-4B9A-94D1-CE8272300850` | NULL |
+| `0xFFC9B350` | `0x80000010` | `0xFFC9B158` | `7408D748-FC8C-4EE6-9288-C4BEC092A410` | NULL |
+| `0xFFC9B32C` | `0x00000010` | `0xFFC9B148` | `B6EC423C-21D2-490D-85C6-DD5864EAA674` | `0xFFC9B328` |
+| `0xFFC9B338` | `0x80000010` | `0xFFC9B198` | `9A7EF41E-C140-4BD1-B884-1E11240B4CE6` | `0xFFC9B2D4` |
+| `0xFFC9B2D8` | `0x80000010` | `0xFFC9B1C8` | `BAE23646-BD60-4F8B-B3F9-F391EE7EE6C8` | `0xFFC9B2E4` |
+| `0xFFC9BE48` | `0x80000010` | `0xFFC9B168` | `DA549F2B-B2ED-43A2-B24D-C36767A8CF27` | NULL |
+| `0xFFC9C188` | `0x80000010` | `0xFFC9B168` | `DA549F2B-B2ED-43A2-B24D-C36767A8CF27` | NULL |
+| `0xFFC9C288` | `0x80000010` | `0xFFC9B168` | `DA549F2B-B2ED-43A2-B24D-C36767A8CF27` | NULL |
+| `0xFFC9C7BC` | `0x80000010` | `0xFFC9B168` | `DA549F2B-B2ED-43A2-B24D-C36767A8CF27` | NULL |
+
+The `0xFFC9B32C` descriptor list is two entries: the first entry's flags lack the terminate-list bit, and the second entry at `0xFFC9B338` has `0x80000010`. All other listed descriptors terminate their lists individually. NULL interface fields are recorded as observed; no further semantic role is inferred.
+
+#### Runtime-allocated PPI descriptors
+
+Two helper routines allocate a 12-byte descriptor using PEI Services slot `+0x4C` (AllocatePool wrapper at `0xFFC94144`), fill the standard fields, then tail-jump to the InstallPpi wrapper:
+- Helper `0xFFC9A2DE` (RVA `0x6A06`): GUID pointer `0xFFC9B288`, GUID `1792429D-9D94-4E08-A099-73A286AEB435`. It sets flags `0x80000010` and the interface pointer supplied by its caller. Four static callsites supply interface pointers `0xFFC9B368`, `0xFFC9BE60`, `0xFFC9C1F4`, and `0xFFC9C2B8` (calls at `0xFFC93C5A`, `0xFFC93C64`, `0xFFC93C6E`, and `0xFFC93C78`).
+- Helper `0xFFC9A317` (RVA `0x6A3F`): GUID pointer `0xFFC9B2A8`, GUID `191DCFCF-E16E-43BB-9BC3-6EEE6FAB3A27`. It also sets flags `0x80000010` and the caller-supplied interface pointer. Four callsites supply `0xFFC9B36C`, `0xFFC9BE64`, `0xFFC9C1F8`, and `0xFFC9C2A0` (calls at `0xFFC9443A`, `0xFFC95EC3`, `0xFFC96C44`, and `0xFFC97627`). These are guarded respectively by comparisons of a returned value against `2`, `3`, `4`, and `7`.
+- Both helpers return `0x80000009` if their 12-byte allocation fails. On the success path, the descriptor is initialized and passed to InstallPpi. This is static code evidence of conditional publication, not proof that any call executed on a boot.
+
+#### Distinguishing NotifyPpi from InstallPpi
+
+The wrapper at `0xFFC9407C` calls PEI Services slot `+0x24` (NotifyPpi), not InstallPpi. For example, callsite `0xFFC94444` passes descriptor `0xFFC9B35C`, whose flags are `0x80000020`; this is not one of the InstallPpi descriptors above. Similar notify paths occur at `0xFFC95ECD` and `0xFFC96C4E`. Do not count these `0x20` notification descriptors as PPI publication records.
+
+#### Main/backup comparison and selector result
+
+The backup image has the same corresponding PPI GUIDs and descriptor structure at the same RVAs, with the expected VA delta from its different ImageBase. It contains the same two dynamic GUID constants `1792429D-9D94-4E08-A099-73A286AEB435` and `191DCFCF-E16E-43BB-9BC3-6EEE6FAB3A27`.
+
+An exact EFI-byte-order scan of both complete extracted `image.bin` files found zero occurrences of each target GUID:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+
+**Conclusion:** no static or runtime-built InstallPpi descriptor in either PlatformInitPreMem image publishes any of the three target GUIDs. This module is therefore not the identified provider for the three PPI selectors used by PlatformInitPostMem. The conclusion is limited to these two image variants and the inspected InstallPpi paths; it does not rule out an indirect provider in another PEI image or an externally supplied FSP component.

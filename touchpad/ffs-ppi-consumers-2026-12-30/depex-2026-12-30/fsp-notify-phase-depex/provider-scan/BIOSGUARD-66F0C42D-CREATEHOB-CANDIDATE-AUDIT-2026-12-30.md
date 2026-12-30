@@ -344,3 +344,20 @@ An exact DWORD search and instruction-level follow-up found three more images th
 This confirms the GUID HOB is a cross-phase handoff object consumed by BIOS Guard PEI, DXE, and SMM components. The shared range-table accesses in `BiosGuardPolicyOverride`, `FlashDriver`, and `FlashDriverSmm` provide a stronger structural link than GUID equality alone.
 
 **Still Unknown:** which PEIM creates the HOB; the initial payload and full allocation length; the meaning of the `+0x9C` and `+0x318` fields; and the runtime ordering/dispatch of these consumers. None of the DXE/SMM lookup paths proves the producer or runtime presence of the HOB.
+
+
+## Exact whole-firmware GUID scanner added (2026-12-30)
+
+Added `touchpad/tools/scan-66f0c42d-hob-guid-candidates.py` (commit `3f94d13504ff1366c8ab8d1cbb6fe4a04d0f715a`). It scans all extracted `body.bin` images under the supplied firmware root, deduplicates by SHA-256, and reports exact raw GUID matches plus all four little-endian DWORD chunks, including ordered nearby occurrences within a configurable span. It does not assume PE-only input, so TE PEIM images are included.
+
+Run from the repository root:
+
+```sh
+python3 touchpad/tools/scan-66f0c42d-hob-guid-candidates.py \\
+  /home/u/code/x1504vap315-all-extract \\
+  --out touchpad/66f0c42d-guid-hob-candidates-2026-12-30.jsonl
+```
+
+Important distinction: the older `touchpad/tools/scan-biosguard-guid-references.py` scans a different GUID, `C4F0662D-0D0E-4C23-93C0-2D5295DC5E21` (EFI bytes `2D 66 F0 C4 ...`), not this investigation's `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` (EFI bytes `2D C4 F0 66 ...`). Its 399-image result must not be treated as coverage of the target GUID.
+
+The new scanner has been committed but has not yet been run against the user's local extraction tree in this session. Its output is the next required input for broadening the producer search beyond the already inspected PEIMs.

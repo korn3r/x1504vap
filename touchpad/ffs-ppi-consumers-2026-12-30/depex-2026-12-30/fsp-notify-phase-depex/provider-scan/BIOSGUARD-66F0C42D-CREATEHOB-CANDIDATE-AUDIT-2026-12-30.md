@@ -2422,46 +2422,55 @@ Evidence:
 - Static LocatePpi and callsite confirmed; runtime PPI availability and provider identity unknown.
 
 
-### PlatformInitPostMem follow-up: record-key use vs PPI lookup (2026-12-30)
+### PlatformInitPostMem: corrected TE address mapping and PPI chain (2026-12-30)
 
-Image: `PlatformInitPostMem` TE, SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`; disassembly object `FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm`.
+This replaces the previous raw-offset interpretation of the E037 LocatePpi calls and the earlier B1CD/B1E9 interpretation.
 
-**gSiPolicyPpiGuid is used here as a collection record key, not shown as a LocatePpi argument.**
-- GUID bytes at raw/RVA `0x13030` decode to `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670` (`gSiPolicyPpiGuid`).
-- Function `0x9A14` is a variable-record collection lookup: count WORD `[collection+0x1E]`; collection length WORD `[collection+0x02]`; records start `collection+0x24`; per-record GUID at `record+0x08`; per-record size WORD `[record+0x02]`; advances by each record size; returns EFI_NOT_FOUND-like `0x8000000E` if no match.
-- Function `0xD3AC` sets EDX to `0x13030`, calls `0x9A14`, then modifies fields in the matched record (`+0x2C/+0x30/+0x34` and further fields) using platform state and protocol queries. Thus the GUID occurrence is an entry key in a collection, not proof of PPI publication or lookup.
-- Caller at `0xE324` invokes `0xD3AC` with ECX set to `[EBP-0x4]`, the collection/context pointer. Its setup and producer remain to be traced.
+Image: PlatformInitPostMem TE SHA-256 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70. Its metadata reports TE adjustment 0x1A0, .data VA 0x12FE0, and .data file offset 0x12E40. Body-file offsets and disassembly VAs must not be interchanged: body offset X maps to disassembly VA X+0x1A0.
 
-**F69ABF86 usage:**
-- `F69ABF86-4048-44EF-A8EF-6C7F204AC8DA` is present at raw/RVA `0x13450` in this image and in its PEI dependency section (the scan recorded a hit at dependency offset `0x45`).
-- Function `0xB1E9` passes `0x13450` and value `0x30006` to an interface method at offset `+0x10`; the interface is obtained by helper `0xB1CD`, which calls helper `0x653` using GUID at `0x13090`.
-- Helper `0x653` executes `SIDT` and calls PEI Services method `[PEI Services+0x20]`, i.e. `LocatePpi`, with GUID argument in ECX. This proves `0x13090` is the PPI selector for the interface used by `0xB1E9`; it does not prove F69 is itself located as a PPI. F69 is an argument to the located interface method and also appears in DEPEX metadata.
+#### Actual E037 LocatePpi selectors
 
-**PPI publication/provider status:**
-- The inspected `PlatformInitPostMem` code contains a `LocatePpi` wrapper at `0x653`, but the demonstrated call path uses GUID `0x13090`, not `gSiPolicyPpiGuid` or F69.
-- No `InstallPpi` provider for `gSiPolicyPpiGuid` or F69 has been established from this image.
-- The collection pointer `[EBP-0x4]` consumed by `0xD3AC` is not yet traced to a PPI provider. Therefore this module does not currently close the provider chain.
+The wrapper at 0x653 calls PEI Services slot +0x20. Actual GUID pointers are disassembly VAs:
 
-Evidence levels: GUID bytes and disassembly call paths are Confirmed statically; runtime PPI availability, collection provenance, and actual execution are Unknown.
+| Callsite | GUID pointer VA | GUID |
+|---|---:|---|
+| 0xE058 | 0x131D0 | AEBFFA01-7EDC-49FF-8D88-CB848C5E8670 (gSiPolicyPpiGuid) |
+| 0xE069 | 0x13110 | C133FE57-17C7-4B09-8B3C-97C189D0AB8D |
+| 0xE094 | 0x130D0 | 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 (EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID) |
 
+Static provider paths:
+- gSiPolicyPpiGuid: SiInitFsp PE32 SHA  f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d. At RVA 0x4B0 it calls helper 0x12567 for the interface, allocates a 12-byte descriptor, sets flags 0x80000010, GUID pointer 0x372F0 and interface pointer ESI, then calls InstallPpi wrapper 0x1B071 at 0x4ED. GUID at 0x372F0 is gSiPolicyPpiGuid.
+- C133FE57: SiInitPreMemFsp TE SHA a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3. It builds the interface with helper 0xFFB46ECF and calls InstallPpi at 0xFFB39CF3 using descriptor GUID C133FE57.
+- EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID: NvramPei TE SHA 6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198. InstallPpi at 0xFFCD301F receives a dynamic two-entry descriptor list; first descriptor GUID pointer 0xFFCD4684 is 2AB86EF5..., interface pointer allocation+0x18. Second descriptor is 3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA.
 
-### PlatformInitPostMem: corrected interpretation of the E037 entrypoint and four PPI selectors (2026-12-30)
+#### Actual collection keys
 
-Image: `PlatformInitPostMem` TE SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`. User verified the raw bytes/GUID decoding at offsets below.
+- At 0xE075–0xE07A, ECX is the C133 interface and EDX is VA 0x12FE0. Bytes at VA 0x12FE0 decode to 0FD5C346-8260-4067-9469-CF9168A34290. This exact record exists in the C133 constructor table at 0xFFBD06BC: size 0x28, attr 0x02, callback 0xFFB4F4F2, source 0xFFBCE160.
+- At 0xE160–0xE166, ECX is the gSiPolicy interface and EDX is VA 0x130A0. Bytes at VA 0x130A0 decode to 4B2DE99E-7517-4D04-8C02-F11A592B142F. Record meaning/source unknown.
+- The D3AC helper at RVA 0xD3B4 uses the same gSiPolicy interface and record key VA 0x13030, whose GUID is 4416506D-1197-4722-A5B4-4611F9239EAE. It modifies fields in the matched record. This is not the gSiPolicy PPI GUID.
 
-At function `0xE037` the module performs three PEI `LocatePpi` calls through helper `0x653` (PEI Services slot `+0x20`):
-- raw/RVA `0x131D0`: `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`; output interface stored at `[EBP-0x4]`.
-- raw/RVA `0x13110`: `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`; output interface stored at `[EBP-0x14]`.
-- raw/RVA `0x130D0`: `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`; output interface stored at `[EBP-0x10]`.
+#### PCD PPI lookup and PlatformInitPostMem's own PPI
 
-The first interface `[EBP-0x4]` is passed as ECX to multiple internal routines, including `0xDD91`, `0xDA6F`, `0xD252`, and the collection lookup helper `0x9A14` at `0xE160` for record key `0x130A0`. The second interface `[EBP-0x14]` is passed to collection lookup `0x9A14` at `0xE074`, using record key GUID at `0x12FE0` (`D7E7E1E6-CBEC-4F5F-AED3-FDC0A8B07E25`). The third interface `[EBP-0x10]` is dereferenced at `0xE0BA`, `0xE0DD`, `0xE100`, `0xE126`, and `0xE146` through its first method pointer `[eax]`, with several static parameter blocks and buffers. This is an interface-method call sequence; method semantics remain unknown.
+- Helper 0xB1CD at 0xB1D6 calls LocatePpi through helper 0x653 with GUID pointer VA 0x13090. Bytes at VA 0x13090 decode to 01F34D25-4DE2-23AD-3FF3-36353FF323F1, EFI_PEI_PCD_PPI_GUID. Existing DEPEX/provider audit identifies PcdPeim as the static publisher of this PPI.
+- At 0xB1E9, the returned PCD interface method at +0x10 is called with token-space GUID pointer VA 0x13450 and token 0x30006. Bytes at VA 0x13450 decode to A1AFF049-FDEB-442A-B320-13AB4CB72BBC.
+- The previously discussed F69ABF86-4048-44EF-A8EF-6C7F204AC8DA is at body-file offset 0x13450, which maps to disassembly VA 0x135F0. It is not the GUID argument at B1E9; the code argument at VA 0x13450 is A1AFF049.
+- At 0xEB3E, PlatformInitPostMem calls InstallPpi with GUID pointer VA 0x13230. Bytes at that VA decode to 5F252C18-1781-4290-A7B6-FD99634C6A8A. A public OpenBoardPkg PPI list identifies this as gReadyForGopConfigPpiGuid. B1CD does not locate this PPI; it locates EFI_PEI_PCD_PPI_GUID.
 
-A separate helper `0xB1CD` locates GUID at raw/RVA `0x13090`, which user decoded as `5F252C18-1781-4290-A7B6-FD99634C6A8A`. This GUID is one of the three PPI GUIDs already confirmed as installed by `PlatformInitPostMem` at InstallPpi caller RVA `0xEB3E` (descriptor GUID pointer `0x13230`, same GUID bytes). Thus `0xB1CD` is a self-lookup of the module's own published PPI, not evidence for an unknown external provider. `0xB1E9` calls that interface's method `+0x10` with GUID/data pointer `0x13450` (`F69ABF86-4048-44EF-A8EF-6C7F204AC8DA`) and selector `0x30006`. F69 is therefore a method argument and DEPEX occurrence, not proven to be a PPI selector.
+#### Raw body offsets that were previously mistaken for code VAs
 
-The `0x131D0`, `0x13110`, and `0x130D0` PPI providers are not identified by the current evidence. Their exact GUIDs should be scanned across all extracted `body.bin` images, then each independent PE32/TE hit should be checked for LocatePpi, InstallPpi, and DEPEX role. The previously reported 5F PPI self-provider is not part of this unresolved set.
+| Body-file offset | Disassembly VA | GUID | Interpretation |
+|---:|---:|---|---|
+| 0x131D0 | 0x13370 | 455702CE-4ADB-45D9-8B27-F7B0D9798AE0 | Separate GUID; HOB lookup uses in TpvPei/SiInitPreMemFsp/FspInit/Usb4PlatformPei remain valid |
+| 0x13110 | 0x132B0 | 69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0 | gPlatformModuleTokenSpaceGuid, not an E037 selector |
+| 0x130D0 | 0x13270 | D4DBA957-0D9C-4AF2-9D40-35A844E493AD | Separate GUID; FspInit uses it as a policy-record key |
+| 0x13090 | 0x13230 | 5F252C18-1781-4290-A7B6-FD99634C6A8A | gReadyForGopConfigPpiGuid; installed by PlatformInitPostMem |
+| 0x12FE0 | 0x13180 | D7E7E1E6-CBEC-4F5F-AED3-FDC0A8B07E25 | Not the E074 record key; E074 uses VA 0x12FE0, whose GUID is 0FD5C346 |
+| 0x130A0 | 0x13240 | 28CC9D2F-8990-4B84-8B0E-28DAD4C46CD7 | Not the E166 record key; E166 uses VA 0x130A0, whose GUID is 4B2DE99E |
+| 0x13450 | 0x135F0 | F69ABF86-4048-44EF-A8EF-6C7F204AC8DA | Present in image data/DEPEX; not the B1E9 argument |
 
-Evidence: user-provided GUID decode at raw offsets `0x131D0`, `0x13110`, `0x130D0`, `0x13090`, `0x12FE0`, `0x13030`; disassembly object above, function `0xE037`, helper `0x653`, self-lookup `0xB1CD`, consumer `0xB1E9`. Static call paths confirmed; runtime LocatePpi success and provider dispatch remain unknown.
+Corrected conclusion: the E037 PPI dependencies are gSiPolicyPpiGuid, C133FE57, and EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. Static provider paths are identified for SiInitFsp, SiInitPreMemFsp, and NvramPei respectively. The C133 record 0FD5C346 is matched to the constructor table. The gSiPolicy record keys 4B2DE99E and 4416506D remain semantically unresolved. The former 455702CE/69D13BF0/D4DBA957 selector attribution and the former B1CD self-lookup/F69 method-argument attribution are withdrawn. Runtime PPI installation/lookup success and actual execution remain unproven.
 
+Evidence: PlatformInitPostMem metadata and disassembly; SiInitFsp, SiInitPreMemFsp, and NvramPei disassemblies; existing PcdPeim descriptor/provider audit; user-supplied C133 constructor table.
 
 ### Follow-up scan: candidate PPI GUIDs also appear in HOB/record lookup contexts (2026-12-30)
 

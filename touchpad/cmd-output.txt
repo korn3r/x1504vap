@@ -1,363 +1,548 @@
-for spec in "tpm d540" "tcg 7b80"; do
-  set -- $spec
-  kind="$1"
-  addr="$2"
+BASE="/home/u/code/FW_DUMP/UEFIExtract"
+GUID=$(printf '\xf7\x12\xab\xc1\xaa\x74\x8d\x40\xa2\xf4\xc6\xce\xfd\x17\x98\x71')
 
-  OBJ=$(find "/tmp/relocation-pei-te/$kind/objects" \
-    -mindepth 1 -maxdepth 1 -type d -print -quit)
+for name in PcdRecoveryPei FspsWrapperPeim FspWrapperPeim CpuPei; do
+    echo
+    echo "========== $name =========="
 
-  ASM="$OBJ/disassembly.asm"
-
-  echo
-  echo "========== $kind: GUID call sites =========="
-  grep -in -B35 -A90 \
-    -E "mov[[:space:]]+ecx,0x$addr" "$ASM"
+    find "$BASE" -type f \
+      -path "*/[0-9]* $name/*" \
+      -name body.bin -print0 |
+    while IFS= read -r -d '' f; do
+        if grep -aobF "$GUID" "$f"; then
+            echo "FILE: $f"
+            sha256sum "$f"
+        fi
+    done
 done
 
-========== tpm: GUID call sites ==========
-877-     b6b:	89 7c 24 2c          	mov    DWORD PTR [esp+0x2c],edi
-878-     b6f:	33 c9                	xor    ecx,ecx
-879-     b71:	89 4c 24 20          	mov    DWORD PTR [esp+0x20],ecx
-880-     b75:	88 4c 24 13          	mov    BYTE PTR [esp+0x13],cl
-881-     b79:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
-882-     b7c:	8b 2e                	mov    ebp,DWORD PTR [esi]
-883-     b7e:	8b 5e 08             	mov    ebx,DWORD PTR [esi+0x8]
-884-     b81:	89 8c 24 a0 00 00 00 	mov    DWORD PTR [esp+0xa0],ecx
-885-     b88:	8d 4c 24 1c          	lea    ecx,[esp+0x1c]
-886-     b8c:	51                   	push   ecx
-887-     b8d:	89 44 24 18          	mov    DWORD PTR [esp+0x18],eax
-888-     b91:	8b 07                	mov    eax,DWORD PTR [edi]
-889-     b93:	6a 3a                	push   0x3a
-890-     b95:	57                   	push   edi
-891-     b96:	89 6c 24 40          	mov    DWORD PTR [esp+0x40],ebp
-892-     b9a:	ff 50 4c             	call   DWORD PTR [eax+0x4c]
-893-     b9d:	83 c4 0c             	add    esp,0xc
-894-     ba0:	85 c0                	test   eax,eax
-895-     ba2:	79 0a                	jns    0xbae
-896-     ba4:	b8 09 00 00 80       	mov    eax,0x80000009
-897-     ba9:	e9 90 04 00 00       	jmp    0x103e
-898-     bae:	8b 07                	mov    eax,DWORD PTR [edi]
-899-     bb0:	8d 4c 24 20          	lea    ecx,[esp+0x20]
-900-     bb4:	51                   	push   ecx
-901-     bb5:	68 00 10 00 00       	push   0x1000
-902-     bba:	57                   	push   edi
-903-     bbb:	ff 50 4c             	call   DWORD PTR [eax+0x4c]
-904-     bbe:	83 c4 0c             	add    esp,0xc
-905-     bc1:	85 c0                	test   eax,eax
-906-     bc3:	0f 88 75 04 00 00    	js     0x103e
-907-     bc9:	83 64 24 30 00       	and    DWORD PTR [esp+0x30],0x0
-908-     bce:	85 ed                	test   ebp,ebp
-909-     bd0:	0f 84 68 04 00 00    	je     0x103e
-910-     bd6:	8d 7e 0c             	lea    edi,[esi+0xc]
-911-     bd9:	89 7c 24 18          	mov    DWORD PTR [esp+0x18],edi
-912:     bdd:	b9 40 d5 00 00       	mov    ecx,0xd540
-913-     be2:	e8 cd 14 00 00       	call   0x20b4
-914-     be7:	85 c0                	test   eax,eax
-915-     be9:	74 29                	je     0xc14
-916-     beb:	8b 37                	mov    esi,DWORD PTR [edi]
-917-     bed:	8d 50 18             	lea    edx,[eax+0x18]
-918-     bf0:	89 54 24 24          	mov    DWORD PTR [esp+0x24],edx
-919-     bf4:	39 32                	cmp    DWORD PTR [edx],esi
-920-     bf6:	75 08                	jne    0xc00
-921-     bf8:	8b 4a 0c             	mov    ecx,DWORD PTR [edx+0xc]
-922-     bfb:	3b 4f 08             	cmp    ecx,DWORD PTR [edi+0x8]
-923-     bfe:	74 2c                	je     0xc2c
-924-     c00:	0f b7 50 02          	movzx  edx,WORD PTR [eax+0x2]
-925:     c04:	b9 40 d5 00 00       	mov    ecx,0xd540
-926-     c09:	03 d0                	add    edx,eax
-927-     c0b:	e8 78 14 00 00       	call   0x2088
-928-     c10:	85 c0                	test   eax,eax
-929-     c12:	75 d9                	jne    0xbed
-930-     c14:	8a 44 24 13          	mov    al,BYTE PTR [esp+0x13]
-931-     c18:	8b 54 24 24          	mov    edx,DWORD PTR [esp+0x24]
-932-     c1c:	84 c0                	test   al,al
-933-     c1e:	74 14                	je     0xc34
-934-     c20:	8b 72 08             	mov    esi,DWORD PTR [edx+0x8]
-935-     c23:	33 c0                	xor    eax,eax
-936-     c25:	8b 7a 0c             	mov    edi,DWORD PTR [edx+0xc]
-937-     c28:	33 ed                	xor    ebp,ebp
-938-     c2a:	eb 13                	jmp    0xc3f
-939-     c2c:	b0 01                	mov    al,0x1
-940-     c2e:	88 44 24 13          	mov    BYTE PTR [esp+0x13],al
-941-     c32:	eb e8                	jmp    0xc1c
-942-     c34:	8b 37                	mov    esi,DWORD PTR [edi]
-943-     c36:	33 ed                	xor    ebp,ebp
-944-     c38:	8b 47 04             	mov    eax,DWORD PTR [edi+0x4]
-945-     c3b:	45                   	inc    ebp
-946-     c3c:	8b 7f 08             	mov    edi,DWORD PTR [edi+0x8]
-947-     c3f:	8b 54 24 1c          	mov    edx,DWORD PTR [esp+0x1c]
-948-     c43:	8b 4c 24 2c          	mov    ecx,DWORD PTR [esp+0x2c]
-949-     c47:	6a 00                	push   0x0
-950-     c49:	57                   	push   edi
-951-     c4a:	50                   	push   eax
-952-     c4b:	56                   	push   esi
-953-     c4c:	e8 78 fe ff ff       	call   0xac9
-954-     c51:	83 c4 10             	add    esp,0x10
-955-     c54:	85 c0                	test   eax,eax
-956-     c56:	0f 88 bd 03 00 00    	js     0x1019
-957-     c5c:	8b 54 24 1c          	mov    edx,DWORD PTR [esp+0x1c]
-958-     c60:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
-959-     c64:	0f b6 0a             	movzx  ecx,BYTE PTR [edx]
-960-     c67:	8b 00                	mov    eax,DWORD PTR [eax]
-961-     c69:	89 44 11 01          	mov    DWORD PTR [ecx+edx*1+0x1],eax
-962-     c6d:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
-963-     c71:	8b 40 04             	mov    eax,DWORD PTR [eax+0x4]
-964-     c74:	89 44 11 05          	mov    DWORD PTR [ecx+edx*1+0x5],eax
-965-     c78:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
-966-     c7c:	8b 40 08             	mov    eax,DWORD PTR [eax+0x8]
-967-     c7f:	83 64 11 0d 00       	and    DWORD PTR [ecx+edx*1+0xd],0x0
-968-     c84:	89 44 11 09          	mov    DWORD PTR [ecx+edx*1+0x9],eax
-969-     c88:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
-970-     c8c:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
-971-     c90:	0f b6 00             	movzx  eax,BYTE PTR [eax]
-972-     c93:	83 c0 11             	add    eax,0x11
-973-     c96:	89 84 24 f6 01 00 00 	mov    DWORD PTR [esp+0x1f6],eax
-974-     c9d:	83 f9 01             	cmp    ecx,0x1
-975-     ca0:	75 0b                	jne    0xcad
-976-     ca2:	8d 4c 24 40          	lea    ecx,[esp+0x40]
-977-     ca6:	e8 30 34 00 00       	call   0x40db
-978-     cab:	eb 57                	jmp    0xd04
-979-     cad:	83 f9 02             	cmp    ecx,0x2
-980-     cb0:	75 56                	jne    0xd08
-981-     cb2:	f6 c3 01             	test   bl,0x1
-982-     cb5:	74 09                	je     0xcc0
-983-     cb7:	8d 4c 24 40          	lea    ecx,[esp+0x40]
-984-     cbb:	e8 1b 34 00 00       	call   0x40db
-985-     cc0:	f6 c3 02             	test   bl,0x2
-986-     cc3:	74 0c                	je     0xcd1
-987-     cc5:	8d 8c 24 70 02 00 00 	lea    ecx,[esp+0x270]
-988-     ccc:	e8 f7 5d 00 00       	call   0x6ac8
-989-     cd1:	f6 c3 04             	test   bl,0x4
-990-     cd4:	74 0c                	je     0xce2
-991-     cd6:	8d 8c 24 e0 02 00 00 	lea    ecx,[esp+0x2e0]
-992-     cdd:	e8 66 60 00 00       	call   0x6d48
-993-     ce2:	f6 c3 08             	test   bl,0x8
-994-     ce5:	74 0c                	je     0xcf3
-995-     ce7:	8d 8c 24 b0 03 00 00 	lea    ecx,[esp+0x3b0]
-996-     cee:	e8 4b 9a 00 00       	call   0xa73e
-997-     cf3:	f6 c3 10             	test   bl,0x10
-998-     cf6:	74 0c                	je     0xd04
-999-     cf8:	8d 8c 24 00 02 00 00 	lea    ecx,[esp+0x200]
-1000-     cff:	e8 08 61 00 00       	call   0x6e0c
-1001-     d04:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
-1002-     d08:	85 ed                	test   ebp,ebp
-1003-     d0a:	0f 85 8e 00 00 00    	jne    0xd9e
-1004-     d10:	83 f9 01             	cmp    ecx,0x1
-1005-     d13:	75 12                	jne    0xd27
-1006-     d15:	57                   	push   edi
-1007-     d16:	8b d6                	mov    edx,esi
-1008-     d18:	8d 4c 24 44          	lea    ecx,[esp+0x44]
-1009-     d1c:	e8 e5 33 00 00       	call   0x4106
-1010-     d21:	59                   	pop    ecx
-1011-     d22:	e9 50 01 00 00       	jmp    0xe77
-1012-     d27:	83 f9 02             	cmp    ecx,0x2
-1013-     d2a:	0f 85 3e 01 00 00    	jne    0xe6e
-1014-     d30:	84 d9                	test   cl,bl
-1015-     d32:	74 10                	je     0xd44
+========== PcdRecoveryPei ==========
 
-========== tcg: GUID call sites ==========
-286-     4a5:	83 c4 0c             	add    esp,0xc
-287-     4a8:	85 c0                	test   eax,eax
-288-     4aa:	0f 88 de 01 00 00    	js     0x68e
-289-     4b0:	8b 03                	mov    eax,DWORD PTR [ebx]
-290-     4b2:	8d 4c 24 14          	lea    ecx,[esp+0x14]
-291-     4b6:	51                   	push   ecx
-292-     4b7:	68 00 10 00 00       	push   0x1000
-293-     4bc:	53                   	push   ebx
-294-     4bd:	ff 50 4c             	call   DWORD PTR [eax+0x4c]
-295-     4c0:	8b f8                	mov    edi,eax
-296-     4c2:	83 c4 0c             	add    esp,0xc
-297-     4c5:	85 ff                	test   edi,edi
-298-     4c7:	0f 88 c1 01 00 00    	js     0x68e
-299-     4cd:	8b 06                	mov    eax,DWORD PTR [esi]
-300-     4cf:	33 ed                	xor    ebp,ebp
-301-     4d1:	89 44 24 28          	mov    DWORD PTR [esp+0x28],eax
-302-     4d5:	89 6c 24 18          	mov    DWORD PTR [esp+0x18],ebp
-303-     4d9:	85 c0                	test   eax,eax
-304-     4db:	0f 84 7e 01 00 00    	je     0x65f
-305-     4e1:	83 c6 0c             	add    esi,0xc
-306-     4e4:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-307-     4e8:	83 20 00             	and    DWORD PTR [eax],0x0
-308-     4eb:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-309-     4ef:	c7 40 04 08 00 00 80 	mov    DWORD PTR [eax+0x4],0x80000008
-310-     4f6:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
-311-     4fa:	c7 40 1c 10 00 00 00 	mov    DWORD PTR [eax+0x1c],0x10
-312-     501:	8b 4c 24 10          	mov    ecx,DWORD PTR [esp+0x10]
-313-     505:	8b 06                	mov    eax,DWORD PTR [esi]
-314-     507:	89 41 20             	mov    DWORD PTR [ecx+0x20],eax
-315-     50a:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
-316-     50d:	89 41 24             	mov    DWORD PTR [ecx+0x24],eax
-317-     510:	8b 4c 24 10          	mov    ecx,DWORD PTR [esp+0x10]
-318-     514:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
-319-     517:	89 41 28             	mov    DWORD PTR [ecx+0x28],eax
-320-     51a:	83 61 2c 00          	and    DWORD PTR [ecx+0x2c],0x0
-321:     51e:	b9 80 7b 00 00       	mov    ecx,0x7b80
-322-     523:	e8 67 07 00 00       	call   0xc8f
-323-     528:	85 c0                	test   eax,eax
-324-     52a:	74 23                	je     0x54f
-325-     52c:	8b 3e                	mov    edi,DWORD PTR [esi]
-326-     52e:	39 78 18             	cmp    DWORD PTR [eax+0x18],edi
-327-     531:	75 08                	jne    0x53b
-328-     533:	8b 48 24             	mov    ecx,DWORD PTR [eax+0x24]
-329-     536:	3b 4e 08             	cmp    ecx,DWORD PTR [esi+0x8]
-330-     539:	74 39                	je     0x574
-331-     53b:	0f b7 50 02          	movzx  edx,WORD PTR [eax+0x2]
-332:     53f:	b9 80 7b 00 00       	mov    ecx,0x7b80
-333-     544:	03 d0                	add    edx,eax
-334-     546:	e8 18 07 00 00       	call   0xc63
-335-     54b:	85 c0                	test   eax,eax
-336-     54d:	75 df                	jne    0x52e
-337-     54f:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
-338-     552:	8b 16                	mov    edx,DWORD PTR [esi]
-339-     554:	8b 7e 08             	mov    edi,DWORD PTR [esi+0x8]
-340-     557:	89 44 24 20          	mov    DWORD PTR [esp+0x20],eax
-341-     55b:	33 c0                	xor    eax,eax
-342-     55d:	40                   	inc    eax
-343-     55e:	8d 4c 24 44          	lea    ecx,[esp+0x44]
-344-     562:	e8 2b 1b 00 00       	call   0x2092
-345-     567:	85 c0                	test   eax,eax
-346-     569:	75 17                	jne    0x582
-347-     56b:	57                   	push   edi
-348-     56c:	e8 4c 1b 00 00       	call   0x20bd
-349-     571:	59                   	pop    ecx
-350-     572:	eb 60                	jmp    0x5d4
-351-     574:	8b 50 20             	mov    edx,DWORD PTR [eax+0x20]
-352-     577:	8b f9                	mov    edi,ecx
-353-     579:	83 64 24 20 00       	and    DWORD PTR [esp+0x20],0x0
-354-     57e:	33 c0                	xor    eax,eax
-355-     580:	eb dc                	jmp    0x55e
-356-     582:	8b 7e 08             	mov    edi,DWORD PTR [esi+0x8]
-357-     585:	8b 06                	mov    eax,DWORD PTR [esi]
-358-     587:	89 44 24 1c          	mov    DWORD PTR [esp+0x1c],eax
-359-     58b:	85 ff                	test   edi,edi
-360-     58d:	74 45                	je     0x5d4
-361-     58f:	b9 00 10 00 00       	mov    ecx,0x1000
-362-     594:	8b e9                	mov    ebp,ecx
-363-     596:	3b f9                	cmp    edi,ecx
-364-     598:	77 02                	ja     0x59c
-365-     59a:	8b ef                	mov    ebp,edi
-366-     59c:	8b 54 24 14          	mov    edx,DWORD PTR [esp+0x14]
-367-     5a0:	51                   	push   ecx
-368-     5a1:	55                   	push   ebp
-369-     5a2:	8b c8                	mov    ecx,eax
-370-     5a4:	e8 e9 22 00 00       	call   0x2892
-371-     5a9:	59                   	pop    ecx
-372-     5aa:	59                   	pop    ecx
-373-     5ab:	84 c0                	test   al,al
-374-     5ad:	0f 84 e6 00 00 00    	je     0x699
-375-     5b3:	8b 54 24 14          	mov    edx,DWORD PTR [esp+0x14]
-376-     5b7:	8d 4c 24 44          	lea    ecx,[esp+0x44]
-377-     5bb:	55                   	push   ebp
-378-     5bc:	e8 fc 1a 00 00       	call   0x20bd
-379-     5c1:	8b 44 24 20          	mov    eax,DWORD PTR [esp+0x20]
-380-     5c5:	03 c5                	add    eax,ebp
-381-     5c7:	89 44 24 20          	mov    DWORD PTR [esp+0x20],eax
-382-     5cb:	59                   	pop    ecx
-383-     5cc:	2b fd                	sub    edi,ebp
-384-     5ce:	75 bf                	jne    0x58f
-385-     5d0:	8b 6c 24 18          	mov    ebp,DWORD PTR [esp+0x18]
-386-     5d4:	8d 54 24 44          	lea    edx,[esp+0x44]
-387-     5d8:	8d 4c 24 30          	lea    ecx,[esp+0x30]
-388-     5dc:	e8 6e 1b 00 00       	call   0x214f
-389-     5e1:	8b 0b                	mov    ecx,DWORD PTR [ebx]
-390-     5e3:	8d 44 24 30          	lea    eax,[esp+0x30]
-391-     5e7:	6a 14                	push   0x14
-392-     5e9:	50                   	push   eax
-393-     5ea:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
-394-     5ee:	83 c0 08             	add    eax,0x8
-395-     5f1:	50                   	push   eax
-396-     5f2:	ff 51 50             	call   DWORD PTR [ecx+0x50]
-397-     5f5:	8b 84 24 b4 00 00 00 	mov    eax,DWORD PTR [esp+0xb4]
-398-     5fc:	83 c4 0c             	add    esp,0xc
-399-     5ff:	53                   	push   ebx
-400-     600:	50                   	push   eax
-401-     601:	ff 10                	call   DWORD PTR [eax]
-402-     603:	59                   	pop    ecx
-403-     604:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
-404-     608:	8b d3                	mov    edx,ebx
-405-     60a:	8d 41 08             	lea    eax,[ecx+0x8]
-406-     60d:	50                   	push   eax
-407-     60e:	ff 31                	push   DWORD PTR [ecx]
-408-     610:	8b 8c 24 b8 00 00 00 	mov    ecx,DWORD PTR [esp+0xb8]
-409-     617:	e8 b8 fd ff ff       	call   0x3d4
-410-     61c:	83 c4 0c             	add    esp,0xc
-411-     61f:	8b f8                	mov    edi,eax
-412-     621:	8b 84 24 a8 00 00 00 	mov    eax,DWORD PTR [esp+0xa8]
-413-     628:	53                   	push   ebx
-414-     629:	50                   	push   eax
-415-     62a:	ff 50 04             	call   DWORD PTR [eax+0x4]
-416-     62d:	59                   	pop    ecx
-417-     62e:	59                   	pop    ecx
-418-     62f:	85 ff                	test   edi,edi
-419-     631:	78 59                	js     0x68c
-420-     633:	8d 44 24 2c          	lea    eax,[esp+0x2c]
-421-     637:	50                   	push   eax
-422-     638:	ff 74 24 14          	push   DWORD PTR [esp+0x14]
+========== FspsWrapperPeim ==========
+
+========== FspWrapperPeim ==========
+
+========== CpuPei ==========
 
 
 
-for kind in tpm tcg; do
-  OBJ=$(find "/tmp/relocation-pei-te/$kind/objects" \
-    -mindepth 1 -maxdepth 1 -type d -print -quit)
 
-  echo
-  echo "========== $kind: HOB creation candidates =========="
 
-  grep -in -E \
-    'call.*(0x)?(.*)|CreateHob|BuildGuidHob' \
-    "$OBJ/disassembly.asm" |
-  grep -E 'CreateHob|BuildGuidHob|0x34|0x7[0-9a-f]{3}|0xd[0-9a-f]{3}'
+BASE="/home/u/code/FW_DUMP/UEFIExtract"
+OUT="/tmp/relocation-pei-scan-2026-12-30"
+mkdir -p "$OUT"
+
+for name in PcdRecoveryPei FspsWrapperPeim FspWrapperPeim CpuPei; do
+    echo
+    echo "========== $name =========="
+
+    mapfile -t files < <(
+        find "$BASE" -type f \
+          -path "*/[0-9]* $name/1 TE image section/body.bin" |
+        sort
+    )
+
+    for i in "${!files[@]}"; do
+        src="${files[$i]}"
+        dest="$OUT/$name-$i"
+
+        echo "--- $src"
+        sha256sum "$src"
+
+        mkdir -p "$dest"
+        python3 FW_DUMP/tools/export_firmware.py \
+          --root "$(dirname "$src")" \
+          --out "$dest"
+
+        find "$dest/objects" -name metadata.json \
+          -exec sh -c 'echo "### $1"; cat "$1"' _ {} \;
+    done
 done
 
-========== tpm: HOB creation candidates ==========
-1949:    1788:	ff 50 34             	call   DWORD PTR [eax+0x34]
-2452:    1c9f:	ff 51 34             	call   DWORD PTR [ecx+0x34]
-2892:    20e9:	ff 51 34             	call   DWORD PTR [ecx+0x34]
-9469:    6c30:	e8 57 67 00 00       	call   0xd38c
-9474:    6c3f:	e8 48 67 00 00       	call   0xd38c
-17465:    cbd8:	e8 2c 05 00 00       	call   0xd109
-17608:    cda1:	e8 5d 05 00 00       	call   0xd303
-17768:    cf85:	e8 79 03 00 00       	call   0xd303
-18018:    d26b:	e8 99 fe ff ff       	call   0xd109
-18097:    d348:	e8 10 00 00 00       	call   0xd35d
+========== PcdRecoveryPei ==========
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/19 PcdRecoveryPei/1 TE image section/body.bin
+542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7  /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/19 PcdRecoveryPei/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/PcdRecoveryPei-0
+### /tmp/relocation-pei-scan-2026-12-30/PcdRecoveryPei-0/objects/542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7/metadata.json
+{
+  "sha256": "542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7",
+  "size": 960,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 637,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 555,
+        "virtual_address": 544,
+        "raw_size": 576,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 188,
+        "virtual_address": 1120,
+        "raw_size": 192,
+        "raw_pointer": 1120,
+        "file_offset": 736,
+        "valid": true,
+        "disassembly_address": 1120
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 28,
+        "virtual_address": 1312,
+        "raw_size": 32,
+        "raw_pointer": 1312,
+        "file_offset": 928,
+        "valid": true,
+        "disassembly_address": 1312
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/19 PcdRecoveryPei/1 TE image section/body.bin
+542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7  /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/19 PcdRecoveryPei/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/PcdRecoveryPei-1
+### /tmp/relocation-pei-scan-2026-12-30/PcdRecoveryPei-1/objects/542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7/metadata.json
+{
+  "sha256": "542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7",
+  "size": 960,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 637,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 555,
+        "virtual_address": 544,
+        "raw_size": 576,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 188,
+        "virtual_address": 1120,
+        "raw_size": 192,
+        "raw_pointer": 1120,
+        "file_offset": 736,
+        "valid": true,
+        "disassembly_address": 1120
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 28,
+        "virtual_address": 1312,
+        "raw_size": 32,
+        "raw_pointer": 1312,
+        "file_offset": 928,
+        "valid": true,
+        "disassembly_address": 1312
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
 
-========== tcg: HOB creation candidates ==========
-443:     67a:	e8 b3 2d 00 00       	call   0x3432
-584:     7f2:	ff 51 34             	call   DWORD PTR [ecx+0x34]
-899:     b19:	ff 50 34             	call   DWORD PTR [eax+0x34]
-928:     b68:	ff 50 34             	call   DWORD PTR [eax+0x34]
-1076:     cc4:	ff 51 34             	call   DWORD PTR [ecx+0x34]
-1205:     df3:	e8 ad 26 00 00       	call   0x34a5
-2717:    207f:	e8 bc e2 ff ff       	call   0x340
-2859:    21e7:	e8 54 e1 ff ff       	call   0x340
-2863:    21f0:	e8 4b e1 ff ff       	call   0x340
-2867:    21f9:	e8 42 e1 ff ff       	call   0x340
-2872:    2206:	e8 35 e1 ff ff       	call   0x340
-2886:    2226:	e8 07 12 00 00       	call   0x3432
-3332:    26ac:	e8 8f dc ff ff       	call   0x340
-4005:    2d7d:	e8 0c 07 00 00       	call   0x348e
-4254:    3007:	e8 da 04 00 00       	call   0x34e6
-4308:    309e:	e8 43 04 00 00       	call   0x34e6
-4460:    326c:	e8 75 02 00 00       	call   0x34e6
-4762:    357b:	e8 c0 cd ff ff       	call   0x340
-8469:    5ec4:	e8 67 1b 00 00       	call   0x7a30
-8474:    5ed3:	e8 58 1b 00 00       	call   0x7a30
-8569:    5fe3:	e8 63 12 00 00       	call   0x724b
-8799:    624a:	e8 fc 0f 00 00       	call   0x724b
-9091:    671a:	e8 ff 0a 00 00       	call   0x721e
-9269:    69cb:	e8 7b 08 00 00       	call   0x724b
-9330:    6aa4:	e8 75 07 00 00       	call   0x721e
-9438:    6bc7:	e8 64 0a 00 00       	call   0x7630
-9577:    6d54:	e8 e7 95 ff ff       	call   0x340
-9595:    6d85:	e8 a6 08 00 00       	call   0x7630
-9708:    6ea7:	e8 94 94 ff ff       	call   0x340
-9733:    6eed:	e8 4e 94 ff ff       	call   0x340
-9792:    6f90:	e8 ab 93 ff ff       	call   0x340
-10003:    7235:	e8 40 fe ff ff       	call   0x707a
-10006:    723d:	e8 2c 05 00 00       	call   0x776e
-10149:    7406:	e8 9e 05 00 00       	call   0x79a9
-10194:    748b:	e8 1e fe ff ff       	call   0x72ae
-10309:    75ea:	e8 ba 03 00 00       	call   0x79a9
-10559:    78d0:	e8 99 fe ff ff       	call   0x776e
-10649:    79bd:	e8 a6 ff ff ff       	call   0x7968
-10666:    79ee:	e8 10 00 00 00       	call   0x7a03
+========== FspsWrapperPeim ==========
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/1 TE image section/body.bin
+8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368  /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/FspsWrapperPeim-0
+### /tmp/relocation-pei-scan-2026-12-30/FspsWrapperPeim-0/objects/8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368/metadata.json
+{
+  "sha256": "8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368",
+  "size": 2688,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 1014,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 2073,
+        "virtual_address": 544,
+        "raw_size": 2080,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 364,
+        "virtual_address": 2624,
+        "raw_size": 384,
+        "raw_pointer": 2624,
+        "file_offset": 2240,
+        "valid": true,
+        "disassembly_address": 2624
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 56,
+        "virtual_address": 3008,
+        "raw_size": 64,
+        "raw_pointer": 3008,
+        "file_offset": 2624,
+        "valid": true,
+        "disassembly_address": 3008
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/1 TE image section/body.bin
+8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368  /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/FspsWrapperPeim-1
+### /tmp/relocation-pei-scan-2026-12-30/FspsWrapperPeim-1/objects/8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368/metadata.json
+{
+  "sha256": "8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368",
+  "size": 2688,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 1014,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 2073,
+        "virtual_address": 544,
+        "raw_size": 2080,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 364,
+        "virtual_address": 2624,
+        "raw_size": 384,
+        "raw_pointer": 2624,
+        "file_offset": 2240,
+        "valid": true,
+        "disassembly_address": 2624
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 56,
+        "virtual_address": 3008,
+        "raw_size": 64,
+        "raw_pointer": 3008,
+        "file_offset": 2624,
+        "valid": true,
+        "disassembly_address": 3008
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
+
+========== FspWrapperPeim ==========
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/1 TE image section/body.bin
+ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c  /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/FspWrapperPeim-0
+### /tmp/relocation-pei-scan-2026-12-30/FspWrapperPeim-0/objects/ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c/metadata.json
+{
+  "sha256": "ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c",
+  "size": 14208,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 853,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 13461,
+        "virtual_address": 544,
+        "raw_size": 13472,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 460,
+        "virtual_address": 14016,
+        "raw_size": 480,
+        "raw_pointer": 14016,
+        "file_offset": 13632,
+        "valid": true,
+        "disassembly_address": 14016
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 96,
+        "virtual_address": 14496,
+        "raw_size": 96,
+        "raw_pointer": 14496,
+        "file_offset": 14112,
+        "valid": true,
+        "disassembly_address": 14496
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/1 TE image section/body.bin
+ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c  /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/11 FspWrapperPeim/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/FspWrapperPeim-1
+### /tmp/relocation-pei-scan-2026-12-30/FspWrapperPeim-1/objects/ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c/metadata.json
+{
+  "sha256": "ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c",
+  "size": 14208,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 853,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 13461,
+        "virtual_address": 544,
+        "raw_size": 13472,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 460,
+        "virtual_address": 14016,
+        "raw_size": 480,
+        "raw_pointer": 14016,
+        "file_offset": 13632,
+        "valid": true,
+        "disassembly_address": 14016
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 96,
+        "virtual_address": 14496,
+        "raw_size": 96,
+        "raw_pointer": 14496,
+        "file_offset": 14112,
+        "valid": true,
+        "disassembly_address": 14496
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
+
+========== CpuPei ==========
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/12 CpuPei/1 TE image section/body.bin
+37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0  /home/u/code/FW_DUMP/UEFIExtract/FV/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/12 CpuPei/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/CpuPei-0
+### /tmp/relocation-pei-scan-2026-12-30/CpuPei-0/objects/37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0/metadata.json
+{
+  "sha256": "37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0",
+  "size": 1440,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 853,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 1047,
+        "virtual_address": 544,
+        "raw_size": 1056,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 172,
+        "virtual_address": 1600,
+        "raw_size": 192,
+        "raw_pointer": 1600,
+        "file_offset": 1216,
+        "valid": true,
+        "disassembly_address": 1600
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 20,
+        "virtual_address": 1792,
+        "raw_size": 32,
+        "raw_pointer": 1792,
+        "file_offset": 1408,
+        "valid": true,
+        "disassembly_address": 1792
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}
+--- /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/12 CpuPei/1 TE image section/body.bin
+37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0  /home/u/code/FW_DUMP/UEFIExtract/FV/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/12 CpuPei/1 TE image section/body.bin
+{
+  "TE": 1,
+  "status_ok": 1,
+  "other": 2
+}
+Archive: /tmp/relocation-pei-scan-2026-12-30/CpuPei-1
+### /tmp/relocation-pei-scan-2026-12-30/CpuPei-1/objects/37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0/metadata.json
+{
+  "sha256": "37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0",
+  "size": 1440,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 424,
+    "adjustment": 384,
+    "entry_point": 853,
+    "base_of_code": 544,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 1047,
+        "virtual_address": 544,
+        "raw_size": 1056,
+        "raw_pointer": 544,
+        "file_offset": 160,
+        "valid": true,
+        "disassembly_address": 544
+      },
+      {
+        "name": ".data",
+        "virtual_size": 172,
+        "virtual_address": 1600,
+        "raw_size": 192,
+        "raw_pointer": 1600,
+        "file_offset": 1216,
+        "valid": true,
+        "disassembly_address": 1600
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 20,
+        "virtual_address": 1792,
+        "raw_size": 32,
+        "raw_pointer": 1792,
+        "file_offset": 1408,
+        "valid": true,
+        "disassembly_address": 1792
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}

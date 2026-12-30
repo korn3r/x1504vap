@@ -2528,3 +2528,15 @@ Relevant module-specific observations:
 - `PcdPeim` executable image has no candidate in this scan; prior `69D13BF0` occurrences were in raw-section data, not its executable image.
 
 Current result: provider for each of the three PPI selectors remains **Unknown**. Next step should be targeted callsite validation and coverage of indirect/wrapper-based `InstallPpi` calls or dynamically constructed descriptors, not simply expanding raw GUID grep.
+
+
+### Wrapper-aware InstallPpi follow-up: SiInitPreMemFsp (2026-12-30)
+
+The first-pass InstallPpi scanner sees the indirect service-slot call inside a helper, but cannot associate the helper's direct callers with their descriptor arguments. In `SiInitPreMemFsp` main TE image SHA `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`:
+
+- Function `0xFFB4876B` is a confirmed IA32 InstallPpi wrapper: it executes `SIDT`, recovers the PEI Services pointer, then calls `[PEI Services +0x18]` at `0xFFB48789`.
+- The known C133 publisher at `0xFFB39CF3` calls this wrapper after constructing descriptor `{Flags=0x80000010, Guid=0xFFBCE290, Interface=ESI}` at `0xFFB39CE2–0xFFB39CF0`.
+- Other direct callers pass static descriptor addresses including `0xFFBCE8DC`, `0xFFBCE8D0`, `0xFFBCE8C4`, `0xFFBCE8B8`, `0xFFBD4028`, `0xFFBCEA64`, `0xFFBD0740`, `0xFFBD066C`, `0xFFBD0660`, `0xFFBD0684`, `0xFFBD0758`, `0xFFBD0884`, and `0xFFBD0890`; additional callers construct descriptors dynamically on stack/heap (e.g. `0xFFB537A9–0xFFB537B9`). These are candidate PPI publications requiring descriptor GUID/interface decoding and control-flow validation.
+- Target GUID `455702CE-4ADB-45D9-8B27-F7B0D9798AE0` is at VA `0xFFBCE4D0`. Its inspected uses are HOB-related: passed to helper `0xFFB430C8` at `0xFFB397E7`, `0xFFB3D30D`, and `0xFFB52B6A`; copied into a newly allocated HOB header at `0xFFB3D37E–0xFFB3D398` after helper `0xFFB4885F` (CreateHob) at `0xFFB3D37E. No inspected call passes this GUID address as an InstallPpi descriptor GUID. This strongly supports treating its observed role in this module as a GUID HOB, not as the PPI provider sought by PlatformInitPostMem.
+
+Added `touchpad/tools/scan-pei-installppi-wrapper-callers.py` (commit `a98981ed30494bd6040199725f1dfc58124c35bb`). It finds IA32/X64 functions that combine SIDT-based service-table recovery with the InstallPpi slot call and lists direct callers plus nearby argument context. It is a targeted triage scanner, not exhaustive: wrappers without SIDT, indirect wrapper calls, and dynamic descriptor construction still need manual/data-flow review.

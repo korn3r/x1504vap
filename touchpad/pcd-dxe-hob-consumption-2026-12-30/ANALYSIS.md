@@ -738,3 +738,116 @@ objdump -d -Mintel --start-address=0x1118 --stop-address=0x134b "$F"
 ```
 
 Do not assign a VPD or other symbolic name to this HOB until a producer, matching protocol/header, or authoritative GUID definition is found.
+
+
+## Follow-up: PlatformInitPostMem produces the FCA74E70 GUID Extension HOB
+
+Date: 2026-12-30
+
+The matching producer was located in the `PlatformInitPostMem` TE image in the BB-after-memory firmware volume.
+
+### Image identity and TE address translation
+
+- Extraction path: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin`
+- SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`
+- TE header: machine `0x014C`, 3 sections, stripped size `0x1C8`, entry point RVA `0x440`, image base `0`.
+- TE offset adjustment: `StrippedSize - sizeof(EFI_TE_IMAGE_HEADER) = 0x1C8 - 0x28 = 0x1A0`.
+- The GUID is at file offset `0x160F0`, which maps to RVA `0x16290` in `.data`.
+- UTF-16 strings immediately following it are `Setup` at RVA `0x162A0`, `SaSetup` at `0x162AC`, and `PchSetup` at `0x162BC`.
+
+### 1. CreateHob call in helper 0x6EF
+
+At `0x2860–0x2881`, function `0x2860` prepares a GUID HOB:
+
+```asm
+2867: mov edx,0xd0
+286d: push eax                 ; OUT HOB pointer storage
+286e: call 0x6ef
+...
+2876: mov esi,0x16290           ; FCA74E70 GUID RVA
+287b: lea edi,[edi+0x8]
+287e: movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+287f: movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+2880: movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+2881: movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+```
+
+The helper at `0x6EF` obtains the PEI Services table pointer using the image's SIDT-based service-pointer retrieval sequence. It then invokes the function pointer at PEI Services table offset `+0x34`, passing arguments in this order:
+
+1. PEI Services pointer-to-pointer (`This`).
+2. HOB type `4` (`EFI_HOB_TYPE_GUID_EXTENSION`).
+3. HOB length `0xD0`.
+4. Output HOB pointer storage.
+
+In the PI PEI Services table layout, slot `+0x34` is `CreateHob`. The caller then writes the 16-byte GUID at HOB offset `+0x08`, exactly where `EFI_HOB_GUID_TYPE.Name` resides.
+
+This is direct static evidence that function `0x2860` creates a GUID Extension HOB with GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33` and total HOB length `0xD0`.
+
+### 2. Producer payload fields match the PcdDxe consumer
+
+Function `0x2860` populates the newly created HOB. Relevant assignments include:
+
+| HOB offset | Producer operation | Observation |
+|---:|---|---|
+| `+0x08..+0x17` | Four DWORD copies from RVA `0x16290` | GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33` |
+| `+0x18` | WORD from helper method `[Interface+0x08]`, selector `0x2A` | 16-bit field |
+| `+0x1C` | DWORD from helper method `[Interface+0x0C]`, selector `0x54` | 32-bit field |
+| `+0x20` | DWORD from helper method `[Interface+0x0C]`, selector `0x4F` | 32-bit field |
+| `+0x28..+0x2F` | QWORD result for selector `0x180` | 64-bit field |
+| `+0x30..+0x37` | QWORD result for selector `0x181` | 64-bit field |
+| `+0x38..+0x3F` | QWORD result for selector `0x184` | 64-bit field |
+| `+0x40..+0x47` | QWORD result for selector `0x185` | 64-bit field |
+| `+0x48` | Literal DWORD `2` | Explicit producer value |
+| `+0x4C` | DWORD result for selector `0x182` | 32-bit field |
+| `+0x50` | DWORD result for selector `0x183` | 32-bit field |
+| `+0x54` | DWORD result for selector `0x186` | 32-bit field |
+| `+0x58` | DWORD result for selector `0x187` | 32-bit field |
+| `+0x5C` | BYTE result for selector `0x17F` | 8-bit field |
+| `+0x5D` | BYTE result for selector `0x62` | 8-bit field |
+| `+0x60..+0x67` | QWORD return from helper `0xB1E9` | 64-bit field; symbolic meaning not yet identified |
+| `+0x68` | DWORD result from helper `0xB1CD` | 32-bit field |
+
+The critical cross-image correlation is exact:
+
+- PcdDxe callback `0x253C` searches for this GUID, checks DWORD `[Hob+0x48] >= 2`, and copies QWORD `[Hob+0x60]` into global `0x2840`.
+- PlatformInitPostMem producer `0x2860` writes literal DWORD `2` at `Hob+0x48`.
+- The same producer writes a QWORD returned by helper `0xB1E9` at `Hob+0x60`.
+- PcdDxe accessor `0x1118`, at `0x12FD–0x1308`, adds global `0x2840` to a 32-bit PCD entry/table value to resolve a data address.
+
+This establishes the static producer-to-consumer chain:
+
+`PlatformInitPostMem CreateHob(FCA74E70..., 0xD0)` -> payload fields `+0x48 = 2`, `+0x60 = helper_0xB1E9()` -> PcdDxe callback `0x253C` -> global `0x2840` -> PCD data-address resolution in `0x1118`.
+
+### 3. Correction: Setup variable GUIDs are separate
+
+The earlier observation that the FCA74E70 GUID is adjacent to the strings `Setup`, `SaSetup`, and `PchSetup` does not mean it is their VendorGuid.
+
+The inspected GetVariable-shaped calls pass different GUID addresses alongside those names:
+
+- Function `0x2050`: name RVA `0x162A0` (`Setup`), GUID argument RVA `0x132C0`.
+- Function `0x22C8`: name RVA `0x162AC` (`SaSetup`), GUID argument RVA `0x13550`.
+- Function `0x3485`: name RVA `0x162BC` (`PchSetup`), GUID argument RVA `0x13530`.
+
+These call sites use an interface pointer as the first argument and pass variable name, GUID, attributes pointer, data-size pointer, and data buffer, matching a variable-protocol `GetVariable`-style method signature. The exact protocol identity and the three GUID values still need decoding.
+
+The FCA74E70 GUID is separately copied into the GUID field of the `0xD0)-byte HOB created by function `0x2860`. Do not describe it as the VendorGuid for the three Setup variables.
+
+### Evidence classification update
+
+- **Confirmed (static):** PlatformInitPostMem image SHA-256 is `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`.
+- **Confirmed (static):** TE file offset `0x160F0` maps to RVA `0x16290`; that address contains GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`.
+- **Confirmed (static, PEI Services ABI + call arguments):** helper `0x6EF` invokes PEI Services slot `+0x34` with HOB type `4` and length `0xD0`, consistent with `CreateHob`.
+- **Confirmed (static):** function `0x2860` writes the FCA74E70 GUID at the returned HOB pointer plus `0x08`.
+- **Confirmed (cross-image static dataflow):** producer field `+0x48 = 2` satisfies PcdDxe callback's `>= 2) gate; producer QWORD at `+0x60) is the source of the value PcdDxe copies into `0x2840).
+- **Confirmed (static):** PcdDxe subsequently uses `0x2840` as a base in PCD data-address resolution at `0x1301`.
+- **Confirmed correction:** FCA74E70 is the GUID of this HOB, not the VendorGuid passed in the inspected `Setup`/`SaSetup`/`PchSetup` variable-read calls.
+- **Inferred:** helper `0xB1E9` supplies the HOB's PCD data-region base or related base pointer, based on the exact consumer dataflow. Its symbolic identity remains unknown.
+- **Unknown:** runtime success of CreateHob, callback delivery, HOB presence in the actual boot, and the runtime value returned by `0xB1E9`.
+- **Unknown:** semantic names for the remaining HOB payload fields and selectors, and symbolic identity of the three Setup-variable GUIDs.
+
+### Next analysis
+
+1. Inspect helper `0xB1E9` and its callees to determine the exact source and semantics of the HOB `+0x60) QWORD.
+2. Identify the protocol/interface used by the selector calls in `0x2860` (methods at offsets `+0x04`, `+0x08`, `+0x0C`, and `+0x10`).
+3. Decode data GUIDs at RVAs `0x132C0`, `0x13550`, and `0x13530`; identify the variable protocol and confirm the Setup variable namespace separately.
+4. Keep runtime callback delivery and successful HOB creation classified as unknown until runtime evidence is obtained.

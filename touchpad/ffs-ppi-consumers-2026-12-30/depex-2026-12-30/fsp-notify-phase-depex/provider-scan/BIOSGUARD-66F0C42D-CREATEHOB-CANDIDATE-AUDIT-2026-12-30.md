@@ -2386,3 +2386,37 @@ Evidence:
 - FspInit disassembly: `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm`, helper 0xDAC, caller 0x703, updater 0x35B9.
 - User-provided raw GUID dump at 0x4820, 0x4B20, and 0x4860.
 - Static protocol lookup and update paths confirmed; provider identity for gSiPolicyPpiGuid, runtime LocatePpi success, and PPI instance identity remain unknown.
+
+
+### Full-tree scan: gSiPolicyPpiGuid and F69ABF86 (2026-12-30)
+
+The uploaded `touchpad/cmd-output.txt` records a full recursive exact-byte scan of extracted `body.bin` files. The script reported 53 unique `(GUID label, SHA-256, offset)` hits for `gSiPolicyPpiGuid` and 10 for `F69ABF86`. These counts include enclosing FV/container copies and section/dependency payloads; they are not counts of independent executable modules.
+
+After filtering the output to standalone PE32/TE section bodies, the relevant exact hits are:
+- `SiInitPreMemFsp` main TE SHA `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`, raw offset `0x9527C`.
+- `SiInitPreMemFsp` backup TE SHA `149cce8cbcd15c01529a2a7b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`, raw offset `0x9527C`.
+- `FspInit` PE32 SHA `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`, raw offset `0x4820`.
+- `SiInitFsp` PE32 SHA `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`, raw offset `0x372F0`.
+- `HeciInit` PE32 SHA `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436`, raw offset `0x2DD0`.
+- `BiosGuardPolicyOverride` TE SHA `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`, raw offset `0xD10`.
+- `PlatformInitPostMem` TE SHA `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`, raw offset `0x13030`.
+
+The exact `F69ABF86-4048-44EF-A8EF-6C7F204AC8DA` standalone section-body hits are in `FspInit` (raw `0x4B20`), `SiInitFsp` (raw `0x37970`), and `PlatformInitPostMem` (raw `0x13450`). `PlatformInitPostMem` also has this GUID in its PEI dependency section at offset `0x45`; this is dependency metadata, not proof of PPI installation. The parent FV copies in the scan are duplicates of nested images.
+
+### SiInitPreMemFsp also consumes gSiPolicyPpiGuid
+
+The main `SiInitPreMemFsp` disassembly contains a callsite at VA `0xFFB3985B`:
+- It pushes GUID pointer `0xFFBCE360`, whose raw TE offset is `0x9527C` and whose GUID is `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670` (`gSiPolicyPpiGuid`).
+- It calls helper `0xFFB48792`.
+- Helper `0xFFB48792` executes `SIDT`, obtains the PEI Services pointer using the local firmware convention, and calls `[PEI Services +0x20]`, i.e. `LocatePpi`.
+- The caller checks the returned status at `0xFFB39871-0xFFB39873` and branches to an alternate path if the status is zero; the exact branch semantics should be described from the full caller context rather than inferred from the GUID occurrence alone.
+- Immediately afterward, at `0xFFB39879-0xFFB39885`, it passes GUID pointer `0xFFBCE290` (C133) to the same LocatePpi helper.
+
+This confirms that `SiInitPreMemFsp` references/locates both gSiPolicyPpiGuid and C133 in the same routine before the later C133 PPI publication at `0xFFB39CB7-0xFFB39CF3`. It does **not** show `SiInitPreMemFsp` installing gSiPolicyPpiGuid. The previously identified InstallPpi descriptor at `0xFFB39CE2-0xFFB39CF3` still installs C133 only.
+
+**Current provider status:** the exact-byte scan identifies multiple consumers/references but no independently confirmed `InstallPpi` provider for `gSiPolicyPpiGuid`. `SiInitPreMemFsp` is now confirmed as another LocatePpi caller, not a proven provider. The provider may be in an image not represented as a standalone `body.bin`, be constructed through another module/interface, or be installed by an earlier FSP/PEI component not yet identified. These are possibilities, not findings.
+
+Evidence:
+- Uploaded scan output: `touchpad/cmd-output.txt` (file SHA-1/content revision as fetched: GitHub blob SHA `77e3ced81caa570798569dc4004d29d26ed7c66c`).
+- `SiInitPreMemFsp` disassembly object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`, callsite `0xFFB3985B`, helper `0xFFB48792`, GUID source `0xFFBCE360`.
+- Static LocatePpi and callsite confirmed; runtime PPI availability and provider identity unknown.

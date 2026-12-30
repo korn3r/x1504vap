@@ -126,3 +126,19 @@ Source files:
 - `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/depex-inspection.txt`
 - `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/11_--_FV_FSP_S.dump-FspNotifyPhasePeim-DEPEX.bin`
 - `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/20_--_FV_FSP_S_BACKUP.dump-FspNotifyPhasePeim-DEPEX.bin`
+
+
+## Correction (2026-12-30): EFI_DXE_IPL_PPI provider resolved
+
+The first DEPEX dependency is now identified and its publisher is confirmed:
+- GUID `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` is `EFI_DXE_IPL_PPI_GUID`.
+- DxeIpl (FV_BB) installs it using descriptor VA `0xFF960BA4`, which points to GUID VA `0xFF960A50` and interface VA `0xFF960B94`.
+- The DxeIpl call at `0xFF95D392` passes that descriptor to its InstallPpi wrapper at `0xFF95E3F7` (PEI Services slot `+0x18`).
+- The interface's first DWORD is entry function pointer `0xFF95D8D1`.
+
+FspNotifyPhasePeim's DEPEX is therefore satisfied only after this architectural PPI is installed (along with the PCD and D570 dependencies). Its zero-state entrypoint branch then Locates the same PPI and ReInstalls it with its own interface at RVA `0x3BA`, strongly matching IntelFsp2Pkg's `WaitForNotify` callback.
+
+Detailed descriptor bytes, code references, source comparison, and revised chain model:
+`../fsp-notify-phase-depex/provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
+
+This resolves the provider identity statically; it does not prove runtime dispatch, successful ReInstallPpi, or invocation of WaitForNotify.

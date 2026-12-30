@@ -193,3 +193,29 @@ The upstream EDK2 PEI Core implementation in `MdeModulePkg/Core/Pei/Ppi/Ppi.c` p
 This supports the interpretation that the D570 descriptor can serve as a GUID-presence marker without a callable interface. It is an upstream implementation cross-check, not proof that this exact PEI Core binary is byte-for-byte identical to current EDK2.
 
 Source: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/Ppi/Ppi.c
+
+
+## 9. Other raw firmware hits: FspInit and SiInitFsp
+
+The firmware-wide raw GUID scan also reports D570 byte hits in two FSP component images. These hits were checked against their archived disassemblies:
+
+### FspInit
+
+- PE32 image SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`
+- Disassembly: `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm`
+- Raw GUID scan hit: image offset `0x4B00`.
+- No direct code reference to `0x4B00` and no direct PPI-service callsite tied to this GUID were identified in the disassembly.
+
+### SiInitFsp
+
+- PE32 image SHA-256: `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`
+- Disassembly: `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm`
+- Raw GUID scan hit: image offset / disassembly address `0x37950`.
+- The bytes at `0x37950` decode to D570. Objdump renders the surrounding bytes as nonsensical instructions, consistent with an embedded data region rather than executable instructions.
+- No direct code reference to address `0x37950` was found.
+- Code references at `0x1C801` and `0x1DFFE` use address `0x37940`, while references at `0xF6B` and `0x1C7C4` use `0x37960`; these are distinct adjacent addresses, not direct references to D570 at `0x37950`. The calls target helper `0x799D`, not a PEI PPI service wrapper.
+- The instructions at `0x20AC1` and `0x20AD7` access global address `0x3D570`. This is a separate address and must not be confused with the D570 GUID at `0x37950`.
+
+### Interpretation
+
+These FSP image hits establish only that the GUID bytes are present in those image bodies. They do **not** establish that FspInit or SiInitFsp installs, locates, or notifies the D570 PPI. The only provider callsite currently confirmed is the runtime descriptor construction and InstallPpi call in PlatformInitPostMem described above.

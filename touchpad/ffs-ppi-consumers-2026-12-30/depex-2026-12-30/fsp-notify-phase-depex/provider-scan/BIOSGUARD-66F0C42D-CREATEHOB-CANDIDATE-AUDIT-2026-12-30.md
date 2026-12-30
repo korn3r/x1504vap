@@ -1917,3 +1917,82 @@ Target lookup GUID: `440AB2E5-A3EA-466F-8496-DFB13B752995`; EFI byte sequence:
 - **Scope limitation:** GitHub code search indexes repository text, not every extracted binary byte sequence. A no-hit result is not evidence that no PEI/FSP image contains or constructs this GUID.
 - **Unknown:** producer module, payload layout, and runtime presence of this HOB.
 - **Next check:** exact scan of all extracted `body.bin` files for the 16 EFI bytes, canonical/UTF-16 text, and each of the four 4-byte EFI-order components. Component-only hits are leads and require disassembly/source-flow validation; they are not GUID matches by themselves.
+
+
+## HOB producer identified: 440AB2E5-A3EA-466F-8496-DFB13B752995 (2026-12-30)
+
+The all-`body.bin` scan was uploaded as `touchpad/440ab2e5-hob-guid-binary-scan-2026-12-30.jsonl`. It contains 26 hit records across 21 distinct SHA-256 values; several records are parent FV/container copies of nested images. Exact EFI bytes:
+`E5 B2 0A 44 EA A3 6F 46 84 96 DF B1 3B 75 29 95`.
+
+### Confirmed producer: SiInitPreMemFsp, main and backup FV_FSP_M
+
+Both firmware variants contain the same GUID-HOB construction and payload initialization.
+
+Main image:
+- TE image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- Disassembly object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+- Producer routine: `0xFFB3A574`.
+- At `0xFFB3A594–0xFFB3A59F`, it passes HOB length `0x82B`, HOB type `0x04`, and an output-pointer local to helper `0xFFB4885F).
+- Helper `0xFFB4885F` obtains the PEI Services pointer and calls PEI Services slot `+0x34` at `0xFFB48883` (CreateHob).
+- After the call, at `0xFFB3A5B3–0xFFB3A5BE`, it copies four DWORDs from GUID source VA `0xFFBCE530` to returned HOB header `+0x08`.
+- The GUID source is in the TE `.data` section. TE section mapping: raw file offset `0x9544C` corresponds to VA `0xFFBCE530`; exact EFI bytes match the target. In the enclosing extracted `body.bin`, the same bytes occur at offset `0x95478` (the additional `0x2C` is the enclosing TE-header representation).
+
+Backup image:
+- TE image SHA-256: `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- Disassembly object: `FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm`.
+- Matching producer routine: `0xFF7EC574).
+- At `0xFF7EC594–0xFF7EC59F`, it passes the same HOB length `0x82B`, type `0x04), and output-pointer local to helper `0xFF7FA85F).
+- Helper `0xFF7FA85F` calls PEI Services slot `+0x34` at `0xFF7FA883` (CreateHob).
+- At `0xFF7EC5B3–0xFF7EC5BE`, it copies four DWORDs from GUID source VA `0xFF880530` to HOB header `+0x08`.
+- TE `.data` raw offset `0x9544C) maps to VA `0xFF880530`; the bytes are the same target EFI GUID.
+
+The producer then initializes the large payload. In both variants, the returned HOB pointer is used for fields including:
+- `+0x7E5`: computed DWORD mask/state;
+- `+0x7E9`: computed DWORD flags/state;
+- `+0x813`: derived from `HOB[+0x7E5] & mask);
+- per-index bytes at `+0x7D8) and `+0x7ED), plus DWORD entries beginning at `+0x81B).
+
+The passed CreateHob length is `0x82B); with the 24-byte GUID-HOB header, the corresponding payload span is `0x813) bytes. Do not assign symbolic meanings to the fields without further evidence.
+
+**Classification:** confirmed static producer in both main and backup `SiInitPreMemFsp` images. The code path checks the returned HOB pointer before populating it. Static disassembly does not establish that the PEIM ran or CreateHob succeeded on a particular boot.
+
+### Cross-stage consumers and update path
+
+#### SiInitFsp (PEI) — confirmed lookup and payload updater
+
+- PE32 image SHA-256: `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`.
+- Target GUID is at RVA `0x37590`.
+- At `0xBD6), `0xD43), and `0xDA2), code passes this GUID address to helper `0xAE7A), the image's GUID-HOB lookup helper.
+- Callsite `0xDA2–0xDD4`: if the HOB is found, it writes byte `(input[+0x20] & 1)` to HOB `+0x7E4), then copies `0x7C0` bytes from the input structure at `input+0x1C` to HOB `+0x18` via helper `0xBC62`.
+- Earlier callsites read HOB `+0x7E9` and `+0x7E5`; the code at `0xDB0–0xDC6` explicitly updates `+0x7E4).
+
+This is a static consumer/updater of the HOB created by `SiInitPreMemFsp`. The update is particularly relevant to `SaLateInitSmm)'s later read of `+0x7E4).
+
+#### SaInitDxe (DXE) — confirmed lookup/reader
+
+- PE32 image SHA-256: `9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72acb11ccd912c`.
+- Target GUID at RVA `0x4600).
+- At `0x1011–0x101D), passes the GUID to helper `0x1CD0); the returned HOB pointer is used by the caller.
+- The caller reads HOB fields including `+0x7F1` and `+0x7E5), and tests individual bits of the latter.
+- This image also contains the separate secondary HOB GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` at RVA `0x46F0); do not conflate the two GUIDs.
+
+#### Setup (DXE) — confirmed HOB lookup/reader
+
+- PE32 image SHA-256: `d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215`.
+- Target GUID at RVA `0x27780).
+- At `0x10B48–0x10B54), passes the GUID to helper `0x1FC90).
+- Helper `0x1FC90` obtains the HOB-list head via `0x1FC60`, walks HOBs until type `0x0004`, and compares the GUID at candidate HOB `+0x08/+0x10` against the supplied 16-byte GUID.
+- The caller reads fields at offsets `+0x7DC` and `+0x7E0`.
+
+#### SaLateInitSmm — callback gate now has an identified upstream source
+
+- `SaLateInitSmm` contains the same GUID at RVA `0x6070), and its HOB lookup helper `0x2AB8` reads byte `HOB+0x7E4`.
+- In init routine `0x1D90), if that byte equals `1`, it registers callback `0x1BE4` through `EFI_SMM_IO_TRAP_DISPATCH2_PROTOCOL` (GUID `58DC368D-7BFA-4E77-ABBC-0E29418DF930`).
+- The newly identified `SiInitFsp` updater writes `HOB+0x7E4 = input[+0x20] & 1`.
+- Therefore the static data flow is: `SiInitPreMemFsp` creates HOB `440AB2E5...` -> `SiInitFsp` copies/updates payload and sets byte `+0x7E4` -> `SaLateInitSmm` reads that byte and conditionally registers the IO Trap callback.
+- **Unknown:** actual runtime HOB creation, the value of the input flag on the user's boot, and whether the callback was registered/executed on that machine.
+
+### Other exact-GUID hits from the binary scan
+
+- `PeiPciePhyFwLoadingInit`, TE SHA `4b3b568b52ecadcb2af68246fe5b073120845bb4af3f1ffc967949104e57fe0b`, has the GUID at data RVA `0x25F0). Function `0xA27) compares all four DWORDs of that constant against a supplied 16-byte object. The inspected path calls an interface method at offset `+0x4C); this establishes a GUID comparison/use, but not a GUID-HOB producer.
+- The remaining scan records include enclosing FV/volume/container copies of nested images; do not count them as independent producers.

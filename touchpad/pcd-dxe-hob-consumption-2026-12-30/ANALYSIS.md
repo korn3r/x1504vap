@@ -170,3 +170,53 @@ Evidence classification update:
 - **Confirmed (static, calling-convention + field-offset correlation):** PcdDxe entrypoint stores RDX as global `0x2870`; RDX is the EFI System Table argument.
 - **Confirmed (static):** the same entrypoint caches Boot Services, Runtime Services, and Image Handle in globals `0x2878`, `0x2888`, and `0x2880`.
 - **Confirmed (static):** the HOB List lookup helper consumes this exact global System Table pointer.
+
+
+## Follow-up: protocol publication through InstallMultipleProtocolInterfaces
+
+The entry/initialization routine at `0x348` makes two indirect calls through `[BootServices + 0x148]`:
+
+- `0x38C: call [rax+0x148]`
+- `0x3C7: call [rax+0x148]`
+
+Under the UEFI Boot Services table layout, offset `0x148` is `InstallMultipleProtocolInterfaces`.
+
+Both calls use the same handle-pointer global `0x2848` and pass two GUID/interface pairs followed by a NULL terminator.
+
+### First publication call (at 0x38C)
+
+| Argument | Value |
+|---|---:|
+| Handle pointer (RCX) | global `0x2848` |
+| Protocol GUID 1 (RDX) | `0x25A0` |
+| Interface 1 (R8) | `0x26F0` |
+| Protocol GUID 2 (R9) | `0x25E0` |
+| Interface 2 (stack arg 5) | `0x2650` |
+| Terminator (stack arg 6) | `NULL` |
+
+### Second publication call (at 0x3C7)
+
+| Argument | Value |
+|---|---:|
+| Handle pointer (RCX) | global `0x2848` |
+| Protocol GUID 1 (RDX) | `0x2640` |
+| Interface 1 (R8) | `0x2800` |
+| Protocol GUID 2 (R9) | `0x25C0` |
+| Interface 2 (stack arg 5) | `0x26E0` |
+| Terminator (stack arg 6) | `NULL` |
+
+The stack setup preceding each call sets `[rsp+0x28]` to zero (the sixth argument) and `[rsp+0x20]` to the second interface pointer (the fifth argument). This matches the variadic GUID/interface-pair list terminated by a NULL GUID pointer.
+
+### Evidence classification
+
+- **Confirmed (static):** two calls use Boot Services slot `+0x148`, corresponding to `InstallMultipleProtocolInterfaces`.
+- **Confirmed (static):** each call supplies two GUID/interface pairs and a NULL terminator.
+- **Confirmed (static):** both calls pass the same handle-pointer storage at global `0x2848`.
+- **Unknown:** identities of GUIDs at `0x25A0`, `0x25E0`, `0x2640`, and `0x25C0`, and semantic layouts of interfaces at `0x26F0`, `0x2650`, `0x2800`, and `0x26E0`.
+- **Unknown:** return-status handling for both publication calls; inspect subsequent instructions and callers before claiming registration success.
+
+The attempted grep command for indirect calls failed because the regular expression was malformed for the local grep implementation; the bounded disassembly itself provides the relevant two call sites.
+
+## Next analysis
+
+Dump GUID/interface data around `0x2580–0x2820`, and inspect helpers `0x2354`, `0x1DEC`, `0x1118`, and `0x1548`. Decode the four protocol GUIDs before assigning protocol names or roles.

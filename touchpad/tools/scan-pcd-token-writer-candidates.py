@@ -9,14 +9,13 @@ import json
 import re
 from pathlib import Path
 
-TOKENS = {"0x67", "0x68", "0xb0"}
 TOKEN_RE = re.compile(
-    r"\\b(?:push|mov)\\s+(?:(?:DWORD|WORD|BYTE) PTR )?"
-    r"(0x(?:67|68|b0))\\b",
+    r"\b(?:push|mov)\s+(?:(?:DWORD|WORD|BYTE) PTR )?"
+    r"(0x(?:67|68|b0))\b",
     re.IGNORECASE,
 )
 CALL_RE = re.compile(
-    r"call\\s+DWORD PTR\\s+\\[[^]]+\\+0x(3c|50|20|34)\\]",
+    r"call\s+DWORD PTR\s+\[[^]]+\+0x(3c|50|20|34)\]",
     re.IGNORECASE,
 )
 METHODS = {

@@ -2540,3 +2540,26 @@ The first-pass InstallPpi scanner sees the indirect service-slot call inside a h
 - Target GUID `455702CE-4ADB-45D9-8B27-F7B0D9798AE0` is at VA `0xFFBCE4D0`. Its inspected uses are HOB-related: passed to helper `0xFFB430C8` at `0xFFB397E7`, `0xFFB3D30D`, and `0xFFB52B6A`; copied into a newly allocated HOB header at `0xFFB3D37E–0xFFB3D398` after helper `0xFFB4885F` (CreateHob) at `0xFFB3D37E. No inspected call passes this GUID address as an InstallPpi descriptor GUID. This strongly supports treating its observed role in this module as a GUID HOB, not as the PPI provider sought by PlatformInitPostMem.
 
 Added `touchpad/tools/scan-pei-installppi-wrapper-callers.py` (commit `a98981ed30494bd6040199725f1dfc58124c35bb`). It finds IA32/X64 functions that combine SIDT-based service-table recovery with the InstallPpi slot call and lists direct callers plus nearby argument context. It is a targeted triage scanner, not exhaustive: wrappers without SIDT, indirect wrapper calls, and dynamic descriptor construction still need manual/data-flow review.
+
+
+### Wrapper-caller inventory result: SiInitPreMemFsp (2026-12-30)
+
+User ran `scan-pei-installppi-wrapper-callers.py` over the 146 unique PEI images. The scanner found 78 SIDT-based InstallPpi wrapper functions across the corpus, with one wrapper row per function and no missing disassemblies. The uploaded/pushed result is:
+- `touchpad/ppi-selector-provider-audit-2026-12-30/installppi-wrapper-callers.jsonl`
+- Git commit: `06544697`
+- Git blob SHA: `ab288a177e834c2d76e6aa29626b805dd77541c9`
+
+The `SiInitPreMemFsp` main TE image (SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`) contains wrapper `0xFFB4876B`; its service-slot call at `0xFFB48789` is the IA32 PEI Services `InstallPpi` slot `+0x18`. The wrapper row lists 18 direct call/jump sites:
+`0xFFB397B2`, `0xFFB397BE`, `0xFFB397CA`, `0xFFB39AE0`, `0xFFB39BFB`, `0xFFB39CF3`, `0xFFB3E910`, `0xFFB4BB89`, `0xFFB4CEB7`, `0xFFB4CF95`, `0xFFB4D5CE`, `0xFFB50F37`, `0xFFB51880`, `0xFFB5291F`, `0xFFB537B9`, `0xFFB56D4F`, `0xFFB56EDD`, and `0xFFB56F0D`.
+
+Static descriptor-pointer candidates passed by these sites include:
+`0xFFBCE8DC`, `0xFFBCE8D0`, `0xFFBCE8C4`, `0xFFBCE8B8`, `0xFFBD4028`, `0xFFBCEA64`, `0xFFBD0740`, `0xFFBD066C`, `0xFFBD0660`, `0xFFBD0684`, `0xFFBD0758`, `0xFFBD0884`, and `0xFFBD0890`. Other sites appear to pass stack/heap-built descriptors or an address within a dynamically assembled descriptor. These are candidate publication callsites; their GUIDs/interfaces still need decoding.
+
+The C133 call at `0xFFB39CF3` is independently confirmed: the caller constructs a descriptor with flags `0x80000010`, GUID pointer `0xFFBCE290`, and interface pointer `ESI`, then calls the wrapper. The remaining callsites must not be assigned C133 or any of the three PlatformInitPostMem selector GUIDs without decoding their descriptors.
+
+Current target status is unchanged:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`: no evidence yet that it is installed as a PPI; its known SiInitPreMemFsp role remains GUID-HOB-related.
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`: no provider identified.
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`: no provider identified.
+
+Evidence level: wrapper and direct callsites observed in static disassembly; successful runtime InstallPpi calls and the actual providers for the three target GUIDs remain Unknown.

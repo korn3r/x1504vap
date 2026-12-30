@@ -2950,3 +2950,15 @@ The standard IA32 EFI_PEI_PCD_PPI layout places Get64 at +0x10, GetPtr at +0x14,
 - B1FE calls GetPtr (+0x14) with token-space GUID 72D1FFF7-A42A-4219-B995-5A67536EA42A and a caller-supplied token.
 - B22C calls SetPtr (+0x30) with the same 72D1FFF7 token-space GUID, a caller-supplied token, and caller-supplied size/buffer arguments. The token-space identity and token meanings for these calls remain unknown.
 - F69ABF86-4048-44EF-A8EF-6C7F204AC8DA remains a separate image/DEPEX GUID at body offset 0x13450 (VA 0x135F0); it is not the B1E9 Get64 token-space argument.
+
+
+### gSiPolicy record provenance closed in SiInitFsp
+
+SiInitFsp PE32 SHA-256 f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d constructs the gSiPolicy collection in helper 0x12567. Helper 0x22449 consumes 12-byte record-table entries (GUID pointer, WORD size, BYTE attr, optional callback), inserts them through helper 0x7952, and invokes the callback.
+
+- Table VA 0x37DE4 is passed to 0x22449 at RVA 0x127E2. Its first entry: GUID 4416506D-1197-4722-A5B4-4611F9239EAE at VA 0x370A0, size 0x40, attr 0x01, callback 0x5661.
+- Table VA 0x37DC0 is passed at RVA 0x127FC. Its first entry: GUID 4B2DE99E-7517-4D04-8C02-F11A592B142F at VA 0x37170, size 0x20, attr 0x01, callback 0x5646.
+- Callback 0x5661 modifies the 4416506D record's fields +0x20/+0x28/+0x30/+0x34/+0x38; callback 0x5646 ORs 0x3 into the 4B2DE99E record's +0x1C DWORD.
+- SiInitFsp itself looks up these keys in the gSiPolicy collection at RVA 0xF7D and 0xFAF. PlatformInitPostMem later looks up 4416506D at RVA 0xD3B4 and 4B2DE99E at RVA 0xE166.
+
+This closes the record provenance: both GUIDs are gSiPolicy collection record keys, not PPI selectors. Their semantic names and runtime contents remain unknown.

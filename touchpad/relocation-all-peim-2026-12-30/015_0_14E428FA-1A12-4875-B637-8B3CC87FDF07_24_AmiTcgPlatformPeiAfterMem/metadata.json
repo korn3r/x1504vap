@@ -1,0 +1,51 @@
+{
+  "sha256": "3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a",
+  "size": 33672,
+  "source_example": "body.bin",
+  "image": {
+    "format": "TE",
+    "machine": "0x014C",
+    "architecture": "ia32",
+    "objdump_mode": "i386",
+    "subsystem": 11,
+    "stripped_size": 448,
+    "adjustment": 408,
+    "entry_point": 920,
+    "base_of_code": 576,
+    "image_base": 0,
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_size": 30735,
+        "virtual_address": 576,
+        "raw_size": 30752,
+        "raw_pointer": 576,
+        "file_offset": 168,
+        "valid": true,
+        "disassembly_address": 576
+      },
+      {
+        "name": ".data",
+        "virtual_size": 2080,
+        "virtual_address": 31328,
+        "raw_size": 2080,
+        "raw_pointer": 31328,
+        "file_offset": 30920,
+        "valid": true,
+        "disassembly_address": 31328
+      },
+      {
+        "name": ".reloc",
+        "virtual_size": 672,
+        "virtual_address": 33408,
+        "raw_size": 672,
+        "raw_pointer": 33408,
+        "file_offset": 33000,
+        "valid": true,
+        "disassembly_address": 33408
+      }
+    ]
+  },
+  "exporter_version": "1.2",
+  "export_status": "ok"
+}

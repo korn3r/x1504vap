@@ -1018,3 +1018,8 @@ Ordering between the RomDataMigration shadow invocation and the PlatformInitPost
 1. Identify all CreateHob producers for GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` and decode the source/destination/size fields at payload offsets `0x00`, `0x04`, and `0x0C` (corresponding to HOB offsets `+0x18`, `+0x1C`, and `+0x24`).
 2. Verify PEI dispatch/dependency ordering between RomDataMigration's shadow pass and PlatformInitPostMem.
 3. If runtime instrumentation is available, capture PCD token `0x30006` before and after the RomDataMigration shadow path and at PlatformInitPostMem's Get64 call.
+
+
+#### Width limitation in RomDataMigration's relocation arithmetic
+
+The IA32 writer stores only EAX from the Get64 return into ESI (`0xFF98AE95`), performs 32-bit range arithmetic, then explicitly pushes zero as the high DWORD for Set64 (`0xFF98AED7–0xFF98AEE1`). Thus this routine preserves/relocates only a 32-bit base and writes it back zero-extended. It does not preserve a nonzero high DWORD from the original UINT64 PCD value. The firmware's expected address range may make this intentional, but the code alone does not establish that assumption. Any interpretation of this writer must retain this width limitation.

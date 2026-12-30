@@ -2355,3 +2355,34 @@ Implication for the SiInitFsp copy:
 Evidence paths:
 - `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm` (`FspInit`).
 - `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm` (`SiInitFsp`).
+
+
+### Follow-up: FspInit collection selector is gSiPolicyPpiGuid (2026-12-30)
+
+The user verified the exact FspInit PE32 image:
+- SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- Size: 20,128 bytes.
+- Raw 0x4820 bytes: `01 FA BF AE DC 7E FF 49 8D 88 CB 84 8C 5E 86 70`.
+- Decoded GUID: `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670` (`gSiPolicyPpiGuid`).
+- Raw 0x4B20 bytes: `86 BF 9A F6 48 40 EF 44 A8 EF 6C 7F 20 4A C8 DA`.
+- Decoded GUID: `F69ABF86-4048-44EF-A8EF-6C7F204AC8DA`; symbolic identity remains unknown.
+
+FspInit helper 0xDAC is a PEI Services LocatePpi() wrapper:
+- It executes SIDT to recover the PEI Services pointer using the platform's local service-pointer convention.
+- It invokes the PEI Services method at offset +0x20, which is LocatePpi.
+- At 0x716-0x71B, caller 0x703 locates PPI GUID at 0x4B20; at 0x729 it invokes the first method of the returned interface and requires a zero status before proceeding.
+- At 0x734-0x739, the same caller locates gSiPolicyPpiGuid at 0x4820; at 0x740-0x749, it checks the returned status and interface pointer.
+- It then passes the gSiPolicyPpiGuid interface pointer as ECX to policy-record update routines, including 0x35B9 at 0x775.
+- 0x35B9 performs counted variable-record lookup using GUID 9749A5FB-9130-44F0-8F61-DBFF8EF2CAC7 at raw 0x4860 and updates fields of the found record from the input structure.
+
+**Important correction to the earlier cross-module interpretation:**
+- The FspInit updater operates on the interface returned for gSiPolicyPpiGuid (AEBFFA01-...).
+- SiInitFsp separately locates the C133 PPI (C133FE57-...) for its bulk-record lookup using the same record GUID 9749A5FB-...
+- Current evidence therefore establishes the same record GUID in two distinct PPI lookup contexts, not that FspInit directly updates the C133 collection.
+- Do not claim the two PPI interfaces share one object or that FspInit's writes feed the later C133 0x7C0 copy without further evidence.
+- F69ABF86-... is a second PPI selector and its interface method at 0x729 is a prerequisite/gate; its symbolic identity and provider remain unknown.
+
+Evidence:
+- FspInit disassembly: `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm`, helper 0xDAC, caller 0x703, updater 0x35B9.
+- User-provided raw GUID dump at 0x4820, 0x4B20, and 0x4860.
+- Static protocol lookup and update paths confirmed; provider identity for gSiPolicyPpiGuid, runtime LocatePpi success, and PPI instance identity remain unknown.

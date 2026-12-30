@@ -235,7 +235,7 @@ The PEI Services table at `0xFFB3620C` maps:
 - `InstallPpi` → `0xFFB33FE7`
 - `LocatePpi` → `0xFFB34060`
 
-The target PeiCore InstallPpi implementation rejects a NULL descriptor-list pointer and checks the PPI descriptor flag, but stores the descriptor pointer without reading/testing its `Ppi` field at offset `+8`. Its LocatePpi implementation matches by GUID and returns the `Ppi` field without rejecting a NULL value.
+The target PeiCore InstallPpi implementation rejects a NULL descriptor-list pointer and checks the PPI descriptor flag, but does not validate/reject the `Ppi` field at offset `+8`; it stores the descriptor pointer. Its notification helper may forward that field (including NULL) to a matching NotifyPpi callback. LocatePpi matches by GUID and returns the `Ppi` field without rejecting a NULL value.
 
 Therefore the D570 descriptor form generated here (flags `0x80000010`, PPI pointer NULL) is accepted by the actual FV_FSP_M PeiCore implementation at the static-code level. A GUID lookup can return EFI_SUCCESS with a NULL interface output. This strongly supports D570 being a presence-only PPI marker used for DEPEX dispatch.
 

@@ -2214,7 +2214,7 @@ Disassembly: `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6
 - At RVA `0x530–0x55D`, the caller sets ECX to `0x371D0`, the GUID source for `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, sets EDX to zero, supplies an output local, and calls helper `0x1B096`.
 - The returned interface pointer is retained in the caller's local at `[ESP+0x14]`.
 - Subsequent calls to helper `0x799D` pass this pointer in ECX, a separate record GUID pointer in EDX, and an output pointer on the stack. This establishes that the C133 interface is the collection base consumed by the GUID-record lookup helper.
-- The exact implementation behind helper `0x1B096` is an indirect call through an interface method at offset `+0x20`, reached after obtaining a service/interface pointer through the SIDT-based accessor. The method is consistent with the PEI PPI lookup operation from its call arguments and use, but this note does not assign a formal interface type name without independent confirmation.
+- Helper `0x1B096` is a wrapper for PEI Services `LocatePpi`: it obtains the PEI Services table pointer through the SIDT-based accessor and calls the service-table slot `+0x20`, which is the `LocatePpi` slot. The call supplies the GUID pointer, instance zero, a NULL descriptor output, and a PPI-interface output pointer. Therefore the C133 interface acquisition is a confirmed static `LocatePpi` call, not merely a method consistent with PPI lookup.
 
 ### GUID-record lookup helper `0x799D`
 

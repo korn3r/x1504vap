@@ -1655,3 +1655,58 @@ These establish multiple static reads of the same SaSetup variable; execution or
 The disassembly was fetched from GitHub directly; no local archive path is required. Previous assistant-provided path `/home/u/code/FW_DUMP/...` was wrong for the user's environment. Correct local archive root, if needed, is `/home/u/code/x1504vap/FW_DUMP/...`.
 
 Evidence boundary: exact static GetVariable arguments, name, GUID, requested size, and Data[1] use are confirmed. The runtime variable contents, actual returned DataSize, GetVariable success on boot, and the semantic meaning of SaSetup byte 1 bit 0 are not established.
+
+
+## IFR mapping of SaSetup[0] (2026-12-31): BDAT ACPI Table Support
+
+Inspected the large `Setup` PE32 image already archived in the repository:
+- Source image SHA-256: `d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215`
+- Size: `1,420,256` bytes.
+- Source path recorded in `touchpad/setup-protocol-provider/full-disassembly-2026-12-28/manifest.tsv`: FV_MAIN_WRAPPER, `Setup/107 Setup/1 PE32 image section/body.bin`.
+- Existing extracted section dump: `touchpad/setup-protocol-provider/full-disassembly-2026-12-28/Setup--d1b333b9ecf82042.sections.txt`, SHA/blob `db0d2801aefe59b794956e8e5b64fc697a974464`.
+
+The PE resource directory contains a valid HII package list:
+- Resource section starts at RVA/file offset `0x32D80`.
+- HII package-list GUID at `0x32DE0`: `899407D7-99FE-43D8-9A21-79EC328CAC21`.
+- Package-list length: `0x127AF0`.
+- First package at `0x32DF4`: length `0x36A73`, type `0x02` (forms package).
+- Parsed package sequence: 14 packages total; first is forms package, following packages are string packages (type `0x04`).
+- The forms package IFR stream parses cleanly from `0x32DF8` to `0x69867` as 32,957 IFR opcodes, with no invalid opcode lengths.
+
+SaSetup varstore declaration:
+- IFR offset `0x330E2), opcode `0x24` (`EFI_IFR_VARSTORE_OP`), length `0x1E`.
+- GUID bytes decode to `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`.
+- VarStoreId `0x0004`.
+- Size `0x0578`.
+- Name `SaSetup`.
+- This exactly matches the GUID/name and requested `DataSize=0x578` in the PEIM's ReadOnlyVariable2 `GetVariable()` call.
+
+Question referencing SaSetup offset 1:
+- IFR offset `0x34034`.
+- Opcode `0x05` (`EFI_IFR_ONE_OF_OP`), length `0x11`, scoped.
+- Prompt string ID `0x012C` (300).
+- Help string ID `0x012D` (301).
+- QuestionId `0x0039`.
+- VarStoreId `0x0004` (SaSetup).
+- VarOffset `0x0001`.
+- Question flags `0x10`; OneOf flags `0x10`.
+- Immediately following OneOfOption entries:
+  - String ID `0x0128` (296), value `0`.
+  - String ID `0x0127` (295), value `1`.
+- Parsed HII string package (en-US) maps:
+  - String ID 297: `RC ACPI Settings` (enclosing Form title).
+  - String ID 300: `BDAT ACPI Table Support`.
+  - String ID 301: `Enables support for the BDAT ACPI table.`.
+  - String ID 296: `Disabled`.
+  - String ID 295: `Enabled`.
+
+Therefore, the exact semantic mapping is confirmed:
+- `SaSetup[0x01].bit0 = 0`: BDAT ACPI Table Support Disabled.
+- `SaSetup[0x01].bit0 = 1`: BDAT ACPI Table Support Enabled.
+
+Cross-reference to SiliconPolicyPeiPreMem:
+- `GetVariable("SaSetup", {72C5E28C-7783-43A1-8767-FAD73FCCAFA4}, DataSize=0x578)` at VA `0xFFCB7468`.
+- On non-error return, code uses `Data[1]` and updates bit 1 of the C133 4A record DWORD at `+0x3C` to equal `Data[1].bit0`.
+- Thus BDAT ACPI Table Support is the exact BIOS setting controlling that record bit.
+
+Evidence boundary: static IFR metadata and static PEIM dataflow are confirmed. The current NVRAM value, whether the variable read succeeds on a given boot, and whether the corresponding callback/writer executes in the observed boot remain runtime questions. No BIOS variable modification is proposed or required for this analysis.

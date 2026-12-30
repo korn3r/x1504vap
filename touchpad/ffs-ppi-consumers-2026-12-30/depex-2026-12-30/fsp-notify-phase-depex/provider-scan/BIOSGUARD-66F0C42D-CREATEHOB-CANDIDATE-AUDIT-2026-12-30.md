@@ -167,3 +167,37 @@ Follow-up read of the .data section resolves the four global DWORDs used by help
 - `ResetSystemPei` contains a generic find-or-create GUID-HOB helper. Its GUID is caller-controlled through an input structure field at `+0x08`; upstream caller(s) and the origin of that field remain to be traced.
 - The generic ResetSystemPei path is the next concrete lead. It is not yet a confirmed producer of `66F0C42D-...`.
 - Runtime invocation and successful HOB creation remain unproven for all statically identified paths.
+
+
+## ResetSystemPei caller-structure trace — generic path excluded (2026-12-30)
+
+### Module identity and source correspondence
+
+- Firmware TE image SHA-256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`.
+- FFS source example: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/4 ResetSystemPei/1 TE image section/body.bin`.
+- PEI entry point VA `0xFFB3825D` checks `gEfiPeiReset2PpiGuid` (`6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`) with LocatePpi and installs the PPI list only when it is absent.
+- Binary structure layout and function behavior match EDK2 `MdeModulePkg/Universal/ResetSystemPei/ResetSystem.c`: `mPpiReset2`, `mResetFilter`, `mResetNotification`, `mResetHandler`, `RegisterResetNotify`, `UnregisterResetNotify`, and `ResetSystem2`.
+
+### RegisterResetNotify / UnregisterResetNotify interfaces
+
+- `0xFFB38284` matches `RegisterResetNotify`; `0xFFB38336` matches `UnregisterResetNotify`.
+- Three static `RESET_FILTER_INSTANCE` structures each contain these two function pointers and a pointer to a fixed GUID:
+  - `0xFFB38744` → `0xFFB38714` → `8C9F4DE3-7B90-47EF-9308-287CECD66DE8` (`EDKII_PLATFORM_SPECIFIC_RESET_FILTER_PPI_GUID`).
+  - `0xFFB38780` → `0xFFB38704` → `E09F355D-DAE8-4910-B14A-92780FDCF7CB` (`EDKII_PLATFORM_SPECIFIC_RESET_NOTIFICATION_PPI_GUID`).
+  - `0xFFB38790` → `0xFFB38734` → `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB` (`EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI_GUID`).
+- PPI descriptors at `0xFFB3875C`, `0xFFB38768`, `0xFFB38774` bind those fixed GUIDs to the corresponding instances. The `Reset2` PPI descriptor at `0xFFB38750` points to `mPpiReset2` at `0xFFB3878C`, whose method pointer is `0xFFB3837D` (`ResetSystem2`).
+- The generic HOB path at `0xFFB38284` reads `This->Guid` from the passed instance, searches for that GUID HOB, and if absent creates a type-4 HOB of size `0x60`. It writes the `RESET_FILTER_LIST` signature (`0x6C747372`), count (`0x10`), zeroes the callback array, and stores the supplied reset callback.
+- Consequently, this path can create HOBs only under the three fixed PPI GUIDs above when invoked through the published instances. It is not a producer of target `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
+
+### ResetSystem2 recursion-depth HOB
+
+- `0xFFB3837D` matches `ResetSystem2`.
+- It creates a type-4 HOB of length `0x19` under `gEfiCallerIdGuid` when no such HOB exists, then uses its first payload byte as reset recursion depth.
+- Static GUID source at VA `0xFFB38724`: `86 E4 41 61 43 75 1A 4F A5 79 FF 53 2E D7 8E 75` = `6141E486-7543-4F1A-A579-FF532ED78E75`.
+- This is also not the target GUID.
+
+### Candidate disposition
+
+- `ResetSystemPei` is excluded as a producer of `66F0C42D-...` through both its reset-notification registration HOB path and its reset-recursion HOB path.
+- The prior generic-input lead is closed: the GUID input is not arbitrary external data in this image's published interface; it is selected from three static instance objects whose GUID fields are fixed in the image.
+- Runtime invocation and successful HOB creation remain unproven.

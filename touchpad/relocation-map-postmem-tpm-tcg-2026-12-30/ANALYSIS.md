@@ -856,3 +856,53 @@ Evidence boundary:
 - Confirmed: PcdPeim reads token `0x30005` for size and pointer; the parser is gated by size (>0x10); the parser's final PCD write targets token `0x30004`, not `0x30005`.
 - Inferred: token `0x30005` serves as an optional input buffer for this SKU/VPD parser.
 - Unknown: runtime writer of token `0x30005`, runtime pointer/size, buffer contents, and whether the parser's large-buffer branch executes on this platform.
+
+
+
+### PCD setter-candidate audit across archived PE/TE disassemblies (2026-12-31)
+
+A repository-wide code-search pass was made for indirect calls through likely PCD interface slots, followed by inspection of call-site arguments in the candidate images.
+
+#### Confirmed setter-shaped calls in FSP Init
+
+Image:
+- SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`
+- Source: `11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin`
+- PE32 IA32 image, entry point RVA `0x586`.
+
+The PCD interface pointer is obtained by helper `0xF42`. Three calls use data pointer `0x4720` as the token-space GUID argument:
+- RVA `0x818`: token `2`, value `1`, call through interface slot `+0x28`.
+- RVA `0x82F`: reads MSR `0x35`, passes low 16 bits as value, token `2`, same GUID pointer, slot `+0x28`.
+- RVA `0x2BB0`: passes buffer pointer `EBX`, size `EBP`, token `5`, GUID pointer `0x4720`, slot `+0x2C`.
+- RVA `0x2BC0`: passes buffer pointer `EBX`, size from stack, token `6`, same GUID pointer, slot `+0x2C`.
+- RVA `0x3006`: passes value byte, token `0x60008006`, same GUID pointer, slot `+0x20`.
+
+The 16 bytes at data RVA `0x4720`, as shown by the .data disassembly, are:
+`33 BF 05 AC 5A 99 D4 4E AA B8 EF 7A E8 0F 5C B0`
+Decoded as EFI_GUID: `AC05BF33-995A-4ED4-AAB8-EF7AE80F5CB0`.
+This does not match MdeModulePkg token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC). The symbolic identity of this GUID remains unknown; the decoded bytes should be checked against the original image if a named identity is needed.
+
+Thus FspInit contains PCD writes, including pointer writes for tokens `5` and `6`, but these call sites do not establish a write to MdeModulePkg token `0x30005`.
+
+#### Other +0x2C candidates
+
+- `BootGuardPei` (FV_BB) and its backup copy contain a call through `[eax+0x2C]` at VA `0xFFCC4F2B` / `0xFF976F2B`, but the call has only two stack arguments and does not match the PCD SetPtr call shape above. It is not classified as a PCD writer.
+- The other reviewed `+0x2C` call site in the archive candidate set is in a PE32 image at RVA `0x2BA`; it passes four arguments in the shape GUID, token, size, buffer and is the FspInit case described above.
+- Calls through `+0x4C` in the FSP/PEI candidates have a different shape: GUID is supplied in ECX, with a token and output pointer on the stack; the helper returns the retrieved pointer. They are read-side pointer retrievals, not evidence of writes to token `0x30005`.
+
+#### MdeModulePkg token-space references
+
+The exact MdeModulePkg GUID bytes were found in four archived DXE images:
+- `SaInitDxeFsp` (FV_FSP_S)
+- `PchInitDxeFsp` (FV_FSP_S)
+- `S3SaveStateDxe` (FV_MAIN_WRAPPER)
+- `SmmS3SaveState` (FV_MAIN_WRAPPER)
+
+In these images the inspected call sites use tokens `0x30000` and `0x30001`, plus `0x01100000`; none of the shown call sites uses token `0x30005`. The two FV_FSP_S modules are DXE/FSP components, not evidence of a PEI writer for the SKU parser's token.
+
+#### Evidence boundary
+
+- Confirmed: FspInit writes PCD tokens `2`, `5`, and `6` in token space `AC05BF33-995A-4ED4-AAB8-EF7AE80F5CB0`; these are not MdeModulePkg token `0x30005`.
+- Observed: the archived DXE images containing the MdeModulePkg token-space GUID show references to tokens `0x30000` and `0x30001` in the inspected call sites.
+- Not found in this pass: a statically visible setter call carrying both MdeModulePkg token-space GUID and token `0x30005`.
+- Unknown: whether token `0x30005` is updated through a variable token, a runtime-constructed GUID/token pair, direct PCD database mutation, or an unreviewed image/call path; no conclusion about runtime execution is made.

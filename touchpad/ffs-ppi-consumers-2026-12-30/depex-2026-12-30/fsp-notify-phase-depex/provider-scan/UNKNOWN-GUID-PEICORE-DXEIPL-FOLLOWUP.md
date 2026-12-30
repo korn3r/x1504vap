@@ -66,3 +66,16 @@ This is consistent with the previously identified static InstallPpi descriptor i
 4. Revisit DxeIpl only if relocation/table analysis yields a reference to its GUID constant.
 
 Static analysis only; no runtime dispatch or PPI installation is proven by these findings.
+
+
+## Superseding correction (2026-12-30): DxeIpl provider confirmed
+
+The earlier DxeIpl subsection is superseded by:
+`EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
+
+The earlier review searched for a direct code reference to the GUID data address and missed the descriptor indirection. DxeIpl code at VA `0xFF95D392` passes descriptor `0xFF960BA4` to the InstallPpi wrapper at `0xFF95E3F7`. That descriptor contains:
+- flags `0x80000010`
+- GUID pointer `0xFF960A50` → `0AE8CE5D-E448-4437-A8D7-EBF5F194F731`
+- interface pointer `0xFF960B94`, whose first DWORD is entry function pointer `0xFF95D8D1`.
+
+Thus DxeIpl is a **confirmed static publisher** of `EFI_DXE_IPL_PPI`. The PPI is then conditionally replaced by FspNotifyPhasePeim's `WaitForNotify` interface in FSP API mode. Runtime dispatch and successful PPI operations remain unobserved.

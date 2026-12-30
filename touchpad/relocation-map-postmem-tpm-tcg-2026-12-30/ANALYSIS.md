@@ -1137,3 +1137,37 @@ Standard reference signatures used for comparison:
 - `PCD_PPI.GetBoolEx(Guid, TokenNumber)`: https://tianocore-docs.github.io/edk2-PcdSpecification/release-0.56/edk2-PcdSpecification-release-0.56.pdf#page=64
 - `PCD_PPI.SetBoolEx(Guid, TokenNumber, Value)`: https://tianocore-docs.github.io/edk2-PcdSpecification/release-0.56/edk2-PcdSpecification-release-0.56.pdf#page=76
 - PI `EFI_PEI_PCD_PPI` method prototypes: https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h.html
+
+
+### `[Context+0x14784]` call-shape refinement (2026-12-31)
+
+The broad indirect-call review was extended from slot counts to concrete argument shapes in the `SiInitPreMemFsp` image.
+
+Image:
+- Main TE SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+
+Observed call shapes:
+- At `0xFFB5A6B9–0xFFB5A6E2`, code loads `[Context+0x14784]`, passes token `0xFE001022` to slot `+0x18`, masks the returned byte with `0x7A`, then calls slot `+0x28` with the same token and modified value. This is a read-modify-write pattern for one token-like key.
+- Helper `0xFFB8579D` calls slot `+0x34` with three stack arguments: computed pointer `[Context+0xF97C] + offset`, a token-like argument, and a value-like argument.
+- Helpers `0xFFB857CD` and `0xFFB857F6` call slots `+0x28` and `+0x30` respectively with two stack arguments: computed pointer `[Context+0xF97C] + offset` and one caller-supplied argument.
+- Helper `0xFFB85755` reaches slot `+0xB0` of the same table. This offset is beyond the end of both standard `PCD_PPI` (last method at `+0x78`) and `EFI_PEI_PCD_PPI` (last method at `+0x44`).
+
+ABI comparison:
+- The one-argument slot `+0x18` call resembles `PCD_PPI.GetBool(Token)`, but not `EFI_PEI_PCD_PPI.GetBool(Guid, Token)`.
+- The three-argument slot `+0x34` call has the argument count of `EFI_PEI_PCD_PPI.SetBool(Guid, Token, Value)`, but the other observed slots/call shapes do not form a consistent standard `EFI_PEI_PCD_PPI` or `PCD_PPI` layout.
+- In particular, the slot `+0x28` two-argument call and slot `+0x30` two-argument call do not match the standard setter/getter prototypes at those offsets in either interface.
+- Standard method order and prototypes were cross-checked against the EDK II PCD Specification (PCD_PPI) and the PI `EFI_PEI_PCD_PPI` definition. These references describe the standard interfaces; they do not identify this firmware's private table.
+
+Evidence classification:
+- **Confirmed:** `[Context+0x14784]` is used as a function-table pointer by the reviewed callers. The table supports a token-keyed read-modify-write pattern and also exposes a method at `+0xB0`.
+- **Observed:** several method slots have PCD-like call shapes, but the complete ABI does not match either standard PCD PPI.
+- **Inferred:** the safest current description is a **private/extended PCD-like service interface**. It may wrap or adapt PCD operations, but no provider GUID or implementation has been established.
+- **Unknown:** who initializes `[Context+0x14784]`; no direct store to this field was found in the `SiInitPreMemFsp` disassembly. Whether the pointer is copied into the large context structure or supplied by an earlier PEIM remains unresolved.
+- **Not established:** do not count calls through this table as confirmed writes to DynamicEx token `0x30005`, and do not identify slot `+0x64` as standard `PCD_PPI.SetPtrEx`.
+
+Useful disassembly ranges:
+- `0xFFB5A6B9–0xFFB5A6E2`: token `0xFE001022` read-modify-write.
+- `0xFFB85755–0xFFB8581E`: generic delay/service wrappers and slots `+0xB0`, `+0x34`, `+0x28`, `+0x30`.
+- `0xFFB8579D–0xFFB857F6`: argument construction for the latter three methods.
+

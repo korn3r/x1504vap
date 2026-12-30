@@ -126,3 +126,14 @@ A broader GitHub code-search triage of IA-32 PEI Services slot `+0x34` callsites
 - Additional statically confirmed type-4 HOB creators in the expanded sample also use different GUIDs.
 - `AsusModuleToIntPeiWrapper` and `TcgPlatformSetupPeiPolicy` remain unresolved because their 16-byte GUID source was not decoded.
 - The target producer remains **Unknown**. Next priority is to resolve the two unknown GUID sources and inspect remaining generic HOB-constructor wrappers, especially ResetSystemPei and any callers passing caller-controlled GUID pointers.
+
+
+### AsusModuleToIntPeiWrapper — GUID source decoded
+
+Follow-up read of the .data section resolves the four global DWORDs used by helper `0x9AF202`:
+
+- Source VA range: `0xFF9AF3C4-0xFF9AF3D3`.
+- Bytes: `54 A6 71 4E 06 7D 18 43 9F E3 9D B4 32 86 13 3D`.
+- Decoded GUID: `4E71A654-7D06-4318-9FE3-9DB43286133D`.
+- This GUID is copied to the type-4 HOB header at `+0x08` by helper `0x9AF202`.
+- **Conclusion:** the observed HOB GUID is not `66F0C42D-...`; this candidate is now excluded as a direct producer of the target HOB.

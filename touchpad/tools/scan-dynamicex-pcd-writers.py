@@ -12,10 +12,10 @@ import re
 from pathlib import Path
 
 CALL_RE = re.compile(
-    r"call\\s+DWORD PTR\\s+\\[(eax|ebx|ecx|edx|esi|edi)\\+0x([0-9a-f]+)\\]",
+    r"call\s+DWORD PTR\s+\[(eax|ebx|ecx|edx|esi|edi)\+0x([0-9a-f]+)\]",
     re.IGNORECASE,
 )
-TOKEN_RE = re.compile(r"\\b0x0*30005\\b", re.IGNORECASE)
+TOKEN_RE = re.compile(r"\b0x0*30005\b", re.IGNORECASE)
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
             })
 
     rows.sort(key=lambda x: (x["object_sha256"], x["call_line"]))
-    rendered = "".join(json.dumps(x, sort_keys=True) + "\\n" for x in rows)
+    rendered = "".join(json.dumps(x, sort_keys=True) + "\n" for x in rows)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")

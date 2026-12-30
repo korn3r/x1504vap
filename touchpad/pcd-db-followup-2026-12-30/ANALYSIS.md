@@ -715,3 +715,43 @@ All three offsets are in the zeroed but not Raw-copied interval `[0x3578, 0x3966
 - Observed: constructor callsite is conditional on the preceding indirect method returning a status other than `EFI_NOT_FOUND`.
 - Inferred: the constructor establishes the primary runtime PCD database HOB for the matching FV_BB1 PCD Raw database.
 - Unknown: the branch outcome, CreateHob success, and later writes before/after PlatformInitPostMem reads the values.
+
+
+## EFI_PEI_PCD_PPI GUID-hit scan and direct-offset literal audit
+
+### EFI_PEI_PCD_PPI exact GUID
+
+- Exact EFI bytes searched: `25 4D F3 01 E2 4D AD 23 3F F3 36 35 3F F3 23 F1` (`01F34D25-4DE2-23AD-3FF3-36353FF323F1`).
+- Search returned 27 disassembly object paths, including embedded/container duplicates.
+- 11 IA32 images were inspected for:
+  - indirect calls through likely `EFI_PEI_PCD_PPI.Set8(+0x20)`;
+  - indirect calls through `EFI_PEI_PCD_PPI.SetBool(+0x34)`;
+  - explicit token arguments `0x67`, `0x68`, or `0xB0`.
+- No target-token immediate was found in the 11 IA32 candidates.
+- The one clearly setter-shaped `+0x34` call found in `TcgPlatformSetupPeiPolicy` uses token `0x33` and value `4`; it is unrelated to target tokens.
+- Other `+0x20` candidates in `FspPcdInit`, `PlatformInfoPei`, and wrappers are consistent with PEI-service/PPI-locate wrappers based on their argument construction; they are not established target PCD writes.
+- The remaining 16 results are x64 images; they cannot directly use the IA32 PEI PCD PPI ABI. Their GUID hits alone do not prove an active PEI PPI call.
+- This is a bounded exact-GUID candidate review. It does not exclude setter calls through a wrapper that omits the GUID literal, dynamic token arguments, or direct database pointer writes.
+
+### Direct references to target PCD storage offsets
+
+- Searches for literal offsets `0x390D`, `0x390E`, and `0x3922` returned several disassembly candidates.
+- Reviewed candidate objects:
+  - `PlatformInitDxe` SHA `3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380`;
+  - `MouseDriver` SHA `aa502374a86fbd8e65417241b9c8c88f93f6982f2feb3175a28e2fbc2e13da83`;
+  - `IntelVTdDxe` SHA `76d4c45874953ed4c58c9e98d0f8defe5cd5e8d5bfc22d6367fa44486c34f31c`;
+  - `HddSmart` SHA `02f8c14462bd57347b0cfc57e3f67c61d2bfb4e9053c6d6bc36ecf35fb77393e`;
+  - `StatusCodeDxe` SHA `7753f8ed24503cb2b9a6e62e92a040929e60315467ca2ca9cbb340bbf793407b`;
+  - `AsusPeiGopVideo` SHA `6f790b241cfb3d4389085baab44d5de9f3336db13fa6cbd713104f2a8b01b9c3`;
+  - `NvmeUnlockPei` SHA `88f41e297ee5a61ca82f67fdf7bdea076d950d1e2db34e8bae3bd207f76e7b63`;
+  - `NvramPei` SHA `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+- These literal matches are unrelated code/data offsets, RIP-relative displacements, function addresses, or instruction addresses. None establishes a write to `PCD_database_base + 0x390D`, `+0x390E`, or `+0x3922`.
+- In particular, `PlatformInitDxe` uses the byte sequence as RIP-relative displacements to its own image data, not as PCD database offsets.
+
+### Updated writer status
+
+- Confirmed primary runtime database initialization zeroes the target offsets when the FV_BB1 constructor executes successfully.
+- Confirmed SKU-delta application writes bytes into runtime PCD storage, but the parsed FV_BB1 delta records do not target the three offsets.
+- Reviewed exact GUID-hit candidate sets for both PEI PCD PPI GUIDs; no confirmed setter for `0x67`, `0x68`, or `0xB0` found.
+- Reviewed direct literal references to the three storage offsets; no PCD-base-relative write found.
+- Runtime values after the primary HOB initialization remain Unknown until a later writer or runtime observation is found.

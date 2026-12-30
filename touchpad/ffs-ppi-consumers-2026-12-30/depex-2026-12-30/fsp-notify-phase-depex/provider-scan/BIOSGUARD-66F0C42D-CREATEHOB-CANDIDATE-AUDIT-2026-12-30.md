@@ -2787,3 +2787,34 @@ None of the six InstallPpi GUIDs matches:
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
 
 **Conclusion (static evidence):** the inspected FspInitPreMem image contains six InstallPpi paths publishing other GUIDs. It does not identify a provider for the three target selectors. This conclusion is limited to the inspected FspInitPreMem TE image and its statically visible wrapper callsites; it does not exclude external FSP components or indirect publication by another module.
+
+
+## FspGlobalDataInitPei InstallPpi and FspmWrapperPeim cross-check (2026-12-30)
+
+### FspGlobalDataInitPei
+
+- FV_FSP_M TE IA32 image SHA-256: `1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a`.
+- ImageBase `0xFFB3874C`; .text VA begins `0xFFB389AC`; .data VA begins `0xFFB38C2C`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a/disassembly.asm`.
+
+Confirmed static code path at `0xFFB38A6B`:
+1. Reads shared FSP context pointer from physical/shared address `0xFED00148`.
+2. If pointer is NULL or `0xFFFFFFFF`, allocates `0x198` bytes and initializes a global-data structure. It writes signature `FSPD` at +0, revision byte 0 at +4, `0x2` at +0x90, `PERF` at +0x88, and byte 1 at +0x15.
+3. Calls an interface method at +0x20 using GUID data at `0xFFB38C3C`; on non-error, stores returned pointer at global-data +0x58.
+4. Stores the global-data pointer at `0xFED00148`.
+5. If byte +0x15 equals 1, allocates a 12-byte PPI descriptor, sets flags `0x80000010`, GUID pointer `0xFFB38C4C`, and interface pointer to the global-data structure, then calls InstallPpi wrapper `0xFFB38BD8` (which invokes PEI Services slot +0x18).
+
+The GUID bytes at `0xFFB38C4C) are `B8 B9 C4 14 B1 A9 6E C1 4B 4B 8D 25 DC 0A 97 B6`, decoding to `14C4B9B8-A9B1-C16E-4B4B-8D25DC0A97B6`. The PPI descriptor is dynamically allocated; its GUID is a static image constant. The InstallPpi path is conditional on successful allocation and the global-data revision/initialization state. The code then separately registers a NotifyPpi descriptor through PEI Services slot +0x24 at `0xFFB38B36`; that notification is not another InstallPpi.
+
+The module's complete 1024-byte TE image does not contain any of the three target GUID byte sequences. The one confirmed InstallPpi descriptor therefore does not publish any target selector.
+
+### FspmWrapperPeim
+
+- FV_BB image SHA-256: `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`.
+- Existing cross-check in `touchpad/disassembly/README.md` records one dynamic descriptor at `0xFFCA6510), submitted at `0xFFCA6527` through wrapper `0xFFCA65E6` / PEI Services slot +0x18.
+- The GUID is `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`, with non-NULL interface. The backup FV_BB image SHA-256 is `49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94`; the prior module inventory records the matching backup module.
+- This is not one of the three target GUIDs. No new target provider was identified in this wrapper PEIM.
+
+### Scope and conclusion
+
+The FspGlobalDataInitPei InstallPpi path and the already documented FspmWrapperPeim dynamic descriptor both publish non-target GUIDs. These are static disassembly findings, not proof that either PEIM executed or that InstallPpi succeeded at runtime. The three target PPI providers remain unresolved.

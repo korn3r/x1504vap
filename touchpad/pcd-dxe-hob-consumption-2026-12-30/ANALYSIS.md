@@ -875,3 +875,28 @@ The exact source-level PCD token name is not established by the current evidence
 - **Confirmed (static + PPI ABI):** the call at `0xB1E9` invokes the interface method at `+0x10), identified as `Get64`, with token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` and token `0x30006`.
 - **Confirmed (static):** the returned QWORD is stored at HOB offset `+0x60), then copied by PcdDxe callback `0x253C` into global `0x2840`.
 - **Inferred:** token `0x30006` supplies the PCD address base consumed by PcdDxe. The numerical dataflow is confirmed; the token's symbolic name and intended semantic description remain unknown.
+
+
+### 5. PCD database audit resolves the Get64 token to a database slot
+
+Cross-checking the exact token-space GUID and token number against `touchpad/pcd-database-audit-2026-12-30.md` resolves the HOB field's source more precisely:
+
+- Token-space GUID: `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` (`gEfiMdeModulePkgTokenSpaceGuid`).
+- Token: DynamicEx `0x30006`.
+- Local token descriptor: `0x08003660`.
+- Runtime PCD database offset: `0x3660`.
+- Encoded datum type: `DATA / UINT64`.
+
+Therefore, the producer's HOB field `+0x60` is the 64-bit value of DynamicEx PCD `gEfiMdeModulePkgTokenSpaceGuid:0x30006`, read through `EFI_PEI_PCD_PPI.Get64`. PcdDxe then consumes this value as the base added to 32-bit PCD entry offsets in its `0x40000000)-class address-resolution branch.
+
+The public EDK II PCD database example associates this GUID/token pair with `PcdVpdBaseAddress64`, but the X1504VAP database has `PcdNameTableOffset=0`; therefore that symbolic PCD name is **Inferred only**, not firmware-confirmed. Use the GUID/token identity and local descriptor as the confirmed identity.
+
+The PCD database audit also reports that runtime offset `0x3660` is in the zero-initialized tail of the FV_BB1 PCD database HOB (`[0x3578, 0x3966)`) when the matching PcdPeim constructor succeeds. This establishes its initial value as zero immediately after that constructor, but does not establish its value when PlatformInitPostMem reads it: another PEIM or PCD setter may update the token first.
+
+### Evidence classification refinement
+
+- **Confirmed (static + decoded local PCD database):** HOB `+0x60` is populated from DynamicEx token `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30006`, descriptor `0x08003660`, runtime DB offset `0x3660`, type UINT64.
+- **Confirmed (static cross-module dataflow):** PcdDxe uses this 64-bit value as the base for PCD data-address resolution.
+- **Confirmed conditionally:** if the FV_BB1 primary PCD database constructor completes and no intervening writer updates offset `0x3660`, the value is zero at the time PlatformInitPostMem reads it.
+- **Inferred:** symbolic name `PcdVpdBaseAddress64), based on a public database example for the same GUID/token pair; not confirmed for this firmware build.
+- **Unknown:** which PEIM or callback writes token `0x30006` before PlatformInitPostMem calls Get64, and the actual runtime value returned on the target boot.

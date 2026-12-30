@@ -2884,3 +2884,49 @@ Neither module publishes any of:
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
 
 The two modules add three decoded non-target InstallPpi descriptors in total (two PlatformVTdInfoSamplePei and one RomLayoutPei). Static code does not establish that the PEIMs executed or that the firmware accepted the descriptors. The provider for all three target selectors remains unresolved.
+
+
+## FV_BB / FV_BB1 follow-up: IntelVTdDmarPei, FvBb1Pei, StatusCodePei (2026-12-30)
+
+### IntelVTdDmarPei — primary FV_BB
+
+- TE image SHA-256: `ff90b9ed3752ef9ae70fceede57f3f788c1e000c53bac61c8bdcde9ea0c28848`.
+- ImageBase `0xFFCA7330`; .data VA `0xFFCA9010`.
+- InstallPpi call: `0xFFCA8E3D`, through the PEI Services slot `+0x18` wrapper.
+- Descriptor passed: `0xFFCA9130`.
+  - Flags: `0x80000010`.
+  - GUID pointer: `0xFFCA9020`.
+  - Interface pointer: `0xFFCA9080`.
+- GUID bytes at `0xFFCA9020`: `26 AF B0 70 47 F8 B6 4B AA B9 CD E8 4F C6 14 31`.
+- Decoded GUID: `70B0AF26-F847-4BB6-AAB9-CDE84FC61431`.
+- The same GUID is passed by `RstVmdPeim` to LocatePpi; this is a confirmed static provider/consumer cross-link for that private PPI. It is not any of the three target selectors in this audit.
+- Backup FV_BB image SHA-256 recorded by the repository scan: `583255f3f41ef437e1307e8837008a98bc76c19d94a0a36fa0b5c4ce93daabc6`. No runtime dispatch or successful PPI database installation is inferred.
+
+### FvBb1Pei — primary and backup FV_BB1
+
+- Primary and backup extracted TE image-section SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`.
+- The primary extraction inventory records the same image-section hash as the backup; this establishes TE image-section identity only.
+- Existing full-module audit identifies a LocatePpi call at `0xFFFCCDB8`, using GUID address `0xFFFCD064`, and additional NotifyPpi/GetBootMode activity.
+- No PEI Services InstallPpi publication path was identified in the inspected image. No target GUID bytes were found in its archived .data scan.
+- Bounded static negative; does not exclude external or indirect publication.
+
+### StatusCodePei — primary and backup FV_BB1
+
+- Primary FV_BB1 TE image-section SHA-256: `82fcefe6c89f5e401745acc19bf66d8a279c52d19e327515e3fef1d1b3a74dbb`.
+- The backup FV_BB1 candidate inventory records the same TE image-section hash, so the inspected image body is byte-identical across the two extracted copies.
+- ImageBase `0xFFFD8F?4` (see metadata for exact base); .text VA begins `0xFFFD8F?4 + 0x240`. The disassembly confirms an IDTR-derived PEI Services pointer in the relevant helper.
+- Three direct InstallPpi calls occur at `0xFFFD9B2B`, `0xFFFD9B3B`, and `0xFFFD9B46`. Each passes a static descriptor pointer:
+  - `0xFFFDBDF4`: flags `0x80000010`, GUID pointer `0xFFFDBD74`, interface `0xFFFDBEBC`, GUID `36232936-0E76-31C8-A13A-3AF2FC1C3932`.
+  - `0xFFFDBE00`: flags `0x80000010`, GUID pointer `0xFFFDBD64`, interface `0xFFFDBE10`, GUID `0065D394-9951-4144-82A3-0AFC8579C251`.
+  - `0xFFFDBEE4`: flags `0x80000010`, GUID pointer `0xFFFDBD84`, interface `0xFFFDBE0C`, GUID `229832D3-7A30-4B36-B827-F40CB7D45436`.
+- None of the three descriptors matches the target selectors.
+- The apparent candidate at `0xFFFDACAA` is the InstallPpi service wrapper implementation itself, not a fourth publication callsite.
+
+### Target comparison
+
+These checks add one fully decoded non-target PPI publication in IntelVTdDmarPei and three non-target StatusCodePei publications. FvBb1Pei remains a bounded negative for InstallPpi. None identifies a provider for:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+
+Static callsites do not prove that the PEIMs were dispatched or that the PEI Services calls succeeded.

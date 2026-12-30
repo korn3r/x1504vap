@@ -295,3 +295,25 @@ The manifest entry for the deduplicated BiosGuardPolicyOverride TE image records
 **Independent disassembly consistency check:** the TE `.data` disassembly shows printable UTF-16-like text ending around RVA `0x12BE`, followed by an objdump ellipsis through the end of the section at RVA `0x13A0`. Thus the displayed disassembly does not expose bytes at either requested RVA; it is consistent with a zero-filled/padded region but does not independently prove every byte is zero.
 
 **Status:** Observed zero-filled extraction outputs; exact source-byte verification remains pending. Before assigning semantic meaning, verify the local source `body.bin` SHA-256 against the manifest TE SHA and inspect the raw source at offsets `0x114C..0x116B` and `0x116C..0x118B`. The two copied blocks must not be described as nonzero constants, keys, or digests on current evidence.
+
+
+## Source-byte verification against the original TE body (2026-12-30)
+
+**Confirmed from both extracted firmware-volume copies.** The original `BiosGuardPolicyOverride/1 TE image section/body.bin` files were located at:
+
+- `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../13 BiosGuardPolicyOverride/1 TE image section/body.bin`
+- `19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/.../13 BiosGuardPolicyOverride/1 TE image section/body.bin`
+
+Both files are 4672 bytes and have identical SHA-256:
+
+```text
+cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9
+```
+
+Direct `xxd` extraction from body offsets corresponding to TE RVAs `0x12EC` and `0x130C` confirms that each 32-byte block is entirely zero in both copies. The combined 64-byte range at body offset `0x114C` is also entirely zero. SHA-256 of each 32-byte zero block is:
+
+```text
+66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925
+```
+
+This resolves the earlier source-byte uncertainty: the zero contents are confirmed against the original extracted TE body whose hash matches the disassembled module image. On the successful FFS lookup/copy path, callback RVA `0x412` copies these zero-filled source blocks into local fields `[ESI+0x50]` and `[ESI+0x70]`. They are therefore not embedded nonzero constants, keys, or digests. The SHA-256 input range described above includes these fields; when populated by these copies, they contribute 64 zero bytes. This does not establish that the overall SHA-256 operation is an authentication/signature check.

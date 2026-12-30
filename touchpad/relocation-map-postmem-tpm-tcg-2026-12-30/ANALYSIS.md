@@ -1456,3 +1456,50 @@ Image: `SiInitPreMemFsp`, main TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b
 - Repository search for C133 consumers finds `PlatformInitPostMem` and `BiosGuardPolicyOverride` looking up C133 record key `0FD5C346-8260-4067-9469-CF9168A34290`; these reports do not establish mutation of the 4A record.
 - Text search of the repository found no other reference to key `4A525577-3469-4F11-99CF-FBCD5EF184E4` beyond the SiInitPreMemFsp constructor/builder analysis. This is not a complete raw-binary scan and does not exclude consumers that locate C133 and use a dynamically supplied key or write by offset.
 - Final classification: **Confirmed initial constructor value = 0** for DWORD `4A-record+0x3C`; **Unknown** whether any external consumer later mutates it before the callback reads it. Do not promote the initial value to a guaranteed runtime value without a complete consumer/write audit or runtime trace.
+
+
+### External writer found: SiliconPolicyPeiPreMem updates 4A record +0x3C (2026-12-31)
+
+Image:
+- Module: `SiliconPolicyPeiPreMem` in FV_BB.
+- TE body SHA-256: `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`.
+- Main extraction path: `14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin`.
+- Backup copy object SHA: `a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2`.
+
+#### Confirmed C133 lookup and record pointer
+- C133 PPI GUID bytes are referenced at VA `0xFFCBDB84`.
+- Key `4A525577-3469-4F11-99CF-FBCD5EF184E4` is referenced at VA `0xFFCBDE54`.
+- Function `0xFFCB73DD` obtains the C133 interface using helper `0xFFCB7086` at `0xFFCB73EF-0xFFCB7402`, then calls the record-search helper `0xFFCB6D7C` with ECX=container, EDX=`0xFFCBDE54`, and output pointer `[EBP-0x0C]` (`0xFFCB7402-0xFFCB7424`).
+- `0xFFCB6D7C` is the C133 variable-record lookup helper: it traverses count `[container+0x1E]`, begins at `container+0x24`, compares the 16-byte key at each record `+0x08`, advances by WORD `[record+0x02]`, and returns the matching record pointer through its output argument.
+- After lookup, `ECX=[EBP-0x0C]` is the pointer to the 4A record. On the success path, code writes byte `+0x41`, updates DWORD `+0x3C`, and writes byte `+0x42` (`0xFFCB74AC-0xFFCB74D0`).
+
+#### Exact +0x3C update
+At `0xFFCB74B8-0xFFCB74C7`:
+```asm
+movzx eax, BYTE PTR [ebp-0x58f]
+add   eax, eax
+xor   eax, DWORD PTR [ecx+0x3c]
+and   eax, 0x2
+xor   DWORD PTR [ecx+0x3c], eax
+```
+This preserves all bits except bit 1 and sets bit 1 equal to bit 0 of byte `[EBP-0x58F]`. Equivalent effect:
+`record_dword = (record_dword & ~2) | ((buffer[1] & 1) << 1)`.
+
+#### Source of the bit and update gate
+- The byte `[EBP-0x58F]` is byte 1 of a stack output buffer beginning at `[EBP-0x590]`.
+- The buffer is passed to a function pointer loaded from the C133 record found by a different key at `0xFFCBDB64`; requested buffer size is `0x578` (`0xFFCB7447-0xFFCB7468`). The call returns status in ESI; the record-field update path is skipped when that status is negative (`0xFFCB746A-0xFFCB7471`).
+- The function pointer's identity, the semantic meaning of its returned buffer byte 1, and the symbolic meaning of key at `0xFFCBDB64` remain unknown.
+- The sole direct caller of `0xFFCB73DD` found in this disassembly is `0xFFCB647B`, inside routine `0xFFCB63FF`. Caller invokes it after a sequence of preparation routines, when the status path reaches `0xFFCB6476-0xFFCB6480`. It is reached if the preceding indirect call returns an error (negative status), or if it succeeds and the byte at `[ESP+0x40]` equals `2`; otherwise the caller returns before this sequence. This is static control flow only, not proof the path executes on boot.
+
+#### Relationship to SiInitPreMemFsp callback
+- The SiInitPreMemFsp callback later reads DWORD `[4A-record+0x3C]` at `0xFFB56839`, then extracts bit 1 to choose a boolean path.
+- Constructor initial value is confirmed zero (previous section); this SiliconPolicyPeiPreMem writer can subsequently set/clear bit 1 based on bit 0 of the returned 0x578-byte buffer's second byte.
+- Therefore the callback's bit is **not guaranteed to remain zero** after C133 publication. Whether the writer runs before the SiInitPreMemFsp callback on a given boot remains unproven from these static callsites alone.
+
+#### Other literal-key candidate
+- `NbPei` (TE SHA `3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0`) also contains the C133 GUID and 4A key and passes the key to its C133 record lookup helper at `0xFFCAF16C-0xFFCAF171`. In the inspected caller range, it consumes the returned record to construct/output a separate data structure; no write to `[4A-record+0x3C]` was identified. Treat it as a key consumer candidate, not a confirmed writer.
+
+#### Evidence classification
+- Confirmed: SiliconPolicyPeiPreMem has a direct code path that obtains the 4A record pointer and writes its DWORD `+0x3C`.
+- Confirmed: the update sets bit 1 from bit 0 of byte 1 of a 0x578-byte buffer returned by a C133-record function pointer, while preserving other DWORD bits.
+- Unknown: semantic name of the service/key and meaning of the buffer byte; runtime call success; whether this writer executes before the SiInitPreMemFsp notification callback on boot.

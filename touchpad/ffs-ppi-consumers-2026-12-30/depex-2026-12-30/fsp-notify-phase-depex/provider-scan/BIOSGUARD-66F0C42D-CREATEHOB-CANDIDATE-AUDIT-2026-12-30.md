@@ -870,3 +870,22 @@ The known valid `7934156D-CFCE-460E-92F5-A07909A59ECA` RAW file previously ident
 The reported FSP header checksum failures also require validation of the checksum algorithm/field treatment against PI before using checksum status as a strict validity gate. Do not conclude that the FSP files themselves are malformed from this output alone.
 
 Next diagnostic: capture the scanner's console FV inventory and inspect the FV_BB `body.bin` at offset `0x49B98` directly (GUID, 24-byte header, size, state, checksum fields). Then compare the scanner's traversal offsets against an independently known-good parser's 56-file inventory from `touchpad/setup-protocol-provider/map-cmos-ppi-ffs.txt`.
+
+
+### Corrected FV_BB RAW FFS header and payload size (2026-12-30)
+
+User inspected the actual FV_BB `body.bin` and confirmed the correct file header at offset `0x49C58` (not `0x49B98`; the earlier decimal-to-hex conversion was wrong: decimal 302168 is `0x49C58`). The 24-byte header is:
+
+`6D 15 34 79 CE CF 0E 46 92 F5 A0 79 09 A5 9E CA CA AA 01 00 58 06 01 F8`
+
+Decoded: FileName `7934156D-CFCE-460E-92F5-A07909A59ECA`; Header checksum byte `0xCA`; File checksum byte `0xAA`; Type `0x01` (RAW); Attributes `0x00`; 24-bit total file size `0x10658`; State `0xF8`. Standard header size is `0x18`, so FFS data size is `0x10658 - 0x18 = 0x10640`.
+
+This supersedes the earlier extracted standalone-header measurement of total size `0x105F8` / data size `0x105E0`. That earlier measurement was not the correct authoritative FV_BB record boundary. The correct FV_BB record is at `0x49C58`.
+
+The payload DWORD at data offset `+0x10` is `0x00010640`, exactly equal to the corrected FFS data size. Therefore the previously reported `0x60` size mismatch is resolved. Under the PI `FfsGetFileInfo().BufferSize` semantics already documented above, the expected data size for this RAW file is `0x10640`; this is consistent with the producer HOB `+0x320` output and the `BiosGuardServices` equality check against payload `+0x10`. This is a static structural consistency result, not a runtime observation of the PEI call or HOB contents.
+
+The same FV_BB raw byte search found a second occurrence of the 7934156D GUID at `0x2DED4` and one occurrence of the alternate 2CBC GUID at `0x2DD24`. These are separate raw byte occurrences from the confirmed FFS header at `0x49C58`; their mere presence does not establish additional FFS records. Prior aligned-scan evidence placed the 2CBC occurrence inside the `SiliconPolicyPeiPreMem` TE image, and the 7934156D occurrence at `0x2DED4` should likewise be treated as an embedded occurrence unless independently validated as an FFS header by FV traversal.
+
+The structured scanner's early stop at `0x48` was invalid for this FV: the first 16 bytes at that offset are erased (`0xFF`), but the FV contains valid FFS data later. Its current "stop at first erased run" logic therefore misses later files. The scanner's checksum implementation also needs correction/validation: for this header, the Header checksum byte is `0xCA` and the other header fields are consistent with the standard checksum calculation after clearing the checksum fields and State. Do not use the prior JSONL as a negative scan result.
+
+**Current classification:** `7934156D…` is a confirmed, structurally plausible RAW FFS file in FV_BB at `0x49C58`, with data size `0x10640`. The alternate `2CBC10E3…` remains unconfirmed as an FFS FileName; the FV_BB occurrence at `0x2DD24` is an embedded GUID occurrence, not a validated FFS header. The earlier BiosGuardServices size-conflict hypothesis is withdrawn.

@@ -1427,3 +1427,46 @@ Exact canonical GUID searches found:
 Search the full extracted PE/TE image set for the exact in-memory byte sequence of protocol GUID `320AFE62-E593-49CB-A9F1-D4C2F4AF014C`:
 `62 FE 0A 32 93 E5 CB 49 A9 F1 D4 C2 F4 AF 01 4C`.
 It is both requested by `SaLateInitSmm` via SMM `LocateProtocol` and present in MM dependency expressions for `PchInitSmm` and `PchSmiDispatcher`. This makes its provider a concrete, higher-priority candidate to identify. Also scan `C6AA1F27-5597-4802-9F63-D62836598635` and `456D2859-A84B-4E47-A2EE-3276D886997D` in the same pass.
+
+
+## All-extracted-files exact GUID scan (2026-12-30)
+
+Input:
+- User-provided complete output: `touchpad/cmd-output.txt`.
+- Scanner traversed 11,399 files under `/home/u/code/x1504vap315-all-extract`; 0 read errors.
+- Exact 16-byte EFI in-memory byte sequences were searched. The reported counts include duplicated parent containers, extracted sections, FV copies, and nested `body.bin` representations; they are not counts of independent modules.
+
+Counts:
+| GUID | Exact hits |
+|---|---:|
+| `320AFE62-E593-49CB-A9F1-D4C2F4AF014C` | 60 |
+| `456D2859-A84B-4E47-A2EE-3276D886997D` | 140 |
+| `58DC368D-7BFA-4E77-ABBC-0E29418DF930` | 40 |
+| `C6AA1F27-5597-4802-9F63-D62836598635` | 116 |
+| `3E7D2B56-3F47-42AA-8F6B-22F519818DAB` | 15 |
+
+### Confirmed SaLateInitSmm call-site classification
+
+The scan output independently confirms the five GUIDs are present in SaLateInitSmm's extracted PE32 image. The disassembly at image RVAs:
+- `0x6000` / `3E7D2B56-3F47-42AA-8F6B-22F519818DAB`: passed to an interface method at `0x2329–0x2330`, via the interface pointer in global `0x66E0`. The exact method identity/provider is not yet established.
+- `0x6020` / `C6AA1F27-5597-4802-9F63-D62836598635`: Boot Services `LocateProtocol` at `0x1E9E–0x1EB2`; returned interface is passed to `0x1C98`.
+- `0x6030` / `58DC368D-7BFA-4E77-ABBC-0E29418DF930`: SMM System Table protocol lookup at `0x1E28–0x1E38`; output global `0x7018`.
+- `0x6050` / `320AFE62-E593-49CB-A9F1-D4C2F4AF014C`: SMM System Table protocol lookup at `0x1509–0x152C`; output interface global `0x6700`, used by subsequent hardware/configuration routines.
+- `0x60D0` / `456D2859-A84B-4E47-A2EE-3276D886997D`: SMM System Table protocol lookup at `0x1E45–0x1E55`; output global `0x7028`.
+
+The all-file scan therefore changes the previous conclusion: the GUIDs are not absent from PE/TE data; the first PE32/TE-only search was too restrictive. It does not by itself identify any protocol provider.
+
+### Cross-module dependency evidence
+
+- `320AFE62-E593-49CB-A9F1-D4C2F4AF014C` occurs in the MM dependency expression for `PchInitSmm` and `PchSmiDispatcher`.
+- `456D2859-A84B-4E47-A2EE-3276D886997D` occurs in MM dependency expressions for `SleepSmi`, `PchInitSmm`, `AsusSampleSmmWrapperPkg`, and `AsusWmiAtkDxeSmmCoreBin`.
+- `58DC368D-7BFA-4E77-ABBC-0E29418DF930` occurs in the `PchInitSmm` MM dependency expression.
+- `C6AA1F27-5597-4802-9F63-D62836598635` is used by SaLateInitSmm through Boot Services `LocateProtocol`; it is not one of the MM dependency GUIDs shown above.
+- `3E7D2B56-3F47-42AA-8F6B-22F519818DAB` is passed to the SaLateInitSmm interface method at `0x2329`; provider identity remains unknown.
+
+### Provider status and next work
+
+- **Confirmed:** SaLateInitSmm performs the protocol lookups listed above; the output interface for `320AFE...` is stored at `0x6700`.
+- **Observed:** exact GUID byte sequences are present in multiple module dependency/data representations. Duplicate hit counts must not be interpreted as provider counts.
+- **Unknown:** which module installs `320AFE...`, `456D...`, `58DC...`, or `3E7D...`; no provider is established by the current scan.
+- **Next:** inspect SMM protocol-install callsites in candidate modules and verify the exact GUID argument at each call. Prioritize `320AFE...` because SaLateInitSmm stores the returned interface at `0x6700` and invokes its methods; then check whether the same interface/GUID appears in `PchInitSmm` and other modules. Static presence or MM DEPEX alone is not proof of installation.

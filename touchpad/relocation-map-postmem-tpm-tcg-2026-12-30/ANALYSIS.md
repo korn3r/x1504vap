@@ -691,3 +691,31 @@ Evidence assessment:
 - Unknown: the runtime value of token `0x30005`, its source buffer, the GUID bytes at the computed pointer, and whether the HOB creation call executes/succeeds.
 
 This dynamic path is now the highest-priority FSP-M lead. The static `EA296D92...` and `9B3ADA4F...` HOBs are known PCD database/callback HOBs; the dynamic `0x30005`-derived GUID must be investigated separately.
+
+
+### PcdPeim external Raw section identified as the PEI PCD database
+
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/3 PcdPeim/0 Raw section/body.bin`.
+- Size: `0x1A0` (416 bytes).
+- SHA-256: `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`.
+- The first 16 bytes decode as `3C7D193C-682C-4C68-A68F-552DEA4F437E`, a GUID-shaped signature. The following DWORD at `+0x10` is `7`; DWORD at `+0x14` is `0x1A0`, matching the section size. The next DWORD at `+0x18` is zero.
+- At `+0x140`: `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` (MdeModulePkg token-space GUID).
+- At `+0x150`: `977C97C1-47E1-4B6B-9669-436699CBE45B` (the other token-space GUID already seen in FspPcdInit).
+- Target relocation GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` is absent from the complete 0x1A0-byte Raw section.
+- The bytes from `+0x70` through `+0x13F` contain compact indexed records and values; their exact field/table boundaries have not yet been decoded.
+
+Interpretation and external corroboration:
+- EDK II PcdPeim documentation describes this separate Raw section as the external PEI PCD database binary, validates its signature GUID and build version, and copies it into a PCD database GUID HOB. It documents internal tables including ExMapTable, LocalTokenNumberTable, SizeTable, GuidTable, and per-PCD value records. This matches the ASUS module's observed Raw section and its PCD database HOB path; it is implementation-context corroboration, not proof of exact source revision.
+- EDK II documents `PcdVpdBaseAddress` and `PcdVpdBaseAddress64` as PCDs used to specify the base of OEM VPD storage. The existing ASUS PcdPeim code reads MdeModulePkg token `0x30005` and `0x30006`; the earlier `0x30006` consumer path is consistent with the 64-bit VPD-base token.
+- Working hypothesis: `0x30005` is the 32-bit `PcdVpdBaseAddress` token. This remains an inference until the ASUS database's token mapping and local-token entry are decoded.
+- The database does not contain the target GUID as a literal. The dynamic GUID-HOB caller remains unresolved because its GUID pointer is read from the buffer addressed through token `0x30005`; that buffer may be OEM VPD data outside this Raw section.
+
+References:
+- EDK II Pcd.inf database format and PcdVpdBaseAddress declarations: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Pcd.inf
+- EDK II PEI PCD database load and BuildGuidHob implementation: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c
+
+Evidence boundary:
+- Confirmed: Raw section bytes, SHA-256, size, signature-shaped first GUID, build-version/length fields, two token-space GUIDs, and absence of target GUID bytes.
+- Observed: layout is consistent with the documented external PEI PCD database binary.
+- Inferred: token `0x30005` is `PcdVpdBaseAddress`.
+- Unknown: exact header/table field mapping for this build, local token entry corresponding to `0x30005`, actual VPD base/address, VPD contents, and runtime HOB creation.

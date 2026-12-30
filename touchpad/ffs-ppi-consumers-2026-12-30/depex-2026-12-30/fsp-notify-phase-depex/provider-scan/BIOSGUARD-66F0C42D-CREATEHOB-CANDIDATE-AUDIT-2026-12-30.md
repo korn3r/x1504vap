@@ -2563,3 +2563,39 @@ Current target status is unchanged:
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`: no provider identified.
 
 Evidence level: wrapper and direct callsites observed in static disassembly; successful runtime InstallPpi calls and the actual providers for the three target GUIDs remain Unknown.
+
+
+### SiInitPreMemFsp wrapper-aware InstallPpi descriptor decode (2026-12-30)
+
+The user reran descriptor decoding with the correct TE section mapping for the main `SiInitPreMemFsp` image:
+
+- Image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- ImageBase: `0xFFB38F4C`; StrippedSize: `0x1C0`; TE adjustment delta: `0x198`.
+- TE sections: `.text` RVA `0x240`, size `0x94AE0`; `.data` RVA `0x94D20`, size `0x72C0`; `.reloc` RVA `0x9BFE0`, size `0x1980`.
+- The earlier `VA ... not in TE sections` output was a decoder/address-mapping failure for this TE image, not evidence that the descriptor addresses were invalid. With TE section mapping applied, all 13 listed static descriptor candidates resolve into `.data`.
+
+Decoded descriptors (all flags `0x80000010`):
+
+| Descriptor VA | GUID | Interface VA |
+|---|---|---|
+| `0xFFBCE8DC` | `BC1CFBDB-7E50-42BE-B487-22E0A90CB052` | `0xFFBCE8B4` |
+| `0xFFBCE8D0` | `FEC36242-F8D8-4B43-8794-4F1F9F638DDC` | `0xFFBCE8AC` |
+| `0xFFBCE8C4` | `16A7EEAA-6EB6-4C84-AF57-C2A7CF36505C` | `0xFFBCE8B0` |
+| `0xFFBCE8B8` | `A494060D-98C5-4948-8457-74D71A3D0E85` | NULL |
+| `0xFFBD4028` | `53864900-5C89-48AB-A057-AAAB63C6A5E1` | NULL |
+| `0xFFBCEA64` | `D14319E2-407A-9580-8DE5-51A8FFC6D7D7` | `0xFFBCEA70` |
+| `0xFFBD0740` | `F38D1338-AF7A-4FB6-91DB-1A9C2183570D` | `0xFFBD0728` |
+| `0xFFBD066C` | `38CDD10B-767D-4F6E-A744-67EE1DFE2FA5` | NULL |
+| `0xFFBD0660` | `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` | NULL |
+| `0xFFBD0684` | `A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9` | NULL |
+| `0xFFBD0758` | `D497B143-F3EF-4192-A8C5-5EF6CD6E4C87` | NULL |
+| `0xFFBD0884` | `009E0CF9-CF4C-11EC-AFDB-8038FB7444F5` | NULL |
+| `0xFFBD0890` | `A7E3AE26-BCB3-493C-8ABB-394AC6EBF6C9` | NULL |
+
+GUID source file offsets are in the image `.data` section; the decode output reports `GUID file` offsets for each row. None of these 13 decoded GUIDs equals the three unresolved `PlatformInitPostMem` selectors (`455702CE...`, `69D13BF0...`, `D4DBA957...`).
+
+Interpretation:
+- **Confirmed statically:** the listed descriptor candidates contain the GUIDs and interface pointers shown above.
+- **Not established:** whether every descriptor is actually passed to the InstallPpi wrapper on an executed path, whether NULL-interface entries are accepted/meaningful marker PPIs, and whether any dynamically constructed descriptor among the other wrapper callers publishes one of the three target GUIDs.
+- This decode closes the specific static-descriptor candidates listed above; it does not close stack/heap-built descriptors, indirect wrapper paths, or other PEI images.
+

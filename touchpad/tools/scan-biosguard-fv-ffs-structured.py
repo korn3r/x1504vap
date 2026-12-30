@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Walk extracted UEFI Firmware Volumes and validate FFS file headers.
+"""Find and validate aligned FFS headers in extracted UEFI Firmware Volumes.
 
-Reports actual FFS FileName matches for BIOS Guard selector GUIDs.
-This is a structural scanner, not a complete PI firmware-volume validator.
+Enumerates 8-byte-aligned candidate headers instead of assuming that the first
+non-erased region follows the FV header. This handles leading free-space/padding
+and avoids stopping at an erased run before later files. It is a structural
+candidate scanner, not a full PI FV parser or runtime execution proof.
 """
 from __future__ import annotations
 
@@ -49,75 +51,71 @@ def parse_fv(data: bytes):
 
 def walk_fv(data: bytes, path: str, fv: dict):
     limit = fv["fv_length"]
-    off = align8(fv["header_length"])
     rows = []
     malformed = []
-    while off + 24 <= limit:
-        # FV free space is commonly erased bytes. Stop if the remainder is erased.
-        if data[off: min(off + 16, limit)] == b"\xff" * min(16, limit - off):
-            break
+    # FFS file headers are 8-byte aligned. Enumerate aligned candidates across
+    # the FV; do not stop at an erased run because it may precede later files.
+    for off in range(align8(fv["header_length"]), limit - 23, 8):
+        name = data[off:off + 16]
+        hit = next((g for g, b in TARGETS.items() if name == b), None)
+        if hit is None:
+            continue
         hdr = data[off:off + 24]
-        name = hdr[:16]
         ftype, attrs = hdr[18], hdr[19]
         size24 = int.from_bytes(hdr[20:23], "little")
         state = hdr[23]
         hlen = 32 if attrs & FFS_ATTRIB_LARGE_FILE else 24
         if off + hlen > limit:
-            malformed.append({"offset": off, "reason": "truncated FFS header"})
-            break
-        if hlen == 32:
-            fsize = struct.unpack_from("<Q", data, off + 24)[0]
-        else:
-            fsize = size24
+            malformed.append({"offset": off, "reason": "truncated FFS header",
+                               "guid": hit})
+            continue
+        fsize = (struct.unpack_from("<Q", data, off + 24)[0]
+                 if hlen == 32 else size24)
         if fsize < hlen or off + fsize > limit:
             malformed.append({
                 "offset": off, "reason": "invalid FFS file size",
-                "type": ftype, "attributes": attrs, "state": state,
-                "size": fsize, "remaining": limit - off,
-                "name_guid_raw": name.hex(),
+                "guid": hit, "type": ftype, "attributes": attrs,
+                "state": state, "size": fsize, "remaining": limit - off,
             })
-            # Do not resynchronize on arbitrary GUID-like bytes: stop this FV walk.
-            break
+            continue
 
-        # FFS header checksum: sum header bytes with Header, File and State
-        # checksum/state fields cleared must equal zero modulo 256.
+        # PI FFS header checksum: Header checksum is the two's-complement
+        # checksum of the header with HeaderChecksum, FileChecksum and State
+        # cleared. Equivalently, sum(cleared_header)+HeaderChecksum == 0.
         check = bytearray(data[off:off + hlen])
+        header_checksum = check[16]
+        file_checksum = check[17]
         check[16] = 0
         check[17] = 0
         check[23] = 0
-        checksum_ok = (sum(check) & 0xFF) == 0
+        header_checksum_ok = ((sum(check) + header_checksum) & 0xFF) == 0
 
-        file_checksum = hdr[17]
-        data_checksum_ok = None
+        payload = data[off + hlen:off + fsize]
         if attrs & FFS_ATTRIB_CHECKSUM:
-            payload = data[off + hlen:off + fsize]
             data_checksum_ok = ((sum(payload) + file_checksum) & 0xFF) == 0
         else:
             data_checksum_ok = (file_checksum == 0xAA)
 
-        hit = next((g for g, b in TARGETS.items() if name == b), None)
-        if hit or not checksum_ok:
-            rows.append({
-                "path": path,
-                "fv_length": limit,
-                "fv_header_length": fv["header_length"],
-                "file_offset": off,
-                "file_name_guid": hit,
-                "name_guid_raw": name.hex(),
-                "file_type": ftype,
-                "attributes": attrs,
-                "state": state,
-                "header_size": hlen,
-                "file_size": fsize,
-                "data_size": fsize - hlen,
-                "header_checksum_ok": checksum_ok,
-                "data_checksum_ok": data_checksum_ok,
-                "file_sha256": hashlib.sha256(data[off:off + fsize]).hexdigest(),
-                "data_sha256": hashlib.sha256(data[off + hlen:off + fsize]).hexdigest(),
-            })
-        off = align8(off + fsize)
-    return rows, malformed, off
-
+        rows.append({
+            "path": path,
+            "fv_length": limit,
+            "fv_header_length": fv["header_length"],
+            "file_offset": off,
+            "file_name_guid": hit,
+            "name_guid_raw": name.hex(),
+            "file_type": ftype,
+            "attributes": attrs,
+            "state": state,
+            "header_size": hlen,
+            "file_size": fsize,
+            "data_size": fsize - hlen,
+            "header_checksum_byte": header_checksum,
+            "header_checksum_ok": header_checksum_ok,
+            "data_checksum_ok": data_checksum_ok,
+            "file_sha256": hashlib.sha256(data[off:off + fsize]).hexdigest(),
+            "data_sha256": hashlib.sha256(payload).hexdigest(),
+        })
+    return rows, malformed, limit
 
 def main():
     if len(sys.argv) != 3:
@@ -150,7 +148,7 @@ def main():
     for v in volumes:
         print("FV:", v["path"], "length=0x%x" % v["fv_length"],
               "header=0x%x" % v["header_length"])
-    print("FFS records reported (target hits + checksum failures):", len(results))
+    print("Aligned target-GUID candidates:", len(results))
     print("Malformed traversal points:", len(errors))
     for r in results:
         print(json.dumps(r, sort_keys=True))

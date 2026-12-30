@@ -1026,3 +1026,29 @@ Other slot counts:
 Next: trace the PPI pointer used at the eight unique SiInitPreMemFsp +0x64 call sites back to LocatePpi/GetPpi acquisition and confirm the interface GUID. Reconstruct each call's full arguments and identify whether any token-space GUID is MdeModulePkg and whether token is 0x30005. Separately filter the 179 +0x4C calls only after confirming PCD PPI provenance.
 
 Reference for the EDK II PCD PPI method order: MdePkg/Include/Ppi/PiPcd.h; see https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h.html and https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h_source.html.
+
+### Re-evaluation of SiInitPreMemFsp +0x64 calls (2026-12-31)
+
+EDK II exposes two distinct PEI PCD PPIs and their method tables must not be conflated:
+- EFI_PEI_PCD_PPI (PI PPI GUID 01F34D25-4DE2-23AD-3FF3-36353FF323F1) has Set64 at +0x2C and SetPtr at +0x30. It has no SetPtrEx member.
+- EDK II PCD_PPI (GUID 06E81C58-4AD7-44BC-8390-F10265F72480) includes Ex methods; SetPtrEx is at +0x64.
+- The earlier broad-scan note that +0x2C is Get64Ex applies only to PCD_PPI's Ex-method layout. It must not be applied to EFI_PEI_PCD_PPI. Earlier PcdPeim calls through +0x2C are consistent with EFI_PEI_PCD_PPI.Set64, as previously established.
+
+Reference: EDK II PiPcd.h documents EFI_PEI_PCD_PPI and its GUID/methods; EDK II Pcd.h documents PCD_PPI and Ex methods. See https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h.html and https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h.
+
+Reconstructed the eight unique +0x64 call sites in SiInitPreMemFsp (FV_FSP_M_BACKUP object SHA 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242; duplicate FV_FSP_M object SHA a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3).
+
+Observed interface-pointer provenance immediately before several calls:
+- 0xFF81A26D: interface base in ESI; ESI was loaded at 0xFF81A213 from [EDI+0x14784].
+- 0xFF861656: ESI loaded at 0xFF861607 from [EBX+0x14784].
+- 0xFF8625BE: ECX loaded at 0xFF862577 from [EBX+0x14784].
+- 0xFF862B87: ECX loaded at 0xFF862B08 from [EBX+0x14784].
+- 0xFF86F429: EBX loaded at 0xFF86F393 from [ESI+0x14784].
+- 0xFF86C409: EAX loaded from a stack local at 0xFF86C402; the source of that local was not yet traced.
+- 0xFF86D56F and 0xFF86D581: ESI loaded from [ESP+0x5C] at 0xFF86D53A; its origin was not yet traced.
+
+Important ABI caveat: the visible call-site setup at these examples appears to push three arguments before the indirect call (e.g. GUID-like pointer/register, buffer pointer, size), whereas PCD_PPI.SetPtrEx has four arguments: Guid, TokenNumber, SizeOfValue, Buffer. This mismatch means +0x64 alone is insufficient to identify these calls as SetPtrEx. They may be another three-argument interface method, or an argument may be prepared elsewhere; do not label them PCD writers until the complete calling convention and interface identity are established.
+
+No raw GUID byte match for either standard PCD PPI GUID or the MdeModulePkg token-space GUID was found in the textual disassembly representation using the simple byte-string search; this is not a reliable negative because disassembly formatting/relocations may obscure data and the raw TE image has not yet been audited here.
+
+Next required evidence: trace the object field at +0x14784 back to its initialization/producer and determine the interface GUID or source. Also trace the stack/register origins for the remaining three calls. Only then classify +0x64 and reconstruct all arguments. No connection to DynamicEx token 0x30005 is established yet.

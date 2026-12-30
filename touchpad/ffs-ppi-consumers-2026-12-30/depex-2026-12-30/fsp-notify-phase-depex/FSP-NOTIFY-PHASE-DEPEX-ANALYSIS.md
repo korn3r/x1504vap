@@ -50,7 +50,7 @@ All three PPI dependencies are required for PEI dispatch.
 - GUID-B `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88` is absent from this DEPEX.
 - Therefore, `FspNotifyPhasePeim` does not have a direct DEPEX dependency on GUID-B.
 - `FspS3Notify` has a separate DEPEX dependency on GUID-B AND `EFI_PEI_PCD_PPI_GUID`.
-- FspNotifyPhasePeim's zero-state entrypoint branch Locates `EFI_DXE_IPL_PPI` and ReInstalls it with its own Entry function at RVA `0x3BA`; that function statically installs `EFI_PEI_END_OF_PEI_PHASE_PPI_GUID` before the FSP notify wait path. FspS3Notify separately registers for End-of-PEI under its S3-specific conditions. This is a plausible static trigger relationship, not proof that the callback runs on the target boot.
+- FspNotifyPhasePeim's zero-state entrypoint branch Locates `EFI_DXE_IPL_PPI` and ReInstalls it with its own Entry function at RVA `0x3BA`; that function statically installs `EFI_PEI_END_OF_PEI_PHASE_PPI_GUID` before the FSP notify wait path. FspS3Notify separately registers for End-of-PEI only when `[0xFED00148 + 0x15] == 1` and BootMode is `0x11`. Since FspNotifyPhasePeim's ReInstall branch is taken when the same byte is zero, these paths appear mutually exclusive. Do not treat RVA `0x3BA` as the End-of-PEI publisher for FspS3Notify's S3 path; that publisher remains unknown.
 
 ## Evidence classification
 

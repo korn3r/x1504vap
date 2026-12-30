@@ -1960,3 +1960,60 @@ FspInit PE32 SHA-256 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde96
 - D4DBA957: FspInit uses it as a variable-record collection key; PlatformInitPostMem separately uses it as a LocatePpi GUID. Provider unknown.
 
 Coverage caution: NO_STATIC_DESCRIPTOR_ARGUMENT in the broad scan is not a count of dynamic InstallPpi descriptors. The wrapper-caller inventory contains service-wrapper functions and direct callers; each caller must be classified separately. Some apparent +0x18 sites in other modules are interface methods, not PEI Services.InstallPpi.
+
+## Critical correction: PlatformInitPostMem TE raw-offset versus disassembly-VA mapping (2026-12-30)
+
+This section supersedes the earlier subsection that attributed the three E037 LocatePpi calls to GUIDs 455702CE, 69D13BF0, and D4DBA957. Those three GUIDs were decoded from raw file offsets but were incorrectly treated as if the same numbers were disassembly virtual addresses.
+
+Image: PlatformInitPostMem TE SHA-256 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70.
+Its metadata reports TE adjustment 0x1A0; .data virtual address 0x12FE0 and file offset 0x12E40. For this TE image, a byte at body-file offset X maps to disassembly VA X+0x1A0. The code immediates are VAs, not body-file offsets.
+
+### Actual LocatePpi selectors at RVA 0xE037
+
+Helper 0x653 calls PEI Services slot +0x20 (LocatePpi). The three actual code arguments are:
+
+| Callsite | GUID pointer VA | GUID bytes at that VA | Identity |
+|---|---:|---|---|
+| 0xE058 | 0x131D0 | 01 FA BF AE DC 7E FF 49 8D 88 CB 84 8C 5E 86 70 | AEBFFA01-7EDC-49FF-8D88-CB848C5E8670, gSiPolicyPpiGuid |
+| 0xE069 | 0x13110 | 57 FE 33 C1 C7 17 09 4B 8B 3C 97 C1 89 D0 AB 8D | C133FE57-17C7-4B09-8B3C-97C189D0AB8D |
+| 0xE094 | 0x130D0 | F5 6E B8 2A B5 EC 34 41 B5 56 38 54 CA 1F E1 B4 | 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4, EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID |
+
+### Actual collection record keys
+
+- At 0xE075–0xE07A, ECX is the interface returned by the second LocatePpi (C133); EDX is VA 0x12FE0. Bytes at VA 0x12FE0 are 46 C3 D5 0F 60 82 67 40 94 69 CF 91 68 A3 42 90, GUID 0FD5C346-8260-4067-9469-CF9168A34290. This key is present in the C133 constructor table in SiInitPreMemFsp at table 0xFFBD06BC, record size 0x28, attr 0x02, callback 0xFFB4F4F2, source 0xFFBCE160.
+- At 0xE160–0xE166, ECX is the interface returned by the first LocatePpi (gSiPolicyPpiGuid); EDX is VA 0x130A0. Bytes at VA 0x130A0 are 9E E9 2D 4B 17 75 04 4D 8C 02 F1 1A 59 2B 14 2F, GUID 4B2DE99E-7517-4D04-8C02-F11A592B142F. Its record semantics/source are not yet identified.
+
+### Static provider matches
+
+1. gSiPolicyPpiGuid:
+   - Provider image: SiInitFsp PE32 SHA-256 f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d.
+   - At RVA 0x4B0, helper 0x12567 returns the interface pointer. Code allocates a 12-byte descriptor, sets flags 0x80000010, GUID pointer 0x372F0, interface pointer to the returned object, and calls InstallPpi wrapper 0x1B071 at 0x4ED. GUID at RVA 0x372F0 is AEBFFA01-7EDC-49FF-8D88-CB848C5E8670.
+   - **Confirmed static provider path; runtime execution and InstallPpi success are not established.**
+
+2. C133FE57:
+   - Provider image: SiInitPreMemFsp TE SHA-256 a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3.
+   - At VA 0xFFB39CF3, the module calls InstallPpi with descriptor GUID C133FE57-17C7-4B09-8B3C-97C189D0AB8D and the collection interface returned by constructor 0xFFB46ECF.
+   - The C133 table contains the exact 0FD5C346 record requested by PlatformInitPostMem.
+   - **Confirmed static provider path; runtime execution and InstallPpi success are not established.**
+
+3. EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID:
+   - Provider image: NvramPei TE SHA-256 6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198.
+   - Its dynamic descriptor list is installed at VA 0xFFCD301F. Descriptor 1 has flags 0x10, GUID pointer 0xFFCD4684, and interface pointer allocation+0x18; the GUID is 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4. Descriptor 2 is 3CDC90C6-13FB-4A75-9E79-59E9DD78B9FA.
+   - **Confirmed static provider path; runtime execution and InstallPpi success are not established.**
+
+### What the previously decoded raw-offset GUIDs actually are
+
+The following bytes are present at the user's previously reported body-file offsets, but those offsets are not the VA operands used by the E037 LocatePpi calls:
+
+| Body-file offset | Corresponding disassembly VA | GUID | Correct interpretation |
+|---:|---:|---|---|
+| 0x131D0 | 0x13370 | 455702CE-4ADB-45D9-8B27-F7B0D9798AE0 | Separate GUID; HOB lookup use in TpvPei/SiInitPreMemFsp/FspInit/Usb4PlatformPei remains valid |
+| 0x13110 | 0x132B0 | 69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0 | gPlatformModuleTokenSpaceGuid; not the E037 LocatePpi selector |
+| 0x130D0 | 0x13270 | D4DBA957-0D9C-4AF2-9D40-35A844E493AD | Separate GUID; FspInit uses it as a policy-record lookup key |
+| 0x13090 | 0x13230 | 5F252C18-1781-4290-A7B6-FD99634C6A8A | PlatformInitPostMem's separately published/self-located PPI |
+| 0x12FE0 | 0x13180 | D7E7E1E6-CBEC-4F5F-AED3-FDC0A8B07E25 | Not the record key passed at E07A; E07A passes VA 0x12FE0, whose GUID is 0FD5C346 |
+| 0x130A0 | 0x13240 | 28CC9D2F-8990-4B84-8B0E-28DAD4C46CD7 | Not the record key passed at E166; E166 passes VA 0x130A0, whose GUID is 4B2DE99E |
+
+### Corrected conclusion
+
+The three E037 LocatePpi selectors are gSiPolicyPpiGuid, C133FE57, and EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. Static provider paths are identified for all three: SiInitFsp, SiInitPreMemFsp, and NvramPei respectively. The C133 record lookup key 0FD5C346 is independently present in the C133 table. The gSiPolicy collection key 4B2DE99E remains unexplained. The former claim that 455702CE, 69D13BF0, and D4DBA957 were the three selectors is withdrawn.

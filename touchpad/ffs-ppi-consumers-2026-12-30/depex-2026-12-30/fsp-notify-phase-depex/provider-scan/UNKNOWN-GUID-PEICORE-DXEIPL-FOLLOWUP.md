@@ -19,8 +19,8 @@ Image:
 - TE image SHA-256: `cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7`
 - Object disassembly: `FW_DUMP/objdump-archive/objects/cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7/disassembly.asm`
 - `.data` section SHA-1 (Git blob): `5365c595e82e7321b1b45d6a072be58b7ffd4545`
-- TE image base: `0xFF7E7E1C`
-- `.data` RVA: `0x5540`; target GUID at `.data+0xA0`, RVA `0x55E0`, VA `0xFF7E81FC`? **Correction:** the byte-level section mapping places the target GUID at `.data+0xA0`; its VA must be taken from the section's disassembly address plus 0xA0. The direct code reference shown below is `0xFF7E815C`, so the metadata/section VA mapping requires reconciliation before treating this address pair as definitive.
+- TE image base: `0xFF7E2B7C`
+- `.data` RVA: `0x5540`, section VA: `0xFF7E80BC`; target GUID at `.data+0xA0`, RVA `0x55E0`, VA `0xFF7E815C`.
 
 Static code reference:
 - At `0xFF7E348E`, code loads `ECX=0xFF7E815C` and calls `0xFF7E6D75`.
@@ -41,8 +41,8 @@ Image:
 - TE image SHA-256: `27b4fa7193f1d1e0fce217a4940f5ae697db05ab55a78eeefe8f7c3fe8ed660c`
 - Object disassembly: `FW_DUMP/objdump-archive/objects/27b4fa7193f1d1e0fce217a4940f5ae697db05ab55a78eeefe8f7c3fe8ed660c/disassembly.asm`
 - `.data` section Git blob SHA: `e2e2b0a88e53c6c76015ad42fde8532373cd6573`
-- TE image base: `0xFF95F9F0`
-- `.data` RVA: `0x3AE0`; target GUID occurs at `.data+0x60` (RVA `0x3B40`).
+- TE image base: `0xFF95CF10`
+- `.data` RVA: `0x3AE0`, section VA: `0xFF9609F0`; target GUID occurs at `.data+0x60` (RVA `0x3B40`, VA `0xFF960A50`).
 
 The target GUID is present as a complete EFI byte-order GUID in `.data`. The current disassembly audit did not find a direct immediate reference to the corresponding data address, nor a literal GUID in the `.text` section.
 

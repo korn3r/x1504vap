@@ -425,3 +425,74 @@ shown by the exporter; the images are IA-32 TE.
 - Scoped negative: the identified static GUID constants in the reviewed modules were not found to equal the target GUID in the whole-image exact-byte scan. No newly reviewed module body contained the target GUID bytes.
 - Unknown: BiosGuardRecovery's stack-sourced GUID has not been traced. Several candidate GUID constants still need raw .data bytes for symbolic decoding.
 - Not established: none of these findings proves runtime execution, target-HOB presence, or identifies the target GUID producer. A producer outside this nested FV, or a GUID assembled/copied dynamically, remains possible.
+
+
+## Raw TE image validation of additional GUID-HOB candidates (2026-12-30)
+
+The seven candidate TE images were added as image.bin under
+touchpad/relocation-all-peim-2026-12-30/. Their metadata confirms IA-32 TE
+images and supplies the .data VA-to-file-offset mapping used below. The
+target byte sequence
+f7 12 ab c1 aa 74 8d 40 a2 f4 c6 ce fd 17 98 71
+was searched across each complete image.bin; no match was found in any of
+the seven images.
+
+### GUID values decoded from actual image bytes
+
+All GUIDs below are decoded from the 16 raw bytes at the data source used by
+the CreateHob path, not inferred from disassembly text.
+
+| Module | GUID source RVA | Raw file offset | Decoded GUID |
+|---|---:|---:|---|
+| FwKeyHobPei | 0x700 | 0x568 | 4e0f9bd4-e338-4b26-843e-bd3ad9b2837b |
+| MsegSmramPeim | 0x640 | 0x4c0 | 5802bce4-eeee-4e33-a130-ebad27f0e439 |
+| MsegSmramPeim | 0x650 | 0x4d0 | 6dadf1d1-d4cc-4910-bb6e-82b1fd80ff3d |
+| TrEEPei | 0xA860 | 0xA6C0 | 711e7d64-1131-494b-a2d1-84806cd72d53 |
+| TrEEPei | 0xA8A0 | 0xA700 | 7cea4f7e-2052-46ed-befd-e22a44dc65e7 |
+| Usb4PlatformPei | 0xDA0 | 0xC20 | b6043ada-f129-482c-82d9-64e5b02a985d |
+| PiSmmCommunicationPei | 0x650 | 0x4D0 | ae933e1c-cc47-4e38-8f0e-e2f61d2605df |
+| PlatformInitPostMem | 0x16280 | 0x160E0 | e255aa36-3374-4774-8197-c74e2b06265b |
+| PlatformInitPostMem | 0x16290 | 0x160F0 | fca74e70-f94d-4160-add9-fb3ae598bb33 |
+| PlatformInitPostMem | 0x132D0 | 0x13130 | c2d628a1-dd7a-4865-a8ec-8961f357f863 |
+
+TE metadata and image hashes:
+- FwKeyHobPei: SHA-256 ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f.
+- MsegSmramPeim: SHA-256 a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49.
+- TrEEPei: SHA-256 ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b.
+- BiosGuardRecovery: SHA-256 942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271.
+- Usb4PlatformPei: SHA-256 c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a.
+- PiSmmCommunicationPei: SHA-256 278b22e3dfaa2de74da3ee3479d4841497afe46a74db468b8c13bbd1d377de49.
+- PlatformInitPostMem: SHA-256 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70.
+
+### BiosGuardRecovery stack-sourced GUID resolved
+
+The GUID copied into the HOB at RVA 0x645 is not an opaque runtime input.
+The enclosing function initializes the four DWORDs at stack offsets
+[ESP+0x48], [ESP+0x4C], [ESP+0x50], and [ESP+0x54] at RVAs
+0x452, 0x45E, 0x468, and 0x475 respectively:
+
+- DWORD at +0x48: 0x3878F550
+- DWORD at +0x4C: 0x4E6E1A55
+- DWORD at +0x50: 0x2A6A6F8C
+- DWORD at +0x54: 0x650E7EA1
+
+Interpreting the little-endian memory bytes as EFI_GUID yields
+3878f550-1a55-4e6e-8c6f-6a2aa17e0e65.
+
+At RVA 0x645, four MOVSD operations copy these 16 stack bytes into
+HOB+8. The call at RVA 0x630 creates a type 0x04 GUID Extension HOB of
+length 0x31. Therefore this is a confirmed static GUID-HOB producer with
+an in-function constant GUID, not a GUID supplied by an unresolved caller.
+The GUID is not the relocation-map target.
+
+### Updated assessment
+
+- Confirmed: each of the listed candidate HOB paths uses a GUID other than
+  C1AB12F7-74AA-408D-A2F4-C6CEFD179871.
+- Confirmed: BiosGuardRecovery's GUID is initialized directly by four
+  immediate DWORD stores in its function before being copied to HOB+8.
+- Confirmed scoped negative: none of these seven complete TE images contains
+  the target GUID byte sequence.
+- Not established: this does not exclude a target GUID assembled at runtime,
+  supplied from outside these images, or produced by a module outside the
+  audited nested FV. No target-GUID producer has yet been identified.

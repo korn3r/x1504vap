@@ -244,3 +244,38 @@ Still unknown:
 - The exact hash input pointer/length and whether the digest covers one, several, or all of these fields.
 - Whether the digest is compared, authenticated, or consumed by a later component.
 - Runtime success of FFS lookup and execution of this callback.
+
+
+## 10. SHA-256 input range reconstructed from callback arguments (2026-12-30)
+
+The callback's hash input is more specific than the earlier preliminary analysis suggested.
+
+At RVA `0x659-0x663`:
+- `[ESI+0xBC]` is the generated range-entry count, capped at `0x3F` at `0x646-0x64F`.
+- The callback computes `0xB0 + count * 8` and stores it at `[ESI+0x18]`.
+
+At RVA `0x69D-0x6C3`:
+- `0x69D` pushes the local pointer to the SHA context allocated earlier by PEI `AllocatePool` (allocation size returned by helper `0x97A` is `0x70`).
+- `0x6A3` initializes SHA-256 using helper `0x97E`.
+- `0x6A1` loads the length from `[ESI+0x18]`.
+- `0x6A9-0x6AB` passes that length, the address `ESI+0x18`, and the allocated SHA context to helper `0x98B`.
+- `0x6C3` finalizes the hash through helper `0x965`.
+- `0x6D6` copies the resulting 32-byte digest to the output object at `[EDI+0x20]`.
+
+Therefore, the SHA-256 input is the contiguous byte range:
+`[ESI+0x18, ESI+0x18 + (0xB0 + 8*count))`.
+
+This range includes:
+- The three 32-byte fields at object offsets `+0x30`, `+0x50`, and `+0x70` (RAW payload plus two image-resident constants).
+- The generated range-table area beginning at `+0xC0`, including its entries up to the computed end of the range.
+- Other intervening fields in the same contiguous object range.
+
+This establishes that the RAW payload and both 32-byte constants are inside the SHA-256 input range, assuming the successful allocation and copy path described above. It does **not** establish that the digest is compared against any of those three fields, nor that the digest is a signature/authentication result. The output digest is copied to a separate output structure.
+
+### Constants at image RVAs 0x12EC and 0x130C
+
+The callback copies 32 bytes from each RVA, but the currently committed disassembly listing does not expose a reliable complete byte dump for these data locations (objdump renders the surrounding zero/data area with an ellipsis). Their exact bytes and semantic identities remain unverified. A raw TE image extraction or section dump is still needed before identifying either constant or comparing them with the RAW payload/digest.
+
+### Evidence correction
+
+The earlier statement that the exact SHA update input was still wholly unknown is superseded by this reconstruction: the input base and length expression are statically recoverable. What remains unknown is the semantic purpose of the resulting digest and the identities of the two image-resident constants.

@@ -2093,3 +2093,19 @@ This supersedes earlier statements in this file that described helper 0xFFBD72D0
 A re-check of helper 0xFFBD721E corrects the earlier description of the HOB-list retrieval path. The helper recovers the PEI Services table pointer using the IDTR-based mechanism and calls table slot +0x30, which is GetHobList() in the standard IA32 PEI Services table. Similarly, helper 0xFFBD7296 calls PEI Services slot +0x34 (CreateHob()), and helper 0xFFBD7481 calls slot +0x48 (AllocatePages()).
 
 These operations do not use methods at offsets +0x30, +0x34, or +0x48 in the A9B114C4 interface. The pointer stored at 0xFED00148 is an A9B114C4 PPI interface/context object used by other parts of FspInitPreMem, including the 067E HOB payload initializer. HOB-list retrieval, GUID-HOB creation, and page allocation are separate PEI Services operations.
+
+
+## 2026-12-30 Follow-up: D570 callback RVA 0x412 reconstructed
+
+The earlier 2026-12-15 section that listed the D570 callback's semantics as unknown is superseded by the detailed static analysis in:
+
+`touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/D570-BIOSGUARD-CALLBACK-0x412-HELPER-ANALYSIS.md`.
+
+Key results:
+- The callback's `0x782` helper performs PEI `LocatePpi()`.
+- It locates `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670` (`gSiPolicyPpiGuid`) and `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`.
+- Helper `0x822` searches the first interface for record GUID `762F9DDB-1C89-4612-846B-EEDC8F622545`, and the second for `0FD5C346-8260-4067-9469-CF9168A34290`.
+- Helper `0x373` searches for FREEFORM FFS file `8E295870-D377-4B75-BFDC-9AE2F6DBDE22` and retrieves a RAW section. The archive manifest confirms a matching file in FV_BB; RAW payload size 32 bytes, SHA-256 `a350a2ec8ae50035bba40719b4957d678aafaa83160dae31e93cb571d827f325`.
+- The callback invokes internal SHA-256 helpers and PEI Services `FreePages()`.
+
+The callback still does not consume its D570 PPI interface argument. The exact meanings of the second PPI, record GUIDs, RAW payload, hash contract, and range/protection fields remain unknown. Runtime notification delivery remains unproven.

@@ -270,3 +270,52 @@ The conditional branch controlling helper `0xEA9` is the PEI `RegisterForShadow`
 - When the shadowed PEIM is dispatched again and RegisterForShadow returns `EFI_ALREADY_STARTED`, execution falls through `0x4B1` and follows the PPI installation/notification path.
 
 This explains why the database HOB creation helper is called on the first dispatch, while PCD PPI publication occurs on the shadowed dispatch. It is still static control-flow evidence; successful runtime dispatch/shadowing on the user's target has not been observed.
+
+
+## Cross-image PCD writer search: first pass (repository-indexed disassembly)
+
+Scope: searched repository-indexed disassembly text for the PCD PPI SetBool/Set8 and CallbackOnSet vtable call patterns, then inspected returned candidate callsites in context. This is a targeted first pass, not a byte-complete scan of every extracted image.
+
+### Exact-token results
+
+Searches for literal immediate token arguments `0x67`, `0x68`, and `0xB0` adjacent to the expected IA32 PCD call patterns returned no convincing direct SetBool/Set8 writer:
+- PCD_PPI.SetBool: vtable `+0x50`
+- PCD_PPI.Set8: vtable `+0x3C`
+- EFI_PEI_PCD_PPI.SetBool: vtable `+0x34`
+- EFI_PEI_PCD_PPI.Set8: vtable `+0x20`
+
+Literal-argument search alone cannot exclude register/stack/table-indirect token propagation, wrapper calls, or direct database writes.
+
+### Inspected near matches and exclusions
+
+1. `BiosGuardPolicyOverride`, SHA `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`:
+   - Calls through interface offsets `+0x38` and `+0x3C` around RVA `0x38F–0x3E8`.
+   - Arguments are iterator/index values and output pointers (e.g. token/index 0, 1, 2), and loop terminates on returned status. No literal target tokens `0x67`, `0x68`, or `0xB0` at these callsites.
+   - These calls are not established as SetBool/Set8 writers; treat them as unrelated PPI iteration/query candidates unless further interface identification says otherwise.
+2. `AsusPeiGopVideo` main/backup:
+   - SHA `6f790b241cfb3d4389085baab44d5de9f3336db13fa6cbd713104f2a8b01b9c3` and `d1103cfd49a92a60dc5e9291fd1b7a4755bbb6f05349670ef8ed6fd0a91508d2`.
+   - Calls at `+0x3C` are part of an interface loop with GUID/descriptor-like arguments and index values; not direct evidence of PCD Set8 for target tokens.
+   - Main and backup images are duplicates in behavior and should not be counted as independent writers.
+3. `AsusBiosPeiCrashFree` main/backup:
+   - SHA `e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615` and `d0bd4e0bb31891efe4135b7f3c8c7a367b8a716b38e3f4ef71c556fe48350847`.
+   - One `+0x50` call passes token `0x13` and Boolean `0`; it is not one of the target tokens.
+   - Main/backup callsites correspond; no target token writer established.
+4. `NvramPei`, SHA `4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588`:
+   - Has `+0x20` and `+0x50` indirect calls, but inspected argument shapes include multiple pointer/size arguments and do not match the PCD Set8/SetBool prototypes for target tokens.
+   - No target token write established.
+5. `RomDataMigration` main/backup:
+   - SHA `97bd24939d4b9e4a5751880dbfb0045fe613f32364b4603dcdbff276e5007867` and `dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638`.
+   - Calls at `+0x3C` and `+0x38` use a callback registration/query interface with token `0x3B`; not target PCD token IDs and not proven PCD database writers.
+6. `CpuFeaturesPei`, SHA `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233`:
+   - Code-search hits for token-like values and vtable offsets were incidental; no matching PCD SetBool/Set8 callsite found in inspected disassembly.
+
+### Important API clarification
+
+PCD_PPI and EFI_PEI_PCD_PPI have different Set slots, but their vtable offsets overlap other unrelated interfaces. A raw `call [eax+offset]` is only a candidate until the interface pointer is traced to the correct PPI GUID and the argument order matches the method prototype. In particular, do not classify generic `+0x38` or `+0x3C` calls as PCD callbacks or setters solely by offset.
+
+### Current result
+
+- No confirmed static writer to platform PCD tokens `0x67`, `0x68`, or `0xB0` found in this first repository-indexed pass.
+- The previous `platform-token-writer-candidates.jsonl` is empty (zero bytes); this is a scanner result, not proof of absence.
+- Confirmed static initial state in the first PCD Database HOB remains zero at offsets `0x390D`, `0x390E`, and `0x3922`.
+- Next step: expand the scan to every unique disassembly object in `objdump-archive/objects` and `embedded-images/objects`, deduplicate by image SHA, identify PCD interface acquisition by exact PPI GUID, then trace all calls to SetBool/Set8 and CallbackOnSet including token values propagated via registers, stack slots, or data tables. Separately scan for writes through pointers derived from the PCD HOB payload.

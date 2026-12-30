@@ -2692,3 +2692,49 @@ An exact EFI-byte-order scan of both complete extracted `image.bin` files found 
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
 
 **Conclusion:** no static or runtime-built InstallPpi descriptor in either PlatformInitPreMem image publishes any of the three target GUIDs. This module is therefore not the identified provider for the three PPI selectors used by PlatformInitPostMem. The conclusion is limited to these two image variants and the inspected InstallPpi paths; it does not rule out an indirect provider in another PEI image or an externally supplied FSP component.
+
+
+## PlatformInitAdvancedPreMem InstallPpi path audit (2026-12-30)
+
+Images examined:
+- Main FV_BB TE image SHA-256: `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930`.
+- Backup FV_BB TE image SHA-256: `0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca`.
+- Main TE metadata: ImageBase `0xFFC9EAB8`, entry-point RVA `0x359`; .text RVA `0x220`, .data RVA `0x6760`.
+- Main disassembly: `FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/disassembly.asm`.
+- Backup disassembly: `FW_DUMP/objdump-archive/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/disassembly.asm`.
+
+### Confirmed InstallPpi wrapper
+
+Main wrapper `0xFFC9FABC` obtains the PEI Services pointer through the SIDT-based sequence and calls the service-table method at `+0x18` (`0xFFC9FAD8`). It passes the descriptor pointer supplied in ECX. This is a genuine InstallPpi wrapper, distinct from the numerous interface-method calls that use numeric selectors and were previously false-positive candidates.
+
+Two direct callers:
+- `0xFFC9F8E0` (RVA `0xE28`): passes a newly allocated descriptor at the caller's ESI.
+- `0xFFC9FA1A` (RVA `0xF62`): passes static descriptor-list address `0xFFCA5244`.
+
+Backup has the corresponding calls at `0xFF9518E0` and `0xFF951A1A`, through wrapper `0xFF951ABC`. The two variants preserve the same GUID values and descriptor layout at corresponding RVAs.
+
+### Descriptor decoding
+
+Dynamic descriptor constructed at main `0xFFC9F8D0`:
+- Flags: `0x80000010`.
+- GUID pointer: `0xFFCA5088`, bytes `21 B9 C8 BE 0B B7 41 40 92 C1 37 24 DB AD 72 64`.
+- GUID: `BEC8B921-B70B-4041-92C1-3724DBAD7264`.
+- Interface pointer: returned in EAX by helper `0xFFCA1FD7`.
+- Descriptor memory is dynamically allocated; GUID itself is a fixed image constant.
+
+Static descriptor list at `0xFFCA5244` contains two 12-byte entries:
+| Descriptor VA | Flags | GUID pointer | GUID | Interface |
+|---|---:|---|---|---|
+| `0xFFCA5244` | `0x00000010` | `0xFFCA5188` | `6A8BF33A-3CFD-4BA2-81D3-DAD8836CBBC8` | NULL |
+| `0xFFCA5250` | `0x80000010` | `0xFFCA5058` | `EF398D58-9DFD-4103-BF94-78C6FE712F57` | `0xFFCA525C` |
+
+The first entry does not terminate the descriptor list; the second has the terminate-list bit. NULL interface is recorded as observed, without assigning marker-PPI semantics.
+
+### Target selector comparison
+
+None of the three InstallPpi GUIDs in these paths matches the unresolved selectors used by PlatformInitPostMem:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+
+**Conclusion (static evidence):** the inspected main and backup PlatformInitAdvancedPreMem InstallPpi paths publish three other GUIDs. They do not identify a provider for any of the three target selectors. This is a call-path conclusion for these two image variants; it does not prove runtime execution or exclude other publication mechanisms elsewhere.

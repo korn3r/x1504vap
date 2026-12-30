@@ -1242,3 +1242,46 @@ Unknowns:
 - Whether the observed accesses are exercised on a particular boot path.
 
 Next static lead: trace the stack-local context's initialization and all indirect/helper calls before `0xFFB568D9`, preserving stack deltas for the two `0xFFB4599F` zero-fill calls and the `0xFFB45A70` tail-call wrapper. In parallel, identify the origin of the service-table pointer through the earlier context setup path; do not infer it from the later `0x824D5A3A...` LocatePpi call.
+
+
+
+### NotifyPpi callback path into the large context builder (2026-12-31)
+
+Image:
+- `SiInitPreMemFsp` main TE SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+
+#### Callback registration
+
+At `0xFFB55C23–0xFFB55C76`, code allocates a 0x18-byte record and initializes:
+- `+0x00 = 0x4943524D` (bytes `"MRCI"` in little-endian memory);
+- `+0x04 = 0x80000020`;
+- `+0x08 = 0xFFBCE520` if bit 2 of `[PPI+0x3C]` is set, otherwise `0xFFBCE3F0`;
+- `+0x0C = 0xFFB572EF` (callback);
+- `+0x10 = 0`;
+- `+0x14 = 0`.
+
+The code passes the address `record+4` to helper `0xFFB487C3` after obtaining a PPI using GUID pointer `0xFFBCE290` at `0xFFB55C05–0xFFB55C1E`. This is consistent with registering a PEI notification descriptor whose standard fields begin at record+4; the leading magic and trailing fields are surrounding private data. Exact helper identity is not proven from this call alone, although the argument shape and callback field support a NotifyPpi path.
+
+#### Callback argument flow
+
+At callback `0xFFB572EF`:
+- `[ebp+0x0C]` is treated as a pointer to the record: the callback subtracts 4 and obtains the record base in ESI.
+- It reads the private field `[record+0x10]` and passes it as argument 1 to `0xFFB56721`.
+- It passes callback argument `[ebp+0x08]` as argument 2.
+- It passes the record base (ESI) as argument 3.
+- The call is at `0xFFB5732A–0xFFB57335`.
+
+Thus the large builder is reached through the registered callback, not as a direct ordinary call from the main entry point. The callback also uses `record+0x14` as a one-shot/state byte: it checks it before work and sets it to 1 before calling the builder.
+
+#### Meaning of the builder's sixth-argument stack reference
+
+Inside `0xFFB56721`, after allocating `0x332F0` bytes and saving EBX/EBP/ESI/EDI, the code reads `[esp+0x33318]` at `0xFFB5675C`. Accounting for the two outstanding 8-byte zero-fill calls and the saved registers, this resolves to the callback's second builder argument, which is the callback's first argument at `[ebp+0x08]` in `0xFFB572EF`. The current evidence therefore identifies this as the PEI-services argument passed through the notification callback, not an unexplained sixth logical input parameter. This is a stack-layout correction; do not infer a separate sixth API argument from the large displacement.
+
+#### What this does and does not explain
+
+- **Confirmed:** the large builder `0xFFB56721` is invoked by callback `0xFFB572EF`, registered from `0xFFB55C23–0xFFB55C76`; the callback forwards a private record field, its first callback argument, and the record base.
+- **Observed:** the record's private `+0x10` and `+0x14` fields are initialized to zero at registration; `+0x14` is then set to one on the callback path.
+- **Inferred:** `0xFFB487C3` is likely the PEI NotifyPpi registration helper because the code passes a descriptor-shaped pointer containing flags, GUID, and callback.
+- **Still unknown:** which later path, if any, populates the service-table pointer consumed at `[Context+0x14784]`; this callback chain by itself does not prove that the private record's `+0x10` field is that pointer. The builder's local buffer and the context passed to `0xFFB565EC` must still be traced separately.
+- **Not established:** no provider GUID or implementation for the private low-level service table has been identified by this callback analysis.

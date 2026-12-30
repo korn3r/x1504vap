@@ -1555,3 +1555,47 @@ Classification:
 - **Observed:** SaLateInitSmm passes varying numeric selectors and pointer/length arguments to method +0.
 - **Inferred:** protocol provides a family of SMM services with command-indexed operations; precise service names and data model remain unresolved.
 - **Unknown:** public protocol name, semantic names of operation IDs, and runtime call success.
+
+
+## SaLateInitSmm operation-3 calls: masked register-update request (2026-12-30)
+
+The four-entry `320AFE62...` interface's method +0 dispatcher maps selector 3 to provider handler RVA `0x1A3C` (dispatcher at `0x27D8`, selector-3 branch at `0x2826–0x282A`).
+
+### Handler 0x1A3C request format
+- Reads a DWORD channel/index from input structure `[RCX+0]`, a 64-bit target address from `[RCX+8]`, and two pointers from `[RCX+0x10]` and `[RCX+0x18]`.
+- Derives a one-hot lane mask `1 << (index & 3)`; validates index/length bounds and resolves a shared request buffer through helper `0x38F4`.
+- Serializes a 15-byte request header: WORD opcode `3` at request `+0`, byte lane/size field at `+2`, DWORD channel/index at `+3`, and QWORD target address at `+7`.
+- Copies four bytes from pointer `[input+0x10]` to request `+0x0F`, then four bytes from pointer `[input+0x18]` to request `+0x13`.
+- Calls helper `0x39B8` to finalize/advance the shared request buffer.
+- This is structurally a masked DWORD update request: target address plus mask DWORD plus value DWORD. The precise downstream hardware interpretation is not established by this serializer alone.
+
+### Three selector-3 calls from SaLateInitSmm
+All three calls use protocol method +0 at global interface pointer `0x6700`; dispatcher selector is `RDX=3`, channel/index `R8D=2`. The two stack arguments are pointers to mask and value DWORDs.
+
+1. Callsite RVA `0x1629`
+   - target address is derived from the selected `0x9DA0` descriptor and offset `+0xAC`;
+   - mask `0xFFFFF3FF`;
+   - value `2`.
+2. Callsite RVA `0x16BF`
+   - target address is derived from the selected `0x9DA0` descriptor and offset `+0x200`;
+   - mask `0xF3FFFFFF`;
+   - value `0`.
+3. Callsite RVA `0x175B`
+   - target address is derived from the selected `0x9DA0` descriptor and offset `+0x258`;
+   - mask `0xFFFFFFFB`;
+   - value `4`.
+
+These constants are materialized at SaLateInitSmm RVAs `0x15C9/0x15CC`, `0x1664/0x1668`, and `0x16FD/0x1701`, respectively. Call argument setup and invocation are at `0x1611–0x1629`, `0x16A3–0x16BF`, and `0x173F–0x175B`.
+
+### SaLateInitSmm selector-2 callsite
+- At RVA `0x17FC`, SaLateInitSmm calls method +0 with selector `RDX=2`, channel/index `R8D=0`, target address in R9, a length argument of 1, and a caller data-buffer pointer.
+- Provider selector 2 dispatches to handler RVA `0x1940`.
+- Handler 0x1940 serializes opcode `2`, target address, a length-derived field, and a caller-supplied data buffer into the shared request buffer.
+- This proves request shape and call arguments, but not whether the operation semantically reads from or writes to the target address; the handler copies the caller buffer into the request packet, and the downstream consumer of that packet is not yet identified.
+
+Classification:
+- **Confirmed:** SaLateInitSmm issues three selector-3 requests with the exact target-address/mask/value tuples above.
+- **Confirmed:** provider handler 0x1A3C encodes selector 3 as a request containing target address, mask DWORD, and value DWORD.
+- **Strongly inferred:** selector 3 is a masked 32-bit register-update operation.
+- **Observed:** SaLateInitSmm also issues selector 2 with length 1 and a caller buffer.
+- **Unknown:** target register/device identity, downstream request executor, and runtime completion/status for these calls.

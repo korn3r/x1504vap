@@ -1304,3 +1304,40 @@ Image:
 - The four counts at `0x66C4..0x66C7` control traversal of `0x9DA0` banks. They are distinct from the protocol-record count.
 - **Confirmed static behavior:** protocol-derived fields and separate per-group configuration metadata jointly gate and parameterize MMIO programming. The exact mapping of groups to devices/register blocks remains unknown.
 - **Limit:** no runtime trace proves the state machine executes on the target, and no raw .data extraction has yet verified the initial values/content of `0x9DA0`, `0x66C0`, or `0x66C4`.
+
+
+## SaLateInitSmm raw .data verification and correction (2026-12-30)
+
+Source:
+- Module: `SaLateInitSmm`
+- Image SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`
+- `.data` mapping: RVA `0x6000`, raw pointer `0x4E00`; raw offset = RVA - `0x6000` + `0x4E00`.
+- User-provided extraction is in `touchpad/cmd-output.txt` (Git blob SHA `52cb06abc864911a88de7a2c21c759a0d1978b5e`).
+
+### Verified raw contents
+
+- RVA `0x65C8` (raw `0x53C8`), 0x80 bytes, contains nonzero static data. First QWORD is `0x54`. Subsequent QWORD-sized slots include packed constants and a sequence beginning at RVA `0x6608` with DWORD values `0x00078000`, `0x00078001`, `0x00078002`, `0x00078003`, then `0x00098000..`. Do not assign semantics to the sequence without further references.
+- RVA `0x9180` (raw `0x7F80`), 0x400 bytes shown, is all zero.
+- RVA `0x9DA0` (raw `0x8BA0`), 0x1800 bytes shown, is all zero. This spans the four 0x600-byte banks used by routine `0x1848`.
+- Therefore these are the actual extracted file bytes, not a bad RVA-to-file-offset conversion. They establish static-image initialization only; external/runtime writes remain possible.
+
+### Consequence for routine 0x1848
+
+- At `0x1873`, routine `0x1848` sets bank base to `0x9DA0`; at `0x1891`, it tests the bank's first QWORD and skips the entry loop if zero. It advances by `0x600` for each of four groups (`0x18DD–0x18E4`).
+- Since all four bank regions are zero in the extracted image, all four bank-head tests are zero before any runtime modification. Consequently, the first-pass MMIO writes at `0x18A5–0x18D8` cannot be driven by statically initialized bank entries.
+- The parallel source range `0x9180..0x957F` is also zero in the extracted image. If runtime programming is expected, both descriptor and parallel-value data must be supplied or modified outside the static contents observed here.
+
+### Correction: 0x6110 is not a protocol-count-sized table
+
+Earlier note claiming that protocol-record traversal controls the number of entries built at `0x6110` was incorrect.
+
+- In routine `0x1C98`, after the protocol-record scan and secondary-HOB lookup, `0x1D0A` sets `DL = DIL`; `0x1CAF` initialized `ESI = 1` and no intervening instruction changes `SIL`.
+- The loop at `0x1D14–0x1D37` therefore executes exactly once: index 0 is read from `0x65C8`, masked with `0xFFF`, and stored at `0x6110`. From the extracted raw data, this value is `0x54`.
+- The later state-3 path at `0x1C2D–0x1C67` calls `0x1848`, loads `0x6110`, and writes the DWORD from global `0x8578` to MMIO address `0xC0000054`; it then copies the 128-byte buffer at `0x9D80` to MMIO `0xC0000080..0xC00000FF`.
+- The matched protocol record does not control the iteration count for `0x6110`. It still supplies the four byte fields copied to `0x8560..0x856F` and the two 16-byte blocks copied to `0xC4A0/`0xC4B0`.
+- The secondary BIOS Guard HOB lookup result remains unused at this callsite.
+
+### Evidence limits
+
+- Confirmed: raw static bytes, four zero-filled `0x9DA0` banks, zero-filled `0x9180` range, first static `0x65C8` QWORD = `0x54`, and one-iteration `0x6110` loop in the disassembly.
+- Unknown: who populates `0x9DA0`, `0x9180`, `0x66C0..0x66C7`, or other runtime globals; whether the routine is invoked on the target; and whether the MMIO operations occur.

@@ -360,4 +360,20 @@ python3 touchpad/tools/scan-66f0c42d-hob-guid-candidates.py \\
 
 Important distinction: the older `touchpad/tools/scan-biosguard-guid-references.py` scans a different GUID, `C4F0662D-0D0E-4C23-93C0-2D5295DC5E21` (EFI bytes `2D 66 F0 C4 ...`), not this investigation's `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` (EFI bytes `2D C4 F0 66 ...`). Its 399-image result must not be treated as coverage of the target GUID.
 
-The new scanner has been committed but has not yet been run against the user's local extraction tree in this session. Its output is the next required input for broadening the producer search beyond the already inspected PEIMs.
+The exact whole-firmware scan was subsequently run against the user's extracted firmware tree. The committed output is `touchpad/66f0c42d-guid-hob-candidates-2026-12-30.jsonl` (file SHA-256 should be taken from the scanner output/file metadata, not inferred from the Git blob SHA).
+
+Scanner summary:
+- Scan identifier: `BIOSGUARD_66F0C42D_GUID_HOB_CANDIDATES_V1`.
+- Target GUID: `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21`.
+- EFI byte order: `2d c4 f0 66 0d 0e 23 4c 93 c0 2d 52 95 dc 5e 21`.
+- Unique `body.bin` images scanned: **3,765**.
+- Unique candidate images: **0**.
+- Search included exact 16-byte GUID matches, all four little-endian DWORD chunks, and ordered nearby chunk occurrences within the configured `0x100` span.
+
+Interpretation:
+- No additional static candidate producer or consumer was identified by this scan.
+- This is a bounded negative result for the 3,765 extracted/deduplicated `body.bin` images, not proof that the HOB is never created.
+- A producer could construct the GUID dynamically, pass it through a generic HOB-creation helper, or reside in content not represented by the scanned `body.bin` set.
+- The six previously confirmed cross-phase consumers remain the current evidence-backed inventory. The producer is still unknown.
+
+The JSONL file's Git blob SHA reported by GitHub at upload is `22396540ade3aeebb9d30774423eee97205f3de8`; this is a repository object identifier, not the file's content SHA-256.

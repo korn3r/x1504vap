@@ -165,7 +165,7 @@ FSP WaitForNotify (RVA 0x3BA)
   FspWaitForNotify()
 ```
 
-The `FspS3Notify` module's End-of-PEI notification is a separate path. Its callback may be triggered by the End-of-PEI PPI installed by `WaitForNotify` if its own DEPEX and S3 conditions are satisfied. This is statically plausible but not runtime-proven.
+The `FspS3Notify` module's End-of-PEI notification is a separate path and must not be conflated with this replacement path. Its entrypoint requires `[0xFED00148 + 0x15] == 1` and BootMode `0x11`; the FspNotifyPhasePeim branch that ReInstalls DXE IPL is taken when the same byte is zero. These gates appear mutually exclusive. Therefore `WaitForNotify`'s End-of-PEI publication is **not established as the trigger for FspS3Notify on the S3 path**. The End-of-PEI publisher for the FspS3Notify S3 path remains unknown.
 
 ## 6. Correction to the previous provider scan
 

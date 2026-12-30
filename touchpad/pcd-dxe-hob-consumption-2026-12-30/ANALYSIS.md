@@ -872,6 +872,6 @@ The exact source-level PCD token name is not established by the current evidence
 ### Evidence classification refinement
 
 - **Confirmed (static + PPI ABI):** helper `0xB1CD` locates `EFI_PEI_PCD_PPI` using GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F1`.
-- **Confirmed (static + PPI ABI):** the call at `0xB1E9` invokes the interface method at `+0x10), identified as `Get64`, with token-space GUID `A1AFF049-FDEB-442A-B320-13AB-4CB72BBC` and token `0x30006`.
+- **Confirmed (static + PPI ABI):** the call at `0xB1E9` invokes the interface method at `+0x10), identified as `Get64`, with token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` and token `0x30006`.
 - **Confirmed (static):** the returned QWORD is stored at HOB offset `+0x60), then copied by PcdDxe callback `0x253C` into global `0x2840`.
 - **Inferred:** token `0x30006` supplies the PCD address base consumed by PcdDxe. The numerical dataflow is confirmed; the token's symbolic name and intended semantic description remain unknown.

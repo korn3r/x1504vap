@@ -142,3 +142,8 @@ Detailed descriptor bytes, code references, source comparison, and revised chain
 `../fsp-notify-phase-depex/provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
 
 This resolves the provider identity statically; it does not prove runtime dispatch, successful ReInstallPpi, or invocation of WaitForNotify.
+
+
+### Gate correction: do not connect WaitForNotify to FspS3Notify without further evidence
+
+The authoritative FspS3Notify reanalysis (`FSP-S3-NOTIFY-DESCRIPTOR-REANALYSIS-v2.md`) shows its entrypoint requires `[0xFED00148 + 0x15] == 1` and BootMode `0x11`. FspNotifyPhasePeim's ReInstallPpi/WaitForNotify branch is reached when the same byte is zero. These conditions appear mutually exclusive. Therefore the End-of-PEI PPI installed by FspNotifyPhasePeim RVA `0x3BA` must not be treated as the End-of-PEI event source for FspS3Notify's S3 callback. The publisher for the FspS3Notify S3 path remains unknown.

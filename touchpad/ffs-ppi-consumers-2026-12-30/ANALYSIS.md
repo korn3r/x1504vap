@@ -2065,3 +2065,18 @@ The PCD interface method calls in PlatformInitPostMem can be mapped to the stand
 - RVA 0xB1FE calls method +0x14 = GetPtr with token-space GUID 72D1FFF7-A42A-4219-B995-5A67536EA42A (VA 0x13000) and a token supplied by its caller. The token-space identity and token meaning are Unknown.
 - RVA 0xB22C calls method +0x30 = SetPtr with the same 72D1FFF7 token-space GUID, token from EDX, and caller-supplied size/buffer arguments. The exact target PCD and runtime values are Unknown.
 - F69ABF86-4048-44EF-A8EF-6C7F204AC8DA at body offset 0x13450 / VA 0x135F0 is still present in the image and PEI DEPEX, but it is not the B1E9 Get64 token-space argument. Its separate DEPEX/provider/consumer role remains open.
+
+### gSiPolicy collection record provenance: both PlatformInitPostMem keys found in SiInitFsp tables
+
+SiInitFsp PE32 SHA-256 f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d.
+
+- Helper 0x12567 computes the variable collection size from multiple PCD/configuration size values, allocates the collection through helper 0x1254F, initializes its header, and inserts record tables through helper 0x22449.
+- Helper 0x22449 iterates 12-byte table entries: source GUID pointer at +0x00, WORD record size at +0x04, BYTE attribute at +0x06, optional callback pointer at +0x08. It copies the 16-byte GUID into a local record, inserts the record through helper 0x7952, then invokes the optional callback with the inserted record pointer.
+- Table at VA 0x37DE4 is passed to 0x22449 from 0x127E2. Its first entry points to GUID source VA 0x370A0 = 4416506D-1197-4722-A5B4-4611F9239EAE, size 0x40, attr 0x01, callback 0x5661.
+- Table at VA 0x37DC0 is passed to 0x22449 from 0x127FC. Its first entry points to GUID source VA 0x37170 = 4B2DE99E-7517-4D04-8C02-F11A592B142F, size 0x20, attr 0x01, callback 0x5646.
+- Callback 0x5661 for 4416506D modifies the record's flags/fields: ORs 0x2 into +0x28, ORs 0xC0000000 into +0x20, writes WORD 0x73 at +0x38, ORs 0x3 into +0x30 and +0x34, then applies additional bit updates to +0x28.
+- Callback 0x5646 for 4B2DE99E ORs DWORD 0x3 into record +0x1C.
+- SiInitFsp separately looks up both keys in its gSiPolicy collection with helper 0x799D at RVA 0xF7D (4416506D) and 0xFAF (4B2DE99E).
+- PlatformInitPostMem later looks up the same records through the gSiPolicyPpiGuid interface: 4B2DE99E at RVA 0xE166 and 4416506D at RVA 0xD3B4. This closes their collection provenance and confirms they are records in the gSiPolicy PPI, not PPI selectors themselves.
+
+Evidence status: record GUIDs, table pointers, sizes, attributes, callbacks, and callsites are Confirmed statically. Their high-level semantic names and runtime contents remain Unknown.

@@ -2146,3 +2146,27 @@ Image: `SiInitPreMemFsp`, SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae7
 - **Observed:** object header fields `+0x02`, `+0x18`, `+0x1E`, and `+0x20` are initialized as above; entry insertion helper maintains count and remaining capacity.
 - **Unknown:** formal interface type, meanings of individual record kinds, and identity of the indirect allocation provider.
 - Next decode: map the static table addresses in the `0xFFBD0100–0xFFBD06BC` range to file offsets and dump their raw records; then trace helper `0xFFB488BE` and its interface provider. Do not label this interface as a known policy PPI until the table contents or consumers establish that identity.
+
+
+#### Refined record format and table traversal
+
+A closer reading of `0xFFB4F25C` confirms the descriptor layout and corrects the earlier tentative field description:
+
+- The table entry stride is `0x0C` bytes.
+- Entry `+0x00`: pointer to a 16-byte source object. The helper copies exactly 16 bytes from this address into a local record.
+- Entry `+0x04`: WORD copied into the local record as a WORD metadata field.
+- Entry `+0x06`: BYTE copied into the local record as a BYTE metadata field.
+- Entry `+0x08`: optional callback pointer. If nonzero, it is called with a pointer to the local record after the record-insertion helper has been called.
+- The 16-byte source objects are GUID-shaped data in the inspected table dump, but their semantics are not assigned until individually decoded.
+- `0xFFB443A5` validates the WORD size at local record `+0x02` for 4-byte alignment and against remaining object capacity at object `+0x20`; it copies a 0x1C-byte record into the variable object, decrements remaining capacity, increments WORD count at object `+0x1E`, and returns the inserted record pointer through the local record's first DWORD.
+- `0xFFB4F25C` then invokes the optional callback from entry `+0x08`, passing the local record pointer. Callback behavior is per-entry and can modify the newly inserted record/object.
+
+Constructor `0xFFB46ECF` invokes this mechanism over numerous descriptor arrays. Explicit call counts include:
+- `0xFFBD06BC`: 3 entries
+- `0xFFBD021C`: 5 entries
+- `0xFFBD010C`: 2 entries
+- `0xFFBD06A8`, `0xFFBD0200`, `0xFFBD0178`, and several other individual table slices: 1 entry each.
+
+The constructor first computes object capacity from these table descriptors, allocates a variable-sized object, initializes a base 0x24-byte record, then appends the described records. The allocator wrapper `0xFFB46EAE` calls `0xFFB46E93`; that helper obtains a service/interface pointer through `0xFFB488BE` and invokes method offset `+0x4C`. The identity and allocation contract of that indirect service remain unknown.
+
+**Next decode required:** resolve each entry's source pointer to its 16-byte GUID and record its size, metadata byte, and callback VA. This will allow grouping record types and inspecting the callbacks for actual policy semantics.

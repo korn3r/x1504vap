@@ -1,0 +1,75 @@
+# PCD database HOB and SKU-delta follow-up — 2026-12-30
+
+## Scope
+
+Follow-up to the PCD database v7 decode for the FV_BB1 PcdPeim Raw section:
+- Raw database SHA-256: `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`
+- Raw size: `0x4780`
+- Header: `Length=0x3578`, `UninitDataBaseSize=0x3EE`, `LengthForAllSkus=0x4780`
+- PcdPeim TE SHA-256: `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`
+- Disassembly: `FW_DUMP/objdump-archive/objects/a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d/disassembly.asm`
+
+## Confirmed / observed
+
+### PCD database HOB GUID
+
+- GUID: `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+- Exact EFI bytes: `92 6D 29 EA 0B 69 3C 42 8C 28 33 B4 E0 A9 12 68`.
+- Binary scan output: `pcd-db-hob-guid-hits.jsonl`.
+- The GUID occurs in the FV_BB1 PcdPeim TE image (TE image SHA above), FV_FSP_M PcdPeim TE variants, and PcdDxe images, plus enclosing FV/container copies. Container hits are not independent executable providers.
+- In the FV_BB1 PcdPeim disassembly, GUID data is at RVA `0x1760`.
+- Helper `0x1327` sets ECX to `0x1760`, calls `0x14E4`, then adds `0x18` to the returned HOB pointer. This is a GUID-HOB payload accessor.
+- Helper `0x14E4` calls `0x1498` to obtain the HOB-list head, then iterates HOBs via `0x14C3`; it compares the requested GUID with the GUID at HOB header +8 using `0x1685`. This is static evidence of GUID-HOB lookup, not creation.
+- Therefore this PcdPeim image consumes/locates the PCD database HOB. The GUID hit alone does not establish that this image creates the HOB.
+
+### SKU delta application routine
+
+- Routine `0x286` reads a WORD from its input structure, obtains the PCD database HOB payload via `0x1327`, and queries DynamicEx token `0x30005` in token space GUID at RVA `0x1740` (`A1AFF049-FDEB-442A-B320-13AB4CB72BBC`) through helper `0x806`.
+- It then traverses SKU delta records in the database payload, matching SKU identifiers and iterating the delta entries.
+- At `0x3A6–0x3BB`, the loop:
+  - loads a DWORD delta entry;
+  - extracts the low 24 bits as the destination offset;
+  - extracts the high byte as the replacement value;
+  - writes that byte to `database_base + offset`.
+- This confirms that the image contains code to apply SKU delta records to the PCD database HOB.
+- Static code presence does not prove that the callback executes on this machine or that any particular SKU is selected at runtime.
+
+### Registration path
+
+- Function `0x484` contains a branch that calls helper `0x972` with:
+  - token-space GUID pointer `0x1740`;
+  - DynamicEx token `0x30004`;
+  - callback address `0x286`.
+- This is consistent with registering the SKU-delta routine as a callback for the PCD token used to select the SKU. The exact API identity should remain provisional until helper `0x972` and the PCD interface method are mapped against the protocol ABI.
+- The alternative branch locates several PPIs and invokes helpers `0x15C9` / `0x15A0` with static descriptors at `0x1884`, `0x1860`, `0x1890`, and `0x186C`. The two known descriptors at `0x1884` and `0x1890` correspond to the PCD PPIs previously decoded. Do not infer successful runtime installation from static descriptor references.
+
+## PCD values and SKU delta findings
+
+The decoded local-token descriptors remain:
+- DynamicEx `A1AFF049...:0x30006`: descriptor `0x08003660`, DATA/UINT64, offset `0x3660`.
+- DynamicEx `69D13BF0...:0x113`: descriptor `0x010038FB`, DATA/UINT8, offset `0x38FB`.
+- DynamicEx `69D13BF0...:0x114`: descriptor `0x010038FC`, DATA/UINT8, offset `0x38FC`.
+- Platform token `0x67`: descriptor `0x0110390D`, DATA/UINT8/BOOLEAN, offset `0x390D`.
+- Platform token `0x68`: descriptor `0x0110390E`, DATA/UINT8/BOOLEAN, offset `0x390E`.
+- Platform token `0xB0`: descriptor `0x01103922`, DATA/UINT8/BOOLEAN, offset `0x3922`.
+
+The complete SKU delta parser output in `cmd-output.txt` showed:
+- 90 SKU IDs in the SKU ID table at `0x50`.
+- Non-empty delta records contain 9–16 entries.
+- No parsed delta entry targets any of the six offsets listed above.
+- The delta records occupy the end of the Raw database, beginning at `0x3578`; the entries inspected do not patch the six PCD offsets.
+- This is a negative result for the decoded Raw SKU delta records only. It does not exclude other runtime Set operations or external updates.
+
+## Writer scan status
+
+- `platform-token-writer-candidates.jsonl` is empty (zero bytes; SHA-256 `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`).
+- No writer candidates were emitted by that scan.
+- This is not proof that tokens `0x67`, `0x68`, or `0xB0` are never written. The scan may miss indirect PCD API calls, token-number indirection, PCD database pointer writes, or writes through protocol wrappers.
+- Next useful audit: identify all PCD Set/Callback methods in PEIMs and DXE modules, resolve the exact protocol vtable slots from the relevant PCD PPI ABI, then trace calls with token IDs `0x67`, `0x68`, and `0xB0`. Also inspect writers to the PCD database HOB payload offsets `0x390D`, `0x390E`, and `0x3922`.
+
+## Evidence limits
+
+- Confirmed: GUID-HOB lookup helper; SKU delta traversal and byte-write loop; local-token descriptor types and offsets; no matches in the parsed SKU delta entries.
+- Observed: static callback-registration callsite references token `0x30004` and callback `0x286`.
+- Inferred: the callback is intended to apply SKU deltas when the SKU-selection PCD changes.
+- Unknown: runtime HOB creation/contents, callback registration success, selected runtime SKU, and any later writes to the three BOOLEAN PCDs.

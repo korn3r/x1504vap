@@ -55,7 +55,7 @@ The PcdPeim TE image in FV_BB1 / FV_BB1_BACKUP:
 
 Confirmed static HOB lookup:
 - .data RVA 0x1760 contains EFI GUID bytes 92 6D 29 EA 69 0B 3C 42 8C 28 33 B4 E0 A9 12 68, i.e. EA296D92-0B69-423C-8C28-33B4E0A91268 (gPcdDataBaseHobGuid).
-- Helper RVA 0x1327 calls the HOB-list lookup helper at RVA 0x12E4 (VA 0xFFFCBC94 in the backup image).
+- Helper RVA 0x1327 calls the HOB-list lookup helper at RVA 0x14E4 (VA 0xFFFCBC94 in the backup image).
 - The HOB-list helper calls PEI Services GetHobList through slot +0x30, walks HOBs of type EFI_HOB_TYPE_GUID_EXTENSION (Type=4), compares the 16-byte GUID at HOB header +0x08, and returns the matching HOB.
 - RVA 0x1327 adds 0x18 to the returned HOB pointer, yielding the GUID HOB data pointer.
 - This is direct static evidence that the PcdPeim service code consumes/looks up an existing PCD database GUID HOB.

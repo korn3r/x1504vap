@@ -161,3 +161,24 @@ The FspNotifyPhasePeim DEPEX uses D570 as a GUID dependency and its entrypoint d
 This analysis is for the FV_FSP_M PeiCore image identified by SHA-256 above. The separate FV_BB1 PeiCore image has a different hash and is not substituted for this target. The target image is the same one used for the earlier PeiCore decompression-PPI trace.
 
 No runtime instrumentation was available in this analysis; static control flow does not establish that the code executed on a particular machine boot.
+
+
+## 8. Matching NotifyPpi consumer found: BiosGuardPolicyOverride
+
+A firmware-wide D570 follow-up identified a matching notification registration:
+
+- Module: `BiosGuardPolicyOverride`
+- TE image SHA-256: `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`
+- PEI Services call: RVA `0x7CF`, slot `+0x24` (`NotifyPpi`)
+- Notify descriptor: RVA `0xF10`
+- Descriptor flags: `0x80000020`
+- GUID pointer: RVA `0x0EE0`
+- GUID: `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779`
+- Callback: RVA `0x0412`
+
+The callback body at RVA `0x412-0x6E8` uses its first argument as the PEI Services pointer and does not read its own second or third callback arguments (`[EBP+0x0C]` and `[EBP+0x10]`). In particular, it does not consume the PPI interface pointer. Thus the NULL interface forwarded by the PEI Core notification helper is compatible with this callback's observed argument handling.
+
+Detailed call-site, descriptor, callback, and evidence analysis:
+`D570-NOTIFYPPI-CONSUMER-BIOSGUARD-POLICY-OVERRIDE.md`.
+
+This establishes one static D570 NotifyPpi consumer, not runtime delivery. Other consumers outside the scanned image set remain possible.

@@ -2738,3 +2738,52 @@ None of the three InstallPpi GUIDs in these paths matches the unresolved selecto
 - `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
 
 **Conclusion (static evidence):** the inspected main and backup PlatformInitAdvancedPreMem InstallPpi paths publish three other GUIDs. They do not identify a provider for any of the three target selectors. This is a call-path conclusion for these two image variants; it does not prove runtime execution or exclude other publication mechanisms elsewhere.
+
+
+## FspInitPreMem InstallPpi path audit (2026-12-30)
+
+Image examined:
+- Module: `FspInitPreMem`, FV_FSP_M, TE IA32.
+- Image SHA-256: `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`.
+- ImageBase: `0xFFBD67B8`; entry-point RVA `0x499` (VA `0xFFBD6C51`).
+- Disassembly: `FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/disassembly.asm`.
+
+### InstallPpi wrapper and callsites
+
+Wrapper `0xFFBD742E` obtains the PEI Services pointer through the SIDT-based sequence and invokes service-table slot `+0x18` at `0xFFBD744A`. Six direct callsites were found:
+
+| Callsite | Descriptor source | Descriptor kind | GUID |
+|---|---|---|---|
+| `0xFFBD6DD2` | static descriptor `0xFFBDC6A0` | static; submitted after a LocatePpi failure | `EF398D58-9DFD-4103-BF94-78C6F4FE712F` |
+| `0xFFBD70E0` | static descriptor `0xFFBDC6BC` | static | `1F4C6F90-B06B-48D8-A201-BAE5F1CD7D56` |
+| `0xFFBD7113` | static descriptor `0xFFBDC6B0` | static | `7408D748-FC8C-4EE6-9288-C4BEC092A410` |
+| `0xFFBD715D` | AllocatePool result | dynamic 12-byte descriptor | `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` |
+| `0xFFBD71F3` | AllocatePool result | dynamic 12-byte descriptor | `85270BEF-6984-4375-A6EA-B5AA906EDD4A` |
+| `0xFFBD7503` | AllocatePool result | dynamic 12-byte descriptor | `49EDB1C1-BF21-4761-BB12-EB0031AABB39` |
+
+Static descriptor fields:
+- `0xFFBDC6A0`: flags `0x80000010`, GUID pointer `0xFFBDC3B8`, interface `0xFFBDC6AC`.
+- `0xFFBDC6B0`: flags `0x80000010`, GUID pointer `0xFFBDC498`, interface NULL.
+- `0xFFBDC6BC`: flags `0x80000010`, GUID pointer `0xFFBDC458`, interface `0xFFBDC6C8`.
+
+Dynamic descriptors:
+- `0xFFBD715D`: AllocatePool wrapper `0xFFBD765F` is called with size `0x0C`; fields are flags `0x80000010`, GUID pointer `0xFFBDC388`, interface pointer from ESI.
+- `0xFFBD71F3`: AllocatePool wrapper `0xFFBD765F` is called with size `0x0C`; fields are flags `0x80000010`, GUID pointer `0xFFBDC328`, interface pointer from EBX.
+- `0xFFBD7503`: a 12-byte descriptor is allocated through the same helper; fields are flags `0x80000010`, GUID pointer `0xFFBDC608`, interface pointer from ESI.
+- Allocation failure branches bypass the corresponding InstallPpi call. Static call paths do not prove runtime execution or successful installation.
+
+### NotifyPpi distinction
+
+The same image contains separate NotifyPpi calls:
+- `0xFFBD6DA6` invokes PEI Services slot `+0x24`, passing descriptor/list at `0xFFBDC694`.
+- `0xFFBD7212` invokes PEI Services slot `+0x24`, passing descriptor at `0xFFBDC688`.
+These are notification registrations, not InstallPpi publications. In particular, the `0xFFBDC688` record must not be counted among the six InstallPpi descriptors.
+
+### Target selector comparison
+
+None of the six InstallPpi GUIDs matches:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+
+**Conclusion (static evidence):** the inspected FspInitPreMem image contains six InstallPpi paths publishing other GUIDs. It does not identify a provider for the three target selectors. This conclusion is limited to the inspected FspInitPreMem TE image and its statically visible wrapper callsites; it does not exclude external FSP components or indirect publication by another module.

@@ -581,3 +581,20 @@ The earlier attribution of the `PlatformInitDxe` `LocateProtocol` GUID to `80CF7
 - Other `+0x20) and `+0x34) candidates in this set are PEI Services calls or remain unclassified; do not identify a PCD method from offset alone.
 - No confirmed setter for standard platform tokens `0x67`, `0x68`, or `0xB0` was found in the reviewed GUID-hit subset.
 - Coverage limitation: 40 of 56 search-result paths were reviewed in this pass; results include duplicate embedded/object copies. This is not a complete firmware-wide absence proof.
+
+
+## Completion of the gPcdPpiGuid exact-byte candidate review
+
+- Repeated exact-byte GitHub search for EFI PCD PPI GUID `06E81C58-4AD7-44BC-8390-F10265F72480` returned 56 disassembly object paths.
+- The previous pass reviewed 40/56. This pass reviewed the remaining 16/56.
+- Remaining images included TCMDXE, AtaPassThru, VisualCSM, PreserveCACert, AmiUpdateDxePolicyCallback, MeExtMeasurement, CpuInitDxe, EcPs2Kbd, SpcrAcpiDxe, AsusTCG2InfoSetupItem, CapsuleX64, MebxConfiguration, Setup, SerialOverLan, and CpuPei.
+- No new setter for standard PCD tokens `0x67`, `0x68`, or `0xB0` was identified in the remaining 16.
+- One apparent IA32 `[ESI+0x34]` call in `CpuPei` (SHA `37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0`, call RVA `0x382`) is **not** a PCD setter. Its arguments are output pointer, HOB length, HOB type `4`, and the PEI Services pointer; `+0x34` is PEI Services `CreateHob`. The PCD PPI GUID byte hit in that image is not enough to prove it locates or calls the PCD PPI.
+- Other remaining candidates had no IA32 calls at the checked setter offsets `+0x20`, `+0x34`, `+0x3C`, or `+0x50`.
+- Combined with the prior 40-image pass, all 56 exact-GUID search results have now been reviewed for those candidate IA32 call offsets. This is complete for this search result set only; it is not a firmware-wide proof of absence because code may call through wrappers, use another PCD protocol GUID, or access the database through a pointer.
+
+### Current result after 56/56 review
+
+- No confirmed direct PCD_PPI / EFI_PEI_PCD_PPI setter call for standard tokens `0x67`, `0x68`, or `0xB0` has been found in this exact-GUID result set.
+- The earlier `PlatformConfigTool` DynamicEx setter and `TcgPlatformSetupPeiPolicy` token `0x33` remain unrelated to these three tokens.
+- The `CpuPei` CreateHob false positive is excluded from setter evidence.

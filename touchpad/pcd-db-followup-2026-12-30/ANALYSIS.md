@@ -73,3 +73,49 @@ The complete SKU delta parser output in `cmd-output.txt` showed:
 - Observed: static callback-registration callsite references token `0x30004` and callback `0x286`.
 - Inferred: the callback is intended to apply SKU deltas when the SKU-selection PCD changes.
 - Unknown: runtime HOB creation/contents, callback registration success, selected runtime SKU, and any later writes to the three BOOLEAN PCDs.
+
+
+## PCD PPI ABI: method slots for writer audit
+
+For IA32 (4-byte function pointers), the two PEI PCD interfaces have different Set method offsets.
+
+### gPcdPpiGuid / PCD_PPI (06E81C58-4AD7-44BC-8390-F10265F72480)
+
+- GetBool: +0x18
+- Set8: +0x3C
+- Set16: +0x40
+- Set32: +0x44
+- Set64: +0x48
+- SetPtr: +0x4C
+- SetBool: +0x50
+- SetBoolEx: +0x68
+- CallbackOnSet: +0x6C
+
+### gEfiPeiPcdPpiGuid / EFI_PEI_PCD_PPI (01F34D25-4DE2-23AD-3FF3-36353FF323F1)
+
+- GetBool: +0x18
+- Set8: +0x20
+- Set16: +0x24
+- Set32: +0x28
+- Set64: +0x2C
+- SetPtr: +0x30
+- SetBool: +0x34
+- CallbackOnSet: +0x38
+
+Reference headers: EDK II MdePkg/Include/Ppi/Pcd.h and MdePkg/Include/Ppi/PiPcd.h; the PI PCD PPI structure is also specified in PI specification section 8.2.1.1. This distinction matters: scanning only one SetBool slot will miss writers using the other PPI.
+
+### Implications for token writer search
+
+For platform token numbers 0x67, 0x68, and 0xB0, inspect calls through:
+- PCD_PPI.SetBool at +0x50, or PCD_PPI.Set8 at +0x3C;
+- EFI_PEI_PCD_PPI.SetBool at +0x34, or EFI_PEI_PCD_PPI.Set8 at +0x20.
+
+Also inspect indirect wrappers and callbacks; the token may be moved through registers/stack or loaded from a table rather than pushed as an immediate. The empty writer-candidate JSONL does not demonstrate absence of these calls.
+
+### Cross-check: SetBool-shaped calls elsewhere
+
+Repository code search for call DWORD PTR [eax+0x50] found two duplicated firmware images with calls passing token numbers 0x53 and 0x129 and Boolean values 0/1:
+- object e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad, callsites around 0xFFC92440–0xFFC9245D;
+- object f3246cae6a09bf81ccb374e0d30a7b4cc6bf96b7e37ef9884d959dbe0e193ae2, corresponding callsites around 0xFF944440–0xFF94445D.
+
+These are candidate SetBool-shaped callsites under the PCD_PPI ABI, but their provider/interface identity and relevance to tokens 0x67/0x68/0xB0 have not been established. They do not match the three target token numbers in the visible arguments.

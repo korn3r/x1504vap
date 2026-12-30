@@ -1230,3 +1230,40 @@ Image:
 - The matched protocol record triggers a separate lookup using GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` at RVA `0x60F0`.
 - The result remains unused at this callsite. The protocol record itself supplies the fields subsequently copied into module globals.
 - No evidence currently ties either decoded GUID to a named public UEFI protocol or to the BIOS Guard payload format.
+
+
+## SaLateInitSmm protocol-derived globals: downstream references (2026-12-30)
+
+Image:
+- Module: `SaLateInitSmm`
+- SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`
+
+### Global array at RVA 0x8560
+
+- Routine `0x1C98` copies four byte-sized fields from the matched protocol record (starting at record offset `+0x1C`) into four DWORD slots beginning at RVA `0x8560` (`0x1D60–0x1D6F`).
+- Routine `0x1540` reads the DWORD slot indexed by its CL argument at `0x1563`; zero skips that entry's processing. It also checks a per-entry byte in global array `0x66C0` for value 1 (`0x1571–0x1579`).
+- The nonzero/active path uses a per-entry base/descriptor from the table at RVA `0x9DA0`, performs MMIO register operations at offsets derived from that table, and calls the service/interface at global `0x6700`. The routine processes the selected entry rather than merely copying metadata.
+- **Confirmed static data flow:** protocol-record bytes populate `0x8560`; a separate routine later consumes those slots to gate per-entry hardware/configuration processing.
+- Exact meanings of the four bytes and the selected hardware entries remain unknown.
+
+### Global array at RVA 0x6110
+
+- Routine `0x1C98` builds entries in `0x6110` in a loop after the secondary BIOS Guard HOB lookup (`0x1D14–0x1D37`).
+- For each loop index, it reads a DWORD from table RVA `0x65C8 + index*8`, masks it with `0xFFF`, and stores the result into `0x6110 + index*16` (the addressing uses a doubled index with an 8-byte scale).
+- The number of iterations is controlled by the protocol-record loop/count state. The resulting `0x6110` value is subsequently loaded by routine `0x1C29` after call to `0x1848`, then used as a base/offset in a write to the `0xC0000000` MMIO window (`0x1C32–0x1C67`).
+- **Confirmed static data flow:** the protocol-derived record traversal controls how many entries of this MMIO-offset table are generated; the table is subsequently used in hardware register access.
+- The table values themselves come from static image data at `0x65C8`, not directly from the BIOS Guard HOB payload.
+
+### Globals at RVA 0xC4A0 and 0xC4B0
+
+- The matched protocol record's 16-byte blocks at offsets `+0x24` and `+0x34` are copied to `0xC4A0` and `0xC4B0` (`0x1D39–0x1D59`).
+- Exact-address references to these two globals in the full disassembly are writes at this callsite only; no subsequent direct read/reference to either address was identified.
+- They may be consumed indirectly or by code/data outside this image, but this disassembly alone does not establish a consumer or semantic role.
+
+### Relationship to the ignored secondary BIOS Guard HOB lookup
+
+- The call to lookup helper `0x2AB8` at `0x1D05` occurs immediately before the loop that constructs `0x6110` and copies the record's fields into `0x8560`, `0xC4A0`, and `0xC4B0`.
+- The lookup result is not used in generating those values: the `0x6110` entries are derived from static table `0x65C8`; the copied blocks and bytes are read from the matched protocol record.
+- **Conclusion:** the protocol interface/record is demonstrably relevant to later hardware/configuration processing. The secondary BIOS Guard HOB lookup remains an adjacent, ignored lookup attempt, not a demonstrated input to that processing.
+- Runtime execution and the actual hardware effects remain unproven by static disassembly.

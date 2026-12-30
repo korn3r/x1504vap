@@ -2058,3 +2058,13 @@ The TE adjustment applies to every data pointer in this image, not just the thre
 | 0x135F0 | 0x13450 | F69ABF86-4048-44EF-A8EF-6C7F204AC8DA |
 
 The earlier claim that B1CD self-locates 5F252C18 and that B1E9 passes F69ABF86 is withdrawn. B1CD locates EFI_PEI_PCD_PPI_GUID; B1E9 passes A1AFF049 as the token-space GUID. The 5F252C18 PPI is installed by PlatformInitPostMem but is not the PPI fetched by B1CD.
+
+### PCD PPI method offsets and token interpretation
+
+The PCD interface method calls in PlatformInitPostMem can be mapped to the standard IA32 EFI_PEI_PCD_PPI vtable layout (SetSku at +0x00, Get8 at +0x04, Get16 at +0x08, Get32 at +0x0C, Get64 at +0x10, GetPtr at +0x14, SetPtr at +0x30). The PI PCD PPI definitions specify Get64(Guid, TokenNumber), GetPtr(Guid, TokenNumber), and SetPtr(Guid, TokenNumber, Size, Buffer).
+
+- RVA 0xB1E9 calls method +0x10 = Get64 with token-space GUID A1AFF049-FDEB-442A-B320-13AB4CB72BBC (gEfiMdeModulePkgTokenSpaceGuid) and token 0x30006.
+- Public UEFI-Lessons PCD database example maps A1AFF049 / token 0x30006 to PcdVpdBaseAddress64 (UINT64, DynamicEx). This is a plausible symbolic interpretation for the firmware call, but the X1504VAP PCD database/token map has not yet been decoded; therefore the exact PCD name remains Inferred, not Confirmed.
+- RVA 0xB1FE calls method +0x14 = GetPtr with token-space GUID 72D1FFF7-A42A-4219-B995-5A67536EA42A (VA 0x13000) and a token supplied by its caller. The token-space identity and token meaning are Unknown.
+- RVA 0xB22C calls method +0x30 = SetPtr with the same 72D1FFF7 token-space GUID, token from EDX, and caller-supplied size/buffer arguments. The exact target PCD and runtime values are Unknown.
+- F69ABF86-4048-44EF-A8EF-6C7F204AC8DA at body offset 0x13450 / VA 0x135F0 is still present in the image and PEI DEPEX, but it is not the B1E9 Get64 token-space argument. Its separate DEPEX/provider/consumer role remains open.

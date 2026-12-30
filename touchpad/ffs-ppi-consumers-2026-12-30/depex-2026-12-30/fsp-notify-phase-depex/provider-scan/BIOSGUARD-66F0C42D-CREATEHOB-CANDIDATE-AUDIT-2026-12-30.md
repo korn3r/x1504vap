@@ -1000,3 +1000,38 @@ The GUID is therefore confirmed as the second static HOB lookup key in BiosGuard
 1. **Selector input:** no writer/initializer for physical address `0xC00000FC` has yet been identified. All examined code references are reads. `PciPlatform` at RVA `0x8AC) accepts values 3 or 4 and writes DWORD 6 to its output; `PlatformInitDxe` and `SaInitDxe` use value 4 to choose alternate data/callback paths. This supports a shared platform-configuration selector, but not a specific symbolic name or runtime value.
 2. **Second HOB:** GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` is now decoded, but its producer and payload schema have not been identified.
 3. **Runtime:** neither the selected FFS branch nor either HOB's presence/consumer execution is proven on the target machine.
+
+
+### Cross-module consumer of the secondary HOB GUID — SaInitDxe (2026-12-30)
+
+The decoded GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` is not merely an unreferenced constant in BiosGuardServices. The `SaInitDxe` image (SHA-256 `9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c`) contains the same 16-byte GUID at RVA `0x46F0), and code at RVA `0x9C1–0x9D8` passes that address to helper `0x1CD0`.
+
+Helper `0x1CD0`:
+- calls `0x1CA0` to obtain the HOB-list head;
+- walks HOB records using their 16-bit lengths;
+- selects HOB type `0x0004`;
+- compares both 64-bit GUID halves at candidate HOB `+0x08/+0x10`;
+- returns the matching GUID Extension HOB or NULL.
+
+The caller then checks byte `[HOB+0x20]` against `3` (`cmp byte ptr [rax+0x20],0x3; jae ...`). If the HOB is absent or that byte is below 3, it clears the local flag; if the byte is at least 3, it sets the flag. This establishes a second static consumer of the same GUID HOB, with a concrete payload access at offset `+0x20). It does not establish the field's symbolic meaning or runtime HOB presence.
+
+The existing `touchpad/biosguard-guid-scan-2026-12-29.txt` artifact also contains a separate FSP HOB-list capture with this exact GUID at HOB address `0x7AC1FFF0` (HOB length `0x88)); the capture labels it unknown. This is additional cross-context evidence of the identifier's use as a GUID HOB, not a capture from the X1504VAP target boot.
+
+### Refined second-HOB field usage in BiosGuardServices
+
+At RVA `0x1940–0x1947`, BiosGuardServices looks up GUID `762FA2E6...`. In the continuation:
+- the returned second HOB pointer is retained in `R14`;
+- RVA `0x19D9` reads byte `[R14+0x19]`;
+- that byte is added to the target BIOS Guard HOB byte `[target_HOB+0x318]` at RVA `0x19D9–0x19E3`;
+- the sum is used in subsequent memory-range arithmetic.
+
+Thus BiosGuardServices consumes at least the second HOB's byte at offset `+0x19`, while SaInitDxe independently consumes byte `+0x20`. The two consumers expose different fields of the same HOB payload. The HOB schema and producer remain unknown.
+
+### Revised status
+
+- **Confirmed:** `762FA2E6-EA3B-41C8-8C52-63766D7039E0` is a second GUID Extension HOB lookup key in BiosGuardServices.
+- **Confirmed:** SaInitDxe independently looks up the same GUID HOB and reads its byte at `+0x20).
+- **Observed:** another FSP HOB capture in the repository contains this GUID with HOB length `0x88).
+- **Observed:** BiosGuardServices reads second-HOB byte `+0x19) and combines it with target-HOB byte `+0x318).
+- **Unknown:** producer module on X1504VAP, exact structure semantics, and runtime presence.
+- **Selector input `0xC00000FC):** examined references in PciPlatform, PlatformInitDxe, SaInitDxe, and BiosGuardServices are reads/branch inputs; no writer or initialization source has been identified in the inspected code. Do not assign a symbolic name yet.

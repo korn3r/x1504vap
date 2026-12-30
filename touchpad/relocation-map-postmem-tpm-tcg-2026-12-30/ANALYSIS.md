@@ -269,3 +269,83 @@ do not provide independent code variants for these modules.
   GUID HOB, or whether the target HOB exists on a particular boot.
 - This result excludes only these four modules' scanned extracted bodies.
   It is not a firmware-wide producer exclusion.
+
+
+## Follow-up: CreateHob audit in four post-memory wrapper PEIMs (2026-12-30)
+
+The exported disassemblies and metadata for these modules are committed under
+`touchpad/relocation-pei-scan-2026-12-30/<Module>/`. The analysis below uses
+the committed `disassembly.asm` files. All offsets are TE image RVAs as
+shown by the exporter; the images are IA-32 TE.
+
+### FspWrapperPeim
+
+- Helper at RVA `0x5C4` invokes PEI Services slot `+0x34` with HOB type
+  `0x04`, caller-supplied length in EDX, and an output pointer. It returns
+  the created HOB pointer on success.
+- Wrapper at RVA `0x5FD` supplies length `0x38`, calls that helper, then
+  copies four DWORDs from data RVA `0x36D0` to `HOB+8` via helper
+  `0x695`. Thus this is a statically confirmed GUID Extension HOB producer.
+- The 16 GUID bytes at RVA `0x36D0` decode as
+  `798e722e-15b2-4e13-8ae9-6ba30ff7f167`, not the target relocation GUID.
+- A caller at RVA `0x438` reaches wrapper `0x5FD` after constructing a
+  separate 0x20-byte object. The call is conditional on the preceding
+  operations; static code does not establish runtime execution.
+- A separate GUID-HOB search at RVA `0x3C0` passes data RVA `0x36F0`
+  to the GUID-HOB search helper. This is a lookup constant, not the GUID
+  copied by the producer at `0x5FD`; it is also not the target GUID.
+
+### FspsWrapperPeim
+
+- Helper at RVA `0x6D0` receives a GUID pointer in ECX and payload length
+  in EDX, adds the 24-byte HOB header/GUID prefix, and invokes the
+  CreateHob wrapper with type `0x04`. On success it copies 16 bytes from
+  the supplied GUID pointer to `HOB+8` and returns `HOB+0x18`.
+- Caller at RVA `0x8DB` supplies GUID pointer RVA `0xA70`; the GUID
+  bytes decode as `e300781c-5f5d-ab40-b837-9c3c07698482`, not the target.
+- Caller checks signature `0x4C4D4F52` at input structure `[ESI]`
+  (ASCII bytes `ROM L` in little-endian storage) before taking this path.
+  It calculates payload length as `0x10 + [ESI+0x0C] * 0x30`.
+- After HOB creation, it writes fields from the input structure and
+  populates a sequence of 0x30-byte records. This is a confirmed producer
+  of a non-target GUID Extension HOB with a variable record payload.
+- No exact target GUID constant was found in the scanned module bodies.
+  The code path is conditional; execution on a particular boot is unknown.
+
+### PcdRecoveryPei
+
+- At RVA `0x2AB`, PEI Services `CreateHob` is called with type `0x04`
+  and length `0x92`.
+- On success, four DWORDs are copied from data RVA `0x48C` to `HOB+8`.
+  The GUID bytes decode as `609f29fe-8fa7-4c77-a6f8-186f7e74e803`,
+  not the target relocation GUID.
+- The caller also obtains another output pointer and writes a byte at
+  offset `+0x90`; the exact semantics of this payload are not established.
+- The separate `+0x30` call at RVA `0x3DB` is a GetHobList wrapper,
+  not a target-GUID producer.
+
+### CpuPei
+
+- At RVA `0x382`, PEI Services `CreateHob` is called with type `0x04`.
+  Length is calculated as `BL * 0x1F + 0x4D`.
+- Four DWORDs are copied from data RVA `0x660` to `HOB+8`.
+  The GUID bytes decode as `2e547cb5-40f8-4f3e-8af4-1952aad55a0c`,
+  not the target relocation GUID.
+- The producer then fills a structured payload, including per-CPU
+  information and values derived from MSR `0xC00000B8`.
+- The call at RVA `0x493` is a GetHobList wrapper. It is not evidence
+  of target-HOB creation.
+
+### Assessment
+
+- **Confirmed:** all four modules contain GUID Extension HOB creation
+  paths, and the GUID constants copied by the identified producers are
+  different from `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+- **Confirmed (scoped negative):** exact target GUID bytes were absent from
+  the scanned `body.bin` files for these four module directories.
+- **Not established:** these findings do not exclude indirect GUID
+  construction, a producer in another PEIM/FV, or a target HOB supplied
+  by an external FSP component. They also do not establish which
+  conditional producer paths execute during boot.
+- These four modules therefore do not currently identify the target
+  relocation-map HOB producer.

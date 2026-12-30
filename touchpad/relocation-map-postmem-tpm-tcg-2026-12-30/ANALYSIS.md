@@ -1396,3 +1396,30 @@ Evidence limits:
 - Static construction and publication are confirmed in the disassembly. Runtime allocation success, InstallPpi success, callback execution, and the final values of record fields are not established.
 - The 16-byte identifiers are recorded exactly as bytes/GUID-shaped values; symbolic names and hardware semantics remain unknown.
 - No inference is made that the constants `0xFEDC0000`, `0xFEDA0000`, `0xFEDA1000`, `0xFB000000`, or `0xFED80000` identify particular MMIO windows without additional corroboration.
+
+
+### Follow-up audit: writer for C133 record key 4A525577 +0x3C (2026-12-31)
+
+Target record:
+- Key `4A525577-3469-4F11-99CF-FBCD5EF184E4` is descriptor at `0xFFBD06A8`, record size `0x70`, type byte `0x06`, initializer `0xFFB4F4CD`.
+- The initializer at `0xFFB4F4CD-0xFFB4F4F1` writes only: byte `+0x41=1`; DWORD `+0x30=0x0000EFA0`; DWORD `+0x34=0x01000000`; DWORD `+0x48=0x80000000`; DWORD `+0x4C=0xC0000000`. It does not write `+0x3C`.
+- Builder `0xFFB56721` finds this key at `0xFFB5681F-0xFFB56837`, then reads DWORD `[record+0x3C]` at `0xFFB56839`, shifts right one, masks bit 0, and stores that boolean in a local stack byte at `[esp+0x17CC8]` (`0xFFB5683C-0xFFB56844`).
+
+Relevant false-positive writers identified by auditing `[reg+0x3C]` references in the same disassembly:
+- `0xFFB42BD1` writes byte `[eax+0x3C]=1`, but this is the initializer for the separate `BDEF6805-2080-44AD-932E-0004F52CB7A1` record, whose size is `0x40` and initializer is `0xFFB42BAA`; not the 4A record.
+- `0xFFB4B14D` writes a bit extracted from `EBX` into `[esi+0x3C]` as part of a separately allocated `0xB3)-byte HOB payload built by `0xFFB4B061`; not the 4A record.
+- `0xFFB4D3FD` writes `[ecx+0x3C]` from a source structure field `[edx+0x4C]` in a larger object with fields extending to at least `+0xA6); no dataflow link to the 0x70-byte 4A record was found.
+- `0xFFB545EC` writes `[ecx+0x3C]` from `[edx+0xF978]` in a structure also written through `+0xCC); no dataflow link to the 4A record was found.
+- `0xFFB53906` clears `[esi+0x3C]` in a separate structure whose fields extend well beyond `+0x3C`; no link to the C133 4A record was found.
+- `0xFFB4F59C` clears `[eax+0x3C]` in a separate resource descriptor path; no direct call or pointer reference to this routine from the C133 record constructor was found.
+
+Constructor path details relevant to the negative:
+- `0xFFB46ECF` allocates the combined C133 container, initializes its header, and dispatches descriptor arrays through `0xFFB4F25C`.
+- `0xFFB4F25C` copies a 0x1C-byte record header/template, sets record size and type from the 12-byte descriptor, calls the descriptor's initializer callback indirectly, and appends the variable-length record. For the 4A descriptor, that callback is `0xFFB4F4CD`.
+- No separate C133 descriptor callback for key 4A writes `+0x3C` in the statically reconstructed descriptor list.
+
+Current conclusion:
+- Confirmed: builder reads bit 1 of DWORD `4A-record+0x3C` to select a later path.
+- Confirmed: the statically identified initializer for this record does not initialize `+0x3C`.
+- Scoped negative: the obvious same-offset writers found in this module belong to distinct larger objects or to the separate BDEF record; no writer has yet been linked to the 4A record.
+- Unknown: whether `+0x3C` is initialized by an indirect post-construction path, by a shared/generic routine not yet tied to this key, by externally supplied state, or whether the read relies on allocation contents. Do not infer the field's semantic meaning or assume its value is zero.

@@ -1186,3 +1186,13 @@ Reinterpretation of the `SiInitPreMemFsp` call at `0xFFB5A6B9–0xFFB5A6E2`:
 - **Unknown:** whether the table provides generic MMIO, another address space, or a platform-specific register-access abstraction; no physical mapping is established by the address alone.
 
 The earlier conclusion that the table is a **private/extended PCD-like service interface** is therefore too specific and is withdrawn as a positive classification. Retain the neutral classification **unknown private service interface with address-access-shaped methods**. The argument-shape mismatch with standard PCD PPIs and the extra slot `+0xB0` remain valid reasons not to identify it as a standard PCD PPI. Do not count its calls as DynamicEx token `0x30005` writers.
+
+
+### Timing-service evidence in the same private table (2026-12-31)
+
+A further review of `0xFFB85755` and its caller narrows the likely role of the table:
+- `0xFFB85755` checks a delay argument; when nonzero it passes the context pointer and delay value to `[Context+0x14784]+0xB0`.
+- `0xFFB85774` scales its input by `[Context+0x147EC]`, rounds upward by adding `999999`, divides by `1,000,000`, and passes the result to `0xFFB85755`.
+- This establishes a timing/delay-shaped method at slot `+0xB0`; the unit conversion is consistent with conversion to microseconds, but the service's exact contract is not established.
+
+Together with the address-based read-modify-write at `0xFFB5A6B9`, this makes a generic **private low-level platform service table** a better neutral description than a PCD-like interface. Its method set appears to include address/register access and a delay service. Do not assign a standard PPI name or GUID without finding the initializer/provider.

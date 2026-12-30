@@ -1815,3 +1815,33 @@ Image:
 - Inferred: the table-driven MMIO path is dormant with the extracted static initialization unless a runtime/external mechanism supplies nonzero values. No such mechanism has yet been identified.
 - Unknown: whether these zeroed arrays are deliberately disabled, populated by an external runtime mechanism not visible in this image, or are remnants of a generic implementation; exact hardware identity of the MMIO targets also remains unknown.
 - Important scope: this finding is about the four-bank table-driven path. It does not imply the entire IO-trap callback is inactive: state 3 has additional operations outside the table loops.
+
+
+## SaLateInitSmm descriptor and auxiliary arrays: complete zero-range check (2026-12-30)
+
+Follow-up raw-image inspection by the user checked the complete static ranges used by routine `0x1848`, using the `.data` mapping RVA `0x6000` -> raw offset `0x4E00`. Every byte in every listed range was zero:
+
+| Region | RVA | Raw offset | Size | Nonzero bytes |
+|---|---:|---:|---:|---:|
+| Descriptor banks | `0x9DA0` | `0x8BA0` | `0x1800` | 0 |
+| Companion values | `0x9180` | `0x7F80` | `0x0C00` | 0 |
+| Group flags/counts | `0x66C0` | `0x54C0` | `0x20` | 0 |
+| Auxiliary words | `0x8B80` | `0x7980` | `0x600` | 0 |
+| Auxiliary bytes | `0x7040` | `0x5E40` | `0x300` | 0 |
+| Auxiliary words | `0x8580` | `0x7380` | `0x600` | 0 |
+| Auxiliary DWORDs | `0xB8A0` | `0xA6A0` | `0xC00` | 0 |
+| Auxiliary words | `0x7360` | `0x6160` | `0x600` | 0 |
+| Auxiliary words | `0xC4C0` | `0xB2C0` | `0x600` | 0 |
+| Auxiliary DWORDs | `0x7960` | `0x6760` | `0xC00` | 0 |
+| Auxiliary bytes | `0xB5A0` | `0xA3A0` | `0x300` | 0 |
+
+### Updated assessment
+
+- **Confirmed (static image):** the complete four-bank descriptor table, complete companion-value array, all four group enable/count bytes and the remaining checked flag area are zero.
+- **Confirmed (static image):** all seven auxiliary arrays read by the second pass are also entirely zero.
+- **Inferred:** with the extracted image's unmodified `.data`, routine `0x1848` has no active descriptor entries and its table-driven passes cannot process any records. This is stronger than the earlier partial check of only `0x9180..0x957F`.
+- **Observed:** no direct in-image initializer for these arrays was found in the complete `SaLateInitSmm` disassembly. This does not exclude external runtime modification, an indirect writer, or a mechanism outside this image.
+- **Important boundary:** this does not establish that the IO Trap callback itself is inactive. Its state-3 path still performs operations outside the descriptor loops, including the `0x8578` write to `0xC0000054` and the 128-byte transfer involving `0x9D80` and `0xC0000080..0xC00000FF`.
+- **Unknown:** whether the zero arrays are intentionally disabled, generic unused data, or expected to be populated by an external runtime mechanism. No such external producer has yet been identified.
+
+This section supersedes the earlier statement that the full companion range `0x9180..0x9D7F` had not yet been checked.

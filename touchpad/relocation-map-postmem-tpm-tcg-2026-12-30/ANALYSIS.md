@@ -566,3 +566,47 @@ The user verified the image SHA-256 and both byte ranges with `sha256sum` and `x
 - Confirmed: FspInitPreMem contains a reusable GUID Extension HOB creation helper and at least two callers that use it with the GUIDs listed above.
 - Negative: neither of these two GUID constants is the target GUID.
 - Unknown: whether other call sites in FspInitPreMem use the helper with a dynamically supplied GUID; whether another FSP-M image/module creates the target GUID HOB; and whether either of these two HOB creation paths executes on the user's boot.
+
+
+## FSP-M: SiInitPreMemFsp GUID-HOB GUID-source audit (2026-12-31)
+
+Image:
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin`
+- SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`
+- Archive object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/`
+
+### Confirmed creation wrapper
+
+The wrapper begins at VA `0xFFB4885F`. It builds a GUID Extension HOB (type `0x04`) through the PEI Services CreateHob entry at table offset `+0x34`, adds the 24-byte HOB header/GUID prefix to the requested payload length, copies the supplied 16-byte GUID to HOB offset `+0x08`, and returns the payload pointer at `HOB+0x18`.
+
+Static cross-reference search found 15 direct calls to this wrapper in the disassembly. For the 15 audited call paths, the GUID source pointers and their corresponding raw TE file offsets were recovered. The offsets are in the TE `.data` section (section file offset `0x94B88`, disassembly base `0xFFB C D C 6C` without spaces = `0xFFBCDC6C`); the mapping is `file_offset = 0x94B88 + (GUID_source_VA - 0xFFBCDC6C)`.
+
+### Raw GUID source results
+
+All 15 entries were checked against the raw TE image. Its SHA-256 matched the value above. Each 16-byte sequence was decoded as EFI_GUID (little-endian first three fields).
+
+| GUID source VA | TE file offset | Decoded GUID |
+|---|---:|---|
+| `0xFFBCE530` | `0x9544C` | `440ab2e5-a3ea-466f-8496-dfb13b752995` |
+| `0xFFBCE2F0` | `0x9520C` | `46cbed07-717a-4a75-85b3-f4b6c4e23a75` |
+| `0xFFBCE5F0` | `0x9550C` | `1d60dce8-503a-44a8-b32d-56b388f34c55` |
+| `0xFFBCE7D0` | `0x956EC` | `8903d47a-8f82-4063-a840-31689c9e7820` |
+| `0xFFBCE4D0` | `0x953EC` | `455702ce-4adb-45d9-8b27-f7b0d9798ae0` |
+| `0xFFBCE340` | `0x9525C` | `3b682d57-d402-40a6-b134-a0c4f6311d09` |
+| `0xFFBCE150` | `0x9506C` | `e07d0bda-bf90-46a9-b00e-b2c44a0ed6d0` |
+| `0xFFBCE7E0` | `0x956FC` | `762fa2e6-ea3b-41c8-8c52-63766d7039e0` |
+| `0xFFBCE640` | `0x9555C` | `48e6e20a-9110-4332-8c9f-5f7cae76fcf3` |
+| `0xFFBCE470` | `0x9538C` | `0a9652bd-6acd-47e5-803a-09537bd2a848` |
+| `0xFFBCE620` | `0x9553C` | `c27ec1d4-5b21-4b5c-abd5-fd8301d15202` |
+| `0xFFBCE550` | `0x9546C` | `f1187e54-995f-49d9-acee-c534f45a18c7` |
+| `0xFFBCE440` | `0x9535C` | `67ed113b-d4ab-43f5-9c3c-354415aa475c` |
+| `0xFFBD3FB4` | `0x9AED0` | `1e94f097-5acd-4089-b2e3-b9a5c879a70c` |
+| `0xFFBCE570` | `0x9548C` | `49b1eac3-0cd6-451e-9630-924bc2693586` |
+
+The user's raw-image scan found zero occurrences of the target relocation-map GUID bytes `f7 12 ab c1 aa 74 8d 40 a2 f4 c6 ce fd 17 98 71` in the complete `SiInitPreMemFsp` TE image.
+
+### Evidence boundary
+
+- Confirmed: the wrapper is a GUID Extension HOB creator; 15 direct call sites were found; the 15 recovered static GUID sources all differ from target GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+- Negative (scoped): no target GUID byte sequence occurs anywhere in this TE image.
+- Unknown: whether any indirect call path supplies the target GUID dynamically; whether there are other wrapper-like HOB creators in this module not covered by the direct-call cross-reference; whether any of these 15 paths executes at boot.

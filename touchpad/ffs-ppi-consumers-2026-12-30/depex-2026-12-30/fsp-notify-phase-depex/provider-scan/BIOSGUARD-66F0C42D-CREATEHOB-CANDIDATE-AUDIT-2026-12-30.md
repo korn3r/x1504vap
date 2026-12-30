@@ -2962,3 +2962,17 @@ SiInitFsp PE32 SHA-256 f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c
 - SiInitFsp itself looks up these keys in the gSiPolicy collection at RVA 0xF7D and 0xFAF. PlatformInitPostMem later looks up 4416506D at RVA 0xD3B4 and 4B2DE99E at RVA 0xE166.
 
 This closes the record provenance: both GUIDs are gSiPolicy collection record keys, not PPI selectors. Their semantic names and runtime contents remain unknown.
+
+
+### PcdPeim PPI variants and gSiPolicy record flag updates
+
+PlatformInitPostMem uses both PcdPeim-published PCD PPIs:
+- B1B1 locates GUID 06E81C58-4AD7-44BC-8390-F10265F72480 (gPcdPpiGuid) from VA 0x13630.
+- B1CD locates GUID 01F34D25-4DE2-23AD-3FF3-36353FF323F1 (gEfiPeiPcdPpiGuid) from VA 0x13090.
+- PcdPeim's 0x1884 descriptor list contains both: 06E81C58 at 0x1884 and terminating 01F34D25 at 0x1890.
+
+D3AC calls gPcdPpiGuid method +0x18 (GetBool) with PCD tokens 0x67, 0x68, and 0xB0. The returned booleans update bit 0 of gSiPolicy record 4416506D fields +0x30, +0x34, and +0x1C respectively. Other bits in record fields +0x20/+0x28 are merged from a caller policy/configuration structure; source field offsets are visible in the disassembly but their semantic names are unknown.
+
+For gSiPolicy record 4B2DE99E, PlatformInitPostMem updates bit 0 of field +0x1C from a byte in its local configuration buffer when helper B7DA succeeds; otherwise it clears that bit. B7DA checks state via helper 0x9C92 and memory-mapped DWORD 0xFE001E44, then compares a value returned by helper 0x12806 with 0x7FFF. Semantic names remain unknown.
+
+The PCD token names 0x67/0x68/0xB0 and high-level meanings of the two gSiPolicy records are not yet established.

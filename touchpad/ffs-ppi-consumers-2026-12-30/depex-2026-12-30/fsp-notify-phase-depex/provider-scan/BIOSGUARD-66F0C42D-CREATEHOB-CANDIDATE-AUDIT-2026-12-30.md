@@ -503,3 +503,19 @@ The corrected scanner output is committed at `touchpad/66f0c42d-guid-hob-candida
 - **Consumers — Confirmed static:** previously identified six consumers plus `BiosGuardServices` (seventh identified module/image).
 - **Lookup candidate — Unresolved:** `RomDataMigration`; helper `0xFFCD9280` still needs semantic confirmation.
 - **Runtime:** no claim that the PEIM executed, CreateHob succeeded, or any consumer observed the HOB on a specific boot.
+
+
+### RomDataMigration — confirmed DXE/PEI HOB-list consumer lookup
+
+Follow-up inspection resolves helper `0xFFCD9280`:
+
+- Caller at `0xFFCD8EEE` passes the target GUID pointer `0xFFCD9B1C` in ECX and HOB-list head in EDX.
+- Helper `0xFFCD9280` iterates the HOB list by each record's 16-bit length, selects type `0x0004`, and calls helper `0xFFCD9A3D` with candidate HOB `+0x08) and the supplied GUID pointer.
+- Helper `0xFFCD9A3D` compares the four DWORDs of the two 16-byte values and returns a Boolean match. The lookup helper returns the matching HOB pointer or NULL.
+- Caller checks the returned pointer and reads fields at `+0x308) and `+0x320), then passes those fields to subsequent processing.
+
+**Updated classification:** confirmed static target-GUID GUID-HOB lookup; consumer, not producer.
+
+### Corrected inventory note
+
+The earlier paragraph above labelled RomDataMigration as an unresolved lookup candidate is superseded by this follow-up: the HOB walk, type-4 filter, GUID comparison, and match return are now directly established. Current statically confirmed consumer modules include the prior six, plus `BiosGuardServices` and `RomDataMigration`. These counts refer to identified modules/images, not runtime-executed instances.

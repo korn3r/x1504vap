@@ -1303,3 +1303,38 @@ The prior section's callback argument interpretation needs correction and the No
 - **Important consequence:** this callback path does not currently explain the origin of the low-level operation table at `[Context+0x14784]`. In particular, it does not support the previous possibility that `record+0x10` carries that table pointer: it is initialized to zero, and the callback's PPI argument is separate.
 
 Specification references for the callback ABI and descriptor fields: PI Specification `NotifyPpi()` and `EFI_PEI_NOTIFY_DESCRIPTOR`; the callback receives PeiServices, NotifyDescriptor, and the matching PPI interface pointer. See references cited in the investigation chat.
+
+
+### SiInitPreMemFsp NotifyPpi GUID decode and cross-module provider trace (2026-12-31)
+
+Image: `SiInitPreMemFsp`, main TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; backup is a relocation-equivalent copy. Raw image: `touchpad/siinitprememfsp-2026-12-31/fv-fsp-m-image.bin`. The `.data` mapping used is file offset `0x94B88` at VA `0xFFBCDC6C`.
+
+The NotifyPpi descriptor created at `0xFFB55C3A-0xFFB55C70` selects one of two GUID pointers based on bit 2 of the PPI structure field `[PPI+0x3C]`. Raw EFI_GUID bytes were decoded directly from the TE image:
+
+| Role | VA | Raw TE file offset | GUID |
+|---|---:|---:|---|
+| NotifyPpi GUID when bit 2 is set | `0xFFBCE520` | `0x9543C` | `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` |
+| NotifyPpi GUID when bit 2 is clear | `0xFFBCE3F0` | `0x9530C` | `7408D748-FC8C-4EE6-9288-C4BEC092A410` |
+| Separate PPI located by the builder | `0xFFBCE290` | `0x951AC` | `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` |
+| Counted-record key passed to helper `0xFFB443F2` | `0xFFBCE770` | `0x9568C` | `4A525577-3469-4F11-99CF-FBCD5EF184E4` |
+
+Callback at `0xFFB572EF`:
+- The descriptor callback ABI is `(PeiServices, NotifyDescriptor, Ppi)`; it obtains the private record by subtracting 4 from `NotifyDescriptor`.
+- At `0xFFB5730F-0xFFB57319`, it calls the LocatePpi wrapper `0xFFB48792` with GUID pointer `0xFFBCE3F0`, i.e. `7408D748-FC8C-4EE6-9288-C4BEC092A410`, regardless of which notification GUID branch was selected during registration.
+- If that lookup fails, callback returns `EFI_NOT_FOUND` (0x80000006) via `0xFFB57320-0xFFB57325`. If it succeeds, it calls builder `0xFFB56721` with the callback's PeiServices argument and private record fields.
+- The builder at `0xFFB56721` separately calls LocatePpi for `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` at `0xFFB56787-0xFFB567C8`, then calls the custom counted-record search helper `0xFFB443F2` with several record GUID keys, including `4A525577-3469-4F11-99CF-FBCD5EF184E4` at `0xFFB5681F-0xFFB56829`.
+- Helper `0xFFB443F2` is not a PEI Services function. It reads a record count from object `+0x1E`, traverses entries beginning at `+0x24`, compares the GUID at each entry `+0x08`, and advances by the entry's 16-bit length at `+0x02`. It returns a pointer to a matching entry or `EFI_NOT_FOUND`.
+
+Cross-module evidence for `7408D748-FC8C-4EE6-9288-C4BEC092A410`:
+- `PlatformInitPreMem` in FV_BB statically submits a one-entry PPI descriptor at VA `0xFFC9B350` through its InstallPpi wrapper; callsite `0xFFC93FDB`. Descriptor flags are `0x80000010`, GUID pointer `0xFFC9B158`, GUID `7408D748-FC8C-4EE6-9288-C4BEC092A410`, interface pointer NULL. Source TE SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`. This is a confirmed static publication site; execution/success and the intended marker semantics of the NULL interface are not established.
+- Existing FV_BB cross-module audit also finds NotifyPpi registrations for this same GUID in `SetupVariablePei` and `SbPei`. Those are notification consumers, not evidence that either is the producer.
+- This independently corroborates the GUID as a platform PPI used by multiple PEIMs. The callback's later LocatePpi for it is consistent with the cross-module publication site.
+
+Cross-module evidence for `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`:
+- `SiInitPreMemFsp` itself has a static InstallPpi publication at VA `0xFFB39CF3`, using the interface returned by constructor `0xFFB46ECF`; see the existing C133 provider analysis in `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md` and `touchpad/relocation-map-postmem-tpm-tcg-2026-12-30/ANALYSIS.md`.
+- This is distinct from the NotifyPpi GUID selected at `0xFFB55C5F/0xFFB55C68`.
+
+Unknown / evidence limits:
+- No provider/publication site for `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` has yet been established. A repo-wide text search found it only in prior candidate-GUID inventories; those occurrences are not a proven InstallPpi descriptor for this GUID.
+- Symbolic names and semantic purpose of `9ECAFD30` and record key `4A525577` remain unknown.
+- The conditional NotifyPpi registration, PPI publication sites, and callback body are static evidence only; they do not prove which branch is taken, whether a notification fires, or whether the callback completes on a boot.

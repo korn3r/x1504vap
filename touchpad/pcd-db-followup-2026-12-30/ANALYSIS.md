@@ -429,3 +429,71 @@ No target-token writer was confirmed in these images:
 - `FspPcdInit` writes DynamicEx tokens `0x200002` and `0x200001` in token space `977C97C1...`.
 - No confirmed setter call for standard platform tokens `0x67`, `0x68`, or `0xB0` has been found in the reviewed images.
 - This remains a bounded static audit, not proof that no indirect or table-driven writer exists anywhere in firmware.
+
+
+## GetPtr audit: direct PCD pointer access and PlatformInitDxe
+
+### ABI naming correction
+
+The method names depend on the exact interface:
+- `PCD_PPI` (`gPcdPpiGuid`, standard platform PCD protocol/PPI interface): on IA32, `GetPtr=+0x14`, `GetPtrEx=+0x30`, `SetPtr=+0x4C`, `SetPtrEx=+0x64). Standard methods take only the platform token; Ex methods take token-space GUID and token.
+- `EFI_PEI_PCD_PPI` (`gEfiPeiPcdPpiGuid`): on IA32, `GetPtr=+0x14`, `SetPtr=+0x30`; these PI-defined DynamicEx methods take token-space GUID and token (and size/buffer for SetPtr). There are no separate `GetPtrEx`/`SetPtrEx` method names in this interface.
+- `PCD_PROTOCOL` (DXE protocol, `gEfiPcdProtocolGuid`): on x64, `GetPtr=+0x28`, `GetPtrEx=+0x60`, `Set8=+0x78`, `Set32=+0x88`, `Set64=+0x90`, `SetBool=+0xA0`.
+- Thus the previously observed `PlatformConfigTool` calls through `EFI_PEI_PCD_PPI` at `+0x30) and `+0x14) should be named `SetPtr` and `GetPtr`, respectively (both GUID-scoped DynamicEx semantics), not `SetPtrEx`/`GetPtrEx`.
+
+### PlatformConfigTool: GetPtr followed by direct buffer initialization
+
+Image:
+- Main TE SHA-256: `94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7`.
+- Backup TE SHA-256: `b8f2e19355c8b14782edcadab248b7d0bf94f9d18b0d7802028e95fe361781cd`.
+- Main disassembly: `FW_DUMP/objdump-archive/objects/94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7/disassembly.asm`.
+
+Confirmed:
+- Helper `0xFFC91132` obtains `EFI_PEI_PCD_PPI` via PEI Services `LocatePpi(+0x20)`, using GUID pointer `0xFFC91194` (`01F34D25-4DE2-23AD-3FF3-36353FF323F1`).
+- Token-space GUID pointer `0xFFC91184` is `72D1FFF7-A42A-4219-B995-5A67536EA42A`.
+- Function at `0xFFC90DE4` walks a descriptor list: count at source `+0x11), descriptors begin at `+0x18), stride `0x0C); `EBP=count*0x0C`, and requested buffer size is `EBP+4`.
+- For selector `EDX==1), it calls `EFI_PEI_PCD_PPI.SetPtr(+0x30)` for DynamicEx token `0x50000017), then `GetPtr(+0x14)` for the same GUID/token.
+- Other selector branch does the same for token `0x50000019`.
+- At `0xFFC90E5E–0xFFC90E65`, if SetPtr returned success (`EDI==0)), the code executes `AND DWORD PTR [EAX+EBP], EDI`, clearing the DWORD immediately after the `count*0x0C)-byte descriptor array. This is a direct write through the pointer returned by `GetPtr`, used as a trailing zero terminator.
+- A separate list-serialization path at `0xFFC90F31–0xFFC90F49) calls `SetPtr(+0x30)` for token `0x5000001A).
+
+Interpretation:
+- This confirms a real firmware pattern where a PCD pointer is retrieved and then modified through ordinary memory access; a Set-method-only scan is insufficient.
+- These are GUID-scoped DynamicEx pointer tokens in token space `72D1FFF7...`, not standard platform tokens `0x67`, `0x68`, or `0xB0`.
+- The direct write is a terminator clear at `buffer + count*0x0C); no evidence links this buffer to the three target tokens.
+
+### PlatformInitDxe: confirmed DXE PCD_PROTOCOL GetPtr usage
+
+Image:
+- PE32+ x86_64 SHA-256: `3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380`.
+- Path: `08 -- FV_MAIN_WRAPPER.dump/.../52 PlatformInitDxe/1 PE32 image section/body.bin`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380/disassembly.asm`.
+
+PCD protocol acquisition and ABI:
+- Helper `0x1960) calls Boot Services `LocateProtocol(+0x140)` using GUID pointer `0x2AE0`, output global `0x51A8`.
+- The image contains the exact `gEfiPcdProtocolGuid` bytes `57 72 CF 80 AB 87 F9 47 A3 FE D5 0B 76 D8 95 41` (GUID `80CF7257-87AB-47F9-A3FE-D50B76D89541`); the GUID-hit search identifies this image. Together with the LocateProtocol call and subsequent PCD vtable-shaped methods, this establishes the DXE PCD_PROTOCOL path.
+- Helper `0x199C) dispatches through method `+0x88` (Set32); helper `0x19C8) through `+0x90` (Set64); helper `0x19F4) through `+0xA0` (SetBool).
+- PCD_PROTOCOL.GetPtr is `+0x28) on x64.
+
+Observed GetPtr calls:
+- `0xEDE): token expression `EDI + 0x2A`; returned pointer is passed as the value argument to PCD Set64 token `0x22E) at `0xEE9`.
+- `0x11BF): GetPtr token `0x2B`; returned pointer is passed to Set64 token `0x22E) at `0x11CA`.
+- `0x1644): same GetPtr token `0x2B`, followed by Set64 token `0x22E) at `0x164F).
+- `0x18CA): same GetPtr token `0x2B), followed by Set64 token `0x22E) at `0x18D5).
+- These callsites forward the returned pointer as a scalar Set64 value; no store through the returned pointer is visible at these callsites. This is pointer retrieval/forwarding, not evidence of mutation of the PCD buffer.
+
+Other PCD writes observed in PlatformInitDxe:
+- Set8 `+0x78): tokens `0x10F` and `0x10E` are written values `0x6E` and `0x05`, then both are later cleared to zero in the same routine.
+- SetBool `+0xA0`: tokens `0x110`, `0x128`, and `0x21C` are used; `0x110` and `0x128` are subsequently cleared in the routine.
+- Set32 `+0x88): tokens `0x54` and `0x4F` are written values `0x090E0007` and `0x09020007`, then cleared in the same routine.
+- Set64 `+0x90): tokens `0x219` and `0x22E` are used for pointer/value propagation.
+- None of the explicit token numbers in these calls is `0x67`, `0x68`, or `0xB0`. The two Set8 token arguments are derived from `R14D=0x110`: `R15D=0x10F` and `R12D=0x10E`.
+
+### Bounded result of the GetPtr search
+
+- Exact `gPcdPpiGuid` hit search and exact `gEfiPcdProtocolGuid` hit search were used to narrow candidate images; duplicate embedded-image/object copies were not counted as independent modules.
+- The only confirmed pointer-returning PCD call paths identified in this pass are:
+  1. `PlatformConfigTool`: PI PCD PPI `GetPtr` for GUID-scoped tokens `0x50000017` and `0x50000019`, with direct zeroing of the trailing DWORD; plus `SetPtr` for `0x5000001A`.
+  2. `PlatformInitDxe`: DXE PCD_PROTOCOL `GetPtr` for `0x2B` and caller-derived `EDI+0x2A`, with results forwarded to Set64 token `0x22E`; no pointer-target write shown.
+- No confirmed `GetPtr`/direct-write path targeting standard platform tokens `0x67`, `0x68`, or `0xB0` has been found.
+- This remains a bounded static audit of the GUID-hit images and recognized call patterns. It does not exclude indirect interface aliases, function-pointer tables, raw PCD database writes, or code outside the searched image set.

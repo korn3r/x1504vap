@@ -42,7 +42,7 @@ All three PPI dependencies are required for PEI dispatch.
 ## Cross-reference to existing firmware evidence
 
 - `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is `EFI_PEI_PCD_PPI_GUID`.
-- `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` is independently present in the confirmed `PlatformInitPostMem` InstallPpi descriptor inventory. This establishes a static provider candidate in `PlatformInitPostMem`; it does not establish that the PEIM has executed or that the PPI is installed on a particular boot.
+- `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` is published by a runtime-constructed descriptor in `PlatformInitPostMem`: the PEIM allocates 12 bytes, writes flags `0x80000010`, GUID pointer `0x135D0`, and a NULL interface pointer, then calls its InstallPpi wrapper. The call follows main initialization routine RVA `0x3836`; allocation failure skips the install. The InstallPpi status is ignored, so successful runtime installation is not proven. Detailed disassembly and descriptor construction: `provider-scan/D570-PLATFORMINITPOSTMEM-PPI-PUBLICATION.md`.
 - `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` is `EFI_DXE_IPL_PPI_GUID`. DxeIpl (FV_BB) is a confirmed static publisher: it passes descriptor VA `0xFF960BA4` to its InstallPpi wrapper at `0xFF95E3F7`; the descriptor points to the GUID at `0xFF960A50` and interface at `0xFF960B94`. The interface's Entry pointer is `0xFF95D8D1`. See `provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
 
 ## Relation to GUID-B and FspS3Notify
@@ -67,9 +67,9 @@ All three PPI dependencies are required for PEI dispatch.
 
 ## Next investigation
 
-1. Revisit `PlatformInitPostMem` around its D570 InstallPpi descriptor and establish the path/conditions that install it.
-2. Determine whether the FSP API-mode byte at `[0xFED00148 + 0x15]` is zero on the target boot and whether ReInstallPpi succeeds.
-3. If runtime instrumentation is available, observe the PEI Foundation's invocation of the replaced DXE IPL Entry and the subsequent FspS3Notify End-of-PEI notification.
+1. Identify the vendor/source-level semantic name and intended contract of D570; current evidence supports a NULL-interface presence/dispatch marker but does not establish its symbolic identity.
+2. Determine whether AllocatePool and InstallPpi succeed in PlatformInitPostMem on the target boot.
+3. Determine whether the FSP API-mode byte at `[0xFED00148 + 0x15]` is zero on the target boot and whether ReInstallPpi succeeds.
 
 
 ## Resolution update (2026-12-30)
@@ -84,3 +84,8 @@ Detailed byte offsets, descriptor contents, InstallPpi/ReInstallPpi call sites, 
 `provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
 
 Static provider and replacement relationships are confirmed; runtime success and callback execution remain unobserved.
+
+
+## D570 publisher detail (2026-12-30)
+
+The prior shorthand “static InstallPpi descriptor” is corrected: PlatformInitPostMem stores the D570 GUID statically at `.data` RVA `0x135D0`, but allocates and fills the 12-byte `EFI_PEI_PPI_DESCRIPTOR` at runtime. The descriptor has flags `0x80000010`, GUID pointer `0x135D0`, and PPI interface pointer NULL. The code calls the InstallPpi service wrapper at RVA `0x62E` after main init routine RVA `0x3836`; it skips publication if AllocatePool fails and ignores the InstallPpi return status. See `provider-scan/D570-PLATFORMINITPOSTMEM-PPI-PUBLICATION.md`.

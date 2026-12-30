@@ -1267,3 +1267,40 @@ Image:
 - The lookup result is not used in generating those values: the `0x6110` entries are derived from static table `0x65C8`; the copied blocks and bytes are read from the matched protocol record.
 - **Conclusion:** the protocol interface/record is demonstrably relevant to later hardware/configuration processing. The secondary BIOS Guard HOB lookup remains an adjacent, ignored lookup attempt, not a demonstrated input to that processing.
 - Runtime execution and the actual hardware effects remain unproven by static disassembly.
+
+
+## SaLateInitSmm tables 0x9DA0 / 0x66C0 and configuration state machine (2026-12-30)
+
+Image:
+- Module: `SaLateInitSmm`
+- SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`
+
+### Per-group control bytes at 0x66C0, 0x66C4 and state byte 0x66C8
+
+- `0x66C0..0x66C3`: four byte-sized group gates. Routine `0x1540` requires both DWORD `[0x8560 + group*4]` nonzero and byte `[0x66C0 + group]` equal to 1 before performing that group's MMIO register sequence (`0x1563–0x1579`). The gate bytes are read here; no direct write/xref to these four addresses was found in this image. Their initializer or external writer remains unknown.
+- `0x66C4..0x66C7`: four per-group entry counts. Routine `0x1848` uses byte `[0x66C4 + group]` as the loop bound when processing the corresponding `0x9DA0` table bank (`0x1899–0x18D8`) and later per-entry configuration records (`0x192F–0x1A85`). Values are not decoded from raw image data in this pass.
+- `0x66C8`: one-byte state machine for the configuration routine `0x1BE4`:
+  - state 0 -> set 1;
+  - state 1 -> call `0x1774(1)`, then set 2;
+  - state 2 -> set 3;
+  - state 3 -> call `0x1848`, then write a value assembled from state/flags to MMIO `0xC0005D30), then invoke an interface method through global `0x6700`;
+  - state 4 -> return without repeating the configuration path.
+- Routine `0x1774(1)` snapshots 128 bytes from MMIO `0xC0000080..0xC00000FF` into global buffer `0x9D80`, using the interface at `0x6700` to coordinate each access (`0x17A5–0x1807`). The non-1 path copies bytes from `0x9D80` back to the corresponding MMIO window (`0x180B–0x182C`).
+- The routine `0x1BE4` transitions state 0->1->2->3->4 across repeated invocations; static code alone does not establish who schedules/re-enters it or how often.
+
+### Table at 0x9DA0
+
+- Routine `0x1848` treats `0x9DA0` as four banks, advancing bank base by `0x600` per group (`0x18DD–0x18E4`).
+- Each bank contains per-entry QWORD/DWORD configuration values indexed with an 8-byte stride. The per-group count comes from `0x66C4 + group`.
+- For each entry, the routine reads a DWORD from `0x9DA0 + group*0x600 + entry*8`, masks its low byte, adds `0x18`, and writes a DWORD sourced from a parallel table at `0x9180 + (group*... + entry)*4` into the `0xC0000000` MMIO window (`0x18A5–0x18D8`).
+- Later, `0x1920–0x1A85` revisits the same per-group/per-entry table. It uses the QWORD entry as a base for several MMIO field updates and obtains auxiliary values from additional image tables at `0x7040`, `0x8580`, `0xB8A0`, `0x7360`, `0xC4C0`, `0x7960`, and `0xB5A0`.
+- Thus `0x9DA0` is an indexed configuration/descriptor table for four groups of MMIO register programming. Its individual entry semantics and hardware block names remain unknown without decoding the raw .data tables and associated parallel tables.
+
+### Relation to protocol-derived values
+
+- Protocol record bytes copied to `0x8560..0x856F` determine whether `0x1540` performs each group's additional register sequence, together with the separate gate byte `0x66C0 + group`.
+- Protocol record count controls how many `0x6110` entries are built; `0x1C29–0x1C67` later writes the first resulting value and a 128-byte image from `0x9D80` to the `0xC0000000` MMIO window.
+- The four counts at `0x66C4..0x66C7` control traversal of `0x9DA0` banks. They are distinct from the protocol-record count.
+- **Confirmed static behavior:** protocol-derived fields and separate per-group configuration metadata jointly gate and parameterize MMIO programming. The exact mapping of groups to devices/register blocks remains unknown.
+- **Limit:** no runtime trace proves the state machine executes on the target, and no raw .data extraction has yet verified the initial values/content of `0x9DA0`, `0x66C0`, or `0x66C4`.

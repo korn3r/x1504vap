@@ -1196,3 +1196,49 @@ A further review of `0xFFB85755` and its caller narrows the likely role of the t
 - This establishes a timing/delay-shaped method at slot `+0xB0`; the unit conversion is consistent with conversion to microseconds, but the service's exact contract is not established.
 
 Together with the address-based read-modify-write at `0xFFB5A6B9`, this makes a generic **private low-level platform service table** a better neutral description than a PCD-like interface. Its method set appears to include address/register access and a delay service. Do not assign a standard PPI name or GUID without finding the initializer/provider.
+
+
+### Private service-table method roles and context-object trace (2026-12-31)
+
+Image under review:
+- `SiInitPreMemFsp` main TE SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+
+#### Method roles supported by call sites
+
+The table loaded from `[Context+0x14784]` is not a standard PCD PPI. Additional call-site evidence supports a low-level register-access / timing service:
+
+- Slot `+0x18`: **byte-read-shaped** call. At `0xFFB5A6C1–0xFFB5A6E2`, the caller passes address `0xFE001022`, receives AL, masks it with `0x7A`, and passes the same address plus the modified byte to slot `+0x28`.
+- Slot `+0x20`: **DWORD-read-shaped** call. Helper `0xFFB57A8B` passes address `0xFE001020` and tests the returned DWORD against mask `0x00A00000`. Helper `0xFFB57AEA` passes address `0xFE001954` and extracts fields from the returned DWORD.
+- Slot `+0x28`: address/value write-shaped call through helper `0xFFB857CD`. The helper computes `[Context+0xF97C] + offset`, then passes that address and the caller's value to the slot. Width/precise semantics are not yet proven.
+- Slot `+0x30`: another address/value write-shaped call through helper `0xFFB857F6`, using the same `[Context+0xF97C] + offset` base. Width/precise semantics are not yet proven.
+- Slot `+0x34`: three-argument register-update-shaped call through helper `0xFFB8579D`. The helper passes effective address `[Context+0xF97C] + offset` and two caller-supplied values. An AND/OR-style update is plausible but not proven from this wrapper alone.
+- Slot `+0xB0`: delay-shaped method. Helper `0xFFB85755` passes the context and delay argument. Helper `0xFFB85774` scales its input by `[Context+0x147EC]`, rounds upward, divides by `1,000,000`, and forwards the result. The scale field appears frequency/rate-like; exact units and delay contract remain unknown.
+
+Evidence classification:
+- **Confirmed:** this table exposes byte-read-shaped, DWORD-read-shaped, address/value-write-shaped, three-argument register-update-shaped, and delay-shaped methods.
+- **Observed:** absolute addresses `0xFE001020`, `0xFE001022`, and `0xFE001954` are passed to read methods. Their address values alone do not prove the underlying address space or physical mapping.
+- **Inferred:** the neutral description is **private low-level platform register/timing service table**. Do not call it PCD, MMIO, PCI, or a named standard PPI until provider/implementation evidence supports that label.
+
+#### Context object
+
+- Function `0xFFB56721` reserves a large stack frame (`sub esp,0x332F0`) and calls the local zero-fill helper `0xFFB4599F` for a `0x2FD58`-byte region beginning at the stack-local buffer passed via `lea [esp+0x35A8]`.
+- The same large function later passes a pointer derived from that stack-local region to helper `0xFFB565EC` at `0xFFB568D9`.
+- Helper `0xFFB565EC` reads the service-table pointer from `[Context+0x14784]`, then uses the table while initializing another object and populating callback slots in that object. It does not initialize `[Context+0x14784]` itself.
+- The disassembly-wide exact-offset audit still found reads of `[reg+0x14784]` but no direct store to that field. Because this context is a large stack-local structure and the caller uses stack-relative locals plus cdecl-style helpers, the exact source address for the field must be derived with full stack-delta accounting before matching it to an apparent local store. Do not claim the field is absent from all initialization paths.
+- The large function's stack-local buffer is zero-filled, so the nonzero service-table pointer must become available through a later initialization/copy/indirect call path before the first consumer executes. The exact producer of that pointer remains unresolved.
+
+#### Nearby PPI GUID, not yet linked to this table
+
+At `0xFFB56926–0xFFB56934`, the code calls the PEI LocatePpi helper with GUID bytes at TE file offset `0x9514C` (data VA `0xFFBCE230`):
+- Raw bytes: `3a 5a 4d 82 92 af 0c 4c 9f 19 19 52 6d ca 4a bb`.
+- EFI_GUID: `824d5a3a-af92-4c0c-9f19-19526dca4abb`.
+- This is an unidentified/private PPI GUID in the reviewed image. The LocatePpi call occurs after the earlier `0xFFB565EC` consumer call, so it is **not evidence** that this GUID provides the already-used service-table pointer.
+
+Unknowns:
+- Exact producer/initializer of `[Context+0x14784]`.
+- Whether the table is copied from a PPI, embedded in a larger context, or supplied by another FSP/PEI layer.
+- Exact width and semantics of slots `+0x28` and `+0x30`; exact bitwise semantics of `+0x34`; units of the delay operation.
+- Whether the observed accesses are exercised on a particular boot path.
+
+Next static lead: trace the stack-local context's initialization and all indirect/helper calls before `0xFFB568D9`, preserving stack deltas for the two `0xFFB4599F` zero-fill calls and the `0xFFB45A70` tail-call wrapper. In parallel, identify the origin of the service-table pointer through the earlier context setup path; do not infer it from the later `0x824D5A3A...` LocatePpi call.

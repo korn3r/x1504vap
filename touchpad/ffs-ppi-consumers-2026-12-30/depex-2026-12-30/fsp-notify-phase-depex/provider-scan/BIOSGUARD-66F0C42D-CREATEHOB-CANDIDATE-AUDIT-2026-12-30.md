@@ -1091,3 +1091,25 @@ The two SiInitPreMemFsp FV copies are separate image records but correspond to o
 - **Confirmed:** SaInitDxe looks up it and reads `+0x20); BiosGuardServices looks it up and reads `+0x19).
 - **Observed:** SaLateInitSmm contains the GUID byte sequence at raw offset `0x4EF0); functional role unknown.
 - **Unknown:** exact semantics of payload bytes `+0x18..+0x21), runtime CreateHob success/presence, and whether SaLateInitSmm uses the occurrence as a HOB reference.
+
+
+### SaLateInitSmm reference to secondary BIOS Guard HOB GUID (2026-12-30)
+
+Image:
+- Module: `SaLateInitSmm`, PE32+ x64.
+- SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`.
+- PE ImageBase: `0`; section `.data` has RVA `0x6000`, raw pointer `0x4E00).
+- Exact GUID bytes at raw offset `0x4EF0) map to `.data` RVA/VA `0x60F0): `E6 A2 2F 76 3B EA C8 41 8C 52 63 76 6D 70 39 E0`.
+
+Code reference:
+- At RVA `0x1CFE–0x1D05), code loads address `0x60F0` into RCX and calls helper `0x2AB8`.
+- Helper `0x2AB8` calls `0x2A88` to obtain a cached HOB-list pointer from global `0x66F0). If the global is NULL, `0x2A88` initializes it via helper `0x2A28`, passing GUID/data at `0x6080) and output slot `0x66F0).
+- Helper `0x2AB8` walks the returned HOB list by each HOB's 16-bit length, stops at type `0xFFFF`, selects type `0x0004`, and compares the two 64-bit GUID halves at candidate HOB `+0x08/+0x10` with the supplied GUID. It returns the matching HOB pointer or NULL.
+- The call at `0x1D05` is the only direct code xref to `0x60F0` found in this disassembly.
+- Important limitation: the caller does not test or otherwise use RAX after the call; subsequent instructions overwrite it. No payload field of the returned HOB is read in the visible continuation. Therefore this is a **confirmed static GUID-HOB lookup attempt/reference**, but not evidence that SaLateInitSmm consumes a payload field or acts on successful lookup.
+- The HOB-list acquisition helper's underlying source/protocol semantics and runtime availability have not been established here.
+
+Revised classification:
+- **Confirmed:** SaLateInitSmm passes the exact secondary GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` to a helper that searches a HOB list for type-4 GUID Extension HOBs.
+- **Unknown:** whether the matching HOB exists at runtime, why the returned pointer is unused at this callsite, and whether the lookup has any functional effect beyond the search/cached-list initialization.

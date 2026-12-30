@@ -317,3 +317,18 @@ Direct `xxd` extraction from body offsets corresponding to TE RVAs `0x12EC` and 
 ```
 
 This resolves the earlier source-byte uncertainty: the zero contents are confirmed against the original extracted TE body whose hash matches the disassembled module image. On the successful FFS lookup/copy path, callback RVA `0x412` copies these zero-filled source blocks into local fields `[ESI+0x50]` and `[ESI+0x70]`. They are therefore not embedded nonzero constants, keys, or digests. The SHA-256 input range described above includes these fields; when populated by these copies, they contribute 64 zero bytes. This does not establish that the overall SHA-256 operation is an authentication/signature check.
+
+
+## GUID HOB lookup in callback (2026-12-30)
+
+**Confirmed statically from the callback and helpers.** At callback RVA `0x4E5-0x500`, the code obtains the PEI Services pointer using its SIDT-derived helper, calls the service-table entry at offset `+0x30` (`GetHobList`) with an output pointer, then passes the returned HOB-list pointer to helper `0x7F9`.
+
+Helper `0x7D8` advances through HOB records using the 16-bit HOB type and 16-bit HOB length fields. It recognizes type `0x0004` (GUID Extension HOB) and stops at type `0xFFFF` (end-of-HOB-list marker). Helper `0x7F9` iterates those GUID Extension HOBs, compares the 16-byte GUID at HOB offset `+0x08` against image data at RVA `0x0EF0`, and returns the matching HOB header pointer. If no match is found, it returns NULL.
+
+The 16 bytes at RVA `0x0EF0`, decoded as an EFI GUID, are:
+
+```text
+66F0C42D-0D0E-4C23-93C0-2D5295DC5E21
+```
+
+The callback stores the helper result in a local at `0x507` and tests it for NULL at `0x50B`; a missing matching HOB causes return status `0x8000000E` (`EFI_NOT_FOUND`). This establishes a required GUID HOB lookup on the callback's success path. The semantic name and producer of GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` remain unknown. The lookup alone does not establish that the HOB is the output object receiving the SHA-256 digest: the digest destination is loaded separately from local stack storage into `EDI` at RVA `0x690`, and its relationship to the located HOB still requires data-flow proof.

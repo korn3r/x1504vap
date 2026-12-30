@@ -2112,3 +2112,37 @@ A follow-up mapped the PPI descriptor used by `SiInitPreMemFsp` and independentl
 - `SiInitPreMemFsp` is the confirmed static provider of C133 in the inspected images.
 - `SiliconPolicyPeiPreMem` has a distinct InstallPpi call for `64C96700-...`.
 - Neither static publication proves PEIM execution or successful runtime installation.
+
+
+### C133 PPI interface construction — first-pass disassembly (2026-12-30)
+
+Image: `SiInitPreMemFsp`, SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; disassembly object `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+
+#### Entry and caller
+
+- `0xFFB39CC3` calls `0xFFB46ECF` with ECX pointing to a local output pointer.
+- On non-NULL return, caller obtains a 12-byte PPI descriptor via helper `0xFFB46EAE(0x0C)`.
+- Caller writes descriptor flags `0x80000010`, GUID pointer `0xFFBCE290` (C133 GUID), and interface pointer = returned ESI; then calls `0xFFB4876B` to invoke PEI Services `InstallPpi`.
+- Thus the C133 interface is the object returned by `0xFFB46ECF`.
+
+#### Object construction observed in 0xFFB46ECF
+
+- The routine derives a variable object size from multiple static descriptors/tables, including addresses `0xFFBD06BC`, `0xFFBD021C`, `0xFFBD010C`, `0xFFBD06A8`, `0xFFBD0200`, and additional constants in the `0xFFBD01xx/02xx/06xx` ranges.
+- It requests memory through `0xFFB46EAE(size)`. That wrapper calls `0xFFB46E93`, which calls an indirect interface method at offset `+0x4C` through a pointer obtained by helper `0xFFB488BE). The exact allocator/protocol identity remains unresolved.
+- On successful allocation, the routine writes:
+  - WORD object size at `+0x02`;
+  - WORD zero at `+0x1E`;
+  - DWORD `size - 0x24` at `+0x20`;
+  - BYTE `1` at `+0x18`.
+- It initializes a base 0x24-byte record using GUID/data source `0xFFBCE690` and helper `0xFFB443A5`.
+- It then calls `0xFFB4F25C` repeatedly with the allocated object and static descriptor addresses. That helper iterates descriptor records with a 0x0C-byte stride; each record includes a callback pointer at its first DWORD and additional WORD/BYTE metadata. It builds/validates records through `0xFFB443A5`, and conditionally invokes the descriptor callback.
+- `0xFFB443A5` validates an input record length/alignment against object capacity, copies a 0x1C-byte header/record descriptor into the object's remaining region, updates remaining capacity at object `+0x20`, increments a WORD count at `+0x1E`, and returns the inserted record pointer.
+- `0xFFB4F234` is a size accumulator over descriptor arrays: for each record (stride 0x10 from its base after an initial 4-byte header), it adds a WORD field at record offset +0.
+- The construction is therefore consistent with a variable-length, descriptor-driven record/entry collection. The exact public structure/API and semantic names of its entries are not yet established.
+
+#### Evidence boundary / next required decode
+
+- **Confirmed static:** C133's interface pointer is returned by a constructor that allocates and populates a variable-sized object from static descriptor tables.
+- **Observed:** object header fields `+0x02`, `+0x18`, `+0x1E`, and `+0x20` are initialized as above; entry insertion helper maintains count and remaining capacity.
+- **Unknown:** formal interface type, meanings of individual record kinds, and identity of the indirect allocation provider.
+- Next decode: map the static table addresses in the `0xFFBD0100–0xFFBD06BC` range to file offsets and dump their raw records; then trace helper `0xFFB488BE` and its interface provider. Do not label this interface as a known policy PPI until the table contents or consumers establish that identity.

@@ -168,3 +168,16 @@ A rough grep for indirect calls through PEI Services slot `+0x34` found candidat
 - **Confirmed (static):** both callers inspect HOB fields at `+0x18` and `+0x24`; TCG additionally reads `+0x20` on a matching base/size pair.
 - **Observed:** candidate indirect calls through table slot `+0x34` exist in both images.
 - **Unknown:** whether either PEIM creates this GUID HOB; the producer; runtime presence and execution on the target boot; semantic labels for the payload fields beyond observed offsets and comparisons.
+
+
+## Follow-up: TPM PEI HOB-creation call sites (2026-12-30)
+
+The latest `touchpad/cmd-output.txt` provides caller context for three TPM PEIM indirect calls through PEI Services slot `+0x34`.
+
+- **RVA `0x1788`:** arguments immediately before the call include HOB type `0x04`, requested length `0x27`, and an output pointer. After success, code copies four DWORDs from image address `0xD4B0` to the returned HOB at `+8`. This is consistent with creating a GUID Extension HOB whose GUID is stored at `.data` RVA `0xD4B0`; it is not the target GUID constant at `0xD540`.
+- **RVA `0x1C9F`:** arguments include HOB type `0x04`, length `(EBP + 1) * 0x18`, and an output pointer. After success, code copies four DWORDs from `0xD480` to HOB `+8`. This likewise creates a GUID Extension HOB using a different GUID constant, not the target at `0xD540`.
+- **RVA `0x20E9`:** this is inside a generic helper at `0x20C6` that invokes PEI Services slot `+0x34`; the shown fragment does not identify a target-GUID argument. Do not attribute this call to the relocation GUID.
+
+**Evidence boundary:** these call sites confirm creation of other type-4 HOBs, not creation of the target relocation-map HOB. The bytes at `0xD4B0` and `0xD480` should be decoded as separate GUID constants before assigning symbolic names. No TPM producer of the target GUID is established by this output.
+
+The pasted output contains no matching TCG caller-context blocks for RVAs `0x07F2`, `0x0B19`, `0x0B68`, or `0x0CC4`; their arguments and GUID sources remain unreviewed.

@@ -75,11 +75,11 @@ def main():
         lines = disasm.read_text(encoding="utf-8", errors="replace").splitlines()
         slot_hex = f"0x{slot:x}"
         direct_re = re.compile(
-            rf"\\bcall\\s+(?:(?:DWORD|QWORD) PTR )?\\[[^\\]]+\\+0x0*{slot:x}\\]",
+            rf"\bcall\s+(?:(?:DWORD|QWORD) PTR )?\[[^\]]+\+0x0*{slot:x}\]",
             re.I
         )
         mov_re = re.compile(
-            rf"\\bmov\\s+([a-z0-9]+),\\s*(?:(?:DWORD|QWORD) PTR )?\\[[^\\]]+\\+0x0*{slot:x}\\]",
+            rf"\bmov\s+([a-z0-9]+),\s*(?:(?:DWORD|QWORD) PTR )?\[[^\]]+\+0x0*{slot:x}\]",
             re.I
         )
         candidates = []
@@ -99,7 +99,7 @@ def main():
             if m:
                 reg = m.group(1).lower()
                 for j in range(i + 1, min(len(lines), i + 15)):
-                    cm = re.search(rf"\\bcall\\s+{re.escape(reg)}\\s*$",
+                    cm = re.search(rf"\bcall\s+{re.escape(reg)}\s*$",
                                    lines[j].strip(), re.I)
                     if cm:
                         key = (i, "loaded-slot-call")

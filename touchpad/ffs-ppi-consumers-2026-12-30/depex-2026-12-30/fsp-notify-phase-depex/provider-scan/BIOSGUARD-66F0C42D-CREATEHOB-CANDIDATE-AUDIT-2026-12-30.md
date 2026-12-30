@@ -2842,3 +2842,45 @@ The FspGlobalDataInitPei InstallPpi path and the already documented FspmWrapperP
 ### Scope
 
 These checks add one non-target Reset2 PPI publication and clarify the distinct FSP-M PcdPeim InstallPpi/ReInstallPpi wrappers. They do not identify a provider for `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`, `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`, or `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`.
+
+
+## PlatformVTdInfoSamplePei and RomLayoutPei descriptor cross-check (2026-12-30)
+
+### PlatformVTdInfoSamplePei — current FV_BB and backup
+
+Images:
+- Current FV_BB TE SHA-256: `96f4a46b5343e3dfb94cb9cb7cadcdea8f163d88e117d8ad951580f4e5235c3a`.
+- FV_BB_BACKUP TE SHA-256: `fc9dd1809c85d49b6129be399b475198cc5eeaa00eef42e475b80d2fed6e0cdc`.
+
+Confirmed InstallPpi wrapper:
+- Wrapper VA `0xFFCA7127); calls PEI Services slot `+0x18` at `0xFFCA7143`.
+- Direct callers `0xFFCA6E74` and `0xFFCA6EEB` pass descriptors `0xFFCA72C8` and `0xFFCA72F0`.
+
+Descriptors:
+| Descriptor | Flags | GUID | Interface |
+|---|---:|---|---|
+| `0xFFCA72C8` | `0x80000010` | `3DE0593F-6E3E-4542-A1CB-CBB2DBEBD8FF` | `0xFFCA7280` |
+| `0xFFCA72F0` | `0x80000010` | `2355A0A7-4C52-4B5B-96AC-E58E5EEC79C8` | `0xFFCA6BFF` |
+
+The backup image has matching GUIDs and corresponding descriptor layouts. The other scanner candidates `0xFFCA6E39`, `0xFFCA6E81`, and `0xFFCA6EDE` are calls on an interface returned by a preceding LocatePpi path; they are not InstallPpi calls. None of the two published GUIDs matches the three target selectors.
+
+### RomLayoutPei — FV_BB1 primary and backup image identity
+
+The available RomLayoutPei TE image SHA-256 is `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`. Its extraction path in the archived candidate/descriptor inventories is FV_BB1_BACKUP; the primary FV_BB1 extraction report records the primary RomLayoutPei TE image-section hash as identical to the backup counterpart. This establishes identity of the TE image sections, not of the enclosing FFS files or whole volumes.
+
+Confirmed InstallPpi path:
+- Callsite `0xFFFCD673` submits descriptor `0xFFFD342C` through the PEI Services slot `+0x18` wrapper.
+- Descriptor flags `0x80000010`; GUID pointer `0xFFFD33DC`; interface pointer NULL.
+- GUID bytes decode to `17EE496A-D8E4-4B9A-94D1-CE8272300850`.
+- This is a non-target PPI. NULL interface is recorded as observed; no semantic interpretation is inferred.
+
+The additional apparent `+0x18` sites at `0xFFFCE2D0`, `0xFFFCE457`, `0xFFFCE5E1`, `0xFFFCE932`, and `0xFFFCE980` are not attributed to PEI Services InstallPpi: the call sequences use a different receiver/argument pattern, and descriptor candidates at the immediate value `0x13` are invalid. Do not count these as additional publications.
+
+### Target comparison and conclusion
+
+Neither module publishes any of:
+- `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+
+The two modules add three decoded non-target InstallPpi descriptors in total (two PlatformVTdInfoSamplePei and one RomLayoutPei). Static code does not establish that the PEIMs executed or that the firmware accepted the descriptors. The provider for all three target selectors remains unresolved.

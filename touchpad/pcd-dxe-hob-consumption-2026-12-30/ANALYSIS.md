@@ -1,0 +1,88 @@
+# PcdDxe PCD Database HOB consumption
+
+Date: 2026-12-30
+
+## Scope and input identity
+
+The analyzed image is the PE32 image section body:
+
+- Firmware extraction path: `08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin`
+- Size: 11,840 bytes
+- SHA-256: `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`
+- Disassembly archive object: `FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm`
+- Image format: PEI x86-64; `.text` VMA/RVA base shown by objdump at `0x280`; `.data` begins at `0x2580`.
+
+## Confirmed static evidence
+
+### 1. PCD Database HOB GUID is present in PcdDxe data
+
+At file offset / image address `0x2610`, the image contains:
+
+```
+92 6D 29 EA 69 0B 3C 42 8C 28 33 B4 E0 A9 12 68
+```
+
+This decodes as GUID `EA296D92-0B69-423C-8C28-33B4E0A91268`, matching the PCD Database HOB GUID previously identified in the PcdPeim analysis.
+
+### 2. PcdDxe passes that GUID to its HOB-search helper
+
+At `0x159F–0x15AD`:
+
+- `lea rcx,[rip+0x106a]` resolves to `0x2610`, the PCD Database HOB GUID.
+- The address is passed in RCX to internal function `0x2424`.
+
+This is a code reference to the GUID, not merely an unreferenced data hit.
+
+### 3. Helper 0x2424 walks the HOB list and matches GUID-extension HOBs
+
+At `0x2424–0x246F`:
+
+- Calls helper `0x23B8` to obtain the HOB-list pointer.
+- Iterates HOBs by advancing with each HOB's 16-bit length field at offset `+0x02`.
+- Tests the HOB type against `0x0004` (GUID-extension HOB); non-matching HOBs are skipped.
+- Compares the two 64-bit halves at HOB offsets `+0x08` and `+0x10` with the supplied 16-byte GUID.
+- On a match, returns the matching HOB pointer; if no match is found before the end marker (`0xFFFF`), returns NULL.
+
+The GUID comparison is explicit at `0x2457–0x2468`. The type check is at `0x243A–0x243E`; the HOB end-marker check is at `0x2447–0x244E`.
+
+This is direct static evidence that PcdDxe searches the HOB list for the PCD Database GUID-extension HOB.
+
+### 4. PcdDxe obtains the HOB payload and derives its payload length
+
+At `0x15B2–0x1625`:
+
+- Tests the result of `0x2424`; NULL takes the fallback path at `0x1646`.
+- Reads the HOB length from `[Hob + 0x02]`.
+- Computes the payload pointer as `Hob + 0x18`, consistent with the 8-byte HOB header plus 16-byte GUID.
+- Subtracts `0x18` from the HOB length to derive the payload length.
+- Stores the resulting pointer and length in globals at `0x2868` and `0x2860` respectively (stores at `0x160C` and `0x161E`).
+
+The code subsequently uses these values while processing the PCD database structures. This establishes that the found GUID HOB is not merely probed: its payload pointer and length are consumed.
+
+## Evidence classification
+
+- **Confirmed:** PcdDxe contains the exact PCD Database HOB GUID at `0x2610`.
+- **Confirmed:** PcdDxe passes the address of that GUID to internal helper `0x2424` at `0x159F–0x15AD`.
+- **Confirmed:** helper `0x2424` traverses HOB records, selects type `0x0004`, and compares the embedded GUID against the supplied GUID.
+- **Confirmed:** the caller derives the payload address `Hob + 0x18` and payload length `HobLength - 0x18`, then stores them for subsequent database processing.
+- **Inferred:** helper `0x23B8` is the PcdDxe-local HOB-list retrieval/cache helper. Its exact source-level API identity is not assigned here.
+- **Unknown:** runtime success of the lookup on this particular X1504VAP boot; static disassembly does not establish that the matching HOB was present at runtime.
+- **Unknown:** whether the PCD database is subsequently modified by all code paths; this note establishes HOB discovery and payload consumption, not the complete mutation lifecycle.
+
+## Next analysis
+
+1. Reverse helper `0x23B8` and identify the exact source interface/table entry used to obtain the HOB-list pointer.
+2. Follow the structures referenced through globals `0x2860`, `0x2868`, `0x28B0`, and `0x28B8` to map the PCD database layout.
+3. Identify the PcdDxe protocol/interface publication path and its relationship to the PEI database payload.
+4. Compare the PcdDxe database parsing logic with the PcdPeim HOB constructor and token writer paths.
+
+## Reproduction
+
+```bash
+ROOT="/home/u/code/x1504vap315-all-extract"
+F=$(find "$ROOT" -type f \
+  -path '*/406 PcdDxe/2 PE32 image section/body.bin' -print -quit)
+sha256sum "$F"
+objdump -d -Mintel "$F" > /tmp/pcddxe.asm
+grep -nE '159f:|15b2:|15bb:|160c:|161e:|2424:|243a:|2457:' /tmp/pcddxe.asm
+```

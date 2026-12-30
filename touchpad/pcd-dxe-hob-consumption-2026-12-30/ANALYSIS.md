@@ -220,3 +220,68 @@ The attempted grep command for indirect calls failed because the regular express
 ## Next analysis
 
 Dump GUID/interface data around `0x2580–0x2820`, and inspect helpers `0x2354`, `0x1DEC`, `0x1118`, and `0x1548`. Decode the four protocol GUIDs before assigning protocol names or roles.
+
+
+## Follow-up: identify the four published PCD protocols
+
+The GUID bytes in the PcdDxe image identify the two protocol pairs published by the initialization routine.
+
+| Image offset | GUID | Protocol identity |
+|---:|---|---|
+| `0x25A0` | `11B34006-D85B-4D0A-A290-D5A571310EF7` | `gPcdProtocolGuid` / `PCD_PROTOCOL` |
+| `0x25E0` | `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` | `gEfiPcdProtocolGuid` / `EFI_PCD_PROTOCOL` |
+| `0x2640` | `5BE40F57-FA68-4610-BBBF-E9C5FCDAD365` | `gGetPcdInfoProtocolGuid` / `GET_PCD_INFO_PROTOCOL` |
+| `0x25C0` | `FD0F4478-0EFD-461D-BA2D-E58C45FD5F5E` | `gEfiGetPcdInfoProtocolGuid` / `EFI_GET_PCD_INFO_PROTOCOL` |
+
+The GUID-to-name mapping is corroborated by the EDK II DXE PCD implementation (`MdeModulePkg/Universal/PCD/Dxe/Pcd.c`), which constructs the same four protocol instances and installs them in two `InstallMultipleProtocolInterfaces` calls.
+
+### Exact publication pairing
+
+First call at `0x38C`:
+
+- `gPcdProtocolGuid` (`0x25A0`) -> interface at `0x26F0`.
+- `gEfiPcdProtocolGuid` (`0x25E0`) -> interface at `0x2650`.
+
+Second call at `0x3C7`:
+
+- `gGetPcdInfoProtocolGuid` (`0x2640`) -> interface at `0x2800`.
+- `gEfiGetPcdInfoProtocolGuid` (`0x25C0`) -> interface at `0x26E0`.
+
+Both calls pass the same handle-pointer storage at `0x2848`.
+
+### Interface-table observations
+
+The data dump shows function-pointer-like image-relative values in the interface objects:
+
+- `0x26E0` begins with entries `0x430`, `0x438`.
+- `0x26F0` begins with entries `0x444`, `0x4CC`, `0x4E4`, `0x4FC`, ...
+- `0x2800` begins with entries `0x420`, `0x430`, `0x438`.
+
+These values correspond to code locations within this image, but the complete interface method mapping has not yet been established. In particular, do not infer method names from pointer order alone; compare the table layout with the EDK II protocol structure definitions and verify each target's argument/data flow.
+
+### Additional helper 0x2354
+
+The helper at `0x2354` uses Boot Services offsets:
+
+- `[BootServices + 0x50]` with event type `0x200` and TPL `0x8` (CreateEvent).
+- `[BootServices + 0xA8]` (RegisterProtocolNotify).
+- `[BootServices + 0x68]` (SignalEvent).
+
+It creates an event, registers notification for the GUID passed in RCX, signals the event, and returns the event handle. This matches the entrypoint's conditional call at `0x336`, where GUID address `0x2620` is passed to the helper. The identity and purpose of this notification GUID still need independent decoding.
+
+### Evidence classification
+
+- **Confirmed (static):** the four GUID byte sequences and their GUID values.
+- **Confirmed (cross-source):** the GUIDs identify the standard EDK II PCD, EFI PCD, Get PCD Info, and EFI Get PCD Info protocols.
+- **Confirmed (static):** PcdDxe passes the corresponding four GUID/interface pairs to two Boot Services `InstallMultipleProtocolInterfaces` calls on the same handle storage.
+- **Observed:** interface objects contain image-relative function entry values.
+- **Unknown:** runtime success of either protocol installation; the status values are not yet checked in the inspected code.
+- **Unknown:** exact mapping of each interface slot to its method and the role of the notification GUID at `0x2620`.
+
+## Next analysis
+
+Inspect the protocol interface structures and their method targets:
+
+1. Disassemble `0x420–0x438`, `0x444–0x520`, and the other targets listed in the interface arrays.
+2. Compare the table layouts with EDK II definitions of `PCD_PROTOCOL`, `EFI_PCD_PROTOCOL`, `GET_PCD_INFO_PROTOCOL`, and `EFI_GET_PCD_INFO_PROTOCOL`.
+3. Decode GUID at `0x2620` and trace the event callback registered by helper `0x2354`.

@@ -1774,3 +1774,49 @@ New BDAT findings:
 - The reviewed FSP images do not contain the BDAT input HOB GUID as a contiguous literal. A producer may be in another module or construct/copy the GUID dynamically.
 
 Therefore the semantic relationship is strong at the BIOS-setting level, but the firmware execution chain from the SaSetup bit through FSP/HOB production to BdatAccessHandler's HOB remains **unproven**. Do not claim that the bit directly gates the BdatAccessHandler entrypoint until the relevant FSP parameter and BDAT HOB producer are connected.
+
+
+## Correction: BDAT schema-list HOB GUID and payload layout (2026-12-31)
+
+This section supersedes the earlier identification of the BDAT input HOB as 8E3047C2-555E-A14C-CBEA-AD0A88861B42. That GUID was produced by a one-byte-shifted read of the data dump, accidentally including the following ASCII B byte. The correct GUID is now established from the actual data-section bytes and the pointer used by the code.
+
+### Correct GUID
+
+- BdatAccessHandler image SHA-256: a0d145e225d50c59dd93abf104b925f82b71d75da9bde57f3d9351f3feceaafb.
+- Image source: 08 -- FV_MAIN_WRAPPER.dump/.../49 BdatAccessHandler/body.bin; PE32+ x64, size 0x9A0.
+- .data section begins at RVA/raw offset 0x7C0.
+- At RVA 0x468, code loads GUID pointer with lea rcx,[rip+0x381], resolving to RVA 0x7F0, then passes it to HOB search helper 0x778.
+- Exact 16 bytes at RVA 0x7F0: AC C2 47 30 8E 5E 55 4C A1 CB EA AD 0A 88 86 1B.
+- EFI GUID: 3047C2AC-5E8E-4C55-A1CB-EAAD0A88861B.
+- This exactly matches the GUID explicitly named gMrcSchemaListHobGuid in the coreboot Intel BDAT implementation. Coreboot's byte array is identical. This external source provides a strong symbolic cross-reference, not proof of the ASUS vendor source symbol.
+
+### Payload layout and behavior
+
+The code at RVA 0x440-0x4FC establishes the payload layout:
+- HOB payload WORD count at HOB +0x18.
+- GUID array begins at HOB +0x1C.
+- Each GUID entry is 16 bytes; the loop advances the array pointer by 16 and uses each GUID to search the HOB list for a separate GUID Extension HOB.
+- For each found schema HOB, the consumer reads its HOB length at +0x02, subtracts the 0x18-byte HOB header, and accumulates the schema payload size.
+- It allocates pages, then copies each found schema HOB's payload from HOB +0x18 into the BDAT output region.
+- The output schema offset list at BDAT buffer +0x2C is populated with offsets to each copied schema payload.
+- It computes CRC-16 using polynomial 0x1021, writes the CRC at output +0x0C, and installs the ACPI table.
+
+This layout matches the externally documented bdat_schema_list_hob structure: a count followed by an array of GUIDs identifying GUID Extension HOBs whose payloads are copied as BDAT schemas. See the coreboot acpi_bdat.h structure comments and acpi_bdat.c implementation. The HOB is therefore identified as the MRC/BDAT schema-list HOB, not as a variable-length record array. The earlier description of variable-length records inside the list HOB is withdrawn; variable-size schema payloads belong to the separate GUID HOBs selected by the GUID array.
+
+### Consequence for producer search
+
+- Target producer GUID to scan for is 3047C2AC-5E8E-4C55-A1CB-EAAD0A88861B, raw bytes ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b.
+- The previously recorded 8E3047C2-555E-A14C-CBEA-AD0A88861B42 is invalid and must not be used in further searches.
+- The individual schema GUIDs are not yet known; they are read from the list HOB at runtime and then used to find the corresponding schema HOBs.
+- This is consistent with Intel FSP BDAT flows in which FSP emits BDAT schema HOBs and platform firmware assembles the BDAT structure. It does not by itself prove which ASUS FSP component creates the list HOB or which setup field gates its creation.
+
+### SaSetup flag trace: current limit
+
+- In SiInitPreMemFsp (a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3), the C133 4A record bit is read at 0xFFB56839-0xFFB5683E; bit 1 is shifted to bit 0 and stored at [ESP+0x17CC8] by 0xFFB56844.
+- A full disassembly cross-reference for this exact stack offset finds that single explicit store only. No direct read or address-taking reference to [ESP+0x17CC8] was found elsewhere in the function body.
+- The function separately invokes an indirect method at 0xFFB56A40 with a 0xDD00-byte buffer, but the reviewed instructions do not pass the [ESP+0x17CC8] local to that call.
+- Therefore the current static evidence confirms that the Setup bit is read into a local byte, but does not establish that the byte is forwarded into FSP-M/FSP-S UPD, used as an FSP input, or controls production of the MRC schema-list HOB. The end-to-end gating hypothesis remains unproven.
+
+### Next exact-byte scan
+
+Search both the original extracted tree and the UEFIExtract tree for the corrected schema-list GUID bytes and the C6AA protocol GUID. Include compressed/uncompressed files and retain SHA-256 plus offsets; duplicate paths with identical content should be grouped. This will identify whether the GUID is statically present in a producer image or only appears after decompression.

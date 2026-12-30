@@ -766,3 +766,27 @@ Important unresolved discrepancy:
 Upstream source corroboration:
 - `PCD_DATABASE_INIT` field layout and masks: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Include/Guid/PcdDataBaseSignatureGuid.h
 - ExMap resolver and GetWorker logic: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c
+
+
+### PcdPeim token 0x30005: size gate and cross-image confirmation
+
+A closer trace of `0xFFB36DA9` / `0xFFB371D2` establishes the size returned by the first call at `0xFFB36917`:
+
+- `0xFFB36DA9` reads the LocalTokenNumberTable entry for the resolved 1-based token number.
+- If the datum type nibble is zero (pointer datum), it calls `0xFFB371D2`.
+- `0xFFB371D2` counts preceding pointer entries via `0xFFB3798F`, then reads the corresponding `SIZE_INFO` pair from `SizeTableOffset` (`[DB+0x38]`). For non-VPD pointer entries it returns both maximum and current size.
+- In the FV_FSP_M Raw database, token `A1AFF049...:0x30005` maps to LocalTokenNumber 5, descriptor `0x10000174`. The first four local-token entries are scalar, so this pointer entry uses the first SizeTable pair at `0x192`: MaxSize=`1`, CurrentSize=`1`.
+- The first callsite checks `GetSize > 0x10` before obtaining the pointer and parsing the buffer. With the Raw database's default CurrentSize of 1, this branch is not taken. A later PCD Set/other runtime update would be required for this parser path to proceed with a larger buffer.
+
+Cross-image check:
+- The same function and same `0x30005` size gate occur in three PcdPeim images:
+  - FV_MAIN_WRAPPER PcdPeim, TE SHA `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`, caller RVA `0x286`.
+  - FV_FSP_M PcdPeim, TE SHA `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`, caller VA `0xFFB368E1`.
+  - FV_FSP_M backup/alternate PcdPeim, TE SHA `15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d`, caller VA `0xFF7E88DE`.
+- The FV_MAIN_WRAPPER copy's caller is the previously documented SKU-delta routine: after the dynamic GUID-HOB construction, it scans SKU-specific records and applies 24-bit-offset / 8-bit-value patches to the active PCD database. This supports interpreting the dynamic buffer as vendor/platform SKU data, but its exact format and source are not yet established.
+
+Updated evidence boundary:
+- Confirmed: `0x30005` resolves through ExMap to LocalTokenNumber 5; its FSP_M local descriptor is pointer/string type at offset `0x174`; its default SizeTable pair is `1/1`; the HOB/parser path is gated by size greater than `0x10`; same code exists in the other PcdPeim variants.
+- Inferred: the buffer is an OEM/platform SKU-data structure consumed by PcdPeim's SKU-delta routine.
+- Unknown: symbolic PCD name, who sets its pointer/size, runtime buffer contents, and GUID bytes at the inner structure's `+0x14`.
+- The earlier tentative identification of `0x30005` as `PcdVpdBaseAddress` remains withdrawn. The separate `0x30006` token is the known UINT64 value and is the VPD-base candidate; do not conflate the two.

@@ -539,3 +539,31 @@ Confirmed direct database writes in helper `0x1430`:
 - Confirmed: PlatformConfigTool performs one direct write through a GetPtr-returned buffer for unrelated DynamicEx pointer tokens.
 - Not found: any confirmed direct write, SetBool, or Set8 to standard platform PCD tokens `0x67`, `0x68`, or `0xB0`.
 - Unknown: whether an indirect pointer alias, another SKU database variant, callback, or unscanned module modifies these offsets at runtime.
+
+
+## GUID attribution correction and expanded DXE PCD protocol client scan
+
+### Correction: PlatformInitDxe obtains gPcdProtocolGuid
+
+The earlier attribution of the `PlatformInitDxe` `LocateProtocol` GUID to `80CF7257-87AB-47F9-A3FE-D50B76D89541` was incorrect.
+
+- In `PlatformInitDxe` PE32+ image SHA `3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380`, helper `0x1960` passes the GUID at data RVA `0x2AE0` to Boot Services `LocateProtocol`.
+- The exact 16 bytes at RVA `0x2AE0` decode to `11B34006-D85B-4D0A-A290-D5A571310EF7`, which is `gPcdProtocolGuid` (EDK II native `PCD_PROTOCOL`).
+- The GUID `80CF7257-87AB-47F9-A3FE-D50B76D89541` is not the argument at this callsite. It appears elsewhere in the image byte-search results and must not be used to identify this interface.
+- The PCD_PROTOCOL vtable interpretation remains: x64 `GetPtr=+0x28`, `Set8=+0x78`, `Set32=+0x88`, `Set64=+0x90`, `SetBool=+0xA0`.
+- Thus the previously traced PlatformInitDxe callsites remain valid as PCD_PROTOCOL GetPtr/Set64 flows; only the GUID attribution is corrected.
+
+### Expanded GUID-hit client scan
+
+- Exact-byte GitHub search for `gPcdProtocolGuid` bytes (`06 40 B3 11 5B D8 0A 4D A2 90 D5 A5 71 31 0E F7`) returned a bounded set of 50 disassembly object paths.
+- The 50 candidate disassemblies were reviewed for indirect calls at likely x64 PCD_PROTOCOL method offsets `+0x28`, `+0x78`, `+0x88`, `+0x90`, and `+0xA0`.
+- Several images contain calls at these offsets, but most are not sufficient to prove PCD_PROTOCOL use: an exact GUID byte hit is not itself proof of a code reference, and a vtable offset can belong to another interface.
+- Identified PCD-like call patterns include GetPtr/Ex-shaped calls and Set32/Set64-shaped calls in SMBIOS, ACPI, and other DXE modules. No inspected callsite was confirmed to set standard platform tokens `0x67`, `0x68`, or `0xB0`.
+- No confirmed `SetBool(+0xA0)` call with one of those token arguments was found in the reviewed candidate set.
+- This is a bounded candidate audit, not an exhaustive scan of every firmware image, and does not exclude wrapper/library-generated calls, SMM-specific PCD interfaces, or indirect function-pointer dispatch.
+
+### GUID identities used for ABI separation
+
+- `11B34006-D85B-4D0A-A290-D5A571310EF7`: EDK II native `gPcdProtocolGuid` / `PCD_PROTOCOL`.
+- `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`: PI `gEfiPcdProtocolGuid` / `EFI_PCD_PROTOCOL`, DynamicEx-only.
+- These interfaces have different vtable layouts. Method offsets must always be interpreted only after proving which GUID/interface was located.

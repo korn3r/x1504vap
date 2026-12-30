@@ -2443,3 +2443,21 @@ Image: `PlatformInitPostMem` TE, SHA-256 `558db509831f28317e72505aee2e787d72c6a5
 - The collection pointer `[EBP-0x4]` consumed by `0xD3AC` is not yet traced to a PPI provider. Therefore this module does not currently close the provider chain.
 
 Evidence levels: GUID bytes and disassembly call paths are Confirmed statically; runtime PPI availability, collection provenance, and actual execution are Unknown.
+
+
+### PlatformInitPostMem: corrected interpretation of the E037 entrypoint and four PPI selectors (2026-12-30)
+
+Image: `PlatformInitPostMem` TE SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`. User verified the raw bytes/GUID decoding at offsets below.
+
+At function `0xE037` the module performs three PEI `LocatePpi` calls through helper `0x653` (PEI Services slot `+0x20`):
+- raw/RVA `0x131D0`: `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`; output interface stored at `[EBP-0x4]`.
+- raw/RVA `0x13110`: `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`; output interface stored at `[EBP-0x14]`.
+- raw/RVA `0x130D0`: `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`; output interface stored at `[EBP-0x10]`.
+
+The first interface `[EBP-0x4]` is passed as ECX to multiple internal routines, including `0xDD91`, `0xDA6F`, `0xD252`, and the collection lookup helper `0x9A14` at `0xE160` for record key `0x130A0`. The second interface `[EBP-0x14]` is passed to collection lookup `0x9A14` at `0xE074`, using record key GUID at `0x12FE0` (`D7E7E1E6-CBEC-4F5F-AED3-FDC0A8B07E25`). The third interface `[EBP-0x10]` is dereferenced at `0xE0BA`, `0xE0DD`, `0xE100`, `0xE126`, and `0xE146` through its first method pointer `[eax]`, with several static parameter blocks and buffers. This is an interface-method call sequence; method semantics remain unknown.
+
+A separate helper `0xB1CD` locates GUID at raw/RVA `0x13090`, which user decoded as `5F252C18-1781-4290-A7B6-FD99634C6A8A`. This GUID is one of the three PPI GUIDs already confirmed as installed by `PlatformInitPostMem` at InstallPpi caller RVA `0xEB3E` (descriptor GUID pointer `0x13230`, same GUID bytes). Thus `0xB1CD` is a self-lookup of the module's own published PPI, not evidence for an unknown external provider. `0xB1E9` calls that interface's method `+0x10` with GUID/data pointer `0x13450` (`F69ABF86-4048-44EF-A8EF-6C7F204AC8DA`) and selector `0x30006`. F69 is therefore a method argument and DEPEX occurrence, not proven to be a PPI selector.
+
+The `0x131D0`, `0x13110`, and `0x130D0` PPI providers are not identified by the current evidence. Their exact GUIDs should be scanned across all extracted `body.bin` images, then each independent PE32/TE hit should be checked for LocatePpi, InstallPpi, and DEPEX role. The previously reported 5F PPI self-provider is not part of this unresolved set.
+
+Evidence: user-provided GUID decode at raw offsets `0x131D0`, `0x13110`, `0x130D0`, `0x13090`, `0x12FE0`, `0x13030`; disassembly object above, function `0xE037`, helper `0x653`, self-lookup `0xB1CD`, consumer `0xB1E9`. Static call paths confirmed; runtime LocatePpi success and provider dispatch remain unknown.

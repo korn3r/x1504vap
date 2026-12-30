@@ -2011,3 +2011,27 @@ Evidence from PE32 `SiInitFsp` SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36
 - The collection pointer is not yet identified symbolically. The helper is a generic table walker, so the record's presence alone does not establish an EFI protocol, PPI, variable, or HOB.
 
 This corrects the interpretation of the source of the SMM IO Trap registration gate without changing the already-confirmed producer/updater/consumer chain.
+
+
+### SiInitFsp: identify the record GUID and its collection source (2026-12-30)
+
+The GUID at PE32 RVA `0x37370` has now been decoded from the user's extracted `SiInitFsp` image:
+
+- GUID: `81BAF3C9-F295-4572-8B21-793FA31BA5DB`.
+- Image SHA-256: `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`.
+- User-reported section: `.data`; file offset `0x37370`.
+- EFI byte sequence: `C9 F3 BA 81 95 F2 72 45 8B 21 79 3F A3 1B A5 DB`.
+
+Further static tracing of the function beginning at `0x948` narrows the source collection:
+
+- At `0x96C`, the function calls wrapper `0x1B096` with GUID pointer `0x371D0`, `EDX=0`, and an output pointer to a local at `[esp+0x18]`.
+- At `0x992`, it calls the same wrapper with GUID pointer `0x372F0`, `EDX=0`, and a second output pointer at `[esp+0x14]`. The second call's status is checked before continuing.
+- The lookup for `81BAF3C9-F295-4572-8B21-793FA31BA5DB` at `0xA78–0xA8B` uses the first result, `[esp+0x18]`, obtained by the call using selector GUID pointer `0x371D0`.
+- Wrapper `0x1B096` is not a direct PEI service call. It reads the current IDTR with `SIDT`, obtains an indirect interface pointer through the IDT-derived base, and calls the interface method at offset `+0x20`, forwarding two register arguments and two stack arguments. The identity/contract of this interface and the semantic names of selector GUIDs at `0x371D0` and `0x372F0` remain unknown.
+- The generic lookup helper `0x799D` searches the returned collection's variable-sized entries. It reads the entry count at collection `+0x1E`, total length at `+0x02`, begins entries at `+0x24`, reads each entry size at `+0x02`, and compares the requested GUID against entry `+0x08`. The match pointer is returned to the caller.
+
+**Confirmed static data flow:** the record selected by GUID `81BAF3C9-F295-4572-8B21-793FA31BA5DB` is looked up in the first collection returned through the indirect interface call selected by GUID `0x371D0`; its byte at record `+0x20`, bit 0, becomes HOB `+0x7E4`.
+
+**Not established:** the semantic identity of `81BAF3C9...`, the selector GUID at `0x371D0`, the indirect interface contract, the upstream producer of the collection/record, or the runtime value of the flag. The GUID search performed so far found no indexed repository match or public web result; absence from those searches is not proof that the GUID is undocumented.
+
+**Next evidence needed:** decode the 16-byte values at image RVAs `0x371D0` and `0x372F0`, then trace the indirect interface provider and scan all extracted firmware images for the exact EFI byte sequence of `81BAF3C9...`.

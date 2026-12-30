@@ -1470,3 +1470,38 @@ The all-file scan therefore changes the previous conclusion: the GUIDs are not a
 - **Observed:** exact GUID byte sequences are present in multiple module dependency/data representations. Duplicate hit counts must not be interpreted as provider counts.
 - **Unknown:** which module installs `320AFE...`, `456D...`, `58DC...`, or `3E7D...`; no provider is established by the current scan.
 - **Next:** inspect SMM protocol-install callsites in candidate modules and verify the exact GUID argument at each call. Prioritize `320AFE...` because SaLateInitSmm stores the returned interface at `0x6700` and invokes its methods; then check whether the same interface/GUID appears in `PchInitSmm` and other modules. Static presence or MM DEPEX alone is not proof of installation.
+
+
+## Provider found: SmmS3SaveState installs 320AFE62 (2026-12-30)
+
+Module:
+- `SmmS3SaveState`
+- PE32+ x86-64 image SHA-256: `a81a6b282b763f8164305d6c6eb806a8368b3b839453d701910fa1ff7bd24d92`
+- Disassembly: `FW_DUMP/objdump-archive/objects/a81a6b282b763f8164305d6c6eb806a8368b3b839453d701910fa1ff7bd24d92/disassembly.asm`
+- Metadata source example: `08 -- FV_MAIN_WRAPPER.dump/.../255 SmmS3SaveState/1 PE32 image section/body.bin`
+
+### SMST acquisition
+- Entry/init routine starts at RVA `0x12AC`.
+- At `0x12BB`, reads `[RDX+0x60]` from the supplied EFI System Table and stores it in global `0x41C8` (BootServices pointer).
+- At `0x12C8–0x12E2`, passes GUID at RVA `0x40D0` to BootServices slot `+0x140` (`LocateProtocol`), then calls returned interface method at `+0x08` with output pointer `0x41D0`.
+- GUID bytes at `0x40D0` are `B7 BF CC F4 E0 F6 FD 47 9D D4 10 A8 F1 50 C1 91`, EFI GUID `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` (`EFI_SMM_BASE2_PROTOCOL_GUID`).
+- The interface method at offset `+0x08` is the SMM Base2 `GetSmstLocation` method. Thus global `0x41D0` receives the `EFI_SMM_SYSTEM_TABLE2 *` (SMST).
+
+### Target protocol installation
+- At RVA `0x16F3`, loads SMST pointer from global `0x41D0`.
+- At `0x16FA`, loads R9 with pointer to interface object at RVA `0x4100`.
+- At `0x1707`, loads RDX with pointer to GUID at RVA `0x4060`.
+- At `0x170E`, sets R8D = 0 (`EFI_NATIVE_INTERFACE`).
+- At `0x1711`, RCX points to local output handle slot `[RSP+0x38]`.
+- At `0x1716`, calls `QWORD PTR [RAX+0xA8]`, i.e. SMST `SmmInstallProtocolInterface`.
+- Bytes at RVA `0x4060`: `62 FE 0A 32 93 E5 CB 49 A9 F1 D4 C2 F4 AF 01 4C`, exact EFI GUID `320AFE62-E593-49CB-A9F1-D4C2F4AF014C`.
+- The returned EFI_STATUS is tested at `0x171C`; on error it is retained in global `0x4360`. The path is guarded by earlier initialization/status checks in the caller.
+
+Classification:
+- **Confirmed static provider/install callsite** for protocol GUID `320AFE62-E593-49CB-A9F1-D4C2F4AF014C`: `SmmS3SaveState+0x1716`.
+- **Observed consumer callsites** include `SaLateInitSmm` (LocateProtocol at `0x1509–0x1519`) and `PchInitSmm` (LocateProtocol at `0x1509–0x1519` in its image).
+- The matching MM dependency expression also appears in `SbRunSmm`, `PchInitSmm`, `SaLateInitSmm`, and `SmmTcgStorageSec`. This is consistent with the provider/consumer relationship but does not prove execution order or runtime availability.
+- Static code proves the installation attempt is present and the GUID/interface arguments; it does not prove `SmmInstallProtocolInterface` returned success on a particular boot or that the module executed.
+
+### Distinguish another +0xA8 call in the same image
+- A second call at RVA `0x363E` uses global `0x41C8` (BootServices), not SMST, and is not the target protocol install. The target provider is the separate call at `0x1716` using global `0x41D0` (SMST).

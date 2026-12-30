@@ -1911,10 +1911,7 @@ The earlier wording that PcdPeim's inspected path used only LocatePpi/ReInstallP
 FV_MAIN_WRAPPER PcdPeim:
 - TE SHA-256: a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d.
 - InstallPpi wrapper entry RVA 0x157B; PEI Services slot +0x18 at 0x1597.
-- Actual direct callers at 0x580 and 0x58A pass descriptors at 0x1884 and 0x1860.
-- Descriptor 0x1884: flags 0x10, GUID pointer 0x1780, interface 0x1790; GUID 06E81C58-4AD7-44BC-8390-F10265F72480.
-- Descriptor 0x1860: flags 0x10, GUID pointer 0x1730, interface 0x189C; GUID 4D8B155B-C059-4C8F-8926-06FD4331DB8A.
-- Neither descriptor GUID is 69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0.
+- Actual direct callers at 0x580 and 0x58A pass two-entry descriptor lists beginning at 0x1884 and 0x1860. The first entries are 0x1884 (GUID 06E81C58-4AD7-44BC-8390-F10265F72480) and 0x1860 (GUID 4D8B155B-C059-4C8F-8926-06FD4331DB8A); their terminating second entries are documented in the later PCD PPI method/descriptor correction below. Neither list publishes 69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0.
 
 FV_FSP_M PcdPeim:
 - TE SHA-256: 2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662.

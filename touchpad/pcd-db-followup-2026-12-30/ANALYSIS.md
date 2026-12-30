@@ -319,3 +319,66 @@ PCD_PPI and EFI_PEI_PCD_PPI have different Set slots, but their vtable offsets o
 - The previous `platform-token-writer-candidates.jsonl` is empty (zero bytes); this is a scanner result, not proof of absence.
 - Confirmed static initial state in the first PCD Database HOB remains zero at offsets `0x390D`, `0x390E`, and `0x3922`.
 - Next step: expand the scan to every unique disassembly object in `objdump-archive/objects` and `embedded-images/objects`, deduplicate by image SHA, identify PCD interface acquisition by exact PPI GUID, then trace all calls to SetBool/Set8 and CallbackOnSet including token values propagated via registers, stack slots, or data tables. Separately scan for writes through pointers derived from the PCD HOB payload.
+
+
+## Confirmed PCD_PPI writers outside PlatformInitPostMem
+
+### PCD_PPI ABI clarification
+
+The standard and DynamicEx methods are distinct:
+- `gPcdPpiGuid` / `PCD_PPI`: standard `Set8` at `+0x3C` and standard `SetBool` at `+0x50` take only `(TokenNumber, Value)`; DynamicEx `Set8Ex` is `+0x54`, `SetBoolEx` is `+0x68` and takes `(Guid, TokenNumber, Value)`; `CallbackOnSet` is `+0x6C`.
+- `gEfiPeiPcdPpiGuid` / `EFI_PEI_PCD_PPI`: `Set8` at `+0x20`, `SetBool` at `+0x34`, and `CallbackOnSet` at `+0x38`; these PI PCD PPI methods take the token-space GUID and token number as arguments.
+- Do not interpret a call at `+0x50` or `+0x34` without identifying the exact interface and argument count/order.
+
+### PlatformInfoPei (confirmed PCD_PPI consumer and writer)
+
+Image:
+- Main TE SHA-256: `e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad`.
+- Backup TE SHA-256: `f3246cae6a09bf81ccb374e0d30a7b4cc6bf96b7e37ef9884d959dbe0e193ae2` (same observed code pattern; do not count as an independent writer).
+- Main disassembly: `FW_DUMP/objdump-archive/objects/e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad/disassembly.asm`.
+
+PPI acquisition:
+- GUID bytes at VA `0xFFC928A4`: `58 1C E8 06 D7 4A BC 44 83 90 F1 02 65 F7 24 80`, i.e. `06E81C58-4AD7-44BC-8390-F10265F72480` (`gPcdPpiGuid`).
+- Helper `0xFFC92765` calls PEI Services `LocatePpi` slot `+0x20` with that GUID; wrapper `0xFFC9274E` returns the PPI interface. Thus the following calls are tied to the standard PCD_PPI, not merely inferred from vtable offsets.
+
+Observed writes in the main image:
+- `0xFFC92443`: `PCD_PPI.SetBool(+0x50)`, token `0x53`, value `0`.
+- `0xFFC92453`: `SetBool(+0x50)`, token `0x129`, value `1`.
+- `0xFFC9245D`: `SetBool(+0x50)`, token `0x129`, value `0` (later write in the same routine).
+- `0xFFC92492`: `PCD_PPI.Set8(+0x3C)`, token `0x108`, value selected from a branch (0, 1, or 2).
+- `0xFFC9249F`: `Set8(+0x3C)`, token `0x30`, value `0`.
+- `0xFFC924D4`: `Set8(+0x3C)`, token `0x106`, value selected from a branch (1, 2, or 6).
+- Earlier call `0xFFC92436` is at `+0x40` and has token/value arguments `0x2A/0x14`; it is a separate setter, not one of the target Boolean tokens.
+- None of the observed token numbers is `0x67`, `0x68`, or `0xB0`.
+
+### Separate FSP_M PcdPeim instance
+
+Image:
+- TE SHA-256: `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Source example from archive metadata: `12 -- FV_FSP_M.dump/.../3 PcdPeim/2 TE image section/body.bin`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662/disassembly.asm`.
+
+This is a distinct PcdPeim build from the FV_BB1 image (`a1f26acb...`). It contains a separate static path to build a PCD database HOB:
+- Entry path `0xFFB36ADC` calls PEI Services slot `+0x74` (RegisterForShadow); the non-`EFI_ALREADY_STARTED` branch at `0xFFB36BCC` calls helper `0xFFB37501`.
+- `0xFFB37501` obtains the PcdPeim RAW section through helper `0xFFB37C4F` (PEI Services slot `+0x40`, section type `0x19`), then uses header fields `RAW+0x14` and `RAW+0x24` to size the first HOB payload.
+- It calls helper `0xFFB37BAF` with GUID pointer VA `0xFFB37DB8`; bytes there decode to PCD database HOB GUID `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+- It zeroes the payload via `0xFFB37D30` for `RAW[+0x14] + RAW[+0x24]` bytes, then copies only `RAW[+0x14]` bytes via `0xFFB37CA7`.
+- It creates a second HOB with payload size `LocalTokenCount * 32` (LocalTokenCount read from first HOB payload +0x44) and zeroes it.
+- This mirrors the two-HOB construction pattern in the FV_BB1 PcdPeim, but uses the FSP_M image's own RAW section and must be treated as a separate build/database.
+
+Static PPI publication in this FSP_M image:
+- PPI descriptor at VA `0xFFB37EDC` references GUID pointer `0xFFB37DD8`, whose bytes decode to `gPcdPpiGuid` (`06E81C58-4AD7-44BC-8390-F10265F72480`).
+- PPI descriptor at VA `0xFFB37EB8` references GUID pointer `0xFFB37D58`, whose bytes decode to `EFI_PEI_PCD_PPI_GUID` (`01F34D25-4DE2-23AD-3FF3-36353FF323F1`).
+- Both descriptors are passed to helper `0xFFB37BD3`, which calls PEI Services InstallPpi slot `+0x18`.
+- Callback registration at `0xFFB36BE7–0xFFB36BF6` uses token-space GUID pointer `0xFFB37D98` (`A1AFF049-FDEB-442A-B320-13AB4CB72BBC`), token `0x30004`, and callback `0xFFB368DE`.
+
+### Scope / handoff caveat
+
+The FV_FSP_M PcdPeim and FV_BB1 PcdPeim are distinct images and each statically constructs a database HOB and publishes PCD interfaces. Whether the FSP_M PPI instance survives the FSP handoff into the platform PEI Core, and which PPI instance number `PlatformInitPostMem` resolves at runtime, is not established by these static image traces. Do not merge the two databases or assume that the FSP_M database is the one read by PlatformInitPostMem.
+
+### Target-token writer status after this pass
+
+- Confirmed PCD setter calls in `PlatformInfoPei` use tokens `0x53`, `0x129`, `0x108`, `0x30`, and `0x106`; none targets `0x67`, `0x68`, or `0xB0`.
+- `AsusBiosPeiCrashFree` contains a `+0x50` call with token `0x13` and value `0`; it is not a target token.
+- Calls at similar vtable offsets in `NvramPei`, `RomDataMigration`, `FsRecovery`, `CpuFeaturesPei`, and other modules are not classified as PCD setters without the correct PCD interface identity and argument ABI.
+- No confirmed writer for tokens `0x67`, `0x68`, or `0xB0` has been found. The empty heuristic candidate file only rules out matches caught by its literal-immediate/window pattern; it does not rule out register/table-indirect arguments or direct HOB writes.

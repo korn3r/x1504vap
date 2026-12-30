@@ -2075,3 +2075,40 @@ Main and backup FV copies contain matching hit patterns; their binary hashes dif
 **Not established:** whether any of these occurrences is an actual record instance versus a GUID constant, comparison operand, or copied firmware data; whether either selector GUID has a public symbolic name; and which component constructs the collection returned through 0x1B096.
 
 **Next step:** inspect the exact hit context in each nested image, then trace references to the GUID and to the record collection layout. Prioritize SiInitPreMemFsp, FspInitPreMem, NbPei, and SiliconPolicyPeiPreMem; classify a producer only after finding a write/build path for a collection entry with GUID at entry +0x08 and the associated flag byte at +0x20.
+
+
+### C133 PPI publication cross-check and SiliconPolicyPeiPreMem correction (2026-12-30)
+
+A follow-up mapped the PPI descriptor used by `SiInitPreMemFsp` and independently decoded the descriptor used by `SiliconPolicyPeiPreMem`.
+
+#### SiInitPreMemFsp — C133 publication confirmed
+
+- Image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- At VA `0xFFB39CE2–0xFFB39CF0`, code constructs a 12-byte PPI descriptor:
+  - Flags: `0x80000010`
+  - GUID pointer: `0xFFBCE290`
+  - Interface pointer: `ESI`, returned by helper `0xFFB46ECF`.
+- TE .data mapping for GUID pointer `0xFFBCE290`: RVA `0x95344`, raw file offset `0x951AC`.
+- Exact bytes: `57 FE 33 C1 C7 17 09 4B 8B 3C 97 C1 89 D0 AB 8D`.
+- GUID: `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`.
+- At `0xFFB39CF3`, code calls helper `0xFFB4876B`; that helper invokes PEI Services table slot `+0x18`, i.e. `InstallPpi`, with the descriptor pointer.
+- **Confirmed static publication site:** SiInitPreMemFsp constructs and submits a PPI descriptor for GUID `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, with a non-null interface pointer supplied by `0xFFB46ECF`.
+- Runtime execution and successful InstallPpi status are not established by static disassembly.
+
+#### SiliconPolicyPeiPreMem — different GUID; not a second C133 provider
+
+- Image SHA-256: `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`.
+- At `0xFFCB660A`, code calls helper `0xFFCB7061`, which invokes PEI Services slot `+0x18` (`InstallPpi`).
+- The descriptor pointer passed is `0xFFCBDEF0`. Its 12-byte contents at raw file offset `0x96DC` are:
+  - Flags: `0x80000010`
+  - GUID pointer: `0xFFCBDD84`
+  - Interface pointer: `0x00000000`.
+- The GUID bytes at `0xFFCBDD84` (raw file offset `0x9570`) are `00 67 C9 64 4C 6B 0C 48 A3 E1 B8 BD E8 F6 02 B2`, decoding to `64C96700-6B4C-480C-A3E1-B8BDE8F602B2`.
+- Therefore this InstallPpi call is **not** a second publication of `C133FE57-...`. The null interface pointer is recorded as observed; do not infer failure solely from null because PI PPIs may use marker/no-interface descriptors.
+- **Correction:** any earlier implication that `SiliconPolicyPeiPreMem` publishes `C133FE57-...` is superseded by this descriptor decode.
+
+#### Evidence boundary
+
+- `SiInitPreMemFsp` is the confirmed static provider of C133 in the inspected images.
+- `SiliconPolicyPeiPreMem` has a distinct InstallPpi call for `64C96700-...`.
+- Neither static publication proves PEIM execution or successful runtime installation.

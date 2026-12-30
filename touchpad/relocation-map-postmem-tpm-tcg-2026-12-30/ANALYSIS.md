@@ -1620,3 +1620,38 @@ User-provided raw dump:
 - At `0x9C00`: UTF-16LE string sequence begins `SaSetup\0MemCeil\0\0PchSetup\0CpuSetup\0SiSetup\0MeSetup\0RAPTORLAKE...`.
 
 Important limitation: `0x9C00` is a string-table region, not evidence that the variable name is `SaSetup`. The exact pointer value at the call site and the string boundary it references must be checked in disassembly. Likewise, the VendorGuid bytes must be decoded with EFI_GUID field endianness before assigning symbolic identity. No symbolic variable name or VendorGuid identity is established by this dump alone.
+
+
+## Direct GitHub inspection: SiliconPolicyPeiPreMem SaSetup GetVariable call (2026-12-31)
+
+Fetched the exact archive disassembly directly from repository `korn3r/x1504vap`:
+`FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm`
+(blob SHA `9976e5add2270bb04c1105fff5154d8089b5862c`, 14,383 lines).
+
+At VA `0xFFCB73DD`, the code obtains a PPI interface using GUID pointer `0xFFCBDB84` (C133 PPI) and uses the returned record/container. It separately calls helper `0xFFCB7086` with GUID pointer `0xFFCBDB64`; this is the `EFI_PEI_READ_ONLY_VARIABLE2_PPI` GUID `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4`, not a C133 record key.
+
+At `0xFFCB7447-0xFFCB7468`, the method call is unambiguously the first method of ReadOnlyVariable2, `GetVariable(This, VariableName, VendorGuid, Attributes, DataSize, Data)`:
+- This = interface pointer loaded from `[EBP-0x14]`
+- VariableName = `0xFFCBE414`
+- VendorGuid = `0xFFCBDE14`
+- Attributes = zero (`EBX`)
+- DataSize pointer = `[EBP-0x10]`, initialized to `0x578`
+- Data = `[EBP-0x590]`
+
+Raw TE mappings and user-provided bytes:
+- `0xFFCBE414` -> raw offset `0x9C00`, UTF-16LE `SaSetup\0`.
+- `0xFFCBDE14` -> raw offset `0x9600`, bytes `8c e2 c5 72 83 77 a1 43 87 67 fa d7 3f cc af a4`, EFI_GUID `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`.
+- This exact name/GUID pair is independently corroborated by public UEFI variable references as `SaSetup`; this is not merely inferred from adjacent strings.
+
+On non-negative GetVariable status (`test esi,esi; js 0xFFCB74D3`), code reads `BYTE PTR [EBP-0x58F]`, which is exactly Data[1] because Data begins at `[EBP-0x590]`. It uses that byte to update bit 1 of DWORD `[4A-record+0x3C]`:
+`record_dword = (record_dword & ~2u) | ((Data[1] & 1u) << 1)`.
+Thus the bit1 source is specifically bit0 of byte offset 1 in the retrieved `SaSetup` variable. The code only performs this update if GetVariable returns a non-error status.
+
+Other static GetVariable call sites in the same image reuse the same name and VendorGuid:
+- `0xFFCB6A19`: DataSize initialized to `0x578`; data buffer is a separate stack allocation.
+- `0xFFCB90E0`: DataSize initialized to `0x578`; data buffer at the local stack area shown in the routine.
+These establish multiple static reads of the same SaSetup variable; execution order/success at runtime remains unproven.
+
+The disassembly was fetched from GitHub directly; no local archive path is required. Previous assistant-provided path `/home/u/code/FW_DUMP/...` was wrong for the user's environment. Correct local archive root, if needed, is `/home/u/code/x1504vap/FW_DUMP/...`.
+
+Evidence boundary: exact static GetVariable arguments, name, GUID, requested size, and Data[1] use are confirmed. The runtime variable contents, actual returned DataSize, GetVariable success on boot, and the semantic meaning of SaSetup byte 1 bit 0 are not established.

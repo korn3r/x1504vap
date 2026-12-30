@@ -5,496 +5,662 @@ import sys, hashlib
 from pathlib import Path
 
 root = Path(sys.argv[1])
-
 targets = {
-    "gSiPolicyPpiGuid": bytes.fromhex(
-        "01 FA BF AE DC 7E FF 49 8D 88 CB 84 8C 5E 86 70"
-    ),
-    "F69ABF86": bytes.fromhex(
-        "86 BF 9A F6 48 40 EF 44 A8 EF 6C 7F 20 4A C8 DA"
-    ),
+    "455702CE": bytes.fromhex("CE 02 57 45 DB 4A D9 45 8B 27 F7 B0 D9 79 8A E0"),
+    "69D13BF0": bytes.fromhex("F0 3B D1 69 91 AF 96 4D AA 9F 21 84 C5 CE 3B C0"),
+    "D4DBA957": bytes.fromhex("57 A9 DB D4 9C 0D F2 4A 9D 40 35 A8 44 E4 93 AD"),
 }
 
 seen = set()
-counts = {name: 0 for name in targets}
-
 for p in root.rglob("body.bin"):
     try:
-        data = p.read_bytes()
+        b = p.read_bytes()
     except OSError as e:
         print("READ_ERROR:", p, e)
         continue
 
-    sha = hashlib.sha256(data).hexdigest()
-
+    sha = hashlib.sha256(b).hexdigest()
     for name, guid in targets.items():
         pos = 0
         while True:
-            pos = data.find(guid, pos)
+            pos = b.find(guid, pos)
             if pos < 0:
                 break
-
             key = (name, sha, pos)
             if key not in seen:
                 seen.add(key)
-                counts[name] += 1
-                print(f"\n=== {name} HIT ===")
+                print(f"\n=== {name} ===")
                 print("path:", p)
                 print("sha256:", sha)
-                print("size:", len(data))
+                print("size:", len(b))
                 print("offset:", hex(pos))
-                lo = max(0, pos - 0x30)
-                hi = min(len(data), pos + 0x50)
-                print("context:", data[lo:hi].hex(" "))
-
+                print("context:", b[max(0,pos-32):pos+48].hex(" "))
             pos += 1
 
-print("\n=== SUMMARY ===")
-for name, count in counts.items():
-    print(name, count)
+print("\nUnique (GUID, SHA, offset) hits:", len(seen))
 PY
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
-sha256: 19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de
-size: 720896
-offset: 0x33cf6
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
-sha256: 19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de
-size: 720896
-offset: 0x341be
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
-sha256: 19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de
-size: 720896
-offset: 0x34c7e
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
-
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin
 sha256: 12a06f08b65f60486baf75b928a13ff02f5cc897beb5d631291ee914b5222ee3
 size: 1376256
-offset: 0x9e360
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x9e4d0
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
-sha256: 45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c
-size: 720896
-offset: 0x33cf6
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin
+sha256: a0102b2573f5970233d20cf4431d058738534cd6afbdbf1cdb64a9f8ac7f5bbf
+size: 1048576
+offset: 0xe84c
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
-sha256: 45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c
-size: 720896
-offset: 0x341be
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/body.bin
+sha256: 090eb3d421c5153085dc1c71ba4b32f0119ebc203c3ecdfdbec971495df4e2c9
+size: 262144
+offset: 0x70a8
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
-sha256: 45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c
-size: 720896
-offset: 0x34c7e
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/body.bin
+sha256: aef678506c850a1710475dcfff97c6bb8633bd97695cf13ed3a5b4541d6ae187
+size: 262144
+offset: 0x70a8
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin
 sha256: 0d2eab4129f09285dce70448a31acb8cc0b4fc8c5b9d3dd37722ddf6e9c9e39b
 size: 1376256
-offset: 0x9e360
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x9e4d0
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin
+sha256: f2304b073596ad2673859b108b84c1b5aacdedb19464704113290e3542cffa0d
+size: 1048576
+offset: 0xe84c
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin
+sha256: 8f87946a309c59a23eac53df2a8f72c5edd5d0019264898dd593c8f033937fa7
+size: 1048456
+offset: 0xe7d4
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/body.bin
+sha256: 1a0a6d1a3d6260f54cc204a131127f06bfe8b3854d141d4f925a7263067f1979
+size: 3310
+offset: 0xb7c
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/1 TE image section/body.bin
+sha256: 8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f
+size: 3232
+offset: 0xb50
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
 sha256: 16c83138a57d8a1eab628ca2635fd5097685cf4cb2fe85905c71642e7b81361f
 size: 774024
-offset: 0x9e2e8
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x9e458
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
 sha256: 1124529977784de47147bd809d24fb3bf952a714338f4c5d24b0d68a092927a3
 size: 645158
-offset: 0x952a8
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x95418
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
 sha256: 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242
 size: 645064
-offset: 0x9527c
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x953ec
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
-sha256: 3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0
-size: 720824
-offset: 0x33cae
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
-sha256: 3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0
-size: 720824
-offset: 0x34176
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
-sha256: 3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0
-size: 720824
-offset: 0x34c36
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
-sha256: 90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012
-size: 368656
-offset: 0x33c96
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
-sha256: 90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012
-size: 368656
-offset: 0x3415e
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
-sha256: 90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012
-size: 368656
-offset: 0x34c1e
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
-sha256: c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876
-size: 368640
-offset: 0x33c86
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
-sha256: c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876
-size: 368640
-offset: 0x3414e
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
-sha256: c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876
-size: 368640
-offset: 0x34c0e
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
-sha256: 8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b
-size: 368520
-offset: 0x33c0e
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
-sha256: 8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b
-size: 368520
-offset: 0x340d6
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
-sha256: 8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b
-size: 368520
-offset: 0x34b96
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/8 SaInitFsp/body.bin
-sha256: c663b6ff84a891594316279066fed1e5c3b3bdff202e82a538cf77b43c548d4f
-size: 1200
-offset: 0x16
-context: 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/9 PchInitFspTgl/body.bin
-sha256: 00ef816c08e3dd00a0f31217ebbfdafda9952528e6533043862796129adc7825
-size: 2726
-offset: 0x16
-context: 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/body.bin
-sha256: 1db977f5594e810cbf0144b707afb3bb52aeb1c1899bde5b90680b79bfca36e2
-size: 8952
-offset: 0x16
-context: 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/0 PEI dependency section/body.bin
-sha256: d240fa8b49021e9085d4fe79bfb4a58eea8e4352c40d3a85533f039f4236fa9f
-size: 72
-offset: 0x12
-context: 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin
-sha256: 17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436
-size: 13920
-offset: 0x2dd0
-context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d b3 8f e8 7c d7 4b 79 46 87 a8 a8 d8 de e5 0d 2b 29 f6 44 bd e7 ea 98 41 87 f1 39 fa b0 fd 71 7e 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 3b 11 ed 67 ab d4 f5 43 9c 3c 35 44 15 aa 47 5c 62 5e 88 52 4d 4c 46 95 2d ba 2a 84 89 ee a8 a3 af 23 73 24 f1 c8 8c 4b 90 87 aa 4b a7 b7 6d 6a 4c 1b b3 9d ef f5 bb 48 94 2b 18 1f 7e 3a 3e 40
-
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin
 sha256: 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b
 size: 20128
-offset: 0x4820
-context: e6 e1 e7 d7 ec cb 5f 4f ae d3 fd c0 a8 b0 7e 25 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 35 2b 8c 6f f4 fe 8d 44 82 56 e1 1b 19 d6 10 77 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+offset: 0x4920
+context: b8 f3 fb 60 d4 96 87 41 84 9e aa f7 5c 4b e1 e3 f7 be 3e e5 3d 10 70 4a 9b 6a 73 ee 5f 4c 8d f5 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 d4 8b ee 68 f2 05 56 46 ae e4 ad 10 c7 22 c3 4f 4f 7b f8 f5 3c cc 8d 40 89 e3 61 c5 9c 54 07 c4
 
-=== F69ABF86 HIT ===
+=== D4DBA957 ===
 path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin
 sha256: 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b
 size: 20128
-offset: 0x4b20
-context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 20 00 00 80 60 49 00 00 f6 06 00 00 20 00 00 80 20 4b 00 00 03 07 00 00 01 00 00 00 ce 05 00 00 a1 05 00 00 7d 06 00 00 10 00 00 80 80 47 00 00
+offset: 0x4890
+context: 34 11 6c 57 0c 2e 7d cb cd 3f ac 68 2d ae d3 f2 7c a0 36 5b bf 3b 53 4d 8a 2d e1 cf 97 39 0c 65 57 a9 db d4 9c 0d f2 4a 9d 40 35 a8 44 e4 93 ad 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7 f1 d0 73 28 f6 00 ab 40 ac 36 9a 68 ba 87 3e 6c
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin
 sha256: f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d
 size: 256544
-offset: 0x372f0
-context: 9f 62 ec 1e cf f3 02 4b a9 a5 27 a2 33 20 be 5d 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d cc 31 6e 26 c5 13 07 48 b9 dc 39 a6 ba 88 ff 1a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07
+offset: 0x374f0
+context: f7 be 3e e5 3d 10 70 4a 9b 6a 73 ee 5f 4c 8d f5 72 62 2f 5b 57 39 d1 49 a7 f8 0d 3d e9 00 fb 4c ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 d4 8b ee 68 f2 05 56 46 ae e4 ad 10 c7 22 c3 4f e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d
 
-=== F69ABF86 HIT ===
+=== D4DBA957 ===
 path: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin
 sha256: f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d
 size: 256544
-offset: 0x37970
-context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 7a d4 03 89 82 8f 63 40 a8 40 31 68 9c 9e 78 20 e6 a2 2f 76 3b ea c8 41 8c 52 63 76 6d 70 39 e0 ff 97 05 ea 58 88 ca 41 bb c1 fe 18 fc d2 8e 22 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b
+offset: 0x373c0
+context: 9b ab bf b3 9c 9f 8b 4e ad 37 7f 8c 51 fc 62 80 7c a0 36 5b bf 3b 53 4d 8a 2d e1 cf 97 39 0c 65 57 a9 db d4 9c 0d f2 4a 9d 40 35 a8 44 e4 93 ad ce 2c f6 39 25 68 69 46 bb 56 54 1a ba 75 3a 07 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
 sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
 size: 540672
-offset: 0x3797c
-context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+offset: 0x8978
+context: 21 b9 c8 be 0b b7 41 40 92 c1 37 24 db ad 72 64 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 26 af b0 70 47 f8 b6 4b aa b9 cd e8 4f c6 14 31
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
 sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
 size: 540672
-offset: 0x40a34
-context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
+offset: 0x37b1c
+context: b8 f3 fb 60 d4 96 87 41 84 9e aa f7 5c 4b e1 e3 f7 be 3e e5 3d 10 70 4a 9b 6a 73 ee 5f 4c 8d f5 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 d4 8b ee 68 f2 05 56 46 ae e4 ad 10 c7 22 c3 4f e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d
 
-=== F69ABF86 HIT ===
+=== 69D13BF0 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
 sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
 size: 540672
-offset: 0x24931
-context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08 00 00 c4 69 01 12 56 5a 4c 01 03 0b c8 01 40 04 00 00 40 02 00 00 00 00 00 00 00 00 00 00 60 66 01 00 e4 04 00 00 a0 65 01 00 1c 00 00 00 2e 74 65 78 74 00 00 00 98 2d 01 00 40
+offset: 0x37a5c
+context: 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7 f1 d0 73 28 f6 00 ab 40 ac 36 9a 68 ba 87 3e 6c f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63
 
-=== F69ABF86 HIT ===
+=== D4DBA957 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
 sha256: 2925ff0d3c806ade33497304e46b0b53b4522fa5b8ef42ed1e19b8de82400f61
 size: 540672
-offset: 0x37d9c
-context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+offset: 0x37a1c
+context: e4 e1 c8 ac 9f 9f 40 4e a5 7e f9 9e 52 f3 4c a5 7c a0 36 5b bf 3b 53 4d 8a 2d e1 cf 97 39 0c 65 57 a9 db d4 9c 0d f2 4a 9d 40 35 a8 44 e4 93 ad ce 2c f6 39 25 68 69 46 bb 56 54 1a ba 75 3a 07 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
 sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
 size: 540552
-offset: 0x37904
-context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+offset: 0x8900
+context: 21 b9 c8 be 0b b7 41 40 92 c1 37 24 db ad 72 64 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 26 af b0 70 47 f8 b6 4b aa b9 cd e8 4f c6 14 31
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
 sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
 size: 540552
-offset: 0x409bc
-context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
+offset: 0x37aa4
+context: b8 f3 fb 60 d4 96 87 41 84 9e aa f7 5c 4b e1 e3 f7 be 3e e5 3d 10 70 4a 9b 6a 73 ee 5f 4c 8d f5 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 d4 8b ee 68 f2 05 56 46 ae e4 ad 10 c7 22 c3 4f e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d
 
-=== F69ABF86 HIT ===
+=== 69D13BF0 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
 sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
 size: 540552
-offset: 0x248b9
-context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08 00 00 c4 69 01 12 56 5a 4c 01 03 0b c8 01 40 04 00 00 40 02 00 00 00 00 00 00 00 00 00 00 60 66 01 00 e4 04 00 00 a0 65 01 00 1c 00 00 00 2e 74 65 78 74 00 00 00 98 2d 01 00 40
+offset: 0x379e4
+context: 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7 f1 d0 73 28 f6 00 ab 40 ac 36 9a 68 ba 87 3e 6c f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63
 
-=== F69ABF86 HIT ===
+=== D4DBA957 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin
 sha256: d1048bbccb72a2e2635f4194e6072357ad8987565558d29ae1f494498f314de1
 size: 540552
-offset: 0x37d24
-context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+offset: 0x379a4
+context: e4 e1 c8 ac 9f 9f 40 4e a5 7e f9 9e 52 f3 4c a5 7c a0 36 5b bf 3b 53 4d 8a 2d e1 cf 97 39 0c 65 57 a9 db d4 9c 0d f2 4a 9d 40 35 a8 44 e4 93 ad ce 2c f6 39 25 68 69 46 bb 56 54 1a ba 75 3a 07 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/4 Usb4PlatformPei/body.bin
+sha256: a6814d57bcb34eff26d143ab452a66709c36b5cb0ae9beddd063bb0429048d25
+size: 3634
+offset: 0xca0
+context: 21 b9 c8 be 0b b7 41 40 92 c1 37 24 db ad 72 64 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 26 af b0 70 47 f8 b6 4b aa b9 cd e8 4f c6 14 31
+
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin
 sha256: 35abf48fb68ea59fe34241b188f0b3a5e307b7b5f7466e2bf3ccf321dbf3ddd2
 size: 92766
-offset: 0x13094
-context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+offset: 0x13234
+context: b8 f3 fb 60 d4 96 87 41 84 9e aa f7 5c 4b e1 e3 f7 be 3e e5 3d 10 70 4a 9b 6a 73 ee 5f 4c 8d f5 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 d4 8b ee 68 f2 05 56 46 ae e4 ad 10 c7 22 c3 4f e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d
 
-=== F69ABF86 HIT ===
+=== 69D13BF0 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin
 sha256: 35abf48fb68ea59fe34241b188f0b3a5e307b7b5f7466e2bf3ccf321dbf3ddd2
 size: 92766
-offset: 0x49
-context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08 00 00 c4 69 01 12 56 5a 4c 01 03 0b c8 01 40 04 00 00 40 02 00 00 00 00 00 00 00 00 00 00 60 66 01 00 e4 04 00 00 a0 65 01 00 1c 00 00 00 2e 74 65 78 74 00 00 00 98 2d 01 00 40
+offset: 0x13174
+context: 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7 f1 d0 73 28 f6 00 ab 40 ac 36 9a 68 ba 87 3e 6c f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63
 
-=== F69ABF86 HIT ===
+=== D4DBA957 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin
 sha256: 35abf48fb68ea59fe34241b188f0b3a5e307b7b5f7466e2bf3ccf321dbf3ddd2
 size: 92766
-offset: 0x134b4
-context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+offset: 0x13134
+context: e4 e1 c8 ac 9f 9f 40 4e a5 7e f9 9e 52 f3 4c a5 7c a0 36 5b bf 3b 53 4d 8a 2d e1 cf 97 39 0c 65 57 a9 db d4 9c 0d f2 4a 9d 40 35 a8 44 e4 93 ad ce 2c f6 39 25 68 69 46 bb 56 54 1a ba 75 3a 07 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/body.bin
-sha256: 9ffe3589ec6bb6c9e193b9893c78dea5f4dac157bffe266c64ba5ff3feb035ac
-size: 4782
-offset: 0xd3c
-context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
-
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/1 TE image section/body.bin
-sha256: cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9
-size: 4672
-offset: 0xd10
-context: f5 6e b8 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d ff 97 8f b0 e8 e6 93 41 a9 97 5e 9e 9b 0a db 32 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 db 9d 2f 76 89 1c 12 46 84 6b ee dc 8f 62 25 45 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21
-
-=== F69ABF86 HIT ===
-path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/0 PEI dependency section/body.bin
-sha256: e44780f0c5eb191e5f0bed2d2b27fd1ff0cb34d42ffc3e7bf6ee89966a129280
-size: 90
-offset: 0x45
-context: 2a b5 ec 34 41 b5 56 38 54 ca 1f e1 b4 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 02 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 03 03 03 03 08
-
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin
 sha256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70
 size: 92608
-offset: 0x13030
-context: d1 d5 e3 e2 56 83 96 4f 9c 9e 2e c3 48 1d ea 88 09 cd ab 4e d3 43 4d 4b b7 3d 43 c8 d9 89 99 05 50 f8 e7 04 b5 19 ba 47 9d 28 b1 e7 5e 1f 48 53 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 6a 54 54 72 e3 ac 32 4a 9a c2 f0 cc 28 4e 1e 4d 90 6f 4c 1f 6b b0 d8 48 a2 01 ba e5 f1 cd 7d 56 b8 dc 74 24 b4 4b da 49 87 83 7c d3 d3 85 ff 07 fb a5 49 97 30 91 f0 44 8f 61 db ff 8e f2 ca c7
+offset: 0x131d0
+context: b8 f3 fb 60 d4 96 87 41 84 9e aa f7 5c 4b e1 e3 f7 be 3e e5 3d 10 70 4a 9b 6a 73 ee 5f 4c 8d f5 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 d4 8b ee 68 f2 05 56 46 ae e4 ad 10 c7 22 c3 4f e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d
 
-=== F69ABF86 HIT ===
+=== 69D13BF0 ===
 path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin
 sha256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70
 size: 92608
-offset: 0x13450
-context: 0a 8e 83 8a 39 a6 f0 46 a9 ce 70 c4 85 fb a8 0d 8c de 70 d5 c4 b9 fa 4f ad ee a5 82 7c e3 17 79 b8 59 92 0e de 3d c7 40 aa 5f 94 82 9a 86 8f af 86 bf 9a f6 48 40 ef 44 a8 ef 6c 7f 20 4a c8 da 2d c4 f0 66 0e 0d 23 4c 93 c0 2d 52 95 dc 5e 21 56 11 7c 48 51 3b 60 4d af d6 e8 93 b2 95 dd e1 0a 01 64 a5 90 1d 1c 4b 8d 10 cb ba ff b2 55 42 58 1c e8 06 d7 4a bc 44 83 90 f1 02 65 f7 24 80
+offset: 0x13110
+context: 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7 f1 d0 73 28 f6 00 ab 40 ac 36 9a 68 ba 87 3e 6c f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63
 
-=== gSiPolicyPpiGuid HIT ===
+=== D4DBA957 ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin
+sha256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70
+size: 92608
+offset: 0x130d0
+context: e4 e1 c8 ac 9f 9f 40 4e a5 7e f9 9e 52 f3 4c a5 7c a0 36 5b bf 3b 53 4d 8a 2d e1 cf 97 39 0c 65 57 a9 db d4 9c 0d f2 4a 9d 40 35 a8 44 e4 93 ad ce 2c f6 39 25 68 69 46 bb 56 54 1a ba 75 3a 07 57 61 82 93 85 dc 34 4e ae d9 6e a1 0d f9 e3 a7
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/4 Usb4PlatformPei/1 TE image section/body.bin
+sha256: c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a
+size: 3520
+offset: 0xc60
+context: 21 b9 c8 be 0b b7 41 40 92 c1 37 24 db ad 72 64 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 26 af b0 70 47 f8 b6 4b aa b9 cd e8 4f c6 14 31
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/body.bin
+sha256: 7fb788ddd117f53ab82b3ed2d151c69171b446c464119fa4ac62f71d09f72ff7
+size: 262024
+offset: 0x7030
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/3 PcdPeim/body.bin
+sha256: 3ecaa01c7239241f72b423f1d06ab2bf96d326e62c87e550cc73db445bd8fb0f
+size: 24674
+offset: 0xf18
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/3 PcdPeim/0 Raw section/body.bin
+sha256: 9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a
+size: 18304
+offset: 0xf14
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/body.bin
+sha256: 9e4731d687053b35c481942fb8f45059833b2b68acf501ef38ca567c6d23b818
+size: 262024
+offset: 0x7030
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin
+sha256: 4194d5435d84ccb542e4f989d1df3556cadbd8b1d03e878daa437142ff5df4e7
+size: 1048456
+offset: 0xe7d4
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/body.bin
+sha256: a45e8b50e9d8d2f1f01f03a5405e7fc40194cad7b380648778aefceac27565c5
+size: 3310
+offset: 0xb7c
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/1 TE image section/body.bin
+sha256: 10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f
+size: 3232
+offset: 0xb50
+context: 57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d 07 ed cb 46 7a 71 75 4a 85 b3 f4 b6 c4 e2 3a 75 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 50 a6 5e 60 5c c6 e1 42 ba 80 91 a5 2a b6 18 c6 3a f3 8b 6a fd 3c a2 4b 81 d3 da d8 83 6c bb c8
+
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
 sha256: 2f651b74d1a9ed07d82f047e35bca8d40745a2617227a37e8bba49ade492040b
 size: 774024
-offset: 0x9e2e8
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x9e458
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
 sha256: 9cc13cfc087158190a6382addbb77888fdcba576a3e6ceae1085448c6aa37e45
 size: 645158
-offset: 0x952a8
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x95418
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
+=== 455702CE ===
 path: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
 sha256: a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3
 size: 645064
-offset: 0x9527c
-context: a9 c2 f9 d0 32 73 33 47 8d b1 98 79 27 60 da e6 57 2d 68 3b 02 d4 a6 40 b1 34 a0 c4 f6 31 1d 09 28 e9 f4 08 5f 0f d4 46 84 10 47 9f da 27 9d b6 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 cc 08 ce fb f2 60 df 4b b7 88 09 bb 81 65 52 2b 0d 06 94 a4 c5 98 48 49 84 57 74 d7 1a 3d 0e 85 b3 fc 59 8a 91 f1 0c 40 97 67 67 af 2b 25 68 4a 4c 08 cf 26 db c9 bb 41 92 c6 d1 97 b8 a1 e4 bf
+offset: 0x953ec
+context: 69 e2 2d 42 ef b2 29 48 93 36 0b e4 98 b5 53 b2 94 67 3f ce 83 48 2c 49 8d ba 2f c0 98 44 77 10 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e3 7c de da 71 69 75 4b 82 5e 0e e0 eb 17 72 2d ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
-sha256: 40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73
-size: 720824
-offset: 0x33cae
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x173c38
+context: bd 85 bf da dc fb d2 4e b1 0d c9 08 d0 8c ee e8 c3 ad a9 89 7c 9b 53 4b 82 bf 78 72 6b 91 4f 9f ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
-sha256: 40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73
-size: 720824
-offset: 0x34176
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x4c7474
+context: 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 c1 8b 0e aa bc da b0 46 a8 44 37 b8 16 9b 2b ea
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
-sha256: 40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73
-size: 720824
-offset: 0x34c36
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x4e47a4
+context: 95 4f d0 1e 99 04 bc 47 86 e4 9b c8 bb dd 03 3f 6a 40 a6 31 df 6b 46 4e b2 a2 eb aa 89 c4 09 20 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 72 c1 9f ef b2 a1 93 46 b3 27 6d 32 fc 41 60 42
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
-sha256: 44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4
-size: 368656
-offset: 0x33c96
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x4ec32c
+context: f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 19 83 9f 9d b9 31 28 13 db 8f 69 8d b2 15 c6 7c 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
-sha256: 44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4
-size: 368656
-offset: 0x3415e
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x4f07cc
+context: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 06 40 b3 11 5b d8 0a 4d a2 90 d5 a5 71 31 0e f7 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
-sha256: 44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4
-size: 368656
-offset: 0x34c1e
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x51953c
+context: 59 28 39 c1 75 1f 6e 44 b3 f5 83 35 fc c8 d1 c4 a1 59 c0 a5 e4 94 a7 4a 87 b5 ab 15 5c 2b f0 72 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 e1 42 0e 55 fa b6 99 4e bb d9 1a 90 1f 00 1d 7a
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
-sha256: 847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92
-size: 368640
-offset: 0x33c86
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0xe47238
+context: f2 e0 de c5 12 34 2f 34 45 44 4b 32 20 20 20 20 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e7 e3 cf 30 e1 3d 86 45 be 20 de ab a1 b3 b7 93 e5 b2 0a 44 ea a3 6f 46 84 96 df b1 3b 75 29 95
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
-sha256: 847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92
-size: 368640
-offset: 0x3414e
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0xe537e4
+context: f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 56 e5 7a c7 a3 40 c0 41 ac e6 71 43 8c 60 f8 71 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c 8e 08 97 eb df cf c6 49 be 4b d9 06 a5 b2 0e 86
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
-sha256: 847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92
-size: 368640
-offset: 0x34c0e
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x33bdb0
+context: f6 3f 58 03 36 cb 40 49 94 7e b9 b3 9f 4a fa f7 dd ac 01 68 b2 0e f7 48 be d9 8f ab a3 06 6e 9d f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
-sha256: 444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c
-size: 368520
-offset: 0x33c0e
-context: 00 ff 36 bf 22 4e 9d c5 c4 47 9f d1 25 a6 03 d7 59 58 96 aa 06 00 c8 04 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 64 04 00 01 8a 07 00 00 01 53 04 00 00 8a 07 00 00 03 c4 6b bb ee 8d 35 9f ff
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x34ed70
+context: c8 e0 fb b5 2a a7 8d 40 85 9c 0f d7 53 7a aa 5f 4b 98 b5 44 82 c1 49 40 b4 df 9c 01 c8 80 8b e7 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
-sha256: 444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c
-size: 368520
-offset: 0x340d6
-context: 00 00 18 cc d7 54 2a 49 43 4b ad 9e a4 61 d8 1f 82 b5 a4 aa 06 00 be 0a 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 5a 0a 00 01 52 11 00 00 01 49 0a 00 00 52 11 00 00 08 f5 7b ef 7e eb 12 6f b5
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0xdea998
+context: 5d bb 41 13 6b b7 e2 4c bf a1 40 3c 5c 58 d7 72 b2 64 e0 40 e0 0a b1 48 a0 7d f8 cf 1e 1a 23 10 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 8a 2a e2 4d 44 6b 06 44 b2 d0 b1 c2 a2 bb a0 75 08 97 3a 63 89 37 0b 49 91 98 b2 7d a0 ac 06 f6
 
-=== gSiPolicyPpiGuid HIT ===
-path: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
-sha256: 444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c
-size: 368520
-offset: 0x34b96
-context: ff ff ec d8 e8 ee c2 40 9b 15 71 c7 87 96 ee ef 3f bc 4e aa 06 00 10 23 00 f8 4c 00 00 1b 02 3d 64 94 f8 49 c4 d1 42 8e a8 85 bd d8 c6 5b de 02 01 fa bf ae dc 7e ff 49 8d 88 cb 84 8c 5e 86 70 02 65 57 c4 6c e4 cc fd 42 bc 56 01 1a aa c6 c9 a8 02 25 4d f3 01 e2 4d ad 23 3f f3 36 35 3f f3 23 f1 03 03 03 08 ac 22 00 01 8a 36 00 00 01 9b 22 00 00 8a 36 00 00 1c 96 85 ed 7d f7 ac 49 bb
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+sha256: b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507
+size: 19849216
+offset: 0x1074c98
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
 
-=== SUMMARY ===
-gSiPolicyPpiGuid 53
-F69ABF86 10
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x173bc0
+context: bd 85 bf da dc fb d2 4e b1 0d c9 08 d0 8c ee e8 c3 ad a9 89 7c 9b 53 4b 82 bf 78 72 6b 91 4f 9f ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x4c73fc
+context: 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 c1 8b 0e aa bc da b0 46 a8 44 37 b8 16 9b 2b ea
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x4e472c
+context: 95 4f d0 1e 99 04 bc 47 86 e4 9b c8 bb dd 03 3f 6a 40 a6 31 df 6b 46 4e b2 a2 eb aa 89 c4 09 20 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 72 c1 9f ef b2 a1 93 46 b3 27 6d 32 fc 41 60 42
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x4ec2b4
+context: f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 19 83 9f 9d b9 31 28 13 db 8f 69 8d b2 15 c6 7c 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x4f0754
+context: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 06 40 b3 11 5b d8 0a 4d a2 90 d5 a5 71 31 0e f7 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x5194c4
+context: 59 28 39 c1 75 1f 6e 44 b3 f5 83 35 fc c8 d1 c4 a1 59 c0 a5 e4 94 a7 4a 87 b5 ab 15 5c 2b f0 72 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 e1 42 0e 55 fa b6 99 4e bb d9 1a 90 1f 00 1d 7a
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0xe471c0
+context: f2 e0 de c5 12 34 2f 34 45 44 4b 32 20 20 20 20 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e7 e3 cf 30 e1 3d 86 45 be 20 de ab a1 b3 b7 93 e5 b2 0a 44 ea a3 6f 46 84 96 df b1 3b 75 29 95
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0xe5376c
+context: f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 56 e5 7a c7 a3 40 c0 41 ac e6 71 43 8c 60 f8 71 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c 8e 08 97 eb df cf c6 49 be 4b d9 06 a5 b2 0e 86
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x33bd38
+context: f6 3f 58 03 36 cb 40 49 94 7e b9 b3 9f 4a fa f7 dd ac 01 68 b2 0e f7 48 be d9 8f ab a3 06 6e 9d f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x34ecf8
+context: c8 e0 fb b5 2a a7 8d 40 85 9c 0f d7 53 7a aa 5f 4b 98 b5 44 82 c1 49 40 b4 df 9c 01 c8 80 8b e7 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0xdea920
+context: 5d bb 41 13 6b b7 e2 4c bf a1 40 3c 5c 58 d7 72 b2 64 e0 40 e0 0a b1 48 a0 7d f8 cf 1e 1a 23 10 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 8a 2a e2 4d 44 6b 06 44 b2 d0 b1 c2 a2 bb a0 75 08 97 3a 63 89 37 0b 49 91 98 b2 7d a0 ac 06 f6
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+sha256: e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80
+size: 19849096
+offset: 0x1074c20
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/45 ITbtDxe/body.bin
+sha256: e07363c42ed5c556a2ee87331518f3ae60270ea3955fc96d6c9a8c97c782f696
+size: 5330
+offset: 0x1190
+context: bd 85 bf da dc fb d2 4e b1 0d c9 08 d0 8c ee e8 c3 ad a9 89 7c 9b 53 4b 82 bf 78 72 6b 91 4f 9f ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/73 MeSmbiosUpdateConfig/body.bin
+sha256: ac75b631a1cbf4c0af08c597dbb1d5d198765858eeaa47eaf27e5065408c24f3
+size: 3774
+offset: 0xbc0
+context: f6 3f 58 03 36 cb 40 49 94 7e b9 b3 9f 4a fa f7 dd ac 01 68 b2 0e f7 48 be d9 8f ab a3 06 6e 9d f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/78 RemotePlatformErase/body.bin
+sha256: 4866da73e444de6f00cef31892bb4568496a4fd388649f833b84d5aabc26e947
+size: 60538
+offset: 0xc080
+context: c8 e0 fb b5 2a a7 8d 40 85 9c 0f d7 53 7a aa 5f 4b 98 b5 44 82 c1 49 40 b4 df 9c 01 c8 80 8b e7 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/body.bin
+sha256: 38049dc2d55885a1fdb05efe2f8db4e149ce74450ee65b8bd1bce22d7095d1e9
+size: 42230
+offset: 0x48ac
+context: 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 c1 8b 0e aa bc da b0 46 a8 44 37 b8 16 9b 2b ea
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/93 Setup/body.bin
+sha256: 672e7ac4f4a69ce8f67250debf716d48edac1f4d5bbdb879def721edbdfd4d35
+size: 13882
+offset: 0x134c
+context: 95 4f d0 1e 99 04 bc 47 86 e4 9b c8 bb dd 03 3f 6a 40 a6 31 df 6b 46 4e b2 a2 eb aa 89 c4 09 20 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 72 c1 9f ef b2 a1 93 46 b3 27 6d 32 fc 41 60 42
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/99 SiFirmwareVersionDxe/body.bin
+sha256: ac0a22cc5c6b64a18108c505a24fe90af1bb45dd7c780a557e579621650de2d9
+size: 6794
+offset: 0x140c
+context: f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 19 83 9f 9d b9 31 28 13 db 8f 69 8d b2 15 c6 7c 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/105 AmiSyncSetupData/body.bin
+sha256: 504784fcfdb95692f6dc40f95088af5eddbcdeec145235f6e8e42f5dd756dba7
+size: 5522
+offset: 0x68c
+context: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 06 40 b3 11 5b d8 0a 4d a2 90 d5 a5 71 31 0e f7 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/body.bin
+sha256: 7790fad70a3a89fab35b3f5b7770861fce4f63f061beec051c7d0f72df1d6305
+size: 1420402
+offset: 0x277a4
+context: 59 28 39 c1 75 1f 6e 44 b3 f5 83 35 fc c8 d1 c4 a1 59 c0 a5 e4 94 a7 4a 87 b5 ab 15 5c 2b f0 72 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 e1 42 0e 55 fa b6 99 4e bb d9 1a 90 1f 00 1d 7a
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/body.bin
+sha256: c008552e7e32e77ef965ee51ee5c17b40910aa55ec6644175f6f3a8dbb7bf63d
+size: 17222
+offset: 0xb28
+context: 5d bb 41 13 6b b7 e2 4c bf a1 40 3c 5c 58 d7 72 b2 64 e0 40 e0 0a b1 48 a0 7d f8 cf 1e 1a 23 10 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 8a 2a e2 4d 44 6b 06 44 b2 d0 b1 c2 a2 bb a0 75 08 97 3a 63 89 37 0b 49 91 98 b2 7d a0 ac 06 f6
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/body.bin
+sha256: 4ced39fd75654954c831b1b96ec92a839e13e80f242629d30c014623c163994f
+size: 20190
+offset: 0x4678
+context: f2 e0 de c5 12 34 2f 34 45 44 4b 32 20 20 20 20 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e7 e3 cf 30 e1 3d 86 45 be 20 de ab a1 b3 b7 93 e5 b2 0a 44 ea a3 6f 46 84 96 df b1 3b 75 29 95
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/423 AdvancedAcpiDxe/body.bin
+sha256: 87523bdc9ce717b8c17599ad25a71533fe4a7a995f4b7db790c50f2ec27186e0
+size: 57310
+offset: 0xbd2c
+context: f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 56 e5 7a c7 a3 40 c0 41 ac e6 71 43 8c 60 f8 71 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c 8e 08 97 eb df cf c6 49 be 4b d9 06 a5 b2 0e 86
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/448 PcdPeim/body.bin
+sha256: 2d3418058f7d7175215e2839c7165b263dbc8aae5048597ed2427e10731e33be
+size: 24674
+offset: 0xf18
+context: 82 f0 4c a3 50 0f 0d 4f 89 8a 3d 39 30 2b c5 1e 7e 94 b8 fc 21 3f 8b 4b 94 c7 2b 17 b9 6c 1c ad f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 c1 97 7c 97 e1 47 6b 4b 96 69 43 66 99 cb e4 5b 33 bf 05 ac 5a 99 d4 4e aa b8 ef 7a e8 0f 5c b0
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/423 AdvancedAcpiDxe/1 PE32 image section/body.bin
+sha256: 21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde
+size: 57088
+offset: 0xbc80
+context: f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 56 e5 7a c7 a3 40 c0 41 ac e6 71 43 8c 60 f8 71 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c 8e 08 97 eb df cf c6 49 be 4b d9 06 a5 b2 0e 86
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/1 PE32 image section/body.bin
+sha256: 9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c
+size: 20000
+offset: 0x45e0
+context: f2 e0 de c5 12 34 2f 34 45 44 4b 32 20 20 20 20 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 e7 e3 cf 30 e1 3d 86 45 be 20 de ab a1 b3 b7 93 e5 b2 0a 44 ea a3 6f 46 84 96 df b1 3b 75 29 95
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/0 Raw section/body.bin
+sha256: 8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4
+size: 5316
+offset: 0xb24
+context: 5d bb 41 13 6b b7 e2 4c bf a1 40 3c 5c 58 d7 72 b2 64 e0 40 e0 0a b1 48 a0 7d f8 cf 1e 1a 23 10 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 8a 2a e2 4d 44 6b 06 44 b2 d0 b1 c2 a2 bb a0 75 08 97 3a 63 89 37 0b 49 91 98 b2 7d a0 ac 06 f6
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/1 PE32 image section/body.bin
+sha256: d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215
+size: 1420256
+offset: 0x27730
+context: 59 28 39 c1 75 1f 6e 44 b3 f5 83 35 fc c8 d1 c4 a1 59 c0 a5 e4 94 a7 4a 87 b5 ab 15 5c 2b f0 72 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 e1 42 0e 55 fa b6 99 4e bb d9 1a 90 1f 00 1d 7a
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/105 AmiSyncSetupData/1 PE32 image section/body.bin
+sha256: 48abbcf1b21a277488f3b01f1607e4cace19362244bef1ba39c52b6efc785a04
+size: 5440
+offset: 0x670
+context: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 06 40 b3 11 5b d8 0a 4d a2 90 d5 a5 71 31 0e f7 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d 7a 96 ce 02 7e dd fc 4f 9e e7 81 0c f0 47 08 80
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/99 SiFirmwareVersionDxe/1 PE32 image section/body.bin
+sha256: 413de7c69ea9d427df543d5f427776b58524ff134bb9cf0cf848aaf776d5cc63
+size: 6688
+offset: 0x13e0
+context: f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34 f6 ca 57 e8 46 c0 dc 45 be 3f ee 07 65 fb a8 87 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 19 83 9f 9d b9 31 28 13 db 8f 69 8d b2 15 c6 7c 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/93 Setup/1 PE32 image section/body.bin
+sha256: 4a5beec47daeefa8667eb1ce214a9a17d96d69bfc9e4134e6daf05c44efd8b17
+size: 13664
+offset: 0x1290
+context: 95 4f d0 1e 99 04 bc 47 86 e4 9b c8 bb dd 03 3f 6a 40 a6 31 df 6b 46 4e b2 a2 eb aa 89 c4 09 20 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 65 cf 23 e2 ce f6 22 41 b3 af 4b d1 8a ff 40 a1 72 c1 9f ef b2 a1 93 46 b3 27 6d 32 fc 41 60 42
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/1 PE32 image section/body.bin
+sha256: b9099eca41dc73169af8098e57947d6c4c2aed77d668fd8ec276e157710fc144
+size: 42144
+offset: 0x4880
+context: 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 a1 28 d6 c2 7a dd 65 48 a8 ec 89 61 f3 57 f8 63 ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 c1 8b 0e aa bc da b0 46 a8 44 37 b8 16 9b 2b ea
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/78 RemotePlatformErase/1 PE32 image section/body.bin
+sha256: 5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e
+size: 60416
+offset: 0xc040
+context: c8 e0 fb b5 2a a7 8d 40 85 9c 0f d7 53 7a aa 5f 4b 98 b5 44 82 c1 49 40 b4 df 9c 01 c8 80 8b e7 f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
+
+=== 69D13BF0 ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/73 MeSmbiosUpdateConfig/1 PE32 image section/body.bin
+sha256: 894ba2ffa2fbeb928890fc5d52b90f80522e180f30376f71a3fbc1ff45f7c490
+size: 3648
+offset: 0xb80
+context: f6 3f 58 03 36 cb 40 49 94 7e b9 b3 9f 4a fa f7 dd ac 01 68 b2 0e f7 48 be d9 8f ab a3 06 6e 9d f0 3b d1 69 91 af 96 4d aa 9f 21 84 c5 ce 3b c0 43 d6 87 ec a4 eb b5 4b a1 e5 3f 3e 36 b2 0d a9 f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34
+
+=== 455702CE ===
+path: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/45 ITbtDxe/1 PE32 image section/body.bin
+sha256: 897dba128cd69233c881766ab3fe75683fdda6ddbc2dd1d0a8f1ad1bdeff1fdb
+size: 5216
+offset: 0x1140
+context: bd 85 bf da dc fb d2 4e b1 0d c9 08 d0 8c ee e8 c3 ad a9 89 7c 9b 53 4b 82 bf 78 72 6b 91 4f 9f ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0 aa 1e a8 74 3c 03 83 47 be 2b 84 85 74 a6 97 b7 dd 6b e0 ff 07 61 a6 46 7b b2 5a 9c 7e c5 27 5c
+
+Unique (GUID, SHA, offset) hits: 89

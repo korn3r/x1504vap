@@ -637,3 +637,104 @@ objdump -d -Mintel --start-address=0x1f30 --stop-address=0x20a8 "$F"
 ```
 
 Do not infer the meaning of the HOB's `+0x60` pointer from the fact that it is used as a base; the surrounding address calculation and table provenance are still required.
+
+
+## Follow-up: HOB-supplied base is consumed by the PCD data accessor
+
+Additional user-provided disassembly from `touchpad/cmd-output.txt`, same PcdDxe image SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`.
+
+### 1. Accessor 0x1118 uses global 0x2840 as an address base
+
+The helper at `0x1118` selects a database root and resolves a token entry. It extracts encoded type bits from the entry and dispatches according to those bits. In the branch at `0x12FD–0x1308`:
+
+```asm
+12fd: mov ebx,DWORD PTR [r8+rdx]
+1301: add rbx,QWORD PTR [rip+...] # 0x2840
+1308: jmp 0x1319
+```
+
+This loads a 32-bit value from the selected entry/data table and adds the HOB-derived QWORD base cached at global `0x2840`. The resulting address is then used as the resolved PCD data address in the accessor's common completion path.
+
+This closes the static dataflow chain:
+
+1. Callback `0x253C` searches the HOB list for GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`.
+2. If the matching HOB exists and DWORD `[Hob+0x48] >= 2`, it copies QWORD `[Hob+0x60]` into global `0x2840`.
+3. PCD accessor `0x1118`, in the encoded-type branch at `0x12FD–0x1308`, adds that global base to a 32-bit entry value to resolve a data address.
+
+**Confirmed static conclusion:** the HOB-supplied value is used as a base for resolving PCD data addresses; it is not merely retained as unused metadata.
+
+### 2. Other address-resolution branches in 0x1118
+
+The same helper distinguishes additional encoded entry classes:
+
+- At `0x130A–0x1311`, it loads a DWORD and adds RCX, which is the selected database-relative base in this path.
+- At `0x1313–0x1316`, it uses the loaded value plus RDX.
+- At `0x121E–0x122C`, a separate `0x90000000`-class path resolves an indirect pointer through a further table.
+- The routine also has a service-mediated path at `0x122F–0x12EE`, which calls through a Runtime Services table slot and handles an `EFI_UNSUPPORTED`-like status before copying data.
+
+These are observations of the dispatch and pointer arithmetic. The symbolic names of the encoded classes and the precise semantic identity of the HOB-backed region are not established by this disassembly alone.
+
+### 3. GetPcdInfo metadata helpers
+
+The output also confirms that helper `0xDEC` uses both database roots and their relative string-table offsets:
+
+- Selects a database root based on its Boolean-like selector.
+- Reads two DWORD offsets from the selected database's table at `+0x40`.
+- Resolves two string pointers relative to the string-table base at `+0x34`.
+- Depending on the selector, either copies one string or allocates a combined string containing the two strings separated by a literal `.`.
+
+This is consistent with producing a token-space-qualified PCD name, but the exact source-level interpretation of the two strings should remain inferred until checked against the matching database format.
+
+Helper `0x1F30` indexes metadata tables using the two database roots and the token index. It walks datum-type metadata to calculate a WORD-table index, reads the corresponding WORD value, and conditionally reads the following WORD when the encoded entry indicates a two-part size. Its precise output structure semantics still require comparison with the matching EDK II PCD database definitions.
+
+### Evidence classification update
+
+- **Confirmed (static):** PCD accessor `0x1118` adds global `0x2840` to a 32-bit value loaded from a PCD entry/table at `0x1301`.
+- **Confirmed (static):** callback `0x253C` is the only identified writer of `0x2840` and obtains its value from QWORD `[Hob+0x60]` after the `[Hob+0x48] >= 2` check.
+- **Confirmed (static):** the HOB-supplied value therefore participates in PCD data-address resolution.
+- **Observed:** helper `0x1118` contains distinct address-resolution branches selected by encoded high bits, including the `0x40000000` branch using `0x2840`.
+- **Observed:** helper `0xDEC` builds a combined dotted string from two database string-table entries.
+- **Inferred:** the combined string is a token-space-qualified PCD name.
+- **Unknown:** symbolic identity of HOB GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`, semantic name of the HOB payload at `+0x60`, and the exact source-level name of the encoded `0x40000000` class.
+- **Unknown:** runtime delivery of the CPU I/O 2 notification and runtime initialization of `0x2840`; static callback and use paths do not prove execution on the target boot.
+
+## Next analysis
+
+Identify the producer and format of the HOB with GUID `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`, and map the encoded PCD entry class that consumes its base. Search the extracted firmware for both EFI GUID byte order and the HOB field access pattern:
+
+```bash
+ROOT=/home/u/code/x1504vap315-all-extract
+GUID_BYTES='70 4e a7 fc 4d f9 60 41 ad d9 fb 3a e5 98 bb 33'
+
+echo "=== Raw GUID byte sequence in extracted firmware ==="
+python3 - "$ROOT" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+needle = bytes.fromhex("70 4e a7 fc 4d f9 60 41 ad d9 fb 3a e5 98 bb 33")
+for p in root.rglob("*"):
+    if not p.is_file():
+        continue
+    try:
+        data = p.read_bytes()
+    except OSError:
+        continue
+    pos = 0
+    while True:
+        pos = data.find(needle, pos)
+        if pos < 0:
+            break
+        print(f"{p} offset=0x{pos:x}")
+        pos += 1
+PY
+
+echo
+echo "=== PcdDxe references to the HOB-base global ==="
+F=$(find "$ROOT" -type f -path '*/406 PcdDxe/2 PE32 image section/body.bin' -print -quit)
+objdump -d -Mintel "$F" | grep -B6 -A6 '2840'
+
+echo
+echo "=== Full PCD accessor dispatch, with function start ==="
+objdump -d -Mintel --start-address=0x1118 --stop-address=0x134b "$F"
+```
+
+Do not assign a VPD or other symbolic name to this HOB until a producer, matching protocol/header, or authoritative GUID definition is found.

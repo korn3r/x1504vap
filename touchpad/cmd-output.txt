@@ -1,774 +1,285 @@
-python3 - "$A" <<'PY'
-import struct
-import sys
-from pathlib import Path
+F=$(find /home/u/code/x1504vap315-all-extract \
+  -type f \
+  -path '*/406 PcdDxe/2 PE32 image section/body.bin' \
+  -print -quit)
 
-b = Path(sys.argv[1]).read_bytes()
-u32 = lambda o: struct.unpack_from("<I", b, o)[0]
-u64 = lambda o: struct.unpack_from("<Q", b, o)[0]
+echo "=== Protocol GUIDs and interface data ==="
+xxd -g1 -c16 -s 0x2580 -l 0x2A0 "$F"
 
-length = u32(0x14)
-all_length = u32(0x20)
-pos = (length + 7) & ~7
+echo
+echo "=== Helper 0x2354 ==="
+objdump -d -Mintel \
+  --start-address=0x2354 \
+  --stop-address=0x23B8 "$F"
 
-targets = {0x3660, 0x390D, 0x390E, 0x3922, 0x38FB, 0x38FC}
+echo
+echo "=== Helper 0x1DEC ==="
+objdump -d -Mintel \
+  --start-address=0x1DEC \
+  --stop-address=0x1E80 "$F"
 
-while pos < all_length:
-    sku, compared, size = struct.unpack_from("<QQI", b, pos)
-    count = (size - 20) // 4
+echo
+echo "=== Helper 0x1118 ==="
+objdump -d -Mintel \
+  --start-address=0x1118 \
+  --stop-address=0x11B0 "$F"
 
-    if count:
-        print(f"\nSKU=0x{sku:X} compared=0x{compared:X} "
-              f"record=0x{pos:X} entries={count}")
+echo
+echo "=== Helper 0x1548 ==="
+objdump -d -Mintel \
+  --start-address=0x1548 \
+  --stop-address=0x1625 "$F"
+=== Protocol GUIDs and interface data ===
+00002580: a1 31 1b 5b 62 95 d2 11 8e 3f 00 a0 c9 69 72 3b  .1.[b....?...ir;
+00002590: 05 0a 3d cd 24 9e 7c 43 a8 91 1e e0 53 db 76 38  ..=.$.|C....S.v8
+000025a0: 06 40 b3 11 5b d8 0a 4d a2 90 d5 a5 71 31 0e f7  .@..[..M....q1..
+000025b0: 70 4e a7 fc 4d f9 60 41 ad d9 fb 3a e5 98 bb 33  pN..M.`A...:...3
+000025c0: 78 44 0f fd fd 0e 1d 46 ba 2d e5 8c 45 fd 5f 5e  xD.....F.-..E._^
+000025d0: b6 73 0e 22 db 6b 13 44 84 05 b9 74 b1 08 61 9a  .s.".k.D...t..a.
+000025e0: f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34  ....J&.>.....4/4
+000025f0: 49 f0 af a1 eb fd 2a 44 b3 20 13 ab 4c b7 2b bc  I.....*D. ..L.+.
+00002600: 4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d  L.9w.....:..'?.M
+00002610: 92 6d 29 ea 69 0b 3c 42 8c 28 33 b4 e0 a9 12 68  .m).i.<B.(3....h
+00002620: 91 f1 61 ad 5f ae 0e 4c b9 fa e8 69 d2 88 c6 4f  ..a._..L...i...O
+00002630: 57 72 cf 80 ab 87 f9 47 a3 fe d5 0b 76 d8 95 41  Wr.....G....v..A
+00002640: 57 0f e4 5b 68 fa 10 46 bb bf e9 c5 fc da d3 65  W..[h..F.......e
+00002650: 44 04 00 00 00 00 00 00 8c 05 00 00 00 00 00 00  D...............
+00002660: ac 05 00 00 00 00 00 00 cc 05 00 00 00 00 00 00  ................
+00002670: ec 05 00 00 00 00 00 00 0c 06 00 00 00 00 00 00  ................
+00002680: 8c 05 00 00 00 00 00 00 24 06 00 00 00 00 00 00  ........$.......
+00002690: f0 06 00 00 00 00 00 00 24 07 00 00 00 00 00 00  ........$.......
+000026a0: 58 07 00 00 00 00 00 00 8c 07 00 00 00 00 00 00  X...............
+000026b0: c0 07 00 00 00 00 00 00 f0 06 00 00 00 00 00 00  ................
+000026c0: e8 07 00 00 00 00 00 00 cc 08 00 00 00 00 00 00  ................
+000026d0: c8 09 00 00 00 00 00 00 8c 0b 00 00 00 00 00 00  ................
+000026e0: 30 04 00 00 00 00 00 00 38 04 00 00 00 00 00 00  0.......8.......
+000026f0: 44 04 00 00 00 00 00 00 cc 04 00 00 00 00 00 00  D...............
+00002700: e4 04 00 00 00 00 00 00 fc 04 00 00 00 00 00 00  ................
+00002710: 14 05 00 00 00 00 00 00 2c 05 00 00 00 00 00 00  ........,.......
+00002720: cc 04 00 00 00 00 00 00 34 05 00 00 00 00 00 00  ........4.......
+00002730: 8c 05 00 00 00 00 00 00 ac 05 00 00 00 00 00 00  ................
+00002740: cc 05 00 00 00 00 00 00 ec 05 00 00 00 00 00 00  ................
+00002750: 0c 06 00 00 00 00 00 00 8c 05 00 00 00 00 00 00  ................
+00002760: 24 06 00 00 00 00 00 00 3c 06 00 00 00 00 00 00  $.......<.......
+00002770: 64 06 00 00 00 00 00 00 8c 06 00 00 00 00 00 00  d...............
+00002780: b4 06 00 00 00 00 00 00 dc 06 00 00 00 00 00 00  ................
+00002790: 3c 06 00 00 00 00 00 00 f0 06 00 00 00 00 00 00  <...............
+000027a0: 24 07 00 00 00 00 00 00 58 07 00 00 00 00 00 00  $.......X.......
+000027b0: 8c 07 00 00 00 00 00 00 c0 07 00 00 00 00 00 00  ................
+000027c0: f0 06 00 00 00 00 00 00 e8 07 00 00 00 00 00 00  ................
+000027d0: cc 08 00 00 00 00 00 00 c8 09 00 00 00 00 00 00  ................
+000027e0: 8c 0b 00 00 00 00 00 00 10 00 00 00 00 00 00 00  ................
+000027f0: 04 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00  ................
+00002800: 20 04 00 00 00 00 00 00 30 04 00 00 00 00 00 00   .......0.......
+00002810: 38 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00  8...............
 
-        for i in range(count):
-            word = u32(pos + 20 + i*4)
-            off = word & 0xFFFFFF
-            value = word >> 24
+=== Helper 0x2354 ===
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
 
-            mark = "  <== TARGET" if off in targets else ""
-            print(f"  [{i:02}] offset=0x{off:06X} "
-                  f"value=0x{value:02X} raw=0x{word:08X}{mark}")
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin:     формат файла pei-x86-64
 
-    pos = (pos + size + 7) & ~7
-PY
 
-SKU=0x3F compared=0x0 record=0x37A0 entries=9
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x20 raw=0x2000039D
-  [02] offset=0x0003A0 value=0x08 raw=0x080003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003B4 value=0xA0 raw=0xA00003B4
-  [06] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [07] offset=0x0003B8 value=0x58 raw=0x580003B8
-  [08] offset=0x0003BC value=0xD8 raw=0xD80003BC
+Дизассемблирование раздела .text:
 
-SKU=0x10 compared=0x0 record=0x37D8 entries=13
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x22 raw=0x2200039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0A raw=0x0A0003A9
-  [06] offset=0x0003AC value=0x38 raw=0x380003AC
-  [07] offset=0x0003B0 value=0xD8 raw=0xD80003B0
-  [08] offset=0x0003B1 value=0x5A raw=0x5A0003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
+0000000000002354 <.text+0x20d4>:
+    2354:	4c 89 4c 24 20       	mov    QWORD PTR [rsp+0x20],r9
+    2359:	53                   	push   rbx
+    235a:	48 83 ec 30          	sub    rsp,0x30
+    235e:	48 8d 44 24 58       	lea    rax,[rsp+0x58]
+    2363:	45 33 c9             	xor    r9d,r9d
+    2366:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    236b:	48 8b d9             	mov    rbx,rcx
+    236e:	48 8b 05 03 05 00 00 	mov    rax,QWORD PTR [rip+0x503]        # 0x2878
+    2375:	b9 00 02 00 00       	mov    ecx,0x200
+    237a:	41 8d 51 08          	lea    edx,[r9+0x8]
+    237e:	ff 50 50             	call   QWORD PTR [rax+0x50]
+    2381:	48 8b 05 f0 04 00 00 	mov    rax,QWORD PTR [rip+0x4f0]        # 0x2878
+    2388:	48 8b cb             	mov    rcx,rbx
+    238b:	4c 8b 44 24 60       	mov    r8,QWORD PTR [rsp+0x60]
+    2390:	48 8b 54 24 58       	mov    rdx,QWORD PTR [rsp+0x58]
+    2395:	ff 90 a8 00 00 00    	call   QWORD PTR [rax+0xa8]
+    239b:	48 8b 05 d6 04 00 00 	mov    rax,QWORD PTR [rip+0x4d6]        # 0x2878
+    23a2:	48 8b 4c 24 58       	mov    rcx,QWORD PTR [rsp+0x58]
+    23a7:	ff 50 68             	call   QWORD PTR [rax+0x68]
+    23aa:	48 8b 44 24 58       	mov    rax,QWORD PTR [rsp+0x58]
+    23af:	48 83 c4 30          	add    rsp,0x30
+    23b3:	5b                   	pop    rbx
+    23b4:	c3                   	ret
+    23b5:	cc                   	int3
+    23b6:	cc                   	int3
+    23b7:	cc                   	int3
 
-SKU=0x4000010 compared=0x0 record=0x3820 entries=13
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x22 raw=0x2200039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0A raw=0x0A0003A9
-  [06] offset=0x0003AC value=0x38 raw=0x380003AC
-  [07] offset=0x0003B0 value=0xD8 raw=0xD80003B0
-  [08] offset=0x0003B1 value=0x5A raw=0x5A0003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
+=== Helper 0x1DEC ===
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
 
-SKU=0x1E compared=0x0 record=0x3868 entries=9
-  [00] offset=0x00039D value=0x2C raw=0x2C00039D
-  [01] offset=0x0003A0 value=0xE8 raw=0xE80003A0
-  [02] offset=0x0003A1 value=0x14 raw=0x140003A1
-  [03] offset=0x0003A4 value=0xE0 raw=0xE00003A4
-  [04] offset=0x0003B4 value=0xD0 raw=0xD00003B4
-  [05] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [06] offset=0x0003B8 value=0xB8 raw=0xB80003B8
-  [07] offset=0x0003BC value=0x38 raw=0x380003BC
-  [08] offset=0x0003BD value=0x03 raw=0x030003BD
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin:     формат файла pei-x86-64
 
-SKU=0x13 compared=0x0 record=0x38A0 entries=14
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x27 raw=0x2700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0B raw=0x0B0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [09] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [10] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [11] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
 
-SKU=0x1000013 compared=0x0 record=0x38F0 entries=14
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x27 raw=0x2700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0B raw=0x0B0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [09] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [10] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [11] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
+Дизассемблирование раздела .text:
 
-SKU=0x2000013 compared=0x0 record=0x3940 entries=14
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x27 raw=0x2700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0B raw=0x0B0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [09] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [10] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [11] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
+0000000000001dec <.text+0x1b6c>:
+    1dec:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+    1df1:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
+    1df6:	48 89 7c 24 18       	mov    QWORD PTR [rsp+0x18],rdi
+    1dfb:	45 33 c0             	xor    r8d,r8d
+    1dfe:	8b f2                	mov    esi,edx
+    1e00:	44 38 05 a5 0a 00 00 	cmp    BYTE PTR [rip+0xaa5],r8b        # 0x28ac
+    1e07:	48 8b f9             	mov    rdi,rcx
+    1e0a:	0f 85 81 00 00 00    	jne    0x1e91
+    1e10:	4c 8b 1d 99 0a 00 00 	mov    r11,QWORD PTR [rip+0xa99]        # 0x28b0
+    1e17:	8b 15 bf 0a 00 00    	mov    edx,DWORD PTR [rip+0xabf]        # 0x28dc
+    1e1d:	48 83 e2 f0          	and    rdx,0xfffffffffffffff0
+    1e21:	45 8b 4b 30          	mov    r9d,DWORD PTR [r11+0x30]
+    1e25:	45 8b 53 2c          	mov    r10d,DWORD PTR [r11+0x2c]
+    1e29:	4d 03 cb             	add    r9,r11
+    1e2c:	49 03 d1             	add    rdx,r9
+    1e2f:	4d 03 d3             	add    r10,r11
+    1e32:	49 8b c9             	mov    rcx,r9
+    1e35:	4c 3b ca             	cmp    r9,rdx
+    1e38:	73 1b                	jae    0x1e55
+    1e3a:	48 8b 1f             	mov    rbx,QWORD PTR [rdi]
+    1e3d:	48 39 19             	cmp    QWORD PTR [rcx],rbx
+    1e40:	75 0a                	jne    0x1e4c
+    1e42:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+    1e46:	48 39 41 08          	cmp    QWORD PTR [rcx+0x8],rax
+    1e4a:	74 0c                	je     0x1e58
+    1e4c:	48 83 c1 10          	add    rcx,0x10
+    1e50:	48 3b ca             	cmp    rcx,rdx
+    1e53:	72 e8                	jb     0x1e3d
+    1e55:	49 8b c8             	mov    rcx,r8
+    1e58:	48 85 c9             	test   rcx,rcx
+    1e5b:	74 34                	je     0x1e91
+    1e5d:	45 0f b7 5b 46       	movzx  r11d,WORD PTR [r11+0x46]
+    1e62:	49 2b c9             	sub    rcx,r9
+    1e65:	48 c1 f9 04          	sar    rcx,0x4
+    1e69:	45 8b c8             	mov    r9d,r8d
+    1e6c:	45 85 db             	test   r11d,r11d
+    1e6f:	74 20                	je     0x1e91
+    1e71:	49 8b d2             	mov    rdx,r10
+    1e74:	3b 32                	cmp    esi,DWORD PTR [rdx]
+    1e76:	75 0d                	jne    0x1e85
+    1e78:	0f b7 42 06          	movzx  eax,WORD PTR [rdx+0x6]
+    1e7c:	48 3b c8             	cmp    rcx,rax
+    1e7f:	0f                   	.byte 0xf
 
-SKU=0x3000013 compared=0x0 record=0x3990 entries=14
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x27 raw=0x2700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0B raw=0x0B0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [09] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [10] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [11] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
+=== Helper 0x1118 ===
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
 
-SKU=0x10013 compared=0x0 record=0x39E0 entries=14
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x27 raw=0x2700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0B raw=0x0B0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0x08 raw=0x080003B0
-  [09] offset=0x0003B1 value=0x73 raw=0x730003B1
-  [10] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [11] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin:     формат файла pei-x86-64
 
-SKU=0x15 compared=0x0 record=0x3A30 entries=13
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0D raw=0x0D0003A9
-  [06] offset=0x0003AC value=0x28 raw=0x280003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
 
-SKU=0x1000015 compared=0x0 record=0x3A78 entries=13
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0D raw=0x0D0003A9
-  [06] offset=0x0003AC value=0x28 raw=0x280003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
+Дизассемблирование раздела .text:
 
-SKU=0x2000015 compared=0x0 record=0x3AC0 entries=13
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0D raw=0x0D0003A9
-  [06] offset=0x0003AC value=0x28 raw=0x280003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
+0000000000001118 <.text+0xe98>:
+    1118:	48 89 5c 24 18       	mov    QWORD PTR [rsp+0x18],rbx
+    111d:	48 89 54 24 10       	mov    QWORD PTR [rsp+0x10],rdx
+    1122:	55                   	push   rbp
+    1123:	56                   	push   rsi
+    1124:	57                   	push   rdi
+    1125:	41 54                	push   r12
+    1127:	41 55                	push   r13
+    1129:	41 56                	push   r14
+    112b:	41 57                	push   r15
+    112d:	48 83 ec 30          	sub    rsp,0x30
+    1131:	48 8b 05 40 17 00 00 	mov    rax,QWORD PTR [rip+0x1740]        # 0x2878
+    1138:	4c 8b e9             	mov    r13,rcx
+    113b:	48 8b 0d a6 16 00 00 	mov    rcx,QWORD PTR [rip+0x16a6]        # 0x27e8
+    1142:	48 8b f2             	mov    rsi,rdx
+    1145:	ff 50 18             	call   QWORD PTR [rax+0x18]
+    1148:	44 8b 35 99 17 00 00 	mov    r14d,DWORD PTR [rip+0x1799]        # 0x28e8
+    114f:	33 db                	xor    ebx,ebx
+    1151:	41 ff c6             	inc    r14d
+    1154:	48 89 05 95 16 00 00 	mov    QWORD PTR [rip+0x1695],rax        # 0x27f0
+    115b:	4d 3b ee             	cmp    r13,r14
+    115e:	c7 05 90 16 00 00 02 	mov    DWORD PTR [rip+0x1690],0x2        # 0x27f8
+    1165:	00 00 00 
+    1168:	49 8b d5             	mov    rdx,r13
+    116b:	48 8b f8             	mov    rdi,rax
+    116e:	0f 92 c1             	setb   cl
+    1171:	e8 e6 fb ff ff       	call   0xd5c
+    1176:	4c 8b 0d 3b 17 00 00 	mov    r9,QWORD PTR [rip+0x173b]        # 0x28b8
+    117d:	4d 3b ee             	cmp    r13,r14
+    1180:	4c 8b 1d 29 17 00 00 	mov    r11,QWORD PTR [rip+0x1729]        # 0x28b0
+    1187:	49 8b d1             	mov    rdx,r9
+    118a:	49 0f 42 d3          	cmovb  rdx,r11
+    118e:	44 8b d0             	mov    r10d,eax
+    1191:	73 09                	jae    0x119c
+    1193:	41 8b 4b 34          	mov    ecx,DWORD PTR [r11+0x34]
+    1197:	49 03 cb             	add    rcx,r11
+    119a:	eb 07                	jmp    0x11a3
+    119c:	41 8b 49 34          	mov    ecx,DWORD PTR [r9+0x34]
+    11a0:	49 03 c9             	add    rcx,r9
+    11a3:	45 8b c2             	mov    r8d,r10d
+    11a6:	41 81 e0 ff ff ef 20 	and    r8d,0x20efffff
+    11ad:	41                   	rex.B
+    11ae:	81                   	.byte 0x81
+    11af:	e2                   	.byte 0xe2
 
-SKU=0x3000015 compared=0x0 record=0x3B08 entries=13
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0D raw=0x0D0003A9
-  [06] offset=0x0003AC value=0x28 raw=0x280003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
+=== Helper 0x1548 ===
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
+objdump: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
 
-SKU=0x10015 compared=0x0 record=0x3B50 entries=14
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x78 raw=0x780003AC
-  [08] offset=0x0003B0 value=0x10 raw=0x100003B0
-  [09] offset=0x0003B1 value=0x77 raw=0x770003B1
-  [10] offset=0x0003B4 value=0x80 raw=0x800003B4
-  [11] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/406 PcdDxe/2 PE32 image section/body.bin:     формат файла pei-x86-64
 
-SKU=0x1010015 compared=0x0 record=0x3BA0 entries=14
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x78 raw=0x780003AC
-  [08] offset=0x0003B0 value=0x10 raw=0x100003B0
-  [09] offset=0x0003B1 value=0x77 raw=0x770003B1
-  [10] offset=0x0003B4 value=0x80 raw=0x800003B4
-  [11] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
 
-SKU=0x2010015 compared=0x0 record=0x3BF0 entries=14
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x78 raw=0x780003AC
-  [08] offset=0x0003B0 value=0x10 raw=0x100003B0
-  [09] offset=0x0003B1 value=0x77 raw=0x770003B1
-  [10] offset=0x0003B4 value=0x80 raw=0x800003B4
-  [11] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
+Дизассемблирование раздела .text:
 
-SKU=0x3010015 compared=0x0 record=0x3C40 entries=14
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x37 raw=0x3700039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x78 raw=0x780003AC
-  [08] offset=0x0003B0 value=0x10 raw=0x100003B0
-  [09] offset=0x0003B1 value=0x77 raw=0x770003B1
-  [10] offset=0x0003B4 value=0x80 raw=0x800003B4
-  [11] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x16 compared=0x0 record=0x3C90 entries=15
-  [00] offset=0x00039D value=0x33 raw=0x3300039D
-  [01] offset=0x0003A0 value=0xC8 raw=0xC80003A0
-  [02] offset=0x0003A1 value=0x17 raw=0x170003A1
-  [03] offset=0x0003A4 value=0x10 raw=0x100003A4
-  [04] offset=0x0003A5 value=0x01 raw=0x010003A5
-  [05] offset=0x0003A9 value=0x0A raw=0x0A0003A9
-  [06] offset=0x0003AC value=0x38 raw=0x380003AC
-  [07] offset=0x0003B0 value=0xE8 raw=0xE80003B0
-  [08] offset=0x0003B1 value=0x62 raw=0x620003B1
-  [09] offset=0x0003B4 value=0xF0 raw=0xF00003B4
-  [10] offset=0x0003B5 value=0x05 raw=0x050003B5
-  [11] offset=0x0003B8 value=0x30 raw=0x300003B8
-  [12] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [13] offset=0x0003BC value=0x38 raw=0x380003BC
-  [14] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1F compared=0x0 record=0x3CE0 entries=15
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x30 raw=0x3000039D
-  [02] offset=0x0003A0 value=0x58 raw=0x580003A0
-  [03] offset=0x0003A1 value=0x16 raw=0x160003A1
-  [04] offset=0x0003A4 value=0xF8 raw=0xF80003A4
-  [05] offset=0x0003A9 value=0x0C raw=0x0C0003A9
-  [06] offset=0x0003AC value=0x68 raw=0x680003AC
-  [07] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [08] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [09] offset=0x0003B4 value=0x60 raw=0x600003B4
-  [10] offset=0x0003B5 value=0x05 raw=0x050003B5
-  [11] offset=0x0003B8 value=0x00 raw=0x000003B8
-  [12] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [13] offset=0x0003BC value=0x68 raw=0x680003BC
-  [14] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1D compared=0x0 record=0x3D30 entries=14
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x35 raw=0x3500039D
-  [02] offset=0x0003A0 value=0x80 raw=0x800003A0
-  [03] offset=0x0003A1 value=0x18 raw=0x180003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0D raw=0x0D0003A9
-  [07] offset=0x0003AC value=0x58 raw=0x580003AC
-  [08] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [09] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [10] offset=0x0003B4 value=0x38 raw=0x380003B4
-  [11] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [12] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [13] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x19 compared=0x0 record=0x3D80 entries=14
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x24 raw=0x2400039D
-  [02] offset=0x0003A0 value=0x78 raw=0x780003A0
-  [03] offset=0x0003A1 value=0x13 raw=0x130003A1
-  [04] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [05] offset=0x0003A9 value=0x0B raw=0x0B0003A9
-  [06] offset=0x0003AC value=0x48 raw=0x480003AC
-  [07] offset=0x0003B0 value=0xF8 raw=0xF80003B0
-  [08] offset=0x0003B1 value=0x6A raw=0x6A0003B1
-  [09] offset=0x0003B4 value=0x88 raw=0x880003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x88 raw=0x880003B8
-  [12] offset=0x0003BC value=0x08 raw=0x080003BC
-  [13] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1A compared=0x0 record=0x3DD0 entries=15
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x2E raw=0x2E00039D
-  [02] offset=0x0003A0 value=0x78 raw=0x780003A0
-  [03] offset=0x0003A1 value=0x13 raw=0x130003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0C raw=0x0C0003A9
-  [07] offset=0x0003AC value=0x58 raw=0x580003AC
-  [08] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [09] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [10] offset=0x0003B4 value=0x88 raw=0x880003B4
-  [11] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [12] offset=0x0003B8 value=0xD0 raw=0xD00003B8
-  [13] offset=0x0003BC value=0x20 raw=0x200003BC
-  [14] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1B compared=0x0 record=0x3E20 entries=16
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x32 raw=0x3200039D
-  [02] offset=0x0003A0 value=0x10 raw=0x100003A0
-  [03] offset=0x0003A1 value=0x17 raw=0x170003A1
-  [04] offset=0x0003A4 value=0xE0 raw=0xE00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0C raw=0x0C0003A9
-  [07] offset=0x0003AC value=0x58 raw=0x580003AC
-  [08] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [09] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [10] offset=0x0003B4 value=0xA8 raw=0xA80003B4
-  [11] offset=0x0003B5 value=0x05 raw=0x050003B5
-  [12] offset=0x0003B8 value=0x18 raw=0x180003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0x80 raw=0x800003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1C compared=0x0 record=0x3E78 entries=9
-  [00] offset=0x00039D value=0x25 raw=0x2500039D
-  [01] offset=0x0003A0 value=0xA0 raw=0xA00003A0
-  [02] offset=0x0003A1 value=0x15 raw=0x150003A1
-  [03] offset=0x0003A4 value=0xE0 raw=0xE00003A4
-  [04] offset=0x0003B4 value=0x18 raw=0x180003B4
-  [05] offset=0x0003B5 value=0x05 raw=0x050003B5
-  [06] offset=0x0003B8 value=0xE8 raw=0xE80003B8
-  [07] offset=0x0003BC value=0x50 raw=0x500003BC
-  [08] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x12 compared=0x0 record=0x3EB0 entries=12
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x29 raw=0x2900039D
-  [02] offset=0x0003A0 value=0x30 raw=0x300003A0
-  [03] offset=0x0003A1 value=0x14 raw=0x140003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003B0 value=0xE0 raw=0xE00003B0
-  [06] offset=0x0003B1 value=0x5E raw=0x5E0003B1
-  [07] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [08] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [09] offset=0x0003B8 value=0xA0 raw=0xA00003B8
-  [10] offset=0x0003BC value=0x20 raw=0x200003BC
-  [11] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x14 compared=0x0 record=0x3EF8 entries=9
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x2B raw=0x2B00039D
-  [02] offset=0x0003A0 value=0xC0 raw=0xC00003A0
-  [03] offset=0x0003A1 value=0x12 raw=0x120003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [06] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [07] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [08] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x1 compared=0x0 record=0x3F30 entries=16
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x39 raw=0x3900039D
-  [02] offset=0x0003A0 value=0x38 raw=0x380003A0
-  [03] offset=0x0003A1 value=0x19 raw=0x190003A1
-  [04] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x09 raw=0x090003A9
-  [07] offset=0x0003AC value=0x18 raw=0x180003AC
-  [08] offset=0x0003B0 value=0xC0 raw=0xC00003B0
-  [09] offset=0x0003B1 value=0x4E raw=0x4E0003B1
-  [10] offset=0x0003B4 value=0xC8 raw=0xC80003B4
-  [11] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [12] offset=0x0003B8 value=0x48 raw=0x480003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0x98 raw=0x980003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x2 compared=0x0 record=0x3F88 entries=14
-  [00] offset=0x00039D value=0x3A raw=0x3A00039D
-  [01] offset=0x0003A0 value=0x38 raw=0x380003A0
-  [02] offset=0x0003A1 value=0x19 raw=0x190003A1
-  [03] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [04] offset=0x0003A9 value=0x09 raw=0x090003A9
-  [05] offset=0x0003AC value=0x28 raw=0x280003AC
-  [06] offset=0x0003B0 value=0xC8 raw=0xC80003B0
-  [07] offset=0x0003B1 value=0x52 raw=0x520003B1
-  [08] offset=0x0003B4 value=0xC8 raw=0xC80003B4
-  [09] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [10] offset=0x0003B8 value=0x48 raw=0x480003B8
-  [11] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [12] offset=0x0003BC value=0x98 raw=0x980003BC
-  [13] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x3 compared=0x0 record=0x3FD8 entries=15
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x3C raw=0x3C00039D
-  [02] offset=0x0003A0 value=0xF0 raw=0xF00003A0
-  [03] offset=0x0003A1 value=0x19 raw=0x190003A1
-  [04] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [05] offset=0x0003A9 value=0x09 raw=0x090003A9
-  [06] offset=0x0003AC value=0x28 raw=0x280003AC
-  [07] offset=0x0003B0 value=0xD0 raw=0xD00003B0
-  [08] offset=0x0003B1 value=0x56 raw=0x560003B1
-  [09] offset=0x0003B4 value=0xC8 raw=0xC80003B4
-  [10] offset=0x0003B5 value=0x06 raw=0x060003B5
-  [11] offset=0x0003B8 value=0x48 raw=0x480003B8
-  [12] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [13] offset=0x0003BC value=0x98 raw=0x980003BC
-  [14] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x4 compared=0x0 record=0x4028 entries=14
-  [00] offset=0x00039D value=0x3A raw=0x3A00039D
-  [01] offset=0x0003A0 value=0x38 raw=0x380003A0
-  [02] offset=0x0003A1 value=0x19 raw=0x190003A1
-  [03] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [04] offset=0x0003A9 value=0x09 raw=0x090003A9
-  [05] offset=0x0003AC value=0x28 raw=0x280003AC
-  [06] offset=0x0003B0 value=0xC8 raw=0xC80003B0
-  [07] offset=0x0003B1 value=0x52 raw=0x520003B1
-  [08] offset=0x0003B4 value=0x10 raw=0x100003B4
-  [09] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [10] offset=0x0003B8 value=0x48 raw=0x480003B8
-  [11] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [12] offset=0x0003BC value=0x98 raw=0x980003BC
-  [13] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x20004 compared=0x0 record=0x4078 entries=14
-  [00] offset=0x00039D value=0x3A raw=0x3A00039D
-  [01] offset=0x0003A0 value=0x38 raw=0x380003A0
-  [02] offset=0x0003A1 value=0x19 raw=0x190003A1
-  [03] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [04] offset=0x0003A9 value=0x09 raw=0x090003A9
-  [05] offset=0x0003AC value=0x28 raw=0x280003AC
-  [06] offset=0x0003B0 value=0xD0 raw=0xD00003B0
-  [07] offset=0x0003B1 value=0x56 raw=0x560003B1
-  [08] offset=0x0003B4 value=0x10 raw=0x100003B4
-  [09] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [10] offset=0x0003B8 value=0x48 raw=0x480003B8
-  [11] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [12] offset=0x0003BC value=0x98 raw=0x980003BC
-  [13] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0xF compared=0x0 record=0x40C8 entries=16
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x3E raw=0x3E00039D
-  [02] offset=0x0003A0 value=0xA8 raw=0xA80003A0
-  [03] offset=0x0003A1 value=0x1A raw=0x1A0003A1
-  [04] offset=0x0003A4 value=0xC8 raw=0xC80003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x0A raw=0x0A0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0xD0 raw=0xD00003B0
-  [09] offset=0x0003B1 value=0x56 raw=0x560003B1
-  [10] offset=0x0003B4 value=0x58 raw=0x580003B4
-  [11] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [12] offset=0x0003B8 value=0x60 raw=0x600003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0x20 raw=0x200003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0xA compared=0x0 record=0x42D0 entries=16
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x40 raw=0x4000039D
-  [02] offset=0x0003A0 value=0x60 raw=0x600003A0
-  [03] offset=0x0003A1 value=0x1B raw=0x1B0003A1
-  [04] offset=0x0003A4 value=0x28 raw=0x280003A4
-  [05] offset=0x0003A5 value=0x01 raw=0x010003A5
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [09] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [10] offset=0x0003B4 value=0xE8 raw=0xE80003B4
-  [11] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [12] offset=0x0003B8 value=0x78 raw=0x780003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0xB0 raw=0xB00003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1000A compared=0x0 record=0x4328 entries=16
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x40 raw=0x4000039D
-  [02] offset=0x0003A0 value=0x60 raw=0x600003A0
-  [03] offset=0x0003A1 value=0x1B raw=0x1B0003A1
-  [04] offset=0x0003A4 value=0x28 raw=0x280003A4
-  [05] offset=0x0003A5 value=0x01 raw=0x010003A5
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [09] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [10] offset=0x0003B4 value=0xE8 raw=0xE80003B4
-  [11] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [12] offset=0x0003B8 value=0x78 raw=0x780003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0xB0 raw=0xB00003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0xB compared=0x0 record=0x4380 entries=16
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x43 raw=0x4300039D
-  [02] offset=0x0003A0 value=0x60 raw=0x600003A0
-  [03] offset=0x0003A1 value=0x1B raw=0x1B0003A1
-  [04] offset=0x0003A4 value=0x28 raw=0x280003A4
-  [05] offset=0x0003A5 value=0x01 raw=0x010003A5
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [09] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [10] offset=0x0003B4 value=0xE8 raw=0xE80003B4
-  [11] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [12] offset=0x0003B8 value=0x78 raw=0x780003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0xB0 raw=0xB00003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1000B compared=0x0 record=0x43D8 entries=16
-  [00] offset=0x00039C value=0xB8 raw=0xB800039C
-  [01] offset=0x00039D value=0x43 raw=0x4300039D
-  [02] offset=0x0003A0 value=0x60 raw=0x600003A0
-  [03] offset=0x0003A1 value=0x1B raw=0x1B0003A1
-  [04] offset=0x0003A4 value=0x28 raw=0x280003A4
-  [05] offset=0x0003A5 value=0x01 raw=0x010003A5
-  [06] offset=0x0003A9 value=0x0E raw=0x0E0003A9
-  [07] offset=0x0003AC value=0x28 raw=0x280003AC
-  [08] offset=0x0003B0 value=0x00 raw=0x000003B0
-  [09] offset=0x0003B1 value=0x6F raw=0x6F0003B1
-  [10] offset=0x0003B4 value=0xE8 raw=0xE80003B4
-  [11] offset=0x0003B5 value=0x07 raw=0x070003B5
-  [12] offset=0x0003B8 value=0x78 raw=0x780003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0xB0 raw=0xB00003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0xC compared=0x0 record=0x4430 entries=14
-  [00] offset=0x00039D value=0x41 raw=0x4100039D
-  [01] offset=0x0003A0 value=0x18 raw=0x180003A0
-  [02] offset=0x0003A1 value=0x1C raw=0x1C0003A1
-  [03] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [04] offset=0x0003A9 value=0x0F raw=0x0F0003A9
-  [05] offset=0x0003AC value=0x88 raw=0x880003AC
-  [06] offset=0x0003B0 value=0x18 raw=0x180003B0
-  [07] offset=0x0003B1 value=0x7B raw=0x7B0003B1
-  [08] offset=0x0003B4 value=0x30 raw=0x300003B4
-  [09] offset=0x0003B5 value=0x08 raw=0x080003B5
-  [10] offset=0x0003B8 value=0x90 raw=0x900003B8
-  [11] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [12] offset=0x0003BC value=0xC8 raw=0xC80003BC
-  [13] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0xE compared=0x0 record=0x4480 entries=16
-  [00] offset=0x00039C value=0x78 raw=0x7800039C
-  [01] offset=0x00039D value=0x45 raw=0x4500039D
-  [02] offset=0x0003A0 value=0xD0 raw=0xD00003A0
-  [03] offset=0x0003A1 value=0x1C raw=0x1C0003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A8 value=0x40 raw=0x400003A8
-  [06] offset=0x0003A9 value=0x10 raw=0x100003A9
-  [07] offset=0x0003AC value=0x38 raw=0x380003AC
-  [08] offset=0x0003B0 value=0xD8 raw=0xD80003B0
-  [09] offset=0x0003B1 value=0x5A raw=0x5A0003B1
-  [10] offset=0x0003B4 value=0x78 raw=0x780003B4
-  [11] offset=0x0003B5 value=0x08 raw=0x080003B5
-  [12] offset=0x0003B8 value=0xA8 raw=0xA80003B8
-  [13] offset=0x0003B9 value=0x02 raw=0x020003B9
-  [14] offset=0x0003BC value=0xE0 raw=0xE00003BC
-  [15] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x5 compared=0x0 record=0x44D8 entries=13
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x47 raw=0x4700039D
-  [02] offset=0x0003A0 value=0x88 raw=0x880003A0
-  [03] offset=0x0003A1 value=0x1D raw=0x1D0003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0F raw=0x0F0003A9
-  [06] offset=0x0003AC value=0x68 raw=0x680003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x40005 compared=0x0 record=0x4520 entries=13
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x47 raw=0x4700039D
-  [02] offset=0x0003A0 value=0x88 raw=0x880003A0
-  [03] offset=0x0003A1 value=0x1D raw=0x1D0003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0F raw=0x0F0003A9
-  [06] offset=0x0003AC value=0x68 raw=0x680003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x1000005 compared=0x0 record=0x4568 entries=13
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x47 raw=0x4700039D
-  [02] offset=0x0003A0 value=0x88 raw=0x880003A0
-  [03] offset=0x0003A1 value=0x1D raw=0x1D0003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0F raw=0x0F0003A9
-  [06] offset=0x0003AC value=0x68 raw=0x680003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x2000005 compared=0x0 record=0x45B0 entries=13
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x47 raw=0x4700039D
-  [02] offset=0x0003A0 value=0x88 raw=0x880003A0
-  [03] offset=0x0003A1 value=0x1D raw=0x1D0003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0F raw=0x0F0003A9
-  [06] offset=0x0003AC value=0x68 raw=0x680003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x3000005 compared=0x0 record=0x45F8 entries=13
-  [00] offset=0x00039C value=0x38 raw=0x3800039C
-  [01] offset=0x00039D value=0x47 raw=0x4700039D
-  [02] offset=0x0003A0 value=0x88 raw=0x880003A0
-  [03] offset=0x0003A1 value=0x1D raw=0x1D0003A1
-  [04] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [05] offset=0x0003A9 value=0x0F raw=0x0F0003A9
-  [06] offset=0x0003AC value=0x68 raw=0x680003AC
-  [07] offset=0x0003B0 value=0xF0 raw=0xF00003B0
-  [08] offset=0x0003B1 value=0x66 raw=0x660003B1
-  [09] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [10] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [11] offset=0x0003B8 value=0x70 raw=0x700003B8
-  [12] offset=0x0003BC value=0xF0 raw=0xF00003BC
-
-SKU=0x17 compared=0x0 record=0x4640 entries=11
-  [00] offset=0x00039D value=0x48 raw=0x4800039D
-  [01] offset=0x0003A0 value=0x40 raw=0x400003A0
-  [02] offset=0x0003A1 value=0x1E raw=0x1E0003A1
-  [03] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [04] offset=0x0003B0 value=0xE0 raw=0xE00003B0
-  [05] offset=0x0003B1 value=0x5E raw=0x5E0003B1
-  [06] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [07] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [08] offset=0x0003B8 value=0xA0 raw=0xA00003B8
-  [09] offset=0x0003BC value=0x20 raw=0x200003BC
-  [10] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x40017 compared=0x0 record=0x4680 entries=11
-  [00] offset=0x00039D value=0x48 raw=0x4800039D
-  [01] offset=0x0003A0 value=0x40 raw=0x400003A0
-  [02] offset=0x0003A1 value=0x1E raw=0x1E0003A1
-  [03] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [04] offset=0x0003B0 value=0xE0 raw=0xE00003B0
-  [05] offset=0x0003B1 value=0x5E raw=0x5E0003B1
-  [06] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [07] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [08] offset=0x0003B8 value=0xA0 raw=0xA00003B8
-  [09] offset=0x0003BC value=0x20 raw=0x200003BC
-  [10] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x1000017 compared=0x0 record=0x46C0 entries=11
-  [00] offset=0x00039D value=0x48 raw=0x4800039D
-  [01] offset=0x0003A0 value=0x40 raw=0x400003A0
-  [02] offset=0x0003A1 value=0x1E raw=0x1E0003A1
-  [03] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [04] offset=0x0003B0 value=0xE0 raw=0xE00003B0
-  [05] offset=0x0003B1 value=0x5E raw=0x5E0003B1
-  [06] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [07] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [08] offset=0x0003B8 value=0xA0 raw=0xA00003B8
-  [09] offset=0x0003BC value=0x20 raw=0x200003BC
-  [10] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x2000017 compared=0x0 record=0x4700 entries=11
-  [00] offset=0x00039D value=0x48 raw=0x4800039D
-  [01] offset=0x0003A0 value=0x40 raw=0x400003A0
-  [02] offset=0x0003A1 value=0x1E raw=0x1E0003A1
-  [03] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [04] offset=0x0003B0 value=0xE0 raw=0xE00003B0
-  [05] offset=0x0003B1 value=0x5E raw=0x5E0003B1
-  [06] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [07] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [08] offset=0x0003B8 value=0xA0 raw=0xA00003B8
-  [09] offset=0x0003BC value=0x20 raw=0x200003BC
-  [10] offset=0x0003BD value=0x03 raw=0x030003BD
-
-SKU=0x3000017 compared=0x0 record=0x4740 entries=11
-  [00] offset=0x00039D value=0x48 raw=0x4800039D
-  [01] offset=0x0003A0 value=0x40 raw=0x400003A0
-  [02] offset=0x0003A1 value=0x1E raw=0x1E0003A1
-  [03] offset=0x0003A4 value=0xB0 raw=0xB00003A4
-  [04] offset=0x0003B0 value=0xE0 raw=0xE00003B0
-  [05] offset=0x0003B1 value=0x5E raw=0x5E0003B1
-  [06] offset=0x0003B4 value=0x40 raw=0x400003B4
-  [07] offset=0x0003B5 value=0x04 raw=0x040003B5
-  [08] offset=0x0003B8 value=0xA0 raw=0xA00003B8
-  [09] offset=0x0003BC value=0x20 raw=0x200003BC
-  [10] offset=0x0003BD value=0x03 raw=0x030003BD
+0000000000001548 <.text+0x12c8>:
+    1548:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+    154d:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
+    1552:	57                   	push   rdi
+    1553:	48 83 ec 30          	sub    rsp,0x30
+    1557:	e8 14 0f 00 00       	call   0x2470
+    155c:	48 8b c8             	mov    rcx,rax
+    155f:	e8 4c 0f 00 00       	call   0x24b0
+    1564:	48 8b 05 e5 12 00 00 	mov    rax,QWORD PTR [rip+0x12e5]        # 0x2850
+    156b:	48 89 05 46 13 00 00 	mov    QWORD PTR [rip+0x1346],rax        # 0x28b8
+    1572:	8b 48 24             	mov    ecx,DWORD PTR [rax+0x24]
+    1575:	03 48 14             	add    ecx,DWORD PTR [rax+0x14]
+    1578:	e8 6b 0d 00 00       	call   0x22e8
+    157d:	48 8b 15 34 13 00 00 	mov    rdx,QWORD PTR [rip+0x1334]        # 0x28b8
+    1584:	33 f6                	xor    esi,esi
+    1586:	48 8b f8             	mov    rdi,rax
+    1589:	44 8b 42 14          	mov    r8d,DWORD PTR [rdx+0x14]
+    158d:	4d 85 c0             	test   r8,r8
+    1590:	74 0d                	je     0x159f
+    1592:	48 3b c2             	cmp    rax,rdx
+    1595:	74 08                	je     0x159f
+    1597:	48 8b c8             	mov    rcx,rax
+    159a:	e8 e1 ec ff ff       	call   0x280
+    159f:	48 8d 0d 6a 10 00 00 	lea    rcx,[rip+0x106a]        # 0x2610
+    15a6:	48 89 3d 0b 13 00 00 	mov    QWORD PTR [rip+0x130b],rdi        # 0x28b8
+    15ad:	e8 72 0e 00 00       	call   0x2424
+    15b2:	48 85 c0             	test   rax,rax
+    15b5:	0f 84 8b 00 00 00    	je     0x1646
+    15bb:	0f b7 48 02          	movzx  ecx,WORD PTR [rax+0x2]
+    15bf:	48 8d 58 18          	lea    rbx,[rax+0x18]
+    15c3:	48 8b 15 4e 10 00 00 	mov    rdx,QWORD PTR [rip+0x104e]        # 0x2618
+    15ca:	41 b9 ff ff 00 00    	mov    r9d,0xffff
+    15d0:	4c 8b 05 39 10 00 00 	mov    r8,QWORD PTR [rip+0x1039]        # 0x2610
+    15d7:	eb 0a                	jmp    0x15e3
+    15d9:	66 83 f8 04          	cmp    ax,0x4
+    15dd:	74 13                	je     0x15f2
+    15df:	0f b7 41 02          	movzx  eax,WORD PTR [rcx+0x2]
+    15e3:	48 03 c8             	add    rcx,rax
+    15e6:	0f b7 01             	movzx  eax,WORD PTR [rcx]
+    15e9:	66 41 3b c1          	cmp    ax,r9w
+    15ed:	75 ea                	jne    0x15d9
+    15ef:	48 8b ce             	mov    rcx,rsi
+    15f2:	48 85 c9             	test   rcx,rcx
+    15f5:	74 2e                	je     0x1625
+    15f7:	4c 3b 41 08          	cmp    r8,QWORD PTR [rcx+0x8]
+    15fb:	75 e2                	jne    0x15df
+    15fd:	48 3b 51 10          	cmp    rdx,QWORD PTR [rcx+0x10]
+    1601:	75 dc                	jne    0x15df
+    1603:	48 85 c9             	test   rcx,rcx
+    1606:	74 1d                	je     0x1625
+    1608:	48 8d 41 18          	lea    rax,[rcx+0x18]
+    160c:	48 89 05 55 12 00 00 	mov    QWORD PTR [rip+0x1255],rax        # 0x2868
+    1613:	0f b7 41 02          	movzx  eax,WORD PTR [rcx+0x2]
+    1617:	66 83 e8 18          	sub    ax,0x18
+    161b:	0f b7 c0             	movzx  eax,ax
+    161e:	48 89 05 3b 12 00 00 	mov    QWORD PTR [rip+0x123b],rax        # 0x2860

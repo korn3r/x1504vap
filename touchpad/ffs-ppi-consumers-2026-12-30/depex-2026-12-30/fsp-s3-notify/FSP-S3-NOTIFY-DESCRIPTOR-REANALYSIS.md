@@ -1,3 +1,5 @@
+> **SUPERSEDED / CORRECTED:** The GUID decoding and descriptor-to-GUID mapping in this document are incorrect. The descriptor pointer table was re-evaluated against raw `.data` bytes. See `FSP-S3-NOTIFY-DESCRIPTOR-REANALYSIS-v2.md`; use only the v2 GUID list and call mapping.
+
 # FspS3Notify Descriptor Reanalysis
 
 Date: 2026-12-30

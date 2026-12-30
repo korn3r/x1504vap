@@ -169,3 +169,29 @@ EDK II's DXE PCD service distinguishes two PCD Database GUID HOBs: the first is 
 ### Evidence correction
 
 The source is no longer merely an unknown arbitrary buffer: static code retrieves an `EFI_SECTION_RAW` section through PEI FFS services and copies it into a GUID HOB. The exact metadata value at `[EDI+0x20]`, runtime service success, and whether this is the second HOB remain to be confirmed.
+
+
+## Confirmed two-HOB distinction from the caller data flow
+
+A further trace of caller `0x407–0x475` resolves the key ambiguity in the preceding section.
+
+- At `0x407`, helper `0x1327` returns the payload pointer of an already-existing PCD Database GUID HOB; this is stored in EDI.
+- At `0x40F–0x415`, code reads DWORDs at payload offsets `+0x18` and `+0x1C` and tests their OR. These are the low/high halves of the database header's `SystemSkuId` UINT64 field (header offset `0x18`).
+- At `0x460`, ESI is loaded from `[EDI+0x20]`. Since EDI is the existing HOB payload, this is the PCD database header's `LengthForAllSkus`, not a field in an unrelated file-info structure.
+- The decoded Raw database header gives `LengthForAllSkus = 0x4780`, matching the independently measured Raw section size `0x4780`.
+- ESI is passed to `0x1557` as the new HOB payload length and to `0x164F` as the copy length. The source pointer is returned by PEI FFS `FfsFindSectionData(EFI_SECTION_RAW=0x19, PcdPeim FileHandle, &SectionData)`.
+
+Therefore the static path is:
+1. Locate the existing first PCD Database GUID HOB (runtime/PEI database).
+2. Read its `LengthForAllSkus` field.
+3. Find the PcdPeim FFS file in a firmware volume and retrieve its RAW section.
+4. Create another HOB with the same PCD Database GUID and payload size `LengthForAllSkus`.
+5. Copy exactly `LengthForAllSkus` bytes from the RAW section into that second HOB.
+
+This matches upstream EDK II DXE PCD behavior, which treats the first PCD Database GUID HOB as `PeiDatabase` and the next instance as the full PEI database binary (`mPeiPcdDbBinary`). The upstream PEI SKU setter also reopens the PcdPeim FFS RAW section and applies SKU delta records to the active database. References: upstream PCD implementation and PCD specification. This strongly identifies the second HOB as the full-raw database copy used for SKU-delta support.
+
+### Consequence for uninitialized PCD values
+
+The six local-token offsets `0x3660`, `0x38FB`, `0x38FC`, `0x390D`, `0x390E`, and `0x3922` lie beyond the default runtime database `Length=0x3578), but within `LengthForAllSkus=0x4780`. In the first HOB they are in the uninitialized runtime tail, not the SKU-delta bytes. In the second HOB, those same offsets refer to the raw binary's SKU-delta region and must not be interpreted as runtime PCD values.
+
+The upstream EDK II PEI database builder allocates a zeroed HOB of `Length + UninitDataBaseSize` and copies only `Length` initialized bytes. This supports zero initial values in the first HOB's uninitialized tail, provided ASUS's PcdPeim follows the corresponding builder path. The current disassembly evidence has established the second-HOB copy path; the first-HOB allocation/zeroing path should still be checked in ASUS's own code before upgrading this to fully confirmed firmware-specific initialization.

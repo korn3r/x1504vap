@@ -90,11 +90,13 @@ Observed behavior:
 2. It tests descriptor flags for bit `0x10`, the PPI descriptor type flag.
 3. It stores the descriptor pointer itself in the PEI Core PPI descriptor array at `[array + index*4]`.
 4. It advances to the next descriptor in 12-byte increments unless the current descriptor's high-bit termination flag is set.
-5. The code in this installation path does **not** load or test `[EBX+8]`, the descriptor's PPI interface field.
+5. The installer does **not** validate or reject `[EBX+8]`, the descriptor's PPI interface field. The PPI-notification helper reached after insertion can read the installed descriptor's `Ppi` field and pass it as the interface argument to a matching registered notification callback; it does not test that value for NULL before invoking the callback.
 
 For D570, the descriptor flags are `0x80000010`; therefore the PPI type bit is set and the terminate-list bit is set. Its NULL interface field does not violate any validation performed by this installer.
 
 The implementation does not copy an interface pointer into a separate object: it retains the descriptor pointer. The GUID and interface fields remain in the original descriptor.
+
+After insertion, InstallPpi calls the notification-dispatch helper at `0xFFB3425F` for PPI notifications. That helper compares registered notification GUIDs against the installed descriptor GUID. On a match, it passes the installed descriptor's `[+8]` interface field to the notification callback at the notification descriptor's `[+8]` field. There is no NULL check before this callback invocation. Thus NULL does not prevent installation or GUID matching, but a separately registered NotifyPpi callback for D570 would receive a NULL interface and would need to tolerate it.
 
 ## 4. LocatePpi behavior for a NULL interface
 

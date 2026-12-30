@@ -2330,3 +2330,28 @@ Static data flow remains:
 - The separate `81BAF3C9-...` record still supplies bit 0 of its byte +`0x20) to HOB payload +`0x7E4`.
 
 Evidence: exact user-run hash and PE32 RVA-to-raw mapping output; static lookup/copy callsites in `SiInitFsp` disassembly. Runtime lookup success remains unknown.
+
+
+### Follow-up: `FspInit` contains and updates the bulk-record GUID
+
+The full-tree exact-byte scan found `9749A5FB-9130-44F0-8F61-DBFF8EF2CAC7` in an independent `FspInit` PE32 image:
+- SHA-256 `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- Path in the extraction: `20 -- FV_FSP_S_BACKUP.dump/.../FspInit/1 Compressed section/0 PE32 image section/body.bin`.
+- Raw offset `0x4860`; exact EFI GUID bytes `FB A5 49 97 30 91 F0 44 8F 61 DB FF 8E F2 CA C7`.
+- The same scan found the GUID in the `SiInitFsp` PE32 at raw/RVA `0x37340`, as expected. Other hits in FV/container copies are nested copies of the `PlatformInitPostMem` image and should not be counted as independent producers.
+
+Static code in `FspInit`:
+- Generic collection lookup helper at `0xF5E` has the same variable-record traversal shape as the C133 lookup helper: count WORD at collection +`0x1E`; collection length WORD at +`0x02`; entries start at +`0x24`; compare requested GUID against entry +`0x08`; advance by entry WORD size at +`0x02`; return matching entry pointer or `0x8000000E`.
+- Function `0x35B9` receives the collection pointer in ECX and an input structure pointer in EDX. It calls `0xF5E` for several GUIDs, including `0x4860` (the `9749A5FB-...` record), then populates fields in the matched record from the input structure.
+- The caller at `0x703` obtains a collection pointer through helper `0xDAC` using GUID/data at `0x4820`, then calls several record-update routines with that collection and the same input pointer. The `0x35B9` update is one of those calls (callsite `0x775`).
+- At the `0x4860` lookup in `0x35B9`, the matched record is populated with scalar fields (for example +`0x1C`, +`0x1E`, +`0x20`, +`0x22`, +`0x24`, +`0x27`, +`0x28`, +`0x2C`, +`0x30`, +`0x34`, +`0x38`, +`0x3C`, +`0x40`, +`0x44`, +`0x4C`, +`0x50`). This confirms it is a record updater/consumer, not an insertion routine.
+- No insertion of a new `9749A5FB-...` record is demonstrated in this `FspInit` code. The upstream creator of the collection/record remains unresolved.
+
+Implication for the SiInitFsp copy:
+- The record GUID requested by `SiInitFsp` at RVA `0x37340` is the same GUID that `FspInit` looks up and updates.
+- This provides a concrete cross-module record identity and a plausible data-population path, but does not yet prove that the exact same collection instance reaches both modules, that `FspInit` runs before `SiInitFsp`, or that the later `0x7C0)-byte copy reads the fields written by `FspInit`.
+- Static image evidence only; runtime protocol/collection handoff and execution order remain unverified.
+
+Evidence paths:
+- `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm` (`FspInit`).
+- `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm` (`SiInitFsp`).

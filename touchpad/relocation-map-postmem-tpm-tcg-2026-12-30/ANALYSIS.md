@@ -988,3 +988,41 @@ python3 touchpad/tools/scan-dynamicex-pcd-writers.py \
   --output touchpad/dynamicex-pcd-indirect-calls-all.jsonl
 ```
 The command also prints `scanned_disassemblies`, `indirect_calls_seen`, `emitted`, and a per-slot count to stderr. Upload both the JSONL and that summary line. Review must then classify actual PCD interface acquisition and method slots rather than assuming offsets from the earlier incomplete heuristic.
+
+### Broad indirect-call inventory and PCD PPI slot correction (2026-12-31)
+
+The corrected --all-calls scan completed against /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects.
+
+Input uploaded as touchpad/dynamicex-pcd-indirect-calls-all.jsonl:
+- 6,248 records from 544 disassemblies.
+- 150 unique object SHA-256 values.
+- The scanner reports indirect calls through aligned register-relative slots; it does not identify the interface type by itself.
+- No call context in this inventory contains literal 0x30005 or the textual MdeModulePkg token-space GUID A1AFF049... . This is only a windowed literal-search negative; arguments may be indirect.
+
+Important correction: for the 32-bit EDK II EFI_PEI_PCD_PPI layout, method offsets are:
+- +0x00 SetSku.
+- +0x04..+0x1C Get8/Get16/Get32/Get64/GetPtr/GetBool/GetSize.
+- +0x20..+0x38 Get8Ex/Get16Ex/Get32Ex/Get64Ex/GetPtrEx/GetBoolEx/GetSizeEx.
+- +0x3C..+0x50 Set8/Set16/Set32/Set64/SetPtr/SetBool.
+- +0x54..+0x68 Set8Ex/Set16Ex/Set32Ex/Set64Ex/SetPtrEx/SetBoolEx.
+
+Therefore +0x2C is Get64Ex, not SetPtr; +0x4C is SetPtr; +0x64 is SetPtrEx. Earlier discussion treating +0x2C as a SetPtr-like slot was incorrect. The raw inventory must still prove that the called interface pointer is an EFI_PEI_PCD_PPI.
+
+Strongest SetPtrEx-shaped candidate cluster:
+- Exactly 16 calls through +0x64 occur in two object hashes: 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242 and a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3.
+- Both metadata records identify the same logical SiInitPreMemFsp TE image in FV_FSP_M_BACKUP and FV_FSP_M. These are duplicate FV copies, not independent writers.
+- Eight unique call sites in the image (16 inventory records duplicated across the two copies) at disassembly lines 64877, 160241, 161619, 162070, 174769, 176241, 176249, and 178804.
+- Examples: 0xFF81A26D calls [esi+0x64] after setting up a 0x20-sized buffer; 0xFF861656 does likewise; 0xFF86C409 follows a 0x120 size and buffer setup; 0xFF86D56F and 0xFF86D581 use size 4 and stack buffers.
+- These are consistent with pointer-sized DynamicEx setter calls by slot, but PPI identity, GUID argument, token argument, and relation to token 0x30005 remain unproven. Register arguments and calling convention must be reconstructed.
+
+Other slot counts:
+- +0x4C SetPtr-shaped: 179 calls / 84 objects.
+- +0x54 Set8Ex-shaped: 152 / 13.
+- +0x58 Set16Ex-shaped: 137 / 37.
+- +0x5C Set32Ex-shaped: 664 / 8.
+- +0x60 Set64Ex-shaped: 60 / 2.
+- +0x64 SetPtrEx-shaped: 16 / 2 (both copies of SiInitPreMemFsp).
+
+Next: trace the PPI pointer used at the eight unique SiInitPreMemFsp +0x64 call sites back to LocatePpi/GetPpi acquisition and confirm the interface GUID. Reconstruct each call's full arguments and identify whether any token-space GUID is MdeModulePkg and whether token is 0x30005. Separately filter the 179 +0x4C calls only after confirming PCD PPI provenance.
+
+Reference for the EDK II PCD PPI method order: MdePkg/Include/Ppi/PiPcd.h; see https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h.html and https://bsdio.com/edk2/docs/master/_ppi_2_pi_pcd_8h_source.html.

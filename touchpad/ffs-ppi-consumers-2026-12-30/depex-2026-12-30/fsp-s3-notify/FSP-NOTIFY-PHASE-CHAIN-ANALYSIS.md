@@ -112,11 +112,11 @@ END
 
 Therefore dispatch requires all three PPIs:
 
-1. `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` — provider/semantic identity not yet established.
+1. `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` — `EFI_DXE_IPL_PPI_GUID`; static publisher DxeIpl in FV_BB. See `provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
 2. `01F34D25-4DE2-23AD-3FF3-36353FF323F1` — `EFI_PEI_PCD_PPI_GUID`.
-3. `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` — published by `PlatformInitPostMem`; its InstallPpi descriptor is documented in `touchpad/setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md`.
+3. `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` — published by `PlatformInitPostMem` using a runtime-allocated descriptor with a NULL interface pointer. Detailed call path: `../fsp-notify-phase-depex/provider-scan/D570-PLATFORMINITPOSTMEM-PPI-PUBLICATION.md`.
 
-The first GUID also appears as the LocatePpi target in the EntryPoint's zero-byte branch. This is consistent with the DEPEX guaranteeing that PPI is available before dispatch. Its publisher remains unknown.
+The first GUID also appears as the LocatePpi target in the EntryPoint's zero-byte branch. DxeIpl statically publishes this architectural PPI before the PEI Foundation's DXE IPL handoff.
 
 **Confirmed (static):** FspNotifyPhasePeim's DEPEX is the three-way AND above; neither main nor backup DEPEX contains GUID-B `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88`.
 
@@ -147,3 +147,10 @@ This resolves the provider identity statically; it does not prove runtime dispat
 ### Gate correction: do not connect WaitForNotify to FspS3Notify without further evidence
 
 The authoritative FspS3Notify reanalysis (`FSP-S3-NOTIFY-DESCRIPTOR-REANALYSIS-v2.md`) shows its entrypoint requires `[0xFED00148 + 0x15] == 1` and BootMode `0x11`. FspNotifyPhasePeim's ReInstallPpi/WaitForNotify branch is reached when the same byte is zero. These conditions appear mutually exclusive. Therefore the End-of-PEI PPI installed by FspNotifyPhasePeim RVA `0x3BA` must not be treated as the End-of-PEI event source for FspS3Notify's S3 callback. The publisher for the FspS3Notify S3 path remains unknown.
+
+
+## D570 publisher reanalysis (2026-12-30)
+
+The D570 descriptor is dynamically allocated, not a static descriptor. `PlatformInitPostMem` allocates 12 bytes through PEI AllocatePool, writes flags `0x80000010`, GUID pointer RVA `0x135D0`, and PPI interface pointer `NULL`, then calls the InstallPpi wrapper at RVA `0x62E`. This occurs after the main initialization routine at RVA `0x3836`; allocation failure skips the call, and the InstallPpi status is ignored. The GUID's intended symbolic name is still unknown. The NULL interface plus DEPEX-only dependency is consistent with a presence/dispatch marker, but that semantic remains an inference.
+
+Detailed evidence: `../fsp-notify-phase-depex/provider-scan/D570-PLATFORMINITPOSTMEM-PPI-PUBLICATION.md`.

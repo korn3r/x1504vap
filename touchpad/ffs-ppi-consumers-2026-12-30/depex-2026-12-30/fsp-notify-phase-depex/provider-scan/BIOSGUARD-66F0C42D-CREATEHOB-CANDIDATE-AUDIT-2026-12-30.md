@@ -1883,3 +1883,15 @@ Source image:
 - **Observed:** no direct in-image write to global `0x8578` appears in the disassembly xrefs.
 - **Unknown:** the origin/value/meaning of `0x8578`, and the hardware semantics of the MMIO window.
 - **Runtime caveat:** the code path is statically present; this does not prove that the IO Trap callback was registered, fired, or completed on the user's machine.
+
+
+### Follow-up: static bytes around global 0x8578 (2026-12-30)
+
+The user inspected `SaLateInitSmm` raw `.data` at offset `0x7360`, corresponding to RVA `0x8560`, for 0x40 bytes (`0x8560..0x859F`). The entire range is zero, including DWORD at RVA `0x8578` (raw offset `0x7378`).
+
+- **Confirmed (static image):** initial DWORD at `0x8578` is `0x00000000`.
+- **Confirmed (code):** callback state 3 reads this DWORD and writes it to translated MMIO offset `0x54` in the `0xC0000000` window.
+- **Observed:** function `0x1C98` populates four DWORD slots at `0x8560`, `0x8564`, `0x8568`, and `0x856C` from the S3 protocol record; this import does not cover `0x8578`.
+- **Observed:** no direct in-image store to `0x8578` was found in the complete `SaLateInitSmm` disassembly.
+- **Inferred:** absent a runtime/indirect modification, the callback writes zero to MMIO offset `0x54`; do not characterize it as a nonzero configuration write.
+- **Unknown:** whether another image, runtime protocol, or indirect pointer writes `0x8578` before callback state 3. No such writer is established.

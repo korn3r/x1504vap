@@ -2017,3 +2017,44 @@ The following bytes are present at the user's previously reported body-file offs
 ### Corrected conclusion
 
 The three E037 LocatePpi selectors are gSiPolicyPpiGuid, C133FE57, and EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID. Static provider paths are identified for all three: SiInitFsp, SiInitPreMemFsp, and NvramPei respectively. The C133 record lookup key 0FD5C346 is independently present in the C133 table. The gSiPolicy collection key 4B2DE99E remains unexplained. The former claim that 455702CE, 69D13BF0, and D4DBA957 were the three selectors is withdrawn.
+
+## Further PlatformInitPostMem correction: PCD lookup and remaining pointer operands (2026-12-30)
+
+The TE adjustment applies to every data pointer in this image, not just the three E037 LocatePpi selectors. Re-checking the B1CD/B1E9 and D3AC callsites with the disassembly VA mapping corrects additional earlier interpretations.
+
+### B1CD/B1E9: PCD PPI, not self-lookup of ReadyForGopConfig
+
+- At RVA 0xB1D6, helper B1CD passes GUID pointer VA 0x13090 to LocatePpi wrapper 0x653. Bytes at VA 0x13090 are 25 4D F3 01 E2 4D AD 23 3F F3 36 35 3F F3 23 F1, GUID 01F34D25-4DE2-23AD-3FF3-36353FF323F1 (EFI_PEI_PCD_PPI_GUID).
+- At RVA 0xB1E9, the returned PCD interface method at +0x10 is called with token-space GUID pointer VA 0x13450 and token 0x30006. Bytes at VA 0x13450 decode to A1AFF049-FDEB-442A-B320-13AB4CB72BBC.
+- The PCD PPI is statically published by PcdPeim. In the FV_MAIN_WRAPPER PcdPeim image, InstallPpi call 0x580 passes descriptor list 0x1884; its two entries are:
+  - 0x1884: flags 0x10, GUID pointer 0x1780, interface 0x1790; GUID 06E81C58-4AD7-44BC-8390-F10265F72480.
+  - 0x1890: flags 0x80000010, GUID pointer 0x1700, interface 0x1818; GUID 01F34D25-4DE2-23AD-3FF3-36353FF323F1 (EFI_PEI_PCD_PPI_GUID).
+- The second PcdPeim InstallPpi call at 0x58A passes list 0x1860, with entries 4D8B155B-C059-4C8F-8926-06FD4331DB8A and A60C6B59-E459-425D-9C69-0BCC9CB27D81.
+- Therefore B1CD locates the PCD PPI, not PlatformInitPostMem's own ReadyForGopConfig PPI.
+
+### D3AC and E166: gSiPolicy collection record keys
+
+- At RVA 0xD3B4, D3AC passes GUID pointer VA 0x13030 to collection lookup helper 0x9A14. Bytes at VA 0x13030 decode to 4416506D-1197-4722-A5B4-4611F9239EAE. It is a record key in the gSiPolicy collection, not the gSiPolicy PPI GUID.
+- At RVA 0xE166, the same gSiPolicy interface is queried using GUID pointer VA 0x130A0, which decodes to 4B2DE99E-7517-4D04-8C02-F11A592B142F.
+- Both record meanings and their originating policy inputs remain unknown.
+
+### PlatformInitPostMem's own PPI and F69 raw GUID
+
+- The InstallPpi call at RVA 0xEB3E uses descriptor GUID pointer VA 0x13230; bytes there decode to 5F252C18-1781-4290-A7B6-FD99634C6A8A. A public OpenBoardPkg PPI declaration identifies this as gReadyForGopConfigPpiGuid.
+- F69ABF86-4048-44EF-A8EF-6C7F204AC8DA occurs at body-file offset 0x13450, which maps to disassembly VA 0x135F0. It is not the B1E9 method argument. The actual B1E9 operand VA 0x13450 contains A1AFF049-FDEB-442A-B320-13AB4CB72BBC. F69 also occurs in the PEI dependency section, but its exact dependency/consumer role remains separate from the B1E9 call.
+
+### Corrected pointer map
+
+| Disassembly VA | Body-file offset | GUID |
+|---:|---:|---|
+| 0x13030 | 0x12E90 | 4416506D-1197-4722-A5B4-4611F9239EAE |
+| 0x13090 | 0x12EF0 | 01F34D25-4DE2-23AD-3FF3-36353FF323F1 |
+| 0x130A0 | 0x12F00 | 4B2DE99E-7517-4D04-8C02-F11A592B142F |
+| 0x131D0 | 0x13030 | AEBFFA01-7EDC-49FF-8D88-CB848C5E8670 |
+| 0x13110 | 0x12F70 | C133FE57-17C7-4B09-8B3C-97C189D0AB8D |
+| 0x130D0 | 0x12F30 | 2AB86EF5-ECB5-4134-B556-3854CA1FE1B4 |
+| 0x13230 | 0x13090 | 5F252C18-1781-4290-A7B6-FD99634C6A8A |
+| 0x13450 | 0x132B0 | A1AFF049-FDEB-442A-B320-13AB4CB72BBC |
+| 0x135F0 | 0x13450 | F69ABF86-4048-44EF-A8EF-6C7F204AC8DA |
+
+The earlier claim that B1CD self-locates 5F252C18 and that B1E9 passes F69ABF86 is withdrawn. B1CD locates EFI_PEI_PCD_PPI_GUID; B1E9 passes A1AFF049 as the token-space GUID. The 5F252C18 PPI is installed by PlatformInitPostMem but is not the PPI fetched by B1CD.

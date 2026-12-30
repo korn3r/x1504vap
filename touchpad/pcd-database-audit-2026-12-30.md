@@ -60,10 +60,12 @@ Confirmed static HOB lookup:
 - RVA 0x1327 adds 0x18 to the returned HOB pointer, yielding the GUID HOB data pointer.
 - This is direct static evidence that the PcdPeim service code consumes/looks up an existing PCD database GUID HOB.
 
-Negative evidence / boundary:
-- No PEI Services CreateHob slot +0x34 callsite was identified in the inspected 45ed... PcdPeim disassembly.
-- This does not prove that no other module creates the HOB. The producer must be located by scanning all PEI images for EA296D92... and checking its callers / CreateHob path.
-- The HOB lookup helper's presence does not prove that the HOB exists or that the lookup succeeds at runtime.
+Generic HOB construction path / boundary:
+- The image contains a generic PEI Services CreateHob wrapper at RVA 0x151E. It calls PEI Services slot +0x34 with HOB type 4, a caller-supplied length, and an output pointer.
+- RVA 0x1557 is a BuildGuidHob-style wrapper: it adds 0x18 to the payload length, calls the CreateHob wrapper, copies a caller-supplied 16-byte GUID to HOB header +0x08, and returns HOB data pointer +0x18.
+- A caller at RVA 0x286 invokes this wrapper with GUID pointer ESI+0x14 and length DWORD [ESI+0x24], then copies bytes from ESI+0x14 into the HOB payload. The GUID is sourced dynamically from that structure; this callsite is not yet proven to create the specific EA296D92... PCD database HOB.
+- The separate RVA 0x1327 helper statically looks up EA296D92... and returns its HOB data pointer. This confirms a lookup path, but not that this generic HOB-creation call creates the same GUID HOB.
+- The producer of the EA296D92... HOB must therefore be identified by scanning all PEI images for the exact GUID and tracing any CreateHob/BuildGuidHob callsites. The HOB lookup helper's presence does not prove that the HOB exists or that lookup succeeds at runtime.
 
 ## FSP PCD writer observed: unrelated token namespace
 

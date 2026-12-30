@@ -43,14 +43,14 @@ All three PPI dependencies are required for PEI dispatch.
 
 - `01F34D25-4DE2-23AD-3FF3-36353FF323F1` is `EFI_PEI_PCD_PPI_GUID`.
 - `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` is independently present in the confirmed `PlatformInitPostMem` InstallPpi descriptor inventory. This establishes a static provider candidate in `PlatformInitPostMem`; it does not establish that the PEIM has executed or that the PPI is installed on a particular boot.
-- `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` remains unidentified in the currently reviewed records. Do not assign it a name or producer without further evidence.
+- `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` is `EFI_DXE_IPL_PPI_GUID`. DxeIpl (FV_BB) is a confirmed static publisher: it passes descriptor VA `0xFF960BA4` to its InstallPpi wrapper at `0xFF95E3F7`; the descriptor points to the GUID at `0xFF960A50` and interface at `0xFF960B94`. The interface's Entry pointer is `0xFF95D8D1`. See `provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
 
 ## Relation to GUID-B and FspS3Notify
 
 - GUID-B `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88` is absent from this DEPEX.
 - Therefore, `FspNotifyPhasePeim` does not have a direct DEPEX dependency on GUID-B.
 - `FspS3Notify` has a separate DEPEX dependency on GUID-B AND `EFI_PEI_PCD_PPI_GUID`.
-- Both modules use End-of-PEI notification logic in their code paths, but this DEPEX does not prove which module publishes End-of-PEI or the order in which either PEIM is dispatched.
+- FspNotifyPhasePeim's zero-state entrypoint branch Locates `EFI_DXE_IPL_PPI` and ReInstalls it with its own Entry function at RVA `0x3BA`; that function statically installs `EFI_PEI_END_OF_PEI_PHASE_PPI_GUID` before the FSP notify wait path. FspS3Notify separately registers for End-of-PEI under its S3-specific conditions. This is a plausible static trigger relationship, not proof that the callback runs on the target boot.
 
 ## Evidence classification
 
@@ -61,13 +61,26 @@ All three PPI dependencies are required for PEI dispatch.
 - The D570 GUID matches a GUID already decoded from a `PlatformInitPostMem` InstallPpi descriptor.
 
 ### Unknown
-- Identity and producer of `0AE8CE5D-E448-4437-A8D7-EBF5F194F731`.
-- Whether the relevant providers execute on a particular boot.
-- Whether and when `FspNotifyPhasePeim` function RVA `0x3BA` is invoked.
-- Whether that function is the actual End-of-PEI publisher on the target boot.
+- Whether DxeIpl's static InstallPpi call succeeds and whether FspNotifyPhasePeim's ReInstallPpi path is taken on the target boot.
+- Whether the PEI Foundation later invokes the replaced DXE IPL Entry (`WaitForNotify`, RVA `0x3BA`) on the target boot.
+- Whether FspS3Notify's End-of-PEI callback executes on the target boot.
 
 ## Next investigation
 
-1. Trace the provider and publication conditions for `0AE8CE5D-E448-4437-A8D7-EBF5F194F731`.
-2. Revisit `PlatformInitPostMem` around its D570 InstallPpi descriptor and establish the path/conditions that install it.
-3. Trace the stored function pointer at `FspNotifyPhasePeim` data RVA `0x700` (value `0x3BA`) to identify its caller/registration mechanism. Do not infer invocation from the pointer's presence.
+1. Revisit `PlatformInitPostMem` around its D570 InstallPpi descriptor and establish the path/conditions that install it.
+2. Determine whether the FSP API-mode byte at `[0xFED00148 + 0x15]` is zero on the target boot and whether ReInstallPpi succeeds.
+3. If runtime instrumentation is available, observe the PEI Foundation's invocation of the replaced DXE IPL Entry and the subsequent FspS3Notify End-of-PEI notification.
+
+
+## Resolution update (2026-12-30)
+
+The first DEPEX dependency is now resolved:
+- GUID `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` = `EFI_DXE_IPL_PPI_GUID`.
+- Static publisher = `DxeIpl` in FV_BB.
+- `FspNotifyPhasePeim` requires this PPI in DEPEX, then in its FSP API-mode branch locates and reinstalls it with its own `WaitForNotify` interface (RVA `0x3BA`).
+- The `WaitForNotify` function statically installs End-of-PEI PPI and matches IntelFsp2Pkg `FspNotifyPhasePeim.c` source behavior.
+
+Detailed byte offsets, descriptor contents, InstallPpi/ReInstallPpi call sites, and source comparison are in:
+`provider-scan/EFI-DXE-IPL-PPI-PROVIDER-AND-FSP-REINSTALL.md`.
+
+Static provider and replacement relationships are confirmed; runtime success and callback execution remain unobserved.

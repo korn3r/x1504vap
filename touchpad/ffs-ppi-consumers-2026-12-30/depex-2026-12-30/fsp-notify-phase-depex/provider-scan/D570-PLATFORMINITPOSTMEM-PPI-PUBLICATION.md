@@ -219,3 +219,24 @@ The firmware-wide raw GUID scan also reports D570 byte hits in two FSP component
 ### Interpretation
 
 These FSP image hits establish only that the GUID bytes are present in those image bodies. They do **not** establish that FspInit or SiInitFsp installs, locates, or notifies the D570 PPI. The only provider callsite currently confirmed is the runtime descriptor construction and InstallPpi call in PlatformInitPostMem described above.
+
+
+## 10. Validation against the target FV_FSP_M PeiCore binary
+
+The separate target-image analysis is now documented in:
+`PEICORE-D570-NULL-PPI-ACCEPTANCE.md`.
+
+Target PeiCore:
+- SHA-256: `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`
+- `.text` VMA: `0xFFB30D9C`
+- `.data` VMA: `0xFFB360BC`
+
+The PEI Services table at `0xFFB3620C` maps:
+- `InstallPpi` → `0xFFB33FE7`
+- `LocatePpi` → `0xFFB34060`
+
+The target PeiCore InstallPpi implementation rejects a NULL descriptor-list pointer and checks the PPI descriptor flag, but stores the descriptor pointer without reading/testing its `Ppi` field at offset `+8`. Its LocatePpi implementation matches by GUID and returns the `Ppi` field without rejecting a NULL value.
+
+Therefore the D570 descriptor form generated here (flags `0x80000010`, PPI pointer NULL) is accepted by the actual FV_FSP_M PeiCore implementation at the static-code level. A GUID lookup can return EFI_SUCCESS with a NULL interface output. This strongly supports D570 being a presence-only PPI marker used for DEPEX dispatch.
+
+Runtime success/execution remains unproven.

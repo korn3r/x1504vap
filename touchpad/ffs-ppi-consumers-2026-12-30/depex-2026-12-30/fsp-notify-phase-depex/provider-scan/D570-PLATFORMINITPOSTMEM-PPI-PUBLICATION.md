@@ -240,3 +240,17 @@ The target PeiCore InstallPpi implementation rejects a NULL descriptor-list poin
 Therefore the D570 descriptor form generated here (flags `0x80000010`, PPI pointer NULL) is accepted by the actual FV_FSP_M PeiCore implementation at the static-code level. A GUID lookup can return EFI_SUCCESS with a NULL interface output. This strongly supports D570 being a presence-only PPI marker used for DEPEX dispatch.
 
 Runtime success/execution remains unproven.
+
+
+## 2026-12-30 matching NotifyPpi consumer
+
+The firmware contains a matching static notification registration in `BiosGuardPolicyOverride`:
+
+- NotifyPpi call: RVA `0x7CF`, PEI Services slot `+0x24`.
+- Descriptor: RVA `0xF10`, flags `0x80000020`.
+- GUID pointer: RVA `0x0EE0` -> D570.
+- Callback: RVA `0x0412`.
+
+The callback does not read its third argument (the PPI interface pointer), so it tolerates the NULL interface in the observed static path. See `D570-NOTIFYPPI-CONSUMER-BIOSGUARD-POLICY-OVERRIDE.md`.
+
+This is a static registration/callback finding only; notification delivery and runtime publisher success remain unknown.

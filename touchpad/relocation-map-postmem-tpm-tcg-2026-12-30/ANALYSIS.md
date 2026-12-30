@@ -136,3 +136,35 @@ At TCG caller `0x051E` onward:
 - **Not established:** Runtime execution, HOB production, or whether TCG creates the target GUID HOB on any path.
 
 The command output also contains extensive linear disassembly of `.data` as if it were code. Those GUID/data-region pseudo-instructions are not executable-code evidence and are excluded from this assessment.
+
+
+## Follow-up: confirmed GUID-HOB lookup chains (2026-12-30)
+
+The latest caller-context output in `touchpad/cmd-output.txt` confirms that both PEIMs perform GUID Extension HOB lookup using the target GUID constant. This is stronger than merely observing a GUID reference.
+
+### AmiTpm20PlatformPei
+
+- Caller at RVA `0xBDD` loads `ECX=0xD540` and calls `0x20B4`.
+- `0x20B4` obtains the HOB list through `0x203C`; `0x203C` invokes PEI Services table slot `+0x30` (GetHobList).
+- `0x20B4` dispatches to `0x2088`, which iterates GUID Extension HOBs returned by the HOB-type iterator at `0x2067` and compares the 16-byte GUID at HOB `+8` with the supplied GUID.
+- If a match is returned, caller code at `0xBED` compares DWORD `[HOB+0x18]` with the current input base and DWORD `[HOB+0x24]` with the current input size. On a match it takes the alternate path using values at `HOB+0x08` and `HOB+0x0C`; if the pair does not match, it advances by the HOB header length at `HOB+2` and searches for another HOB with the same GUID.
+- This is confirmed static consumer behavior. The meanings of the compared and consumed fields should be described by offsets until reconciled with all other consumers.
+
+### AmiTcgPlatformPeiAfterMem
+
+- Caller at RVA `0x51E` loads `ECX=0x7B80` and calls `0x0C8F`.
+- `0x0C8F` obtains the HOB list through `0x0C17`; `0x0C17` invokes PEI Services table slot `+0x30` (GetHobList).
+- `0x0C8F` dispatches to `0x0C63`, which iterates GUID Extension HOBs returned by `0x0C42` and compares the 16-byte GUID at HOB `+8` with the supplied GUID.
+- Caller code compares DWORD `[HOB+0x18]` with input base `[ESI]`, then DWORD `[HOB+0x24]` with input size `[ESI+8]`. On both matches it reads DWORD `[HOB+0x20]` and continues through the matched-HOB path. If either comparison fails, it advances by the HOB header length at `HOB+2` and searches again.
+- Do not label `HOB+0x20` as a destination address solely from this use; its semantics remain unresolved.
+
+### HOB-creation candidate scan
+
+A rough grep for indirect calls through PEI Services slot `+0x34` found candidates in both images, including TPM RVAs `0x1788`, `0x1C9F`, `0x20E9` and TCG RVAs `0x07F2`, `0x0B19`, `0x0B68`, `0x0CC4`. These are not yet attributed to the target GUID. Slot `+0x34` alone does not establish that the call is CreateHob, nor that the target GUID is passed. No producer is confirmed by this scan.
+
+### Evidence status
+
+- **Confirmed (static):** both PEIMs call GetHobList and search GUID Extension HOBs by comparing the target GUID at HOB `+8`.
+- **Confirmed (static):** both callers inspect HOB fields at `+0x18` and `+0x24`; TCG additionally reads `+0x20` on a matching base/size pair.
+- **Observed:** candidate indirect calls through table slot `+0x34` exist in both images.
+- **Unknown:** whether either PEIM creates this GUID HOB; the producer; runtime presence and execution on the target boot; semantic labels for the payload fields beyond observed offsets and comparisons.

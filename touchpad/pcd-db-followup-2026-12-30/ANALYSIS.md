@@ -119,3 +119,20 @@ Repository code search for call DWORD PTR [eax+0x50] found two duplicated firmwa
 - object f3246cae6a09bf81ccb374e0d30a7b4cc6bf96b7e37ef9884d959dbe0e193ae2, corresponding callsites around 0xFF944440–0xFF94445D.
 
 These are candidate SetBool-shaped callsites under the PCD_PPI ABI, but their provider/interface identity and relevance to tokens 0x67/0x68/0xB0 have not been established. They do not match the three target token numbers in the visible arguments.
+
+
+## Correction: this PcdPeim image also contains a GUID-HOB creation path
+
+The earlier statement that the inspected PcdPeim image only locates/consumes the PCD database HOB was incomplete.
+
+- Generic helper `0x151E` obtains the PEI Services table and calls slot `+0x34` with HOB type `4`, requested HOB length, and output pointer. This is the PEI CreateHob service call pattern.
+- Helper `0x1557` adds `0x18` to the requested payload length, calls `0x151E`, copies the supplied 16-byte GUID to HOB header `+0x08` via `0x166C`, and returns payload pointer `HOB+0x18`.
+- At caller `0x454–0x475`, code obtains a source pointer through helper `0x15F7`, loads `ESI = DWORD PTR [EDI+0x20]`, sets `ECX=0x1760` (PCD database HOB GUID), and calls `0x1557` at `0x46A`. It then calls copy helper `0x164F` with the returned payload pointer and `ESI` as copy length.
+- This establishes a static CreateHob path for GUID `EA296D92-0B69-423C-8C28-33B4E0A91268` in the FV_BB1 PcdPeim image. It is not proof that the path executes or succeeds at runtime.
+- The same image also has the independent lookup path `0x1327 -> 0x14E4`.
+
+The source-buffer helper `0x15F7`, precise meaning of the source descriptor, and relationship between the pre-existing HOB lookup and this CreateHob call still require instruction-level tracing. Do not yet infer that this call initializes the primary runtime database, copies exactly the Raw section's full `LengthForAllSkus`, or leaves the uninitialized tail zero at first read.
+
+## Correction to the earlier initial-value conclusion
+
+The earlier user-facing statement that all six PCD values are definitely zero immediately after database creation was too strong. Descriptor offsets and Raw-section bytes alone do not establish runtime values. The PcdPeim image has a GUID-HOB creation/copy path, but its source buffer, allocation/copy length, initialization order, and subsequent database transformations are not fully resolved. Keep the six values' runtime initial contents **Unknown** until those operations are traced or observed at runtime.

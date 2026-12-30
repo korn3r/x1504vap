@@ -647,3 +647,71 @@ Image:
 - Inferred: the constructor is the fallback primary runtime database initialization path for this PcdPeim instance.
 - Unknown: whether this exact branch executes on the target boot, whether CreateHob succeeds, and whether subsequent PEIMs set any of the three target tokens before PlatformInitPostMem reads them.
 - Important: initial zero values do not imply the tokens remain zero at later PEI phases or DXE.
+
+
+## Primary runtime database HOB constructor in the FV_BB1 PcdPeim image
+
+This section provides the direct, image-matched evidence for the 0x4780-byte FV_BB1 PCD Raw database. It supersedes any reliance on applying the FV_BB1 Raw header values to the distinct FV_FSP_M PcdPeim Raw section.
+
+Image and matching Raw database:
+- FV_BB1 PcdPeim TE SHA-256: `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`.
+- TE source: `08 -- FV_MAIN_WRAPPER.dump/.../448 PcdPeim/2 TE image section/body.bin`.
+- Backup TE image SHA: `45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b`.
+- Matching FV_BB1 Raw database SHA-256: `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`, size `0x4780`; main and backup Raw sections are identical.
+- The distinct FV_FSP_M PcdPeim Raw section is not this 0x4780-byte database. Do not use its header or assume its payload is interchangeable.
+
+### Constructor and callsite
+
+- Function `0xEA9` is the primary database HOB constructor.
+- Its caller is in function `0x484`, at branch target `0x574`; callsite `0x576` passes the PEIM entrypoint's ECX argument (the PcdPeim FFS file handle) to `0xEA9`.
+- The constructor is reached when the preceding indirect call `[eax+0x74]` returns a status other than `EFI_NOT_FOUND` (`0x80000014`). The identity/semantics of that preceding interface method are not assigned here.
+- Therefore, the constructor is confirmed statically and its branch condition is observed; whether that branch executes at runtime remains unknown.
+
+### Exact allocation, zero, and copy operations
+
+At `0xEA9–0xEE7`:
+1. `0xEA9` calls `0x15F7` with the PcdPeim FFS file handle. `0x15F7` calls PEI Services slot `+0x40` with section type `0x19` (`EFI_SECTION_RAW`) and returns the Raw-section pointer in local `[EBP-4]`.
+2. ESI receives that Raw-section pointer.
+3. ECX is set to GUID source RVA `0x1760`, whose bytes decode to `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+4. EDX is computed as `DWORD [ESI+0x24] + DWORD [ESI+0x14]`, i.e. `UninitDataBaseSize + Length`.
+5. `0x1557` creates a type-4 GUID HOB of that payload size, copies the GUID to HOB header +8, and returns payload pointer HOB+0x18.
+6. `0x16D8` invokes `0x260`, whose `REP STOS` loop zeros exactly the EDX-byte payload.
+7. `0x164F` invokes the overlap-safe copy helper at `0x220`, with destination = new HOB payload, source = Raw-section pointer, and size = `DWORD [ESI+0x14]` (Length).
+
+Thus this FV_BB1 PcdPeim constructor itself performs:
+- HOB payload allocation: `Length + UninitDataBaseSize`;
+- zeroing: all `Length + UninitDataBaseSize` bytes;
+- Raw database copy: exactly `Length` bytes.
+
+### Consequence for target platform PCD values
+
+For the exact matching FV_BB1 Raw database:
+- `Length = 0x3578`;
+- `UninitDataBaseSize = 0x3EE`;
+- runtime HOB payload length = `0x3966`.
+
+The target offsets are:
+- token `0x67`: `0x390D`;
+- token `0x68`: `0x390E`;
+- token `0xB0`: `0x3922`.
+
+All three offsets are in the zeroed but not Raw-copied interval `[0x3578, 0x3966)`. Therefore, **when this constructor succeeds with the matching FV_BB1 Raw section**, the three BOOLEAN PCD values are zero immediately after this initialization. This does not establish that they remain zero later: PCD setters, callbacks, direct database writes, or other PEIMs may modify them.
+
+### Separate full-Raw HOB path remains distinct
+
+- The previously analyzed caller at `0x423–0x475` uses an existing PCD database HOB's `LengthForAllSkus` field at payload +0x20, obtains the Raw section, and creates another HOB with the same PCD database GUID and copies `LengthForAllSkus` bytes.
+- That path is distinct from `0xEA9`, which creates the initialized runtime database payload of `Length + UninitDataBaseSize`, zeroes it, and copies only `Length`.
+- Do not conflate the primary runtime HOB with the full Raw database copy used for SKU-delta support.
+
+### Correction regarding FV_FSP_M PcdPeim
+
+- FV_FSP_M PcdPeim TE SHA `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662` contains an analogous GUID-HOB construction sequence.
+- Its associated Raw section differs from the FV_BB1 0x4780-byte database; the earlier FSP_M section should be treated as corroborating code structure only, not as the source of the FV_BB1 header values.
+- The exact image/database pairing for the primary-value conclusion is FV_BB1 TE `a1f26acb...` plus FV_BB1 Raw SHA `9e016dc7...`.
+
+### Evidence classification
+
+- Confirmed: FV_BB1 PcdPeim contains the primary PCD database HOB constructor; it obtains the Raw section from the PcdPeim file handle; computes `Length + UninitDataBaseSize`; creates GUID HOB `EA296D92...`; zeroes the entire payload; copies only `Length` bytes.
+- Observed: constructor callsite is conditional on the preceding indirect method returning a status other than `EFI_NOT_FOUND`.
+- Inferred: the constructor establishes the primary runtime PCD database HOB for the matching FV_BB1 PCD Raw database.
+- Unknown: the branch outcome, CreateHob success, and later writes before/after PlatformInitPostMem reads the values.

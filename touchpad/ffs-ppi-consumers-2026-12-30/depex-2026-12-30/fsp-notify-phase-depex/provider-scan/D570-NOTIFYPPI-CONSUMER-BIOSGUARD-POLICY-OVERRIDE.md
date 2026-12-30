@@ -106,3 +106,19 @@ callback 0x412 uses PeiServices argument
 ## 6. Scope
 
 This is static analysis of the identified firmware images. It does not establish runtime dispatch or successful notification delivery. The callback's lack of use of its PPI argument is limited to the inspected callback body; it is not a general guarantee about all D570 consumers.
+
+
+## 7. Callback helper/data-flow reconstruction
+
+The callback's helper chain has now been reconstructed further:
+
+- `0x782` is a PEI Services `LocatePpi()` wrapper (slot `+0x20`).
+- It locates `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670` (`gSiPolicyPpiGuid`) and `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` (second PPI; symbolic name unknown).
+- `0x822` searches counted records in those interfaces. The callback requests block GUIDs `762F9DDB-1C89-4612-846B-EEDC8F622545` and `0FD5C346-8260-4067-9469-CF9168A34290`, respectively.
+- `0x373` uses PEI FFS services to find FREEFORM file GUID `8E295870-D377-4B75-BFDC-9AE2F6DBDE22` and retrieve its RAW section.
+- The archive manifest confirms that file exists in `14 -- FV_BB.dump`; its RAW section is 32 bytes, SHA-256 `a350a2ec8ae50035bba40719b4957d678aafaa83160dae31e93cb571d827f325`.
+- The callback invokes an internal SHA-256 implementation and calls PEI Services `FreePages()`.
+
+Detailed report: `D570-BIOSGUARD-CALLBACK-0x412-HELPER-ANALYSIS.md`.
+
+The semantic contracts of the second PPI and the two counted-record GUIDs, plus the RAW section contents, remain unknown.

@@ -404,7 +404,7 @@ Bytes at `0x25B0`:
 70 4e a7 fc 4d f9 60 41 ad d9 fb 3a e5 98 bb 33
 ```
 
-EFI GUID byte-order decoding gives `704EA7FC-F94D-4160-ADD9-FB3AE598BB33`.
+EFI GUID byte-order decoding gives `FCA74E70-F94D-4160-ADD9-FB3AE598BB33`.
 
 Callback `0x253C` passes this GUID address to HOB search helper `0x2424`. If a matching GUID-extension HOB is found, it checks DWORD `[Hob+0x48] >= 2`, then loads QWORD `[Hob+0x60]` into global `0x2840`. The GUID's symbolic identity and the meanings of these HOB fields remain unknown.
 
@@ -425,7 +425,7 @@ The function at `0x2190`:
 - Tests the returned EFI_STATUS; a negative status exits without further action.
 - On success, passes the located interface pointer to `0x20A8` twice, first with `CL=1`, then with `CL=0`.
 
-Thus the callback locates the protocol identified by GUID `CD3D0A05-9E24-437C-A891-1EE053DB7638` and performs two operations through helper `0x20A8`. The protocol's symbolic identity and the semantics of those two operations are not yet established. Do not describe them as enable/disable until `0x20A8` is analyzed.
+Thus the callback locates the protocol identified by GUID `CD3D0A05-9E24-437C-A891-1EE053DB7638` and performs two operations through helper `0x20A8`. The GUID identifies `EDKII_VARIABLE_LOCK_PROTOCOL` (`gEdkiiVariableLockProtocolGuid`). Its single interface method is `RequestToLock(This, VariableName, VendorGuid)`. The two calls through helper `0x20A8` are therefore candidate variable-lock requests, not enable/disable operations.
 
 The bytes shown for these two GUIDs establish their values, not their symbolic names. Exact-GUID web searches did not yield a reliable identity match.
 
@@ -454,8 +454,9 @@ This control/data flow is consistent with GetPcdInfo producing PCD type, size, a
 - **Confirmed (static):** callback `0x2190` calls `LocateProtocol` with GUID `0x2590`, then calls `0x20A8` twice on the returned interface with Boolean-like values 1 and 0.
 - **Confirmed (static):** callback `0x253C` searches for GUID `0x25B0` in the HOB list and conditionally copies the QWORD at HOB offset `+0x60` into global `0x2840`.
 - **Inferred:** `0x1010` is the shared GetPcdInfo implementation; this matches its protocol wrappers and metadata-output data flow.
-- **Unknown:** symbolic names and semantics of both GUIDs `0x25B0` and `0x2590`.
-- **Unknown:** semantics of helper `0x20A8`, and whether the `LocateProtocol` succeeds on the target boot.
+- **Confirmed (cross-source):** GUID `0x2590` identifies `EDKII_VARIABLE_LOCK_PROTOCOL`; GUID `0x25B0` remains unidentified.
+- **Inferred (strong, ABI + dataflow):** helper `0x20A8` enumerates PCD database entries carrying variable metadata and calls the Variable Lock protocol's `RequestToLock` method for each eligible entry.
+- **Unknown:** whether the `LocateProtocol` succeeds on the target boot, and the return status of each individual `RequestToLock` call.
 - **Unknown:** exact mapping of `0x1010` output fields to `EFI_PCD_INFO` members until `0xDEC`, `0x1F30`, and the structure definition are checked.
 
 ## Next analysis
@@ -478,4 +479,67 @@ echo "=== GetPcdInfo helpers ==="
 objdump -d -Mintel --start-address=0x1f30 --stop-address=0x2050 "$F"
 objdump -d -Mintel --start-address=0xdec --stop-address=0xf80 "$F"
 ```
+
+
+
+## Follow-up: CPU I/O 2 notification and automatic PCD variable locking
+
+Further GUID identification and analysis of helper `0x20A8` resolve the second notification path.
+
+### 1. GUID identities
+
+| Image offset | GUID | Identity |
+|---:|---|---|
+| `0x2620` | `AD61F191-AE5F-4C0E-B9FA-E869D288C64F` | `EFI_CPU_IO2_PROTOCOL` (`gEfiCpuIo2ProtocolGuid`) |
+| `0x2590` | `CD3D0A05-9E24-437C-A891-1EE053DB7638` | `EDKII_VARIABLE_LOCK_PROTOCOL` (`gEdkiiVariableLockProtocolGuid`) |
+| `0x25B0` | `FCA74E70-F94D-4160-ADD9-FB3AE598BB33` | Unknown GUID; used for the HOB lookup in callback `0x253C` |
+
+The CPU I/O 2 identity is corroborated by the EDK II/LinuxBoot GUID table and the UEFI CPU I/O 2 protocol definition. The Variable Lock identity is defined in EDK II `MdeModulePkg/Include/Protocol/VariableLock.h`.
+
+### 2. Helper 0x20A8 data flow
+
+Callback `0x2190` performs:
+
+1. `LocateProtocol(&gEdkiiVariableLockProtocolGuid, NULL, &Interface)` through Boot Services slot `+0x140`.
+2. On non-error status, calls helper `0x20A8` with the returned interface and `CL=1`.
+3. Calls the same helper again with `CL=0`.
+
+Within `0x20A8`:
+
+- `CL` selects one of the two database roots held in globals `0x28B0` and `0x28B8`.
+- It iterates the selected database's token-entry array.
+- It skips non-negative entries; for negative entries it masks the encoded entry value with `0x20EFFFFF`, then tests bit 0 of the byte at entry offset `+0x10`.
+- For entries with that bit set, it derives two pointers from database-relative tables: one from the name/string table rooted via database offset `+0x34`, and one from the GUID table rooted via database offset `+0x30` (with a 16-byte GUID stride).
+- It sets RCX to the located protocol interface, RDX to the derived name pointer, and R8 to the derived GUID pointer, then calls the interface's first function pointer at `[Interface]`.
+
+The EDK II protocol definition declares that first and only method as:
+
+```c
+EFI_STATUS
+(EFIAPI *RequestToLock)(
+  IN CONST EDKII_VARIABLE_LOCK_PROTOCOL *This,
+  IN CHAR16 *VariableName,
+  IN EFI_GUID *VendorGuid
+);
+```
+
+The observed register setup therefore matches `RequestToLock(This, VariableName, VendorGuid)`. EDK II specifies that this requests a variable to become read-only after leaving DXE / when the relevant phase boundary is signaled; it does not make the variable read-only immediately at this call.
+
+### 3. Interpretation and limits
+
+- **Confirmed (static):** the second notification GUID is the EDK II Variable Lock protocol GUID.
+- **Confirmed (static):** callback `0x2190` locates that protocol and calls `0x20A8` twice, selecting each of the two PCD database roots.
+- **Strongly inferred (ABI + dataflow + protocol definition):** `0x20A8` submits `RequestToLock` requests for PCD entries marked by bit 0 at entry offset `+0x10`, using each entry's variable name and vendor GUID.
+- **Unknown:** the exact semantic name of the bit at entry offset `+0x10` in this firmware's packed database representation; its role as the eligibility gate for the observed lock-request path is confirmed by dataflow.
+- **Unknown:** whether the protocol is present when the notification fires, whether every request succeeds, and which variables are ultimately locked at the DXE phase boundary.
+- **Unknown:** the symbolic identity and payload format of the HOB GUID at `0x25B0`.
+
+### 4. Corrected callback map
+
+| Registration call | Notify GUID | Callback | Callback action |
+|---|---|---|---|
+| `0x31E–0x336` | CPU I/O 2 (`0x2620`) | `0x253C` | Finds HOB GUID `0x25B0`; if its field at `+0x48` is at least 2, copies QWORD `[Hob+0x60]` to global `0x2840`. |
+| `0x3D0–0x3E8` | Variable Lock (`0x2590`) | `0x2190` | Locates Variable Lock protocol and submits variable-lock requests for eligible entries in both PCD database roots. |
+
+These are static callback paths. They do not prove that either notification was delivered, that protocol lookup succeeded, or that any variable was successfully locked on the target boot.
 

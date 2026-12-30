@@ -1373,3 +1373,57 @@ The entrypoint initialization also locates other interfaces using GUID data at R
 - **Confirmed:** the other-module `0x66C0` hits are module-local and do not establish writes into `SaLateInitSmm`.
 - **Observed:** no direct in-image stores to `SaLateInitSmm` `0x66C0..0x66C7`, `0x9180`, or `0x9DA0` have been identified in the reviewed routines.
 - **Unknown:** whether another module supplies values indirectly through a protocol, whether the zero-filled tables intentionally disable those paths, and whether any relevant initialization executes at runtime.
+
+
+## SaLateInitSmm .data GUID inventory and protocol-call classification (2026-12-30)
+
+Source:
+- `SaLateInitSmm` SHA-256 `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`.
+- User-provided raw dump: `touchpad/cmd-output.txt`, raw `0x4E00` maps to .data RVA `0x6000`.
+
+### Correct GUID decoding and call-site roles
+
+| .data RVA | EFI GUID | Static use |
+|---|---|---|
+| `0x6000` | `3E7D2B56-3F47-42AA-8F6B-22F519818DAB` | Passed to SMM System Table `SmmLocateProtocol` at `0x2329–0x2330`; output local `[RBP-0x38]`. |
+| `0x6010` | `DA904080-33AB-48CA-975B-5F2F238A41B4` | Passed to Boot Services `InstallMultipleProtocolInterfaces` at `0x24D9–0x24FA`; this image publishes an interface under this GUID. |
+| `0x6020` | `C6AA1F27-5597-4802-9F63-D62836598635` | Boot Services `LocateProtocol` at `0x1E9E–0x1EB2`; result is input to `0x1C98`. |
+| `0x6030` | `58DC368D-7BFA-4E77-ABBC-0E29418DF930` | SMM System Table `SmmLocateProtocol` at `0x1E28–0x1E38`; output global `0x7018`. |
+| `0x6040` | `395C33FE-287F-413E-A055-8088C0E1D43E` | Compared against the GUID field of SMM Configuration Table entries in loop `0x14E4–0x1507`. |
+| `0x6050` | `320AFE62-E593-49CB-A9F1-D4C2F4AF014C` | SMM System Table `SmmLocateProtocol` at `0x1509–0x152C`; output interface global `0x6700`. This interface is later invoked through its methods. |
+| `0x6060` | `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` | Boot Services `LocateProtocol` at `0x2953–0x2963`; output global `0x66E8`. This is the standard PI PCD protocol GUID. |
+| `0x6070` | `440AB2E5-A3EA-466F-8496-DFB13B752995` | Passed to internal HOB lookup helper `0x2AB8` at `0x1DF9–0x1E00` and `0x2336–0x234B`. |
+| `0x6080` | `7739F24C-93D7-11D4-9A3A-0090273FC14D` | Standard `EFI_HOB_LIST_GUID`, used by helper `0x2A88` to obtain HOB list from ConfigurationTable. |
+| `0x6090` | `1861E089-CAA3-473E-8432-DC1F94C6C1A6` | Passed to Boot Services `InstallMultipleProtocolInterfaces` at `0x1EDD–0x1EFE`; this image publishes an interface under this GUID. |
+| `0x60A0` | `F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191` | Standard `EFI_SMM_BASE2_PROTOCOL`; Boot Services `LocateProtocol` at `0x13C8–0x13DF`. |
+| `0x60B0` | `BA34AD05-6F02-4214-952E-4DA0398E2BB9` | Passed to ConfigurationTable lookup helper `0x2A28` at `0x1509–0x1517`; output global `0x66F8`. |
+| `0x60C0` | `1ED2D6F1-A9D2-476E-8E74-ADD95B051082` | Record GUID filter used by `0x1C98`, compared against record offsets `+0x08/+0x10`. |
+| `0x60D0` | `456D2859-A84B-4E47-A2EE-3276D886997D` | SMM System Table `SmmLocateProtocol` at `0x1E45–0x1E55`; output global `0x7028`. |
+| `0x60E0` | `C2702B74-800C-4131-8746-8FB5B89CE4AC` | Standard `EFI_SMM_ACCESS2_PROTOCOL`; Boot Services `LocateProtocol` at `0x13FE–0x140C`. |
+| `0x60F0` | `762FA2E6-EA3B-41C8-8C52-63766D7039E0` | Secondary BIOS Guard GUID HOB lookup from `0x1CFE–0x1D05`. |
+| `0x6100` | `C1977CC1-47E1-4B6B-9669-436699CBE45B` | Passed as an argument to the interface at `0x6700` in calls around `0x15DE`, `0x1673`, and `0x1710`; not itself shown as a protocol lookup GUID. |
+
+### Corrections to the initial interpretation
+
+- GUID at RVA `0x6010` is `DA904080-33AB-48CA-975B-5F2F238A41B4` (not `80904080-...`); EFI GUID decoding follows the little-endian first three fields.
+- GUIDs at `0x6010` and `0x6090` are published by `SaLateInitSmm` through `InstallMultipleProtocolInterfaces`; do not classify them as external providers.
+- GUIDs at `0x6000`, `0x6030`, `0x6050`, and `0x60D0` are SMM protocol lookups through the SMM System Table, not Boot Services lookups.
+- GUID at `0x6050` is the strongest newly identified protocol lead: its interface is stored at `0x6700`, then called in several hardware/configuration paths. The protocol's public identity and provider remain unknown.
+- GUID at `0x6060` is PI PCD protocol. Existing repository research identifies `PcdDxe` as a provider of this GUID (and the PI `EFI_PCD_PROTOCOL` GUID); this is not evidence that PCD supplies the zero-filled `0x9DA0`/ `0x9180` tables.
+- The GUIDs `0x6030`, `0x60D0`, and `0x6000` were not previously distinguished from protocol lookups; their output globals/locals are now recorded above.
+
+### Repository search results
+
+Exact canonical GUID searches found:
+- `58DC368D-7BFA-4E77-ABBC-0E29418DF930` in `PchInitSmm` MM dependency expression.
+- `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` in several SMM MM dependency expressions and `ACPI_MAP/docs/RESEARCH-STATUS.md`, where the PCD provider `PcdDxe` is already documented.
+- `320AFE62-E593-49CB-A9F1-D4C2F4AF014C` in `PchInitSmm` and `PchSmiDispatcher` MM dependency expressions.
+- `456D2859-A84B-4E47-A2EE-3276D886997D` in `SleepSmi`, `PchInitSmm`, `AsusSampleSmmWrapperPkg`, and `AsusWmiAtkDxeSmmCoreBin` MM dependency expressions.
+- `C2702B74-800C-4131-8746-8FB5B89CE4AC` is independently documented as `EFI_SMM_ACCESS2_PROTOCOL` in the CmosSmm audit.
+- No exact textual hits for `3E7D2B56-3F47-42AA-8F6B-22F519818DAB`, `DA904080-33AB-48CA-975B-5F2F238A41B4`, `440AB2E5-A3EA-466F-8496-DFB13B752995`, `1861E089-CAA3-473E-8432-DC1F94C6C1A6`, `BA34AD05-6F02-4214-952E-4DA0398E2BB9`, or `C1977CC1-47E1-4B6B-9669-436699CBE45B` in the repository code-search results. A text-index miss is not proof of no binary occurrence/provider.
+
+### Immediate next target
+
+Search the full extracted PE/TE image set for the exact in-memory byte sequence of protocol GUID `320AFE62-E593-49CB-A9F1-D4C2F4AF014C`:
+`62 FE 0A 32 93 E5 CB 49 A9 F1 D4 C2 F4 AF 01 4C`.
+It is both requested by `SaLateInitSmm` via SMM `LocateProtocol` and present in MM dependency expressions for `PchInitSmm` and `PchSmiDispatcher`. This makes its provider a concrete, higher-priority candidate to identify. Also scan `C6AA1F27-5597-4802-9F63-D62836598635` and `456D2859-A84B-4E47-A2EE-3276D886997D` in the same pass.

@@ -1355,3 +1355,44 @@ The two statically resolved notification GUIDs now have these publisher paths:
 - `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`: SiInitPreMemFsp descriptor at `0xFFBD0660`, submitted at `0xFFB4CF95`, flags `0x80000010`, NULL interface; image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
 
 Both descriptors are statically decoded as PPI descriptors with NULL interface pointers. Record this as observed; do not infer marker-PPI semantics or runtime success without additional evidence.
+
+
+### C133FE57 PPI constructor and variable-length record container (2026-12-31)
+
+Image: main `SiInitPreMemFsp` TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; disassembly object `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`; raw image `touchpad/siinitprememfsp-2026-12-31/fv-fsp-m-image.bin`.
+
+#### PPI construction and publication
+- Caller `0xFFB39CC3` calls constructor `0xFFB46ECF` with ECX pointing to a local output pointer.
+- Constructor returns the created object through that output pointer; caller loads it into ESI at `0xFFB39CC8`.
+- Caller allocates a 0x0C-byte `EFI_PEI_PPI_DESCRIPTOR` at `0xFFB39CE2-0xFFB39CF0`: Flags `0x80000010`, GUID pointer `0xFFBCE290` (GUID `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`), Ppi pointer = constructor result ESI. It submits this descriptor through InstallPpi wrapper `0xFFB4876B` at `0xFFB39CF3`.
+- Therefore C133 is published with a non-NULL pointer to a constructed data object. This is not a conventional function-table/vtable publication in the code examined here.
+
+#### Container layout established by append/search helpers
+- Constructor `0xFFB46ECF` sums size fields from multiple static 12-byte descriptor arrays using `0xFFB4F234`, allocates a combined buffer via `0xFFB46EAE` / allocator `0xFFB391EC`, and initializes its header.
+- Header fields written by constructor: WORD total size at `+0x02`; WORD record count initialized to 0 at `+0x1E`; DWORD remaining capacity at `+0x20`; first record area begins at `+0x24`. It also sets byte `+0x18=1`; semantic meaning of that byte is not established.
+- Append helper `0xFFB443A5` takes the collection object in ECX and a pointer-to-record pointer in EDX. It reads record size from record `+0x02`, requires 4-byte alignment, checks remaining capacity against collection `+0x20`, copies a 0x1C-byte initial record header/data block to `collection + collection_size - remaining_capacity`, subtracts record size from remaining capacity, increments WORD count at `+0x1E`, and returns the inserted record pointer through the caller-provided pointer.
+- Search helper `0xFFB443F2` traverses count `[collection+0x1E]`, beginning at `collection+0x24`; each variable-length record advances by WORD `[record+0x02]`. It compares the 16 bytes at `record+0x08` with the supplied 16-byte key via `0xFFB459C9`, and returns the matching record pointer through its output argument. Thus these are 16-byte record keys; several happen to be EFI_GUID-shaped values, but the helper itself treats them as opaque 16-byte identifiers.
+
+#### Static record descriptors relevant to the callback
+The constructor's static descriptor arrays use 12-byte entries: pointer to 16-byte key at `+0x00`, record size (WORD) at `+0x04`, type/selector byte at `+0x06`, and initializer callback pointer at `+0x08`. Raw bytes were decoded from the uploaded TE image using `.data` file offset `0x94B88` at VA `0xFFBCDC6C`.
+
+| Descriptor array VA | Key pointer VA / raw file offset | 16-byte key | Record size | Type byte | Initializer |
+|---|---|---|---:|---:|---|
+| `0xFFBD010C` | `0xFFBCE3A0` / `0x952BC` | `26CF084C-C9DB-41BB-92C6-D197B8A1E4BF` | `0x158` | `0x2B` | `0xFFB41FEE` |
+| `0xFFBD0130` | `0xFFBCE2B0` / `0x951CC` | `BDEF6805-2080-44AD-932E-0004F52CB7A1` | `0x40` | `0x02` | `0xFFB42BAA` |
+| `0xFFBD06A8` | `0xFFBCE770` / `0x9568C` | `4A525577-3469-4F11-99CF-FBCD5EF184E4` | `0x70` | `0x06` | `0xFFB4F4CD` |
+
+Initializer observations:
+- `0xFFB41FEE` writes numerous fields into its record, including DWORDs at offsets `+0x40`, `+0x50`, `+0x54`, `+0x58`, `+0x5C`, `+0x64`, and other byte/word fields. Its exact record semantics remain unknown.
+- `0xFFB42BAA` writes `+0x1C=0xFEDC0000`, `+0x20=0xFEDA0000`, `+0x24=0xFEDA1000`, `+0x2C=0xFB000000`, `+0x30=0xFED80000`, and byte `+0x3C=1`. These values are recorded as raw constants; their hardware meaning is not assigned here.
+- `0xFFB4F4CD` writes byte `+0x41=1`, DWORD `+0x30=0x0000EFA0`, DWORD `+0x34=0x01000000`, DWORD `+0x48=0x80000000`, and DWORD `+0x4C=0xC0000000`.
+
+#### Connection to the NotifyPpi callback
+- Callback/builder `0xFFB56721` locates PPI `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` using GUID pointer `0xFFBCE290` (`0xFFB56787-0xFFB567C8`).
+- It then invokes the record-search helper `0xFFB443F2` with keys at `0xFFBCE3A0` (`26CF084C-...`), `0xFFBCE2B0` (`BDEF6805-...`), and `0xFFBCE770` (`4A525577-...`). The 4A key is also used by the earlier callback path at `0xFFB55C16`.
+- After the 4A lookup, code reads DWORD `[returned_record+0x3C]`, shifts right one, and retains bit 0 as a boolean (`0xFFB56839-0xFFB56844`). The 4A initializer `0xFFB4F4CD` does not write `+0x3C`; the source of this field's value is therefore still unknown in the inspected static initializer. Do not substitute the BDEF record's separately observed `+0x3C=1` write for the 4A record field without resolving the lookup/output pointers and runtime data flow.
+
+Evidence limits:
+- Static construction and publication are confirmed in the disassembly. Runtime allocation success, InstallPpi success, callback execution, and the final values of record fields are not established.
+- The 16-byte identifiers are recorded exactly as bytes/GUID-shaped values; symbolic names and hardware semantics remain unknown.
+- No inference is made that the constants `0xFEDC0000`, `0xFEDA0000`, `0xFEDA1000`, `0xFB000000`, or `0xFED80000` identify particular MMIO windows without additional corroboration.

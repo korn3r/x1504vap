@@ -2818,3 +2818,27 @@ The module's complete 1024-byte TE image does not contain any of the three targe
 ### Scope and conclusion
 
 The FspGlobalDataInitPei InstallPpi path and the already documented FspmWrapperPeim dynamic descriptor both publish non-target GUIDs. These are static disassembly findings, not proof that either PEIM executed or that InstallPpi succeeded at runtime. The three target PPI providers remain unresolved.
+
+
+## ResetSystemPei and FSP-M PcdPeim follow-up (2026-12-30)
+
+### ResetSystemPei (FV_FSP_M)
+
+- TE image SHA-256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`.
+- InstallPpi call at VA `0xFFB38626`, PEI Services slot `+0x18).
+- Static descriptor at `0xFFB38750`: Flags `0x10`, GUID pointer `0xFFB386E4`, interface pointer `0xFFB3878C`.
+- GUID bytes at `0xFFB386E4`: `65 57 C4 6C E4 CC FD 42 BC 56 01 1A AA C6 C9 A8`, decoded as `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` (EFI_PEI_RESET2_PPI_GUID).
+- This is a statically visible publication path for a non-target PPI. Runtime execution and InstallPpi return status are not established by disassembly alone.
+
+### PcdPeim (FV_FSP_M) — distinguish InstallPpi from ReInstallPpi
+
+- TE image SHA-256: `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Wrapper at `0xFFB37BD3` calls PEI Services slot `+0x18` (InstallPpi) at `0xFFB37BEF).
+- Separate wrapper at `0xFFB37BF8` calls slot `+0x1C` (ReInstallPpi) at `0xFFB37C16).
+- The inspected main initialization sequence at `0xFFB36B16` calls helper `0xFFB37C21` with GUID constants at `0xFFB37DD8`, `0xFFB37D88`, `0xFFB37D58`, `0xFFB37D78`, and `0xFFB37D68`; these calls use the PPI lookup path (slot `+0x20`). When lookup succeeds, it calls `0xFFB37BF8` (ReInstallPpi) with replacement descriptors at `0xFFB37EDC`, `0xFFB37EB8`, `0xFFB37EE8`, and `0xFFB37EC4`.
+- The examined image has no exact literal bytes for the three target GUIDs. Its raw-section hit for `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0` is in the separate FFS Raw section, not the executable TE image; that hit does not establish a provider.
+- The presence of an InstallPpi wrapper at `0xFFB37BD3` is not evidence that the inspected initialization path invokes it. The callsites above establish LocatePpi/ReInstallPpi behavior, not publication of the target selectors.
+
+### Scope
+
+These checks add one non-target Reset2 PPI publication and clarify the distinct FSP-M PcdPeim InstallPpi/ReInstallPpi wrappers. They do not identify a provider for `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`, `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`, or `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`.

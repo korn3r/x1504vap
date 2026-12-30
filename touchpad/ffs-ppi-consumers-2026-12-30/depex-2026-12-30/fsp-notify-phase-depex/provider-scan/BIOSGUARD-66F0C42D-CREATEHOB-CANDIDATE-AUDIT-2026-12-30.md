@@ -3022,3 +3022,19 @@ Neither descriptor has the UINT8-BOOLEAN marker bit (`PCD_DATUM_TYPE_UINT8_BOOLE
 Caveat: database header `Length=0x3578`, while `LengthForAllSkus=0x4780`; offset `0x38FC` is beyond the default-SKU length but within the all-SKU extent. Its SKU-specific interpretation must be checked against the SKU delta/table before treating it as a directly addressable default-SKU value. Offset `0x394` is within the default-SKU extent.
 
 The symbolic PCD names and actual values are still unknown because `PcdNameTableOffset=0`. Do not infer names from token numbers alone.
+
+
+### Correction: EXMAP TokenNumber is one-based; local-token lookup decrements it (2026-12-30)
+
+The immediately preceding local-token descriptor interpretation used `LocalTokenNumberTable[TokenNumber]`; that was off by one. EDK II's `GetLocalTokenNumber()` explicitly decrements the supplied token number before indexing the table. `GetExPcdTokenNumber()` returns `ExMap[Index].TokenNumber`, which is then passed through this one-based lookup.
+
+Therefore, for GUID-table index 7 (`69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`):
+
+| ExToken | EXMAP TokenNumber | Local table index | Local table offset | LocalValue |
+|---:|---:|---:|---:|---:|
+| `0x113` | 487 | 486 | `0xE68` | `0x010038FB` |
+| `0x114` | 488 | 487 | `0xE6C` | `0x010038FC` |
+
+Both descriptors encode `PCD_TYPE_DATA` + `PCD_DATUM_TYPE_UINT8`; their value-record offsets are `0x38FB` and `0x38FC`, respectively. Neither carries the UINT8-BOOLEAN marker bit. The prior table assigning `0x010038FC` to ExToken `0x113` and `0x04000394` to ExToken `0x114` was an indexing error and is superseded by this correction.
+
+Recompute all EXMAP-derived local descriptors with `table_index = TokenNumber - 1`. The PCD-name limitation and SKU-boundary caveat remain.

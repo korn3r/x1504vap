@@ -1023,3 +1023,24 @@ Ordering between the RomDataMigration shadow invocation and the PlatformInitPost
 #### Width limitation in RomDataMigration's relocation arithmetic
 
 The IA32 writer stores only EAX from the Get64 return into ESI (`0xFF98AE95`), performs 32-bit range arithmetic, then explicitly pushes zero as the high DWORD for Set64 (`0xFF98AED7–0xFF98AEE1`). Thus this routine preserves/relocates only a 32-bit base and writes it back zero-extended. It does not preserve a nonzero high DWORD from the original UINT64 PCD value. The firmware's expected address range may make this intentional, but the code alone does not establish that assumption. Any interpretation of this writer must retain this width limitation.
+
+
+## 7. Additional consumer: CpuMpPei searches the same GUID HOB
+
+The raw firmware scan reported another occurrence of `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` in the `CpuMpPei` PE32 image:
+
+- FV copy: `11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin`
+- Same image also appears in FV_FSP_M_BACKUP under the corresponding `CpuMpPei` path.
+- Image SHA256: `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`, size `0x76a0`.
+- GUID bytes occur at image offset `0x6760`, immediately followed by the DynamicEx token-space GUID bytes for `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm`.
+
+At RVA `0x1F4F`, CpuMpPei obtains the HOB list through helper `0x22EC`, loads the GUID pointer `0x6760`, and calls helper `0x233A`. Helper `0x233A` walks HOBs of type `0x0004`, compares the 16-byte GUID at HOB offset `+0x08` using helper `0x21CC`, and returns the matching HOB pointer. The caller tests the result before continuing into its page-table setup path (call to `0x1E53`, followed by a write to CR3).
+
+**Evidence:** Confirmed static second consumer/searcher of the same GUID HOB. This does not identify the HOB producer. The CpuMpPei path checks for HOB presence; the reviewed code does not establish that it parses the relocation triplets used by RomDataMigration.
+
+### Scan interpretation and producer status
+
+The 42 raw hits from the whole extracted tree collapse to repeated FV copies, enclosing FV/container bodies, and nested image sections. In particular, hits in `RomDataMigration` are the already-known consumer's GUID constant; the hit in `CpuMpPei` is a separate HOB lookup consumer. The `ResetSystemPei` hits remain unclassified data references and are not producer evidence.
+
+**Producer remains Unknown.** A producer must be tied to a type-4 GUID HOB creation path whose GUID argument resolves to `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`, followed by writes of the payload fields read by RomDataMigration (source base at HOB `+0x18`, destination base at `+0x1C`, and range size at `+0x24`).

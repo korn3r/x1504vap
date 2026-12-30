@@ -1035,3 +1035,59 @@ Thus BiosGuardServices consumes at least the second HOB's byte at offset `+0x19`
 - **Observed:** BiosGuardServices reads second-HOB byte `+0x19) and combines it with target-HOB byte `+0x318).
 - **Unknown:** producer module on X1504VAP, exact structure semantics, and runtime presence.
 - **Selector input `0xC00000FC):** examined references in PciPlatform, PlatformInitDxe, SaInitDxe, and BiosGuardServices are reads/branch inputs; no writer or initialization source has been identified in the inspected code. Do not assign a symbolic name yet.
+
+
+### Secondary HOB GUID producer identified — SiInitPreMemFsp (2026-12-30)
+
+The full PE/TE GUID scan is now uploaded as `touchpad/762fa2e6-hob-guid-scan-2026-12-30.jsonl`. It contains 544 records, all with `status="ok"`; six records contain the exact EFI GUID byte sequence, representing five distinct images because SiInitPreMemFsp is present in main and backup FV copies.
+
+**Confirmed static producer: SiInitPreMemFsp.**
+
+Main FV_FSP_M image:
+- SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- GUID bytes at VA `0xFFBCE7E0` (scan file offset `0x956FC`): `E6 A2 2F 76 3B EA C8 41 8C 52 63 76 6D 70 39 E0` = `762FA2E6-EA3B-41C8-8C52-63766D7039E0`.
+- Disassembly object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+- Producer routine at VA `0xFFB4860A`; its caller invokes it at `0xFFB3??` (see the callsite search below; the backup image's corresponding callsite is `0xFF7EBA79`).
+- At `0xFFB48628–0xFFB48635`, the routine calls helper `0xFFB4885F` with HOB type `4`, requested length `0x22`, and an output-pointer local.
+- Helper `0xFFB4885F` obtains the PEI Services table through the SIDT-based mechanism and invokes table slot `+0x34` with those arguments. This is the PEI Services `CreateHob` entry.
+- At `0xFFB48658–0xFFB48665`, it copies four DWORDs from `0xFFBCE7E0` to returned HOB `+0x08), installing the exact target GUID.
+- At `0xFFB48666–0xFFB4866D`, it zeroes 10 bytes beginning at HOB `+0x18`.
+- Continuation sets HOB byte `+0x18 = 1`, conditionally derives byte `+0x19` from an input structure, and writes byte `+0x21` from input byte `+0x43` (`0xFFB486AF–0xFFB486F2`; same logic is visible in the backup image below).
+
+Backup FV_FSP_M image independently contains the corresponding implementation:
+- SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- GUID VA `0xFF8807E0), scan file offset `0x956FC`.
+- Producer routine `0xFF7FA60A`; caller at `0xFF7EBA79`.
+- CreateHob wrapper `0xFF7FA85F`, type `4), length `0x22); GUID copied to HOB `+0x08) and 10-byte payload initialized at `+0x18).
+- At `0xFF7FA6AF), writes `+0x18 = 1`; conditional path at `0xFF7FA6BC–0xFF7FA6E1` writes `+0x19`; at `0xFF7FA6E7–0xFF7FA6F0`, writes `+0x21) from input structure byte `+0x43`.
+
+This identifies the X1504VAP firmware's static producer for the secondary GUID HOB. The requested HOB length is `0x22` (8-byte generic header + 16-byte GUID + 10-byte payload). Do not assign symbolic names to payload bytes yet. The code proves the producer path is present and called by its enclosing routine in the disassembly; it does not prove that the PEIM ran or that CreateHob succeeded on a particular boot.
+
+### Secondary HOB consumer/update — SiInitFsp
+
+The scan also found the same GUID in `SiInitFsp`:
+- PE32 SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`.
+- GUID bytes at image address `0x37990) (scan file offset `0x37990`).
+- Disassembly object: `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm`.
+- Calls at `0xDD7–0xDF2) and `0x1FC2E–0x1FC39) pass `0x37990) to helper `0xAE7A).
+- Helper `0xAE7A) calls `0xADFB) to obtain the HOB list via PEI Services slot `+0x30), then walks HOB records, selects type `4), and compares candidate HOB GUID at `+0x08) through helper `0xBC2D). It returns the matching HOB or NULL.
+- At `0xDD7–0xDF2), if found, the caller writes a byte from its input structure (`[ESI+0x21]`) to secondary HOB byte `+0x20).
+
+This is a confirmed static consumer/updater of the secondary HOB, and connects directly to the `SaInitDxe` read of `+0x20) and `BiosGuardServices` read of `+0x19). The producer initializes `+0x19) and `+0x21); SiInitFsp later populates `+0x20) on its lookup path. Field semantics remain unknown.
+
+### Remaining GUID scan hits and limits
+
+The other exact hits in the 544-record scan are:
+- `SaInitDxe`, PE32 SHA-256 `9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c`, GUID at RVA `0x46F0) (already analyzed as a consumer reading `+0x20)).
+- `BiosGuardServices`, PE32 SHA-256 `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`, GUID at RVA `0x2EB0) in the scan representation / RVA `0x40B0) in the previously analyzed PE image (consumer reading `+0x19)).
+- `SaLateInitSmm`, PE32 SHA-256 `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`, raw scan offset `0x4EF0). Its exact code/data role and any HOB lookup reference have not yet been established; treat it as an unclassified GUID occurrence, not a confirmed consumer or producer.
+
+The two SiInitPreMemFsp FV copies are separate image records but correspond to one module implementation. All 544 scan rows report `status="ok"`; this is a search over the manifest's unique PE/TE image set, not proof that no additional occurrences exist in unscanned non-PE/TE data.
+
+### Revised secondary-HOB status
+
+- **Confirmed:** SiInitPreMemFsp statically creates GUID Extension HOB `762FA2E6-EA3B-41C8-8C52-63766D7039E0`, type `4), requested length `0x22), with a 10-byte payload.
+- **Confirmed:** SiInitFsp looks up that HOB and writes payload byte `+0x20).
+- **Confirmed:** SaInitDxe looks up it and reads `+0x20); BiosGuardServices looks it up and reads `+0x19).
+- **Observed:** SaLateInitSmm contains the GUID byte sequence at raw offset `0x4EF0); functional role unknown.
+- **Unknown:** exact semantics of payload bytes `+0x18..+0x21), runtime CreateHob success/presence, and whether SaLateInitSmm uses the occurrence as a HOB reference.

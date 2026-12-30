@@ -708,3 +708,30 @@ The GUID also appears at another location in the FV container where interpreting
 - Unknown: whether the platform selects this alternative at runtime. The selector still depends on byte `[0xC00000FC]`.
 - Unknown: whether the first alternative is another valid FFS file in a different FV or a fallback-specific file not represented as a standalone extracted record in this scan.
 - Static presence and structurally valid FFS metadata do not prove that the PEIM selected or successfully opened the file during a particular boot.
+
+
+### RAW FFS payload first-pass inspection (2026-12-30)
+
+Payload files committed by the user:
+
+- `touchpad/biosguard-raw-7934156d-2026-12-30/FV_BB-body.bin`
+- `touchpad/biosguard-raw-7934156d-2026-12-30/FV_BB_BACKUP-body.bin`
+- Both GitHub content fetches returned the same blob SHA: `123cf96e80d7138402df4d934cfb45ac7414ee82` (identical Git blob content).
+- Payload length: `0x105E0` (67,136 bytes), matching the FFS header and the producer's HOB `+0x320` size output.
+
+Initial byte-level observations from the main copy:
+
+- The first `0xE0` bytes form a structured-looking header/metadata region with many zero fields; the remainder is overwhelmingly nonzero and visually high-entropy.
+- DWORD at payload `+0x08` is `0x20221128` (little-endian bytes `28 11 22 20`, numerically resembling date 2022-11-28). This is only a date-like value; its field meaning is not established.
+- DWORD at `+0x10` is `0x00010640`, which is larger than the FFS payload size `0x105E0` by `0x60`. Its meaning and whether it refers to a different enclosing object/size convention are unknown.
+- Other nonzero header DWORDs include `+0x38=0x015D0011`, `+0x3C=2`, `+0x40=1`, `+0x80=0x10`, `+0x84=0xE0`, `+0x88=0x00030001`, `+0x8C=0x00020000`, `+0x90=2`, `+0x94=0x4170`, `+0x98=0x20221128`, and `+0x9C=0x4170`.
+- At `+0xE0) the bytes become apparently pseudorandom; the following region has no obvious readable firmware strings. A rough byte-frequency estimate across the complete payload gave Shannon entropy about `7.9959 bits/byte`. This is consistent with highly compressed, encrypted, or otherwise pseudorandom data, but does not distinguish among those explanations.
+- A printable-ASCII scan finds many short fragments but no coherent descriptive strings in the initial sample. Do not treat those fragments as meaningful labels.
+
+### Interpretation limits
+
+- **Confirmed:** the payload is a 67,136-byte RAW FFS data body; its first bytes contain stable, nonzero metadata-like fields; the DWORD at `+0x90` is `2`.
+- **Observed:** near-maximal byte entropy and the abrupt transition from a sparse initial region to dense high-entropy bytes.
+- **Unknown:** exact header structure, meaning of the date-like DWORD and length-like DWORD, encoding/compression/encryption scheme, any signature/certificate layout, and whether the payload is consumed at runtime on this platform.
+- Do not label the `+0xE0) region as a signature, digest, certificate, or encrypted image without identifying a matching consumer/parser or validating a format.
+- Next useful step: trace how `BiosGuardPolicyOverride` reads and parses the HOB file pointer/size, especially any accesses relative to payload base and any checks against the metadata fields above. Then compare those accesses with this raw payload.

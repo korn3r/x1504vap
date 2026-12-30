@@ -839,3 +839,21 @@ The complete recorded scanner output has 10 occurrences of this GUID, but none i
 - Strong static conflict: the only structurally valid extracted selector candidate (7934156D...) has data size 0x105E0, but its own header DWORD +0x10 is 0x10640. Under PI-defined BufferSize semantics, BiosGuardServices rejects it at the explicit equality check.
 - Unknown: whether the 2CBC... branch resolves to a valid FFS file in an unscanned volume, whether this PEI FFS implementation deviates from PI semantics, and whether the target consumer is reached at runtime.
 - Do not reinterpret BufferSize as including the FFS header: the PI specification explicitly defines it as the size of file data, not the header.
+
+
+### Aligned FFS-header follow-up for alternate GUID (2026-12-30)
+
+User-provided scan output: `touchpad/biosguard-2cbc-aligned-ffs-scan-2026-12-30.txt`.
+
+The scan reports exactly two 8-byte-aligned occurrences of `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7`, both at offset `0x9510` in the extracted `SiliconPolicyPeiPreMem/1 TE image section/body.bin` for FV_BB and FV_BB_BACKUP. Both decode identically:
+
+- Type `0x24`, attributes `0x7C`, state `0x4C`.
+- Declared 24-bit file size `0xF9C1F0`, which does not fit the TE image.
+
+These are not plausible FFS file headers. The two matches are mirrored main/backup image copies, not evidence of two separate FFS records. The scan covers the extracted tree paths shown in its output; it does not prove absence from every raw FV or firmware region.
+
+### Revised status
+
+- The alternate `2CBC...` filename GUID remains unresolved and no valid FFS header for it has been identified in the scanned extraction.
+- The only valid extracted RAW FFS file matching the other selector GUID remains `7934156D-CFCE-460E-92F5-A07909A59ECA`, whose data size `0x105E0` conflicts with its payload header field `0x10640` under the PI-defined `BufferSize` semantics.
+- Next discriminating step: scan original raw FV byte streams (not only extracted `body.bin`/TE files) using FFS-aware traversal from each FV header and file alignment, validating file header checksum, data checksum/state, and bounds. A raw GUID byte search alone is insufficient.

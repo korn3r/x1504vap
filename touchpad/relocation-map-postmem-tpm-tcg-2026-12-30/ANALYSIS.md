@@ -181,3 +181,22 @@ The latest `touchpad/cmd-output.txt` provides caller context for three TPM PEIM 
 **Evidence boundary:** these call sites confirm creation of other type-4 HOBs, not creation of the target relocation-map HOB. The bytes at `0xD4B0` and `0xD480` should be decoded as separate GUID constants before assigning symbolic names. No TPM producer of the target GUID is established by this output.
 
 The pasted output contains no matching TCG caller-context blocks for RVAs `0x07F2`, `0x0B19`, `0x0B68`, or `0x0CC4`; their arguments and GUID sources remain unreviewed.
+
+
+## Follow-up: TCG PEIM HOB-creation paths (2026-12-30)
+
+The uploaded caller-context output (file `Вставленный текст(20261230-202552).txt`) shows multiple type-4 HOB creation paths in `AmiTcgPlatformPeiAfterMem`. None of the GUID sources in these paths is the target GUID constant at RVA `0x7B80`.
+
+- **RVA `0x7F2`:** calls PEI Services slot `+0x34` with HOB type `0x04`, requested length `(EBP + 1) * 0x18`, and an output pointer. On success, copies four DWORDs from `0x7B40` to returned HOB `+8`. This is a different GUID source from target `0x7B80`.
+- **RVA `0xB19`:** calls slot `+0x34` with type `0x04`, length `0x1C`, and output pointer. On success, copies four DWORDs from `0x7A60` to HOB `+8`; not target `0x7B80`.
+- **RVA `0xB68`:** calls slot `+0x34` with type `0x04`, length `0x140`, and output pointer. On success, copies four DWORDs from `0x7B00` to HOB `+8`; not target `0x7B80`.
+- **Helper `0xCA1`, call at RVA `0xCC4`:** invokes slot `+0x34` with HOB type `0x04`; it is a helper, not a separate caller path. The wrapper around `0xCDA` adds `0x18` to EDX, calls `0xCA1`, then copies a 16-byte GUID from `0x7AB0` to returned HOB `+8`. This is another non-target GUID-HOB creation path. The caller(s) of `0xCDA` and the requested size still need to be traced.
+
+**Evidence boundary:** the listed TCG paths create type-4 HOBs with GUID data sourced from `0x7B40`, `0x7A60`, `0x7B00`, or `0x7AB0`, rather than the target GUID at `0x7B80`. This does not prove that the entire PEIM has no target-HOB producer; it excludes only these statically inspected paths.
+
+### Current producer-search status
+
+- TPM inspected creation paths at `0x1788` and `0x1C9F` publish GUIDs from `0xD4B0` and `0xD480`, not target `0xD540`.
+- TCG inspected creation paths publish GUIDs from `0x7B40`, `0x7A60`, `0x7B00`, and `0x7AB0`, not target `0x7B80`.
+- Both PEIMs remain confirmed static consumers of the target GUID HOB.
+- No producer of the target GUID has been confirmed.

@@ -27,14 +27,22 @@ PEI DEPEX opcode interpretation: `0x02=PUSH`, `0x03=AND`, `0x04=OR`, `0x08=END`.
   - Expression: `PCD`.
 - `FspsWrapperPeim`: `PUSH F894643D-C449-42D1-8EA8-85BDD8C65BDE; PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; AND; END`.
   - Expression: `MemoryDiscovered AND Reset2 AND PCD`.
-- `FspWrapperPeim`: `PUSH F894643D-C449-42D1-8EA8-85BDD8C65BDE; PUSH D1D5E3E2-5683-4F96-9C9E-2EC3481DEA88; OR; PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; AND; END`.
-  - Expression: `(MemoryDiscovered OR D1D5E3E2-5683-4F96-9C9E-2EC3481DEA88) AND Reset2 AND PCD`.
+- `FspWrapperPeim`: `PUSH F894643D-C449-42D1-8EA8-85BDD8C65BDE; PUSH E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88; OR; PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; AND; END`.
+  - Expression: `(MemoryDiscovered OR E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88) AND Reset2 AND PCD`.
 
 GUID identification:
 - `F894643D-C449-42D1-8EA8-85BDD8C65BDE`: `EFI_PEI_MEMORY_DISCOVERED_PPI_GUID`.
 - `01F34D25-4DE2-23AD-3FF3-36353FF323F1`: `EFI_PEI_PCD_PPI_GUID`.
 - `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`: PPI installed by `ResetSystemPei`; prior static PPI-provider scan establishes its publisher.
-- `D1D5E3E2-5683-4F96-9C9E-2EC3481DEA88`: identity and publisher not established in this audit.
+- `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88`: identity and publisher not established in this audit.
+
+## GUID byte-order correction
+
+The FspWrapperPeim DEPEX byte stream at offset 0x14 contains the 16 bytes:
+
+`D1 D5 E3 E2 56 83 96 4F 9C 9E 2E C3 48 1D EA 88`.
+
+Interpreting these bytes as an EFI `GUID` structure (little-endian Data1, Data2 and Data3 fields) yields `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88`. The previous label `D1D5E3E2-5683-4F96-9C9E-2EC3481DEA88` was an incorrect decode and must not be used for firmware-tree searches. The full-tree scan performed with that incorrect label returned zero hits and is not evidence that the corrected GUID is absent.
 
 ## Consequence for SMM Access provider ordering
 
@@ -55,7 +63,7 @@ The latest upload contains no APRIORI body payload; `depex-inventory.txt` ends a
 - **Confirmed (static):** the four DEPEX byte streams, their sizes and hashes, and byte-identical main/backup copies listed above.
 - **Confirmed (static):** the four Boolean expressions after decoding the PEI DEPEX opcodes.
 - **Confirmed (static, prior audit):** `ResetSystemPei` installs PPI `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`.
-- **Unknown:** publisher and semantic identity of `D1D5E3E2-5683-4F96-9C9E-2EC3481DEA88`.
+- **Unknown:** publisher and semantic identity of `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88`.
 - **Unknown:** whether an APRIORI GUID entry orders any of these four modules in its containing FV.
 - **Unknown:** actual PEIM dispatch order and whether `NvmeUnlockPei` reaches its conditional `LocatePpi(Instance=0)` path on a given S3 boot.
 - **Not established:** that `FspWrapperPeim` is the first SMM Access PPI provider selected by `LocatePpi(Instance=0)`.

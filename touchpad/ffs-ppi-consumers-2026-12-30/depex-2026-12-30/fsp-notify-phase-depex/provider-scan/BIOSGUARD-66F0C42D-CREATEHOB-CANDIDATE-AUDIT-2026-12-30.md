@@ -572,3 +572,25 @@ The producer routine at `0xFFCB7F8E` was followed through its return at `0xFFCB8
 - `+0x308/+0x30C/+0x320` are output slots for helper `0xFFCB7ED1`. The helper performs a PEI firmware-volume lookup using PEI Services slots `+0x68` and `+0x6C`, then derives an address at FV base `+0x18` and a second returned value. Exact interface/type semantics should be checked against the PI/EDK2 PEI Services definition before naming these fields.
 - The producer copies or initializes many more payload fields than the currently inspected consumers read. The table is a partial write map, not a C structure declaration.
 - Static code does not establish that the PEIM ran, that CreateHob succeeded on a given boot, or that the HOB was consumed at runtime.
+
+
+## Producer-to-consumer field cross-reference (2026-12-30)
+
+The following aligns observed producer writes with already inspected consumer reads. It is an offset-level cross-reference only; semantic field names remain provisional.
+
+| HOB offset | Producer observation | Consumer observation | Current confidence |
+|---|---|---|---|
+| `+0x9C` | Flag word receives conditional bits and unconditional bit `0x10` | `CpuInitDxe` tests bit `0x10` before one CPU initialization path | Strong structural match; exact bit meaning unknown |
+| `+0xBC` | Byte initialized to zero | `BiosGuardPolicyOverride`, `FlashDriver`, and `FlashDriverSmm` read it as count and cap at `0x3F` | Confirmed count-like field; producer's inspected path leaves it zero |
+| `+0xC0` | DWORD initialized from a base plus `0x60000` | Not yet fully mapped in consumer code | Observed producer field; semantics unknown |
+| `+0xC4` | DWORD initialized from local values; consumer treats it as start of range records | Flash drivers copy records beginning at `+0xC4`, with 8-byte stride and count from `+0xBC` | Strong match to range-table base; full producer population unresolved |
+| `+0x308` | Zeroed, then passed as output slot to FV helper | `BiosGuardServices` and `RomDataMigration` use returned pointer/value in follow-on processing | Confirmed shared pointer/output field; semantic type unknown |
+| `+0x30C` | Zeroed, then passed as second output slot to FV helper | `RomDataMigration` writes it after follow-on operation; other readers not yet fully enumerated | Observed output field; semantics unknown |
+| `+0x318` | Byte zeroed | `CpuInitDxe` tests this byte before a separate CPU initialization path | Strong structural match; exact meaning unknown |
+| `+0x320` | Zeroed, then passed as another output slot to FV helper | `BiosGuardServices` and `RomDataMigration` read it and pass it onward | Confirmed shared output field; semantic type unknown |
+
+### Immediate next reverse-engineering targets
+
+1. Decode helper `0xFFCB7ED1` and its two PEI firmware-volume service calls sufficiently to identify the exact objects returned into `+0x308/+0x30C/+0x320`.
+2. Follow the producer's local values used for `+0xC0/+0xC4` backwards to determine whether they describe a physical range, FV span, or another address interval.
+3. Enumerate every read/write of HOB offsets `+0x2E8`, `+0x2F0`, `+0x2F2`, `+0x2F4`, `+0x2C0..+0x2EC`, and `+0x310..+0x31E` across all confirmed consumers before assigning structure member names.

@@ -1197,3 +1197,36 @@ Image:
 - **Inferred only:** the protocol appears to expose a variable-length or count-indexed collection of records. The precise structure definition and meanings of its fields are unknown.
 - The protocol GUID at `0x6020` and the compared 128-bit constant formed by `0x60C0/0x60C8` remain undecoded. Do not assign names or semantics without recovering the data bytes or locating a matching protocol definition.
 - Static disassembly does not establish that the protocol is located, the record match occurs, or the HOB lookup executes on the target system.
+
+
+## SaLateInitSmm protocol and record-match GUID constants decoded (2026-12-30)
+
+Image:
+- Module: `SaLateInitSmm`
+- SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`
+- PE section mapping from metadata: `.data` RVA `0x6000`, raw pointer `0x4E00`; therefore RVA `0x6020` corresponds to raw file offset `0x4E20`.
+
+### LocateProtocol GUID at RVA 0x6020
+
+- Bytes at RVA `0x6020`:
+  `27 1F AA C6 97 55 02 48 9F 63 D6 28 36 59 86 35`
+- EFI GUID decode: `C6AA1F27-5597-4802-9F63-D62836598635`.
+- The GUID is passed by the caller at `0x1EAB` to Boot Services `LocateProtocol` at `0x1EB2`; the returned interface pointer is passed to `0x1C98`.
+- Exact-GUID public web search did not return a reliable match. Protocol name and semantic identity remain **Unknown**.
+
+### Record-match constant at RVA 0x60C0
+
+- QWORD at `0x60C0`: `0x476EA9D21ED2D6F1`.
+- QWORD at `0x60C8`: `0x8210055BD9AD748E`.
+- In-memory 16-byte sequence:
+  `F1 D6 D2 1E D2 A9 6E 47 8E 74 AD D9 5B 05 10 82`.
+- EFI GUID decode: `1ED2D6F1-A9D2-476E-8E74-ADD95B051082`.
+- Routine `0x1C98` compares these two QWORDs against each candidate protocol record at offsets `+0x08` and `+0x10`. This is a confirmed static 128-bit record filter; it is not the secondary BIOS Guard HOB GUID.
+- Exact-GUID public web search did not return a reliable match. Meaning of the constant and its relation to the protocol's records remain **Unknown**.
+
+### Relation to secondary BIOS Guard HOB
+
+- The matched protocol record triggers a separate lookup using GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` at RVA `0x60F0`.
+- The result remains unused at this callsite. The protocol record itself supplies the fields subsequently copied into module globals.
+- No evidence currently ties either decoded GUID to a named public UEFI protocol or to the BIOS Guard payload format.

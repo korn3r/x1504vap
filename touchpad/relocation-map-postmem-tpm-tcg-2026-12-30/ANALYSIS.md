@@ -1171,3 +1171,18 @@ Useful disassembly ranges:
 - `0xFFB85755–0xFFB8581E`: generic delay/service wrappers and slots `+0xB0`, `+0x34`, `+0x28`, `+0x30`.
 - `0xFFB8579D–0xFFB857F6`: argument construction for the latter three methods.
 
+
+
+### Correction: `0xFE001022` is an address operand, not an identified PCD token (2026-12-31)
+
+The preceding call-shape note described `0xFE001022` as a token-like key. That wording is withdrawn.
+
+Cross-reference against the separate absolute-address audit `touchpad/setup-protocol-provider/fe001024-write-search-2026-12-28.md` shows that firmware code treats `0xFE001020`, `0xFE001021`, and `0xFE001022` as direct byte addresses in a shared state region. For example, the audit records a writer at VA `0xFF96A475–0xFF96A480` that updates bit 2 of byte address `0xFE001022`. The same audit explicitly leaves the semantic identity and physical mapping of the `0xFE001020` region unknown; it must not be labelled GNVS or MMIO without independent memory-map evidence.
+
+Reinterpretation of the `SiInitPreMemFsp` call at `0xFFB5A6B9–0xFFB5A6E2`:
+- **Confirmed:** the value `0xFE001022` is passed to slot `+0x18`; the returned byte is masked with `0x7A`; the same address and modified byte are passed to slot `+0x28`.
+- **Observed:** this is consistent with an address-based byte read-modify-write operation, not evidence of a PCD token Get/Set.
+- **Inferred:** the table at `[Context+0x14784]` may be a register/address-access service table or a private abstraction that includes such operations. Its exact interface identity remains unknown.
+- **Unknown:** whether the table provides generic MMIO, another address space, or a platform-specific register-access abstraction; no physical mapping is established by the address alone.
+
+The earlier conclusion that the table is a **private/extended PCD-like service interface** is therefore too specific and is withdrawn as a positive classification. Retain the neutral classification **unknown private service interface with address-access-shaped methods**. The argument-shape mismatch with standard PCD PPIs and the extra slot `+0xB0` remain valid reasons not to identify it as a standard PCD PPI. Do not count its calls as DynamicEx token `0x30005` writers.

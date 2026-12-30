@@ -34,18 +34,41 @@ Token numbers are one-based; LocalTokenNumberTable index is TokenNumber - 1.
 
 The three platform tokens are type-consistent with PCD_PPI.GetBool calls previously identified in PlatformInitPostMem. The DynamicEx token A1AFF049...:0x30006 is type-consistent with a Get64 call.
 
-## Runtime database initialization: implementation-derived result
+## Runtime database initialization: confirmed static PcdPeim path
 
-Upstream EDK II PEI PCD BuildPcdDatabase():
-1. Allocates a GUID HOB of Length + UninitDataBaseSize.
-2. Zeroes the complete allocation.
-3. Copies only Length bytes from the Raw database binary.
+The FV_BB1 PcdPeim disassembly contains the actual BuildPcdDatabase sequence, not merely an upstream implementation analogue.
 
-For this database, that implies a runtime allocation of 0x3966 bytes and a zero-initialized tail [0x3578, 0x3966). All six PCD value offsets above lie in that tail.
+Image: SHA-256 45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b; image base 0xFFFCA7B0.
 
-Therefore, if this firmware follows the same BuildPcdDatabase sequence and the HOB is successfully built, these six values begin at zero. Subsequent PCD Set calls can change them. This is implementation-derived, not yet platform-runtime-confirmed.
+Static call path:
+- PEIM entrypoint RVA 0x27D jumps to initialization routine RVA 0x484.
+- RVA 0x484 calls PEI Services RegisterForShadow through slot +0x74. In the branch where the return status is not 0x80000014 (EFI_ALREADY_STARTED), control reaches VA 0xFFFCAD24 and directly calls BuildPcdDatabase at VA 0xFFFCB659 (RVA 0xEA9).
+- This establishes a static entrypoint-to-builder call path. Actual runtime dispatch and successful service calls remain unproven.
+
+BuildPcdDatabase at RVA 0xEA9:
+1. Calls helper RVA 0x15F7 (VA 0xFFFCBDA7), which invokes PEI Services FfsFindSectionData at slot +0x40 with section type 0x19 (RAW). This obtains the Raw section data from the PcdPeim FFS file.
+2. Treats the returned Raw database pointer as ESI. Reads Length from [ESI+0x14] and UninitDataBaseSize from [ESI+0x24].
+3. Calls BuildGuidHob helper RVA 0x1557 (VA 0xFFFCBD07) with GUID pointer RVA 0x1760 (gPcdDataBaseHobGuid) and payload length Length + UninitDataBaseSize.
+4. BuildGuidHob adds 0x18 for the HOB header and calls CreateHob wrapper RVA 0x151E (VA 0xFFFCBCCE). That wrapper invokes PEI Services CreateHob slot +0x34 with HOB type 4 (GUID extension).
+5. After allocation, calls zeroing helper RVA 0x16D8 (VA 0xFFFCBE88), which calls the image's zero-fill routine RVA 0x260 (VA 0xFFFCAA10) for Length + UninitDataBaseSize bytes.
+6. Calls copy helper RVA 0x164F (VA 0xFFFCBDFF), which calls the image's memmove routine RVA 0x220 (VA 0xFFFCA9D0), copying exactly Length bytes from the Raw section to the HOB data pointer.
+
+For the FV_BB1 database:
+- Length = 0x3578.
+- UninitDataBaseSize = 0x3EE.
+- HOB payload allocation = 0x3966 bytes.
+- Total GUID HOB length including 0x18-byte HOB header = 0x397E bytes.
+- Zero fill covers [0x0000, 0x3966) in the HOB payload.
+- Raw copy covers [0x0000, 0x3578).
+- Therefore the runtime database tail [0x3578, 0x3966) is explicitly zeroed by this ASUS PcdPeim code path.
+
+All six target value offsets (0x3660, 0x38FB, 0x38FC, 0x390D, 0x390E, 0x3922) fall in that zeroed tail. Their initial value immediately after successful BuildPcdDatabase execution is therefore zero. Later PCD Set operations may change them.
 
 The Raw bytes at the same file offsets are SKU delta record data, not the runtime values. Do not interpret Raw offset 0x3660 as the UINT64 PCD value.
+
+Additional BuildGuidHob callsites:
+- A separate callsite at RVA 0x46A also passes the static PCD database HOB GUID, but obtains the copy source from a local output pointer and copies a length from another PCD-HOB-derived structure. Its role (override/restore path) is not assigned here.
+- A separate callsite at RVA 0x2EE passes a dynamic GUID pointer ESI+0x14; it is not established as the PCD database HOB producer.
 
 ## PCD database HOB GUID and PcdPeim consumer path
 

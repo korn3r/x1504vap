@@ -1503,3 +1503,29 @@ This preserves all bits except bit 1 and sets bit 1 equal to bit 0 of byte `[EBP
 - Confirmed: SiliconPolicyPeiPreMem has a direct code path that obtains the 4A record pointer and writes its DWORD `+0x3C`.
 - Confirmed: the update sets bit 1 from bit 0 of byte 1 of a 0x578-byte buffer returned by a C133-record function pointer, while preserving other DWORD bits.
 - Unknown: semantic name of the service/key and meaning of the buffer byte; runtime call success; whether this writer executes before the SiInitPreMemFsp notification callback on boot.
+
+
+### Correction: 0xFFCBDB64 is a separately located PPI GUID, not a C133 record key (2026-12-31)
+
+Re-audit of `SiliconPolicyPeiPreMem` disassembly (TE SHA-256 `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`) corrects the interpretation in the preceding writer analysis.
+
+- Helper `0xFFCB7086` is a PEI Services `LocatePpi()` wrapper, not the C133 record-search helper. It calls PEI Services slot `+0x20`, passing GUID pointer in ECX, Instance=0, PpiDescriptor=NULL, and caller-supplied output pointer for the PPI interface.
+- At `0xFFCB743B-0xFFCB7442`, the code calls this wrapper with GUID pointer `0xFFCBDB64` and output pointer `[EBP-0x14]`. This GUID is therefore the name of a separate PPI, not a C133 variable-record key.
+- The returned interface pointer is loaded from `[EBP-0x14]` at `0xFFCB7459`; the code calls its first function pointer at `[EAX]` at `0xFFCB7468`.
+- Arguments passed to that method include a 0x578-byte output buffer at `[EBP-0x590]`, an in/out size initialized to `0x578`, zero, and two static pointers `0xFFCBDE14` and `0xFFCBE414`. The method's GUID, prototype, and semantics remain unresolved until the 16 bytes at data address `0xFFCBDB64` are decoded and the PPI provider is located.
+- The three C133 lookups in the same function are distinct: key pointers `0xFFCBDB54`, `0xFFCBDE54`, and `0xFFCBDD74` are passed to C133 record-search helper `0xFFCB6D7C` at `0xFFCB7409-0xFFCB7430`. The PPI lookup using `0xFFCBDB64` is separate and occurs afterward.
+- The earlier statement that the buffer-producing function pointer came from a C133 record keyed by `0xFFCBDB64` is withdrawn. Current confirmed chain: SiliconPolicyPeiPreMem locates a separate PPI by GUID `*(EFI_GUID*)0xFFCBDB64`, calls its first method with a 0x578-byte output buffer, and uses byte 1 of the returned buffer to update bit 1 of the C133 4A record's DWORD `+0x3C`.
+
+TE section mapping from object metadata:
+- `.data` disassembly VA base: `0xFFCBDAB4`.
+- `.data` raw file offset: `0x92A0`.
+- GUID address `0xFFCBDB64` maps to raw TE file offset `0x9350`.
+- Next required raw inspection: dump at least 16 bytes at file offset `0x9350` from the exact TE body and decode as EFI_GUID. Also inspect nearby bytes at `0x9340-0x9370` to establish neighboring static data boundaries.
+
+PI specification reference: `LocatePpi()` takes a GUID, instance, optional descriptor output, and PPI interface output; it discovers a GUID-named interface in the PEI PPI database. See UEFI PI 1.8 `LocatePpi()`: https://uefi.org/specs/PI/1.8/V1_Services_PEI.html#locateppi.
+
+Evidence status:
+- Confirmed: `0xFFCBDB64` is passed to the PEI Services LocatePpi slot as a GUID pointer.
+- Confirmed: a separately located PPI's first method is called with the 0x578-byte output buffer.
+- Unknown: the GUID value/name at raw offset `0x9350`, provider PEIM, method prototype, and meaning of output byte 1.
+- The C133 +0x3C writer finding remains valid; only the source of the 0x578-byte buffer is corrected.

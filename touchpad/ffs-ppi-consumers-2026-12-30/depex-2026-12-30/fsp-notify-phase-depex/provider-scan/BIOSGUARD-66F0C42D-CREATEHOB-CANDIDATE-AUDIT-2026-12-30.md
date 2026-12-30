@@ -2170,3 +2170,23 @@ Constructor `0xFFB46ECF` invokes this mechanism over numerous descriptor arrays.
 The constructor first computes object capacity from these table descriptors, allocates a variable-sized object, initializes a base 0x24-byte record, then appends the described records. The allocator wrapper `0xFFB46EAE` calls `0xFFB46E93`; that helper obtains a service/interface pointer through `0xFFB488BE` and invokes method offset `+0x4C`. The identity and allocation contract of that indirect service remain unknown.
 
 **Next decode required:** resolve each entry's source pointer to its 16-byte GUID and record its size, metadata byte, and callback VA. This will allow grouping record types and inspecting the callbacks for actual policy semantics.
+
+
+### Important consumer-path correction: SiInitFsp uses gSiPolicyPpiGuid, not C133 directly (2026-12-30)
+
+A direct caller review in `SiInitFsp` shows that the matching record GUID `81BAF3C9-F295-4572-8B21-793FA31BA5DB` does **not** establish direct consumption of the C133 PPI.
+
+Image: `SiInitFsp`, SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`; disassembly object `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm`.
+
+- At RVA `0x4B0`, `SiInitFsp` obtains an interface via helper `0x12567`, builds a PPI descriptor with flags `0x80000010`, GUID pointer `0x372F0`, and that interface pointer, then calls `0x1B071` to install it.
+- GUID at RVA `0x372F0` is `AEBFFA01-7EDC-49FF-8D88-CB848C5E8670`, identified as `gSiPolicyPpiGuid`.
+- At RVA `0x4F7`, the next routine calls `0x1B096` with the same GUID pointer `0x372F0`. Wrapper `0x1B096` executes `sidt` to obtain the PEI Services table and calls function pointer at table offset `+0x20`, i.e. `LocatePpi`.
+- The returned interface pointer is retained at local `[esp+0x14]` and is passed as ECX to helper `0x799D` for record lookups.
+- At RVA `0xA78–0xA8B`, `0x799D` is called with GUID pointer `0x37370` = `81BAF3C9-F295-4572-8B21-793FA31BA5DB`. On match, it returns a pointer to a record in the collection supplied by the `gSiPolicyPpiGuid` interface. The caller later reads record byte `+0x20` and copies bit 0 to target HOB byte `+0x7E4`.
+- Separately, the C133 constructor table in `SiInitPreMemFsp` contains an entry keyed by the same GUID `81BAF3C9-...` at table entry VA `0xFFBD0160`, source GUID VA `0xFFBCE400`, size `0x44`, attr `0x01`, callback `NULL`.
+
+**Confirmed:** SiInitFsp obtains the collection used by `0x799D` from the `gSiPolicyPpiGuid` interface, not by a visible direct LocatePpi call for C133.
+
+**Observed:** both the C133 constructor's descriptor list and the SiInitFsp policy-collection lookup use the same record GUID `81BAF3C9-...`.
+
+**Unknown:** whether the C133-generated object is copied into, registered with, or otherwise contributes to the `gSiPolicyPpiGuid` collection. The shared record GUID alone does not prove that data-flow relationship. Trace `SiInitFsp` helper `0x12567`, its policy-interface construction, and all writers/providers for the `gSiPolicyPpiGuid` collection before asserting a link.

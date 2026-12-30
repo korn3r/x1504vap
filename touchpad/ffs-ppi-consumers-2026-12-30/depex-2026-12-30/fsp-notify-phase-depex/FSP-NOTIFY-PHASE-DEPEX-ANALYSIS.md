@@ -89,3 +89,17 @@ Static provider and replacement relationships are confirmed; runtime success and
 ## D570 publisher detail (2026-12-30)
 
 The prior shorthand “static InstallPpi descriptor” is corrected: PlatformInitPostMem stores the D570 GUID statically at `.data` RVA `0x135D0`, but allocates and fills the 12-byte `EFI_PEI_PPI_DESCRIPTOR` at runtime. The descriptor has flags `0x80000010`, GUID pointer `0x135D0`, and PPI interface pointer NULL. The code calls the InstallPpi service wrapper at RVA `0x62E` after main init routine RVA `0x3836`; it skips publication if AllocatePool fails and ignores the InstallPpi return status. See `provider-scan/D570-PLATFORMINITPOSTMEM-PPI-PUBLICATION.md`.
+
+
+## Target PeiCore confirms NULL-interface D570 acceptance (2026-12-30)
+
+The exact FV_FSP_M PeiCore image (`2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`) was inspected, rather than relying solely on upstream EDK2.
+
+- PEI Services table at `0xFFB3620C`: InstallPpi pointer `0xFFB33FE7`, LocatePpi pointer `0xFFB34060`.
+- InstallPpi internal routine `0xFFB33F48` checks that the descriptor list is non-NULL and tests descriptor flag bit `0x10`; it stores the descriptor pointer. It does not inspect descriptor field `+8` (Ppi interface).
+- LocatePpi routine `0xFFB34060` compares the GUID and, on match, returns descriptor field `+8` without checking whether the value is NULL. Thus a matching PPI can be found successfully with a NULL interface output.
+- PlatformInitPostMem's D570 descriptor has flags `0x80000010` and Ppi=NULL.
+
+This confirms that the target PEI Core accepts the descriptor form and that the PPI database can represent D570 as a GUID-presence marker. It strongly supports, but does not runtime-prove, the interpretation that D570 exists to satisfy FspNotifyPhasePeim's DEPEX rather than to expose a callable interface.
+
+Detailed disassembly: `provider-scan/PEICORE-D570-NULL-PPI-ACCEPTANCE.md`.

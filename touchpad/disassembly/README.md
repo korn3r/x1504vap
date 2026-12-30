@@ -282,7 +282,7 @@ All listed GUIDs differ from the target AMI CMOS Access PPI. See provider-search
 ### Storage / recovery / security PEIM follow-up
 
 - RstVmdPeim SHA c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5: inspected PEI Services calls are LocatePpi and other service slots; apparent +0x18 calls dispatch through object interfaces, not InstallPpi.
-- NvmeRecovery SHA 3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6: confirmed InstallPpi at 0x347 via wrapper 0x228E. GUID 70B0AF26-F847-4BB6-AAB9-CDE84FC61431; interface NULL; not target.
+- NvmeRecovery SHA 3e5d59997098f68b977f1bfa1d6afe439ec26a931ee8cc73ffa1862071409fa6: correction — InstallPpi at 0x347 via wrapper 0x228E publishes GUID 695D8AA1-42EE-4C46-805C-6EA6BCE799E3 with a dynamically allocated non-NULL interface. Separately, NvmeRecovery calls LocatePpi for 70B0AF26-F847-4BB6-AAB9-CDE84FC61431 at 0x540 and invokes the returned interface's first method; this PPI is published by IntelVTdDmarPei and also consumed by RstVmdPeim. Earlier attribution of 70B0AF26 to NvmeRecovery's InstallPpi descriptor was incorrect.
 - Recovery/FsRecovery SHA 712ef6dc71901f58a82166ef86ed0a4514d5af19ea828182433e8c21b90d3121: LocatePpi/GetHobList paths; no confirmed InstallPpi identified.
 - MsegSmramPeim SHA a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49: GetHobList and CreateHob; no confirmed InstallPpi identified.
 - TcgPeiplatform SHA 220d86e113383ce3110f51fa4fd11a64023fe39364c57009b9ee21beb34309a1: dynamically registers a NotifyPpi descriptor (flags 0x80000020) via slot +0x24; not an InstallPpi publisher.

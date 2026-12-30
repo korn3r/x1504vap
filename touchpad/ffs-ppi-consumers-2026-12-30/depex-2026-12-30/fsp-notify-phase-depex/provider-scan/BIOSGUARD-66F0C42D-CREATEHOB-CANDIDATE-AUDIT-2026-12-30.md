@@ -2461,3 +2461,30 @@ A separate helper `0xB1CD` locates GUID at raw/RVA `0x13090`, which user decoded
 The `0x131D0`, `0x13110`, and `0x130D0` PPI providers are not identified by the current evidence. Their exact GUIDs should be scanned across all extracted `body.bin` images, then each independent PE32/TE hit should be checked for LocatePpi, InstallPpi, and DEPEX role. The previously reported 5F PPI self-provider is not part of this unresolved set.
 
 Evidence: user-provided GUID decode at raw offsets `0x131D0`, `0x13110`, `0x130D0`, `0x13090`, `0x12FE0`, `0x13030`; disassembly object above, function `0xE037`, helper `0x653`, self-lookup `0xB1CD`, consumer `0xB1E9`. Static call paths confirmed; runtime LocatePpi success and provider dispatch remain unknown.
+
+
+### Follow-up scan: candidate PPI GUIDs also appear in HOB/record lookup contexts (2026-12-30)
+
+Input: `touchpad/cmd-output.txt`, fetched from GitHub blob (content SHA `42e8664dc23378ce23cc6317518845c92d9c2201`). The scan reports 89 unique `(GUID, body SHA-256, offset)` records across the three selectors; this includes nested/container copies and is not 89 independent firmware modules.
+
+#### `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`
+- Standalone `TpvPei` TE image SHA `8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f`, raw GUID offset `0xB50`, maps to VA `0xFF95084C` (TE `.data` starts raw `0xB20`, VA `0xFF95081C`).
+- `TpvPei` code at `0xFF94FF4A` passes `0xFF95084C` to helper `0xFF9503B8`. That helper calls `0xFF95036C`, which obtains the PEI HOB list via PEI Services slot `+0x30`, then searches type-4 GUID HOBs. This is a confirmed static GUID-HOB lookup, not a PPI install.
+- `SiInitPreMemFsp` backup TE SHA `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`, raw GUID offset `0x953EC`, maps to VA `0xFF8804D0`.
+- Callers at `0xFF7EB7E7` and `0xFF7EF30D` pass `0xFF8804D0` to helper `0xFF7F50C8`. That helper delegates to `0xFF7F5093` after obtaining the HOB list through helper `0xFF7F505D`; the neighboring helper `0xFF7F50D8` separately uses CreateHob slot `+0x34`. The observed callsites use the GUID for a HOB lookup, not as an InstallPpi descriptor.
+- `FspInit` PE32 SHA `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`, raw GUID offset `0x4920`, is passed at code RVA `0x3FDA` to helper `0xE80`. `0xE80` calls `0xE34` to obtain the HOB list (PEI Services slot `+0x30`), then walks HOB type 4 entries and compares their GUIDs. Again, this is a GUID-HOB lookup.
+- Therefore `455702CE...` has confirmed HOB-GUID usage in TpvPei, SiInitPreMemFsp, and FspInit. Its separate use as the `LocatePpi` selector at `PlatformInitPostMem` RVA `0xE043–0xE058` remains real static evidence, but no provider is identified yet. Do not equate its HOB use with a PPI provider.
+- `Usb4PlatformPei` has standalone image-body hits at raw offsets `0xCA0` (SHA `a6814d57bcb34eff26d143ab452a66709c36b5cb0ae9beddd063bb0429048d25`) and `0xC60` (SHA `c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a`); its code role is not yet inspected.
+
+#### `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`
+- Standalone `PcdPeim` body hit raw `0xF18`, SHA `2d3418058f7d7175215e2839c7165b263dbc8aae5048597ed2427e10731e33be` (also raw section SHA `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`, offset `0xF14`).
+- Standalone `PcdDxe` body hit raw `0xB28`, SHA `c008552e7e32e77ef965ee51ee5c17b40910aa55ec6644175f6f3a8dbb7bf63d`.
+- `PlatformInitPostMem` uses this GUID as a `LocatePpi` selector at raw/RVA `0x13110` in the E037 initialization path. The PcdPeim/PcdDxe hits make them candidates to inspect, but GUID presence alone does not establish publication.
+- No disassembly for these standalone PCD images was available in the current repository archive during this pass; InstallPpi/LocatePpi role remains Unknown.
+
+#### `D4DBA957-0D9C-4AF2-9D40-35A844E493AD`
+- Standalone hits are `FspInit` PE32 raw `0x4890` and `PlatformInitPostMem` raw `0x130D0` (plus their enclosing image/container copies).
+- In `FspInit`, raw `0x4890` is present in the disassembled data region but no direct code xref to that address was found in the inspected disassembly. Do not call it a provider or consumer on current evidence.
+- `PlatformInitPostMem` explicitly passes `0x130D0` to `LocatePpi` at `0xE08F–0xE094`; provider unknown.
+
+Evidence levels: GUID bytes, static code references, and HOB lookup helper behavior are Confirmed. `455702CE` PPI provider, `69D13BF0` PPI provider, `D4DBA957` PPI provider, and runtime lookup success are Unknown. Next useful images to disassemble: `PcdPeim` (`2d341805...`), `PcdDxe` (`c008552e...`), and `Usb4PlatformPei` (`a6814d57...` / `c8c54e8e...`).

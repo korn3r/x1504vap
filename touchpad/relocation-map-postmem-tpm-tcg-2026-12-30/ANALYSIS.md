@@ -77,3 +77,32 @@ The caller tests the helper return value. On a non-null result it compares field
 2. Inspect TCG helpers at RVAs `0xC8F` and `0xC63` in the same way.
 3. Search each image for PEI Services `CreateHob` calls and trace the GUID argument at each call site. Do not treat GUID presence or a generic CreateHob call as proof of target-HOB production.
 4. Compare the helper behavior with the established `RomDataMigration` and `ResetSystemPei` consumers.
+
+
+## Follow-up: helper bodies confirm GUID Extension HOB enumeration
+
+Command output reviewed from `touchpad/cmd-output.txt` (2026-12-30).
+
+### TPM PEIM
+
+- `0x2067` reads the HOB header type at `[EDX]`, compares it with the requested type in `CX`, and advances using the 16-bit HOB length at `[EDX+2]`. It returns the matching HOB or NULL.
+- `0x2088` iterates the HOB list returned by `0x2067`, compares the 16-byte GUID at `HOB+8` against the caller-supplied GUID, and advances using the HOB length at `HOB+2`.
+- `0x20B4` obtains the HOB-list base through `0x203C`, then dispatches to `0x2088` with the GUID pointer supplied in ECX.
+- Call sites previously identified pass `ECX=0xD540`, the target relocation-map GUID constant in TPM `.data`.
+
+### TCG PEIM
+
+- `0x0C42` is the corresponding HOB-header type/length iterator.
+- `0x0C63` walks the returned HOB list and compares the 16-byte GUID at `HOB+8` with the supplied GUID.
+- `0x0C8F` obtains the HOB-list base through `0x0C17`, then dispatches to `0x0C63`.
+- Call sites previously identified pass `ECX=0x7B80`, the target relocation-map GUID constant in TCG `.data`.
+
+### Evidence assessment
+
+- **Confirmed (static code):** Both PEIMs implement a HOB-list search that filters HOB type `0x0004` (GUID Extension HOB) and compares the embedded 16-byte GUID at offset `+8`.
+- **Confirmed (static references):** Both callers pass the target GUID constant to this search path.
+- **Observed:** The callers subsequently access fields in the returned HOB at offsets including `+0x18` and `+0x24`; TPM and TCG have related but not identical follow-on logic.
+- **Not established:** Runtime execution, presence of a matching HOB on a real boot, exact semantic interpretation of every field, or which module creates/installs the target GUID HOB.
+- **Important:** These two PEIMs are consumers. Their GUID constants and search routines are not evidence that either PEIM produces the relocation-map HOB.
+
+Next inspect `0x203C` / `0x0C17` and the complete callers around the GUID-search calls to identify how the HOB-list base is obtained and what the post-match code does. Separately search all PEI CreateHob/BuildGuidHob-like call paths for the target GUID as an argument; do not treat unrelated GUID HOB creation as a producer.

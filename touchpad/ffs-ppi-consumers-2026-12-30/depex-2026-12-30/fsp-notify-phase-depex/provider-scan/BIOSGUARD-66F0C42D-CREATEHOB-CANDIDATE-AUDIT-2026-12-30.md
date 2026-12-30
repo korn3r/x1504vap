@@ -1164,3 +1164,36 @@ Image:
 
 - These are static disassembly findings. They do not prove that `SaLateInitSmm` is dispatched, that the callsite is reached, or that the secondary HOB exists on the target system at runtime.
 - No semantic name is assigned to the table processed by routine `0x1C98`; the exact purpose of the ignored lookup remains unknown.
+
+
+## SaLateInitSmm routine 0x1C98 input structure and caller (2026-12-30)
+
+Image:
+- Module: `SaLateInitSmm`
+- SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm`
+
+### Caller at RVA 0x1D90
+
+- The caller obtains a protocol interface through the Boot Services function pointer at `[BootServices+0x140]`, passing the protocol GUID pointer at RVA `0x6020` (`0x1E9E–0x1EB2`). In the x64 UEFI Boot Services layout, offset `+0x140` is consistent with `LocateProtocol`.
+- The returned interface pointer is stored at local `[RBP-0x10]`; if non-NULL, it is passed in RCX to routine `0x1C98` (`0x1EB8–0x1EC1`).
+- The protocol GUID bytes at RVA `0x6020` have not yet been decoded; the protocol's semantic identity remains unknown.
+
+### Routine 0x1C98 record traversal
+
+- Input: RCX points to the interface-returned structure.
+- The routine compares its loop index DI with the WORD at input offset `+0x1E` (`0x1CB2`), using that field as the loop bound.
+- It reads a WORD at input offset `+0x02` (`0x1CB8`) and uses it as an upper bound for the per-record offset calculation.
+- Candidate records are addressed relative to input base + `0x24` plus a running offset in EDX (`0x1CD3–0x1CD9`).
+- For each candidate, the routine compares the two QWORDs at record offsets `+0x08` and `+0x10` with QWORD constants at image RVAs `0x60C0` and `0x60C8` (`0x1CDC–0x1CE6`).
+- On a match, it calls HOB lookup helper `0x2AB8` with the secondary BIOS Guard GUID at RVA `0x60F0` (`0x1CFE–0x1D05`). The returned RAX is not tested or consumed.
+- The routine then continues using the matched record pointer RBX: it copies 16 bytes from record offset `+0x24` to global `0xC4A0`, 16 bytes from record offset `+0x34` to global `0xC4B0`, and copies four byte values from the record beginning at `+0x1C` into the global array at RVA `0x8560` (`0x1D39–0x1D6F`).
+- It stores the loop/index value DI to globals at `0x7020` and `0x8570`, then returns (`0x1D71–0x1D8E`).
+
+### Interpretation and limits
+
+- **Observed:** the secondary BIOS Guard HOB lookup is conditional on finding a protocol record whose two QWORD fields match the constants at `0x60C0/0x60C8`.
+- **Confirmed static behavior:** after the lookup, the routine processes fields from the protocol record itself. No use of the lookup return value is visible; no HOB payload field is read at this callsite.
+- **Inferred only:** the protocol appears to expose a variable-length or count-indexed collection of records. The precise structure definition and meanings of its fields are unknown.
+- The protocol GUID at `0x6020` and the compared 128-bit constant formed by `0x60C0/0x60C8` remain undecoded. Do not assign names or semantics without recovering the data bytes or locating a matching protocol definition.
+- Static disassembly does not establish that the protocol is located, the record match occurs, or the HOB lookup executes on the target system.

@@ -803,3 +803,39 @@ Inspected the x64 PE32 image disassembly:
 3. Continue tracing BiosGuardServices after the copy to determine how the copied blob is consumed and whether further header fields/flags are checked.
 
 **Evidence classification:** static RAW HOB pointer/size consumer and copy path confirmed; exact runtime BufferSize, selected FFS alternative, and successful path execution unknown.
+
+
+### PI FfsGetFileInfo BufferSize semantics and alternative GUID re-check (2026-12-30)
+
+The PI specification explicitly defines EFI_FV_FILE_INFO.Buffer as pointing to file data (not the header), and BufferSize as the size of that file data. See PI 1.9, PEI Services §4.5.6: https://uefi.org/specs/PI/1.9/V1_Services_PEI.html#ffsgetfileinfo . The structure order is FileName, FileType, FileAttributes, Buffer, BufferSize.
+
+The producer helper's output structure is consistent with that layout on IA32:
+
+- It passes local [EBP-0x30] as EFI_FV_FILE_INFO * to PEI Services slot +0x6C at 0xFFCB7F68.
+- It reads DWORD [EBP-0x14], offset 0x1C from the local structure base, and writes it through the output-size pointer at 0xFFCB7F7E.
+- For the standard IA32 layout, BufferSize is at offset 0x1C; therefore HOB +0x320 receives the PI-defined data size, excluding the FFS header.
+- Separately, it constructs the data pointer as FileHandle+0x18 (valid for the confirmed 24-byte, non-large-file RAW FFS header).
+
+For the extracted valid file 7934156D-CFCE-460E-92F5-A07909A59ECA:
+
+- FFS total size = 0x105F8.
+- FFS header size = 0x18.
+- FFS data size = 0x105E0.
+- A conforming FfsGetFileInfo result should report BufferSize=0x105E0, matching body.bin length.
+- The payload DWORD at +0x10 is 0x10640, so the BiosGuardServices equality check at 0x1911 would reject this file if it is selected and the PEI service follows the PI definition.
+
+### Alternative filename GUID 2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7
+
+The complete recorded scanner output has 10 occurrences of this GUID, but none is a plausible FFS header:
+
+- FV_BB and FV_BB_BACKUP occurrences at offset 0x2DCC4 (decimal 187,684) decode as type 0x24, attributes 0x7C, state 0x4C, and declared file size 16,368,112, which exceeds the 1 MiB FV container.
+- Repeated occurrences in the extracted FV body and SiliconPolicyPeiPreMem body/TE image are copies of that embedded GUID byte sequence, not independent FFS file records.
+- The scanner reports no valid extracted header.bin for this GUID.
+- This scan does not identify a valid FFS file for the alternate GUID in the scanned tree. It does not prove that no such file exists anywhere in the complete firmware image or in a volume not covered by this extraction.
+
+### Updated conclusion
+
+- Confirmed by PI specification plus static producer layout: HOB +0x320 is intended to hold the RAW file data size excluding the FFS header.
+- Strong static conflict: the only structurally valid extracted selector candidate (7934156D...) has data size 0x105E0, but its own header DWORD +0x10 is 0x10640. Under PI-defined BufferSize semantics, BiosGuardServices rejects it at the explicit equality check.
+- Unknown: whether the 2CBC... branch resolves to a valid FFS file in an unscanned volume, whether this PEI FFS implementation deviates from PI semantics, and whether the target consumer is reached at runtime.
+- Do not reinterpret BufferSize as including the FFS header: the PI specification explicitly defines it as the size of file data, not the header.

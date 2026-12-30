@@ -3038,3 +3038,25 @@ Therefore, for GUID-table index 7 (`69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`):
 Both descriptors encode `PCD_TYPE_DATA` + `PCD_DATUM_TYPE_UINT8`; their value-record offsets are `0x38FB` and `0x38FC`, respectively. Neither carries the UINT8-BOOLEAN marker bit. The prior table assigning `0x010038FC` to ExToken `0x113` and `0x04000394` to ExToken `0x114` was an indexing error and is superseded by this correction.
 
 Recompute all EXMAP-derived local descriptors with `table_index = TokenNumber - 1`. The PCD-name limitation and SKU-boundary caveat remain.
+
+
+### PlatformInitPostMem PCD token type cross-check against the Raw PCD database (2026-12-30)
+
+The user decoded the FV_BB1 PCD database using one-based token numbers (array index = TokenNumber - 1). The results cross-check the previously identified PlatformInitPostMem PCD calls:
+
+| API call in PlatformInitPostMem | Token / pair | Local descriptor | Decoded datum | Value offset |
+|---|---|---|---|---:|
+| gPcdPpi GetBool | local token `0x67` | `0x0110390D` | BOOLEAN (UINT8 + BOOLEAN marker) | `0x390D` |
+| gPcdPpi GetBool | local token `0x68` | `0x0110390E` | BOOLEAN (UINT8 + BOOLEAN marker) | `0x390E` |
+| gPcdPpi GetBool | local token `0xB0` | `0x01103922` | BOOLEAN (UINT8 + BOOLEAN marker) | `0x3922` |
+| PEI PCD PPI Get64 | DynamicEx pair `A1AFF049-FDEB-442A-B320-13AB4CB72BBC : 0x30006` | `0x08003660` | UINT64 | `0x3660` |
+
+This is a strong type-level cross-check: all three local tokens passed to GetBool are encoded as BOOLEAN, and the DynamicEx token passed to Get64 is encoded as UINT64. The `A1AFF049...` token-space GUID is `gEfiMdeModulePkgTokenSpaceGuid`. The PCD name for `0x30006` remains unconfirmed because this database has `PcdNameTableOffset=0`; `PcdVpdBaseAddress64` is a plausible upstream EDK II association but must not be reported as a firmware-confirmed name without build-specific evidence.
+
+For token-space GUID `69D13BF0-AF91-4D96-AA9F-2184C5CE3BC0`, EXMAP entries map tokens `0x113` and `0x114` to local descriptors `0x010038FB` and `0x010038FC`. Both are ordinary DATA UINT8 descriptors (no BOOLEAN marker), with value offsets `0x38FB` and `0x38FC`.
+
+All four offsets `0x3660`, `0x390D`, `0x390E`, and `0x3922`, as well as `0x38FB` and `0x38FC`, exceed header `Length=0x3578` but are within `LengthForAllSkus=0x4780`. They therefore lie in the extended all-SKU database extent; their effective value must be interpreted with the SKU delta table and current SKU selection, not assumed to be ordinary default-SKU bytes. Header `SystemSkuId=0` is observed, but the SKU table has not yet been decoded.
+
+User-provided bytes at offsets `0x38FB` and `0x38FC` begin with zero bytes; this alone does not establish the selected SKU's effective values. The PCD value at `0x3660` and the three BOOLEAN values at `0x390D`, `0x390E`, and `0x3922` have not yet been dumped.
+
+The upstream EDK II PEI PCD implementation confirms the one-based token lookup, the UINT8 BOOLEAN marker test, DynamicEx GUID+token lookup, and local descriptor offset/type dispatch. Its `GetWorker()` uses the descriptor offset for DATA storage. These are implementation references, not proof that ASUS firmware uses an identical source revision: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c .

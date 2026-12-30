@@ -662,3 +662,49 @@ References:
 - Confirmed: `+0x320` receives the `FfsGetFileInfo()` `BufferSize` result.
 - Conditional: `+0x308` equals the file-data pointer only when the matching file uses the standard `0x18)-byte header.
 - Unknown: whether either GUID is present in the relevant FV(s), which branch is taken on this platform, each file's FFS attributes/type/size, and whether the `+0x90` DWORD copied into HOB `+0x90` is metadata or a payload field.
+
+
+## FFS lookup target scan results (2026-12-30)
+
+The local scan output was uploaded as
+`touchpad/biosguard-fv-ffs-files-2026-12-30.jsonl` (32 raw byte/string matches across 11,399 scanned files). The 32 count is **not** 32 distinct FFS files: it includes repeated FV/container and extracted-image copies, plus GUID byte sequences that are not FFS headers.
+
+### Confirmed FFS file: `7934156D-CFCE-460E-92F5-A07909A59ECA`
+
+- A standalone extracted `header.bin` exists at:
+  `14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/41 7934156D-CFCE-460E-92F5-A07909A59ECA/header.bin`
+- The 24-byte header begins with the exact EFI GUID bytes:
+  `6D 15 34 79 CE CF 0E 46 92 F5 A0 79 09 A5 9E CA`.
+- Header fields decoded from the scan:
+  - Type `0x01` (RAW)
+  - Attributes `0x00` (not a large-file header)
+  - Header size `0x18`
+  - State byte `0xF8`
+  - Total FFS file size `0x105F8` (67,160 bytes)
+  - Data size `0x105E0` (67,136 bytes)
+  - Data starts exactly at `FileHandle + 0x18`
+- The main FV_BB and FV_BB_BACKUP copies have identical file-data SHA-256:
+  `c433b6cdc51239264a4c2019882c5ad21ba34937ba2c9afb5f5ee888e03209a2`.
+- DWORD at file-data offset `+0x90` is `0x00000002` in both copies.
+- This is a direct structural match for the producer helper's `FileHandle + 0x18` pointer and the later read at `FileHandle + 0x18 + 0x90`. For this file, `+0x308) can be treated as the file-data pointer if the lookup succeeds, and `+0x90) copied into the HOB is `2`.
+- The file's data size is `0x105E0`, consistent with the helper's `FfsGetFileInfo().BufferSize` output to HOB `+0x320`.
+
+### The other filename GUID: `2CBC10E3-8CD3-442B-8B61-D9A6FFA7CBE7`
+
+- The byte sequence occurs in FV_BB, FV_BB_BACKUP, and extracted copies, including inside the `SiliconPolicyPeiPreMem` image. These are repeated occurrences of the same underlying bytes, not independent FFS file records.
+- At the reported occurrence offset in the FV container, interpreting the bytes as an FFS header yields type `0x24`, attributes `0x7C`, and an implausible declared file size `0x00F9...` larger than the 1 MiB container. It therefore fails basic FFS-header plausibility checks.
+- No standalone extracted `header.bin` for this GUID appears in the uploaded scan results.
+- **Current classification:** confirmed embedded GUID constant / byte sequence; **not confirmed as an FFS FileName header** in the scanned extracted tree. Do not call it absent from every firmware volume solely from this search.
+
+### Additional false-positive pattern for `7934156D...`
+
+The GUID also appears at another location in the FV container where interpreting the following bytes as an FFS header gives type `0x00`, attributes `0x80`, and a declared size larger than the container. That occurrence is not the actual FFS header. The valid file is the separately extracted 24-byte `header.bin` and the matching file record at FV offset `0x49B98` (decimal 302,168) in both main and backup FV_BB images.
+
+### Consequences for the producer helper
+
+- Confirmed: the second selector alternative is a real RAW FFS file in both main and backup FV_BB, with a standard 0x18-byte header.
+- Confirmed: for that file, `FileHandle + 0x18` is the beginning of file data; the helper's pointer arithmetic is structurally correct.
+- Confirmed: the file-data DWORD at `+0x90) is `2`; if this alternative is selected and lookup succeeds, the producer copies `2` into GUID HOB offset `+0x90`.
+- Unknown: whether the platform selects this alternative at runtime. The selector still depends on byte `[0xC00000FC]`.
+- Unknown: whether the first alternative is another valid FFS file in a different FV or a fallback-specific file not represented as a standalone extracted record in this scan.
+- Static presence and structurally valid FFS metadata do not prove that the PEIM selected or successfully opened the file during a particular boot.

@@ -1905,3 +1905,15 @@ The user dumped raw `.data` bytes `0x7360..0x739F` (RVA `0x8560..0x859F`). All 6
 - The four imported S3-record DWORD slots `0x8560..0x856F` are also zero in the static image; their runtime population is performed by the separate `0x1C98` import path.
 - The value at `0x8578` lies 8 bytes after those four imported DWORD slots and is not populated by the identified `0x1C98` stores.
 - Therefore, if no external/indirect writer changes it before callback state 3, the write to MMIO offset `0x54` is a zero write.
+
+
+## SaLateInitSmm HOB GUID 440AB2E5: repository search triage (2026-12-30)
+
+Target lookup GUID: `440AB2E5-A3EA-466F-8496-DFB13B752995`; EFI byte sequence:
+`E5 B2 0A 44 EA A3 6F 46 84 96 DF B1 3B 75 29 95`.
+
+- **Confirmed (consumer):** `SaLateInitSmm` stores this GUID at data RVA `0x6070` (raw `.data` offset `0x4E70`). It is passed to internal HOB lookup helper `0x2AB8` at callsites `0x1DF9–0x1E00` and `0x2336–0x234B`.
+- **Observed (repository code search):** searches for canonical GUID text, compact/partial forms, and the leading DWORD form returned no independent source/disassembly hit; the only exact textual matches were in this audit report.
+- **Scope limitation:** GitHub code search indexes repository text, not every extracted binary byte sequence. A no-hit result is not evidence that no PEI/FSP image contains or constructs this GUID.
+- **Unknown:** producer module, payload layout, and runtime presence of this HOB.
+- **Next check:** exact scan of all extracted `body.bin` files for the 16 EFI bytes, canonical/UTF-16 text, and each of the four 4-byte EFI-order components. Component-only hits are leads and require disassembly/source-flow validation; they are not GUID matches by themselves.

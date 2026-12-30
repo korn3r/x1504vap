@@ -349,3 +349,79 @@ shown by the exporter; the images are IA-32 TE.
   conditional producer paths execute during boot.
 - These four modules therefore do not currently identify the target
   relocation-map HOB producer.
+
+
+## Nested post-memory FV-wide CreateHob audit (2026-12-30)
+
+### Scope
+
+- Audited 23 TE images from the nested FV_BB_AFTER_MEMORY_BACKUP / F641AC56 / EE4E5898 volume.
+- Disassemblies, metadata, source paths, and image hashes are committed under touchpad/relocation-all-peim-2026-12-30/.
+- Static scan found 21 indirect calls matching PEI Services table slot +0x34 across 14 images. These are candidate CreateHob calls; arguments must be checked to classify the HOB type.
+- The target GUID byte sequence was absent from the newly reviewed producer candidate images in the prior whole-image exact-byte scan. This does not exclude dynamic GUID construction or GUIDs supplied by caller data.
+
+### Additional GUID Extension HOB producers
+
+#### FwKeyHobPei
+
+- Image SHA-256: ca4cc60d45ded3776f1bad011463b87b7c79a4ee443ec68cc94ba53e09d3529f.
+- RVA 0x438 calls PEI Services slot +0x34 with HOB type 0x04. HOB length is loaded from a caller/key structure at offset +0x34.
+- On success, four DWORDs from data RVA 0x700 are written to HOB+8..+0x14, the GUID field.
+- Payload at HOB+0x18 is filled from a selected 16-byte record referenced through a table at data RVA 0x740, followed by additional fields.
+- Confirmed GUID Extension HOB producer. GUID bytes at 0x700 need raw-section extraction for symbolic identification. The exact target GUID was not found in this image by the whole-image scan.
+
+#### MsegSmramPeim
+
+- Image SHA-256: a2d28112f511f51ab26b0cc43d5a78135a789c957e271fe9afb35ccd22f6ad49.
+- Helper RVA 0x51A adds 0x18 to the supplied payload length, invokes CreateHob with type 0x04, copies the supplied GUID pointer to HOB+8, and returns HOB+0x18.
+- Caller RVA 0x379 supplies GUID pointer RVA 0x650 and payload length 0x28 + 0x20 * [input+0x18], then populates 0x20-byte records.
+- Caller RVA 0x41E supplies GUID pointer RVA 0x640 and payload length 0x20.
+- Two confirmed GUID-HOB creation paths. Their GUID values need raw data extraction; exact target GUID bytes were absent from this image in the whole-image scan.
+
+#### TrEEPei
+
+- Image SHA-256: ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b.
+- RVA 0x1A15: CreateHob type 0x04, length 0x27; copies four DWORDs from data RVA 0xA8A0 to HOB+8, then sets payload bytes +0x18 and +0x19.
+- RVA 0x1FB8: CreateHob type 0x04, length 0x1040; copies four DWORDs from data RVA 0xA860 to HOB+8, then initializes a structured payload at HOB+0x18.
+- Two confirmed GUID Extension HOB producers with different GUID sources. Neither source matched the target GUID in the whole-image exact-byte scan. Symbolic GUID identities remain unverified.
+
+#### Usb4PlatformPei
+
+- Image SHA-256: c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a.
+- Helper RVA 0x6A2 requests a type 0x04 HOB with length 0x120; helper 0x724 copies the GUID from data RVA 0xDA0 to HOB+8.
+- Caller RVA 0x374 uses the returned payload pointer and populates it.
+- Confirmed GUID Extension HOB producer; exact GUID value needs raw-section extraction. Target GUID bytes were absent from the image in the whole-image scan.
+
+#### PiSmmCommunicationPei
+
+- Image SHA-256: 278b22e3dfaa2de74da3ee3479d4841497afe46a74db468b8c13bbd1d377de49.
+- Wrapper RVA 0x537 creates a type 0x04 HOB of length 0x28. It copies the GUID from data RVA 0x650 to HOB+8 and returns HOB+0x18.
+- Caller RVA 0x459 invokes this wrapper.
+- Confirmed GUID Extension HOB producer; exact GUID value needs raw-section extraction. Target GUID bytes were absent from the image in the whole-image scan.
+
+#### PlatformInitPostMem
+
+- Image SHA-256: 558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70.
+- RVA 0x3994: direct CreateHob type 0x04, length 0x2F; copies the GUID from data RVA 0x16280 to HOB+8, then fills payload fields using MSR reads including RDMSR 0x610 and RDMSR 0x614.
+- Helper RVA 0x6EF wraps CreateHob type 0x04, taking payload length in EDX and an output pointer. Caller RVA 0x286E supplies length 0xD0, then copies a GUID from data RVA 0x16290 to HOB+8.
+- Caller RVA 0x10D0B creates a type 0x04 HOB of length 0x60 if a GUID-HOB lookup for data RVA 0x132D0 finds no existing HOB; it then copies that GUID to HOB+8 and fills payload from caller-supplied data.
+- These are distinct GUID-HOB paths. Their GUID constants did not match the target in the whole-image exact-byte scan.
+
+#### BiosGuardRecovery
+
+- Image SHA-256: 942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271.
+- RVA 0x630: CreateHob type 0x04, length 0x31. Four DWORDs are copied from a stack-relative source at [ESP+0x48] to HOB+8; payload fields include globals 0x4CE0 and 0x4CE4.
+- The GUID source is stack-resident at the copy site. Its origin was not resolved; do not classify it as target or non-target without tracing the caller/helper that populated the stack data.
+
+### Non-GUID-HOB and generic-helper distinctions
+
+- TcgPei RVA 0x477 calls slot +0x34 with type 0x19, not 0x04; it is not GUID Extension HOB creation at that site.
+- FspWrapperPeim, FspsWrapperPeim, MsegSmramPeim, Usb4PlatformPei, and PiSmmCommunicationPei include reusable CreateHob wrappers. Their callers supply lengths and, where applicable, GUID pointers. A helper's existence alone is not a separate producer path.
+- Existing audits of AmiTpm20PlatformPei, PcdRecoveryPei, AmiTcgPlatformPeiAfterMem, FspWrapperPeim, FspsWrapperPeim, and CpuPei remain documented above.
+
+### Current assessment
+
+- Confirmed: the nested FV contains multiple independent GUID Extension HOB producers, including FwKey, MSEG, TrEE, USB4, PiSMM, PlatformInitPostMem, and BiosGuardRecovery.
+- Scoped negative: the identified static GUID constants in the reviewed modules were not found to equal the target GUID in the whole-image exact-byte scan. No newly reviewed module body contained the target GUID bytes.
+- Unknown: BiosGuardRecovery's stack-sourced GUID has not been traced. Several candidate GUID constants still need raw .data bytes for symbolic decoding.
+- Not established: none of these findings proves runtime execution, target-HOB presence, or identifies the target GUID producer. A producer outside this nested FV, or a GUID assembled/copied dynamically, remains possible.

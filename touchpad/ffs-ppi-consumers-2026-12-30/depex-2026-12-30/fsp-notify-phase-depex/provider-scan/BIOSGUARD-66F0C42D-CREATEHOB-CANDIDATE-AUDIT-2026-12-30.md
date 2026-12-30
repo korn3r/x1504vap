@@ -974,3 +974,29 @@ This supports a more precise description: the RAW file is staged into a mapped d
 - **Observed:** v2 found a valid `7934156D...` RAW file in both FV_BB copies; it found no aligned FFS-header candidate for `2CBC...` in the emitted result.
 - **Unknown:** runtime value of `0xC00000FC`, actual selected branch, and whether a valid `2CBC...` file exists in an FV representation not covered by the targeted scan.
 - **Next:** identify who initializes `0xC00000FC` and resolve the second HOB GUID at image RVA `0x40B0`; these are now the two highest-value gaps for reconstructing the service initialization path.
+
+
+### Second GUID HOB consumed by BiosGuardServices — decoded (2026-12-30)
+
+The second lookup at BiosGuardServices RVA `0x1940` passes the address `0x40B0` to the same HOB-list lookup helper `0x2348`. The PE image data bytes at RVA `0x40B0) are:
+
+`E6 A2 2F 76 3B EA C8 41 8C 52 63 76 6D 70 39 E0`
+
+EFI GUID decoding (little-endian first three fields):
+`762FA2E6-EA3B-41C8-8C52-63766D7039E0`.
+
+Evidence in the disassembly:
+- Target BIOS Guard HOB GUID occupies RVA `0x40A0–0x40AF): `2D C4 F0 66 0E 0D 23 4C 93 C0 2D 52 95 DC 5E 21`.
+- Immediately following, the second HOB GUID begins at RVA `0x40B0) and ends at `0x40BF).
+- A zero/padding region follows; the ASCII string `BiosGuardModuleExecute` begins at RVA `0x40D7`.
+- At RVA `0x1940–0x1947), `lea rcx,[rip+...] # 0x40B0` passes this second GUID to helper `0x2348), which performs the same GUID Extension HOB lookup as for the target BIOS Guard HOB.
+
+Independent corroboration in the existing repository artifact `touchpad/biosguard-guid-scan-2026-12-29.txt): its captured FSP HOB list contains a GUID Extension HOB at `0x7AC1FFF0` labelled `762fa2e6-ea3b-41c8-8c5263766d7039e0: Unknown GUID`. This is a separate captured system/log context, not proof of runtime HOB presence on this X1504VAP. It confirms the GUID byte sequence is used as a GUID HOB identifier in at least one other firmware/HOB capture.
+
+The GUID is therefore confirmed as the second static HOB lookup key in BiosGuardServices. Its symbolic name and payload schema remain unknown. The following string `BiosGuardModuleExecute` is a nearby module string; proximity alone does not prove that it is the GUID's registered name or the second HOB's semantic purpose.
+
+### Updated open questions
+
+1. **Selector input:** no writer/initializer for physical address `0xC00000FC` has yet been identified. All examined code references are reads. `PciPlatform` at RVA `0x8AC) accepts values 3 or 4 and writes DWORD 6 to its output; `PlatformInitDxe` and `SaInitDxe` use value 4 to choose alternate data/callback paths. This supports a shared platform-configuration selector, but not a specific symbolic name or runtime value.
+2. **Second HOB:** GUID `762FA2E6-EA3B-41C8-8C52-63766D7039E0` is now decoded, but its producer and payload schema have not been identified.
+3. **Runtime:** neither the selected FFS branch nor either HOB's presence/consumer execution is proven on the target machine.

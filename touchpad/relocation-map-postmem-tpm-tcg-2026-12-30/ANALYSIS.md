@@ -698,7 +698,7 @@ This dynamic path is now the highest-priority FSP-M lead. The static `EA296D92..
 - Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/3 PcdPeim/0 Raw section/body.bin`.
 - Size: `0x1A0` (416 bytes).
 - SHA-256: `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`.
-- The first 16 bytes decode as `3C7D193C-682C-4C68-A68F-552DEA4F437E`, a GUID-shaped signature. The following DWORD at `+0x10` is `7`; DWORD at `+0x14` is `0x1A0`, matching the section size. The next DWORD at `+0x18` is zero.
+- The first 16 bytes decode as `3C7D193C-682C-4C14-A68F-552DEA4F437E`, a GUID-shaped signature. The following DWORD at `+0x10` is `7`; DWORD at `+0x14` is `0x1A0`, matching the section size. The next DWORD at `+0x18` is zero.
 - At `+0x140`: `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` (MdeModulePkg token-space GUID).
 - At `+0x150`: `977C97C1-47E1-4B6B-9669-436699CBE45B` (the other token-space GUID already seen in FspPcdInit).
 - Target relocation GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` is absent from the complete 0x1A0-byte Raw section.

@@ -529,3 +529,40 @@ No new target-GUID producer was established by this pass. The already identified
 Evidence files: the nine `disassembly.asm` and `metadata.json` files under
 `touchpad/relocation-all-peim-2026-12-30/`, indexed by
 `manifest.tsv`.
+
+
+## FSP-M: FspInitPreMem GUID-HOB creation paths (2026-12-31)
+
+Image:
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin`
+- SHA-256: `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`
+- Archive object: `FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/`
+
+### Confirmed helper
+
+At VA `0xFFBD72D0`, the function:
+1. adds `0x18` to the requested payload length;
+2. requests PEI HOB type `0x04` through the helper at `0xFFBD7296`;
+3. copies the supplied 16-byte GUID to HOB offset `+0x08`;
+4. returns the payload pointer at HOB offset `+0x18`.
+
+The lower helper at `0xFFBD7296` calls the PEI Services function pointer at table offset `+0x34`. This is a statically confirmed GUID Extension HOB construction path.
+
+### Two callers and their GUIDs
+
+| Caller | GUID pointer VA | TE file offset | GUID |
+|---|---:|---:|---|
+| `0xFFBD6CE4` | `0xFFBDC438` | `0x5B00` | `4866788f-6ba8-47d8-8306-acf77f551046` |
+| `0xFFBD6F34` | `0xFFBDC468` | `0x5B30` | `067e0f25-374f-47c2-1792-86dcdbc48ac9` |
+
+Both calls pass payload length `0x10` and `0x13`, respectively. The GUIDs were decoded from the raw TE bytes supplied by the user:
+- `0x5B00`: `8f 78 66 48 a8 6b d8 47 83 06 ac f7 7f 55 10 46`
+- `0x5B30`: `25 0f 7e 06 4f 37 c2 47 17 92 86 dc db c4 8a c9`
+
+The user verified the image SHA-256 and both byte ranges with `sha256sum` and `xxd`. These GUIDs are not the target relocation-map GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+
+### Evidence boundary
+
+- Confirmed: FspInitPreMem contains a reusable GUID Extension HOB creation helper and at least two callers that use it with the GUIDs listed above.
+- Negative: neither of these two GUID constants is the target GUID.
+- Unknown: whether other call sites in FspInitPreMem use the helper with a dynamically supplied GUID; whether another FSP-M image/module creates the target GUID HOB; and whether either of these two HOB creation paths executes on the user's boot.

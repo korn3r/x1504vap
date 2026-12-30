@@ -1098,3 +1098,24 @@ Both raw images contain the same two PCD interface GUIDs at identical file offse
 - Calls through `+0x4C` and `+0x5C` also occur after loading the same field in multiple functions. Their argument patterns are compatible with `PCD_PPI.SetPtr(TokenNumber, SizeOfValue, Buffer)` and `PCD_PPI.Set32Ex(Guid, TokenNumber, Value)` in several reviewed contexts.
 - This slot cluster makes a `PCD_PPI`-like interface at `+0x14784` a plausible hypothesis, stronger than a generic unknown function table. It is not yet confirmed: the module does not directly store to `+0x14784`, no local `LocatePpi(PCD_PPI_GUID)` result was traced into that field, and calls through `+0x64` do not consistently expose the four stack arguments required by the standard `PCD_PPI.SetPtrEx(Guid, TokenNumber, SizeOfValue, Buffer)` prototype.
 - Keep the interface classification at **Inferred / unresolved**, not Confirmed. The direct `PCD_PPI` located at `0xFFB45A30` is used for a `Get8` call; no dataflow links that returned pointer to `+0x14784`.
+
+
+### Follow-up: +0x14784 is a PCD_PPI-compatible interface (2026-12-31)
+
+The raw disassembly provides stronger evidence for the interface stored in the large SiInitPreMemFsp context at offset `+0x14784`:
+
+- Helper `0xFFB8579D` obtains the pointer from `[Context+0x14784]`, constructs a GUID pointer as `[Context+0xF97C] + caller_offset`, passes that GUID pointer and a token number, then calls slot `+0x34`. This exactly matches `PCD_PPI.GetBoolEx(Guid, TokenNumber)`.
+- Helper `0xFFB857CD` uses the same GUID-pointer construction and calls slot `+0x28` with GUID and token: `PCD_PPI.Get32Ex(Guid, TokenNumber)`.
+- Helper `0xFFB857F6` does the same for slot `+0x30`: `PCD_PPI.GetPtrEx(Guid, TokenNumber)`.
+- These are ordinary direct calls to the helpers from many locations (67, 15, and 764 call references respectively in the main image). This is substantially stronger than merely matching offsets: the argument construction and method prototypes agree.
+- Therefore, **Inferred with strong static evidence**: `[Context+0x14784]` is a `PCD_PPI`-compatible interface pointer, and its GetBoolEx/Get32Ex/GetPtrEx methods are used. The direct `LocatePpi(PCD_PPI_GUID)` wrapper at `0xFFB45A30` is separate; no dataflow has yet linked its returned pointer to this context field.
+
+Qualification:
+- The same context field is also used for an indirect call at slot `+0x84` (e.g. `0xFFB5C692`), outside the standard `PCD_PPI` structure, whose last standard method is at `+0x78`. This indicates either a vendor-extended PCD interface or an additional/private extension associated with the same base pointer. The +0x84 operation is not identified.
+- Do not infer the meaning of +0x84 from its slot alone. At `0xFFB5C692`, the code supplies three stack arguments (SKU/index-like value 1, token-like value `0x322`, and a byte value); related calls use `0x10322` and `0x20322`. This pattern is consistent with a private SKU-aware setter but does not prove its prototype or semantics.
+- The eight unique +0x64 call sites remain candidates for standard `PCD_PPI.SetPtrEx(Guid, TokenNumber, SizeOfValue, Buffer)`, but their stack arguments must be reconstructed individually. Some callsites prepopulate stack locals rather than pushing all arguments immediately before the call. The earlier apparent argument-count mismatch is therefore unresolved, not proof against SetPtrEx.
+- No direct write to the context field `+0x14784` has been found in SiInitPreMemFsp; the producer/initializer of the context remains outside this module or is performed through an indirect structure-copy path.
+
+References for standard method order and SetPtrEx prototype:
+- PI/EDK II PCD PPI layout: https://tianocore-docs.github.io/edk2-PcdSpecification/release-0.56/edk2-PcdSpecification-release-0.56.pdf
+- EDK II PCD_PPI structure: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h

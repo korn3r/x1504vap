@@ -183,3 +183,64 @@ The `C133FE57-...` PPI has an independent InstallPpi publication in `SiInitPreMe
 - Whether these structures are directly involved in BIOS Guard authorization, flash protection, or another platform-specific memory policy.
 
 This is static control/data-flow analysis, not runtime proof.
+
+
+## 9. Decoded 32-byte RAW payload and callback data flow (2026-12-30)
+
+The RAW section for FFS file GUID `8E295870-D377-4B75-BFDC-9AE2F6DBDE22` was added to the repository at:
+
+`touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/8E295870-RAW-payload.bin`
+
+Evidence:
+- Size: 32 bytes.
+- SHA-256: `a350a2ec8ae50035bba40719b4957d678aafaa83160dae31e93cb571d827f325`.
+- Commit adding the binary: `75754b9` (full commit `75754b9` as shown by the user's successful push output).
+- Bytes:
+  `7A 4F DF 3B 0F A9 8F 4F 41 00 1F 0F 89 FC 9A 07 0B 2E 05 02 1F E7 EE EE F5 56 D7 AB 4E A8 9D 05`.
+
+DWORD interpretations (little-endian; descriptive only, not a claimed structure):
+| Offset | Value |
+|---:|---:|
+| `0x00` | `0x3BDF4F7A` |
+| `0x04` | `0x4F8FA90F` |
+| `0x08` | `0x0F1F0041` |
+| `0x0C` | `0x079AFC89` |
+| `0x10` | `0x02052E0B` |
+| `0x14` | `0xEEEE E71F` |
+| `0x18` | `0xABD756F5` |
+| `0x1C` | `0x059DA84E` |
+
+No printable ASCII header or obvious textual structure is present. A 32-byte length is compatible with a SHA-256 digest, but length and appearance alone do not identify it as a digest, public key, secret key, or signature.
+
+### Direct use in callback
+
+The callback's data flow makes the role of this blob more specific:
+- At RVA `0x53E`, helper `0x373` searches for the FFS file and returns the RAW section pointer through the local output at `[esp+0x34]`.
+- If the lookup succeeds, at RVA `0x554-0x563` it copies exactly `0x20` bytes from that returned pointer to `[ESI+0x30]`.
+- Independently, at RVA `0x566-0x576` it copies 32 bytes from image RVA `0x130C` to `[ESI+0x50]`.
+- At RVA `0x579-0x589` it copies 32 bytes from image RVA `0x12EC` to `[ESI+0x70]`.
+
+Thus the resulting object contains three adjacent 32-byte fields at offsets `+0x30`, `+0x50`, and `+0x70`: first the firmware RAW payload, then two image-resident 32-byte constants. This is stronger evidence than treating the RAW bytes as an isolated value.
+
+Later, the callback invokes its internal SHA-256 helpers:
+- `0x6A3`: initialize;
+- `0x6AF`: update;
+- `0x6C3`: finalize;
+- `0x6D6`: copy a 32-byte digest to `[EDI+0x20]`.
+
+The digest result is therefore stored in a separate output structure, but the exact update input pointer/length and the semantic relationship between the three 32-byte fields and the digest still require complete stack-argument reconstruction. Do not yet claim this is a direct hash of the RAW payload, a comparison against either image constant, or a cryptographic signature check.
+
+### Updated evidence classification
+
+Confirmed statically:
+- The exact 32-byte RAW payload is now preserved in Git and its SHA-256 matches the extracted file.
+- On successful FFS lookup, the callback copies that payload into `[ESI+0x30]`.
+- The same object receives two additional 32-byte image constants at `[ESI+0x50]` and `[ESI+0x70]`.
+- The callback later computes a SHA-256 digest and copies 32 output bytes to `[EDI+0x20]`.
+
+Still unknown:
+- Whether the RAW payload is itself a digest, key, identifier, or another 256-bit value.
+- The identities/meaning of the constants at image RVAs `0x130C` and `0x12EC`.
+- The exact hash input pointer/length and whether the digest covers one, several, or all of these fields.
+- Whether the digest is compared, authenticated, or consumed by a later component.
+- Runtime success of FFS lookup and execution of this callback.

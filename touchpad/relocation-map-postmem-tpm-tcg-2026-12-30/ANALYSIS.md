@@ -225,3 +225,47 @@ The only executable .text references to target GUID address 0x7B80 in the suppli
 The apparent disassembly at RVA 0x7B80 is the GUID/data region itself (the bytes begin F7 12 AB C1 ...), not executable code. Do not count this linear disassembly of .data as a code reference or call site.
 
 **Evidence boundary:** within the disassembled TCG image, target GUID 0x7B80 is used as a lookup key, not as the GUID source in the inspected CreateHob paths. This supports consumer classification for this PEIM but does not prove runtime execution or globally exclude an unobserved producer path.
+
+
+## Follow-up: post-memory wrapper PEIM GUID scan (2026-12-30)
+
+The corrected scan was run against the UEFIExtract output tree
+`/home/u/code/FW_DUMP/UEFIExtract`, including both the
+`FV_BB_AFTER_MEMORY_WRAPPER` and `FV_BB_AFTER_MEMORY_BACKUP` copies.
+It searched all `body.bin` files below the four named module directories
+for the exact raw target GUID bytes
+`f7 12 ab c1 aa 74 8d 40 a2 f4 c6 ce fd 17 98 71`.
+
+### Results
+
+- `PcdRecoveryPei`: no exact target-GUID byte sequence found.
+- `FspsWrapperPeim`: no exact target-GUID byte sequence found.
+- `FspWrapperPeim`: no exact target-GUID byte sequence found.
+- `CpuPei`: no exact target-GUID byte sequence found.
+
+The TE image sections were successfully exported for all four modules.
+The wrapper and backup FV copies contain byte-identical TE images:
+
+| Module | TE image SHA-256 | Size |
+|---|---|---:|
+| PcdRecoveryPei | `542fabd0cc6167241f3891ae772f027be379cdc42ee2d19591d46748128f57b7` | 960 bytes |
+| FspsWrapperPeim | `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368` | 2688 bytes |
+| FspWrapperPeim | `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c` | 14208 bytes |
+| CpuPei | `37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0` | 1440 bytes |
+
+All four exported images are IA-32 TE images (machine `0x014C`); the
+exporter reported `status_ok: 1` for each. The two FV copies therefore
+do not provide independent code variants for these modules.
+
+### Evidence assessment
+
+- **Confirmed (negative byte scan, scoped):** the exact target GUID bytes do
+  not occur in any `body.bin` under these four module directories in the
+  scanned UEFIExtract tree.
+- **Confirmed:** each module's TE image was exported successfully, and the
+  corresponding wrapper/backup copies have matching SHA-256 hashes.
+- **Not established:** whether any of these modules could indirectly obtain
+  or construct the GUID at runtime, whether another module creates the target
+  GUID HOB, or whether the target HOB exists on a particular boot.
+- This result excludes only these four modules' scanned extracted bodies.
+  It is not a firmware-wide producer exclusion.

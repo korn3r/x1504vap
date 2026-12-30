@@ -971,3 +971,20 @@ The uploaded file `touchpad/dynamicex-pcd-30005-writer-candidates.jsonl` is empt
 This is not evidence that no writer exists: the token may be loaded from a register, stack, structure, or table; the token-space GUID may be passed indirectly; the setter slot may differ from the scanner's candidate slots; or a PCD database may be modified directly.
 
 Next inventory step: run the same scanner with `--all-calls` to enumerate all calls through candidate SetPtr slots `+0x30`, `+0x4C`, and `+0x64`, then prioritize contexts with pointer/size argument setup and the MdeModulePkg GUID or its address.
+
+
+
+### Correction: broadened indirect-call scan (2026-12-31)
+
+The first version of `touchpad/tools/scan-dynamicex-pcd-writers.py` was too narrow: it searched only call slots `+0x30`, `+0x4C`, and `+0x64`. The uploaded `dynamicex-pcd-setptr-all-calls.jsonl` is empty (0 bytes), so it provides no useful negative evidence. In particular, it omitted slot `+0x2C`, which appears in previously reviewed PCD interface call sites.
+
+The scanner has now been corrected to inventory indirect calls through any aligned `[register+offset]` slot in the configurable range (default `0x00..0x100`). It does not label slots as PCD methods; it only records call-site context and whether literal token `0x30005` appears in the preceding window.
+
+Run the corrected broad scan:
+```bash
+python3 touchpad/tools/scan-dynamicex-pcd-writers.py \
+  /home/u/code/FW_DUMP/objdump-archive/objects \
+  --all-calls \
+  --output touchpad/dynamicex-pcd-indirect-calls-all.jsonl
+```
+The command also prints `scanned_disassemblies`, `indirect_calls_seen`, `emitted`, and a per-slot count to stderr. Upload both the JSONL and that summary line. Review must then classify actual PCD interface acquisition and method slots rather than assuming offsets from the earlier incomplete heuristic.

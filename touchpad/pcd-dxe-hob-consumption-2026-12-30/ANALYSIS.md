@@ -86,3 +86,56 @@ sha256sum "$F"
 objdump -d -Mintel "$F" > /tmp/pcddxe.asm
 grep -nE '159f:|15b2:|15bb:|160c:|161e:|2424:|243a:|2457:' /tmp/pcddxe.asm
 ```
+
+
+## Follow-up: HOB-list discovery through EFI System Configuration Table
+
+Additional user-run disassembly confirms the source of the HOB-list pointer.
+
+### 1. Configuration-table GUID
+
+At file offsets `0x2600–0x260F`, the image contains:
+
+```
+4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d
+```
+
+This decodes as `7739F24C-93D7-11D4-9A3A-0090273FC14D`, the UEFI HOB List GUID (`gEfiHobListGuid`).
+
+The adjacent GUID at `0x2610` is the PCD Database HOB GUID described above.
+
+### 2. Helper 0x23B8 uses EFI_SYSTEM_TABLE.ConfigurationTable
+
+Disassembly at `0x23B8–0x2423`:
+
+- `0x23B8` loads a pointer from global `0x2870`.
+- Reads `[SystemTable + 0x68]` into R8: `EFI_SYSTEM_TABLE.NumberOfTableEntries`.
+- Reads `[SystemTable + 0x70]` into R9: `EFI_SYSTEM_TABLE.ConfigurationTable`.
+- Iterates configuration-table entries in `0x18`-byte steps.
+- Compares each entry's 16-byte GUID (two 64-bit comparisons at `0x23F4–0x23FD`) against the GUID at `0x2600`.
+- On a match, loads `VendorTable` from entry offset `+0x10` and caches it in global `0x2890` (`0x240D–0x2416`).
+- Returns the cached pointer in RAX (`0x241D–0x2420`).
+
+This is consistent with the UEFI `EFI_CONFIGURATION_TABLE` layout: GUID at offset 0, vendor table pointer at offset 0x10, entry size 0x18.
+
+### 3. Reconstructed lookup chain
+
+The PcdDxe path is now statically established as:
+
+1. Global `0x2870` supplies the EFI System Table pointer.
+2. Helper `0x23B8` searches its ConfigurationTable for `gEfiHobListGuid`.
+3. The matching `VendorTable` is cached at `0x2890` and returned as the HOB-list pointer.
+4. Helper `0x2424` walks that HOB list and searches for the PCD Database GUID HOB.
+5. The caller at `0x159F–0x1625` derives the database payload pointer and length.
+
+### Evidence classification update
+
+- **Confirmed (static):** the 16 bytes at `0x2600` decode to `gEfiHobListGuid`.
+- **Confirmed (static):** helper `0x23B8` interprets global `0x2870` as an EFI System Table pointer and searches its ConfigurationTable using the HOB List GUID.
+- **Confirmed (static):** the matching ConfigurationTable entry's `VendorTable` is cached at `0x2890`.
+- **Inferred from standard UEFI layout:** global `0x2870` is the EFI System Table pointer supplied to the driver; its initialization path should be checked at the image entrypoint to identify the exact source parameter.
+- **Unknown:** runtime presence and successful resolution of the HOB List configuration-table entry on the target boot. The all-zero bytes shown by `xxd` at globals `0x2850–0x28A0` are the unrelocated image's initial data, not a runtime memory snapshot.
+
+## Next analysis
+
+Inspect the PcdDxe entrypoint around `0x280–0x352` to identify where global `0x2870` receives the System Table pointer. Then map the protocol/service table at global `0x2878` and identify the indirect Boot Services calls used during PcdDxe initialization.

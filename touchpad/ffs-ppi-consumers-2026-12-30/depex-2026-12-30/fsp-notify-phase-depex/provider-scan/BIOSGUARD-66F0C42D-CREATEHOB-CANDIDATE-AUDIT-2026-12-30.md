@@ -1341,3 +1341,35 @@ Earlier note claiming that protocol-record traversal controls the number of entr
 
 - Confirmed: raw static bytes, four zero-filled `0x9DA0` banks, zero-filled `0x9180` range, first static `0x65C8` QWORD = `0x54`, and one-iteration `0x6110` loop in the disassembly.
 - Unknown: who populates `0x9DA0`, `0x9180`, `0x66C0..0x66C7`, or other runtime globals; whether the routine is invoked on the target; and whether the MMIO operations occur.
+
+
+## Cross-module writer search: same-RVA false positives and protocol dependency lead (2026-12-30)
+
+Target image:
+- `SaLateInitSmm`, SHA-256 `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`.
+- Relevant static data RVAs: `0x66C0..0x66C8`, `0x9180..0x957F`, `0x9DA0..0xB59F`.
+
+### Same-RVA matches in other modules are unrelated
+
+A repository-wide GitHub code search for `0x66C0` returned:
+- `PchInitSmm`, image SHA-256 `ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50`, at RVAs `0x1ECD`, `0x1EDB`, `0x1EE8`. Its own module-local byte at RVA `0x66C0` is tested, set to 1 after a local operation, and cleared by a separate routine. This is a distinct PE image and does not write `SaLateInitSmm` RVA `0x66C0`.
+- `FlashDriverSmm`, SHA-256 `f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e`, passes a pointer to its own data RVA `0x66C0` to a local helper as part of a separate flash-operation path. This is not a cross-image reference to `SaLateInitSmm`.
+
+The exact RVA searches for `0x9DA0` and `0x9180` returned only the `SaLateInitSmm` disassembly (plus its embedded-images duplicate). This is a code-search result, not a proof of absence from unindexed binaries or indirect writes.
+
+### Protocol provider search
+
+- The protocol GUID passed by `SaLateInitSmm` to Boot Services `LocateProtocol` at `0x1EAB–0x1EB2` is `C6AA1F27-5597-4802-9F63-D62836598635` (data RVA `0x6020`).
+- Exact textual searches for the canonical GUID, compact GUID, and spaced in-memory bytes did not identify another repository source/disassembly.
+- Existing `touchpad/x1504-asus-smm-protocol-guid-scan.txt` is a selected 371-candidate protocol scan; it contains no occurrence of this GUID. Its scope is not the complete 11,399-file extraction tree and does not establish global absence.
+- Therefore the provider of `C6AA1F27-5597-4802-9F63-D62836598635` remains **Unknown**. The interface returned by this protocol is the input to routine `0x1C98`, which copies record fields into `0x8560`, `0xC4A0`, and `0xC4B0`; it does not statically populate `0x66C0..0x66C7`, `0x9180`, or `0x9DA0`.
+
+### Next evidence required
+
+The entrypoint initialization also locates other interfaces using GUID data at RVAs `0x60A0`, `0x60E0`, and `0x6050`; these constants have not yet been decoded in this pass. Before searching for providers, dump the initial `.data` bytes at raw offset `0x4E00` (RVA `0x6000`) through at least raw `0x4F20`. Decode each 16-byte GUID and distinguish Boot Services `LocateProtocol` calls from configuration-table lookups. A complete all-file scan for the decoded GUIDs can then identify candidate providers.
+
+### Classification
+
+- **Confirmed:** the other-module `0x66C0` hits are module-local and do not establish writes into `SaLateInitSmm`.
+- **Observed:** no direct in-image stores to `SaLateInitSmm` `0x66C0..0x66C7`, `0x9180`, or `0x9DA0` have been identified in the reviewed routines.
+- **Unknown:** whether another module supplies values indirectly through a protocol, whether the zero-filled tables intentionally disable those paths, and whether any relevant initialization executes at runtime.

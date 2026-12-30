@@ -1552,8 +1552,8 @@ call DWORD PTR [eax]      ; EFI_PEI_READ_ONLY_VARIABLE2_PPI.GetVariable
 
 Using the standard IA32 cdecl argument order for `GetVariable(This, VariableName, VendorGuid, Attributes, DataSize, Data)`:
 - `This`: interface returned by LocatePpi.
-- `VariableName`: pointer `0xFFCBE414`; with .data mapping (VA base `0xFFCBDAB4`, raw offset `0x92A0`) this maps to TE raw offset `0x9B60`.
-- `VendorGuid`: pointer `0xFFCBDE14`; maps to TE raw offset `0x93C0`.
+- `VariableName`: pointer `0xFFCBE414`; with .data mapping (VA base `0xFFCBDAB4`, raw offset `0x92A0`) this maps to TE raw offset `0x9C00`.
+- `VendorGuid`: pointer `0xFFCBDE14`; maps to TE raw offset `0x9600`.
 - `Attributes`: NULL.
 - `DataSize`: pointer to local DWORD initialized to `0x578`; updated size is not subsequently checked in this function.
 - `Data`: local buffer `[EBP-0x590]` of capacity `0x578`.
@@ -1566,13 +1566,16 @@ Provider cross-reference:
 - Existing repo report: `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md`, section around lines 1997-1998; and `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`, NvramPei descriptor analysis.
 
 #### Remaining byte-level identification
-The exact image used for this analysis is the user-confirmed `SiliconPolicyPeiPreMem` body SHA above. The raw TE bytes at `0x93C0` and `0x9B60` have not yet been inspected from that exact image. Do not reuse the SiInitPreMemFsp raw image for these offsets: it is a different TE image with a different section mapping.
+The exact image used for this analysis is the user-confirmed `SiliconPolicyPeiPreMem` body SHA above. The raw TE bytes at `0x9600` and `0x9C00` have not yet been inspected from that exact image. Do not reuse the SiInitPreMemFsp raw image for these offsets: it is a different TE image with a different section mapping.
 
 Required exact-image dump:
-- `xxd -g1 -s 0x93c0 -l 0x40 <SiliconPolicyPeiPreMem/body.bin>` to decode VendorGuid at `0xFFCBDE14`.
-- `xxd -g1 -s 0x9b60 -l 0x80 <SiliconPolicyPeiPreMem/body.bin>` to decode the UTF-16 variable name at `0xFFCBE414`.
+- `xxd -g1 -s 0x9600 -l 0x40 <SiliconPolicyPeiPreMem/body.bin>` to decode VendorGuid at `0xFFCBDE14`.
+- `xxd -g1 -s 0x9c00 -l 0x80 <SiliconPolicyPeiPreMem/body.bin>` to decode the UTF-16 variable name at `0xFFCBE414`.
 
 Evidence status:
 - Confirmed: method is the first method of standard ReadOnlyVariable2 PPI, i.e. `GetVariable`.
 - Confirmed: argument positions and the two static pointers above, by instruction order and cdecl ABI.
 - Unknown: actual variable name, VendorGuid value, whether the variable exists, returned DataSize, runtime status, and semantic meaning of buffer byte 1.
+
+
+Correction to the preceding raw-offset mapping: the `.data` VA base is `0xFFCBDAB4` and its raw file offset is `0x92A0`. Therefore `0xFFCBDE14 - 0xFFCBDAB4 = 0x360`, so VendorGuid pointer `0xFFCBDE14` maps to raw offset `0x9600`; `0xFFCBE414 - 0xFFCBDAB4 = 0x960`, so VariableName pointer `0xFFCBE414` maps to raw offset `0x9C00`. The earlier values `0x93C0` and `0x9B60` in the GetVariable section were arithmetic errors and are superseded. Required dumps are `xxd -g1 -s 0x9600 -l 0x40` and `xxd -g1 -s 0x9c00 -l 0x80` against the exact SiliconPolicyPeiPreMem TE body.

@@ -456,3 +456,50 @@ The fixed scanner was committed as `e47462a8940bc399e03b60f00f511d6be6dfd8e9`.
 ## PEI CreateHob scan (fixed call-slot regex)
 
 The corrected whole-archive scanner output committed in `touchpad/pei-createhob-candidates-2026-12-30.jsonl` contains 104 direct-call candidates across 78 unique image hashes. These are callsites through IA32 PEI Services slot `+0x34`; they are not all independently confirmed GUID-HOB producers. The list includes known non-target HOB producers and generic helper functions. In particular, `BiosGuardRecovery` has a CreateHob call at RVA `0x630` that creates a separate HOB with GUID `3878F550-1A55-4E6E-8C6F-6A2AA17E0E65`; this is distinct from its target-GUID lookup at RVA `0x1273–0x1327`. No producer of target GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` is established by this candidate list alone.
+
+
+## Corrected whole-firmware GUID scan and confirmed PEI producer (2026-12-30)
+
+The corrected scanner output is committed at `touchpad/66f0c42d-guid-hob-candidates-2026-12-30.jsonl` (Git blob SHA `26e3a12f7242a6c2e129a6b51a8ffbe596e42d6a`). Scanner summary:
+
+- Unique extracted `body.bin` images scanned: **3,755**.
+- Unique candidate images: **50**.
+- Candidate images containing the exact 16-byte GUID sequence: **28** (some are parent FV/container images or duplicate representations, not 28 independent modules).
+- Remaining candidates contain the four DWORD chunks in order within the configured span, but not necessarily contiguously.
+- Correct EFI bytes: `2D C4 F0 66 0E 0D 23 4C 93 C0 2D 52 95 DC 5E 21`.
+
+### SiliconPolicyPeiPreMem — confirmed target GUID-HOB producer
+
+- Main FV_BB TE image SHA-256: `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`.
+- Source path: `14 -- FV_BB.dump/.../24 SiliconPolicyPeiPreMem/1 TE image section/body.bin`.
+- Producer routine begins at VA `0xFFCB7F8E`.
+- At `0xFFCB7FE4–0xFFCB7FF3`, it sets requested HOB length to `0x328`, passes an output-pointer local, and calls helper `0xFFCB70D8`.
+- Helper `0xFFCB70D8` is a direct PEI Services CreateHob wrapper: it obtains the PEI Services table, pushes HOB type `0x04`, requested length from EDX, output pointer, and calls table slot `+0x34` at `0xFFCB70F9`.
+- After success, caller obtains the returned HOB pointer and zeroes `0x310` bytes beginning at HOB `+0x18` (`0xFFCB7FFC–0xFFCB8009`). Thus the requested total HOB length is `0x328 = 0x18-byte GUID-HOB header + 0x310-byte payload`.
+- At `0xFFCB8012`, it loads GUID source pointer `0xFFCBDE84`; at `0xFFCB801B–0xFFCB8021`, it sets destination to returned HOB `+0x08` and executes four DWORD string copies. The source bytes at `0xFFCBDE84` are `2D C4 F0 66 0E 0D 23 4C 93 C0 2D 52 95 DC 5E 21`, exactly target GUID `66F0C42D-0D0E-4C23-93C0-2D5295DC5E21` in EFI byte order.
+- Subsequent code populates fields in the same HOB payload, including offsets `+0x94`, `+0xBC`, `+0xC0`, and `+0xC4`; the caller also passes additional embedded data blocks to helper `0xFFCB6FDA`.
+
+**Classification:** confirmed static producer of the target GUID Extension HOB. This is the first identified producer in the current audit. Runtime execution/success on a particular boot is not established by static disassembly.
+
+### BiosGuardServices — additional DXE consumer candidate confirmed as a HOB lookup
+
+- PE32 image SHA-256: `ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56`.
+- Source path: `08 -- FV_MAIN_WRAPPER.dump/.../241 BiosGuardServices/1 PE32 image section/body.bin`.
+- At RVA `0x1803`, code passes the target GUID at RVA `0x40A0` to helper `0x2348`.
+- Helper `0x2348` obtains a HOB-list pointer through helper `0x22DC`, walks HOB records using their 16-bit lengths, selects type `0x0004`, and compares both 64-bit GUID halves at candidate HOB `+0x08/+0x10` with the supplied GUID. It returns the matching HOB pointer or NULL.
+- Caller checks the returned object and reads fields at `+0x308` and `+0x320`.
+
+**Classification:** confirmed static target-GUID HOB lookup in BiosGuardServices; consumer, not producer. This adds a seventh identified consumer image/module to the current inventory, subject to avoiding double-counting if module naming/copies later show shared code.
+
+### RomDataMigration — target GUID lookup candidate
+
+- TE image SHA-256: `dc333d4b10ee091cd74ca4feb2e8e09aad7fbabeebd546fc38b2bf89ec292638`.
+- At VA `0xFFCD8EEE`, it passes target GUID address `0xFFCD9B1C` and HOB-list/context value in EDX to helper `0xFFCD9280`; the target GUID bytes are present at that address.
+- The callsite and GUID match are observed. The helper implementation and full lookup semantics still require inspection, so classify this as a **lookup candidate**, not yet a confirmed consumer.
+
+### Updated producer/consumer status
+
+- **Producer — Confirmed static:** `SiliconPolicyPeiPreMem`, CreateHob type 4, total length `0x328`, target GUID copied to HOB `+0x08`, payload `0x310) bytes.
+- **Consumers — Confirmed static:** previously identified six consumers plus `BiosGuardServices` (seventh identified module/image).
+- **Lookup candidate — Unresolved:** `RomDataMigration`; helper `0xFFCD9280` still needs semantic confirmation.
+- **Runtime:** no claim that the PEIM executed, CreateHob succeeded, or any consumer observed the HOB on a specific boot.

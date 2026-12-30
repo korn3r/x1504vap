@@ -610,3 +610,64 @@ The user's raw-image scan found zero occurrences of the target relocation-map GU
 - Confirmed: the wrapper is a GUID Extension HOB creator; 15 direct call sites were found; the 15 recovered static GUID sources all differ from target GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
 - Negative (scoped): no target GUID byte sequence occurs anywhere in this TE image.
 - Unknown: whether any indirect call path supplies the target GUID dynamically; whether there are other wrapper-like HOB creators in this module not covered by the direct-call cross-reference; whether any of these 15 paths executes at boot.
+
+
+## FSP-M follow-up: FspGlobalDataInitPei, FspPcdInit, and PcdPeim (2026-12-31)
+
+### FspGlobalDataInitPei
+
+- TE image SHA-256: `1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a`.
+- Archive object: `FW_DUMP/objdump-archive/objects/1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a/`.
+- Reviewed complete disassembly. It contains PEI service/PPI interactions, including a PPI installation path, but no PEI Services CreateHob slot `+0x34` call was identified.
+- Scoped negative: no direct GUID Extension HOB creation path identified in this image. This does not exclude HOB creation by another module or indirect external code.
+
+### FspPcdInit
+
+- TE image SHA-256: `866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731`.
+- Archive object: `FW_DUMP/objdump-archive/objects/866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731/`.
+- Reviewed complete disassembly. No CreateHob slot `+0x34` call identified.
+- Confirmed unrelated PCD writes: it locates `EFI_PEI_PCD_PPI` and writes DynamicEx tokens `0x200002` (Set64 via `+0x2C`) and `0x200001` (Set32 via `+0x28`) in token-space GUID `977C97C1-47E1-4B6B-9669-436699CBE45B`.
+- These writes do not target the relocation-map GUID or the standard MdeModulePkg token space used by the RomDataMigration relocation consumer.
+
+### FV_FSP_M PcdPeim: generic GUID-HOB builder
+
+Image:
+- TE SHA-256: `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/3 PcdPeim/2 TE image section/body.bin`.
+- Archive object: `FW_DUMP/objdump-archive/objects/2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662/`.
+
+Confirmed generic helper:
+- `0xFFB37B76` invokes PEI Services slot `+0x34` with HOB type `0x04`, requested total length, and output pointer.
+- `0xFFB37BAF` adds `0x18` to the payload length, invokes the CreateHob helper, copies the supplied GUID to HOB `+0x08`, and returns HOB `+0x18`.
+- This is a generic BuildGuidHob-style wrapper.
+
+Direct wrapper call sites identified in this disassembly:
+
+| Caller | GUID argument | Payload length | Evidence |
+|---|---|---|---|
+| `0xFFB36946` | dynamic pointer `ESI+0x14` | DWORD `[ESI+0x24]` | GUID and payload source are structure-derived; identity unresolved |
+| `0xFFB36AC2` | `0xFFB37DB8` | ESI (loaded from `[EDI+0x20]`) | static PCD database GUID source |
+| `0xFFB37524` | `0xFFB37DB8` | `[ESI+0x24] + [ESI+0x14]` | static PCD database GUID source |
+| `0xFFB37554` | `0xFFB37DC8` | `WORD [EDI+0x44] * 0x20` | static caller-ID GUID source |
+
+Static GUID decoding from the disassembly's `.data` bytes:
+- `0xFFB37DB8` = `EA296D92-0B69-423C-8C28-33B4E0A91268` (`gPcdDataBaseHobGuid`).
+- `0xFFB37DC8` = `9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50`, the PcdPeim module FILE_GUID / EDK II `gEfiCallerIdGuid`.
+- The latter is used for the callback-function table HOB in the EDK II PEI PCD implementation. The upstream Pcd.inf identifies this FILE_GUID and declares the PCD database HOB as produced; Service.c shows the PCD database HOB and caller-ID HOB construction sequence. This is corroborating implementation context, not proof that the ASUS binary is byte-for-byte identical to upstream.
+
+Interpretation:
+- Confirmed: this FSP-M PcdPeim has a generic GUID-HOB creation wrapper and static creation paths for the PCD database HOB and PcdPeim caller-ID HOB.
+- Negative: neither static GUID is the target relocation-map GUID `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+- Open candidate: caller `0xFFB36946` supplies a GUID pointer derived from a runtime structure. Its GUID value and provenance have not been decoded. Do not classify it as the relocation-map producer or exclude it until the source structure and the PCD token path are traced.
+- Runtime execution/success of these HOB creation paths remains unobserved.
+
+### Current FSP-M audit conclusion
+
+The reviewed FSP-M modules do not yet identify a static target-GUID producer:
+- `FspInitPreMem`: two static GUID-HOB callers, both non-target GUIDs (previous section).
+- `SiInitPreMemFsp`: 15 audited static GUID sources, all non-target; no target GUID bytes in the complete TE image (previous section).
+- `FspGlobalDataInitPei`: no direct CreateHob path identified.
+- `FspPcdInit`: no direct CreateHob path identified; PCD writes are in an unrelated token namespace.
+- `PcdPeim`: static PCD database/caller-ID HOBs plus one dynamic-GUID HOB caller whose source remains unresolved.
+
+This is a scoped audit of these five images, not a conclusion that FSP-M as a whole cannot supply the target HOB.

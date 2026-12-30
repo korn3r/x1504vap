@@ -103,3 +103,12 @@ The exact FV_FSP_M PeiCore image (`2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c02
 This confirms that the target PEI Core accepts the descriptor form and that the PPI database can represent D570 as a GUID-presence marker. It strongly supports, but does not runtime-prove, the interpretation that D570 exists to satisfy FspNotifyPhasePeim's DEPEX rather than to expose a callable interface.
 
 Detailed disassembly: `provider-scan/PEICORE-D570-NULL-PPI-ACCEPTANCE.md`.
+
+
+## 2026-12-30 D570 notification-consumer follow-up
+
+A matching static `NotifyPpi` registration was found in `BiosGuardPolicyOverride`: descriptor RVA `0xF10`, GUID D570, callback RVA `0x412`; registration call at RVA `0x7CF` uses PEI Services slot `+0x24`. The callback does not consume its PPI interface argument, so the NULL interface from the `PlatformInitPostMem` publisher is compatible with this callback's observed argument handling.
+
+Detailed report: `provider-scan/D570-NOTIFYPPI-CONSUMER-BIOSGUARD-POLICY-OVERRIDE.md`.
+
+This adds a consumer-side static link to the D570 presence marker. It does not prove that the publisher's InstallPpi succeeds, that the notification is delivered, or that FspNotifyPhasePeim is dispatched on a particular boot.

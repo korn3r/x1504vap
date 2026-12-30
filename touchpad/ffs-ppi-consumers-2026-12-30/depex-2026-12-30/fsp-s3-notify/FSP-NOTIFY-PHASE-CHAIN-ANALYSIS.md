@@ -90,3 +90,39 @@ All descriptors have flags `0x80000010` and NULL interface pointers. None is GUI
 4. Continue GUID-B provider tracing independently; do not infer a GUID-B relationship from FV_FSP_S co-location.
 
 Static disassembly establishes code/data relationships, not runtime execution.
+
+
+## FspNotifyPhasePeim DEPEX (main and backup)
+
+The extracted DEPEX bodies from FV_FSP_S and FV_FSP_S_BACKUP are byte-for-byte identical.
+
+- SHA-256: `a3a35f4886b955f80169afac5a324673c37eb794fc73a831a2dd2e1134f8f675`
+- Size: 54 bytes.
+- Opcodes: `0x02=PUSH`, `0x03=AND`, `0x08=END`.
+- Expression:
+
+```text
+PUSH 0AE8CE5D-E448-4437-A8D7-EBF5F194F731
+PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1
+PUSH D570DE8C-B9C4-4FFA-ADEE-A5827CE31779
+AND
+AND
+END
+```
+
+Therefore dispatch requires all three PPIs:
+
+1. `0AE8CE5D-E448-4437-A8D7-EBF5F194F731` — provider/semantic identity not yet established.
+2. `01F34D25-4DE2-23AD-3FF3-36353FF323F1` — `EFI_PEI_PCD_PPI_GUID`.
+3. `D570DE8C-B9C4-4FFA-ADEE-A5827CE31779` — published by `PlatformInitPostMem`; its InstallPpi descriptor is documented in `touchpad/setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md`.
+
+The first GUID also appears as the LocatePpi target in the EntryPoint's zero-byte branch. This is consistent with the DEPEX guaranteeing that PPI is available before dispatch. Its publisher remains unknown.
+
+**Confirmed (static):** FspNotifyPhasePeim's DEPEX is the three-way AND above; neither main nor backup DEPEX contains GUID-B `E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88`.
+
+**Important distinction:** the DEPEX dependency on `D570DE8C...` is not a dependency on End-of-PEI. The End-of-PEI GUID is installed by the separate routine at RVA `0x3BA`, whose invocation remains unproven.
+
+Source files:
+- `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/depex-inspection.txt`
+- `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/11_--_FV_FSP_S.dump-FspNotifyPhasePeim-DEPEX.bin`
+- `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/20_--_FV_FSP_S_BACKUP.dump-FspNotifyPhasePeim-DEPEX.bin`

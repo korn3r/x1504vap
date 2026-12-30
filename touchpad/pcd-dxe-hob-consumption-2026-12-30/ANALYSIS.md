@@ -285,3 +285,79 @@ Inspect the protocol interface structures and their method targets:
 1. Disassemble `0x420–0x438`, `0x444–0x520`, and the other targets listed in the interface arrays.
 2. Compare the table layouts with EDK II definitions of `PCD_PROTOCOL`, `EFI_PCD_PROTOCOL`, `GET_PCD_INFO_PROTOCOL`, and `EFI_GET_PCD_INFO_PROTOCOL`.
 3. Decode GUID at `0x2620` and trace the event callback registered by helper `0x2354`.
+
+
+## Follow-up: interface method tables and notification GUID
+
+User-provided disassembly and data dump for image SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`.
+
+### 1. Method table identities from protocol pairing and EDK II structure definitions
+
+The publication pairing above and the interface contents now align with the EDK II structure definitions:
+
+| Interface address | Published protocol | Observed leading method pointers | Mapping |
+|---:|---|---|---|
+| `0x26F0` | `PCD_PROTOCOL` | `0x444, 0x4CC, 0x4E4, 0x4FC, 0x514, 0x52C, ...` | Native PCD interface; first entries align with SetSku, Get8, Get16, Get32, Get64, GetPtr |
+| `0x2650` | `EFI_PCD_PROTOCOL` | `0x444, 0x58C, 0x5AC, 0x5CC, 0x5EC, 0x60C, ...` | PI EFI PCD interface; first entries align with SetSku, Get8Ex, Get16Ex, Get32Ex, Get64Ex, GetPtrEx |
+| `0x2800` | `GET_PCD_INFO_PROTOCOL` | `0x420, 0x430, 0x438` | Three-entry native info interface |
+| `0x26E0` | `EFI_GET_PCD_INFO_PROTOCOL` | `0x430, 0x438` | Two-entry PI info interface |
+
+The EDK II source structure initializers explicitly define these method orders: `PCD_PROTOCOL` has 30 entries, `EFI_PCD_PROTOCOL` has 18, `GET_PCD_INFO_PROTOCOL` has three, and `EFI_GET_PCD_INFO_PROTOCOL` has two. The firmware's observed table prefixes match those orders. The two info-protocol wrappers at `0x420` and `0x430` rearrange arguments and tail-jump to shared implementation `0x1010); `0x438` returns the value at offset `+0x18` from the object referenced by global `0x28B8`, consistent with the GetSku accessor. Exact semantics of `0x1010` still need its body examined before assigning full behavior to both wrappers.
+
+### 2. PCD method implementation observations
+
+- `0x444` is the SetSku implementation. It compares the requested SKU (RCX) against the current SKU at `[object + 0x18]`; when the current value is zero, it iterates a SKU table rooted through the object and calls `0x1430` while validating/selecting the requested SKU. On successful selection it stores RCX at `[object + 0x18]`.
+- `0x4CC`, `0x4E4`, `0x4FC`, and `0x514` call `0x1118` with width selectors 1, 2, 4, and 8, then load the returned value using byte, word, dword, and qword reads respectively. These align with Get8/Get16/Get32/Get64.
+- `0x52C` tail-jumps to `0x1118` with width selector zero; this is consistent with GetPtr.
+- The repeated `0x4CC` entry in the native table is consistent with GetBool sharing the one-byte read implementation; `0x534` is the following GetSize implementation candidate.
+- `0x58C`, `0x5AC`, `0x5CC`, `0x5EC`, and `0x60C` are the corresponding Ex read wrappers; their bodies first obtain a token-space context through `0x1DEC`, then call the shared PCD access helper `0x1118` with width selectors 1, 2, 4, and 8, or zero for pointer data.
+- The method order is corroborated by the EDK II source initializer, but individual wrappers should still be followed before treating all method semantics as fully confirmed.
+
+### 3. Notification GUID at 0x2620 and adjacent module GUID
+
+The 16 bytes at `0x2620` are:
+
+```
+91 f1 61 ad 5f ae 0e 4c b9 fa e8 69 d2 88 c6 4f
+```
+
+This decodes to `AD61F191-AE5F-4C0E-B9FA-E869D288C64F`, the EFI CPU I/O 2 protocol GUID (`gEfiCpuIo2ProtocolGuid`). The next 16 bytes at `0x2630` decode to `80CF7257-87AB-47F9-A3FE-D50B76D89541`, which is the PcdDxe module FILE_GUID in EDK II's `MdeModulePkg/Universal/PCD/Dxe/Pcd.inf`.
+
+The call at `0x336` passes `0x2620` to helper `0x2354`, which performs CreateEvent / RegisterProtocolNotify / SignalEvent operations. Thus the firmware image statically registers a protocol notification for the GUID at `0x2620`, identified as CPU I/O 2. The adjacent PcdDxe FILE_GUID is data adjacency only; no use of `0x2630` as a notification GUID is established.
+
+### 4. Source comparison caveat
+
+Current upstream EDK II `Pcd.c` uses `gEdkiiVariablePolicyProtocolGuid` for the protocol-notify event in `PcdDxeInit`, whereas this firmware image passes the CPU I/O 2 GUID at `0x2620`. This is a concrete difference from the current upstream source version, not grounds to relabel the binary GUID. Possible explanations include a vendor source modification, a different source revision, or a different implementation lineage; the exact cause is unknown.
+
+### Evidence classification update
+
+- **Confirmed (static):** the four interface objects are paired with the four PCD protocol GUIDs as described in the publication call sites.
+- **Confirmed (cross-source + pointer-table match):** the leading method pointer order of all four tables matches the EDK II protocol structure layouts.
+- **Confirmed (static):** `0x4CC–0x514` implement width-specific PCD reads through helper `0x1118`; `0x52C` uses the pointer-width/zero-selector path.
+- **Confirmed (GUID decode + source identity):** GUID at `0x2620` is `gEfiCpuIo2ProtocolGuid`; GUID at `0x2630` is the PcdDxe module FILE_GUID.
+- **Confirmed (static):** helper `0x2354` is called with the CPU I/O 2 GUID address at `0x336`.
+- **Observed discrepancy:** current upstream EDK II PcdDxe source registers notification for `gEdkiiVariablePolicyProtocolGuid`, not CPU I/O 2.
+- **Unknown:** why this firmware build uses CPU I/O 2 for the notification, what the callback at `0x25E0` does in this specific image, and whether the notification is ever delivered at runtime.
+- **Unknown:** whether either protocol installation succeeds at runtime; static call sites alone do not prove successful publication.
+
+## Next analysis
+
+1. Inspect `0x1010` and its callers to identify the shared GetPcdInfo implementation.
+2. Dump the full `0x2650` and `0x26F0` tables (18 and 30 pointers respectively) and map every slot against the EDK II structure order.
+3. Disassemble the notification callback at `0x25E0` and trace whether it locates/uses CPU I/O 2.
+4. Inspect the complete `0x1118` and `0x1DEC` helpers to map token lookup and token-space selection.
+
+Reproduction commands:
+
+```bash
+F=$(find /home/u/code/x1504vap315-all-extract -type f \
+  -path '*/406 PcdDxe/2 PE32 image section/body.bin' -print -quit)
+
+# Full protocol pointer tables (30 native slots, 18 PI EFI slots)
+xxd -g8 -c8 -s 0x2650 -l $((18*8)) "$F"
+xxd -g8 -c8 -s 0x26f0 -l $((30*8)) "$F"
+
+# Shared info implementation and callback
+objdump -d -Mintel --start-address=0x1010 --stop-address=0x1118 "$F"
+objdump -d -Mintel --start-address=0x25e0 --stop-address=0x2670 "$F"
+```

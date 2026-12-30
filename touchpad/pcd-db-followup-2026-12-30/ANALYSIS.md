@@ -256,3 +256,17 @@ The GUID at RVA `0x1770` is a distinct HOB GUID, not the PCD Database GUID. Its 
 - Confirmed: static allocation size, zeroing length, copy length, and PCD database GUID for the first HOB.
 - Confirmed statically: six target offsets are zero immediately after this initialization sequence.
 - Unknown: runtime execution of this PEIM branch on the target boot, and whether any later PEIM changes these tokens before PlatformInitPostMem reads them.
+
+
+## Entry-point branch interpretation: PEIM shadowing
+
+The conditional branch controlling helper `0xEA9` is the PEI `RegisterForShadow` result, not an arbitrary PCD status.
+
+- Entry point RVA `0x27D` tail-jumps to `0x484`.
+- At `0x493–0x4A2`, the code obtains the PEI Services table using the IDTR-based accessor, passes the PEIM file handle (entry argument) to PEI Services slot `+0x74`, and calls it.
+- PEI Services slot `+0x74` is `RegisterForShadow`.
+- At `0x4A6`, the returned status is compared with `0x80000014` (`EFI_ALREADY_STARTED`).
+- If the status is not `EFI_ALREADY_STARTED` (the initial RegisterForShadow path, normally EFI_SUCCESS), execution branches to `0x574`, calls `0xEA9`, builds the runtime PCD database HOB, and returns.
+- When the shadowed PEIM is dispatched again and RegisterForShadow returns `EFI_ALREADY_STARTED`, execution falls through `0x4B1` and follows the PPI installation/notification path.
+
+This explains why the database HOB creation helper is called on the first dispatch, while PCD PPI publication occurs on the shadowed dispatch. It is still static control-flow evidence; successful runtime dispatch/shadowing on the user's target has not been observed.

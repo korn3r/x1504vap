@@ -961,3 +961,13 @@ python3 touchpad/tools/scan-dynamicex-pcd-writers.py \
   /home/u/code/FW_DUMP/objdump-archive/objects --all-calls \
   --output touchpad/dynamicex-pcd-setptr-all-calls.jsonl
 ```
+
+
+
+### Literal-token SetPtr candidate scan result (2026-12-31)
+
+The uploaded file `touchpad/dynamicex-pcd-30005-writer-candidates.jsonl` is empty (0 bytes; Git blob SHA-1 `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`). The scanner's default mode emits only candidate SetPtr-slot calls with literal `0x30005` found in the preceding context window. Therefore this result means no such literal-token candidate was emitted by that heuristic scan.
+
+This is not evidence that no writer exists: the token may be loaded from a register, stack, structure, or table; the token-space GUID may be passed indirectly; the setter slot may differ from the scanner's candidate slots; or a PCD database may be modified directly.
+
+Next inventory step: run the same scanner with `--all-calls` to enumerate all calls through candidate SetPtr slots `+0x30`, `+0x4C`, and `+0x64`, then prioritize contexts with pointer/size argument setup and the MdeModulePkg GUID or its address.

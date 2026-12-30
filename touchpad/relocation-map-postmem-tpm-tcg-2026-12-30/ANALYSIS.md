@@ -1529,3 +1529,50 @@ Evidence status:
 - Confirmed: a separately located PPI's first method is called with the 0x578-byte output buffer.
 - Unknown: the GUID value/name at raw offset `0x9350`, provider PEIM, method prototype, and meaning of output byte 1.
 - The C133 +0x3C writer finding remains valid; only the source of the 0x578-byte buffer is corrected.
+
+
+### SiliconPolicyPeiPreMem ReadOnlyVariable2 GetVariable call ABI (2026-12-31)
+
+Image: `SiliconPolicyPeiPreMem`, TE SHA-256 `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`.
+
+At `0xFFCB73DD`, the code locates PPI GUID `2AB86EF5-ECB5-4134-B556-3854CA1FE1B4` (standard `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID`) via `LocatePpi` wrapper `0xFFCB7086`. The returned interface is in local `[EBP-0x14]`. At `0xFFCB7447-0xFFCB7468`, it prepares a 0x578-byte stack data buffer and calls the interface's first method:
+
+```asm
+lea eax, [ebp-0x590]       ; Data buffer
+mov DWORD PTR [ebp-0x10], 0x578 ; DataSize = 0x578
+push eax                  ; Data
+lea eax, [ebp-0x10]
+push eax                  ; DataSize*
+push ebx                  ; Attributes* = NULL
+push 0xFFCBDE14           ; VendorGuid*
+push 0xFFCBE414           ; VariableName*
+push eax_interface        ; This
+call DWORD PTR [eax]      ; EFI_PEI_READ_ONLY_VARIABLE2_PPI.GetVariable
+```
+
+Using the standard IA32 cdecl argument order for `GetVariable(This, VariableName, VendorGuid, Attributes, DataSize, Data)`:
+- `This`: interface returned by LocatePpi.
+- `VariableName`: pointer `0xFFCBE414`; with .data mapping (VA base `0xFFCBDAB4`, raw offset `0x92A0`) this maps to TE raw offset `0x9B60`.
+- `VendorGuid`: pointer `0xFFCBDE14`; maps to TE raw offset `0x93C0`.
+- `Attributes`: NULL.
+- `DataSize`: pointer to local DWORD initialized to `0x578`; updated size is not subsequently checked in this function.
+- `Data`: local buffer `[EBP-0x590]` of capacity `0x578`.
+
+On non-negative GetVariable status, the caller copies selected bytes from the returned buffer into three C133 records, including the 4A-key record, and updates bit 1 of that record's DWORD `+0x3C` from bit 0 of buffer byte 1. On negative status, it skips the copies/flag update.
+
+Provider cross-reference:
+- The firmware archive analysis already identifies `NvramPei` as a static publisher of `EFI_PEI_READ_ONLY_VARIABLE2_PPI_GUID` at its `InstallPpi` call `0xFFCD301F`; provider TE SHA-256 `6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`.
+- This confirms a static provider path in the same FV_BB image set, but does not establish runtime execution or GetVariable success.
+- Existing repo report: `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md`, section around lines 1997-1998; and `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`, NvramPei descriptor analysis.
+
+#### Remaining byte-level identification
+The exact image used for this analysis is the user-confirmed `SiliconPolicyPeiPreMem` body SHA above. The raw TE bytes at `0x93C0` and `0x9B60` have not yet been inspected from that exact image. Do not reuse the SiInitPreMemFsp raw image for these offsets: it is a different TE image with a different section mapping.
+
+Required exact-image dump:
+- `xxd -g1 -s 0x93c0 -l 0x40 <SiliconPolicyPeiPreMem/body.bin>` to decode VendorGuid at `0xFFCBDE14`.
+- `xxd -g1 -s 0x9b60 -l 0x80 <SiliconPolicyPeiPreMem/body.bin>` to decode the UTF-16 variable name at `0xFFCBE414`.
+
+Evidence status:
+- Confirmed: method is the first method of standard ReadOnlyVariable2 PPI, i.e. `GetVariable`.
+- Confirmed: argument positions and the two static pointers above, by instruction order and cdecl ABI.
+- Unknown: actual variable name, VendorGuid value, whether the variable exists, returned DataSize, runtime status, and semantic meaning of buffer byte 1.

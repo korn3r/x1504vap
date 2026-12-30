@@ -1089,3 +1089,12 @@ Both raw images contain the same two PCD interface GUIDs at identical file offse
 - There are 12 indirect calls through a register-relative slot `+0x64` in the main disassembly. The calls use the pointer loaded from `+0x14784` at several sites, but their visible argument setup is not sufficient to identify the interface as `PCD_PPI`; the standard `PCD_PPI.SetPtrEx` signature requires four arguments. Keep these calls unclassified until the pointer's producer/interface GUID and full IA32 calling convention are established.
 - The PCD PPIs found above are directly located through explicit GUIDs and used for the Get8/Get64 operations described above. No evidence yet ties either returned interface pointer to field `+0x14784`.
 - This raw-image audit therefore does not yet identify a writer of DynamicEx token `0x30005`. Continue by finding the actual interface producer for `+0x14784`, and separately auditing calls through `EFI_PEI_PCD_PPI.SetPtr` (slot `+0x30`) and `PCD_PPI.SetPtrEx` (slot `+0x64`) only where their interface identity and arguments are proven.
+
+
+### Follow-up: method-slot pattern for the +0x14784 interface
+
+- In the main disassembly, indirect-call counts by slot are: `+0x30: 20`, `+0x4C: 31`, `+0x5C: 375`, `+0x64: 12`.
+- At `0xFFB85815`, code loads the interface pointer from `[ECX+0x14784]` and calls slot `+0x30` after pushing two arguments (a computed pointer and a token-like value). This is structurally compatible with `PCD_PPI.GetPtrEx(Guid, TokenNumber)`.
+- Calls through `+0x4C` and `+0x5C` also occur after loading the same field in multiple functions. Their argument patterns are compatible with `PCD_PPI.SetPtr(TokenNumber, SizeOfValue, Buffer)` and `PCD_PPI.Set32Ex(Guid, TokenNumber, Value)` in several reviewed contexts.
+- This slot cluster makes a `PCD_PPI`-like interface at `+0x14784` a plausible hypothesis, stronger than a generic unknown function table. It is not yet confirmed: the module does not directly store to `+0x14784`, no local `LocatePpi(PCD_PPI_GUID)` result was traced into that field, and calls through `+0x64` do not consistently expose the four stack arguments required by the standard `PCD_PPI.SetPtrEx(Guid, TokenNumber, SizeOfValue, Buffer)` prototype.
+- Keep the interface classification at **Inferred / unresolved**, not Confirmed. The direct `PCD_PPI` located at `0xFFB45A30` is used for a `Get8` call; no dataflow links that returned pointer to `+0x14784`.

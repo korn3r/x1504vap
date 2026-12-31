@@ -1,450 +1,266 @@
 ARCH="/home/u/code/x1504vap/FW_DUMP/objdump-archive"
-SHA="84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b"
 
-echo "=== FspInit archive object ==="
-OBJ="$ARCH/objects/$SHA"
-find "$OBJ" -maxdepth 2 -type f -printf '%P\n' | sort
+python3 - "$ARCH" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
 
-echo
-echo "=== FspInit references near 0x68C ==="
-rg -n -i -C 4 \
-  '68c|0x0*68c|0x68c|1676' \
-  "$OBJ" \
-  -g '*.asm' -g '*.txt' -g '*.json' 2>/dev/null | head -240
+root = Path(sys.argv[1]) / "objects"
 
-echo
-echo "=== Archive-wide candidate references ==="
-rg -n -i \
-  '(\[.*\+.*68c|\[.*68c|68c\(%.|68c[hH]?\b|0x0*68c\b)' \
-  "$ARCH/objects" \
-  -g 'disassembly.asm' -g '*.asm' -g '*.S' -g '*.dis' \
-  2>/dev/null | head -400
-=== FspInit archive object ===
-disassembly.asm
-metadata.json
-objdump.stderr
+patterns = [
+    re.compile(r'\[[^]]*\+0x0*68[89a-f]\]', re.I),
+    re.compile(r'\[[^]]*\+0x0*69[0]\]', re.I),
+]
 
-=== FspInit references near 0x68C ===
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-660-     87a:	83 bf 88 06 00 00 00 	cmp    DWORD PTR [edi+0x688],0x0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-661-     881:	74 0a                	je     0x88d
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-662-     883:	b9 68 4b 00 00       	mov    ecx,0x4b68
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-663-     888:	e8 fa 04 00 00       	call   0xd87
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm:664:     88d:	8b 87 8c 06 00 00    	mov    eax,DWORD PTR [edi+0x68c]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-665-     893:	5f                   	pop    edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-666-     894:	85 c0                	test   eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-667-     896:	74 33                	je     0x8cb
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-668-     898:	a3 00 4c 00 00       	mov    ds:0x4c00,eax
---
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5426-    467e:	8b 4d f8             	mov    ecx,DWORD PTR [ebp-0x8]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5427-    4681:	e3 02                	jecxz  0x4685
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5428-    4683:	89 01                	mov    DWORD PTR [ecx],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5429-    4685:	8b 4d 08             	mov    ecx,DWORD PTR [ebp+0x8]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm:5430:    4688:	e3 02                	jecxz  0x468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5431-    468a:	89 19                	mov    DWORD PTR [ecx],ebx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm:5432:    468c:	58                   	pop    eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5433-    468d:	8b 4d 0c             	mov    ecx,DWORD PTR [ebp+0xc]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5434-    4690:	e3 02                	jecxz  0x4694
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5435-    4692:	89 01                	mov    DWORD PTR [ecx],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm-5436-    4694:	8b 4d f4             	mov    ecx,DWORD PTR [ebp-0xc]
+for asm in sorted(root.glob("*/disassembly.asm")):
+    meta_path = asm.with_name("metadata.json")
+    if not meta_path.exists():
+        continue
 
-=== Archive-wide candidate references ===
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ffd89159d4fd2a11c6f694bbdb9d9ea0f409adaa14a163675c1bc9ae9bfc0619/disassembly.asm:357:     68c:	48 8b c4             	mov    rax,rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ffd89159d4fd2a11c6f694bbdb9d9ea0f409adaa14a163675c1bc9ae9bfc0619/disassembly.asm:892:     f69:	4c 8d 05 1c f7 ff ff 	lea    r8,[rip+0xfffffffffffff71c]        # 0x68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/368b14cb44f6ed48ebcf3b33d2cfa65f9cb8f05df54e39c1c77d6d1c80724217/disassembly.asm:337: 68c:	41 bd 60 00 00 00    	mov    r13d,0x60
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/disassembly.asm:723:ffcaf68c:	53                   	push   ebx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3bdb75f589fc76c240d78c8780ba0d8aad9915496f31ce1800a929475e0e36d9/disassembly.asm:1431:    166e:	74 1c                	je     0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3bdb75f589fc76c240d78c8780ba0d8aad9915496f31ce1800a929475e0e36d9/disassembly.asm:1440:    168c:	4b 8d 04 40          	lea    rax,[r8+r8*2]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5ae64eeb2dee3ab9dfd2888e1b803ed7a8fc0f0976288dc89169d8ba7a8c424a/disassembly.asm:3204:    ffcd77a2:	8b 05 e4 0e 00 00    	mov    eax,DWORD PTR [rip+0xee4]        # 0xffcd868c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3bd00970bb9d6ac1045e3355ebd11cdc55a21fa940e9db8d6299b5846307ce1b/disassembly.asm:1486:    168c:	45 33 c9             	xor    r9d,r9d
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3bd00970bb9d6ac1045e3355ebd11cdc55a21fa940e9db8d6299b5846307ce1b/disassembly.asm:1525:    16f5:	e8 92 ff ff ff       	call   0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/39e6e7f4526c36c385e07fc083c990aeba8d5e48458ef57ee0666dc071174f44/disassembly.asm:2903:    268c:	48 8b 04 03          	mov    rax,QWORD PTR [rbx+rax*1]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3b5810532ac6bda869aad3e492b461616727149e81af24bce45bd0a5851a143e/disassembly.asm:221:ff76976e:	00 80 3c 97 76 ff    	add    BYTE PTR [eax-0x8968c4],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3ddc7c29ee64bf328c6bbc3e81c2d7d1e65034389b585b0ba590801e14898547/disassembly.asm:1482:    168c:	e8 4d 5b 00 00       	call   0x71de
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3ddc7c29ee64bf328c6bbc3e81c2d7d1e65034389b585b0ba590801e14898547/disassembly.asm:5928:    568c:	cc                   	int3
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3ddc7c29ee64bf328c6bbc3e81c2d7d1e65034389b585b0ba590801e14898547/disassembly.asm:7055:    668c:	3c 03                	cmp    al,0x3
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/39876cb65b9d933030b7bfc07d4545e3039a83b6e6e00f95fd87ffd1589ac4e4/disassembly.asm:293: 68c:	ff 50 48             	call   QWORD PTR [rax+0x48]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50/disassembly.asm:5491:    568c:	8b f2                	mov    esi,edx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2591123253d5df94358652d4e3a90174fced8a68029666f4688beb78130fa571/disassembly.asm:4779:    368c:	83 7d f8 02          	cmp    DWORD PTR [ebp-0x8],0x2
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380/disassembly.asm:4101:    368c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm:363:ffc8068c:	b9 01 00 00 00       	mov    ecx,0x1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm:4860:ffc8368c:	50                   	push   eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm:6260:ffc8468c:	83 ee 01             	sub    esi,0x1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm:499:     68c:	66 89 44 24 60       	mov    WORD PTR [rsp+0x60],ax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm:1514:    168c:	33 c0                	xor    eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm:2702:    268c:	44 3b eb             	cmp    r13d,ebx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm:6034:    568c:	40 0f b6 c6          	movzx  eax,sil
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm:14447:    c68c:	62                   	(bad)
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm:2772:ffcb668c:	50                   	push   eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm:5631:ffcb868c:	89 4e 1c             	mov    DWORD PTR [esi+0x1c],ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm:10576:ffcbc68c:	75 56                	jne    0xffcbc6e4
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm:12046:ffcbd68c:	84 c0                	test   al,al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:375:     68c:	48 8d 1d 0d a8 01 00 	lea    rbx,[rip+0x1a80d]        # 0x1aea0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:2678:    268c:	0f b6 13             	movzx  edx,BYTE PTR [rbx]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:3803:    368c:	41 56                	push   r14
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:4932:    468c:	75 16                	jne    0x46a4
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:8163:    768c:	c3                   	ret
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:13826:    c68c:	e9 70 ff ff ff       	jmp    0xc601
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:14926:    d68c:	48 89 7b 08          	mov    QWORD PTR [rbx+0x8],rdi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:17155:    f68c:	48 8b 05 6d b9 00 00 	mov    rax,QWORD PTR [rip+0xb96d]        # 0x1b000
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:20476:   1268c:	4c 3b d7             	cmp    r10,rdi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:22746:   1468c:	8a 43 5d             	mov    al,BYTE PTR [rbx+0x5d]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:22758:   146af:	76 db                	jbe    0x1468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:28318:   19565:	01 81 8c 06 00 00    	add    DWORD PTR [rcx+0x68c],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb/disassembly.asm:29716:   1a68c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:3763:    368c:	74 22                	je     0x36b0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:6118:    568c:	41 56                	push   r14
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:10677:    968c:	48 8b 45 f0          	mov    rax,QWORD PTR [rbp-0x10]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:11800:    a68c:	8b 48 34             	mov    ecx,DWORD PTR [rax+0x34]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:15054:    d68c:	8a c8                	mov    cl,al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:17533:    f68c:	cc                   	int3
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/35bf50a971dab01940461723fbc30d2f28e8aee9ff4487c4f2dc8e4f6057ac19/disassembly.asm:18995:   1068c:	74 00                	je     0x1068e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/42f149ed74dbb5474dfd29d44a591114585a7080a75ee4ec7730da1702118dde/disassembly.asm:1317:    168c:	e8 c7 06 00 00       	call   0x1d58
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/42f149ed74dbb5474dfd29d44a591114585a7080a75ee4ec7730da1702118dde/disassembly.asm:2509:    268c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/fe96c7bd80b507a0aac1a3193370f02fdbfe238f9914f93a4b689b8bc8d51968/disassembly.asm:2712:    268c:	48 8b c8             	mov    rcx,rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm:471:     68c:	33 ff                	xor    edi,edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm:6310:    7fef:	8a 05 8c 46 00 00    	mov    al,BYTE PTR [rip+0x468c]        # 0xc681
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm:6601:    868c:	48 8b 0d 65 3e 00 00 	mov    rcx,QWORD PTR [rip+0x3e65]        # 0xc4f8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm:7299:    968c:	66 89 88 40 08 00 00 	mov    WORD PTR [rax+0x840],cx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/43649e78404e6beb1185856309ebc82f9b9196a38b9cb64b2bd12dade5f1fb42/disassembly.asm:457:     68c:	48 8b d3             	mov    rdx,rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/43649e78404e6beb1185856309ebc82f9b9196a38b9cb64b2bd12dade5f1fb42/disassembly.asm:1514:    168c:	e8 ef eb ff ff       	call   0x280
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/42eac05caf376cdc0ad03e1790c513c1ffa7d3770eb53d7e4464e8b8fbd2cde9/disassembly.asm:383:     68c:	48 8b 44 24 30       	mov    rax,QWORD PTR [rsp+0x30]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/42eac05caf376cdc0ad03e1790c513c1ffa7d3770eb53d7e4464e8b8fbd2cde9/disassembly.asm:1388:    168c:	c3                   	ret
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm:2380:    268c:	48 21 75 df          	and    QWORD PTR [rbp-0x21],rsi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm:3433:    3614:	eb 76                	jmp    0x368c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm:3461:    368c:	48 3b ca             	cmp    rcx,rdx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm:6811:    668c:	e9 87 00 00 00       	jmp    0x6718
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3d4099c5541e64d704c54633ecc9e747385771234e5b24ba8fe0c3632067b02e/disassembly.asm:9254:    868c:	49 8b ce             	mov    rcx,r14
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:2537:    268c:	48 85 db             	test   rbx,rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:6902:    6671:	e8 16 e0 00 00       	call   0x1468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:6921:    66b7:	e8 d0 df 00 00       	call   0x1468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:9052:    82ae:	e9 d9 c3 00 00       	jmp    0x1468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:11622:    a68c:	48 8d 53 2c          	lea    rdx,[rbx+0x2c]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:21259:   1268c:	49 c1 e0 03          	shl    r8,0x3
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:22263:   1368c:	43 8b 84 9e 40 30 02 	mov    eax,DWORD PTR [r14+r11*4+0x23040]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:23424:   1468c:	4c 8b dc             	mov    r11,rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:24741:   1568c:	03 c2                	add    eax,edx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:29369:   1868c:	77 5e                	ja     0x186ec
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:32595:   1a68c:	79 32                	jns    0x1a6c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:36767:   1d1aa:	0f 6b 8f 8c d6 68 43 	packssdw mm1,QWORD PTR [rdi+0x4368d68c]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:41940:   2068c:	22 cc                	and    cl,ah
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:43886:   218db:	f7 83 4f cc cc 68 5c 	test   DWORD PTR [rbx+0x68cccc4f],0x5134345c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e9871e3128560d9cf2187e8855dfa0014fc0c4b6dafeed8314471209dd62d5/disassembly.asm:48362:   2468c:	4c 69 62 49 73 4e 6f 	imul   r12,QWORD PTR [rdx+0x49],0x646f4e73
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10e404f5e3de97f0fd349a82d5d74e614b0fc0ad9ff4beb4a69a6b1d7757ff68/disassembly.asm:1414:    168c:	7c df                	jl     0x166d
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:399:     567:	c6 05 5a 63 00 00 00 	mov    BYTE PTR [rip+0x635a],0x0        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:403:     578:	48 8d 15 49 63 00 00 	lea    rdx,[rip+0x6349]        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:407:     58a:	80 3d 37 63 00 00 00 	cmp    BYTE PTR [rip+0x6337],0x0        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:2267:    20b4:	48 8b 05 05 48 00 00 	mov    rax,QWORD PTR [rip+0x4805]        # 0x68c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:2270:    20c0:	48 8d 15 f9 47 00 00 	lea    rdx,[rip+0x47f9]        # 0x68c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:2273:    20d3:	48 8b 05 e6 47 00 00 	mov    rax,QWORD PTR [rip+0x47e6]        # 0x68c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:3069:    2bfc:	38 05 c6 3c 00 00    	cmp    BYTE PTR [rip+0x3cc6],al        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/59bbdbd0c7feed1b86a07df4e70238ef934899e26677d679a05fff64137df0cf/disassembly.asm:5064:    468c:	8b cb                	mov    ecx,ebx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/fc3f52fdc9c45882c8117d2076d607b1f4eb472b37e323ef2beeda014061dab3/disassembly.asm:7367:    668c:	65 64 00 00          	gs add BYTE PTR fs:[rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147/disassembly.asm:3723:    368c:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147/disassembly.asm:4762:    4679:	75 11                	jne    0x468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147/disassembly.asm:4768:    468c:	8b 44 24 48          	mov    eax,DWORD PTR [rsp+0x48]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147/disassembly.asm:5893:    568c:	00 
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147/disassembly.asm:8206:    768c:	74 05                	je     0x7693
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/45a291fb9473cd6d0c8550e43bc4a3cb59ca4847a0050a946f52a9575a092147/disassembly.asm:10616:    968c:	48 8b d7             	mov    rdx,rdi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/431d8065824a8764dcb118eeb46c65f85b0070d50d0af20ddab3b492903068ef/disassembly.asm:397:     68c:	45 8d 66 10          	lea    r12d,[r14+0x10]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02/disassembly.asm:471:ffcb45ab:	a1 8c 46 cb ff       	mov    eax,ds:0xffcb468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4694331958e1fbab68758152b74350aef49710d386e93f32509c10834543df02/disassembly.asm:576:ffcb468c:	bb 6e 82 b1 fd       	mov    ebx,0xfdb1826e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/fa4b912392bc400578551c871b87ebcf5383c450dd5ee660aa75917d83695b3e/disassembly.asm:1464:    168c:	4d 8b d0             	mov    r10,r8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/fa4b912392bc400578551c871b87ebcf5383c450dd5ee660aa75917d83695b3e/disassembly.asm:3960:    368c:	01 00                	add    DWORD PTR [rax],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/58ee7515d74564039dff5dd36d2330e8a8fa8719b22f1523a23d20eb5f3e0578/disassembly.asm:2903:    368c:	b1 0b                	mov    cl,0xb
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/58ee7515d74564039dff5dd36d2330e8a8fa8719b22f1523a23d20eb5f3e0578/disassembly.asm:4055:    468c:	0f 84 9a 04 00 00    	je     0x4b2c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4/disassembly.asm:6047:ffccf68c:	81 c1 00 00 40 00    	add    ecx,0x400000
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/disassembly.asm:1230:ffcc668c:	c7 45 fc 04 00 00 00 	mov    DWORD PTR [ebp-0x4],0x4
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76/disassembly.asm:725:    17bb:	48 83 3d c5 68 00 00 	cmp    QWORD PTR [rip+0x68c5],0x0        # 0x8088
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76/disassembly.asm:6652:    768c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4667662caf59494a0a02e73c5990375af3174b599c0dd763450f0c55f069ae9b/disassembly.asm:680:ff97568c:	b8 00 00 20 00       	mov    eax,0x200000
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4667662caf59494a0a02e73c5990375af3174b599c0dd763450f0c55f069ae9b/disassembly.asm:3380:ff97768c:	01 38                	add    DWORD PTR [eax],edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2b0e884556a91bce072598f75896f05b3926800710f6899ab3ee55af4e356d6c/disassembly.asm:330: 68c:	48 ff c2             	inc    rdx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f/disassembly.asm:631:    168c:	4c 8d 4d e8          	lea    r9,[rbp-0x18]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/588048a25cc0f81fd723f072c953cfca031b243e210013da833d6146eb3d0df9/disassembly.asm:5867:    568c:	7e c5                	jle    0x5653
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4b3b568b52ecadcb2af68246fe5b073120845bb4af3f1ffc967949104e57fe0b/disassembly.asm:2026:    168c:	0f ac c1 18          	shrd   ecx,eax,0x18
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4/disassembly.asm:3677:ffc9668c:	e8 bd 32 00 00       	call   0xffc9994e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/587c8d801d941623fd4b8ca58758d2de36f86639779934f2583dcbddefab8d27/disassembly.asm:1540:    168c:	49 23 ca             	and    rcx,r10
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4b2e330ca197444fd46ae3d64f595f455ab081322a16036ecf4efb5d84756588/disassembly.asm:3620:ff98668c:	b5 56                	mov    ch,0x56
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/disassembly.asm:5805:ffca268c:	6a 12                	push   0x12
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/disassembly.asm:7115:ffca368c:	85 c0                	test   eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/disassembly.asm:10085:ffca568c:	ff                   	(bad)
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/54bed8986e42c505df73a54e3360fd590c5d59ddd558ead74f1111bd950c1930/disassembly.asm:353: 68c:	33 d2                	xor    edx,edx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10c1e89627507ae92d6899625a5d8f77d7619a438e001761a03264a29816308f/disassembly.asm:2584:    268c:	74 00                	je     0x268e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10c1e89627507ae92d6899625a5d8f77d7619a438e001761a03264a29816308f/disassembly.asm:4089:    368c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10c1e89627507ae92d6899625a5d8f77d7619a438e001761a03264a29816308f/disassembly.asm:5626:    468c:	41 00 4d 00          	add    BYTE PTR [r13+0x0],cl
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/52caf7a4c55771a8e4b9f21e132e0f479fa84e5e78597235f984cf2f9317400f/disassembly.asm:1436:    168c:	de bf 68 43 97 90    	fidivr WORD PTR [rdi-0x6f68bc98]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4657e635b02e1a57f247de64dd7fe8708492734dfa551ecef3158f4edf092b52/disassembly.asm:6865:    668c:	48 8b 55 80          	mov    rdx,QWORD PTR [rbp-0x80]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4657e635b02e1a57f247de64dd7fe8708492734dfa551ecef3158f4edf092b52/disassembly.asm:10353:    968c:	74 e7                	je     0x9675
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:402:     68c:	4c 8b c2             	mov    r8,rdx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:10889:    a676:	75 14                	jne    0xa68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:10894:    a68c:	0f b6 4b 01          	movzx  ecx,BYTE PTR [rbx+0x1]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:13257:    c67d:	73 0d                	jae    0xc68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:13262:    c68c:	44 2b cb             	sub    r9d,ebx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:14550:    d68c:	69 00 00 00 ea 03    	imul   eax,DWORD PTR [rax],0x3ea0000
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:29160:   1c68c:	39 01                	cmp    DWORD PTR [rcx],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:31121:   1e68c:	31 01                	xor    DWORD PTR [rcx],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:39699:   3a68c:	00 01                	add    BYTE PTR [rcx],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1d2bf85994a0a900cc7aee1a01748b77bdedb5ef40f3ae9ea83dc9e5eea23823/disassembly.asm:44741:   3d68c:	73 00                	jae    0x3d68e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/disassembly.asm:825:ffb3168c:	3b d1                	cmp    edx,ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/56fbaf6ab1b7ffe91dbf98eb2ba73155fcb8ac43256438c5c5405ba164f568ac/disassembly.asm:457:    168c:	48 8d 45 d0          	lea    rax,[rbp-0x30]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5691e9abf27aa1a2293976787a37c731f619fcef8a19126b47e5d2d4c962d986/disassembly.asm:298: 68c:	e8 bb ff ff ff       	call   0x64c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea/disassembly.asm:6241:fffc468c:	83 c4 18             	add    esp,0x18
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea/disassembly.asm:7557:fffc568c:	0f 82 dd 00 00 00    	jb     0xfffc576f
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1c488568dc0458e2b4daf8f69f86532e37d77121e6c70204292f1de5b3c7de9c/disassembly.asm:384: 68c:	8a e0                	mov    ah,al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817/disassembly.asm:1502:    168c:	48 83 ec 40          	sub    rsp,0x40
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4fe8ca3ca86616c659a55f6a9faac1a2c511dde1de7996a7c46dba8559422f24/disassembly.asm:342: 68c:	48 8b d6             	mov    rdx,rsi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/disassembly.asm:5810:ff95468c:	6a 12                	push   0x12
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/disassembly.asm:7133:ff95568c:	85 c0                	test   eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/disassembly.asm:10101:ff95768c:	ff                   	(bad)
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4ed142ffcb532af2db45d6755c10639d5a010af17c58df93091bee4c280a6ddc/disassembly.asm:159:ff94268c:	8b f9                	mov    edi,ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5651a03898dac91f0e95d75ddad38ef798475dcb16886e4dc94fcbbba3bab322/disassembly.asm:404:     68c:	8b fa                	mov    edi,edx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5651a03898dac91f0e95d75ddad38ef798475dcb16886e4dc94fcbbba3bab322/disassembly.asm:3920:    368c:	8b d8                	mov    ebx,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5651a03898dac91f0e95d75ddad38ef798475dcb16886e4dc94fcbbba3bab322/disassembly.asm:5459:    468c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306/disassembly.asm:3171:    268c:	ff b7 8b 91 11 00    	push   DWORD PTR [edi+0x11918b]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4e8e72b941931db7e5bd2a6ec5d04f24a13ce4b08c6d4506c5de90d4a5dd5306/disassembly.asm:4520:    368c:	e8 c3 17 00 00       	call   0x4e54
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5560dab89328a51047496dbf622ad41d3b70ca09795f12e77978901432cf9d54/disassembly.asm:1375:    168c:	00 20                	add    BYTE PTR [rax],ah
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:481:    13fe:	48 8b 0d bb 54 00 00 	mov    rcx,QWORD PTR [rip+0x54bb]        # 0x68c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:733:    1812:	48 8d 05 a7 50 00 00 	lea    rax,[rip+0x50a7]        # 0x68c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:1760:    268c:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:1800:    270f:	e8 78 ff ff ff       	call   0x268c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:4579:    4d52:	44 38 15 6f 1b 00 00 	cmp    BYTE PTR [rip+0x1b6f],r10b        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:4623:    4de5:	38 0d dd 1a 00 00    	cmp    BYTE PTR [rip+0x1add],cl        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:4642:    4e24:	0f b6 05 9d 1a 00 00 	movzx  eax,BYTE PTR [rip+0x1a9d]        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:4648:    4e39:	88 0d 89 1a 00 00    	mov    BYTE PTR [rip+0x1a89],cl        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:4650:    4e40:	0f b6 05 81 1a 00 00 	movzx  eax,BYTE PTR [rip+0x1a81]        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:4655:    4e53:	88 0d 6f 1a 00 00    	mov    BYTE PTR [rip+0x1a6f],cl        # 0x68c8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e/disassembly.asm:6070:    668c:	31 00                	xor    DWORD PTR [rax],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4c91b20962e21d7addc343dfae6f2fc18f4b2305ac826071e00a0254f82e18d0/disassembly.asm:1356:    168c:	44 89 44 24 58       	mov    DWORD PTR [rsp+0x58],r8d
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0de04424f47e5faadccf26bbcebd9fbc02ac4950525f0bececc971ddd18ae138/disassembly.asm:597:ffcab68c:	59                   	pop    ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm:783:     ccd:	48 8d 0d 8c 56 00 00 	lea    rcx,[rip+0x568c]        # 0x6360
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm:2477:    268c:	48 85 c0             	test   rax,rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm:4436:    468c:	49 8b c1             	mov    rax,r9
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm:4859:    4cde:	48 8d 1d db 1b 00 00 	lea    rbx,[rip+0x1bdb]        # 0x68c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm:6781:    668c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69/disassembly.asm:9088:    868c:	49 00 44 00 20       	rex.WB add BYTE PTR [r8+rax*1+0x20],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/29635c624d1a68aedaec6b27b9dccfb9aa74e38012a26dfce5baa35a783e2121/disassembly.asm:3542:    368c:	69 00 6e 00 67 00    	imul   eax,DWORD PTR [rax],0x67006e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/29635c624d1a68aedaec6b27b9dccfb9aa74e38012a26dfce5baa35a783e2121/disassembly.asm:4898:    468c:	56                   	push   rsi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/29635c624d1a68aedaec6b27b9dccfb9aa74e38012a26dfce5baa35a783e2121/disassembly.asm:6327:    568c:	6e                   	outs   dx,BYTE PTR [rsi]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0c8d8b3bfb96f30778dadf4828158c02e7cdbca4d6a75990b1fec85e11f1d427/disassembly.asm:4567:    468c:	76 14                	jbe    0x46a2
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0c8d8b3bfb96f30778dadf4828158c02e7cdbca4d6a75990b1fec85e11f1d427/disassembly.asm:6838:    668c:	49 8b d0             	mov    rdx,r8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0c8d8b3bfb96f30778dadf4828158c02e7cdbca4d6a75990b1fec85e11f1d427/disassembly.asm:7937:    768c:	48 83 ec 28          	sub    rsp,0x28
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0c8d8b3bfb96f30778dadf4828158c02e7cdbca4d6a75990b1fec85e11f1d427/disassembly.asm:7989:    775e:	e8 29 ff ff ff       	call   0x768c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0b26cdfbc6502ca3b540b8290df866f71b6a1bb5651f95727fe21814b9ed12b8/disassembly.asm:397: 68c:	c3                   	ret
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b4fa7193f1d1e0fce217a4940f5ae697db05ab55a78eeefe8f7c3fe8ed660c/disassembly.asm:597:ff95d68c:	59                   	pop    ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:494:     68c:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:6217:    468c:	50                   	push   eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:9965:    768c:	89 47 14             	mov    DWORD PTR [edi+0x14],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:17287:    c68c:	84 c0                	test   al,al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:22473:   1068c:	89 48 0b             	mov    DWORD PTR [eax+0xb],ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:26433:   130ef:	88 b5 5b 96 38 97    	mov    BYTE PTR [ebp-0x68c769a5],dh
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm:31396:   1668c:	00 20                	add    BYTE PTR [eax],ah
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:486:    168c:	33 c0                	xor    eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:4848:    568c:	84 c0                	test   al,al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:12814:    c68c:	33 ed                	xor    ebp,ebp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:15207:    e68c:	48 c1 ea 0b          	shr    rdx,0xb
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:17573:   1068c:	e8 4b ea ff ff       	call   0xf0dc
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:18740:   1168c:	48 85 c0             	test   rax,rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:19843:   1268c:	49 c1 ee 20          	shr    r14,0x20
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:23327:   1568c:	74 3c                	je     0x156ca
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:26770:   1854a:	0f 84 3c 01 00 00    	je     0x1868c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:26853:   1868c:	44 0f b6 4f 08       	movzx  r9d,BYTE PTR [rdi+0x8]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:33865:   1e68c:	41 c1 e0 09          	shl    r8d,0x9
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:34555:   1eff8:	e8 8f 66 00 00       	call   0x2568c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:34560:   1f00a:	e8 7d 66 00 00       	call   0x2568c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:40790:   2468c:	e8 83 02 00 00       	call   0x24914
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:41946:   2568c:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:43116:   2668c:	8b c7                	mov    eax,edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:45481:   2868c:	74 68                	je     0x286f6
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:47039:   2a68c:	57                   	push   rdi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:50138:   2c618:	74 72                	je     0x2c68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:50164:   2c65a:	78 30                	js     0x2c68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:50185:   2c68c:	29 00                	sub    DWORD PTR [rax],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:63371:   3668c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/34e233bde45a15484f0894f81f08de8d7dffa355bd0c8a627a35f4459c2790fd/disassembly.asm:65036:   3768c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b/disassembly.asm:3655:ff94868c:	e8 bd 32 00 00       	call   0xff94b94e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:1379:    168c:	75 07                	jne    0x1695
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:4131:    4285:	48 8b 15 8c 46 01 00 	mov    rdx,QWORD PTR [rip+0x1468c]        # 0x18918
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:5489:    568c:	0f 88 ef 00 00 00    	js     0x5781
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:17369:   1068c:	39 01                	cmp    DWORD PTR [rcx],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:26316:   1968c:	74 00                	je     0x1968e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:32420:   1d68c:	56                   	push   rsi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:34137:   1e68c:	04 3e                	add    al,0x3e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:35842:   1f68c:	04 40                	add    al,0x40
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2169b51cb74f1e5eb94702d6c5ab6549052e081a18d484e9ca66e7233b3283a5/disassembly.asm:39118:   2168c:	20 00                	and    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0adea0e85e595390de3a2a4abfea7f86aa3dd5141bad76c6d9f857b8b7162787/disassembly.asm:2622:    268c:	4c 8b d1             	mov    r10,rcx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0aa0e46c147c20dd750e6d2dd6b6cbcdec0987ad45f2006aaf6ce0081f7dde0d/disassembly.asm:159:ffc9068c:	8b f9                	mov    edi,ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/20238d0e8fbf4e1f873ff220952d0da85b424622cad474eafebf0831c7157717/disassembly.asm:610:    168c:	49 8b f0             	mov    rsi,r8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/20238d0e8fbf4e1f873ff220952d0da85b424622cad474eafebf0831c7157717/disassembly.asm:1751:    268c:	c3                   	ret
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0798bdf9f7e6afa424f3fd46b178b1db01c7df9751bcdc1410629c30a3dc29e0/disassembly.asm:443: 68c:	c7 45 f4 bb 61 d5 11 	mov    DWORD PTR [rbp-0xc],0x11d561bb
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:1527:    262b:	74 5f                	je     0x268c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:1529:    2630:	74 5a                	je     0x268c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:1532:    263a:	75 50                	jne    0x268c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:1535:    2646:	74 44                	je     0x268c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:1539:    2650:	78 3a                	js     0x268c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:1554:    268c:	33 c0                	xor    eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074a65ebfe6ca5664244cbc3007b823790a58567d43c846cfebecc38a280dfc0/disassembly.asm:3133:    3d6d:	48 8b 05 8c 26 00 00 	mov    rax,QWORD PTR [rip+0x268c]        # 0x6400
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/disassembly.asm:1230:ff97868c:	c7 45 fc 04 00 00 00 	mov    DWORD PTR [ebp-0x4],0x4
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm:2428:    268c:	e8 fb 0b 00 00       	call   0x328c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm:2803:    2c07:	48 8d 0d c2 68 00 00 	lea    rcx,[rip+0x68c2]        # 0x94d0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm:3529:    368c:	0f 84 5b 02 00 00    	je     0x38ed
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm:6342:    568a:	72 00                	jb     0x568c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm:6343:    568c:	6f                   	outs   dx,DWORD PTR [rsi]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/27b13e91f749206f2805a827941bd38f6bd47117f0057f8e08ba78fab51a6c4e/disassembly.asm:7900:    668c:	73 00                	jae    0x668e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/07008be190900ef7604078c664b87e401effa12df0609d93d4409a057375beae/disassembly.asm:430:     68c:	81 e2 ff 0f 00 00    	and    edx,0xfff
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm:303:     595:	e8 f2 00 00 00       	call   0x68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm:351:     68c:	4c 8b dc             	mov    r11,rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm:3272:    368c:	ff 50 58             	call   QWORD PTR [rax+0x58]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm:12221:    b5e5:	48 8b 05 8c 36 00 00 	mov    rax,QWORD PTR [rip+0x368c]        # 0xec78
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm:12287:    b68c:	e8 9f 00 00 00       	call   0xb730
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa/disassembly.asm:13567:    c68c:	48 8b 43 78          	mov    rax,QWORD PTR [rbx+0x78]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/05201c932027c2f9e3e90b730c37f67a23b6760dc3ea51f5cd25c5bb3f214495/disassembly.asm:401:     68c:	48 03 c2             	add    rax,rdx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/05201c932027c2f9e3e90b730c37f67a23b6760dc3ea51f5cd25c5bb3f214495/disassembly.asm:1465:    168c:	c6 00 8a             	mov    BYTE PTR [rax],0x8a
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/05201c932027c2f9e3e90b730c37f67a23b6760dc3ea51f5cd25c5bb3f214495/disassembly.asm:2580:    268c:	76 20                	jbe    0x26ae
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/05201c932027c2f9e3e90b730c37f67a23b6760dc3ea51f5cd25c5bb3f214495/disassembly.asm:3785:    368c:	49 8b c8             	mov    rcx,r8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/04b44a86b7d256e0dc1856bd4a86d1dcf13fc65b2ee5a25f32533d117c0bd815/disassembly.asm:325: 68c:	74 1b                	je     0x6a9
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/04b44a86b7d256e0dc1856bd4a86d1dcf13fc65b2ee5a25f32533d117c0bd815/disassembly.asm:357: 6d7:	46 7b b2             	rex.RX jnp 0x68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm:445:fffcd68c:	8b e5                	mov    esp,ebp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm:3294:fffcf68c:	0f 22 e0             	mov    cr4,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm:6041:fffd168c:	8b 4d d0             	mov    ecx,DWORD PTR [ebp-0x30]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm:8879:fffd368c:	4e                   	dec    esi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/048deb4df01273f24fc8dcf58eb0530efeb3ed507c8688d7d90ade967405d037/disassembly.asm:6014:    568c:	48 8b 54 24 10       	mov    rdx,QWORD PTR [rsp+0x10]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/048deb4df01273f24fc8dcf58eb0530efeb3ed507c8688d7d90ade967405d037/disassembly.asm:8400:    768c:	7f 53                	jg     0x76e1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/048deb4df01273f24fc8dcf58eb0530efeb3ed507c8688d7d90ade967405d037/disassembly.asm:9776:    83ab:	f7 83 4f cc cc 68 5c 	test   DWORD PTR [rbx+0x68cccc4f],0x5134345c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/347053828cacbd3e93ff13b9b49d17801d5b33a13f0e68cc05abef698a5fe48c/disassembly.asm:2616:    268c:	66 44 3b c0          	cmp    r8w,ax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:451:     68c:	e8 3a a9 00 00       	call   0xafcb
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:7325:    568c:	89 41 28             	mov    DWORD PTR [ecx+0x28],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:10259:    768c:	e8 be ae 00 00       	call   0x1254f
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:17785:    c68c:	eb 02                	jmp    0xc690
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:18985:    d68c:	5e                   	pop    esi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:20460:    e68c:	b9 ff ff f3 ff       	mov    ecx,0xfff3ffff
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:24604:   1168c:	51                   	push   ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:34351:   1868c:	8d 8d c4 fb ff ff    	lea    ecx,[ebp-0x43c]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:44246:   1f68c:	8b 0c b7             	mov    ecx,DWORD PTR [edi+esi*4]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:51267:   2468c:	ba 4c 20 00 00       	mov    edx,0x204c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:52675:   25682:	74 08                	je     0x2568c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:52678:   2568c:	81 c9 00 00 08 00    	or     ecx,0x80000
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:54174:   2668c:	0f b7 6e 0c          	movzx  ebp,WORD PTR [esi+0xc]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:55697:   2768c:	50                   	push   eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:57193:   28627:	74 63                	je     0x2868c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:57234:   2868c:	8a 45 08             	mov    al,BYTE PTR [ebp+0x8]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:66127:   2e68c:	c3                   	ret
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:67708:   2f68c:	8b c7                	mov    eax,edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:72140:   3268c:	ff 75 10             	push   DWORD PTR [ebp+0x10]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:78298:   3668c:	50                   	push   eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:81630:   3868c:	ec                   	in     al,dx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:85093:   3a68c:	dc 00                	fadd   QWORD PTR [eax]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm:86609:   3b68c:	14 b8                	adc    al,0xb8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/32697f3c1f26dd7b4bb11022757debaa7df69cd436856d4aa8d95b3b13aa1a52/disassembly.asm:396:   18000168c:	85 c0                	test   eax,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/32697f3c1f26dd7b4bb11022757debaa7df69cd436856d4aa8d95b3b13aa1a52/disassembly.asm:2318:   18000368c:	48 8b 4c 24 40       	mov    rcx,QWORD PTR [rsp+0x40]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/32697f3c1f26dd7b4bb11022757debaa7df69cd436856d4aa8d95b3b13aa1a52/disassembly.asm:5503:   18000668a:	77 00                	ja     0x18000668c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/32697f3c1f26dd7b4bb11022757debaa7df69cd436856d4aa8d95b3b13aa1a52/disassembly.asm:5504:   18000668c:	61                   	(bad)
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb/disassembly.asm:440: 68c:	f1                   	int1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:245:     68c:	83 f9 01             	cmp    ecx,0x1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:1230:    168c:	66 83 ff 06          	cmp    di,0x6
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:3170:    368c:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:3277:    3818:	e8 6f fe ff ff       	call   0x368c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:3287:    383c:	e8 4b fe ff ff       	call   0x368c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:7429:    768c:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:10578:    a68c:	8b d7                	mov    edx,edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:17119:   1068c:	41 b9 00 08 00 00    	mov    r9d,0x800
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:21485:   1468c:	74 08                	je     0x14696
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:22582:   1568c:	e8 b7 0b ff ff       	call   0x6248
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:23446:   1668c:	e8 b7 fb fe ff       	call   0x6248
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:25175:   1868c:	ba 38 a4 00 00       	mov    edx,0xa438
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:26037:   1968c:	48 8b cb             	mov    rcx,rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:26991:   1a68c:	8b d7                	mov    edx,edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:28156:   1b68c:	e8 bf f9 ff ff       	call   0x1b050
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:29263:   1c68c:	b9 88 13 00 00       	mov    ecx,0x1388
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:30331:   1d68c:	41 b8 30 80 00 00    	mov    r8d,0x8030
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:31503:   1e7b2:	48 8d 0d c7 68 00 00 	lea    rcx,[rip+0x68c7]        # 0x25080
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:32511:   1f68c:	48 85 c0             	test   rax,rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6e2dd29f159edf01187fb6b518dbafa388c2c0512f4beeb1c25d2f5613b4ea75/disassembly.asm:40836:   2568c:	76 6f                	jbe    0x256fd
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/30bab831b889e0fe78c4dea90900e7ec5696d8dfaca2b9d434b013d5c21f999f/disassembly.asm:1583:    21b3:	0f b7 05 d2 24 00 00 	movzx  eax,WORD PTR [rip+0x24d2]        # 0x468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/30bab831b889e0fe78c4dea90900e7ec5696d8dfaca2b9d434b013d5c21f999f/disassembly.asm:3913:    4616:	72 74                	jb     0x468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6/disassembly.asm:422: 68c:	59                   	pop    ecx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/02f8c14462bd57347b0cfc57e3f67c61d2bfb4e9053c6d6bc36ecf35fb77393e/disassembly.asm:4495:    468c:	30 00                	xor    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc/disassembly.asm:495:ffb3068c:	89 44 24 44          	mov    DWORD PTR [esp+0x44],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm:313:     68c:	48 8b c4             	mov    rax,rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm:2662:    268c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2f8c62e7d8bbed624786ec86be4f871df522bbd5f7ac822b9be2dc76fabb2879/disassembly.asm:206: 3d5:	48 8b 15 8c 06 00 00 	mov    rdx,QWORD PTR [rip+0x68c]        # 0xa68
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2f8c62e7d8bbed624786ec86be4f871df522bbd5f7ac822b9be2dc76fabb2879/disassembly.asm:372: 68c:	4c 8d 44 24 38       	lea    r8,[rsp+0x38]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a/disassembly.asm:419:     631:	78 59                	js     0x68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a/disassembly.asm:449:     68c:	8b c7                	mov    eax,edi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a/disassembly.asm:1915:    168c:	8b 44 24 40          	mov    eax,DWORD PTR [esp+0x40]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a/disassembly.asm:7723:    568c:	8b d8                	mov    ebx,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412/disassembly.asm:495:ff7e268c:	89 44 24 44          	mov    DWORD PTR [esp+0x44],eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/021105aafd4c2c80dfb2bc7b0bef2ddf5787de176fc306923937bb2abfb7c427/disassembly.asm:7279:    668c:	73 75                	jae    0x6703
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4014fa488c1eb0130941bc7f6eede7a0792169ce0b8957aec7fc809036f22d96/disassembly.asm:477:     68c:	e8 47 3f 00 00       	call   0x45d8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f00825800d4cc7a1ada48db6dbe75467018f89d6a844aa2ad14942112cbbc0d0/disassembly.asm:938:    1105:	48 8b 05 8c 96 00 00 	mov    rax,QWORD PTR [rip+0x968c]        # 0xa798
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f00825800d4cc7a1ada48db6dbe75467018f89d6a844aa2ad14942112cbbc0d0/disassembly.asm:9499:    868c:	7a 00                	jp     0x868e
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/f00825800d4cc7a1ada48db6dbe75467018f89d6a844aa2ad14942112cbbc0d0/disassembly.asm:11086:    968c:	78 0a                	js     0x9698
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c/disassembly.asm:560: 92d:	48 39 05 8c 06 00 00 	cmp    QWORD PTR [rip+0x68c],rax        # 0xfc0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6/disassembly.asm:1502:    1670:	74 1a                	je     0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6/disassembly.asm:1511:    168c:	48 83 c7 08          	add    rdi,0x8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6/disassembly.asm:3607:    368c:	6e                   	outs   dx,BYTE PTR [rsi]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6180444cb5d6124d44cded8912781af0f0b35d7043517940a777326189028f7e/disassembly.asm:312: 68c:	45 33 c0             	xor    r8d,r8d
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b/disassembly.asm:1934:    1684:	75 06                	jne    0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b/disassembly.asm:1937:    168c:	56                   	push   esi
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b/disassembly.asm:4750:    368c:	eb 0c                	jmp    0x369a
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b/disassembly.asm:7620:    568c:	33 c8                	xor    ecx,eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef54d3a281700f63144feadf8dc0a1fb90493f4b468980e23cfdb5501d875e6b/disassembly.asm:10295:    768c:	23 4c 24 24          	and    ecx,DWORD PTR [esp+0x24]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0149e80bd7b79e8f220b058debc6db7f5f5fd4450eca65c2f2ba9e963ccfc843/disassembly.asm:140:     448:	48 8b 05 c9 68 00 00 	mov    rax,QWORD PTR [rip+0x68c9]        # 0x6d18
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0149e80bd7b79e8f220b058debc6db7f5f5fd4450eca65c2f2ba9e963ccfc843/disassembly.asm:2419:    268c:	48 d1 ea             	shr    rdx,1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0149e80bd7b79e8f220b058debc6db7f5f5fd4450eca65c2f2ba9e963ccfc843/disassembly.asm:4808:    468c:	48 8b c4             	mov    rax,rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0149e80bd7b79e8f220b058debc6db7f5f5fd4450eca65c2f2ba9e963ccfc843/disassembly.asm:4927:    4811:	e9 76 fe ff ff       	jmp    0x468c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198/disassembly.asm:3620:ffcd468c:	b5 56                	mov    ch,0x56
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0109fa29f62cb1577b1aef8470271d55c0b23a3a40aa50aa45bc175d823e0d18/disassembly.asm:348:ff95b68c:	50                   	push   eax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0109fa29f62cb1577b1aef8470271d55c0b23a3a40aa50aa45bc175d823e0d18/disassembly.asm:1871:ff95c68c:	0f 84 95 02 00 00    	je     0xff95c927
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef43c36952d922e3ea0038c558a88fc1bc05eaeb4f69b8176ed1aef291400592/disassembly.asm:5218:    668c:	65 66 69 44 65 76 69 	imul   ax,WORD PTR gs:[rbp+riz*2+0x76],0x6369
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef01aa5f60dbc6d6bebb08bbcbcbbff50590778afa2366b70f3918a810e7f854/disassembly.asm:379: 68c:	75 13                	jne    0x6a1
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ef0087eeec876dee2a3e690916ccdc3af114bf8af732ea9a5135bd3b33456b56/disassembly.asm:1226:    2059:	8b 15 c9 68 01 00    	mov    edx,DWORD PTR [rip+0x168c9]        # 0x18928
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm:404:     68c:	4c 8d 05 45 46 02 00 	lea    r8,[rip+0x24645]        # 0x24cd8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm:20490:   1468c:	54                   	push   rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm:26377:   1a68c:	45 01 00             	add    DWORD PTR [r8],r8d
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm:31321:   1f68c:	2f                   	(bad)
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm:37040:   2568c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1a582b531db7cc9068d41a389e4a95613269f4ed4c934ce8a32841bc77479d73/disassembly.asm:38596:   2668c:	54                   	push   rsp
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1580ce2006fdb9d6f9197fe8ba420a85966c923d1368a84a76904ddd559b027d/disassembly.asm:475:     68c:	44 8d 46 08          	lea    r8d,[rsi+0x8]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1580ce2006fdb9d6f9197fe8ba420a85966c923d1368a84a76904ddd559b027d/disassembly.asm:1563:    168c:	48 8d 4d 18          	lea    rcx,[rbp+0x18]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e/disassembly.asm:1266:    168c:	66 89 4c 44 58       	mov    WORD PTR [rsp+rax*2+0x58],cx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm:1455:    168c:	44 88 66 10          	mov    BYTE PTR [rsi+0x10],r12b
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm:2602:    268c:	e9 31 01 00 00       	jmp    0x27c2
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm:7907:    768c:	48 8b 05 35 65 00 00 	mov    rax,QWORD PTR [rip+0x6535]        # 0xdbc8
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm:9034:    868c:	4c 8d 45 77          	lea    r8,[rbp+0x77]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm:9571:    8dd0:	e8 b7 18 00 00       	call   0xa68c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5d440d6948d17e2601cd0213952ab5e5ef846f8094bc96b5deb56b1b7c8ac97e/disassembly.asm:11255:    a68c:	48 89 5c 24 10       	mov    QWORD PTR [rsp+0x10],rbx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5fe4216e96bca6bc72a5bf170bf94ff46c84a4c952021a417ae233dd9ee92221/disassembly.asm:532:     902:	48 8b 05 c7 68 00 00 	mov    rax,QWORD PTR [rip+0x68c7]        # 0x71d0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/5fe4216e96bca6bc72a5bf170bf94ff46c84a4c952021a417ae233dd9ee92221/disassembly.asm:4933:    468c:	4c 89 7d a0          	mov    QWORD PTR [rbp-0x60],r15
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/60743ec7ac89f68dca72c4960daae315db4e2c2548e6fd8667f7d8683b331e6d/disassembly.asm:536:ff7ea68c:	3b 02                	cmp    eax,DWORD PTR [edx]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eceba1ae180749c7eec6e47a267fc1cd4e769fb9bd0e19597c0cd6407e109fe6/disassembly.asm:3689:    368c:	48 8b fa             	mov    rdi,rdx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eceba1ae180749c7eec6e47a267fc1cd4e769fb9bd0e19597c0cd6407e109fe6/disassembly.asm:4714:    468c:	0f b6 7a 06          	movzx  edi,BYTE PTR [rdx+0x6]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/680d12ba2121adb95ca1d54b3bbac5676e6641ff540eb6fdbd8c8dd3383aed57/disassembly.asm:1563:    168c:	6c                   	ins    BYTE PTR [rdi],dx
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3/disassembly.asm:1533:    1662:	74 28                	je     0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3/disassembly.asm:1538:    1670:	78 1a                	js     0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3/disassembly.asm:1541:    1679:	74 11                	je     0x168c
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3/disassembly.asm:1546:    168c:	48 8b 43 0d          	mov    rax,QWORD PTR [rbx+0xd]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3/disassembly.asm:3640:    368c:	49 8b 5b 28          	mov    rbx,QWORD PTR [r11+0x28]
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ecd9ba69950a9fe64e232e3e9cb83eb6d013cf270b6dd2e8a89b6ef3959ae8a3/disassembly.asm:8468:    768c:	64 69 61 00 00 00 00 	imul   esp,DWORD PTR fs:[rcx+0x0],0x0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ebeada9a989e4a62dfbc9f718fb222f0bbd74013974f320e34e2fc90fdf901a5/disassembly.asm:1153:ff97968c:	77 05                	ja     0xff979693
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/66ae309ba8830af56866409ac90e07ada2fbdc71e84c2d40eabed2d94f5a3614/disassembly.asm:650:    168c:	48 83 c4 20          	add    rsp,0x20
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/66ae309ba8830af56866409ac90e07ada2fbdc71e84c2d40eabed2d94f5a3614/disassembly.asm:1416:    268c:	00 00                	add    BYTE PTR [rax],al
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm:3835:    368c:	75 c5                	jne    0x3653
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm:23118:   1468c:	48 89 44 24 28       	mov    QWORD PTR [rsp+0x28],rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/1dfbc27412b2e8c228dc7859418896b073cd63bea1f859e976f6bcadae9c762b/disassembly.asm:26861:   1768c:	78 2c                	js     0x176ba
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/6dcfccaa5ed1d3b20281caee3a9dcd54a97216deb9792c2eed0fcc6a97f41ab5/disassembly.asm:316:     68c:	48 85 c0             	test   rax,rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:471:     8ee:	48 8d 15 cb 5f 01 00 	lea    rdx,[rip+0x15fcb]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:1347:    145f:	48 8d 15 5a 54 01 00 	lea    rdx,[rip+0x1545a]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:1999:    1d5a:	48 8d 0d 5f 4b 01 00 	lea    rcx,[rip+0x14b5f]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:2193:    2011:	48 8d 0d a8 48 01 00 	lea    rcx,[rip+0x148a8]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:3757:    368c:	48 89 02             	mov    QWORD PTR [rdx],rax
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:3931:    38ca:	48 8d 0d ef 2f 01 00 	lea    rcx,[rip+0x12fef]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:4543:    4112:	4c 8d 15 a7 27 01 00 	lea    r10,[rip+0x127a7]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5136:    491f:	4c 8d 15 9a 1f 01 00 	lea    r10,[rip+0x11f9a]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5288:    4b07:	48 8d 05 b2 1d 01 00 	lea    rax,[rip+0x11db2]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5305:    4b46:	48 8d 15 73 1d 01 00 	lea    rdx,[rip+0x11d73]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5326:    4ba1:	48 8d 05 18 1d 01 00 	lea    rax,[rip+0x11d18]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5332:    4bb7:	48 8d 15 02 1d 01 00 	lea    rdx,[rip+0x11d02]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5984:    54f3:	48 8d 05 c6 13 01 00 	lea    rax,[rip+0x113c6]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:5995:    551c:	48 8d 15 9d 13 01 00 	lea    rdx,[rip+0x1139d]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:6002:    553a:	48 8d 05 7f 13 01 00 	lea    rax,[rip+0x1137f]        # 0x168c0
-/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/eb6c77a2a4a41e9434490eb52611239d39a65e47a28db6aed07a26ee5767003b/disassembly.asm:6008:    5551:	48 8d 15 68 13 01 00 	lea    rdx,[rip+0x11368]        # 0x168c0
+    meta = json.loads(meta_path.read_text())
+    source = meta.get("source_example", "")
+
+    hits = []
+    for no, line in enumerate(asm.read_text(errors="replace").splitlines(), 1):
+        if any(p.search(line) for p in patterns):
+            hits.append((no, line.strip()))
+
+    if not hits:
+        continue
+
+    print(f"\n=== {asm.parent.name} ===")
+    print(f"SOURCE: {source}")
+    for no, line in hits:
+        print(f"{no}: {line}")
+PY
+
+=== 09fc93820fa164fac6e3a307d3589511eb9509a036f0d88757a5afd5cd390ef3 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/204 AmiI2cHid/1 PE32 image section/body.bin
+1516: 16d9:	48 8d 15 90 06 00 00 	lea    rdx,[rip+0x690]        # 0x1d70
+
+=== 0b26cdfbc6502ca3b540b8290df866f71b6a1bb5651f95727fe21814b9ed12b8 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/129 BiosGuardNvs/1 PE32 image section/body.bin
+264: 479:	48 8b 15 88 06 00 00 	mov    rdx,QWORD PTR [rip+0x688]        # 0xb08
+
+=== 118a8a053e1c9240142e26bd2207f0b867aa23e13ade0f06f463099deba59830 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/162 AsusControlCenterBios/1 PE32 image section/body.bin
+166: 3c6:	48 8b 15 8b 06 00 00 	mov    rdx,QWORD PTR [rip+0x68b]        # 0xa58
+
+=== 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242 ===
+SOURCE: 21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+118345: ff8426b9:	8b 84 0c 88 06 00 00 	mov    eax,DWORD PTR [esp+ecx*1+0x688]
+118370: ff842714:	89 84 0c 88 06 00 00 	mov    DWORD PTR [esp+ecx*1+0x688],eax
+118424: ff8427e6:	8b 8c 0c 88 06 00 00 	mov    ecx,DWORD PTR [esp+ecx*1+0x688]
+
+=== 19edca635360f4bcf5daa45ef35ca14f024a4a646c5a91cf460a4d599da7d785 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/23 FmpDxe/1 PE32 image section/body.bin
+198427: 9d3d7:	00 80 8b 06 00 00    	add    BYTE PTR [rax+0x68b],al
+199398: 9da87:	00 80 8b 06 00 00    	add    BYTE PTR [rax+0x68b],al
+
+=== 1f283432d1e2782edceb9963394983a469c777a10d602d0f4e1cb88eaedf84fa ===
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/2 BE602BDD-5A74-406B-A9E4-BA8F9646F944/1 Volume image section/0 830C49DF-3D0C-4D56-A3A6-25AB364EFD39/4 UefiPxeBcDxe/0 PE32 image section/body.bin
+1931: 215e:	48 8d 89 88 06 00 00 	lea    rcx,[rcx+0x688]
+2000: 229c:	48 8d 89 88 06 00 00 	lea    rcx,[rcx+0x688]
+
+=== 20238d0e8fbf4e1f873ff220952d0da85b424622cad474eafebf0831c7157717 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/180 SbRun/1 PE32 image section/body.bin
+2175: 2c17:	88 0d 8b 06 00 00    	mov    BYTE PTR [rip+0x68b],cl        # 0x32a8
+
+=== 2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/123 UsbRtDxe/1 PE32 image section/body.bin
+28315: 19554:	01 81 88 06 00 00    	add    DWORD PTR [rcx+0x688],eax
+28318: 19565:	01 81 8c 06 00 00    	add    DWORD PTR [rcx+0x68c],eax
+28321: 19576:	01 81 90 06 00 00    	add    DWORD PTR [rcx+0x690],eax
+
+=== 2f8c62e7d8bbed624786ec86be4f871df522bbd5f7ac822b9be2dc76fabb2879 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/68 DxeDgOpregionInit/1 PE32 image section/body.bin
+206: 3d5:	48 8b 15 8c 06 00 00 	mov    rdx,QWORD PTR [rip+0x68c]        # 0xa68
+
+=== 30bab831b889e0fe78c4dea90900e7ec5696d8dfaca2b9d434b013d5c21f999f ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/471 AsusSetupVariableItem/1 PE32 image section/body.bin
+660: db5:	66 89 85 8e 06 00 00 	mov    WORD PTR [rbp+0x68e],ax
+726: f34:	c6 85 90 06 00 00 22 	mov    BYTE PTR [rbp+0x690],0x22
+
+=== 3bdb75f589fc76c240d78c8780ba0d8aad9915496f31ce1800a929475e0e36d9 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/66 CnvUefiVariables/1 PE32 image section/body.bin
+1386: 15d1:	48 8b 05 90 06 00 00 	mov    rax,QWORD PTR [rip+0x690]        # 0x1c68
+
+=== 3c6b0c169ffc7339dacd920da24867e6706b2c1de424c5d34c6e9ad10979ea3b ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/400 StatusCodeSmm/1 PE32 image section/body.bin
+569: 16ad:	48 8d 05 90 06 00 00 	lea    rax,[rip+0x690]        # 0x1d44
+
+=== 420a39411191d3b8b072600c5d7a05482b9cb029c87875be6952664e62e9a517 ===
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/4 88F510A1-07BD-4700-A497-965210ABE89F/1 Volume image section/0 33C702B0-459E-4AB8-9014-493B9A99BF26/4 RtkFmacDriver/0 PE32 image section/body.bin
+19152: 11942:	38 88 8d 06 00 00    	cmp    BYTE PTR [rax+0x68d],cl
+19155: 11950:	0f b6 90 8e 06 00 00 	movzx  edx,BYTE PTR [rax+0x68e]
+81529: 4ad64:	f6 83 88 06 00 00 02 	test   BYTE PTR [rbx+0x688],0x2
+81671: 4af90:	83 8a 88 06 00 00 01 	or     DWORD PTR [rdx+0x688],0x1
+81689: 4afcd:	83 8b 88 06 00 00 02 	or     DWORD PTR [rbx+0x688],0x2
+81691: 4afd7:	83 8b 8c 06 00 00 08 	or     DWORD PTR [rbx+0x68c],0x8
+81697: 4aff0:	83 8b 8c 06 00 00 02 	or     DWORD PTR [rbx+0x68c],0x2
+87950: 50c01:	0f b6 82 8c 06 00 00 	movzx  eax,BYTE PTR [rdx+0x68c]
+87953: 50c12:	0f b7 82 90 06 00 00 	movzx  eax,WORD PTR [rdx+0x690]
+191521: b33c2:	89 83 88 06 00 00    	mov    DWORD PTR [rbx+0x688],eax
+191522: b33c8:	c7 83 8c 06 00 00 20 	mov    DWORD PTR [rbx+0x68c],0x20
+191524: b33d2:	89 83 90 06 00 00    	mov    DWORD PTR [rbx+0x690],eax
+
+=== 4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/237 SleepSmi/1 PE32 image section/body.bin
+937: 1b19:	48 8b 05 88 06 00 00 	mov    rax,QWORD PTR [rip+0x688]        # 0x21a8
+
+=== 4a5beec47daeefa8667eb1ce214a9a17d96d69bfc9e4134e6daf05c44efd8b17 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/93 Setup/1 PE32 image section/body.bin
+797: c6b:	48 8d 15 8e 06 00 00 	lea    rdx,[rip+0x68e]        # 0x1300
+
+=== 54bed8986e42c505df73a54e3360fd590c5d59ddd558ead74f1111bd950c1930 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/1 PE32 image section/body.bin
+200: 421:	48 8b 05 88 06 00 00 	mov    rax,QWORD PTR [rip+0x688]        # 0xab0
+
+=== 56fbaf6ab1b7ffe91dbf98eb2ba73155fcb8ac43256438c5c5405ba164f568ac ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/260 ReFlashSmm/1 PE32 image section/body.bin
+662: 19a3:	4c 8b 15 8e 06 00 00 	mov    r10,QWORD PTR [rip+0x68e]        # 0x2038
+
+=== 5deabb7c90f37880b393ffda973e411fd74c645907a71a7f69b666acf2bc0e3c ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/160 GNVS/1 PE32 image section/body.bin
+560: 92d:	48 39 05 8c 06 00 00 	cmp    QWORD PTR [rip+0x68c],rax        # 0xfc0
+
+=== 68fdd483e32f2ef7d1502d39fc87c99d5a16e290008881c98ec3066aa6e2ed4d ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/51 SpcrAcpiDxe/1 PE32 image section/body.bin
+241: 5a8:	89 05 88 06 00 00    	mov    DWORD PTR [rip+0x688],eax        # 0xc36
+
+=== 6a573347a3413112133d87b52d32f510656c4a5f40cffb8e535a3c0d26c9ba24 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/416 OneClickRecovery/1 PE32 image section/body.bin
+12298: acfa:	48 8d 0d 8f 06 00 00 	lea    rcx,[rip+0x68f]        # 0xb390
+
+=== 6e1f23c6d3f060f26a906b4d1c747c85e5f094b8e823a7b0f0e589790150f4c5 ===
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/2 BE602BDD-5A74-406B-A9E4-BA8F9646F944/1 Volume image section/0 830C49DF-3D0C-4D56-A3A6-25AB364EFD39/11 TlsDxe/0 PE32 image section/body.bin
+4808: 42a9:	48 89 83 88 06 00 00 	mov    QWORD PTR [rbx+0x688],rax
+5002: 463f:	48 8b 8f 88 06 00 00 	mov    rcx,QWORD PTR [rdi+0x688]
+23609: 14ac5:	4c 8b 83 90 06 00 00 	mov    r8,QWORD PTR [rbx+0x690]
+51142: 2d185:	8b 81 90 06 00 00    	mov    eax,DWORD PTR [rcx+0x690]
+61636: 35f3c:	48 83 a3 90 06 00 00 	and    QWORD PTR [rbx+0x690],0x0
+61647: 35f59:	4c 39 91 88 06 00 00 	cmp    QWORD PTR [rcx+0x688],r10
+61654: 35f77:	48 8b 91 90 06 00 00 	mov    rdx,QWORD PTR [rcx+0x690]
+116592: 646ed:	48 8b ab 88 06 00 00 	mov    rbp,QWORD PTR [rbx+0x688]
+118162: 65d43:	48 83 a3 90 06 00 00 	and    QWORD PTR [rbx+0x690],0x0
+118177: 65d83:	48 21 83 90 06 00 00 	and    QWORD PTR [rbx+0x690],rax
+118181: 65d93:	48 89 bb 90 06 00 00 	mov    QWORD PTR [rbx+0x690],rdi
+119062: 66a79:	4c 8d 83 90 06 00 00 	lea    r8,[rbx+0x690]
+120209: 67bbc:	48 8b ab 88 06 00 00 	mov    rbp,QWORD PTR [rbx+0x688]
+
+=== 712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7 ===
+SOURCE: 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/1 Compressed section/0 PE32 image section/body.bin
+600: a7e:	48 8d 0d 8b 06 00 00 	lea    rcx,[rip+0x68b]        # 0x1110
+661: b6e:	48 89 1d 8b 06 00 00 	mov    QWORD PTR [rip+0x68b],rbx        # 0x1200
+
+=== 76d4c45874953ed4c58c9e98d0f8defe5cd5e8d5bfc22d6367fa44486c34f31c ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/56 IntelVTdDxe/1 PE32 image section/body.bin
+3790: 38b1:	48 8d 15 88 06 00 00 	lea    rdx,[rip+0x688]        # 0x3f40
+
+=== 7bf5c9805c401a55a45fc4ee2a2f6e90ef5b938aad2b0e3061efad34debbfcd1 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/476 AsusIoSecInterface/1 PE32 image section/body.bin
+1146: 1341:	48 8d 0d 88 06 00 00 	lea    rcx,[rip+0x688]        # 0x19d0
+
+=== 7c9670777247397bb6977711711a6b47d52b3a556688b652585709b44325e8d8 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/24 AmiCspGlobalNvsDxe/1 PE32 image section/body.bin
+70: 308:	48 8b 05 89 06 00 00 	mov    rax,QWORD PTR [rip+0x689]        # 0x998
+
+=== 84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b ===
+SOURCE: 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin
+492: 691:	8b 90 88 06 00 00    	mov    edx,DWORD PTR [eax+0x688]
+660: 87a:	83 bf 88 06 00 00 00 	cmp    DWORD PTR [edi+0x688],0x0
+664: 88d:	8b 87 8c 06 00 00    	mov    eax,DWORD PTR [edi+0x68c]
+3617: 2e8f:	8a 87 90 06 00 00    	mov    al,BYTE PTR [edi+0x690]
+
+=== 8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/1 PE32 image section/body.bin
+2770: 252e:	48 8d 05 8b 06 00 00 	lea    rax,[rip+0x68b]        # 0x2bc0
+
+=== 918222f9ed82d7d5a01e514c6cbb8d2bc83cbcef2fd2c6741117546d0a86b8f8 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/282 AsusWMIMethod/1 PE32 image section/body.bin
+815: 1b76:	48 8b 1d 8b 06 00 00 	mov    rbx,QWORD PTR [rip+0x68b]        # 0x2208
+
+=== 924436cb46a025d2de216b9efee0d90d36f59bd6112770ba6f20fc18a000a793 ===
+SOURCE: 07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/5 4F924489-7242-49BF-81D1-85E7492EBDB0/0 Raw section with PE32 image/body.bin
+116114: 653f7:	00 86 88 06 00 00    	add    BYTE PTR [rsi+0x688],al
+116123: 6541f:	00 93 88 06 00 00    	add    BYTE PTR [rbx+0x688],dl
+116133: 65447:	00 a0 88 06 00 00    	add    BYTE PTR [rax+0x688],ah
+116144: 6546f:	00 ad 88 06 00 00    	add    BYTE PTR [rbp+0x688],ch
+116155: 65497:	00 ba 88 06 00 00    	add    BYTE PTR [rdx+0x688],bh
+116274: 65677:	00 15 89 06 00 00    	add    BYTE PTR [rip+0x689],dl        # 0x65d06
+116285: 6569f:	00 1d 89 06 00 00    	add    BYTE PTR [rip+0x689],bl        # 0x65d2e
+
+=== 9483c1f54fc8f36cd4853df1ae430af667f45a6a2a551b6d8e0c7f92a2a22bf6 ===
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/4 88F510A1-07BD-4700-A497-965210ABE89F/1 Volume image section/0 33C702B0-459E-4AB8-9014-493B9A99BF26/1 FmacDriver/0 PE32 image section/body.bin
+36252: 21667:	4c 8b 83 90 06 00 00 	mov    r8,QWORD PTR [rbx+0x690]
+36317: 21781:	4c 89 83 90 06 00 00 	mov    QWORD PTR [rbx+0x690],r8
+59718: 36941:	48 8d 95 89 06 00 00 	lea    rdx,[rbp+0x689]
+
+=== 9a38884d5d6b7890fa24afc5cfba420b2791d0ea25aa22befe84c6bebbb7094e ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/150 EsaFull/1 PE32 image section/body.bin
+190204: add3c:	4d 8d 88 90 06 00 00 	lea    r9,[r8+0x690]
+366583: 146acf:	00 a8 8c 06 00 00    	add    BYTE PTR [rax+0x68c],ch
+366591: 146ae7:	00 a0 88 06 00 00    	add    BYTE PTR [rax+0x688],ah
+
+=== a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3 ===
+SOURCE: 12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+118628: ffb906b9:	8b 84 0c 88 06 00 00 	mov    eax,DWORD PTR [esp+ecx*1+0x688]
+118653: ffb90714:	89 84 0c 88 06 00 00 	mov    DWORD PTR [esp+ecx*1+0x688],eax
+118707: ffb907e6:	8b 8c 0c 88 06 00 00 	mov    ecx,DWORD PTR [esp+ecx*1+0x688]
+
+=== a56c9398a00aef78fddd438c297576ef2c57f19f3f2c3f5c91b83b2e2b11a55c ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/17 MebxSetup/1 PE32 image section/body.bin
+3202: 3239:	49 8d 8d 8f 06 00 00 	lea    rcx,[r13+0x68f]
+3264: 3371:	49 8d bd 8e 06 00 00 	lea    rdi,[r13+0x68e]
+
+=== bc8abaf5c1ec778c9ee8d1bb3c595385a9bc35569b61a2d16bf0d9fbc5039138 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/494 AsusSampleDxeWrapperPkg/1 PE32 image section/body.bin
+206: 43d:	48 8d 05 88 06 00 00 	lea    rax,[rip+0x688]        # 0xacc
+
+=== c109fad8372c7c318bbe3b88ddbb38006defb3073d4d1240cb785a944bf0b09a ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/122 Uhcd/1 PE32 image section/body.bin
+11643: b1fc:	41 01 80 88 06 00 00 	add    DWORD PTR [r8+0x688],eax
+11645: b208:	41 01 80 8c 06 00 00 	add    DWORD PTR [r8+0x68c],eax
+11647: b216:	41 8b 88 90 06 00 00 	mov    ecx,DWORD PTR [r8+0x690]
+11649: b21f:	45 8b 88 88 06 00 00 	mov    r9d,DWORD PTR [r8+0x688]
+11651: b228:	45 8b 90 8c 06 00 00 	mov    r10d,DWORD PTR [r8+0x68c]
+11671: b272:	41 83 a0 88 06 00 00 	and    DWORD PTR [r8+0x688],0x0
+11673: b27a:	41 83 a0 8c 06 00 00 	and    DWORD PTR [r8+0x68c],0x0
+11675: b282:	41 83 a0 90 06 00 00 	and    DWORD PTR [r8+0x690],0x0
+12457: be3e:	48 8d 0d 8b 06 00 00 	lea    rcx,[rip+0x68b]        # 0xc4d0
+
+=== c2646c34178768db8fe933f7a435807e0e7ddc2541379b0a1e1208242d90e880 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/449 SecureBootDXE/1 PE32 image section/body.bin
+897: da1:	48 8b 05 90 06 00 00 	mov    rax,QWORD PTR [rip+0x690]        # 0x1438
+899: dad:	48 8b 0d 8c 06 00 00 	mov    rcx,QWORD PTR [rip+0x68c]        # 0x1440
+
+=== c267177ebb9f42d71547833077626805a6d9b76daab8f95a6bb7bdde0e90196c ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/21 AmiCpuFeaturesDxe/1 PE32 image section/body.bin
+524: 741:	88 05 8e 06 00 00    	mov    BYTE PTR [rip+0x68e],al        # 0xdd5
+
+=== c64985ca2bdf6824abb351c778b92e1a7af74527e03834e6bcfe42f58adf6193 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/211 PciBus/0 PE32 image section/body.bin
+19032: 11a75:	48 8d 8b 88 06 00 00 	lea    rcx,[rbx+0x688]
+
+=== d2399e00dbb832ffb4ea441a4742ca5db518ef31c540f450796ea8c2b1aa6614 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/25 NbDxe/1 PE32 image section/body.bin
+950: e31:	48 8d 0d 88 06 00 00 	lea    rcx,[rip+0x688]        # 0x14c0
+
+=== e5be2dab9feeb07ee56fc6e4256aa6e3c212bc91cd9f13bdc007cd23b5fd887c ===
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/2 BE602BDD-5A74-406B-A9E4-BA8F9646F944/1 Volume image section/0 830C49DF-3D0C-4D56-A3A6-25AB364EFD39/7 HttpDxe/0 PE32 image section/body.bin
+9515: 89e4:	48 8d 15 8d 06 00 00 	lea    rdx,[rip+0x68d]        # 0x9078
+
+=== e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96 ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/259 UsbRtSmm/1 PE32 image section/body.bin
+30095: 1b86f:	01 81 88 06 00 00    	add    DWORD PTR [rcx+0x688],eax
+30098: 1b880:	01 81 8c 06 00 00    	add    DWORD PTR [rcx+0x68c],eax
+30101: 1b891:	01 81 90 06 00 00    	add    DWORD PTR [rcx+0x690],eax
+
+=== f55ec301c84b710b4a5731129ec84de24d31b823b5e940f7487443cdbd04c44e ===
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/229 FlashDriverSmm/1 PE32 image section/body.bin
+5384: 5ae3:	48 8d 0d 8e 06 00 00 	lea    rcx,[rip+0x68e]        # 0x6178
+
+=== f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817 ===
+SOURCE: 11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/16 PchInitDxeFsp/1 Compressed section/0 PE32 image section/body.bin
+1816: 1b07:	48 89 0d 8a 06 00 00 	mov    QWORD PTR [rip+0x68a],rcx        # 0x2198

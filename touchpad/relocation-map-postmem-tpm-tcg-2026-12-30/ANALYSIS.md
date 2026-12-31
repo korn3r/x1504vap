@@ -2992,3 +2992,19 @@ Re-read `touchpad/dynamicex-pcd-indirect-calls-all.jsonl` (6,248 records from 54
 Interpretation is deliberately limited: the scanner records generic indirect calls through register-relative offsets and does not identify the interface type. The archive includes mixed IA32 and x64 images, so an offset cannot be assigned to an EFI_PCD_PROTOCOL/PCD_PROTOCOL method without proving the receiver interface and architecture. In particular, the many `+0x40` calls are not evidence of Set8Ex callers, and the absence of `+0xA8`/`+0xE0` in this generated inventory is only a scoped negative for this scanner's output, not proof that no setter/callback caller exists in firmware.
 
 The target-token search therefore remains open. Next filtering must start from images that reference the actual PCD protocol GUID(s) or from proven LocateProtocol/HandleProtocol results, then trace calls through the returned interface pointer. A literal token or GUID need not be present at the indirect callsite if values are passed through structures or helper arguments.
+
+
+## Correction: SiInitPreMemFsp CreateHob wrapper and target-GUID caller (2026-12-31)
+
+The earlier SiInitPreMemFsp section above misdescribed the wrapper at VA `0xFFB4885F`. The disassembly shows that it is a thin wrapper around PEI Services `CreateHob` at slot `+0x34`; it forwards the caller-supplied output-pointer, requested length, and HOB type. It does **not** add the 24-byte GUID-HOB prefix, copy the GUID, or return the payload pointer.
+
+A direct caller does exist at VA `0xFFB3D363`:
+
+- `0xFFB3D375–0xFFB3D37E`: calls the wrapper with HOB type `0x04` and total requested length `0x7F`.
+- `0xFFB3D387–0xFFB3D397`: copies the target GUID from `0xFFBCE4D0` to HOB `+0x08`.
+- `0xFFB3D398–0xFFB3D3A0`: zeroes `0x2B` bytes beginning at HOB `+0x18`.
+
+This statically confirms the target-GUID producer path, conditional on the caller's guard. See the dedicated audit:
+`touchpad/pcd-db-followup-2026-12-30/455702CE-HOB-PRODUCER-2026-12-31.md`.
+
+The earlier negative statement that no direct callsite to this wrapper was found is superseded. The 15-callsite GUID-source audit was incomplete as a target-producer search; the target caller above is an additional direct callsite and uses one of the recovered static GUID sources.

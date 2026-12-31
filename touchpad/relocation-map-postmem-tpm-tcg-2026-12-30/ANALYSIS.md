@@ -2637,3 +2637,19 @@ User-provided output compared the complete primary and backup FV_FSP_M `body.bin
 - The first `0x78)-byte prefix SHA-256 values differ: primary `ccf77caa93ea9cc4bde7c8a617bf4323d75c9baee8470502b2f7e5fc2e6677b2`; backup `6b9de13e5b6aa99587902bf753d74e26267fd4296b7b8b30dcd2e8a8666b7da4`.
 
 **Interpretation:** the fixed `0x78) displacement is independently reproduced in the backup FV, while the two FSPH headers carry different load ImageBase values. This supports a stable layout relationship rather than a primary-only accidental offset. It does not yet identify the complete structural meaning of the `0x78) displacement. In particular, do not call it a generic file prefix or claim the exact FFS/section composition until the file and section headers spanning offsets `0x00–0x78` are parsed. The `FSPE` signature is visible at body offset `0x74`, but its header interpretation has not yet been validated here.
+
+
+### FV header split: why the extracted body offset differs by 0x78 (2026-12-31)
+
+User-provided primary and backup `header.bin` dumps are byte-identical:
+
+- Size: `0x78`.
+- SHA-256: `62edd6cdd58c25ae53c30337dbe06a2d55ce563fd45a84a0fb68fd199c9d30f0`.
+- `FvLength=0xBD000`, `Signature='_FVH'`, `HeaderLength=0x48`, `ExtHeaderOffset=0x60`, `Revision=2`.
+- Block-map entry at offset `0x38`: `NumBlocks=0xBD`, `Length=0x1000`; terminator at `0x40` is zero/zero. Thus the block map describes `0xBD * 0x1000 = 0xBD000` bytes.
+- Extended-header bytes at `0x60): FV name GUID raw bytes decode to `52F1AFB6-78A6-448F-8274-F370549AC5D0`; DWORD at `0x70` is `0x14`, the extended-header size. The four bytes at `0x74` are `FF FF FF FF` and lie after the 0x14-byte extended header.
+- The extracted FV files satisfy `0x78 + len(body.bin) = 0x78 + 0xBCF88 = 0xBD000 = FvLength`.
+
+**Precise interpretation:** `0x78` is the complete extracted header-file span used by UEFIExtract when splitting this FV into `header.bin` and `body.bin`. It is **not** the EFI_FIRMWARE_VOLUME_HEADER.HeaderLength field; that field is `0x48`. The FV extended header begins at `0x60` and is `0x14` bytes long. The four trailing `FF` bytes at `0x74` complete the extracted `0x78)-byte prefix. The primary/backup `header.bin` files are identical, although their embedded FSPH ImageBase values in the body differ.
+
+This explains the previously observed address mapping exactly: FSP image-relative `CfgRegionOffset=0xAD004` maps to extracted `body.bin+0xACF8C` after subtracting the extracted header span `0x78`. The same relation holds in both FV copies.

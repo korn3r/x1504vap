@@ -276,3 +276,30 @@ A broad filename-path grep for `Sec|BootBlock|Reset|FspT|FspSec|Startup|CpuInit`
 **Observed:** The extracted tree contains separate primary and backup copies of the boot-block, FSP-T, FSP-M, FSP-S and after-memory volumes. The next inventory should enumerate FFS module directory names separately within `FV_BB`, `FV_BB1`, and `FV_FSP_T`, rather than grepping every nested file path.
 
 **Unknown:** Which volume contains the SEC handoff code, whether it is exposed as a named FFS module, and which PEI Core entrypoint SEC invokes.
+
+
+## Follow-up: named FFS module inventory in FV_BB, FV_BB1, and FV_FSP_T
+
+The user supplied a directory inventory from the extracted firmware tree.
+
+### FV_BB (volume directory `14 -- FV_BB.dump`)
+
+The named FFS entries include `FirmwareBootMediaInfoPei`, `StallServicePei`, `PlatformConfigTool`, `SetupVariablePei`, `AsusHeader`, `PlatformInfoPei`, `IsRecovery`, `PlatformInitPreMem`, `TpvPei`, `PlatformInitAdvancedPreMem`, `FspmWrapperPeim`, `PlatformVTdInfoSamplePei`, `IntelVTdDmarPei`, `CapsulePei`, `DxeIpl`, `NbPei`, `SbPei`, `SmBusPei`, `NvmeUnlockPei`, `S3Pei`, `SiliconPolicyPeiPreMem`, `UfsPciHcPei`, `UfsBlockIoPei`, `BootGuardPei`, `BiosGuardPeiApRecoveryCapsule`, `PeiPciEnumeration`, `IsSecRecoveryPEI`, `TcgPlatformSetupPeiPolicy`, `TCMPEI`, `CryptoPei`, `CrbPei`, `AsusPeiGopVideo`, `NvramPei`, `CapsuleX64`, `RomDataMigration`, `CmosPei`, `EnhancePeiVariable`, `TcgStorageSecurityPei`, `SecMigrationPei`, `CpuIoPei`, `PegaPeim`, `AsusModuleToIntPeiWrapper`, and `AsusBiosPeiCrashFree`. The output also includes nested NVAR/default-variable directories; these are data, not separate FFS modules.
+
+### FV_BB1 (volume directory `18 -- FV_BB1.dump`)
+
+Named entries include `AsusHeader`, `PeiCore`, `PcdPeim`, `ResetSystemPei`, `FvBb1Pei`, `RomLayoutPei`, `StatusCodePei`, and `AsusTopSwapPeiFaultTolerance`, plus NVRAM external defaults. The `PeiCore` TE image is the previously analyzed distinct FV_BB1 PEI Core (SHA-256 `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea`).
+
+### FV_FSP_T (volume directory `13 -- FV_FSP_T.dump`)
+
+The supplied command printed no directory names matching its exact pattern. This is only a negative result for that directory-name filter; it does not establish that the volume is empty or that it contains no SEC-related code.
+
+### Assessment
+
+**Observed:** FV_BB contains a platform PEIM set including `FspmWrapperPeim` and `DxeIpl`; FV_BB1 contains a separate `PeiCore` and the small set of PEIMs listed above. The current inventory does not expose a clearly named `SecCore`, `SecMain`, or equivalent SEC FFS module.
+
+**Inferred / candidate targets:** `FvBb1Pei` may explain the role of FV_BB1 and its PEI Core; `FspmWrapperPeim` may clarify how platform PEI integrates FSP-M. Neither module name alone establishes SEC-to-PEI handoff behavior.
+
+**Unknown:** Which PEI Core SEC invokes on the actual boot path; whether FV_FSP_T contains nested or unnamed payloads not captured by the directory-name filter; and whether SEC code resides outside these named FFS entries (for example in a boot-block region or another container).
+
+**Next analysis:** inspect the PE32/TE bodies, DEPEX sections, and entrypoint/call paths for `FvBb1Pei` and `FspmWrapperPeim`; separately enumerate the direct children and all files under FV_FSP_T without a name filter.

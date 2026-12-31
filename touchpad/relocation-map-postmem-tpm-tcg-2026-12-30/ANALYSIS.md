@@ -2712,3 +2712,21 @@ Further inspection of the same `FvBb1Pei` TE image (SHA-256 `b4d87c14ecd93dd5407
 - This explains how the FSP wrapper base-address PCDs are populated, including the backup FSP-M base `0xFF7E2000).
 - It does **not** show a write to `PcdFspmUpdDataAddress` or `PcdFspmUpdDataAddress64`, nor does it construct/pass an FSPM_UPD pointer. Public IntelFsp2WrapperPkg DEC definitions use distinct tokens `0x50000000` and `0x50000002` for those UPD-buffer address PCDs; no such write has been identified in this FvBb1Pei path.
 - Therefore the actual UPD pointer source remains unresolved. The wrapper may copy the default CfgRegion when the external-UPD PCD is zero, or use a platform-preallocated buffer if the corresponding PCD is nonzero; that selection must be checked in the actual wrapper image rather than assumed from upstream sample code.
+
+
+### FspmWrapperPeim cross-check: reads the FSP-M base PCD, no UPD-address PCD reference found (2026-12-31)
+
+The repository's earlier FFS/PEI audit identifies the actual FspmWrapperPeim TE image in FV_BB:
+- Main SHA-256: fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e.
+- Backup SHA-256: 49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94.
+- Main disassembly entrypoint VA: 0xFFCA6496; .text begins at 0xFFCA62C0.
+
+Observed in main image:
+- Entry routine 0xFFCA6496 registers a NotifyPpi descriptor at 0xFFCA6780 through PEI Services slot +0x24, then calls 0xFFCA64D4.
+- 0xFFCA64D4 constructs and installs a non-NULL PPI descriptor at 0xFFCA6517–0xFFCA6527, GUID pointer 0xFFCA6770, interface object at ESI. The PPI GUID is 6E056FF9-C695-4364-9E2C-6126F5CEEAAE, also observed in FspsWrapperPeim.
+- Helper 0xFFCA6555 locates EFI_PEI_PCD_PPI using GUID pointer 0xFFCA6730 (data bytes decode to 01F34D25-4DE2-23AD-3FF3-36353FF323F1). Helper 0xFFCA6571 then invokes interface slot +0x0C, which is EFI_PEI_PCD_PPI.Get32(Guid,Token), with token-space GUID pointer 0xFFCA6740 (bytes decode to A34CF082-0F50-4F0D-898A-3D39302BC51E) and token 0x1000.
+- The calls at 0xFFCA64EE and 0xFFCA64FC therefore read PcdFspmBaseAddress twice. Subsequent code reads fields at offsets +0x20 and +0x24 from the returned object and builds the private PPI interface.
+- No occurrence of immediate token 0x50000000 or 0x50000002, and no read of PcdFspmUpdDataAddress/PcdFspmUpdDataAddress64, was identified in this image's disassembly. This is a scoped negative for this one TE image, not a firmware-wide negative.
+- This binary is substantially smaller than the current upstream EDK2 FspmWrapperPeim.c implementation and its visible entry path does not statically show the full PeiFspMemoryInit flow from upstream. Do not assume the current upstream C source is an exact source match for this ASUS binary. The private PPI's consumer/semantics and the actual FSP-M API call path remain unresolved.
+
+Next scan target: search the complete PEI TE/PE images for the PCD token-space GUID A34CF082-0F50-4F0D-898A-3D39302BC51E and inspect each matching image for Get32/Get64/GetPtrEx/Set*Ex calls involving token IDs 0x50000000 and 0x50000002. A text grep for token immediates is a useful first pass but not sufficient to rule out dynamically supplied token values.

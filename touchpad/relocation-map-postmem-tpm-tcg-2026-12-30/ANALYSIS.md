@@ -1877,3 +1877,19 @@ Do not yet classify the fallback as a confirmed successful producer:
 - The full-tree scan also finds C6AA in the SaInitDxe PE image (SHA-256 9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c, image RVA 0x4598); e.g. RVA 0xF44 loads that GUID and calls LocateProtocol slot +0x140. The same image contains multiple additional LocateProtocol call sites for the same GUID.
 - Other raw hits in DXE dependency sections establish dispatch dependencies only; they are not protocol installation evidence.
 - The C6AA protocol provider remains Unknown. No InstallProtocolInterface/InstallMultipleProtocolInterfaces publication path for C6AA has yet been confirmed.
+
+
+### Additional bounded C6AA publisher audit (2026-12-31)
+
+The C6AA protocol GUID is present in several PE images, but the reviewed InstallProtocolInterface call sites in the strongest candidates use other GUIDs:
+
+- SiInitDxe image SHA-256 d185d592580b55a6d31f5a2643ab1d21520dde8d6c91184673c12c28099e272d:
+  - C6AA GUID is at RVA 0x6780 and is passed to LocateProtocol at RVA 0x907.
+  - The two BootServices InstallProtocolInterface calls found through slot +0x80 are at RVAs 0x479 and 0x54E. Their GUID pointers are RVAs 0x6760 and 0x6720 respectively, not 0x6780. They do not establish C6AA publication.
+- PolicyInitAdvancedDxe image SHA-256 63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6:
+  - C6AA GUID is at RVA 0x2A80 and is passed to LocateProtocol at RVA 0xB9D.
+  - Its reviewed InstallProtocolInterface call at RVA 0x10B2 uses GUID pointer RVA 0x2BE0, not C6AA.
+- SaInitDxe, UpdateMemoryRecord, and MrcHealthDataInit reviewed PE images have no BootServices InstallProtocolInterface call through slot +0x80. SaInitDxe and UpdateMemoryRecord are confirmed LocateProtocol consumers; MrcHealthDataInit's C6AA occurrence is in its DXE dependency section, not its PE image.
+- These checks are scoped to the listed images and statically recognizable direct calls. They do not exclude an indirect wrapper, dynamic GUID construction, or a provider in another image.
+
+Current status remains: C6AA protocol consumers are confirmed; its publisher is Unknown.

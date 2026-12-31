@@ -3282,3 +3282,40 @@ The 14 literal keys and 33 callsites previously attributed to backup C133 collec
 - **Not established:** that this PCH HOB is related to CpuMpPei's separate D178 microcode-region HOB.
 
 PI cross-check: PI 1.9 defines `GetHobList()` as returning the HOB-list pointer; the PEI Services table contains the GetHobList service. <https://uefi.org/specs/PI/1.9/V1_Services_PEI.html> <https://uefi.org/specs/PI/1.9/V1_PEI_Services_Table.html>
+
+
+## EA0597FF HOB payload field contract: backup FSP-M writer and PchInitFspTgl reader (2026-12-31)
+
+The payload is not merely an opaque 0x28-byte placeholder. Cross-reading both modules reveals a shared state field and a 9-DWORD optional data block.
+
+### Backup SiInitPreMemFsp writer
+
+- Global `0xFF886EA0` stores the payload pointer returned by the HOB lookup/create path.
+- Function `0xFF801AFF` calls `0xFF801AC3` to obtain that payload pointer, then uses `ESI` (requested state) and `EBX` (source buffer).
+- Payload DWORD `[HOB+0x18]` is the state field:
+  - If it is `0xFF` (fallback sentinel), the function initializes it to `1`.
+  - Requested state `0`: if current state is `1`, changes it to `0`.
+  - Requested state `2`: raises state to `2) only when current state is below `2`.
+  - Requested state `3`: sets state to `3` and copies nine DWORDs (0x24 bytes) from the caller's source buffer to `HOB+0x1C` (payload offset `+4`).
+  - Requested state `1` has no explicit transition branch; apart from sentinel initialization, it leaves the state unchanged.
+- Direct caller at `0xFF802BB4` passes requested state `3`. It prepares a local source block at `[ESP+0x1C]`; before that it copies 0x10 bytes from static data at `0xFF880650` and calls helper `0xFF7F8774` to build/validate the remaining block. The exact semantic names of the nine DWORDs are not assigned here.
+
+### PchInitFspTgl reader/dispatcher
+
+- Global `0x1040` stores the EA0597FF HOB payload pointer. The HOB payload is accessed at helper `0x9D7` / consumer `0xA0C).
+- `0xA0C` obtains the same GUID HOB and reads its first payload DWORD, then dispatches according to state:
+  - state `0`: calls helper `0x980` with operation `0` and zero data arguments;
+  - state `1`: operation `1`, zero data arguments;
+  - state `2`: operation `2`, zero data arguments;
+  - state `3`: operation `3`, pointer `HOB+0x1C`, length `0x24`.
+- Helper `0x980` obtains the PEI Services pointer using `SIDT` and invokes interface function pointer `[table+0x80]` with the operation and supplied arguments. This is an indirect platform callback; its semantic identity is not yet resolved.
+- **Correction to earlier note:** the PCH configuration pointer used with offsets `+0x3B5F` and `+0x3A74` is global `0x1044`, not the EA0597FF HOB payload pointer at global `0x1040`. Those large offsets must not be attributed to the 0x28-byte HOB payload.
+
+### Shared contract assessment
+
+- **Confirmed:** both images agree on a type-4 HOB with total length `0x40), payload size `0x28), state DWORD at payload offset `0`, and optional 0x24-byte block at payload offset `4`.
+- **Confirmed:** backup FSP-M writes the nine-DWORD block when it sets state `3`; PchInitFspTgl passes that same block and exact length `0x24` to its indirect callback when it observes state `3`.
+- **Inferred:** the HOB is a compact cross-stage PCH state/configuration handoff. State values `0..3` select behavior, with state `3` carrying the optional nine-DWORD payload.
+- **Unknown:** semantic names for the nine DWORDs, the implementation behind PchInitFspTgl callback slot `+0x80`, and whether the same physical HOB list is preserved between the FSP-M and FSP-S invocations on the actual boot path.
+
+This strengthens the cross-phase shared-HOB interpretation, but does not connect the PCH HOB to CpuMpPei's separate D178 microcode-region HOB.

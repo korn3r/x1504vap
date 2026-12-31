@@ -505,3 +505,67 @@ The helper at FV offset `0x4B0` validates the ID-5 second argument. In the suppl
 1. Capture the complete handler from FV offset `0x3A5` through its return and the complete helper at FV offset `0x4B0`, including all branches.
 2. Trace references to `0xFED00148` and its structure offsets across the full TE image; identify where the `FSPD` state is allocated/initialized and how offset `+0x14` is consumed.
 3. Search platform/FSP wrapper code for indirect calls through the FSPH API offsets or the FSP-S base. Do not treat the presence of stubs or the wrapper's FV-info PPI publication as proof that these APIs execute.
+
+
+## Follow-up: FSPD shared-context field cross-reference (2026-12-31)
+
+The FSP-S TE payload just analyzed is the primary E039988B object already archived as:
+
+- FFS GUID: `E039988B-0F21-4D95-AE34-C469B10E13F8`.
+- TE SHA-256: `b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4/disassembly.asm`.
+- The same relevant code is present in the primary disassembly at `0xFFA80415–0xFFA806A3`; the earlier user-provided linear FV-offset disassembly is the same code, with a different address presentation.
+
+### Cross-reference to the existing FSPD producer
+
+The repository's existing `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md` records the producer-side initialization:
+
+- FspGlobalDataInitPei allocates and zeroes a `0x198`-byte object.
+- It writes `FSPD` at object `+0x00), byte `+0x04 = 0`, byte `+0x15 = 1`, pointer `+0x58`, pointer `+0x68`, `PERF` at `+0x88), and DWORD `+0x90 = 2`.
+- The PPI interface pointer for A9B114C4 is this context object; the callback publishes its pointer at fixed slot `0xFED00148`.
+
+A separate FSP-M C5BC0719 initializer is already documented as selecting the `+0x5C` pointer and clearing `+0x60`. The latter is not evidence that `+0x60` stays NULL: the FSP-S E039988B consumer explicitly reads it as a candidate ADLU/PD_S pointer.
+
+### FSP-S E039988B field use
+
+The primary TE disassembly provides these additional field-level facts:
+
+| Context offset | Width | Static evidence in E039988B | Bounded interpretation |
+|---:|---:|---|---|
+| `+0x14` | 1 byte | At `0xFFA80500–0xFFA80508`, successful handler paths store BL (API ID) to [context+0x14]. | Last successfully recorded API ID in this handler; no semantic field name recovered. |
+| `+0x15` | 1 byte | Producer initializes it to 1; other FSP consumers test it. | Independent flag/gate byte, not part of the API ID byte. |
+| `+0x18` | DWORD | ID-5 branch clears the DWORD at `0xFFA804F1`. The same image's routine `0xFFA8057C` tests, initializes, updates, and returns this DWORD. | Mutable state/value field; exact semantic name unknown. |
+| `+0x1C` | DWORD | Routine `0xFFA8057C` initializes it to zero with `+0x18`, updates it in one operation branch, and returns it alongside `+0x18`. | Paired mutable state/value field; exact semantic name unknown. |
+| `+0x5C` | DWORD pointer | Read by helper `0xFFA8063D`; validated as `ADLU/PD_M`. | ADLU/PD_M object pointer, consistent with earlier FSP-M/FSP-S analysis. |
+| `+0x60` | DWORD pointer | Read by helper `0xFFA8063D`; required non-NULL for selector 6, and used to read bytes at object offsets `+0x20` and `+0x2C`. Other code validates it as `ADLU/PD_S`. | ADLU/PD_S candidate pointer; the producer/assignment path for a non-NULL value remains unresolved. |
+
+### API ID byte and the adjacent flag
+
+The dispatcher at TE VA `0xFFA80415` reads the API ID into BL. On the success path at `0xFFA80500–0xFFA80508`, it reloads the global pointer from `0xFED00148` and writes BL to byte `[context+0x14]`.
+
+This is a byte store, not a DWORD store. The producer's `+0x15 = 1` initialization is a separate adjacent byte. It would be incorrect to interpret `+0x14` as a wider field that includes the `+0x15` gate.
+
+### +0x18/+0x1C paired state behavior
+
+The routine beginning at `0xFFA8057C` is a consumer/mutator of both DWORDs:
+
+1. It checks `[context+0x18]`. If zero, it writes `1` to `+0x18`, zero to `+0x1C`, then calls helper `0xFFA8063D` with the caller's selector.
+2. If that helper returns AL=1, it replaces `+0x18` with the DWORD produced through the helper's output pointer.
+3. Operation branches then read and/or update `+0x18` and `+0x1C`. One branch copies both DWORDs to a caller-provided output pair; another bounds-checks a supplied value against the pair and calls the internal routine at `0xFFA80324`.
+4. The API-ID-5 path clears only the DWORD at `+0x18`; it does not clear `+0x1C` at that site. The next use may therefore enter the lazy-initialization path, which sets both fields before querying helper `0xFFA8063D`.
+
+Helper `0xFFA8063D` loads context `+0x5C` and `+0x60`. For selector 8 it writes zero to the output and returns AL=1. For selector 6 it requires both pointers, validates `+0x5C` as `ADLU/PD_M`, and derives a Boolean output from bytes at `[PD_S+0x20]`, `[PD_S+0x2C]`, and `[PD_M+0x82A]`. Other selectors return AL=0 in the captured helper.
+
+This establishes that `+0x18/+0x1C` form a paired mutable state used by an internal operation protocol, but does not establish their semantic names or what external resource the pair describes. In particular, do not label them as a pointer/length, range, counter, or status without further caller/consumer evidence.
+
+### Evidence classification
+
+- **Confirmed:** E039988B stores the current API ID as a byte at context `+0x14` on successful handler paths.
+- **Confirmed:** context `+0x15` is a distinct byte initialized by the FSP-M producer and checked by other FSP consumers.
+- **Confirmed:** E039988B clears context DWORD `+0x18` in the API-ID-5 path and separately reads/writes `+0x18` and `+0x1C` as a paired mutable state in another routine.
+- **Confirmed:** E039988B helper `0xFFA8063D` uses context pointers `+0x5C` and `+0x60`, validates the former as ADLU/PD_M, and consults the latter as a PD_S-like object.
+- **Unknown:** semantic names of `+0x18/+0x1C`; producer of a non-NULL `+0x60`; runtime order and invocation of these routines; and whether the API-ID byte is consumed by another module.
+
+### Next targeted trace
+
+Trace all callsites of E039988B routines `0xFFA8057C` / `0xFFA80630` and identify the caller's operation records and argument layouts. Separately search the FSP-S/FSP-M/bootloader images for writes to shared-context `+0x60`; the current known C5BC0719 initialization clears it, while E039988B and FspInit consume it.

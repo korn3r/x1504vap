@@ -145,3 +145,30 @@ The initial offset discrepancy is resolved by the embedded-image metadata:
 
 The earlier provisional GUID decoded from local `body.bin` offset `0xBC80` was therefore an offset-base error and has been withdrawn. The corrected image-relative GUID is `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`.
 
+
+
+### Cross-module consumers of the corrected GUID
+
+The repository already contains an independent audit of the corrected GUID `455702CE-4ADB-45D9-8B27-F7B0D9798AE0` in `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/BIOSGUARD-66F0C42D-CREATEHOB-CANDIDATE-AUDIT-2026-12-30.md`. These are additional consumers of the same GUID-HOB key, not evidence of a producer:
+
+- `TpvPei`, TE SHA-256 `8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f`: at VA `0xFF94FF4A), passes the GUID to a helper that obtains the HOB list via PEI Services GetHobList slot `+0x30) and searches type-4 GUID HOBs. If found, it tests `[HOB+0x18] & 1`, reads DWORD `HOB+0x2C`, and processes four bytes at `HOB+0x30..+0x33`.
+- `SiInitPreMemFsp` backup TE SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`: two callsites pass the GUID to a HOB-list lookup helper. One path tests `[HOB+0x18] & 1), reads `HOB+0x2C), and processes bytes at `HOB+0x30..+0x33); another writes four per-index bits to `HOB+0x30..+0x33` and bytes at `HOB+0x34..+0x37`. These are payload consumers/updaters; they do not prove creation of the target GUID HOB.
+- `FspInit` PE32 SHA-256 `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`: at RVA `0x3FDA), passes the GUID to a helper that obtains the HOB list through PEI Services GetHobList slot `+0x30) and searches type-4 GUID HOBs. On a match, the caller reads bytes beginning at `HOB+0x30) and copies/filters them into an output structure.
+- `Usb4PlatformPei` backup TE SHA-256 `c8c54e8eee7fc8275060cd61f645deb64dcb7b7438c5ffbb1bfecb81e65a276a`: at RVA `0x7F1), passes the GUID to a helper that obtains the HOB list and searches type-4 GUID HOBs. Its separate CreateHob helper uses a different GUID argument; this module is not a confirmed producer of the target HOB.
+- `PlatformInitPostMem` has a separate static `LocatePpi` call using the same GUID value. The PPI provider was not identified in the existing InstallPpi descriptor audit; do not conflate this PPI lookup with the GUID-HOB consumers.
+
+### What the shared payload evidence establishes
+
+**Confirmed**
+- The corrected GUID is used as a GUID Extension HOB lookup key by AdvancedAcpiDxe and at least the four PEIMs above.
+- Multiple consumers test bit 0 of the first payload byte (`HOB+0x18`); AdvancedAcpiDxe tests bit 1 of that same byte to decide whether to retain the second MCFG allocation.
+- The payload includes additional fields/arrays used by PEIM consumers at offsets `+0x2C) and `+0x30..+0x37`.
+
+**Inferred**
+- The first payload byte is a shared flags byte, since independent consumers test distinct bits in it. The precise semantic names for bits 0 and 1 are not established.
+- The HOB likely carries a shared platform policy/configuration record, but its producer and formal structure definition remain unidentified.
+
+**Unknown**
+- Which module creates GUID HOB `455702CE-4ADB-45D9-8B27-F7B0D9798AE0` and initializes payload byte `+0x18`.
+- Whether bit 1 is set on the target boot, and whether that is the reason the captured MCFG contains only one allocation.
+- The symbolic HOB name and exact semantics of its fields.

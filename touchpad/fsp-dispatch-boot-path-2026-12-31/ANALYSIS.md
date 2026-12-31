@@ -2672,3 +2672,50 @@ Intel documents `IA32_BIOS_UPDT_TRIG` as MSR `0x79`; executing `WRMSR` to it cau
 
 **Current conclusion:** the only confirmed firmware update-trigger paths in the inspected evidence remain the two primary/backup FSP-T scanner sites already documented above. No earlier non-FSP-T update-trigger site has yet been confirmed, but the archive-wide search is not exhaustive.
 
+
+## Archive WRMSR audit: additional FSP-S microcode-trigger paths (2026-12-31)
+
+Input report: `touchpad/wrmsr-archive-audit-2026-12-31.txt` (1,089 disassembly files; 1,020 `WRMSR` sites). The report's 16-instruction context windows were parsed for immediate writes of `ECX=0x79` / `ECX=0x8B`, then the candidate object hashes were resolved against tracked object metadata and source inventories.
+
+### Confirmed `IA32_BIOS_UPDT_TRIG` writers beyond FSP-T
+
+**1. `SiInitFsp` in FV_FSP_S**
+
+- PE32 SHA-256: `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`; size 256,544 bytes (`0x3EA20`).
+- Primary source: `11 -- FV_FSP_S.dump/.../1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin`.
+- Exact same PE32 body is present in `20 -- FV_FSP_S_BACKUP.dump/.../1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/...` (hash match recorded in `touchpad/efi-compressed-pe32-hash-matches-2026-12-29.txt`).
+- `WRMSR` site: RVA `0x19B26`, preceded by `mov ecx,0x79` at RVA `0x19B21`.
+- Routine starts at RVA `0x19A4E`. It reads Platform ID from `MSR 0x17`, clears/reads `MSR 0x8B` around CPUID leaf 1 to obtain the current revision, walks a supplied region of Intel microcode records, checks candidates, and triggers the selected payload at `[EBP+0x30]` via `MSR 0x79`.
+- At `0x19B00–0x19B04`, candidate revision in EBX is compared with the current revision saved on the stack; candidates below the current revision branch to `0x19B33` and return `EFI_NOT_FOUND`. A candidate with revision greater than or equal to the current revision reaches the trigger. This differs from the FSP-T initial zero/nonzero guard.
+
+**2. `CpuMpPei` in FV_FSP_S**
+
+- PE32 SHA-256: `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`; size 30,368 bytes.
+- Primary source: `11 -- FV_FSP_S.dump/.../1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin`.
+- The same PE32 body is present in the corresponding `20 -- FV_FSP_S_BACKUP` path (exact match documented in the existing compressed-PE32 hash inventory).
+- `WRMSR` site: RVA `0x50DD`, preceded by `mov ecx,0x79` at RVA `0x50D8`.
+- The containing routine starts at RVA `0x4F9E`. It obtains the Platform ID from `MSR 0x17`, obtains the candidate microcode region from context fields `[EDI+0x398]` (base) and `[EDI+0x3A0]` (size), and scans the region. The candidate pointer is retained in EBX and its revision in EBP.
+- Helper `0x6147` clears `MSR 0x8B`, executes CPUID leaf 1, reads `MSR 0x8B`, and returns the current revision in EAX. At `0x50BB–0x50C2`, `CpuMpPei` compares the candidate revision EBP with the current revision EAX; if candidate revision is not greater, it skips the trigger. If greater, it writes candidate payload address `EBX+0x30` to `MSR 0x79` at `0x50DD`, calls the revision helper again at `0x50DF`, and stores the observed revision in its per-entry context.
+
+### FSP-T / FSP-S comparison
+
+| Component | FV | Trigger RVA(s) | Selection rule observed |
+|---|---|---:|---|
+| FSP-T | FV_FSP_T primary/backup | `0x803A0`, `0x8071F` (primary); corresponding relocated backup sites | Both first check whether `MSR 0x8B` reports a nonzero current revision; scan only when zero |
+| SiInitFsp | FV_FSP_S primary/backup (identical PE32 body) | `0x19B26` | Scans supplied region; rejects candidate revision below current revision; permits equal or greater |
+| CpuMpPei | FV_FSP_S primary/backup (identical PE32 body) | `0x50DD` | Applies only a candidate revision strictly greater than current revision |
+
+### What this changes — and what it does not
+
+- **Confirmed (static):** the archive contains two additional distinct FSP-S code paths that write to `IA32_BIOS_UPDT_TRIG`, beyond the two FSP-T paths. These are not merely `MSR 0x8B` signature clears.
+- **Confirmed (static):** FSP-S `SiInitFsp` and `CpuMpPei` are present in both primary and backup FV_FSP_S extracts with identical PE32 body hashes.
+- **Important stage distinction:** FSP-S is the SiliconInit phase, downstream of FSP-T TempRamInit and FSP-M MemoryInit in the standard FSP sequence. Therefore these FSP-S writers cannot explain an update that had to be installed before FSP-T began. They remain plausible sources of the `0x6134` revision observed by Linux because they execute before Linux, if their respective paths are reached and their candidate regions contain that revision.
+- **Not established:** whether FSP-T installs `0x6134` on this boot; whether `SiInitFsp` or `CpuMpPei` actually execute their trigger branches; the runtime region contents passed to either FSP-S routine; or which component first installs the revision.
+- **Not established:** a firmware-wide proof that no other `MSR 0x79` writer exists. The audit covers all 1,020 `WRMSR` instructions in the 1,089 tracked `disassembly.asm` files in the uploaded report, but code absent from those disassemblies or dynamically generated `ECX` values still require separate consideration.
+
+### Exact disassembly evidence
+
+`SiInitFsp`: `FW_DUMP/objdump-archive/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/disassembly.asm`, lines 36080–36130 (RVA `0x19A4E–0x19B3F`).
+
+`CpuMpPei`: `FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm`, lines 6960–7100 and 8460–8560 (RVA `0x4F9E–0x50FE`, helper `0x6147`).
+

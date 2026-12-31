@@ -605,3 +605,84 @@ The API ID 5 handler branch clears context DWORD `+0x18` at `0xFFA804F1`. The AP
 - **Strongly inferred:** the ID-5 clear of `+0x18` resets or invalidates state subsequently initialized/used by successful FspMultiPhaseSiInit (ID 6).
 - **Unknown:** semantic names of the `+0x18/+0x1C) pair; the exact meaning of the selector-6 Boolean; runtime call order and whether FspMultiPhaseSiInit is invoked.
 
+
+
+## Follow-up: FspInit populates FSPD+0x60; MultiPhase parameter ABI recovered (2026-12-31)
+
+This pass resolves the previously unknown producer of the non-NULL shared-context `+0x60) pointer and identifies the structure passed to FspMultiPhaseSiInit.
+
+### 1. FSP-S FspInit writes the shared-context +0x60 pointer
+
+Source disassembly:
+
+- `FW_DUMP/FSP/FspInit.text.asm`
+- Function at PE32 .text offset `0x7C9) (disassembly address space uses .text offsets).
+- Relevant instructions:
+  - `0x7CC`: load shared-context pointer from `0xFED00148).
+  - `0x7D5`: test context byte `+0x15); if nonzero, branch to `0x8FE) and skip this initialization block.
+  - `0x7DF–0x7E6`: load interface pointer from context `+0x08), read `[interface+0x2C]), and store it at context `+0x68).
+  - `0x7E9–0x7F2`: reload context and interface pointer.
+  - `0x7F2): read candidate pointer `[interface+0x34]) into EDI.
+  - `0x7F5–0x7F7`: test candidate pointer.
+  - If non-NULL, use it directly.
+  - If NULL, `0x7F9–0x7FC` computes EDI = `[header+0x24] + [header+0x1C]), where header is the pointer loaded from `[interface+0x2C]) and saved at context `+0x68).
+  - `0x7FF): store EDI at context `+0x6C).
+  - `0x802–0x807`: reload context pointer from `0xFED00148) and store EDI at context `+0x60).
+
+The fallback arithmetic is consistent with the previously decoded FSP_INFO_HEADER fields: `ImageBase + CfgRegionOffset). The alternate `[interface+0x34]) pointer is preferred when non-NULL.
+
+The same FspInit image subsequently consumes the field:
+
+- At `0x40CB–0x40FE), it validates context signature `FSPD), reads context `+0x60), and checks the pointed object for `ADLU/PD_S).
+- The adjacent validation helper at `0x4076–0x40CA) reads context `+0x5C) and `+0x60), validates `+0x5C) as `ADLU/PD_M), and uses metadata in the object at `+0x60).
+
+This directly links the FspInit-selected pointer to the PD_S consumer path. The earlier C5BC0719 FSP-M initializer's clearing of `+0x60) is an initial state, not the final state after FSP-S FspInit's initialization block.
+
+**Confirmed:** FSP-S FspInit writes the selected pointer to both context `+0x6C) and `+0x60). The source is either the non-NULL interface field `+0x34), or the FSP header's `ImageBase + CfgRegionOffset) fallback. The FspInit consumer validates the `+0x60) target as `ADLU/PD_S).
+
+**Unknown:** whether the target uses the interface-provided pointer or the header fallback; runtime value/address and exact identity of the selected object. Static code shows the branch conditions, not which branch is taken on this machine.
+
+### 2. FspMultiPhaseSiInit parameter structure
+
+The E039988B routine at TE VA `0xFFA8057C) receives the second API argument in EDX and treats it as a three-DWORD structure:
+
+| Offset | Observed use | Match to Intel FSP definition |
+|---:|---|---|
+| `+0x00` | Action selector, values 0, 1, 2, 3 | `FSP_MULTI_PHASE_ACTION` |
+| `+0x04` | Phase index for action 1; must be zero for action 0 | `PhaseIndex` |
+| `+0x08` | In/out pointer for actions 0, 2, 3 | `MultiPhaseParamPtr` |
+
+The implementation branches are explicit:
+
+- Action 0 (`EnumMultiPhaseGetNumberOfPhases)): requires `MultiPhaseParamPtr != NULL` and `PhaseIndex == 0); writes context `+0x18` and `+0x1C` as two DWORDs to the pointed output structure.
+- Action 1 (`EnumMultiPhaseExecutePhase)): requires `PhaseIndex > context+0x1C` and `PhaseIndex <= context+0x18`; stores the new executed phase at `+0x1C), then calls internal routine `0xFFA80324).
+- Action 2: copies context pointer/value `+0x74` into `MultiPhaseParamPtr).
+- Action 3: stores `MultiPhaseParamPtr` into context `+0x74`.
+- Other action values return `EFI_UNSUPPORTED` (`0x80000003)).
+
+The first two actions match Intel's documented `FSP_MULTI_PHASE_PARAMS` and `FSP_MULTI_PHASE_GET_NUMBER_OF_PHASES_PARAMS` contracts. Actions 2 and 3 are also present in the implementation and correspond to the variable-request extensions in later FSP API definitions; this is a code-level match, not proof that the platform invokes those actions.
+
+Intel EAS 2.3 describes `FspMultiPhaseSiInit` as accepting a platform-dependent `FSP_MULTI_PHASE_PARAMS` pointer; action 0 returns the supported phase count, and action 1 executes a one-based phase index. It states the API follows `FspSiliconInit` and precedes `NotifyPhase`. See sections 8.10.1–8.10.5, pages 48–50: https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf
+The EDK2 FSP API header defines the same action values and parameter structure, including the later variable-request actions: https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/Include/FspEas/FspApi.h
+
+### 3. Meaning of the +0x18/+0x1C pair is now bounded
+
+The two context DWORDs are not arbitrary counters or pointer/length fields:
+
+- `+0x18` is the maximum/supported phase count returned for action 0.
+- `+0x1C` is the number/index of phases already executed, initially zero and updated on action 1.
+- The action-1 bounds check requires the next PhaseIndex to be strictly greater than `+0x1C` and no greater than `+0x18`.
+
+This identifies the fields' functional role as `NumberOfPhases` and `PhasesExecuted` for the MultiPhaseSiInit protocol. This is supported by direct implementation behavior and the Intel EAS structure definition.
+
+The API-ID-5 handler's clear of `+0x18` therefore invalidates the cached phase count; on the next MultiPhase call, the routine reinitializes the pair and queries helper `0xFFA8063D` to derive the phase count from the selected PD_M/PD_S objects.
+
+### Updated evidence classification
+
+- **Confirmed:** FSP-S FspInit is the producer of context `+0x60) in the observed code path; it selects interface `+0x34) or falls back to FSP header `ImageBase + CfgRegionOffset).
+- **Confirmed:** the selected `+0x60) pointer is consumed as an `ADLU/PD_S` object by FspInit and the E039988B TE image.
+- **Confirmed:** E039988B's MultiPhase argument layout is action at `+0x00), phase index at `+0x04), and parameter pointer at `+0x08).
+- **Confirmed:** context `+0x18) and `+0x1C) implement the number-of-phases and phases-executed values.
+- **Inferred:** the target's actual MultiPhase call sequence follows the Intel API lifecycle; static implementation does not prove a caller invokes it.
+- **Unknown:** which `+0x60) source branch is taken on the target, actual runtime phase count, and actual phase invocations.
+

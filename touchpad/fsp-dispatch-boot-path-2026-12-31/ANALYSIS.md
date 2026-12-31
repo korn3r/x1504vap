@@ -1816,3 +1816,21 @@ Source: `touchpad/fsp-s-upd-callsite-scan.txt`; full `SiInitPreMemFsp` disassemb
 Analyze the helper call graph and dataflow for `0xFF814A9D`, starting with its entry argument mapping and the implementations of `0xFF832632`, `0xFF832231`, `0xFF835DAC`, and `0xFF8319F0`. Also compare wrappers and callers that use nearby selectors. Do not label selector `0x1FA` or `0x1FB` as FSP API offsets or UPD fields without a proven dataflow connection.
 
 Evidence: `FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm`, especially image addresses `0xFF814A9D`, `0xFF815035–0xFF81581D`, and `0xFF84BD38–0xFF84BD66`.
+
+## Follow-up: FSP-M backup-base PCD chain (2026-12-31)
+
+A separate cross-module pass now traces the FSP-M base PCD writer and consumer:
+
+- `FvBb1Pei` (FV_BB1, TE SHA-256 `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`) calls PCD Set32 under its guarded ROML/FV-header branch:
+  - token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E`;
+  - token `0x1000` (`PcdFspmBaseAddress`) = `0xFF7E2000`;
+  - token `0x1001` (`PcdFspsBaseAddress`) = `0xFF732070`.
+- Backup FSP-M FSP_INFO_HEADER ImageBase is `0xFF7E2000`; primary header ImageBase is `0xFFB30000`.
+- `FspmWrapperPeim` (FV_BB, TE SHA-256 `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`) reads token `0x1000) through PCD PPI Get32, then reads returned-base offsets +0x20 and +0x24 as FSP header fields.
+- Backup PEI Core TE base/entry are `0xFF7E2B7C` / `0xFF7E2F35`; primary are `0xFFB30B7C` / `0xFFB30F35`.
+
+This strongly supports a static backup FSP-M base configuration in the guarded FvBb1Pei branch. It does not prove that the branch executes, that the PCD value is not overwritten, or that SEC invokes the backup PEI Core. Also, FvBb1Pei DEPEX (Reset2 + PCD) and FspmWrapperPeim DEPEX (MasterBootMode + Reset2 + PCD) do not impose a direct relative order.
+
+Full evidence, paths, offsets, and remaining unknowns:
+`touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md`.
+

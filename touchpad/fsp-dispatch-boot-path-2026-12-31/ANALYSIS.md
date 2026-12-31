@@ -2330,3 +2330,82 @@ The instruction streams match after applying the `0x0034E000` address delta.
 **Conclusion:** the backup FSP-T is not a separate algorithm/code variant in the examined TE image. It is the same payload relocated by `0x0034E000`.
 
 **Unknown:** which FV the VTF actually selects on a given boot; relocation-normalized equivalence does not establish runtime selection or execution.
+## TempRamInit implementation, VTF-supplied UPD blocks, and returned CAR range (2026-12-31)
+
+### VTF stack and FSPT_UPD selection
+
+VTF sets `ESP` to one of three hardcoded stack records before jumping to the selected `TempRamInitEntryOffset`. Each record begins with return address `0xFFFFB013`, followed by an `FSPT_UPD` pointer:
+
+| VTF stack | Return address | UPD pointer |
+|---|---:|---:|
+| `0xFFFFB038` | `0xFFFFB013` | `0xFFFFE248` |
+| `0xFFFFB048` | `0xFFFFB013` | `0xFFFFE328` |
+| `0xFFFFB058` | `0xFFFFB013` | `0xFFFFE408` |
+
+VTF selection logic at `0xFFFFAFEE–0xFFFFB011`:
+- If selected FV base is below original candidate `0xFFC80000`, VTF selects stack `0xFFFFB048` (UPD `0xFFFFE328`). This is the known backup candidate `0xFF932000`.
+- If selected FV base equals the original candidate, VTF selects stack `0xFFFFB038` (UPD `0xFFFFE248`). This is the primary candidate `0xFFC80000`.
+- A third stack `0xFFFFB058` is present for another branch; its exact scenario is not established by the current primary/backup mapping.
+
+All three UPD blocks were decoded directly from the tracked VTF TE `.data` section:
+`FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/sections/03_.data.bin`.
+The `.data` section starts at VA `0xFFFFE118`; the three UPD structures are at offsets `0x130`, `0x210`, and `0x2F0` within that section, respectively.
+
+Each block has signature bytes `41 44 4C 55 50 44 5F 54` (`ADLUPD_T`), FSPT_UPD header revision `2` at `+0x08`, and core UPD revision `1` at `+0x20`.
+
+Using the FSPT core-UPD layout (MicrocodeRegionBase/Size at `+0x40/+0x44`, CodeRegionBase/Length at `+0x48/+0x4C`; see Intel's FSP-T UPD header), the three parameter blocks contain:
+
+| Parameter | Primary UPD `0xFFFFE248` | Lower-address/backup UPD `0xFFFFE328` | Third UPD `0xFFFFE408` |
+|---|---:|---:|---:|
+| MicrocodeRegionBase (`+0x40`) | `0xFFE91000` | `0xFFD91000` | `0xFFD91000` |
+| MicrocodeRegionSize (`+0x44`) | `0x0003A000` | `0x0003A000` | `0x0003A000` |
+| CodeRegionBase (`+0x48`) | `0xFFB30000` | `0xFF7E0000` | `0xFFB30000` |
+| CodeRegionLength (`+0x4C`) | `0x01000000` | `0x01000000` | `0x01000000` |
+
+For the known primary and backup FSP-T candidates, VTF therefore supplies different microcode and code-cache regions. In particular, the backup FSP-T path uses `CodeRegionBase=0xFF7E0000`, consistent with the backup FSP-M region around `0xFF7E2000`; primary uses `0xFFB30000`.
+
+**Confirmed (static):** VTF supplies non-NULL UPD pointers in all three hardcoded stacks. The TempRamInit null-UPD fallback is present in code, but is not the parameter path selected by these three VTF stack records.
+
+### Default UPD fallback
+
+TempRamInit code at `0xFFC8062F–0xFFC8064E` recovers a pointer to the FSP_INFO_HEADER using a relative value stored at `0xFFC80620`; the recovered header address is `0xFFC80094`. If the UPD argument is NULL, `0xFFC80203–0xFFC80209` adds header fields `ImageBase` (`+0x1C`) and `CfgRegionOffset` (`+0x24`) to obtain the default UPD address.
+
+For primary FSP-T, that default address is `0xFFC80000 + 0x74CC = 0xFFC874CC`; the header reports CfgRegionSize `0xE0`. This is the null-argument fallback only, not the non-NULL VTF-supplied UPD pointer.
+
+### Microcode update path
+
+Static code at `0xFFC80219–0xFFC803CE` and `0xFFC80650–0xFFC8073E` checks the CPU microcode signature using MSR `0x8B`, CPUID leaf 1 and platform ID from MSR `0x17`; it scans the configured microcode region and triggers a candidate update by writing its payload address to MSR `0x79`.
+
+Observed status paths include:
+- `0x80000002` (`EFI_INVALID_PARAMETER`) for invalid/missing microcode-region inputs.
+- `0x8000000E` (`EFI_NOT_FOUND`) when the post-trigger microcode signature check does not confirm a loaded update.
+- `0x80000003` (`EFI_DEVICE_ERROR`) if the computed temporary-memory interval is invalid.
+- `0` on the successful path.
+
+VTF accepts only status `0` or `0x8000000E` at `0xFFFFB013`; other statuses enter the permanent loop at `0xFFFFB031`. This means a missing valid microcode update is tolerated by this VTF, while other TempRamInit failures are fatal in this path.
+
+### Cache-as-RAM interval and MTRR setup
+
+Primary FSP-T `.data` globals:
+- `0xFFC86C90 = 0x00100000` (temporary region size).
+- `0xFFC86C9C = 0xFEF00000` (temporary region base).
+- `0xFFC86CA8 = 0x00000100` (reserved tail length).
+
+At `0xFFC807A7–0xFFC807CC`, the code programs variable MTRR pair MSRs `0x200/0x201` for base `0xFEF00000`, size `0x00100000`; the base value is ORed with `0x6` (WB memory type) and the mask is derived from `size - 1` and the physical-address mask.
+
+The code then uses the UPD CodeRegionBase/Length (`+0x48/+0x4C`) in its additional variable-MTRR setup beginning at MSRs `0x202/0x203` (`0xFFC80866–0xFFC809B2`). This is the separate code-cache range supplied by the VTF UPD; it must not be conflated with the temporary RAM range at `0xFEF00000`.
+
+At `0xFFC809DC–0xFFC809F8`, the code writes `0xA5A5A5A5` at 64-byte intervals across the 1 MiB temporary region. At `0xFFC80A83–0xFFC80AA0`, it writes and verifies `0x5AA55AA5` across the region. A mismatch enters a permanent port-`0x80` error loop (`0xD0`).
+
+At `0xFFC803D2` and `0xFFC80AAE`, the FSP uses stack top `base + size = 0xFF000000`. The interval returned to the bootloader excludes the final `0x100` bytes:
+
+- ECX / start = `0xFEF00000`.
+- EDX / exclusive end = `0xFEF00000 + 0x00100000 - 0x100 = 0xFEFFFF00`.
+- Returned usable length = `0x000FFF00`.
+- Excluded tail = `[0xFEFFFF00, 0xFF000000)`, length `0x100`, retained for FSP use.
+
+At `0xFFFFB01F–0xFFFFB02C`, VTF accepts the status and switches `ESP` to `EDX`, aligns it down to 4 bytes, then pushes `EDX`, `ECX`, and status before continuing. This matches the FSP EAS contract that TempRamInit returns the writable interval in ECX/EDX and that the bootloader may use the end as its stack top.
+
+**Confirmed (static):** the selected TempRamInit code configures a 1 MiB cache-as-RAM region at `0xFEF00000`, tests it, and returns `[0xFEF00000, 0xFEFFFF00)` to VTF. The final 0x100 bytes are excluded from the bootloader-visible interval and the FSP uses the full region end as an internal stack top.
+
+**Unknown:** whether the runtime path executes the microcode update, whether the actual strap selects primary or backup FSP-T, and whether the memory tests pass on this physical boot. The VTF's acceptance of `EFI_NOT_FOUND` does not prove that a microcode update was loaded.

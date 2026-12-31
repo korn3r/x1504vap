@@ -2672,3 +2672,18 @@ Using the user-verified FSP_INFO_HEADER values and exact CfgRegion byte match:
 The FSP image span described by ImageBase/ImageSize is exactly the full FV length `0xBD000`. The extracted FV representation splits this into a `0x78)-byte `header.bin` and a `0xBCF88)-byte `body.bin`; the FSPH itself is located at FV-relative offset `0x94` (body offset `0x1C`). The config payload is at FV-relative offset `0xAD004`, equivalently body offset `0xACF8C`. The primary/backup ImageBase delta is `0x34E000`, and the corresponding CfgRegion start/end addresses differ by the same amount.
 
 **Addressing caution:** these are addresses described by the static FSP_INFO_HEADER load-base fields. They establish the intended image-relative address calculation; they do not independently prove the physical memory map or actual runtime placement on a particular boot.
+
+
+### First caller-side search for a non-NULL FSPM_UPD (2026-12-31)
+
+A repository-wide GitHub code search for `FspMemoryInit`, `FSPM_UPD`, `FSPM_ARCH_UPD`, and the primary FSP-M base `0xFFB30000` did not find a source-level or disassembly hit identifying a caller that constructs/passes a non-NULL FSPM_UPD. This is only a search-index result, not a complete binary proof.
+
+One exact backup-base hit was found in the IA32 `FvBb1Pei` TE image:
+- SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`.
+- Source: `17 -- FV_BB1_BACKUP.dump/0 8487985B-65AD-44D1-BA36-FD65190CEACD/5 FvBb1Pei/1 TE image section/body.bin`.
+- Disassembly VA range around `0xFFFCCC8B–0xFFFCCD1C`.
+- At `0xFFFCCCA3`, code passes literal `0xFF7E2000`, size `0x1000`, and descriptor pointer `0xFFFCD094` to an indirect method at interface offset `+0x28`; another call uses `0xFF732070`, size `0x1001`. Nearby logic examines/updates descriptor fields at `+0x10`, `+0x14`, and `+0x24`, including attributes `0x40A), `0x80), and other masks.
+- This is consistent with handling/reserving a memory/resource descriptor at the backup FSP-M base, but the called interface identity and exact descriptor semantics have not been established in this pass. It is **not** evidence that FvBb1Pei calls the FSP-M entrypoint or supplies an FSPM_UPD pointer.
+- The image contains a hardcoded backup FSP-M base `0xFF7E2000`; no corresponding `0xFFB30000` hit was found in the repository code-search result. Do not infer that the primary base is not used elsewhere based only on indexed search.
+
+**Current status:** the FSP API entry code selects the caller-provided FSPM_UPD when non-NULL and otherwise falls back to the FSPH CfgRegion. The actual caller and runtime UPD buffer provenance remain unknown. The next useful binary pass is to inspect the FvBb1Pei descriptor interface/provider and scan SEC/PEI entry modules for indirect calls into the FSP image, not to classify the resource-descriptor code as an UPD writer.

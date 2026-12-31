@@ -3666,4 +3666,4 @@ The PI specification defines Reset2 as a PEIM-provided reset service and describ
 - **Observed (bounded):** no Reset Handler PPI GUID or reset callback registration is present in the examined `.text`/`.data` sections.
 - **Unknown:** runtime reachability of the conditional End-of-PEI registration and whether the callback executes; whether another PEIM registers a platform-specific reset callback.
 
-This completes the direct inspection of the three post-memory wrapper candidates in this branch: PegaPeim, FspWrapperPeim, and FspsWrapperPeim. Their Reset2 DEPEX dependencies do not, by themselves, identify the missing PCH platform-specific reset handler.
+This completes the direct inspection of the three PEIM candidates in this branch: PegaPeim, FspWrapperPeim, and FspsWrapperPeim. Their Reset2 DEPEX dependencies do not, by themselves, identify the missing PCH platform-specific reset handler.

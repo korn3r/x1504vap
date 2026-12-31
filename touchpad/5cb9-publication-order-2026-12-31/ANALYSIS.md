@@ -118,3 +118,14 @@ The module's FV label and the word “PreMem” in its name are not sufficient b
 2. Trace the entrypoint-to-caller path reaching `0xFFB4D0C5`, including all gates and whether it is called synchronously from the entrypoint or a later notification.
 3. Identify the PEI Core module in the extracted firmware and compare its PPI database services (InstallPpi, LocatePpi, ReInstallPpi) against the PI rules above.
 4. If a runtime PEI trace is available, record the order and status of FspInit marker/proxy InstallPpi, CpuMpPei InstallPpi, and the two SiInitPreMemFsp LocatePpi calls. Do not infer this order from static descriptors alone.
+
+
+## FspInit configuration-pointer provenance clarification (2026-12-31)
+
+The FspInit branch analysis above is unchanged, but its selected configuration pointer now has a confirmed source:
+- FSP-S API index 5 is FspSiliconInit.
+- The FSP-S API trampoline publishes its caller frame through FSPD+0x08 before the FspInit PEIM reads it.
+- Frame +0x2C contains the FSP_INFO_HEADER pointer; frame +0x34 contains FspsUpdDataPtr.
+- A non-NULL FspsUpdDataPtr is validated as ADLU/PD_S; NULL selects the default configuration region at FSP_INFO_HEADER.ImageBase + CfgRegionOffset.
+
+This clarifies where FspInit's PD_S object comes from. It does not change the conditional 5CB9 publication branches or prove the runtime order of FspInit, CpuMpPei, and SiInitPreMemFsp. See ../fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md for exact instructions and frame layout.

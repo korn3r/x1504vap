@@ -1293,3 +1293,18 @@ Therefore the two sources must not be conflated:
 Source: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x2B85–0x2C13`, `.text+0x7DF–0x811`, `.text+0x88D–0x89D`, and `.text+0xF42–0xF5D`.
 
 Reference layout cross-check: EDK2 `FspCommonLib.c` IA32 `CONTEXT_STACK` definition (IntelFsp2Pkg); see source excerpt at https://bsdio.com/edk2/docs/master/_fsp_common_lib_8c_source.html.
+
+
+## Entry-point reachability and caller-data pointer (2026-12-31)
+
+The FspInit PE32 metadata records entry-point RVA `0x586` (image SHA-256 `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`). The entrypoint code at `.text+0x586–0x59C` calls helper `0x4667`, then jumps directly to the initialization routine at `.text+0x7C9`. Thus the `[EDI+0x68C]` proxy-object selection is in the PEIM entrypoint's initialization path, not an unrelated helper discovered only by cross-reference.
+
+The current entrypoint does not directly assign EDI. Routine `.text+0x7DF–0x7FC` recovers it from saved EAX in the active FSPD CoreStack context; if that value is zero, it derives EDI from saved EDX using `[EDX+0x24] + [EDX+0x1C]`. The saved EAX/EDX values therefore remain the next provenance boundary.
+
+The same EDI object is used as a broad configuration-like structure: code reads byte fields at `+0x5E8`, `+0x682`, `+0x683`, `+0x6B8`, `+0xDA4..`, and other offsets. The byte at `+0x683` is used as a bitfield at `.text+0x2C02–0x2C13`, where its value is shifted left by two and merged into a flags DWORD. The initialization routine also tests that byte at `.text+0x80A` to choose between two PCD-related setup branches.
+
+**Confirmed:** PE entrypoint RVA 0x586 jumps to 0x7C9; 0x7C9 obtains EDI from the active saved context or its fallback; the object is read as a large configuration-like structure; `[EDI+0x68C]` supplies the underlying proxy object pointer.
+
+**Unknown:** the exact formal type and origin of the saved EAX/EDX values in the active CoreStack frame; the structure type of EDI; and the formal interface type stored at EDI+0x68C.
+
+Source: `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/metadata.json` and `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x586–0x59C`, `.text+0x7DF–0x811`, and `.text+0x2B85–0x2C13`.

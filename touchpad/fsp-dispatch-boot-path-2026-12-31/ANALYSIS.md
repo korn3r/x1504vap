@@ -2781,3 +2781,50 @@ The scan covered files with extensions `.bin`, `.asm`, `.efi`, `.te`, `.pe`, `.r
 - **Confirmed (consumer):** CpuMpPei searches the HOB list for GUID `D178F11D-8716-418E-A131-967D2AC42833` and uses fields at HOB offsets `+0x18/+0x1C` and `+0x20/+0x24` as its microcode-region descriptor.
 - **Observed (negative static search):** no matching literal was found in the two object-archive roots or the previously scanned extracted-volume trees.
 - **Unknown:** provider identity, GUID construction method, HOB payload semantics beyond the consumer's field use, runtime HOB presence, and whether CpuMpPei reaches the successful lookup path.
+
+
+## CpuMpPei microcode-region GUID HOB: CreateHob producer-path follow-up (2026-12-31)
+
+### Scope and source artifacts
+
+This pass followed GUID-HOB construction paths in the primary FSP-M `SiInitPreMemFsp` and `FspInitPreMem` images, using the archived disassemblies and the existing PEI CreateHob candidate inventory:
+
+- `SiInitPreMemFsp` primary TE SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- Disassembly: `FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm` (Git blob SHA-256 `14ea2d952bd230520a99b5a76f9d79059b62c127`).
+- `FspInitPreMem` primary TE SHA-256: `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`.
+- Disassembly: `FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/disassembly.asm` (Git blob SHA-256 `148a134cddca3432aa02f797cdd0450eb65b14c0`).
+- Candidate inventory: `touchpad/pei-createhob-candidates-2026-12-30.jsonl`, 104 records, Git blob SHA `21ad7078aeb7be27f9723047d7d81d1056fb96e1`.
+
+### SiInitPreMemFsp: confirmed generic GUID-HOB wrapper and callers
+
+- Wrapper `0xFFB4885F` calls PEI Services table slot `+0x34` at `0xFFB48883`; this is the generic CreateHob path. It receives HOB type, requested payload length, and output pointer; callers use type `0x04`.
+- The disassembly contains 17 direct calls to `0xFFB4885F`. The reviewed callers create several GUID HOBs by copying 16 bytes from fixed data-section addresses into HOB offset `+0x08`; examples include:
+  - `0xFFB3A59F`, length `0x82B`, GUID source `0xFFBCE530`;
+  - `0xFFB4C382`, length `0x2C`, GUID source `0xFFBCE550`;
+  - `0xFFB3D37E`, length `0x7F`, GUID source `0xFFBCE4D0`;
+  - `0xFFB48620` and `0xFFB48630`, lengths `0x1C` and `0x22`, GUID source `0xFFBCE150`;
+  - `0xFFB53068`, length `0x20`, GUID source `0xFFBCE570`.
+- These are ordinary GUID-HOB construction paths, but none of the scanned GUID source bytes equals `D178F11D-8716-418E-A131-967D2AC42833`. The repository-wide binary literal scans also returned zero for that GUID.
+- A further generic helper at `0xFFB55D25` accepts a runtime GUID pointer and HOB length, creates type-4 HOB through `0xFFB4885F`, and copies the supplied GUID into HOB offset `+0x08`. Its observed callers include `0xFFB55D07`, `0xFFB56991`, `0xFFB569C1`, and `0xFFBBF090`. The latter caller selects a GUID pointer from a small set of static addresses (`0xFFBCE810`, `0xFFBCE430`, or `0xFFBCE810)-family branch data); the other visible callers pass fixed GUID addresses or a local copy. No evidence ties any of these inputs to the CpuMpPei GUID.
+- The runtime-supplied-GUID helper means a literal-only scan cannot exhaustively rule out an externally supplied GUID. The callsite arguments inspected in this pass do not establish such a match.
+
+### FspInitPreMem: separate GUID-HOB helper
+
+- Helper `0xFFBD72D0` adds `0x18` to the requested payload length and calls `0xFFBD7296` with HOB type `0x04`; on success it copies the supplied 16-byte GUID from its input pointer to HOB offset `+0x08` and returns payload pointer `HOB+0x18`.
+- Two direct callers were found in the primary disassembly:
+  - `0xFFBD6CE4`: GUID pointer `0xFFBDC438`, requested payload length `0x10`.
+  - `0xFFBD6F34`: GUID pointer `0xFFBDC468`, requested payload length `0x13`.
+- Neither source pointer is the CpuMpPei GUID, and the static GUID scans found no target literal in this image.
+- The backup FspInitPreMem contains the corresponding relocated helper, but this pass did not establish a distinct provider for the target GUID there.
+
+### Findings and limits
+
+- **Confirmed:** primary SiInitPreMemFsp and FspInitPreMem contain generic type-4 GUID-HOB creation helpers.
+- **Confirmed:** the reviewed direct callers pass other GUID sources; no inspected static source matches `D178F11D-8716-418E-A131-967D2AC42833`.
+- **Observed:** primary SiInitPreMemFsp has a helper that accepts a runtime GUID pointer. This leaves open a possible externally supplied or dynamically assembled GUID, but no matching data flow was identified.
+- **Unknown:** whether an uninspected FSP-S/SEC/other PEIM creates the CpuMpPei HOB, whether the GUID is synthesized at runtime, whether the HOB exists in the boot-time HOB list, and whether CpuMpPei's lookup succeeds.
+- **Do not conclude:** the absence of a static GUID literal does not prove that no provider exists. Nor does the presence of generic CreateHob wrappers prove they produce the CpuMpPei microcode-region HOB.
+
+### Best next target
+
+The remaining high-value path is the FSP-T-to-FSP-M handoff and any platform/SEC PEIM that transfers the microcode-region descriptor into the PEI HOB list. Audit the FSP-T HOB list construction and the FSP-M consumers of the HOB list, then compare the exact descriptor field layout expected by CpuMpPei (`+0x18/+0x1C` base and `+0x20/+0x24` size). Keep the component attribution open until a matching GUID and payload flow are demonstrated.

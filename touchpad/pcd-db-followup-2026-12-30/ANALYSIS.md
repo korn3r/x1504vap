@@ -1276,3 +1276,62 @@ At `0x0CD4–0x0D07` the module does the following:
 **Unknown**
 - Whether `GetMemorySpaceDescriptor` succeeds on the target firmware at this point, and whether `SetMemorySpaceAttributes` succeeds. The code checks the first status but does not visibly test the second return before continuing.
 - Whether any other code later modifies the same range or its attributes.
+
+
+## AdvancedAcpiDxe MCFG table construction (2026-12-31)
+
+The previously unresolved record at `rbx+0x2C` is now identified as an **ACPI MCFG table allocation entry**, not an ACPI QWord resource descriptor.
+
+### Identification of the table path
+
+- Image: `AdvancedAcpiDxe`, PE32+ SHA256 `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`.
+- Disassembly object: `FW_DUMP/objdump-archive/embedded-images/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm`.
+- Function at RVA `0x91C` takes the ACPI table pointer in RCX and retains it in RBX (`0x95C`). It dispatches on the 32-bit ACPI table signature at `[rbx]`.
+- At `0xA6C–0xA84`, the dispatcher first compares against `'APIC'`; the next signature constant is `0x4746434D`, whose little-endian bytes are `4D 43 46 47` = `'MCFG'`. The MCFG case branches to `0x16A4`.
+- This same table-processing function is called at `0x18EA` and `0x9B41`. The latter caller passes the table pointer returned through helper `0xAEF8`. These callsites establish that the function processes ACPI table buffers; they do not, by themselves, prove that a particular modified buffer is ultimately installed successfully.
+
+### MCFG allocation fields written by the MCFG case
+
+The ACPI MCFG table has a 44-byte header. Its first 16-byte allocation structure begins at table offset `0x2C). In that allocation structure:
+- offset `+0x00`: 64-bit Base Address;
+- offset `+0x08`: 16-bit PCI Segment Group Number;
+- offset `+0x0A`: Start Bus Number;
+- offset `+0x0B`: End Bus Number;
+- offset `+0x0C`: 32-bit Reserved.
+
+The firmware writes exactly the corresponding fields:
+- `0x16A4–0x16A9`: writes Base Address `0xC0000000` to table offset `0x2C`.
+- `0x169B`: writes zero to table offset `0x36`, the first allocation's Start Bus Number.
+- `0x16B2–0x16BE`: reads `Get32Ex(gSiPkgTokenSpaceGuid, 0x200001)`.
+- `0x16C1–0x16C6`: shifts the returned length right by 20 and decrements AL; `0x16C6` therefore computes `(length / 1 MiB) - 1` for the End Bus Number.
+- `0x16C6–0x16D5`: stores the result at table offset `0x37` (End Bus Number). If the result is greater than `0xE0` and the routine's flag at `[rbp+0x38]` equals 1, it clamps the value to `0xE0`.
+- `0x16D7–0x16F2`: tests bit 1 of the byte at `[global 0xD228 + 0x18]`. If set, it writes a second allocation Base Address `0xD0000000` at table offset `0x3C` (the start of the second 16-byte allocation structure). If clear, it subtracts `0x10` from the MCFG table Length field at offset `0x04`, removing one 16-byte allocation entry from the table length.
+
+The segment-group field and the remaining bytes of each allocation entry are not explicitly assigned in this MCFG branch; their values come from the input/template table and have not yet been decoded here.
+
+### Cross-check against the MCFG specification
+
+The field offsets above match the MCFG allocation structure defined by the PCI Firmware Specification and ACPI/UEFI platform documentation: the table header is 44 bytes, each allocation entry is 16 bytes, and the End Bus Number is byte 11 within the entry. The MCFG table reports the ECAM base address and the supported PCI bus range. References:
+- PCI Firmware Specification 3.3, MCFG and allocation-structure description: `https://dokumen.pub/pci-firmware-specification-33nbsped.html` (Tables 4-2 and 4-3).
+- AMD ACPI 6.5 porting guide, MCFG table and allocation structure layout: `https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/programmer-references/58088.pdf` (Tables 16 and 17).
+- ACPI 6.5 also describes the PCI segment-group relationship used by MCFG: `https://uefi.org/sites/default/files/resources/ACPI_Spec_6_5_Aug29.pdf`.
+
+### Evidence assessment
+
+**Confirmed from the local firmware image**
+- The branch at `0x16A4` is selected by the literal MCFG signature `'MCFG'` in the table-signature dispatcher.
+- `rbx` is the ACPI table pointer; the stores at `+0x2C), `+0x36), and `+0x37) map exactly to MCFG allocation Base Address, Start Bus Number, and End Bus Number.
+- `PcdPciExpressRegionLength` is used to calculate the MCFG End Bus Number in 1-MiB bus units, rather than to populate a generic length field.
+- The optional second allocation starts at table offset `0x3C); when disabled, the MCFG header Length is reduced by 16 bytes.
+
+**Strongly supported interpretation**
+- This is the firmware's MCFG/ECAM description for PCIe enhanced configuration access. The first allocation has base `0xC0000000`; its bus range begins at bus 0 and its end bus is derived from the configured aperture size. The 1-MiB-per-bus conversion is the MCFG ECAM sizing convention.
+- The second allocation, when enabled by the tested flag, has base `0xD0000000). Its segment and bus-range fields remain to be checked in the source/template buffer.
+
+**Unknown**
+- The exact source/template values for the segment-group fields and the second allocation's Start/End Bus Number.
+- The meaning of the flag at `[0xD228+0x18] & 2`, and the condition that causes the `0xE0` End Bus Number clamp.
+- Whether each modified MCFG buffer is ultimately passed to a successful ACPI table installation/update call on the target boot.
+- Whether the runtime value of `PcdPciExpressRegionLength` differs from the PCD database default `0x10000000`.
+
+This resolves the prior open question about the structure at `rbx+0x2C`: it is the MCFG allocation record, not an ACPI QWord Address Space Descriptor.

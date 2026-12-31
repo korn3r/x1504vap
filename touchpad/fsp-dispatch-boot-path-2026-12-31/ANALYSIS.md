@@ -1917,7 +1917,7 @@ The GUID bytes at `.data` VA `0xFFFD33BC` are:
 `3D 64 94 F8 49 C4 D1 42 8E A8 85 BD D8 C6 5B DE`,
 which decode as `F894643D-C449-42D1-8EA8-85BDD8C65BDE` (`EFI_PEI_PERMANENT_MEMORY_INSTALLED_PPI`).
 
-If LocatePpi succeeds, the code calls `0xFFFC DDFC` (actual address `0xFFFCDDFC`) with a global callback/context pointer. The subsequent path walks memory-related structures and ROM-layout data; the helper at `0xFFFCDDFC` itself iterates registered callbacks. The protocol lookup therefore concerns the permanent-memory-installed phase, not SEC's initial choice of PEI Core.
+If LocatePpi succeeds, the code calls `0xFFFCDDFC` with a global callback/context pointer. The subsequent path walks memory-related structures and ROM-layout data; the helper at `0xFFFCDDFC` itself iterates registered callbacks. The protocol lookup therefore concerns the permanent-memory-installed phase, not SEC's initial choice of PEI Core.
 
 **Confirmed (static):** RomLayoutPei has a LocatePpi call for `EFI_PEI_PERMANENT_MEMORY_INSTALLED_PPI` at `0xFFFCD423`.
 
@@ -1936,3 +1936,16 @@ The FSP-M primary PEI Core has the same entry-wrapper pattern at `0xFFB30F35`: i
 **Confirmed (static):** the BB1 PEI Core entry wrapper delegates to an internal initializer and then enters its terminal loop if that initializer returns. The FSP-M PEI Core uses an analogous wrapper.
 
 **Unknown:** the exact SEC caller and handoff arguments remain unidentified. No SEC/bootblock callsite to `0xFFFC05D1`, `0xFFB30F35`, or `0xFF7E2F35` has been established.
+
+
+## Follow-up: exported-image inventory does not contain a named SEC core (2026-12-31)
+
+The repository's `FW_DUMP/objdump-archive/embedded-images/embedded-manifest.jsonl` was queried directly (blob SHA `958ed4ed9b067f92445d79847901210241d6e1d4`, 1,747 records).
+
+- The two BB1 volumes each have 27 exported image records. Their named executable files include `PeiCore`, `PcdPeim`, `ResetSystemPei`, `FvBb1Pei`, `RomLayoutPei`, `StatusCodePei`, and `AsusTopSwapPeiFaultTolerance`; no named `SecCore` or `BootBlock` image appears in these BB1 records.
+- FV_BB and FV_BB_BACKUP each have 133 exported image records. Their named PEIMs include `FspmWrapperPeim`, `BootGuardPei`, `IsSecRecoveryPEI`, and `SecMigrationPei`; these are PEI modules and do not establish the presence of the SEC Core.
+- The post-memory wrapper FVs contain PEIMs such as `PlatformInitPostMem`, `FspsWrapperPeim`, and `FspWrapperPeim`, not a named SEC Core.
+
+**Observed:** no explicitly named SEC/BootBlock executable is present in the exported embedded-image records for these volumes.
+
+**Not established:** this does not prove that the firmware lacks SEC code. SEC/bootblock may reside in a raw bootblock region outside the parsed FVs, in an unrecognized/raw FFS section, or in a platform-specific container not represented as a named PE/TE image in this manifest. The raw BIOS region mapping remains necessary.

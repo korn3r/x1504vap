@@ -1037,3 +1037,49 @@ Follow-up byte dump of the same PcdPeim Raw DB (SHA-256 `4cce5f368720b3fa6aef3bc
 - Interpreting the UINT64 datum little-endian gives raw database default `0x00000000C0000000`.
 
 This confirms the stored default in the extracted FSP-M PCD database. It does not establish the value after `FspPcdInit` runs: that PEIM has a `Set64` call for this exact token and may replace the default. The `SizeTableOffset=0x192` dump was also captured; no size-table interpretation is asserted here because the fixed-width UINT64 datum does not require the variable-size metadata used by pointer PCDs.
+
+
+
+### Correction: FspPcdInit PCI configuration read and Set64 value (2026-12-31)
+
+The previous wording "value derived from PCI configuration selector 0x80000060" was imprecise and could be misread as masking the selector itself. The disassembly shows the actual sequence:
+
+```asm
+ffb38ea1: mov edx, 0xcf8
+ffb38ea6: mov eax, 0x80000060
+ffb38eab: out dx, eax
+ffb38eac: mov edx, 0xcfc
+ffb38eb1: in eax, dx
+ffb38eb2: mov ebx, eax
+...
+ffb38ebd: and eax, 0x1
+ffb38ec0: or eax, esi
+ffb38ec2: je 0xffb38f5d
+...
+ffb38ed0: mov ecx, ebx
+ffb38ed3: and ecx, 0xfc000000
+...
+ffb38edf: push 0x200002
+ffb38ee4: push esi
+ffb38ee5: call DWORD PTR [eax+0x2c]
+```
+
+Interpretation:
+- `0x80000060` is the PCI Configuration Mechanism #1 address selector written to I/O port `0xCF8`; it is not the value passed to PCD.
+- The PEIM reads the selected configuration DWORD from I/O port `0xCFC`; the returned DWORD is copied to EBX.
+- The call path proceeds only when bit 0 of the returned configuration DWORD is set (the `test` is implemented as `and eax,1`, then branch on zero).
+- The value argument for `EFI_PEI_PCD_PPI.Set64` is the zero-extended DWORD `(PCI_config_DWORD & 0xFC000000)`. The high 32 bits are zero.
+- The original IF flag is saved/restored around the port I/O sequence; it is separate from the PCI register's bit-0 gate.
+
+The Raw PCD DB datum at offset `0x60` is `0x00000000C0000000`. It is therefore **not established** that the Set64 call changes the value: if the selected PCI configuration DWORD has bit 0 set and its masked upper bits equal `0xC0000000`, the value written is identical to the raw default. If the gate is clear, this Set64 call is skipped. The actual register value and branch outcome on a given boot are runtime unknowns.
+
+The following code derives a selector from bits 1..3 of the same PCI configuration DWORD (`(DWORD >> 1) & 7`) and conditionally writes companion token `0x200001` using PCD PPI slot `+0x28` (Set32). Static branch mapping:
+- selector 0 -> `0x10000000`
+- selector 1 -> `0x08000000`
+- selector 2 -> `0x04000000`
+- selector 3 -> `0x20000000`
+- selector 4 -> `0x40000000`
+- selector 5 -> `0x80000000`
+- selectors 6 and 7 -> no Set32 call in this routine.
+
+These are raw values only; no hardware-resource name is assigned without an independent register definition. The 16-byte dump at `0x188` includes the database SizeTable region, but no SizeTable interpretation is needed for this fixed-width UINT64 PCD. The token's symbolic PCD name remains unknown (`PcdNameTableOffset=0`).

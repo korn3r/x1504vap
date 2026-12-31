@@ -1410,3 +1410,19 @@ For `EFI_PEI_PCD_PPI_GUID` (`01F34D25-4DE2-23AD-3FF3-36353FF323F1`), this FSP-M 
 By contrast, FV_MAIN_WRAPPER PcdPeim (TE SHA `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`) has a direct InstallPpi path: call `0x580` passes descriptor list `0x1884`, whose second/terminating descriptor at `0x1890` publishes the PI PCD GUID with interface pointer `0x1818`.
 
 Both inspected implementations use standard PI PCD method argument shapes. The FSP-M method table is relevant if its conditional ReInstallPpi succeeds; its successful replacement and ordering relative to FspInit are not established. Detailed descriptor bytes and call flow: [provider lifecycle correction](455702CE-HOB-PRODUCER-2026-12-31.md#provider-installation-nuance-fv_fsp_m-pcdpeim-uses-reinstallppi-not-initial-installppi-for-the-pi-pcd-guid).
+
+
+### Correction: 5CB9 proxy source pointer is an FSP-S API parameter, not saved EDX (2026-12-31)
+
+The FSP-S API entry path has now resolved the provenance of the pointer consumed by FspInit:
+- FSP-S API entry stub 0xFFA8026A sets API index 5, which is FspSiliconInitApiIndex.
+- FSP-S trampoline 0xFFA80326 passes its frame to exchange helper 0xFFA8050F; that helper publishes the frame in FSPD+0x08 while returning the previous CoreStack pointer.
+- In this FSP-S API frame, +0x2C is the pre-PUSHA EAX slot containing FSP_INFO_HEADER, and +0x34 is the first API parameter FspsUpdDataPtr.
+- The index-5 validation path at 0xFFA804CF–0xFFA804E3 passes FspsUpdDataPtr to 0xFFA80520, which checks the ADLU and PD_S signatures.
+- FspInit therefore selects caller-supplied FspsUpdDataPtr when non-NULL, otherwise FSP_INFO_HEADER.ImageBase + CfgRegionOffset.
+
+This supersedes the earlier wording in this document that called the +0x2C value saved EDX. It is the FSP_INFO_HEADER pointer. The +0x34 value is FspsUpdDataPtr, not saved EAX.
+
+Implication for the 5CB9 proxy: its underlying pointer at PD_S+0x68C is a field in the FSP-S configuration object supplied to FspSiliconInit, or in the default FSP-S configuration region. It is not proven to be an EFI_PEI_PCD_PPI. The earlier conditional ABI warning remains: only if the object at PD_S+0x68C were a standard PI PCD interface would the This-argument mismatch apply.
+
+Primary firmware evidence: FSP-S TE SHA-256 b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4; FspInit PE32 disassembly .text+0x7C9–0x807. Full frame reconstruction: ../fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.

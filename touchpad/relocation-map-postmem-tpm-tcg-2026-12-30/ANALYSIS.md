@@ -2765,3 +2765,19 @@ User supplied raw bytes at image offsets/RVAs `0x35780` and `0x358A0` for PE32+ 
 **Conclusion / correction:** this is a confirmed `EFI_PCD_PROTOCOL.Get8Ex` query for token `0x50000002` in `gAmiModulePkgTokenSpaceGuid`. It is **not** evidence of `PcdFspmUpdDataAddress64`: the token space is AMI ModulePkg, and the getter returns only UINT8. The earlier hypothesis that this candidate might be the external FSPM_UPD pointer source is withdrawn. No direct reference to `PcdFspmUpdDataAddress` / `PcdFspmUpdDataAddress64` is established by this candidate.
 
 Reference for the protocol method order and Get8Ex prototype: EDK II `EFI_PCD_PROTOCOL` instance initialization in `MdeModulePkg/Universal/PCD/Dxe/Pcd.c` and `MdePkg/Include/Protocol/PiPcd.h`; the corresponding EDK II PCD specification defines `Get8Ex(Guid, TokenNumber)` returning `UINT8`. The method offset follows the first `SetSku` pointer at `+0x00`, then `Get8Ex` at `+0x08` on x64.
+
+
+### AMI ModulePkg DynamicEx token 0x50000002: next database lookup (2026-12-31)
+
+The raw bytes supplied for the embedded PE32+ image SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4` decode as:
+- RVA `0x35780`: `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` = `gEfiPcdProtocolGuid` (`EFI_PCD_PROTOCOL`).
+- RVA `0x358A0`: `D34D3234-38BA-428B-9ACD-84E830A80785` = `gAmiModulePkgTokenSpaceGuid`.
+- Executable caller at RVA `0x3260C–0x3261D` calls the `EFI_PCD_PROTOCOL` interface slot `+0x08` with `(Guid=&gAmiModulePkgTokenSpaceGuid, Token=0x50000002)`. Slot `+0x08` is `Get8Ex(Guid, TokenNumber)`; return is UINT8 and caller compares AL with `0x41`.
+- Therefore this is a confirmed AMI ModulePkg DynamicEx byte-token query. It is not `PcdFspmUpdDataAddress64` and does not provide an external UPD pointer.
+
+Relevant existing firmware PCD database evidence:
+- FV_BB1 PcdPeim Raw PCD database SHA `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`, size `0x4780`, has `GuidTableOffset=0xEA4`, `GuidTableCount=10`, `ExMapTableOffset=0x3C0`, `ExTokenCount=98`, `PcdNameTableOffset=0` (see `touchpad/pcd-database-audit-2026-12-30.md`).
+- FV_FSP_M PcdPeim Raw PCD database SHA `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`, size `0x1A0`, has `GuidTableOffset=0x144`, `GuidTableCount=3`, `ExMapTableOffset=0x70`, `ExTokenCount=17`, `PcdNameTableOffset=0`.
+- DXE `PcdDxe` consumes the PCD Database HOB and maintains a runtime database (image SHA `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`; analysis at `touchpad/pcd-dxe-hob-consumption-2026-12-30/ANALYSIS.md`). Its Raw section SHA is `8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4`; only a small candidate descriptor dump at `0xE70` is currently recorded, not a decoded AMI token map.
+
+**Unknown:** whether the AMI token-space GUID is present in any PCD database GUID table, whether token `0x50000002` is mapped in this firmware's DynamicEx map, and its symbolic PCD name. Existing PcdPeim database notes do not decode a `D34D3234...` GUID-table entry. A literal GUID search is needed across extracted firmware files, including PcdPeim Raw sections, PcdDxe Raw section, and PE/TE data.

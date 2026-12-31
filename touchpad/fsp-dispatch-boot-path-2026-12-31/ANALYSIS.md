@@ -152,3 +152,58 @@ The tracked repository tree contains `FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.g
    If a SEC candidate is found, provide its TE/PE image body and its extracted metadata/disassembly, or add those text outputs to the repository.
 
 **Evidence status:** FSP-T TE header and disassembly observations are confirmed from the tracked text artifacts; the interpretation of its entrypoint remains unknown. The actual SEC-to-PEI-Core call target and the FSP-M Dispatch Mode bit remain unknown.
+
+
+## Follow-up: FSP-M ImageAttribute decoded; FV_BB1 SEC-name scan
+
+### FSP-M FSP_INFO_HEADER — confirmed from raw bytes
+
+Raw header path:
+
+`/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/0 912740BE-2284-4734-B971-84B027353F0C/0 Raw section/body.bin`
+
+SHA-256: `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`.
+
+Decoded fields from the supplied `xxd -g1 -l 0x28` output:
+
+| Offset | Field | Value |
+|---|---|---|
+| `0x00` | Signature | `FSPH` |
+| `0x04` | HeaderLength | `0x58` |
+| `0x0A` | SpecVersion | `0x24` |
+| `0x0B` | HeaderRevision | `0x06` |
+| `0x0C` | ImageRevision | `0x0C01F320` |
+| `0x10` | ImageId | `$RPLFSP$` |
+| `0x18` | ImageSize | `0x000BD000` |
+| `0x1C` | ImageBase | `0xFFB30000` |
+| `0x20` | ImageAttribute | `0x0003` |
+| `0x22` | ComponentAttribute | `0x2003` |
+| `0x24` | CfgRegionOffset | `0x000AD004` |
+
+**Confirmed:** HeaderRevision is 6 (therefore >= 4), and ImageAttribute bit 1 is set in `0x0003`. Under the FSP header definition, this advertises Dispatch Mode support.
+
+**Not established:** The bit is a capability declaration, not a record of the boot path actually selected. It does not by itself prove SEC launched the FSP-M PEI Core in Dispatch Mode.
+
+### FV_BB1 archive name scan
+
+The user ran:
+
+`tar -tzf /home/u/code/x1504vap/FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz | grep -Ei 'SecCore|SecMain|BootBlock|FspSec|ResetVector|PeiCore'`
+
+The only matching module was:
+
+- FFS GUID `289EFB98-9F4C-47F5-9AC4-35A4D847B0A9`
+- Module name: `PeiCore`
+- TE image section present at `18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/2 PeiCore/0 TE image section/body.bin`
+
+No archive path matched the SEC/bootblock/FSP-SEC/reset-vector name patterns in that command. This is a bounded filename-search negative result only; it does not prove that the FV_BB1 archive contains no SEC-related code under another module name or outside the extracted FV.
+
+### Updated boot-path status
+
+- **Confirmed:** FSP-M declares Dispatch Mode support (`HeaderRevision=6`, `ImageAttribute=0x0003`, bit 1 set).
+- **Observed:** FV_BB1 extracted archive contains a PEI Core module under GUID `289EFB98-9F4C-47F5-9AC4-35A4D847B0A9`; the supplied name scan found no SEC/bootblock/reset-vector-named path.
+- **Unknown:** Which PEI Core SEC actually invokes; whether SEC uses Dispatch Mode or the alternate boot flow; whether the FV_BB1 PEI Core is a duplicate/fallback or the active core.
+
+### Next discriminating check
+
+Extract and identify the FV_BB1 PEI Core TE image, then compare its SHA-256, image base, entrypoint, and service-table implementation against the FSP-M PEI Core already analyzed. This will establish whether the two PEI Core images are identical or distinct, but SEC handoff evidence will still be needed to identify the active one.

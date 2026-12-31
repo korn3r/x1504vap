@@ -1978,3 +1978,14 @@ The static descriptor table beginning at VA 0xFFBD010C contains these entries re
 The descriptor at VA 0xFFBD0190 points to key data at 0xFFBCE6A0, not 0xFFBCE690. The GUID at 0xFFBCE6A0 is AD151BBC-D5A0-481E-9D19-F67B79E98F68. The distinct GUID at 0xFFBCE690 is B94C004C-A0AB-40F0-9B61-0B2588BEFDC6 and is passed as a lookup key by the builder, but the reviewed descriptor table does not contain a matching key pointer. Therefore its record may be supplied by another C133 descriptor table/module; do not attribute it to the 0xFFBD0190 descriptor.
 
 Likewise, the key at 0xFFBCE250 (GUID 0319C56B-C43A-42F1-80BE-CA5BD1D5C928) is passed to the C133 lookup helper, but the descriptor at 0xFFBD020C and the surrounding second table require separate mapping before claiming a static initializer for that key.
+
+### Correction: second C133 descriptor array mapping
+
+The second static descriptor array is now mapped from VA 0xFFBD01C4. The key 0xFFBCE250 is in fact present:
+- Descriptor VA 0xFFBD020C;
+- key pointer 0xFFBCE250 = GUID 0319C56B-C43A-42F1-80BE-CA5BD1D5C928;
+- record size 0x58;
+- type byte 0x08;
+- initializer 0xFFB42DEC.
+
+The previous note saying this key's descriptor still required mapping is superseded. The separate key 0xFFBCE690 (GUID B94C004C-A0AB-40F0-9B61-0B2588BEFDC6) remains without a matching pointer in these two decoded descriptor arrays.

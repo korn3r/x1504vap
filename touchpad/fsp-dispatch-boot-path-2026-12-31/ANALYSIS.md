@@ -3005,3 +3005,26 @@ Callsite `0xFFBBF090` chooses one of the two fixed source addresses before calli
 **Unknown:** whether the helper is reached indirectly with other arguments, and whether a separate PEIM or SEC stage creates the D178 HOB. This resolves the identified direct callers only.
 
 **Correction (2026-12-31):** the `0xFFB56991` total lengths are `0xCE`, `0x4CD`, or `0xFC00` (`EBX` values 1, `0x400`, or `0xFB33`, respectively, plus `0xCD`). The earlier table's `0x40D` and `0xFB40` arithmetic was incorrect; the corrected values above supersede it.
+
+
+## SiInitFsp complete direct GUID-HOB builder inventory (2026-12-31)
+
+The earlier RVA `0x1B6F` check was only one of several direct callers of the module's CreateHob wrapper. A full direct-call xref pass for `0x1B10F` found eight callsites: seven request HOB type `4` and copy a GUID to header `+0x08`; one is a type-3 Resource Descriptor HOB path.
+
+| Callsite RVA | HOB type | Total length | GUID source RVA | Decoded GUID |
+|---:|---:|---:|---:|---|
+| `0x1B7C` | `4` | `0x18C` | `0x379C0` | `CCD0306E-7FA1-4DF5-9999-C1F89A1D1BA9` |
+| `0xD200` | `4` | `0x38` | `0x372B0` | `420AB6E5-AEEA-4677-2497-AF213A55A965` |
+| `0x19BCC` | `4` | `0xA8` | `0x37420` | `52885E62-4C4D-9546-2DBA-2A8489EEA8A3` |
+| `0x1A490` | `4` | `0xA0` | `0x371F0` | `992C52C8-BC01-4ECD-20BF-F957160E9EF7` |
+| `0x20075` | `4` | `0x19` | `0x3BB20` | `0061DD66-212B-4DAE-9BC0-30E02E3F40FD` |
+| `0x20085` | `4` | `0x29` | `0x3BB60` | `446268E5-8C30-4E0A-9B28-A3E7F00431D0` |
+| `0x2104A` | `4` | `0x30` | `0x37580` | `74A81EAA-033C-4783-BE2B-848574A697B7` |
+
+The eighth wrapper call is via local wrapper `0xAE8C` (callsite `0xAE94`); its caller at `0xAEAF` passes HOB type `3` and total length `0x30`, so it is a Resource Descriptor HOB, not a GUID Extension HOB.
+
+All seven type-4 GUID values above were decoded directly from the tracked PE32 image bytes (image SHA-256 `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`; section `.data` raw/virtual base `0x37020`). None equals CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`.
+
+**Confirmed:** the direct GUID-HOB creation paths in this SiInitFsp image are now enumerated; no D178 GUID is among them. This supersedes the earlier narrower statement that only the HOB at RVA `0x1B6F` had been checked.
+
+**Unknown:** whether an indirect call into a generic helper supplies another GUID, and whether a different FSP-S/SEC/platform image creates the D178 HOB.

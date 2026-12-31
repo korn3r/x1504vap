@@ -60,3 +60,23 @@ Function 0xFF84F654's direct-call target was not found by searching for `call 0x
 ## Next analysis
 
 Trace 0xFF8092B1's containing routine and the record passed to 0xFF80614E. Identify the caller or callback registration that reaches 0xFF84F654, then inspect other fields copied alongside the Device ID/Revision ID pair to identify the record schema without assigning names from offsets alone.
+
+## 4. 0xFF8092B1 output-record context
+
+The caller sequence around 0xFF8092B1 is:
+
+```asm
+ff8092a9: lea eax,[esp+0x35a8]
+ff8092b0: push eax
+ff8092b1: call 0xff80614e
+ff8092b6: push DWORD PTR [esp+0x2c]
+ff8092ba: lea eax,[esp+0x35b0]
+ff8092c1: push DWORD PTR [esp+0x1c]
+ff8092c5: push ebx
+ff8092c6: push eax
+ff8092c7: call 0xff806efd
+```
+
+Thus 0xFF80614E prepares/updates a local record at stack offset `ESP+0x35A8`; immediately afterwards that record and other local values are passed to 0xFF806EFD. This narrows the next target: inspect 0xFF806EFD and its consumers to identify the record schema and recipient. The current static evidence does not justify naming the record as a specific platform or chipset structure.
+
+The 0xFF84F654 function has no direct CALL/JMP xrefs in this disassembly. It may be reached indirectly, but its registration/entry path is still unresolved. Keep the PCI producer-consumer data-flow relationship as a static structural correlation, not proof of runtime execution order.

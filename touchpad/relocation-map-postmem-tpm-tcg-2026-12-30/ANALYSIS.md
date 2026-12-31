@@ -2781,3 +2781,27 @@ Relevant existing firmware PCD database evidence:
 - DXE `PcdDxe` consumes the PCD Database HOB and maintains a runtime database (image SHA `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`; analysis at `touchpad/pcd-dxe-hob-consumption-2026-12-30/ANALYSIS.md`). Its Raw section SHA is `8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4`; only a small candidate descriptor dump at `0xE70` is currently recorded, not a decoded AMI token map.
 
 **Unknown:** whether the AMI token-space GUID is present in any PCD database GUID table, whether token `0x50000002` is mapped in this firmware's DynamicEx map, and its symbolic PCD name. Existing PcdPeim database notes do not decode a `D34D3234...` GUID-table entry. A literal GUID search is needed across extracted firmware files, including PcdPeim Raw sections, PcdDxe Raw section, and PE/TE data.
+
+
+## AMI PCD token-space GUID cross-image scan (2026-12-31)
+
+Target EFI_GUID bytes: `34 32 4D D3 BA 38 8B 42 9A CD 84 E8 30 A8 07 85`, decoded as `D34D3234-38BA-428B-9ACD-84E830A80785`. In the earlier PE32+ caller image (SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4`), this GUID is passed with token `0x50000002` to `EFI_PCD_PROTOCOL.Get8Ex` (protocol GUID `13A3F0F6-264A-3EF0-F2E0-DEC512342F34)).
+
+User's recursive exact-byte scan across the extracted firmware trees reported 17 unique file contents (deduplicated by SHA-256 and size). Relevant hits:
+- Main caller PE32 image: `0x358A0` (the token-space GUID itself).
+- Enclosing caller FFS body: `0x358A4` (section/container offset differs by 4 bytes).
+- PcdDxe raw section body: SHA-256 `8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4`, size `0x14C4`, hit `0xAD4`.
+- PcdDxe enclosing FFS body: SHA-256 `c008552e7e32e77ef965ee51ee5c17b40910aa55ec6644175f6f3a8dbb7bf63d`, size `0x4346`, hit `0xAD8`.
+- Setup PE32 image: SHA-256 `d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215`, size `0x15ABE0`, hit `0x278A0`.
+- Setup enclosing FFS body: SHA-256 `7790fad70a3a89fab35b3f5b7770861fce4f63f061beec051c7d0f72df1d6305`, size `0x15AC72`, hit `0x27914`.
+- EsaFull, AMITSE, AsusSeupItemControllBin and ManufactureDxeToolBin also contain exact bytes. Multiple hits in `unc_data.bin` and nested FV/FFS bodies are container copies, not independent code references.
+
+The PcdDxe executable PE32 image is a separate artifact (SHA-256 `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`). Its disassembly shows the PCD DXE driver initializes/uses its database and exposes typed PCD accessors; it includes a Get64Ex call path for token `0x30006` with a different token-space GUID. The raw-section hit at `0xAD4` is therefore a promising PCD database GUID-table candidate, but its exact database field/index and mapping to token `0x50000002` have not yet been established. The Setup occurrence at `0x278A0` is also only a raw byte hit; no executable xref or IFR VarStore relationship is established.
+
+Evidence status:
+- **Confirmed:** exact GUID bytes occur in the listed distinct files; the caller invokes Get8Ex with token `0x50000002` and this GUID.
+- **Candidate:** PcdDxe raw-section occurrence at `0xAD4` is a token-space GUID entry in its PCD database.
+- **Unknown:** symbolic PCD name, token database index/descriptor for `0x50000002`, and whether the Setup occurrence is a live consumer or unrelated embedded data.
+- **Not established:** any relationship between this AMI token and `PcdFspmUpdDataAddress64`; the latter belongs to the Intel FSP2 Wrapper token space and has a different token ID.
+
+Next validation should inspect PcdDxe raw-section header and bytes around `0xAD4`, then decode its GUID table and token descriptor mapping. Do not assign a symbolic token name until that mapping is proven.

@@ -2961,3 +2961,20 @@ Evidence limits:
 - The static tables prove both PCD interfaces expose CallbackOnSet and CancelCallback and map them to `0x7E8` / `0x8CC`.
 - This does not yet show any module registering a callback for token space `D34D3234-38BA-428B-9ACD-84E830A80785`, token `0x50000002`.
 - No callback registration for that pair or writer of that token is confirmed yet.
+
+
+### User-side .data dump corroboration (2026-12-31)
+
+The user's `objdump -h` and `objdump -s -j .data` output independently confirms the section mapping used above: `.data` VMA/file offset `0x2580`, size `0x404`. Thus all listed addresses are both RVAs and raw file offsets in this PE32+ image.
+
+The dump confirms these GUID bytes:
+- `0x25A0`: `06 40 b3 11 5b d8 0a 4d a2 90 d5 a5 71 31 0e f7` = `11B34006-D85B-4D0A-A290-D5A571310EF7` (`gPcdProtocolGuid`).
+- `0x25E0`: `f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34` = `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (`gEfiPcdProtocolGuid`).
+
+The two interface tables are distinct and non-overlapping:
+- `0x26F0` is the 31-entry `PCD_PROTOCOL` table, ending at `0x27E0`.
+- `0x2650` is the 18-entry `EFI_PCD_PROTOCOL` table, ending at `0x26D8`.
+
+Both tables point to the same callback implementation entries: registration `0x7E8`, cancellation `0x8CC`. For `EFI_PCD_PROTOCOL`, these occupy offsets `+0x70` and `+0x78`; for `PCD_PROTOCOL`, offsets `+0xD8` and `+0xE0`. The table lengths and method order match the respective EDK II interfaces. Function `0x7F7` is inside registration function `0x7E8`, not a separate table entry.
+
+This confirms the callback API mapping, but does not establish a registered callback for token space `D34D3234-38BA-428B-9ACD-84E830A80785`, token `0x50000002`, nor identify a writer of that token.

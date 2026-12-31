@@ -55,6 +55,31 @@ At backup-image VA 0xFF7E29F2, the same validation logic appears:
 
 The primary and backup copies use different image bases and therefore have different object hashes. The corresponding code structure is the same in the inspected regions; a complete function-by-function binary equivalence check has not been performed.
 
+
+### Shared-context producer and PD_M source
+
+A further pass on the same C5BC0719 image identified the context initializer at backup VA `0xFF7E2804` (main copy is rebased):
+
+- Allocates/initializes a 0x198-byte `FSPD` shared-context object and stores its address at `0xFED00148` (`0xFF7E2810`).
+- Stores an FSP-header-like pointer at shared-context `+0x68` (`0xFF7E2885–0xFF7E288C`).
+- Selects shared-context `+0x5C` from either `[interface+0x34]` or, if that is NULL, `[header+0x1C] + [header+0x24]`.
+- Clears shared-context `+0x60`.
+
+The computed header pointer is `0xFF7E2094`. Its accessed fields match Intel `FSP_INFO_HEADER`:
+- `+0x1C`: ImageBase;
+- `+0x24`: CfgRegionOffset;
+- `+0x28`: CfgRegionSize.
+
+FspInitPreMem later reads the size from `[shared-context+0x68]+0x28` and copies that many bytes from `[shared-context+0x5C]`. FSP-S FspInit independently validates the object at shared-context `+0x5C` as ADLU/PD_M.
+
+This makes the selected PD_M pointer a strong match for the FSP-M CfgRegion/UPD region (or a layout-compatible vendor wrapper). The alternative `[interface+0x34]` pointer means the fallback calculation from FSP_INFO_HEADER is not guaranteed to be used on every path.
+
+**Confirmed:** C5BC0719 creates the shared FSPD context and selects/stores the +0x5C pointer using the above branch.
+
+**Strongly inferred:** the fallback pointer is FSP-M CfgRegion = ImageBase + CfgRegionOffset, and the copy length used by FspInitPreMem is CfgRegionSize.
+
+**Unknown:** whether the alternate interface pointer is used on the target boot; semantic names of PD_M fields +0x24 and +0x30; exact producer of the bytes at the selected PD_M pointer.
+
 ## 3. Relationship to FC4DD4F2 / ADLU-PD_T
 
 The evidence now shows three tag variants in related firmware paths:

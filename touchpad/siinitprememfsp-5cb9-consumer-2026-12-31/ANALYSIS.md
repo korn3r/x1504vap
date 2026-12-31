@@ -15,7 +15,7 @@ Date: 2026-12-31
 
 ## 5CB9 GUID location
 
-The `.data` section begins at image VA `0xFFBCE6CC` (image base + section RVA `0x94C60`).
+The `.data` section begins at image VA `0xFFBCDC6C` (image base + section RVA `0x94C60`).
 
 - `FEC36242-F8D8-4B43-8794-4F1F9F638DDC` occurs at `.data+0xA84`, VA `0xFFBCE6F0`.
 - `5CB9CB3D-31A4-480C-9498-29D269BACFBA` occurs at `.data+0xA94`, VA `0xFFBCE700`.

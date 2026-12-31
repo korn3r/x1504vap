@@ -3888,3 +3888,70 @@ The call passes literal `0x000B8004` to helper `0xFFCB075E`, with mode/value arg
 - **Unknown:** a writer using a computed address, a different SBREG base, a dynamic port/register pair, or code absent from the indexed archive. The literal search is not a proof that no writer exists.
 - **Important:** the SbPei literal `0x000B8004` is a near-match only and must not be reported as a writer to `0xFDB80004`.
 
+
+
+## Follow-up: resolved indirect SBREG writer for PCR 0xFDB80004 (2027-01-01)
+
+### Generic PCR accessors in backup SiInitPreMemFsp
+
+Backup image:
+- TE SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- Disassembly object: `FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm`.
+
+Helpers:
+- `0xFF7F7508`: 32-bit PCR read.
+- `0xFF7F7528`: 16-bit PCR read.
+- `0xFF7F754C`: 32-bit PCR write.
+- `0xFF7F7570`: 16-bit PCR write.
+- `0xFF7F7596`: PCR 32-bit read/modify/write: read; AND with caller mask; OR caller set-bits; write.
+- `0xFF7F75B1`: another multi-register helper; not needed to identify the target write.
+
+The address builder in `0xFF7F7508`/754C forms:
+`0xFD000000 | (PortId << 16) | RegisterOffset`.
+This is consistent with Intel's documented SBREG/PCR addressing model (SBREG_BAR + Port ID + register offset; see Intel 300-series PCH datasheet and EDK2 PCH PCR macro). For Port ID `0xB8`, offset `0x04`, the result is exactly `0xFDB80004`.
+
+### Exact writer: `0xFF802A5C`
+
+The routine:
+1. Reads PCR `PortId=0xB8, Offset=0x04` into EBP using `0xFF7F7508` at `0xFF802A6F`.
+2. Looks up C133 records, including the `AB4AF366-2250-40C3-92DB-3661C6713C5A` key, then uses its fields.
+3. Builds clear-mask EBX and set-mask EDI from record fields.
+4. Reads the same PCR again at `0xFF802B1C`, computes `(old & EBX) | EDI`, and writes it through `0xFF7F754C` at `0xFF802B28`.
+5. Reads it again at `0xFF802B30`, sets bit 0, and writes it again through `0xFF7F754C` at `0xFF802B3B`.
+6. Later reads the same PCR at `0xFF802B43` into ESI, after additional helper calls and a conditional write to a different register `PortId=0xB8, Offset=0x08` (`0xFF802B62–0xFF802B74`).
+7. Compares ESI against initial EBP with mask `0x4160` at `0xFF802B7A–0xFF802B82`. A nonzero masked delta triggers state-3 PCH_RESET request.
+
+### Exact field-to-bit behavior in the PCR DWORD at B8:04
+
+- Record byte `+0x1D` controls bits 6:5:
+  - 0: clear bits 6 and 5.
+  - 1: set bit 5, clear bit 6.
+  - 2: set bit 6, clear bit 5.
+  - 3: set bits 6 and 5.
+  - 4: preserve original bits 6:5.
+  - Other values: observed branch leaves the initially constructed masks unchanged; do not assign semantics without further analysis.
+- Record byte `+0x1F` controls bit 14:
+  - 0: clear bit 14.
+  - 1: set bit 14.
+  - 2: preserve original bit 14.
+  - Other values: no explicit action in the shown branch.
+- Record byte `+0x1C` controls bit 4:
+  - nonzero: set bit 4;
+  - zero: clear bit 4.
+  It is also passed as its low nibble to helper `0xFF802339`, which performs additional configuration accesses; the complete semantics of that helper's input remain unknown.
+- The routine unconditionally sets bit 0 in a subsequent write to the same PCR DWORD.
+- No explicit set/clear of bit 8 in PCR B8:04 is visible in this routine. Bit 8 remains part of the before/after trigger mask and could change due to an indirect hardware side effect or another actor; this specific routine does not prove its software origin.
+
+### Correction to earlier shorthand
+
+The previous summary said the C133 `+0x1C` field controlled bit 4 and was passed to `0xFF802339`; this is now directly confirmed by the disassembly at `0xFF802B09–0xFF802B17` and `0xFF802B4E–0xFF802B54`. The `+0x1C` byte is not the source of PCR bit 8 in the visible code.
+
+### Evidence status
+
+- **Confirmed (static):** `0xFF802A5C` writes PCR `0xFDB80004` via Port ID `0xB8`, offset `0x04`, through generic SBREG helper `0xFF7F754C`.
+- **Confirmed (static):** C133 `+0x1D` controls bits 6:5; `+0x1F` controls bit 14; `+0x1C` controls bit 4.
+- **Confirmed (static):** bit 0 is set by a second write.
+- **Confirmed (static):** bit 8 is not explicitly modified by the visible mask-building logic for B8:04.
+- **Unknown:** whether bit 8 changes as a hardware consequence, whether another module writes it, and why the final read observes a changed bit.
+- **Runtime unknown:** whether this routine executes and whether its masked delta is nonzero on the target boot.
+

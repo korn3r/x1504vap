@@ -852,3 +852,73 @@ https://www.intel.com/content/dam/develop/external/us/en/documents/a-tour-beyond
 ### 4. Important correction to the preceding section
 
 The FspInit helper at .text offset `0xE80` is a section/GUID lookup routine: it iterates firmware-volume sections and compares the 16-byte GUID at section payload offset +8 against the requested GUID using helper `0xF1E`. Its use of the name/offset `+0x08` is unrelated to the FSPD field. Do not treat that section scan as the producer of FSPD +0x08.
+
+
+## Follow-up: exact source of FSPD +0x08 is the saved bootloader stack pointer (2026-12-31)
+
+The previous section left the meaning of the FSP-M caller argument at `[EBP+0x18]` open. Matching the complete argument-push sequence around `0xFF7E22B7–0xFF7E22D0` against Intel's FSP-M API entry flow resolves it.
+
+### 1. FSP-M API entry builds a six-argument SecStartup frame
+
+In the ASUS FSP-M TE disassembly (SHA256 `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`), the stack-switch path around `0xFF7E2263–0xFF7E22D0`:
+
+- Saves the caller's current IDTR with SIDT.
+- Reads the FSPM_UPD pointer from the API parameter area, or derives the default UPD from FSP header ImageBase + CfgRegionOffset.
+- Reads the UPD revision and selects StackBase/StackSize fields:
+  - legacy layout: UPD offsets +0x28 / +0x2C;
+  - FSP 2.4 layout: UPD offsets +0x30 / +0x38.
+- If the FSP heap-size configuration requests a separate stack, switches ESP to StackBase + StackSize; otherwise keeps the bootloader stack.
+- Preserves the bootloader stack pointer separately from the FSP stack and prepares the arguments for the next stage.
+
+The final push/call sequence at `0xFF7E22B7–0xFF7E22D0` corresponds to Intel's documented `FspApiEntryM.nasm` SecStartup arguments, in right-to-left stack order:
+
+1. StackSize
+2. StackBase
+3. FSP base address
+4. PEI Core entry point
+5. **BootLoader stack pointer**
+6. API index
+
+At the call to `0xFF7E2579`, these map to:
+- `[EBP+0x08]` = StackSize
+- `[EBP+0x0C]` = StackBase
+- `[EBP+0x10]` = FSP base
+- `[EBP+0x14]` = PEI Core entry point
+- `[EBP+0x18]` = **BootLoader stack pointer**
+- `[EBP+0x1C]` = API index
+
+### 2. FSPD +0x08 receives the bootloader stack pointer
+
+At `0xFF7E2638`, the code loads EDX from `[EBP+0x18]). At `0xFF7E2645`, it calls the FSPD initializer `0xFF7E2804` with:
+- ECX = address of the new FSPD object (`[ESP+0x160]`);
+- EDX = saved BootLoader stack pointer.
+
+The initializer at `0xFF7E2804–0xFF7E2825` stores EDX at `FSPD+0x08`.
+
+This resolves the prior unknown: **the initial FSPD +0x08 value is the bootloader stack pointer saved by the FSP-M API entry path**, not the UPD pointer, FSP base, PEI Core entry point, or API index.
+
+### 3. Intel reference cross-check
+
+The current TianoCore reference `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm` documents the same flow:
+- `FSPM_UPD_COMMON.StackBase` and `StackSize` are read from the UPD (legacy offsets +0x28/+0x2C; FSP 2.4 layout uses +0x30/+0x38).
+- The code optionally switches to a dedicated FSP temporary stack when `PcdFspHeapSizePercentage` is nonzero.
+- It preserves the bootloader stack pointer and passes it to SecStartup separately from StackBase/StackSize.
+- It passes API index as a separate argument.
+
+Source: https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm (see FSPM_UPD declarations and FspApiCommonContinue / FspStackSetup / SecStartup argument setup).
+
+This also matches the Intel description of `FSP_GLOBAL_DATA.CoreStack` as the context stack used to switch between FSP's internal stack and the original API caller's stack.
+
+### 4. Updated evidence classification
+
+**Confirmed from ASUS disassembly and argument layout:**
+- FSP-M extracts StackBase/StackSize from FSPM_UPD and may switch to a dedicated temporary stack.
+- It preserves the bootloader stack pointer as a separate SecStartup argument.
+- The argument at `[EBP+0x18]` in the ASUS function `0xFF7E2579` is that BootLoader stack pointer.
+- FSPD initializer `0xFF7E2804` stores this pointer at `FSPD+0x08`.
+
+**Confirmed by cross-check against Intel reference source:** this field's role matches `FSP_GLOBAL_DATA.CoreStack`.
+
+**Strongly inferred:** the ASUS `FSPD+0x08` field is the saved bootloader/CoreStack pointer used for FSP-to-bootloader context switches.
+
+**Still unknown:** the exact frame contents at the initial bootloader stack pointer at the moment it is first stored, and the precise continuation frame used later by the FSP-S MultiPhase transition. Runtime invocation of MultiPhase Action 1 is still not established.

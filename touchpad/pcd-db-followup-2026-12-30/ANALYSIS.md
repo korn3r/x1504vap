@@ -827,3 +827,46 @@ The `AsusAppDxeSmm` PE32+ image has a DXE dependency expression containing `13A3
 - No call through a located PCD interface was established in this image. The PCD GUID in its DEPEX is a dispatch dependency only; it is not evidence that the image invokes PCD Get/Set/Callback methods.
 
 **Classification:** PCD DEPEX dependency confirmed; PCD protocol consumption not established. Exclude this image from the current setter/callback candidate list unless a separate interface acquisition is found.
+
+
+## Targeted audit of native PCD_PROTOCOL consumers (2026-12-31)
+
+### PlatformInitAdvancedDxe
+
+- PE32+ image SHA-256: `5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm`.
+- Entry stores `EFI_BOOT_SERVICES *` from `[SystemTable+0x60]` at global `0xCF90`.
+- Helper `0x11D4` checks global `0xCFA8`; if empty, calls Boot Services `LocateProtocol` at `0x11FB` with GUID at RVA `0xAAC0`, output pointer `0xCFA8`. GUID is `11B34006-D85B-4D0A-A290-D5A571310EF7` (`gPcdProtocolGuid`). It returns the cached PCD interface.
+- Nine callsites invoke helper `0x11D4`; subsequent interface methods: `+0x30` (3), `+0x18` (2), `+0x08` (2), `+0x88` (2).
+- The two setter calls are at `0x47D3` and `0x47F3`: `PCD_PROTOCOL.Set32` (`+0x88`) with token numbers `0x232` and `0x233`; EDX is zero in both cases and R8 carries the 32-bit value. These are standard-namespace tokens, not DynamicEx calls.
+- No call through this cached interface at `Set8Ex +0xA8`, `Set16Ex +0xB0`, `Set32Ex +0xB8`, `Set64Ex +0xC0`, `SetPtrEx +0xC8`, `SetBoolEx +0xD0`, `CallbackOnSet +0xD8`, or `CancelCallback +0xE0` was found in the complete disassembly.
+- Apparent `+0xA8` calls at `0x9CC` and `0x1511` use global `0xCF90` (`EFI_BOOT_SERVICES *`), so they are Boot Services `RegisterProtocolNotify`, not PCD `Set8Ex`.
+- Apparent `+0x40` call at `0xD07` uses interface/global `0xCFE0`, populated by internal lookup helper `0x1474`; it is not the cached PCD interface at `0xCFA8`.
+
+**Conclusion:** PCD_PROTOCOL consumer confirmed. It writes only standard PCD tokens `0x232` and `0x233` through `Set32`; no target DynamicEx setter or callback path found in this image.
+
+### AdvancedAcpiDxe
+
+- PE32+ image SHA-256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm`.
+- Helper `0xABD8` caches a native `PCD_PROTOCOL` interface at global `0xC4C8` by calling Boot Services `LocateProtocol` with GUID `11B34006-D85B-4D0A-A290-D5A571310EF7` at RVA `0xBC00`.
+- All 179 direct helper-to-method call sequences in the disassembly use only getter offsets: `+0x08` (28), `+0x10` (4), `+0x18` (78), `+0x20` (4), `+0x28` (2), `+0x30` (63). These correspond to Get8/Get16/Get32/Get64/GetPtr/GetBool in the native `PCD_PROTOCOL` table.
+- No call via this interface to any setter (`+0x78` through `+0xD0`), callback registration (`+0xD8`), or callback cancellation (`+0xE0`) was found.
+
+**Conclusion:** PCD_PROTOCOL consumer confirmed; getter-only usage in the reviewed image. No setter/callback writer path identified.
+
+### PolicyInitAdvancedDxe false-positive clarification
+
+- PE32+ image SHA-256: `63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6`.
+- Global `0x3BF8` is initialized from `[SystemTable+0x60]`, i.e. `EFI_BOOT_SERVICES *`.
+- Calls at `0xB3D` and `0x1B55` through `[global 0x3BF8 + 0xA8]` are Boot Services `RegisterProtocolNotify`, not `PCD_PROTOCOL.Set8Ex`.
+- Helper `0x1240` also invokes Boot Services `LocateProtocol` through the same global. The inspected callsites using `+0x40` on `0x3BF8` are Boot Services `AllocatePool`.
+- The presence of other protocol GUIDs/DEPEX in this image does not establish PCD interface use. No PCD setter/callback call was confirmed here.
+
+**Conclusion:** exclude these `+0xA8` / `+0x40` callsites from PCD setter candidates; receiver is Boot Services.
+
+### Current target-token status
+
+Across these three x64 DXE images, no confirmed call to `Set8Ex` / other DynamicEx setters or `CallbackOnSet` for token space `D34D3234-38BA-428B-9ACD-84E830A80785`, token `0x50000002`, was found. `PlatformInitAdvancedDxe` is the only one of these three with confirmed PCD setter calls, and those calls use standard tokens `0x232`/`0x233`; `AdvancedAcpiDxe` is getter-only; `PolicyInitAdvancedDxe` call-offset lookalikes resolve to Boot Services.
+
+**Evidence boundary:** static disassembly/call-argument analysis only. It does not prove execution on a particular boot or exclude setters in other DXE images, dynamically dispatched helpers, SMM code, or runtime-generated PCD calls.

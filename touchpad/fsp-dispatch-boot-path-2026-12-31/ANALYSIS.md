@@ -2980,3 +2980,26 @@ Primary FSP-M disassembly:
 ### Next discriminating target
 
 Inspect the exact PCD database blobs supplied to PcdPeim in the primary/backup FSP-M and `FV_MAIN_WRAPPER` paths, and identify the database record at `ESI+0x14` for every iteration. Separately inspect the SEC handoff HOB list passed into PEI Core. This separates three possibilities: a PCD-database-derived HOB, an inherited SEC/bootloader HOB, or a later platform PEIM producer. Do not equate the FSP-T UPD microcode region with the D178 HOB until a concrete data-flow edge is found.
+
+## SiInitPreMemFsp dynamic-looking GUID-HOB helper callers resolved (2026-12-31)
+
+The previously unresolved `0xFFB55D07` path was traced one level upstream. Its apparent runtime GUID pointer is not generated dynamically: caller `0xFFB55CCA` first copies 16 bytes from fixed `.data` VA `0xFFBCE4F0` into local `[EBP-0x14]`, then passes that local copy to generic GUID-HOB helper `0xFFB55D25` if the initial HOB lookup misses.
+
+### Resolved helper inputs
+
+| Callsite | GUID source VA | TE file offset | Raw 16 bytes | EFI GUID decode | HOB total length |
+|---:|---:|---:|---|---|---:|
+| `0xFFB55D07` | `0xFFBCE4F0` | `0x955A4` | `9A B8 C6 30 C6 C4 11 8E 4C 00 4C B9 AB A0 F0 40` | `30C6B89A-C4C6-8E11-4C00-4CB9ABA0F040` | `0xBC` |
+| `0xFFB56991` | `0xFFBCE670` | `0x95724` | `96 69 43 66 99 CB E4 5B D9 2E D7 66 3F C6 A5 4A` | `66436996-CB99-5BE4-D92E-D7663FC6A54A` | variable (`0xCE`, `0x40D`, or `0xFB40`, depending on branch) |
+| `0xFFB569C1` | `0xFFBCE4C0` | `0x95574` | `94 2B 18 1F 7E 3A 3E 40 94 E2 20 21 94 53 FF 4D` | `1F182B94-3A7E-403E-94E2-20219453FF4D` | `0xAC` |
+| `0xFFBBF090` | `0xFFBCE810` or `0xFFBCE430` | `0x958C4` / `0x954E4` | `C3 C3 00 00 24 1F 00 00 53 07 2B 09 68 0F 00 00` / `BA 80 91 A5 2A B6 18 C6 56 4F FF 73 8E AA 51 44` | `0000C3C3-1F24-0000-5307-2B09680F0000` / `A59180BA-B62A-C618-564F-FF738EAA5144` | `EAX+0x2E` |
+
+Callsite `0xFFBBF090` chooses one of the two fixed source addresses before calling the helper; it does not pass an arbitrary GUID pointer. The unusual first raw value is recorded literally and should not be assigned a semantic name.
+
+### Helper behavior and conclusion
+
+`0xFFB55D25` forwards HOB type `4` and the caller-supplied total length to CreateHob wrapper `0xFFB4885F`, copies the supplied 16-byte GUID to HOB `+0x08`, then copies `total_length - 0x18` bytes to HOB payload `+0x18`.
+
+**Confirmed:** all four visible direct call paths into `0xFFB55D25` now resolve to fixed `.data` GUID sources. None equals CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`. The `0xFFB55D07` local GUID was copied from `0xFFBCE4F0`; it was not synthesized from an unknown runtime buffer.
+
+**Unknown:** whether the helper is reached indirectly with other arguments, and whether a separate PEIM or SEC stage creates the D178 HOB. This resolves the identified direct callers only.

@@ -86,3 +86,7 @@ Decoded GUID: 01F34D25-4DE2-23AD-3FF3-36353FF323F1.
 ## Next analysis
 
 Trace the provider/initializer for record GUID C56C73D0-1CDB-4C0C-A957-EA62A9E6F50C and recover the function pointer installed at record+0x74. Also inspect the 26CF084C record initializer for the source of fields +0x36/+0x38.
+
+## Follow-up resolution — C56C record+0x74
+
+The function pointer at C56C record+0x74 is no longer unknown. Its initializer at 0xFF7F4166 assigns 0xFF7F79F5, an overlap-safe memmove wrapper. At 0xFF80866F it copies 0xB8 bytes from C56C record+0x1C into the context interface at context+0x14784. The source-record offsets are shifted by 0x1C in the copied interface. The first copied methods implement port I/O and memory reads/writes; the copied interface also contains a PCI config address builder at destination slot +0x48. See `touchpad/siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md`.

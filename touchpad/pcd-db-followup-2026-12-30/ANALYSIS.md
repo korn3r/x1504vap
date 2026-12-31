@@ -883,3 +883,65 @@ Across these three x64 DXE images, no confirmed call to `Set8Ex` / other Dynamic
 - Thus `PlatformInitDxe` is a confirmed native PCD consumer and standard-token writer, but no DynamicEx setter/callback for target `{D34D3234-38BA-428B-9ACD-84E830A80785, 0x50000002}` is established here.
 
 **Evidence boundary:** static call/argument trace. The image may set standard PCD tokens that indirectly affect other components, but no link from those standard tokens to the target DynamicEx token has been demonstrated. No runtime execution proof.
+
+
+## SMM/MM PCD protocol consumer audit (2026-12-31)
+
+### Confirmed SMM consumers of `EFI_PCD_PROTOCOL`
+
+The PI PCD protocol GUID is `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`. In the x64 `EFI_PCD_PROTOCOL` layout used by the PcdDxe image, `GetBoolEx` is at `+0x30` and `Get64Ex` is at `+0x20`; `Set8Ex` is at `+0x40`, with callback registration/cancellation at `+0x70/+0x78`.
+
+#### NbSmi
+
+- PE32 image SHA-256: `e184098dfb01a48290ea47da9b6103eab83a7fc3238650d738d26ae7b0f56938`.
+- Disassembly: `FW_DUMP/asus-smm-analysis-archive/disassembly/NbSmi.asm` (blob SHA `d5658020785169b6afb50b1d625d991c7278780b`).
+- PCD protocol GUID bytes are at image file offset `0x1240`, which maps to image RVA `0x2040`; exact GUID is `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`.
+- Helper `0x1824` obtains/caches the interface at global `0x2188` using Boot Services `LocateProtocol` slot `+0x140` at `0x184B`, with GUID pointer `0x2040` and output pointer `0x2188`.
+- Caller `0x1697` invokes helper `0x1824`, then calls interface slot `+0x30` at `0x16A8` with token-space GUID pointer `0x2050` and token `0x01100000`.
+- Bytes at `0x2050` are `49 F0 AF A1 EB FD 2A 44 B3 20 13 AB 4C B7 2B BC`, i.e. `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` (`gEfiMdeModulePkgTokenSpaceGuid`). This is `EFI_PCD_PROTOCOL.GetBoolEx`, not a setter.
+- The cached PCD interface global `0x2188` has no other method callsite in the reviewed disassembly; no Set*Ex or CallbackOnSet/CancelCallback use was found.
+
+#### SleepSmi
+
+- PE32 image SHA-256: `4a4a3ce3262c3fe8db3ec280b6d11cfa5435f964c113d9a570e6b03edcfdf15f`.
+- Disassembly: `FW_DUMP/asus-smm-analysis-archive/disassembly/SleepSmi.asm` (blob SHA `cf81a58112958f2f13090864a3e4c4a3741fc0be`).
+- PCD protocol GUID bytes are likewise at image file offset `0x1240` / image RVA `0x2040`.
+- Helper `0x17E4` obtains/caches the PCD interface at global `0x2158` using Boot Services `LocateProtocol` slot `+0x140` at `0x180B`, GUID pointer `0x2040`, output pointer `0x2158`.
+- Caller `0x1670` invokes helper `0x17E4`, then calls interface slot `+0x30` at `0x1681` with token-space GUID pointer `0x2050` (`A1AFF049-FDEB-442A-B320-13AB4CB72BBC`) and token `0x01100000`.
+- This is also `EFI_PCD_PROTOCOL.GetBoolEx`. No setter or callback/cancel call through the cached PCD interface was found in the complete reviewed disassembly.
+
+#### SaLateInitSmm
+
+- PE32 image SHA-256: `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/disassembly.asm` (blob SHA `8d043e4fd3208c9db6b46d989541805b3a2a296b`).
+- Helper `0x293C` uses Boot Services `LocateProtocol` slot `+0x140` at `0x2963` with GUID pointer `0x6060` (`gEfiPcdProtocolGuid`) and caches the interface at global `0x66E8`; Boot Services pointer is global `0x66D8`.
+- Exactly five callsites to helper `0x293C` were found: `0x15D3`, `0x166B`, `0x1708`, `0x17C5`, `0x2416`. Each immediately invokes cached interface slot `+0x20` (`Get64Ex`) with token-space GUID pointer `0x6100` and token `0x200002` (loaded directly or preserved in `R15D`).
+- No call through the cached PCD interface to any setter (`+0x40` through `+0x68`) or callback/cancel (`+0x70/+0x78`) was found. Apparent `+0x40` calls at `0x1ED6` and `0x24D2` use global `0x66D8` (`EFI_BOOT_SERVICES *`), so they are Boot Services `AllocatePool`, not PCD `Set8Ex`.
+- The token-space GUID at `0x6100` has not yet been decoded in this pass. It is not safe to equate it with the target AMI token space. The disassembly contains no literal `0x50000002` or target GUID text.
+
+### PCD dependency versus executable consumption in other SMM candidates
+
+The MM dependency expressions for `AsusSmmService`, `AsusWmiAtkDxeSmmCoreBin`, `PchInitSmm`, `NbSmi`, `SleepSmi`, `FlashSmiSmm`, `AsusDxeSmmNvram`, `PchSmiDispatcher`, `AsusSampleSmmWrapperPkg`, and `AsusModuleToIntSmmWrapper` include `gEfiPcdProtocolGuid`. This is a dispatch dependency, not proof of method calls.
+
+Exact byte scans of the extracted PE image sections for `gEfiPcdProtocolGuid` and target token-space GUID `D34D3234-38BA-428B-9ACD-84E830A80785` found:
+
+| SMM image | PE image SHA-256 | `gEfiPcdProtocolGuid` in PE image | Target token-space GUID |
+|---|---|---:|---:|
+| `AsusSmmService` | `c75c1575c7995751c46072bdf982291eb377b7e459c2b8e7d0f255c9eedbe9d9` | no | no |
+| `AsusWmiAtkDxeSmmCoreBin` | `149c90ddf8a07c6f88b7a8399b8a87b0cc8cac8d76472aae0b2832055b7c686e` | no | no |
+| `PchInitSmm` | `ff80ef6fa18c4d1a32af0aff609d21c52755493e9bb5aedf43e3993967129a50` | no | no |
+| `FlashSmiSmm` | `d01ef2953929cd4a5f42cdc2c5bdd861fabf0f609979488dc6af4328ceb4fa21` | no | no |
+| `AsusDxeSmmNvram` | `2b8bfc36c85421658969fcf587d55a4af239952a13ab4333067e22c79c934e76` | no | no |
+| `PchSmiDispatcher` | `6d5ea09319f664e137bab68165970b1afecce3ff6e835e18dcfd8c86c07f883c` | no | no |
+| `AsusSampleSmmWrapperPkg` | `b3840f485d6623794ccbce025afdb137e76f46835870f0b0d870501b72b5ec01` | no | no |
+| `AsusModuleToIntSmmWrapper` | `bf61c76a45677a686fe0f2a6af4e64a8478d65998a1b8e5de56d8d2c9190581a` | no | no |
+
+For `AsusSmmService`, the PCD GUID appears in its MM dependency section, but the PE image instead locates `EFI_SMM_BASE2_PROTOCOL` (`F4CCBFB7-F6E0-47FD-9DD4-10A8F150C191`) and obtains the SMST; no direct PCD GUID reference is present in its executable image. For `AsusWmiAtkDxeSmmCoreBin` and `PchInitSmm`, the same bounded raw-image scan found no literal PCD protocol GUID. These modules remain DEPEX-only candidates under this audit, not confirmed PCD consumers.
+
+### Target-token result
+
+The three confirmed SMM PCD consumers (`NbSmi`, `SleepSmi`, `SaLateInitSmm`) are getter-only in the reviewed code:
+- `NbSmi` / `SleepSmi`: `GetBoolEx(A1AFF049-FDEB-442A-B320-13AB4CB72BBC, 0x01100000)`.
+- `SaLateInitSmm`: `Get64Ex(GUID-at-0x6100, 0x200002)`.
+
+No confirmed SMM `Set*Ex` or `CallbackOnSet` writer for target `{D34D3234-38BA-428B-9ACD-84E830A80785, 0x50000002}` has been found. The token-space GUID at `SaLateInitSmm:0x6100` remains unknown; the target token and target GUID literal were not found in that disassembly. Static results do not prove execution on a particular boot and do not exclude dynamic GUID construction, indirect external writers, or unreviewed SMM images.

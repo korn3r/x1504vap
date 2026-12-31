@@ -98,6 +98,47 @@ PI-PCD forwarding adapter.
 ## Target PEI Core binary audit (2026-12-31)
 
 ### FV_FSP_M PeiCore
+### FV_BB1 PeiCore: second core image independently audited
+
+The distinct FV_BB1 PeiCore was then checked rather than assumed equivalent:
+
+- Source: `17 -- FV_BB1_BACKUP.dump/.../2 PeiCore/0 TE image section/body.bin`
+  (the current FV_BB1 representation has the same body hash).
+- TE SHA-256:
+  `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea`
+- Image base: `0xFFFC0214`
+- `.data` VA: `0xFFFC5BF4`
+- PEI Services table at `0xFFFC5D54` (data-section offset `0x160`), header
+  signature `PEI SERV`, revision `0x0046`, header size `0x88`.
+- Service pointers decoded from the table:
+  - InstallPpi: `0xFFFC36B3`
+  - ReInstallPpi: `0xFFFC36C4`
+  - LocatePpi: `0xFFFC372C`
+  - NotifyPpi: `0xFFFC38B9`
+- Archived disassembly:
+  `FW_DUMP/objdump-archive/objects/512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea/disassembly.asm`
+
+The corresponding routines independently reproduce the same database semantics:
+
+- InstallPpi wrapper `0xFFFC36B3` calls `0xFFFC3614`. At
+  `0xFFFC3666–0xFFFC3670`, it stores the descriptor pointer at
+  `array[CurrentCount]` and increments CurrentCount. No same-GUID replacement
+  search occurs before this append.
+- LocatePpi `0xFFFC372C` starts with index zero, scans the descriptor pointer
+  array in ascending index order, compares the four GUID DWORDs, and decrements
+  the requested Instance only on a GUID match. Instance zero returns the first
+  installed match.
+- ReInstallPpi wrapper `0xFFFC36C4` calls `0xFFFC37B2`; that routine searches
+  the existing descriptor arrays and replaces the descriptor pointer at the
+  matched index. It does not append a new PPI-list entry.
+
+**Confirmed in both extracted PEI Core candidates:** FV_FSP_M and FV_BB1 use
+append-on-InstallPpi, first-match Instance-0 LocatePpi, and in-place
+ReInstallPpi replacement. The remaining uncertainty is no longer the
+duplicate-instance algorithm; it is which PEI Core entrypoint / boot integration
+path is active for this particular FSP-S dispatch sequence and the actual
+runtime branch/install order.
+
 
 The exact PEI Core image already archived for the FSP-M volume was inspected:
 

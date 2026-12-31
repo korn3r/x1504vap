@@ -813,3 +813,17 @@ Therefore **none of these inventory hits is a confirmed x64 DXE caller** of the 
 The broad indirect-call inventory has not yielded a DXE setter or callback writer for the target token. The remaining useful static search is a targeted audit of x64 DXE images that acquire `gEfiPcdProtocolGuid` or `gPcdProtocolGuid`, including direct data GUIDs, stack-built GUIDs, and wrappers around `LocateProtocol`. Existing confirmed consumers include `AdvancedAcpiDxe` and `PlatformInitAdvancedDxe` for native `PCD_PROTOCOL`; the separately identified AMI PE32+ caller uses `EFI_PCD_PROTOCOL.Get8Ex` for the target token. Their PCD calls should be traced individually rather than inferred from the generic slot counts.
 
 **Evidence boundary:** this is a complete architecture check of the distinct object hashes emitted for the specified slot offsets in the saved scanner output. It does not cover indirect calls missed by that scanner, other untracked images, dynamically resolved function pointers, or runtime-generated interfaces/arguments.
+
+
+## DXE dependency false-positive check: AsusAppDxeSmm (2026-12-31)
+
+The `AsusAppDxeSmm` PE32+ image has a DXE dependency expression containing `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (`gEfiPcdProtocolGuid`). This makes it a PCD-protocol dependency candidate, but the code was checked before treating it as a consumer.
+
+- Image SHA-256: `c18f295a8b30268f3a5782eebae5934c7c097dcbb77bb4b0d80f9420d1e40903`; size `9504` bytes.
+- Disassembly: `FW_DUMP/asus-smm-analysis-archive/disassembly/AsusAppDxeSmm-objdump.txt`.
+- At `0x416–0x421`, the entry routine reads `[SystemTable+0x60]` and stores it in global `0x2300`. Under the EFI System Table layout, this is the `EFI_BOOT_SERVICES *` pointer.
+- Calls through global `0x2300` at offsets `+0x40` and `+0xA8` therefore target Boot Services `AllocatePool` and `RegisterProtocolNotify`, respectively, not PCD protocol methods.
+- The other relevant global `0x2308` is loaded from `[SystemTable+0x58]`, consistent with `EFI_RUNTIME_SERVICES *`.
+- No call through a located PCD interface was established in this image. The PCD GUID in its DEPEX is a dispatch dependency only; it is not evidence that the image invokes PCD Get/Set/Callback methods.
+
+**Classification:** PCD DEPEX dependency confirmed; PCD protocol consumption not established. Exclude this image from the current setter/callback candidate list unless a separate interface acquisition is found.

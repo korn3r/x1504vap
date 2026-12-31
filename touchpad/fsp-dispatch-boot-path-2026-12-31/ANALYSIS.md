@@ -851,7 +851,7 @@ https://www.intel.com/content/dam/develop/external/us/en/documents/a-tour-beyond
 
 ### 4. Important correction to the preceding section
 
-The FspInit helper at .text offset `0xE80` is a section/GUID lookup routine: it iterates firmware-volume sections and compares the 16-byte GUID at section payload offset +8 against the requested GUID using helper `0xF1E`. Its use of the name/offset `+0x08` is unrelated to the FSPD field. Do not treat that section scan as the producer of FSPD +0x08.
+The FspInit helper at .text offset `0xE80` is a GUID-HOB lookup routine: it obtains the HOB list through PEI Services `GetHobList`, iterates GUID Extension HOBs, and compares each 16-byte HOB GUID against the requested GUID using helper `0xF1E`. It does not iterate firmware-volume sections. Its use of the name/offset `+0x08` is unrelated to the FSPD field. Do not treat that HOB lookup as the producer of FSPD +0x08.
 
 
 ## Follow-up: exact source of FSPD +0x08 is the saved bootloader stack pointer (2026-12-31)
@@ -1037,7 +1037,7 @@ The code at `.text+0xE80–0xEB9`:
 - `0xF1E–0xF41`: compares all four DWORDs of the GUID and returns a Boolean match.
 - On a match, `0xEAE–0xEB5` returns the matching HOB pointer.
 
-The callsite at `.text+0x3FDA–0x3FDF` loads GUID data at `0x4920` and calls `0xE80`. The GUID bytes at that location were previously identified in the BIOSGuard candidate audit as `455702CE-...`; this callsite is a GUID-HOB lookup, not evidence of a PPI lookup or a context-switch callback.
+The callsite at `.text+0x3FDA–0x3FDF` loads GUID data at `0x4920` and calls `0xE80`. The GUID is `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`; this callsite is a GUID-HOB lookup, not evidence of a PPI lookup or a context-switch callback.
 
 **Confirmed:** `0xE34` obtains the PEI HOB list through `GetHobList`; `0xE80` searches that list for a GUID Extension HOB matching its GUID argument.
 

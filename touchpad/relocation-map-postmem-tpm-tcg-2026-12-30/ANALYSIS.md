@@ -1893,3 +1893,56 @@ The C6AA protocol GUID is present in several PE images, but the reviewed Install
 - These checks are scoped to the listed images and statically recognizable direct calls. They do not exclude an indirect wrapper, dynamic GUID construction, or a provider in another image.
 
 Current status remains: C6AA protocol consumers are confirmed; its publisher is Unknown.
+
+## Correction: SiInitPreMemFsp schema-list HOB fallback argument order (2026-12-31)
+
+This section explicitly withdraws the previous claim that the fallback call to 0xFFB55D25 reverses its arguments. Re-reading the instruction sequence shows the order is correct.
+
+### Correct call-site stack order
+
+At 0xFFB55CFA-0xFFB55D07:
+
+    lea eax,[ebp-0x14]   ; local copy of target GUID
+    push eax             ; third argument: GUID pointer
+    lea eax,[ebp-0x4]    ; local HOB output-pointer slot
+    push 0xBC            ; second argument: HOB length
+    push eax             ; first argument: output-pointer slot
+    call 0xFFB55D25
+
+Under IA-32 cdecl, 0xFFB55D25 receives:
+- arg1 = address of local HOB output-pointer slot;
+- arg2 = 0xBC;
+- arg3 = address of local GUID copy.
+
+This matches its implementation:
+- arg1 is loaded into ESI and later dereferenced as the HOB output-pointer slot;
+- arg2 is loaded into EDI and forwarded as the CreateHob length;
+- arg3 is copied as the GUID into HOB+0x08.
+
+At 0xFFB55D2F-0xFFB55D33 it calls 0xFFB4885F with CreateHob arguments (HobType=4, HobLength=0xBC, HobOut=arg1). The wrapper at 0xFFB4885F forwards these to PEI Services slot +0x34. This is the standard EFI_PEI_SERVICES.CreateHob argument order.
+
+The other callers corroborate the same cdecl order:
+- 0xFFB5698A-0xFFB56991: push GUID, push dynamic length, push output-pointer slot.
+- 0xFFB569AF-0xFFB569C1: push GUID, push 0xAC, push output-pointer slot.
+
+### Correct conclusion
+
+- If the target GUID HOB is already present, 0xFFB55CCA returns its pointer through the caller's output slot.
+- If absent, it conditionally creates a GUID Extension HOB (type 4), total length 0xBC, copies GUID 3047C2AC-5E8E-4C55-A1CB-EAAD0A88861B into HOB+0x08, and zeroes the payload beginning at HOB+0x18.
+- The previous claim of an ABI mismatch and an implausible CreateHob call is withdrawn.
+- Static code proves the conditional creation path is well-formed. It does not prove that the branch is taken or that CreateHob succeeds on a particular boot.
+
+### Payload capacity implied by the length
+
+The BdatAccessHandler consumer reads a WORD schema count at HOB+0x18 and begins its GUID array at HOB+0x1C. For total HOB length 0xBC:
+- payload length = 0xBC - 0x18 = 0xA4;
+- 4 bytes precede the GUID array (count plus remaining header/reserved bytes);
+- GUID array capacity = (0xA4 - 4) / 16 = 10 entries.
+
+Thus the 0xBC allocation is exactly large enough for a count/header plus ten 16-byte schema GUIDs. The HOB is initialized to zero, so its schema count is initially zero until some later producer/filler writes the count and GUID array.
+
+### Remaining producer/filler question
+
+The only static executable reference to the schema-list GUID in SiInitPreMemFsp is the lookup/create helper 0xFFB55CCA. Its caller 0xFFB56721 passes a local output-pointer slot at stack offset [ESP+0x242D8]; within the reviewed function body, that slot is not read again after the helper returns. The created HOB is therefore made globally available in the PEI HOB list for another component or later routine to populate. The writer of the count and GUID array remains unidentified.
+
+The subsequent indirect call at 0xFFB56A40 receives a 0xDD00-byte buffer and a pointer, but current disassembly evidence does not establish that it writes the schema-list HOB. Do not attribute HOB population to that call without tracing its target and dataflow.

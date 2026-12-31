@@ -2867,3 +2867,28 @@ The following FV_MAIN_WRAPPER PE images reference the same GUID in executable co
 - The token's symbolic PCD name remains unavailable because PcdNameTableOffset is zero.
 - The runtime value may differ from raw default `0x42` if a setter or initialization path changes it before the reader executes.
 - The FFS GUID of the Get8Ex reader has not been assigned a symbolic module name; keep it identified by FFS GUID and image SHA.
+
+
+### Follow-up audit of EFI_PCD_PROTOCOL GUID hits (2026-12-31)
+
+User-provided recursive scan output was reviewed from `touchpad/cmd-output.txt`. The scan finds the raw EFI_PCD_PROTOCOL GUID in nested FV/container copies, executable images, and many DXE dependency sections. A raw GUID hit in a dependency section is a dependency declaration, not evidence that the image calls a PCD method. Repeated container hits are not independent module references.
+
+#### SaInitDxe image review
+- Image SHA-256: `d185d592580b55a6d31f5a2643ab1d21520dde8d6c91184673c12c28099e272d`.
+- Its disassembly contains indirect calls at `[rax+0x40]` (RVA `0x785`) and `[r14+0x40]` (e.g. `0x34D7`, `0x3516`). Neither is established as EFI_PCD_PROTOCOL.Set8Ex:
+  - The global pointer at `0x18250` is initialized from `[SystemTable+0x60]` in the image entry path at `0x398-0x3AD`; for EFI_SYSTEM_TABLE this is the Boot Services table. Therefore the call through `[rax+0x40]` at `0x785` is a Boot Services method call, not a PCD protocol method.
+  - The `r14` base used by calls at `0x34D7`/`0x3516` is loaded from a stack argument in routine `0x5F0`. The reviewed call path does not establish that this argument is an EFI_PCD_PROTOCOL interface. Its method calls at offsets `+0x38`, `+0x48`, and `+0x40` therefore remain an unidentified service/interface and must not be classified as GetSizeEx/Set16Ex/Set8Ex.
+  - Although the PCD protocol GUID occurs in this image's raw scan, no code xref from the reviewed routines ties it to the `r14` interface.
+- Other calls through the global Boot Services table include LocateProtocol at `0x479` and `0x494` (slot `+0x140`); these calls do not establish PCD setters.
+
+#### FSP-S DXE image spot checks
+- `SaInitDxeFsp` PE32 image SHA-256: `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7`.
+- `PchInitDxeFsp` PE32 image SHA-256: `f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817`.
+- `HeciInitDxeFsp` PE32 image SHA-256: `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0`.
+- The reviewed call sites in these images include indirect calls at `+0x08` and other offsets, but the inspected excerpts do not establish a Set8Ex call with the AMI token-space GUID and token `0x50000002`. Do not classify these generic method offsets as target writers without tracing the interface pointer and all arguments.
+
+#### Updated status
+- The recursive GUID scan is a candidate-discovery pass, not a setter inventory.
+- One confirmed direct reader remains: the PE32+ image with FFS GUID `8886FB0F-40A1-488E-B1AE-19A8945C1DAC`, SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4`, calling EFI_PCD_PROTOCOL.Get8Ex for token `0x50000002`.
+- No confirmed writer for `{D34D3234-38BA-428B-9ACD-84E830A80785}, 0x50000002` has been found in this follow-up.
+- Unknown: whether another image uses a wrapper, dynamically constructed GUID, or generic PCD setter path to modify this token at runtime.

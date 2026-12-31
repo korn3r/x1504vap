@@ -304,3 +304,7 @@ For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
 4. If runtime PEI logs or a PPI database dump can be obtained, record the
    actual installation order and interface pointers.
 
+
+## FSP boot-path follow-up
+
+The FSP-S firmware volume is exposed to the active PEI environment by `FspsWrapperPeim`, which constructs and installs `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` for the FSP-S FV. The FSP-M volume contains a PEI Core image, while FV_BB1 contains a distinct alternate Core candidate. Both candidate Core binaries implement the same PPI insertion-order semantics. The active Core and SEC handoff remain unknown. See [FSP dispatch boot-path reconstruction](../fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md).

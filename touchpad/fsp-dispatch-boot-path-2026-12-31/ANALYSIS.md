@@ -3146,3 +3146,26 @@ At RVA `0x382), CpuPei calls PEI Services CreateHob slot `+0x34` with HOB type `
 - **Confirmed:** CpuPei creates a type-4 GUID HOB with GUID `2E547CB5-40F8-4F3E-8AF4-1952AAD55A0C`; it is not D178.
 - **Not found in these paths:** any construction or copy of `D178F11D-8716-418E-A131-967D2AC42833`.
 - **Scope:** this expands the direct CreateHob inventory. It is not a complete proof that every FSP-S/BB PEIM path is excluded; indirect helper paths and externally supplied HOBs remain possible.
+
+
+## PchInitFspTgl: additional conditional GUID-HOB creation candidate (2026-12-31)
+
+Image:
+- PE32 SHA-256: `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6`.
+- Source: `11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/9 PchInitFspTgl/1 Compressed section/0 PE32 image section/body.bin`.
+- Disassembly blob SHA at this check: `5708bf187d715966c71a433a77469914b585e270`.
+
+Observed path:
+- At RVA `0x9E1`, code loads GUID pointer `0xFE0) into ECX and calls helper `0xB59`, which walks type-4 HOBs and compares their GUID fields against the supplied key.
+- If the lookup returns zero, caller branches to helper `0xBCC` at RVA `0x9EF`.
+- `0xBCC` requests a type-4 HOB with total length `0x40` through CreateHob wrapper `0xB93`; that wrapper calls PEI Services slot `+0x34`.
+- GUID bytes at lookup source RVA `0xFE0` are `FF 97 05 EA 58 88 CA 41 BB C1 FE 18 FC D2 8E 22`, decoding to `EA0597FF-8858-41CA-BBC1-FE18FCD28E22`, not D178.
+
+Evidence boundary:
+- **Confirmed:** PchInitFspTgl has a conditional type-4 CreateHob path following a lookup for GUID `EA0597FF-8858-41CA-BBC1-FE18FCD28E22`.
+- **Not confirmed:** the exact GUID/payload copy source inside the fallback helper. Its register/stack data flow is not yet resolved sufficiently to claim that the created HOB is necessarily named with the lookup GUID.
+- **Not found:** a D178 literal in this image or a direct D178 argument at the observed callsite.
+- This candidate is not classified as a D178 producer or definitively excluded as a dynamic producer.
+
+### Additional negative check
+- Full disassemblies of `FspEndOfPei2Peim` (SHA `60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313`) and `FspNotifyPhasePeim` (SHA `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb`) contain no direct `call DWORD PTR [reg+0x34]` CreateHob pattern. This is a bounded direct-call check only; it does not exclude calls through local wrappers or indirect interfaces.

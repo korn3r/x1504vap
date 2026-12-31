@@ -2171,3 +2171,16 @@ These four GUIDs are distinct from `gEfiMemorySchemaGuid` (`CE3F6794-4883-492C-8
 - **Unknown:** the producer/initializer of `[EDI+0x20D0C]` and the origin of the ten entry pointers at `[EDI+0x20D14 + index*8]`. In the reviewed disassembly, these fields are read here but their stores were not located.
 - **Unknown:** whether the separate `gEfiMemorySchemaGuid` HOB at `0xFFBCE4C0` is consumed by another path or related semantically to any of these four schema HOBs. No equality or membership relation is established.
 - The raw scan's `MrcHealthDataInit` hit is for `gSiMemoryPlatformDataGuid`, not `gEfiMemorySchemaGuid`. `SiInitFsp` also references `gSiMemoryPlatformDataGuid` as a HOB lookup; these hits do not establish that either module populates the schema-list HOB.
+
+
+### Function-pointer registration lead
+
+A raw scan of the main TE image for the little-endian pointer to routine `0xFFBBEFE8` found one occurrence, at TE file offset `0x989F8`. The surrounding 16-byte record begins at `0x989F0`:
+
+```
+00 00 01 0f 01 00 00 ff e8 ef bb ff 69 dd 61 00
+```
+
+The pointer is therefore present in a static data record, not only as an unreferenced disassembly region. The record's schema/consumer and the code that dispatches it have not yet been identified; this is a lead for tracing how the routine is scheduled. No direct code call to `0xFFBBEFE8` was found in the disassembly text.
+
+Correction to the initial interpretation of the latest raw scan: `MrcHealthDataInit` and `SiInitFsp` contain hits for `gSiMemoryPlatformDataGuid` (`6210D62F-418D-4999-A245-22100A5DEA44`), not for `gEfiMemorySchemaGuid`. The `gEfiMemorySchemaGuid` hit in the main FSP-M area is the `SiInitPreMemFsp` image and its enclosing/duplicate containers. `SiInitFsp` uses helper `0xAE7A` to look up `gSiMemoryPlatformDataGuid`; this is a HOB consumer path, not evidence that it writes the schema-list HOB.

@@ -80,3 +80,14 @@ Date: 2026-12-31
 - No direct callsites were found by searching for direct CALL/JMP references to the table method RVAs. This is expected for an interface called indirectly and is not evidence of non-use.
 - Do not infer method names from the FspInit proxy table or from PI PCD signatures.
 - Next: inspect the remainder of `0x4904` (from `0x4A80` through its return), reconstruct actual indirect callsites in `SiInitPreMemFsp` and other consumers, and map each call's register/stack arguments to these eight entries.
+
+## Follow-up: method 0x4904 tail and slot +0x14 (2026-12-31)
+
+Additional user-supplied disassembly from CpuMpPei RVA 0x4A80–0x4B4F:
+
+- The tail of helper 0x4904 restores the interrupt-enable state saved earlier: it executes STI when the saved byte at [ESP+0x20] is nonzero, otherwise CLI.
+- If the flag at [ESP+0x24] is nonzero, it reads MSR 0x320 through helper 0x24B6, clears bit 0x10000, and writes the modified value through helper 0x24EE.
+- It returns status 0 after restoring the saved interrupt state. This confirms an interrupt-state-sensitive operation with conditional MSR 0x320 update; the operation's higher-level purpose remains unknown.
+- Slot +0x14 (entry 0x2096) calls helper 0x4AC7. The helper validates context/generation, rejects the current index ([context+0x0C]), and checks the index against [context+8]. When mode byte DL is zero it calls 0x32B3 on the selected 0x90-stride record with value 4; otherwise it calls 0x41B6 with the index. If the optional pointer argument is non-NULL, it reads bit 2 of the pointed-to DWORD and writes that bit to selected record byte +0x10. It returns success after these operations.
+- The objdump search for direct references to the interface table methods did not locate direct CALL/JMP sites. This remains expected for indirect interface calls.
+

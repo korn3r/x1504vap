@@ -1382,3 +1382,15 @@ This is consistent with the `AdvancedAcpiDxe` MCFG branch: the code sets the fir
 - Identity and semantics of the interface resolved into global `0xD228`; it supplies the flag tested at `[interface+0x18] & 2`.
 - Runtime PCD length and whether the `0xE0` clamp was used on the captured boot.
 - Whether the optional second allocation is enabled under another firmware configuration or boot.
+
+
+
+## 5CB9 proxy versus the standard PI PCD PPI (2026-12-31)
+
+A provider-side audit now confirms that the FspInit 5CB9 proxy does not forward standard PI PCD arguments correctly. The detailed trace, including FSP-M PcdPeim descriptor `0xFFB37EE8`, interface table `0xFFB37E70`, method addresses, and FspInit argument shift, is recorded in [455702CE-HOB-PRODUCER-2026-12-31.md](455702CE-HOB-PRODUCER-2026-12-31.md#critical-correction-5cb9-proxy-forwards-the-pcd-interface-pointer-as-a-method-argument-2026-12-31).
+
+Summary:
+- FspInit resolves `EFI_PEI_PCD_PPI_GUID` and stores the returned interface at `0x4C00`.
+- Audited PcdPeim PI PCD providers implement Get16Ex/GetPtrEx/GetSizeEx with exactly two arguments: token-space GUID and token number; SetSku takes one SKU ID. They do not take a `This` argument.
+- FspInit's proxy wrappers push the underlying PCD interface pointer as the first argument to those methods. For the observed `0xFFB52489` call, Get16Ex therefore receives the PCD interface pointer as Guid and `0xFFB5242D` as TokenNumber.
+- This is a confirmed static argument shift for the inspected providers. Which PPI instance is returned and whether these call paths execute on a particular boot remain unknown.

@@ -1004,3 +1004,56 @@ Later, the FSP-S, FspInit and FspsWrapperPeim helpers exchange the current stack
 - FspsWrapperPeim: `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`, especially `0x3D6–0x3F5` and `0xA28–0xA38`.
 - Intel reference implementation: `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm`, which explicitly preserves the BootLoader stack as a separate `SecStartup` argument and conditionally switches to the FSP temporary stack: https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm
 - Intel architecture overview describes `CoreStack` as the context stack used for SetJump/LongJump-like transitions between FSP's internal stack and the original API caller stack: https://www.intel.com/content/dam/develop/external/us/en/documents/a-tour-beyond-bios-creating-the-intel-firmware-support-package-version-1-1-with-the-efi-developer-kit-ii-820238.pdf
+
+
+## Follow-up: identify the FspInit IDTR-adjacent interface call (2026-12-31)
+
+The indirect call in the FspInit helper at `.text+0xE34–0xE5E` is now identified from the PI x86 PEI Services retrieval convention and the subsequent HOB-list traversal.
+
+### 1. The pointer at IDTR.BaseAddress - 4 is EFI_PEI_SERVICES **
+
+In `FW_DUMP/FSP/FspInit.text.asm`:
+
+- `0xE3A–0xE43`: allocate a local six-byte IDTR descriptor and execute SIDT.
+- `0xE46`: load the 32-bit IDTR BaseAddress from the descriptor at `[EBP-0x0E]`.
+- `0xE4D`: load the DWORD at `[IDTR.BaseAddress-4]`.
+- `0xE51–0xE53`: dereference the resulting pointer to obtain the service-table vtable and call slot `+0x30`.
+- The call arguments are the PEI Services pointer and the address of a local output pointer at `[EBP-0x08]`.
+- `0xE56`: return the pointer written into that output slot.
+
+PI Specification x86 PEI Services Table Retrieval explicitly defines the four bytes immediately preceding the IDT as the storage for `EFI_PEI_SERVICES **`; its example uses the same SIDT / IDTR.BaseAddress / `[BaseAddress-4]` sequence. PI Specification's `GetHobList()` prototype takes `EFI_PEI_SERVICES **` and an output `VOID **`. The PEI Services table places `GetHobList` at byte offset `0x30` on IA32 (24-byte table header plus six 4-byte service entries before it).
+
+**Confirmed:** the object loaded from `[IDTR.BaseAddress-4]` is the PEI Services table pointer, and the indirect call at vtable offset `+0x30` is `EFI_PEI_SERVICES.GetHobList()`. This is a standard PEI service lookup, not an unidentified FSP context-switch interface.
+
+### 2. Caller 0xE80 consumes the returned HOB list
+
+The code at `.text+0xE80–0xEB9`:
+
+- `0xE88`: preserves the requested GUID in EDI.
+- `0xE8A`: calls `0xE34`, obtaining the HOB-list pointer in EAX.
+- `0xE8F–0xE91`: starts traversal from that returned HOB-list pointer.
+- `0xE5F–0xE7F`: advances through HOB records using the 16-bit HOB length at offset `+2), stops at type `0xFFFF`, and selects HOB type `0x0004` (GUID Extension HOB).
+- `0xE93–0xE9D`: compares the requested GUID against the 16-byte GUID at HOB offset `+8` using helper `0xF1E`.
+- `0xF1E–0xF41`: compares all four DWORDs of the GUID and returns a Boolean match.
+- On a match, `0xEAE–0xEB5` returns the matching HOB pointer.
+
+The callsite at `.text+0x3FDA–0x3FDF` loads GUID data at `0x4920` and calls `0xE80`. The GUID bytes at that location were previously identified in the BIOSGuard candidate audit as `455702CE-...`; this callsite is a GUID-HOB lookup, not evidence of a PPI lookup or a context-switch callback.
+
+**Confirmed:** `0xE34` obtains the PEI HOB list through `GetHobList`; `0xE80` searches that list for a GUID Extension HOB matching its GUID argument.
+
+### 3. Correction to the previous CoreStack discussion
+
+The earlier description that the `.text+0xE34` call was an unidentified interface potentially associated with context switching was incorrect. Its vtable slot and calling convention identify it as PEI Services `GetHobList`.
+
+This does not change the separate identification of `.text+0xE23–0xE33` as the FSPD `+0x08` pointer-exchange helper. It does mean that the nearby `.text+0xE34` wrapper and `.text+0xE80` caller must not be used as evidence for who initiates a CoreStack transition.
+
+### Evidence classification
+
+- **Confirmed (static disassembly + PI specification):** IDTR.BaseAddress-4 yields the PEI Services table pointer; vtable slot `+0x30` is `GetHobList`.
+- **Confirmed (static disassembly):** `0xE80` walks HOB headers and compares GUID Extension HOB GUIDs; callsite `0x3FDA` supplies the GUID at `0x4920`.
+- **Not established:** the runtime contents of the HOB list at this callsite, whether the GUID HOB is found on a particular boot, or any relationship between this HOB lookup and CoreStack context switching.
+
+References:
+- PI Specification 1.8A, §I-9.4.1 (x86 PEI Services Table Retrieval): https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf
+- PI Specification 1.8A, §I-8.4.1 (`GetHobList()`): https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf
+- FspInit disassembly: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0xE34–0xE5E`, `.text+0xE5F–0xE7F`, `.text+0xE80–0xEB9`, `.text+0xF1E–0xF41`, and `.text+0x3FDA–0x3FDF`.

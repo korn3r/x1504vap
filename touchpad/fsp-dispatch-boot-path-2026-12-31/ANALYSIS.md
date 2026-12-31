@@ -1902,3 +1902,37 @@ Both BB1 volumes contain the same RomLayoutPei image:
 ### Remaining boot-path question
 
 The static BB1 PEI Core entrypoint is now confirmed as `0xFFFC05D1`. The two FSP-M entrypoints remain `0xFFB30F35` and `0xFF7E2F35`. No SEC/bootblock callsite selecting among these three entrypoints has been identified by this follow-up.
+
+
+## Follow-up: RomLayoutPei locates Permanent Memory Installed PPI (2026-12-31)
+
+The BB1 `RomLayoutPei` TE image was inspected directly from the repository archive:
+- SHA-256: `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`.
+- Disassembly blob SHA: `fcdf7b983e942c7862e7782c10e97379b62a0b29`.
+- Entry VA: `0xFFFCD3FC`.
+
+At `0xFFFCD41D–0xFFFCD423`, the code pushes GUID pointer `0xFFFD33BC`, the PEI file handle, two zero arguments, and an output pointer, then calls the PEI Services interface slot `[eax+0x20]` (LocatePpi).
+
+The GUID bytes at `.data` VA `0xFFFD33BC` are:
+`3D 64 94 F8 49 C4 D1 42 8E A8 85 BD D8 C6 5B DE`,
+which decode as `F894643D-C449-42D1-8EA8-85BDD8C65BDE` (`EFI_PEI_PERMANENT_MEMORY_INSTALLED_PPI`).
+
+If LocatePpi succeeds, the code calls `0xFFFC DDFC` (actual address `0xFFFCDDFC`) with a global callback/context pointer. The subsequent path walks memory-related structures and ROM-layout data; the helper at `0xFFFCDDFC` itself iterates registered callbacks. The protocol lookup therefore concerns the permanent-memory-installed phase, not SEC's initial choice of PEI Core.
+
+**Confirmed (static):** RomLayoutPei has a LocatePpi call for `EFI_PEI_PERMANENT_MEMORY_INSTALLED_PPI` at `0xFFFCD423`.
+
+**Inferred (strong):** this RomLayoutPei path is concerned with post-permanent-memory processing. It cannot by itself establish which PEI Core SEC initially entered.
+
+## Follow-up: BB1 PEI Core entry wrapper and return-to-deadloop path
+
+BB1 PEI Core metadata and disassembly show:
+- Entry `0xFFFC05D1` calls `0xFFFC06B0` with its two incoming arguments and a third argument set to zero.
+- On return from `0xFFFC06B0`, entry calls `0xFFFC4273`.
+- `0xFFFC4273` is a tight `pause` loop (`0xFFFC427E–0xFFFC4283`) and does not return under the observed instruction path.
+- Other calls to `0xFFFC4273` occur on error/terminal paths inside the core, including `0xFFFC0980`, `0xFFFC0B7E`, and `0xFFFC0BBA`.
+
+The FSP-M primary PEI Core has the same entry-wrapper pattern at `0xFFB30F35`: it calls its internal initializer `0xFFB30FF0`, then calls `0xFFB34BA7`. This is a structural similarity between the BFV and FSP-M PEI Core images, not evidence that either is selected at runtime.
+
+**Confirmed (static):** the BB1 PEI Core entry wrapper delegates to an internal initializer and then enters its terminal loop if that initializer returns. The FSP-M PEI Core uses an analogous wrapper.
+
+**Unknown:** the exact SEC caller and handoff arguments remain unidentified. No SEC/bootblock callsite to `0xFFFC05D1`, `0xFFB30F35`, or `0xFF7E2F35` has been established.

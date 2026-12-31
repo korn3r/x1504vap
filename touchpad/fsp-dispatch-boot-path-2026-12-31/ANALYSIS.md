@@ -3058,3 +3058,31 @@ Image: TE SHA-256 `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3
 - **Confirmed:** the `FspsWrapperPeim` BuildGuidHob helper at RVA `0x6D0` calls its CreateHob thunk at `0x696`; the earlier instruction-pattern triage that found no direct call to the thunk did not account for this intermediate helper. This corrects the interpretation of that narrow negative result.
 - **Not established:** neither of these two HOB GUIDs is CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`. The inspected wrapper republishes ROML records; the code shown does not create the D178 HOB.
 - **Next data-flow question:** determine whether an FSP-M/FSP-S PEIM consumes the `00781CA1...` ROML HOB and converts a selected `FV_DATA`/`FV_DATA_BACKUP` record into the D178 microcode-region HOB, or whether the D178 HOB is inherited from an earlier SEC/bootloader HOB list.
+
+## FspsWrapperPeim ROML-HOB consumer: data-flow follow-up (2026-12-31)
+
+Source image:
+- TE SHA-256: `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`.
+- Disassembly: `FW_DUMP/objdump-archive/embedded-images/objects/8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368/disassembly.asm`.
+- Disassembly blob SHA at this check: `395f5db34838d8437034d0483dbeb408f61ecf6e`.
+
+### Original ROML HOB lookup and republishing
+- At RVA `0x853–0x887`, the wrapper calls PEI Services `LocateGuidHob` slot `+0x68) with GUID pointer `0xA60), then obtains the original ROML GUID HOB.
+- GUID bytes at RVA `0xA60): `17 3C 1C C9 74 FC E5 46 BD BE 6F 48 6A 5A 9F 3C` = `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`, matching the HOB GUID installed by FvBb1Pei.
+- It advances the returned HOB header by `0x2C`, validates the `ROML` signature, and reads record count at `+0x0C).
+- At RVA `0x8AC–0x8E6`, it calls PEI Services `CreateHob` through helper `0x6D0), creating a type-4 GUID HOB with GUID pointer `0xA70), payload length `0x10 + count*0x30).
+- GUID bytes at RVA `0xA70): `A1 1C 78 00 E3 5D 5F 40 AB B8 37 9C 3C 07 69 84` = `00781CA1-5DE3-405F-ABB8-379C3C076984`. This is also the nested ROML section GUID in the extracted FV_BB1 file inventory.
+- At RVA `0x8F1–0x952), it copies ROML header fields and the `count` records (stride `0x30)) into the new HOB. This is a republished ROML record list, not a microcode-region descriptor.
+
+### The republished HOB is consumed for FV-range handling
+- Helper `0x960) first searches for the `0xA70` GUID HOB through helper `0x678). If absent, it invokes `0x853) to locate the original `C91C...` HOB and republish it, then retries the `0xA70` lookup.
+- Helper `0x678) obtains the HOB list and scans type-4 GUID HOBs; helper `0x642) compares the 16-byte GUID at HOB `+0x08).
+- The caller at RVA `0x451) obtains FSP-S-related values through PCD tokens `0x1001), `0x11), `0x12), and `0x0E), constructs and installs an FV-info PPI (descriptor GUID pointer `0xAE0), interface fields populated at `0x49D–0x4C5)), then consults the republished ROML HOB.
+- In the HOB path (`0x4EF–0x557)), it compares ROML record address/length fields against an interval derived from the wrapper's FSP-S values, iterates records via `0x98C), and passes the resulting FV address/size to helper `0x7F7). The static code is consistent with filtering/handling FV ranges for the wrapper's FSP-S FV setup.
+- No code in this path writes a GUID HOB with `D178F11D-8716-418E-A131-967D2AC42833`, nor does it construct the CpuMpPei microcode-region base/size pair.
+
+### Evidence boundary
+- **Confirmed:** the wrapper locates the original `C91C...` ROML HOB, republishes its record list under `00781CA1-5DE3-405F-ABB8-379C3C076984`, and subsequently looks up/uses that republished HOB.
+- **Observed:** the use is coupled to FSP-S FV base/size setup and record-range checks; the relevant fields are processed as ROML records, not as the D178 microcode HOB.
+- **Not established:** whether another PEIM consumes the republished ROML HOB and synthesizes D178; whether D178 is supplied by SEC/bootloader; or whether another unexamined path supplies the descriptor dynamically.
+- This wrapper path does not close the D178 producer question. It narrows the ROML HOB's demonstrated role to FV range handling in FspsWrapperPeim.

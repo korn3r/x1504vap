@@ -129,3 +129,16 @@ This is a limited negative result:
 3. Inspect the entry point of that selected image for PPI installation and use of the FC4DD4F2 descriptor.
 4. Trace the source of XMM6 in the Volume Top exception/IDT path.
 5. If a runtime memory capture becomes available, compare the FC4DD4F2 object at A9B114C4 context +0x58 before and after RomDataMigration with the static PD_T payload. The static object has now been fully recovered; runtime pointer identity remains unproven.
+
+
+### Firmware-stored PD_M raw section
+
+The uploaded raw-scan output `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt` identifies an actual FSP-M FV raw section:
+
+- FFS GUID `D5B86AEA-6AF7-40D4-8014-982301BC3D89`.
+- Raw section payload: 2,880 bytes (`0xB40`).
+- SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`.
+- Signature scan: `SIG_ADLU_PD_M offset=0x0`.
+- Same payload hash is listed in primary FV_FSP_M and FV_FSP_M_BACKUP.
+
+This is a firmware-stored ADLU/PD_M default object and a strong candidate for the FSP-M CfgRegion selected by C5BC0719. The FSP_INFO_HEADER raw section is 152 bytes, SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`. Its CfgRegionOffset/CfgRegionSize fields still need to be decoded and compared to the D5B86AEA region before claiming exact range identity.

@@ -2634,3 +2634,20 @@ The common tail at `0xFFC80721–0xFFC8073E` clears MSR `0x8B`, executes CPUID l
 - **Unknown:** which caller reaches each scanner, whether both are exercised on this platform, whether the actual boot reaches either trigger site, and which earlier component (if any) installed `0x6134`.
 - **Scope limitation:** this audit establishes two trigger sites in the inspected primary FSP-T `.text`; backup FSP-T and other firmware images still need a separate all-image trigger-site audit before claiming a firmware-wide exhaustive count.
 
+
+### Backup FSP-T cross-check
+
+Inspected the corresponding tracked disassembly `FW_DUMP/fv-fsp-t-analysis/disasm/backup-text.asm`.
+
+The two primary trigger instructions have matching backup counterparts at the expected `0x0034E000` relocation delta:
+
+| Primary trigger | Backup trigger |
+|---:|---:|
+| `0xFFC803A0` | `0xFF9323A0` |
+| `0xFFC8071F` | `0xFF93271F` |
+
+The surrounding instructions, including the initial `MSR 0x8B` revision guard, candidate scan, and post-trigger handling, match after applying the image-base delta. This is consistent with the previously established relocation-normalized equivalence of the primary and backup FSP-T `.text`, `.data`, and `.reloc` sections.
+
+**Confirmed (static):** both known microcode-trigger paths are present in both primary and backup FSP-T at corresponding relocated addresses. The backup image does not show a different microcode-update algorithm in these regions.
+
+**Scope:** the audit identifies these two trigger paths in the corresponding FSP-T disassemblies. It does not yet claim a firmware-wide exhaustive inventory of all `WRMSR` operations to MSR `0x79` across every firmware image.

@@ -2033,3 +2033,51 @@ The private PPI GUID at SiInitPreMemFsp data VA 0xFFBCE230 is 824D5A3A-AF92-4C0C
 - Confirmed: FspInitPreMem statically publishes PPI 824D5A3A... with a 0x10-byte interface object containing two pointers.
 - Confirmed: SiInitPreMemFsp locates that PPI and uses its first pointer as a context/data pointer.
 - Unknown: semantic names of the PPI and pointed-to structures; whether either pointer leads to the FSP/MRC routine that populates the schema-list HOB; runtime execution/success.
+
+## Follow-up: backing object of FspInitPreMem's private 824D5A3A PPI (2026-12-31)
+
+### Global context pointer and copied buffer
+
+In FspInitPreMem (TE SHA-256 ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830):
+
+- Global pointer slot is absolute address 0xFED00148.
+- At 0xFFBD6E6C, code reads a descriptor pointer from [0xFED00148+0x68], then reads a byte size from [descriptor+0x28].
+- It rounds this size to pages, allocates a new region through helper 0xFFBD7606, then copies exactly [descriptor+0x28] bytes from the old pointer [0xFED00148+0x5C] to the new region using 0xFFBD750B.
+- At 0xFFBD6EAF, the new region pointer is stored back to [0xFED00148+0x5C].
+- At 0xFFBD70EA, FspInitPreMem loads EDI = [0xFED00148+0x5C]. It uses this copied object to construct the 824D5A3A PPI:
+  - interface byte +0 = 1;
+  - interface DWORD +4 = [EDI+0x24];
+  - interface DWORD +8 = [EDI+0x30].
+- Thus the two pointers published through the private PPI are fields from a copied buffer referenced by the FSP global-data slot. This establishes their immediate backing object, but not the semantic type of the buffer or the pointed-to regions.
+- This PPI is not shown as a callback/vtable: its visible 0x10-byte interface contains a flag and two data pointers.
+
+### Important distinction: another C133-like variable-record collection
+
+FspInitPreMem helper 0xFFBD7819 is a variable-record lookup routine:
+- container pointer in ECX;
+- 16-byte key pointer in EDX;
+- count WORD at container+0x1E;
+- first record at container+0x24;
+- record length WORD at record+0x02;
+- key compared at record+0x08;
+- matching record pointer returned through the caller's output slot.
+
+This layout resembles the C133 container in SiInitPreMemFsp, but it is a separate implementation in a separate PEIM. Do not equate the two container instances or their record sets without proving the pointer passed to 0xFFBD7819 is the C133 PPI object.
+
+FspInitPreMem routine 0xFFBD89EB repeatedly calls 0xFFBD7819 using static keys at:
+0xFFBDC3D8, 0xFFBDC628, 0xFFBDC398, 0xFFBDC478, 0xFFBDC4C8, 0xFFBDC5D8, 0xFFBDC588, 0xFFBDC4A8, 0xFFBDC368, 0xFFBDC678, 0xFFBDC4F8, 0xFFBDC5C8, 0xFFBDC338, 0xFFBDC4E8, and 0xFFBDC528.
+It then accesses data in returned records and copies the first 0x4000 bytes from one returned record's pointer at +0xEC. The routine is a consumer of a keyed variable-record collection, but no direct write to the gMrcSchemaListHobGuid HOB has been identified here.
+
+### Relationship to BDAT remains unresolved
+
+- Confirmed: FspInitPreMem publishes PPI 824D5A3A... with pointers into a copied FSP-global-data buffer.
+- Confirmed: SiInitPreMemFsp locates this PPI and uses its first pointer as a context/data pointer.
+- Observed: both modules contain variable-record container logic with count at +0x1E, first record at +0x24, record key at +0x08, and variable record sizes.
+- Unknown: whether the private PPI's first/second pointer or any record returned by 0xFFBD7819 leads to the function pointer at SiInitPreMemFsp [ESP+0xFC], or populates the schema-list HOB.
+- No writer of HOB+0x18 (schema count) or HOB+0x1C (GUID array) has been established by this pass.
+
+### External BDAT format references
+
+- Intel EDK II platform patch identifies gMrcSchemaListHobGuid as 3047C2AC-5E8E-4C55-A1CB-EAAD0A88861B, defines MAX_SCHEMA_LIST_LENGTH=10, and lists separate memory-schema GUIDs. See https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/
+- Coreboot's BDAT consumer explicitly says the schema-list HOB identifies other GUID HOBs whose payloads are copied as schemas, and treats those schema HOBs as supplied by FSP. See https://chromium.googlesource.com/chromiumos/third_party/coreboot/+/2793396cde591da4b1085c8a4b11a04cc24b7dd3/src/soc/intel/common/block/acpi/acpi_bdat.c
+- These public sources support the format and the likely FSP producer boundary, but do not prove which ASUS PEIM populates this HOB.

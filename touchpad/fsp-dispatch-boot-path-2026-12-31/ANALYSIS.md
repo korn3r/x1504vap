@@ -3003,3 +3003,5 @@ Callsite `0xFFBBF090` chooses one of the two fixed source addresses before calli
 **Confirmed:** all four visible direct call paths into `0xFFB55D25` now resolve to fixed `.data` GUID sources. None equals CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`. The `0xFFB55D07` local GUID was copied from `0xFFBCE4F0`; it was not synthesized from an unknown runtime buffer.
 
 **Unknown:** whether the helper is reached indirectly with other arguments, and whether a separate PEIM or SEC stage creates the D178 HOB. This resolves the identified direct callers only.
+
+**Correction (2026-12-31):** the `0xFFB56991` total lengths are `0xCE`, `0x4CD`, or `0xFC00` (`EBX` values 1, `0x400`, or `0xFB33`, respectively, plus `0xCD`). The earlier table's `0x40D` and `0xFB40` arithmetic was incorrect; the corrected values above supersede it.

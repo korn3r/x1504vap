@@ -945,3 +945,65 @@ The three confirmed SMM PCD consumers (`NbSmi`, `SleepSmi`, `SaLateInitSmm`) are
 - `SaLateInitSmm`: `Get64Ex(GUID-at-0x6100, 0x200002)`.
 
 No confirmed SMM `Set*Ex` or `CallbackOnSet` writer for target `{D34D3234-38BA-428B-9ACD-84E830A80785, 0x50000002}` has been found. The token-space GUID at `SaLateInitSmm:0x6100` remains unknown; the target token and target GUID literal were not found in that disassembly. Static results do not prove execution on a particular boot and do not exclude dynamic GUID construction, indirect external writers, or unreviewed SMM images.
+
+
+## SaLateInitSmm reads the same SiPkg DynamicEx token written by FspPcdInit (2026-12-31)
+
+### Confirmed token-space GUID identity
+
+`SaLateInitSmm` PE32+ image:
+- SHA-256 `e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228`.
+- Source path: `08 -- FV_MAIN_WRAPPER.dump/.../5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/1 PE32 image section/body.bin`.
+- Embedded-image object: `FW_DUMP/objdump-archive/embedded-images/objects/e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228/image.bin`, blob SHA `d1a0803e8354cbf71b5ab1d90de1b833f3bae76`.
+- PE `.data` section maps RVA `0x6000` to raw file offset `0x4E00`.
+- At RVA `0x6060` / raw offset `0x4E60`, bytes are `F6 F0 A3 13 4A 26 F0 3E F2 E0 DE C5 12 34 2F 34`, decoding as `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` (`gEfiPcdProtocolGuid`).
+- At RVA `0x6100` / raw offset `0x4F00`, bytes are `C1 97 7C 97 E1 47 6B 4B 96 69 43 66 99 CB E4 5B`, decoding as `977C97C1-47E1-4B6B-9669-436699CBE45B`.
+- External Intel SiPkg DEC/EDK2 platform patch maps this exact GUID to `gSiPkgTokenSpaceGuid` (e.g. Alder Lake SiPkg DEC patch); this is an external symbolic mapping, while the firmware bytes themselves are directly confirmed.
+
+### Same GUID/token pair has a PEI writer
+
+`FspPcdInit` TE image:
+- SHA-256 `866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731`.
+- Uses `EFI_PEI_PCD_PPI` GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F1`.
+- At `0xFFB38EDF–0xFFB38EE5`, calls PPI slot `+0x2C` (`Set64`) with token-space GUID `977C97C1-47E1-4B6B-9669-436699CBE45B` and token `0x200002`.
+- Value passed has high DWORD zero; low DWORD is derived from PCI configuration selector `0x80000060`, masked with `0xFC000000`.
+- This is a confirmed static PEI write to `{gSiPkgTokenSpaceGuid, 0x200002}`. Execution and Set64 success on a particular boot remain unproven.
+
+### SaLateInitSmm reads that exact pair
+
+Five callsites in `SaLateInitSmm` invoke PCD helper `0x293C`, then call cached interface slot `+0x20` with the same GUID pointer `0x6100` and token `0x200002`:
+- `0x15D3–0x15E8`
+- `0x166B–0x167A`
+- `0x1708–0x1717`
+- `0x17C5–0x17D6`
+- `0x2416–0x2427`
+
+Helper `0x293C`:
+- checks cached PCD interface global `0x66E8`;
+- if absent, loads Boot Services pointer global `0x66D8`;
+- calls Boot Services `LocateProtocol` slot `+0x140` at `0x2963`, using GUID pointer `0x6060` and output global `0x66E8`;
+- returns cached interface.
+
+Given the `EFI_PCD_PROTOCOL` layout, slot `+0x20` is `Get64Ex(Guid, TokenNumber)`. This is a confirmed static read of `{gSiPkgTokenSpaceGuid, 0x200002}`, not an unknown token space. The return value is used as an address/base component in subsequent arithmetic, not merely tested as a boolean:
+- at `0x1605–0x1608`, added to a computed region address;
+- at `0x1699–0x16A0`, added after forming an address from a region descriptor;
+- at `0x1735–0x173F`, added to a computed region address;
+- at `0x17EA–0x17EE`, added to `RBX` to form a source/destination pointer;
+- at `0x2436–0x2439`, added to `RBX+0xD8`.
+
+This ties the PEI `Set64` and later SMM `Get64Ex` to the same exact token-space GUID and token. It strongly supports a cross-phase configuration handoff of the 64-bit value written from PCI configuration. It does not by itself prove the runtime PCD service instance exposes the same PEI database entry, that the PEI setter succeeds, or what hardware resource the value represents.
+
+### PCD database boundary / remaining verification
+
+EDK II DXE PCD service source documents a combined DXE PCD database with a PEI database copied from the PCD database GUID HOB; it tracks separate PEI and DXE token counts, ExMap tables and GUID tables. `GetLocalTokenNumber()` selects the PEI or DXE database according to the token's global-number range; `DxeGetPcdInfo()` checks PEI ExMap first and then DXE ExMap. This is consistent with a DXE/SMM consumer resolving a PEI-created DynamicEx entry. References: EDK II `Dxe/Service.c`, particularly `GetLocalTokenNumber`, `DxeGetPcdInfo`, and `BuildPcdDxeDataBase` (`https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Dxe/Service.c`).
+
+The local FSP-M `PcdPeim` Raw database is only 0x1A0 bytes, with LocalTokenCount 19, ExTokenCount 17, and GuidTableCount 3; its GuidTable includes `977C97C1-47E1-4B6B-9669-436699CBE45B`. The exact ExMap row and local descriptor for `{gSiPkgTokenSpaceGuid, 0x200002}` have not yet been transcribed from the raw bytes in this note. `FspPcdInit`'s Set64 call proves the intended datum width at its callsite, but a direct database-row decode would independently verify the mapping and stored default location.
+
+### Corrected status
+
+- **Confirmed:** `SaLateInitSmm` calls `Get64Ex(gSiPkgTokenSpaceGuid, 0x200002)` at five static callsites.
+- **Confirmed:** `FspPcdInit` calls `EFI_PEI_PCD_PPI.Set64(gSiPkgTokenSpaceGuid, 0x200002, value)`.
+- **Confirmed:** `gSiPkgTokenSpaceGuid` is `977C97C1-47E1-4B6B-9669-436699CBE45B`.
+- **Inferred:** the PEI-written 64-bit value is intended to be consumed later by SaLateInitSmm as an address/base component.
+- **Unknown:** runtime success, exact PCD DB/HOB instance used by the DXE service, exact ExMap/local descriptor row, and hardware-semantic name of the value.
+- **Negative:** this remains unrelated to the original AMI token `{D34D3234-38BA-428B-9ACD-84E830A80785, 0x50000002}`.

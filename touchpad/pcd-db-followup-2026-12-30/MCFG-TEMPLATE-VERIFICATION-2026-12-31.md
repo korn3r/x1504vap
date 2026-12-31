@@ -91,10 +91,13 @@ At `0xADFC`, the HOB-list pointer is obtained from the context object cached at 
 ### Target GUID and flag
 
 - Caller at `0x9943–0x9955` passes the address of GUID data at RVA `0xBC80` to `0xAE68`, then stores the returned HOB pointer in global `0xD228`.
-- Raw GUID bytes at image offset/RVA `0xBC80`: `22 e3 77 44 89 24 e5 df a1 cf 31 21 da 3a 04 b6`.
-- Decoded GUID: `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- The local extracted `body.bin` is not byte-aligned to the carved PE image: its metadata records `source_offset=0xAC`. Its size is 57310 bytes, while the carved PE image is 57088 bytes; the remaining 50 bytes follow the image.
+- Therefore RVA/raw image offset `0xBC80` corresponds to source-file offset `0xBD2C` in the local `body.bin`, not `0xBC80`.
+- The GitHub embedded-image `image.bin` has bytes at offset `0xBC80`: `ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0`.
+- Decoded EFI GUID: `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`.
+- The earlier provisional GUID `22E37744-8924-DFE5-A1CF-3121DA3A04B6` came from reading local `body.bin` at offset `0xBC80` without accounting for the `0xAC` source prefix; it is withdrawn.
 - MCFG branch at `0x16D7–0x16DE` loads the pointer from `0xD228` and tests `BYTE PTR [RAX+0x18]` with mask `0x02`.
-- Since a GUID HOB's 16-byte GUID follows its 8-byte generic header, `HOB+0x18` is the first payload byte. Thus the optional second MCFG allocation is controlled by bit 1 of the first payload byte of GUID HOB `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- Since a GUID HOB's 16-byte GUID follows its 8-byte generic header, `HOB+0x18` is the first payload byte. Thus the optional second MCFG allocation is controlled by bit 1 of the first payload byte of GUID HOB `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`.
 
 A second call at `0x9A12–0x9A19` searches another GUID HOB at RVA `0xBBE0`; when found, the caller reads payload bytes `+0x19`, `+0x1A`, `+0x1B`, and `+0x1C`. This is consistent with the same HOB lookup helper, but the second HOB's semantics are not yet identified.
 
@@ -102,12 +105,13 @@ A second call at `0x9A12–0x9A19` searches another GUID HOB at RVA `0xBBE0`; wh
 
 **Confirmed**
 - `0xAE68` performs a GUID Extension HOB lookup in an EFI HOB list.
-- `0xD228` receives the returned pointer for GUID `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- `0xD228` receives the returned pointer for the GUID at image RVA `0xBC80`.
+- The carved image's bytes at RVA/raw offset `0xBC80` decode to `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`.
 - The optional MCFG allocation decision tests bit 1 of the first payload byte of that HOB.
 - The second allocation is included only when this bit is set; otherwise MCFG Length is reduced by 16 bytes.
 
 **Unknown**
-- The symbolic name and intended semantics of GUID `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- The symbolic name and intended semantics of GUID `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`.
 - Which PEIM or DXE component creates this GUID HOB, and what value it places in the first payload byte.
 - Whether the HOB exists and the bit is set on a particular boot.
 - The identity/provider of the context interface used by `0xADFC` to retrieve the HOB-list pointer.
@@ -128,10 +132,16 @@ The previously unresolved context object at global `0xC4A8` is the EFI System Ta
 
 Therefore `0xADFC` resolves the standard HOB-list configuration-table entry from `EFI_SYSTEM_TABLE.ConfigurationTable`, caches its `VendorTable` pointer at `0xC4D0`, and `0xAE68` searches that HOB list.
 
-### Artifact-offset discrepancy requiring verification
+### Artifact-offset reconciliation
 
-The local extracted-file `xxd` output supplied during investigation showed target GUID bytes `22 e3 77 44 89 24 e5 df a1 cf 31 21 da 3a 04 b6` at offset `0xBC80`. However, the GitHub embedded-image `image.bin` fetched for this object has different bytes at raw offset `0xBC80` (`ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0`). Its PE section table maps `.data` RVA `0xBBA0` to raw offset `0xBBA0`, so this difference is not explained by a normal RVA-to-file-offset translation.
+The initial offset discrepancy is resolved by the embedded-image metadata:
 
-The disassembly at `0x9943` does pass address `0xBC80` to the HOB lookup helper. The target GUID value previously decoded from the local extraction must therefore remain provisional until the exact local `body.bin` hash is compared with the GitHub `image.bin` object and the disassembly's source artifact is reconciled. The HOB-list retrieval via `gEfiHobListGuid` is independently confirmed.
+- Local extracted source file SHA-256: `87523bdc9ce717b8c17599ad25a71533fe4a7a995f4b7db790c50f2ec27186e0`, size 57310 bytes.
+- Embedded PE image SHA-256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`, size 57088 bytes.
+- Metadata records `source_offset=172 (0xAC)`, so the carved PE image starts at local source-file offset `0xAC`.
+- The source file has 50 trailing bytes after the carved image: `0xAC + 57088 + 50 = 57310`.
+- For image RVA/raw offset `0xBC80`, inspect local `body.bin` at `0xBD2C` (`0xAC + 0xBC80`). Do not use local source offset `0xBC80` as though it were image-relative.
+- The GitHub embedded-image `image.bin` is the carved PE image and its section metadata confirms the `.data` section raw pointer and RVA are both `0xBBA0`.
 
-**Next verification:** compare `sha256sum "$IMG"` with the embedded-image object SHA (directory name `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`) and, if they differ, identify which extracted FFS copy produced the archived image.
+The earlier provisional GUID decoded from local `body.bin` offset `0xBC80` was therefore an offset-base error and has been withdrawn. The corrected image-relative GUID is `455702CE-4ADB-45D9-8B27-F7B0D9798AE0`.
+

@@ -2234,3 +2234,21 @@ Raw TE offset `0x989F0` maps to VA `0xFFBD1AD4` using the `.data` mapping (raw o
 **Confirmed:** `0xFFBBEFE8` is a callback-shaped routine that consumes caller-supplied context, creates one per-entry GUID HOB, and appends its GUID to the schema-list HOB when its gates and prerequisites are satisfied.
 
 **Unknown:** who constructs the callback context, who sets `[EDI+0x20D0C]` and `[EDI+0x20D14 + index*8]`, what the four GUIDs represent, how the static function-pointer record is dispatched, and whether any path executes successfully at boot.
+
+
+## External identification of one schema GUID (2026-12-31)
+
+The four schema GUID constants selected by `0xFFBBEFE8` were compared against Intel's public Coffee Lake/Whiskey Lake EDK II platform package.
+
+- The branch for values other than 1, 2, and 3 selects GUID `08F4E928-0F5F-46D4-8410-479FDA279DB6`.
+- Intel's public `CoffeelakeSiliconPkg/SiPkg.dec` names this exact GUID `gSsaBiosResultsGuid` under `Include/SsaCommonConfig.h`.
+- This is an exact GUID match, not a name inferred from the ASUS image. It strongly suggests that this schema HOB carries SSA BIOS Results data in the matching Intel implementation family. ASUS firmware's payload layout and runtime branch selection still require local confirmation.
+- The same public package identifies `gEfiMemorySchemaGuid` and `gMrcSchemaListHobGuid` separately under `Include/MrcRmtData.h`; those remain distinct from the per-entry schema GUID selected here.
+
+Public source:
+- Intel Coffee Lake/Whiskey Lake EDK II platform patch, `SiPkg.dec`, lines 170-178: `https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-2-michael.a.kubacki%40intel.com/`
+- The patch lists `gSsaBiosResultsGuid = {0x8f4e928, 0xf5f, 0x46d4, {0x84, 0x10, 0x47, 0x9f, 0xda, 0x27, 0x9d, 0xb6}}`, which decodes to the exact GUID above.
+
+An external Slim Bootloader log for a Coffee Lake platform provides a separate example of a BDAT schema list with count 1 and schema GUID `08F4E928-0F5F-46D4-8410-479FDA279DB6`, followed by a schema HOB length of 304 bytes. This corroborates that the GUID is used as a BDAT schema in at least one related Intel platform flow, but it is **not runtime evidence for this ASUS firmware**.
+
+The other three GUIDs selected by `0xFFBBEFE8` (`8A2B4A42-7676-4ED7-8ADA-E5F9A0E4F1B9`, `66D72ED9-C63F-4AA5-BB0E-0B58C0D62810`, and `F6AAEBEA-EC88-4A56-A43A-136A44A7F323`) did not receive a reliable public symbolic match in this search. Their identities remain unknown.

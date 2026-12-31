@@ -1211,3 +1211,20 @@ This is consistent with a recursion/reentrancy escape path. It does not by itsel
 - Which methods are actually called and whether the reentrancy branch is exercised.
 
 Source: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x220–0x426`, `.text+0x7C9–0x91D`, `.text+0x921–0xCDA`, and `.text+0xFD4–0xFD9`.
+
+
+## Cross-reference: the FspInit interface source field is also a 5CB9 branch discriminator
+
+A repository-wide cross-check found that the same field `[EDI+0x68C]` used at `.text+0x898` as the source of the eight-method proxy's underlying object is also tested earlier in FspInit's conditional PPI-publication logic.
+
+The existing 5CB9 publication analysis records the branch:
+- If `[EDI+0x68C]` is zero, FspInit follows the marker-PPI path.
+- If nonzero, FspInit allocates a descriptor and attempts to install its own 5CB9 proxy with interface pointer `0x4B98`.
+
+The later initialization path at `.text+0x88D–0x89D` reads that same field and, when nonzero, stores it as the original object pointer at global `0x4C00`. The eight-method CoreStack proxy then forwards calls to this object.
+
+**Confirmed:** the same nonzero field controls the 5CB9 proxy-publication branch and supplies the underlying object for the separate eight-method CoreStack forwarding proxy.
+
+**Not established:** the formal type or GUID of the object at `[EDI+0x68C]`. The eight-method count alone is not enough to identify it as the CpuMpPei 5CB9 interface; the two interfaces must remain distinct unless pointer provenance or an exact vtable match proves otherwise. In particular, FspInit's 5CB9 descriptor interface pointer `0x4B98` is not the same address as the eight-method proxy context `0x4C20`.
+
+Cross-reference: `touchpad/5cb9-publication-order-2026-12-31/ANALYSIS.md`, section 2.

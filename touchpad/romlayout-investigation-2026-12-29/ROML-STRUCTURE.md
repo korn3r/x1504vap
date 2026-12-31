@@ -1365,3 +1365,19 @@ The separate PEIM entrypoint path writes IntelFsp2Wrapper PCDs under the valid _
 If the global bit-0x10 gate is absent or the _FVH checks fail, a fallback branch ORs 0x80 into records 19–23 (bases 0xFF942000, 0xFF932000, 0xFF7E2000, 0xFF732000, 0xFF6F4000), changing each initial 0x0200 to 0x0280.
 
 The FSP PCD token mapping is cross-referenced in touchpad/relocation-map-postmem-tpm-tcg-2026-12-30/ANALYSIS.md. These are static code paths; actual execution and successful PCD updates remain unproven.
+
+
+## End-of-PEI eligibility change is consumed by RomLayoutDxe (2026-12-31)
+
+The RomLayoutDxe immediate FV-processing predicate is (DWORD5 & 0x808) == 0x800. It calls DXE Services ProcessFirmwareVolume with the record's mapped base and length for qualifying records.
+
+FvBb1Pei's End-of-PEI notification callback changes record 22 at 0xFF732000 from DWORD5 0x0200 to 0x0A00 when the FV header checks pass. This makes the record pass the RomLayoutDxe predicate exactly: 0x0A00 & 0x0808 = 0x0800. The record's mapped contents independently have a standard _FVH header and FvLength 0xB0000.
+
+Other callback changes do not pass that immediate predicate:
+- record 23: 0x0200 -> 0x0208; masked result 0x0008;
+- record 7: 0x8A00 -> 0x8200; masked result 0;
+- records 8 and 18 remain 0x0600 and 0; masked result 0.
+
+**Strongly inferred cross-image effect:** when the callback executes and RomLayoutDxe later consumes the HOB, the update enables ProcessFirmwareVolume for the FV at 0xFF732000 with length 0xB0000. Actual callback dispatch and ProcessFirmwareVolume success remain runtime-unverified.
+
+See touchpad/fvbb1pei-roml-scan-2026-12-31/ANALYSIS.md for the full FvBb1Pei callback, descriptor, PCD writes, and per-record transformation table.

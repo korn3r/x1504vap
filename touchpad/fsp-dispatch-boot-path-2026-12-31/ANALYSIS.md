@@ -3086,3 +3086,21 @@ Source image:
 - **Observed:** the use is coupled to FSP-S FV base/size setup and record-range checks; the relevant fields are processed as ROML records, not as the D178 microcode HOB.
 - **Not established:** whether another PEIM consumes the republished ROML HOB and synthesizes D178; whether D178 is supplied by SEC/bootloader; or whether another unexamined path supplies the descriptor dynamically.
 - This wrapper path does not close the D178 producer question. It narrows the ROML HOB's demonstrated role to FV range handling in FspsWrapperPeim.
+
+
+## Additional FSP-S PEIM HOB-producer check: CpuFeaturesPei (2026-12-31)
+
+Image:
+- Module: `CpuFeaturesPei`, FV_FSP_S.
+- PE32 SHA-256: `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233`.
+- Disassembly blob SHA at this check: `63679521021b10eeaf209e87c1ed32bc1b49bdbc`.
+- Canonical disassembly:
+  `FW_DUMP/objdump-archive/objects/e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233/disassembly.asm`.
+
+The module has a GUID-HOB builder at RVA `0x4B2`; it adds `0x18` to the requested payload size, calls the CreateHob wrapper at `0x479` (PEI Services slot `+0x34), copies the supplied GUID to HOB `+0x08), and returns payload at `HOB+0x18`.
+
+Two direct callers were found:
+- RVA `0x3F0): GUID source `.data+0x3C00`, requested payload size zero. Raw bytes: `41 3A 7C C7 AB 61 43 41 98 3E 33 39 28 06 28 E5`; decoded GUID `C77C3A41-61AB-4341-983E-3339280628E5`. Total HOB length: `0x18`.
+- RVA `0x5B3): GUID source `.data+0x3C2C`, requested payload size `8). Raw bytes: `67 C4 94 A6 7A 69 6B 44 B9 29 5B 14 A0 CF 39 0F`; decoded GUID `A694C467-697A-446B-B929-5B14A0CF390F`. Total HOB length: `0x20`. The caller copies an 8-byte local value into the returned payload.
+
+**Confirmed:** neither direct GUID-HOB construction path uses CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833` GUID. This eliminates these two visible CpuFeaturesPei HOB builders as direct producers of the D178 HOB; it does not exclude other PEIMs or external HOB sources.

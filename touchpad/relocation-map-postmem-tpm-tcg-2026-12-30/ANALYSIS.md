@@ -2432,3 +2432,73 @@ FSP-M `SiInitPreMemFsp` then locates that PPI and loads interface DWORD `+0x04` 
 - **Unknown:** semantic meaning of `PD_M+0x30` and the formal type of the full PD_M object; exact relationship between the descriptor at shared-context `+0x68` and PD_M's allocation/size contract; whether the private PPI callback path executes on the target boot.
 
 This establishes the chain `A9B114C4+0x5C (ADLU/PD_M) -> copy -> PD_M+0x24 -> private PPI+0x04 -> SiInitPreMemFsp MRC context`. It does not yet prove the callback-table dispatcher or runtime invocation.
+
+
+## Follow-up: PD_M is the FSP-M configuration region (UPD region) (2026-12-31)
+
+The C5BC0719 FSP-M component provides the missing producer-side path for the shared-context `+0x5C` pointer and clarifies the source of the private PPI's MRC context pointer.
+
+### Producer component
+
+- FFS GUID: `C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C`.
+- Main TE SHA-256: `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc`.
+- Backup TE SHA-256: `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`.
+- Both are 2,960-byte IA32 TE images; they are FV_FSP_M and FV_FSP_M_BACKUP copies.
+- Module name is unresolved; refer to it by FFS GUID, not by an assumed PEIM name.
+
+Initializer at `0xFF7E2804` (backup VA; main copy has corresponding rebased code):
+
+- Receives the destination context object in ECX and an interface pointer in EDX.
+- Zeroes a 0x198-byte object.
+- Stores the object pointer at fixed shared slot `0xFED00148` (`0xFF7E2810`).
+- Writes signature `FSPD` at object `+0x00`, byte `+0x04 = 3`, interface pointer at `+0x08`, and additional observed fields `+0x88 = "PERF"`, `+0x90 = 2).
+- Obtains an FSP-header-like pointer through helper `0xFF7E234F` and stores it at shared-context `+0x68` (`0xFF7E2885–0xFF7E288C`).
+- Reads the alternate configuration pointer from `[interface+0x34]`. If non-NULL, it uses that pointer. Otherwise it computes a pointer from header fields `[header+0x1C] + [header+0x24]`.
+- Stores the selected pointer at shared-context `+0x5C` and `+0x6C` (`0xFF7E28A1–0xFF7E28C4`); clears shared-context `+0x60` (`0xFF7E28C7–0xFF7E28D0`).
+
+### FSP_INFO_HEADER field-layout match
+
+Helper `0xFF7E234F` computes pointer `0xFF7E2094` from its call/pop sequence and the DWORD at `0xFF7E2340` (`0x2BB)). The code then uses offsets from that pointer matching the Intel FSP information-header layout:
+
+| Header offset | FSP_INFO_HEADER field | Use in ASUS code |
+|---:|---|---|
+| `+0x1C` | `ImageBase` | Base added to configuration-region offset |
+| `+0x24` | `CfgRegionOffset` | Added to `ImageBase` |
+| `+0x28` | `CfgRegionSize` | Used as copy length by FspInitPreMem |
+
+Spec reference: Intel FSP External Architecture Specification v2.3, FSP Information Tables; the EDK II `FspHeaderFile.h` definition identifies `CfgRegionOffset` at byte 0x24 and `CfgRegionSize` at byte 0x28. Public web sources: Intel EAS result `turn436786search25` and EDK II header excerpt `turn436786search4`.
+
+The exact code path in C5BC is:
+
+1. Header-like pointer is saved to shared-context `+0x68`.
+2. If `[interface+0x34]` is non-NULL, that value is selected as the configuration pointer.
+3. Otherwise, selected pointer = `[header+0x1C] + [header+0x24]` (`ImageBase + CfgRegionOffset`).
+4. Selected pointer is stored to shared-context `+0x5C).
+
+The FSP-M `FspInitPreMem` image then reads the size from `[shared-context+0x68]+0x28` and copies that many bytes from `[shared-context+0x5C]` into a replacement allocation (`0xFFBD6E6C–0xFFBD6EAF)). This is the FSP header's `CfgRegionSize` applied to the configuration-region pointer.
+
+### PD_M identification and MRC context hand-off
+
+FSP-S `FspInit` independently validates the object at shared-context `+0x5C` as `ADLU/PD_M`:
+- `0x4076–0x4098` loads `[0xFED00148+0x5C]`.
+- `0x4089` checks DWORD `+0x00 == "ADLU"`.
+- `0x4091` checks DWORD `+0x04 == "PD_M"`.
+
+Therefore the selected FSP-M configuration region is the `ADLU/PD_M)-tagged data object. Its full formal UPD typedef remains unknown, but the FSP header field use and copy length match the standard FSP configuration-region/UPD mechanism.
+
+FspInitPreMem builds private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` from the copied PD_M region:
+- PPI interface `+0x04 = [PD_M_copy+0x24]`.
+- PPI interface `+0x08 = [PD_M_copy+0x30]`.
+- SiInitPreMemFsp loads interface `+0x04` into EBP at `0xFFB56943` and uses it as the large MRC/BDAT context pointer.
+
+### Evidence assessment
+
+- **Confirmed:** C5BC0719 writes a zero-initialized `FSPD` context pointer to `0xFED00148), sets context `+0x68`, and selects/stores the context `+0x5C` pointer from either `interface+0x34` or the FSP header's `ImageBase + CfgRegionOffset` fields.
+- **Confirmed:** FspInitPreMem uses the FSP header-layout `+0x28` field as the copy size for the object at shared-context `+0x5C`.
+- **Confirmed:** FSP-S FspInit validates the selected `+0x5C` object as `ADLU/PD_M`.
+- **Confirmed:** private PPI interface `+0x04` is sourced from PD_M copy `+0x24`, and SiInitPreMemFsp uses it as its MRC context pointer.
+- **Strongly inferred:** the pointer returned by `0xFF7E234F` is the FSP_INFO_HEADER at the FSP component's header location; its accessed offsets match the standard structure. The raw `FSPH` signature at the computed address has not yet been independently verified in this pass.
+- **Strongly inferred:** the PD_M object is the FSP-M CfgRegion/UPD data region (or a layout-compatible vendor wrapper around it).
+- **Unknown:** whether the alternate `[interface+0x34]` pointer is used on the target boot; semantic name/type of PD_M fields `+0x24` and `+0x30`; exact module name for FFS C5BC0719; runtime execution and PPI installation success.
+
+This replaces the earlier generic description "descriptor-backed buffer" with the more precise **FSP-M CfgRegion / ADLU-PD_M** identification. It also closes the static pointer-provenance chain from the FSP configuration region to the MRC context consumed by SiInitPreMemFsp.

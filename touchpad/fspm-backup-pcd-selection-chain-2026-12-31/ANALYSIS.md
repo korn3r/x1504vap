@@ -1,0 +1,163 @@
+# FSP-M backup-base PCD selection and consumer chain
+
+Date: 2026-12-31
+
+## Scope and conclusion
+
+This pass follows the FSP-M base-address PCD from its static writer in `FvBb1Pei` to its consumer in `FspmWrapperPeim`, and compares the selected address with the primary and backup FSP-M headers and PEI Core images.
+
+**Confirmed static chain:** under a guarded branch, `FvBb1Pei` writes `PcdFspmBaseAddress` (Intel FSP2 wrapper token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E`, token `0x1000`) to `0xFF7E2000`. That is the `ImageBase` in the backup FSP-M `FSP_INFO_HEADER`, not the primary header's `0xFFB30000`. `FspmWrapperPeim` subsequently reads the same PCD token and dereferences the returned base at offsets `+0x20` and `+0x24`, which are the FSP header's `ImageAttribute` and `ComponentAttribute` fields.
+
+This is strong static evidence that the platform's FSP-M base-address configuration points to the **backup** FSP-M image when the writer branch is taken. It does **not** prove which PEI Core SEC invokes, that either PEI Core is actually dispatched on a particular boot, or that the guarded PCD writer executes successfully.
+
+## 1. ROML maps both FSP-M copies
+
+The ROML table extracted from `FV_BB1` has two records for container GUID `52F1AFB6-78A6-448F-8274-F370549AC5D0`:
+
+| ROML record | Mapped base | Flash offset | Length | Extracted FV |
+|---:|---:|---:|---:|---|
+| 6 | `0xFFB30000` | `0x00B30000` | `0x00150000` | `12 -- FV_FSP_M` |
+| 21 | `0xFF7E2000` | `0x007E2000` | `0x00150000` | `21 -- FV_FSP_M_BACKUP` |
+
+The GUID and the 0x150000-byte size match the two extracted FSP-M volumes. The record indices are inventory positions, not proof of dispatch order.
+
+Source report: `touchpad/romlayout-investigation-2026-12-29/ROML-STRUCTURE.md`.
+
+## 2. Primary and backup FSP_INFO_HEADER values
+
+The raw 0x98-byte FSP information headers are in the FFS file with GUID `912740BE-2284-4734-B971-84B027353F0C` in each FSP-M FV.
+
+| Field | Primary | Backup |
+|---|---:|---:|
+| Raw header SHA-256 | `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2` | `1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719` |
+| ImageBase (+0x1C) | `0xFFB30000` | `0xFF7E2000` |
+| ImageSize (+0x18) | `0x000BD000` | `0x000BD000` |
+| CfgRegionOffset (+0x24) | `0x000AD004` | `0x000AD004` |
+| CfgRegionSize (+0x28) | `0x00000B40` | `0x00000B40` |
+
+The two FSP-M headers have the same size, ImageSize, CfgRegionOffset, and CfgRegionSize, but different preferred ImageBase values. The PCD value written by FvBb1Pei exactly matches the backup header's ImageBase.
+
+Primary header details and raw ADLUPD_M cross-check: `touchpad/relocation-map-postmem-tpm-tcg-2026-12-30/ANALYSIS.md`.
+
+**Unknown:** the backup header's `HeaderRevision` and `ImageAttribute` values were not re-decoded from its raw bytes in this pass. The primary header has HeaderRevision 6 and ImageAttribute 0x0003, but those values must not be copied to the backup header without checking its bytes.
+
+## 3. FvBb1Pei writes the backup base to PCD token 0x1000
+
+Image:
+- FFS GUID: `28BF2E78-AD2D-4616-ABAD-7644CD7E47C8`
+- Module UI name: `FvBb1Pei`
+- TE SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`
+- Source FV: `18 -- FV_BB1`; identical TE body also occurs in `17 -- FV_BB1_BACKUP`.
+- Entry VA: `0xFFFCCBA1`; entry code jumps to `0xFFFCCC33`.
+- DEPEX: `EFI_PEI_RESET2_PPI AND EFI_PEI_PCD_PPI`.
+
+At entry routine `0xFFFCCC33`, the code obtains the normalized ROML record list and checks a global bit gate:
+- `0xC00F80DC & 0xC00FD0DC & 0x10` must be nonzero.
+- It validates the standard FV header at `0xFF732000`: signature `_FVH` at `+0x28`, FvLength `0x000B0000` at `+0x20), and high DWORD zero at `+0x24`.
+- It selects the ROML record whose base is `0xFF942000` and whose high DWORD is zero; that record's attributes are updated with OR `0x40A`.
+- It then calls the PCD PPI Set32 method at interface offset `+0x28` twice:
+  - `0xFFFCCCA3–0xFFFCCCB2`: token `0x1000`, value `0xFF7E2000`.
+  - `0xFFFCCCBA–0xFFFCCCC9`: token `0x1001`, value `0xFF732070`.
+
+The token-space GUID pointer is `0xFFFCD094`; its bytes decode to `A34CF082-0F50-4F0D-898A-3D39302BC51E`, the Intel FSP2 wrapper token space. Public EDK II token definitions identify:
+- token `0x1000` as `PcdFspmBaseAddress`;
+- token `0x1001` as `PcdFspsBaseAddress`.
+
+Thus the static writer sets FSP-M base to the backup image at `0xFF7E2000`, while setting the FSP-S FV address to `0xFF732070`.
+
+### Alternate branch
+
+If the bit gate or FV-header validation fails, the code does not execute those two PCD Set32 calls. Instead, it applies OR `0x80` to selected ROML records whose mapped bases include `0xFF7E2000`, `0xFF932000`, `0xFF732000`, `0xFF6F4000`, and `0xFF942000`.
+
+This is a distinct fallback metadata path. Do not treat the fallback flag updates as proof that the PCD was set.
+
+## 4. FspmWrapperPeim reads PcdFspmBaseAddress
+
+Image:
+- FFS GUID: `9FAAD0FF-0E0C-4885-A738-BAB4E4FA1E66`
+- Module UI name: `FspmWrapperPeim`
+- Primary TE SHA-256: `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`
+- Backup FV_BB copy TE SHA-256: `49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94`
+- Primary source FV: `14 -- FV_BB`
+- Entry VA: `0xFFCA6496)
+- DEPEX: `EFI_PEI_MASTER_BOOT_MODE_PPI AND EFI_PEI_RESET2_PPI AND EFI_PEI_PCD_PPI`.
+
+The main image's relevant code is at `0xFFCA64D4` and helpers `0xFFCA6555`, `0xFFCA6571`:
+
+1. `0xFFCA6555` locates `EFI_PEI_PCD_PPI` using GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F1`.
+2. `0xFFCA6571` calls the PCD PPI method at `+0x0C), passing token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E` and token `0x1000`. This is the PCD Get32 call.
+3. `0xFFCA64EE` and `0xFFCA64FC` each retrieve token `0x1000). The first returned value is stored at local interface structure offset `+0x08), with the high DWORD at `+0x0C) cleared.
+4. The second returned value is dereferenced:
+   - `[base+0x20]` is copied to local structure `+0x10`;
+   - `[base+0x24]` is copied to local structure `+0x14`.
+5. The module installs a PPI descriptor with GUID `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`, interface pointer to this 0x18-byte structure.
+
+The reads at `base+0x20` and `base+0x24` match the FSP_INFO_HEADER `ImageAttribute` and `ComponentAttribute` offsets. The wrapper therefore consumes the base-address PCD as a pointer to an FSP-M information header and publishes a derived local interface.
+
+This is a static read path. It does not call the FSP-M PEI Core entrypoint or establish that the PEI Core is the active SEC handoff target.
+
+## 5. Primary/backup FV structural comparison
+
+The tracked extraction manifest contains 140 files under each extracted FSP-M volume's normalized path tree:
+- 112 matching relative paths have identical SHA-256 values.
+- 28 matching relative paths have different SHA-256 values.
+- No relative path exists only in one volume.
+
+Both have the same root FV GUID `52F1AFB6-78A6-448F-8274-F370549AC5D0), the same 17 extracted FFS entries, and the same FFS/module path layout. Differences include:
+- PEI Core TE body: primary `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`; backup `cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7`.
+- SiInitPreMemFsp TE body: primary `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; backup `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- FspInitPreMem TE body: primary `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`; backup `8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913`.
+
+The two volumes are therefore structurally parallel variants, not byte-identical duplicates. The presence of both in the extracted firmware does not itself establish that both are dispatched.
+
+## 6. PEI Core entrypoint correspondence
+
+The extracted TE metadata gives:
+
+| PEI Core | SHA-256 | ImageBase | Entry RVA | Entry VA |
+|---|---|---:|---:|---:|
+| Primary FSP-M | `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db` | `0xFFB30B7C` | `0x3B9` | `0xFFB30F35` |
+| Backup FSP-M | `cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7` | `0xFF7E2B7C` | `0x3B9` | `0xFF7E2F35` |
+
+Both PEI Core images have the same image size and entry RVA, but different TE hashes and load bases. The backup PEI Core's image base is consistent with the backup FSP-M header's `ImageBase=0xFF7E2000) plus the same internal offset used by the primary copy (`0xB7C`).
+
+**Not proven:** no SEC/bootblock call to either `0xFFB30F35` or `0xFF7E2F35` has been established. The PCD read/write chain does not substitute for the SEC handoff trace.
+
+## 7. Dispatch ordering and runtime limits
+
+- `FvBb1Pei` DEPEX requires Reset2 + PCD.
+- `FspmWrapperPeim` DEPEX requires MasterBootMode + Reset2 + PCD.
+- These expressions do not create a direct producer-consumer dependency between the two modules. PI dependency dispatch is weakly ordered; do not infer their relative execution order solely from DEPEX or FFS indices.
+- The PCD writer's guarded branch and the wrapper's PCD reader are both static code paths. The actual PCD value at the time the wrapper runs, whether Set32 succeeds, and whether either module is dispatched are not known from the static image alone.
+- The SEC handoff path and actual PEI Core entrypoint remain unresolved.
+
+## 8. Evidence classification
+
+### Confirmed (static)
+
+- ROML maps primary FSP-M at `0xFFB30000` and backup FSP-M at `0xFF7E2000`.
+- The primary and backup FSP_INFO_HEADER ImageBase fields are respectively `0xFFB30000` and `0xFF7E2000`.
+- Under its guarded branch, FvBb1Pei calls PCD Set32 for token `0x1000` with value `0xFF7E2000`.
+- FspmWrapperPeim calls PCD Get32 for token `0x1000` and reads the returned base at offsets `+0x20` and `+0x24`.
+- The backup FSP-M contains a distinct PEI Core TE image at ImageBase `0xFF7E2B7C`, entry VA `0xFF7E2F35`.
+
+### Strongly inferred
+
+- The guarded FvBb1Pei path configures the FSP2 wrapper to use the backup FSP-M header/image base.
+- If the wrapper reads the value written by this FvBb1Pei path, its derived PPI describes the backup FSP-M header.
+
+### Unknown
+
+- Whether the FvBb1Pei guarded branch executes and PCD Set32 succeeds on the target boot.
+- Whether the PCD is overwritten by another producer before FspmWrapperPeim reads it.
+- Whether FspmWrapperPeim dispatches before or after FvBb1Pei.
+- Which PEI Core entrypoint SEC actually invokes.
+- Whether the backup FSP-M header has the same HeaderRevision and ImageAttribute as the primary header.
+- Whether the backup PEI Core is the active core on a particular boot.
+
+## 9. Next discriminating checks
+
+1. Decode backup FSP_INFO_HEADER bytes through offset `0x27` to obtain HeaderRevision and ImageAttribute. Expected local file:
+   `/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/0 912740BE-2284-4734-B971-84B027353F0C/0 Raw section/body.bin`
+2. Trace the platform SEC/bootblock handoff to identify whether it calls the primary PEI Core entry `0xFFB30F35` or backup entry `0xFF7E2F35`.
+3. Trace any additional writers to PCD token `0x1000` and determine whether one can override the FvBb1Pei value before the FspmWrapperPeim Get32 call.

@@ -127,3 +127,20 @@ Direct call xref scan found one direct call to 0xFF7F4166, at 0xFF7F9068. The ca
 ## Next analysis
 
 Trace 0xFF7F9068's full caller and the data passed through 0xFF80125C to establish when the C56C record is created/populated. Then inspect the methods copied from record offsets +0x1C..+0xB4, starting with their callers in 0xFF8085EC's consumers. Separately, trace the 26CF084C record producer and fields +0x36/+0x38.
+
+## 5. Confirmed primitive classes in the copied interface
+
+The first six installed methods are directly identified by their instructions:
+
+| Record offset | Target | Operation |
+|---:|---:|---|
+| +0x1C | 0xFF7F9502 | `IN AL, DX` (8-bit port read) |
+| +0x20 | 0xFF7F9514 | `IN AX, DX`, zero-extended to EAX (16-bit port read) |
+| +0x24 | 0xFF7F952C | `IN EAX, DX` (32-bit port read) |
+| +0x28 | 0xFF7F9509 | `OUT DX, AL` (8-bit port write) |
+| +0x2C | 0xFF7F951F | `OUT DX, AX` (16-bit port write) |
+| +0x30 | 0xFF7F9533 | `OUT DX, EAX` (32-bit port write) |
+
+Further methods at +0x34..+0x4C implement byte/word/dword reads and writes through a pointer (ordinary memory access). This confirms that the C56C record payload begins with a low-level I/O and memory-access function table. The precise symbolic PPI name is still unknown.
+
+The `+0x74` method is only the memmove callback used to copy this table into the consumer's context interface. It is not itself one of the high-level hardware-access operations.

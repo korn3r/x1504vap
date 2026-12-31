@@ -2942,3 +2942,41 @@ Additional wrapper images were checked after the platform PEIM pass:
 - `FspsWrapperPeim` TE SHA-256 `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`: one generic CreateHob thunk at RVA `0x6B9`; no direct call to that thunk address was found in the same disassembly.
 
 These are instruction/xref triage results only. The two unreferenced thunks could still be reached indirectly; no D178 GUID-HOB creation path was established in these wrappers.
+
+## FSP-M PEI Core and PcdPeim check for the CpuMpPei D178... HOB (2026-12-31)
+
+### Primary/backup FSP-M PEI Core
+
+Images:
+- Primary PEI Core TE SHA-256 `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`, entry VA `0xFFB30F35`.
+- Backup PEI Core TE SHA-256 `cb56b3aefa8283767e40e8af2e08fb1605b078784a2cf35d3ca272fb027faca7`, entry VA `0xFF7E2F35`.
+
+The primary entry at `0xFFB30F35` aligns the stack, passes its two incoming arguments to initialization routine `0xFFB30FF0`, then calls `0xFFB34BA7`. The backup image has the corresponding relocated entry sequence. Neither complete disassembly contains the string `CreateHob`, nor a direct `call DWORD PTR [reg+0x34]` PEI Services CreateHob pattern.
+
+**Interpretation:** this is not evidence that PEI Core cannot create HOBs. PEI Core implements PEI services internally and receives/maintains the HOB list; the direct PEIM service-call pattern is not an appropriate exhaustive detector for the core itself. No D178 GUID-HOB producer or exact GUID occurrence was identified in either PEI Core image in this pass.
+
+### PcdPeim GUID-HOB construction path
+
+Four extracted PcdPeim TE images were identified in the archive; the primary FSP-M copy is:
+- SHA-256 `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Source: `12 -- FV_FSP_M`, FFS UI `PcdPeim`; TE size 6304 bytes.
+- Its backup FSP-M counterpart has SHA-256 `15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d`.
+- A byte-identical image hash `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d` also occurs in `FV_MAIN_WRAPPER`; another matching-size instance occurs in `FV_BB1_BACKUP` (`45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b`).
+
+Primary FSP-M disassembly:
+- `0xFFB37BAF` is a generic GUID-HOB copy helper. It adds `0x18` to the supplied payload length, calls the CreateHob wrapper at `0xFFB37B76`, then copies the supplied GUID to HOB `+0x08` and payload to HOB `+0x18`.
+- Four direct calls to `0xFFB37BAF` were found. The key database path at `0xFFB36946` passes `ECX = ESI + 0x14` (a GUID pointer inside the PCD database structure) and `EDX = [ESI + 0x24]` (database payload size). It therefore creates a GUID HOB from a GUID supplied by the PCD database, rather than a hardcoded GUID literal at the callsite.
+- Other visible calls pass fixed GUID sources such as `0xFFB37DB8` and `0xFFB37DC8`; these decode respectively to `EA296D92-0B69-423C-8C28-33B4E0A91268` and `9B3ADA4F-AE56-4C24-8DEA-F03B7558AE50`.
+- The generic helper's dynamic database-GUID input is a reason to consider PCD database contents, not merely instruction literals. However, the exact EFI byte sequence for CpuMpPei's target GUID `D178F11D-8716-418E-A131-967D2AC42833` was not found in the repository-wide extracted/archived image scans described earlier; no static PCD database entry with that GUID is currently evidenced.
+
+### Evidence assessment
+
+- **Confirmed:** PcdPeim contains a generic type-4 GUID-HOB construction helper and a caller that copies a GUID and payload from a PCD database record.
+- **Confirmed:** the statically decoded fixed GUID arguments at the other inspected helper calls are not `D178F11D-8716-418E-A131-967D2AC42833`.
+- **Observed:** the PCD database path's GUID is runtime-data-driven from the PCD database structure; the caller's code alone cannot name the GUID without decoding the database content supplied at runtime.
+- **Not found:** no static target GUID occurrence in the primary/backup FSP-M PEI Core or the inspected PcdPeim images.
+- **Unknown:** whether the PCD database structure passed to PcdPeim at runtime could contain the target GUID despite the negative static scans; whether a different PEIM or SEC stage creates the target HOB; and whether PEI Core's initial HOB list already contains it.
+
+### Next discriminating target
+
+Inspect the exact PCD database blobs supplied to PcdPeim in the primary/backup FSP-M and `FV_MAIN_WRAPPER` paths, and identify the database record at `ESI+0x14` for every iteration. Separately inspect the SEC handoff HOB list passed into PEI Core. This separates three possibilities: a PCD-database-derived HOB, an inherited SEC/bootloader HOB, or a later platform PEIM producer. Do not equate the FSP-T UPD microcode region with the D178 HOB until a concrete data-flow edge is found.

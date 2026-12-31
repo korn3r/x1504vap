@@ -1786,3 +1786,33 @@ The full-archive scan `touchpad/fsp-s-upd-callsite-scan.txt` produced several te
 Filter out immediate selector arguments passed to generic helpers. For candidate FSP callers, require a coherent dataflow chain: obtain/retain FSP_INFO_HEADER pointer; read the 32-bit ImageBase at +0x1C and API entry offset at +0x1FA (not a byte selector argument); compute ImageBase+offset; indirect-call that resolved address with a candidate FspsUpdDataPtr. For dynamic UPD construction, require a copy whose source is ImageBase+CfgRegionOffset and whose length is CfgRegionSize, followed by writes to the copy and dataflow of that copy to the API's first stack parameter.
 
 Source: `touchpad/fsp-s-upd-callsite-scan.txt`; full `SiInitPreMemFsp` disassembly in `FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm`.
+
+## SiInitPreMemFsp selector accessor follow-up (2026-12-31)
+
+### Target and entry alignment
+
+- Image: `SiInitPreMemFsp`.
+- TE SHA-256: `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- Shared target: `0xFF814A9D`.
+- Note: linear disassembly enters the preceding byte stream at `0xFF814A9B` and decodes bytes across the true function entry. At the call target `0xFF814A9D`, the intended entry bytes begin `83 EC 40` (`sub esp,0x40`); do not interpret the instruction printed at `0xFF814A9B` as the entry prologue.
+
+### Call ABI evidence
+
+- `0xFF81579C` is a six-argument wrapper. It forwards caller arguments `[ebp+0x08]`, `[+0x0C]`, `[+0x10]`, `[+0x14]`, `[+0x18]`, `[+0x1C]` into a 13-argument call to `0xFF814A9D`, filling omitted arguments with `0xDEADBEEF` and zero.
+- In the `SiInitPreMemFsp` caller at `0xFF84BD38–0xFF84BD66`, the wrapper receives `EDI`, `EBX`, `EBP`, selector, requested size, and output-buffer pointer (in that order as pushed by the caller). The two observed requests are selector `0x1FA`, size `0x82`, and selector `0x1FB`, size `0xD0`.
+- `0xFF814A9D` is a shared, parameter-rich routine, not a trivial FSP header accessor. Its entry code reads fields from a context object (e.g. `[EBX+0x148B5]`, `[EBX+0x1716B]`, `[EBX+0x148BE]`) and validates/ranges multiple optional parameters represented by `0xDEADBEEF` sentinels. It contains nested iteration and calls helpers including `0xFF832632`, `0xFF832231`, `0xFF835DAC`, and `0xFF8319F0`.
+- Multiple wrappers at `0xFF815035`, `0xFF815067`, `0xFF815772`, `0xFF81579C`, `0xFF8157C8`, and `0xFF8157F6` marshal different subsets of parameters into this same routine. Other callsites include `0xFF8150FD`, `0xFF81513B`, `0xFF8158D7`, `0xFF8159D3`, `0xFF815A19`, `0xFF815B0B`, and `0xFF815B7A`.
+
+### Interpretation limits
+
+**Confirmed:** `0x1FA` and `0x1FB` in the SiInitPreMemFsp callsite are selector arguments to a shared internal routine. They are not direct FSP_INFO_HEADER field offsets. The output buffers are local stack addresses, and the requests specify distinct lengths `0x82` and `0xD0`.
+
+**Observed:** the shared routine is a multi-parameter context/data processing routine with nested loops, range checks, and helper calls. It is not yet semantically named.
+
+**Unknown:** the selector namespace, the meaning of the two returned payloads, and whether either payload is related to any FSP-S UPD. No such relationship is established by this callsite alone.
+
+### Next reverse-engineering step
+
+Analyze the helper call graph and dataflow for `0xFF814A9D`, starting with its entry argument mapping and the implementations of `0xFF832632`, `0xFF832231`, `0xFF835DAC`, and `0xFF8319F0`. Also compare wrappers and callers that use nearby selectors. Do not label selector `0x1FA` or `0x1FB` as FSP API offsets or UPD fields without a proven dataflow connection.
+
+Evidence: `FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm`, especially image addresses `0xFF814A9D`, `0xFF815035–0xFF81581D`, and `0xFF84BD38–0xFF84BD66`.

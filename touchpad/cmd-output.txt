@@ -1,360 +1,417 @@
 python3 - <<'PY'
 from pathlib import Path
+import hashlib
 
 roots = [
     Path("/home/u/code/x1504vap315-all-extract"),
-    Path("/home/u/code/x1504vap/FW_DUMP/objdump-archive"),
+    Path("/home/u/code/FW_DUMP/UEFIExtract"),
 ]
 
-needles = {
-    "C133_PPI": bytes.fromhex(
-        "57 fe 33 c1 c7 17 09 4b 8b 3c 97 c1 89 d0 ab 8d"
+patterns = {
+    "MRC_SCHEMA_LIST_HOB": bytes.fromhex(
+        "ac c2 47 30 8e 5e 55 4c a1 cb ea ad 0a 88 86 1b"
     ),
-    "4A_RECORD": bytes.fromhex(
-        "77 55 52 4a 69 34 11 4f 99 cf fb cd 5e f1 84 e4"
-    ),
-    "0FD5_RECORD": bytes.fromhex(
-        "46 c3 d5 0f 60 82 67 40 94 69 cf 91 68 a3 42 90"
+    "C6AA_PROTOCOL": bytes.fromhex(
+        "27 1f aa c6 97 55 02 48 9f 63 d6 28 36 59 86 35"
     ),
 }
 
+matches = {}
+
 for root in roots:
     if not root.exists():
+        print(f"ROOT_NOT_FOUND: {root}")
         continue
+
     for path in root.rglob("*"):
         if not path.is_file():
             continue
+
         try:
             data = path.read_bytes()
-        except OSError:
+        except (OSError, PermissionError):
             continue
 
-        for name, needle in needles.items():
+        hits = {}
+        for name, needle in patterns.items():
+            offsets = []
             pos = 0
             while True:
                 pos = data.find(needle, pos)
                 if pos < 0:
                     break
-                print(
-                    f"{name}\t{path}\toffset=0x{pos:x}"
-                    f"\tsize=0x{len(data):x}"
-                )
+                offsets.append(pos)
                 pos += 1
+            if offsets:
+                hits[name] = offsets
+
+        if hits:
+            sha = hashlib.sha256(data).hexdigest()
+            key = (sha, len(data))
+            matches.setdefault(key, []).append((str(path), hits))
+
+print(f"UNIQUE_MATCHING_FILES: {len(matches)}")
+for (sha, size), entries in sorted(matches.items()):
+    print(f"\nSHA256={sha} SIZE=0x{size:x}")
+    for path, hits in entries:
+        print(f"PATH: {path}")
+        for name, offsets in hits.items():
+            print(f"  {name}: " + ", ".join(f"0x{x:x}" for x in offsets))
 PY
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M	offset=0x9e290	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M	offset=0xac3c8	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M	offset=0x9e770	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M	offset=0xac628	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M	offset=0x9e160	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M	offset=0xac318	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0xe82c	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x15068	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x1fd68	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x2db84	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x367b4	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x1fe28	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x2de54	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x2dab4	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB	offset=0x36794	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP	offset=0x9e290	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP	offset=0xac3c8	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP	offset=0x9e770	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP	offset=0xac628	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP	offset=0x9e160	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP	offset=0xac318	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0xe82c	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x15068	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x1fd68	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x2db84	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x367b4	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x1fe28	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x2de54	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x2dab4	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP	offset=0x36794	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin	offset=0x9e290	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin	offset=0xac3c8	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin	offset=0x9e770	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin	offset=0xac628	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin	offset=0x9e160	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin	offset=0xac318	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0xe82c	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x15068	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x1fd68	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x2db84	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x367b4	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x1fe28	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x2de54	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x2dab4	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/body.bin	offset=0x36794	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin	offset=0x9e290	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin	offset=0xac3c8	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin	offset=0x9e770	size=0x150000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin	offset=0xac628	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin	offset=0x9e160	size=0x150000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin	offset=0xac318	size=0x150000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0xe82c	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x15068	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x1fd68	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x2db84	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x367b4	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x1fe28	size=0x100000
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x2de54	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x2dab4	size=0x100000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/body.bin	offset=0x36794	size=0x100000
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0xe7b4	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x14ff0	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x1fcf0	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x2db0c	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x3673c	size=0xfff88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x1fdb0	size=0xfff88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x2dddc	size=0xfff88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x2da3c	size=0xfff88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x3671c	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/body.bin	offset=0xb5c	size=0xcee
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/13 PlatformInitAdvancedPreMem/body.bin	offset=0x6690	size=0x77ea
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/body.bin	offset=0xf58	size=0x1296
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/body.bin	offset=0x1018	size=0x1296
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/body.bin	offset=0x93d4	size=0xb006
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/body.bin	offset=0x96a4	size=0xb006
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/body.bin	offset=0x9304	size=0xb006
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/body.bin	offset=0xecc	size=0x10fa
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/body.bin	offset=0xeac	size=0x10fa
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin	offset=0xea0	size=0x1080
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin	offset=0xe80	size=0x1080
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin	offset=0x9370	size=0xaf60
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin	offset=0x9640	size=0xaf60
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin	offset=0x92a0	size=0xaf60
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/1 TE image section/body.bin	offset=0xf08	size=0x1228
-4A_RECORD	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/1 TE image section/body.bin	offset=0xfc8	size=0x1228
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/13 PlatformInitAdvancedPreMem/1 TE image section/body.bin	offset=0x6650	size=0x7760
-C133_PPI	/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/1 TE image section/body.bin	offset=0xb30	size=0xca0
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0x9e218	size=0xbcf88
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0xac350	size=0xbcf88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0x9e6f8	size=0xbcf88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0xac5b0	size=0xbcf88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0x9e0e8	size=0xbcf88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0xac2a0	size=0xbcf88
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin	offset=0x951d8	size=0x9d826
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin	offset=0x956b8	size=0x9d826
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin	offset=0x950a8	size=0x9d826
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/body.bin	offset=0x5ad0	size=0x66ee
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/body.bin	offset=0x5d30	size=0x66ee
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/body.bin	offset=0x5a20	size=0x66ee
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin	offset=0x5a90	size=0x6680
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin	offset=0x5cf0	size=0x6680
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin	offset=0x59e0	size=0x6680
-C133_PPI	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin	offset=0x951ac	size=0x9d7c8
-4A_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin	offset=0x9568c	size=0x9d7c8
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin	offset=0x9507c	size=0x9d7c8
-C133_PPI	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/unc_data.bin	offset=0x2da4	size=0x368a
-C133_PPI	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin	offset=0x2da0	size=0x3660
-C133_PPI	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/unc_data.bin	offset=0x47c4	size=0x4ec6
-C133_PPI	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin	offset=0x47c0	size=0x4ea0
-C133_PPI	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/unc_data.bin	offset=0x371d4	size=0x3ea4a
-4A_RECORD	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/unc_data.bin	offset=0x378f4	size=0x3ea4a
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/unc_data.bin	offset=0x37044	size=0x3ea4a
-C133_PPI	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin	offset=0x371d0	size=0x3ea20
-4A_RECORD	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin	offset=0x378f0	size=0x3ea20
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin	offset=0x37040	size=0x3ea20
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x378ccsize=0x84010
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x40a24size=0x84010
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x3779csize=0x84010
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x40a04size=0x84010
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.binoffset=0x378bc	size=0x84000
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.binoffset=0x40a14	size=0x84000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.binoffset=0x3778c	size=0x84000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.binoffset=0x409f4	size=0x84000
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x37844	size=0x83f88
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x4099c	size=0x83f88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x37714	size=0x83f88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x4097c	size=0x83f88
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin	offset=0x12fd4	size=0x16a5e
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin	offset=0x12ea4	size=0x16a5e
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/body.bin	offset=0xd1c	size=0x12ae
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/body.bin	offset=0xcfc	size=0x12ae
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/1 TE image section/body.bin	offset=0xcf0	size=0x1240
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/1 TE image section/body.bin	offset=0xcd0	size=0x1240
-C133_PPI	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin	offset=0x12f70	size=0x169c0
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin	offset=0x12e40	size=0x169c0
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0xe7b4	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x14ff0	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x1fcf0	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x2db0c	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x3673c	size=0xfff88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x1fdb0	size=0xfff88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x2dddc	size=0xfff88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x2da3c	size=0xfff88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/body.bin	offset=0x3671c	size=0xfff88
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/body.bin	offset=0xb5c	size=0xcee
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/13 PlatformInitAdvancedPreMem/body.bin	offset=0x6690	size=0x77ea
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/body.bin	offset=0xf58	size=0x1296
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/body.bin	offset=0x1018	size=0x1296
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/body.bin	offset=0x93d4	size=0xb006
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/body.bin	offset=0x96a4	size=0xb006
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/body.bin	offset=0x9304	size=0xb006
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/body.bin	offset=0xecc	size=0x10fa
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/body.bin	offset=0xeac	size=0x10fa
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin	offset=0xea0	size=0x1080
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/28 BiosGuardPeiApRecoveryCapsule/1 TE image section/body.bin	offset=0xe80	size=0x1080
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin	offset=0x9370	size=0xaf60
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin	offset=0x9640	size=0xaf60
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/24 SiliconPolicyPeiPreMem/1 TE image section/body.bin	offset=0x92a0	size=0xaf60
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/1 TE image section/body.bin	offset=0xf08	size=0x1228
-4A_RECORD	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/19 NbPei/1 TE image section/body.bin	offset=0xfc8	size=0x1228
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/13 PlatformInitAdvancedPreMem/1 TE image section/body.bin	offset=0x6650	size=0x7760
-C133_PPI	/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/12 TpvPei/1 TE image section/body.bin	offset=0xb30	size=0xca0
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0x9e218	size=0xbcf88
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0xac350	size=0xbcf88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0x9e6f8	size=0xbcf88
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0xac5b0	size=0xbcf88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0x9e0e8	size=0xbcf88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin	offset=0xac2a0	size=0xbcf88
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin	offset=0x951d8	size=0x9d826
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin	offset=0x956b8	size=0x9d826
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin	offset=0x950a8	size=0x9d826
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/body.bin	offset=0x5ad0	size=0x66ee
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/body.bin	offset=0x5d30	size=0x66ee
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/body.bin	offset=0x5a20	size=0x66ee
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin	offset=0x5a90	size=0x6680
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin	offset=0x5cf0	size=0x6680
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin	offset=0x59e0	size=0x6680
-C133_PPI	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin	offset=0x951ac	size=0x9d7c8
-4A_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin	offset=0x9568c	size=0x9d7c8
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin	offset=0x9507c	size=0x9d7c8
-C133_PPI	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/unc_data.bin	offset=0x2da4	size=0x368a
-C133_PPI	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin	offset=0x2da0	size=0x3660
-C133_PPI	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/unc_data.bin	offset=0x47c4	size=0x4ec6
-C133_PPI	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/5 FspInit/1 Compressed section/0 PE32 image section/body.bin	offset=0x47c0	size=0x4ea0
-C133_PPI	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/unc_data.bin	offset=0x371d4	size=0x3ea4a
-4A_RECORD	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/unc_data.bin	offset=0x378f4	size=0x3ea4a
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/unc_data.bin	offset=0x37044	size=0x3ea4a
-C133_PPI	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin	offset=0x371d0	size=0x3ea20
-4A_RECORD	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin	offset=0x378f0	size=0x3ea20
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/4 SiInitFsp/1 Compressed section/0 PE32 image section/body.bin	offset=0x37040	size=0x3ea20
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x378ccsize=0x84010
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x40a24size=0x84010
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x3779csize=0x84010
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin	offset=0x40a04size=0x84010
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin	offset=0x378bc	size=0x84000
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin	offset=0x40a14	size=0x84000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin	offset=0x3778c	size=0x84000
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin	offset=0x409f4	size=0x84000
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x37844	size=0x83f88
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x4099c	size=0x83f88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x37714	size=0x83f88
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/body.bin	offset=0x4097c	size=0x83f88
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin	offset=0x12fd4	size=0x16a5e
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/body.bin	offset=0x12ea4	size=0x16a5e
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/body.bin	offset=0xd1c	size=0x12ae
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/body.bin	offset=0xcfc	size=0x12ae
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/1 TE image section/body.bin	offset=0xcf0	size=0x1240
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/13 BiosGuardPolicyOverride/1 TE image section/body.bin	offset=0xcd0	size=0x1240
-C133_PPI	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin	offset=0x12f70	size=0x169c0
-0FD5_RECORD	/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/9 PlatformInitPostMem/1 TE image section/body.bin	offset=0x12e40	size=0x169c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/image.bin	offset=0xcf0	size=0x1240
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/image.bin	offset=0xcd0	size=0x1240
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/image.bin	offset=0x12f70	size=0x169c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/image.bin	offset=0x12e40	size=0x169c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436/image.bin	offset=0x2da0	size=0x3660
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/image.bin	offset=0x371d0	size=0x3ea20
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/image.bin	offset=0x378f0	size=0x3ea20
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/image.bin	offset=0x37040	size=0x3ea20
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/image.bin	offset=0x47c0	size=0x4ea0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/image.bin	offset=0x951ac	size=0x9d7c8
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/image.bin	offset=0x9568c	size=0x9d7c8
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/image.bin	offset=0x9507c	size=0x9d7c8
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/image.bin	offset=0x5a90	size=0x6680
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/image.bin	offset=0x5cf0	size=0x6680
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/image.bin	offset=0x59e0	size=0x6680
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f/image.bin	offset=0xb30	size=0xca0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/image.bin	offset=0x6650	size=0x7760
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/image.bin	offset=0xf08	size=0x1228
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/image.bin	offset=0xfc8	size=0x1228
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/image.bin	offset=0x9370	size=0xaf60
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/image.bin	offset=0x9640	size=0xaf60
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/image.bin	offset=0x92a0	size=0xaf60
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/image.bin	offset=0xea0	size=0x1080
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/image.bin	offset=0xe80	size=0x1080
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/image.bin	offset=0x951ac	size=0x9d7c8
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/image.bin	offset=0x9568c	size=0x9d7c8
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/image.bin	offset=0x9507c	size=0x9d7c8
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/image.bin	offset=0x5a90	size=0x6680
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/image.bin	offset=0x5cf0	size=0x6680
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/image.bin	offset=0x59e0	size=0x6680
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f/image.bin	offset=0xb30	size=0xca0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/image.bin	offset=0x6650	size=0x7760
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f/image.bin	offset=0xf08	size=0x1228
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f/image.bin	offset=0xfc8	size=0x1228
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/image.bin	offset=0x9370	size=0xaf60
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/image.bin	offset=0x9640	size=0xaf60
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/image.bin	offset=0x92a0	size=0xaf60
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/image.bin	offset=0xea0	size=0x1080
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/image.bin	offset=0xe80	size=0x1080
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/sections/01_.data.bin	offset=0x20	size=0x1c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/sections/01_.data.bin	offset=0x0	size=0x1c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/sections/01_.data.bin	offset=0xd0	size=0x1aa0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/sections/01_.data.bin	offset=0x3a0	size=0x1aa0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/sections/01_.data.bin	offset=0x0	size=0x1aa0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f/sections/01_.data.bin	offset=0x40	size=0x2c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f/sections/01_.data.bin	offset=0x100	size=0x2c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/sections/01_.data.bin	offset=0x70	size=0xe20
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f/sections/01_.data.bin	offset=0x10	size=0x140
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/sections/01_.data.bin	offset=0xb0	size=0xb60
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/sections/01_.data.bin	offset=0x310	size=0xb60
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/sections/01_.data.bin	offset=0x0	size=0xb60
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin	offset=0x624	size=0x72c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin	offset=0xb04	size=0x72c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin	offset=0x4f4	size=0x72c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/sections/01_.data.bin	offset=0x20	size=0x1c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/sections/01_.data.bin	offset=0x0	size=0x1c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/sections/01_.data.bin	offset=0xd0	size=0x1aa0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/sections/01_.data.bin	offset=0x3a0	size=0x1aa0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/sections/01_.data.bin	offset=0x0	size=0x1aa0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/sections/01_.data.bin	offset=0x40	size=0x2c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/sections/01_.data.bin	offset=0x100	size=0x2c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/sections/01_.data.bin	offset=0x70	size=0xe20
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f/sections/01_.data.bin	offset=0x10	size=0x140
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/sections/01_.data.bin	offset=0xb0	size=0xb60
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/sections/01_.data.bin	offset=0x310	size=0xb60
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/sections/01_.data.bin	offset=0x0	size=0xb60
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/sections/01_.data.bin	offset=0x624	size=0x72c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/sections/01_.data.bin	offset=0xb04	size=0x72c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/sections/01_.data.bin	offset=0x4f4	size=0x72c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/sections/01_.data.bin	offset=0x130	size=0x3680
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/sections/01_.data.bin	offset=0x0	size=0x3680
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/sections/01_.data.bin	offset=0xb0	size=0x5c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/sections/01_.data.bin	offset=0x90	size=0x5c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/sections/01_.data.bin	offset=0xb0	size=0x5c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9/sections/01_.data.bin	offset=0x90	size=0x5c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/sections/01_.data.bin	offset=0xb0	size=0xb60
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/sections/01_.data.bin	offset=0x310	size=0xb60
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/sections/01_.data.bin	offset=0x0	size=0xb60
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/sections/01_.data.bin	offset=0xd0	size=0x1aa0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/sections/01_.data.bin	offset=0x3a0	size=0x1aa0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a9605beb7534a8e9d7e84e1ba59b5705e5df6ee2dd94a926f3ab912e77acced2/sections/01_.data.bin	offset=0x0	size=0x1aa0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/sections/01_.data.bin	offset=0x624	size=0x72c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/sections/01_.data.bin	offset=0xb04	size=0x72c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/sections/01_.data.bin	offset=0x4f4	size=0x72c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/sections/01_.data.bin	offset=0xb0	size=0xb60
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/sections/01_.data.bin	offset=0x310	size=0xb60
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913/sections/01_.data.bin	offset=0x0	size=0xb60
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/8583ae7f2bb7cafb88e4b08f25acdc116145a616d51d6de1f5db2068ae50d39f/sections/01_.data.bin	offset=0x10	size=0x140
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f/sections/01_.data.bin	offset=0x40	size=0x2c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/79b723712c3959c7834a7694f7c54a5462a48639950778a52c88b6b5b071f34f/sections/01_.data.bin	offset=0x100	size=0x2c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/sections/01_.data.bin	offset=0x130	size=0x3680
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/sections/01_.data.bin	offset=0x0	size=0x3680
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/sections/01_.data.bin	offset=0x20	size=0x1c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/4b1fd6ed651d13fa487a83a749d54fa4dde642dc9347bdffa9048f9dcf6d193e/sections/01_.data.bin	offset=0x0	size=0x1c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/sections/01_.data.bin	offset=0xd0	size=0x1aa0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/sections/01_.data.bin	offset=0x3a0	size=0x1aa0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/sections/01_.data.bin	offset=0x0	size=0x1aa0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/sections/01_.data.bin	offset=0x40	size=0x2c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/3ad9dfec8365315b5f499f23b4f71ae13e68d5482017fd3c727a5d2de9b3f7a0/sections/01_.data.bin	offset=0x100	size=0x2c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/sections/01_.data.bin	offset=0x70	size=0xe20
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin	offset=0x624	size=0x72c0
-4A_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin	offset=0xb04	size=0x72c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin	offset=0x4f4	size=0x72c0
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/10a409f68f86bac9ab516bfff746feeb1c9bb6b1ae16e466b20d66d98050b26f/sections/01_.data.bin	offset=0x10	size=0x140
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca/sections/01_.data.bin	offset=0x70	size=0xe20
-C133_PPI	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/sections/01_.data.bin	offset=0x20	size=0x1c0
-0FD5_RECORD	/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects/074909344165e052625c8888c71109fd0328408b6fe8b931acb63832cffa816a/sections/01_.data.bin	offset=0x0	size=0x1c0
+UNIQUE_MATCHING_FILES: 55
+
+SHA256=03593cfd6213bd47c7e5e583ac12ad7f41dce7e19ff52393da5f8138976d4031 SIZE=0x48
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/49 BdatAccessHandler/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/49 BdatAccessHandler/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+
+SHA256=09f502fce748af00dca07b704b802b90d93628588628ee4f1119a5652b5b0ded SIZE=0x5a
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+
+SHA256=0d2eab4129f09285dce70448a31acb8cc0b4fc8c5b9d3dd37722ddf6e9c9e39b SIZE=0x150000
+PATH: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP
+  MRC_SCHEMA_LIST_HOB: 0x9e4f0
+PATH: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e4f0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/21 -- FV_FSP_M_BACKUP.dump/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e4f0
+
+SHA256=1124529977784de47147bd809d24fb3bf952a714338f4c5d24b0d68a092927a3 SIZE=0x9d826
+PATH: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x95438
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x95438
+
+SHA256=11419bea98c74f6d5aafc622e372411024928eb49d4897ee9a7f727c9c54d9ba SIZE=0xb41
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/body.bin
+  C6AA_PROTOCOL: 0x27
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/body.bin
+  C6AA_PROTOCOL: 0x27
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/body.bin
+  C6AA_PROTOCOL: 0x27
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/body.bin
+  C6AA_PROTOCOL: 0x27
+
+SHA256=1257feb582d2c5e9b0d863ec483147d6e1388b9a5fb6f9afea5e4f9db0e50b16 SIZE=0x7e
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/26 UpdateMemoryRecord/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/26 UpdateMemoryRecord/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+
+SHA256=12a06f08b65f60486baf75b928a13ff02f5cc897beb5d631291ee914b5222ee3 SIZE=0x150000
+PATH: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M
+  MRC_SCHEMA_LIST_HOB: 0x9e4f0
+PATH: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e4f0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/12 -- FV_FSP_M.dump/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e4f0
+
+SHA256=149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242 SIZE=0x9d7c8
+PATH: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9540c
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9540c
+
+SHA256=16c83138a57d8a1eab628ca2635fd5097685cf4cb2fe85905c71642e7b81361f SIZE=0xbcf88
+PATH: /home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e478
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e478
+
+SHA256=18a5e318f34b6ad447f9d7ef86bd8b78765b7cd62e6b487fe3798d0c4deb6c52 SIZE=0xcf6
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/96 MrcHealthDataInit/body.bin
+  C6AA_PROTOCOL: 0x5
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/96 MrcHealthDataInit/body.bin
+  C6AA_PROTOCOL: 0x5
+
+SHA256=19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de SIZE=0xb0000
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S
+  C6AA_PROTOCOL: 0x4b19f
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin
+  C6AA_PROTOCOL: 0x4b19f
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/body.bin
+  C6AA_PROTOCOL: 0x4b19f
+
+SHA256=22dbee19f63eff2f9071e4161d9af1c094fd60bd1d1f38c20df55feb8ca9822e SIZE=0x192a6
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/48 SiInitDxe/body.bin
+  C6AA_PROTOCOL: 0x27, 0x67c0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/48 SiInitDxe/body.bin
+  C6AA_PROTOCOL: 0x27, 0x67c0
+
+SHA256=2f651b74d1a9ed07d82f047e35bca8d40745a2617227a37e8bba49ade492040b SIZE=0xbcf88
+PATH: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e478
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9e478
+
+SHA256=38049dc2d55885a1fdb05efe2f8db4e149ce74450ee65b8bd1bce22d7095d1e9 SIZE=0xa4f6
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/body.bin
+  C6AA_PROTOCOL: 0x5, 0x487c
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/body.bin
+  C6AA_PROTOCOL: 0x5, 0x487c
+
+SHA256=3bd00970bb9d6ac1045e3355ebd11cdc55a21fa940e9db8d6299b5846307ce1b SIZE=0x2860
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x1e50
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x1e50
+
+SHA256=3c9fe05b49f03882221dfe2aa4c711d8d28da6f5ca1b79420724ea64a19abfa0 SIZE=0xaffb8
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+  C6AA_PROTOCOL: 0x4b157
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+  C6AA_PROTOCOL: 0x4b157
+
+SHA256=40ca714277e67c1c980575c394d74585a0acbf7c9ee1efd09fbbe10253a65d73 SIZE=0xaffb8
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+  C6AA_PROTOCOL: 0x4b157
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/body.bin
+  C6AA_PROTOCOL: 0x4b157
+
+SHA256=444323be196203f762db6d8edc37d637153fa5995453be27d1e8097905c82b1c SIZE=0x59f88
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+  C6AA_PROTOCOL: 0x4b0b7
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+  C6AA_PROTOCOL: 0x4b0b7
+
+SHA256=44cb769645723d4e1e330e4a1bed2afe8c975062f7c4912a7c8d313a8a8871e4 SIZE=0x5a010
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+  C6AA_PROTOCOL: 0x4b13f
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+  C6AA_PROTOCOL: 0x4b13f
+
+SHA256=45d76c4b3e841021dfb40808060754230f4ecb72c4f206b5e33a328bdaa33c1c SIZE=0xb0000
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP
+  C6AA_PROTOCOL: 0x4b19f
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/body.bin
+  C6AA_PROTOCOL: 0x4b19f
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/body.bin
+  C6AA_PROTOCOL: 0x4b19f
+
+SHA256=47ff409dc2ad373fbbd24a7f2a7bb7aa408389ba4c25e125c75063ad597125e7 SIZE=0xc4c6
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/body.bin
+  C6AA_PROTOCOL: 0x38, 0x4eb8
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/body.bin
+  C6AA_PROTOCOL: 0x38, 0x4eb8
+
+SHA256=4ce685c8b9e6f4c438c2905b2fab6eb6239f380270516890c669b23fd1c341c5 SIZE=0x410a
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/92 PolicyInitAdvancedDxe/body.bin
+  C6AA_PROTOCOL: 0x2aac
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/92 PolicyInitAdvancedDxe/body.bin
+  C6AA_PROTOCOL: 0x2aac
+
+SHA256=4ced39fd75654954c831b1b96ec92a839e13e80f242629d30c014623c163994f SIZE=0x4ede
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/body.bin
+  C6AA_PROTOCOL: 0x27, 0x4630
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/body.bin
+  C6AA_PROTOCOL: 0x27, 0x4630
+
+SHA256=54bed8986e42c505df73a54e3360fd590c5d59ddd558ead74f1111bd950c1930 SIZE=0xc60
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x9e0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x9e0
+
+SHA256=56de0b63f3175199951badab25bceff437db2ccb5fa08fd32ae9fa1ced16640d SIZE=0xee0
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/26 UpdateMemoryRecord/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0xc90
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/26 UpdateMemoryRecord/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0xc90
+
+SHA256=595e415de9795b4946695b1460e087b8678658b2a98a922cbd8901a5a5d49957 SIZE=0xcc6
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/body.bin
+  C6AA_PROTOCOL: 0x9fc
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/body.bin
+  C6AA_PROTOCOL: 0x9fc
+
+SHA256=5fcb7e670f75b13ddd47c53588a94ea8494e0df70f25be4ecfba9deb0cf2de76 SIZE=0x12ee010
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin
+  MRC_SCHEMA_LIST_HOB: 0x193a08
+  C6AA_PROTOCOL: 0xc3c, 0x14a9bd, 0x14b6d0, 0x14b97d, 0x14c2a8, 0x179f2f, 0x1806c8, 0x1931cd, 0x1939d8, 0x4c2bdd, 0x4c7454, 0x4ce76f, 0x4d05fc, 0x4e1dec, 0x4e82a5, 0x51943c, 0xb83378, 0xb881f8, 0xe42bf7, 0xe47200
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin
+  MRC_SCHEMA_LIST_HOB: 0x193a08
+  C6AA_PROTOCOL: 0xc3c, 0x14a9bd, 0x14b6d0, 0x14b97d, 0x14c2a8, 0x179f2f, 0x1806c8, 0x1931cd, 0x1939d8, 0x4c2bdd, 0x4c7454, 0x4ce76f, 0x4d05fc, 0x4e1dec, 0x4e82a5, 0x51943c, 0xb83378, 0xb881f8, 0xe42bf7, 0xe47200
+
+SHA256=63a145e4a7e9aa6fc5d76d7290d73cf3d3d21e508f3c9b79adf051c0396799a6 SIZE=0x40a0
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/92 PolicyInitAdvancedDxe/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x2a80
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/92 PolicyInitAdvancedDxe/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x2a80
+
+SHA256=63d45bc77a5e8dbe8f490af2c82b6c040e398ab72dde7579713e50681b650e48 SIZE=0xfa2
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/26 UpdateMemoryRecord/body.bin
+  C6AA_PROTOCOL: 0x5, 0xd18
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/26 UpdateMemoryRecord/body.bin
+  C6AA_PROTOCOL: 0x5, 0xd18
+
+SHA256=6c86a4d315a44072939d8cc97ec88ef57d3bb925f7628fade1ea4579fba8fed2 SIZE=0x90
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+
+SHA256=6ca6b56d191f4172bbab307ae27ce4158ab6d2d7f51c3146bab1de7d409201e2 SIZE=0x36
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/48 SiInitDxe/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/48 SiInitDxe/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+
+SHA256=725dcdb39d2ad7e15ef2bea082faec23fff4c536f7a074750f689e2d2a89d7ce SIZE=0x36
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/96 MrcHealthDataInit/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/96 MrcHealthDataInit/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+
+SHA256=73b29716294324970b93010fa5061be66d6ea3a78e8bdc3399d7509b2c05e1ab SIZE=0x90
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/0 MM dependency section/body.bin
+  C6AA_PROTOCOL: 0x34
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/0 MM dependency section/body.bin
+  C6AA_PROTOCOL: 0x34
+
+SHA256=7790fad70a3a89fab35b3f5b7770861fce4f63f061beec051c7d0f72df1d6305 SIZE=0x15ac72
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/body.bin
+  C6AA_PROTOCOL: 0x27694
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/body.bin
+  C6AA_PROTOCOL: 0x27694
+
+SHA256=847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92 SIZE=0x5a000
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+  C6AA_PROTOCOL: 0x4b12f
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+  C6AA_PROTOCOL: 0x4b12f
+
+SHA256=8735ddf1abdab53b28af119d4f9e358c48be279c5040d4535aa47481c051157b SIZE=0x59f88
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+  C6AA_PROTOCOL: 0x4b0b7
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/body.bin
+  C6AA_PROTOCOL: 0x4b0b7
+
+SHA256=87a5e8a5912c25b7b4a20fae5df45b7d3eacf0a2dfe6599270c44e096bc68ce1 SIZE=0x36
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/27 AmiMemoryInfoConfig/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/27 AmiMemoryInfoConfig/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+
+SHA256=90c15b3136191b149eefb3e34d550c506745b67c85bac891fb4457525705e012 SIZE=0x5a010
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+  C6AA_PROTOCOL: 0x4b13f
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/body.bin
+  C6AA_PROTOCOL: 0x4b13f
+
+SHA256=9489d3a406cac26232d3de877c994534616f9e29fd57ac07016140256f4eecc5 SIZE=0x24
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x1
+
+SHA256=9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c SIZE=0x4e20
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x4598
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/422 SaInitDxe/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x4598
+
+SHA256=9cc13cfc087158190a6382addbb77888fdcba576a3e6ceae1085448c6aa37e45 SIZE=0x9d826
+PATH: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x95438
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x95438
+
+SHA256=a0d145e225d50c59dd93abf104b925f82b71d75da9bde57f3d9351f3feceaafb SIZE=0x9a0
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/49 BdatAccessHandler/1 PE32 image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x7f0
+  C6AA_PROTOCOL: 0x7c0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/49 BdatAccessHandler/1 PE32 image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x7f0
+  C6AA_PROTOCOL: 0x7c0
+
+SHA256=a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3 SIZE=0x9d7c8
+PATH: /home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9540c
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x9540c
+
+SHA256=af1149a71f2c406c6530d1af3a51215cffbefda598b8c19aef362163f290039c SIZE=0x28f2
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/body.bin
+  C6AA_PROTOCOL: 0x27, 0x1eb4
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/90 PlatformSetup/body.bin
+  C6AA_PROTOCOL: 0x27, 0x1eb4
+
+SHA256=af636bc60f8be18c9e5cfcdcf055219302d143ff10e7e897332531d2a8660343 SIZE=0xbba
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/27 AmiMemoryInfoConfig/body.bin
+  C6AA_PROTOCOL: 0x5, 0x930
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/27 AmiMemoryInfoConfig/body.bin
+  C6AA_PROTOCOL: 0x5, 0x930
+
+SHA256=b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507 SIZE=0x12ee000
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x1939f8
+  C6AA_PROTOCOL: 0xc2c, 0x14a9ad, 0x14b6c0, 0x14b96d, 0x14c298, 0x179f1f, 0x1806b8, 0x1931bd, 0x1939c8, 0x4c2bcd, 0x4c7444, 0x4ce75f, 0x4d05ec, 0x4e1ddc, 0x4e8295, 0x51942c, 0xb83368, 0xb881e8, 0xe42be7, 0xe471f0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x1939f8
+  C6AA_PROTOCOL: 0xc2c, 0x14a9ad, 0x14b6c0, 0x14b96d, 0x14c298, 0x179f1f, 0x1806b8, 0x1931bd, 0x1939c8, 0x4c2bcd, 0x4c7444, 0x4ce75f, 0x4d05ec, 0x4e1ddc, 0x4e8295, 0x51942c, 0xb83368, 0xb881e8, 0xe42be7, 0xe471f0
+
+SHA256=b9099eca41dc73169af8098e57947d6c4c2aed77d668fd8ec276e157710fc144 SIZE=0xa4a0
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x4850
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/87 PciHotPlug/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x4850
+
+SHA256=c54e50b977e39177f1ee482dada94e2122f2b07de5801aef952bfe343b69a876 SIZE=0x5a000
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+  C6AA_PROTOCOL: 0x4b12f
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin
+  C6AA_PROTOCOL: 0x4b12f
+
+SHA256=d185d592580b55a6d31f5a2643ab1d21520dde8d6c91184673c12c28099e272d SIZE=0x19240
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/48 SiInitDxe/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x6780
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/48 SiInitDxe/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x6780
+
+SHA256=d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215 SIZE=0x15abe0
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x27620
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x27620
+
+SHA256=dafd142824739d68cffa0ef42665459c54960b2cc09fc23517682fd50e08ff83 SIZE=0xa26
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/49 BdatAccessHandler/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x840
+  C6AA_PROTOCOL: 0x5, 0x810
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/49 BdatAccessHandler/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x840
+  C6AA_PROTOCOL: 0x5, 0x810
+
+SHA256=dda142fee690d28a87bae095486ff5a3a8cb3c13e29328cada052a6e582ef5ce SIZE=0xb40
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/27 AmiMemoryInfoConfig/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x8f0
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/27 AmiMemoryInfoConfig/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x8f0
+
+SHA256=df78bfb298ef08c56e55964647b04db80b6bc65e4f838652e463cd3162cdc14e SIZE=0x90
+PATH: /home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+PATH: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/20 -- FV_FSP_S_BACKUP.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/18 SaInitDxeFsp/0 DXE dependency section/body.bin
+  C6AA_PROTOCOL: 0x23
+
+SHA256=e2215ff070607330f9ea7df7addc40a5b7c0e7e9ad4f15edc82921cd0962c228 SIZE=0xc400
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x4e20
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/246 SaLateInitSmm/1 PE32 image section/body.bin
+  C6AA_PROTOCOL: 0x4e20
+
+SHA256=e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80 SIZE=0x12edf88
+PATH: /home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x193980
+  C6AA_PROTOCOL: 0xbb4, 0x14a935, 0x14b648, 0x14b8f5, 0x14c220, 0x179ea7, 0x180640, 0x193145, 0x193950, 0x4c2b55, 0x4c73cc, 0x4ce6e7, 0x4d0574, 0x4e1d64, 0x4e821d, 0x5193b4, 0xb832f0, 0xb88170, 0xe42b6f, 0xe47178
+PATH: /home/u/code/FW_DUMP/UEFIExtract/FV/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+  MRC_SCHEMA_LIST_HOB: 0x193980
+  C6AA_PROTOCOL: 0xbb4, 0x14a935, 0x14b648, 0x14b8f5, 0x14c220, 0x179ea7, 0x180640, 0x193145, 0x193950, 0x4c2b55, 0x4c73cc, 0x4ce6e7, 0x4d0574, 0x4e1d64, 0x4e821d, 0x5193b4, 0xb832f0, 0xb88170, 0xe42b6f, 0xe47178

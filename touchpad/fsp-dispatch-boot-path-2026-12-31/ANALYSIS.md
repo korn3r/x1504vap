@@ -2719,3 +2719,20 @@ Input report: `touchpad/wrmsr-archive-audit-2026-12-31.txt` (1,089 disassembly f
 
 `CpuMpPei`: `FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm`, lines 6960–7100 and 8460–8560 (RVA `0x4F9E–0x50FE`, helper `0x6147`).
 
+
+### Follow-up: FSP-S trigger callers and CpuMpPei region-HOB provenance
+
+**SiInitFsp caller**
+
+- In `f4719244.../disassembly.asm`, code at RVA `0x19233–0x1923F` loads a global pointer from `[0x3D53C]`, then passes `[global+0x1C]` in EDX and `[global+0x20]` in ECX to `call 0x19A4E`.
+- Thus the microcode scanner is reached through a direct call in the same SiInitFsp image, and its scan start/length arguments originate from a global context structure. The semantic identity of that structure and the runtime values remain unproven.
+
+**CpuMpPei caller and HOB source**
+
+- In `c8f6cfa4.../disassembly.asm`, caller at RVA `0x46DD–0x4712` obtains the HOB list (`call 0x22EC`), then calls the HOB lookup helper `0x233A` with a GUID pointer at `.data` RVA `0x66C0`.
+- On a successful lookup, it reads HOB fields `+0x18` and `+0x1C` into context `[ESI+0x398]` / `[ESI+0x39C]`, and fields `+0x20` and `+0x24` into `[ESI+0x3A0]` / `[ESI+0x3A4]`. The microcode scan routine at `0x4F9E` later uses `[EDI+0x398]` as region base and `[EDI+0x3A0]` as region size.
+- The 16 bytes at `.data` RVA `0x66C0` are `1D F1 78 D1 16 87 8E 41 A1 31 96 7D 2A C4 28 33`, decoding as EFI GUID `D178F11D-8716-418E-A131-967D2AC42833`. No semantic GUID name is assigned here; the lookup and field use establish only that CpuMpPei obtains its scan-region descriptor through this GUID HOB.
+- Two direct callers of the common routine `0x4F9E` are present at `0x36B3` and `0x4731`. The latter follows the HOB lookup and context-field initialization described above.
+
+**Updated evidence assessment:** CpuMpPei's trigger is not an isolated `WRMSR` sequence. A direct caller populates its scan-region base/size from a HOB found by a specific GUID, then invokes the scanner. The actual HOB contents, whether the GUID HOB is present at runtime, and whether a candidate newer than the current revision is found remain unknown.
+

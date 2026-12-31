@@ -427,3 +427,81 @@ Intel EAS §7.2.2 describes dispatch mode as exposing FSP FVs to the bootloader 
 - **Confirmed:** the same nested FV bytes occur at the two distinct flash-backed locations corresponding to `0xFF732070` and `0xFFA80070`.
 - **Strongly inferred:** the platform packages an FV copy for PEI dispatch at `0xFF732070` while the FSP component header retains a preferred component base at `0xFFA80070`. The two addresses should not be conflated.
 - **Unknown:** whether the platform also invokes the FSP-S API in API mode, whether any component-level rebasing is performed elsewhere, and whether the observed dispatch-compatible path is the actual selected boot mode.
+
+
+## Follow-up: FSP-S FSPH API entrypoints and common dispatcher (2026-12-31)
+
+### Source and image mapping
+
+Nested FSP-S FV:
+`11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin`
+
+- FV size / FvLength: `0x5A000`; HeaderLength `0x48`; ExtHeaderOffset `0x60`.
+- FSPH ImageBase `0xFFA80070`; ImageSize `0x5A000`.
+- FFS GUID `8B9839E0-210F-954D-AE34-C469B10E13F8`, file type `0x03`, file range FV `0x130..0x6F0`.
+- TE section starts at FV offset `0x14C`; payload at `0x150`; section type `0x12`; payload size `0x5A0`.
+- TE payload SHA-256: `b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4`.
+- TE header: IA-32, 3 sections, StrippedSize `0x1A8`, AddressOfEntryPoint `0x25D`, BaseOfCode `0x220`, ImageBase `0xFFA80040`.
+
+The TE ImageBase differs from FSPH.ImageBase. The `objdump --adjust-vma=0xFFA80070` commands used for the supplied disassembly are a convenient linear display of FV file offsets; their displayed addresses must not be mistaken for a validated TE virtual-address mapping. Apply TE section mapping and stripped-header adjustment before assigning runtime VAs to arbitrary TE offsets.
+
+### FSPH API offsets resolve to executable stubs
+
+| API | FSPH offset | Preferred FSPH address |
+|---|---:|---:|
+| NotifyPhase | `0x1F0` | `0xFFA80260` |
+| FspSiliconInit | `0x1FA` | `0xFFA8026A` |
+| FspMultiPhaseSiInit | `0x204` | `0xFFA80274` |
+| TempRamInit, FspMemoryInit, TempRamExit | `0` | zero / unavailable |
+
+At the corresponding FV offsets, the user captured:
+
+- `FV+0x1F0`: `B8 02 00 00 00 E9 36 00 00 00` — `mov eax,2; jmp rel32`.
+- `FV+0x1FA`: `B8 05 00 00 00 E9 2C 00 00 00` — `mov eax,5; jmp rel32`.
+- `FV+0x204`: `B8 06 00 00 00 E9 22 00 00 00` — `mov eax,6; jmp rel32`.
+
+Each jump resolves to FV offset `0x230). Thus the three FSPH entrypoints are executable stubs converging on one common dispatcher; the immediate values 2, 5 and 6 are passed as API IDs.
+
+### Common dispatcher and callee
+
+At FV offset `0x230), the common dispatcher validates its entry context, saves registers, and calls the internal handler at **FV file offset `0x3A5`**. The call instruction is at FV offset `0x247`, with rel32 `+0x159`; next offset `0x24C + 0x159 = 0x3A5`. Under the supplied FV-offset objdump display, the target was labelled `0xFFA80415`. The actual byte location is independently confirmed by the raw FV dump.
+
+Callee prologue at FV offset `0x3A5`:
+
+```asm
+push ebx
+mov  bl, [esp+0x08]      ; API ID
+push esi
+xor  esi, esi
+push edi
+mov  edi, [0xFED00148]   ; global state pointer
+```
+
+The caller pushes the API ID from EAX and a second value from its saved stack context. In the callee, the ID is read into BL; the second original argument is read at `[esp+0x14]` in the ID-5 branch.
+
+### Handler behavior in the captured range
+
+The handler compares BL against API IDs and uses the global pointer at `0xFED00148):
+
+- **ID 2 (NotifyPhase stub):** requires the global pointer to be neither NULL nor `0xFFFFFFFF`, and the first DWORD at that pointer to equal `0x44505346` (bytes `FSPD`). On success, the common success path stores ID 2 at global-state offset `+0x14`. Invalid pointer/signature returns `0x80000003`.
+- **ID 5 (FspSiliconInit stub):** requires a valid global pointer and `FSPD` signature. It reads the second API argument from `[esp+0x14]`. If non-NULL, it calls the helper at FV offset `0x4B0` with `ECX=5` and that argument in EDX. A negative helper result sets `ESI=0x80000002`. This branch clears the DWORD at global-state-structure offset `+0x18`; on non-error completion it stores ID 5 at offset `+0x14`.
+- **ID 6 (FspMultiPhaseSiInit stub):** shares the valid-global-pointer and `FSPD` signature checks, but skips the ID-5-specific helper and the clear of offset `+0x18`. On success it stores ID 6 at global-state offset `+0x14`.
+- Other IDs have additional branches (including IDs 3, 4, 7 and 8) and are not fully characterized by the captured range.
+
+The helper at FV offset `0x4B0` validates the ID-5 second argument. In the supplied bytes, selector 3 checks a non-NULL argument for DWORD signatures `ADLU` and `PD_M`, checks a field at `+0x28), and tests the low 12 bits of a DWORD at `+0x30). Selector 5 selects a pointer from global-state offset `+0x60` when non-NULL, otherwise uses the supplied argument, and checks signatures `ADLU` and `PD_S`. Validation failures return `0x80000002`; successful paths return zero. The high-level meanings of these structures and fields remain unknown.
+
+**Important distinction:** the API names are supplied by the FSPH fields; the numeric IDs are confirmed by the executable stubs and handler. The full semantics of the state structure and what happens after the ID is stored are not yet established.
+
+### Evidence classification
+
+- **Confirmed (static bytes):** the three FSPH API offsets point into the TE payload and begin with executable `mov eax,imm32; jmp rel32` stubs.
+- **Confirmed (static control flow):** all three stubs branch to the common dispatcher at FV offset `0x230`; the dispatcher calls the handler at FV offset `0x3A5`.
+- **Confirmed (static handler):** IDs 2, 5 and 6 are consumed by distinct handler branches corresponding to NotifyPhase, FspSiliconInit and FspMultiPhaseSiInit stubs; the handler validates a global `FSPD` pointer and stores the ID at state offset `+0x14` on successful paths.
+- **Observed:** ID 5 has an additional argument-validation path and clears state offset `+0x18`; ID 6 does not take that path in the captured handler.
+- **Unknown:** runtime invocation of any API; meanings of FSPD state offsets `+0x14`, `+0x18), and `+0x60`; later operation/consumer of the stored ID; and whether platform firmware invokes FSP-S API mode in addition to publishing its FV for PEI dispatch.
+
+### Next checks
+
+1. Capture the complete handler from FV offset `0x3A5` through its return and the complete helper at FV offset `0x4B0`, including all branches.
+2. Trace references to `0xFED00148` and its structure offsets across the full TE image; identify where the `FSPD` state is allocated/initialized and how offset `+0x14` is consumed.
+3. Search platform/FSP wrapper code for indirect calls through the FSPH API offsets or the FSP-S base. Do not treat the presence of stubs or the wrapper's FV-info PPI publication as proof that these APIs execute.

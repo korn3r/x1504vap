@@ -28,7 +28,7 @@ The following full disassemblies were already present in the normalized archive 
 
 | Module | SHA-256 | Result |
 |---|---|---|
-| FspInit | `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b` | Five confirmed InstallPpi registrations; all five GUIDs are non-target. |
+| FspInit | `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b` | Earlier five/non-target summary is superseded. Follow-up found a conditional InstallPpi of `1A266768-FD43-4E18-A88A-35C794C3910E` via static descriptor `0x4B80`, plus a separate conditional dynamic descriptor for `5CB9CB3D-31A4-480C-9498-29D269BACFBA`. See the [CpuMpPei DEPEX follow-up](../pcd-db-followup-2026-12-30/455702CE-HOB-PRODUCER-2026-12-31.md#fsp-s-dispatch-prerequisite-fspinit-publishes-the-cpumpeipei-depex-marker).
 | FspEndOfPei2Peim | `60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313` | One confirmed InstallPpi descriptor; GUID `22839181-D018-4D7C-9D62-F5A5701C6680`, non-target. |
 | FspNotifyPhasePeim | `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb` | Five confirmed InstallPpi registrations; all five GUIDs are non-target. |
 | SaInitFsp | `65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5` | Three NotifyPpi-shaped descriptors; no InstallPpi call confirmed in inspected code. |

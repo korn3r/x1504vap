@@ -1694,3 +1694,65 @@ Still unknown:
 The earlier descriptions of FspInit's +0x2C/+0x34 inputs as saved EDX/EAX are incorrect and superseded. The earlier FSP-M frame-layout discrepancy is real for the initial FSP-M API frame, but that is not the frame read by FspInit during FspSiliconInit: the FSP-S API trampoline replaces FSPD+0x08 with the FSP-S caller frame before FspInit runs.
 
 Evidence: FSP-S TE disassembly above; FSP-S FSP_INFO_HEADER at outer FV offset 0x104; FspInit disassembly at .text+0x7C9–0x807; Intel FSP EAS and EDK II FSP API index definition.
+
+## UPD provenance follow-up: default zero field and wrapper audit (2026-12-31)
+
+### 1. Default template value is zero
+
+The primary and backup FSP-S raw PD_S sections are byte-identical:
+- FFS GUID: E3CD9B18-998C-4F76-B65E-98B154E5446F.
+- Size: 4,200 bytes (0x1068).
+- SHA-256: 817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4.
+- Little-endian DWORD at PD_S+0x68C: 0x00000000 in both copies.
+- The adjacent +0x680..+0x6BC values were captured in the raw-inspection output referenced by the earlier raw-image section.
+
+Thus the shipped default raw PD_S template does not contain a non-NULL 5CB9 proxy target pointer at +0x68C.
+
+### 2. Local wrapper images reviewed
+
+#### FspsWrapperPeim
+- TE SHA-256: 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368.
+- Source: FV_BB_AFTER_MEMORY_WRAPPER, FFS file 14E428FA-1A12-4875-B637-8B3CC87FDF07, module FspsWrapperPeim.
+- Entry point: RVA 0x3F6.
+- Entry path at 0x3F6–0x41C calls local helpers 0x9CB, 0x7AD and 0x451. The helper path builds/installs PEI notification/PPI descriptors; it does not contain a visible FspSiliconInit API call or an FSPS_UPD allocation/copy/update sequence.
+- The stack-switch trampoline at 0x3D6–0x3F5 exchanges FSPD+0x08 through helper 0xA28. Its visible frame layout differs from the FspInit API frame and does not populate PD_S+0x68C.
+
+#### FspWrapperPeim
+- TE SHA-256: ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c.
+- Source: FV_BB_AFTER_MEMORY_WRAPPER, module FspWrapperPeim.
+- Entry point RVA 0x355 branches to 0x455. The reviewed entry path initializes platform/PEI state and invokes local helpers; it does not expose a statically identifiable FSP-S API entry call, FSPS_UPD copy, or write to a PD_S+0x68C field.
+- The image's indirect calls in the inspected regions are through PEI service/PPI-like tables. This review did not identify one as a call to the FSP-S FspSiliconInit entrypoint.
+
+These are bounded static reviews of the two named wrapper images, not proof that no other firmware component or external bootloader supplies a non-NULL FspsUpdDataPtr.
+
+### 3. EDK II reference pattern (not evidence of ASUS execution)
+
+The EDK II FspsWrapperPeim reference implementation demonstrates the conventional dynamic-update path:
+1. Locate FSP-S header.
+2. Allocate a buffer sized by FSPH.CfgRegionSize.
+3. Copy the default bytes from ImageBase + CfgRegionOffset.
+4. Call UpdateFspsUpdData() on the copy.
+5. Pass the resulting pointer to CallFspSiliconInit().
+
+References:
+- EDK II FspsWrapperPeim.c: https://qemu.googlesource.com/edk2/+/refs/heads/dependabot/github_actions/actions/stale-9/IntelFsp2WrapperPkg/FspsWrapperPeim/FspsWrapperPeim.c
+- Intel FSP EAS v2.4, section 9.10.2: FspsUpdDataPtr may be NULL, in which case FSP uses default parameters: https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf
+- Intel FSP EAS v2.0, section 6: bootloader may copy the whole UPD structure, modify it, and pass the pointer; NULL selects the built-in default UPD: https://cdrdv2-public.intel.com/334423/fsp-architecture-spec-v2.pdf
+
+The reference source is a model of what a wrapper can do, not evidence that the ASUS binary implements the same code. The local FspsWrapperPeim image does not show that reference update sequence.
+
+### 4. Current evidence-based conclusion
+
+**Confirmed:** the default raw PD_S+0x68C is zero in both FSP-S copies.
+
+**Observed:** the two locally archived wrapper images reviewed do not expose an identifiable FSPS_UPD copy/patch path or direct FspSiliconInit API call in their inspected entry paths.
+
+**Inferred:** if the target boot uses the default configuration pointer (FspsUpdDataPtr == NULL), FspInit sees the default zero field and does not take the non-NULL 5CB9 proxy-target branch. Its zero-field branch is the marker-PPI path already documented in the 5CB9 publication-order report.
+
+**Unknown:** whether the actual boot calls FspSiliconInit with NULL or a dynamically prepared FSPS_UPD; whether an external bootloader/SEC component or another PEIM constructs that buffer; and whether that dynamic copy changes +0x68C from zero.
+
+### 5. Next search boundary
+
+Do not repeat the raw-template scan or limit the search to FspsWrapperPeim. The next target is the firmware component that calls the FSP-S API from outside the FSP-S image. Search SEC/bootloader and all PEIM/DXE images for the generic FSP API invocation sequence: obtain FSP_INFO_HEADER, read API entry offset at +0x1FA, resolve ImageBase + offset, and call with the candidate FspsUpdDataPtr. In parallel, search for a copy of CfgRegionSize bytes from ImageBase+CfgRegionOffset followed by writes into the copied buffer before the API call. The absence of a literal 0xFFA8026A reference is not meaningful if the caller resolves the API address through the header.
+
+Evidence: object metadata/disassembly for FspsWrapperPeim and FspWrapperPeim under FW_DUMP/objdump-archive/objects/<SHA>/; primary/backup raw PD_S records; EDK II and Intel references above.

@@ -1,697 +1,231 @@
-IMG="/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin"
+BASE="/home/u/code/x1504vap315-all-extract"
 
-for RANGE in \
-  0x47fb:0x4904 \
-  0x4904:0x4ac7 \
-  0x4ac7:0x4b50 \
-  0x4beb:0x4d81 \
-  0x4d81:0x4e80 \
-  0x2f34:0x2fa0 \
-  0x36c8:0x3750
-do
-  START=${RANGE%:*}
-  END=${RANGE#*:}
-  echo "=== $START–$END ==="
-  objdump -d -Mintel \
-    --start-address="$START" \
-    --stop-address="$END" "$IMG"
-done
-=== 0x47fb–0x4904 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
+echo "=== firmware volumes ==="
+find "$BASE" -maxdepth 2 -type d \
+  \( -iname '*FV*' -o -iname '*boot*' -o -iname '*sec*' \) \
+  -printf '%p\n' | sort
 
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-000047fb <.text+0x459b>:
-    47fb:	83 ec 10             	sub    esp,0x10
-    47fe:	53                   	push   ebx
-    47ff:	55                   	push   ebp
-    4800:	56                   	push   esi
-    4801:	57                   	push   edi
-    4802:	8b f2                	mov    esi,edx
-    4804:	8b f9                	mov    edi,ecx
-    4806:	e8 29 e7 ff ff       	call   0x2f34
-    480b:	8b d8                	mov    ebx,eax
-    480d:	89 7c 24 1c          	mov    DWORD PTR [esp+0x1c],edi
-    4811:	8d 4c 24 18          	lea    ecx,[esp+0x18]
-    4815:	81 e7 ff ff ff 00    	and    edi,0xffffff
-    481b:	8b 03                	mov    eax,DWORD PTR [ebx]
-    481d:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
-    4821:	e8 2a 03 00 00       	call   0x4b50
-    4826:	8b 4c 24 18          	mov    ecx,DWORD PTR [esp+0x18]
-    482a:	3b 4b 0c             	cmp    ecx,DWORD PTR [ebx+0xc]
-    482d:	74 0a                	je     0x4839
-    482f:	b8 07 00 00 80       	mov    eax,0x80000007
-    4834:	e9 c3 00 00 00       	jmp    0x48fc
-    4839:	85 f6                	test   esi,esi
-    483b:	75 0a                	jne    0x4847
-    483d:	b8 02 00 00 80       	mov    eax,0x80000002
-    4842:	e9 b5 00 00 00       	jmp    0x48fc
-    4847:	3b 7b 08             	cmp    edi,DWORD PTR [ebx+0x8]
-    484a:	72 0a                	jb     0x4856
-    484c:	b8 0e 00 00 80       	mov    eax,0x8000000e
-    4851:	e9 a6 00 00 00       	jmp    0x48fc
-    4856:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
-    485a:	6b ef 14             	imul   ebp,edi,0x14
-    485d:	8b 44 28 04          	mov    eax,DWORD PTR [eax+ebp*1+0x4]
-    4861:	83 66 04 00          	and    DWORD PTR [esi+0x4],0x0
-    4865:	83 66 08 00          	and    DWORD PTR [esi+0x8],0x0
-    4869:	89 06                	mov    DWORD PTR [esi],eax
-    486b:	3b 7b 0c             	cmp    edi,DWORD PTR [ebx+0xc]
-    486e:	75 07                	jne    0x4877
-    4870:	c7 46 08 01 00 00 00 	mov    DWORD PTR [esi+0x8],0x1
-    4877:	8b 83 80 03 00 00    	mov    eax,DWORD PTR [ebx+0x380]
-    487d:	69 cf 90 00 00 00    	imul   ecx,edi,0x90
-    4883:	80 7c 01 10 00       	cmp    BYTE PTR [ecx+eax*1+0x10],0x0
-    4888:	74 04                	je     0x488e
-    488a:	83 4e 08 04          	or     DWORD PTR [esi+0x8],0x4
-    488e:	8b 83 80 03 00 00    	mov    eax,DWORD PTR [ebx+0x380]
-    4894:	83 7c 01 14 04       	cmp    DWORD PTR [ecx+eax*1+0x14],0x4
-    4899:	75 06                	jne    0x48a1
-    489b:	83 66 08 fd          	and    DWORD PTR [esi+0x8],0xfffffffd
-    489f:	eb 04                	jmp    0x48a5
-    48a1:	83 4e 08 02          	or     DWORD PTR [esi+0x8],0x2
-    48a5:	8b 5c 24 14          	mov    ebx,DWORD PTR [esp+0x14]
-    48a9:	8d 46 14             	lea    eax,[esi+0x14]
-    48ac:	50                   	push   eax
-    48ad:	8d 46 10             	lea    eax,[esi+0x10]
-    48b0:	50                   	push   eax
-    48b1:	8b 4c 2b 04          	mov    ecx,DWORD PTR [ebx+ebp*1+0x4]
-    48b5:	8d 56 0c             	lea    edx,[esi+0xc]
-    48b8:	e8 0d e0 ff ff       	call   0x28ca
-    48bd:	f7 44 24 24 00 00 00 	test   DWORD PTR [esp+0x24],0x1000000
-    48c4:	01 
-    48c5:	59                   	pop    ecx
-    48c6:	59                   	pop    ecx
-    48c7:	74 23                	je     0x48ec
-    48c9:	8b 4c 2b 04          	mov    ecx,DWORD PTR [ebx+ebp*1+0x4]
-    48cd:	8d 46 2c             	lea    eax,[esi+0x2c]
-    48d0:	50                   	push   eax
-    48d1:	8d 46 28             	lea    eax,[esi+0x28]
-    48d4:	50                   	push   eax
-    48d5:	8d 46 1c             	lea    eax,[esi+0x1c]
-    48d8:	50                   	push   eax
-    48d9:	8d 46 20             	lea    eax,[esi+0x20]
-    48dc:	50                   	push   eax
-    48dd:	8d 46 24             	lea    eax,[esi+0x24]
-    48e0:	50                   	push   eax
-    48e1:	8d 56 18             	lea    edx,[esi+0x18]
-    48e4:	e8 84 e1 ff ff       	call   0x2a6d
-    48e9:	83 c4 14             	add    esp,0x14
-    48ec:	8b 4c 24 24          	mov    ecx,DWORD PTR [esp+0x24]
-    48f0:	85 c9                	test   ecx,ecx
-    48f2:	74 06                	je     0x48fa
-    48f4:	8b 44 2b 08          	mov    eax,DWORD PTR [ebx+ebp*1+0x8]
-    48f8:	89 01                	mov    DWORD PTR [ecx],eax
-    48fa:	33 c0                	xor    eax,eax
-    48fc:	5f                   	pop    edi
-    48fd:	5e                   	pop    esi
-    48fe:	5d                   	pop    ebp
-    48ff:	5b                   	pop    ebx
-    4900:	83 c4 10             	add    esp,0x10
-    4903:	c3                   	ret
-=== 0x4904–0x4ac7 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-00004904 <.text+0x46a4>:
-    4904:	55                   	push   ebp
-    4905:	8b ec                	mov    ebp,esp
-    4907:	83 e4 f8             	and    esp,0xfffffff8
-    490a:	83 ec 20             	sub    esp,0x20
-    490d:	53                   	push   ebx
-    490e:	55                   	push   ebp
-    490f:	56                   	push   esi
-    4910:	8b f1                	mov    esi,ecx
-    4912:	88 54 24 13          	mov    BYTE PTR [esp+0x13],dl
-    4916:	57                   	push   edi
-    4917:	b9 20 03 00 00       	mov    ecx,0x320
-    491c:	89 74 24 1c          	mov    DWORD PTR [esp+0x1c],esi
-    4920:	e8 91 db ff ff       	call   0x24b6
-    4925:	c1 e8 10             	shr    eax,0x10
-    4928:	f6 d0                	not    al
-    492a:	24 01                	and    al,0x1
-    492c:	89 44 24 24          	mov    DWORD PTR [esp+0x24],eax
-    4930:	e8 77 df ff ff       	call   0x28ac
-    4935:	9c                   	pushf
-    4936:	58                   	pop    eax
-    4937:	c1 e8 09             	shr    eax,0x9
-    493a:	24 01                	and    al,0x1
-    493c:	89 44 24 20          	mov    DWORD PTR [esp+0x20],eax
-    4940:	fa                   	cli
-    4941:	e8 93 de ff ff       	call   0x27d9
-    4946:	e8 e9 e5 ff ff       	call   0x2f34
-    494b:	8d 4c 24 18          	lea    ecx,[esp+0x18]
-    494f:	8b e8                	mov    ebp,eax
-    4951:	e8 fa 01 00 00       	call   0x4b50
-    4956:	8b 4c 24 18          	mov    ecx,DWORD PTR [esp+0x18]
-    495a:	3b 4d 0c             	cmp    ecx,DWORD PTR [ebp+0xc]
-    495d:	74 0a                	je     0x4969
-    495f:	b8 07 00 00 80       	mov    eax,0x80000007
-    4964:	e9 56 01 00 00       	jmp    0x4abf
-    4969:	3b 75 08             	cmp    esi,DWORD PTR [ebp+0x8]
-    496c:	72 0a                	jb     0x4978
-    496e:	b8 0e 00 00 80       	mov    eax,0x8000000e
-    4973:	e9 47 01 00 00       	jmp    0x4abf
-    4978:	8b 85 80 03 00 00    	mov    eax,DWORD PTR [ebp+0x380]
-    497e:	69 ce 90 00 00 00    	imul   ecx,esi,0x90
-    4984:	8b 44 01 14          	mov    eax,DWORD PTR [ecx+eax*1+0x14]
-    4988:	83 f8 04             	cmp    eax,0x4
-    498b:	75 0a                	jne    0x4997
-    498d:	b8 02 00 00 80       	mov    eax,0x80000002
-    4992:	e9 28 01 00 00       	jmp    0x4abf
-    4997:	3b 75 0c             	cmp    esi,DWORD PTR [ebp+0xc]
-    499a:	74 f1                	je     0x498d
-    499c:	83 f8 02             	cmp    eax,0x2
-    499f:	75 0a                	jne    0x49ab
-    49a1:	b8 06 00 00 80       	mov    eax,0x80000006
-    49a6:	e9 14 01 00 00       	jmp    0x4abf
-    49ab:	8d 9d 9c 00 00 00    	lea    ebx,[ebp+0x9c]
-    49b1:	c6 85 94 00 00 00 01 	mov    BYTE PTR [ebp+0x94],0x1
-    49b8:	8d bd d8 00 00 00    	lea    edi,[ebp+0xd8]
-    49be:	c6 03 00             	mov    BYTE PTR [ebx],0x0
-    49c1:	c6 07 00             	mov    BYTE PTR [edi],0x0
-    49c4:	89 b5 98 00 00 00    	mov    DWORD PTR [ebp+0x98],esi
-    49ca:	b9 1b 00 00 00       	mov    ecx,0x1b
-    49cf:	0f 32                	rdmsr
-    49d1:	89 44 24 28          	mov    DWORD PTR [esp+0x28],eax
-    49d5:	25 ff fe ff ff       	and    eax,0xfffffeff
-    49da:	89 44 24 28          	mov    DWORD PTR [esp+0x28],eax
-    49de:	89 54 24 2c          	mov    DWORD PTR [esp+0x2c],edx
-    49e2:	8b 54 24 2c          	mov    edx,DWORD PTR [esp+0x2c]
-    49e6:	8b 44 24 28          	mov    eax,DWORD PTR [esp+0x28]
-    49ea:	b9 1b 00 00 00       	mov    ecx,0x1b
-    49ef:	0f 30                	wrmsr
-    49f1:	6a 01                	push   0x1
-    49f3:	55                   	push   ebp
-    49f4:	68 80 32 00 00       	push   0x3280
-    49f9:	56                   	push   esi
-    49fa:	32 d2                	xor    dl,dl
-    49fc:	8b cd                	mov    ecx,ebp
-    49fe:	e8 c0 f3 ff ff       	call   0x3dc3
-    4a03:	8d b5 a4 00 00 00    	lea    esi,[ebp+0xa4]
-    4a09:	8b ce                	mov    ecx,esi
-    4a0b:	e8 54 e9 ff ff       	call   0x3364
-    4a10:	57                   	push   edi
-    4a11:	53                   	push   ebx
-    4a12:	e8 ff cc ff ff       	call   0x1716
-    4a17:	83 c4 18             	add    esp,0x18
-    4a1a:	32 d2                	xor    dl,dl
-    4a1c:	8b ce                	mov    ecx,esi
-    4a1e:	e8 c5 e9 ff ff       	call   0x33e8
-    4a23:	b9 1b 00 00 00       	mov    ecx,0x1b
-    4a28:	0f 32                	rdmsr
-    4a2a:	89 44 24 28          	mov    DWORD PTR [esp+0x28],eax
-    4a2e:	0d 00 01 00 00       	or     eax,0x100
-    4a33:	89 44 24 28          	mov    DWORD PTR [esp+0x28],eax
-    4a37:	89 54 24 2c          	mov    DWORD PTR [esp+0x2c],edx
-    4a3b:	8b 54 24 2c          	mov    edx,DWORD PTR [esp+0x2c]
-    4a3f:	8b 44 24 28          	mov    eax,DWORD PTR [esp+0x28]
-    4a43:	b9 1b 00 00 00       	mov    ecx,0x1b
-    4a48:	0f 30                	wrmsr
-    4a4a:	e8 2d dd ff ff       	call   0x277c
-    4a4f:	69 74 24 18 90 00 00 	imul   esi,DWORD PTR [esp+0x18],0x90
-    4a56:	00 
-    4a57:	eb 02                	jmp    0x4a5b
-    4a59:	f3 90                	pause
-    4a5b:	8b 85 80 03 00 00    	mov    eax,DWORD PTR [ebp+0x380]
-    4a61:	83 7c 06 14 03       	cmp    DWORD PTR [esi+eax*1+0x14],0x3
-    4a66:	75 f1                	jne    0x4a59
-    4a68:	8b 8d 80 03 00 00    	mov    ecx,DWORD PTR [ebp+0x380]
-    4a6e:	03 ce                	add    ecx,esi
-    4a70:	c6 85 94 00 00 00 00 	mov    BYTE PTR [ebp+0x94],0x0
-    4a77:	80 7c 24 17 00       	cmp    BYTE PTR [esp+0x17],0x0
-    4a7c:	75 05                	jne    0x4a83
-    4a7e:	6a 04                	push   0x4
-    4a80:	5a                   	pop    edx
-    4a81:	eb 02                	jmp    0x4a85
-    4a83:	33 d2                	xor    edx,edx
-    4a85:	e8 29 e8 ff ff       	call   0x32b3
-    4a8a:	80 7c 24 20 00       	cmp    BYTE PTR [esp+0x20],0x0
-    4a8f:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
-    4a93:	89 45 0c             	mov    DWORD PTR [ebp+0xc],eax
-    4a96:	74 03                	je     0x4a9b
-    4a98:	fb                   	sti
-    4a99:	eb 01                	jmp    0x4a9c
-    4a9b:	fa                   	cli
-    4a9c:	80 7c 24 24 00       	cmp    BYTE PTR [esp+0x24],0x0
-    4aa1:	74 1a                	je     0x4abd
-    4aa3:	be 20 03 00 00       	mov    esi,0x320
-    4aa8:	8b ce                	mov    ecx,esi
-    4aaa:	e8 07 da ff ff       	call   0x24b6
-    4aaf:	25 ff ff fe ff       	and    eax,0xfffeffff
-    4ab4:	8b ce                	mov    ecx,esi
-    4ab6:	8b d0                	mov    edx,eax
-    4ab8:	e8 31 da ff ff       	call   0x24ee
-    4abd:	33 c0                	xor    eax,eax
-    4abf:	5f                   	pop    edi
-    4ac0:	5e                   	pop    esi
-    4ac1:	5d                   	pop    ebp
-    4ac2:	5b                   	pop    ebx
-    4ac3:	8b e5                	mov    esp,ebp
-    4ac5:	5d                   	pop    ebp
-    4ac6:	c3                   	ret
-=== 0x4ac7–0x4b50 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-00004ac7 <.text+0x4867>:
-    4ac7:	55                   	push   ebp
-    4ac8:	8b ec                	mov    ebp,esp
-    4aca:	51                   	push   ecx
-    4acb:	53                   	push   ebx
-    4acc:	56                   	push   esi
-    4acd:	57                   	push   edi
-    4ace:	8a da                	mov    bl,dl
-    4ad0:	8b f1                	mov    esi,ecx
-    4ad2:	e8 5d e4 ff ff       	call   0x2f34
-    4ad7:	8d 4d fc             	lea    ecx,[ebp-0x4]
-    4ada:	8b f8                	mov    edi,eax
-    4adc:	e8 6f 00 00 00       	call   0x4b50
-    4ae1:	8b 47 0c             	mov    eax,DWORD PTR [edi+0xc]
-    4ae4:	39 45 fc             	cmp    DWORD PTR [ebp-0x4],eax
-    4ae7:	74 07                	je     0x4af0
-    4ae9:	b8 07 00 00 80       	mov    eax,0x80000007
-    4aee:	eb 59                	jmp    0x4b49
-    4af0:	3b f0                	cmp    esi,eax
-    4af2:	75 07                	jne    0x4afb
-    4af4:	b8 02 00 00 80       	mov    eax,0x80000002
-    4af9:	eb 4e                	jmp    0x4b49
-    4afb:	3b 77 08             	cmp    esi,DWORD PTR [edi+0x8]
-    4afe:	72 07                	jb     0x4b07
-    4b00:	b8 0e 00 00 80       	mov    eax,0x8000000e
-    4b05:	eb 42                	jmp    0x4b49
-    4b07:	84 db                	test   bl,bl
-    4b09:	75 16                	jne    0x4b21
-    4b0b:	69 ce 90 00 00 00    	imul   ecx,esi,0x90
-    4b11:	6a 04                	push   0x4
-    4b13:	5a                   	pop    edx
-    4b14:	03 8f 80 03 00 00    	add    ecx,DWORD PTR [edi+0x380]
-    4b1a:	e8 94 e7 ff ff       	call   0x32b3
-    4b1f:	eb 07                	jmp    0x4b28
-    4b21:	8b ce                	mov    ecx,esi
-    4b23:	e8 8e f6 ff ff       	call   0x41b6
-    4b28:	8b 55 08             	mov    edx,DWORD PTR [ebp+0x8]
-    4b2b:	85 d2                	test   edx,edx
-    4b2d:	74 18                	je     0x4b47
-    4b2f:	8b 12                	mov    edx,DWORD PTR [edx]
-    4b31:	8b 87 80 03 00 00    	mov    eax,DWORD PTR [edi+0x380]
-    4b37:	c1 ea 02             	shr    edx,0x2
-    4b3a:	80 e2 01             	and    dl,0x1
-    4b3d:	69 ce 90 00 00 00    	imul   ecx,esi,0x90
-    4b43:	88 54 08 10          	mov    BYTE PTR [eax+ecx*1+0x10],dl
-    4b47:	33 c0                	xor    eax,eax
-    4b49:	5f                   	pop    edi
-    4b4a:	5e                   	pop    esi
-    4b4b:	5b                   	pop    ebx
-    4b4c:	8b e5                	mov    esp,ebp
-    4b4e:	5d                   	pop    ebp
-    4b4f:	c3                   	ret
-=== 0x4beb–0x4d81 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-00004beb <.text+0x498b>:
-    4beb:	55                   	push   ebp
-    4bec:	8b ec                	mov    ebp,esp
-    4bee:	83 e4 f8             	and    esp,0xfffffff8
-    4bf1:	83 ec 14             	sub    esp,0x14
-    4bf4:	53                   	push   ebx
-    4bf5:	56                   	push   esi
-    4bf6:	57                   	push   edi
-    4bf7:	8b f9                	mov    edi,ecx
-    4bf9:	88 54 24 0f          	mov    BYTE PTR [esp+0xf],dl
-    4bfd:	89 7c 24 10          	mov    DWORD PTR [esp+0x10],edi
-    4c01:	e8 2e e3 ff ff       	call   0x2f34
-    4c06:	8b f0                	mov    esi,eax
-    4c08:	83 7e 08 01          	cmp    DWORD PTR [esi+0x8],0x1
-    4c0c:	75 10                	jne    0x4c1e
-    4c0e:	80 7d 08 00          	cmp    BYTE PTR [ebp+0x8],0x0
-    4c12:	74 0a                	je     0x4c1e
-    4c14:	b8 13 00 00 80       	mov    eax,0x80000013
-    4c19:	e9 5c 01 00 00       	jmp    0x4d7a
-    4c1e:	85 ff                	test   edi,edi
-    4c20:	75 0a                	jne    0x4c2c
-    4c22:	b8 02 00 00 80       	mov    eax,0x80000002
-    4c27:	e9 4e 01 00 00       	jmp    0x4d7a
-    4c2c:	8d 4c 24 18          	lea    ecx,[esp+0x18]
-    4c30:	e8 1b ff ff ff       	call   0x4b50
-    4c35:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
-    4c39:	3b 46 0c             	cmp    eax,DWORD PTR [esi+0xc]
-    4c3c:	74 0a                	je     0x4c48
-    4c3e:	b8 07 00 00 80       	mov    eax,0x80000007
-    4c43:	e9 32 01 00 00       	jmp    0x4d7a
-    4c48:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
-    4c4b:	33 db                	xor    ebx,ebx
-    4c4d:	89 44 24 1c          	mov    DWORD PTR [esp+0x1c],eax
-    4c51:	8b cb                	mov    ecx,ebx
-    4c53:	88 5c 24 0e          	mov    BYTE PTR [esp+0xe],bl
-    4c57:	85 c0                	test   eax,eax
-    4c59:	74 3b                	je     0x4c96
-    4c5b:	89 5c 24 14          	mov    DWORD PTR [esp+0x14],ebx
-    4c5f:	8b 96 80 03 00 00    	mov    edx,DWORD PTR [esi+0x380]
-    4c65:	03 54 24 14          	add    edx,DWORD PTR [esp+0x14]
-    4c69:	3b 4e 0c             	cmp    ecx,DWORD PTR [esi+0xc]
-    4c6c:	74 15                	je     0x4c83
-    4c6e:	8b 52 14             	mov    edx,DWORD PTR [edx+0x14]
-    4c71:	83 fa 04             	cmp    edx,0x4
-    4c74:	74 0d                	je     0x4c83
-    4c76:	c6 44 24 0e 01       	mov    BYTE PTR [esp+0xe],0x1
-    4c7b:	85 d2                	test   edx,edx
-    4c7d:	0f 85 9a 00 00 00    	jne    0x4d1d
-    4c83:	81 44 24 14 90 00 00 	add    DWORD PTR [esp+0x14],0x90
-    4c8a:	00 
-    4c8b:	41                   	inc    ecx
-    4c8c:	3b c8                	cmp    ecx,eax
-    4c8e:	72 cf                	jb     0x4c5f
-    4c90:	38 5c 24 0e          	cmp    BYTE PTR [esp+0xe],bl
-    4c94:	75 09                	jne    0x4c9f
-    4c96:	38 5d 08             	cmp    BYTE PTR [ebp+0x8],bl
-    4c99:	0f 85 75 ff ff ff    	jne    0x4c14
-    4c9f:	89 5e 5c             	mov    DWORD PTR [esi+0x5c],ebx
-    4ca2:	8b cb                	mov    ecx,ebx
-    4ca4:	85 c0                	test   eax,eax
-    4ca6:	74 2e                	je     0x4cd6
-    4ca8:	8b fb                	mov    edi,ebx
-    4caa:	8b 96 80 03 00 00    	mov    edx,DWORD PTR [esi+0x380]
-    4cb0:	88 5c 3a 4c          	mov    BYTE PTR [edx+edi*1+0x4c],bl
-    4cb4:	3b 4e 0c             	cmp    ecx,DWORD PTR [esi+0xc]
-    4cb7:	74 0e                	je     0x4cc7
-    4cb9:	39 5c 3a 14          	cmp    DWORD PTR [edx+edi*1+0x14],ebx
-    4cbd:	75 08                	jne    0x4cc7
-    4cbf:	c6 44 3a 4c 01       	mov    BYTE PTR [edx+edi*1+0x4c],0x1
-    4cc4:	ff 46 5c             	inc    DWORD PTR [esi+0x5c]
-    4cc7:	41                   	inc    ecx
-    4cc8:	81 c7 90 00 00 00    	add    edi,0x90
-    4cce:	3b c8                	cmp    ecx,eax
-    4cd0:	72 d8                	jb     0x4caa
-    4cd2:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
-    4cd6:	8a 44 24 0f          	mov    al,BYTE PTR [esp+0xf]
-    4cda:	8d 56 78             	lea    edx,[esi+0x78]
-    4cdd:	8b 4d 10             	mov    ecx,DWORD PTR [ebp+0x10]
-    4ce0:	89 7e 64             	mov    DWORD PTR [esi+0x64],edi
-    4ce3:	8b 7d 14             	mov    edi,DWORD PTR [ebp+0x14]
-    4ce6:	89 7e 68             	mov    DWORD PTR [esi+0x68],edi
-    4ce9:	88 46 60             	mov    BYTE PTR [esi+0x60],al
-    4cec:	89 5e 58             	mov    DWORD PTR [esi+0x58],ebx
-    4cef:	89 9e 8c 00 00 00    	mov    DWORD PTR [esi+0x8c],ebx
-    4cf5:	e8 09 f3 ff ff       	call   0x4003
-    4cfa:	89 46 70             	mov    DWORD PTR [esi+0x70],eax
-    4cfd:	89 56 74             	mov    DWORD PTR [esi+0x74],edx
-    4d00:	89 9e 80 00 00 00    	mov    DWORD PTR [esi+0x80],ebx
-    4d06:	89 9e 84 00 00 00    	mov    DWORD PTR [esi+0x84],ebx
-    4d0c:	89 9e 88 00 00 00    	mov    DWORD PTR [esi+0x88],ebx
-    4d12:	38 5c 24 0f          	cmp    BYTE PTR [esp+0xf],bl
-    4d16:	75 0c                	jne    0x4d24
-    4d18:	53                   	push   ebx
-    4d19:	b2 01                	mov    dl,0x1
-    4d1b:	eb 35                	jmp    0x4d52
-    4d1d:	b8 06 00 00 80       	mov    eax,0x80000006
-    4d22:	eb 56                	jmp    0x4d7a
-    4d24:	8b 54 24 1c          	mov    edx,DWORD PTR [esp+0x1c]
-    4d28:	85 d2                	test   edx,edx
-    4d2a:	74 36                	je     0x4d62
-    4d2c:	8b cb                	mov    ecx,ebx
-    4d2e:	3b 5c 24 18          	cmp    ebx,DWORD PTR [esp+0x18]
-    4d32:	74 0d                	je     0x4d41
-    4d34:	8b 86 80 03 00 00    	mov    eax,DWORD PTR [esi+0x380]
-    4d3a:	80 7c 01 4c 00       	cmp    BYTE PTR [ecx+eax*1+0x4c],0x0
-    4d3f:	75 0d                	jne    0x4d4e
-    4d41:	43                   	inc    ebx
-    4d42:	81 c1 90 00 00 00    	add    ecx,0x90
-    4d48:	3b da                	cmp    ebx,edx
-    4d4a:	72 e2                	jb     0x4d2e
-    4d4c:	eb 14                	jmp    0x4d62
-    4d4e:	6a 01                	push   0x1
-    4d50:	32 d2                	xor    dl,dl
-    4d52:	57                   	push   edi
-    4d53:	ff 74 24 18          	push   DWORD PTR [esp+0x18]
-    4d57:	8b ce                	mov    ecx,esi
-    4d59:	53                   	push   ebx
-    4d5a:	e8 64 f0 ff ff       	call   0x3dc3
-    4d5f:	83 c4 10             	add    esp,0x10
-    4d62:	80 7d 08 00          	cmp    BYTE PTR [ebp+0x8],0x0
-    4d66:	75 06                	jne    0x4d6e
-    4d68:	57                   	push   edi
-    4d69:	ff 54 24 14          	call   DWORD PTR [esp+0x14]
-    4d6d:	59                   	pop    ecx
-    4d6e:	e8 02 f5 ff ff       	call   0x4275
-    4d73:	3d 06 00 00 80       	cmp    eax,0x80000006
-    4d78:	74 f4                	je     0x4d6e
-    4d7a:	5f                   	pop    edi
-    4d7b:	5e                   	pop    esi
-    4d7c:	5b                   	pop    ebx
-    4d7d:	8b e5                	mov    esp,ebp
-    4d7f:	5d                   	pop    ebp
-    4d80:	c3                   	ret
-=== 0x4d81–0x4e80 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-00004d81 <.text+0x4b21>:
-    4d81:	55                   	push   ebp
-    4d82:	8b ec                	mov    ebp,esp
-    4d84:	83 e4 f8             	and    esp,0xfffffff8
-    4d87:	83 ec 0c             	sub    esp,0xc
-    4d8a:	53                   	push   ebx
-    4d8b:	56                   	push   esi
-    4d8c:	8b f1                	mov    esi,ecx
-    4d8e:	57                   	push   edi
-    4d8f:	8b fa                	mov    edi,edx
-    4d91:	89 74 24 14          	mov    DWORD PTR [esp+0x14],esi
-    4d95:	e8 9a e1 ff ff       	call   0x2f34
-    4d9a:	8d 4c 24 10          	lea    ecx,[esp+0x10]
-    4d9e:	8b d8                	mov    ebx,eax
-    4da0:	e8 ab fd ff ff       	call   0x4b50
-    4da5:	8b 43 0c             	mov    eax,DWORD PTR [ebx+0xc]
-    4da8:	39 44 24 10          	cmp    DWORD PTR [esp+0x10],eax
-    4dac:	74 07                	je     0x4db5
-    4dae:	b8 07 00 00 80       	mov    eax,0x80000007
-    4db3:	eb 7b                	jmp    0x4e30
-    4db5:	3b 7b 08             	cmp    edi,DWORD PTR [ebx+0x8]
-    4db8:	72 07                	jb     0x4dc1
-    4dba:	b8 0e 00 00 80       	mov    eax,0x8000000e
-    4dbf:	eb 6f                	jmp    0x4e30
-    4dc1:	3b f8                	cmp    edi,eax
-    4dc3:	75 07                	jne    0x4dcc
-    4dc5:	b8 02 00 00 80       	mov    eax,0x80000002
-    4dca:	eb 64                	jmp    0x4e30
-    4dcc:	85 f6                	test   esi,esi
-    4dce:	74 f5                	je     0x4dc5
-    4dd0:	8b 83 80 03 00 00    	mov    eax,DWORD PTR [ebx+0x380]
-    4dd6:	69 cf 90 00 00 00    	imul   ecx,edi,0x90
-    4ddc:	83 7c 01 14 04       	cmp    DWORD PTR [ecx+eax*1+0x14],0x4
-    4de1:	74 e2                	je     0x4dc5
-    4de3:	8b b3 80 03 00 00    	mov    esi,DWORD PTR [ebx+0x380]
-    4de9:	03 f1                	add    esi,ecx
-    4deb:	8b 4d 0c             	mov    ecx,DWORD PTR [ebp+0xc]
-    4dee:	83 66 70 00          	and    DWORD PTR [esi+0x70],0x0
-    4df2:	8d 56 60             	lea    edx,[esi+0x60]
-    4df5:	83 66 50 00          	and    DWORD PTR [esi+0x50],0x0
-    4df9:	e8 05 f2 ff ff       	call   0x4003
-    4dfe:	83 66 68 00          	and    DWORD PTR [esi+0x68],0x0
-    4e02:	8b cb                	mov    ecx,ebx
-    4e04:	83 66 6c 00          	and    DWORD PTR [esi+0x6c],0x0
-    4e08:	6a 01                	push   0x1
-    4e0a:	ff 75 10             	push   DWORD PTR [ebp+0x10]
-    4e0d:	89 56 5c             	mov    DWORD PTR [esi+0x5c],edx
-    4e10:	32 d2                	xor    dl,dl
-    4e12:	ff 74 24 1c          	push   DWORD PTR [esp+0x1c]
-    4e16:	89 46 58             	mov    DWORD PTR [esi+0x58],eax
-    4e19:	57                   	push   edi
-    4e1a:	e8 a4 ef ff ff       	call   0x3dc3
-    4e1f:	83 c4 10             	add    esp,0x10
-    4e22:	8b cf                	mov    ecx,edi
-    4e24:	e8 e1 f3 ff ff       	call   0x420a
-    4e29:	3d 06 00 00 80       	cmp    eax,0x80000006
-    4e2e:	74 f2                	je     0x4e22
-    4e30:	5f                   	pop    edi
-    4e31:	5e                   	pop    esi
-    4e32:	5b                   	pop    ebx
-    4e33:	8b e5                	mov    esp,ebp
-    4e35:	5d                   	pop    ebp
-    4e36:	c3                   	ret
-    4e37:	56                   	push   esi
-    4e38:	33 f6                	xor    esi,esi
-    4e3a:	e8 ad d4 ff ff       	call   0x22ec
-    4e3f:	8b d0                	mov    edx,eax
-    4e41:	b9 c8 68 00 00       	mov    ecx,0x68c8
-    4e46:	e8 ef d4 ff ff       	call   0x233a
-    4e4b:	85 c0                	test   eax,eax
-    4e4d:	74 03                	je     0x4e52
-    4e4f:	8b 70 18             	mov    esi,DWORD PTR [eax+0x18]
-    4e52:	8b c6                	mov    eax,esi
-    4e54:	5e                   	pop    esi
-    4e55:	c3                   	ret
-    4e56:	55                   	push   ebp
-    4e57:	8b ec                	mov    ebp,esp
-    4e59:	51                   	push   ecx
-    4e5a:	51                   	push   ecx
-    4e5b:	56                   	push   esi
-    4e5c:	57                   	push   edi
-    4e5d:	33 ff                	xor    edi,edi
-    4e5f:	8b f1                	mov    esi,ecx
-    4e61:	89 7d f8             	mov    DWORD PTR [ebp-0x8],edi
-    4e64:	89 7d fc             	mov    DWORD PTR [ebp-0x4],edi
-    4e67:	b1 08                	mov    cl,0x8
-    4e69:	33 d2                	xor    edx,edx
-    4e6b:	8b 45 fc             	mov    eax,DWORD PTR [ebp-0x4]
-    4e6e:	f6 c1 20             	test   cl,0x20
-    4e71:	75 05                	jne    0x4e78
-    4e73:	8b d0                	mov    edx,eax
-    4e75:	8b 45 f8             	mov    eax,DWORD PTR [ebp-0x8]
-    4e78:	0f ad d0             	shrd   eax,edx,cl
-    4e7b:	d3 ea                	shr    edx,cl
-    4e7d:	89 45 f8             	mov    DWORD PTR [ebp-0x8],eax
-=== 0x2f34–0x2fa0 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-00002f34 <.text+0x2cd4>:
-    2f34:	55                   	push   ebp
-    2f35:	8b ec                	mov    ebp,esp
-    2f37:	83 ec 10             	sub    esp,0x10
-    2f3a:	b9 1b 00 00 00       	mov    ecx,0x1b
-    2f3f:	0f 32                	rdmsr
-    2f41:	a9 00 01 00 00       	test   eax,0x100
-    2f46:	74 07                	je     0x2f4f
-    2f48:	e8 ea 1e 00 00       	call   0x4e37
-    2f4d:	eb 14                	jmp    0x2f63
-    2f4f:	8d 45 fc             	lea    eax,[ebp-0x4]
-    2f52:	f7 d8                	neg    eax
-    2f54:	25 ff 7f 00 00       	and    eax,0x7fff
-    2f59:	8d 44 05 fc          	lea    eax,[ebp+eax*1-0x4]
-    2f5d:	89 45 fc             	mov    DWORD PTR [ebp-0x4],eax
-    2f60:	8b 40 fc             	mov    eax,DWORD PTR [eax-0x4]
-    2f63:	8b e5                	mov    esp,ebp
-    2f65:	5d                   	pop    ebp
-    2f66:	c3                   	ret
-    2f67:	83 ec 14             	sub    esp,0x14
-    2f6a:	53                   	push   ebx
-    2f6b:	55                   	push   ebp
-    2f6c:	8d a9 ff 0f 00 00    	lea    ebp,[ecx+0xfff]
-    2f72:	56                   	push   esi
-    2f73:	81 e5 00 f0 ff ff    	and    ebp,0xfffff000
-    2f79:	57                   	push   edi
-    2f7a:	89 6c 24 14          	mov    DWORD PTR [esp+0x14],ebp
-    2f7e:	e8 69 f3 ff ff       	call   0x22ec
-    2f83:	8b f0                	mov    esi,eax
-    2f85:	b9 ff ff 00 00       	mov    ecx,0xffff
-    2f8a:	e9 5c 01 00 00       	jmp    0x30eb
-    2f8f:	66 83 f8 03          	cmp    ax,0x3
-    2f93:	0f 85 4c 01 00 00    	jne    0x30e5
-    2f99:	83 7e 24 00          	cmp    DWORD PTR [esi+0x24],0x0
-    2f9d:	0f                   	.byte 0xf
-    2f9e:	87                   	.byte 0x87
-    2f9f:	42                   	inc    edx
-=== 0x36c8–0x3750 ===
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .text
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .rodata
-objdump: /home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin: предупреждение: игнорируется флаг раздела IMAGE_SCN_MEM_NOT_PAGED в разделе .data
-
-/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/6 CpuMpPei/1 Compressed section/0 PE32 image section/body.bin:     формат файла pei-i386
-
-
-Дизассемблирование раздела .text:
-
-000036c8 <.text+0x3468>:
-    36c8:	53                   	push   ebx
-    36c9:	8b 19                	mov    ebx,DWORD PTR [ecx]
-    36cb:	56                   	push   esi
-    36cc:	8b 71 08             	mov    esi,DWORD PTR [ecx+0x8]
-    36cf:	57                   	push   edi
-    36d0:	8b fa                	mov    edi,edx
-    36d2:	e8 d6 ef ff ff       	call   0x26ad
-    36d7:	33 c9                	xor    ecx,ecx
-    36d9:	85 f6                	test   esi,esi
-    36db:	74 0f                	je     0x36ec
-    36dd:	8d 53 04             	lea    edx,[ebx+0x4]
-    36e0:	39 02                	cmp    DWORD PTR [edx],eax
-    36e2:	74 11                	je     0x36f5
-    36e4:	41                   	inc    ecx
-    36e5:	83 c2 14             	add    edx,0x14
-    36e8:	3b ce                	cmp    ecx,esi
-    36ea:	72 f4                	jb     0x36e0
-    36ec:	b8 0e 00 00 80       	mov    eax,0x8000000e
-    36f1:	5f                   	pop    edi
-    36f2:	5e                   	pop    esi
-    36f3:	5b                   	pop    ebx
-    36f4:	c3                   	ret
-    36f5:	89 0f                	mov    DWORD PTR [edi],ecx
-    36f7:	33 c0                	xor    eax,eax
-    36f9:	eb f6                	jmp    0x36f1
-    36fb:	51                   	push   ecx
-    36fc:	53                   	push   ebx
-    36fd:	55                   	push   ebp
-    36fe:	56                   	push   esi
-    36ff:	57                   	push   edi
-    3700:	33 db                	xor    ebx,ebx
-    3702:	33 ff                	xor    edi,edi
-    3704:	43                   	inc    ebx
-    3705:	8b f1                	mov    esi,ecx
-    3707:	53                   	push   ebx
-    3708:	57                   	push   edi
-    3709:	57                   	push   edi
-    370a:	57                   	push   edi
-    370b:	8a d3                	mov    dl,bl
-    370d:	89 9e 90 00 00 00    	mov    DWORD PTR [esi+0x90],ebx
-    3713:	e8 ab 06 00 00       	call   0x3dc3
-    3718:	8b 56 58             	mov    edx,DWORD PTR [esi+0x58]
-    371b:	bd ff 00 00 00       	mov    ebp,0xff
-    3720:	42                   	inc    edx
-    3721:	c7 86 90 00 00 00 03 	mov    DWORD PTR [esi+0x90],0x3
-    3728:	00 00 00 
-    372b:	83 c4 10             	add    esp,0x10
-    372e:	89 56 08             	mov    DWORD PTR [esi+0x8],edx
-    3731:	3b d5                	cmp    edx,ebp
-    3733:	77 16                	ja     0x374b
-    3735:	8b 06                	mov    eax,DWORD PTR [esi]
-    3737:	8b cf                	mov    ecx,edi
-    3739:	85 d2                	test   edx,edx
-    373b:	74 56                	je     0x3793
-    373d:	39 28                	cmp    DWORD PTR [eax],ebp
-    373f:	73 0a                	jae    0x374b
-    3741:	41                   	inc    ecx
-    3742:	83 c0 14             	add    eax,0x14
-    3745:	3b ca                	cmp    ecx,edx
-    3747:	72 f4                	jb     0x373d
-    3749:	eb 48                	jmp    0x3793
-    374b:	53                   	push   ebx
-    374c:	57                   	push   edi
-    374d:	68                   	.byte 0x68
-    374e:	92                   	xchg   edx,eax
-    374f:	36                   	ss
+echo "=== likely SEC / boot modules ==="
+find "$BASE" -type f \
+  \( -name 'body.bin' -o -name '*.bin' \) \
+  | grep -Ei 'Sec|BootBlock|Reset|FspT|FspSec|Startup|CpuInit' \
+  | head -200
+=== firmware volumes ===
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump
+/home/u/code/x1504vap315-all-extract/09 -- FV_NETWORK_WRAPPER.dump
+/home/u/code/x1504vap315-all-extract/10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump
+/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump
+/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump
+/home/u/code/x1504vap315-all-extract/13 -- FV_FSP_T.dump
+/home/u/code/x1504vap315-all-extract/14 -- FV_BB.dump
+/home/u/code/x1504vap315-all-extract/15 -- FV_DATA_BACKUP.dump
+/home/u/code/x1504vap315-all-extract/16 -- FV_DATA.dump
+/home/u/code/x1504vap315-all-extract/17 -- FV_BB1_BACKUP.dump
+/home/u/code/x1504vap315-all-extract/18 -- FV_BB1.dump
+/home/u/code/x1504vap315-all-extract/19 -- FV_BB_AFTER_MEMORY_BACKUP.dump
+/home/u/code/x1504vap315-all-extract/20 -- FV_FSP_S_BACKUP.dump
+/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump
+/home/u/code/x1504vap315-all-extract/22 -- FV_FSP_T_BACKUP.dump
+/home/u/code/x1504vap315-all-extract/23 -- FV_BB_BACKUP.dump
+=== likely SEC / boot modules ===
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/0 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/0 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/1 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/1 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/2 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/0 DxeWifiManager/2 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/0 MM dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/0 MM dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/0 DXE dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/0 DXE dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/2 AsusCloudRecovery/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/3 C955E293-3386-4C8B-AE1C-CAC8BA3ED221/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/3 C955E293-3386-4C8B-AE1C-CAC8BA3ED221/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/3 C955E293-3386-4C8B-AE1C-CAC8BA3ED221/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/3 C955E293-3386-4C8B-AE1C-CAC8BA3ED221/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/4 3E88E5AB-F592-4CD9-8CDC-7C1101B3A774/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/4 3E88E5AB-F592-4CD9-8CDC-7C1101B3A774/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/4 3E88E5AB-F592-4CD9-8CDC-7C1101B3A774/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/4 3E88E5AB-F592-4CD9-8CDC-7C1101B3A774/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/5 4F924489-7242-49BF-81D1-85E7492EBDB0/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/5 4F924489-7242-49BF-81D1-85E7492EBDB0/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/5 4F924489-7242-49BF-81D1-85E7492EBDB0/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/5 4F924489-7242-49BF-81D1-85E7492EBDB0/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/6 751FC580-29A2-4ADB-85CA-E2FF7845DF25/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/6 751FC580-29A2-4ADB-85CA-E2FF7845DF25/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/6 751FC580-29A2-4ADB-85CA-E2FF7845DF25/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/6 751FC580-29A2-4ADB-85CA-E2FF7845DF25/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/7 C9463B3A-1094-4DBD-A9AA-900EFDC58FBD/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/7 C9463B3A-1094-4DBD-A9AA-900EFDC58FBD/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/7 C9463B3A-1094-4DBD-A9AA-900EFDC58FBD/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/7 C9463B3A-1094-4DBD-A9AA-900EFDC58FBD/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/8 393487F2-FB4A-4029-BEC3-AD901CAAC0A7/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/8 393487F2-FB4A-4029-BEC3-AD901CAAC0A7/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/8 393487F2-FB4A-4029-BEC3-AD901CAAC0A7/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/8 393487F2-FB4A-4029-BEC3-AD901CAAC0A7/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/9 97C78A09-4F79-4FCB-A15E-9EFE12380BF3/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/9 97C78A09-4F79-4FCB-A15E-9EFE12380BF3/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/9 97C78A09-4F79-4FCB-A15E-9EFE12380BF3/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/9 97C78A09-4F79-4FCB-A15E-9EFE12380BF3/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/10 43823DAD-9B4D-40B0-A436-9A5DE1142C90/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/10 43823DAD-9B4D-40B0-A436-9A5DE1142C90/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/10 43823DAD-9B4D-40B0-A436-9A5DE1142C90/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/10 43823DAD-9B4D-40B0-A436-9A5DE1142C90/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/11 42D2A74C-FD0A-425F-A233-71082CA50495/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/11 42D2A74C-FD0A-425F-A233-71082CA50495/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/11 42D2A74C-FD0A-425F-A233-71082CA50495/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/11 42D2A74C-FD0A-425F-A233-71082CA50495/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/12 6BF5888D-6301-41D4-9183-1FEE6ECBF01D/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/12 6BF5888D-6301-41D4-9183-1FEE6ECBF01D/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/12 6BF5888D-6301-41D4-9183-1FEE6ECBF01D/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/12 6BF5888D-6301-41D4-9183-1FEE6ECBF01D/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/13 B1E7861C-1141-44AF-BCBC-B0D61BCD2B61/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/13 B1E7861C-1141-44AF-BCBC-B0D61BCD2B61/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/13 B1E7861C-1141-44AF-BCBC-B0D61BCD2B61/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/13 B1E7861C-1141-44AF-BCBC-B0D61BCD2B61/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/14 CCD728EF-9CF9-43D1-BC27-FDBFDF19BF21/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/14 CCD728EF-9CF9-43D1-BC27-FDBFDF19BF21/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/14 CCD728EF-9CF9-43D1-BC27-FDBFDF19BF21/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/14 CCD728EF-9CF9-43D1-BC27-FDBFDF19BF21/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/15 B8760DB8-BBDC-44E3-98DF-B0584D5AD7AB/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/15 B8760DB8-BBDC-44E3-98DF-B0584D5AD7AB/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/15 B8760DB8-BBDC-44E3-98DF-B0584D5AD7AB/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/15 B8760DB8-BBDC-44E3-98DF-B0584D5AD7AB/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/16 16E2B5B4-C357-4CD2-8D14-8F0F4FEA0B5F/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/16 16E2B5B4-C357-4CD2-8D14-8F0F4FEA0B5F/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/16 16E2B5B4-C357-4CD2-8D14-8F0F4FEA0B5F/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/16 16E2B5B4-C357-4CD2-8D14-8F0F4FEA0B5F/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/17 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/17 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/17 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/17 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/18 47F6AEBE-844D-45BD-86E6-FC7397032070/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/18 47F6AEBE-844D-45BD-86E6-FC7397032070/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/18 47F6AEBE-844D-45BD-86E6-FC7397032070/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/18 47F6AEBE-844D-45BD-86E6-FC7397032070/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/19 183DD908-AE6D-4EBD-950F-25963EE0B388/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/19 183DD908-AE6D-4EBD-950F-25963EE0B388/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/19 183DD908-AE6D-4EBD-950F-25963EE0B388/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/19 183DD908-AE6D-4EBD-950F-25963EE0B388/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/20 26BDB117-0212-49D6-A525-39EE6A3E25CE/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/20 26BDB117-0212-49D6-A525-39EE6A3E25CE/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/20 26BDB117-0212-49D6-A525-39EE6A3E25CE/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/20 26BDB117-0212-49D6-A525-39EE6A3E25CE/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/21 142FA4BD-677B-4396-A8A9-B94198148604/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/21 142FA4BD-677B-4396-A8A9-B94198148604/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/21 142FA4BD-677B-4396-A8A9-B94198148604/0 Raw section with PE32 image/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/21 142FA4BD-677B-4396-A8A9-B94198148604/0 Raw section with PE32 image/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/22 D2345E80-D0FD-432D-9783-81CDCC5FAB61/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/22 D2345E80-D0FD-432D-9783-81CDCC5FAB61/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/22 D2345E80-D0FD-432D-9783-81CDCC5FAB61/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/22 D2345E80-D0FD-432D-9783-81CDCC5FAB61/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/23 Volume free space/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/0 DXE apriori file/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/0 DXE apriori file/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/0 DXE apriori file/0 Raw section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/0 DXE apriori file/0 Raw section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/0 DXE dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/0 DXE dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/1 AmiUpdateDxePolicyCallback/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/0 DXE dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/0 DXE dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/2 PegaBsDxe/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/0 MM dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/0 MM dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/3 PegaSmiDxe/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/0 DXE dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/0 DXE dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/4 RomLayoutDxe/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/unc_data.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/2 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/5 DxeCore/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/2 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/0 DXE dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/0 DXE dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/6 Bds/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/0 DXE dependency section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/0 DXE dependency section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/1 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/1 PE32 image section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/2 UI section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/2 UI section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/3 Version section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/7 DevicePathDxe/3 Version section/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/8 EnglishDxe/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/8 EnglishDxe/body.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/8 EnglishDxe/0 PE32 image section/header.bin
+/home/u/code/x1504vap315-all-extract/08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/8 EnglishDxe/0 PE32 image section/body.bin

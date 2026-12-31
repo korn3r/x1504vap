@@ -1233,3 +1233,46 @@ Target PCD: `{gSiPkgTokenSpaceGuid, 0x200001}`, GUID
 - Public protocol identity and method signatures for the interface cached at `0xCFE0).
 - The exact structure type containing `[rbx+0x2C]` and `[rbx+0x37]` in `AdvancedAcpiDxe`, and where that record is consumed.
 - Whether runtime PCD values differ from the DB default `0x10000000`, and whether the PEI write succeeds on a given boot.
+
+
+## Identification of PlatformInitAdvancedDxe interface at 0xCFE0 (2026-12-31)
+
+### GUID and interface identity
+
+- In PE32+ image `5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48`, the GUID at RVA `0xAD80) is stored as bytes:
+  `ba 34 ad 05 02 6f 14 42 95 2e 4d a0 39 8e 2b b9`.
+- This decodes to `05AD34BA-6F02-4214-952E-4DA0398E2BB9`, the standard `gEfiDxeServicesTableGuid` / `EFI_DXE_SERVICES_TABLE_GUID`.
+- Startup path at `0x735–0x74A` passes that GUID to helper `0x1474`, which resolves a configuration-table entry and stores the resulting table pointer at global `0xCFE0`. Thus `0xCFE0` is the EFI DXE Services Table pointer, not a vendor protocol.
+- The image's `image.bin` Git blob SHA is `4eec5ed2b0f89b11592dae2654739069e5718b20`; PE image SHA256 remains `5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48`.
+
+### DXE Services calls and arguments
+
+The standard `EFI_DXE_SERVICES` table has a 24-byte `EFI_TABLE_HEADER`, followed by function pointers. On x64:
+- `+0x38` = `GetMemorySpaceDescriptor`.
+- `+0x40` = `SetMemorySpaceAttributes`.
+
+This layout is confirmed by the EDK II `EFI_DXE_SERVICES` initializer and PI DXE CIS header. See external references in the accompanying research notes.
+
+At `0x0CD4–0x0D07` the module does the following:
+1. `EBX = 0xC0000000`.
+2. Calls `[DXE_SERVICES + 0x38]` with `RCX = 0xC0000000` and `RDX = &Descriptor` (`[rsp+0x50]`).
+3. Checks the returned `EFI_STATUS`; if negative, skips the attribute update.
+4. Reads `Descriptor.Attributes` from `[rsp+0x68]`. This offset is consistent with the standard `EFI_GCD_MEMORY_SPACE_DESCRIPTOR` layout: Attributes is at offset `0x18) from the descriptor base.
+5. ORs `0x8000000000000000` (`EFI_MEMORY_RUNTIME`) into the existing attributes.
+6. Calls `[DXE_SERVICES + 0x40]` with `BaseAddress = 0xC0000000`, `Length = EDI` (the value returned by `Get32Ex(gSiPkgTokenSpaceGuid, 0x200001)`), and the updated attributes.
+
+### Evidence assessment
+
+**Confirmed**
+- `0xCFE0` is the EFI DXE Services Table pointer, identified by its configuration-table GUID.
+- The call at `+0x38) is `GetMemorySpaceDescriptor(0xC0000000, &Descriptor)`.
+- On successful descriptor lookup, the code takes the descriptor's current Attributes, adds `EFI_MEMORY_RUNTIME`, and calls `SetMemorySpaceAttributes(0xC0000000, PcdPciExpressRegionLength, Attributes | EFI_MEMORY_RUNTIME)`.
+- This is a DXE GCD memory-attribute operation. It is not a direct PCI configuration-space write and does not itself allocate or add a memory-space descriptor.
+
+**Inferred**
+- In conjunction with the PCD's source-level name `PcdPciExpressRegionLength`, its FSP writer, and the base `0xC0000000`, the range is very likely the platform PCI Express MMIO aperture. The operation marks that aperture as runtime memory so the UEFI memory-attribute / virtual-address-transition machinery can preserve or map it for runtime use.
+- The exact runtime effect depends on the existing GCD descriptor and CPU architectural protocol implementation; static code alone does not prove that the call succeeds on a particular boot.
+
+**Unknown**
+- Whether `GetMemorySpaceDescriptor` succeeds on the target firmware at this point, and whether `SetMemorySpaceAttributes` succeeds. The code checks the first status but does not visibly test the second return before continuing.
+- Whether any other code later modifies the same range or its attributes.

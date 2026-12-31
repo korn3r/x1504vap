@@ -1,0 +1,200 @@
+# 5CB9 PPI dispatch and duplicate-instance ordering
+
+Date: 2026-12-31
+
+## Scope
+
+Reconstruct the statically supported dispatch paths for the two known publishers of
+`5CB9CB3D-31A4-480C-9498-29D269BACFBA`:
+
+- `FspInit` (FV_FSP_S), which conditionally publishes a seven-entry adapter backed by
+  the PI PCD PPI.
+- `CpuMpPei` (FV_FSP_S), whose DEPEX requires a private marker PPI and PCD, and
+  which conditionally publishes an eight-entry custom interface.
+
+This note separates PI/EDK II reference behavior from facts proven about the ASUS
+firmware. It does not assume the firmware's PEI Foundation is byte-for-byte EDK II.
+
+## Confirmed firmware facts
+
+### FspInit eligibility and publisher branches
+
+Image: FspInit PE32 SHA-256
+`84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+
+Its 54-byte PEI DEPEX is:
+
+`PUSH MemoryDiscovered; PUSH Reset2; AND; PUSH PCD; AND; END`
+
+Required PPIs:
+
+- `F894643D-C449-42D1-8EA8-85BDD8C65BDE` — MemoryDiscovered.
+- `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` — Reset2.
+- `01F34D25-4DE2-23AD-3FF3-36353FF323F1` — EFI_PEI_PCD_PPI.
+
+Thus the DEPEX does not require either private GUID discussed below. FspInit can
+become dispatch-eligible as soon as these three prerequisites are present.
+
+At function RVA `0x7C9`, FspInit has two control-flow cases relevant to the
+CpuMpPei marker prerequisite:
+
+1. When `[PEI_SERVICES+0x15]` is nonzero, it calls LocatePpi for 5CB9. If that
+   lookup fails, it attempts to install the static descriptor at `0x4B80`, whose
+   GUID is `1A266768-FD43-4E18-A88A-35C794C3910E`. If lookup succeeds, this
+   marker descriptor is not installed on this path.
+2. When that byte is zero, a separate setup path either installs marker descriptor
+   `0x4B80` when `[EDI+0x68C]` is zero, or attempts to allocate and install a
+   dynamic 5CB9 descriptor when `[EDI+0x68C]` is nonzero. The dynamic descriptor
+   allocation is 12 bytes; allocation failure skips that 5CB9 InstallPpi call.
+
+These are static conditional paths. They do not prove which branch is taken or
+whether InstallPpi succeeds on a particular boot.
+
+### CpuMpPei eligibility and publisher
+
+Image: CpuMpPei PE32 SHA-256
+`c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`.
+
+Its DEPEX is an AND of:
+
+- `01F34D25-4DE2-23AD-3FF3-36353FF323F1` — EFI_PEI_PCD_PPI.
+- `1A266768-FD43-4E18-A88A-35C794C3910E` — private marker published conditionally by FspInit.
+
+Its 5CB9 descriptor is at RVA `0x67BC`, flags `0x80000010`, GUID pointer
+`0x6780`, interface pointer `0x6890`. The interface contains eight methods
+at offsets `+0x00` through `+0x1C`. The InstallPpi path is itself conditional:
+it tests a local flag bit, locates GUID-HOB `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`,
+and proceeds through status-checked helpers before calling InstallPpi.
+
+Consequently, if FspInit publishes marker 1A266 and CpuMpPei's own additional
+runtime gates succeed, CpuMpPei can dispatch and publish its 5CB9 interface.
+The DEPEX alone proves eligibility conditions, not execution or successful
+publication.
+
+### SiInitPreMemFsp lookup is explicitly Instance 0
+
+Image: SiInitPreMemFsp TE SHA-256
+`a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+At `0xFFB4D5ED`, the consumer prepares arguments for wrapper
+`0xFFB48792`:
+
+- GUID pointer `0xFFBCE700` (5CB9),
+- Instance `0`,
+- optional descriptor output `NULL`,
+- interface output `&[EBP-0x4]`.
+
+The wrapper calls PEI Services slot `+0x20` (LocatePpi). A second consumer at
+`0xFFB5244D` also locates 5CB9 through the same wrapper; its arguments should
+be treated independently when reconstructing the exact instance.
+
+The main consumer then invokes interface slots `+0x00`, `+0x18`, and
+`+0x14` (the latter twice, with modes 0 and 1). The separate consumer invokes
+slot `+0x08`. The caller passes the interface pointer as a This-style first
+argument. This ABI matches the CpuMpPei custom table, not the known FspInit
+PI-PCD forwarding adapter.
+
+## PI semantics for duplicate GUIDs
+
+The PI specification explicitly permits multiple installed instances of the same
+GUID-named PPI. `LocatePpi(Guid, Instance=0)` returns the first installed
+instance; Instance 1 returns the second, and so on. The Instance number tracks
+installation order. See:
+
+- PI 1.9 PEI Services, LocatePpi:
+  https://uefi.org/specs/PI/1.9/V1_Services_PEI.html
+- PI 1.8A PEI Services, LocatePpi:
+  https://uefi.org/specs/PI/1.8/V1_Services_PEI.html
+
+The EDK II reference implementation is consistent with this rule:
+
+- `InternalPeiInstallPpi` appends descriptors at `PpiList.CurrentCount`:
+  https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/Ppi/Ppi.c
+  (see `InternalPeiInstallPpi`).
+- `PeiLocatePpi` scans the list from index 0 upward, decrements Instance on
+  each matching GUID, and returns when Instance reaches 0.
+- `PeiReInstallPpi` replaces the descriptor at the existing index; it does not
+  append a new instance.
+
+This is strong reference behavior, but the ASUS firmware's PEI Foundation
+implementation has not yet been identified or disassembled. Do not silently
+promote EDK II implementation details into confirmed firmware behavior.
+
+## Dispatch-order implications
+
+The PI dispatcher evaluates DEPEX against the installed PPI database. Except for
+ordering imposed by an a priori file, dependency-only PEIMs are weakly ordered;
+a priori ordering is local to the firmware volume containing that a priori file.
+References:
+
+- PI 1.8A PEI Foundation, dispatcher and ordering:
+  https://uefi.org/specs/PI/1.8/V1_PEI_Foundation.html
+- PI specification source:
+  https://github.com/UEFI/PI-Specification-Release/blob/main/source/V1_PEI_Foundation.rst
+
+A dependency-compatible sequence is:
+
+1. FspInit becomes eligible from MemoryDiscovered + Reset2 + PCD.
+2. FspInit takes a branch that installs marker 1A266.
+3. CpuMpPei becomes eligible from PCD + marker 1A266.
+4. CpuMpPei passes its additional internal gates and installs its 5CB9 interface.
+5. A later Instance-0 LocatePpi for 5CB9 can return CpuMpPei's interface, provided
+   no earlier 5CB9 instance was installed.
+
+A separate path exists in which FspInit installs its own 5CB9 adapter. The
+relationship between that path and marker publication is conditional and must
+not be simplified into an assumption that both providers always install.
+
+### If both providers install
+
+Under PI semantics, both descriptors may coexist; InstallPpi does not replace an
+existing same-GUID instance merely because the GUID matches. Instance 0 returns
+whichever descriptor was installed first. Instance 1 can retrieve the other
+instance if the implementation follows PI semantics.
+
+For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
+
+- If CpuMpPei installs 5CB9 first, that consumer should receive CpuMpPei's
+  This-style interface under PI semantics.
+- If FspInit installs its proxy first, that consumer should receive the FspInit
+  adapter, which is statically ABI-incompatible with the caller's observed
+  This-style calls.
+- If only one provider installs, Instance 0 returns that provider.
+- The second consumer's exact Instance argument and the actual firmware's PPI
+  database ordering remain to be checked before applying this conclusion to it.
+
+## Evidence classification
+
+- **Confirmed (firmware static):** FspInit DEPEX requires MemoryDiscovered,
+  Reset2, and PCD; CpuMpPei DEPEX requires PCD and marker 1A266.
+- **Confirmed (firmware static):** FspInit has conditional marker and 5CB9
+  publication paths; CpuMpPei has a conditional 5CB9 publication path.
+- **Confirmed (firmware static):** SiInitPreMemFsp main 5CB9 lookup passes
+  Instance 0 and then calls multiple slots using a This-style ABI.
+- **Confirmed (PI specification):** duplicate same-GUID PPI instances are
+  supported and Instance 0 denotes the first installed instance.
+- **Confirmed (EDK II reference source):** InstallPpi appends, LocatePpi returns
+  the Nth matching instance in installation order, and ReInstallPpi replaces
+  an existing database entry in place.
+- **Inferred:** the FspInit-marker -> CpuMpPei -> 5CB9 chain is a valid dispatch
+  path, subject to FspInit branch selection and CpuMpPei's internal gates.
+- **Unknown:** actual branch selection, successful InstallPpi calls, actual
+  dispatch sequence, whether both 5CB9 providers coexist on the target boot,
+  whether ASUS's PEI Foundation follows the EDK II implementation exactly,
+  and the second consumer's Instance argument.
+
+## Next checks
+
+1. Recover the exact PPI database implementation used by this firmware (AMI
+   PEI Core / FSP PEI Core) and verify duplicate-GUID lookup behavior.
+2. Inspect the FSP-S firmware-volume file inventory for a PEI APRIORI file and
+   establish whether it orders FspInit and CpuMpPei. Do not infer this from FFS
+   file indices.
+3. Reconstruct the second SiInitPreMemFsp LocatePpi argument tuple at
+   `0xFFB5244D`.
+4. Trace all FspInit branches and conditions to determine whether marker and
+   5CB9 publication can occur in the same execution, or are mutually exclusive
+   for the relevant state.
+5. If runtime PEI logs or a PPI database dump can be obtained, record the
+   actual installation order and interface pointers.
+

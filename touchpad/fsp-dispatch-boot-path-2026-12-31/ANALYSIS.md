@@ -1128,3 +1128,86 @@ Thus:
 **Unknown:** the semantic names of all eight dispatch slots and their per-wrapper API identities; which wrappers are reached on a particular boot; whether the standalone `.text+0x566` trampoline is used for a particular callback path.
 
 Source: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x220–0x426`, `.text+0x566–0x585`, `.text+0xE23–0xEB9`, and `.text+0xFD4–0xFD9`.
+
+
+## Follow-up: identify the FspInit +0x64 dispatch object and proxy methods (2026-12-31)
+
+The code that populates FSPD +0x64 is now located. It is not a fixed eight-entry function table. FspInit builds a temporary proxy-call context at image address `0x4C20`, points FSPD +0x64 to it, and uses that context to forward calls to an underlying interface object.
+
+### 1. Source of the underlying interface object
+
+In the initialization path at `.text+0x7C9–0x91D`:
+
+- `0x7DF`: EAX = current CoreStack pointer from `[FSPD+0x08]`.
+- `0x7E3`: EDX = DWORD `[CoreStack+0x2C]`; it is copied to `FSPD+0x68`.
+- `0x7EF–0x7FC`: obtains EDI from `[CoreStack+0x34]`; if zero, falls back to `[EDX+0x24] + [EDX+0x1C]`.
+- `0x7FF–0x807`: stores EDI in `FSPD+0x6C` and `FSPD+0x60`.
+- `0x898`: reads the candidate interface pointer from `[EDI+0x68C]`.
+- If nonzero, stores it in global `0x4C00`, stores the FSPD pointer in global `0x4C04`, and proceeds to install/register the FspInit proxy interface.
+- If zero, follows the no-interface/error path at `0x8CB`.
+
+The exact type and semantic name of the object at `[EDI+0x68C]` are not identified by this code alone.
+
+### 2. FSPD +0x64 points to a mutable proxy-call context
+
+Each of the eight proxy methods writes the following scratch state:
+
+- `0x4C20`: original interface object's `This` pointer.
+- `0x4C24`: selected original method pointer, copied from the original object's vtable.
+- `0x4C28` onward: method arguments, placed in the order expected by the selected wrapper.
+- `0x4C08`: one-byte in-progress/reentrancy guard.
+- `0x4C04`: FSPD pointer.
+- `0x4C00`: original interface object pointer.
+
+For example, proxy method `.text+0x921`:
+- Reads the original object's vtable pointer from `[0x4C00]`.
+- Copies vtable slot `+0x00` to `0x4C24`.
+- Saves the original object pointer at `0x4C20`.
+- Saves its two arguments at `0x4C28` and `0x4C2C`.
+- Writes `0x4C20` to `[FSPD+0x64]`.
+- Calls wrapper `.text+0x220`.
+
+The other proxy methods repeat this pattern with different original vtable slots and argument layouts. The wrapper then loads the proxy context through `[FSPD+0x64]`, calls the function pointer at context offset `+0x04`, and restores the caller context afterward.
+
+### 3. Proxy slot to wrapper mapping
+
+| Proxy method | Original vtable slot copied to context +0x04 | CoreStack wrapper | Original arguments forwarded |
+|---:|---:|---:|---|
+| `.text+0x921` | `+0x00` | `.text+0x220` | context `+0x08, +0x0C` |
+| `.text+0x990` | `+0x04` | `.text+0x25F` | context `+0x08, +0x10` |
+| `.text+0xA01` | `+0x08` | `.text+0x29E` | context `+0x08, +0x14, +0x20, +0x18` |
+| `.text+0xA88` | `+0x0C` | `.text+0x2E3` | context `+0x14, +0x08, +0x0C, +0x18` |
+| `.text+0xB0F` | `+0x10` | `.text+0x328` | context `+0x08, +0x0C` |
+| `.text+0xB80` | `+0x14` | `.text+0x367` | context `+0x08, +0x20, +0x1C` |
+| `.text+0xBFC` | `+0x18` | `.text+0x3A9` | context `+0x08` |
+| `.text+0xC5F` | `+0x1C` | `.text+0x3E5` | context `+0x14, +0x08, +0x0C` |
+
+The argument lists above describe the DWORDs pushed by the wrappers from the scratch context; they do not assign C prototype types or semantic names to those arguments.
+
+### 4. Reentrancy behavior
+
+Each proxy method tests global byte `0x4C08`.
+
+- If clear, it sets the guard, builds the proxy context, invokes the corresponding CoreStack wrapper, clears the guard, and stores the result in global `0x4C44`.
+- If already set, it directly invokes the corresponding original vtable slot through the object at `0x4C00`, bypassing the proxy wrapper for that nested call.
+
+This is consistent with a recursion/reentrancy escape path. It does not by itself establish which nested call can occur at runtime.
+
+### 5. Updated evidence classification
+
+**Confirmed from static disassembly:**
+- FspInit obtains an underlying interface pointer from `[EDI+0x68C]` and stores it in global `0x4C00`.
+- The proxy's original object pointer, selected vtable method, and arguments are staged at `0x4C20` and following fields.
+- FSPD +0x64 is assigned the address `0x4C20` before entering each of the eight CoreStack wrappers.
+- The eight proxy methods select original vtable slots `+0x00` through `+0x1C` and map to wrappers `.text+0x220` through `.text+0x3E5`.
+- A set guard at `0x4C08` bypasses the context-switch wrapper and directly calls the original method.
+
+**Inferred:** this is a generic eight-method interface proxy that brackets each normal call with an FspInit/CoreStack context transition.
+
+**Unknown:**
+- The formal interface/protocol/PPI type represented by the pointer at `[EDI+0x68C]`.
+- The semantic names and C prototypes of its eight vtable methods.
+- The runtime identity/value of EDI and the interface pointer on a particular boot.
+- Which methods are actually called and whether the reentrancy branch is exercised.
+
+Source: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x220–0x426`, `.text+0x7C9–0x91D`, `.text+0x921–0xCDA`, and `.text+0xFD4–0xFD9`.

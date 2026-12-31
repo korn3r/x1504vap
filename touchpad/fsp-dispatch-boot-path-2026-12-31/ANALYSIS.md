@@ -2154,3 +2154,31 @@ Bytes at `0x3AED0..0x3AF0F` and reset vector `0x3FFF0..0x3FFFF` are identical in
 **Strong inference:** the initial reset path dispatches FSP-T TempRamInit before the later generic SEC/PEI Core resolver. The selected FSP-T instance and runtime target remain to be identified from the VTF globals / FV contents and actual platform memory map.
 
 **Unknown:** exact runtime values of `0xFFFFE4E8` and `0xFFFFE4EC`, which FSP-T FV is selected by the PCI test, the concrete FSP-T ImageBase/TempRamInitEntryOffset pair, and whether the same path is taken on every boot.
+## Follow-up: VTF FV candidate globals and primary FSP-T address correlation (2026-12-31)
+
+GitHub full-volume disassembly `FW_DUMP/fvbb1-full-disasm/volume-top-full.asm` exposes the initialized bytes backing the two VTF globals:
+- At `0xFFFFE4E8`, bytes `00 00 C8 FF` decode as DWORD `0xFFC80000`.
+- At `0xFFFFE4EC`, bytes `00 E0 FF FF` decode as DWORD `0xFFFFE000`.
+
+VTF code at `0xFFFFAF4A–0xFFFFAF7D`:
+- Loads `EDI = [0xFFFFE4E8]`.
+- Reads PCI config mechanism #1 address `0x8000FDDC` via CF8/CFC and tests bit `0x10`.
+- If bit `0x10` is set, loads `EBX = [0xFFFFE4EC]` and calculates `EDI -= EBX` modulo 2^32.
+- Checks the FV signature `_FVH` at `[EDI+0x28]`.
+- If the adjusted candidate is invalid, adds `EBX` back and resumes with the original candidate.
+
+Therefore the two candidate FV header addresses are:
+- Original: `0xFFC80000`.
+- Conditional adjusted: `(0xFFC80000 - 0xFFFFE000) mod 2^32 = 0xFFC82000`.
+
+The primary FSP-T TE metadata (see `ACPI_MAP/research/firmware/fsp-t-te-image-relocation-analysis.md`) gives ImageBase `0xFFC7FFD0`, EntryPoint RVA `0x644`, EntryPoint VA `0xFFC80614`. Its ImageBase is `0x30` below the VTF's original FV candidate `0xFFC80000`, consistent with the primary FSP-T being placed in the FV mapped at that candidate address. This is a static address correlation, not yet proof that the candidate is accepted at runtime.
+
+The backup FSP-T TE has ImageBase `0xFF931FD0`, EntryPoint RVA `0x644`, EntryPoint VA `0xFF932614`. Thus the VTF's adjusted candidate `0xFFC82000` is not the known backup TE ImageBase or its corresponding FV base. Do not label `0xFFC82000` as the backup FSP-T without finding a matching `_FVH` and FSP_INFO_HEADER there.
+
+**Confirmed (static):** VTF globals encode `0xFFC80000` and `0xFFFFE000`; code conditionally tests the adjusted candidate `0xFFC82000` for `_FVH`, and falls back to `0xFFC80000` if the adjusted address is not an FV.
+
+**Confirmed (metadata):** primary FSP-T TE ImageBase/entry are `0xFFC7FFD0` / `0xFFC80614`; backup are `0xFF931FD0` / `0xFF932614`.
+
+**Strong inference:** the original VTF candidate `0xFFC80000` is the primary FSP-T FV mapping, based on the 0x30 relationship between the candidate FV base and the primary TE ImageBase.
+
+**Unknown:** which FV, if any, is present at `0xFFC82000`; the actual PCI config bit value at boot; whether the adjusted or original candidate is accepted; and whether the VTF's primary candidate is remapped by top-swap or another chipset mapping before execution.

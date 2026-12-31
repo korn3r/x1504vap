@@ -1972,3 +1972,9 @@ The static descriptor table beginning at VA 0xFFBD010C contains these entries re
 - The builder searches keys 0xFFBCE6B0, 0xFFBCE250, and 0xFFBCE690 at 0xFFB56850, 0xFFB56874, and 0xFFB56898 respectively. The third key GUID at 0xFFBCE690 is B94C004C-A0AB-40F0-9B61-0B2588BEFDC6; its static descriptor is at 0xFFBD0190.
 - Initializer 0xFFB41F91 for the C56C... record allocates buffers of 0x4000, 0x90, and 0x0C bytes and stores their pointers at record+0xEC, +0xF0, and +0xF4; it clears record+0xFC, sets record+0xF8=0x15000000, and writes WORD record+0x104=0x0103.
 - These records are inputs to the large builder, but no direct dataflow has yet linked them to the schema-list HOB count/GUID array or to the indirect call at 0xFFB56A40. Keep them as candidate context records, not identified HOB writers.
+
+### Correction to C133 descriptor/key mapping
+
+The descriptor at VA 0xFFBD0190 points to key data at 0xFFBCE6A0, not 0xFFBCE690. The GUID at 0xFFBCE6A0 is AD151BBC-D5A0-481E-9D19-F67B79E98F68. The distinct GUID at 0xFFBCE690 is B94C004C-A0AB-40F0-9B61-0B2588BEFDC6 and is passed as a lookup key by the builder, but the reviewed descriptor table does not contain a matching key pointer. Therefore its record may be supplied by another C133 descriptor table/module; do not attribute it to the 0xFFBD0190 descriptor.
+
+Likewise, the key at 0xFFBCE250 (GUID 0319C56B-C43A-42F1-80BE-CA5BD1D5C928) is passed to the C133 lookup helper, but the descriptor at 0xFFBD020C and the surrounding second table require separate mapping before claiming a static initializer for that key.

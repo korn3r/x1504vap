@@ -1533,3 +1533,81 @@ Evidence:
 - PeiCore disassembly and metadata under `FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/`.
 - FspGlobalDataInitPei disassembly under `FW_DUMP/objdump-archive/objects/1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a/`.
 - EDK II `FspCommonLib.c` reference above.
+
+
+## Critical frame-layout correction: ASUS FSP-M API-entry frame versus FspInit CONTEXT_STACK reads (2026-12-31)
+
+A byte-level re-check of the ASUS FSP-M TE around 0xFF7E2263–0xFF7E22D0 shows that the initial bootloader stack pointer stored in FSPD+0x08 must not yet be equated with the CONTEXT_STACK layout inferred from FspInit's +0x2C/+0x34 reads.
+
+### 1. Exact ASUS FSP-M frame at the saved pointer
+
+Source:
+- FSP-M TE SHA-256: 33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412
+- Disassembly: FW_DUMP/objdump-archive/objects/33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412/disassembly.asm
+
+At 0xFF7E2257–0xFF7E2269:
+- Two EAX values are pushed; the call to 0xFF7E234F computes the FSP header pointer and stores it into the lower stack slot; one temporary EAX push is removed.
+- The remaining DWORD is therefore an FSP-header placeholder/pointer immediately below the original API-entry ESP.
+- 0xFF7E2263: PUSHF; 0xFF7E2264: CLI; 0xFF7E2265: PUSHA; 0xFF7E2266: reserve 8 bytes; 0xFF7E2269: SIDT [ESP].
+
+At the resulting pointer P = ESP:
+
+| Offset | Visible contents |
+|---:|---|
+| +0x00..+0x07 | IDTR saved by SIDT |
+| +0x08 | PUSHA-saved EDI |
+| +0x0C | PUSHA-saved ESI |
+| +0x10 | PUSHA-saved EBP |
+| +0x14 | PUSHA-saved original ESP |
+| +0x18 | PUSHA-saved EBX |
+| +0x1C | PUSHA-saved EDX |
+| +0x20 | PUSHA-saved ECX |
+| +0x24 | PUSHA-saved EAX |
+| +0x28 | PUSHF-saved EFLAGS |
+| +0x2C | pre-PUSHF saved EAX / FSP-header pointer slot |
+| +0x30 | original API return address |
+| +0x34 | first API stack parameter |
+
+The read at 0xFF7E226D, EDX = [ESP+0x34], is therefore the first API stack parameter in this frame, not the PUSHA-saved EAX. The PUSHA-saved EDX/EAX are at P+0x1C / P+0x24.
+
+### 2. This exact pointer is passed into FSPD+0x08
+
+The stack-pointer handoff is traceable:
+- No-stack-switch branch: 0xFF7E22AF copies the current ESP (P) into EDI.
+- Stack-switch branch: the preceding xchg ESP,EDI leaves the old bootloader ESP/frame pointer in EDI.
+- The original EDI is pushed at 0xFF7E22B8 and becomes the fifth SecStartup argument at [EBP+0x18] in 0xFF7E2579.
+- 0xFF7E2638 loads this argument into EDX.
+- 0xFF7E2645 calls initializer 0xFF7E2804.
+- 0xFF7E2825 stores ESI (the saved EDX argument) at FSPD+0x08.
+
+Thus the initial FSPD+0x08 pointer is the frame pointer P described above, for the statically traced API-entry path.
+
+### 3. Mismatch with the later FspInit reads
+
+FSP-S FspInit reads [FSPD+0x08+0x2C] as saved EDX and [FSPD+0x08+0x34] as saved EAX.
+
+Those offsets do not address the saved PUSHA EDX/EAX in the ASUS FSP-M entry frame above:
+- P+0x2C is the FSP-header pointer placeholder;
+- P+0x34 is the first API stack parameter;
+- the saved PUSHA EDX/EAX are at P+0x1C and P+0x24.
+
+### 4. Upstream EDK II layout is a useful comparator, not proof of ASUS layout
+
+Current EDK II FspApiEntryM.nasm explicitly reserves 16 bytes for CR0/CR3/CR4/EFER before PUSHA, then reserves eight bytes for IDTR. Its API_PARAM1_OFFSET is 0x44. Together with the CONTEXT_STACK definition in FspCommonLib.c, this yields the documented layout with saved EDX at +0x2C and saved EAX at +0x34.
+
+The inspected ASUS FSP-M sequence at 0xFF7E2257–0xFF7E2269 does not show that 16-byte reservation before PUSHA. Its visible frame places the FSP-header slot at +0x2C and the first API argument at +0x34. Therefore the upstream layout cannot be transferred to this ASUS frame without finding an additional base adjustment or a different active context pointer.
+
+References:
+- ASUS FSP-M disassembly above.
+- EDK II IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm: https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm
+- EDK II IntelFsp2Pkg/Library/BaseFspCommonLib/FspCommonLib.c: https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/Library/BaseFspCommonLib/FspCommonLib.c
+
+### 5. Updated conclusion and next target
+
+Confirmed: the initial FSPD+0x08 value on this FSP-M API-entry path points to P, the saved bootloader frame described above.
+
+Confirmed: FspInit's +0x2C/+0x34 accesses match EDK II's CONTEXT_STACK register offsets, but not the visible field layout at P.
+
+Unknown: whether FSPD+0x08 is replaced by another context before FspInit reaches its selection block; whether a different API-entry path or pointer bias is involved; and which object actually supplies the EDX/EAX pair consumed by FspInit.
+
+The earlier statement that the FSP-M API entry's saved frame itself matches the FspInit CONTEXT_STACK offsets is superseded by this byte-level correction. Next analysis should trace every FSPD+0x08 exchange that can occur before FspInit's .text+0x7C9–0x807 block and identify the active pointer value/path, rather than assuming the initial API-entry pointer remains active.

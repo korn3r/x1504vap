@@ -150,3 +150,92 @@ Further arithmetic tracing clarifies the per-record wrapper and the HOB's consum
 - The caller also checks platform conditions, including an `HFV_` signature at `0xFF732028), size `0xB0000` at `0xFF732020), and zero at `0xFF732024`. The actual flag changes depend on comparisons with the record's address/size fields; the exact symbolic meaning of these fields remains unknown.
 
 **Updated conclusion:** the `E300781C-...` GUID HOB is not merely an unused fallback cache. The same `FvBb1Pei` image both builds it from the `C91C3C17-...` ROML FFS file when absent and consumes its normalized records to adjust per-record attributes under platform-specific HFV conditions. This is statically established; successful runtime dispatch and execution remain unproven.
+
+
+## Full ROML record map and exact FvBb1Pei address matches (2026-12-31)
+
+The 976-byte ROML section was fetched from the tracked binary artifact using GitHub base64 content and decoded independently. All 24 records have source stride 0x28. The table lists record GUID, mapped base (DWORD0), DWORD1, flash offset (DWORD2), length (DWORD3), DWORD4, and attributes (DWORD5).
+
+| # | ROML GUID | Mapped base | DWORD1 | Flash offset | Length | DWORD4 | DWORD5 |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9 | 0xFFFC0000 | 0 | 0x00FC0000 | 0x00040000 | 0 | 0x660A |
+| 1 | 8487985B-65AD-44D1-BA36-FD65190CEACD | 0xFFFC0000 | 0 | 0x00F80000 | 0x00040000 | 0 | 0x0200 |
+| 2 | AFDD39F1-19D7-4501-A730-CE5A27E1154B | 0xFFE90000 | 0 | 0x00E90000 | 0x000F0000 | 0 | 0 |
+| 3 | 4409A1B5-8D3E-436C-B424-B0C9F7AF1C9F | 0xFFD90000 | 0 | 0x00D90000 | 0x00100000 | 0 | 0 |
+| 4 | 61C0F511-A691-4F54-974F-B9A42172CE53 | 0xFFC90000 | 0 | 0x00C90000 | 0x00100000 | 0 | 0x660A |
+| 5 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D | 0xFFC80000 | 0 | 0x00C80000 | 0x00010000 | 1 | 0x0200 |
+| 6 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 | 0xFFB30000 | 0 | 0x00B30000 | 0x00150000 | 1 | 0x0200 |
+| 7 | zero GUID | 0xFFA80000 | 0 | 0x00A80000 | 0x000B0000 | 0 | 0x8A00 |
+| 8 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 | 0xFFA42000 | 0 | 0x00A42000 | 0x0003E000 | 0 | 0x0600 |
+| 9 | B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083 | 0xFF668000 | 0 | 0x00668000 | 0x003DA000 | 0 | 0x0200 |
+| 10 | 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916 | 0xFF19A000 | 0 | 0x0019A000 | 0x004CE000 | 0 | 0x0228 |
+| 11 | 96734D4B-1DDE-4627-867C-533EFCEACEE3 | 0xFF09A000 | 0 | 0x0009A000 | 0x00100000 | 1 | 0x020A |
+| 12 | zero GUID | 0xFF098000 | 0 | 0x00098000 | 0x00002000 | 1 | 0 |
+| 13 | 3F8E4F19-8523-407F-8ACB-C562F5A36D35 | 0xFF090000 | 0 | 0x00090000 | 0x00008000 | 0 | 0x6200 |
+| 14 | zero GUID | 0xFF080000 | 0 | 0x00080000 | 0x00010000 | 1 | 0 |
+| 15 | A7EDEBD8-A8D7-48F8-81FB-837656B82077 | 0xFF050000 | 0 | 0x00050000 | 0x00030000 | 1 | 0x6200 |
+| 16 | FA4974FC-AF1D-4E5D-BDC5-DACD6D27BAEC | 0xFF020000 | 0 | 0x00020000 | 0x00030000 | 0 | 0x6200 |
+| 17 | 58CC9FE2-8C91-4C53-BEA0-51D274337CBF | 0xFF000000 | 0 | 0x00000000 | 0x00020000 | 1 | 0x6200 |
+| 18 | zero GUID | 0xFFA42000 | 0 | 0x00A42000 | 0x005BE000 | 1 | 0 |
+| 19 | 61C0F511-A691-4F54-974F-B9A42172CE53 | 0xFF942000 | 0 | 0x00942000 | 0x00100000 | 0 | 0x0200 |
+| 20 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D | 0xFF932000 | 0 | 0x00932000 | 0x00010000 | 1 | 0x0200 |
+| 21 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 | 0xFF7E2000 | 0 | 0x007E2000 | 0x00150000 | 1 | 0x0200 |
+| 22 | zero GUID | 0xFF732000 | 0 | 0x00732000 | 0x000B0000 | 0 | 0x0200 |
+| 23 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 | 0xFF6F4000 | 0 | 0x006F4000 | 0x0003E000 | 0 | 0x0200 |
+
+All 24 DWORD1 values are zero. The ROML GUID field must not automatically be called an FV FileSystemGuid: several values correlate with FFS/container GUIDs in the extracted-volume inventory, and record 22 has a zero ROML GUID while its mapped contents have a valid PI FV header.
+
+### Corrected _FVH identification
+
+The literal compared at 0xFFFC CBAA / 0xFFFC CC6A is 0x4856465F, whose little-endian bytes are 5F 46 56 48 = ASCII _FVH. The previous text calling this HFV_ was incorrect and is withdrawn.
+
+At address 0xFF732000, the code checks:
+- [0xFF732020] = 0x000B0000: low DWORD of EFI_FIRMWARE_VOLUME_HEADER.FvLength;
+- [0xFF732024] = 0: high DWORD of the 64-bit FvLength;
+- [0xFF732028] = _FVH: EFI_FIRMWARE_VOLUME_HEADER.Signature.
+
+These offsets match the PI structure layout (FileSystemGuid at +0x10, FvLength at +0x20, Signature at +0x28). Thus record 22 describes a standard FV at 0xFF732000 with length 0xB0000, matching the header's FvLength. This is a static header check, not a runtime validation result.
+
+### End-of-PEI notification registration and callback
+
+The .data section SHA-256 is 5eeed1b9f47610a6edd9b9cbb22752370fa678e5, mapped at VA 0xFFFCD064.
+
+- GUID at 0xFFFCD0A4: 605EA650-C65C-42E1-BA80-91A52AB618C6, identified as EFI_PEI_END_OF_PEI_PHASE_PPI_GUID.
+- Descriptor at 0xFFFCD0B4: flags 0x80000020 (NotifyCallback | TerminateList), GUID pointer 0xFFFCD0A4, callback pointer 0xFFFCCBAA.
+- PEIM entry routine at 0xFFFCCC33 conditionally calls PEI Services NotifyPpi (slot +0x24) with this descriptor at 0xFFFCCD4A–0xFFFCCD50, only when (byte[0xC00F80DC] & byte[0xC00FD0DC] & 0x10) != 0.
+- Therefore 0xFFFCCBAA is an End-of-PEI notification callback, not the PEIM entrypoint. It is intended to run when the End-of-PEI PPI is installed, provided registration succeeds and the notification occurs. A direct relative-call xref is not expected for this callback because its address is stored in the descriptor.
+
+### End-of-PEI callback 0xFFFCCBAA: exact ROML flag updates
+
+When the standard FV header checks at 0xFF732000 pass, the callback iterates normalized ROML records. It requires DWORD1 (record +0x14) to be zero and applies these exact operations to DWORD5 (record +0x24):
+
+| Record | Base | Initial DWORD5 | Operation | Result |
+|---:|---:|---:|---|---:|
+| 23 | 0xFF6F4000 | 0x0200 | OR 0x0008 | 0x0208 |
+| 22 | 0xFF732000 | 0x0200 | OR 0x0800 | 0x0A00 |
+| 8 | 0xFFA42000 | 0x0600 | AND ~0x0008 | 0x0600 |
+| 18 | 0xFFA42000 | 0 | AND ~0x0008 | 0 |
+| 7 | 0xFFA80000 | 0x8A00 | AND ~0x0800 | 0x8200 |
+
+Other records do not match these exact address comparisons and are left unchanged by this callback. The updates are conditional on the _FVH checks passing. The callback's actual execution and successful changes remain runtime-unverified.
+
+### PEIM entrypoint 0xFFFCCC33: separate FSP base PCD writes and fallback flags
+
+The PEIM entrypoint contains a separate record-processing path. Under the global bit-0x10 gate and valid _FVH header condition, it:
+
+- For record 19 at 0xFF942000 (GUID 61C0F511-..., length 0x100000), ORs 0x40A into DWORD5: 0x0200 -> 0x060A.
+- Locates EFI_PEI_PCD_PPI and uses its Set32 slot +0x28 to write the Intel FSP2 wrapper token-space GUID A34CF082-0F50-4F0D-898A-3D39302BC51E:
+  - token 0x1000 (PcdFspmBaseAddress) = 0xFF7E2000, which is ROML record 21 (FSP-M container GUID 52F1AFB6-...);
+  - token 0x1001 (PcdFspsBaseAddress) = 0xFF732070, which is 0x70 bytes inside record 22's FV at 0xFF732000.
+- For record 4 at 0xFFC90000 (GUID 61C0F511-...), ANDs DWORD5 with ~0x2: 0x660A -> 0x6608.
+
+If the global bit-0x10 gate is absent or the _FVH checks fail, the fallback branch ORs 0x80 into DWORD5 for exact bases 0xFF6F4000, 0xFF732000, 0xFF7E2000, 0xFF932000, and 0xFF942000. Those are records 23, 22, 21, 20, and 19; each begins at 0x0200 and becomes 0x0280.
+
+The PCD names/token assignments are cross-checked against the existing analysis in touchpad/relocation-map-postmem-tpm-tcg-2026-12-30/ANALYSIS.md. This is a static write path; it does not prove PCD Set32 succeeds or that the branch executes on a particular boot.
+
+### Interpretation limits
+
+- Confirmed: complete 24-record ROML values; exact record indices for every hardcoded address; standard FV header at 0xFF732000 by field offsets/signature/length checks; End-of-PEI notify descriptor and callback pointer; static flag and PCD write operations.
+- Strongly inferred: record 22 is the memory-mapped FV from which PcdFspsBaseAddress is set to an internal address at +0x70. Whether +0x70 is exactly the FV HeaderLength / first FFS payload offset needs the actual header bytes at runtime or a raw memory-mapped image.
+- Unknown: semantic names for DWORD4 and all DWORD5 bits; why record 7 at 0xFFA80000 has the same 0xB0000 length as record 22; whether the callback and entrypoint branches execute on the observed machine; whether DXE later accepts each candidate FV.
+- Correction: the previous HFV_ spelling is wrong; use _FVH throughout.

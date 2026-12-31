@@ -1357,3 +1357,49 @@ The exact extracted raw-section path is nested below the FSP-S volume image sect
 **Next provenance target:** search FSP-S PEIMs and dispatch/setup code for writes to the selected PD_S object's +`0x68C` field, and identify whether the direct saved-EAX object is patched or supplied dynamically. Do not treat the raw-template zero as proof that the runtime proxy path is unreachable.
 
 Evidence: user-provided command output from `stat`, `sha256sum`, `xxd -s 0x680 -l 0x40`, and little-endian DWORD decoding for both extracted paths above.
+
+
+
+## Follow-up: archive-wide literal-offset scan for PD_S+0x68C (2026-12-31)
+
+The user ran a syntactic scan across the disassembly archive:
+
+- Archive: `/home/u/code/x1504vap/FW_DUMP/objdump-archive`
+- Disassembly files found: 1,089.
+- Search covered operands containing offsets around `+0x688` through `+0x690` (including the exact `+0x68C` field), and printed each matching object's `metadata.json` source path.
+- Full output is tracked in `touchpad/cmd-output.txt`.
+
+### Relevant FSP-family results
+
+1. **FspInit (FSP-S)** — PE32 SHA-256
+   `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+
+   The scan shows:
+   - `.text+0x691`: read `[EAX+0x688]`;
+   - `.text+0x87A`: test `[EDI+0x688]`;
+   - `.text+0x88D`: read `[EDI+0x68C]`;
+   - `.text+0x2E8F`: read byte `[EDI+0x690]`.
+
+   The `+0x68C` access is the already-established PD_S field read that supplies the proxy's underlying object pointer. No other FSP-S module in the scan output has a matching base-register access to this field.
+
+2. **SiInitPreMemFsp (FSP-M)** — primary and backup TE images:
+   - primary SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`;
+   - backup SHA-256 `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+
+   The reported `+0x688` accesses are indexed stack-frame operands `[esp+ecx+0x688]`, not an access through the selected PD_S pointer. They are not evidence of a PD_S field writer.
+
+3. Other hits belong to unrelated DXE/SMM/network modules or are RIP-relative references to their own image-local data. For example, UsbRtDxe's `[rcx+0x68C]` update uses a module-local global object loaded from its own image; its source is in `FV_MAIN_WRAPPER`, not FSP-S. These coincident offsets must not be attributed to PD_S.
+
+### Evidence classification
+
+**Observed:** among the 1,089 archived disassemblies, the only FSP-S direct field access at `+0x68C` surfaced by this literal-offset scan is FspInit's read from `[EDI+0x68C]`. The FSP-M SiInitPreMemFsp hits at `+0x688` are stack-local indexed accesses.
+
+**Not found by this scan:** a static FSP-S instruction that directly writes a DWORD to `[PD_S+0x68C]` using a recognizable base-plus-offset operand.
+
+**Unknown:** whether the field is populated through a computed pointer, a copy/structure initialization routine whose destination is not statically identifiable as PD_S, a bootloader-supplied runtime ADLU/PD_S object, or an external FSP integration path. This scan is a bounded syntactic search; it does not prove that no indirect or dynamically addressed writer exists.
+
+### Next provenance step
+
+Trace the construction and handoff of the selected ADLU/PD_S object, especially the direct saved-EAX path in FspInit's CoreStack frame. Identify the caller that places that pointer in saved EAX, and compare the supplied object with the default raw PD_S template. This is now a more discriminating route than searching for literal `+0x68C` stores across unrelated modules.
+
+Evidence: `touchpad/cmd-output.txt`; FspInit archive object `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/metadata.json`; source disassembly `FW_DUMP/FSP/FspInit.text.asm`.

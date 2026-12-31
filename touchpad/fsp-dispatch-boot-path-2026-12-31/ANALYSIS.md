@@ -922,3 +922,85 @@ This also matches the Intel description of `FSP_GLOBAL_DATA.CoreStack` as the co
 **Strongly inferred:** the ASUS `FSPD+0x08` field is the saved bootloader/CoreStack pointer used for FSP-to-bootloader context switches.
 
 **Still unknown:** the exact frame contents at the initial bootloader stack pointer at the moment it is first stored, and the precise continuation frame used later by the FSP-S MultiPhase transition. Runtime invocation of MultiPhase Action 1 is still not established.
+
+
+## Follow-up: CoreStack is a reciprocal saved-context pointer across FSP-M, FSP-S and FspInit (2026-12-31)
+
+A cross-image comparison finds the same two-way pointer exchange in three independent code locations. This strengthens the interpretation of FSPD `+0x08` as a current/suspended execution-context pointer, rather than a static bootloader-stack address.
+
+### 1. FSP-S E039988B MultiPhase trampoline
+
+At TE VA `0xFFA80326–0xFFA80345`:
+
+- `0xFFA80326–0xFFA8032D`: push EAX, PUSHF, CLI, PUSHA, reserve eight bytes, save current IDTR with SIDT.
+- `0xFFA80331–0xFFA80332`: pass the current ESP (pointing at the saved IDTR descriptor) to helper `0xFFA8050F`.
+- `0xFFA80337`: replace ESP with the helper's return value.
+- `0xFFA80339`: load IDTR from the new stack.
+- `0xFFA8033D–0xFFA80345`: discard IDTR descriptor, restore registers and flags, discard saved EAX, RET.
+
+Helper `0xFFA8050F–0xFFA8051F`:
+- EDX = `*(DWORD *)0xFED00148` (FSPD).
+- ECX = supplied pointer, the current stack address containing the saved IDTR.
+- EAX = old `FSPD+0x08`.
+- Store ECX to `FSPD+0x08`.
+- Return old value in EAX.
+
+### 2. FspInit uses the same exchange primitive
+
+In `FW_DUMP/FSP/FspInit.text.asm`:
+
+- `.text+0xE23`: load FSPD pointer from `0xFED00148`.
+- `.text+0xE29`: load supplied pointer from `[ESP+4]`.
+- `.text+0xE2D`: load old `FSPD+0x08` into EAX.
+- `.text+0xE30`: store supplied pointer into `FSPD+0x08`.
+- `.text+0xE33`: return old pointer.
+
+This is instruction-for-instruction the same pointer-exchange contract as the FSP-S helper, although the FspInit helper is located at a different code address.
+
+The nearby FspInit wrapper at `.text+0xE34` constructs a local IDTR save area with SIDT and calls an interface method at vtable offset `+0x30`, passing the IDTR-related values and a pointer to a local output slot. It then returns the value written into that output slot. This is consistent with the helper being part of an indirect context-switch interface, but the exact interface implementation behind that vtable slot is not identified by this callsite alone.
+
+A second FspInit use at `.text+0x4062–0x406A` reads `FSPD+0x08` and clears DWORD `[CoreStack+0x24]` before calling `.text+0x560`. The semantic meaning of this inner-frame DWORD remains unknown; do not label it as a return address without further frame-layout evidence.
+
+### 3. FspsWrapperPeim also contains the same exchange helper
+
+In `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`:
+
+- `0xA28`: load FSPD from `0xFED00148`.
+- `0xA2E`: load supplied pointer from `[ESP+4]`.
+- `0xA32`: return old `FSPD+0x08` in EAX.
+- `0xA35`: store supplied pointer into `FSPD+0x08`.
+
+Its associated trampoline at `0x3D6–0x3F5` has the same save-IDTR / PUSHA / swap ESP / LIDT / restore / RET shape as the FSP-S trampoline.
+
+### 4. Distinguish initial seed from subsequent swaps
+
+The FSP-M initializer at TE VA `0xFF7E2804` initially seeds `FSPD+0x08` with the BootLoader stack pointer passed in EDX. That is the initial value established during FSP-M entry.
+
+Later, the FSP-S, FspInit and FspsWrapperPeim helpers exchange the current stack-frame pointer with the value already stored at `FSPD+0x08`. Therefore the field is mutable and alternates between suspended contexts as these transitions execute. The initial BootLoader stack pointer is not necessarily the value present there at every later API boundary.
+
+### 5. What the current evidence proves
+
+**Confirmed from static disassembly:**
+- The initial FSP-M producer stores the saved BootLoader stack pointer in `FSPD+0x08`.
+- FSP-S E039988B, FspInit and FspsWrapperPeim each contain the same old-pointer-return / new-pointer-store helper.
+- The FSP-S and FspsWrapperPeim trampolines save a register/flags/IDTR frame on the current stack, then load ESP from the old `FSPD+0x08` value and restore from that stack.
+- Thus `FSPD+0x08` is a mutable saved-context pointer participating in reciprocal stack/IDTR context switches.
+
+**Strongly inferred:**
+- This is the ASUS implementation of the FSP Global Data `CoreStack` context-switch mechanism described by Intel.
+
+**Not established by static code alone:**
+- Which particular invocation first replaces the initial BootLoader pointer.
+- Whether every FSP-S API entry and return follows this exact path in this build.
+- The complete saved-frame layout at every switch boundary.
+- The meaning of `[CoreStack+0x24]` cleared by FspInit.
+- That the FSP-S MultiPhase Action-1 path was actually invoked at runtime.
+
+### References
+
+- ASUS FSP-M TE: `FW_DUMP/objdump-archive/objects/33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412/disassembly.asm`, especially `0xFF7E2638–0xFF7E2645` and `0xFF7E2804–0xFF7E2825`.
+- ASUS FSP-S TE: `FW_DUMP/objdump-archive/objects/b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4/disassembly.asm`, especially `0xFFA80326–0xFFA80345` and `0xFFA8050F–0xFFA8051F`.
+- FspInit: `FW_DUMP/FSP/FspInit.text.asm`, especially `.text+0xE23–0xE33`, `.text+0xE34–0xE5E`, and `.text+0x4062–0x406E`.
+- FspsWrapperPeim: `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`, especially `0x3D6–0x3F5` and `0xA28–0xA38`.
+- Intel reference implementation: `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm`, which explicitly preserves the BootLoader stack as a separate `SecStartup` argument and conditionally switches to the FSP temporary stack: https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm
+- Intel architecture overview describes `CoreStack` as the context stack used for SetJump/LongJump-like transitions between FSP's internal stack and the original API caller stack: https://www.intel.com/content/dam/develop/external/us/en/documents/a-tour-beyond-bios-creating-the-intel-firmware-support-package-version-1-1-with-the-efi-developer-kit-ii-820238.pdf

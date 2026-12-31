@@ -1,0 +1,685 @@
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/199 Ahci/1 PE32 image section/body.bin
+SHA256: 0c8d8b3bfb96f30778dadf4828158c02e7cdbca4d6a75990b1fec85e11f1d427
+
+--- line 4218 ---
+    4130:	48 c7 45 38 08 00 00 	mov    QWORD PTR [rbp+0x38],0x8
+    4137:	00 
+    4138:	48 89 5d 28          	mov    QWORD PTR [rbp+0x28],rbx
+    413c:	c6 45 20 35          	mov    BYTE PTR [rbp+0x20],0x35
+    4140:	74 0b                	je     0x414d
+    4142:	8a 05 02 3b 00 00    	mov    al,BYTE PTR [rip+0x3b02]        # 0x7c4a
+    4148:	e9 d7 00 00 00       	jmp    0x4224
+    414d:	e8 92 34 00 00       	call   0x75e4
+    4152:	b9 fa 01 00 00       	mov    ecx,0x1fa
+    4157:	ff 50 30             	call   QWORD PTR [rax+0x30]
+    415a:	84 c0                	test   al,al
+    415c:	74 0b                	je     0x4169
+    415e:	88 1d e6 3a 00 00    	mov    BYTE PTR [rip+0x3ae6],bl        # 0x7c4a
+    4164:	e9 b2 00 00 00       	jmp    0x421b
+    4169:	48 8b 05 68 3c 00 00 	mov    rax,QWORD PTR [rip+0x3c68]        # 0x7dd8
+    4170:	4c 8d 45 30          	lea    r8,[rbp+0x30]
+    4174:	33 d2                	xor    edx,edx
+    4176:	48 8d 0d 53 39 00 00 	lea    rcx,[rip+0x3953]        # 0x7ad0
+    417d:	ff 90 40 01 00 00    	call   QWORD PTR [rax+0x140]
+    4183:	48 85 c0             	test   rax,rax
+    4186:	0f 88 89 00 00 00    	js     0x4215
+
+================================================================================
+SOURCE: 21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+SHA256: 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242
+
+--- line 131368 ---
+ff84bd29:	05 b8 e5 00 00       	add    eax,0xe5b8
+ff84bd2e:	50                   	push   eax
+ff84bd2f:	57                   	push   edi
+ff84bd30:	e8 68 ba fe ff       	call   0xff83779d
+ff84bd35:	83 c4 18             	add    esp,0x18
+ff84bd38:	8d 44 24 2c          	lea    eax,[esp+0x2c]
+ff84bd3c:	50                   	push   eax
+ff84bd3d:	68 82 00 00 00       	push   0x82
+ff84bd42:	68 fa 01 00 00       	push   0x1fa
+ff84bd47:	55                   	push   ebp
+ff84bd48:	53                   	push   ebx
+ff84bd49:	57                   	push   edi
+ff84bd4a:	e8 4d 9a fc ff       	call   0xff81579c
+ff84bd4f:	8d 44 24 44          	lea    eax,[esp+0x44]
+ff84bd53:	50                   	push   eax
+ff84bd54:	68 d0 00 00 00       	push   0xd0
+ff84bd59:	68 fb 01 00 00       	push   0x1fb
+ff84bd5e:	55                   	push   ebp
+ff84bd5f:	53                   	push   ebx
+ff84bd60:	57                   	push   edi
+ff84bd61:	e8 36 9a fc ff       	call   0xff81579c
+
+--- line 143832 ---
+ff855044:	e8 53 07 fc ff       	call   0xff81579c
+ff855049:	8b 6c 24 44          	mov    ebp,DWORD PTR [esp+0x44]
+ff85504d:	83 c4 20             	add    esp,0x20
+ff855050:	83 fd 01             	cmp    ebp,0x1
+ff855053:	75 31                	jne    0xff855086
+ff855055:	8d 44 24 60          	lea    eax,[esp+0x60]
+ff855059:	50                   	push   eax
+ff85505a:	68 d0 00 00 00       	push   0xd0
+ff85505f:	68 fa 01 00 00       	push   0x1fa
+ff855064:	53                   	push   ebx
+ff855065:	56                   	push   esi
+ff855066:	57                   	push   edi
+ff855067:	e8 30 07 fc ff       	call   0xff81579c
+ff85506c:	8d 44 24 68          	lea    eax,[esp+0x68]
+ff855070:	50                   	push   eax
+ff855071:	68 d0 00 00 00       	push   0xd0
+ff855076:	68 fb 01 00 00       	push   0x1fb
+ff85507b:	53                   	push   ebx
+ff85507c:	56                   	push   esi
+ff85507d:	57                   	push   edi
+ff85507e:	e8 19 07 fc ff       	call   0xff81579c
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/143 Tpm20PlatformDxe/1 PE32 image section/body.bin
+SHA256: 1b14b4665b4de6dfc7e12046f94f0f8d3b4bbbb1f06d0394795b5476706c4c69
+
+--- line 1447 ---
+    1728:	5e                   	pop    rsi
+    1729:	5d                   	pop    rbp
+    172a:	c3                   	ret
+    172b:	cc                   	int3
+    172c:	40 53                	rex push rbx
+    172e:	48 83 ec 20          	sub    rsp,0x20
+    1732:	48 8b d9             	mov    rbx,rcx
+    1735:	e8 ce 2e 00 00       	call   0x4608
+    173a:	b9 fa 01 00 00       	mov    ecx,0x1fa
+    173f:	ff 50 30             	call   QWORD PTR [rax+0x30]
+    1742:	84 c0                	test   al,al
+    1744:	75 05                	jne    0x174b
+    1746:	e8 6d fe ff ff       	call   0x15b8
+    174b:	48 8b 05 46 56 00 00 	mov    rax,QWORD PTR [rip+0x5646]        # 0x6d98
+    1752:	48 8b cb             	mov    rcx,rbx
+    1755:	48 83 c4 20          	add    rsp,0x20
+    1759:	5b                   	pop    rbx
+    175a:	48 ff 60 70          	rex.W jmp QWORD PTR [rax+0x70]
+    175e:	cc                   	int3
+    175f:	cc                   	int3
+    1760:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+
+--- line 2725 ---
+    2a6a:	ff 50 18             	call   QWORD PTR [rax+0x18]
+    2a6d:	48 8b 05 24 43 00 00 	mov    rax,QWORD PTR [rip+0x4324]        # 0x6d98
+    2a74:	48 8b ce             	mov    rcx,rsi
+    2a77:	ff 50 20             	call   QWORD PTR [rax+0x20]
+    2a7a:	80 3d 9b 43 00 00 61 	cmp    BYTE PTR [rip+0x439b],0x61        # 0x6e1c
+    2a81:	0f 85 11 01 00 00    	jne    0x2b98
+    2a87:	e8 7c 1b 00 00       	call   0x4608
+    2a8c:	33 d2                	xor    edx,edx
+    2a8e:	b9 fa 01 00 00       	mov    ecx,0x1fa
+    2a93:	ff 90 a0 00 00 00    	call   QWORD PTR [rax+0xa0]
+    2a99:	e9 fa 00 00 00       	jmp    0x2b98
+    2a9e:	ba f0 ff 00 00       	mov    edx,0xfff0
+    2aa3:	e8 60 31 00 00       	call   0x5c08
+    2aa8:	eb b4                	jmp    0x2a5e
+    2aaa:	48 8b 05 e7 42 00 00 	mov    rax,QWORD PTR [rip+0x42e7]        # 0x6d98
+    2ab1:	b9 1f 00 00 00       	mov    ecx,0x1f
+    2ab6:	ff 50 18             	call   QWORD PTR [rax+0x18]
+    2ab9:	48 8b 05 d8 42 00 00 	mov    rax,QWORD PTR [rip+0x42d8]        # 0x6d98
+    2ac0:	48 8b ce             	mov    rcx,rsi
+    2ac3:	ff 50 20             	call   QWORD PTR [rax+0x20]
+    2ac6:	be 20 00 00 00       	mov    esi,0x20
+
+--- line 4084 ---
+    420b:	48 89 7d e8          	mov    QWORD PTR [rbp-0x18],rdi
+    420f:	ff 50 48             	call   QWORD PTR [rax+0x48]
+    4212:	48 85 c0             	test   rax,rax
+    4215:	78 44                	js     0x425b
+    4217:	48 83 7d 30 00       	cmp    QWORD PTR [rbp+0x30],0x0
+    421c:	75 3d                	jne    0x425b
+    421e:	e8 e5 03 00 00       	call   0x4608
+    4223:	b2 01                	mov    dl,0x1
+    4225:	b9 fa 01 00 00       	mov    ecx,0x1fa
+    422a:	ff 90 a0 00 00 00    	call   QWORD PTR [rax+0xa0]
+    4230:	44 8b 45 28          	mov    r8d,DWORD PTR [rbp+0x28]
+    4234:	48 8d 45 30          	lea    rax,[rbp+0x30]
+    4238:	4c 8b cf             	mov    r9,rdi
+    423b:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    4240:	48 8d 15 d9 21 00 00 	lea    rdx,[rip+0x21d9]        # 0x6420
+    4247:	48 c7 45 30 01 00 00 	mov    QWORD PTR [rbp+0x30],0x1
+    424e:	00 
+    424f:	48 8d 0d ea 23 00 00 	lea    rcx,[rip+0x23ea]        # 0x6640
+    4256:	e8 b1 17 00 00       	call   0x5a0c
+    425b:	48 8b 05 2e 2b 00 00 	mov    rax,QWORD PTR [rip+0x2b2e]        # 0x6d90
+    4262:	81 78 08 00 00 02 00 	cmp    DWORD PTR [rax+0x8],0x20000
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/123 UsbRtDxe/1 PE32 image section/body.bin
+SHA256: 2e7f22d72a94a02a30cd7cbd9af8a605cde62dcb184aaa4944b6a0086e6c74fb
+
+--- line 11243 ---
+    a15e:	00 
+    a15f:	75 22                	jne    0xa183
+    a161:	41 83 b8 da 01 00 00 	cmp    DWORD PTR [r8+0x1da],0x0
+    a168:	00 
+    a169:	75 18                	jne    0xa183
+    a16b:	41 83 b8 ea 01 00 00 	cmp    DWORD PTR [r8+0x1ea],0x0
+    a172:	00 
+    a173:	75 0e                	jne    0xa183
+    a175:	41 83 b8 fa 01 00 00 	cmp    DWORD PTR [r8+0x1fa],0x0
+    a17c:	00 
+    a17d:	0f 84 17 01 00 00    	je     0xa29a
+    a183:	32 c9                	xor    cl,cl
+    a185:	0f b6 c1             	movzx  eax,cl
+    a188:	48 03 c0             	add    rax,rax
+    a18b:	45 8a 8c c0 be 01 00 	mov    r9b,BYTE PTR [r8+rax*8+0x1be]
+    a192:	00 
+    a193:	41 f6 c1 7f          	test   r9b,0x7f
+    a197:	0f 85 fd 00 00 00    	jne    0xa29a
+    a19d:	41 8b 84 c0 c6 01 00 	mov    eax,DWORD PTR [r8+rax*8+0x1c6]
+    a1a4:	00 
+    a1a5:	48 3b c3             	cmp    rax,rbx
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/47 PchInitDxeTgl/1 PE32 image section/body.bin
+SHA256: 4014fa488c1eb0130941bc7f6eede7a0792169ce0b8957aec7fc809036f22d96
+
+--- line 1806 ---
+    1bc9:	4c 8d 4d ec          	lea    r9,[rbp-0x14]
+    1bcd:	66 89 88 d3 02 00 00 	mov    WORD PTR [rax+0x2d3],cx
+    1bd4:	b9 ad 00 00 00       	mov    ecx,0xad
+    1bd9:	48 8b 05 00 35 00 00 	mov    rax,QWORD PTR [rip+0x3500]        # 0x50e0
+    1be0:	66 89 88 d5 02 00 00 	mov    WORD PTR [rax+0x2d5],cx
+    1be7:	48 8b 05 fa 34 00 00 	mov    rax,QWORD PTR [rip+0x34fa]        # 0x50e8
+    1bee:	8a 48 1d             	mov    cl,BYTE PTR [rax+0x1d]
+    1bf1:	48 8b 05 e8 34 00 00 	mov    rax,QWORD PTR [rip+0x34e8]        # 0x50e0
+    1bf8:	88 88 fa 01 00 00    	mov    BYTE PTR [rax+0x1fa],cl
+    1bfe:	48 8b 45 50          	mov    rax,QWORD PTR [rbp+0x50]
+    1c02:	8a 48 1c             	mov    cl,BYTE PTR [rax+0x1c]
+    1c05:	48 8b 05 d4 34 00 00 	mov    rax,QWORD PTR [rip+0x34d4]        # 0x50e0
+    1c0c:	41 22 cf             	and    cl,r15b
+    1c0f:	88 88 fb 01 00 00    	mov    BYTE PTR [rax+0x1fb],cl
+    1c15:	48 8d 45 f0          	lea    rax,[rbp-0x10]
+    1c19:	48 89 44 24 28       	mov    QWORD PTR [rsp+0x28],rax
+    1c1e:	48 8d 4d d8          	lea    rcx,[rbp-0x28]
+    1c22:	48 8d 45 e0          	lea    rax,[rbp-0x20]
+    1c26:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    1c2b:	e8 4c 25 00 00       	call   0x417c
+    1c30:	48 8b 05 a9 34 00 00 	mov    rax,QWORD PTR [rip+0x34a9]        # 0x50e0
+
+================================================================================
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/4 88F510A1-07BD-4700-A497-965210ABE89F/1 Volume image section/0 33C702B0-459E-4AB8-9014-493B9A99BF26/4 RtkFmacDriver/0 PE32 image section/body.bin
+SHA256: 420a39411191d3b8b072600c5d7a05482b9cb029c87875be6952664e62e9a517
+
+--- line 63821 ---
+   39dd6:	0f 85 0d 01 00 00    	jne    0x39ee9
+   39ddc:	4c 8b 87 70 25 19 00 	mov    r8,QWORD PTR [rdi+0x192570]
+   39de3:	4c 8d 4e 10          	lea    r9,[rsi+0x10]
+   39de7:	48 8b 97 88 ac 07 00 	mov    rdx,QWORD PTR [rdi+0x7ac88]
+   39dee:	48 8b 8d 48 ea 04 00 	mov    rcx,QWORD PTR [rbp+0x4ea48]
+   39df5:	e8 1e e4 fe ff       	call   0x28218
+   39dfa:	48 85 c0             	test   rax,rax
+   39dfd:	74 1f                	je     0x39e1e
+   39dff:	8a 8e fa 01 00 00    	mov    cl,BYTE PTR [rsi+0x1fa]
+   39e05:	48 8b d0             	mov    rdx,rax
+   39e08:	c0 e9 02             	shr    cl,0x2
+   39e0b:	80 e1 0f             	and    cl,0xf
+   39e0e:	44 0f b6 c1          	movzx  r8d,cl
+   39e12:	48 8b 8d 48 ea 04 00 	mov    rcx,QWORD PTR [rbp+0x4ea48]
+   39e19:	e8 2e a8 02 00       	call   0x6464c
+   39e1e:	81 bf 00 35 19 00 00 	cmp    DWORD PTR [rdi+0x193500],0x80000000
+   39e25:	00 00 80 
+   39e28:	0f 83 ca 00 00 00    	jae    0x39ef8
+   39e2e:	48 8d 96 18 01 00 00 	lea    rdx,[rsi+0x118]
+   39e35:	48 8b cf             	mov    rcx,rdi
+   39e38:	e8 e3 1a fd ff       	call   0xb920
+
+--- line 83019 ---
+   4c308:	72 0c                	jb     0x4c316
+   4c30a:	0f ab c8             	bts    eax,ecx
+   4c30d:	40 8a df             	mov    bl,dil
+   4c310:	88 85 08 17 00 00    	mov    BYTE PTR [rbp+0x1708],al
+   4c316:	4d 85 f6             	test   r14,r14
+   4c319:	74 15                	je     0x4c330
+   4c31b:	49 8b 0e             	mov    rcx,QWORD PTR [r14]
+   4c31e:	48 8d 15 1b 25 1b 00 	lea    rdx,[rip+0x1b251b]        # 0x1fe840
+   4c325:	41 b8 fa 01 00 00    	mov    r8d,0x1fa
+   4c32b:	e8 ec fc fb ff       	call   0xc01c
+   4c330:	80 fb 05             	cmp    bl,0x5
+   4c333:	75 07                	jne    0x4c33c
+   4c335:	33 c0                	xor    eax,eax
+   4c337:	e9 f6 01 00 00       	jmp    0x4c532
+   4c33c:	0f b6 c3             	movzx  eax,bl
+   4c33f:	48 69 f8 60 04 00 00 	imul   rdi,rax,0x460
+   4c346:	48 03 fd             	add    rdi,rbp
+   4c349:	83 bc 24 90 00 00 00 	cmp    DWORD PTR [rsp+0x90],0x2
+   4c350:	02 
+   4c351:	44 89 7f 08          	mov    DWORD PTR [rdi+0x8],r15d
+   4c355:	89 77 1c             	mov    DWORD PTR [rdi+0x1c],esi
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/440 AMITSE/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/0 PE32 image section/body.bin
+SHA256: 4ba799afce0a767f275e5e6ac3182dbd056cd80de45edb291d6c0215c9379e9b
+
+--- line 90710 ---
+   5388e:	ff 50 70             	call   QWORD PTR [rax+0x70]
+   53891:	48 8b 05 10 97 00 00 	mov    rax,QWORD PTR [rip+0x9710]        # 0x5cfa8
+   53898:	48 8d 55 e0          	lea    rdx,[rbp-0x20]
+   5389c:	45 33 c9             	xor    r9d,r9d
+   5389f:	48 8d 4d c0          	lea    rcx,[rbp-0x40]
+   538a3:	45 33 c0             	xor    r8d,r8d
+   538a6:	ff 90 80 00 00 00    	call   QWORD PTR [rax+0x80]
+   538ac:	e8 f3 54 fe ff       	call   0x38da4
+   538b1:	b9 fa 01 00 00       	mov    ecx,0x1fa
+   538b6:	ff 50 30             	call   QWORD PTR [rax+0x30]
+   538b9:	84 c0                	test   al,al
+   538bb:	0f 85 9d 00 00 00    	jne    0x5395e
+   538c1:	48 8b 05 e0 96 00 00 	mov    rax,QWORD PTR [rip+0x96e0]        # 0x5cfa8
+   538c8:	4c 8d 45 c8          	lea    r8,[rbp-0x38]
+   538cc:	33 d2                	xor    edx,edx
+   538ce:	48 8d 0d cb 3b 00 00 	lea    rcx,[rip+0x3bcb]        # 0x574a0
+   538d5:	ff 90 40 01 00 00    	call   QWORD PTR [rax+0x140]
+   538db:	48 85 c0             	test   rax,rax
+   538de:	78 79                	js     0x53959
+   538e0:	48 8d 45 d8          	lea    rax,[rbp-0x28]
+   538e4:	45 33 c0             	xor    r8d,r8d
+
+================================================================================
+SOURCE: 09 -- FV_NETWORK_WRAPPER.dump/0 B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083/0 5DDBF43F-914D-4B83-96A8-3A4F7CD3E59D/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 81E9E0E0-D599-45E0-AE0A-B725AF4C075F/2 BE602BDD-5A74-406B-A9E4-BA8F9646F944/1 Volume image section/0 830C49DF-3D0C-4D56-A3A6-25AB364EFD39/11 TlsDxe/0 PE32 image section/body.bin
+SHA256: 6e1f23c6d3f060f26a906b4d1c747c85e5f094b8e823a7b0f0e589790150f4c5
+
+--- line 62407 ---
+   36a8e:	89 85 e8 00 00 00    	mov    DWORD PTR [rbp+0xe8],eax
+   36a94:	45 84 c0             	test   r8b,r8b
+   36a97:	74 26                	je     0x36abf
+   36a99:	ba 2f 00 00 00       	mov    edx,0x2f
+   36a9e:	41 b9 fd 00 00 00    	mov    r9d,0xfd
+   36aa4:	eb 0b                	jmp    0x36ab1
+   36aa6:	41 b9 44 00 00 00    	mov    r9d,0x44
+   36aac:	ba 50 00 00 00       	mov    edx,0x50
+   36ab1:	41 b8 fa 01 00 00    	mov    r8d,0x1fa
+   36ab7:	48 8b cb             	mov    rcx,rbx
+   36aba:	e8 35 79 fd ff       	call   0xe3f4
+   36abf:	45 33 c0             	xor    r8d,r8d
+   36ac2:	48 8d 4d c0          	lea    rcx,[rbp-0x40]
+   36ac6:	41 8d 58 40          	lea    ebx,[r8+0x40]
+   36aca:	8b d3                	mov    edx,ebx
+   36acc:	e8 ef 98 fc ff       	call   0x3c0
+   36ad1:	45 33 c0             	xor    r8d,r8d
+   36ad4:	48 8d 4d 00          	lea    rcx,[rbp+0x0]
+   36ad8:	8b d3                	mov    edx,ebx
+   36ada:	e8 e1 98 fc ff       	call   0x3c0
+   36adf:	48 8b 4c 24 60       	mov    rcx,QWORD PTR [rsp+0x60]
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/424 AcpiDebugDxe/1 PE32 image section/body.bin
+SHA256: 7d6a90adbbbbbaea5db3549f540de4373439dcab1bc05d15b72b6f6cd38b547c
+
+--- line 298 ---
+ 5e6:	cc                   	int3
+ 5e7:	cc                   	int3
+ 5e8:	48 8b 0d 11 02 00 00 	mov    rcx,QWORD PTR [rip+0x211]        # 0x800
+ 5ef:	33 c0                	xor    eax,eax
+ 5f1:	48 85 c9             	test   rcx,rcx
+ 5f4:	75 57                	jne    0x64d
+ 5f6:	48 8b 15 e3 01 00 00 	mov    rdx,QWORD PTR [rip+0x1e3]        # 0x7e0
+ 5fd:	8b c8                	mov    ecx,eax
+ 5ff:	48 89 05 fa 01 00 00 	mov    QWORD PTR [rip+0x1fa],rax        # 0x800
+ 606:	4c 8b 42 68          	mov    r8,QWORD PTR [rdx+0x68]
+ 60a:	4d 85 c0             	test   r8,r8
+ 60d:	74 3e                	je     0x64d
+ 60f:	4c 8b 4a 70          	mov    r9,QWORD PTR [rdx+0x70]
+ 613:	4c 8b 15 4e 01 00 00 	mov    r10,QWORD PTR [rip+0x14e]        # 0x768
+ 61a:	49 8b d1             	mov    rdx,r9
+ 61d:	4c 8b 1d 3c 01 00 00 	mov    r11,QWORD PTR [rip+0x13c]        # 0x760
+ 624:	4c 3b 1a             	cmp    r11,QWORD PTR [rdx]
+ 627:	75 06                	jne    0x62f
+ 629:	4c 3b 52 08          	cmp    r10,QWORD PTR [rdx+0x8]
+ 62d:	74 0e                	je     0x63d
+ 62f:	48 ff c0             	inc    rax
+
+================================================================================
+SOURCE: 07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/1 SmmWifiToolDriver/1 PE32 image section/body.bin
+SHA256: 7fa6d4e81ef5d1d3dad9f32da6203acb7b3ed52d118f7b23e3675a3be78a66d1
+
+--- line 112114 ---
+   5e406:	00 00                	add    BYTE PTR [rax],al
+   5e408:	10 00                	adc    BYTE PTR [rax],al
+   5e40a:	00 00                	add    BYTE PTR [rax],al
+   5e40c:	00 00                	add    BYTE PTR [rax],al
+   5e40e:	00 00                	add    BYTE PTR [rax],al
+   5e410:	80 fa 01             	cmp    dl,0x1
+   5e413:	00 00                	add    BYTE PTR [rax],al
+   5e415:	00 00                	add    BYTE PTR [rax],al
+   5e417:	00 a0 fa 01 00 00    	add    BYTE PTR [rax+0x1fa],ah
+   5e41d:	00 00                	add    BYTE PTR [rax],al
+   5e41f:	00 e0                	add    al,ah
+   5e421:	fa                   	cli
+   5e422:	01 00                	add    DWORD PTR [rax],eax
+	...
+   5e438:	40 00 00             	rex add BYTE PTR [rax],al
+   5e43b:	00 64 00 00          	add    BYTE PTR [rax+rax*1+0x0],ah
+	...
+   5e45b:	00 00                	add    BYTE PTR [rax],al
+   5e45d:	04 00                	add    al,0x0
+   5e45f:	00 00                	add    BYTE PTR [rax],al
+   5e461:	02 00                	add    al,BYTE PTR [rax]
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/218 Nvme/1 PE32 image section/body.bin
+SHA256: 83f932ab55f975fda90864aa81fe193c44fc2edd86b4e9e4afac6cec60ae5c44
+
+--- line 3220 ---
+    33e7:	4c 89 75 c0          	mov    QWORD PTR [rbp-0x40],r14
+    33eb:	c6 45 30 35          	mov    BYTE PTR [rbp+0x30],0x35
+    33ef:	ff 90 38 01 00 00    	call   QWORD PTR [rax+0x138]
+    33f5:	48 85 c0             	test   rax,rax
+    33f8:	0f 88 23 01 00 00    	js     0x3521
+    33fe:	4c 39 75 38          	cmp    QWORD PTR [rbp+0x38],r14
+    3402:	0f 84 19 01 00 00    	je     0x3521
+    3408:	e8 8b 29 00 00       	call   0x5d98
+    340d:	b9 fa 01 00 00       	mov    ecx,0x1fa
+    3412:	ff 50 30             	call   QWORD PTR [rax+0x30]
+    3415:	84 c0                	test   al,al
+    3417:	74 08                	je     0x3421
+    3419:	41 8a de             	mov    bl,r14b
+    341c:	e9 9c 00 00 00       	jmp    0x34bd
+    3421:	48 8b 05 40 43 00 00 	mov    rax,QWORD PTR [rip+0x4340]        # 0x7768
+    3428:	4c 8d 45 d8          	lea    r8,[rbp-0x28]
+    342c:	33 d2                	xor    edx,edx
+    342e:	48 8d 0d db 3f 00 00 	lea    rcx,[rip+0x3fdb]        # 0x7410
+    3435:	ff 90 40 01 00 00    	call   QWORD PTR [rax+0x140]
+    343b:	48 85 c0             	test   rax,rax
+    343e:	78 7d                	js     0x34bd
+
+================================================================================
+SOURCE: 21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin
+SHA256: 8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913
+
+--- line 2710 ---
+ff88a7f6:	ba 48 e5 88 ff       	mov    edx,0xff88e548
+ff88a7fb:	50                   	push   eax
+ff88a7fc:	8b cf                	mov    ecx,edi
+ff88a7fe:	e8 16 f0 ff ff       	call   0xff889819
+ff88a803:	59                   	pop    ecx
+ff88a804:	85 c0                	test   eax,eax
+ff88a806:	78 13                	js     0xff88a81b
+ff88a808:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
+ff88a80c:	0f b6 86 fa 01 00 00 	movzx  eax,BYTE PTR [esi+0x1fa]
+ff88a813:	33 41 1c             	xor    eax,DWORD PTR [ecx+0x1c]
+ff88a816:	23 c3                	and    eax,ebx
+ff88a818:	31 41 1c             	xor    DWORD PTR [ecx+0x1c],eax
+ff88a81b:	8d 44 24 0c          	lea    eax,[esp+0xc]
+ff88a81f:	ba e8 e3 88 ff       	mov    edx,0xff88e3e8
+ff88a824:	50                   	push   eax
+ff88a825:	8b cf                	mov    ecx,edi
+ff88a827:	e8 ed ef ff ff       	call   0xff889819
+ff88a82c:	59                   	pop    ecx
+ff88a82d:	85 c0                	test   eax,eax
+ff88a82f:	78 2e                	js     0xff88a85f
+ff88a831:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/227 RtkUsbUndiDxe/0 PE32 image section/body.bin
+SHA256: 9779137aeb3e06239f40de26f874cc83531971835f6c82f860e37bf60e838948
+
+--- line 15770 ---
+    f6b2:	41 ba ff ff 00 00    	mov    r10d,0xffff
+    f6b8:	66 41 3b c2          	cmp    ax,r10w
+    f6bc:	74 40                	je     0xf6fe
+    f6be:	33 d2                	xor    edx,edx
+    f6c0:	4c 8d 0d 89 71 00 00 	lea    r9,[rip+0x7189]        # 0x16850
+    f6c7:	66 39 81 f8 01 00 00 	cmp    WORD PTR [rcx+0x1f8],ax
+    f6ce:	75 19                	jne    0xf6e9
+    f6d0:	42 0f b7 44 0a 02    	movzx  eax,WORD PTR [rdx+r9*1+0x2]
+    f6d6:	66 39 81 fa 01 00 00 	cmp    WORD PTR [rcx+0x1fa],ax
+    f6dd:	75 0a                	jne    0xf6e9
+    f6df:	4a 8b 7c 0a 08       	mov    rdi,QWORD PTR [rdx+r9*1+0x8]
+    f6e4:	48 85 ff             	test   rdi,rdi
+    f6e7:	75 15                	jne    0xf6fe
+    f6e9:	49 ff c0             	inc    r8
+    f6ec:	49 8b d0             	mov    rdx,r8
+    f6ef:	48 c1 e2 04          	shl    rdx,0x4
+    f6f3:	42 0f b7 04 0a       	movzx  eax,WORD PTR [rdx+r9*1]
+    f6f8:	66 41 3b c2          	cmp    ax,r10w
+    f6fc:	75 c9                	jne    0xf6c7
+    f6fe:	48 8d 99 00 17 00 00 	lea    rbx,[rcx+0x1700]
+    f705:	c6 44 24 20 01       	mov    BYTE PTR [rsp+0x20],0x1
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/150 EsaFull/1 PE32 image section/body.bin
+SHA256: 9a38884d5d6b7890fa24afc5cfba420b2791d0ea25aa22befe84c6bebbb7094e
+
+--- line 187232 ---
+   ab1a2:	ff 50 70             	call   QWORD PTR [rax+0x70]
+   ab1a5:	48 8b 05 ac f7 0a 00 	mov    rax,QWORD PTR [rip+0xaf7ac]        # 0x15a958
+   ab1ac:	48 8d 55 e0          	lea    rdx,[rbp-0x20]
+   ab1b0:	45 33 c9             	xor    r9d,r9d
+   ab1b3:	48 8d 4d c0          	lea    rcx,[rbp-0x40]
+   ab1b7:	45 33 c0             	xor    r8d,r8d
+   ab1ba:	ff 90 80 00 00 00    	call   QWORD PTR [rax+0x80]
+   ab1c0:	e8 93 df f6 ff       	call   0x19158
+   ab1c5:	b9 fa 01 00 00       	mov    ecx,0x1fa
+   ab1ca:	ff 50 30             	call   QWORD PTR [rax+0x30]
+   ab1cd:	84 c0                	test   al,al
+   ab1cf:	0f 85 9d 00 00 00    	jne    0xab272
+   ab1d5:	48 8b 05 7c f7 0a 00 	mov    rax,QWORD PTR [rip+0xaf77c]        # 0x15a958
+   ab1dc:	4c 8d 45 c8          	lea    r8,[rbp-0x38]
+   ab1e0:	33 d2                	xor    edx,edx
+   ab1e2:	48 8d 0d 77 06 08 00 	lea    rcx,[rip+0x80677]        # 0x12b860
+   ab1e9:	ff 90 40 01 00 00    	call   QWORD PTR [rax+0x140]
+   ab1ef:	48 85 c0             	test   rax,rax
+   ab1f2:	78 79                	js     0xab26d
+   ab1f4:	48 8d 45 d8          	lea    rax,[rbp-0x28]
+   ab1f8:	45 33 c0             	xor    r8d,r8d
+
+================================================================================
+SOURCE: 12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin
+SHA256: a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3
+
+--- line 131634 ---
+ffb99d29:	05 b8 e5 00 00       	add    eax,0xe5b8
+ffb99d2e:	50                   	push   eax
+ffb99d2f:	57                   	push   edi
+ffb99d30:	e8 68 ba fe ff       	call   0xffb8579d
+ffb99d35:	83 c4 18             	add    esp,0x18
+ffb99d38:	8d 44 24 2c          	lea    eax,[esp+0x2c]
+ffb99d3c:	50                   	push   eax
+ffb99d3d:	68 82 00 00 00       	push   0x82
+ffb99d42:	68 fa 01 00 00       	push   0x1fa
+ffb99d47:	55                   	push   ebp
+ffb99d48:	53                   	push   ebx
+ffb99d49:	57                   	push   edi
+ffb99d4a:	e8 4d 9a fc ff       	call   0xffb6379c
+ffb99d4f:	8d 44 24 44          	lea    eax,[esp+0x44]
+ffb99d53:	50                   	push   eax
+ffb99d54:	68 d0 00 00 00       	push   0xd0
+ffb99d59:	68 fb 01 00 00       	push   0x1fb
+ffb99d5e:	55                   	push   ebp
+ffb99d5f:	53                   	push   ebx
+ffb99d60:	57                   	push   edi
+ffb99d61:	e8 36 9a fc ff       	call   0xffb6379c
+
+--- line 144082 ---
+ffba3044:	e8 53 07 fc ff       	call   0xffb6379c
+ffba3049:	8b 6c 24 44          	mov    ebp,DWORD PTR [esp+0x44]
+ffba304d:	83 c4 20             	add    esp,0x20
+ffba3050:	83 fd 01             	cmp    ebp,0x1
+ffba3053:	75 31                	jne    0xffba3086
+ffba3055:	8d 44 24 60          	lea    eax,[esp+0x60]
+ffba3059:	50                   	push   eax
+ffba305a:	68 d0 00 00 00       	push   0xd0
+ffba305f:	68 fa 01 00 00       	push   0x1fa
+ffba3064:	53                   	push   ebx
+ffba3065:	56                   	push   esi
+ffba3066:	57                   	push   edi
+ffba3067:	e8 30 07 fc ff       	call   0xffb6379c
+ffba306c:	8d 44 24 68          	lea    eax,[esp+0x68]
+ffba3070:	50                   	push   eax
+ffba3071:	68 d0 00 00 00       	push   0xd0
+ffba3076:	68 fb 01 00 00       	push   0x1fb
+ffba307b:	53                   	push   ebx
+ffba307c:	56                   	push   esi
+ffba307d:	57                   	push   edi
+ffba307e:	e8 19 07 fc ff       	call   0xffb6379c
+
+================================================================================
+SOURCE: 07 -- FV_APP_REGION.dump/0 96734D4B-1DDE-4627-867C-533EFCEACEE3/1 CB2AC77E-F0F1-4055-9817-AEA9EC2CC37A/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 19A0DF7A-0735-456E-B4BE-2725F2BE8E8F/17 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin
+SHA256: c3276623d73201f6a0341d082113c7eabcff9754c60ad76d6e9358847badd1bf
+
+--- line 5178 ---
+    52d4:	8d 4a ec             	lea    ecx,[rdx-0x14]
+    52d7:	c7 44 24 64 20 00 20 	mov    DWORD PTR [rsp+0x64],0x200020
+    52de:	00 
+    52df:	44 8d 42 e2          	lea    r8d,[rdx-0x1e]
+    52e3:	44 8d 4a 12          	lea    r9d,[rdx+0x12]
+    52e7:	0f be 84 0d fb 01 00 	movsx  eax,BYTE PTR [rbp+rcx*1+0x1fb]
+    52ee:	00 
+    52ef:	66 89 44 4c 50       	mov    WORD PTR [rsp+rcx*2+0x50],ax
+    52f4:	0f be 84 0d fa 01 00 	movsx  eax,BYTE PTR [rbp+rcx*1+0x1fa]
+    52fb:	00 
+    52fc:	66 89 44 4c 52       	mov    WORD PTR [rsp+rcx*2+0x52],ax
+    5301:	49 03 c8             	add    rcx,r8
+    5304:	49 3b c9             	cmp    rcx,r9
+    5307:	72 de                	jb     0x52e7
+    5309:	48 8b c3             	mov    rax,rbx
+    530c:	66 39 54 44 50       	cmp    WORD PTR [rsp+rax*2+0x50],dx
+    5311:	75 0b                	jne    0x531e
+    5313:	66 44 89 6c 44 50    	mov    WORD PTR [rsp+rax*2+0x50],r13w
+    5319:	48 2b c7             	sub    rax,rdi
+    531c:	75 ee                	jne    0x530c
+    531e:	66 44 3b f7          	cmp    r14w,di
+
+================================================================================
+SOURCE: 12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/8 FspInitPreMem/1 TE image section/body.bin
+SHA256: ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830
+
+--- line 2710 ---
+ffbd87f6:	ba 48 c5 bd ff       	mov    edx,0xffbdc548
+ffbd87fb:	50                   	push   eax
+ffbd87fc:	8b cf                	mov    ecx,edi
+ffbd87fe:	e8 16 f0 ff ff       	call   0xffbd7819
+ffbd8803:	59                   	pop    ecx
+ffbd8804:	85 c0                	test   eax,eax
+ffbd8806:	78 13                	js     0xffbd881b
+ffbd8808:	8b 4c 24 0c          	mov    ecx,DWORD PTR [esp+0xc]
+ffbd880c:	0f b6 86 fa 01 00 00 	movzx  eax,BYTE PTR [esi+0x1fa]
+ffbd8813:	33 41 1c             	xor    eax,DWORD PTR [ecx+0x1c]
+ffbd8816:	23 c3                	and    eax,ebx
+ffbd8818:	31 41 1c             	xor    DWORD PTR [ecx+0x1c],eax
+ffbd881b:	8d 44 24 0c          	lea    eax,[esp+0xc]
+ffbd881f:	ba e8 c3 bd ff       	mov    edx,0xffbdc3e8
+ffbd8824:	50                   	push   eax
+ffbd8825:	8b cf                	mov    ecx,edi
+ffbd8827:	e8 ed ef ff ff       	call   0xffbd7819
+ffbd882c:	59                   	pop    ecx
+ffbd882d:	85 c0                	test   eax,eax
+ffbd882f:	78 2e                	js     0xffbd885f
+ffbd8831:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/107 Setup/1 PE32 image section/body.bin
+SHA256: d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215
+
+--- line 1125 ---
+    1148:	48 8d 0d c1 7e 02 00 	lea    rcx,[rip+0x27ec1]        # 0x29010
+    114f:	ff 50 48             	call   QWORD PTR [rax+0x48]
+    1152:	48 85 c0             	test   rax,rax
+    1155:	78 4b                	js     0x11a2
+    1157:	80 7c 24 61 01       	cmp    BYTE PTR [rsp+0x61],0x1
+    115c:	75 44                	jne    0x11a2
+    115e:	e8 bd aa 01 00       	call   0x1bc20
+    1163:	b2 01                	mov    dl,0x1
+    1165:	b9 fa 01 00 00       	mov    ecx,0x1fa
+    116a:	ff 90 a0 00 00 00    	call   QWORD PTR [rax+0xa0]
+    1170:	4c 8b 8d 58 0c 00 00 	mov    r9,QWORD PTR [rbp+0xc58]
+    1177:	48 8d 44 24 60       	lea    rax,[rsp+0x60]
+    117c:	44 8b 85 40 0c 00 00 	mov    r8d,DWORD PTR [rbp+0xc40]
+    1183:	48 8d 54 24 30       	lea    rdx,[rsp+0x30]
+    1188:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+    118d:	48 8d 0d 7c 7e 02 00 	lea    rcx,[rip+0x27e7c]        # 0x29010
+    1194:	48 8b 05 05 cd 02 00 	mov    rax,QWORD PTR [rip+0x2cd05]        # 0x2dea0
+    119b:	88 5c 24 61          	mov    BYTE PTR [rsp+0x61],bl
+    119f:	ff 50 58             	call   QWORD PTR [rax+0x58]
+    11a2:	33 c0                	xor    eax,eax
+    11a4:	48 8b 9c 24 48 0d 00 	mov    rbx,QWORD PTR [rsp+0xd48]
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/486 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin
+SHA256: d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4
+
+--- line 5026 ---
+    4eec:	8d 4a ec             	lea    ecx,[rdx-0x14]
+    4eef:	c7 44 24 64 20 00 20 	mov    DWORD PTR [rsp+0x64],0x200020
+    4ef6:	00 
+    4ef7:	44 8d 42 e2          	lea    r8d,[rdx-0x1e]
+    4efb:	44 8d 4a 12          	lea    r9d,[rdx+0x12]
+    4eff:	0f be 84 0d fb 01 00 	movsx  eax,BYTE PTR [rbp+rcx*1+0x1fb]
+    4f06:	00 
+    4f07:	66 89 44 4c 50       	mov    WORD PTR [rsp+rcx*2+0x50],ax
+    4f0c:	0f be 84 0d fa 01 00 	movsx  eax,BYTE PTR [rbp+rcx*1+0x1fa]
+    4f13:	00 
+    4f14:	66 89 44 4c 52       	mov    WORD PTR [rsp+rcx*2+0x52],ax
+    4f19:	49 03 c8             	add    rcx,r8
+    4f1c:	49 3b c9             	cmp    rcx,r9
+    4f1f:	72 de                	jb     0x4eff
+    4f21:	48 8b c3             	mov    rax,rbx
+    4f24:	66 39 54 44 50       	cmp    WORD PTR [rsp+rax*2+0x50],dx
+    4f29:	75 0b                	jne    0x4f36
+    4f2b:	66 44 89 6c 44 50    	mov    WORD PTR [rsp+rax*2+0x50],r13w
+    4f31:	48 2b c7             	sub    rax,rdi
+    4f34:	75 ee                	jne    0x4f24
+    4f36:	66 44 3b f7          	cmp    r14w,di
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/130 EsrtDxe/1 PE32 image section/body.bin
+SHA256: d6d6a2895788f12903dd6aa0e77a3b281c11785f4d26e4f0edea8e1e2e71fdfe
+
+--- line 1153 ---
+    130c:	40 53                	rex push rbx
+    130e:	48 83 ec 20          	sub    rsp,0x20
+    1312:	83 79 10 02          	cmp    DWORD PTR [rcx+0x10],0x2
+    1316:	48 8b d9             	mov    rbx,rcx
+    1319:	75 0c                	jne    0x1327
+    131b:	48 b8 0f 00 00 00 00 	movabs rax,0x800000000000000f
+    1322:	00 00 80 
+    1325:	eb 1a                	jmp    0x1341
+    1327:	48 8b 05 fa 01 00 00 	mov    rax,QWORD PTR [rip+0x1fa]        # 0x1528
+    132e:	48 8b 09             	mov    rcx,QWORD PTR [rcx]
+    1331:	ff 50 18             	call   QWORD PTR [rax+0x18]
+    1334:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+    1338:	33 c0                	xor    eax,eax
+    133a:	c7 43 10 02 00 00 00 	mov    DWORD PTR [rbx+0x10],0x2
+    1341:	48 83 c4 20          	add    rsp,0x20
+    1345:	5b                   	pop    rbx
+    1346:	c3                   	ret
+    1347:	cc                   	int3
+    1348:	48 8b c4             	mov    rax,rsp
+    134b:	48 89 58 08          	mov    QWORD PTR [rax+0x8],rbx
+    134f:	48 89 70 18          	mov    QWORD PTR [rax+0x18],rsi
+
+================================================================================
+SOURCE: 08 -- FV_MAIN_WRAPPER.dump/0 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916/0 9E21FD93-9C72-4C15-8C4B-E77F1DB2D792/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 5C60F367-A505-419A-859E-2A4FF6CA6FE5/259 UsbRtSmm/1 PE32 image section/body.bin
+SHA256: e9fea09c50018c71907f296e8f3124b4dbf7d80fe06ad69e7d05b0ef46e88f96
+
+--- line 11853 ---
+    b752:	00 
+    b753:	75 22                	jne    0xb777
+    b755:	41 83 b8 da 01 00 00 	cmp    DWORD PTR [r8+0x1da],0x0
+    b75c:	00 
+    b75d:	75 18                	jne    0xb777
+    b75f:	41 83 b8 ea 01 00 00 	cmp    DWORD PTR [r8+0x1ea],0x0
+    b766:	00 
+    b767:	75 0e                	jne    0xb777
+    b769:	41 83 b8 fa 01 00 00 	cmp    DWORD PTR [r8+0x1fa],0x0
+    b770:	00 
+    b771:	0f 84 17 01 00 00    	je     0xb88e
+    b777:	32 c9                	xor    cl,cl
+    b779:	0f b6 c1             	movzx  eax,cl
+    b77c:	48 03 c0             	add    rax,rax
+    b77f:	45 8a 8c c0 be 01 00 	mov    r9b,BYTE PTR [r8+rax*8+0x1be]
+    b786:	00 
+    b787:	41 f6 c1 7f          	test   r9b,0x7f
+    b78b:	0f 85 fd 00 00 00    	jne    0xb88e
+    b791:	41 8b 84 c0 c6 01 00 	mov    eax,DWORD PTR [r8+rax*8+0x1c6]
+    b798:	00 
+    b799:	48 3b c3             	cmp    rax,rbx
+
+FILES_SCANNED: 544
+MATCHES: 26

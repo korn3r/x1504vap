@@ -2805,3 +2805,35 @@ Evidence status:
 - **Not established:** any relationship between this AMI token and `PcdFspmUpdDataAddress64`; the latter belongs to the Intel FSP2 Wrapper token space and has a different token ID.
 
 Next validation should inspect PcdDxe raw-section header and bytes around `0xAD4`, then decode its GUID table and token descriptor mapping. Do not assign a symbolic token name until that mapping is proven.
+
+
+## AMI DynamicEx PCD 0x50000002 resolution in PcdDxe (2026-12-31)
+
+### Database and token mapping
+- AMI PCD database raw section: `touchpad/cmd-output.txt` evidence; source image is FV_MAIN_WRAPPER `PcdDxe/0 Raw section/body.bin`.
+- Raw PcdDxe database SHA-256: `8c7aa3eed786af8e0ae9ecf909a442eafe9da195a21caa8f9c9c99867360bae4`, size `0x14c4`.
+- PcdDxe database header: LocalTokenCount 237, ExTokenCount 113, GuidTableCount 9; LocalTokenNumberTableOffset `0x710`; ExMapTableOffset `0x388`; GuidTableOffset `0xAC4`; SizeTableOffset `0xC10`; PcdNameTableOffset 0.
+- GUID table index 1 at `0xAD4` is `D34D3234-38BA-428B-9ACD-84E830A80785` (AMI token space).
+- ExMap entry 1 at `0x390`: ExTokenNumber `0x50000002`, TokenNumber 627, GuidIndex 1.
+- ExMap entry 2 at `0x398`: ExTokenNumber `0x50000001`, TokenNumber 628, GuidIndex 1.
+
+### PEI/DXE global token count
+- PcdDxe disassembly object: `FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm`.
+- Resolver `0x1DEC` maps GUID + ExTokenNumber to the ExMap LocalTokenNumber.
+- Resolver `0x1118` selects PEI or DXE database using global count at `0x28E8`; the count is initialized from PEI database header field `+0x44` in PcdDxe initialization code (around `0x16B9`).
+- FV_BB1/FV_MAIN_WRAPPER PcdPeim raw database copies have LocalTokenCount 501 (0x1F5). FV_FSP_M PcdPeim has 19 and is a separate database. The PcdDxe initialization path uses the PEI database HOB associated with the DXE PCD database; the matching FV_BB1 PcdPeim database has LocalTokenCount 501.
+- For TokenNumber 627, the DXE branch is selected because 627 > 501. The DXE LocalTokenNumberTable index is `627 - 1 - 501 = 125`.
+- LocalTokenNumberTable entry at `0x710 + 125*4 = 0x904` is bytes `3b 0c 00 01`, descriptor `0x01000C3B`.
+
+### Confirmed Get8Ex data access
+- PcdDxe Get8Ex wrapper at `0x58C` calls GUID/ExMap resolver `0x1DEC`, passes the returned TokenNumber to `0x1118`, then executes `mov al, BYTE PTR [rax]`.
+- In `0x1118`, after selecting the DXE database, the descriptor is masked with `0x20EFFFFF`; for descriptor `0x01000C3B`, this leaves offset `0xC3B`. The data pointer is formed by adding that offset to the DXE database base. The high storage-class mask `0xD0000000` is zero for this descriptor, so the direct data-offset path is used.
+- Raw PcdDxe database byte at offset `0xC3B` is `0x42` (visible in dump at `0xC30`: `80 03 00 40 2c 01 01 03 ff 08 0f 42 ...`). Thus the raw database default for AMI DynamicEx PCD `{D34D3234-38BA-428B-9ACD-84E830A80785}, 0x50000002` is UINT8 `0x42`.
+- The caller in the PE32+ AMI module (raw image SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4`) invokes `EFI_PCD_PROTOCOL.Get8Ex` with that GUID/token, then compares AL with `0x41` (`cmp al,0x41`; branch for values greater than 0x41).
+- This confirms that the static default `0x42` takes the greater-than-`0x41` branch if the PCD value has not been changed before the read.
+
+### Evidence limits / open questions
+- PcdNameTableOffset is zero; symbolic PCD name is not present in this database.
+- `0x42` is the firmware database's raw default, not proof of the runtime value on a particular boot. Other PCD writers or initialization paths may change it before Get8Ex.
+- No writer to this exact GUID/token pair has yet been established. Need search for Set8Ex / Set8 / protocol setter calls using GUID `D34D3234-38BA-428B-9ACD-84E830A80785` and token `0x50000002`.
+- Do not identify this token as `PcdFspmUpdDataAddress64`: its GUID is AMI token space, method is Get8Ex, and datum is UINT8.

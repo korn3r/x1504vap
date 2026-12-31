@@ -245,3 +245,34 @@ Comparison with the FSP-M PEI Core:
 ### Next check
 
 The remaining decisive artifact is the SEC/bootblock handoff or the SEC code that constructs `EFI_SEC_PEI_HAND_OFF` and invokes a PEI Core entrypoint. The FV_BB1 archive name scan only found the PEI Core module; it did not identify SEC by the tested names. Continue with the firmware's SEC/bootblock volume or raw bootblock/reset-vector region, rather than further comparing the already-identified PEI Core binaries.
+
+
+## Follow-up: extracted-volume inventory and bounded SEC-name search
+
+The user uploaded the output of a directory inventory over `/home/u/code/x1504vap315-all-extract` to `touchpad/cmd-output.txt`.
+
+The inventory lists these extracted volume directories:
+
+- `07 -- FV_APP_REGION.dump`
+- `08 -- FV_MAIN_WRAPPER.dump`
+- `09 -- FV_NETWORK_WRAPPER.dump`
+- `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump`
+- `11 -- FV_FSP_S.dump`
+- `12 -- FV_FSP_M.dump`
+- `13 -- FV_FSP_T.dump`
+- `14 -- FV_BB.dump`
+- `15 -- FV_DATA_BACKUP.dump`
+- `16 -- FV_DATA.dump`
+- `17 -- FV_BB1_BACKUP.dump`
+- `18 -- FV_BB1.dump`
+- `19 -- FV_BB_AFTER_MEMORY_BACKUP.dump`
+- `20 -- FV_FSP_S_BACKUP.dump`
+- `21 -- FV_FSP_M_BACKUP.dump`
+- `22 -- FV_FSP_T_BACKUP.dump`
+- `23 -- FV_BB_BACKUP.dump`
+
+A broad filename-path grep for `Sec|BootBlock|Reset|FspT|FspSec|Startup|CpuInit` (limited to the first 200 matches) produced noisy results. The visible matches include unrelated DXE content such as `PegaBsDxe` under `FV_MAIN_WRAPPER`; therefore the grep output does not identify a SEC module or establish that SEC is absent.
+
+**Observed:** The extracted tree contains separate primary and backup copies of the boot-block, FSP-T, FSP-M, FSP-S and after-memory volumes. The next inventory should enumerate FFS module directory names separately within `FV_BB`, `FV_BB1`, and `FV_FSP_T`, rather than grepping every nested file path.
+
+**Unknown:** Which volume contains the SEC handoff code, whether it is exposed as a named FFS module, and which PEI Core entrypoint SEC invokes.

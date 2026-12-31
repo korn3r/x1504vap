@@ -1308,3 +1308,31 @@ The same EDI object is used as a broad configuration-like structure: code reads 
 **Unknown:** the exact formal type and origin of the saved EAX/EDX values in the active CoreStack frame; the structure type of EDI; and the formal interface type stored at EDI+0x68C.
 
 Source: `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/metadata.json` and `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x586–0x59C`, `.text+0x7DF–0x811`, and `.text+0x2B85–0x2C13`.
+
+## Correction: CoreStack field provenance and the 5CB9 proxy source (2026-12-31)
+
+The entrypoint helper at `.text+0x4667` is a CPUID wrapper, not a configuration-pointer producer. At entrypoint `.text+0x586`, the caller sets ECX=1 and EDX=0, passes a stack output slot, and calls `0x4667`. The helper executes `CPUID` with leaf 1 and stores the returned ECX value to that temporary stack slot. It does not initialize EDI, the FSPD object, or the PD_S pointer.
+
+The relevant pointer selection is entirely in the `.text+0x7C9` initialization block:
+
+1. `0x7DF`: EAX = `[FSPD+0x08]`, the mutable CoreStack/context pointer.
+2. `0x7E3`: EDX = `[CoreStack+0x2C]` (saved EDX).
+3. `0x7E6`: save that pointer at `FSPD+0x68`.
+4. `0x7EF–0x7F2`: EDI = `[CoreStack+0x34]` (saved EAX).
+5. If EDI is NULL, `0x7F9–0x7FC` computes EDI = `[EDX+0x24] + [EDX+0x1C]`.
+6. `0x7FF` stores EDI at `FSPD+0x6C`; `0x802–0x807` also stores it at `FSPD+0x60`.
+
+The fallback field offsets match the FSP_INFO_HEADER layout exactly: `+0x1C = ImageBase` and `+0x24 = CfgRegionOffset`. Thus the fallback computes the FSP configuration-region address. The direct candidate is the saved EAX value in the CoreStack context. This is the same direct-pointer-or-header-fallback pattern already observed in the FSP-M C5BC0719 initializer.
+
+Crucially, FspInit later validates the object at `FSPD+0x60` as `ADLU/PD_S` (see `.text+0x40CB–0x40FE` and the validation helper at `.text+0x4076–0x40CA`). Since the initialization block stores the selected EDI value to `FSPD+0x60`, **EDI is the selected ADLU/PD_S object pointer**, not merely an unidentified configuration-like object.
+
+The previously analyzed load at `.text+0x88D–0x89D` therefore has a more specific interpretation:
+- `[EDI+0x68C]` is a DWORD field inside the selected ADLU/PD_S object.
+- FspInit copies this field to global `0x4C00` and the seven-method 5CB9 proxy uses it as the underlying object pointer.
+- The raw default PD_S section under FFS GUID `E3CD9B18-998C-4F76-B65E-98B154E5446F` is 4,200 bytes (`0x1068`), SHA-256 `817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4`; offset `+0x68C` is within this raw object.
+
+**Confirmed:** EDI is written to FSPD+0x60 and that same shared-context field is subsequently validated as ADLU/PD_S; `[EDI+0x68C]` is the source of the seven-method proxy's underlying-object pointer; the default PD_S raw object is large enough to contain that field.
+
+**Unknown:** whether the target boot uses the direct saved-EAX pointer or the FSP_INFO_HEADER fallback; the actual runtime value of PD_S+0x68C; whether the default raw-section value is NULL, a relative value, or a usable pointer; and the formal type/GUID/ABI of the object referenced by PD_S+0x68C.
+
+Source disassembly: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x586–0x59C`, `.text+0x7DF–0x807`, `.text+0x88D–0x89D`, and `.text+0x4076–0x40FE`. Raw-object size/hash: `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt`. FSP header field layout: Intel FSP EAS and EDK II `FspHeaderFile.h`.

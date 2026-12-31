@@ -90,4 +90,9 @@ Additional user-supplied disassembly from CpuMpPei RVA 0x4A80–0x4B4F:
 - It returns status 0 after restoring the saved interrupt state. This confirms an interrupt-state-sensitive operation with conditional MSR 0x320 update; the operation's higher-level purpose remains unknown.
 - Slot +0x14 (entry 0x2096) calls helper 0x4AC7. The helper validates context/generation, rejects the current index ([context+0x0C]), and checks the index against [context+8]. When mode byte DL is zero it calls 0x32B3 on the selected 0x90-stride record with value 4; otherwise it calls 0x41B6 with the index. If the optional pointer argument is non-NULL, it reads bit 2 of the pointed-to DWORD and writes that bit to selected record byte +0x10. It returns success after these operations.
 - The objdump search for direct references to the interface table methods did not locate direct CALL/JMP sites. This remains expected for indirect interface calls.
+## Consumer-side callsite analysis
 
+- `SiInitPreMemFsp` has two static `LocatePpi` callsites for 5CB9 and uses slots `+0x00`, `+0x08`, `+0x14`, and `+0x18` through the returned interface.
+- The consumer reconstructs a `This`-style ABI: it pushes the interface pointer as the first stack argument. Its main routine queries a record count, resolves one current index, then runs two per-index passes over all other indices using slot `+0x14` with mode bytes 0 and 1.
+- The consumer-side disassembly, exact call arguments, and FspInit-vs-CpuMpPei ABI comparison are documented in [`siinitprememfsp-5cb9-consumer-2026-12-31/ANALYSIS.md`](../siinitprememfsp-5cb9-consumer-2026-12-31/ANALYSIS.md).
+- This confirms static use of the interface by SiInitPreMemFsp, but does not establish which conditional publisher satisfies either `LocatePpi` at runtime.

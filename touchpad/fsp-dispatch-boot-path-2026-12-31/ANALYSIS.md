@@ -2033,3 +2033,55 @@ At `0xFFFFBD78`, `0xFFFFBC40` calls the resolved entrypoint in EAX with two argu
 - The descriptor GUID comparison at `0xFFFFBC6C` and the fallback image resolution at `0xFFFFBCAB` are the next key callsites to correlate with the concrete FFS file and runtime handoff data.
 
 The FSP header field at offset `0x30` is `TempRamInitEntryOffset` in the FSP_INFO_HEADER layout; the SEC-side transfer computes `ImageBase + TempRamInitEntryOffset`. See Intel FSP EAS v2.4 Dispatch Mode / FSP header documentation (previously referenced in this project).
+
+
+## Follow-up: SEC/PEI file-type selectors reveal same-FV fallback (2026-12-31)
+
+A closer read of `0xFFFFBE1C` changes the interpretation of the `0xFFFFBFBB` helper: it is not merely searching nested sections. It walks an FV's FFS file list.
+
+Evidence in `0xFFFFBE1C`:
+- Reads the FV length from `[ecx+0x20]` and `[ecx+0x24]`.
+- Starts scanning at `FV base + HeaderLength`, where HeaderLength is read from `[ecx+0x30]`.
+- Reads the FFS file type byte at `[file+0x12]` and compares it with the selector passed in DL.
+- Uses the 24-bit FFS file size at `file+0x14..0x16` to advance through the FV.
+- Extracts an executable section from the matching file.
+
+The PI-defined file types are:
+- `0x03` = `EFI_FV_FILETYPE_SECURITY_CORE`.
+- `0x04` = `EFI_FV_FILETYPE_PEI_CORE`.
+
+Accordingly, `0xFFFFBFBB`:
+1. Calls `0xFFFFBE1C` with selector 3 on its first FV argument, locating the SEC Core file.
+2. Calls `0xFFFFBE1C` with selector 4 on its second FV argument, locating the PEI Core file.
+3. Uses `0xFFFFC7A7` to compute the PE/TE entrypoint from the PEI Core file.
+4. Returns that entrypoint to `0xFFFFBC40`, which invokes it at `0xFFFFBD78`.
+
+### Two possible PEI Core FV sources
+
+At `0xFFFFBC40`, the optional descriptor path calls `0xFFFFBFBB(FV1, FV2)`, where:
+- FV1 = `[handoff+4]` (the SEC-side FV pointer).
+- FV2 = the interface pointer from the descriptor whose GUID equals `52888EAE-5B10-47D0-A87F-B822ABA0CAF4`.
+
+If no matching descriptor is found, the fallback at `0xFFFFBCAB` calls `0xFFFFBFBB(FV1, FV1)`: SEC Core and PEI Core are both resolved from the same FV.
+
+### Static descriptor-list check
+
+`0xFFFFBA1C` copies exactly `0x24` bytes from `0xFFFFE118` into temporary RAM, then updates interface-pointer fields at offsets `+0x08` and `+0x14`. The three 12-byte records in the source array have:
+- Record 0: flags `0x00000010`, GUID pointer `0xFFFFE140`, interface initially zero.
+- Record 1: flags `0x00000010`, GUID pointer `0xFFFFE160`, interface initially zero.
+- Record 2: flags `0x80000010`, GUID pointer `0xFFFFE150`, interface pointer `0xFFFFE13C`.
+
+The GUIDs at those pointers decode as:
+- `0xFFFFE140`: `2F3962B2-57C5-44EC-9EFC-A69FD302032B`.
+- `0xFFFFE160`: `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9`.
+- `0xFFFFE150`: `0ECC666B-4662-47F9-9DD5-D096FF7DA49E`.
+
+None equals the optional alternate-FV GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4`. The observed copy/update sequence does not rewrite these GUID-pointer fields.
+
+**Confirmed (static):** the built-in descriptor array does not contain the GUID that activates the alternate PEI-Core-FV path. With this static array, the fallback path supplies the same FV pointer for both SEC Core and PEI Core lookup.
+
+**Strong inference:** the default boot path selects the PEI Core from the same FV that contains the SEC Core, rather than selecting the PEI Core from FSP-M. The BB1 volume contains both the `Volume Top File` startup image and a `PeiCore` TE image whose entrypoint is `0xFFFC05D1`; this makes the BB1 PEI Core the leading candidate.
+
+**Still unknown:** the runtime value of `[0xFFFFFFFC]` (the source of `[handoff+4]`), whether any earlier stage mutates/replaces the descriptor list, and the exact FFS file GUID/entrypoint returned by the runtime FV scan. Thus the leading BB1 selection is not yet a runtime-confirmed target.
+
+This is structurally consistent with the PI alternate flow in which SEC enters the PEI Core in the BFV, rather than adding an alternate FSP-M PEI-Core FV location. It also explains why the later `FvBb1Pei` PCD path can configure FSP-M for subsequent wrapper-based use without SEC directly entering the FSP-M PEI Core.

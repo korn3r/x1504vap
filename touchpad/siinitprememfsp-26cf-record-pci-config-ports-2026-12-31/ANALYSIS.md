@@ -17,7 +17,7 @@ The static descriptor sequence beginning at VA 0xFF88210C contains:
 | +0x0C | 0xFF8806B0 | 0x0108, byte +6 = 0x03 | 0xFF7F3F91 |
 | +0x18 | 0xFF880610 | 0x0100, byte +6 = 0x04 | 0xFF7F4B05 |
 
-GUID at 0xFF8803A0: C133? No. Correct decode: 26CF084C-C9DB-41BB-92C6-D197B8A1E4BF.
+GUID at 0xFF8803A0: 26CF084C-C9DB-41BB-92C6-D197B8A1E4BF.
 GUID at 0xFF8806B0: C56C73D0-1CDB-4C0C-A957-EA62A9E6F50C.
 
 The descriptor callback at +0x08 is invoked by generic record-builder 0xFF80125C after the record is created. For the 26CF record, this callback is 0xFF7F3FEE. For C56C, it is 0xFF7F3F91; a later post-initialization step 0xFF7F4166 installs the C56C method table.
@@ -75,3 +75,12 @@ Another consumer at 0xFF806A13 searches the same 26CF record and reads BYTE [ent
 ## Next analysis
 
 Inspect how context offsets +0xF81C/+0xF81E are consumed and whether they are used in a PCI config read/write helper. Then trace the C56C interface methods beyond the basic port and memory primitives to identify which higher-level operations depend on this low-level access layer.
+
+## 5. Confirmed PCI Configuration Mechanism #1 consumer
+
+The copied C56C interface is used by 0xFF835D71 to perform a PCI configuration read:
+- Interface slot +0x48 maps to C56C record+0x64 and points to 0xFF7F470D, which constructs the PCI config address from bus/device/function/register byte arguments.
+- Interface slot +0x14 maps to record+0x30 and points to 0xFF7F9533 (`OUT DX,EAX`), writing the constructed address to port 0xCF8.
+- Interface slot +0x08 maps to record+0x24 and points to 0xFF7F952C (`IN EAX,DX`), reading the configuration DWORD from port 0xCFC.
+
+The context ports used are loaded from +0xF81C and +0xF81E, which were populated from this 26CF record's +0x36/+0x38 words. This closes the data path from the 26CF initializer to a live PCI configuration transaction.

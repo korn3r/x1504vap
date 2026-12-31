@@ -3796,7 +3796,7 @@ The earlier apparent argument mismatch was a disassembly-reading error: state 3 
   - 1 → set bit 14;
   - 2 → preserve the previous bit 14 (`PCR_before & 0x4000`).
   The initializer's WORD `0x0102` therefore selects mode 2 in the low byte, i.e. preserve bit 14; the high byte at +0x20 is not interpreted by this specific routine.
-- Offset `+0x1C` controls PCR bit 4: nonzero sets bit 4; zero clears it. Its runtime/default value is not established by this initializer alone.
+- Offset `+0x1C` has two observed uses in this consumer: nonzero sets PCR bit 4 (zero clears it), and its low nibble is passed as `DL` to helper `0xFF802339`. That helper has a separate mode-dependent path (including a special case for value 2) which touches PCR PortID `0xB8` offsets `0x30C8`, `0x300C`, `0x30D0` and `0x30D4`. The semantic meaning of this selector is unknown. Its runtime/default value is not established by the primary initializer alone.
 - The consumer also sets PCR bit 0 unconditionally. Its final predicate does not include bits 4 or 0.
 
 ### What is established and what remains unknown

@@ -3596,3 +3596,38 @@ This pass follows the three named modules that either require or locate `EFI_PEI
 - **Unknown:** a handler registration path may still exist in another PEIM, through a dynamically assembled GUID/descriptor, or outside the inspected IA-32 TE artifacts. No claim of global absence is made.
 
 The Reset2 PPI dependency and the platform-specific Reset Handler PPI are distinct interfaces. A module's DEPEX on Reset2, or even a LocatePpi call for Reset2, does not establish that it registers a platform-specific reset handler.
+
+
+## PegaPeim and FspWrapperPeim Reset2 / reset-handler audit (2026-12-31)
+
+This pass examines the two FV_BB PEIMs proposed as follow-up targets because their DEPEX expressions include EFI_PEI_RESET2_PPI_GUID. A Reset2 DEPEX prerequisite controls dispatch eligibility; it does not prove that the PEIM calls ResetSystem2 or registers a platform-specific reset callback.
+
+### PegaPeim (current and backup FV_BB copies)
+
+- Current TE image SHA-256: c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc.
+- Backup TE image SHA-256: 3da6cb888adcd105dc30227b650e1d070c2484fb368ed7e40570800fc0af25e7.
+- The current entry path at 0xFFCFC445 and its backup counterpart at 0xFF9AE445 execute the same code after relocation.
+- The entry path obtains the PEI Services table via SIDT and calls PEI Services slot +0x24 at current VA 0xFFCFC477 (backup 0xFF9AE477), passing descriptor 0xFFCFCD3C (backup 0xFF9AED3C). Slot +0x24 is PEI Services NotifyPpi(), not the ResetSystemPei handler interface's RegisterResetNotify().
+- Immediately afterward, it synchronously iterates its own callback-pointer list beginning at 0xFFCFC596 (backup 0xFF9AE596). The separately registered NotifyPpi callback is at 0xFFCFC498 (backup 0xFF9AE498).
+- No PEI Services LocatePpi() call (slot +0x20), Reset2 interface invocation, or Reset Handler PPI lookup is present in the inspected current/backup disassemblies.
+- The Reset2 GUID is a DEPEX prerequisite only in these images; the image body does not contain a direct Reset2 GUID literal in the indexed GUID scan.
+
+### FspWrapperPeim (FV_BB_AFTER_MEMORY_WRAPPER)
+
+- TE image SHA-256: ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c.
+- DEPEX: (MemoryDiscovered OR E2E3D5D1-8356-4F96-9C9E-2EC3481DEA88) AND Reset2 AND PCD.
+- The image contains one traced PEI Services LocatePpi() call: RVA 0x664, through slot +0x20, reached from helper 0x63D.
+- The GUID pointer passed to that call is RVA 0x3720; .data begins at RVA 0x36C0, so the GUID is at .data+0x60. Its decoded value is 5CB9CB3D-31A4-480C-9498-29D269BACFBA, not Reset2 and not EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI_GUID.
+- This is the known 5CB9 PPI published by CpuMpPei / conditionally by FspInit and consumed by SiInitPreMemFsp. FspWrapperPeim's LocatePpi path is therefore a 5CB9 consumer, not a reset-handler consumer.
+- Other observed PEI Services calls in this image are GetBootMode() at slot +0x28 (RVA 0x4BC) and NotifyPpi() at slot +0x24 (RVA 0x4E4). The latter receives a separate descriptor at RVA 0x3740; it is not the ResetSystemPei handler interface's RegisterResetNotify().
+- No Reset Handler PPI GUID lookup or call through a handler interface's first method is identified in the inspected disassembly. The Reset2 GUID occurs as a DEPEX prerequisite, not as the GUID argument of the traced LocatePpi call.
+
+### Result
+
+- **Confirmed:** PegaPeim's current and backup entry paths register a PEI notification with NotifyPpi() and run their own synchronous callback list; neither path shows Reset2 lookup or reset-handler registration.
+- **Confirmed:** FspWrapperPeim's traced LocatePpi() is for 5CB9CB3D-31A4-480C-9498-29D269BACFBA, not Reset2 or the platform-specific reset-handler PPI.
+- **Confirmed:** the PEI Services NotifyPpi() calls in these modules must not be conflated with EFI_RESET_NOTIFICATION_PROTOCOL.RegisterResetNotify() on the ResetSystemPei handler PPI.
+- **Observed (bounded):** these two proposed candidates do not provide the missing PCH reset-handler registration path.
+- **Unknown:** whether another PEIM or dynamically constructed interface registers the handler; whether the handler callback HOB list is populated at runtime.
+
+The PI specification defines Reset2 as a PEIM-provided reset service and describes LocatePpi() as locating an interface by the GUID actually supplied by the caller. A DEPEX reference to Reset2 alone does not establish a call to that interface.

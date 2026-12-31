@@ -1857,3 +1857,48 @@ Only ImageBase differs in the first 0x30 bytes:
 **Confirmed (static):** both primary and backup FSP-M headers advertise Dispatch Mode support: ImageAttribute bit 1 is set and HeaderRevision is 6 (>=4), with SpecVersion 2.4. This supersedes the earlier "ImageAttribute unknown" status in sections 1 and 5 above, and supersedes the earlier statement in the FSP-M PCD-chain report that the backup's version/revision pair was anomalous. The first 0x28-byte backup dump had a one-byte-shifted transcription; the complete 0x30-byte dumps establish the correct alignment.
 
 **Still unknown:** which PEI Core entrypoint SEC actually invokes, whether the boot uses the FSP-M Dispatch Mode flow or the alternate BFV-core flow, and whether the guarded FvBb1Pei PCD Set32 branch executes on a particular boot.
+
+
+## Follow-up: BB1 PEI Core entrypoint and early PEIM identities (2026-12-31)
+
+Repository files were fetched directly from `main`; no local user-shell output was required for the disassembly checks.
+
+### BB1 PEI Core
+
+Source image:
+- FV: `18 -- FV_BB1` (also byte-identical in `17 -- FV_BB1_BACKUP`).
+- TE image SHA-256: `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea/disassembly.asm`.
+- Disassembly blob SHA: `542f9c5a9b292bffdfeae25c71081ad1cf005e46`.
+- Metadata: `FW_DUMP/objdump-archive/objects/512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea/metadata.json`.
+- ImageBase: `0xFFFC0214`; EntryPoint RVA: `0x3BD`; computed entry VA: `0xFFFC05D1`.
+- At `0xFFFC05D1`: function prologue, aligns ESP to 8 bytes, pushes a zero argument and the two caller arguments, calls `0xFFFC06B0`, then calls `0xFFFC4273`, restores ESP/EBP and returns.
+
+**Confirmed (static):** `0xFFFC05D1` is the PEI Core TE entrypoint from its metadata and the disassembly contains instructions at that address. This validates the previously tentative BB1 PEI Core entrypoint candidate.
+
+The BB1 PEI Core TE body is identical in FV_BB1 and FV_BB1_BACKUP (same SHA-256). This establishes image identity, not which FV instance is selected at boot.
+
+### FvBb1Pei
+
+Source image:
+- TE SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`.
+- Disassembly blob SHA: `81ab51dd53996e78e228ff48fdb2278aac7d0e91`.
+- Entry VA: `0xFFFCCBA1`; first instruction loads the second stack argument into EDX and jumps to `0xFFFCCC33`.
+- The guarded PCD Set32 path at `0xFFFCCC97–0xFFFCCCB2` sets token `0x1000` in token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E` to `0xFF7E2000`. It subsequently sets token `0x1001` to `0xFF732070`.
+
+This corroborates the previously documented static PCD chain. It does not show SEC selecting the FSP-M PEI Core entrypoint.
+
+### RomLayoutPei
+
+Both BB1 volumes contain the same RomLayoutPei image:
+- TE image SHA-256: `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`.
+- Disassembly blob SHA: `fcdf7b983e942c7862e7782c10e97379b62a0b29`.
+- Entry VA from metadata: `0xFFFCD3FC`.
+- Entry begins by loading the second stack argument, calling `0xFFFCD40E), then tail-jumping to `0xFFFCDA88`.
+- In the helper at `0xFFFCD40E), a protocol lookup is invoked through the PEI Services pointer at `[eax+0x20]` (callsite `0xFFFCD423`). The searched GUID is stored at `0xFFFD33BC`; its protocol semantics have not yet been established here.
+
+**Unknown:** whether RomLayoutPei or another BB1 component influences SEC's initial choice of PEI Core. A PEIM's protocol lookup after PEI Core has started is not evidence of the SEC-to-PEI-Core handoff.
+
+### Remaining boot-path question
+
+The static BB1 PEI Core entrypoint is now confirmed as `0xFFFC05D1`. The two FSP-M entrypoints remain `0xFFB30F35` and `0xFF7E2F35`. No SEC/bootblock callsite selecting among these three entrypoints has been identified by this follow-up.

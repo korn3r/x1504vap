@@ -2096,3 +2096,23 @@ In SiInitPreMemFsp:
 This gives a concrete candidate schema HOB (`gEfiMemorySchemaGuid`) already created by the same builder before it ensures the schema-list HOB exists. It does not prove that the schema-list GUID array includes CE3F..., because the list HOB is zero-initialized on creation and no write to its count/GUID array has yet been traced.
 
 Reference for the GUID symbol names: Intel EDK II Coffee Lake/Whiskey Lake platform patch, https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/
+
+## Correction: helper 0xFFB5F6FA initializes the SiMemoryPlatformData HOB payload, not the MemorySchema HOB (2026-12-31)
+
+The call sequence at 0xFFB56991-0xFFB569AA must be separated by GUID and output slot:
+
+1. 0xFFB56986-0xFFB56991 creates/gets the HOB for GUID 6210D62F-418D-4999-A245-22100A5DEA44 (gSiMemoryPlatformDataGuid). Its output-pointer slot is the local at [ESP+0x34] at the call site.
+2. 0xFFB56996 pushes ESI-0x18 as payload size.
+3. 0xFFB5699A-0xFFB569A1 loads the HOB pointer from that first output slot and adds 0x18, obtaining the gSiMemoryPlatformDataGuid payload pointer.
+4. 0xFFB569A2-0xFFB569AA calls 0xFFB5F6FA with arg1 = local builder/context pointer &[ESP+0x35BC], arg2 = gSiMemoryPlatformDataGuid HOB payload pointer, arg3 = payload size (ESI-0x18).
+
+Helper 0xFFB5F6FA:
+- writes a small descriptor into arg2 (the platform-data HOB payload): DWORD at +0 = payload+0x0C; DWORD at +4 = arg3-0x18; BYTE at +8 = 0;
+- writes additional trailer fields at offsets derived from payload+arg3;
+- stores arg2 in the builder context at arg1+0x1470C and arg3 at arg1+0x14714.
+
+Therefore this is confirmed initialization/registration of the gSiMemoryPlatformDataGuid HOB payload, not a write to the gEfiMemorySchemaGuid HOB and not a write to the schema-list GUID array.
+
+The separate gEfiMemorySchemaGuid HOB (CE3F6794-4883-492C-8DBA-2FC098447710) is requested at 0xFFB569AF-0xFFB569C1 with total length 0xAC. Its output-pointer slot is at [ESP+0x242D8]. In the reviewed continuation, no direct write to this HOB's payload was identified. The following schema-list HOB lookup/create uses a separate output slot at [ESP+0x242D8] only after the CE3F create call's output slot was adjusted/reused; stack-slot identity must be followed carefully before making any claim that the returned CE3F HOB pointer is consumed. The static code currently proves creation/lookup attempts, not population of either the schema GUID list or CE3F schema payload.
+
+The previous assistant statement that helper 0xFFB5F6FA confirmed filling the memory-schema HOB is withdrawn.

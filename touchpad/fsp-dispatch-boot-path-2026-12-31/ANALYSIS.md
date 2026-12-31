@@ -3557,3 +3557,42 @@ The previous statement that the method simply returns for platform-specific rese
 - **Confirmed:** in the analyzed FSP_M ResetSystemPei binary, ResetType 3 returns after callback iteration without the direct CF9/0x187C/0x1804 fallback used by the other reset types.
 - **Unknown:** whether the PCH-specific handler is dynamically registered by a module outside the indexed/inspected artifacts, and whether the target boot has a non-empty handler HOB.
 - **Unknown:** whether the backup FV_BB1 ResetSystemPei image is dispatched on the boot path under investigation.
+
+
+## Reset2-dependent PEIMs: handler-registration cross-check (2026-12-31)
+
+This pass follows the three named modules that either require or locate `EFI_PEI_RESET2_PPI_GUID`: `NvramPei`, `CmosPei`, and `AmiTpm20PlatformPei`. The question is whether any of them locates the platform-specific Reset Handler PPI and registers a callback with `RegisterResetNotify`.
+
+### NvramPei
+
+- Current and backup FV_BB DEPEX require `EFI_PEI_RESET2_PPI_GUID` and `EFI_PEI_PCD_PPI_GUID`.
+- The executable TE body does not contain the Reset2 GUID literal; the archive-wide Reset2 GUID scan has no NvramPei hit.
+- No static Reset2 `LocatePpi` call or handler-registration path is established in the inspected NvramPei disassembly.
+- Its Reset2 dependency is therefore a dispatch prerequisite, not evidence that NvramPei calls ResetSystem2 or registers a reset callback.
+
+### CmosPei
+
+- Current and backup FV_BB DEPEX require ReadOnlyVariable2, Reset2, and PCD PPIs.
+- The executable body does not contain the Reset2 GUID literal; the archive-wide Reset2 GUID scan has no CmosPei hit.
+- The relevant direct `LocatePpi` sites at `0xFFCF25A7` and `0xFFCF2C06` pass GUID pointer `0xFFCF3D70`, the AMI CMOS Access PPI GUID `CCBF2786-CD6C-4308-BDFA-625870CEBF81`, not Reset2 or the platform-specific reset-handler PPI.
+- After locating that CMOS interface, CmosPei invokes its own interface callbacks (including offsets `+0xB6` and `+0xA2`); these are not calls to ResetSystemPei's handler registration interface.
+- No static handler-PPI lookup or `RegisterResetNotify` registration path is established.
+
+### AmiTpm20PlatformPei
+
+- TE image SHA-256: `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79`.
+- Reset2 GUID is at image RVA `0xD440`; its raw TE image-file offset is `0xD2A8`. This is the same `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` GUID identified in the archive-wide scan.
+- Calls at `0x14E1` and `0x14FB` reach helper `0x2DA4`; that helper recovers PEI Services through SIDT and invokes slot `+0x20` (LocatePpi), passing the GUID pointer supplied by the caller and an output-interface pointer.
+- In this caller, the returned Reset2 interface is written to local `[EBP-4]`. The subsequent visible path tests the LocatePpi status but does not dereference/call the returned interface pointer. The later indirect call at `0x1512` is through `[ESI] + 0x80`, a different interface pointer, not the Reset2 output local. Therefore the observed Reset2 use is a LocatePpi availability check; a ResetSystem2 invocation is not established by this path.
+- AmiTpm20PlatformPei separately publishes a non-target PPI: InstallPpi wrapper call at `0x2D9B`, descriptor `0xD56C`, GUID pointer `0xD490`, decoded GUID `2893DAED-008B-42D6-A02D-BA2FB9936852`. This is not the reset-handler PPI.
+- No handler-PPI lookup or call to its `RegisterResetNotify` method is identified in the inspected disassembly.
+
+### Result
+
+- **Confirmed:** ResetSystemPei is the static publisher of the Reset2 PPI in the analyzed FSP_M image.
+- **Confirmed:** NvramPei and CmosPei list Reset2 in DEPEX, but the inspected executable bodies do not show a Reset2 LocatePpi call.
+- **Confirmed:** AmiTpm20PlatformPei locates Reset2, but the traced caller does not use the returned Reset2 interface pointer.
+- **Observed (bounded):** none of these three modules shows a static lookup of `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI_GUID` or a callback registration through its interface.
+- **Unknown:** a handler registration path may still exist in another PEIM, through a dynamically assembled GUID/descriptor, or outside the inspected IA-32 TE artifacts. No claim of global absence is made.
+
+The Reset2 PPI dependency and the platform-specific Reset Handler PPI are distinct interfaces. A module's DEPEX on Reset2, or even a LocatePpi call for Reset2, does not establish that it registers a platform-specific reset handler.

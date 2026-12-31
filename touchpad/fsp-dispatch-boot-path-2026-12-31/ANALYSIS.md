@@ -374,3 +374,56 @@ The previously recorded disassembly for this exact TE hash identifies a dynamic 
 1. Inspect the raw FSP-T TE bytes and TE section mapping around file offset corresponding to RVA `0x644`; independently verify the `eb fe` bytes and whether any relocation can affect the entry instruction.
 2. Inspect the two non-SEC FFS raw payloads in FV_FSP_T (`912740BE...` and `70BCF6A5...`) for header/configuration structures or embedded references to the SEC image.
 3. Trace the platform reset vector / bootblock path to the SEC entrypoint and its PEI Core call target. The SEC-core FFS classification is a strong lead, but not a substitute for this handoff trace.
+
+
+## Follow-up: distinguish FspsWrapperPeim FV publication address from FSPH preferred ImageBase (2026-12-31)
+
+The two addresses have different roles. The static consumer code identifies `0xFF732070` as the firmware-volume address published to PEI, not as proof that the FSP component's API image base is `0xFF732070`.
+
+### FspsWrapperPeim PCD-to-FV-info path
+
+Source:
+- `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`
+- TE SHA-256 recorded in the associated FSP-S wrapper analysis; entrypoint registers a NotifyPpi descriptor and calls helper RVA `0x451).
+
+Relevant static sequence in helper `0x451`:
+- `0x457`: sets token number `0x1001).
+- `0x45C`: calls helper `0x5BB` to retrieve the PCD value; result saved in EDI.
+- `0x49D–0x4A3`: initializes an allocated structure with revision `1), then retrieves token `0x1001` again and stores its result at structure offset `+0x08).
+- `0x4AC–0x4C5`: retrieves token `0x1001) again, reads DWORDs at returned pointer offsets `+0x20) and `+0x24), and stores them at structure offsets `+0x10) and `+0x14).
+- The returned pointer is the start of the nested FV. Its standard FV header has FvLength at offsets `+0x20) and `+0x24); observed values are `0x0005A000) and `0).
+- `0x4CF–0x4DF`: constructs a PPI descriptor with flags `0x80000010), GUID pointer `0xAE0), interface pointer to that structure, and calls helper `0x75B`.
+- Helper `0x75B` invokes PEI Services slot `+0x18` (InstallPpi).
+- GUID at RVA `0xAE0` is `49EDB1C1-BF21-4761-BB12-EB0031AABB39`, `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI`.
+
+The PCD value `0xFF732070` is therefore used as the FV address in an `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` publication. The code reads the FV length from the FV header and publishes the FV to PEI. This helper does not, in the inspected sequence, patch FSPH.ImageBase or invoke an FSP API.
+
+### Meaning of FSPH.ImageBase
+
+The nested FSPH at outer-FV offset `0x104` contains:
+- ImageSize: `0x5A000`
+- ImageBase: `0xFFA80070`
+
+Intel FSP EAS v2.4 Errata A defines FSP_INFO_HEADER.ImageBase (offset `0x1C`) as the **preferred base address for the FSP component**. If the component is located elsewhere, it must be rebased because FSP is not position-independent code (EAS §3.0 and §5.1.1; official PDF: `https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf`).
+
+### Why the values differ
+
+The two values describe separate roles:
+- `0xFF732070): FV address passed by FspsWrapperPeim to PEI as an `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` FV location.
+- `0xFFA80070): preferred base recorded in the FSP component's FSP_INFO_HEADER.
+
+Both addresses are independently grounded in the firmware layout:
+- `0xFF732070 = 0xFF732000 + 0x70), the nested-FV payload within the outer FSP-S FV.
+- `0xFFA80070 = 0xFFA80000 + 0x70), the nested FV location within ROML record 7's mapped range.
+- The bytes at these two corresponding source-flash locations are identical: both nested FV copies have SHA-256 `847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92`.
+- The complete ROML record 7 range is byte-identical to the extracted outer FSP-S FV's nested-source container, as documented in the ROML analysis.
+
+Intel EAS §7.2.2 describes dispatch mode as exposing FSP FVs to the bootloader through `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI`; PEIMs in those FVs then execute in the bootloader's PEI environment. This matches the observed publication mechanism. It is a strong static correspondence, not by itself proof that this is the selected runtime boot mode.
+
+### Evidence classification
+
+- **Confirmed:** FspsWrapperPeim passes the value from PCD token `0x1001` as the FV address in an `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` structure and derives the FV length from the FV header.
+- **Confirmed:** FSPH.ImageBase is `0xFFA80070`, and Intel defines this field as the preferred base of the FSP component, not as the address field of the PEI FV-info PPI.
+- **Confirmed:** the same nested FV bytes occur at the two distinct flash-backed locations corresponding to `0xFF732070` and `0xFFA80070`.
+- **Strongly inferred:** the platform packages an FV copy for PEI dispatch at `0xFF732070` while the FSP component header retains a preferred component base at `0xFFA80070`. The two addresses should not be conflated.
+- **Unknown:** whether the platform also invokes the FSP-S API in API mode, whether any component-level rebasing is performed elsewhere, and whether the observed dispatch-compatible path is the actual selected boot mode.

@@ -19,7 +19,7 @@ Descriptor processor `0xFFB4F25C` walks 12-byte entries:
 
 For each entry it calls `0xFFB443A5`, which appends a 0x1C-byte record header plus payload to the counted collection, increments the collection's WORD record count, and returns the inserted record pointer. If the descriptor has a nonzero initializer pointer, that function is called with the inserted record pointer.
 
-The primary constructor's descriptor arrays contain 26 entries. Together with the separately created B94C base record, the statically enumerated primary C133 collection has 27 keys.
+The primary constructor's descriptor arrays contain 33 entries across 26 descriptor tables. Together with the separately created B94C base record, the statically enumerated primary C133 collection has 34 keys.
 
 ## 2. Primary C133 keys
 
@@ -85,7 +85,7 @@ The backup image has 33 direct callsites to `0xFF7F50C8`. Of these, the scan ide
 
 ## 4. Exact-key intersection
 
-Comparing the 27 statically enumerated primary C133 keys with the 14 statically identifiable backup lookup keys yields **zero exact GUID matches**.
+Comparing the 34 statically enumerated primary C133 keys with the 14 statically identifiable backup lookup keys yields **zero exact GUID matches**.
 
 Important F118 clarification:
 - Backup query bytes at `0xFF880550`: `54 7E 18 F1 5F 99 D9 49 AC EE C5 34 F4 5A 18 C7`.
@@ -99,7 +99,7 @@ Important F118 clarification:
 
 ### Confirmed
 
-- The primary C133 constructor statically enumerates 27 keys: one base record plus 26 descriptor records.
+- The primary C133 constructor statically enumerates 34 keys: one base record plus 33 descriptor records.
 - The backup image has 33 direct calls to the generic counted-record lookup wrapper; 14 distinct literal key addresses are identified above.
 - None of those 14 literal keys equals any of the 27 primary C133 keys.
 - The F118 GUID is shared between the backup lookup constant and a primary GUID Extension HOB constructor, but it is not one of the primary C133 descriptor keys.

@@ -2000,3 +2000,36 @@ The three C133 lookups in the builder now have these roles:
 - 0xFFBCE690: constructor-inserted base 0x24-byte record, not a descriptor-array entry.
 
 The separate descriptor at 0xFFBD0190 points to key 0xFFBCE6A0 (GUID AD151BBC-D5A0-481E-9D19-F67B79E98F68), not to 0xFFBCE690.
+
+## Cross-module trace of the private PPI used by the BDAT builder (2026-12-31)
+
+The private PPI GUID at SiInitPreMemFsp data VA 0xFFBCE230 is 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB. Its publisher is statically identified in FspInitPreMem.
+
+### FspInitPreMem publisher
+
+- Image SHA-256: ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830.
+- InstallPpi wrapper: 0xFFBD742E; caller at 0xFFBD715D.
+- At 0xFFBD714B-0xFFBD715D, code allocates a 12-byte PPI descriptor and writes:
+  - Flags = 0x80000010;
+  - GUID pointer = 0xFFBDC388;
+  - interface pointer = ESI.
+- The interface object is a 0x10-byte allocation made at 0xFFBD7118-0xFFBD7142. It is initialized as:
+  - BYTE [ESI+0] = 1;
+  - DWORD [ESI+4] = DWORD [EDI+0x24];
+  - DWORD [ESI+8] = DWORD [EDI+0x30].
+- The GUID pointer is consistent with the same 824D5A3A... GUID used by SiInitPreMemFsp at 0xFFBCE230. This is a private PPI with a small data interface, not a conventional function table based on the visible initialization.
+- Static publication is confirmed; execution and InstallPpi success are not proven.
+
+### SiInitPreMemFsp consumer
+
+- In function 0xFFB56721, at 0xFFB56923-0xFFB56943, code calls LocatePpi with GUID pointer 0xFFBCE230.
+- On successful lookup it loads EBP = DWORD [PPI_interface+4], i.e. the first pointer from the 0x10-byte interface object published by FspInitPreMem.
+- This pointer is subsequently used as a context/data pointer in the large builder. The exact structure type and semantics of [EDI+0x24] / [EDI+0x30] in FspInitPreMem remain unknown.
+- The indirect call at 0xFFB56A40 is through a stack-local function pointer [ESP+0xFC], with arguments including a 0xDD00-byte buffer. The currently decoded PPI interface exposes data pointers, not that function pointer directly; no direct dataflow from this PPI to [ESP+0xFC] has been established.
+- The HOB output-pointer slot for gMrcSchemaListHobGuid is not subsequently read by the visible body of 0xFFB56721. The private PPI is therefore a promising lead for the FSP/MRC data path, but it is not yet a proven schema-list HOB filler.
+
+### Evidence classification
+
+- Confirmed: FspInitPreMem statically publishes PPI 824D5A3A... with a 0x10-byte interface object containing two pointers.
+- Confirmed: SiInitPreMemFsp locates that PPI and uses its first pointer as a context/data pointer.
+- Unknown: semantic names of the PPI and pointed-to structures; whether either pointer leads to the FSP/MRC routine that populates the schema-list HOB; runtime execution/success.

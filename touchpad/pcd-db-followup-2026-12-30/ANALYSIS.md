@@ -1145,3 +1145,50 @@ Current conclusion:
 - **No additional consumer identified** in the repository's indexed disassembly by literal token search.
 - **Not a proof of absence:** consumers may obtain the token ID/GUID from data tables, compute it, or use a wrapper with non-immediate arguments. A definitive all-image audit requires scanning executable image bytes/disassembly with dataflow-aware PCD-call recognition and matching the token-space GUID, not text search alone.
 - SaLateInitSmm remains a confirmed consumer of `PcdSiPciExpressBaseAddress` (`0x200002`) and has no identified `PcdPciExpressRegionLength` (`0x200001`) read in its reviewed disassembly.
+
+
+### Confirmed DXE consumers of PcdPciExpressRegionLength (2026-12-31)
+
+The raw-image scan of the 1,747 embedded-image export records found 44 unique PE images containing the byte sequence for `gEfiPcdProtocolGuid`, 27 containing `gSiPkgTokenSpaceGuid`, and 11 containing both. These counts are by distinct image SHA256 after deduplication, not module count. The two GUIDs alone are not sufficient to classify a consumer; code references and method calls were checked.
+
+**Confirmed length readers:**
+
+1. `AdvancedAcpiDxe`
+   - PE32+ SHA256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`.
+   - Embedded image source: `08 -- FV_MAIN_WRAPPER.dump/.../5C60F367-A505-419A-859E-2A4FF6CA6FE5/423 AdvancedAcpiDxe/body.bin`.
+   - `gEfiPcdProtocolGuid` (`13A3F0F6-264A-3EF0-F2E0-DEC512342F34`) at RVA `0xBC50`.
+   - `gSiPkgTokenSpaceGuid` (`977C97C1-47E1-4B6B-9669-436699CBE45B`) at RVA `0xBD40`.
+   - Helper `0xAB9C` obtains/caches an interface at global `0xC4C0` using Boot Services `LocateProtocol` slot `+0x140`, passing the GUID at `0xBC50`. This is the PI `EFI_PCD_PROTOCOL` interface, distinct from the module's separately cached native `PCD_PROTOCOL` at `0xC4C8` (which uses GUID at RVA `0xBC00`).
+   - At `0x16A4-0x16BE`, calls helper `0xAB9C`, loads token `0x200001`, passes GUID pointer `0xBD40`, and invokes interface slot `+0x18`. In PI `EFI_PCD_PROTOCOL`, slot `+0x18` is `Get32Ex(Guid, TokenNumber)`.
+   - The returned EAX is shifted right by 20, decremented, then capped at `0xE0` under the following condition (`0x16C1-0x16D3`). This is direct use of the PCD length value in a derived quantity; do not infer further hardware semantics from this fragment alone.
+   - This module therefore **confirms a runtime-code consumer** of `{gSiPkgTokenSpaceGuid, 0x200001}`.
+
+2. `PlatformInitAdvancedDxe`
+   - PE32+ SHA256: `5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48`.
+   - Embedded image source: `08 -- FV_MAIN_WRAPPER.dump/.../5C60F367-A505-419A-859E-2A4FF6CA6FE5/91 PlatformInitAdvancedDxe/body.bin`.
+   - `gEfiPcdProtocolGuid` at RVA `0xABD0`; `gSiPkgTokenSpaceGuid` at RVA `0xADE0`.
+   - Helper `0x1198` obtains/caches interface at global `0xCFA0` using Boot Services `LocateProtocol` slot `+0x140`, passing GUID pointer `0xABD0`.
+   - At `0x0CB9-0x0CCA`, calls helper `0x1198`, loads token `0x200001`, passes GUID pointer `0xADE0`, and invokes interface slot `+0x18` (`EFI_PCD_PROTOCOL.Get32Ex`).
+   - The returned value is retained in EDI and used in the subsequent PCI-region setup path. The same function initializes EBX to `0xC0000000`; the later calls through global `0xCFE0` are a separate interface and are not classified as PCD calls.
+   - This module therefore **confirms a second runtime-code consumer** of `{gSiPkgTokenSpaceGuid, 0x200001}`.
+
+**Other code-confirmed readers of the same SiPkg token space found in the 11-image intersection:**
+
+- `SiInitDxe`, SHA256 `d185d592580b55a6d31f5a2643ab1d21520dde8d6c91184673c12c28099e272d`: helper `0x6308` locates PI `EFI_PCD_PROTOCOL`; call at `0x19A3-0x19AF` invokes `Get64Ex` slot `+0x20` with token `0x200002`.
+- `SaInitDxe`, SHA256 `9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c`: helper `0x1654` locates PI `EFI_PCD_PROTOCOL`; multiple calls use token-space GUID at RVA `0x4708` and token `0x200002` through slot `+0x20` (`Get64Ex`). No `0x200001` immediate found in this image.
+- `SiFirmwareVersionDxe`, SHA256 `413de7c69ea9d427df543d5f427776b58524ff134bb9cf0cf848aaf776d5cc63`: helper `0xE78` locates PI `EFI_PCD_PROTOCOL`; call at `0xC06-0xC17` uses token-space GUID at RVA `0x1480`, token `0x200002`, and slot `+0x20` (`Get64Ex`).
+- `PchInitDxeFsp`, SHA256 `f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817`: helper `0x1A8C` locates PI `EFI_PCD_PROTOCOL`; six callsites use token `0x200002`, GUID at RVA `0x2090`, slot `+0x20` (`Get64Ex`).
+- `HeciInitDxeFsp`, SHA256 `e4bfa60e8d85d46c05450b34a9a176aa7b13329007ca9619145b7adb5aa4c7a0`: helper `0x2008` locates PI `EFI_PCD_PROTOCOL`; six callsites use token `0x200002`, GUID at RVA `0x2190`, slot `+0x20` (`Get64Ex`).
+- `SaInitDxeFsp`, SHA256 `712307f3775da7e8716f67cf96ef672b17a77ea671da600437843550bfb080d7`: helper `0x630` locates PI `EFI_PCD_PROTOCOL`; four callsites use token `0x200002`, GUID at RVA `0x1100`, slot `+0x20` (`Get64Ex`).
+- `SaLateInitSmm` was already established as a reader of `{gSiPkgTokenSpaceGuid, 0x200002}` through `Get64Ex` slot `+0x20` at five callsites.
+
+**GUID-only false positives in the intersection:**
+- `SupplicantDriver`, SHA256 `c68acb9ea2b681cb632e140a156fb67a7b9d70f5d5196234fdf3f56e9ab694f4`.
+- `FmacDriver`, SHA256 `9483c1f54fc8f36cd4853df1ae430af667f45a6a2a551b6d8e0c7f92a2a22bf6`.
+- Both contain the two byte sequences, but the reviewed disassembly has no code references to their respective GUID locations. The indirect calls inspected through globals `0x25E20` (SupplicantDriver) and `0x56AE8` (FmacDriver) are consistent with Boot Services operations, not evidence of PCD protocol calls. They are not counted as consumers.
+
+**Current length-token chain:**
+- Writer: `FspPcdInit` (TE SHA256 `866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731`) uses `EFI_PEI_PCD_PPI.Set32` slot `+0x28` for `{977C97C1-47E1-4B6B-9669-436699CBE45B, 0x200001}`.
+- Readers: `AdvancedAcpiDxe` and `PlatformInitAdvancedDxe` use `EFI_PCD_PROTOCOL.Get32Ex` slot `+0x18` for the same GUID/token pair.
+- The static default in the FSP-M PCD database is `0x10000000`; the PEI writer selects a length from a PCI configuration value and calls Set32. Actual boot-time PCD value and success of the PEI write remain runtime questions.
+- No `Set32Ex`/other setter for token `0x200001` was identified in the reviewed DXE/SMM modules. This does not exclude other writers using dynamic token arguments or a different service path.

@@ -1394,3 +1394,18 @@ Summary:
 - Audited PcdPeim PI PCD providers implement Get16Ex/GetPtrEx/GetSizeEx with exactly two arguments: token-space GUID and token number; SetSku takes one SKU ID. They do not take a `This` argument.
 - FspInit's proxy wrappers push the underlying PCD interface pointer as the first argument to those methods. For the observed `0xFFB52489` call, Get16Ex therefore receives the PCD interface pointer as Guid and `0xFFB5242D` as TokenNumber.
 - This is a confirmed static argument shift for the inspected providers. Which PPI instance is returned and whether these call paths execute on a particular boot remain unknown.
+
+
+
+### Provider lifecycle clarification for the 5CB9 / PI PCD ABI finding (2026-12-31)
+
+The FSP-M PcdPeim's direct InstallPpi calls at `0xFFB36BD3–0xFFB36BE2` install `PCD_PPI` (GUID `06E81C58-4AD7-44BC-8390-F10265F72480`) and a separate PPI (`4D8B155B-C059-4C8F-8926-06FD4331DB8A`). They do not directly install `EFI_PEI_PCD_PPI`.
+
+For `EFI_PEI_PCD_PPI_GUID` (`01F34D25-4DE2-23AD-3FF3-36353FF323F1`), this FSP-M image:
+1. Calls LocatePpi at `0xFFB36B65–0xFFB36B6B`.
+2. If the returned interface pointer is non-NULL, calls ReInstallPpi at `0xFFB36B79–0xFFB36B7E` with descriptor `0xFFB37EE8` and interface table `0xFFB37E70`.
+3. Does not check the ReInstallPpi status in this caller.
+
+By contrast, FV_MAIN_WRAPPER PcdPeim (TE SHA `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`) has a direct InstallPpi path: call `0x580` passes descriptor list `0x1884`, whose second/terminating descriptor at `0x1890` publishes the PI PCD GUID with interface pointer `0x1818`.
+
+Both inspected implementations use standard PI PCD method argument shapes. The FSP-M method table is relevant if its conditional ReInstallPpi succeeds; its successful replacement and ordering relative to FspInit are not established. Detailed descriptor bytes and call flow: [provider lifecycle correction](455702CE-HOB-PRODUCER-2026-12-31.md#provider-installation-nuance-fv_fsp_m-pcdpeim-uses-reinstallppi-not-initial-installppi-for-the-pi-pcd-guid).

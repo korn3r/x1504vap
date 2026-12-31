@@ -569,3 +569,39 @@ This establishes that `+0x18/+0x1C` form a paired mutable state used by an inter
 ### Next targeted trace
 
 Trace all callsites of E039988B routines `0xFFA8057C` / `0xFFA80630` and identify the caller's operation records and argument layouts. Separately search the FSP-S/FSP-M/bootloader images for writes to shared-context `+0x60`; the current known C5BC0719 initialization clears it, while E039988B and FspInit consume it.
+
+
+## Follow-up: successful API ID 6 enters the paired-state routine (2026-12-31)
+
+A full scan of the primary E039988B disassembly found the caller path that was not visible from the isolated handler excerpt.
+
+### Dispatcher return path
+
+At TE VA `0xFFA802B1–0xFFA802C9`, the common dispatcher calls the handler at `0xFFA80415`. It saves a nonzero handler status into the saved EAX slot before restoring registers. On a zero handler status, it does not overwrite the saved EAX slot, so `popa` restores the original API ID.
+
+Consequently, after a successful handler return, the dispatcher compares the restored API ID against 3, 6, and 8:
+
+- API ID 2 and ID 5 success do not match and take the ordinary continuation at `0xFFA802DA).
+- API ID 6 success matches and branches through `0xFFA802E4` to `0xFFA8027E).
+- The routine at `0xFFA8027E` accepts EAX==6, then pushes the second saved API argument and the selector 6, and calls `0xFFA80630` at `0xFFA80289`.
+- If EAX is a nonzero handler error status, it is retained in EAX and does not match these small API IDs.
+
+This resolves the apparent ambiguity in the earlier linear disassembly: the branch is selected by the restored API ID on success, not by a zero status being compared as if it were the API ID.
+
+### API ID 6 to paired-state helper
+
+The wrapper at `0xFFA80630` loads its first argument into ECX and second argument into EDX, then jumps to `0xFFA8057C`. In this call path, ECX is 6 (the API ID) and EDX is the second argument originally supplied to FspMultiPhaseSiInit.
+
+Thus the exposed FSPH `FspMultiPhaseSiInit` entrypoint (API ID 6) has a static post-handler path into the routine that manages context fields `+0x18/+0x1C`. That routine's selector-6 lazy initialization calls `0xFFA8063D`, which requires both shared-context `+0x5C) and `+0x60) to be non-NULL, validates `+0x5C) as `ADLU/PD_M`, and consults metadata in the object at `+0x60) (the PD_S candidate).
+
+### Relationship to API ID 5 reset
+
+The API ID 5 handler branch clears context DWORD `+0x18` at `0xFFA804F1`. The API ID 6 success path subsequently enters the `+0x18/+0x1C) state routine. This is consistent with ID 5 invalidating/resetting state that ID 6 initializes or uses, but the intended lifecycle and actual runtime ordering remain **inferred**, not proven by static code alone.
+
+### Updated evidence classification
+
+- **Confirmed:** on a successful ID-6 handler return, the common dispatcher routes to `0xFFA8027E`, which calls wrapper `0xFFA80630`; the wrapper forwards selector 6 and the original second API argument to `0xFFA8057C`.
+- **Confirmed:** the selector-6 path in `0xFFA8063D` consults both context pointers `+0x5C) and `+0x60), validates the former as ADLU/PD_M, and reads metadata from the latter.
+- **Strongly inferred:** the ID-5 clear of `+0x18` resets or invalidates state subsequently initialized/used by successful FspMultiPhaseSiInit (ID 6).
+- **Unknown:** semantic names of the `+0x18/+0x1C) pair; the exact meaning of the selector-6 Boolean; runtime call order and whether FspMultiPhaseSiInit is invoked.
+

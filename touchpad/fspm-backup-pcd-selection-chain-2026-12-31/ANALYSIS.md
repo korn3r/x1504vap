@@ -161,3 +161,41 @@ Both PEI Core images have the same image size and entry RVA, but different TE ha
    `/home/u/code/x1504vap315-all-extract/21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/0 912740BE-2284-4734-B971-84B027353F0C/0 Raw section/body.bin`
 2. Trace the platform SEC/bootblock handoff to identify whether it calls the primary PEI Core entry `0xFFB30F35` or backup entry `0xFF7E2F35`.
 3. Trace any additional writers to PCD token `0x1000` and determine whether one can override the FvBb1Pei value before the FspmWrapperPeim Get32 call.
+
+
+## Addendum: backup FSP_INFO_HEADER raw-byte decode (2026-12-31)
+
+User-provided verification:
+
+```text
+SHA-256 1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719
+00000000: 46 53 50 48 58 00 00 00 00 24 06 20 f3 01 0c 24
+00000010: 52 50 4c 46 53 50 24 00 d0 0b 00 00 20 7e ff 00
+00000020: 03 00 03 20 04 d0 0a 00
+```
+
+The SHA-256 exactly matches the expected backup raw-header hash.
+
+Using the Intel FSP_INFO_HEADER field layout (EAS v2.3/v2.4; offsets 0x0A–0x0B are SpecVersion and HeaderRevision, 0x20 ImageAttribute, 0x22 ComponentAttribute):
+
+| Offset | Raw bytes | Decoded value | Interpretation |
+|---:|---|---:|---|
+| 0x00 | `46 53 50 48` | `FSPH` | Signature |
+| 0x04 | `58 00 00 00` | `0x58` | HeaderLength = 88 |
+| 0x0A | `06` | `0x06` | SpecVersion byte |
+| 0x0B | `20` | `0x20` | HeaderRevision byte |
+| 0x18 | `00 D0 0B 00` | `0x000BD000` | ImageSize |
+| 0x1C | `00 20 7E FF` | `0xFF7E2000` | ImageBase |
+| 0x20 | `03 00` | `0x0003` | ImageAttribute |
+| 0x22 | `03 20` | `0x2003` | ComponentAttribute |
+| 0x24 | `04 D0 0A 00` | `0x000AD004` | CfgRegionOffset |
+
+Important qualification: the raw bytes at 0x0A–0x0B decode to SpecVersion=0x06 and HeaderRevision=0x20 under the published FSP_INFO_HEADER layout. These values are unusual relative to published EAS revisions (for example v2.3 uses SpecVersion 0x23/HeaderRevision 6; v2.4 uses 0x24/7). Do not silently normalize, swap, or reinterpret these bytes. Treat them as an anomalous header-field pair pending comparison with the primary header and other FSP header consumers.
+
+ImageAttribute=0x0003 sets bits 0 and 1. In EAS v2.3, bit 1 denotes Dispatch Mode support, but its validity is conditional on HeaderRevision >= 4. Numerically the observed byte 0x20 meets that threshold, but because the SpecVersion/HeaderRevision pair is anomalous, the safe conclusion is only that the raw ImageAttribute bit is set—not yet a definitive claim that this backup image advertises a conforming Dispatch Mode header.
+
+ComponentAttribute=0x2003 has component-type nibble 2 (FSP-M) and low attribute bits 0/1 set. This independently agrees with the volume's FSP-M identity.
+
+The dump ends at offset 0x27. It includes CfgRegionOffset but not the DWORD at offset 0x28 (CfgRegionSize); the previously inventoried CfgRegionSize value is not independently revalidated by this 0x28-byte excerpt.
+
+Reference for the field layout and conditional meaning of ImageAttribute bit 1: Intel FSP External Architecture Specification v2.3/v2.4, FSP_INFO_HEADER table and revision history. The primary evidence for the values above remains the user-supplied raw bytes and matching SHA-256.

@@ -3482,3 +3482,42 @@ The FV_FSP_M inventory also contains a ResetSystemPei TE image:
 - The method contains the reset recursion-depth HOB path and dispatches registered reset filters/notifications/handlers. This is consistent with the generic PI reset architecture.
 
 **Boundary:** this confirms that FV_FSP_M contains a provider of `EFI_PEI_RESET2_PPI` and its `ResetSystem2` method. It does not by itself prove the exact PEI Core bridge from the PEI Services table slot `+0x80` to this PPI method, nor identify which registered platform-specific reset handler recognizes GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`. Keep those two links as open runtime/provider details.
+
+
+## ResetSystem2 dispatch mechanics and PCH-handler registration gap (2026-12-31)
+
+### ResetSystemPei ResetSystem2 execution path
+
+Firmware image:
+- TE SHA-256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf/disassembly.asm`.
+
+Static control flow:
+- `0xFFB3837D` is the published `ResetSystem2` method.
+- It obtains the PEI HOB list, finds/creates a type-4 recursion-depth HOB under `gEfiCallerIdGuid` = `6141E486-7543-4F1A-A579-FF532ED78E75`, and increments its first payload byte. Depth above 10 takes the error/return path.
+- At `0xFFB38405), the method iterates three reset-notification classes in a 12-byte loop (`EBX=0,4,8`). For each class it resolves a GUID-HOB list using the GUID pointer at `0xFFB386F4), reads the callback count at HOB payload offset `+0x1C`, and walks callback pointers beginning at payload offset `+0x20`.
+- Each non-NULL callback is invoked indirectly at `0xFFB3846F` with the original reset arguments (ResetType, ResetStatus, DataSize, ResetData).
+- The three class GUIDs in the module's static instance objects are:
+  - Filter: `8C9F4DE3-7B90-47EF-9308-287CECD66DE8`.
+  - Notification: `E09F355D-DAE8-4910-B14A-92780FDCF7CB`.
+  - Handler: `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB`.
+- The processing order is filter, notification, handler. This matches the EDK2 ResetSystemPei implementation and its PPI contracts.
+- After callbacks, the method dispatches conventional reset types to chipset-specific fallback I/O. For `EfiResetPlatformSpecific` (value 3), the shown final switch has no generic fallback action; platform-specific handling therefore depends on a registered handler callback actually performing the reset.
+
+### What the PCH request does and does not establish
+
+- The PCH caller passes `ResetType=3`, status 0, and ResetData = UTF-16LE `PCH_RESET\0` followed by GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+- This data is passed unchanged through the ResetSystem2 callback lists. The platform-specific reset GUID is not itself the GUID-HOB key used by ResetSystemPei; it is an argument that a registered callback must inspect.
+- ResetSystemPei publishes the handler-registration PPI under `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB`. Registration calls populate a separate GUID HOB containing callback pointers; ResetSystem2 later enumerates that list.
+- Repository GitHub code search for the target ResetData GUID, `PCH_RESET`, the handler PPI GUID, and `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI_GUID` found no additional firmware-source/disassembly hit identifying a PCH-specific callback consumer. The only handler-PPI literal/provider evidence surfaced is ResetSystemPei's own descriptor/instance and existing audit documentation.
+- **Confirmed:** ResetSystem2 dispatches registered callback lists in filter → notification → handler order and supplies the ResetData buffer to each callback.
+- **Observed (bounded repository search):** no separate PCH-specific ResetSystem handler registration/callback was identified in the indexed textual artifacts.
+- **Unknown:** whether a handler is registered dynamically by a module whose GUID reference is not represented in indexed text; which callback recognizes `9DB31B4C-...`; and which hardware action it performs.
+- **Important runtime boundary:** the existence of the PCH ResetSystem2 call does not prove a handler callback is registered or invoked. If the handler list is empty, the platform-specific reset type has no fallback in the observed final switch; the method can return without resetting.
+
+### References
+
+- PI 1.8 Architectural PPIs, PEI Reset2 PPI: `https://uefi.org/specs/PI/1.8/V1_Architectural_PPIs.html`.
+- EDK2 ResetSystemPei source and processing order: `https://bsdio.com/edk2/docs/master/_reset_system_pei_2_reset_system_8c_source.html`.
+- EDK2 platform-specific reset handler PPI contract: `https://bsdio.com/edk2/docs/master/_ppi_2_platform_specific_reset_handler_8h.html`.
+- EDK2 ResetSystem2 ResetData format: `https://bsdio.com/edk2/docs/master/_reset_system_pei_2_reset_system_8h.html`.

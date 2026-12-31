@@ -2336,7 +2336,7 @@ In ASUS `SiInitPreMemFsp` callback `0xFFBBEFE8`:
 - Ten candidate entries are read at `[Context+0x20D14 + index*8]`, for index 0..9.
 - On successful schema HOB creation, the callback appends its GUID to the schema-list HOB and writes the new HOB pointer to the selected 8-byte slot.
 
-The adjacency (`+0x08)) and ten 8-byte entries match the Intel `BdatSchemasHob` followed by `BdatMemoryHob[10]` layout exactly at the level of field widths and array shape.
+The adjacent field (`+0x08`) and ten 8-byte entries match the Intel `BdatSchemasHob` followed by `BdatMemoryHob[10]` layout exactly at the level of field widths and array shape.
 
 Evidence classification:
 - **Confirmed:** ASUS code treats `+0x20D0C` as a schema-list HOB pointer and iterates ten 8-byte schema-HOB pointer slots beginning at `+0x20D14`.
@@ -2346,3 +2346,43 @@ Evidence classification:
 
 Public source:
 - Intel Coffee Lake/Whiskey Lake EDK II `MrcRmtData.h` / `MrcOutput` patch excerpt: `https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/`
+
+
+## Follow-up: private-context provenance and shared MRC callback ABI (2026-12-31)
+
+### FspInitPreMem private PPI context fields
+
+Image: `FspInitPreMem`, TE SHA-256 `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`.
+
+- At `0xFFBD6E6C–0xFFBD6EAF`, the code obtains a descriptor pointer from `[0xFED00148+0x68]`, reads its size from `[descriptor+0x28]`, allocates a replacement buffer, copies that many bytes from `[0xFED00148+0x5C]`, and stores the replacement pointer back to `[0xFED00148+0x5C]`.
+- At `0xFFBD70E5–0xFFBD70EA`, it reloads that copied buffer pointer into EDI.
+- At `0xFFBD711B–0xFFBD713F`, it allocates a 0x10-byte private interface object and writes:
+  - byte `+0x00 = 1`;
+  - DWORD `+0x04 = [EDI+0x24]`;
+  - DWORD `+0x08 = [EDI+0x30]`.
+- It allocates a 12-byte PPI descriptor at `0xFFBD7142–0xFFBD715A`, sets Flags `0x80000010`, GUID pointer `0xFFBDC388` (private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`), and interface pointer to the new object; InstallPpi wrapper call at `0xFFBD715D`.
+- Thus the published PPI's two pointer fields are copied from offsets `+0x24` and `+0x30` of the descriptor-backed buffer. The buffer itself is relocated/copied before those fields are read.
+- The consumer `SiInitPreMemFsp` loads only interface DWORD `+0x04` into EBP at `0xFFB56943`; no use of interface DWORD `+0x08` has yet been tied to the BDAT callback path.
+
+### Publication guard and global-data state
+
+- The private-PPI construction path is guarded by `BYTE [FSP_GLOBAL_DATA+0x15] == 0` at `0xFFBD6F5F`; a nonzero value branches around it. A second check at `0xFFBD70CD` guards the later part of the same initialization path.
+- In `FspGlobalDataInitPei`, when a new global-data object is allocated, code sets `BYTE [global+0x15] = 1` at `0xFFB38AC1`. If a global-data pointer already exists, that allocation/initialization block is bypassed.
+- No write to this byte was found in the reviewed `FspInitPreMem` disassembly; its later value may depend on the pre-existing global-data object or code outside this module.
+- Therefore the static PPI publication site is conditional, not unconditional. Static analysis does not establish that the private PPI is installed on every FSP-M path or on the observed boot.
+
+### Three callback functions share the same context convention
+
+In `SiInitPreMemFsp` main TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`:
+
+- `0xFFBB1277` takes its first stack argument as a context pointer, loads `[context+0x14784]`, calls function pointer at service-object slot `+0xC0`, and returns zero.
+- `0xFFB578A8` also takes its first stack argument as context, loads the same `[context+0x14784]` object, reads context byte `+0xF854`, and calls multiple helper routines; later it invokes service-object slot `+0x54`.
+- `0xFFBBEFE8` takes the same first-argument context form, uses `[context+0x14784]`, and invokes service-object slot `+0x58) to copy 16-byte values while building BDAT schema HOBs.
+- This establishes a common context/service-object convention across all three functions. The service object's interface identity and method semantics remain unknown; do not identify it as a standard PCD PPI.
+- Raw-image scan still finds each callback address only in the +0x08 field of its respective 16-byte record at offsets `0x989D8`, `0x989E8`, and `0x989F8`. No direct executable reference to the record block or its base was found in this module. The dispatcher/table consumer remains unresolved.
+
+### Evidence boundary
+
+- **Confirmed:** the private PPI's first pointer is copied from the descriptor-backed buffer at `+0x24`; its second pointer from `+0x30); PPI installation is guarded by global-data byte `+0x15).
+- **Confirmed:** the three callback functions use a shared context pointer convention and the same context field `+0x14784) as a service-object pointer.
+- **Unknown:** exact type/layout of the descriptor-backed buffer; semantic identities of its `+0x24` and `+0x30` pointers; who initializes the context's BDAT slots; callback table dispatcher; runtime value of global-data byte `+0x15`.

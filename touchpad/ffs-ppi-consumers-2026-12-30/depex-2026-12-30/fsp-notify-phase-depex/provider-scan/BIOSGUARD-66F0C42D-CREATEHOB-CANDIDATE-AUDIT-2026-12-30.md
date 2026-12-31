@@ -3089,3 +3089,14 @@ Observed nonempty SKU records: `SKU=0x3F`, `0x10`, `0x4000010`, `0x1E`, `0x13` a
 **Evidence boundary:** upstream EDK II source documents the PCD layout and provides the exact `BuildPcdDatabase()` allocation/zero/copy sequence. This is a strong implementation match for the identified standard PCD database format, but it does not by itself prove ASUS used the identical source revision or that the PEIM completed successfully at runtime. ASUS PcdPeim's own disassembly/runtime path should be checked before elevating the runtime-zero result from implementation-derived to platform-confirmed.
 
 Reference: upstream EDK II `MdeModulePkg/Universal/PCD/Pei/Service.c`, `BuildPcdDatabase()` and `GetWorker()`: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c . The upstream `Pcd.inf` explains the separate Init/UnInit regions and that the PCD descriptor offset is relative to the runtime database array: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Dxe/Pcd.inf .
+
+
+## Correction: SiInitPreMemFsp target-HOB producer (2026-12-31)
+
+The earlier scoped-negative statement for SiInitPreMemFsp (TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`) is superseded.
+
+A direct callsite to the CreateHob wrapper at `0xFFB4885F` exists at `0xFFB3D363`. On the branch where `0xFFB46E82` returns nonzero, the caller requests `CreateHob(type=0x04, length=0x7F)`, copies target GUID `455702CE-4ADB-45D9-8B27-F7B0D9798AE0` from VA `0xFFBCE4D0` to HOB `+0x08`, and zeroes payload bytes `+0x18..+0x42`.
+
+The wrapper itself is thin: it forwards the supplied output-pointer, length, and type to PEI Services `CreateHob` at slot `+0x34`. The caller, not the wrapper, writes the GUID.
+
+See `touchpad/pcd-db-followup-2026-12-30/455702CE-HOB-PRODUCER-2026-12-31.md` for full addresses, payload analysis, gate data flow, and the scoped flag-writer audit.

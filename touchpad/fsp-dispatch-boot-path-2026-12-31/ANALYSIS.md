@@ -2850,3 +2850,53 @@ At RVA `0x1B6F-0x1B80`, the code requests a type-4 GUID HOB with total length `0
 **Unknown:** semantic name and payload schema of `CCD0306E-7FA1-4DF5-9999-C1F89A1D1BA9`; whether another SiInitFsp path or another PEIM creates the `D178...` HOB.
 
 This is a targeted identity check for the RVA `0x1B6F` HOB only, not an exhaustive audit of every GUID HOB created by SiInitFsp.
+
+
+## SiInitFsp GUID-HOB creation callsite inventory (2026-12-31)
+
+A focused audit of the full tracked SiInitFsp PE32 disassembly was performed after decoding the GUID at RVA `0x379C0`. The PEI CreateHob thunk is at RVA `0x1B10F`; it obtains the PEI Services pointer through the IDT convention and calls table slot `+0x34`. The thunk arguments are HOB type in ECX, total HOB length in EDX, and output pointer on the stack.
+
+### Direct type-4 callsites
+
+The direct calls to `0x1B10F` with HOB type `0x04` and statically identifiable GUID sources are:
+
+| Callsite RVA | Total length | GUID source RVA | Decoded GUID |
+|---:|---:|---:|---|
+| `0x1B7C` | `0x18C` | `0x379C0` | `CCD0306E-7FA1-4DF5-9999-C1F89A1D1BA9` |
+| `0xD200` | `0x38` | `0x372B0` | `420AB6E5-AEEA-4677-2497-AF213A55A965` |
+| `0x19BCC` | `0xA8` | `0x37420` | `52885E62-4C4D-9546-2DBA-2A8489EEA8A3` |
+| `0x1A490` | `0xA0` | `0x371F0` | `992C52C8-BC01-4ECD-20BF-F957160E9EF7` |
+| `0x20075` | `0x19` | `0x3BB20` | `0061DD66-212B-4DAE-9BC0-30E02E3F40FD` |
+| `0x20085` | `0x29` | `0x3BB60` | `446268E5-8C30-4E0A-9B28-A3E7F00431D0` |
+| `0x2104A` | `0x30` | `0x37580` | `74A81EAA-033C-4783-BE2B-848574A697B7` |
+
+For `0xD200`, the GUID copy is explicit at `0xD20E-0xD219` from RVA `0x372B0`. The decoded GUID is `420AB6E5-AEEA-4677-2497-AF213A55A965`.
+
+### Generic GUID-HOB copy helper
+
+The module also contains a generic helper chain:
+
+- `0xAEEA`: takes a GUID pointer in ECX and payload length in EDX, adds the 0x18-byte HOB/GUID header, and calls the CreateHob wrapper.
+- `0xAF11`: takes GUID pointer in ECX, payload pointer in EDX, and payload length on the stack; on successful allocation it copies the supplied GUID to HOB `+0x08` and payload to HOB `+0x18`.
+- There are 16 direct callsites to `0xAF11`. Static GUID pointer arguments recovered at these callsites include RVAs `0x377F0`, `0x370D0`, `0x372C0`, `0x37310`, `0x375E0`, `0x37090`, `0x37140`, `0x37540`, `0x37360`, `0x376A0`, `0x37230`, and `0x374B0`; two calls use the generic helper at `0x1F6B2`, whose two direct callers pass GUID pointers `0x37570` and `0x379F0`.
+- Decoded GUIDs for these sources are:
+  - `0x377F0`: `B3903068-7482-4424-BA4B-405F8FD7654E`
+  - `0x370D0`: `FF91F620-069E-4191-8373-11609F2490EB`
+  - `0x372C0`: `1EEC629F-F3CF-4B02-A9A5-27A23320BE5D`
+  - `0x37310`: `266E31CC-13C5-4807-B9DC-39A6BA88FF1A`
+  - `0x375E0`: `E6DE74A5-021B-4F78-A3CD-34D67EE482BF`
+  - `0x37090`: `0341CF17-BC8F-4A20-AC28-6C3C324CD417`
+  - `0x37140`: `703EB2CD-5CA8-4233-9DA3-0D2D57E67334`
+  - `0x37540`: `D597FBCB-12B7-44F6-8661-8C897A678068`
+  - `0x37360`: `94C5E85B-AA6D-481D-8BBD-54AAE29978B2`
+  - `0x376A0`: `43C0645C-B00D-4EB2-9451-FBF1EABC2F6C`
+  - `0x37230`: `798E722E-15B2-4E13-8AE9-6BA30FF7F167`
+  - `0x374B0`: `C1392859-1F75-446E-B3F5-8335FCC8D1C4`
+  - `0x37570`: `D805B74E-1460-4755-BB36-1E8C8AD678D7`
+  - `0x379F0`: `E6D73D92-FF56-4146-AFAC-1C18817D6871`
+
+The generic helper's two callers pass fixed `.data` GUID addresses, rather than a GUID constructed from a runtime buffer. The remaining callsites likewise load fixed addresses into ECX before calling `0xAF11`. This accounts for the direct static call paths visible in the disassembly; it does not prove that no indirect call or other PEIM creates additional HOBs.
+
+**Confirmed:** none of the decoded GUIDs in the reviewed direct CreateHob/type-4 and generic GUID-HOB paths equals CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`.
+
+**Unknown:** whether an indirect caller reaches the generic helper with a different GUID, and whether another FSP-S/SEC/platform PEIM creates the `D178...` HOB. The SiInitFsp audit does not identify the producer of CpuMpPei's microcode-region HOB.

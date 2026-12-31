@@ -2749,3 +2749,19 @@ Other grep results:
 - The raw GUID scan identifies FSP2 token-space GUID bytes in several FSP wrapper-related modules, including `FspmWrapperPeim`, `FspWrapperPeim`, `FspsWrapperPeim`, and the FSP FV's PCD PEIM; GUID presence alone does not establish a read/write of either UPD-address token.
 
 **Targeted byte check needed:** in the local extracted PE image at `08 -- FV_MAIN_WRAPPER.dump/.../486 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin`, dump bytes at RVA/file offsets `0x35780` and `0x358A0` (16 bytes each). This will identify the located protocol GUID and token-space GUID and let us validate the method slot and token meaning. The image's section layout maps `.data` raw offset to RVA, so these offsets are valid for the raw PE body.
+
+
+### Decoding the PCD query in the embedded FV_MAIN_WRAPPER PE image (2026-12-31)
+
+User supplied raw bytes at image offsets/RVAs `0x35780` and `0x358A0` for PE32+ image SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4` (FV_MAIN_WRAPPER, FFS GUID `8886FB0F-40A1-488E-B1AE-19A8945C1DAC`). Corrected identification:
+- Bytes at `0x35780`: `f6 f0 a3 13 4a 26 f0 3e f2 e0 de c5 12 34 2f 34` decode as `13A3F0F6-264A-3EF0-F2E0-DEC512342F34`, `gEfiPcdProtocolGuid` / `EFI_PCD_PROTOCOL`.
+- Bytes at `0x358A0`: `34 32 4d d3 ba 38 8b 42 9a cd 84 e8 30 a8 07 85` decode as `D34D3234-38BA-428B-9ACD-84E830A80785`, `gAmiModulePkgTokenSpaceGuid`.
+- The second 16-byte sequence at `0x35790` (`86C77A67-0B97-4633-A187-49104D0685C7`) is adjacent data; no use at the examined callsite established.
+- Helper `0x354F0` calls Boot Services `LocateProtocol` slot `+0x140` with GUID pointer `0x35780`, caching the returned EFI_PCD_PROTOCOL interface.
+- At RVA `0x3260C–0x3261D`, caller invokes interface slot `+0x08` with `RCX=&gAmiModulePkgTokenSpaceGuid` and `EDX=0x50000002`.
+- Per EDK II `EFI_PCD_PROTOCOL` method layout, slot `+0x08` is `Get8Ex(Guid, TokenNumber)` (the PI EFI_PCD_PROTOCOL exposes DynamicEx getters/setters; `Get8Ex` returns UINT8). The result is therefore an 8-bit PCD value, not a pointer or 64-bit address.
+- Immediately after the call, code compares `AL` with `0x41`; if `AL <= 0x41`, it calls `[RSI]`, otherwise it calls `[RDI+0x08]` (`0x32620–0x32636`). This is a byte-valued selector/threshold branch. The semantic meaning of value `0x41` and the PCD's symbolic name remain unknown.
+
+**Conclusion / correction:** this is a confirmed `EFI_PCD_PROTOCOL.Get8Ex` query for token `0x50000002` in `gAmiModulePkgTokenSpaceGuid`. It is **not** evidence of `PcdFspmUpdDataAddress64`: the token space is AMI ModulePkg, and the getter returns only UINT8. The earlier hypothesis that this candidate might be the external FSPM_UPD pointer source is withdrawn. No direct reference to `PcdFspmUpdDataAddress` / `PcdFspmUpdDataAddress64` is established by this candidate.
+
+Reference for the protocol method order and Get8Ex prototype: EDK II `EFI_PCD_PROTOCOL` instance initialization in `MdeModulePkg/Universal/PCD/Dxe/Pcd.c` and `MdePkg/Include/Protocol/PiPcd.h`; the corresponding EDK II PCD specification defines `Get8Ex(Guid, TokenNumber)` returning `UINT8`. The method offset follows the first `SetSku` pointer at `+0x00`, then `Get8Ex` at `+0x08` on x64.

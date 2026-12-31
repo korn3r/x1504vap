@@ -1192,3 +1192,44 @@ The raw-image scan of the 1,747 embedded-image export records found 44 unique PE
 - Readers: `AdvancedAcpiDxe` and `PlatformInitAdvancedDxe` use `EFI_PCD_PROTOCOL.Get32Ex` slot `+0x18` for the same GUID/token pair.
 - The static default in the FSP-M PCD database is `0x10000000`; the PEI writer selects a length from a PCI configuration value and calls Set32. Actual boot-time PCD value and success of the PEI write remain runtime questions.
 - No `Set32Ex`/other setter for token `0x200001` was identified in the reviewed DXE/SMM modules. This does not exclude other writers using dynamic token arguments or a different service path.
+
+
+## Downstream use of PcdPciExpressRegionLength (2026-12-31)
+
+Target PCD: `{gSiPkgTokenSpaceGuid, 0x200001}`, GUID
+`977C97C1-47E1-4B6B-9669-436699CBE45B`.
+
+### AdvancedAcpiDxe
+
+- PE32+ image SHA256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`.
+- Disassembly object: `FW_DUMP/objdump-archive/embedded-images/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm`.
+- PCD token-space GUID is referenced at RVA `0xBD40`; PI PCD protocol interface is obtained by helper `0xAB9C` and called through slot `+0x18` at `0x16BE`.
+- At `0x16A4–0x16A9`, the code writes base `0xC0000000` to `[rbx+0x2C]`.
+- At `0x16B2–0x16BE`, it calls PI `EFI_PCD_PROTOCOL.Get32Ex(gSiPkgTokenSpaceGuid, 0x200001)`.
+- At `0x16C1–0x16D3`, it transforms the returned value: `EAX >>= 20`, decrements `AL`, stores the result at `[rbx+0x37]`; if the result exceeds `0xE0` and `[rbp+0x38] == 1`, it clamps the stored byte to `0xE0`.
+- At `0x16D7–0x16F2`, a separate flag bit at `[object+0x18] & 2` selects whether `0xD0000000` is written to `[rbx+0x3C]`; otherwise a DWORD at `[rbx+0x04]` is reduced by `0x10`.
+- The containing routine later returns at `0x17A7`. The PCD-derived byte is part of a larger record at `rbx), but this trace alone does not establish the public structure/protocol or prove that it is an ACPI resource descriptor. The conversion is consistent with expressing a byte length in 1-MiB units minus one, but that semantic interpretation remains an inference until the record consumer is identified.
+
+### PlatformInitAdvancedDxe
+
+- PE32+ image SHA256: `5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48`.
+- Disassembly object: `FW_DUMP/objdump-archive/embedded-images/objects/5a2a97156e0026905f72557d97b1ff6de6eed8db09fcd42d68c1fc6912600e48/disassembly.asm`.
+- At `0x0CB9–0x0CCA`, helper `0x1198) supplies the PI PCD interface; slot `+0x18` reads `Get32Ex(gSiPkgTokenSpaceGuid, 0x200001)`. The returned DWORD is preserved in `EDI).
+- The code then sets `EBX = 0xC0000000` and calls an interface cached at global `0xCFE0`: method slot `+0x38` at `0x0CE2`, with base in `ECX` and an output pointer at `[rsp+0x50]`. On non-error status, it reads the returned value at `[rsp+0x68]`, sets bit 63, and calls method slot `+0x40` at `0x0D07`, passing the PCD-derived length in `EDX).
+- The `0xCFE0` interface is not the PI PCD interface: it is populated through a separate internal lookup path (helper `0x1474` scans a registry/list at globals `0xCF88` and `0xCF90`; helper `0x14D4` invokes methods on the interface at `0xCF90`). Its protocol identity and exact semantics are not yet established. Do not label slots `+0x38/+0x40` as a specific PCI resource API without resolving that interface.
+- After this sequence the routine writes `0x767F` to I/O port `0x80` and calls helper `0x374C`; this is not evidence that the length itself is passed to the latter helper.
+
+### Evidence assessment
+
+**Confirmed**
+- Both DXE modules read token `0x200001` through PI `EFI_PCD_PROTOCOL.Get32Ex`.
+- `AdvancedAcpiDxe` stores a transformed length-derived byte alongside base `0xC0000000` in a record.
+- `PlatformInitAdvancedDxe` passes the PCD-derived DWORD to a second, non-PCD interface method at slot `+0x40`, after calling its slot `+0x38` with base `0xC0000000`.
+
+**Inferred**
+- The PCD likely describes the size of the PCI Express MMIO aperture rooted at `0xC0000000`. The FSP PCD name/default and the observed base/length pairing support this, but the firmware code trace does not yet identify every downstream consumer or establish the final hardware programming effect.
+
+**Unknown**
+- Public protocol identity and method signatures for the interface cached at `0xCFE0).
+- The exact structure type containing `[rbx+0x2C]` and `[rbx+0x37]` in `AdvancedAcpiDxe`, and where that record is consumed.
+- Whether runtime PCD values differ from the DB default `0x10000000`, and whether the PEI write succeeds on a given boot.

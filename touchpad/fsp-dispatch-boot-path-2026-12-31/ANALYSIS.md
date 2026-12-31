@@ -3804,3 +3804,50 @@ The earlier apparent argument mismatch was a disassembly-reading error: state 3 
 - **Observed:** this particular default initializer therefore does not itself force bits 6:5 or bit 14 to a new value. The gate may still become true because of a change in bit 8, another producer/runtime modification, or a different record instance/value.
 - **Unknown:** semantic register name for PortID `0xB8`, offset `0x04`; semantic names for the C133 record's selector bytes; the runtime value of record offset `+0x1C`; why bit 8 is included in the delta mask although this routine's explicit value-construction logic does not set/clear it; and the actual before/after PCR values on this machine.
 - Do not interpret mask `0x4160` as a generic "reset enabled" bitfield. It is specifically a change detector on the observed PCR DWORD.
+
+
+## Follow-up: PchInitSmm cross-check of PCR 0xFDB80004 (2027-01-01)
+
+### Exact SMM-side observation
+
+The tracked PchInitSmm disassembly was checked in both:
+- `FW_DUMP/asus-smm-analysis-archive/disassembly/PchInitSmm-objdump.txt` (file SHA-256 not asserted here; Git blob SHA `54eeb03d05ac0efd3e5c72e819b38ea56191178a`);
+- `FW_DUMP/asus-smm-analysis-archive/collected-bios315/PchInitSmm/disassembly.asm` (Git blob SHA `32ce515fd224654f52848e6725577a627418e8dc`).
+
+At disassembly offsets `0x160C–0x161F`, the routine:
+- sets `EDX=0x160`;
+- reads a WORD from absolute address `0xFDB80004`;
+- masks it with `0x0160`;
+- requires the result to equal `0x0160`, otherwise branches to `0x16DB`.
+
+Thus this SMM path requires bits 8, 6, and 5 all set in the low 16 bits of the same PCR register. It does not include bit 14 in this check.
+
+The surrounding path then accesses `0xC00A0004`, `0xC00A0010`, `0xC00A0014`, and `0xC00A0074`; it writes to those `0xC00A...` addresses. In the inspected function body, there is no store to `0xFDB80004`: the target register is read for the `0x0160` predicate, not written by this code path.
+
+### Relationship to the FSP-M reset gate
+
+- FSP-M compares the before/after DWORD at `0xFDB80004` using mask `0x4160` (bits 14, 8, 6, 5).
+- PchInitSmm separately requires bits `0x0160` (bits 8, 6, 5) to be simultaneously set before continuing its observed path.
+- The overlap is exact for bits 8, 6, and 5. This is a useful cross-module correlation, but it does not prove that SMM sets those bits or causes the FSP-M reset request.
+- The SMM check is a state predicate, not evidence of a write or of execution order relative to FSP-M.
+
+### C133 record initializer cross-check
+
+Primary SiInitPreMemFsp disassembly SHA-256:
+`a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+At `0xFFB42DB3`, initializer for C133 key `AB4AF366-2250-40C3-92DB-3661C6713C5A` writes:
+- WORD `0x0102` at record offset `+0x1F`;
+- BYTE `4` at record offset `+0x1D`.
+
+It does not write record offset `+0x1C`. A separate initializer at `0xFFB42DC2` writes BYTE `1` at `+0x1C`, but it is a different descriptor entry/function and must not be attributed to the AB4AF366 record. The AB4AF366 descriptor at `0xFFBD01E8` still points specifically to `0xFFB42DB3`.
+
+### Evidence status
+
+- **Confirmed (static):** PchInitSmm reads `0xFDB80004` and requires `(value & 0x0160) == 0x0160` in the inspected path.
+- **Confirmed (static):** the inspected PchInitSmm path subsequently writes other `0xC00A...` locations, not `0xFDB80004`.
+- **Confirmed (static):** AB4AF366's primary initializer does not initialize its `+0x1C` byte.
+- **Observed correlation:** FSP-M reset delta mask `0x4160` and PchInitSmm required-state mask `0x0160` share bits 8, 6, and 5.
+- **Unknown:** which code path first sets bits 8, 6, and 5; whether the SMM predicate runs before or after the FSP-M reset gate; the runtime value of AB4AF366 `+0x1C`; and whether the SMM code is reached on the target boot.
+
+Do not label PchInitSmm as the producer of these PCR bits without finding a write to `0xFDB80004`.

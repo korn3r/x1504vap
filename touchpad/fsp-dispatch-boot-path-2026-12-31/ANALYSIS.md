@@ -3955,3 +3955,53 @@ The previous summary said the C133 `+0x1C` field controlled bit 4 and was passed
 - **Unknown:** whether bit 8 changes as a hardware consequence, whether another module writes it, and why the final read observes a changed bit.
 - **Runtime unknown:** whether this routine executes and whether its masked delta is nonzero on the target boot.
 
+
+
+## Follow-up: decode of helper 0xFF802339 and its PCR side effects (2027-01-01)
+
+### Call context
+
+In backup SiInitPreMemFsp, caller `0xFF802A5C` invokes:
+- `0xFF802B4E`: loads C133 record byte `+0x1C`;
+- `0xFF802B51`: masks it to low nibble;
+- `0xFF802B54`: calls `0xFF802339`;
+- `0xFF802B59`: separately calls `0xFF800D54` to re-read bit 8 of PCR B8:04.
+
+Thus helper `0xFF802339` receives the low nibble of C133 `+0x1C` in DL. It does not directly write PCR B8:04.
+
+### Helper 0xFF802339 control flow
+
+1. Saves DL in BL and calls `0xFF7F8A4B`.
+   - `0xFF7F8A4B` calls `0xFF7F89DB` and returns true only when AL == 4.
+   - If true, helper returns immediately without the subsequent PCR B8:30xx operations.
+   - Exact semantic meaning of the underlying `0xFF7F89DB` result is not established here.
+2. Otherwise calls `0xFF800D54`, which reads WORD PCR `PortID=0xB8, Offset=0x04`, shifts right 8, and returns bit 8.
+3. If bit 8 is clear, calls `0xFF800D65`, which writes zero WORDs to:
+   - PCR B8:`0x30D0`;
+   - PCR B8:`0x30D4`.
+   Then returns.
+4. If bit 8 is set:
+   - Calls byte PCR RMW helper `0xFF7F75B1` for B8:`0x30C8`, with clear mask `0xFC` and set value `3` (low two bits become 3; upper six bits preserved).
+   - Reads PCR B8:`0x000C`; tests bit 16.
+   - If bit 16 is set, reads PCR B8:`0x300C`; tests low five bits and branches if value <= 0x0F.
+   - If the subsequent conditions permit, and saved C133 low nibble is not 2, writes WORD `0xFFFF` to B8:`0x30D0` and B8:`0x30D4`.
+   - If conditions do not permit, calls `0xFF800D65` and clears those two WORD registers.
+5. The helper accesses B8:`0x30C8`, B8:`0x000C`, B8:`0x300C`, B8:`0x30D0`, and B8:`0x30D4`; it does not write B8:`0x0004`.
+
+### Meaning for C133 +0x1C and bit 8
+
+- **Confirmed:** C133 `+0x1C` low nibble selects a branch in the secondary configuration helper; value 2 suppresses the conditional `0xFFFF` writes to B8:30D0/30D4.
+- **Confirmed:** PCR bit 8 gates whether B8:30C8 and related B8:30xx setup is performed or the two WORD registers are cleared.
+- **Confirmed:** this helper reads bit 8 but does not set/clear it in the inspected code.
+- **Confirmed:** the helper does not write PCR B8:04; therefore it is not the missing bit-8 writer.
+- **Unknown:** semantic names for PCR B8:30C8, B8:30D0, B8:30D4, B8:000C, and B8:300C; meaning of `0xFF7F89DB` return value; whether the bit-8 state is hardware-generated or written elsewhere.
+
+### Additional read-only use of bit 8
+
+A separate callsite at `0xFF7FD735` calls `0xFF800D54` and branches based on the same PCR B8:04 bit 8. This confirms the helper is reused as a common bit-8 predicate, not a writer.
+
+### Evidence status
+
+- **Confirmed (static):** `0xFF802339` is a conditional side-configuration helper controlled by C133 `+0x1C & 0x0F` and PCR B8:04 bit 8.
+- **Confirmed (static):** it configures or clears PCR B8:30xx registers but does not modify PCR B8:04.
+- **Unknown:** the origin of bit 8 remains unresolved.

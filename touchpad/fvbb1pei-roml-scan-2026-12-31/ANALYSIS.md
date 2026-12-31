@@ -376,3 +376,32 @@ Thus the FSPH-described FV is byte-for-byte identical to the data stored at the 
 - **Confirmed (ROML/FSPH mapping):** ROML record 7 maps flash offset `0xA80000) to address `0xFFA80000); FSPH ImageBase `0xFFA80070) and ImageSize `0x5A000) describe precisely the matched subrange.
 - **Strongly established static interpretation:** the nested FV in the FSP-S container is the same FV image stored at the ROML record 7 source-flash location and described by that record's mapped address plus the FSPH offset.
 - **Still not established:** whether/how the platform copies, maps, or exposes this region at the declared runtime address during a particular boot; nor does byte identity alone prove which FSP dispatch mode is selected.
+
+
+## Follow-up: complete ROML record 7 layout and erased tail (2026-12-31)
+
+The original extracted BIOS image was checked over the entire ROML record 7 range.
+
+Source:
+`/home/u/code/x1504vap315-extracted/X1504VAP.315_extracted/00 -- ALL`
+
+ROML record 7 range:
+- Flash offset: `0xA80000`
+- Length: `0xB0000`
+- End (exclusive): `0xB30000`
+- Complete-range SHA-256: `19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de`
+
+Layout:
+- `[0xA80000, 0xA80070)`, length `0x70): outer FV header and the beginning of its first FFS/section wrapper. The first FFS/section geometry was independently decoded from the outer FSP-S FV extraction: outer FV header length `0x48); first FFS starts at `+0x48), GUID `3417F275-4CF1-42D8-A0C3-B3F60779DF4D`, type `0x0B), size `0x5A028); its first section is type `0x19`, size `0x0C`; the following section is type `0x17`, size `0x5A004), with payload at `+0x70).
+- `[0xA80070, 0xADA070)`, length `0x5A000): nested FV. SHA-256 `847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92`. This exactly matches the nested FV payload extracted from the outer FSP-S FV.
+- `[0xADA070, 0xB30000)`, length `0x55F90): every byte is `0xFF). Suffix SHA-256 `81b9a3da4211606f7836016ab737c47854f6525aa5b3c27a784082b6af172215`.
+
+The complete record contains two `_FVH` signatures, at record-relative offsets `0x28` and `0x98), corresponding to the outer FV header and nested FV header. The only `FSPH` signature found in this record is at relative offset `0x104), inside the nested FV's RAW FFS file.
+
+### Interpretation
+
+- **Confirmed:** ROML record 7's complete `0xB0000)-byte source-flash range contains the outer FSP-S FV/container, its first FFS wrapper, and the nested `0x5A000)-byte FV.
+- **Confirmed:** the nested FV is byte-identical to source-flash bytes at `0xA80070), exactly as declared by FSPH.ImageBase `0xFFA80070) under ROML record 7's Base/FlashOffset mapping.
+- **Confirmed:** the remaining `0x55F90) bytes after the nested FV are erased-value padding (`0xFF`) throughout; no additional payload was found there.
+- **Interpretation:** the `0xB0000) ROML extent is the outer FV/container allocation, not the size of the FSPH-described nested FV. The nested image occupies `0x5A000) bytes at offset `+0x70); the rest of the record is outer wrapper data and erased padding.
+- **Caution:** the `0xFF` tail is observed in the extracted BIOS image. This static image does not establish whether firmware later programs or uses that erased space.

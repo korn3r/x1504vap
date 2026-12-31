@@ -2518,3 +2518,37 @@ sudo rdmsr -p 0 -f 52:50 0x17
 ```
 
 The first command reports the currently exposed microcode revision. The second reads Platform ID bits 52:50 from IA32_PLATFORM_ID on logical CPU 0; compare its numeric result with 5, 6, or 7. These runtime readings are distinct from the static firmware payload evidence.
+## Linux runtime microcode observation (2026-12-31)
+
+User-reported runtime output:
+
+```text
+microcode : 0x6136
+Platform ID (MSR 0x17[52:50]): 7
+
+[    1.083493] microcode: Current revision: 0x00006136
+[    1.083495] microcode: Updated early from: 0x00006134
+```
+
+**Confirmed runtime observation:** Linux reports an early microcode update from revision `0x6134` to `0x6136`. The current revision is `0x6136`; the platform ID is `7`.
+
+**Cross-correlation:** the firmware's extracted Intel microcode payload is revision `0x6134`, contains an extended signature for CPUID `0x000B06A3`, and has platform flags `0xE0` (including Platform ID 7). The Linux log's reported pre-update revision exactly matches that payload revision.
+
+**Strongly consistent, but not proven:** the pre-Linux revision `0x6134` may have been installed by firmware using the identified FV_DATA payload. The Linux log establishes the before/after revisions but does not identify the component that installed `0x6134`; another earlier firmware stage or source cannot be excluded from this evidence alone.
+
+**Per-logical-CPU check remains unresolved:** the attempted sysfs read of `$cpu/microcode/version` produced no values, so it did not establish per-CPU revision uniformity. Use `/proc/cpuinfo` grouped by processor instead:
+
+```sh
+awk -F: '/^processor[[:space:]]*:/ {
+    if (seen) print ""
+    printf "CPU %s", $2
+    seen=1
+    next
+}
+/^microcode[[:space:]]*:/ {
+    printf "  microcode %s", $2
+}
+END { if (seen) print "" }' /proc/cpuinfo
+```
+
+Linux's `Current revision` log line is a kernel-reported current revision; it is not a per-CPU inventory. Preserve the distinction until the per-CPU output is available.

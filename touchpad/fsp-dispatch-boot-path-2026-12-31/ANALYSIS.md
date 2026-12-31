@@ -1949,3 +1949,50 @@ The repository's `FW_DUMP/objdump-archive/embedded-images/embedded-manifest.json
 **Observed:** no explicitly named SEC/BootBlock executable is present in the exported embedded-image records for these volumes.
 
 **Not established:** this does not prove that the firmware lacks SEC code. SEC/bootblock may reside in a raw bootblock region outside the parsed FVs, in an unrecognized/raw FFS section, or in a platform-specific container not represented as a named PE/TE image in this manifest. The raw BIOS region mapping remains necessary.
+
+
+## Correction and follow-up: Volume Top File entrypoint and FSP-T TempRamInit dispatch (2026-12-31)
+
+**Correction to the immediately preceding Volume Top File note:** its metadata ImageBase is `0xFFFFAC58`, not `0xFFFFAED8`. EntryPoint RVA is `0x280`; therefore the correct entry VA is `0xFFFFAED8`. The previous `0xFFFFB158` entry VA was incorrect. `0xFFFFB158` is an internal code address in the same image, not its TE entrypoint.
+
+Source:
+- `18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/14 Volume Top File/1 TE image section/body.bin`
+- TE SHA-256: `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/disassembly.asm`.
+- Disassembly blob SHA: `fcdf7b983e942c7862e7782c10e97379b62a0b29`.
+- Metadata: `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/metadata.json`.
+
+### Early entry code
+
+At the actual entry `0xFFFFAED8`, the code begins with `FNINIT`, `CLI`, port I/O, GDT loading, a far control transfer, and CR0/CR4/segment setup. The entry path reaches a protected-mode dispatcher through the `.text` and `_TEXT_PR` stubs. The stubs at `0xFFFFE0D8–0xFFFFE0F1` include POST-code writes (3 and 4), PIC masking, and branches to the FSP discovery path at `0xFFFFAF4A`.
+
+### FSP-T FV discovery and relocation candidate
+
+The code at `0xFFFFAF4A` reads:
+- `DWORD [0xFFFFE4E8] = 0xFFC80000` (initial FV search base).
+- `DWORD [0xFFFFE4EC] = 0x0034E000` (alternate-base delta).
+
+It reads PCI configuration dword through CF8/CFC using address `0x8000FDDC`, tests bit `0x10`, and, when set, tests candidate base `0xFFC80000 - 0x0034E000 = 0xFF932000` for `_FVH`. If the candidate lacks `_FVH`, it restores the original base. It then validates `_FVH`, parses the FV header/extended-header path, and checks for FSP_INFO_HEADER file GUID `912740BE-2284-4734-B971-84B027353F0C`.
+
+The FSP-T volume is present in the archive inventory:
+- FV file: `13 -- FV_FSP_T`, size `0x10000`, SHA-256 `1e6995ffd4d23059f9d174b281dd08715c6a3d8e03067cbe44528b90a515b551`.
+- Its FSP_INFO_HEADER raw-section body is inventoried at `13 -- FV_FSP_T.dump/0 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D/0 912740BE-2284-4734-B971-84B027353F0C/0 Raw section/body.bin`, size 152, SHA-256 `62bad084a45a4983bf8566c521d95c9e4479aff235ba4f4177744ea56846f2c0`.
+- The same FSP_INFO_HEADER GUID is also present in the FSP-M and FSP-S volume inventories; the base pointer and FV validation are therefore important to identify which instance this startup code scans.
+
+After matching the GUID, the code advances through the FFS body prefix (checks byte `0x19` at `[edi+3]`, then advances four bytes), and computes:
+`target = DWORD [edi+0x1C] + DWORD [edi+0x30]`.
+Under the FSP_INFO_HEADER layout, offset `0x1C` is ImageBase and offset `0x30` is TempRamInitEntryOffset. The code selects one of three prepared stack slots (`0xFFFFB038`, `0xFFFFB048`, or `0xFFFFB058`) and executes `jmp eax` at `0xFFFFB011`. Each stack slot begins with return address `0xFFFFB013`.
+
+**Confirmed (static):** the Volume Top File startup path searches an FV for FSP_INFO_HEADER and transfers control to the address formed from its ImageBase plus the field at offset `0x30` (TempRamInitEntryOffset). This is an FSP TempRamInit-style entry transfer, not a direct jump to any of the three PEI Core entrypoints previously inventoried.
+
+**Strong inference:** the initial FV search base `0xFFC80000` corresponds to the platform's `FV_FSP_T` instance. The FV_FSP_T volume and its FSP_INFO_HEADER GUID are independently present in the archive inventory. The alternate candidate `0xFF932000` is selected only if the PCI config bit gate and `_FVH` check both pass.
+
+### Return continuation after TempRamInit
+
+The prepared stack slots route a returning FSP entry to `0xFFFFB013`. That continuation accepts status `0` or `EFI_NOT_FOUND (0x8000000E)`; other status values enter a tight loop at `0xFFFFB031`. On accepted status it adjusts the stack and calls `0xFFFFB0B8`, which saves register state, calls `0xFFFFB9B8`, captures CPU information, and transfers to `0xFFFFB11E`; `0xFFFFB11E` calls `0xFFFFBB74`.
+
+**Unknown:** the exact contract of the arguments returned in ECX/EDX and the complete role of `0xFFFFBB74` have not yet been established. In particular, this follow-on path still needs to be traced to determine where FSP-M `FspMemoryInitEntryOffset` and/or the platform PEI Core handoff occurs.
+
+### Repository limitation
+
+The archive manifest records the 152-byte FSP-T FSP_INFO_HEADER body and its SHA-256, but the raw extracted `body.bin` is not present as a fetchable repository file. Therefore the exact FSP-T header values (ImageBase and TempRamInitEntryOffset) have not yet been independently decoded from the raw bytes in this GitHub-only pass.

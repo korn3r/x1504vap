@@ -1,3 +1,17 @@
+## Correction (2026-12-31): F118 key identity and collection membership
+
+The earlier statement that the primary image did not contain the queried F118 GUID as a literal data key was incorrect. Raw primary and backup bytes at `0xFFBCE550` and `0xFF880550` are identical:
+
+`54 7E 18 F1 5F 99 D9 49 AC EE C5 34 F4 5A 18 C7`
+
+GUID: `F1187E54-995F-49D9-ACEE-C534F45A18C7`.
+
+However, primary `0xFFB4C311` uses `0xFFB4885F`, which invokes PEI Services CreateHob (slot +0x34) with HOB type 4 and length 0x2C. This creates a GUID Extension HOB, not a C133 counted-record entry. The F118 GUID is not among the primary C133 collection's 33 descriptor keys or its B94C base key.
+
+Therefore the key is present in primary firmware as a GUID HOB identifier, but that does not prove it exists in the C133 collection searched by backup `0xFF7F50C8`. See `siinitprememfsp-c133-key-inventory-vs-backup-lookups-2026-12-31/ANALYSIS.md` for the full key comparison. Runtime C133 provider identity remains unknown.
+
+---
+
 # SiInitPreMemFsp backup: optional record lookup makes the attribute operand conditionally zero
 
 Date: 2026-12-31

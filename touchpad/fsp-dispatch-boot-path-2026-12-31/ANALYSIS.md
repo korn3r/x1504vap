@@ -702,3 +702,87 @@ Therefore, in this inspected E039988B implementation, the lazily derived `Number
 
 **Confirmed:** selector 6 writes only 0 or 1 to the output DWORD; successful lazy initialization copies it to context `+0x18).
 **Unknown:** which branch/Boolean value applies on the target, and whether the bootloader actually requests or executes the optional phase.
+
+
+## Follow-up: MultiPhase ExecutePhase enters an FSPD stack/IDTR context switch (2026-12-31)
+
+The call from the Action-1 path to `0xFFA80324` is not a direct call to a visible silicon-initialization routine. It enters a shared context-switch trampoline.
+
+### 1. Exact Action-1 path
+
+In the E039988B TE image:
+
+- `0xFFA805EB–0xFFA805F6`: Action 1 validates `PhaseIndex > FSPD+0x1C` and `PhaseIndex <= FSPD+0x18`.
+- `0xFFA805F8`: commits the accepted PhaseIndex to `FSPD+0x1C` (`PhasesExecuted`).
+- `0xFFA805FB`: calls `0xFFA80324`.
+- `0xFFA80324` is a one-byte short jump to `0xFFA80326), the common trampoline.
+
+Thus the phase index is committed before the context-switch operation. If the operation later fails or does not return through the expected path, this code has already advanced `PhasesExecuted`.
+
+### 2. Trampoline mechanics
+
+The common trampoline at `0xFFA80326–0xFFA80345`:
+
+1. Pushes EAX (the accepted PhaseIndex) and EFLAGS.
+2. Executes CLI.
+3. Saves general-purpose registers with PUSHA.
+4. Reserves eight bytes and saves the current IDTR with SIDT.
+5. Pushes the address of that saved IDTR descriptor and calls `0xFFA8050F`.
+6. Sets ESP to the pointer returned in EAX.
+7. Loads IDTR from the new stack pointer using LIDT.
+8. Restores the saved general-purpose registers and flags, then returns.
+
+The helper at `0xFFA8050F–0xFFA8051F` is a pointer exchange:
+
+- EDX = `*(DWORD *)0xFED00148` (FSPD).
+- ECX = the pointer argument supplied by the trampoline (the current stack address containing the saved IDTR descriptor).
+- EAX = old `FSPD+0x08`.
+- `FSPD+0x08 = ECX`.
+- Return EAX.
+
+Therefore the trampoline saves the current stack/IDTR frame pointer in FSPD `+0x08), switches ESP to the previously stored pointer, and loads the IDTR descriptor at that new location.
+
+This is a stack-and-IDTR context exchange, not an ordinary function call to a phase body. The continuation reached after the exchange is determined by the saved stack contents at the previous `FSPD+0x08` pointer.
+
+### 3. Same primitive exists in FspsWrapperPeim
+
+The PEIM `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm` contains the same pattern:
+
+- Trampoline at `0x3D6–0x3F5): PUSH EAX, PUSHF, CLI, PUSHA, SIDT, pass current stack pointer to helper, switch ESP to returned EAX, LIDT, restore registers/flags, RET.
+- Helper at `0xA28–0xA38): reads FSPD from `0xFED00148), loads old `FSPD+0x08), stores the supplied pointer to `FSPD+0x08), and returns the old pointer.
+
+This is independent corroboration that `FSPD+0x08` is used as the saved context pointer by the common FSP/PEI transition mechanism, rather than being a normal FSP API parameter field.
+
+The same swap helper pattern is also present in `FW_DUMP/FSP/FspInit.text.asm` at .text offset `0xE29–0xE35`, and in the archived E039988B TE at `0xFFA8050F–0xFFA8051F`.
+
+### 4. What is and is not established about the alternate context
+
+**Confirmed:**
+- The current stack pointer passed to the helper points at an IDTR descriptor saved by SIDT.
+- The old value of FSPD `+0x08` becomes ESP.
+- The first bytes at that old pointer are consumed by LIDT as an IDTR descriptor.
+- The old pointer is then used as the active stack, because PUSHA/PUSHF state is restored from it and RET continues from its saved return address.
+- The same mechanism is used by FspsWrapperPeim.
+
+**Strongly inferred:** FSPD `+0x08` is a saved execution-context/stack pointer whose pointed-to frame begins with an IDTR descriptor and includes a resumable register/return frame. It behaves like a cooperative context switch between two saved execution contexts.
+
+**Unknown:**
+- Which code originally constructs the alternate saved frame consumed by the first MultiPhase Action-1 call.
+- The exact continuation/phase body reached after the switch.
+- Whether that continuation executes a single silicon phase, dispatches an interrupt-like callback, or performs another platform-specific transition.
+- Whether the alternate context pointer is installed before FspSiliconInit, by FspInit, or by another platform component. Do not equate the earlier reads of `FSPD+0x08` as a pointer to a structure with a complete semantic identification of that structure.
+
+### 5. Intel EAS cross-check
+
+Intel FSP EAS v2.3 describes the external contract: Action 1 executes the requested one-based phase; the bootloader calls it once per reported phase and may run board-specific work between phases. The specification does not prescribe this internal stack/IDTR exchange mechanism. The ASUS FSP implementation's context-switch trampoline is therefore an implementation detail, not something inferred from the EAS.
+
+Relevant EAS sections 8.10.3–8.10.5, pages 49–51:
+https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf
+
+### Updated evidence classification
+
+- **Confirmed:** Action 1 stores the accepted phase index in FSPD `+0x1C` before entering the trampoline.
+- **Confirmed:** the trampoline exchanges the current stack/IDTR frame pointer with FSPD `+0x08` and restores execution from the previously saved frame.
+- **Confirmed:** the same primitive exists in FspsWrapperPeim and FspInit.
+- **Strongly inferred:** FSPD `+0x08` represents a saved execution context/stack frame pointer.
+- **Unknown:** the producer and exact contents of the alternate context, the actual phase continuation, and whether the target runtime invokes Action 1.

@@ -1057,3 +1057,74 @@ References:
 - PI Specification 1.8A, §I-9.4.1 (x86 PEI Services Table Retrieval): https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf
 - PI Specification 1.8A, §I-8.4.1 (`GetHobList()`): https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf
 - FspInit disassembly: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0xE34–0xE5E`, `.text+0xE5F–0xE7F`, `.text+0xE80–0xEB9`, `.text+0xF1E–0xF41`, and `.text+0x3FDA–0x3FDF`.
+
+
+## Follow-up: FspInit CoreStack swap callsites (2026-12-31)
+
+The complete FspInit disassembly confirms that the pointer-exchange helper at `.text+0xE23` is used directly by multiple save/switch/restore wrappers. This is separate from the HOB lookup helper at `.text+0xE34`.
+
+### 1. Eight paired wrapper bodies
+
+The disassembly contains eight repeated wrapper-shaped bodies beginning at:
+
+`0x220, 0x25F, 0x29E, 0x2E3, 0x328, 0x367, 0x3A9, 0x3E5`.
+
+Each body has the same structure:
+
+1. Save EFLAGS, disable interrupts, save general registers with PUSHA.
+2. Reserve eight bytes and save the current IDTR with SIDT.
+3. Pass the current ESP to `.text+0xE23`.
+4. Replace ESP with the old pointer returned in EAX and load the corresponding IDTR with LIDT.
+5. Obtain the FSPD pointer through `.text+0xFD4` (which reads `0xFED00148`), then load the API dispatch object from `[FSPD+0x64]`.
+6. Call the dispatch object's function pointer at `[object+0x04]`, with per-wrapper arguments loaded from fields at offsets +0x00 through +0x20.
+7. After the API method returns, disable interrupts, pass the current ESP to `.text+0xE23` again, switch ESP to the returned pointer, restore IDTR, registers and flags, and RET.
+
+Direct callsite pairs to `.text+0xE23`:
+
+| Wrapper start | Enter/switch call | Return/switch-back call |
+|---:|---:|---:|
+| `0x220` | `0x22B` | `0x24E` |
+| `0x25F` | `0x26A` | `0x28D` |
+| `0x29E` | `0x2A9` | `0x2D2` |
+| `0x2E3` | `0x2EE` | `0x317` |
+| `0x328` | `0x333` | `0x356` |
+| `0x367` | `0x372` | `0x398` |
+| `0x3A9` | `0x3B4` | `0x3D4` |
+| `0x3E5` | `0x3F0` | `0x416` |
+
+The per-wrapper dispatch argument layouts differ, but the paired context-switch skeleton is consistent across all eight bodies.
+
+### 2. Additional standalone trampoline at .text+0x566
+
+A ninth use is present at `.text+0x566–0x585`:
+
+- Pushes EAX and EFLAGS, disables interrupts, saves all general registers.
+- Saves IDTR to the current stack and passes ESP to `.text+0xE23`.
+- Switches ESP to the old `FSPD+0x08` pointer and loads the associated IDTR.
+- Restores registers/flags, discards the saved EAX, and returns.
+
+This has the same core context-switch pattern but does not itself call the `[FSPD+0x64]` API dispatch object in the displayed body.
+
+### 3. Correct separation from the HOB-list path
+
+The `.text+0xE34–0xE5E` routine is not a context-switch interface. It uses the standard x86 PEI Services pointer located at `IDTR.BaseAddress-4`, invokes PEI Services vtable slot `+0x30` (`GetHobList`), and returns the HOB-list pointer. The caller at `.text+0xE80–0xEB9` walks GUID Extension HOBs.
+
+Thus:
+- `.text+0xE23` is the FSPD +0x08 pointer-exchange primitive.
+- The eight paired wrappers and the trampoline at `.text+0x566` are concrete FspInit callsites that use that primitive to switch saved execution contexts.
+- `.text+0xE34` / `.text+0xE80` are a separate PEI HOB-list lookup path.
+
+### Evidence classification
+
+**Confirmed from static disassembly:**
+- There are 17 direct calls to `.text+0xE23`: 16 across eight paired wrappers and one in the standalone trampoline at `.text+0x572`.
+- Each paired wrapper performs a save-IDTR / switch-ESP / LIDT sequence both before and after an indirect API-dispatch call.
+- The eight wrappers load the dispatch object from `[FSPD+0x64]` after switching to the old context.
+- The `.text+0x566` trampoline performs a context switch without the API dispatch sequence in its own body.
+- The HOB-list retrieval at `.text+0xE34` is independent of the FSPD +0x08 exchange.
+
+**Inferred:** the eight wrappers implement FspInit's API entry/return transition between the caller context and the FSP context represented by FSPD +0x08.
+
+**Unknown:** the semantic names of all eight dispatch slots and their per-wrapper API identities; which wrappers are reached on a particular boot; whether the standalone `.text+0x566` trampoline is used for a particular callback path.
+
+Source: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x220–0x426`, `.text+0x566–0x585`, `.text+0xE23–0xEB9`, and `.text+0xFD4–0xFD9`.

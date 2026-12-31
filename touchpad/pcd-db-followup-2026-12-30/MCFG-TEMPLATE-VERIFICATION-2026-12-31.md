@@ -64,3 +64,50 @@ The raw template therefore provides the untouched fields for both entries: alloc
 - Whether the second allocation is enabled on any other configuration or boot.
 - Whether the modified MCFG buffer is successfully installed/updated in the ACPI configuration tables.
 - Whether another processing step modifies the template's Segment Group or bus-range fields after this branch.
+
+
+## GUID HOB lookup behind the optional allocation flag — 2026-12-31
+
+### Disassembly source
+
+- PE32+ image SHA-256: `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`.
+- GitHub disassembly path: `FW_DUMP/objdump-archive/embedded-images/objects/21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde/disassembly.asm`.
+- Retrieved Git blob SHA: `962e29eb58cea1e73d26847a1a16694b6f710878`.
+
+### HOB-list resolver
+
+At RVA `0xAE68`, the function calls `0xADFC` to obtain a base pointer, then walks variable-length records:
+
+- Reads record Type at `+0x00).
+- Reads record Length at `+0x02) and advances by that length.
+- For Type `4` (`EFI_HOB_TYPE_GUID_EXTENSION`), compares the 16-byte GUID at `+0x08) and `+0x10) with the caller-supplied GUID.
+- Stops at Type `0xFFFF`; returns null if no matching GUID HOB is found.
+- Returns the address of the matching GUID HOB on a match.
+
+This record layout and traversal identify the searched list as an EFI HOB list, rather than a generic protocol-record list.
+
+At `0xADFC`, the HOB-list pointer is obtained from the context object cached at global `0xC4A8`: the code reads a count at context offset `+0x68` and a pointer to 24-byte GUID/pointer entries at `+0x70). It searches those entries using a separate built-in GUID and caches the selected pointer at global `0xC4D0`. The identity of that context interface and its provider is not yet established.
+
+### Target GUID and flag
+
+- Caller at `0x9943–0x9955` passes the address of GUID data at RVA `0xBC80` to `0xAE68`, then stores the returned HOB pointer in global `0xD228`.
+- Raw GUID bytes at image offset/RVA `0xBC80`: `22 e3 77 44 89 24 e5 df a1 cf 31 21 da 3a 04 b6`.
+- Decoded GUID: `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- MCFG branch at `0x16D7–0x16DE` loads the pointer from `0xD228` and tests `BYTE PTR [RAX+0x18]` with mask `0x02`.
+- Since a GUID HOB's 16-byte GUID follows its 8-byte generic header, `HOB+0x18` is the first payload byte. Thus the optional second MCFG allocation is controlled by bit 1 of the first payload byte of GUID HOB `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+
+A second call at `0x9A12–0x9A19` searches another GUID HOB at RVA `0xBBE0`; when found, the caller reads payload bytes `+0x19`, `+0x1A`, `+0x1B`, and `+0x1C`. This is consistent with the same HOB lookup helper, but the second HOB's semantics are not yet identified.
+
+### Evidence assessment
+
+**Confirmed**
+- `0xAE68` performs a GUID Extension HOB lookup in an EFI HOB list.
+- `0xD228` receives the returned pointer for GUID `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- The optional MCFG allocation decision tests bit 1 of the first payload byte of that HOB.
+- The second allocation is included only when this bit is set; otherwise MCFG Length is reduced by 16 bytes.
+
+**Unknown**
+- The symbolic name and intended semantics of GUID `22E37744-8924-DFE5-A1CF-3121DA3A04B6`.
+- Which PEIM or DXE component creates this GUID HOB, and what value it places in the first payload byte.
+- Whether the HOB exists and the bit is set on a particular boot.
+- The identity/provider of the context interface used by `0xADFC` to retrieve the HOB-list pointer.

@@ -2622,3 +2622,18 @@ User-provided exact-byte scan compared the `FV_FSP_M/body.bin` with the extracte
 Together with the `FSPH` header, matching `CfgRegionSize=0xB40`, `ADLUPD_M` signature, and byte-identical primary/backup raw-section payloads, this is a strong exact-content confirmation that the D5B86AEA raw section is the FSP-M CfgRegion. The `0x78` mapping is observed for this extracted FV body; the precise structural composition of that omitted prefix should not be named without checking the FFS/section layout.
 
 Primary and backup headers have different ImageBase values but identical ImageSize/CfgRegionOffset/CfgRegionSize. The same raw UPD payload is present in both copies.
+
+
+### Primary/backup FV-body comparison (2026-12-31)
+
+User-provided output compared the complete primary and backup FV_FSP_M `body.bin` files and searched for the exact D5B86AEA raw-section payload.
+
+- Both FV bodies are `0xBCF88` bytes.
+- Primary body SHA-256: `2f651b74d1a9ed07d82f047e35bca8d40745a2617227a37e8bba49ade492040b`.
+- Backup body SHA-256: `16c83138a57d8a1eab628ca2635fd5097685cf4cb2fe85905c71642e7b81361f`.
+- In each body, the exact `0xB40`-byte D5B86AEA payload (SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`) occurs exactly once, at offset `0xACF8C`.
+- `CfgRegionOffset 0xAD004 - 0xACF8C = 0x78` in both copies.
+- The first `0x78` bytes are not identical: `cmp -n 0x78` reports the first difference at decimal byte 58 (`0x3A`). The displayed dumps show the FSPH ImageBase field differs: primary `0xFFB30000`, backup `0xFF7E2000`. The FSPH signature begins at body offset `0x1C`; its ImageBase field is at header offset `+0x1C`, hence body offset `0x38` through `0x3B`. The first observed difference at `0x3A` is inside that field.
+- The first `0x78)-byte prefix SHA-256 values differ: primary `ccf77caa93ea9cc4bde7c8a617bf4323d75c9baee8470502b2f7e5fc2e6677b2`; backup `6b9de13e5b6aa99587902bf753d74e26267fd4296b7b8b30dcd2e8a8666b7da4`.
+
+**Interpretation:** the fixed `0x78) displacement is independently reproduced in the backup FV, while the two FSPH headers carry different load ImageBase values. This supports a stable layout relationship rather than a primary-only accidental offset. It does not yet identify the complete structural meaning of the `0x78) displacement. In particular, do not call it a generic file prefix or claim the exact FFS/section composition until the file and section headers spanning offsets `0x00–0x78` are parsed. The `FSPE` signature is visible at body offset `0x74`, but its header interpretation has not yet been validated here.

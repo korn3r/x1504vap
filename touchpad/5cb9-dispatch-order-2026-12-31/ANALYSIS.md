@@ -95,6 +95,73 @@ slot `+0x08`. The caller passes the interface pointer as a This-style first
 argument. This ABI matches the CpuMpPei custom table, not the known FspInit
 PI-PCD forwarding adapter.
 
+## Target PEI Core binary audit (2026-12-31)
+
+### FV_FSP_M PeiCore
+
+The exact PEI Core image already archived for the FSP-M volume was inspected:
+
+- Source: `12 -- FV_FSP_M.dump/.../2 PeiCore/0 TE image section/body.bin`
+- TE SHA-256:
+  `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`
+- Image base: `0xFFB30B7C`
+- PEI Services table: `0xFFB3620C`
+- Public service pointers:
+  - InstallPpi: `0xFFB33FE7`
+  - ReInstallPpi: `0xFFB33FF8`
+  - LocatePpi: `0xFFB34060`
+  - NotifyPpi: `0xFFB341ED`
+- Disassembly:
+  `FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/disassembly.asm`
+
+### InstallPpi: append semantics confirmed in this binary
+
+Public wrapper `0xFFB33FE7` calls internal installer `0xFFB33F48`.
+
+At `0xFFB33F9A–0xFFB33FA4`, the installer:
+
+1. Loads the PPI descriptor pointer array from the PEI Core database.
+2. Stores the new descriptor pointer at `array[CurrentCount]`.
+3. Increments the local index and database `CurrentCount`.
+
+The descriptor is retained by pointer; it is not copied into a replacement slot selected by GUID. The routine iterates the supplied descriptor list in 12-byte increments and processes each PPI descriptor. It does not search for an existing same-GUID descriptor before appending.
+
+**Confirmed for this image:** a normal InstallPpi of a second descriptor with the same GUID creates a later database entry; it does not replace the first same-GUID entry.
+
+### LocatePpi: ordered-instance semantics confirmed in this binary
+
+Public service `0xFFB34060`:
+
+- Initializes scan index `ESI=0`.
+- Loads descriptor pointer array and its current count.
+- Iterates from index 0 upward (`0xFFB34082–0xFFB340BF`).
+- Compares all four DWORDs of requested GUID with the descriptor GUID.
+- On a GUID match, returns immediately if requested Instance (`EBX`) is zero; otherwise decrements Instance and continues.
+- On match, returns descriptor pointer and its `Ppi` field at descriptor offset `+8`.
+
+Therefore, for this PEI Core image, Instance 0 is exactly the first matching descriptor in database insertion order. This is not merely an EDK II analogy: the loop and append behavior are directly visible in the target firmware binary.
+
+### ReInstallPpi
+
+Public wrapper `0xFFB33FF8` calls internal routine `0xFFB340E6`. The latter searches the existing descriptor array for the old descriptor pointer and writes the new descriptor pointer into the same array index before processing notifications. This is consistent with in-place replacement rather than appending a new same-GUID instance.
+
+### Important core-selection limitation
+
+The extracted firmware also contains a distinct FV_BB1 PeiCore image:
+
+- SHA-256:
+  `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea`
+- FV_BB1 current/backup source paths identify the same body.
+- This is not byte-identical to the FV_FSP_M PeiCore above.
+
+Intel FSP External Architecture Specification describes FSP dispatch mode in which SEC enters the PEI Core inside FSP-M; it also describes a flow where an existing BFV PEI Core encounters and skips the duplicate core in FSP-M. Which boot integration path the ASUS BIOS uses for the specific FSP-S dispatch chain must be established from its SEC/FSP wrapper path, not assumed from the presence of the FSP-M PeiCore file.
+
+Accordingly:
+
+- **Confirmed:** the FV_FSP_M PeiCore binary implements append-on-InstallPpi and ordered Instance lookup exactly as described above.
+- **Unknown:** whether this is the PEI Core instance that services the particular FSP-S 5CB9 consumers in the active boot path, or whether the distinct FV_BB1 core is active instead.
+- **Next check:** audit the FV_BB1 PeiCore's PPI service table and corresponding InstallPpi/LocatePpi implementations, then trace which core entrypoint the platform's SEC/FSP boot path invokes.
+
 ## PI semantics for duplicate GUIDs
 
 The PI specification explicitly permits multiple installed instances of the same

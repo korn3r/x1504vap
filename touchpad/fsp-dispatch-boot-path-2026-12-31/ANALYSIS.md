@@ -620,9 +620,9 @@ Source disassembly:
 - Relevant instructions:
   - `0x7CC`: load shared-context pointer from `0xFED00148).
   - `0x7D5`: test context byte `+0x15); if nonzero, branch to `0x8FE) and skip this initialization block.
-  - `0x7DF–0x7E6`: load interface pointer from context `+0x08), read `[interface+0x2C]), and store it at context `+0x68).
-  - `0x7E9–0x7F2`: reload context and interface pointer.
-  - `0x7F2): read candidate pointer `[interface+0x34]) into EDI.
+  - `0x7DF`: load the CoreStack/context pointer from FSPD `+0x08`.
+  - `0x7E3–0x7E6`: read saved EDX from `[CoreStack+0x2C]` and store it at FSPD `+0x68`.
+  - `0x7EF–0x7F2`: read saved EAX from `[CoreStack+0x34]` into EDI.
   - `0x7F5–0x7F7`: test candidate pointer.
   - If non-NULL, use it directly.
   - If NULL, `0x7F9–0x7FC` computes EDI = `[header+0x24] + [header+0x1C]), where header is the pointer loaded from `[interface+0x2C]) and saved at context `+0x68).

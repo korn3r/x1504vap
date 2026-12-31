@@ -2260,3 +2260,73 @@ The TE optional-header entrypoint is separately `ImageBase + 0x644 = 0xFFC80614`
 **Confirmed (static metadata):** backup TempRamInit target is `0xFF93246D`. Its relocated code body should be checked independently before claiming instruction-by-instruction equivalence; the primary code is the only one directly disassembled in this evidence.
 
 **Unknown:** whether the runtime PCI strap selects primary or backup on this machine, and whether both variants have byte-identical code after relocation normalization.
+## Primary/backup FSP-T relocation-normalized equivalence (2026-12-31)
+
+### Tracked artifacts and section hashes
+
+Primary TE SHA-256: `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`, ImageBase `0xFFC7FFD0`.
+Backup TE SHA-256: `80d1d2f3eae408a026103f3496f7dca90e96e8dcd32556d743855814356fe459`, ImageBase `0xFF931FD0`.
+ImageBase delta (primary minus backup): `0x0034E000`.
+
+Tracked section extraction log: `FW_DUMP/fv-fsp-t-analysis/logs/te-section-extraction.txt`.
+
+| Section | Primary SHA-256 | Backup SHA-256 | Size |
+|---|---|---|---:|
+| `.text` | `8e8c95c4e61d0ed2608bb581c21f8e19ae9cc069cd5828a391fd9454b9b72a46` | `1acadde3f4ca394cc661f190938fb2fbfe5cc869faf28b8c25970d1259337c72` | `0x6560` |
+| `.data` | `be1e9ab402de4f72d3abc849b05c0d7e4ce171c612b3a35f1ff41943038513b9` | `093c19a424d309d00e902b710da3899d4c201eece5b950edb3eec3837da7c1a9` | `0xBA0` |
+| `.reloc` | `90b6766f537ad01e50eab0e5c78c2f1f5b58deb26e963a55844120fa05bf3c85` | same | `0x1C0` raw |
+
+The exported section files are tracked under `FW_DUMP/fv-fsp-t-analysis/sections/{primary,backup}/`.
+
+### Relocation normalization method and result
+
+Parsed the identical `.reloc` section as PE/COFF base-relocation blocks. It contains 8 blocks (PageRVA `0x0000` through `0x7000`) and 175 non-ABSOLUTE entries, all type 3 (`IMAGE_REL_BASED_HIGHLOW`).
+
+Mapping relocation RVAs to the extracted sections yields:
+- 116 HIGHLOW targets in `.text`.
+- 59 HIGHLOW targets in `.data`.
+- 0 targets outside those two sections.
+
+For each target DWORD, primary value minus backup value equals exactly `0x0034E000`. Subtracting that delta from each primary target DWORD normalizes it to the backup base. After this normalization:
+- `.text`: 0 differing bytes across all `0x6560` bytes.
+- `.data`: 0 differing bytes across all `0xBA0` bytes.
+- `.reloc`: byte-identical (same SHA-256).
+
+Thus every raw section difference is accounted for by the expected image-base relocations; no unexplained code or data differences remain in the three extracted sections.
+
+### TempRamInit code comparison
+
+Primary disassembly object: `FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm`.
+Backup disassembly object: `FW_DUMP/objdump-archive/objects/80d1d2f3eae408a026103f3496f7dca90e96e8dcd32556d743855814356fe459/disassembly.asm`.
+
+Primary TempRamInit target `0xFFC8046D`:
+
+```asm
+ffc8046d: eb 09       jmp 0xffc80478
+ffc80478: 9b db e3    finit
+ffc8047b: d9 2d 70 04 c8 ff   fldcw WORD PTR ds:0xffc80470
+ffc80481: 0f 6e d3    movd mm2,ebx
+ffc80484: b8 01 00 00 00   mov eax,1
+ffc80489: 0f a2       cpuid
+```
+
+Backup TempRamInit target `0xFF93246D`:
+
+```asm
+ff93246d: eb 09       jmp 0xff932478
+ff932478: 9b db e3    finit
+ff93247b: d9 2d 70 24 93 ff   fldcw WORD PTR ds:0xff932470
+ff932481: 0f 6e d3    movd mm2,ebx
+ff932484: b8 01 00 00 00   mov eax,1
+ff932489: 0f a2       cpuid
+```
+
+The instruction streams match after applying the `0x0034E000` address delta.
+
+**Confirmed (static):** primary and backup FSP-T TE images are relocation-normalized byte-identical across `.text`, `.data`, and `.reloc`. All 175 base relocations are HIGHLOW; all 175 account for the differences. No non-relocation code/data delta was found.
+
+**Confirmed (static):** both FSP headers' TempRamInit entry offsets point to the same code at their respective bases (`0xFFC8046D` / `0xFF93246D`), with matching initial instructions and address-relocated references.
+
+**Conclusion:** the backup FSP-T is not a separate algorithm/code variant in the examined TE image. It is the same payload relocated by `0x0034E000`.
+
+**Unknown:** which FV the VTF actually selects on a given boot; relocation-normalized equivalence does not establish runtime selection or execution.

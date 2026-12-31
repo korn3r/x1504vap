@@ -2463,3 +2463,58 @@ The user's recorded CPU identification (family 6, model 186, stepping 3) corresp
 - **Not yet confirmed:** whether the payload contains an update matching CPUID `0x000B06A3`, its revision/date, or its checksum validity.
 
 Next local verification: search the complete primary and backup FV_DATA volume bodies for the exact `0x36C00` microcode payload, verify the expected SHA-256, then parse every Intel microcode header and checksum. Do not equate the UPD region base with the extracted section-body offset until the byte search confirms it.
+## Exact microcode payload placement and CPU-signature match (2026-12-31)
+
+### Exact payload-to-UPD mapping
+
+User-run verification against the complete extracted FV_DATA volume bodies established exact byte placement:
+
+| Volume | Volume SHA-256 | Volume size | Exact payload offset | UPD region base |
+|---|---|---:|---:|---:|
+| Primary FV_DATA | `50aef0f97547ac47691e22f74b63af21da6e83a8652aae465b602a102563d91a` | `0xF0000` | `0x1000` | `0xFFE91000` |
+| Backup FV_DATA | `d1a2722bfca3c0fc10ddf53e31e7deb36f472f5f5754547c5c8311943360a366` | `0x100000` | `0x1000` | `0xFFD91000` |
+
+The extracted microcode payload is byte-identical in both volumes, SHA-256 `68cc5565b794befa115da4064a2e995a048a56899d1766b450cd35f43c6c7eca`, size `0x36C00`. Exact search finds it at offset `0x1000` in each complete FV_DATA volume. Adding each ROML-mapped FV base gives exactly the corresponding FSP-T UPD `MicrocodeRegionBase`.
+
+**Confirmed:** both FSP-T UPD microcode region bases point to the first byte of the extracted Intel microcode payload, not merely somewhere within the FV_DATA volumes.
+
+### Intel microcode header
+
+The payload contains one update at offset `0x0`:
+
+| Header field | Value |
+|---|---:|
+| Header version | `1` |
+| Update revision | `0x00006134` |
+| Date DWORD | `0x10082025` = 2025-10-08 (MMDDYYYY) |
+| Primary processor signature | `0x000B06A2` |
+| Platform flags | `0x000000E0` |
+| Loader revision | `1` |
+| Data size | `224152` (`0x36B98`) |
+| Total size | `224256` (`0x36C00`) |
+| Whole-update DWORD checksum | valid (sum modulo 2^32 is zero) |
+
+The header's primary processor signature is `0xB06A2`, not the user's recorded CPU signature `0xB06A3`. However, the update includes an extended-signature table with entries:
+
+- `0x000B06A2`, platform flags `0xE0`.
+- `0x000B06A3`, platform flags `0xE0`.
+- `0x000B06A8`, platform flags `0xE0`.
+
+Thus the update explicitly covers CPUID signature `0x000B06A3` through its extended-signature table. The user-run parser reported a valid whole-update checksum; it did not separately report validation of the extended-table checksum adjustment, so that sub-check remains open.
+
+### Platform ID condition
+
+Microcode platform flags `0xE0` have bits 5, 6, and 7 set. The FSP-T scanner obtains Platform ID from MSR `0x17` and tests the corresponding bit in the update's platform-flags field. Therefore CPUID signature match alone is insufficient: runtime Platform ID must be 5, 6, or 7 for this update.
+
+**Confirmed:** the payload has a matching extended signature for CPUID `0xB06A3`, revision `0x6134`, date 2025-10-08, and a valid overall update checksum.
+
+**Unknown:** the CPU's actual Platform ID and whether it is one of 5/6/7; whether the running firmware actually loads this update; and whether the current microcode revision is older than `0x6134`.
+
+Suggested runtime evidence on Linux:
+
+```sh
+grep -m1 -i '^microcode' /proc/cpuinfo
+sudo rdmsr -p 0 -f 52:50 0x17
+```
+
+The first command reports the currently exposed microcode revision. The second reads Platform ID bits 52:50 from IA32_PLATFORM_ID on logical CPU 0; compare its numeric result with 5, 6, or 7. These runtime readings are distinct from the static firmware payload evidence.

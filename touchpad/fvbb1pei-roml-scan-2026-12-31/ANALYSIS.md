@@ -405,3 +405,24 @@ The complete record contains two `_FVH` signatures, at record-relative offsets `
 - **Confirmed:** the remaining `0x55F90) bytes after the nested FV are erased-value padding (`0xFF`) throughout; no additional payload was found there.
 - **Interpretation:** the `0xB0000) ROML extent is the outer FV/container allocation, not the size of the FSPH-described nested FV. The nested image occupies `0x5A000) bytes at offset `+0x70); the rest of the record is outer wrapper data and erased padding.
 - **Caution:** the `0xFF` tail is observed in the extracted BIOS image. This static image does not establish whether firmware later programs or uses that erased space.
+
+
+## Final byte-identity check: complete ROML record 7 equals extracted FV_FSP_S (2026-12-31)
+
+A direct full-range comparison was performed between:
+- Original BIOS image range `[0xA80000, 0xB30000)` from `/home/u/code/x1504vap315-extracted/X1504VAP.315_extracted/00 -- ALL`.
+- Extracted outer FV file `/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin`.
+
+Results:
+- BIOS range size: `0xB0000`.
+- Extracted outer FV size: `0xB0000`.
+- BIOS range SHA-256: `19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de`.
+- Extracted outer FV SHA-256: `19d288153b4fba431b6b90b0c5b127b843cb31d92492d0335eb6aa0ab737d1de`.
+- Byte comparison: `source == outer` -> `True`.
+
+### Evidence conclusion
+
+- **Confirmed (exact full-range byte identity):** the complete ROML record 7 flash range `[0xA80000, 0xB30000)) is byte-for-byte identical to the extracted `FV_FSP_S.dump/body.bin` outer FV.
+- Combined with the prior exact nested-FV comparison, this confirms both the outer FV's source-flash placement and the nested FV's `+0x70) location within it.
+- The ROML record 7 mapping, outer FSP-S FV extraction, nested FV extraction, and FSPH-declared nested image geometry are mutually consistent at the byte level.
+- This remains static image evidence; it does not by itself prove runtime mapping, FSP dispatch mode selection, or execution of any PEIM.

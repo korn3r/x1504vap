@@ -144,3 +144,43 @@ The first six installed methods are directly identified by their instructions:
 Further methods at +0x34..+0x4C implement byte/word/dword reads and writes through a pointer (ordinary memory access). This confirms that the C56C record payload begins with a low-level I/O and memory-access function table. The precise symbolic PPI name is still unknown.
 
 The `+0x74` method is only the memmove callback used to copy this table into the consumer's context interface. It is not itself one of the high-level hardware-access operations.
+
+
+## 6. Source-record offsets versus copied interface offsets
+
+The copy in 0xFF8085EC uses source=`record+0x1C`, destination=`context+0x14784`, length=`0xB8`. Therefore destination interface offset `n` contains the function pointer originally stored at record offset `n+0x1C`. Do not use record offsets as though they were destination interface offsets.
+
+| Context interface offset | Source record offset | Target | Operation |
+|---:|---:|---:|---|
+| +0x00 | +0x1C | 0xFF7F9502 | IN8 |
+| +0x04 | +0x20 | 0xFF7F9514 | IN16 |
+| +0x08 | +0x24 | 0xFF7F952C | IN32 |
+| +0x0C | +0x28 | 0xFF7F9509 | OUT8 |
+| +0x10 | +0x2C | 0xFF7F951F | OUT16 |
+| +0x14 | +0x30 | 0xFF7F9533 | OUT32 |
+| +0x18 | +0x34 | 0xFF7F94C6 | memory read8 |
+| +0x1C | +0x38 | 0xFF7F94D8 | memory read16 |
+| +0x20 | +0x3C | 0xFF7F94F0 | memory read32 |
+| +0x24 | +0x40 | 0xFF7F94CD | memory write8 |
+| +0x28 | +0x44 | 0xFF7F94E3 | memory write16 |
+| +0x2C | +0x48 | 0xFF7F94F7 | memory write32 |
+| +0x48 | +0x64 | 0xFF7F470D | PCI configuration address builder |
+| +0x58 | +0x74 | 0xFF7F79F5 | overlap-safe memmove wrapper |
+
+This resolves the earlier ambiguous callsites through the copied interface:
+- `[context_interface+0x20]` is a 32-bit memory read (`mov eax,[arg1]; ret`), not a 16-bit I/O read. Calls passing 0xFE001020 and 0xFE001954 therefore read DWORDs from those memory addresses.
+- `[context_interface+0x48]` is the PCI configuration address builder, not the memory word-write helper.
+- `[context_interface+0x14]` writes a DWORD to an I/O port; `[context_interface+0x08]` reads a DWORD from an I/O port.
+
+## 7. PCI configuration read path using the copied table
+
+Function 0xFF7F470D (installed at context interface+0x48) builds the PCI Configuration Mechanism #1 address from four byte arguments. Its operations correspond to:
+
+`0x80000000 | (bus << 16) | (device << 11) | (function << 8) | register`.
+
+Function 0xFF835D71 uses the interface as follows:
+1. Calls `[interface+0x48]` with four caller-supplied fields to build the PCI configuration address.
+2. Writes the result to the port stored at context+0xF81C (`0x0CF8`) via `[interface+0x14]` (OUT32).
+3. Reads a DWORD from context+0xF81E (`0x0CFC`) via `[interface+0x08]` (IN32).
+
+This is a confirmed PCI Configuration Mechanism #1 read transaction. The port pair originates from the 26CF record initializer documented separately.

@@ -333,3 +333,46 @@ The nested FSPH ImageBase `0xFFA80070` equals record 7 Base + `0x70), and FSPH I
 - **Strongly inferred:** the nested FV is intended to be represented/mapped at the address described by FSPH.ImageBase, inside the ROML record 7 address range. The geometry is exact, but static data alone does not establish that the image is copied/mapped there at runtime.
 - **Unknown:** whether bytes at physical/runtime address `0xFFA80070` are identical to this nested FV on the target boot; why record 7's initial DWORD5 is `0x8A00`; whether this FSPH-described image is used by a particular FSP boot path; and whether its address is a load destination, preferred base, or another platform-specific convention.
 - **Important distinction:** `PcdFspsBaseAddress=0xFF732070` points to the nested-FV payload inside the outer FSP-S container. The FSPH embedded in that nested FV separately declares `ImageBase=0xFFA80070`. These are two different address spaces/roles and must not be conflated.
+
+
+## Follow-up: exact source-flash byte match for ROML record 7 / nested FV (2026-12-31)
+
+A local scan of the original extracted BIOS region files compared the nested FV bytes against the fixed source-flash range implied by ROML record 7.
+
+### Exact match
+
+Reference nested FV:
+- Source: `11 -- FV_FSP_S.dump/body.bin`, byte range `[0x70:0x5A070]).
+- Length: `0x5A000).
+- SHA-256: `847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92).
+
+Source-flash candidate:
+- Original BIOS region file: `/home/u/code/x1504vap315-extracted/X1504VAP.315_extracted/00 -- ALL`.
+- Also found in `/home/u/code/FW_DUMP/regions/original/00 -- ALL`.
+- At file offset `0xA80070), reading `0x5A000) bytes produced the exact same SHA-256 and byte sequence.
+- The scan reported two exact matches because the same extracted image is present in two local working trees; these are not evidence of two distinct firmware images.
+
+### Mapping consistency
+
+ROML record 7 specifies:
+- Mapped base: `0xFFA80000)
+- Flash offset: `0x00A80000)
+- Length: `0x000B0000)
+
+The nested FSPH specifies:
+- ImageBase: `0xFFA80070)
+- ImageSize: `0x0005A000)
+
+The exact source-flash match is at:
+- `0x00A80070 = ROML FlashOffset + 0x70)
+- Corresponding mapped address: `0xFFA80070 = ROML Base + 0x70)
+- Matched range: `[0x00A80070, 0x00ADA070)), length `0x5A000).
+
+Thus the FSPH-described FV is byte-for-byte identical to the data stored at the flash location selected by the ROML record mapping, and its declared ImageBase is exactly the corresponding mapped address.
+
+### Updated evidence classification
+
+- **Confirmed (exact byte comparison):** the nested FV payload extracted from the outer FSP-S container is byte-identical to the original BIOS bytes at flash offset `0xA80070), length `0x5A000).
+- **Confirmed (ROML/FSPH mapping):** ROML record 7 maps flash offset `0xA80000) to address `0xFFA80000); FSPH ImageBase `0xFFA80070) and ImageSize `0x5A000) describe precisely the matched subrange.
+- **Strongly established static interpretation:** the nested FV in the FSP-S container is the same FV image stored at the ROML record 7 source-flash location and described by that record's mapped address plus the FSPH offset.
+- **Still not established:** whether/how the platform copies, maps, or exposes this region at the declared runtime address during a particular boot; nor does byte identity alone prove which FSP dispatch mode is selected.

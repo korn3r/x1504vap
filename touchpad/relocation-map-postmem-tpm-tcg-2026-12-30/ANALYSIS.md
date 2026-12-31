@@ -2081,3 +2081,18 @@ It then accesses data in returned records and copies the first 0x4000 bytes from
 - Intel EDK II platform patch identifies gMrcSchemaListHobGuid as 3047C2AC-5E8E-4C55-A1CB-EAAD0A88861B, defines MAX_SCHEMA_LIST_LENGTH=10, and lists separate memory-schema GUIDs. See https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/
 - Coreboot's BDAT consumer explicitly says the schema-list HOB identifies other GUID HOBs whose payloads are copied as schemas, and treats those schema HOBs as supplied by FSP. See https://chromium.googlesource.com/chromiumos/third_party/coreboot/+/2793396cde591da4b1085c8a4b11a04cc24b7dd3/src/soc/intel/common/block/acpi/acpi_bdat.c
 - These public sources support the format and the likely FSP producer boundary, but do not prove which ASUS PEIM populates this HOB.
+
+### Identification of the two adjacent HOB GUIDs from the builder
+
+The two GUID Extension HOBs created immediately before the schema-list lookup in SiInitPreMemFsp can be cross-referenced against Intel's EDK II platform patch:
+- `CE3F6794-4883-492C-8DBA-2FC098447710` at VA 0xFFBCE4C0 is `gEfiMemorySchemaGuid`.
+- `6210D62F-418D-4999-A245-22100A5DEA44` at VA 0xFFBCE670 is `gSiMemoryPlatformDataGuid`.
+
+In SiInitPreMemFsp:
+- the CE3F... HOB is requested with total length 0xAC;
+- the 6210... HOB is requested with a size derived from a count/record calculation in the builder;
+- the schema-list HOB lookup/create follows these two operations.
+
+This gives a concrete candidate schema HOB (`gEfiMemorySchemaGuid`) already created by the same builder before it ensures the schema-list HOB exists. It does not prove that the schema-list GUID array includes CE3F..., because the list HOB is zero-initialized on creation and no write to its count/GUID array has yet been traced.
+
+Reference for the GUID symbol names: Intel EDK II Coffee Lake/Whiskey Lake platform patch, https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/

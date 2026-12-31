@@ -786,3 +786,69 @@ https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-Exter
 - **Confirmed:** the same primitive exists in FspsWrapperPeim and FspInit.
 - **Strongly inferred:** FSPD `+0x08` represents a saved execution context/stack frame pointer.
 - **Unknown:** the producer and exact contents of the alternate context, the actual phase continuation, and whether the target runtime invokes Action 1.
+
+
+## Follow-up: origin and semantic role of FSPD +0x08 (2026-12-31)
+
+A cross-check in the FSP-M image identifies the initialization path for the value later exchanged by the FSP-S stack/IDTR trampoline.
+
+### 1. FSP-M image and initializer
+
+Source image:
+- TE SHA256: `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`
+- FFS GUID: `C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C`
+- Extracted path: `21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/1 C5BC0719-4A23-4F6E-94DA-05FB6A0DFA9C/1 TE image section/body.bin`
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412/disassembly.asm`
+
+Initializer at TE VA `0xFF7E2804`:
+- EDI receives the new FSPD object pointer (ECX argument).
+- ESI receives the second argument (EDX).
+- It publishes EDI to `0xFED00148`, clears `0x198` bytes, writes `FSPD` at +0, byte +4 = 3, and stores ESI at `FSPD+0x08`.
+- It also writes PERF at +0x88 and DWORD 2 at +0x90.
+
+Call site at `0xFF7E2638–0xFF7E2645`:
+- EDX is loaded from `[EBP+0x18]`.
+- ECX is set to the address of a local buffer `[ESP+0x160]`.
+- A further argument `[EBP+0x1C]` is pushed.
+- The initializer is called at `0xFF7E2804`.
+
+The exact upstream meaning of the caller's `[EBP+0x18]` argument is not proven from this callsite alone. What is proven is that the FSP-M initializer seeds FSPD +0x08 from this supplied pointer before later context-switch operations use the field.
+
+### 2. Evidence that the field is a CoreStack/context pointer
+
+The same FSP-M image contains a relocation/migration routine at `0xFF7E26AF`:
+
+- `0xFF7E26CE`: loads ESI from `[FSPD+0x08]`.
+- `0xFF7E26D4–0xFF7E26D9`: computes a range based on that pointer minus the current stack value returned by helper `0xFF7E23C0), then adds `0x34`.
+- `0xFF7E26F3–0xFF7E26F8`: copies the computed range to a new location.
+- `0xFF7E2704–0xFF7E271F`: reads the current IDTR, adjusts its base for the relocated range, and reloads IDTR.
+- `0xFF7E2720–0xFF7E272B`: relocates the FSPD pointer itself from the old to the new address and republishes it at `0xFED00148`.
+
+This ties FSPD +0x08 to the stack/context memory region involved in FSP's stack migration, rather than to an ordinary PPI interface pointer.
+
+The FSP-S trampoline independently confirms the runtime use:
+- `0xFFA8050F–0xFFA8051F` swaps the current stack/IDTR frame pointer with FSPD +0x08.
+- The trampoline then loads the saved IDTR and restores the register/return frame from the alternate stack.
+
+Intel's FSP architecture overview describes the corresponding FSP Global Data `CoreStack` as the context stack used for SetJump/LongJump-like transitions between FSP's internal stack and the original API caller's stack. This is consistent with the ASUS binary behavior. Reference: Intel, *A Tour Beyond BIOS: Creating the Intel Firmware Support Package*, Global Data / FSP API Flow discussion:
+https://www.intel.com/content/dam/develop/external/us/en/documents/a-tour-beyond-bios-creating-the-intel-firmware-support-package-version-1-1-with-the-efi-developer-kit-ii-820238.pdf
+
+### 3. Interpretation and limits
+
+**Confirmed:**
+- FSP-M initializer `0xFF7E2804` writes its EDX argument to FSPD +0x08.
+- Its caller supplies that EDX argument from `[EBP+0x18]` at `0xFF7E2638`.
+- FSP-M relocation code uses FSPD +0x08 as the basis for stack/context relocation.
+- FSP-S later exchanges FSPD +0x08 with the current stack/IDTR frame pointer.
+
+**Strongly inferred:** FSPD +0x08 is the ASUS instance's CoreStack/context pointer (or pointer to the CoreStack context region), matching Intel's documented FSP Global Data `CoreStack` role.
+
+**Unknown:**
+- The exact semantic type and layout of the caller-supplied pointer at `[EBP+0x18]` before the initializer stores it.
+- Whether the ASUS +0x08 value is exactly the same C structure layout as the Intel reference implementation's `CoreStack`, or a platform-specific wrapper/region with equivalent purpose.
+- The exact MultiPhase phase continuation stored in the alternate context.
+- Runtime invocation of the MultiPhase Action-1 path remains unproven.
+
+### 4. Important correction to the preceding section
+
+The FspInit helper at .text offset `0xE80` is a section/GUID lookup routine: it iterates firmware-volume sections and compares the 16-byte GUID at section payload offset +8 against the requested GUID using helper `0xF1E`. Its use of the name/offset `+0x08` is unrelated to the FSPD field. Do not treat that section scan as the producer of FSPD +0x08.

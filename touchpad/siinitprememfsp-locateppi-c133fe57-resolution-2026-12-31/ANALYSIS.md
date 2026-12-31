@@ -71,3 +71,7 @@ The method dispatch at [arg3+0x74] is therefore a candidate method of the C133FE
 ## Next analysis
 
 Resolve the exact ESP restoration/cleanup behavior of 0xFF7F7A70, then prove whether the later [ESP+0x2C] load aliases the LocatePpi output slot. After that, trace the C133FE57 provider and the method at PPI interface offset +0x74.
+
+## Superseded conclusion — 2026-12-31 correction
+
+The earlier statement that the later arg3 passed to `0xFF8085EC` is the C133FE57 LocatePpi output is incorrect. The stack cleanup at `0xFF8087CD` advances ESP by `0x10` relative to the pre-argument baseline, placing the C133FE57 interface output at stable `[ESP+0x18]`. That interface is then searched by custom helper `0xFF7F63F2`. The later `0xFF8085EC` arguments are pointers to two counted-record entries returned by that helper: arg2 is key `26CF084C-C9DB-41BB-92C6-D197B8A1E4BF`; arg3 is key `C56C73D0-1CDB-4C0C-A957-EA62A9E6F50C`. See `touchpad/siinitprememfsp-argument3-record-pointer-correction-2026-12-31/ANALYSIS.md` for the corrected stack accounting and call chain.

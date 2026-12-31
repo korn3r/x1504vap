@@ -1834,3 +1834,26 @@ This strongly supports a static backup FSP-M base configuration in the guarded F
 Full evidence, paths, offsets, and remaining unknowns:
 `touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md`.
 
+
+
+## Follow-up: primary and backup FSP-M headers both advertise Dispatch Mode (2026-12-31)
+
+The user supplied complete 0x30-byte dumps for both FSP-M headers, with SHA-256 values:
+- Primary: `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`
+- Backup: `1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719`
+
+Both decode identically at the relevant fields:
+- SpecVersion (0x0A): `0x24` (FSP EAS v2.4).
+- HeaderRevision (0x0B): `0x06`.
+- ImageAttribute (0x20): `0x0003`.
+- ComponentAttribute (0x22): `0x2003`.
+- CfgRegionOffset (0x24): `0x000AD004`.
+- CfgRegionSize (0x28): `0x00000B40`.
+
+Only ImageBase differs in the first 0x30 bytes:
+- Primary: `0xFFB30000`.
+- Backup: `0xFF7E2000`.
+
+**Confirmed (static):** both primary and backup FSP-M headers advertise Dispatch Mode support: ImageAttribute bit 1 is set and HeaderRevision is 6 (>=4), with SpecVersion 2.4. This supersedes the earlier "ImageAttribute unknown" status in sections 1 and 5 above, and supersedes the earlier statement in the FSP-M PCD-chain report that the backup's version/revision pair was anomalous. The first 0x28-byte backup dump had a one-byte-shifted transcription; the complete 0x30-byte dumps establish the correct alignment.
+
+**Still unknown:** which PEI Core entrypoint SEC actually invokes, whether the boot uses the FSP-M Dispatch Mode flow or the alternate BFV-core flow, and whether the guarded FvBb1Pei PCD Set32 branch executes on a particular boot.

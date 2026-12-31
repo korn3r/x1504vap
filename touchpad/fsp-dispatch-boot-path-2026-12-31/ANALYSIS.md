@@ -2753,3 +2753,31 @@ One example in backup SiInitPreMemFsp is the generic-looking sequence at `0xFF7F
 
 **Audit boundary:** the six explicit `ECX=0x79` sites are confirmed. The 82 dynamic-index sites remain an open set; therefore the audit cannot yet claim that the four identified object hashes exhaust all possible microcode-trigger paths in the archive.
 
+
+
+### CpuMpPei GUID-HOB provider search: literal GUID scan (2026-12-31)
+
+The user searched both local archive trees for the EFI byte encoding of the GUID used by the CpuMpPei microcode-region HOB lookup:
+
+`D178F11D-8716-418E-A131-967D2AC42833`
+
+Search roots:
+- `/home/u/code/x1504vap/FW_DUMP/objdump-archive/objects`
+- `/home/u/code/x1504vap/FW_DUMP/objdump-archive/embedded-images/objects`
+
+The scan covered files with extensions `.bin`, `.asm`, `.efi`, `.te`, `.pe`, `.raw`, `.rom`, `.fd`, and `.txt`, searching for the 16-byte EFI GUID encoding:
+
+`1d f1 78 d1 16 87 8e 41 a1 31 96 7d 2a c4 28 33`
+
+**Observed:** zero matches across both archive object trees. This agrees with the earlier zero-hit scan of `x1504vap315-all-extract` and `FW_DUMP/UEFIExtract/FV`, and with the absence of relevant results in GitHub code search.
+
+**Interpretation:** among the scanned extracted and archived files, the GUID literal is currently found only in the CpuMpPei consumer image (PE32 SHA-256 `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`, `.data` RVA `0x66C0`). No separate static provider containing the same literal has been identified.
+
+**Important limitation:** this does not prove that the HOB is never produced. A provider could construct the GUID dynamically, copy it from a differently encoded structure, use a helper with a runtime-supplied GUID, or the HOB could be supplied by an earlier firmware component whose image is outside the scanned extracted objects. The negative scan also does not establish whether the GUID HOB is present at runtime.
+
+**Next discriminating step:** inspect likely PEI HOB producers and their call arguments rather than repeating literal searches. In particular, identify calls that create GUID-extension HOBs (PEI Services `CreateHob`, HOB type `0x0004`) and trace the 16-byte GUID copied into the HOB. For each candidate, record the caller, HOB data length, source pointer, and whether the GUID is constant, copied, or assembled at runtime. Do not label a candidate as the provider until its GUID/data flow matches the CpuMpPei consumer's expected descriptor layout.
+
+**Evidence classification:**
+- **Confirmed (consumer):** CpuMpPei searches the HOB list for GUID `D178F11D-8716-418E-A131-967D2AC42833` and uses fields at HOB offsets `+0x18/+0x1C` and `+0x20/+0x24` as its microcode-region descriptor.
+- **Observed (negative static search):** no matching literal was found in the two object-archive roots or the previously scanned extracted-volume trees.
+- **Unknown:** provider identity, GUID construction method, HOB payload semantics beyond the consumer's field use, runtime HOB presence, and whether CpuMpPei reaches the successful lookup path.

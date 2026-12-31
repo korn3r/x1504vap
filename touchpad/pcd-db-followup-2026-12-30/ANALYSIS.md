@@ -778,3 +778,38 @@ Evidence:
 - Confirmed: entrypoint argument forwarding; PEI Services slot `+0x74`; `RegisterForShadow` identity; comparison against `EFI_ALREADY_STARTED`; `jne` branch to the constructor on every other status.
 - Inferred: on normal dispatch with a valid FileHandle, the primary runtime PCD HOB constructor should be reached.
 - Unknown: actual RegisterForShadow status and CreateHob result on the target boot; whether shadowing causes another invocation and how duplicate-HOB behavior is handled.
+
+
+## DXE PCD setter/callback candidate filtering by architecture (2026-12-31)
+
+Revisited the complete saved generic indirect-call inventory `touchpad/dynamicex-pcd-indirect-calls-all.jsonl` (6,248 records, 544 disassemblies) after confirming the two DXE protocol table layouts in PcdDxe.
+
+### Relevant DXE x64 slots
+
+For the 18-entry PI `EFI_PCD_PROTOCOL` on x64:
+- `Set8Ex`: `+0x40`
+- `CallbackOnSet`: `+0x70`
+- `CancelCallback`: `+0x78`
+
+For native `PCD_PROTOCOL` on x64:
+- `Set8Ex`: `+0xA8`
+- `CallbackOnSet`: `+0xD8`
+- `CancelCallback`: `+0xE0`
+
+The inventory contains 103 calls at `+0x40`, 25 at `+0x70`, 7 at `+0x78`, and 2 at `+0xD8`; it contains no calls at `+0xA8` or `+0xE0`. None of the recorded contexts for these offsets contains literal target token `0x50000002` or target token-space GUID `D34D3234-38BA-428B-9ACD-84E830A80785`.
+
+### Architecture audit
+
+Fetched `metadata.json` for all distinct objects represented at offsets `+0x40`, `+0x70`, and `+0x78`:
+- `+0x40`: 31 unique object hashes; all 31 metadata records identify IA32 images (including PEI modules and TE images).
+- `+0x70`: 5 unique object hashes; all 5 are IA32 images.
+- `+0x78`: 7 unique object hashes; all 7 are IA32 images.
+- `+0xD8`: both records are from the main/backup copies of `SiInitPreMemFsp`, which metadata identifies as IA32.
+
+Therefore **none of these inventory hits is a confirmed x64 DXE caller** of the corresponding `EFI_PCD_PROTOCOL` or native `PCD_PROTOCOL` methods. In particular, the numerous IA32 `+0x40` calls must not be interpreted as x64 `EFI_PCD_PROTOCOL.Set8Ex`; IA32 interfaces have different method layouts and the receiver types are not proven by this generic scanner. The two `+0xD8` records in `SiInitPreMemFsp` are likewise not native x64 `PCD_PROTOCOL.CallbackOnSet` calls.
+
+### Consequence / next scope
+
+The broad indirect-call inventory has not yielded a DXE setter or callback writer for the target token. The remaining useful static search is a targeted audit of x64 DXE images that acquire `gEfiPcdProtocolGuid` or `gPcdProtocolGuid`, including direct data GUIDs, stack-built GUIDs, and wrappers around `LocateProtocol`. Existing confirmed consumers include `AdvancedAcpiDxe` and `PlatformInitAdvancedDxe` for native `PCD_PROTOCOL`; the separately identified AMI PE32+ caller uses `EFI_PCD_PROTOCOL.Get8Ex` for the target token. Their PCD calls should be traced individually rather than inferred from the generic slot counts.
+
+**Evidence boundary:** this is a complete architecture check of the distinct object hashes emitted for the specified slot offsets in the saved scanner output. It does not cover indirect calls missed by that scanner, other untracked images, dynamically resolved function pointers, or runtime-generated interfaces/arguments.

@@ -1820,3 +1820,60 @@ This layout matches the externally documented bdat_schema_list_hob structure: a 
 ### Next exact-byte scan
 
 Search both the original extracted tree and the UEFIExtract tree for the corrected schema-list GUID bytes and the C6AA protocol GUID. Include compressed/uncompressed files and retain SHA-256 plus offsets; duplicate paths with identical content should be grouped. This will identify whether the GUID is statically present in a producer image or only appears after decompression.
+
+
+## Corrected full-tree GUID scan: SiInitPreMemFsp contains the MRC schema-list GUID (2026-12-31)
+
+The user ran an exact-byte scan across both the full extraction tree and UEFIExtract tree, grouping matching files by SHA-256. Output is in touchpad/cmd-output.txt (SHA-256 of Git blob: 16fbfb89aa8b540cb40260d307fa17712e935812).
+
+### Scan result summary
+
+- 55 unique (SHA-256, size) file contents matched one or both GUID patterns. This is a file-content count, not a module count; nested FV/FFS copies and duplicated extraction trees account for many repeated paths.
+- Correct MRC schema-list GUID bytes AC C2 47 30 8E 5E 55 4C A1 CB EA AD 0A 88 86 1B are present in:
+  - Main SiInitPreMemFsp TE image: SHA-256 a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3, raw TE offset 0x9540c.
+  - Backup SiInitPreMemFsp TE image: SHA-256 149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242, raw TE offset 0x9540c.
+  - Full module-body wrappers and enclosing FV_FSP_M/FV_MAIN_WRAPPER copies at offsets derived from those nested images.
+  - BdatAccessHandler data RVA 0x7F0, as already documented.
+- In the main TE, .data mapping is raw file offset 0x94B88 at VA 0xFFBCDC6C. Therefore raw TE offset 0x9540c maps to VA 0xFFBCE4F0.
+- The earlier statement that the target GUID literal was absent from SiInitPreMemFsp and the four-image negative scan are withdrawn. The previous scan used an incorrect byte sequence / alignment interpretation.
+
+### SiInitPreMemFsp lookup and conditional HOB-creation path
+
+- The only executable reference to VA 0xFFBCE4F0 in the main SiInitPreMemFsp disassembly is in helper 0xFFB55CCA.
+- At 0xFFB55CD2-0xFFB55CE4, the helper copies 16 bytes from 0xFFBCE4F0 to a stack-local GUID and calls 0xFFB430C8.
+- 0xFFB430C8 obtains the HOB list and delegates to 0xFFB43093, which walks HOBs of type 0x0004, compares the GUID at HOB +0x08, and returns a matching HOB pointer.
+- If the lookup returns a non-NULL pointer, 0xFFB55CCA writes it to its caller-provided output slot and returns without creating a HOB.
+- If the lookup returns NULL, 0xFFB55CFA-0xFFB55D07 calls helper 0xFFB55D25 with immediate 0xBC, a local output pointer, and the target GUID.
+- 0xFFB55D25 calls 0xFFB4885F; that wrapper calls PEI Services slot +0x34 (CreateHob). On successful creation, 0xFFB55D25 copies the GUID to HOB +0x08 and zeroes payload bytes beginning at +0x18 using 0xFFB4599F -> 0xFFB391EC.
+- Thus the module definitely contains a lookup path for the MRC schema-list HOB and a conditional CreateHob fallback in its control flow.
+
+### Important ABI inconsistency in the fallback call
+
+Do not yet classify the fallback as a confirmed successful producer:
+- 0xFFB55D25 uses its first argument as the HOB output-pointer address and its second argument as the HOB length. It forwards those to 0xFFB4885F, which invokes CreateHob with type 0x04, length, and output pointer.
+- This argument order is independently corroborated by the valid-looking callers at 0xFFB56991 and 0xFFB569C1: they push output-pointer address, then length, then GUID pointer.
+- The fallback caller at 0xFFB55CFA instead pushes GUID pointer, local output-pointer address, then 0xBC, so the callee sees first argument 0xBC and second argument equal to the local pointer address. That reverses the helper's expected first two arguments and would forward an implausible HOB length/output-pointer pair to CreateHob.
+- This could mean the fallback is a dormant/unreachable path because the HOB is expected to exist already, or it could be a genuine bug/incorrectly understood call convention. Static disassembly alone does not resolve it.
+- Therefore current classification: Confirmed HOB lookup; conditional CreateHob fallback is present but its argument order is inconsistent with the helper's other callers; successful creation is unproven.
+- The payload created by the generic helper is zero-initialized. The helper does not itself populate the schema GUID array.
+
+### Call site and adjacent HOBs
+
+- The only direct call to 0xFFB55CCA found in this disassembly is at 0xFFB569DB, inside the large builder 0xFFB56721.
+- Immediately before it, that builder creates/gets two other GUID HOBs:
+  - GUID at VA 0xFFBCE670, bytes 2F D6 10 62 8D 41 99 49 A2 45 22 10 0A 5D EA 44, decoded 6210D62F-418D-4999-A245-22100A5DEA44; call at 0xFFB56991, requested HOB length ESI (computed from a status/count field).
+  - GUID at VA 0xFFBCE4C0, bytes 94 67 3F CE 83 48 2C 49 8D BA 2F C0 98 44 77 10, decoded CE3F6794-4883-492C-8DBA-2FC098447710; call at 0xFFB569C1, requested HOB length 0xAC.
+  - Then it calls 0xFFB55CCA for gMrcSchemaListHobGuid.
+- The output pointer used for the schema-list lookup is not referenced again in the visible function body after the helper returns. No schema GUID array population has been identified in this caller.
+- The C133 BDAT setup bit is still read into local [ESP+0x17CC8] at 0xFFB56844; no direct later read or address-taking reference to this exact stack slot was found. The HOB lookup call at 0xFFB569DB is not visibly gated by that local byte. The setup-bit-to-schema-list-HOB dataflow remains unproven.
+
+### C6AA protocol consumer confirmed in UpdateMemoryRecord
+
+- UpdateMemoryRecord PE32+ image SHA-256 56de0b63f3175199951badab25bceff437db2ccb5fa08fd32ae9fa1ced16640d, size 0xEE0.
+- The C6AA protocol GUID is at image RVA 0xC90 (the enclosing FFS body hit at offset 0xD18 includes section/container offset).
+- At RVA 0x6C3, code loads GUID pointer RVA 0xC90 and calls BootServices slot +0x140 (LocateProtocol), with output interface pointer at [RSP+0x68].
+- It then traverses an interface-owned variable-length record collection: count at +0x1E, first record at +0x24, record length at +0x02, and compares 16-byte keys at record +0x08.
+- This is another confirmed consumer of C6AA's record-collection interface, not a provider.
+- The full-tree scan also finds C6AA in the SaInitDxe PE image (SHA-256 9b1ae5804e472e91b3087b146f220fb761f38021b1edf6a72b22acb11ccd912c, image RVA 0x4598); e.g. RVA 0xF44 loads that GUID and calls LocateProtocol slot +0x140. The same image contains multiple additional LocateProtocol call sites for the same GUID.
+- Other raw hits in DXE dependency sections establish dispatch dependencies only; they are not protocol installation evidence.
+- The C6AA protocol provider remains Unknown. No InstallProtocolInterface/InstallMultipleProtocolInterfaces publication path for C6AA has yet been confirmed.

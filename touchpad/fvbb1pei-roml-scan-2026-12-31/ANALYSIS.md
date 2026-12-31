@@ -127,3 +127,26 @@ The routine at `0xFFFC CBAA` is not itself the ROML parser. It calls `0xFFFC CEC
 ### PI specification cross-check
 
 The PEI Services table slot and call shape match `EFI_PEI_CREATE_HOB(PeiServices, Type, Length, Hob)`; PI defines type `0x0004` as `EFI_HOB_TYPE_GUID_EXTENSION`. The GUID follows the generic HOB header, and type-specific data follows the GUID. See the PI 1.8A PEI Services and HOB definitions. <https://uefi.org/specs/PI/1.8A/V1_Services_PEI.html> <https://uefi.org/specs/PI/1.8A/V3_HOB_Code_Definitions.html>
+
+
+## Follow-up: normalized record links and in-image consumer
+
+Further arithmetic tracing clarifies the per-record wrapper and the HOB's consumer:
+
+- The GUID HOB base is the pointer returned by `CreateHob`; the GUID name is at HOB +0x08; payload starts at HOB +0x18.
+- The 0x10-byte payload header occupies HOB +0x18 through +0x27. The first 0x30-byte record wrapper begins at HOB +0x28.
+- Each wrapper is 0x30 bytes:
+  - +0x00: self-relative offset from the HOB base to this wrapper (`0x28`, `0x58`, ... for successive records);
+  - +0x04: explicitly zeroed;
+  - +0x08: copied source ROML record bytes, using the ROML source stride.
+- This is confirmed by the arithmetic at `0xFFFC CE84–CE9C`: the code subtracts the payload base from the initial 0x10 offset, adds the resulting displacement to the current wrapper pointer plus 8, and stores the result in wrapper +0. The resulting value is the wrapper's offset from the HOB base, not a native pointer.
+- The payload header's +0x0C field is initialized with the actual address of the first wrapper (`payload + 0x10`). The header +0x08 field is the wrapper stride `0x30`.
+
+### Consumer path
+
+- `0xFFFC CEC2` returns `HOB + 0x30`, which is the first source-record data area (the first wrapper begins at HOB +0x28; its copied source bytes begin at HOB +0x30).
+- The routine at `0xFFFC CBAA` consumes this pointer. It reads fields inside each copied source record and conditionally updates bits in the dword at source-record offset `+0x24).
+- Its iteration helper `0xFFFC CEE3` steps by the HOB payload's stride field (`0x30)) and uses the wrapper's self-relative offset to recover the HOB base and validate the HOB GUID/record bounds before returning the next record's data pointer.
+- The caller also checks platform conditions, including an `HFV_` signature at `0xFF732028), size `0xB0000` at `0xFF732020), and zero at `0xFF732024`. The actual flag changes depend on comparisons with the record's address/size fields; the exact symbolic meaning of these fields remains unknown.
+
+**Updated conclusion:** the `E300781C-...` GUID HOB is not merely an unused fallback cache. The same `FvBb1Pei` image both builds it from the `C91C3C17-...` ROML FFS file when absent and consumes its normalized records to adjust per-record attributes under platform-specific HFV conditions. This is statically established; successful runtime dispatch and execution remain unproven.

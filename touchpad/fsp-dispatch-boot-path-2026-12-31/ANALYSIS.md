@@ -2900,3 +2900,35 @@ The generic helper's two callers pass fixed `.data` GUID addresses, rather than 
 **Confirmed:** none of the decoded GUIDs in the reviewed direct CreateHob/type-4 and generic GUID-HOB paths equals CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`.
 
 **Unknown:** whether an indirect caller reaches the generic helper with a different GUID, and whether another FSP-S/SEC/platform PEIM creates the `D178...` HOB. The SiInitFsp audit does not identify the producer of CpuMpPei's microcode-region HOB.
+
+## Platform PEIM GUID-HOB producer triage for CpuMpPei D178... (2026-12-31)
+
+The CpuMpPei consumer expects the `D178F11D-8716-418E-A131-967D2AC42833` GUID HOB payload to contain a 64-bit base at HOB `+0x18/+0x1C` and a 64-bit size at `+0x20/+0x24`. Thus a candidate producer must use that GUID and provide at least 16 payload bytes (HOB total length at least `0x28`). The following direct type-4 CreateHob paths were checked as likely platform/CPU candidates.
+
+| Module / image SHA-256 | Callsite | HOB length | GUID source | Decoded GUID |
+|---|---:|---:|---:|---|
+| `CpuPei` / `37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0` | RVA `0x382` | computed from input WORD + `0x4D` | RVA `0x660` | `2E547CB5-40F8-4F3E-8AF4-1952AAD55A0C` |
+| `PlatformInitPreMem` / `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4` | VA `0xFFC99820` | `0x1C` | VA `0xFFC9B258` | `DEA43DE2-756B-4B3B-751C-ADEB8DFF56A3` |
+| `PlatformInitPostMem` / `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70` | RVA `0x3994` | `0x2F` | RVA `0x16280` | `E255AA36-3374-4774-8197-C74E2B06265B` |
+| `SbPei` / `9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904` | VA `0xFFCB04AF` | `0x19` | VA `0xFFCB1134` | `7E7369CE-0188-4183-8C2D-DAF7B730E42B` |
+| `SbPei` / same image | VA `0xFFCB0807` | `0x1C` | VA `0xFFCB1144` | `46F3881B-0418-4EE9-8BCA-8B4DA95918F2` |
+| `CpuFeaturesPei` / `e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233` | RVA `0x3F0` -> helper `0x4B2` | `0x18` (zero payload) | RVA `0x3C00` | `C77C3A41-61AB-4143-983E-3339280628E5` |
+
+Additional TPM-related GUID-HOB paths were checked because they contain larger HOB allocations:
+
+| Module / image SHA-256 | Callsite(s) | GUID source(s) and decoded GUID(s) |
+|---|---|---|
+| `AmiTcgPlatformPeiAfterMem` / `3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a` | RVA `0x7F2`, `0xB19`, `0xB68` | `0x7B40`: `3A35EE58-8286-4F00-9A5B-1B6AB7680815`; `0x7A60`: `BBB810BB-5EF0-4E8F-B298-AD74AA50EF0A`; `0x7B00`: `5F7D4E0E-3D6D-42BC-A942-0E91E83E3C31` |
+| `AmiTpm20PlatformPei` / `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79` | RVA `0x1788`, `0x1C9F` | `0xD4B0`: `7CEA4F7E-2052-46ED-BEFD-E22A44DC65E7`; `0xD480`: `3A35EE58-8286-4F00-9A5B-1B6AB7680815` |
+
+### Bounded conclusions
+
+- **Confirmed:** none of the decoded GUIDs above equals `D178F11D-8716-418E-A131-967D2AC42833`.
+- **Confirmed:** the `PlatformInitPreMem` HOB (`0x1C` total) and both `SbPei` HOBs (`0x19`, `0x1C`) are too short to hold the 16-byte base/size payload expected by CpuMpPei, independently of their GUID mismatch.
+- **Confirmed:** `CpuFeaturesPei` creates a type-4 GUID HOB of total length `0x18`, i.e. no payload, with GUID `C77C3A41-61AB-4143-983E-3339280628E5`.
+- **Observed:** `CpuPei` has a type-4 HOB path with a length derived from an input WORD plus `0x4D`; its GUID is fixed and is not the CpuMpPei target.
+- **Unknown:** whether the `D178...` HOB is created by a PEIM outside this focused set, by a helper reached indirectly, or by earlier SEC/bootblock code. This is not an exhaustive audit of every PEIM in FV_BB/FV_BB_AFTER_MEMORY_WRAPPER.
+
+### Other FSP-S modules checked for direct CreateHob slot pattern
+
+Full disassemblies of `FspInit` (`84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`), `SaInitFsp` (`65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5`), `FspNotifyPhasePeim` (`f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb`), `FspEndOfPei2Peim` (`60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313`), and `PcatSingleSegmentPciCfg2Pei` (`f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881`) showed no direct `call DWORD PTR [reg+0x34]` pattern in the checked disassemblies. This is a narrow instruction-pattern triage, not proof that those modules cannot create HOBs via a wrapper or indirect call.

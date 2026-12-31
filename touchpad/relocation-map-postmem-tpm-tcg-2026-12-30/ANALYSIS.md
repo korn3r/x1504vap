@@ -1946,3 +1946,29 @@ Thus the 0xBC allocation is exactly large enough for a count/header plus ten 16-
 The only static executable reference to the schema-list GUID in SiInitPreMemFsp is the lookup/create helper 0xFFB55CCA. Its caller 0xFFB56721 passes a local output-pointer slot at stack offset [ESP+0x242D8]; within the reviewed function body, that slot is not read again after the helper returns. The created HOB is therefore made globally available in the PEI HOB list for another component or later routine to populate. The writer of the count and GUID array remains unidentified.
 
 The subsequent indirect call at 0xFFB56A40 receives a 0xDD00-byte buffer and a pointer, but current disassembly evidence does not establish that it writes the schema-list HOB. Do not attribute HOB population to that call without tracing its target and dataflow.
+
+## BDAT schema-list HOB size cross-check and C133 record dependencies (2026-12-31)
+
+### Independent structure cross-check
+
+The ASUS consumer's observed payload layout matches the public Intel FSP BDAT schema-list structure:
+- count at HOB+0x18;
+- reserved/header word at HOB+0x1A;
+- GUID array at HOB+0x1C.
+- SiInitPreMemFsp requests total HOB length 0xBC, yielding 0xA4 payload bytes.
+- After the 4-byte count/reserved prefix, 0xA0 bytes remain, exactly ten GUID entries.
+- Public coreboot Intel BDAT code defines MAX_SCHEMA_LIST_LENGTH as 10 and identifies the same GUID as gMrcSchemaListHobGuid. Its implementation searches this HOB, reads schema_hob_count, iterates schema_hob_guids, and then locates the separate schema HOBs by those GUIDs. This is an external format cross-check; it does not prove runtime contents on this ASUS firmware.
+- The same coreboot implementation describes the schema data HOBs as supplied by FSP. This supports investigating the FSP/MRC call path as the likely payload writer, but ASUS-specific writer attribution remains open.
+- References:
+  - https://chromium.googlesource.com/chromiumos/third_party/coreboot/+/2793396cde591da4b1085c8a4b11a04cc24b7dd3/src/soc/intel/common/block/acpi/acpi_bdat.c
+  - https://fossies.org/linux/coreboot/src/soc/intel/common/block/include/intelblocks/acpi_bdat.h
+
+### C133 records used by SiInitPreMemFsp's large builder
+
+The static descriptor table beginning at VA 0xFFBD010C contains these entries relevant to lookups in function 0xFFB56721:
+- Descriptor at 0xFFBD0118: key pointer 0xFFBCE6B0; key GUID C56C73D0-1CDB-4C0C-A957-EA62A9E6F50C; record size 0x108; type byte 0x03; initializer 0xFFB41F91.
+- Descriptor for key pointer 0xFFBCE250 is in a separate static descriptor array: key GUID 0319C56B-C43A-42F1-80BE-CA5BD1D5C928; its descriptor's size/type/initializer must be taken from that separate array rather than inferred from the first table.
+- Descriptor at 0xFFBD0190: key pointer 0xFFBCE6A0; key GUID B94C004C-A0AB-40F0-9B61-0B2588BEFDC6; record size 0x108; type byte 0x29; initializer 0xFFB42CDB.
+- The builder searches keys 0xFFBCE6B0, 0xFFBCE250, and 0xFFBCE690 at 0xFFB56850, 0xFFB56874, and 0xFFB56898 respectively. The third key GUID at 0xFFBCE690 is B94C004C-A0AB-40F0-9B61-0B2588BEFDC6; its static descriptor is at 0xFFBD0190.
+- Initializer 0xFFB41F91 for the C56C... record allocates buffers of 0x4000, 0x90, and 0x0C bytes and stores their pointers at record+0xEC, +0xF0, and +0xF4; it clears record+0xFC, sets record+0xF8=0x15000000, and writes WORD record+0x104=0x0103.
+- These records are inputs to the large builder, but no direct dataflow has yet linked them to the schema-list HOB count/GUID array or to the indirect call at 0xFFB56A40. Keep them as candidate context records, not identified HOB writers.

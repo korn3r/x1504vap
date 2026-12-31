@@ -3419,3 +3419,54 @@ Thus the platform-specific reset data `PCH_RESET\0 + GUID 9DB31B4C-F5EF-48BB-942
 - A repository search for the platform-specific handler/filter GUIDs found the ResetSystemPei publisher records but no separately identified firmware consumer. This is a bounded repository-index check, not proof that no dynamic or unindexed consumer exists.
 
 This supersedes any suggestion that the `+0x80) call is a generic PCH configuration callback. It is the PEI Services ResetSystem2 entry.
+
+
+# EA0597FF HOB payload decoded as PEI ResetSystem2 request (2026-12-31)
+
+## Exact payload layout
+
+The previously traced 0x24-byte state-3 payload is not an opaque nine-DWORD configuration structure. It is the standard ResetData buffer passed to the PEI Services table's ResetSystem2 entry.
+
+Backup SiInitPreMemFsp TE:
+- SHA-256: `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- `0xFF7FF507` constructs a 0x24-byte stack buffer and calls the PEI Services table slot `+0x80`.
+- The call arguments on the stack are ResetType `3`, ResetStatus `0`, DataSize `0x24`, ResetData pointer.
+- The PEI Services table pointer is retrieved using `SIDT` and the pointer stored immediately before the IDT base, matching the PI x86 PEI Services retrieval convention.
+- Static GUID source at VA `0xFF880650), 16 bytes:
+  `4C 1B B3 9D EF F5 BB 48 94 2B 18 1F 7E 3A 3E 40`.
+- Interpreted as EFI_GUID: `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+- Static UTF-16LE string at VA `0xFF886C0C): `PCH_RESET\0` (20 bytes including terminator).
+- The helper `0xFF7F8774` writes the UTF-16 string at buffer offset 0; the 16-byte GUID copied from `0xFF880650` remains at buffer offset `0x14`.
+- Exact 0x24-byte layout:
+  - `+0x00..+0x13`: UTF-16LE `PCH_RESET\0`.
+  - `+0x14..+0x23`: EFI_GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+
+Raw `.data` evidence:
+- Section file: `FW_DUMP/objdump-archive/embedded-images/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/sections/01_.data.bin`.
+- Section SHA-1 (Git blob): `8148b4cd5bf18f841bd36e7e52a55a1863c41bfc`; size 29,376 bytes.
+- Section VA base: `0xFF87FC6C`; source GUID offset `0x9E4); string offset `0x6FA0).
+
+## PEI service identity and FSP-S consumer
+
+- PI x86 PEI Services retrieval stores `EFI_PEI_SERVICES **` in the four bytes immediately preceding the IDT base; the code follows this convention.
+- In EDK2 `EFI_PEI_SERVICES`, `ResetSystem2` is the function pointer at byte offset `0x80). Its IA32 service signature takes ResetType, ResetStatus, DataSize, and ResetData.
+- `0xFF7FF507` therefore calls `ResetSystem2(EfiResetPlatformSpecific, 0, 0x24, ResetData)`.
+- `EfiResetPlatformSpecific` is enum value 3. PI/UEFI specifies the ResetData layout for this reset type as a null-terminated Unicode description string followed by an EFI_GUID identifying the platform-specific reset.
+- FSP-S `PchInitFspTgl` PE32 SHA-256 `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6`:
+  - helper RVA `0x980` obtains the same PEI Services table and calls slot `+0x80`;
+  - state-3 handling at RVA `0xA41–0xA5B` passes type `3`, status `0`, size `0x24`, and pointer `HOB payload + 4` (HOB address `+0x1C)).
+- The shared HOB `EA0597FF-8858-41CA-BBC1-FE18FCD28E22` carries a platform-specific PCH reset request from the FSP-M-side producer to the PchInitFspTgl consumer. The state DWORD is at HOB payload offset 0; ResetData begins at payload offset 4.
+
+## Evidence classification
+
+- **Confirmed:** PEI Services slot `+0x80) is `ResetSystem2` in the applicable PI/EDK2 table layout.
+- **Confirmed:** backup FSP-M passes ResetType 3, status 0, size 0x24 and a buffer beginning with UTF-16LE `PCH_RESET\0`, followed by GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+- **Confirmed:** PchInitFspTgl state-3 path passes the same 0x24-byte HOB block to the same PEI Services slot.
+- **Confirmed:** this decodes the nine DWORDs as a ResetSystem2 ResetData payload, not as nine independent scalar configuration fields.
+- **Inferred:** the request selects a platform-specific PCH reset operation identified by the GUID and description string.
+- **Unknown:** which PEI ResetSystem2 provider handles this request and the exact hardware reset mechanism selected for this GUID; static caller code does not prove that the path executes on a given boot.
+
+References:
+- PI Specification 1.8A, x86 PEI Services pointer retrieval: `https://uefi.org/specs/PI/1.8A/V1_PEI_Foundation.html`.
+- EDK2 `MdePkg/Include/Pi/PiPeiCis.h`: `ResetSystem2` table member and prototype.
+- UEFI ResetSystem documentation: `https://uefi.org/specs/UEFI/2.11/08_Services_Runtime_Services.html`.

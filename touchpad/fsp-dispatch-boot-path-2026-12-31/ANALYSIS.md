@@ -303,3 +303,74 @@ The supplied command printed no directory names matching its exact pattern. This
 **Unknown:** Which PEI Core SEC invokes on the actual boot path; whether FV_FSP_T contains nested or unnamed payloads not captured by the directory-name filter; and whether SEC code resides outside these named FFS entries (for example in a boot-block region or another container).
 
 **Next analysis:** inspect the PE32/TE bodies, DEPEX sections, and entrypoint/call paths for `FvBb1Pei` and `FspmWrapperPeim`; separately enumerate the direct children and all files under FV_FSP_T without a name filter.
+
+
+## Follow-up: FSP-T SEC-core FFS classification and corrected PEIM DEPEX inventory
+
+The user supplied the complete shallow FV_FSP_T inventory and extracted metadata, section hashes, and DEPEX bytes for `FvBb1Pei` and `FspmWrapperPeim`.
+
+### FV_FSP_T contains an FFS file classified as SEC core
+
+Volume: `13 -- FV_FSP_T.dump`, GUID `7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D`, size `0x10000`.
+
+FFS file:
+- GUID: `5B94E419-C795-414D-A0D4-B80A877BE5FE`.
+- UEFIExtract classification: `SEC core`, file type `0x03`.
+- File size: `0x7380` (29,568 bytes); FFS header/checksums reported valid.
+- TE section size: `0x7364` (29,540 bytes including TE header); TE body size `0x7360` (29,536 bytes).
+- TE image SHA-256: `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`.
+- TE header: IA-32, three sections, stripped size `0x1A8`, entry RVA `0x644`, base of code `0x220`, image base `0xFFC7FFD0`.
+- Source: `13 -- FV_FSP_T.dump/0 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D/1 5B94E419-C795-414D-A0D4-B80A877BE5FE/1 TE image section/body.bin`.
+
+**Confirmed:** FV_FSP_T contains an FFS file whose file type is SEC core and whose image is the previously analyzed FSP-T TE image.
+
+**Entrypoint observation:** `ImageBase + EntryPointRVA = 0xFFC80614`. In the primary text disassembly, `0xFFC80614` is `eb fe` (`jmp 0xFFC80614`); the preceding instruction at `0xFFC80613` is `ret`, and additional code begins at `0xFFC80620`. The entrypoint maps to the self-loop; this remains anomalous. The existence and SEC-core FFS classification do not establish that the image is invoked by platform SEC or that its entrypoint is reached on the actual boot path. Do not equate FFS file type with proof of runtime dispatch.
+
+Other FV_FSP_T records:
+- `912740BE-2284-4734-B971-84B027353F0C`: Raw FFS file, size `0xB4`; contains the FSP-T raw header data.
+- `70BCF6A5-FFB1-47D8-B1AE-EFE5508E23EA`: Raw FFS file, size `0xFC`, with a raw section of `0xE4` bytes.
+- FV free space: `0x8A50` bytes.
+- The volume contains exactly these three FFS directories in the supplied extraction inventory; this is a statement about this extracted FV tree, not the entire firmware image.
+
+### FvBb1Pei — actual TE identity and DEPEX
+
+Source:
+`18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/5 FvBb1Pei/1 TE image section/body.bin`
+
+- FFS GUID: `28BF2E78-AD2D-4616-ABAD-7644CD7E47C8`; module UI name `FvBb1Pei`.
+- TE image SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`.
+- TE size: `0x760` (1,888 bytes); IA-32; three sections; entry RVA `0x2FD); image base `0xFFFC C8A4` (without the space: `0xFFFCC8A4`).
+- DEPEX body SHA-256: `a57362e5b8b586e16b042cf7d652bc6e8395b968af10b7582835376b195c7557`.
+- DEPEX expression: `PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; END`.
+- Resolved dependencies: `EFI_PEI_RESET2_PPI` and `EFI_PEI_PCD_PPI`.
+- This TE hash matches the previously analyzed FV_BB1_BACKUP `FvBb1Pei` image, establishing byte identity of the TE image sections.
+
+**Confirmed:** FvBb1Pei is a dependency-dispatched PEIM requiring Reset2 and PCD. Its DEPEX does not include Master Boot Mode PPI. Earlier static analysis found LocatePpi/NotifyPpi/GetBootMode use and no InstallPpi publisher for the target PPI in this module. DEPEX and static references do not establish execution on a particular boot.
+
+### FspmWrapperPeim — actual TE identity and DEPEX
+
+Source:
+`14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/14 FspmWrapperPeim/1 TE image section/body.bin`
+
+- FFS GUID: `9FAAD0FF-0E0C-4885-A738-BAB4E4FA1E66`; module UI name `FspmWrapperPeim`.
+- TE image SHA-256: `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`.
+- TE size: `0x620` (1,568 bytes); IA-32; three sections; entry RVA `0x3F6`; image base `0xFFCA60A0`.
+- DEPEX body SHA-256: `ef3d78db8be2169169b19b292c619f67c7cf26814d6a0b521ba74aeb22140265`.
+- DEPEX expression: `PUSH 7408D748-FC8C-4EE6-9288-C4BEC092A410; PUSH 6CC45765-CCE4-42FD-BC56-011AAAC6C9A8; PUSH 01F34D25-4DE2-23AD-3FF3-36353FF323F1; AND; AND; END`.
+- Resolved dependencies: `EFI_PEI_MASTER_BOOT_MODE_PPI`, `EFI_PEI_RESET2_PPI`, and `EFI_PEI_PCD_PPI`.
+
+The previously recorded disassembly for this exact TE hash identifies a dynamic InstallPpi descriptor at `0xFFCA6510`, passed at `0xFFCA6527` through wrapper `0xFFCA65E6` to PEI Services slot `+0x18`. Its GUID is `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`, not either of the two known Reset2/PCD dependency GUIDs. This is a static publication path; successful installation and runtime execution remain unproven.
+
+### Dispatch implications and limits
+
+- **Confirmed:** the primary FV_FSP_T contains a SEC-core-type FFS file.
+- **Confirmed:** FV_BB1 FvBb1Pei depends on Reset2 + PCD; FV_BB FspmWrapperPeim depends on MasterBootMode + Reset2 + PCD.
+- **Confirmed:** the FSP-T SEC-core TE entrypoint address maps to a self-loop in the current disassembly.
+- **Not established:** whether FSP-T SEC core is actually invoked by the platform reset path, whether it hands off to the FSP-M PEI Core or FV_BB1 PEI Core, or whether the self-loop reflects a deliberate stub, an image-layout/relocation issue, or a disassembly/input problem.
+- **Not established:** dispatch order or runtime execution of FvBb1Pei / FspmWrapperPeim from DEPEX alone.
+
+### Next discriminating work
+
+1. Inspect the raw FSP-T TE bytes and TE section mapping around file offset corresponding to RVA `0x644`; independently verify the `eb fe` bytes and whether any relocation can affect the entry instruction.
+2. Inspect the two non-SEC FFS raw payloads in FV_FSP_T (`912740BE...` and `70BCF6A5...`) for header/configuration structures or embedded references to the SEC image.
+3. Trace the platform reset vector / bootblock path to the SEC entrypoint and its PEI Core call target. The SEC-core FFS classification is a strong lead, but not a substitute for this handoff trace.

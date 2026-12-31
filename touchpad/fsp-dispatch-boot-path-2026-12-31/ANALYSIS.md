@@ -1,0 +1,124 @@
+# FSP dispatch boot-path reconstruction (2026-12-31)
+
+## Scope
+
+Trace the static relationship between the FSP-M PEI Core, the platform/after-memory wrapper PEIMs, and the FSP-S firmware volume that contains `FspInit` and `CpuMpPei`. The purpose is to determine which PEI Core services the two 5CB9 publishers.
+
+This is a static image audit. It does not establish a particular boot's executed path.
+
+## 1. FSP-M contains a PEI Core image
+
+The primary FV_FSP_M extraction contains:
+
+- `PeiCore` TE image SHA-256:
+  `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`.
+- Image base: `0xFFB30B7C`.
+- Entry point RVA: `0x3B9`; entry VA: `0xFFB30F35`.
+- Source:
+  `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/2 PeiCore/0 TE image section/body.bin`.
+- Disassembly:
+  `FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/disassembly.asm`.
+
+The same FV_FSP_M contains the FSP information header raw file:
+
+- FFS GUID: `912740BE-2284-4734-B971-84B027353F0C`.
+- Header SHA-256: `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`.
+- Header length: `0x98`; signature: `FSPH`.
+- ImageSize: `0xBD000`; ImageBase: `0xFFB30000`.
+- CfgRegionOffset: `0xAD004`; CfgRegionSize: `0xB40`.
+
+The ImageBase and ImageSize encompass the FSP-M image containing the PEI Core. The extracted PEI Core is therefore part of the FSP-M component, not a separately named FSP-S core.
+
+**Unknown:** the raw header's `ImageAttribute` value (offset `0x20`) is not present in the tracked text artifacts currently available through the repository. Consequently, the dispatch-mode support bit has not yet been directly decoded from this header.
+
+## 2. FspsWrapperPeim exposes the FSP-S FV to the PEI environment
+
+Image:
+
+- `FspsWrapperPeim` TE SHA-256:
+  `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`.
+- FV: `FV_BB_AFTER_MEMORY_WRAPPER`.
+- Source:
+  `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/10 FspsWrapperPeim/1 TE image section/body.bin`.
+- Section-limited disassembly:
+  `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`.
+
+Its PEI DEPEX is:
+
+`MemoryDiscovered AND Reset2 AND PCD`
+
+At entrypoint RVA `0x3F6`:
+
+1. It registers a PPI notification using descriptor data at RVA `0xB1C` through PEI Services `NotifyPpi` (wrapper `0x7AD`).
+2. It calls helper `0x451` directly.
+3. Helper `0x451` obtains FSP-S base/configuration values through PI PCD token-space calls. It uses token `0x1001` for the FSP-S base; tokens `0x11`, `0x12`, and `0x0E` are also queried.
+4. It allocates and fills an FV-info interface structure. At `0x4CF–0x4C5`, the structure is populated with revision 1, FSP-S FV address and size fields.
+5. At `0x4C8–0x4DF`, it creates an InstallPpi descriptor:
+   - flags `0x80000010`;
+   - GUID pointer `0xAE0`;
+   - interface pointer to the allocated FV-info structure.
+6. It calls helper `0x75B`, which invokes PEI Services slot `+0x18` (InstallPpi).
+
+The GUID at RVA `0xAE0` is `49EDB1C1-BF21-4761-BB12-EB0031AABB39`, the PEI Firmware Volume Info PPI used by this wrapper to describe the FSP-S firmware volume.
+
+The entrypoint's static DEPEX and the PPI publication are consistent with a post-memory PEI dispatcher being asked to process the FSP-S FV. This is stronger than mere co-location: the wrapper constructs and installs an FV-info descriptor with FSP-S address/size data.
+
+**Confirmed (static):** FspsWrapperPeim has a code path that installs a PEI Firmware Volume Info PPI describing the FSP-S FV.
+
+**Not proven:** successful installation on a particular boot, the PEI Core's subsequent successful FV processing, or which of the two extracted PEI Core images is active.
+
+## 3. Intel FSP dispatch-mode reference model
+
+Intel FSP EAS v2.4 Errata A documents the primary dispatch-mode flow:
+
+- SEC calls the PEI Core entrypoint inside FSP-M.
+- SEC passes the platform BFV through `EFI_SEC_PEI_HAND_OFF`.
+- SEC supplies an `EFI_PEI_CORE_FV_LOCATION_PPI` instance for the FSP-M location.
+- The PEI Core dispatches PEIMs in the platform BFV.
+- A platform PEIM later installs `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` instances for the FVs contained in FSP-M, when ready for them to execute.
+
+Intel also documents an alternate flow in which SEC starts the PEI Core from the BFV; the FSP-M PEI Core is then encountered as a duplicate and skipped by the dispatcher.
+
+References:
+- Intel FSP EAS v2.4 Errata A, §5.1.1: `FSP_INFO_HEADER.ImageAttribute`, bit 1 indicates Dispatch Mode support when HeaderRevision >= 4.
+  https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf
+- Same document, §7.2.2 and §7.2.3: primary and alternate boot flows.
+- Same document, §10.0: dispatch-mode PEIMs execute in the PEI environment supplied by the bootloader/FSP integration.
+
+The FSP-M header's `ImageAttribute` field is at byte offset `0x20`; bit 1 is the dispatch-mode support indicator. The raw header hash is known, but its bytes were not included in the repository's tracked textual artifacts during this audit.
+
+## 4. Implications for FSP-S and 5CB9
+
+The FSP-S FV contains both relevant 5CB9 publishers:
+
+- `FspInit`, PE32 SHA-256
+  `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- `CpuMpPei`, PE32 SHA-256
+  `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`.
+
+The wrapper evidence shows how this FSP-S FV is exposed to the already-running PEI environment. Therefore the 5CB9 InstallPpi and LocatePpi calls in FSP-S share the active PEI PPI database; they do not have a separate per-FSP-S PPI database.
+
+If the primary Intel dispatch-mode boot flow is used, the natural candidate is the PEI Core embedded in FV_FSP_M. If the alternate BFV-core flow is used, the FV_BB1 PEI Core candidate may instead service the same FSP-S FV after it is exposed.
+
+The two candidate PEI Core binaries have already been independently disassembled and both implement:
+- InstallPpi append at CurrentCount;
+- LocatePpi Instance 0 as first matching entry in insertion order;
+- ReInstallPpi replacement at the old entry's position.
+
+Thus the duplicate-5CB9 selection rule is not dependent on which of these two Core images is active. The remaining unknown is which publisher installs first in the actual dispatch sequence.
+
+## 5. Evidence classification
+
+- **Confirmed (static image):** FV_FSP_M contains the PEI Core image with entrypoint `0xFFB30F35`.
+- **Confirmed (static image):** FspsWrapperPeim in FV_BB_AFTER_MEMORY_WRAPPER has DEPEX MemoryDiscovered + Reset2 + PCD and installs an FV-info PPI describing FSP-S.
+- **Confirmed (static image):** FspInit and CpuMpPei are PEIMs in the FSP-S FV.
+- **Confirmed (both candidate Core images):** same-GUID PPI instances are appended; Instance 0 returns the first matching descriptor.
+- **Inferred:** the FSP-S PEIMs execute under the same PEI Core/PPI database that dispatches FspsWrapperPeim and installs the FSP-S FV.
+- **Unknown:** FSP-M ImageAttribute bit 1; whether SEC invokes the FV_FSP_M Core or the FV_BB1 Core; exact SEC handoff/PPI-list construction; runtime success and ordering of the relevant FV-info and 5CB9 InstallPpi calls.
+
+## 6. Next checks
+
+1. Obtain the 0x98-byte FSP-M FSP_INFO_HEADER raw payload and decode bytes `0x20–0x21` (`ImageAttribute`). Confirm bit 1 and HeaderRevision.
+2. Locate and disassemble the platform SEC/bootblock entrypoint, then trace its PEI Core entrypoint target and initial PPI list. Specifically search for a reference to the FV_FSP_M PeiCore entry VA `0xFFB30F35` and/or the FV_BB1 PeiCore entrypoint.
+3. Trace the platform PEIM that publishes the FSP-S FV-info PPI and its InstallPpi status path; retain the existing FspsWrapperPeim evidence as the current static link.
+4. Reconstruct the dispatch sequence from FspInit marker publication through CpuMpPei InstallPpi and the first SiInitPreMemFsp LocatePpi(5CB9, 0). Do not infer this order from FFS indices or FV labels.

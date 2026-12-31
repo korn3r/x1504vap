@@ -223,3 +223,30 @@ Both copies have identical values for:
 - CfgRegionSize: `0x00000B40` (bytes at 0x28–0x2B)
 
 **Supersedes the earlier implication that the unusual SpecVersion/HeaderRevision pair might be backup-specific.** The pair is common to both copies and therefore cannot explain the primary/backup selection. The header comparison supports that the two FSP-M variants share the same header configuration and differ in the preferred image base; it does not establish which PEI Core SEC invokes.
+
+
+## Critical correction: header byte alignment and Dispatch Mode fields (2026-12-31)
+
+The complete 0x30-byte primary and backup dumps supplied subsequently supersede the earlier 0x28-byte backup excerpt as transcribed in the first report. The complete dumps show the same correctly aligned bytes at offsets 0x08–0x0F:
+
+```text
+00 00 24 06 20 F3 01 0C
+```
+
+Therefore the correct field decode for **both** headers is:
+
+- SpecVersion at 0x0A = `0x24` (FSP EAS v2.4).
+- HeaderRevision at 0x0B = `0x06`.
+- ImageRevision at 0x0C = `0x0C01F320`.
+
+The earlier addendum that decoded SpecVersion=`0x06` and HeaderRevision=`0x20` was based on a one-byte-shifted transcription and is withdrawn. The purported anomalous version/revision pair does not exist in the complete dumps.
+
+Both headers have ImageAttribute=`0x0003`, HeaderRevision=`6`, and SpecVersion=`0x24`. Thus bit 1 is set with HeaderRevision >= 4, and both primary and backup FSP-M headers statically advertise Dispatch Mode support under FSP EAS v2.4.
+
+The two complete 0x30-byte dumps are identical except for ImageBase at 0x1C–0x1F:
+- Primary: `0xFFB30000`.
+- Backup: `0xFF7E2000`.
+
+Both also have CfgRegionOffset=`0x000AD004` and CfgRegionSize=`0x00000B40`.
+
+This confirms that the Dispatch Mode capability is common to both FSP-M copies. It still does not establish which PEI Core SEC invokes on a particular boot.

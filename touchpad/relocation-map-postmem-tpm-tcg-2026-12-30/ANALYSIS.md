@@ -2184,3 +2184,53 @@ A raw scan of the main TE image for the little-endian pointer to routine `0xFFBB
 The pointer is therefore present in a static data record, not only as an unreferenced disassembly region. The record's schema/consumer and the code that dispatches it have not yet been identified; this is a lead for tracing how the routine is scheduled. No direct code call to `0xFFBBEFE8` was found in the disassembly text.
 
 Correction to the initial interpretation of the latest raw scan: `MrcHealthDataInit` and `SiInitFsp` contain hits for `gSiMemoryPlatformDataGuid` (`6210D62F-418D-4999-A245-22100A5DEA44`), not for `gEfiMemorySchemaGuid`. The `gEfiMemorySchemaGuid` hit in the main FSP-M area is the `SiInitPreMemFsp` image and its enclosing/duplicate containers. `SiInitFsp` uses helper `0xAE7A` to look up `gSiMemoryPlatformDataGuid`; this is a HOB consumer path, not evidence that it writes the schema-list HOB.
+
+
+## Follow-up: schema-HOB callback inputs and registration record (2026-12-31)
+
+The latest uploaded `touchpad/cmd-output.txt` contains the same exact-byte scan output as the previous upload (SHA-256 of Git blob reported by GitHub: `f2c9323984736507e6769b6f322b6b8d039c2dbd`). It does not include a new cross-reference result for the context fields. The following additional checks were made directly against the main TE image.
+
+### `0xFFBBEFE8` callback input contract
+
+Main image SHA-256 remains `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+At entry to `0xFFBBEFE8`:
+- Six pushes are followed by `mov edi,[esp+0x1C]`; this resolves to the first stack argument. Thus EDI is the callback's context pointer.
+- ESI is loaded from `[EDI+0x14784]` and used as an interface-like pointer. Its method at slot `+0x58` is called twice to copy 16-byte GUIDs.
+- ECX is loaded from `[EDI+0x2FD50]`; DWORD `[ECX+0x1924]` selects one of four schema GUID constants.
+- BYTE `[EDI+0x14720]` gates the routine.
+- DWORD `[EDI+0x20D0C]` is the schema-list HOB pointer.
+- Ten candidate entry pointers are read from `[EDI+0x20D14 + index*8]`. The routine processes the first non-NULL slot encountered, then returns; it does not loop through all ten after successful creation in this function.
+
+The two indirect slot-`+0x58` calls have arguments consistent with a 16-byte copy operation:
+1. copy selected GUID into schema-list GUID array at `HOB+0x1C+count*16`;
+2. copy selected GUID into the newly created schema HOB payload at `new_HOB+0x18`.
+
+After creation it increments the schema-list WORD count at `+0x18), and calls a type-specific helper selected by BYTE `[ESP+0x1C]` (value 2 -> `0xFFBBE538`, otherwise `0xFFBBE776`). It then calls `0xFFB857F6` with the current context and new record pointer.
+
+### No in-image initializer found for the two key context fields
+
+A complete textual search of this image's disassembly found only reads of:
+- `[EDI+0x20D0C]`: 3 references, all in this routine (one NULL check, one load for count update, one load for array destination).
+- `[EDI+0x20D14 + index*8]`: 2 references, both in this routine (slot-presence check and current-slot pointer load).
+
+No store to either field/array was identified in this image. This is a scoped negative for this disassembly only. The callback receives EDI as an argument, so the state is supplied by its caller or a context initializer outside this function/image path.
+
+### Static function-pointer record
+
+Raw TE offset `0x989F0` maps to VA `0xFFBD1AD4` using the `.data` mapping (raw offset `0x94B88` -> VA `0xFFBCDC6C`). The 16-byte record is:
+
+```
+00 00 01 0f 01 00 00 ff e8 ef bb ff 69 dd 61 00
+```
+
+- The DWORD at record `+0x08` is `0xFFBBEFE8`, the callback above.
+- Adjacent 16-byte records contain other code pointers, including `0xFFBB1277` and `0xFFB578A8`; the next record begins with the ASCII bytes `DDR4`.
+- The table's exact structure, dispatcher, meaning of the first/last DWORDs, and registration/execution conditions are not established. A raw-image search found no absolute pointer to this record or to its immediate predecessor entries, so no dispatcher can yet be attributed from simple pointer cross-references.
+- Do not infer the four context enum values from the nearby DDR4/DDR5/LPDDR5 strings; no direct enum-to-memory-type mapping is proven.
+
+### Current boundary
+
+**Confirmed:** `0xFFBBEFE8` is a callback-shaped routine that consumes caller-supplied context, creates one per-entry GUID HOB, and appends its GUID to the schema-list HOB when its gates and prerequisites are satisfied.
+
+**Unknown:** who constructs the callback context, who sets `[EDI+0x20D0C]` and `[EDI+0x20D14 + index*8]`, what the four GUIDs represent, how the static function-pointer record is dispatched, and whether any path executes successfully at boot.

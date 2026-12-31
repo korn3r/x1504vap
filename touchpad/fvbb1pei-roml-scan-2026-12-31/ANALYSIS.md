@@ -87,3 +87,43 @@ The routine at `0xFFFC CBAA` is not itself the ROML parser. It calls `0xFFFC CEC
 - **Confirmed (static):** FvBb1Pei separately searches for and creates a GUID HOB under E300781C-5F5D-AB40-B837-9C3C07698482.
 - **Unknown:** whether the E300781C HOB is derived from the same ROML data, what its semantic contract is, and whether either path executes successfully at runtime.
 - **Not established:** no PPI publication has been tied to the FvBb1Pei ROML/HFV processing path.
+
+
+## Follow-up: `0xFFFC CDC2` builds the missing ROML GUID HOB
+
+### Call chain
+
+- `0xFFFC CEC2` first calls `0xFFFC CF8B` to search the current HOB list for GUID `E300781C-5F5D-AB40-B837-9C3C07698482`.
+- If no matching HOB is found, it calls `0xFFFC CDC2`, then retries `0xFFFC CF8B`.
+- `0xFFFC CDC2` obtains the PEI Services table and calls:
+  - slot `+0x38` at `0xFFFC CDF0` = `FfsFindNextVolume`, with initial volume handle NULL;
+  - slot `+0x68` at `0xFFFC CE25` = `FfsFindFileByName`, using GUID pointer `0xFFFC D074` = `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- The returned file handle is advanced by `0x2C`; the object must start with `ROML` (`0x4C4D4F52`) or the routine returns NULL.
+- The parser reads count at ROML object offset `+0x0C), source record stride at `+0x08), and source records from `+0x10`.
+
+### GUID HOB construction
+
+- At `0xFFFC CE42–CE4C`, the code computes `0x10 + count * 0x30` as the payload size and calls `0xFFFC CFFE`.
+- `0xFFFC CFFE` adds `0x18` bytes for the HOB generic header (8 bytes) plus GUID name (16 bytes), then calls `0xFFFC CFC5`.
+- `0xFFFC CFC5` calls PEI Services slot `+0x34`, which is `CreateHob`; it passes HOB type `4` and the computed total length.
+- `0xFFFC D019` copies the GUID constant at `0xFFFC D084` into HOB offset `+8).
+- `0xFFFC CFFE` returns the pointer at HOB offset `+0x18), i.e. the GUID HOB's type-specific data area.
+- The caller initializes a 0x10-byte payload header:
+  - payload +0x00 = ROML source dword at +0x04;
+  - payload +0x04 = ROML source dword at +0x08;
+  - payload +0x08 = `0x30` (normalized record stride);
+  - payload +0x0C = pointer to the normalized record array (the value is constructed relative to the HOB allocation).
+- It then iterates the source records and writes one 0x30-byte destination record per entry. The source stride is taken from ROML +0x08; the copy helper is `0xFFFC CD74`, which delegates to the image's memory-copy routine at `0xFFFC CAC4`. Additional per-record fields are initialized/normalized by the loop.
+
+### Evidence and limits
+
+- **Confirmed (static):** absent GUID HOB triggers an FFS lookup for `C91C3C17-...`, ROML signature validation, then a PEI `CreateHob` call with type `0x0004`.
+- **Confirmed (static):** the new GUID HOB is named `E300781C-5F5D-AB40-B837-9C3C07698482`; the GUID is written at HOB offset +8.
+- **Confirmed (static):** the GUID HOB data area begins at HOB +0x18 and starts with a 0x10-byte descriptor followed by 0x30-byte normalized records.
+- **Inferred:** this is a fallback builder for a ROM-layout metadata HOB when an earlier producer did not leave the HOB in the list. The code itself does not identify why the HOB was absent.
+- **Unknown:** exact semantic names/types of the two copied ROML header dwords, normalized record fields, and the meaning of the record pointer representation. Do not assign field names without matching consumer evidence.
+- **Runtime caveat:** static call paths and the CreateHob call are proven in the image; whether the HOB is actually created on a particular boot depends on this PEIM being dispatched and the lookup/allocation calls succeeding.
+
+### PI specification cross-check
+
+The PEI Services table slot and call shape match `EFI_PEI_CREATE_HOB(PeiServices, Type, Length, Hob)`; PI defines type `0x0004` as `EFI_HOB_TYPE_GUID_EXTENSION`. The GUID follows the generic HOB header, and type-specific data follows the GUID. See the PI 1.8A PEI Services and HOB definitions. <https://uefi.org/specs/PI/1.8A/V1_Services_PEI.html> <https://uefi.org/specs/PI/1.8A/V3_HOB_Code_Definitions.html>

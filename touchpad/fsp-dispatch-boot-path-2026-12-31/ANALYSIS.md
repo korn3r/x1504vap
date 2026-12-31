@@ -2085,3 +2085,14 @@ None equals the optional alternate-FV GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4
 **Still unknown:** the runtime value of `[0xFFFFFFFC]` (the source of `[handoff+4]`), whether any earlier stage mutates/replaces the descriptor list, and the exact FFS file GUID/entrypoint returned by the runtime FV scan. Thus the leading BB1 selection is not yet a runtime-confirmed target.
 
 This is structurally consistent with the PI alternate flow in which SEC enters the PEI Core in the BFV, rather than adding an alternate FSP-M PEI-Core FV location. It also explains why the later `FvBb1Pei` PCD path can configure FSP-M for subsequent wrapper-based use without SEC directly entering the FSP-M PEI Core.
+
+
+## Follow-up: Volume Top File is a VTF bootstrap, distinct from the SEC Core file selector (2026-12-31)
+
+The archive manifest identifies `18 -- FV_BB1` as a 0x40000-byte FV (SHA-256 `aef678506c850a1710475dcfff97c6bb8633bd97695cf13ed3a5b4541d6ae187`). It contains the file named `14 Volume Top File`, whose TE image SHA-256 is `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`.
+
+The PI specification defines a Volume Top File (VTF) as an FFS file positioned so its last byte is the last byte of the FV; its file-name GUID is `EFI_FFS_VOLUME_TOP_FILE_GUID` (`1BA0062E-C779-4582-8566-336AE8F78F09`). The VTF's file type is independent of its VTF name. See PI 1.9, Volume 3, section 2.2.2.2: https://uefi.org/specs/PI/1.9/V3_Design_Discussion.html#volume-top-file.
+
+Therefore, the extracted `Volume Top File` should be treated as the reset/bootstrap VTF, not automatically equated with the separate FFS file type `EFI_FV_FILETYPE_SECURITY_CORE`. The SEC/PEI loader's selector-3 scan explicitly looks for a file whose FFS Type byte is 0x03; selector 4 looks for Type 0x04. The VTF may itself be type 0x03, but its actual FFS Type byte has not been recovered from the GitHub-published files.
+
+The BB1 PEI Core TE ImageBase is `0xFFFC0214`, and the FV_BB1 volume is 0x40000 bytes. This is consistent with an FV base of `0xFFFC0000` and an FV end at `0x100000000`; treat that base as an inference until the FV header/runtime pointer is independently checked. The VTF code reads fixed top-of-address-space values at `0xFFFFFFE0` and `0xFFFFFFFC`; their values/provenance remain unknown.

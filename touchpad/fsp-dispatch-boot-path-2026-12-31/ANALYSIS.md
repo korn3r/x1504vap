@@ -1,3 +1,45 @@
+## Correction: VTF alternate FSP-T delta DWORD (2026-12-31)
+
+
+
+**Correction to the immediately preceding VTF-global note:** the DWORD at `0xFFFFE4EC` was initially misread because the available short excerpt ended before all four bytes were visible. The full tracked disassembly `FW_DUMP/fvbb1-full-disasm/volume-top-full.asm`, lines around `0xFFFFE4E8`, shows:
+
+
+
+```
+
+ffffe4e8: 00 00
+
+ffffe4ea: c8 ff 00 e0
+
+ffffe4ee: 34 00
+
+```
+
+
+
+Thus the actual DWORDs are:
+
+- `[0xFFFFE4E8] = 0xFFC80000`.
+
+- `[0xFFFFE4EC] = 0x0034E000`.
+
+
+
+The conditional alternate FV candidate is therefore `0xFFC80000 - 0x0034E000 = 0xFF932000`, not `0xFFC82000`.
+
+
+
+This exactly matches the backup FSP-T FV mapping: backup TE ImageBase `0xFF931FD0` plus the `0x30` FV/TE relationship gives FV base `0xFF932000`. Primary TE ImageBase `0xFFC7FFD0` similarly corresponds to primary FV base `0xFFC80000`.
+
+
+
+**Confirmed (static address correlation):** VTF's PCI-gated alternate FV candidate is the known backup FSP-T mapping. When PCI config bit `0x10` is set, VTF tests `_FVH` at `0xFF932000`; if absent, it restores the primary candidate `0xFFC80000`.
+
+
+
+**Unknown:** actual PCI bit value on the target boot and whether `_FVH` validation succeeds at the selected address. The exact FSP_INFO_HEADER `ImageBase` and `TempRamInitEntryOffset` raw values are still unavailable from tracked GitHub text artifacts; the manifest contains only the 152-byte header's SHA-256.
+
 # FSP dispatch boot-path reconstruction (2026-12-31)
 
 ## Scope

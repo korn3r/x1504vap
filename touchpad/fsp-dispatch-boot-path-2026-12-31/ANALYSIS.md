@@ -4005,3 +4005,54 @@ A separate callsite at `0xFF7FD735` calls `0xFF800D54` and branches based on the
 - **Confirmed (static):** `0xFF802339` is a conditional side-configuration helper controlled by C133 `+0x1C & 0x0F` and PCR B8:04 bit 8.
 - **Confirmed (static):** it configures or clears PCR B8:30xx registers but does not modify PCR B8:04.
 - **Unknown:** the origin of bit 8 remains unresolved.
+
+## Follow-up: decode of 0xFF7F89DB platform-state classifier (2027-01-01)
+
+### Function and cache
+
+Backup SiInitPreMemFsp image SHA-256:
+`149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+
+Global byte `0xFF88261C` is initialized to `0xFF` in the `.data` image. Function `0xFF7F89DB`:
+1. Reads the cached byte at `0xFF88261C`.
+2. If it is not `0xFF`, returns the cached value.
+3. If it is `0xFF`, calls `0xFF7F89CA`.
+4. `0xFF7F89CA` reads a WORD through `0xFF7F92BE`, with arguments `0x000F8002` and zero.
+5. The returned WORD is masked with `0xFFE0` and classified:
+   - `0x5180` -> cache/return `5`;
+   - `0x7A00` or `0x7A80` -> cache/return `4`;
+   - anything else -> cache/return `0xFF`.
+
+This is a one-time cached classifier. The exact hardware identity/meaning of the indexed read at `0x000F8002` is not established by this callsite alone: `0xFF7F92BE` routes through `0xFF8050B9` and an indirect interface at `[returned_interface+0x10]`. Do not label it a PCI config read without resolving that interface contract.
+
+### Effect on helper 0xFF802339
+
+`0xFF802339` calls `0xFF7F8A4B`, which returns true exactly when `0xFF7F89DB` returns `4`. In that case `0xFF802339` exits immediately.
+
+Therefore the helper's secondary PCR B8:30xx configuration is skipped for cached platform class 4. Classes 5 and 0xFF continue into the PCR bit-8-dependent branch.
+
+### Other predicates over the same classifier
+
+The disassembly contains several wrappers comparing the classifier result against constants:
+- `0xFF7F8A3A`: result == 5;
+- `0xFF7F8A4B`: result == 4;
+- `0xFF7F8ABC`: result == 3;
+- `0xFF7F8ACD`: result in {2,5,6,3} (boolean true);
+- `0xFF7F8AA0`: result in {1,4} (boolean true);
+- additional wrappers around `0xFF7F8A7E` classify a separate read from the same accessor path.
+
+At `0xFF7FD977`, caller branches specifically on classifier result 3, then consults other predicates. This is evidence that the cached byte is a shared platform/chipset classification used in multiple policy paths, not a PCR bit writer.
+
+### Relation to the unresolved PCR bit 8
+
+- `0xFF7F89DB` does not access PCR `B8:04` or write it.
+- It controls whether `0xFF802339` runs its secondary B8:30xx setup.
+- It does not explain the origin of bit 8 in PCR `B8:04`.
+- The classifier can explain an early-exit condition for one platform class, but cannot currently be assigned a product/chipset stepping name.
+
+### Evidence status
+
+- **Confirmed (static):** classifier reads and caches the WORD-derived class from indexed address `0x000F8002`.
+- **Confirmed (static):** values `0x5180`, `0x7A00`, `0x7A80` map to class values 5 and 4 as above.
+- **Confirmed (static):** class 4 causes `0xFF802339` to return before PCR B8:30xx configuration.
+- **Unknown:** exact target/register semantics of indexed address `0x000F8002`; meaning of classes 4/5; source of PCR B8:04 bit 8.

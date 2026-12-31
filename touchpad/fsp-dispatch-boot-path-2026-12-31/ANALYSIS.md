@@ -3851,3 +3851,40 @@ It does not write record offset `+0x1C`. A separate initializer at `0xFFB42DC2` 
 - **Unknown:** which code path first sets bits 8, 6, and 5; whether the SMM predicate runs before or after the FSP-M reset gate; the runtime value of AB4AF366 `+0x1C`; and whether the SMM code is reached on the target boot.
 
 Do not label PchInitSmm as the producer of these PCR bits without finding a write to `0xFDB80004`.
+
+
+## Follow-up: archive-wide literal search and SbPei near-match (2027-01-01)
+
+### Exact-address search
+
+GitHub repository code search for `0xFDB80004`, `FDB80004`, and `0xfdb80004` returned only:
+- PchInitSmm disassembly at `0x160C–0x161F`;
+- the same PchInitSmm code in its collected-BIOS315 copy;
+- two disassembly objects with the same SMM predicate;
+- one additional PEI image (object SHA-256 `f5dbe0486b2808163f01859ca401d9748be256b5fd9d60e472e921b518a51817`) that reads WORD `0xFDB80004`, shifts right 8, and tests bit 0 (original bit 8).
+
+The additional PEI read is at RVA `0xA24–0xA30`:
+```asm
+a24: mov eax,0xfdb80004
+a29: movzx eax,WORD PTR [rax]
+a2c: shr ax,0x8
+a30: test al,0x1
+```
+This is a read-only test in the displayed sequence. The image's nearby helpers `0xC84`, `0xD1C`, and `0xD54` access a different register argument `0xF8004` (not `0xB80004` and not absolute `0xFDB80004`).
+
+### SbPei near-match is a different PCR offset
+
+Search for `0xB8004` found a call in SbPei:
+- `touchpad/ffs-ppi-consumers-2026-12-30/SbPei-full-disassembly.asm`, `0xFFCB058E–0xFFCB0598`;
+- same code in object SHA `bd38c71c76616a039edc21bbcc0b5acbc4025335bcfc1514a15e4e71259766cb`.
+
+The call passes literal `0x000B8004` to helper `0xFFCB075E`, with mode/value argument 6 and a zero argument. The helper performs a read/modify/write through its lower-level routines. This is **not** the FSP-M/SMM address `0xFDB80004`: the literal offset `0x000B8004` differs from the SBREG-relative offset `0x00B80004` by `0x00B00000`. Do not merge these as the same PCR register. Exact SBREG mapping for the SbPei helper call has not been established here, so no stronger register identity is assigned.
+
+### Current bounded conclusion
+
+- **Confirmed:** at least three distinct firmware code contexts read absolute `0xFDB80004`: FSP-M reset-gate path, PchInitSmm state predicate, and the additional PEI bit-8 predicate.
+- **Observed:** the additional PEI code tests bit 8 alone; PchInitSmm requires bits 8, 6, and 5; FSP-M detects changes in bits 14, 8, 6, and 5.
+- **Not found in repository literal search:** an instruction or helper call statically resolved to write absolute `0xFDB80004`.
+- **Unknown:** a writer using a computed address, a different SBREG base, a dynamic port/register pair, or code absent from the indexed archive. The literal search is not a proof that no writer exists.
+- **Important:** the SbPei literal `0x000B8004` is a near-match only and must not be reported as a writer to `0xFDB80004`.
+

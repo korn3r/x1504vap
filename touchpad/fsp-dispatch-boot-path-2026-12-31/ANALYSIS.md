@@ -2552,3 +2552,32 @@ END { if (seen) print "" }' /proc/cpuinfo
 ```
 
 Linux's `Current revision` log line is a kernel-reported current revision; it is not a per-CPU inventory. Preserve the distinction until the per-CPU output is available.
+## Per-logical-CPU microcode runtime verification (2026-12-31)
+
+The user ran an awk parser over `/proc/cpuinfo`, grouping the `processor` and `microcode` fields. The output reports:
+
+| Logical CPU | Current microcode revision |
+|---:|---:|
+| 0 | `0x6136` |
+| 1 | `0x6136` |
+| 2 | `0x6136` |
+| 3 | `0x6136` |
+| 4 | `0x6136` |
+| 5 | `0x6136` |
+| 6 | `0x6136` |
+| 7 | `0x6136` |
+| 8 | `0x6136` |
+| 9 | `0x6136` |
+| 10 | `0x6136` |
+| 11 | `0x6136` |
+
+**Confirmed runtime observation:** all 12 logical CPUs expose microcode revision `0x6136` in `/proc/cpuinfo`; no per-logical-CPU revision mismatch was observed.
+
+Combined with the earlier user-reported readings:
+- CPU 0 Platform ID (MSR `0x17[52:50]`) = `7`.
+- Kernel log: `microcode: Current revision: 0x00006136`.
+- Kernel log: `microcode: Updated early from: 0x00006134`.
+
+The complete runtime sequence is therefore consistent across the kernel log and all 12 logical CPUs: Linux observed revision `0x6134` before its early update and reports `0x6136` afterward.
+
+**Evidence boundary:** this confirms the current revision on all logical CPUs and the kernel-reported early transition. It still does not identify which firmware component or earlier stage supplied revision `0x6134`. The byte-identical FV_DATA payload at offset `0x1000` is a matching candidate, but attribution to that exact source remains an inference until the pre-OS loading path or payload provenance is independently traced.

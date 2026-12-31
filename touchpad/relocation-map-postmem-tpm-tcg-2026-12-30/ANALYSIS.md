@@ -2730,3 +2730,22 @@ Observed in main image:
 - This binary is substantially smaller than the current upstream EDK2 FspmWrapperPeim.c implementation and its visible entry path does not statically show the full PeiFspMemoryInit flow from upstream. Do not assume the current upstream C source is an exact source match for this ASUS binary. The private PPI's consumer/semantics and the actual FSP-M API call path remain unresolved.
 
 Next scan target: search the complete PEI TE/PE images for the PCD token-space GUID A34CF082-0F50-4F0D-898A-3D39302BC51E and inspect each matching image for Get32/Get64/GetPtrEx/Set*Ex calls involving token IDs 0x50000000 and 0x50000002. A text grep for token immediates is a useful first pass but not sufficient to rule out dynamically supplied token values.
+
+
+### Literal UPD-token scan results (2026-12-31): one code candidate, namespace still unresolved
+
+The user's recursive disassembly grep for literal immediates `0x50000000` and `0x50000002` produced many matches, but most are not PCD token arguments: several occur in decoded data/string regions or as unrelated arithmetic/comparison constants. The useful candidate is in a PE32+ image embedded in FV_MAIN_WRAPPER:
+- SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4`, size `0x11D3E0`.
+- Source: `08 -- FV_MAIN_WRAPPER.dump/.../486 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin`.
+- At RVA `0x3260C–0x3261D`, helper `0x354F0` returns an interface pointer in RAX; code loads `EDX=0x50000002`, `RCX=RIP+0x3283` (target RVA `0x358A0`), then calls `[RAX+0x08]`.
+- The surrounding control flow checks the returned AL against `0x41` and selects one of two callback/function-pointer paths. This is a genuine executable reference to token-like value `0x50000002`, unlike the other hit in the same image at RVA `0xB8DC4`, which is in a decoded UTF-16/string/data area.
+- Helper `0x354F0` lazily locates a protocol using GUID pointer RVA `0x35780` via Boot Services `LocateProtocol` slot `+0x140`, caching the interface pointer. The exact protocol GUID and the 16-byte namespace GUID at RVA `0x358A0` still need raw-byte decoding.
+- The call shape `(This=RAX, Guid=RCX, Token=EDX)` is consistent with a GUIDed PCD getter. However, the method offset `+0x08` and return use are not yet reconciled with the exact interface GUID/prototype, and the namespace at `0x358A0` is not yet confirmed as `gIntelFsp2WrapperTokenSpaceGuid`. Therefore **do not identify this as `PcdFspmUpdDataAddress64` yet**. It is an executable PCD-like token query candidate with unresolved token space/type.
+
+Other grep results:
+- `FspInitPreMem` / `SiInitPreMemFsp` occurrences of `0x50000000` are comparisons/constants in existing disassembly, not shown to be PCD calls.
+- `Setup` and `Bds` occurrences of `0x50000000` are in data/string regions (the disassembler rendered UTF-16 text as instructions).
+- `PlatformInitPreMem` occurrence of `0x50000002` is also in a data-like region, not an established PCD call.
+- The raw GUID scan identifies FSP2 token-space GUID bytes in several FSP wrapper-related modules, including `FspmWrapperPeim`, `FspWrapperPeim`, `FspsWrapperPeim`, and the FSP FV's PCD PEIM; GUID presence alone does not establish a read/write of either UPD-address token.
+
+**Targeted byte check needed:** in the local extracted PE image at `08 -- FV_MAIN_WRAPPER.dump/.../486 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin`, dump bytes at RVA/file offsets `0x35780` and `0x358A0` (16 bytes each). This will identify the located protocol GUID and token-space GUID and let us validate the method slot and token meaning. The image's section layout maps `.data` raw offset to RVA, so these offsets are valid for the raw PE body.

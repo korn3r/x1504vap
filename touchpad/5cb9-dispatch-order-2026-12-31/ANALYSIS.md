@@ -85,8 +85,9 @@ At `0xFFB4D5ED`, the consumer prepares arguments for wrapper
 - interface output `&[EBP-0x4]`.
 
 The wrapper calls PEI Services slot `+0x20` (LocatePpi). A second consumer at
-`0xFFB5244D` also locates 5CB9 through the same wrapper; its arguments should
-be treated independently when reconstructing the exact instance.
+`0xFFB5244D` also locates 5CB9 through the same wrapper and likewise passes
+Instance `0` (it pushes zero for both the Instance and optional descriptor
+output arguments).
 
 The main consumer then invokes interface slots `+0x00`, `+0x18`, and
 `+0x14` (the latter twice, with modes 0 and 1). The separate consumer invokes
@@ -190,9 +191,10 @@ For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
 2. Inspect the FSP-S firmware-volume file inventory for a PEI APRIORI file and
    establish whether it orders FspInit and CpuMpPei. Do not infer this from FFS
    file indices.
-3. Reconstruct the second SiInitPreMemFsp LocatePpi argument tuple at
-   `0xFFB5244D`.
-4. Trace all FspInit branches and conditions to determine whether marker and
+3. Trace all FspInit branches and conditions to determine whether marker and
+   5CB9 publication can occur in the same execution, or are mutually exclusive
+   for the relevant state.
+5. Trace all FspInit branches and conditions to determine whether marker and
    5CB9 publication can occur in the same execution, or are mutually exclusive
    for the relevant state.
 5. If runtime PEI logs or a PPI database dump can be obtained, record the

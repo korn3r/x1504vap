@@ -3521,3 +3521,39 @@ Static control flow:
 - EDK2 ResetSystemPei source and processing order: `https://bsdio.com/edk2/docs/master/_reset_system_pei_2_reset_system_8c_source.html`.
 - EDK2 platform-specific reset handler PPI contract: `https://bsdio.com/edk2/docs/master/_ppi_2_platform_specific_reset_handler_8h.html`.
 - EDK2 ResetSystem2 ResetData format: `https://bsdio.com/edk2/docs/master/_reset_system_pei_2_reset_system_8h.html`.
+
+
+## Archive-wide reset-handler registration audit and final ResetSystem2 switch (2026-12-31)
+
+### Search scope and findings
+
+Repository searches were run for:
+- `RegisterResetNotify`, `UnregisterResetNotify`;
+- handler PPI GUID `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB`;
+- filter PPI GUID `8C9F4DE3-7B90-47EF-9308-287CECD66DE8`;
+- notification PPI GUID `E09F355D-DAE8-4910-B14A-92780FDCF7CB`;
+- generic Reset2 references and the ResetSystemPei descriptor inventory.
+
+The tracked `all-pei-installppi-descriptors-v2-20261228.jsonl` and `ppi-selector-provider-audit-2026-12-30/installppi-descriptors.jsonl` expose the handler PPI descriptor in:
+- primary `FV_FSP_M` ResetSystemPei, TE SHA-256 `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`, descriptor VA `0xFFB38774`;
+- `FV_BB1_BACKUP` ResetSystemPei, TE SHA-256 `71770f8212b70b3d666466cd91476dc7d62cff7e80efd15739a306d428b976cf`, descriptor VA `0xFFFCC89C`.
+
+No separate module was identified in the indexed textual artifacts as locating or invoking the handler PPI's `RegisterResetNotify` method. The only other indexed InstallPpi candidate near this investigation is `FspGlobalDataInitPei` at `0xFFB38BF4`; direct disassembly shows this is a PEI Services `InstallPpi` call through slot `+0x18`, not a call to ResetSystemPei's registration method. Its own initialization installs an FSP global-data PPI descriptor at `0xFFB38B0B`; it is unrelated to the reset-handler PPI.
+
+**Observed (bounded):** the repository's indexed InstallPpi descriptors and code-search hits identify the ResetSystemPei providers but no external registration consumer for `75CF14AE-...`. This is not a byte-complete proof over all firmware volumes or runtime-created interface paths.
+
+### Corrected reading of ResetSystem2's final switch
+
+The previous statement that the method simply returns for platform-specific reset is now narrowed to the exact observed firmware control flow:
+- In the FSP_M ResetSystemPei disassembly, after iterating filter/notification/handler callback HOBs, the final type dispatch at `0xFFB3849D–0xFFB384F7` maps reset types 0 and 1 to writes to port `0xCF9), and reset type 2 to writes involving ports `0x187C` and `0x1804`.
+- Reset type 3 (`EfiResetPlatformSpecific`) follows the final non-matching branch to `0xFFB384B9), which restores registers and returns. There is no direct port-I/O fallback for type 3 in this method.
+- Thus the platform-specific request depends on a registered handler callback performing the platform-specific action; if the handler list is empty or no callback handles the request, this firmware implementation has no observed type-3 fallback in this method.
+- This is a binary-specific statement. Current EDK2 source contains a `ResetPlatformSpecific(DataSize, ResetData)` call after callback processing; do not project that current-source implementation onto this BIOS binary without finding the equivalent code. The BIOS image's observed type-3 branch returns.
+
+### Evidence classification
+
+- **Confirmed:** primary and FV_BB1_BACKUP ResetSystemPei images publish the handler PPI descriptor.
+- **Observed (bounded):** no separate handler-PPI registration consumer is identified in the indexed InstallPpi/code-search artifacts.
+- **Confirmed:** in the analyzed FSP_M ResetSystemPei binary, ResetType 3 returns after callback iteration without the direct CF9/0x187C/0x1804 fallback used by the other reset types.
+- **Unknown:** whether the PCH-specific handler is dynamically registered by a module outside the indexed/inspected artifacts, and whether the target boot has a non-empty handler HOB.
+- **Unknown:** whether the backup FV_BB1 ResetSystemPei image is dispatched on the boot path under investigation.

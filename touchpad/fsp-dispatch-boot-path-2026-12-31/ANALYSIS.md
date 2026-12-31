@@ -1333,6 +1333,27 @@ The previously analyzed load at `.text+0x88D–0x89D` therefore has a more speci
 
 **Confirmed:** EDI is written to FSPD+0x60 and that same shared-context field is subsequently validated as ADLU/PD_S; `[EDI+0x68C]` is the source of the seven-method proxy's underlying-object pointer; the default PD_S raw object is large enough to contain that field.
 
-**Unknown:** whether the target boot uses the direct saved-EAX pointer or the FSP_INFO_HEADER fallback; the actual runtime value of PD_S+0x68C; whether the default raw-section value is NULL, a relative value, or a usable pointer; and the formal type/GUID/ABI of the object referenced by PD_S+0x68C.
+**Confirmed by raw-image inspection (2026-12-31):** both the primary and backup FSP-S copies contain the same 4,200-byte PD_S raw section. Both have SHA-256 `817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4`. In both copies, the little-endian DWORD at PD_S+0x68C is `0x00000000`. The adjacent DWORDs at +0x680..+0x6BC were also captured; in particular +0x684 is `0x00080000`, +0x69C is `0x00A00000`, +0x6A0 is `0x01061800`, +0x6A4 is `0x64020D00`, and +0x6BC is `0x000000FF`. Thus the shipped raw PD_S template does not statically provide the non-NULL underlying-object pointer consumed by the FspInit seven-method proxy.
+
+**Unknown:** whether the runtime PD_S object is modified before FspInit reads +0x68C; whether the active boot uses the direct saved-EAX pointer or the FSP_INFO_HEADER fallback; and the formal type/GUID/ABI of any non-NULL object that may be supplied at runtime.
 
 Source disassembly: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x586–0x59C`, `.text+0x7DF–0x807`, `.text+0x88D–0x89D`, and `.text+0x4076–0x40FE`. Raw-object size/hash: `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt`. FSP header field layout: Intel FSP EAS and EDK II `FspHeaderFile.h`.
+
+
+## PD_S raw-template value at +0x68C (2026-12-31)
+
+The exact extracted raw-section path is nested below the FSP-S volume image section, so the GUID directory component includes the section index prefix `2 `. A path search using `*E3CD9B18-998C-4F76-B65E-98B154E5446F*/0 Raw section/body.bin` finds both copies.
+
+**Observed in both copies:**
+- Primary: `11 -- FV_FSP_S.dump/.../2 E3CD9B18-998C-4F76-B65E-98B154E5446F/0 Raw section/body.bin`
+- Backup: `20 -- FV_FSP_S_BACKUP.dump/.../2 E3CD9B18-998C-4F76-B65E-98B154E5446F/0 Raw section/body.bin`
+- Size: 4,200 bytes (`0x1068`) each.
+- SHA-256: `817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4` each.
+- DWORD at PD_S+`0x68C`: `0x00000000` in both.
+- Captured neighboring DWORDs: +`0x680`=`0x00000000`, +`0x684`=`0x00080000`, +`0x688`=`0x00000000`, +`0x690`=`0x00000000`, +`0x694`=`0x00000000`, +`0x698`=`0x00000000`, +`0x69C`=`0x00A00000`, +`0x6A0`=`0x01061800`, +`0x6A4`=`0x64020D00`, +`0x6A8`=`0x00010000`, +`0x6AC` through +`0x6B8`=`0x00000000`, +`0x6BC`=`0x000000FF`.
+
+**Conclusion (static image only):** the shipped primary and backup PD_S raw templates both have a NULL value at +`0x68C`. This does not establish the runtime value if firmware modifies the object before FspInit consumes it, nor does it establish which EDI-selection branch is taken on a particular boot.
+
+**Next provenance target:** search FSP-S PEIMs and dispatch/setup code for writes to the selected PD_S object's +`0x68C` field, and identify whether the direct saved-EAX object is patched or supplied dynamically. Do not treat the raw-template zero as proof that the runtime proxy path is unreachable.
+
+Evidence: user-provided command output from `stat`, `sha256sum`, `xxd -s 0x680 -l 0x40`, and little-endian DWORD decoding for both extracted paths above.

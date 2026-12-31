@@ -3104,3 +3104,45 @@ Two direct callers were found:
 - RVA `0x5B3): GUID source `.data+0x3C2C`, requested payload size `8). Raw bytes: `67 C4 94 A6 7A 69 6B 44 B9 29 5B 14 A0 CF 39 0F`; decoded GUID `A694C467-697A-446B-B929-5B14A0CF390F`. Total HOB length: `0x20`. The caller copies an 8-byte local value into the returned payload.
 
 **Confirmed:** neither direct GUID-HOB construction path uses CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833` GUID. This eliminates these two visible CpuFeaturesPei HOB builders as direct producers of the D178 HOB; it does not exclude other PEIMs or external HOB sources.
+
+
+## Additional FV_FSP_S / post-memory PEIM GUID-HOB builder audit (2026-12-31)
+
+### HeciInit: two fixed-GUID HOB creation paths
+
+Image:
+- PE32 SHA-256: `17285b2cd580eaa356d4cb730fcaa7ae5c1c3eb07181f5c44554b1317ea8e436`.
+- Source: `11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/10 HeciInit/1 Compressed section/0 PE32 image section/body.bin`.
+- Disassembly blob SHA at this check: `a78f3a32e7ef9955d3737483cd3cc786610853df`.
+
+Generic builder:
+- RVA `0xA86` adds `0x18` to requested payload length and calls CreateHob wrapper `0xA4D`.
+- Wrapper `0xA4D` calls PEI Services table slot `+0x34`, with HOB type `4`.
+- On success, builder copies supplied GUID to HOB `+0x08` and returns payload pointer at HOB `+0x18`.
+
+Direct callers:
+| Callsite | GUID source RVA | Raw GUID bytes | EFI GUID | Payload length |
+|---:|---:|---|---|---:|
+| `0x45B` | `0x2E00` | `AF 23 73 24 F1 C8 8C 4B 90 87 AA 4B A7 B7 6D 6A` | `247323AF-C8F1-4B8C-9087-AA4BA7B76D6A` | `4` |
+| `0x1A29` | `0x2E40` | `88 6A 1E 61 B7 AD 01 43 93 FF E4 73 04 B4 3D A6` | `611E6A88-ADB7-4301-93FF-E47304B43DA6` | `0x30` |
+
+Both callsites pass fixed image data addresses as GUID sources. Neither is the CpuMpPei target GUID `D178F11D-8716-418E-A131-967D2AC42833`.
+
+### CpuPei: CPU-information GUID HOB, not the microcode-region HOB
+
+Image:
+- TE SHA-256: `37b2cc2a7e9f79d613b7a0ea852f425ce83d4769bea77cafd342c3998062ebc0`.
+- Source: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/0 3DA4F21C-189D-46A3-98C0-AF814EBF01B0/5 F641AC56-3B92-4154-8547-80EF6AAFF551/0 EE4E5898-3914-4259-9D6E-DC7BD79403CF/1 Volume image section/0 14E428FA-1A12-4875-B637-8B3CC87FDF07/12 CpuPei/1 TE image section/body.bin`.
+- TE metadata maps GUID source RVA `0x660` to raw section offset `0x4E0`.
+
+At RVA `0x382), CpuPei calls PEI Services CreateHob slot `+0x34` with HOB type `4`. It copies a fixed 16-byte GUID from RVA `0x660` to the new HOB's GUID field:
+- Raw bytes: `B5 7C 54 2E F8 40 3E 4F 8A F4 19 52 AA D5 5A 0C`.
+- EFI GUID: `2E547CB5-40F8-4F3E-8AF4-1952AAD55A0C`.
+- Requested HOB length is computed as `0x4D + 0x1F * processor_count`; the caller then fills processor-related fields in the GUID payload, including values derived from the CPU/APIC path and a fixed `0x01000000` field. This is a CPU-information HOB, not a D178 microcode-region descriptor.
+
+### Updated evidence assessment
+
+- **Confirmed:** HeciInit has two direct GUID-HOB creation paths, both with fixed GUID sources and neither matching D178.
+- **Confirmed:** CpuPei creates a type-4 GUID HOB with GUID `2E547CB5-40F8-4F3E-8AF4-1952AAD55A0C`; it is not D178.
+- **Not found in these paths:** any construction or copy of `D178F11D-8716-418E-A131-967D2AC42833`.
+- **Scope:** this expands the direct CreateHob inventory. It is not a complete proof that every FSP-S/BB PEIM path is excluded; indirect helper paths and externally supplied HOBs remain possible.

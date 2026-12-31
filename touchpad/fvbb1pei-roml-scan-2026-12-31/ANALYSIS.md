@@ -239,3 +239,30 @@ The PCD names/token assignments are cross-checked against the existing analysis 
 - Strongly inferred: record 22 is the memory-mapped FV from which PcdFspsBaseAddress is set to an internal address at +0x70. Whether +0x70 is exactly the FV HeaderLength / first FFS payload offset needs the actual header bytes at runtime or a raw memory-mapped image.
 - Unknown: semantic names for DWORD4 and all DWORD5 bits; why record 7 at 0xFFA80000 has the same 0xB0000 length as record 22; whether the callback and entrypoint branches execute on the observed machine; whether DXE later accepts each candidate FV.
 - Correction: the previous HFV_ spelling is wrong; use _FVH throughout.
+
+
+## Cross-module consequence: End-of-PEI flag makes record 22 eligible for DXE FV processing
+
+The existing RomLayoutDxe analysis documents an immediate processing predicate:
+- Select a compact ROML record when (DWORD5 & 0x808) == 0x800.
+- For selected records, call DXE Services ProcessFirmwareVolume with the record's mapped base and length.
+- This call creates a firmware-volume handle when the supplied memory buffer contains a valid FV.
+
+Applying that exact predicate to the values before/after the FvBb1Pei End-of-PEI callback:
+
+| Record | Base | DWORD5 before | DWORD5 after callback | Predicate after callback |
+|---:|---:|---:|---:|---|
+| 22 | 0xFF732000 | 0x0200 | 0x0A00 | Passes: (0x0A00 & 0x0808) = 0x0800 |
+| 23 | 0xFF6F4000 | 0x0200 | 0x0208 | Fails: result 0x0008 |
+| 7 | 0xFFA80000 | 0x8A00 | 0x8200 | Fails: result 0x0000 |
+| 8 | 0xFFA42000 | 0x0600 | 0x0600 | Fails: result 0x0000 |
+| 18 | 0xFFA42000 | 0 | 0 | Fails: result 0 |
+
+This creates a strong static cross-module link: if the End-of-PEI callback runs and the HOB is consumed by RomLayoutDxe, record 22 becomes eligible for ProcessFirmwareVolume at base 0xFF732000, length 0xB0000. Its header independently passes the _FVH / FvLength checks in FvBb1Pei.
+
+The entrypoint's separate PCD write sets PcdFspsBaseAddress to 0xFF732070, which is 0x70 bytes inside this FV. It is consistent with the FSP-S image being located inside the volume, but the exact relationship between +0x70 and the FV HeaderLength/first FFS payload has not yet been verified from the mapped header bytes.
+
+**Evidence classification**
+- **Confirmed (static, cross-image):** FvBb1Pei changes record 22 DWORD5 from 0x0200 to 0x0A00 under the valid _FVH condition; RomLayoutDxe selects records with (DWORD5 & 0x808) == 0x800 and calls ProcessFirmwareVolume using their base/length.
+- **Strongly inferred:** this callback flag update is what makes the FV at 0xFF732000 eligible for RomLayoutDxe's immediate memory-FV processing path.
+- **Unknown:** whether the callback actually fires, whether ProcessFirmwareVolume accepts the volume at runtime, and whether the FSP-S image begins exactly at FV offset 0x70.

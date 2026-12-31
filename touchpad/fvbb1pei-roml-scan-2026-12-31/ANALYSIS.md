@@ -52,3 +52,38 @@ Date: 2026-12-31
 2. Locate the corresponding FFS file and inspect its sections and bytes around offset `0x2C) to validate the `ROML` structure.
 3. Identify the GUID-HOB `E300781C-5F5D-AB40-B837-9C3C07698482` producer/consumer.
 4. Continue xref analysis from the normalized `0x30)-byte record table to determine its consumers and any subsequent PPI publication.
+
+
+## Follow-up: ROML file located; two distinct HOB GUID paths
+
+The repository already contains the extracted FFS inventory and a full ROML structure analysis. The target file is present in the primary `FV_BB1`:
+
+- Outer FFS GUID: `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- Nested section GUID: `00781CA1-5DE3-405F-ABB8-379C3C076984`.
+- Nested ROML section body: 976 bytes; SHA-256 `1c94d5f70660822090e46cd269064fe6f0f44eaa9f5d770f573b888af715b63f`.
+- Enclosing extracted FFS body: 996 bytes; SHA-256 `c16eb84a43608afa731e678115b81649add8483e6be959253568932ad1668d97`.
+- The ROML section has version 1, source stride `0x28), and 24 records. Geometry: `0x10 + 24*0x28 = 0x3D0 = 976) bytes.
+
+Detailed record decode and consumers are documented in `touchpad/romlayout-investigation-2026-12-29/ROML-STRUCTURE.md`.
+
+### Important distinction: the two HOB GUIDs are not the same
+
+There are two statically distinct GUID Extension HOB paths in the reviewed PEI images:
+
+1. **RomLayoutPei:** creates GUID Extension HOB `00781CA1-5DE3-405F-ABB8-379C3C076984` from the ROML records. The same GUID is later searched by RomLayoutDxe, which can publish the copied HOB as a configuration-table entry. This path is fully traced in the ROML structure report.
+2. **FvBb1Pei:** contains a separate GUID constant at data VA `0xFFFC D084), bytes `1C 78 00 E3 5D 5F 40 AB B8 37 9C 3C 07 69 84 82`, decoding to `E300781C-5F5D-AB40-B837-9C3C07698482`. Its helper at `0xFFFC CF8B` scans the HOB list for this GUID. The CreateHob wrapper at `0xFFFC CFC5` uses HOB type `0x04), and helper `0xFFFC D019` copies the GUID constant to HOB+8. The lookup helper `0xFFFC CEC2` retries after calling `0xFFFC CDC2` when no matching HOB is found.
+   
+The second GUID is **not** the nested ROML section GUID and must not be conflated with the RomLayoutPei HOB. The static code establishes a separate FvBb1Pei HOB lookup/creation mechanism, but its higher-level semantic name and relationship to the ROML-derived table remain unknown.
+
+### Correction to the initial function summary
+
+The routine at `0xFFFC CBAA` is not itself the ROML parser. It calls `0xFFFC CEC2`, then inspects fixed platform data at `0xFF732028) for the `HFV_` signature and checks related fields before updating flags in records. The ROML signature check and record normalization occur in the separate FFS/HOB path around `0xFFFC CE0E–0xFFFC CEC1` and helpers `0xFFFC CEC2), `0xFFFC CFC5), and `0xFFFC D019`. The previous description that attributed the ROML signature check directly to CBAA is withdrawn.
+
+### Updated evidence status
+
+- **Confirmed:** the C91C3C17 FFS file and its 00781CA1 nested ROML section are present in FV_BB1.
+- **Confirmed:** the ROML section contains 24 source records of stride 0x28; see the linked structural report for the corrected GUID list and field analysis.
+- **Confirmed (static):** RomLayoutPei creates the 00781CA1 GUID HOB; RomLayoutDxe consumes it.
+- **Confirmed (static):** FvBb1Pei separately searches for and creates a GUID HOB under E300781C-5F5D-AB40-B837-9C3C07698482.
+- **Unknown:** whether the E300781C HOB is derived from the same ROML data, what its semantic contract is, and whether either path executes successfully at runtime.
+- **Not established:** no PPI publication has been tied to the FvBb1Pei ROML/HFV processing path.

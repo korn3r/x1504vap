@@ -2553,3 +2553,54 @@ The code installs the private PPI before later FspInitPreMem routines process co
 ### Evidence boundary
 
 The exact FSP header/section size match plus `ADLUPD_M` signature, FFS identity, and matching primary/backup bytes establish that this FFS raw section is the firmware-stored FSP-M configuration region. The remaining unresolved issue is the runtime value/provenance of fields +0x24 and +0x30, not the identity or size of the default configuration region.
+
+
+## Follow-up: FSPM_ARCH_UPD layout and FSP-M entry argument provenance (2026-12-31)
+
+### Correct interpretation of the two private-PPI fields
+
+The raw `ADLUPD_M` bytes at offsets `+0x20..+0x3B` match the standard IA32 `FSPM_ARCH_UPD` layout from Intel FSP EAS v2.3:
+
+| UPD offset | FSPM_ARCH_UPD field | Firmware default |
+|---:|---|---:|
+| `+0x20` | `Revision` | `1` |
+| `+0x21..+0x23` | `Reserved` | zero |
+| `+0x24` | `NvsBufferPtr` | `0` |
+| `+0x28` | `StackBase` | `0xFEF17F00` |
+| `+0x2C` | `StackSize` | `0x00028000` |
+| `+0x30` | `BootLoaderTolumSize` | `0` |
+| `+0x34` | `BootMode` | `0` |
+| `+0x38` | `FspEventHandler` | `0` |
+
+For Revision 3, the entry code uses the corresponding `FSPM_ARCH2_UPD` fields: `StackBase` at `+0x30` and `StackSize` at `+0x38`. This matches EAS v2.4's ARCH2 layout. References: Intel FSP EAS v2.3 section 6.1.2 and EAS v2.4 section 6.1.2; EDK II `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm` provides the matching IA32 API-entry stack frame conventions.
+
+Therefore the FspInitPreMem private PPI copies:
+- interface `+0x04` = `FSPM_ARCH_UPD.NvsBufferPtr` (pointer field);
+- interface `+0x08` = `FSPM_ARCH_UPD.BootLoaderTolumSize` (numeric size), **not a second pointer**.
+
+This supersedes earlier notes that called both fields pointers or described the first as an unconditional MRC-context pointer.
+
+### Source of the selected configuration-region pointer
+
+C5BC0719 component backup TE SHA-256: `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`; main TE SHA-256: `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc`.
+
+In the backup disassembly:
+- API-entry path at `0xFF7E226D` loads `EDX` from `[ESP+0x34]` after `pushfd`, `pushad`, and an 8-byte local allocation. Relative to the entry stack pointer, this is the stack slot at `entry_ESP+0x08`.
+- If that pointer is NULL, code obtains the default config-region pointer as `FSP_INFO_HEADER.ImageBase + FSP_INFO_HEADER.CfgRegionOffset` (`0xFF7E2276–0xFF7E2282`).
+- It reads the UPD architecture revision at `[EDX+0x20]`; for revision <3 it takes StackBase/StackSize from `+0x28/+0x2C`, and for revision >=3 from `+0x30/+0x38` (`0xFF7E2283–0xFF7E2296`). This is consistent with `FSPM_ARCH_UPD` / `FSPM_ARCH2_UPD`.
+- During stack switching, the old entry stack pointer is preserved in EDI and passed into helper `0xFF7E2579` (`0xFF7E22B7–0xFF7E22D0`). Helper `0xFF7E2804` stores that saved stack pointer at shared-context `+0x08`.
+- `0xFF7E28AA–0xFF7E28B7` reads `[shared_context+0x08]+0x34`, which resolves to the same original entry-stack slot `entry_ESP+0x08`: the incoming UPD pointer. If non-NULL, it is selected; otherwise the helper falls back to `ImageBase + CfgRegionOffset`. The selected pointer is stored at shared-context `+0x5C` and `+0x6C` (`0xFF7E28BA–0xFF7E28C7`).
+
+**Correction:** shared-context `+0x08` is a saved original entry-stack pointer, not a component-interface object. The `+0x34` read is a way to recover the original incoming UPD argument from that saved stack frame; it is not a field at UPD offset `+0x34`.
+
+Thus the configuration-region source is the caller-supplied FSPM_UPD pointer when non-NULL, otherwise the firmware default region described by FSP_INFO_HEADER. This explains how runtime values can differ from the raw ADLUPD_M default without any in-FSP write to the default bytes.
+
+### What SiInitPreMemFsp consumes
+
+In SiInitPreMemFsp (TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`), the private PPI with GUID `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` is located at `0xFFB56923–0xFFB56943`. On successful lookup, code loads `EBP = [PPI+0x04]`, i.e. `NvsBufferPtr`. Later `0xFFB56AB9` tests EBP and only enters the associated optional path when it is non-NULL. A subsequent validation uses `EBP+8` and signature-like constant `0xF7D6` (`0xFFB56AFC–0xFFB56B21`); the NVS buffer's full format and semantics remain unresolved.
+
+The PPI's `+0x08` field is the copied `BootLoaderTolumSize`; no use of that field by this SiInitPreMemFsp path has been established.
+
+### Writer / runtime boundary
+
+The reviewed FspInitPreMem conversion routines receive the selected UPD pointer as a source and copy its configuration fields into keyed records; they do not write back to `PD_M+0x24` or `PD_M+0x30` in the examined paths. The raw firmware default has `NvsBufferPtr=0` and `BootLoaderTolumSize=0`. A non-NULL NvsBufferPtr observed at runtime would therefore need to come from a caller-supplied FSPM_UPD (or a modification before FSP entry), not from the record-conversion writes reviewed here. Static firmware code does not establish the actual runtime argument or whether the optional NVS path executes on a given boot.

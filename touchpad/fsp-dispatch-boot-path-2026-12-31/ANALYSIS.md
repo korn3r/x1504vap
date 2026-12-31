@@ -3250,3 +3250,35 @@ PchInitFspTgl:
 - **Important separation:** this shared GUID is `EA0597FF...`, not CpuMpPei's microcode-region GUID `D178F11D-8716-418E-A131-967D2AC42833`. The match improves the PCH HOB cross-phase map but does not identify the D178 producer.
 
 PI reference: GUID Extension HOB stores its name GUID immediately after the 8-byte generic header, with implementation-specific data after the GUID; `CreateHob()` returns the HOB header for caller initialization. <https://uefi.org/specs/PI/1.9/V3_HOB_Code_Definitions.html> <https://uefi.org/specs/PI/1.9/V1_Services_PEI.html>
+
+
+## Correction: backup SiInitPreMemFsp 0xFF7F50C8 is a HOB-list GUID lookup, not C133 collection lookup (2026-12-31)
+
+The earlier description of `0xFF7F50C8` as a custom counted-record/C133 lookup wrapper was incorrect. Reinspection of the complete helper chain establishes:
+
+- `0xFF7F50C8` calls `0xFF7F505D`, then passes the returned pointer and the caller's GUID key to `0xFF7F5093`.
+- `0xFF7F505D` calls `0xFF7FA838` with an output pointer.
+- `0xFF7FA838` executes `SIDT`, retrieves the PEI Services pointer from the IDTR-adjacent slot, then calls function pointer `[PeiServices+0x30]` with the output pointer. PEI Services slot `+0x30` is `GetHobList()`.
+- `0xFF7F5093` walks the returned HOB list. `0xFF7F5072` advances by each HOB's 16-bit length at `+0x02), terminates at type `0xFFFF`, and returns only type `4` HOBs. For each type-4 HOB, it compares the 16-byte key against `HOB+0x08` using `0xFF7F79C9`.
+- `0xFF7F50C8` is therefore a GUID Extension HOB lookup helper. It is not a lookup in the C133 counted-record collection.
+
+The separate helper `0xFF7F63F2` remains a counted-record collection lookup routine. It must not be conflated with `0xFF7F50C8`.
+
+### Consequences for EA0597FF
+
+The backup SiInitPreMemFsp lookup at `0xFF801ACD) for `EA0597FF-8858-41CA-BBC1-FE18FCD28E22` searches the PEI HOB list directly. On a miss, the same routine creates a type-4 HOB of total length `0x40), copies the GUID to `HOB+0x08), writes `0xFF` to the first payload DWORD, and stores `HOB+0x18` in global `0xFF886EA0`.
+
+This exactly matches the independently traced PchInitFspTgl lookup/fallback for the same GUID and same HOB size/layout. The two modules therefore share a HOB-list contract, not a C133 record contract.
+
+### Consequences for the prior 14-key inventory
+
+The 14 literal keys and 33 callsites previously attributed to backup C133 collection lookups are actually callers of the HOB-list GUID lookup wrapper `0xFF7F50C8`. Their zero intersection with the primary C133 key table is not meaningful evidence about C133 provider compatibility. C133 consumer status remains independently supported by the explicit LocatePpi paths using the C133 GUID and PEI Services slot `+0x20`.
+
+### Evidence boundary
+
+- **Confirmed:** `0xFF7F50C8` obtains the PEI HOB list via GetHobList and scans type-4 GUID HOBs.
+- **Confirmed:** backup SiInitPreMemFsp and PchInitFspTgl both lookup/fallback-create the same `EA0597FF...` HOB with total length `0x40), GUID at `+0x08), payload at `+0x18), and fallback first DWORD `0xFF`.
+- **Not established:** whether these FSP-M and FSP-S modules receive the same physical HOB list across their respective invocations; that depends on the bootloader/FSP handoff path.
+- **Not established:** that this PCH HOB is related to CpuMpPei's separate D178 microcode-region HOB.
+
+PI cross-check: PI 1.9 defines `GetHobList()` as returning the HOB-list pointer; the PEI Services table contains the GetHobList service. <https://uefi.org/specs/PI/1.9/V1_Services_PEI.html> <https://uefi.org/specs/PI/1.9/V1_PEI_Services_Table.html>

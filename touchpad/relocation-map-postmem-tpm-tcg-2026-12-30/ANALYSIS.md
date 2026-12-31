@@ -2502,3 +2502,19 @@ FspInitPreMem builds private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` from the
 - **Unknown:** whether the alternate `[interface+0x34]` pointer is used on the target boot; semantic name/type of PD_M fields `+0x24` and `+0x30`; exact module name for FFS C5BC0719; runtime execution and PPI installation success.
 
 This replaces the earlier generic description "descriptor-backed buffer" with the more precise **FSP-M CfgRegion / ADLU-PD_M** identification. It also closes the static pointer-provenance chain from the FSP configuration region to the MRC context consumed by SiInitPreMemFsp.
+
+
+### Raw default PD_M section located in FV_FSP_M
+
+The repository's uploaded scan output `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt` adds a direct raw-data match:
+
+- FFS GUID: `D5B86AEA-6AF7-40D4-8014-982301BC3D89` in FV_FSP_M and FV_FSP_M_BACKUP.
+- Raw section payload size: `0xB40` (2,880 bytes).
+- SHA-256: `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`.
+- Exact raw-byte scan result: `SIG_ADLU_PD_M offset=0x0`.
+- The enclosing `body.bin` (2,884 bytes, including the raw-section header) has the same signature at offset `0x4`; its SHA-256 is `ca2820b17acf2a48214076cd29bec3c5ba0987fb5efd7ba3623a20aeee7bb897`.
+- The same raw-section payload hash is listed for the primary and backup FSP-M volumes.
+
+This is a concrete firmware-stored ADLU/PD_M default object, not just a runtime pointer inferred from disassembly. It is a strong candidate for the FSP-M configuration region selected by C5BC0719. The FSP_INFO_HEADER raw section is separately inventoried as a 152-byte payload with SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`.
+
+**Not yet confirmed:** the header's actual `CfgRegionOffset` and `CfgRegionSize` values have not yet been read from the 152-byte raw header and compared against the FFS location/size. Until that comparison is done, identify D5B86AEA as the firmware-stored PD_M candidate, not conclusively as the exact byte range selected by the FSP_INFO_HEADER fallback path.

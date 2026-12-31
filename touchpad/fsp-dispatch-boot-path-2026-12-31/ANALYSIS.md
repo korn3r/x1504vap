@@ -3767,3 +3767,40 @@ Callback `0xFF953763`:
 ### Revised evidence boundary
 
 The earlier apparent argument mismatch was a disassembly-reading error: state 3 jumps over the zero pushes used by other states. The corrected static evidence shows ResetType 3, ResetStatus 0, DataSize `0x24`, and ResetData pointing to the HOB payload at `+4`; PEI Core's ResetSystem2 proxy forwards these four values unchanged to Reset2 PPI.
+
+
+## FSP-M state-3 reset gate: C133 record and PCR delta (2027-01-01)
+
+### Call path and trigger predicate
+- Backup SiInitPreMemFsp TE SHA-256: `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- Caller `0xFF7FD5DD` invokes helper `0xFF802A5C` with `ECX=EDI`, where EDI is the C133 counted-record collection pointer carried by the caller.
+- `0xFF802A5C` looks up key `B94C004C-A0AB-40F0-9B61-0B2588BEFDC6` and then key `AB4AF366-2250-40C3-92DB-3661C6713C5A` using the custom counted-record lookup `0xFF7F63F2`. The latter record is the one whose bytes at offsets +0x1C, +0x1D and +0x1F drive the PCR update below.
+- PCR access helper `0xFF7F7508` constructs address `0xFDB80004` for `CL=0xB8, EDX=4` and reads a DWORD. The address construction is consistent with the PCH PCR access form `SBREG_BAR + (PortID << 16) + RegisterOffset`, with SBREG_BAR `0xFD000000`, PortID `0xB8`, offset `0x04`. The Intel PCH documentation describes this generic PCR addressing model; it does not, by itself, identify the semantic name of this particular PortID/register. [Intel PCH PCR addressing reference](https://cdrdv2-public.intel.com/337347/337347_CNL_PCH_EDS_H_009.pdf#page=298).
+- The routine saves the original PCR DWORD in EBP, computes and writes a modified value through `0xFF7F754C`, sets bit 0, reads the DWORD back into ESI, then performs additional PCH setup calls.
+- At `0xFF802B7A–0xFF802B82`, the exact reset-request gate is:
+  `((PCR_after XOR PCR_before) AND 0x4160) != 0`.
+  If zero, it returns without constructing the state-3 ResetData request. If nonzero, it copies the static GUID at `0xFF880650`, builds the `PCH_RESET` ResetData buffer, and calls `0xFF801AFF` with requested state 3.
+- Mask `0x4160` selects changed bits 14, 8, 6 and 5 (bit mask `0x4000 | 0x0100 | 0x0060`). This is a test of the before/after PCR value, not a direct test of the C133 record bytes.
+
+### C133 record and default initializer
+- The key `AB4AF366-2250-40C3-92DB-3661C6713C5A` is present in the primary C133 descriptor inventory at `0xFFBD01E8`, with record size `0x24`, type `0x03`, initializer `0xFFB42DB3`. See `touchpad/siinitprememfsp-c133-key-inventory-vs-backup-lookups-2026-12-31/ANALYSIS.md`.
+- Primary initializer `0xFFB42DB3` writes WORD `0x0102` at record offset `+0x1F` and BYTE `4` at offset `+0x1D`. It does not explicitly write offset `+0x1C`.
+- Backup consumer `0xFF802A5C` interprets offset `+0x1D` as a selector for PCR bits 6:5:
+  - 0 → clear bits 6:5;
+  - 1 → set bit 5, clear bit 6;
+  - 2 → set bit 6, clear bit 5;
+  - 3 → set both bits;
+  - 4 → preserve the previous bits 6:5 (`PCR_before & 0x60`).
+- Offset `+0x1F` controls PCR bit 14:
+  - 0 → clear bit 14;
+  - 1 → set bit 14;
+  - 2 → preserve the previous bit 14 (`PCR_before & 0x4000`).
+  The initializer's WORD `0x0102` therefore selects mode 2 in the low byte, i.e. preserve bit 14; the high byte at +0x20 is not interpreted by this specific routine.
+- Offset `+0x1C` controls PCR bit 4: nonzero sets bit 4; zero clears it. Its runtime/default value is not established by this initializer alone.
+- The consumer also sets PCR bit 0 unconditionally. Its final predicate does not include bits 4 or 0.
+
+### What is established and what remains unknown
+- **Confirmed:** the PCH reset request is conditional on a change in PCR DWORD `0xFDB80004` affecting at least one of bits 14, 8, 6 or 5. The C133 record provides explicit mode selectors for bits 6:5 and 14; the primary initializer sets those selectors to preserve the pre-existing values.
+- **Observed:** this particular default initializer therefore does not itself force bits 6:5 or bit 14 to a new value. The gate may still become true because of a change in bit 8, another producer/runtime modification, or a different record instance/value.
+- **Unknown:** semantic register name for PortID `0xB8`, offset `0x04`; semantic names for the C133 record's selector bytes; the runtime value of record offset `+0x1C`; why bit 8 is included in the delta mask although this routine's explicit value-construction logic does not set/clear it; and the actual before/after PCR values on this machine.
+- Do not interpret mask `0x4160` as a generic "reset enabled" bitfield. It is specifically a change detector on the observed PCR DWORD.

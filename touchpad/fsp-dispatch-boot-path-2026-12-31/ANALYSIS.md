@@ -2932,3 +2932,13 @@ Additional TPM-related GUID-HOB paths were checked because they contain larger H
 ### Other FSP-S modules checked for direct CreateHob slot pattern
 
 Full disassemblies of `FspInit` (`84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`), `SaInitFsp` (`65042404a54abdcb3393f0226b4a3fb21c2914b0471777628e7202c799d06db5`), `FspNotifyPhasePeim` (`f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb`), `FspEndOfPei2Peim` (`60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313`), and `PcatSingleSegmentPciCfg2Pei` (`f34c9ca307533fdb69aef1896233b38b1fc259f9f3e735e4af40f559d8537881`) showed no direct `call DWORD PTR [reg+0x34]` pattern in the checked disassemblies. This is a narrow instruction-pattern triage, not proof that those modules cannot create HOBs via a wrapper or indirect call.
+
+### FSP wrapper PEIM CreateHob thunk check
+
+Additional wrapper images were checked after the platform PEIM pass:
+
+- `FspmWrapperPeim` TE SHA-256 `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`: no direct `call DWORD PTR [reg+0x34]` instruction was found in the full disassembly.
+- `FspWrapperPeim` TE SHA-256 `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c`: one generic CreateHob thunk at RVA `0x5E7`; no direct call to that thunk address was found in the same disassembly.
+- `FspsWrapperPeim` TE SHA-256 `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`: one generic CreateHob thunk at RVA `0x6B9`; no direct call to that thunk address was found in the same disassembly.
+
+These are instruction/xref triage results only. The two unreferenced thunks could still be reached indirectly; no D178 GUID-HOB creation path was established in these wrappers.

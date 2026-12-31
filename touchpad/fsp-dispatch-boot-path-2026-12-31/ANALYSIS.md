@@ -4056,3 +4056,49 @@ At `0xFF7FD977`, caller branches specifically on classifier result 3, then consu
 - **Confirmed (static):** values `0x5180`, `0x7A00`, `0x7A80` map to class values 5 and 4 as above.
 - **Confirmed (static):** class 4 causes `0xFF802339` to return before PCR B8:30xx configuration.
 - **Unknown:** exact target/register semantics of indexed address `0x000F8002`; meaning of classes 4/5; source of PCR B8:04 bit 8.
+## Correction and completion: platform classifier uses PCIe ECAM, not PCD pointer (2027-01-01)
+
+### Correction to the immediately preceding interpretation
+
+The earlier statement that PPI method slot `+0x10` is `GetPtr` was incorrect for `EFI_PEI_PCD_PPI`. The PI PCD PPI layout begins with `SetSku` at `+0x00`, then `Get8` `+0x04`, `Get16` `+0x08`, `Get32` `+0x0C`, and `Get64` `+0x10`. Its `Get64(Guid, TokenNumber)` method is the method used here. The interface is `EFI_PEI_PCD_PPI` GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F1`; the token-space GUID is `977C97C1-47E1-4B6B-9669-436699CBE45B` (`gSiPkgTokenSpaceGuid`).
+
+### Exact call chain
+
+- `0xFF7F7A50` calls PEI Services LocatePpi with GUID pointer `0xFF880220` and returns the `EFI_PEI_PCD_PPI` interface.
+- `0xFF8050B9` calls that helper, then invokes interface slot `+0x10` with token-space GUID pointer `0xFF880800` and token `0x200002`.
+- This is `EFI_PEI_PCD_PPI.Get64(gSiPkgTokenSpaceGuid, 0x200002)`, not GetPtr.
+- Existing PCD database analysis identifies this exact DynamicEx token as `PcdSiPciExpressBaseAddress`, UINT64, raw default `0x00000000C0000000`. FSP PEIM `FspPcdInit` can update the same token using Set64 based on PCI configuration selector `0x80000060`; therefore the value at this read site is runtime-configurable and must not be hardcoded to the default.
+- `0xFF7F92BE` takes that 64-bit base in EDX:EAX, adds caller offset `0x000F8002` (plus its generic index-derived term, zero at this callsite), and reads a WORD from `[base + 0xF8002]`.
+
+### Address decode
+
+PCIe ECAM offset formula:
+`(Bus << 20) | (Device << 15) | (Function << 12) | RegisterOffset`.
+
+`0x000F8002 = (Bus 0, Device 31, Function 0, Register 2)`.
+
+Register offset 2 is the 16-bit PCI Device ID field. Thus the classifier reads the Device ID of PCI BDF `00:1f.0` through the platform's PCIe ECAM aperture. With the raw PCD default base `0xC0000000`, the absolute address would be `0xC00F8002`; the firmware correctly obtains the base through PCD instead of embedding that absolute address in this code path.
+
+### Device-ID classification
+
+After `AND 0xFFE0`, the code maps:
+- Device ID type `0x5180` -> internal class `5`.
+- Device ID type `0x7A00` or `0x7A80` -> internal class `4`.
+- Any other value -> `0xFF`.
+
+Linux i915 PCH ID definitions identify `0x5180` as `INTEL_PCH_ADP2_DEVICE_ID_TYPE`, `0x7A00` as `INTEL_PCH_ADP3_DEVICE_ID_TYPE`, and `0x7A80` as `INTEL_PCH_ADP_DEVICE_ID_TYPE` (Alder Lake PCH ID family). This external naming supports the interpretation that the firmware classifier recognizes Alder Lake PCH IDs, but does not establish which ID is present on a particular boot. References: Linux i915 PCH ID definitions, e.g. `https://www.mail-archive.com/intel-gfx%40lists.freedesktop.org/msg275045.html` and `https://www.mail-archive.com/intel-gfx%40lists.freedesktop.org/msg354848.html`.
+
+### Revised interpretation of 0xFF7F89DB
+
+`0xFF7F89DB` is now identified as a cached PCH Device-ID classifier, not an unexplained indexed hardware register read. It classifies PCI BDF `00:1f.0` Device ID via `PcdSiPciExpressBaseAddress` and caches class 5 for `0x5180`, class 4 for `0x7A00`/`0x7A80`, or `0xFF` for other IDs.
+
+`0xFF802339` exits before its secondary PCR B8:30xx setup when this classifier returns class 4. Class 5 and `0xFF` proceed to the PCR bit-8-dependent path. The classifier itself does not read or write PCR B8:04.
+
+### Evidence status
+
+- **Confirmed (static):** the `+0x10` call is `EFI_PEI_PCD_PPI.Get64(Guid, TokenNumber)`.
+- **Confirmed (static + PCD DB):** the queried pair is `{gSiPkgTokenSpaceGuid, 0x200002}`, identified as `PcdSiPciExpressBaseAddress` (UINT64).
+- **Confirmed (static):** the helper adds ECAM offset `0xF8002` and reads a WORD, corresponding to BDF `00:1f.0`, register offset 2 (Device ID).
+- **Confirmed (external ID mapping):** `0x5180`, `0x7A00`, `0x7A80` are Alder Lake PCH device-ID types.
+- **Confirmed (static):** class 4 bypasses `0xFF802339` secondary PCR B8:30xx configuration.
+- **Unknown (runtime):** actual `PcdSiPciExpressBaseAddress` after any Set64 update; actual Device ID returned on this boot; whether this classifier executes; and source of PCR B8:04 bit 8.

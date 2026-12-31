@@ -266,3 +266,70 @@ The entrypoint's separate PCD write sets PcdFspsBaseAddress to 0xFF732070, which
 - **Confirmed (static, cross-image):** FvBb1Pei changes record 22 DWORD5 from 0x0200 to 0x0A00 under the valid _FVH condition; RomLayoutDxe selects records with (DWORD5 & 0x808) == 0x800 and calls ProcessFirmwareVolume using their base/length.
 - **Strongly inferred:** this callback flag update is what makes the FV at 0xFF732000 eligible for RomLayoutDxe's immediate memory-FV processing path.
 - **Unknown:** whether the callback actually fires, whether ProcessFirmwareVolume accepts the volume at runtime, and whether the FSP-S image begins exactly at FV offset 0x70.
+
+
+## Follow-up: nested FSP-S FV and FSPH.ImageBase correlate with ROML record 7 (2026-12-31)
+
+The raw outer FSP-S FV was inspected at the address used by the FvBb1Pei PCD write. This resolves the meaning of the +0x70 offset and exposes a second address relationship with ROML.
+
+### Outer FV and FFS nesting
+
+Source file:
+`/home/u/code/x1504vap315-all-extract/11 -- FV_FSP_S.dump/body.bin`
+
+- Outer FV size: `0xB0000`; FV header at offset 0 has `HeaderLength=0x48), checksum field `0xE614), and calculated 16-bit header sum `0x0000).
+- First outer FFS begins at offset `0x48), GUID `3417F275-4CF1-42D8-A0C3-B3F60779DF4D`, type `0x0B`, size `0x5A028`.
+- Its first section is type `0x19`, offset `0x60`, size `0x0C`.
+- The next section is type `0x17` (`EFI_SECTION_FIRMWARE_VOLUME_IMAGE`), offset `0x6C`, size `0x5A004`. Its payload begins at offset `0x70).
+- Therefore `PcdFspsBaseAddress=0xFF732070` points exactly to the payload start of this firmware-volume-image section, not to the outer FFS header.
+
+### Nested FV at outer offset 0x70
+
+The payload at outer offset `0x70` is a valid PI FV:
+
+- FileSystemGuid: `8C8CE578-8A3D-4F1C-9935-896185C32DD3`
+- FvLength: `0x5A000`
+- Signature: `_FVH`
+- Attributes: `0x0004FEFF`
+- HeaderLength: `0x48`
+- Checksum field: `0x4610`; calculated 16-bit header sum: `0x0000`
+- ExtHeaderOffset: `0x60`
+- Extension-header GUID: `1B5C27FE-F01C-4FBC-AEAE-341B2E992A17`
+- Extension-header size: `0x14`
+- First nested FFS begins at nested-FV offset `0x78` (outer file offset `0xE8`), after the extension header and alignment.
+- First nested FFS GUID: `912740BE-2284-4734-B971-84B027353F0C`; type `0x01` (RAW); size `0xB4`.
+- Its RAW section begins at outer offset `0x100`; section type `0x19`, size `0x9C`; payload begins at `0x104` and starts with `FSPH`.
+
+The nested FV's SHA-256 is `847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92` (exact byte range outer body `[0x70:0x5A070]`, length `0x5A000`). The extracted nested-volume file `11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/body.bin` is byte-identical to this range.
+
+### FSPH fields and ROML record 7
+
+The 0x58-byte FSP Info Header payload at outer offset `0x104` has SHA-256 `150dcfeecb8cb9396e253517187113eb6394ab703833bbfbf58f8200f39046db` and these decoded fields:
+
+- Signature: `FSPH`
+- ImageRevision: `0x0C01F320`
+- ImageSize: `0x5A000`
+- ImageBase: `0xFFA80070`
+- CfgRegionOffset: `0x0`
+- CfgRegionSize: `0x0`
+
+This is not the previously analyzed FSP-M FSPH (SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`): although ImageRevision matches, its ImageSize is `0xBD000`, ImageBase is `0xFFB30000`, and CfgRegionOffset/Size are `0xAD004/0xB40`.
+
+ROML record 7 is:
+- Base `0xFFA80000`
+- Length `0xB0000`
+- Flash offset `0x00A80000`
+- zero GUID
+- DWORD5 `0x8A00)
+
+The nested FSPH ImageBase `0xFFA80070` equals record 7 Base + `0x70), and FSPH ImageSize `0x5A000` equals the nested FV length exactly. This is a strong static address/size correlation between the FSPH-described image and ROML record 7.
+
+### Evidence classification and limits
+
+- **Confirmed (raw bytes):** `0xFF732070) is the payload start of an `EFI_SECTION_FIRMWARE_VOLUME_IMAGE` in the outer FSP-S FV; the payload is a valid nested FV with a valid header checksum.
+- **Confirmed (raw bytes):** the nested FV contains a RAW FFS file with an FSP Info Header whose ImageSize is `0x5A000` and ImageBase is `0xFFA80070`.
+- **Confirmed (byte identity):** the nested FV byte range in the outer FSP-S FV exactly matches the separately extracted Volume image section.
+- **Confirmed (ROML correlation):** FSPH.ImageBase equals ROML record 7 Base + `0x70); FSPH.ImageSize equals the nested FV length.
+- **Strongly inferred:** the nested FV is intended to be represented/mapped at the address described by FSPH.ImageBase, inside the ROML record 7 address range. The geometry is exact, but static data alone does not establish that the image is copied/mapped there at runtime.
+- **Unknown:** whether bytes at physical/runtime address `0xFFA80070` are identical to this nested FV on the target boot; why record 7's initial DWORD5 is `0x8A00`; whether this FSPH-described image is used by a particular FSP boot path; and whether its address is a load destination, preferred base, or another platform-specific convention.
+- **Important distinction:** `PcdFspsBaseAddress=0xFF732070` points to the nested-FV payload inside the outer FSP-S container. The FSPH embedded in that nested FV separately declares `ImageBase=0xFFA80070`. These are two different address spaces/roles and must not be conflated.

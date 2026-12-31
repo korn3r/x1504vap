@@ -1390,10 +1390,11 @@ This is consistent with the `AdvancedAcpiDxe` MCFG branch: the code sets the fir
 A provider-side audit now confirms that the FspInit 5CB9 proxy does not forward standard PI PCD arguments correctly. The detailed trace, including FSP-M PcdPeim descriptor `0xFFB37EE8`, interface table `0xFFB37E70`, method addresses, and FspInit argument shift, is recorded in [455702CE-HOB-PRODUCER-2026-12-31.md](455702CE-HOB-PRODUCER-2026-12-31.md#critical-correction-5cb9-proxy-forwards-the-pcd-interface-pointer-as-a-method-argument-2026-12-31).
 
 Summary:
-- FspInit resolves `EFI_PEI_PCD_PPI_GUID` and stores the returned interface at `0x4C00`.
-- Audited PcdPeim PI PCD providers implement Get16Ex/GetPtrEx/GetSizeEx with exactly two arguments: token-space GUID and token number; SetSku takes one SKU ID. They do not take a `This` argument.
-- FspInit's proxy wrappers push the underlying PCD interface pointer as the first argument to those methods. For the observed `0xFFB52489` call, Get16Ex therefore receives the PCD interface pointer as Guid and `0xFFB5242D` as TokenNumber.
-- This is a confirmed static argument shift for the inspected providers. Which PPI instance is returned and whether these call paths execute on a particular boot remain unknown.
+- FspInit helper `0xF42` separately locates `EFI_PEI_PCD_PPI_GUID` and uses the returned interface directly at `.text+0x813` through slot `+0x28`; it does **not** populate global `0x4C00`.
+- The 5CB9 proxy's underlying object pointer is assigned to `0x4C00` from `[EDI+0x68C]` at `.text+0x898`. EDI is recovered from the active CoreStack context (saved EAX, or a fallback derived from saved EDX) and is used as a large configuration-like structure.
+- The proxy wrappers prepend the `[EDI+0x68C]` object pointer to the forwarded argument words and dispatch through selected slots on that object. The numeric slot offsets resemble selected `EFI_PEI_PCD_PPI` slots, but the object type is not established.
+- Standard PI PCD methods do not take a `This` argument. Therefore the ABI mismatch is conditional: it would apply if `[EDI+0x68C]` were a standard PI PCD interface, but static dataflow does not prove that identity.
+- The inspected FSP-M and FV_MAIN_WRAPPER PcdPeim implementations remain valid evidence for the standard PI PCD ABI. Whether the 5CB9 proxy target is one of those providers, another PCD-related interface, or a private `This`-style interface remains unknown. Runtime dispatch and actual call execution are also unproven.
 
 
 

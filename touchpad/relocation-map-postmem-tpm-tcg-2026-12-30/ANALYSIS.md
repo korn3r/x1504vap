@@ -2837,3 +2837,33 @@ Next validation should inspect PcdDxe raw-section header and bytes around `0xAD4
 - `0x42` is the firmware database's raw default, not proof of the runtime value on a particular boot. Other PCD writers or initialization paths may change it before Get8Ex.
 - No writer to this exact GUID/token pair has yet been established. Need search for Set8Ex / Set8 / protocol setter calls using GUID `D34D3234-38BA-428B-9ACD-84E830A80785` and token `0x50000002`.
 - Do not identify this token as `PcdFspmUpdDataAddress64`: its GUID is AMI token space, method is Get8Ex, and datum is UINT8.
+
+
+## Cross-module audit of AMI token-space GUID D34D3234... (2026-12-31)
+
+Target token space: `D34D3234-38BA-428B-9ACD-84E830A80785` (GUID-table index 1 in FV_MAIN_WRAPPER PcdDxe database). Target DynamicEx token: `0x50000002`.
+
+### Confirmed direct reader
+- PE32+ image SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4`, source FFS GUID `8886FB0F-40A1-488E-B1AE-19A8945C1DAC`, FV_MAIN_WRAPPER path `.../486 8886FB0F-40A1-488E-B1AE-19A8945C1DAC/0 Raw section with PE32 image/body.bin`.
+- At RVA `0x3260C`, calls helper `0x354F0`, sets EDX=`0x50000002`, RCX=pointer to GUID at RVA `0x358A0`, then calls interface slot `+0x08` (EFI_PCD_PROTOCOL.Get8Ex). This is a read of the target pair, not a write.
+- Returned AL is compared with `0x41`; values greater than `0x41` take the subsequent indirect-call branch.
+- The same FFS GUID occurs in FV_APP_REGION as a different PE32+ image SHA `c3276623d73201f6a0341d082113c7eabcff9754c60ad76d6e9358847badd1bf`, size 719136. Its disassembly contains many data-decoding false-positive immediates `0x50000001`, but no confirmed executable reference to token `0x50000002` in the reviewed output. Do not treat raw GUID occurrence as a writer.
+
+### Other code references to the same token-space GUID
+The following FV_MAIN_WRAPPER PE images reference the same GUID in executable code but request the adjacent token `0x50000001`, not target `0x50000002`. Each uses an indirect method at interface offset `+0x30` after passing GUID in RCX and token in EDX; with the EFI_PCD_PROTOCOL interface this is GetBoolEx. These are readers of the sibling token, not writers of target token 2:
+- Setup PE32 SHA `d1b333b9ecf82042523e153ef066b461799f29d3a25c626e230b40d7c7324215`: caller RVA `0x25612-0x25626`, GUID at RVA `0x278A0`, token `0x50000001`.
+- EsaFull PE32 SHA `9a38884d5d6b7890fa24afc5cfba420b2791d0ea25aa22befe84c6bebbb7094e`: caller RVA `0xAB5B3-0xAB5C7`, GUID at RVA `0x12BB80`, token `0x50000001`.
+- AMITSE PE32 SHA `4ba799afce0a767f275e5e6ac3182dbd056cd80de45edb291d6c0215c9379e9b`: caller RVA `0x53C9F-0x53CB3`, GUID at RVA `0x57790`, token `0x50000001`.
+- AsusSeupItemControllBin PE32 SHA `c03eb90c250bad25ac1875b65a9b6cac7d538e967f3d3acc6d65ff95f31dfff1`: caller RVA `0x545-0x559`, GUID at RVA `0x960`, token `0x50000001`.
+- ManufactureDxeToolBin PE32 SHA `ed26239e3ee5279ea493a5274d98f1d1e88e2431ae4b09092cc322112170060e`: caller RVA `0x3FD-0x411`, GUID at RVA `0x2230`, token `0x50000001`.
+
+### Setter search status
+- No direct Set8Ex call for `{D34D3234-38BA-428B-9ACD-84E830A80785}, 0x50000002` was identified in the reviewed code references above.
+- For EFI_PCD_PROTOCOL, Set8Ex is interface slot `+0x40`; a confirmed writer must be tied to the correct interface GUID and arguments `(TokenSpaceGuid, TokenNumber, UINT8 Value)`. A generic call through `+0x40` is not sufficient without interface identity.
+- Repository text search for literal GUID/token did not return additional code references; raw GUID hits include PcdDxe database copies and data-only occurrences. This is not a complete negative for dynamic GUID construction, wrappers, or runtime writes through another path.
+- Current classification: target token 2 has one statically identified Get8Ex reader; no statically confirmed setter/writer yet. The sibling token 1 has multiple GetBoolEx readers.
+
+### Evidence limits
+- The token's symbolic PCD name remains unavailable because PcdNameTableOffset is zero.
+- The runtime value may differ from raw default `0x42` if a setter or initialization path changes it before the reader executes.
+- The FFS GUID of the Get8Ex reader has not been assigned a symbolic module name; keep it identified by FFS GUID and image SHA.

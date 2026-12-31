@@ -199,3 +199,27 @@ ComponentAttribute=0x2003 has component-type nibble 2 (FSP-M) and low attribute 
 The dump ends at offset 0x27. It includes CfgRegionOffset but not the DWORD at offset 0x28 (CfgRegionSize); the previously inventoried CfgRegionSize value is not independently revalidated by this 0x28-byte excerpt.
 
 Reference for the field layout and conditional meaning of ImageAttribute bit 1: Intel FSP External Architecture Specification v2.3/v2.4, FSP_INFO_HEADER table and revision history. The primary evidence for the values above remains the user-supplied raw bytes and matching SHA-256.
+
+
+## Correction: primary-versus-backup header comparison (2026-12-31)
+
+User supplied the first 0x30 bytes of both raw FSP_INFO_HEADER files and verified both SHA-256 values:
+
+- Primary: `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`
+- Backup: `1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719`
+
+The 0x30-byte dumps are identical except for bytes at offsets 0x1C–0x1F (ImageBase):
+- Primary: `00 00 B3 FF` = `0xFFB30000`
+- Backup: `00 20 7E FF` = `0xFF7E2000`
+
+Both copies have identical values for:
+- HeaderLength: `0x58`
+- SpecVersion byte at 0x0A: `0x06`
+- HeaderRevision byte at 0x0B: `0x20`
+- ImageSize: `0x000BD000`
+- ImageAttribute: `0x0003`
+- ComponentAttribute: `0x2003`
+- CfgRegionOffset: `0x000AD004`
+- CfgRegionSize: `0x00000B40` (bytes at 0x28–0x2B)
+
+**Supersedes the earlier implication that the unusual SpecVersion/HeaderRevision pair might be backup-specific.** The pair is common to both copies and therefore cannot explain the primary/backup selection. The header comparison supports that the two FSP-M variants share the same header configuration and differ in the preferred image base; it does not establish which PEI Core SEC invokes.

@@ -111,3 +111,27 @@ A second call at `0x9A12–0x9A19` searches another GUID HOB at RVA `0xBBE0`; wh
 - Which PEIM or DXE component creates this GUID HOB, and what value it places in the first payload byte.
 - Whether the HOB exists and the bit is set on a particular boot.
 - The identity/provider of the context interface used by `0xADFC` to retrieve the HOB-list pointer.
+
+
+### Confirmed source of the HOB list
+
+The previously unresolved context object at global `0xC4A8` is the EFI System Table:
+
+- DXE entry code stores incoming `RDX` at global `0xC4A8` at RVA `0x468`.
+- `0xAE1A` reads `[SystemTable+0x68]`, which is `NumberOfTableEntries`.
+- `0xAE23` reads `[SystemTable+0x70]`, which is `ConfigurationTable`.
+- `0xAE38–0xAE5A` walks 24-byte `EFI_CONFIGURATION_TABLE` entries, comparing the 16-byte vendor-table GUID and loading the matching `VendorTable` pointer.
+- The GUID constant at image RVA/raw offset `0xBCB0) is:
+  `4c f2 39 77 d7 93 d4 11 9a 3a 00 90 27 3f c1 4d`,
+  which decodes to `7739F24C-93D7-11D4-9A3A-0090273FC14D` (`gEfiHobListGuid`).
+- The GitHub `image.bin` was fetched from the same embedded-image object directory; its Git blob SHA is `da01b44948617733d9acab4fd21d84ba24c1afd5`.
+
+Therefore `0xADFC` resolves the standard HOB-list configuration-table entry from `EFI_SYSTEM_TABLE.ConfigurationTable`, caches its `VendorTable` pointer at `0xC4D0`, and `0xAE68` searches that HOB list.
+
+### Artifact-offset discrepancy requiring verification
+
+The local extracted-file `xxd` output supplied during investigation showed target GUID bytes `22 e3 77 44 89 24 e5 df a1 cf 31 21 da 3a 04 b6` at offset `0xBC80`. However, the GitHub embedded-image `image.bin` fetched for this object has different bytes at raw offset `0xBC80` (`ce 02 57 45 db 4a d9 45 8b 27 f7 b0 d9 79 8a e0`). Its PE section table maps `.data` RVA `0xBBA0` to raw offset `0xBBA0`, so this difference is not explained by a normal RVA-to-file-offset translation.
+
+The disassembly at `0x9943` does pass address `0xBC80` to the HOB lookup helper. The target GUID value previously decoded from the local extraction must therefore remain provisional until the exact local `body.bin` hash is compared with the GitHub `image.bin` object and the disassembly's source artifact is reconciled. The HOB-list retrieval via `gEfiHobListGuid` is independently confirmed.
+
+**Next verification:** compare `sha256sum "$IMG"` with the embedded-image object SHA (directory name `21acef16ee5449d445f1701ebdeaa9ffe39a742791f327d0a63f49790cf28bde`) and, if they differ, identify which extracted FFS copy produced the archived image.

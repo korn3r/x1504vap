@@ -2892,3 +2892,23 @@ User-provided recursive scan output was reviewed from `touchpad/cmd-output.txt`.
 - One confirmed direct reader remains: the PE32+ image with FFS GUID `8886FB0F-40A1-488E-B1AE-19A8945C1DAC`, SHA-256 `d30f8b5d50c60d1f5ec7a099e47ab2a1b6fec3987d5dad3081681bb0801977e4`, calling EFI_PCD_PROTOCOL.Get8Ex for token `0x50000002`.
 - No confirmed writer for `{D34D3234-38BA-428B-9ACD-84E830A80785}, 0x50000002` has been found in this follow-up.
 - Unknown: whether another image uses a wrapper, dynamically constructed GUID, or generic PCD setter path to modify this token at runtime.
+
+
+### PcdDxe internal callback dispatcher audit (2026-12-31)
+
+Image:
+- PcdDxe PE32+ image SHA-256: `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8/disassembly.asm`.
+
+Confirmed internal callback dispatcher:
+- Function `0x1754` traverses a doubly-linked list whose head pointer is global `0x28A0).
+- It computes the list sentinel from the global base and count/index in R8, traverses links, and calls each node's function pointer at `[node+0x10]` (`0x17A7)); next link is loaded from `[node]` (`0x17AA`).
+- The dispatcher forwards the incoming operation arguments to callback functions. This is an internal PcdDxe callback registry/dispatch path, not proof of a particular callback registration or target token.
+- Function `0x17D0` is a PCD update/set path. Its control flow reaches callback dispatcher `0x1754` at `0x1874` after token validation and descriptor/value resolution. This establishes that at least this update path invokes registered callbacks.
+- A separate helper at `0x21B8` obtains a pool allocation via Boot Services slot `+0x40`; it is not itself a PCD Set8Ex implementation.
+- PcdDxe also exposes callback-related protocol methods, but this audit has not yet identified a registration entry whose GUID/token filter matches `{D34D3234-38BA-428B-9ACD-84E830A80785}, 0x50000002`.
+
+Evidence limits:
+- The callback list is runtime state; the static image does not show which callbacks are actually registered during a particular boot.
+- No target-token callback registration or callback body that writes token `0x50000002` has yet been established.
+- The known AMI module still provides a confirmed Get8Ex reader of the target token; no confirmed setter/writer has been identified.

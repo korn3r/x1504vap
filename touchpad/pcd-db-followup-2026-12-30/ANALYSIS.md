@@ -870,3 +870,16 @@ The `AsusAppDxeSmm` PE32+ image has a DXE dependency expression containing `13A3
 Across these three x64 DXE images, no confirmed call to `Set8Ex` / other DynamicEx setters or `CallbackOnSet` for token space `D34D3234-38BA-428B-9ACD-84E830A80785`, token `0x50000002`, was found. `PlatformInitAdvancedDxe` is the only one of these three with confirmed PCD setter calls, and those calls use standard tokens `0x232`/`0x233`; `AdvancedAcpiDxe` is getter-only; `PolicyInitAdvancedDxe` call-offset lookalikes resolve to Boot Services.
 
 **Evidence boundary:** static disassembly/call-argument analysis only. It does not prove execution on a particular boot or exclude setters in other DXE images, dynamically dispatched helpers, SMM code, or runtime-generated PCD calls.
+
+
+## PlatformInitDxe: native PCD Set8 audit and RegisterProtocolNotify correction (2026-12-31)
+
+- PE32+ image SHA-256: `3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/3869e11c7a6c539f9348731160268abc41897617594fa56acd89baf406d53380/disassembly.asm`.
+- Helper `0x1960` obtains `gPcdProtocolGuid` (`11B34006-D85B-4D0A-A290-D5A571310EF7`) through Boot Services `LocateProtocol` at `0x1987`; returned `PCD_PROTOCOL *` is cached at global `0x51A8`. The Boot Services pointer itself is global `0x5138` (initialized from SystemTable+0x60).
+- Confirmed native PCD interface calls are made after helper `0x1960`; 69 callsites were classified: `+0x08` 20, `+0x10` 15, `+0x28` 4, `+0x30` 7, `+0x78` 23. The `+0x78` calls are native `PCD_PROTOCOL.Set8` (standard token namespace), not DynamicEx `Set8Ex`.
+- The 23 Set8 calls pass token numbers from the standard namespace, including `0x10E`, `0x10F`, `0x01C`, `0x111`, `0x112`, `0x173`, `0x049`–`0x04E`, `0x10D`, and computed indices based on `r14`. No call via the cached PCD interface uses `Set8Ex +0xA8`, `Set16Ex +0xB0`, `Set32Ex +0xB8`, `Set64Ex +0xC0`, `SetPtrEx +0xC8`, `SetBoolEx +0xD0`, or callback slots `+0xD8/+0xE0` in the reviewed disassembly.
+- **Correction to preliminary candidate classification:** function `0x818` contains a call through `[global 0x5138 + 0xA8]` at `0x859`. This is Boot Services `RegisterProtocolNotify`, not PCD `Set8Ex`, because the receiver is the Boot Services table. The same function calls Boot Services `CreateEvent` through `[0x5138 + 0x50]` at `0x842`, then registers notification for the caller-supplied GUID and returns the registration handle. It is not a PCD callback registration.
+- Thus `PlatformInitDxe` is a confirmed native PCD consumer and standard-token writer, but no DynamicEx setter/callback for target `{D34D3234-38BA-428B-9ACD-84E830A80785, 0x50000002}` is established here.
+
+**Evidence boundary:** static call/argument trace. The image may set standard PCD tokens that indirectly affect other components, but no link from those standard tokens to the target DynamicEx token has been demonstrated. No runtime execution proof.

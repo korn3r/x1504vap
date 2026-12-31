@@ -1228,3 +1228,68 @@ The later initialization path at `.text+0x88D–0x89D` reads that same field and
 **Not established:** the formal type or GUID of the object at `[EDI+0x68C]`. The eight-method count alone is not enough to identify it as the CpuMpPei 5CB9 interface; the two interfaces must remain distinct unless pointer provenance or an exact vtable match proves otherwise. In particular, FspInit's 5CB9 descriptor interface pointer `0x4B98` is not the same address as the eight-method proxy context `0x4C20`.
 
 Cross-reference: `touchpad/5cb9-publication-order-2026-12-31/ANALYSIS.md`, section 2.
+
+
+## Correction: provenance of the FspInit proxy's underlying object (2026-12-31)
+
+The earlier statement that the eight-method CoreStack proxy's source object at `[EDI+0x68C]` was probably unrelated to PCD needs a more precise boundary. The register dataflow and the surrounding FspInit code now show that `EDI` is a pointer to a large caller-supplied/configuration-like object, but the exact type and the semantic meaning of its +0x68C field are not yet proven.
+
+### 1. Recovering EDI from the active CoreStack context
+
+At `.text+0x7DF–0x7FC`:
+
+- `[FSPD+0x08]` is loaded as the current CoreStack pointer.
+- The DWORD at `[CoreStack+0x2C]` is loaded into EDX.
+- EDI is loaded from `[CoreStack+0x34]`.
+- If that saved EAX value is zero, EDI is instead computed as `[EDX+0x24] + [EDX+0x1C]`.
+
+The standard IA32 FSP `CONTEXT_STACK` layout used by EDK2 has:
+- IDTR at +0x00;
+- CR0/CR3/CR4/EFER at +0x08..+0x14;
+- saved general registers at +0x18..+0x34 in order EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX;
+- flags at +0x38;
+- FspInfoHeader at +0x3C;
+- ApiRet at +0x40;
+- ApiParam[0] and ApiParam[1] at +0x44 and +0x48.
+
+Under that layout, FspInit's loads are specifically the saved EDX and saved EAX registers from the active context frame. This explains the register provenance, but does not by itself identify what object the saved EAX points to in this ASUS execution path.
+
+### 2. EDI is used as a large configuration-like structure
+
+The same FspInit image reads many byte/word fields from EDI at offsets including:
+`+0x5E8`, `+0x682`, `+0x683`, `+0x6B8`, `+0x6C0`, `+0x6C7`, `+0x6C9`, and `+0xDA4..`.
+
+In particular:
+- `.text+0x2C02–0x2C13` reads byte `[EDI+0x683]`, shifts it left by two, and merges bit 2 into a flags DWORD in the destination object.
+- `.text+0x80A–0x811` tests that same byte to select between two PCD-related setup paths.
+- `.text+0x88D–0x89D` reads the DWORD `[EDI+0x68C]` and stores it in global `0x4C00`.
+
+This makes it reasonable to describe EDI as a large configuration/caller-data object. The exact structure definition and whether +0x68C is a PPI pointer, callback interface, or another vendor-specific object remain unknown.
+
+### 3. Important distinction: global 0x4C00 is not proven to be the result of helper 0xF42
+
+Helper `.text+0xF42` calls the PEI LocatePpi wrapper with GUID pointer `0x4790` and returns the located interface in EAX. Its observed caller at `.text+0x813` uses that returned EAX immediately for a call through `[EAX+0x28]`; the helper itself does not store the result at global `0x4C00`.
+
+By contrast, the proxy initialization path explicitly assigns:
+`[0x4C00] = [EDI+0x68C]` at `.text+0x898`.
+
+Therefore the two sources must not be conflated:
+- `0x4C00` used by the eight-method proxy is populated from the caller/configuration object field `[EDI+0x68C]`.
+- The PPI returned by `.text+0xF42` is a separate LocatePpi result consumed directly by its caller.
+- The fact that `0x4790` is the standard PI PCD PPI GUID does not prove that the separate pointer at `[EDI+0x68C]` has the same type.
+
+### Evidence classification
+
+**Confirmed from static disassembly:**
+- EDI comes from saved EAX in the active CoreStack context, or from the fallback expression based on saved EDX.
+- EDI is subsequently used as a large field-bearing structure.
+- The +0x68C DWORD is copied to global 0x4C00 and becomes the underlying object used by the eight-method proxy.
+- Helper 0xF42 returns a separate LocatePpi result and does not itself assign global 0x4C00.
+
+**Inferred:** EDI points to a caller-provided or platform configuration structure, based on the many configuration-like byte/word fields read from it.
+
+**Unknown:** the exact type of EDI; the formal type and GUID of the object at EDI+0x68C; whether that object is a PCD PPI instance or a vendor-specific interface; and who originally populated the +0x68C field.
+
+Source: `FW_DUMP/FSP/FspInit.text.asm`, offsets `.text+0x2B85–0x2C13`, `.text+0x7DF–0x811`, `.text+0x88D–0x89D`, and `.text+0xF42–0xF5D`.
+
+Reference layout cross-check: EDK2 `FspCommonLib.c` IA32 `CONTEXT_STACK` definition (IntelFsp2Pkg); see source excerpt at https://bsdio.com/edk2/docs/master/_fsp_common_lib_8c_source.html.

@@ -1296,3 +1296,72 @@ The internal worker reached by `EFI_DECOMPRESS_PROTOCOL.Decompress` (`0x10EA8`) 
 - **Strongly consistent:** this is the UEFI firmware-storage LZ77/Huffman compression algorithm described in UEFI Specification 2.10 Chapter 19.
 - **Not claimed:** the disassembly has not yet been byte-for-byte compared with EDK II `Decompress.c` / `TianoDecompress.c`, nor have the position-code constants been fully mapped. Do not label it specifically as the Tiano variant or infer that all compression formats are supported solely from this path.
 - **Runtime limitation:** this identifies the implementation available in DxeCore; it does not prove which compressed sections exercised it on a particular boot.
+
+
+## Full source-record dump cross-check (2026-12-31)
+
+The tracked 976-byte section body was decoded directly from GitHub base64. This is the complete authoritative record table; it supersedes earlier abbreviated examples and transcription tables.
+
+| # | GUID | Mapped base (DWORD0) | DWORD1 | Flash offset (DWORD2) | Length (DWORD3) | DWORD4 | DWORD5 |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9 | 0xFFFC0000 | 0 | 0x00FC0000 | 0x00040000 | 0 | 0x660A |
+| 1 | 8487985B-65AD-44D1-BA36-FD65190CEACD | 0xFFFC0000 | 0 | 0x00F80000 | 0x00040000 | 0 | 0x0200 |
+| 2 | AFDD39F1-19D7-4501-A730-CE5A27E1154B | 0xFFE90000 | 0 | 0x00E90000 | 0x000F0000 | 0 | 0 |
+| 3 | 4409A1B5-8D3E-436C-B424-B0C9F7AF1C9F | 0xFFD90000 | 0 | 0x00D90000 | 0x00100000 | 0 | 0 |
+| 4 | 61C0F511-A691-4F54-974F-B9A42172CE53 | 0xFFC90000 | 0 | 0x00C90000 | 0x00100000 | 0 | 0x660A |
+| 5 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D | 0xFFC80000 | 0 | 0x00C80000 | 0x00010000 | 1 | 0x0200 |
+| 6 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 | 0xFFB30000 | 0 | 0x00B30000 | 0x00150000 | 1 | 0x0200 |
+| 7 | zero GUID | 0xFFA80000 | 0 | 0x00A80000 | 0x000B0000 | 0 | 0x8A00 |
+| 8 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 | 0xFFA42000 | 0 | 0x00A42000 | 0x0003E000 | 0 | 0x0600 |
+| 9 | B7A3CAAA-4E10-44A5-8C2C-D2F38D5B8083 | 0xFF668000 | 0 | 0x00668000 | 0x003DA000 | 0 | 0x0200 |
+| 10 | 4F1C52D3-D824-4D2A-A2F0-EC40C23C5916 | 0xFF19A000 | 0 | 0x0019A000 | 0x004CE000 | 0 | 0x0228 |
+| 11 | 96734D4B-1DDE-4627-867C-533EFCEACEE3 | 0xFF09A000 | 0 | 0x0009A000 | 0x00100000 | 1 | 0x020A |
+| 12 | zero GUID | 0xFF098000 | 0 | 0x00098000 | 0x00002000 | 1 | 0 |
+| 13 | 3F8E4F19-8523-407F-8ACB-C562F5A36D35 | 0xFF090000 | 0 | 0x00090000 | 0x00008000 | 0 | 0x6200 |
+| 14 | zero GUID | 0xFF080000 | 0 | 0x00080000 | 0x00010000 | 1 | 0 |
+| 15 | A7EDEBD8-A8D7-48F8-81FB-837656B82077 | 0xFF050000 | 0 | 0x00050000 | 0x00030000 | 1 | 0x6200 |
+| 16 | FA4974FC-AF1D-4E5D-BDC5-DACD6D27BAEC | 0xFF020000 | 0 | 0x00020000 | 0x00030000 | 0 | 0x6200 |
+| 17 | 58CC9FE2-8C91-4C53-BEA0-51D274337CBF | 0xFF000000 | 0 | 0x00000000 | 0x00020000 | 1 | 0x6200 |
+| 18 | zero GUID | 0xFFA42000 | 0 | 0x00A42000 | 0x005BE000 | 1 | 0 |
+| 19 | 61C0F511-A691-4F54-974F-B9A42172CE53 | 0xFF942000 | 0 | 0x00942000 | 0x00100000 | 0 | 0x0200 |
+| 20 | 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D | 0xFF932000 | 0 | 0x00932000 | 0x00010000 | 1 | 0x0200 |
+| 21 | 52F1AFB6-78A6-448F-8274-F370549AC5D0 | 0xFF7E2000 | 0 | 0x007E2000 | 0x00150000 | 1 | 0x0200 |
+| 22 | zero GUID | 0xFF732000 | 0 | 0x00732000 | 0x000B0000 | 0 | 0x0200 |
+| 23 | 3DA4F21C-189D-46A3-98C0-AF814EBF01B0 | 0xFF6F4000 | 0 | 0x006F4000 | 0x0003E000 | 0 | 0x0200 |
+
+All DWORD1 fields are zero. The first 16-byte field is a ROML record identifier, but it is not proven to be the FV header's FileSystemGuid. Several identifiers correlate with FFS/container GUIDs in the extracted-volume inventory.
+
+## FvBb1Pei cross-check: record 22 is a standard FV
+
+FvBb1Pei checks the mapped region at 0xFF732000:
+- offset +0x20: 64-bit FvLength = 0x00000000000B0000;
+- offset +0x28: signature bytes 5F 46 56 48 = "_FVH".
+
+This is the standard EFI_FIRMWARE_VOLUME_HEADER layout (FileSystemGuid +0x10, FvLength +0x20, Signature +0x28). It matches ROML record 22 exactly: base 0xFF732000, length 0x000B0000, despite the record's ROML GUID being zero. Therefore a zero ROML identifier does not mean that the mapped region is not a PI firmware volume.
+
+Correction: earlier FvBb1Pei notes transcribed the signature as "HFV_". The correct ASCII is "_FVH"; the previous spelling is withdrawn.
+
+## FvBb1Pei End-of-PEI flag processing
+
+The FvBb1Pei .data section contains a NotifyPpi descriptor at 0xFFFCD0B4:
+- Flags 0x80000020;
+- GUID pointer 0xFFFCD0A4 = 605EA650-C65C-42E1-BA80-91A52AB618C6 (EFI_PEI_END_OF_PEI_PHASE_PPI_GUID);
+- callback pointer 0xFFFCCBAA.
+
+Its PEIM entrypoint at 0xFFFCCC33 conditionally registers the descriptor through PEI Services NotifyPpi (+0x24), gated by bit 0x10 in the AND of bytes at 0xC00F80DC and 0xC00FD0DC. The callback at 0xFFFCCBAA is therefore an End-of-PEI notification callback, subject to successful registration and later notification.
+
+When the FV header checks at 0xFF732000 pass, the callback updates ROML DWORD5 as follows:
+- record 23, base 0xFF6F4000: OR 0x8, 0x0200 -> 0x0208;
+- record 22, base 0xFF732000: OR 0x800, 0x0200 -> 0x0A00;
+- records 8 and 18, base 0xFFA42000: AND ~0x8 (values remain 0x0600 and 0);
+- record 7, base 0xFFA80000: AND ~0x800, 0x8A00 -> 0x8200.
+
+The separate PEIM entrypoint path writes IntelFsp2Wrapper PCDs under the valid _FVH condition:
+- record 19 at 0xFF942000 gets DWORD5 OR 0x40A (0x0200 -> 0x060A);
+- PcdFspmBaseAddress (token 0x1000) is set to 0xFF7E2000, record 21;
+- PcdFspsBaseAddress (token 0x1001) is set to 0xFF732070, which is record 22 base +0x70;
+- record 4 at 0xFFC90000 has DWORD5 AND ~0x2 (0x660A -> 0x6608).
+
+If the global bit-0x10 gate is absent or the _FVH checks fail, a fallback branch ORs 0x80 into records 19–23 (bases 0xFF942000, 0xFF932000, 0xFF7E2000, 0xFF732000, 0xFF6F4000), changing each initial 0x0200 to 0x0280.
+
+The FSP PCD token mapping is cross-referenced in touchpad/relocation-map-postmem-tpm-tcg-2026-12-30/ANALYSIS.md. These are static code paths; actual execution and successful PCD updates remain unproven.

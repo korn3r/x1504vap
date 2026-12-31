@@ -2604,3 +2604,21 @@ The PPI's `+0x08` field is the copied `BootLoaderTolumSize`; no use of that fiel
 ### Writer / runtime boundary
 
 The reviewed FspInitPreMem conversion routines receive the selected UPD pointer as a source and copy its configuration fields into keyed records; they do not write back to `PD_M+0x24` or `PD_M+0x30` in the examined paths. The raw firmware default has `NvsBufferPtr=0` and `BootLoaderTolumSize=0`. A non-NULL NvsBufferPtr observed at runtime would therefore need to come from a caller-supplied FSPM_UPD (or a modification before FSP entry), not from the record-conversion writes reviewed here. Static firmware code does not establish the actual runtime argument or whether the optional NVS path executes on a given boot.
+
+
+## Follow-up: physical FV-body offset of the FSP-M CfgRegion (2026-12-31)
+
+User-provided exact-byte scan compared the `FV_FSP_M/body.bin` with the extracted D5B86AEA raw-section payload.
+
+- FV body size: `0xBCF88`.
+- `FSP_INFO_HEADER.ImageSize`: `0xBD000`.
+- Difference: `0x78`.
+- `CfgRegionOffset`: `0xAD004`.
+- Raw `ADLUPD_M` section size: `0xB40`, SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`.
+- Exact byte search in FV body found exactly one occurrence, at offset `0xACF8C`.
+- `0xACF8C + 0x78 = 0xAD004`; thus the FSP image-relative config-region offset maps exactly to the extracted FV body offset with a constant `0x78` prefix displacement.
+- Direct comparison at `body.bin + 0xAD004` did not match; the correct body offset is `0xACF8C`.
+
+Together with the `FSPH` header, matching `CfgRegionSize=0xB40`, `ADLUPD_M` signature, and byte-identical primary/backup raw-section payloads, this is a strong exact-content confirmation that the D5B86AEA raw section is the FSP-M CfgRegion. The `0x78` mapping is observed for this extracted FV body; the precise structural composition of that omitted prefix should not be named without checking the FFS/section layout.
+
+Primary and backup headers have different ImageBase values but identical ImageSize/CfgRegionOffset/CfgRegionSize. The same raw UPD payload is present in both copies.

@@ -2978,3 +2978,17 @@ The two interface tables are distinct and non-overlapping:
 Both tables point to the same callback implementation entries: registration `0x7E8`, cancellation `0x8CC`. For `EFI_PCD_PROTOCOL`, these occupy offsets `+0x70` and `+0x78`; for `PCD_PROTOCOL`, offsets `+0xD8` and `+0xE0`. The table lengths and method order match the respective EDK II interfaces. Function `0x7F7` is inside registration function `0x7E8`, not a separate table entry.
 
 This confirms the callback API mapping, but does not establish a registered callback for token space `D34D3234-38BA-428B-9ACD-84E830A80785`, token `0x50000002`, nor identify a writer of that token.
+
+
+### Broad indirect-call inventory cross-check for DXE PCD slots (2026-12-31)
+
+Re-read `touchpad/dynamicex-pcd-indirect-calls-all.jsonl` (6,248 records from 544 disassemblies) and counted generic indirect-call offsets relevant to the PCD protocol layouts:
+- `+0x40`: 103 records across 31 object hashes.
+- `+0x70`: 25 records across 5 object hashes.
+- `+0x78`: 7 records across 7 object hashes.
+- `+0xD8`: 2 records.
+- No records at `+0xA8` or `+0xE0` in this scanner output.
+
+Interpretation is deliberately limited: the scanner records generic indirect calls through register-relative offsets and does not identify the interface type. The archive includes mixed IA32 and x64 images, so an offset cannot be assigned to an EFI_PCD_PROTOCOL/PCD_PROTOCOL method without proving the receiver interface and architecture. In particular, the many `+0x40` calls are not evidence of Set8Ex callers, and the absence of `+0xA8`/`+0xE0` in this generated inventory is only a scoped negative for this scanner's output, not proof that no setter/callback caller exists in firmware.
+
+The target-token search therefore remains open. Next filtering must start from images that reference the actual PCD protocol GUID(s) or from proven LocateProtocol/HandleProtocol results, then trace calls through the returned interface pointer. A literal token or GUID need not be present at the indirect callsite if values are passed through structures or helper arguments.

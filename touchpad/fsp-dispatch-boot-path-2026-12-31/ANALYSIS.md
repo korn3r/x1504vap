@@ -2096,3 +2096,61 @@ The PI specification defines a Volume Top File (VTF) as an FFS file positioned s
 Therefore, the extracted `Volume Top File` should be treated as the reset/bootstrap VTF, not automatically equated with the separate FFS file type `EFI_FV_FILETYPE_SECURITY_CORE`. The SEC/PEI loader's selector-3 scan explicitly looks for a file whose FFS Type byte is 0x03; selector 4 looks for Type 0x04. The VTF may itself be type 0x03, but its actual FFS Type byte has not been recovered from the GitHub-published files.
 
 The BB1 PEI Core TE ImageBase is `0xFFFC0214`, and the FV_BB1 volume is 0x40000 bytes. This is consistent with an FV base of `0xFFFC0000` and an FV end at `0x100000000`; treat that base as an inference until the FV header/runtime pointer is independently checked. The VTF code reads fixed top-of-address-space values at `0xFFFFFFE0` and `0xFFFFFFFC`; their values/provenance remain unknown.
+
+## Follow-up: reset vector enters Volume Top File and dispatches FSP-T TempRamInit (2026-12-31)
+
+The user supplied the raw FV_BB1 tail and target bytes. FV_BB1 body SHA-256 is `aef678506c850a1710475dcfff97c6bb8633bd97695cf13ed3a5b4541d6ae187`; size is `0x40000`. Its FV header declares FvLength `0x40000`, HeaderLength `0x48`. The inferred mapping `FV_BB1 base = 0xFFFC0000` places the FV end at the 4-GiB boundary.
+
+### Reset vector
+
+At FV offset `0x3FFF0` (linear address `0xFFFFFFF0` under that mapping), bytes are:
+
+```
+90 90 E9 E3 AE 90 90 90 FA 00 00 00 00 00 FC FF
+```
+
+16-bit decode:
+- `0xFFFFFFF0`: NOP
+- `0xFFFFFFF1`: NOP
+- `0xFFFFFFF2`: `JMP rel16` with displacement `0xAEE3`
+- The architectural reset CS hidden base is `0xFFFF0000`; after the near relative jump, linear target is `0xFFFFAED8`.
+- With the inferred FV base `0xFFFC0000`, target FV offset is `0x3AED8`.
+
+The attempted local command using `dd count=0x100` did not decode the target because GNU dd rejected that count syntax. The raw bytes at offset `0x3AED8` were nevertheless supplied and independently match the archived VTF TE image.
+
+### VTF image match and first-stage dispatch
+
+GitHub archive object:
+- `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/disassembly.asm`
+- SHA in object name is the TE image SHA-256.
+- Disassembly section metadata: `.text` file offset `0xF0`, RVA `0x280`, VA `0xFFFFAED8`.
+- This exactly matches the reset-vector destination under the FV mapping above.
+
+At `0xFFFFAF4A` onward, the VTF code:
+1. Reads a candidate FV/header pointer from global `0xFFFFE4E8`.
+2. Uses PCI configuration mechanism #1 (writes CF8 at `0xFFFFAF5A`, reads CFC at `0xFFFFAF63`) to test bit `0x10` in the value read.
+3. On the selected path, adjusts the candidate pointer using global `0xFFFFE4EC`.
+4. Validates `_FVH` at FV header offset `+0x28`.
+5. Reads FV header fields and advances to an aligned FSP header location.
+6. Compares the FSP_INFO_HEADER GUID bytes against `912740BE-2284-4734-B971-84B027353F0C` at `0xFFFFAFB0–0xFFFFAFD5`.
+7. Checks the byte at `[header+0x1B]` equals `0x19` at `0xFFFFAFDA–0xFFFFAFE4`.
+8. Loads DWORD `[header+0x1C]` and adds DWORD `[header+0x30]` at `0xFFFFAFE8–0xFFFFAFEB`.
+9. Selects a stack slot based on the candidate/boundary checks and executes `jmp eax` at `0xFFFFB011`.
+
+Given the FSP_INFO_HEADER layout, the calculation is `ImageBase + TempRamInitEntryOffset`. Thus the VTF statically implements an FSP-T TempRamInit dispatch, rather than directly entering the BB1 PEI Core at `0xFFFC05D1`.
+
+After the dispatched entry returns, the VTF checks status at `0xFFFFB013`; only `EFI_SUCCESS (0)` and `EFI_NOT_FOUND (0x8000000E)` continue. It then proceeds through `0xFFFFB0B8` and `0xFFFFB11E` into the already documented post-TempRamInit path, which resolves SEC/PEI Core FFS files and calls the selected PEI Core entrypoint.
+
+### Backup FV comparison
+
+The user supplied these body hashes:
+- Primary `FV_BB1`: `aef678506c850a1710475dcfff97c6bb8633bd97695cf13ed3a5b4541d6ae187`.
+- Backup `FV_BB1_BACKUP`: `090eb3d421c5153085dc1c71ba4b32f0119ebc203c3ecdfdbec971495df4e2c9`.
+
+Bytes at `0x3AED0..0x3AF0F` and reset vector `0x3FFF0..0x3FFFF` are identical in both volumes. This establishes identical reset target bytes and initial VTF instructions at the inspected locations, but not that every byte in the two VTF images is identical.
+
+**Confirmed (static):** the reset vector's relative branch target matches the VTF TE image's `.text` VA `0xFFFFAED8`; the VTF code computes an FSP header's `ImageBase + TempRamInitEntryOffset` and jumps to that result.
+
+**Strong inference:** the initial reset path dispatches FSP-T TempRamInit before the later generic SEC/PEI Core resolver. The selected FSP-T instance and runtime target remain to be identified from the VTF globals / FV contents and actual platform memory map.
+
+**Unknown:** exact runtime values of `0xFFFFE4E8` and `0xFFFFE4EC`, which FSP-T FV is selected by the PCI test, the concrete FSP-T ImageBase/TempRamInitEntryOffset pair, and whether the same path is taken on every boot.

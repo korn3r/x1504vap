@@ -3470,3 +3470,15 @@ References:
 - PI Specification 1.8A, x86 PEI Services pointer retrieval: `https://uefi.org/specs/PI/1.8A/V1_PEI_Foundation.html`.
 - EDK2 `MdePkg/Include/Pi/PiPeiCis.h`: `ResetSystem2` table member and prototype.
 - UEFI ResetSystem documentation: `https://uefi.org/specs/UEFI/2.11/08_Services_Runtime_Services.html`.
+
+
+## ResetSystemPei provider-side cross-check
+
+The FV_FSP_M inventory also contains a ResetSystemPei TE image:
+- TE SHA-256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`.
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/4 ResetSystemPei/1 TE image section/body.bin`.
+- Entry point VA `0xFFB3825D` checks `EFI_PEI_RESET2_PPI_GUID` (`6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`) using LocatePpi and installs its PPI list when the PPI is absent.
+- Its `Reset2` PPI descriptor at `0xFFB38750` points to interface object `0xFFB3878C`; the method pointer is `0xFFB3837D`, the module's `ResetSystem2` implementation.
+- The method contains the reset recursion-depth HOB path and dispatches registered reset filters/notifications/handlers. This is consistent with the generic PI reset architecture.
+
+**Boundary:** this confirms that FV_FSP_M contains a provider of `EFI_PEI_RESET2_PPI` and its `ResetSystem2` method. It does not by itself prove the exact PEI Core bridge from the PEI Services table slot `+0x80` to this PPI method, nor identify which registered platform-specific reset handler recognizes GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`. Keep those two links as open runtime/provider details.

@@ -1,0 +1,54 @@
+# FvBb1Pei ROML / first-volume scan
+
+Date: 2026-12-31
+
+## Image identity
+
+- Module: `FvBb1Pei`
+- FFS GUID: `289EFB98-9F4C-47F5-9AC4-35A4D847B0A9`
+- TE SHA-256: `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`
+- Image base: `0xFFFC C8A4`
+- Entry RVA: `0x2FD`, entry VA: `0xFFFC CBA1`
+- Disassembly: `FW_DUMP/objdump-archive/objects/b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d/disassembly.asm`
+- Metadata: `FW_DUMP/objdump-archive/objects/b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d/metadata.json`
+
+## Static observations
+
+### Entry path
+
+- Entry VA `0xFFFC CBA1` jumps to `0xFFFC CC33`.
+- `0xFFFC CBAA` calls `0xFFFC CEC2`, then validates the returned pointer and inspects a structure at offset `+0x2C).
+- It checks the dword signature `0x4C4D4F52` (little-endian bytes `52 4F 4D 4C`, ASCII `ROML`).
+- The routine reads fields at offsets `+0x04`, `+0x08`, `+0x0C), and iterates a table beginning at `+0x10). The record stride used for the output table is `0x30).
+- It allocates a `0x30)-byte header plus `count * 0x30)-byte records and copies/normalizes fields into that allocation. This is static behavior; the semantic names of the source fields remain unknown.
+
+### PEI FFS lookup path at 0xFFFC CEC2
+
+- `0xFFFC CEC2` obtains the PEI Services pointer using the image's SIDT-based helper convention.
+- It calls the PEI Services entry at offset `+0x38), passing an initial/null volume handle and an output handle. In the PI PEI Services table this offset is `FfsFindNextVolume`.
+- It then calls the PEI Services entry at offset `+0x68), passing the resulting volume handle, a GUID pointer at `0xFFFC D074`, and an output file handle. In the PI PEI Services table this offset is `FfsFindFileByName`.
+- GUID bytes at `0xFFFC D074): `17 3C 1C C9 74 FC E5 46 BD BE 6F 48 6A 5A 9F 3C`, decoding to `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- The returned file-related pointer is advanced by `0x2C) and checked for the `ROML` signature by the caller.
+
+### Separate HOB lookup helper
+
+- `0xFFFC CF3F` calls PEI Services at offset `+0x30` (GetHobList).
+- `0xFFFC CF8B` walks the returned HOB list and compares GUID-HOB GUIDs against the 16-byte constant at `0xFFFC D084`.
+- Bytes at `0xFFFC D084`: `1C 78 00 E3 5D 5F 40 AB B8 37 9C 3C 07 69 84 82`, decoding to `E300781C-5F5D-AB40-B837-9C3C07698482`.
+- If this HOB lookup returns no match, the caller path invokes `0xFFFC CDC2` and retries the lookup. The HOB's semantic purpose is not identified.
+
+## Evidence classification
+
+- **Confirmed (static):** the code invokes PEI Services slots `+0x38` and `+0x68), corresponding to `FfsFindNextVolume` and `FfsFindFileByName` in the PI PEI Services table.
+- **Confirmed (static):** the file GUID passed to `FfsFindFileByName` is `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- **Confirmed (static):** the caller validates a `ROML` signature at offset `+0x2C) of the returned object and parses a count/stride-based table.
+- **Inferred:** the target FFS file contains a ROM-layout-like descriptor consumed to build a normalized table.
+- **Unknown:** the actual file's module/name, the meanings of the ROML fields and records, the GUID-HOB semantics, whether this code path executes on the target boot, and whether any PPI is installed by this module.
+- **Not established:** no `InstallPpi` call has yet been tied to the ROML parsing path. Do not describe this as an FV Info PPI publisher.
+
+## Next verification
+
+1. Search the extracted firmware and repository for GUID `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+2. Locate the corresponding FFS file and inspect its sections and bytes around offset `0x2C) to validate the `ROML` structure.
+3. Identify the GUID-HOB `E300781C-5F5D-AB40-B837-9C3C07698482` producer/consumer.
+4. Continue xref analysis from the normalized `0x30)-byte record table to determine its consumers and any subsequent PPI publication.

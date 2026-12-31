@@ -1458,3 +1458,78 @@ The module entry point is `0x3F6`, not the trampoline at `0x3D6`. A full-image t
 **Next target:** continue the external-module search at the actual FSP-S API dispatch boundary. Prioritize code/data references to the FSP-S API entry offset and any wrapper callback table, rather than treating every FSPD+0x08 swap as the producer of FspInit's saved-EAX input.
 
 Evidence: `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`; archive metadata `FW_DUMP/objdump-archive/objects/8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368/metadata.json`.
+
+
+
+## FSP-M PeiCore dispatch review and CONTEXT_STACK layout cross-check (2026-12-31)
+
+### PeiCore image examined
+
+- Module: `PeiCore` in `12 -- FV_FSP_M.dump`.
+- TE object SHA-256: `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`.
+- Image base: `0xFFB30B7C`; entry-point RVA `0x3B9`; entry-point VA `0xFFB30F35`.
+- Archive source: `FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/disassembly.asm`.
+
+The PEI Core entrypoint at `0xFFB30F35` establishes a conventional PEI-core frame and enters its initialization path. Its dispatch path contains indirect calls, but this pass did not identify a static direct call to FSP-S FspInit or a construction of the FspInit-specific CoreStack frame.
+
+### False-positive review: PeiCore offsets +0x34 and +0x2C
+
+The code at `0xFFB31049–0xFFB311A2` is a relocation/fixup path for the PEI Core's own data structure:
+
+- `[EBX+0x34]` is used as a loop count.
+- `[EBX+0x3C]` is a pointer to a table of 0x20-byte records.
+- The loop adjusts record fields at `+0x10` and `+0x14` by the image relocation delta.
+- At `0xFFB311CA–0xFFB311D6`, a 64-bit quantity at `[EDX+0x30]` / `[EDX+0x34]` is adjusted with ADD/ADC or SUB/SBB.
+- The following stores at `0xFFB311F2–0xFFB3122D` populate a separate descriptor at `EDX+0x10..+0x2C`, using PEI-core image and relocation fields from `EBX`.
+
+This is not evidence that the PEI Core writes saved EDX/EAX into a CONTEXT_STACK at offsets +0x2C/+0x34. The matching offsets are incidental fields in relocation metadata and a 64-bit value.
+
+**Observed:** this PeiCore image has internal stack/IDTR helpers and an indirect call at `0xFFB312B6`, but the inspected path does not expose the FspInit caller's saved-register frame.
+
+**Not established:** whether the indirect call at `0xFFB312B6` can reach FspInit on a particular dispatch pass; no runtime dispatch trace is available.
+
+### Exact IA32 CONTEXT_STACK field offsets
+
+The FSP common-library definition in EDK II declares the IA32 structure as:
+
+1. IDTR limit/base/reserved: bytes `0x00–0x07`;
+2. CR0, CR3, CR4, EFER: offsets `0x08, 0x0C, 0x10, 0x14`;
+3. `Registers[8]` beginning at `0x18), in order EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX;
+4. Flags at `0x38);
+5. FspInfoHeader at `0x3C);
+6. ApiRet at `0x40);
+7. ApiParam[0] and ApiParam[1] at `0x44) and `0x48).
+
+Consequently:
+- saved EDX is exactly CONTEXT_STACK+`0x2C`;
+- saved EAX is exactly CONTEXT_STACK+`0x34`.
+
+This independently confirms the field interpretation used in the FspInit analysis. It does not identify which firmware routine created the particular runtime object.
+
+Reference implementation: `IntelFsp2Pkg/Library/BaseFspCommonLib/FspCommonLib.c`, `CONTEXT_STACK` definition and `CONTEXT_STACK_OFFSET` macro:
+https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/Library/BaseFspCommonLib/FspCommonLib.c
+
+### FspGlobalDataInitPei stack-swap trampoline is a distinct frame
+
+A related but distinct context-switch sequence exists in `FspGlobalDataInitPei`:
+
+- Object SHA-256: `1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a`.
+- Trampoline: `0xFFB38A42–0xFFB38A61`.
+- Exchange helper: `0xFFB38BFD–0xFFB38C0D`.
+- The helper reads the global object from `0xFED00148`, loads its old `+0x08` pointer, stores the passed stack pointer into `+0x08`, and returns the old pointer.
+- The trampoline saves EAX, EFLAGS, PUSHA registers and IDTR, passes its current ESP to the helper, switches ESP to the returned pointer, restores IDTR/registers/flags, and returns.
+
+With the helper argument pointing at the SIDT storage, this trampoline's visible PUSHA layout has saved EDX at `+0x1C` and saved EAX at `+0x24`, not at the FspInit CONTEXT_STACK offsets +0x2C/+0x34. The separately pushed pre-PUSHA EAX is at +0x2C. Therefore this particular frame must not be labelled the CONTEXT_STACK consumed by FspInit without an additional base/layout transformation.
+
+The same general +0x08 exchange pattern is present in `FspsWrapperPeim` (documented above). These are evidence of shared-context stack switching, but not yet proof of the producer for the CONTEXT_STACK frame read by FspInit.
+
+### Updated direction
+
+The FspInit field offsets are now independently confirmed against EDK II's CONTEXT_STACK definition. The FSP-M PeiCore's +0x34 hits are unrelated relocation fields, and the inspected FspGlobalDataInitPei/FspsWrapperPeim trampolines use a different visible frame layout.
+
+The next discriminating target is the FSP API entry/context-construction path that creates the full CONTEXT_STACK (including IDTR, CR0/CR3/CR4/EFER, GP registers, flags, FspInfoHeader and API parameters). Prioritize the firmware's FSP-M SEC/API-entry implementation and its FspInit call setup over further generic PEI dispatcher offset scans.
+
+Evidence:
+- PeiCore disassembly and metadata under `FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/`.
+- FspGlobalDataInitPei disassembly under `FW_DUMP/objdump-archive/objects/1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a/`.
+- EDK II `FspCommonLib.c` reference above.

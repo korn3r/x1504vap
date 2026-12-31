@@ -207,3 +207,41 @@ No archive path matched the SEC/bootblock/FSP-SEC/reset-vector name patterns in 
 ### Next discriminating check
 
 Extract and identify the FV_BB1 PEI Core TE image, then compare its SHA-256, image base, entrypoint, and service-table implementation against the FSP-M PEI Core already analyzed. This will establish whether the two PEI Core images are identical or distinct, but SEC handoff evidence will still be needed to identify the active one.
+
+
+## Follow-up: FV_BB1 PEI Core identity compared with FSP-M PEI Core
+
+The user extracted the FV_BB1 PEI Core TE image from:
+
+`18 -- FV_BB1.dump/0 289EFB98-9F4C-47F5-9AC4-35A4D847B0A9/2 PeiCore/0 TE image section/body.bin`
+
+The reported SHA-256 is `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea`, exactly matching the previously analyzed FV_BB1 PEI Core object.
+
+Reported TE fields:
+
+- Machine: Intel i386
+- Sections: 3
+- StrippedSize: `0x01A8` (424)
+- EntryPoint RVA: `0x03BD`
+- BaseOfCode: `0x0220`
+- ImageBase: `0xFFFC0214`
+- EntryPoint VA: `0xFFFC05D1`
+
+Comparison with the FSP-M PEI Core:
+
+| Field | FV_BB1 PEI Core | FSP-M PEI Core |
+|---|---:|---:|
+| SHA-256 | `512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea` | `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db` |
+| ImageBase | `0xFFFC0214` | `0xFFB30B7C` |
+| EntryPoint RVA | `0x3BD` | `0x3B9` |
+| EntryPoint VA | `0xFFFC05D1` | `0xFFB30F35` |
+
+**Confirmed:** These are distinct PEI Core binaries at different image bases and with different entrypoint RVAs. The FV_BB1 image is the same binary previously analyzed in the FV_BB1 PPI-database study. Its PEI Services table and InstallPpi/LocatePpi/ReInstallPpi behavior are documented above in this file.
+
+**Tool note:** GNU `objdump` in the user's environment did not recognize the raw TE file when invoked directly. This is a format-support limitation of that invocation; use the existing TE-aware archive disassembly rather than treating the error as evidence of a malformed image.
+
+**Still unknown:** Which entrypoint SEC actually calls. The existence of both distinct PEI Core images and their respective PPI database implementations does not identify the active one.
+
+### Next check
+
+The remaining decisive artifact is the SEC/bootblock handoff or the SEC code that constructs `EFI_SEC_PEI_HAND_OFF` and invokes a PEI Core entrypoint. The FV_BB1 archive name scan only found the PEI Core module; it did not identify SEC by the tested names. Continue with the firmware's SEC/bootblock volume or raw bootblock/reset-vector region, rather than further comparing the already-identified PEI Core binaries.

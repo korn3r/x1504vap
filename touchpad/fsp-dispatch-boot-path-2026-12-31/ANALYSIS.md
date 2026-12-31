@@ -2828,3 +2828,25 @@ This pass followed GUID-HOB construction paths in the primary FSP-M `SiInitPreMe
 ### Best next target
 
 The remaining high-value path is the FSP-T-to-FSP-M handoff and any platform/SEC PEIM that transfers the microcode-region descriptor into the PEI HOB list. Audit the FSP-T HOB list construction and the FSP-M consumers of the HOB list, then compare the exact descriptor field layout expected by CpuMpPei (`+0x18/+0x1C` base and `+0x20/+0x24` size). Keep the component attribution open until a matching GUID and payload flow are demonstrated.
+
+
+## SiInitFsp GUID HOB at RVA 0x1B6F: identity check (2026-12-31)
+
+The tracked embedded PE32 image was read directly from GitHub:
+
+- Image: `FW_DUMP/objdump-archive/embedded-images/objects/f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d/image.bin`
+- PE32 SHA-256: `f4719244ff365c3bb80b19b9de1484dcf6b3af36b4eff9a89e2db148c1f56b0d`
+- Git blob SHA: `5f5f84d7875122dac3d05b030be361708ee2cb0e`
+- PE sections: `.text` RVA/raw `0x220`, `.data` RVA/raw `0x37020`, `.reloc` RVA/raw `0x3D760`.
+
+At RVA `0x1B6F-0x1B80`, the code requests a type-4 GUID HOB with total length `0x18C`, then copies 16 bytes from RVA `0x379C0` to HOB offset `+0x08`. Directly decoding the embedded image at RVA `0x379C0` gives:
+
+- Bytes: `6E 30 D0 CC A1 7F F5 4D 99 99 C1 F8 9A 1D 1B A9`
+- EFI GUID: `CCD0306E-7FA1-4DF5-9999-C1F89A1D1BA9`
+- Payload length: `0x174` (HOB total length `0x18C` minus 0x18-byte HOB/GUID header).
+
+**Confirmed:** this specific SiInitFsp GUID HOB is not the CpuMpPei microcode-region HOB identified by GUID `D178F11D-8716-418E-A131-967D2AC42833`. The two GUIDs differ. The examined HOB therefore does not establish the missing microcode-region producer.
+
+**Unknown:** semantic name and payload schema of `CCD0306E-7FA1-4DF5-9999-C1F89A1D1BA9`; whether another SiInitFsp path or another PEIM creates the `D178...` HOB.
+
+This is a targeted identity check for the RVA `0x1B6F` HOB only, not an exhaustive audit of every GUID HOB created by SiInitFsp.

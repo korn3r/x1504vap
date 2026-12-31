@@ -1007,3 +1007,23 @@ The local FSP-M `PcdPeim` Raw database is only 0x1A0 bytes, with LocalTokenCount
 - **Inferred:** the PEI-written 64-bit value is intended to be consumed later by SaLateInitSmm as an address/base component.
 - **Unknown:** runtime success, exact PCD DB/HOB instance used by the DXE service, exact ExMap/local descriptor row, and hardware-semantic name of the value.
 - **Negative:** this remains unrelated to the original AMI token `{D34D3234-38BA-428B-9ACD-84E830A80785, 0x50000002}`.
+
+
+### FSP-M PcdPeim Raw DB mapping for `{gSiPkgTokenSpaceGuid, 0x200002}` (2026-12-31)
+
+Raw database path: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/3 PcdPeim/0 Raw section/body.bin`; SHA-256 `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`, size `0x1A0`.
+
+Correctly parsed header (BuildVersion 7): `Length=0x1A0`, `LengthForAllSkus=0x1A0`, `UninitDataBaseSize=0x41`, `LocalTokenNumberTableOffset=0xF8`, `ExMapTableOffset=0x70`, `GuidTableOffset=0x144`, `StringTableOffset=0x180`, `SizeTableOffset=0x192`, `SkuIdTableOffset=0x50`, `PcdNameTableOffset=0`, `LocalTokenCount=0x13`, `ExTokenCount=0x11`, `GuidTableCount=3` (count at header offset `0x48`).
+
+GUID table:
+- index 0: `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`
+- index 1: `977C97C1-47E1-4B6B-9669-436699CBE45B` (`gSiPkgTokenSpaceGuid`)
+- index 2: `AC05BF33-995A-4ED4-AAB8-EF7AE80F5CB0`
+
+ExMap rows for GUID index 1:
+- `ExMap[5]` at `0x98`: ExToken `0x00200001`, LocalToken 8, GUID index 1; LocalToken descriptor at `0x114` = `0x04000068` (bytes `68 00 00 04`).
+- `ExMap[6]` at `0xA0`: ExToken `0x00200002`, LocalToken 9, GUID index 1; LocalToken descriptor at `0x118` = `0x08000060` (bytes `60 00 00 08`).
+
+This confirms the FSP-M PcdPeim database has an ExMap entry for exactly `{977C97C1-47E1-4B6B-9669-436699CBE45B, 0x200002}` and maps it to LocalToken 9. Descriptor `0x08000060` has the same `0x08` type prefix as the previously audited UINT64 descriptor `0x080001B8`; this agrees with the observed PEI `Set64` and SMM `Get64Ex` callsites. Descriptor value offset is `0x60`. The bytes at database offset `0x60`, and the corresponding SizeTable entry, still need to be inspected before documenting the initial stored value and any size metadata. The PCD name remains unavailable because `PcdNameTableOffset=0`.
+
+This is the FSP-M PEI PCD database. Do not conflate it with the separate FV_MAIN_WRAPPER PcdPeim database (LocalTokenCount 501), which is the database used in the earlier AMI-token investigation.

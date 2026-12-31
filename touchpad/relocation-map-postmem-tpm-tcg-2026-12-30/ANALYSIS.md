@@ -2518,3 +2518,38 @@ The repository's uploaded scan output `FW_DUMP/cmd-output/fc4dd4f2-provider-scan
 This is a concrete firmware-stored ADLU/PD_M default object, not just a runtime pointer inferred from disassembly. It is a strong candidate for the FSP-M configuration region selected by C5BC0719. The FSP_INFO_HEADER raw section is separately inventoried as a 152-byte payload with SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`.
 
 **Not yet confirmed:** the header's actual `CfgRegionOffset` and `CfgRegionSize` values have not yet been read from the 152-byte raw header and compared against the FFS location/size. Until that comparison is done, identify D5B86AEA as the firmware-stored PD_M candidate, not conclusively as the exact byte range selected by the FSP_INFO_HEADER fallback path.
+
+
+## Follow-up: exact FSP-M CfgRegion match and raw ADLUPD_M defaults (2026-12-31)
+
+User-provided output from primary and backup FV_FSP_M raw-section files:
+
+### FSP_INFO_HEADER
+
+Primary header: size 0x98, SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`; signature `FSPH`; ImageSize `0xBD000`; ImageBase `0xFFB30000`; CfgRegionOffset `0xAD004`; CfgRegionSize `0xB40`.
+
+Backup header: size 0x98, SHA-256 `1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719`; ImageBase `0xFF7E2000`; ImageSize, CfgRegionOffset and CfgRegionSize match primary.
+
+**Correction:** the previous diagnostic script unpacked DWORDs beginning at header offset `0x1C`, so its second value was the field at `+0x20`, not CfgRegionOffset at `+0x24`. Correct arithmetic: primary `0xFFB30000 + 0x000AD004 = 0xFFBDD004`; backup `0xFF7E2000 + 0x000AD004 = 0xFF88D004`.
+
+Both CfgRegionSize values equal `0xB40`, exactly the D5B86AEA raw-section length.
+
+### ADLUPD_M raw section
+
+Primary and backup are byte-identical: FFS GUID `D5B86AEA-6AF7-40D4-8014-982301BC3D89`, raw section size `0xB40`, SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`, signature `ADLUPD_M`.
+
+Default raw DWORD values: `PD_M+0x24 = 0x00000000`; `PD_M+0x28 = 0xFEF17F00`; `PD_M+0x30 = 0x00000000`. Bytes at `+0x20`: `01 00 00 00 00 00 00 00 00 7f f1 fe 00 80 02 00`.
+
+### Consequence for private PPI interpretation
+
+FspInitPreMem copies DWORDs `[PD_M_copy+0x24]` and `[PD_M_copy+0x30]` into private PPI interface offsets `+0x04` and `+0x08` respectively (`0xFFBD7133–0xFFBD713F`). The firmware-stored default therefore supplies zero for both interface pointers.
+
+- **Confirmed:** the copy operation and field transfer are static; the raw firmware default has zero at offsets +0x24 and +0x30.
+- **Unknown:** whether the bootloader modifies the configuration region before FSP entry, whether runtime PD_M values at those offsets are nonzero, and whether SiInitPreMemFsp's callback path runs with a non-NULL context.
+- **Unknown:** semantic identity of PD_M+0x28 (raw value `0xFEF17F00`); do not infer a pointer target from its value alone.
+
+The code installs the private PPI before later FspInitPreMem routines process configuration records. Raw defaults alone do not prove that the private PPI consumer receives a valid context on the target boot. Runtime input UPD values or a later write must be established before treating PPI+0x04 as a live context pointer.
+
+### Evidence boundary
+
+The exact FSP header/section size match plus `ADLUPD_M` signature, FFS identity, and matching primary/backup bytes establish that this FFS raw section is the firmware-stored FSP-M configuration region. The remaining unresolved issue is the runtime value/provenance of fields +0x24 and +0x30, not the identity or size of the default configuration region.

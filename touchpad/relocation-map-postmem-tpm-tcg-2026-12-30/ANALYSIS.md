@@ -2653,3 +2653,22 @@ User-provided primary and backup `header.bin` dumps are byte-identical:
 **Precise interpretation:** `0x78` is the complete extracted header-file span used by UEFIExtract when splitting this FV into `header.bin` and `body.bin`. It is **not** the EFI_FIRMWARE_VOLUME_HEADER.HeaderLength field; that field is `0x48`. The FV extended header begins at `0x60` and is `0x14` bytes long. The four trailing `FF` bytes at `0x74` complete the extracted `0x78)-byte prefix. The primary/backup `header.bin` files are identical, although their embedded FSPH ImageBase values in the body differ.
 
 This explains the previously observed address mapping exactly: FSP image-relative `CfgRegionOffset=0xAD004` maps to extracted `body.bin+0xACF8C` after subtracting the extracted header span `0x78`. The same relation holds in both FV copies.
+
+
+### FSP-M primary/backup load-address translation (2026-12-31)
+
+Using the user-verified FSP_INFO_HEADER values and exact CfgRegion byte match:
+
+| Field | Primary | Backup |
+|---|---:|---:|
+| FSPH ImageBase | `0xFFB30000` | `0xFF7E2000` |
+| ImageSize / FV length | `0xBD000` | `0xBD000` |
+| Image end (exclusive) | `0xFFBED000` | `0xFF89F000` |
+| CfgRegionOffset | `0xAD004` | `0xAD004` |
+| CfgRegion start | `0xFFBDD004` | `0xFF88D004` |
+| CfgRegionSize | `0xB40` | `0xB40` |
+| CfgRegion end (exclusive) | `0xFFBDDB44` | `0xFF88DB44` |
+
+The FSP image span described by ImageBase/ImageSize is exactly the full FV length `0xBD000`. The extracted FV representation splits this into a `0x78)-byte `header.bin` and a `0xBCF88)-byte `body.bin`; the FSPH itself is located at FV-relative offset `0x94` (body offset `0x1C`). The config payload is at FV-relative offset `0xAD004`, equivalently body offset `0xACF8C`. The primary/backup ImageBase delta is `0x34E000`, and the corresponding CfgRegion start/end addresses differ by the same amount.
+
+**Addressing caution:** these are addresses described by the static FSP_INFO_HEADER load-base fields. They establish the intended image-relative address calculation; they do not independently prove the physical memory map or actual runtime placement on a particular boot.

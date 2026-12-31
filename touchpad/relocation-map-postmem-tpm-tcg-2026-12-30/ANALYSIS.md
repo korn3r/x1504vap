@@ -2291,3 +2291,58 @@ Image: `SiInitPreMemFsp`, SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae7
 - The raw bytes immediately after these records include strings `DDR4`, `DDR5`, `LPDDR5`, `LPDDR4`, and `UNKNOWN`. Their proximity is observed; no direct mapping from these labels to the callback records or selector values has been proven.
 
 Evidence limits: the callback's static code path and schema-list append are confirmed, but the table consumer, runtime invocation, branch selection, and meaning of the three unmatched GUIDs remain unknown.
+
+
+## Follow-up: callback table bytes and MRC BDAT output-layout match (2026-12-31)
+
+### Raw table scan
+
+Main `SiInitPreMemFsp` TE image SHA-256:
+`a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+The raw image was rescanned for the three callback pointer values and candidate table addresses:
+
+- `0xFFBB1277` occurs once, at raw TE offset `0x989D8`.
+- `0xFFB578A8` occurs once, at raw TE offset `0x989E8`.
+- `0xFFBBEFE8` occurs once, at raw TE offset `0x989F8`.
+- The three occurrences are the +0x08 DWORD in three adjacent 16-byte records beginning at raw offsets `0x989D0`, `0x989E0`, and `0x989F0`.
+- The fourth adjacent 16-byte record begins at `0x98A00`; its +0x08 bytes begin the ASCII string `DDR4`.
+- Following strings at raw offsets `0x98A08`, `0x98A10`, `0x98A18`, `0x98A20`, and `0x98A28` are `DDR4`, `DDR5`, `LPDDR5`, `LPDDR4`, and `UNKNOWN`.
+- A separate pointer list in raw `.data` at offsets `0x94BA4–0x94BB8` contains pointers to those five strings (VA `0xFFBD1AEC`, `0xFFBD1AF4`, `0xFFBD1AFC`, `0xFFBD1B04`, `0xFFBD1B0C`).
+- Exact pointer-value scan found no absolute pointer to the start of the three-record block (`0xFFBD1AB4`) or its first three record addresses in the raw image. No direct executable call/reference to the three callback addresses was found in the main disassembly. The consumer/dispatcher of these records remains unknown.
+- The 16-byte record fields beyond the callback pointer are not decoded semantically; do not infer callback selector meanings from nearby string labels.
+
+### Strong structural correspondence to Intel MRC BDAT output
+
+Intel Coffee Lake/Whiskey Lake EDK II source declares, in its MRC output structure:
+
+```c
+union {
+  MRC_BDAT_SCHEMA_LIST_HOB *Pointer;
+  UINT64 Data;
+} BdatSchemasHob;
+
+union {
+  BDAT_MEMORY_DATA_HOB *Pointer;
+  UINT64 Data;
+} BdatMemoryHob[MAX_SCHEMA_LIST_LENGTH];
+```
+
+with `MAX_SCHEMA_LIST_LENGTH == 10`.
+
+In ASUS `SiInitPreMemFsp` callback `0xFFBBEFE8`:
+
+- DWORD `[Context+0x20D0C]` is treated as the schema-list HOB pointer.
+- Ten candidate entries are read at `[Context+0x20D14 + index*8]`, for index 0..9.
+- On successful schema HOB creation, the callback appends its GUID to the schema-list HOB and writes the new HOB pointer to the selected 8-byte slot.
+
+The adjacency (`+0x08)) and ten 8-byte entries match the Intel `BdatSchemasHob` followed by `BdatMemoryHob[10]` layout exactly at the level of field widths and array shape.
+
+Evidence classification:
+- **Confirmed:** ASUS code treats `+0x20D0C` as a schema-list HOB pointer and iterates ten 8-byte schema-HOB pointer slots beginning at `+0x20D14`.
+- **Strongly inferred:** this region corresponds to Intel MRC `BdatSchemasHob` followed by `BdatMemoryHob[MAX_SCHEMA_LIST_LENGTH]` in an MRC output structure (or a layout-compatible copy).
+- **Not established:** the complete enclosing object type is exactly `MrcOutput` or `MrcParameters`; exact field offsets cannot be matched to the public source revision without the full ASUS structure definition.
+- **Not established:** the adjacent callback-record block is the dispatcher for this routine. The data and code are related by function purpose only so far; no table-use cross-reference was found.
+
+Public source:
+- Intel Coffee Lake/Whiskey Lake EDK II `MrcRmtData.h` / `MrcOutput` patch excerpt: `https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/`

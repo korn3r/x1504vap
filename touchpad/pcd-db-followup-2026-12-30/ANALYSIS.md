@@ -1122,3 +1122,26 @@ Evidence status:
 - **Externally symbol-mapped:** token names `PcdPciExpressRegionLength` and `PcdSiPciExpressBaseAddress` from Intel Alder Lake SiPkg DEC source with exact GUID/token IDs and matching datum widths.
 - **Inferred strongly:** the pair configures the PCI Express MMIO region base and length.
 - **Unknown:** runtime PCI configuration DWORD, whether each conditional setter executes/succeeds, and which other modules consume the length token.
+
+
+
+### Bounded repository search for PcdPciExpressRegionLength consumers (2026-12-31)
+
+A repository-wide GitHub code search was performed for:
+- immediate token literal `0x200001`;
+- decimal/short form `200001`;
+- symbolic name `PcdPciExpressRegionLength`;
+- token-space GUID `977C97C1-47E1-4B6B-9669-436699CBE45B`;
+- symbolic token-space name `gSiPkgTokenSpaceGuid`.
+
+Results:
+- The only executable disassembly hits for literal `0x200001` were the primary and backup copies of `FspPcdInit`, both the same logical implementation. The call at primary VA `0xFFB38F51` is the known `EFI_PEI_PCD_PPI.Set32` writer.
+- The other exact-token hits were the existing audit documentation; no additional disassembly consumer was returned.
+- Search for the symbolic PCD name and textual token-space GUID returned only the audit document. This is expected for stripped firmware where GUID bytes are stored in binary and may not be rendered as symbolic text.
+- The broad text search for `0x200001` also produced unrelated CSE, ACPI, and Windows-driver resource data hits. These are not PCD references and were excluded.
+
+Current conclusion:
+- **Confirmed writer:** FspPcdInit only (plus identical backup copy).
+- **No additional consumer identified** in the repository's indexed disassembly by literal token search.
+- **Not a proof of absence:** consumers may obtain the token ID/GUID from data tables, compute it, or use a wrapper with non-immediate arguments. A definitive all-image audit requires scanning executable image bytes/disassembly with dataflow-aware PCD-call recognition and matching the token-space GUID, not text search alone.
+- SaLateInitSmm remains a confirmed consumer of `PcdSiPciExpressBaseAddress` (`0x200002`) and has no identified `PcdPciExpressRegionLength` (`0x200001`) read in its reviewed disassembly.

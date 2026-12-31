@@ -1027,3 +1027,13 @@ ExMap rows for GUID index 1:
 This confirms the FSP-M PcdPeim database has an ExMap entry for exactly `{977C97C1-47E1-4B6B-9669-436699CBE45B, 0x200002}` and maps it to LocalToken 9. Descriptor `0x08000060` has the same `0x08` type prefix as the previously audited UINT64 descriptor `0x080001B8`; this agrees with the observed PEI `Set64` and SMM `Get64Ex` callsites. Descriptor value offset is `0x60`. The bytes at database offset `0x60`, and the corresponding SizeTable entry, still need to be inspected before documenting the initial stored value and any size metadata. The PCD name remains unavailable because `PcdNameTableOffset=0`.
 
 This is the FSP-M PEI PCD database. Do not conflate it with the separate FV_MAIN_WRAPPER PcdPeim database (LocalTokenCount 501), which is the database used in the earlier AMI-token investigation.
+
+
+### FSP-M PCD token `gSiPkgTokenSpaceGuid:0x200002` raw default value (2026-12-31)
+
+Follow-up byte dump of the same PcdPeim Raw DB (SHA-256 `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`):
+- LocalToken 9 descriptor `0x08000060` points to database offset `0x60`.
+- Bytes at `0x60`: `00 00 00 C0 00 00 00 00`.
+- Interpreting the UINT64 datum little-endian gives raw database default `0x00000000C0000000`.
+
+This confirms the stored default in the extracted FSP-M PCD database. It does not establish the value after `FspPcdInit` runs: that PEIM has a `Set64` call for this exact token and may replace the default. The `SizeTableOffset=0x192` dump was also captured; no size-table interpretation is asserted here because the fixed-width UINT64 datum does not require the variable-size metadata used by pointer PCDs.

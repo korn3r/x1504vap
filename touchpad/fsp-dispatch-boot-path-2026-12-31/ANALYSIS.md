@@ -3382,3 +3382,40 @@ This matches the PI/UEFI platform-specific reset-data convention: a null-termina
 - **Unrelated to microcode:** this HOB is not CpuMpPei's D178 microcode-region HOB.
 
 PI references: PEI Services table ordering and ResetSystem2 slot; ResetSystem2 parameter definition and platform-specific reset semantics. <https://uefi.org/specs/PI/1.9/V1_PEI_Services_Table.html> <https://uefi.org/specs/PI/1.9/V1_Architectural_PPIs.html>
+
+
+## ResetSystemPei follow-up: platform-specific reset data is dispatched through reset filters/notifications (2026-12-31)
+
+The ResetSystemPei implementation was inspected to determine what happens after PchInitFspTgl calls PEI Services `ResetSystem2`.
+
+### Reset2 PPI provider implementation
+
+FSP-M ResetSystemPei image:
+- TE SHA-256: `86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf`.
+- Source: `12 -- FV_FSP_M/4 ResetSystemPei`.
+- Reset2 PPI descriptor at `0xFFB38750) points to interface `0xFFB3878C); method pointer at that interface is `0xFFB3837D` (ResetSystem2).
+- The same image publishes three reset callback-registration interfaces:
+  - `EDKII_PLATFORM_SPECIFIC_RESET_FILTER_PPI_GUID`: `8C9F4DE3-7B90-47EF-9308-287CECD66DE8`, interface at `0xFFB38744`.
+  - `EDKII_PLATFORM_SPECIFIC_RESET_NOTIFICATION_PPI_GUID`: `E09F355D-DAE8-4910-B14A-92780FDCF7CB`, interface at `0xFFB38780`.
+  - `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI_GUID`: `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB`, interface at `0xFFB38790`.
+- Each interface exposes `RegisterResetNotify` (`0xFFB38284`) and `UnregisterResetNotify` (`0xFFB38336`). Registration stores callback pointers in type-4 HOB-backed lists keyed by the corresponding interface GUID.
+- ResetSystem2 at `0xFFB3837D) obtains the HOB list and enumerates the callback lists for the three reset interface classes. It invokes registered callbacks with the reset arguments before its built-in reset-type dispatch.
+
+### Reset type 3 behavior in this provider
+
+The final static dispatch at `0xFFB3849D–0xFFB384F7` is:
+- ResetType 0: writes `0x0E` to I/O port `0xCF9` (cold reset path).
+- ResetType 1: writes `0x06` to I/O port `0xCF9` (warm reset path).
+- ResetType 2: performs the chipset-specific shutdown sequence using ports `0x187C`, `0x1800`, and `0x1804`.
+- ResetType 3: after callback dispatch, falls through to the same `0xCF9 = 0x0E` path as ResetType 0.
+
+Thus the platform-specific reset data `PCH_RESET\0 + GUID 9DB31B4C-F5EF-48BB-942B-181F7E3A3E40` is available to registered reset filter/notification/handler callbacks; if they return, this implementation's fallback is a cold reset.
+
+### Evidence boundary
+
+- **Confirmed:** the PCH_RESET request is sent through the PI ResetSystem2 service with ResetType 3 and the 0x24-byte platform-specific data block.
+- **Confirmed for the inspected FSP-M ResetSystemPei image:** ResetSystem2 dispatches registered callbacks from three GUID-keyed HOB lists and its built-in ResetType 3 fallback is CF9 cold reset.
+- **Unknown:** which reset callbacks, if any, are registered in the PEI environment where PchInitFspTgl executes; whether a callback consumes the PCH_RESET GUID and performs a chipset-specific action; whether the inspected FSP-M ResetSystemPei instance is the active Reset2 PPI provider in that invocation.
+- A repository search for the platform-specific handler/filter GUIDs found the ResetSystemPei publisher records but no separately identified firmware consumer. This is a bounded repository-index check, not proof that no dynamic or unindexed consumer exists.
+
+This supersedes any suggestion that the `+0x80) call is a generic PCH configuration callback. It is the PEI Services ResetSystem2 entry.

@@ -122,3 +122,33 @@ Thus the duplicate-5CB9 selection rule is not dependent on which of these two Co
 2. Locate and disassemble the platform SEC/bootblock entrypoint, then trace its PEI Core entrypoint target and initial PPI list. Specifically search for a reference to the FV_FSP_M PeiCore entry VA `0xFFB30F35` and/or the FV_BB1 PeiCore entrypoint.
 3. Trace the platform PEIM that publishes the FSP-S FV-info PPI and its InstallPpi status path; retain the existing FspsWrapperPeim evidence as the current static link.
 4. Reconstruct the dispatch sequence from FspInit marker publication through CpuMpPei InstallPpi and the first SiInitPreMemFsp LocatePpi(5CB9, 0). Do not infer this order from FFS indices or FV labels.
+
+
+## Follow-up: tracked FSP-T image and SEC-source availability
+
+### FSP-T TE image checked
+
+The tracked FSP-T inventory identifies one TE image in each primary/backup FV:
+
+- Primary source path: `/home/u/code/FW_DUMP/UEFIExtract/FV/13 -- FV_FSP_T.dump/0 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D/1 5B94E419-C795-414D-A0D4-B80A877BE5FE/1 TE image section/body.bin`
+- Primary SHA-256: `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`
+- Backup source path: `/home/u/code/FW_DUMP/UEFIExtract/FV/22 -- FV_FSP_T_BACKUP.dump/0 7BEBD21A-A1E5-4C4C-9CA1-A0C168BCBD9D/1 5B94E419-C795-414D-A0D4-B80A877BE5FE/1 TE image section/body.bin`
+- Backup SHA-256: `80d1d2f3eae408a026103f3496f7dca90e96e8dcd32556d743855814356fe459`
+- Both TE headers report machine `0x014C`, stripped size `0x1A8`, entry RVA `0x644`, base of code `0x220`; primary image base `0xFFC7FFD0`, backup image base `0xFF931FD0`.
+
+The primary text disassembly maps entry VA `0xFFC80614` (`0xFFC7FFD0 + 0x644`) to `jmp 0xFFC80614` at `.text` offset corresponding to RVA `0x644`. The preceding instruction at `0xFFC80613` is `ret`. This is an entrypoint anomaly requiring validation against the raw TE bytes, section mapping, and relocation state; it is **not** evidence that this image is SEC or that the self-loop is an intentional SEC handoff. The disassembly also contains substantial platform-initialization/MSR code, but function identity is not established here.
+
+### SEC-source search result
+
+The tracked repository tree contains `FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz` (249,601 bytes), but the available GitHub file reader does not decode this binary archive. The tracked text exports inspected so far expose the FV_BB1 APRIORI list and selected PEIM DEPEX metadata, not a SEC/bootblock entrypoint disassembly. No tracked path named `SecCore`, `SecMain`, or `FspSecCore` was found in the repository tree search.
+
+### Next evidence required
+
+1. Decode the FSP-M FSP_INFO_HEADER bytes at offsets `0x20-0x21` and the HeaderRevision byte. Expected local file:
+   `/home/u/code/x1504vap315-all-extract/12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/0 912740BE-2284-4734-B971-84B027353F0C/0 Raw section/body.bin`
+   Capture: `xxd -g1 -l 0x28 <file>` and `sha256sum <file>`.
+2. List the FV_BB1 archive paths to identify SEC/bootblock candidates:
+   `tar -tzf /home/u/code/x1504vap/FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz | grep -Ei 'SecCore|SecMain|BootBlock|FspSec|ResetVector|PeiCore'`
+   If a SEC candidate is found, provide its TE/PE image body and its extracted metadata/disassembly, or add those text outputs to the repository.
+
+**Evidence status:** FSP-T TE header and disassembly observations are confirmed from the tracked text artifacts; the interpretation of its entrypoint remains unknown. The actual SEC-to-PEI-Core call target and the FSP-M Dispatch Mode bit remain unknown.

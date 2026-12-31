@@ -1391,8 +1391,8 @@ A provider-side audit now confirms that the FspInit 5CB9 proxy does not forward 
 
 Summary:
 - FspInit helper `0xF42` separately locates `EFI_PEI_PCD_PPI_GUID` and uses the returned interface directly at `.text+0x813` through slot `+0x28`; it does **not** populate global `0x4C00`.
-- The 5CB9 proxy's underlying object pointer is assigned to `0x4C00` from `[EDI+0x68C]` at `.text+0x898`. EDI is recovered from the active CoreStack context (saved EAX, or a fallback derived from saved EDX) and is used as a large configuration-like structure.
-- The proxy wrappers prepend the `[EDI+0x68C]` object pointer to the forwarded argument words and dispatch through selected slots on that object. The numeric slot offsets resemble selected `EFI_PEI_PCD_PPI` slots, but the object type is not established.
+- The 5CB9 proxy's underlying object pointer is assigned to `0x4C00` from `[EDI+0x68C]` at `.text+0x898`. FspInit selects EDI from `[CoreStack+0x34]` (saved EAX), or falls back to `[saved_EDX+0x24] + [saved_EDX+0x1C]` (FSP_INFO_HEADER ImageBase + CfgRegionOffset). It stores EDI at FSPD+0x60, which the same image validates as an `ADLU/PD_S` object. Thus `[EDI+0x68C]` is a field inside the selected PD_S object.
+- The proxy wrappers prepend the pointer stored at `PD_S+0x68C` to the forwarded argument words and dispatch through selected slots on that object. The numeric slot offsets resemble selected `EFI_PEI_PCD_PPI` slots, but the referenced object's formal type/GUID/ABI remains unknown.
 - Standard PI PCD methods do not take a `This` argument. Therefore the ABI mismatch is conditional: it would apply if `[EDI+0x68C]` were a standard PI PCD interface, but static dataflow does not prove that identity.
 - The inspected FSP-M and FV_MAIN_WRAPPER PcdPeim implementations remain valid evidence for the standard PI PCD ABI. Whether the 5CB9 proxy target is one of those providers, another PCD-related interface, or a private `This`-style interface remains unknown. Runtime dispatch and actual call execution are also unproven.
 

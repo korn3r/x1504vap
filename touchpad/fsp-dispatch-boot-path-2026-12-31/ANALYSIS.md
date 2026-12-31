@@ -3667,3 +3667,63 @@ The PI specification defines Reset2 as a PEIM-provided reset service and describ
 - **Unknown:** runtime reachability of the conditional End-of-PEI registration and whether the callback executes; whether another PEIM registers a platform-specific reset callback.
 
 This completes the direct inspection of the three PEIM candidates in this branch: PegaPeim, FspWrapperPeim, and FspsWrapperPeim. Their Reset2 DEPEX dependencies do not, by themselves, identify the missing PCH platform-specific reset handler.
+
+
+## PlatformInitAdvancedPreMem: PCH platform-specific reset handler found (2027-01-01)
+
+This closes the previously unresolved static consumer side of the FSP-M `PCH_RESET` ResetSystem2 request. The key distinction is that the Reset2 GUID literal in this module is used as a GUID HOB key; the actual handler registration is through `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI`.
+
+### Images
+
+- FV_BB primary TE SHA-256: `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930`; source `14 -- FV_BB.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/13 PlatformInitAdvancedPreMem/1 TE image section/body.bin`.
+- FV_BB_BACKUP TE SHA-256: `0f260524f4ea6f9b20f899682fe61d2b393f78b2bcdac355652eee6af2c7a2ca`; source `23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/13 PlatformInitAdvancedPreMem/1 TE image section/body.bin`.
+- Both images are 30,560 bytes, IA-32 TE, same entry-point RVA `0x359`. Image bases: primary `0xFFC9E898`, backup `0xFF950898`; relocation delta `0x0034E000`.
+- The primary disassembly reproduces the relevant callback and registration paths at the backup VAs plus `0x0034E000). The evidence below is shown at backup VAs, with primary equivalents where useful.
+
+### Reset Handler PPI notification and registration
+
+- Handler PPI GUID bytes are stored at backup VA `0xFF9571D8), decoded as `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB` (`EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI_GUID`).
+- Notify descriptor at `0xFF957270):
+  - Flags `0x80000020`.
+  - GUID pointer `0xFF9571D8) (Reset Handler PPI).
+  - Notify callback pointer `0xFF9531A1).
+- Entry path `0xFF951A9B–0xFF951AA0` calls PEI Services `NotifyPpi()` wrapper `0xFF951B0E` with descriptor `0xFF957270`. Wrapper `0xFF951B0E` invokes PEI Services slot `+0x24).
+- When this notification callback runs, `0xFF9531A1` calls the `LocatePpi()` wrapper `0xFF951AE1` with GUID `0xFF9571D8` and an output interface pointer.
+- On successful lookup, callback loads the returned interface and invokes its first method at `[Interface+0]`, passing callback pointer `0xFF9530FB` as the second argument.
+- The first method is `EFI_RESET_NOTIFICATION_PROTOCOL.RegisterResetNotify()`. The PPI GUID is the PI-defined `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI`, typedef'd as `EFI_RESET_NOTIFICATION_PROTOCOL`. Thus this is a direct static registration of the platform-specific reset handler, not merely a DEPEX dependency or a generic `NotifyPpi()` registration.
+- Primary equivalent addresses: descriptor `0xFFCA5270), notify callback `0xFFCA11A1), reset callback `0xFFCA10FB), Handler PPI GUID `0xFFCA51D8).
+
+### Registered callback: exact PCH ResetData match
+
+- Reset callback function: backup `0xFF9530FB), primary `0xFFCA10FB).
+- It checks:
+  1. `ResetType == 3` (`EfiResetPlatformSpecific`).
+  2. `ResetData != NULL`.
+  3. The final 16 bytes at `ResetData + DataSize - 16` equal the GUID at backup VA `0xFF957138): `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+- This GUID is exactly the ResetData GUID used by the FSP-M producer. FSP-M constructs a `0x24)-byte ResetData buffer containing UTF-16LE `PCH_RESET\0` followed by this GUID, and requests `ResetType=3). The callback validates the trailing GUID; no separate comparison of the `PCH_RESET` string was found in the callback.
+- On a match, callback `0xFF9530FB`:
+  - Calls helper `0xFF95415E` and delay/helper `0xFF953093`.
+  - Writes `0xCB` to I/O port `0x25D).
+  - Writes `0x00`, then `0x01`, to I/O port `0x25C), with helper calls between operations.
+  - Sets bit `0x00100000` in MMIO DWORD `0xFE001048`.
+  - Looks up a separate GUID HOB keyed by `4C3D3AF1-1720-4C3F-AB7C-3650BB5B857E`; if present, calls helper `0xFF9531CD` and performs an additional delay path.
+  - Reaches an I/O write of `0x0E` to port `0xCF9` at `0xFF953195–0xFF95319C` (primary `0xFFCA1195–0xFFCA119C`).
+- The final port write is statically present on the matched callback path. Static disassembly alone does not prove that the callback is invoked on a particular boot or that the hardware accepts the reset sequence.
+
+### Reset2 GUID as a private GUID-HOB key (not a Reset2 PPI lookup)
+
+- Reset2 GUID bytes at backup VA `0xFF9570E8) decode to `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`.
+- At entry path `0xFF950C24–0xFF950C48`, the module passes this GUID to helper `0xFF952E95), which obtains the HOB list through PEI Services `GetHobList()` slot `+0x30) and searches type-4 GUID Extension HOBs. If absent, it creates a type-4 HOB with total length `0x40) (payload length `0x28)) and writes callback pointer `0xFF9530FB` at HOB payload offset `+0x08).
+- This GUID is **not** passed to the `LocatePpi()` wrapper in the examined code. It is being reused as a GUID HOB key for a private marker/registration record.
+- A second notification descriptor at `0xFF9572A0) is keyed by GUID `F894643D-C449-42D1-8EA8-85BDD8C65BDE` (backup VA `0xFF9570F8)) and points to callback `0xFF953763`. That callback locates the Reset Handler PPI, checks the Reset2-keyed HOB, reads the saved reset callback from HOB payload `+0x08), calls the handler interface's second method `[Interface+4]` (UnregisterResetNotify), and on success calls the first method `[Interface+0]` (RegisterResetNotify) with the same callback. This is an unregister/re-register maintenance path.
+- Therefore, the literal Reset2 GUID initially noticed in this image is a HOB namespace key; the actual registration proof comes from the distinct Handler PPI GUID lookup and the `RegisterResetNotify` method call.
+
+### Cross-module contract closure
+
+- FSP-M backup `SiInitPreMemFsp` producer writes ResetType 3 and ResetData size `0x24), with `PCH_RESET\0` and GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`, into the shared `EA0597FF-8858-41CA-BBC1-FE18FCD28E22` HOB.
+- FSP-S `PchInitFspTgl` consumer reads that shared HOB and invokes the reset interface callback at its interface table slot `+0x80) with the same ResetType/ResetData contract.
+- `PlatformInitAdvancedPreMem` registers callback `0xFF9530FB` on `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI`; callback checks the same ResetData GUID and contains the platform reset I/O/MMIO sequence.
+- **Confirmed static chain:** FSP-M request construction → shared EA0597FF HOB → FSP-S callback invocation → ResetSystem2 handler dispatch → registered PlatformInitAdvancedPreMem callback → PCH-specific reset sequence.
+- **Unknown/runtime boundary:** whether the PEIM is dispatched and the NotifyPpi callback fires in the boot under test; whether ResetSystemPei's handler PPI is installed at the relevant point; whether the shared HOB state reaches request state 3; and whether the callback actually executes on hardware.
+
+Evidence level: exact GUID values, addresses, PPI lookup, method calls, callback validation, and port/MMIO writes are confirmed from the two TE disassemblies and data sections. PI interface identity is cross-checked against the EDK2 PPI header, which defines the Handler PPI as a typedef of `EFI_RESET_NOTIFICATION_PROTOCOL` (Register/Unregister methods). See EDK2 `PlatformSpecificResetHandler.h` and `ResetNotification.h`.

@@ -3169,3 +3169,33 @@ Evidence boundary:
 
 ### Additional negative check
 - Full disassemblies of `FspEndOfPei2Peim` (SHA `60ecf7b28fc2cdb55b74af589c8802d523b296aa4a74bab9d0473d9d410ce313`) and `FspNotifyPhasePeim` (SHA `f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb`) contain no direct `call DWORD PTR [reg+0x34]` CreateHob pattern. This is a bounded direct-call check only; it does not exclude calls through local wrappers or indirect interfaces.
+
+
+## PchInitFspTgl fallback HOB ABI resolved (2026-12-31)
+
+Source image:
+- PE32 SHA-256: `f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/f22188c60345c124cd452249b7855d7305f99aceb62550f93ca071955c3034d6/disassembly.asm`.
+- Disassembly blob SHA-1: `5708bf187d715966c71a433a77469914b585e270`.
+
+### Exact GUID lookup and fallback creation
+
+1. At RVA `0x9E1), caller loads `ECX=0xFE0` and calls `0xB59`.
+2. `0xB59` preserves this pointer in EDI, obtains the HOB list via `0xB0D`, walks HOBs, filters type `4` in `0xB38`, and compares all four DWORDs of each HOB GUID against the supplied 16-byte key through `0xAE9`. It returns the matching HOB header or NULL.
+3. If lookup fails, caller at `0x9EF` invokes `0xBCC`.
+4. `0xBCC` sets `EDX=0x40` and calls `0xB93`. `0xB93` invokes PEI Services table slot `+0x34` with HOB type `4`, requested total HOB length `0x40`, and output pointer. On success it returns the HOB header.
+5. `0xBCC` sets `ECX=HOB+8` and calls `0xAC7`. `0xAC7` copies four DWORDs from static data `0xFE0..0xFEC` to that location. The raw bytes are:
+   `FF 97 05 EA 58 88 CA 41 BB C1 FE 18 FC D2 8E 22`
+   = `EA0597FF-8858-41CA-BBC1-FE18FCD28E22`.
+6. `0xBCC` returns `HOB+0x18`, the GUID-specific payload pointer. The caller at `0x9FA` writes DWORD `0x000000FF` at payload offset `0` and stores that pointer in global `0x1040`.
+7. If the GUID HOB already existed, lookup returns its header and caller instead adds `0x18` to obtain the existing payload pointer before storing it in `0x1040`.
+
+### Layout and evidence boundary
+
+- **Confirmed:** this conditional fallback creates a type-4 GUID HOB named `EA0597FF-8858-41CA-BBC1-FE18FCD28E22`, total requested length `0x40), with a `0x28)-byte GUID-specific payload area (HOB header `0x08` + GUID `0x10`).
+- **Confirmed:** the fallback initializes the first payload DWORD to `0xFF`; the existing-HOB path does not overwrite that DWORD in this function.
+- **Observed:** global `0x1040` is subsequently used as a base for PCH-related configuration/state offsets, including accesses around `+0x3B5F) and `+0x3A74). Those offsets are far beyond the minimum fallback payload, so the minimal `0x40)-byte fallback should not be equated with the full configuration object. The sentinel and larger pre-existing object semantics need separate tracing.
+- **Confirmed negative:** the GUID copied by `0xAC7` is not CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`. The PchInitFspTgl fallback is therefore not a direct D178 producer.
+- **Unknown:** whether an existing `EA0597FF...` HOB is populated by an earlier component, and which producer owns its full configuration payload. This is a separate HOB-provenance question, not evidence for D178.
+
+PI specification cross-check: `CreateHob()` allocates the generic HOB header and returns the HOB header pointer; the caller then fills type-specific content. A GUID Extension HOB consists of the generic header, a 16-byte GUID name, and GUID-specific data. This matches the observed `HOB+8` GUID write and `HOB+0x18` payload pointer. Sources: PI 1.9 `CreateHob()` and GUID Extension HOB definitions.

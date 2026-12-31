@@ -2687,3 +2687,28 @@ One exact backup-base hit was found in the IA32 `FvBb1Pei` TE image:
 - The image contains a hardcoded backup FSP-M base `0xFF7E2000`; no corresponding `0xFFB30000` hit was found in the repository code-search result. Do not infer that the primary base is not used elsewhere based only on indexed search.
 
 **Current status:** the FSP API entry code selects the caller-provided FSPM_UPD when non-NULL and otherwise falls back to the FSPH CfgRegion. The actual caller and runtime UPD buffer provenance remain unknown. The next useful binary pass is to inspect the FvBb1Pei descriptor interface/provider and scan SEC/PEI entry modules for indirect calls into the FSP image, not to classify the resource-descriptor code as an UPD writer.
+
+
+### FvBb1Pei PCD writes identify Intel FSP2 wrapper base-address tokens (2026-12-31)
+
+Further inspection of the same `FvBb1Pei` TE image (SHA-256 `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`) resolves the previously unknown indirect interface and the two writes around `0xFFFCCCA3`.
+
+**Interface identification**
+- Data address `0xFFFCD064` contains raw GUID bytes for `01F34D25-4DE2-23AD-3FF3-36353FF323F1`, the `EFI_PEI_PCD_PPI` interface GUID.
+- Helper `0xFFFCCD91` passes that GUID to PEI Services LocatePpi (PEI Services slot `+0x20`) and returns the located PPI interface.
+- The calls through interface slot `+0x28` at `0xFFFCCCB2` and `0xFFFCCCC9` use the three-argument Set32 form: token-space GUID pointer, token number, value. This matches `EFI_PEI_PCD_PPI.Set32(Guid, TokenNumber, Value)` at slot `+0x28`.
+
+**Token-space GUID and writes**
+- The GUID bytes at `0xFFFCD094) decode to `A34CF082-0F50-4F0D-898A-3D39302BC51E`, identified in public EDK II references as `gIntelFsp2WrapperTokenSpaceGuid`.
+- First write at `0xFFFCCCA3–0xFFFCCCB2`: `Set32(gIntelFsp2WrapperTokenSpaceGuid, 0x1000, 0xFF7E2000)`.
+- Second write at `0xFFFCCCBA–0xFFFCCCC9`: `Set32(gIntelFsp2WrapperTokenSpaceGuid, 0x1001, 0xFF732070)`.
+- Public IntelFsp2WrapperPkg DEC assigns token `0x1000) to `PcdFspmBaseAddress` and token `0x1001) to `PcdFspsBaseAddress`. Thus the two calls are statically identified writes of the FSP-M and FSP-S base-address PCDs. The PCD token-space GUID and token mapping are corroborated by public EDK II source; this is a cross-reference, not a local symbol/name table recovered from this firmware.
+
+**Control-flow conditions**
+- These writes occur in a guarded branch of the module's FSP FV/resource handling routine. The branch checks an FSPH signature and image-size value at fixed platform addresses, checks descriptor fields, and then calls the PCD Set32 methods. Static disassembly establishes the guarded writer path, not whether it executes or succeeds on a particular boot.
+- The earlier interpretation of the +0x28 interface call as an unspecified resource service is superseded: it is `EFI_PEI_PCD_PPI.Set32`.
+
+**Relevance to FSPM_UPD question**
+- This explains how the FSP wrapper base-address PCDs are populated, including the backup FSP-M base `0xFF7E2000).
+- It does **not** show a write to `PcdFspmUpdDataAddress` or `PcdFspmUpdDataAddress64`, nor does it construct/pass an FSPM_UPD pointer. Public IntelFsp2WrapperPkg DEC definitions use distinct tokens `0x50000000` and `0x50000002` for those UPD-buffer address PCDs; no such write has been identified in this FvBb1Pei path.
+- Therefore the actual UPD pointer source remains unresolved. The wrapper may copy the default CfgRegion when the external-UPD PCD is zero, or use a platform-preallocated buffer if the corresponding PCD is nonzero; that selection must be checked in the actual wrapper image rather than assumed from upstream sample code.

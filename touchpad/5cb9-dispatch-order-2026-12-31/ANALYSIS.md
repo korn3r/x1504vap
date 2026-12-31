@@ -181,8 +181,7 @@ For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
   path, subject to FspInit branch selection and CpuMpPei's internal gates.
 - **Unknown:** actual branch selection, successful InstallPpi calls, actual
   dispatch sequence, whether both 5CB9 providers coexist on the target boot,
-  whether ASUS's PEI Foundation follows the EDK II implementation exactly,
-  
+  whether ASUS's PEI Foundation follows the EDK II implementation exactly.
 
 ## Next checks
 
@@ -194,9 +193,6 @@ For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
 3. Trace all FspInit branches and conditions to determine whether marker and
    5CB9 publication can occur in the same execution, or are mutually exclusive
    for the relevant state.
-5. Trace all FspInit branches and conditions to determine whether marker and
-   5CB9 publication can occur in the same execution, or are mutually exclusive
-   for the relevant state.
-5. If runtime PEI logs or a PPI database dump can be obtained, record the
+4. If runtime PEI logs or a PPI database dump can be obtained, record the
    actual installation order and interface pointers.
 

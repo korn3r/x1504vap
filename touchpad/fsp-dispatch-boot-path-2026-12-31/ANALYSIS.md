@@ -3631,3 +3631,39 @@ This pass examines the two FV_BB PEIMs proposed as follow-up targets because the
 - **Unknown:** whether another PEIM or dynamically constructed interface registers the handler; whether the handler callback HOB list is populated at runtime.
 
 The PI specification defines Reset2 as a PEIM-provided reset service and describes LocatePpi() as locating an interface by the GUID actually supplied by the caller. A DEPEX reference to Reset2 alone does not establish a call to that interface.
+
+
+## FspsWrapperPeim Reset2 / End-of-PEI notification audit (2027-01-01)
+
+### Image and DEPEX
+
+- TE image SHA-256: `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`.
+- Source: `10 -- FV_BB_AFTER_MEMORY_WRAPPER/.../10 FspsWrapperPeim/1 TE image section/body.bin`; archive metadata identifies an IA-32 TE image, size 2688 bytes, entry-point RVA `0x3F6`.
+- Main and backup DEPEX sections are byte-identical (SHA-256 `ead8fddc7f194d60c8cbffca3339bc5683c7a0e1dde31f4bea6b40df01c50db5`): `MemoryDiscovered AND Reset2 AND PCD`.
+
+### LocatePpi and Reset2
+
+- The only generic LocatePpi wrapper in this image is at RVA `0x780`; it invokes PEI Services slot `+0x20` at `0x7A3`.
+- Its two callers are `0x583` and `0x59F`. They pass GUID pointers `0xAF0` and `0xA50`, respectively.
+- `.data` begins at RVA `0xA40`. GUID at `0xAF0` is `06E81C58-4AD7-44BC-8390-F10265F72480` (`gPcdPpiGuid`); GUID at `0xA50` is `01F34D25-4DE2-23AD-3FF3-36353FF323F1` (`EFI_PEI_PCD_PPI_GUID`). Both LocatePpi calls are PCD-service lookups.
+- There is no third LocatePpi caller and no caller passing `EFI_PEI_RESET2_PPI_GUID`.
+- Exact EFI-byte scans of the image `.text` and `.data` sections found no instances of the Reset2 GUID `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8`, Reset Handler PPI GUID `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB`, filter GUID `8C9F4DE3-7B90-47EF-9308-287CECD66DE8`, or notification GUID `E09F355D-DAE8-4910-B14A-92780FDCF7CB`.
+
+### NotifyPpi registrations and End-of-PEI callback
+
+- PEI Services `NotifyPpi()` wrapper is at `0x7AD` and calls slot `+0x24`.
+- Entry point `0x3F6` registers descriptor `0xB1C` at `0x40D`. Its GUID pointer is `0xA40`, decoded as `57A13B87-133D-4BF3-BFF1-1BCAC7176CF1`; callback pointer is `0x580`, whose body is only `xor eax,eax; ret`.
+- A second notification descriptor is at `0xB10`: flags `0x80000020`, GUID pointer `0xAB0`, callback pointer `0x43D`. GUID `0xAB0` is `605EA650-C65C-42E1-BA80-91A52AB618C6` (`EFI_PEI_END_OF_PEI_PHASE_PPI_GUID`).
+- The second registration is conditional: after the range/ROML processing path, `0x566` loads descriptor `0xB10` and tail-jumps to `0x7AD`.
+- End-of-PEI callback `0x43D` calls InstallPpi wrapper `0x75B` with descriptor `0xB04`. That descriptor publishes GUID `4EB6E09C-D256-4E1E-B50A-874BD284B3DE`. The callback does not call ResetSystem2 or RegisterResetNotify.
+- The same image separately installs `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI_GUID` `49EDB1C1-BF21-4761-BB12-EB0031AABB39` for the FSP-S FV and publishes another PPI `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`; these publications do not constitute reset-handler registration.
+
+### Result
+
+- **Confirmed:** FspsWrapperPeim's Reset2 DEPEX is not accompanied by a Reset2 LocatePpi call or ResetSystem2 invocation in the inspected image.
+- **Confirmed:** the image's only two LocatePpi call paths target `gPcdPpiGuid` and `EFI_PEI_PCD_PPI_GUID`.
+- **Confirmed:** FspsWrapperPeim registers an End-of-PEI notification on a conditional path; its callback installs PPI `4EB6E09C-D256-4E1E-B50A-874BD284B3DE`. This is a separate notification/publication chain, not ResetSystemPei's Reset Handler PPI registration API.
+- **Observed (bounded):** no Reset Handler PPI GUID or reset callback registration is present in the examined `.text`/`.data` sections.
+- **Unknown:** runtime reachability of the conditional End-of-PEI registration and whether the callback executes; whether another PEIM registers a platform-specific reset callback.
+
+This completes the direct inspection of the three post-memory wrapper candidates in this branch: PegaPeim, FspWrapperPeim, and FspsWrapperPeim. Their Reset2 DEPEX dependencies do not, by themselves, identify the missing PCH platform-specific reset handler.

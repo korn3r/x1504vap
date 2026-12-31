@@ -2651,3 +2651,24 @@ The surrounding instructions, including the initial `MSR 0x8B` revision guard, c
 **Confirmed (static):** both known microcode-trigger paths are present in both primary and backup FSP-T at corresponding relocated addresses. The backup image does not show a different microcode-update algorithm in these regions.
 
 **Scope:** the audit identifies these two trigger paths in the corresponding FSP-T disassemblies. It does not yet claim a firmware-wide exhaustive inventory of all `WRMSR` operations to MSR `0x79` across every firmware image.
+## Repository-wide WRMSR search: preliminary indexed audit (2026-12-31)
+
+GitHub repository code search for `wrmsr` returned 50 matching files in the result window. The inspected results include the already-known FSP-T entry/text disassemblies and several unrelated MSR writes. No additional statically confirmed `WRMSR` to `IA32_BIOS_UPDT_TRIG` (`ECX=0x79`) was identified in the inspected excerpts.
+
+### Relevant exclusions / classifications
+
+- `FW_DUMP/fvbb1-full-disasm/volume-top-full.asm` at `0xFFFFBA34`: explicitly writes `ECX=0x8B` before `WRMSR`; this clears `IA32_BIOS_SIGN_ID` and is not an update trigger. The later `WRMSR` at `0xFFFFC6E3` uses a dynamically computed ECX (`[EBP-4]`) in a loop; it is not proven to be `0x79` and needs local dataflow inspection before classifying it.
+- `FW_DUMP/fv-fsp-t-analysis/disasm/primary-entry.asm` and `backup-entry.asm`: inspected `WRMSR` sites use MTRR-related indices `0x202/0x203` and other setup indices such as `0x2FF`, `0x2E0`, and `0x212`; none of the displayed sites targets `0x79`.
+- `FW_DUMP/FSP/FspInit.text.asm`: no `WRMSR` mnemonic was found in the tracked disassembly.
+- Several object-archive disassemblies contain writes to MSRs `0x1FE`, `0x115`, `0x116`, `0x118`, `0x150`, `0x1A0`, `0x2FF`, or dynamically selected indices. These are not evidence of a microcode update trigger without proof that ECX equals `0x79` at the specific `WRMSR`.
+
+### Search limitation
+
+GitHub code search returned a 50-result window and does not provide a reliable complete enumeration of all `WRMSR` instructions in the 11,399-row object archive. Therefore this is a **preliminary indexed audit**, not a firmware-wide negative proof. A complete audit requires scanning every tracked `disassembly.asm` locally (or an equivalent complete archive export), resolving the ECX value at every `WRMSR`, and mapping each object hash back to its manifest source path.
+
+### Intel architectural reference
+
+Intel documents `IA32_BIOS_UPDT_TRIG` as MSR `0x79`; executing `WRMSR` to it causes a microcode update to be loaded. `IA32_BIOS_SIGN_ID` is MSR `0x8B`; after CPUID leaf 1, its EDX field reports the loaded update signature. Reference: Intel SDM MSR table, `turn117248search24`; EDK2 architectural definitions, `turn117248search2`.
+
+**Current conclusion:** the only confirmed firmware update-trigger paths in the inspected evidence remain the two primary/backup FSP-T scanner sites already documented above. No earlier non-FSP-T update-trigger site has yet been confirmed, but the archive-wide search is not exhaustive.
+

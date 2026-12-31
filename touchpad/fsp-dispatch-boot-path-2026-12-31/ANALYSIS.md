@@ -2224,3 +2224,39 @@ The backup FSP-T TE has ImageBase `0xFF931FD0`, EntryPoint RVA `0x644`, EntryPoi
 **Strong inference:** the original VTF candidate `0xFFC80000` is the primary FSP-T FV mapping, based on the 0x30 relationship between the candidate FV base and the primary TE ImageBase.
 
 **Unknown:** which FV, if any, is present at `0xFFC82000`; the actual PCI config bit value at boot; whether the adjusted or original candidate is accepted; and whether the VTF's primary candidate is remapped by top-swap or another chipset mapping before execution.
+## Exact FSP-T TempRamInit entrypoints and TE entrypoint discrepancy (2026-12-31)
+
+The user supplied both 152-byte FSP_INFO_HEADER raw sections and SHA-256 values:
+- Primary header SHA-256 `62bad084a45a4983bf8566c521d95c9e4479aff235ba4f4177744ea56846f2c0`; `ImageBase` at `+0x1C` is `0xFFC80000`; `TempRamInitEntryOffset` at `+0x30` is `0x46D`.
+- Backup header SHA-256 `e47b3314b31397829765a6dd6ce5e168e47357689c837c733d2175a42a29bb24`; `ImageBase` at `+0x1C` is `0xFF932000`; `TempRamInitEntryOffset` at `+0x30` is `0x46D`.
+- Both have ImageAttribute `0x0003`, ComponentAttribute `0x1003`, CfgRegionOffset `0x74CC`, CfgRegionSize `0xE0`.
+
+Thus VTF's exact computed TempRamInit call targets are:
+- Primary: `0xFFC80000 + 0x46D = 0xFFC8046D`.
+- Backup: `0xFF932000 + 0x46D = 0xFF93246D`.
+
+### Primary FSP-T entrypoint disassembly
+
+Tracked TE disassembly object: `FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm`; metadata identifies source `13 -- FV_FSP_T/.../1 TE image section/body.bin`, TE ImageBase `0xFFC7FFD0`, TE entry RVA `0x644`.
+
+At the FSP header's TempRamInit target:
+
+```asm
+ffc8046d: eb 09       jmp 0xffc80478
+ffc80478: 9b db e3    finit
+ffc8047b: d9 2d ...   fldcw WORD PTR ds:0xffc80470
+ffc80481: 0f 6e d3    movd mm2,ebx
+ffc80484: b8 01...    mov eax,1
+ffc80489: 0f a2       cpuid
+ffc8048b: 0f ba e2 19 bt edx,0x19
+```
+
+This confirms `0xFFC8046D` is executable code and is a short trampoline to `0xFFC80478`, where early x87/MMX/CPU feature setup begins. The FSP header entry is therefore not a dead or unmapped offset.
+
+The TE optional-header entrypoint is separately `ImageBase + 0x644 = 0xFFC80614`. The disassembly at that address is `EB FE` (`jmp $`), followed by INT3 padding. It is not the FSP header's TempRamInit entrypoint. Do not substitute the TE entrypoint for the FSP component's TempRamInit API entry.
+
+**Confirmed (static):** primary FSP-T TempRamInit begins at `0xFFC8046D` and branches to `0xFFC80478`; the TE header entrypoint at `0xFFC80614` is a distinct address and is an infinite loop in the extracted image.
+
+**Confirmed (static metadata):** backup TempRamInit target is `0xFF93246D`. Its relocated code body should be checked independently before claiming instruction-by-instruction equivalence; the primary code is the only one directly disassembled in this evidence.
+
+**Unknown:** whether the runtime PCI strap selects primary or backup on this machine, and whether both variants have byte-identical code after relocation normalization.

@@ -1611,3 +1611,86 @@ Confirmed: FspInit's +0x2C/+0x34 accesses match EDK II's CONTEXT_STACK register 
 Unknown: whether FSPD+0x08 is replaced by another context before FspInit reaches its selection block; whether a different API-entry path or pointer bias is involved; and which object actually supplies the EDX/EAX pair consumed by FspInit.
 
 The earlier statement that the FSP-M API entry's saved frame itself matches the FspInit CONTEXT_STACK offsets is superseded by this byte-level correction. Next analysis should trace every FSPD+0x08 exchange that can occur before FspInit's .text+0x7C9–0x807 block and identify the active pointer value/path, rather than assuming the initial API-entry pointer remains active.
+
+## Resolution: FspInit reads the FSP-S API caller frame, not the initial FSP-M frame (2026-12-31)
+
+The frame-layout discrepancy is resolved by identifying the FSP-S API entry trampoline. During FspSiliconInit, the FSP-S API path replaces FSPD+0x08 with its own caller-frame pointer before the FspInit PEIM reads the field offsets.
+
+### 1. FSP-S API index 5 is FspSiliconInit
+
+FSP-S TE image:
+- SHA-256: b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4.
+- Disassembly: FW_DUMP/objdump-archive/objects/b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4/disassembly.asm.
+- API entry stub at 0xFFA8026A loads EAX=5 and jumps to common entry 0xFFA802A0.
+
+Intel's FSP API definition assigns index 5 to FspSiliconInitApiIndex. The FspSiliconInit prototype takes one parameter, FspsUpdDataPtr; NULL requests default configuration. References:
+- EDK II Fsp22ApiEntryS.nasm / FSP_API_INDEX: https://edk2.groups.io/g/devel/topic/patch_v7_intelfsp2pkg/74174272
+- Intel FSP EAS v2.4, section 9.10.1–9.10.2: https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf
+
+### 2. FSP-S common entry prepares the two fields consumed by FspInit
+
+For API index 5, the common entry path at 0xFFA802A0–0xFFA802E4:
+- Calls the API validator at 0xFFA80415 with the API index and first API parameter.
+- For index 5, validator path 0xFFA804CF–0xFFA804F1 passes the first parameter in EDX to helper 0xFFA80520 with ECX=5.
+- Helper 0xFFA80520 checks the parameter for ADLU signature 0x554C4441 and PD_S signature 0x535F4450. This is direct firmware evidence that the FspSiliconInit parameter is expected to be the ADLU/PD_S object in this implementation.
+- After successful validation, common entry calls 0xFFA802FF, then enters the stack-switch trampoline at 0xFFA80326.
+
+Helper 0xFFA802FF computes the FSP_INFO_HEADER pointer:
+- CALL/POP obtains 0xFFA80304.
+- SUB 0xFFA80304 and ADD 0xFFA802FF leaves 0xFFA802FF.
+- It subtracts the DWORD at 0xFFA802F0, whose bytes are FB 01 00 00 (0x1FB).
+- Return value is 0xFFA80104, the FSP-S FSP_INFO_HEADER address (outer FV offset 0x104).
+
+### 3. FSP-S trampoline installs the exact frame FspInit expects
+
+At 0xFFA80326–0xFFA80345:
+- 0xFFA80326 pushes EAX, which at this point is the FSP_INFO_HEADER pointer.
+- 0xFFA80327 pushes EFLAGS; 0xFFA80328 disables interrupts.
+- 0xFFA80329 PUSHA saves the general-purpose registers.
+- 0xFFA8032A reserves 8 bytes; 0xFFA8032D saves IDTR there.
+- 0xFFA80331 passes the resulting ESP to helper 0xFFA8050F.
+- 0xFFA80337 replaces ESP with the old FSPD+0x08 pointer returned by the helper, then restores IDTR and returns through the alternate stack.
+
+Helper 0xFFA8050F is the decisive exchange:
+- EDX = [0xFED00148] (FSPD global object).
+- ECX = [ESP+4] (the newly built FSP-S API frame pointer).
+- EAX = [EDX+0x08] (previous CoreStack pointer).
+- [EDX+0x08] = ECX (publish the FSP-S API frame).
+- Return old pointer in EAX.
+
+Therefore, while FspSiliconInit executes on the previous CoreStack, FSPD+0x08 points to the FSP-S API caller frame. The FspInit PEIM reads this newly published frame, not the initial FSP-M API frame discussed in the preceding correction.
+
+Frame at the pointer P passed to 0xFFA8050F:
+
+| Offset | Meaning |
+|---:|---|
+| +0x00..+0x07 | IDTR saved by SIDT |
+| +0x08..+0x24 | PUSHA register image |
+| +0x28 | EFLAGS saved by PUSHF |
+| +0x2C | pre-PUSHA EAX, carrying FSP_INFO_HEADER pointer |
+| +0x30 | return address to the FSP-S API caller |
+| +0x34 | first API stack parameter, FspsUpdDataPtr |
+
+This exactly matches FspInit's reads at .text+0x7E3 and .text+0x7F2:
+- [FSPD+0x08+0x2C] is the FSP_INFO_HEADER pointer. FspInit stores it at FSPD+0x68.
+- [FSPD+0x08+0x34] is FspsUpdDataPtr. If non-NULL, FspInit uses it as the direct ADLU/PD_S pointer.
+- If FspsUpdDataPtr is NULL, FspInit uses FSP_INFO_HEADER.ImageBase (+0x1C) + CfgRegionOffset (+0x24) as the default configuration pointer.
+
+### 4. Resolved PD_S+0x68C provenance
+
+**Confirmed from static code:** FspInit's selected EDI at .text+0x7FF/.text+0x807 is either the caller-supplied FspsUpdDataPtr from the FspSiliconInit API or the default FSP-S configuration region from the FSP_INFO_HEADER.
+
+**Confirmed from validation path:** API index 5 validates the supplied pointer as ADLU/PD_S before entering the stack-switch path. FspInit later validates the ADLU/PD_S signature again and reads [PD_S+0x68C].
+
+Consequently, PD_S+0x68C is a field in the FSP-S configuration object passed to FspSiliconInit, or in the default FSP-S configuration region when the API parameter is NULL. This resolves the earlier uncertainty about whether the value came from saved CPU registers, a generic PCD PPI, or an unrelated config object.
+
+Still unknown:
+- The runtime value of PD_S+0x68C on this machine.
+- Whether the caller supplies a non-NULL FspsUpdDataPtr or uses the default configuration path in the observed boot.
+- The formal type/GUID/ABI of the object referenced by PD_S+0x68C; its seven-slot proxy interface remains a separate question.
+
+### 5. Superseded interpretations
+
+The earlier descriptions of FspInit's +0x2C/+0x34 inputs as saved EDX/EAX are incorrect and superseded. The earlier FSP-M frame-layout discrepancy is real for the initial FSP-M API frame, but that is not the frame read by FspInit during FspSiliconInit: the FSP-S API trampoline replaces FSPD+0x08 with the FSP-S caller frame before FspInit runs.
+
+Evidence: FSP-S TE disassembly above; FSP-S FSP_INFO_HEADER at outer FV offset 0x104; FspInit disassembly at .text+0x7C9–0x807; Intel FSP EAS and EDK II FSP API index definition.

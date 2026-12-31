@@ -2252,3 +2252,42 @@ Public source:
 An external Slim Bootloader log for a Coffee Lake platform provides a separate example of a BDAT schema list with count 1 and schema GUID `08F4E928-0F5F-46D4-8410-479FDA279DB6`, followed by a schema HOB length of 304 bytes. This corroborates that the GUID is used as a BDAT schema in at least one related Intel platform flow, but it is **not runtime evidence for this ASUS firmware**.
 
 The other three GUIDs selected by `0xFFBBEFE8` (`8A2B4A42-7676-4ED7-8ADA-E5F9A0E4F1B9`, `66D72ED9-C63F-4AA5-BB0E-0B58C0D62810`, and `F6AAEBEA-EC88-4A56-A43A-136A44A7F323`) did not receive a reliable public symbolic match in this search. Their identities remain unknown.
+
+
+## Follow-up: schema callback behavior and remaining GUID search (2026-12-31)
+
+### Public GUID search
+
+- Exact web searches for `8A2B4A42-7676-4ED7-8ADA-E5F9A0E4F1B9`, `66D72ED9-C63F-4AA5-BB0E-0B58C0D62810`, and `F6AAEBEA-EC88-4A56-A43A-136A44A7F323` returned no exact public matches.
+- Intel's Coffee Lake/Whiskey Lake EDK II `MrcRmtData.h` separately defines known BDAT schema identifiers:
+  - `gSsaBiosResultsGuid` = `08F4E928-0F5F-46D4-8410-479FDA279DB6`
+  - `gRmtResultMetadataGuid` = `02CB1552-D659-4232-B51F-CAB1E11FCA87`
+  - `gRmtResultColumnsGuid` = `0E60A1EB-331F-42A1-9DE7-453E84761154`
+  - `gMargin2DResultMetadataGuid` = `48265582-8E49-4AC7-AA06-E1B9A74C9716`
+  - `gMargin2DResultColumnsGuid` = `91A449EC-8A4A-4736-AD71-A3F6F6D752D9`
+- The three unknown ASUS GUIDs do not equal those five published GUIDs. Do not relabel them as RMT or Margin2D metadata/columns without further evidence.
+- Sources: Intel EDK II platform patch, `MrcRmtData.h` and `SiPkg.dec`: `https://edk2.groups.io/g/devel/topic/edk2_platforms_patch_v1/32918199` and `https://patchew.org/EDK2/20190817001603.30632-1-michael.a.kubacki%40intel.com/20190817001603.30632-29-michael.a.kubacki%40intel.com/`.
+
+### Callback `0xFFBBEFE8` behavior
+
+Image: `SiInitPreMemFsp`, SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; disassembly lines 181250-181376.
+
+- Entry receives the context pointer as its first stack argument; loads:
+  - service-like pointer from `[context+0x14784]`;
+  - mode byte from `[context+0x14721]`;
+  - subsystem object from `[context+0x2FD50]`;
+  - candidate entry slots from `[context+0x20D14 + index*8]`;
+  - schema-list HOB pointer from `[context+0x20D0C]`.
+- It selects one of four GUIDs using DWORD `[subsystem+0x1924]`: 1 -> `8A2B4A42-7676-4ED7-8ADA-E5F9A0E4F1B9`; 2 -> `66D72ED9-C63F-4AA5-BB0E-0B58C0D62810`; 3 -> `F6AAEBEA-EC88-4A56-A43A-136A44A7F323`; other -> `08F4E928-0F5F-46D4-8410-479FDA279DB6`.
+- It searches up to ten candidate slots and chooses the first non-NULL slot. If context gate `[context+0x14720]` is clear, no work is done.
+- Helper `0xFFBBEE9A` calculates a size/metadata value from context. It branches on `[context+0x14721] == 2`; one path computes `0x4C + 11*n`, the other `0x72 + 12*n`. The full meaning of `n` and the two size formulas is not established.
+- The callback calls `0xFFB55D25` to create a GUID Extension HOB using the selected GUID and payload length from helper result `+0x2E`. On success, it increments schema-list HOB count at `+0x18` and appends the selected GUID to the GUID array at `+0x1C + old_count*16`.
+- It copies the selected GUID into the new schema HOB payload at `HOB+0x18`, writes additional fields, then dispatches to `0xFFBBE538` if a local selector byte equals 2, otherwise to `0xFFBBE776`. It finally calls `0xFFB857F6` with the context and a record pointer.
+- This routine returns after handling the first non-NULL candidate slot; it does not fill every non-NULL slot in one invocation.
+- `0xFFBBE538` and `0xFFBBE776` both populate structured result data from large context arrays. Their loops use fixed strides `0x4DC2` and `0x136E` (plus inner stride `0x1C4` in the latter), and write many per-result fields. This is consistent with generating structured memory-result payloads, but field names/semantics are not established by this disassembly alone.
+- `0xFFB857F6` increments context counter `+0x17160`, computes destination `[context+0xF97C] + caller_offset`, and invokes service-table slot `+0x30` with the caller-supplied record pointer. The interface remains private/unknown; this is not identified as a standard PCD PPI.
+- `0xFFBB1277` is a small wrapper that calls service-table slot `+0xC0` and returns zero. Slot meaning remains unknown.
+- The static 16-byte record at raw TE offset `0x989F0` contains DWORD `0xFFBBEFE8` at record offset `+0x08`; its surrounding records point to other callbacks. No executable direct call/reference to `0xFFBBEFE8` or the adjacent callback addresses was found in the disassembly; this is consistent with a callback table, but does not identify its dispatcher or prove dispatch.
+- The raw bytes immediately after these records include strings `DDR4`, `DDR5`, `LPDDR5`, `LPDDR4`, and `UNKNOWN`. Their proximity is observed; no direct mapping from these labels to the callback records or selector values has been proven.
+
+Evidence limits: the callback's static code path and schema-list append are confirmed, but the table consumer, runtime invocation, branch selection, and meaning of the three unmatched GUIDs remain unknown.

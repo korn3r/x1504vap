@@ -2581,3 +2581,56 @@ Combined with the earlier user-reported readings:
 The complete runtime sequence is therefore consistent across the kernel log and all 12 logical CPUs: Linux observed revision `0x6134` before its early update and reports `0x6136` afterward.
 
 **Evidence boundary:** this confirms the current revision on all logical CPUs and the kernel-reported early transition. It still does not identify which firmware component or earlier stage supplied revision `0x6134`. The byte-identical FV_DATA payload at offset `0x1000` is a matching candidate, but attribution to that exact source remains an inference until the pre-OS loading path or payload provenance is independently traced.
+
+## FSP-T microcode trigger-site and pre-existing-revision control-flow audit (2026-12-31)
+
+Source inspected directly from GitHub:
+`FW_DUMP/fv-fsp-t-analysis/disasm/primary-text.asm`.
+
+### Trigger site A: parameterized candidate scanner
+
+At `0xFFC80394–0xFFC803A7`:
+
+```asm
+ffc80394: mov eax,esi
+ffc80396: add eax,0x30
+ffc80399: xor edx,edx
+ffc8039b: mov ecx,0x79
+ffc803a0: wrmsr
+ffc803a2: mov eax,0x1
+ffc803a7: cpuid
+```
+
+This writes the candidate update payload address (`ESI + 0x30`) to `IA32_BIOS_UPDT_TRIG` (`MSR 0x79`) and executes CPUID leaf 1.
+
+Immediately before scanning, at `0xFFC80219–0xFFC80236`, the code clears `IA32_BIOS_SIGN_ID` (`MSR 0x8B`), executes CPUID leaf 1, reads MSR `0x8B`, and tests EDX. A nonzero EDX branches directly to the routine's return trampoline at `0xFFC803CE`, bypassing the candidate scan. In this routine the return value is zero on that branch. If EDX is zero, the code proceeds to validate scan parameters and search for a CPUID/platform-compatible update, including extended signatures.
+
+After the trigger, at `0xFFC803A9–0xFFC803CE`, the code clears MSR `0x8B`, executes CPUID leaf 1, reads MSR `0x8B` again, and returns success if EDX is nonzero; if EDX remains zero it returns `0x8000000E` (`EFI_NOT_FOUND`).
+
+### Trigger site B: region scanner with highest-revision selection
+
+At `0xFFC80650–0xFFC8066C`, a second path clears MSR `0x8B`, executes CPUID leaf 1, reads the signature MSR, and branches to `0xFFC80721` when EDX is already nonzero, bypassing its scan.
+
+When the initial EDX is zero, the scanner at `0xFFC80697–0xFFC806F0` walks the configured region. It checks CPUID signature and platform flags, and processes extended-signature entries where present. At `0xFFC806FE–0xFFC80711`, a matching candidate's revision DWORD (`[ESI+4]`) is compared against the best revision retained in MMX state; only a strictly higher revision replaces the current candidate pointer/revision. At the end of the scan, a nonzero selected revision reaches the trigger:
+
+```asm
+ffc80713: mov ecx,0x79
+ffc80718: mov eax,esi
+ffc8071a: add eax,0x30
+ffc8071d: xor edx,edx
+ffc8071f: wrmsr
+```
+
+The common tail at `0xFFC80721–0xFFC8073E` clears MSR `0x8B`, executes CPUID leaf 1, reads MSR `0x8B`, moves the resulting EDX revision to EAX, and outputs it to port `0x80`. This path does not expose the same explicit EFI_SUCCESS/EFI_NOT_FOUND comparison as Trigger site A.
+
+### Interpretation and evidence boundary
+
+- **Confirmed (static):** two `WRMSR` instructions in the inspected primary FSP-T `.text` write to MSR `0x79`: `0xFFC803A0` and `0xFFC8071F`.
+- **Confirmed (static):** both paths first clear/read MSR `0x8B` around CPUID leaf 1 and skip their candidate scan when the resulting EDX is nonzero.
+- **Confirmed (static):** Trigger site A checks the post-trigger revision and returns `EFI_NOT_FOUND` if it remains zero; Trigger site B reports the post-scan/post-trigger revision through port `0x80`.
+- **Confirmed (static):** Trigger site B retains the highest revision among the matching candidates encountered in its scan, rather than blindly selecting the first match.
+- **Inferred:** if the CPU already has any nonzero microcode revision before these FSP-T paths run, these paths will not replace it with the FV_DATA revision `0x6134`. They do not compare the existing revision against the candidate revision; the gate is simply zero versus nonzero.
+- **Important consequence:** the Linux message `Updated early from: 0x6134` is compatible with an earlier firmware stage having installed `0x6134` before FSP-T's guarded scanner. It does not prove that FSP-T installed it.
+- **Unknown:** which caller reaches each scanner, whether both are exercised on this platform, whether the actual boot reaches either trigger site, and which earlier component (if any) installed `0x6134`.
+- **Scope limitation:** this audit establishes two trigger sites in the inspected primary FSP-T `.text`; backup FSP-T and other firmware images still need a separate all-image trigger-site audit before claiming a firmware-wide exhaustive count.
+

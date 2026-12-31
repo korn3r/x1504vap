@@ -1403,3 +1403,58 @@ The user ran a syntactic scan across the disassembly archive:
 Trace the construction and handoff of the selected ADLU/PD_S object, especially the direct saved-EAX path in FspInit's CoreStack frame. Identify the caller that places that pointer in saved EAX, and compare the supplied object with the default raw PD_S template. This is now a more discriminating route than searching for literal `+0x68C` stores across unrelated modules.
 
 Evidence: `touchpad/cmd-output.txt`; FspInit archive object `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/metadata.json`; source disassembly `FW_DUMP/FSP/FspInit.text.asm`.
+
+
+
+## External-wrapper context-switch candidate: FspsWrapperPeim (2026-12-31)
+
+The archive-wide follow-up included a post-memory wrapper outside the FSP-S FV:
+
+- Module: `FspsWrapperPeim`
+- Source: `10 -- FV_BB_AFTER_MEMORY_WRAPPER.dump/.../10 FspsWrapperPeim/1 TE image section/body.bin`
+- TE SHA-256: `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`
+- Image metadata: IA32 TE, image size 2,688 bytes, entry-point RVA/address `0x3F6`.
+- Archived disassembly: `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`.
+
+### Observed context-switch helper
+
+At `.text+0x3D6–0x3F5`, the image contains a standalone context-switch trampoline:
+
+- `0x3D6`: push EAX;
+- `0x3D7`: push EFLAGS;
+- `0x3D8`: CLI;
+- `0x3D9`: PUSHA;
+- `0x3DA`: reserve 8 bytes;
+- `0x3DD`: SIDT [ESP];
+- `0x3E1–0x3E2`: pass the current ESP to helper `0xA28`;
+- `0x3E7`: replace ESP with the helper's return value;
+- `0x3E9`: LIDT [ESP];
+- `0x3ED–0x3F5`: discard IDTR storage, POPA, POPF, discard the separately saved EAX, return.
+
+Helper `.text+0xA28–0xA38`:
+- reads the shared FSP context pointer from absolute address `0xFED00148`;
+- reads the old pointer from `[FSPD+0x08]`;
+- writes the passed stack pointer to `[FSPD+0x08]`;
+- returns the old pointer in EAX.
+
+This confirms that the wrapper has a mechanism which swaps the FSP shared-context `+0x08` pointer. It does not by itself establish that the trampoline is used to enter FspInit.
+
+### Why this does not identify the CoreStack+0x34 producer
+
+The temporary frame passed by this trampoline has a different visible layout from the IA32 CONTEXT_STACK offsets used in the FspInit analysis. With the passed pointer at the SIDT storage:
+- saved PUSHA EDX is at `+0x1C`;
+- saved PUSHA EAX is at `+0x24`;
+- EFLAGS is at `+0x28`;
+- the separately pushed pre-PUSHA EAX is at `+0x2C`.
+
+Those offsets do not match the FspInit selection of saved EDX at CoreStack+`0x2C` and saved EAX at CoreStack+`0x34`. The trampoline contains no explicit write to a frame field at `+0x34`, and the only visible call in its body is the FSPD pointer-exchange helper at `0xA28`.
+
+The module entry point is `0x3F6`, not the trampoline at `0x3D6`. A full-image textual check finds no direct CALL to `0x3D6`; the visible branches to it are the local jumps at `0x3D2` and `0x3D4`. An indirect reference from external code or data is not excluded.
+
+**Observed:** an FV_BB_AFTER_MEMORY wrapper contains a separate FSPD+0x08 swap trampoline and helper.
+
+**Not established:** that this trampoline calls or dispatches FspInit; that its temporary frame is the CoreStack object consumed by FspInit; or that it writes the saved-EAX field at CoreStack+`0x34`.
+
+**Next target:** continue the external-module search at the actual FSP-S API dispatch boundary. Prioritize code/data references to the FSP-S API entry offset and any wrapper callback table, rather than treating every FSPD+0x08 swap as the producer of FspInit's saved-EAX input.
+
+Evidence: `touchpad/ffs-ppi-consumers-2026-12-30/FspsWrapperPeim.text.asm`; archive metadata `FW_DUMP/objdump-archive/objects/8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368/metadata.json`.

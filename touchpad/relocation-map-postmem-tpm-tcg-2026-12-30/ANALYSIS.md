@@ -2116,3 +2116,58 @@ Therefore this is confirmed initialization/registration of the gSiMemoryPlatform
 The separate gEfiMemorySchemaGuid HOB (CE3F6794-4883-492C-8DBA-2FC098447710) is requested at 0xFFB569AF-0xFFB569C1 with total length 0xAC. Its output-pointer slot is at [ESP+0x242D8]. In the reviewed continuation, no direct write to this HOB's payload was identified. The following schema-list HOB lookup/create uses a separate output slot at [ESP+0x242D8] only after the CE3F create call's output slot was adjusted/reused; stack-slot identity must be followed carefully before making any claim that the returned CE3F HOB pointer is consumed. The static code currently proves creation/lookup attempts, not population of either the schema GUID list or CE3F schema payload.
 
 The previous assistant statement that helper 0xFFB5F6FA confirmed filling the memory-schema HOB is withdrawn.
+
+
+## Schema-list population routine in SiInitPreMemFsp (2026-12-31)
+
+The new exact-byte GUID scan in `touchpad/cmd-output.txt` led back to the main `SiInitPreMemFsp` TE image. Review of the previously unexamined code at VA `0xFFBBEFE8` establishes a schema-HOB creation and schema-list insertion routine. This is distinct from the earlier `gEfiMemorySchemaGuid` HOB creation at `0xFFB569AF`.
+
+Image:
+- Main TE SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+- `.data` mapping used for GUID decoding: file offset `0x94B88` corresponds to VA `0xFFBCDC6C`.
+
+### Confirmed static behavior
+
+At `0xFFBBEFE8`, the routine:
+1. Loads an interface pointer from `[EDI+0x14784]` and a context pointer from `[EDI+0x2FD50]`.
+2. Checks the enable/state byte `[EDI+0x14720]`.
+3. Iterates an index `BL` from 0 up to (but not including) 10. For each index it checks whether the entry pointer at `[EDI+0x20D14 + index*8]` is non-NULL.
+4. Selects a 16-byte GUID pointer based on DWORD `[context+0x1924]`:
+   - value 1 -> VA `0xFFBCE430`
+   - value 2 -> VA `0xFFBCE810`
+   - value 3 -> VA `0xFFBCE7C0`
+   - other values -> VA `0xFFBCE350`
+5. Requires a non-NULL schema-list HOB pointer at `[EDI+0x20D0C]`.
+6. Calls helper `0xFFBBEE9A` to obtain per-entry metadata, then calls `0xFFB55D25` with:
+   - output slot = address of the current entry `[EDI+0x20D14 + index*8]`
+   - payload length = DWORD at returned metadata pointer `+0x2E`
+   - GUID = selected 16-byte GUID pointer.
+   `0xFFB55D25` is the previously confirmed GUID Extension HOB builder (CreateHob type 4, total length = payload length + 0x18, GUID copied to HOB+8).
+7. On successful HOB creation, increments the WORD count at schema-list HOB `+0x18`, then copies the selected 16-byte GUID into the list array at `+0x1C + old_count*16`.
+8. Obtains the new schema HOB payload at HOB `+0x18`, copies the same GUID to the start of that payload, initializes additional payload fields, and dispatches a type-specific helper (`0xFFBBE538` or `0xFFBBE776`) to populate it. The routine also passes the schema record pointer and context to a later helper at `0xFFB857F6`.
+
+The two 16-byte copy operations use an indirect method at interface slot `+0x58`; the call arguments show destination, source GUID pointer, and length `0x10`. The interface's symbolic type is not established here.
+
+### GUID values selected by the routine
+
+The four GUIDs were decoded directly from the main TE image using the `.data` VA-to-file mapping above:
+
+| Context DWORD `[context+0x1924]` | GUID pointer VA | TE file offset | EFI GUID |
+|---:|---:|---:|---|
+| 1 | `0xFFBCE430` | `0x9534C` | `8A2B4A42-7676-4ED7-8ADA-E5F9A0E4F1B9` |
+| 2 | `0xFFBCE810` | `0x9572C` | `66D72ED9-C63F-4AA5-BB0E-0B58C0D62810` |
+| 3 | `0xFFBCE7C0` | `0x956DC` | `F6AAEBEA-EC88-4A56-A43A-136A44A7F323` |
+| other | `0xFFBCE350` | `0x9526C` | `08F4E928-0F5F-46D4-8410-479FDA279DB6` |
+
+These four GUIDs are distinct from `gEfiMemorySchemaGuid` (`CE3F6794-4883-492C-8DBA-2FC098447710`, VA `0xFFBCE4C0`, file offset `0x953DC`) and from `gMrcSchemaListHobGuid` (`3047C2AC-5E8E-4C55-A1CB-EAAD0A88861B`, VA `0xFFBCE4F0`, file offset `0x9540C`). Thus the earlier `gEfiMemorySchemaGuid` HOB request is not the same object as the per-entry schema HOBs created by this routine.
+
+### Evidence limits / open questions
+
+- **Confirmed:** this routine contains the static code to create per-entry GUID Extension HOBs and append their GUIDs to an existing schema-list HOB. It uses a maximum of ten entry slots.
+- **Confirmed:** list count is a WORD at HOB `+0x18`; GUID array starts at HOB `+0x1C), with 16-byte entries.
+- **Unknown:** the symbolic names and semantic meanings of the four selected GUIDs.
+- **Unknown:** which values of `[context+0x1924]` occur at runtime, which entry slots are non-NULL, and whether the routine is reached on a particular boot.
+- **Unknown:** the producer/initializer of `[EDI+0x20D0C]` and the origin of the ten entry pointers at `[EDI+0x20D14 + index*8]`. In the reviewed disassembly, these fields are read here but their stores were not located.
+- **Unknown:** whether the separate `gEfiMemorySchemaGuid` HOB at `0xFFBCE4C0` is consumed by another path or related semantically to any of these four schema HOBs. No equality or membership relation is established.
+- The raw scan's `MrcHealthDataInit` hit is for `gSiMemoryPlatformDataGuid`, not `gEfiMemorySchemaGuid`. `SiInitFsp` also references `gSiMemoryPlatformDataGuid` as a HOB lookup; these hits do not establish that either module populates the schema-list HOB.

@@ -4102,3 +4102,25 @@ Linux i915 PCH ID definitions identify `0x5180` as `INTEL_PCH_ADP2_DEVICE_ID_TYP
 - **Confirmed (external ID mapping):** `0x5180`, `0x7A00`, `0x7A80` are Alder Lake PCH device-ID types.
 - **Confirmed (static):** class 4 bypasses `0xFF802339` secondary PCR B8:30xx configuration.
 - **Unknown (runtime):** actual `PcdSiPciExpressBaseAddress` after any Set64 update; actual Device ID returned on this boot; whether this classifier executes; and source of PCR B8:04 bit 8.
+## Runtime correlation: X1504VAP PCI BDF 00:1f.0 (user-provided, 2027-01-01)
+
+User ran:
+```text
+$ lspci -nn -s 00:1f.0
+0000:00:1f.0 ISA bridge [0601]: Intel Corporation Raptor Lake LPC/eSPI Controller [8086:519d] (rev 01)
+$ setpci -s 00:1f.0 0x02.w
+519d
+```
+
+Classifier `0xFF7F89DB` applies mask `0xFFE0` to the 16-bit Device ID before comparing:
+- Runtime Device ID: `0x519D`.
+- Masked value: `0x519D & 0xFFE0 = 0x5180`.
+- Firmware classifier mapping: `0x5180` -> internal class `5`.
+
+Therefore, if the firmware reads the same PCI BDF through its active `PcdSiPciExpressBaseAddress` ECAM aperture, this X1504VAP reports classifier class 5. The class-4 early return in `0xFF802339` should not be taken; its subsequent PCR B8:04 bit-8-dependent configuration path is eligible to run.
+
+Evidence boundary:
+- **Observed (runtime, user-provided):** Linux reports PCI `0000:00:1f.0` Device ID `0x519D`, revision `0x01`.
+- **Confirmed (calculation):** masking gives `0x5180`, which maps to firmware class 5.
+- **Inferred (conditional):** firmware classifier returns class 5 if its ECAM base/BDF read sees the same device and no earlier execution condition prevents the call.
+- **Unknown:** whether the classifier ran during this boot, whether the firmware PCD ECAM base resolves to the same aperture, and the actual value of PCR B8:04 bit 8 during firmware execution.

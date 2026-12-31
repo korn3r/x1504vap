@@ -124,3 +124,27 @@ The earlier interpretation that primary function `0xFFB4C311` inserts the F118 k
 The earlier claim that primary and backup F118 GUID values differed was also incorrect. The raw bytes are identical.
 
 Do not conclude that the backup F118 lookup necessarily misses solely from the primary HOB: the lookup searches C133 records, not GUID HOBs. The current evidence only establishes that F118 is not among the 27 statically enumerated primary C133 keys.
+
+
+## Correction: the 14 backup keys are HOB GUID lookup keys, not C133 record keys
+
+A reinspection of backup helper `0xFF7F50C8` invalidates the C133 comparison in Sections 3–5 above.
+
+The helper chain is:
+- `0xFF7F50C8` calls `0xFF7F505D` to obtain a list pointer, then dispatches to `0xFF7F5093` with the caller's GUID.
+- `0xFF7F505D` calls `0xFF7FA838`.
+- `0xFF7FA838` uses `SIDT` to obtain the PEI Services table pointer and invokes slot `+0x30), which is `GetHobList()`.
+- `0xFF7F5093` walks HOB headers, stops at type `0xFFFF`, selects type `4`, and compares the key with the 16-byte GUID at `HOB+0x08).
+- Thus the 33 direct calls and 14 literal keys catalogued above are GUID Extension HOB lookups. They are not calls into the C133 counted-record collection.
+
+The separate function `0xFF7F63F2` is the custom counted-record lookup routine. It is not the target of `0xFF7F50C8`.
+
+### Corrected conclusions
+
+- The table of 14 GUIDs remains a valid inventory of statically identifiable backup HOB lookup keys.
+- The previous “zero exact intersection with primary C133 keys” result is arithmetically correct but semantically irrelevant; it must not be used to infer C133 provider/consumer incompatibility.
+- The F118 key at `0xFF880550` should be interpreted as another backup GUID-HOB lookup key. Its match to primary `0xFFBCE550` and primary type-4 HOB creation path remains relevant as a cross-image HOB correlation.
+- Backup SiInitPreMemFsp's C133 consumer status is independently established by its explicit C133 LocatePpi path through PEI Services slot `+0x20`. This correction does not remove that evidence.
+- The EA0597FF key at `0xFF8807F0` is a HOB lookup key and its fallback creation matches PchInitFspTgl's type-4 HOB contract.
+
+PI 1.9 defines GetHobList() as returning the HOB-list pointer and lists it in the PEI Services table: <https://uefi.org/specs/PI/1.9/V1_Services_PEI.html> <https://uefi.org/specs/PI/1.9/V1_PEI_Services_Table.html>

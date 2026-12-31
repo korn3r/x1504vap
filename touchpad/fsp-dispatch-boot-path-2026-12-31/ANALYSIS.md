@@ -3199,3 +3199,54 @@ Source image:
 - **Unknown:** whether an existing `EA0597FF...` HOB is populated by an earlier component, and which producer owns its full configuration payload. This is a separate HOB-provenance question, not evidence for D178.
 
 PI specification cross-check: `CreateHob()` allocates the generic HOB header and returns the HOB header pointer; the caller then fills type-specific content. A GUID Extension HOB consists of the generic header, a 16-byte GUID name, and GUID-specific data. This matches the observed `HOB+8` GUID write and `HOB+0x18` payload pointer. Sources: PI 1.9 `CreateHob()` and GUID Extension HOB definitions.
+
+
+## Cross-phase EA0597FF GUID HOB identity: backup FSP-M and PchInitFspTgl (2026-12-31)
+
+A direct comparison found that the GUID used by the PchInitFspTgl fallback is also a static lookup key in backup SiInitPreMemFsp:
+- GUID: `EA0597FF-8858-41CA-BBC1-FE18FCD28E22).
+- Backup key address: `0xFF8807F0).
+- Backup SiInitPreMemFsp lookup site: `0xFF801ACD–0xFF801AD3`, calls custom collection lookup wrapper `0xFF7F50C8`.
+
+### Backup SiInitPreMemFsp fallback
+
+At `0xFF801AC3):
+1. If global `0xFF886EA0` is already nonzero, the routine returns.
+2. It passes key pointer `0xFF8807F0` to `0xFF7F50C8`.
+3. If lookup returns nonzero, it adds `0x18` and stores that result in global `0xFF886EA0`.
+4. If lookup returns zero, it calls `0xFF7F5186` with GUID pointer `0xFF8807F0` and requested payload length `0x28`.
+5. On success it writes DWORD `0xFF` at payload offset zero and stores the payload pointer in `0xFF886EA0`.
+
+Helper `0xFF7F5186`:
+- Reads the requested payload length from the second stack argument, adds `0x18`, and calls `0xFF7F50D8` with HOB type `4`.
+- On success it copies the supplied 16-byte GUID to HOB `+0x08) through `0xFF7F79B0`.
+- Returns HOB `+0x18`.
+
+Therefore the backup FSP-M fallback requests total HOB length `0x28 + 0x18 = 0x40), with a `0x28)-byte payload.
+
+### Exact comparison with PchInitFspTgl
+
+PchInitFspTgl:
+- Looks up the same GUID `EA0597FF-8858-41CA-BBC1-FE18FCD28E22` at RVA `0x9E1) through helper `0xB59`.
+- If absent, calls `0xBCC`, which requests type-4 HOB total length `0x40`, copies the same GUID to HOB `+0x08), returns HOB `+0x18), and caller writes `0xFF` at payload offset zero.
+- Stores the payload pointer in global `0x1040`.
+
+| Property | Backup SiInitPreMemFsp | PchInitFspTgl |
+|---|---|---|
+| GUID | `EA0597FF-8858-41CA-BBC1-FE18FCD28E22` | same |
+| HOB type | 4 | 4 |
+| Total requested length | `0x40` | `0x40` |
+| Payload length | `0x28` | `0x28` |
+| GUID offset | `+0x08` | `+0x08` |
+| Returned payload offset | `+0x18` | `+0x18` |
+| Fallback payload DWORD 0 | `0xFF` | `0xFF` |
+
+### Interpretation and limits
+
+- **Confirmed:** these two modules implement matching fallback creation for the same GUID Extension HOB, with identical requested total length, GUID placement, payload offset, and first-DWORD sentinel.
+- **Observed:** backup SiInitPreMemFsp checks its custom C133 counted-record collection first; PchInitFspTgl checks the HOB list first. Both reuse an existing object on their respective successful lookup path and otherwise create a fallback GUID HOB.
+- **Inferred, not proven:** this is likely a shared cross-phase contract for a PCH-related configuration/state object. If both modules execute against the same HOB list, the earlier producer's HOB can be reused by the later consumer rather than duplicated.
+- **Unknown:** whether the C133 lookup's returned object is layout-compatible with the GUID HOB payload; whether the backup FSP-M and FSP-S modules in this image actually execute in the same boot; whether the existing HOB is populated with a full object or only the fallback sentinel.
+- **Important separation:** this shared GUID is `EA0597FF...`, not CpuMpPei's microcode-region GUID `D178F11D-8716-418E-A131-967D2AC42833`. The match improves the PCH HOB cross-phase map but does not identify the D178 producer.
+
+PI reference: GUID Extension HOB stores its name GUID immediately after the 8-byte generic header, with implementation-specific data after the GUID; `CreateHob()` returns the HOB header for caller initialization. <https://uefi.org/specs/PI/1.9/V3_HOB_Code_Definitions.html> <https://uefi.org/specs/PI/1.9/V1_Services_PEI.html>

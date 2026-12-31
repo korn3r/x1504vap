@@ -87,3 +87,12 @@ This is a generic indirect-call path and demonstrates that some firmware service
 ## 5. Next trace
 
 The most useful next target is the producer of the third argument to `0xFF8085EC` at `0xFF8088D9`. Recovering that object's allocation/initialization path should reveal the value stored at `arg3+0x74`. In parallel, trace the provider of `context+0x14784` and resolve its slot `+0x20`; this may identify the interface family without prematurely assigning semantics to the other slots.
+
+
+## Correction — context interface method offset mapping
+
+The previous unresolved interpretation of calls through `context+0x14784` slot `+0x20` is now resolved by the C56C record copy layout. 0xFF8085EC copies 0xB8 bytes from `C56C_record+0x1C` to `context+0x14784`. Thus destination interface slot `+0x20` corresponds to source record offset `+0x3C`, which is initialized to 0xFF7F94F0. That function is a DWORD memory read (`mov eax,[arg1]; ret`).
+
+Accordingly, calls at 0xFF809A9A and 0xFF809AF9 passing 0xFE001020 and 0xFE001954 perform 32-bit reads from those memory addresses. They are not I/O-port reads through the copied interface. The memory/register meaning of the two addresses remains a separate question.
+
+The copied interface slot `+0x48` corresponds to C56C record offset `+0x64`, initialized to 0xFF7F470D. This function constructs a PCI Configuration Mechanism #1 address from four byte fields. Function 0xFF835D71 then uses interface slots `+0x14` (OUT32) and `+0x08` (IN32), together with context ports `+0xF81C=0xCF8` and `+0xF81E=0xCFC`, to perform a PCI configuration read. See `touchpad/siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md` and `touchpad/siinitprememfsp-26cf-record-pci-config-ports-2026-12-31/ANALYSIS.md`.

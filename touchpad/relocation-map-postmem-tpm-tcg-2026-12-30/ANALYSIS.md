@@ -2386,3 +2386,49 @@ In `SiInitPreMemFsp` main TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954
 - **Confirmed:** the private PPI's first pointer is copied from the descriptor-backed buffer at `+0x24`; its second pointer from `+0x30); PPI installation is guarded by global-data byte `+0x15).
 - **Confirmed:** the three callback functions use a shared context pointer convention and the same context field `+0x14784) as a service-object pointer.
 - **Unknown:** exact type/layout of the descriptor-backed buffer; semantic identities of its `+0x24` and `+0x30` pointers; who initializes the context's BDAT slots; callback table dispatcher; runtime value of global-data byte `+0x15`.
+
+
+## Follow-up: private PPI context is sourced from ADLU/PD_M (2026-12-31)
+
+This cross-module correlation supersedes the earlier "descriptor-backed buffer type unknown" status for the source buffer copied by `FspInitPreMem`.
+
+### Independent PD_M validation in FSP-S FspInit
+
+Image:
+- Module: `FspInit` in FV_FSP_S.
+- Object SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- Source: `11 -- FV_FSP_S.dump/.../5 FspInit/1 Compressed section/0 PE32 image section/body.bin`.
+
+At disassembly addresses/RVAs `0x4076–0x4098`:
+
+- `0x4076`: loads shared context pointer from fixed slot `0xFED00148`.
+- `0x407B`: loads DWORD `[shared_context+0x5C]` into ECX.
+- `0x407E`: loads DWORD `[shared_context+0x60]` into EAX.
+- `0x4089`: checks DWORD `[ECX+0x00] == 0x554C4441` (bytes `ADLU`).
+- `0x4091`: checks DWORD `[ECX+0x04] == 0x4D5F4450` (bytes `PD_M`).
+
+This independently identifies the pointer at `A9B114C4 shared-context +0x5C` as an `ADLU/PD_M)-tagged object. The same FSP-S image separately validates the pointer at shared-context `+0x60` as `ADLU/PD_S` in its routine at `0x40CB–0x4100`.
+
+### Direct flow from PD_M to the private PPI
+
+FSP-M `FspInitPreMem` image SHA-256:
+`ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830).
+
+- At `0xFFBD6E6C–0xFFBD6EAF`, it reads a descriptor pointer from `[0xFED00148+0x68]), obtains a byte count from `[descriptor+0x28]`, allocates a replacement buffer, copies that many bytes from `[0xFED00148+0x5C]`, and stores the replacement pointer back to shared-context `+0x5C).
+- At `0xFFBD70E5–0xFFBD70EA`, it reloads the copied shared-context `+0x5C` pointer into EDI.
+- At `0xFFBD7133–0xFFBD713F`, the 0x10-byte private interface is initialized with:
+  - interface `+0x04 = [PD_M_copy+0x24]`;
+  - interface `+0x08 = [PD_M_copy+0x30]).
+- The interface is published under private PPI GUID `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` at `0xFFBD715D), subject to the previously documented global-data byte `+0x15) guard.
+
+FSP-M `SiInitPreMemFsp` then locates that PPI and loads interface DWORD `+0x04` into EBP at `0xFFB56943`. Its callback/helper path uses that pointer as the large MRC context: fields include `+0x14784), `+0x20D0C), and the ten 8-byte BDAT schema-HOB slots beginning at `+0x20D14).
+
+### Evidence assessment
+
+- **Confirmed:** shared-context `+0x5C) is validated as an `ADLU/PD_M) object by FSP-S FspInit.
+- **Confirmed:** FspInitPreMem copies the object referenced by shared-context `+0x5C), then reads fields `PD_M+0x24` and `PD_M+0x30` from the copy into the private PPI interface.
+- **Confirmed:** SiInitPreMemFsp uses the private PPI's `+0x04` pointer as the context passed into the MRC/BDAT callback path.
+- **Strongly inferred:** `PD_M+0x24` is the MRC context base (or a layout-compatible context object) consumed by SiInitPreMemFsp.
+- **Unknown:** semantic meaning of `PD_M+0x30` and the formal type of the full PD_M object; exact relationship between the descriptor at shared-context `+0x68` and PD_M's allocation/size contract; whether the private PPI callback path executes on the target boot.
+
+This establishes the chain `A9B114C4+0x5C (ADLU/PD_M) -> copy -> PD_M+0x24 -> private PPI+0x04 -> SiInitPreMemFsp MRC context`. It does not yet prove the callback-table dispatcher or runtime invocation.

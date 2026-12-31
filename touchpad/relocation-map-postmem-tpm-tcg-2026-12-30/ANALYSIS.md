@@ -1989,3 +1989,14 @@ The second static descriptor array is now mapped from VA 0xFFBD01C4. The key 0xF
 - initializer 0xFFB42DEC.
 
 The previous note saying this key's descriptor still required mapping is superseded. The separate key 0xFFBCE690 (GUID B94C004C-A0AB-40F0-9B61-0B2588BEFDC6) remains without a matching pointer in these two decoded descriptor arrays.
+
+### Correction: 0xFFBCE690 is the C133 base record key, not an unresolved descriptor
+
+The earlier statement that the key at 0xFFBCE690 might be supplied by another descriptor table/module is withdrawn. The existing C133 constructor analysis in touchpad/ffs-ppi-consumers-2026-12-30/.../BIOSGUARD-66F0C42D-CREATEHOB-CANDIDATE-AUDIT-2026-12-30.md establishes that constructor 0xFFB46ECF inserts a base 0x24-byte record using the 16-byte key at 0xFFBCE690 through helper 0xFFB443A5 before processing the descriptor arrays. Its bytes decode to B94C004C-A0AB-40F0-9B61-0B2588BEFDC6. Therefore the lookup at 0xFFB56898 is a lookup of the C133 base record, not a missing static descriptor entry.
+
+The three C133 lookups in the builder now have these roles:
+- 0xFFBCE6B0: descriptor-backed record, descriptor VA 0xFFBD0118, size 0x108, type 0x03, initializer 0xFFB41F91.
+- 0xFFBCE250: descriptor-backed record, descriptor VA 0xFFBD020C, size 0x58, type 0x08, initializer 0xFFB42DEC.
+- 0xFFBCE690: constructor-inserted base 0x24-byte record, not a descriptor-array entry.
+
+The separate descriptor at 0xFFBD0190 points to key 0xFFBCE6A0 (GUID AD151BBC-D5A0-481E-9D19-F67B79E98F68), not to 0xFFBCE690.

@@ -3028,3 +3028,33 @@ All seven type-4 GUID values above were decoded directly from the tracked PE32 i
 **Confirmed:** the direct GUID-HOB creation paths in this SiInitFsp image are now enumerated; no D178 GUID is among them. This supersedes the earlier narrower statement that only the HOB at RVA `0x1B6F` had been checked.
 
 **Unknown:** whether an indirect call into a generic helper supplies another GUID, and whether a different FSP-S/SEC/platform image creates the D178 HOB.
+
+## ROML HOB producer-to-FspsWrapperPeim consumer path (2026-12-31)
+
+### FvBb1Pei producer
+
+Image: TE SHA-256 `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d`, source `17 -- FV_BB1_BACKUP` (the same TE body is also present in FV_BB1).
+
+- PEI Services CreateHob thunk: `0xFFFCCFC5`, calls slot `+0x34`.
+- Generic GUID-HOB builder: `0xFFFCCFFE`; it adds `0x18` to the requested payload size, calls the CreateHob thunk, then copies a 16-byte GUID to HOB `+0x08`.
+- GUID source: `0xFFFCD084`, TE file offset `0x650`, raw bytes `17 3C 1C C9 74 FC E5 46 BD BE 6F 48 6A 5A 9F 3C`, decoded `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- Direct builder caller: `0xFFFCCE4C`. Before creating the HOB, it locates/parses a ROML structure, checks signature DWORD `0x4C4D4F52` (`ROML`) at structure `+0x2C`, reads record count at `+0x0C`, and computes payload size `0x10 + count*0x30`.
+- HOB total length is therefore `0x28 + count*0x30`. The payload begins with copied ROML header fields and a record-size value `0x30`; the record array is copied from source `+0x10`.
+
+### FspsWrapperPeim consumer and republisher
+
+Image: TE SHA-256 `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`, source `10 -- FV_BB_AFTER_MEMORY_WRAPPER`, FFS UI `FspsWrapperPeim`.
+
+- Data GUID at RVA `0xA60` (TE file offset `0x8E0`): `C91C3C17-FC74-46E5-BDBE-6F486A5A9F3C`.
+- At RVA `0x8AC`, the wrapper calls PEI Services slot `+0x68` with this GUID pointer and an output pointer. It then advances the returned HOB pointer by `0x2C` and checks the `ROML` signature at that location.
+- It reads the ROML record count at `+0x0C`, computes `0x10 + count*0x30`, and calls its BuildGuidHob helper at RVA `0x6D0` from RVA `0x8E6`.
+- The BuildGuidHob helper calls the CreateHob thunk at RVA `0x696` (which invokes PEI Services slot `+0x34`), copies a GUID from RVA `0xA70` to the new HOB `+0x08`, and returns payload at `+0x18`.
+- The new GUID bytes at RVA `0xA70` (TE file offset `0x8F0`) are `A1 1C 78 00 E3 5D 5F 40 AB B8 37 9C 3C 07 69 84`, decoded `00781CA1-5DE3-405F-ABB8-379C3C076984`.
+- The wrapper copies the ROML header fields and `count*0x30` records into this new GUID HOB. This is a re-publication/translation of the ROML record-list HOB, not a D178 HOB creation path.
+
+### Relationship to the microcode HOB question
+
+- **Confirmed:** early `FvBb1Pei` publishes ROML records in a GUID HOB; `FspsWrapperPeim` locates that HOB and republishes the record list under `00781CA1-5DE3-405F-ABB8-379C3C076984`.
+- **Confirmed:** the `FspsWrapperPeim` BuildGuidHob helper at RVA `0x6D0` calls its CreateHob thunk at `0x696`; the earlier instruction-pattern triage that found no direct call to the thunk did not account for this intermediate helper. This corrects the interpretation of that narrow negative result.
+- **Not established:** neither of these two HOB GUIDs is CpuMpPei's `D178F11D-8716-418E-A131-967D2AC42833`. The inspected wrapper republishes ROML records; the code shown does not create the D178 HOB.
+- **Next data-flow question:** determine whether an FSP-M/FSP-S PEIM consumes the `00781CA1...` ROML HOB and converts a selected `FV_DATA`/`FV_DATA_BACKUP` record into the D178 microcode-region HOB, or whether the D178 HOB is inherited from an earlier SEC/bootloader HOB list.

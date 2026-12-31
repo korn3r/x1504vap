@@ -3319,3 +3319,66 @@ The payload is not merely an opaque 0x28-byte placeholder. Cross-reading both mo
 - **Unknown:** semantic names for the nine DWORDs, the implementation behind PchInitFspTgl callback slot `+0x80`, and whether the same physical HOB list is preserved between the FSP-M and FSP-S invocations on the actual boot path.
 
 This strengthens the cross-phase shared-HOB interpretation, but does not connect the PCH HOB to CpuMpPei's separate D178 microcode-region HOB.
+
+
+## Critical correction: EA0597FF HOB carries a ResetSystem2 request, not a PCH callback configuration (2026-12-31)
+
+The previous interpretation of the indirect call at PchInitFspTgl helper `0x980` as a generic PCH callback was incorrect. The call target is the PEI Services table entry at offset `+0x80), which in the PI 1.9 32-bit `EFI_PEI_SERVICES` layout is `ResetSystem2`.
+
+### Exact call ABI
+
+PchInitFspTgl helper `0x980`:
+- Recovers the PEI Services table pointer using `SIDT` and the firmware's IDTR-adjacent pointer slot.
+- Pushes, in reverse order, `[EBP+0x0C]`, `[EBP+0x08]`, `0), and `ECX`.
+- Calls `DWORD PTR [EAX+0x80]`.
+
+The caller at `0xA0C) supplies:
+| HOB state DWORD | ResetType (ECX) | ResetStatus | DataSize | ResetData |
+|---:|---:|---:|---:|---|
+| 0 | 0 = EfiResetCold | 0 = EFI_SUCCESS | 0 | NULL |
+| 1 | 1 = EfiResetWarm | 0 = EFI_SUCCESS | 0 | NULL |
+| 2 | 2 = EfiResetShutdown | 0 = EFI_SUCCESS | 0 | NULL |
+| 3 | 3 = EfiResetPlatformSpecific | 0 = EFI_SUCCESS | `0x24` | `HOB payload + 4` |
+
+This matches the four-argument PI `EFI_PEI_RESET2_SYSTEM(ResetType, ResetStatus, DataSize, ResetData)` prototype. The service-table ordering in PI 1.9 places `ResetSystem2` at offset `+0x80) for this 32-bit table layout.
+
+### Exact platform-specific ResetData
+
+Backup SiInitPreMemFsp state-3 caller at `0xFF802B90–0xFF802BB4` constructs a 36-byte buffer:
+
+1. Copies 16 bytes from static data VA `0xFF880650` to local buffer offset `+0x14).
+2. Calls string builder `0xFF7F8774` for the first 20 bytes.
+3. Passes the complete 0x24-byte buffer to `0xFF801AFF` with requested state 3.
+4. `0xFF801AFF` copies nine DWORDs into the HOB payload starting at `HOB+0x1C).
+5. PchInitFspTgl later calls `ResetSystem2(EfiResetPlatformSpecific, EFI_SUCCESS, 0x24, HOB+0x1C)`.
+
+The first 20 bytes are the UTF-16LE string `PCH_RESET\0`:
+- Source string VA: `0xFF886C0C).
+- Exact bytes: `50 00 43 00 48 00 5F 00 52 00 45 00 53 00 45 00 54 00 00 00`.
+- This is 9 CHAR16 characters plus the terminating CHAR16 NUL.
+
+The following 16 bytes are copied from VA `0xFF880650`:
+- Raw bytes: `4C 1B B3 9D EF F5 BB 48 94 2B 18 1F 7E 3A 3E 40`.
+- EFI GUID decode: `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+
+Thus the exact ResetData layout is:
+| Offset | Size | Content |
+|---:|---:|---|
+| `+0x00` | `0x14` | UTF-16LE `PCH_RESET\0` |
+| `+0x14` | `0x10` | GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40` |
+| Total | `0x24` | ResetSystem2 platform-specific reset data |
+
+This matches the PI/UEFI platform-specific reset-data convention: a null-terminated CHAR16 description followed by the platform-specific reset GUID.
+
+### Revised interpretation of the shared EA0597FF HOB
+
+- **Confirmed:** the HOB is a cross-stage reset-request mailbox, not a PCH configuration callback object.
+- **Confirmed:** its first payload DWORD selects a reset type: cold, warm, shutdown, or platform-specific.
+- **Confirmed:** state 3 carries the explicit description `PCH_RESET` and platform-specific reset GUID `9DB31B4C-F5EF-48BB-942B-181F7E3A3E40`.
+- **Confirmed:** backup SiInitPreMemFsp is the observed state-3 request producer; PchInitFspTgl is the observed ResetSystem2 consumer.
+- **Observed:** fallback state `0xFF` is not one of the four reset types; PchInitFspTgl's state dispatch does not issue ResetSystem2 for it.
+- **Unknown:** the platform-specific reset handler/meaning associated with GUID `9DB31B4C...`, and whether ResetSystem2 actually resets or returns under the runtime reset-filter implementation.
+- **Unknown:** whether the same physical HOB list is preserved across the FSP-M/FSP-S handoff on the selected boot path.
+- **Unrelated to microcode:** this HOB is not CpuMpPei's D178 microcode-region HOB.
+
+PI references: PEI Services table ordering and ResetSystem2 slot; ResetSystem2 parameter definition and platform-specific reset semantics. <https://uefi.org/specs/PI/1.9/V1_PEI_Services_Table.html> <https://uefi.org/specs/PI/1.9/V1_Architectural_PPIs.html>

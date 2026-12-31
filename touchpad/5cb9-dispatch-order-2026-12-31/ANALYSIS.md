@@ -181,7 +181,7 @@ For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
 - **Unknown:** actual branch selection, successful InstallPpi calls, actual
   dispatch sequence, whether both 5CB9 providers coexist on the target boot,
   whether ASUS's PEI Foundation follows the EDK II implementation exactly,
-  and the second consumer's Instance argument.
+  
 
 ## Next checks
 

@@ -686,3 +686,19 @@ The API-ID-5 handler's clear of `+0x18` therefore invalidates the cached phase c
 - **Inferred:** the target's actual MultiPhase call sequence follows the Intel API lifecycle; static implementation does not prove a caller invokes it.
 - **Unknown:** which `+0x60) source branch is taken on the target, actual runtime phase count, and actual phase invocations.
 
+
+
+### 4. Selector-6 phase-count derivation is Boolean in the inspected implementation
+
+The lazy initializer in E039988B calls helper `0xFFA8063D` with selector 6 and an output pointer to a local DWORD. The helper's selector-6 branch:
+
+1. Loads shared-context `+0x5C) (PD_M) and `+0x60) (PD_S).
+2. Requires both pointers non-NULL and validates the PD_M tag.
+3. If byte `[PD_S+0x20] >= 2), writes `([PD_M+0x82A] != 0)` as a DWORD 0/1.
+4. Otherwise, writes 1 only when both `[PD_S+0x2C] != 0` and `[PD_M+0x82A] != 0`; otherwise writes 0.
+5. Returns AL=1 to indicate that the output value was successfully computed. The caller copies that DWORD into shared-context `+0x18).
+
+Therefore, in this inspected E039988B implementation, the lazily derived `NumberOfPhases` value is Boolean (0 or 1), not an arbitrary multi-phase count. The action-1 bounds check consequently permits at most PhaseIndex 1 in this path. This is a static implementation result; the actual value depends on the runtime contents of the selected PD_M/PD_S objects.
+
+**Confirmed:** selector 6 writes only 0 or 1 to the output DWORD; successful lazy initialization copies it to context `+0x18).
+**Unknown:** which branch/Boolean value applies on the target, and whether the bootloader actually requests or executes the optional phase.

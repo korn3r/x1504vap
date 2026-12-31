@@ -3727,3 +3727,40 @@ This closes the previously unresolved static consumer side of the FSP-M `PCH_RES
 - **Still unresolved:** whether FSP-S's indirect callback at table `+0x80` is the Reset2 PPI method or a wrapper that reaches it; whether the PEIM is dispatched and the NotifyPpi callback fires in the boot under test; whether the shared HOB state reaches request state 3; and whether the registered callback actually executes on hardware.
 
 Evidence level: exact GUID values, addresses, PPI lookup, method calls, callback validation, and port/MMIO writes are confirmed from the two TE disassemblies and data sections. PI interface identity is cross-checked against the EDK2 PPI header, which defines the Handler PPI as a typedef of `EFI_RESET_NOTIFICATION_PROTOCOL` (Register/Unregister methods). See EDK2 `PlatformSpecificResetHandler.h` and `ResetNotification.h`.
+
+
+## Follow-up: F894 notification callback and exact FSP-S ResetSystem2 slot/argument audit (2027-01-01)
+
+### PlatformInitAdvancedPreMem callback registered for F894 marker PPI
+
+Backup image:
+- F894 GUID at `0xFF9570F8`: `F894643D-C449-42D1-8EA8-85BDD8C65BDE`.
+- Notify descriptor at `0xFF9572A0): flags `0x80000020`, GUID pointer `0xFF9570F8`, callback pointer `0xFF953763`.
+- The descriptor is a PEI Services `NotifyPpi()` registration (slot `+0x24)); callback is invoked when the matching F894 PPI notification is delivered. Actual callback firing remains runtime-dependent.
+
+Callback `0xFF953763`:
+1. Locates `EDKII_PLATFORM_SPECIFIC_RESET_HANDLER_PPI` using GUID `75CF14AE-3441-49DC-AA10-BB35A7BA8BAB` at `0xFF9571D8).
+2. Looks up the private GUID HOB keyed by Reset2 GUID `6CC45765-CCE4-42FD-BC56-011AAAC6C9A8` via `GetHobList()`.
+3. If found, reads the saved callback pointer from HOB payload offset `+0x08), calls Handler PPI method `[Interface+4]` (UnregisterResetNotify), and on success calls `[Interface+0]` (RegisterResetNotify) with callback `0xFF9530FB` again.
+4. It then performs a separate C133/VT-d-related maintenance path:
+   - Locates PPI `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` at `0xFF957068).
+   - Searches its counted-record collection for key `03E5CF63-BEBB-4041-B7E7-BF546120F1C5` at `0xFF9570A8`, using helper `0xFF953E9E`.
+   - If the returned record's byte at `+0x1C` is zero, locates PPI `2355A0A7-4C52-4B5B-96AC-E58E5EEC79C8` at `0xFF9571B8`; if the returned interface pointer differs from the address `record+0x38), copies 8 bytes from that record field to a local buffer.
+   - The 2355 PPI is independently published by `PlatformVTdInfoSamplePei` (current/backup descriptors in `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md`). Its precise semantic role in this callback's 8-byte reconciliation is not established.
+- The C133 record key `03E5CF63-...` is also present among the FSP-M resource-HOB owner GUIDs. This cross-use does not prove that the C133 record and HOB owner metadata represent the same object.
+
+### FSP-S call at PEI Services table slot +0x80 is ResetSystem2
+
+- PchInitFspTgl helper `0x980` executes `SIDT`, recovers the PEI Services table pointer from the IDTR-adjacent slot (same mechanism used by this image's other PEI Services wrappers), and calls `[PeiServices+0x80]`.
+- PI Specification 1.8A's `EFI_PEI_SERVICES` table places `ResetSystem2` at offset `+0x80`. This is not an unidentified vendor callback: the slot identity is ResetSystem2. Reference: UEFI PI 1.8A, PEI Services Table, https://uefi.org/specs/PI/1.8A/V1_PEI_Services_Table.html (ResetSystem2 entry).
+- The PchInitFspTgl state switch at RVA `0xA0C–0xA62` calls helper `0x980` for HOB states 0–3. In the state-3 branch it computes `payload+4`, pushes that pointer and `0x24), sets ECX to 3, then reaches the common call site. The common path pushes EDX twice; EDX was explicitly zeroed at RVA `0xA2C`.
+- Helper `0x980` pushes, in order, caller stack arguments `[EBP+0x0C]`, `[EBP+0x08]`, constant zero, and ECX, then calls `[PeiServices+0x80]`. At this state-3 call site the two helper stack arguments are the two zero values just pushed by the caller. Thus the four arguments visibly passed by the helper are `ResetType=3, ResetStatus=0, DataSize=0, ResetData=NULL`.
+- The earlier `0x24) and payload-pointer values remain deeper on the caller's stack; helper `0x980` does not forward them as the third/fourth ResetSystem2 arguments. The state-0/1/2 branches likewise call the slot with zero data arguments and their selected ResetType.
+- PlatformInitAdvancedPreMem callback `0xFF9530FB` checks `ResetType==3`, requires non-NULL `ResetData`, and compares the GUID at `ResetData+DataSize-16`. With the four arguments above, this callback would reject the FSP-S call because `ResetData=NULL). ResetSystemPei's ResetSystem2 dispatch passes the original four arguments unchanged to notification callbacks.
+- **Confirmed:** FSP-S invokes the PEI Services ResetSystem2 table slot at `+0x80`; PlatformInitAdvancedPreMem independently registers a handler callback that recognizes the FSP-M `PCH_RESET` GUID.
+- **Important unresolved mismatch:** the statically visible FSP-S state-3 call does not forward the HOB's `0x24)-byte ResetData buffer to ResetSystem2. Under the standard PI ABI this call supplies zero DataSize and NULL ResetData, so the registered PlatformInitAdvancedPreMem callback cannot match it. Do not claim a fully closed FSP-M → FSP-S → ResetSystem2 → PCH callback data path until this discrepancy is resolved.
+- Possible explanations not yet evidenced: a different table layout/ABI in the actual runtime PEI Services table, an alternate producer/consumer path, a firmware defect, or a misunderstanding of the stack setup. The PI 1.8A table contract supports the slot identity, but the machine-level argument discrepancy remains.
+
+### Revised evidence boundary
+
+The prior statement that FSP-S passes the shared HOB's same `ResetData` contract to ResetSystem2 is withdrawn. The confirmed facts are: (a) FSP-M builds the HOB payload; (b) FSP-S reads its state and enters the state-3 branch; (c) FSP-S calls the ResetSystem2 table slot; (d) the visible four arguments at that call site are type 3/status 0/size 0/data NULL; (e) PlatformInitAdvancedPreMem registers a callback that requires non-NULL ResetData and the matching trailing GUID. Whether another path supplies the payload or the call is malformed is unknown.

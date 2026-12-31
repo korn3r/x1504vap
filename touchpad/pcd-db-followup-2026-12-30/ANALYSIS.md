@@ -1083,3 +1083,42 @@ The following code derives a selector from bits 1..3 of the same PCI configurati
 - selectors 6 and 7 -> no Set32 call in this routine.
 
 These are raw values only; no hardware-resource name is assigned without an independent register definition. The 16-byte dump at `0x188` includes the database SizeTable region, but no SizeTable interpretation is needed for this fixed-width UINT64 PCD. The token's symbolic PCD name remains unknown (`PcdNameTableOffset=0`).
+
+
+
+### Symbolic identification of SiPkg tokens 0x200001 and 0x200002 (2026-12-31)
+
+The two FSP-M PCD entries can now be assigned symbolic names by an exact external DEC mapping, not by guessing from their values:
+
+- Intel Alder Lake SiPkg DEC patch identifies `gSiPkgTokenSpaceGuid.PcdPciExpressRegionLength` as UINT32 token `0x00200001`.
+- The same patch identifies `gSiPkgTokenSpaceGuid.PcdSiPciExpressBaseAddress` as UINT64 token `0x00200002`, with default `0xC0000000`.
+- Source: Intel Alder Lake SiPkg DEC patch, search result URL `https://www.mail-archive.com/devel%40edk2.groups.io/msg63806.html` (the patch excerpt explicitly includes both token IDs, names, datum widths, and the base default). This is an external Intel platform-source mapping; it is not an ASUS source file, but GUID + token-number + datum-width match the firmware database and callsites exactly.
+
+Local firmware corroboration:
+- FSP-M PcdPeim Raw DB SHA-256 `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`.
+- `{977C97C1-47E1-4B6B-9669-436699CBE45B, 0x200001}` -> ExMap[5], LocalToken 8, descriptor `0x04000068`, UINT32-shaped descriptor, value at DB offset `0x68` = `0x10000000`.
+- `{977C97C1-47E1-4B6B-9669-436699CBE45B, 0x200002}` -> ExMap[6], LocalToken 9, descriptor `0x08000060`, UINT64-shaped descriptor, value at DB offset `0x60` = `0x00000000C0000000`.
+- Both are in the same SiPkg token space. Raw defaults in this FSP-M DB are therefore base `0xC0000000` and region length `0x10000000` (256 MiB).
+
+FspPcdInit callsites:
+- `0xFFB38EDF`: Set64 token `0x200002`, value is zero-extended `PCI-config-DWORD-at-selector-0x80000060 & 0xFC000000`; path is gated by bit 0 of that DWORD.
+- `0xFFB38F51`: Set32 token `0x200001`, selected from `(PCI-config-DWORD >> 1) & 7`:
+  - 0 -> `0x10000000` (256 MiB)
+  - 1 -> `0x08000000` (128 MiB)
+  - 2 -> `0x04000000` (64 MiB)
+  - 3 -> `0x20000000` (512 MiB)
+  - 4 -> `0x40000000` (1 GiB)
+  - 5 -> `0x80000000` (2 GiB)
+  - 6 or 7 -> no Set32 in this routine.
+- The value mapping and PCD names strongly identify this pair as PCI Express MMIO region base and length configuration. No symbolic name is inferred for the PCI configuration register itself beyond the code's selector `0x80000060`; hardware-register identification should be separately checked against the exact platform chipset documentation.
+
+SaLateInitSmm:
+- Five `Get64Ex(gSiPkgTokenSpaceGuid, 0x200002)` callsites were already identified at `0x15D3`, `0x166B`, `0x1708`, `0x17C5`, and `0x2416`.
+- It consumes the base PCD in address arithmetic. The reviewed SaLateInitSmm image contains no immediate `0x200001` or literal `gSiPkgTokenSpaceGuid` callsite; no read of `PcdPciExpressRegionLength` is established in that module.
+- This does not exclude consumers in other PEIM/DXE/SMM images.
+
+Evidence status:
+- **Confirmed by local firmware:** both ExMap rows, LocalToken mappings, descriptor offsets/types, raw defaults, FspPcdInit Set64/Set32 callsites, SaLateInitSmm Get64Ex callsites.
+- **Externally symbol-mapped:** token names `PcdPciExpressRegionLength` and `PcdSiPciExpressBaseAddress` from Intel Alder Lake SiPkg DEC source with exact GUID/token IDs and matching datum widths.
+- **Inferred strongly:** the pair configures the PCI Express MMIO region base and length.
+- **Unknown:** runtime PCI configuration DWORD, whether each conditional setter executes/succeeds, and which other modules consume the length token.

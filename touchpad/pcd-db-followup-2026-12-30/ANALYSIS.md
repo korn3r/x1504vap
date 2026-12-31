@@ -1208,7 +1208,7 @@ Target PCD: `{gSiPkgTokenSpaceGuid, 0x200001}`, GUID
 - At `0x16B2–0x16BE`, it calls PI `EFI_PCD_PROTOCOL.Get32Ex(gSiPkgTokenSpaceGuid, 0x200001)`.
 - At `0x16C1–0x16D3`, it transforms the returned value: `EAX >>= 20`, decrements `AL`, stores the result at `[rbx+0x37]`; if the result exceeds `0xE0` and `[rbp+0x38] == 1`, it clamps the stored byte to `0xE0`.
 - At `0x16D7–0x16F2`, a separate flag bit at `[object+0x18] & 2` selects whether `0xD0000000` is written to `[rbx+0x3C]`; otherwise a DWORD at `[rbx+0x04]` is reduced by `0x10`.
-- The containing routine later returns at `0x17A7`. The PCD-derived byte is part of a larger record at `rbx), but this trace alone does not establish the public structure/protocol or prove that it is an ACPI resource descriptor. The conversion is consistent with expressing a byte length in 1-MiB units minus one, but that semantic interpretation remains an inference until the record consumer is identified.
+- The containing routine later returns at `0x17A7`. The record is now identified by the enclosing table-signature dispatcher as an ACPI MCFG table: `rbx` is the table pointer, `rbx+0x2C` is the first MCFG allocation's Base Address, and `rbx+0x37` is its End Bus Number. See the later section **AdvancedAcpiDxe MCFG table construction** for the signature-dispatch and field-offset evidence.
 
 ### PlatformInitAdvancedDxe
 
@@ -1231,7 +1231,7 @@ Target PCD: `{gSiPkgTokenSpaceGuid, 0x200001}`, GUID
 
 **Unknown**
 - Public protocol identity and method signatures for the interface cached at `0xCFE0).
-- The exact structure type containing `[rbx+0x2C]` and `[rbx+0x37]` in `AdvancedAcpiDxe`, and where that record is consumed.
+- The source/template values for the MCFG allocation's segment-group and optional second-entry bus-range fields, and the final installation outcome.
 - Whether runtime PCD values differ from the DB default `0x10000000`, and whether the PEI write succeeds on a given boot.
 
 

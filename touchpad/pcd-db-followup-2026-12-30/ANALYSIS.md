@@ -1335,3 +1335,50 @@ The field offsets above match the MCFG allocation structure defined by the PCI F
 - Whether the runtime value of `PcdPciExpressRegionLength` differs from the PCD database default `0x10000000`.
 
 This resolves the prior open question about the structure at `rbx+0x2C`: it is the MCFG allocation record, not an ACPI QWord Address Space Descriptor.
+
+
+## ACPI table storage GUIDs and observed runtime MCFG (2026-12-31)
+
+### ACPI table source GUIDs in AdvancedAcpiDxe
+
+The PE32+ image data at the following RVAs contains two 16-byte GUIDs:
+
+- RVA `0xC3C0): `7E374E25-8E01-4FEE-87F2-390C23C606CD`. This is the standard EDK II `PcdAcpiTableStorageFile` / ACPI table-storage FFS file GUID. The module references this GUID at `0x685` and `0x9AF5`; the latter path retrieves an ACPI table collection before processing its tables.
+- RVA `0xC3A0): `6B5C8FE5-70DD-4E17-BFF4-D21C26586EB3`. The module references this GUID at `0x9B0A`; repository evidence identifies the corresponding ACPI-table FFS family as containing thermal tables such as `Ther_Rvp` and `Ther_Sds`.
+
+The GUID at `0xC3C0` is independently identified as the EDK II ACPI table-storage GUID in TianoCore mailing-list discussion. The firmware repository's extraction logs also show that FFS 439 under this GUID contains multiple ACPI raw sections, including MCFG/APIC/HPET and many SSDTs. References:
+- `https://edk2.groups.io/g/devel/topic/patch_v3_0_6_add_bhyvepkg/73165352`
+- `https://winraid.level1techs.com/t/guide-fixing-ht-for-coffee-lake-cpus-on-z170-270-chipset-mbs/32665`
+- Local extraction evidence: `touchpad/DSDT-NVS-AML-20261227/` logs for FFS 439, GUID `7E374E25-8E01-4FEE-87F2-390C23C606CD`.
+
+### Existing MCFG dump as a runtime cross-check
+
+The repository already contains `ACPI_DUMP/mcfg.dsl`, disassembled from `mcfg.dat`. It reports:
+
+- Table Length: `0x3C` (60 bytes), i.e. 44-byte MCFG header plus exactly one 16-byte allocation entry.
+- First allocation Base Address: `0x00000000C0000000`.
+- Segment Group Number: `0`.
+- Start Bus Number: `0`.
+- End Bus Number: `0xE0`.
+- Reserved fields: zero.
+
+This is consistent with the `AdvancedAcpiDxe` MCFG branch: the code sets the first allocation base to `0xC0000000), derives End Bus from `PcdPciExpressRegionLength`, and the one-entry table length is consistent with the branch that subtracts 16 bytes when the optional second allocation is not enabled. The observed dump therefore records a one-allocation MCFG result, not a two-allocation result.
+
+**Important scope limit:** the existing `ACPI_DUMP/mcfg.dsl` is an earlier captured table artifact. It is not, by itself, proof that the same flag value or exact branch outcome occurred on every boot. It also does not identify the runtime PCD length: if the End Bus clamp to `0xE0` was taken, multiple larger PCD lengths can produce the same observed End Bus value.
+
+### Updated evidence assessment
+
+**Confirmed**
+- The module embeds and uses the standard ACPI table-storage GUID `7E374E25-8E01-4FEE-87F2-390C23C606CD`.
+- The repository's captured MCFG contains one allocation at `0xC0000000), Segment 0, buses 0–`0xE0`, and table length `0x3C`.
+- The captured MCFG layout is consistent with the field writes and optional-entry length adjustment in the MCFG branch.
+
+**Inferred**
+- The observed one-entry MCFG corresponds to the optional `0xD0000000` allocation being absent from that captured table.
+- The captured End Bus `0xE0` may reflect the code's clamp path, but the dump alone cannot distinguish a clamped larger PCD length from an un-clamped length that naturally computes to `0xE0`.
+
+**Unknown**
+- Exact raw MCFG template section within FFS 439 and its pre-processing allocation count/field values.
+- Identity and semantics of the interface resolved into global `0xD228`; it supplies the flag tested at `[interface+0x18] & 2`.
+- Runtime PCD length and whether the `0xE0` clamp was used on the captured boot.
+- Whether the optional second allocation is enabled under another firmware configuration or boot.

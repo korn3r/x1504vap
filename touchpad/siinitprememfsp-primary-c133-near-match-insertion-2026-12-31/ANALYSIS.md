@@ -1,3 +1,22 @@
+# SUPERSEDED CORRECTION (2026-12-31)
+
+Superseding correction: 0xFFB4C311 creates a GUID HOB, not a C133 record.
+
+The previous analysis below contains an incorrect conclusion and must not be used as evidence for a C133 key mismatch or primary C133 record insertion.
+
+Raw bytes at primary VA `0xFFBCE550` and backup VA `0xFF880550` are identical:
+`54 7E 18 F1 5F 99 D9 49 AC EE C5 34 F4 5A 18 C7`
+GUID: `F1187E54-995F-49D9-ACEE-C534F45A18C7`.
+
+Primary function `0xFFB4C311` calls `0xFFB4885F` with HOB type 4 and length `0x2C`. The wrapper invokes PEI Services slot +0x34 (CreateHob), so this path creates a GUID Extension HOB. It does not call the C133 counted-record append helper `0xFFB443A5`; therefore it does not establish a C133 entry for F118.
+
+The F118 GUID is absent from the primary C133 constructor's 33 descriptor entries plus B94C base record (34 total statically enumerated keys). The backup lookup searches C133 records, not GUID HOBs. Whether another C133 provider/runtime path supplies F118 remains unknown.
+
+Corrected inventory and comparison:
+`touchpad/siinitprememfsp-c133-key-inventory-vs-backup-lookups-2026-12-31/ANALYSIS.md`
+
+---
+
 # SiInitPreMemFsp: primary C133 record insertion confirms a near-match, not the backup lookup key
 
 Date: 2026-12-31

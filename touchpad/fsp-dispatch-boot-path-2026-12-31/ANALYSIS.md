@@ -1756,3 +1756,33 @@ The reference source is a model of what a wrapper can do, not evidence that the 
 Do not repeat the raw-template scan or limit the search to FspsWrapperPeim. The next target is the firmware component that calls the FSP-S API from outside the FSP-S image. Search SEC/bootloader and all PEIM/DXE images for the generic FSP API invocation sequence: obtain FSP_INFO_HEADER, read API entry offset at +0x1FA, resolve ImageBase + offset, and call with the candidate FspsUpdDataPtr. In parallel, search for a copy of CfgRegionSize bytes from ImageBase+CfgRegionOffset followed by writes into the copied buffer before the API call. The absence of a literal 0xFFA8026A reference is not meaningful if the caller resolves the API address through the header.
 
 Evidence: object metadata/disassembly for FspsWrapperPeim and FspWrapperPeim under FW_DUMP/objdump-archive/objects/<SHA>/; primary/backup raw PD_S records; EDK II and Intel references above.
+
+## Correction: raw +0x1FA scan hits are not FSP_INFO_HEADER API-offset callsites
+
+The full-archive scan `touchpad/fsp-s-upd-callsite-scan.txt` produced several textual `0x1FA` hits. The prominent IA32 hits in `SiInitPreMemFsp` were followed up against the complete disassembly.
+
+### SiInitPreMemFsp hit classification
+
+- Image: `SiInitPreMemFsp` in `21 -- FV_FSP_M_BACKUP.dump`.
+- TE SHA-256: `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`.
+- Caller sequence at image addresses `0xFF84BD38–0xFF84BD66`:
+  - pushes output buffer, size `0x82`, selector `0x1FA`, then context arguments;
+  - calls `0xFF81579C`;
+  - repeats with size `0xD0` and selector `0x1FB`.
+- `0xFF81579C` is a small argument-marshalling wrapper. It forwards the supplied selector/size/context/output arguments to `0xFF814A9D`, filling unused parameters with `0xDEADBEEF` sentinels.
+- The same helper is called with selectors `0x1F7`, `0x1F9`, `0x1EB`, `0x1EC`, `0x1ED`, and others in the adjacent `0xFF854Fxx–0xFF8550xx` sequence. This is a selector-based configuration/data accessor pattern, not a direct read of a field at FSP_INFO_HEADER+0x1FA.
+- The caller's `0x1FA` and `0x1FB` are immediate selector arguments. They are not evidence of resolving `FspSiliconInitEntryOffset` or invoking the FSP-S API.
+
+### Evidence classification
+
+**Confirmed:** the `SiInitPreMemFsp` `0x1FA`/`0x1FB` hits are calls into the local selector-based accessor path (`0xFF81579C` -> `0xFF814A9D`), not FSP_INFO_HEADER field dereferences.
+
+**Unknown:** the exact semantic names and backing data source for selectors `0x1FA` and `0x1FB`; this requires analysis of the accessor core and its selector tables.
+
+**Negative result:** this scan has not yet identified an external FspSiliconInit caller or a dynamic FSPS_UPD producer. Do not count the `SiInitPreMemFsp` selector hits as such evidence.
+
+### Next search refinement
+
+Filter out immediate selector arguments passed to generic helpers. For candidate FSP callers, require a coherent dataflow chain: obtain/retain FSP_INFO_HEADER pointer; read the 32-bit ImageBase at +0x1C and API entry offset at +0x1FA (not a byte selector argument); compute ImageBase+offset; indirect-call that resolved address with a candidate FspsUpdDataPtr. For dynamic UPD construction, require a copy whose source is ImageBase+CfgRegionOffset and whose length is CfgRegionSize, followed by writes to the copy and dataflow of that copy to the API's first stack parameter.
+
+Source: `touchpad/fsp-s-upd-callsite-scan.txt`; full `SiInitPreMemFsp` disassembly in `FW_DUMP/objdump-archive/objects/149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242/disassembly.asm`.

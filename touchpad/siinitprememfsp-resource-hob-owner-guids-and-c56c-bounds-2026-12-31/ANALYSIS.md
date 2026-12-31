@@ -82,3 +82,47 @@ The returned record is subsequently checked at BYTE offset +0x23, bit 0, in the 
 ## Next analysis
 
 Trace the counted-record collection producer and any code that populates the C56C record beyond +0xD0. Search all consumers/providers of GUID C56C and the GUID `03E5CF63-BEBB-4041-B7E7-BF546120F1C5`. Correlate the +0xF8/+0xFC values with emitted ResourceType/ResourceAttribute values and PI resource descriptor semantics before assigning a name.
+
+
+## 5. Cross-variant C56C initializer found in the primary FV_FSP_M SiInitPreMemFsp image
+
+A separate, primary FV_FSP_M SiInitPreMemFsp TE image contains a static C133 record descriptor for the same key GUID and an initializer that explicitly sets the two bound fields consumed by this backup image.
+
+Primary image identity:
+- TE SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`
+- Source: `12 -- FV_FSP_M.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin`
+- Archive object: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/`
+
+Its static descriptor table identifies:
+- key GUID: `C56C73D0-1CDB-4C0C-A957-EA62A9E6F50C`;
+- record size: `0x108`;
+- descriptor type byte: `0x03`;
+- initializer: `0xFFB41F91`.
+
+Initializer `0xFFB41F91` performs:
+```asm
+ffb41fd2: and DWORD PTR [esi+0xfc],0x0
+ffb41fd9: mov DWORD PTR [esi+0xf8],0x15000000
+```
+It also allocates buffers of sizes `0x4000`, `0x90`, and `0x0C`, storing their pointers at record offsets +0xEC, +0xF0, and +0xF4, and writes WORD +0x104 = `0x0103`.
+
+The current image under investigation is explicitly the backup-FSP-M variant:
+- SHA-256: `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`;
+- metadata source example: `21 -- FV_FSP_M_BACKUP.dump/0 52F1AFB6-78A6-448F-8274-F370549AC5D0/7 SiInitPreMemFsp/1 TE image section/body.bin`.
+
+In this backup image, the range processor reads C56C record +0xF8 into ESI and +0xFC into EDI at `0xFF806F99/0xFF806F9F`. The comparisons at `0xFF807022–0xFF807032` compare a candidate 64-bit end value against this pair. In the primary image, the initializer's values therefore form the 64-bit bound:
+`0x00000000_15000000`.
+
+This is a strong cross-variant correlation: same PEIM role, same C56C record GUID, and exact matching field offsets. It supports interpreting +0xF8/+0xFC as a 64-bit upper address limit in the backup image's range filtering. However, the two TE images are distinct firmware-volume variants. The primary-image initializer is not itself proof that the backup image's runtime C56C record contains the same values; runtime population in the backup path remains to be confirmed.
+
+## Revised evidence classification
+
+- Confirmed: primary FV_FSP_M SiInitPreMemFsp has a C56C descriptor with record size 0x108 and initializer 0xFFB41F91.
+- Confirmed: that initializer writes DWORD +0xF8 = 0x15000000 and DWORD +0xFC = 0.
+- Confirmed: backup FV_FSP_M SiInitPreMemFsp reads C56C +0xF8/+0xFC and compares candidate 64-bit end addresses against the pair.
+- Strongly supported cross-variant interpretation: the pair represents an upper address limit of 0x00000000_15000000.
+- Unknown: whether the backup FV's provider initializes its C56C record to the same values on every path; whether a runtime override can alter the bound; whether this ceiling is inclusive for all resource types.
+
+## Next analysis
+
+Compare the primary and backup FV_FSP_M C56C record descriptor/initializer paths in detail. Trace the backup variant's C133 collection source and determine whether it uses a corresponding C56C initializer or receives a pre-populated record from another PEIM. Then trace the range comparisons and emitted ResourceType/ResourceAttribute values at the boundary around 0x15000000.

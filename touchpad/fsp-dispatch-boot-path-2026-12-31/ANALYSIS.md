@@ -2409,3 +2409,57 @@ At `0xFFFFB01F–0xFFFFB02C`, VTF accepts the status and switches `ESP` to `EDX`
 **Confirmed (static):** the selected TempRamInit code configures a 1 MiB cache-as-RAM region at `0xFEF00000`, tests it, and returns `[0xFEF00000, 0xFEFFFF00)` to VTF. The final 0x100 bytes are excluded from the bootloader-visible interval and the FSP uses the full region end as an internal stack top.
 
 **Unknown:** whether the runtime path executes the microcode update, whether the actual strap selects primary or backup FSP-T, and whether the memory tests pass on this physical boot. The VTF's acceptance of `EFI_NOT_FOUND` does not prove that a microcode update was loaded.
+## Microcode region mapped to the paired FV_DATA volumes (2026-12-31)
+
+### ROML address mapping
+
+The tracked 976-byte ROML section body (`touchpad/romlayout-investigation-2026-12-29/romlayout-section-body.bin`, SHA-256 `8fb0c1deb7de8121b9198b75c43d1e9bdecfd8b8`) gives these two relevant records:
+
+| ROML record | FV GUID | Mapped base | Flash-window offset | Length |
+|---:|---|---:|---:|---:|
+| 2 | `AFDD39F1-19D7-4501-A730-CE5A27E1154B` (`FV_DATA`) | `0xFFE90000` | `0x00E90000` | `0x000F0000` |
+| 3 | `4409A1B5-8D3E-436C-B424-B0C9F7AF1C9F` (`FV_DATA_BACKUP`) | `0xFFD90000` | `0x00D90000` | `0x00100000` |
+
+The FSP-T UPD microcode-region bases correlate exactly with these mapped FV bases:
+- Primary UPD: `0xFFE91000 = 0xFFE90000 + 0x1000`.
+- Backup UPD: `0xFFD91000 = 0xFFD90000 + 0x1000`.
+
+Thus the Primary and Backup TempRamInit UPDs point 0x1000 bytes into their respective FV_DATA / FV_DATA_BACKUP mapped regions. This is a static address correlation between the VTF UPD constants and the ROML volume map.
+
+### Intel microcode FFS payload inventory
+
+`FW_DUMP/objdump-archive/manifest.jsonl` contains the following extracted Intel microcode file in both volumes:
+
+- FFS file GUID: `17088572-377F-44EF-8F4E-B09FFF46A070`.
+- Primary path: `16 -- FV_DATA.dump/0 AFDD39F1-19D7-4501-A730-CE5A27E1154B/4 17088572-377F-44EF-8F4E-B09FFF46A070/0 Intel microcode/body.bin`.
+- Backup path: `15 -- FV_DATA_BACKUP.dump/0 4409A1B5-8D3E-436C-B424-B0C9F7AF1C9F/5 17088572-377F-44EF-8F4E-B09FFF46A070/0 Intel microcode/body.bin`.
+- Both extracted section bodies are `224256` bytes (`0x36C00`) with identical SHA-256 `68cc5565b794befa115da4064a2e995a048a56899d1766b450cd35f43c6c7eca`.
+- The containing FFS-file body is `237584` bytes (`0x3A010`) in both volumes. Its extracted child entries comprise the `0x36C00` Intel microcode body and a `0x3410` Padding body.
+
+The two FV_DATA variants therefore contain byte-identical extracted microcode payloads, although the volume GUIDs, FFS file indices, volume lengths, and surrounding file layout differ.
+
+### FSP-T microcode scanner behavior
+
+Primary FSP-T disassembly: `FW_DUMP/fv-fsp-t-analysis/disasm/primary-text.asm`.
+
+At `0xFFC80697–0xFFC806F0`, the scanner examines candidate update headers at ESI and applies these checks:
+- DWORD `[ESI+0x00] == 1` (header version).
+- DWORD `[ESI+0x14] == 1` (loader revision).
+- DWORD `[ESI+0x0C]` matches CPUID signature from `CPUID(1)`.
+- DWORD `[ESI+0x18]` contains the bit corresponding to platform ID from MSR `0x17`.
+- If an extended-signature table is present, it checks entries for the CPUID/platform match.
+
+Candidate advancement is controlled by the update header: `+0x1C` is used as data size and `+0x20` as total size. A zero total size selects the legacy 0x800-byte update size. A candidate rejected at the initial header checks advances by 0x400 bytes. A match reaches `0xFFC80394–0xFFC803A7`, which writes `ESI+0x30` to MSR `0x79` and executes CPUID.
+
+The user's recorded CPU identification (family 6, model 186, stepping 3) corresponds to CPUID signature `0x000B06A3`; this is the signature to compare against the microcode header's processor signature or extended-signature entries. The firmware's code compares the runtime CPUID value, not a hardcoded `0x000B06A3`.
+
+### Evidence boundary
+
+- **Confirmed:** the ROML records map primary FV_DATA to `0xFFE90000` (length `0xF0000`) and backup FV_DATA to `0xFFD90000` (length `0x100000`).
+- **Confirmed:** VTF supplies microcode region bases exactly 0x1000 above those respective FV bases, with size `0x3A000`.
+- **Confirmed:** both extracted FV_DATA variants contain the same `0x36C00` Intel microcode section body, SHA-256 `68cc5565...c7eca`.
+- **Confirmed:** the FSP-T scanner checks standard microcode header fields and CPUID/platform match, and uses the update's total-size field to advance through the region.
+- **Not yet confirmed:** the exact byte offset of the extracted `Intel microcode/body.bin` within each complete FV_DATA image. The raw FV_DATA `body.bin` and extracted microcode `body.bin` are represented in the manifest but are not committed as directly fetchable GitHub files. The `+0x1000` UPD/FV-base relation alone does not prove that the first microcode header begins exactly at that address.
+- **Not yet confirmed:** whether the payload contains an update matching CPUID `0x000B06A3`, its revision/date, or its checksum validity.
+
+Next local verification: search the complete primary and backup FV_DATA volume bodies for the exact `0x36C00` microcode payload, verify the expected SHA-256, then parse every Intel microcode header and checksum. Do not equate the UPD region base with the extracted section-body offset until the byte search confirms it.

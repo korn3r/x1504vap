@@ -1996,3 +1996,40 @@ The prepared stack slots route a returning FSP entry to `0xFFFFB013`. That conti
 ### Repository limitation
 
 The archive manifest records the 152-byte FSP-T FSP_INFO_HEADER body and its SHA-256, but the raw extracted `body.bin` is not present as a fetchable repository file. Therefore the exact FSP-T header values (ImageBase and TempRamInitEntryOffset) have not yet been independently decoded from the raw bytes in this GitHub-only pass.
+
+
+## Follow-up: post-TempRamInit image-entry loader and PEI handoff candidate (2026-12-31)
+
+The return path from the FSP TempRamInit transfer continues:
+- FSP entry returns to `0xFFFFB013` through the selected stack slot.
+- Accepted status values are `0` and `EFI_NOT_FOUND (0x8000000E)`; other values loop at `0xFFFFB031`.
+- The accepted path calls `0xFFFFB0B8`, then `0xFFFFB11E`, which calls `0xFFFFBB74`.
+- `0xFFFFBB74` builds a 0x24-byte local handoff/context structure and calls `0xFFFFBC40` at `0xFFFFBC34`.
+
+### Image-entry resolution
+
+In `0xFFFFBC40`:
+1. It calls `0xFFFFBA1C` to prepare a temporary-RAM structure.
+2. It scans 12-byte descriptors by checking a GUID pointer against the 16-byte GUID at `0xFFFFE1C0` (`52 88 8E AE 10 5B D0 47 A8 7F B8 22 AB A0 CA F4`, EFI GUID form `52888EAE-5B10-47D0-A87F-B822ABA0CAF4)).
+3. If a matching descriptor is found, it obtains the associated interface pointer and passes it to `0xFFFFBFBB`.
+4. Independently, the fallback path calls `0xFFFFBFBB` using the pointer stored at `[handoff+4]`.
+
+The helper `0xFFFFBFBB`:
+- invokes `0xFFFFBE1C` with selectors 3 and 4 to locate nested sections in the supplied file/container;
+- invokes `0xFFFFC7F0` to parse PE/TE image metadata;
+- invokes `0xFFFFC7A7`, which handles TE (`VZ`) and PE (`MZ`/PE) headers and writes the computed image entrypoint through its output pointer.
+
+At `0xFFFFBD78`, `0xFFFFBC40` calls the resolved entrypoint in EAX with two arguments (pushed from EDI and EBX). This is a real image-entry dispatch, not merely a protocol-presence test.
+
+**Confirmed (static):** the post-TempRamInit path contains a generic PE/TE image-entry resolver and invokes the resolved entrypoint at `0xFFFFBD78`.
+
+**Inferred (strong):** this is the SEC-to-PEI-Core handoff mechanism or a closely related early-core dispatch. The called image is not hardcoded; it is selected through either the optional GUID-matched descriptor or the fallback file pointer in the handoff structure.
+
+### Remaining identification gap
+
+- The GUID `52888EAE-5B10-47D0-A87F-B822ABA0CAF4` has not yet been identified by name; treat it as an unknown/vendor PPI GUID.
+- The fallback file pointer comes from the third argument passed to `0xFFFFBB74`; the preceding setup reads a value from physical address `0xFFFFFFFC`. Its runtime value and provenance are not established by this static disassembly.
+- The selected file's exact FFS GUID and resolved entrypoint are therefore not yet proven. It could be the BFV PEI Core (`0xFFFC05D1`) or an FSP-M PEI Core (`0xFFB30F35` / `0xFF7E2F35`), depending on the descriptor/fallback input.
+- The descriptor GUID comparison at `0xFFFFBC6C` and the fallback image resolution at `0xFFFFBCAB` are the next key callsites to correlate with the concrete FFS file and runtime handoff data.
+
+The FSP header field at offset `0x30` is `TempRamInitEntryOffset` in the FSP_INFO_HEADER layout; the SEC-side transfer computes `ImageBase + TempRamInitEntryOffset`. See Intel FSP EAS v2.4 Dispatch Mode / FSP header documentation (previously referenced in this project).

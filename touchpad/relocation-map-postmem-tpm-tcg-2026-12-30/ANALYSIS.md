@@ -2912,3 +2912,52 @@ Evidence limits:
 - The callback list is runtime state; the static image does not show which callbacks are actually registered during a particular boot.
 - No target-token callback registration or callback body that writes token `0x50000002` has yet been established.
 - The known AMI module still provides a confirmed Get8Ex reader of the target token; no confirmed setter/writer has been identified.
+
+
+### PcdDxe published protocol interface tables decoded (2026-12-31)
+
+Image:
+- PcdDxe PE32+ image SHA-256: `30419921efb52f5b1602a416bcb8bfbb2f652b0abe72a2ab870491cc9de893f8`.
+- Raw PE32+ image source: `08 -- FV_MAIN_WRAPPER.dump/.../406 PcdDxe/2 PE32 image section/body.bin`.
+- `.data` section VMA and file offset both start at `0x2580`; section size `0x404`.
+
+Corrected GUID identification:
+- GUID at RVA/file offset `0x25A0`: `11B34006-D85B-4D0A-A290-D5A571310EF7` = `gPcdProtocolGuid` / `PCD_PROTOCOL_GUID` (dynamic PCD interface).
+- GUID at RVA/file offset `0x25E0`: `13A3F0F6-264A-3EF0-F2E0-DEC512342F34` = `gEfiPcdProtocolGuid` (dynamicEx-only `EFI_PCD_PROTOCOL`).
+- This corrects the immediately preceding tentative classification: `11B34006...` is not an unidentified AMI/vendor GUID; it is the standard EDK II PCD_PROTOCOL GUID. `13A3F0F6...` is the distinct EFI_PCD_PROTOCOL GUID.
+
+InstallMultipleProtocolInterfaces call at RVA `0x38C`:
+- Handle pointer: `0x2848`.
+- First pair: GUID `0x25A0`, interface `0x26F0`.
+- Second pair: GUID `0x25E0`, interface `0x2650`.
+- The second call at `0x3C7` installs two additional protocols and is unrelated to these two PCD interfaces.
+
+Interface table at `0x2650` (`EFI_PCD_PROTOCOL`, GUID `13A3F0F6...`):
+- 18 64-bit function pointers, ending at `0x26D8).
+- Table follows the EDK II `mEfiPcdInstance` order:
+  0. `SetSku` -> `0x440`
+  1-7. `Get8Ex/Get16Ex/Get32Ex/Get64Ex/GetPtrEx/GetBoolEx/GetSizeEx` -> `0x58C, 0x5AC, 0x5CC, 0x5EC, 0x60C, 0x58C, 0x624`
+  8-13. `Set8Ex/Set16Ex/Set32Ex/Set64Ex/SetPtrEx/SetBoolEx` -> `0x6F0, 0x724, 0x758, 0x78C, 0x7C0, 0x6F0`
+  14. `CallbackOnSet` -> `0x7E8`
+  15. `CancelCallback` -> `0x8CC`
+  16. `GetNextToken` -> `0x9C8`
+  17. `GetNextTokenSpace` -> `0xB8C`
+- Thus the two callback methods are at interface offsets `+0x70` and `+0x78`.
+
+Interface table at `0x26F0` (`PCD_PROTOCOL`, GUID `11B34006...`):
+- 31 64-bit function pointers, from `0x26F0` through `0x27E0).
+- The table follows the EDK II `mPcdInstance` order: SetSku; seven non-Ex Get methods; seven Ex Get methods; six non-Ex Set methods; six Ex Set methods; CallbackOnSet; CancelCallback; GetNextToken; GetNextTokenSpace.
+- The callback entries are index 27 and 28 (zero-based), at interface offsets `+0xD8` and `+0xE0), pointing to `0x7E8` and `0x8CC` respectively.
+- The binary uses shared implementations for some type-compatible methods (e.g. Get8/GetBool and Set8/SetBool).
+
+Callback implementation mapping:
+- Function entry `0x7E8` is the registration method; the earlier reference to `0x7F7` is inside this function, not the table entry.
+- Function entry `0x8CC` is CancelCallback.
+- Registration takes GUID, TokenNumber and callback function pointer; resolves the token, finds/creates its per-token callback list and stores the callback at node `+0x10`.
+- Dispatcher `0x1754` walks the callback list; update path `0x17D0` invokes it after processing a PCD update.
+- The method order agrees with EDK II `Pcd.h` / `Pcd.c`: `mEfiPcdInstance` is the 18-method dynamicEx interface; `mPcdInstance` is the 31-method dynamic interface. External references: TianoCore `MdePkg/Include/Protocol/Pcd.h` and `MdeModulePkg/Universal/PCD/Dxe/Pcd.c`.
+
+Evidence limits:
+- The static tables prove both PCD interfaces expose CallbackOnSet and CancelCallback and map them to `0x7E8` / `0x8CC`.
+- This does not yet show any module registering a callback for token space `D34D3234-38BA-428B-9ACD-84E830A80785`, token `0x50000002`.
+- No callback registration for that pair or writer of that token is confirmed yet.

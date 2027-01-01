@@ -358,3 +358,6 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 
 - **FSP-T PCI target selection mapped (2027-01-01):** `0xFFC823AA` maps index 0–6 to encoded PCI targets `00:1E.0`, `00:1E.1`, `00:19.2`, `00:11.0`, `00:11.1`, `00:11.2`, `00:11.3`. `0xFFC821F1` selects either the encoded PCI address or an FE03xxxx array value based on bit `index` in PCR port `0xCB`, offset `0x618` (`0xFFC86438`). For the raw PD_T values at +0x88/+0xAC, the low byte is zero, so the index passed to these helpers is 0; actual runtime branch and target remain unobserved. Detailed map and call chain: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.
+
+
+- **Linux runtime correlation (2027-01-02):** user queried `00:1E.0`, `00:1E.1`, `00:19.2`, `00:11.0–00:11.3` with `lspci`/`setpci`; all seven returned no device/value output. `/proc/iomem` had no `FE03xxxx` match. This is only a current-OS enumeration/resource observation; it does not establish their pre-OS presence or which PCR-controlled FSP-T branch was active. Details and limitations: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

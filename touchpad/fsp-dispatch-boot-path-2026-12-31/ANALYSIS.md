@@ -4138,3 +4138,65 @@ This is an FV measurement-exclusion metadata publication, not a call to FSP-M `F
 **Confirmed:** wrapper PPI identity and the two-image matching control flow.
 
 **Unknown:** PPI consumer, actual FSP-M API caller, runtime UPD pointer and NvsBufferPtr. The caller search must continue in PEI Core FV loading/dispatch and platform PEIM consumers of the measurement-exclusion PPI. See [FSP-M backup-base / wrapper audit](../fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md#10-fspmwrapperpeim-is-an-fv-measurement-ppi-publisher-not-the-fsp-m-entry-caller-2027-01-01).
+
+
+## Follow-up: SEC PEI-Core FV selection uses the standard EFI_PEI_CORE_FV_LOCATION_PPI (2027-01-01)
+
+The previously unidentified GUID in the Volume Top File post-TempRamInit PE/TE loader is now identified exactly. This resolves the most important semantic uncertainty in the SEC-to-PEI-Core handoff path.
+
+### 1. GUID identity
+
+The 16 bytes at Volume Top File VA `0xFFFFE1C0` are:
+
+`AE 8E 88 52 10 5B D0 47 A8 7F B8 22 AB A0 CA F4`
+
+EFI GUID form:
+
+`52888EAE-5B10-47D0-A87F-B822ABA0CAF4`
+
+This is the PI-defined `EFI_PEI_CORE_FV_LOCATION_GUID`, identifying `EFI_PEI_CORE_FV_LOCATION_PPI`. PI Specification 1.8A, section I-10.3.9, defines its interface as a single `PeiCoreFVLocation` pointer to the first byte of the FV containing the PEI Foundation. When the PEI Foundation is not in the BFV, SEC must provide this PPI in the PPI list passed to the PEI Foundation entrypoint; the PEI Foundation uses it to locate the FV containing itself. See:
+- PI Specification 1.8A, section I-10.3.9: https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf
+- Intel FSP EAS v2.4 Errata A, section 10.4.2 and boot-flow section 7.2.2: https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf
+
+### 2. VTF descriptor scan and selected FV
+
+Source image:
+- `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/disassembly.asm`
+- TE SHA-256 `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`.
+
+At `0xFFFFBC40`, the VTF helper:
+1. Calls `0xFFFFBA1C` to obtain the PPI-descriptor-list/context used by the handoff.
+2. Iterates 12-byte records. The accessed fields are consistent with `EFI_PEI_PPI_DESCRIPTOR`: Flags at +0, GUID pointer at +4, interface pointer at +8.
+3. Compares each descriptor's GUID against the constant at `0xFFFFE1C0` (callsite `0xFFFFBC6C`).
+4. On a matching descriptor, loads the interface pointer, dereferences its first field (the `PeiCoreFVLocation` FV address), and passes that address into the PE/TE image resolver at `0xFFFFBFBB`.
+5. The resolver parses the supplied FV/container, computes a PE/TE image entrypoint, and the caller invokes the resolved address at `0xFFFFBD78`.
+
+The no-match path at `0xFFFFBCA1` instead passes the fallback pointer from the handoff/context block to the same resolver. This is structurally consistent with the PI rule that, when `EFI_PEI_CORE_FV_LOCATION_PPI` is absent, the PEI Foundation is located in the BFV. Exact field-by-field identification of every local handoff structure member remains subject to the ABI cross-check below.
+
+### 3. What is now established
+
+**Confirmed (static)**
+- The GUID is the standard `EFI_PEI_CORE_FV_LOCATION_PPI`, not a vendor PPI.
+- The VTF contains code to scan a PPI descriptor list for this PPI.
+- The matching PPI interface is treated as an FV location and passed to a PE/TE image-entry resolver.
+- The resolved PE/TE entrypoint is invoked by the VTF.
+- The firmware archive contains candidate PEI Core images in both BB1 and FSP-M volumes.
+
+**Strongly inferred**
+- This is the SEC-side PEI Foundation FV selection/entry mechanism.
+- When the PPI is present and points to an FSP-M FV, the mechanism can enter the PEI Core contained in that FSP-M FV; when absent, the fallback path can enter the PEI Core from the BFV.
+
+**Still unknown**
+- Whether the PPI descriptor is actually present in the PPI list on the target boot.
+- The runtime value of `PeiCoreFVLocation`.
+- Whether the selected FV is primary FSP-M (`0xFFB30000)), backup FSP-M (`0xFF7E2000)), or the BFV/BB1 PEI Core.
+- The exact image entrypoint selected at runtime.
+- The actual `FSPM_UPD` pointer and the resulting `NvsBufferPtr`.
+
+The static presence of a descriptor-search path and GUID constant does not prove that the matching descriptor was populated or that this branch executed on the target boot.
+
+### 4. Corrected next target
+
+The next step is to recover the producer/population path for the SEC PPI descriptor list and the value stored in the `EFI_PEI_CORE_FV_LOCATION_PPI.Pe iCoreFVLocation` interface (field offset +0; spelling in the PI structure is `PeiCoreFVLocation`). In parallel, map the fallback field to the exact `EFI_SEC_PEI_HAND_OFF` member. Once the selected FV is known, the actual PEI Core entrypoint can be resolved without guessing from the archive's list of candidate images.
+
+Only after that should the FSP-M `FSPM_UPD` argument be traced to its caller. The current evidence still does not identify a runtime `NvsBufferPtr` value.

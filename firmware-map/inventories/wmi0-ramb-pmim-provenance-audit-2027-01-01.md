@@ -171,3 +171,84 @@ This is a static expected dispatch order, not proof either path executed on the 
 - `touchpad/setup-protocol-provider/447-CmosDxe/pe32/section-data.txt` — raw CmosDxe descriptor table bytes.
 
 No runtime write, port-I/O experiment, or modification of firmware state was performed.
+
+## 8. PegaBsDxe: confirmed PMIM allocator and writer
+
+A targeted disassembly review found a direct producer of the `PMIM` field.
+
+**Image identity**
+- Module: `PegaBsDxe`
+- FV: `FV_MAIN_WRAPPER`
+- Image: PE32+ x86-64
+- SHA-256: `8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e`
+- Size: 13,920 bytes
+- Entry point RVA: `0x3F0`
+- Archive: `FW_DUMP/objdump-archive/objects/8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e/disassembly.asm`
+
+### 8.1 Allocation sequence
+
+At RVA `0x7AA–0x7FF`:
+
+1. Calls internal helper `0x2150`.
+2. Sets `EDX=0x0A` (EFI memory type argument).
+3. Sets `R9=&[RBP-0x11]` as the output address.
+4. Sets `ECX=1` (AllocateAnyPages).
+5. Sets `R8D=9` (nine pages).
+6. Calls the Boot Services function pointer at `[BootServices+0x28]`, the `AllocatePages` slot.
+7. Receives the allocated physical address in the output variable.
+8. Zeroes exactly `0x9000` bytes beginning at the returned address.
+9. Calls internal helper `0xA1C` to obtain the RAMW base.
+10. Writes the low 32 bits of the allocated address to `[RAMW+0x2A]` at RVA `0x7FF`.
+
+EFI memory type 10 is `EfiACPIMemoryNVS`; AllocateAnyPages with nine pages allocates `9 * 0x1000 = 0x9000` bytes. The field write at `RAMW+0x2A` is the DSDT `PMIM` field.
+
+### 8.2 RAMB access helper
+
+Internal helper RVA `0xA1C`:
+- Checks cached global at RVA `0x3130`.
+- If not cached, writes selectors `0xD0`, `0xD1`, `0xD2`, `0xD3` to index port `0x72`.
+- Reads each corresponding data byte from `0x73`.
+- Reassembles the four bytes in little-endian order into a 32-bit value.
+- Caches that value at global RVA `0x3130` and returns it.
+
+The allocation path then treats the returned value as the base of the 0x100-byte RAMW window and writes the new NVS buffer address at offset 0x2A.
+
+**This is direct evidence that PegaBsDxe consumes RAMB and produces PMIM. It is not evidence that PegaBsDxe initializes RAMB itself.** In the inspected helper, D0–D3 are read, not written.
+
+### 8.3 Reconciliation with the runtime namespace
+
+The active runtime inventory recorded `WMIA = SystemMemory 0x73EF5000, length 0x9000`. PegaBsDxe's allocation size and memory type exactly match that region's size and ACPI NVS classification. This is a strong structural/runtime correlation:
+- Firmware code allocates nine pages as `EfiACPIMemoryNVS`.
+- It zeroes those nine pages.
+- It stores the returned address in PMIM.
+- DSDT uses PMIM as the WMIA base with length 0x9000.
+- Runtime WMIA was observed at 0x73EF5000.
+
+The static disassembly does not contain the runtime allocator return value, so the exact equality of this specific allocation with the observed 0x73EF5000 region is a cross-source correlation rather than a runtime trace of the allocation call.
+
+### 8.4 Updated evidence classification
+
+**Confirmed**
+- PegaBsDxe allocates nine pages using `AllocatePages(AllocateAnyPages, EfiACPIMemoryNVS, 9, &Address)`.
+- PegaBsDxe zeroes 0x9000 bytes at the returned address.
+- PegaBsDxe writes the returned address to PMIM at RAMW+0x2A.
+- PegaBsDxe reads RAMB from selectors D0–D3 through ports 0x72/0x73 and caches the 32-bit value.
+- DSDT maps WMIA to PMIM with length 0x9000.
+
+**Strongly correlated**
+- The runtime WMIA interval 0x73EF5000–0x73EFDFFF is consistent with the 9-page EfiACPIMemoryNVS allocation performed by PegaBsDxe.
+
+**Still unknown**
+- Which component initially writes selectors D0–D3 (RAMB).
+- Whether RAMB points to a dedicated 0x100-byte allocation, a subrange of another structure, or another platform-defined backing window.
+- Whether PegaBsDxe's allocation path ran on the exact boot represented by the namespace snapshot (the matching runtime base/size makes this likely, but no execution trace was captured).
+
+### 8.5 Next static target
+
+Search the remaining firmware images for the producer of selectors D0–D3. Prioritize:
+1. direct writes of D0–D3 through 0x72/0x73;
+2. writes through helper routines that accept selector and data as arguments;
+3. initialization of the RAMW 0x100-byte backing structure;
+4. protocol/variable/HOB producers that provide the 0x100-byte CMOS indexed backing region.
+
+Do not label PegaBsDxe as the RAMB initializer: its observed code reads the pointer from D0–D3.

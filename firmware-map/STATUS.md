@@ -232,3 +232,14 @@ These findings are examples of the internal implementation graph. PPI/HOB GUIDs 
 - Windows PnP instance ATK differs from prior driver string ATK_0; retain the discrepancy unresolved. Microsoft WmiAcpi PnP binding is not AsusWmiAcpi.sys.
 
 Next: complete WMI0 GUID/object-ID/method map, then trace Windows ASUS user-mode → kernel driver → ATKD WMNB calls and audit UAT2/WFDE/WFTE consumers.
+
+### 2.11 WMI0 _WDG and AML dispatch audit — batch 1
+
+**Completed:** [WMI0 _WDG and AML dispatch audit](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md).
+
+- Decoded all 22 _WDG records. Seventeen query/set object IDs map to WQxx/WSxx methods; one event-oriented entry correlates with NTFY/Notify(WMI0,0x80) and _WED; WM05/06/07 are separate special method GUIDs; standard GUID/object ID BA remains unresolved.
+- WQ/WS methods access \\WMIA SystemMemory at \\_SB.PMIM (0x9000 bytes): WAG1–8 and WPD1–8 are distinct field banks.
+- WM05 selects one of eight PMIM-relative address pairs and enters WMIG. WMIG reads a caller-supplied function code, checks a small ISMI(0xC7) allowlist, otherwise fans out through WGLN to 15 MFxx/WFLH handlers.
+- Static handlers include SystemMemory buffer processing, EC0 RRAM/WRAM/SMBus operations and ISMI C6/C8 paths. Runtime Windows calls, PMIM allocation, exact caller arguments and SMM consumers remain unknown.
+
+Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF30/MF6B audit; resolve GUID/object ID BA and _WDG flags.

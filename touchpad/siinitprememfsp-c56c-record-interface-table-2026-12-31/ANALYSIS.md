@@ -260,10 +260,10 @@ The destination stack offsets above are descriptive local-buffer locations at th
 
 ### Evidence classification
 
-- **Confirmed:** C56C record `+0x80` is initialized to `0xFF7F4A28); the `0xB8`-byte record copy maps it to context-interface `+0x64`.
+- **Confirmed:** C56C record `+0x80` is initialized to `0xFF7F4A28`; the `0xB8`-byte record copy maps it to context-interface `+0x64`.
 - **Confirmed:** `0xFF7F4A28` fills a destination with a repeated DWORD value and returns the destination pointer.
 - **Confirmed:** all eight listed indirect calls use this interface slot; they are not PCD_PPI.SetPtrEx calls and provide no evidence of writes to DynamicEx token `0x30005`.
-- **Correction:** the immediate values `0x20`, `0x120`, `4`, and `2` are DWORD counts, not byte lengths. The resulting byte counts are respectively `0x80`, `0x480`, `0x10), and `8`.
+- **Correction:** the immediate values `0x20`, `0x120`, `4`, and `2` are DWORD counts, not byte lengths. The resulting byte counts are respectively `0x80`, `0x480`, `0x10`, and `8`.
 - **Unknown:** the higher-level purpose of each initialized buffer and the semantic meaning of the dynamic fill value at `0xFF86C409`.
 
 This supersedes any tentative interpretation of these eight `+0x64` calls as PCD pointer setters.

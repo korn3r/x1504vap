@@ -90,3 +90,64 @@ Prioritize:
 4. Only after these, revisit later PEI/DXE generic PCI drivers; they cannot explain the initial VTF sample unless there is a cross-reset or S3-specific path.
 
 Do not infer the meaning of bit 0x10 from the SPI controller name or from the unrelated SPIBAR register map.
+
+
+## FSP-T TempRamInit PCI configuration accesses (2027-01-01)
+
+Primary FSP-T TE disassembly:
+- Object SHA-256: ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae.
+- Path: FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm.
+- FSP API entry: 0xFFC8046D, which jumps to 0xFFC80478.
+- The backup TE has corresponding code at rebased addresses; its API entry is 0xFF93246D.
+
+### Directly resolved PCI transaction at 0xFFC80B4A
+
+```asm
+ffc80b4a: mov eax,0x80000060
+ffc80b4f: mov dx,0xcf8
+ffc80b53: out dx,eax
+ffc80b54: mov dx,0xcfc
+ffc80b58: in eax,dx
+ffc80b59: and eax,0xfc000000
+ffc80b5e: mov esi,eax
+ffc80b60: add esi,0xf9060
+ffc80b66: mov al,0x80
+ffc80b68: mov BYTE PTR [esi],al
+ffc80b6a: mov al,BYTE PTR [esi]
+```
+
+- Selector 0x80000060 resolves to BDF 00:00.0, config offset 0x60.
+- FSP-T reads the DWORD, masks it with 0xFC000000, adds 0xF9060, and performs a byte write/read at the resulting MMIO address.
+- This is a confirmed PCI config read in FSP-T, but it does not access target BDF 00:1F.5, offset 0xDC.
+
+### Additional fixed PCI transaction at 0xFFC80CE0
+
+The routine beginning at 0xFFC80CE0 writes selector 0x80000060 to CF8, then chooses a configuration register offset from a small set based on fields in a caller-supplied structure:
+- offset 0x00 if a selected value is 0x10000000;
+- offset 0x02 if it is 0x08000000;
+- offset 0x06 if it is 0x20000000;
+- otherwise offset 0x04.
+
+It then writes a value to CFC and updates a DWORD at a memory location derived from another field. The fixed BDF is still 00:00.0; this sequence is not a write to 00:1F.5:0xDC.
+
+### Generic PCI configuration helpers
+
+The primary FSP-T image also contains generic Mechanism #1 access routines around:
+- 0xFFC864B4 (byte read);
+- 0xFFC8650C (byte write);
+- 0xFFC86566 (word read);
+- 0xFFC865BF (word write);
+- 0xFFC8661D (DWORD read);
+- 0xFFC86668 (DWORD write).
+
+These routines save the current CF8 selector, construct a new selector from an input address/offset, access CFC (or CFC+byte/word lane), restore the previous CF8 selector, and preserve/restore interrupt state. They accept the PCI address as an argument, so the helper bodies alone do not identify which BDF/register their callers access. Their callsites and argument dataflow must be audited before ruling out a dynamic access to 00:1F.5:0xDC.
+
+### Bounded negative and next action
+
+A literal scan of the primary and backup FSP-T disassemblies found no direct occurrence of 0x8000FDDC, 0xFDDC, or 0x1F5 as a fixed selector/BDF marker. This does not exclude dynamic construction through the generic helpers.
+
+**Confirmed:** FSP-T performs PCI config reads/writes through CF8/CFC, including a fixed access to BDF 00:00.0, offset 0x60.
+
+**Not established:** any FSP-T access to BDF 00:1F.5, offset 0xDC.
+
+**Next:** enumerate direct callers of the six generic helpers above and trace the address argument backwards. Prioritize callers that pass values sourced from tables, chipset descriptors, or runtime UPD/config structures. Do not equate the fixed BDF 00:00.0 accesses with the VTF selector read.

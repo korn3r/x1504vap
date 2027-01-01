@@ -129,7 +129,7 @@ tar -tzf "$ARCH" | grep -Ei 'SecCore|SecMain|BootBlock|ResetVector|FspSecCore|Vo
 Also list the local firmware-extraction files around the relevant volume and any original BIOS image:
 
 ```sh
-find /home/u/code/x1504vap315-all-extract -maxdepth 3 -type f \\
+find /home/u/code/x1504vap315-all-extract -maxdepth 3 -type f \
   | grep -Ei 'BIOS|FV_BB1|SecCore|SecMain|BootBlock|ResetVector|Volume.Top|Volume_Top' \\
   | sort | head -n 200
 ```

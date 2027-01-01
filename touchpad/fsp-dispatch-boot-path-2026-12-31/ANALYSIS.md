@@ -4409,3 +4409,69 @@ If this code path executes as disassembled, BC40 takes the no-match branch and c
 - The reason the standard FV-location GUID constant and compare path are present when the constructed list does not contain that GUID.
 
 This supersedes the earlier statement that the CAR descriptor array's GUID/flag fields were populated by an unknown external producer. The first three entries are initialized by VTF itself from its .data template.
+
+
+## FSP-M FV bootstrap follow-up: distinguish FSP-S FV_INFO from FSP-M measurement metadata (2027-01-01)
+
+A focused review resolves an important ambiguity: the 49ED PPI found in FSP-M does **not** describe the FSP-M FV. It describes the FSP-S FV.
+
+### 1. FspInitPreMem publishes FSP-S FV_INFO
+
+Image:
+- FV_FSP_M FspInitPreMem, TE SHA-256 ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830.
+- Disassembly: FW_DUMP/objdump-archive/objects/ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830/disassembly.asm.
+- .data Git blob SHA d370dd65eaa693304d4ade63220c1e64f90b6e14; data VA base 0xFFBDC318.
+
+At 0xFFBD6EB4–0xFFBD6F1A, the module scans a candidate FSP image range:
+- It first tests for FSPH at [GlobalData+0x08]+0x2C; if that check fails it takes the alternate image/header pointer from [GlobalData+0x68].
+- From the selected FSP_INFO_HEADER it reads ImageSize at +0x18 and ImageBase at +0x1C, then walks FV headers within [ImageBase, ImageBase+ImageSize), advancing by each FV's FvLength at +0x20.
+- A candidate must have _FVH at FV header +0x28.
+- It reads ExtHeaderOffset at FV header +0x34, then compares the GUID at FVBase+ExtHeaderOffset against 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17.
+
+That GUID is the FvNameGuid of the extracted FV_FSP_S volume. On a match, caller 0xFFBD6F04–0xFFBD6F10 passes the FV base (ESI) and FvLength ([ESI+0x20]) to builder 0xFFBD74AC.
+
+The builder allocates a 0x20-byte interface and initializes:
+- +0x00..+0x0F: EFI_FIRMWARE_FILE_SYSTEM2_GUID = 8C8CE578-8A3D-4F1C-9935-896185C32DD3;
+- +0x10: FV base (first caller argument);
+- +0x14: FV length (second caller argument).
+
+Descriptor at 0xFFBD74F3–0xFFBD7503 uses GUID pointer 0xFFBDC608. Raw .data bytes at section offset 0x2F0 decode to 49EDB1C1-BF21-4761-BB12-EB0031AABB39, EFI_PEI_FIRMWARE_VOLUME_INFO_PPI_GUID. This is a concrete FSP-S FV_INFO publication, not an FSP-M FV_INFO publication.
+
+### 2. This does not bootstrap FSP-M
+
+The FspInitPreMem publisher is itself inside FV_FSP_M. Its 49ED PPI publication is therefore downstream of FSP-M PEIM dispatch; it cannot be the initial mechanism that makes the FSP-M FV visible to the BB1 PEI Core.
+
+The FV_BB FspmWrapperPeim has a different role:
+- It reads PcdFspmBaseAddress and publishes 6E056FF9-C695-4364-9E2C-6126F5CEEAAE, the PI firmware-volume measurement-exclusion PPI.
+- That is not EFI_PEI_FIRMWARE_VOLUME_INFO_PPI; neither primary nor backup wrapper calls FSP-M API or supplies FSPM_UPD.
+
+### 3. FvBb1Pei ROML HOB is not an FV_INFO publication
+
+FvBb1Pei (TE SHA-256 b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d) creates a type-4 GUID Extension HOB under 00781CA1-5DE3-405F-ABB8-379C3C076984, copying ROML header/records. Its inspected PEI-service calls include:
+- LocatePpi slot +0x20;
+- NotifyPpi slot +0x24;
+- GetHobList slot +0x30;
+- CreateHob slot +0x34;
+- FfsFindFileByName slot +0x68;
+- PCD Set32 slot +0x28.
+
+No InstallPpi service call was identified in this image. The ROML GUID HOB is custom platform metadata, not a standard FV_INFO PPI and not proof that the PEI Core schedules FSP-M PEIMs from its records.
+
+### 4. Updated evidence boundary
+
+**Confirmed (static):**
+- FspInitPreMem publishes EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for an FV whose extension-header FvNameGuid is 1B5C27FE-... (FSP-S).
+- FspmWrapperPeim publishes the separate FV measurement-exclusion PPI for the FSP-M base.
+- FvBb1Pei creates a ROML GUID HOB and writes the FSP-M base PCD, but its reviewed image does not install FV_INFO.
+- The VTF-created SEC PPI list has three descriptors, no EFI_PEI_CORE_FV_LOCATION_PPI, and the initial SEC resolver follows the BFV/BB1 fallback.
+
+**Unknown:**
+- How FV_BB and FV_FSP_M become known to the BB1 PEI Core / what PEI Core or PEIM path exposes the FSP-M FV for dispatch.
+- Whether FSP-M PEIMs are dispatched under the BB1 Core or an alternate FSP-M Core is entered later.
+- Actual FSP-M FspMemoryInit caller and FSPM_UPD source.
+
+### 5. Next discriminating target
+
+Trace PEI Core volume discovery from the initial BB1 Core and identify the first source of the FV handles/HOBs for FV_BB and FV_FSP_M. Inspect the BB1 Core's initial HOB/FV enumeration and its processing of ROML/FV-related HOBs; inspect FV_BB PEIMs for a runtime-derived FV publication path; determine whether FspmWrapperPeim is dispatched before or after FSP-M PEIM availability. Only then resume the FspMemoryInit/FSPM_UPD caller trace.
+
+Do not treat the FSP-S 49ED publication as evidence that FSP-M itself was exposed.

@@ -3093,3 +3093,9 @@ The earlier description of helper `0x995` as a PCD setter was incorrect. The PCD
 - The call at `0x58F–0x5A3` registers callback `0x286` on token `0x30004`; the call at `0x3BF–0x3D3` removes that registration after the callback processes token `0x30005`.
 
 Do not count the `0x30004` cancellation as a token setter or as evidence that `0x30005` is written.
+
+### FSP-M callback dispatch clarification (2027-01-01)
+
+In the FSP-M PcdPeim, DynamicEx `A1AFF049-...:0x30004` maps to LocalToken 6. `PCD_PPI.Set16` (`+0x40`, implementation `0xFFB36E97`) enters generic setter `0xFFB37654`, which calls callback dispatcher `0xFFB37606` before writing the new datum. The dispatcher scans eight per-token callback slots and invokes registered callbacks with the new data pointer and size. Therefore Set16(LocalToken 6) is the concrete static trigger path for callback `0xFFB368DE`; the callback reads the incoming WORD from TokenData.
+
+The callback obtains DynamicEx `A1AFF...:0x30005` through GetSizeEx/GetPtrEx, applies SKU-delta records as direct byte writes to the PCD database, and cancels its own registration. Runtime invocation and the external caller of Set16(LocalToken 6) remain unproven.

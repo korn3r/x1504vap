@@ -2,9 +2,13 @@
 
 ## Objective
 
-Create a traceable inventory of interfaces exposed by ASUS X1504VAP.315 to an operating system, then connect each interface to its firmware provider/implementation and to Windows drivers or ASUS applications that consume it.
+Create a traceable, as-complete-as-source-visibility-allows map of the firmware image: its devices, interfaces, protocols, identifiers, providers, consumers, and initialization/control paths. Cross-reference the firmware with the Windows drivers and ASUS applications that consume its OS-facing interfaces.
 
-The plan is evidence-led. It is not complete when names or GUIDs have merely been extracted; provider/consumer roles, interface type, availability, and evidence boundaries must be recorded.
+The scope is **the firmware image as a whole**, not merely the subset of devices enumerated on this particular X1504VAP unit. Recover and classify interfaces and devices even when they are not present, enabled, exposed, or usable on this machine, wherever the firmware image contains evidence for them. Distinguish platform-wide firmware capabilities from this unit's actual hardware configuration and runtime enumeration.
+
+**Windows is the normative behavioral reference. Linux is not the specification or an oracle for intended behavior.** Use Windows driver/application behavior and Windows runtime traces as the primary evidence for expected initialization, control semantics, state transitions, and error handling. Linux source and runtime observations may be used as secondary implementation evidence, an independent cross-check, or a way to inspect hardware signals—but a Linux driver's behavior, limitations, or assumptions must never be treated as the expected firmware contract or used to define correct device behavior.
+
+The plan is evidence-led. It is not complete when names or GUIDs have merely been extracted; provider/consumer roles, interface type, availability, platform applicability, and evidence boundaries must be recorded.
 
 ## Work package 0 — Establish the baseline
 
@@ -27,30 +31,32 @@ The plan is evidence-led. It is not complete when names or GUIDs have merely bee
 3. Record parent ACPI path, source table, conditional creation/visibility, resource descriptors, and referenced methods.
 4. Reconcile declarations with loaded namespace and runtime values. Keep static declaration, runtime namespace presence, _STA, OS enumeration, and driver binding as separate fields.
 5. Link PCI, I2C, SPI, GPIO, USB, EC, thermal, battery, audio, graphics, and power resources to existing subsystem reports.
+6. Keep two scopes separate: (a) devices actually present/enumerated on this X1504VAP unit and (b) devices/interfaces represented anywhere in the firmware image, including conditional, optional, disabled, SKU-specific, board-variant, or otherwise not currently enumerated resources. Do not discard the latter merely because this unit cannot exercise them.
 
 **Deliverables:**
 - inventories/acpi-devices.md
 - inventories/acpi-methods-and-regions.md
 - Machine-readable source export (JSON/CSV) when extraction is reproducible.
 
-**Completion criteria:** all objects in the inspected loaded ACPI table set are accounted for or explicitly excluded; conditional/runtime state is not silently collapsed into one "present" flag.
+**Completion criteria:** all objects in the inspected ACPI table set are accounted for or explicitly excluded; conditional/runtime state is not silently collapsed into one "present" flag. The inventory also records conditional and non-enumerated firmware-described devices/interfaces, not only devices observed on this unit.
 
 ## Work package 2 — OS-visible hardware and bus inventory
 
 **Status: Partially documented**
 
-1. Consolidate PCI/PCIe functions, BDFs, IDs, class codes, BARs, bridge topology, and ACPI companion associations.
-2. Inventory I2C/SPI/USB/HID devices and parent-controller relationships.
-3. Record ACPI platform devices, PNP devices, GPIO controllers, EC, batteries, thermal zones, audio endpoints, and other OS-enumerated devices.
-4. Record resource windows, IRQs, DMA/IOMMU relationships, and firmware-node associations where observed.
-5. Separate hardware functions from ACPI containers and resource-reservation devices.
+1. Consolidate PCI/PCIe functions, BDFs, IDs, class codes, BARs, bridge topology, and ACPI companion associations for the target unit.
+2. Separately extract firmware-described device/interface possibilities across all relevant firmware volumes, board/SKU branches, ACPI tables, and configuration data—even when absent from this unit's runtime inventory.
+3. Inventory I2C/SPI/USB/HID devices and parent-controller relationships.
+4. Record ACPI platform devices, PNP devices, GPIO controllers, EC, batteries, thermal zones, audio endpoints, and other OS-enumerated devices.
+5. Record resource windows, IRQs, DMA/IOMMU relationships, and firmware-node associations where observed.
+6. Separate hardware functions from ACPI containers and resource-reservation devices.
 
 **Deliverables:**
 - inventories/pci-and-bus-devices.md
 - inventories/os-device-enumeration.md
 - Cross-links to ACPI_MAP/docs/09-hardware-mapping.md and subsystem pages.
 
-**Completion criteria:** each runtime device in the collected OS inventory is mapped to a firmware node/provider or explicitly marked no association exposed / unresolved.
+**Completion criteria:** each runtime device in the collected OS inventory is mapped to a firmware node/provider or explicitly marked no association exposed / unresolved; firmware-described but non-enumerated devices/interfaces are retained in a separate inventory with applicability and availability marked unknown/conditional where necessary.
 
 ## Work package 3 — WMI and other firmware-to-OS control interfaces
 
@@ -119,15 +125,16 @@ For each OS-facing interface:
 1. Identify the firmware provider (ACPI table/AML object, UEFI Runtime Service, SMBIOS structure, PCI function, EC, or other mechanism).
 2. Identify internal firmware module(s) that construct, install, configure, or service it, where recoverable.
 3. Identify Windows drivers and user-mode components that consume it.
-4. Identify Linux consumers as an independent cross-check, not as the normative control path.
-5. Record whether each link is static, runtime-observed, inferred, or unknown.
+4. Identify Linux consumers only as secondary evidence and an independent cross-check. Linux behavior is explicitly non-normative: do not infer intended firmware semantics, correct initialization, or expected feature behavior from Linux driver code or Linux runtime behavior.
+5. Treat Windows driver/application code and Windows runtime traces as the primary behavioral reference. Where Windows evidence is unavailable, mark expected behavior unknown rather than substituting Linux behavior as the specification.
+6. Record whether each link is static, runtime-observed, inferred, or unknown.
 
 **Deliverables:**
 - cross-reference/interface-to-firmware.md
 - cross-reference/interface-to-windows.md
 - cross-reference/interface-to-linux.md
 
-**Completion criteria:** no edge is asserted without evidence; each unresolved edge has a concrete next test/search.
+**Completion criteria:** no edge is asserted without evidence; each unresolved edge has a concrete next test/search. Windows is the normative reference for expected OS behavior; Linux-derived edges remain explicitly secondary and cannot establish the expected contract.
 
 ## Work package 7 — Per-device initialization and operational state machines
 
@@ -155,12 +162,13 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - Compare static ACPI declarations with runtime namespace and device enumeration.
 - Compare firmware module/provider inventory with protocol/PPI/HOB references.
-- Compare Windows driver interface inventory with firmware providers and caller traces.
+- Compare Windows driver interface inventory with firmware providers and caller traces; use Windows as the normative behavioral reference.
 - Search for orphan providers, orphan consumers, duplicate GUIDs with different interface types, and unexplained device IDs.
-- Re-run extraction against primary and backup firmware volumes.
+- Re-run extraction against primary, backup, and other relevant firmware volumes and configuration branches.
+- Audit for firmware-described devices/interfaces that are not exposed on this particular unit; retain them with applicability/availability labels rather than omitting them.
 - Maintain explicit exclusions and known blind spots (e.g. unavailable EC firmware, inaccessible SMM runtime state, dynamically constructed identifiers).
 
-**Final deliverable:** a coverage report quantifying what was inspected, classified, cross-referenced, and remains unresolved. Do not claim absolute completeness where source visibility or runtime access is unavailable.
+**Final deliverable:** a coverage report quantifying what was inspected, classified, cross-referenced, and remains unresolved, with separate coverage for (a) this unit's observed devices and (b) the broader firmware-image device/interface inventory. Do not claim absolute completeness where source visibility or runtime access is unavailable.
 
 ## Immediate execution order
 

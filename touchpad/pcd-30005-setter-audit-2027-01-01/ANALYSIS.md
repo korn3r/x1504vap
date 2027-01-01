@@ -235,3 +235,13 @@ Because the callback is registered on token `0x30004` (Raw FV_MAIN_WRAPPER descr
 ### Current conclusion
 
 No producer of trigger token `A1AFF049-...:0x30004` has yet been confirmed. The callback registration and consumer are confirmed; the setter that triggers the callback, and the producer/size update for input token `0x30005`, remain **Unknown**. Continue with local-token `PCD_PPI.Set16` (`+0x40`, likely local token `482` in the FV_MAIN_WRAPPER database), callback-trigger database writes, and direct SizeTable/PCD database mutation.
+### Local-token PCD_PPI.Set16 scan (`+0x40`)
+
+The local-token Set16 path was also checked because FV_MAIN_WRAPPER token `0x30004` maps to LocalToken `482` (`0x1E2`). Confirmed PCD_PPI.Set16 calls exist, but the reviewed calls do not target that local token:
+
+- In `PlatformInitPostMem` object `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`, helper `0xB1B1` locates `PCD_PPI_GUID` (`06E81C58-4AD7-44BC-8390-F10265F72480`). Calls such as `0x475E`, `0x4950`, `0x5CD4`, `0x602A`, `0x6063`, `0x68B8`, `0x68D3`, `0x68EE`, `0x6A8E`, `0x6F86`, and `0x6FCD` use the returned PCD_PPI interface at `+0x40` (`Set16`) with small local tokens including `0x23`, `0x25`, `0x27`, and `0x5E`.
+- In `PlatformInitPreMem` object `6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b`, helper `0xFF94B94E` locates the same `PCD_PPI_GUID`. Its `+0x40` calls set local tokens such as `0x119`, `0x11B`, `0x6F`, `0x75`, `0x71`, and `0x8E`.
+- The dynamic call at `0xFF949932` uses `push EDI; push ESI; call [EAX+0x40]`. `ESI` and `EDI` come from PI PCD `GetPtr` calls for DynamicEx tokens `72D1FFF7-...:0x50000023` and `:0x50000024`. In the FV_MAIN_WRAPPER/FV_BB1 Raw database these map to LocalTokens `470` and `471`, both VPD pointer descriptors (`0x400003B8`, `0x400003BC`), MaxSize/CurrentSize `17`. Their Raw pointer values at offsets `0x3B8` / `0x3BC` are `0x140` and `0x2C0`; the resulting Set16 writes local token `0x140` to value `0x2C0`, not local token `0x1E2`.
+- The strict scan of the 43 `PCD_PPI_GUID`-hit objects found no literal local token `0x1E2` or DynamicEx token `0x30004` in the reviewed `+0x40` Set16 call windows. Other `+0x40` calls in `SiInitPreMemFsp`, `SiliconPolicyPeiPreMem`, and `SbPei` remain unclassified unless their receiver is proven to be PCD_PPI.
+
+**Conclusion:** the standard/local `PCD_PPI.Set16` examples found so far write other platform tokens. No writer of the callback trigger token `A1AFF049-...:0x30004` is confirmed. Dynamic token arguments or direct PCD database writes remain possible.

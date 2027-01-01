@@ -980,3 +980,17 @@ Unknown:
 2. Trace the seven index values from `0xFFC832AD` callers and determine which record modes reach the BTR versus BTS paths on actual input data.
 3. Enumerate all code xrefs to `0xFFC823FD` / `0xFFC82421` and all writes to PID `0xCB`, offset `0x618`, to determine ordering and whether any later writer normalizes the register.
 4. Keep all runtime hardware inspection read-only.
+
+
+### Additional per-index PCR setup in helper family 0xFFC83660/0xFFC83695
+
+- `0xFFC83695` independently loads the same `ECX) table offset, pushes OR value `0x80` and AND mask `0xFFFFFFFF`, then calls `0xFFC82421`. Therefore it sets bit 7 at PID `0xCB`, offset `0x220+4*index`, preserving all other bits.
+- `0xFFC836B5` calls both `0xFFC83660` and `0xFFC83695` for the same index and caller-supplied values. In combination, this helper family clears bits 0..1 and sets bit 7 in the selected per-index PCR DWORD, then performs its associated address/configuration writes through `0xFFC82086` and interface callback path.
+- This makes the offsets `0x220..0x238` more likely to be per-controller control/configuration registers, but exact register name and bit semantics remain unconfirmed for the target generation. Older UART `PCICFGCTRL` documentation is a useful comparison only, not a confirmed label.
+
+### Bounded direct-writer census in the primary FSP-T disassembly
+
+- Direct CALL xrefs to `0xFFC823FD` (PCR DWORD write primitive): 4 sites: `0xFFC81C78` (PID `0xC3`, offset `0x3400`); `0xFFC82433` (generic PCR RMW helper `0xFFC82421`); `0xFFC8329C` (PID `0xCB`, offset `0x618`, BTR/clear path); and `0xFFC83445` (PID `0xCB`, offset `0x618`, BTS/set path).
+- Direct CALL xrefs to `0xFFC82421` (PCR RMW helper): `0xFFC835AB`, `0xFFC83644`, `0xFFC83667`, and `0xFFC8369F`. The latter two are the table-offset operations described above; the first two receive an offset through the `0xFFC8357B` record-processing stack and need further argument provenance analysis.
+- Immediate `mov edx,0x618` sites: `0xFFC83286` (BTR path), `0xFFC83433` (BTS path), and `0xFFC8643B` (read predicate). This is a bounded census of explicit immediate-offset accesses in this primary TE, not proof that no other code can reach the same register through a variable offset.
+- Within this image, the only direct writes explicitly targeting `0xCB:0x618` are the BTR and BTS paths above. The generic RMW helper has variable offset, so a dynamic write to 0x618 through it is not excluded until its two stack-derived callers are resolved.

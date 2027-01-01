@@ -61,3 +61,27 @@ Both counters were on the same displayed CPU column.
 - Linux source: `drivers/pinctrl/intel/pinctrl-tigerlake.c` (GPP_E definition and `INTC1055` SoC match).
 - ACPI source: `ACPI_DUMP/dsdt.dsl` (`GPI0` resources and `TPD0` interrupt mapping).
 - Runtime evidence: user-provided `/proc/interrupts` samples on 2027-01-01.
+
+
+## PADCFG0 input-state sampling
+
+The user sampled the pinctrl debugfs `pins` entry for pad 228 (GPIO 322) ten times at approximately 200 ms intervals while idle, 25 times during approximately five seconds of touchpad movement, and ten times after movement stopped.
+
+All samples retained PADCFG1 `0x00000028`, PADCFG2 `0x00000000`, and the `[LOCKED tx]` annotation. PADCFG0 results:
+
+- Initial idle: 10/10 samples were `0x80800102`.
+- During movement: both `0x80800100` and `0x80800102` appeared (the former 8 times, the latter 17 times).
+- After movement: 10/10 samples were `0x80800102`.
+
+For PADCFG0:
+- Bit 1 (`GPIORXSTATE`) is 1 in `0x80800102` and 0 in `0x80800100`.
+- Bit 23 (`RXINV`) remains 1 in both values.
+- Other decoded fields in the previously observed PADCFG0 value remain unchanged.
+
+Evidence assessment:
+- **Observed:** The sampled `GPIORXSTATE` bit changes during touchpad movement and returns to 1 in the subsequent idle samples.
+- **Strongly supported:** The GPIO pad's input-state signal is changing in temporal association with touchpad activity. Combined with the matching IRQ counter deltas above, this corroborates that the touchpad pad is active and its interrupt path is functioning.
+- **Not established:** Sampling at 200 ms intervals does not capture the waveform or all transitions. These debugfs samples alone do not establish the external electrical voltage at the pin, pulse width, edge timing, or whether the reported RXSTATE is before/after any pad-level inversion in the silicon implementation. Do not equate the observed register bit directly with a measured pin voltage without the applicable Intel register definition or electrical measurement.
+- **Not measured:** GPI_IS bit 2 and GPI_IE bit 2 were not directly read. The pinctrl debugfs `pins` line reports PADCFG registers, not those interrupt status/enable registers.
+
+Runtime evidence: user-provided debugfs samples on 2027-01-01.

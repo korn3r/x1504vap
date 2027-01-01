@@ -215,3 +215,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [ ] Audit C56C write8/write16/write32 calls with the corrected slots (+0x28/+0x2C/+0x30) for any target aliasing 0xFE001024. The confirmed direct write8 call at 0xFFB5A6D9 targets 0xFE001022.
 
 - [ ] Obtain/trace the runtime FSPM_UPD NvsBufferPtr supplied to FSP-M and inspect its +0xF97C field. The C56C wrappers derive effective addresses as `*(UINT32 *)(NvsBufferPtr+0xF97C) + caller_offset`; do not assume these alias 0xFE001020 until the base is known.
+
+- [ ] Trace PEI Core FV loading/dispatch and consumers of `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI` (`6E056FF9-C695-4364-9E2C-6126F5CEEAAE`). FspmWrapperPeim only publishes this FV metadata PPI; it is not the FSP-M API caller. Identify the actual FSP-M entry caller and its FSPM_UPD argument before attempting to resolve runtime NvsBufferPtr.

@@ -384,3 +384,6 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 
 - **Bank B stack alias now exact (2027-01-02):** in `0xFFC81A46`, define Bank B record base R as the pointer passed to `0xFFC82FFE`. `0xFFC82D1C` writes PD_T+0xC0 to R+7, PD_T+0xC4 to R+8, and a nested substructure from PD_T+0xB8..+0xBD at R+0xC; four DWORDs at R+0x14..+0x20 are zeroed. For modes 1/2, Bank B tail `0xFFC82F4A` consumes R+8/R+0xC and reads the zeroed DWORDs. Its mode byte R+0 is distinct from the PD_T-derived byte at R+0xC. Full stack arithmetic and overwrite details in `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.
+
+
+- **Correction to earlier Bank B stack map (2027-01-02):** authoritative record base is R=S+0x10, not S+0x04. Bank B bytes R+0..R+7 are copied from PD_T+0xBC, +0xBD, +0xB8, +0xB9, +0xBA, +0xBB, +0xBE, +0xBF respectively. Thus mode byte R+0 is PD_T+0xBC. Index PD_T+0xC0 is passed separately in CL; PD_T+0xC4 is stored at R-4 and used as data for PCI write at selected base+0x10. R+8, +0xC, +0x10, +0x14, +0x18 are zeroed. Previous claims placing index at R+7, PD_T+0xC4 at R+8, and overwriting PD_T+0xBE/+0xBF are withdrawn. See authoritative correction section in `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

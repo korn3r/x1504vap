@@ -168,3 +168,68 @@ The next layer contains bitfield and masked read/modify/write wrappers. Direct c
 Examples of caller-supplied values include 0x000FC054 at 0xFFC82471 and 0x000FA000 at 0xFFC81BB6; these are not the literal CF8 selector 0x8000FDDC. The wrappers combine caller arguments with register/bit offsets before calling the low-level helper. Their full semantics and the provenance of the caller's PCI address/context remain unresolved.
 
 **Result:** the FSP-T generic PCI path cannot yet be excluded as a possible dynamic access to BDF 00:1F.5, offset 0xDC. No reviewed callsite has been shown to resolve to that BDF/register. The next step is to trace the context/base argument and caller data structures for the higher-level xrefs, rather than searching only for fixed selector constants.
+
+
+## FSP-T PCI address encoding and dynamic 0xDC writer path (2027-01-01)
+
+### Address encoding used by the low-level helpers
+
+The generic FSP-T CF8/CFC helpers do not receive a raw CF8 selector. They receive an encoded PCI address in ECX/EDI and construct the CF8 selector as:
+
+```text
+selector = 0x80000000 | ((address >> 4) & 0x00FFFF00) | (address & 0xFC)
+```
+
+This corresponds to the FSP/EDK-style encoded address layout:
+- bus: address bits 31:20;
+- device: bits 19:15;
+- function: bits 14:12;
+- register: bits 11:0.
+
+Therefore the encoded address for BDF 00:1F.5, register 0xDC is `0x000FD0DC`, not `0x8000FDDC`. The latter is the resulting CF8 selector.
+
+Examples resolved from direct FSP-T callsites:
+- `0x000FC054` → BDF 00:1F.4, offset 0x54.
+- `0x000FC050` → BDF 00:1F.4, offset 0x50.
+- `0x000FA000` → BDF 00:1F.2, offset 0x00.
+- `0x000F9000` → BDF 00:1F.1, offset 0x00.
+
+This decoding follows directly from the bit manipulation in helpers at 0xFFC864B4–0xFFC866B6.
+
+### A separate generic PCI writer uses caller-supplied base + 0xDC
+
+The routine at `0xFFC85BB2` performs several PCI configuration accesses through the generic DWORD/WORD helpers. It takes a caller-supplied 64-bit PCI encoded base in stack arguments `[EBP+0x08]` (low DWORD) and `[EBP+0x0C]` (high DWORD), then accesses offsets relative to that base.
+
+Relevant instructions:
+- `0xFFC85C0A–0xFFC85C29`: forms base + 0xD8 and polls it with the 16-bit read helper.
+- `0xFFC85C65–0xFFC85C72`: writes DWORD at base + 0xD0.
+- `0xFFC85C92–0xFFC85CA3`: writes DWORD at base + 0xDC.
+- `0xFFC85CC4–0xFFC85CDD`: writes WORD at base + 0xDA.
+- `0xFFC85CFC–0xFFC85D1F`: writes DWORD at base + 0xD4.
+
+Thus FSP-T contains a real dynamic PCI configuration write to a caller-selected function's offset 0xDC. This is a relevant candidate path, but it is not yet a demonstrated write to 00:1F.5:0xDC because the caller-supplied base has not been resolved for all callers.
+
+Direct callers of 0xFFC85BB2:
+1. `0xFFC858E5`: supplies literal base `0x000F9000`, which decodes to BDF 00:1F.1, not 00:1F.5. This call therefore writes offset 0xDC on 00:1F.1.
+2. `0xFFC860D1`: supplies base DWORDs loaded from an object referenced through `[ESI+0x4C]`; runtime/static provenance of this object and its encoded PCI base is unresolved.
+3. `0xFFC86167`: same object-based base source pattern; unresolved.
+
+The first caller is a bounded non-target result. The latter two remain candidates until the object provider and its base values are traced.
+
+### Other observed fixed PCI addresses in FSP-T
+
+The fixed callsites around `0xFFC81Bxx–0xFFC824xx` include addresses for 00:1F.1, 00:1F.2, and 00:1F.4. No literal encoded address `0x000FD0DC` was found in the primary FSP-T disassembly. This does not exclude the dynamic base + 0xDC writer above or values loaded from runtime structures.
+
+### Evidence classification
+
+**Confirmed (static):**
+- The low-level FSP-T helpers translate the encoded PCI address to CF8/CFC transactions using the formula above.
+- The encoded target address for 00:1F.5:0xDC is 0x000FD0DC.
+- FSP-T routine 0xFFC85BB2 writes to caller-supplied base + 0xDC.
+- Its direct caller at 0xFFC858E5 passes 0x000F9000, i.e. BDF 00:1F.1; that instance is not the target.
+- Two other direct callers supply their base through an object at `[ESI+0x4C]`; the base values remain unresolved.
+
+**Unknown:**
+- Whether either object-based caller can supply encoded base 0x000FD000 (BDF 00:1F.5, register base 0).
+- Whether the routine executes during this platform's TempRamInit path.
+- Whether any caller writes 00:1F.5:0xDC before VTF reads it. Note that VTF's read occurs before TempRamInit, so FSP-T writes cannot explain the earlier VTF sample in the same boot; they can only affect later state or a subsequent boot/reset path.

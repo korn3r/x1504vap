@@ -4671,3 +4671,63 @@ The tracked FSP-M raw header artifacts are 0x98 bytes, but the complete user-sup
 - backup: 1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719.
 
 Then decode the FspMemoryInitEntryOffset and compare its absolute target with the disassembled PEI/FV code and candidate caller paths. Do not equate Dispatch Mode support with actual Dispatch Mode execution.
+
+
+## FSP-M complete header decode and API entry stubs (2027-01-01)
+
+The user supplied the complete 0x98-byte raw FSP_INFO_HEADER payloads for both FSP-M copies. SHA-256 values match the previously tracked artifacts:
+- Primary: `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`.
+- Backup: `1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719`.
+
+### Correct field decode (both copies)
+
+| Offset | Field | Value |
+|---:|---|---:|
+| 0x00 | Signature | `FSPH` |
+| 0x04 | HeaderLength | `0x58` |
+| 0x0A | SpecVersion | `0x24` |
+| 0x0B | HeaderRevision | `6` |
+| 0x0C | ImageRevision | `0x0C01F320` |
+| 0x10 | ImageId | `$RPLFSP$` |
+| 0x18 | ImageSize | `0x000BD000` |
+| 0x1C | ImageBase | primary `0xFFB30000`; backup `0xFF7E2000` |
+| 0x20 | ImageAttribute | `0x0003` |
+| 0x22 | ComponentAttribute | `0x2003` (FSP-M component type) |
+| 0x24 | CfgRegionOffset | `0x000AD004` |
+| 0x28 | CfgRegionSize | `0x00000B40` |
+| 0x30 | TempRamInitEntryOffset | `0` |
+| 0x34 | Reserved3 | `0` |
+| 0x38 | NotifyPhaseEntryOffset | `0` |
+| 0x3C | FspMemoryInitEntryOffset | `0x220` |
+| 0x40 | TempRamExitEntryOffset | `0x234` |
+| 0x44 | FspSiliconInitEntryOffset | `0` |
+| 0x48 | FspMultiPhaseSiInitEntryOffset | `0` |
+| 0x4C | ExtendedImageRevision | `0x022A` |
+
+The offset mapping is cross-checked against the EDK II `FSP_INFO_HEADER` definition: `FspMemoryInitEntryOffset` is at +0x3C and `TempRamExitEntryOffset` at +0x40. Do not confuse +0x34 (Reserved3) with an API entry offset.
+
+### API addresses and disassembly match
+
+- Primary FspMemoryInit: `0xFFB30000 + 0x220 = 0xFFB30220`.
+- Backup FspMemoryInit: `0xFF7E2000 + 0x220 = 0xFF7E2220`.
+- Primary TempRamExit: `0xFFB30234`.
+- Backup TempRamExit: `0xFF7E2234`.
+
+Both archived FSP-M TE disassemblies place section 0 `.text` at VA ImageBase+0x220 (the disassembler's raw-binary heading calls the emitted block `.data`, but the TE section metadata identifies it as `.text`). The bytes at the FspMemoryInit entry are:
+- primary: `mov eax, 3; jmp ImageBase+0x2F0`;
+- backup: same sequence at the relocated address.
+
+The TempRamExit entry at +0x234 is:
+- `mov eax, 4; jmp ImageBase+0x2F0`;
+- same sequence in both copies.
+
+This confirms the header offsets resolve to executable entry stubs in the corresponding TE images. The two stubs route into a shared internal dispatcher; the values loaded into EAX are recorded as observed selector values only. Their higher-level semantic meaning is not independently assigned here.
+
+### Implications and boundaries
+
+- **Confirmed:** both images export a nonzero FspMemoryInit entry and a nonzero TempRamExit entry; TempRamInit, NotifyPhase and FspSiliconInit offsets are zero in these headers.
+- **Confirmed:** the PCD-selected backup base `0xFF7E2000` resolves to the backup FspMemoryInit stub `0xFF7E2220`.
+- **Not confirmed:** any platform caller actually invokes that stub; the presence of the PCD value and the API entry is not call proof.
+- **Unknown:** the caller, calling convention/argument provenance at the callsite, actual FSPM_UPD pointer, and whether `NvsBufferPtr` is non-NULL at runtime.
+
+Next search: locate the platform's indirect FSP-M API call by tracing the consumer of `PcdFspmBaseAddress` and the selected component header, or identify another pointer/dispatch object that supplies the function pointer. Keep the primary and backup images distinct. Do not infer invocation from the ROML record or the FSP header alone.

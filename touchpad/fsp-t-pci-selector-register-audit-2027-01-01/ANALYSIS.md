@@ -420,3 +420,80 @@ No indirect call through table slots `+0x28` or `+0x2C` was identified in the pr
 - Whether any FSP-T path writes 00:1F.5:0xDC before a later boot; FSP-T still executes after the VTF read in the same boot.
 
 The earlier statement that the tracked disassembly alone did not expose a function-pointer table is superseded by this raw-binary relocation analysis.
+
+
+## Follow-up: descriptor provenance and the static access object's actual bases (2027-01-01)
+
+### Descriptor returned by the indexed lookup helpers
+
+The primary FSP-T code contains two helpers that return a descriptor pointer and a per-entry offset:
+- `0xFFC81C86` selects among three 7-entry arrays after checking `0xFFC862E5` / `0xFFC862F6`.
+- `0xFFC81CF0` selects among another three 7-entry arrays.
+- Across all 42 inspected array entries (six arrays × seven indices), the first DWORD is consistently `0xFFC86750`; the second DWORD is an offset.
+- `0xFFC86750` contains `0xFFC86758`, the address of the access-method table/object.
+- Therefore the indexed lookup paths do not return distinct access objects: they return the same static descriptor and vary the offset.
+
+The seven offsets for the three `0xFFC81C86` array variants are:
+- `0x800, 0x880, 0x900, 0x980, 0xA00, 0xA80, 0xB00`
+- `0x880, 0x900, 0x980, 0xA00, 0xA80, 0xB00, 0xB80`
+- `0x900, 0x980, 0xA00, 0xA80, 0xB00, 0xB80, 0xC00`
+
+The three `0xFFC81CF0` variants return:
+- `0xC00, 0xC80, 0xD00, 0xD80, 0xE00, 0xE80, 0xF00`
+- `0xC80, 0xD00, 0xD80, 0xE00, 0xE80, 0xF00, 0xF80`
+- `0xB80, 0xC00, 0xC80, 0xD00, 0xD80, 0xE00, 0xE80`
+
+### Concrete descriptor/object layout
+
+The static object begins at VA `0xFFC86758`; its function table occupies offsets `+0x00..+0x38`. The following fields are present in the raw .data bytes (TE file offset = RVA - `0x180`):
+- `[object+0x3C]` at VA `0xFFC86794`: DWORD `0x00000000`.
+- `[object+0x40]` at VA `0xFFC86798`: DWORD `0x000000BC`.
+- `[object+0x44]` at VA `0xFFC8679C`: DWORD `0x00000002`.
+- `[object+0x48]` at VA `0xFFC867A0`: DWORD `0x00000000`.
+- `[object+0x4C]` at VA `0xFFC867A4`: pointer `0xFFC867A8`.
+
+The pointed-to base descriptor at VA `0xFFC867A8` contains:
+- DWORD +0x00: `0x000F9000`.
+- DWORD +0x04: `0x00000000`.
+- DWORD +0x08: `0xFD000000`.
+- DWORD +0x0C: `0x00000000`.
+
+This corrects a potential ambiguity: `0xFD000000` is the static object's MMIO base component used by the mode-0 address-construction branch. It is not the PCI encoded address `0x000FD000` for BDF 00:1F.5.
+
+### Which access mode does the static object select?
+
+Both generic helpers `0xFFC8607E` (read) and `0xFFC86110` (write) branch on DWORD `[object+0x3C]`:
+- value 0 selects the direct-MMIO path;
+- value 1 selects the PCI configuration path, which calls `0xFFC85BB2`;
+- other values return an error.
+
+The static object at `0xFFC86758` has `[object+0x3C] = 0`. Thus all statically traced dispatch paths using this descriptor select MMIO, not PCI configuration. The MMIO path uses the `0xFD000000` component above.
+
+If the same object were to enter mode 1, the generic read/write helpers pass the first two DWORDs at `0xFFC867A8` (`0x000F9000`, `0`) to `0xFFC85BB2`. Encoded base `0x000F9000` maps to BDF 00:1F.1, not 00:1F.5. This matches the independent direct call at `0xFFC858E5`, which also passes literal `0x000F9000` to `0xFFC85BB2`.
+
+For comparison, target BDF 00:1F.5 requires encoded base `0x000FD000`. No evidence in this static object identifies that base.
+
+### Indirect dispatch call paths tied to this descriptor
+
+- `0xFFC81C86` / `0xFFC81CF0` return descriptor `0xFFC86750` for every inspected index.
+- `0xFFC81D5A`, `0xFFC81D84`, and `0xFFC81DAB` dereference the descriptor and dispatch through the table at slot `+0x38`.
+- `0xFFC83660` likewise dereferences its descriptor argument and dispatches through slot `+0x38`; its callers at `0xFFC83049` and `0xFFC832F9` receive the descriptor from the indexed lookup helpers.
+- These proven descriptor-derived paths therefore reach the same static object whose mode field is zero.
+
+### Separate caller-supplied indirect path still unresolved
+
+Function `0xFFC8357B` contains another indirect call at `0xFFC835D5`. It obtains the candidate descriptor from a stack argument at `[ESP+0x40]`, checks it for NULL, dereferences it, and dispatches through slot `+0x38`. Its callers include `0xFFC830C6` and `0xFFC83380`. This pass has not yet proven the value of that stack argument at runtime or whether it aliases `0xFFC86750`; keep it separate from the descriptor-derived paths above.
+
+### Updated evidence classification
+
+**Confirmed (static):**
+- All 42 entries across the six lookup arrays inspected return the same descriptor pointer `0xFFC86750`, with varying offsets.
+- The descriptor points to the 15-entry method table/object at `0xFFC86758`.
+- Its mode DWORD is zero; the statically traced paths using it select direct MMIO.
+- Its base descriptor at `0xFFC867A8` contains PCI encoded base `0x000F9000` (BDF 00:1F.1) and MMIO component `0xFD000000`.
+- The direct PCI-config caller at `0xFFC858E5` also uses encoded base `0x000F9000`.
+
+**Unknown:**
+- Whether the separate caller-supplied object at `0xFFC835D5` can be non-NULL and whether it is the same static object.
+- Whether any runtime object can enter mode 1 with PCI encoded base `0x000FD000` (BDF 00:1F.5).
+- Whether the PCI selector register `00:1F.5:0xDC` is written by another FSP-T object or by another firmware image.

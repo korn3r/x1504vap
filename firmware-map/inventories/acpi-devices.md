@@ -732,18 +732,37 @@ These are examples with existing subsystem evidence; they are not a complete HID
 
 ### Windows-observed device/interface crosswalk
 
-The current Windows evidence is useful but is **not yet a complete Windows ACPI/PnP inventory**.
+The uploaded Windows PnP snapshot (`windows-pnp-inventory.json`, 2027-01-01) contains 172 records: 165 present and 7 not present. It contains 59 ACPI-enumerator device records and 90 records with at least one ACPI location path (89 present). The 90-record crosswalk, including PCI/USB children whose location paths traverse ACPI namespace objects, is exported to [`data/windows-pnp-acpi-location-crosswalk.jsonl`](../data/windows-pnp-acpi-location-crosswalk.jsonl). The complete analysis and limitations are in [Windows PnP Snapshot and ACPI Location Crosswalk](windows-pnp-acpi-crosswalk.md).
 
-| Windows-side identity | Firmware declaration / relationship | Evidence and boundary |
+Windows enumerates five distinct `PNP0C14` endpoints:
+
+| Windows PnP instance | ACPI location path | Firmware object | Windows driver binding |
+|---|---|---|---|
+| `ACPI\PNP0C14\0` | `ACPI(_SB_)#ACPI(WMI0)` | `\WMI0` | Microsoft `WmiAcpi`, `wmiacpi.inf` |
+| `ACPI\PNP0C14\AHWM` | `ACPI(_SB_)#ACPI(UAT2)` | `\UAT2` | Microsoft `WmiAcpi`, `wmiacpi.inf` |
+| `ACPI\PNP0C14\ATK` | `ACPI(_SB_)#ACPI(ATKD)` | `\_SB.ATKD` | Microsoft `WmiAcpi`, `wmiacpi.inf` |
+| `ACPI\PNP0C14\DSARDEV` | `ACPI(_SB_)#ACPI(WFDE)` | `\WFDE` | Microsoft `WmiAcpi`, `wmiacpi.inf` |
+| `ACPI\PNP0C14\TESTDEV` | `ACPI(_SB_)#ACPI(WFTE)` | `\WFTE` | Microsoft `WmiAcpi`, `wmiacpi.inf` |
+
+All five were present in this snapshot and use `wmiacpi.inf` version `10.0.19041.1`. WFDE and WFTE are Windows-instantiated endpoints too; their names must remain in the interface inventory even if their role is not yet understood.
+
+**ATKD naming boundary:** the PnP devnode is `ACPI\PNP0C14\ATK`; static analysis of `AsusWmiAcpi.sys` separately found the WMI instance string `ACPI\PNP0C14\ATK_0` passed to `IoWMIExecuteMethod`. These identifiers are not identical and their relationship must be established rather than assumed. The generic `WmiAcpi` PnP binding does not by itself identify the separate ASUS kernel driver service or prove which component performs each WMI operation.
+
+The ASUS System Control Interface is a separate device:
+
+| Windows PnP identity | Firmware object | Installed driver |
 |---|---|---|
-| `ACPI\ASUS2018` | DSDT `\_SB.ASUP`, `_HID = "ASUS2018"` | Windows device inventory associates it with `asussci2.inf` version `3.1.73.0`. The INF also matches `ACPI\ASUS2025`; that INF match alone does not prove an ASUS2025 device is present. |
-| `ACPI\ASUP1301` | DSDT `\_SB.PC00.I2C1.TPD0`; `_INI` selects `ASUP1301` for `TPDT=5, TCTP=8` | Windows device inventory records a separate `ACPI\VEN_ASUP&DEV_1301` / `ACPI\ASUP1301` device associated with `oem36.inf`. Do not conflate it with ASUS2018 or the ASUS WMI control device. |
-| `ACPI\PNP0C14\ATK_0` | DSDT `\_SB.ATKD`, `_HID = PNP0C14`, `_UID = "ATK"` | `AsusWmiAcpi.sys` passes this instance name to `IoWMIExecuteMethod`; this is the ASUS WMI management/control path. It is not the ASUP1301 HID/I²C data path. |
-| WMI0 / UAT2 instance names | DSDT root devices `\WMI0` and `\UAT2`, both `PNP0C14` | Their AML declarations are indexed, but Windows runtime instance names and consumers have not yet been mapped. |
+| `ACPI\ASUS2018` | DSDT `\_SB.ASUP`, `_HID="ASUS2018"` | `oem131.inf`, version `3.1.75.0`, provider ASUSTeK |
 
-Sources: [Windows driver analysis](../../ACPI_MAP/research/windows-driver-analysis.md), [Windows driver / ACPI correlation audit](../../ACPI_MAP/research/windows-driver-acpi-correlation-audit.md), and the DSDT baseline above.
+The installed version in this snapshot is 3.1.75.0. The previously inspected `asussci2.inf` package version 3.1.73.0 is a separate observation and must not be reported as the installed version for this snapshot. No `ACPI\ASUS2025` devnode appears in this Windows enumeration; that does not prove that no conditional or alternative firmware declaration exists.
 
-The repository's Windows runtime snapshot currently documents ASUS services, processes, scheduled tasks, selected binaries, and the ASUS2018/ASUP1301 device observations. It does **not** contain a complete export of all Windows PnP devices with hardware IDs, compatible IDs, parent relationships, service names, INF paths, and driver versions. That Windows-side inventory is required before this work package can claim full runtime reconciliation.
+The Windows touchpad chain is:
+
+- `\_SB.PC00.I2C1` is PCI `8086:51E9`, bound to Intel `iaLPSS2_I2C_ADL`, `oem116.inf`, version `30.100.2328.32`.
+- `\_SB.PC00.I2C1.TPD0` enumerates as `ACPI\ASUP1301`, compatible with `ACPI\PNP0C50`, bound to Microsoft `hidi2c` via `hidi2c.inf` version `10.0.19041.1`.
+- Four HID child collections are present: `COL01` mouse (`mouhid`), `COL02` touchpad (`input.inf`), `COL03` input configuration (`MTConfig`), and `COL04` vendor-defined (`input.inf`).
+
+This is the HID/I²C data path. It must remain distinct from the ASUS WMI management/control path at ATKD.
 
 ### Known limitations
 

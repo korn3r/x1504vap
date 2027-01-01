@@ -497,3 +497,68 @@ Function `0xFFC8357B` contains another indirect call at `0xFFC835D5`. It obtains
 - Whether the separate caller-supplied object at `0xFFC835D5` can be non-NULL and whether it is the same static object.
 - Whether any runtime object can enter mode 1 with PCI encoded base `0x000FD000` (BDF 00:1F.5).
 - Whether the PCI selector register `00:1F.5:0xDC` is written by another FSP-T object or by another firmware image.
+
+
+## Follow-up: separate runtime-region interface path at 0xFFC835D5 (2027-01-01)
+
+A second, distinct indirect-dispatch path has now been traced far enough to identify where its interface pointer is obtained. It must not be conflated with the static descriptor at `0xFFC86750`.
+
+### Address selection and region arrays
+
+At `0xFFC821CF`:
+- It calls predicate `0xFFC86455`.
+- If true, it returns the first DWORD from the per-index array at `0xFFC86C5C + index*8`, with EDX=0.
+- If false, it branches to `0xFFC822FD`, which derives an address from the per-index selector through helpers `0xFFC82213` and `0xFFC82283`. The resulting runtime address is not a fixed literal in this branch.
+
+The seven static base values used by the true branch are:
+`0xFE031000, 0xFE033000, 0xFE035000, 0xFE037000, 0xFE039000, 0xFE03B000, 0xFE03D000`.
+The corresponding adjacent DWORD array at `0xFFC86C58 + index*8` contains:
+`0xFE030000, 0xFE032000, 0xFE034000, 0xFE036000, 0xFE038000, 0xFE03A000, 0xFE03C000`.
+
+A second set used by the `0xFFC81CF0` family contains paired regions:
+- `0xFE03E000/0xFE03F000`
+- `0xFE040000/0xFE041000`
+- `0xFE042000/0xFE043000`
+- `0xFE044000/0xFE045000`
+- `0xFE046000/0xFE047000`
+- `0xFE048000/0xFE049000`
+- `0xFE04A000/0xFE04B000`
+
+These are raw static address values in the FSP-T .data arrays; their hardware/resource identity is not established here.
+
+### Caller-to-indirect-call data flow
+
+At `0xFFC830C6` and `0xFFC83380`, the code calls `0xFFC8357B` with:
+- ECX = selected first DWORD from the `0xFE03xxxx` / `0xFE04xxxx` region arrays;
+- EDX = paired second DWORD;
+- additional stack arguments including the index/descriptor data.
+
+Inside `0xFFC8357B`:
+- The entry ECX value is saved in the local stack slot created by the second initial `push ecx`.
+- After its setup calls and six cdecl argument pushes, `0xFFC835B0` reloads that saved ECX value from `[ESP+0x40]`.
+- `0xFFC835C4–0xFFC835C6` dereferences it once: `ECX = DWORD PTR [selected_region_base]`.
+- `0xFFC835D5` then invokes `CALL DWORD PTR [ECX+0x38]`, passing this loaded interface/vtable pointer as the first argument.
+- The indirect call is conditional on the selected region base being nonzero and the word value loaded from the stack being nonzero. The code does not statically reveal the DWORD stored at the selected physical region base.
+
+Thus this path obtains a runtime interface pointer from the first DWORD at a selected `0xFE03xxxx` / `0xFE04xxxx` region and dispatches its slot `+0x38`. It is not the fixed `0xFFC86758` object returned by `0xFFC81C86` / `0xFFC81CF0`.
+
+### Why this is the next PCI-mode candidate
+
+The indirect target at `0xFFC835D5` is not statically resolved. If the runtime interface's slot `+0x38` points to `0xFFC8620E` or another method that reaches `0xFFC8607E` / `0xFFC86110`, its runtime object fields could select PCI mode (mode DWORD 1) and supply a different PCI encoded base. No such target pointer or object contents are present in the static TE data for these runtime regions.
+
+The separate direct path at `0xFFC858E5` still uses literal PCI encoded base `0x000F9000` (BDF 00:1F.1). The static object at `0xFFC86758` also carries `0x000F9000` in its base descriptor and has mode 0. Neither is evidence for target base `0x000FD000` (BDF 00:1F.5).
+
+### Evidence classification
+
+**Confirmed (static):**
+- The two region-array families and their listed address pairs are present in the primary TE .data.
+- The callsites `0xFFC830C6` and `0xFFC83380` pass selected region values to `0xFFC8357B`.
+- `0xFFC8357B` reloads the saved selected region base, reads its first DWORD as an interface/vtable pointer, and dispatches slot `+0x38` at `0xFFC835D5`.
+
+**Unknown:**
+- The value stored at each selected region base on an actual FSP-T execution.
+- Whether that value points to the same method table at `0xFFC86758`, a different FSP-T table, or an interface supplied by another component.
+- The resolved target of slot `+0x38`, the runtime mode field, and any PCI encoded base used by this path.
+- Whether any selected region corresponds to BDF 00:1F.5 or causes a write to its config register `0xDC`.
+
+This is now the leading unresolved path for identifying a runtime PCI-mode access object; the static descriptor path itself is MMIO mode and uses the function-1 base descriptor.

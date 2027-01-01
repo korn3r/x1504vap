@@ -391,3 +391,47 @@ The following candidates are now identified as PEI Services `AllocatePool`, not 
 ### Updated candidate status
 
 These three groups are removed from the PCD setter candidate set. This is a receiver-and-ABI resolution, not merely a negative token search. The remaining unresolved +0x4C candidates still require individual receiver provenance; no inference is made from the slot offset or object-level GUID hit alone.
+
+
+
+## Receiver-provenance closure: BiosGuard PEIM +0x4C candidates (2027-01-01)
+
+The reviewed `+0x4C` candidates in `BiosGuardRecovery`, `BiosGuardVerifyRomImage`, and `BiosGuardPolicyOverride` are PEI Services `AllocatePool` calls, not `PCD_PPI.SetPtr`. Their argument order matches `(PeiServices**, Size, Buffer**)`; the receiver is the PEI Services table obtained by dereferencing the PEI Services double pointer.
+
+### BiosGuardRecovery
+
+Object SHA-256: `942e695a4b668013e78481ed649139888e0e98480667253917184f6378569271`.
+
+- `0xD94`: `EDI` is the PEI Services double pointer; `EAX=[EDI]` is the table. Arguments are output pointer `ESP+0x0C`, size `0x100`, and `EDI`.
+- `0xDDD`: same `EDI` / table provenance; arguments are output pointer `ESP+0x18`, size from the stack temporary, and `EDI`.
+- `0xF3D`: `ECX) is the stored PEI Services double pointer; `EDX=[ECX]` is the table. Arguments are output pointer `0x4CEC`, computed size `EAX`, and `ECX`.
+- `0x134F`: `ESI) is the PEI Services double pointer used earlier in the same routine for PEI Services calls; `ECX=[ESI]` is the table. Arguments are output pointer `ESP+0x10`, size `EAX), and `ESI`.
+- `0x1475`: the helper reconstructs the PEI Services double pointer from the IDT-derived PEI Services location; `EDX=[EAX]` is the table. Arguments are output pointer `ESI`, size `ECX), and the PEI Services double pointer `EAX`.
+
+**Confirmed:** all five reviewed calls are `EFI_PEI_SERVICES.AllocatePool` (slot `+0x4C`).
+
+### BiosGuardVerifyRomImage
+
+Object SHA-256: `94f477999c279690790c260e141831fd8825ec5b741bd1c9267c6690fd76040b`.
+
+The five corresponding candidates at `0x883`, `0x8CC`, `0xA2C`, `0xE3E), and `0x11D1` use the same AllocatePool ABI and PEI Services double-pointer provenance:
+
+- `0x883` / `0x8CC`: `EDI) is the PEI Services double pointer; `EAX=[EDI]` is the table. The first call requests size `0x100`; the second uses the stack-computed size.
+- `0xA2C` / `0x11D1`: `ECX) is the PEI Services double pointer and `EDX=[ECX]` is the table. Output pointers are globals `0x5004` and `0x5014), respectively; sizes are computed in `EAX`.
+- `0xE3E`: `ESI) is the PEI Services double pointer; `ECX=[ESI]` is the table. Arguments are output pointer `ESP+0x10`, size `EAX), and `ESI`.
+
+**Confirmed:** all five reviewed calls are `EFI_PEI_SERVICES.AllocatePool`, not PCD setters.
+
+### BiosGuardPolicyOverride
+
+Object SHA-256: `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca9`.
+
+- At `0x51E), `EDI=[EBP+8]` is the PEI Services double pointer supplied to the function.
+- `0x528) dereferences it (`ECX=[EDI]`) to obtain the PEI Services table.
+- `0x52A) calls slot `+0x4C` with output pointer `ESP+0x18`, size returned by helper `0x97A` (`0x70)), and `EDI` (PeiServices**).
+
+**Confirmed:** `0x52A` is `EFI_PEI_SERVICES.AllocatePool`, not `PCD_PPI.SetPtr`.
+
+### Updated triage result
+
+The +0x4C candidates in CrbPei, RomLayoutPei, AmiTcgPlatformPeiAfterMem, BiosGuardRecovery, BiosGuardVerifyRomImage, and BiosGuardPolicyOverride are now resolved as PEI Services `AllocatePool` calls. PlatformInfoPei `0xFFC92544` remains the confirmed local `PCD_PPI.SetPtr` call found in this pass (LocalToken `0x17E`, size `0x10`), not a DynamicEx writer for target `0x30005`. AsusBiosPeiCrashFree remains to be checked for receiver provenance.

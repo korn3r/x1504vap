@@ -130,7 +130,7 @@ Also list the local firmware-extraction files around the relevant volume and any
 
 ```sh
 find /home/u/code/x1504vap315-all-extract -maxdepth 3 -type f \
-  | grep -Ei 'BIOS|FV_BB1|SecCore|SecMain|BootBlock|ResetVector|Volume.Top|Volume_Top' \\
+  | grep -Ei 'BIOS|FV_BB1|SecCore|SecMain|BootBlock|ResetVector|Volume.Top|Volume_Top' \
   | sort | head -n 200
 ```
 

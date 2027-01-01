@@ -113,3 +113,15 @@ The `+0x4C` pass closes the additional local-SetPtr slot inventory, but does not
 - **Unknown:** whether the target DynamicEx token is set by a dynamically dispatched PI PCD PPI `SetPtr` wrapper/callback, direct runtime PCD database mutation, or an unscanned/non-archive component. The `+0x30` inventory must be followed through dynamic argument sources; the absence of literal `0x30005` is not proof of no write.
 
 Reference for PCD_PPI method order and SetPtrEx prototype: EDK II `MdePkg/Include/Ppi/Pcd.h` and the EDK II PCD Specification (PCD_PPI.SetPtrEx). The local SetPtr and GUIDed SetPtrEx APIs are distinct.
+
+
+## Correction: the PlatformInitPreMem +0x4C example is not proven to be PCD_PPI
+
+The earlier paragraph above identifying `PlatformInitPreMem` call `0xFFC99BF9` as a confirmed `PCD_PPI.SetPtr` was incorrect and is withdrawn.
+
+- The call's receiver is returned by helper `0xFFC9994E`, which passes GUID pointer `0xFFC9B298` to the common PPI lookup helper `0xFFC9404E`.
+- The TE image metadata places `.data` at VA `0xFFC9B0B8`; `0xFFC9B298` is offset `0x1E0) into that data section.
+- The corresponding 16 bytes are `09 97 3A 28 6A EB 43 55 81 CE 80 6D 74 AB C4 48`, GUID `283A9709-EB6A-5543-81CE-806D74ABC448`, **not** `PCD_PPI_GUID` `06E81C58-4AD7-44BC-8390-F10265F72480`.
+- Therefore `[EAX+0x4C]` at `0xFFC99BF9` is an unrelated interface method. The apparent three-argument pattern and local value `0x2B` do not establish PCD semantics.
+
+Updated interpretation of the +0x4C inventory: 179 raw indirect-call candidates / 84 objects; **no confirmed PCD_PPI.SetPtr callsite has yet been established from this inventory**. A receiver must be tied to the exact `06E81C58-...` PPI descriptor/LocatePpi result before assigning the method name. No call context contains literal `0x30005`.

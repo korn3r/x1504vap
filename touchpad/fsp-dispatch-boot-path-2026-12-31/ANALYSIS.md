@@ -5319,16 +5319,16 @@ At `0xFFFFAF4A`, VTF loads `EDI=[0xFFFFE4E8]` and initializes `EBX=0xFFFFFFFF`. 
 - If bit `0x10` is clear, the primary base remains in EDI and EBX remains `0xFFFFFFFF`.
 - If bit `0x10` is set, VTF loads the delta from `[0xFFFFE4EC]` into EBX and subtracts it from EDI, producing the backup candidate base `0xFF932000`. It checks the FV signature `_FVH` at candidate `+0x28`. If the signature is absent, it adds the delta back and falls back to primary; if present, it retains backup.
 
-After locating and validating the FSP_INFO_HEADER, the code compares the selected header pointer/base against the primary base and compares EBX against the relocation delta. The three resulting stack choices are:
+After locating and validating the FSP_INFO_HEADER, EDI is a pointer to the FSP_INFO_HEADER (not the FV base). The code compares this header pointer against the primary FV base and compares EBX against the relocation delta. A header inside the backup FV lies below the primary FV base; a header inside the primary FV lies above it. The three resulting stack choices are:
 
 | Branch condition | Selected FSP-T base | Stack record | `[ESP+4]` ADLUPD_T pointer |
 |---|---:|---:|---:|
 | PCI bit `0x10` clear; primary selected directly (`EBX=0xFFFFFFFF`) | `0xFFC80000` | `0xFFFFB038` | `0xFFFFE248` |
-| PCI bit `0x10` set; backup candidate has `_FVH` (`EDI=0xFF932000`) | `0xFF932000` | `0xFFFFB048` | `0xFFFFE328` |
+| PCI bit `0x10` set; backup candidate has `_FVH` (FSP_INFO_HEADER pointer EDI lies below primary FV base) | `0xFF932000` | `0xFFFFB048` | `0xFFFFE328` |
 | PCI bit `0x10` set; backup candidate lacks `_FVH`, fallback to primary (`EBX=0x0034E000`) | `0xFFC80000` | `0xFFFFB058` | `0xFFFFE408` |
 
 The three pointed-to records at `0xFFFFE248`, `0xFFFFE328`, and `0xFFFFE408` all begin with bytes `41 44 4C 55 50 44 5F 54` (`ADLUPD_T`). This independently validates that the stack argument is the platform's ADLUPD_T configuration structure.
 
-**Confirmed (static):** the three VTF stack records are not arbitrary alternatives: they encode direct-primary, validated-backup, and remap-requested-but-backup-invalid/fallback-primary paths, with a corresponding ADLUPD_T pointer for each.
+**Confirmed (static):** the three VTF stack records are not arbitrary alternatives: they encode direct-primary, validated-backup, and remap-requested-but-backup-invalid/fallback-primary paths, with a corresponding ADLUPD_T pointer for each. The final EDI comparison uses the FSP_INFO_HEADER address, not the FV base itself.
 
 **Unknown:** runtime PCI bit `0x10`, whether the backup FV candidate passes `_FVH`, and therefore which of the three branches/UPD structures was selected on a particular boot. No runtime branch value is inferred from the static disassembly.

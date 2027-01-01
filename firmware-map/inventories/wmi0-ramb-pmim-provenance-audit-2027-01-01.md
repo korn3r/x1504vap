@@ -306,3 +306,55 @@ This creates a static producer/consumer chain for PMIM:
 The only missing pointer-chain producer is now sharply localized: **who initializes the four bytes D0–D3 with the base of RAMW?** Both PegaBsDxe and PegaSmiDxe read and cache that value; neither inspected helper writes those selectors.
 
 Do not yet assume that the D0–D3 value points to an allocation of exactly 0x100 bytes. The field layout and consumers imply a 0x100-byte RAMW view, but the allocator/owner of that backing structure is not yet identified.
+
+## 10. Runtime ACPICA confirmation (2027-01-01)
+
+The user executed two read-only ACPICA evaluations:
+
+```text
+sudo acpidbg -b "evaluate \\_SB.RAMB"
+[Integer] = 0000000073EFE018
+
+sudo acpidbg -b "evaluate \\_SB.PMIM"
+[Integer] = 0000000073EF5000
+```
+
+Both evaluations succeeded.
+
+### 10.1 Resolved addresses
+
+| Object | Runtime value / address |
+|---|---:|
+| `RAMB` (base of RAMW) | `0x73EFE018` |
+| `RAMW` extent | `0x73EFE018–0x73EFE117` (256 bytes) |
+| `PMIM` field storage address | `0x73EFE042` (`RAMB + 0x2A`) |
+| `PMIM` field value | `0x73EF5000` |
+| `WMIA` extent | `0x73EF5000–0x73EFDFFF` (0x9000 bytes) |
+
+The two structures do not overlap. The 0x100-byte RAMW window lies immediately above the WMIA allocation, with a 0x18-byte gap between WMIA's inclusive end and RAMW's start. Both intervals fall within the previously observed ACPI NVS reservation `0x73E11000–0x73EFEFFF`.
+
+### 10.2 Consequences
+
+- Runtime `RAMB` is no longer unknown: its value is confirmed as `0x73EFE018`.
+- Runtime `PMIM` is independently confirmed as `0x73EF5000`.
+- PegaBsDxe's static RAMB read and PMIM write now match the exact runtime pointer chain.
+- The observed RAMW and WMIA intervals are consistent with both allocations/structures residing in the same NVS reservation. This does not prove which allocator reserved the RAMW backing structure.
+- The exact 9-page WMIA allocation base agrees with the runtime PMIM value. No execution trace of AllocatePages was captured, but the static producer and runtime field value are mutually consistent.
+
+### 10.3 Updated evidence classification
+
+**Confirmed by runtime read**
+- `RAMB = 0x73EFE018`.
+- `PMIM = 0x73EF5000`.
+
+**Confirmed by static firmware disassembly**
+- PegaBsDxe reads D0–D3 as RAMB.
+- PegaBsDxe allocates nine EfiACPIMemoryNVS pages and writes the returned base to PMIM.
+- PegaSmiDxe independently reads RAMB and consumes the PMIM-backed shared buffer.
+
+**Still unknown**
+- Which firmware component initially writes selectors D0–D3 with `0x73EFE018`.
+- Who owns/allocates the 0x100-byte RAMW backing structure at `0x73EFE018`.
+- Whether any additional writer changes RAMB during boot or runtime.
+
+The next static task is specifically to find the producer of the 32-bit value `0x73EFE018` / selectors D0–D3, not to re-investigate the PMIM allocator.

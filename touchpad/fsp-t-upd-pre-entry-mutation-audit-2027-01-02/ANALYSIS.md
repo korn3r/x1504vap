@@ -72,3 +72,66 @@ The callers at `0xFFC81A46` and `0xFFC81AB5` consume the helper outputs and cons
 
 Intel FSP EAS describes UPD as a caller-provided configuration structure that may be dynamically overridden by the bootloader; the TempRamInit API receives an `FsptUpdDataPtr`. It also documents the hardcoded stack and direct-jump calling convention used when a normal stack is unavailable. This is architectural context only; it does not establish whether this ASUS VTF mutates its blocks:
 - https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf
+
+
+## Follow-up: Volume Top entry preamble and reset-vector boundary (2027-01-02)
+
+### Entry-point identity
+
+The Volume Top TE metadata in `FW_DUMP/fvbb1-full-disasm/README.txt` establishes:
+- TE ImageBase `0xFFFFAC58`.
+- EntryPoint RVA `0x280`.
+- Entry VA `0xFFFFAED8`.
+- Source TE SHA-256 `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`.
+- Disassembly SHA-256 `b977fcb60f81847ce2475f44da732ee27324fde412634cea8dc065b3b36702a8`.
+
+Thus `0xFFFFAED8` is the TE-declared entrypoint of the Volume Top image. This does **not** by itself prove that the processor's reset-vector instruction transfers directly to this entrypoint.
+
+### Entry preamble before the FSP-T selector
+
+The executable path from `0xFFFFAED8` proceeds through a 16-bit startup sequence and a protected-mode transition. Relevant operations visible in the raw bytes/disassembly:
+
+1. `FNINIT`, `MOVD MM0,EAX`, and `CLI`.
+2. Writes selector value `0x60` to PCI configuration address port `0xCF8`, reads `0xCFC`, and tests for zero. If zero, it writes `0x06` to port `0xCF9`. This is a conditional reset-control I/O path; the precise platform intent is not inferred here.
+3. Executes `RDTSC` and saves EDX/EAX into MM5/MM6.
+4. Loads a GDT descriptor through SI, sets CR0 bits 0 and 1, sets CR4 bits 9 and 10, loads segment selectors, and performs an operand-size-overridden far indirect jump through the pointer at `0xFFFFB0AE`. The pointer bytes resolve to offset `0xFFFFAF40`, selector `0x0010`.
+5. The protected-mode continuation follows `0xFFFFAF40 -> 0xFFFFE0D8 -> 0xFFFFE088`. The latter emits POST code 3 to port `0x80`; the next path emits POST code 4, writes `0xFF` to PIC mask ports `0x21` and `0xA1`, then reaches `0xFFFFAF45 -> 0xFFFFE0EC -> 0xFFFFAF4A`.
+6. `0xFFFFAF4A` is the previously audited FSP-T FV/PCI selector path.
+
+The entry preamble performs port I/O, control-register changes, register/MMX updates, and reads of the GDT/far-jump descriptors. No instruction in this preamble writes to the three VTF UPD blocks at `0xFFFFE248/0xFFFFE328/0xFFFFE408`, nor to the relevant PD_T offsets. It therefore adds no direct UPD writer to the already-audited VTF path.
+
+### What remains outside the tracked disassembly
+
+The raw firmware archive `FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz` is tracked, but the repository currently has no textual disassembly of the reset-vector bytes or the preceding SEC/bootblock code that transfers control to the Volume Top TE entrypoint. The DWORD `[0xFFFFFFFC]=0xFFFC0000` is documented as the BFV base value; it must not be treated as a decoded reset-vector jump target.
+
+**Confirmed (static):**
+- The Volume Top TE entrypoint is `0xFFFFAED8`.
+- The inspected startup preamble reaches the FSP-T selector at `0xFFFFAF4A`.
+- No direct stores to the three UPD blocks or the tracked PD_T fields occur in this preamble.
+
+**Unknown:**
+- The actual instruction bytes at reset vector `0xFFFFFFF0`.
+- Whether reset-vector/SEC code transfers directly to `0xFFFFAED8`, or performs additional intermediate loading/relocation.
+- Whether code before the TE entrypoint writes the VTF data range indirectly.
+- The actual runtime UPD contents immediately before the TempRamInit jump.
+
+Intel FSP EAS v2.3 describes the generic sequence as bootloader SEC starting from the reset vector, switching to 32-bit mode, performing early platform initialization, locating FSP-T and calling TempRamInit, then setting up the temporary stack and calling the PEI Core. This is a reference model, not proof of the ASUS-specific reset-vector path: https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf
+
+### Required local extraction to close the boundary
+
+First enumerate the tracked FV_BB1 archive to identify SEC/bootblock/reset-vector payloads:
+
+```sh
+ARCH=/home/u/code/x1504vap/FW_DUMP/raw/BIOS315/FV_BB1-extracted.tar.gz
+tar -tzf "$ARCH" | grep -Ei 'SecCore|SecMain|BootBlock|ResetVector|FspSecCore|Volume.Top|Volume_Top|PEI.Core'
+```
+
+Also list the local firmware-extraction files around the relevant volume and any original BIOS image:
+
+```sh
+find /home/u/code/x1504vap315-all-extract -maxdepth 3 -type f \\
+  | grep -Ei 'BIOS|FV_BB1|SecCore|SecMain|BootBlock|ResetVector|Volume.Top|Volume_Top' \\
+  | sort | head -n 200
+```
+
+Do not infer the reset-vector bytes from `[0xFFFFFFFC]`; obtain the exact 16-byte reset-vector window from the original mapped firmware image once its file and mapping are identified.

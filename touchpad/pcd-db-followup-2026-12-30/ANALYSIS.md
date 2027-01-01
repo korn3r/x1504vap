@@ -1451,3 +1451,8 @@ The PI `EFI_PEI_PCD_PPI` structure begins with `SetSku`, followed by Get8/Get16/
 ### Current conclusion
 
 **Unknown:** the writer/initializer that makes DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` large enough to pass the FSP-M `Size > 0x10` gate remains unidentified. The current caller audit has not found a confirmed PCD SetPtr operation for that token. Continue by tracing all PCD PPI acquisition wrappers and dynamic argument flows, then inspect direct writes to the PCD database HOB and callback registration paths. Do not treat the Linux driver as a normative reference; Windows remains the behavior reference.
+
+
+### Scope correction for the 2027-01-01 writer audit
+
+The 2027-01-01 inventory checked PI `EFI_PEI_PCD_PPI.SetPtr` at `+0x30` and attempted `PCD_PPI.SetPtrEx` at `+0x64`. It did not yet scan the distinct `PCD_PPI.SetPtr` method at `+0x4C` (interface GUID `06E81C58-4AD7-44BC-8390-F10265F72480`). The negative result above is therefore incomplete. Add a `+0x4C` all-call inventory and resolve the receiver/PPI identity before concluding that no PCD SetPtr writer exists for DynamicEx `A1AFF049...:0x30005`.

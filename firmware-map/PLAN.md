@@ -191,3 +191,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [x] WMI0 _WDG/AML dispatch batch 1: inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md. Remaining sub-handler audit, Windows caller trace, PMIM ownership, GUID BA and WDG flag validation remain open.
 
 - [x] Local Windows root/WMI schema cross-check for WMI0: MyWMIMethodClass/MyFn1, MyWMIInitClass, MyWMIWatchDogClass, event classes, and 16 WAG/WPD classes are documented. Remaining: identify the Windows caller and observe actual runtime method/buffer use without invoking unreviewed operations.
+
+- [x] WMI0 RAMB/PMIM provenance checkpoint: inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md. Runtime PMIM value is observed as 0x73EF5000; RAMB D0–D3 writer remains unknown. Next: read-only ACPICA RAMB/PMIM query, broader firmware writer search, PegaPeim gate provenance and NVS ownership.

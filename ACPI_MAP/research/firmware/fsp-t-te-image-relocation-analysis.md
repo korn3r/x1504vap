@@ -101,3 +101,14 @@ This conclusion is limited to the comparison performed on the extracted `.text`,
 3. Normalize relocation-dependent addresses and compare the disassemblies. The 116 text relocations should be accounted for before treating differing immediates as code changes.
 4. Analyze entry point RVA `0x644`, then recover function boundaries, calls, references to the ADLU/PD_T tag, and any PPI/HOB service interactions.
 5. Cross-reference the resulting call graph with the previously documented `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9` consumer and the 224-byte `ADLUPD_T` raw object. Do not equate the raw object with a runtime PPI interface without direct data-flow evidence.
+
+
+## Follow-up: PE/TE entrypoint versus FSP API entrypoint (2027-01-01)
+
+The TE header's AddressOfEntryPoint (`RVA=0x644`) resolves to primary VA `0xFFC80614` (backup `0xFF932614`). The primary disassembly at `0xFFC80614` is `EB FE` (`jmp $`). This is the TE image entrypoint anomaly; it must not be interpreted as the FSP `TempRamInit()` API entry.
+
+The FSP API entry is specified separately by `FSP_INFO_HEADER.TempRamInitEntryOffset` (header offset `0x30`). The 152-byte primary and backup FSP-T raw header payloads are identified in the raw-section inventory by SHA-256 `62bad084a45a4983bf8566c521d95c9e4479aff235ba4f4177744ea56846f2c0` and `e47b3314b31397829765a6dd6ce5e168e47357689c837c733d2175a42a29bb24`. The exact field values and resulting API VAs are not yet decoded.
+
+The existing `FW_DUMP/fv-fsp-t-analysis/disasm/primary-entry.asm` begins at `.text+0x644`, VA `0xFFC80834`; this is a disassembly slice offset, not the TE entrypoint and not yet a confirmed TempRamInit API entry. The prior ECX/EDX return-range cross-reference does not independently establish the header API offset.
+
+**Next check:** decode bytes `0x30..0x33` from both 152-byte FSP-T headers, then compare `FSP FV base + TempRamInitEntryOffset` with the full disassembly and VTF's actual indirect call.

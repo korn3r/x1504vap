@@ -4237,7 +4237,7 @@ The structure size, DataSize and ordered field offsets are a strong structural m
 
     PpiListSource = Arg2 + floor((Arg1 - floor(Arg1/2))/2)
 
-It returns that source pointer in EAX. If it differs from 0xFFFFE118, the routine copies the first 0x24 bytes to the local descriptor area at 0xFFFFE118, then updates pointer fields. The returned/scanned list pointer remains the original source pointer; the 0x24-byte copy is not the whole list and must not be mistaken for the list passed to PEI Core.
+It returns that source pointer in EAX. If it differs from 0xFFFFE118, the routine copies 0x24 bytes FROM the local descriptor template at 0xFFFFE118 TO the computed CAR list address. The returned/scanned list pointer is the CAR destination.
 
 Runtime Arg1/Arg2 and the absolute PpiListSource are not present in the static image.
 
@@ -4325,7 +4325,7 @@ This is inside the TempRamInit-returned range. The address is statically derivab
 ### 4. VTF fills two PPI interface pointers using the TempRamInit return context
 
 At 0xFFFFBAA0–0xFFFFBAE5, BA1C:
-1. Copies the first 0x24 bytes (three 12-byte descriptors) from PpiListSource to the local snapshot at 0xFFFFE118 when the pointers differ.
+1. Copies the first 0x24 bytes (three 12-byte descriptors) from the static template at 0xFFFFE118 to PpiListSource when the pointers differ.
 2. Writes EDX (0xFEFFFF00) to descriptor 0 interface field at PpiListSource+0x08.
 3. Calls 0xFFFFB1B8, which returns the low DWORD of XMM6.
 4. Dereferences that returned value at +0x04, checks for the eight-byte signature ADLUPD_T, and if valid writes the resulting pointer to descriptor 1 interface field at PpiListSource+0x14.
@@ -4356,3 +4356,56 @@ Unknown:
 ### 6. Next bounded target
 
 Inspect the producer/initializer of the descriptor array in CAR at 0xFEF3FFC0. The VTF's BA1C routine updates the first two interface pointers but does not initialize the descriptor GUID/flag fields. Determine whether FSP-T, another pre-PEI component, or an earlier part of the VTF establishes those descriptors. Then resolve the FV-location descriptor and selected PEI Core.
+
+## Correction: the CAR PPI list is initialized from the VTF template; alternate-FV PPI is absent (2027-01-01)
+
+A re-check of the overlap-safe copy helper at 0xFFFFB128 corrects the copy direction in the preceding section. The previous wording that described 0xFFFFE118 as a destination/snapshot was wrong.
+
+### 1. Copy direction and descriptor template
+
+At 0xFFFFBAB1–0xFFFFBABA, BA1C calls B128 with arguments:
+- destination = PpiListSource (ESI);
+- source = 0xFFFFE118 (EAX);
+- length = 0x24.
+
+B128 loads source from its second argument and destination from its first argument. It therefore copies the three static descriptors from 0xFFFFE118 into the CAR buffer at 0xFEF3FFC0, not the reverse.
+
+The three records are:
+| Index | Flags | GUID | Interface after BA1C |
+|---:|---:|---|---|
+| 0 | 0x00000010 | 2F3962B2-57C5-44EC-9EFC-A69FD302032B | EDX = 0xFEFFFF00 |
+| 1 | 0x00000010 | FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9 | Validated ADLU/PD_T pointer recovered from FSP-T return stack |
+| 2 | 0x80000010 | 0ECC666B-4662-47F9-9DD5-D096FF7DA49E | 0xFFFFE13C (static interface/callback object) |
+
+The third record carries the PPI-list termination bit (0x80000000).
+
+### 2. Consequence for EFI_PEI_CORE_FV_LOCATION_PPI lookup
+
+The optional alternate-FV GUID 52888EAE-5B10-47D0-A87F-B822ABA0CAF4 is stored separately at 0xFFFFE1C0. None of the three GUID pointers in the initialized CAR list refers to that GUID:
+- entry 0 points to 0xFFFFE140;
+- entry 1 points to 0xFFFFE160;
+- entry 2 points to 0xFFFFE150.
+
+BC40 scans these three entries and stops at entry 2 because its Flags field has the termination bit set. No fourth entry is part of this list. The static descriptor list therefore cannot match EFI_PEI_CORE_FV_LOCATION_PPI.
+
+If this code path executes as disassembled, BC40 takes the no-match branch and calls the resolver with the BFV base as both the primary and fallback FV input. The BFV base is 0xFFFC0000. The archive contains the BB1 PEI Core image with entrypoint 0xFFFC05D1.
+
+### 3. Updated conclusion
+
+**Confirmed (static)**
+- VTF copies its own three-entry descriptor template from 0xFFFFE118 into CAR at 0xFEF3FFC0.
+- BA1C fills the first two interface pointers; the third descriptor is already populated.
+- The third descriptor terminates the list.
+- None of the three descriptors has the standard FV-location PPI GUID.
+- BC40 therefore cannot find the optional alternate-FV PPI in this constructed list and follows its BFV fallback path.
+
+**Strongly inferred**
+- The PEI Foundation selected by this SEC handoff is the BB1/BFV PEI Core, not the PEI Core from FSP-M primary or backup.
+- The standard FV-location PPI comparison is generic/optional code retained in the resolver, but is not activated by this VTF-created list.
+
+**Still unknown**
+- Whether the PEI Core entrypoint call succeeds on the target boot.
+- Whether any later PEI/FSP dispatch path invokes FSP-M MemoryInit; this result only identifies the initial PEI Foundation FV selected by this handoff.
+- The reason the standard FV-location GUID constant and compare path are present when the constructed list does not contain that GUID.
+
+This supersedes the earlier statement that the CAR descriptor array's GUID/flag fields were populated by an unknown external producer. The first three entries are initialized by VTF itself from its .data template.

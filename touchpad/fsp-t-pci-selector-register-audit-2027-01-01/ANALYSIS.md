@@ -634,3 +634,75 @@ This links the PD_T address-field extraction and record mode to the previously f
 2. Search all PEI/DXE/SEC images for writes or initialization of the first DWORD at `0xFE034000` and `0xFE036000`; include dynamic MMIO-base construction, not only literal constants.
 3. Identify the runtime slot +0x38 target and inspect its object fields/mode/base.
 4. Keep this PD_T/runtime-interface chain separate from the static `0xFFC86758` MMIO-mode descriptor, which has mode 0 and base descriptor `0x000F9000`.
+
+
+## Erratum: 0xFFC835D5 does not dereference FE03xxxx as a vtable (2027-01-01)
+
+The prior section titled "PD_T address fields are consumed as runtime-region bases" correctly identified the reads of PD_T+0x88/+0xAC and the mode-2 calls into `0xFFC832AD`, but its interpretation of `0xFFC835B0` as a pointer read from the FE03xxxx region was wrong. The full stack argument mapping is now resolved.
+
+### Correct source of the indirect-call receiver
+
+At `0xFFC8336C`, `0xFFC81CF0` returns EAX=the static descriptor pointer selected from the six lookup arrays, and EDX=its per-entry offset. For the inspected entries, EAX is `0xFFC86750`.
+At the callsite `0xFFC83371–0xFFC83380`, the code pushes:
+- EDX (offset),
+- EAX (descriptor pointer),
+- a WORD method/index value,
+- two saved values from the local 64-bit result of `0xFFC823AA).
+
+At `0xFFC835B0`, after its local pushes and the two arguments pushed for `0xFFC82421`, `[ESP+0x40]` resolves to the fourth stack argument from the callsite: EAX returned by `0xFFC81CF0`, i.e. the static descriptor pointer `0xFFC86750`. At `0xFFC835C4`, the code dereferences this descriptor to obtain `0xFFC86758`; `0xFFC835D5` then dispatches through slot `+0x38`, which is `0xFFC8620E`.
+
+Therefore:
+- `0xFFC835D5` does **not** load a vtable pointer from `[0xFE034000]` or `[0xFE036000]`.
+- The table-dispatch receiver is the statically initialized FSP-T descriptor at `0xFFC86750`.
+- The earlier hypothesis that the FE03xxxx physical regions contain externally published interface pointers is withdrawn.
+
+### What the FE03xxxx values actually do in this path
+
+The first/second region arrays at `0xFFC86C20/0xFFC86C24) are loaded into ECX/EDX at `0xFFC8335E–0xFFC8337A`, then passed to `0xFFC8357B`. After the static-table masked update, `0xFFC835E7`, `0xFFC835FC`, `0xFFC8360F`, and `0xFFC83622` call `0xFFC82086` with these values as write data and 64-bit addresses derived from the helper's ESI:EDI arguments plus offsets `+0x10`, `+0x14`, `+0x18`, and `+0x1C`.
+
+`0xFFC82086` calls `0xFFC86668`, which performs a CF8/CFC PCI configuration write:
+- saves the input ECX as the write data;
+- constructs the CF8 selector from the stack-supplied encoded PCI address;
+- writes the data through CFC;
+- restores the previous CF8 selector.
+
+Thus the FE03xxxx array values in this path are PCI configuration **write data**, not vtable pointers. The four target register offsets are consistent with PCI configuration header BAR slots, but their exact device/resource semantics should remain unassigned until the target-address path and device identity are fully established.
+
+### PCI-address generation and alternate address path
+
+`0xFFC823AA` constructs a 64-bit encoded PCI address from an index:
+- `0xFFC82339` maps the index to a device component.
+- `0xFFC82370` maps the index to a function component.
+- The result is shifted into the encoded PCI address form consumed by the CF8/CFC helper.
+
+For the statically computed index 0, the result is encoded address `0x000F0000`, which the CF8 selector formula maps to BDF `00:1E.0`, register 0. This is a static calculation conditional on index 0; it is not evidence that the hardware function was present or successfully programmed on a boot.
+
+A related helper `0xFFC821F1` first tests `0xFFC86438`. If that predicate is true, it returns an entry from the FE03xxxx array; otherwise it falls back to `0xFFC823AA`. This indicates that some callers can select between an array-derived high address and a conventional encoded PCI address. The exact runtime branch and resource semantics remain unknown.
+
+### PD_T address fields: corrected evidence boundary
+
+The direct reads remain confirmed:
+- `0xFFC82DCD` reads `PD_T+0x88` and copies it to a caller output.
+- `0xFFC82E95` reads `PD_T+0xAC` and copies it to a caller output.
+- The caller takes the low byte of each output as the CL/BL index passed to `0xFFC82912` and `0xFFC832AD`; for the current raw values `0xFE036000` and `0xFE034000`, that low byte is zero.
+
+Do **not** infer from the high 24 bits that either field is dereferenced as a physical pointer. The complete semantic role of those upper bits is still unresolved; their use in any other consumer has not been ruled out.
+
+### Updated evidence classification
+
+**Confirmed (static):**
+- The `0xFFC835D5` indirect call receiver resolves through `0xFFC81CF0` to descriptor `0xFFC86750`, then to method table `0xFFC86758`.
+- Slot `+0x38` resolves to `0xFFC8620E`.
+- The FE03xxxx array values are passed as write data to `0xFFC82086`, whose low-level writer is `0xFFC86668` (CF8/CFC).
+- PD_T+0x88 and PD_T+0xAC are read and their low bytes feed index selection.
+
+**Withdrawn:**
+- "The first DWORD at FE034000/FE036000 is read as a runtime interface pointer."
+- "The external interface at FE03xxxx supplies slot +0x38."
+- "The FE03xxxx regions are the source of the vtable used at 0xFFC835D5."
+
+**Unknown:**
+- Full meaning of PD_T+0x88/+0xAC high bits.
+- Exact stack data provenance for the ESI:EDI PCI address pair passed into `0xFFC8357B` for both records.
+- Runtime result of `0xFFC86438` and whether `0xFFC821F1` chooses an FE03xxxx array entry or encoded BDF.
+- Actual target PCI BDF and values written on a specific boot.

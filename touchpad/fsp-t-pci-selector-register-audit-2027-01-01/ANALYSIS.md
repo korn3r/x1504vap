@@ -290,3 +290,37 @@ No direct callsite to the generic accessors from outside this internal helper/wr
 **Unknown:** where the object and its `+0x4C` base structure are initialized; whether an indirect caller exists; whether the encoded base can be `0x000FD000`; whether either object-based writer call is reached in this platform's boot; and the semantic meaning of the object fields beyond their demonstrated dataflow.
 
 **Next:** inspect function-pointer tables and indirect dispatch around the FSP-T access abstraction, then trace any object passed into the wrapper family from its caller/initializer. If no indirect dispatch is found, the two object-based writer calls may be dead/unreferenced helper paths in this image; do not assume they execute.
+
+
+## Follow-up: function-pointer/table scan (2027-01-01)
+
+The primary FSP-T TE archive object was re-fetched from GitHub. Its metadata identifies a 29,536-byte IA32 TE image, ImageBase `0xFFC7FFD0`, with `.text` RVA `0x220` / raw size `0x6560`, `.data` RVA `0x6780`, and `.reloc` RVA `0x7320`. The repository exposes the metadata and disassembly, but not a retrievable `body.bin` at either the objdump-archive or embedded-images object path; therefore this pass is limited to the tracked disassembly byte listing and cannot independently decode relocation blocks from the original raw file.
+
+### Indirect dispatch inventory
+
+A full scan of the 10,746-line disassembly found 19 indirect CALL/JMP instructions:
+
+- Five register-indirect jumps (`jmp esi` / `jmp edi`) in early entry/dispatch code.
+- Six calls through `DWORD PTR [ecx+0x38]` around `0xFFC81D7D–0xFFC81E41`.
+- Two more calls through `[ecx+0x38]` at `0xFFC835D5` and `0xFFC8368E`.
+- Two indexed jump-table dispatches at `0xFFC84AC0` and `0xFFC8578C`.
+- Four late indirect calls/jumps around `0xFFC86A51–0xFFC86BD7`.
+
+None of the six `[ecx+0x38]` calls can be attributed to the object-based MMIO/PCI wrapper from the available context. Their receiver is a separate interface pointer loaded from a caller-supplied object; no demonstrated dataflow connects it to the object whose `+0x3C` mode selects MMIO versus PCI config.
+
+### Pointer-constant search
+
+The complete textual disassembly was searched for the target function addresses and their expected IA32 little-endian absolute-pointer encodings:
+
+- `0xFFC8607E` (absolute bytes `7e 60 c8 ff`)
+- `0xFFC86110` (absolute bytes `10 61 c8 ff`)
+
+No matching absolute pointer sequence was found in the tracked disassembly text. This is not a proof that no function-pointer table exists: a table may use relative offsets, be populated at runtime, be represented in a form not preserved by the disassembler, or be in another image. The visible indexed jump tables at `0xFFC84AC0` and `0xFFC8578C` dispatch within their own switch logic; no evidence currently ties their entries to the PCI access wrappers.
+
+### Evidence status / next requirement
+
+**Observed:** no literal absolute pointer to either generic PCI accessor appears in the tracked disassembly; the indirect-call inventory contains no proven dispatch to those accessors.
+
+**Unknown:** whether an offset-based or runtime-populated function table references them; whether another image calls the wrappers; and where their object/base structures are initialized.
+
+**Input needed for a conclusive raw-table audit:** the original 29,536-byte TE `body.bin` (the exact image whose SHA-256 is `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`). With that file, parse the TE relocation directory and scan raw/relocated data for absolute pointers, image-relative RVAs, and table entries resolving into `0xFFC85DB1–0xFFC8622C`. Until then, do not claim the absence of function-pointer references.

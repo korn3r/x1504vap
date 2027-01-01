@@ -33,6 +33,10 @@ The maintained documentation pages are in [`docs/`](docs/). The page numbers are
 
 The current page status and remaining research topics are tracked in [`docs/RESEARCH-STATUS.md`](docs/RESEARCH-STATUS.md).
 
+## Cross-Layer Firmware Map
+
+The new [ASUS X1504VAP Firmware and OS Interface Map](../firmware-map/README.md) consolidates OS-visible interfaces, firmware providers and internal UEFI relationships, Windows consumers, current findings, and the investigation plan. It complements the subsystem documentation in this directory and does not replace it.
+
 ## Active Research
 
 - [Windows Driver Analysis](research/windows-driver-analysis.md) — primary active priority: map the Windows ASUS driver stack, companion software, IOCTL/WMI interfaces, and their firmware relationships.

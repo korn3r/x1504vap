@@ -426,3 +426,10 @@ Results:
 - Combined with the prior exact nested-FV comparison, this confirms both the outer FV's source-flash placement and the nested FV's `+0x70) location within it.
 - The ROML record 7 mapping, outer FSP-S FV extraction, nested FV extraction, and FSPH-declared nested image geometry are mutually consistent at the byte level.
 - This remains static image evidence; it does not by itself prove runtime mapping, FSP dispatch mode selection, or execution of any PEIM.
+
+
+## FSP-M volume-discovery distinction (2027-01-01)
+
+The FvBb1Pei ROML HOB is a type-4 GUID Extension HOB under 00781CA1-5DE3-405F-ABB8-379C3C076984. Its producer uses PEI Services CreateHob at slot +0x34; no InstallPpi call was identified in the inspected image. It carries ROML metadata but is not a standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI publication.
+
+The separate 49EDB1C1... FV_INFO publisher in FSP-M's FspInitPreMem scans for FV extension-header FvNameGuid 1B5C27FE... and publishes the FSP-S FV. It is downstream of FSP-M dispatch, not the bootstrap for exposing FSP-M itself. See the FSP dispatch boot-path reconstruction.

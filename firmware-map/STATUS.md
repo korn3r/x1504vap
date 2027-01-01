@@ -24,7 +24,7 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **SSDT source caveat:** the 13-table runtime inventory is mapped by OEM Table ID because local `ssdtN.dsl` filenames do not match runtime numbering. The `xh_adlLP` binary (`ssdt13.dat`, 3,573 bytes) is present, but its local ASL file `ssdt13.dsl` is empty. The first-pass inventory records this as missing source, not as zero declarations.
 
-**In progress:** all 400 DSDT Device declarations now have a first-pass full-path index and direct-property summary. Conditional assignments (including dynamically selected `_HID`), full resource-template semantics, FieldUnit layouts, method callers, and Windows enumeration/binding correlation remain to be extracted. The firmware-described scope includes optional and alternative declarations, not just devices present on this unit.
+**In progress:** all 400 DSDT Device declarations and 157 declarations from the 12 available SSDT disassemblies now have first-pass full-path indexes. Direct-property summaries currently cover the DSDT only. Conditional assignments (including dynamically selected `_HID`), SSDT direct properties, full resource-template semantics, FieldUnit layouts, method callers, and Windows enumeration/binding correlation remain to be extracted. The firmware-described scope includes optional and alternative declarations, not just devices present on this unit.
 
 **Boundary:** an AML Device declaration, _HID, or _CRS does not alone prove that the device is present, enabled, enumerated, or bound in a particular boot.
 

@@ -23,16 +23,16 @@ This is a research index, not a claim that the firmware has already been complet
 - [Current findings and coverage](STATUS.md) — intermediate results, confidence boundaries, and open questions.
 - [Investigation plan](PLAN.md) — ordered work packages and completion criteria.
 - [Inventory schema and evidence rules](SCHEMA.md) — common record format, interface taxonomy, and evidence terminology.
-- [ACPI device declaration inventory](inventories/acpi-devices.md) — first-pass DSDT/SSDT Device() index, source mapping, and coverage gaps.
+- [ACPI device declaration inventory](inventories/acpi-devices.md) — first-pass DSDT/SSDT Device() index, source mapping, and coverage gaps; includes the recovered xh_adlLP table.
 - [ACPI methods and OperationRegions](inventories/acpi-methods-and-regions.md) — first-pass method, region, and Field declaration counts and interface index.
 - [Machine-readable DSDT device index](data/acpi-devices-dsdt.jsonl) — 400 full-path device declaration records with direct-property metadata.
-- [Machine-readable SSDT device index](data/acpi-devices-ssdts.jsonl) — 157 full-path declaration records from the 12 available SSDT disassemblies; xh_adlLP source remains missing.
+- [Machine-readable SSDT device index](data/acpi-devices-ssdts.jsonl) — 157 full-path declaration records from the 12 initially indexed SSDT disassemblies; the recovered xh_adlLP Device declaration is pending export refresh.
 - [Machine-readable ACPI method index](data/acpi-methods.jsonl) — 4,245 source-derived method declaration paths/signatures.
 - [Machine-readable OperationRegion index](data/acpi-operation-regions.jsonl) — 456 source-derived region paths, address spaces, and offset/length expressions.
 - [Machine-readable Field block index](data/acpi-field-blocks.jsonl) — 490 `Field()` and one `IndexField()` block headers; individual FieldUnits remain pending.
 - [Windows PnP / ACPI location crosswalk](inventories/windows-pnp-acpi-crosswalk.md) — normalized Windows PnP snapshot, five PNP0C14 endpoints, ASUS2018, and ASUP1301 I2C-HID tree.
 - [Windows ACPI devnode to AML declaration reconciliation](inventories/windows-pnp-acpi-declaration-reconciliation.md)
-- [Windows ACPI properties and dynamic-state audit](inventories/windows-acpi-properties-dynamic-state-audit.md) — focused _HID/_STA/_CRS/_PSR/_LID analysis for AC0, LID, EC0, and TPM; includes static TPM branch evaluation and evidence boundaries. — reconciliation of all 59 Windows ACPI devnodes against Device() and ThermalZone() declarations, including ACPI NameSeg padding normalization and explicit evidence boundaries.
+- [SSDT11 xh_adlLP analysis](inventories/ssdt-xh_adlLP-analysis.md) — recovered disassembly, USB port/HS10 Bluetooth reset AML, declaration counts, and bounded negative TPM-global search.\n- [Windows ACPI properties and dynamic-state audit](inventories/windows-acpi-properties-dynamic-state-audit.md) — focused _HID/_STA/_CRS/_PSR/_LID analysis for AC0, LID, EC0, and TPM; includes static TPM branch evaluation and evidence boundaries. — reconciliation of all 59 Windows ACPI devnodes against Device() and ThermalZone() declarations, including ACPI NameSeg padding normalization and explicit evidence boundaries.
 - [Machine-readable Windows PnP ACPI crosswalk](data/windows-pnp-acpi-location-crosswalk.jsonl) — 90 Windows PnP records with ACPI location paths.
 - [Machine-readable Windows-to-AML reconciliation](data/windows-pnp-acpi-declaration-reconciliation.jsonl) — 59 ACPI devnodes with terminal-name candidates, source provenance, and normalized ACPI NameSeg matches.
 

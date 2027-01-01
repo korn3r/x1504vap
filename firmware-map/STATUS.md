@@ -56,6 +56,19 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **Still open:** trace writers of TPM selection globals across all AML tables; trace EC0.RPIN and ACAP to their FieldUnits and backing regions; obtain Windows runtime evidence for method invocation and evaluated values. The audit covers four objects only; the full 59-node property/condition audit remains in progress.
 
+### 2.5 TPM firmware-versus-active state and EC method traces
+
+The focused four-device audit has been expanded and corrected in [windows-acpi-properties-dynamic-state-audit.md](inventories/windows-acpi-properties-dynamic-state-audit.md).
+
+- **EC-backed AC adapter:** `ACAP()` returns `ECW1.EPWS & 1`. `EPWS` is an 8-bit SystemMemory FieldUnit at `0xFE0D0381) (region base `0xFE0D0380`, offset `0x01`). AC0._PSR invokes ACAP twice: first result assigned to ACFG, second returned.
+- **EC-backed lid:** `LID._LID` calls `EC0.RPIN(1,1)`. The AML encodes selector `0x11`, sends command `0x87), and returns ECW2 field `EDA1` at `0xFE0D0740) on completion; timeout/acquire failure returns Ones. The physical pin represented by selector `0x11) is not yet identified.
+- **TPM source distinction:** the raw firmware-FV DSDT and active Linux DSDT have materially different TPM initializers. Firmware-FV values include `TTDP=0`, `TPMF=0), `DTP1=0), `TTPF=1), `FTPM=0xFFFFFFFF), `TMRQ=0xFFFFFFFF`; the active-Linux side has `TTDP=1), `TPMF=1), `DTP1=1), `TTPF=0), `FTPM=0xFED40040), `TMRQ=0). See [firmware-vs-active comparison](../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md).
+- Static branch evaluation: firmware-FV defaults select HID `0x310CD041), TPM 1.2 string, and `_STA=0); active-Linux values select `MSFT0101`, TPM 2.0 string, and `_STA=0x0F). These are not runtime method traces.
+- **Windows constraint:** the Windows PnP snapshot has a present `ACPI\\MSFT0101` TPM devnode bound to Microsoft `TPM` service. This requires `TCMF=0), `TTDP!=0) at _HID evaluation and is consistent with the active-Linux-side state, not the unmodified firmware-FV initializers. The pre-enumeration fixup/initialization stage is unknown.
+- The 12 available SSDT ASL sources were searched for the TPM selection globals; no references were found. One 3,573-byte SSDT source (`xh_adlLP`) remains undisassembled, so the cross-table search is not complete.
+
+**Evidence boundary:** Windows PnP is the normative behavioral reference. Linux's active table is a useful separate table-state observation, not a normative specification. The raw firmware-FV DSDT static defaults must not be presented as the final Windows namespace state.
+
 ### 2.5 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |

@@ -685,7 +685,7 @@ These 10 records across eight objects have independently traced PEI Services rec
 | Recovery | `0xC58` | PEI Services pointer cached at global `0x1640` from ESI; same table is called at `+0x28` (GetBootMode). |
 | IntelGraphicsPeim | `0x4302` | PEI Services pointer cached at global `0x1B7F8`; same table is called at `+0x20` (LocatePpi) and `+0x18` (InstallPpi). |
 | TcgPeiplatform | `0x3B1` | ESI is the PEI Services receiver; same table is used for a five-argument `+0x20` LocatePpi call. |
-| AsusModuleToIntPeiWrapper copies | `0xFFC F D05C` / `0xFF9A F05C` | EDI is the PEI Services receiver; same table is used for `+0x20` LocatePpi. (Addresses without spaces: `0xFFCFD05C`, `0xFF9AF05C`.) |
+| AsusModuleToIntPeiWrapper copies | `0xFFCFD05C` / `0xFF9AF05C` | EDI is the PEI Services receiver; same table is used for `+0x20` LocatePpi. |
 | CmosPei primary | `0xFF9A49CA`, `0xFF9A4C47` | PEI Services receiver in ESI; allocation calls use the three-argument AllocatePool shape. |
 | CmosPei backup | `0xFFCF29CA`, `0xFFCF2C47` | Backup copy of the same PEI Services paths; `0xFFCF2C47` requests `0xDC` bytes. |
 | FsRecovery | `0xB1E` | EDI is the PEI Services receiver; adjacent `+0x48` call has the four-argument AllocatePages shape, while `+0x4C` has the three-argument AllocatePool shape and requests `0x14` bytes. |

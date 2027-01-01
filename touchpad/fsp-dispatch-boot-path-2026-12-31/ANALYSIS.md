@@ -5079,3 +5079,43 @@ This is not yet a complete rejection proof for the MemoryDiscovered callback: ot
 **Withdrawn:** the prior statement that FSP-M DWORD5 values `0x0200`/`0x0280` themselves pass the callback's `&0x083E` / `&0x0200` tests. Those masks apply to `[ESP+0x48]`, not the copied ROML record. DWORD5 is only directly tested for bit `0x80` at `0xFFFC D793` in the shown loop.
 
 **Current evidence boundary:** the initial ROML loop still conclusively rejects FSP-M records because their DWORD5 lacks bit `0x02`. For the MemoryDiscovered callback, one branch is conclusively unavailable to FSP-M because DWORD4 is 1, but the other branches remain unresolved pending identification of the separate context value and the common FV validation path. Do not claim callback-level acceptance or rejection yet.
+
+
+## Final correction: callback +0x48 load is ROML DWORD5, not an external context (2027-01-01)
+
+The previous stack correction was itself wrong. The error was failing to account for the three arguments still on the stack at the instant of the load at `0xFFFC D6CB`.
+
+Exact stack arithmetic at callback `0xFFFC D690`:
+
+1. After the prologue, let `S` be ESP after saving ESI/EDI. At `0xFFFC D6BE`, the callback pushes copy length `0x28`, then computes destination `[ESP+0x1C]` = `S+0x18`, then pushes source ESI and destination and calls the copy helper.
+2. On return from the helper, the three arguments are still on the stack: ESP = `S-0x0C`.
+3. Therefore `[ESP+0x48]` at `0xFFFC D6CB` = `[S+0x3C]` = destination + `0x24`, i.e. the copied ROML record's final DWORD, DWORD5.
+4. The following `add esp,0x0C` restores ESP to `S`. Thereafter `[ESP+0x38]` at `0xFFFC D75A` = destination + `0x20`, i.e. ROML DWORD4; `[ESP+0x28]` at `0xFFFC D761` = destination + `0x10`, i.e. ROML DWORD0 / mapped base.
+
+The output pointer passed to GetBootMode at `0xFFFC D699–D6A6` is also stack-relative: the LEA is evaluated before saving ESI/EDI, so after those pushes the output lands at `[S+0x0C]`. Thus the comparison `[ESP+0x0C] == 0x11` at `0xFFFC D6D6` is BootMode, not a record field.
+
+### Exact FSP-M result in MemoryDiscovered callback
+
+FSP-M source ROML records:
+- record 6: DWORD4=1, DWORD5=`0x0200`;
+- record 21: DWORD4=1, DWORD5=`0x0200`, or `0x0280` in FvBb1Pei's fallback path.
+
+For both `0x0200` and `0x0280`:
+- bit `0x20` is clear, so the AllocatePages/copy branch at `0xFFFC D6D2–D735` is not taken;
+- bit `0x04` is clear and bit `0x02` is clear, so control reaches the predicate at `0xFFFC D74C`;
+- `DWORD5 & 0x083E == 0` is true;
+- `DWORD5 & 0x0200 != 0` is true;
+- but ROML DWORD4 at `[ESP+0x38]` is 1, so the required zero comparison at `0xFFFC D75A–D75F` fails.
+
+Consequently, neither FSP-M record reaches the mapped-base `_FVH` check at `0xFFFC D761–D76C`, the exclusion-list checks at `0xFFFC D76E–D786`, or the common FV processing path from this callback. This is a static control-flow exclusion for both primary record 6 and backup record 21 under the documented attribute values.
+
+### Withdrawn statements
+
+Withdraw the immediately preceding note claiming `[ESP+0x48]` is outside the copied record and is a separate context value. Also withdraw the resulting claim that the callback's `&0x083E` / `&0x0200` masks do not apply to DWORD5. They do apply to ROML DWORD5. The earlier conclusion that FSP-M fails the DWORD4-zero predicate was correct, but the prior explanation of the mask input was not.
+
+### Current dispatch conclusion
+
+- **Confirmed (static):** FSP-M fails the initial ROML loop because DWORD5 lacks bit `0x02`.
+- **Confirmed (static):** FSP-M also fails the MemoryDiscovered callback's non-AllocatePages path because DWORD4=1, although its DWORD5 passes the two preceding masks.
+- **Confirmed (static):** neither route in this RomLayoutPei implementation is shown publishing FSP-M via its FV-info processing path.
+- **Still unknown:** the actual early mechanism that makes the FSP-M image available to the platform PEI environment and the indirect caller of `FspMemoryInit`. The MemoryDiscovered notification is post-memory and cannot explain the initial PreMem launch.

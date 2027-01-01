@@ -7,7 +7,7 @@
 
 This page begins the companion inventory of ACPI methods, OperationRegions, and Field declarations. It covers the firmware DSDT baseline and the currently documented SSDT set. It does not treat method presence as proof of invocation or a field name as proof of semantics.
 
-Use `ACPI_DUMP/dsdt.dsl.orig` as the DSDT baseline (OEM revision `0x01072009`, length 704,976 bytes, Git blob `64dc444e9269b015571ddc1f6d0e8e8e96f6162a`). Runtime table membership and SSDT numbering are documented in [ACPI tables](../../ACPI_MAP/docs/01-acpi-tables.md). The local `ssdtN.dsl` files must be mapped by OEM Table ID, not filename. The `xh_adlLP` source is missing: `ssdt13.dat` exists (3,573 bytes), but `ssdt13.dsl` is empty.
+Use `ACPI_DUMP/dsdt.dsl.orig` as the DSDT baseline (OEM revision `0x01072009`, length 704,976 bytes, Git blob `64dc444e9269b015571ddc1f6d0e8e8e96f6162a`). Runtime table membership and SSDT numbering are documented in [ACPI tables](../../ACPI_MAP/docs/01-acpi-tables.md). The local `ssdtN.dsl` files must be mapped by OEM Table ID, not filename. The `xh_adlLP` binary (`ssdt13.dat`, 3,573 bytes) has now been disassembled; see [SSDT11 xh_adlLP analysis](ssdt-xh_adlLP-analysis.md).
 
 ## 2. DSDT declaration counts
 
@@ -19,7 +19,7 @@ Use `ACPI_DUMP/dsdt.dsl.orig` as the DSDT baseline (OEM revision `0x01072009`, l
 
 These are source-text counts, not counts of unique loaded namespace objects, calls, or runtime operations.
 
-The 12 available runtime SSDT disassemblies add 1,022 Method declarations, 24 OperationRegion declarations, and 20 `Field()` blocks. The DSDT also contains one `IndexField()` block. Across the firmware DSDT plus those 12 SSDT sources, the current source-derived totals are **4,245 Method declarations, 456 OperationRegion declarations, 490 `Field()` blocks, and one `IndexField()` block** (491 field-related blocks total). Runtime SSDT11 (`xh_adlLP`) is excluded because its 3,573-byte binary exists but its repository `.dsl` source is empty; the true totals may therefore be higher.
+The 13 available runtime SSDT disassemblies add 1,069 Method declarations, 24 OperationRegion declarations, and 20 `Field()` blocks. The DSDT also contains one `IndexField()` block. Across the firmware DSDT plus all 13 SSDT sources, the current source-derived totals are **4,292 Method declarations, 456 OperationRegion declarations, 490 `Field()` blocks, and one `IndexField()` block** (491 field-related blocks total). The recovered `xh_adlLP` table contributes 47 Methods, one Device, and two PowerResources, but no OperationRegions or Fields. The existing machine-readable method/region/Field exports have not yet been regenerated for its 47 methods and remain a 12-SSDT export.
 
 ## 3. Standard ACPI method families
 
@@ -78,7 +78,7 @@ Across the DSDT and 12 available SSDT sources, the 456 OperationRegion declarati
 | `SystemCMOS` | 1 |
 | **Total** | **456** |
 
-No `EmbeddedControl` OperationRegion declaration was found in the inspected DSDT plus 12 available SSDT sources. This is a bounded source-search result; the missing `xh_adlLP` ASL and other firmware table variants remain outside that negative result.
+No `EmbeddedControl` OperationRegion declaration was found in the inspected DSDT plus all 13 available SSDT sources. The recovered `xh_adlLP` table contains no OperationRegion declarations. This remains bounded to the inspected table set; alternative firmware table variants and dynamically loaded AML remain outside it.
 
 There are 118 distinct first-argument strings: 101 simple local NameSegs and 17 fully qualified path references. The following is the deduplicated local NameSeg index; fully qualified paths are tracked separately in the source scan:
 
@@ -112,7 +112,7 @@ This list is a NameSeg index, not a fully resolved region map. The next pass mus
 - Full namespace paths for all 432 OperationRegion occurrences and 470 Field blocks are not yet indexed.
 - Individual FieldUnit names, bit offsets, widths, access attributes, and lock/update rules remain to be extracted.
 - Method definitions have not yet been connected to all callers or OS-facing entry points.
-- The xh_adlLP SSDT source is not disassembled.
+- The xh_adlLP SSDT is now disassembled; its 47 Method declarations have not yet been added to the machine-readable method index.
 - Dynamically loaded CPU AML fragments are only partially covered.
 - Alternative firmware ACPI tables and board/SKU-specific variants remain in scope.
 - Windows runtime enumeration and method invocation evidence has not yet been correlated for every interface.
@@ -126,7 +126,7 @@ The path/signature indexes are exported separately:
 - [`data/acpi-operation-regions.jsonl`](../data/acpi-operation-regions.jsonl) — 456 OperationRegion declaration records with full source-derived path, address space, offset expression, length expression, source file, and line.
 - [`data/acpi-field-blocks.jsonl`](../data/acpi-field-blocks.jsonl) — 490 `Field()` plus one `IndexField()` block-header records with region references, access/lock/update arguments, source scope, and line.
 
-All three exports cover the DSDT baseline plus the 12 available SSDT disassemblies. They preserve declaration occurrences rather than deduplicating repeated definitions. Conditional branch predicates are not yet represented. Individual FieldUnit names, bit offsets, widths, and consumers remain to be extracted.
+The exports currently cover the DSDT baseline plus the 12 SSDT sources available when they were generated; they do not yet include the recovered xh_adlLP table's 47 Methods. They preserve declaration occurrences rather than deduplicating repeated definitions. Conditional branch predicates are not yet represented. Individual FieldUnit names, bit offsets, widths, and consumers remain to be extracted.
 
 ## 9. Next steps
 

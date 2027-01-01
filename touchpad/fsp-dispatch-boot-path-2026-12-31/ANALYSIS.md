@@ -5209,3 +5209,45 @@ Intel FSP EAS v2.3 Table 1 and the EDK2 FSP header definition confirm the releva
 This distinction is important: the pending FSP-T header decode at `0x30` is specifically for `TempRamInit`; the later FSP-M API entry offset is at `0x3C`, not `0x30`. These offsets are relative to the FSP component base as defined by the FSP header/boot flow. The raw FSP-T header payloads are present in `FW_DUMP/objdump-archive/audit-other/raw-section-inventory.jsonl` by path and hash, but the raw 152-byte bodies themselves are not currently present as a fetchable GitHub file in the repository. No field value is inferred from the hash or inventory metadata.
 
 Reference: Intel FSP EAS v2.3, Table 1 (`FSP_INFO_HEADER`), and EDK2 `FspHeaderFile.h`.
+
+
+## FSP-T TempRamInit API entry decoded and matched to code (2027-01-01)
+
+The user supplied local decoding of both 152-byte FSP_INFO_HEADER raw sections. Both hashes match the archive inventory.
+
+| Field | Primary | Backup |
+|---|---:|---:|
+| FSP_INFO_HEADER SHA-256 | `62bad084a45a4983bf8566c521d95c9e4479aff235ba4f4177744ea56846f2c0` | `e47b3314b31397829765a6dd6ce5e168e47357689c837c733d2175a42a29bb24` |
+| Signature | `FSPH` | `FSPH` |
+| HeaderLength | `0x58` | `0x58` |
+| ImageBase | `0xFFC80000` | `0xFF932000` |
+| TempRamInitEntryOffset (`+0x30`) | `0x46D` | `0x46D` |
+| NotifyPhaseEntryOffset (`+0x38`) | `0` | `0` |
+| FspMemoryInitEntryOffset (`+0x3C`) | `0` | `0` |
+| Calculated TempRamInit API VA | `0xFFC8046D` | `0xFF93246D` |
+
+### Entry-byte verification against both TE disassemblies
+
+Primary TE object:
+- TE image SHA-256: `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm`.
+- At calculated API VA `0xFFC8046D`: `EB 09`, `jmp 0xFFC80478`.
+
+Backup TE object:
+- TE image SHA-256: `80d1d2f3eae408a026103f3496f7dca90e96e8dcd32556d743855814356fe459`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/80d1d2f3eae408a026103f3496f7dca90e96e8dcd32556d743855814356fe459/disassembly.asm`.
+- At calculated API VA `0xFF93246D`: `EB 09`, `jmp 0xFF932478`.
+
+The primary and backup therefore expose the same TempRamInit API offset and matching two-byte entry trampoline, with the expected FV relocation delta (`0x34E000`). The trampoline target begins the API implementation sequence: `finit`, `fldcw [ImageBase+0x470]`, CPUID feature check, CR4 setup, then register-state staging and a jump into the common implementation. The full routine is obfuscated/hand-structured with MMX/XMM state and non-linear jumps; this short entry match alone does not decode its full ABI or prove which copy was invoked at runtime.
+
+### Distinction from the TE AddressOfEntryPoint
+
+The TE metadata remains:
+- Primary TE ImageBase `0xFFC7FFD0`, AddressOfEntryPoint RVA `0x644`, VA `0xFFC80614`.
+- Backup TE ImageBase `0xFF931FD0`, AddressOfEntryPoint RVA `0x644`, VA `0xFF932614`.
+
+At the primary TE entry VA `0xFFC80614`, the bytes are `EB FE` (`jmp $`). This is not the FSP TempRamInit API entry. The API address comes from the FSP_INFO_HEADER's `TempRamInitEntryOffset` and is `ImageBase + 0x46D`, i.e. `0xFFC8046D` / `0xFF93246D`.
+
+**Confirmed (static):** both raw FSP-T headers specify TempRamInit offset `0x46D`; both calculated addresses land on matching `EB 09` entry trampolines in the corresponding TE images.
+
+**Unknown:** which FSP-T copy VTF selected on the observed boot, whether the API was actually called on that boot, and the complete call-site argument setup/return handling. The earlier ECX/EDX return-range correlation remains separate supporting context, not a substitute for this call-site proof.

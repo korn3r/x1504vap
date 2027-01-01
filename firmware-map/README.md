@@ -105,3 +105,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [WMI0 _WDG and AML dispatch audit — batch 1](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md) — 22 _WDG records, WQ/WS storage banks, WM05→WMIG→WGLN dispatch and EC/SMI paths.
 
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — runtime PMIM value, extended CMOS selector gaps, NvramPei/PegaPeim behavior, and remaining RAMB ownership questions.
+
+- [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — now includes the confirmed PegaBsDxe 9-page EfiACPIMemoryNVS allocator and PMIM field writer; RAMB/D0–D3 initializer remains open.

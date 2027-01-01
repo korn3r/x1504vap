@@ -4613,3 +4613,61 @@ The current evidence therefore supports this narrower conclusion:
 ### 6. Next target
 
 Do not continue treating ROML FV_INFO publication as the only possible FSP-M bootstrap. Search the PEI call graph for a direct FSP-M API entry using PcdFspmBaseAddress (0xFF7E2000) and resolve the FSP_INFO_HEADER entry offsets / UPD pointer. In parallel, finish the MemoryDiscovered callback's candidate pointer translation and its two exclusion lookups. Keep the primary base 0xFFB30000 and backup base 0xFF7E2000 distinct throughout.
+
+
+## FSP-M advertises Dispatch Mode support, but the observed VTF handoff does not select the documented Dispatch Mode PEI Core (2027-01-01)
+
+A standards cross-check changes the interpretation of the header bit and narrows the boot-mode question.
+
+### 1. Header capability is confirmed for both copies
+
+The complete 0x30-byte primary and backup FSP_INFO_HEADER dumps already recorded above show:
+- SpecVersion at +0x0A = 0x24 (FSP EAS v2.4);
+- HeaderRevision at +0x0B = 6;
+- ImageAttribute at +0x20 = 0x0003.
+
+Intel FSP EAS v2.4 defines ImageAttribute bit 1 as Dispatch Mode Support and states that the bit is valid when HeaderRevision >= 4. Both copies therefore advertise Dispatch Mode support. This is a capability declaration, not proof the platform selects that flow.
+
+### 2. Documented Dispatch Mode SEC handoff requirement
+
+FSP EAS v2.4 Dispatch Mode boot flow requires SEC to:
+- locate FSP-M;
+- add an EFI_PEI_CORE_FV_LOCATION_PPI instance to the PPI list passed to PEI Core;
+- call the PEI Core entrypoint inside FSP-M.
+
+The FSP-M PEI Core then dispatches the bootloader-provided BFV PEIMs. A bootloader PEIM later installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI instances for the FSP-M FVs. The PEI Core encounters the second PEI Core image in FSP-M and skips it as a non-PEIM, then dispatches the FSP-M PEIMs.
+
+References:
+- Intel FSP EAS v2.4 Errata A, Dispatch Mode boot flow, PDF pages 43–47.
+- Intel FSP EAS v2.4 Errata A, ImageAttribute field, PDF page 21.
+
+### 3. This VTF's constructed PPI list does not contain the required FV-location PPI
+
+The VTF path already reconstructed in this report:
+- calls FSP-T TempRamInit;
+- constructs a three-entry PPI descriptor list in CAR at 0xFEF3FFC0 from the static template at 0xFFFFE118;
+- terminates the list at descriptor 2;
+- contains no descriptor GUID 52888EAE-5B10-47D0-A87F-B822ABA0CAF4 (EFI_PEI_CORE_FV_LOCATION_PPI);
+- takes the BFV/BB1 fallback path and enters the BB1 PEI Core at 0xFFFC05D1.
+
+Therefore this specific VTF-to-PEI handoff does not select the documented FSP-M PEI Core entrypoint required by the standard Dispatch Mode flow. The FSP-M Dispatch Mode capability bit alone cannot override that observed handoff.
+
+### 4. Updated interpretation
+
+**Confirmed:**
+- Both FSP-M headers advertise Dispatch Mode support (ImageAttribute=0x0003, HeaderRevision=6, SpecVersion=0x24).
+- The analyzed VTF PPI list contains no EFI_PEI_CORE_FV_LOCATION_PPI and follows the BB1/BFV PEI Core path.
+- FSP EAS v2.4's documented Dispatch Mode handoff is not represented by this VTF descriptor list.
+
+**Not established:**
+- Whether another SEC/boot path exists and is selected under a platform condition not covered by this VTF path.
+- Whether firmware intentionally uses FSP API mode despite Dispatch Mode capability, or uses a non-standard/custom dispatch arrangement.
+- The FSP-M API caller and its UPD argument, if API mode is used.
+
+### 5. Next discriminating data
+
+The tracked FSP-M raw header artifacts are 0x98 bytes, but the complete user-supplied byte dumps currently recorded in this report cover only the first 0x30 bytes. The FSP_INFO_HEADER API entry offsets occur later in the header. To resolve the API-mode candidate without guessing, capture the complete 0x98 bytes (or at least through +0x60) from both primary and backup raw headers, preserving their known SHA-256 values:
+- primary: f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2;
+- backup: 1b8feebd39c1fada24652a6ee0813d95bfca7b84a4b4bdad3b095e78ec50d719.
+
+Then decode the FspMemoryInitEntryOffset and compare its absolute target with the disassembled PEI/FV code and candidate caller paths. Do not equate Dispatch Mode support with actual Dispatch Mode execution.

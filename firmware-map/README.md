@@ -29,6 +29,7 @@ This is a research index, not a claim that the firmware has already been complet
 - [Machine-readable SSDT device index](data/acpi-devices-ssdts.jsonl) — 157 full-path declaration records from the 12 available SSDT disassemblies; xh_adlLP source remains missing.
 - [Machine-readable ACPI method index](data/acpi-methods.jsonl) — 4,245 source-derived method declaration paths/signatures.
 - [Machine-readable OperationRegion index](data/acpi-operation-regions.jsonl) — 456 source-derived region paths, address spaces, and offset/length expressions.
+- [Machine-readable Field block index](data/acpi-field-blocks.jsonl) — 490 `Field()` and one `IndexField()` block headers; individual FieldUnits remain pending.
 
 ## Existing source documentation
 

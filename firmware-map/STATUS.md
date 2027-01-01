@@ -34,13 +34,13 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **Confirmed Windows ACPI endpoints:** five distinct `PNP0C14` instances map to `WMI0`, `UAT2`, `ATKD`, `WFDE`, and `WFTE`. All five bind to Microsoft's generic `WmiAcpi` service via `wmiacpi.inf` version `10.0.19041.1`. This PnP binding does not identify or replace the separate ASUS WMI kernel driver.
 
-**Confirmed installed ASUS interface:** `ACPI\ASUS2018` maps to `\\_SB.ASUP` and uses `oem131.inf` version `3.1.75.0` in this snapshot. The previously inspected 3.1.73.0 INF package is a separate package observation.
+**Confirmed installed ASUS interface:** `ACPI\ASUS2018` maps to `\_SB.ASUP` and uses `oem131.inf` version `3.1.75.0` in this snapshot. The previously inspected 3.1.73.0 INF package is a separate package observation.
 
-**Confirmed Windows touchpad chain:** PCI I2C controller `8086:51E9` (`iaLPSS2_I2C_ADL`) → ACPI `ASUP1301` at `\\_SB.PC00.I2C1.TPD0` (`hidi2c.inf`) → four HID child collections, including the `COL02` touchpad collection. This is separate from the ATKD WMI management endpoint.
+**Confirmed Windows touchpad chain:** PCI I2C controller `8086:51E9` (`iaLPSS2_I2C_ADL`) → ACPI `ASUP1301` at `\_SB.PC00.I2C1.TPD0` (`hidi2c.inf`) → four HID child collections, including the `COL02` touchpad collection. This is separate from the ATKD WMI management endpoint.
 
 **Boundary:** this is one Windows runtime enumeration, not a census of every firmware interface. Non-enumerated, disabled, conditional, optional, and alternative-SKU declarations remain in scope. Windows is the normative runtime reference; Linux observations are secondary and must not define expected behavior.
 
-### 2.3 Representative ACPI objects already mapped
+### 2.4 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |
 |---|---|---|
@@ -57,7 +57,7 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 This is a representative set, not a complete ACPI device inventory. The complete table must be generated from all relevant loaded tables and reconciled with runtime namespace and bus enumeration.
 
-### 2.3 PCI and MMIO
+### 2.5 PCI and MMIO
 
 **Documented:** the consolidated hardware map records main PCI functions, selected ACPI companions, drivers, and VMD topology.
 
@@ -65,7 +65,7 @@ This is a representative set, not a complete ACPI device inventory. The complete
 
 **Confirmed ACPI resource correlation:** DSDT PRRE._CRS uses SBRG=0xFD000000 and a 0x00690000-byte region, ending at 0xFD68FFFF, matching the Linux /proc/iomem reservation fd000000-fd68ffff : PNP0C02:02. This establishes an ACPI-reserved sideband window, not the current P2SB PCI BAR0 value or enumeration state.
 
-### 2.4 GPIO and touchpad event path
+### 2.6 GPIO and touchpad event path
 
 **Confirmed static mapping:** TPD0 uses GPIO 322; Intel pinctrl maps it to pad 228 in GPP_E. The INTC1055 match uses tgllp_soc_data; the four community windows map to ACPI CML0/CML1/CML4/CML5 resources.
 

@@ -185,3 +185,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 3. Finish the Windows driver/package/interface inventory, preserving existing ASUS WMI work.
 4. Create the first provider/consumer cross-reference.
 5. Resume feature-specific state-machine work, beginning with the Windows ASUS WMI touchpad control path.
+
+- [x] Five Windows PNP0C14 endpoint audit: inventories/windows-pnp0c14-wmi-endpoint-audit.md covers WMI0, UAT2, ATKD, WFDE, and WFTE, preserving provider/GUID boundaries and the ATK vs ATK_0 discrepancy. WMI0 method map and Windows caller tracing remain open.

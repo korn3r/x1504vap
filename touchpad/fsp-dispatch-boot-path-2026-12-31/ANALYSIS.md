@@ -5332,3 +5332,18 @@ The three pointed-to records at `0xFFFFE248`, `0xFFFFE328`, and `0xFFFFE408` all
 **Confirmed (static):** the three VTF stack records are not arbitrary alternatives: they encode direct-primary, validated-backup, and remap-requested-but-backup-invalid/fallback-primary paths, with a corresponding ADLUPD_T pointer for each. The final EDI comparison uses the FSP_INFO_HEADER address, not the FV base itself.
 
 **Unknown:** runtime PCI bit `0x10`, whether the backup FV candidate passes `_FVH`, and therefore which of the three branches/UPD structures was selected on a particular boot. No runtime branch value is inferred from the static disassembly.
+
+
+## Post-boot PCI configuration observation (2027-01-01)
+
+User-provided Linux read-only output for BDF `00:1f.5`:
+
+- `lspci -s 00:1f.5 -nn`: Intel Corporation Alder Lake-P PCH SPI Controller, PCI ID `8086:51a4`, revision `01`.
+- Three reads of PCI config DWORD offset `0xDC` via `setpci -s 00:1f.5 DC.L` returned the same value: `0x100008AA`.
+- `0x100008AA & 0x10 = 0`: the VTF-tested bit is clear in all three post-boot samples.
+
+**Observed (post-boot only):** the SPI controller config DWORD at `00:1f.5:0xDC` was stable across three reads and had bit `0x10` clear.
+
+**Conditional interpretation:** if the register value at VTF execution matched this post-boot value, the static VTF logic would take the direct-primary branch: primary FSP-T FV base `0xFFC80000`, TempRamInit API `0xFFC8046D`, stack record `0xFFFFB038`, and `ADLUPD_T` pointer `0xFFFFE248`. This is a conditional mapping, not proof of the boot-time branch.
+
+**Unknown:** whether the register retained the same value from VTF execution through Linux boot; the semantic meaning of bit `0x10` is not established by the device name or this observation. Do not label the bit as an SPI mode/strap or infer a firmware policy without additional evidence.

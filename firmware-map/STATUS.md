@@ -46,7 +46,17 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **Name encoding note:** ACPI NameSegs are four bytes; ASL spellings shorter than four characters are underscore-padded in the encoded name and Windows location path (for example, AML `EC0` corresponds to Windows `EC0_`). The earlier literal comparison missed four such matches. The thermal-zone matches are AML ThermalZone() objects, not Device() objects. Conditional runtime availability remains unassessed.
 
-### 2.4 Representative ACPI objects already mapped
+### 2.4 Focused dynamic-property audit
+
+**Completed for four newly reconciled Windows ACPI devnodes:** AC0, LID, EC0, and TPM. The report [windows-acpi-properties-dynamic-state-audit.md](inventories/windows-acpi-properties-dynamic-state-audit.md) records source lines and behavior for _HID, _STA, _CRS, _PSR, _LID, EC _GPE, and relevant OperationRegions. Key distinctions:
+- AC0 has static HID ACPI0003 and unconditional _STA=0x0F; _PSR delegates to EC0.ACAP().
+- LID has static HID PNP0C0D; _LID reads EC0.RPIN(1,1), updates GFX0.CLID, and EC query _Q81 sends Notify(LID,0x80).
+- EC0 has HID PNP0C09, _CRS SystemIO ranges 0x62/0x66, and _GPE=0x6E. Additional ECW/PHM/ECWB/ECBD regions in its scope use SystemMemory, not EmbeddedControl address space.
+- TPM has dynamic _HID, _STA, and _CRS. Evaluating only DSDT static initializers (TCMF=0, TTDP=1, TPMF=1, AMDT=0, DTP1=1) predicts HID 0x310CD041, _STR “TPM 2.0 Device”, _STA=0x0F, and _CRS SystemMemory 0xFED40000/0x5000. These are static-branch inferences, not Windows runtime readings.
+
+**Still open:** trace writers of TPM selection globals across all AML tables; trace EC0.RPIN and ACAP to their FieldUnits and backing regions; obtain Windows runtime evidence for method invocation and evaluated values. The audit covers four objects only; the full 59-node property/condition audit remains in progress.
+
+### 2.5 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |
 |---|---|---|

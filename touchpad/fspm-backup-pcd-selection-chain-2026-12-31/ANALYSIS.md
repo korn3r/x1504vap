@@ -286,3 +286,23 @@ No direct FSP-M `FspMemoryInit`/API entry call or reference to `PcdFspmUpdDataAd
 - **Unknown:** the actual caller of the FSP-M API, runtime `FSPM_UPD` pointer, and runtime `NvsBufferPtr`.
 
 The next search should focus on the PEI Core's FSP FV loading/dispatch path and any platform PEIM that locates or consumes this measurement-exclusion PPI. Do not treat FspmWrapperPeim itself as the FSP-M entry caller.
+
+
+## 11. FspInitPreMem's 49ED PPI is FSP-S FV_INFO, not FSP-M FV_INFO (2027-01-01)
+
+The FSP-M FspInitPreMem image (SHA-256 ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830) contains an EFI_PEI_FIRMWARE_VOLUME_INFO_PPI publisher at 0xFFBD6F0B / 0xFFBD7503.
+
+The publisher scans FV headers in the ImageBase/ImageSize range selected from the FSP global-data/header context. It requires the FV extension-header FvNameGuid at FVBase+ExtHeaderOffset to equal 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17, the FSP-S FV identity. The builder at 0xFFBD74AC creates a 0x20-byte interface:
+- FvFormat = 8C8CE578-8A3D-4F1C-9935-896185C32DD3 (FFS2);
+- FvInfo = matched FV base;
+- FvInfoSize = FV header FvLength ([FVBase+0x20]).
+
+Descriptor GUID pointer 0xFFBDC608 decodes to 49EDB1C1-BF21-4761-BB12-EB0031AABB39 (EFI_PEI_FIRMWARE_VOLUME_INFO_PPI_GUID).
+
+This is an FSP-S FV publication from code located in FSP-M. It is downstream of FSP-M dispatch and cannot be the bootstrap that first exposes FV_FSP_M to the BB1 PEI Core.
+
+The FV_BB FspmWrapperPeim publishes the distinct 6E056FF9-C695-4364-9E2C-6126F5CEEAAE measurement-exclusion PPI; it is not FV_INFO and it is not an FSP-M API caller.
+
+The BB1 FvBb1Pei image creates a type-4 GUID Extension HOB under 00781CA1-5DE3-405F-ABB8-379C3C076984 containing ROML metadata and writes PcdFspmBaseAddress; no InstallPpi service call was identified in its disassembly. The ROML HOB is not itself an FV_INFO PPI.
+
+Updated unknown: how FV_BB and FV_FSP_M are first exposed to the BB1 PEI Core, whether the BB1 Core dispatches FSP-M PEIMs, and which component invokes FspMemoryInit/FSPM_UPD. See the FSP dispatch boot-path report.

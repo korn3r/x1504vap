@@ -4200,3 +4200,80 @@ The static presence of a descriptor-search path and GUID constant does not prove
 The next step is to recover the producer/population path for the SEC PPI descriptor list and the value stored in the `EFI_PEI_CORE_FV_LOCATION_PPI.PeiCoreFVLocation` interface (field offset +0; spelling in the PI structure is `PeiCoreFVLocation`). In parallel, map the fallback field to the exact `EFI_SEC_PEI_HAND_OFF` member. Once the selected FV is known, the actual PEI Core entrypoint can be resolved without guessing from the archive's list of candidate images.
 
 Only after that should the FSP-M `FSPM_UPD` argument be traced to its caller. The current evidence still does not identify a runtime `NvsBufferPtr` value.
+
+## SEC-to-PEI Core call signature and SEC handoff reconstruction (2027-01-01)
+
+A register/stack data-flow pass across Volume Top 0xFFFFB0B8, 0xFFFFBB74, 0xFFFFBA1C, and 0xFFFFBC40 connects the standard FV-location PPI scan to the PEI Foundation entry-point ABI.
+
+### 1. Call at 0xFFFFBD78
+
+At 0xFFFFBC40, the routine obtains an image entrypoint from 0xFFFFBFBB. If non-NULL, it pushes EDI (prepared PPI descriptor-list pointer), then EBX (handoff/context pointer), and calls the resolved function at 0xFFFFBD78.
+
+On IA32 EFIAPI stack order the callee receives first argument EBX (SecCoreData) and second argument EDI (PpiList). This exactly matches EFI_PEI_CORE_ENTRY_POINT(EFI_SEC_PEI_HAND_OFF *SecCoreData, EFI_PEI_PPI_DESCRIPTOR *PpiList).
+
+Reference: PI Specification 1.8A, section I-9.2: https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf
+
+### 2. 0x24-byte handoff-shaped object
+
+0xFFFFBB74 constructs a 0x24-byte object on its stack and sets the leading UINT16 DataSize to 0x24. The DWORD offsets match the IA32 EFI_SEC_PEI_HAND_OFF layout:
+
+| Offset | PI member | Assigned value/source |
+|---:|---|---|
+| +0x00 | DataSize | 0x24 |
+| +0x04 | BootFirmwareVolumeBase | third argument to 0xFFFFBB74 |
+| +0x08 | BootFirmwareVolumeSize | DWORD read from [BootFirmwareVolumeBase + 0x20] |
+| +0x0C | TemporaryRamBase | second argument |
+| +0x10 | TemporaryRamSize | first argument |
+| +0x14 | PeiTemporaryRamBase | second argument |
+| +0x18 | PeiTemporaryRamSize | first argument minus its integer half |
+| +0x1C | StackBase | BootFirmwareVolumeBase plus first argument |
+| +0x20 | StackSize | integer half of first argument |
+
+The structure size, DataSize and ordered field offsets are a strong structural match to EFI_SEC_PEI_HAND_OFF. Field-source arithmetic is directly observed; semantic validation of every derived range/value, especially StackBase, still requires runtime or independent caller-side correlation.
+
+### 3. PPI-list source pointer
+
+0xFFFFBB74 sets EDI=Arg1, EBX=floor(Arg1/2), handoff +0x14=Arg2 and handoff +0x18=Arg1-floor(Arg1/2). 0xFFFFBA1C calculates:
+
+    PpiListSource = Arg2 + floor((Arg1 - floor(Arg1/2))/2)
+
+It returns that source pointer in EAX. If it differs from 0xFFFFE118, the routine copies the first 0x24 bytes to the local descriptor area at 0xFFFFE118, then updates pointer fields. The returned/scanned list pointer remains the original source pointer; the 0x24-byte copy is not the whole list and must not be mistaken for the list passed to PEI Core.
+
+Runtime Arg1/Arg2 and the absolute PpiListSource are not present in the static image.
+
+### 4. Standard FV-location PPI selection
+
+0xFFFFBC40 iterates the returned descriptor list in 12-byte increments until a descriptor with the terminate-list flag is reached. It compares each descriptor GUID against 52888EAE-5B10-47D0-A87F-B822ABA0CAF4.
+
+On a match, it reads the PPI interface pointer from descriptor offset +8, then reads the first DWORD from that interface. This is passed as the candidate FV address to 0xFFFFBFBB; the BFV base from handoff +4 is retained as fallback. If no matching PPI is found, the BFV base is used for both inputs.
+
+This matches PI section I-10.3.9: EFI_PEI_CORE_FV_LOCATION_PPI.PeiCoreFvLocation points to the FV containing the PEI Foundation; if absent, the PEI Foundation is assumed to reside in the BFV.
+
+### 5. Updated interpretation
+
+Confirmed (static):
+- The Volume Top path builds a 0x24-byte SEC-handoff-shaped structure.
+- The final indirect call passes (handoff, PpiList) in the order required by EFI_PEI_CORE_ENTRY_POINT.
+- The PPI scan uses the standard EFI_PEI_CORE_FV_LOCATION_PPI GUID.
+- The first DWORD of the matching interface is passed as the alternate FV source; BFV base is retained as fallback.
+- The returned PPI-list source pointer is computed from handoff/context values and is distinct from the local 0x24-byte descriptor snapshot when the source differs from 0xFFFFE118.
+
+Strongly inferred:
+- This is the firmware's SEC-to-PEI Foundation handoff path, not merely an unrelated PE/TE callback.
+- The image selected through the FV-location PPI is the PEI Foundation/PEI Core image.
+
+Unknown:
+- Runtime Arg1/Arg2, PPI-list address and descriptor contents.
+- Whether the FV-location PPI descriptor is present on the target boot.
+- Runtime PeiCoreFVLocation value and selected FV (BFV, FSP-M primary, FSP-M backup, or another FV).
+- Actual PEI Core entrypoint invoked on the target boot.
+- Whether the derived StackBase/StackSize match the expected runtime stack range.
+
+### 6. Next discriminating target
+
+1. Recover the caller/exception-frame provenance of the original ECX/EDX values used as Arg2 and Arg1.
+2. Recover the runtime value read from physical 0xFFFFFFFC and validate whether it is the BFV base; cross-check its FV header and FvLength at +0x20.
+3. Recover the memory range containing the PPI list and locate the descriptor with GUID 52888EAE.
+4. Read its interface pointer and PeiCoreFVLocation value, then resolve the selected FV and PEI Core image.
+
+Do not infer the runtime selected FV from candidate PEI Core images or the static PCD chain alone.

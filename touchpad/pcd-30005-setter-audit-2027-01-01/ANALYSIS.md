@@ -323,3 +323,18 @@ A targeted scan of the FSP-M FV's PCD-GUID-hit objects was made after resolving 
 - The numerous `+0x4C` calls in `SiInitPreMemFsp` also use context/service-table receivers or argument shapes not yet tied to the FSP-M PCD_PPI interface. They remain unclassified, not confirmed SetPtr writers.
 
 **Conclusion:** the FSP-M provider's callback dispatcher and Set16(LocalToken 6) trigger are statically reconstructed, but the external caller that supplies the SKU selector is still unknown. Do not attribute slot-only calls in the FSP-M modules to PCD_PPI. Continue by resolving the context-table/service interfaces and by scanning other PEIM/FV phases for the two-argument PCD_PPI.Set16 pattern or direct writes to the FSP-M PCD database.
+
+
+### Cross-FV PCD_PPI GUID-hit callsite sweep (43 objects, 2027-01-01)
+
+A full pass over all 43 unique objects in `pcd-interface-guid-crossref.jsonl` containing `PCD_PPI_GUID` looked for indirect `+0x40` and `+0x4C` calls with the expected stack-argument counts. The following literal local-token Set16/SetPtr candidates were identified:
+
+- `PlatformInitPostMem` (`558db509...`): confirmed Set16-style calls use local tokens `0x23`, `0x5E`, `0x25`, and `0x27`; none is local token 6.
+- `PlatformInitPreMem` (`6fcaf230...` / `f9c77d8...`): confirmed Set16-style calls use local tokens `0x119`, `0x6F`, `0x75`, `0x71`, `0x11B`, and `0x8E`; confirmed SetPtr call `0xFFC99BF9` uses local token `0x2B`. None targets local token 6 or 5.
+- `SiliconPolicyPeiPreMem` (`3aeea034...` / `a9605beb...`): Set16-shaped calls use local tokens `0x11F` and `0x8E`, not 6.
+- `SbPei` (`9ebf3100...` / `bd38c71c...`): Set16-shaped call uses local token `7`, not 6.
+- `PlatformInfoPei` (`e435a53c...` / `f3246cae...`): Set16-shaped call uses local token `0x2A`; a `+0x4C` candidate uses immediate `0x17E`, but receiver/database provenance is not yet established.
+- `AmiTpm20PlatformPei` (`95f70282...`): contains `PCD_PPI_GUID` at data VA `0xD4F0`; helper `0xB8FA` calls `0x2DA4`, which uses PEI Services `LocatePpi` to retrieve PCD_PPI, and the returned interface is used at `0xB1E8` via `+0x0C` (Get32) with token `0x0F`. Separate `+0x4C` calls such as `0x954` push three values (`EBX`, `6`, `ECX`) but use a receiver reached through an additional context-object indirection; this callsite is not proven to be PCD_PPI.SetPtr and must not be attributed to LocalToken 6.
+- Other `+0x4C` candidates in `CrbPei`, `RomLayoutPei`, `AmiTcgPlatformPeiAfterMem`, `BiosGuardRecovery`, `BiosGuardVerifyRomImage`, `BiosGuardPolicyOverride`, and `AsusBiosPeiCrashFree` remain unclassified until their receiver and database instance are proven.
+
+**Sweep result:** no proven PCD_PPI.Set16(LocalToken 6) call and no proven PCD_PPI.SetPtr(LocalToken 5) call was found in the 43-object GUID-hit set. This is a bounded static result, not proof of absence: dynamic token arguments, wrapper-mediated calls, callbacks, direct PCD database writes, and objects without a static GUID occurrence remain open.

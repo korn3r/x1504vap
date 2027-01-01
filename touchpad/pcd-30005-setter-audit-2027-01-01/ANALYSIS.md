@@ -358,3 +358,36 @@ A previously unresolved `+0x4C` candidate is now confirmed as a local `PCD_PPI.S
 **Not the target:** this is the local-token `PCD_PPI.SetPtr` method, with no TokenSpace GUID argument. It does not directly set DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005`. The local-token mapping for `0x17E` in the active PlatformInfoPei PCD database has not been resolved here.
 
 This also demonstrates why the object-level GUID hit must be linked to the actual LocatePpi argument and returned receiver: the proof is the `0xFFC92765` acquisition chain, not merely the presence of the GUID in `.data`.
+
+
+
+## Receiver-provenance closure: three +0x4C false-positive families (2027-01-01)
+
+The following candidates are now identified as PEI Services `AllocatePool`, not `PCD_PPI.SetPtr`. The decisive evidence is the PEI Services pointer provenance and the AllocatePool ABI: `(PeiServices**, Size, Buffer**)`.
+
+### CrbPei
+
+- Object SHA-256: `10c544e0200c249a51b5b04b42d5c2a41259f41c3de43edfc7aa7a864de892d4`.
+- Function at `0xFFCCBDF5` receives the PEI Services double pointer in ECX and saves it in EBP (`mov ebp,ecx`).
+- At `0xFFCCBED7`, it dereferences that value (`mov ecx,[ebp]`) to obtain the PEI Services table.
+- Call `0xFFCCBEE1` uses table slot `+0x4C`; arguments are `EBP` (PeiServices**), size returned by helper `0xFFCCFEF0` (`0x70`), and output pointer `ESP+0x18`.
+- **Confirmed:** this is `EFI_PEI_SERVICES.AllocatePool`, not `PCD_PPI.SetPtr`. The object-level `PCD_PPI` GUID hit does not identify this receiver.
+
+### RomLayoutPei
+
+- Object SHA-256: `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`.
+- The corresponding function at `0xFFFCE2EA` follows the same pattern: `EBP=PeiServices**`; `ECX=[EBP]` is the PEI Services table.
+- Call `0xFFFCE3D7` uses slot `+0x4C` with `PeiServices**`, size returned by helper `0xFFFCDBF7` (the same `0x70`-sized allocation path), and output pointer `ESP+0x1C`.
+- **Confirmed:** `EFI_PEI_SERVICES.AllocatePool`, not PCD setter.
+
+### AmiTcgPlatformPeiAfterMem
+
+- Object SHA-256: `3443d63ad0181a4c95914cba2b73d6489b3860ec00842464a64ca99fbea2be8a`.
+- In the caller at `0x6DE`, `EBX=ECX` is the PEI Services double pointer. The call at `0x617` passes that value as EDX to helper `0x3D4`.
+- Helper `0x3D4` sets `EDI=EDX`, dereferences `[EDI]` to obtain the PEI Services table, then calls slot `+0x4C` at `0x3E9` and `0x400`. Their arguments are respectively size `0x22`, output pointer, and `PeiServices**`.
+- The separate PCD_PPI GUID at RVA `0x7B70` is genuinely used by helper `0xD57` through PEI Services `LocatePpi(+0x20)`; wrapper `0x348E` returns that PCD_PPI interface. Its reviewed caller at `0x2D7D` uses method `+0x0C` with token `0x0F` (a read path), not the `+0x4C` candidates.
+- **Confirmed:** the audited `+0x4C` calls in helpers `0x3D4` and `0x481` are PEI Services `AllocatePool` calls. They are not PCD_PPI setters. The existence of a separate PCD_PPI lookup in this image must not be used to relabel them.
+
+### Updated candidate status
+
+These three groups are removed from the PCD setter candidate set. This is a receiver-and-ABI resolution, not merely a negative token search. The remaining unresolved +0x4C candidates still require individual receiver provenance; no inference is made from the slot offset or object-level GUID hit alone.

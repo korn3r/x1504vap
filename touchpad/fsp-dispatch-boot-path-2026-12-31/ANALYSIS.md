@@ -5251,3 +5251,52 @@ At the primary TE entry VA `0xFFC80614`, the bytes are `EB FE` (`jmp $`). This i
 **Confirmed (static):** both raw FSP-T headers specify TempRamInit offset `0x46D`; both calculated addresses land on matching `EB 09` entry trampolines in the corresponding TE images.
 
 **Unknown:** which FSP-T copy VTF selected on the observed boot, whether the API was actually called on that boot, and the complete call-site argument setup/return handling. The earlier ECX/EDX return-range correlation remains separate supporting context, not a substitute for this call-site proof.
+
+## VTF-to-TempRamInit call-site recovered (2027-01-01)
+
+Source: `FW_DUMP/fvbb1-full-disasm/volume-top-full.asm`, disassembly SHA-256 `13e95cd8fc71ce6083b17810e4bd4ddbfe8a8bdb`.
+
+### Header discovery and API pointer calculation
+
+VTF code beginning at `0xFFFFAF4A` starts from a FV base held in global data, performs a PCI configuration check (CF8/CFC selector `0x8000FDDC`, tests bit `0x10`), and selects/adjusts the FV scan base. It checks the FV signature `_FVH` at FV header offset `+0x28`, then walks the FSP information-header location and validates the 16-byte FSP_INFO_HEADER GUID `912740BE-2284-4734-B971-84B027353F0C` as four DWORDs at `0xFFFFAFB0–0xFFFFAFD5`.
+
+After the GUID check, `EDI` addresses the FSP_INFO_HEADER. The code at `0xFFFFAFE8–0xFFFFAFEB` performs:
+
+```asm
+ffffafe8: mov eax, [edi+0x1c]  ; FSP_INFO_HEADER.ImageBase
+ffffafeb: add eax, [edi+0x30]  ; TempRamInitEntryOffset
+```
+
+This is the actual dynamic `ImageBase + TempRamInitEntryOffset` calculation. With the decoded headers, it resolves to `0xFFC8046D` for the primary header or `0xFF93246D` for the backup header. This is stronger than a raw address cross-reference: the VTF reads the two fields from the discovered header and computes the API pointer.
+
+### Prepared IA32 API stack and transfer
+
+At `0xFFFFAFFE–0xFFFFB00A`, the VTF selects one of three prebuilt stack records, then `0xFFFFB011` executes `jmp eax`. It is not encoded as a conventional `call`; the return frame is already laid out at the selected ESP. The three records in the same disassembly are:
+
+| ESP selected | `[ESP]` return address | `[ESP+4]` argument |
+|---|---:|---:|
+| `0xFFFFB038` | `0xFFFFB013` | `0xFFFFE248` |
+| `0xFFFFB048` | `0xFFFFB013` | `0xFFFFE328` |
+| `0xFFFFB058` | `0xFFFFB013` | `0xFFFFE408` |
+
+The `[ESP+4]` values are the three statically identified FSPT_UPD candidates (primary, backup, and third configuration record respectively, per the existing VTF stack-record cross-reference). Thus the transfer presents the IA32 one-argument `TempRamInit(FSPT_UPD*)` stack shape: a synthetic return address followed by the selected UPD pointer. The exact branch-to-record selection is controlled by the discovered header address and the PCI/remap-derived globals; the runtime values of those globals and the chosen record are not captured.
+
+### Return continuation
+
+The synthetic return address `0xFFFFB013` is the first instruction after the indirect transfer. It compares returned EAX against `EFI_NOT_FOUND` (`0x8000000E`) and `EFI_SUCCESS` (`0`); other statuses branch to the terminal loop at `0xFFFFB031`. On accepted status, `0xFFFFB01F–0xFFFFB02C` sets ESP from EDX, aligns it, pushes EDX, ECX and status, and calls the continuation at `0xFFFFB0B8`. This matches the already reconstructed use of ECX/EDX as TempRamInit temporary-RAM outputs.
+
+### Evidence classification
+
+**Confirmed (static):**
+- VTF discovers an FSP_INFO_HEADER by its GUID and computes the TempRamInit target from the header's `ImageBase` and `TempRamInitEntryOffset` fields.
+- The indirect transfer is `jmp eax` at `0xFFFFB011`; the prepared stack supplies return address `0xFFFFB013` and an FSPT_UPD pointer at `[ESP+4]`.
+- Three possible static UPD arguments are present at `0xFFFFE248`, `0xFFFFE328`, and `0xFFFFE408` in the three stack records.
+- The return continuation validates the status and forwards ECX/EDX to the post-TempRamInit setup.
+
+**Unknown / not proven by static disassembly alone:**
+- Which FV/header branch and which of the three stack records were selected on a particular boot.
+- Whether the primary or backup FSP-T copy was actually executed on the captured boot.
+- Runtime values of the PCI/remap state and globals at `0xFFFFE4E8` / `0xFFFFE4EC`.
+- Runtime contents of the selected FSPT_UPD structure and whether the API returned successfully on the observed boot.
+
+This closes the static VTF-to-TempRamInit call-site trace. It does not identify or prove the later FSP-M `FspMemoryInit` call; keep that launch investigation separate.

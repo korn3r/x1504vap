@@ -14,7 +14,7 @@ Use `ACPI_DUMP/dsdt.dsl.orig` as the DSDT baseline (OEM revision `0x01072009`, l
 | Object | Raw declarations | Distinct textual identifiers | Notes |
 |---|---:|---:|---|
 | `Method()` | 3,223 | 683 method signatures | Duplicate names/signatures occur in different scopes and conditional branches |
-| `OperationRegion()` | 432 | 118 region NameSegs | Some names repeat in distinct scopes |
+| `OperationRegion()` | 432 | 118 distinct first-argument strings (101 local NameSegs plus 17 qualified paths) | Some names repeat in distinct scopes |
 | `Field()` | 470 | Not yet counted | Each Field block may define multiple FieldUnits |
 
 These are source-text counts, not counts of unique loaded namespace objects, calls, or runtime operations.
@@ -66,7 +66,7 @@ The 432 DSDT OperationRegion declarations are distributed as follows:
 | `PCI_Config` | 40 |
 | `SystemCMOS` | 1 |
 
-There are 118 distinct textual region names. The following names are present in the DSDT source (repeated names in separate scopes are listed once here):
+There are 118 distinct first-argument strings: 101 simple local NameSegs and 17 fully qualified path references. The following is the deduplicated local NameSeg index; fully qualified paths are tracked separately in the source scan:
 
 ```text
 ABNV ATNV BX_X CKOR CPNV CPWR CRBD CSIO CWAR DCFG DEB0 ECBD ECEG ECGC

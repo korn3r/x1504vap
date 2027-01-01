@@ -4,6 +4,53 @@
 **Windows reference:** PnP snapshot created 2027-01-01 03:48:18 UTC.  
 **Machine-readable records:** [windows-pnp-acpi-declaration-reconciliation.jsonl](../data/windows-pnp-acpi-declaration-reconciliation.jsonl).
 
+## DSDT-wide TPM global reference and write audit
+
+**Source:** `ACPI_DUMP/dsdt.dsl.orig`, Git blob `64dc444e9269b015571ddc1f6d0e8e8e96f6162a` (145,670 lines).
+
+A repository-side full-file scan was performed for `TCMF`, `TTDP`, `TPMF`, `AMDT`, `DTP1`, `TTPF`, `TMRQ`, `FTPM`, `TPMM`, `TPMB`, `TPBS`, `TPMC`, and `TPCS`.
+
+### Initializers in this checked-in DSDT
+
+| Name | Initial value | Source line |
+|---|---:|---:|
+| `TCMF` | `Zero` | 1509 |
+| `TTPF` | `Zero` | 1513 |
+| `TTDP` | `One` | 1514 |
+| `TPMB` | `0xFFFFFFFF` | 1515 |
+| `TPBS` | `0x1000` | 1516 |
+| `TPMC` | `0xFFFFFFFF` | 1517 |
+| `TPCS` | `0x1000` | 1518 |
+| `TPMM` | `0xFED40000` | 1519 |
+| `FTPM` | `0xFED40040` | 1520 |
+| `AMDT` | `Zero` | 1523 |
+| `TPMF` | `One` | 1524 |
+| `DTP1` | `One` | 1526 |
+| `TMRQ` | `Zero` | 133252 (inside `\\_SB.TPM`) |
+
+### Subsequent AML writes
+
+The only assignment statement to any of these names in the checked-in DSDT is:
+
+- `TMRQ = IRQ0` at line 13401, inside `\\_SB.TPM._SRS`.
+- It is guarded by `TMRQ != Zero && TMRQ != 0xFFFFFFFF` (lines 13396–13397).
+- The same method copies IRQ0 into the resource descriptor and updates TPM interrupt control fields when that branch is entered.
+
+No assignment to `TCMF`, `TTDP`, `TPMF`, `AMDT`, `DTP1`, `TTPF`, `FTPM`, `TPMM`, `TPMB`, `TPBS`, `TPMC`, or `TPCS` was found. No `Store()` statement mentioning any of the searched names was found. This is a source-text result for this DSDT, not proof against runtime AML loaded from another source or non-AML writes.
+
+### TPM methods implied by these initializers
+
+Given these source initializers, and assuming no external modification before method evaluation:
+
+- `_HID` returns `MSFT0101`: `TCMF=0`, `TTDP=1` (lines 13254–13267).
+- `_STR` returns the TPM 2.0 description (lines 13289–13299).
+- `_STA` returns `0x0F`: `TTDP=1` and `TPMF=1` (lines 13447–13468).
+- `_CRS` takes the `DTP1=1` branch because `AMDT=0`, returning `CRSD`, a SystemMemory resource at `0xFED40000`, length `0x5000` (lines 13338–13391).
+
+The checked-in DSDT therefore statically explains a present TPM 2.0 ACPI identity without requiring a DSDT AML write to these selector globals. It does **not** by itself explain why a separately extracted raw firmware-FV DSDT was previously reported with different initializers. The provenance and identity of those two DSDT artifacts must remain distinct; do not assume one is a runtime-mutated copy of the other.
+
+**Evidence classification:** source-confirmed initializers and method branch logic; inferred method return values under those initializers; unknown whether these values are changed before Windows evaluates the objects by non-AML firmware/software, or whether the raw firmware-FV DSDT differs because of extraction/build provenance.
+ 
 ## Scope and method
 
 This is a focused property audit of four Windows ACPI devnodes whose terminal names required ACPI NameSeg underscore-padding normalization: `AC0_`, `LID_`, `EC0_`, and `TPM_`. It records the AML declarations and method bodies found in the DSDT. It does not claim that Windows called every method, that all values were evaluated in this boot, or that other SSDTs cannot alter the namespace or referenced globals.

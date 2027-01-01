@@ -219,3 +219,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [ ] Trace PEI Core FV loading/dispatch and consumers of `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI` (`6E056FF9-C695-4364-9E2C-6126F5CEEAAE`). FspmWrapperPeim only publishes this FV metadata PPI; it is not the FSP-M API caller. Identify the actual FSP-M entry caller and its FSPM_UPD argument before attempting to resolve runtime NvsBufferPtr.
 
 - [ ] Resolve the SEC-side `EFI_PEI_CORE_FV_LOCATION_PPI` descriptor-list producer and runtime `PeiCoreFVLocation` value. Map the fallback field to `EFI_SEC_PEI_HAND_OFF` and determine whether VTF enters the BB1 PEI Core or primary/backup FSP-M PEI Core. Only then trace the selected FSP-M entry's `FSPM_UPD` argument and runtime `NvsBufferPtr`.
+
+- [ ] Resolve runtime inputs to the SEC-to-PEI handoff in Volume Top: original ECX/EDX values, 0xFFFFFFFC value, PPI-list source pointer, EFI_PEI_CORE_FV_LOCATION_PPI descriptor and interface value. Then identify actual BFV/FSP-M FV and PEI Core entrypoint. Static candidates alone do not prove selected FV.

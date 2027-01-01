@@ -623,14 +623,14 @@ The remaining 1 call per SiInitPreMemFsp copy (backup `0xFF7FA8DC`, primary `0xF
 - **Confirmed negative for this cluster:** the 60 C56C-table calls (30 in each FV copy) are address-builder/memory-access operations, not PCD_PPI.SetPtr calls.
 - **Confirmed negative for the two remaining calls:** the SIDT-derived receiver is a PEI Services table, not PCD_PPI.
 - Therefore all 62 SiInitPreMemFsp `+0x4C` records are removed from the PCD_PPI.SetPtr candidate set.
-- The all-object scanner's `183` count remains an inventory of offset matches, not a count of PCD setters. The other 121 records still require receiver/ABI triage; object-level GUID hits and `+0x4C` alone are insufficient.
+- The all-object scanner's `183` count remains an inventory of offset matches, not a count of PCD setters. The remaining 121 records were subsequently partitioned: 47 no-GUID records are covered by the no-GUID triage below (46 PEI Services `AllocatePool`, one unresolved RstVmd nested-interface method); 74 GUID-positive records remain for receiver/ABI review. Object-level GUID hits and `+0x4C` alone are insufficient.
 
 ### Evidence status
 
 - **Confirmed:** corrected JSONL contains 183 parseable records across 84 objects.
 - **Confirmed:** 60 SiInitPreMemFsp calls dispatch through the copied C56C private interface slot `+0x4C`, whose target is the four-byte address builder `0xFF7F473C` in the backup image.
 - **Confirmed:** the other two SiInitPreMemFsp calls use the SIDT-derived PEI Services receiver.
-- **Unknown:** whether any of the remaining 121 inventory records is a PCD_PPI.SetPtr targeting FSP-M LocalToken 5; no such target has been confirmed.
+- **Unknown at this stage:** whether any of the 74 GUID-positive records is a PCD_PPI.SetPtr targeting FSP-M LocalToken 5; the no-GUID partition has since been reviewed separately, with no target setter confirmed.
 
 
 ### Cross-reference partition of the remaining 121 calls
@@ -642,7 +642,7 @@ Joining the 183-call inventory to `pcd-interface-guid-crossref.jsonl` by object 
 - 44 objects have no such GUID occurrence in the cross-reference record; these account for 47 call records.
 - After excluding the two SiInitPreMemFsp copies (62 records, both GUID-positive because of unrelated PCD GUID data), the remaining 121 calls partition into 74 records across 38 GUID-positive objects and 47 records across 44 objects without a PCD GUID hit.
 
-This is only a triage partition. A GUID hit anywhere in an object does not establish that its +0x4C receiver is a PCD_PPI, and no GUID hit does not exclude a PPI pointer supplied through a parameter or another interface. The next pass should reuse existing receiver/ABI closures for the 38 GUID-positive objects and focus new receiver provenance on the 44 no-hit objects.
+This is only a triage partition. A GUID hit anywhere in an object does not establish that its +0x4C receiver is a PCD_PPI, and no GUID hit does not exclude a PPI pointer supplied through a parameter or another interface. The 44 no-hit objects have now been reviewed: 46 calls are PEI Services `AllocatePool`, and one RstVmd nested-interface method remains unresolved. The remaining review target is the 74 calls in 38 GUID-positive objects, with prior per-object closures reused rather than inferred from GUID presence.
 
 
 ## No-PCD-GUID object triage: all 47 +0x4C call records (2027-01-01)

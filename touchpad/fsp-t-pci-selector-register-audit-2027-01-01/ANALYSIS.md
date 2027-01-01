@@ -994,3 +994,42 @@ Unknown:
 - Direct CALL xrefs to `0xFFC82421` (PCR RMW helper): `0xFFC835AB`, `0xFFC83644`, `0xFFC83667`, and `0xFFC8369F`. The latter two are the table-offset operations described above; the first two receive an offset through the `0xFFC8357B` record-processing stack and need further argument provenance analysis.
 - Immediate `mov edx,0x618` sites: `0xFFC83286` (BTR path), `0xFFC83433` (BTS path), and `0xFFC8643B` (read predicate). This is a bounded census of explicit immediate-offset accesses in this primary TE, not proof that no other code can reach the same register through a variable offset.
 - Within this image, the only direct writes explicitly targeting `0xCB:0x618` are the BTR and BTS paths above. The generic RMW helper has variable offset, so a dynamic write to 0x618 through it is not excluded until its two stack-derived callers are resolved.
+
+
+## Stack-derived PCR offsets fully resolved; second seven-register bank found (2027-01-02)
+
+### Correction to the previous bounded-writer note
+
+- The two stack-derived calls `0xFFC835AB` and `0xFFC83644` are now resolved: both receive a WORD PCR offset from the caller's third stack argument, which is loaded into EBX by `movzx ebx, WORD PTR [esp+0x34]` at `0xFFC8359D` and passed in EDX at both RMW callsites.
+- There are two direct callers of `0xFFC8357B`: `0xFFC830C6` and `0xFFC83380`. Both pass the WORD offset as the third stack argument, but they source it from different seven-entry tables:
+  - `0xFFC830C6` caller loads from VA `0xFFC87254`; raw primary TE body confirms values `0x23C, 0x240, 0x244, 0x248, 0x24C, 0x250, 0x254`.
+  - `0xFFC83380` caller loads from VA `0xFFC87204`; values `0x220, 0x224, 0x228, 0x22C, 0x230, 0x234, 0x238`.
+- There are two direct callers of `0xFFC836B5`: `0xFFC8310C` and `0xFFC833C4`. They likewise source offsets from the corresponding tables:
+  - `0xFFC8310C`: table `0xFFC87254`, offsets `0x23C..0x254` stride 4.
+  - `0xFFC833C4`: table `0xFFC87204`, offsets `0x220..0x238` stride 4.
+
+### Per-index RMW operations by processing helper
+
+- `0xFFC8357B` (callers `0xFFC830C6`, `0xFFC83380`):
+  - `0xFFC8359D` loads selected PCR offset WORD from stack into EBX.
+  - `0xFFC835A2–0xFFC835AB` calls PCR RMW helper with OR=0 and AND=`0xFFFFFF7F`: clears bit 7 at PID `0xCB`, selected offset.
+  - `0xFFC8363E–0xFFC83644` calls PCR RMW helper with OR=3 and AND=`0xFFFFFFFF`: sets bits 0 and 1 at the same PID/offset.
+- `0xFFC836B5` (callers `0xFFC8310C`, `0xFFC833C4`):
+  - Receives selected PCR offset in ECX (the WORD loaded from the relevant table).
+  - Calls `0xFFC83660`: OR=0, AND=`0xFFFFFFFC`, clearing bits 0..1 at PID `0xCB`, selected offset.
+  - Calls `0xFFC83695`: OR=`0x80`, AND=`0xFFFFFFFF`, setting bit 7 at the same PID/offset.
+- Thus both helpers manipulate two banks of seven PCR DWORDs, one bank at offsets `0x220..0x238`, another at `0x23C..0x254`. The two helpers apply complementary bit configurations: helper 8357B clears bit7/sets bits0..1; helper 836B5 clears bits0..1/sets bit7.
+
+### Exact raw-body table verification
+
+- Primary FSP-T body: `touchpad/fsp-t-primary-body.bin`, SHA-1 `c89a0d739838675002b02d5789f1a8f6d3e41c2c`, length 29,536 bytes.
+- TE ImageBase `0xFFC7FFD0`; section mapping used: file offset = RVA - `0x180` for these .data table locations.
+- Table `0xFFC87204`: RVA `0x7234`, file offset `0x70B4`; seven WORDs: `0220 0224 0228 022C 0230 0234 0238`.
+- Table `0xFFC87254`: RVA `0x7284`, file offset `0x7104`; seven WORDs: `023C 0240 0244 0248 024C 0250 0254`.
+
+### Updated interpretation
+
+- Resolved: the two generic RMW callsites do not use arbitrary runtime offsets. Their stack-supplied offsets are selected from one of two fixed seven-entry PCR-offset tables.
+- This establishes two fixed per-index Serial IO PCR register banks in the primary FSP-T image. It does not yet identify their exact register names or functional fields for Alder Lake-P/Raptor Lake-P.
+- The 0x618 BTR/BTS mode-dependent bit mismatch remains independent: the table values in these two banks are PCR offsets; only the 0x220/0x23C-style table values are also reused as BTS bit positions in the other processing path.
+- Bounded xref result remains: `0xFFC8357B` callers are exactly `0xFFC830C6` and `0xFFC83380`; `0xFFC836B5` callers are exactly `0xFFC8310C` and `0xFFC833C4` in this primary TE disassembly.

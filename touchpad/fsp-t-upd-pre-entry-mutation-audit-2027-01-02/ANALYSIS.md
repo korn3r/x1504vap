@@ -236,7 +236,7 @@ The local routine chain is:
 0xFFFFDA48 -> 0xFFFFDA39 -> 0xFFFFDA95 -> 0xFFFFE01F
 ```
 
-`DA48` reads the cached byte; when it is `0xFF`, it performs a configuration-access helper operation using encoded address argument `0x000F8002`, classifies the returned value using mask `0xFFE0` and constants `0x5180`, `0x7A00`, `0x7A80`, then stores classification value `4` or `5` at `0xFFFFE244`. The exact chipset meaning of these IDs is not assigned here. The only proven destination is the cache byte, not an UPD field.
+`DA48` reads the cached byte; when it is `0xFF`, it calls the CF8/CFC helper chain with encoded address argument `0x000F8002`, classifies the resulting EAX value using mask `0xFFE0` and constants `0x5180`, `0x7A00`, `0x7A80`, then stores cache value `4`, `5`, or retains sentinel `0xFF` at `0xFFFFE244`. The helper at `0xFFFFE01F` explicitly writes a 16-bit value through CFC and restores the previous CF8 selector; this path must not be summarized simply as a PCI configuration read. The precise semantic purpose of the transaction and cache remains unknown. The only proven memory destination is the cache byte, not an UPD field.
 
 ### Generic copy/fill primitives and call-site triage
 

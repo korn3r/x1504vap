@@ -4957,3 +4957,56 @@ Search the full object set for:
 
 The currently reviewed FspmWrapperPeim is not that caller: it reads the base only to publish the measurement-exclusion PPI. The FSP-M FV discovery/dispatch route and actual caller remain unresolved.
 
+## Addendum: first uploaded entry-caller candidate scan reviewed (2027-01-01)
+
+Input:
+- `touchpad/fspm-entry-caller-candidates.jsonl`
+- Git blob SHA-1: `27ad7b5e532ff18cb0b49519b29197b3f7f5ce17`
+- 9,703 JSONL records; 9,699 generic indirect-call contexts and four raw GUID hits.
+
+### Scan accounting and limitation
+
+The first-pass scanner emitted 9,699 `indirect_call_context_candidate` records across 405 objects because its marker list included generic substrings `0x38` and `0x220`. These are common structure offsets and instruction immediates, not FSP-M-specific evidence. Only two of those records contained any FSP-M base/entry literal, and both are already-known FvBb1Pei resource/ROML handling around `0xFFFCCCA3`; they do not call the FSP-M API.
+
+The scan found:
+- 4 occurrences of Intel FSP2 Wrapper token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E`;
+- 0 direct raw references to primary entry pointer `0xFFB30220`;
+- 0 direct raw references to backup entry pointer `0xFF7E2220).
+
+The zero direct-pointer result is bounded negative evidence only. A caller may compute `ImageBase + FspMemoryInitEntryOffset` dynamically, or invoke through a stored function pointer.
+
+### Four GUID hits resolved to known objects
+
+| Object SHA-256 | Source / module | GUID occurrence | Assessment |
+|---|---|---|---|
+| `49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94` | `FV_BB_BACKUP`, `FspmWrapperPeim` | `.data`, file offset `0x20`, VA `0xFF958740` | Existing PCD consumer copy; not an FSP-M API caller |
+| `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e` | `FV_BB`, `FspmWrapperPeim` | `.data`, file offset `0x20`, VA `0xFFCA6740` | Existing primary PCD consumer; code references GUID at `0xFFCA6740` from helper at `0xFFCA657A` |
+| `b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d` | `FV_BB1_BACKUP`, `FvBb1Pei` | `.data`, file offset `0x30`, VA `0xFFFCD094` | Existing guarded PCD writer; GUID pointer is passed to PCD Set32 calls at `0xFFFCCCB2` and `0xFFFCCCC9` |
+| `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368` | `FV_BB_AFTER_MEMORY_WRAPPER`, `FspsWrapperPeim` | `.text` raw bytes around file offset `0xA7E` | Object-level GUID byte hit only; no FSP-M entry/base reference established. Treat as a separate FSP-S wrapper lead, not a confirmed PCD call or FSP-M caller. |
+
+The primary and backup FspmWrapperPeim copies are near-identical PCD consumers. Their GUID occurrences are the already documented token-space identifier for `PcdFspmBaseAddress` token `0x1000`. The FvBb1Pei hit is the already documented PCD writer. Thus the four hits do not reveal a new caller.
+
+### What the scan does and does not establish
+
+**Confirmed:**
+- The scan recovered the known static writer/consumer GUID occurrences in FvBb1Pei and both FspmWrapperPeim copies.
+- The two FspmWrapperPeim copies contain the same GUID at corresponding `.data` offset `0x20`; the primary code passes its GUID pointer `0xFFCA6740` into the PCD Get32 helper.
+- The FvBb1Pei object contains the GUID at `.data` offset `0x30`, VA `0xFFFCD094`, matching the previously traced Set32 calls.
+- No direct literal pointer to either FSP-M API entrypoint was found in the scanned raw section files.
+
+**Not established:**
+- No new caller of `FspMemoryInit` was found.
+- No proof that `FspmWrapperPeim` invokes FSP-M; its code reads the base/header and publishes the measurement-exclusion PPI only.
+- No runtime value for the FSP-M base, the entrypoint target, or the `FSPM_UPD` pointer.
+- The `FspsWrapperPeim` GUID byte occurrence does not by itself prove a call to PCD Get32 or an FSP-M path.
+
+### Next scan refinement
+
+Do not inspect the 9,699 generic `0x38` matches. A useful next pass must:
+1. resolve each GUID occurrence to its containing section and virtual address using `metadata.json`;
+2. search disassembly for references to that exact GUID address and trace the containing function/PCD interface ABI;
+3. search for FSP header field access at `+0x38` only when the base register is data-flow proven to originate from `PcdFspmBaseAddress` or an FV/ROML record;
+4. search for dynamic function-pointer construction from `ImageBase + FspMemoryInitEntryOffset`, including indirect calls without literal API addresses.
+
+The caller remains **Unknown**. Do not treat the first-pass scanner's generic candidate count as positive evidence.
+

@@ -611,7 +611,7 @@ Evidence chain (backup image addresses; primary image is the corresponding reloc
 1. The context interface is populated by copying `0xB8` bytes from the C56C counted record payload at `record+0x1C` to `context+0x14784`. See `siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md`.
 2. The C56C record initializer assigns function `0xFF7F473C` to source-record offset `+0x68`. Since the copy begins at `record+0x1C`, this becomes context-interface slot `+0x4C`.
 3. Function `0xFF7F473C` reads four byte arguments and computes:
-   `(arg1 << 20) + (arg2 << 18) + (arg3 << 12) + arg4`.
+   `(arg1 << 20) + (arg2 << 15) + (arg3 << 12) + arg4`.
    It returns this computed address/offset in EAX. It does not access a PCD database and is not a PCD setter.
 4. The same copied C56C table maps slot `+0x20` to a DWORD memory-read helper and slot `+0x30` to a DWORD memory-write helper. The reviewed call sequences use the `+0x4C` result to derive an address, then call these memory-access slots.
 5. Representative backup callsites are `0xFF8097DF`, `0xFF8097FB`, `0xFF809819`, `0xFF809831`, `0xFF809850`, `0xFF80986B`, and `0xFF809886`. Corresponding primary-image sites begin at `0xFFB577DF` and continue through `0xFFB57886`. Further repeated groups occur at primary `0xFFB58F40–0xFFB58FD0`, `0xFFB596F6–0xFFB59747`, `0xFFB5A3C2`, `0xFFB5CC36–0xFFB5CC83`, `0xFFBB0099`, and `0xFFBB036E–0xFFBB0546`.

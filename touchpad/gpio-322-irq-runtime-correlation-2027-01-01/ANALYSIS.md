@@ -85,3 +85,26 @@ Evidence assessment:
 - **Not measured:** GPI_IS bit 2 and GPI_IE bit 2 were not directly read. The pinctrl debugfs `pins` line reports PADCFG registers, not those interrupt status/enable registers.
 
 Runtime evidence: user-provided debugfs samples on 2027-01-01.
+
+
+## Linux IRQ descriptor inspection
+
+User inspected `/sys/kernel/irq/151` and `/proc/irq/151` on 2027-01-01:
+
+```text
+/sys/kernel/irq/151/type       level
+/sys/kernel/irq/151/hwirq      322
+/sys/kernel/irq/151/chip_name  intel-gpio
+/sys/kernel/irq/151/actions    ASUP1301:00
+/sys/kernel/irq/151/wakeup     disabled
+/proc/irq/151/spurious:
+  count 0
+  unhandled 0
+  last_unhandled 0 ms
+```
+
+- **Confirmed:** Linux IRQ 151 is a level-triggered GPIO IRQ, hardware IRQ 322, handled by `intel-gpio`, with action `ASUP1301:00`.
+- **Observed:** IRQ wakeup is disabled; spurious and unhandled counters are zero at the time of inspection.
+- **Polarity limitation:** sysfs `type` reports only `level`, not high versus low. It does not independently prove `IRQ_TYPE_LEVEL_LOW`. Active-low polarity is established by the ACPI `GpioInt` resource and is consistent with the pinctrl PADCFG0 `RXINV=1` observation and Linux pinctrl IRQ-type configuration.
+- **Affinity:** `smp_affinity_list=0-11`; `effective_affinity_list` was empty, so the effective CPU assignment was not established.
+- The per-action `/proc/irq/151/ASUP1301:00` directory contained no files at the inspected depth.

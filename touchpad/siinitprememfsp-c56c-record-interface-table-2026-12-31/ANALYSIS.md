@@ -210,3 +210,14 @@ Correct copied-interface mapping:
 - context+0x30 = record+0x4C = write32.
 
 This supersedes the earlier table in Section 6 and any statements mapping context+0x24 to write8 or context+0x28 to write16.
+
+
+## 9. Context input correction: FSPM_ARCH_UPD.NvsBufferPtr
+
+The context argument used by the C56C wrappers is not established as an unconditional MRC context pointer. The existing FSP-M UPD provenance chain shows:
+- SiInitPreMemFsp obtains private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`.
+- The PPI's interface `+0x04` is copied from PD_M `+0x24`.
+- PD_M `+0x24` is `FSPM_ARCH_UPD.NvsBufferPtr`.
+- The raw firmware default at this field is zero; runtime caller-supplied FSPM_UPD may differ.
+
+The generic C56C wrappers use this context pointer and compute effective address `*(UINT32 *)(Context+0xF97C) + caller_offset`. The C56C callbacks then perform the memory access at that address. The runtime NvsBufferPtr and its `+0xF97C` field value are not established. See the RAMB/PMIM provenance audit, section 15, and the relocation-map report's FSPM_ARCH_UPD analysis.

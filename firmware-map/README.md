@@ -25,6 +25,7 @@ This is a research index, not a claim that the firmware has already been complet
 - [Inventory schema and evidence rules](SCHEMA.md) — common record format, interface taxonomy, and evidence terminology.
 - [ACPI device declaration inventory](inventories/acpi-devices.md) — first-pass DSDT/SSDT Device() index, source mapping, and coverage gaps.
 - [ACPI methods and OperationRegions](inventories/acpi-methods-and-regions.md) — first-pass method, region, and Field declaration counts and interface index.
+- [Machine-readable DSDT device index](data/acpi-devices-dsdt.jsonl) — 400 full-path device declaration records with direct-property metadata.
 
 ## Existing source documentation
 

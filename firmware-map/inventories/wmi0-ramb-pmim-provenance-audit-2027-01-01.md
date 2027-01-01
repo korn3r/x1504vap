@@ -252,3 +252,57 @@ Search the remaining firmware images for the producer of selectors D0–D3. Prio
 4. protocol/variable/HOB producers that provide the 0x100-byte CMOS indexed backing region.
 
 Do not label PegaBsDxe as the RAMB initializer: its observed code reads the pointer from D0–D3.
+
+## 9. PegaSmiDxe: MM-side consumer of RAMB/PMIM
+
+A second module in the same FV_MAIN_WRAPPER uses the same pointer chain.
+
+**Image identity**
+- Module: `PegaSmiDxe`
+- FV: `FV_MAIN_WRAPPER`
+- PE32+ x86-64, size 41,472 bytes
+- SHA-256: `6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de`
+- Entry point RVA: `0x1380`
+- Its FFS file has an MM dependency section (the archive tree identifies it as `PegaSmiDxe/0 MM dependency section`).
+- Disassembly: `FW_DUMP/objdump-archive/objects/6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de/disassembly.asm`.
+
+### 9.1 Independent RAMB reader
+
+Helper RVA `0x4648` reads selectors D0–D3 through ports 0x72/0x73, assembles the little-endian 32-bit value and caches it at global RVA `0x8C38`. It is structurally equivalent to PegaBsDxe helper RVA `0xA1C`.
+
+This independently confirms that the MM-side module also treats D0–D3 as a pointer/base value.
+
+### 9.2 PMIM consumer and command 0xC7 path
+
+At RVA `0x4AAC` the module:
+- calls the D0–D3 reader;
+- reads a byte at `[RAMW+0x2E]`, subtracts one, and uses it as a slot/count-derived index;
+- calls the D0–D3 reader again;
+- reads the 32-bit PMIM field at `[RAMW+0x2A]`;
+- computes an address within the PMIM buffer using the selected 0x100-byte slot;
+- checks records/headers in that shared buffer and updates status bytes.
+
+At RVA `0x4B6B–0x4BF2`, another path:
+- reads the PMIM base from `[RAMW+0x2A]`;
+- derives a per-slot address using a 0x100-byte stride;
+- reads the PMIM field again;
+- loads command constant `0xC7` into ECX and calls helper `0x4AAC`;
+- checks status bit 2 in the record and, on a successful match, invokes a callback through a stored interface pointer.
+
+This is strong static evidence that PegaSmiDxe consumes the PMIM-backed shared buffer and has a path associated with command value 0xC7. It does not by itself prove a Windows WMI0 caller, nor does it establish that SMI commands C6/C7/C8 all share this handler.
+
+### 9.3 Relationship between the two Pega modules
+
+| Module | Observed role |
+|---|---|
+| PegaBsDxe | Allocates 9 pages of EfiACPIMemoryNVS, zeroes them, reads RAMB and writes allocation base to PMIM. |
+| PegaSmiDxe | MM-dependent module; independently reads RAMB, reads PMIM, and accesses records in the PMIM-backed buffer; command 0xC7 appears in one path. |
+
+This creates a static producer/consumer chain for PMIM:
+`PegaBsDxe AllocatePages(EfiACPIMemoryNVS, 9 pages) → RAMB read (D0–D3) → PMIM write (RAMW+0x2A) → PegaSmiDxe PMIM reads/record operations`.
+
+### 9.4 Updated unresolved question
+
+The only missing pointer-chain producer is now sharply localized: **who initializes the four bytes D0–D3 with the base of RAMW?** Both PegaBsDxe and PegaSmiDxe read and cache that value; neither inspected helper writes those selectors.
+
+Do not yet assume that the D0–D3 value points to an allocation of exactly 0x100 bytes. The field layout and consumers imply a 0x100-byte RAMW view, but the allocator/owner of that backing structure is not yet identified.

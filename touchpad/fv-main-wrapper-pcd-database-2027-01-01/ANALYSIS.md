@@ -4,14 +4,16 @@
 
 - Repository path: `FW_DUMP/pcd-database/fv-main-wrapper/pcdpeim-raw-section.bin`
 - Source: `FV_MAIN_WRAPPER / Volume image section / 448 PcdPeim / 0 Raw section`
-- Size verified from GitHub base64 retrieval: `0x4780` (18,304 bytes).
+- Size: `0x4780` (18,304 bytes).
 - Git blob SHA-1: `4a2133f637f3e49171d7916a1b81eb4dbe8e3c11`.
-- SHA-256 has not yet been recomputed for this repository copy. Do not assign the FV_BB1 SHA-256 to this copy until byte identity is checked.
+- SHA-256: `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`.
+- **Byte identity confirmed:** the FV_MAIN_WRAPPER Raw section and the FV_BB1 PcdPeim Raw section are both 18,304 bytes and have identical SHA-256. The user's local `cmp -s` returned `IDENTICAL`; no differing offsets were reported.
+- Both copies therefore contain the same PCD database bytes; the FV_MAIN_WRAPPER copy is not a distinct configuration database.
 - The first 16 bytes decode to database signature GUID `3C7D193C-682C-4C14-A68F-552DEA4F437E`.
 
 ## Header decode
 
-The FV_MAIN_WRAPPER Raw section has the same v7 database header values recorded for the FV_BB1 database:
+The byte-identical v7 database has these header values:
 
 | Raw offset | Field | Value |
 |---:|---|---:|
@@ -29,8 +31,6 @@ The FV_MAIN_WRAPPER Raw section has the same v7 database header values recorded 
 | `0x44` | LocalTokenCount | `501` |
 | `0x46` | ExTokenCount | `98` |
 | `0x48` | GuidTableCount | `10` |
-
-This establishes matching header layout and values, not byte-for-byte identity with the FV_BB1 copy. The FV_BB1 SHA-256 recorded elsewhere is `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`; this remains unverified for the newly committed FV_MAIN_WRAPPER path.
 
 ## ExMap and LocalToken results
 
@@ -59,12 +59,13 @@ This provides a direct database-side cross-reference for the previously document
 ## Evidence status
 
 - **Confirmed (static artifact decode):** database v7 header values; GUID-table index 2; ExMap mapping for `0x50000023` and `0x50000024`; corresponding LocalTokenNumber values and descriptor words; LocalToken entries for platform tokens `0x13D` and `0x13F`.
+- **Confirmed (cross-copy comparison):** FV_BB1 and FV_MAIN_WRAPPER PcdPeim Raw sections are byte-for-byte identical (same size, same SHA-256, local `cmp` result `IDENTICAL`).
 - **Cross-referenced:** PlatformInitPreMem's previously documented GetPtr-to-Set data flow uses these DynamicEx token IDs and standard platform token IDs.
-- **Unknown:** SHA-256 of this FV_MAIN_WRAPPER file; whether it is byte-identical to FV_BB1; semantic names and full datum/size interpretation of the four descriptors; runtime GetPtr/Set success; actual pointer targets and their structures.
+- **Unknown:** semantic names and full datum/size interpretation of the four descriptors; runtime GetPtr/Set success; actual pointer targets and their structures.
 - **Not established:** these tokens are FSP-M UPD fields. Do not equate them with `PcdFspmUpdDataAddress64` or any FSPM_UPD member without further proof.
 
 ## Next steps
 
-1. Recompute SHA-256 locally and compare with the FV_BB1 Raw section.
-2. Decode the descriptor encoding and SizeTable associations for LocalTokenNumber 470/471.
-3. Trace the PlatformInitPreMem GetPtr results and PCD setter calls through their runtime database consumers; compare the pointed-to layouts with FSPM_UPD only after their actual contents and sizes are established.
+1. Decode the descriptor encoding and SizeTable associations for LocalTokenNumber 470/471 and standard tokens 0x13D/0x13F.
+2. Trace the PlatformInitPreMem GetPtr results and PCD setter calls through their runtime database consumers; compare the pointed-to layouts with FSPM_UPD only after their actual contents and sizes are established.
+3. Continue the separate search for the actual caller of the selected backup FSP-M `FspMemoryInit` entry; the PCD pointer data flow alone does not identify that caller.

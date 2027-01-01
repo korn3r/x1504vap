@@ -155,3 +155,15 @@ A \`+0x30\` candidate with only two stack arguments is not \`EFI_PEI_PCD_PPI.Set
 ### Current result
 
 The first high-value platform writers found by cross-reference triage are confirmed but use namespace \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`, not target namespace \`A1AFF049-FDEB-442A-B320-13AB4CB72BBC\`. The target writer remains **Unknown**. Next work should inspect the remaining four-argument \`+0x30\` candidates among the 28 objects containing \`EFI_PEI_PCD_PPI\` GUID hits, with particular attention to callsites whose GUID or token arguments are loaded from runtime buffers rather than static literals.
+
+
+
+### Full first-pass SetPtr ABI filter across the EFI_PEI_PCD_PPI hit set
+
+A second pass over all \`+0x30\` candidates in objects containing an \`EFI_PEI_PCD_PPI\` GUID hit checked for four consecutive stack arguments after the preceding call boundary. It produced 9 raw inventory entries, which collapse to four logical callsites after primary/backup duplicates are grouped:
+
+1. **PlatformInitPreMem**: primary \`0xFFC99E02\`, backup \`0xFF94BE02\`; namespace \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`; token values \`0x50000017\`, \`0x50000019\`, or \`0x5000001B\` depending on branch.
+2. **PlatformConfigTool**: primary \`0xFFC90E1E\` and \`0xFFC90F46\`; backup copies at \`0xFF942E1E\` and \`0xFF942F46\`; namespace GUID pointer \`0xFFC91184\`; tokens \`0x50000017\` and \`0x5000001A\`.
+3. **PlatformInitPostMem**: wrapper \`0xB242\`; namespace pointer \`0x13000\` = \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`; caller-provided token values observed: \`0x50000017\`, \`0x50000019\`, \`0x5000001B\`.
+
+No candidate in this strict four-push subset passes the target namespace/token test for \`A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005\`. This is a strong negative for the conventional four-push call pattern in the current EFI PCD PPI cross-reference set, but not proof that no setter exists: stack stores instead of PUSH, wrapper indirection, callbacks, direct PCD database mutation, or a GUID/token assembled from runtime data still need separate coverage.

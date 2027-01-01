@@ -23,6 +23,8 @@ This is a research index, not a claim that the firmware has already been complet
 - [Current findings and coverage](STATUS.md) — intermediate results, confidence boundaries, and open questions.
 - [Investigation plan](PLAN.md) — ordered work packages and completion criteria.
 - [Inventory schema and evidence rules](SCHEMA.md) — common record format, interface taxonomy, and evidence terminology.
+- [ACPI device declaration inventory](inventories/acpi-devices.md) — first-pass DSDT/SSDT Device() index, source mapping, and coverage gaps.
+- [ACPI methods and OperationRegions](inventories/acpi-methods-and-regions.md) — first-pass method, region, and Field declaration counts and interface index.
 
 ## Existing source documentation
 

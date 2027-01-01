@@ -4897,3 +4897,63 @@ Source: PlatformInitPreMem TE SHA f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c
 - Decode the FV_BB1 PCD database ExMap rows for GUID-table index 2 and token IDs 0x50000023/24, including local-token descriptors, data-size table entries, and any default pointer/value storage.
 - Independently resolve standard platform tokens 0x13D/0x13F in the same database.
 - Then trace downstream consumers of the two standard tokens and compare their data layouts with the FSPM_UPD/FSPS_UPD structures. Do not equate these with FSP UPDs until the database descriptors and consumers support it.
+
+## Follow-up: FspMemoryInit API entry stub and UPD argument slot (2027-01-01)
+
+The FSP-M API entry offset is now checked against both primary and backup TE disassemblies.
+
+### Images
+
+- Primary TE SHA-256: `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc`.
+  - ImageBase: `0xFFB30000`.
+  - `FspMemoryInitEntryOffset=0x220`.
+  - Entry VA: `0xFFB30220`.
+- Backup TE SHA-256: `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`.
+  - ImageBase: `0xFF7E2000`.
+  - `FspMemoryInitEntryOffset=0x220`.
+  - Entry VA: `0xFF7E2220`.
+
+### Entry stub
+
+Both copies have the same code shape at the API entry:
+
+```asm
+mov eax, 3
+jmp <ImageBase + 0x2F0>
+```
+
+Backup:
+- `0xFF7E2220: mov eax,0x3`
+- `0xFF7E2225: jmp 0xFF7E22F0`
+
+Primary:
+- `0xFFB30220: mov eax,0x3`
+- `0xFFB30225: jmp 0xFFB302F0`
+
+The common handler validates/dispatches the selector and routes selector value 3 back through the API-entry path. This confirms that header offset `0x220` resolves to an executable FSP API stub in both TE copies; it is not merely an address-range calculation.
+
+### Incoming UPD pointer selection
+
+In the backup common API-entry path:
+- `0xFF7E2263–0xFF7E2269`: save flags/registers and reserve eight bytes.
+- `0xFF7E226D`: `sidtd [esp]`.
+- `0xFF7E2271`: load DWORD from `[esp+0x34]`; relative to ESP at API entry this is the original entry-stack slot `entry_ESP+0x08`.
+- If non-NULL, that value is retained as the incoming configuration-region pointer.
+- If NULL, `0xFF7E2276–0xFF7E2282` computes `FSP_INFO_HEADER.ImageBase + CfgRegionOffset`.
+- The selected pointer is then used to read the architecture revision and stack fields, and is preserved into the shared context at `+0x5C/+0x6C` by the already documented stack-switch path.
+
+Primary has the same rebased sequence at `0xFFB30263–0xFFB30282`.
+
+**Confirmed:** the FSP-M entry code accepts a non-NULL caller-provided configuration-region pointer from the original entry stack frame and falls back to the firmware CfgRegion only when that slot is NULL.
+
+**Boundary:** this identifies the argument slot consumed by the entry code, but does not identify the caller or prove the runtime value on a particular boot. Do not equate the raw default `ADLUPD_M` bytes with the runtime UPD argument.
+
+### Next caller search
+
+Search the full object set for:
+1. references to `PcdFspmBaseAddress` / Intel FSP2 Wrapper token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E`;
+2. code that obtains an FSP-M image base and reads the header entry offset at `+0x38), then calls the computed address;
+3. fixed primary/backup API addresses `0xFFB30220` / `0xFF7E2220` and equivalent register-based indirect calls.
+
+The currently reviewed FspmWrapperPeim is not that caller: it reads the base only to publish the measurement-exclusion PPI. The FSP-M FV discovery/dispatch route and actual caller remain unresolved.
+

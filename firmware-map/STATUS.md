@@ -266,3 +266,8 @@ Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF
 ### 2.14 PegaSmiDxe PMIM consumer identified
 
 Static review of FV_MAIN_WRAPPER PegaSmiDxe (PE32+ x86-64, SHA-256 `6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de`, MM dependency section) found an independent D0–D3 reader at RVA 0x4648 and PMIM-backed record access. RVA 0x4AAC reads PMIM from RAMW+0x2A and processes records in the buffer; RVA 0x4B6B–0x4BF2 has a path using command constant 0xC7 and a callback. Together with PegaBsDxe, this establishes a static PMIM producer/consumer chain. Neither module's inspected D0–D3 helper writes RAMB. Do not infer a Windows WMI0 caller or a shared C6/C7/C8 dispatcher from this alone. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.15 Runtime RAMB/PMIM values confirmed
+
+User ran read-only ACPICA evaluations: `\\_SB.RAMB = 0x73EFE018`; `\\_SB.PMIM = 0x73EF5000`. RAMW occupies 0x73EFE018–0x73EFE117; PMIM is stored at 0x73EFE042; WMIA occupies 0x73EF5000–0x73EFDFFF. Both intervals lie within the previously observed NVS reservation 0x73E11000–0x73EFEFFF and do not overlap. This completes the runtime pointer values and corroborates PegaBsDxe's static PMIM writer. The initializer/owner of RAMB and the 0x100-byte RAMW backing structure remain unknown. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

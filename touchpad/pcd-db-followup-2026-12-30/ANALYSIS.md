@@ -1516,3 +1516,14 @@ Callsite pair:
 The FV_BB1 primary/backup copy has the same structure: PCD_PPI table entries 28/29 point to `0xFFFCB122` / `0xFFFCB145`; it registers callback `0xFFFCaa36` on token `0x30004` at `0xFFFCAD3F–0xFFFCAD53` and cancels it at `0xFFFCAB6F–0xFFFCAB83`.
 
 Static registration is confirmed; runtime callback execution is not.
+### Upstream PCD callback ABI cross-check (2027-01-01)
+
+EDK II `MdePkg/Include/Ppi/Pcd.h` defines `PCD_PPI_CALLBACK` as `(Guid, CallBackToken, TokenData, TokenDataSize)`, and `CallbackOnSet` / `CancelCallback` as `(Guid, TokenNumber, CallBackFunction)`. The method table order places these at slots `+0x6C` and `+0x70` respectively. This matches the PcdPeim table entries and wrappers identified above.
+
+- Header: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h
+- PEI callback dispatch and per-token callback table: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c
+- PI PCD PPI callback signatures: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/PiPcd.h
+
+The callback at `0x286` reads a WORD through its third argument (`[EBP+0x10]`, `TokenData`). The FV_MAIN_WRAPPER Raw database maps token `0x30004` to a DATA/UINT16 descriptor (`0x02003886`). **Strong inference:** `0x30004` is the 16-bit SKU-selection value monitored by this callback. The symbolic PCD name remains unknown. The FSP-M database's descriptor for token `0x30004` still needs direct Raw-section confirmation.
+
+Upstream PEI `Service.c` also confirms the design pattern: callback dispatch indexes a per-token callback table and invokes registered functions with `(Guid, ExTokenNumber, Data, Size)`. The firmware helper's eight-slot scan is consistent with a bounded per-token callback list; this static similarity does not establish that the firmware uses identical EDK II source.

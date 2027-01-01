@@ -1086,3 +1086,39 @@ ResetSystemPei also contains a PEI Services call through slot `+0x34` (CreateHob
 | `CpuMpPei` | Finds HOB and checks the result before continuing its page-table setup path | Consumer / presence check; no relocation-triplet parsing established |
 
 **Producer status remains Unknown.** The current raw GUID scan has identified consumer references only. The CreateHob path inside ResetSystemPei uses a different GUID. A producer candidate must show a type-4 GUID HOB creation path whose GUID argument resolves to `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`, and populate the source/destination/range fields read by the consumers.
+
+
+
+## 9. GUID-candidate inventory cross-check (2027-01-01)
+
+A new raw-byte candidate inventory was added at
+`touchpad/relocation-map-guid-candidates-2027-01-01.jsonl`.
+
+Inventory metadata:
+- Target GUID: `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+- EFI byte sequence: `f7 12 ab c1 aa 74 8d 40 a2 f4 c6 ce fd 17 98 71`.
+- 3,756 unique body images scanned; 29 unique candidate images.
+- The inventory explicitly records raw GUID matches and ordered DWORD-chunk matches as static candidates only; it does not classify producer/consumer roles.
+
+### Cross-check against already disassembled modules
+
+The candidate paths corroborate the previously established module-level references:
+- `RomDataMigration` main and backup TE images: known relocation-map HOB consumers. Their GUID occurrences are lookup constants, not producer evidence.
+- `ResetSystemPei` in FV_FSP_M, FV_FSP_M_BACKUP, and FV_BB1: known relocation-map consumers. Its reviewed CreateHob path uses a separate GUID at VA `0xFFB38724`, not the target GUID at `0xFFB386F4`.
+- `CpuMpPei`: known GUID-HOB presence-check consumer.
+- `AmiTpm20PlatformPei` and `AmiTcgPlatformPeiAfterMem`: known post-memory HOB lookup consumers. Their reviewed CreateHob candidates have not been tied to the target GUID.
+- Full-FV/container-body matches in FV_FSP_M, FV_FSP_M_BACKUP, FV_BB1, and FV_BB1_BACKUP overlap nested module content and must not be counted as independent producers.
+
+### Result of this inventory pass
+
+- **Confirmed:** the new inventory provides a reproducible 29-image raw candidate set and includes both primary and backup copies of known consumer modules.
+- **Confirmed (from prior disassembly):** the reviewed target-GUID code paths in RomDataMigration, ResetSystemPei, CpuMpPei, TPM, and TCG are consumers or presence checks.
+- **Not established:** any target-GUID HOB producer. No candidate is promoted to producer based only on the GUID bytes, enclosing FV hits, or an unrelated CreateHob call.
+- **Unknown:** whether the target GUID is assembled from DWORD immediates or copied through a generic builder in an as-yet-unreviewed image without a contiguous raw GUID occurrence. The current inventory is a byte-match candidate scan, not a complete semantic CreateHob call-graph proof.
+
+### Next bounded analysis
+
+1. Deduplicate the 29 candidates by actual executable image identity and exclude enclosing FV/container duplicates.
+2. For each remaining executable candidate not already classified above, inspect PEI Services slot `+0x34` CreateHob callers and trace the GUID argument reaching the HOB header copy at `HOB+0x08`.
+3. Separately inspect the full FV_FSP_M and FV_BB1 PEI module sets for relocation-range construction, because the producer may construct the GUID HOB through a generic helper or data assembled at runtime.
+4. Require the producer path to populate the three consumer fields: source base at HOB `+0x18`, destination base at `+0x1C`, and range size at `+0x24`. Until all three stores are traced, retain producer status as Unknown.

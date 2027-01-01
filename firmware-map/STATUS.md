@@ -256,3 +256,8 @@ Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF
 - CmosPei, CmosDxe and CmosSmm generic CMOS dispatch tables all omit D0–EF.
 - NvramPei conditionally probes selector DE (write 0x99 only if read is 0x55); PegaPeim conditionally clears D0–EF if bit 2 at 0xFE001024 is set. FV_BB APRIORI orders NvramPei before PegaPeim.
 - No writer/initializer for RAMB selectors D0–D3 has been identified. Runtime PegaPeim gate and actual execution remain unknown.
+
+
+### 2.13 PegaBsDxe PMIM allocation and writer identified
+
+**Confirmed from static PE32+ disassembly:** FV_MAIN_WRAPPER module PegaBsDxe (SHA-256 `8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e`) calls Boot Services AllocatePages with AllocateAnyPages, `EfiACPIMemoryNVS` (type 10), and 9 pages (0x9000), zeroes the allocation, then writes its address to PMIM at RAMW+0x2A. Its helper reads RAMB from selectors D0–D3 through ports 0x72/0x73 and caches the 32-bit value. This accounts for the firmware-side PMIM writer and is consistent with the observed runtime WMIA size/type. It does **not** identify the writer of RAMB/D0–D3. Details: [provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

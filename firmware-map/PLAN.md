@@ -24,7 +24,7 @@ The plan is evidence-led. It is not complete when names or GUIDs have merely bee
 
 ## Work package 1 — Complete ACPI / OS namespace inventory
 
-**Status: Planned; existing subsystem documentation is the source**
+**Status: In progress; first-pass declaration indexes created**
 
 1. Parse all relevant DSDT/SSDT ASL and identify every namespace Device, Processor, ThermalZone, PowerResource, OperationRegion, Field, Method, and named object relevant to OS interaction.
 2. Extract _HID, _CID, _UID, _ADR, _STA, _CRS, _DSD, _DSM, _PRW, _PRx, _SxD/_SxW, and other standard/vendor methods where present.
@@ -34,11 +34,11 @@ The plan is evidence-led. It is not complete when names or GUIDs have merely bee
 6. Keep two scopes separate: (a) devices actually present/enumerated on this X1504VAP unit and (b) devices/interfaces represented anywhere in the firmware image, including conditional, optional, disabled, SKU-specific, board-variant, or otherwise not currently enumerated resources. Do not discard the latter merely because this unit cannot exercise them.
 
 **Deliverables:**
-- inventories/acpi-devices.md
-- inventories/acpi-methods-and-regions.md
-- Machine-readable source export (JSON/CSV) when extraction is reproducible.
+- [x] inventories/acpi-devices.md — first-pass DSDT/SSDT declaration index; full path and per-device property resolution still pending.
+- [x] inventories/acpi-methods-and-regions.md — first-pass method/region/Field counts and known interface families; full FieldUnit and caller mapping still pending.
+- [ ] Machine-readable source export (JSON/CSV) when extraction is reproducible.
 
-**Completion criteria:** all objects in the inspected ACPI table set are accounted for or explicitly excluded; conditional/runtime state is not silently collapsed into one "present" flag. The inventory also records conditional and non-enumerated firmware-described devices/interfaces, not only devices observed on this unit.
+**Completion criteria:** all objects in the inspected ACPI table set are accounted for or explicitly excluded; conditional/runtime state is not silently collapsed into one "present" flag. The inventory also records conditional and non-enumerated firmware-described devices/interfaces, not only devices observed on this unit. Current progress is declaration-level only: full namespace paths, direct identifiers/resources, conditional branches, FieldUnits, Windows enumeration, and the missing xh_adlLP ASL remain open.
 
 ## Work package 2 — OS-visible hardware and bus inventory
 

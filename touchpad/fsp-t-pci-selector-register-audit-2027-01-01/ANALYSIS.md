@@ -782,3 +782,46 @@ This is a runtime-OS negative observation only. It must not be used to invalidat
 1. Capture the complete current PCI inventory: `sudo lspci -Dnn`.
 2. Check sysfs enumeration directly for each BDF: `for b in 0000:00:1e.0 0000:00:1e.1 0000:00:19.2 0000:00:11.0 0000:00:11.1 0000:00:11.2 0000:00:11.3; do test -e /sys/bus/pci/devices/$b && echo PRESENT:$b || echo ABSENT:$b; done`.
 3. If all remain absent, pivot to identifying PCR PID `0xCB` and offset `0x618` from Intel Alder Lake-P PCH register documentation / source definitions, while keeping the register's runtime value unknown. Do not write to PCR or PCI configuration space.
+
+
+## Runtime Linux correlation: full PCI inventory and sysfs confirmation (2027-01-02)
+
+User supplied a full `sudo lspci -Dnn` inventory and exact sysfs existence checks.
+
+### Target BDFs
+
+All seven statically generated FSP-T index targets are absent from both:
+- `lspci -Dnn` output;
+- `/sys/bus/pci/devices/` exact path checks.
+
+Targets:
+- `0000:00:1e.0`
+- `0000:00:1e.1`
+- `0000:00:19.2`
+- `0000:00:11.0`
+- `0000:00:11.1`
+- `0000:00:11.2`
+- `0000:00:11.3`
+
+### Enumeration sanity context
+
+The same inventory successfully enumerates multiple PCH functions on bus 00, including:
+- `00:14.0` xHCI (8086:51ed)
+- `00:14.2` Shared SRAM (8086:51ef)
+- `00:14.3` CNVi Wi-Fi (8086:51f1)
+- `00:15.0` / `00:15.1` Serial IO I2C (8086:51e8 / 51e9)
+- `00:16.0` HECI (8086:51e0)
+- `00:1f.0` LPC/eSPI (8086:519d)
+- `00:1f.3` Audio (8086:51ca)
+- `00:1f.4` SMBus (8086:51a3)
+- `00:1f.5` SPI (8086:51a4)
+
+The inventory also includes CPU/SoC functions and a separate VMD-managed PCI domain `10000:e0:06.0` / `10000:e1:00.0`.
+
+**Observed:** PCI enumeration is functioning for multiple bus-00 PCH devices, while the seven FSP-T-generated BDFs remain absent. This strengthens the negative OS-enumeration evidence beyond the earlier filtered query.
+
+**Not established:** whether the seven functions are fused off, disabled/hidden by firmware, reserved for early boot configuration, or only used as conditional address/index candidates. No conclusion about the FSP-T PCR bit or actual pre-OS branch follows from the OS inventory alone.
+
+### Next investigation
+
+Identify PCR PID `0xCB`, offset `0x618` and the meaning of its index bits from authoritative Alder Lake-P / Raptor Lake-P PCH register definitions. Keep this as a read-only documentation/source investigation; do not write PCR or PCI config registers.

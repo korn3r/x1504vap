@@ -470,3 +470,19 @@ The MemoryDiscovered callback at `0xFFFCD690` is a distinct path. For records wi
 The FV_INFO descriptor GUID at `0xFFFD342C` is `49EDB1C1-BF21-4761-BB12-EB0031AABB39`. This confirms the publisher's interface identity, not that FSP-M record 21 reaches it. Because the callback is MemoryDiscovered-notified, it cannot alone explain early FSP-M PreMem launch.
 
 **Updated status:** initial-loop exclusion of FSP-M is confirmed statically. MemoryDiscovered eligibility is only coarse; actual publication remains unknown. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md` for detailed instruction ranges and evidence boundaries.
+
+
+## Correction: RomLayoutPei MemoryDiscovered callback field mapping (2027-01-01)
+
+A stack-offset audit of the RomLayoutPei TE disassembly corrects the prior description of the callback masks. At `0xFFFCD6BE–0xFFFCD6CF`, the callback copies exactly `0x28` bytes from the current ROML source record to a stack buffer beginning at current ESP+`0x18`. After the copy:
+
+- `[ESP+0x28]` is copied record DWORD0 (mapped base).
+- `[ESP+0x38]` is copied record DWORD4 (source record +`0x20`).
+- `[ESP+0x3C]` is copied record DWORD5 (source record +`0x24`).
+- `[ESP+0x48]` is outside the copied record. Its value, loaded at `0xFFFCD6CB`, drives the `0x20`, `0x04`, `0x02`, and `0x083E` tests; its semantic identity is unknown.
+
+Thus the `0x083E` and `0x0200` mask tests at `0xFFFCD74C–0xFFFCD758` are **not** tests of ROML DWORD5. That branch then requires copied record DWORD4 (`[ESP+0x38]`) to be zero. FSP-M records 6 and 21 have DWORD4=1, so they fail this particular branch at `0xFFFCD75A–0xFFFCD75F`. The `_FVH` test at `0xFFFCD765` uses the copied record DWORD0 as the base. The copied record DWORD5 is separately tested for bit `0x80` at `0xFFFCD793`.
+
+Other callback branches bypass the DWORD4-zero test: context bit `0x20` triggers AllocatePages/copy handling, while another context-bit combination goes directly to the common FV path. The source and meaning of `[ESP+0x48]`, and whether either alternate branch applies to FSP-M, remain unresolved.
+
+**Withdrawn:** the earlier claim that FSP-M DWORD5 `0x0200`/`0x0280` passes the callback's `&0x083E` / `&0x0200` checks. Those checks apply to `[ESP+0x48]`, outside the copied record. The initial ROML loop still rejects FSP-M because DWORD5 lacks bit `0x02`; the MemoryDiscovered callback remains unresolved overall, with one branch specifically excluded by DWORD4=1.

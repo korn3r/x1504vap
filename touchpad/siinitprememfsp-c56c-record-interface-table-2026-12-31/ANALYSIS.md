@@ -247,14 +247,14 @@ Its effective cdecl argument contract is `(Destination, DwordCount, FillValue)`;
 
 | Callsite | Destination | DWORD count | Fill value | Bytes written |
 |---|---|---:|---:|---:|
-| `0xFF81A26D` | local buffer at `[ESP+0x114]` (after stack adjustment) | `0x20` | `0` | `0x80` |
-| `0xFF861656` | local buffer at `[ESP+0x94]` (after stack adjustment) | `0x20` | `0` | `0x80` |
-| `0xFF8625BE` | local buffer at `[ESP+0x44]` (before call) | `2` | `0x0A` | `8` |
-| `0xFF862B87` | local buffer at `[ESP+0x58]` (before call) | `2` | `0x0A` | `8` |
-| `0xFF86C409` | local buffer at `[ESP+0x650]` (before call) | `0x120` | value in `ECX` | `0x480` |
-| `0xFF86D56F` | local buffer at `[ESP+0x114]` (before call) | `4` | `0x7FFFFFFF` | `0x10` |
-| `0xFF86D581` | local buffer at `[ESP+0x130]` (before call) | `4` | `0` | `0x10` |
-| `0xFF86F429` | local buffer at `[ESP+0x4C]` (before call) | `2` | `0x0A` | `8` |
+| `0xFF81A26D` | local buffer from `lea [ESP+0x114]` | `0x20` | `0` | `0x80` |
+| `0xFF861656` | local buffer from `lea [ESP+0x94]` | `0x20` | `0` | `0x80` |
+| `0xFF8625BE` | local buffer from `lea [ESP+0x44]` | `2` | `0x0A` | `8` |
+| `0xFF862B87` | local buffer from `lea [ESP+0x58]` | `2` | `0x0A` | `8` |
+| `0xFF86C409` | local buffer from `lea [ESP+0x650]` | `0x120` | value in `ECX` | `0x480` |
+| `0xFF86D56F` | local buffer from `lea [ESP+0x114]` | `4` | `0x7FFFFFFF` | `0x10` |
+| `0xFF86D581` | local buffer from `lea [ESP+0x130]` | `4` | `0` | `0x10` |
+| `0xFF86F429` | local buffer from `lea [ESP+0x4C]` | `2` | `0x0A` | `8` |
 
 The destination stack offsets above are descriptive local-buffer locations at the callsites; the authoritative argument order is established by the callee's stack reads. The `0xFF86C409` fill value is dynamically supplied in ECX.
 

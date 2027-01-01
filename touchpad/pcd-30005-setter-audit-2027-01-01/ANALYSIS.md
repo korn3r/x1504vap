@@ -289,3 +289,26 @@ Static disassembly recheck:
 - `FspInitPreMem` has `+0x4C` calls, but no receiver proof tying them to `PCD_PPI` was established.
 
 **Current result:** the FSP-M database mapping is now exact, but the FSP-M module scan has not yet found a proven PCD_PPI setter for local token 6 (`0x30004`) or local token 5 (`0x30005`). GUID presence in `.data` remains object-level evidence only; it does not prove that a nearby indirect call uses that interface.
+### FSP-M callback dispatch and Set16 trigger path (2027-01-01)
+
+Primary object: `FW_DUMP/objdump-archive/objects/2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662/disassembly.asm` (TE body SHA-256 `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`; ImageBase `0xFFB36878`).
+
+**Interface table and methods:** the PCD_PPI descriptor at `0xFFB37EDC` points to interface table `0xFFB37DE8`. The table entries relevant here are:
+
+- `PCD_PPI.GetPtrEx` `+0x30` -> `0xFFB36E45`.
+- `PCD_PPI.GetSizeEx` `+0x38` -> `0xFFB36E5E`.
+- `PCD_PPI.Set16` `+0x40` -> `0xFFB36E97`.
+- `PCD_PPI.CallbackOnSet` `+0x6C` -> `0xFFB36FCA`.
+- `PCD_PPI.CancelCallback` `+0x70` -> `0xFFB36FED`.
+
+**Registration:** `0xFFB36BE7–0xFFB36BF6` passes callback `0xFFB368DE`, DynamicEx token `0x30004`, and token-space GUID pointer `0xFFB37D98` to `0xFFB36FCA`. The wrapper at `0xFFB36FCA` passes flag `1` to common slot-management helper `0xFFB37485`. The GUID bytes at `0xFFB37D98` decode to `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`. The helper resolves GUID+DynamicEx token to the database's local token and stores the callback in one of eight per-token slots at `(LocalToken-1)*0x20 + 0x18`.
+
+**Dispatch:** common PCD write helper `0xFFB37654` calls callback dispatcher `0xFFB37606` before writing the new datum. The dispatcher resolves the PCD database, computes the per-local-token callback-slot block, scans eight callback pointers, and invokes each non-NULL callback. For the local-token setter path it passes a NULL GUID argument, the local token number, the caller's data pointer, and the data size. The callback `0xFFB368DE` ignores its first two arguments and reads a WORD from its third argument (`[EBP+0x10]`).
+
+**Specific Set16 route:** PCD_PPI.Set16 at `+0x40` (`0xFFB36E97`) passes the local token, pointer to the 16-bit value, size `2`, and non-Ex flag `0` to `0xFFB37654`. Therefore a Set16 operation on the FSP-M PCD database's LocalToken `6` is the direct API path that dispatches the registered callback for DynamicEx `A1AFF...:0x30004` (which maps to LocalToken 6 in the FSP-M Raw database). The callback receives the new 16-bit value through TokenData before the setter commits the value.
+
+**One-shot behavior:** callback `0xFFB368DE` reads `TokenData`, then queries DynamicEx `A1AFF...:0x30005` through GetSizeEx (`+0x38`) and GetPtrEx (`+0x30`). It skips parsing if size `<= 0x10`; otherwise it processes the SKU-delta payload. Both the size-gate exit and the normal parse exit converge on `0xFFB36A17–0xFFB36A26`, which calls CancelCallback (`0xFFB36FED`, flag `0`) for the same callback/token/GUID. Thus the callback removes itself after its first dispatch even when the payload is absent/too small.
+
+**Payload effects:** when the buffer is large enough, the callback constructs a GUID HOB using the GUID pointer at buffer-relative `+0x14` and length at `+0x24`, then copies the corresponding bytes into the HOB payload. It scans SKU-delta records, compares the WORD selector from TokenData plus two DWORD key fields, and for matching records writes bytes directly into the PCD database: the low 24 bits of each record DWORD are used as a database-relative offset and the high byte is written as the replacement byte. This is direct database mutation, not a series of PCD Set calls.
+
+**Evidence boundary:** the static code proves registration, the Set16-to-dispatch mechanism, callback arguments, payload gate, HOB construction, direct byte-patch operation, and self-cancellation. It does not prove that a caller actually invokes Set16(LocalToken 6), that registration succeeds at runtime, or that token `0x30005` has a nontrivial runtime size/pointer. The writer of LocalToken 5 / DynamicEx `0x30005` remains unknown.

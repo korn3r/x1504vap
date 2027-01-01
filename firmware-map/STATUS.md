@@ -211,3 +211,12 @@ These findings are examples of the internal implementation graph. PPI/HOB GUIDs 
 5. Keep primary and backup firmware volumes and modules distinct until dispatch/selection evidence joins them.
 6. Treat Linux runtime as a corroborating view of enumeration and hardware, not as the normative ASUS control algorithm.
 7. For Windows behavior, identify actual callers and arguments; API imports or strings alone do not prove a specific operation.
+
+### 2.9 DPTF additional participant ID-map audit
+
+**Completed:** [DPTF participant-ID map vs. ACPI Device declarations](inventories/dptf-additional-participant-id-map-audit.md).
+
+- GHID maps TFN1–TFN3, TPCH, TPWR, BAT1, and CHRG to CPU-dependent INTC IDs, but these UID strings are not Device declarations in ssdt9.dsl.
+- Cross-check of all 157 current SSDT Device declaration records finds no matching terminal names for these seven UIDs.
+- Do not infer Device existence or runtime participant behavior from GHID mapping or INF model support. Missing xh_adlLP/SSDT11 AML and other platform variants remain coverage gaps.
+- Next: search by returned INTC _HID values across all tables and recover SSDT11; then audit WMI0/UAT2/ATKD/WFDE/WFTE separately.

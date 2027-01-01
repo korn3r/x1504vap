@@ -442,3 +442,18 @@ The FvBb1Pei ROML HOB GUID is 00781CA1-5DE3-405F-ABB8-379C3C076984. RomLayoutPei
 The publisher validates _FVH at FVBase+0x28 and installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1-BF21-4761-BB12-EB0031AABB39) with FvFormat, FvInfo and FvInfoSize. It also registers MemoryDiscovered notifications to process further candidate structures.
 
 The FSP-M ROML record at index 21 (base 0xFF7E2000, size 0x150000, field +0x20=1, flags +0x24=0x0200) has not yet been proven to pass the RomLayoutPei predicates. See the FSP dispatch boot-path analysis for exact offsets and remaining checks.
+
+
+## FSP-M attributes against RomLayoutPei gates (2027-01-01)
+
+FSP-M source ROML entries:
+- record 6: base 0xFFB30000, length 0x150000, DWORD1=0, DWORD5=0x0200;
+- record 21: base 0xFF7E2000, length 0x150000, DWORD1=0, DWORD5=0x0200.
+
+FvBb1Pei's guarded PEIM-entry branch sets PcdFspmBaseAddress=0xFF7E2000 and PcdFspsBaseAddress=0xFF732070; it does not set bit 0x02 on record 21. Its fallback branch ORs 0x80 into record 21, producing 0x0280. The primary record 6 remains 0x0200. Thus neither possible FSP-M attribute value has low-byte bit 0x02 set.
+
+RomLayoutPei's initial ROML-HOB loop at 0xFFFCD A88 requires low-byte flag 0x02 set and bit 0x20 clear before calling 0xFFFCD61C. Both FSP-M entries fail that initial-loop gate under either FvBb1Pei attribute outcome.
+
+The separate MemoryDiscovered callback at 0xFFFCD690 has a branch requiring DWORD5 & 0x083E == 0, DWORD5 & 0x0200 != 0, and a zero companion DWORD, followed by FV-header and exclusion checks. Both 0x0200 and 0x0280 satisfy the first two mask tests, and source DWORD1 is zero. This establishes only coarse eligibility; the local candidate pointer mapping and remaining checks are not yet proven.
+
+Because the callback is registered for EFI_PEI_MEMORY_DISCOVERED_PPI_GUID, this route alone cannot explain early availability of FSP-M PreMem code for FspMemoryInit. Continue the direct FSP-M API caller search using PcdFspmBaseAddress.

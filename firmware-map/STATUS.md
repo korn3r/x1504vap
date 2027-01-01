@@ -79,6 +79,18 @@ The focused four-device audit has been expanded and corrected in [windows-acpi-p
 - **Windows constraint:** the captured Windows PnP snapshot has a present `ACPI\\MSFT0101` devnode. This confirms the Windows namespace exposed the TPM 2.0 HID in that snapshot, but does not reveal the exact Windows DSDT bytes or prove every AML method was exercised.
 - **Scope:** the four former NameSeg-normalization cases (AC0_, LID_, EC0_, TPM_) are all reconciled. The 59-node reconciliation has no unmatched terminal names in the inspected ASL sources. Full property/condition/runtime auditing remains open.
 
+### 2.8 SSDT7 thermal cooling and DPTF participant audit
+
+**Completed:** [SSDT7 fan/TZ00 and DPTF IETM/SEN1–SEN9 audit](inventories/windows-acpi-thermal-ipf-ssdt7-ssdt9-audit.md).
+
+- SSDT7 FAN0–FAN4 each reference FN00–FN04 via _PR0. FN00–FN04 maintain mutex-protected AML software state (CVF0–CVF4); FNCL aggregates VFN0–VFN4 and, under ECON/ECAV/ETMD gates, writes AC0F/AC1F/zero to EC PENV and issues ECMD(0x1A). This does not prove physical fan RPM or actual Windows _ON/_OFF calls.
+- TZ00 has _AL0–_AL4 mapped one-to-one to FAN0–FAN4, conditional _TMP source, and _PSL package length selected from TCNT.
+- DPTF SSDT IETM _STA requires DPTF=1 and IN34=1. _HID is CPU-dependent via GCID/GHID; the supplied Windows snapshot shows INTC10A0 for IETM and INTC10A1 for SEN1–SEN9, consistent with one GHID branch.
+- SEN1–SEN9 use EC0.ECAV/EC0.RRAM selectors 0x9070, 0x9071, 0x9072, 0x9079–0x907E and CTOK conversion. SEN6/SEN7 _STA both test S5DE; this source anomaly is preserved, not silently corrected.
+- Windows PnP snapshot has all nine SEN participants and IETM present under Intel ipf_acpi, INF oem5.inf version 1.0.11404.39976.
+
+Next: trace global writers/initializers and audit remaining DPTF participants TFN1–TFN3, TPCH, TPWR, BAT1, CHRG, including non-enumerated nodes.
+
 ### 2.7 Expanded Windows ACPI property audit — batch 1
 
 **Completed source-level audit:** [expanded batch 1](inventories/windows-acpi-properties-expanded-batch-01.md).

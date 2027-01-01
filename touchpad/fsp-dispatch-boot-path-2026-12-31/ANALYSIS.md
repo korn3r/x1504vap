@@ -5010,3 +5010,52 @@ Do not inspect the 9,699 generic `0x38` matches. A useful next pass must:
 
 The caller remains **Unknown**. Do not treat the first-pass scanner's generic candidate count as positive evidence.
 
+
+
+## Follow-up: RomLayoutPei ROML gates decoded directly from TE disassembly (2027-01-01)
+
+### Image identity
+
+- Module: `RomLayoutPei`, FV_BB1_BACKUP; primary FV_BB1 image-section SHA-256 was independently reported identical.
+- TE image SHA-256: `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`.
+- ImageBase: `0xFFFC D05C` (metadata ImageBase 4294758492); .text disassembly begins at `0xFFFC D29C`.
+- Disassembly: `FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm`.
+
+### Initial ROML-HOB loop
+
+The main loop at `0xFFFC DA88–DAE2` obtains 0x28-byte ROML source records and checks DWORD5 at record +0x24:
+
+- `0xFFFC DAAC`: `test BYTE PTR [esp+0x2c],0x02`; records without bit 0x02 are skipped.
+- `0xFFFC DAB3`: `test BYTE PTR [esp+0x2c],0x20`; records with bit 0x20 are skipped.
+- Only records with bit 0x02 set and bit 0x20 clear reach `0xFFFC D61C`.
+- `0xFFFC D61C` checks the record through helper `0xFFFC D485`, then helper `0xFFFC D5AD`, and transfers to `0xFFFC E0BA` for FV-info handling.
+
+FSP-M ROML records 6 and 21 have DWORD5 `0x0200`; FvBb1Pei's fallback may change record 21 to `0x0280`. Neither value has low-byte bit 0x02 set. Therefore neither primary nor backup FSP-M record can reach this initial ROML-loop publication path under the statically observed attribute outcomes.
+
+### MemoryDiscovered callback: exact branch structure
+
+The callback begins at `0xFFFC D690`. It obtains the PEI boot mode through interface slot +0x28, gets the ROML-derived list, and iterates 0x28-byte records.
+
+For each candidate, the callback has two distinct branches:
+
+1. If DWORD5 bit 0x20 is set, it calculates a page count from a size field and calls PEI Services slot +0x48 (AllocatePages), allocation type 4, then copies the candidate data into the allocated range. It subsequently enters common validation/processing.
+2. If bit 0x20 is clear, it checks bits 0x04 and 0x02. If neither is set, it applies the additional mask tests at `0xFFFC D74C–D75F`: `DWORD5 & 0x083E == 0`, `DWORD5 & 0x0200 != 0`, and a companion local DWORD must be zero. It then tests a candidate pointer's `+0x28` value against `_FVH` at `0xFFFC D761–D76C`, and compares the current record against two exclusion-list results (`0xFFFD337C` and `0xFFFD332C`) at `0xFFFC D76E–D786`.
+
+Both FSP-M attribute values `0x0200` and `0x0280` pass the coarse bit-mask conditions (`& 0x083E == 0`, `& 0x0200 != 0`); source DWORD1 is zero. This does **not** prove they are published: the local candidate pointer's origin and the exact exclusion-list semantics have not yet been resolved. In particular, do not assume the pointer tested for `_FVH` is the record's base until its stack/dataflow is mapped.
+
+The callback's notification is registered for `EFI_PEI_MEMORY_DISCOVERED_PPI_GUID`; even if it eventually publishes FSP-M, it is a post-MemoryDiscovered route and cannot by itself explain how FSP-M PreMem code became available for the initial `FspMemoryInit` call.
+
+### FV_INFO publication helper
+
+The standard publisher path is reached from `0xFFFC E0BA`. It checks the candidate FV signature at base +0x28, calls the FV validation helper, allocates a 0x18-byte interface object, fills its FV base/size-related fields, and proceeds through the InstallPpi wrapper. The descriptor at `0xFFFD342C` is independently decoded as `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` GUID `49EDB1C1-BF21-4761-BB12-EB0031AABB39` (see the existing provider cross-reference). This confirms the interface identity, but does not establish that FSP-M record 21 reaches the publisher.
+
+### Evidence status
+
+- **Confirmed (static):** the initial ROML loop requires DWORD5 bit 0x02 and rejects bit 0x20; FSP-M records 6/21 with `0x0200` or `0x0280` fail the initial gate.
+- **Confirmed (static):** the MemoryDiscovered callback has a separate bit-0x20 allocation/copy path and a non-bit-0x20 path with the `0x083E`, `0x0200`, companion-DWORD, FV-signature and exclusion checks described above.
+- **Confirmed (static):** the FV_INFO interface descriptor GUID is `49EDB1C1-BF21-4761-BB12-EB0031AABB39`.
+- **Observed:** FSP-M record 6 and 21 values pass only the callback's coarse attribute tests.
+- **Unknown:** exact mapping of callback stack locals to ROML fields after the copy/allocation helper; whether the candidate pointer resolves to either FSP-M base; whether FSP-M is excluded by either list; whether InstallPpi succeeds; and whether the callback executes on the target boot.
+- **Not established:** no evidence yet shows that RomLayoutPei publishes either FSP-M FV before MemoryDiscovered or that the MemoryDiscovered callback actually publishes record 21.
+
+Next discriminating work: recover the callback's stack-local layout through `0xFFFC D6BE–D7A8`, resolve the two exclusion-list GUID/data structures, and independently validate the `_FVH` check pointer against the exact ROML record base. Keep this separate from the direct FSP-M API caller search.

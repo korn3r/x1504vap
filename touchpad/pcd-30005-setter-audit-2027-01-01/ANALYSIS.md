@@ -643,3 +643,72 @@ Joining the 183-call inventory to `pcd-interface-guid-crossref.jsonl` by object 
 - After excluding the two SiInitPreMemFsp copies (62 records, both GUID-positive because of unrelated PCD GUID data), the remaining 121 calls partition into 74 records across 38 GUID-positive objects and 47 records across 44 objects without a PCD GUID hit.
 
 This is only a triage partition. A GUID hit anywhere in an object does not establish that its +0x4C receiver is a PCD_PPI, and no GUID hit does not exclude a PPI pointer supplied through a parameter or another interface. The next pass should reuse existing receiver/ABI closures for the 38 GUID-positive objects and focus new receiver provenance on the 44 no-hit objects.
+
+
+## No-PCD-GUID object triage: all 47 +0x4C call records (2027-01-01)
+
+Input: `pcd-slot-4c-all-calls.jsonl` joined to `pcd-interface-guid-crossref.jsonl` by object SHA-256. The no-GUID partition contains 47 call records across 44 distinct objects. The cross-reference file has 64 no-hit objects overall; 20 of those are not present in the +0x4C call inventory.
+
+Detailed per-call classifications and preserved call contexts are in:
+`pcd-slot-4c-no-guid-triage.jsonl` (47 records).
+
+### Result
+
+- **46/47 calls are PEI Services `AllocatePool`**, not PCD setters.
+- **1/47 call remains an unresolved nested-interface method** in RstVmdPeim. Its receiver is not the PEI Services table itself, and no PCD_PPI receiver provenance has been established.
+- **No PCD_PPI.SetPtr or EFI_PEI_PCD_PPI.SetPtr call was confirmed in this no-GUID partition.**
+
+### SIDT-recovered PEI Services group
+
+The scanner's 18-instruction call contexts expose the common SIDT recovery sequence at 35 callsites across 34 objects. A further TcgPei callsite at RVA `0x843` has the same recovery earlier in its containing function (RVA `0x7BE–0x7C8`), outside the scanner's local call window. Thus the full-function review identifies 36 SIDT-derived PEI Services `AllocatePool` calls across 35 objects.
+
+Common sequence:
+1. `SIDT` writes a local 6-byte IDTR descriptor.
+2. The code reads the IDTR base and obtains the PEI Services object from `[IDTR.base-4]`.
+3. It dereferences the object to the method table and calls slot `+0x4C`.
+4. The call has three stack arguments, matching `AllocatePool(PeiServices, Size, Buffer**)` under the recovered private-table bias.
+
+The bias is independently grounded by the PlatformInitPostMem D570 wrapper: the same SIDT-derived object calls `InstallPpi` through private slot `+0x18`, while the standard PEI Services `InstallPpi` offset is `+0x08`. Therefore the private pointer is biased by `+0x10`; private slot `+0x4C` maps to standard PEI Services slot `+0x3C`, `AllocatePool`. See `ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/D570-PLATFORMINITPOSTMEM-PPI-PUBLICATION.md`.
+
+The additional TcgPei call at `0x843` uses:
+- PEI Services pointer in ESI, recovered at `0x7BE–0x7C8`;
+- allocation size `DWORD [EDI+0x1C] + 0x20`;
+- output pointer at `[ESP+0x10]`.
+This is the same three-argument AllocatePool ABI.
+
+### Other PEI Services AllocatePool callsites
+
+These 10 records across eight objects have independently traced PEI Services receivers and AllocatePool argument shapes:
+
+| Module / copy | Callsite(s) | Receiver evidence |
+|---|---|---|
+| Recovery | `0xC58` | PEI Services pointer cached at global `0x1640` from ESI; same table is called at `+0x28` (GetBootMode). |
+| IntelGraphicsPeim | `0x4302` | PEI Services pointer cached at global `0x1B7F8`; same table is called at `+0x20` (LocatePpi) and `+0x18` (InstallPpi). |
+| TcgPeiplatform | `0x3B1` | ESI is the PEI Services receiver; same table is used for a five-argument `+0x20` LocatePpi call. |
+| AsusModuleToIntPeiWrapper copies | `0xFFC F D05C` / `0xFF9A F05C` | EDI is the PEI Services receiver; same table is used for `+0x20` LocatePpi. (Addresses without spaces: `0xFFCFD05C`, `0xFF9AF05C`.) |
+| CmosPei primary | `0xFF9A49CA`, `0xFF9A4C47` | PEI Services receiver in ESI; allocation calls use the three-argument AllocatePool shape. |
+| CmosPei backup | `0xFFCF29CA`, `0xFFCF2C47` | Backup copy of the same PEI Services paths; `0xFFCF2C47` requests `0xDC` bytes. |
+| FsRecovery | `0xB1E` | EDI is the PEI Services receiver; adjacent `+0x48` call has the four-argument AllocatePages shape, while `+0x4C` has the three-argument AllocatePool shape and requests `0x14` bytes. |
+
+### RstVmdPeim: one unresolved nested-interface call
+
+- Object SHA-256: `c56087ce7a197b81475472f1726c2f9f0871d24affd8fc257a99042a8b3329a5`.
+- Callsite: RVA `0x4BA3`, `call DWORD PTR [EAX+0x4C]`.
+- RstVmdPeim caches the PEI Services object at global `0x19530`; helper `0x4533` obtains it from `[IDTR.base-4]` when the cache is empty.
+- At `0x4B98–0x4BA3`, the code loads `[PEI Services table+0x60]` into EAX and calls slot `+0x4C` on that returned nested pointer. This is not a direct call through the PEI Services table's own `+0x4C` slot.
+- The same nested pointer is used by adjacent wrappers at method slots `+0x30`, `+0x34`, `+0x38`, `+0x3C`, `+0x40`, and `+0x48`. Its semantic interface identity is not assigned here.
+- RstVmdPeim's separately installed PPI GUID is `A16473FD-D474-4C89-AEC7-90B83C738609` at RVA `0x1923C`; no evidence ties the `0x4BA3` receiver to the PCD_PPI interface or to that installed callback interface.
+
+Status: **Unknown nested interface method; not a confirmed PCD setter.** Do not turn the absence of a PCD GUID hit into a global negative claim.
+
+### Updated accounting
+
+| Partition | Calls | Result |
+|---|---:|---|
+| SiInitPreMemFsp C56C +0x4C cluster | 60 | Private address-builder/memory-access interface, not PCD |
+| SiInitPreMemFsp SIDT-derived service calls | 2 | PEI Services, not PCD |
+| No-GUID partition: PEI Services AllocatePool | 46 | Not PCD setters |
+| No-GUID partition: RstVmd nested interface | 1 | Unresolved; no PCD provenance |
+| GUID-positive partition remaining after the above | 74 | Retain prior per-object receiver/ABI closures; see earlier sections |
+
+This closes the 47-call no-GUID partition for PCD-target purposes except for the one RstVmd nested-interface identity question. It does not replace the required receiver/ABI proof in the GUID-positive partition, and it does not establish runtime execution.

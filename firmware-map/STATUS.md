@@ -271,3 +271,8 @@ Static review of FV_MAIN_WRAPPER PegaSmiDxe (PE32+ x86-64, SHA-256 `6a5a9ecfe7a2
 ### 2.15 Runtime RAMB/PMIM values confirmed
 
 User ran read-only ACPICA evaluations: `\\_SB.RAMB = 0x73EFE018`; `\\_SB.PMIM = 0x73EF5000`. RAMW occupies 0x73EFE018–0x73EFE117; PMIM is stored at 0x73EFE042; WMIA occupies 0x73EF5000–0x73EFDFFF. Both intervals lie within the previously observed NVS reservation 0x73E11000–0x73EFEFFF and do not overlap. This completes the runtime pointer values and corroborates PegaBsDxe's static PMIM writer. The initializer/owner of RAMB and the 0x100-byte RAMW backing structure remain unknown. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.16 Targeted RAMB writer scan — additional candidates
+
+A follow-up disassembly search identified `SbDxe` (FV_MAIN_WRAPPER, SHA-256 `da4b672c68eb4fd22df7ff98b967484340bc9556f5e905e0a0810ae5ac48494d`) as a direct user of ports 0x72/0x73. Its reviewed sequence at RVA 0x1255–0x1264 selects index 0x03 and writes zero; it does not touch D0–D3 and is not the RAMB initializer. An apparent FspInit port-I/O hit at disassembly address 0x4700 is in its .data section and is excluded as non-code. The RAMB/D0–D3 writer remains unknown. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

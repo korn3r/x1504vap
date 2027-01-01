@@ -103,3 +103,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [Windows PNP0C14 endpoint audit](inventories/windows-pnp0c14-wmi-endpoint-audit.md) — five separate ACPI-WMI providers, _WDG GUIDs, AML dispatchers, and Windows PnP correlation.
 
 - [WMI0 _WDG and AML dispatch audit — batch 1](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md) — 22 _WDG records, WQ/WS storage banks, WM05→WMIG→WGLN dispatch and EC/SMI paths.
+
+- [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — runtime PMIM value, extended CMOS selector gaps, NvramPei/PegaPeim behavior, and remaining RAMB ownership questions.

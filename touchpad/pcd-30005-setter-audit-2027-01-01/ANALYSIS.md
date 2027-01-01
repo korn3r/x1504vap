@@ -549,3 +549,27 @@ Prioritize the remaining ways to alter the FSP-M database instance, not another 
 4. Keep LocalToken 5 / DynamicEx `0x30005` separate from LocalToken 6 / DynamicEx `0x30004` (callback trigger), and from DynamicEx `0x30006` (UINT64 VPD-base value).
 
 The previous 43-object GUID-hit sweep is not a global negative: it does not cover receiver-passed wrappers or direct database writes in objects without a static GUID occurrence.
+
+
+## ABI-aware recheck: LocalToken 5 versus DynamicEx token 0x30005 (2027-01-01)
+
+A further pass over the committed `+0x4C` callsite inventory corrects an important search distinction:
+
+- `PCD_PPI.SetPtr` at slot `+0x4C` takes a **local token number**, not a DynamicEx token-space GUID plus token.
+- In the FSP-M Raw database, DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` maps to **LocalToken 5**.
+- Therefore searching only for literal `0x30005` in `+0x4C` callers is not a sufficient test. The relevant immediate-token check is LocalToken `5`.
+
+Recheck result:
+- Inventory: 179 `+0x4C` callsite rows / 84 object hashes.
+- No callsite's final four recorded PUSH instructions contains immediate `5` (including `0x5`), so no direct immediate-LocalToken-5 candidate was found in the recorded windows.
+- The PCD_PPI-GUID-positive candidates previously confirmed as true `PCD_PPI.SetPtr` remain non-target:
+  - PlatformInitPreMem primary/backup: LocalToken `0x2B`, call `0xFFC99BF9` / backup equivalent.
+  - PlatformInfoPei primary/backup: LocalToken `0x17E`, call `0xFFC92544` / backup equivalent.
+- Other reviewed PCD-GUID-positive `+0x4C` patterns use PEI Services / AllocatePool ABI or are helper wrappers; a GUID occurrence elsewhere in an object does not identify the receiver of the `+0x4C` call.
+
+Evidence status:
+- **Confirmed:** the target DynamicEx token maps to FSP-M LocalToken 5.
+- **Observed negative (bounded):** no immediate LocalToken 5 appears in the final four PUSH instructions captured for the 179 recorded `+0x4C` calls.
+- **Not excluded:** LocalToken 5 passed in a register or stack variable; a wrapper whose token argument is selected dynamically; calls omitted by the inventory's context window; direct database writes; or a setter call in an object outside this 84-object inventory.
+
+This recheck does not identify the producer. Next, prioritize dynamic argument provenance and direct database/HOB mutation rather than repeating literal `0x30005` searches.

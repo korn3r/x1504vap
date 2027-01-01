@@ -1467,7 +1467,7 @@ This completes the +0x4C scan but does not close the target-writer investigation
 
 ### Correction to the +0x4C completion note (2027-01-01)
 
-The preceding note incorrectly described PlatformInitPreMem call `0xFFC99BF9` as a confirmed `PCD_PPI.SetPtr`. That attribution is withdrawn. The call receiver comes from helper `0xFFC9994E`, which looks up the GUID at `0xFFC9B298`; the 16 bytes at that data address decode to `283A9709-EB6A-5543-81CE-806D74ABC448`, not `PCD_PPI_GUID` `06E81C58-4AD7-44BC-8390-F10265F72480`. It is therefore an unrelated interface call. The +0x4C inventory remains 179 raw candidates / 84 objects, with no confirmed PCD_PPI.SetPtr callsite established from it. The correct ABI slot is still +0x4C for PCD_PPI.SetPtr, but receiver provenance is mandatory.
+The prior withdrawal was incorrect. The raw `.data` bytes at `0xFFC9B298` (`.data+0x1E0`, `.data` VA `0xFFC9B0B8`) are `58 1C E8 06 D7 4A BC 44 83 90 F1 02 65 F7 24 80`, which decode to `06E81C58-4AD7-44BC-8390-F10265F72480` (`PCD_PPI_GUID`). Helper `0xFFC9994E` passes this GUID to PPI lookup helper `0xFFC9404E`; call `0xFFC99BF9` through slot `+0x4C` is therefore confirmed `PCD_PPI.SetPtr` with local token `0x2B`, size pointer, and buffer. It is not a DynamicEx writer for `A1AFF049-...:0x30005` because this API has no token-space GUID argument.
 
 
 ### Cross-database role of DynamicEx A1AFF...:0x30005 (2027-01-01)
@@ -1494,3 +1494,8 @@ This makes a SKU-delta/configuration payload the strongest current semantic inte
 - Unknown: the exact symbolic PCD name, the producer of a nontrivial runtime buffer, and whether the same buffer contents are presented to both PCD database instances.
 
 This shifts the next writer search toward the producer of the SKU-delta/configuration payload and the point where it is made available to the FSP-M PCD service. Do not equate this payload with the relocation-map HOB merely because the FSP-M code copies a GUID from its contents; that GUID and payload must be decoded from runtime or source bytes before assigning a role.
+
+
+### PCD interface GUID cross-reference inventory (2027-01-01)
+
+Committed input: `touchpad/pcd-30005-setter-audit-2027-01-01/pcd-interface-guid-crossref.jsonl` (Git blob SHA `04d38ec5e553ba7e8ff3bdffacae2108557b4274`). Parsed result: 116 object records, 0 JSON parse errors, 207 `+0x30` call candidates, 179 `+0x4C` candidates, 16 `+0x64` candidates. 52 objects have at least one PCD GUID hit (43 `PCD_PPI` hit records and 30 `EFI_PEI_PCD_PPI` hit records; objects can contain both). The GUID hit is an object-level `.data` occurrence, not by itself proof that a particular call receiver was acquired with that GUID. Confirm the lookup dataflow per callsite. For `PlatformInitPreMem` SHA `f9c77d...`, the helper-to-lookup dataflow and exact bytes at `.data+0x1E0` establish the `PCD_PPI` receiver and validate the `+0x4C` call at `0xFFC99BF9`.

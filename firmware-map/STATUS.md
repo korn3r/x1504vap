@@ -79,6 +79,21 @@ The focused four-device audit has been expanded and corrected in [windows-acpi-p
 - **Windows constraint:** the captured Windows PnP snapshot has a present `ACPI\\MSFT0101` devnode. This confirms the Windows namespace exposed the TPM 2.0 HID in that snapshot, but does not reveal the exact Windows DSDT bytes or prove every AML method was exercised.
 - **Scope:** the four former NameSeg-normalization cases (AC0_, LID_, EC0_, TPM_) are all reconciled. The 59-node reconciliation has no unmatched terminal names in the inspected ASL sources. Full property/condition/runtime auditing remains open.
 
+### 2.7 Expanded Windows ACPI property audit — batch 1
+
+**Completed source-level audit:** [expanded batch 1](inventories/windows-acpi-properties-expanded-batch-01.md).
+
+Additional Windows-enumerated nodes audited from DSDT include PAGD, PDRC, LDRC, URSC, IOTR, ICLK, PWRB, PS2K, AWAC, PEPD, THRM, and THM2. Key conditional interfaces:
+- PAGD._STA is gated by `_OSI("Processor Aggregator Device")`.
+- PDRC._CRS is dynamically populated through GMHB/GDMB/GEPB/GPCB/GPCL and optional HPTB data.
+- URSC.UARB and IOTR._CRS construct resources from runtime arguments/global selectors.
+- ICLK uses a chipset-dependent SystemMemory window and exposes four or six indexed clock fields depending on PCHS.
+- AWAC._STA depends on STAS; its time fields use SystemCMOS.
+- THRM and THM2 obtain temperature/threshold values through EC0 AML methods.
+- PS2K advertises a PS/2-compatible keyboard resource path; physical use is not established.
+
+This batch is source analysis, not a Windows AML call trace. SSDT7 FAN0–FAN4/TZ00 and Windows sensor/WMI nodes remain for later batches. The firmware-wide inventory remains broader than the Windows PnP snapshot.
+
 ### 2.6 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |

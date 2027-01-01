@@ -151,3 +151,20 @@ A literal scan of the primary and backup FSP-T disassemblies found no direct occ
 **Not established:** any FSP-T access to BDF 00:1F.5, offset 0xDC.
 
 **Next:** enumerate direct callers of the six generic helpers above and trace the address argument backwards. Prioritize callers that pass values sourced from tables, chipset descriptors, or runtime UPD/config structures. Do not equate the fixed BDF 00:00.0 accesses with the VTF selector read.
+
+
+## FSP-T generic PCI helper callsite triage (2027-01-01)
+
+Direct-call xrefs in the primary FSP-T disassembly were enumerated for the six low-level helpers. Each helper has one direct caller in the internal access-wrapper layer:
+- 0xFFC864B4 (byte read) is called by 0xFFC81E49.
+- 0xFFC8650C (byte write) is called by 0xFFC81E7F and 0xFFC81EBC.
+- 0xFFC86566 (word read) is called by 0xFFC81F56.
+- 0xFFC865BF (word write) is called by 0xFFC81F8C.
+- 0xFFC8661D (DWORD read) is called by 0xFFC82050.
+- 0xFFC86668 (DWORD write) is called by 0xFFC82086.
+
+The next layer contains bitfield and masked read/modify/write wrappers. Direct callers include 0xFFC81F0E/0xFFC81F32, 0xFFC81FC9/0xFFC81FF2/0xFFC8201D, and 0xFFC820C3/0xFFC820E9/0xFFC8210F. Higher-level callsites include 0xFFC82470, 0xFFC82A54, 0xFFC837D7/0xFFC837E5, 0xFFC8386B/0xFFC83878, and several calls in the 0xFFC85Bxx-0xFFC85Dxx range.
+
+Examples of caller-supplied values include 0x000FC054 at 0xFFC82471 and 0x000FA000 at 0xFFC81BB6; these are not the literal CF8 selector 0x8000FDDC. The wrappers combine caller arguments with register/bit offsets before calling the low-level helper. Their full semantics and the provenance of the caller's PCI address/context remain unresolved.
+
+**Result:** the FSP-T generic PCI path cannot yet be excluded as a possible dynamic access to BDF 00:1F.5, offset 0xDC. No reviewed callsite has been shown to resolve to that BDF/register. The next step is to trace the context/base argument and caller data structures for the higher-level xrefs, rather than searching only for fixed selector constants.

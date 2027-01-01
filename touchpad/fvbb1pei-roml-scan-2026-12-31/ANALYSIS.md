@@ -457,3 +457,16 @@ RomLayoutPei's initial ROML-HOB loop at 0xFFFCD A88 requires low-byte flag 0x02 
 The separate MemoryDiscovered callback at 0xFFFCD690 has a branch requiring DWORD5 & 0x083E == 0, DWORD5 & 0x0200 != 0, and a zero companion DWORD, followed by FV-header and exclusion checks. Both 0x0200 and 0x0280 satisfy the first two mask tests, and source DWORD1 is zero. This establishes only coarse eligibility; the local candidate pointer mapping and remaining checks are not yet proven.
 
 Because the callback is registered for EFI_PEI_MEMORY_DISCOVERED_PPI_GUID, this route alone cannot explain early availability of FSP-M PreMem code for FspMemoryInit. Continue the direct FSP-M API caller search using PcdFspmBaseAddress.
+
+
+## RomLayoutPei callback gate disassembly follow-up (2027-01-01)
+
+The exact RomLayoutPei TE disassembly has now been inspected: object SHA-256 `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`, archived at `FW_DUMP/objdump-archive/objects/1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09/disassembly.asm`.
+
+The initial loop at `0xFFFCD A88` accepts only records with DWORD5 bit `0x02` set and bit `0x20` clear, then calls `0xFFFCD61C`. FSP-M records 6 and 21 carry `0x0200`; record 21 may become `0x0280` in FvBb1Pei's fallback. Both fail the initial bit-0x02 requirement.
+
+The MemoryDiscovered callback at `0xFFFCD690` is a distinct path. For records with bit `0x20` set it can allocate pages via PEI Services slot `+0x48` and copy candidate data. For the bit-0x20-clear path, FSP-M's `0x0200`/`0x0280` values pass the coarse checks `DWORD5 & 0x083E == 0` and `DWORD5 & 0x0200 != 0`, with source DWORD1 zero. The callback then checks a local candidate pointer's `+0x28` for `_FVH` and compares against two exclusion-list results (`0xFFFD337C`, `0xFFFD332C`). The stack-local-to-record mapping and exclusion semantics are unresolved; do not conclude FSP-M is accepted or rejected by this callback.
+
+The FV_INFO descriptor GUID at `0xFFFD342C` is `49EDB1C1-BF21-4761-BB12-EB0031AABB39`. This confirms the publisher's interface identity, not that FSP-M record 21 reaches it. Because the callback is MemoryDiscovered-notified, it cannot alone explain early FSP-M PreMem launch.
+
+**Updated status:** initial-loop exclusion of FSP-M is confirmed statically. MemoryDiscovered eligibility is only coarse; actual publication remains unknown. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md` for detailed instruction ranges and evidence boundaries.

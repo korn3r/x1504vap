@@ -1174,3 +1174,49 @@ On valid ADLUPD_T/PD_T path:
 - **Confirmed:** exact stack alias R, R+7, R+8, and R+0xC; PD_T+0xC0 and +0xC4 values are placed in Bank B record; the nested substructure is consumed by Bank B's common tail for modes 1/2.
 - **Confirmed:** Bank B mode at R+0 remains separate from the PD_T-derived substructure's first byte at R+0xC.
 - **Unknown:** semantic names of PD_T+0xB8..+0xC4 fields, meaning of Bank B mode byte R+0, PCR register names at 0x23C..0x254, and runtime branch selection.
+
+
+
+## Correction: Bank B record base and PD_T field mapping (supersedes prior stack-alias subsection)
+
+A fresh instruction-by-instruction ESP accounting found that the earlier definition of R was displaced by 0x10 bytes. The earlier claims that PD_T+0xC0 is at R+7 and PD_T+0xC4 at R+8 were incorrect. This section is authoritative.
+
+Let **S** be ESP in `0xFFC81A46` after saving EBX and ESI, at `0xFFC81A51`.
+
+- `0xFFC82D1C` receives output pointer EDI = S+0x10.
+- At `0xFFC81AA1`, after the two PCI write calls, the caller sets EDX = S+0x10 and calls `0xFFC82FFE`.
+- Therefore **R = S+0x10** is both the output base used by `0xFFC82D1C` and the Bank B record pointer passed to `0xFFC82FFE`.
+- The PD_T+0xC0 byte output is a separate pointer at S+0x0B = R-5. It is loaded into CL at `0xFFC81A9D` and passed as the independent index argument to `0xFFC82FFE`.
+- The PD_T+0xC4 DWORD output is stored at S+0x0C = R-4, not inside the Bank B record.
+
+### Correct final record contents on valid-PD_T path
+
+`0xFFC82D1C` copies the following bytes into R:
+
+| Record offset | Source |
+|---|---|
+| R+0 | PD_T+0xBC |
+| R+1 | PD_T+0xBD |
+| R+2 | PD_T+0xB8 |
+| R+3 | PD_T+0xB9 |
+| R+4 | PD_T+0xBA |
+| R+5 | PD_T+0xBB |
+| R+6 | PD_T+0xBE |
+| R+7 | PD_T+0xBF |
+
+Important: the copy loop count is **2**, not 4. It writes R+2..R+5 and does not overwrite R+6/R+7. The earlier overwrite claim for PD_T+0xBE/+0xBF is withdrawn.
+
+The routine zeroes DWORDs at R+8, R+0xC, R+0x10, R+0x14, and R+0x18. The first two are cleared by the two-iteration loop; the latter three are explicitly cleared at `0xFFC82D97–0xFFC82DA0`.
+
+### Consequences
+
+- Bank B mode byte `[R+0]` is directly copied from **PD_T+0xBC**. It is not unknown and is not an unrelated uninitialized stack byte.
+- Bank B consumes bytes R+1..R+7, all directly sourced from PD_T+0xBD and PD_T+0xB8..+0xBF.
+- The independent Bank B index argument CL is **PD_T+0xC0**.
+- PD_T+0xC4 is not a Bank B record field. It is written to a separate local DWORD at R-4 and then loaded into ECX as data for the first PCI configuration write at selected PCI base+0x10. The second write at base+0x14 uses ECX=0.
+- Thus the two PCI writes are sourced as: first data = PD_T+0xC4; second data = zero. This is a static dataflow finding; active target BDF and runtime values remain unknown.
+
+### Evidence boundary
+
+- **Confirmed:** exact shared output/record base R; all eight record byte sources; index PD_T+0xC0 passed separately; PD_T+0xC4 stored at R-4 and used as first PCI write data; zeroed DWORD fields.
+- **Unknown:** semantic names and intended meanings of PD_T+0xB8..+0xC0 and +0xC4; runtime values/mode; selected BDF and whether the path executes on a given boot.

@@ -395,3 +395,61 @@ This is a real direct access to the same port pair, but its observed selector is
 - Whether the RAMB value is written once during early boot or can be updated later.
 
 The next pass must continue through firmware images with direct or helper-mediated writes to selectors D0–D3, and inspect any common CMOS/indexed-I/O abstraction rather than treating every 0x72/0x73 user as a candidate. Search-index results alone are not a complete negative proof.
+
+
+## 12. Cross-phase meaning of the PegaPeim bit-2 gate (2027-01-01)
+
+A focused reconciliation with the existing address-context disassembly audit shows that byte `0xFE001024` bit 2 is a shared cross-phase condition, not a PegaPeim-private flag.
+
+### 12.1 Confirmed consumers and writer
+
+- **PegaPeim, FV_BB PEIM:** VA `0xFFCFC596–0xFFCFC59F` tests mask `0x04`. If clear, the callback returns without the extended-index clear. If set, VA `0xFFCFC5A1–0xFFCFC5B8` iterates selectors `0xD0–0xEF` and writes zero. The same logic exists in the backup image at relocated VA `0xFF9AE596–0xFF9AE5B8`.
+- **SiInitPreMemFsp, FV_FSP_M:** image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`. Its entrypoint reaches routine VA `0xFFB4BA89`; VA `0xFFB4BCAC–0xFFB4BCBA` tests bit 2. When bit 2 is set, the routine performs a sequence through I/O ports `0x74/0x75`, selecting indices `0x0A` and `0x0B` and modifying the returned values. The routine's complete disassembly contains no write to `0xFE001024`.
+- **SbPei, FV_BB TE:** image SHA-256 `9ebf31003daf901bfb9bf81981bf4051942a4e749b4c1d0f36d374ba29a7b904`. Reads the byte at `0xFE001024`, derives the inverse of bit 2, and passes it into a callback-list path; a later helper also snapshots a WORD beginning at `0xFE001020` and tests bit 2.
+- **CmosDxe, FV_MAIN_WRAPPER PE32:** RVA `0x201C–0x202A` returns the inverse of bit 2 from byte `0xFE001024`. Its exact higher-level semantic role remains unresolved.
+- **PchInitDxeTgl, FV_MAIN_WRAPPER PE32:** worker RVA `0x5C8`, reached from an enclosing path at RVA `0x698`, reads byte `0xFE001024`, ORs `0x10`, and writes it back. This sets bit 4 and preserves bit 2; it is not the bit-2 initializer.
+- **PchSmiDispatcher:** reads DWORD `0xFE001024` and tests bit 9 of that DWORD (byte +0x25, bit 1), not bit 2 of byte +0x24. Keep these bit positions distinct.
+
+Detailed instruction-level evidence remains in `touchpad/setup-protocol-provider/fe001024-write-search-2026-12-28.md` and `fe001024-shared-flag-provenance-2026-12-28.md`.
+
+### 12.2 Consequence for RAMB
+
+PegaPeim's conditional clear covers the complete selector range `0xD0–0xEF`, including `0xD0–0xD3`, from which PegaBsDxe later reads the 32-bit RAMB value.
+
+The current runtime read returned `RAMB = 0x73EFE018`, a nonzero pointer. Static order places NvramPei before PegaPeim in the current FV_BB APRIORI list. This does **not** determine the bit-2 branch on the user's boot.
+
+Two explanations remain open:
+
+1. Bit 2 was clear when PegaPeim's synchronous callback ran, so the D0–EF clear was skipped.
+2. Bit 2 was set and the clear ran, but another component repopulated D0–D3 before PegaBsDxe read RAMB.
+
+The nonzero runtime RAMB value cannot distinguish these explanations. No runtime read of `0xFE001024` or execution trace of the PEI clear was captured.
+
+### 12.3 APRIORI ordering and limits
+
+The FV_BB PEI APRIORI file places NvramPei at position 3 and PegaPeim at position 6. The PI specification defines the APRIORI contents as an ordered list used by the PEI Foundation to invoke the listed PEIMs in that order. This establishes the encoded relative order for this FV, not proof that each callback path ran on the user's particular boot or that the backup FV uses the same order.
+
+### 12.4 Updated evidence classification
+
+**Confirmed by static firmware code**
+- Bit 2 at `0xFE001024` gates at least two distinct hardware/firmware paths: PegaPeim's extended selector clear and SiInitPreMemFsp's port-0x74/0x75 sequence.
+- SbPei and CmosDxe also consume the same bit with inverse polarity.
+- PchInitDxeTgl's known direct write sets bit 4 only and preserves bit 2.
+- PegaPeim's clear range includes RAMB bytes D0–D3.
+
+**Confirmed by runtime read**
+- RAMB is currently `0x73EFE018`; PMIM is `0x73EF5000`.
+
+**Unknown**
+- Semantic name/owner of bit 2 and the `0xFE001020–0xFE001027` block.
+- Component that initially sets or clears bit 2.
+- Whether PegaPeim's clear branch ran on this boot.
+- Whether another component repopulates D0–D3 after a possible clear.
+- Whether the PEI bit-2 consumers correspond to a particular physical device or chipset capability.
+
+### 12.5 Next static targets
+
+1. Trace the producer/initializer of bit 2, including indirect pointer writes and whole-block initialization for `0xFE001020–0xFE001027`.
+2. Inspect all code that can write selectors D0–D3 after PegaPeim's PEI execution and before PegaBsDxe's DXE entrypoint.
+3. Trace the platform/board configuration controlling SiInitPreMem's port-0x74/0x75 sequence, without assigning undocumented meanings to indices 0x0A/0x0B.
+4. Keep any proposed runtime inspection of `0xFE001024` read-only and first establish the address mapping; do not use arbitrary `devmem` reads or direct port I/O as a substitute for mapping evidence.

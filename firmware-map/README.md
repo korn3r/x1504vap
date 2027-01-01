@@ -31,9 +31,9 @@ This is a research index, not a claim that the firmware has already been complet
 - [Machine-readable OperationRegion index](data/acpi-operation-regions.jsonl) — 456 source-derived region paths, address spaces, and offset/length expressions.
 - [Machine-readable Field block index](data/acpi-field-blocks.jsonl) — 490 `Field()` and one `IndexField()` block headers; individual FieldUnits remain pending.
 - [Windows PnP / ACPI location crosswalk](inventories/windows-pnp-acpi-crosswalk.md) — normalized Windows PnP snapshot, five PNP0C14 endpoints, ASUS2018, and ASUP1301 I2C-HID tree.
-- [Windows ACPI devnode to AML declaration reconciliation](inventories/windows-pnp-acpi-declaration-reconciliation.md) — first-pass reconciliation of all 59 Windows ACPI devnodes against Device() and ThermalZone() declarations, with unresolved cases kept explicit.
+- [Windows ACPI devnode to AML declaration reconciliation](inventories/windows-pnp-acpi-declaration-reconciliation.md) — reconciliation of all 59 Windows ACPI devnodes against Device() and ThermalZone() declarations, including ACPI NameSeg padding normalization and explicit evidence boundaries.
 - [Machine-readable Windows PnP ACPI crosswalk](data/windows-pnp-acpi-location-crosswalk.jsonl) — 90 Windows PnP records with ACPI location paths.
-- [Machine-readable Windows-to-AML reconciliation](data/windows-pnp-acpi-declaration-reconciliation.jsonl) — 59 ACPI devnodes with terminal-name candidates, source provenance, and unresolved statuses.
+- [Machine-readable Windows-to-AML reconciliation](data/windows-pnp-acpi-declaration-reconciliation.jsonl) — 59 ACPI devnodes with terminal-name candidates, source provenance, and normalized ACPI NameSeg matches.
 
 ## Existing source documentation
 

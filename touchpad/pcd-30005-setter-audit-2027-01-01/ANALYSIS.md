@@ -33,7 +33,7 @@ Reference: PI Specification 1.8A, section 8.2.1.1 / 8.2.1.13; EDK II `MdePkg/Inc
 
 - Object SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
 - PCD PPI lookup helper: `0xFFC9996C`.
-- The helper passes GUID pointer `0xFFC9B0E8) to the lower-level locate helper. Bytes there are `25 4D F3 01 E2 4D AD 23 3F F3 36 35 3F F3 23 F1`, i.e. `01F34D25-4DE2-23AD-3FF3-36353FF323F1` (`EFI_PEI_PCD_PPI_GUID`).
+- The helper passes GUID pointer `0xFFC9B0E8` to the lower-level locate helper. Bytes there are `25 4D F3 01 E2 4D AD 23 3F F3 36 35 3F F3 23 F1`, i.e. `01F34D25-4DE2-23AD-3FF3-36353FF323F1` (`EFI_PEI_PCD_PPI_GUID`).
 - At callsite `0xFFC99E02), the `[EAX+0x30]` call has four SetPtr arguments: Buffer `ESI`, SizeOfValue pointer `EBP-4`, token `0x5000001B`, namespace GUID pointer `0xFFC9B0B8`.
 - Bytes at `0xFFC9B0B8` decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A`.
 - The same routine has branch variants using tokens `0x50000017` and `0x50000019` in the same namespace.
@@ -46,7 +46,7 @@ Reference: PI Specification 1.8A, section 8.2.1.1 / 8.2.1.13; EDK II `MdePkg/Inc
 - SetPtr callsites:
   - `0xFFC90E1E`: namespace GUID pointer `0xFFC91184`, token `0x50000017`.
   - `0xFFC90E44`: namespace GUID pointer `0xFFC91184`, token `0x50000019`.
-  - `0xFFC90F46): namespace GUID pointer `0xFFC91184`, token `0x5000001A`.
+  - `0xFFC90F46`: namespace GUID pointer `0xFFC91184`, token `0x5000001A`.
 - Bytes at `0xFFC91184` decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A`.
 - **Confirmed:** PCD PPI SetPtr calls under the 72D1... token space. **Not the target:** no call writes `A1AFF049...:0x30005`.
 
@@ -55,7 +55,7 @@ Reference: PI Specification 1.8A, section 8.2.1.1 / 8.2.1.13; EDK II `MdePkg/Inc
 - Object SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`.
 - Existing report `touchpad/pcd-dxe-hob-consumption-2026-12-30/ANALYSIS.md` records helper `0xB1CD) locating `EFI_PEI_PCD_PPI_GUID`.
 - At `0xB1E9), the module performs Get64 (`+0x10)) using GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` and token `0x30006`. This is a read of the separate VPD-base token, not a write to `0x30005`.
-- A separate SetPtr call at `0xB242) uses namespace pointer `0x13000` and a token passed in `ESI`. The examined callers load platform token values such as `0x50000019`; no observed path supplies `0x30005` or the A1AFF... GUID to this SetPtr call.
+- A separate SetPtr call at `0xB242` uses namespace pointer `0x13000` and a token passed in `ESI`. The examined callers load platform token values such as `0x50000019`; no observed path supplies `0x30005` or the A1AFF... GUID to this SetPtr call.
 - **Confirmed:** PCD PPI lookup and a SetPtr-shaped call. **Unknown:** semantic identity of namespace pointer `0x13000` in this report. It must not be relabelled A1AFF... without decoding its bytes.
 
 ## False-positive examples

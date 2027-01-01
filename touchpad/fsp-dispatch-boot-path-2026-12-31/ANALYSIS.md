@@ -5156,3 +5156,45 @@ Do not limit the caller search to PEI PEIMs. Search the complete reset/SEC path 
 - selects primary `0xFFB30000` versus backup `0xFF7E2000` and supplies the actual configuration pointer.
 
 Do not infer that FvBb1Pei's later PCD write is the API caller: its observed PcdFspmBaseAddress write occurs in a BB1 PEIM, while the caller may need to run earlier. Keep runtime `FSPM_UPD`, ADLU/PD_M provenance, and `NvsBufferPtr` unresolved until an actual argument-producing callsite is found.
+
+## Follow-up: archive-wide FSP-M entry-caller candidate audit and FSP-T API-entry distinction (2027-01-01)
+
+### FSP-M candidate scan result
+
+Input: touchpad/fspm-entry-caller-candidates.jsonl (blob 27ad7b5e532ff18cb0b49519b29197b3f7f5ce17, 12,557,339 characters).
+
+Parsed results:
+- 9,703 JSONL records total.
+- 9,699 indirect-call context candidates across 407 unique image objects. The scanner's 0x38 and 0x220 markers are broad numeric heuristics; these records are candidates, not 9,699 FSP-M calls.
+- Four raw FSP2 Wrapper token-space GUID occurrences, all in known modules:
+  - 49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94 — FspmWrapperPeim backup.
+  - fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e — FspmWrapperPeim primary.
+  - b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d — FvBb1Pei.
+  - 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368 — FspsWrapperPeim.
+- No raw .bin hit for either direct FSP-M entry pointer byte sequence 0xFFB30220 or 0xFF7E2220 was emitted.
+- The only two indirect-call contexts carrying an explicit FSP-M base marker are in FvBb1Pei SHA b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d, around 0xFFFCCCA3 and 0xFFFCCCC9. They push 0xFF7E2000 and 0xFF732070 into the PCD Set32 interface for tokens 0x1000 and 0x1001; these are the already-known PcdFspmBaseAddress/PcdFspsBaseAddress writes, not FSP-M API invocations.
+
+**Bounded negative:** this candidate pass found no direct FSP-M API entry pointer, no direct raw pointer reference to either entry, and no new indirect-call context that can be identified as the FspMemoryInit caller. It does not exclude calls through dynamically computed pointers, a PPI/wrapper abstraction, or an API base/offset held in runtime data. The broad context set must not be interpreted as a full ABI-level audit of every candidate.
+
+### FSP-T PE/TE entrypoint is not the FSP API entrypoint
+
+Primary FSP-T:
+- FSP FV base from ROML: 0xFFC80000.
+- TE ImageBase: 0xFFC7FFD0; TE AddressOfEntryPoint RVA 0x644; therefore TE entry VA 0xFFC80614.
+- At 0xFFC80614, the tracked disassembly is EB FE (jmp $). This is the PE/TE image entrypoint anomaly already recorded in touchpad/disassembly/README.md.
+- FW_DUMP/fv-fsp-t-analysis/disasm/primary-entry.asm starts at .text+0x644, VA 0xFFC80834; it is not the TE entrypoint. Its filename must not be treated as evidence that it is the FSP API entry either.
+- The FSP API TempRamInit() entry is selected by the separate FSP_INFO_HEADER TempRamInitEntryOffset field, not by TE AddressOfEntryPoint. The primary raw FSP-T header is 152 bytes, SHA-256 62bad084a45a4983bf8566c521d95c9e4479aff235ba4f4177744ea56846f2c0; backup header is 152 bytes, SHA-256 e47b3314b31397829765a6dd6ce5e168e47357689c837c733d2175a42a29bb24.
+
+**Confirmed:** TE entrypoint and FSP API entry are distinct fields/concepts; the TE entrypoint resolves to the self-loop; the primary-entry.asm start is at a different VA.
+
+**Unknown:** exact primary/backup TempRamInitEntryOffset field values and resulting API entry VAs. Decode header offset 0x30 from the 152-byte FSP-T headers before assigning a function entry. Existing ECX/EDX return-range analysis remains a separate cross-image result and does not by itself identify the header's API offset.
+
+### Updated launch-mode position
+
+The API Mode boot flow remains architecturally available and is mandatory in Intel FSP EAS v2.4, but the active platform path is still **unknown**. The initial BB1 PEI Core handoff and the absence of an identified early FSP-M FV publisher leave a Dispatch/custom path unresolved as well. Do not label API Mode as confirmed or as the selected mode until a concrete FspMemoryInit callsite or equivalent runtime path is found.
+
+### Next discriminating work
+
+1. Decode primary and backup FSP-T FSP_INFO_HEADER.TempRamInitEntryOffset at header offset 0x30; validate the resulting VA against the FSP-T disassembly and VTF's actual indirect call.
+2. Revisit all 9,699 call contexts with stronger data-flow filters rather than treating 0x38/0x220 numeric matches as meaningful. Prioritize objects that read PcdFspmBaseAddress, FSP_INFO_HEADER fields, or ROML/HOB values and then invoke a computed function pointer.
+3. Independently search for an FSP-M FV publisher/dispatcher outside the two RomLayoutPei routes and the already-inspected wrappers. Keep the API-call and FV-dispatch hypotheses separate.

@@ -486,3 +486,12 @@ Thus the `0x083E` and `0x0200` mask tests at `0xFFFCD74C–0xFFFCD758` are **not
 Other callback branches bypass the DWORD4-zero test: context bit `0x20` triggers AllocatePages/copy handling, while another context-bit combination goes directly to the common FV path. The source and meaning of `[ESP+0x48]`, and whether either alternate branch applies to FSP-M, remain unresolved.
 
 **Withdrawn:** the earlier claim that FSP-M DWORD5 `0x0200`/`0x0280` passes the callback's `&0x083E` / `&0x0200` checks. Those checks apply to `[ESP+0x48]`, outside the copied record. The initial ROML loop still rejects FSP-M because DWORD5 lacks bit `0x02`; the MemoryDiscovered callback remains unresolved overall, with one branch specifically excluded by DWORD4=1.
+
+
+## Final correction: MemoryDiscovered callback tests ROML DWORD5 at +0x24 (2027-01-01)
+
+The load at `0xFFFCD6CB` is `[ESP+0x48]` while three copy-helper arguments remain on the stack. The destination buffer begins at S+`0x18`; at that instruction ESP=S-`0x0C`, so `[ESP+0x48]` is S+`0x3C`, exactly destination+`0x24` (ROML DWORD5). After `add esp,0x0C`, `[ESP+0x38]` is copied DWORD4 (+`0x20`) and `[ESP+0x28]` is copied DWORD0 (+`0x10`, mapped base). The GetBootMode output pointer similarly resolves to `[ESP+0x0C]` after saved-register pushes.
+
+For FSP-M records 6 and 21, DWORD5=`0x0200` (or backup record 21=`0x0280` in the fallback case), DWORD4=1. These flags have bit `0x20`, `0x04`, and `0x02` clear, so the callback takes the `0xFFFCD74C` mask branch. Both flags satisfy `(DWORD5 & 0x083E)==0` and `(DWORD5 & 0x0200)!=0`, but the next required condition `DWORD4==0` fails at `0xFFFCD75A–0xFFFCD75F`. Thus neither FSP-M record reaches the `_FVH` test or common FV processing path in this callback. The separate AllocatePages/copy branch is not taken because bit `0x20` is clear.
+
+Withdraw the immediately preceding statement that `[ESP+0x48]` is outside the copied record / an external context value. The masks are applied to ROML DWORD5. The prior final conclusion that FSP-M fails the DWORD4-zero gate remains correct, now with the correct stack explanation. Together with the initial-loop bit-0x02 rejection, this statically excludes both RomLayoutPei publication routes for FSP-M records 6 and 21 under the observed attributes.

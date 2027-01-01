@@ -4277,3 +4277,82 @@ Unknown:
 4. Read its interface pointer and PeiCoreFVLocation value, then resolve the selected FV and PEI Core image.
 
 Do not infer the runtime selected FV from candidate PEI Core images or the static PCD chain alone.
+## TempRamInit return registers resolve the SEC handoff inputs and PPI-list address (2027-01-01)
+
+The previously unknown ECX/EDX inputs are now identified from the VTF continuation and the FSP-T TempRamInit implementation.
+
+### 1. FSP-T return contract and exact primary range
+
+Intel FSP EAS specifies that successful TempRamInit returns ECX=start and EDX=exclusive end of the bootloader-usable temporary RAM range. See FSP EAS v2.3 section 8.6.3 and the current FSP API header: https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf and https://github.com/tianocore/edk2/blob/master/IntelFsp2Pkg/Include/FspEas/FspApi.h.
+
+The primary FSP-T implementation sets:
+- ECX = 0xFEF00000 (temporary RAM start).
+- EDX = 0xFEFFFF00 (exclusive end returned to the bootloader).
+- Usable length = EDX - ECX = 0x000FFF00.
+- The final 0x100 bytes of the 1 MiB CAR region are excluded for FSP use.
+
+VTF continuation at 0xFFFFB01F–0xFFFFB02C accepts EFI_SUCCESS or EFI_NOT_FOUND, sets ESP=EDX, aligns it down, and calls 0xFFFFB0B8 with status, ECX and EDX. The register pair is therefore not an arbitrary saved CPU context: it is the documented FSP-T TempRamInit output.
+
+### 2. BFV base and size in the SEC handoff
+
+The reset-vector tail at linear address 0xFFFFFFFC contains DWORD 0xFFFC0000. This is the BFV base. The FV_BB1 header at that base has FvLength 0x40000; its FvLength field begins at FV offset +0x20. The VTF reads [BFVBase+0x20] into handoff +0x08.
+
+Consequently, the first three EFI_SEC_PEI_HAND_OFF fields are directly grounded:
+- DataSize = 0x24.
+- BootFirmwareVolumeBase = 0xFFFC0000.
+- BootFirmwareVolumeSize = 0x00040000.
+
+The next fields are populated from the TempRamInit return:
+- TemporaryRamBase = 0xFEF00000.
+- TemporaryRamSize = 0x000FFF00.
+- PeiTemporaryRamBase = 0xFEF00000.
+- PeiTemporaryRamSize = 0x0007FF80 (the code subtracts floor(size/2) from size).
+
+The final two DWORDs at offsets +0x1C/+0x20 are assigned 0x0000BF00 and 0x0007FF80 respectively, because the code computes (BFVBase + TempRamSize) modulo 2^32 and stores floor(TempRamSize/2). The +0x1C offset corresponds to StackBase in EFI_SEC_PEI_HAND_OFF, but this calculated value does not describe the active CAR stack at 0xFEF00000–0xFEFFFF00. Treat the StackBase semantic/value as an unresolved anomaly; do not describe it as a valid stack range. VTF itself has already set ESP to the returned EDX value before constructing this handoff.
+
+### 3. Exact PPI-list source address
+
+0xFFFFBB74 and 0xFFFFBA1C compute the PPI-list source pointer from the two TempRamInit outputs:
+
+    Arg1 = EDX - ECX = 0x000FFF00
+    Arg2 = ECX        = 0xFEF00000
+    PpiListSource = Arg2 + floor((Arg1 - floor(Arg1/2))/2)
+                  = 0xFEF00000 + 0x0003FFC0
+                  = 0xFEF3FFC0
+
+This is inside the TempRamInit-returned range. The address is statically derivable for the primary path; runtime contents of this CAR memory are not captured.
+
+### 4. VTF fills two PPI interface pointers using the TempRamInit return context
+
+At 0xFFFFBAA0–0xFFFFBAE5, BA1C:
+1. Copies the first 0x24 bytes (three 12-byte descriptors) from PpiListSource to the local snapshot at 0xFFFFE118 when the pointers differ.
+2. Writes EDX (0xFEFFFF00) to descriptor 0 interface field at PpiListSource+0x08.
+3. Calls 0xFFFFB1B8, which returns the low DWORD of XMM6.
+4. Dereferences that returned value at +0x04, checks for the eight-byte signature ADLUPD_T, and if valid writes the resulting pointer to descriptor 1 interface field at PpiListSource+0x14.
+
+Cross-image link for the ADLUPD_T pointer:
+- VTF stack slots contain return address 0xFFFFB013 followed by the selected FSPT_UPD pointer: primary 0xFFFFE248, backup 0xFFFFE328, third 0xFFFFE408.
+- FSP-T saves/restores ESP through XMM6 during TempRamInit (primary code 0xFFC804E6–0xFFC80515 and final restore at 0xFFC8060F).
+- After return, VTF helper 0xFFFFB1B8 returns XMM6's low DWORD; BA1C dereferences +4 and validates ADLUPD_T before installing it as descriptor 1's interface pointer.
+
+This is a strong cross-image data-flow match: the ADLUPD_T pointer retrieved from the returned stack context is the UPD pointer that VTF placed at [entry ESP+4].
+
+### 5. What this resolves and what it does not
+
+Confirmed (static):
+- ECX/EDX originate from FSP-T TempRamInit and define the primary CAR range [0xFEF00000, 0xFEFFFF00).
+- BFV base/size are 0xFFFC0000/0x40000.
+- PPI-list source address for the primary path computes to 0xFEF3FFC0.
+- VTF fills descriptor 0's interface pointer with EDX and descriptor 1's interface pointer with the validated ADLUPD_T pointer recovered from the FSP-T return stack context.
+- The PPI list is scanned for EFI_PEI_CORE_FV_LOCATION_PPI and its interface's first DWORD is used as the alternate PEI Core FV address.
+
+Unknown:
+- The GUID pointers and flags in the live PPI descriptors at 0xFEF3FFC0.
+- Which descriptor contains GUID 52888EAE-5B10-47D0-A87F-B822ABA0CAF4 and its interface value.
+- Who initializes the descriptor array itself before BA1C writes the first two interface pointers.
+- Whether the FV-location PPI is present on the target boot and whether it selects BFV, primary FSP-M, backup FSP-M, or another FV.
+- Why the handoff +0x1C StackBase value is 0x0000BF00 despite the active CAR stack being at the top of the returned range.
+
+### 6. Next bounded target
+
+Inspect the producer/initializer of the descriptor array in CAR at 0xFEF3FFC0. The VTF's BA1C routine updates the first two interface pointers but does not initialize the descriptor GUID/flag fields. Determine whether FSP-T, another pre-PEI component, or an earlier part of the VTF establishes those descriptors. Then resolve the FV-location descriptor and selected PEI Core.

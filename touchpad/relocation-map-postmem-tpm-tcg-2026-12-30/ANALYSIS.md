@@ -3008,3 +3008,20 @@ This statically confirms the target-GUID producer path, conditional on the calle
 `touchpad/pcd-db-followup-2026-12-30/455702CE-HOB-PRODUCER-2026-12-31.md`.
 
 The earlier negative statement that no direct callsite to this wrapper was found is superseded. The 15-callsite GUID-source audit was incomplete as a target-producer search; the target caller above is an additional direct callsite and uses one of the recovered static GUID sources.
+
+
+### Correction: C56C effective-address base belongs to the NvsBufferPtr context (2027-01-01)
+
+The prior private-service-table analysis described `[Context+0xF97C] + offset` as a generic context-derived address. Cross-reference with the FSP-M UPD provenance chain now narrows the context pointer:
+- The context argument is obtained from private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` interface `+0x04).
+- That interface field is copied from PD_M `+0x24`.
+- PD_M `+0x24` is `FSPM_ARCH_UPD.NvsBufferPtr`; the firmware default is zero.
+- Thus the wrappers consume the NvsBufferPtr buffer as their context object. They read its DWORD at `+0xF97C), add the caller-supplied offset, and pass the effective address to the copied C56C memory-access callback.
+
+This is not a GUID pointer base. The service table at `Context+0x14784` is the copied C56C memory-access table, while `Context+0xF97C` is a separate address-base field in the NvsBufferPtr object.
+
+**Confirmed:** static provenance of the context argument and the arithmetic used by wrappers.
+
+**Unknown:** runtime NvsBufferPtr, the DWORD stored at NvsBufferPtr+0xF97C, and the address region that it denotes. Do not equate any wrapper-derived address with `0xFE001020–0xFE001027` until the runtime base is known.
+
+See the RAMB/PMIM provenance audit, section 15.

@@ -1124,3 +1124,53 @@ Unknown:
 - Observed statically: two PCI configuration writes at selected base+0x10 and base+0x14 precede Bank B PCR processing.
 - Inferred: Bank B processing is part of PD_T/ADLUPD_T configuration flow, not an independent arbitrary record subsystem.
 - Unknown: exact stack-record field aliasing into 0xFFC82FFE, semantic names for PD_T+0xB8..+0xC4, exact register names for PCR 0x23C..0x254, and runtime branch selection.
+
+
+
+## Exact Bank B stack-frame alias recovered (2027-01-02)
+
+Source: primary FSP-T TE disassembly SHA-256 `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`.
+
+### Caller frame and pointer arithmetic
+
+Let **S** be ESP at `0xFFC81A51`, immediately after the caller has saved EBX and ESI.
+
+- At `0xFFC81A51`, EAX = S+0x0C; after pushing EDI and EAX, ECX = S+0x10 and EDX = S+0x0B.
+- `0xFFC82D1C` therefore receives:
+  - ECX = S+0x10: output substructure;
+  - EDX = S+0x0B: one-byte index output;
+  - first stack argument = S+0x0C: DWORD output for PD_T+0xC4.
+- After the PCI writes, `0xFFC81A46` sets EDX = S+0x04 at `0xFFC81AA1`, then calls `0xFFC82FFE`. Define this as the Bank B record base **R = S+0x04**.
+- Consequently:
+  - index output S+0x0B = R+7;
+  - PD_T+0xC4 output S+0x0C = R+8;
+  - `0xFFC82D1C` output substructure S+0x10 = R+0x0C.
+- This is an exact stack-address alias, not merely same-function proximity.
+
+### Bytes and fields written by 0xFFC82D1C
+
+On valid ADLUPD_T/PD_T path:
+
+- `R+7` receives `PD_T+0xC0` (index).
+- `R+8` receives DWORD `PD_T+0xC4`.
+- Substructure at `R+0x0C`:
+  - byte +0 receives `PD_T+0xBC`;
+  - byte +1 receives `PD_T+0xBD`;
+  - bytes +2..+7 end with `PD_T+0xB8..+0xBD`.
+- The code initially copies `PD_T+0xBE` and `PD_T+0xBF` into substructure bytes +6/+7, but the subsequent four-iteration copy loop overwrites those two bytes with `PD_T+0xBC` and `PD_T+0xBD`. Do not describe BE/BF as surviving in the final output.
+- Four DWORDs at substructure offsets +8, +0xC, +0x10, +0x14 are zeroed. Relative to R these are +0x14, +0x18, +0x1C, +0x20.
+
+### How Bank B consumes the composite record
+
+- `0xFFC82FFE` sets EBP = R and reads mode from `[R+0]`; it uses bytes `R+1..R+7` in the subsequent config-data path.
+- After the mode-specific Bank B work for modes 1/2, it sets EDX = R and jumps to `0xFFC82F4A`.
+- `0xFFC82F4A` reads DWORDs at R+0x18, R+0x14, and R+0x10, then iterates over the two record entries using bytes R+4/R+5 and DWORDs R+8/R+0xC.
+- Thus the tail consumes the exact substructure at R+0xC (its first DWORD is assembled from PD_T+0xBC, +0xBD, +0xB8, +0xB9), and also consumes the PD_T+0xC4 DWORD at R+8. The zeroed DWORDs at R+0x14/+0x18 are also read by the tail.
+- The Bank B mode byte at R+0 is **not** the PD_T+0xBC byte at R+0xC. They are distinct fields. The index at R+7 is PD_T+0xC0.
+- Mode 0 exits through a different path and does not take the common `0xFFC82F4A` tail; the nested record consumption described above applies to modes 1/2.
+
+### Revised evidence boundary
+
+- **Confirmed:** exact stack alias R, R+7, R+8, and R+0xC; PD_T+0xC0 and +0xC4 values are placed in Bank B record; the nested substructure is consumed by Bank B's common tail for modes 1/2.
+- **Confirmed:** Bank B mode at R+0 remains separate from the PD_T-derived substructure's first byte at R+0xC.
+- **Unknown:** semantic names of PD_T+0xB8..+0xC4 fields, meaning of Bank B mode byte R+0, PCR register names at 0x23C..0x254, and runtime branch selection.

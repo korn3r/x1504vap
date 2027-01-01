@@ -250,3 +250,27 @@ The local-token Set16 path was also checked because FV_MAIN_WRAPPER token `0x300
 EDK II `PCD_PPI_CALLBACK` passes `(Guid, CallBackToken, TokenData, TokenDataSize)`. The firmware callback reads a WORD through `TokenData` (`[EBP+0x10]`). In the FV_MAIN_WRAPPER Raw database, token `0x30004` is DATA/UINT16. This strongly supports interpreting `0x30004` as the SKU selector monitored by the callback, while its symbolic name remains unknown.
 
 References: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h ; https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c
+## FSP-M Raw database cross-check (2027-01-01)
+
+Source: `fspm-pcdpeim-raw-section.bin` in this directory; 416 bytes. The uploaded file was fetched from GitHub as base64 and parsed directly. The header reports ExMap offset `0x70`, local descriptor table offset `0xF8`, GUID table offset `0x144`, string table offset `0x180`, and size-table offset `0x192`.
+
+### Exact target mappings
+
+| DynamicEx token | ExMap entry | LocalToken | Local descriptor | Interpretation |
+|---|---:|---:|---:|---|
+| `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` | `0x80` | `5` | `0x10000174` at `0x108` | `PCD_TYPE_STRING`, pointer datum; value storage at Raw offset `0x174` (zero in this default database) |
+| `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30004` | `0x88` | `6` | `0x020001DC` at `0x10C` | `PCD_TYPE_DATA`, `UINT16`; value storage at Raw offset `0x1DC` |
+
+The token-space GUID is present at Raw offset `0x144` as bytes `49 F0 AF A1 EB FD 19 44 B3 20 13 AB 4C B7 2B BC`, which decode to `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`. The ExMap entries at `0x80` and `0x88` are respectively `(token 0x30005, local 5)` and `(token 0x30004, local 6)`.
+
+### Implications for setter hunting
+
+- The FSP-M PCD database independently confirms the same semantic split: `0x30004` is a UINT16 trigger/selector candidate, while `0x30005` is a pointer-valued string/buffer input.
+- A local-token `PCD_PPI.Set16` (`+0x40`) write to **local token `6`** is a plausible writer for the FSP-M trigger token `0x30004`, but only if the PCD_PPI receiver is proven to reference this FSP-M database and the call executes in the relevant phase. A matching local token in another PCD database is not sufficient.
+- A local-token `PCD_PPI.SetPtr` (`+0x4C`) write to **local token `5`** is a plausible writer for `0x30005`, again requiring receiver/database provenance. `PCD_PPI.SetPtrEx` (`+0x64`) is not required for this local-token case.
+- The Raw default pointer at `0x174` is zero. Static defaults do not reveal the runtime pointer, current size, or buffer bytes.
+- Do not use FV_MAIN_WRAPPER's local token `482` / `0x1E2` for FSP-M setter scans. Local-token numbering is database-specific; FSP-M maps these tokens to `6` and `5`.
+
+### Revised next search
+
+Prioritize proven FSP-M PCD_PPI receivers and search for `Set16(local token 6, ...)` and `SetPtr(local token 5, size, buffer)`. Include wrapper/helper paths and database/HOB propagation. Keep all other slot-only hits as candidates until the receiver GUID and database instance are established.

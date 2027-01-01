@@ -276,3 +276,10 @@ User ran read-only ACPICA evaluations: `\\_SB.RAMB = 0x73EFE018`; `\\_SB.PMIM = 
 ### 2.16 Targeted RAMB writer scan — additional candidates
 
 A follow-up disassembly search identified `SbDxe` (FV_MAIN_WRAPPER, SHA-256 `da4b672c68eb4fd22df7ff98b967484340bc9556f5e905e0a0810ae5ac48494d`) as a direct user of ports 0x72/0x73. Its reviewed sequence at RVA 0x1255–0x1264 selects index 0x03 and writes zero; it does not touch D0–D3 and is not the RAMB initializer. An apparent FspInit port-I/O hit at disassembly address 0x4700 is in its .data section and is excluded as non-code. The RAMB/D0–D3 writer remains unknown. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.17 PegaPeim bit-2 gate is a shared cross-phase condition
+
+Existing instruction-level audits show that bit 2 of byte 0xFE001024 is consumed by PegaPeim, SiInitPreMemFsp, SbPei, and CmosDxe. PegaPeim clears selectors D0–EF only when this bit is set; SiInitPreMemFsp uses the set branch to perform a separate indexed-I/O sequence through ports 0x74/0x75. PchInitDxeTgl's known direct write sets bit 4 only and preserves bit 2. The semantics and initializer of bit 2 remain unknown.
+
+Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe later reads it. Runtime RAMB=0x73EFE018 therefore leaves two explanations: the clear branch was skipped, or another component repopulated D0–D3 before the DXE read. Runtime RAMB alone cannot distinguish them. No read of 0xFE001024 or trace of the PEI branch has been captured. [Detailed cross-phase audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

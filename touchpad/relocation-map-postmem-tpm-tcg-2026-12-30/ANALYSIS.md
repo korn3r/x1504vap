@@ -3065,3 +3065,20 @@ This withdraws the earlier tentative identification of token `0x30005` as `PcdVp
 3. If it does, trace the copied payload and reconcile its fields against the consumers' HOB offsets: source base `+0x18`, destination base `+0x1C`, and range size `+0x24`. If it does not, classify this as an unrelated dynamic GUID-HOB producer and continue through the remaining PEI modules.
 4. Keep runtime execution and CreateHob success unclaimed until observed.
 
+
+### Correction: SiInitPreMemFsp slot +0x64 calls are not PCD SetPtrEx (2027-01-01)
+
+The eight indirect callsites previously listed at `0xFF81A26D`, `0xFF861656`, `0xFF8625BE`, `0xFF862B87`, `0xFF86C409`, `0xFF86D56F`, `0xFF86D581`, and `0xFF86F429` have now been resolved against the C56C record initializer.
+
+- The context field `+0x14784` points to a copied C56C private memory/I/O callback table.
+- The table's context slot `+0x64` is copied from C56C source-record offset `+0x80`.
+- The initializer sets that source-record field to `0xFF7F4A28`.
+- `0xFF7F4A28` is a DWORD fill routine with arguments `(Destination, DwordCount, FillValue)`, implemented using `rep stosd`.
+- Therefore these calls are buffer initialization/fill operations, not PCD_PPI.SetPtrEx calls. The numerical `+0x64` offset coincides with SetPtrEx in the standard PCD_PPI layout, but the receiver object is demonstrably a different interface.
+
+The callsite immediates previously described as byte sizes are DWORD counts: `0x20` means `0x80` bytes; `0x120` means `0x480` bytes; `4` means `0x10` bytes; `2` means `8` bytes. The fill value is zero or `0x0A` at the fixed-value sites, `0x7FFFFFFF` at `0xFF86D56F`, and dynamically supplied in ECX at `0xFF86C409`.
+
+**Confirmed negative:** these eight calls do not establish any write to DynamicEx token `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005`.
+
+Detailed initializer mapping, callee disassembly, and per-call argument decoding are recorded in:
+`touchpad/siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md`.

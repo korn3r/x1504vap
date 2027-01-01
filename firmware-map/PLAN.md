@@ -234,6 +234,7 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [x] Decode the complete primary/backup 0x98-byte FSP_INFO_HEADER and verify the FspMemoryInit/TempRamExit entry stubs against both TE disassemblies. Both copies advertise Dispatch Mode support (`ImageAttribute=0x0003`, `HeaderRevision=6`); this is a capability declaration, not proof that Dispatch Mode is selected.
 - [ ] Compare the resolved FspMemoryInit entry (`ImageBase+0x220`: primary `0xFFB30220`, backup `0xFF7E2220`) against all PEI callers. The entry stub selects API function index 3 and the common entry code consumes a caller-supplied configuration-region pointer from original entry `ESP+0x08`, falling back to `ImageBase+CfgRegionOffset` only when NULL. Identify the caller, ABI setup, selected primary/backup image, and actual UPD pointer.
+  - Candidate scanner added: `touchpad/tools/scan-fspm-entry-callers.py`. Run it against `FW_DUMP/objdump-archive/objects` to inventory raw references to the Intel FSP2 Wrapper token-space GUID / direct primary-backup entry pointers and bounded indirect-call contexts mentioning FSP header offsets/bases.
 
 - [x] Decode complete primary/backup FSP-M headers and verify `FspMemoryInit` / `TempRamExit` entry stubs against TE disassembly.
 - [ ] Identify the actual indirect caller of the selected FSP-M `FspMemoryInit` entry and trace its `FSPM_UPD` argument to the ADLU/PD_M source and runtime `NvsBufferPtr`.

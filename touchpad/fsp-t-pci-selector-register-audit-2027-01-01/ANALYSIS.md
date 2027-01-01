@@ -751,3 +751,34 @@ The two PD_T fields read by FSP-T have low byte zero:
 The corresponding callers pass that low byte to `0xFFC82912` and `0xFFC832AD`. The complete high bits are copied to stack outputs, but this pass has not proven that the high bits are consumed as a physical base in those call paths. The index-0 BDF from `0xFFC823AA` is `00:1E.0`; however, `0xFFC821F1` can select an alternate FE03xxxx array path depending on PCR bit 0.
 
 **Next useful runtime correlation:** identify whether BDFs `00:1E.0`, `00:1E.1`, `00:19.2`, and `00:11.0–00:11.3` are enumerated by Linux, and compare their config headers/BARs with the FSP-T static write pattern. The PCR bit at port `0xCB`, offset `0x618` remains unknown at runtime.
+
+
+## Runtime Linux correlation: all seven statically generated BDFs absent from supplied output (2027-01-02)
+
+User ran, on the X1504VAP Linux system, `lspci -D -s 0000:<BDF> -nnvv` and `setpci` reads for:
+- `00:1E.0`
+- `00:1E.1`
+- `00:19.2`
+- `00:11.0`
+- `00:11.1`
+- `00:11.2`
+- `00:11.3`
+
+All seven `lspci` sections returned no device text; all corresponding `setpci` sections returned no visible values (stderr was suppressed by the command). The subsequent `grep -iE 'fe03[0-9a-f]{4}' /proc/iomem` also returned no matching lines.
+
+**Observed:** none of the seven statically generated BDFs was enumerated by the user's current Linux `lspci` output. No FE03xxxx range was exposed in the displayed `/proc/iomem` output.
+
+**Not established:**
+- whether those functions are disabled, hidden, absent, reserved for pre-OS firmware use, or represented through a different mechanism;
+- whether the PCR-controlled FE03xxxx branch was active during FSP-T;
+- whether these functions existed or were accessible at the earlier FSP-T execution phase;
+- whether `/proc/iomem` would expose those ranges if firmware used them transiently or if the ranges are not described to the OS;
+- any PCI register values, because the command suppressed `setpci` errors and no device was enumerated.
+
+This is a runtime-OS negative observation only. It must not be used to invalidate the static FSP-T address-generation code or infer the active boot-time branch.
+
+### Suggested non-invasive follow-up
+
+1. Capture the complete current PCI inventory: `sudo lspci -Dnn`.
+2. Check sysfs enumeration directly for each BDF: `for b in 0000:00:1e.0 0000:00:1e.1 0000:00:19.2 0000:00:11.0 0000:00:11.1 0000:00:11.2 0000:00:11.3; do test -e /sys/bus/pci/devices/$b && echo PRESENT:$b || echo ABSENT:$b; done`.
+3. If all remain absent, pivot to identifying PCR PID `0xCB` and offset `0x618` from Intel Alder Lake-P PCH register documentation / source definitions, while keeping the register's runtime value unknown. Do not write to PCR or PCI configuration space.

@@ -135,3 +135,68 @@ find /home/u/code/x1504vap315-all-extract -maxdepth 3 -type f \
 ```
 
 Do not infer the reset-vector bytes from `[0xFFFFFFFC]`; obtain the exact 16-byte reset-vector window from the original mapped firmware image once its file and mapping are identified.
+
+
+## Follow-up: original reset-vector bytes and exact trampoline path (2027-01-02)
+
+The original aggregate image `X1504VAP.315_extracted/00 -- ALL` was examined locally by the user. Its SHA-256 is `01bd30a72313554f8e4ec8151d011fbe7567414abe2a5ca3b309a645c11c9949`.
+
+### Reset-vector transfer is now confirmed
+
+At aggregate file offset `0xFFFFF0`, the bytes are:
+
+```
+90 90 E9 E3 AE 90 90 90 FA 00 00 00 00 00 FC FF
+```
+
+16-bit decode from reset CS base `0xFFFF0000`:
+
+```
+FFFFFFF0  90       nop
+FFFFFFF1  90       nop
+FFFFFFF2  E9E3AE   jmp 0xAED8
+```
+
+The near relative jump wraps the 16-bit IP and reaches `0xFFFFAED8), the TE-declared Volume Top entrypoint. This closes the previous reset-vector/SEC-boundary uncertainty: in the examined image, the reset-vector path jumps directly to the Volume Top entry. There is no intervening SEC executable path before this VTF entry in the observed reset-vector sequence.
+
+### Primary/backup identity
+
+User-run `cmp` commands emitted no differences for both:
+- 256 bytes at primary/backup entry offsets `0xFFAED8` and `0xFBAED8`;
+- full 16,912-byte VTF bodies at `0xFFADE8` and `0xFBADE8`.
+
+Thus the primary and backup VTF bodies are byte-identical over the full extracted body length. This means the statically embedded VTF logic and its UPD data copies are identical in those two images.
+
+### Exact trampoline/control-flow sequence
+
+The raw VTF disassembly establishes this executed route:
+
+```
+0xFFFFAF40 -> 0xFFFFE0D8
+0xFFFFE0D8 -> 0xFFFFE088
+0xFFFFE088: OUT 0x03 to port 0x80
+0xFFFFE08C -> 0xFFFFE0DD
+0xFFFFE0DD -> 0xFFFFE098
+0xFFFFE098: OUT 0x04 to port 0x80
+0xFFFFE09C..0xFFFFE0A0: write 0xFF to PIC mask ports 0x21 and 0xA1
+0xFFFFE0A2 -> 0xFFFFE0E2
+0xFFFFE0E2 -> 0xFFFFE0B8
+0xFFFFE0B8 -> 0xFFFFE0E7
+0xFFFFE0E7 -> 0xFFFFAF45
+0xFFFFAF45 -> 0xFFFFE0EC
+0xFFFFE0EC -> 0xFFFFAF4A
+```
+
+The `0xFFFFE0D8` and `0xFFFFE0EC` locations are short relative-jump trampolines, not UPD processing functions. The intermediate executed instructions perform POST I/O and PIC masking, then rejoin the already-audited FSP-T FV/PCI selector.
+
+### Revised evidence assessment
+
+**Confirmed (static image/control flow):**
+- Reset vector jumps directly to the Volume Top TE entry at `0xFFFFAED8`.
+- Primary and backup VTF TE bodies are byte-identical over 16,912 bytes.
+- The executed VTF preamble and trampoline path reaches the FSP-T selector without a visible write to `0xFFFFE248`, `0xFFFFE328`, `0xFFFFE408), or their tracked PD_T fields.
+- The trampoline path performs POST writes and PIC masking; it does not copy or patch UPD data.
+
+**Bounded negative evidence:** no direct UPD store is present in the reset-vector instructions or inspected executed VTF preamble/selector path. This is stronger than the prior assessment because the reset-vector entry is now known. It is still not a universal proof against a dynamically addressed aliasing write in some other executed helper; such a writer must be identified from actual control flow and data provenance, not inferred from absence of address literals.
+
+**Remaining unknown:** the actual runtime bytes at the instant of the FSP-T TempRamInit jump. Static analysis establishes no writer in the examined reset-to-selector path, but no live pre-call memory snapshot has been captured.

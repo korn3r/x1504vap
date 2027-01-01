@@ -19,7 +19,7 @@ Use `ACPI_DUMP/dsdt.dsl.orig` as the DSDT baseline (OEM revision `0x01072009`, l
 
 These are source-text counts, not counts of unique loaded namespace objects, calls, or runtime operations.
 
-The 12 available runtime SSDT disassemblies add 1,022 Method declarations, 24 OperationRegion declarations, and 20 Field blocks. Across the firmware DSDT plus those 12 SSDT sources, the current source-derived totals are **4,245 Method declarations, 456 OperationRegion declarations, and 490 Field blocks**. Runtime SSDT11 (`xh_adlLP`) is excluded because its 3,573-byte binary exists but its repository `.dsl` source is empty; the true totals may therefore be higher.
+The 12 available runtime SSDT disassemblies add 1,022 Method declarations, 24 OperationRegion declarations, and 20 `Field()` blocks. The DSDT also contains one `IndexField()` block. Across the firmware DSDT plus those 12 SSDT sources, the current source-derived totals are **4,245 Method declarations, 456 OperationRegion declarations, 490 `Field()` blocks, and one `IndexField()` block** (491 field-related blocks total). Runtime SSDT11 (`xh_adlLP`) is excluded because its 3,573-byte binary exists but its repository `.dsl` source is empty; the true totals may therefore be higher.
 
 ## 3. Standard ACPI method families
 
@@ -124,8 +124,9 @@ The path/signature indexes are exported separately:
 
 - [`data/acpi-methods.jsonl`](../data/acpi-methods.jsonl) — 4,245 Method declaration records with full source-derived namespace path, signature, serialization mode, source file, and line.
 - [`data/acpi-operation-regions.jsonl`](../data/acpi-operation-regions.jsonl) — 456 OperationRegion declaration records with full source-derived path, address space, offset expression, length expression, source file, and line.
+- [`data/acpi-field-blocks.jsonl`](../data/acpi-field-blocks.jsonl) — 490 `Field()` plus one `IndexField()` block-header records with region references, access/lock/update arguments, source scope, and line.
 
-Both exports cover the DSDT baseline plus the 12 available SSDT disassemblies. They preserve declaration occurrences rather than deduplicating repeated definitions. Conditional branch predicates are not yet represented. Field blocks/FieldUnits are not yet exported.
+All three exports cover the DSDT baseline plus the 12 available SSDT disassemblies. They preserve declaration occurrences rather than deduplicating repeated definitions. Conditional branch predicates are not yet represented. Individual FieldUnit names, bit offsets, widths, and consumers remain to be extracted.
 
 ## 9. Next steps
 

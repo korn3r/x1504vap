@@ -136,7 +136,7 @@ The current Linux configuration is useful for device enumeration and hardware co
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M ROML records are reconciled against FvBb1Pei's conditional flag writes and RomLayoutPei's initial/MemoryDiscovered gates; direct early FspMemoryInit caller remains unknown.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M supports Dispatch Mode (`ImageAttribute=0x0003`), but the VTF PPI list has no `EFI_PEI_CORE_FV_LOCATION_PPI` and follows BFV fallback to BB1 PEI Core. API Mode is the leading hypothesis (mandatory in FSP EAS v2.4), but its caller has not been located.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M supports Dispatch Mode (`ImageAttribute=0x0003`), but the VTF PPI list has no `EFI_PEI_CORE_FV_LOCATION_PPI` and follows BFV fallback to BB1 PEI Core. API Mode remains possible but unconfirmed; the actual caller and any independent FSP-M FV publisher remain unknown.
 
 - **FSP-M API header decode:** primary/backup complete headers confirm `FspMemoryInit` offsets and matching executable stubs; actual API invocation remains unproven. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
 

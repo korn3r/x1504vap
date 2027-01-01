@@ -532,7 +532,175 @@ At `\\_SB.PC00.I2C1.TPD0`, the static `Name (_HID, "XXXX0000")` is a placeholder
 
 This is a source-derived namespace path index, not an ACPICA runtime namespace dump. Conditional branch predicates, duplicate definitions across separately loaded SSDTs, `External()` references, `Load()` fragments, and runtime object creation still require reconciliation. A unique path in this DSDT does not imply the object is enabled or enumerated.
 
-## 6. Established identifier examples
+## 6. SSDT Device() full-path index
+
+A source scan of the 12 available SSDT ASL disassemblies found **157 Device() declaration occurrences**, resolved to 157 distinct full paths in those sources. The runtime SSDT number is mapped by OEM Table ID; local source filenames are shown separately. The missing `xh_adlLP` source (runtime `SSDT11`) is excluded from this count and remains unknown.
+
+| Runtime SSDT | Full ACPI path | Local source file | Source line |
+|---|---|---|---:|
+| SSDT1 | `\_SB.IETM` | ACPI_DUMP/ssdt9.dsl | 195 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN1` | ACPI_DUMP/ssdt9.dsl | 2089 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN2` | ACPI_DUMP/ssdt9.dsl | 2207 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN3` | ACPI_DUMP/ssdt9.dsl | 2325 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN4` | ACPI_DUMP/ssdt9.dsl | 2443 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN5` | ACPI_DUMP/ssdt9.dsl | 2561 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN6` | ACPI_DUMP/ssdt9.dsl | 2679 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN7` | ACPI_DUMP/ssdt9.dsl | 2797 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN8` | ACPI_DUMP/ssdt9.dsl | 2915 |
+| SSDT1 | `\_SB.PC00.LPCB.EC0.SEN9` | ACPI_DUMP/ssdt9.dsl | 3026 |
+| SSDT2 | `\_SB.PMAX` | ACPI_DUMP/ssdt2.dsl | 31 |
+| SSDT3 | `\_SB.ACM` | ACPI_DUMP/ssdt8.dsl | 4241 |
+| SSDT4 | `\_SB.PC00.PEG1.PEGP.PEGD` | ACPI_DUMP/ssdt1.dsl | 2019 |
+| SSDT4 | `\_SB.PC00.PEG2.PEGP.PEGD` | ACPI_DUMP/ssdt1.dsl | 2170 |
+| SSDT4 | `\_SB.PC00.PEG3.PEGP.PEGD` | ACPI_DUMP/ssdt1.dsl | 2321 |
+| SSDT5 | `\_SB.PC00.GFX0.DD01` | ACPI_DUMP/ssdt6.dsl | 722 |
+| SSDT5 | `\_SB.PC00.GFX0.DD02` | ACPI_DUMP/ssdt6.dsl | 765 |
+| SSDT5 | `\_SB.PC00.GFX0.DD03` | ACPI_DUMP/ssdt6.dsl | 821 |
+| SSDT5 | `\_SB.PC00.GFX0.DD04` | ACPI_DUMP/ssdt6.dsl | 871 |
+| SSDT5 | `\_SB.PC00.GFX0.DD05` | ACPI_DUMP/ssdt6.dsl | 921 |
+| SSDT5 | `\_SB.PC00.GFX0.DD06` | ACPI_DUMP/ssdt6.dsl | 971 |
+| SSDT5 | `\_SB.PC00.GFX0.DD07` | ACPI_DUMP/ssdt6.dsl | 1021 |
+| SSDT5 | `\_SB.PC00.GFX0.DD08` | ACPI_DUMP/ssdt6.dsl | 1071 |
+| SSDT5 | `\_SB.PC00.GFX0.DD09` | ACPI_DUMP/ssdt6.dsl | 1121 |
+| SSDT5 | `\_SB.PC00.GFX0.DD0A` | ACPI_DUMP/ssdt6.dsl | 1171 |
+| SSDT5 | `\_SB.PC00.GFX0.DD0B` | ACPI_DUMP/ssdt6.dsl | 1221 |
+| SSDT5 | `\_SB.PC00.GFX0.DD0C` | ACPI_DUMP/ssdt6.dsl | 1271 |
+| SSDT5 | `\_SB.PC00.GFX0.DD0D` | ACPI_DUMP/ssdt6.dsl | 1321 |
+| SSDT5 | `\_SB.PC00.GFX0.DD0E` | ACPI_DUMP/ssdt6.dsl | 1371 |
+| SSDT5 | `\_SB.PC00.GFX0.DD0F` | ACPI_DUMP/ssdt6.dsl | 1421 |
+| SSDT5 | `\_SB.PC00.GFX0.DD1F` | ACPI_DUMP/ssdt6.dsl | 1471 |
+| SSDT5 | `\_SB.PC00.GFX0.DD2F` | ACPI_DUMP/ssdt6.dsl | 1656 |
+| SSDT7 | `\_TZ.FAN0` | ACPI_DUMP/ssdt4.dsl | 140 |
+| SSDT7 | `\_TZ.FAN1` | ACPI_DUMP/ssdt4.dsl | 190 |
+| SSDT7 | `\_TZ.FAN2` | ACPI_DUMP/ssdt4.dsl | 240 |
+| SSDT7 | `\_TZ.FAN3` | ACPI_DUMP/ssdt4.dsl | 290 |
+| SSDT7 | `\_TZ.FAN4` | ACPI_DUMP/ssdt4.dsl | 340 |
+| SSDT8 | `\_SB.PTID` | ACPI_DUMP/ssdt10.dsl | 110 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU` | ACPI_DUMP/ssdt3.dsl | 225 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 228 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 247 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 414 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 445 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 476 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 547 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDH` | ACPI_DUMP/ssdt3.dsl | 626 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 633 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 688 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBP1` | ACPI_DUMP/ssdt3.dsl | 744 |
+| SSDT9 | `\_SB.PC00.PEG1.PEGP.TBP3` | ACPI_DUMP/ssdt3.dsl | 819 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU` | ACPI_DUMP/ssdt3.dsl | 902 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 905 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 924 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 1091 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 1122 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 1153 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 1224 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDH` | ACPI_DUMP/ssdt3.dsl | 1303 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 1310 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 1365 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBP1` | ACPI_DUMP/ssdt3.dsl | 1421 |
+| SSDT9 | `\_SB.PC00.PEG2.PEGP.TBP3` | ACPI_DUMP/ssdt3.dsl | 1496 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 1581 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 1584 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 1603 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 1770 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 1801 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 1832 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 1903 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 1982 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 1989 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 2044 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 2100 |
+| SSDT9 | `\_SB.PC00.RP01.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 2175 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 2258 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 2261 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 2280 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 2447 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 2478 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 2509 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 2580 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 2659 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 2666 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 2721 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 2777 |
+| SSDT9 | `\_SB.PC00.RP05.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 2852 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 2935 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 2938 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 2957 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 3124 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 3155 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 3186 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 3257 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 3336 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 3343 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 3398 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 3454 |
+| SSDT9 | `\_SB.PC00.RP09.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 3529 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 3612 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 3615 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 3634 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 3801 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 3832 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 3863 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 3934 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 4013 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 4020 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 4075 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 4131 |
+| SSDT9 | `\_SB.PC00.RP13.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 4206 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 4289 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 4292 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 4311 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 4478 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 4509 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 4540 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 4611 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 4690 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 4697 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 4752 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 4808 |
+| SSDT9 | `\_SB.PC00.RP17.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 4883 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 4966 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 4969 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 4988 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 5155 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 5186 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 5217 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 5288 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 5367 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 5374 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 5429 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 5485 |
+| SSDT9 | `\_SB.PC00.RP21.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 5560 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU` | ACPI_DUMP/ssdt3.dsl | 5643 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU.XHCI` | ACPI_DUMP/ssdt3.dsl | 5646 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU.XHCI.RHUB` | ACPI_DUMP/ssdt3.dsl | 5665 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU.XHCI.RHUB.HS01` | ACPI_DUMP/ssdt3.dsl | 5832 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU.XHCI.RHUB.HS02` | ACPI_DUMP/ssdt3.dsl | 5863 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU.XHCI.RHUB.SS01` | ACPI_DUMP/ssdt3.dsl | 5894 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDU.XHCI.RHUB.SS02` | ACPI_DUMP/ssdt3.dsl | 5965 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDH` | ACPI_DUMP/ssdt3.dsl | 6044 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDH.NHI4` | ACPI_DUMP/ssdt3.dsl | 6051 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBDH.NHI5` | ACPI_DUMP/ssdt3.dsl | 6106 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBP1` | ACPI_DUMP/ssdt3.dsl | 6162 |
+| SSDT9 | `\_SB.PC00.RP25.PXSX.TBP3` | ACPI_DUMP/ssdt3.dsl | 6237 |
+| SSDT10 | `\_SB.UBTC` | ACPI_DUMP/ssdt7.dsl | 133 |
+| SSDT10 | `\_SB.UBTC.CR01` | ACPI_DUMP/ssdt7.dsl | 451 |
+| SSDT10 | `\_SB.UBTC.CR02` | ACPI_DUMP/ssdt7.dsl | 469 |
+| SSDT10 | `\_SB.UBTC.CR03` | ACPI_DUMP/ssdt7.dsl | 487 |
+| SSDT10 | `\_SB.UBTC.CR04` | ACPI_DUMP/ssdt7.dsl | 505 |
+| SSDT10 | `\_SB.UBTC.CR05` | ACPI_DUMP/ssdt7.dsl | 523 |
+| SSDT10 | `\_SB.UBTC.CR06` | ACPI_DUMP/ssdt7.dsl | 541 |
+| SSDT10 | `\_SB.UBTC.CR07` | ACPI_DUMP/ssdt7.dsl | 559 |
+| SSDT10 | `\_SB.UBTC.CR08` | ACPI_DUMP/ssdt7.dsl | 577 |
+| SSDT10 | `\_SB.UBTC.CR09` | ACPI_DUMP/ssdt7.dsl | 595 |
+| SSDT10 | `\_SB.UBTC.CR0A` | ACPI_DUMP/ssdt7.dsl | 613 |
+
+This index preserves source declaration instances and their table provenance. It does not evaluate `If/Else` predicates or prove that a declaration contributes to the active namespace on this unit. Direct `_HID`/`_CID`/`_UID`/`_ADR` and resource properties in SSDTs remain to be extracted.
+
+Machine-readable version: [`data/acpi-devices-ssdts.jsonl`](../data/acpi-devices-ssdts.jsonl).
+
+## 7. Established identifier examples
 
 These are examples with existing subsystem evidence; they are not a complete HID/CID inventory.
 
@@ -551,14 +719,14 @@ These are examples with existing subsystem evidence; they are not a complete HID
 | `\\_SB.ATKD` | `PNP0C14`, UID `ATK` | ASUS ATKD event transport documented |
 | `\\_SB.ASUP` | `ASUS2018` | ASUS ACPI device declaration; Windows package match context documented separately |
 
-## 7. First-pass findings and gaps
+## 8. First-pass findings and gaps
 
 ### Confirmed from source text
 
-- The firmware DSDT source contains 400 `Device()` declaration occurrences and 302 distinct textual arguments (300 simple NameSegs and two absolute-style paths).
+- The firmware DSDT source contains 400 `Device()` declaration occurrences and 302 distinct textual arguments (300 simple NameSegs and two absolute-style paths). The 12 available SSDT disassemblies add 157 Device declarations; the missing `xh_adlLP` ASL source may add more.
 - The DSDT contains 3,223 `Method()` declarations and 432 `OperationRegion()` declarations.
 - The active table inventory comprises 13 SSDTs, with a local disassembly-source naming scheme that differs from runtime SSDT numbering.
-- The xh_adlLP binary source is present as `ssdt13.dat`, but its `.dsl` source is empty in the repository.
+- The xh_adlLP binary source is present as `ssdt13.dat`, but its `.dsl` source is empty in the repository. The 12 available SSDT ASL sources contain 157 Device declarations with 157 distinct source-derived paths.
 
 ### Known limitations
 
@@ -570,7 +738,7 @@ These are examples with existing subsystem evidence; they are not a complete HID
 - Runtime Windows enumeration and Windows driver binding have not yet been reconciled against this declaration index.
 - Linux enumeration is not a behavioral specification and cannot close any of these gaps.
 
-## 8. Next extraction steps
+## 9. Next extraction steps
 
 1. Recover or regenerate the xh_adlLP ASL from `ssdt13.dat` and verify its table header.
 2. Build a scope-aware parser/index that emits full ACPI paths and direct properties for each Device declaration.
@@ -580,11 +748,11 @@ These are examples with existing subsystem evidence; they are not a complete HID
 6. Reconcile static declarations with Windows ACPI namespace/device enumeration and driver bindings. Record Linux results only as secondary comparison.
 7. Extend the inventory to alternative firmware ACPI tables and variants where source evidence exists.
 
-## 9. Machine-readable export
+## 10. Machine-readable export
 
-The DSDT path/property index is also exported as [`data/acpi-devices-dsdt.jsonl`](../data/acpi-devices-dsdt.jsonl). It contains one metadata record and 400 device-declaration records. Each record preserves source line, full path, parent path, and direct `Name()`/`Method()` declarations for selected standard properties. Conditional assignments inside method bodies are intentionally not flattened into static properties.
+The DSDT path/property index is exported as [`data/acpi-devices-dsdt.jsonl`](../data/acpi-devices-dsdt.jsonl). It contains one metadata record and 400 device-declaration records. The 12 available SSDT path records are exported separately as [`data/acpi-devices-ssdts.jsonl`](../data/acpi-devices-ssdts.jsonl), with 157 device-declaration records. Each record preserves source line, full path, parent path, and direct `Name()`/`Method()` declarations for selected standard properties. Conditional assignments inside method bodies are intentionally not flattened into static properties.
 
-## 10. Source links
+## 11. Source links
 
 - [DSDT firmware baseline ASL](../../ACPI_DUMP/dsdt.dsl.orig)
 - [ACPI table inventory](../../ACPI_MAP/docs/01-acpi-tables.md)

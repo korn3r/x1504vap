@@ -4731,3 +4731,42 @@ This confirms the header offsets resolve to executable entry stubs in the corres
 - **Unknown:** the caller, calling convention/argument provenance at the callsite, actual FSPM_UPD pointer, and whether `NvsBufferPtr` is non-NULL at runtime.
 
 Next search: locate the platform's indirect FSP-M API call by tracing the consumer of `PcdFspmBaseAddress` and the selected component header, or identify another pointer/dispatch object that supplies the function pointer. Keep the primary and backup images distinct. Do not infer invocation from the ROML record or the FSP header alone.
+
+
+## RomLayoutPei MemoryDiscovered callback: branch-level reconciliation (2027-01-01)
+
+A focused disassembly pass over `0xFFFCD690–0xFFFCD7B7` and its helper `0xFFFCD61C` confirms the exact control-flow distinction. This narrows the FSP-M record question but does not yet establish FV_INFO publication.
+
+### Callback mechanics
+
+- `0xFFFCD690` obtains the ROML GUID HOB through `0xFFFCDF83`.
+- It iterates records using `0xFFFCDF AF` (self-relative HOB traversal helper); each iteration copies a 0x28-byte record into a local buffer using the common copy helper `0xFFFCDC0F`.
+- The callback tests the record's attribute DWORD and takes one of two branches:
+  - If low-byte bit `0x20` is set, it uses the page-allocation/translation path and can call `0xFFFCD61C`.
+  - If bit `0x20` is clear, the alternative branch checks bits `0x04` and `0x02`. For the branch reached by FSP-M attributes `0x0200` or `0x0280`, it checks `flags & 0x083E == 0`, `flags & 0x0200 != 0`, and a companion DWORD equal to zero.
+- That branch then checks an FV signature at the candidate address plus 0x28 and compares the candidate against two ranges returned by `0xFFFC DFF0` (exactly `0xFFFC DFF0` in the disassembly; helper starts at `0xFFFCDFF0`).
+- The branch's signature and exclusion tests can skip the candidate before the common validator. Consequently, matching the coarse flag masks is not sufficient evidence that the callback calls the publisher for a given ROML record.
+
+### Common validator and publisher
+
+- `0xFFFCD61C` first calls `0xFFFCD485` using the candidate's +0x24 field, then calls `0xFFFCD5AD` to validate/adjust the candidate's FV placement.
+- On success it tail-jumps to `0xFFFCE0BA`.
+- `0xFFFCE0BA` checks `_FVH` at candidate base + 0x28, obtains the filesystem GUID from the FV header, allocates a 0x18-byte interface payload, fills FvInfo/FvInfoSize, and invokes the FV_INFO publication helper at `0xFFFCEA35`.
+- The publication helper builds an InstallPpi descriptor using GUID `49EDB1C1-BF21-4761-BB12-EB0031AABB39`.
+
+### FSP-M record 21: current conclusion
+
+**Confirmed (static):**
+- Record 21's coarse attributes (`0x0200` or fallback-mutated `0x0280`) satisfy the callback's `0x083E` and `0x0200` mask predicates.
+- Record 21's source DWORD1 (+0x14) is zero.
+- The callback has additional candidate-address/signature/exclusion gates before `0xFFFCD61C`; the common validator is not unconditionally reached.
+- The initial ROML processing loop still excludes record 21 because its low-byte bit `0x02` is clear.
+
+**Not established:**
+- The exact local-buffer-to-source-record offset mapping for every callback operand, including the candidate pointer used for the +0x28 signature read.
+- Whether record 21 passes the callback's signature and two exclusion checks.
+- Whether the callback installs FV_INFO for `0xFF7E2000` / `0x00150000`.
+
+**Timing boundary:** even a positive result here would establish a MemoryDiscovered-time FV_INFO publication path only. It would not explain early FSP-M PreMem availability or prove a call to `FspMemoryInit`.
+
+Next target remains the direct FSP-M API caller and its UPD argument. Do not treat callback coarse eligibility as proof of FSP-M dispatch or FspMemoryInit invocation.

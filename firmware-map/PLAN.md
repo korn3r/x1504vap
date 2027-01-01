@@ -42,6 +42,8 @@ The plan is evidence-led. It is not complete when names or GUIDs have merely bee
 
 - [x] Focused Windows ACPI property/dynamic-state audit for AC0, LID, EC0, and TPM: inventories/windows-acpi-properties-dynamic-state-audit.md and enriched records in data/windows-pnp-acpi-declaration-reconciliation.jsonl. Remaining Windows ACPI devnodes still require equivalent property and conditional-state analysis.
 
+- [x] Expanded Windows ACPI property audit batch 1: inventories/windows-acpi-properties-expanded-batch-01.md covers PAGD, PDRC, LDRC, URSC, IOTR, ICLK, PWRB, PS2K, AWAC, PEPD, THRM, and THM2. SSDT7 FAN0–FAN4/TZ00, sensor nodes, WMI endpoints, and remaining ACPI nodes are still pending.
+
 **Completion criteria:** all objects in the inspected ACPI table set are accounted for or explicitly excluded; conditional/runtime state is not silently collapsed into one "present" flag. The inventory also records conditional and non-enumerated firmware-described devices/interfaces, not only devices observed on this unit. Current progress is declaration-level for all 400 DSDT and 158 available-SSDT Device declarations. A first Windows PnP snapshot (172 records; 59 ACPI-enumerator records; 90 ACPI-location-path records) is now cross-referenced. Direct properties are indexed only for DSDT; SSDT properties, resource-template semantics, conditional branches, FieldUnits, full method/device caller relationships, broader Windows driver/interface correlation, and the recovered xh_adlLP Device/method index refresh remain open. The static firmware scope continues beyond the devices instantiated in this Windows snapshot.
 
 ## Work package 2 — OS-visible hardware and bus inventory

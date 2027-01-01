@@ -85,3 +85,31 @@ The next audit should resolve all confirmed PCD PPI acquisition wrappers and fol
 ## Important scope correction: PCD_PPI.SetPtr at +0x4C not yet scanned
 
 The inventory above covers PI `EFI_PEI_PCD_PPI.SetPtr` at `+0x30` and the attempted `PCD_PPI.SetPtrEx` slot at `+0x64). It does **not** cover the distinct `PCD_PPI.SetPtr` method at `+0x4C` (GUID `06E81C58-4AD7-44BC-8390-F10265F72480`). This third slot must be scanned before drawing a negative conclusion about PCD pointer writers. The current report's conclusion is therefore limited to the two scanned slots; `A1AFF049...:0x30005` remains unresolved.
+
+
+## Follow-up: slot +0x4C inventory (uploaded 2027-01-01)
+
+Input: `pcd-ppi-setptr-slot-4c.jsonl`.
+
+- 179 callsite rows across 84 unique object hashes.
+- No call context contains literal token `0x30005`.
+- Slot `+0x4C) is indeed `PCD_PPI.SetPtr` for `gPcdPpiGuid` (`06E81C58-4AD7-44BC-8390-F10265F72480`). Its arguments are the standard/local token number, size, and buffer; it has **no GUID token-space argument**. It is not `SetPtrEx` and cannot by itself express DynamicEx `A1AFF049-...:0x30005`.
+- In **PlatformInitPreMem** (object SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`), helper `0xFFC9994E` obtains the `PCD_PPI` interface via GUID pointer `0xFFC9B298`; the call at `0xFFC99BF9` is through `[EAX+0x4C]`, with local token `0x2B), a size pointer, and buffer `EDI`. This is a genuine local PCD pointer update, but not a DynamicEx update.
+- The 179-row inventory also contains numerous generic `[reg+0x4C]` calls which cannot be labelled PCD methods without receiver provenance. The slot offset alone is insufficient.
+
+### ABI correction / final slot distinction
+
+For the EDK II `PCD_PPI` structure (GUID `06E81C58-4AD7-44BC-8390-F10265F72480`), the method order places `SetPtr` at `+0x4C` and `SetPtrEx` at `+0x64`. The latter accepts the GUID token-space argument and is the relevant PCD_PPI method for DynamicEx. The uploaded `+0x64` inventory has 16 rows / 2 object hashes; after deduplication these are the eight C56C fill-callback calls already resolved, not calls through a proven `PCD_PPI` receiver. Therefore no confirmed `PCD_PPI.SetPtrEx` callsite has yet been found in the archive.
+
+For the separate PI `EFI_PEI_PCD_PPI` (GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F1`), `SetPtr` is at `+0x30` and takes `(Guid, TokenNumber, SizeOfValue*, Buffer)`. The confirmed callers previously resolved in PlatformInitPreMem and PlatformConfigTool use namespace `72D1FFF7-A42A-4219-B995-5A67536EA42A` and tokens `0x50000017/19/1A/1B`, not the target A1AFF... token.
+
+### Updated conclusion
+
+The `+0x4C` pass closes the additional local-SetPtr slot inventory, but does not reveal a DynamicEx writer. Current static evidence:
+
+- **Confirmed:** PlatformInitPreMem performs a local `PCD_PPI.SetPtr` update for token `0x2B`.
+- **Confirmed:** the known PI `EFI_PEI_PCD_PPI.SetPtr` callers use the 72D1... token space and other token numbers.
+- **Observed:** no proven `PCD_PPI.SetPtrEx` callsite appears in the uploaded `+0x64` inventory; all matches are explained by unrelated C56C callbacks.
+- **Unknown:** whether the target DynamicEx token is set by a dynamically dispatched PI PCD PPI `SetPtr` wrapper/callback, direct runtime PCD database mutation, or an unscanned/non-archive component. The `+0x30` inventory must be followed through dynamic argument sources; the absence of literal `0x30005` is not proof of no write.
+
+Reference for PCD_PPI method order and SetPtrEx prototype: EDK II `MdePkg/Include/Ppi/Pcd.h` and the EDK II PCD Specification (PCD_PPI.SetPtrEx). The local SetPtr and GUIDed SetPtrEx APIs are distinct.

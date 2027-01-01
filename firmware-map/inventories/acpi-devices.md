@@ -526,7 +526,7 @@ Direct-property coverage counts from this source scan: `_HID` 191, `_CID` 8, `_U
 
 ### Dynamic/conditional identifier example: TPD0
 
-At `\\_SB.PC00.I2C1.TPD0`, the static `Name (_HID, "XXXX0000")` is a placeholder. The `_INI` method assigns one of multiple ASUS HID strings according to `TPDT` and `TCTP`; the `TCTP == 0x08` branch assigns `ASUP1301`. The current runtime configuration has previously been observed with `ASUP1301` and `_STA = 0x0F`. Therefore the static `Name(_HID)` value must not be mistaken for the effective device ID. See [I²C and touchpad](../../ACPI_MAP/docs/04-i2c-and-touchpad.md).
+At `\_SB.PC00.I2C1.TPD0`, the static `Name (_HID, "XXXX0000")` is a placeholder. The `_INI` method assigns one of multiple ASUS HID strings according to `TPDT` and `TCTP`; the `TCTP == 0x08` branch assigns `ASUP1301`. The current runtime configuration has previously been observed with `ASUP1301` and `_STA = 0x0F`. Therefore the static `Name(_HID)` value must not be mistaken for the effective device ID. See [I²C and touchpad](../../ACPI_MAP/docs/04-i2c-and-touchpad.md).
 
 ### Path-resolution limits
 
@@ -706,46 +706,64 @@ These are examples with existing subsystem evidence; they are not a complete HID
 
 | ACPI path | Identifier / role | Evidence status |
 |---|---|---|
-| `\\_SB.PC00` | PCI root bridge; `PNP0A08` / `PNP0A03` | Documented in hardware map |
-| `\\_SB.GPI0` | `INTC1055` GPIO controller | ACPI resources and platform binding documented |
-| `\\_SB.PC00.I2C1.TPD0` | `ASUP1301` / `PNP0C50` touchpad description | ACPI and I²C/HID association documented |
-| `\\_SB.PRRE` | `PNP0C02`, `_UID = "PCHRESV"` resource reservation | Static _CRS/runtime iomem correlation; PNP sysfs identity not independently confirmed |
-| `\\_SB.PC00.GFX0` | Intel graphics ACPI companion | PCI function and i915 association documented |
-| `\\_SB.PC00.XHCI` | xHCI USB controller | PCI/ACPI mapping documented |
-| `\\_SB.PC00.I2C0` / `I2C1` | Intel LPSS I²C controllers | PCI/ACPI mapping documented |
-| `\\_SB.PC00.VMD0` | Intel VMD branch | PCI/ACPI topology documented |
-| `\\WMI0` | `PNP0C14`, UID 0; WMI0 descriptor buffer | WMI0 AML interface documented |
-| `\\UAT2` | `PNP0C14`, UID `AHWM` | Separate WMI device and methods documented in DSDT |
-| `\\_SB.ATKD` | `PNP0C14`, UID `ATK` | ASUS ATKD event transport documented |
-| `\\_SB.ASUP` | `ASUS2018` | ASUS ACPI device declaration; Windows package match context documented separately |
+| `\_SB.PC00` | PCI root bridge; `PNP0A08` / `PNP0A03` | Documented in hardware map |
+| `\_SB.GPI0` | `INTC1055` GPIO controller | ACPI resources and platform binding documented |
+| `\_SB.PC00.I2C1.TPD0` | `ASUP1301` / `PNP0C50` touchpad description | ACPI and I²C/HID association documented |
+| `\_SB.PRRE` | `PNP0C02`, `_UID = "PCHRESV"` resource reservation | Static _CRS/runtime iomem correlation; PNP sysfs identity not independently confirmed |
+| `\_SB.PC00.GFX0` | Intel graphics ACPI companion | PCI function and i915 association documented |
+| `\_SB.PC00.XHCI` | xHCI USB controller | PCI/ACPI mapping documented |
+| `\_SB.PC00.I2C0` / `I2C1` | Intel LPSS I²C controllers | PCI/ACPI mapping documented |
+| `\_SB.PC00.VMD0` | Intel VMD branch | PCI/ACPI topology documented |
+| `\WMI0` | `PNP0C14`, UID 0; WMI0 descriptor buffer | WMI0 AML interface documented |
+| `\UAT2` | `PNP0C14`, UID `AHWM` | Separate WMI device and methods documented in DSDT |
+| `\_SB.ATKD` | `PNP0C14`, UID `ATK` | ASUS ATKD event transport documented |
+| `\_SB.ASUP` | `ASUS2018` | ASUS ACPI device declaration; Windows package match context documented separately |
 
 ## 8. First-pass findings and gaps
 
 ### Confirmed from source text
 
-- The firmware DSDT source contains 400 `Device()` declaration occurrences and 302 distinct textual arguments (300 simple NameSegs and two absolute-style paths). The 12 available SSDT disassemblies add 157 Device declarations; the missing `xh_adlLP` ASL source may add more.
-- The DSDT contains 3,223 `Method()` declarations and 432 `OperationRegion()` declarations.
-- The active table inventory comprises 13 SSDTs, with a local disassembly-source naming scheme that differs from runtime SSDT numbering.
-- The xh_adlLP binary source is present as `ssdt13.dat`, but its `.dsl` source is empty in the repository. The 12 available SSDT ASL sources contain 157 Device declarations with 157 distinct source-derived paths.
+- The firmware DSDT baseline contains 400 `Device()` declaration occurrences, resolving to 400 distinct source-derived full namespace paths.
+- The 12 available SSDT ASL sources add 157 `Device()` declarations, also resolving to 157 distinct source-derived paths.
+- The DSDT contains 3,223 `Method()` declarations, 432 `OperationRegion()` declarations, 470 `Field()` blocks, and one `IndexField()` block.
+- Across the DSDT and 12 available SSDTs, current source-derived totals are 4,245 `Method()` declarations, 456 `OperationRegion()` declarations, 490 `Field()` blocks, and one `IndexField()` block.
+- The active table inventory comprises 13 SSDTs. Local disassembly filenames were mapped by OEM Table ID rather than assumed to match runtime SSDT numbering.
+- The xh_adlLP binary source is present as `ssdt13.dat` (3,573 bytes), but its `.dsl` source is empty in the repository. It is excluded from all ASL-derived counts and indexes.
+
+### Windows-observed device/interface crosswalk
+
+The current Windows evidence is useful but is **not yet a complete Windows ACPI/PnP inventory**.
+
+| Windows-side identity | Firmware declaration / relationship | Evidence and boundary |
+|---|---|---|
+| `ACPI\\ASUS2018` | DSDT `\\_SB.ASUP`, `_HID = "ASUS2018"` | Windows device inventory associates it with `asussci2.inf` version `3.1.73.0`. The INF also matches `ACPI\\ASUS2025`; that INF match alone does not prove an ASUS2025 device is present. |
+| `ACPI\\ASUP1301` | DSDT `\\_SB.PC00.I2C1.TPD0`; `_INI` selects `ASUP1301` for `TPDT=5, TCTP=8` | Windows device inventory records a separate `ACPI\\VEN_ASUP&DEV_1301` / `ACPI\\ASUP1301` device associated with `oem36.inf`. Do not conflate it with ASUS2018 or the ASUS WMI control device. |
+| `ACPI\\PNP0C14\\ATK_0` | DSDT `\\_SB.ATKD`, `_HID = PNP0C14`, `_UID = "ATK"` | `AsusWmiAcpi.sys` passes this instance name to `IoWMIExecuteMethod`; this is the ASUS WMI management/control path. It is not the ASUP1301 HID/I²C data path. |
+| WMI0 / UAT2 instance names | DSDT root devices `\\WMI0` and `\\UAT2`, both `PNP0C14` | Their AML declarations are indexed, but Windows runtime instance names and consumers have not yet been mapped. |
+
+Sources: [Windows driver analysis](../../ACPI_MAP/research/windows-driver-analysis.md), [Windows driver / ACPI correlation audit](../../ACPI_MAP/research/windows-driver-acpi-correlation-audit.md), and the DSDT baseline above.
+
+The repository's Windows runtime snapshot currently documents ASUS services, processes, scheduled tasks, selected binaries, and the ASUS2018/ASUP1301 device observations. It does **not** contain a complete export of all Windows PnP devices with hardware IDs, compatible IDs, parent relationships, service names, INF paths, and driver versions. That Windows-side inventory is required before this work package can claim full runtime reconciliation.
 
 ### Known limitations
 
-- Device NameSegs have not yet been resolved to complete namespace paths.
-- Per-device `_HID`, `_CID`, `_UID`, `_ADR`, `_STA`, `_CRS`, `_DSD`, `_DSM`, power and wake objects are not yet extracted for all 401 declaration occurrences.
-- Conditional creation, `If/Else` branches, `CondRefOf`, `Load()`, `External()`, and dynamically loaded AML need separate treatment.
-- The 13th active SSDT source is not disassembled.
+- DSDT direct-property summaries cover the selected standard properties for all DSDT Device blocks. SSDT path indexes exist, but direct SSDT Device properties have not yet been extracted.
+- Direct-property extraction does not flatten assignments inside methods. TPD0 is a demonstrated exception to treating static `Name(_HID)` as the effective ID: its `_INI` method dynamically assigns the HID according to `TPDT/TCTP`.
+- Resource-template contents, conditional `If/Else` predicates, `CondRefOf`, `Load()`, `External()`, and dynamically loaded AML still require separate analysis.
+- Individual FieldUnit names, bit offsets, widths, access rules, and consumers remain to be extracted from the 491 Field/IndexField block headers.
+- The xh_adlLP ASL source is missing.
 - Alternative SSDT variants and firmware-described devices absent from this unit's current table set remain in scope and must not be discarded.
-- Runtime Windows enumeration and Windows driver binding have not yet been reconciled against this declaration index.
-- Linux enumeration is not a behavioral specification and cannot close any of these gaps.
+- Windows runtime enumeration and driver binding are only partially represented in existing evidence; a full Windows PnP snapshot is still required.
+- Linux enumeration is not a behavioral specification and cannot close missing Windows evidence.
 
 ## 9. Next extraction steps
 
 1. Recover or regenerate the xh_adlLP ASL from `ssdt13.dat` and verify its table header.
-2. Build a scope-aware parser/index that emits full ACPI paths and direct properties for each Device declaration.
-3. Extract each device's resource templates and conditional predicates, preserving alternatives rather than flattening them.
-4. Resolve all 118 DSDT OperationRegion names and all FieldUnits to address space, base, length, access width, and consumer methods.
-5. Build a per-method path/signature index and identify OS entry points, notifications, and side-effecting methods.
-6. Reconcile static declarations with Windows ACPI namespace/device enumeration and driver bindings. Record Linux results only as secondary comparison.
+2. Extract direct `_HID`, `_CID`, `_UID`, `_ADR`, `_STA`, `_CRS`, `_DSD`, `_DSM`, `_PRW`, `_INI`, and power-method declarations from all SSDTs.
+3. Trace dynamic assignments and conditional creation/visibility, preserving branch predicates and alternative configurations.
+4. Decode FieldUnits within all `Field()`/`IndexField()` blocks and connect them to OperationRegions and reader/writer methods.
+5. Build method caller graphs for OS-facing entry points, notifications, and side-effecting methods.
+6. Reconcile the static ACPI inventory with a complete Windows PnP device/property snapshot and Windows driver bindings. Treat Windows as the normative behavioral reference; Linux remains secondary.
 7. Extend the inventory to alternative firmware ACPI tables and variants where source evidence exists.
 
 ## 10. Machine-readable export

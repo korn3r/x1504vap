@@ -5198,3 +5198,14 @@ The API Mode boot flow remains architecturally available and is mandatory in Int
 1. Decode primary and backup FSP-T FSP_INFO_HEADER.TempRamInitEntryOffset at header offset 0x30; validate the resulting VA against the FSP-T disassembly and VTF's actual indirect call.
 2. Revisit all 9,699 call contexts with stronger data-flow filters rather than treating 0x38/0x220 numeric matches as meaningful. Prioritize objects that read PcdFspmBaseAddress, FSP_INFO_HEADER fields, or ROML/HOB values and then invoke a computed function pointer.
 3. Independently search for an FSP-M FV publisher/dispatcher outside the two RomLayoutPei routes and the already-inspected wrappers. Keep the API-call and FV-dispatch hypotheses separate.
+
+## Header-field offset cross-check (2027-01-01)
+
+Intel FSP EAS v2.3 Table 1 and the EDK2 FSP header definition confirm the relevant byte offsets:
+- `TempRamInitEntryOffset`: `0x30` (DWORD).
+- `NotifyPhaseEntryOffset`: `0x38` (DWORD).
+- `FspMemoryInitEntryOffset`: `0x3C` (DWORD).
+
+This distinction is important: the pending FSP-T header decode at `0x30` is specifically for `TempRamInit`; the later FSP-M API entry offset is at `0x3C`, not `0x30`. These offsets are relative to the FSP component base as defined by the FSP header/boot flow. The raw FSP-T header payloads are present in `FW_DUMP/objdump-archive/audit-other/raw-section-inventory.jsonl` by path and hash, but the raw 152-byte bodies themselves are not currently present as a fetchable GitHub file in the repository. No field value is inferred from the hash or inventory metadata.
+
+Reference: Intel FSP EAS v2.3, Table 1 (`FSP_INFO_HEADER`), and EDK2 `FspHeaderFile.h`.

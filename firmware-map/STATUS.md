@@ -70,6 +70,15 @@ The focused four-device audit has been expanded and corrected in [windows-acpi-p
 
 **Evidence boundary:** Windows PnP is the normative behavioral reference. Linux's active table is a useful separate table-state observation, not a normative specification. The raw firmware-FV DSDT static defaults must not be presented as the final Windows namespace state.
 
+### 2.6 EC0 ECDT and TPM2 cross-check
+
+**Completed cross-table interface check:** [EC0 ECDT and TPM2 interface cross-check](inventories/ec0-ecdT-and-tpm-interface-cross-check.md).
+
+- **EC0:** ECDT names the exact DSDT namespace path `\\_SB.PC00.LPCB.EC0` and repeats the same SystemIO command/status port 0x66, data port 0x62, and GPE 0x6E. ECDT is a boot-resource table, not a second `Device()`.
+- **TPM:** TPM2 advertises control address 0xFED40040 and start method 7 (CRB). DSDT `\\_SB.TPM` defines a SystemMemory window at 0xFED40000 with length 0x5000, containing that control address. These are complementary parts of the OS-facing TPM interface, not interchangeable declarations.
+- **Windows constraint:** the captured Windows PnP snapshot has a present `ACPI\\MSFT0101` devnode. This confirms the Windows namespace exposed the TPM 2.0 HID in that snapshot, but does not reveal the exact Windows DSDT bytes or prove every AML method was exercised.
+- **Scope:** the four former NameSeg-normalization cases (AC0_, LID_, EC0_, TPM_) are all reconciled. The 59-node reconciliation has no unmatched terminal names in the inspected ASL sources. Full property/condition/runtime auditing remains open.
+
 ### 2.6 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |

@@ -131,3 +131,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — correction: VTF copies its static three-entry PPI descriptor template into CAR; the third entry terminates the list and no EFI_PEI_CORE_FV_LOCATION_PPI is present. The initial PEI Core path therefore falls back to BFV/BB1. Later FSP-M MemoryInit dispatch is tracked separately.
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — distinguishes the FSP-S FV_INFO PPI published by FSP-M FspInitPreMem from the separate FSP-M measurement-exclusion PPI; the first mechanism exposing FV_FSP_M to the BB1 PEI Core remains unknown.
+
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — RomLayoutPei consumes the FvBb1Pei ROML GUID HOB and contains a standard FV_INFO PPI publisher for eligible FV records; whether FSP-M record 21 passes the gates remains under investigation.

@@ -132,10 +132,12 @@ The current Linux configuration is useful for device enumeration and hardware co
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — distinguishes the FSP-S FV_INFO PPI published by FSP-M FspInitPreMem from the separate FSP-M measurement-exclusion PPI; the first mechanism exposing FV_FSP_M to the BB1 PEI Core remains unknown.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — RomLayoutPei consumes the FvBb1Pei ROML GUID HOB and contains a standard FV_INFO PPI publisher for eligible FV records; whether FSP-M record 21 passes the gates remains under investigation.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — instruction-level audit shows both RomLayoutPei FV_INFO routes exclude FSP-M ROML records 6/21 under the observed attributes; the actual FSP-M launch/caller remains unknown.
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M ROML records are reconciled against FvBb1Pei's conditional flag writes and RomLayoutPei's initial/MemoryDiscovered gates; direct early FspMemoryInit caller remains unknown.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — both FSP-M headers advertise Dispatch Mode support, but the analyzed VTF handoff omits EFI_PEI_CORE_FV_LOCATION_PPI and enters the BB1 PEI Core; active mode remains unresolved.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M supports Dispatch Mode (`ImageAttribute=0x0003`), but the VTF PPI list has no `EFI_PEI_CORE_FV_LOCATION_PPI` and follows BFV fallback to BB1 PEI Core. API Mode is the leading hypothesis (mandatory in FSP EAS v2.4), but its caller has not been located.
 
 - **FSP-M API header decode:** primary/backup complete headers confirm `FspMemoryInit` offsets and matching executable stubs; actual API invocation remains unproven. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
+
+- **FSP-M launch-mode reconciliation:** Volume Top has no identified `FspMemoryInit` call; search now covers reset/SEC/bootblock/FSP-T integration rather than PEI PEIMs only. API Mode remains a hypothesis, not a runtime finding.

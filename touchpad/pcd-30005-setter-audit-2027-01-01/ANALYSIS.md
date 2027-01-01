@@ -511,3 +511,41 @@ Return to the producer side of FSP-M DynamicEx `0x30005` rather than expanding s
 2. Find where the STRING payload and SizeTable are populated; the raw PcdPeim database starts with SizeTable CurrentSize=1, while the callback requires size > `0x10`.
 3. Trace HOB/UPD/PEI handoff paths that can provide the payload before the FSP-M PCD callback dispatch.
 4. Keep DynamicEx `0x30005` separate from token `0x30006` (the latter is the DATA/UINT64 VPD-base relocation consumer).
+
+
+## Producer-side boundary: FSP-M PCD database HOB initialization (2027-01-01)
+
+The FSP-M PcdPeim constructor path has been rechecked against its own disassembly and Raw database. This closes one possible source of the nontrivial `0x30005` payload: the constructor does not populate that token.
+
+Image and database:
+- PcdPeim TE SHA-256: `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Raw database SHA-256: `4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`.
+- Raw size / Length: `0x1A0`; `UninitDataBaseSize=0x41`; runtime HOB payload length computed by the constructor is therefore `0x1E1`.
+
+Static constructor path:
+- Entry path `0xFFB36ADC` calls PEI Services `RegisterForShadow` (slot `+0x74`); the branch where status is not `EFI_ALREADY_STARTED` calls constructor helper `0xFFB37501` at `0xFFB36BCE`.
+- Helper `0xFFB37C4F` retrieves the PcdPeim `EFI_SECTION_RAW` section (section type `0x19`).
+- `0xFFB37501` creates GUID HOB `EA296D92-0B69-423C-8C28-33B4E0A91268` with payload length `Raw[+0x14] + Raw[+0x24]`, zeroes the complete payload, then copies exactly `Raw[+0x14]` bytes from the Raw section.
+- The constructor then creates a separate zeroed callback-function-table HOB sized from `LocalTokenCount * 32`; this is not the PCD value buffer.
+
+Target token initial state in the matching Raw database:
+- DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` maps to LocalToken 5, descriptor `0x10000174` (STRING / pointer, value offset `0x174`).
+- Raw bytes at `0x174` are zero; the first SizeTable pair at Raw `0x192` is MaxSize=1, CurrentSize=1.
+- Because the constructor copies the initialized `Length=0x1A0` region unchanged and zeroes only the uninitialized tail after it, this path preserves the Raw token-5 default: NULL pointer and size 1. It does not create a buffer larger than the callback's `0x10` gate.
+
+Evidence status:
+- **Confirmed:** the ASUS FSP-M PcdPeim static constructor zeroes the full HOB payload and copies the Raw database's initialized `Length` bytes.
+- **Confirmed:** the target token's Raw pointer and SizeTable defaults are zero / 1 / 1 at the offsets above.
+- **Inferred:** if this fallback constructor executes successfully against this Raw section, the resulting initial PCD database HOB still has the empty token-5 value; the constructor is not the producer of the SKU-delta payload.
+- **Unknown:** whether this fallback branch executes on the target boot, whether a later PEIM updates LocalToken 5 or the corresponding SizeTable CurrentSize, and which PCD database instance is ultimately used after FSP handoff.
+
+### Next bounded search
+
+Prioritize the remaining ways to alter the FSP-M database instance, not another scan for the literal DynamicEx token alone:
+
+1. Resolve remaining unclassified IA32 indirect calls matching the local `PCD_PPI.SetPtr` ABI (slot `+0x4C`, arguments `LocalToken, SizeOfValue*, Buffer`) across all archived PEIM/FV objects, including objects without a static PCD GUID occurrence. For this database the target is LocalToken 5.
+2. Trace the caller and provider identity for any candidate; a matching slot and token are insufficient unless the receiver is shown to be the FSP-M PCD interface/database.
+3. Separately search for direct stores to the runtime database's descriptor value at database-relative `0x174` and its SizeTable pair at `0x192), including copies or pointer/size updates through wrappers.
+4. Keep LocalToken 5 / DynamicEx `0x30005` separate from LocalToken 6 / DynamicEx `0x30004` (callback trigger), and from DynamicEx `0x30006` (UINT64 VPD-base value).
+
+The previous 43-object GUID-hit sweep is not a global negative: it does not cover receiver-passed wrappers or direct database writes in objects without a static GUID occurrence.

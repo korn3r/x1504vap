@@ -735,12 +735,12 @@ For the 32 SIDT-context records, the local code stores an IDTR descriptor, reads
 
 The other 38 AllocatePool records are grouped in 13 objects and have receiver provenance/ABI closures recorded in the JSONL. Highlights:
 
-- `NvramPei` primary and backup: the first call uses EBP=PEI Services**; the second helper receives EBX=PEI Services** as its first argument. Both use the three-argument AllocatePool ABI.
+- `NvramPei` primary and backup: the first call uses EBP as a pointer to the PEI Services pointer; the second helper receives that pointer in EBX as its first argument. Both use the three-argument AllocatePool ABI.
 - `CrbPei` primary/backup and `RomLayoutPei`: receiver paths resolve to PEI Services and the calls have AllocatePool argument shape.
 - `BiosGuardRecovery`, `BiosGuardVerifyRomImage`, and `BiosGuardPolicyOverride`: reviewed calls resolve to PEI Services AllocatePool; the PCD_PPI GUID occurrences elsewhere in the images do not establish these receivers as PCD_PPI.
-- `AmiTpm20PlatformPei`: the module separately locates PCD_PPI and uses it for Get32 at `+0x0C), token `0x0F`. Its reviewed `+0x4C` calls use the PEI Services AllocatePool ABI; the PCD_PPI acquisition is a separate path.
+- `AmiTpm20PlatformPei`: the module separately locates PCD_PPI and uses it for Get32 at `+0x0C`, token `0x0F`. Its reviewed `+0x4C` calls use the PEI Services AllocatePool ABI; the PCD_PPI acquisition is a separate path.
 - `AsusBiosPeiCrashFree` primary/backup: receiver is PEI Services**, with AllocatePool ABI, not PCD_PPI.SetPtr.
-- `PlatformInitPostMem`: calls at `0x11876` and `0x118AD` share the service pointer traced through the main path, which also uses LocatePpi (`+0x20`) and CreateHob (`+0x34)). At `0x3EEE`, EDI is the receiver; the same receiver is used for a four-argument `+0x48` call (AllocatePages), while `+0x4C` has the three-argument AllocatePool ABI. This closes the previously open receiver question for `0x3EEE`.
+- `PlatformInitPostMem`: calls at `0x11876` and `0x118AD` share the service pointer traced through the main path, which also uses LocatePpi (`+0x20`) and CreateHob (`+0x34`). At `0x3EEE`, EDI is the receiver; the same receiver is used for a four-argument `+0x48` call (AllocatePages), while `+0x4C` has the three-argument AllocatePool ABI. This closes the previously open receiver question for `0x3EEE`.
 
 ### Accounting after the GUID-positive review
 

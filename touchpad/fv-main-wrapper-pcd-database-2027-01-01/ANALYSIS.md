@@ -108,10 +108,58 @@ This matches the previously reconstructed PlatformInitPreMem calls: GetPtr resul
 - EDK II PEI PCD GetWorker VPD resolution path: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c
 - EDK II MdeModulePkg declaration for DynamicEx token `0x30006`: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/MdeModulePkg.dec
 
-## Next steps
 
-1. Trace downstream consumers of platform tokens `0x13D` and `0x13F`; determine what reads the 32-bit addresses set by PlatformInitPreMem.
-2. Recover the actual 17-byte VPD payloads at base+`0x140` and base+`0x2C0`, ideally from the VPD source region or runtime address.
-3. Check ordering and runtime value of the `0x30006` writer before PlatformInitPreMem GetPtr calls, and verify the provider/interface used for setter slot `+0x44`.
-4. Only compare these VPD payloads with FSPM_UPD after their actual contents and sizes are established; continue the separate direct-caller search for backup FSP-M `FspMemoryInit`.
+## Downstream PCD consumers — PlatformInitPostMem
+
+The user's repository-wide numeric search output was reviewed against the disassembly and archive manifest. Most raw matches are false positives (stack offsets, structure offsets, arithmetic constants, and logging IDs). The following is a real PCD consumer:
+
+- Module: `PlatformInitPostMem`.
+- FV copies: `10 -- FV_BB_AFTER_MEMORY_WRAPPER` and `19 -- FV_BB_AFTER_MEMORY_BACKUP`.
+- TE body SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70` (same deduplicated image in both FVs).
+- Disassembly object: `FW_DUMP/objdump-archive/objects/558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70/disassembly.asm`.
+
+### Token 0x13D
+
+At `0xC5A5`, the module obtains a PCD interface via helper `0xB1B1`. At `0xC5AA–0xC5B2` it pushes token `0x13D` and calls interface slot `+0x0C`. In the standard IA32 `PCD_PPI` layout this is `Get32`. The returned EAX is copied to ESI and checked for NULL.
+
+The returned address is then treated as a byte record:
+- `[ESI]` is read as a record count.
+- The count is bounded by the value returned from helper `0x9D98`.
+- The loop reads bytes beginning at `ESI+1`.
+- For values below `0x10` or equal to `0xFF`, it performs a table-based translation and writes a byte into a DWORD-stride destination beginning at `[EBP+0x2C]` (`0xC5DB–0xC605`).
+
+### Token 0x13F
+
+At `0xC607–0xC614`, the same PCD interface is reacquired and token `0x13F` is read through slot `+0x0C` (`Get32`). The returned address is checked for NULL.
+
+The second record is likewise treated as count-prefixed bytes:
+- `[ESI]` supplies the count, bounded by helper `0x9DBC`.
+- Data bytes begin at `ESI+1`.
+- Values below `0x10` or equal to `0xFF` are table-translated and written at DWORD stride beginning at `[context+0x6C]` (`0xC636–0xC660`).
+
+Both records have database MaxSize/CurrentSize 17 bytes. This is consistent with a one-byte count plus up to sixteen byte entries. The exact semantic names of the two arrays and the destination structure fields remain unresolved.
+
+### Interpretation
+
+- **Confirmed:** PlatformInitPostMem reads tokens `0x13D` and `0x13F` with PCD `Get32`; each returned 32-bit value is used as a pointer to a count-prefixed byte record.
+- **Confirmed:** the PCD database descriptors for these tokens are DATA/UINT32 at database offsets `0x37F8` and `0x3800`; they are not themselves VPD pointer-type entries.
+- **Confirmed:** PlatformInitPreMem obtains 17-byte VPD payload pointers for DynamicEx tokens `0x50000023` and `0x50000024`, then forwards their 32-bit addresses into standard platform tokens `0x13D` and `0x13F` via the setter call path previously identified.
+- **Strongly supported dataflow:** `VPD base + 0x140` -> PCD DWORD token `0x13D` -> PlatformInitPostMem count-prefixed record parser; `VPD base + 0x2C0` -> PCD DWORD token `0x13F` -> second parser.
+- **Not established:** symbolic names or semantic meaning of either record; whether the record contents are also used by other modules; whether these records have any structural relationship to FSPM_UPD.
+- **Important scope distinction:** this is a post-memory consumer in PlatformInitPostMem. It is not evidence that these records are the input to FSP-M FspMemoryInit.
+
+### Other numeric matches classified
+
+- `30bab831...` is `AsusSetupVariableItem`; its `0x13D` match is a stack offset (`[rbp+0x13d]`), not a PCD token.
+- `558db509...` contains the real PlatformInitPostMem Get32 consumers described above; another match at `[eax+esi+0x13d]` is a structure offset and is not a token.
+- `34e233bde...` has `0x13F` passed to a logging/trace helper with string pointers; not classified as a PCD access.
+- `149cce8c...` is `SiInitPreMemFsp` in the backup FSP-M. It has calls involving tokens `0x13D/0x13F` through an internal helper path with an 8-byte size argument. The exact semantics/provider of that helper path have not yet been proven; do not label it a PCD Get32 consumer based on numeric tokens alone.
+- `6fcaf230...` is backup `PlatformInitPreMem`, a counterpart to the already analysed PlatformInitPreMem image; it repeats the VPD GetPtr and token-set sequence at a relocated VA.
+
+## Next steps after consumer identification
+
+1. Recover or dump the runtime 17-byte VPD payloads at base+`0x140` and base+`0x2C0`; decode their count and 16-entry arrays.
+2. Trace the table translations and destination context fields in PlatformInitPostMem to assign semantic names to the arrays.
+3. Separately resolve the `SiInitPreMemFsp` internal helper calls for tokens `0x13D/0x13F`; verify whether they access the same PCD provider/database or a distinct FSP-local interface.
+4. Continue the separate FSP-M API caller investigation. The post-memory consumer proves these are platform configuration records, but does not by itself prove or disprove any additional FSP-M use.
 

@@ -573,3 +573,23 @@ Evidence status:
 - **Not excluded:** LocalToken 5 passed in a register or stack variable; a wrapper whose token argument is selected dynamically; calls omitted by the inventory's context window; direct database writes; or a setter call in an object outside this 84-object inventory.
 
 This recheck does not identify the producer. Next, prioritize dynamic argument provenance and direct database/HOB mutation rather than repeating literal `0x30005` searches.
+
+
+## Next all-object pass: LocalToken 5 SetPtr candidates
+
+The committed 179-row inventory is bounded to its original extracted candidate set. To avoid treating that as a firmware-wide negative, a repository scanner was added:
+
+- Script: `touchpad/tools/scan-pcd-local-token-writers.py`.
+- It walks every `disassembly.asm` below the supplied object root, finds indirect calls through `+0x4C`, and emits candidates where LocalToken 5 appears as an immediate PUSH or is loaded into a register and subsequently PUSHed in the preceding window.
+- The scanner intentionally does not claim receiver identity or prove the token argument; every hit requires manual ABI/dataflow review. It can also emit all `+0x4C` calls with `--all-calls`.
+
+Run from the repository root:
+
+```bash
+python3 touchpad/tools/scan-pcd-local-token-writers.py \
+  /home/u/code/x1504vap/FW_DUMP/objdump-archive/objects \
+  --token 5 --window 24 \
+  --output touchpad/pcd-30005-setter-audit-2027-01-01/pcd-localtoken-5-slot-4c-candidates.jsonl
+```
+
+This extends the previous bounded inventory across the complete available disassembly-object archive. A zero-hit result would still not exclude dynamic token values passed via memory, wrappers, or direct database mutation.

@@ -25,11 +25,11 @@ Windows enumerates **five distinct PNP0C14 devices**, all bound to Microsoft's g
 
 | Windows PnP instance | ACPI location path | Firmware object |
 |---|---|---|
-| `ACPI\PNP0C14\0` | `ACPI(_SB_)#ACPI(WMI0)` | `\\WMI0` |
-| `ACPI\PNP0C14\AHWM` | `ACPI(_SB_)#ACPI(UAT2)` | `\\UAT2` |
-| `ACPI\PNP0C14\ATK` | `ACPI(_SB_)#ACPI(ATKD)` | `\\_SB.ATKD` |
-| `ACPI\PNP0C14\DSARDEV` | `ACPI(_SB_)#ACPI(WFDE)` | `\\WFDE` |
-| `ACPI\PNP0C14\TESTDEV` | `ACPI(_SB_)#ACPI(WFTE)` | `\\WFTE` |
+| `ACPI\PNP0C14\0` | `ACPI(_SB_)#ACPI(WMI0)` | `\WMI0` |
+| `ACPI\PNP0C14\AHWM` | `ACPI(_SB_)#ACPI(UAT2)` | `\UAT2` |
+| `ACPI\PNP0C14\ATK` | `ACPI(_SB_)#ACPI(ATKD)` | `\_SB.ATKD` |
+| `ACPI\PNP0C14\DSARDEV` | `ACPI(_SB_)#ACPI(WFDE)` | `\WFDE` |
+| `ACPI\PNP0C14\TESTDEV` | `ACPI(_SB_)#ACPI(WFTE)` | `\WFTE` |
 
 This establishes that WFDE and WFTE are also instantiated by Windows; they must not be omitted from the WMI endpoint inventory merely because the ASUS control path is the current focus.
 
@@ -40,7 +40,7 @@ This establishes that WFDE and WFTE are also instantiated by Windows; they must 
 Windows enumerates:
 
 - PnP ID: `ACPI\ASUS2018`
-- ACPI location: `\\_SB.ASUP`
+- ACPI location: `\_SB.ASUP`
 - Friendly name: ASUS System Control Interface v3
 - INF: `oem131.inf`
 - Installed driver version: `3.1.75.0`
@@ -60,9 +60,9 @@ PCI\VEN_8086&DEV_51E9  Intel Serial IO I2C Host Controller
   service: iaLPSS2_I2C_ADL
   INF: oem116.inf
   version: 30.100.2328.32
-  ACPI location: \\_SB.PC00.I2C1
+  ACPI location: \_SB.PC00.I2C1
     |
-    +-- ACPI\ASUP1301  (ACPI path: \\_SB.PC00.I2C1.TPD0)
+    +-- ACPI\ASUP1301  (ACPI path: \_SB.PC00.I2C1.TPD0)
           compatible ID: ACPI\PNP0C50
           service: hidi2c
           INF: hidi2c.inf
@@ -84,8 +84,8 @@ This data path is separate from the ASUS WMI management path at ATKD. It does no
 
 ## 5. Other useful crosswalk observations
 
-- Windows maps `ACPI\INTC1055` to `\\_SB.GPI0`, using Intel service `iaLPSS2_GPIO2_ADL`, INF `oem115.inf`, version `30.100.2328.32`.
-- Windows maps `ACPI\PNP0C02\1` to `\\_SB.PC00.PDRC`, `ACPI\PNP0C02\2` to `\\_SB.PC00.LPCB.LDRC`, and `ACPI\PNP0C02\5` to `\\_SB.URSC`.
+- Windows maps `ACPI\INTC1055` to `\_SB.GPI0`, using Intel service `iaLPSS2_GPIO2_ADL`, INF `oem115.inf`, version `30.100.2328.32`.
+- Windows maps `ACPI\PNP0C02\1` to `\_SB.PC00.PDRC`, `ACPI\PNP0C02\2` to `\_SB.PC00.LPCB.LDRC`, and `ACPI\PNP0C02\5` to `\_SB.URSC`.
 - The snapshot also enumerates ACPI battery, fan, thermal-zone, EC, lid, power-button, timer, TPM, PCI-root, GPIO, I2C, USB, and platform-power objects. Their full location/driver metadata is in the JSONL crosswalk.
 
 ## 6. Evidence boundaries

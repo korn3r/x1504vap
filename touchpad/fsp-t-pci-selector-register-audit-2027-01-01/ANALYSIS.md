@@ -1033,3 +1033,45 @@ Unknown:
 - This establishes two fixed per-index Serial IO PCR register banks in the primary FSP-T image. It does not yet identify their exact register names or functional fields for Alder Lake-P/Raptor Lake-P.
 - The 0x618 BTR/BTS mode-dependent bit mismatch remains independent: the table values in these two banks are PCR offsets; only the 0x220/0x23C-style table values are also reused as BTS bit positions in the other processing path.
 - Bounded xref result remains: `0xFFC8357B` callers are exactly `0xFFC830C6` and `0xFFC83380`; `0xFFC836B5` callers are exactly `0xFFC8310C` and `0xFFC833C4` in this primary TE disassembly.
+
+
+
+## Two PCR banks mapped to two distinct configuration-record paths (2027-01-02)
+
+### Important refinement: the tables are not two PD_T halves
+
+- The two banks belong to two distinct record-processing functions/contexts, not simply the two PD_T records at offsets +0x60 and +0x90.
+- Bank B (VA 0xFFC87254; offsets 0x23C, 0x240, 0x244, 0x248, 0x24C, 0x250, 0x254) is used by function 0xFFC82FFE, entered from 0xFFC81AA8.
+- Bank A (VA 0xFFC87204; offsets 0x220, 0x224, 0x228, 0x22C, 0x230, 0x234, 0x238) is used by function 0xFFC832AD, entered twice from 0xFFC81B1D and 0xFFC81B81 after the two PD_T record extractors.
+- Both contexts use common per-index helpers 0xFFC8357B and 0xFFC836B5, but feed them different fixed PCR offset banks.
+
+### Bank B selection in 0xFFC82FFE
+
+- Caller 0xFFC81AA8 passes CL from BYTE PTR [ESP+0x1F] as mode and EDX as pointer to a local record at [ESP+0x24].
+- 0xFFC82FFE stores the mode and validates index < 7. It reads the mode byte from record [EBP+0].
+- Mode 0: branch 0xFFC831AA, uses the generic descriptor path (0xFFC81D5A); no per-index 0x23C..0x254 RMW call in this branch.
+- Mode 1: branch 0xFFC830E6; loads selected WORD from table 0xFFC87254 at 0xFFC830F9, then calls 0xFFC836B5 at 0xFFC8310C.
+- Mode 2: branch 0xFFC83096; loads selected WORD from table 0xFFC87254 at 0xFFC8309C, then calls 0xFFC8357B at 0xFFC830C6.
+- Other mode values exit via 0xFFC831C7.
+
+### Bank A selection in 0xFFC832AD (PD_T-derived records)
+
+- Caller 0xFFC81AB5 extracts first record from PD_T+0x60 with 0xFFC82DCD, then calls 0xFFC832AD at 0xFFC81B1D; it extracts second record from PD_T+0x90 with 0xFFC82E95, then calls 0xFFC832AD at 0xFFC81B81.
+- 0xFFC832AD validates index < 7 and reads mode from record [EBP+0x18].
+- Mode 0: calls 0xFFC83282, which clears the tight bit index in PID 0xCB, offset 0x618 (BTR path).
+- Mode 1: branch 0xFFC833A0; loads selected WORD from table 0xFFC87204 at 0xFFC833B1, then calls 0xFFC836B5 at 0xFFC833C4.
+- Modes 2 and 3: branch 0xFFC83350; loads selected WORD from table 0xFFC87204 at 0xFFC83356, then calls 0xFFC8357B at 0xFFC83380.
+- After the mode-2/3 helper path, code at 0xFFC83433–0xFFC83445 sets bit position from ESI in PID 0xCB, offset 0x618 (BTS path). ESI is the selected WORD from bank A, producing bit positions 0, 4, 8, 12, 16, 20, 24.
+
+### Shared helper semantics
+
+- 0xFFC8357B: clears bit 7 and sets bits 0..1 at PID 0xCB, supplied table offset.
+- 0xFFC836B5: clears bits 0..1 and sets bit 7 at PID 0xCB, supplied table offset.
+- Therefore both contexts use the same two complementary bitfield configurations, but bank A and bank B address different seven-DWORD register ranges.
+
+### Evidence boundary
+
+- Confirmed: two distinct record-processing contexts; exact mode dispatch and table selection above; fixed PCR offsets in both banks; shared RMW helpers.
+- Confirmed: the PD_T-derived context is Bank A. The other context is passed a local record by 0xFFC81AA8; its higher-level semantic identity is not yet established.
+- Unknown: exact Alder Lake-P/Raptor Lake-P register names and field semantics for offsets 0x220..0x254; semantic identity of the Bank B local record; whether these static branches execute on the user's boot.
+- Do not label Bank A/Bank B as UART0..UART6 or as two physical UART groups without generation-specific register documentation or runtime evidence.

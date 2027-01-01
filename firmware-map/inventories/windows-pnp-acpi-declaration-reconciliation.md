@@ -15,10 +15,11 @@ The AML Device index is keyed by the final four-character namespace segment afte
 | Reconciliation class | Count |
 |---|---:|
 | Windows ACPI devnodes in snapshot | 59 |
-| Unique AML Device() terminal-name candidates | 51 |
+| Unique AML Device() terminal-name candidates (literal four-character match) | 51 |
+| Additional AML Device() matches after ACPI NameSeg padding normalization | 4 |
 | Duplicate terminal name resolved by full component sequence | 1 |
 | AML ThermalZone() terminal-name matches | 3 |
-| Unresolved in inspected ASL sources | 4 |
+| Unresolved in inspected ASL sources | 0 |
 
 ### Device matches
 
@@ -35,16 +36,18 @@ Three Windows ACPI\ThermalZone devnodes have terminal names THM2, THRM, and TZ00
 
 The Windows location strings show these thermal zones beneath ACPI(_SB_); that textual parent differs from the AML namespace scope \\_TZ. The correlation here is by the unique terminal name and object type, not by full path equality.
 
-### Four unresolved terminal names
+### Four additional matches recovered by ACPI NameSeg normalization
 
-| Windows terminal name | What the inspected ASL establishes |
-|---|---|
-| AC0_ | No matching Device() declaration found in the indexed DSDT/SSDT Device inventory or the inspected active SSDT source set. |
-| LID_ | No matching Device() declaration found in the indexed DSDT/SSDT Device inventory or the inspected active SSDT source set. |
-| EC0_ | DSDT contains External references under `\\_SB.PC00.LPCB.EC0_`, but the matching Device declaration is not present in the indexed Device inventory. The ECDT/runtime relationship must be reconciled separately. |
-| TPM_ | DSDT contains an External reference to `\\_SB.TPM_.PTS_` and methods referencing \\_SB.TPM_, but no matching Device declaration is present in the indexed Device inventory. |
+ACPI NameSeg values occupy four bytes. When an AML name contains fewer than four characters, the remaining bytes are padded with underscores. Windows location paths expose the four-character representation; ASL source may spell the same NameSeg without the trailing padding underscores. The earlier literal comparison incorrectly treated these as different names.
 
-“Unresolved” means not found in the inspected ASL declaration sources; it does **not** mean absent from firmware, absent from the ACPI namespace at runtime, or unsupported by Windows. The original PnP snapshot remains the evidence for Windows enumeration.
+| Windows terminal name | AML declaration | DSDT source | Evidence |
+|---|---|---:|---|
+| `AC0_` | `\\_SB.PC00.AC0` — `Device (AC0)` in `Scope (_SB.PC00)` | 136593 | Same four-byte NameSeg after padding normalization; parent components also agree. |
+| `LID_` | `\\_SB.LID` — `Device (LID)` in `Scope (_SB)` | 136420 | Same four-byte NameSeg after padding normalization; parent components also agree. |
+| `EC0_` | `\\_SB.PC00.LPCB.EC0` — `Device (EC0)` in `Scope (_SB.PC00.LPCB)` | 132762 | Same four-byte NameSeg after padding normalization; parent components also agree. Later `Scope (_SB.PC00.LPCB.EC0)` blocks extend this device, including EC resources and methods. |
+| `TPM_` | `\\_SB.TPM` — `Device (_SB.TPM)` | 133250 | Same four-byte NameSeg after padding normalization; parent components agree. Its `_HID` is a method, so the selected TPM identity is dynamic. |
+
+The four former “unresolved” cases are reconciled to source declarations. This does not prove that every conditional method was evaluated or that the selected runtime identity is identical on every firmware configuration.
 
 ## Evidence boundaries
 
@@ -54,6 +57,6 @@ The Windows location strings show these thermal zones beneath ACPI(_SB_); that t
 
 **Inferred correlation:** a unique terminal-name match is a useful candidate link. It is not a universal proof of namespace identity. BAT0 is stronger because the full component sequence selects one of its two candidates.
 
-**Unknown:** why Windows reports _SB_ as the location parent for AML objects declared at root scope or under _TZ; whether the four unresolved objects are declared in other firmware tables, dynamically created, or represented through non-Device ACPI mechanisms; and the runtime conditional availability of every matched object.
+**Unknown:** why Windows reports _SB_ as the location parent for AML objects declared at root scope or under _TZ; the runtime conditional availability of every matched object.
 
 The Windows snapshot remains the normative runtime reference for this project. Linux observations are secondary only and are not used to define expected Windows behavior.

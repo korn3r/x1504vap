@@ -199,3 +199,6 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [x] Identify the PMIM consumer: PegaSmiDxe (FV_MAIN_WRAPPER, MM dependency section) independently reads RAMB D0–D3, consumes PMIM at RAMW+0x2A, and has a path using command constant 0xC7. RAMB/D0–D3 initializer remains the next target; do not assume C6/C7/C8 share a dispatcher. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.
 
 - [x] Runtime pointer confirmation: ACPICA read-only evaluations returned RAMB=0x73EFE018 and PMIM=0x73EF5000. RAMW is 0x73EFE018–0x73EFE117; PMIM field storage is 0x73EFE042; WMIA is 0x73EF5000–0x73EFDFFF. Remaining: identify RAMB/D0–D3 initializer and owner/allocator of the 0x100-byte RAMW backing structure. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.
+
+
+- [ ] Continue the RAMB/D0–D3 producer census across remaining firmware images. A targeted scan found SbDxe uses ports 0x72/0x73 only for selector 0x03 in the reviewed path; FspInit's apparent 0x4700 port-I/O hit is data-section content. Neither identifies the D0–D3 writer. Search common indexed-I/O helpers and caller-supplied selector paths; retain search-coverage limitations. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.

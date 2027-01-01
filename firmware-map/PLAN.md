@@ -189,3 +189,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [x] Five Windows PNP0C14 endpoint audit: inventories/windows-pnp0c14-wmi-endpoint-audit.md covers WMI0, UAT2, ATKD, WFDE, and WFTE, preserving provider/GUID boundaries and the ATK vs ATK_0 discrepancy. WMI0 method map and Windows caller tracing remain open.
 
 - [x] WMI0 _WDG/AML dispatch batch 1: inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md. Remaining sub-handler audit, Windows caller trace, PMIM ownership, GUID BA and WDG flag validation remain open.
+
+- [x] Local Windows root/WMI schema cross-check for WMI0: MyWMIMethodClass/MyFn1, MyWMIInitClass, MyWMIWatchDogClass, event classes, and 16 WAG/WPD classes are documented. Remaining: identify the Windows caller and observe actual runtime method/buffer use without invoking unreviewed operations.

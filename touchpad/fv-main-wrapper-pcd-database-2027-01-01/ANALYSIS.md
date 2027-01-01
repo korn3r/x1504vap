@@ -96,7 +96,7 @@ This matches the previously reconstructed PlatformInitPreMem calls: GetPtr resul
 
 - **Confirmed (database bytes):** tokens `0x50000023/24` are VPD-type POINTER entries; their VPD offsets are `0x140` and `0x2C0`; both have MaxSize/CurrentSize 17.
 - **Confirmed (database bytes):** standard tokens `0x13D/0x13F` are DATA/UINT32 entries at offsets `0x37F8/0x3800`.
-- **Confirmed (static PlatformInitPreMem dataflow):** GetPtr results are passed to Set32 for `0x13D/0x13F`.
+- **Confirmed (static PlatformInitPreMem dataflow):** GetPtr results are passed to a setter at slot `+0x44` for `0x13D/0x13F`; this slot matches the IA32 `PCD_PPI.Set32` ABI. The exact setter interface pointer/provider should not be inferred solely from the slot.
 - **Confirmed (cross-module existing research):** a RomDataMigration path Set64-writes MdeModulePkg token `0x30006`; it is the candidate VPD base writer.
 - **Inferred:** MdeModulePkg token `0x30006` is symbolically `PcdVpdBaseAddress64`, based on upstream declaration for the same GUID/token pair.
 - **Unknown:** actual VPD base value at the time of each GetPtr; whether the fallback 32-bit VPD base is used; content/semantic meaning of the 17-byte VPD records; downstream consumers of platform tokens `0x13D/0x13F`; whether these records contain any FSP-M UPD substructures.
@@ -112,6 +112,6 @@ This matches the previously reconstructed PlatformInitPreMem calls: GetPtr resul
 
 1. Trace downstream consumers of platform tokens `0x13D` and `0x13F`; determine what reads the 32-bit addresses set by PlatformInitPreMem.
 2. Recover the actual 17-byte VPD payloads at base+`0x140` and base+`0x2C0`, ideally from the VPD source region or runtime address.
-3. Check ordering and runtime value of the `0x30006` writer before PlatformInitPreMem GetPtr calls.
+3. Check ordering and runtime value of the `0x30006` writer before PlatformInitPreMem GetPtr calls, and verify the provider/interface used for setter slot `+0x44`.
 4. Only compare these VPD payloads with FSPM_UPD after their actual contents and sizes are established; continue the separate direct-caller search for backup FSP-M `FspMemoryInit`.
 

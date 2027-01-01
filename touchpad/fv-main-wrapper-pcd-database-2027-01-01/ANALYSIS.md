@@ -156,6 +156,21 @@ Both records have database MaxSize/CurrentSize 17 bytes. This is consistent with
 - `149cce8c...` is `SiInitPreMemFsp` in the backup FSP-M. It has calls involving tokens `0x13D/0x13F` through an internal helper path with an 8-byte size argument. The exact semantics/provider of that helper path have not yet been proven; do not label it a PCD Get32 consumer based on numeric tokens alone.
 - `6fcaf230...` is backup `PlatformInitPreMem`, a counterpart to the already analysed PlatformInitPreMem image; it repeats the VPD GetPtr and token-set sequence at a relocated VA.
 
+### Parser limits and provider ABI
+
+The PlatformInitPostMem helper routines show the parser's platform-dependent maximum counts:
+
+- Helper `0x9D98` calls `0x9C35` and returns 10 for one set of selector values, 14 for another, and 0 otherwise.
+- Helper `0x9DBC` calls the same selector helper and returns 4 or 10, and 0 otherwise.
+- The parser uses `min(record[0], helper_result)`; the 17-byte VPD allocation therefore permits at most sixteen stored entries, while the platform-specific limit may be lower.
+- The selector helper's returned platform code and the semantic meaning of the translated entries remain to be decoded.
+
+The PCD interface at PlatformInitPostMem helper `0xB1B1` is located through PEI Services wrapper `0x653` using GUID pointer VA `0x13630`. The call sites use interface slot `+0x0C` with one token argument. In the IA32 `PCD_PPI` layout this is `Get32`, matching the DATA/UINT32 descriptors for tokens `0x13D/0x13F`. This is distinct from `EFI_PEI_PCD_PPI` (whose Get32Ex signatures take a token-space GUID and token).
+
+In PlatformInitPreMem, the setter call through slot `+0x44` with arguments `(This, TokenNumber, UINT32 Value)` matches IA32 `PCD_PPI.Set32`. The EDK II PCD_PPI layout has Set32 at this slot; the PI PCD PPI has a different layout. This supports the pointer-value transfer as a 32-bit PCD value, not as a pointer-typed PCD datum.
+
+The EDK II ABI references used for slot interpretation are `MdePkg/Include/Ppi/Pcd.h` and `MdePkg/Include/Ppi/PiPcd.h`; they are ABI cross-checks, not proof that ASUS firmware is an unmodified EDK II implementation.
+
 ## Next steps after consumer identification
 
 1. Recover or dump the runtime 17-byte VPD payloads at base+`0x140` and base+`0x2C0`; decode their count and 16-entry arrays.

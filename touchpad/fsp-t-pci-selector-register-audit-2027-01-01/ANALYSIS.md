@@ -867,3 +867,44 @@ Unknown:
 1. Find exact Alder Lake-P / Raptor Lake-P Serial IO register header or EDS definition for offset 0x618 and confirm bit names.
 2. Trace callers of 0xFFC821F1 for indices 0, 1, and 2, following the selected ESI:EDI pair into all PCI config writes. Avoid assuming FE03xxxx values are final BAR values until this dataflow is explicit.
 3. Search firmware for writes to PCR 0xCB:0x618 (not only reads), including RMW helpers 0xFFC82421 and direct PCR write helper 0xFFC823FD.
+
+
+## Erratum: exact PCR 0xCB:0x618 register name is not yet confirmed; setter bit positions differ from GPPRVRW7 bits 0..2 (2027-01-02)
+
+The Serial IO PID identification and the first-three-BDF/UART correlation remain valid. However, the prior GPPRVRW7 interpretation must be kept provisional and must not be presented as confirmed.
+
+### New direct setter evidence
+
+In the primary FSP-T TE, at 0xFFC83433–0xFFC8344A, a mode-2/mode-3 record path:
+- reads PID 0xCB, offset 0x618 via 0xFFC823DD;
+- executes BTS EAX, ESI;
+- writes the modified DWORD back to PID 0xCB through 0xFFC823FD.
+
+The ESI value is loaded earlier in 0xFFC832AD from a seven-entry WORD table at VA 0xFFC87204. Its values are 0x0220, 0x0224, 0x0228, 0x022C, 0x0230, 0x0234, 0x0238. For a register operand, BTS uses the bit index modulo 32; these values therefore select bit positions 0, 4, 8, 12, 16, 20, and 24. This does not match the older GPPRVRW7 definition's UART0/1/2 bits 0, 1, and 2. Do not equate the setter's seven-bit-position map with the older three UART BYTE_ADDR_EN bits.
+
+Separately, 0xFFC86438 reads the same PCR DWORD and tests bit (1 << CL), with CL being the 0..6 index used by 0xFFC821F1. This is a different bit-selection pattern from the setter's 0,4,8,... positions. The relationship between these two uses needs further data-flow/semantic analysis.
+
+### What remains strongly supported
+
+Intel 600 Series PCH Datasheet 691222 Rev.002 Table 5 maps D30:F0, D30:F1, and D25:F2 to UART0, UART1, and UART2. These exactly match FSP-T index 0, 1, and 2 BDF outputs (00:1E.0, 00:1E.1, 00:19.2). The same datasheet describes a UART 16550 8-bit legacy-addressing compatibility mode. Older Intel Serial IO definitions name offset 0x618 GPPRVRW7 / UART Byte Address Control, bits 0..2. These are corroborating cross-generation clues, not sufficient to assign that exact register name or bit meanings to this FSP-T image's Alder Lake-P / Raptor Lake-P target.
+
+### FE03xxxx address/value interpretation refined
+
+The FE03xxxx constants are not interface/vtable pointers. In the mode-2 path, the pair of per-index constants loaded at 0xFFC8335E/0xFFC83365 is passed as write data by 0xFFC8357B to PCI configuration writes at offsets +0x10, +0x14, +0x18, and +0x1C. Separately, 0xFFC821F1 can return a per-index FE03xxxx constant as an address to callers such as 0xFFC82912; the generic address helpers distinguish addresses >= 0xFE020000 and take their direct-MMIO path. This is consistent with the constants serving as MMIO/BAR address values in the programming/access flow, but their exact BAR assignment and controller identity still require full dataflow confirmation.
+
+### Revised evidence classification
+
+Confirmed:
+- PID 0xCB is Serial IO in Alder Lake PCR ID reference source.
+- FSP-T reads PID 0xCB offset 0x618 and tests bit (1 << index) in 0xFFC86438.
+- FSP-T also writes PID 0xCB offset 0x618 in mode-2/mode-3 path at 0xFFC83433–0xFFC8344A, setting BTS bit ESI; ESI table values are 0x220+4*index.
+- FSP-T index 0..2 BDF map matches Intel 600 Series UART0/1/2 assignments.
+- FE03xxxx values are not vtable pointers; they participate in the BAR/MMIO address programming/access flow.
+
+Provisional:
+- Offset 0x618 may correspond to GPPRVRW7 / UART Byte Address Control on this generation. Exact Alder Lake-P / Raptor Lake-P register name and bit semantics are not yet established.
+
+Unknown:
+- Why the same PCR DWORD is read with bit positions 0..6 but written using bit positions 0,4,8,12,16,20,24.
+- Whether the seven-entry WORD table encodes per-controller flags, per-register bit locations, or another selector.
+- Exact FE03xxxx BAR-to-controller mapping and runtime register values.

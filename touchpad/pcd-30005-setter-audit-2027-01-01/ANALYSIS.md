@@ -712,3 +712,47 @@ Status: **Unknown nested interface method; not a confirmed PCD setter.** Do not 
 | GUID-positive partition remaining after the above | 74 | Retain prior per-object receiver/ABI closures; see earlier sections |
 
 This closes the 47-call no-GUID partition for PCD-target purposes except for the one RstVmd nested-interface identity question. It does not replace the required receiver/ABI proof in the GUID-positive partition, and it does not establish runtime execution.
+
+## GUID-positive object triage: all 74 remaining +0x4C calls (2027-01-01)
+
+Input: `pcd-slot-4c-all-calls.jsonl` joined to `pcd-interface-guid-crossref.jsonl` by object SHA-256. Excluded the two SiInitPreMemFsp copies already classified as C56C/private-interface and SIDT/PEI Services calls. The resulting GUID-positive partition contains 74 call records across 38 objects.
+
+Detailed per-call contexts and classifications:
+`pcd-slot-4c-guid-positive-triage.jsonl` (74 records).
+
+### Result
+
+- **70/74 calls are PEI Services AllocatePool**, not PCD setters.
+- **4/74 calls are confirmed PCD_PPI.SetPtr calls to non-target local tokens**:
+  - PlatformInitPreMem primary `0xFFC99BF9`, backup `0xFF94BBF9`: LocalToken `0x2B`.
+  - PlatformInfoPei primary `0xFFC92544`, backup `0xFF944544`: LocalToken `0x17E`.
+- **No PCD_PPI.SetPtr call targeting DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` was identified.**
+- The 70 AllocatePool calls comprise 32 callsites whose local scanner context contains the SIDT recovery sequence and 38 further callsites with independently traced PEI Services receiver/AllocatePool ABI.
+
+### Receiver and ABI evidence
+
+For the 32 SIDT-context records, the local code stores an IDTR descriptor, reads the IDTR base, obtains the PEI Services object from `[IDTR.base-4]`, dereferences the service table, and calls its private `+0x4C` slot with three arguments. The D570 PlatformInitPostMem wrapper independently establishes the private-table bias of `+0x10`: private `+0x18` maps to standard `InstallPpi +0x08`, so private `+0x4C` maps to standard PEI Services `AllocatePool +0x3C`.
+
+The other 38 AllocatePool records are grouped in 13 objects and have receiver provenance/ABI closures recorded in the JSONL. Highlights:
+
+- `NvramPei` primary and backup: the first call uses EBP=PEI Services**; the second helper receives EBX=PEI Services** as its first argument. Both use the three-argument AllocatePool ABI.
+- `CrbPei` primary/backup and `RomLayoutPei`: receiver paths resolve to PEI Services and the calls have AllocatePool argument shape.
+- `BiosGuardRecovery`, `BiosGuardVerifyRomImage`, and `BiosGuardPolicyOverride`: reviewed calls resolve to PEI Services AllocatePool; the PCD_PPI GUID occurrences elsewhere in the images do not establish these receivers as PCD_PPI.
+- `AmiTpm20PlatformPei`: the module separately locates PCD_PPI and uses it for Get32 at `+0x0C), token `0x0F`. Its reviewed `+0x4C` calls use the PEI Services AllocatePool ABI; the PCD_PPI acquisition is a separate path.
+- `AsusBiosPeiCrashFree` primary/backup: receiver is PEI Services**, with AllocatePool ABI, not PCD_PPI.SetPtr.
+- `PlatformInitPostMem`: calls at `0x11876` and `0x118AD` share the service pointer traced through the main path, which also uses LocatePpi (`+0x20`) and CreateHob (`+0x34)). At `0x3EEE`, EDI is the receiver; the same receiver is used for a four-argument `+0x48` call (AllocatePages), while `+0x4C` has the three-argument AllocatePool ABI. This closes the previously open receiver question for `0x3EEE`.
+
+### Accounting after the GUID-positive review
+
+| Partition | Calls | Classification |
+|---|---:|---|
+| SiInitPreMemFsp C56C private interface | 60 | Address-builder/memory-access operations; not PCD |
+| SiInitPreMemFsp SIDT-derived calls | 2 | PEI Services; not PCD |
+| No-GUID partition | 47 | 46 AllocatePool; 1 unresolved RstVmd nested-interface method |
+| GUID-positive partition | 74 | 70 AllocatePool; 4 non-target PCD_PPI.SetPtr |
+| **Total** | **183** | **No confirmed LocalToken 5 SetPtr** |
+
+### Evidence limits
+
+This is a static callsite classification of the 183 offset-`+0x4C` matches in the 544-object disassembly set. It does not prove runtime invocation. The RstVmdPeim nested-interface call remains unresolved and is not included in the 74-call GUID-positive partition. The result does not exclude other writer mechanisms: wrappers at other offsets, dynamic token/GUID arguments, callbacks, direct PCD database mutation, or initialization before the callback registration path.
+

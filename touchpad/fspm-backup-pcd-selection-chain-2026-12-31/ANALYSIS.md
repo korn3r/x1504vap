@@ -250,3 +250,39 @@ The two complete 0x30-byte dumps are identical except for ImageBase at 0x1C–0x
 Both also have CfgRegionOffset=`0x000AD004` and CfgRegionSize=`0x00000B40`.
 
 This confirms that the Dispatch Mode capability is common to both FSP-M copies. It still does not establish which PEI Core SEC invokes on a particular boot.
+
+
+## 10. FspmWrapperPeim is an FV-measurement PPI publisher, not the FSP-M entry caller (2027-01-01)
+
+A direct reinspection of both archived FspmWrapperPeim TE images resolves the meaning of the PPI published by this small wrapper and narrows the caller search.
+
+### Images checked
+
+- FV_BB primary: TE SHA-256 `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`; disassembly `FW_DUMP/objdump-archive/objects/fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e/disassembly.asm`.
+- FV_BB backup: TE SHA-256 `49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94`; disassembly `FW_DUMP/objdump-archive/objects/49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94/disassembly.asm`.
+
+The two images have the same control-flow structure with relocated addresses.
+
+### What the wrapper actually does
+
+- Entry `0xFFCA6496` (backup `0xFF958496`) registers a PEI NotifyPpi callback and proceeds to its local setup routine.
+- It locates `EFI_PEI_PCD_PPI`, reads Intel FSP2 Wrapper token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E`, token `0x1000` (`PcdFspmBaseAddress`), and reads FSP header fields at `+0x20` and `+0x24`.
+- It builds a 0x18-byte local interface containing the selected FSP-M FV base and header attributes, then installs a PPI descriptor:
+  - primary descriptor at `0xFFCA6517–0xFFCA6527`;
+  - backup descriptor at `0xFF958517–0xFF958527`;
+  - GUID `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`.
+- The GUID is identified in the repository's PPI GUID audit as `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI_GUID`.
+
+### Consequence
+
+This publication is an FV measurement-exclusion metadata path. It is **not** an FSP-M API invocation, a handoff to the FSP-M PEI Core, or evidence that the wrapper supplies `FSPM_UPD`.
+
+No direct FSP-M `FspMemoryInit`/API entry call or reference to `PcdFspmUpdDataAddress` / `PcdFspmUpdDataAddress64` appears in either of these two small wrapper images. This is a scoped negative for these two binaries only.
+
+### Updated conclusion
+
+- **Confirmed:** FspmWrapperPeim reads `PcdFspmBaseAddress` and publishes `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI` describing the FSP-M FV.
+- **Not established:** the consumer of that PPI, whether it causes FV measurement exclusion in the running PEI environment, or whether the FSP-M image is later dispatched through another path.
+- **Unknown:** the actual caller of the FSP-M API, runtime `FSPM_UPD` pointer, and runtime `NvsBufferPtr`.
+
+The next search should focus on the PEI Core's FSP FV loading/dispatch path and any platform PEIM that locates or consumes this measurement-exclusion PPI. Do not treat FspmWrapperPeim itself as the FSP-M entry caller.

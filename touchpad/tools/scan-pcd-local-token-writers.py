@@ -100,7 +100,7 @@ def main():
                 "context": lines[max(0, i - 12):min(len(lines), i + 5)],
             })
 
-    output = "".join(json.dumps(x, sort_keys=True) + "\\n" for x in results)
+    output = "".join(json.dumps(x, sort_keys=True) + "\n" for x in results)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(output, encoding="utf-8")

@@ -162,7 +162,7 @@ The Windows observation is consistent with the checked-in active-Linux initializ
 
 ## Next steps
 
-1. The 12 available SSDT ASL sources were searched for all TPM selection globals; no references were found. One 3,573-byte SSDT source with OEM Table ID `xh_adlLP` remains undisassembled. Recover/disassemble it before treating the AML writer search as complete.
+1. All 13 SSDT ASL sources, including the recovered 3,573-byte `xh_adlLP` table, were searched for the TPM selection globals; no references were found. The table is documented in [the SSDT11 analysis](ssdt-xh_adlLP-analysis.md). This closes the missing-SSDT gap for this table set, but does not cover DSDT writers, dynamically loaded AML fragments, alternative firmware table sets, UEFI modules, boot-time software, or Windows-side changes.
 2. Trace the physical/hardware implementation behind the `EPWS` SystemMemory field and the RPIN selector `0x11`; AML establishes the command and field path, not the underlying electrical pin or update mechanism.
 3. Build the same property/conditional audit for the remaining Windows ACPI devnodes, then extend the inventory to firmware-described objects absent from this Windows snapshot.
 4. Correlate method calls and evaluated values using Windows evidence; Linux observations remain secondary only.

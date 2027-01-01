@@ -456,3 +456,22 @@ The image also contains a separate PCD_PPI lookup path: `0xFFD03D32–0xFFD03D56
 **Confirmed:** the audited `AsusBiosPeiCrashFree` `+0x4C` candidate at `0xFFD03E6A` is an `EFI_PEI_SERVICES.AllocatePool` call, not PCD_PPI.SetPtr. No LocalToken 5/6 writer is established by this call.
 
 The precise origin and semantic identity of the caller-supplied `ESI=[ESP+0x2C]` argument should remain documented as a PEI Services double-pointer-shaped parameter inferred from its use as `[ESI]` table + `ESI` AllocatePool argument; the upstream caller/dataflow for this parameter has not yet been resolved.
+
+
+
+## AmiTpm20PlatformPei context-object +0x4C closure (2027-01-01)
+
+Object SHA-256: `95f702822f0735a0b52ac220d947c2178b40a07b332e3ccb0553682e90352a79`.
+
+The previously unresolved context-object calls at `0x954`, `0x9A2`, and `0x9F0` are PEI Services `AllocatePool` calls, not PCD_PPI.SetPtr:
+
+- Function entry `0x849` saves incoming ECX in EBX (`0x868: mov ebx,ecx`).
+- At `0x94A`, `EAX=[EBX]` obtains the table pointer.
+- At `0x94C–0x954`, the call arguments are pushed in reverse order: output pointer `ESP+0x14`, immediate size `6`, and `EBX` (the caller-supplied PEI Services double pointer). The call uses table slot `+0x4C`.
+- The same pattern repeats at `0x998–0x9A2` with size `0x13`, and `0x9E6–0x9F0` with size `0x1B`.
+
+**Confirmed by receiver shape and ABI:** these are `EFI_PEI_SERVICES.AllocatePool(PeiServices**, Size, Buffer**)` calls. They are not PCD_PPI.SetPtr: the size argument is an immediate allocation size, not a pointer to a size variable, and the first stack argument is the PEI Services double pointer, not a local PCD token.
+
+This is distinct from the separate PCD_PPI acquisition path in the same object. The PCD_PPI GUID occurrence at data VA `0xD4F0` is used by helper `0xB8FA` / `0x2DA4` through PEI Services `LocatePpi`; the returned interface is used at `0xB1E8` via method slot `+0x0C` (Get32) with token `0x0F`. That genuine PCD_PPI read path does not identify EBX in the `0x849` function as a PCD_PPI receiver.
+
+**Updated status:** the AmiTpm20PlatformPei +0x4C context-object candidates are removed from the PCD setter candidate set. No LocalToken 5/6 writer is established by these calls.

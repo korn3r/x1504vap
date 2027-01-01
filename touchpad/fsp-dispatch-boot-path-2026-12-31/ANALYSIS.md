@@ -4770,3 +4770,43 @@ A focused disassembly pass over `0xFFFCD690–0xFFFCD7B7` and its helper `0xFFFC
 **Timing boundary:** even a positive result here would establish a MemoryDiscovered-time FV_INFO publication path only. It would not explain early FSP-M PreMem availability or prove a call to `FspMemoryInit`.
 
 Next target remains the direct FSP-M API caller and its UPD argument. Do not treat callback coarse eligibility as proof of FSP-M dispatch or FspMemoryInit invocation.
+
+
+## 2027-01-01 — PlatformInitPreMem token-data follow-up
+
+Source image:
+- FV: `14 -- FV_BB.dump`
+- PEIM: `PlatformInitPreMem`
+- TE body SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`
+- Disassembly: `FW_DUMP/objdump-archive/objects/f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4/disassembly.asm`
+- TE image base: `0xFFC938D8`; `.text` VA `0xFFC93B18`, `.data` VA `0xFFC9B0B8`.
+
+### Observed data and code references
+
+- The DWORD `0x50000002` occurs at `0xFFC9BD8D` (the disassembler line begins at `0xFFC9BD8B`, where byte `00` precedes the DWORD). It is in `.data`, not an instruction operand in `.text`.
+- The same surrounding data region contains multiple small integer-like records and pointers. Linear disassembly of this area is not semantically meaningful.
+- Code at `0xFFC94766` loads `ECX=0xFFC9BC68`, then joins the path at `0xFFC94734`; that path passes the structure pointer in ECX and EBX in EDX to helper `0xFFC99FF0`.
+- `0xFFC99FF0` is a substantial helper (stack allocation `0xCD4`) that consumes a structure at ECX and a nonzero selector/index in EDX, then calls `0xFFC9ADA2` and processes associated arrays/records. Its complete semantic role is not established.
+- Other code in this PEIM calls `0xFFC9998A` with token-like constants `0x50000023` and `0x50000024` at `0xFFC96DEE` and `0xFFC96DF8`. `0xFFC9998A` obtains an interface through `0xFFC9996C`, then calls a method at interface offset `+0x14`, passing a pointer at `0xFFC9B0B8` and the token value. This is evidence of a token-based interface use, but the token-space GUID and interface identity remain unresolved.
+- The literal `0x50000002` at `0xFFC9BD8D` has not yet been linked to a code reference or to the `0xFFC9998A` call path. Do not equate it with `PcdFspmUpdDataAddress64` based on value alone.
+
+### Assessment
+
+**Confirmed**
+- `PlatformInitPreMem` contains token-like value `0x50000002` in its data section.
+- The module contains executable code that passes `0x50000023` and `0x50000024` to an interface method reached through `0xFFC9996C`.
+
+**Observed**
+- The data structures and helper calls above may belong to a configuration/PCD access framework, but no GUID or formal interface declaration has been recovered from this disassembly.
+
+**Unknown**
+- Whether `0x50000002` is an actual token consumed at runtime.
+- Its token-space GUID and semantic name.
+- Whether it denotes an FSP-M UPD pointer or any FSP-related setting.
+- Whether this PEIM or another module invokes the selected FSP-M API at `0xFF7E2220`.
+
+### Next analysis
+1. Recover the structure layout passed to `0xFFC99FF0` and identify the role of the table at `0xFFC9BC68`.
+2. Trace the `0xFFC9996C` interface acquisition and identify its protocol GUID and method contract.
+3. Establish whether the data item at `0xFFC9BD8D` is referenced by executable code, and only then attempt token-space identification.
+4. Continue caller tracing across the complete FV_BB and other firmware volumes; absence of a direct absolute API address is not evidence that no indirect caller exists.

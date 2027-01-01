@@ -4197,6 +4197,6 @@ The static presence of a descriptor-search path and GUID constant does not prove
 
 ### 4. Corrected next target
 
-The next step is to recover the producer/population path for the SEC PPI descriptor list and the value stored in the `EFI_PEI_CORE_FV_LOCATION_PPI.Pe iCoreFVLocation` interface (field offset +0; spelling in the PI structure is `PeiCoreFVLocation`). In parallel, map the fallback field to the exact `EFI_SEC_PEI_HAND_OFF` member. Once the selected FV is known, the actual PEI Core entrypoint can be resolved without guessing from the archive's list of candidate images.
+The next step is to recover the producer/population path for the SEC PPI descriptor list and the value stored in the `EFI_PEI_CORE_FV_LOCATION_PPI.PeiCoreFVLocation` interface (field offset +0; spelling in the PI structure is `PeiCoreFVLocation`). In parallel, map the fallback field to the exact `EFI_SEC_PEI_HAND_OFF` member. Once the selected FV is known, the actual PEI Core entrypoint can be resolved without guessing from the archive's list of candidate images.
 
 Only after that should the FSP-M `FSPM_UPD` argument be traced to its caller. The current evidence still does not identify a runtime `NvsBufferPtr` value.

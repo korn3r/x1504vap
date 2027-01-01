@@ -369,3 +369,15 @@ Source: [WMI0 WAG/WPD Windows CIM schema inventory](../../touchpad/wmi0-wag-wpd-
 ### 3.3 Firmware-side provenance checkpoint (2027-01-01)
 
 The D0–D3 bytes containing `RAMB` belong to a special extended indexed range. CmosPei, CmosDxe, and CmosSmm generic selector tables cover 00–7F, 80–CF, and F0–FF, leaving D0–EF unmatched. Direct firmware paths found so far are NvramPei's conditional selector-DE probe (read 0x55 → write 0x99) and PegaPeim's conditional zeroing of D0–EF when bit 2 of 0xFE001024 is set. The current FV_BB APRIORI list orders NvramPei before PegaPeim. None of these findings identifies a writer of RAMB/D0–D3. Full evidence and limits: [RAMB/PMIM provenance audit](../../firmware-map/inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 3.4 PegaBsDxe allocator and PMIM writer (2027-01-01)
+
+Static disassembly of FV_MAIN_WRAPPER module PegaBsDxe (PE32+ x86-64, SHA-256 `8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e`) confirms the producer of PMIM:
+
+- Calls Boot Services `AllocatePages` with AllocateAnyPages, memory type 10 (`EfiACPIMemoryNVS`), and 9 pages (0x9000 bytes).
+- Zeroes 0x9000 bytes at the returned address.
+- Calls helper RVA 0xA1C, which reads selectors D0–D3 via ports 0x72/0x73 and reconstructs the 32-bit RAMB base.
+- Writes the allocated address to `[RAMB+0x2A]`, i.e. PMIM.
+
+This explains the firmware-side PMIM producer and matches the size/type of the observed runtime WMIA region. PegaBsDxe reads RAMB; it does not initialize D0–D3 in the inspected path. The RAMB writer remains unknown. Full instruction-level evidence: [WMI0 RAMB/PMIM provenance audit](../../firmware-map/inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

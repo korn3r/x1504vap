@@ -117,3 +117,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — expanded cross-phase analysis of bit 2 at 0xFE001024, including PegaPeim, SiInitPreMemFsp, SbPei, CmosDxe and the remaining RAMB-clear/repopulation ambiguity.
 
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — includes the follow-up search of the 0xFE001000 address family and the distinction between generic C56C memory-write capability and a proven +0x24 write callsite.
+
+- [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — section 14 corrects the C56C interface offset mapping and documents the confirmed write to 0xFE001022 versus the still-unknown bit-2 source at 0xFE001024.

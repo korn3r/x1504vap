@@ -1456,3 +1456,10 @@ The PI `EFI_PEI_PCD_PPI` structure begins with `SetSku`, followed by Get8/Get16/
 ### Scope correction for the 2027-01-01 writer audit
 
 The 2027-01-01 inventory checked PI `EFI_PEI_PCD_PPI.SetPtr` at `+0x30` and attempted `PCD_PPI.SetPtrEx` at `+0x64`. It did not yet scan the distinct `PCD_PPI.SetPtr` method at `+0x4C` (interface GUID `06E81C58-4AD7-44BC-8390-F10265F72480`). The negative result above is therefore incomplete. Add a `+0x4C` all-call inventory and resolve the receiver/PPI identity before concluding that no PCD SetPtr writer exists for DynamicEx `A1AFF049...:0x30005`.
+
+
+### Completion of the +0x4C PCD_PPI.SetPtr pass (2027-01-01)
+
+The previously noted +0x4C inventory has now been uploaded as `touchpad/pcd-30005-setter-audit-2027-01-01/pcd-ppi-setptr-slot-4c.jsonl`: 179 rows across 84 unique object hashes. This slot is `PCD_PPI.SetPtr` (local token namespace), not `PCD_PPI.SetPtrEx`; the latter is at +0x64 and takes a GUID token-space argument. A confirmed PlatformInitPreMem call at `0xFFC99BF9` uses local token `0x2B`, so it is not a writer for DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005`. No literal `0x30005` appears in the +0x4C call contexts.
+
+This completes the +0x4C scan but does not close the target-writer investigation. The relevant remaining direct PCD setter is PI `EFI_PEI_PCD_PPI.SetPtr` at +0x30, which takes GUID + token + size + buffer. The already confirmed calls use token space `72D1FFF7-A42A-4219-B995-5A67536EA42A` and tokens `0x50000017/19/1A/1B`. No literal `0x30005` appears in the uploaded +0x30 inventory, but dynamic arguments, wrappers, callbacks, and direct database writes remain possible. No confirmed EDK II `PCD_PPI.SetPtrEx` callsite has been identified in the +0x64 inventory; its matches are the unrelated C56C fill callback calls.

@@ -206,3 +206,7 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [ ] Identify the initializer/owner of bit 2 at 0xFE001024. It gates both PegaPeim's D0–EF clear and SiInitPreMemFsp's port-0x74/0x75 sequence; SbPei and CmosDxe also consume it. Known PchInitDxeTgl write sets bit 4 only and preserves bit 2.
 - [ ] Determine whether D0–D3 are repopulated after PegaPeim's conditional PEI clear and before PegaBsDxe reads RAMB. Runtime RAMB=0x73EFE018 cannot distinguish skipped clear from later repopulation.
+
+
+- [ ] Audit every caller of the SiInitPreMemFsp C56C generic memory write8/write16 interface; determine whether any passes 0xFE001024 or an alias. Current traced write8 caller targets 0xFE001022 only.
+- [ ] Search remaining firmware images for whole-block initialization/copy destinations aliasing 0xFE001020–0xFE001027. Keep bit 2 at +0x24 Unknown until a concrete writer is found.

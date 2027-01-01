@@ -4475,3 +4475,65 @@ No InstallPpi service call was identified in this image. The ROML GUID HOB is cu
 Trace PEI Core volume discovery from the initial BB1 Core and identify the first source of the FV handles/HOBs for FV_BB and FV_FSP_M. Inspect the BB1 Core's initial HOB/FV enumeration and its processing of ROML/FV-related HOBs; inspect FV_BB PEIMs for a runtime-derived FV publication path; determine whether FspmWrapperPeim is dispatched before or after FSP-M PEIM availability. Only then resume the FspMemoryInit/FSPM_UPD caller trace.
 
 Do not treat the FSP-S 49ED publication as evidence that FSP-M itself was exposed.
+
+
+## RomLayoutPei consumes the FvBb1Pei ROML HOB and contains an FV_INFO publisher (2027-01-01)
+
+A second pass connected the ROML HOB producer and consumer. This identifies the missing generic FV publication mechanism, although the exact eligibility of the FSP-M ROML record is still being reconciled.
+
+### 1. HOB identity cross-check
+
+FvBb1Pei (TE SHA-256 b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d) creates a type-4 GUID Extension HOB with GUID 00781CA1-5DE3-405F-ABB8-379C3C076984.
+
+RomLayoutPei (TE SHA-256 1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09) contains the same GUID at data VA 0xFFFD335C. Helper 0xFFFCDFAF compares candidate HOB GUIDs against this constant. The PEIM therefore explicitly searches for the HOB created by FvBb1Pei; this is not the separate 98CBC3DA GUID used by another RomLayoutPei helper.
+
+### 2. FV_INFO publication path
+
+RomLayoutPei has a concrete builder at 0xFFFCE0BA and publication helper at 0xFFFCE A35:
+- It validates the candidate FV signature at FVBase+0x28 against _FVH.
+- It creates a 0x20-byte EFI_PEI_FIRMWARE_VOLUME_INFO_PPI interface.
+- FvFormat is copied from the candidate FV header's FileSystemGuid at +0x10; when absent it uses the FFS2 GUID 8C8CE578-8A3D-4F1C-9935-896185C32DD3.
+- FvInfo is the candidate FV base.
+- FvInfoSize is supplied from the candidate record.
+- It builds a PPI descriptor with GUID 49EDB1C1-BF21-4761-BB12-EB0031AABB39 and calls PEI Services InstallPpi through helper 0xFFFCE964 (slot +0x18).
+
+The code path at 0xFFFCD61C performs candidate checks and tail-jumps to 0xFFFCE0BA on success. It is called from RomLayoutPei's record-processing loops.
+
+### 3. ROML processing and phase callback
+
+The PEIM entry path at 0xFFFCD3FC reaches 0xFFFCD A88. That routine obtains the PEI HOB list, iterates candidates associated with the 00781CA1 ROML HOB, processes 0x28-byte records, and for eligible entries calls 0xFFFCD61C. It then registers two NotifyPpi descriptors for EFI_PEI_MEMORY_DISCOVERED_PPI_GUID (F894643D-C449-42D1-8EA8-85BDD8C65BDE), both pointing to callback 0xFFFCD690; descriptor flags differ (0x80000020 and 0x80000040). This is a second, phase-triggered processing path after MemoryDiscovered.
+
+Thus RomLayoutPei is not merely a ROML metadata reader: it contains an explicit route from the FvBb1Pei ROML HOB to standard FV_INFO PPI publication.
+
+### 4. FSP-M record: not yet proven to pass the publisher gates
+
+The ROML inventory records FSP-M at index 21 with base 0xFF7E2000, size 0x00150000, source field +0x20 = 1 and flags +0x24 = 0x0200. The generic publication builder is confirmed, but the current pass has not completed a field-by-field reconciliation between this source record and the structures consumed by every RomLayoutPei processing branch. In particular, do not infer that record 21 is definitely published merely because the builder exists.
+
+The initial ROML processing loop tests a bit in its copied +0x20 field before calling the candidate validator. A separate MemoryDiscovered callback processes further candidate structures and has additional flag tests. The precise mapping from ROML source record 21 through these branches remains open.
+
+### 5. Updated evidence boundary
+
+**Confirmed (static):**
+- FvBb1Pei creates GUID HOB 00781CA1-...
+- RomLayoutPei searches the HOB list for the same GUID.
+- RomLayoutPei contains an FV_INFO PPI descriptor and InstallPpi path.
+- Eligible candidate FVs are checked for _FVH and published with FvFormat, FvInfo and FvInfoSize.
+- MemoryDiscovered notifications are registered for a later processing callback.
+
+**Strongly inferred:**
+- RomLayoutPei is the generic bridge by which one or more ROML-described volumes can become visible to the PEI Core as FV_INFO PPIs.
+
+**Unknown:**
+- Whether the FSP-M ROML record (index 21, 0xFF7E2000, size 0x150000, flags 0x0200) passes the early or MemoryDiscovered eligibility gates.
+- Whether the FSP-M FV is published before its PEIMs are required, or through a later Core/API path.
+- Actual FspMemoryInit caller and FSPM_UPD source.
+
+### 6. Next discriminating target
+
+Reconstruct the exact source-to-consumer structure mapping for ROML record 21:
+1. identify the 0x28-byte record pointer supplied to 0xFFFCD61C;
+2. map source ROML offsets +0x10/+0x14/+0x1C/+0x20/+0x24 into that structure;
+3. evaluate the early-loop and MemoryDiscovered callback predicates for the FSP-M record;
+4. verify whether 0xFFFCE0BA installs an FV_INFO descriptor for base 0xFF7E2000 and size 0x150000.
+
+Only after this should the FSP-M PEIM dispatch / FspMemoryInit caller be asserted.

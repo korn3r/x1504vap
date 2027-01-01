@@ -126,3 +126,32 @@ The previous withdrawal of the `PlatformInitPreMem` call at `0xFFC99BF9` was its
 - Call `0xFFC99BF9` uses `[EAX+0x4C]`, token `0x2B`, size pointer, and buffer `EDI`: confirmed local `PCD_PPI.SetPtr` call. It does not carry a GUID token-space argument and is not a writer for DynamicEx `A1AFF049-...:0x30005`.
 
 The uploaded `pcd-interface-guid-crossref.jsonl` is now present in GitHub (blob SHA `04d38ec5e553ba7e8ff3bdffacae2108557b4274`): 116 object records, 402 call candidates (207 at `+0x30`, 179 at `+0x4C`, 16 at `+0x64`), 52 records with PCD GUID hits. These are inventory-level correlations, not automatic proof that every candidate call uses the GUID found somewhere in the same object's `.data`; each receiver lookup still needs instruction-level linkage.
+
+
+
+## Cross-reference triage: confirmed PI PCD SetPtr callers (2027-01-01)
+
+Input: \`pcd-interface-guid-crossref.jsonl\` (116 objects). The inventory is a candidate index only: a GUID occurrence anywhere in an object's \`.data\` section does not establish receiver provenance for every indirect call in that object. The first instruction-level triage confirms the following:
+
+### PlatformInitPreMem (primary and backup)
+
+- Primary object SHA-256: \`f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4\`; backup object SHA-256: \`6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b\`.
+- Helper \`0xFFC9996C\` performs PPI lookup using GUID pointer \`0xFFC9B0E8\` (primary \`.data+0x30\`), which is the \`EFI_PEI_PCD_PPI\` GUID. The returned interface is used at call \`0xFFC99E02\` through slot \`+0x30\`.
+- The call arguments are GUID pointer \`EBX=0xFFC9B0B8\` (the primary \`.data\` base; token-space GUID \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`), token \`0x5000001B\`, size pointer \`EBP-0x4\`, and buffer \`ESI\`. Earlier branches in the same routine issue tokens \`0x50000019\` and \`0x50000017\` with the same namespace.
+- **Confirmed:** these are \`EFI_PEI_PCD_PPI.SetPtr\` calls, but their token namespace and literal token values do not match target \`A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005\`.
+
+### PlatformInitPostMem (primary and backup)
+
+- Object SHA-256: \`558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70\` (same body appears in the after-memory primary/backup volumes).
+- PPI lookup helper \`0xB1CD\` requests the interface using GUID pointer \`0x13090\`; cross-reference data identifies this as \`EFI_PEI_PCD_PPI\` at \`.data+0xB0\`.
+- Set wrapper \`0xB22C\` calls the interface's \`+0x30\` method. Its first argument is token-space GUID pointer \`0x13000\`, whose raw bytes at \`.data+0x20\` are \`F7 FF D1 72 2A A4 19 42 B9 95 5A 67 53 6E A4 2A\` = \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`. The remaining arguments are token from \`EDX\`, size pointer, and buffer.
+- Direct callers examined set \`EDX\` to \`0x50000019\`, \`0x50000017\`, or \`0x5000001B\` before calling \`0xB22C\`. The same object separately reads DynamicEx token \`0x30006\` via a different getter path; do not conflate that read with the SetPtr writes.
+- **Confirmed:** the examined PostMem SetPtr wrapper writes only the \`72D1...\` namespace with platform tokens \`0x50000017/19/1B\`. No observed call in this wrapper targets \`A1AFF049...:0x30005\`.
+
+### Candidate classification rule
+
+A \`+0x30\` candidate with only two stack arguments is not \`EFI_PEI_PCD_PPI.SetPtr\`; it may be a getter. Require the four-argument ABI (GUID, token, size pointer, buffer), then prove the receiver's \`LocatePpi\` GUID and trace both GUID and token arguments. This removes generic PCD helper calls such as the two-argument wrappers in \`PlatformInitAdvancedPreMem\`, \`CrbPei\`, and \`RomDataMigration\` from the SetPtr-writer list.
+
+### Current result
+
+The first high-value platform writers found by cross-reference triage are confirmed but use namespace \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`, not target namespace \`A1AFF049-FDEB-442A-B320-13AB4CB72BBC\`. The target writer remains **Unknown**. Next work should inspect the remaining four-argument \`+0x30\` candidates among the 28 objects containing \`EFI_PEI_PCD_PPI\` GUID hits, with particular attention to callsites whose GUID or token arguments are loaded from runtime buffers rather than static literals.

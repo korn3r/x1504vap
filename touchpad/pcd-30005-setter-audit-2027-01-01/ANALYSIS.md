@@ -94,7 +94,7 @@ Input: `pcd-ppi-setptr-slot-4c.jsonl`.
 - 179 callsite rows across 84 unique object hashes.
 - No call context contains literal token `0x30005`.
 - Slot `+0x4C) is indeed `PCD_PPI.SetPtr` for `gPcdPpiGuid` (`06E81C58-4AD7-44BC-8390-F10265F72480`). Its arguments are the standard/local token number, size, and buffer; it has **no GUID token-space argument**. It is not `SetPtrEx` and cannot by itself express DynamicEx `A1AFF049-...:0x30005`.
-- A previously suspected call in **PlatformInitPreMem** at `0xFFC99BF9` is **not** a PCD call. Its receiver lookup uses GUID `283A9709-EB6A-5543-81CE-806D74ABC448`, not `PCD_PPI_GUID`; see the explicit correction below. It must not be counted as a PCD writer.
+- **Confirmed PCD call:** `PlatformInitPreMem` call `0xFFC99BF9` is through the interface returned by helper `0xFFC9994E`, which looks up GUID `06E81C58-4AD7-44BC-8390-F10265F72480` (`PCD_PPI_GUID`) at `0xFFC9B298`. The 16 bytes at `.data+0x1E0` are `58 1C E8 06 D7 4A BC 44 83 90 F1 02 65 F7 24 80`. The call uses local token `0x2B`, a size pointer, and buffer `EDI`; this is `PCD_PPI.SetPtr`, not `SetPtrEx`, and therefore does not directly write DynamicEx `A1AFF049-...:0x30005`.
 - The 179-row inventory also contains numerous generic `[reg+0x4C]` calls which cannot be labelled PCD methods without receiver provenance. The slot offset alone is insufficient.
 
 ### ABI correction / final slot distinction
@@ -107,7 +107,7 @@ For the separate PI `EFI_PEI_PCD_PPI` (GUID `01F34D25-4DE2-23AD-3FF3-36353FF323F
 
 The `+0x4C` pass closes the additional local-SetPtr slot inventory, but does not reveal a DynamicEx writer. Current static evidence:
 
-- **Withdrawn:** the previously attributed PlatformInitPreMem `+0x4C` call is an unrelated interface method, not a PCD writer.
+- **Confirmed:** PlatformInitPreMem `0xFFC99BF9` is `PCD_PPI.SetPtr` for local token `0x2B`; it is not a DynamicEx writer for target token `0x30005`.
 - **Confirmed:** the known PI `EFI_PEI_PCD_PPI.SetPtr` callers use the 72D1... token space and other token numbers.
 - **Observed:** no proven `PCD_PPI.SetPtrEx` callsite appears in the uploaded `+0x64` inventory; all matches are explained by unrelated C56C callbacks.
 - **Unknown:** whether the target DynamicEx token is set by a dynamically dispatched PI PCD PPI `SetPtr` wrapper/callback, direct runtime PCD database mutation, or an unscanned/non-archive component. The `+0x30` inventory must be followed through dynamic argument sources; the absence of literal `0x30005` is not proof of no write.
@@ -115,37 +115,14 @@ The `+0x4C` pass closes the additional local-SetPtr slot inventory, but does not
 Reference for PCD_PPI method order and SetPtrEx prototype: EDK II `MdePkg/Include/Ppi/Pcd.h` and the EDK II PCD Specification (PCD_PPI.SetPtrEx). The local SetPtr and GUIDed SetPtrEx APIs are distinct.
 
 
-## Correction: the PlatformInitPreMem +0x4C example is not proven to be PCD_PPI
+## Correction: PlatformInitPreMem +0x4C receiver GUID (2027-01-01)
 
-The earlier paragraph above identifying `PlatformInitPreMem` call `0xFFC99BF9` as a confirmed `PCD_PPI.SetPtr` was incorrect and is withdrawn.
+The previous withdrawal of the `PlatformInitPreMem` call at `0xFFC99BF9` was itself incorrect. The raw section bytes now fetched from the committed archive establish that the receiver is the PCD PPI:
 
-- The call's receiver is returned by helper `0xFFC9994E`, which passes GUID pointer `0xFFC9B298` to the common PPI lookup helper `0xFFC9404E`.
-- The TE image metadata places `.data` at VA `0xFFC9B0B8`; `0xFFC9B298` is offset `0x1E0) into that data section.
-- The corresponding 16 bytes are `09 97 3A 28 6A EB 43 55 81 CE 80 6D 74 AB C4 48`, GUID `283A9709-EB6A-5543-81CE-806D74ABC448`, **not** `PCD_PPI_GUID` `06E81C58-4AD7-44BC-8390-F10265F72480`.
-- Therefore `[EAX+0x4C]` at `0xFFC99BF9` is an unrelated interface method. The apparent three-argument pattern and local value `0x2B` do not establish PCD semantics.
+- Object SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+- Helper `0xFFC9994E` passes GUID pointer `0xFFC9B298` to common PPI lookup helper `0xFFC9404E`.
+- `.data` VA is `0xFFC9B0B8`; pointer `0xFFC9B298` is `.data+0x1E0`.
+- Raw bytes at `.data+0x1E0`: `58 1C E8 06 D7 4A BC 44 83 90 F1 02 65 F7 24 80` = `06E81C58-4AD7-44BC-8390-F10265F72480` (`PCD_PPI_GUID`).
+- Call `0xFFC99BF9` uses `[EAX+0x4C]`, token `0x2B`, size pointer, and buffer `EDI`: confirmed local `PCD_PPI.SetPtr` call. It does not carry a GUID token-space argument and is not a writer for DynamicEx `A1AFF049-...:0x30005`.
 
-Updated interpretation of the +0x4C inventory: 179 raw indirect-call candidates / 84 objects; **no confirmed PCD_PPI.SetPtr callsite has yet been established from this inventory**. A receiver must be tied to the exact `06E81C58-...` PPI descriptor/LocatePpi result before assigning the method name. No call context contains literal `0x30005`.
-
-
-## New cross-database consumer evidence (2027-01-01)
-
-A direct decode of the FV_MAIN_WRAPPER Raw PCD database independently resolves the same DynamicEx token A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005:
-
-- ExMap entry Raw+0x618: token 0x30005, LocalTokenNumber 479, GUID-table index 4.
-- GUID-table index 4 is A1AFF049-FDEB-442A-B320-13AB4CB72BBC.
-- LocalTokenNumberTable Raw+0xE48: descriptor 0x10000F90 (STRING pointer datum, value record at Raw+0xF90).
-- Pointer SizeTable pair Raw+0x3530: MaxSize=1, CurrentSize=1.
-- Raw database SHA-256 9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a.
-
-This differs from the FSP-M Raw database's LocalToken 5 / descriptor 0x10000174, but both independent extracted defaults have SizeTable 1/1.
-
-The FV_MAIN_WRAPPER PcdPeim TE object a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d has a second consumer at RVA 0x286. It queries A1AFF...:0x30005, checks Size > 0x10, obtains the pointer, then interprets the buffer as SKU-delta/configuration data: SKU IDs are matched and entries patch the active PCD database using low-24-bit offsets and high-byte values. It also constructs a GUID HOB from GUID/length fields in the same buffer. The exact PCD C name and complete structure remain unknown because PcdNameTableOffset is zero.
-
-This strengthens the interpretation of 0x30005 as a shared SKU-delta/configuration payload, rather than a scalar PCD. It does not identify the runtime producer or prove that the same buffer is supplied to both PCD database instances. The FSP-M code's dynamic GUID-HOB construction must not be equated with the relocation-map HOB until the buffer GUID and payload are known.
-
-Updated status: confirmed cross-database token identity and default SizeTable 1/1; confirmed FV_MAIN_WRAPPER SKU-delta consumer path; inferred shared SKU-delta/configuration payload role; runtime writer/producer remains unknown.
-
-
-## Cross-reference inventory status (2027-01-01)
-
-The user reported uploading `pcd-interface-guid-crossref.jsonl`, but the artifact was not yet retrievable from the repository at the expected path when this report was checked. Its rows have therefore not been interpreted and no counts or GUID-to-interface conclusions are attributed to it here. Once the file is committed at this path, use it to correlate each callsite's acquired interface GUID with its vtable slot; do not treat a slot offset as a method identity without that receiver-GUID proof.
+The uploaded `pcd-interface-guid-crossref.jsonl` is now present in GitHub (blob SHA `04d38ec5e553ba7e8ff3bdffacae2108557b4274`): 116 object records, 402 call candidates (207 at `+0x30`, 179 at `+0x4C`, 16 at `+0x64`), 52 records with PCD GUID hits. These are inventory-level correlations, not automatic proof that every candidate call uses the GUID found somewhere in the same object's `.data`; each receiver lookup still needs instruction-level linkage.

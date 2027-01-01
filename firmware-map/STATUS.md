@@ -286,3 +286,5 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 
 - Follow-up search of the 0xFE001000 address family found no additional literal references that identify a bit-2 writer at 0xFE001024. The SiInitPreMemFsp C56C interface has generic memory write8/write16 methods, but traced callers use the write8 method with 0xFE001022, not +0x24. This does not exclude other callers or computed pointers. See the updated [RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md), section 13.
+
+- **Correction (2027-01-01):** the SiInitPreMemFsp C56C context interface maps +0x24 to memory read64, +0x28 to memory write8, +0x2C to memory write16, and +0x30 to memory write32. Its direct write8 callsite at VA 0xFFB5A6D9 targets 0xFE001022, not 0xFE001024. The physical base used by the generic base-plus-offset wrappers remains unknown. See the [RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md), section 14.

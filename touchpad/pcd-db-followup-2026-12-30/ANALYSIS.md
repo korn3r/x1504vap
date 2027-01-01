@@ -1468,3 +1468,29 @@ This completes the +0x4C scan but does not close the target-writer investigation
 ### Correction to the +0x4C completion note (2027-01-01)
 
 The preceding note incorrectly described PlatformInitPreMem call `0xFFC99BF9` as a confirmed `PCD_PPI.SetPtr`. That attribution is withdrawn. The call receiver comes from helper `0xFFC9994E`, which looks up the GUID at `0xFFC9B298`; the 16 bytes at that data address decode to `283A9709-EB6A-5543-81CE-806D74ABC448`, not `PCD_PPI_GUID` `06E81C58-4AD7-44BC-8390-F10265F72480`. It is therefore an unrelated interface call. The +0x4C inventory remains 179 raw candidates / 84 objects, with no confirmed PCD_PPI.SetPtr callsite established from it. The correct ABI slot is still +0x4C for PCD_PPI.SetPtr, but receiver provenance is mandatory.
+
+
+### Cross-database role of DynamicEx A1AFF...:0x30005 (2027-01-01)
+
+A direct decode of the committed FV_MAIN_WRAPPER PcdPeim Raw database (FW_DUMP/pcd-database/fv-main-wrapper/pcdpeim-raw-section.bin, SHA-256 9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a) independently resolves the same DynamicEx token:
+
+- GUID table index 4 = A1AFF049-FDEB-442A-B320-13AB4CB72BBC.
+- ExMap entry at Raw+0x618: token 0x30005, LocalTokenNumber 479, GUID index 4.
+- LocalTokenNumberTable entry at Raw+0xE48: descriptor 0x10000F90 (STRING pointer datum, value record at Raw+0xF90).
+- This is pointer entry 29 in the main-wrapper database; its SizeTable pair is Raw+0x3530 = MaxSize 1 / CurrentSize 1.
+
+This is distinct from the FSP-M Raw database, where the same GUID/token maps to LocalToken 5, descriptor 0x10000174, and SizeTable pair Raw+0x192 = 1/1. Both independent Raw defaults therefore describe a one-byte pointer/string value, not an already-populated payload.
+
+The main-wrapper PcdPeim code provides a second consumer-side clue: TE object a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d, routine RVA 0x286, queries DynamicEx A1AFF...:0x30005 through helper 0x806, rejects sizes <= 0x10, then obtains the pointer through helper 0x7ED. It interprets the returned buffer as a SKU-delta structure: it matches SKU IDs and applies entries encoded as low-24-bit database offsets plus high-byte replacement values. The code also builds a GUID HOB from GUID/length fields in the same buffer before applying the delta records.
+
+This makes a SKU-delta/configuration payload the strongest current semantic interpretation of token 0x30005, but the exact PCD C name and complete structure format remain unconfirmed (the database has no PcdNameTable). The FSP-M PcdPeim consumer independently has a Size > 0x10 gate and uses the same GUID/token to create a GUID HOB from the buffer. This shared usage is consistent with a common payload passed to both database instances, but does not prove the actual runtime source or execution order.
+
+### Updated evidence status
+
+- Confirmed: both FV_MAIN_WRAPPER and FV_FSP_M Raw PCD databases contain A1AFF049...:0x30005, with independent descriptor locations and default SizeTable 1/1.
+- Confirmed: FV_MAIN_WRAPPER PcdPeim routine 0x286 uses this token as a size-gated pointer input to its SKU-delta parser and GUID-HOB construction path.
+- Confirmed: FSP-M PcdPeim code also gates its GUID-HOB path on the same token having size greater than 0x10.
+- Inferred: token 0x30005 is a SKU-delta/configuration payload PCD shared across PCD database instances.
+- Unknown: the exact symbolic PCD name, the producer of a nontrivial runtime buffer, and whether the same buffer contents are presented to both PCD database instances.
+
+This shifts the next writer search toward the producer of the SKU-delta/configuration payload and the point where it is made available to the FSP-M PCD service. Do not equate this payload with the relocation-map HOB merely because the FSP-M code copies a GUID from its contents; that GUID and payload must be decoded from runtime or source bytes before assigning a role.

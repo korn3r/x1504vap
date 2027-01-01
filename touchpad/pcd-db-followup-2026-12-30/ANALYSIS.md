@@ -1527,3 +1527,13 @@ EDK II `MdePkg/Include/Ppi/Pcd.h` defines `PCD_PPI_CALLBACK` as `(Guid, CallBack
 The callback at `0x286` reads a WORD through its third argument (`[EBP+0x10]`, `TokenData`). The FV_MAIN_WRAPPER Raw database maps token `0x30004` to a DATA/UINT16 descriptor (`0x02003886`). **Strong inference:** `0x30004` is the 16-bit SKU-selection value monitored by this callback. The symbolic PCD name remains unknown. The FSP-M database's descriptor for token `0x30004` still needs direct Raw-section confirmation.
 
 Upstream PEI `Service.c` also confirms the design pattern: callback dispatch indexes a per-token callback table and invokes registered functions with `(Guid, ExTokenNumber, Data, Size)`. The firmware helper's eight-slot scan is consistent with a bounded per-token callback list; this static similarity does not establish that the firmware uses identical EDK II source.
+
+### FSP-M callback dispatch through local Set16 (2027-01-01)
+
+The FSP-M `PcdPeim` function table is at `0xFFB37DE8`. Its relevant entries are `Set16 +0x40 -> 0xFFB36E97`, `GetPtrEx +0x30 -> 0xFFB36E45`, `GetSizeEx +0x38 -> 0xFFB36E5E`, `CallbackOnSet +0x6C -> 0xFFB36FCA`, and `CancelCallback +0x70 -> 0xFFB36FED`.
+
+The callback registration at `0xFFB36BE7–0xFFB36BF6` uses CallbackOnSet for DynamicEx `A1AFF049-...:0x30004`. FSP-M Raw maps this to LocalToken 6. The callback slot manager `0xFFB37485` resolves the GUID/token pair and stores the callback in one of eight slots at `(LocalToken-1)*0x20+0x18`.
+
+The generic PCD setter `0xFFB37654` invokes callback dispatcher `0xFFB37606` before committing a new datum. The dispatcher scans the eight slots for the local token and calls each registered callback with the local Set context (NULL GUID, local token, new-data pointer, data size). `PCD_PPI.Set16` (`+0x40`, `0xFFB36E97`) calls this generic setter with size 2. Thus a Set16 operation on FSP-M LocalToken 6 is the concrete trigger path for the registered callback; the callback reads the incoming WORD from TokenData.
+
+The callback then queries DynamicEx `A1AFF...:0x30005` using GetSizeEx/GetPtrEx, builds a GUID HOB from fields in the payload, applies matching SKU-delta byte patches directly to the PCD database, and cancels itself. This confirms the static callback/dispatch mechanism, not runtime invocation or the identity of the external Set16 caller.

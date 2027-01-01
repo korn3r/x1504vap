@@ -234,3 +234,6 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [ ] Decode the complete primary/backup 0x98-byte FSP_INFO_HEADER (or at least bytes through +0x60) to recover FspMemoryInitEntryOffset and other API offsets. Both copies advertise Dispatch Mode support (ImageAttribute=0x0003, HeaderRevision=6), but the analyzed VTF list has no EFI_PEI_CORE_FV_LOCATION_PPI and follows the BB1 PEI Core path; do not assume capability equals selected boot mode.
 - [ ] Compare the decoded FspMemoryInitEntryOffset target against all PEI callers and the current VTF/BB1 handoff. Establish whether the platform uses FSP API mode, another SEC path, or a custom Dispatch Mode handoff.
+
+- [x] Decode complete primary/backup FSP-M headers and verify `FspMemoryInit` / `TempRamExit` entry stubs against TE disassembly.
+- [ ] Identify the actual indirect caller of the selected FSP-M `FspMemoryInit` entry and trace its `FSPM_UPD` argument to the ADLU/PD_M source and runtime `NvsBufferPtr`.

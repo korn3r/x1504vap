@@ -202,3 +202,7 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 
 - [ ] Continue the RAMB/D0–D3 producer census across remaining firmware images. A targeted scan found SbDxe uses ports 0x72/0x73 only for selector 0x03 in the reviewed path; FspInit's apparent 0x4700 port-I/O hit is data-section content. Neither identifies the D0–D3 writer. Search common indexed-I/O helpers and caller-supplied selector paths; retain search-coverage limitations. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.
+
+
+- [ ] Identify the initializer/owner of bit 2 at 0xFE001024. It gates both PegaPeim's D0–EF clear and SiInitPreMemFsp's port-0x74/0x75 sequence; SbPei and CmosDxe also consume it. Known PchInitDxeTgl write sets bit 4 only and preserves bit 2.
+- [ ] Determine whether D0–D3 are repopulated after PegaPeim's conditional PEI clear and before PegaBsDxe reads RAMB. Runtime RAMB=0x73EFE018 cannot distinguish skipped clear from later repopulation.

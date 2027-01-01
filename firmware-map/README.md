@@ -99,3 +99,5 @@ Static presence does not prove execution. A successful runtime operation does no
 The current Linux configuration is useful for device enumeration and hardware correlation, but it is not the reference implementation for ASUS control algorithms. For ASUS platform-control behavior, prioritize the Windows ASUS driver stack and firmware implementation. Linux observations are independent corroboration, not the expected behavior specification.
 
 - [DPTF additional participant ID-map audit](inventories/dptf-additional-participant-id-map-audit.md) — separates GHID UID-to-HID mappings from actual ACPI Device declarations and documents the missing-table limitation.
+
+- [Windows PNP0C14 endpoint audit](inventories/windows-pnp0c14-wmi-endpoint-audit.md) — five separate ACPI-WMI providers, _WDG GUIDs, AML dispatchers, and Windows PnP correlation.

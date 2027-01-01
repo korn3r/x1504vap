@@ -125,3 +125,22 @@ The earlier paragraph above identifying `PlatformInitPreMem` call `0xFFC99BF9` a
 - Therefore `[EAX+0x4C]` at `0xFFC99BF9` is an unrelated interface method. The apparent three-argument pattern and local value `0x2B` do not establish PCD semantics.
 
 Updated interpretation of the +0x4C inventory: 179 raw indirect-call candidates / 84 objects; **no confirmed PCD_PPI.SetPtr callsite has yet been established from this inventory**. A receiver must be tied to the exact `06E81C58-...` PPI descriptor/LocatePpi result before assigning the method name. No call context contains literal `0x30005`.
+
+
+## New cross-database consumer evidence (2027-01-01)
+
+A direct decode of the FV_MAIN_WRAPPER Raw PCD database independently resolves the same DynamicEx token A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005:
+
+- ExMap entry Raw+0x618: token 0x30005, LocalTokenNumber 479, GUID-table index 4.
+- GUID-table index 4 is A1AFF049-FDEB-442A-B320-13AB4CB72BBC.
+- LocalTokenNumberTable Raw+0xE48: descriptor 0x10000F90 (STRING pointer datum, value record at Raw+0xF90).
+- Pointer SizeTable pair Raw+0x3530: MaxSize=1, CurrentSize=1.
+- Raw database SHA-256 9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a.
+
+This differs from the FSP-M Raw database's LocalToken 5 / descriptor 0x10000174, but both independent extracted defaults have SizeTable 1/1.
+
+The FV_MAIN_WRAPPER PcdPeim TE object a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d has a second consumer at RVA 0x286. It queries A1AFF...:0x30005, checks Size > 0x10, obtains the pointer, then interprets the buffer as SKU-delta/configuration data: SKU IDs are matched and entries patch the active PCD database using low-24-bit offsets and high-byte values. It also constructs a GUID HOB from GUID/length fields in the same buffer. The exact PCD C name and complete structure remain unknown because PcdNameTableOffset is zero.
+
+This strengthens the interpretation of 0x30005 as a shared SKU-delta/configuration payload, rather than a scalar PCD. It does not identify the runtime producer or prove that the same buffer is supplied to both PCD database instances. The FSP-M code's dynamic GUID-HOB construction must not be equated with the relocation-map HOB until the buffer GUID and payload are known.
+
+Updated status: confirmed cross-database token identity and default SizeTable 1/1; confirmed FV_MAIN_WRAPPER SKU-delta consumer path; inferred shared SKU-delta/configuration payload role; runtime writer/producer remains unknown.

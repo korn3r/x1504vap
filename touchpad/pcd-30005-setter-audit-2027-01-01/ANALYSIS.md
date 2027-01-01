@@ -274,3 +274,18 @@ The token-space GUID is present at Raw offset `0x144` as bytes `49 F0 AF A1 EB F
 ### Revised next search
 
 Prioritize proven FSP-M PCD_PPI receivers and search for `Set16(local token 6, ...)` and `SetPtr(local token 5, size, buffer)`. Include wrapper/helper paths and database/HOB propagation. Keep all other slot-only hits as candidates until the receiver GUID and database instance are established.
+### FSP-M module cross-reference / setter recheck
+
+Using `pcd-interface-guid-crossref.jsonl` and `FW_DUMP/objdump-archive/manifest.jsonl`, the FSP-M FV contains these relevant GUID-hit objects (primary and backup copies are paired):
+
+- `PcdPeim`: primary `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`; backup `15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d`. Both contain `EFI_PEI_PCD_PPI_GUID` and `PCD_PPI_GUID` bytes in `.data`.
+- `SiInitPreMemFsp`: primary `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; backup `149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`. Both contain both GUIDs.
+- `FspInitPreMem`: primary `ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830`; backup `8d47d2ab2e38b275b74cb3d031b14b9d182fdfc2bf4159f019411c3b71908913`. These contain `EFI_PEI_PCD_PPI_GUID` hits.
+
+Static disassembly recheck:
+
+- `PcdPeim` has an indirect `+0x40` call at `0xFFB37C70`, but the receiver is obtained through a `SIDT`/PEI-services-table pattern; it is not proven to be a `PCD_PPI` receiver. Do not classify it as `PCD_PPI.Set16`.
+- `SiInitPreMemFsp` has `+0x4C` and `+0x58` calls, but the reviewed `+0x4C` wrapper at `0xFF7FA8BE` also obtains its receiver through `SIDT`/PEI-services-table logic. The `+0x58` calls do not have a proven `PCD_PPI` receiver. These are not confirmed writes to local token 5 or 6.
+- `FspInitPreMem` has `+0x4C` calls, but no receiver proof tying them to `PCD_PPI` was established.
+
+**Current result:** the FSP-M database mapping is now exact, but the FSP-M module scan has not yet found a proven PCD_PPI setter for local token 6 (`0x30004`) or local token 5 (`0x30005`). GUID presence in `.data` remains object-level evidence only; it does not prove that a nearby indirect call uses that interface.

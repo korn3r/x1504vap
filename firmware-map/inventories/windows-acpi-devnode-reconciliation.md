@@ -1,3 +1,5 @@
+> **Status:** Supplemental Device()-only terminal-name diagnostic. The canonical reconciliation, which also checks `ThermalZone()` declarations and resolves the duplicate `BAT0` using the full component sequence, is [Windows ACPI Devnode to AML Declaration Reconciliation](windows-pnp-acpi-declaration-reconciliation.md). In that broader pass, three of the seven names listed below are matched as thermal zones (`THM2`, `THRM`, `TZ00`); the remaining four (`AC0_`, `LID_`, `EC0_`, `TPM_`) remain unresolved in inspected ASL sources. The 7-count below must not be read as seven firmware-missing devices.
+
 # Windows ACPI Devnode to Firmware Declaration Reconciliation (Initial Pass)
 
 ## Scope and method

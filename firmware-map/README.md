@@ -1,0 +1,81 @@
+# ASUS X1504VAP Firmware and OS Interface Map
+
+**Target firmware:** ASUS X1504VAP.315  
+**Status:** Framework created; inventories and cross-layer links are being populated.
+
+## Purpose
+
+This directory is the cross-layer index for reconstructing the firmware architecture and the interfaces exposed to an operating system.
+
+The investigation has two goals:
+
+1. Build an evidence-based inventory of OS-visible interfaces: ACPI namespace objects, WMI providers, PCI/PCIe devices, EC interfaces, memory resources, SMBIOS tables, UEFI runtime interfaces, and other firmware-to-OS contracts.
+2. Trace those interfaces backwards into firmware implementation and forwards into Windows drivers and ASUS user-mode software.
+
+The intended result is a navigable map:
+
+**OS device/interface ↔ firmware provider ↔ implementation ↔ Windows consumer**
+
+This is a research index, not a claim that the firmware has already been completely mapped. Every entry must include evidence, scope, and unresolved questions.
+
+## Documents
+
+- [Current findings and coverage](STATUS.md) — intermediate results, confidence boundaries, and open questions.
+- [Investigation plan](PLAN.md) — ordered work packages and completion criteria.
+- [Inventory schema and evidence rules](SCHEMA.md) — common record format, interface taxonomy, and evidence terminology.
+
+## Existing source documentation
+
+This map consolidates existing work; it does not replace subsystem reports or repeat their full contents.
+
+### ACPI and OS-facing hardware description
+
+- [ACPI map index](../ACPI_MAP/README.md)
+- [ACPI research status](../ACPI_MAP/docs/RESEARCH-STATUS.md)
+- [ACPI tables](../ACPI_MAP/docs/01-acpi-tables.md)
+- [ACPI namespace](../ACPI_MAP/docs/02-acpi-namespace.md)
+- [GPIO controller](../ACPI_MAP/docs/03-gpio-controller.md)
+- [I2C and touchpad](../ACPI_MAP/docs/04-i2c-and-touchpad.md)
+- [Consolidated hardware mapping](../ACPI_MAP/docs/09-hardware-mapping.md)
+- [GNVS and platform configuration](../ACPI_MAP/docs/10-gnvs-and-platform-configuration.md)
+- [Embedded Controller](../ACPI_MAP/docs/11-embedded-controller.md)
+- [PCI and PCIe architecture](../ACPI_MAP/docs/13-pci-and-pcie-architecture.md)
+- [USB and UCSI](../ACPI_MAP/docs/14-usb-and-ucsi.md)
+- [ASUS WMI0 buffer interface](../ACPI_MAP/docs/16-asus-wmi0-buffer-interface.md)
+- [ASUS ATKD WMI event transport](../ACPI_MAP/docs/17-asus-atkd-wmi-event-transport.md)
+
+### Windows drivers and ASUS software
+
+- [Windows driver analysis](../ACPI_MAP/research/windows-driver-analysis.md)
+- [Windows driver / ACPI correlation audit](../ACPI_MAP/research/windows-driver-acpi-correlation-audit.md)
+- [WMI0 MF11 operation research](../ACPI_MAP/research/wmi0-mf11-operations.md)
+- Binary and analysis artifacts: [ACPI_MAP/research/windows-drivers](../ACPI_MAP/research/windows-drivers/).
+
+### Firmware internals and runtime correlations
+
+- [FSP dispatch and boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md)
+- [GPIO 322 / touchpad IRQ runtime correlation](../touchpad/gpio-322-irq-runtime-correlation-2027-01-01/ANALYSIS.md)
+- Additional PEI/PPI, HOB, DXE, SMM, and firmware-module investigations remain under ACPI_MAP/research/ and touchpad/.
+
+## Scope boundaries
+
+Keep these concepts separate:
+
+- An ACPI declaration versus an object present in the loaded namespace.
+- A firmware-described device versus a device enumerated by the OS.
+- A PCI function versus its ACPI companion.
+- A WMI GUID versus an AML WMI method GUID.
+- A PPI GUID, DXE Protocol GUID, HOB GUID, configuration-table GUID, reset-data GUID, and WMI GUID.
+- A firmware provider versus a consumer.
+- Static code paths versus runtime-executed paths.
+- A Windows management/control path versus a HID/I2C data/event path.
+
+PEI PPIs, DXE protocols, HOBs, and SMM-private interfaces belong in the internal implementation graph when they explain an OS-facing feature. They must not be labelled OS-visible merely because they have GUIDs.
+
+## Evidence policy
+
+Use **Confirmed**, **Observed**, **Inferred**, and **Unknown** consistently. Important mappings should identify exact source paths, table and namespace locations, GUIDs, module hashes, RVA/VA, file offsets, runtime paths, commands, and logs.
+
+Static presence does not prove execution. A successful runtime operation does not identify every internal step. Negative searches are bounded by the searched files and methods.
+
+The current Linux configuration is useful for device enumeration and hardware correlation, but it is not the reference implementation for ASUS control algorithms. For ASUS platform-control behavior, prioritize the Windows ASUS driver stack and firmware implementation. Linux observations are independent corroboration, not the expected behavior specification.

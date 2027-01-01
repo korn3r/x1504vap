@@ -1,0 +1,173 @@
+# WMI0 RAMB/PMIM Provenance Audit — Extended CMOS Bank
+
+**Target:** ASUS X1504VAP.315  
+**Date:** 2027-01-01  
+**Scope:** DSDT WMI0 shared-memory base chain and firmware access to the indexed register window at selectors 0xD0–0xEF.
+
+## 1. Executive result
+
+The current evidence identifies the runtime value of `PMIM`, but not the runtime value or initializer of `RAMB`.
+
+- The active runtime namespace inventory records `WMIA` as `SystemMemory 0x73EF5000, length 0x9000`.
+- DSDT defines `WMIA` base as `\\_SB.PMIM`; therefore the observed OperationRegion address establishes that the evaluated `PMIM` field value was `0x73EF5000` in that snapshot.
+- `PMIM` is a 32-bit field at byte offset `0x2A` within `RAMW`; `RAMW` base is the 32-bit value read from `RAMB`.
+- `RAMB` is itself a 32-bit indexed field at selector `0xD0`, accessed through the SystemIO index/data pair `0x72/0x73`.
+- **Do not derive RAMB as PMIM minus 0x2A.** The value `0x73EF5000` is the contents of PMIM, not the address where PMIM is stored. The storage address of PMIM is `RAMB + 0x2A`; neither RAMB nor that storage address is supplied by the WMIA runtime address alone.
+
+The firmware-side scan reveals a special extended indexed range:
+- CmosPei, CmosDxe, and CmosSmm generic selector dispatch tables all leave `0xD0–0xEF` uncovered.
+- NvramPei directly probes selector `0xDE`, conditionally writing `0x99` only if the read byte is `0x55`.
+- PegaPeim directly zeroes the entire `0xD0–0xEF` range if bit 2 of `0xFE001024` is set.
+- The FV_BB PEI APRIORI list orders NvramPei before PegaPeim. If both paths execute, the NvramPei probe/write precedes the PegaPeim conditional clear.
+
+This establishes concrete firmware handling of the special range, but **does not identify a firmware writer of RAMB (selectors D0–D3)** or prove that PegaPeim's gate is set at runtime.
+
+## 2. DSDT pointer chain and runtime value
+
+Source: `ACPI_MAP/docs/16-asus-wmi0-buffer-interface.md`, cross-checked against the DSDT source and active runtime namespace inventory.
+
+| Object | Definition | Evidence |
+|---|---|---|
+| `PECM` | `SystemIO 0x72, length 2` | DSDT declaration |
+| `EIND/EDAT` | index/data bytes at ports 0x72/0x73 | DSDT Field |
+| `RAMB` | 32-bit IndexField at index 0xD0 | DSDT IndexField |
+| `RAMW` | `SystemMemory, base=RAMB, length=0x100` | DSDT OperationRegion |
+| `PMIM` | 32-bit Field at `RAMW+0x2A` | DSDT Field layout |
+| `WMIA` | `SystemMemory, base=PMIM, length=0x9000` | DSDT OperationRegion |
+
+The active namespace inventory records:
+
+`WMIA = SystemMemory 0x73EF5000–0x73EFDFFF (length 0x9000)`.
+
+Therefore, for that runtime snapshot:
+- **Confirmed observed value:** `PMIM = 0x73EF5000` (because the OperationRegion was created with this evaluated base).
+- **Unknown:** `RAMB` value, i.e. the base address of the 0x100-byte `RAMW` region.
+- **Unknown:** which firmware component or pre-existing platform state supplies `RAMB`.
+- **Unknown:** whether the WMIA page range was separately allocated for this purpose or carved from a larger ACPI NVS reservation. Its location inside the previously observed NVS reservation is a spatial correlation, not allocator evidence.
+
+The previous statement that both runtime `RAMB` and `PMIM` were unknown is superseded for `PMIM`: its value is available from the active namespace record. The unknown remains specifically `RAMB` and its provenance.
+
+## 3. Generic CMOS selector tables deliberately omit D0–EF
+
+### 3.1 CmosPei
+
+Current FV_BB CmosPei image SHA-256:
+`7a091108920619b4cb5beb2de3fd0ef6f57477fcf309959ffa7c67fcd803e10d`
+
+Its four-entry physical selector descriptor table maps:
+- `0x00–0x7F` → callback using ports `0x70/0x71`;
+- `0x80–0xCF` → callback using ports `0x72/0x73`;
+- `0xF0–0xFF` → same upper-bank callback using `0x72/0x73`.
+
+There is no descriptor for `0xD0–0xEF`. The table has a zero sentinel plus three active records. The backup image is a relocation-equivalent copy (SHA-256 `70c7b73486592c3243cfddcaaafa8e618cd29731423e0f629617198953a5054d`).
+
+### 3.2 CmosDxe
+
+Image SHA-256:
+`210f835c2ec7e9f88fc98cbbce799e8b2e43b8d71351f8350ae969331ac56b9f`
+
+The fallback interface initializes a four-entry low-level descriptor table at image RVA `0x2390`, count 4. The raw `.data` bytes in `touchpad/setup-protocol-provider/447-CmosDxe/pe32/section-data.txt` decode to:
+
+| Entry | Selector range | Callback RVA |
+|---:|---|---:|
+| 0 | sentinel | NULL |
+| 1 | 0x00–0x7F | 0x20E8 |
+| 2 | 0x80–0xCF | 0x1FDC |
+| 3 | 0xF0–0xFF | 0x1FDC |
+
+The callback ranges are the same as the CmosPei ranges. The low-level dispatcher at RVA `0xF6C` returns EFI_NOT_FOUND when no descriptor covers the requested selector.
+
+The 175-WORD selector list used by CmosDxe's higher-level backend selection contains `0x40, 0x41, 0x47–0xF2`, which includes `0xD0–0xEF`. However, those selectors are directed to the port-backed helper, whose low-level descriptor table has no matching range. Thus list membership does **not** prove successful physical access for D0–EF; static flow predicts EFI_NOT_FOUND from the low-level dispatcher unless another path intercepts the request.
+
+### 3.3 CmosSmm
+
+Current FV_MAIN_WRAPPER CmosSmm image SHA-256:
+`78a51f62c6bbfee850edc734a6dcade5110faac4099eb29ce6d30d6cf5bd3f67`
+
+Its descriptor table at RVA `0x40A0` also covers:
+- `0x00–0x7F` via lower-bank callback;
+- `0x80–0xCF` via upper-bank callback;
+- `0xF0–0xFF` via upper-bank callback.
+
+It leaves `0xD0–0xEF` unmatched. The method that reads logical selectors `0x42–0x45` maps those to physical CMOS indexes `0xC2–0xC5` via the lower bank; it does not read the D0–EF gap.
+
+**Cross-module conclusion:** the gap is consistent across the generic PEI, DXE, and SMM CMOS access dispatchers. It should be treated as a separately managed extended-index window, not as ordinary generic CMOS selector space.
+
+## 4. Direct firmware users of the D0–EF window
+
+### 4.1 NvramPei: selector DE probe
+
+Current FV_BB NvramPei TE SHA-256:
+`6170359dd2e9b379b0e14bb9fc3a626af346d3260b129d145d836dd67f313198`
+
+The callback path:
+- callback VA `0xFFCD4105` is referenced by the PEIM-owned callback list at `0xFFCD4744`;
+- it calls read helper `0xFFCD449B`, which writes selector `0xDE` to port `0x72`, clears auxiliary port `0xED`, reads port `0x73`, then clears `0xED` and `0x72`;
+- if the returned byte equals `0x55`, it calls write helper `0xFFCD4473`, which selects `0xDE` and writes `0x99` to port `0x73` using the same cleanup sequence;
+- otherwise it returns without the write.
+
+This is a conditional probe/handshake, not an unconditional initialization of the D0–D3 RAMB field.
+
+### 4.2 PegaPeim: conditional bulk clear
+
+Current FV_BB PegaPeim TE SHA-256:
+`c97c71c2799737b616cd8537ae72467d74ab1d0829107e5520f264bf535974dc`
+
+- Entry routine VA `0xFFCFC445` synchronously invokes callback `0xFFCFC596` after registering an EndOfPei notification.
+- Callback reads byte `0xFE001024` and tests mask `0x04`.
+- If bit 2 is clear, it returns without the bulk clear.
+- If bit 2 is set, it iterates 32 selectors `0xD0–0xEF` and writes zero to each through the `0x72/0xED/0x73` helper.
+- The bulk clear is not the registered EndOfPei callback; it is synchronous work after NotifyPpi returns.
+
+This operation includes `RAMB` at D0–D3, but only conditionally. It is a clear path, not an address initializer.
+
+### 4.3 PEI APRIORI ordering
+
+The current FV_BB PEI APRIORI file has file-name GUID `1B45CC0A-156A-428A-AF62-49864DA0E6E6`. Its ordered entries place:
+- NvramPei at position 3;
+- PegaPeim at position 6.
+
+PEI Foundation APRIORI semantics require listed PEIMs to be invoked in listed order. Thus the static expected order is NvramPei before PegaPeim. If both PEIMs are dispatched and their relevant paths are reached, the selector-DE read/conditional-99 write occurs before PegaPeim's conditional D0–EF clear.
+
+This is a static expected dispatch order, not proof either path executed on the user's particular boot. PegaPeim's bit-2 gate value remains unknown.
+
+## 5. What this says about RAMB provenance
+
+### Confirmed
+- `PMIM` evaluated to `0x73EF5000` in the active runtime namespace snapshot.
+- `RAMB` is the 32-bit value selected at index `0xD0`; it is the base of a 0x100-byte SystemMemory window containing PMIM at offset 0x2A.
+- CmosPei, CmosDxe, and CmosSmm generic CMOS dispatch tables all omit selectors D0–EF.
+- NvramPei probes selector DE and conditionally writes 99.
+- PegaPeim conditionally clears selectors D0–EF, including D0–D3.
+- Static FV_BB APRIORI order places NvramPei before PegaPeim.
+
+### Inferred
+- D0–EF is a special extended indexed register window, distinct from the ordinary CMOS ranges serviced by the generic CmosPei/CmosDxe/CmosSmm descriptor tables.
+- The firmware may use this window for a private handshake or platform memory-pointer structure. Its semantics are not yet established.
+
+### Unknown
+- Runtime `RAMB` value and the address of the 0x100-byte `RAMW` window.
+- The writer/initializer of selectors D0–D3 (RAMB).
+- Whether PegaPeim's bit-2 gate is set on the target boot and whether its bulk clear runs.
+- Whether the PMIM value 0x73EF5000 is installed by another firmware module, a pre-existing platform state, or an earlier initialization stage.
+- Whether any unindexed/indirect firmware module writes D0–D3.
+- Whether the runtime WMIA region is independently allocated or simply lies inside a larger ACPI NVS reservation.
+
+## 6. Next steps
+
+1. **Read-only runtime confirmation:** query `\\_SB.RAMB` and `\\_SB.PMIM` in the ACPICA debugger on the same boot, recording the exact namespace path, returned value, and time. Do not write to either field or issue direct port I/O.
+2. **Static writer search:** search all firmware modules for direct or indirect writes to index range D0–D3 through ports 0x72/0x73, including helper calls where selector values are passed as registers.
+3. **Trace the PegaPeim gate:** continue from the known bit-2 consumers/writer of `0xFE001024`; determine whether this gate can suppress or enable the D0–EF clear.
+4. **Identify the NVS owner:** map the runtime interval `0x73EF5000–0x73EFDFFF` against the complete EFI memory map and all firmware NVS allocators/ACPI table fixups. Do not assume the AdvancedAcpiDxe GNVS allocation owns it; that module allocates a different region.
+5. Keep Windows WMI0 caller attribution separate from the firmware-side buffer allocation/ownership question. Linux is not the normative behavioral reference.
+
+## 7. Source artifacts
+
+- `ACPI_MAP/docs/16-asus-wmi0-buffer-interface.md` — DSDT WMI0 buffer contract.
+- `ACPI_MAP/docs/02-acpi-namespace.md` — active runtime namespace addresses, including WMIA.
+- `touchpad/setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md` — CmosPei/CmosSmm CMOS routing, NvramPei and PegaPeim port paths.
+- `touchpad/setup-protocol-provider/nvrampei-pegapeim-apriori-order-2026-12-28.md` — static PEI APRIORI ordering.
+- `touchpad/setup-protocol-provider/fe001024-shared-flag-provenance-2026-12-28.md` and `fe001024-write-search-2026-12-28.md` — bit-2 gate consumers/writers.
+- `touchpad/setup-protocol-provider/447-CmosDxe/pe32/section-data.txt` — raw CmosDxe descriptor table bytes.
+
+No runtime write, port-I/O experiment, or modification of firmware state was performed.

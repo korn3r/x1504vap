@@ -338,3 +338,23 @@ A full pass over all 43 unique objects in `pcd-interface-guid-crossref.jsonl` co
 - Other `+0x4C` candidates in `CrbPei`, `RomLayoutPei`, `AmiTcgPlatformPeiAfterMem`, `BiosGuardRecovery`, `BiosGuardVerifyRomImage`, `BiosGuardPolicyOverride`, and `AsusBiosPeiCrashFree` remain unclassified until their receiver and database instance are proven.
 
 **Sweep result:** no proven PCD_PPI.Set16(LocalToken 6) call and no proven PCD_PPI.SetPtr(LocalToken 5) call was found in the 43-object GUID-hit set. This is a bounded static result, not proof of absence: dynamic token arguments, wrapper-mediated calls, callbacks, direct PCD database writes, and objects without a static GUID occurrence remain open.
+
+
+
+## Receiver-provenance follow-up: PlatformInfoPei +0x4C (2027-01-01)
+
+Object: `PlatformInfoPei`, SHA-256 `e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad`.
+
+A previously unresolved `+0x4C` candidate is now confirmed as a local `PCD_PPI.SetPtr` call:
+
+- Callsite: `0xFFC92544`, indirect call through `[EAX+0x4C]`.
+- Receiver acquisition: `0xFFC9274E` is a wrapper around `0xFFC92765`. The latter reconstructs the PEI Services pointer using `SIDT`, then calls the PEI Services `LocatePpi` method through slot `+0x20`.
+- `LocatePpi` receives GUID pointer `0xFFC928A4`; the cross-reference inventory identifies the `PCD_PPI_GUID` occurrence at `.data+0x0`, corresponding to this object's data base.
+- The wrapper returns the located interface pointer in EAX, which is the receiver used at `0xFFC92544`.
+- Arguments at the setter call: buffer pointer `EBP-0x24` (16-byte structure), size pointer `EBP-0x4` (initialized to `0x10`), and local token `0x17E`.
+
+**Confirmed:** `PlatformInfoPei 0xFFC92544` is `PCD_PPI.SetPtr(LocalToken=0x17E, Size=0x10, Buffer=EBP-0x24)`.
+
+**Not the target:** this is the local-token `PCD_PPI.SetPtr` method, with no TokenSpace GUID argument. It does not directly set DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005`. The local-token mapping for `0x17E` in the active PlatformInfoPei PCD database has not been resolved here.
+
+This also demonstrates why the object-level GUID hit must be linked to the actual LocatePpi argument and returned receiver: the proof is the `0xFFC92765` acquisition chain, not merely the presence of the GUID in `.data`.

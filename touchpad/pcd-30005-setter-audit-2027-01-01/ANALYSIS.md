@@ -696,10 +696,11 @@ These 10 records across eight objects have independently traced PEI Services rec
 - Callsite: RVA `0x4BA3`, `call DWORD PTR [EAX+0x4C]`.
 - RstVmdPeim caches the PEI Services object at global `0x19530`; helper `0x4533` obtains it from `[IDTR.base-4]` when the cache is empty.
 - At `0x4B98–0x4BA3`, the code loads `[PEI Services table+0x60]` into EAX and calls slot `+0x4C` on that returned nested pointer. This is not a direct call through the PEI Services table's own `+0x4C` slot.
-- The same nested pointer is used by adjacent wrappers at method slots `+0x30`, `+0x34`, `+0x38`, `+0x3C`, `+0x40`, and `+0x48`. Its semantic interface identity is not assigned here.
+- The same nested pointer is used by adjacent wrappers at method slots `+0x40`, `+0x44`, `+0x48`, and `+0x4C` (other nearby wrappers use additional slots). The interface identity remains unknown.
+- The `0x4BA3` wrapper pushes six stack arguments and cleans `0x18` bytes. Standard IA32 `PCD_PPI.SetPtr` takes four stack arguments total (`This`, local token, size pointer, buffer), so this call does not match the standard SetPtr ABI.
 - RstVmdPeim's separately installed PPI GUID is `A16473FD-D474-4C89-AEC7-90B83C738609` at RVA `0x1923C`; no evidence ties the `0x4BA3` receiver to the PCD_PPI interface or to that installed callback interface.
 
-Status: **Unknown nested interface method; not a confirmed PCD setter.** Do not turn the absence of a PCD GUID hit into a global negative claim.
+Status: **Unknown nested interface method; ABI does not match standard PCD_PPI.SetPtr.** It is not a confirmed PCD setter. Do not turn the absence of a PCD GUID hit into a global negative claim.
 
 ### Updated accounting
 

@@ -20,7 +20,7 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **Documented:** namespace structure and major subsystem relationships have already been investigated. The first-pass WP1 declaration indexes now exist: [ACPI device inventory](inventories/acpi-devices.md) and [ACPI methods/regions inventory](inventories/acpi-methods-and-regions.md).
 
-**Observed from source-text scan of the firmware DSDT baseline** (`ACPI_DUMP/dsdt.dsl.orig`, Git blob `64dc444e9269b015571ddc1f6d0e8e8e96f6162a`): 401 `Device()` declaration occurrences (303 distinct local NameSegs), 3,223 `Method()` declarations (683 textual signatures), 432 `OperationRegion()` declarations (118 region NameSegs), and 470 `Field()` blocks. These are source declaration counts, not unique runtime namespace objects or invocation counts.
+**Observed from source-text scan of the firmware DSDT baseline** (`ACPI_DUMP/dsdt.dsl.orig`, Git blob `64dc444e9269b015571ddc1f6d0e8e8e96f6162a`): 401 `Device()` declaration occurrences (303 distinct arguments: 301 simple NameSegs and two absolute-style paths), 3,223 `Method()` declarations (683 textual signatures), 432 `OperationRegion()` declarations (118 distinct first-argument strings: 101 local NameSegs and 17 qualified paths), and 470 `Field()` blocks. These are source declaration counts, not unique runtime namespace objects or invocation counts.
 
 **SSDT source caveat:** the 13-table runtime inventory is mapped by OEM Table ID because local `ssdtN.dsl` filenames do not match runtime numbering. The `xh_adlLP` binary (`ssdt13.dat`, 3,573 bytes) is present, but its local ASL file `ssdt13.dsl` is empty. The first-pass inventory records this as missing source, not as zero declarations.
 

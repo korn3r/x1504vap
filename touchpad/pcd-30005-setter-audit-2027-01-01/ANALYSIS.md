@@ -631,3 +631,15 @@ The remaining 1 call per SiInitPreMemFsp copy (backup `0xFF7FA8DC`, primary `0xF
 - **Confirmed:** 60 SiInitPreMemFsp calls dispatch through the copied C56C private interface slot `+0x4C`, whose target is the four-byte address builder `0xFF7F473C` in the backup image.
 - **Confirmed:** the other two SiInitPreMemFsp calls use the SIDT-derived PEI Services receiver.
 - **Unknown:** whether any of the remaining 121 inventory records is a PCD_PPI.SetPtr targeting FSP-M LocalToken 5; no such target has been confirmed.
+
+
+### Cross-reference partition of the remaining 121 calls
+
+Joining the 183-call inventory to `pcd-interface-guid-crossref.jsonl` by object SHA-256 gives:
+
+- 84 distinct call-bearing objects in the all-calls inventory.
+- 40 of those objects contain at least one PCD_PPI or EFI_PEI_PCD_PPI GUID occurrence somewhere in their data sections; these account for 136 call records.
+- 44 objects have no such GUID occurrence in the cross-reference record; these account for 47 call records.
+- After excluding the two SiInitPreMemFsp copies (62 records, both GUID-positive because of unrelated PCD GUID data), the remaining 121 calls partition into 74 records across 38 GUID-positive objects and 47 records across 44 objects without a PCD GUID hit.
+
+This is only a triage partition. A GUID hit anywhere in an object does not establish that its +0x4C receiver is a PCD_PPI, and no GUID hit does not exclude a PPI pointer supplied through a parameter or another interface. The next pass should reuse existing receiver/ABI closures for the 38 GUID-positive objects and focus new receiver provenance on the 44 no-hit objects.

@@ -1426,3 +1426,28 @@ This supersedes the earlier wording in this document that called the +0x2C value
 Implication for the 5CB9 proxy: its underlying pointer at PD_S+0x68C is a field in the FSP-S configuration object supplied to FspSiliconInit, or in the default FSP-S configuration region. It is not proven to be an EFI_PEI_PCD_PPI. The earlier conditional ABI warning remains: only if the object at PD_S+0x68C were a standard PI PCD interface would the This-argument mismatch apply.
 
 Primary firmware evidence: FSP-S TE SHA-256 b6f6b1ae247666d0d3b778e8974e1541fae3e3143daee18a1f624dd8a42da6e4; FspInit PE32 disassembly .text+0x7C9–0x807. Full frame reconstruction: ../fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.
+
+## Follow-up: ABI-aware PCD SetPtr caller audit (2027-01-01)
+
+The repository audit output is stored under `touchpad/pcd-30005-setter-audit-2027-01-01/`.
+
+### PI PCD PPI slot confirmation
+
+The PI `EFI_PEI_PCD_PPI` structure begins with `SetSku`, followed by Get8/Get16/Get32/Get64/GetPtr/GetBool/GetSize and Set8/Set16/Set32/Set64/SetPtr. With IA32 4-byte function pointers, `SetPtr` is at vtable offset `+0x30`. Its signature is `(Guid, TokenNumber, SizeOfValue*, Buffer)`. This is distinct from the EDK II `PCD_PPI` interface and its separate Ex-method slots. Reference: PI Specification 1.8A, section 8.2.1.1 and 8.2.1.13; EDK II `MdePkg/Include/Ppi/PiPcd.h`.
+
+### Confirmed PCD PPI SetPtr callers found in the scan
+
+- **PlatformInitPreMem**, TE SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`: helper `0xFFC9996C` locates `EFI_PEI_PCD_PPI_GUID` (`01F34D25-4DE2-23AD-3FF3-36353FF323F1`) using GUID pointer `0xFFC9B0E8`. At `0xFFC99E02`, the call through `[EAX+0x30]` has the SetPtr argument pattern: Buffer `ESI`, SizeOfValue pointer `EBP-4`, token `0x5000001B`, namespace GUID pointer `0xFFC9B0B8`. Bytes at `0xFFC9B0B8` decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A`. Other branches use tokens `0x50000017` and `0x50000019`. These are confirmed PCD SetPtr calls, but they target the 72D1... namespace, not `A1AFF049...`.
+- **PlatformConfigTool**, TE SHA-256 `94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7`: helper `0xFFC91132` calls `0xFFC9114E` with GUID pointer `0xFFC91194`, whose bytes are the `EFI_PEI_PCD_PPI_GUID`. SetPtr callsites `0xFFC90E1E`, `0xFFC90E44`, and `0xFFC90F46` pass namespace GUID pointer `0xFFC91184` and tokens `0x50000017`, `0x50000019`, and `0x5000001A`. The GUID bytes at `0xFFC91184` decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A`. These are confirmed PCD SetPtr calls, not writes to `A1AFF049...:0x30005`.
+- **PlatformInitPostMem**, TE SHA-256 `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`: helper `0xB1CD` locates the PI PCD PPI. The known call at `0xB1E9` uses Get64 (`+0x10`) with namespace GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` and token `0x30006`. A separate SetPtr call at `0xB242` uses namespace pointer `0x13000` and a token supplied dynamically in `ESI`; the callers examined load platform tokens such as `0x50000019`. It does not show a SetPtr to token `0x30005` or to the A1AFF... GUID.
+
+### Candidate scan limitations and negative result
+
+- `pcd-ppi-setptrex-slot-64.jsonl`: 16 rows, 2 object hashes; the two objects are duplicate primary/backup C56C interface implementations. Their eight unique calls are the previously resolved fill callback calls, not PCD SetPtrEx.
+- `pei-pcd-setptr-slot-30.jsonl`: 207 rows across 96 object hashes. This is a raw indirect-call inventory, not 207 confirmed PCD calls. Slot `+0x30` is SetPtr only when the receiver is proven to be an `EFI_PEI_PCD_PPI`; several matches are other interfaces or do not show the four-argument PCD ABI.
+- No call context in the uploaded `+0x30` inventory contains a literal token `0x30005`. The confirmed PCD PPI SetPtr calls above use other token values and/or other token-space GUIDs.
+- This negative result does **not** exclude a dynamic token argument, an indirect wrapper/callback, direct PCD database mutation, or a writer outside the scanned IA32 PEIM objects.
+
+### Current conclusion
+
+**Unknown:** the writer/initializer that makes DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` large enough to pass the FSP-M `Size > 0x10` gate remains unidentified. The current caller audit has not found a confirmed PCD SetPtr operation for that token. Continue by tracing all PCD PPI acquisition wrappers and dynamic argument flows, then inspect direct writes to the PCD database HOB and callback registration paths. Do not treat the Linux driver as a normative reference; Windows remains the behavior reference.

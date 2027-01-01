@@ -11,11 +11,11 @@ import re
 import sys
 from pathlib import Path
 
-CALL_RE = re.compile(r"call\\s+DWORD PTR\\s+\\[[^]]+\\+0x4c\\]", re.I)
-PUSH_RE = re.compile(r"\\bpush\\s+(.+?)\\s*$", re.I)
+CALL_RE = re.compile(r"call\s+DWORD PTR\s+\[[^\]]+\+0x4c\]", re.I)
+PUSH_RE = re.compile(r"\bpush\s+(.+?)\s*$", re.I)
 IMM_RE = re.compile(r"^(?:0x)?([0-9a-f]+)$", re.I)
 MOV_IMM_RE = re.compile(
-    r"\\bmov\\s+(e(?:ax|bx|cx|dx|si|di|bp|sp)),\\s*(0x[0-9a-f]+|[0-9]+)\\b",
+    r"\bmov\s+(e(?:ax|bx|cx|dx|si|di|bp|sp)),\s*(0x[0-9a-f]+|[0-9]+)\b",
     re.I,
 )
 PUSH_REG_RE = re.compile(r"^e(?:ax|bx|cx|dx|si|di|bp|sp)$", re.I)

@@ -68,6 +68,18 @@ The 432 DSDT OperationRegion declarations are distributed as follows:
 | `PCI_Config` | 40 |
 | `SystemCMOS` | 1 |
 
+Across the DSDT and 12 available SSDT sources, the 456 OperationRegion declarations use these address spaces:
+
+| Address space | Combined declarations |
+|---|---:|
+| `SystemMemory` | 392 |
+| `SystemIO` | 17 |
+| `PCI_Config` | 46 |
+| `SystemCMOS` | 1 |
+| **Total** | **456** |
+
+No `EmbeddedControl` OperationRegion declaration was found in the inspected DSDT plus 12 available SSDT sources. This is a bounded source-search result; the missing `xh_adlLP` ASL and other firmware table variants remain outside that negative result.
+
 There are 118 distinct first-argument strings: 101 simple local NameSegs and 17 fully qualified path references. The following is the deduplicated local NameSeg index; fully qualified paths are tracked separately in the source scan:
 
 ```text

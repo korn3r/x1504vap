@@ -3025,3 +3025,43 @@ This is not a GUID pointer base. The service table at `Context+0x14784` is the c
 **Unknown:** runtime NvsBufferPtr, the DWORD stored at NvsBufferPtr+0xF97C, and the address region that it denotes. Do not equate any wrapper-derived address with `0xFE001020–0xFE001027` until the runtime base is known.
 
 See the RAMB/PMIM provenance audit, section 15.
+
+
+
+### Relocation-map producer follow-up: dynamic GUID-HOB path in FV_FSP_M PcdPeim (2027-01-01)
+
+The GUID-candidate inventory prompted a re-review of generic GUID-HOB builders. The highest-priority unresolved path is in the FV_FSP_M `PcdPeim` image:
+
+- TE SHA-256: `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`.
+- Generic CreateHob helper: VA `0xFFB37B76`; it invokes PEI Services slot `+0x34` with HOB type `0x04`.
+- Generic GUID-HOB builder: VA `0xFFB37BAF`; it adds the 24-byte GUID-HOB prefix, copies the supplied GUID to HOB `+0x08`, and returns payload at HOB `+0x18`.
+- Dynamic caller: VA `0xFFB36946`. It supplies GUID pointer `ESI+0x14` and payload length `DWORD [ESI+0x24]` to the builder, then copies data from the same source record into the created HOB payload.
+- Before this, the caller resolves DynamicEx token `0x30005` in token-space GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` through the PCD interface. It derives `ESI = PCD_buffer + DWORD [PCD_buffer+0x14]`. The GUID and record are therefore runtime-buffer-derived, not static literals.
+
+#### Actual PCD database mapping (correction to earlier hypothesis)
+
+The FSP-M PcdPeim Raw database (416 bytes, SHA-256
+`4cce5f368720b3fa6aef3bca48543cbbbb1c433abe0fcb7aff3ce8a8858a3b30`)
+was decoded against the PCD database resolver:
+
+- DynamicEx `A1AFF049...:0x30005` maps to LocalTokenNumber 5.
+- Local-token descriptor is `0x10000174`: PCD_TYPE_STRING, pointer datum, value offset `0x174`.
+- The first SizeTable pair at Raw offset `0x192` is MaxSize=1, CurrentSize=1.
+- The raw STRING_HEAD at `0x174` is zero; the StringTable starts at `0x180`.
+- The code's size gate requires the returned size to be greater than `0x10`. The unmodified Raw default (size 1) cannot pass this gate.
+
+This withdraws the earlier tentative identification of token `0x30005` as `PcdVpdBaseAddress`. The token's symbolic name remains unknown. The separate token `0x30006` maps to a DATA/UINT64 descriptor and is the token used by the existing VPD-base relocation consumer; do not conflate the two tokens.
+
+#### Cross-image evidence and remaining uncertainty
+
+- The FV_MAIN_WRAPPER PcdPeim has a related SKU-delta callback which also queries token `0x30005` and traverses SKU delta records. It applies encoded 24-bit offsets / 8-bit values to the PCD database HOB. This makes a platform/SKU data-buffer interpretation plausible, but does not prove that the FV_FSP_M dynamic record has the same layout or GUID.
+- A literal-token SetPtr candidate scan produced an empty file. This is only a negative result for the scanner's literal-token heuristic; the token may be passed indirectly, changed through another PCD interface, or the database may be modified directly.
+- No runtime value, current size, buffer address, or bytes for token `0x30005` have been captured.
+- The target relocation GUID has not yet been matched to the dynamic record. The builder is a real GUID-HOB producer mechanism, but this specific caller is **not yet confirmed** as the producer of `C1AB12F7-74AA-408D-A2F4-C6CEFD179871`.
+
+**Next checks:**
+1. Trace every initializer/writer of DynamicEx `A1AFF049...:0x30005`, including indirect SetPtr calls, callbacks, and direct PCD database updates.
+2. Recover the runtime buffer and decode the record at `buffer + DWORD[buffer+0x14]`; test whether its GUID equals the relocation-map GUID.
+3. If it does, trace the copied payload and reconcile its fields against the consumers' HOB offsets: source base `+0x18`, destination base `+0x1C`, and range size `+0x24`. If it does not, classify this as an unrelated dynamic GUID-HOB producer and continue through the remaining PEI modules.
+4. Keep runtime execution and CreateHob success unclaimed until observed.
+

@@ -28,7 +28,19 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **Boundary:** an AML Device declaration, _HID, or _CRS does not alone prove that the device is present, enabled, enumerated, or bound in a particular boot.
 
-### 2.2 Representative ACPI objects already mapped
+### 2.2 Windows PnP snapshot
+
+**Observed from the user-provided Windows PnP export (2027-01-01):** 172 PnP records, 165 present and 7 not present. There are 59 ACPI-enumerator records and 90 total records with ACPI location paths (89 present). The 90-entry normalized crosswalk is in [windows-pnp-acpi-crosswalk.md](inventories/windows-pnp-acpi-crosswalk.md) and [windows-pnp-acpi-location-crosswalk.jsonl](data/windows-pnp-acpi-location-crosswalk.jsonl).
+
+**Confirmed Windows ACPI endpoints:** five distinct `PNP0C14` instances map to `WMI0`, `UAT2`, `ATKD`, `WFDE`, and `WFTE`. All five bind to Microsoft's generic `WmiAcpi` service via `wmiacpi.inf` version `10.0.19041.1`. This PnP binding does not identify or replace the separate ASUS WMI kernel driver.
+
+**Confirmed installed ASUS interface:** `ACPI\ASUS2018` maps to `\\_SB.ASUP` and uses `oem131.inf` version `3.1.75.0` in this snapshot. The previously inspected 3.1.73.0 INF package is a separate package observation.
+
+**Confirmed Windows touchpad chain:** PCI I2C controller `8086:51E9` (`iaLPSS2_I2C_ADL`) → ACPI `ASUP1301` at `\\_SB.PC00.I2C1.TPD0` (`hidi2c.inf`) → four HID child collections, including the `COL02` touchpad collection. This is separate from the ATKD WMI management endpoint.
+
+**Boundary:** this is one Windows runtime enumeration, not a census of every firmware interface. Non-enumerated, disabled, conditional, optional, and alternative-SKU declarations remain in scope. Windows is the normative runtime reference; Linux observations are secondary and must not define expected behavior.
+
+### 2.3 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |
 |---|---|---|

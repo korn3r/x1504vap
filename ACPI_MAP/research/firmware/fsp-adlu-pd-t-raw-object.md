@@ -126,3 +126,18 @@ A follow-up against the primary FSP-T TE disassembly (SHA-256 `ff44cddc7b3a64f76
 **Still unknown:** the exact stack-slot alias from each extraction output to the region-base argument read at `0xFFC835B0` has not yet been exhaustively proved; the actual first DWORD values at `0xFE036000` and `0xFE034000`, their writer/provider, and the indirect slot targets are unknown. Do not yet label either address as a PCI configuration base or assign a semantic name to the pointed-to interface.
 
 Detailed call flow and evidence boundaries: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.
+
+
+## 8. Correction to the runtime-interface interpretation
+
+The PD_T consumer cross-reference above is valid for the extraction and dispatch calls, but a subsequent stack-argument audit corrected the interpretation of the indirect call at `0xFFC835D5`.
+
+- `0xFFC835D5` does not dereference `PD_T+0x88` / `PD_T+0xAC` or an FE03xxxx region to obtain a vtable.
+- The receiver comes from `0xFFC81CF0`'s return value, the static descriptor pointer `0xFFC86750`; its first DWORD points to the static method table `0xFFC86758`.
+- Slot `+0x38` resolves to `0xFFC8620E`.
+- The FE03xxxx arrays are passed as data values to PCI configuration writes via `0xFFC82086` / `0xFFC86668` in the relevant path.
+- The PD_T fields at +0x88 and +0xAC are read and their low bytes feed index selection; the semantic role of their upper bits remains unknown.
+
+Accordingly, do not describe `0xFE036000` or `0xFE034000` as addresses containing an external interface pointer. The previous section's statement that `0xFFC8357B` reads a first DWORD from a PD_T-selected region as a vtable is superseded.
+
+Detailed correction and call/stack evidence: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

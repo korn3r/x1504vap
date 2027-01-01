@@ -842,7 +842,7 @@ In all reviewed copies, the same SKU parser is present at RVA `0x286` (or its re
 3. If returned size is `<= 0x10`, branches to the function exit path at `0x3BF`; the buffer parser is skipped.
 4. If size is (>0x10), calls helper `0x7ED` with the same GUID/token to obtain a pointer. It reads a relative offset from `[buffer+0x14]`, forms a pointer to a structure, reads a length at `[structure+0x24]`, and passes the structure beginning at `structure+0x14` to helper `0x1557`. It then invokes helper `0x164F` with the resulting pointer and length.
 5. The remaining code scans records, compares the input selector and two DWORD key fields, and copies a selected byte value into a destination indexed by a 24-bit offset.
-6. At `0x3BF`, the parser calls helper `0x995` with arguments `0x1740`, token `0x00030004`, and value `0x286`. This is a separate token write; it is not a write to token `0x30005`.
+6. At `0x3BF`, the callback calls helper `0x995` with callback address `0x286`, token `0x00030004`, and GUID pointer `0x1740`. This is callback cancellation, not a PCD value write.
 
 The GUID pointer at `0x1740` is the MdeModulePkg token-space GUID in the reviewed PcdPeim image. Helper `0x995` delegates to `0xE2D`, which resolves the supplied token and invokes the PCD PPI setter path. This establishes that the parser writes token `0x30004` after processing, but does not establish a write to `0x30005`.
 
@@ -3082,3 +3082,13 @@ The callsite immediates previously described as byte sizes are DWORD counts: `0x
 
 Detailed initializer mapping, callee disassembly, and per-call argument decoding are recorded in:
 `touchpad/siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md`.
+
+### Callback ABI correction (2027-01-01)
+
+The earlier description of helper `0x995` as a PCD setter was incorrect. The PCD_PPI method table and helper implementation establish:
+- `0x972`: `CallbackOnSet` registration wrapper (flag `1`).
+- `0x995`: `CancelCallback` cancellation wrapper (flag `0`).
+- Common helper `0xE2D` updates the per-token callback list; it does not write the token's PCD value.
+- The call at `0x58F–0x5A3` registers callback `0x286` on token `0x30004`; the call at `0x3BF–0x3D3` removes that registration after the callback processes token `0x30005`.
+
+Do not count the `0x30004` cancellation as a token setter or as evidence that `0x30005` is written.

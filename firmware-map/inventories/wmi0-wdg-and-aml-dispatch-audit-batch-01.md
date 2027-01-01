@@ -171,3 +171,28 @@ These are static call paths. Whether the firmware's ISMI implementation is reach
 5. Cross-reference the WMI0 SMI commands C6/C7/C8 with firmware SMM dispatchers and Windows driver calls.
 
 No Linux driver behavior is used as the normative reference. Windows remains the sole behavioral reference; the goal remains firmware-wide interface recovery, including optional and variant interfaces.
+
+
+## 7. Local Windows root/WMI schema cross-check (2026-12-27 evidence)
+
+A read-only `Get-CimClass -Namespace root/WMI` inventory is already present in `touchpad/wmi-output.txt` and `touchpad/wmi0-wag-wpd-schema-2026-12-27.md`. This provides an important Windows-side confirmation beyond the static DSDT:
+
+| DSDT _WDG family | Local Windows CIM class | GUID relationship | Reported schema |
+|---|---|---|---|
+| object ID 00 / GUID 39142400... | `MyWMIEventCodeClass` | exact GUID | event-code class |
+| object IDs 01,11,...,71 / GUID family 491424xx... | `MyWMIARGClass1..8` | exact GUIDs | `WAG1..8`, UInt8Array, MAX 256, WmiDataId 1, read/write |
+| object IDs 02,12,...,72 / GUID family 4A1424xx... | `MyWMIPayloadClass1..8` | exact GUIDs | `WPD1..8`, UInt8Array, MAX 4096, WmiDataId 1, read/write |
+| object ID 80 00 / GUID 59142400... | `MyWMIEventClass` | exact GUID | event class |
+| object ID 05 / GUID 69142400... | `MyWMIMethodClass` | exact GUID | method `MyFn1` |
+| object ID 06 / GUID 79142400... | `MyWMIInitClass` | exact GUID | init method block |
+| object ID 07 / GUID 89142400... | `MyWMIWatchDogClass` | exact GUID | watchdog method block |
+
+The local schema metadata and the WMxx ABI crosswalk identify `MyFn1` as WMI method ID 1 on `MyWMIMethodClass`, with a UInt32 `Indx` input in the WM05 input buffer. This is the Windows CIM-facing name/signature for the same WMI0 method block, not a second GUID or a call through `AsusWmiAcpi.sys`.
+
+The local inventory confirms the 16 WAG/WPD classes and their declared array capacities. It did not enumerate class instances, read/write buffer values, or invoke `MyFn1`. The WMI Operational log review found no record naming WMI0 `MyWMIMethodClass`/`MyFn1` in the captured experiment interval. A separate WMI Activity ETW capture contained only session metadata and zero provider events (zero lost events); this is an inconclusive capture, not proof that the methods are unused.
+
+**Updated conclusion:** Windows does expose the WMI0 data/method schema on this installation. The remaining gap is not schema discovery; it is attribution of the Windows process/module that populates WAG/WPD and invokes `MyFn1`, and the actual runtime values/calls. Existing analysis still finds no direct WMI0 caller in the inspected `AsusWmiAcpi.sys`, whose execute GUID belongs to ATKD.
+
+## 8. Correction to earlier uncertainty
+
+The previous statement that the exact WMI class association for WMI0 remained unknown is superseded by the local `root/WMI` class inventory above. The separate `ATK` vs `ATK_0` naming issue applies to the ATKD ASUS driver path, not to the WMI0 class GUID association.

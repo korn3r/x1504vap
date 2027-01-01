@@ -245,3 +245,48 @@ The object-based calls at 0xFFC860D1 and 0xFFC86167 were expanded one layer:
 - The mode-0 branches in 0xFFC8607E/0xFFC86110 build an MMIO address from object fields and do not call the PCI-config writer. The 0xDC write path is reached only through the alternate PCI-config mode.
 
 This narrows the next trace target to the producer of the object passed into 0xFFC8607E/0xFFC86110, specifically its `+0x4C` pointer and the two DWORD encoded base values. It still does not establish that the encoded base is 0x000FD000 (00:1F.5), nor that this operation executes during TempRamInit.
+
+
+## Follow-up: exact access-wrapper semantics and bounded xref result (2027-01-01)
+
+The full primary FSP-T disassembly was re-fetched and inspected (current archive object SHA-256: `c5f23787efc987d4fb6a3de4b278e111536e05e4`; 10,746 lines). This refines the earlier description of the object-based access wrappers.
+
+### Mode selection and address construction
+
+- `0xFFC85E0C` is the byte-write primitive; `0xFFC85DB1` is the byte-read primitive.
+- Both inspect `DWORD [object+0x3C]`:
+  - value 0: direct MMIO path;
+  - value 1: PCI configuration path;
+  - other values: error/invalid result.
+- In mode 0, the effective MMIO address is assembled from the access offset, `BYTE [object+0x40]`, and `DWORD [*(object+0x4C)+8]`. The write primitive writes the byte and reads it back.
+- In mode 1, the byte primitive performs aligned read-modify-write via `0xFFC8620E`; the WORD and DWORD equivalents use `0xFFC8620E` and `0xFFC86110`-based wrappers respectively.
+- `0xFFC8607E` and `0xFFC86110` are generic read/write helpers. In PCI mode they pass the two DWORDs at the object-referenced `+0x4C` structure (`[ptr]`, `[ptr+4]`) as the 64-bit encoded PCI base to `0xFFC85BB2`.
+- The object fields `+0x40`, `+0x42`, `+0x44`, and `+0x48` influence address/width/operation parameters. Their independent semantic labels are not established; in particular, do not call `+0x40` a bus or device number without further evidence.
+
+### Direct caller of the literal 00:1F.1 path
+
+At `0xFFC858E5`, the code calls `0xFFC85BB2` with literal encoded base `0x000F9000` and operation selector `0x13`. The encoded base resolves to BDF 00:1F.1, so this is not the VTF target 00:1F.5. It is a distinct transaction family that also uses the +0xDC offset inside the callee.
+
+### Direct-call xref census
+
+A complete textual xref scan of this primary FSP-T disassembly found:
+
+- `0xFFC85E0C`: only the three calls from its byte read-modify-write wrappers at `0xFFC85EB5`, `0xFFC85ED9`, and `0xFFC85F03`.
+- `0xFFC85DB1`: only the three byte read-modify-write wrapper calls at `0xFFC85EA4`, `0xFFC85EC8`, and `0xFFC85EEC`.
+- `0xFFC85F0D` and `0xFFC85F6F`: calls only from their WORD read-modify-write wrappers at `0xFFC86011`, `0xFFC86037`, `0xFFC8605D`, `0xFFC86024`, `0xFFC8604A`, and `0xFFC86074`.
+- `0xFFC8607E`: calls from accessors/wrappers at `0xFFC85DD5`, `0xFFC85F34`, `0xFFC861CC`, `0xFFC861F3`, and `0xFFC8621A`.
+- `0xFFC86110`: calls only from wrappers `0xFFC861DB`, `0xFFC86202`, and `0xFFC8622C`.
+- `0xFFC8620E`: calls from byte/word write paths at `0xFFC85E49` and `0xFFC85FAF`.
+- `0xFFC85BB2`: three direct callers: `0xFFC858E5`, `0xFFC860D1`, and `0xFFC86167`.
+
+No direct callsite to the generic accessors from outside this internal helper/wrapper family was identified in the primary disassembly. This is a bounded direct-call result only: indirect calls/function tables or callers in another image are not excluded.
+
+### Updated evidence status
+
+**Confirmed (static):** the object-based PCI access path is mode-gated by `[object+0x3C]==1`; its PCI base is read indirectly through `[object+0x4C]`; the generic writer uses that base plus `0xDC`. The literal direct caller uses BDF 00:1F.1, not the target BDF.
+
+**Observed (static xref census):** no direct external caller of the generic accessors appears in this primary FSP-T disassembly beyond the helper/wrapper family listed above.
+
+**Unknown:** where the object and its `+0x4C` base structure are initialized; whether an indirect caller exists; whether the encoded base can be `0x000FD000`; whether either object-based writer call is reached in this platform's boot; and the semantic meaning of the object fields beyond their demonstrated dataflow.
+
+**Next:** inspect function-pointer tables and indirect dispatch around the FSP-T access abstraction, then trace any object passed into the wrapper family from its caller/initializer. If no indirect dispatch is found, the two object-based writer calls may be dead/unreferenced helper paths in this image; do not assume they execute.

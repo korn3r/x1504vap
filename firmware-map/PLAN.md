@@ -193,3 +193,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [x] Local Windows root/WMI schema cross-check for WMI0: MyWMIMethodClass/MyFn1, MyWMIInitClass, MyWMIWatchDogClass, event classes, and 16 WAG/WPD classes are documented. Remaining: identify the Windows caller and observe actual runtime method/buffer use without invoking unreviewed operations.
 
 - [x] WMI0 RAMB/PMIM provenance checkpoint: inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md. Runtime PMIM value is observed as 0x73EF5000; RAMB D0–D3 writer remains unknown. Next: read-only ACPICA RAMB/PMIM query, broader firmware writer search, PegaPeim gate provenance and NVS ownership.
+
+- [x] Identify the PMIM allocator/writer: PegaBsDxe allocates 9 pages of EfiACPIMemoryNVS, zeroes 0x9000 bytes, reads RAMB from D0–D3 and writes the allocation base to PMIM at RAMW+0x2A. Remaining: identify the producer of RAMB/D0–D3 and verify whether the exact 0x73EF5000 allocation corresponds to the recorded runtime namespace snapshot. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.

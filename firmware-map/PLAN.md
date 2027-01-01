@@ -217,3 +217,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [ ] Obtain/trace the runtime FSPM_UPD NvsBufferPtr supplied to FSP-M and inspect its +0xF97C field. The C56C wrappers derive effective addresses as `*(UINT32 *)(NvsBufferPtr+0xF97C) + caller_offset`; do not assume these alias 0xFE001020 until the base is known.
 
 - [ ] Trace PEI Core FV loading/dispatch and consumers of `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI` (`6E056FF9-C695-4364-9E2C-6126F5CEEAAE`). FspmWrapperPeim only publishes this FV metadata PPI; it is not the FSP-M API caller. Identify the actual FSP-M entry caller and its FSPM_UPD argument before attempting to resolve runtime NvsBufferPtr.
+
+- [ ] Resolve the SEC-side `EFI_PEI_CORE_FV_LOCATION_PPI` descriptor-list producer and runtime `PeiCoreFVLocation` value. Map the fallback field to `EFI_SEC_PEI_HAND_OFF` and determine whether VTF enters the BB1 PEI Core or primary/backup FSP-M PEI Core. Only then trace the selected FSP-M entry's `FSPM_UPD` argument and runtime `NvsBufferPtr`.

@@ -184,3 +184,31 @@ Verified FV_MAIN_WRAPPER database mapping:
 Full instruction-level analysis and the remaining unknowns are documented in `touchpad/fv-main-wrapper-pcd-database-2027-01-01/ANALYSIS.md`, section `DynamicEx 0x30005 — SKU-delta consumer in FV_MAIN_WRAPPER PcdPeim`.
 
 **Updated conclusion:** the target token is not merely an unresolved candidate setter destination; it is a confirmed consumer-side SKU-delta buffer. Its producer remains unknown. The next priority is to trace the producer and the runtime update that raises CurrentSize above the Raw default of `1`. Keep token `0x30006` separate as the known UINT64 VPD-base token.
+
+## Callback trigger path for token 0x30005 (2027-01-01)
+
+The consumer is now connected to its trigger mechanism. `PcdPeim` registers a callback on DynamicEx token `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30004`; the callback routine then reads token `0x30005` as its SKU-delta input buffer and cancels its own registration after processing.
+
+### FV_MAIN_WRAPPER PcdPeim
+
+- PCD_PPI GUID at `.data+0x80` (`0x1780`); PCD_PPI function table starts at `.data+0x90` (`0x1790`).
+- Table entry 28 at `0x17FC` points to `0x972` (`CallbackOnSet`, slot `+0x6C`).
+- Table entry 29 at `0x1800` points to `0x995` (`CancelCallback`, slot `+0x70`).
+- Registration at `0x58F–0x5A3`: callback `0x286`, token `0x30004`, token-space GUID pointer `0x1740` (`A1AFF049-...`), call `0x972`.
+- Cancellation at `0x3BF–0x3D3`: same callback/token/GUID, call `0x995`.
+- Wrappers `0x972` and `0x995` pass flags `1` and `0` respectively to common helper `0xE2D`. That helper resolves the token and adds/removes the callback address in its per-token callback slots; it does not write the token's PCD value.
+
+### Other archived PcdPeim copies
+
+- FV_BB1 and FV_BB1_BACKUP: TE body SHA-256 `45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b`. PCD_PPI table entries 28/29 point to `0xFFFCB122` / `0xFFFCB145`; registration `0xFFFCAD3F–0xFFFCAD53` and cancellation `0xFFFCAB6F–0xFFFCAB83` use callback `0xFFFCaa36`, token `0x30004`, GUID pointer `0xFFFCBEF0`.
+- FV_FSP_M: TE body SHA-256 `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`. PCD_PPI table entries 28/29 point to `0xFFB36FCA` / `0xFFB36FED`; registration `0xFFB36BE7–0xFFB36BF6` and cancellation `0xFFB36A17–0xFFB36A26` use callback `0xFFB368DE`, token `0x30004`, GUID pointer `0xFFB37D98`.
+- FV_FSP_M_BACKUP: TE body SHA-256 `15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d`, same callback logic at relocated addresses.
+
+### Revised evidence status
+
+- **Confirmed:** callback registration on token `0x30004`, callback handler's read of token `0x30005`, direct SKU-delta byte writes, and self-cancellation.
+- **Inferred:** token `0x30004` is the SKU-selection trigger; the callback reads a WORD selector from its callback context. Its FV_MAIN_WRAPPER Raw descriptor is DATA/UINT16, but its symbolic PCD name is unknown.
+- **Unknown:** runtime registration success, callback invocation, producer of the enlarged `0x30005` buffer, and the runtime update that raises CurrentSize above Raw default `1`.
+- **Correction:** helper `0x995` is `CancelCallback`, not a PCD setter. The callback address `0x286` is not written as the value of token `0x30004`.
+
+Next search should trace writers of trigger token `0x30004` and the separate producer/size update for input token `0x30005`. Do not resume treating `0x30004` callback cancellation as a token write.

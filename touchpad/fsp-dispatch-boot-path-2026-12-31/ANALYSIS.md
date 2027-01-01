@@ -4537,3 +4537,79 @@ Reconstruct the exact source-to-consumer structure mapping for ROML record 21:
 4. verify whether 0xFFFCE0BA installs an FV_INFO descriptor for base 0xFF7E2000 and size 0x150000.
 
 Only after this should the FSP-M PEIM dispatch / FspMemoryInit caller be asserted.
+
+
+## FSP-M ROML flag reconciliation across FvBb1Pei and RomLayoutPei (2027-01-01)
+
+This pass resolves the coarse attribute gates for both FSP-M ROML entries. It does **not** yet prove that RomLayoutPei installs FV_INFO for either base, because the exact candidate pointer passed to its validator and the remaining exclusion checks still need reconciliation.
+
+### 1. Source ROML entries
+
+The two records with container GUID 52F1AFB6-78A6-448F-8274-F370549AC5D0 are:
+
+| Record | Base | Length | DWORD1 (+0x14) | DWORD5 (+0x24) |
+|---:|---:|---:|---:|---:|
+| 6 (primary) | 0xFFB30000 | 0x00150000 | 0 | 0x0200 |
+| 21 (backup) | 0xFF7E2000 | 0x00150000 | 0 | 0x0200 |
+
+The ROML source layout and values are documented in `touchpad/romlayout-investigation-2026-12-29/ROML-STRUCTURE.md` and `touchpad/fvbb1pei-roml-scan-2026-12-31/ANALYSIS.md`.
+
+### 2. FvBb1Pei changes only the backup entry's fallback attribute
+
+In FV_BB1 FvBb1Pei (TE SHA-256 b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d), PEIM entry routine 0xFFFCCC33 and End-of-PEI callback 0xFFFCCBAA operate on the normalized ROML HOB records.
+
+Under the entry routine's guarded branch:
+- PcdFspmBaseAddress is set to 0xFF7E2000 (record 21).
+- PcdFspsBaseAddress is set to 0xFF732070.
+- Record 19 at 0xFF942000 receives DWORD5 OR 0x040A (0x0200 -> 0x060A).
+- Record 4 at 0xFFC90000 has DWORD5 AND ~0x0002 (0x660A -> 0x6608).
+- Record 21 does not receive bit 0x0002 from this branch.
+
+If the global bit-0x10 / valid-FV guard is not taken, the fallback branch ORs 0x0080 into records at bases 0xFF6F4000, 0xFF732000, 0xFF7E2000, 0xFF932000 and 0xFF942000. Therefore record 21 becomes 0x0280 in that branch; otherwise it remains 0x0200. Neither value sets bit 0x0002 in the low byte.
+
+The primary FSP-M record 6 at 0xFFB30000 is not one of the hard-coded fallback addresses and remains 0x0200 in this code path.
+
+These are static conditional writes. The global gate and callback execution are not runtime-observed.
+
+### 3. RomLayoutPei's initial ROML-HOB loop does not select either FSP-M record
+
+RomLayoutPei entry routine at 0xFFFCD3FC enters 0xFFFCD A88. Its record loop copies 0x28-byte candidates and applies:
+- require (BYTE DWORD5 & 0x02) != 0;
+- require (BYTE DWORD5 & 0x20) == 0;
+- only then call the candidate validator at 0xFFFCD61C.
+
+For FSP-M record 6, DWORD5 is 0x0200; low byte 0x00, so the required 0x02 bit is clear.
+For record 21, the possible values are 0x0200 or 0x0280; low byte 0x00 or 0x80, so the required 0x02 bit is also clear.
+
+Thus neither FSP-M record is eligible for this **initial entry-loop branch** under either statically identified FvBb1Pei attribute outcome. This is a scoped negative for this branch, not for all RomLayoutPei paths.
+
+### 4. MemoryDiscovered callback has a different, potentially matching attribute class
+
+RomLayoutPei registers callback 0xFFFCD690 for EFI_PEI_MEMORY_DISCOVERED_PPI_GUID (F894643D-C449-42D1-8EA8-85BDD8C65BDE). In the callback's 0x28-byte candidate loop, the relevant branch:
+- bypasses the 0x20-bit allocation branch when low-byte bit 0x20 is clear;
+- enters the alternative path when low-byte bit 0x04 is clear;
+- requires (DWORD5 & 0x083E) == 0;
+- requires (DWORD5 & 0x0200) != 0;
+- checks an additional copied DWORD (candidate +0x14 in the source-layout interpretation);
+- checks an FV signature and two additional exclusion/look-up conditions before the failure/InstallPpi handling.
+
+For both FSP-M records:
+- 0x0200 & 0x083E = 0;
+- 0x0280 & 0x083E = 0;
+- bit 0x0200 is set;
+- source DWORD1 (+0x14) is zero.
+
+Therefore both records match the callback's **coarse attribute predicates**. This does not yet prove they reach the publisher: the exact pointer/layout translation for the local candidate passed to 0xFFFCD61C and the subsequent FV-header/exclusion comparisons have not been fully mapped.
+
+### 5. Timing consequence
+
+The initial ROML-HOB loop and the MemoryDiscovered callback are distinct paths. The latter is explicitly tied to EFI_PEI_MEMORY_DISCOVERED_PPI_GUID. Even if it publishes one or both FSP-M FVs, that would be a post-memory-discovery publication path; it cannot by itself explain how FSP-M PreMem code was made available early enough to perform FspMemoryInit.
+
+The current evidence therefore supports this narrower conclusion:
+- the initial RomLayoutPei HOB loop does not select the two FSP-M entries by its bit-0x02 gate;
+- the MemoryDiscovered callback's coarse attribute class is compatible with both FSP-M entries, but exact publication remains unproven;
+- the actual early FspMemoryInit caller remains unidentified.
+
+### 6. Next target
+
+Do not continue treating ROML FV_INFO publication as the only possible FSP-M bootstrap. Search the PEI call graph for a direct FSP-M API entry using PcdFspmBaseAddress (0xFF7E2000) and resolve the FSP_INFO_HEADER entry offsets / UPD pointer. In parallel, finish the MemoryDiscovered callback's candidate pointer translation and its two exclusion lookups. Keep the primary base 0xFFB30000 and backup base 0xFF7E2000 distinct throughout.

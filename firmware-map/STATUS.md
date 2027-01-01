@@ -243,3 +243,6 @@ Next: complete WMI0 GUID/object-ID/method map, then trace Windows ASUS user-mode
 - Static handlers include SystemMemory buffer processing, EC0 RRAM/WRAM/SMBus operations and ISMI C6/C8 paths. Runtime Windows calls, PMIM allocation, exact caller arguments and SMM consumers remain unknown.
 
 Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF30/MF6B audit; resolve GUID/object ID BA and _WDG flags.
+
+
+**Windows-side schema confirmation:** local `root/WMI` metadata in `touchpad/wmi-output.txt` confirms the WMI0 GUID family: `MyWMIMethodClass` for WM05 GUID 69142400..., `MyWMIInitClass` for WM06, `MyWMIWatchDogClass` for WM07, `MyWMIEventCodeClass` for GUID 39142400..., `MyWMIEventClass` for GUID 59142400..., plus all 16 WAG/WPD classes. `MyFn1` is the CIM-facing WM05 method ID 1 with UInt32 `Indx` input. Schema-only query: no instances or values were accessed and no method invoked. WMI Operational/ETW captures did not attribute a WMI0 call in the experiment interval; ETW capture was inconclusive. The remaining gap is caller/process attribution and runtime buffer/call data, not local schema discovery. See [WMI0 audit addendum](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md#7-local-windows-rootwmi-schema-cross-check-2026-12-27-evidence).

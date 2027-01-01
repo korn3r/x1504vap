@@ -1,0 +1,16 @@
+File appears to be binary: found 1132 non-ASCII characters, disassembling
+Binary file appears to be a valid ACPI table, disassembling
+Input file ACPI_DUMP/ssdt13.dat, Length 0xDF5 (3573) bytes
+ACPI: SSDT 0x0000000000000000 000DF5 (v02 INTEL  xh_adlLP 00000000 INTL 20200717)
+Pass 1 parse of [SSDT]
+Pass 2 parse of [SSDT]
+Parsing Deferred Opcodes (Methods/Buffers/Packages/Regions)
+
+Parsing completed
+Disassembly completed
+ASL Output:    /tmp/xh_adlLP.dsl - 25504 bytes
+
+Intel ACPI Component Architecture
+ASL+ Optimizing Compiler/Disassembler version 20241212
+Copyright (c) 2000 - 2023 Intel Corporation
+

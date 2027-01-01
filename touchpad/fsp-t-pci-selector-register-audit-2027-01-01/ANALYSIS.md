@@ -1075,3 +1075,52 @@ Unknown:
 - Confirmed: the PD_T-derived context is Bank A. The other context is passed a local record by 0xFFC81AA8; its higher-level semantic identity is not yet established.
 - Unknown: exact Alder Lake-P/Raptor Lake-P register names and field semantics for offsets 0x220..0x254; semantic identity of the Bank B local record; whether these static branches execute on the user's boot.
 - Do not label Bank A/Bank B as UART0..UART6 or as two physical UART groups without generation-specific register documentation or runtime evidence.
+
+
+
+## Bank B path upstream traced to the FSP-T ADLUPD_T / PD_T record (2027-01-02)
+
+### Entry and caller chain
+
+- The FSP-T startup sequence at 0xFFC80AC2 calls 0xFFC81AB5, then at 0xFFC80AC9 calls 0xFFC81A46, then resumes at 0xFFC80AD0.
+- 0xFFC81A46 is therefore part of this FSP-T startup path, not an unrelated later DXE/PEI consumer.
+- 0xFFC81A46 calls 0xFFC82D1C at 0xFFC81A5F. It then obtains an index byte from a stack output, calls 0xFFC821CF at 0xFFC81A70 to resolve a per-index PCI base, performs two PCI configuration writes through 0xFFC82086, and finally calls 0xFFC82FFE at 0xFFC81AA8 with a stack-record pointer and index in CL.
+- The direct-call census in this primary TE shows 0xFFC81A46 is called from 0xFFC80AC9; no other direct callsite to 0xFFC81A46 was found in the disassembly.
+
+### 0xFFC82D1C reads ADLUPD_T / PD_T fields
+
+- 0xFFC82D1C calls 0xFFC80E00 to obtain the FSP information/configuration context, then reads the pointer at [returned_pointer+4].
+- It checks the first two DWORDs at that object for ASCII signature ADLUPD_T (DWORDs 0x554C4441 and 0x545F4450).
+- If the signature does not match, it calls 0xFFC8062F and obtains a fallback pointer using [returned+0x24] + [returned+0x1C].
+- When the resulting PD_T pointer is non-NULL, it reads:
+  - PD_T+0xB8, +0xB9, +0xBA, +0xBB;
+  - PD_T+0xBC, +0xBD, +0xBE, +0xBF;
+  - PD_T+0xC0 (byte);
+  - PD_T+0xC4 (DWORD).
+- The routine writes these values into caller-provided stack outputs/record storage and initializes several additional DWORD fields to zero. This is a separate PD_T region from the two previously traced records at +0x60 and +0x90.
+- If the ADLUPD_T/PD_T pointer is NULL, it initializes fallback local data, including DWORD 0xFE036000, mode byte 2, and other zero fields. This is a fallback path, not evidence that the actual runtime PD_T contains these fallback values.
+
+### PCI writes preceding Bank B processing
+
+- 0xFFC81A46 obtains a PCI base through 0xFFC821CF using the selected index byte.
+- It adds 0x10 and 0x14 to the returned 64-bit encoded PCI base and calls 0xFFC82086 for each write.
+- 0xFFC82086 combines the supplied 64-bit encoded PCI address and data and calls low-level PCI config write helper 0xFFC86668.
+- Confirmed static operation: two PCI configuration writes at base+0x10 and base+0x14 occur before the call to 0xFFC82FFE when the PD_T-derived validity byte is nonzero.
+- The exact data-to-register mapping and runtime target BDF still depend on the index and selected address table. The offsets are structurally BAR0/BAR1 positions in a PCI header, but do not label them as active BAR assignments without runtime evidence.
+
+### Relationship to Bank B record
+
+- 0xFFC81A46 calls 0xFFC82D1C immediately before its PCI writes and the 0xFFC82FFE call. Thus the Bank B path is within the same startup routine that directly consumes the ADLUPD_T/PD_T structure.
+- The index passed in CL is sourced from a byte output produced by 0xFFC82D1C (the PD_T+0xC0 field on the valid-PD_T branch).
+- 0xFFC82FFE receives a pointer into 0xFFC81A46's local stack frame; it reads the first byte as the record mode and then uses Bank B table 0xFFC87254 for modes 1/2.
+- The exact byte-for-byte alias between the record pointer passed to 0xFFC82FFE and each field written by 0xFFC82D1C has not yet been completely reconciled across the caller's stack adjustments. Therefore classify the record as PD_T-associated by same-function provenance and index dependency, but do not yet claim every Bank B mode byte comes directly from a specific PD_T offset.
+- The 0xFFC821CF address resolver calls predicate 0xFFC86455. That predicate compares a per-index PCI device ID against generation/mode-dependent expected-ID tables and selects one of several per-index base tables. It can return a base from table at 0xFFC86C5C or fall back through 0xFFC822FD. Exact active table and runtime BDF remain unknown.
+
+### Evidence boundary
+
+- Confirmed: FSP-T startup -> 0xFFC81A46 -> 0xFFC82D1C / 0xFFC821CF / PCI writes / 0xFFC82FFE.
+- Confirmed: 0xFFC82D1C explicitly recognizes ADLUPD_T and reads PD_T offsets +0xB8..+0xC4.
+- Confirmed: Bank B index byte is tied to the +0xC0 output on the valid-PD_T path.
+- Observed statically: two PCI configuration writes at selected base+0x10 and base+0x14 precede Bank B PCR processing.
+- Inferred: Bank B processing is part of PD_T/ADLUPD_T configuration flow, not an independent arbitrary record subsystem.
+- Unknown: exact stack-record field aliasing into 0xFFC82FFE, semantic names for PD_T+0xB8..+0xC4, exact register names for PCR 0x23C..0x254, and runtime branch selection.

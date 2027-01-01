@@ -1316,3 +1316,13 @@ Correction from method-body analysis: table `0x6110` is an adapter layer, not ne
 
 
 **Ofbd callback-chain placement (2026-12-29):** the handler at RVA `0x243C` is loaded as a callback pointer in a loop over the table rooted at RVA `0x8380`. Each non-NULL callback is invoked with `RCX=RBX` and `RDX=&[RBP+0x30]`; the loop advances by `R15) until a NULL entry. This establishes that the BiosGuard dispatcher is part of an OFBD callback sequence. The callback table contents, upstream request producer, and runtime execution remain unknown. [Detailed call-site evidence](setup-protocol-provider/ami-cmos-access-ppi-provider-search-2026-12-27.md#ofbd-callback-chain-placement-2026-12-29).
+
+
+## Firmware relocation-map GUID producer search (2027-01-01)
+
+The producer of GUID-HOB `C1AB12F7-74AA-408D-A2F4-C6CEFD179871` remains unknown. Existing reports establish consumers in RomDataMigration, ResetSystemPei, CpuMpPei, and post-memory TPM/TCG code. The current follow-up separates unrelated HOB producers and adds a reusable whole-extraction GUID scanner:
+
+- [Relocation-map GUID producer search follow-up](relocation-map-guid-producer-followup-2027-01-01/ANALYSIS.md)
+- [Generic EFI GUID HOB candidate scanner](tools/scan-guid-hob-candidates.py)
+
+Run the scanner against the full extracted firmware tree as documented in the follow-up report. A raw GUID/DWORD match is only a candidate; confirm CreateHob argument flow and payload writes before assigning producer status.

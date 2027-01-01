@@ -109,3 +109,20 @@ Do not transfer the PD_M validator's checks at offsets `+0x28` and `+0x30` to PD
 3. Trace any copy or initialization from the raw section to the interface pointer placed in the FC4DD4F2 descriptor.
 4. Find the dynamic image invoked by FV_BB1 Volume Top and determine which code consumes or installs the FC4DD4F2 descriptor.
 5. If a runtime memory capture becomes available, compare the 0xE0-byte object at A9B114C4 context `+0x58` before and after RomDataMigration with this static payload.
+
+
+## 7. FSP-T consumer cross-reference: address fields feed runtime-region processing
+
+A follow-up against the primary FSP-T TE disassembly (SHA-256 `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`) now establishes that the two address-shaped DWORDs are read by FSP-T code, not merely present in the raw payload.
+
+- Helper `0xFFC82DCD` validates the ADLU/PD_T signature and reads DWORD `PD_T+0x88` at `0xFFC82E0A`. For this raw payload the value is `0xFE036000`. The same helper copies the adjacent record fields beginning at `+0x60).
+- Helper `0xFFC82E95` independently validates the tag and reads DWORD `PD_T+0xAC` at `0xFFC82EDC`. For this raw payload the value is `0xFE034000`. It copies the second record fields beginning at `+0x90).
+- Caller `0xFFC81AB5` invokes both extraction helpers and passes their constructed records through `0xFFC832AD` (call sites `0xFFC81B1D` and `0xFFC81B81`).
+- Both static records have mode byte value 2 at their respective offsets `+0x62` and `+0x92). In `0xFFC832AD`, mode 2 takes the branch that invokes `0xFFC8357B` (indirect-call path at `0xFFC83380`).
+- `0xFFC8357B` obtains a region-base candidate from its stack arguments, reads the first DWORD at that address, and calls the loaded interface's slot `+0x38`.
+
+**Confirmed:** FSP-T consumes the two PD_T fields and routes the corresponding mode-2 records into the runtime-region dispatch family.
+
+**Still unknown:** the exact stack-slot alias from each extraction output to the region-base argument read at `0xFFC835B0` has not yet been exhaustively proved; the actual first DWORD values at `0xFE036000` and `0xFE034000`, their writer/provider, and the indirect slot targets are unknown. Do not yet label either address as a PCI configuration base or assign a semantic name to the pointed-to interface.
+
+Detailed call flow and evidence boundaries: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

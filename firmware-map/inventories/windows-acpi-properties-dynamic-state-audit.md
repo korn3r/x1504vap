@@ -49,7 +49,7 @@ Given these source initializers, and assuming no external modification before me
 
 The checked-in DSDT therefore statically explains a present TPM 2.0 ACPI identity without requiring a DSDT AML write to these selector globals. It does **not** by itself explain why a separately extracted raw firmware-FV DSDT was previously reported with different initializers. The provenance and identity of those two DSDT artifacts must remain distinct; do not assume one is a runtime-mutated copy of the other.
 
-**Evidence classification:** source-confirmed initializers and method branch logic; inferred method return values under those initializers; unknown whether these values are changed before Windows evaluates the objects by non-AML firmware/software, or whether the raw firmware-FV DSDT differs because of extraction/build provenance.
+**Evidence classification:** source-confirmed initializers and method branch logic; inferred method return values under those initializers. The raw FV and active Linux DSDT are confirmed distinct binaries (68 byte differences), and the active boot had no DSDT override loaded. The current evidence therefore places the active-table changes before Linux consumed the table. The exact firmware writer and policy remain unknown; see [the pre-OS patch provenance audit](dsdt-preos-patch-provenance-audit.md).
  
 ## Scope and method
 

@@ -542,3 +542,71 @@ Thus the C56C direct write to the neighboring shared-state byte is confirmed at 
 - The initializer/owner of bit 2 at `0xFE001024`.
 
 The earlier claim that the generic C56C memory-write8 method was at interface slot +0x24 is superseded. No writer of bit 2 at +0x24 has been identified.
+
+
+## 15. C56C effective-address base: context provenance narrowed to FSPM_ARCH_UPD.NvsBufferPtr (2027-01-01)
+
+A cross-check against the existing FSP-M UPD provenance audit narrows the identity of the context passed to the C56C memory-access wrappers.
+
+### 15.1 Context argument provenance
+
+The chain already established in the FSP-M UPD audit is:
+
+`FSPM_UPD` / firmware `ADLU/PD_M` region
+→ FspInitPreMem copies the configuration region
+→ private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`
+→ interface `+0x04`
+→ SiInitPreMemFsp loads this value into EBP at VA `0xFFB56943`.
+
+The copied PD_M field at `+0x24` is `FSPM_ARCH_UPD.NvsBufferPtr`, not an unconditional MRC-context pointer. The raw default ADLUPD_M has zero at this field. The incoming FSPM_UPD can supply a runtime value; whether it is non-NULL on this machine/boot is not established by the static firmware image.
+
+This supersedes earlier shorthand that called the value at private-PPI `+0x04` an unconditional MRC context pointer. The more precise current description is **the FSPM_ARCH_UPD NvsBufferPtr value, used as the context/base object by this optional SiInitPreMemFsp path**.
+
+### 15.2 C56C memory-access table and effective address
+
+The C56C counted-record initializer copies its function table into the context at `+0x14784`. The corrected copied-interface slots are:
+- `+0x18`: read8
+- `+0x1C`: read16
+- `+0x20`: read32
+- `+0x24`: read64
+- `+0x28`: write8
+- `+0x2C`: write16
+- `+0x30`: write32
+
+The generic wrappers at `0xFFB83EC4/0xFFB83EE4` and `0xFFB8579D/0xFFB857CD/0xFFB857F6` load DWORD `[Context+0xF97C]`, add the caller-supplied offset, and pass the resulting effective address to the corresponding C56C callback. The callback implementations dereference the supplied pointer for the selected access width.
+
+Therefore `Context+0xF97C` is an **address-base field in the NvsBufferPtr context object**, not a GUID-table base and not the C56C interface pointer itself. The effective address is:
+
+`EA = *(UINT32 *)(NvsBufferPtr + 0xF97C) + caller_offset`
+
+This is the value passed to the C56C memory read/write callback. The address space/region represented by that base remains unidentified.
+
+### 15.3 What remains unresolved
+
+- No direct store to `[Context+0xF97C]` was identified in the SiInitPreMemFsp disassembly. It is consumed as an input field.
+- The raw firmware default `NvsBufferPtr=0`; actual runtime NvsBufferPtr and the contents at its offset `+0xF97C` depend on the caller-supplied FSPM_UPD / pre-FSP initialization and are unknown.
+- The generic wrapper offsets include small and large structure-relative values; without the runtime base, they cannot be translated into absolute physical addresses.
+- No evidence currently shows that `EA` from these wrappers aliases `0xFE001020–0xFE001027`. The direct literal access at `0xFFB5A6B9–0xFFB5A6E2` remains a separate path targeting `0xFE001022`.
+- Do not infer the base value from the adjacent `Context+0xF978` field or from the numeric form of a caller offset.
+
+### 15.4 Evidence classification
+
+**Confirmed**
+- Private-PPI `+0x04` is sourced from PD_M `+0x24`.
+- PD_M `+0x24` is `FSPM_ARCH_UPD.NvsBufferPtr`.
+- The C56C table is copied to context `+0x14784`; its read/write callbacks operate on the pointer argument.
+- Wrappers compute `[Context+0xF97C] + caller_offset` before invoking the C56C callbacks.
+
+**Observed**
+- The firmware-stored default `NvsBufferPtr` is zero.
+- SiInitPreMemFsp's optional path tests the context pointer and validates a signature-like field before using it.
+
+**Unknown**
+- Runtime NvsBufferPtr on the target boot.
+- Runtime value and provenance of `[NvsBufferPtr+0xF97C]`.
+- The physical/architectural address region behind that base.
+- Whether any wrapper-derived effective address aliases the `0xFE001020` shared-state bytes.
+
+### 15.5 Next bounded target
+
+Trace the bootloader/FSP caller's runtime FSPM_UPD and NVS-buffer setup, specifically the value supplied as `NvsBufferPtr` and the DWORD at buffer offset `0xF97C`. Until those values are known, keep the C56C-derived absolute-address range unresolved.

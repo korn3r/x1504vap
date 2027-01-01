@@ -1220,3 +1220,68 @@ The routine zeroes DWORDs at R+8, R+0xC, R+0x10, R+0x14, and R+0x18. The first t
 
 - **Confirmed:** exact shared output/record base R; all eight record byte sources; index PD_T+0xC0 passed separately; PD_T+0xC4 stored at R-4 and used as first PCI write data; zeroed DWORD fields.
 - **Unknown:** semantic names and intended meanings of PD_T+0xB8..+0xC0 and +0xC4; runtime values/mode; selected BDF and whether the path executes on a given boot.
+
+
+
+## Cross-image proof of the runtime PD_T pointer and default dispatch gates (2027-01-02)
+
+### The PD_T pointer used by FSP-T is the original TempRamInit UPD argument
+
+Primary FSP-T TE source SHA-256: `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`.
+
+- FSP-T `0xFFC80E00` is exactly `movd eax,xmm6; ret`.
+- During TempRamInit, `0xFFC804E6–0xFFC80515` saves the original ESP into XMM6 (split into 16-bit lanes).
+- The PD_T consumers `0xFFC82D1C`, `0xFFC82DCD`, and `0xFFC82E95` call `0xFFC80E00`, then load `[EAX+4]`, and validate the eight-byte `ADLUPD_T` signature at that pointer.
+- Therefore these FSP-T routines inspect the original TempRamInit stack argument at saved-ESP+4, not an independently discovered arbitrary pointer.
+
+The VTF side independently establishes the same pointer:
+- VTF `0xFFFFB1B8` is `movd eax,xmm6; ret`.
+- VTF routine `0xFFFFBA1C` calls `0xFFFFB1B8`, loads `EAX=[EAX+4]`, validates the `ADLUPD_T` signature, and stores that exact pointer at `[ESI+0x14]` in the constructed PPI-compatible descriptor.
+- The VTF caller at `0xFFFFBC56` invokes `0xFFFFBA1C`; the existing descriptor analysis identifies this entry as the `FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9` interface slot.
+- This is a direct cross-image data-flow match: the FC4DD4F2 interface pointer published by VTF is the same TempRamInit UPD argument that FSP-T later reads through saved ESP.
+
+### Three statically embedded UPD candidates
+
+VTF object `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/sections/03_.data.bin` (Git blob SHA `fa75c3e0e8dbc35000710841077a913fba651b43`) has .data VA `0xFFFFE118`. Its three 0xE0-byte ADLUPD_T blocks begin at:
+- `0xFFFFE248` (data offset `0x130`, primary candidate);
+- `0xFFFFE328` (data offset `0x210`, backup candidate);
+- `0xFFFFE408` (data offset `0x2F0`, third candidate).
+
+All three begin with `ADLUPD_T`. Each differs from `FW_DUMP/raw/FSP/PD_T-primary.bin` at only 15 of 224 byte offsets. The differing offsets are:
+- primary: `0x41, 0x42, 0x43, 0x45, 0x46, 0x4A, 0x4B, 0x4F, 0x8C, 0x8D, 0xB2, 0xB4, 0xB5, 0xB6, 0xB7`;
+- backup/third: same offsets, with the expected primary/backup code-region address differences at `0x42` and `0x4A`.
+
+For all three VTF UPDs:
+- `+0x60 = 0`, `+0x90 = 0`;
+- `+0x62 = 2`, `+0x92 = 2`;
+- `+0xBC = 0`, `+0xC0 = 0`, and `+0xC4 = 0`.
+These values also match the corresponding offsets in the 224-byte raw PD_T template. This is static image data, not a runtime memory capture.
+
+### Dispatch gates: mode bytes 2 are present but not reached in the static defaults
+
+Bank A:
+- `0xFFC82DCD` copies `PD_T+0x60` to the caller's gate/index output, `PD_T+0x61` to a separate byte, and `PD_T+0x62` to the record mode field.
+- Caller `0xFFC81AB5` invokes `0xFFC832AD` only when the copied `PD_T+0x60` byte equals 1. If so, it passes `PD_T+0x61` in CL; the record mode comes from `PD_T+0x62`.
+- The second extractor `0xFFC82E95` performs the analogous operation for `PD_T+0x90`, `+0x91`, and `+0x92`; caller invokes `0xFFC832AD` only when `PD_T+0x90 == 1`.
+- All three static VTF UPDs have gate bytes `+0x60=0` and `+0x90=0`. Thus neither Bank A call to `0xFFC832AD` is taken for the unmodified static UPD blocks, despite the mode bytes at `+0x62/+0x92` being 2. Do not describe the mode-2 PCR paths as active for the static defaults.
+
+Bank B:
+- `0xFFC82D1C` copies `PD_T+0xBC` to record byte R+0, then tests it. If zero, it returns immediately before copying `PD_T+0xC0` to the index output or `PD_T+0xC4` to the PCI-write data output.
+- All three static VTF UPDs have `PD_T+0xBC=0`. Therefore the helper writes Bank B mode 0 and does not populate the separate index/data outputs from `+0xC0/+0xC4`.
+- Caller `0xFFC81A46` nevertheless reads the index output into CL and the +0xC4 output local into the first PCI config write data without an explicit initialization of those local slots in its visible prologue. Their values on this early-return path are therefore **unknown**, not zero merely because the source UPD fields are zero.
+- If CL is in range (less than 7), Bank B mode 0 takes generic descriptor path `0xFFC831AA -> 0xFFC81D5A`; if CL is out of range, it exits. Mode 0 does not select the Bank B per-index PCR offset table at `0x23C..0x254`.
+
+### Evidence assessment and correction
+
+**Confirmed (static cross-image):**
+- VTF publishes the same pointer that FSP-T reads as its original TempRamInit UPD argument.
+- The three embedded VTF UPD blocks and the raw PD_T template are near-identical 0xE0-byte ADLUPD_T objects.
+- All three embedded UPD blocks have zero Bank A gate bytes and zero Bank B mode byte at the listed offsets.
+- Bank A mode bytes equal 2 but are guarded by separate zero gate bytes; Bank B early-returns after copying zero mode and does not populate its index/data outputs.
+
+**Unknown:**
+- Whether VTF or another pre-entry component modifies any of these UPD bytes at runtime before the TempRamInit call.
+- The values of the caller's uninitialized Bank B index/data locals on the early-return path.
+- Whether the static default branches observed here match the user's actual boot.
+
+This supersedes any earlier implication that Bank A mode-2 paths necessarily execute merely because `PD_T+0x62/+0x92=2`, or that Bank B index/data are necessarily `PD_T+0xC0/+0xC4` values when `PD_T+0xBC=0`.

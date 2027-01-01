@@ -200,3 +200,95 @@ The `0xFFFFE0D8` and `0xFFFFE0EC` locations are short relative-jump trampolines,
 **Bounded negative evidence:** no direct UPD store is present in the reset-vector instructions or inspected executed VTF preamble/selector path. This is stronger than the prior assessment because the reset-vector entry is now known. It is still not a universal proof against a dynamically addressed aliasing write in some other executed helper; such a writer must be identified from actual control flow and data provenance, not inferred from absence of address literals.
 
 **Remaining unknown:** the actual runtime bytes at the instant of the FSP-T TempRamInit jump. Static analysis establishes no writer in the examined reset-to-selector path, but no live pre-call memory snapshot has been captured.
+
+
+## 2027-01-02: executable-section write/reference audit of VTF .data
+
+### Scope and method
+
+Source: `FW_DUMP/fvbb1-full-disasm/volume-top-full.asm`, listing SHA-1 `13e95cd8fc71ce6083b17810e4bd4ddbfe8a8bdb`. Section boundaries are taken from `ACPI_MAP/research/firmware/fvbb1-volume-top-te-analysis.md`, not from objdump's misleading generic `.data` label:
+
+| Section | VA range | Size | Classification |
+|---|---|---:|---|
+| `.text` | `0xFFFFAED8–0xFFFFE0D7` | `0x3200` | executable |
+| `_TEXT_PR` | `0xFFFFE0D8–0xFFFFE0F7` | `0x20` | executable trampolines |
+| `.rodata` | `0xFFFFE0F8–0xFFFFE117` | `0x20` | data |
+| `.data` | `0xFFFFE118–0xFFFFEFF7` | `0xEE0` | data |
+
+The linear listing contains apparent instructions in data sections and elision markers. This audit restricted instruction/xref review to the executable section address ranges and used the section map to classify targets.
+
+### Direct absolute references into .data
+
+The only explicit absolute store instruction found in the executable ranges with a destination inside `0xFFFFE118–0xFFFFEFF7` is:
+
+```
+FFFFDA48  A0 44 E2 FF FF       mov al,[0xFFFFE244]
+...
+FFFFDA7C  88 1D 44 E2 FF FF    mov [0xFFFFE244],bl
+```
+
+The same routine initializes/updates a one-byte cache at `0xFFFFE244`. It is located immediately before, not inside, the primary UPD block at `0xFFFFE248`. The three UPD blocks begin at `0xFFFFE248`, `0xFFFFE328`, and `0xFFFFE408`; the store target does not overlap any of them.
+
+The local routine chain is:
+
+```
+0xFFFFD9AD -> 0xFFFFDA86 -> 0xFFFFDA48
+0xFFFFDA48 -> 0xFFFFDA39 -> 0xFFFFDA95 -> 0xFFFFE01F
+```
+
+`DA48` reads the cached byte; when it is `0xFF`, it performs a configuration-access helper operation using encoded address argument `0x000F8002`, classifies the returned value using mask `0xFFE0` and constants `0x5180`, `0x7A00`, `0x7A80`, then stores classification value `4` or `5` at `0xFFFFE244`. The exact chipset meaning of these IDs is not assigned here. The only proven destination is the cache byte, not an UPD field.
+
+### Generic copy/fill primitives and call-site triage
+
+The image contains:
+- `0xFFFFB128`: overlap-safe copy primitive using ESI source, EDI destination, EDX length; performs `rep movsl/movsb`.
+- `0xFFFFB168`: zero-fill primitive using EDI destination and ECX length; performs `rep stosd/stosb`.
+
+The copy primitive's observed direct callsites are `0xFFFFBAB5`, `0xFFFFBBB9`, `0xFFFFBCEC`, `0xFFFFBD12`, `0xFFFFBD3E`, `0xFFFFC47A`, `0xFFFFDD71`, and `0xFFFFDDBD`.
+
+Call-site argument/provenance checks:
+
+| Callsite | Destination | Source | Length | Interpretation |
+|---|---|---|---:|---|
+| `0xFFFFBAB5` | caller-computed PPI-list pointer (CAR/runtime memory) | `0xFFFFE118` | `0x24` | copies 3-entry descriptor template out of .data; not UPD |
+| `0xFFFFBBB9` | stack buffer at `ESP+0x48` | `0xFFFFE1F8` | `0x08` | copies a small static template to stack |
+| `0xFFFFBCEC` | dynamic descriptor-list pointer from context | `0xFFFFE200` | `0x24` | copies static descriptor template to runtime list |
+| `0xFFFFBD12` | dynamic descriptor-list entry at `EDI+0x24` | source list entry in ESI | `0x0C` | list compaction/entry copy |
+| `0xFFFFBD3E` | computed dynamic descriptor-list slot | source list entry in ESI | `0x0C` | list compaction/entry copy |
+| `0xFFFFC47A` | caller-supplied ECX | caller-supplied EDX | stack length | generic copy wrapper; caller determines both pointers |
+| `0xFFFFDD71` | caller-provided object in ESI | static template `0xFFFFEEB0` | `0x34` | initializes object outside UPD |
+| `0xFFFFDDBD` | caller-provided object in ESI | static template `0xFFFFEEB0` | `0x60` | initializes object outside UPD |
+
+The fill primitive at `0xFFFFB168` has no direct CALL instruction targeting its entry in the uploaded listing. This does not exclude an indirect call or an omitted/elided callsite.
+
+The `BA1C` descriptor-list update (reached through `BC40`/the post-TempRamInit handler path) copies the static descriptor template at `0xFFFFE118` to a runtime PPI-list pointer, then writes fields through that runtime pointer. It does not copy data into the three UPD blocks. The `BB74`/dynamic-list path and the `DD58/DD96` object-initialization paths likewise use stack or caller-provided destination pointers; no reviewed destination resolves to `0xFFFFE248`, `0xFFFFE328`, or `0xFFFFE408`.
+
+### Control-flow relevance to the pre-TempRamInit window
+
+The statically traced reset-to-TempRamInit route is:
+
+- reset vector -> `0xFFFFAED8`;
+- protected-mode transition -> `0xFFFFAF40`;
+- POST/PIC trampolines -> `0xFFFFAF4A`;
+- FSP-T FV/header selection -> `0xFFFFB011` indirect jump to TempRamInit.
+
+That pre-entry route contains no CALL to the `DA48` cache routine or the generic copy/fill helpers above. The `BA1C`/descriptor-list processing belongs to the continuation after TempRamInit returns (VTF continuation at `0xFFFFB013` onward). Thus the observed .data write at `0xFFFFE244` and the generic copy operations do not provide a writer for the selected UPD in the statically traced pre-entry path.
+
+### Evidence assessment
+
+**Confirmed:**
+- The executable-section scan found one direct absolute store into the VTF `.data` range: byte store to `0xFFFFE244`.
+- `0xFFFFE244` is a one-byte cache immediately preceding the primary UPD at `0xFFFFE248); it is not part of any of the three 0xE0-byte UPD blocks.
+- The VTF reset-to-TempRamInit path does not call the cache or copy helpers.
+- The reviewed copy-helper callsites copy descriptor templates/list entries or initialize caller/stack objects; no destination was resolved to an UPD block.
+
+**Bounded negative evidence:**
+- No direct absolute store into any of the three UPD ranges was found in the executable-section listing.
+- No reviewed pre-TempRamInit call path reaches the generic copy/fill helpers.
+- This is not a proof against all indirect writes: caller-supplied pointers at generic helper callsites, omitted bytes in the linear listing, or code outside the traced path require independent control-flow/provenance evidence.
+
+**Unknown:**
+- Runtime values of the UPD bytes at the instant of TempRamInit entry.
+- Whether an untraced external/exception path can run before the FSP-T jump and supply an alias into a UPD block.
+- Semantic name of the `0xFFFFE244` cache byte and exact meaning of its 4/5 values.
+

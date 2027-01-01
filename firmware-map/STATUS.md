@@ -261,3 +261,8 @@ Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF
 ### 2.13 PegaBsDxe PMIM allocation and writer identified
 
 **Confirmed from static PE32+ disassembly:** FV_MAIN_WRAPPER module PegaBsDxe (SHA-256 `8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e`) calls Boot Services AllocatePages with AllocateAnyPages, `EfiACPIMemoryNVS` (type 10), and 9 pages (0x9000), zeroes the allocation, then writes its address to PMIM at RAMW+0x2A. Its helper reads RAMB from selectors D0–D3 through ports 0x72/0x73 and caches the 32-bit value. This accounts for the firmware-side PMIM writer and is consistent with the observed runtime WMIA size/type. It does **not** identify the writer of RAMB/D0–D3. Details: [provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.14 PegaSmiDxe PMIM consumer identified
+
+Static review of FV_MAIN_WRAPPER PegaSmiDxe (PE32+ x86-64, SHA-256 `6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de`, MM dependency section) found an independent D0–D3 reader at RVA 0x4648 and PMIM-backed record access. RVA 0x4AAC reads PMIM from RAMW+0x2A and processes records in the buffer; RVA 0x4B6B–0x4BF2 has a path using command constant 0xC7 and a callback. Together with PegaBsDxe, this establishes a static PMIM producer/consumer chain. Neither module's inspected D0–D3 helper writes RAMB. Do not infer a Windows WMI0 caller or a shared C6/C7/C8 dispatcher from this alone. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

@@ -381,3 +381,6 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 
 - **Bank B upstream traced into ADLUPD_T/PD_T flow (2027-01-02):** FSP-T startup calls 0xFFC81A46, which calls 0xFFC82D1C, resolves a per-index PCI base, writes config at base+0x10 and base+0x14, then calls Bank B processor 0xFFC82FFE. 0xFFC82D1C explicitly checks ADLUPD_T signature and reads PD_T+0xB8..+0xC4; Bank B index is sourced from its +0xC0 output on the valid-PD_T branch. The exact stack-record byte alias into 0xFFC82FFE remains unresolved, so Bank B is PD_T-associated by same-function provenance/index dependency, not yet proven field-for-field. Details in touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md.
+
+
+- **Bank B stack alias now exact (2027-01-02):** in `0xFFC81A46`, define Bank B record base R as the pointer passed to `0xFFC82FFE`. `0xFFC82D1C` writes PD_T+0xC0 to R+7, PD_T+0xC4 to R+8, and a nested substructure from PD_T+0xB8..+0xBD at R+0xC; four DWORDs at R+0x14..+0x20 are zeroed. For modes 1/2, Bank B tail `0xFFC82F4A` consumes R+8/R+0xC and reads the zeroed DWORDs. Its mode byte R+0 is distinct from the PD_T-derived byte at R+0xC. Full stack arithmetic and overwrite details in `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

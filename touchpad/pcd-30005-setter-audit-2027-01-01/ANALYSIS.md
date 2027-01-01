@@ -80,3 +80,8 @@ This does **not** rule out:
 **Unknown:** the writer/initializer that makes DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` exceed the FSP-M consumer's `Size > 0x10` gate remains unidentified.
 
 The next audit should resolve all confirmed PCD PPI acquisition wrappers and follow dynamic token/GUID arguments into SetPtr, then inspect direct writes and callback paths that can modify the runtime PCD database. Do not infer the Linux driver's behavior as normative; Windows remains the behavior reference.
+
+
+## Important scope correction: PCD_PPI.SetPtr at +0x4C not yet scanned
+
+The inventory above covers PI `EFI_PEI_PCD_PPI.SetPtr` at `+0x30` and the attempted `PCD_PPI.SetPtrEx` slot at `+0x64). It does **not** cover the distinct `PCD_PPI.SetPtr` method at `+0x4C` (GUID `06E81C58-4AD7-44BC-8390-F10265F72480`). This third slot must be scanned before drawing a negative conclusion about PCD pointer writers. The current report's conclusion is therefore limited to the two scanned slots; `A1AFF049...:0x30005` remains unresolved.

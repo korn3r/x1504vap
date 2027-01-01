@@ -844,7 +844,7 @@ In all reviewed copies, the same SKU parser is present at RVA `0x286` (or its re
 5. The remaining code scans records, compares the input selector and two DWORD key fields, and copies a selected byte value into a destination indexed by a 24-bit offset.
 6. At `0x3BF`, the callback calls helper `0x995` with callback address `0x286`, token `0x00030004`, and GUID pointer `0x1740`. This is callback cancellation, not a PCD value write.
 
-The GUID pointer at `0x1740` is the MdeModulePkg token-space GUID in the reviewed PcdPeim image. Helper `0x995` delegates to `0xE2D`, which resolves the supplied token and invokes the PCD PPI setter path. This establishes that the parser writes token `0x30004` after processing, but does not establish a write to `0x30005`.
+The GUID pointer at `0x1740` is the MdeModulePkg token-space GUID in the reviewed PcdPeim image. Helper `0x995` is the PCD_PPI `CancelCallback` wrapper: it passes flag `0` to `0xE2D`, which resolves the token and removes callback `0x286` from that token's callback slots. The matching registration call uses helper `0x972` (`CallbackOnSet`, flag `1`) with token `0x30004`. This is callback registration/cancellation, not a PCD value write.
 
 Cross-check against the Raw databases:
 - In the large FV_MAIN_WRAPPER/FV_BB1 databases, token `0x30005` maps to LocalToken 479, descriptor `0x10000F90`, SizeMax=1, SizeCurrent=1.
@@ -853,9 +853,10 @@ Cross-check against the Raw databases:
 Therefore the parser's `GetSize > 0x10` condition cannot pass using the static Raw database defaults. A runtime size/pointer update or a different database state is required for the VPD/SKU-buffer parsing branch to run. No writer for token `0x30005` has yet been identified.
 
 Evidence boundary:
-- Confirmed: PcdPeim reads token `0x30005` for size and pointer; the parser is gated by size (>0x10); the parser's final PCD write targets token `0x30004`, not `0x30005`.
-- Inferred: token `0x30005` serves as an optional input buffer for this SKU/VPD parser.
-- Unknown: runtime writer of token `0x30005`, runtime pointer/size, buffer contents, and whether the parser's large-buffer branch executes on this platform.
+- Confirmed: PcdPeim registers callback `0x286` on token `0x30004`; the callback reads token `0x30005` for size and pointer, applies SKU-delta records, and cancels its own callback registration.
+- Inferred: token `0x30004` is the SKU-selection trigger; its symbolic PCD name remains unknown.
+- Confirmed: token `0x30005` is the optional pointer-valued SKU-delta input buffer; the parser requires runtime size `>0x10`, while both Raw database defaults are `1`.
+- Unknown: runtime writer of token `0x30005`, runtime pointer/size, buffer contents, and whether the callback executes on this platform.
 
 
 

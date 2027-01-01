@@ -135,3 +135,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — RomLayoutPei consumes the FvBb1Pei ROML GUID HOB and contains a standard FV_INFO PPI publisher for eligible FV records; whether FSP-M record 21 passes the gates remains under investigation.
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M ROML records are reconciled against FvBb1Pei's conditional flag writes and RomLayoutPei's initial/MemoryDiscovered gates; direct early FspMemoryInit caller remains unknown.
+
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — both FSP-M headers advertise Dispatch Mode support, but the analyzed VTF handoff omits EFI_PEI_CORE_FV_LOCATION_PPI and enters the BB1 PEI Core; active mode remains unresolved.

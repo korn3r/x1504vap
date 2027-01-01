@@ -243,3 +243,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 
 - [ ] **RomLayoutPei callback pointer mapping:** initial ROML loop is now proven to reject both FSP-M records (`0x0200`/`0x0280`) because bit `0x02` is absent. Continue only the separate MemoryDiscovered callback: map its stack locals to the 0x28-byte ROML source record, resolve the exclusion lists at `0xFFFD337C` and `0xFFFD332C`, and prove which FV base is checked at `+0x28` before claiming publication. This callback is post-MemoryDiscovered and cannot be the sole explanation for initial FspMemoryInit execution.
+
+- [ ] **Resolve RomLayoutPei MemoryDiscovered callback context argument:** `[ESP+0x48]` at callback `0xFFFCD690` is outside the copied ROML record and drives the `0x20`/`0x04`/`0x02`/`0x083E` branches. Identify its source and determine which branch applies to FSP-M. FSP-M DWORD4=1 rules out only the branch requiring DWORD4=0; alternate allocation/copy and direct common-FV paths remain open.

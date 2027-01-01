@@ -212,3 +212,26 @@ The consumer is now connected to its trigger mechanism. `PcdPeim` registers a ca
 - **Correction:** helper `0x995` is `CancelCallback`, not a PCD setter. The callback address `0x286` is not written as the value of token `0x30004`.
 
 Next search should trace writers of trigger token `0x30004` and the separate producer/size update for input token `0x30005`. Do not resume treating `0x30004` callback cancellation as a token write.
+## Trigger-token setter scan: UINT16 / Set16 paths (2027-01-01)
+
+Because the callback is registered on token `0x30004` (Raw FV_MAIN_WRAPPER descriptor: DATA/UINT16), the relevant setter paths are PI `EFI_PEI_PCD_PPI.Set16` (`+0x24`) and EDK II `PCD_PPI.Set16Ex` (`+0x58`), plus the local-token `PCD_PPI.Set16` path (`+0x40`).
+
+### Confirmed PI PCD Set16 example — not the trigger token
+
+- Object SHA-256: `6fcaf230132491230357310a51195aa8f10cce13cca1dd9693150321ad1aa12b`.
+- Module path: `23 -- FV_BB_BACKUP.dump/0 61C0F511-A691-4F54-974F-B9A42172CE53/11 PlatformInitPreMem/1 TE image section/body.bin`.
+- Helper `0xFF94B96C` calls the PPI lookup helper `0xFF94604E` with GUID pointer `0xFF94D0E8`; raw GUID bytes there are `25 4D F3 01 E2 4D AD 23 3F F3 36 35 3F F3 23 F1` = `EFI_PEI_PCD_PPI_GUID`.
+- Token-space GUID pointer `0xFF94D0B8` has bytes `F7 FF D1 72 2A A4 19 42 B9 95 5A 67 53 6E A4 2A` = `72D1FFF7-A42A-4219-B995-5A67536EA42A`.
+- Calls at `0xFF94CC58`, `0xFF94CC7B`, and `0xFF94CC9E` use the returned PI PCD interface at slot `+0x24` (`Set16`) with tokens `0x116`, `0x118`, and `0x162`, values `7`, `3`, and `4` respectively.
+- **Confirmed negative for this path:** these writes use namespace `72D1...`, not `A1AFF049-...`, and none targets token `0x30004`.
+
+### Candidate rejection / ABI cautions
+
+- `PlatformInitAdvancedPreMem` call `0xFF951B2A` also uses `+0x24`, but its receiver is obtained through the `SIDT` PEI Services-table pattern; this is PEI Services `NotifyPpi`, not `EFI_PEI_PCD_PPI.Set16`.
+- `SiInitPreMemFsp` contains many `+0x58` calls with three stack arguments. Its proven PCD_PPI receiver helper `0xFF7F7A30` is used at `0xFF7F4CA6` only for `PCD_PPI.Get8` (`+0x04`). The `+0x58` calls are not proven to use that receiver and remain unrelated/unknown interfaces, not confirmed `PCD_PPI.Set16Ex`.
+- Across the 43 objects with `PCD_PPI_GUID` hits, no `+0x58` call was proven to be a `PCD_PPI.Set16Ex` write to `A1AFF049-...:0x30004`.
+- Across the 30 objects with `EFI_PEI_PCD_PPI_GUID` hits, the reviewed `+0x24` candidates do not show a confirmed Set16 to `A1AFF049-...:0x30004`; the confirmed Set16 example above targets only `72D1...` tokens.
+
+### Current conclusion
+
+No producer of trigger token `A1AFF049-...:0x30004` has yet been confirmed. The callback registration and consumer are confirmed; the setter that triggers the callback, and the producer/size update for input token `0x30005`, remain **Unknown**. Continue with local-token `PCD_PPI.Set16` (`+0x40`, likely local token `482` in the FV_MAIN_WRAPPER database), callback-trigger database writes, and direct SizeTable/PCD database mutation.

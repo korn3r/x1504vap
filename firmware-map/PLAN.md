@@ -195,3 +195,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [x] WMI0 RAMB/PMIM provenance checkpoint: inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md. Runtime PMIM value is observed as 0x73EF5000; RAMB D0–D3 writer remains unknown. Next: read-only ACPICA RAMB/PMIM query, broader firmware writer search, PegaPeim gate provenance and NVS ownership.
 
 - [x] Identify the PMIM allocator/writer: PegaBsDxe allocates 9 pages of EfiACPIMemoryNVS, zeroes 0x9000 bytes, reads RAMB from D0–D3 and writes the allocation base to PMIM at RAMW+0x2A. Remaining: identify the producer of RAMB/D0–D3 and verify whether the exact 0x73EF5000 allocation corresponds to the recorded runtime namespace snapshot. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.
+
+- [x] Identify the PMIM consumer: PegaSmiDxe (FV_MAIN_WRAPPER, MM dependency section) independently reads RAMB D0–D3, consumes PMIM at RAMW+0x2A, and has a path using command constant 0xC7. RAMB/D0–D3 initializer remains the next target; do not assume C6/C7/C8 share a dispatcher. See inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md.

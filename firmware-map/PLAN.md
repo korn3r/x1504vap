@@ -213,3 +213,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [ ] Resolve the physical/mapped base at SiInitPreMemFsp context+0xF97C. C56C helper wrappers compute this base plus a caller-supplied offset; do not assume the base aliases 0xFE000000 or any other region without evidence.
 - [ ] Audit C56C write8/write16/write32 calls with the corrected slots (+0x28/+0x2C/+0x30) for any target aliasing 0xFE001024. The confirmed direct write8 call at 0xFFB5A6D9 targets 0xFE001022.
+
+- [ ] Obtain/trace the runtime FSPM_UPD NvsBufferPtr supplied to FSP-M and inspect its +0xF97C field. The C56C wrappers derive effective addresses as `*(UINT32 *)(NvsBufferPtr+0xF97C) + caller_offset`; do not assume these alias 0xFE001020 until the base is known.

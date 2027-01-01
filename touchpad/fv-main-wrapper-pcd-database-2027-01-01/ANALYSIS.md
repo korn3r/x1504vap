@@ -178,3 +178,53 @@ The EDK II ABI references used for slot interpretation are `MdePkg/Include/Ppi/P
 3. Separately resolve the `SiInitPreMemFsp` internal helper calls for tokens `0x13D/0x13F`; verify whether they access the same PCD provider/database or a distinct FSP-local interface.
 4. Continue the separate FSP-M API caller investigation. The post-memory consumer proves these are platform configuration records, but does not by itself prove or disprove any additional FSP-M use.
 
+
+## DynamicEx 0x30005 — SKU-delta consumer in FV_MAIN_WRAPPER PcdPeim (2027-01-01)
+
+### Artifact and token mapping
+
+- PEIM: `FV_MAIN_WRAPPER / Volume image section / PcdPeim`.
+- Disassembly object SHA-256: `a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d`.
+- Object path: `FW_DUMP/objdump-archive/objects/a1f26acb21b21eb34d3ebf3dcd74792cee0c0012911a843ae543bbe3e1a9680d/disassembly.asm`.
+- TE ImageBase: `0`; `.data` VA/RVA: `0x1700`.
+- `.data+0x40` (`0x1740`) contains raw GUID bytes `49 F0 AF A1 EB FD 2A 44 B3 20 13 AB 4C B7 2B BC` = `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`.
+- `.data+0x60` (`0x1760`) contains PCD database HOB GUID bytes `92 6D 29 EA 69 0B 3C 42 8C 28 33 B4 E0 A9 12 68` = `EA296D92-0B69-423C-8C28-33B4E0A91268`.
+- `.data+0x80` (`0x1780`) contains `PCD_PPI_GUID` bytes `58 1C E8 06 D7 4A BC 44 83 90 F1 02 65 F7 24 80`.
+
+FV_MAIN_WRAPPER Raw database (`FW_DUMP/pcd-database/fv-main-wrapper/pcdpeim-raw-section.bin`, SHA-256 `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`):
+
+- GUID table begins at Raw+`0xEA4`; `A1AFF049-...` is GUID table index `4` (Raw+`0xEE4`).
+- ExMap record at Raw+`0x618`: token `0x30005`, metadata `0x000401DF`, LocalTokenNumber `479`, GUID-table index `4`.
+- LocalToken descriptor at Raw+`0xE48`: `0x10000F90` = PCD type `1` / pointer datum / value-record offset `0xF90`.
+- This pointer entry is pointer index `29`; SizeTable pair at Raw+`0x3530` is MaxSize `1`, CurrentSize `1`.
+- Adjacent token `0x30004` maps to LocalToken `482`, descriptor `0x02003886` (DATA / UINT16, value offset `0x3886`). Token `0x30006` maps to LocalToken `483`, descriptor `0x08003660` (DATA / UINT64).
+
+**Important distinction:** this is the FV_MAIN_WRAPPER PCD database, byte-identical to the FV_BB1 PcdPeim Raw database. It is not the separate 416-byte FSP-M PcdPeim database. In the FSP-M database, the same DynamicEx GUID/token pair `A1AFF049-...:0x30005` maps to LocalToken `5` / descriptor `0x10000174`. Do not conflate the two database-local token numbers or assume their payload layouts are identical.
+
+### Consumer control flow
+
+Function at disassembly address `0x286` consumes DynamicEx token `A1AFF049-...:0x30005`:
+
+- `0x295`: reads the current SKU ID as a WORD through the input pointer `[EBP+0x10]`.
+- `0x2A1–0x2BF`: loads token `0x30005` and GUID pointer `0x1740`; helper `0x806` resolves the token through the PCD database and obtains its current size.
+- `0x2C6–0x2C9`: requires the returned size to be strictly greater than `0x10`; otherwise it branches to `0x3BF` and skips the delta-buffer processing.
+- `0x2CF–0x2D5`: resolves the same GUID/token through helper `0x7ED` and obtains the pointer value.
+- `0x2DC–0x2F3`: follows a relative offset in the returned buffer, reads a GUID pointer at `ESI+0x14` and a length at `ESI+0x24`, creates a GUID HOB via helper `0x1557`, then copies the corresponding buffer bytes via helper `0x164F`.
+- `0x314–0x398`: walks 16-byte table entries. It compares the current SKU ID (`DI`) and two 32-bit key fields against each entry. On a match, it reaches the associated delta-record area.
+- `0x3A6–0x3BB`: applies 4-byte delta records. The low 24 bits of each DWORD are used as an offset; byte `[record+3]` is the replacement value. The actual write is `mov BYTE PTR [ECX+ESI], AL`, where `ECX` is the masked offset and `ESI` is loaded from `[EBX+4]` in the token-buffer context.
+
+### What this proves — and what it does not
+
+- **Confirmed:** this PEIM reads `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` as a pointer-valued DynamicEx token and uses it as a SKU-delta input buffer.
+- **Confirmed:** it can directly patch bytes in a PCD database-related memory region using 24-bit offsets and 8-bit values. This is a direct database mutation path, not a `SetPtr` call to token `0x30005`.
+- **Confirmed:** the consumer requires a runtime size greater than `0x10`. The unmodified Raw database default is MaxSize/CurrentSize `1`, so the ordinary default alone does not satisfy this gate.
+- **Observed:** the buffer contains a relative-offset structure, a GUID/length pair used to create a GUID HOB, 16-byte matching entries, and 4-byte offset/value records. Exact field names and the semantic meaning of the two 32-bit matching keys remain **Unknown**.
+- **Observed:** the write base is loaded from `[tokenBuffer+4]`; its exact semantic identity (database base vs. another mapped region) still requires proof from runtime layout or further dataflow.
+- **Observed:** after processing, the routine stores numeric `0x286` into token `0x30004` (`A1AFF049-...`, DATA/UINT16). The meaning of this marker/value is **Unknown**; it is not evidence that token `0x30004` is a callback pointer.
+- **Unknown:** which PEIM or runtime path supplies the enlarged `0x30005` buffer and updates its current size from the Raw default `1` to a value greater than `0x10`.
+- **Not established:** the FV_MAIN_WRAPPER and FSP-M copies of token `0x30005` carry byte-identical data or share the same buffer structure.
+
+### Next investigation
+
+Trace every producer of `A1AFF049-...:0x30005`, including indirect PI PCD `SetPtr` wrappers, HOB-based database patching, and FSP-M-to-wrapper handoff. The producer must account for both the pointer payload and the SizeTable CurrentSize change needed to pass the `>0x10` gate. Keep token `0x30006` separate: it remains the known UINT64 VPD-base token.
+

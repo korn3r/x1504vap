@@ -908,3 +908,38 @@ Unknown:
 - Why the same PCR DWORD is read with bit positions 0..6 but written using bit positions 0,4,8,12,16,20,24.
 - Whether the seven-entry WORD table encodes per-controller flags, per-register bit locations, or another selector.
 - Exact FE03xxxx BAR-to-controller mapping and runtime register values.
+
+
+## PCR 0xCB:0x618: UART legacy byte-address control candidate and setter/read-bit mismatch (2027-01-02)
+
+### Confirmed in the target firmware
+
+- PCR PID `0xCB` is `PID_SERIALIO` in Alder Lake coreboot's `src/soc/intel/alderlake/include/soc/pcr_ids.h` (source comment says based on Intel Alder Lake Processor PCH Datasheet 621483).
+- FSP-T reads DWORD PCR `0xCB:0x618` in `0xFFC86438` and tests bit `1 << index`, with index 0..6.
+- FSP-T also writes the same PCR DWORD in `0xFFC83433–0xFFC8344A` using `BTS EAX, ESI`. ESI is selected from a seven-entry WORD table at `0xFFC87204`: `0x0220, 0x0224, 0x0228, 0x022C, 0x0230, 0x0234, 0x0238`. For register-form BTS, these select bit positions 0, 4, 8, 12, 16, 20, and 24 (index modulo 32).
+- The read predicate's bit positions 0..6 do not match the setter's 0,4,8,12,16,20,24 positions. Do not treat the read bits and setter bits as the same per-controller flag until their respective dataflows are resolved.
+
+### Cross-generation register-name candidate
+
+- Intel EDK2 register definitions in the PurleyRefresh platform header name PCR offset `0x618` `GPPRVRW7`, UART Byte Address Control, with bits 0/1/2 named `UART0_BYTE_ADDR_EN`, `UART1_BYTE_ADDR_EN`, and `UART2_BYTE_ADDR_EN` (EDK2 patch series, `PchRegsSerialIo.h`).
+- Intel 8th Gen Processor Family I/O Datasheet Vol. 2, Doc. 334659-005, section 11.5 / Table 11-5, independently identifies offset `0x618–0x61B` as UART Byte Address Control (GPPRVRW7), default 0. Its section 18.1.7 explains UART 16550 8-bit legacy mode: the UART host controller normally uses 32-bit addressing; compatibility mode translates 8-bit legacy accesses. It is controlled through IOSF sideband GPPRVRW7 at offset 0x618.
+- These are cross-generation references, not an exact-generation Alder Lake-P / Raptor Lake-P register definition. Therefore the exact name and bit semantics at this laptop's PID `0xCB:0x618` remain provisional.
+
+### UART/BDF correlation
+
+- Intel 600 Series On-Package PCH Datasheet, Doc. 691222 Rev.002, section 31 identifies three Serial IO UART controllers and describes the 16550 8-bit compatibility mode.
+- The first three FSP-T index targets match the Intel 600-series UART device/function assignments: index 0 -> `00:1E.0` (UART0), index 1 -> `00:1E.1` (UART1), index 2 -> `00:19.2` (UART2). This supports a UART-related interpretation for at least indices 0..2; it does not identify indices 3..6.
+- Linux post-boot inventory on 2027-01-02 showed all seven candidate BDFs absent from both `lspci -Dnn` and `/sys/bus/pci/devices/`. This is an OS-stage observation only; it does not prove their FSP-T-stage presence, absence, or PCR values.
+
+### Interpretation and unresolved questions
+
+- The combined clues make UART legacy-addressing control a plausible explanation for the PCR read, but the FSP-T setter/read mismatch prevents a direct mapping of all bit positions.
+- Do not infer that PCR bit 0 being set necessarily means UART0 is hidden/disabled. The older register documentation describes byte-address compatibility, not PCI visibility; the target firmware's separate BAR/MMIO path still needs full dataflow analysis.
+- Unknown: exact Alder Lake-P/Raptor Lake-P register definition; meaning of setter bit positions 0,4,...,24; why the read path tests bits 0..6; runtime PCR value at FSP-T; and exact meaning/controller mapping of FE03xxxx values.
+
+### Next static work
+
+1. Search exact-generation Alder Lake-P / Raptor Lake-P Serial IO register definitions and FSP/EDS headers for `0x618`, `GPPRVRW7`, and `UART*_BYTE_ADDR_EN`.
+2. Trace the seven-entry `0xFFC87204` table's producer and the mode-2/mode-3 record fields into the BTS operation; separately trace the 0..6 read index into its callers.
+3. Audit all writes to PID `0xCB`, including `0xFFC823FD` and PCR RMW helpers, to determine whether the setter is the only writer and when it runs relative to the read predicate.
+4. Keep hardware access read-only; do not write PCR or PCI configuration registers during this investigation.

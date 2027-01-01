@@ -259,3 +259,22 @@ Cross-image data flow: VTF's selected FSPT_UPD pointer is stored at [entry ESP+4
 Unknown: descriptor GUID/flag fields at 0xFEF3FFC0, who initializes the descriptor array, which descriptor is the FV-location PPI, and the actual FV value. The final handoff DWORD at +0x1C computes to 0x0000BF00 (32-bit BFVBase + TempRamSize); despite its offset corresponding to StackBase, it does not match the active CAR stack and remains an unresolved anomaly.
 
 See the FSP dispatch boot-path report for instruction-level evidence.
+
+## 14. Correction: VTF copies the static three-entry template into CAR and forces BFV fallback
+
+The previous Section 13 incorrectly described the copy direction. Rechecking the B128 helper argument convention proves:
+- B128 source = second argument, 0xFFFFE118.
+- B128 destination = first argument, computed PpiListSource.
+- B128 length = 0x24.
+
+Therefore BA1C copies the static 3-entry template at 0xFFFFE118 into CAR at 0xFEF3FFC0, then fills descriptor 0's interface with EDX and descriptor 1's interface with the validated ADLU/PD_T pointer.
+
+The three descriptor GUIDs are 2F3962B2-57C5-44EC-9EFC-A69FD302032B, FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9, and 0ECC666B-4662-47F9-9DD5-D096FF7DA49E. Descriptor 2 has flags 0x80000010 and terminates the list. The standard EFI_PEI_CORE_FV_LOCATION_PPI GUID 52888EAE-5B10-47D0-A87F-B822ABA0CAF4 is separate at 0xFFFFE1C0 and is not referenced by any of the three descriptor GUID-pointer fields.
+
+BC40 scans the three entries and stops at the third. Consequently, this constructed PPI list cannot supply an alternate PEI Core FV. The resolver uses BFV base 0xFFFC0000 for both input candidates. The BB1 PEI Core at 0xFFFC05D1 is therefore the leading static PEI Foundation target for this handoff.
+
+**Confirmed (static):** copy direction, descriptor fields, third-entry termination, absence of the alternate-FV GUID from the list, and BFV fallback branch.
+
+**Strongly inferred:** initial PEI Foundation is the BB1/BFV PEI Core, not an FSP-M PEI Core. This does not exclude a later FSP-M MemoryInit dispatch through another PEI/FSP path.
+
+**Unknown:** successful runtime handoff and any later FSP-M API call.

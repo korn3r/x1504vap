@@ -246,3 +246,13 @@ Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF
 
 
 **Windows-side schema confirmation:** local `root/WMI` metadata in `touchpad/wmi-output.txt` confirms the WMI0 GUID family: `MyWMIMethodClass` for WM05 GUID 69142400..., `MyWMIInitClass` for WM06, `MyWMIWatchDogClass` for WM07, `MyWMIEventCodeClass` for GUID 39142400..., `MyWMIEventClass` for GUID 59142400..., plus all 16 WAG/WPD classes. `MyFn1` is the CIM-facing WM05 method ID 1 with UInt32 `Indx` input. Schema-only query: no instances or values were accessed and no method invoked. WMI Operational/ETW captures did not attribute a WMI0 call in the experiment interval; ETW capture was inconclusive. The remaining gap is caller/process attribution and runtime buffer/call data, not local schema discovery. See [WMI0 audit addendum](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md#7-local-windows-rootwmi-schema-cross-check-2026-12-27-evidence).
+
+
+### 2.12 WMI0 RAMB/PMIM provenance checkpoint
+
+**Completed:** [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+- Active runtime namespace inventory records WMIA at SystemMemory 0x73EF5000, length 0x9000; this establishes PMIM's evaluated value in that snapshot. RAMB remains unknown; do not subtract 0x2A from PMIM's value because 0x2A is the field's storage offset within RAMW.
+- CmosPei, CmosDxe and CmosSmm generic CMOS dispatch tables all omit D0–EF.
+- NvramPei conditionally probes selector DE (write 0x99 only if read is 0x55); PegaPeim conditionally clears D0–EF if bit 2 at 0xFE001024 is set. FV_BB APRIORI orders NvramPei before PegaPeim.
+- No writer/initializer for RAMB selectors D0–D3 has been identified. Runtime PegaPeim gate and actual execution remain unknown.

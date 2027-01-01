@@ -27,6 +27,8 @@ This is a research index, not a claim that the firmware has already been complet
 - [ACPI methods and OperationRegions](inventories/acpi-methods-and-regions.md) — first-pass method, region, and Field declaration counts and interface index.
 - [Machine-readable DSDT device index](data/acpi-devices-dsdt.jsonl) — 400 full-path device declaration records with direct-property metadata.
 - [Machine-readable SSDT device index](data/acpi-devices-ssdts.jsonl) — 157 full-path declaration records from the 12 available SSDT disassemblies; xh_adlLP source remains missing.
+- [Machine-readable ACPI method index](data/acpi-methods.jsonl) — 4,245 source-derived method declaration paths/signatures.
+- [Machine-readable OperationRegion index](data/acpi-operation-regions.jsonl) — 456 source-derived region paths, address spaces, and offset/length expressions.
 
 ## Existing source documentation
 

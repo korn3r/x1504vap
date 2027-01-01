@@ -38,7 +38,7 @@ Do not silently substitute `ACPI_DUMP/dsdt.dsl` or `dsdt.aml`: the repository al
 
 The current runtime table report lists 13 SSDTs. The local `ssdtN.dsl` filenames do **not** match runtime `SSDTN` numbering. The mapping below is based on OEM Table ID and the existing runtime table inventory, not on local filename.
 
-Counts are literal source declaration counts from the corresponding disassembly. They are not counts of unique loaded namespace objects. The xh_adlLP disassembly source is missing, so its counts are unknown rather than zero.
+Counts are literal source declaration counts from the corresponding disassembly. They are not counts of unique loaded namespace objects. The xh_adlLP disassembly has now been recovered; it contains one Device declaration (CAM0 under the conditional HS09 scope). See [SSDT11 analysis](ssdt-xh_adlLP-analysis.md).
 
 | Runtime table | OEM Table ID | Local source | AML length | Device / Method / OperationRegion declarations | Source status |
 |---|---|---|---:|---:|---|
@@ -52,11 +52,11 @@ Counts are literal source declaration counts from the corresponding disassembly.
 | SSDT8 | PtidDevc | `ssdt10.dat/.dsl` | 10883 | 1 / 13 / 0 | blob 4bdfd87c4b503fb3c71363e7ef6cc920c89cc99e |
 | SSDT9 | TbtTypeC | `ssdt3.dat/.dsl` | 37863 | 108 / 351 / 0 | blob 2b6d8848b1076f6d02767e62f5209cccd70641c0 |
 | SSDT10 | UsbCTabl | `ssdt7.dat/.dsl` | 5911 | 11 / 29 / 1 | blob fbe6c8423e82889f17168888bc56d081278e82ae |
-| SSDT11 | xh_adlLP | `ssdt13.dat/.dsl` | 3573 | **ASL source missing** | Binary present; .dsl file is empty |
+| SSDT11 | xh_adlLP | `ssdt13.dat/.dsl` | 3573 | 1 / 47 / 0 | Disassembled; see [analysis](ssdt-xh_adlLP-analysis.md) |
 | SSDT12 | SocGpe | `ssdt5.dat/.dsl` | 14810 | 0 / 5 / 0 | blob 1a2471f4ff5575195f87123e7545e986cbb77bc0 |
 | SSDT13 | SocCmn | `ssdt11.dat/.dsl` | 14810 | 0 / 5 / 0 | blob ccb9a77a7f8958a5c6c2c5e153022b9ab3c32714 |
 
-**Important:** `ssdt13.dsl` is an empty file in the repository, while `ssdt13.dat` exists and is 3,573 bytes. Its corresponding runtime table is `SSDT11`, OEM Table ID `xh_adlLP`. This is a source-coverage gap that must be repaired or explicitly worked around before the ACPI table set can be considered fully disassembled.
+**Important:** binary `ssdt13.dat` corresponds to runtime `SSDT11`, OEM Table ID `xh_adlLP`. It has now been disassembled and checked in as `touchpad/xh_adlLP.dsl`; its one Device declaration is CAM0 under the conditional HS09 scope.
 
 ### 2.3 Runtime table context
 

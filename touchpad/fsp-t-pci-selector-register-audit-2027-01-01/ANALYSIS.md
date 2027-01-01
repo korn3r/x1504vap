@@ -943,3 +943,40 @@ Unknown:
 2. Trace the seven-entry `0xFFC87204` table's producer and the mode-2/mode-3 record fields into the BTS operation; separately trace the 0..6 read index into its callers.
 3. Audit all writes to PID `0xCB`, including `0xFFC823FD` and PCR RMW helpers, to determine whether the setter is the only writer and when it runs relative to the read predicate.
 4. Keep hardware access read-only; do not write PCR or PCI configuration registers during this investigation.
+
+
+## Follow-up: 0x220+4*index table has a second, concrete PCR-offset use (2027-01-02)
+
+### Table provenance and first use
+
+- In `0xFFC832AD`, index is checked against 7, zero-extended, and used to load `ESI = WORD [0xFFC87204 + 2*index]`. Table values are `0x220, 0x224, 0x228, 0x22C, 0x230, 0x234, 0x238`.
+- Immediately after the load, `0xFFC832AD` calls `0xFFC81CF0`, then calls `0xFFC83660` with `ECX=ESI` and descriptor/offset arguments.
+- `0xFFC83660` executes:
+  - push OR value 0;
+  - push AND mask `0xFFFFFFFC`;
+  - zero-extend `CX` into EDX;
+  - call `0xFFC82421`.
+- `0xFFC82421` is a PCR RMW helper hardcoding PID `0xCB`: read DWORD at PCR offset EDX, AND with caller mask, OR caller value, then write it back. Thus this call clears bits 0 and 1 of PCR DWORD at offset `0x220 + 4*index`.
+- `0xFFC83660` may then dispatch an interface callback if its optional pointers/WORD are nonzero. The offset use is independent of whether that callback is taken.
+
+### Second use of the same table value
+
+- In the mode-2/mode-3 branch of `0xFFC832AD`, the same table entry is loaded again into ESI at `0xFFC83356`.
+- After helper `0xFFC83709` succeeds and the mode check at `0xFFC83420–0xFFC83426` accepts mode 2 or 3, the code reads PCR PID `0xCB`, offset `0x618`, executes `BTS EAX, ESI`, and writes the DWORD back.
+- Since this is register-form BTS on a 32-bit EAX operand, the effective bit position is ESI modulo 32: `0,4,8,12,16,20,24` for indices 0..6.
+- In contrast, the non-mode-2/3 path calls `0xFFC83282`, which reads the same PCR `0xCB:0x618` and executes `BTR EAX, index` (tight bit positions 0..6).
+
+### What this resolves and what it does not
+
+- Resolved: `0x220+4*index` is a per-index PCR-offset table, not a table whose only purpose is to encode bit numbers. Its first concrete use is to clear low two bits in seven DWORD registers in the Serial IO PCR space.
+- Also confirmed: its values are reused as the BTS bit-index operand for PCR `0xCB:0x618`, producing a stride-four bit map.
+- The read-side BTR path clears bit `index`, not bit `4*index`; the predicate at `0xFFC86438` also tests bit `index`. Therefore the mismatch remains real and is mode-dependent, not a disassembly artifact.
+- The seven offsets `0x220..0x238` may be per-controller control registers, but exact register names and field semantics are not yet established for Alder Lake-P/Raptor Lake-P. Do not label them PCICFGCTRL solely from older-generation UART documentation.
+- The older GPPRVRW7 UART byte-address-control hypothesis remains provisional. The stride-four setter map and tight-bit read/clear map may represent distinct state encodings or a mode-dependent convention; firmware dataflow alone reviewed so far does not settle which.
+
+### Updated next steps
+
+1. Identify Alder Lake-P/Raptor Lake-P Serial IO PCR register definitions for offsets `0x220..0x238` and `0x618`; specifically check whether the former are per-controller configuration registers and whether the latter has seven four-bit lanes or a different definition.
+2. Trace the seven index values from `0xFFC832AD` callers and determine which record modes reach the BTR versus BTS paths on actual input data.
+3. Enumerate all code xrefs to `0xFFC823FD` / `0xFFC82421` and all writes to PID `0xCB`, offset `0x618`, to determine ordering and whether any later writer normalizes the register.
+4. Keep all runtime hardware inspection read-only.

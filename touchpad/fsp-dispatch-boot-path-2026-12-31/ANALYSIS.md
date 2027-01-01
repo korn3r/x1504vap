@@ -5059,3 +5059,23 @@ The standard publisher path is reached from `0xFFFC E0BA`. It checks the candida
 - **Not established:** no evidence yet shows that RomLayoutPei publishes either FSP-M FV before MemoryDiscovered or that the MemoryDiscovered callback actually publishes record 21.
 
 Next discriminating work: recover the callback's stack-local layout through `0xFFFC D6BE–D7A8`, resolve the two exclusion-list GUID/data structures, and independently validate the `_FVH` check pointer against the exact ROML record base. Keep this separate from the direct FSP-M API caller search.
+
+
+## Correction: MemoryDiscovered callback stack fields versus ROML record fields (2027-01-01)
+
+A stack-offset audit corrects the preceding shorthand that described the callback's `0x083E` / `0x0200` tests as tests of ROML DWORD5. They are **not**.
+
+At `0xFFFC D6BE–D6CF`, the callback copies exactly `0x28` bytes from the current ROML source-record pointer to a stack buffer. After the copy helper returns, the copied record begins at the current ESP + `0x18`. Therefore:
+
+- `[ESP+0x28]` = copied record DWORD0 (mapped base).
+- `[ESP+0x38]` = copied record DWORD4 (source record +`0x20`).
+- `[ESP+0x3C]` = copied record DWORD5 (source record +`0x24`).
+- `[ESP+0x48]` is outside the 0x28-byte copied record. The value loaded from there at `0xFFFC D6CB` drives the `0x20`, `0x04`, `0x02`, and `0x083E` tests; it is a separate callback/context value whose semantic identity remains unresolved.
+
+The branch at `0xFFFC D74C–D75F` tests that separate context value against masks `0x083E` and `0x0200`, then requires copied record DWORD4 (`[ESP+0x38]`) to equal zero. FSP-M ROML records 6 and 21 both have DWORD4 = 1, so they fail this specific non-0x20 context branch at `0xFFFC D75A–D75F`. The subsequent signature check at `0xFFFC D765` uses copied record DWORD0 as the base and checks `[base+0x28] == '_FVH'`; the exclusion-list comparisons follow.
+
+This is not yet a complete rejection proof for the MemoryDiscovered callback: other branches bypass the DWORD4-zero check. If the separate context value has bit `0x20` set, the callback allocates pages and copies data before calling the common FV path. If bit `0x20` is clear but context bits `0x04` and `0x02` have the specific combination accepted at `0xFFFC D737–D74A`, it also calls the common path directly. The context value's source/meaning and whether either branch applies to the FSP-M records remain unknown.
+
+**Withdrawn:** the prior statement that FSP-M DWORD5 values `0x0200`/`0x0280` themselves pass the callback's `&0x083E` / `&0x0200` tests. Those masks apply to `[ESP+0x48]`, not the copied ROML record. DWORD5 is only directly tested for bit `0x80` at `0xFFFC D793` in the shown loop.
+
+**Current evidence boundary:** the initial ROML loop still conclusively rejects FSP-M records because their DWORD5 lacks bit `0x02`. For the MemoryDiscovered callback, one branch is conclusively unavailable to FSP-M because DWORD4 is 1, but the other branches remain unresolved pending identification of the separate context value and the common FV validation path. Do not claim callback-level acceptance or rejection yet.

@@ -475,3 +475,39 @@ The previously unresolved context-object calls at `0x954`, `0x9A2`, and `0x9F0` 
 This is distinct from the separate PCD_PPI acquisition path in the same object. The PCD_PPI GUID occurrence at data VA `0xD4F0` is used by helper `0xB8FA` / `0x2DA4` through PEI Services `LocatePpi`; the returned interface is used at `0xB1E8` via method slot `+0x0C` (Get32) with token `0x0F`. That genuine PCD_PPI read path does not identify EBX in the `0x849` function as a PCD_PPI receiver.
 
 **Updated status:** the AmiTpm20PlatformPei +0x4C context-object candidates are removed from the PCD setter candidate set. No LocalToken 5/6 writer is established by these calls.
+
+
+
+## Consolidated status after receiver-provenance pass (2027-01-01)
+
+This section supersedes earlier interim statements that listed these candidates as unresolved.
+
+### Resolved as non-PCD calls
+
+The reviewed +0x4C candidates in the following objects are PEI Services `AllocatePool` calls, not PCD_PPI.SetPtr:
+
+- `CrbPei`: 1 reviewed call.
+- `RomLayoutPei`: 1 reviewed call.
+- `AmiTcgPlatformPeiAfterMem`: reviewed calls in helpers `0x3D4` and `0x481`.
+- `BiosGuardRecovery`: 5 reviewed calls.
+- `BiosGuardVerifyRomImage`: 5 reviewed calls.
+- `BiosGuardPolicyOverride`: 1 reviewed call.
+- `AsusBiosPeiCrashFree`: `0xFFD03E6A`.
+- `AmiTpm20PlatformPei`: `0x954`, `0x9A2`, and `0x9F0`.
+
+### Confirmed local PCD_PPI setter, but not the target token
+
+- `PlatformInfoPei 0xFFC92544`: confirmed `PCD_PPI.SetPtr(LocalToken=0x17E, Size=0x10)`. This does not identify a writer for DynamicEx token `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005`.
+
+### Bounded conclusion
+
+The reviewed receiver-provenance candidates do not establish a writer for FSP-M DynamicEx `0x30005` or a `PCD_PPI.Set16(LocalToken 6)` trigger caller from another module. This remains a bounded static-analysis result: the active PCD database instance and token map can differ by FV/phase; direct database mutation, wrapper-mediated calls, dynamic token arguments, HOB/UPD producers, and unscanned modules remain possible.
+
+### Next investigation target
+
+Return to the producer side of FSP-M DynamicEx `0x30005` rather than expanding slot-only `+0x4C` searches:
+
+1. Trace FSP-M PCD database pointer and all writes to the descriptor/value/size-table fields for LocalToken 5 before the callback runs.
+2. Find where the STRING payload and SizeTable are populated; the raw PcdPeim database starts with SizeTable CurrentSize=1, while the callback requires size > `0x10`.
+3. Trace HOB/UPD/PEI handoff paths that can provide the payload before the FSP-M PCD callback dispatch.
+4. Keep DynamicEx `0x30005` separate from token `0x30006` (the latter is the DATA/UINT64 VPD-base relocation consumer).

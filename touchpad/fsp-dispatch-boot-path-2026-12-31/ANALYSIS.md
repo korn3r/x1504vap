@@ -4810,3 +4810,41 @@ Source image:
 2. Trace the `0xFFC9996C` interface acquisition and identify its protocol GUID and method contract.
 3. Establish whether the data item at `0xFFC9BD8D` is referenced by executable code, and only then attempt token-space identification.
 4. Continue caller tracing across the complete FV_BB and other firmware volumes; absence of a direct absolute API address is not evidence that no indirect caller exists.
+
+
+## 2027-01-01 — PlatformInitPreMem PCD interface resolved
+
+Source: same `PlatformInitPreMem` TE image and disassembly listed above.
+
+### PCD PPI lookup wrapper
+
+- At `0xFFC9996C`, the code calls helper `0xFFC9404E` with GUID pointer `0xFFC9B0E8`, instance/index zero, and an output interface pointer.
+- Raw bytes at `0xFFC9B0E8` decode to `01F34D25-4DE2-23AD-3FF3-36353FF323F1`, the `EFI_PEI_PCD_PPI_GUID` (confirmed by existing repository PCD/DEPEX research).
+- `0xFFC9404E` obtains the PEI Services pointer through the IDTR-based locator and calls the service-table method at `+0x20`; this call shape is consistent with `LocatePpi` (the GUID and returned PPI are independently confirmed by the wrapper's subsequent use).
+- `0xFFC9998A` calls the returned PCD PPI method at offset `+0x14`. In `EFI_PEI_PCD_PPI`, this is `GetPtr`.
+- The wrapper passes token-space GUID pointer `0xFFC9B0B8` and the token in EDX, returning the pointer in EAX.
+- Raw bytes at `0xFFC9B0B8` decode in EFI GUID byte order to `72D1FFF7-192A-B942-955A-67536EA42A9F`. This is the token-space GUID used by the calls shown below; its semantic package/name has not been identified.
+
+### Actual call sites
+
+- `0xFFC94D16`: EDX = `0x50000023`; calls `0xFFC9998A` (PCD GetPtr).
+- `0xFFC94D20`: EDX = `0x50000024`; calls `0xFFC9998A` (PCD GetPtr).
+- The same adjacent sequence is repeated at `0xFFC9633A/0xFFC96344`, `0xFFC96DEE/0xFFC96DF8`, and `0xFFC9794C/0xFFC97956`.
+- Additional GetPtr calls in the module use tokens `0x5000001B`, `0x50000017`, `0x50000027`, `0x50000026`, `0x50000025`, `0x50000022`, and `0x50000018`, all through the same wrapper/token-space GUID.
+- At `0xFFC9BD8F), data contains little-endian DWORD `0x50000002`. It remains a data-table occurrence; no executable GetPtr call using token `0x50000002` has yet been identified.
+
+### Assessment
+
+**Confirmed**
+- This module uses `EFI_PEI_PCD_PPI.GetPtr`, not an unidentified generic interface, for the enumerated `0x500000xx` tokens.
+- The token-space GUID used by these calls is `72D1FFF7-192A-B942-955A-67536EA42A9F`.
+- Tokens `0x50000023` and `0x50000024` are queried through GetPtr at the listed call sites.
+
+**Unknown**
+- The semantic identity of token space `72D1FFF7-192A-B942-955A-67536EA42A9F`.
+- The meaning of tokens `0x50000023/24` and whether their returned pointers are FSP-related.
+- Whether data token `0x50000002` belongs to the same PCD database/token space or is merely a field in another structure.
+- No call to `FspMemoryInit` or to address `0xFF7E2220` is established by these findings.
+
+### Next
+Identify the provider/database for token space `72D1FFF7-192A-B942-955A-67536EA42A9F` by searching PCD database initialization and token-space GUID descriptors across the firmware volumes. Then resolve the returned pointer consumers at `0xFFC94D2C` onward. Do not assign FSPM_UPD semantics until the pointer layout or data flow proves it.

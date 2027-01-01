@@ -493,3 +493,52 @@ The traced callers pass `0xFE001020` or `0xFE001954` to the read32 method, and `
 1. Search every caller of the C56C memory write8/write16 interface, not just the SiInitPreMemFsp callsites, and record the address argument dataflow.
 2. Inspect remaining firmware modules for whole-block initialization/copy patterns whose destination can alias `0xFE001020–0xFE001027`.
 3. Keep the bit-2 source classified Unknown until a concrete store or producer dataflow is found.
+
+
+## 14. Correction to C56C interface mapping and caller audit (2027-01-01)
+
+The prior section 13 described the C56C context-interface slot `+0x24` as memory write8 and `+0x28` as memory write16. That mapping was off by one DWORD. The initializer assignments and function bodies have now been rechecked against the backup TE image (`149cce8cbcd15c01529a2b7bd1fdbb9998d675900cfbdf877d7d384f94b3e242`):
+
+| Context interface slot | Actual operation |
+|---:|---|
+| +0x18 | memory read8 |
+| +0x1C | memory read16 |
+| +0x20 | memory read32 |
+| +0x24 | memory read64 (EDX:EAX) |
+| +0x28 | memory write8 |
+| +0x2C | memory write16 |
+| +0x30 | memory write32 |
+
+### 14.1 Relevant primary-image helper callsites
+
+In the primary SiInitPreMemFsp image (`a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`):
+
+- `0xFFB83EE4` is a wrapper around context-interface slot `+0x24`: it computes `context+0xF97C+offset` and performs a 64-bit read. It has 38 direct callsites in the image. These are not writes.
+- `0xFFB857CD` computes the same base-plus-offset address and calls slot `+0x28`, so it is a byte-write wrapper. It has 15 direct callsites.
+- `0xFFB857F6` computes the same base-plus-offset address and calls slot `+0x30`, so it is a DWORD-write wrapper. It has 764 direct callsites.
+- No callsite to a C56C context-interface slot `+0x2C` (write16) was identified in the filtered scan of calls that also reference the copied context interface. This is a bounded static search result, not proof of no indirect alias or alternate interface.
+
+The base at `context+0xF97C` is not yet resolved to a physical/mapped address in this audit. Consequently, the helper families above cannot be assumed to target the `0xFE001020` state block.
+
+### 14.2 Direct shared-state write through C56C
+
+The primary image contains a separate direct callsite at VA `0xFFB5A6D9`:
+- EDI is loaded with `0xFE001022`;
+- the value is read-modify-written with mask `0x7A`;
+- the code calls context-interface slot `+0x28`, which is the confirmed memory write8 method.
+
+Thus the C56C direct write to the neighboring shared-state byte is confirmed at `0xFE001022`, not at `0xFE001024`. This is consistent with the previously documented SiliconPolicyPeiPreMem writer inventory. It does not initialize bit 2 at +0x24.
+
+### 14.3 Updated evidence classification
+
+**Confirmed**
+- Correct slot mapping is +0x24 read64, +0x28 write8, +0x2C write16, +0x30 write32.
+- C56C write8 callsite at `0xFFB5A6D9` targets `0xFE001022`.
+- C56C wrapper callsites use `context+0xF97C+offset`; the base address itself remains unresolved.
+
+**Unknown**
+- Whether any C56C write8/write16/write32 call computes or receives `0xFE001024` or an alias.
+- The physical/mapped address represented by `context+0xF97C`.
+- The initializer/owner of bit 2 at `0xFE001024`.
+
+The earlier claim that the generic C56C memory-write8 method was at interface slot +0x24 is superseded. No writer of bit 2 at +0x24 has been identified.

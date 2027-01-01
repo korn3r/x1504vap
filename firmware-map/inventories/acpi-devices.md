@@ -52,7 +52,7 @@ Counts are literal source declaration counts from the corresponding disassembly.
 | SSDT8 | PtidDevc | `ssdt10.dat/.dsl` | 10883 | 1 / 13 / 0 | blob 4bdfd87c4b503fb3c71363e7ef6cc920c89cc99e |
 | SSDT9 | TbtTypeC | `ssdt3.dat/.dsl` | 37863 | 108 / 351 / 0 | blob 2b6d8848b1076f6d02767e62f5209cccd70641c0 |
 | SSDT10 | UsbCTabl | `ssdt7.dat/.dsl` | 5911 | 11 / 29 / 1 | blob fbe6c8423e82889f17168888bc56d081278e82ae |
-| SSDT11 | xh_adlLP | `ssdt13.dat/.dsl` | unknown | **ASL source missing** | Binary present; .dsl file is empty |
+| SSDT11 | xh_adlLP | `ssdt13.dat/.dsl` | 3573 | **ASL source missing** | Binary present; .dsl file is empty |
 | SSDT12 | SocGpe | `ssdt5.dat/.dsl` | 14810 | 0 / 5 / 0 | blob 1a2471f4ff5575195f87123e7545e986cbb77bc0 |
 | SSDT13 | SocCmn | `ssdt11.dat/.dsl` | 14810 | 0 / 5 / 0 | blob ccb9a77a7f8958a5c6c2c5e153022b9ab3c32714 |
 
@@ -70,12 +70,12 @@ The extracted `CPU0CST` and `APCST` fragments have been disassembled. `CPU0IST/A
 
 | Object class | Raw declaration count | Distinct textual signatures/names | Notes |
 |---|---:|---:|---|
-| `Device()` | 401 | 303 local NameSegs | Duplicate names and conditional branches retained |
+| `Device()` | 401 | 303 distinct Device() arguments | Duplicate names and conditional branches retained |
 | `Method()` | 3,223 | 683 textual method signatures | Includes repeated definitions in separate scopes/branches |
 | `OperationRegion()` | 432 | 118 region names | Includes repeated names in different scopes |
 | `Field()` | 470 | Not counted yet | Each Field block can define multiple FieldUnits |
 
-The 401 `Device()` occurrences are not 401 unique hardware devices. Likewise, the 3,223 method declarations are not 3,223 unique namespace paths. These counts are reproducible source-text counts and are useful as coverage baselines, not as final semantic totals.
+The 303 distinct arguments include 301 simple NameSegs and two absolute-style paths (`_SB.PC00.DOCK` and `_SB.TPM`). The 401 `Device()` occurrences are not 401 unique hardware devices. Likewise, the 3,223 method declarations are not 3,223 unique namespace paths. These counts are reproducible source-text counts and are useful as coverage baselines, not as final semantic totals.
 
 ### Known DSDT standard-method declaration frequencies
 
@@ -440,7 +440,7 @@ These are examples with existing subsystem evidence; they are not a complete HID
 
 ### Confirmed from source text
 
-- The firmware DSDT source contains 401 `Device()` declaration occurrences and 303 distinct textual NameSeg arguments.
+- The firmware DSDT source contains 401 `Device()` declaration occurrences and 303 distinct textual arguments (301 simple NameSegs and two absolute-style paths).
 - The DSDT contains 3,223 `Method()` declarations and 432 `OperationRegion()` declarations.
 - The active table inventory comprises 13 SSDTs, with a local disassembly-source naming scheme that differs from runtime SSDT numbering.
 - The xh_adlLP binary source is present as `ssdt13.dat`, but its `.dsl` source is empty in the repository.

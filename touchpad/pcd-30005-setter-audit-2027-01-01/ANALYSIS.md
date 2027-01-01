@@ -435,3 +435,24 @@ Object SHA-256: `cef69aa48be4d16a320ce686c97d1a0cd44b7dd837cf1742af5fa2ab1e984ca
 ### Updated triage result
 
 The +0x4C candidates in CrbPei, RomLayoutPei, AmiTcgPlatformPeiAfterMem, BiosGuardRecovery, BiosGuardVerifyRomImage, and BiosGuardPolicyOverride are now resolved as PEI Services `AllocatePool` calls. PlatformInfoPei `0xFFC92544` remains the confirmed local `PCD_PPI.SetPtr` call found in this pass (LocalToken `0x17E`, size `0x10`), not a DynamicEx writer for target `0x30005`. AsusBiosPeiCrashFree remains to be checked for receiver provenance.
+
+
+
+## AsusBiosPeiCrashFree +0x4C receiver/ABI resolution (2027-01-01)
+
+Object SHA-256: `e15adb498ada8ee0abfc781349203d271e8100af98903b7e023370bf9ce0c615`.
+
+The previously unresolved candidate at `0xFFD03E6A` is not a PCD_PPI.SetPtr call. Its argument sequence and receiver dereference match `EFI_PEI_SERVICES.AllocatePool`:
+
+- `0xFFD03E49`: `ESI = [ESP+0x2C]` loads a caller-supplied pointer argument.
+- `0xFFD03E60`: `EAX = [ESI]` obtains the table pointer from that double-pointer-shaped argument.
+- `0xFFD03E62–0xFFD03E69`: prepares AllocatePool arguments in reverse stack order: output pointer `ESP+0x14`, immediate size `0x10`, and `ESI` (the PEI Services double-pointer argument).
+- `0xFFD03E6A`: calls table slot `+0x4C`; cleanup is `add ESP,0x0C`.
+
+This matches the PEI Services AllocatePool ABI `AllocatePool(PeiServices**, Size, Buffer**)`. It does not match PCD_PPI.SetPtr: the second argument is an immediate `0x10`, not a pointer to a size, and the first argument is the PEI Services pointer rather than a local token.
+
+The image also contains a separate PCD_PPI lookup path: `0xFFD03D32–0xFFD03D56` calls PEI Services `LocatePpi` through slot `+0x20`, passing GUID pointer `0xFFD04608` (the PCD_PPI GUID occurrence listed at `.data+0x40` in the cross-reference inventory). The existence of this separate PCD_PPI acquisition does not change the receiver at `0xFFD03E6A`: that call uses the independently supplied `ESI` argument and the AllocatePool ABI.
+
+**Confirmed:** the audited `AsusBiosPeiCrashFree` `+0x4C` candidate at `0xFFD03E6A` is an `EFI_PEI_SERVICES.AllocatePool` call, not PCD_PPI.SetPtr. No LocalToken 5/6 writer is established by this call.
+
+The precise origin and semantic identity of the caller-supplied `ESI=[ESP+0x2C]` argument should remain documented as a PEI Services double-pointer-shaped parameter inferred from its use as `[ESI]` table + `ESI` AllocatePool argument; the upstream caller/dataflow for this parameter has not yet been resolved.

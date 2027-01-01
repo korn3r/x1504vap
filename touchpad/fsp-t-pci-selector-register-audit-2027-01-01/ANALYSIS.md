@@ -562,3 +562,75 @@ The separate direct path at `0xFFC858E5` still uses literal PCI encoded base `0x
 - Whether any selected region corresponds to BDF 00:1F.5 or causes a write to its config register `0xDC`.
 
 This is now the leading unresolved path for identifying a runtime PCI-mode access object; the static descriptor path itself is MMIO mode and uses the function-1 base descriptor.
+
+
+## Follow-up: PD_T +0x88/+0xAC are consumed as runtime-region bases (2027-01-01)
+
+The previous address coincidence is now connected by static data flow. FSP-T reads both PD_T fields and passes the resulting descriptor records into the runtime-region dispatch path.
+
+### PD_T source and exact reads
+
+The candidate static ADLUPD_T payload is:
+- `FW_DUMP/raw/FSP/PD_T-primary.bin`
+- `FW_DUMP/raw/FSP/PD_T-backup.bin`
+- Size 224 bytes; SHA-256 `8158d59e32b4230ca95eca16422b5e3705d46f59cfc8e6771852ca60840f7e00` for both copies.
+- Existing object analysis: `ACPI_MAP/research/firmware/fsp-adlu-pd-t-raw-object.md`.
+
+In primary FSP-T TE `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`:
+
+1. Helper `0xFFC82DCD` validates the ADLU/PD_T tag via the pointer returned by `0xFFC80E00`. If valid, it reads:
+   - bytes `PD_T+0x60..+0x62`;
+   - DWORD `PD_T+0x88` at `0xFFC82E0A`, stores it through the caller-supplied output pointer at `0xFFC82E14`;
+   - additional fields `+0x64`, `+0x74..+0x84`.
+   If no valid PD_T pointer is available, the fallback writes default address `0xFE036000` at `0xFFC82E6F`.
+2. Helper `0xFFC82E95` independently validates the same tag. If valid, it reads:
+   - bytes `PD_T+0x90..+0x92`;
+   - DWORD `PD_T+0xAC` at `0xFFC82EDC`, stores it through the caller-supplied output pointer at `0xFFC82EE6`;
+   - additional fields `+0x94`, `+0x98..+0xA8`.
+   If no valid PD_T pointer is available, it clears the output-present flag at `0xFFC82F43`; it does not install a second hard-coded address in this helper.
+
+For the static raw payload:
+- `PD_T+0x88 = 0xFE036000`.
+- `PD_T+0xAC = 0xFE034000`.
+- The first record's mode byte at `+0x62) is `2`.
+- The second record's mode byte at `+0x92) is `2`.
+
+### Caller and processing path
+
+The caller `0xFFC81AB5` invokes both extraction helpers and passes their constructed local records to `0xFFC832AD`:
+- First record path: `0xFFC81B1D -> 0xFFC832AD`.
+- Second record path: `0xFFC81B81 -> 0xFFC832AD`.
+
+In `0xFFC832AD`, the record pointer is retained in EBP. Its mode byte is read from `[EBP+0x18]`. For mode value 2, the function takes the branch beginning at `0xFFC83350), obtains the per-index region pair from the static arrays, and calls `0xFFC8357B) at `0xFFC83380`. The two records both have mode byte 2 in the static PD_T payload.
+
+At `0xFFC8357B`, the runtime interface lookup is performed:
+- It obtains the candidate region-base pointer from its stack argument at `0xFFC835B0).
+- It checks the pointer and a related word value for nonzero.
+- At `0xFFC835C4`, it reads the first DWORD at that region base: `ECX = DWORD PTR [ECX]`.
+- At `0xFFC835D5`, it dispatches through the loaded interface's slot `+0x38`.
+
+This links the PD_T address-field extraction and record mode to the previously found runtime-region indirect-call family. The path is not just a numerical coincidence.
+
+### Interpretation boundary
+
+**Confirmed (static):**
+- FSP-T reads PD_T DWORDs at +0x88 and +0xAC and copies them into local output parameters.
+- The corresponding records have mode byte 2 and are passed to `0xFFC832AD`.
+- Mode 2 enters the branch that calls `0xFFC8357B`.
+- `0xFFC8357B` reads the first DWORD from a selected region address as an interface pointer and dispatches slot +0x38.
+
+**Strongly supported, but not yet fully proven at instruction-level stack provenance:**
+- For the static PD_T payload, the two extracted addresses `0xFE036000` and `0xFE034000` are the intended region bases for the two mode-2 records. The caller passes the extracted output values into the record-processing path; a full stack-slot alias trace from each helper output to `[ESP+0x40]` at `0xFFC8357B` remains a worthwhile final ABI cross-check.
+
+**Unknown:**
+- Which component writes or publishes the first DWORD at physical addresses `0xFE036000` and `0xFE034000`.
+- The actual interface pointer values on a boot.
+- The slot +0x38 target values and whether they resolve to `0xFFC8620E`, another FSP-T method, or an external implementation.
+- Whether any such runtime interface uses PCI mode and encoded base `0x000FD000`.
+
+### Next data-flow targets
+
+1. Complete stack-slot/argument alias tracing for the two `0xFFC832AD` invocations to prove exactly which PD_T address is read by each `0xFFC8357B` call.
+2. Search all PEI/DXE/SEC images for writes or initialization of the first DWORD at `0xFE034000` and `0xFE036000`; include dynamic MMIO-base construction, not only literal constants.
+3. Identify the runtime slot +0x38 target and inspect its object fields/mode/base.
+4. Keep this PD_T/runtime-interface chain separate from the static `0xFFC86758` MMIO-mode descriptor, which has mode 0 and base descriptor `0x000F9000`.

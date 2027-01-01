@@ -85,7 +85,7 @@ The DSDT declares the WMI buffer region as:
 OperationRegion (\\WMIA, SystemMemory, \\_SB.PMIM, 0x9000)
 ```
 
-Thus `\\_SB.PMIM` supplies the SystemMemory base address for a 0x9000-byte region. The actual runtime value of `RAMB`, and therefore the value of `PMIM`, was not established.
+Thus `\\_SB.PMIM` supplies the SystemMemory base address for a 0x9000-byte region. The active runtime namespace inventory records `WMIA` at `0x73EF5000` with length `0x9000`; this establishes the evaluated `PMIM` value as `0x73EF5000` in that snapshot. The runtime `RAMB` value remains unknown. Do not subtract `0x2A` from `0x73EF5000`: that is the value stored in PMIM, not the address where PMIM is stored. See [the RAMB/PMIM provenance audit](../../firmware-map/inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
 
 A bounded symbol search of the inspected DSDT found no other references to `RAMB`, `RAMW`, or `PMIM` beyond these declarations and the `WMI0` buffer interface. Within that DSDT, the indexed `RAMB` value and the `PMIM` buffer pointer therefore serve this WMI0 path; no separate AML consumer was identified. This does not exclude access by firmware code outside the inspected AML or by software using the shared memory region directly.
 
@@ -364,3 +364,8 @@ Each class also exposes `Active` (Boolean, read-only) and `InstanceName` (String
 **Limitations:** the experiment queried class definitions only. It did not enumerate class instances, read or write WAG/WPD property values, or invoke `MyFn1`, `Init`, or `WDOG`. The `read=True` / `write=True` qualifiers describe the declared CIM interface; they do not establish that arbitrary reads or writes are operationally safe. No runtime WAG/WPD contents, active slot usage, caller identity, or relationship to MyASUS profile/touchpad actions has been established.
 
 Source: [WMI0 WAG/WPD Windows CIM schema inventory](../../touchpad/wmi0-wag-wpd-schema-2026-12-27.md) (schema-only PowerShell output).
+
+
+### 3.3 Firmware-side provenance checkpoint (2027-01-01)
+
+The D0–D3 bytes containing `RAMB` belong to a special extended indexed range. CmosPei, CmosDxe, and CmosSmm generic selector tables cover 00–7F, 80–CF, and F0–FF, leaving D0–EF unmatched. Direct firmware paths found so far are NvramPei's conditional selector-DE probe (read 0x55 → write 0x99) and PegaPeim's conditional zeroing of D0–EF when bit 2 of 0xFE001024 is set. The current FV_BB APRIORI list orders NvramPei before PegaPeim. None of these findings identifies a writer of RAMB/D0–D3. Full evidence and limits: [RAMB/PMIM provenance audit](../../firmware-map/inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

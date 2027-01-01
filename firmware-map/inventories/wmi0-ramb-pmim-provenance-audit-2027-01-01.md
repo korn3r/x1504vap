@@ -358,3 +358,40 @@ The two structures do not overlap. The 0x100-byte RAMW window lies immediately a
 - Whether any additional writer changes RAMB during boot or runtime.
 
 The next static task is specifically to find the producer of the 32-bit value `0x73EFE018` / selectors D0–D3, not to re-investigate the PMIM allocator.
+
+
+## 11. Targeted cross-module port-I/O scan (2027-01-01)
+
+A follow-up repository-wide code-search pass looked for firmware disassembly containing indexed port-I/O sequences around ports 0x72/0x73 and selector values D0–D3. Search-index matching is not a complete binary census; candidates were checked against their manifest identity and surrounding disassembly.
+
+### 11.1 SbDxe candidate — unrelated selector
+
+- Module: `SbDxe`, FV_MAIN_WRAPPER.
+- Image SHA-256: `da4b672c68eb4fd22df7ff98b967484340bc9556f5e905e0a0810ae5ac48494d`.
+- Image size: 11,072 bytes; PE32+ x86-64.
+- Disassembly: `FW_DUMP/objdump-archive/objects/da4b672c68eb4fd22df7ff98b967484340bc9556f5e905e0a0810ae5ac48494d/disassembly.asm`.
+- At RVA `0x1255–0x1264`, code writes selector `0x03` to port `0x72`, then writes zero to port `0x73`.
+- The reviewed code does not write selectors D0–D3 and does not provide a RAMB initializer.
+- Other port writes in the same image target unrelated legacy controller/interrupt ports (including 0x20/0x21, 0xA0/0xA1, and 0x4D0/0x4D1).
+
+This is a real direct access to the same port pair, but its observed selector is 0x03. Do not classify it as a RAMB writer based on port-pair similarity alone.
+
+### 11.2 FspInit candidate — data-section false positive
+
+- FV_FSP_S and FV_FSP_S_BACKUP contain the same FspInit image body, SHA-256 `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`, size 20,128 bytes, IA32 PE.
+- A search hit for an `out dx,al` mnemonic at disassembly address `0x4700` is at the start of the disassembler's `.data` section, not executable .text.
+- It is therefore not evidence of an executed port-I/O instruction or a D0–D3 writer.
+
+### 11.3 Search result
+
+**Confirmed**
+- SbDxe contains a direct 0x72/0x73 indexed access, but the inspected operation uses selector 0x03 and writes zero.
+- The FspInit 0x4700 hit is in .data and must be excluded as a code candidate.
+- Neither candidate explains the runtime RAMB value `0x73EFE018`.
+
+**Still unknown**
+- The producer that writes selectors D0–D3 with the runtime RAMB value.
+- The allocator/owner of the 0x100-byte RAMW backing structure.
+- Whether the RAMB value is written once during early boot or can be updated later.
+
+The next pass must continue through firmware images with direct or helper-mediated writes to selectors D0–D3, and inspect any common CMOS/indexed-I/O abstraction rather than treating every 0x72/0x73 user as a candidate. Search-index results alone are not a complete negative proof.

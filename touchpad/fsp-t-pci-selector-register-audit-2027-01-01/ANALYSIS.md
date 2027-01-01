@@ -1285,3 +1285,8 @@ Bank B:
 - Whether the static default branches observed here match the user's actual boot.
 
 This supersedes any earlier implication that Bank A mode-2 paths necessarily execute merely because `PD_T+0x62/+0x92=2`, or that Bank B index/data are necessarily `PD_T+0xC0/+0xC4` values when `PD_T+0xBC=0`.
+
+
+## Follow-up: VTF/FSP-T ADLUPD_T pre-entry mutation audit (2027-01-02)
+
+A targeted audit of the VTF selection path and primary FSP-T field readers found no direct writes to the three VTF-resident UPD blocks or to the relevant source fields before/within the inspected readers. VTF selects one of `0xFFFFE248`, `0xFFFFE328`, or `0xFFFFE408`, prepares the corresponding stack, and jumps to TempRamInit at `0xFFFFB011`; the selection sequence reads FV/header metadata and does not patch the UPD blocks. FSP-T helpers `0xFFC82D1C`, `0xFFC82DCD`, and `0xFFC82E95` load the relevant fields (`+0xBC/+0xC0/+0xC4`, `+0x60..`, `+0x90..`) and write derived values to caller output records, not back to the source UPD. A repository search for literal `FFFFE248` found no separate executable writer. These are bounded negative results only: indirect pointer aliases, code before Volume Top entry, or unindexed objects remain possible. Actual bytes at the instant of the TempRamInit jump are not observed. Full audit: `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md`.

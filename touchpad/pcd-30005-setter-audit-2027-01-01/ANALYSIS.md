@@ -1,0 +1,82 @@
+# PCD token 0x30005 setter-call audit — 2027-01-01
+
+## Scope and input artifacts
+
+User-uploaded inventories:
+- `pei-pcd-setptr-slot-30.jsonl`
+- `pcd-ppi-setptrex-slot-64.jsonl`
+
+The audit is static and based on the committed disassembly objects in `FW_DUMP/objdump-archive/objects/`. It does not establish runtime execution.
+
+## Inventory counts
+
+| Inventory | Rows | Unique object hashes | Interpretation |
+|---|---:|---:|---|
+| PI PCD PPI slot `+0x30` | 207 | 96 | Indirect-call candidates; not all are confirmed PCD calls |
+| PCD PPI slot `+0x64` | 16 | 2 | Duplicate primary/backup C56C implementations; 8 unique callsites |
+
+The `+0x64` calls are the previously resolved C56C private callback table calls to fill routine `0xFF7F4A28`. They are not PCD SetPtrEx calls.
+
+## ABI mapping
+
+For IA32 `EFI_PEI_PCD_PPI`, method `SetPtr` is at vtable offset `+0x30`. The argument contract is:
+
+`(Guid, TokenNumber, SizeOfValue*, Buffer)`
+
+This slot mapping applies only after the receiver is established as an `EFI_PEI_PCD_PPI`. An arbitrary interface call through `[reg+0x30]` is not sufficient proof.
+
+Reference: PI Specification 1.8A, section 8.2.1.1 / 8.2.1.13; EDK II `MdePkg/Include/Ppi/PiPcd.h`. The distinct `PCD_PPI` interface has a different layout and must not be conflated with `EFI_PEI_PCD_PPI`.
+
+## Confirmed PCD PPI SetPtr paths
+
+### PlatformInitPreMem
+
+- Object SHA-256: `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+- PCD PPI lookup helper: `0xFFC9996C`.
+- The helper passes GUID pointer `0xFFC9B0E8) to the lower-level locate helper. Bytes there are `25 4D F3 01 E2 4D AD 23 3F F3 36 35 3F F3 23 F1`, i.e. `01F34D25-4DE2-23AD-3FF3-36353FF323F1` (`EFI_PEI_PCD_PPI_GUID`).
+- At callsite `0xFFC99E02), the `[EAX+0x30]` call has four SetPtr arguments: Buffer `ESI`, SizeOfValue pointer `EBP-4`, token `0x5000001B`, namespace GUID pointer `0xFFC9B0B8`.
+- Bytes at `0xFFC9B0B8` decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A`.
+- The same routine has branch variants using tokens `0x50000017` and `0x50000019` in the same namespace.
+- **Confirmed:** these are PCD PPI SetPtr operations. **Not the target:** neither the token-space GUID nor token matches `A1AFF049-...:0x30005`.
+
+### PlatformConfigTool
+
+- Object SHA-256: `94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7`.
+- Helper `0xFFC91132` calls `0xFFC9114E` with GUID pointer `0xFFC91194`; bytes there identify `EFI_PEI_PCD_PPI_GUID`.
+- SetPtr callsites:
+  - `0xFFC90E1E`: namespace GUID pointer `0xFFC91184`, token `0x50000017`.
+  - `0xFFC90E44`: namespace GUID pointer `0xFFC91184`, token `0x50000019`.
+  - `0xFFC90F46): namespace GUID pointer `0xFFC91184`, token `0x5000001A`.
+- Bytes at `0xFFC91184` decode to `72D1FFF7-A42A-4219-B995-5A67536EA42A`.
+- **Confirmed:** PCD PPI SetPtr calls under the 72D1... token space. **Not the target:** no call writes `A1AFF049...:0x30005`.
+
+### PlatformInitPostMem
+
+- Object SHA-256: `558db509831f28317e72505aee2e787d72c6a5c1481e09e1d0743875461a3a70`.
+- Existing report `touchpad/pcd-dxe-hob-consumption-2026-12-30/ANALYSIS.md` records helper `0xB1CD) locating `EFI_PEI_PCD_PPI_GUID`.
+- At `0xB1E9), the module performs Get64 (`+0x10)) using GUID `A1AFF049-FDEB-442A-B320-13AB4CB72BBC` and token `0x30006`. This is a read of the separate VPD-base token, not a write to `0x30005`.
+- A separate SetPtr call at `0xB242) uses namespace pointer `0x13000` and a token passed in `ESI`. The examined callers load platform token values such as `0x50000019`; no observed path supplies `0x30005` or the A1AFF... GUID to this SetPtr call.
+- **Confirmed:** PCD PPI lookup and a SetPtr-shaped call. **Unknown:** semantic identity of namespace pointer `0x13000` in this report. It must not be relabelled A1AFF... without decoding its bytes.
+
+## False-positive examples
+
+The inventory includes calls through `+0x30` that are not established PCD PPI calls. For example, the `AmiTcgPlatformPeiAfterMem` object (`3443d63a...`) contains `[EAX+0x30]` calls in helpers at `0x2906` and `0x298D`, but their receiver/argument provenance is not the proven PCD PPI lookup path. Similarly, some candidates in `PlatformVTdInfoSamplePei` use only two stack arguments and are not a match for the four-argument PCD SetPtr ABI. These remain unclassified interface calls, not PCD writers.
+
+## Negative result
+
+- No context in the uploaded `+0x30` inventory contains a literal immediate `0x30005`.
+- The confirmed PCD SetPtr callsites resolved above use different token-space GUIDs and/or token numbers.
+- The `+0x64` inventory is entirely explained by the C56C fill callback calls.
+
+This does **not** rule out:
+- token number `0x30005` passed through a register, stack slot, or table;
+- a wrapper/callback that eventually calls SetPtr;
+- direct mutation of the PCD database HOB;
+- initialization from an external data source or PCD database transformation;
+- a writer in an object not represented by these callsite inventories.
+
+## Current conclusion
+
+**Unknown:** the writer/initializer that makes DynamicEx `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` exceed the FSP-M consumer's `Size > 0x10` gate remains unidentified.
+
+The next audit should resolve all confirmed PCD PPI acquisition wrappers and follow dynamic token/GUID arguments into SetPtr, then inspect direct writes and callback paths that can modify the runtime PCD database. Do not infer the Linux driver's behavior as normative; Windows remains the behavior reference.
